@@ -197,7 +197,7 @@ A link and a file both hand over a snapshot. For live editing, [Working together
 
 **Lolly Assets** (`#/a`) has what your tools can draw on: brand logos, images, audio and motion, grouped by kind, and your own files. Your uploads are stored on your device. An organisation using Lolly Work can also supply a shared catalogue under its own access rules ([Use Lolly at your organisation](/info/organisation.html)).
 
-![Assets, with the brand's swatches and fonts and your own uploads](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
+![Assets, with the brand's swatches and fonts and your own uploads](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
 - <!--i:upload--> **Bring your files in.** Drop an image, SVG, audio clip, video, Lottie, PDF or PowerPoint deck on the upload area, or click to choose. The file appears at once in Assets and in every tool's asset picker. A multi-page PDF or a `.pptx` asks which pages or slides to keep, and each becomes an SVG asset. An image you add inside a tool is kept unchanged in **My images**, so a Content Credential on it still verifies. Only a very large file asks whether to resize. **Settings → Storage** shows how much **My images** holds. There is no cap beyond your device's storage. To strip EXIF and GPS data on upload, turn on **Strip metadata from uploads** under **Settings → Feature flags**. Content Credentials are kept either way.
 - <!--i:star--> **Favourite what you reach for.** Star an asset or a brand swatch and it pins to the top of every picker.
@@ -214,7 +214,21 @@ Each colour is a card like any other asset. Click one to open its details, selec
 - <!--i:palette--> **Adobe Swatch Exchange (.ase)**, for Illustrator or Photoshop. A colour locked to a CMYK build arrives as that CMYK swatch, a spot ink as a named spot swatch and a colour wider than sRGB as Lab.
 - <!--i:pentool--> **GIMP palette (.gpl)**, for GIMP or Inkscape, and **SCSS variables**, both in sRGB.
 
-For apps on your computer there is a shorter way. **Settings → Connected services → Design apps** lists your palette as a file for GIMP, Inkscape, Krita, LibreOffice, Scribus, the Adobe apps, Affinity and Blender. The desktop app also finds which of GIMP, Inkscape, Krita, LibreOffice and Blender you have and puts the colours in the app's own palette list with **Add colours**. In Blender they appear in the **Lolly** tab of the 3D view's sidebar, as a palette and as materials. After your brand's colours change, the same row offers **Update**. A palette you edited in the app is left alone.
+### Give your other apps the brand
+
+**Settings → Connected services → Design apps** puts your brand where your other apps look for one.
+
+In the desktop app, Lolly finds GIMP, Inkscape, Krita, LibreOffice and Blender on your computer. Each has one switch. Turn an app on and Lolly copies your brand into that app's own folders, then keeps it current: change a colour in Lolly and the app has it the next time it starts.
+
+| App | What it gets | Where you find it |
+|---|---|---|
+| Inkscape, Krita | Colours, vector logos and icons | The palette list and the **Symbols** panel |
+| GIMP, LibreOffice | Colours | The palette list |
+| Blender | Colours and materials | The **Lolly** tab in the 3D view's sidebar |
+
+Lolly writes only its own files. A file you changed or deleted stays that way. Turn the switch off and every file it added goes. An app that you have never opened has no folders yet, so open it once first.
+
+On a phone or tablet, **Share** opens the share sheet with the right file for the app: Procreate, Affinity, Photoshop and Illustrator on iPhone and iPad, and Krita on Android. A Procreate palette holds your first 30 colours. In a browser the same list downloads each file.
 
 Palettes come back the same way: drop a `.gpl` or `.ase` file on the colour field in your design system's **Colours** room, and each colour arrives with its name, its CMYK build and its spot ink.
 

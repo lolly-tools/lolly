@@ -329,6 +329,7 @@ const pages: Page[] = [
   { slug: 'hdr-editing', title: 'Wide colour and HDR editing', src: 'hdr-editing.md', pathway: 'creators', canonicalPath: 'create/hdr-editing', contentLicense: 'CC-BY-SA-4.0', description: 'Keep original image and video precision, use authored P3 brand swatches, and choose HDR or SDR output.' },
   { slug: 'sequence-editor', title: 'The sequence editor', src: 'sequence-editor.md', pathway: 'creators', canonicalPath: 'create/sequence-editor', contentLicense: 'CC-BY-SA-4.0', description: 'Cut a video in Lolly Design\'s timeline: split, trim, cross-fade, mix sound, mark a range, edit Lottie animations and hand off to Premiere.' },
   { slug: 'presenting', title: 'Presenting with camera', src: 'presenting.md', pathway: 'creators', canonicalPath: 'create/presenting', contentLicense: 'CC-BY-SA-4.0', description: 'Prepare camera framing, a logo and captions over slides or Countdown, with private controls, saved scenes and local recording.' },
+  { slug: 'integrations', title: 'Integrations', src: 'integrations.md', pathway: 'creators', canonicalPath: 'create/integrations', contentLicense: 'CC-BY-SA-4.0', description: 'The open source projects, design apps, libraries, channels and agents Lolly works with, each with a link to its guide.' },
   { slug: 'casting', title: 'Casting, streaming and dual-display output', src: 'casting.md', pathway: 'creators', canonicalPath: 'create/casting', contentLicense: 'CC-BY-SA-4.0', description: 'Keep audience output clean across external displays, iPhone Duo, OBS browser sources, speaker routing, WHIP live push and opt-in Cast.' },
   { slug: 'interactive-pages', title: 'Live pages that take the clicker', src: 'interactive-pages.md', pathway: 'creators', canonicalPath: 'create/interactive-pages', contentLicense: 'CC-BY-SA-4.0', description: 'Give web pages a focus step, scroll stops and automatic movement while the presenter keeps control of the deck.' },
   { slug: 'agenda', title: 'Agenda screens and programmes', src: 'agenda.md', pathway: 'creators', canonicalPath: 'create/agenda', contentLicense: 'CC-BY-SA-4.0', description: 'Turn an event programme into branded screens, an interactive page, video, calendars and PowerPoint slides.' },
@@ -775,6 +776,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
     { label: 'Collaborate and export', items: [
       { slug: 'formats', label: 'Formats' },
       { slug: 'fallback-fonts', label: 'Fallback fonts' },
+      { slug: 'integrations', label: 'Integrations' },
       { slug: 'collaborate', label: 'Working together' },
       { slug: 'collaborating-with-agents', label: 'Collaborating with agents' },
       { slug: 'project-asset-transfers', label: 'Shared project assets' },
@@ -2780,88 +2782,37 @@ function coversScript(): string {
   return `<script>\n${_coversJs}\nLollyCoverFlow.mountCoverFlow(document);\n</script>`;
 }
 
-interface LandingIntegration {
-  id: string;
-  cat: 'design' | 'storage' | 'automate';
-  name: string;
-  tag: string;
-  slug: string;
-  hue: number;
-  summary: string;
-  icon: string;
-}
-
-const LANDING_INTEGRATIONS: LandingIntegration[] = [
-  // CLAIMS-ALLOW: app-names
-  { id: 'figma', cat: 'design', name: 'Figma', tag: '.fig', slug: 'design-import', hue: 258, summary: 'Import Figma frames, text and styles.', icon: '<rect x="7" y="3" width="5" height="6" rx="2.5"/><rect x="12" y="3" width="5" height="6" rx="2.5"/><rect x="7" y="9" width="5" height="6" rx="2.5"/><circle cx="14.5" cy="12" r="2.5"/><path d="M9.5 15h2.5v3a2.5 2.5 0 1 1-2.5-2.5Z"/>' },
-  { id: 'penpot', cat: 'design', name: 'Penpot', tag: '.penpot', slug: 'work-provider-penpot', hue: 162, summary: 'Connect Penpot teams and import files.', icon: '<path d="M12 3 5 7v10l7 4 7-4V7l-7-4Z"/><path d="M5 7l7 4 7-4M12 11v10"/>' },
-  { id: 'illustrator', cat: 'design', name: 'Illustrator', tag: '.ai', slug: 'design-import', hue: 30, summary: 'Bring vector artwork and layers straight in.', icon: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 16l2.3-7h.4l2.3 7M9.3 13.7h3.4M16 11v5M16 8.3v.1"/>' },
-  { id: 'indesign', cat: 'design', name: 'InDesign', tag: '.idml', slug: 'design-import', hue: 334, summary: 'Open IDML layouts as editable pieces.', icon: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5v7M15.5 8.5v7M15.5 12.2a2.1 2.1 0 1 0 0 2.6"/>' },
-  // CLAIMS-ALLOW END
-  { id: 'dtcg', cat: 'design', name: 'Design Tokens', tag: 'DTCG', slug: 'design-tokens', hue: 196, summary: 'Load colours, type and spacing from JSON.', icon: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="12" cy="16" r="3"/><path d="M10.5 9.8 11.2 13M13.5 9.8 12.8 13"/>' },
-  { id: 'formats', cat: 'design', name: 'Open Formats', tag: 'SVG · PDF', slug: 'formats', hue: 145, summary: 'Read and export print, web and motion files.', icon: '<path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v4h4M9 13h6M9 16.5h4"/>' },
-  { id: 'dropbox', cat: 'storage', name: 'Dropbox', tag: 'Storage', slug: 'work-provider-dropbox', hue: 214, summary: 'Save and reopen brand files from Dropbox.', icon: '<path d="m7.5 4.5 4.5 3-4.5 3-4.5-3 4.5-3Zm9 0 4.5 3-4.5 3-4.5-3 4.5-3Zm-9 6 4.5 3-4.5 3-4.5-3 4.5-3Zm9 0 4.5 3-4.5 3-4.5-3 4.5-3Z"/><path d="m7.5 16.5 4.5 3 4.5-3"/>' },
-  { id: 'gdrive', cat: 'storage', name: 'Google Drive', tag: 'Storage', slug: 'work-provider-gdrive', hue: 140, summary: 'Pick assets and export back to Drive.', icon: '<path d="M8.5 4h7l5.5 9.5h-7L8.5 4ZM3 13.5 8.5 4l3.5 6-5.5 9.5L3 13.5ZM6.5 19.5l3.5-6h11l-3.5 6h-11Z"/>' },
-  { id: 'o365', cat: 'storage', name: 'OneDrive', tag: 'Storage', slug: 'work-provider-o365', hue: 205, summary: 'Work with SharePoint and OneDrive folders.', icon: '<path d="M7.5 18h10a3.5 3.5 0 0 0 .4-6.98A5 5 0 0 0 8.3 9.7 3.8 3.8 0 0 0 7.5 18Z"/>' },
-  { id: 's3', cat: 'storage', name: 'S3 Storage', tag: 'Storage', slug: 'work-provider-s3', hue: 28, summary: 'Connect AWS S3 or compatible buckets.', icon: '<path d="M5 7c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3Z"/><path d="M5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>' },
-  { id: 'webdav', cat: 'storage', name: 'WebDAV', tag: 'Storage', slug: 'work-provider-webdav', hue: 190, summary: 'Sync with Nextcloud, ownCloud or any host.', icon: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/>' },
-  { id: 'git', cat: 'storage', name: 'Git', tag: 'Storage', slug: 'work-provider-git', hue: 12, summary: 'Version brand kits and templates in Git.', icon: '<circle cx="7" cy="6" r="2.2"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="12" r="2.2"/><path d="M7 8.2v7.6M9.2 6.8C13 6.8 14.8 9.2 14.8 12"/>' },
-  { id: 'canto', cat: 'storage', name: 'Canto', tag: 'DAM', slug: 'work-provider-canto', hue: 348, summary: 'Browse and drop Canto library media.', icon: '<path d="M16.5 8.5a6.5 6.5 0 1 0 0 7"/><circle cx="13" cy="12" r="1.6"/>' },
-  { id: 'cloudinary', cat: 'storage', name: 'Cloudinary', tag: 'DAM', slug: 'work-provider-cloudinary', hue: 224, summary: 'Use hosted images and media collections.', icon: '<path d="M6.8 17h10.7a3.3 3.3 0 0 0 .3-6.58A4.8 4.8 0 0 0 8.5 9.2 3.5 3.5 0 0 0 6.8 17Z"/><path d="M12 12.2v4.3M9.8 14.2 12 12l2.2 2.2"/>' },
-  { id: 'acquia-dam', cat: 'storage', name: 'Acquia DAM', tag: 'DAM', slug: 'work-provider-acquia-dam', hue: 198, summary: 'Connect enterprise media right in Assets.', icon: '<path d="M12 4s-5.5 6.2-5.5 10a5.5 5.5 0 0 0 11 0C17.5 10.2 12 4 12 4Z"/>' },
-  { id: 'imagerelay', cat: 'storage', name: 'ImageRelay', tag: 'DAM', slug: 'work-provider-imagerelay', hue: 184, summary: 'Fetch logos and photos from ImageRelay.', icon: '<rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9.2" cy="10" r="1.5"/><path d="m5.5 17 4.5-4.5 3 3 2.5-2.5 3 4"/>' },
-  { id: 'optimizely-cmp', cat: 'storage', name: 'Optimizely', tag: 'CMP', slug: 'work-provider-optimizely-cmp', hue: 236, summary: 'Pull campaign assets and briefs.', icon: '<path d="M12 4a8 8 0 1 0 8 8"/><path d="M12 8a4 4 0 1 0 4 4"/><circle cx="17.5" cy="6.5" r="2"/>' },
-  { id: 'intelligencebank', cat: 'storage', name: 'IntelligenceBank', tag: 'DAM', slug: 'work-provider-intelligencebank', hue: 266, summary: 'Keep regulated brand files within reach.', icon: '<path d="M12 3 5 6v5.5c0 4.2 3 7.5 7 9.5 4-2 7-5.3 7-9.5V6l-7-3Z"/><path d="m9.5 12 1.8 1.8 3.4-3.6"/>' },
-  { id: 'orange-logic', cat: 'storage', name: 'Orange Logic', tag: 'DAM', slug: 'work-provider-orange-logic', hue: 24, summary: 'Link your Cortex library with one login.', icon: '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v15M4.5 12h15"/>' },
-  { id: 'mcp', cat: 'automate', name: 'MCP Server', tag: 'AI / MCP', slug: 'mcp', hue: 156, summary: 'Let agents render through the open endpoint.', icon: '<rect x="4" y="7" width="16" height="10" rx="3"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><path d="M12 4v3M12 17v3"/>' },
-  { id: 'cli', cat: 'automate', name: 'CLI & TUI', tag: 'Terminal', slug: 'cli', hue: 148, summary: 'Same engine, zero browser, scripted renders.', icon: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5M12.5 14.5h4"/>' },
-  { id: 'actions', cat: 'automate', name: 'GitHub Action', tag: 'CI / CD', slug: 'cli-automation', hue: 218, summary: 'Generate batches from CSV on every push.', icon: '<path d="M8 7v10M16 7v4a3 3 0 0 1-3 3H8"/><circle cx="8" cy="6" r="2"/><circle cx="8" cy="18" r="2"/><circle cx="16" cy="6" r="2"/>' },
-  { id: 'casting', cat: 'automate', name: 'Cast & Stream', tag: 'Live', slug: 'casting', hue: 292, summary: 'AirPlay, Cast, OBS overlays and Duo displays.', icon: '<path d="M4 17a3 3 0 0 1 3 3M4 13a7 7 0 0 1 7 7M4 9a11 11 0 0 1 11 11"/><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3"/>' },
-  { id: 'collab', cat: 'automate', name: 'Live Collab', tag: 'P2P', slug: 'collaborate', hue: 174, summary: 'Edit together across devices, peer to peer.', icon: '<circle cx="8.5" cy="9" r="2.8"/><circle cx="16" cy="9.5" r="2.4"/><path d="M3.5 18.5a5 5 0 0 1 10 0M13.5 18.5a4 4 0 0 1 7 0"/>' },
-];
+interface Integration { key: string; name: string; open: boolean }
 
 /**
- * Pure CSS integrations grid (works identically on /info/ and script-stripped #/info).
- * Hovering or focusing a tile shows a crisp glass preview chip; tapping or clicking
- * selects its hidden focusable radio to show the full Liquid Glass guide card below.
+ * The rows of docs/integrations.md that carry a mark, in the page's own order. The page
+ * is the one list of what Lolly works with, so the wall never promises more than the page.
+ */
+function integrationMarks(): Integration[] {
+  const page = readFileSync(resolve(__dirname, 'integrations.md'), 'utf8');
+  const [, open = '', other = ''] = page.split(/^## (?:Open source|Other apps and services)$/m);
+  const rows = (part: string, isOpen: boolean): Integration[] =>
+    [...part.matchAll(/^\| <!--l:([a-z0-9-]+)-->\[([^\]]+)\]/gm)].map(([, key, name]) => ({ key: key!, name: name!, open: isOpen }));
+  return [...rows(open, true), ...rows(other, false)];
+}
+
+/**
+ * The integrations wall: every mark in one colour, open source first and larger. Plain
+ * markup with no script, so /info/ and the script-stripped #/info are the same. Each
+ * mark opens the Integrations page, where every row links its own guide.
  */
 function integrationsBand(lang: Lang): string {
-  const filters: Array<{ id: string; label: string }> = [
-    { id: 'all', label: t('All') },
-    { id: 'design', label: t('Design') },
-    { id: 'storage', label: t('Storage & DAM') },
-    { id: 'automate', label: t('Automate & Stream') },
-  ];
-  const openGuide = t('Open guide');
+  const all = integrationMarks();
+  const page = localeHref(lang, 'integrations');
+  const wall = (open: boolean): string => `<ul class="int-wall${open ? ' int-wall--open' : ''}" role="list">
+      ${all.filter((one) => one.open === open).map((one) => `<li><a href="${esc(page)}#${open ? 'open-source' : 'other-apps-and-services'}"><span class="int-mark" aria-hidden="true">${DOC_LOGOS[one.key] ?? ''}</span><span class="int-name">${esc(one.name)}</span></a></li>`).join('\n      ')}
+    </ul>`;
   return `<section class="integrations-section" id="integrations">
   <div class="integrations-inner reveal">
-    <div class="int-head">
-      <h2 class="int-heading">${esc(t('Works with your stack'))}</h2>
-      <p class="int-sub">${esc(t('Hover or tap any logo to learn more.'))}</p>
-    </div>
-    ${filters.map((f, i) => `<input class="int-filter-radio" type="radio" name="int-cat" id="int-cat-${f.id}"${i === 0 ? ' checked' : ''} aria-label="${escAttr(f.label)}">`).join('\n    ')}
-    <div class="int-filters" role="group" aria-label="${escAttr(t('Filter integrations'))}">
-      ${filters.map((f) => `<label class="int-filter-pill" for="int-cat-${f.id}">${esc(f.label)}</label>`).join('\n      ')}
-    </div>
-    ${LANDING_INTEGRATIONS.map((item, i) => `<input class="int-pick-radio" type="radio" name="int-pick" id="int-pick-${i}"${i === 0 ? ' checked' : ''} aria-label="${escAttr(item.name)}">`).join('\n    ')}
-    <div class="int-grid">
-      ${LANDING_INTEGRATIONS.map((item, i) => `<label class="int-tile" data-cat="${item.cat}" for="int-pick-${i}" style="--int-hue:${item.hue}">
-        <span class="int-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg></span>
-        <span class="int-name">${esc(item.name)}</span>
-        <span class="int-tag">${esc(t(item.tag))}</span>
-        <span class="int-pop" aria-hidden="true"><b>${esc(item.name)}</b> <span>${esc(t(item.summary))}</span></span>
-      </label>`).join('\n      ')}
-    </div>
-    <div class="int-details">
-      ${LANDING_INTEGRATIONS.map((item) => `<div class="int-detail" style="--int-hue:${item.hue}">
-        <span class="int-detail-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg></span>
-        <div class="int-detail-copy">
-          <div class="int-detail-head"><b>${esc(item.name)}</b><span class="int-detail-badge">${esc(t(item.tag))}</span></div>
-          <p>${esc(t(item.summary))}</p>
-        </div>
-        <a class="hero-btn btn-primary btn-compact int-detail-link" href="${esc(localeHref(lang, item.slug))}">${esc(openGuide)} <span aria-hidden="true">→</span></a>
-      </div>`).join('\n      ')}
-    </div>
+    <h2 class="int-heading">${esc(t('Open source at heart. Friends with everyone.'))}</h2>
+    ${wall(true)}
+    ${wall(false)}
+    <p class="int-more"><a href="${esc(page)}">${esc(t('All integrations'))} <span aria-hidden="true">→</span></a></p>
   </div>
 </section>`;
 }
@@ -6162,7 +6113,7 @@ const FOOTER_SECTIONS: SitemapSection[] = [
   { hub: 'creators', label: 'Design and templates', slugs: ['using', 'design', 'create-a-tool', 'training-creators', 'training-delivery', 'templates', 'content-factory', 'batch', '3d-studio', 'chart', 'design-import', 'design-layout', 'darkroom', 'rebrand', 'text-composition', 'utilities', 'email', 'extension'] },
   { hub: 'creators', label: 'Design systems', slugs: ['brand-studio', 'onboard-a-brand', 'brand-architectures', 'kinds-of-communication', 'colourways', 'partners', 'brand-page'] },
   { hub: 'creators', label: 'Find and keep your work', slugs: ['find-your-work', 'sync', 'search', 'dashboard', 'profile', 'ask', 'favourites'] },
-  { hub: 'creators', label: 'Collaborate and export', slugs: ['formats', 'fallback-fonts', 'collaborate', 'collaborating-with-agents', 'project-asset-transfers', 'exporting'] },
+  { hub: 'creators', label: 'Collaborate and export', slugs: ['formats', 'fallback-fonts', 'integrations', 'collaborate', 'collaborating-with-agents', 'project-asset-transfers', 'exporting'] },
   { hub: 'creators', label: 'Motion and presenting', slugs: ['hdr-editing', 'sequence-editor', 'presenting', 'casting', 'interactive-pages', 'agenda', 'animating'] },
   { hub: 'creators', label: 'Music', slugs: ['background-music', 'music-generator', 'generated-music'] },
   { hub: 'creators', label: 'Team playbooks and comparisons', slugs: ['positioning', 'compare', 'compare-canva', 'compare-adobe', 'compare-figma', 'compare-render-apis', 'compare-converters', 'compare-penpot', 'compare-brand-portals', 'dam-production', 'sales', 'press', 'marketing', 'legal'] },
@@ -6340,6 +6291,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'hdr-editing': 'sliders',
   'sequence-editor': 'clock',
   'presenting': 'monitor',
+  'integrations': 'link',
   'casting': 'monitor',
   'interactive-pages': 'globe',
   'agenda': 'checklist',

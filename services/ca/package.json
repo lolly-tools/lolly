@@ -1,6 +1,6 @@
 {
   "name": "@lolly/ca-service",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "private": true,
   "description": "Lolly CA - OIDC-verified short-lived X.509 leaf issuance for on-device C2PA signing. Uses jose for OIDC verification.",
   "license": "MPL-2.0",

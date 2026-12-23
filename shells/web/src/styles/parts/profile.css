@@ -947,12 +947,15 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view .profile-row-desc { max-width: 62ch; font-size: var(--fs-sm); line-height: 1.5; color: var(--ui-color-text-muted); }
 .profile-view .profile-row-actions { display: flex; align-items: center; gap: var(--sp-4) var(--sp-6); flex-wrap: wrap; }
 /* Design apps: an app or a file type, with its one action at the end of the row. */
-.profile-view .profile-app-list { list-style: none; margin: 0; padding: 0; }
+.profile-view .profile-app-list { list-style: none; margin: 0; padding: 0; overflow: visible; }
 .profile-view .profile-app-row { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-columns: auto; align-items: center; gap: 0 var(--sp-6); min-height: 48px; padding: var(--sp-3) var(--sp-7); }
 .profile-view .profile-app-row > :not(.profile-app-note) { grid-row: 1; }
+.profile-view label.profile-app-row { cursor: pointer; }
+.profile-view label.profile-app-row:not([for]) { cursor: default; }
 .profile-view .profile-app-row .btn { display: inline-flex; align-items: center; gap: var(--sp-3); }
 .profile-view .profile-app-note { grid-column: 2 / -1; padding-bottom: var(--sp-3); font-size: var(--fs-sm); color: var(--ui-color-text-muted); }
-.profile-view .profile-rows + [data-creative-apps] .profile-app-row:first-child { border-top: 1px solid var(--ui-color-border-default); }
+.profile-view .profile-app-list label + .profile-app-note { display: block; padding: 0 var(--sp-7) var(--sp-4) calc(var(--sp-7) + var(--profile-mark-size) + var(--sp-6)); }
+.profile-view .profile-rows + [data-creative-apps] .profile-app-list > :first-child { border-top: 1px solid var(--ui-color-border-default); }
 /* A colour key as a row's mark (Storage): the bar's swatch, centred in the mark box. */
 .profile-view .profile-mark > .store-chip-sw { margin: auto; width: calc(12px * var(--a11y-fs)); height: calc(12px * var(--a11y-fs)); }
 /* Connected services (plans/129): the service rows' own parts. */

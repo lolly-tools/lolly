@@ -8,15 +8,15 @@
       "linux": { "desktop": ["gimp.desktop"], "base": ".config/GIMP/{version}", "sub": "palettes", "flatpak": "org.gimp.GIMP", "flatpakBase": "config/GIMP/{version}" }
     },
     {
-      "id": "inkscape", "name": "Inkscape", "file": "gpl",
-      "source": "src/io/resource.cpp profile_path()",
+      "id": "inkscape", "name": "Inkscape", "file": "gpl", "symbols": "symbols",
+      "source": "src/io/resource.cpp profile_path(); symbols from ui/dialog/symbols.cpp",
       "mac": { "bundles": ["org.inkscape.Inkscape"], "base": "Library/Application Support/org.inkscape.Inkscape/config/inkscape", "sub": "palettes" },
       "windows": { "menu": "Inkscape", "root": "APPDATA", "base": "inkscape", "sub": "palettes" },
       "linux": { "desktop": ["org.inkscape.Inkscape.desktop"], "base": ".config/inkscape", "sub": "palettes", "flatpak": "org.inkscape.Inkscape", "flatpakBase": "config/inkscape" }
     },
     {
-      "id": "krita", "name": "Krita", "file": "gpl",
-      "source": "KisResourceLocator.cpp, KoColorSet.cpp",
+      "id": "krita", "name": "Krita", "file": "gpl", "symbols": "symbols",
+      "source": "KisResourceLocator.cpp, KoColorSet.cpp, KoSvgSymbolCollectionResource.cpp",
       "mac": { "bundles": ["org.kde.krita", "org.krita"], "base": "Library/Application Support/krita", "sub": "palettes" },
       "windows": { "menu": "Krita", "root": "APPDATA", "base": "krita", "sub": "palettes" },
       "linux": { "desktop": ["org.kde.krita.desktop"], "base": ".local/share/krita", "sub": "palettes", "flatpak": "org.kde.krita", "flatpakBase": "data/krita" }

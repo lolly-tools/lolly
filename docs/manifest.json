@@ -864,6 +864,19 @@
       "group": "Motion and presenting"
     },
     {
+      "slug": "integrations",
+      "title": "Integrations",
+      "src": "integrations.md",
+      "description": "The open source projects, design apps, libraries, channels and agents Lolly works with, each with a link to its guide.",
+      "section": "create",
+      "path": "create/integrations",
+      "icon": "link",
+      "aliases": [],
+      "tools": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Collaborate and export"
+    },
+    {
       "slug": "casting",
       "title": "Casting, streaming and dual-display output",
       "src": "casting.md",

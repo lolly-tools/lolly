@@ -195,7 +195,7 @@ iOS나 Android에서 다른 앱으로부터 전달받는 문서는 48 MB로 제�
 
 **Lolly Assets**(`#/a`)에는 도구에서 사용할 수 있는 브랜드 로고, 이미지, 오디오, 모션이 종류별로 정리돼 있고 직접 추가한 파일도 있어요. 업로드한 파일은 기기에 저장돼요. Lolly Work를 쓰는 조직은 자체 접근 규칙을 적용한 공유 카탈로그를 제공할 수도 있어요([조직에서 Lolly 사용하기](/info/organisation.html)).
 
-![브랜드의 색상 견본과 글꼴, 직접 업로드한 파일이 있는 Assets](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
+![브랜드의 색상 견본과 글꼴, 직접 업로드한 파일이 있는 Assets](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
 - <!--i:upload--> **파일 가져오기.** 이미지, SVG, 오디오 클립, 동영상, Lottie, PDF 또는 PowerPoint 덱을 업로드 영역에 놓거나 클릭해서 선택하세요. 파일은 즉시 Assets와 모든 도구의 에셋 선택기에 나타나요. 여러 페이지가 있는 PDF나 `.pptx`는 보관할 페이지나 슬라이드를 물어보고, 각각을 SVG 에셋으로 만들어요. 도구 안에서 추가한 이미지는 **My images**에 원본 그대로 보관되므로 이미지의 Content Credential도 계속 검증돼요. 아주 큰 파일일 때만 크기를 조정할지 물어봐요. **Settings → Storage**에서 **My images**의 저장 용량을 확인할 수 있어요. 기기 저장 공간 외에는 용량 제한이 없어요. 업로드할 때 EXIF와 GPS 데이터를 제거하려면 **Settings → Feature flags**에서 **Strip metadata from uploads**를 켜세요. 어느 쪽이든 Content Credentials는 유지돼요.
 - <!--i:star--> **자주 쓰는 항목을 즐겨찾기에 추가하기.** 에셋이나 브랜드 색상 견본에 별표를 붙이면 모든 선택기의 맨 위에 고정돼요.

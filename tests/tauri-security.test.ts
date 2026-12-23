@@ -167,7 +167,11 @@ test('the page cannot name a path or supply code for a creative app', () => {
   for (const [, name, params] of commands) {
     assert.match(lib, new RegExp(`creative_apps::${name}\\b`), `${name} is registered`);
     const names = [...params!.matchAll(/(\w+):\s/g)].map(m => m[1]);
-    assert.ok(names.every(n => ['app', 'app_id', 'slug', 'palette'].includes(n!)), `${name} takes ${names.join(', ')}`);
+    assert.ok(names.every(n => ['app', 'app_id', 'brand', 'update'].includes(n!)), `${name} takes ${names.join(', ')}`);
   }
+  const brand = /pub struct Brand \{([^}]*)\}/.exec(source)![1]!;
+  assert.deepEqual([...brand.matchAll(/(\w+):\s/g)].map(m => m[1]), ['slug', 'palette', 'symbols', 'keep_symbols']);
+  const check = /fn check_brand\([^{]*\{([^}]*)\}/.exec(source)![1]!;
+  for (const part of ['check_slug', 'check_palette', 'check_symbols']) assert.ok(check.includes(part), `${part} runs before a write`);
   assert.doesNotMatch(source, /process::Command|Command::new/, 'finding and filling an app starts no program');
 });

@@ -195,7 +195,7 @@
 
 **Lolly Assets** (`#/a`) يضم ما يمكن لأدواتك استخدامه: شعارات العلامة التجارية والصور والصوت والحركة، مجمعة حسب النوع، وملفاتك الخاصة. تحفظ تحميلاتك على جهازك. ويمكن لمؤسسة تستخدم Lolly Work أيضا توفير كتالوج مشترك وفق قواعد الوصول الخاصة بها ([استخدام Lolly في مؤسستك](/info/organisation.html)).
 
-![Assets مع عينات ألوان العلامة التجارية وخطوطها وتحميلاتك الخاصة](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
+![Assets مع عينات ألوان العلامة التجارية وخطوطها وتحميلاتك الخاصة](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
 - <!--i:upload--> **أضف ملفاتك.** أفلت صورة أو SVG أو مقطعا صوتيا أو فيديو أو Lottie أو PDF أو عرض PowerPoint على منطقة التحميل، أو انقر للاختيار. يظهر الملف فورا في Assets وفي منتقي الأصول بكل أداة. عند إضافة PDF متعدد الصفحات أو ملف `.pptx`، يطلب منك اختيار الصفحات أو الشرائح التي تريد الاحتفاظ بها، وتصبح كل منها أصل SVG. تحفظ الصورة التي تضيفها داخل أداة دون تغيير في **My images**، فيظل التحقق من Content Credential الخاص بها ناجحا. لا يطلب تغيير الحجم إلا للملفات الكبيرة جدا. يعرض **Settings → Storage** مقدار ما يشغله **My images**. لا يوجد حد سوى سعة تخزين جهازك. لإزالة بيانات EXIF وGPS عند التحميل، شغل **Strip metadata from uploads** ضمن **Settings → Feature flags**. يحتفظ بـ Content Credentials في الحالتين.
 - <!--i:star--> **أضف ما تستخدمه كثيرا إلى المفضلة.** ضع نجمة على أصل أو عينة لون للعلامة التجارية لتثبيتها في أعلى كل منتقي.

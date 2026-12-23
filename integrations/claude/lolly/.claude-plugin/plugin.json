@@ -1,7 +1,7 @@
 {
   "name": "lolly",
   "displayName": "Lolly",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Make on-brand files with Lolly: images, charts, posters, decks, diagrams, QR codes, print PDFs and motion, drawn from a design system. Adds the Lolly skill and connects the open Lolly MCP server, which needs no account.",
   "author": {
     "name": "Andy Fitzsimon",
