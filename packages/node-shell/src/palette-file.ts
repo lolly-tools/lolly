@@ -37,7 +37,7 @@ export function readGpl(text: string): PaletteFile | null {
   for (const line of text.split(/\r?\n/).slice(1)) {
     const title = /^Name:(.*)$/.exec(line);
     if (title && name === undefined) { name = clean(title[1]!); continue; }
-    const row = /^\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})(?:\s+(.*))?$/.exec(line);
+    const row = /^\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})(?!\S)([\s\S]*)$/.exec(line);
     if (!row) continue;
     const rgb = [Number(row[1]), Number(row[2]), Number(row[3])];
     if (rgb.some(v => v > 255)) continue;

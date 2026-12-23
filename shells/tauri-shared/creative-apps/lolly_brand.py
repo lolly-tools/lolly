@@ -27,7 +27,7 @@ def read_palette(path):
     """The name and (label, r, g, b) rows of a GIMP palette file, channels 0 to 1."""
     name, rows = "Lolly", []
     try:
-        with open(path, encoding="utf-8") as handle:
+        with open(path, encoding="utf-8", errors="replace") as handle:
             lines = handle.read(1024 * 1024).splitlines()
     except OSError:
         return name, rows
@@ -38,7 +38,7 @@ def read_palette(path):
             name = line[5:].strip() or name
             continue
         parts = line.split(None, 3)
-        if len(parts) < 3 or not all(part.isdigit() for part in parts[:3]):
+        if len(parts) < 3 or not all(len(p) <= 3 and p.isascii() and p.isdigit() for p in parts[:3]):
             continue
         channels = [min(255, int(part)) / 255 for part in parts[:3]]
         label = parts[3].strip() if len(parts) > 3 else "Colour"
@@ -46,6 +46,12 @@ def read_palette(path):
         if len(rows) >= MAX_COLOURS:
             break
     return name, rows
+
+
+def find_ours(items, key, value):
+    """The item this script made. A copy carries the same tag under another name, so the
+    name it was given has to match as well: a copy belongs to the person."""
+    return next((i for i in items if i.get(key) == value and i.get("lolly_name") == i.name), None)
 
 
 def to_linear(value):
@@ -64,10 +70,11 @@ class LOLLY_OT_add_palette(bpy.types.Operator):
             self.report({"WARNING"}, "No Lolly colours found")
             return {"CANCELLED"}
         # As for materials: a palette the person made is left alone, whatever its name.
-        palette = next((p for p in bpy.data.palettes if p.get("lolly_palette") == name), None)
+        palette = find_ours(bpy.data.palettes, "lolly_palette", name)
         if palette is None:
             palette = bpy.data.palettes.new(name)
             palette["lolly_palette"] = name
+            palette["lolly_name"] = palette.name
             palette.use_fake_user = True
         palette.colors.clear()
         # Palettes hold linear colour from 5.0 and display colour before that.
@@ -92,10 +99,11 @@ class LOLLY_OT_add_materials(bpy.types.Operator):
         for label, *rgb in rows:
             title = f"{name} {label}"
             # Materials a person made are never changed: only ones this script tagged.
-            material = next((m for m in bpy.data.materials if m.get("lolly_colour") == title), None)
+            material = find_ours(bpy.data.materials, "lolly_colour", title)
             if material is None:
                 material = bpy.data.materials.new(title)
                 material["lolly_colour"] = title
+                material["lolly_name"] = material.name
                 material.use_fake_user = True
             colour = (*[to_linear(c) for c in rgb], 1.0)
             if material.node_tree is None:

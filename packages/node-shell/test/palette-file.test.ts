@@ -47,3 +47,10 @@ test('the tokens document resolves to the same names and inks', () => {
   assert.deepEqual(swatches.map(s => [s.name, s.value]), [['Blue', '#0000ff'], ['Blue', '#0000ee'], ['青', '#0000dd']]);
   assert.equal(swatches[1]!.spot?.name, 'Ink');
 });
+
+test('a damaged GIMP row with a very long gap is read in one pass', () => {
+  const started = performance.now();
+  const read = readGpl(`GIMP Palette\n1 2 3${' '.repeat(200_000)}Red\rApple\n4 5 6\n7 8 9x\n`);
+  assert.deepEqual(read?.colours, [{ name: 'Red Apple', hex: '#010203' }, { name: '#040506', hex: '#040506' }]);
+  assert.ok(performance.now() - started < 1000);
+});
