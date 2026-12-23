@@ -1235,7 +1235,7 @@
     "Profile": {
       "module": "profile.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "70abdbb56a1fafbb620bd21bdac3380b01663992dab51a0fb2d85457ed8c5ddf"
+      "sha256": "e3fbb8fecfe3d66ef84e39d4c7ee2f03a122f219d77658e763e2126d54ad713a"
     },
     "RasterAPI": {
       "module": "raster.ts",
