@@ -48,6 +48,7 @@ test('all four top-level views render .history-fab in .gallery-topright with zer
     profile: { firstname: 'Andy' },
   }));
   const assetsBar = mount(catalogTopbarHtml({
+    allAssets: [],
     viewOptsOpen: false,
     favView: 'gallery',
     favStripOn: true,

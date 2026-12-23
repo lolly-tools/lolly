@@ -280,6 +280,8 @@ Subcommands:
   lolly unpack <file> --out-dir=<dir> [--pages=4-6,9] [--max-marks=40] [--json] [--force]
   kit add <page or folder> | list | show <id> [--out-dir=guests]
   lolly assets [query] [--type=raster]     list catalog asset ids usable as asset inputs
+  lolly assets <folder> [query]            list a folder's photos, 3D files, fonts and media with their facts
+        [--sort=name|taken|modified|size] [--type=model] [--duplicates] [--json]
   lolly batch <rows.csv> [--out-dir=./out] render one file per CSV row (--keep-going)
   lolly preflight <tool-id|url> [--json]   count and check an export without rendering it
                            add --rate-card=<f.json> to cost the counts against your
@@ -1019,6 +1021,18 @@ async function main(): Promise<void> {
   // `assets`: list catalog asset ids so they can be passed to any `asset`-type input
   // (the engine already resolves an id → the embedded asset).
   if (cmd === 'assets') {
+    // `lolly assets <folder>` reads a folder on disk, with the facts the web Assets
+    // view shows for an upload.
+    const library = await import('../src/library.ts');
+    if (positionals[1] && await library.isFolder(positionals[1])) {
+      await library.listLibraryCli(positionals[1], {
+        query: positionals[2], type: flags.type, sort: flags.sort, duplicates: isOn(flags.duplicates), json: g.json,
+      });
+      return;
+    }
+    for (const flag of ['sort', 'duplicates'] as const) {
+      if (flags[flag] !== undefined) throw usageError(`--${flag} works on a folder: lolly assets <folder> --${flag}`, 'CONFLICTING_FLAGS');
+    }
     await (await loadRun()).listAssetsCli(positionals[1], { type: flags.type, json: g.json });
     return;
   }

@@ -188,7 +188,7 @@ export async function editTags(cat: CatCtx, refs: AssetRef[]): Promise<void> {
     title: uploads.length === 1 ? t('Edit tags') : tRaw('Edit tags on {n} uploads', { n: uploads.length }),
     message: uploads.length === 1
       ? t('Comma-separated tags. They show in the details, feed search, and click-to-filter.')
-      : t('These tags join the ones each upload has. Start a tag with a minus sign to remove it.'),
+      : t('These tags join the ones each upload has. A minus sign in front removes a tag.'),
     value: current,
     placeholder: uploads.length === 1 ? t('e.g. logo, dark, print') : t('e.g. logo, dark, -draft'),
     confirmLabel: t('Save'),

@@ -7,6 +7,7 @@
  * Emoji are the SAME safe single-codepoint U+1F3xx–1F5xx set the gallery uses (see
  * emoji.ts) so terminal width == string-width and fixed-width rows don't drift.
  */
+import { libraryFacts, type LibraryEntry } from '@lolly-tools/node-shell/library-folder';
 import type { AssetRow } from '../catalog.ts';
 
 // Asset types that resolve to a picture - the only ones offered as an `asset` INPUT
@@ -22,8 +23,22 @@ export function assetEmoji(type?: string): string {
     case 'audio': return '🔊';
     case 'palette': return '🎨';
     case 'tokens': return '📦';
+    case 'model': return '🏺';
+    case 'font': return '🔤';
+    case 'video': return '🎥';
+    case 'document': return '📄';
     default: return '📎';
   }
+}
+
+/** A file in a folder on this computer, as a row of the same list. Its id is the path,
+ *  which is what an `asset` input takes for a local picture. */
+export function libraryRow(file: LibraryEntry): AssetRow {
+  return {
+    id: file.path, name: file.name, description: libraryFacts(file), type: file.type,
+    tags: [file.family ?? '', file.taken ?? ''].filter(Boolean),
+    formats: [{ format: file.format, url: '', size: file.bytes }],
+  };
 }
 
 /** First declared format string, e.g. "svg" / "png" / "json". */

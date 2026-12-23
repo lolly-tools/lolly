@@ -710,8 +710,7 @@ async function render(
       () => body.isConnected,
     );
   };
-  // The text sibling: upgrade ¶ stubs to fitted, brand-inked excerpts
-  // (lib/text-thumbs.ts) on the same grids, same lifecycle.
+  // The same for fonts and text excerpts (lib/font-tiles.ts, lib/text-thumbs.ts).
   const refreshTextThumbs = (): void => {
     observeFontTiles(body, id => candidateById.get(id) ?? userAssets.find(a => a.id === id));
     textThumbs?.destroy();
@@ -2116,10 +2115,7 @@ async function render(
   // the library - they don't depend on each other.
   if (showUserAssets) {
     Promise.all([
-      host.assets._listUserAssets().then(async list => {
-        await (await import('../lib/upload-thumbs.ts')).attachUploadThumbs(list);
-        return list;
-      }),
+      listUploadsWithThumbs(host),
       foldersReady, // shared with the Projects tab; sets `folders`
       profileReady,
     ])
@@ -2792,6 +2788,12 @@ async function probeMediaDurationMs(file: Blob, kind: 'video' | 'audio'): Promis
     if (url) URL.revokeObjectURL(url);
     if (el) { el.removeAttribute('src'); el.load(); }
   }
+}
+
+async function listUploadsWithThumbs(host: PickerHost): ReturnType<PickerHost['assets']['_listUserAssets']> {
+  const list = await host.assets._listUserAssets();
+  await (await import('../lib/upload-thumbs.ts')).attachUploadThumbs(list);
+  return list;
 }
 
 /** The first existing upload whose bytes are identical to `file`, or null. */

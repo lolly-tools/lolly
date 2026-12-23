@@ -96,3 +96,17 @@ export function buildFolderCoverDataUrl(
     ${emoji}
   </svg>`);
 }
+
+/** The files in the folders, each with its stored thumbnail. Uploads come from one read of
+ *  the library, because a folder can hold thousands of photos. */
+export async function resolveFolderImages(
+  assets: { get(id: string): Promise<AssetRef>; _listUserAssets(): Promise<readonly AssetRef[]> }, refs: readonly string[],
+): Promise<Map<string, AssetRef>> {
+  const uploads = refs.some(ref => ref.startsWith('user/'))
+    ? new Map((await assets._listUserAssets().catch(() => [])).map(ref => [ref.id, ref])) : null;
+  const out = new Map<string, AssetRef>();
+  const found = await Promise.all(refs.map(ref => uploads?.get(ref) ?? assets.get(ref).catch(() => null)));
+  for (const [i, ref] of refs.entries()) { const asset = found[i]; if (asset) out.set(ref, asset); }
+  await (await import('../lib/upload-thumbs.ts')).attachUploadThumbs(out.values());
+  return out;
+}

@@ -4,7 +4,7 @@
  * them draws from a few kilobytes each and not from the originals.
  *
  * They live in the 'derived-media' store: made on the device, never backed up,
- * cleared with the other caches and made again when missing. A row names the
+ * cleared with the other caches and made again when missing. A row holds the
  * version it was made from, so replaced bytes never show an old picture.
  *
  * `meta.thumbUrl` is where a catalog asset already carries its small picture, and
@@ -16,7 +16,7 @@ import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { openDB } from '../bridge/db.ts';
 import { restoreAssetRecord, restoreCachedBlob, storeCachedBlob } from '../bridge/user-asset-storage.ts';
 import { drawModelStill, drawUploadThumb } from './model-still.ts';
-import { onIdle } from './preview-idle.ts';
+import { onIdle } from './preview-work-gate.ts';
 
 /** Pictures at or under both of these are already cheap to draw. */
 const SMALL_PIXELS = 1_200_000;
@@ -43,7 +43,8 @@ export function wantsUploadThumb(ref: AssetRef): boolean {
 }
 
 /** id -> the stored picture, for this page. `null` marks one that cannot be made. */
-const held = new Map<string, { version: string; blob: Blob | null; url?: string }>();
+interface Held { version: string; blob: Blob | null; url?: string }
+const held = new Map<string, Held>();
 let loaded: Promise<void> | null = null;
 
 async function load(db: ThumbDb): Promise<void> {
@@ -54,13 +55,18 @@ async function load(db: ThumbDb): Promise<void> {
   }
 }
 
+function urlOf(row: Held): string {
+  if (!row.url && row.blob) row.url = URL.createObjectURL(row.blob);
+  return row.url ?? '';
+}
+
 function attach(ref: AssetRef): boolean {
   const row = held.get(ref.id);
   if (row?.version !== versionOf(ref)) return false;
   if (row.blob) {
     ref.meta ??= {};
     // A model's tile reads its still from posterUrl, as a catalog model's does.
-    Object.defineProperty(ref.meta, ref.type === 'model' ? 'posterUrl' : 'thumbUrl', { configurable: true, enumerable: false, get: () => (row.url ??= URL.createObjectURL(row.blob!)) });
+    Object.defineProperty(ref.meta, ref.type === 'model' ? 'posterUrl' : 'thumbUrl', { configurable: true, enumerable: false, get: () => urlOf(row) });
   }
   return true;
 }
@@ -69,7 +75,7 @@ function attach(ref: AssetRef): boolean {
 export async function storeUploadThumb(ref: AssetRef, blob: Blob, made?: { picture: Blob | null }): Promise<void> {
   if (!wantsUploadThumb(ref)) return;
   try {
-    const db = await openDB() as unknown as ThumbDb;
+    const db: ThumbDb = await openDB();
     const picture = made ? made.picture
       : ref.type === 'model' ? (await drawModelStill(new Uint8Array(await blob.arrayBuffer()), ref.format, String(ref.meta?.name ?? ''))).picture
       : await drawUploadThumb(blob, ref.width, ref.height);
@@ -109,8 +115,9 @@ export async function attachUploadThumbs(refs: Iterable<AssetRef>, opts: { compl
     const all = [...refs].filter(ref => ref.source === 'user');
     const wanted = all.filter(wantsUploadThumb);
     if (!wanted.length) return;
-    const db = await openDB() as unknown as ThumbDb;
-    await (loaded ??= load(db));
+    const db: ThumbDb = await openDB();
+    loaded ??= load(db);
+    await loaded;
     queue = wanted.filter(ref => !attach(ref));
     if (opts.complete) {
       const live = new Set(all.map(ref => ref.id));

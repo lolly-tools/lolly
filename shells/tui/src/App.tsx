@@ -121,7 +121,7 @@ export function App({ tools, bridge, firstRun = false, catalogError }: { catalog
     case 'profile':
       return <Profile bridge={bridge} onNav={goNav} onQuit={quit} />;
     case 'catalog':
-      return <Assets onNav={goNav} onQuit={quit} onOpenTool={(toolId, query) => nameById.has(toolId) && setRoute({ name: 'tool', toolId, query })} />;
+      return <Assets onNav={goNav} onQuit={quit} onOpenTool={(toolId, query, values) => nameById.has(toolId) && setRoute({ name: 'tool', toolId, query, values })} />;
     case 'system':
       return <System onChanged={() => setBrandRevision(value => value + 1)} onNav={goNav} onQuit={quit} initialAction={route.action} />;
     case 'tool':

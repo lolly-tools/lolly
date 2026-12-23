@@ -102,6 +102,17 @@ $ lolly assets --type=rastor
 Error: No catalog asset has type "rastor". This catalog has: audio, data, lut, model, palette, raster, tokens, vector.
 ```
 
+Give `assets` a folder instead and it lists the photos, 3D files, fonts, artwork, sound and video inside, read where they are. Nothing is copied or changed:
+
+```bash
+lolly assets ./photos --sort=taken          # newest first, with pixel sizes and dates
+lolly assets ~/Prints --type=model          # STL and OBJ sizes in millimetres
+lolly assets ./fonts sans                   # each file's typeface, weight and style
+lolly assets ./photos --duplicates --json   # files with the same bytes as an earlier one
+```
+
+A folder needs a slash or a dot in its name (`./logo`), so `lolly assets logo` always searches the catalog. `--sort` takes `name`, `taken`, `modified` or `size`.
+
 An `asset` input takes any asset id or a `lolly.tools` tool URL, which places that tool's render. To write a bare asset to a file, use the `asset-export` tool:
 
 ```bash

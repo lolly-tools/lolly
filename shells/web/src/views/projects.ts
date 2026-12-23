@@ -96,7 +96,7 @@ import { getSessionSource } from '../lib/session-source.ts';
 import { openRequestedTeamProject, openTeamProjects, createSharedProjectsView, wrapProjectsSplitHtml, type TeamProjectsDoor } from './projects-team.ts';
 import type { ProjectAssetHost } from './projects-drop-assets.ts';
 import { projectsDropDoor, settleFolder, wireProjectFolderTargets, wireProjectDragSources } from './projects-drop.ts';
-import { buildFolderCoverDataUrl, collectFolderMosaicPreviews, resolveVisualMemberPreview } from './projects-folder-previews.ts';
+import { buildFolderCoverDataUrl, collectFolderMosaicPreviews, resolveFolderImages, resolveVisualMemberPreview } from './projects-folder-previews.ts';
 import { showDuplicatedSessionToast, showProjectMoveToast, showProjectOutputsToast, snapshotMoveOrigins } from './projects-move-toast.ts';
 import { onTeamMoveClick, promptMoveLocalItemsToTeam, teamMoveButtonHtml, wireLocalTeamDrops, type LocalProjectItem, type TeamTransferDeps } from './projects-team-transfer.ts';
 import { applyTileStates, approvalInfoRows, readSessionApprovals } from './projects-tile-state.ts';
@@ -389,15 +389,7 @@ export async function mountProjects(
   // reconciles the membership on the next pass.
   async function resolveImages(): Promise<void> {
     const refs = [...new Set(folders.flatMap(f => f.items.filter(i => i.type === 'image').map(i => i.ref)))];
-    // One read for all uploads: a folder can hold thousands of photos.
-    const uploads = refs.some(ref => ref.startsWith('user/'))
-      ? new Map((await (host as ProjectsHost).assets._listUserAssets().catch(() => [])).map(r => [r.id, r])) : null;
-    const resolved = await Promise.all(refs.map(async ref => {
-      const known = uploads?.get(ref) ?? await host.assets.get(ref).catch(() => null);
-      return known && [ref, known] as const;
-    }));
-    imageRefs = new Map(resolved.filter(Boolean) as [string, AssetRef][]);
-    await (await import('../lib/upload-thumbs.ts')).attachUploadThumbs(imageRefs.values());
+    imageRefs = await resolveFolderImages((host as ProjectsHost).assets, refs);
   }
 
   // Rebuild the derived indices from the freshly-loaded folders/entries. One linear pass

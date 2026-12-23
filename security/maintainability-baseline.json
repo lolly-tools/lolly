@@ -42,10 +42,10 @@
       "typeEscapes": 13
     },
     "shells/web/src/lib/drop-router.ts": {
-      "lines": 1622,
+      "lines": 1601,
       "largestFunctionLines": 185,
       "importFanIn": 26,
-      "importFanOut": 42,
+      "importFanOut": 44,
       "typeEscapes": 16
     },
     "shells/web/src/lib/lofi-voices.ts": {
@@ -133,10 +133,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2283,
+      "lines": 2280,
       "largestFunctionLines": 1968,
       "importFanIn": 35,
-      "importFanOut": 76,
+      "importFanOut": 79,
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {
@@ -147,8 +147,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 1939,
-      "largestFunctionLines": 2528,
+      "lines": 1937,
+      "largestFunctionLines": 2526,
       "importFanIn": 1,
       "importFanOut": 68,
       "typeEscapes": 8

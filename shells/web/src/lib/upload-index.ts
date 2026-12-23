@@ -17,7 +17,7 @@ interface Row { id: string; checksum?: string; trashedAt?: string; blob?: Blob; 
 interface IndexDb {
   get(store: 'user-assets', key: string): Promise<Row | undefined>;
   getAll(store: 'user-assets'): Promise<Row[]>;
-  getAllKeys(store: 'user-assets'): Promise<string[]>;
+  getAllKeys(store: 'user-assets'): Promise<IDBValidKey[]>;
 }
 
 const byDigest = new Map<string, Set<string>>();
@@ -41,7 +41,8 @@ function add(row: Row): void {
 
 async function refresh(db: IndexDb): Promise<void> {
   if (!known.size) { for (const row of await db.getAll('user-assets')) add(row); return; }
-  for (const id of await db.getAllKeys('user-assets')) {
+  for (const key of await db.getAllKeys('user-assets')) {
+    const id = String(key);
     if (known.has(id)) continue;
     const row = await db.get('user-assets', id);
     if (row) add(row);
@@ -51,7 +52,8 @@ async function refresh(db: IndexDb): Promise<void> {
 /** The id of a live upload with exactly these bytes, or null. */
 export async function findUploadWithBytes(file: Blob, given?: IndexDb): Promise<string | null> {
   if (!globalThis.crypto?.subtle || !file.size || file.size > MAX_HASHED_BYTES) return null;
-  const db = given ?? await openDB() as unknown as IndexDb;
+  if (!given) return findUploadWithBytes(file, await openDB());
+  const db = given;
   await refresh(db);
   const want = await digestOf(file);
   for (const [id, size] of unhashed) {

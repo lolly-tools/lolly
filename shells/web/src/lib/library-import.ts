@@ -14,7 +14,7 @@
  */
 import { t, tRaw } from '../i18n.ts';
 import { announce } from '../a11y.ts';
-import type { PickerHost } from '../views/picker.ts';
+import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { folderOf } from './dropped-files.ts';
 import { startJob } from './jobs.ts';
 import { playSfx } from './sfx.ts';
@@ -23,15 +23,15 @@ import { playSfx } from './sfx.ts';
 export const ASK_LIMIT = 5;
 
 /** The ingest functions of the picker, passed in by the view that already holds them. */
-export interface LibraryIngest {
-  storeUserUpload: typeof import('../views/picker.ts').storeUserUpload;
+export interface LibraryIngest<H> {
+  storeUserUpload(host: H, file: File, o: { sourceHint: string; batch: boolean }): Promise<{ id: string }>;
   isPdfUpload(file: File): boolean;
   isPptxUpload(file: File): boolean;
 }
 
 export interface LibraryImportOptions {
   source?: string;
-  /** Called with each new id as it lands, before the next file starts. */
+  /** Called with each new id once it is stored, before the next file starts. */
   onStored?(id: string): void | Promise<void>;
   /** Interactive only: the file to add instead, or null when the person backed out. */
   prepare?(file: File): Promise<File | null>;
@@ -46,12 +46,16 @@ export interface LibraryImportResult { ids: string[]; failed: number; stopped: b
 const message = (err: unknown): string => (err as { code?: unknown }).code
   ? (err as Error).message : tRaw('Upload failed: {message}', { message: (err as Error).message });
 
-type RecordHost = PickerHost & { assets: PickerHost['assets'] & {
-  _updateUserAssetMeta?(id: string, meta: Record<string, unknown>): Promise<void>;
-} };
+export interface LibraryHost {
+  log: HostV1['log'];
+  assets: Pick<HostV1['assets'], 'get'> & {
+    _uploadUserAsset(record: { id: string; type: 'data'; format: string; blob: Blob; version: string; meta: Record<string, unknown> }): Promise<unknown>;
+    _updateUserAssetMeta?(id: string, meta: Record<string, unknown>): Promise<void>;
+  };
+}
 
 /** Keep a document whole, as a data asset the grid can preview. */
-async function storeWhole(host: PickerHost, file: File, format: 'pdf' | 'pptx'): Promise<string> {
+async function storeWhole(host: LibraryHost, file: File, format: 'pdf' | 'pptx'): Promise<string> {
   const known = await (await import('./upload-index.ts')).findUploadWithBytes(file).catch(() => null);
   if (known) return known;
   const id = `user/upload/${Date.now()}-${crypto.randomUUID().slice(0, 8)}-${file.name.replace(/[^a-z0-9.-]/gi, '_')}`;
@@ -62,7 +66,7 @@ async function storeWhole(host: PickerHost, file: File, format: 'pdf' | 'pptx'):
 /** Large imports take turns: two folders dropped one after the other never decode together. */
 let lane: Promise<unknown> = Promise.resolve();
 
-export async function importToLibrary(host: PickerHost, ingest: LibraryIngest, dropped: readonly File[], o: LibraryImportOptions = {}): Promise<LibraryImportResult> {
+export async function importToLibrary<H extends LibraryHost>(host: H, ingest: LibraryIngest<H>, dropped: readonly File[], o: LibraryImportOptions = {}): Promise<LibraryImportResult> {
   const { expandArchiveFiles, isIgnoredUploadName } = await import('./archive-ingest.ts');
   const files = (await expandArchiveFiles([...dropped])).filter(file => !isIgnoredUploadName(file.name));
   const many = files.length > ASK_LIMIT;
@@ -114,7 +118,7 @@ export async function importToLibrary(host: PickerHost, ingest: LibraryIngest, d
 }
 
 /** A folder's name becomes a tag, so a folder of photos stays findable as one set. */
-async function tagWithFolder(host: RecordHost, id: string, folder: string): Promise<void> {
+async function tagWithFolder(host: LibraryHost, id: string, folder: string): Promise<void> {
   const ref = await host.assets.get(id).catch(() => null);
   const tags = Array.isArray(ref?.meta?.tags) ? ref.meta.tags.map(String) : [];
   if (!ref || tags.includes(folder)) return;
