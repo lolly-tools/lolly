@@ -57,6 +57,6 @@ test('a Procreate palette holds the first 30 colours as HSB', async () => {
   const [palette] = JSON.parse(strFromU8(unzipSync(bytes)['Swatches.json']!)) as [{ name: string; swatches: Array<{ hue: number; saturation: number; brightness: number }> }];
   assert.equal(palette.name, 'Demo');
   assert.equal(palette.swatches.length, 30);
-  const near = (at: number, h: number, s: number, b: number) => [h, s, b].forEach((want, i) => assert.ok(Math.abs(Object.values(palette.swatches[at]!)[i] as number - want) < 0.01));
+  const near = (at: number, h: number, s: number, b: number) => assert.deepEqual(Object.values(palette.swatches[at]!).slice(0, 3).map(n => Math.round(n * 100)), [h, s, b].map(n => Math.round(n * 100)));
   near(0, 0, 1, 1); near(1, 1 / 3, 1, 1); near(2, 2 / 3, 1, 1); near(3, 0, 0, 0.5); near(4, 0, 0, 0);
 });

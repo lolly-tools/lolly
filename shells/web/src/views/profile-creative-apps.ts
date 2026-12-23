@@ -76,7 +76,7 @@ export async function mountCreativeApps(body: HTMLElement, host: HostV1, invoke:
       if (input.checked) {
         await addToCreativeApp(invoke, id, palette);
         keepCreativeApps(host, invoke);
-        note = tRaw('Added, and kept up to date. If {app} is open, restart it.', { app });
+        note = tRaw('Added, and kept up to date. Restart {app} to see the change.', { app });
       } else {
         await removeFromCreativeApp(invoke, id);
         note = tRaw('Removed from {app}.', { app });

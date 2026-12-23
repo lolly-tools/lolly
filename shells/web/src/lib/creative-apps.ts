@@ -31,7 +31,7 @@ export interface BrandPalette {
   /** The same name as a file name part. */
   slug: string;
   gpl: string;
-  /** Logos and icons as one symbol library. Read once, when an app or a download needs it. */
+  /** Logos and icons as one symbol library. Read once, on first use. */
   symbols(): Promise<string | null>;
   file(kind: PaletteFileKind): Promise<{ blob: Blob; filename: string }>;
 }
@@ -175,7 +175,7 @@ export const removeFromCreativeApp = async (invoke: TauriInvoke, appId: string):
 
 /**
  * Bring each switched-on app up to date and answer the list as it is now. A file the
- * person changed or deleted stays as they left it.
+ * person changed or deleted stays that way.
  */
 export async function updateCreativeApps(invoke: TauriInvoke, palette: BrandPalette): Promise<CreativeApp[]> {
   const apps = await detectCreativeApps(invoke, palette);

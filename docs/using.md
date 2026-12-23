@@ -216,7 +216,7 @@ Each colour is a card like any other asset. Click one to open its details, selec
 
 ### Give your other apps the brand
 
-**Settings → Connected services → Design apps** puts your brand where your other apps look for it.
+**Settings → Connected services → Design apps** puts your brand where your other apps look for one.
 
 In the desktop app, Lolly finds GIMP, Inkscape, Krita, LibreOffice and Blender on your computer. Each has one switch. Turn an app on and Lolly copies your brand into that app's own folders, then keeps it current: change a colour in Lolly and the app has it the next time it starts.
 
@@ -226,7 +226,7 @@ In the desktop app, Lolly finds GIMP, Inkscape, Krita, LibreOffice and Blender o
 | GIMP, LibreOffice | Colours | The palette list |
 | Blender | Colours and materials | The **Lolly** tab in the 3D view's sidebar |
 
-Lolly writes only its own files. It leaves a file you changed or deleted as you left it. Turn the switch off and every file it added goes. An app that you have never opened has no folders yet, so open it once first.
+Lolly writes only its own files. A file you changed or deleted stays that way. Turn the switch off and every file it added goes. An app that you have never opened has no folders yet, so open it once first.
 
 On a phone or tablet, **Share** opens the share sheet with the right file for the app: Procreate, Affinity, Photoshop and Illustrator on iPhone and iPad, and Krita on Android. A Procreate palette holds your first 30 colours. In a browser the same list downloads each file.
 

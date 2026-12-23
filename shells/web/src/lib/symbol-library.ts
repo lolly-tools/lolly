@@ -38,7 +38,7 @@ function rulesOf(css: string): Rule[] | null {
     }));
 }
 
-/** One drawing as the inside of a `<symbol>`, or null when a symbol cannot hold it. */
+/** One drawing as the inside of a `<symbol>`, or null when it holds more than a symbol can. */
 function standalone(doc: Document, source: SymbolSource, id: string): Element | null {
   const parsed = new DOMParser().parseFromString(inlineLocalUse(source.svg).markup, 'image/svg+xml');
   const root = parsed.documentElement;
