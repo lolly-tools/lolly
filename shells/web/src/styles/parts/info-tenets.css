@@ -1,0 +1,238 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* The samples, signed files and value text stay in the document. */
+.page-tenets .tn-band {
+  --paper: #f9f7ef;
+  --ink: #0a2520;
+  --soft: #415550;
+  --leaf: #008058;
+  --text: var(--ink);
+  --muted: var(--soft);
+  --green: var(--leaf);
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  padding-block: clamp(4rem, 8vw, 9rem);
+  font-family: SUSE, sans-serif;
+}
+html[data-theme='dark'] .page-tenets .tn-band {
+  --paper: #0a2421;
+  --ink: #f5fff7;
+  --soft: #c1ddd3;
+  --leaf: #83edb1;
+}
+.page-tenets .tn-inner {
+  max-width: 82rem;
+}
+.page-tenets .tn-band :is(.tn-vision, .tn-mission-line, blockquote, .md-col h3) {
+  font-family: Outfit, SUSE, sans-serif;
+  font-weight: 570;
+  letter-spacing: normal;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.page-tenets .tn-label {
+  font-family: SUSE, sans-serif;
+  font-size: 1rem;
+  font-weight: 540;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--soft);
+}
+.page-tenets .tn-label::before,
+.page-tenets .tn-col-icon::after {
+  display: none;
+}
+.page-tenets .tn-hero {
+  background: radial-gradient(ellipse at 84% 47%, #69d49329, transparent 47%), var(--paper);
+  --on-band-dark: 165 32% 18%;
+}
+html[data-theme='dark'] .page-tenets .tn-hero {
+  --on-band-dark: 153 50% 95%;
+}
+.page-tenets .tn-hero-grid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.page-tenets .tn-band .tn-vision {
+  font-size: clamp(2.3rem, 5.55cqi, 5.2rem);
+  color: var(--ink);
+}
+.page-tenets .tn-vision-end {
+  color: var(--leaf);
+}
+.page-tenets .tn-gloss {
+  color: var(--soft);
+  font-size: clamp(1.05rem, 1.55vw, 1.32rem);
+  max-width: 34ch;
+}
+.page-tenets .tn-gloss strong {
+  color: var(--ink);
+}
+.page-tenets .tn-sample-tabs {
+  gap: clamp(0.6rem, 1.85vw, 2rem);
+  flex-wrap: wrap;
+}
+.page-tenets .tn-sample-tabs label {
+  border: 0;
+  color: var(--soft);
+  font-size: 0.975rem;
+}
+.page-tenets .tn-samples .tn-sample-tabs label:hover,
+.page-tenets .tn-samples .tn-sample-actions a {
+  color: var(--ink);
+}
+.page-tenets .tn-samples:has(#tenet-motion:checked) label[for='tenet-motion'],
+.page-tenets .tn-samples:has(#tenet-print:checked) label[for='tenet-print'],
+.page-tenets .tn-samples:has(#tenet-vector:checked) label[for='tenet-vector'],
+.page-tenets .tn-samples:has(#tenet-screen:checked) label[for='tenet-screen'] {
+  color: var(--leaf);
+  font-weight: 720;
+}
+.page-tenets .tn-sample-stage {
+  height: clamp(16rem, 24vw, 23rem);
+}
+.page-tenets .tn-sample-stage :is(img, video) {
+  box-shadow: 0 24px 44px -20px #09292160;
+  border-radius: 0.5rem;
+}
+.page-tenets .tn-sample--print img {
+  rotate: -6deg;
+}
+.page-tenets .tn-sample-actions {
+  margin-top: 2rem;
+}
+.page-tenets :is(.tn-mantra, .tn-mission) {
+  background: #061b19;
+  --ink: #f9fff8;
+  --leaf: #87eeb0;
+  --soft: #d1e8df;
+  color: var(--ink);
+}
+.page-tenets .tn-mantra .tn-inner {
+  display: block;
+  text-align: center;
+}
+.page-tenets :is(.tn-mantra, .tn-values) .tn-label {
+  justify-content: center;
+  margin-bottom: 1.8rem;
+}
+.page-tenets .tn-mantra blockquote {
+  font-size: clamp(2.2rem, 5cqi, 5rem);
+  max-width: 24ch;
+  margin: auto;
+  color: inherit;
+  border: none;
+  padding: 0;
+}
+.page-tenets .tn-mantra blockquote strong {
+  font-weight: 570;
+  color: var(--leaf);
+}
+.page-tenets .tn-values .md-cols {
+  gap: clamp(2rem, 5vw, 6rem);
+}
+.page-tenets .tn-values .md-col,
+.page-tenets .tn-values .md-col:first-child {
+  border: 0;
+  text-align: center;
+  padding: 0;
+}
+.page-tenets .tn-values .md-col p {
+  margin-inline: auto;
+}
+.page-tenets .tn-values .tn-col-icon {
+  display: block;
+  position: static;
+  background: none;
+  border: 0;
+  width: clamp(8rem, 15vw, 14rem);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto 1.6rem;
+}
+.page-tenets .tn-col-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 13px 19px #163c2812);
+}
+.page-tenets .tn-mission .tn-mission-line {
+  max-width: 16ch;
+  color: var(--ink);
+}
+.page-tenets .tn-art--infinity > img {
+  width: 42%;
+  opacity: 0.8;
+  rotate: 18deg;
+  top: 2%;
+  right: 1%;
+}
+.page-tenets .tn-why {
+  text-align: center;
+  padding-block: 4.5rem;
+}
+.page-tenets .tn-why .tn-label {
+  justify-content: center;
+}
+.page-tenets .tn-why p {
+  margin-inline: auto;
+}
+@media (max-width: 760px) {
+  .page-tenets .tn-hero-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .page-tenets .tn-hero .tn-label {
+    justify-content: center;
+  }
+  .page-tenets .tn-gloss {
+    margin-inline: auto;
+  }
+  .page-tenets .tn-band .tn-vision {
+    font-size: clamp(2rem, 11.4cqi, 3.85rem);
+  }
+  .page-tenets .tn-sample-stage {
+    height: clamp(11rem, 55vw, 15rem);
+  }
+  .page-tenets .tn-sample-tabs label {
+    font-size: 0.875rem;
+  }
+  .page-tenets .tn-hero {
+    padding-block: 2.5rem;
+  }
+  .page-tenets .tn-mission .tn-inner {
+    display: flex;
+    flex-direction: column;
+  }
+  .page-tenets .tn-art--infinity {
+    position: relative;
+    margin: 1.5rem auto;
+    width: 100%;
+  }
+  .page-tenets .tn-art--infinity > img {
+    position: static;
+    width: 80%;
+    margin: auto;
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-a11y-motion='reduce']) .page-tenets .tn-sample-panel {
+    animation: tenet-show calc(var(--dur-4) * 1.24) ease-out;
+  }
+  html:not([data-a11y-motion='reduce']) .page-tenets .tn-col-icon img {
+    transition: transform calc(var(--dur-4) * 1.67) cubic-bezier(0.2, 0.85, 0.22, 1);
+  }
+  html:not([data-a11y-motion='reduce']) .page-tenets .tn-values .md-col:hover img {
+    transform: rotate(16deg) scale(1.045);
+  }
+}
+@keyframes tenet-show {
+  from {
+    opacity: 0.3;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

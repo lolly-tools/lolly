@@ -41,6 +41,8 @@ import { toAppHref, toReaderHref } from './docs-nav.ts';
 import { mountCoverFlow } from './covers-flow.ts';
 import { wireAgentCopy } from './agent-copy.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
+import tenetsCss from '../styles/parts/info-tenets.css?raw';
+import formCss from '../styles/parts/info-form.css?raw';
 import landingCss from '../styles/parts/docs-landing.css?raw';
 
 /** Marks the singleton <style> so a second landing mount reuses it. */
@@ -301,7 +303,7 @@ export function ensureLandingStyles(): void {
   const source = typeof landingCss === 'string' ? landingCss : '';
   const el = document.createElement('style');
   el.setAttribute(STYLE_MARK, '');
-  el.textContent = landingStyleText(source);
+  el.textContent = landingStyleText(source) + [formCss, tenetsCss].filter(css => typeof css === 'string').join('\n');
   document.head.appendChild(el);
 }
 

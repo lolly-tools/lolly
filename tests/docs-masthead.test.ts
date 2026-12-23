@@ -110,10 +110,11 @@ test('every article page opens with the masthead band, and the landing does not'
   }
   const landing = bodyOf(page('index.html'));
   assert.ok(!/docs-masthead/.test(landing), 'the landing page grew an article masthead (it has its own hero)');
-  assert.match(landing, /id="heroCanvas"/, 'the landing lost its hero canvas');
+  assert.ok(landing.includes('class="form-page"') && landing.includes('class="campaign"'));
+  assert.ok(!landing.includes('id="heroCanvas"'), 'the English hero uses the campaign artwork');
 });
 
-test('every docs page carries the sections once, in the bar; the landing carries them in its page', { skip: built }, () => {
+test('every docs page carries the sections once, in the bar; the landing carries them in Guides', { skip: built }, () => {
   // Plan 354 D7: the six sections sit in the site bar's middle, where the app keeps its
   // view tabs, on every docs page: an article, a format page, a specification chapter
   // and the immersive Tenets page. The landing's bar has no tabs; its strip stays in
@@ -125,15 +126,18 @@ test('every docs page carries the sections once, in the bar; the landing carries
     if (!existsSync(file)) continue; // a page family a trimmed build left out
     const body = bodyOf(readFileSync(file, 'utf-8'));
     const navs = body.match(/<nav class="docs-pathways"/g) ?? [];
+    if (rel === 'index.html') {
+      assert.equal(navs.length, 0, 'sections are in Guides on the Form landing');
+      const guides = /<details class="guides">([\s\S]*?)<\/details>/.exec(body)?.[1] ?? '';
+      for (const section of ['start', 'create', 'build', 'manage', 'operate', 'trust']) {
+        assert.ok(guides.includes(`href="/info/${section}/`), section);
+      }
+      continue;
+    }
     assert.equal(navs.length, 1, `${rel}: expected exactly one pathways strip, found ${navs.length}`);
     const header = /<header class="site-bar[\s\S]*?<\/header>/.exec(body)?.[0] ?? '';
-    if (rel === 'index.html') {
-      assert.ok(!header.includes('<nav class="docs-pathways"'), 'the landing\'s bar has no tabs; the strip sits under the hero');
-      assert.match(body, /<div class="docs-strip-band[^"]*"><div class="docs-mast-inner"><nav class="docs-pathways"/, 'the landing lost its strip band');
-    } else {
-      assert.match(header, /<div class="site-tabs"><nav class="docs-pathways" aria-label="[^"]+">/, `${rel}: the sections are not in the bar's tab slot`);
-      assert.match(header, /<a class="docs-pathway active" href="[^"]+" aria-current="(?:page|true)">/, `${rel}: the bar does not mark the current section`);
-    }
+    assert.match(header, /<div class="site-tabs"><nav class="docs-pathways" aria-label="[^"]+">/, `${rel}: the sections are not in the bar's tab slot`);
+    assert.match(header, /<a class="docs-pathway active" href="[^"]+" aria-current="(?:page|true)">/, `${rel}: the bar does not mark the current section`);
     const hasBar = /<div class="doc-pagebar" data-doc-contents>/.test(body);
     if (hasBar) assert.match(body, /<nav class="doc-sheet-sections" aria-label="[^"]+">/, `${rel}: the page bar's sheet lost the sections`);
     else assert.match(header, /<div class="site-sheet-sections" role="group" aria-label="[^"]+">/, `${rel}: the phone menu no longer opens with the sections`);

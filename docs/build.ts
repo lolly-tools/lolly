@@ -60,6 +60,7 @@ import { resolveDocsArt, inlineDocsArt, mastheadArtBand } from './docs-art.ts';
 // reason as docs-art.ts for living outside this file - sealing is exercised by
 // tests/docs-page-seal.test.ts, and importing build.ts would build the site.
 import { pageSealLink, sealPages, type SealTarget } from './page-seal.ts';
+import { formLanding } from './form.ts';
 import { DOC_LOGOS } from './logos.ts';
 // The music genre pages and the background music hub: the pure page model, and the
 // app's own genre list, titles, icons and taglines (all free of the DOM).
@@ -2351,7 +2352,7 @@ ${FAQ_JS}`;
 // Tenet copy stays in markdown for search, translation and the downloadable source.
 // The renderer gives each tenet its own visual section.
 const TENET_ORDER = ['mantra', 'values', 'mission', 'why'] as const;
-const VALUE_ICONS = ['people', 'star', 'seal'];
+const VALUE_ART = ['form-0','form-1','form-2'];
 const TENET_SAMPLES = [
   { id: 'print', label: 'Print', format: 'pdf', width: 480, height: 640 },
   { id: 'screen', label: 'Screen', format: 'png', width: 800, height: 450 },
@@ -2432,7 +2433,7 @@ function renderTenetsPage(md: string, lang: Lang): string {
     if (key === 'values') {
       let col = 0;
       html = html.replace(/<div class="md-col"><h2([^>]*)>([\s\S]*?)<\/h2>/g, (_match, attrs, title) =>
-        `<div class="md-col"><span class="tn-col-icon" aria-hidden="true">${docIcon(VALUE_ICONS[col++] ?? 'star')}</span><h3${attrs}>${title}</h3>`);
+        `<div class="md-col"><span class="tn-col-icon" aria-hidden="true"><img loading="lazy" alt="" src="/info/form-media/${VALUE_ART[col++]}.svg"></span><h3${attrs}>${title}</h3>`);
     } else if (key === 'mission') {
       html = html.replace(/<p>([\s\S]*?)<\/p>/, '<h3 class="tn-mission-line">$1</h3>');
     }
@@ -2885,6 +2886,8 @@ function whoIsBehindBlock(lang: Lang): string {
 // the docs page the plan's disposition table names. The copy is docs/site/*.json;
 // only the hero's tagline and one-liner come from site.md.
 function buildLandingContent(md: string, lang: Lang = 'en') {
+  // Keep the translated front doors until the new copy has locale editions.
+  if (lang === 'en') return formLanding(readFileSync(resolve(__dirname, 'integrations.md'), 'utf8'), slug => localeHref(lang, slug));
   const rawSections = md.split(/\n---\n/);
   const heroSection = rawSections[0]!;
   // The hero tag + one-liner: site.md section[0]'s non-heading lines. A locale
@@ -6861,6 +6864,15 @@ function minifyCss(css: string): string {
 const DOCS_CSS = minifyCss(CSS + '\n' + PROSE_CSS + '\n' + EDITION_CSS + '\n' + COMPONENTS_CSS);
 const DOCS_CSS_FILE = `docs.${fingerprint(DOCS_CSS)}.css`;
 const DOCS_LANDING_CSS = minifyCss('@layer base, primitives, chrome, views, overrides, a11y;\n' + LANDING_CSS + '\n@layer views { .hero-wrap{--green:hsl(var(--band-accent));--hero-cta-ink:#09141a} }');
+const FORM_CSS = minifyCss(['info-form', 'info-tenets'].map(name =>
+  readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts', name + '.css'), 'utf8')).join('\n'));
+const FORM_CSS_FILE = `form.${fingerprint(FORM_CSS)}.css`;
+const FORM_CLIENT = buildSync({
+  entryPoints: [resolve(repoRoot, 'shells/web/src/lib/form-landing.ts')], bundle: true, write: false,
+  format: 'iife', globalName: 'LollyForm', minify: true, platform: 'browser', target: 'es2019',
+  footer: { js: 'LollyForm.mountForm(document);' },
+}).outputFiles[0]!.text;
+const FORM_JS_FILE = `form.${fingerprint(FORM_CLIENT)}.js`;
 const DOCS_LANDING_CSS_FILE = `docs-landing.${fingerprint(DOCS_LANDING_CSS)}.css`;
 const DOCS_JS_FILE = `docs.${fingerprint(DOCS_JS)}.js`;
 const DOCS_INIT_JS = [THEME_INIT_SCRIPT, SHOT_MOTION_INIT].map(stripScriptTags).join('\n;\n');
@@ -6885,6 +6897,7 @@ const NAV_ICON_SPRITE = createIconSprite({
 function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>, md = '') {
   const activeHref = page.slug === 'index' ? '/info/index.html' : `/info/${page.slug}.html`; // logical (English) - identity only
   const isLanding  = page.isLanding;
+  const isForm = isLanding && lang === 'en';
   // A generated page's slug carries a slash (formats/svg); a class name cannot, so
   // the body/main class uses a slash-free form. A normal slug has no slash, so this
   // is a no-op there and the existing page-<slug> classes stay byte-identical.
@@ -7025,13 +7038,15 @@ ${alternates}${seal}
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/SUSE[wght].woff2">
 ${DOCS_INIT_TAG}
 ${DOCS_CSS_LINK}${isLanding || page.immersive ? `\n${DOCS_LANDING_CSS_LINK}` : ''}
+${isForm || page.slug === 'tenets' ? `<link rel="stylesheet" href="/info/${FORM_CSS_FILE}">` : ''}
+${isForm ? `<script defer src="/info/${FORM_JS_FILE}"></script>` : ''}
 ${NOSCRIPT_NAV}
 </head>
 <body class="page-${slugClass}${contents.rail ? ' page-has-rail' : ''}">
 <a class="skip-link" href="#docs-main">${esc(t('Skip to content'))}</a>
-${buildNav(lang, page.slug, isLanding, sheet, strip)}
+${isForm ? '' : buildNav(lang, page.slug, isLanding, sheet, strip)}
 ${body}
-${FOOTER(lang, page)}
+${isForm ? `<div class="form-tools">${langPickerHtml(lang, page.slug)}${THEME_TOGGLE}<details><summary>All guides</summary>${footerSitemap(lang)}</details></div>` : FOOTER(lang, page)}
 ${DOCS_JS_TAG}
 </body>
 </html>`);
@@ -7134,6 +7149,9 @@ async function build() {
   writeFileSync(resolve(outDir, DOC_ICON_SPRITE.filename), DOC_ICON_SPRITE.svg, 'utf-8');
   writeFileSync(resolve(outDir, NAV_ICON_SPRITE.filename), NAV_ICON_SPRITE.svg, 'utf-8');
   writeFileSync(resolve(outDir, DOCS_CSS_FILE), DOCS_CSS, 'utf-8');
+  cpSync(resolve(__dirname, 'form-media'), resolve(outDir, 'form-media'), { recursive: true });
+  writeFileSync(resolve(outDir, FORM_JS_FILE), FORM_CLIENT);
+  writeFileSync(resolve(outDir, FORM_CSS_FILE), FORM_CSS);
   writeFileSync(resolve(outDir, DOCS_LANDING_CSS_FILE), DOCS_LANDING_CSS, 'utf-8');
   writeFileSync(resolve(outDir, DOCS_JS_FILE), DOCS_JS, 'utf-8');
   writeFileSync(resolve(outDir, DOCS_INIT_FILE), DOCS_INIT_JS, 'utf-8');
