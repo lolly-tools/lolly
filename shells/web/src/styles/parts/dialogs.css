@@ -516,7 +516,7 @@ html[data-a11y-motion="reduce"] .share-outcome-pill { transition: none; }
 /* The heading over one group of rows in a dialog. */
 .dialog-subhead {
   margin: 0 0 .5rem;
-  font-size: calc(.82rem * var(--a11y-fs)); font-weight: 650;
+  font-size: var(--fs-md); font-weight: 650;
   color: hsl(var(--muted-foreground));
 }
 /* Inside a collapsible section the fieldset drops its own border - the section owns it. */
