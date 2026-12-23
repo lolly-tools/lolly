@@ -83,7 +83,7 @@ function standalone(doc: Document, source: SymbolSource, id: string): Element | 
     const attributes = new Map([...from.attributes].filter(a => PAINT.has(a.name) || (from !== root && GEOMETRY.has(a.name))).map(a => [a.name, a.value]));
     for (const [name, text] of set.get(from) ?? []) attributes.set(name, text);
     for (const [name, raw] of attributes) {
-      const text = name === 'id' ? `${id}-${raw}` : value(raw);
+      const text = name === 'id' ? `${id}-${raw}` : name === 'filter' && !/^(none|url\()/.test(raw) ? null : value(raw);
       if (text === null) fits = false;
       // Read from a style only: it is a CSS property, never an SVG attribute.
       else if (name === 'mix-blend-mode') { if (/^[a-z-]+$/.test(text)) to.setAttribute('style', `mix-blend-mode:${text}`); else fits = false; }
@@ -115,7 +115,7 @@ export function symbolLibrary(name: string, sources: readonly SymbolSource[]): s
   title!.textContent = name;
   const used = new Set<string>();
   for (const source of sources) {
-    const base = `lolly-${source.name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'symbol'}`;
+    const base = `lolly-${source.name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'symbol'}`.replace(/^lolly-lolly-/, 'lolly-');
     let id = base;
     for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
     const symbol = standalone(doc, source, id);
