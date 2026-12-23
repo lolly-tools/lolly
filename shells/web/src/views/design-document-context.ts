@@ -104,7 +104,7 @@ const kitWatch = new WeakMap<HTMLElement, () => void>();
 export function wireDocumentContext(root: HTMLElement, port: DocumentThemePort | undefined, refused: () => void): void {
   if (!port) return;
   if (!kitWatch.has(root)) {
-    const off = onPieceKitChange(refused);
+    const off = onPieceKitChange(() => { if (root.isConnected) refused(); });
     kitWatch.set(root, off);
     whenGone(root, () => { off(); kitWatch.delete(root); });
   }

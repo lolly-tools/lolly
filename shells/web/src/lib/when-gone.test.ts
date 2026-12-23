@@ -63,8 +63,8 @@ test('the router listens before the first view mounts', () => {
   // Back or Cancel during the first mount went unheard and left an empty page.
   const main = src('main.ts');
   const first = main.slice(main.indexOf('firstNavigate ='));
-  assert.match(main, /listenForRoutes = |function listenForRoutes\(/);
-  assert.ok(first.indexOf('listenForRoutes()') > -1 && first.indexOf('listenForRoutes()') < first.indexOf('navigate(host'));
+  assert.match(main, /function listenForRoutes\(/);
+  assert.ok(first.indexOf('listenForRoutes(host)') > -1 && first.indexOf('listenForRoutes(host)') < first.indexOf('navigate(host'));
 });
 
 test('listeners a view puts on #view go when the view is left', () => {

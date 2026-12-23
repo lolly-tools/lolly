@@ -5,8 +5,8 @@
  * A component inside a view often listens to something that outlives the view: `document`,
  * or a store's subscriber set. The listener holds the component's element, and through
  * its parents the whole view that was left. Checking `isConnected` when the event next
- * fires is not enough, because many of these events never fire, so every visit kept its
- * page in memory.
+ * fires is not enough: many of these events never fire, and each visit then left a page
+ * behind in memory.
  *
  * The router calls {@link releaseGone} after each view has mounted. An element that has
  * been on the page and is no longer there is released then. One that has not been on the
