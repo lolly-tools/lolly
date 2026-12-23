@@ -119,11 +119,11 @@ test('the persona device is CSS-only: radio pairing in the stylesheet, radios in
   // The markup half reads the BUILT landing - absent where /info was never built
   // (CI; the built .html is gitignored). The stylesheet asserts above already ran,
   // so a CSS regression still fails there before this skip is reached.
-  if (!existsSync(join(INFO, 'index.html'))) {
+  if (!existsSync(join(INFO, 'de/index.html'))) {
     t.skip('no built /info on disk (run pnpm run build:info) - markup half enforced where the site is built');
     return;
   }
-  const landing = readFileSync(join(INFO, 'index.html'), 'utf8');
+  const landing = readFileSync(join(INFO, 'de/index.html'), 'utf8');
   assert.ok(landing.includes('<input class="persona-radio" type="radio" name="persona-door"'), 'the built landing ships the door radio group');
   assert.ok(landing.includes('<input class="lane-radio" type="radio" name="lane-you"'), 'each pane ships its lane radio group');
   assert.ok(landing.includes('<label class="persona-tab" for="door-'), 'each door tab is a label for its radio');

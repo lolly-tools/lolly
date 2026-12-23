@@ -637,7 +637,9 @@ test('a shut card opens again on the next visit', () => {
 test('built pages ship every mark closed', { skip: existsSync(join(ROOT, 'shells/web/public/info/trust/ai-stance.html')) ? false : 'no built /info on disk - run `pnpm run build:info`' }, () => {
   // The page asset (AI stance hero), the banked figure, a masthead, the landing mascots and
   // a page of screenshots: the kinds that used to differ in their resting state.
-  const pages = ['trust/ai-stance.html', 'create/positioning.html', 'trust/security.html', 'index.html', 'build/url-inputs.html'];
+  const pages = ['trust/ai-stance.html', 'create/positioning.html', 'trust/security.html', 'build/url-inputs.html'];
+  // The translated editions still show the signed mascots.
+  if (existsSync(join(ROOT, 'shells/web/public/info/de/index.html'))) pages.push('de/index.html');
   for (const page of pages) {
     const html = readFileSync(join(ROOT, 'shells/web/public/info', page), 'utf8');
     const buttons = [...html.matchAll(/<button type="button" class="shot-cred-btn"[^>]*>/g)].map((m) => m[0]);

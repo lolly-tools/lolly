@@ -61,6 +61,8 @@ import { enhanceDocsReading } from '../lib/docs-enhance.ts';
 import { enhanceDocsCredentials } from '../lib/docs-credential.ts';
 import { enhanceDocsLightbox, lightboxIcons, type DocsLightboxLabels } from '../lib/docs-lightbox.ts';
 import { registerOverlay } from '../lib/overlay-back.ts';
+import { mountModal } from '../components/modal.ts';
+import { mountForm } from '../lib/form-landing.ts';
 import { enhancePathwaysStrip, revealCurrentPage } from '../lib/docs-strip.ts';
 import { docsClipboardWriter, docsCopyLabels } from '../lib/docs-clipboard.ts';
 import { enhanceDocsFormats } from '../lib/docs-formats.ts';
@@ -535,7 +537,19 @@ export async function mountDocs(
   // (lib/docs-landing.ts). The audience strip needs no hydration since plan 123 D1 -
   // its pills are plain #id jump links the anchor handler above already intercepts,
   // and every card is open on both surfaces.
-  if (isLanding) { adaptLandingLinks(node); hydrateLandingCycle(node); hydrateLandingCovers(node); hydrateLandingAgentCopy(node); fitHeroCtaInk(node); }
+  if (isLanding && node.querySelector('.form-page')) {
+    adaptLandingLinks(node);
+    // The reader places the sitemap beside the article, in its own slot.
+    scope.add(mountForm(viewEl, (source, container) => {
+      const content = document.createDocumentFragment();
+      for (const child of source.childNodes) content.append(child.cloneNode(true));
+      return mountModal(content, {
+        container,
+        className: source.className,
+        ariaLabel: source.getAttribute('aria-label') ?? undefined,
+      });
+    }));
+  } else if (isLanding) { adaptLandingLinks(node); hydrateLandingCycle(node); hydrateLandingCovers(node); hydrateLandingAgentCopy(node); fitHeroCtaInk(node); }
 
   // Scroll to a deep-linked section once the page is in place.
   if (deepLink && scrollToHeading(node, deepLink, 'auto')) viewEl.dataset.deepScrolled = '';

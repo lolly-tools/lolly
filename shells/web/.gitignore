@@ -89,3 +89,8 @@ public/info/founded-by.svg
 # would be a record of nothing checkable. Every build re-creates the ones whose
 # page (or whose signed components) changed and leaves the rest untouched.
 public/info/*.c2pa
+
+# Form landing artwork and fingerprinted assets copied by docs/build.ts
+public/info/form-media/
+public/info/form.*.css
+public/info/form.*.js
