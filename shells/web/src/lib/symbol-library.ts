@@ -22,15 +22,18 @@ const PAINT = new Set(['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-wi
 const GEOMETRY = new Set(['d', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'fx', 'fy', 'width', 'height', 'points', 'transform', 'offset', 'id', 'viewBox', 'preserveAspectRatio', 'gradientUnits', 'gradientTransform', 'spreadMethod', 'clipPathUnits', 'maskUnits', 'maskContentUnits', 'patternUnits', 'patternContentUnits', 'patternTransform', 'filterUnits', 'primitiveUnits', 'stdDeviation', 'color-interpolation-filters']);
 /** A blur past this share of the drawing is the drawing, and Krita shows it sharp. */
 const MAX_BLUR = 0.01;
+/** A drawing with more stylesheet than this is not a logo. */
+const MAX_CSS = 50_000;
 /** Declarations that a still drawing can lose. */
 const HARMLESS = /^(-|font|text|letter|word|white|line-height|shape-|image-|color-|paint-order|isolation|enable-|overflow|cursor|pointer|transition|will-change|animation|transform-origin|transform-box)/;
 
 type Rule = { selector: string; weight: number; body: string };
 
 function rulesOf(css: string): Rule[] | null {
+  if (css.length > MAX_CSS) return null;
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@(-\w+-)?keyframes[^{]*\{([^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
   if (plain.includes('@')) return null;
-  return [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selectors, body]) =>
+  return plain.split('}').map(rule => rule.split('{')).filter(rule => rule.length === 2).flatMap(([selectors, body]) =>
     selectors!.split(',').map(one => {
       const selector = one.trim();
       const count = (re: RegExp): number => selector.match(re)?.length ?? 0;
@@ -38,7 +41,8 @@ function rulesOf(css: string): Rule[] | null {
     }));
 }
 
-/** One drawing as the inside of a `<symbol>`, or null when it holds more than a symbol can. */
+/** One drawing as the inside of a `<symbol>`, or null when it holds more than a symbol can.
+ *  An id inside gets the symbol's own id and a dot, which no symbol's id has. */
 function standalone(doc: Document, source: SymbolSource, id: string): Element | null {
   const parsed = new DOMParser().parseFromString(inlineLocalUse(source.svg).markup, 'image/svg+xml');
   const root = parsed.documentElement;
@@ -66,15 +70,16 @@ function standalone(doc: Document, source: SymbolSource, id: string): Element | 
   } catch { return null; }
 
   const box = root.getAttribute('viewBox') ?? `0 0 ${parseFloat(root.getAttribute('width') ?? '')} ${parseFloat(root.getAttribute('height') ?? '')}`;
-  if (!/^\s*(-?[\d.]+(e-?\d+)?[\s,]*){4}$/i.test(box)) return null;
+  const view = box.trim().split(/[\s,]+/);
+  if (view.length !== 4 || !view.every(one => one !== '' && Number.isFinite(Number(one)))) return null;
 
-  const side = Math.max(...box.trim().split(/[\s,]+/).slice(2).map(Number));
+  const side = Math.max(...view.slice(2).map(Number));
   const value = (raw: string): string | null => {
     const text = raw.trim();
     if (/var\(|\/\/|\\|javascript:/i.test(text)) return null;
     if (!/url\(/i.test(text)) return text;
     const ref = /^url\(\s*['"]?#([^'")\s]+)['"]?\s*\)/.exec(text);
-    return ref ? `url(#${id}-${ref[1]!})` : null;
+    return ref ? `url(#${id}.${ref[1]!})` : null;
   };
   let fits = true;
   const copy = (from: Element, to: Element): void => {
@@ -83,14 +88,14 @@ function standalone(doc: Document, source: SymbolSource, id: string): Element | 
     const attributes = new Map([...from.attributes].filter(a => PAINT.has(a.name) || (from !== root && GEOMETRY.has(a.name))).map(a => [a.name, a.value]));
     for (const [name, text] of set.get(from) ?? []) attributes.set(name, text);
     for (const [name, raw] of attributes) {
-      const text = name === 'id' ? `${id}-${raw}` : name === 'filter' && !/^(none|url\()/.test(raw) ? null : value(raw);
+      const text = name === 'id' ? `${id}.${raw}` : name === 'filter' && !/^(none|url\()/.test(raw) ? null : value(raw);
       if (text === null) fits = false;
       // Read from a style only: it is a CSS property, never an SVG attribute.
       else if (name === 'mix-blend-mode') { if (/^[a-z-]+$/.test(text)) to.setAttribute('style', `mix-blend-mode:${text}`); else fits = false; }
       else to.setAttribute(name, text);
     }
     const link = from.getAttribute('href') ?? from.getAttribute('xlink:href');
-    if (link && from !== root) { if (link.startsWith('#')) to.setAttribute('href', `#${id}-${link.slice(1)}`); else fits = false; }
+    if (link && from !== root) { if (link.startsWith('#')) to.setAttribute('href', `#${id}.${link.slice(1)}`); else fits = false; }
     if (from.localName === 'feGaussianBlur' && !(parseFloat(from.getAttribute('stdDeviation') ?? '0') <= side * MAX_BLUR)) fits = false;
     for (const child of from.children) {
       if (SILENT.has(child.localName) || child.namespaceURI !== NS) continue;
@@ -100,7 +105,7 @@ function standalone(doc: Document, source: SymbolSource, id: string): Element | 
   };
   const symbol = doc.createElementNS(NS, 'symbol');
   symbol.setAttribute('id', id);
-  symbol.setAttribute('viewBox', box.trim());
+  symbol.setAttribute('viewBox', view.join(' '));
   const title = symbol.appendChild(doc.createElementNS(NS, 'title'));
   title.textContent = source.name;
   // The root's own paint is inherited, and a symbol does not pass its own on.

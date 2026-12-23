@@ -10,11 +10,12 @@
 //!
 //! The page names an app and hands over a palette and a drawing of symbols. It never
 //! names a path, and it never supplies code: the folders come from `apps.json`, the
-//! drawing may hold plain shapes only and the Blender script is built into this binary. A copy of every file written is kept in Lolly's own data folder,
-//! so a file the person has since changed is neither replaced nor deleted.
+//! drawing may hold plain shapes only and the Blender script is built into this binary.
+//! A copy of every file written is kept in Lolly's own data folder, so a file the person
+//! has since changed is neither replaced nor deleted.
 
 use std::ffi::OsString;
-use std::io::ErrorKind;
+use std::io::{ErrorKind, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
@@ -80,11 +81,15 @@ struct Linux {
 
 /// What the page hands over: one design system's short name, colours, logos and icons.
 #[derive(Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct Brand {
     slug: String,
     palette: String,
     #[serde(default)]
     symbols: Option<String>,
+    /// The page could not read the logos this time, so a library already there stays.
+    #[serde(default)]
+    keep_symbols: bool,
 }
 
 fn registry() -> &'static [App] {
@@ -215,10 +220,11 @@ fn check_attribute(key: &str, value: &str) -> Option<()> {
     (known && inside && plain && !escaped).then_some(())
 }
 
-fn check_brand(brand: &Brand) -> Result<(), String> {
+/// Only what this app is given is checked: a drawing GIMP never sees cannot stop its palette.
+fn check_brand(app: &App, brand: &Brand) -> Result<(), String> {
     check_slug(&brand.slug)?;
     check_palette(&brand.palette)?;
-    brand.symbols.as_deref().map_or(Ok(()), check_symbols)
+    brand.symbols.as_deref().filter(|_| app.symbols.is_some()).map_or(Ok(()), check_symbols)
 }
 
 /// The files one app gets: where each goes below the app's own folder, and its contents.
@@ -234,6 +240,15 @@ fn files_for(app: &App, sub: &str, brand: &Brand) -> Vec<(String, Vec<u8>)> {
     let mut files = vec![(format!("{sub}/lolly-{}.gpl", brand.slug), palette)];
     if let (Some(folder), Some(symbols)) = (&app.symbols, &brand.symbols) {
         files.push((format!("{folder}/lolly-{}.svg", brand.slug), symbols.as_bytes().to_vec()));
+    }
+    files
+}
+
+/// `files_for`, with the symbol library written before when the page could not read one.
+fn wanted_files(app: &App, sub: &str, brand: &Brand, receipt: &Receipt) -> Vec<(String, Vec<u8>)> {
+    let mut files = files_for(app, sub, brand);
+    if let (Some(folder), true, None) = (&app.symbols, brand.keep_symbols, &brand.symbols) {
+        files.extend(receipt.files().into_iter().filter(|(name, _)| name.strip_prefix(folder.as_str()).is_some_and(|rest| rest.starts_with('/'))));
     }
     files
 }
@@ -339,7 +354,13 @@ impl Receipt {
     /// One for each design system this app has been given.
     fn all(data: &Path, app: &App) -> Vec<Self> {
         let Ok(entries) = std::fs::read_dir(data.join("creative-apps").join(&app.id)) else { return Vec::new() };
-        entries.flatten().map(|entry| Receipt { dir: entry.path() }).filter(|receipt| receipt.index().is_some()).collect()
+        // A design system's short name has no dot; a half-made record's folder has one.
+        entries
+            .flatten()
+            .filter(|entry| entry.file_name().to_str().is_some_and(|name| !name.contains('.')))
+            .map(|entry| Receipt { dir: entry.path() })
+            .filter(|receipt| receipt.index().is_some())
+            .collect()
     }
     /// The app folder on the first line, then one written file on each line.
     fn index(&self) -> Option<(PathBuf, Vec<String>)> {
@@ -361,15 +382,51 @@ impl Receipt {
     fn copy_of(&self, name: &str) -> PathBuf {
         self.dir.join(name.rsplit('/').next().unwrap_or(name))
     }
+    /// Made beside the old record and swapped in whole, so a full disk leaves the old one.
     fn save(&self, base: &Path, files: &[(String, Vec<u8>)]) -> Result<(), String> {
-        std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
+        let text = |e: std::io::Error| e.to_string();
+        let next = Receipt { dir: self.dir.with_extension("new") };
+        let old = self.dir.with_extension("old");
+        let _ = std::fs::remove_dir_all(&next.dir);
+        let _ = std::fs::remove_dir_all(&old);
+        std::fs::create_dir_all(&next.dir).map_err(text)?;
         for (name, bytes) in files {
-            write_atomic(&self.copy_of(name), bytes).map_err(|e| e.to_string())?;
+            write_atomic(&next.copy_of(name), bytes).map_err(text)?;
         }
-        let names: Vec<&str> = files.iter().map(|(name, _)| name.as_str()).collect();
-        let index = format!("{}\n{}\n", base.to_string_lossy(), names.join("\n"));
-        write_atomic(&self.dir.join("index"), index.as_bytes()).map_err(|e| e.to_string())
+        write_atomic(&next.dir.join("index"), index_text(base, files.iter().map(|(name, _)| name.as_str())).as_bytes()).map_err(text)?;
+        let had = self.dir.exists();
+        if had {
+            std::fs::rename(&self.dir, &old).map_err(text)?;
+        }
+        if let Err(e) = std::fs::rename(&next.dir, &self.dir) {
+            if had {
+                let _ = std::fs::rename(&old, &self.dir);
+            }
+            return Err(e.to_string());
+        }
+        let _ = std::fs::remove_dir_all(&old);
+        Ok(())
     }
+    /// The new files Lolly is about to write. After a crash this is what tells a file it
+    /// left behind from one the person put there.
+    fn plan(&self) -> PathBuf {
+        self.dir.with_extension("plan")
+    }
+    fn planned(&self, base: &Path, name: &str) -> bool {
+        std::fs::read_to_string(self.plan()).is_ok_and(|text| {
+            let mut lines = text.lines();
+            lines.next() == Some(&*base.to_string_lossy()) && lines.any(|line| line == name)
+        })
+    }
+}
+
+fn index_text<'a>(base: &Path, names: impl Iterator<Item = &'a str>) -> String {
+    let mut text = format!("{}\n", base.to_string_lossy());
+    for name in names {
+        text.push_str(name);
+        text.push('\n');
+    }
+    text
 }
 
 /// Whether the file on disk is still the one Lolly wrote.
@@ -382,7 +439,11 @@ fn state_of(base: Option<&Path>, receipt: &Receipt, wanted: &[(String, Vec<u8>)]
     let Some(base) = base else { return "new-app" };
     let written = receipt.files();
     let Some(at) = receipt.base().filter(|_| !written.is_empty()) else { return "none" };
-    if written.iter().any(|(name, _)| !at.join(name).exists()) {
+    // An old version's folder that is gone took its files along, and nobody deleted them.
+    if at != base && !at.is_dir() {
+        return "older";
+    }
+    if written.iter().any(|(name, _)| missing(&at.join(name))) {
         return "gone";
     }
     if written.iter().any(|(name, bytes)| !untouched(&at.join(name), bytes)) {
@@ -393,39 +454,136 @@ fn state_of(base: Option<&Path>, receipt: &Receipt, wanted: &[(String, Vec<u8>)]
     if same { "current" } else { "older" }
 }
 
+fn missing(path: &Path) -> bool {
+    matches!(std::fs::symlink_metadata(path), Err(e) if e.kind() == ErrorKind::NotFound)
+}
+
+/// Whether every folder from the app's own down to this file is a real one. A link would
+/// lead a write or a deletion somewhere else.
+fn plain_path(base: &Path, name: &str) -> bool {
+    let mut at = base.to_path_buf();
+    let folders = Path::new(name).parent().into_iter().flat_map(Path::components);
+    std::fs::canonicalize(base).is_ok_and(|real| real == base)
+        && folders.into_iter().all(|part| {
+            at.push(part);
+            std::fs::symlink_metadata(&at).is_ok_and(|m| m.is_dir())
+        })
+}
+
+/// Write a file that must not be there yet.
+fn create(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(|e| e.to_string())?;
+    if let Err(e) = file.write_all(bytes).and_then(|()| file.sync_all()) {
+        drop(file);
+        let _ = std::fs::remove_file(path);
+        return Err(e.to_string());
+    }
+    Ok(())
+}
+
+/// A file moved out of the way under a name no app reads. Whoever saves to the first name
+/// meanwhile keeps what they saved.
+struct Aside {
+    from: PathBuf,
+    at: PathBuf,
+}
+
+impl Aside {
+    fn take(from: PathBuf) -> std::io::Result<Self> {
+        let name = from.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        let at = (0..100).map(|n| from.with_file_name(format!("{name}.lolly-{n}"))).find(|at| missing(at));
+        let at = at.ok_or(ErrorKind::AlreadyExists)?;
+        std::fs::rename(&from, &at)?;
+        Ok(Aside { from, at })
+    }
+    fn put_back(self) {
+        if missing(&self.from) {
+            let _ = std::fs::rename(&self.at, &self.from);
+        }
+    }
+    /// Delete it, unless it changed after all.
+    fn discard(self, written: &[u8]) -> Removed {
+        if !untouched(&self.at, written) {
+            self.put_back();
+            return Removed::KeptEdits;
+        }
+        if std::fs::remove_file(&self.at).is_ok() {
+            return Removed::All;
+        }
+        self.put_back();
+        Removed::Failed
+    }
+}
+
+/// All or nothing. A file is replaced only while it still holds what Lolly wrote.
 fn add_files(app: &App, base: &Path, receipt: &Receipt, files: &[(String, Vec<u8>)]) -> Result<(), String> {
     let written = receipt.files();
-    let mut fresh = Vec::new();
-    for file in files {
-        let (name, bytes) = file;
+    let old = receipt.base();
+    if let Some(at) = old.as_deref().filter(|at| at.is_dir()) {
+        if written.iter().any(|(name, _)| missing(&at.join(name))) {
+            return Err(format!("You deleted a file of Lolly's in {}, so Lolly left the rest alone.", app.name));
+        }
+    }
+    let mine = |name: &str| {
+        let name = name.rsplit('/').next().unwrap_or(name);
+        format!("{} has its own changes to {name}, so Lolly left it alone.", app.name)
+    };
+    // The bytes each file holds now, or none for a new one.
+    let mut before: Vec<Option<&[u8]>> = Vec::new();
+    for (name, bytes) in files {
         let path = base.join(name);
-        match std::fs::symlink_metadata(&path) {
-            Ok(_) => {}
-            Err(e) if e.kind() == ErrorKind::NotFound => {
-                fresh.push(file.clone());
-                continue;
-            }
-            Err(e) => return Err(e.to_string()),
+        if missing(&path) {
+            before.push(None);
+            continue;
         }
-        // The same bytes are Lolly's too: an earlier try can have stopped half way.
-        let ours = untouched(&path, bytes) || written.iter().any(|(n, old)| n == name && untouched(&path, old));
-        if !ours {
-            let name = name.rsplit('/').next().unwrap_or(name);
-            return Err(format!("{} has its own changes to {name}, so Lolly left it alone.", app.name));
-        }
+        // A new version of an app can bring its own copy of the old version's folder.
+        let recorded = written.iter().find(|(n, old)| n == name && untouched(&path, old)).map(|(_, old)| old.as_slice());
+        let left = || (receipt.planned(base, name) && untouched(&path, bytes)).then_some(bytes.as_slice());
+        before.push(Some(recorded.or_else(left).ok_or_else(|| mine(name))?));
     }
     for (name, _) in files {
         make_folder(base.join(name).parent().ok_or("The app's folder was not found.")?, base)?;
+        if !plain_path(base, name) {
+            return Err("The app's folder is a link, so Lolly left it alone.".into());
+        }
     }
-    let old = receipt.base();
-    let done = files
-        .iter()
-        .try_for_each(|(name, bytes)| write_atomic(&base.join(name), bytes).map_err(|e| e.to_string()))
-        .and_then(|()| receipt.save(base, files));
-    if done.is_err() {
-        // All or nothing: no script stays behind without a record of where it is.
-        remove_untouched(base, &fresh);
-        return done;
+    std::fs::create_dir_all(receipt.dir.parent().ok_or("Lolly's folder was not found.")?).map_err(|e| e.to_string())?;
+    let fresh = files.iter().zip(&before).filter(|(_, was)| was.is_none()).map(|((name, _), _)| name.as_str());
+    let left = files.iter().map(|(name, _)| name.as_str()).filter(|name| receipt.planned(base, name));
+    let plan = index_text(base, fresh.chain(left.collect::<Vec<_>>()));
+    write_atomic(&receipt.plan(), plan.as_bytes()).map_err(|e| e.to_string())?;
+
+    let mut asides: Vec<(Aside, &[u8])> = Vec::new();
+    let mut made: Vec<(String, Vec<u8>)> = Vec::new();
+    let mut write = || -> Result<(), String> {
+        for ((name, bytes), was) in files.iter().zip(&before) {
+            if *was == Some(bytes.as_slice()) {
+                continue;
+            }
+            let path = base.join(name);
+            if let Some(was) = was {
+                let aside = Aside::take(path.clone()).map_err(|e| e.to_string())?;
+                let same = untouched(&aside.at, was);
+                asides.push((aside, was));
+                if !same {
+                    return Err(mine(name));
+                }
+            }
+            create(&path, bytes)?;
+            made.push((name.clone(), bytes.clone()));
+        }
+        receipt.save(base, files)
+    };
+    if let Err(e) = write() {
+        remove_untouched(base, &made);
+        asides.into_iter().for_each(|(aside, _)| aside.put_back());
+        let _ = std::fs::remove_file(receipt.plan());
+        return Err(e);
+    }
+    let _ = std::fs::remove_file(receipt.plan());
+    for (aside, was) in asides {
+        // Changed at the very last moment: the new file has the name, and theirs stays beside it.
+        aside.discard(was);
     }
     // Leave nothing behind: a new version of the app has its own folder, and a design
     // system can lose its last logo.
@@ -450,12 +608,12 @@ fn remove_untouched(folder: &Path, written: &[(String, Vec<u8>)]) -> Removed {
     let mut worst = Removed::All;
     for (name, bytes) in written {
         let path = folder.join(name);
-        let one = match std::fs::symlink_metadata(&path) {
-            Err(e) if e.kind() == ErrorKind::NotFound => Removed::All,
-            Err(_) => Removed::Failed,
-            Ok(_) if !untouched(&path, bytes) => Removed::KeptEdits,
-            Ok(_) if std::fs::remove_file(&path).is_ok() => Removed::All,
-            Ok(_) => Removed::Failed,
+        let one = if missing(&path) {
+            Removed::All
+        } else if !plain_path(folder, name) || !untouched(&path, bytes) {
+            Removed::KeptEdits
+        } else {
+            Aside::take(path).map_or(Removed::Failed, |aside| aside.discard(bytes))
         };
         worst = worst.max(one);
     }
@@ -577,6 +735,11 @@ fn home() -> Result<PathBuf, String> {
         .ok_or_else(|| "Lolly could not find your home folder.".into())
 }
 
+/// The app's own folder with links resolved, so the record can tell when one appears.
+fn base_here(app: &App, home: &Path) -> Option<PathBuf> {
+    std::fs::canonicalize(base_for(app, HERE, home, &env, flatpak_only(app, home))?).ok()
+}
+
 fn data_dir<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> Result<PathBuf, String> {
     app.path().app_data_dir().map_err(|e| e.to_string())
 }
@@ -598,9 +761,9 @@ pub async fn creative_apps_detect<R: tauri::Runtime>(app: tauri::AppHandle<R>, b
         installed(&home)
             .into_iter()
             .map(|app| {
-                let base = base_for(app, HERE, &home, &env, flatpak_only(app, &home));
-                let wanted = files_for(app, sub_for(app, HERE), &brand);
-                let state = state_of(base.as_deref(), &Receipt::new(&data, app, &brand.slug), &wanted);
+                let receipt = Receipt::new(&data, app, &brand.slug);
+                let wanted = wanted_files(app, sub_for(app, HERE), &brand, &receipt);
+                let state = state_of(base_here(app, &home).as_deref(), &receipt, &wanted);
                 Found { id: &app.id, name: &app.name, state, follows: !Receipt::all(&data, app).is_empty() }
             })
             .collect()
@@ -609,15 +772,21 @@ pub async fn creative_apps_detect<R: tauri::Runtime>(app: tauri::AppHandle<R>, b
     .map_err(|e| e.to_string())
 }
 
+/// `update` is Lolly keeping an app current by itself. It writes only while the app is
+/// still switched on, whatever the page last read.
 #[tauri::command]
-pub async fn creative_app_add<R: tauri::Runtime>(app: tauri::AppHandle<R>, app_id: String, brand: Brand) -> Result<(), String> {
+pub async fn creative_app_add<R: tauri::Runtime>(app: tauri::AppHandle<R>, app_id: String, brand: Brand, update: bool) -> Result<(), String> {
     let target = app_named(&app_id)?;
     let (home, data) = (home()?, data_dir(&app)?);
     tauri::async_runtime::spawn_blocking(move || {
-        check_brand(&brand)?;
+        check_brand(target, &brand)?;
         let _one = BUSY.lock();
-        let base = base_for(target, HERE, &home, &env, flatpak_only(target, &home)).ok_or_else(|| format!("Open {} once, then try again.", target.name))?;
-        add_files(target, &base, &Receipt::new(&data, target, &brand.slug), &files_for(target, sub_for(target, HERE), &brand))
+        if update && Receipt::all(&data, target).is_empty() {
+            return Ok(());
+        }
+        let base = base_here(target, &home).ok_or_else(|| format!("Open {} once, then try again.", target.name))?;
+        let receipt = Receipt::new(&data, target, &brand.slug);
+        add_files(target, &base, &receipt, &wanted_files(target, sub_for(target, HERE), &brand, &receipt))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -644,7 +813,7 @@ mod tests {
     const NEWER: &str = "GIMP Palette\nName: Demo\nColumns: 0\n#\n  1   2   3\tBrand New\n";
 
     fn brand(palette: &str) -> Brand {
-        Brand { slug: "demo".into(), palette: palette.into(), symbols: None }
+        Brand { slug: "demo".into(), palette: palette.into(), symbols: None, keep_symbols: false }
     }
 
     /// The wanted files on a Mac.
@@ -669,7 +838,7 @@ mod tests {
 
     fn rig(app: &App) -> Rig {
         let tmp = tempfile::tempdir().unwrap();
-        let home = tmp.path().join("home");
+        let home = fs::canonicalize(tmp.path()).unwrap().join("home");
         fs::create_dir_all(home.join(app.mac.base.replace("{version}", "3.2"))).unwrap();
         let folder = folder_for(app, System::Mac, &home, &no_env, false).unwrap();
         Rig { base: home.join(app.mac.base.replace("{version}", "3.2")), folder, data: tmp.path().join("data"), _tmp: tmp }
@@ -792,8 +961,11 @@ mod tests {
         assert!(add_files(app, &r.base, &receipt, &files(app, PALETTE)).is_err());
         assert_eq!(fs::read_dir(&r.folder).unwrap().count(), 0);
         fs::remove_file(r.data.join("creative-apps/blender")).unwrap();
-        // The same bytes with no record are taken as Lolly's own.
+        // The same bytes are the person's own unless Lolly had planned to write them.
         fs::write(r.folder.join("lolly_brand.gpl"), PALETTE).unwrap();
+        assert!(add_files(app, &r.base, &receipt, &files(app, PALETTE)).is_err());
+        fs::create_dir_all(receipt.dir.parent().unwrap()).unwrap();
+        fs::write(receipt.plan(), index_text(&r.base, [format!("{}/lolly_brand.gpl", app.mac.sub).as_str()].into_iter())).unwrap();
         add_files(app, &r.base, &receipt, &files(app, PALETTE)).unwrap();
         assert_eq!(state_of(Some(&r.base), &receipt, &files(app, PALETTE)), "current");
     }
@@ -915,6 +1087,70 @@ mod tests {
         remove_files(app, &Receipt::all(&r.data, app)).unwrap();
         assert_eq!(fs::read_dir(&r.folder).unwrap().count(), 0);
         assert!(Receipt::all(&r.data, app).is_empty());
+    }
+
+    #[test]
+    fn a_failed_update_puts_the_old_files_back() {
+        let app = app_named("inkscape").unwrap();
+        let r = rig(app);
+        let receipt = Receipt::new(&r.data, app, "demo");
+        let with = |palette: &str, symbols: &str| files_for(app, &app.mac.sub, &Brand { symbols: Some(symbols.into()), ..brand(palette) });
+        add_files(app, &r.base, &receipt, &with(PALETTE, SYMBOLS)).unwrap();
+        // The library is the person's now, so the palette may not move on without it.
+        let library = r.base.join("symbols/lolly-demo.svg");
+        fs::write(&library, "mine").unwrap();
+        let newer = with(NEWER, &SYMBOLS.replace("Mark", "Sign"));
+        assert!(add_files(app, &r.base, &receipt, &newer).is_err());
+        assert_eq!(fs::read_to_string(&library).unwrap(), "mine");
+        assert_eq!(fs::read_to_string(r.folder.join("lolly-demo.gpl")).unwrap(), PALETTE);
+        // The same when the last step fails: a file stands where the new record is made.
+        fs::write(&library, SYMBOLS).unwrap();
+        fs::write(receipt.dir.with_extension("new"), "in the way").unwrap();
+        assert!(add_files(app, &r.base, &receipt, &newer).is_err());
+        assert_eq!(fs::read_to_string(r.folder.join("lolly-demo.gpl")).unwrap(), PALETTE);
+        assert_eq!(state_of(Some(&r.base), &receipt, &with(PALETTE, SYMBOLS)), "current");
+        assert_eq!(fs::read_dir(&r.folder).unwrap().count(), 1);
+        fs::remove_file(receipt.dir.with_extension("new")).unwrap();
+        add_files(app, &r.base, &receipt, &newer).unwrap();
+        assert_eq!(state_of(Some(&r.base), &receipt, &newer), "current");
+        assert_eq!(fs::read_dir(&r.folder).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_deleted_file_stays_deleted_and_an_unread_library_stays_put() {
+        let app = app_named("inkscape").unwrap();
+        let r = rig(app);
+        let receipt = Receipt::new(&r.data, app, "demo");
+        let both = Brand { symbols: Some(SYMBOLS.into()), ..brand(PALETTE) };
+        add_files(app, &r.base, &receipt, &files_for(app, &app.mac.sub, &both)).unwrap();
+        let unread = Brand { keep_symbols: true, ..brand(NEWER) };
+        add_files(app, &r.base, &receipt, &wanted_files(app, &app.mac.sub, &unread, &receipt)).unwrap();
+        assert_eq!(fs::read_to_string(r.base.join("symbols/lolly-demo.svg")).unwrap(), SYMBOLS);
+        assert_eq!(fs::read_to_string(r.folder.join("lolly-demo.gpl")).unwrap(), NEWER);
+        fs::remove_file(r.folder.join("lolly-demo.gpl")).unwrap();
+        assert!(add_files(app, &r.base, &receipt, &files(app, PALETTE)).is_err());
+        assert!(!r.folder.join("lolly-demo.gpl").exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_that_became_a_link_is_not_followed_on_the_way_out() {
+        let app = app_named("gimp").unwrap();
+        let r = rig(app);
+        let receipt = Receipt::new(&r.data, app, "demo");
+        add_files(app, &r.base, &receipt, &files(app, PALETTE)).unwrap();
+        let kept = r.base.join("kept");
+        fs::rename(&r.folder, &kept).unwrap();
+        std::os::unix::fs::symlink(&kept, &r.folder).unwrap();
+        assert!(remove_files(app, &Receipt::all(&r.data, app)).is_err());
+        assert_eq!(fs::read_to_string(kept.join("lolly-demo.gpl")).unwrap(), PALETTE);
+    }
+
+    #[test]
+    fn a_drawing_stops_only_the_apps_that_take_one() {
+        let odd = Brand { symbols: Some("<svg/>".into()), ..brand(PALETTE) };
+        assert!(check_brand(app_named("gimp").unwrap(), &odd).is_ok());
+        assert!(check_brand(app_named("inkscape").unwrap(), &odd).is_err());
     }
 
     #[test]

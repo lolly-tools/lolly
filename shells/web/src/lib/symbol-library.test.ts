@@ -18,8 +18,8 @@ test('rules become attributes, ids and names never collide', () => {
   const symbols = [...doc.querySelectorAll('symbol')];
   assert.deepEqual(symbols.map(s => s.id), ['lolly-cloud', 'lolly-cloud-2']);
   assert.deepEqual(symbols.map(s => s.querySelector('path')!.getAttribute('fill')), ['#f00', '#0f0']);
-  assert.equal(symbols[1]!.querySelectorAll('path')[1]!.getAttribute('fill'), 'url(#lolly-cloud-2-g)');
-  assert.ok(doc.getElementById('lolly-cloud-2-g'));
+  assert.equal(symbols[1]!.querySelectorAll('path')[1]!.getAttribute('fill'), 'url(#lolly-cloud-2.g)');
+  assert.ok(doc.getElementById('lolly-cloud-2.g'));
   assert.equal(doc.querySelector('style, [class], [style]'), null);
   assert.equal(doc.documentElement.firstElementChild!.textContent, 'Demo & Co');
 });
@@ -36,7 +36,7 @@ test('the drawing keeps its own paint order: rule over attribute, style over rul
 test('a slight blur, a blend and an animated mark at rest all travel', () => {
   const doc = read(symbolLibrary('x', [{ name: 'a', svg: svg('<style>.s{animation:go 3s;transform-origin:50% 50%}@keyframes go{0%{opacity:0}100%{opacity:1}}</style><filter id="f"><feGaussianBlur stdDeviation=".1"/></filter><path class="s" filter="url(#f)" style="mix-blend-mode:multiply" d="M0 0h1v1z"/>') }])!);
   const shape = doc.querySelector('path')!;
-  assert.equal(shape.getAttribute('filter'), 'url(#lolly-a-f)');
+  assert.equal(shape.getAttribute('filter'), 'url(#lolly-a.f)');
   assert.equal(shape.getAttribute('style'), 'mix-blend-mode:multiply');
   assert.equal(shape.hasAttribute('opacity'), false);
 });
@@ -49,6 +49,24 @@ test('a drawing a symbol cannot hold is left out, and a file of none is no file'
   }
   assert.equal(symbolLibrary('x', [{ name: 'a', svg: svg(path, '') }]), null, 'no size');
   assert.equal(symbolLibrary('x', [{ name: 'a', svg: 'not svg' }]), null);
+});
+
+test('an id inside one symbol never becomes the name of another', () => {
+  const doc = read(symbolLibrary('x', [
+    { name: 'Mark', svg: svg('<linearGradient id="2"><stop offset="0"/></linearGradient><path fill="url(#2)" d="M0 0h1v1z"/>') },
+    { name: 'Mark', svg: svg('<path d="M0 0h1v1z"/>') },
+  ])!);
+  const ids = [...doc.querySelectorAll('[id]')].map(el => el.id);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('a damaged drawing is refused quickly', () => {
+  const start = performance.now();
+  assert.equal(symbolLibrary('x', [
+    { name: 'a', svg: svg('<path d="M0 0h1v1z"/>', `viewBox="${'1'.repeat(50_000)}x"`) },
+    { name: 'b', svg: svg(`<style>${'a'.repeat(200_000)}</style><path d="M0 0h1v1z"/>`) },
+  ]), null);
+  assert.ok(performance.now() - start < 1000);
 });
 
 test('a Procreate palette holds the first 30 colours as HSB', async () => {

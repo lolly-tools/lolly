@@ -69,11 +69,14 @@ test('one switch adds the files and a refusal shows under its own row', async ()
 test('a switched-on app is brought up to date; an edited, deleted or unasked one is left', async () => {
   const added: string[] = [];
   const row = (id: string, state: string, follows: boolean) => ({ id, name: id, state, follows });
-  await mount((async (command: string, args: { appId: string }) => {
-    if (command === 'creative_app_add') added.push(args.appId);
+  const body = await mount((async (command: string, args: { appId: string; update: boolean }) => {
+    if (command === 'creative_app_add') { added.push(args.appId); assert.equal(args.update, true); }
     return [row('gimp', 'older', true), row('krita', 'none', true), row('inkscape', 'none', false), row('libreoffice', 'edited', true), row('blender', 'gone', true)];
   }) as never);
   assert.deepEqual(added, ['gimp', 'krita']);
+  const blender = body.querySelector('[data-creative-app="blender"]')!;
+  assert.equal(blender.querySelector('input')!.checked, true, 'still on, so it can be switched off');
+  assert.match(blender.textContent!, /Deleted by you/);
 });
 
 test('a phone shares the file with the app, and saves it where nothing can be shared', async () => {

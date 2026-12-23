@@ -21,13 +21,13 @@ const mark = (name: 'monitor' | 'palette' | 'shapes'): string => `<span class="p
 function appRow(app: CreativeApp, symbols: boolean): string {
   const id = escapeText(app.id);
   const what = app.state === 'edited' ? t('Changed by you')
+    : app.state === 'gone' && app.follows ? t('Deleted by you')
     : app.id === 'blender' ? t('Colours and materials')
     : symbols && ['inkscape', 'krita'].includes(app.id) ? t('Colours, logos and icons')
     : t('Colours');
-  const on = app.follows && app.state !== 'gone';
   const end = app.state === 'new-app'
     ? `<span class="profile-row-value">${t('Open it once first')}</span>`
-    : `<input type="checkbox" role="switch" class="feature-flag-input" id="creative-${id}" data-creative-switch="${id}"${on ? ' checked' : ''}><span class="feature-flag-switch" aria-hidden="true"></span>`;
+    : `<input type="checkbox" role="switch" class="feature-flag-input" id="creative-${id}" data-creative-switch="${id}"${app.follows ? ' checked' : ''}><span class="feature-flag-switch" aria-hidden="true"></span>`;
   return `<li class="profile-row" data-creative-app="${id}"><label class="profile-app-row"${app.state === 'new-app' ? '' : ` for="creative-${id}"`}>${mark('monitor')}<span class="profile-row-name">${escapeText(app.name)}</span><span class="profile-row-value">${app.state === 'new-app' ? '' : what}</span>${end}</label></li>`;
 }
 
@@ -54,7 +54,7 @@ export async function mountCreativeApps(body: HTMLElement, host: HostV1, invoke:
 
   const paint = async (): Promise<void> => {
     const apps = invoke ? await updateCreativeApps(invoke, palette).catch(() => []) : [];
-    const symbols = invoke ? !!(await palette.symbols()) : true;
+    const symbols = invoke ? !!(await palette.symbols().catch(() => null)) : true;
     const found = new Set(apps.map(app => app.name));
     body.innerHTML = `<ul class="profile-rows profile-app-list">${apps.map(app => appRow(app, symbols)).join('')}${files.map(file => fileRow(file, found, canShare(file))).join('')}</ul>`;
   };

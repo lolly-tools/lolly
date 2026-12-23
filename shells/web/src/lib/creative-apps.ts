@@ -10,6 +10,7 @@
  * phone or tablet. This module is loaded when the list opens or an app is switched on.
  */
 import type { HostV1 } from '@lolly-tools/core/host-v1';
+import { designMaterialOf } from '../../../../engine/src/design-system.ts';
 import { libCategory } from './asset-category.ts';
 import { listLogos, type LogoHost } from './brand-logos.ts';
 import { livePalette } from './live-palette.ts';
@@ -31,7 +32,8 @@ export interface BrandPalette {
   /** The same name as a file name part. */
   slug: string;
   gpl: string;
-  /** Logos and icons as one symbol library. Read once, on first use. */
+  /** Logos and icons as one symbol library, or null when there are none. Read once, on
+   *  first use. Rejects when they could not be read, which is not the same as none. */
   symbols(): Promise<string | null>;
   file(kind: PaletteFileKind): Promise<{ blob: Blob; filename: string }>;
 }
@@ -82,12 +84,12 @@ type SymbolHost = HostV1 & LogoHost;
 /** The brand's own marks first, then its library's logos and icons. Vectors only. */
 async function brandSymbols(host: HostV1, name: string): Promise<string | null> {
   const wanted: Array<{ name: string; url: string; own?: boolean }> = [];
-  for (const slot of await listLogos(host as SymbolHost).catch(() => [])) {
+  for (const slot of await listLogos(host as SymbolHost)) {
     // A shipped mark is in the library below, under its own name.
     if (slot.shipped || slot.format !== 'svg') { URL.revokeObjectURL(slot.url); continue; }
     wanted.push({ name: slot.identity === 'default' ? slot.label : `${slot.identity} ${slot.label}`, url: slot.url, own: true });
   }
-  const library = await host.assets.query({ type: 'vector' }).catch(() => []);
+  const library = await host.assets.query({ type: 'vector' });
   for (const kind of ['logos', 'icons']) {
     for (const ref of library) {
       const tags = (ref.meta?.tags as string[] | undefined) ?? [];
@@ -100,9 +102,15 @@ async function brandSymbols(host: HostV1, name: string): Promise<string | null> 
   // A few at a time: a library can hold hundreds of icons.
   for (let at = 0; at < queue.length; at += 12) {
     const batch = await Promise.all(queue.slice(at, at + 12).map(async ({ name: title, url, own }) => {
-      try { return { name: title, svg: await sanitizeSvgToString(await (await fetch(url)).text()) }; }
-      catch { return null; } // One unreadable drawing does not cost the rest.
-      finally { if (own) URL.revokeObjectURL(url); }
+      try {
+        const answer = await fetch(url);
+        // A file that is not there costs only itself. A server or a connection that fails
+        // costs the whole reading, or a bad moment would look like a brand with no logos.
+        if (!answer.ok && answer.status >= 500) throw new Error(`logo ${answer.status}`);
+        if (!answer.ok) return null;
+        const text = await answer.text();
+        return await sanitizeSvgToString(text).then(svg => ({ name: title, svg }), () => null);
+      } finally { if (own) URL.revokeObjectURL(url); }
     }));
     sources.push(...batch.filter(one => one !== null));
   }
@@ -125,7 +133,7 @@ export async function brandPalette(host: HostV1): Promise<BrandPalette | null> {
   const gpl = await exportSwatches(swatches, 'gpl', name).blob.text();
   const slug = brandSlug(name);
   let read: Promise<string | null> | null = null;
-  const symbols = (): Promise<string | null> => (read ??= brandSymbols(host, name).catch(() => null));
+  const symbols = (): Promise<string | null> => (read ??= brandSymbols(host, name).catch((error: unknown) => { read = null; throw error; }));
   return {
     name, slug, gpl, symbols,
     file: async (kind) => {
@@ -153,7 +161,18 @@ export function parseCreativeApps(value: unknown): CreativeApp[] {
   });
 }
 
-const kit = async (palette: BrandPalette) => ({ slug: palette.slug, palette: palette.gpl, symbols: await palette.symbols() });
+const kit = async (palette: BrandPalette) => ({
+  slug: palette.slug, palette: palette.gpl,
+  ...await palette.symbols().then(symbols => ({ symbols, keepSymbols: false }), () => ({ symbols: null, keepSymbols: true })),
+});
+
+/** One at a time, so an app switched off meanwhile is not filled again from an older list. */
+let turn: Promise<unknown> = Promise.resolve();
+const inTurn = <T>(work: () => Promise<T>): Promise<T> => {
+  const next = turn.then(work, work);
+  turn = next.catch(() => {});
+  return next;
+};
 
 export const detectCreativeApps = async (invoke: TauriInvoke, palette: BrandPalette): Promise<CreativeApp[]> =>
   parseCreativeApps(await invoke('creative_apps_detect', { brand: await kit(palette) }));
@@ -164,25 +183,45 @@ const remember = (on: boolean): void => {
   try { if (on) localStorage.setItem(FOLLOW_KEY, '1'); else localStorage.removeItem(FOLLOW_KEY); } catch { /* storage unavailable: Settings still works */ }
 };
 
-export const addToCreativeApp = async (invoke: TauriInvoke, appId: string, palette: BrandPalette): Promise<void> => {
-  await invoke('creative_app_add', { appId, brand: await kit(palette) });
+export const addToCreativeApp = (invoke: TauriInvoke, appId: string, palette: BrandPalette): Promise<void> => inTurn(async () => {
+  await invoke('creative_app_add', { appId, brand: await kit(palette), update: false });
   remember(true);
-};
+});
 
-export const removeFromCreativeApp = async (invoke: TauriInvoke, appId: string): Promise<void> => {
+export const removeFromCreativeApp = (invoke: TauriInvoke, appId: string): Promise<void> => inTurn(async () => {
   await invoke('creative_app_remove', { appId });
-};
+});
+
+const isDue = (app: CreativeApp): boolean => app.follows && (app.state === 'none' || app.state === 'older');
 
 /**
  * Bring each switched-on app up to date and answer the list as it is now. A file the
  * person changed or deleted stays that way.
  */
-export async function updateCreativeApps(invoke: TauriInvoke, palette: BrandPalette): Promise<CreativeApp[]> {
-  const apps = await detectCreativeApps(invoke, palette);
-  const due = apps.filter(app => app.follows && (app.state === 'none' || app.state === 'older'));
-  for (const app of due) await addToCreativeApp(invoke, app.id, palette).then(() => { app.state = 'current'; }, () => { /* shown as it is, and tried again next time */ });
-  remember(apps.some(app => app.follows));
-  return apps;
+export function updateCreativeApps(invoke: TauriInvoke, palette: BrandPalette): Promise<CreativeApp[]> {
+  return inTurn(async () => {
+    const apps = await detectCreativeApps(invoke, palette);
+    const brand = apps.some(isDue) ? await kit(palette) : null;
+    for (const app of apps.filter(isDue)) {
+      await invoke('creative_app_add', { appId: app.id, brand, update: true }).then(() => { app.state = 'current'; }, () => { /* shown as it is, and tried again next time */ });
+    }
+    remember(apps.some(app => app.follows));
+    return apps;
+  });
+}
+
+/** What the files are made from, read cheaply: a change here is the reason to write again. */
+async function brandMark(host: HostV1, palette: BrandPalette): Promise<string> {
+  const [library, ...own] = await Promise.all([
+    host.assets.query({ type: 'vector' }),
+    // The person's own logos, wherever a design system keeps them.
+    ...([['user/ds/', 'user/ds0'], ['user/logo/', 'user/logo0']] as const).map(ids => (host as SymbolHost).assets._exportUserAssets(ids)),
+  ]);
+  const logos = own.flat().filter(row => designMaterialOf(row.id)?.kind === 'logo');
+  return [
+    palette.slug, palette.gpl, ...library.map(ref => `${ref.id}@${ref.version ?? ''}`),
+    ...await Promise.all(logos.map(async row => `${row.id} ${row.trashedAt ? '' : await row.blob?.text()}`)),
+  ].join('\n');
 }
 
 let keeping = false;
@@ -201,11 +240,11 @@ export function keepCreativeApps(host: HostV1, invoke: TauriInvoke): void {
     try {
       const palette = await brandPalette(host);
       if (!palette) return;
-      const list = await host.assets.query({ type: 'vector' }).catch(() => []);
-      const now = [palette.slug, palette.gpl, ...list.map(ref => `${ref.id}@${ref.version ?? ''}`)].join('\n');
+      const now = await brandMark(host, palette);
       if (now === last) return;
-      await updateCreativeApps(invoke, palette);
-      last = now;
+      const apps = await updateCreativeApps(invoke, palette);
+      // A file another app had open, or logos that could not be read, are tried again.
+      if (!apps.some(isDue) && await palette.symbols().then(() => true, () => false)) last = now;
     } catch { /* the next change of window tries again */ } finally { busy = false; }
   };
   window.addEventListener('blur', () => void run());
