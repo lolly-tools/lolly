@@ -80,3 +80,24 @@ jobs:
           path: probe
           if-no-files-found: warn
           retention-days: 14
+      - name: Build the package
+        if: steps.probe.outcome == 'success'
+        run: |
+          pnpm -C shells/tauri-desktop run tauri build --bundles deb
+          mkdir -p out
+          find shells/tauri-desktop/src-tauri/target/release/bundle/deb -name '*.deb' -exec cp {} out/ \;
+          node scripts/webgpu-qualification.ts mark out
+      - name: Check what the package needs from the system
+        if: steps.probe.outcome == 'success'
+        run: |
+          dpkg-deb -x out/*.deb unpacked && dpkg-deb -I out/*.deb
+          mkdir -p debian && printf 'Source: lolly\n\nPackage: lolly\nArchitecture: any\n' > debian/control
+          dpkg-shlibdeps -O --ignore-missing-info -lunpacked/usr/share/Lolly \
+            unpacked/usr/share/Lolly/lolly-desktop unpacked/usr/share/Lolly/libcef.so
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.probe.outcome == 'success'
+        with:
+          name: lolly-linux-chromium-trial
+          path: out/*
+          if-no-files-found: error
+          retention-days: 14

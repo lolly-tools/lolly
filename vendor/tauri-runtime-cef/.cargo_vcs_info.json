@@ -1,0 +1,6 @@
+{
+  "git": {
+    "sha1": "9d9ca8d622c336acb07342e1511a963f4f1ca4c5"
+  },
+  "path_in_vcs": "crates/tauri-runtime-cef"
+}

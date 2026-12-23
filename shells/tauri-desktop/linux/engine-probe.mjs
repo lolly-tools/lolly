@@ -19,9 +19,6 @@ const SETTINGS = {
   plain: [],
   swiftshader: soft,
   blocklist: [...soft, '--ignore-gpu-blocklist'],
-  angle: [...soft, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  vulkan: [...soft, '--enable-features=Vulkan', '--ignore-gpu-blocklist'],
-  'vulkan-angle': [...soft, '--enable-features=Vulkan', '--use-angle=vulkan', '--ignore-gpu-blocklist'],
 };
 
 async function look(browser, page) {
@@ -47,7 +44,7 @@ async function chromeControl(args) {
 async function start(name, args) {
   const home = mkdtempSync(join(tmpdir(), 'lolly-probe-'));
   const log = [];
-  const app = spawn(binary, args, { detached: true, env: { ...process.env, HOME: home, XDG_CACHE_HOME: `${home}/cache`, XDG_CONFIG_HOME: `${home}/config`, XDG_DATA_HOME: `${home}/data` } });
+  const app = spawn(binary, [], { detached: true, env: { ...process.env, LOLLY_ENGINE_SWITCHES: args.map((a) => a.slice(2)).join(' '), HOME: home, XDG_CACHE_HOME: `${home}/cache`, XDG_CONFIG_HOME: `${home}/config`, XDG_DATA_HOME: `${home}/data` } });
   for (const stream of [app.stdout, app.stderr]) stream.on('data', (d) => log.push(String(d)));
   let exited = null;
   app.on('exit', (code, signal) => { exited = { code, signal }; });

@@ -141,6 +141,9 @@ plist = "1"
 
 [patch.crates-io]
 glib = { path = "../../../vendor/glib" }
+# 3.0.0-alpha.8 plus tauri-apps/tauri#16210: graphics switches reach the process that draws.
+# Without that patch Chromium finds no WebGPU adapter on Linux.
+tauri-runtime-cef = { path = "../../../vendor/tauri-runtime-cef" }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_Foundation"] }
