@@ -2566,6 +2566,8 @@ function parseRoute(): Route {
     // #/docs/<lang>/<slug> form pins a language. Since plans/177 a page slug may carry its
     // door directory (#/docs/create/using ↔ /info/create/using.html); door names and locale
     // codes never collide, so the first segment after 'docs' classifies the form.
+    // #/info is the site's own name for the same pages, with or without a slug.
+    if (parts[0] === 'info') parts.splice(0, parts[1] ? 1 : 2, 'docs', ...(parts[1] ? [] : ['index']));
     if (parts[0] === 'docs' && parts[1]) {
       const DOORS = new Set(['start', 'create', 'build', 'manage', 'operate', 'trust']);
       if (DOORS.has(parts[1]) && parts[2]) {
