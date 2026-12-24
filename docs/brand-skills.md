@@ -4,6 +4,8 @@ A brand skill is a brand's standards for one discipline, carried with the design
 
 A brand skill guides and never gives a pass or a fail. Lolly checks work against the design system's house rules.
 
+**Choose what to share.** A [brand page](/info/create/brand-page.html) can publish public skills. Internal skills require the local pack in the CLI or local MCP, even if you have hosted credentials. The coverage map recognises three- and six-digit hex values and declared font families. Check RGB, CMYK, spot names and other colour descriptions separately.
+
 <!--i:eti-layers-->
 ## Three layers of guidance
 

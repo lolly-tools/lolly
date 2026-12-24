@@ -140,3 +140,22 @@ test('the Form homepage and introductory guides share a translated opening and w
     }
   }
 });
+
+test('production examples and search descriptions use the reader’s language', () => {
+  const copy = JSON.parse(readFileSync(join(ROOT, 'docs/site/production.json'), 'utf8')) as Record<string,string>;
+  for (const lang of LANGS) {
+    const catalog = lang === 'en' ? {} : JSON.parse(readFileSync(join(ROOT,'docs/i18n',lang,'site.json'),'utf8'));
+    for (const word of Object.values(copy)) {
+      if (lang !== 'en') assert.ok(catalog[word]?.trim(), lang + ' · ' + word);
+    }
+    const index=join(INFO,lang==='en'?'':lang,'index.html');
+    if(!existsSync(index))continue;
+    const html=readFileSync(index,'utf8');
+    const local=(key:string)=>catalog[copy[key]!]??copy[key]!;
+    const data=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1]??'{}');
+    assert.ok(data.description?.includes(local('intro')),lang);
+    assert.ok(data.featureList.includes(local('title')),lang);
+    assert.ok(html.includes('id="savings"') && html.includes(local('videos')),lang);
+    assert.ok(html.includes('hreflang="x-default"'),lang);
+  }
+});

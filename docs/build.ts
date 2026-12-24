@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MPL-2.0
+import type { ProductionCopy } from './production-section.ts';
 // Minimal static site generator for Lolly.
 // Run: node docs/build.ts            build the /info pages once
 //      node docs/build.ts --watch    rebuild on every change under docs/ (used by dev:web)
@@ -2914,7 +2915,7 @@ function buildLandingContent(md: string, lang: Lang) {
   // Every shipped language has Form copy, verified in docs-landing-fragment.
   if (hasFormCopy()) {
     return formLanding(readFileSync(resolve(__dirname, 'integrations.md'), 'utf8'),
-      slug => localeHref(lang, slug), LANG_META[lang], appHref(lang, ''), loadLandingJson<FormCopy>('form.json'));
+      slug => localeHref(lang, slug), LANG_META[lang], appHref(lang, ''), loadLandingJson<FormCopy>('form.json'), loadLandingJson<ProductionCopy>('production.json'));
   }
 
   const rawSections = md.split(/\n---\n/);
@@ -3210,6 +3211,7 @@ function sideDoorJsonLd(opts: { name: string; description: string; url: string; 
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: 'Lolly',
+    sameAs: ['https://github.com/lolly-tools/lolly'],
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
     description: opts.description,
@@ -6951,7 +6953,10 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // sentence, so forty links previewed identically and told a reader nothing
   // about where they were going. Order: an explicit description, else the page's
   // own first sentence, else the site line for the landing page.
-  const description = t(page.description || (isForm ? loadLandingJson<FormCopy>('form.json').intro : mdDescription(md) || SITE_DESCRIPTION));
+  const production = isForm ? loadLandingJson<ProductionCopy>('production.json') : null;
+  const description = production
+    ? loadLandingJson<FormCopy>('form.json').intro + ' ' + production.intro
+    : t(page.description || mdDescription(md) || SITE_DESCRIPTION);
 
   // The print edition, on the English page that names one (empty everywhere else).
   const edition = editionBarHtml(page, lang);
@@ -7025,7 +7030,7 @@ ${mast ? mast.band : pathwaysBand('')}
   ${contents.rail}
 </div>`;
 
-  const pageTitle  = isLanding ? LANDING_TITLE : `${t(page.title)} - Lolly`;
+  const pageTitle  = production ? `Lolly Tools | ${t('Design')} · ${production.compare}` : isLanding ? LANDING_TITLE : `${t(page.title)} - Lolly`;
   const localeUrl  = `${SITE_URL}${localeHref(lang, page.slug)}`;
   const shareUrl   = `${PREVIEW_URL}${localeHref(lang, page.slug)}`;
   const alternates = LANGS.map(l =>
@@ -7078,6 +7083,7 @@ ${alternates}${seal}
 ${DOCS_INIT_TAG}
 ${DOCS_CSS_LINK}${isLanding || page.immersive ? `\n${DOCS_LANDING_CSS_LINK}` : ''}
 ${isForm || page.slug === 'tenets' ? `<link rel="stylesheet" href="/info/${FORM_CSS_FILE}">` : ''}
+${production ? sideDoorJsonLd({ name: 'Lolly', description, url: SITE_URL, featureList: [production.title, production.plan, 'MCP'] }) : ''}
 ${isForm ? `<script defer src="/info/${FORM_JS_FILE}"></script>` : ''}
 ${NOSCRIPT_NAV}
 </head>
@@ -7138,7 +7144,10 @@ function buildLlmsTxt(mdBySlug: Map<string, string>): string {
 
 Every page below is also served as plain markdown - a twin of the HTML page at
 the same slug under ${SITE_URL}/info/ - so fetch the .md URL directly. English
-only. Product landing copy: ${SITE_URL}/info/index.md
+only. Product overview: ${SITE_URL}/info/index.md
+Estimate campaign and training video costs at ${SITE_URL}/info/#savings. See the counting method and limitations
+in ${SITE_URL}/info/create/collaborating-with-agents.md before quoting figures.
+Editable estimates are not benchmarks. The training example assumes equal token use.
 
 ${DOCS_LICENSE_MD}
 

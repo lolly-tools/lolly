@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Static first frame for /info and the in-app reader. The city, gallery and
 // company directory work from the same markup in both hosts.
+import { productionSection, campaignSection, type ProductionCopy } from './production-section.ts';
 import type { LangMeta } from '../engine/src/lang.ts';
 import { DOC_LOGOS } from './logos.ts';
 export type FormCopy = typeof import('./site/form.json');
@@ -23,7 +24,7 @@ const bars = Array.from({ length: 60 }, (_, i) => {
 }).join('');
 const logo = (app: string) =>
   `<a href="${app}" class="brand"><img class="swirl" width="40" height="40" alt="" src="/info/form-media/logo-primary.svg"><img class="logotype" alt="Lolly" width="73" src="/info/form-media/logo-horizontal.svg"></a>`;
-function hero(c: FormCopy, href: Canonical, app: string) {
+function hero(c: FormCopy, href: Canonical, app: string, p: ProductionCopy) {
   return `
 <header class="wrap">${logo(app)}<nav aria-label="${c.info}"><a href="#work">Lolly Work</a>
 <details class="guides"><summary>${c.guides} ${icon('m6 9 6 6 6-6', 14)}</summary><div>
@@ -31,6 +32,8 @@ function hero(c: FormCopy, href: Canonical, app: string) {
 <a href="${href('quickstart')}">${c.start}</a>
 <a href="${href('collaborate')}">${c.project}</a>
 <a href="${href('integrations')}">${c.integrations}</a>
+<a href="${href('brand-studio')}">${c.brand}</a>
+<a href="${href('mcp')}">MCP</a>
 <a href="${href('ai-agents')}">${c.agents}</a>
 <a href="${href('operators')}">${c.manage}</a>
 <a href="${href('work-deployment')}">${c.deploy}</a>
@@ -38,12 +41,13 @@ function hero(c: FormCopy, href: Canonical, app: string) {
 </div></details></nav></header>
 <section class="paper split wrap form-hero">
 <div class="copy"><h1>${c.brandLine}<br><span>${c.mediaLine}</span></h1>
-<p class="saves">${c.saves}</p>
+<p class="saves">${p.saves}</p>
 <div class="actions">
 <a href="${app}" class="primary open-lolly">${c.open.replace('{name}', 'Lolly')} ${arrow}</a>
 <a href="${app}#/tool/design" class="primary try-design">${c.try.replace('{name}', c.design)} ${arrow}</a>
 <a href="https://apps.apple.com/app/id6836763603" class="appstore"><img width="132" height="44" alt="${c.store}" src="/info/form-media/store.svg"></a>
-</div></div>
+</div>
+<a class="ed-jump" href="#savings">${p.compare} ${arrow}</a></div>
 <div class="proof">
 <div class="mount"><div class="campaign" role="img" aria-label="Form festival poster, radio clip and ticket for Brisbane, 17 July 2027" lang="en" dir="ltr">
 <div class="print"><div class="postertop"><span class="form-name">Form</span><b>27</b></div><div class="sculpt"><img src="/info/form-media/form-0.svg" alt="" fetchpriority="high"></div><div class="posterfoot"><span class="p-city">Brisbane</span><span class="p-date">17.07.27</span></div></div>
@@ -154,9 +158,10 @@ const close = (c: FormCopy, href: Canonical, app: string) => `<section class="co
 <p class="contact">${c.contact.replace(/\s+[-\u2013\u2014]$/, '')} <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p></div>
 <dialog class="lens" aria-label="${c.screens}"><div class="lensmenu"><button class="big-screen">${c.desktop}</button><button class="little-screen">${c.phone}</button><button class="close" aria-label="${c.close}">${icon('M5 5l14 14M19 5 5 19')}</button></div><div class="zoom"><img alt=""></div></dialog>`;
 
-export function formLanding(integrations: string, canonical: Canonical, locale: LangMeta, app: string, copy: FormCopy): string {
+export function formLanding(integrations: string, canonical: Canonical, locale: LangMeta, app: string, copy: FormCopy, production: ProductionCopy): string {
+  const p = Object.fromEntries(Object.entries(production).map(([k,v])=>[k,encodeHtml(v)])) as ProductionCopy;
   const c = Object.fromEntries(Object.entries(copy).map(([k, v]) => [k, encodeHtml(v)])) as FormCopy;
-  return `<div class="form-page" lang="${locale.htmlLang}" dir="${locale.dir ?? 'ltr'}">${hero(c, canonical, app)}${gallery(c, app)}${studio(c)}${directory(integrations, canonical, c)}${close(c, canonical, app)}</div>`;
+  return `<div class="form-page" lang="${locale.htmlLang}" dir="${locale.dir ?? 'ltr'}">${hero(c, canonical, app,p)}${productionSection(p, canonical,locale.htmlLang)}${gallery({...c,potential:p.potential}, app)}${campaignSection(p,canonical)}${studio(c)}${directory(integrations, canonical, c)}${close(c, canonical, app)}</div>`;
 }
 
 /** An article keeps its published heading and its print link in both readers.

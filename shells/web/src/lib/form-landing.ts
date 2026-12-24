@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { mountCalculator } from './production-calculator.ts';
 // Short strings printed on the festival pieces, independent of shell language.
 const campaigns = [
   ['en', 'English', 'Brisbane', 'BNE', '17 JUL', '17.07.27', 'Radio', 'ALL ACCESS'],
@@ -329,6 +330,7 @@ export function mountForm(host: ParentNode, openLens: OpenLens): () => void {
   const root = host.querySelector<HTMLElement>('.form-page');
   if (!root) return () => {};
   const guides = root.querySelector<HTMLDetailsElement>('.guides')!;
+  mountCalculator(root);
   campaign(root);
   coverFlow(root);
   screenshots(root, openLens);

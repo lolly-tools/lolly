@@ -66,38 +66,46 @@ In Lolly, a **Campaign Bill of Materials (BOM)** (`CampaignBomV1`) links those s
 
 ![One campaign row renders shared upstream ingredients such as a UTM-tagged QR code and speaker ring first, passes them into social, deck, motion and email deliverables, and pairs each signed file with a packet.json Release Packet](/info/diagrams/concepts/campaign-bom-flow.svg)
 
-Save a recipe as a `.json` file and load it with **Campaign plan (BOM)** in `#/batch` (or run `lolly bom preview campaign.bom.json` in the terminal):
+### Plan before rendering
+
+**Keep the recipe while the campaign changes.** A bill of materials (BOM) describes inputs, steps and combinations. A render URL describes one request. Preparing a list of addresses does not fetch them. An approved file is a separate record. Keep its bytes and release packet when the exact edition matters.
+
+[Try the festival planner](/info/#on-demand). Ten venues and twelve placements give 120 distinct QR destinations. If you request twelve, 108 remain unrequested. That count says nothing about tokens or server time. A link preview can fetch a file, a repeat request can hit a cache and a changed design can require a fresh render.
+
+1. Download the campaign BOM and the corresponding Work URL paths. Both cover the whole plan. Inspect the JSON with `lolly bom preview form-tour.bom.json --json` or load it in **Campaign plan (BOM)** in [Batch](/#/batch).
+2. Change the sample destinations and expand the plan again. For this single-step example, take each expanded cell's `values.url`, URL-encode it and set it as the `url` parameter of `/render/qr-code.svg` on your Work instance. Keep paths as text until needed. A raw render request does not run a whole BOM or follow later edits to a saved JSON file.
+3. Request a proof with appropriate server export access. Check that the QR scans to the correct venue and placement. For linked ingredients or an approved release, run the recipe and follow your [campaign approval process](/info/manage/approvals.html#review-a-campaign-slice). Recheck affected variants when inputs change.
+4. Keep secrets and personal data out of URLs. Use [Work jobs](/info/manage/render-jobs.html) for stored outputs. [Public hot links](/info/build/mcp.html#hot-link-render-urls) have different routes and limits.
+
+A minimal campaign plan for one venue and two placements follows. The two cells share the same destination page and use different tracking parameters.
 
 ```json
 {
   "schema": "lolly/campaign-bom-v1",
-  "id": "winter-launch",
-  "name": "Winter Launch Kit",
+  "version": 1,
+  "id": "form-tour",
+  "name": "Form festival passes",
+  "fields": [
+    { "id": "destination", "type": "url", "label": "Venue page", "default": "https://example.org/form/1" }
+  ],
   "matrix": {
-    "channels": ["linkedin", "instagram-story"],
-    "locales": ["en", "de"],
-    "colourways": ["spearmint"]
+    "axes": [
+      { "id": "placement", "kind": "custom", "entries": [
+        { "id": "poster", "channel": "poster" },
+        { "id": "ticket", "channel": "ticket" }
+      ] }
+    ]
   },
   "steps": [
     {
-      "id": "utm_qr",
-      "kind": "ingredient",
-      "tool": "qr-code",
+      "id": "code",
+      "name": "Festival QR",
+      "role": "deliverable",
+      "toolId": "qr-code",
       "format": "svg",
-      "inputs": {
-        "url": "{{ctaUrl}}?utm_source={{channel}}&utm_lang={{locale}}"
-      }
-    },
-    {
-      "id": "social_card",
-      "kind": "deliverable",
-      "tool": "quote-card",
-      "format": "png",
-      "inputs": {
-        "quote": "{{headline}}",
-        "author": "{{speaker}}",
-        "badge": { "$step": "utm_qr" }
-      }
+      "bindings": [
+        { "input": "url", "from": { "$utm": { "field": "destination", "medium": "qr", "content": "form" } } }
+      ]
     }
   ]
 }

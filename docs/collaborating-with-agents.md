@@ -34,6 +34,100 @@ Most AI creative tools blur three very different jobs into one prompt box and ho
 - **House rules and contrast checks:** automated APCA contrast measurements, required brand rules and visible writing feedback in **Before you export**.
 - **Honest provenance:** tamper-evident **[Content Credentials](/info/trust/content-credentials-identity.html)** that distinguish deterministic layout and plain cutouts from AI-generated audio, upscaled pixels or model-written copy.
 
+<!--i:eti-layers-->
+## How many tokens can you save?
+
+Imagine a tour with ten stops. Each city needs a matching card. Once you have a design in Lolly, the only thing that changes is the headline. If you already have the words, paste them into [Lolly Batch](/info/create/batch.html) and export all ten cards **without a model call**.
+
+If you want a model to write the headlines, ask for just the words. Here is the difference in **model output tokens** for a simple example.
+
+| What the model writes | One card | Ten cards |
+|---|---:|---:|
+| A complete SVG for each city | 72 | 720 |
+| Only the headline for each city | 4 | 40 |
+| Nothing, because you supplied the copy | 0 | 0 |
+
+That saves **680 output tokens** across ten cards when you switch from full SVGs to headlines. Lolly handles type, colour, positioning and export. If your current workflow already fills a template from a spreadsheet without AI, you already spend zero model tokens on that step.
+
+::: details How to check the counts
+Compare the headline `Meet us in Leeds` with this one-line SVG containing the same words.
+
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#123456"/><text x="600" y="315" text-anchor="middle" font-size="72" fill="white">Meet us in Leeds</text></svg>
+```
+
+Count each string separately with the `o200k_base` tokenizer, without a trailing newline. Repeat with London, York, Manchester, Liverpool, Bristol, Birmingham, Cardiff, Glasgow and Edinburgh in place of Leeds. Each pair gives the same counts.
+
+These are sample text outputs. They exclude prompts, tool definitions, message formatting, tool results and retries. Image generators may charge per image. To compare total usage, run the same brief both ways and add up the input and output tokens across all turns, including setup. A long tool description can outweigh the saving on a single card.
+:::
+
+### How many tokens does a finished file take?
+
+A poster can look right on screen and still come back from the printer for missing bleed. If the words and artwork are approved, set the bleed and export again. That costs rendering time and a print check, but you can do it without another model call.
+
+Agree on what counts as a pass before comparing workflows. Here are three example briefs. Choose a tool that offers the format you need.
+
+| Delivery brief | What to set in Lolly | What to check in the finished file |
+|---|---|---|
+| A4 poster for a printer asking for 3 mm bleed | Choose [Print PDF](/info/create/exporting.html#print), the printer's CMYK press profile and 3 mm bleed. Extend the artwork past the trim edge. | Run the printer's preflight checks. Confirm the trim size, artwork in the bleed area, colour separation and legibility of small type. |
+| 10 seconds of motion at 3840 × 2160 and 60 fps | Set the size, duration, [frame rate and codec](/info/create/exporting.html#video). The browser and encoder can limit what you get. | Inspect the dimensions, duration and frame timing. Expect 600 frames. Watch for repeated frames during motion and check sound stays in sync. |
+| A stereo excerpt from a 48 kHz WAV | Trim the uncompressed source in [Lolly Audiogram](/info/create/exporting.html#audio). Export WAV with fades off and volume unchanged. | Check the sample rate, both channels and the cut points. Compare the samples with the source excerpt and listen for clicks. |
+
+Start with the export card or the CLI’s `--export-report` to see what Lolly measured in the file. Use a print preflight tool or media inspector for requirements the report leaves unverified.
+
+**Count every attempt.** Give each workflow the same source material, delivery brief and retry limit. Record the model version and tools it can use. An agent with a suitable renderer may pass on the first try. Check creative quality separately with a reviewer.
+
+Divide all input and output tokens, including failed attempts and corrections, by the number of accepted files. For example, if ten posters use 8,000 tokens and nine pass, that is about **889 tokens per accepted poster**. If none pass, report the unmet requirement. Show the first-pass rate, rendering fees and human review time alongside the token count.
+
+For a team on Lolly Work, count the time to agree on settings and approve a sample once, then track corrections and review time on each batch. Compare those figures with the same batch made individually.
+
+### Run a fair production comparison
+
+Start with the [production calculator](/info/#savings). Its campaign example uses editable assumptions about tokens per draft, copy reuse, hours and acceptance. The ten SVGs above measure a separate text example. They cannot predict the cost of producing a customer reference PDF. Here, AI tokens measure model usage. Design tokens store choices such as colour. Access tokens grant permission.
+
+Test the same files with a current model and its normal tools, an existing script or template, and Lolly with and without agent assistance. Give each route the same data, fonts, time limit and delivery requirements. If a route cannot make the requested format, record that outcome. A screenshot of a slide cannot pass a request for editable text.
+
+| Sample brief | Review before accepting |
+|---|---|
+| Adapt a 12-slide deck to a second design system | Check editability, type substitution and overflow on every slide. |
+| Produce 50 cards from a spreadsheet | Match every row, including the longest names. Check margins, contrast and logo use. |
+| Update one series in a chart five times | Compare every value, unit and legend with the source after each edit. |
+
+Record first-pass successes, final accepted files, time to delivery and operator minutes. Keep first setup separate. Include provider fees for non-text generation, hosting and human review. Publish the model, version, date, tool versions, brief, retry cap and source files with any result you share. Only compare cost per 100 accepted outputs where at least one file passed. Label extrapolations.
+
+[Reproduce the ten-card text count](https://github.com/lolly-tools/lolly/blob/main/scripts/count-card-tokens.mjs) with the pinned tokenizer in the script instructions. It makes no model calls.
+
+### How much does it cost to localise a training video?
+
+Start with an approved lesson. Keep the images, scene order and soundbed fixed. Translate the text and record the narration for each target language. Reusing the edit can reduce production time even when both workflows use exactly the same number of AI tokens.
+
+Choose **Training videos** in the [production calculator](/info/#savings). This planning example starts with ten approved five-minute lessons and eight target languages. That gives 80 translated videos, or 400 finished minutes. The original lessons are outside the estimate.
+
+| Labour per finished minute | Edit each version separately | Reuse the approved layout in Lolly |
+|---|---|---|
+| Translate the script and on-screen text | 3 min | 3 min |
+| Record narration | 2 min | 2 min |
+| Edit and align visual cues | 8 min | 3 min |
+| Check language, timing and sound | 2 min | 2 min |
+| Total | 15 min | 10 min |
+
+These are editable assumptions. At USD 60 per hour, five minutes less work per finished minute would save **33 hours and 20 minutes**, or **USD 2,000** before setup. If your current editor already reuses the timeline just as effectively, set both editing times to three minutes. The saving falls to zero. Include any voice service, licensing, rendering and hosting fees separately.
+
+The example budgets one 1,000-output-token draft per lesson and target language on each side. That is 80,000 output tokens each. Replace those numbers with actual usage, including input, retries and corrections. Set calls to zero for supplied translations. The example makes no claim about a particular model's translation accuracy or video generation cost.
+
+**Check the finished lesson against the approved one.** Ask a fluent reviewer to compare names, numbers, warnings and the order of instructions. Watch for new or omitted steps, clipped text and cues that move ahead of the spoken instruction. Listen for narration masked by the soundbed. Inspect the [exported video](/info/create/exporting.html#video) before counting it as accepted. A consistent layout cannot verify a translation.
+
+### How much work does it take?
+
+| Who is making the cards? | Set up once | For each run |
+|---|---|---|
+| One person on lolly.tools | Pick a tool, set the colours and type, then check one card. No account needed. | Edit one headline and export, or choose **Make many versions** and paste the rows. |
+| A team without a shared server | Agree on a design and column names. Share the editable link and the design system with each contributor. | Each contributor opens the design, checks the version and imports their rows. Circulate changes by hand. |
+| A team with [Lolly Work](/info/start/organisation.html) already running | An administrator makes the tools and design system available. Give reviewers access to the shared project. | Sign in, load the rows and review exceptions together. Ask an agent to shorten only the headlines that overflow if policy permits. |
+| An organisation starting a new Lolly Work instance | An operator [chooses a deployment](/info/operate/deployment.html), configures access and publishes the tools and design system. Test with one team. | Follow the same shared review process. The operator also maintains the service, updates and backups. |
+
+**Lolly Work changes who manages the design and access.** The same ten headlines still take 40 output tokens. The team can reuse approved settings and resolve changes in one place. To estimate the effort for your organisation, time the first setup separately from the next batch and include review and corrections in both runs.
+
 <!--i:eti-table-->
 ## Start with what you already own
 

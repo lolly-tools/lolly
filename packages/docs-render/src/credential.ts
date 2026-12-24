@@ -102,7 +102,7 @@ export function renderCredential(
       + `<span class="shot-cred-copy-label" aria-live="polite">${esc(t('Copy signed source'))}</span></button>`
     : '';
   // Every mark rests CLOSED: only the glyph shows until hover, focus or a tap opens the card.
-  return `<span class="shot-cred${facts.ai ? ' shot-cred--ai' : ''}${extraClass ? ` ${extraClass}` : ''}">`
+  return `<span data-nosnippet class="shot-cred${facts.ai ? ' shot-cred--ai' : ''}${extraClass ? ` ${extraClass}` : ''}">`
     + `<button type="button" class="shot-cred-btn" aria-expanded="false" aria-controls="${id}" aria-label="${esc(label)}">`
     + `${ctx.docIcon('imprint')}</button>`
     + `<span class="shot-cred-line" id="${id}">`

@@ -1,6 +1,6 @@
 # docs/site - the landing page as data
 
-The public and in-app Info homepage share `form.json`. Edit the copy here and
+The public and in-app Info homepage share `form.json` and `production.json`. Edit the copy here and
 the translations in `docs/i18n/<lang>/site.json`. The four festival editions in
 `shells/web/src/lib/form-landing.ts` change the artwork independently of the
 reader's language. The opening of each introductory guide uses the same catalogue.

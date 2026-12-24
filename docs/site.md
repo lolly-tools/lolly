@@ -1,3 +1,3 @@
-# Lolly - Landing page copy
+# Lolly Tools | Design and production
 
-Create with AI or by hand, then make next ones for free forever. Private, open source, no account needed.
+Lolly is an open-source design and rendering app. Reuse a layout for graphics, decks, print and video. The [production calculator](/info/#savings) compares AI tokens, effort and cost per accepted file. For [training video localisation](/info/create/collaborating-with-agents.html#how-much-does-it-cost-to-localise-a-training-video), budget for translation, narration and review even when the layout and soundbed stay fixed. The [ten-card example](/info/create/collaborating-with-agents.html#how-many-tokens-can-you-save) counts sample output text only. For evolving campaigns, [plan variants and request assets on demand](/info/create/content-factory.html#plan-before-rendering). [Connect an agent](/info/build/mcp.html), [publish a brand page](/info/create/brand-page.html) or [evaluate Lolly Work](https://lolly.work) for managed access and approvals.

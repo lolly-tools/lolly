@@ -2,6 +2,8 @@
 
 Use `lolly` to make a Lolly file without opening the app: in a build script, a CI job, a folder of files to process or an agent's tool call. The CLI runs the same engine as the app and makes the same file as the export panel.
 
+**Before installing:** the standalone CLI needs a separate tool catalog. The desktop app includes one. For a first public SVG without a local catalog, [connect the open MCP endpoint](/info/build/mcp.html). For ongoing automation, use the [repository instructions](/info/build/ai-agents.html#instructions-for-a-repository-agent).
+
 From the terminal you can:
 
 - make a file with any tool, giving its inputs as flags;
