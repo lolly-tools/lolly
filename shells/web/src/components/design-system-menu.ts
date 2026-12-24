@@ -10,6 +10,7 @@
  * the app's chrome at once and leaves the view alone, as a switch of system
  * from this menu does: new work starts in the colourway from then on.
  */
+import { setTabDesignSystem, tabDesignSystem } from '../lib/design-system/tab-system.ts';
 import { mountBodyPopover } from './body-popover.ts';
 import type { SwitchHost } from '../lib/design-system/switch.ts';
 import { escape as esc } from '../utils.ts';
@@ -59,11 +60,14 @@ export function attachDesignSystemMenu(
         const [records, active, locked] = await Promise.all([host.designSystems.visible(), host.designSystems.activeId(), lockCheck]);
         if (!alive()) return;
         const setupHtml = locked ? '' : `<div class="profile-menu-sep" role="separator"></div><a class="profile-menu-item" role="menuitem" href="#/start" data-act="brand"><span>${esc(t('Design System Setup'))}</span>${icon('chevronRight', { size: 15 })}</a>`;
-        el.innerHTML = records.map(record => `<button type="button" class="profile-menu-item" role="menuitemradio" aria-checked="${record.id === active}" data-system="${esc(record.id)}"><span>${esc(record.label)}${record.id === active ? '<small data-colourway-name></small>' : ''}</span>${record.id === active ? icon('check', { size: 18 }) : ''}</button>${record.id === active ? '<div class="design-system-menu-colourway" data-system-colourway hidden></div>' : ''}`).join('') + setupHtml + '<p role="status" data-system-status hidden></p>';
+        // Two brands side by side: with this ticked, a choice here is for this tab and the device keeps its own.
+        const inTab = tabDesignSystem() !== null;
+        const tabHtml = records.length < 2 ? '' : `<div class="profile-menu-sep" role="separator"></div><button type="button" class="profile-menu-item" role="menuitemcheckbox" aria-checked="${inTab}" data-act="tab"><span>${esc(t('Only in this tab'))}</span>${inTab ? icon('check', { size: 18 }) : ''}</button>`;
+        el.innerHTML = records.map(record => `<button type="button" class="profile-menu-item" role="menuitemradio" aria-checked="${record.id === active}" data-system="${esc(record.id)}"><span>${esc(record.label)}${record.id === active ? '<small data-colourway-name></small>' : ''}</span>${record.id === active ? icon('check', { size: 18 }) : ''}</button>${record.id === active ? '<div class="design-system-menu-colourway" data-system-colourway hidden></div>' : ''}`).join('') + tabHtml + setupHtml + '<p role="status" data-system-status hidden></p>';
         const slot = el.querySelector<HTMLElement>('[data-system-colourway]');
         // Best effort: the list of systems works without the colourway row.
         if (slot) void mountColourway(slot, alive).catch(() => { slot.hidden = true; });
-        const menuItems = [...el.querySelectorAll<HTMLElement>('[data-system], [data-act="brand"]')];
+        const menuItems = [...el.querySelectorAll<HTMLElement>('[data-system], [data-act="tab"], [data-act="brand"]')];
         const items = [...el.querySelectorAll<HTMLButtonElement>('[data-system]')];
         const selected = items.find(item => item.dataset.system === active) ?? items[0];
         const rove = (item: HTMLElement) => {
@@ -77,15 +81,20 @@ export function attachDesignSystemMenu(
           opts.onNavigate?.();
         });
         el.addEventListener('click', async event => {
-          const button = (event.target as Element).closest<HTMLButtonElement>('[data-system]');
+          const button = (event.target as Element).closest<HTMLButtonElement>('[data-system], [data-act="tab"]');
           if (!button || switching) return;
           if (button.dataset.system === active) { pop.close(true); return; }
+          // Ticking keeps what is on screen, for this tab. Clearing the tick goes back to the device's system.
+          const toggling = button.dataset.act === 'tab';
+          const target = !toggling ? button.dataset.system! : inTab ? await host.designSystems.deviceActiveId() : active;
+          if (toggling && !inTab) { setTabDesignSystem(active); pop.close(true); return; }
+          if (toggling && target === active) { setTabDesignSystem(null); pop.close(true); return; }
           switching = true;
           items.forEach(item => { item.disabled = true; });
           el.setAttribute('aria-busy', 'true');
           try {
             const { switchDesignSystem } = await import('../lib/design-system/switch.ts');
-            const result = await switchDesignSystem(host, button.dataset.system!, { noRemount: true });
+            const result = await switchDesignSystem(host, target, { noRemount: true, tab: inTab && !toggling });
             const label = trigger.querySelector('[data-ds-label]');
             if (label) label.textContent = result.record.label;
             if (alive()) pop.close(true);

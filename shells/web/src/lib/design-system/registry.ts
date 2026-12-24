@@ -27,6 +27,7 @@
  * of the active record is memoised until `bust()`, because the tokens bridge
  * asks for it on the boot path and the answer only changes on a switch.
  */
+import { setTabDesignSystem, tabDesignSystem, tabOr } from './tab-system.ts';
 import type { DesignSystemSummary } from '@lolly-tools/core/host-v1';
 import {
   DEFAULT_DESIGN_SYSTEM_ID, SHIPPED_DESIGN_SYSTEM_ID, designSystemHeadId, designSystemNamespace,
@@ -167,7 +168,9 @@ export interface DesignSystemRegistry {
   markSeeded(key: string, seeded: boolean): Promise<void>;
   /** Point the device at `id`. Does NOT repaint anything - that is switch.ts's job.
    *  Choosing the shipped system shows it again. */
-  setActive(id: string): Promise<void>;
+  setActive(id: string, opts?: { /** This tab only: the device keeps its own (tab-system.ts). */ tab?: boolean }): Promise<void>;
+  /** The device's own active system, whatever this tab uses. */
+  deviceActiveId(): Promise<string>;
   /** The HostV1 view of one record. */
   summary(record: DesignSystemRecord, activeId: string): DesignSystemSummary;
   /** Drop the memoised reads. */
@@ -207,7 +210,7 @@ export function createDesignSystemRegistry(db: RegistryDb, probe: RegistryProbe)
   }
 
   async function readActiveId(): Promise<string> {
-    const stored = await db.get('profile', ACTIVE_DESIGN_SYSTEM_KEY).catch(() => null);
+    const stored = tabOr(await db.get('profile', ACTIVE_DESIGN_SYSTEM_KEY).catch(() => null));
     return typeof stored === 'string' && isDesignSystemId(stored) ? stored : SHIPPED_DESIGN_SYSTEM_ID;
   }
 
@@ -305,7 +308,11 @@ export function createDesignSystemRegistry(db: RegistryDb, probe: RegistryProbe)
       const id = await activeMemo;
       // A pointer at a record that no longer exists (a half-finished remove)
       // reads as the fallback, which always exists.
-      return (await api.get(id)) ? id : api.fallbackId();
+      if (await api.get(id)) return id;
+      if (tabDesignSystem() !== id) return api.fallbackId();
+      // This tab's own system was removed elsewhere, so the tab follows the device again.
+      setTabDesignSystem(null); activeMemo = null;
+      return api.deviceActiveId();
     },
     async active() {
       const id = await api.activeId();
@@ -367,11 +374,20 @@ export function createDesignSystemRegistry(db: RegistryDb, probe: RegistryProbe)
       if (seeded) now.add(key); else now.delete(key);
       await db.put('profile', [...now], SEEDED_DESIGN_SYSTEMS_KEY);
     },
-    async setActive(id) {
+    async deviceActiveId() {
+      await api.ensure();
+      const stored = await db.get('profile', ACTIVE_DESIGN_SYSTEM_KEY).catch(() => null);
+      return typeof stored === 'string' && await api.get(stored) ? stored : api.fallbackId();
+    },
+    async setActive(id, opts = {}) {
       await api.ensure();
       const record = await api.get(id);
       if (!record) throw new Error(`design systems: no system “${id}” on this device`);
-      await db.put('profile', id, ACTIVE_DESIGN_SYSTEM_KEY);
+      if (opts.tab) setTabDesignSystem(id);
+      else {
+        setTabDesignSystem(null);
+        await db.put('profile', id, ACTIVE_DESIGN_SYSTEM_KEY);
+      }
       // Store the raw row: list() overlays the shipped record with live catalog
       // facts that are not this device's to keep.
       const raw = await db.get(DESIGN_SYSTEMS_STORE, id);
