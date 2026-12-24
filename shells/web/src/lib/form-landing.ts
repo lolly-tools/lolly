@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 // Short strings printed on the festival pieces, independent of shell language.
-const cities = [
-  ['Brisbane', 'BNE', '17 JUL', '17.07.27'],
-  ['Amsterdam', 'AMS', '24 JUL', '24.07.27'],
-  ['San Francisco', 'SFO', '07 AUG', '07.08.27'],
-  ['Noosa', 'NOO', '17 JUL', '17.07.27'],
-  ['Guangzhou', 'CAN', '7月24日', '2027年7月24日', 'zh-Hans', '广州', '电台', '全场通行证'],
-  ['Dubai', 'DXB', '٧ أغسطس', '٠٧.٠٨.٢٧', 'ar', 'دبي', 'إذاعة', 'دخول شامل'],
-  ['Prague', 'PRG', '14. 8.', '14. 8. 2027', 'cs', 'Praha', 'Rádio', 'Všechny zóny'],
+const campaigns = [
+  ['en', 'English', 'Brisbane', 'BNE', '17 JUL', '17.07.27', 'Radio', 'ALL ACCESS'],
+  ['zh-Hans', '中文', '广州', 'CAN', '7月24日', '2027年7月24日', '电台', '全场通行证'],
+  ['ar', 'العربية', 'دبي', 'DXB', '٧ أغسطس', '٠٧.٠٨.٢٧', 'إذاعة', 'دخول شامل'],
+  ['cs', 'Čeština', 'Praha', 'PRG', '14. 8.', '14. 8. 2027', 'Rádio', 'Všechny zóny'],
 ] as const;
 const words: Record<string, [string, string[], string[]]> = {
   'zh-Hans': [
@@ -95,21 +92,18 @@ const words: Record<string, [string, string[], string[]]> = {
 function campaign(root: HTMLElement) {
   const artwork = root.querySelector<HTMLElement>('.campaign')!;
   const controls = root.querySelector<HTMLElement>('.cities')!;
-  const switcher = root.querySelector<HTMLButtonElement>('.translate')!;
   const cards = Array.from(root.querySelectorAll<HTMLElement>('.tile'), (tile) => {
     const title = tile.querySelector('div.cardFoot span')!;
     const tag = tile.querySelector('div.cardFoot small')!;
     return { tile, title, tag, original: title.textContent, caption: tag.textContent };
   });
   function select(i: number) {
-    const [location, code, day, date, lang = 'en', city = location, station = 'Radio', pass = 'ALL ACCESS'] =
-      cities[i]!;
+    const [lang, , city, code, day, date, station, pass] = campaigns[i]!;
     const text = words[lang],
       name = text?.[0] ?? 'Form';
-    const hue = [0, 1, 2, 0, 1, 2, 3][i]!;
     artwork.lang = lang;
-    artwork.classList.toggle('local', i >= 3);
-    artwork.dataset.city = String(hue);
+    artwork.classList.toggle('local', lang !== 'en');
+    artwork.dataset.city = String(i);
     artwork.setAttribute('aria-label', [name, city, date, pass, station].join(' · '));
     const dir = lang === 'ar' ? 'rtl' : 'ltr';
     const set = (selector: string, value: string) =>
@@ -127,7 +121,7 @@ function campaign(root: HTMLElement) {
       el.dir = dir;
     });
     const img = artwork.querySelector<HTMLImageElement>('.sculpt img')!;
-    img.src = `/info/form-media/form-${hue}.svg`;
+    img.src = `/info/form-media/form-${i}.svg`;
     cards.forEach(({ tile, title, tag, original, caption }, n) => {
       tile.lang = lang;
       tile.dir = dir;
@@ -135,23 +129,18 @@ function campaign(root: HTMLElement) {
       tag.textContent = text?.[2][n] ?? caption;
     });
     for (const button of controls.querySelectorAll('button'))
-      button.setAttribute('aria-pressed', String(button.value === String(i)));
+      button.setAttribute('aria-pressed', String(button.lang === lang));
   }
-  function tour(local: boolean) {
-    switcher.querySelector('span')!.textContent = local ? 'English campaign' : 'Try translation';
-    controls.replaceChildren();
-    cities.forEach(([title], i) => {
-      if (i >= 3 !== local) return;
-      const button = document.createElement('button');
-      button.textContent = title;
-      button.value = String(i);
-      button.onclick = () => select(i);
-      controls.append(button);
-    });
-    select(local ? 4 : 0);
-  }
-  switcher.onclick = () => tour(!artwork.classList.contains('local'));
-  tour(false);
+  controls.replaceChildren(...campaigns.map(([lang, label], i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.lang = lang;
+    button.dir = 'auto';
+    button.textContent = label;
+    button.onclick = () => select(i);
+    return button;
+  }));
+  select(0);
 }
 
 function coverFlow(root: HTMLElement) {
