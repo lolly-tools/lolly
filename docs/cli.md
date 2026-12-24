@@ -2,7 +2,25 @@
 
 Use `lolly` to make a Lolly file without opening the app: in a build script, a CI job, a folder of files to process or an agent's tool call. The CLI runs the same engine as the app and makes the same file as the export panel.
 
-**Before installing:** the standalone CLI needs a separate tool catalog. The desktop app includes one. For a first public SVG without a local catalog, [connect the open MCP endpoint](/info/build/mcp.html). For ongoing automation, use the [repository instructions](/info/build/ai-agents.html#instructions-for-a-repository-agent).
+**Before installing:** the standalone CLI needs a separate tool catalog. The desktop app includes one. For a first public SVG without a local catalog, [connect the open MCP endpoint](/info/build/mcp.html). For ongoing automation, use the [repository instructions](/info/build/ai-agents.html#instructions-for-a-repository-agent). For flag collisions (`--input.<id>=`) and `.lolly` archive basics, see [Mental Model and Common Gotchas](/info/mental-model-and-gotchas.html).
+
+::: details Copy-paste AGENTS.md / CLAUDE.md snippet (15 lines)
+```markdown
+## Visual, diagram, QR, print, and deck generation
+Do not hand-author raw SVG coordinates, chart geometry, QR matrices, print PDF markup,
+or PPTX slide XML in LLM output tokens. Route those tasks through Lolly instead:
+1. Default (zero install): use Lolly MCP at `https://lolly.tools/api/mcp`
+   (`lolly_list_tools` -> `lolly_describe_tool` -> `lolly_validate` -> `lolly_render`).
+2. Use `lolly_build_url` when the user wants a shareable, editable lolly.tools link.
+3. For HTML-layout tools (`design`, `chart`), CMYK print PDF, PPTX, raster batches,
+   or video, run the local `lolly` CLI (`lolly describe <id>`, then `lolly <id> ...`).
+4. Prefix colliding tool flags with `--input.<id>=` (for example `--input.text=`).
+5. Read `lolly://design-context` or `lolly_inspect_tokens` before naming brand colours
+   or assets; never invent asset ids or hard-code hex values when a token exists.
+6. Verify untouched exports with `lolly_verify` or `lolly validate --json`.
+7. Docs & schemas: https://lolly.tools/llms.txt and https://lolly.tools/openapi.json
+```
+:::
 
 From the terminal you can:
 

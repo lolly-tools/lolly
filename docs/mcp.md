@@ -14,20 +14,45 @@ The agent lists the tools, reads one tool's inputs, renders the tool and returns
 
 Each server draws with its content profile's design system. The public server on lolly.tools uses Lolly Demo. Read the `lolly://design-context` resource to see which design system a server uses, with its colours, type, logos and house rules.
 
-[AI agents](/info/ai-agents.html) compares this server with the other ways an agent can drive Lolly, and [Collaborating with agents](/info/collaborating-with-agents.html) covers everyday creator workflows across phones, browsers, local models, chat apps and Lolly Work.
+[AI agents](/info/ai-agents.html) compares this server with the other ways an agent can drive Lolly, [AI Design MCPs Compared](/info/compare-ai-design-mcps.html) compares Lolly with commercial MCP servers, [Mental Model and Common Gotchas](/info/mental-model-and-gotchas.html) covers common surprises, and [Collaborating with agents](/info/collaborating-with-agents.html) covers everyday creator workflows across phones, browsers, local models, chat apps and Lolly Work.
+
+::: note Three meanings of "token" in Lolly
+- **Design token (W3C DTCG):** a named brand value such as `{color.semantic.text}` stored in `tokens.json` ([Design Tokens](/info/design-tokens.html)).
+- **Service token (`lwt_...`):** a scoped bearer credential minted in Lolly Work for headless automation and partner agents on `/api/v1/mcp` ([Partners' agents](/info/manage/partner-agents.html)).
+- **LLM context/output token:** the words and markup billed by an AI model when you send prompts or ask a model to hand-code coordinates.
+:::
 
 <!--i:eti-globe-->
 ## Choose an endpoint
 
-For a public QR code, use the command above. For an existing file or an organisation account, choose the narrowest invitation that covers the job.
+For a public QR code, use the command above. For an existing file, local browser rendering or an organisation account, pick the narrowest MCP mode that covers the job.
 
-| Job | Connection | Boundary |
-|---|---|---|
-| Edit one open document | [Live relay](/info/build/open-document-agents.html) at `/live/mcp` | Nine document tools. Join within ten minutes. Each edit can be undone. |
-| Use your organisation account | [Lolly Work invitation](/info/build/document-agents.html) at `/api/workspace/mcp` | A revocable subset of the member’s permissions. No administration or approval decisions. |
-| Use internal brand guidance | Local MCP with the approved pack | Hosted brand skill listings expose public guidance only. |
+| Mode | Endpoint / Transport | Auth & Lifetime | Capabilities & Boundary |
+| --- | --- | --- | --- |
+| **Remote open HTTP** | `https://lolly.tools/api/mcp` | None; zero install (60 calls/min per address + shared daily budget) | Browser-free tier: vector (`svg`, `emf`, `eps`, `dxf`, `penpot`), data/text, captions, palettes, and `png`/`exr`/`hdr` for SVG-native tools. |
+| **Open-document co-editing** | `/live/mcp` (via `lolly_live_connect`) | Document invitation bearer token; 10-minute join window | Nine document-scoped tools for one open document. Every edit can be undone. No server files or off-document rendering. |
+| **Local `stdio` MCP** | `pnpm run mcp` (or desktop/CLI local checkout) | None (runs on your machine) | Full tool list plus `files_*` and live tools, local design system, and every browser-tier format (PDF, PPTX, raster, video) after `pnpm run mcp:install-browser`. |
+| **Lolly Work org & partner MCP** | Self-hosted `POST /api/v1/mcp` | Scoped service token (`lwt_...`, 1 to 365 days) | Headless CI, org automation, and governed [partner portals](/info/manage/partner-portals-mcp.html) (default 120 calls/min, 2,000 renders/day). Personal invitations stay on `/api/workspace/mcp`. |
 
 For a terminal setup, see [repository instructions](/info/build/ai-agents.html#instructions-for-a-repository-agent). For chat, see [Install Lolly in ChatGPT](#install-lolly-in-chatgpt).
+
+::: details Copy-paste AGENTS.md / CLAUDE.md snippet (15 lines)
+```markdown
+## Visual, diagram, QR, print, and deck generation
+Do not hand-author raw SVG coordinates, chart geometry, QR matrices, print PDF markup,
+or PPTX slide XML in LLM output tokens. Route those tasks through Lolly instead:
+1. Default (zero install): use Lolly MCP at `https://lolly.tools/api/mcp`
+   (`lolly_list_tools` -> `lolly_describe_tool` -> `lolly_validate` -> `lolly_render`).
+2. Use `lolly_build_url` when the user wants a shareable, editable lolly.tools link.
+3. For HTML-layout tools (`design`, `chart`), CMYK print PDF, PPTX, raster batches,
+   or video, run the local `lolly` CLI (`lolly describe <id>`, then `lolly <id> ...`).
+4. Prefix colliding tool flags with `--input.<id>=` (for example `--input.text=`).
+5. Read `lolly://design-context` or `lolly_inspect_tokens` before naming brand colours
+   or assets; never invent asset ids or hard-code hex values when a token exists.
+6. Verify untouched exports with `lolly_verify` or `lolly validate --json`.
+7. Docs & schemas: https://lolly.tools/llms.txt and https://lolly.tools/openapi.json
+```
+:::
 
 The endpoint determines who can connect, which tools are available and which export formats it can render. Use `tools/list` to inspect a connection.
 

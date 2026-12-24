@@ -6,6 +6,12 @@ Start in the Tokens room of Lolly Design System Setup (`#/start?area=tokens`). P
 
 To follow along, download the [Beacon example system](/examples/beacon.tokens.json). It has independent appearance and density choices, custom vocabulary and semantic aliases. Its `border.exampleOutline` changes colour and stroke style with appearance, and width with density.
 
+::: note Three meanings of "token" in Lolly
+- **Design token (W3C DTCG):** a named brand value such as `{color.semantic.text}` stored in `tokens.json` (this page and [Design Tokens](/info/design-tokens.html)).
+- **Service token (`lwt_...`):** a scoped bearer credential minted in Lolly Work for headless automation and partner agents on `/api/v1/mcp` ([Partners' agents](/info/manage/partner-agents.html)).
+- **LLM context/output token:** the words and markup billed by an AI model when you send prompts or ask a model to hand-code coordinates.
+:::
+
 <!--i:eti-eye-->
 ## Inspect a token
 
