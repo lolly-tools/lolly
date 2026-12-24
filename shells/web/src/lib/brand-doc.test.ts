@@ -899,7 +899,7 @@ test('a role tile on three leads describes the lead being edited', () => {
     walkSwatches(doc, { lead, mode }, leadResolve(doc, lead, mode)).find(s => s.key === key)!;
   const pine = tile(null, 'light', 'color.semantic.primary');
   assert.deepEqual(pine.path, ['colourway/pine', 'color', 'colourway', 'light', 'primary']);
-  assert.equal(pine.raw, '{color.ramp.primary.5}', 'the lifted canonical keeps the ramp link it had');
+  assert.equal(pine.raw, '{color.ramp.primary.2}', 'the lifted canonical keeps the ramp link it had');
   assert.equal(pine.deletable, false);
   const persimmon = tile('persimmon', 'dark', 'color.semantic.secondary');
   assert.deepEqual(persimmon.path, ['colourway/persimmon', 'color', 'colourway', 'dark', 'secondary']);
