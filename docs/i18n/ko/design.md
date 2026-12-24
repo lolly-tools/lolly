@@ -34,6 +34,10 @@ Lolly Design은 템플릿으로 만들 수 없는 레이아웃을 위한 도구�
 
 ![Inspector의 Document 섹션: Selection과 Canvas 탭 아래에 Dimensions와 Style & look이 있어요](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## 슬라이드 설명하기
+
+캔버스를 마우스 오른쪽 버튼으로 클릭하고 **New slide from layout** 을 선택한 뒤 영어로 한 문장을 입력하세요. Enter 키를 누르면 입력한 문장이 첫 번째 추천 레이아웃에 들어갑니다.
+
 <!--i:eti-crop-->
 ## 크기 조정, 배율 조정, 회전
 
@@ -167,6 +171,10 @@ Pen이나 Pencil로 그린 경로도 일반 박스예요. 다른 박스와 똑�
 :::
 
 가운데에 놓인 반투명 선은 캔버스와 모든 내보내기에서 안쪽 절반을 통해 채우기가 아니라 페이지가 비쳐 보여요. 가져온 Penpot 파일은 각 선의 정렬과 변별 두께를 유지해요. Figma 파일의 `strokeAlign`과 개별 선 두께도 그대로 가져와요.
+
+## 그라디언트, 윤곽선, 바둑판식 배열
+
+텍스트는 속성 패널에서 **Gradient** 또는 **Outline** 을 선택하세요. 이미지를 반복하려면 **Image fit** 에서 **Tile** 을 선택하세요.
 
 <!--i:eti-box-->
 ## 디자인 안의 3D 장면과 도구

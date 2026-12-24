@@ -29,6 +29,8 @@ In a [work collab](/info/collaborate.html#collabs-through-lolly-work-optional), 
 2. Open the **Projects** tab at the top of the home screen (the folder icon on a phone).
 3. Everything you saved to **My library** is on the first screen. Each project is a folder: folders containing artwork show a live mosaic preview (drawing from sub-folders when the top level holds only folders), while empty folders show a clean folder icon. To search, type in the search bar at the foot of the screen; when you are inside a folder, Spotlight starts scoped to **In *Folder*** with a one-click **Search all projects** switch.
 
+If a recent project is missing from **Resume**, check the account and workspace you have open. Search inside a folder includes its subfolders. Choose **Search all projects** to look outside that folder.
+
 An item takes the file name you typed in the export panel. With no file name, it takes its tool's name, such as **QR Code**. Opening the item brings back every setting. To save new work, see [Saving & continuing](/info/using.html#saving-continuing).
 
 ::: note Not in Projects?

@@ -34,6 +34,10 @@ Kanvas berfungsi seperti meja kerja desainer yang mengelilingi artboard:
 
 ![Bagian Document pada Inspector: tab Selection dan Canvas, diikuti Dimensions dan Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Jelaskan slide
+
+Klik kanan kanvas, pilih **New slide from layout**, lalu ketik satu kalimat dalam bahasa Inggris. Tekan Enter untuk memakai tata letak pertama dengan teks Anda.
+
 <!--i:eti-crop-->
 ## Ubah ukuran, skala dan putar
 
@@ -167,6 +171,10 @@ Kotak, gambar, artboard dan path Pen masing-masing dapat memiliki garis: warna, 
 :::
 
 Garis semitransparan yang berpusat pada kontur memperlihatkan halaman melalui separuh bagian dalamnya, bukan isian, di kanvas dan setiap ekspor. File Penpot yang diimpor mempertahankan perataan dan lebar per sisi setiap garis. `strokeAlign` dan ketebalan masing-masing garis dari file Figma juga ikut terbawa.
+
+## Gradasi, garis tepi, dan pola
+
+Untuk teks, pilih **Gradient** atau **Outline** di inspektur. Untuk mengulang gambar, pilih **Tile** di **Image fit**.
 
 <!--i:eti-box-->
 ## Adegan 3D dan alat di dalam desain

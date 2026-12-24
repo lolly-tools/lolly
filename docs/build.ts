@@ -60,7 +60,7 @@ import { resolveDocsArt, inlineDocsArt, mastheadArtBand } from './docs-art.ts';
 // reason as docs-art.ts for living outside this file - sealing is exercised by
 // tests/docs-page-seal.test.ts, and importing build.ts would build the site.
 import { pageSealLink, sealPages, type SealTarget } from './page-seal.ts';
-import { formLanding } from './form.ts';
+import { type FormCopy, formLanding, guideOpening } from './form.ts';
 import { DOC_LOGOS } from './logos.ts';
 // The music genre pages and the background music hub: the pure page model, and the
 // app's own genre list, titles, icons and taglines (all free of the DOM).
@@ -310,6 +310,7 @@ const pages: Page[] = [
   { slug: 'partners', title: 'Working with partners', src: 'partners.md', pathway: 'creators', canonicalPath: 'create/partners', contentLicense: 'CC-BY-SA-4.0', description: 'Share your brand with a partner, work in a brand you were given, place a partner\'s logo and build a sponsor wall in Lolly, with what it does not do yet.' },
   { slug: 'brand-page', title: 'Brand pages', src: 'brand-page.md', pathway: 'creators', canonicalPath: 'create/brand-page', contentLicense: 'CC-BY-SA-4.0', description: 'Publish one folder that works as a press kit and an agent kit: logos, colours, type, rules and examples, with a list of what the rights on record hold back.' },
   { slug: '3d-studio', title: 'Lolly 3D Studio', src: '3d-studio.md', pathway: 'creators', canonicalPath: 'create/3d-studio', contentLicense: 'CC-BY-SA-4.0', description: 'Stage SVG artwork and meshes with materials, lighting, depth of field and transparent shadows.' },
+  { slug: 'diagrams', title: 'Diagrams', src: 'diagrams.md', pathway: 'creators', canonicalPath: 'create/diagrams', contentLicense: 'CC-BY-SA-4.0', description: 'Build an editable diagram from cards, text or a table. Style the cards and connections, then export a still or a video.' },
   { slug: 'chart', title: 'Lolly Chart', src: 'chart.md', pathway: 'creators', canonicalPath: 'create/chart', contentLicense: 'CC-BY-SA-4.0', description: 'Paste a table and draw it in your design system: vector charts, statistical plots, 3-D scenes and flights, from 43 templates to 20 export formats.' },
   { slug: 'find-your-work', title: 'Find and recover your work', src: 'find-your-work.md', pathway: 'creators', canonicalPath: 'create/find-your-work', contentLicense: 'CC-BY-SA-4.0', description: 'Where your saved work, downloads and earlier versions are, and how to move everything to another device.' },
   { slug: 'sync', title: 'Sync your devices', src: 'sync.md', pathway: 'creators', canonicalPath: 'create/sync', contentLicense: 'CC-BY-SA-4.0', description: 'Keep your work the same on every device through storage you choose - Dropbox, Google Drive, OneDrive, your own Nextcloud or S3 - with no Lolly server.' },
@@ -648,8 +649,7 @@ const MASTHEADS: Record<string, string> = {
   // Working together ("confluence"): four colour streams merging into one flow.
   // Artwork by GLM-5.2 (z.ai), Andy-directed.
   'collaborate': 'collaborate',
-  // The five below: AI-directed (Claude Opus 4.8) art by Claude Fable 5 / Sonnet 5.
-  'quickstart': 'quickstart',   // facet on-ramp - sparse inputs clicking into a whole (Fable 5)
+  // The four below: AI-directed (Claude Opus 4.8) art by Claude Fable 5 / Sonnet 5.
   'builders': 'builders',       // one module stamping into an aligned grid of copies (Sonnet 5)
   'operators': 'operators',     // governed deploy-wave across a framed grid (Sonnet 5)
   'url-mode': 'url-mode',        // one encoded line resolving to an exact render (Fable 5)
@@ -746,6 +746,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'content-factory', label: 'Content Matrix and Campaign Factory' },
       { slug: 'batch', label: 'Lolly Batch and Lolly Multi-edit' },
       { slug: '3d-studio', label: 'Lolly 3D Studio' },
+      { slug: 'diagrams', label: 'Diagrams' },
       { slug: 'chart', label: 'Lolly Chart' },
       { slug: 'design-import', label: 'Import a design' },
       { slug: 'design-layout', label: 'Layout in Lolly Design' },
@@ -1513,6 +1514,24 @@ function indexSections(html: string, slug: string, title: string): SearchRecord[
 type PageHeadings = Array<{ a: string; h: string }>;
 function guideHeadingList(html: string): PageHeadings {
   return [...html.matchAll(/<h([2-4])\s+id="([^"]*)"[^>]*>([\s\S]*?)<\/h\1>/g)].map(m => ({ a: m[2]!, h: htmlToText(m[3]!) }));
+}
+
+function detailIds(content: string): string[] {
+  return [...content.matchAll(/<details class="doc-details" id="([^"]+)"/g)].map(m => m[1]!);
+}
+
+/** Translated Markdown keeps English fragment links. Match headings and
+ * collapsible sections independently, preserving any existing local ids. */
+function translateSectionLinks(content: string, english: PageHeadings, details: string[]): string {
+  if (!content.includes('href="#')) return content;
+  const local = guideHeadingList(content);
+  const localDetails = detailIds(content);
+  const anchors = new Map<string, string>();
+  if (local.length === english.length) english.forEach(({ a }, i) => { anchors.set(a, local[i]!.a); });
+  if (localDetails.length === details.length) details.forEach((id, i) => { anchors.set(id, localDetails[i]!); });
+  const ids = new Set([...content.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+  return content.replace(/href="#([\w-]+)"/g, (link, id: string) =>
+    !ids.has(id) && anchors.has(id) ? `href="#${anchors.get(id)}"` : link);
 }
 
 /** One "Read the guide" row: the page path, the section anchor ('' for the page), the
@@ -2479,6 +2498,11 @@ function loadLandingJson<T>(name: string): T {
   return localizeSiteJson(JSON.parse(readFileSync(resolve(__dirname, 'site', name), 'utf8')) as T);
 }
 
+const formKeys = JSON.parse(readFileSync(resolve(__dirname, 'site/form.json'), 'utf8')) as FormCopy;
+function hasFormCopy(): boolean {
+  return activeLang === 'en' || !!activeCatalog[formKeys.brandLine];
+}
+
 interface HeroChrome {
   lead: string;
   /** The claim that completes "Lolly ..." as the hero's standing headline. A
@@ -2885,9 +2909,14 @@ function whoIsBehindBlock(lang: Lang): string {
 // Work band and the download rail (plan 341) · 5 who is behind this. Everything the previous landing carried beyond these lives on
 // the docs page the plan's disposition table names. The copy is docs/site/*.json;
 // only the hero's tagline and one-liner come from site.md.
-function buildLandingContent(md: string, lang: Lang = 'en') {
-  // Keep the translated front doors until the new copy has locale editions.
-  if (lang === 'en') return formLanding(readFileSync(resolve(__dirname, 'integrations.md'), 'utf8'), slug => localeHref(lang, slug));
+function buildLandingContent(md: string, lang: Lang) {
+  // Older site catalogues can still carry only the translated cycling hero.
+  // Every shipped language has Form copy, verified in docs-landing-fragment.
+  if (hasFormCopy()) {
+    return formLanding(readFileSync(resolve(__dirname, 'integrations.md'), 'utf8'),
+      slug => localeHref(lang, slug), LANG_META[lang], appHref(lang, ''), loadLandingJson<FormCopy>('form.json'));
+  }
+
   const rawSections = md.split(/\n---\n/);
   const heroSection = rawSections[0]!;
   // The hero tag + one-liner: site.md section[0]'s non-heading lines. A locale
@@ -6113,7 +6142,7 @@ const FOOTER_SECTIONS: SitemapSection[] = [
   { hub: 'quickstart', label: 'Product, organisation and vocabulary', slugs: ['index', 'content-sovereignty', 'suse-brandfolder', 'faq', 'organisation', 'glossary', 'work-status', 'about'] },
   { hub: 'quickstart', label: 'First steps', slugs: ['what-is-lolly', 'how-lolly-works', 'make-something', 'install', 'supported-environments'] },
   { hub: 'quickstart', label: 'The Lolly Demo brand', slugs: ['lolly-demo', 'lolly-demo-in-use'] },
-  { hub: 'creators', label: 'Design and templates', slugs: ['using', 'design', 'create-a-tool', 'training-creators', 'training-delivery', 'templates', 'content-factory', 'batch', '3d-studio', 'chart', 'design-import', 'design-layout', 'darkroom', 'rebrand', 'text-composition', 'utilities', 'email', 'extension'] },
+  { hub: 'creators', label: 'Design and templates', slugs: ['using', 'design', 'create-a-tool', 'training-creators', 'training-delivery', 'templates', 'content-factory', 'batch', '3d-studio', 'diagrams', 'chart', 'design-import', 'design-layout', 'darkroom', 'rebrand', 'text-composition', 'utilities', 'email', 'extension'] },
   { hub: 'creators', label: 'Design systems', slugs: ['brand-studio', 'onboard-a-brand', 'brand-architectures', 'kinds-of-communication', 'colourways', 'partners', 'brand-page'] },
   { hub: 'creators', label: 'Find and keep your work', slugs: ['find-your-work', 'sync', 'search', 'dashboard', 'profile', 'ask', 'favourites'] },
   { hub: 'creators', label: 'Collaborate and export', slugs: ['formats', 'fallback-fonts', 'integrations', 'collaborate', 'collaborating-with-agents', 'project-asset-transfers', 'exporting'] },
@@ -6274,6 +6303,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'partners': 'people',
   'brand-page': 'document',
   '3d-studio': 'layers',
+  'diagrams': 'layers',
   'chart': 'chart',
   'find-your-work': 'folder',
   'sync': 'convert',
@@ -6776,6 +6806,15 @@ function docsMasthead(content: string, slug: string, top: { strip: string; editi
   // The band's two rows (plan 277 step 3c, decisions D15 and D16): the pathways strip,
   // then the title row, where the h1 keeps its element and id and a print edition sits beside the heading.
   const heading = `${top.strip}${top.trail ?? ''}<div class="mast-title">${m[0]}${top.edition}</div>`;
+  if (slug === 'what-is-lolly' || slug === 'quickstart') {
+    const copy = loadLandingJson<FormCopy>('form.json');
+    const start = slug === 'quickstart';
+    const first = /^\s*<p>[\s\S]*?<\/p>/.exec(rest)?.[0];
+    const lead = first ?? `<p>${esc(copy.intro)}</p>`;
+    const title = heading.replace(m[0], `<h1${m[1] ?? ''}>${esc(start ? copy.start : copy.what)}</h1>`);
+    const band = guideOpening(start, title, lead, id => localeHref(activeLang, id), appHref(activeLang, ''), copy);
+    return { band, rest: first ? rest.slice(first.length) : rest, canvas: false };
+  }
   const art = mastheadArt(slug, heading);
   if (art) return { band: art, rest, canvas: false };
   // The band carries words only: the sections and the title. Its drifting chip field
@@ -6897,7 +6936,7 @@ const NAV_ICON_SPRITE = createIconSprite({
 function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>, md = '') {
   const activeHref = page.slug === 'index' ? '/info/index.html' : `/info/${page.slug}.html`; // logical (English) - identity only
   const isLanding  = page.isLanding;
-  const isForm = isLanding && lang === 'en';
+  const isForm = isLanding && hasFormCopy();
   // A generated page's slug carries a slash (formats/svg); a class name cannot, so
   // the body/main class uses a slash-free form. A normal slug has no slash, so this
   // is a no-op there and the existing page-<slug> classes stay byte-identical.
@@ -6907,12 +6946,12 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // it; the landing page and any page that failed generation keep the canonical og.png.
   // OG cards are generated once, in English, and shared across locales (see build()).
   const ogImage    = (!isLanding && ogSlugs?.has(page.slug)) ? `${PREVIEW_URL}/info/og/${page.slug}.png` : OG_IMAGE;
-  const ogImageAlt = isLanding ? 'Lolly - creative tools with the rules built in' : `Lolly - ${page.title}`;
+  const ogImageAlt = isLanding ? LANDING_TITLE : `Lolly - ${page.title}`;
   // What a shared link says about itself. Every page had the same site-wide
   // sentence, so forty links previewed identically and told a reader nothing
   // about where they were going. Order: an explicit description, else the page's
   // own first sentence, else the site line for the landing page.
-  const description = t(page.description || (isLanding ? SITE_DESCRIPTION : mdDescription(md) || SITE_DESCRIPTION));
+  const description = t(page.description || (isForm ? loadLandingJson<FormCopy>('form.json').intro : mdDescription(md) || SITE_DESCRIPTION));
 
   // The print edition, on the English page that names one (empty everywhere else).
   const edition = editionBarHtml(page, lang);
@@ -7345,6 +7384,7 @@ async function build() {
     if (lang !== 'en' && !BUILT_LANGS.includes(lang)) rmSync(resolve(outDir, lang), { recursive: true, force: true });
   }
   const englishGuideHeadings = new Map<string, PageHeadings>();
+  const englishDetails = new Map<string, string[]>();
   if (BUILT_LANGS[0] !== 'en') throw new Error('English must be built first: its headings place every locale\'s tool guide rows.');
   for (const lang of BUILT_LANGS) {
     activeCatalog = loadSiteCatalog(lang);
@@ -7381,6 +7421,20 @@ async function build() {
         activeSrc = '';
       }
       if (page.headingId && srcPath === resolvePageSrc(page, 'en')) content = content.replace(/(<h1\b[^>]*\bid=")[^"]+(")/, `$1${page.headingId}$2`);
+      if (lang === 'en') {
+        englishDetails.set(page.slug, detailIds(content));
+      } else {
+        if (page.slug === 'what-is-lolly') {
+          content = content.replace(`<p>${esc(formKeys.intro)}</p>`, `<p>${esc(t(formKeys.intro))}</p>`);
+        }
+        const english = englishGuideHeadings.get(pathSlug(page.slug));
+        if (english && srcPath !== resolvePageSrc(page, 'en')) {
+          content = translateSectionLinks(content, english, englishDetails.get(page.slug) ?? []);
+        }
+        if (page.slug === 'quickstart' || page.slug === 'what-is-lolly' || page.slug === 'diagrams') {
+          content = content.replace(/href="(\/info\/[\w-]+\.html)(?=[#"])/g, (_, url: string) => `href="${localizeHref(lang, url)}`);
+        }
+      }
       const moved = srcPath === resolvePageSrc(page, 'en') ? movedSectionLinks(page.slug, slug => localeHref(lang,slug)) : '';
       const scopeNote = scope ? `<div class="docs-work-scope">${mdToHtml(scope)}</div>` : '';
       const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md));

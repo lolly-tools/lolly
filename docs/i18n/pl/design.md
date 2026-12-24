@@ -34,6 +34,10 @@ Kanwa przypomina stół projektanta otaczający obszar roboczy:
 
 ![Sekcja Document w Inspectorze: karty Selection i Canvas, a następnie Dimensions i Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Opisz slajd
+
+Kliknij płótno prawym przyciskiem, wybierz **New slide from layout** i wpisz zdanie po angielsku. Naciśnij Enter, aby użyć pierwszego układu z własnym tekstem.
+
 <!--i:eti-crop-->
 ## Zmiana rozmiaru, skalowanie i obracanie
 
@@ -167,6 +171,10 @@ Boks, obraz, plansza i ścieżka pióra mogą mieć obrys: kolor, grubość i st
 :::
 
 Przez wewnętrzną połowę półprzezroczystego, wyśrodkowanego obrysu widać stronę, a nie wypełnienie, zarówno na kanwie, jak i w każdym eksporcie. Importowany plik Penpot zachowuje wyrównanie każdego obrysu i grubości poszczególnych boków. Przenoszone są też `strokeAlign` i indywidualne grubości obrysów z pliku Figma.
+
+## Gradienty, obrysy i wzory
+
+Dla tekstu wybierz w inspektorze **Gradient** lub **Outline**. Aby powielić obraz, wybierz **Tile** w polu **Image fit**.
 
 <!--i:eti-box-->
 ## Sceny 3D i narzędzia wewnątrz projektu

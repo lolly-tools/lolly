@@ -22,8 +22,6 @@ Fiecare control funcționează fără extensie: URL-ul țintă, adâncimea derul
 <!--i:eti-download-->
 ## Instalare
 
-**Din Chrome Web Store:** în curând. Odată publicată, extensia se instalează dintr-un clic.
-
 **Încarc-o manual (dezvoltatori).** Sursa extensiei se află în depozit la `shells/chrome-extension/`. Pasul de împachetare construiește pachetul de producție din acel dosar. Acel pachet funcționează doar cu Lolly la `https://lolly.tools`.
 
 1. Rulează `pnpm run pack:chrome-extension`. Acesta construiește pachetul în `dist/chrome-extension/`.

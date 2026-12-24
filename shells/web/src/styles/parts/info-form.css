@@ -1339,8 +1339,8 @@
 }
 .form-page .form-name:lang(ar),
 .form-page .form-name:lang(zh),
-.form-page .tile:is(:lang(ar), :lang(zh)) .cardFoot,
-.form-page .tile:is(:lang(ar), :lang(zh)) .cardFoot small {
+.form-page .cardFoot:is(:lang(ar), :lang(zh)),
+.form-page .cardFoot:is(:lang(ar), :lang(zh)) small {
   font-family: system-ui, sans-serif;
   line-height: 1.21;
 }
@@ -1357,7 +1357,7 @@
 .form-page .tile .cardFoot span {
   font-size: 7.55cqw;
 }
-.form-page .tile:lang(ar) .cardFoot span {
+.form-page .cardFoot:lang(ar) span {
   font-size: 7cqw;
 }
 .form-page .tile .cardFoot {
@@ -2171,5 +2171,60 @@ html[data-a11y-motion="reduce"] .form-page .figure,
 html[data-a11y-motion="reduce"] .form-page .connections h2 svg,
 html[data-a11y-motion="reduce"] .form-page .constellation svg {
   transition: none;
+}
+}
+
+@layer views {
+/* Leave room for translated headings and controls in the two readers. */
+.form-page header .guides div {
+  right: auto;
+  inset-inline-end: 0;
+  width: min(82vw, 17rem);
+  overflow-wrap: anywhere;
+}
+.form-page:not(:lang(en)) .split.form-hero .copy h1 {
+  white-space: normal;
+  font-size: clamp(38px, 5vw, 90px);
+  line-height: 1.09;
+}
+.form-page:not(:lang(en)) :is(h1, h2, .take, .filters button) {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.form-page:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) :is(.split.form-hero .copy h1, h2) {
+  line-height: 1.32;
+}
+.form-page .actions, .form-page .links, .form-page .form-footer.wrap, .form-page .form-footer > div {
+  flex-wrap: wrap;
+  height: auto;
+}
+.form-page .actions svg, .form-page .links svg, .form-page .fan-nav button {
+  flex-shrink: 0;
+}
+.form-page[dir='rtl'] :is(.primary, .links a:last-child, .fan-nav button) svg {
+  scale: -1 1;
+}
+@media (max-width: 800px) {
+  .form-page:not(:lang(en)) .split.form-hero .copy h1 {
+    font-size: clamp(28px, 9.2vw, 64px);
+  }
+  .form-page:not(:lang(en)) .actions {
+    gap: 12px;
+  }
+  .form-page:not(:lang(en)) .actions .primary {
+    padding-inline: 15px;
+    gap: 7px;
+  }
+  .form-page:not(:lang(en)) .fan-nav .take {
+    min-width: 0;
+    text-align: center;
+  }
+  .form-page:not(:lang(en)) .filters {
+    display: flex;
+    gap: 4px 15px;
+  }
+  .form-page:not(:lang(en)) .filters button {
+    min-height: 44px;
+  }
 }
 }

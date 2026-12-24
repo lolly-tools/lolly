@@ -24,6 +24,8 @@ Kedua-duanya berjalan pada peranti anda dan mengeksport melalui laluan render ya
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Buat banyak versi satu reka bentuk
 
 Buka paparan **Projects** dan tekan **Batch** dalam pengepalanya. Grid bermula dengan satu baris. Pilih templat dalam baris itu, kemudian gandakan baris atau tampal data daripada hamparan. Apabila dibuka dari dalam folder, Batch mengembalikan anda ke folder itu.
@@ -44,6 +46,12 @@ Pilih baris dengan kotak semaknya, atau Shift-klik kotak semak untuk memilih jul
 Seret merentasi sel, Shift-klik sel atau gunakan kekunci Shift+Anak panah untuk memilih segi empat. **Copy cells**, atau Ctrl+C / Command+C, menyalin nilai untuk hamparan. Ctrl+A / Command+A dari sel yang difokuskan memilih setiap lajur yang kelihatan pada setiap halaman; dari kotak semak baris, pintasan yang sama memilih setiap baris. Memilih sel mengekalkan tanda semak pada baris yang ditandai. Klik dua kali sel atau tekan Enter untuk menyunting teksnya. Tampal segi empat daripada papan keratan, atau tampal satu nilai untuk mengisi setiap sel terpilih; sel kosong dan teks berbilang baris mengekalkan kedudukannya.
 :::
 
+### Start from a recording
+
+Pilih bahagian rakaman audio atau video pada peranti anda.
+
+**More actions → Start from a recording**
+
 ### Colourway dan tema bagi setiap baris
 
 Setiap baris mengekalkan pilihan temanya sendiri: cerah atau gelap, dan colourway apabila sistem reka bentuk mempunyainya. Baris yang dibuka daripada Projects, folder atau kelompok tersimpan dirender dan dipratonton dengan pilihan semasa sesinya disimpan. Helaian cetakan, baris yang digandakan dan baris yang diisi mengekalkannya.
@@ -57,6 +65,12 @@ Grid belum mempunyai kawalan untuk mengubah pilihan baris, jadi tetapkan pilihan
 ### Bahasa untuk setiap baris
 
 Alat yang mencetak perkataannya sendiri, seperti Certificate, boleh menerima lajur `language` dengan kod bahasa pendek seperti `de`, `ja` atau `ar`. Setiap baris kemudian mencetak perkataan dan tarikhnya dalam bahasa itu. Baris bahasa Arab dan Urdu disusun dari kanan ke kiri. Sel kosong mengikut bahasa apl. Bahasa yang belum mempunyai terjemahan dalam Lolly dicetak dalam bahasa Inggeris, termasuk tarikh, jadi sijil tidak pernah separuh diterjemahkan.
+
+### Translate
+
+Tandakan baris dan pilih bahasa. Semak setiap salinan sebelum menerimanya.
+
+**Translate → Exceptions → Accept**
 
 ### Batch, atau Render folder
 

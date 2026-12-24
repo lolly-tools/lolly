@@ -1,33 +1,27 @@
-# デザインのインポート（Figma、Penpot、Illustrator、InDesign）
+# デザインを読み込む
 
-![Design's free canvas, where Import a design lives in the toolbar](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
+[Lolly Design](/info/design.html) で **Lolly メニュー** を開き、**Import a design** を選びます。**Import as** で読み込み方法を選んでからファイルを指定します。処理は端末内で行われます。
 
-![Design's free canvas, where Import a design lives in the toolbar](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
+- **Replace the board** は現在のボードを 1 ページで置き換えます。複数ページの PDF やスライドではページを選べます。
+- **As artboards** は各ページを編集可能なアートボードにします。
+- **As timed scenes** は各フレームをタイムライン上のシーンにします。長さを調整したりナレーションを加えたりできます。
 
-![Design's free canvas, where Import a design lives in the toolbar](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
+![Lolly メニューからデザインを読み込む](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
 
-![Design's free canvas, where Import a design lives in the toolbar](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
-
-![Design's free canvas, where Import a design lives in the toolbar](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
-
-![Design's free canvas, where Import a design lives in the toolbar](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
-
-完成したデザインを **Figma、Penpot、Illustrator、InDesign から取り出し、Lolly に持ち込みます** - 静止画として固定するのではなく、そのまま作業を続けられ、ツールと組み合わせられ、Lolly の決定論的な書き出し経路でレンダリングできる、生きた編集可能なレイアウトとしてです。他のすべてと同様に、インポートの全工程は**お使いのデバイス上**で行われます - ファイルはブラウザ内で解析され、アップロードは一切行われません。
-
-すでに作ったものすべてにとって朗報があります - どれも、描いたアプリの中に取り残されたままにはなりません。別のツールで何時間もかけたデザインは、あなたのデザインのグローバル設定にすでに沿った、編集可能なセッションとして届きます - 保存すれば、それは Lolly を持つ誰もが開いて中身を埋め直せる、再利用可能なテンプレートになります。
-
-インポートは、Lolly のフリーキャンバスである **[Design](/info/design.html)** にあります。開いて、キャンバスツールバーの **Import a design** をクリックし、ファイルを選んでください。アートボードはファイルのフレームに合わせてリサイズされ、すべてのレイヤーが同じ開いたキャンバス上の編集可能なボックスになります - つまり、インポートされたアートボードは、最初のクリックの時点からごく普通の Design セッションなのです。
+<a id="what-comes-in-from-each-app"></a>
 
 ## インポートできるもの
-
-取り込めるファイルの種類はいくつかあります - ネイティブの Figma バイナリ、Penpot のエクスポート、Illustrator や PDF のファイル、InDesign のマークアップファイル、そして**あらゆる SVG**です。最後のこれが最も間口の広い入り口です。SVG は汎用的なエクスポート（あるいはネイティブの保存）フォーマットなので、ほとんどどんなデザインアプリも、これを通じて Lolly にたどり着けます。
 
 | ファイル | 内容 |
 |---|---|
 | **`.fig`** | ネイティブの Figma ファイル（File → Save local copy）。ブラウザ内だけで完全にデコードされます - Figma アカウントもプラグインも API キーも不要です。 |
 | **`.penpot` / `.zip`** | Penpot のエクスポート（標準のエクスポートバンドル）。 |
 | **`.ai` / `.pdf`** | Illustrator のファイル（既定の *PDF互換* オプションで保存したもの）、または任意の PDF。ベクターの塗り、テキスト、画像はページから直接読み取られます。 |
-| **`.idml`** | InDesign のレイアウト（*File → Export → InDesign Markup*）。生の `.indd` は直接読み取れません - 先に IDML を書き出してください。 |
+| **`.idml` / `.indd` / `.indt`** | InDesign。ネイティブ文書とテンプレートは端末内で IDML に変換されます（プレビュー機能）。 |
+| **`.psd` / `.psb`** | Photoshop。テキスト、図形、パスは編集でき、残りのレイヤーは画像になります。 |
+| **`.af` / `.afdesign` / `.afphoto` / `.afpub` / `.aftemplate`** | Affinity。レイヤーが読めない場合はプレビュー画像だけが開くことがあります。 |
+| **`.dxf` / `.pptx` / `.json`** | CAD 図面、PowerPoint スライド、Bannerbear V5 の画像テンプレート。 |
+| **`.xml` / `.edl` / `.otio` / `.fcpxml`** | **Replace the board** を選ぶとクリップが Sequence で開きます。 |
 | **`.svg`** | あらゆる SVG - Figma や Penpot の SVG エクスポート、または手書きのマークアップ。*ヒント: Figma の SVG から編集可能なテキストを得るには、Figma のエクスポートダイアログで「Outline text」のチェックを外してください。* |
 
 ### 各アプリの対応
@@ -35,7 +29,7 @@
 - **Figma** - ネイティブの `.fig` には *File → Save local copy*、またはフレームを SVG としてエクスポートします。（見出しを再入力可能な状態に保つには、SVG エクスポート時に *Outline text* のチェックを外してください。）
 - **Penpot** - 標準の `.penpot` エクスポート、または任意の SVG エクスポート。**ブランドトークン**が双方向で行き来する場所でもあります - 詳しくは後述します。
 - **Illustrator** - ネイティブの `.ai`（既定の PDF互換設定のまま）または `.pdf` はそのまま直接開けます。SVG への変換は不要です。
-- **InDesign** - `.idml` には *File → Export → InDesign Markup* を使います。印刷用レイアウトが、編集可能でブランドに準拠した Lolly セッションになります。（生の `.indd` は読み取れません - IDML を書き出してください。）
+- **InDesign** のプレビュー機能では間隔、スタイル、効果が変わる場合があります。読み込みレポートを確認し、元のファイルと比較してください。
 
 ## レイヤーはどうなるか
 
@@ -45,15 +39,11 @@
 - **図形は図形のまま。** 長方形、角丸長方形、楕円、ピル形状は、塗り、不透明度、回転、角丸半径を保持したネイティブの図形ボックスになります。
 - **画像は抽出されます。** ビットマップは **My images**（お使いのデバイス上のライブラリ）に格納され、画像ボックスとして配置されます。
 - **複雑なベクターアートは忠実にフラット化されます。** Lolly のボックスモデルでは表現できないパス、グラデーション、その他の塗りは、鮮明な単体の SVG 画像ボックスへ焼き込まれます。編集可能性は失われても、見た目の結果は保たれます。
-- **ジオメトリは正確です。** 位置、サイズ、回転はブラウザ自身によって解決される（元のファイルを描画したのと同じ数学的処理）ため、インポートされたレイアウトは元データときちんと一致します。
+- **結果を確認します。** 特に PDF の文字切れ、フォント、CMYK カラーを確認してください。
 
-## ブランドに自動的に準拠する
+## フォントと色
 
-スクリーンショットを貼り付けるのではなくインポートすることの意義はここにあります - 結果として得られるのは、見知らぬアートボードではなく**統制されたレイアウト**です。
-
-- **タイプはブランドの書体へ自動的に置き換わります。** インポートされたフォントはすべて、あなたのブランドパックが備える書体のいずれかになります（モノスペース系のファミリーはブランドの等幅書体にマッピングされ、ウェイトは実在するカットに丸められます）。これは意図された挙動です - デザインは到着した時点ですでにブランドに沿っています。
-- **色は保護されます。** インポートされた塗りはすべて、ネイティブのボックスが使うのと同じ色のサニタイザーを通過します。そこから先は、通常のピッカーでブランドスウォッチにスナップさせることができます。
-- **それ以外はすべて通常のセッションと同じです。** ドラッグ、回転、スナップ、グループ化、クリッピング。[テーマ対応アイコン](/info/authoring-assets.html) やライブラリアセットを配置し、保存し、URL として共有し、[Batch](/info/exporting.html) にかけることもできます。
+不足しているフォントは現在のデザインシステムの書体に置き換わります。通知を確認し、必要なら **Add brand fonts** でフォントを追加します。カラーピッカーで配色を合わせます。
 
 ## レンダリング
 
@@ -78,46 +68,6 @@
 ## 制限と安全性
 
 - インポートされた SVG は信頼できないものとして扱われます。スクリプト、イベントハンドラー、foreign object はパース**前**に取り除かれ、ディスクにフラット化されたものは取り込み時にもう一度サニタイズされます。何も実行されず、何もデバイスの外へ出ません。
-- 非常に大きなファイルは**2,000要素**を上限とします - それを超える分はタブをロックさせる代わりに、警告とともに破棄されます。
-- ボックスモデルの範囲外にある効果（複雑なブレンドの重なり、特殊なストローク）は、編集可能なプロパティとして往復させるのではなく、画像へのフォールバックとしてフラット化されます。
+- SVG は最大 2,000 要素まで読み込めます。超えると警告が表示されます。Lolly Design の文書は最大 20,000 レイヤー、256 ページです。
 
-## Lolly が読み込めるすべてのフォーマット
-
-デザインファイルはその入り口の1つにすぎません - 上の表がそれをカバーしています。全体像を把握できるよう、ここでは Lolly が取り込めるすべてのものを紹介します。デザインのインポートと同様に、**すべてのファイルはお使いのデバイス上で解析され、アップロードされることは一切ありません**。
-
-### 画像
-
-写真やグラフィックを、任意の画像ピッカーまたは **My images** ライブラリにドロップしてください。
-
-| フォーマット | 説明 |
-|---|---|
-| **`png` · `jpg`/`jpeg` · `webp`** | ネイティブにデコードされます。静止画は取り込み時に縮小され EXIF/GPS が除去された上で **My images** に保存されます。 |
-| **`gif` · `apng` · アニメーション `webp`** | アニメーションラスターとして認識され、フレームをそのままに**そっくり保存**されます - 配置してもアニメーションのままです。 |
-| **`avif`** | お使いのブラウザがネイティブにデコードできる場合に読み込めます（同梱のフォールバックはありません）。 |
-| **`heic` / `heif`**（`.heic`、`.hif`） | ブラウザがデコードできない場合でも、同梱の libheif フォールバックによって iPhone の写真をデコードします。 |
-| **`svg`** | サニタイズされ（スクリプト、`on*` ハンドラー、`javascript:` URL を除去）、クリーンな viewBox に正規化されます。 |
-
-### データ
-
-表を貼り付けるかドロップすると、ツールの繰り返しブロックがそこから自動入力されます（最大1,000行）。
-
-| フォーマット | 説明 |
-|---|---|
-| **`csv`** | RFC 4180 準拠 - 引用符付きフィールド、`""` によるエスケープ、カンマや改行を含むフィールド、CRLF/LF、BOM に対応。 |
-| **`json`** | 行オブジェクトの配列、ヘッダーなしの位置ベース配列、あるいは `{ "data": [...] }` / `{ "rows": [...] }` によるラッパーに対応。 |
-| **Lottie**（`.json`、`.lottie`） | Bodymovin JSON と dotLottie のアニメーションが検証され、ライブなベクターアニメーションとして配置されます。 |
-
-### 動画
-
-| フォーマット | 説明 |
-|---|---|
-| **`mp4` · `mov`** | ISO-BMFF コンテナで、**そのまま**保存されます（トランスコードは行われません）。寸法はローカルで検出されます。 |
-| **`webm`** | Matroska/EBML 形式で、そのまま保存されます。 |
-
-### Content Credentials（検証）
-
-Lolly は、**PDF、PNG/APNG、JPG、GIF、SVG、TIFF、WebP、MP4、WebM/MKV** に埋め込まれた、署名済みの [C2PA](https://c2pa.org) マニフェストを読み取り、暗号学的に検証します - すべてお使いのデバイス上で、署名証明書と照合して行われます。詳しくは [Content Credentials](/info/exporting.html#content-credentials-c2pa) をご覧ください。（HEIC と AVIF は画像として読み込めますが、クレデンシャルは持ちません。）
-
-### メタデータ（除去のために読み取る）
-
-**Strip Hidden Data** ユーティリティは、埋め込まれたメタデータを削除するためにそれを*読み取ります* - **JPEG** からは EXIF/GPS/IPTC/XMP、**PNG** からはテキストと時刻のチャンク、**SVG** からはコメントとエディタの名前空間、**PDF** からはドキュメント情報です。クリーンになったファイルは、お使いのデバイスの外へ出ることは一切ありません。
+[対応形式の一覧](/info/formats.html)をご覧ください。

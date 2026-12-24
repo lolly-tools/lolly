@@ -22,11 +22,11 @@ Wybierz drogę pasującą do tego, co masz:
 - <!--i:upload--> **Plik tokenów.** **Add from…** u góry Lolly Design System Setup przyjmuje plik tokenów DTCG, Tokens Studio lub Penpot, plik SVG albo pakiet `LollyBrand`. Paleta wypełnia się z pliku. Gdy system projektowy jest pusty, **Start from a reference** na Board otwiera ten sam selektor.
 - <!--i:pentool--> **Gotowy projekt.** W Lolly Design wybierz **Import a design** i upuść plik Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint lub SVG ([wszystkie formaty](/info/design-import.html#what-comes-in-from-each-app)). Zobacz poniżej [Wczytaj to, co już masz](#bring-in-what-you-already-have).
 
-Przy pierwszym otwarciu galerii powitanie u góry proponuje jeden następny krok. W lolly.tools **Start making** otwiera Lolly Design z plakatem Launch. W nowej instalacji **Make it yours** otwiera Lolly Design System Setup. Pod tym przyciskiem **Bring a file** otwiera selektor pliku projektu, a druga z tych dwóch opcji pojawia się jako link. Każda z tych akcji lub przycisk zamknięcia chowa powitanie na stałe.
+**Dostosuj do siebie** · Wybierz kolor lub zaimportuj plik. Możesz też zacząć od zaproszenia do projektu.
 
 ![Sekcja Colours w Lolly Design System Setup dla nowego systemu projektowego: jedna aktywna próbka, jedno pole i cała pierwsza decyzja](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Osiem sekcji, używanych w dowolnej kolejności, rozwija system projektowy: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** i **Skills**. Każdy podgląd w aplikacji aktualizuje się podczas wpisywania. [Lolly Design System Setup](/info/brand-studio.html) opisuje każdą sekcję.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Czcionki są przechowywane na Twoim urządzeniu. Wybrana czcionka Google Fonts jest zapisywana jako zasób marki, więc Twoja typografia działa offline i nic nie jest pobierane, gdy narzędzie rysuje.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Prezentacje.** Upuść plik PowerPoint `.pptx` w Lolly, aby zapisać jego slajdy jako zasoby. Napisz nową prezentację w Markdown w **Lolly Markdown Slides**. [Dostosowanie prezentacji do marki](/info/rebrand.html) przenosi prezentację do Twojego systemu projektowego.
 
 **Dane.** Wklej lub upuść tabelę CSV lub JSON, aby wypełnić powtarzalne pola narzędzia. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) tworzy jeden gotowy plik na wiersz.
+
+### Otwieranie pliku z linku
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### Od jednorazowego projektu do szablonu
 

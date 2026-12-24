@@ -39,24 +39,31 @@ Thẻ câu trả lời có thứ tự cố định:
 3. **More in the docs** - tối đa bốn phần khác khớp với câu hỏi, dưới dạng liên kết.
 4. **Các hàng trong ứng dụng**, dưới cùng các đề mục nhóm mà Search dùng.
 
-Toàn văn lấy từ bản Markdown tương ứng mà mỗi trang tài liệu xuất bản tại `/info/<slug>.md`. Các bản này chỉ có tiếng Anh. Với ngôn ngữ khác, và trên một số ít trang không được dựng từ Markdown, câu trả lời hiển thị đoạn trích ngắn từ chỉ mục tìm kiếm thay thế. Dẫn nguồn và liên kết **Open in docs** vẫn trỏ tới trang bằng ngôn ngữ của bạn.
+**Mở trong docs** · Mở nguồn của câu trả lời và xem hướng dẫn trong thanh bên hoặc cửa sổ.
+
+**Trên trang này** · **Trang** · **Quay lại** · **Đóng tài liệu**
+
+<!--i:eti-pen-->
+## Chỉnh sửa tài liệu đang mở
+
+Thử một lệnh bằng tiếng Anh trong công cụ hoặc Design. Bạn có thể hoàn tác thay đổi.
+
+`make the heading blue` → **Hoàn tác**
 
 <!--i:eti-map-pin-->
 ## Vị trí
 
 Đường dẫn là `#/ask`. Nó không có thẻ và không có ô trong lưới Utilities. Bạn đến chế độ xem từ thanh tìm kiếm hoặc bằng địa chỉ của nó.
 
-- <!--i:search--> **Từ tìm kiếm.** Mọi bảng kết quả kết thúc bằng một hàng **Ask Lolly: *truy vấn của bạn***, bên dưới kết quả của các nhóm khác. Hàng đó mở `#/ask?q=…`, và chế độ xem đặt câu hỏi một lần khi mở. Các từ được chuyển sang dạng chữ thường không có dấu câu, nên hãy chỉnh lại trong ô câu hỏi nếu cần.
+- <!--i:search--> **Tìm kiếm → Ask Lolly** · `#/ask`
 - <!--i:link--> **Từ liên kết.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` mở chế độ xem với câu hỏi đó đã được đặt. Phần hash chỉ cung cấp câu hỏi đầu tiên. Câu hỏi bạn gõ sau đó được trả lời tại chỗ và không bao giờ đổi địa chỉ.
-
-Thanh tìm kiếm ẩn trong chế độ xem này vì ô câu hỏi nhận phím Enter. Nút quay lại dạng viên thuốc đưa bạn về nơi vừa đến.
 
 Câu trả lời được giữ trong phiên này: chúng vẫn còn nếu bạn rời đi rồi quay lại, và tải lại sẽ xóa chúng. Không có gì được ghi vào bộ nhớ lưu trữ, nên không có lịch sử cần quản lý.
 
 <!--i:eti-download-->
 ## Ngoại tuyến
 
-Câu trả lời lấy từ hai tệp tĩnh mà trang tài liệu xuất bản: chỉ mục tìm kiếm theo ngôn ngữ và bản Markdown tương ứng của trang. Cả hai được tải theo tên, nên Ask hoạt động khi không có kết nối sau khi chúng được lưu vào bộ nhớ đệm. Đọc hướng dẫn trong ứng dụng sẽ lưu chúng vào bộ nhớ đệm. **Guides & docs** trong [Có sẵn ngoại tuyến](/info/dashboard.html#available-offline) tải toàn bộ trang web, kể cả ảnh chụp màn hình, trong một lần.
+Câu trả lời lấy từ trang đã xuất bản bằng ngôn ngữ hiện có. Để đọc khi ngoại tuyến, cần lưu chỉ mục tìm kiếm, trang và nội dung đa phương tiện vào bộ nhớ đệm.
 
 Không có các tệp này thì phần tài liệu trong câu trả lời không xuất hiện, và không có lỗi hiển thị. Các hàng trong ứng dụng vẫn xuất hiện, vì chúng so khớp với dữ liệu đã có trên thiết bị.
 

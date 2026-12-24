@@ -22,11 +22,11 @@ Elindekilere uyan yolu seç:
 - <!--i:upload--> **Bir token dosyası.** Lolly Design System Setup'ın üstündeki **Add from…**, bir DTCG, Tokens Studio veya Penpot token dosyası, SVG ya da `LollyBrand` paketi alır. Palet dosyadan doldurulur. Tasarım sistemi boşken Board üzerindeki **Start from a reference** aynı seçiciyi açar.
 - <!--i:pentool--> **Bitmiş bir tasarım.** Lolly Design içinde **Import a design** seç ve bir Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint veya SVG dosyası bırak ([tüm biçimler](/info/design-import.html#what-comes-in-from-each-app)). Aşağıdaki [Elindekileri getir](#bring-in-what-you-already-have) bölümüne bak.
 
-Galeriyi ilk açtığında üstteki karşılama bir sonraki adımı sunar. lolly.tools üzerinde **Start making**, Lolly Design'ı Launch posteriyle açar. Yeni bir kurulumda **Make it yours**, Lolly Design System Setup'ı açar. O düğmenin altında **Bring a file**, bir tasarım için dosya seçiciyi açar ve bu iki seçeneğin diğeri bağlantı olarak görünür. Bunlardan herhangi biri veya kapatma düğmesi, karşılamayı kalıcı olarak kaldırır.
+**Sana özel yap** · Bir renk seçin veya dosya içe aktarın. Proje davetiyle de başlayabilirsiniz.
 
 ![Yeni bir tasarım sisteminde Lolly Design System Setup'ın Colours odası: bir canlı renk çipi, bir alan ve ilk kararın tamamı](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-İstediğin sırayla kullanabileceğin sekiz oda tasarım sistemini ileri taşır: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** ve **Skills**. Uygulamadaki her önizleme sen yazarken güncellenir. [Lolly Design System Setup](/info/brand-studio.html) her odayı anlatır.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Yazı tipleri cihazında tutulur. Seçtiğin Google Font bir marka varlığı olarak saklanır; böylece yazıların çevrimdışı çalışır ve bir araç çizim yaparken hiçbir şey getirilmez.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Sunumlar.** Slaytlarını varlık olarak kaydetmek için Lolly'ye bir PowerPoint `.pptx` dosyası bırak. **Lolly Markdown Slides** içinde Markdown'dan yeni bir sunum yaz. [Sunumun markasını değiştir](/info/rebrand.html), bir sunumu senin tasarım sistemine taşır.
 
 **Veriler.** Bir aracın yinelenen alanlarını doldurmak için CSV veya JSON tablosu yapıştır ya da bırak. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design), her satır için bitmiş bir dosya üretir.
+
+### Bağlantıdan dosya açma
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### Tek seferlik bir işten şablona
 

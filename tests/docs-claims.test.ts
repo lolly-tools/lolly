@@ -73,7 +73,7 @@ const tailSection = siteSections[siteSections.length - 1]!;
 // formats.json / formats-catalog.json / import.json are absent BY DESIGN: plan
 // 117 block 9 moved those bands off the landing onto their own pages, so they
 // are tier-2 sources and the landing register no longer applies to them.
-const LANDING_JSON = ['downloads.json', 'hero-chrome.json', 'format-last.json', 'covers.json', 'whatwhy.json', 'persona.json', 'work.json', 'behind.json'];
+const LANDING_JSON = ['form.json', 'downloads.json', 'hero-chrome.json', 'format-last.json', 'covers.json', 'whatwhy.json', 'persona.json', 'work.json', 'behind.json'];
 const LANDING_SITE_MD: string[] = [];
 const MOVED_OFF_LANDING = ['formats.json', 'formats-catalog.json', 'import.json'];
 

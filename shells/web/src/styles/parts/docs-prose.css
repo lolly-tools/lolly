@@ -242,3 +242,163 @@ html[data-a11y-contrast="high"] .docs-content .table-wrap td {
 }
 
 }
+
+/* The first two guides share the Form prints. Size the opening to its column,
+   which can be much narrower than the viewport in the app. */
+@layer views {
+.docs-masthead.guide-band {
+  background: linear-gradient(168deg, color-mix(in srgb, var(--page), #efc66d 10%), var(--page) 82%);
+  padding-inline: 5%;
+  padding-bottom: 1.5rem;
+}
+.docs-masthead.guide-band::before, .docs-masthead.guide-band::after { content: none; }
+.guide-band .guide-opening {
+  width: 100%;
+  max-width: 70rem;
+  margin: auto;
+}
+.guide-opening {
+  container: guide / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  align-items: center;
+  gap: 4%;
+  padding-block: 1rem;
+  color: var(--text);
+}
+.docs-content .guide-opening {
+  width: 100%;
+  margin: 0 auto 2.25rem;
+}
+.guide-opening .guide-copy h1 {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: 560 calc(clamp(2.3rem, 6.6cqi, 5rem) * var(--a11y-fs, 1))/1.08 Outfit, sans-serif;
+  letter-spacing: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  border: 0;
+}
+.guide-opening .guide-copy h1::after { content: none; }
+.guide-opening .docs-crumbs { margin: 0 0 1.1rem; }
+.guide-opening .guide-copy p {
+  margin: 1rem 0 1.5rem;
+  max-width: 48ch;
+  font-size: calc(clamp(1rem, 2cqi, 1.3rem) * var(--a11y-fs, 1));
+  line-height: 1.52;
+  text-wrap: pretty;
+}
+.guide-links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.guide-opening .guide-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.85rem;
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.guide-opening .guide-links a:first-child {
+  padding: .6rem 1.2rem;
+  border-radius: 3rem;
+  color: white;
+  background: #033633;
+}
+.guide-links a svg { flex: none; }
+.guide-links:dir(rtl) svg { scale: -1 1; }
+.guide-opening .guide-links a:hover { text-decoration: underline; text-underline-offset: .22em; }
+html[data-theme='dark'] .guide-opening .guide-links a:first-child { color: #033633; background: #84efae; }
+.guide-samples {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 1.35;
+  pointer-events: none;
+}
+.guide-print {
+  position: absolute;
+  display: grid;
+  width: 44%;
+  top: 13%;
+  left: 3%;
+  border-radius: 2cqi;
+  padding: 3cqi;
+  box-sizing: border-box;
+  background: #e0f05c;
+  color: #324707;
+  box-shadow: 0 3cqi 5cqi -2cqi #05261e42, 0 1cqi 2cqi -1cqi #05261e24;
+  rotate: -15deg;
+  gap: 1cqi;
+}
+.guide-print:nth-child(2) {
+  left: 27%;
+  top: 9%;
+  z-index: 1;
+  background: #67eda1;
+  color: #032e2b;
+  rotate: -2deg;
+  scale: 1.12;
+}
+.guide-print:last-child {
+  left: 53%;
+  background: #50e2d2;
+  color: #023e4b;
+  rotate: 13deg;
+}
+.guide-swatches .guide-print:first-child { background: #ff9caa; color: #560c36; }
+.guide-swatches .guide-print:last-child { background: #e0f05c; color: #324707; }
+.guide-swatches .guide-print:nth-child(2) { background: #fff9eb; }
+.guide-print > div { display: flex; align-items: center; justify-content: space-between; font: 560 7cqi/1 Outfit, sans-serif; }
+.guide-print svg { width: 6cqi; height: 6cqi; }
+.guide-print img { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-a11y-motion='reduce']) .guide-print {
+    animation: guide-unfold calc(var(--dur-4) * 1.55) cubic-bezier(.2,.8,.3,1);
+  }
+}
+@keyframes guide-unfold { from { rotate: 0deg; left: 28%; } }
+@container guide (max-width: 38rem) {
+  .guide-copy { grid-column: 1 / -1; }
+  .guide-samples { grid-column: 1 / -1; width: min(68%, 17rem); margin: .5rem auto; }
+  .guide-opening .guide-links { gap: .3rem 1rem; }
+  .guide-opening .guide-links a { font-size: calc(.94rem * var(--a11y-fs, 1)); }
+  .guide-opening .guide-links a:first-child { padding-inline: .95rem; }
+}
+.docs-content.page-quickstart .md-steps {
+  margin-block: 0 2rem;
+  padding: 0;
+  background: none;
+}
+.docs-content.page-quickstart .md-steps > ol.icon-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+.docs-content.page-quickstart .md-steps > ol.icon-list > li.ic {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  padding: .3rem 0;
+  gap: 1rem;
+  border: 0;
+  background: none;
+}
+.docs-content.page-quickstart .md-steps > ol.icon-list > li.ic::before { content: none; }
+.docs-content.page-quickstart .md-steps > ol.icon-list > li.ic:hover { box-shadow: none; }
+.docs-content.page-quickstart .md-steps > ol.icon-list > li.ic:hover a { text-decoration: underline; text-underline-offset: .24em; }
+.docs-content.page-quickstart .md-steps .li-icon {
+  width: 3rem;
+  height: 3rem;
+  padding: .62rem;
+  border-radius: 50%;
+  background: #9ef1c2;
+  color: #04352f;
+  box-sizing: border-box;
+}
+.docs-content.page-quickstart .md-steps li:nth-child(2) .li-icon { background: #ffe196; }
+.docs-content.page-quickstart .md-steps li:nth-child(3) .li-icon { background: #a5e0ff; }
+.docs-content.page-quickstart .md-steps li:nth-child(4) .li-icon { background: #e3ceff; }
+@container md-steps (max-width: 36rem) {
+  .docs-content.page-quickstart .md-steps > ol.icon-list { grid-template-columns: 1fr; gap: .9rem; }
+}
+}

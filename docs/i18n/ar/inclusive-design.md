@@ -1,6 +1,6 @@
 # سياسة التصميم الشامل في Lolly
 
-*آخر تحديث: 30 يوليو 2026*
+*آخر تحديث: 10 نوفمبر 2026*
 
 > **مبدؤنا.** مجتمع المصادر المفتوحة يتسع لنا جميعا. البرمجية التي يستطيع أي شخص
 > قراءتها وتشغيلها وتعديلها لا تستحق هذا الانفتاح إلا حين يستطيع أي شخص
@@ -20,11 +20,10 @@ Lolly أداة إبداعية: يأتي الناس إلى هنا ليصنعوا 
 
 ## إمكانية الوصول
 
-![The Accessibility card on the profile page: four plain switches - Reduce motion, Hide colourful previews, High contrast and Large text - each with a help tip](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Da11y-section&width=430&height=900&dpi=192&waitMs=2000&scrollDepth=1300&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--a11y&dark=1&filename=incl-a11y-card)
+![The Accessibility card in Settings: four plain switches - Reduce motion, Hide colourful previews, High contrast and Large text - each with a help tip](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Da11y-section&width=430&height=900&dpi=192&waitMs=2000&scrollDepth=1300&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--a11y&dark=1&filename=incl-a11y-card)
 
 إلى جانب اتباع إشارات المنصة نفسها (الوضع الداكن للنظام، وتفضيل تقليل الحركة في
-نظام التشغيل)، يوفر Lolly تفضيلات إمكانية وصول صريحة تفعلها بنفسك في ملفك
-الشخصي:
+نظام التشغيل)، يوفر Lolly تفضيلات إمكانية وصول صريحة تفعلها بنفسك في [الإعدادات، إمكانية الوصول](/#/settings?focus=a11y-section):
 
 - <!--i:pause--> **تقليل الحركة** يوقف الانتقالات والانزلاقات والزخارف المتحركة
   في التطبيق، ويعمل مع إعداد نظام التشغيل لديك (ولا يتجاوزه أبدا). أما
@@ -42,7 +41,7 @@ Lolly أداة إبداعية: يأتي الناس إلى هنا ليصنعوا 
 إلى جانب التفضيلات: تحمل عناصر التحكم أسماء مقروءة للتقنيات المساعدة وحالات
 ضغط، وتعلن التغييرات لقارئات الشاشة، وتغلق الطبقات العائمة بمفتاح Escape،
 وتركيز لوحة المفاتيح مرئي ويزداد قوة مع التباين العالي، وكل واحد من هذه
-المفاتيح بطاقة بسيطة ظاهرة دائما في صفحة الملف الشخصي، يجدها حتى من يكاد لا
+المفاتيح بطاقة بسيطة ظاهرة دائما في الإعدادات، يجدها حتى من يكاد لا
 يستطيع قراءة الصفحة كما هي، وتلك هي اللحظة التي يهم فيها الأمر.
 
 ## خفض التحفيز ورفعه
@@ -100,6 +99,10 @@ Lolly أداة إبداعية: يأتي الناس إلى هنا ليصنعوا 
 - <!--i:people--> تتجنب النصوص التعابير الاصطلاحية والإشارات المرتبطة بثقافة
   بعينها مما تسوء ترجمته، ويتسلم المترجمون سلاسل نظيفة مجردة، لا جملا غرست
   فيها شظايا الترميز.
+
+## متطلبات التشغيل
+
+يحتاج تطبيق الويب إلى اتصال HTTPS ومتصفح قادر على إنشاء محوّل وجهاز WebGPU.
 
 ## الالتزامات الأخلاقية
 

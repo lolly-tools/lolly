@@ -24,7 +24,7 @@
 
 아래쪽 막대에는 **Open**, **Settings**, 검색 입력란, Lolly Verify로 가는 **Verify** 바로 가기, 이 가이드를 여는 **Docs**가 있어요. 막대는 Tools, Utilities, Assets, Projects, Settings와 앱 내 가이드에 나타나고 도구를 열면 숨겨져요. 이 입력란의 [Lolly Search](/info/search.html)로 도구, 저장된 작업물, 에셋, 설정을 찾아요. [Ask Lolly](/info/ask.html)는 입력한 질문에 맞는 가이드 섹션을 찾아 답해요.
 
-카드를 클릭해 해당 도구에서 새 작업을 시작하세요. 저장한 작업물은 **Projects**에서 다시 열 수 있어요. 처음 방문하면 갤러리 위쪽 인사 영역에 시작 동작 하나가 나타나요. Lolly Demo를 쓸 때는 **Start making**, 자신의 디자인 시스템을 설정할 때는 **Make it yours**예요.
+**나만의 것으로 만들어보세요** · 색상을 선택하거나 파일을 가져오세요. 프로젝트 초대로 시작할 수도 있습니다.
 
 ![예시 탐색 기능과 New 동작이 있는 갤러리 카드](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Assets의 **Swatches** 패널은 브랜드의 색상을 보여줘요. 브랜드 
 :::
 
 브랜드 서체는 **Fonts** 패널에 나열되고, 서체마다 **download**가 있어요. 내려받아 기기에 설치하거나 인쇄소에 전달할 수 있어요.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### 디자인 앱
+
+**설정 → 연결된 서비스 → 디자인 앱**
+
+데스크톱 앱에서 프로그램을 활성화해 브랜드 색상을 보내세요.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## 격자를 나에게 맞게 설정하기
