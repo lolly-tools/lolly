@@ -336,7 +336,7 @@
   "scripts/lib/template-refs.ts": 2,
   "scripts/lib/workspace-aliases.ts": 1,
   "scripts/optimize-preview-svg.ts": 1,
-  "scripts/pack-cli.ts": 3,
+  "scripts/pack-cli.ts": 2,
   "scripts/pack-core.ts": 1,
   "scripts/pack-engine.ts": 1,
   "scripts/probe-motion.ts": 1,
