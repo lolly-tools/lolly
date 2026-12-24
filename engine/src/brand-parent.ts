@@ -105,15 +105,15 @@ export function parentUpdate(input: { base: unknown; local: unknown; parent: unk
   const changes = countChanges(local, merged.document);
   // The copy's own identity, versions and description go back exactly as they were.
   const own = isRec(input.local) ? input.local : {};
-  const document: Rec = { ...(own.$description !== undefined ? { $description: own.$description } : {}), ...merged.document };
+  const next: Rec = { ...(own.$description !== undefined ? { $description: own.$description } : {}), ...merged.document };
   const ownNs = isRec(own.$extensions) && isRec(own.$extensions[TOKEN_EXT]) ? own.$extensions[TOKEN_EXT] as Rec : {};
   const kept = Object.fromEntries(OWN_KEYS.filter((key) => ownNs[key] !== undefined).map((key) => [key, structuredClone(ownNs[key])]));
   if (Object.keys(kept).length) {
-    const ext = isRec(document.$extensions) ? document.$extensions : {};
-    document.$extensions = { ...ext, [TOKEN_EXT]: { ...(isRec(ext[TOKEN_EXT]) ? ext[TOKEN_EXT] as Rec : {}), ...kept } };
+    const ext = isRec(next.$extensions) ? next.$extensions : {};
+    next.$extensions = { ...ext, [TOKEN_EXT]: { ...(isRec(ext[TOKEN_EXT]) ? ext[TOKEN_EXT] as Rec : {}), ...kept } };
   }
   return {
     state: merged.conflicts.length ? 'kept' : changes ? 'ready' : 'current',
-    document, changes, conflicts: merged.conflicts, base: incoming,
+    document: next, changes, conflicts: merged.conflicts, base: incoming,
   };
 }
