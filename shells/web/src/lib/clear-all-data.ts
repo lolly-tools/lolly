@@ -215,10 +215,10 @@ function browserEnv(): ClearAllEnv {
     storageRoot: async () => {
       const storage = (globalThis.navigator as Navigator | undefined)?.storage;
       if (!storage?.getDirectory) return null;
-      // keys() is in the DOM async-iterable typings this project does not load (as in
-      // bridge/recorder-storage.ts), so it is read as optional and checked.
-      const root: FileSystemDirectoryHandle & Partial<ClearableDirectory> = await storage.getDirectory();
-      const keys = root.keys?.bind(root);
+      // The typings say keys() is always there. Older WebKit has the folder and not the
+      // iterator, so it is read as optional and checked.
+      const root = await storage.getDirectory();
+      const keys = (root as Partial<ClearableDirectory>).keys?.bind(root);
       return keys ? { keys, removeEntry: (name, options) => root.removeEntry(name, options) } : null;
     },
     localStorage: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })(),

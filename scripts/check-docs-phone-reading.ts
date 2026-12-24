@@ -494,7 +494,7 @@ function readSlot(selector: string): SlotReading {
   const er = entryEl ? shown(entryEl) : null;
   const inFirstScreen = !!er && er.top < vh && er.bottom > 0 && er.left >= -1 && er.right <= window.innerWidth + 1;
   return {
-    selector, present: true, hiddenAttr: el instanceof HTMLElement && el.hidden, display: getComputedStyle(el).display,
+    selector, present: true, hiddenAttr: el instanceof HTMLElement && !!el.hidden, display: getComputedStyle(el).display,
     displayed: !!r, links: links.length, visibleLinks,
     top: r ? Math.round(r.top + window.scrollY) : null, bottom: r ? Math.round(r.bottom + window.scrollY) : null,
     entry: er ? (summary ? 'summary' : 'slot') : null, entryTop: er ? Math.round(er.top + window.scrollY) : null,

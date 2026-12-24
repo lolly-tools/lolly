@@ -104,7 +104,7 @@ export function wireIntakeAlts(viewEl: HTMLElement, deps: IntakeAltsDeps): Intak
       }
     }
   };
-  pasteOpen.addEventListener('click', () => setPasteOpen(pastePanel.hidden));
+  pasteOpen.addEventListener('click', () => setPasteOpen(!!pastePanel.hidden));
   viewEl.querySelector<HTMLButtonElement>('[data-paste-cancel]')!
     .addEventListener('click', () => setPasteOpen(false, true));
   viewEl.querySelector<HTMLButtonElement>('[data-paste-verify]')!.addEventListener('click', () => {
