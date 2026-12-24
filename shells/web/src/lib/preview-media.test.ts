@@ -444,7 +444,7 @@ test('motion previews hold still while the WebGPU startup check runs, then only 
   dom.window.Element.prototype.matches = function matches(this: Element, sel: string) {
     if (sel === ':hover') return this === document.body || this === second || this === secondVideo;
     return origMatches.call(this, sel);
-  };
+  } as typeof origMatches;
   try {
     const arm = armMotionPreviews(document.body);
     second.dispatchEvent(new dom.window.Event('pointerover', { bubbles: true }));

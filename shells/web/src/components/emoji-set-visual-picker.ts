@@ -216,7 +216,7 @@ export function mountVisualEmojiSetPicker(
   }
 
   trigger.addEventListener('click', () => {
-    const nextOpen = listbox.hidden;
+    const nextOpen = !!listbox.hidden;
     setOpen(nextOpen, nextOpen ? 'activeOption' : 'trigger');
   });
 
