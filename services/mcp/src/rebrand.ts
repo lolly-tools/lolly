@@ -506,9 +506,9 @@ export const REBRAND_TOOL_DEF = {
   title: 'Rebrand presentation deck',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    `Renovate a deck (a .pptx, a PDF or a Photoshop .psd, up to ${mebibytes(MAX_TRANSFORM_INPUT_BYTES)}) into the design system this server is set up with, in four stages: ` +
-    'capabilities says what this server can do and where the file goes, plan returns the review queue and an editable plan, ' +
-    'compile turns a plan for the same file into a Design document (.lolly) and optionally a .pptx, and inspect pages through a plan one slide at a time.',
+    `Renovate a deck (.pptx, PDF or Photoshop .psd, up to ${mebibytes(MAX_TRANSFORM_INPUT_BYTES)}) into this server's design system across four stages: capabilities, plan, compile and inspect. ` +
+    'Returns a review queue and editable plan, then a .lolly Design document and optional .pptx; runs locally with no OCR. ' +
+    'Do not use to extract raw text inventories (use lolly_read instead), to build fresh slides from the master (use lolly_compose), or to audit an existing Design document (use lolly_check).',
   inputSchema: {
     type: 'object',
     properties: {

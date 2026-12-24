@@ -35,6 +35,7 @@ import {
   type LookContext, type LookSource,
 } from '@lolly-tools/node-shell/look';
 import type { ColorSwatch, ViewRegion } from '@lolly/engine';
+import { LOOK_OUTPUT_SCHEMA, SAMPLE_COLOR_OUTPUT_SCHEMA, TRACE_EDGES_OUTPUT_SCHEMA } from './output-schemas.ts';
 import type { ContentBlock, ToolCallResult } from './protocol.ts';
 import { contentImageRoots, fontsDir } from './paths.ts';
 import { withHost } from './host.ts';
@@ -82,9 +83,10 @@ export function lookToolDefs(p: LookSchemaParts) {
       name: 'lolly_look',
       title: 'Look at render with grid',
       annotations: LOOK_READ_ONLY,
-      description: 'Look at a render with a labelled coordinate grid, or at one region of it enlarged. '
-        + 'The grid numbers are document units: for Design, the artboard pixels that a layer\'s x, y, w and h use, '
-        + 'so you can place and check layers by reading the picture. For looking only; not an export. ' + SOURCE_NOTE,
+      description: 'Render a preview image (or enlarged region) with a labelled coordinate grid in document units for visual inspection. '
+        + 'For Design, grid coordinates match artboard layer x/y/w/h units; never stamped or saved as an export. '
+        + 'Do not use to export deliverable files (use lolly_render instead), to measure exact colour values (use lolly_sample_color), or to extract edge polylines (use lolly_trace_edges).',
+      outputSchema: LOOK_OUTPUT_SCHEMA,
       inputSchema: {
         type: 'object',
         properties: {
@@ -109,9 +111,10 @@ export function lookToolDefs(p: LookSchemaParts) {
       name: 'lolly_sample_color',
       title: 'Sample render colours',
       annotations: LOOK_READ_ONLY,
-      description: 'Read the colours at points of a render or image, each averaged over a small disc, and name the nearest '
-        + 'colour of the active design system with its distance (ΔE in OKLab; about 0.02 is just noticeable). '
-        + 'Use it to check that a colour is a brand colour, or to pick one from a photo. ' + SOURCE_NOTE,
+      description: 'Sample averaged colours at specific document coordinates and match each to the nearest active design-system swatch with OKLab delta-E (~0.02 is just noticeable). '
+        + 'Runs locally on a tool render or supplied image without creating an export. '
+        + 'Do not use to inspect a rendered grid preview (use lolly_look instead) or to inspect design token definitions and alias chains (use lolly_inspect_tokens).',
+      outputSchema: SAMPLE_COLOR_OUTPUT_SCHEMA,
       inputSchema: {
         type: 'object',
         properties: {
@@ -127,9 +130,10 @@ export function lookToolDefs(p: LookSchemaParts) {
       name: 'lolly_trace_edges',
       title: 'Trace render edges',
       annotations: LOOK_READ_ONLY,
-      description: 'The edges in a render or image as polylines in document units, longest first, so line work and '
-        + 'outlines can follow where a subject really is. With asDesignLayers, each line is also returned as a Design '
-        + 'path layer (give it an id) ready for layerOperations. ' + SOURCE_NOTE,
+      description: 'Trace visual edges in a render or image into ordered polylines (longest first) in document units, optionally formatted as Design path layers. '
+        + 'Runs locally without modifying or exporting the source. '
+        + 'Do not use to extract native vector marks from PDF/.ai/SVG files (use lolly_unpack instead) or to inspect a layout grid (use lolly_look).',
+      outputSchema: TRACE_EDGES_OUTPUT_SCHEMA,
       inputSchema: {
         type: 'object',
         properties: {
@@ -177,8 +181,8 @@ function errorResult(message: string): ToolCallResult {
 
 // ── the tools ────────────────────────────────────────────────────────────────
 
-/** One look at a source: the words that place it, then the picture. */
-async function lookContent(source: LookSource, args: Record<string, unknown>, ctx: LookContext, lead = ''): Promise<ContentBlock[]> {
+/** One look at a source: the words that place it, the picture, and structured metadata. */
+async function lookContent(source: LookSource, args: Record<string, unknown>, ctx: LookContext, lead = '', sizeId?: string): Promise<{ blocks: ContentBlock[]; meta: Record<string, unknown> }> {
   const warnings = source.warnings.length ? `\nWarnings: ${source.warnings.join('; ')}` : '';
   const look = await lookAt(source, { region: args.region as Partial<ViewRegion> | undefined, grid: args.grid as number | boolean | undefined, maxSide: args.maxSide as number | undefined }, ctx);
   const text = [
@@ -187,7 +191,20 @@ async function lookContent(source: LookSource, args: Record<string, unknown>, ct
     look.spacing ? `Grid every ${Math.round(look.spacing * 10) / 10} units, numbered on the top and left edges.` : 'No grid.',
     unitsText(source.units),
   ].join('\n') + warnings;
-  return [{ type: 'text', text }, { type: 'image', data: Buffer.from(look.png).toString('base64'), mimeType: 'image/png' }];
+  const meta: Record<string, unknown> = {
+    ...(sizeId ? { sizeId } : {}),
+    label: source.label,
+    frame: source.frame,
+    region: look.region,
+    whole: look.whole,
+    width: look.width,
+    height: look.height,
+    pxPerUnit: Math.round(look.pxPerUnit * 100) / 100,
+    spacing: look.spacing ? Math.round(look.spacing * 10) / 10 : 0,
+    units: unitsText(source.units),
+    warnings: source.warnings,
+  };
+  return { blocks: [{ type: 'text', text }, { type: 'image', data: Buffer.from(look.png).toString('base64'), mimeType: 'image/png' }], meta };
 }
 
 /**
@@ -209,18 +226,23 @@ async function stagedLooks(args: Record<string, unknown>, renderFn: LookRender):
   const { size: _size, sizes: _sizes, fields: _fields, ...rest } = args;
   const ctx = lookContext();
   const content: ContentBlock[] = [];
+  const looks: Record<string, unknown>[] = [];
   for (const size of sizes) {
     let staged: Awaited<ReturnType<typeof stage>>;
     try { staged = await stage(size, fields); } catch (error) { return errorResult(`lolly_look: ${(error as Error).message}`); }
     if (staged.findings.length) {
-      content.push({ type: 'text', text: `At ${size.id}: the template refuses this size. ${staged.findings.map(finding => `${finding.id ? `Layer ${finding.id}, ` : ''}${finding.code}: ${finding.message}`).join(' ')}` });
+      const message = `At ${size.id}: the template refuses this size. ${staged.findings.map(finding => `${finding.id ? `Layer ${finding.id}, ` : ''}${finding.code}: ${finding.message}`).join(' ')}`;
+      content.push({ type: 'text', text: message });
+      looks.push({ sizeId: size.id, refused: true, message });
       continue;
     }
     const source = await lookSource({ ...rest, inputs: staged.values }, renderFn);
     if ('error' in source) return errorResult(`lolly_look: at ${size.id}: ${source.error}`);
-    content.push(...await lookContent(source, rest, ctx, `At ${size.id}: `));
+    const one = await lookContent(source, rest, ctx, `At ${size.id}: `, size.id);
+    content.push(...one.blocks);
+    looks.push(one.meta);
   }
-  return { content };
+  return { content, structuredContent: { looks } };
 }
 
 export async function callLookTool(name: string, args: Record<string, unknown>, renderFn: LookRender): Promise<ToolCallResult> {
@@ -230,7 +252,10 @@ export async function callLookTool(name: string, args: Record<string, unknown>, 
   const ctx = lookContext();
   const warnings = source.warnings.length ? `\nWarnings: ${source.warnings.join('; ')}` : '';
 
-  if (name === 'lolly_look') return { content: await lookContent(source, args, ctx) };
+  if (name === 'lolly_look') {
+    const one = await lookContent(source, args, ctx);
+    return { content: one.blocks, structuredContent: { looks: [one.meta] } };
+  }
 
   if (name === 'lolly_sample_color') {
     const raw = Array.isArray(args.points) ? args.points : [];
@@ -243,11 +268,13 @@ export async function callLookTool(name: string, args: Record<string, unknown>, 
     const { radius, samples } = await sampleColors(source, { points, radius: args.radius as number | undefined, swatches }, ctx);
     const header = `Sampled ${samples.length} point${samples.length === 1 ? '' : 's'} of ${source.label}, radius ${radius} units. ${unitsText(source.units)}`
       + (swatches.length ? ` Compared with ${swatches.length} design-system colour${swatches.length === 1 ? '' : 's'}.` : ' No design-system colours to compare with.');
+    const structured = { frame: source.frame, units: source.units, radius, samples };
     return {
       content: [
         { type: 'text', text: [header, ...samples.slice(0, 20).map(sampleLine), samples.length > 20 ? `... and ${samples.length - 20} more in the JSON below.` : ''].filter(Boolean).join('\n') + warnings },
-        { type: 'text', text: JSON.stringify({ frame: source.frame, units: source.units, radius, samples }, null, 2) },
+        { type: 'text', text: JSON.stringify(structured, null, 2) },
       ],
+      structuredContent: structured,
     };
   }
 
@@ -262,7 +289,11 @@ export async function callLookTool(name: string, args: Record<string, unknown>, 
       + `found at ${traced.width} x ${traced.height} px. ${lines.filter(l => l.closed).length} closed. ${unitsText(source.units)}`
       + (asLayers ? ' Each line carries a Design path layer: add an id and pass it to layerOperations as { op: "add", layer }.' : '')
       + warnings;
-    return { content: [{ type: 'text', text }, { type: 'text', text: JSON.stringify({ frame: source.frame, region, units: source.units, lines }, null, 2) }] };
+    const structured = { frame: source.frame, region, units: source.units, lines };
+    return {
+      content: [{ type: 'text', text }, { type: 'text', text: JSON.stringify(structured, null, 2) }],
+      structuredContent: structured,
+    };
   }
 
   return errorResult(`Unknown tool: ${name}`);

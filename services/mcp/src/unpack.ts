@@ -117,10 +117,9 @@ export const UNPACK_TOOL_DEF = {
   title: 'Unpack brand document',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    `Take a PDF, PDF-compatible .ai, or SVG apart (${FILE_SIZE_NOTE}) into an unpack-report-v1 report: ` +
-    'vector marks (returned as embedded image/svg+xml resources) with kind, fills and print colour sources, ' +
-    'named colour-table swatches with HEX, CMYK and spot values, font families ordered by text share (facts only, never font program bytes), ' +
-    'picture facts, and plain notices for scanned pages, undecodable text or SVG caveats. Encrypted PDFs are refused. No OCR runs here.',
+    `Extract vector marks, named colour swatches (HEX, CMYK, spot), font usage stats and picture facts from a PDF, PDF-compatible .ai or SVG (${FILE_SIZE_NOTE}). ` +
+    'Returns unpack-report-v1 with SVG mark resources and notices for scanned pages or undecodable text; refuses encrypted PDFs, runs no OCR, and never extracts font program bytes. ' +
+    'Do not use to read deck text and speaker notes in reading order (use lolly_read instead) or to trace edges from a raster image (use lolly_trace_edges).',
   inputSchema: {
     type: 'object',
     properties: {
