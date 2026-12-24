@@ -7,7 +7,7 @@ import { buildPageWalkScript } from '../packages/node-shell/src/page-walk-bundle
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(ROOT, 'shells/chrome-extension');
-const FILES = ['manifest.json', 'policy.js', 'background.js', 'consent-flow.js', 'consent.html', 'consent.js', 'consent.css', 'content.js', 'inpage.js', 'LICENSE', 'icons/icon-16.png', 'icons/icon-48.png', 'icons/icon-128.png'];
+const FILES = ['manifest.json', 'policy.js', 'background.js', 'workspace-origin.js', 'workspaces.js', 'workspace-relay.js', 'workspaces.html', 'workspaces.css', 'workspaces-page.js', 'consent-flow.js', 'consent.html', 'consent.js', 'consent.css', 'content.js', 'inpage.js', 'LICENSE', 'icons/icon-16.png', 'icons/icon-48.png', 'icons/icon-128.png'];
 const PAGE_WALK = 'page-walk.js';
 const PRODUCTION_ORIGIN = 'https://lolly.tools';
 const DEVELOPMENT_ORIGIN = 'http://localhost:5173';

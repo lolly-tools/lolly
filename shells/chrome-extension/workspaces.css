@@ -1,0 +1,11 @@
+main { max-width: 640px; margin: 0 auto; }
+h2 { margin: 28px 0 8px; font-size: 17px; }
+label { display: block; margin: 20px 0 6px; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+input { flex: 1 1 260px; min-width: 0; padding: 10px 12px; border: 1px solid #73838b; border-radius: 6px; background: white; color: inherit; font: inherit; }
+input:focus-visible { outline: 3px solid #2672cb; outline-offset: 1px; }
+#submit { background: #145a45; border-color: #145a45; color: white; }
+ul { margin: 0; padding: 0; list-style: none; }
+li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-top: 1px solid #d5dde1; }
+li span { overflow-wrap: anywhere; }
+li small { color: #4d5f68; font-size: 13px; }

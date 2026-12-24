@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 type RelayEvent = { source: object; origin: string; data: unknown };
 
-function loadRelay(origin = 'https://lolly.tools') {
+function loadRelay(origin = 'https://lolly.tools', approved = false) {
   let onMessage: ((event: RelayEvent) => void) | undefined;
   const posted: Array<{ data: Record<string, unknown>; targetOrigin: string }> = [];
   const sent: Array<Record<string, unknown>> = [];
@@ -35,7 +35,8 @@ function loadRelay(origin = 'https://lolly.tools') {
   };
   const source = readFileSync(new URL('../shells/chrome-extension/content.js', import.meta.url), 'utf8');
   const policy = readFileSync(new URL('../shells/chrome-extension/policy.js', import.meta.url), 'utf8');
-  vm.runInNewContext(`${policy}\n${source}`, { window, chrome, location: { origin, href: `${origin}/` } });
+  const workspace = approved ? readFileSync(new URL('../shells/chrome-extension/workspace-relay.js', import.meta.url), 'utf8') : '';
+  vm.runInNewContext(`${policy}\n${workspace}\n${source}`, { window, chrome, location: { origin, href: `${origin}/` } });
   assert.ok(onMessage, 'content script did not install its message listener');
   return { dispatch: onMessage, window, posted, sent };
 }
@@ -75,4 +76,18 @@ test('production relay refuses preview and development origins', () => {
     relay.dispatch({ source: relay.window, origin, data: { source: 'lolly-capture/page', type: 'capture', id: 'fixture', spec: {} } });
     assert.equal(relay.sent.length, 0);
   }
+});
+
+test('the relay answers an approved workspace at its exact origin only', () => {
+  const origin = 'https://brand.example.test';
+  const ping = { source: 'lolly-capture/page', type: 'ping' };
+  const unapproved = loadRelay(origin);
+  unapproved.dispatch({ source: unapproved.window, origin, data: ping });
+  assert.deepEqual(unapproved.posted, []);
+  const relay = loadRelay(origin, true);
+  relay.dispatch({ source: relay.window, origin: 'https://evil.example', data: ping });
+  relay.dispatch({ source: {}, origin, data: ping });
+  assert.equal(relay.posted.length, 0);
+  relay.dispatch({ source: relay.window, origin, data: ping });
+  assert.deepEqual(relay.posted.map(message => [message.data.type, message.targetOrigin]), [['pong', origin]]);
 });
