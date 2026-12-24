@@ -22,8 +22,6 @@ Setiap kontrol berfungsi tanpa ekstensi: URL tujuan, kedalaman gulir, waktu tung
 <!--i:eti-download-->
 ## Instal
 
-**Dari Chrome Web Store:** segera hadir. Setelah diterbitkan, ekstensi dapat diinstal dengan satu klik.
-
 **Muat sendiri (pengembang).** Kode sumber ekstensi berada di repositori pada `shells/chrome-extension/`. Langkah pengemasan membuat paket produksi dari folder tersebut. Paket itu hanya berfungsi dengan Lolly di `https://lolly.tools`.
 
 1. Jalankan `pnpm run pack:chrome-extension`. Perintah ini membuat paket di `dist/chrome-extension/`.

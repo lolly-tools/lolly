@@ -39,24 +39,31 @@ Kartu jawaban memiliki urutan tetap:
 3. **More in the docs** - hingga empat bagian lain yang cocok, sebagai tautan.
 4. **Baris dalam aplikasi**, di bawah judul grup yang sama dengan yang digunakan Search.
 
-Teks lengkap berasal dari salinan markdown yang diterbitkan setiap halaman dokumentasi di `/info/<slug>.md`. Salinan itu hanya tersedia dalam bahasa Inggris. Dalam bahasa lain, dan pada beberapa halaman yang tidak dibuat dari markdown, jawaban menampilkan kutipan singkat dari indeks pencarian sebagai gantinya. Rujukan dan tautan **Open in docs** tetap mengarah ke halaman dalam bahasa Anda.
+**Buka di dokumen** · Buka sumber jawaban dan telusuri panduan di panel samping atau jendela.
+
+**Di halaman ini** · **Halaman** · **Kembali** · **Tutup dokumentasi**
+
+<!--i:eti-pen-->
+## Mengubah dokumen yang terbuka
+
+Coba perintah berbahasa Inggris di alat atau Design. Anda dapat membatalkan perubahan.
+
+`make the heading blue` → **Urungkan**
 
 <!--i:eti-map-pin-->
 ## Lokasinya
 
 Rutenya adalah `#/ask`. Tampilan ini tidak memiliki tab dan tidak memiliki kartu di grid Utilities. Anda mencapainya dari bilah pencarian atau melalui alamatnya.
 
-- <!--i:search--> **Dari pencarian.** Setiap panel hasil diakhiri dengan baris **Ask Lolly: *kueri Anda***, di bawah hasil grup lainnya. Baris ini membuka `#/ask?q=…`, dan tampilan mengajukan pertanyaan sekali saat dibuka. Kata-kata tiba dalam huruf kecil tanpa tanda baca, jadi perbaiki di field pertanyaan jika perlu.
+- <!--i:search--> **Cari → Ask Lolly** · `#/ask`
 - <!--i:link--> **Dari tautan.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` membuka tampilan dengan pertanyaan itu sudah diajukan. Hash hanya mengisi pertanyaan pertama. Pertanyaan yang Anda ketik sesudahnya dijawab di tempat dan tidak pernah mengubah alamat.
-
-Bilah pencarian tersembunyi dalam tampilan ini karena field pertanyaan menggunakan Enter. Pil kembali membawa Anda ke tempat asal.
 
 Jawaban bertahan selama sesi ini: jawaban masih ada jika Anda keluar lalu kembali, dan memuat ulang menghapusnya. Tidak ada yang ditulis ke penyimpanan, jadi tidak ada riwayat yang perlu dikelola.
 
 <!--i:eti-download-->
 ## Offline
 
-Jawaban berasal dari dua file statis yang diterbitkan situs dokumentasi: indeks pencarian per bahasa dan salinan markdown halaman. Keduanya diambil berdasarkan nama, jadi Ask bekerja tanpa koneksi setelah keduanya tersimpan dalam cache. Membaca panduan di aplikasi menyimpannya dalam cache. **Guides & docs** di bawah [Tersedia offline](/info/dashboard.html#available-offline) mengambil seluruh situs, termasuk tangkapan layar, dalam satu unduhan.
+Jawaban berasal dari halaman yang diterbitkan dalam bahasa yang tersedia. Untuk membaca secara luring, indeks pencarian, halaman, dan media harus ada di cache.
 
 Tanpa file ini, bagian dokumentasi dalam jawaban tidak muncul dan tidak ada kesalahan yang ditampilkan. Baris dalam aplikasi tetap muncul, karena pencocokannya menggunakan data yang sudah ada di perangkat.
 

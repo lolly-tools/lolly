@@ -24,7 +24,7 @@ Startskjermen har fire faner øverst og en linje nederst. Et åpent verktøy vis
 
 Linjen nederst inneholder **Open**, **Settings**, et søkefelt, en **Verify**-snarvei til Lolly Verify og **Docs**, som åpner disse veiledningene. Linjen vises i Tools, Utilities, Assets, Projects, Settings og veiledningene i appen, og skjules når et verktøy er åpent. [Lolly Search](/info/search.html) finner verktøyene, det lagrede arbeidet, ressursene og innstillingene dine fra dette feltet. [Ask Lolly](/info/ask.html) besvarer et skrevet spørsmål med den tilsvarende delen av disse veiledningene.
 
-Klikk på et kort for å begynne på nytt arbeid i det verktøyet. Lagret arbeid åpnes igjen fra **Projects**. Ved første besøk tilbyr et velkomstfelt øverst i galleriet én handling for å komme i gang: **Start making** under Lolly Demo, eller **Make it yours** for å sette opp ditt eget designsystem.
+**Gjør det til ditt eget** · Velg en farge eller importer en fil. Du kan også begynne med en prosjektinvitasjon.
 
 ![Et gallerikort med eksempelnavigering og en New-handling](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Detaljene for en farge fyller forhåndsvisningen med fargen og folder ut **Linke
 :::
 
 Panelet **Fonts** lister merkevarens skrifter med **download** for hver, slik at du kan installere dem lokalt eller gi dem til et trykkeri.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Designapper
+
+**Innstillinger → Tilkoblede tjenester → Designapper**
+
+Aktiver et program i skrivebordsappen for å dele merkevarefargene med programmet.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Tilpass rutenettet

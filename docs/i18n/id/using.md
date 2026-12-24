@@ -24,7 +24,7 @@ Ada empat tab di bagian atas layar beranda: **Tools**, **Utilities**, **Assets**
 
 Bilah di bagian bawah memuat **Open**, **Settings**, field pencarian, pintasan **Verify** ke Lolly Verify dan **Docs**, yang membuka panduan ini. Bilah tampil di Tools, Utilities, Assets, Projects, Settings dan panduan dalam aplikasi, lalu tersembunyi saat alat terbuka. [Lolly Search](/info/search.html) menemukan alat, pekerjaan tersimpan, aset dan pengaturan Anda dari field tersebut. [Ask Lolly](/info/ask.html) menjawab pertanyaan yang Anda ketik dengan bagian yang sesuai dari panduan ini.
 
-Klik kartu untuk mulai membuat karya baru di alat tersebut. Buka kembali pekerjaan tersimpan dari **Projects**. Pada kunjungan pertama, bilah sapaan di bagian atas galeri menawarkan satu tindakan untuk memulai: **Start making** pada Lolly Demo, atau **Make it yours** untuk menyiapkan design system sendiri.
+**Jadikan milik Anda** · Pilih warna atau impor berkas. Anda juga bisa memulai dari undangan proyek.
 
 ![Kartu galeri dengan navigasi contoh dan tindakan New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Detail warna mengisi pratinjau dengan warna tersebut dan membuka **Linked values
 :::
 
 Panel **Fonts** mencantumkan jenis huruf merek Anda dengan **download** untuk masing-masing, agar dapat dipasang secara lokal atau diserahkan ke percetakan.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Aplikasi desain
+
+**Pengaturan → Layanan terhubung → Aplikasi desain**
+
+Aktifkan program di aplikasi desktop untuk mengirim warna merek ke program tersebut.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Sesuaikan grid Anda

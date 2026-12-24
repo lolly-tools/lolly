@@ -341,6 +341,12 @@ La scheda **Before you export** e `lolly preflight` contano le lastre che il fil
 
 Un link richiede lo stesso file con `_spots=process`, la riga di comando con `--spots=process`, il [server MCP](/info/mcp.html) con `spots: "process"` e l'app da terminale con la riga **Spot inks**. Nel file non viene registrato nulla sulla scelta: cambiano solo gli inchiostri.
 
+### Finiture di stampa
+
+In **Print PDF**, scegli **Finish** per creare una lastra per la lamina o la vernice UV selettiva. Scegli tutta la grafica, le zone chiare o scure o un colore. Regola la selezione con **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (colori luminosi)
 
 La scheda **HDR** del pannello di esportazione rende più luminosa la grafica normale per gli schermi HDR. Per preservare gli originali HDR durante la modifica, vedi [Modificare con un'ampia gamma cromatica e HDR](/info/hdr-editing.html).

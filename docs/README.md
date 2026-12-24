@@ -50,6 +50,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Working with partners | [partners.md](partners.md) |
 | Brand pages | [brand-page.md](brand-page.md) |
 | Lolly 3D Studio | [3d-studio.md](3d-studio.md) |
+| Diagrams | [diagrams.md](diagrams.md) |
 | Lolly Chart | [chart.md](chart.md) |
 | Find and recover your work | [find-your-work.md](find-your-work.md) |
 | Sync your devices | [sync.md](sync.md) |

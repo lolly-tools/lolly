@@ -22,8 +22,6 @@
 <!--i:eti-download-->
 ## 설치
 
-**Chrome Web Store에서 설치:** 곧 제공돼요. 게시되면 한 번의 클릭으로 확장 프로그램을 설치할 수 있어요.
-
 **직접 불러오기(개발자).** 확장 프로그램의 소스는 저장소의 `shells/chrome-extension/`에 있어요. 패키징 단계에서 이 폴더로 프로덕션 패키지를 빌드해요. 그 패키지는 `https://lolly.tools`의 Lolly에서만 작동해요.
 
 1. `pnpm run pack:chrome-extension`을 실행하세요. `dist/chrome-extension/`에 패키지를 빌드해요.

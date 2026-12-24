@@ -1,8 +1,11 @@
 # docs/site - the landing page as data
 
-The `/info` front door (plans/177) is built by `docs/build.ts`, but its COPY
-lives here so it can be edited like any other docs page. One file per beat,
-top to bottom:
+The public and in-app Info homepage share `form.json`. Edit the copy here and
+the translations in `docs/i18n/<lang>/site.json`. The four festival editions in
+`shells/web/src/lib/form-landing.ts` change the artwork independently of the
+reader's language. The opening of each introductory guide uses the same catalogue.
+
+The formats page and the earlier landing design also have content files here.
 
 | File | Beat | Notes |
 |---|---|---|

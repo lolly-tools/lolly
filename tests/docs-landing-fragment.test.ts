@@ -21,6 +21,7 @@
  * Pure file reads, no build step: this runs in `pnpm test` against the committed output.
  */
 import { test } from 'node:test';
+import { LANGS, LANG_META } from '../engine/src/lang.ts';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
@@ -97,35 +98,45 @@ test('the shared landing stylesheet still hides bands until .visible, so the ove
   );
 });
 
-test('the persona device is CSS-only: radio pairing in the stylesheet, radios in the build', (t) => {
-  // The device (top tabs + side tabs, plans/177) is stylesheet + markup, the same
-  // contract the audience tabs held before it: if either half loses its side, the
-  // section silently shows one frozen pane - and the in-app reader (which strips
-  // scripts) would break invisibly.
-  const css = readFileSync(join(WEB_SRC, 'styles/parts/docs-landing.css'), 'utf8');
-  assert.ok(
-    /#door-you:checked ~ \.persona-panes \.persona-pane:nth-child\(1\)/.test(css),
-    'the :checked pairing rules drive door-pane visibility',
-  );
-  assert.ok(
-    /\.lane-radio:nth-of-type\(1\):checked ~ \.lane-cols \.lane-panes \.lane-pane:nth-child\(1\)/.test(css),
-    'the :checked pairing rules drive lane-pane visibility',
-  );
-  assert.ok(
-    !/display:none/.test(css.match(/\.persona-radio,\.lane-radio\{[^}]*\}/)?.[0] ?? 'display:none'),
-    'the radios stay focusable (visually hidden, never display:none) - they ARE the keyboard interface',
-  );
-
-  // The markup half reads the BUILT landing - absent where /info was never built
-  // (CI; the built .html is gitignored). The stylesheet asserts above already ran,
-  // so a CSS regression still fails there before this skip is reached.
-  if (!existsSync(join(INFO, 'de/index.html'))) {
-    t.skip('no built /info on disk (run pnpm run build:info) - markup half enforced where the site is built');
-    return;
+test('the Form homepage and introductory guides share a translated opening and working links', () => {
+  for (const lang of LANGS) {
+    const copy = JSON.parse(readFileSync(join(ROOT, 'docs/site/form.json'), 'utf8')) as Record<string, string>;
+    const catalog = lang === 'en' ? {} : JSON.parse(readFileSync(join(ROOT, 'docs/i18n', lang, 'site.json'), 'utf8'));
+    for (const key of Object.values(copy)) {
+      if (lang !== 'en') assert.ok(catalog[key]?.trim(), `${lang}: missing ${key}`);
+    }
+    const prefix = lang === 'en' ? '' : lang + '/';
+    if (!existsSync(join(INFO, prefix, 'index.html'))) continue;
+    const home = readFileSync(join(INFO, prefix, 'index.html'), 'utf8');
+    const meta = LANG_META[lang];
+    assert.ok(home.includes(`class="form-page" lang="${meta.htmlLang}" dir="${meta.dir ?? 'ltr'}"`), lang);
+    assert.ok(home.includes(`<h1>${catalog[copy.brandLine!] ?? copy.brandLine}<br>`), lang);
+    assert.ok(home.includes('data-group="Libraries" aria-pressed="false"'), lang);
+    const guides = /<details class="guides">([\s\S]*?)<\/details>/.exec(home)?.[1] ?? '';
+    const links = [...guides.matchAll(/href="([^"]+)"/g)].map(m => m[1]!);
+    assert.ok(links.includes(`/info/${prefix}start/quickstart.html`), lang);
+    assert.ok(links.includes(`/info/${prefix}start/what-is-lolly.html`), lang);
+    for (const link of links) {
+      assert.ok(link.startsWith('/info/' + prefix) && existsSync(join(INFO, link.slice(6))), link);
+    }
+    for (const page of ['create/find-your-work', 'trust/privacy']) {
+      const html = readFileSync(join(INFO, prefix, page + '.html'), 'utf8');
+      const main = /<main[\s\S]*?<\/main>/.exec(html)?.[0] ?? '';
+      for (const [, id] of main.matchAll(/href="#([\w-]+)"/g)) {
+        assert.ok(html.includes(` id="${id}"`), `${lang} ${page} #${id}`);
+      }
+    }
+    for (const slug of ['quickstart', 'what-is-lolly']) {
+      const guide = readFileSync(join(INFO, prefix, 'start', slug + '.html'), 'utf8');
+      assert.equal(guide.match(/<h1\b/g)?.length, 1, slug);
+      assert.ok(guide.includes('class="guide-opening"'), slug);
+      assert.ok(guide.includes(`href="/info/${prefix}create/collaborate.html"`), slug);
+      const steps = /<div class="md-steps">([\s\S]*?)<\/ol>/.exec(guide)?.[1] ?? '';
+      if (slug === 'quickstart') {
+        const anchors = [...steps.matchAll(/href="#([^"]+)"/g)];
+        assert.equal(anchors.length, 3, lang);
+        for (const [, id] of anchors) assert.ok(guide.includes(`<h2 id="${id}"`), `${lang} #${id}`);
+      }
+    }
   }
-  const landing = readFileSync(join(INFO, 'de/index.html'), 'utf8');
-  assert.ok(landing.includes('<input class="persona-radio" type="radio" name="persona-door"'), 'the built landing ships the door radio group');
-  assert.ok(landing.includes('<input class="lane-radio" type="radio" name="lane-you"'), 'each pane ships its lane radio group');
-  assert.ok(landing.includes('<label class="persona-tab" for="door-'), 'each door tab is a label for its radio');
-  assert.ok(landing.includes('<label class="lane-tab" for="lane-'), 'each side tab is a label for its radio');
 });

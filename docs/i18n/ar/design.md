@@ -34,6 +34,10 @@ Lolly Design أداة للتخطيطات التي لا يناسبها أي قا�
 
 ![قسم Document في Inspector: تبويبا Selection وCanvas، يليهما Dimensions وStyle & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## وصف شريحة
+
+انقر بزر الفأرة الأيمن على اللوحة واختر **New slide from layout** واكتب جملة بالإنجليزية. اضغط على Enter لوضع نصك في أول تخطيط مقترح.
+
 <!--i:eti-crop-->
 ## تغيير الحجم والتكبير والتدوير
 
@@ -167,6 +171,10 @@ Lolly Design أداة للتخطيطات التي لا يناسبها أي قا�
 :::
 
 يظهر النصف الداخلي من الخط المتمركز شبه الشفاف الصفحة من خلاله، لا التعبئة، على اللوحة وفي كل تصدير. يحتفظ ملف Penpot المستورد بمحاذاة كل خط وعروض جوانبه. وينقل أيضا `strokeAlign` وسماكات الخط المنفردة من ملف Figma.
+
+## التدرجات والحدود وتكرار الصور
+
+للنص اختر **Gradient** أو **Outline** في لوحة الخصائص. لتكرار صورة اختر **Tile** ضمن **Image fit**.
 
 <!--i:eti-box-->
 ## مشاهد ثلاثية الأبعاد وأدوات داخل التصميم

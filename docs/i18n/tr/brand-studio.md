@@ -37,6 +37,7 @@ Stüdyo, sabit bir sırası olmayan odalardan oluşur. Hiçbir oda diğerini bek
 | **Tokens** | Köşeler, aralıklar, gölgeler ve diğer tüm adlandırılmış değerler | `tokens` |
 | **Files** | Markanın sakladığı görseller, ses ve hareket dosyaları | `catalogue` |
 | **Sound** | Ses kimliğini, farklı kullanımlar için müziği ve insan sesiyle kurulan ilişkiyi şekillendir | `sound` |
+| **Writing** | Tercih edilen ve kaçınılacak sözcükler, adlar, cümle uzunluğu ve üslup örnekleri. | `voice` |
 | **Rules** | Markanın uyguladığı kurallar, gerçek örnekler üzerinde denetlenir | `usage` |
 | **Skills** | İnsanların ve ajanların okuması ve indirmesi için markanın yazılı standartları | `skills` |
 
@@ -331,6 +332,10 @@ Kullanım, sesin çaldığı bir andır: başlangıçta **Explain**, **Demonstra
 **Details**, markanın karakterini (sesin nasıl hissettirmesi gerektiğini, nelerin aynı kaldığını ve nelerden kaçınılacağını) ve dinleme incelemesini tutar. **Record a listening review**, inceleyenin adını, tarihi ve notlarını sesin kayıtlı sürümüyle birlikte saklar. Herhangi bir değişiklik sesi yeniden taslak yapar. Bir inceleme o sürümü kapsar, daha sonra o sesten yapılan her melodiyi değil: paylaşılmadan önce her yeni parçayı dinle.
 
 **Make a music project**, kullanımı müzik oluşturucuda kullanımı, sesin sürümünü ve kesin ayarları koruyan bir proje olarak açar. Oradaki **New tune**, yeni bir beste oluşturur ve sesi korur. Ayarları değiştirirsen **Put the sound back** sese geri döner ve **Keep as my own** bağımsız bir melodiyle devam eder. Seçim yapana kadar proje bu sesten yapılmış olarak kaydedilemez veya indirilemez. Paylaşım bağlantıları yalnızca müzik ayarlarını taşır. Proje ve kayıtlı bir melodi, paylaşım bağlantılarına ve ses dosyasının herkese açık kimlik bilgilerine dahil edilmeyen ses notlarını da saklar. Sesin tam hâlinin oluşturucunun gelecekteki sürümlerinde de korunması gerekiyorsa render edilmiş bir kayıt sakla.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Tercih edilen ve kaçınılacak sözcükler, adlar, cümle uzunluğu ve üslup örnekleri.
 
 <!--i:eti-checklist-->
 ## Kurallar

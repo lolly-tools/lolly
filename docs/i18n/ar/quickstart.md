@@ -22,11 +22,11 @@
 - <!--i:upload--> **ملف رموز.** يقبل **Add from…**، في أعلى Lolly Design System Setup، ملف رموز DTCG أو Tokens Studio أو Penpot، أو SVG، أو حزمة `LollyBrand`. تملأ لوحة الألوان من الملف. عندما يكون نظام التصميم فارغا، يفتح **Start from a reference** في Board المنتقي نفسه.
 - <!--i:pentool--> **تصميم منجز.** في Lolly Design، اختر **Import a design** وأفلت ملف Figma أو Penpot أو Illustrator أو InDesign أو Affinity أو Photoshop أو PowerPoint أو SVG ([كل الصيغ](/info/design-import.html#what-comes-in-from-each-app)). راجع [أحضر ما لديك بالفعل](#bring-in-what-you-already-have) أدناه.
 
-عند فتح المعرض لأول مرة، تقترح رسالة ترحيب في الأعلى خطوة تالية واحدة. على lolly.tools، يفتح **Start making** ‏Lolly Design على ملصق Launch. وفي تثبيت جديد، يفتح **Make it yours** ‏Lolly Design System Setup. تحت ذلك الزر، يفتح **Bring a file** منتقي ملفات لتصميم، ويظهر الآخر من الخيارين السابقين كرابط. أي من هذه الخيارات، أو زر الإغلاق، يخفي رسالة الترحيب نهائيا.
+**اجعله ملكك** · اختر لونًا أو استورد ملفًا. يمكنك أيضًا البدء من دعوة إلى مشروع.
 
 ![غرفة Colours في Lolly Design System Setup لنظام تصميم جديد: عينة ألوان حية واحدة وحقل واحد وكل ما يتطلبه القرار الأول](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-تطور ثماني غرف، تستخدم بأي ترتيب، نظام التصميم: **Board** و**Colours** و**Type** و**Logos** و**Tokens** و**Files** و**Rules** و**Skills**. تتحدث كل معاينة في التطبيق أثناء الكتابة. يغطي [Lolly Design System Setup](/info/brand-studio.html) كل غرفة.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 تبقى الخطوط على جهازك. يخزن خط Google Fonts الذي تختاره كأصل للعلامة التجارية، فتعمل خطوطك دون اتصال ولا يجلب أي شيء عندما ترسم أداة.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **عروض الشرائح.** أفلت ملف PowerPoint بصيغة `.pptx` على Lolly لحفظ شرائحه كأصول. اكتب عرضا جديدا من Markdown في **Lolly Markdown Slides**. ينقل [تغيير العلامة التجارية لعرض شرائح](/info/rebrand.html) العرض إلى نظام تصميمك.
 
 **البيانات.** الصق جدول CSV أو JSON أو أفلته لملء الحقول المتكررة في أداة. ينشئ [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) ملفا منجزا لكل صف.
+
+### فتح ملف من رابط
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### من تصميم لمرة واحدة إلى قالب
 

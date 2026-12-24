@@ -22,11 +22,11 @@ lolly.tools는 Lolly 자체의 샘플 디자인 시스템인 **Lolly Demo**로 �
 - <!--i:upload--> **토큰 파일.** Lolly Design System Setup 맨 위의 **Add from…**는 DTCG, Tokens Studio, Penpot 토큰 파일, SVG 또는 `LollyBrand` 팩을 받아요. 팔레트가 파일의 내용으로 채워져요. 디자인 시스템이 비어 있으면 Board의 **Start from a reference**가 같은 선택기를 열어요.
 - <!--i:pentool--> **완성된 디자인.** Lolly Design에서 **Import a design**을 선택하고 Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint 또는 SVG 파일을 끌어다 놓으세요([모든 형식](/info/design-import.html#what-comes-in-from-each-app)). 아래의 [이미 가진 작업물 가져오기](#bring-in-what-you-already-have)를 참고하세요.
 
-갤러리를 처음 열면 맨 위의 인사말이 다음 단계 하나를 제안해요. lolly.tools에서는 **Start making**이 Launch 포스터로 Lolly Design을 열어요. 새로 설치한 경우 **Make it yours**가 Lolly Design System Setup을 열어요. 그 버튼 아래의 **Bring a file**은 디자인용 파일 선택기를 열고, 앞의 두 선택 중 다른 하나는 링크로 표시돼요. 이 중 하나를 선택하거나 닫기 버튼을 누르면 인사말은 더 이상 나타나지 않아요.
+**나만의 것으로 만들어보세요** · 색상을 선택하거나 파일을 가져오세요. 프로젝트 초대로 시작할 수도 있습니다.
 
 ![새 디자인 시스템의 Lolly Design System Setup Colours 공간: 실시간 색상 칩 하나, 입력란 하나, 첫 결정에 필요한 전부예요](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-**Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules**, **Skills**의 여덟 공간을 원하는 순서로 사용해 디자인 시스템을 더 발전시켜요. 입력하는 동안 앱의 모든 미리보기가 업데이트돼요. [Lolly Design System Setup](/info/brand-studio.html)에서 각 공간을 다뤄요.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 글꼴은 기기에 보관돼요. 선택한 Google Font는 브랜드 에셋으로 저장되므로 서체가 오프라인에서 작동하고, 도구가 그릴 때는 아무것도 가져오지 않아요.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **덱.** PowerPoint `.pptx`를 Lolly에 끌어다 놓으면 슬라이드를 에셋으로 보관해요. **Lolly Markdown Slides**에서 Markdown으로 새 덱을 작성하세요. [덱 리브랜딩하기](/info/rebrand.html)는 덱에 자신의 디자인 시스템을 적용해요.
 
 **데이터.** CSV나 JSON 표를 붙여넣거나 끌어다 놓으면 도구의 반복 입력란이 채워져요. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design)는 행마다 완성된 파일 하나를 만들어요.
+
+### 링크에서 파일 열기
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### 일회성 작업물을 템플릿으로 만들기
 

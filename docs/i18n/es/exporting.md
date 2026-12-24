@@ -341,6 +341,12 @@ El **Print TIFF** y el **EPS (CMYK)** no tienen planchas con nombre, así que im
 
 Un enlace solicita el mismo archivo con `_spots=process`, la línea de comandos con `--spots=process`, el [servidor MCP](/info/mcp.html) con `spots: "process"` y la aplicación de terminal con su fila **Spot inks**. Nada sobre la opción se incorpora al archivo: solo cambian las tintas.
 
+### Acabados de impresión
+
+En **Print PDF**, elige **Finish** para crear una plancha de estampado o barniz selectivo. Aplícala a todo el diseño, a las zonas claras u oscuras o a un color. Ajusta la selección con **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (colores brillantes)
 
 La tarjeta **HDR** del panel de exportación aumenta el brillo de los diseños normales para pantallas HDR. Para conservar los originales HDR durante la edición, consulta [Edición con amplia gama de color y HDR](/info/hdr-editing.html).

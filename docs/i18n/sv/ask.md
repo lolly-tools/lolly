@@ -39,24 +39,31 @@ Ett svarskort har en fast ordning:
 3. **More in the docs** - upp till fyra andra avsnitt som matchade, som länkar.
 4. **Raderna med träffar i appen**, under samma grupprubriker som Search använder.
 
-Den fullständiga texten kommer från den markdown-motsvarighet som varje dokumentationssida publicerar på `/info/<slug>.md`. De motsvarigheterna finns bara på engelska. På andra språk, och på de få sidor som inte byggs från markdown, visar svaret i stället det korta utdraget ur sökindexet. Källhänvisningen och **Open in docs**-länken pekar fortfarande på sidan på ditt språk.
+**Öppna i docs** · Öppna källan till svaret och bläddra i guiden i sidopanelen eller fönstret.
+
+**På denna sida** · **Sidor** · **Tillbaka** · **Stäng dokumentation**
+
+<!--i:eti-pen-->
+## Ändra det öppna dokumentet
+
+Prova en instruktion på engelska i ett verktyg eller i Design. Du kan ångra ändringen.
+
+`make the heading blue` → **Ångra**
 
 <!--i:eti-map-pin-->
 ## Var du hittar det
 
 Sökvägen är `#/ask`. Den har ingen flik och ingen ruta i Utilities-rutnätet. Du når vyn från sökfältet eller via dess adress.
 
-- <!--i:search--> **Från sökningen.** Varje resultatpanel avslutas med en rad **Ask Lolly: *din sökfråga*** under de andra gruppernas resultat. Raden öppnar `#/ask?q=…` och vyn ställer frågan en gång när den öppnas. Orden kommer in med små bokstäver utan skiljetecken, så justera dem i frågefältet om det behövs.
+- <!--i:search--> **Sök → Ask Lolly** · `#/ask`
 - <!--i:link--> **Från en länk.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` öppnar vyn med den frågan redan ställd. Hash-delen anger bara den första frågan. Frågor som du skriver efteråt besvaras på plats och ändrar aldrig adressen.
-
-Sökfältet döljs i den här vyn eftersom frågefältet använder Enter. Tillbaka-pillret tar dig dit du kom ifrån.
 
 Svaren finns kvar under den här sessionen: de finns fortfarande där om du lämnar vyn och kommer tillbaka, och en omladdning rensar dem. Inget skrivs till lagringen, så det finns ingen historik att hantera.
 
 <!--i:eti-download-->
 ## Offline
 
-Svaren kommer från två statiska filer som dokumentationswebbplatsen publicerar: sökindexet för varje språk och sidans markdown-motsvarighet. Båda hämtas med namn, så Fråga Lolly fungerar utan anslutning när de väl är cachade. När du läser guiderna i appen cachas de. **Guides & docs** under [Tillgängligt offline](/info/dashboard.html#available-offline) hämtar hela webbplatsen, inklusive skärmbilder, i en nedladdning.
+Svaret kommer från den publicerade sidan på det språk som finns tillgängligt. För att läsa offline behöver du sökindex, sidor och media i cacheminnet.
 
 Utan de här filerna visas inte dokumentationshalvan av ett svar och inget fel visas. Raderna med träffar i appen visas fortfarande, eftersom de matchas mot data som redan finns på enheten.
 

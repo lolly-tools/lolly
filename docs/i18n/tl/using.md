@@ -24,7 +24,7 @@ Nasa itaas ng home screen ang apat na tab: **Tools**, **Utilities**, **Assets** 
 
 Nasa bar sa ibaba ang **Open**, **Settings**, search field, **Verify** shortcut sa Lolly Verify at **Docs**, na nagbubukas ng mga gabay na ito. Makikita ang bar sa Tools, Utilities, Assets, Projects, Settings at mga gabay sa app, at nakatago ito kapag bukas na ang tool. Hinahanap ng [Lolly Search](/info/search.html) ang mga tool, na-save na gawa, asset at setting mo mula sa field na iyon. Sinasagot ng [Ask Lolly](/info/ask.html) ang tanong na tinype mo gamit ang katugmang seksyon sa mga gabay na ito.
 
-I-click ang card para magsimula ng bagong gawa sa tool na iyon. Sa **Projects** muling binubuksan ang mga na-save na gawa. Sa unang pagbisita, may greeting band sa itaas ng gallery na nag-aalok ng isang aksyon para magsimula: **Start making** sa ilalim ng Lolly Demo, o **Make it yours** para i-set up ang sarili mong design system.
+**Gawin itong sa'yo** · Pumili ng kulay o mag-import ng file. Maaari ka ring magsimula sa imbitasyon sa proyekto.
 
 ![Isang gallery card na may halimbawang navigation at aksyong New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Pinupuno ng mga detalye ng kulay ang preview ng kulay na iyon at inilalabas ang 
 :::
 
 Inililista ng **Fonts** panel ang mga face ng brand mo na may **download** para sa bawat isa, para i-install sa device o ibigay sa print shop.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Mga design app
+
+**Mga Setting → Mga nakakonektang serbisyo → Mga design app**
+
+I-on ang programa sa desktop app para ipadala rito ang mga kulay ng tatak.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Iangkop ang grid sa iyo

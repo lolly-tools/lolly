@@ -39,24 +39,31 @@ Eine Antwortkarte hat eine feste Reihenfolge:
 3. **More in the docs** - bis zu vier weitere passende Abschnitte als Links.
 4. **Die Zeilen für Ziele in der App**, unter denselben Gruppenüberschriften wie in Search.
 
-Der vollständige Text stammt aus der Markdown-Fassung, die jede Dokumentationsseite unter `/info/<slug>.md` veröffentlicht. Diese Fassungen gibt es nur auf Englisch. In einer anderen Sprache und auf den wenigen Seiten, die nicht aus Markdown erstellt werden, zeigt die Antwort stattdessen den kurzen Auszug aus dem Suchindex. Die Quellenangabe und der Link **Open in docs** verweisen weiterhin auf die Seite in Ihrer Sprache.
+**In Docs öffnen** · Öffne die Quelle einer Antwort und blättere in der Seitenleiste oder im Fenster weiter.
+
+**Auf dieser Seite** · **Seiten** · **Zurück** · **Dokumentation schließen**
+
+<!--i:eti-pen-->
+## Das geöffnete Dokument ändern
+
+In einem Werkzeug oder in Design kannst du eine englische Anweisung ausprobieren und die Änderung rückgängig machen.
+
+`make the heading blue` → **Rückgängig**
 
 <!--i:eti-map-pin-->
 ## Wo Sie die Ansicht finden
 
 Die Route ist `#/ask`. Sie hat weder einen Tab noch eine Kachel im Utilities-Raster. Sie erreichen die Ansicht über die Suchleiste oder ihre Adresse.
 
-- <!--i:search--> **Über die Suche.** Jedes Ergebnispanel endet mit einer Zeile **Ask Lolly: *Ihre Suchanfrage*** unter den Ergebnissen der anderen Gruppen. Die Zeile öffnet `#/ask?q=…`, und die Ansicht stellt die Frage beim Öffnen einmal. Die Wörter kommen in Kleinschreibung ohne Satzzeichen an. Passen Sie sie bei Bedarf im Fragefeld an.
+- <!--i:search--> **Suchen → Ask Lolly** · `#/ask`
 - <!--i:link--> **Über einen Link.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` öffnet die Ansicht mit dieser bereits gestellten Frage. Der Hash gibt nur die erste Frage vor. Fragen, die Sie danach eintippen, werden an Ort und Stelle beantwortet und ändern nie die Adresse.
-
-Die Suchleiste ist in dieser Ansicht ausgeblendet, weil das Fragefeld Enter verwendet. Die Zurück-Pille bringt Sie dorthin zurück, wo Sie herkamen.
 
 Antworten bleiben für diese Sitzung erhalten: Sie sind noch da, wenn Sie die Ansicht verlassen und zurückkehren. Ein Neuladen löscht sie. Nichts wird dauerhaft gespeichert, daher gibt es keinen Verlauf zu verwalten.
 
 <!--i:eti-download-->
 ## Offline
 
-Antworten stammen aus zwei statischen Dateien, die die Dokumentationswebsite veröffentlicht: dem Suchindex für die jeweilige Sprache und der Markdown-Fassung der Seite. Beide werden anhand ihres Namens abgerufen, sodass Ask ohne Verbindung funktioniert, sobald sie im Cache liegen. Wenn Sie die Anleitungen in der App lesen, werden sie im Cache gespeichert. **Guides & docs** unter [Offline verfügbar](/info/dashboard.html#available-offline) lädt die gesamte Website einschließlich Screenshots auf einmal herunter.
+Die Antwort stammt von der veröffentlichten Seite in der verfügbaren Sprache. Für die Offline-Nutzung müssen Suchindex, Seiten und Medien im Cache liegen.
 
 Ohne diese Dateien erscheint der Dokumentationsteil einer Antwort nicht, und es wird kein Fehler angezeigt. Die Zeilen für Ziele in der App erscheinen weiterhin, weil ihr Abgleich mit Daten erfolgt, die bereits auf dem Gerät liegen.
 

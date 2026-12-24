@@ -22,8 +22,6 @@ Każda kontrolka działa bez rozszerzenia: docelowy URL, głębokość przewijan
 <!--i:eti-download-->
 ## Instalacja
 
-**Z Chrome Web Store:** wkrótce. Po opublikowaniu rozszerzenie zainstalujesz jednym kliknięciem.
-
 **Wczytaj samodzielnie (dla programistów).** Kod źródłowy rozszerzenia jest w repozytorium w `shells/chrome-extension/`. Etap pakowania buduje pakiet produkcyjny z tego folderu. Ten pakiet działa tylko z Lolly pod adresem `https://lolly.tools`.
 
 1. Uruchom `pnpm run pack:chrome-extension`. Pakiet zostanie zbudowany w `dist/chrome-extension/`.

@@ -69,6 +69,8 @@ The route is `#/ask`. It has no tab and no tile in the Utilities grid. You reach
 - <!--i:search--> **From search.** Choose **Ask Lolly** below the search results. On desktop and iPad, the answer opens over your work. Follow a citation in the same window, dock the window beside your work, or close it to return. On a phone, Ask opens as a full page.
 - <!--i:link--> **From a link.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` opens the view with that question already asked. The hash only seeds the first question. Questions you type afterwards are answered in place and never change the address.
 
+In the sidebar or floating reader, open the contents menu. **On this page** jumps to a heading. **Pages** opens another guide in the section. Choose **Back** to return to your question or **Close documentation** to return to your work.
+
 Press **Enter** to ask or **Shift-Enter** for another line. On the full page, use the back button to return.
 
 Answers stay for this session: they are still there if you leave and come back, and a reload clears them. Nothing is written to storage, so there is no history to manage.

@@ -24,6 +24,8 @@ Ambele rulează pe dispozitivul tău și exportă prin aceeași cale de randare 
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Creează multe versiuni ale aceluiași design
 
 Deschide vederea **Projects** și apasă **Batch** în antetul ei. Grila începe cu un rând. Alege un șablon în acel rând, apoi duplică rândul sau lipește date dintr-o foaie de calcul. Deschis dintr-un dosar, Batch te readuce la acel dosar.
@@ -44,6 +46,12 @@ Selectează rânduri cu casetele lor de bifare sau fă Shift-clic pe o casetă d
 Trage peste celule, fă Shift-clic pe o celulă sau folosește Shift+tastele săgeți ca să selectezi un dreptunghi. **Copy cells** sau Ctrl+C / Command+C copiază valorile pentru o foaie de calcul. Ctrl+A / Command+A dintr-o celulă cu focus selectează fiecare coloană vizibilă de pe fiecare pagină; din caseta de bifare a unui rând, aceeași scurtătură selectează fiecare rând. Selectarea celulelor lasă bifate rândurile bifate. Fă dublu clic pe o celulă sau apasă Enter ca să-i editezi textul. Lipește un dreptunghi din clipboard sau lipește o singură valoare ca să completezi fiecare celulă selectată; celulele goale și textul pe mai multe linii își păstrează pozițiile.
 :::
 
+### Start from a recording
+
+Alege fragmente dintr-o înregistrare audio sau video de pe dispozitiv.
+
+**More actions → Start from a recording**
+
 ### Colourway-uri și teme pentru fiecare rând
 
 Fiecare rând își păstrează propriile alegeri de temă: deschis sau închis și un colourway când sistemul de design le oferă. Un rând deschis din Projects, dintr-un dosar sau dintr-un lot salvat se randează și se previzualizează cu alegerile cu care a fost salvată sesiunea lui. Foaia de tipărit, un rând duplicat și un rând completat le păstrează.
@@ -57,6 +65,12 @@ Grila nu are încă un control pentru schimbarea alegerilor unui rând, deci set
 ### O limbă pentru fiecare rând
 
 Un instrument care tipărește propriile formulări, precum Certificate, poate primi o coloană `language` cu un cod scurt de limbă precum `de`, `ja` sau `ar`. Fiecare rând își tipărește apoi formulările și data în acea limbă. Rândurile în arabă și urdu sunt aranjate de la dreapta la stânga. O celulă goală urmează limba aplicației. O limbă pentru care Lolly nu are încă o traducere se tipărește în engleză, inclusiv data, deci un certificat nu este niciodată tradus pe jumătate.
+
+### Translate
+
+Bifează rândurile și alege limbile. Verifică fiecare copie înainte de acceptare.
+
+**Translate → Exceptions → Accept**
 
 ### Batch sau Render folder
 

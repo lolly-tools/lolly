@@ -37,6 +37,7 @@ Studioul este un set de secțiuni fără o ordine fixă. Nicio secțiune nu depi
 | **Tokens** | Colțuri, spațiere, umbre și orice altă valoare denumită | `tokens` |
 | **Files** | Imaginile și fișierele audio și de mișcare pe care le păstrează brandul tău | `catalogue` |
 | **Sound** | Definești identitatea sonoră, muzica pentru diferite utilizări și relația cu vocea | `sound` |
+| **Writing** | Cuvinte de folosit sau de evitat, nume, lungimea frazelor și exemple de ton. | `voice` |
 | **Rules** | Regulile aplicate de brandul tău, verificate pe exemple reale | `usage` |
 | **Skills** | Standardele scrise ale brandului pentru oameni și agenți, de citit și descărcat | `skills` |
 
@@ -331,6 +332,10 @@ O utilizare este un moment în care se redă sunetul: **Explain**, **Demonstrate
 **Details** conține caracterul brandului (ce senzație ar trebui să transmită sunetul, ce rămâne la fel și ce trebuie evitat) și evaluarea prin ascultare. **Record a listening review** păstrează numele evaluatorului, data și notele lui asociate versiunii salvate a sunetului. Orice schimbare face sunetul din nou o ciornă. O evaluare acoperă acea versiune, nu fiecare melodie creată ulterior din sunet: ascultă fiecare piesă nouă înainte să o distribui.
 
 **Make a music project** deschide utilizarea în generatorul de muzică sub forma unui proiect care păstrează utilizarea, versiunea sunetului și setările exacte. **New tune** creează acolo o compoziție nouă și păstrează sunetul. Dacă schimbi setările, **Put the sound back** revine la sunet, iar **Keep as my own** continuă cu o melodie independentă. Până când alegi, proiectul nu poate fi salvat sau descărcat ca fiind creat din sunet. Linkurile de partajare conțin doar setările muzicii. Proiectul și o melodie salvată păstrează și notele sunetului, care nu intră în linkurile de partajare și în acreditările publice ale fișierului audio. Păstrează o înregistrare randată când sunetul exact trebuie să reziste versiunilor viitoare ale generatorului.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Cuvinte de folosit sau de evitat, nume, lungimea frazelor și exemple de ton.
 
 <!--i:eti-checklist-->
 ## Reguli

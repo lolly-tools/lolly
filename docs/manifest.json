@@ -604,6 +604,21 @@
       "group": "Design and templates"
     },
     {
+      "slug": "diagrams",
+      "title": "Diagrams",
+      "src": "diagrams.md",
+      "description": "Build an editable diagram from cards, text or a table. Style the cards and connections, then export a still or a video.",
+      "section": "create",
+      "path": "create/diagrams",
+      "icon": "layers",
+      "aliases": [],
+      "tools": [
+        "diagram-builder"
+      ],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Design and templates"
+    },
+    {
       "slug": "chart",
       "title": "Lolly Chart",
       "src": "chart.md",

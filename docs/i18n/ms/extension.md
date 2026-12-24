@@ -22,8 +22,6 @@ Setiap kawalan berfungsi tanpa sambungan: URL sasaran, kedalaman tatal, kelewata
 <!--i:eti-download-->
 ## Pasang
 
-**Daripada Chrome Web Store:** akan datang. Setelah diterbitkan, sambungan boleh dipasang dengan satu klik.
-
 **Muatkan sendiri (pembangun).** Sumber sambungan berada dalam repositori di `shells/chrome-extension/`. Langkah pembungkusan membina pakej pengeluaran daripada folder itu. Pakej itu hanya berfungsi dengan Lolly di `https://lolly.tools`.
 
 1. Jalankan `pnpm run pack:chrome-extension`. Ia membina pakej ke dalam `dist/chrome-extension/`.

@@ -39,24 +39,31 @@ Kad jawapan mempunyai susunan tetap:
 3. **More in the docs** - sehingga empat bahagian lain yang sepadan, sebagai pautan.
 4. **Baris dalam apl**, di bawah tajuk kumpulan yang sama yang digunakan Search.
 
-Teks penuh datang daripada salinan markdown yang diterbitkan oleh setiap halaman dokumentasi di `/info/<slug>.md`. Salinan itu hanya dalam bahasa Inggeris. Dalam bahasa lain, dan pada beberapa halaman yang tidak dibina daripada markdown, jawapan sebaliknya menunjukkan petikan pendek daripada indeks carian. Rujukan dan pautan **Open in docs** masih menuju ke halaman dalam bahasa anda.
+**Buka dalam docs** · Buka sumber jawapan dan semak panduan di panel sisi atau tetingkap.
+
+**Pada halaman ini** · **Halaman** · **Kembali** · **Tutup dokumentasi**
+
+<!--i:eti-pen-->
+## Ubah dokumen yang dibuka
+
+Cuba arahan bahasa Inggeris dalam alat atau Design. Anda boleh membatalkan perubahan.
+
+`make the heading blue` → **Buat asal**
 
 <!--i:eti-map-pin-->
 ## Tempatnya
 
 Laluannya ialah `#/ask`. Ia tiada tab dan tiada jubin dalam grid Utilities. Anda mencapai paparan itu daripada bar carian atau melalui alamatnya.
 
-- <!--i:search--> **Daripada carian.** Setiap panel hasil berakhir dengan baris **Ask Lolly: *pertanyaan anda***, di bawah hasil kumpulan lain. Baris itu membuka `#/ask?q=…`, dan paparan itu bertanya soalan sekali apabila dibuka. Perkataan tiba dalam huruf kecil tanpa tanda baca, jadi perhalus perkataan itu dalam medan soalan jika perlu.
+- <!--i:search--> **Cari → Ask Lolly** · `#/ask`
 - <!--i:link--> **Daripada pautan.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` membuka paparan dengan soalan itu sudah ditanya. Fragmen hash hanya menetapkan soalan pertama. Soalan yang anda taip selepas itu dijawab di tempat yang sama dan tidak pernah mengubah alamat.
-
-Bar carian bersembunyi dalam paparan ini kerana medan soalan menggunakan Enter. Pil kembali membawa anda ke tempat asal.
 
 Jawapan kekal untuk sesi ini: ia masih ada jika anda keluar dan kembali, dan muat semula mengosongkannya. Tiada apa ditulis ke storan, jadi tiada sejarah untuk diurus.
 
 <!--i:eti-download-->
 ## Luar talian
 
-Jawapan datang daripada dua fail statik yang diterbitkan oleh tapak dokumentasi: indeks carian setiap bahasa dan salinan markdown halaman itu. Kedua-duanya diambil mengikut nama, jadi Ask berfungsi tanpa sambungan setelah fail itu dicache. Membaca panduan dalam apl mencache panduan itu. **Guides & docs** di bawah [Tersedia luar talian](/info/dashboard.html#available-offline) mengambil seluruh tapak, termasuk tangkapan skrin, dalam satu muat turun.
+Jawapan diambil daripada halaman yang diterbitkan dalam bahasa yang tersedia. Untuk bacaan luar talian, indeks carian, halaman dan media mesti ada dalam cache.
 
 Tanpa fail ini, bahagian dokumentasi jawapan tidak muncul, dan tiada ralat ditunjukkan. Baris dalam apl masih muncul, kerana ia dipadankan dengan data yang sudah ada pada peranti.
 

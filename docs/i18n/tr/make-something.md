@@ -1,6 +1,6 @@
 # İlk dosyanı oluştur
 
-Bir web adresi için QR kodu indir ve daha sonra açıp değiştirebileceğin bir kopyasını kaydet. Hesap açman veya önceden bir şey kurman gerekmez. Hesap ve kurulum gerekmez.
+Bir web adresi için QR kodu indir ve daha sonra açıp değiştirebileceğin bir kopyasını kaydet. Hesap açman veya önceden bir şey kurman gerekmez.
 
 ::: note Başlamadan önce
 Kodun açması gereken, `https://` ile başlayan web adresi elinde olsun.

@@ -387,6 +387,8 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
     .trim();
   docWin!.title.textContent = !isLanding && pageTitle ? pageTitle : tRaw('Documentation');
 
+  const opening = doc.querySelector('.guide-opening');
+  if (opening) fragment.prepend(opening);
   const node = rehostFragment(fragment, {
     strip: 'script, .docs-edition-bar, .listen-bar, .docs-strip-band',
     rewriteLinks: rewriteDocLinks,

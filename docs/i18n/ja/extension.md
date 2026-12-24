@@ -22,8 +22,6 @@ Webページは、別のWebサイトのピクセルを読み取れません。Ch
 <!--i:eti-download-->
 ## インストール
 
-**Chrome Web Storeから:** 近日公開予定です。公開後は、ワンクリックでインストールできます。
-
 **ご自身で読み込む(開発者向け)。** 拡張機能のソースは、リポジトリの`shells/chrome-extension/`にあります。パッケージ化のステップで、そのフォルダから本番用パッケージをビルドします。このパッケージは、`https://lolly.tools`のLollyでのみ動作します。
 
 1. `pnpm run pack:chrome-extension`を実行します。`dist/chrome-extension/`にパッケージをビルドします。

@@ -1,6 +1,6 @@
 # Vytvoř svůj první soubor
 
-Stáhni si QR kód pro webovou adresu a ulož kopii, kterou později otevřeš a upravíš. Nepotřebuješ účet ani nic předem nastavovat. Nepotřebuješ účet ani nastavení.
+Stáhni si QR kód pro webovou adresu a ulož kopii, kterou později otevřeš a upravíš. Nepotřebuješ účet ani nic předem nastavovat.
 
 ::: note Než začneš
 Připrav si webovou adresu, kterou má kód otevřít, začínající na `https://`.

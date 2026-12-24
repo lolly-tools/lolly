@@ -24,7 +24,7 @@ En haut de l'écran d'accueil, quatre onglets se succèdent : **Tools**, **Utili
 
 La barre du bas regroupe **Open**, **Settings**, un champ de recherche, un raccourci **Verify** vers Lolly Verify et **Docs**, qui ouvre ces guides. Elle est visible dans Tools, Utilities, Assets, Projects, Settings et les guides intégrés, puis disparaît quand un outil s'ouvre. Depuis ce champ, [Lolly Search](/info/search.html) retrouve tes outils, ton travail enregistré, tes ressources et tes réglages. [Ask Lolly](/info/ask.html) répond aux questions saisies en affichant la section correspondante de ces guides.
 
-Clique sur une carte pour créer quelque chose dans cet outil. Pour rouvrir un travail enregistré, passe par **Projects**. À la première visite, un bandeau de bienvenue en haut de la galerie propose une action pour démarrer : **Start making** avec Lolly Demo, ou **Make it yours** pour configurer ton propre design system.
+**Personnalise-le** · Choisis une couleur ou importe un fichier. Tu peux commencer avec une invitation à un projet.
 
 ![Une carte de la galerie avec navigation entre les exemples et action New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Les détails d'une couleur remplissent l'aperçu avec cette couleur et déplient
 :::
 
 Le panneau **Fonts** liste les polices de ta marque avec un **download** pour chacune, pour les installer localement ou les remettre à un imprimeur.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Apps de design
+
+**Paramètres → Services connectés → Apps de design**
+
+Dans l’application de bureau, active une application pour lui transmettre les couleurs de la marque.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Personnalise la grille

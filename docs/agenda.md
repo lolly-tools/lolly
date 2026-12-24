@@ -11,6 +11,8 @@ One programme table feeds every screen, page and file.
 
 Open **Agenda** and choose a starter: **Foyer screen**, **Room screen**, **Animated overview**, **Interactive programme**, **Keynote spotlight**, **Wide ribbon**, **Starting soon**, **Intermission** or **Event close**. **Conference day**, **Two-day summit**, **Two-day conference** and **Evening meetup** come with sample programmes to replace. Two-day conference includes long titles, parallel tracks and an overnight session.
 
+In **Programme style**, choose **Signal** for bands that distinguish tracks or **Orbit** for round time markers. For a matching route to each room, open [Signage](/#/tool/wayfinding-signage) and choose the same look in **Sign style**. Use the same [colourway](/info/colourways.html) for both.
+
 ![The Agenda sidebar, grouping its controls by what they change: content first, then style, then layout](/t/url-shot?url=%2F%23%2Ftool%2Fagenda&width=1440&height=900&waitMs=2600&format=svg&walker=1&cropSelector=.sidebar&filename=agenda-editor)
 
 <!--i:eti-table-->
@@ -101,7 +103,7 @@ The video version embeds an H.264 MP4 and a poster, then readable slides. It set
 The kit is built one file at a time, with up to 32 rooms, 32 MB of fetched resources per HTML file and 256 MB per kit. Kit video is limited to ten minutes. Export a longer programme's video separately. The PDF and poster share one frozen reference moment.
 :::
 
-The programme editor, tool inputs and attendee controls are translated into all 26 interface languages. Programme content stays in the language you wrote it in.
+The programme editor, tool inputs and attendee controls are available in the app’s interface languages. Programme content stays in the language you wrote it in.
 
 <!--i:eti-code-->
 ## Authoring contract

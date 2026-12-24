@@ -39,24 +39,31 @@ Una card di risposta ha un ordine fisso:
 3. **More in the docs** - fino a quattro altre sezioni corrispondenti, come link.
 4. **Le righe interne all'app**, sotto le stesse intestazioni di gruppo usate da Search.
 
-Il testo completo proviene dalla copia markdown che ogni pagina della documentazione pubblica in `/info/<slug>.md`. Queste copie sono solo in inglese. In un'altra lingua, e nelle poche pagine non create da markdown, la risposta mostra invece il breve estratto dell'indice di ricerca. La citazione e il link **Open in docs** rimandano comunque alla pagina nella tua lingua.
+**Apri in docs** · Apri la fonte della risposta e sfoglia la guida nel pannello laterale o nella finestra.
+
+**In questa pagina** · **Pagine** · **Indietro** · **Chiudi documentazione**
+
+<!--i:eti-pen-->
+## Modificare il documento aperto
+
+Prova un comando in inglese nello strumento o in Design. Puoi annullare la modifica.
+
+`make the heading blue` → **Annulla**
 
 <!--i:eti-map-pin-->
 ## Dove si trova
 
 Il percorso è `#/ask`. Non ha una scheda né un riquadro nella griglia Utilities. Raggiungi la vista dalla barra di ricerca o dal suo indirizzo.
 
-- <!--i:search--> **Dalla ricerca.** Ogni pannello dei risultati termina con una riga **Ask Lolly: *la tua ricerca***, sotto i risultati degli altri gruppi. La riga apre `#/ask?q=…` e la vista pone la domanda una volta all'apertura. Le parole arrivano in minuscolo e senza punteggiatura, quindi perfezionale nel campo della domanda se necessario.
+- <!--i:search--> **Cerca → Ask Lolly** · `#/ask`
 - <!--i:link--> **Da un link.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` apre la vista con quella domanda già posta. Il frammento dopo il cancelletto imposta solo la prima domanda. Le domande che digiti in seguito ricevono risposta sul posto e non cambiano mai l'indirizzo.
-
-La barra di ricerca si nasconde in questa vista perché il campo della domanda usa Enter. La pillola per tornare indietro ti riporta da dove sei arrivato.
 
 Le risposte restano per questa sessione: sono ancora lì se esci e torni, e ricaricare le cancella. Non viene scritto nulla nell'archiviazione, quindi non c'è una cronologia da gestire.
 
 <!--i:eti-download-->
 ## Offline
 
-Le risposte provengono da due file statici pubblicati dal sito della documentazione: l'indice di ricerca per lingua e la copia markdown della pagina. Entrambi vengono recuperati per nome, quindi Ask funziona senza connessione una volta che sono nella cache. Leggere le guide nell'app le salva nella cache. **Guides & docs** in [Available offline](/info/dashboard.html#available-offline) scarica l'intero sito, screenshot inclusi, in un solo download.
+La risposta viene dalla pagina pubblicata nella lingua disponibile. Per l’uso offline servono l’indice di ricerca, le pagine e i file multimediali nella cache.
 
 Senza questi file la parte della risposta tratta dalla documentazione non compare e non viene mostrato alcun errore. Le righe interne all'app compaiono comunque, perché cercano corrispondenze nei dati già presenti sul dispositivo.
 

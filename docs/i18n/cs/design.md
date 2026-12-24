@@ -34,6 +34,10 @@ V **Inspector** jsou na prvním místě ovládací prvky textu nebo obrázku vyb
 
 ![Sekce Document v Inspectoru: karty Selection a Canvas a pod nimi Dimensions a Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Popis snímku
+
+Klikni pravým tlačítkem na plátno, vyber **New slide from layout** a napiš větu anglicky. Klávesou Enter použiješ první návrh s vlastním textem.
+
 <!--i:eti-crop-->
 ## Změna velikosti, škálování a otáčení
 
@@ -167,6 +171,10 @@ Pole, obrázek, kreslicí plocha i cesta pera mohou mít čáru: barvu, tloušť
 :::
 
 Skrz vnitřní polovinu poloprůhledné vystředěné čáry je na plátně i v každém exportu vidět stránka, nikoli výplň. Importovaný soubor Penpot zachová zarovnání každé čáry i tloušťky jednotlivých stran. Ze souboru Figma se přenese také `strokeAlign` a jednotlivé tloušťky čar.
+
+## Přechody, obrysy a dlaždice
+
+U textu vyber v inspektoru **Gradient** nebo **Outline**. Pro opakování obrázku vyber v nabídce **Image fit** možnost **Tile**.
 
 <!--i:eti-box-->
 ## 3D scény a nástroje uvnitř návrhu

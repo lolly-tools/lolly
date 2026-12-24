@@ -47,6 +47,8 @@ export interface StampEncodeOpts {
   webpQuality?: number;
   /** JPEG quality (default 95). JPEG is always lossy → stronger imprint. */
   jpegQuality?: number;
+  /** Save RGB for a fully opaque PNG before signing. Keep RGBA for any transparency. */
+  omitOpaqueAlpha?: boolean;
 }
 
 // Raster formats stampBitmap round-trips through sharp AND embedC2pa can carry a manifest in.
@@ -140,6 +142,11 @@ async function markBitmap(
     }
 
     const img = sharp(Buffer.from(pixels.buffer, pixels.byteOffset, pixels.byteLength), { raw: { width, height, channels: 4 } });
+    if (format === 'png' && enc.omitOpaqueAlpha) {
+      let alpha = 3;
+      while (alpha < pixels.length && pixels[alpha] === 255) alpha += 4;
+      if (alpha >= pixels.length) img.removeAlpha();
+    }
     const enced = format === 'jpg' || format === 'jpeg' ? img.jpeg({ quality: enc.jpegQuality ?? 95 })
       : format === 'webp' ? img.webp({ quality: enc.webpQuality ?? 100, effort: 5, smartSubsample: true })
       : img.png(PNG_ENCODE);

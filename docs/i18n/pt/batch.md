@@ -24,6 +24,8 @@ Ambos rodam no seu dispositivo e exportam pelo mesmo caminho de renderização d
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Crie muitas versões de um design
 
 Abra a visão **Projects** e pressione **Batch** no cabeçalho. A grade começa com uma linha. Escolha um template nessa linha e depois duplique a linha ou cole dados de uma planilha. Quando aberto de dentro de uma pasta, o Batch leva você de volta a essa pasta.
@@ -44,6 +46,12 @@ Selecione linhas pelas caixas de seleção, ou clique em uma caixa com Shift par
 Arraste sobre as células, clique em uma célula com Shift ou use Shift+teclas de seta para selecionar um retângulo. **Copy cells**, ou Ctrl+C / Command+C, copia os valores para uma planilha. Ctrl+A / Command+A com o foco em uma célula seleciona todas as colunas visíveis em todas as páginas; com o foco na caixa de seleção de uma linha, o mesmo atalho seleciona todas as linhas. Selecionar células mantém as linhas marcadas. Dê um clique duplo em uma célula ou pressione Enter para editar seu texto. Cole um retângulo da área de transferência, ou cole um valor para preencher todas as células selecionadas; células em branco e texto com várias linhas mantêm suas posições.
 :::
 
+### Start from a recording
+
+Escolha trechos de uma gravação de áudio ou vídeo no dispositivo.
+
+**More actions → Start from a recording**
+
 ### Variações de cores e temas por linha
 
 Cada linha mantém suas próprias escolhas de tema: claro ou escuro, e uma variação de cores quando o sistema de design oferece opções. Uma linha aberta de Projects, de uma pasta ou de um lote salvo é renderizada e exibida na prévia com as escolhas usadas ao salvar sua sessão. A folha de impressão, uma linha duplicada e uma linha preenchida mantêm essas escolhas.
@@ -57,6 +65,12 @@ A grade ainda não tem controle para mudar as escolhas de uma linha, então defi
 ### Um idioma para cada linha
 
 Uma ferramenta que imprime seu próprio texto, como Certificate, pode receber uma coluna `language` com um código curto de idioma, como `de`, `ja` ou `ar`. Cada linha então imprime seu texto e sua data nesse idioma. Linhas em árabe e urdu são dispostas da direita para a esquerda. Uma célula em branco segue o idioma do app. Um idioma para o qual o Lolly ainda não tem tradução imprime em inglês, inclusive a data, para que um certificado nunca fique traduzido pela metade.
+
+### Translate
+
+Marque as linhas e escolha os idiomas. Revise cada cópia antes de aceitar.
+
+**Translate → Exceptions → Accept**
 
 ### Batch ou Render folder
 

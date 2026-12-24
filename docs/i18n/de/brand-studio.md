@@ -37,6 +37,7 @@ Das Studio besteht aus Bereichen ohne feste Reihenfolge. Kein Bereich setzt eine
 | **Tokens** | Ecken, Abstände, Schatten und alle anderen benannten Werte | `tokens` |
 | **Files** | Die Bilder, Audio- und Bewegungsdateien Ihrer Marke | `catalogue` |
 | **Sound** | Klangidentität, Musik für verschiedene Zwecke und den Bezug zur Stimme gestalten | `sound` |
+| **Writing** | Bevorzugte und zu vermeidende Wörter, Namen, Satzlänge und Beispiele für den Tonfall. | `voice` |
 | **Rules** | Die Regeln Ihrer Marke, an echten Beispielen geprüft | `usage` |
 | **Skills** | Die schriftlichen Standards der Marke für Menschen und Agenten, zum Lesen und Herunterladen | `skills` |
 
@@ -331,6 +332,10 @@ Ein Einsatzzweck ist eine Situation, in der der Klang spielt: zunächst **Explai
 **Details** enthält den Charakter der Marke (wie sich der Klang anfühlen soll, was gleich bleibt und was zu vermeiden ist) und die Hörprüfung. **Record a listening review** hält den Namen der prüfenden Person, das Datum und ihre Anmerkungen zur gespeicherten Version des Klangs fest. Jede Änderung macht den Klang wieder zu einem Entwurf. Eine Prüfung gilt für diese Version, nicht für jede später aus dem Klang erzeugte Melodie: Hören Sie jedes neue Stück an, bevor es weitergegeben wird.
 
 **Make a music project** öffnet den Einsatzzweck im Musikgenerator als Projekt, das den Einsatzzweck, die Version des Klangs und die exakten Einstellungen beibehält. **New tune** erzeugt dort eine neue Komposition und behält den Klang. Wenn Sie die Einstellungen ändern, kehrt **Put the sound back** zum Klang zurück, und **Keep as my own** setzt die Arbeit mit einer unabhängigen Melodie fort. Bis Sie sich entscheiden, kann das Projekt nicht als Werk aus diesem Klang gespeichert oder heruntergeladen werden. Freigabelinks enthalten nur die Musikeinstellungen. Das Projekt und eine gespeicherte Melodie behalten auch die Anmerkungen zum Klang, die weder in Freigabelinks noch in den öffentlichen Herkunftsangaben der Audiodatei erscheinen. Bewahren Sie eine gerenderte Aufnahme auf, wenn das exakte Audio auch in künftigen Versionen des Generators erhalten bleiben muss.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Bevorzugte und zu vermeidende Wörter, Namen, Satzlänge und Beispiele für den Tonfall.
 
 <!--i:eti-checklist-->
 ## Regeln

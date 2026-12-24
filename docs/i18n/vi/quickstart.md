@@ -22,11 +22,11 @@ Chọn cách phù hợp với những gì bạn có:
 - <!--i:upload--> **Tệp token.** **Add from…**, ở đầu Lolly Design System Setup, nhận tệp token DTCG, Tokens Studio hoặc Penpot, tệp SVG hoặc gói `LollyBrand`. Bảng màu được điền từ tệp. Khi hệ thống thiết kế còn trống, **Start from a reference** trên Board mở cùng bộ chọn đó.
 - <!--i:pentool--> **Thiết kế hoàn chỉnh.** Trong Lolly Design, chọn **Import a design** và thả tệp Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint hoặc SVG ([mọi định dạng](/info/design-import.html#what-comes-in-from-each-app)). Xem [Đưa những gì bạn đã có vào](#bring-in-what-you-already-have) bên dưới.
 
-Lần đầu bạn mở gallery, lời chào ở đầu đưa ra một bước tiếp theo. Trên lolly.tools, **Start making** mở Lolly Design với áp phích Launch. Trên bản cài đặt mới, **Make it yours** mở Lolly Design System Setup. Dưới nút đó, **Bring a file** mở bộ chọn tệp thiết kế, và lựa chọn còn lại trong hai lựa chọn trên hiển thị dưới dạng liên kết. Bất kỳ lựa chọn nào trong số này, hoặc nút đóng, đều ẩn lời chào vĩnh viễn.
+**Biến thành của riêng bạn** · Chọn một màu hoặc nhập tệp. Bạn cũng có thể bắt đầu từ lời mời tham gia dự án.
 
 ![Phòng Colours của Lolly Design System Setup trên hệ thống thiết kế mới: một ô màu trực tiếp, một trường và toàn bộ lựa chọn đầu tiên](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Tám phòng, dùng theo thứ tự bất kỳ, giúp phát triển hệ thống thiết kế: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** và **Skills**. Mọi bản xem trước trong ứng dụng cập nhật khi bạn gõ. [Lolly Design System Setup](/info/brand-studio.html) trình bày từng phòng.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Phông chữ được giữ trên thiết bị của bạn. Google Font bạn chọn được lưu dưới dạng tài nguyên thương hiệu, nên kiểu chữ của bạn hoạt động ngoại tuyến và không có gì được tải về khi công cụ vẽ.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Bộ trang chiếu.** Thả một tệp PowerPoint `.pptx` vào Lolly để lưu các trang chiếu thành tài nguyên. Viết một bộ trang chiếu mới từ Markdown trong **Lolly Markdown Slides**. [Đổi thương hiệu cho bộ trang chiếu](/info/rebrand.html) chuyển bộ trang chiếu sang hệ thống thiết kế của bạn.
 
 **Dữ liệu.** Dán hoặc thả một bảng CSV hoặc JSON để điền các trường lặp của công cụ. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) tạo một tệp hoàn chỉnh cho mỗi hàng.
+
+### Mở tệp từ liên kết
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### Từ thiết kế dùng một lần thành mẫu
 
