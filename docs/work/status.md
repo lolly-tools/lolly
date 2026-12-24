@@ -130,37 +130,43 @@ clients to a release.
 <!--i:eti-calendar-->
 ## In the next release
 
-Nothing is finished on Lolly Work's main branch beyond %work{version} yet. Releases 1.2.1 through
-%work{version} added whole-account agent invitations, first-use experience policy, multi-edition
-campaigns with slice approvals and `.ics` social calendars, HMAC inbound webhook triggers,
-workspace social threads and direct messages, live `google-sheets` and `airtable` data sources,
-Optimizely CMP, Git pull-request and social delivery adapters with scheduled Release Packets, and
-server MP4 and WebM rendering with video Content Credentials.
+These are finished and come with the release after %work{version}:
+
+- **Event subscriptions.** Send a receiver what happens to deliveries, renders, approvals, the
+  library, brand edits, campaigns, projects and templates, in order and signed, and send any part
+  again. See [Follow what happens on the instance](automation-api.md#follow-what-happens-on-the-instance).
+- **Renders that refuse to change.** Name an earlier render, and the new one fails, saying what
+  changed, when the tool, engine, design system, policy or a library file is no longer the same.
+  See [Lock a render to an earlier one](renders.md#lock-a-render-to-an-earlier-one).
+- **What a piece was asked to do.** A server render can record its visual intent in the file.
+- **Copying a project to another instance**, with its sessions, files and folders. See
+  [Copy a project](project-portability.md#copy-a-project-to-another-instance).
+- **Signing out one device**, your own or another person's. See
+  [Offboarding, disable and revocation](identity.md#offboarding-disable-and-revocation).
+- **Steadier delivery.** A delivery whose server stopped is settled and its owner told, and
+  retention can remove the file a finished delivery kept.
+- **More of the console.** Starting values for a tool, and limits on a staff token.
+- **A rule for Content Credentials on one tool.** See [the enforce block](governance.md#the-enforce-block).
+
+Releases 1.2.1 through %work{version} added whole-account agent invitations, first-use experience
+policy, multi-edition campaigns with slice approvals and `.ics` social calendars, HMAC inbound
+webhook triggers, workspace social threads and direct messages, live `google-sheets` and
+`airtable` data sources, Optimizely CMP, Git pull-request and social delivery adapters with
+scheduled Release Packets, and server MP4 and WebM rendering with video Content Credentials.
 
 <!--i:eti-hammer-->
 ## Not built yet
 
 - **Communication kinds on published templates.** A design system can declare its communication kinds and check house rules locally; per-kind governance switches, staff-group template publishing and template receipts for kinds are not built on Lolly Work yet.
-- **Per-token quotas for staff tokens.** A partner agent's token has its own limits and usage counts. Other service tokens share the automation routes' per-address rate limit, with no per-token quota or usage account yet.
-- **One overlay key.** `enforce.c2pa` is declared, and the write paths refuse that key.
-- **Ending one chosen session.** An admin can end all of a person's sessions, not one of
-  them. See [Sign-in and sessions](identity.md#offboarding-disable-and-revocation).
 - **Deciding approvals over the organisation MCP endpoint.** A token holding `approvals.request`
   can ask for a review of its own render. Deciding stays with people.
-- **Recording a visual intent in a Work render.** Choosing the tool is built. Recording the intent
-  in the file is on the command line and the public MCP server.
-- **Complete render dependency locking.** Execution receipts are partial evidence rather than a
-  complete lockfile across fonts and worker fetches. See
+- **Bringing an old render back.** A locked render refuses change. It cannot fetch an earlier
+  version of a tool, font or library file. See
   [Render jobs and batches](renders.md#what-a-receipt-does-not-prove).
-- **General event subscriptions.** Callbacks announce the end of the job that asked for one. A feed
-  of other events, with subscriptions and replay, is not built.
-- **Delivery operations.** A replica-safe background claimant for queued deliveries,
-  retention for staged retry bytes and destination setup in the console or CLI.
-- **Moving a project between instances.** Lolly Work previews what a move would involve; export
-  and import are not built. See [Preview a project transfer](project-portability.md).
+- **Destination setup in the console or CLI.** Delivery destinations are configuration only.
 - **Several server nodes for live editing.** The live-editing server runs on one node.
-- **High availability and central publication.** Trusted central pack publication, high
-  availability and unattended delivery recovery have no selected deployment contract yet.
+- **High availability and central publication.** Trusted central pack publication and
+  high availability have no selected deployment contract yet.
 - **Direct SAML.** Connect a SAML-only provider through an OpenID Connect broker such as
   Keycloak.
 

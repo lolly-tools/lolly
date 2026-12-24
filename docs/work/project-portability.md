@@ -1,15 +1,50 @@
 # Preview a project transfer
 
-See everything a move to another Lolly Work instance would involve, without changing anything.
-The preview lists the project's folders, current sessions, ready shared files and explicit
+See everything a move to another Lolly Work instance would involve, without changing anything,
+then copy the project there. The preview lists the project's folders, current sessions, ready shared files and explicit
 memberships.
 
-::: note This preview moves nothing
-Export, import and moving a project are not built. A saved preview cannot restore a project or
-grant access on another instance. To prepare the destination, use the [platform deployment
-guide](platform-deployment.md), and for backup and recovery, the [operations
-guide](operations.md).
+::: note A saved preview is not a copy
+A preview cannot restore a project or grant access on another instance. To carry the work itself,
+[copy the project](#copy-a-project-to-another-instance). To prepare the destination, use the
+[platform deployment guide](platform-deployment.md), and for backup and recovery, the
+[operations guide](operations.md).
 :::
+
+<!--i:copy-->
+## Copy a project to another instance
+
+This comes with the release after %work{version}. You need to see the project on the first
+instance and be allowed to create projects on the second.
+
+```sh
+lw login --base https://old.example.com
+lw projects export prj_example --out ./spring-launch --base https://old.example.com
+lw login --base https://new.example.com
+lw projects import ./spring-launch --base https://new.example.com
+```
+
+The export writes a folder on your computer: `project.json` and the files, each named by its
+SHA-256. The import checks every file, then makes a new private project that you own. Sessions
+point at the new files and at each other. If either command stops, run the same command again and
+the copy goes on from where it was.
+
+| Goes with the project | Stays behind |
+|---|---|
+| Sessions as last saved, with their tool, inputs and details | Saved versions and history |
+| Shared files, checked byte for byte | People, roles and sharing links |
+| Folders and what is in them | Comments and approvals |
+
+- **The first project does not change.** Archive or delete the project yourself when you are happy
+  with the copy.
+- **People keep working safely.** The export reads until nothing newer turns up, and stops with a
+  message if the project keeps changing.
+- **Tools are not copied.** The import lists any tool the new instance does not have. Those
+  sessions open once the tool is there.
+- **Assets from a connected library** stay links to that library, so connect the same source on
+  the new instance.
+- **The folder holds private work.** Its files are readable only by your account on the computer.
+  Delete the folder when you are done.
 
 <!--i:eti-search-->
 ## Inspect a project

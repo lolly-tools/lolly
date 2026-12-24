@@ -381,6 +381,25 @@ meets an identity version it cannot check reports `409 IDENTITY_VERSION_UNSUPPOR
 a different tool or format fails the attempt with `RENDER_EVIDENCE_MISMATCH` before any output is
 stored. Outputs made before identities existed, and outputs without a receipt, have no identity.
 
+### Lock a render to an earlier one
+
+From the release after %work{version}, add `lockTo` with the id of one of your finished renders of
+the same tool:
+
+```json
+{ "toolId": "qr-code", "format": "png", "inputs": { "url": "https://example.com/day-two" },
+  "lockTo": "rnd_example" }
+```
+
+Lolly Work renders, then compares what this render used with the earlier receipt: the tool's files,
+the engine, the design system, the policy that applies to you, where the file was drawn, and each
+library file and font both renders read. If anything changed, the render fails with
+`DEPENDENCIES_CHANGED`, the message lists what changed and no file is made. Inputs may differ, so
+you can fill the same template with new words.
+
+A lock refuses change. It cannot bring an old version back, and it covers only what a receipt
+records.
+
 ### What a receipt does not prove
 
 ::: note Receipts are partial evidence, not a lockfile or an approval
@@ -393,7 +412,8 @@ stored. Outputs made before identities existed, and outputs without a receipt, h
 - **An empty asset list** means no bridge reads were recorded, not that the output is proven free
   of dependencies.
 - **Nothing is pinned for later attempts.** Attempts and manual retries use the current mounted
-  content, profile and policy. Neither the request fingerprint nor the render identity is a
+  content, profile and policy, and a [locked render](#lock-a-render-to-an-earlier-one) fails when
+  those changed. Neither the request fingerprint nor the render identity is a
   lockfile for every font, asset, token, engine and policy version, and neither proves a
   historical reconstruction.
 - **It is not a signed attestation**, cache-reuse authority or an automatic stale or current
