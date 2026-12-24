@@ -1190,6 +1190,21 @@
       "group": "Team playbooks and comparisons"
     },
     {
+      "slug": "compare-ai-design-mcps",
+      "title": "AI Design MCPs Compared",
+      "src": "compare-ai-design-mcps.md",
+      "description": "Fair comparison between Lolly's MPL-2.0 zero-telemetry design MCP server and commercial MCP servers such as @imgly/codesign-mcp across licensing, hosting, and formats.",
+      "section": "create",
+      "secondarySections": [
+        "build"
+      ],
+      "path": "create/compare-ai-design-mcps",
+      "icon": "checklist",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Team playbooks and comparisons"
+    },
+    {
       "slug": "dam-production",
       "title": "Create on-brand content from approved DAM assets",
       "src": "dam-production.md",
@@ -1684,6 +1699,18 @@
       "section": "build",
       "path": "build/mcp",
       "icon": "server",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Agents, APIs and integrations"
+    },
+    {
+      "slug": "mental-model-and-gotchas",
+      "title": "Mental Model and Common Gotchas",
+      "src": "mental-model-and-gotchas.md",
+      "description": "Understand .lolly archives vs. design systems, --input.text= CLI flag scoping, device-wide Assets visibility, SKILL.md coverage, and empty telemetry dashboards.",
+      "section": "build",
+      "path": "build/mental-model-and-gotchas",
+      "icon": "checklist",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Agents, APIs and integrations"
@@ -2699,6 +2726,22 @@
       }
     },
     {
+      "slug": "partner-portals-mcp",
+      "title": "Co-Branded Partner Portals and Partner MCP Tokens",
+      "src": "partner-portals-mcp.md",
+      "description": "Compare standalone co-branding with Lolly Work partner programmes and scoped lwt_... MCP service tokens, limits, resources, and revocation rules.",
+      "section": "manage",
+      "secondarySections": [
+        "create",
+        "build"
+      ],
+      "group": "Partners",
+      "path": "manage/partner-portals-mcp",
+      "icon": "people",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0"
+    },
+    {
       "slug": "work-partner-co-branding",
       "title": "Co-branding and partner kits",
       "src": "work/partner-co-branding.md",
@@ -3670,8 +3713,8 @@
   ],
   "workImport": {
     "repository": "https://github.com/lolly-tools/lolly-work",
-    "commit": "697bb388fc4f1d636d602b5d1463067b226b9db4",
-    "version": "1.2.5",
-    "chart": "1.2.5"
+    "commit": "9c28dd11ff3750b6b9de54fc600718004c9ef239",
+    "version": "1.3.1",
+    "chart": "1.3.1"
   }
 }
