@@ -8,6 +8,12 @@ Lolly stores tokens in the [W3C Design Tokens (DTCG)](https://www.designtokens.o
 
 Lolly also reads other tools' spellings and simple maths ([Files from other token tools](#files-from-other-token-tools)).
 
+::: note Three meanings of "token" in Lolly
+- **Design token (W3C DTCG):** a named brand value such as `{color.semantic.text}` stored in `tokens.json` (this page).
+- **Service token (`lwt_...`):** a scoped bearer credential minted in Lolly Work for headless automation and partner agents on `/api/v1/mcp` ([Partners' agents](/info/manage/partner-agents.html)).
+- **LLM context/output token:** the words and markup billed by an AI model when you send prompts or ask a model to hand-code coordinates.
+:::
+
 <!--i:eti-package-->
 
 ## Files from other token tools
