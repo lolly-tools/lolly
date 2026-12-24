@@ -9,7 +9,7 @@ If you are a creator, designer, marketer or team lead looking for everyday workf
 ::: note When an agent should call Lolly
 - **Repeatable brand accuracy:** typography, colour tokens, spacing and layout geometry come from the tool and design system, never from prompt guesswork.
 - **Token savings:** ask the agent for the values that change and let Lolly render the layout. [Compare token counts and setup effort](/info/create/collaborating-with-agents.html#how-many-tokens-can-you-save) for one person, a team and a Lolly Work instance.
-- **Predictable output guarantees:** exact pixel or print dimensions, optional metadata sanitisation and Content Credentials travel with the export.
+- **Delivery quality:** specify dimensions, colour profile or frame rate in the export settings. [Check the finished file and count retries](/info/create/collaborating-with-agents.html#how-many-tokens-does-a-finished-file-take).
 - **Direct human-in-the-loop editing:** every render can return an editable link so a person can open and adjust the same state in the browser.
 :::
 
@@ -26,7 +26,7 @@ The same settings as `--name=value` flags, with the file written to disk. It run
 
 ## The MCP server
 
-The agent calls Lolly's tools itself and gets the file back with an editable link: from the open endpoint on lolly.tools, from a full endpoint with a token or from a server on your own machine. See [MCP Server](/info/mcp.html).
+The agent calls Lolly's tools itself and gets the file back with an editable link: from the open endpoint on lolly.tools, from a full endpoint with a token or from a server on your own machine. For Print PDF or video, use the full endpoint or a local server with its browser installed. The open endpoint does not render these formats. See [MCP Server](/info/mcp.html).
 
 ## An open document
 
