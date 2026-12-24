@@ -131,7 +131,7 @@ function swapForShot(marker: HTMLElement): SwappedScene {
     canvas,
     canvasDisplay: canvas?.style.display ?? '',
     poster,
-    posterHidden: poster instanceof HTMLImageElement ? poster.hidden : false,
+    posterHidden: poster instanceof HTMLImageElement ? !!poster.hidden : false,
   };
   if (canvas) canvas.style.display = 'none';
   return swap;

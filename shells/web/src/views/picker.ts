@@ -789,7 +789,7 @@ async function render(
       recordRecentAsset(ref.id);
       close(ref);
     },
-    query: () => searchInput.value.trim().toLowerCase(), visible: () => activeTab === 'projects' && toolcardHost.hidden,
+    query: () => searchInput.value.trim().toLowerCase(), visible: () => activeTab === 'projects' && !!toolcardHost.hidden,
     painted: () => { refreshAudioThumbs(); refreshTextThumbs(); refreshMotionThumbs(); },
     navigated: () => focusCard(navCards()[0]), log: (level, message, data) => host.log(level, message, data),
   }) : null;
