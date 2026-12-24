@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { CampaignBomV1 } from '@lolly-tools/core/campaign-bom-v1';
+import { anchorSave } from '../bridge/anchor-save.ts';
 
 // Keep the landing bundle free of the render engine. The engine test checks every
 // destination against its expanded cell, including the tracking parameters.
@@ -51,11 +52,7 @@ export function festivalPlan(venues: number, placements: number, base = 'https:/
 }
 
 export function downloadText(filename: string, body: string, type = 'text/plain') {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([body], { type: type + ';charset=utf-8' }));
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  anchorSave(new Blob([body], { type: type + ';charset=utf-8' }), filename);
 }
 
 export function mountCampaign(root: HTMLElement) {

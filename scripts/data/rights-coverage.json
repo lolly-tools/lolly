@@ -498,6 +498,14 @@
       "note": "Revisions carry their recorded rights decisions. Not traced for which source bytes an archive includes."
     },
     {
+      "id": "delivery.guide-examples",
+      "kind": "delivery",
+      "title": "Guide examples: the festival campaign plan and the production estimate",
+      "status": "not-assessed",
+      "code": ["shells/web/src/lib/campaign-example.ts"],
+      "note": "The campaign plan is a JSON file holding only Lolly's own sample names and links, and the estimate is a text file of the numbers the reader chose. No artwork travels, and no credential or credit is written."
+    },
+    {
       "id": "delivery.app-surface-export",
       "kind": "delivery",
       "title": "App surfaces and the component library exported as Penpot files and tokens",
