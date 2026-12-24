@@ -575,9 +575,13 @@ export async function exportToFile(
   // Node re-stamp in write(). This also carries any bleed/marks/imprint/pressProfile the
   // shared RenderDims holds through exportUrl.
   const webDims = { ...dims, c2pa: dims.c2paDays ? true : dims.c2paOff ? false : undefined, c2paDays: dims.c2paDays };
+  // The runtime drew in the active terminal design system, which an address cannot carry.
+  const { readActiveDesignSystemTokens } = await import('@lolly-tools/node-shell/design-systems');
+  const designSystem = await readActiveDesignSystemTokens().catch(() => null);
+  const designSystemSummary = designSystem ? (await runtimeHosts.get(runtime)?.tokens?.snapshot?.().catch(() => null))?.system ?? null : null;
   let bytes: Uint8Array;
   try {
-    ({ bytes } = await renderViaWebShell(id, currentQuery(runtime), fmt, webDims));
+    ({ bytes } = await renderViaWebShell(id, currentQuery(runtime), fmt, { ...webDims, ...(designSystem ? { designSystem, designSystemSummary } : {}) }));
   } catch (error) {
     if (!refused) throw error;
     throw new Error(`${resvgRefusalSentence(refused)} ${noBrowserAdvice(refused)} The browser render tier could not run: ${String((error as Error)?.message ?? error).split('\n')[0]}`, { cause: error });

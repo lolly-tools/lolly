@@ -210117,6 +210117,7 @@ __export(webshell_render_exports, {
   DESKTOP_REQUEST_MAX_BYTES: () => DESKTOP_REQUEST_MAX_BYTES,
   OPEN_ROUTE_MAX_BYTES: () => OPEN_ROUTE_MAX_BYTES,
   PAGE_DESIGN_SYSTEM_GLOBAL: () => PAGE_DESIGN_SYSTEM_GLOBAL,
+  PAGE_DESIGN_SYSTEM_NAME_GLOBAL: () => PAGE_DESIGN_SYSTEM_NAME_GLOBAL,
   activeContentResponse: () => activeContentResponse,
   closeWebShell: () => closeWebShell2,
   configureTierBDebug: () => configureTierBDebug,
@@ -210490,6 +210491,7 @@ async function renderViaChromiumShell(toolId, query2, format, dims = {}) {
       let waiting;
       try {
         const route = forwardedExportRoute();
+        await seedPageDesignSystem(page3, dims.designSystem, dims.designSystemSummary);
         if (route) await page3.addInitScript(([key2, value2]) => {
           try {
             localStorage.setItem(key2, value2);
@@ -210537,12 +210539,25 @@ async function renderViaChromiumShell(toolId, query2, format, dims = {}) {
   }
 }
 async function renderViaWebShell(toolId, query2, format, dims = {}) {
-  const preference = rendererPreference();
+  let preference = rendererPreference();
   if (dims.password) {
     if (preference === "desktop") {
       throw new DesktopRendererError("LOLLY_RENDERER=desktop cannot lock a file: the desktop renderer has no private way to take a password. Nothing was written. Use LOLLY_RENDERER=chromium or auto.");
     }
     return renderViaChromiumShell(toolId, query2, format, dims);
+  }
+  if (dims.designSystem !== void 0 && preference !== "desktop") {
+    try {
+      return await renderViaChromiumShell(toolId, query2, format, dims);
+    } catch (err) {
+      if (preference === "chromium" || !readRenderServer() && !desktopInstalled()) throw err;
+      process.stderr.write(`lolly: the chromium renderer could not do this job (${err instanceof Error ? err.message : String(err)}) - trying the desktop app.
+`);
+    }
+  }
+  if (dims.designSystem !== void 0) {
+    process.stderr.write("Note: The desktop app renders this file in the app's own design system, not the active terminal one.\n");
+    preference = "desktop";
   }
   const toolUrl = exportUrl2("https://lolly.tools", toolId, query2, format, dims);
   const { result } = await renderThroughRungs(preference, {
@@ -210581,6 +210596,7 @@ async function renderVideoViaScreenshot(toolId, query2, format, dims = {}) {
     return await withRenderPage(ctx, async (page3) => {
       let waiting;
       try {
+        await seedPageDesignSystem(page3, dims.designSystem, dims.designSystemSummary);
         await page3.exposeFunction("__lollyCaptureScreenshot", async () => {
           const handle = await page3.$("#tool-canvas");
           if (!handle) return null;
@@ -210752,8 +210768,13 @@ async function designChecksViaWebShell(query2, opts = {}) {
     throw withDebugLog(err, "design.check", debug);
   }
 }
-async function seedPageDesignSystem(page3, doc) {
+async function seedPageDesignSystem(page3, doc, system) {
   if (!doc || typeof doc !== "object" || Array.isArray(doc)) return;
+  if (system) {
+    await page3.addInitScript(({ key: key2, value: value2 }) => {
+      globalThis[key2] = value2;
+    }, { key: PAGE_DESIGN_SYSTEM_NAME_GLOBAL, value: { id: system.id, label: system.label, source: system.source } });
+  }
   await page3.addInitScript(({ key: key2, value: value2 }) => {
     globalThis[key2] = value2;
   }, { key: PAGE_DESIGN_SYSTEM_GLOBAL, value: doc });
@@ -210774,7 +210795,7 @@ async function openLollyViaWebShell(bytes2, opts) {
   try {
     return await withRenderPage(ctx, async (page3) => {
       debug.attach(page3);
-      await seedPageDesignSystem(page3, opts.designSystem);
+      await seedPageDesignSystem(page3, opts.designSystem, opts.designSystemSummary);
       const opened = await openSessionInPage(page3, base, bytes2, opts.name, {
         timeoutMs: Math.max(opts.timeoutMs ?? 12e4, webGpuTimeout() + 3e4),
         step: (name) => debug.step(name)
@@ -210850,7 +210871,7 @@ async function exportDesignSessionThemesViaWebShell(bytes2, opts) {
   try {
     return await withRenderPage(ctx, async (page3) => {
       debug.attach(page3);
-      await seedPageDesignSystem(page3, opts.designSystem);
+      await seedPageDesignSystem(page3, opts.designSystem, opts.designSystemSummary);
       const opened = await openSessionInPage(page3, base, bytes2, opts.name, {
         timeoutMs: Math.max(opts.timeoutMs ?? 12e4, webGpuTimeout() + 3e4),
         step: (name) => debug.step(name)
@@ -210951,7 +210972,7 @@ async function renderDesignSessionInChromium(values, format, dims, opts, notes) 
       return await withRenderPage(ctx, async (page3) => {
         const observeInputs = await observeProductionInputs(page3, "design", dims.productionInputIds ?? []);
         debug.attach(page3);
-        await seedPageDesignSystem(page3, opts.designSystem);
+        await seedPageDesignSystem(page3, opts.designSystem, opts.designSystemSummary);
         const opened = await openSessionInPage(page3, base, packed.bytes, `${label6}.lolly`, {
           timeoutMs: Math.max(opts.timeoutMs ?? 12e4, webGpuTimeout() + 3e4),
           step: (name) => debug.step(name)
@@ -210990,7 +211011,7 @@ async function designChecksViaSession(bytes2, opts = {}) {
     try {
       const page3 = await ctx.newPage();
       debug.attach(page3);
-      await seedPageDesignSystem(page3, opts.designSystem);
+      await seedPageDesignSystem(page3, opts.designSystem, opts.designSystemSummary);
       return await checksInOpenedPage(page3, base, bytes2, name, opts.tokenSelection, timeout, (step) => debug.step(step));
     } finally {
       await ctx.close().catch(() => {
@@ -211011,7 +211032,7 @@ function checkBrowserAssets(waiting, format, bytes2, onDroppedAssets) {
     })
   });
 }
-var MIME4, served2, EXPORT_URL_RESERVED2, tierBDebugConfig, DEBUG_MAX_LINES, NO_DEBUG, PAGE_DESIGN_SYSTEM_GLOBAL, QUALITY_NOTES, FILL_NOTE, DESKTOP_REQUEST_MAX_BYTES, DESKTOP_REQUEST_MARGIN;
+var MIME4, served2, EXPORT_URL_RESERVED2, tierBDebugConfig, DEBUG_MAX_LINES, NO_DEBUG, PAGE_DESIGN_SYSTEM_GLOBAL, PAGE_DESIGN_SYSTEM_NAME_GLOBAL, QUALITY_NOTES, FILL_NOTE, DESKTOP_REQUEST_MAX_BYTES, DESKTOP_REQUEST_MARGIN;
 var init_webshell_render = __esm({
   "packages/node-shell/src/webshell-render.ts"() {
     "use strict";
@@ -211070,6 +211091,7 @@ var init_webshell_render = __esm({
       write: () => null
     };
     PAGE_DESIGN_SYSTEM_GLOBAL = "__lollyAutomationDesignSystem";
+    PAGE_DESIGN_SYSTEM_NAME_GLOBAL = "__lollyAutomationDesignSystemName";
     QUALITY_NOTES = [
       ...["pdf", "emf", "eps", "wmf"].map((f) => `[warn] ${f}: This ${f.toUpperCase()} draws some text as pictures`),
       "[warn] Video frame rate lowered to ",
