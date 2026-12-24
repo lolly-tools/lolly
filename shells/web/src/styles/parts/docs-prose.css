@@ -327,7 +327,7 @@ html[data-theme='dark'] .guide-opening .guide-links a:first-child { color: #0336
   box-sizing: border-box;
   background: #e0f05c;
   color: #324707;
-  box-shadow: 0 3cqi 5cqi -2cqi #05261e42, 0 1cqi 2cqi -1cqi #05261e24;
+  box-shadow: var(--ui-elevation-floating, 0 3cqi 5cqi -2cqi #05261e42, 0 1cqi 2cqi -1cqi #05261e24);
   rotate: -15deg;
   gap: 1cqi;
 }
@@ -353,10 +353,11 @@ html[data-theme='dark'] .guide-opening .guide-links a:first-child { color: #0336
 .guide-print svg { width: 6cqi; height: 6cqi; }
 .guide-print img { display: block; width: 100%; height: auto; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-a11y-motion='reduce']) .guide-print {
+  .guide-print {
     animation: guide-unfold calc(var(--dur-4) * 1.55) cubic-bezier(.2,.8,.3,1);
   }
 }
+html[data-a11y-motion="reduce"] .guide-print { animation: none; }
 @keyframes guide-unfold { from { rotate: 0deg; left: 28%; } }
 @container guide (max-width: 38rem) {
   .guide-copy { grid-column: 1 / -1; }
@@ -390,7 +391,7 @@ html[data-theme='dark'] .guide-opening .guide-links a:first-child { color: #0336
   width: 3rem;
   height: 3rem;
   padding: .62rem;
-  border-radius: 50%;
+  border-radius: var(--radius-round, 50%);
   background: #9ef1c2;
   color: #04352f;
   box-sizing: border-box;
