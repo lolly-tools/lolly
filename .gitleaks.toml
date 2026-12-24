@@ -100,3 +100,11 @@ paths = ['''^tests/cli-logo-wall\.test\.ts$''']
 commits = [
   "9710097d0205bcb7f8f3280ed1d23714f2fb7bd8",
 ]
+
+[[allowlists]]
+description = "esbuild-renamed mapping property reference in bundled api/mcp/[...path].js is not an API credential"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''^api/mcp/\[\.\.\.path\]\.js$''']
+regexTarget = "secret"
+regexes = ['''^desc\d*\.keyColumn$''']

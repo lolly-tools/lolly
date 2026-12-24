@@ -128,12 +128,9 @@ export const TOKEN_INSPECT_TOOL_DEF = {
   title: 'Inspect design tokens',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    "Explain a design system's tokens without rendering: the effective theme choices (one per group, which fell to a default, and the set order), " +
-    'issues such as missing references, cycles and unknown choices, and a page of tokens with their resolved values. ' +
-    'Name a token to get its authored and resolved value, the winning set and override order, the roles the document declares for the token, ' +
-    'and a bounded trace of the tokens it reads (towards its primitives) and the tokens that read this one. ' +
-    "Reads this server's design system (the one lolly://design-context describes) unless you pass tokens. Choices are a preview; nothing is written. " +
-    'Counts cover this token document only, not tool hooks or other documents.',
+    "Inspect W3C DTCG design tokens without rendering: effective theme choices, override order, reference/cycle issues, roles and bounded dependency traces. " +
+    'Previews the active server design system (see lolly://design-context) or caller-supplied tokens without writing anything; counts cover the token document only. ' +
+    'Do not use to sample rendered image colours against the palette (use lolly_sample_color instead) or to check a document against brand house rules (use lolly_check).',
   inputSchema: { type: 'object', properties: INSPECT_TOKEN_ARGS, additionalProperties: false },
   outputSchema: TOKEN_INSPECT_OUTPUT_SCHEMA,
 };

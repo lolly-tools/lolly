@@ -175,9 +175,9 @@ export const SCAFFOLD_TOOL_DEF = {
   title: 'Start a Lolly tool',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    'Get the starting files of a new Lolly tool: tool.json, template.html and, for a kind that calculates, hooks.js. ' +
-    `The id starts "${PERSONAL_TOOL_PREFIX}", the prefix Lolly keeps for a person's own tools, and the files already pass lolly_check_tool. ` +
-    'Change the inputs and the template to suit the request, then check the result with lolly_check_tool.',
+    `Generate starter files (tool.json, template.html, optional hooks.js) for a new custom Lolly tool using the "${PERSONAL_TOOL_PREFIX}" personal id prefix. ` +
+    'Starter files already pass lolly_check_tool; edit them to match the request, validate with lolly_check_tool, then bundle with lolly_make_tool. ' +
+    'Do not use to generate an asset with an existing catalog tool (use lolly_list_tools and lolly_render instead).',
   inputSchema: {
     type: 'object',
     properties: {
@@ -195,10 +195,9 @@ export const CHECK_TOOL_DEF = {
   title: 'Check a Lolly tool',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    'Check a tool you wrote, given as its files. Returns the report lolly tool check --json writes: findings with a stable code, the file, the line where one is known and one sentence saying what to change. ' +
-    'When the text has no error the tool is drawn at its defaults and at each example, and each drawing comes back as SVG text to look at. ' +
-    'Branch on code, fix each finding and call again until report.ok is true. ' +
-    'A hosted server does not run hooks.js: it reports render.skipped for a tool that has one, and hooks says not-run. A passing check is not a review of how the piece looks.',
+    'Validate a custom Lolly tool file bundle and render default/example SVG previews when error-free. ' +
+    'Returns stable finding codes with file/line/fix guidance; hosted servers skip hooks.js (report render.skipped and hooks: not-run), and a passing check does not assess visual quality. ' +
+    'Do not use to bundle the final .lolly package (use lolly_make_tool instead) or to check a Design document/export (use lolly_check).',
   inputSchema: {
     type: 'object',
     properties: {
@@ -216,9 +215,9 @@ export const MAKE_TOOL_DEF = {
   title: 'Package a Lolly tool',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    'Package a tool you wrote as one .lolly file a person opens in Lolly. Runs the same check as lolly_check_tool first: with any error it returns the report and no file. ' +
-    'With none it returns the .lolly as a resource, the file lolly tool pack writes, read back before it is returned. ' +
-    'Tell the person what the tool makes, which fields they can change and that you wrote its hooks if it has any. Lolly asks them "Trust this tool?" before any of its code runs.',
+    'Package a custom Lolly tool file bundle into a verified .lolly archive that users can open and trust in Lolly. ' +
+    'Runs lolly_check_tool checks first and returns the report with no archive if any error exists; tell the user what the tool creates, editable fields and whether custom hooks are included. ' +
+    'Do not use to package a Design document (use lolly_package instead) or to dry-run validate with SVG previews (use lolly_check_tool).',
   inputSchema: {
     type: 'object',
     properties: {
