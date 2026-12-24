@@ -49,6 +49,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { satisfiesRange } from '../engine/src/semver-range.ts';
 import { NODE_ENGINES } from '../packages/node-shell/src/node-patch-level.ts';
+import { DEMO_TOKENS_DTCG, DEMO_TOOLS } from '../shells/cli/src/demo-fixtures.ts';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(REPO, 'dist', 'cli-pack');
@@ -71,13 +72,26 @@ link carries.
 
 \`\`\`bash
 npm i -g @lolly-tools/cli
-lolly --help
+lolly demo
 \`\`\`
 
-## It ships with no tools and no catalog
+## Zero-setup quickstart
+
+\`lolly demo\` runs immediately with no catalog and no \`LOLLY_ROOT\`: it renders three
+starter SVG assets (a data chart, a scannable QR code, and a social card) plus a sample
+W3C DTCG \`2025.10\` token file into \`./lolly-demo-out/\` (override with
+\`--output=<dir>\`) through the real Lolly engine.
+
+\`\`\`bash
+npx @lolly-tools/cli demo
+npx @lolly-tools/cli demo --output=./demo-out --json
+\`\`\`
+
+## It ships with no full tool catalog
 
 Tools and brand assets are content, not code, and a full set is well over 100 MB. This
-package carries none of it. Point it at a root, three ways:
+package carries none of it beyond the tiny \`lolly demo\` starter fixture. Point it at a
+root, three ways:
 
 1. **A content root.** Either a real \`tools/\` + \`catalog/\` tree - what a \`dist/\`
    build, an RPM payload, a container image or the desktop app's exported content root
@@ -101,37 +115,37 @@ Run a command that needs content without one and the CLI says this and exits 3
 ## A first render
 
 \`\`\`bash
+lolly demo                                  # 3 starter SVGs + DTCG 2025.10 tokens
 lolly list                                  # what this catalog has
 lolly describe qr-code                      # inputs, defaults, formats
 lolly qr-code --url=https://example.com --export=svg --output=qr.svg
 lolly tui                                   # the interactive terminal shell
 \`\`\`
 
-## Optional extras
+## Optional extras (zero install scripts by default)
 
 SVG, EMF, EPS, DXF, JSON and CSV render here with nothing else installed, and PNG comes
-out natively for SVG-first tools. The heavier paths are optional on purpose:
+out natively for SVG-first tools via \`@resvg/resvg-js\`. A default
+\`npm i -g @lolly-tools/cli\` installs zero packages with lifecycle install scripts.
 
-- \`sharp\`, \`@napi-rs/canvas\`, \`onnxruntime-node\` and \`@huggingface/transformers\`
-  install as optional dependencies. Without them the commands that need them refuse by
-  name instead of failing halfway.
-- npm 11 holds dependency install scripts until you allow them, and two of the
-  on-device ML packages need theirs: \`onnxruntime-node\` fetches its native runtime and
-  \`protobufjs\` finishes its own setup. The install ends by listing them as skipped.
-  To allow both for a global install:
+The heavier native and on-device ML runtimes (\`sharp\`, \`@napi-rs/canvas\`,
+\`onnxruntime-node\`, \`@huggingface/transformers\`, \`phonemizer\`) are declared as
+**optional peer dependencies** (\`peerDependenciesMeta.*.optional: true\`) so they are
+never pulled in automatically. Without them the commands that need them refuse by name
+instead of failing halfway.
 
-  \`\`\`bash
-  npm i -g @lolly-tools/cli --allow-scripts=onnxruntime-node,protobufjs
-  \`\`\`
+To opt in to the native canvas/image or on-device ML commands (and approve the two ML
+install scripts that npm 11 holds by default: \`onnxruntime-node\` and transitive
+\`protobufjs\`):
 
-  Or keep the setting with \`npm config set allow-scripts=onnxruntime-node,protobufjs
-  --location=user\`. Inside a project, \`npm install-scripts approve onnxruntime-node
-  protobufjs\` records the approval in its package.json. Without them the ML commands
-  (text recognition, background removal, depth and the AI checks) refuse by name, and
-  everything else works.
+\`\`\`bash
+npm i -g @lolly-tools/cli @huggingface/transformers onnxruntime-node sharp @napi-rs/canvas phonemizer --allow-scripts=onnxruntime-node,protobufjs
+\`\`\`
+
 - HTML-layout raster, PDF and video use an installed Lolly desktop renderer first,
   then Chromium: \`lolly install-browser\`. Pin one with
   \`LOLLY_RENDERER=desktop|chromium\`.
+- Agent / MCP endpoint: <https://lolly.tools/api/mcp>.
 
 ## Documentation
 
@@ -242,6 +256,16 @@ for (const [name, parent] of Object.entries(PIN_TO_PARENT)) {
   block[name] = wanted;
 }
 
+// Decouple heavy native and ML runtimes from optionalDependencies into optional
+// peerDependencies in the published CLI package. The workspace keeps them in
+// node-shell's optionalDependencies so monorepo tests stay green, while a default
+// `npm i -g @lolly-tools/cli` installs zero packages with lifecycle install scripts
+// (no onnxruntime-node, no @huggingface/transformers -> onnxruntime-web -> protobufjs).
+const peerDependencies: Record<string, string> = { ...optionalDependencies };
+const peerDependenciesMeta: Record<string, { optional: true }> = Object.fromEntries(
+  Object.keys(peerDependencies).sort().map(name => [name, { optional: true }]),
+);
+
 const cliPkg = readJson(join(REPO, 'shells', 'cli', 'package.json')) as { version: string; license: string };
 const VERSION = cliPkg.version;
 
@@ -314,7 +338,15 @@ const result = await build({
   // The oldest line the package accepts (engines: NODE_ENGINES, whose 22 floor is 22.23.4).
   target: 'node22',
   jsx: 'automatic',
-  external: [...Object.keys(dependencies), ...Object.keys(optionalDependencies)],
+  // Emit readable, unminified ESM with source maps and SPDX banners so supply-chain
+  // scanners (Socket.dev) and debuggers can inspect every bundle directly.
+  minify: false,
+  keepNames: true,
+  sourcemap: true,
+  sourcesContent: false,
+  legalComments: 'inline',
+  banner: { js: '// SPDX-License-Identifier: MPL-2.0' },
+  external: [...Object.keys(dependencies), ...Object.keys(peerDependencies)],
   metafile: true,
   logLevel: 'warning',
 });
@@ -355,6 +387,20 @@ for (const [bin, entry] of [['lolly', 'cli'], ['lolly-tui', 'tui']] as const) {
   chmodSync(path, 0o755);
 }
 
+// ── 3b. materialize the tiny demo starter fixture under pkg/demo/ ────────────
+// Kept tiny (a few KB) so the package remains free of full catalogs while shipping
+// inspectable starter tools and W3C DTCG 2025.10 tokens beside the compiled CLI.
+const DEMO_DIR = join(PKG, 'demo');
+mkdirSync(DEMO_DIR, { recursive: true });
+writeFileSync(join(DEMO_DIR, 'tokens.dtcg.json'), `${JSON.stringify(DEMO_TOKENS_DTCG, null, 2)}\n`);
+for (const fixture of DEMO_TOOLS) {
+  const dir = join(DEMO_DIR, fixture.id);
+  mkdirSync(dir, { recursive: true });
+  for (const [name, content] of Object.entries(fixture.files)) {
+    writeFileSync(join(dir, name), content);
+  }
+}
+
 // ── 4. the generated package.json + docs ──────────────────────────────────────
 writeFileSync(
   join(PKG, 'package.json'),
@@ -362,9 +408,9 @@ writeFileSync(
     {
       name: '@lolly-tools/cli',
       version: VERSION,
-      description: 'The Lolly command line: render any Lolly tool from the terminal, and `lolly tui` for the interactive one. Ships no tools and no catalog - point it at a content root.',
+      description: 'The Lolly command line: render any Lolly tool from the terminal, `lolly demo` with no catalog, and `lolly tui` for the interactive shell.',
       license: cliPkg.license,
-      keywords: ['lolly', 'cli', 'tui', 'svg', 'pdf', 'content-generation', 'brand'],
+      keywords: ['lolly', 'cli', 'tui', 'svg', 'pdf', 'content-generation', 'brand', 'dtcg'],
       repository: { type: 'git', url: 'git+https://github.com/lolly-tools/lolly.git', directory: 'shells/cli' },
       homepage: 'https://lolly.tools/info/cli.html',
       bugs: 'https://github.com/lolly-tools/lolly/issues',
@@ -373,9 +419,10 @@ writeFileSync(
       // the entry, which would publish a package that installs no command.
       bin: { lolly: 'bin/lolly.js', 'lolly-tui': 'bin/lolly-tui.js' },
       engines: { node: NODE_ENGINES },
-      files: ['bin', 'dist', 'wasm', 'README.md', 'LICENSE'],
+      files: ['bin', 'dist', 'wasm', 'demo', 'README.md', 'LICENSE'],
       dependencies,
-      optionalDependencies,
+      peerDependencies,
+      peerDependenciesMeta,
       publishConfig: { access: 'public', provenance: true },
     },
     null,
@@ -396,7 +443,10 @@ if (content.length) throw new Error(`the tarball carries content: ${content.slic
 const unpacked = readdirSync(PKG, { recursive: true, withFileTypes: true })
   .filter(d => d.isFile())
   .reduce((n, d) => n + statSync(join(d.parentPath, d.name)).size, 0);
-const CAP_MB = 32;
+// 32 MB originally covered JS + WASM alone (~27 MB). With linked .js.map source maps
+// (~8.5 MB across 420+ ESM chunks) the staged package sits around 36 MB while keeping
+// the gzipped tarball under 10 MB; 42 MB leaves headroom without letting a catalog in.
+const CAP_MB = 42;
 if (unpacked > CAP_MB * 1024 * 1024) {
   throw new Error(`the staged package is ${(unpacked / 1024 / 1024).toFixed(1)} MB, over the ${CAP_MB} MB cap - something content-shaped got in`);
 }
@@ -425,31 +475,55 @@ writeFileSync(
 const SMOKE = mkdtempSync(join(tmpdir(), 'lolly-cli-smoke-'));
 console.log(`smoke: installing ${tgzName} into ${SMOKE}`);
 writeFileSync(join(SMOKE, 'package.json'), '{ "name": "cli-smoke", "private": true, "type": "module" }\n');
-// --omit=optional deliberately: sharp / onnxruntime-node / @huggingface/transformers /
-// @napi-rs/canvas are hundreds of MB of native builds, and the CLI must work without
-// them. So this smoke proves the install everyone gets first, and the commands it runs
-// are the ones that need no optional runtime.
-run('npm', ['i', '--no-audit', '--no-fund', '--omit=optional', tgz], SMOKE);
+// Default npm install (no --omit=optional): heavy ML/native runtimes are optional
+// peerDependencies, so a plain install stays fast, skips ML binaries, runs ZERO
+// lifecycle install scripts, and still installs @resvg/resvg-js's platform binding.
+run('npm', ['i', '--no-audit', '--no-fund', tgz], SMOKE);
+const smokeLock = JSON.parse(readFileSync(join(SMOKE, 'package-lock.json'), 'utf8')) as {
+  packages?: Record<string, { hasInstallScript?: boolean }>;
+};
+const scriptPkgs = Object.entries(smokeLock.packages ?? {})
+  .filter(([name, meta]) => name !== '' && meta.hasInstallScript)
+  .map(([name]) => name);
+if (scriptPkgs.length > 0) {
+  throw new Error(`default install pulled packages with install scripts: ${scriptPkgs.join(', ')}`);
+}
 
-// `--omit=optional` is all-or-nothing: it also drops the platform binary that a
-// REQUIRED native package ships as an optional dependency of its own, which is how
-// @resvg/resvg-js is distributed. Put back the one binding this machine needs, chosen
-// from resvg's own list, so the raster path is present the way a normal install has it.
 const resvgDir = join(SMOKE, 'node_modules', '@resvg', 'resvg-js');
 const resvgOptional = Object.keys((readJson(join(resvgDir, 'package.json')).optionalDependencies ?? {}) as Record<string, string>);
 const prefix = `@resvg/resvg-js-${process.platform}-${process.arch}`;
 const binding = resvgOptional.find(n => n === prefix)
   ?? resvgOptional.find(n => n.startsWith(`${prefix}-gnu`))
   ?? resvgOptional.find(n => n.startsWith(prefix));
-// --omit=optional again on this one too: without it npm re-resolves the whole tree with
-// optionals back on and drags in the hundreds of megabytes this smoke exists to avoid.
-if (binding) run('npm', ['i', '--no-audit', '--no-fund', '--no-save', '--omit=optional', binding], SMOKE);
 
 const LOLLY = join(SMOKE, 'node_modules', '.bin', 'lolly');
 const LOLLY_TUI = join(SMOKE, 'node_modules', '.bin', 'lolly-tui');
 
 const version = run(LOLLY, ['--version'], SMOKE).trim();
 if (!version.startsWith('lolly ')) throw new Error(`--version printed ${JSON.stringify(version)}`);
+
+// Zero-setup `lolly demo` with NO LOLLY_ROOT: verifies all 3 starter SVGs and
+// DTCG 2025.10 tokens render cleanly from the packed tarball.
+const demoOut = join(SMOKE, 'demo-out');
+const demoStarted = performance.now();
+const demoRun = runCaptured(LOLLY, ['demo', `--output=${demoOut}`], SMOKE, { LOLLY_ROOT: '' });
+const demoElapsedMs = performance.now() - demoStarted;
+if (demoRun.status !== 0) {
+  throw new Error(`\`lolly demo\` exited ${demoRun.status}: ${demoRun.stderr.slice(0, 400)}`);
+}
+if (demoElapsedMs >= 10_000) {
+  throw new Error(`\`lolly demo\` took ${Math.round(demoElapsedMs)} ms (expected < 10000 ms)`);
+}
+for (const file of ['chart.svg', 'qr-code.svg', 'social-card.svg']) {
+  const content = readFileSync(join(demoOut, file), 'utf8');
+  if (!/^\s*<\?xml[^>]*\?>\s*<svg\b/.test(content) || content.includes('[object Object]')) {
+    throw new Error(`demo output ${file} is invalid SVG or contains [object Object]`);
+  }
+}
+const demoTokens = JSON.parse(readFileSync(join(demoOut, 'tokens.dtcg.json'), 'utf8')) as { $schema?: string };
+if (!String(demoTokens.$schema ?? '').includes('2025.10')) {
+  throw new Error('demo tokens.dtcg.json does not declare W3C DTCG 2025.10');
+}
 
 // `list --json` against the repo's built profile view: the package has no content of its
 // own, and this is the documented way to give it some.
@@ -566,7 +640,7 @@ if (binding) {
 }
 
 rmSync(SMOKE, { recursive: true, force: true });
-console.log('smoke: --version, list --json, rendered SVGs with every kernel loaded, a font subset, a two-job rebrand compile, the exit-3 refusal, and tui - all ok');
+console.log('smoke: zero install scripts, --version, demo (no LOLLY_ROOT), list --json, rendered SVGs with every kernel loaded, a font subset, a two-job rebrand compile, the exit-3 refusal, and tui - all ok');
 console.log(`packed → ${relative(REPO, OUT)}`);
 console.log(`  @lolly-tools/cli@${VERSION}  ${tgzName}`);
 console.log(`  tarball ${(statSync(tgz).size / 1024 / 1024).toFixed(1)} MB · unpacked ${(unpacked / 1024 / 1024).toFixed(1)} MB · ${listing.length} files · no tools, no catalog`);

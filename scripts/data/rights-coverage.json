@@ -353,6 +353,14 @@
       "note": "Writes colour names and values as a .gpl or .ase palette, or as a Blender extension holding the palette with Lolly's own MPL-2.0 script. No picture, font or other catalog bytes travel, so no source terms are evaluated and no receipt is measured."
     },
     {
+      "id": "delivery.cli-demo",
+      "kind": "delivery",
+      "title": "CLI starter demo (lolly demo)",
+      "status": "not-assessed",
+      "code": ["shells/cli/src/demo.ts"],
+      "note": "Writes three self-contained starter SVG fixtures and sample W3C DTCG 2025.10 tokens from embedded tool definitions with no catalog mounted. No third-party source assets travel and no provenance credential is stamped."
+    },
+    {
       "id": "delivery.brand-page-publish",
       "kind": "delivery",
       "title": "Brand page folder (lolly system publish)",

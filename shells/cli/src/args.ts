@@ -134,6 +134,8 @@ export const RESERVED_SUBCOMMANDS = [
   'tool',
   // `app` serves a built web app locally and opens it in the installed browser.
   'app',
+  // `demo` renders a self-contained 3-tool starter set with no catalog required.
+  'demo',
 ] as const;
 
 /** The six on-device ML subcommands, named here rather than in src/ml-cli.ts so

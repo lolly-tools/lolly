@@ -40,6 +40,7 @@ const USAGE = `lolly - constraint-first asset generation from the terminal.
 
 Usage:
   lolly                                    welcoming start in a TTY; list tools when piped
+  lolly demo [--output=./lolly-demo-out]   render 3 starter SVGs + DTCG 2025.10 tokens (no catalog needed)
   lolly start                              show colour, .lolly/import and explore paths
   lolly system status                      show the active terminal design system
   lolly system init --color=#7c3aed        build and activate a system from one colour
@@ -525,7 +526,7 @@ process.stdout.on('error', (err: NodeJS.ErrnoException) => {
 // A raw argv scan is enough: `--json` has one spelling and no bare-value trap. The
 // command name is re-set accurately by main() once the parse succeeds; this pre-set is
 // only the fallback for a failure that happens before that.
-const RAW_VERBS = new Set(['intent', 'bom', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'moments', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'tool', 'app']);
+const RAW_VERBS = new Set(['intent', 'bom', 'prepare', 'files', 'demo', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'moments', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'tool', 'app']);
 const rawFirst = args.find(a => !a.startsWith('-'));
 beginCommand(
   RAW_VERBS.has(rawFirst ?? '') ? rawFirst! : 'lolly',
@@ -616,7 +617,7 @@ async function main(): Promise<void> {
   // before any work, so the top-level catch can name the command in a failure envelope
   // even when the throw happened before the command function was reached. A bare tool
   // id reports as `describe`/`run` - the verb it is sugar for - not as its own name.
-  const VERBS = new Set(['import', 'intent', 'bom', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'moments', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'completion', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'tool', 'app']);
+  const VERBS = new Set(['import', 'intent', 'bom', 'learning', 'prepare', 'files', 'demo', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'moments', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'completion', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'tool', 'app']);
   beginCommand(cmd === 'adobe' || cmd === 'affinity' || cmd === 'dxf' || VERBS.has(cmd ?? '') ? cmd! : 'run', g.json);
 
   // Content-free binary (plans/131): the published CLI ships no tools and no catalog.
@@ -775,6 +776,12 @@ async function main(): Promise<void> {
     refuseUnknownFlags('compose', flags, [...COMPOSE_VALUE_FLAGS, ...COMPOSE_BOOL_FLAGS]);
     const { composeCli } = await import('../src/compose.ts');
     process.exitCode = await composeCli(positionals.slice(1), flags, { json: g.json, ...(repeated.asset ? { assets: repeated.asset } : {}) });
+    return;
+  }
+
+  if (cmd === 'demo') {
+    const { demoCli } = await import('../src/demo.ts');
+    await demoCli(positionals.slice(1), flags, g.json);
     return;
   }
 
