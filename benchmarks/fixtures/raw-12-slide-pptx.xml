@@ -1,0 +1,696 @@
+<!-- ppt/theme/theme1.xml -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="FixtureBrand">
+  <a:themeElements>
+    <a:clrScheme name="FixtureBrand">
+      <a:dk1><a:srgbClr val="091B1A"/></a:dk1>
+      <a:lt1><a:srgbClr val="F9F7EF"/></a:lt1>
+      <a:dk2><a:srgbClr val="033633"/></a:dk2>
+      <a:lt2><a:srgbClr val="D6EDE5"/></a:lt2>
+      <a:accent1><a:srgbClr val="008657"/></a:accent1>
+      <a:accent2><a:srgbClr val="0A524D"/></a:accent2>
+      <a:accent3><a:srgbClr val="EE9138"/></a:accent3>
+      <a:accent4><a:srgbClr val="90EBCD"/></a:accent4>
+      <a:accent5><a:srgbClr val="316879"/></a:accent5>
+      <a:accent6><a:srgbClr val="6B7F7B"/></a:accent6>
+      <a:hlink><a:srgbClr val="008657"/></a:hlink>
+      <a:folHlink><a:srgbClr val="0A524D"/></a:folHlink>
+    </a:clrScheme>
+    <a:fontScheme name="FixtureBrand">
+      <a:majorFont><a:latin typeface="Outfit"/></a:majorFont>
+      <a:minorFont><a:latin typeface="SUSE"/></a:minorFont>
+    </a:fontScheme>
+  </a:themeElements>
+</a:theme>
+
+<!-- ppt/slides/slide1.xml (title) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 1">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Quarterly Platform Review</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Q4 2026 engineering and brand operations update</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Q4 2026 engineering and brand operations update</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 1"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 1 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide2.xml (agenda) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 2">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Agenda</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Six topics across architecture, brand checks and rollout</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>1. Adoption summary</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>2. Render reliability</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>3. Print and PDF checks</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>4. Contrast audit results</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>5. Batch localization</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>6. Q1 roadmap</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 2"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 2 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide3.xml (metrics) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 3">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 3"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Adoption snapshot</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 3"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Teams shipping through shared templates</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 3"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>42 active brand packs</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>18,400 monthly exports</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>99.4% first-pass check rate</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>14 supported locales</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 3"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 3 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide4.xml (bullets) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 4">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 4"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Render reliability</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 4"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Same engine path across browser, desktop and CLI</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 4"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Deterministic SVG and PDF output</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Zero cloud dependency for local transforms</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Signed Content Credentials on exports</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Automated regression smoke suite</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 4"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 4 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide5.xml (bullets) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 5">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 5"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Brand and contrast checks</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 5"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>House rules catch defects before hand-over</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 5"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>APCA contrast measured per text layer</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Unapproved colour hex values flagged</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Font substitution reported explicitly</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Safe zones validated at target export size</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 5"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 5 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide6.xml (two-column) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 6">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 6"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Local vs cloud runs</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 6"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Match execution mode to data sensitivity</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 6"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Local CLI: confidential decks stay on disk</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Desktop Ask an agent: localhost Ollama or LM Studio</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Hosted MCP: stateless public rendering</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Lolly Work: scoped invitations with audit trail</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 6"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 6 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide7.xml (bullets) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 7">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 7"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Campaign batching</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 7"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>One table drives every channel variant</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 7"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>CSV rows bind directly to declared input ids</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Exceptions queue surfaces clipped headlines only</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Detached cell overrides avoid breaking templates</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Release packets record asset licences</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 7"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 7 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide8.xml (bullets) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 8">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 8"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Print production readiness</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 8"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Verified preflight settings reduce reprints</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 8"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>CMYK press profiles attached at export</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>3 mm bleed and crop marks included</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Overprint and spot inks inspected</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Trim size checked by export report</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 8"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 8 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide9.xml (bullets) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 9">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 9"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Motion and audio checks</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 9"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Timing and loudness verified on output bytes</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 9"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>4K 60 fps frame count verified against duration</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Loudness measured in LUFS and true peak in dBTP</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Stereo 48 kHz WAV trims preserve source samples</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Caption tracks generated on device</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 9"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 9 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide10.xml (bullets) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 10">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 10"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Security and governance</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 10"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Scoped permissions and explicit approvals</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 10"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>AI policy defaults off in managed workspaces</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Short 60-second policy leases on connected clients</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Agents cannot approve releases or impersonate users</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Hash-chained audit log records tool calls</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 10"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 10 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide11.xml (bullets) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 11">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 11"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Q1 2027 priorities</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 11"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Next milestones for tools and integrations</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 11"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Expand isolate:true worker coverage across tools</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Publish interactive token cost benchmarks</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Tighten slide master auto-matching precision</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Add regional font fallback regression packs</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 11"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 11 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
+
+<!-- ppt/slides/slide12.xml (closing) -->
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="Slide 12">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="F9F7EF"/></a:solidFill></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 12"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="457200"/><a:ext cx="10972800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="3600" b="1" dirty="0"><a:solidFill><a:srgbClr val="033633"/></a:solidFill><a:latin typeface="Outfit"/></a:rPr><a:t>Questions and next steps</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Subtitle 12"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="1440000"/><a:ext cx="10972800" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p><a:r><a:rPr lang="en-GB" sz="1800" dirty="0"><a:solidFill><a:srgbClr val="425855"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Open the editable .lolly package to inspect every slide</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Content 12"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="2"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="2133600"/><a:ext cx="10972800" cy="4114800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" anchor="t"/>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Review the deck in Lolly Design</a:t></a:r>
+          </a:p>
+          <a:p>
+            <a:pPr lvl="0" marL="228600" indent="-228600"><a:buChar char="-"/></a:pPr>
+            <a:r><a:rPr lang="en-GB" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="091B1A"/></a:solidFill><a:latin typeface="SUSE"/></a:rPr><a:t>Approve final wording in Lolly Work</a:t></a:r>
+          </a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="5" name="Footer 12"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="609600" y="6350000"/><a:ext cx="10972800" cy="304800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-GB" sz="1100"><a:solidFill><a:srgbClr val="6B7F7B"/></a:solidFill></a:rPr><a:t>FixtureBrand - Slide 12 of 12</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
