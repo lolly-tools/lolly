@@ -92,6 +92,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Lolly and online file converters | [compare-converters.md](compare-converters.md) |
 | Lolly and Penpot | [compare-penpot.md](compare-penpot.md) |
 | Lolly and brand portals | [compare-brand-portals.md](compare-brand-portals.md) |
+| AI Design MCPs Compared | [compare-ai-design-mcps.md](compare-ai-design-mcps.md) |
 | Create on-brand content from approved DAM assets | [dam-production.md](dam-production.md) |
 | Browser extension | [extension.md](extension.md) |
 | Lolly for sales teams | [sales.md](sales.md) |
@@ -148,6 +149,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Signing from the terminal | [cli-signing.md](cli-signing.md) |
 | TUI | [tui.md](tui.md) |
 | MCP Server | [mcp.md](mcp.md) |
+| Mental Model and Common Gotchas | [mental-model-and-gotchas.md](mental-model-and-gotchas.md) |
 | Agents in an open document | [open-document-agents.md](open-document-agents.md) |
 | Get the source | [contributing-setup.md](contributing-setup.md) |
 | Build Guide | [build-guide.md](build-guide.md) |
@@ -177,6 +179,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Account data controls | [work/account-lifecycle.md](work/account-lifecycle.md) |
 | Invite people and handle requests | [work/invitations.md](work/invitations.md) |
 | Run a partner programme | [work/run-a-partner-programme.md](work/run-a-partner-programme.md) |
+| Co-Branded Partner Portals and Partner MCP Tokens | [partner-portals-mcp.md](partner-portals-mcp.md) |
 | Co-branding and partner kits | [work/partner-co-branding.md](work/partner-co-branding.md) |
 | Partner templates | [work/partner-templates.md](work/partner-templates.md) |
 | Partner approvals | [work/partner-approvals.md](work/partner-approvals.md) |

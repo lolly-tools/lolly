@@ -11901,5 +11901,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Çoklu düzenleme {min}–{max} kayıtlı oturumla çalışır - {count} alındı. Projeler’de oturumları seçin (Cmd/Ctrl-tıklama), ardından “Birlikte düzenle”yi seçin.",
   "Additional options": "Ek seçenekler",
   "Turned off in Additional options: {names}": "Ek seçeneklerde kapatıldı: {names}",
-  "your additional options": "ek seçeneklerin"
+  "your additional options": "ek seçeneklerin",
+  "Only in this tab": "Yalnızca bu sekmede",
+  "Use {name} in this tab": "Bu sekmede {name} kullan",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Bu tasarım sistemi bir Lolly Work örneğinden geliyor, bu yüzden yalnızca tüm sekmelerde kullanılabilir."
 }

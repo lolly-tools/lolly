@@ -8,6 +8,7 @@
  * warn the user.
  */
 
+import { tabOr } from '../lib/design-system/tab-system.ts';
 import { indexSavedWork } from './history-index.ts';
 import { sessionEmojiStamp, sessionRightsDecisions, sessionRetainedPackage, sessionVersionStamp, migrateSessionRecord, sessionPreviewRef } from '../../../../engine/src/session-record.ts';
 import type { SessionEmojiStamp } from '../../../../engine/src/session-record.ts';
@@ -211,7 +212,7 @@ export interface WebStateAPI extends StateAPI {
  */
 async function activeDesignSystemStamp(db: StateDb): Promise<{ designSystem?: { id: string; label: string } }> {
   try {
-    const id = await db.get('profile', 'active-design-system');
+    const id = tabOr(await db.get('profile', 'active-design-system'));
     if (typeof id !== 'string' || !id) return {};
     const record = await db.get('design-systems', id) as { id?: string; label?: string } | undefined;
     if (!record || typeof record.label !== 'string') return {};

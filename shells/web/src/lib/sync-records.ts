@@ -128,6 +128,7 @@ type Registry = {
   list(): Promise<Array<{ id: string; source: { kind: string } } & Record<string, unknown>>>;
   activeId(): Promise<string>;
   put(record: unknown): Promise<void>;
+  deviceActiveId?(): Promise<string>;
   remove?(id: string): Promise<void>;
   setActive(id: string): Promise<void>;
 };
@@ -179,7 +180,7 @@ export async function collectLocalRecords(deps: RecordDeps, only?: ReadonlySet<s
     try {
       const own = (await registry.list()).filter((r) => r.source.kind !== 'shipped');
       for (const { id, ...rest } of own) if (want('design-system', id)) add(await makeRecord('design-system', id, rest));
-      if (own.length && want('active-design-system')) add(await makeRecord('active-design-system', '', { id: await registry.activeId() }));
+      if (own.length && want('active-design-system')) add(await makeRecord('active-design-system', '', { id: await (registry.deviceActiveId?.() ?? registry.activeId()) }));
     } catch { /* no registry on this host: the assets still carry the material */ }
   }
 

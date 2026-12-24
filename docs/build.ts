@@ -172,11 +172,23 @@ const OG_IMAGE = `${PREVIEW_URL}/og.png`;
 const OG_LOGO = `${PREVIEW_URL}/icons/icon-512.png`;
 // What search results, link previews, llms.txt and the side-door JSON-LD say Lolly
 // is (plan 341): the one-sentence definition, in the landing's own plain words.
-const SITE_DESCRIPTION = 'Lolly makes finished files (graphics, documents, video and print) from a few answers, in your own design system, on your device. Free and open source.';
-// Landing-page <title>/share title (matches the web shell's index.html). Other
-// pages use "<page title> - Lolly", so this is landing-only. Kept short: the
-// browser tab wears this string, so a tagline here would be cut off.
-const LANDING_TITLE = 'Lolly Tools';
+const SITE_DESCRIPTION = 'Lolly Tools (lolly.tools) is an open-source MPL-2.0 brand engine and MCP server that generates graphics, documents, video and print from templates and W3C DTCG tokens on your device. Separate from unrelated consumer brands at lolly.com or itslolly.com.';
+// Landing-page and inner-page <title> suffix with category disambiguation.
+const TITLE_BRAND = 'Lolly Tools (Open-Source Brand Engine & MCP Server)';
+const LANDING_TITLE = 'Lolly Tools - Open-Source Brand Engine & MCP Server';
+const SAME_AS_URLS = [
+  'https://lolly.tools',
+  'https://lolly.work',
+  'https://github.com/lolly-tools/lolly',
+  'https://github.com/lolly-tools/lolly-work',
+  'https://www.npmjs.com/package/@lolly-tools/cli',
+  'https://artifacthub.io/packages/helm/lolly-work/lolly-work',
+] as const;
+const FAQ_JSONLD_SLUGS = new Set([
+  'compare-ai-design-mcps',
+  'mental-model-and-gotchas',
+  'partner-portals-mcp',
+]);
 
 // Tool count for the hero badge - read from the generated catalog index so it
 // tracks the real number of tools rather than drifting as a hand-edited literal.
@@ -355,6 +367,7 @@ const pages: Page[] = [
   { slug: 'compare-converters', title: 'Lolly and online file converters', src: 'compare-converters.md', pathway: 'creators', canonicalPath: 'create/compare-converters', contentLicense: 'CC-BY-SA-4.0', description: 'Turning one file format into another on your own device, without uploading it to a stranger\'s server.' },
   { slug: 'compare-penpot', title: 'Lolly and Penpot', src: 'compare-penpot.md', pathway: 'creators', canonicalPath: 'create/compare-penpot', contentLicense: 'CC-BY-SA-4.0', description: 'Two open-source answers to design work: where Lolly and Penpot overlap, what Penpot does better today, and how the two projects work together.' },
   { slug: 'compare-brand-portals', title: 'Lolly and brand portals', src: 'compare-brand-portals.md', pathway: 'creators', canonicalPath: 'create/compare-brand-portals', contentLicense: 'CC-BY-SA-4.0', description: 'Use Lolly alongside a brand portal or DAM: keep the approved library, make controlled outputs and understand where access, review and delivery sit.' },
+  { slug: 'compare-ai-design-mcps', title: 'AI Design MCPs Compared', src: 'compare-ai-design-mcps.md', pathway: 'creators', canonicalPath: 'create/compare-ai-design-mcps', contentLicense: 'CC-BY-SA-4.0', description: 'Fair comparison between Lolly\'s MPL-2.0 zero-telemetry design MCP server and commercial MCP servers such as @imgly/codesign-mcp across licensing, hosting, and formats.' },
   { slug: 'dam-production', title: 'Create on-brand content from approved DAM assets', src: 'dam-production.md', pathway: 'creators', canonicalPath: 'create/dam-production', contentLicense: 'CC-BY-SA-4.0', description: 'Make an event card from a connected asset library: expose approved sources, constrain edits, produce variants, review finished bytes and check delivery.' },
   { slug: 'overview', title: 'Lolly architecture', src: 'overview.md', pathway: 'builders', canonicalPath: 'build/overview', contentLicense: 'CC-BY-SA-4.0', description: 'For contributors: how the engine, shells and tool packs fit, the repository layout, the ten architectural commitments and the lifecycle of one render.' },
   { slug: 'design-tokens', title: 'Design Tokens', src: 'design-tokens.md', pathway: 'builders', canonicalPath: 'build/design-tokens', contentLicense: 'CC-BY-SA-4.0', description: 'One named brand value feeds every tool, the colour picker and Penpot: where tokens come from, the DTCG format, how tools use them and how to theme the app.' },
@@ -396,6 +409,7 @@ const pages: Page[] = [
   { slug: 'cli-signing', title: 'Signing from the terminal', src: 'cli-signing.md', pathway: 'builders', canonicalPath: 'build/cli-signing', contentLicense: 'CC-BY-SA-4.0', description: 'Set up a real signing identity for the CLI, so files made from the terminal carry a verifiable name rather than an anonymous on-device key.' },
   { slug: 'tui', title: 'TUI', src: 'tui.md', pathway: 'builders', canonicalPath: 'build/tui', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly in the terminal: browse tools, edit inputs, save projects and export files from the keyboard, with the same engine as the app.' },
   { slug: 'mcp', title: 'MCP Server', src: 'mcp.md', pathway: 'builders', canonicalPath: 'build/mcp', contentLicense: 'CC-BY-SA-4.0', description: 'Connect an AI assistant to Lolly over MCP: choose an endpoint, connect a client, then render, check and rebuild decks with the tools.' },
+  { slug: 'mental-model-and-gotchas', title: 'Mental Model and Common Gotchas', src: 'mental-model-and-gotchas.md', pathway: 'builders', canonicalPath: 'build/mental-model-and-gotchas', contentLicense: 'CC-BY-SA-4.0', description: 'Understand .lolly archives vs. design systems, --input.text= CLI flag scoping, device-wide Assets visibility, SKILL.md coverage, and empty telemetry dashboards.' },
   { slug: 'open-document-agents', title: 'Agents in an open document', src: 'open-document-agents.md', pathway: 'builders', canonicalPath: 'build/open-document-agents', contentLicense: 'CC-BY-SA-4.0', description: 'Let an AI agent join a document you have open, by invitation, the desktop app, a pairing code or browser site tools, and stay in charge.' },
   { slug: 'extension', title: 'Browser extension', src: 'extension.md', pathway: 'creators', canonicalPath: 'create/extension', contentLicense: 'CC-BY-SA-4.0', description: 'Screenshot web pages and read a site for Lolly Design System Setup from the Lolly web app in a Chromium-based browser, approving every request in the extension.' },
   { slug: 'contributing-setup', title: 'Get the source', src: 'contributing-setup.md', pathway: 'builders', canonicalPath: 'build/contributing-setup', contentLicense: 'CC-BY-SA-4.0', description: 'Clone Lolly, install what it needs and open the web app from source: the setup script, a full or partial clone and how to fix a failed setup.' },
@@ -463,6 +477,7 @@ const pages: Page[] = [
   { slug: 'work-account-lifecycle', title: 'Account data controls', src: 'work/account-lifecycle.md', pathway: 'managers', canonicalPath: 'manage/account-data-controls', contentLicense: 'MPL-2.0', description: 'Owner metadata exports, scoped offboarding, documented limits and review of shared content.' },
   { slug: 'work-invitations', title: 'Invite people and handle requests', src: 'work/invitations.md', pathway: 'managers', canonicalPath: 'manage/invite-people', contentLicense: 'MPL-2.0', description: 'Invite people to the workspace or a project, send invite links, set passwords from a link, and answer requests to join and for access.' },
   { slug: 'work-run-a-partner-programme', title: 'Run a partner programme', src: 'work/run-a-partner-programme.md', pathway: 'managers', canonicalPath: 'manage/run-a-partner-programme', contentLicense: 'MPL-2.0', description: 'For partner teams: what partners get and see, how a programme fits together and where to start, with a guide for each subject.' },
+  { slug: 'partner-portals-mcp', title: 'Co-Branded Partner Portals and Partner MCP Tokens', src: 'partner-portals-mcp.md', pathway: 'managers', canonicalPath: 'manage/partner-portals-mcp', contentLicense: 'CC-BY-SA-4.0', description: 'Compare standalone co-branding with Lolly Work partner programmes and scoped lwt_... MCP service tokens, limits, resources, and revocation rules.' },
   { slug: 'work-partner-co-branding', title: 'Co-branding and partner kits', src: 'work/partner-co-branding.md', pathway: 'managers', canonicalPath: 'manage/partner-co-branding', contentLicense: 'MPL-2.0', description: 'Give each partner company its details, logos for light and dark surfaces and a partner kit, and what a co-branded file records.' },
   { slug: 'work-partner-templates', title: 'Partner templates', src: 'work/partner-templates.md', pathway: 'managers', canonicalPath: 'manage/partner-templates', contentLicense: 'MPL-2.0', description: 'Publish ready pieces to a partner programme, fill inputs from each company\'s details, and bring out new versions or retire a template.' },
   { slug: 'work-partner-approvals', title: 'Partner approvals', src: 'work/partner-approvals.md', pathway: 'managers', canonicalPath: 'manage/partner-approvals', contentLicense: 'MPL-2.0', description: 'The reviews a team can turn on, off by default: contact edits, partner kit changes, requests from partners\' agents and one approval for a template\'s variants.' },
@@ -809,11 +824,15 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'compare-converters', label: 'Lolly and online file converters' },
       { slug: 'compare-penpot', label: 'Lolly and Penpot' },
       { slug: 'compare-brand-portals', label: 'Lolly and brand portals' },
+      { slug: 'compare-ai-design-mcps', label: 'AI Design MCPs Compared' },
       { slug: 'dam-production', label: 'Create on-brand content from approved DAM assets' },
       { slug: 'sales', label: 'Lolly for sales teams' },
       { slug: 'press', label: 'Lolly for the newsroom' },
       { slug: 'marketing', label: 'Lolly for marketing teams' },
       { slug: 'legal', label: 'Lolly for legal teams' },
+    ] },
+    { label: 'Also in other sections', items: [
+      { slug: 'partner-portals-mcp', label: 'Co-Branded Partner Portals and Partner MCP Tokens' },
     ] },
   ] },
   builders: { title: 'Automate', groups: [
@@ -836,6 +855,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'agents-make-tools', label: 'Agents make tools' },
       { slug: 'tool-skills', label: 'Tool skills' },
       { slug: 'mcp', label: 'MCP Server' },
+      { slug: 'mental-model-and-gotchas', label: 'Mental Model and Common Gotchas' },
       { slug: 'open-document-agents', label: 'Agents in an open document' },
       { slug: 'work-document-agents', label: 'Invite an agent' },
       { slug: 'work-automation-api', label: 'Automate with the Lolly Work API' },
@@ -889,6 +909,8 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
     { label: 'Also in other sections', items: [
       { slug: 'content-factory', label: 'Content Matrix and Campaign Factory' },
       { slug: 'collaborating-with-agents', label: 'Collaborating with agents' },
+      { slug: 'compare-ai-design-mcps', label: 'AI Design MCPs Compared' },
+      { slug: 'partner-portals-mcp', label: 'Co-Branded Partner Portals and Partner MCP Tokens' },
       { slug: 'work-renders', label: 'Render jobs and batches' },
     ] },
   ] },
@@ -935,6 +957,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
     ] },
     { label: 'Partners', items: [
       { slug: 'work-run-a-partner-programme', label: 'Run a partner programme' },
+      { slug: 'partner-portals-mcp', label: 'Co-Branded Partner Portals and Partner MCP Tokens' },
       { slug: 'work-partner-co-branding', label: 'Co-branding and partner kits' },
       { slug: 'work-partner-templates', label: 'Partner templates' },
       { slug: 'work-partner-approvals', label: 'Partner approvals' },
@@ -2400,7 +2423,7 @@ function tenetSamples(lang: Lang): string {
       <div class="tn-sample-stage">${media}</div>
       <figcaption class="tn-sample-actions">
         <a href="${esc(edit)}">${esc(t('Edit in Design'))}</a>
-        <a class="tn-credential" href="/#/verify?src=${encodeURIComponent(file)}&check=1" aria-label="${esc(t('Content Credentials'))}: ${s.format.toUpperCase()}">${docIcon('imprint')}</a>
+        <a class="tn-credential" data-nosnippet href="/#/verify?src=${encodeURIComponent(file)}&check=1" aria-label="${esc(t('Content Credentials'))}: ${s.format.toUpperCase()}">${docIcon('imprint')}</a>
         <a href="${file}" download aria-label="${esc(t('Download'))} ${s.format.toUpperCase()}">${s.format.toUpperCase()} ${docIcon('download')}</a>
       </figcaption>
     </figure>`;
@@ -2416,7 +2439,7 @@ function tenetIllustration(id: string, cls: string, width: number, height: numbe
   const verify = `/#/verify?src=${encodeURIComponent(art.src)}&check=1`;
   return `<div class="tn-art tn-art--${cls}" data-art="${esc(art.src)}">
     <img src="${esc(art.src)}" width="${width}" height="${height}" alt="" aria-hidden="true">
-    <span class="tn-art-credentials">
+    <span class="tn-art-credentials" data-nosnippet>
       <a class="tn-credential" href="${verify}" aria-label="${esc(t('Content Credentials'))}: ${esc(facts.generator ?? 'Lolly Design')}">${docIcon('imprint')}<span>${esc(t('Content Credentials'))}</span></a>
       <a class="tn-art-download" href="${esc(art.src)}" download aria-label="${esc(t('Get the signed file'))}">${docIcon('download')}</a>
     </span>
@@ -3205,21 +3228,39 @@ ${coversScript()}`;
 // register descriptions stay English (the register says so, and the formats
 // dialog already renders them English-only).
 
-/** A JSON-LD SoftwareApplication block for a generated page (offers price 0, MPL-2.0). */
-function sideDoorJsonLd(opts: { name: string; description: string; url: string; featureList: string[] }): string {
-  const data = {
-    '@context': 'https://schema.org',
+/** Shared Schema.org Organization block disambiguating Lolly Tools across its official properties. */
+function organizationLd(): Record<string, unknown> {
+  return {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: 'Lolly Tools',
+    url: SITE_URL,
+    logo: OG_LOGO,
+    sameAs: [...SAME_AS_URLS],
+  };
+}
+
+/** A JSON-LD graph pairing Organization and SoftwareApplication (offers price 0, MPL-2.0). */
+function sideDoorJsonLd(opts: { name: string; description: string; url: string; featureList?: string[] }): string {
+  const app: Record<string, unknown> = {
     '@type': 'SoftwareApplication',
+    '@id': `${SITE_URL}/#software`,
     name: 'Lolly',
-    sameAs: ['https://github.com/lolly-tools/lolly'],
+    alternateName: 'Lolly Tools',
+    sameAs: [...SAME_AS_URLS],
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
     description: opts.description,
     url: opts.url,
-    featureList: opts.featureList,
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
-    license: 'https://www.mozilla.org/en-US/MPL/2.0/',
+    license: CODE_LICENSE_URL,
     isAccessibleForFree: true,
+    publisher: { '@id': `${SITE_URL}/#organization` },
+  };
+  if (opts.featureList?.length) app.featureList = opts.featureList;
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [organizationLd(), app],
   };
   // Escape the closing-tag opener so the JSON can never break out of the script.
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
@@ -3490,6 +3531,7 @@ function renderMusicGenrePage(copy: GenreCopy, group: GenreCategory, lang: Lang)
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
+      organizationLd(),
       musicAppLd(),
       faqLd([...own, ...shared]),
       {
@@ -3574,6 +3616,7 @@ function renderMusicHubPage(md: string, lang: Lang): string {
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
+      organizationLd(),
       musicAppLd(),
       ...(qs.length ? [faqLd(qs)] : []),
       {
@@ -6150,16 +6193,16 @@ const FOOTER_SECTIONS: SitemapSection[] = [
   { hub: 'creators', label: 'Collaborate and export', slugs: ['formats', 'fallback-fonts', 'integrations', 'collaborate', 'collaborating-with-agents', 'project-asset-transfers', 'exporting'] },
   { hub: 'creators', label: 'Motion and presenting', slugs: ['hdr-editing', 'sequence-editor', 'presenting', 'casting', 'interactive-pages', 'agenda', 'animating'] },
   { hub: 'creators', label: 'Music', slugs: ['background-music', 'music-generator', 'generated-music'] },
-  { hub: 'creators', label: 'Team playbooks and comparisons', slugs: ['positioning', 'compare', 'compare-canva', 'compare-adobe', 'compare-figma', 'compare-render-apis', 'compare-converters', 'compare-penpot', 'compare-brand-portals', 'dam-production', 'sales', 'press', 'marketing', 'legal'] },
+  { hub: 'creators', label: 'Team playbooks and comparisons', slugs: ['positioning', 'compare', 'compare-canva', 'compare-adobe', 'compare-figma', 'compare-render-apis', 'compare-converters', 'compare-penpot', 'compare-brand-portals', 'compare-ai-design-mcps', 'dam-production', 'sales', 'press', 'marketing', 'legal'] },
   { hub: 'builders', label: 'Architecture and contracts', slugs: ['design-tool-contract', 'text-composition-engine', 'colour-engine', 'overview', 'document-model', 'constraints', 'determinism', 'reproducibility', 'host-api', 'data-transfer'] },
-  { hub: 'builders', label: 'Agents, APIs and integrations', slugs: ['ai-agents', 'learning-integration', 'agents-make-tools', 'tool-skills', 'mcp', 'open-document-agents', 'work-document-agents', 'work-automation-api', 'work-api', 'work-resumable-uploads'] },
+  { hub: 'builders', label: 'Agents, APIs and integrations', slugs: ['ai-agents', 'learning-integration', 'agents-make-tools', 'tool-skills', 'mcp', 'mental-model-and-gotchas', 'open-document-agents', 'work-document-agents', 'work-automation-api', 'work-api', 'work-resumable-uploads'] },
   { hub: 'builders', label: 'Author tools and design systems', slugs: ['design-tokens', 'token-workflows', 'brand-pack', 'brand-skills', 'visual-intent', 'authoring-tools', 'tool-manifest', 'tool-inputs', 'tool-structured-inputs', 'tool-files', 'tool-rendering', 'tool-starters', 'tool-hooks', 'tool-composition', 'tool-publishing', 'authoring-assets'] },
   { hub: 'builders', label: 'URL and CLI automation', slugs: ['url-mode', 'url-inputs', 'url-parameters', 'url-export', 'url-app-links', 'cli', 'cli-rendering', 'cli-files', 'cli-decks', 'production-checks', 'cli-automation', 'cli-reference', 'cli-signing', 'tui', 'work-cli'] },
   { hub: 'builders', label: 'Build and contribute to the apps', slugs: ['contributing-setup', 'build-guide', 'build-terminal', 'build-desktop', 'build-mobile', 'build-obs', 'ios-build'] },
   { hub: 'managers', label: 'Shared assets and provider connections', slugs: ['use-with-dam', 'dam-partners', 'dam-transition', 'work-design-system-administration', 'work-catalog', 'work-file-preview', 'work-offboarding', 'work-provider-guides', 'work-provider-webdav', 'work-provider-s3', 'work-provider-git', 'work-provider-brandfolder', 'work-provider-optimizely-cmp', 'work-provider-imagerelay', 'work-provider-canto', 'work-provider-acquia-dam', 'work-provider-intelligencebank', 'work-provider-cloudinary', 'work-provider-orange-logic', 'work-provider-penpot', 'work-provider-dropbox', 'work-provider-gdrive', 'work-provider-o365', 'work-provider-tenant-check'] },
   { hub: 'managers', label: 'Administration, policy and approvals', slugs: ['configuration', 'adoption-governance', 'work-governance', 'work-approvals', 'work-ai-policy'] },
   { hub: 'managers', label: 'People and access', slugs: ['work-identity', 'work-account-lifecycle', 'work-invitations', 'work-permissions'] },
-  { hub: 'managers', label: 'Partners', slugs: ['work-run-a-partner-programme', 'work-partner-co-branding', 'work-partner-templates', 'work-partner-approvals', 'work-partner-shared-assets', 'work-partner-agents', 'work-partner-people', 'work-partner-programmes'] },
+  { hub: 'managers', label: 'Partners', slugs: ['work-run-a-partner-programme', 'partner-portals-mcp', 'work-partner-co-branding', 'work-partner-templates', 'work-partner-approvals', 'work-partner-shared-assets', 'work-partner-agents', 'work-partner-people', 'work-partner-programmes'] },
   { hub: 'managers', label: 'Jobs, sharing and delivery', slugs: ['work-sharing', 'work-team-projects', 'work-move-from-render-api', 'work-renders', 'work-delivery', 'work-project-portability'] },
   { hub: 'operators', label: 'Hosting and installation', slugs: ['build-kubernetes', 'work-platform-deployment', 'deployment', 'sovereign-production', 'work-self-host', 'work-overview', 'work-install', 'work-ready-made-package', 'work-official-installations', 'work-deployment', 'work-cloud-deployment', 'work-edge-cdn', 'work-aws-compatible', 'work-wasm-deployment', 'work-kubewarden', 'work-admission-policy'] },
   { hub: 'operators', label: 'Instance configuration, SSO and signing', slugs: ['connector-origins', 'work-enterprise-identity', 'work-identity-providers', 'work-customer-setup', 'work-configuration', 'work-c2pa'] },
@@ -6349,6 +6392,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'compare-converters': 'checklist',
   'compare-penpot': 'checklist',
   'compare-brand-portals': 'checklist',
+  'compare-ai-design-mcps': 'checklist',
   'dam-production': 'layers',
   'overview': 'layers',
   'design-tokens': 'hash',
@@ -6390,6 +6434,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'cli-signing': 'seal',
   'tui': 'monitor',
   'mcp': 'server',
+  'mental-model-and-gotchas': 'checklist',
   'open-document-agents': 'sparkle',
   'extension': 'globe',
   'contributing-setup': 'download',
@@ -6457,6 +6502,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'work-account-lifecycle': 'document',
   'work-invitations': 'usercheck',
   'work-run-a-partner-programme': 'usercheck',
+  'partner-portals-mcp': 'people',
   'work-partner-co-branding': 'palette',
   'work-partner-templates': 'document',
   'work-partner-approvals': 'checklist',
@@ -7030,7 +7076,16 @@ ${mast ? mast.band : pathwaysBand('')}
   ${contents.rail}
 </div>`;
 
-  const pageTitle  = production ? `Lolly Tools | ${t('Design')} · ${production.compare}` : isLanding ? LANDING_TITLE : `${t(page.title)} - Lolly`;
+  const pageTitle  = production ? `Lolly Tools | ${t('Design')} · ${production.compare} - Open-Source Brand Engine & MCP Server` : isLanding ? LANDING_TITLE : `${t(page.title)} - ${TITLE_BRAND}`;
+  const pageFaqQs = FAQ_JSONLD_SLUGS.has(page.slug) ? hubQuestions(md) : [];
+  const pageJsonLd = production
+    ? sideDoorJsonLd({ name: 'Lolly', description, url: SITE_URL, featureList: [production.title, production.plan, 'MCP'] })
+    : (!page.generated && page.slug !== MUSIC_HUB)
+      ? sideDoorJsonLd({ name: 'Lolly Tools', description, url: `${SITE_URL}${localeHref(lang, page.slug)}` })
+      : '';
+  const faqJsonLd = pageFaqQs.length
+    ? jsonLd({ '@context': 'https://schema.org', ...faqLd(pageFaqQs) })
+    : '';
   const localeUrl  = `${SITE_URL}${localeHref(lang, page.slug)}`;
   const shareUrl   = `${PREVIEW_URL}${localeHref(lang, page.slug)}`;
   const alternates = LANGS.map(l =>
@@ -7083,7 +7138,8 @@ ${alternates}${seal}
 ${DOCS_INIT_TAG}
 ${DOCS_CSS_LINK}${isLanding || page.immersive ? `\n${DOCS_LANDING_CSS_LINK}` : ''}
 ${isForm || page.slug === 'tenets' ? `<link rel="stylesheet" href="/info/${FORM_CSS_FILE}">` : ''}
-${production ? sideDoorJsonLd({ name: 'Lolly', description, url: SITE_URL, featureList: [production.title, production.plan, 'MCP'] }) : ''}
+${pageJsonLd}
+${faqJsonLd}
 ${isForm ? `<script defer src="/info/${FORM_JS_FILE}"></script>` : ''}
 ${NOSCRIPT_NAV}
 </head>
@@ -7138,7 +7194,7 @@ function buildLlmsTxt(mdBySlug: Map<string, string>): string {
       .map((p) => `- [${p.title}](${SITE_URL}/info/${pathSlug(p.slug)}.md): ${p.description ?? mdDescription(mdBySlug.get(p.slug)!)}`);
     return `## ${label}\n\n${lines.join('\n')}`;
   });
-  return `# Lolly
+  return `# Lolly & Lolly Work
 
 > ${SITE_DESCRIPTION}
 
@@ -7153,10 +7209,16 @@ ${DOCS_LICENSE_MD}
 
 Lolly Work guides retain MPL 2.0. Each Markdown twin states its content licence.
 
-The whole corpus in one file: ${SITE_URL}/llms-full.txt. The short guide for
-agents (entry points, URL grammar, how to get bytes): ${SITE_URL}/agents.md. The
-HTTP surface as OpenAPI 3.1: ${SITE_URL}/openapi.json. Discovery record:
-${SITE_URL}/.well-known/lolly.json
+Machine-readable specifications and schemas:
+- Whole docs corpus: ${SITE_URL}/llms-full.txt
+- Short agent guide: ${SITE_URL}/agents.md
+- Public HTTP API (OpenAPI 3.1): ${SITE_URL}/openapi.json
+- Lolly Work /api/v1 reference: ${SITE_URL}/info/build/work-api.md
+- Discovery record: ${SITE_URL}/.well-known/lolly.json
+- Format claims: ${SITE_URL}/info/capabilities.json
+- Helm values schema (values.schema.json): https://github.com/lolly-tools/lolly/blob/main/deploy/helm/values.schema.json
+- Sovereign profile values schema: https://github.com/lolly-tools/lolly/blob/main/deploy/helm/profiles/sovereign/values.schema.json
+- Policy and contract JSON Schemas: https://github.com/lolly-tools/lolly/tree/main/schemas
 
 Reading this as an agent? Lolly speaks MCP, so you can act, not just read:
 connect at ${SITE_URL}/api/mcp, open with no token (browser-free tier: vector,
@@ -7403,6 +7465,8 @@ async function build() {
     const searchRecords: SearchRecord[] = [];
     const guideHeadings = new Map<string, PageHeadings>();
     const guideTitles = new Map<string, string>();
+    let fallbackBodyCount = 0;
+    let untranslatedTitleCount = 0;
 
     for (const page of pages) {
       const srcPath = resolvePageSrc(page, lang);
@@ -7460,6 +7524,10 @@ async function build() {
       guideHeadings.set(pathSlug(page.slug), guideHeadingList(content));
       guideTitles.set(pathSlug(page.slug), t(page.title));
       console.log(`✓  ${localeHref(lang, page.slug)}`);
+      if (lang !== 'en' && !page.isLanding) {
+        if (srcPath === resolvePageSrc(page, 'en')) fallbackBodyCount++;
+        if (t(page.title) === page.title) untranslatedTitleCount++;
+      }
       if (lang === 'en') {
         sitemapUrls.push({ slug: page.slug, isLanding: page.isLanding });
         sealTargets.push({
@@ -7565,6 +7633,9 @@ async function build() {
     const guides = toolGuides(lang, guideHeadings, englishGuideHeadings, guideTitles);
     writeFileSync(resolve(localeOutDir, 'tool-guides.json'), JSON.stringify({ version: 1, tools: guides }), 'utf-8');
     console.log(`✓  ${lang === 'en' ? '' : `/${lang}`}/info/tool-guides.json (${Object.keys(guides).length} tools)`);
+    if (lang !== 'en' && (fallbackBodyCount || untranslatedTitleCount)) {
+      console.warn(`⚠  /${lang}/info locale audit: ${untranslatedTitleCount} untranslated <title>, ${fallbackBodyCount} English body fallback(s)`);
+    }
   }
   activeCatalog = {};
   activeLang = 'en';
@@ -7627,7 +7698,7 @@ async function build() {
   const urlEntries = sitemapUrls.map(({ slug }) => {
     const alternates = LANGS.map(l =>
       `      <xhtml:link rel="alternate" hreflang="${LANG_META[l].htmlLang}" href="${esc(`${SITE_URL}${localeHref(l, slug)}`)}"/>`,
-    ).join('\n');
+    ).join('\n') + `\n      <xhtml:link rel="alternate" hreflang="x-default" href="${esc(`${SITE_URL}${localeHref('en', slug)}`)}"/>`;
     return BUILT_LANGS.map(lang => `  <url>\n    <loc>${esc(`${SITE_URL}${localeHref(lang, slug)}`)}</loc>\n${alternates}\n  </url>`).join('\n');
   }).join('\n');
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urlEntries}\n</urlset>\n`;
