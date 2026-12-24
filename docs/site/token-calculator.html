@@ -1,0 +1,308 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Burn vs. Lolly MCP Calculator</title>
+  <link rel="stylesheet" href="./token-calculator.css">
+</head>
+<body style="margin:0;padding:24px 14px;background:transparent;">
+  <!-- Embeddable component root: copy this <section> into /info/ or lolly.tools and include token-calculator.{css,js}. -->
+  <section class="ltc" data-ltc aria-labelledby="ltc-heading">
+    <header class="ltc-header">
+      <div>
+        <span class="ltc-kicker">Interactive estimator</span>
+        <h1 class="ltc-title" id="ltc-heading">Token Burn vs. Lolly MCP</h1>
+        <p class="ltc-subtitle">
+          Compare raw LLM code generation (repeated SVG or OOXML per asset plus retries) against a typed Lolly MCP or Batch workflow where assets above #1 add zero model tokens.
+        </p>
+      </div>
+      <span class="ltc-badge">Defaults: benchmarks/mcp-tokens.json (lolly-regex-v1)</span>
+    </header>
+
+    <div class="ltc-layout">
+      <div class="ltc-controls">
+        <div class="ltc-panel">
+          <h2>Scenario inputs</h2>
+
+          <div class="ltc-group">
+            <div class="ltc-label">
+              <span>Asset type</span>
+              <span class="ltc-hint">Measured repo presets</span>
+            </div>
+            <div class="ltc-chips" role="radiogroup" aria-label="Asset type">
+              <label class="ltc-chip">
+                <input type="radio" name="assetType" value="pptx">
+                <span>12-slide PPTX deck</span>
+              </label>
+              <label class="ltc-chip">
+                <input type="radio" name="assetType" value="chart">
+                <span>Multi-series chart</span>
+              </label>
+              <label class="ltc-chip">
+                <input type="radio" name="assetType" value="social" checked>
+                <span>Social card batch</span>
+              </label>
+            </div>
+            <p class="ltc-note" data-out="profileNote"></p>
+          </div>
+
+          <div class="ltc-group">
+            <div class="ltc-label">
+              <label for="ltc-batch-size">Batch size</label>
+              <span class="ltc-hint">Number of finished assets</span>
+            </div>
+            <div class="ltc-chips" role="radiogroup" aria-label="Quick batch sizes">
+              <label class="ltc-chip"><input type="radio" name="batchPreset" value="1"><span>1</span></label>
+              <label class="ltc-chip"><input type="radio" name="batchPreset" value="25"><span>25</span></label>
+              <label class="ltc-chip"><input type="radio" name="batchPreset" value="100" checked><span>100</span></label>
+              <label class="ltc-chip"><input type="radio" name="batchPreset" value="500"><span>500</span></label>
+            </div>
+            <div class="ltc-batch-row">
+              <input type="range" name="batchRange" min="1" max="500" step="1" value="100" aria-label="Batch size slider">
+              <input id="ltc-batch-size" type="number" name="batchSize" min="1" max="10000" step="1" value="100" aria-label="Exact batch size">
+            </div>
+          </div>
+
+          <div class="ltc-group">
+            <div class="ltc-label">
+              <span>Baseline raw LLM generation (per asset)</span>
+              <span class="ltc-hint">Editable estimates</span>
+            </div>
+            <div class="ltc-grid-2">
+              <label class="ltc-field">
+                <strong>Output tokens / asset</strong>
+                <input type="number" name="baselineOutputPerAsset" min="0" step="10" value="610">
+              </label>
+              <label class="ltc-field">
+                <strong>Prompt input / asset</strong>
+                <input type="number" name="baselineInputPerAsset" min="0" step="50" value="700">
+              </label>
+              <label class="ltc-field">
+                <strong>Average retry turns</strong>
+                <input type="number" name="retryTurns" min="0" max="10" step="0.1" value="0.5">
+              </label>
+            </div>
+          </div>
+
+          <div class="ltc-group">
+            <div class="ltc-label">
+              <span>Lolly SKILL.md + MCP call footprint</span>
+              <span class="ltc-hint">One-time setup vs #2..N</span>
+            </div>
+            <div class="ltc-grid-2">
+              <label class="ltc-field">
+                <strong>Setup tokens (SKILL + schema)</strong>
+                <input type="number" name="lollySetupTokens" min="0" step="100" value="12784">
+              </label>
+              <label class="ltc-field">
+                <strong>Asset #1 call output</strong>
+                <input type="number" name="lollyFirstAssetOutput" min="0" step="10" value="102">
+              </label>
+              <label class="ltc-field">
+                <strong>Asset #1 call input</strong>
+                <input type="number" name="lollyFirstAssetInput" min="0" step="10" value="400">
+              </label>
+              <label class="ltc-field">
+                <strong>Extra asset #2..N output</strong>
+                <input type="number" name="lollyExtraAssetOutput" min="0" step="10" value="0">
+              </label>
+            </div>
+            <input type="hidden" name="lollyExtraAssetInput" value="0">
+            <label class="ltc-toggle">
+              <input type="checkbox" name="includeFullToolsList">
+              <span>Include full un-scoped MCP <code>tools/list</code> (30 tools, 76,054 tokens)</span>
+            </label>
+            <label class="ltc-toggle">
+              <input type="checkbox" name="usePromptCache" checked>
+              <span>Apply prompt-cache read discount (90% off setup billing)</span>
+            </label>
+          </div>
+
+          <div class="ltc-group">
+            <div class="ltc-label">
+              <label for="ltc-pricing">Model pricing preset (USD / 1M tokens)</label>
+              <span class="ltc-hint">Illustrative, editable</span>
+            </div>
+            <select id="ltc-pricing" name="pricingPreset">
+              <option value="balanced" selected>Balanced tier ($3.00 in / $15.00 out)</option>
+              <option value="flagship">Flagship tier ($15.00 in / $75.00 out)</option>
+              <option value="fast">Fast / small tier ($0.25 in / $2.00 out)</option>
+              <option value="local">Local model ($0.00 in / $0.00 out)</option>
+              <option value="custom">Custom rates</option>
+            </select>
+            <div class="ltc-grid-2" style="margin-top:8px;">
+              <label class="ltc-field">
+                <strong>Input $/1M tokens</strong>
+                <input type="number" name="inputPricePerMillion" min="0" step="0.05" value="3">
+              </label>
+              <label class="ltc-field">
+                <strong>Output $/1M tokens</strong>
+                <input type="number" name="outputPricePerMillion" min="0" step="0.05" value="15">
+              </label>
+            </div>
+            <div class="ltc-actions">
+              <button type="button" class="ltc-btn" data-action="reset">Reset benchmark defaults</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ltc-outputs" aria-live="polite">
+        <div class="ltc-panel">
+          <h2>Live comparison</h2>
+          <div class="ltc-kpis">
+            <div class="ltc-kpi">
+              <div class="ltc-kpi-label">API cost delta</div>
+              <div class="ltc-kpi-value is-saving" data-out="costSaved">$0.00</div>
+              <div class="ltc-kpi-note" data-out="costSavingsPct"></div>
+            </div>
+            <div class="ltc-kpi">
+              <div class="ltc-kpi-label">Total token delta</div>
+              <div class="ltc-kpi-value is-saving" data-out="tokensSaved">0</div>
+              <div class="ltc-kpi-note" data-out="tokenSavingsPct"></div>
+            </div>
+            <div class="ltc-kpi">
+              <div class="ltc-kpi-label">Break-even</div>
+              <div class="ltc-kpi-value" data-out="breakEven">Asset #1</div>
+              <div class="ltc-kpi-note" data-out="breakEvenNote"></div>
+            </div>
+          </div>
+
+          <div class="ltc-bars">
+            <div>
+              <div class="ltc-bar-head">
+                <strong>Baseline raw generation</strong>
+                <span data-out="barBaseline"></span>
+              </div>
+              <div class="ltc-bar-track"><div class="ltc-bar-fill is-baseline" data-bar="baseline"></div></div>
+            </div>
+            <div>
+              <div class="ltc-bar-head">
+                <strong>Lolly MCP / Batch</strong>
+                <span data-out="barLolly"></span>
+              </div>
+              <div class="ltc-bar-track"><div class="ltc-bar-fill is-lolly" data-bar="lolly"></div></div>
+            </div>
+          </div>
+
+          <div class="ltc-table-wrap">
+            <table class="ltc-table">
+              <thead>
+                <tr>
+                  <th scope="col">Metric</th>
+                  <th scope="col" class="num">Baseline raw</th>
+                  <th scope="col" class="num">Lolly MCP / Batch</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Input tokens</th>
+                  <td class="num" data-out="baseInput">0</td>
+                  <td class="num" data-out="lollyInput">0</td>
+                </tr>
+                <tr>
+                  <th scope="row">Output tokens</th>
+                  <td class="num" data-out="baseOutput">0</td>
+                  <td class="num" data-out="lollyOutput">0</td>
+                </tr>
+                <tr>
+                  <th scope="row">Total tokens</th>
+                  <td class="num" data-out="baseTotal">0</td>
+                  <td class="num" data-out="lollyTotal">0</td>
+                </tr>
+                <tr>
+                  <th scope="row">Estimated API cost</th>
+                  <td class="num" data-out="baseCost">$0.00</td>
+                  <td class="num" data-out="lollyCost">$0.00</td>
+                </tr>
+                <tr>
+                  <th scope="row">Cost per asset</th>
+                  <td class="num" data-out="baseUnit">$0.00</td>
+                  <td class="num" data-out="lollyUnit">$0.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ltc-panel">
+          <h3>Zero-token batch amortization above asset #1</h3>
+          <div class="ltc-table-wrap">
+            <table class="ltc-table">
+              <thead>
+                <tr>
+                  <th scope="col">Phase</th>
+                  <th scope="col" class="num">Input</th>
+                  <th scope="col" class="num">Output</th>
+                  <th scope="col" class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Asset #1 (setup + first call)</th>
+                  <td class="num" data-out="amort1Input">0</td>
+                  <td class="num" data-out="amort1Output">0</td>
+                  <td class="num" data-out="amort1Total">0</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-out="amortExtraLabel">Assets #2 to #N</th>
+                  <td class="num" data-out="amortExtraInput">0</td>
+                  <td class="num" data-out="amortExtraOutput">0</td>
+                  <td class="num" data-out="amortExtraTotal">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <svg class="ltc-chart" data-chart role="img" aria-label="Cumulative token curve comparing linear baseline growth with flat Lolly batch amortization"></svg>
+          <div class="ltc-chart-legend">
+            <span><i class="ltc-dot is-baseline" aria-hidden="true"></i>Baseline raw (linear + retries)</span>
+            <span><i class="ltc-dot is-lolly" aria-hidden="true"></i>Lolly MCP / Batch (flat above #1)</span>
+          </div>
+          <p class="ltc-note" data-out="amortSummary"></p>
+        </div>
+
+        <div class="ltc-panel">
+          <h3>Brand and contrast defect handling</h3>
+          <div class="ltc-table-wrap">
+            <table class="ltc-table">
+              <thead>
+                <tr>
+                  <th scope="col">Workflow</th>
+                  <th scope="col">How defects are caught and fixed</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Baseline raw</th>
+                  <td data-out="defectBaseline"></td>
+                </tr>
+                <tr>
+                  <th scope="row">Lolly MCP / Batch</th>
+                  <td data-out="defectLolly"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="ltc-note">
+            Design tokens govern colours and themes (see <code>docs/token-workflows.md</code>); this tool tracks AI model tokens only. Re-run <code>node scripts/benchmark-mcp-tokens.ts</code> to verify default counts against the repository.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <details class="ltc-details">
+      <summary>Embed snippet and integration notes</summary>
+      <p class="ltc-note">
+        Include the stylesheet, copy the <code>&lt;section class="ltc" data-ltc&gt;</code> block, and load <code>token-calculator.js</code> as an ES module. Zero external dependencies or build steps are required. Styles inherit Lolly docs theme tokens automatically and adapt to light and dark modes.
+      </p>
+      <pre class="ltc-code">&lt;link rel="stylesheet" href="/info/token-calculator.css"&gt;
+&lt;!-- Paste &lt;section class="ltc" data-ltc&gt;...&lt;/section&gt; from docs/site/token-calculator.html --&gt;
+&lt;script type="module" src="/info/token-calculator.js"&gt;&lt;/script&gt;</pre>
+    </details>
+  </section>
+
+  <script type="module" src="./token-calculator.js"></script>
+</body>
+</html>
