@@ -30,7 +30,8 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
 - **A governed library.** Your design system, assets members submit with optional review,
   your own metadata fields, collections, versions, expiry and holds, plus 15 kinds of DAM and
   storage source. See [Catalog and content](catalog.md).
-- **Rules for tools and first use.** Lock, restrict or hide a tool's inputs per group. Configure
+- **Rules for tools and first use.** Lock, restrict or hide a tool's inputs per group, and choose the
+  values a tool starts from for each group. Configure
   the first-use experience for connected apps: featured tools and utilities, starting or locked
   theme and browse view, and a welcome notice. Govern feature flags and managed AI, and keep the
   policy as one document. See [Policy and governance](governance.md).
@@ -141,8 +142,6 @@ server MP4 and WebM rendering with video Content Credentials.
 
 - **Communication kinds on published templates.** A design system can declare its communication kinds and check house rules locally; per-kind governance switches, staff-group template publishing and template receipts for kinds are not built on Lolly Work yet.
 - **Per-token quotas for staff tokens.** A partner agent's token has its own limits and usage counts. Other service tokens share the automation routes' per-address rate limit, with no per-token quota or usage account yet.
-- **Editable defaults.** An overlay stores `defaults` but does not apply them. Clients,
-  collaboration, automation and server renders still need one agreed precedence.
 - **One overlay key.** `enforce.c2pa` is declared, and the write paths refuse that key.
 - **Ending one chosen session.** An admin can end all of a person's sessions, not one of
   them. See [Sign-in and sessions](identity.md#offboarding-disable-and-revocation).
