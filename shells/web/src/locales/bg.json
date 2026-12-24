@@ -11898,5 +11898,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Груповото редактиране работи с {min}–{max} запазени сесии - избрани са {count}. В Проекти изберете сесиите (Cmd/Ctrl-клик) и посочете „Редактиране заедно“.",
   "Additional options": "Допълнителни опции",
   "Turned off in Additional options: {names}": "Изключено в Допълнителни опции: {names}",
-  "your additional options": "твоите допълнителни опции"
+  "your additional options": "твоите допълнителни опции",
+  "Only in this tab": "Само в този раздел",
+  "Use {name} in this tab": "Използване на {name} в този раздел",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Тази дизайн система идва от инстанция на Lolly Work, затова може да се използва само във всички раздели."
 }

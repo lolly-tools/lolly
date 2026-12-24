@@ -364,6 +364,8 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
   // which is the half-rebrand the notice is warning about.
   const madeWithOnDevice =
     madeWith && dsRegistry ? await dsRegistry.get(madeWith.id).catch(() => null) : null; tview.madeWithOnDevice = madeWithOnDevice;
+  // Its own tab can hold it, beside another tab on another brand, unless it comes with a connection.
+  const canUseInTab = !!madeWithOnDevice && await import('../../lib/design-system/switch.ts').then(({ tabMayUse }) => tabMayUse(tview.host.designSystems as Parameters<typeof tabMayUse>[0], madeWith!.id)).catch(() => false);
   const madeWithNotice = madeWith
     ? `
     <div class="tool-notice" role="status" id="made-with-notice">
@@ -382,6 +384,7 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
                 { name: escapeText(madeWith.label) }
               )
       }
+        ${madeWithOnDevice && canUseInTab ? ` <button type="button" class="tool-notice-link" id="made-with-tab">${t('Use {name} in this tab', { name: escapeText(madeWith.label) })}</button>` : ''}
         ${madeWithOnDevice ? ` <button type="button" class="tool-notice-link" id="made-with-switch">${t('Switch to {name}', { name: escapeText(madeWith.label) })}</button>` : ''}</span>
       ${closeButtonHtml({ size: 'sm', inherit: true, className: 'tool-notice-close', label: t('Dismiss this message'), attrs: { id: 'made-with-dismiss' } })}
     </div>`
@@ -805,7 +808,7 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
   viewEl
     .querySelector('#made-with-dismiss')
     ?.addEventListener('click', () => viewEl.querySelector('#made-with-notice')?.remove());
-  viewEl.querySelector('#made-with-switch')?.addEventListener('click', async () => {
+  const useMadeWith = async (tab: boolean): Promise<void> => {
     if (!madeWith) return;
     const { switchDesignSystem } = await import('../../lib/design-system/switch.ts');
     // The person asked for this session under its own design system: switch, then
@@ -814,10 +817,12 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
     await switchDesignSystem(
       tview.host as unknown as Parameters<typeof switchDesignSystem>[0],
       madeWith.id,
-      { noRemount: true }
+      { noRemount: true, tab }
     );
     window.dispatchEvent(new Event('lolly:remount'));
-  });
+  };
+  viewEl.querySelector('#made-with-tab')?.addEventListener('click', () => { void useMadeWith(true); });
+  viewEl.querySelector('#made-with-switch')?.addEventListener('click', () => { void useMadeWith(false); });
 }
 
 export function wireStageZoom(tview: ToolViewCtx): void {

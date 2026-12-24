@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Atomic local adoption of reviewed material, with compare-and-swap and recovery. */
+import { setTabDesignSystem, tabDesignSystem, tabOr } from '../lib/design-system/tab-system.ts';
 import { restoreAssetRecord, storeAssetRecord } from './user-asset-storage.ts';
 import { DEFAULT_DESIGN_SYSTEM_ID, SHIPPED_DESIGN_SYSTEM_ID, designSystemHeadId, designSystemNamespace, isDesignSystemId } from '../../../../engine/src/design-system.ts';
 import { sha256Hex } from '../../../../engine/src/bytes.ts';
@@ -73,7 +74,7 @@ export function createBrandAdoptionAPI(db: AdoptionDb, changed: () => void, quot
 
   async function capture(opts: { system?: string; create?: DesignSystemRecord; label?: string } = {}): Promise<AdoptionSnapshot> {
     const tx = db.transaction(STORES, 'readonly');
-    const activeId = await tx.objectStore('profile').get(ACTIVE_DESIGN_SYSTEM_KEY) as string | undefined ?? SHIPPED_DESIGN_SYSTEM_ID;
+    const activeId = tabOr(await tx.objectStore('profile').get(ACTIVE_DESIGN_SYSTEM_KEY) as string | undefined) ?? SHIPPED_DESIGN_SYSTEM_ID;
     const active = await tx.objectStore(DESIGN_SYSTEMS_STORE).get(activeId) as DesignSystemRecord | undefined;
     const id = opts.create?.id ?? opts.system ?? (activeId === SHIPPED_DESIGN_SYSTEM_ID ? DEFAULT_DESIGN_SYSTEM_ID : activeId);
     const record = await tx.objectStore(DESIGN_SYSTEMS_STORE).get(id) as DesignSystemRecord | undefined;
@@ -142,6 +143,8 @@ export function createBrandAdoptionAPI(db: AdoptionDb, changed: () => void, quot
     const prepared = candidates.get(candidate);
     if (!prepared) throw new Error('This review expired. Open the source again.');
     const { before, record, head, assets } = prepared;
+    // An edit to the system only this tab uses leaves the device's own choice alone.
+    const tab = tabDesignSystem();
     const storedAssets = [];
     for (const asset of assets) storedAssets.push(await storeAssetRecord(db, asset));
     const storedHead = await storeAssetRecord(db, head);
@@ -152,7 +155,7 @@ export function createBrandAdoptionAPI(db: AdoptionDb, changed: () => void, quot
       const rows = tx.objectStore('user-assets');
       const systems = tx.objectStore(DESIGN_SYSTEMS_STORE);
       const profile = tx.objectStore('profile');
-      const active = await profile.get(ACTIVE_DESIGN_SYSTEM_KEY) as string | undefined ?? SHIPPED_DESIGN_SYSTEM_ID;
+      const active = tabOr(await profile.get(ACTIVE_DESIGN_SYSTEM_KEY) as string | undefined) ?? SHIPPED_DESIGN_SYSTEM_ID;
       const live = await rows.get(head.id) as Row | undefined;
       const current = await systems.get(record.id) as DesignSystemRecord | undefined;
       if (active !== before.activeId || !sameRecord(current, before.record) || live?.version !== before.head?.version || live?.checksum !== before.head?.checksum || Boolean(live) !== Boolean(before.head)) throw conflict();
@@ -170,8 +173,10 @@ export function createBrandAdoptionAPI(db: AdoptionDb, changed: () => void, quot
       if (opts.recovery !== false) await profile.put({ version: 1, before: storedBefore, after: record, headVersion: head.version! } satisfies Receipt, recoveryKey(record.id));
       await rows.put(storedHead);
       await systems.put(record);
-      if (opts.activate !== false) await profile.put(record.id, ACTIVE_DESIGN_SYSTEM_KEY);
+      if (opts.activate !== false && tab !== record.id) await profile.put(record.id, ACTIVE_DESIGN_SYSTEM_KEY);
       await tx.done;
+      // A new system is the device's, so this tab goes back to following the device.
+      if (opts.activate !== false && tab !== record.id) setTabDesignSystem(null);
     } catch (error) { try { tx.abort(); } catch { /* already aborted */ } await tx.done.catch(() => {}); throw error; }
     candidates.delete(candidate);
     changed();
@@ -182,7 +187,7 @@ export function createBrandAdoptionAPI(db: AdoptionDb, changed: () => void, quot
     const receipt = await tx.objectStore('profile').get(recoveryKey(id)) as Receipt | undefined;
     const current = await tx.objectStore(DESIGN_SYSTEMS_STORE).get(id) as DesignSystemRecord | undefined;
     const head = current && await tx.objectStore('user-assets').get(current.headId) as Row | undefined;
-    const active = await tx.objectStore('profile').get(ACTIVE_DESIGN_SYSTEM_KEY);
+    const active = tabOr(await tx.objectStore('profile').get(ACTIVE_DESIGN_SYSTEM_KEY));
     const prior = receipt && await tx.objectStore(DESIGN_SYSTEMS_STORE).get(receipt.before.activeId) as DesignSystemRecord | undefined;
     await tx.done;
     return receipt?.version === 1 && prior && active === id && !current?.locked && sameRecord(current, receipt.after) && head?.version === receipt.headVersion
@@ -197,7 +202,7 @@ export function createBrandAdoptionAPI(db: AdoptionDb, changed: () => void, quot
       const systems = tx.objectStore(DESIGN_SYSTEMS_STORE);
       const rows = tx.objectStore('user-assets');
       const receipt = await profile.get(recoveryKey(id)) as Receipt | undefined;
-      if (receipt?.version !== 1 || await profile.get(ACTIVE_DESIGN_SYSTEM_KEY) !== id) throw conflict();
+      if (receipt?.version !== 1 || tabOr(await profile.get(ACTIVE_DESIGN_SYSTEM_KEY)) !== id) throw conflict();
       const current = await systems.get(id) as DesignSystemRecord | undefined;
       if (!await systems.get(receipt.before.activeId)) throw new Error('The previous design system is no longer on this device.');
       const head = await rows.get(receipt.after.headId) as Row | undefined;
@@ -210,9 +215,11 @@ export function createBrandAdoptionAPI(db: AdoptionDb, changed: () => void, quot
       else await rows.delete(receipt.after.headId);
       if (receipt.before.record) await systems.put(receipt.before.record);
       else await systems.delete(id);
-      await profile.put(receipt.before.activeId, ACTIVE_DESIGN_SYSTEM_KEY);
+      const follows = tabDesignSystem() !== receipt.before.activeId;
+      if (follows) await profile.put(receipt.before.activeId, ACTIVE_DESIGN_SYSTEM_KEY);
       await profile.delete(recoveryKey(id));
       await tx.done;
+      if (follows) setTabDesignSystem(null);
     } catch (error) { try { tx.abort(); } catch { /* already aborted */ } await tx.done.catch(() => {}); throw error; }
     changed();
   }

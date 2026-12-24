@@ -11853,5 +11853,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "一括編集は {min}〜{max} 件の保存済みセッションで動作します（現在 {count} 件）。「プロジェクト」でセッションを選択（Cmd/Ctrl+クリック）し、「まとめて編集」を選んでください。",
   "Additional options": "追加オプション",
   "Turned off in Additional options: {names}": "追加オプションで無効になっています: {names}",
-  "your additional options": "追加オプション"
+  "your additional options": "追加オプション",
+  "Only in this tab": "このタブのみ",
+  "Use {name} in this tab": "このタブで {name} を使う",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "このデザインシステムは Lolly Work インスタンスのものなので、すべてのタブでのみ使用できます。"
 }

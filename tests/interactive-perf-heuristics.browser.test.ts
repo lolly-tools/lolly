@@ -156,12 +156,18 @@ test('Launcher card drag caches slot geometry across pointermove frames and anim
     await page.evaluate(() => window.scrollTo(0, 380));
     await page.waitForTimeout(400);
 
-    const tiles = page.locator('#view .tool-masonry .gtile[data-launcher-ref]');
-    const count = await tiles.count();
-    assert.ok(count >= 4, 'expected at least 4 launcher cards');
-    const firstBox = await tiles.nth(0).boundingBox();
-    const secondBox = await tiles.nth(1).boundingBox();
-    assert.ok(firstBox && secondBox, 'cards have visible bounding boxes');
+    // The grid can redraw once more after it mounts, so the cards and both boxes are read
+    // together in one step, and only once they have a size.
+    const boxes = await page.waitForFunction(() => {
+      const cards = [...document.querySelectorAll('#view .tool-masonry .gtile[data-launcher-ref]')];
+      if (cards.length < 4) return null;
+      const [first, second] = cards.slice(0, 2).map((card) => {
+        const { x, y, width, height } = card.getBoundingClientRect();
+        return { x, y, width, height };
+      });
+      return first!.width && first!.height && second!.width && second!.height ? { first: first!, second: second! } : null;
+    }, undefined, { timeout: 15_000 });
+    const { first: firstBox, second: secondBox } = (await boxes.jsonValue())!;
 
     const sx = firstBox.x + firstBox.width * 0.5;
     const sy = firstBox.y + firstBox.height * 0.5;

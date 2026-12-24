@@ -12078,5 +12078,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "يعمل التحرير المتعدد على {min}–{max} جلسات محفوظة - العدد الحالي {count}. في المشاريع، حدد الجلسات (Cmd/Ctrl مع النقر)، ثم اختر «تحرير معاً».",
   "Additional options": "خيارات إضافية",
   "Turned off in Additional options: {names}": "معطّل في خيارات إضافية: {names}",
-  "your additional options": "خياراتك الإضافية"
+  "your additional options": "خياراتك الإضافية",
+  "Only in this tab": "في علامة التبويب هذه فقط",
+  "Use {name} in this tab": "استخدام {name} في علامة التبويب هذه",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "يأتي نظام التصميم هذا من مثيل Lolly Work، لذا لا يمكن استخدامه إلا في كل علامات التبويب."
 }

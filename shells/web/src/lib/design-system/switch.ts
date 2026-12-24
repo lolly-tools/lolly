@@ -25,6 +25,7 @@
  * Every step is best-effort after the first: a failed repaint must not leave
  * the pointer half-moved, so the pointer goes first and the rest is `catch`ed.
  */
+import { tRaw } from '../../i18n.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { DesignSystemRecord, DesignSystemRegistry } from './registry.ts';
 import type { WebTokensAPI } from '../../bridge/tokens.ts';
@@ -67,6 +68,8 @@ export interface SwitchOptions {
   previous?: DesignSystemRecord;
   /** The current route name (parseRoute().name) - decides remount vs banner. */
   route?: string;
+  /** Use it in this tab only. The device, its connection and its next start stay as they are. */
+  tab?: boolean;
   /** Skip the remount entirely (a caller that will navigate itself). */
   noRemount?: boolean;
   /** Injected for tests: the catalog resync and the installed-tools merge. */
@@ -86,10 +89,22 @@ export function instanceOf(record: DesignSystemRecord): string {
     : record.source.kind === 'file' ? record.source.instance ?? '' : record.instanceEdit?.instance ?? '';
 }
 
+/** Whether one tab can use this system: the connection to an instance is the device's. */
+export async function tabMayUse(registry: Pick<DesignSystemRegistry, 'get' | 'active'> | undefined, id: string): Promise<boolean> {
+  if (!registry?.active) return false;
+  const [wanted, active] = await Promise.all([registry.get(id), registry.active()]).catch(() => [null, null] as const);
+  return !!wanted && !!active && instanceOf(wanted) === instanceOf(active);
+}
+
 export async function switchDesignSystem(host: SwitchHost, id: string, opts: SwitchOptions = {}): Promise<SwitchResult> {
   const registry = host.designSystems;
   const previous = opts.previous ?? await registry.active();
-  await registry.setActive(id);
+  if (opts.tab) {
+    const wanted = await registry.get(id);
+    // The connection to an instance is the device's, so a tab cannot have one of its own.
+    if (wanted && instanceOf(wanted) !== instanceOf(previous)) throw new Error(tRaw('This design system comes from a Lolly Work instance, so it can only be used in every tab.'));
+  }
+  await registry.setActive(id, { tab: !!opts.tab });
   let record = await registry.active();
 
   // 1. Caches, lock included: whether the ACTIVE material is read-only is a
@@ -131,7 +146,7 @@ export async function switchDesignSystem(host: SwitchHost, id: string, opts: Swi
     const theme = record.appearance?.theme;
     // A record's own theme is stored like a choice; without one the theme in force
     // stays, unstored, so the next design system's opening mode can still lead.
-    if (typeof document !== 'undefined') applyTheme(theme ?? currentTheme(), false, !!theme || hasStoredTheme());
+    if (typeof document !== 'undefined') applyTheme(theme ?? currentTheme(), false, !opts.tab && (!!theme || hasStoredTheme()));
   } catch { /* no document */ }
 
   // 5. The session caches nothing else busts.

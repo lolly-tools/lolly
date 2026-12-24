@@ -51,6 +51,8 @@ export const CONTENT_FREE_COMMANDS: ReadonlySet<string> = new Set([
   'app',
   // `bom` preview and ics run without content; `bom run` checks content roots directly.
   'bom',
+  // `demo` renders a self-contained starter fixture with no catalog required.
+  'demo',
 ]);
 
 /** Does this command need tools/ and catalog/ to be present? */
