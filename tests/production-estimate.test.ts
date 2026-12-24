@@ -2,21 +2,46 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { productionSection } from '../docs/production-section.ts';
+import { mountCalculator } from '../shells/web/src/lib/production-calculator.ts';
 import { expandCampaignBom } from '../engine/src/campaign-bom.ts';
 import { festivalPlan } from '../shells/web/src/lib/campaign-example.ts';
 import {
   estimate,
   fields,
+  formats,
+  outputMix,
   rows,
   type Budget,
   type Workflow,
 } from '../shells/web/src/lib/production-estimate.ts';
 
-const budget = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v[1]])) as Budget;
+const campaign = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v[1]])) as Budget;
+const budget = { ...campaign, languages: 1 };
 const workflow = (i: 1 | 2) =>
   Object.fromEntries(Object.entries(rows).map(([k, v]) => [k, v[i]])) as Workflow;
-const a = workflow(1),
-  b = workflow(2);
+const a = { ...workflow(1), output: 72 },
+  b = { ...workflow(2), output: 4 };
+
+test('count whole deliverables separately from localised drafts', () => {
+  const formatsPerStory = outputMix(campaign, [...formats]);
+  const result = estimate(campaign, workflow(1), workflow(2), formatsPerStory);
+  assert.equal(result.volume, 480);
+  assert.equal(result.before.tokens, 480000);
+  assert.equal(result.after.tokens, 80000);
+  assert.equal(estimate(campaign, workflow(1), workflow(2), formatsPerStory, [true, true]).tokens, 0);
+  const onlyPDF = estimate(budget, workflow(1), workflow(2), outputMix(budget, [formats[0]]));
+  assert.equal(onlyPDF.volume, 10);
+  assert.equal(onlyPDF.tokens, 0);
+  assert.equal(onlyPDF.pages, 120);
+  assert.equal(onlyPDF.hours, 4.5);
+  assert.equal(result.pages, 960);
+  assert.equal(result.pdfs, 80);
+  assert.equal(result.hours, 56);
+  const social = outputMix({ ...campaign, sizes: 12 }, [formats[1]]);
+  assert.deepEqual(social, { outputs: 12, pagesPerStory: 0 });
+});
 
 test('the ten-card example compares output only and permits a zero-call baseline', () => {
   const result = estimate(budget, a, b);
@@ -74,4 +99,46 @@ test('the campaign guide contains an executable two-cell example', async () => {
   const { cells } = await expandCampaignBom(JSON.parse(sample));
   assert.equal(cells.length, 2);
   assert.match(String(cells[1]!.values.url), /utm_source=ticket/);
+});
+
+test('calculator controls keep volume, time and token use independent across scenarios', async () => {
+  const { window } = new JSDOM(productionSection);
+  const root = window.document.body;
+  mountCalculator(root);
+  const form = root.querySelector('form')!;
+  const input = (name: string) => form.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+  const set = (name: string, value: string) => {
+    input(name).value = value;
+    input(name).dispatchEvent(new window.Event('input', { bubbles: true }));
+  };
+  const result = (name: string) => form.querySelector(`[data-result="${name}"]`)!.textContent;
+  const report = form.querySelector<HTMLButtonElement>('[data-report]')!;
+  assert.equal(form.hidden, false);
+  assert.equal(result('detail'), '80 PDFs · 960 pages · 400 supporting assets');
+  assert.equal(result('delta'), '400,000');
+  set('languages', '1');
+  for (const key of ['social', 'deck', 'banner']) input(key).click();
+  assert.equal(result('detail'), '10 PDFs · 120 pages');
+  assert.equal(result('delta'), '0');
+  set('pages', '24');
+  assert.equal(result('detail'), '10 PDFs · 240 pages');
+  assert.equal(result('effort'), '8.5 h');
+  input('pdf').click();
+  assert.equal(report.disabled, true);
+  form.reset();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(report.disabled, false);
+  assert.equal(result('volume'), '480 files');
+  form.querySelector<HTMLInputElement>('input[name=audience][value="2"]')!.click();
+  assert.equal(result('volume'), '2,400 files');
+  assert.equal(result('setup'), '2 h');
+  form.querySelector<HTMLInputElement>('input[name=instance][value="1"]')!.click();
+  assert.equal(result('setup'), '16 h');
+  set('unitA', 'localized');
+  assert.equal(result('delta'), '0');
+  set('callsA', '0');
+  assert.equal(result('label'), 'Extra AI tokens');
+  set('passB', '101');
+  assert.equal(report.disabled, true);
+  window.close();
 });

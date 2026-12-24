@@ -27,7 +27,10 @@ export const scenarios = [
 
 export const fields = {
   people: ['People', 1, 1],
-  files: ['Files per person each month', 10, 1],
+  stories: ['Customer stories per person each month', 10, 1],
+  languages: ['Languages', 8, 1],
+  pages: ['Pages per PDF', 12, 1],
+  sizes: ['Social sizes', 3, 1],
   setup: ['One-off setup hours', 0.5, 0],
   admin: ['Admin hours / month', 0, 0],
   inputPrice: ['USD / million input tokens', 0, 0],
@@ -37,11 +40,12 @@ export const fields = {
 } as const;
 export const rows = {
   input: ['Input tokens / call', 0, 0],
-  output: ['Output tokens / call', 72, 4],
-  calls: ['First calls / file', 1, 1],
-  retries: ['Extra calls / file', 0, 0],
+  output: ['Output tokens / call', 1000, 1000],
+  calls: ['First calls / draft', 1, 1],
+  retries: ['Extra calls / draft', 0, 0],
   context: ['Extra input tokens / month', 0, 0],
-  minutes: ['Making minutes / file', 5, 2],
+  minutes: ['Production min / file', 5, 2],
+  pageMinutes: ['Extra min / PDF page', 3, 1],
   review: ['Review minutes / file', 1, 1],
   pass: ['Accepted files (%)', 100, 100],
   fees: ['Other fees USD / month', 0, 0],
@@ -49,15 +53,36 @@ export const rows = {
 export type Budget = Record<keyof typeof fields, number>;
 export type Workflow = Record<keyof typeof rows, number>;
 
-export function estimate(b: Budget, current: Workflow, proposed: Workflow) {
-  const volume = b.people * b.files;
-  const calculate = (w: Workflow, admin: number, hosting: number) => {
-    const calls = volume * (w.calls + w.retries);
+export const formats = [
+  ['pdf', 'PDF', 1, 'Multi-page customer reference PDF'],
+  ['social', 'Social', fields.sizes[1], 'Social graphics in multiple sizes'],
+  ['deck', 'Deck', 1, 'Presentation deck'],
+  ['banner', 'Banner', 1, 'Email banner'],
+] as const;
+
+export function outputMix(b: Budget, active: (typeof formats)[number][]) {
+  const outputs = active.reduce((sum, [key, , count]) => sum + (key === 'social' ? b.sizes : count), 0);
+  const pagesPerStory = active.some(([key]) => key === 'pdf') ? b.pages : 0;
+  return { outputs, pagesPerStory };
+}
+
+export function estimate(
+  b: Budget,
+  current: Workflow,
+  proposed: Workflow,
+  { outputs, pagesPerStory } = { outputs: 1, pagesPerStory: 0 },
+  draftOnce = [false, true],
+) {
+  const localized = b.people * b.stories * b.languages;
+  const volume = localized * outputs;
+  const pages = localized * pagesPerStory;
+  const calculate = (w: Workflow, admin: number, hosting: number, reuse: boolean) => {
+    const calls = (reuse ? localized : volume) * (w.calls + w.retries);
     const input = calls * w.input + w.context;
     const output = calls * w.output;
     const tokens = input + output;
     const accepted = (volume * w.pass) / 100;
-    const hours = (volume * (w.minutes + w.review)) / 60 + admin;
+    const hours = (volume * (w.minutes + w.review) + pages * w.pageMinutes) / 60 + admin;
     const modelCost = (input * b.inputPrice + output * b.outputPrice) / 1e6;
     const cost = modelCost + hours * b.rate + hosting + w.fees;
     return {
@@ -72,13 +97,15 @@ export function estimate(b: Budget, current: Workflow, proposed: Workflow) {
       unitCost: accepted ? cost / accepted : null,
     };
   };
-  const before = calculate(current, 0, 0);
-  const after = calculate(proposed, b.admin, b.hosting);
+  const before = calculate(current, 0, 0, draftOnce[0]!);
+  const after = calculate(proposed, b.admin, b.hosting, draftOnce[1]!);
   const hours = before.hours - after.hours;
   const net = before.cost - after.cost;
   const investment = b.setup * b.rate;
   return {
     volume,
+    pages,
+    pdfs: pages ? localized : 0,
     before,
     after,
     hours,

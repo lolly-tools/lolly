@@ -2175,76 +2175,170 @@ html[data-a11y-motion="reduce"] .form-page .constellation svg {
 /* Production estimate. Keep the typeset result legible beside an open editor. */
 .form-page .ed-jump {display:inline-flex;align-items:center;gap:.5em;margin-top:24px;color:var(--green);font-size:18px;font-weight:570;border-bottom:1px solid currentColor;padding-bottom:3px}
 .form-page .ed-jump svg {transform:rotate(90deg)}
-.form-page .edition {background:#053932;color:#faf9ed;padding:var(--air) 0;color-scheme:dark}
-.form-page :is(.edition,.ed-proof) a,.form-page .edition button {text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
-.form-page .edition :is(a,button) {color:#dcfa91}
-.form-page .ed-kicker {font:600 13px SUSE, sans-serif;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:18px}
-.form-page .ed-head,.form-page .ed-form,.form-page .ed-proof {display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:start}
-.form-page .ed-head {align-items:end;margin-bottom:clamp(32px,4vw,72px)}
-.form-page .ed-head h2 {font-size:clamp(44px,4.6vw,82px);letter-spacing:-.035em}
-.form-page .ed-head p,.form-page .ed-proof p {font-size:clamp(17px,1.4vw,22px);text-wrap:pretty}
-.form-page .ed-head strong {font-weight:580;color:#dcfa91}
-.form-page .ed-form[hidden] {display:none}
-.form-page .ed-form,.form-page .ed-method {font-size:clamp(16px,1.14vw,20px);line-height:1.35}
-.form-page .ed-form>* {min-width:0}
-.form-page .edition :is(input,select) {display:block;width:100%;max-width:100%;min-width:0;padding:10px 8px;margin-top:6px;color:inherit;font:550 1.15em SUSE,sans-serif;background:#124b43;border:1px solid #6f9990;border-radius:6px;line-height:1.25;font-variant-numeric:tabular-nums}
-.form-page .edition input:read-only {background:none;border-style:dashed}
+.form-page .edition {--forest:#043932;--ink:#083d35;--lime:#c0fa83;--line:#ffffff3b;background:var(--forest);color:#f9f7ef;padding:clamp(54px,6vw,110px) 0;color-scheme:dark}
+.form-page .edition [hidden] {display:none!important}
+.form-page .edition :is(input,button,select,summary):focus-visible,.form-page .edition label:has(input:is([type=checkbox],[type=radio]):focus-visible) {outline:3px solid #ffb292; outline-offset:4px}
 .form-page .edition input:invalid {outline:2px solid #ffad9b}
-.form-page .edition :is(input,select):focus-visible {outline:3px solid #fbd453;outline-offset:2px}
-.form-page .edition select {font:530 clamp(22px,2vw,34px) Outfit,sans-serif;padding:12px 8px}
-.form-page .ed-controls p,.form-page .ed-method p {font-size:1em;text-wrap:pretty;margin:12px 0 20px;color:#d1e9de}
+.form-page .edition .wrap {display:grid;grid-template-columns:44% 49%;column-gap:7%;align-items:center}
+.form-page .ed-form {display:contents}
+.form-page .ed-kicker {font:650 13px SUSE,sans-serif;letter-spacing:.135em;text-transform:uppercase;display:block}
+.form-page .ed-heading {align-self:end;grid-column:1;margin-bottom:clamp(24px,2.6vw,42px)}
+.form-page .ed-heading .ed-kicker {color:var(--lime);margin-bottom:14px}
+.form-page .ed-heading h2 {font-size:clamp(38px,4.4vw,75px);letter-spacing:-.04em;line-height:1.02}
+.form-page .ed-heading h2 em {font-style:normal}
+.form-page .ed-controls {grid-column:1;align-self:start;min-width:0;font-size:clamp(16px,1.32vw,22px)}
+.form-page :is(.ed-switch,.ed-formats) label {position:relative;cursor:pointer;touch-action:manipulation}
+.form-page :is(.ed-switch,.ed-formats) input {position:absolute;opacity:0;width:1px;height:1px}
+.form-page .ed-switch {display:grid;grid-template-columns:1fr 1fr 1.4fr;border-radius:50px;background:#002921;padding:5px;gap:4px;margin-bottom:1.4em}
+.form-page .ed-switch label {border-radius:100px}
+.form-page .ed-switch span {display:flex;justify-content:center;align-items:center;gap:.45em;white-space:nowrap;padding:12px 0;line-height:1.15;font-weight:535;color:#fff;border-radius:inherit}
+.form-page .ed-switch input:checked+span {background:#faf8ef;color:var(--ink)}
+.form-page .ed-switch label:hover input:not(:checked)+span {background:#ffffff19}
+.form-page .ed-work {grid-template-columns:1fr 1fr;margin-top:-.9em;font-size:.92em}
+.form-page .ed-work input:checked+span {background:var(--lime)}
+.form-page .ed-line,.form-page .ed-options {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.form-page .ed-scrub {margin-bottom:.85em}
+.form-page .ed-scrub label,.form-page .ed-mix {font-weight:485}
+.form-page .ed-steps {display:inline-flex;align-items:center;background:#0d4e45;border-radius:40px}
+.form-page .ed-steps button {font:450 1.2em Outfit,sans-serif;color:var(--lime);width:1.8em;height:1.8em;border-radius:50%}
+.form-page .ed-steps button:hover:not(:disabled) {background:#216459}
+.form-page .ed-steps button:disabled {opacity:.38;cursor:default}
+.form-page .ed-steps input {margin:0;padding:0;width:3em;color:#fff;background:none;border:0;text-align:center;appearance:textfield;font:550 1.05em Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.form-page .ed-steps input::-webkit-inner-spin-button,.form-page .ed-steps input::-webkit-outer-spin-button {appearance:none}
+.form-page .ed-scrub input[type=range] {--progress:0%;appearance:none;display:block;width:100%;margin:3px 0;height:32px;cursor:pointer;border:0;padding:0;background:linear-gradient(to right,var(--lime) var(--progress),#407066 var(--progress)) center/100% 5px no-repeat}
+.form-page .ed-scrub input[type=range]::-webkit-slider-thumb {appearance:none;width:23px;height:23px;border:4px solid var(--lime);background:#09483c;border-radius:50%;box-shadow:0 0 0 2px var(--forest)}
+.form-page .ed-scrub input[type=range]::-moz-range-thumb {width:16px;height:16px;border:4px solid var(--lime);background:#09483c;border-radius:50%}
+.form-page .ed-scrub input[type=range]:active::-webkit-slider-thumb {background:var(--lime)}
+.form-page .ed-mix {margin:1.2em 0 .7em}
+.form-page .ed-mix b {color:var(--lime);font:550 1.17em Outfit,sans-serif}
+.form-page .ed-formats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,.83vw,16px)}
+.form-page .ed-formats label {border:1.5px solid #63847c;display:grid;justify-items:center;padding:14px 3px 10px;gap:9px;border-radius:14px;font-weight:550;font-size:.87em;color:#bdd5cf}
+.form-page .ed-formats label:has(:checked) {background:#144f45;border-color:#a5d69b;color:#fff}
+.form-page .ed-formats label:has(:checked)::after {content:'';position:absolute;top:8px;right:9px;width:8px;height:4px;border:solid var(--lime);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.form-page .ed-formats label:hover {border-color:var(--lime)}
+.form-page .ed-art {position:relative;height:3.5em;display:grid;place-items:center;width:100%}
+.form-page .ed-art i {position:absolute;display:block;background:#bdfa83 url(/info/form-media/form-0.svg) center/85% auto no-repeat;box-shadow:0 2px 4px #021d1c40;border-radius:5%;height:92%;aspect-ratio:.72;transform:rotate(-7deg)}
+.form-page .ed-pdf i:first-child {background:#f9f7ef;transform:translateX(20%) rotate(8deg)}
+.form-page .ed-pdf i:nth-child(2) {background:#85c69a;transform:translateX(9%) rotate(1deg)}
+.form-page .ed-social i {height:69%;aspect-ratio:1;background-color:#ff9574}
+.form-page .ed-social i:first-child {height:83%;aspect-ratio:.58;transform:translateX(-60%) rotate(-13deg);background-color:#ffbd8e}
+.form-page .ed-social i:nth-child(2) {height:51%;aspect-ratio:1.37;transform:translateX(31%) rotate(14deg);background-color:#f56d60}
+.form-page .ed-social i:last-child {transform:rotate(3deg)}
+.form-page .ed-deck i {height:64%;aspect-ratio:1.56;transform:rotate(5deg);background-color:#bfa6ff;background-size:59%;background-position:right}
+.form-page .ed-deck i:first-child {transform:translate(-9%,-12%) rotate(-7deg);background:#f1e9ff}
+.form-page .ed-deck i:last-child::after,.form-page .ed-banner i:last-child::after {content:'';position:absolute;left:8%;top:27%;width:32%;height:5%;background:#0a342a;box-shadow:0 .28em #0a342a,0 .56em #0a342a}
+.form-page .ed-banner i {height:43%;aspect-ratio:2.5;transform:rotate(-6deg);background-color:#61e7df;background-size:41%;background-position:right}
+.form-page .ed-formats input:not(:checked)+.ed-art {filter:grayscale(1);opacity:.46}
+.form-page .ed-options {margin-top:1em}
+.form-page .ed-options button {display:flex;align-items:center;gap:8px;font-size:.95em;min-height:40px}
+.form-page .ed-options button:first-child {color:var(--lime)}
+.form-page .ed-options button:hover,.form-page .edition a,.form-page .ed-proof a {text-decoration:underline;text-underline-offset:4px}
+.form-page .ed-sheet {grid-column:2;grid-row:1/3;background:linear-gradient(135deg,#d7ff91,#a7f48a 92%);color:#063a30;border-radius:24px;position:relative;min-width:0;--pad:clamp(22px,3vw,50px);font-variant-numeric:tabular-nums;font-size:clamp(15px,1.25vw,21px);box-shadow:0 16px 36px #0126223b}
+.form-page .ed-print {padding:calc(var(--pad) * .72) var(--pad) calc(var(--pad) * .66)}
+.form-page .ed-sheet [data-report] {width:42px;height:42px;display:grid;place-content:center;border:1px solid #06433180;border-radius:50%}
+.form-page .ed-sheet [data-report]:hover {color:var(--lime);background:var(--ink)}
+.form-page .ed-equation {margin-top:.65em}
+.form-page .ed-equation b {font-weight:680}
+.form-page .ed-equation small:not(:empty) {display:block;margin-top:.35em;font-size:.87em}
+.form-page .ed-formats label>span:last-child {overflow-wrap:anywhere;text-align:center;max-width:100%}
+.form-page .ed-sheet :is(.ed-line b,.ed-money) {overflow-wrap:anywhere}
+.form-page .ed-numeral {display:grid;grid-template-columns: minmax(0,1fr) 30%;align-items:center;gap:1%;margin:1em 0 1.5em}
+.form-page .ed-big {display:block;font:600 clamp(56px,7vw,124px)/1.02 Outfit,sans-serif;letter-spacing:-.052em;overflow-wrap:anywhere}
+.form-page .ed-big[data-length=medium] {font-size:clamp(45px,6vw,104px)}
+.form-page .ed-big[data-length=long] {font-size:clamp(28px,4.15vw,70px)}
+.form-page .ed-big[data-length=huge] {font-size:clamp(23px,2.3vw,46px)}
+.form-page .ed-big + span {display:block;margin-top:7px;font-size:1.2em;font-weight:590}
+.form-page .ed-dial {position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;font:560 clamp(15px,1.75vw,32px) Outfit,sans-serif;letter-spacing:-.03em}
+.form-page .ed-dial svg {width:100%;height:100%;position:absolute;inset:0;mask-image:conic-gradient(#000 var(--share),#0002 var(--share))}
+.form-page .ed-sheet[data-extra] :is(.ed-dial,.ed-big) {color:#922e16}
+.form-page .ed-bars .ed-line {gap:4px;font-weight:495}
+.form-page .ed-track {margin-top:7px;overflow:hidden;border-radius:4px;height:clamp(15px,1.5vw,25px);background:#063a301a}
+.form-page .ed-bars>div+div {margin-top:.85em}
+.form-page .ed-track div {height:100%;background:#064638}
+.form-page .ed-bars>div:first-child .ed-track div {background:repeating-linear-gradient(-52deg,#064638 0 3px,transparent 3px 5px)}
+.form-page .ed-sheet p {margin-top:1em;font-size:.87em;line-height:1.3;font-weight:440}
+.form-page .ed-stub {position:relative;border-top:2px dashed #063a3059;display:grid;grid-template-columns:1fr 1fr 1fr;padding:calc(.77 * var(--pad)) 0;background:#ffffff30;border-radius:0 0 24px 24px}
+.form-page .ed-stub::before,.form-page .ed-stub::after {content:'';position:absolute;width:1.85em;height:1.85em;background:var(--forest);top:-1em;left:-.94em;border-radius:50%}
+.form-page .ed-stub::after {right:-.94em;left:auto}
+.form-page .ed-stub>div {display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;text-align:center;gap:4px;min-width:0;padding:0 .25em}
+.form-page .ed-stub>div+div {border-left:1px solid #063a3059}
+.form-page .ed-stub b {font:575 1.35em Outfit,sans-serif;letter-spacing:-.035em;overflow-wrap:anywhere;max-width:100%}
+.form-page .ed-stub span {font-size:.87em}
+.form-page .ed-sheet .ed-money {margin:0;padding:15px var(--pad);border-top:1px solid #063a3059;font-weight:600}
+.form-page .ed-invalid :is(.ed-dial,.ed-stub,.ed-money,.ed-bars,[data-result=scope]) {display:none}
+.form-page .ed-invalid .ed-numeral {display:block}
+.form-page #ed-settings {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;margin-top:2em;border-top:1px solid var(--line);padding-top:2em;line-height:1.35}
+.form-page .ed-tweak h3 {font:560 1.5em Outfit,sans-serif;margin:0 0 1em}
+.form-page .ed-tweak p,.form-page .ed-method p {font-size:1em;text-wrap:pretty;margin:12px 0 20px;color:#d1e9de}
 .form-page .ed-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:18px}
-.form-page :is(.ed-method,.ed-form details,.ed-list details) {border-block-start:1px solid #8eb8aa80}
-.form-page :is(.ed-method,.ed-form details,.ed-list details) summary {padding-block:18px;font-weight:540}
-.form-page :is(.ed-method,.ed-form details,.ed-list details) summary::after {content:'+';margin-left:auto;font-size:1.45em;font-weight:370;line-height:1}
-.form-page :is(.ed-method,.ed-form details,.ed-list details)[open] summary::after {content:'−'}
-.form-page .ed-method {margin-top:36px}
+.form-page .ed-tweak :is(select,input) {display:block;width:100%;min-width:0;padding:9px 6px;margin-top:6px;color:#fff;font:500 16px SUSE,sans-serif;background:#124b43;border:1px solid #6f9990;border-radius:6px}
+.form-page .ed-tweak table {width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.25;background:transparent;color:inherit;font:inherit}
+.form-page .ed-tweak :is(td,th) {text-align:right;font-weight:470;padding:6px 0 6px 6px;border:0;border-bottom:1px solid #ffffff3b;overflow-wrap:anywhere;background:none;color:inherit}
+.form-page .ed-tweak th:first-child {width:42%;text-align:left;padding-left:0}
+.form-page .ed-tweak thead th {font-weight:660}
+.form-page .ed-tweak td select {padding-inline:3px}
+.form-page .ed-tweak td input {margin:0;text-align:right}
+.form-page .ed-method {grid-column:1/-1;margin-top:2em}
 .form-page .ed-method p {max-width:78ch}
-.form-page .ed-sheet {background:#e6f4bf;color:#063730;padding:clamp(21px,3vw,52px);border-radius:18px;position:sticky;top:16px;font-variant-numeric:tabular-nums}
-.form-page .ed-sheet .ed-kicker {margin:0}
-.form-page .ed-sheet :is(a,button) {color:inherit;font-size:.94em}
-.form-page .ed-line {display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
-.form-page .ed-big {display:block;font:590 clamp(54px,7.6vw,128px)/1.05 Outfit,sans-serif;letter-spacing:-.055em;margin:20px 0 5px;overflow-wrap:anywhere}
-.form-page .ed-big[data-long] {font-size:clamp(26px,3vw,50px)}
-.form-page .ed-big + span {font-size:1.15em;font-weight:550}
-.form-page .ed-bars {margin-top:24px}
-.form-page .ed-track {background:#09373319;height:18px;margin:6px 0 12px;overflow:hidden}
-.form-page .ed-track div {background:#006b51;height:100%}
-.form-page .ed-bars>div:first-child .ed-track div {background:repeating-linear-gradient(-55deg,#073b35,#073b35 3px,transparent 3px,transparent 5px)}
-.form-page .ed-sheet p {font-size:.96em;text-wrap:pretty;margin:10px 0 16px;line-height:1.35}
-.form-page .ed-sheet .ed-verdict {font-weight:620;margin:16px 0 4px}
-.form-page .ed-sheet.ed-invalid > :not(.ed-line,[role=status]) {display:none}
-.form-page .ed-form table {width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.2;background:transparent;color:inherit;font:inherit}
-.form-page .ed-form :is(td,th) {text-align:right;font-weight:470;padding:6px 0 6px 6px;border:0;border-bottom:1px solid currentColor;border-color:color-mix(in srgb,currentColor 23%,transparent);overflow-wrap:anywhere;background:none;color:inherit}
-.form-page .ed-form th:first-child {width:43%;text-align:left;padding-left:0}
-.form-page .ed-form thead th {font-weight:660}
-.form-page .ed-form td input {margin:0;font:inherit;text-align:right;padding:8px 4px}
+.form-page :is(.ed-method,.ed-list details) {border-block-start:1px solid #8eb8aa80}
+.form-page :is(.ed-method,.ed-list details) summary {padding-block:18px;font-weight:540}
+.form-page :is(.ed-method,.ed-list details) summary::after {content:'+';margin-left:auto;font-size:1.45em;font-weight:370;line-height:1}
+.form-page :is(.ed-method,.ed-list details)[open] summary::after {content:'−'}
+.form-page .ed-proof {display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:start}
+.form-page .ed-proof p {font-size:clamp(17px,1.4vw,22px);text-wrap:pretty}
+@media(max-width:1090px){
+  .form-page #ed-settings {grid-template-columns:1fr 1fr;gap:30px}
+  .form-page .edition .wrap {column-gap:5%;grid-template-columns:45% 50%}
+}
+@media(max-width:850px){
+  .form-page .edition .wrap {grid-template-columns:minmax(0,1fr);max-width:600px}
+  .form-page .ed-heading h2 {font-size:clamp(34px,9vw,58px)}
+  .form-page .ed-sheet {grid-column:1;grid-row:auto;margin-top:18px;--pad:clamp(18px,5vw,32px);font-size:clamp(14px,3.5vw,17px)}
+  .form-page .ed-big {font-size:clamp(52px,12vw,80px)}
+  .form-page .ed-big[data-length=medium] {font-size:clamp(39px,11.4vw,77px)}
+  .form-page .ed-big[data-length=long] {font-size:clamp(28px,7.5vw,54px)}
+  .form-page .ed-big[data-length=huge] {font-size:clamp(20px,5.5vw,30px)}
+  .form-page .ed-dial {font-size:clamp(13px,4vw,25px)}
+  .form-page #ed-settings {grid-template-columns:minmax(0,1fr)}
+  .form-page .ed-proof {grid-template-columns:minmax(0,1fr);gap:26px}
+  .form-page .ed-jump {margin-top:16px;font-size:16px}
+}
+@media(max-width:500px){
+  .form-page .edition {padding-block:32px}
+  .form-page .ed-switch {padding:4px;margin-bottom:14px}
+  .form-page .ed-switch span {gap:5px;font-size:14px}
+  .form-page .ed-switch svg {width:16px;height:16px}
+  .form-page .ed-art {height:2.9em}
+  .form-page .ed-formats label {padding:12px 0 7px;font-size:13px;gap:5px}
+  .form-page .ed-formats label:has(:checked)::after {top:6px;right:6px;width:6px;height:3px}
+  .form-page .ed-scrub {margin-bottom:.15em}
+  .form-page .ed-mix {margin-top:.35em}
+  .form-page .ed-options {margin-top:6px}
+  .form-page .ed-numeral {margin:.4em 0 .9em}
+  .form-page .ed-sheet [data-report] {width:34px;height:34px}
+  .form-page .ed-stub b {font-size:1.2em}
+  .form-page .ed-kicker {font-size:11px}
+  .form-page .ed-sheet {margin-top:10px;border-radius:15px}
+  .form-page .ed-steps input {width:2.6em}
+  .form-page .ed-scrub label {font-size:15px}
+}
+@media(max-width:375px){
+  .form-page .ed-switch svg {display:none}
+  .form-page .ed-scrub label {font-size:13.5px}
+  .form-page .ed-options {font-size:14px}
+  .form-page .ed-formats label {font-size:12px}
+  .form-page .ed-stub b {font-size:1.08em}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-a11y-motion="reduce"]) .form-page :is(.ed-art,.ed-track div) {transition:transform .22s ease,width .18s ease}
+  html:not([data-a11y-motion="reduce"]) .form-page .ed-formats label:hover .ed-art {transform:translateY(-3px) rotate(-3deg)}
+}
 .form-page .ed-proof {padding-block:var(--air)}
 .form-page .ed-proof p {margin-top:22px;max-width:39ch}
 .form-page .ed-list summary {font-size:clamp(22px,2.25vw,38px);font-family:Outfit,sans-serif}
 .form-page .ed-list small {font:500 clamp(14px,1.2vw,20px) SUSE,sans-serif;margin-left:10px}
 .form-page .ed-list ol {margin:0;padding-left:1.3em;line-height:1.5;font-size:clamp(17px,1.25vw,21px)}
 .form-page .ed-list a {display:inline-block;margin:18px 0 28px}
-@media(max-width:900px){
-  .form-page .ed-head,.form-page .ed-form,.form-page .ed-proof {grid-template-columns:minmax(0,1fr);gap:26px}
-  .form-page .ed-sheet {position:static}
-  .form-page .ed-big {font-size:clamp(54px,14vw,94px)}
-  .form-page .ed-head h2 {font-size:clamp(34px,9vw,64px)}
-  .form-page .ed-jump {margin-top:16px;font-size:16px}
-}
-@media(max-width:480px){
-  .form-page .ed-sheet {margin-inline:-3vw;padding:18px 14px}
-  .form-page .ed-fields {gap:12px}
-  .form-page .ed-form table {font-size:15px}
-  .form-page .ed-form td input {font-size:16px}
-}
-
-.form-page .ed-numeral {position:relative}
-.form-page .ed-seal {position:absolute;width:21%;height:auto;aspect-ratio:1;max-height:none;top:0;right:0;color:#006b51}
-.form-page .ed-numeral:has([data-long]) .ed-seal {display:none}
-.form-page .ed-big {max-width:78%}
-.form-page .ed-big[data-long] {max-width:100%}
-.form-page .ed-accept {border-top:1px solid #8eb8aa80;padding-top:20px}
 .form-page .ed-proof .ed-list details:nth-child(2) summary small {background:linear-gradient(90deg,#50e2d2 25%,#ff91c5 25% 50%,#fbd453 50% 75%,currentColor 75%) bottom/100% 3px no-repeat;padding:5px 0}
 .form-page .ed-method p,.form-page .ed-controls p {font-weight:420}
 .form-page .guides div {max-height:72vh;overflow:auto}

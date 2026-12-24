@@ -83,7 +83,7 @@ For a team on Lolly Work, count the time to agree on settings and approve a samp
 
 ### Run a fair production comparison
 
-Start with the [production calculator](/info/#savings). Its sample hours, calls and acceptance rates are planning assumptions. The ten headlines and SVG strings above are the only measured token counts in that example. Here, AI tokens measure model usage. Design tokens store choices such as colour. Access tokens grant permission.
+Start with the [production calculator](/info/#savings). Its campaign example uses editable assumptions about tokens per draft, copy reuse, hours and acceptance. The ten SVGs above measure a separate text example. They cannot predict the cost of producing a customer reference PDF. Here, AI tokens measure model usage. Design tokens store choices such as colour. Access tokens grant permission.
 
 Test the same files with a current model and its normal tools, an existing script or template, and Lolly with and without agent assistance. Give each route the same data, fonts, time limit and delivery requirements. If a route cannot make the requested format, record that outcome. A screenshot of a slide cannot pass a request for editable text.
 
