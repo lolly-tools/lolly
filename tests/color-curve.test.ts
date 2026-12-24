@@ -4,8 +4,8 @@
  *
  * The essential guarantee: the DEFAULT curve for a brand primary reproduces
  * today's ramp output BYTE-FOR-BYTE. The reference below rebuilds the primary
- * ramp exactly as brand-derive.ts does (rampLightnesses + chromaBell + the
- * mid-range peak clamp) and asserts bakeCurve matches, across the full
+ * ramp exactly as brand-derive.ts does (leadRampLightnesses + chromaBell,
+ * with the brand colour on its lead step) and asserts bakeCurve matches, across the full
  * RAMP_STEPS range and for primaries both inside and outside the anchor-pull
  * band. Also covers curveFromRamp round-trip stability and JSON identity.
  *
@@ -17,7 +17,8 @@ import assert from 'node:assert/strict';
 import {
   type Oklch,
   oklchToHex,
-  rampLightnesses,
+  leadRampLightnesses,
+  rampLeadStep,
   chromaBell,
   RAMP_STEPS_MIN,
   RAMP_STEPS_MAX,
@@ -36,19 +37,19 @@ import {
 // The exact primary-ramp hex stops brand-derive would emit for `primary` at
 // length `n` - the byte-identity reference (mkRamp with chromaScale = 1).
 function referenceRampHex(primary: Oklch, n: number): string[] {
-  const peak = Math.min(0.75, Math.max(0.45, primary.l));
-  const Ls = rampLightnesses(primary.l, n);
-  return Ls.map((L) =>
-    oklchToHex({ l: L, c: primary.c * chromaBell(L, peak), h: primary.h }),
+  const Ls = leadRampLightnesses(primary.l, n);
+  const lead = rampLeadStep(primary.l, n) - 1;
+  return Ls.map((L, i) =>
+    oklchToHex({ l: L, c: i === lead ? primary.c : primary.c * chromaBell(L, primary.l), h: primary.h }),
   );
 }
 
 // A primary INSIDE the anchor-pull band (0.45–0.75) and one OUTSIDE it, so both
-// rampLightnesses branches are exercised.
+// ways of placing the brand colour are exercised.
 const PRIMARIES: Array<[string, Oklch]> = [
   ['mid-range (anchor pull)', { l: 0.62, c: 0.14, h: 250 }],
-  ['dark (no pull)', { l: 0.3, c: 0.11, h: 145 }],
-  ['light (no pull)', { l: 0.82, c: 0.09, h: 75 }],
+  ['dark (nearest step)', { l: 0.3, c: 0.11, h: 145 }],
+  ['light (nearest step)', { l: 0.82, c: 0.09, h: 75 }],
 ];
 
 // ─── Byte-identity: default curve reproduces today's ramp ─────────────────────
@@ -68,8 +69,8 @@ test('defaultColorCurve baked to n equals the current ramp hex byte-for-byte', (
 test('sampleCurve returns the exact OKLCH stops the default was built from', () => {
   const primary: Oklch = { l: 0.62, c: 0.14, h: 250 };
   const n = 9;
-  const peak = Math.min(0.75, Math.max(0.45, primary.l));
-  const Ls = rampLightnesses(primary.l, n);
+  const peak = primary.l;
+  const Ls = leadRampLightnesses(primary.l, n);
   const curve = defaultColorCurve(primary, n);
   const stops = sampleCurve(curve, n);
   assert.equal(stops.length, n);

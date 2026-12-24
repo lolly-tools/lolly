@@ -57,7 +57,7 @@
   padding: 44px 64px 0;
 }
 .mp-title {
-  font-size: calc(22px * var(--fs)); font-weight: var(--title-weight, 700);color: var(--accent); padding-top: 4px;
+  font-size: calc(22px * var(--fs)); font-weight: var(--title-weight, 700);color: var(--accent-ink, var(--accent)); padding-top: 4px;
 }
 .mp-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .mp-host-city {
@@ -65,7 +65,7 @@
 .mp-host-city:empty { display: none; }
 .mp-meeting-time {
   font-size: calc(17px * var(--fs)); font-weight: 700; letter-spacing: .05em;
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
 }
 .mp-meeting-time:empty { display: none; }
 .mp-meeting-date {
@@ -90,7 +90,7 @@
 .mp-zoom-btn {margin:3px;
   width: 28px; height: 28px;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
   border: 1.5px solid var(--accent);
   border-radius: 4px; cursor: pointer;
   font-size: 16px; line-height: 1;
@@ -124,7 +124,7 @@
 }
 .mp-card-time {
   font-size: calc(22px * var(--fs)); font-weight: 700; letter-spacing: .01em;
-  color: var(--card-color, var(--accent));
+  color: var(--card-color, var(--accent-ink, var(--accent)));
   white-space: nowrap; margin-top: 3px;
 }
 .mp-card-date {
@@ -213,6 +213,21 @@
 
   if (landColorIn)  landCol  = landColorIn;
   if (oceanColorIn) oceanCol = oceanColorIn;
+
+  /* A pale brand colour (yellow, neon) is a fine fill and unreadable type, so the
+     words that wear the accent take the text colour when the accent cannot be read. */
+  function luminance(css) {
+    var c = document.createElement('canvas'); c.width = c.height = 1;
+    var g = c.getContext('2d'); if (!g) return null;
+    g.fillStyle = css; g.fillRect(0, 0, 1, 1);
+    var px = g.getImageData(0, 0, 1, 1).data;
+    function lin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    return 0.2126 * lin(px[0]) + 0.7152 * lin(px[1]) + 0.0722 * lin(px[2]);
+  }
+  var accentLum = luminance(accent), groundLum = luminance(cs.backgroundColor);
+  var accentReads = accentLum === null || groundLum === null
+    || (Math.max(accentLum, groundLum) + 0.05) / (Math.min(accentLum, groundLum) + 0.05) >= 3;
+  if (!accentReads) root.style.setProperty('--accent-ink', cs.color);
 
   var textStroke = 'transparent';
   var nightFill = 'rgba(0,0,0,.3)';

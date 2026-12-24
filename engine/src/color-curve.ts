@@ -16,11 +16,11 @@
  *
  * BYTE-IDENTITY CONTRACT: `defaultColorCurve(primary, n)` reproduces today's
  * primary ramp exactly. Today's ramp is built in brand-derive.ts from
- * `rampLightnesses` (the resampled RAMP_L curve, with the mid-step anchor
- * pull) and `chromaBell` (the chroma bell over L); the default curve bakes one
- * control point per tone step at those exact values, so sampling the same `n`
- * returns them verbatim and the emitted hex is unchanged for an untouched
- * brand. The two source functions are imported, not re-implemented, so the
+ * `leadRampLightnesses` (the resampled RAMP_L curve, with the brand colour's
+ * exact lightness on its lead step) and `chromaBell` (the chroma bell over L);
+ * the default curve bakes one control point per tone step at those exact
+ * values, so sampling the same `n` returns them verbatim and the emitted hex is
+ * unchanged for an untouched brand. The source functions are imported, not re-implemented, so the
  * curve defaults can never drift from the live ramp math.
  */
 
@@ -28,7 +28,8 @@ import {
   type Oklch,
   oklchToHex,
   hexToOklch,
-  rampLightnesses,
+  leadRampLightnesses,
+  rampLeadStep,
   chromaBell,
 } from './brand-derive.ts';
 
@@ -63,11 +64,6 @@ export interface ColorCurveJSON {
 // default curve was baked at makes t === point.t hold bit-for-bit, so
 // evalChannel returns the stored value without interpolation arithmetic.
 const stepT = (i: number, n: number): number => (n <= 1 ? 0.5 : i / (n - 1));
-
-// The chroma-bell peak: the primary's L clamped to the mid range, mirroring
-// brand-derive.ts line 737 (`Math.min(0.75, Math.max(0.45, p.l))`). Kept as a
-// local literal so the default curve peaks exactly where the live ramp does.
-const bellPeak = (primaryL: number): number => Math.min(0.75, Math.max(0.45, primaryL));
 
 const sortPoints = (points: CurvePoint[]): CurvePoint[] =>
   [...points].sort((a, b) => a.t - b.t);
@@ -148,8 +144,8 @@ export function bakeCurve(curve: ColorCurve, n = curve.L.points.length): string[
  */
 export function defaultColorCurve(primary: Oklch, n: number, chromaScale = 1): ColorCurve {
   const count = Math.max(1, Math.floor(n));
-  const peak = bellPeak(primary.l);
-  const Ls = rampLightnesses(primary.l, count);
+  const Ls = leadRampLightnesses(primary.l, count);
+  const lead = rampLeadStep(primary.l, count) - 1;
   const L: CurvePoint[] = [];
   const C: CurvePoint[] = [];
   const H: CurvePoint[] = [];
@@ -157,7 +153,7 @@ export function defaultColorCurve(primary: Oklch, n: number, chromaScale = 1): C
     const t = stepT(i, count);
     const l = Ls[i]!;
     L.push({ t, v: l });
-    C.push({ t, v: primary.c * chromaScale * chromaBell(l, peak) });
+    C.push({ t, v: primary.c * chromaScale * (i === lead && count >= 3 ? 1 : chromaBell(l, primary.l)) });
     H.push({ t, v: primary.h });
   }
   return { L: { points: L }, C: { points: C }, H: { points: H } };
