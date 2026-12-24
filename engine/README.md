@@ -182,7 +182,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `calc.ts` | calc.ts - the formula engine's request and answer shapes, for any shell. | yes | indirect | – |
 | `camera-raw-preset.ts` | Explicit Camera Raw settings mapped to Darkroom's existing input values. | yes | indirect | – |
 | `campaign-bom.test.ts` | Tests for Campaign BOM expansion, ingredient deduplication, schedule preflight, auto-repair, Release Packets, and RFC-5545 `.ics`. | no | none | – |
-| `campaign-bom.ts` | Campaign Bill of Materials (BOM) compiler, Variant Matrix expander, Schedule & Rights preflight checker, bounded fallback auto-repair, Release Packet builder, and RFC-5545 `.ics` calendar serializer. | yes | none | – |
+| `campaign-bom.ts` | Campaign Bill of Materials (BOM) compiler, Variant Matrix expander, Schedule & Rights preflight checker, bounded fallback auto-repair, Release Packet builder, and RFC-5545 `.ics` calendar serializer. | yes | indirect | – |
 | `canonical-json.ts` | Deterministic JSON with sorted object keys and preserved array order. | no | none | – |
 | `canvas-fonts.ts` | A colourway's face on the canvas (plan 381). | yes | indirect | – |
 | `captions-scc.ts` | SCC (Scenarist Closed Caption) pop-on captions, read and written as pure functions. | yes | indirect | yes |
