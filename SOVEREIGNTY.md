@@ -14,7 +14,10 @@ marketing line. Each claim points at the code that backs it; verify them.
   (runtime deps are `handlebars`, `ajv`, `fflate` and the workspace SDK `@lolly-tools/core`, nothing networked).
 
 - **No telemetry, no cookies, no analytics.** Usage counters are local-only by
-  construction ([`shells/web/src/metrics.ts`](shells/web/src/metrics.ts)); the
+  construction ([`shells/web/src/metrics.ts`](shells/web/src/metrics.ts)). The one
+  exception is an organisation's own Lolly Work server: while a member is signed in,
+  the app sends usage counts to that server and nowhere else
+  ([`shells/web/src/org/usage-reports.ts`](shells/web/src/org/usage-reports.ts)). The
   privacy posture is spelled out in [`docs/privacy.md`](docs/privacy.md).
 
 - **`host.net` is deny-by-default.** The bridge is optional in the contract

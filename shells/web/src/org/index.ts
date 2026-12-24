@@ -64,6 +64,7 @@ import {
   type OrgDeliveryDestination,
 } from './delivery-targets.ts';
 import { startOrgCampaignCalendar } from './campaign-calendar-bridge.ts';
+import { startUsageReports, wantsUsage } from './usage-reports.ts';
 import { setInjectedTools } from '../lib/injected-tools.ts';
 import { setOrgGovernanceResolver, type FlagGovernance } from './governance.ts';
 // The probe half of this seam, in its own leaf so boot can run it without loading
@@ -376,6 +377,12 @@ function stopWorkspaceSocial(): void {
   stop?.();
 }
 let unregisterCampaignCalendar: (() => void) | null = null;
+let stopUsage: (() => void) | null = null;
+function stopUsageCounts(): void {
+  stopUsage?.();
+  stopUsage = null;
+}
+
 function stopCampaignCalendar(): void {
   const stop = unregisterCampaignCalendar;
   unregisterCampaignCalendar = null;
@@ -588,6 +595,15 @@ export function mountOrgAccount(into: HTMLElement): boolean {
   import('./account-agents-settings.ts')
     .then((m) => m.mountAccountAgentsSettings(into))
     .catch(() => { /* additive; account agents are optional */ });
+  const telemetry = orgConfigState?.telemetry;
+  if (wantsUsage(telemetry)) {
+    import('./usage-settings.ts')
+      .then((m) => m.mountUsageSettings(into, {
+        ...telemetry, workspace: workspaceName() || tRaw('your organisation'),
+        saved: (consented) => { if (telemetry) telemetry.consented = consented; },
+      }))
+      .catch(() => { /* additive; the counts themselves do not depend on the card */ });
+  }
   return true;
 }
 
@@ -1236,6 +1252,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
   unregisterAccountChip = null;
   unregisterWorkspaceSocial?.();
   unregisterWorkspaceSocial = null;
+  stopUsageCounts();
   try {
     session = await fetchSession();
     // The instance `auth` came from (`askedOf`) is no longer the one in use: catalog
@@ -1526,6 +1543,9 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
           })
           .catch(() => { /* additive; never block or break boot */ });
       }
+      // Counts of what is used, for a workspace that asks for them. A policy that could
+      // not be read (failClosed leaves no config) asks for nothing.
+      if (wantsUsage(orgConfigState?.telemetry)) stopUsage = startUsageReports();
       emit();
       // The inbox, for every member: it refetches when the tab comes back and while it
       // is visible, so a request, an answer or a welcome arrives without a reload, and
@@ -1639,6 +1659,7 @@ function readCachedOrgConfig(expectedSub?: string): OrgConfig | null {
 
 /** TEST-ONLY: reset module state between cases. */
 export function _resetOrgForTests(): void {
+  stopUsageCounts();
   stopAiPolicyPolling();
   setInstallTag(null);
   session = null;

@@ -14,7 +14,7 @@ Most software asks for your trust. This section does the opposite: every claim L
 | Area | What Lolly does | Receipt and check |
 |---|---|---|
 | Copyright and creative rights | Records source licences, attribution obligations and delivery credits in the file; never claims legal clearance for your use | [Creative rights and credits](/info/creative-rights.html) |
-| Data privacy and local execution | Renders on your device with no account and no telemetry; connects online only when you trigger a network feature | [Privacy Policy](/info/privacy.html) |
+| Data privacy and local execution | Renders on your device with no account and no telemetry of its own; connects online only when you trigger a network feature or sign in to your organisation's workspace | [Privacy Policy](/info/privacy.html) |
 | Provenance and AI disclosure | Signs exports with Content Credentials (C2PA), preserves existing chains across edits and marks AI-generated assets | [Content Credentials](/info/content-credentials-identity.html) |
 | Personal details and metadata cleanup | Inspects and strips hidden metadata, EXIF and personal details in memory on your device before you share a file | [Verify It Yourself](/info/verify-yourself.html) |
 | Encrypted and permission-locked files | Refuses password-protected, encrypted or permission-locked inputs predictably instead of trying to bypass restrictions | [Verify It Yourself](/info/verify-yourself.html) |
@@ -70,10 +70,10 @@ Nothing to sell you, nothing to take. Four commitments, stated once and checkabl
 
 - <!--i:check--> **Free, and it stays free.** A released version is licensed so it can never be taken back. The free Lolly always exists; the exact mechanism is on [How Lolly compares](/info/positioning.html).
 - <!--i:code--> **Open source.** Read it, run it, fork it, keep a copy.
-- <!--i:eyeoff--> **Blind by design.** The Lolly app sends no analytics, usage reports or crash reports, so nobody, the makers included, can see what you make or how you use the app; see the [Privacy Policy](/info/privacy.html). A tool that cannot see you has nothing to sell about you.
+- <!--i:eyeoff--> **Blind by design.** The Lolly app sends the project no analytics, usage reports or crash reports. Unless you sign in to an organisation's own server, nobody, the makers included, can see what you make or how you use the app; see the [Privacy Policy](/info/privacy.html). A tool that cannot see you has nothing to sell about you.
 - <!--i:checklist--> **Your vote, visible.** Anything that touches the internet happens by your choice, at the moment you choose, and the code that keeps that promise is open.
 
-A Lolly Work server, which an organisation runs for its members, is different. When your app is connected to one, the server keeps an audit log of sign-ins and other governed actions such as approvals. It records which app versions connect and, while you are signed in, from which devices. It can also store usage events made of labels such as a tool id, never your inputs, at a level the organisation sets, from a client that sends them. Lolly's own apps send none today. See [Telemetry and dashboards](/info/work-telemetry.html).
+A Lolly Work server, which an organisation runs for its members, is different. When your app is connected to one, the server keeps an audit log of sign-ins and other governed actions such as approvals. It records which app versions connect and, while you are signed in, from which devices. Unless the organisation turns them off, it also receives usage counts from the app: labels such as a tool id or a file format, never your inputs. The app says so when you connect. See [Telemetry and dashboards](/info/work-telemetry.html).
 
 **We built Lolly for ourselves.** SUSE needed thousands of on-brand files, made without handing anything to outside services. So we built a tool that does all of it on the device, and released it as open source, like everything else we make. We keep maintaining it because we use it every day. **There is no obligation:** everything here works with or without us.
 

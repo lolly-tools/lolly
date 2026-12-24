@@ -1151,15 +1151,23 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
   gap: var(--sp-2);
 }
 .org-linked-signins,
+.org-usage-counts,
 .org-account-agents {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid hsl(var(--border));
 }
-.org-linked-signins-title {
+.org-linked-signins-title,
+.org-usage-counts-title {
   margin: 0 0 4px;
   font-size: var(--fs-md);
   font-weight: 650;
+}
+.org-usage-counts-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ui-size-target);
 }
 .org-linked-signins-list {
   list-style: none;

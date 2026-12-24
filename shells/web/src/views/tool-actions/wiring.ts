@@ -35,6 +35,7 @@ import { foldBody } from '../../lib/disclosure-motion.ts';
 import { stepFor } from '../../lib/unit-steps.ts';
 import { renderSong, songUrlToWavBlobUrl } from '../../lib/zzfxm-render.ts';
 import { bumpMetric, recordFormat } from '../../metrics.js';
+import { noteUsage } from '../../lib/usage-events.ts';
 import { escape as escapeText } from '../../utils.js';
 import { wireDurableConsent } from '../export-durable-card.ts';
 import { wirePreflight } from '../export-preflight.ts';
@@ -1559,6 +1560,7 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
         }
         // A collaboration mount suppresses private device activity.
         if (experience.recordDeviceActivity !== false && !forReview) {
+          noteUsage({ event: 'render.export', attrs: { toolId: manifest.id, format: fmt, destination: 'download' } });
           const entry = { toolId: manifest.id, label: manifest.name, filename: outputBase,
             format: fmt, query: shareUrlState(runtime.getModel()), ...(ta.activeSlot ? { slot: ta.activeSlot } : {}) };
           void import('../../lib/export-activity.ts').then(({ recordExportActivity }) => recordExportActivity({
