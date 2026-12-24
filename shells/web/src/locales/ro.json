@@ -11954,5 +11954,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Editarea multiplă funcționează pe {min}–{max} sesiuni salvate - primite {count}. În Proiecte, selectează sesiunile (Cmd/Ctrl-clic), apoi alege „Editează împreună”.",
   "Additional options": "Opțiuni suplimentare",
   "Turned off in Additional options: {names}": "Dezactivat în Opțiuni suplimentare: {names}",
-  "your additional options": "opțiunile tale suplimentare"
+  "your additional options": "opțiunile tale suplimentare",
+  "Only in this tab": "Doar în această filă",
+  "Use {name} in this tab": "Folosește {name} în această filă",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Acest sistem de design provine de la o instanță Lolly Work, așa că poate fi folosit doar în toate filele."
 }

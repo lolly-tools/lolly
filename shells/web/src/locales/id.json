@@ -11864,5 +11864,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Multi-edit bekerja pada {min}–{max} sesi tersimpan - terpilih {count}. Di Proyek, pilih sesi (Cmd/Ctrl-klik), lalu pilih “Edit bersama”.",
   "Additional options": "Opsi tambahan",
   "Turned off in Additional options: {names}": "Dinonaktifkan di Opsi tambahan: {names}",
-  "your additional options": "opsi tambahan Anda"
+  "your additional options": "opsi tambahan Anda",
+  "Only in this tab": "Hanya di tab ini",
+  "Use {name} in this tab": "Gunakan {name} di tab ini",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Sistem desain ini berasal dari instans Lolly Work, jadi hanya bisa digunakan di semua tab."
 }

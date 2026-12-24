@@ -237,12 +237,13 @@ Discrete brands in the wild: Unilever and Procter & Gamble.
 **What to do today:**
 
 1. Make a **design system per brand** on the same device: **Make a new one** in **Settings → Preferences → Design systems**, or open each brand's file.
-2. Switch per job in **Settings → Preferences → Design systems**, or from the strip of covers in **Settings → Design system**. One active design system applies to the whole device. A link that carries `ds=` switches the device to that design system.
-3. Keep each brand's work in a folder of its own in **Projects**.
-4. Open a saved piece while another design system is active, and a notice at the top of the tool shows the design system the piece was made with. A button offers the switch when that design system is on the device.
-5. A Lolly workspace supplies one design system to everyone who joins it, so each brand that needs a workspace has its own.
+2. Switch per job in **Settings → Preferences → Design systems**, or from the strip of covers in **Settings → Design system**. The choice applies to every tab you open. A link that carries `ds=` switches the device to that design system.
+3. To work on two brands side by side in a browser, open a second tab and tick **Only in this tab** in the design system menu. From then on, a design system you choose there stays with that tab, through a reload, until you clear the tick or close the tab. Pieces saved in the tab record its design system.
+4. Keep each brand's work in a folder of its own in **Projects**.
+5. Open a saved piece while another design system is active, and a notice at the top of the tool shows the design system the piece was made with. When that design system is on the device, one button uses it in this tab and another switches every tab.
+6. A Lolly workspace supplies one design system to everyone who joins it, so each brand that needs a workspace has its own.
 
-**Not yet:** an artefact does not own its design system, so two brands cannot be open side by side, and a workspace cannot supply a different design system to different groups of people. **Until then:** finish one brand's piece, then switch. In a terminal, each command takes one design system: `lolly system use <id>` switches the terminal, and `--file=<tokens.json>` holds a design system for one Lolly Design run ([Which design system a command uses](/info/cli-decks.html#which-design-system-a-command-uses)).
+**Not yet:** a piece does not open in its own design system without a press of the button, and a workspace cannot supply a different design system to different groups of people. **Until then:** choose **Use (name) in this tab** in the notice. A design system from a Lolly Work instance applies to every tab. In a terminal, each command takes one design system: `lolly system use <id>` switches the terminal, and `--file=<tokens.json>` holds a design system for one Lolly Design run ([Which design system a command uses](/info/cli-decks.html#which-design-system-a-command-uses)).
 
 <!--i:eti-link-->
 ## Across the groups

@@ -11999,5 +11999,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Edycja zbiorcza działa dla {min}–{max} zapisanych sesji - wybrano {count}. W Projektach zaznacz sesje (Cmd/Ctrl-kliknięcie), a następnie wybierz „Edytuj razem”.",
   "Additional options": "Dodatkowe opcje",
   "Turned off in Additional options: {names}": "Wyłączone w Dodatkowych opcjach: {names}",
-  "your additional options": "twoje dodatkowe opcje"
+  "your additional options": "twoje dodatkowe opcje",
+  "Only in this tab": "Tylko w tej karcie",
+  "Use {name} in this tab": "Użyj {name} w tej karcie",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Ten system projektowy pochodzi z instancji Lolly Work, więc można go używać tylko we wszystkich kartach."
 }

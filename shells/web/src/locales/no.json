@@ -11909,5 +11909,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Flerredigering fungerer på {min}–{max} lagrede økter - fikk {count}. I Prosjekter velger du øktene (Cmd/Ctrl-klikk) og velger «Rediger sammen».",
   "Additional options": "Flere alternativer",
   "Turned off in Additional options: {names}": "Slått av i Flere alternativer: {names}",
-  "your additional options": "dine flere alternativer"
+  "your additional options": "dine flere alternativer",
+  "Only in this tab": "Bare i denne fanen",
+  "Use {name} in this tab": "Bruk {name} i denne fanen",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Dette designsystemet kommer fra en Lolly Work-instans, så det kan bare brukes i alle faner."
 }

@@ -11909,5 +11909,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Gumagana ang multi-edit sa {min}–{max} na naka-save na session - nakuha ay {count}. Sa Mga Proyekto, piliin ang mga session (Cmd/Ctrl-click), pagkatapos ay piliin ang “I-edit nang sabay”.",
   "Additional options": "Karagdagang opsyon",
   "Turned off in Additional options: {names}": "Naka-off sa Karagdagang opsyon: {names}",
-  "your additional options": "ang iyong mga karagdagang opsyon"
+  "your additional options": "ang iyong mga karagdagang opsyon",
+  "Only in this tab": "Sa tab na ito lang",
+  "Use {name} in this tab": "Gamitin ang {name} sa tab na ito",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Galing sa isang Lolly Work instance ang design system na ito, kaya magagamit lang ito sa lahat ng tab."
 }

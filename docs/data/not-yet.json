@@ -75,16 +75,16 @@
     {
       "id": "per-piece-design-system",
       "page": "brand-architectures",
-      "sentence": "an artefact does not own its design system, so two brands cannot be open side by side, and a workspace cannot supply a different design system to different groups of people.",
+      "sentence": "a piece does not open in its own design system without a press of the button, and a workspace cannot supply a different design system to different groups of people.",
       "retiredBy": [
-        "Each piece must keep its own design system and a workspace must select systems per group."
+        "A saved piece must open in its own design system unasked, and a workspace must select systems per group."
       ],
       "shipped": false,
       "stillTrue": {
         "file": "shells/web/src/lib/design-system/switch.ts",
-        "has": "await registry.setActive(id);"
+        "has": "await registry.setActive(id, { tab: !!opts.tab });"
       },
-      "review": "shells/web/src/lib/design-system/registry.ts keeps one active system; shells/web/src/views/design-document-context.ts selects document themes within that system."
+      "review": "shells/web/src/lib/design-system/tab-system.ts holds one system per tab and shells/web/src/views/tool-design-system-context.ts only reports a piece's own; shells/web/src/views/design-document-context.ts selects document themes within that system."
     },
     {
       "id": "client-material-separation",

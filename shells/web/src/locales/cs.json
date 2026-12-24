@@ -11999,5 +11999,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Hromadná úprava funguje pro {min}–{max} uložených relací - vybráno {count}. V Projektech vyberte relace (Cmd/Ctrl-kliknutí) a zvolte „Upravit společně“.",
   "Additional options": "Další možnosti",
   "Turned off in Additional options: {names}": "Vypnuto v Dalších možnostech: {names}",
-  "your additional options": "tvé další možnosti"
+  "your additional options": "tvé další možnosti",
+  "Only in this tab": "Jen na této kartě",
+  "Use {name} in this tab": "Použít {name} na této kartě",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Tento designový systém pochází z instance Lolly Work, takže ho lze použít jen na všech kartách."
 }

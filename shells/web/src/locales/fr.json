@@ -11954,5 +11954,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "La modification multiple fonctionne sur {min}–{max} sessions enregistrées ({count} reçues). Dans Projets, sélectionnez les sessions (Cmd/Ctrl-clic), puis choisissez « Modifier ensemble ».",
   "Additional options": "Options supplémentaires",
   "Turned off in Additional options: {names}": "Désactivé dans Options supplémentaires : {names}",
-  "your additional options": "tes options supplémentaires"
+  "your additional options": "tes options supplémentaires",
+  "Only in this tab": "Uniquement dans cet onglet",
+  "Use {name} in this tab": "Utiliser {name} dans cet onglet",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Ce design system provient d’une instance Lolly Work : il ne peut être utilisé que dans tous les onglets."
 }

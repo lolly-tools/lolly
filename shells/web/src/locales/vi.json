@@ -11864,5 +11864,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Chỉnh sửa hàng loạt hoạt động với {min}–{max} phiên đã lưu - hiện có {count}. Trong Dự án, chọn các phiên (Cmd/Ctrl-nhấp), rồi chọn “Chỉnh sửa cùng nhau”.",
   "Additional options": "Tùy chọn bổ sung",
   "Turned off in Additional options: {names}": "Đã tắt trong Tùy chọn bổ sung: {names}",
-  "your additional options": "tùy chọn bổ sung của bạn"
+  "your additional options": "tùy chọn bổ sung của bạn",
+  "Only in this tab": "Chỉ trong thẻ này",
+  "Use {name} in this tab": "Dùng {name} trong thẻ này",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Hệ thống thiết kế này đến từ một phiên bản Lolly Work nên chỉ có thể dùng trong mọi thẻ."
 }
