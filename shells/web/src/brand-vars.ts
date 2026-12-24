@@ -27,6 +27,7 @@
 // set is the UNION over every importer - touching it here drags createRuntime
 // (Handlebars) + loadTool/validate (Ajv) + c2pa onto first paint. See
 // scripts/check-bundle-budget.ts.
+import { bootCache } from './lib/design-system/tab-system.ts';
 import { walkInk } from '../../../engine/src/interface-room.ts';
 import { colorToHex, isAlias } from '../../../engine/src/tokens.ts';
 import { parseOklch, oklchToHex, hexToOklch, parseHex, contrastRatio } from '../../../engine/src/brand-derive.ts';
@@ -417,8 +418,8 @@ async function applyBrandFonts(host: { tokens?: BrandTokens }): Promise<void> {
     }
   }
   try {
-    if (Object.keys(applied).length) localStorage.setItem(FONT_CACHE_KEY, JSON.stringify(applied));
-    else localStorage.removeItem(FONT_CACHE_KEY);
+    if (Object.keys(applied).length) bootCache.set(FONT_CACHE_KEY, JSON.stringify(applied));
+    else bootCache.remove(FONT_CACHE_KEY);
   } catch { /* storage unavailable - pre-boot restore just won't happen */ }
 }
 
@@ -467,10 +468,10 @@ async function applyBrandRadius(host: { tokens?: BrandTokens }): Promise<void> {
   } catch { /* no tokens / broken doc → platform default */ }
   if (radius) {
     document.documentElement.style.setProperty('--radius', radius);
-    try { localStorage.setItem(RADIUS_CACHE_KEY, radius); } catch { /* storage unavailable */ }
+    try { bootCache.set(RADIUS_CACHE_KEY, radius); } catch { /* storage unavailable */ }
   } else {
     document.documentElement.style.removeProperty('--radius');
-    try { localStorage.removeItem(RADIUS_CACHE_KEY); } catch { /* storage unavailable */ }
+    try { bootCache.remove(RADIUS_CACHE_KEY); } catch { /* storage unavailable */ }
   }
 }
 
@@ -496,10 +497,10 @@ async function applyBrandSpace(host: { tokens?: BrandTokens }): Promise<void> {
   } catch { /* no tokens / broken doc → platform default */ }
   if (space) {
     document.documentElement.style.setProperty('--space', space);
-    try { localStorage.setItem(SPACE_CACHE_KEY, space); } catch { /* storage unavailable */ }
+    try { bootCache.set(SPACE_CACHE_KEY, space); } catch { /* storage unavailable */ }
   } else {
     document.documentElement.style.removeProperty('--space');
-    try { localStorage.removeItem(SPACE_CACHE_KEY); } catch { /* storage unavailable */ }
+    try { bootCache.remove(SPACE_CACHE_KEY); } catch { /* storage unavailable */ }
   }
 }
 
@@ -1571,8 +1572,8 @@ export const CHROME_CACHE_MAX = 16384;
  *  mirror when there is no sheet (or one too long to restore). */
 function mirrorChrome(css: string): void {
   try {
-    if (css && css.length <= CHROME_CACHE_MAX) localStorage.setItem(CHROME_CACHE_KEY, css);
-    else localStorage.removeItem(CHROME_CACHE_KEY);
+    if (css && css.length <= CHROME_CACHE_MAX) bootCache.set(CHROME_CACHE_KEY, css);
+    else bootCache.remove(CHROME_CACHE_KEY);
   } catch { /* storage unavailable - the live sheet is already right */ }
 }
 
@@ -1718,8 +1719,8 @@ function applyBrandLogo(dataUrl: string | null): void {
 export const ACCENT_CACHE_KEY = 'brand-accent';
 function mirrorAccent(hex: string | null): void {
   try {
-    if (hex) localStorage.setItem(ACCENT_CACHE_KEY, hex);
-    else localStorage.removeItem(ACCENT_CACHE_KEY);
+    if (hex) bootCache.set(ACCENT_CACHE_KEY, hex);
+    else bootCache.remove(ACCENT_CACHE_KEY);
   } catch { /* storage unavailable - the live chrome is already right */ }
 }
 
