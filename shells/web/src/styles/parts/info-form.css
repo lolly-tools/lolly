@@ -1080,22 +1080,8 @@
 }
 .form-page .cities button {
   min-height: 40px;
-}
-.form-page .translate {
-  display: inline-flex;
-  gap: 7px;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 460;
-  min-height: 40px;
-  color: #425651;
-  position: relative;
-  z-index: 2;
-  margin-top: 3px;
-}
-.form-page .translate:hover span {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  min-width: 44px;
+  white-space: nowrap;
 }
 .form-page .pass [lang='en'],
 .form-page .playline,
@@ -1162,9 +1148,6 @@
     font-size: 14px;
     padding-inline: 12px;
     min-height: 40px;
-  }
-  .form-page .translate {
-    font-size: 13px;
   }
 }
 @media (max-width: 385px) {
@@ -2070,7 +2053,6 @@ html[data-theme='dark']
     .copy p,
     .contact,
     .form-footer,
-    .translate,
     .filters button,
     .segments button:not([aria-pressed='true']),
     .constellation a,

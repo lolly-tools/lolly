@@ -44,8 +44,7 @@ const hero = `
 <div class="sound"><div class="soundhead">${mark}<span><bdi class="form-name">Form</bdi><br><span class="radio-label">Radio</span></span><div class="sig">01</div></div><div class="waves">${bars}</div><div class="playline"><b>▶</b><i></i><span>00:24</span></div></div>
 <div class="pass"><div class="passmain"><div><b class="form-name">Form</b><span class="access-label">ALL ACCESS</span></div><div><strong dir="ltr" class="p-code">BNE</strong><span class="p-city">Brisbane</span><span class="p-day">17 JUL</span></div></div><div class="stub"><div></div></div></div>
 </div></div>
-<div class="cities segments enhanced" role="group" aria-label="Campaign city"></div>
-<button class="translate enhanced">${icon('M2 12h20M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M12 2a16 16 0 0 0 0 20A16 16 0 0 0 12 2', 16)}<span>Try translation</span></button>
+<div class="cities segments enhanced" role="group" aria-label="Campaign language"></div>
 </div></section>`;
 
 const tunes = [
