@@ -477,7 +477,7 @@ function section(rb: RbCtx, id: SectionId, children: HTMLElement[], opts: { flag
   body.hidden = !open;
   body.append(...children);
   head.addEventListener('click', () => {
-    const nowOpen = body.hidden;
+    const nowOpen = !!body.hidden;
     local.open.set(id, nowOpen);
     head.setAttribute('aria-expanded', String(nowOpen));
     body.hidden = !nowOpen;
@@ -849,7 +849,7 @@ function compiledSection(rb: RbCtx): HTMLElement | null {
     body.hidden = !open;
     head.setAttribute('aria-controls', body.id);
     head.addEventListener('click', () => {
-      const nowOpen = body.hidden;
+      const nowOpen = !!body.hidden;
       if (nowOpen) local.codesOpen.add(code);
       else local.codesOpen.delete(code);
       head.setAttribute('aria-expanded', String(nowOpen));

@@ -2018,7 +2018,7 @@ export function wireColorField(scope: HTMLElement, { onChange = () => {}, onInte
     if (!field) return;
     toggle.addEventListener('click', () => {
       const fine = field.querySelector<HTMLElement>('[data-color-fine]');
-      if (fine) setFine(field, fine.hidden);
+      if (fine) setFine(field, !!fine.hidden);
     });
   });
   // A colour the palette cannot produce opens the fold by itself: that user is

@@ -35,7 +35,7 @@
     "butterchurn-presets": "^2.4.7",
     "css-tree": "^3.2.1",
     "dom-to-image-more": "^3.11.0",
-    "dompurify": "^3.5.1",
+    "dompurify": "^3.5.2",
     "fflate": "^0.8.4",
     "flatpickr": "^4.6.13",
     "fzstd": "^0.1.1",

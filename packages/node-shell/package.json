@@ -258,7 +258,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "typescript": "^5.5.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "woff2-encoder": "2.0.0"
   }
 }

@@ -70,8 +70,8 @@ overrides:
   # from resting on what each range happens to allow, and `ink-testing-library`, which the
   # TUI tests render through, declares no react dependency at all: it takes whichever copy
   # sits at the root, so a second React anywhere in the tree renders every frame empty.
-  'react': '^19.2.8'
-  'react-dom': '^19.2.8'
+  'react': '^19.3.0'
+  'react-dom': '^19.3.0'
   '@huggingface/transformers>sharp': '$sharp'
   '@huggingface/transformers>onnxruntime-node': '$onnxruntime-node'
   # One Chromium revision for the whole repo. `playwright` pins its own
