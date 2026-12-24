@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Static first frame for /info and the in-app reader. The city, gallery and
 // company directory work from the same markup in both hosts.
+import { productionSection, campaignSection } from './production-section.ts';
 import { DOC_LOGOS } from './logos.ts';
 const icon = (d: string, w = 22) =>
   `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -25,6 +26,12 @@ const hero = `
 <a href="/info/start/quickstart.html">Get started</a>
 <a href="/info/create/collaborate.html">Join a project</a>
 <a href="/info/create/integrations.html">Integrations</a>
+<a href="#savings">Production calculator</a>
+<a href="#on-demand">On-demand campaigns</a>
+<a href="/info/create/brand-studio.html">Brand leads</a>
+<a href="/info/build/mcp.html">Connect an agent</a>
+<a href="/info/build/mcp.html#install-lolly-in-chatgpt">Use ChatGPT</a>
+<a href="/info/manage/run-a-partner-programme.html">Partner programmes</a>
 <a href="/info/build/ai-agents.html">AI agents</a>
 <a href="/info/manage/organisation-management.html">Manage a team</a>
 <a href="/info/operate/work-deployment-options.html">Deploy Work</a>
@@ -32,12 +39,13 @@ const hero = `
 </div></details></nav></header>
 <section class="paper split wrap form-hero">
 <div class="copy"><h1>One brand.<br><span>Every medium.</span></h1>
-<p class="saves">Lolly saves <strong>your time, attention and tokens.</strong></p>
+<p class="saves">Set the type, colours and layout once. Make the next version <strong>without another AI call.</strong></p>
 <div class="actions">
 <a href="/" class="primary open-lolly">Open Lolly ${arrow}</a>
 <a href="/#/tool/design" class="primary try-design">Try Design ${arrow}</a>
 <a href="https://apps.apple.com/app/id6836763603" class="appstore"><img width="132" height="44" alt="Download on the App Store" src="/info/form-media/store.svg"></a>
-</div></div>
+</div>
+<a class="ed-jump" href="#savings">Calculate time and token savings ${arrow}</a></div>
 <div class="proof">
 <div class="mount"><div class="campaign" role="img" aria-label="Form festival poster, radio clip and ticket for Brisbane, 17 July 2027" lang="en">
 <div class="print"><div class="postertop"><span class="form-name">Form</span><b>27</b></div><div class="sculpt"><img src="/info/form-media/form-0.svg" alt="" fetchpriority="high"></div><div class="posterfoot"><span class="p-city">Brisbane</span><span class="p-date">17.07.27</span></div></div>
@@ -83,7 +91,7 @@ function gallery() {
  <div class="cardFoot"><span>${title}</span><small>${tag}</small></div></a>`;
     })
     .join('');
-  return `<section class="rain"><div class="wrap lead"><h2>All potential to all mediums.</h2></div>
+  return `<section class="rain"><div class="wrap lead"><h2>One festival. Twelve ways to tell it.</h2></div>
  <div role="region" tabindex="0" aria-label="Form campaign examples. Use the left and right arrows to browse." class="rail"><div class="tiles">${cards}</div></div>
  <div class="fan-nav enhanced"><button aria-label="Previous example">${arrow}</button><a class="take" href="/#/tool/design"><span aria-live="polite">Open Design</span>${up}</a><button aria-label="Next example">${arrow}</button></div></section>`;
 }
@@ -143,5 +151,5 @@ const close = `<section class="constraint wrap"><h2>What must stay so everything
 <p class="contact">Questions? Contact Andy Fitzsimon <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p></div>
 <dialog class="lens" aria-label="Inspect Lolly screenshots"><div class="lensmenu"><button class="big-screen">Desktop</button><button class="little-screen">Phone</button><button class="close" aria-label="Close screenshot">${icon('M5 5l14 14M19 5 5 19')}</button></div><div class="zoom"><img alt=""></div></dialog>`;
 export function formLanding(integrations: string, canonical: (slug: string) => string): string {
-  return `<div class="form-page" lang="en">${hero}${gallery()}${studio}${directory(integrations, canonical)}${close}</div>`;
+  return `<div class="form-page" lang="en">${hero}${productionSection}${gallery()}${campaignSection}${studio}${directory(integrations, canonical)}${close}</div>`;
 }

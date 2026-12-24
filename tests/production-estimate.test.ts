@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: MPL-2.0
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { expandCampaignBom } from '../engine/src/campaign-bom.ts';
+import { festivalPlan } from '../shells/web/src/lib/campaign-example.ts';
+import {
+  estimate,
+  fields,
+  rows,
+  type Budget,
+  type Workflow,
+} from '../shells/web/src/lib/production-estimate.ts';
+
+const budget = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v[1]])) as Budget;
+const workflow = (i: 1 | 2) =>
+  Object.fromEntries(Object.entries(rows).map(([k, v]) => [k, v[i]])) as Workflow;
+const a = workflow(1),
+  b = workflow(2);
+
+test('the ten-card example compares output only and permits a zero-call baseline', () => {
+  const result = estimate(budget, a, b);
+  assert.equal(result.before.tokens, 720);
+  assert.equal(result.after.tokens, 40);
+  assert.equal(result.hours, 0.5);
+  assert.equal(result.tokens, 680);
+  assert.equal(estimate(budget, { ...a, calls: 0 }, b).tokens, -40);
+  assert.equal(estimate(budget, { ...a, calls: 0 }, { ...b, calls: 0 }).tokens, 0);
+});
+
+test('count failed attempts, fixed overhead and partial batch calls without crediting rejected files', () => {
+  const r = estimate(budget, a, { ...b, input: 30, context: 10, calls: 0.2, retries: 0.1, pass: 50 });
+  assert.ok(Math.abs(r.after.tokens - 112) < 1e-8);
+  assert.ok(Math.abs(r.after.perFile! - 22.4) < 1e-8);
+  assert.equal(r.comparable, false);
+  const failed = estimate(budget, a, { ...b, pass: 0 });
+  assert.equal(failed.after.perFile, null);
+  assert.equal(failed.after.unitCost, null);
+});
+
+test('one-time costs stay separate and Work provisioning does not affect token usage', () => {
+  const r = estimate({ ...budget, rate: 60, hosting: 10, people: 4, admin: 1 }, a, b);
+  assert.equal(r.net, 50);
+  assert.equal(r.year, 570);
+  assert.equal(r.payback, 0.6);
+  assert.equal(r.tokens, 4 * 680);
+  assert.equal(estimate({ ...budget, hosting: 10 }, a, b).payback, null);
+  assert.equal(
+    estimate({ ...budget, inputPrice: 1, outputPrice: 2 }, { ...a, input: 10 }, b).before.modelCost,
+    1540 / 1e6,
+  );
+});
+
+test('every downloadable Work path matches its actual BOM cell, without rendering', async () => {
+  for (const [v, n] of [
+    [1, 1],
+    [10, 12],
+    [20, 20],
+  ] as const) {
+    const { bom, paths } = festivalPlan(v, n);
+    const { cells } = await expandCampaignBom(bom);
+    assert.equal(cells.length, v * n);
+    assert.equal(new Set(paths).size, cells.length);
+    assert.deepEqual(
+      paths,
+      cells.map((c) => '/render/qr-code.svg?' + new URLSearchParams({ url: String(c.values.url) })),
+    );
+  }
+});
+
+test('the campaign guide contains an executable two-cell example', async () => {
+  const guide = readFileSync(new URL('../docs/content-factory.md', import.meta.url), 'utf8');
+  const sample = guide.split('### Plan before rendering')[1]!.split('```json')[1]!.split('```')[0]!;
+  const { cells } = await expandCampaignBom(JSON.parse(sample));
+  assert.equal(cells.length, 2);
+  assert.match(String(cells[1]!.values.url), /utm_source=ticket/);
+});

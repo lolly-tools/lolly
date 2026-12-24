@@ -81,6 +81,22 @@ Divide all input and output tokens, including failed attempts and corrections, b
 
 For a team on Lolly Work, count the time to agree on settings and approve a sample once, then track corrections and review time on each batch. Compare those figures with the same batch made individually.
 
+### Run a fair production comparison
+
+Start with the [production calculator](/info/#savings). Its sample hours, calls and acceptance rates are planning assumptions. The ten headlines and SVG strings above are the only measured token counts in that example. Here, AI tokens measure model usage. Design tokens store choices such as colour. Access tokens grant permission.
+
+Test the same files with a current model and its normal tools, an existing script or template, and Lolly with and without agent assistance. Give each route the same data, fonts, time limit and delivery requirements. If a route cannot make the requested format, record that outcome. A screenshot of a slide cannot pass a request for editable text.
+
+| Sample brief | Review before accepting |
+|---|---|
+| Adapt a 12-slide deck to a second design system | Check editability, type substitution and overflow on every slide. |
+| Produce 50 cards from a spreadsheet | Match every row, including the longest names. Check margins, contrast and logo use. |
+| Update one series in a chart five times | Compare every value, unit and legend with the source after each edit. |
+
+Record first-pass successes, final accepted files, time to delivery and operator minutes. Keep first setup separate. Include provider fees for non-text generation, hosting and human review. Publish the model, version, date, tool versions, brief, retry cap and source files with any result you share. Only compare cost per 100 accepted outputs where at least one file passed. Label extrapolations.
+
+[Reproduce the ten-card text count](https://github.com/lolly-tools/lolly/blob/main/scripts/count-card-tokens.mjs) with the pinned tokenizer in the script instructions. It makes no model calls.
+
 ### How much work does it take?
 
 | Who is making the cards? | Set up once | For each run |

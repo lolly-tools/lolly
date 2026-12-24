@@ -183,7 +183,7 @@
 .form-page details {
   position: relative;
 }
-.form-page details div {
+.form-page .guides div {
   position: absolute;
   top: calc(100% + 20px);
   right: 0;
@@ -198,11 +198,11 @@
   box-shadow: var(--ui-elevation-floating, 0 8px 40px #00191829);
   z-index: 10;
 }
-.form-page details div a {
+.form-page .guides div a {
   padding: 9px 10px;
   border-radius: var(--radius-md, 10px);
 }
-.form-page details div a:hover {
+.form-page .guides div a:hover {
   background: #edf6e0;
 }
 .form-page .split {
@@ -2172,4 +2172,100 @@ html[data-a11y-motion="reduce"] .form-page .connections h2 svg,
 html[data-a11y-motion="reduce"] .form-page .constellation svg {
   transition: none;
 }
+/* Production estimate. Keep the typeset result legible beside an open editor. */
+.form-page .ed-jump {display:inline-flex;align-items:center;gap:.5em;margin-top:24px;color:var(--green);font-size:18px;font-weight:570;border-bottom:1px solid currentColor;padding-bottom:3px}
+.form-page .ed-jump svg {transform:rotate(90deg)}
+.form-page .edition {background:#053932;color:#faf9ed;padding:var(--air) 0;color-scheme:dark}
+.form-page :is(.edition,.ed-proof) a,.form-page .edition button {text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+.form-page .edition :is(a,button) {color:#dcfa91}
+.form-page .ed-kicker {font:600 13px SUSE, sans-serif;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:18px}
+.form-page .ed-head,.form-page .ed-form,.form-page .ed-proof {display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:start}
+.form-page .ed-head {align-items:end;margin-bottom:clamp(32px,4vw,72px)}
+.form-page .ed-head h2 {font-size:clamp(44px,4.6vw,82px);letter-spacing:-.035em}
+.form-page .ed-head p,.form-page .ed-proof p {font-size:clamp(17px,1.4vw,22px);text-wrap:pretty}
+.form-page .ed-head strong {font-weight:580;color:#dcfa91}
+.form-page .ed-form[hidden] {display:none}
+.form-page .ed-form,.form-page .ed-method {font-size:clamp(16px,1.14vw,20px);line-height:1.35}
+.form-page .ed-form>* {min-width:0}
+.form-page .edition :is(input,select) {display:block;width:100%;max-width:100%;min-width:0;padding:10px 8px;margin-top:6px;color:inherit;font:550 1.15em SUSE,sans-serif;background:#124b43;border:1px solid #6f9990;border-radius:6px;line-height:1.25;font-variant-numeric:tabular-nums}
+.form-page .edition input:read-only {background:none;border-style:dashed}
+.form-page .edition input:invalid {outline:2px solid #ffad9b}
+.form-page .edition :is(input,select):focus-visible {outline:3px solid #fbd453;outline-offset:2px}
+.form-page .edition select {font:530 clamp(22px,2vw,34px) Outfit,sans-serif;padding:12px 8px}
+.form-page .ed-controls p,.form-page .ed-method p {font-size:1em;text-wrap:pretty;margin:12px 0 20px;color:#d1e9de}
+.form-page .ed-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:18px}
+.form-page :is(.ed-method,.ed-form details,.ed-list details) {border-block-start:1px solid #8eb8aa80}
+.form-page :is(.ed-method,.ed-form details,.ed-list details) summary {padding-block:18px;font-weight:540}
+.form-page :is(.ed-method,.ed-form details,.ed-list details) summary::after {content:'+';margin-left:auto;font-size:1.45em;font-weight:370;line-height:1}
+.form-page :is(.ed-method,.ed-form details,.ed-list details)[open] summary::after {content:'−'}
+.form-page .ed-method {margin-top:36px}
+.form-page .ed-method p {max-width:78ch}
+.form-page .ed-sheet {background:#e6f4bf;color:#063730;padding:clamp(21px,3vw,52px);border-radius:18px;position:sticky;top:16px;font-variant-numeric:tabular-nums}
+.form-page .ed-sheet .ed-kicker {margin:0}
+.form-page .ed-sheet :is(a,button) {color:inherit;font-size:.94em}
+.form-page .ed-line {display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.form-page .ed-big {display:block;font:590 clamp(54px,7.6vw,128px)/1.05 Outfit,sans-serif;letter-spacing:-.055em;margin:20px 0 5px;overflow-wrap:anywhere}
+.form-page .ed-big[data-long] {font-size:clamp(26px,3vw,50px)}
+.form-page .ed-big + span {font-size:1.15em;font-weight:550}
+.form-page .ed-bars {margin-top:24px}
+.form-page .ed-track {background:#09373319;height:18px;margin:6px 0 12px;overflow:hidden}
+.form-page .ed-track div {background:#006b51;height:100%}
+.form-page .ed-bars>div:first-child .ed-track div {background:repeating-linear-gradient(-55deg,#073b35,#073b35 3px,transparent 3px,transparent 5px)}
+.form-page .ed-sheet p {font-size:.96em;text-wrap:pretty;margin:10px 0 16px;line-height:1.35}
+.form-page .ed-sheet .ed-verdict {font-weight:620;margin:16px 0 4px}
+.form-page .ed-sheet.ed-invalid > :not(.ed-line,[role=status]) {display:none}
+.form-page .ed-form table {width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.2;background:transparent;color:inherit;font:inherit}
+.form-page .ed-form :is(td,th) {text-align:right;font-weight:470;padding:6px 0 6px 6px;border:0;border-bottom:1px solid currentColor;border-color:color-mix(in srgb,currentColor 23%,transparent);overflow-wrap:anywhere;background:none;color:inherit}
+.form-page .ed-form th:first-child {width:43%;text-align:left;padding-left:0}
+.form-page .ed-form thead th {font-weight:660}
+.form-page .ed-form td input {margin:0;font:inherit;text-align:right;padding:8px 4px}
+.form-page .ed-proof {padding-block:var(--air)}
+.form-page .ed-proof p {margin-top:22px;max-width:39ch}
+.form-page .ed-list summary {font-size:clamp(22px,2.25vw,38px);font-family:Outfit,sans-serif}
+.form-page .ed-list small {font:500 clamp(14px,1.2vw,20px) SUSE,sans-serif;margin-left:10px}
+.form-page .ed-list ol {margin:0;padding-left:1.3em;line-height:1.5;font-size:clamp(17px,1.25vw,21px)}
+.form-page .ed-list a {display:inline-block;margin:18px 0 28px}
+@media(max-width:900px){
+  .form-page .ed-head,.form-page .ed-form,.form-page .ed-proof {grid-template-columns:minmax(0,1fr);gap:26px}
+  .form-page .ed-sheet {position:static}
+  .form-page .ed-big {font-size:clamp(54px,14vw,94px)}
+  .form-page .ed-head h2 {font-size:clamp(34px,9vw,64px)}
+  .form-page .ed-jump {margin-top:16px;font-size:16px}
+}
+@media(max-width:480px){
+  .form-page .ed-sheet {margin-inline:-3vw;padding:18px 14px}
+  .form-page .ed-fields {gap:12px}
+  .form-page .ed-form table {font-size:15px}
+  .form-page .ed-form td input {font-size:16px}
+}
+
+.form-page .ed-numeral {position:relative}
+.form-page .ed-seal {position:absolute;width:21%;height:auto;aspect-ratio:1;max-height:none;top:0;right:0;color:#006b51}
+.form-page .ed-numeral:has([data-long]) .ed-seal {display:none}
+.form-page .ed-big {max-width:78%}
+.form-page .ed-big[data-long] {max-width:100%}
+.form-page .ed-accept {border-top:1px solid #8eb8aa80;padding-top:20px}
+.form-page .ed-proof .ed-list details:nth-child(2) summary small {background:linear-gradient(90deg,#50e2d2 25%,#ff91c5 25% 50%,#fbd453 50% 75%,currentColor 75%) bottom/100% 3px no-repeat;padding:5px 0}
+.form-page .ed-method p,.form-page .ed-controls p {font-weight:420}
+.form-page .guides div {max-height:72vh;overflow:auto}
+
+.form-page .ed-campaign {background:#ffb292;color:#472018;padding:var(--air) 0}
+.form-page .ed-campaign .wrap {display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center}
+.form-page .ed-campaign h2 {letter-spacing:-.035em}
+.form-page .ed-campaign p {font-size:clamp(17px,1.4vw,22px);margin-top:20px;text-wrap:pretty;max-width:44ch}
+.form-page .ed-campaign :is(button,a) {text-decoration:underline;text-underline-offset:.2em;font-weight:570}
+.form-page .ed-campaign :is(button,a,input):focus-visible {outline:3px solid #472018;outline-offset:3px}
+.form-page .ed-plan {font-size:clamp(16px,1.25vw,20px)}
+.form-page .ed-plan p {font-size:.92em}
+.form-page .ed-plan label span {display:flex;justify-content:space-between}
+.form-page .ed-plan input[type=range] {width:100%;display:block;margin:0 0 6px;height:28px;accent-color:#472018;cursor:pointer}
+.form-page .ed-grid {width:100%;height:clamp(210px,21vw,360px);display:grid;gap:clamp(3px,.4vw,7px)}
+.form-page .ed-grid i {border:1px solid #823e31;border-radius:2px;position:relative}
+.form-page .ed-grid .printed {background:#472018;border-color:transparent}
+.form-page .ed-grid .printed::after {content:'';position:absolute;inset:25% 15%;background:repeating-linear-gradient(110deg,#ffb292 0 1px,transparent 1px 4px)}
+.form-page .ed-plan [role=status] {font-weight:620;margin:16px 0 24px}
+.form-page .ed-plan [data-address] {display:block;width:100%;border-radius:5px;background:transparent;border:1px solid currentColor;color:inherit;padding:8px 12px;font:inherit;margin-top:5px}
+.form-page .ed-plan button:disabled {opacity:.6;cursor:default}
+.form-page .ed-plan .ed-line {margin-top:16px}
+@media(max-width:900px){.form-page .ed-campaign .wrap {grid-template-columns:minmax(0,1fr);gap:32px}}
 }

@@ -82,6 +82,8 @@ capacity 120, refill 4 a second).
 <!--i:eti-gauge-->
 ## Dashboards
 
+**Can I measure token savings here?** A render count alone cannot tell you what a model would have done. Compare two runs of the same brief. Use the model provider’s usage records for calls and retries. Count approved files and time spent on setup, corrections and review separately. Enter the totals as per-file averages in the [production calculator](/info/#savings). Leave personal information and project content out of the comparison.
+
 The console turns these events, and the audit log, into four views. The routes behind them are
 in the [API reference](api.md#telemetry-activity-audit-fleet-and-setup).
 

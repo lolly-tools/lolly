@@ -2,6 +2,8 @@
 
 The Helm chart targets conformant Kubernetes clusters and is exercised on RKE2 and K3s. [Evaluate on a cluster](#evaluate-on-a-cluster) with sample users and in-memory storage, or [install for production](#install-for-production) with PostgreSQL, an identity provider and persistent asset storage. Use a separate release when moving from evaluation to production.
 
+**What opens after installation?** The default production chart serves the console at `/admin` and the API. To run the creative app at `/`, include a matched shell and pack in your [deployment values](deployment.md#helm-values-to-know). The [hosted sandbox](https://lolly.work) offers a quick way to compare roles before provisioning anything.
+
 <!--i:eti-checklist-->
 ## Before you start
 

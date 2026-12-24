@@ -3181,6 +3181,7 @@ function sideDoorJsonLd(opts: { name: string; description: string; url: string; 
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: 'Lolly',
+    sameAs: ['https://github.com/lolly-tools/lolly'],
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
     description: opts.description,
@@ -6912,7 +6913,7 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // sentence, so forty links previewed identically and told a reader nothing
   // about where they were going. Order: an explicit description, else the page's
   // own first sentence, else the site line for the landing page.
-  const description = t(page.description || (isLanding ? SITE_DESCRIPTION : mdDescription(md) || SITE_DESCRIPTION));
+  const description = isForm ? 'Make on-brand graphics, print PDFs, decks and video. Estimate AI tokens, review time and cost per accepted file for individuals and teams with or without Lolly Work.' : t(page.description || (isLanding ? SITE_DESCRIPTION : mdDescription(md) || SITE_DESCRIPTION));
 
   // The print edition, on the English page that names one (empty everywhere else).
   const edition = editionBarHtml(page, lang);
@@ -6986,7 +6987,7 @@ ${mast ? mast.band : pathwaysBand('')}
   ${contents.rail}
 </div>`;
 
-  const pageTitle  = isLanding ? LANDING_TITLE : `${t(page.title)} - Lolly`;
+  const pageTitle  = isForm ? 'Lolly Tools | Open-source brand design, batch rendering and AI token calculator' : isLanding ? LANDING_TITLE : `${t(page.title)} - Lolly`;
   const localeUrl  = `${SITE_URL}${localeHref(lang, page.slug)}`;
   const shareUrl   = `${PREVIEW_URL}${localeHref(lang, page.slug)}`;
   const alternates = LANGS.map(l =>
@@ -7039,6 +7040,7 @@ ${alternates}${seal}
 ${DOCS_INIT_TAG}
 ${DOCS_CSS_LINK}${isLanding || page.immersive ? `\n${DOCS_LANDING_CSS_LINK}` : ''}
 ${isForm || page.slug === 'tenets' ? `<link rel="stylesheet" href="/info/${FORM_CSS_FILE}">` : ''}
+${isForm ? sideDoorJsonLd({ name: 'Lolly', description, url: SITE_URL, featureList: ['Template-based batch rendering', 'Design systems', 'Production cost and token calculator', 'MCP server'] }) : ''}
 ${isForm ? `<script defer src="/info/${FORM_JS_FILE}"></script>` : ''}
 ${NOSCRIPT_NAV}
 </head>
@@ -7099,7 +7101,9 @@ function buildLlmsTxt(mdBySlug: Map<string, string>): string {
 
 Every page below is also served as plain markdown - a twin of the HTML page at
 the same slug under ${SITE_URL}/info/ - so fetch the .md URL directly. English
-only. Product landing copy: ${SITE_URL}/info/index.md
+only. Product overview: ${SITE_URL}/info/index.md
+Production calculator: ${SITE_URL}/info/#savings. See the counting method and limitations
+in ${SITE_URL}/info/create/collaborating-with-agents.md before quoting figures.
 
 ${DOCS_LICENSE_MD}
 
