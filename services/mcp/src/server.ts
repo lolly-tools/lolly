@@ -20,6 +20,20 @@ import { linkLargeResults, type HoldResult } from './result-files.ts';
 
 export { PROTOCOL_VERSION, SERVER_INFO } from './negotiation.ts';
 
+/** Focused 10-tool subset selectable via LOLLY_MCP_PROFILE=core or DispatchContext.toolProfile. */
+export const CORE_TOOL_NAMES: ReadonlySet<string> = new Set([
+  'lolly_list_tools',
+  'lolly_describe_tool',
+  'lolly_validate',
+  'lolly_build_url',
+  'lolly_render',
+  'lolly_transform',
+  'lolly_check',
+  'lolly_inspect_tokens',
+  'lolly_redact',
+  'lolly_verify',
+]);
+
 /** Local stdio and invited document endpoints lend the dispatcher a live bridge. */
 export interface DispatchContext {
   workChat?: WorkChat;
@@ -29,13 +43,16 @@ export interface DispatchContext {
   live?: LiveToolBridge;
   liveOnly?: boolean;
   invitedLive?: boolean;
+  toolProfile?: 'full' | 'core';
 }
 
 function toolsFor(context: DispatchContext) {
   if (context.workChat) return [chatTool];
   if (context.invitedLive) return AGENT_TOOLS;
   if (context.liveOnly) return LIVE_TOOLS;
-  return [...TOOL_DEFS, ...(context.fileScope ? PRIVATE_FILE_TOOLS : []), ...(context.live ? LIVE_TOOLS : [])];
+  const profile = context.toolProfile ?? (process.env.LOLLY_MCP_PROFILE === 'core' ? 'core' : 'full');
+  const base = profile === 'core' ? TOOL_DEFS.filter(tool => CORE_TOOL_NAMES.has(tool.name)) : TOOL_DEFS;
+  return [...base, ...(context.fileScope ? PRIVATE_FILE_TOOLS : []), ...(context.live ? LIVE_TOOLS : [])];
 }
 
 export async function dispatch(req: JsonRpcRequest, context: DispatchContext = {}): Promise<JsonRpcResponse | null> {
