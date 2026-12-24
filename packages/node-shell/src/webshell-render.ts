@@ -1074,8 +1074,8 @@ export const PAGE_DESIGN_SYSTEM_NAME_GLOBAL = '__lollyAutomationDesignSystemName
  * document its renders resolve token links in. A `.lolly` never carries one (the `#/open`
  * route refuses a file with a design system), so the system a page renders in is the
  * driver's choice alone. Nothing is installed in the page's store. A missing or
- * non-object document leaves the page on its content profile's system. `system` names the
- * document. When it is missing, the page records no design system at all.
+ * non-object document leaves the page on its content profile's system. `system` says which document
+ * that is. When it is missing, the page records no design system at all.
  */
 export async function seedPageDesignSystem(page: Page, doc: unknown, system?: DesignSystemSummary | null): Promise<void> {
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return;
