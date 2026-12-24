@@ -399,7 +399,7 @@ export function mountCanvasComments(runtime: object, capability: CanvasCommentsC
         y: Math.max(0, Math.min(1, .5 + (dx * Math.sin(rad) + dy * Math.cos(rad)) / object.h)) });
     } else start({ kind: 'canvas', surface: surface.id(), ...point });
   }, { capture: true, signal: abort.signal });
-  open.addEventListener('click', () => { layout.setOpen(panel.hidden); if (!panel.hidden) { void refresh(); close.focus(); } }, { signal: abort.signal });
+  open.addEventListener('click', () => { layout.setOpen(!!panel.hidden); if (!panel.hidden) { void refresh(); close.focus(); } }, { signal: abort.signal });
   panel.addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.stopPropagation(); layout.setOpen(false); placing = false; (controlsHost?.querySelector<HTMLElement>('.collab-settings') ?? open).focus(); return; }
     const field = (event.target as HTMLElement | null)?.tagName;

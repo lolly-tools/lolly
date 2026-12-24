@@ -489,7 +489,7 @@ function ensureWindow(): DockWindow {
   });
 
   tocBtn.addEventListener('click', () => {
-    setContentsOpen(toc.hidden);
+    setContentsOpen(!!toc.hidden);
   });
   frame.el.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || toc.hidden) return;
