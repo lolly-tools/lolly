@@ -395,7 +395,7 @@ export function openMatteDialog(host: MatteHost, opts: MatteDialogOpts = {}): Pr
       inputOf: () => fileInput,
       onFiles: (_tile, files) => { const file = files[0]; if (file) return loadSource(file); },
       onRefuse: () => showStatus(t('Drop one file at a time here.'), true),
-      busy: () => chooseEl.hidden,
+      busy: () => !!chooseEl.hidden,
     });
 
     // Run ENQUEUES and closes. The feasibility gate above still decides whether this

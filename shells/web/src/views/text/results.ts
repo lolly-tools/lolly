@@ -176,7 +176,7 @@ export function showResult(ctx: TextContext): void {
     ctx.presentation.inspect(extra);
   }
   const copyFirst =
-    query(ctx, '[data-apply]').hidden ||
+    !!query(ctx, '[data-apply]').hidden ||
     ctx.operations.find((operation) => operation.id === result.operation)?.group === 'Generate';
   query(ctx, '[data-apply]').classList.toggle('btn--primary', !copyFirst);
   query(ctx, '[data-copy-result]').classList.toggle('btn--primary', copyFirst);
