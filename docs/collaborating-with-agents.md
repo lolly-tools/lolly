@@ -61,6 +61,26 @@ Count each string separately with the `o200k_base` tokenizer, without a trailing
 These are sample text outputs. They exclude prompts, tool definitions, message formatting, tool results and retries. Image generators may charge per image. To compare total usage, run the same brief both ways and add up the input and output tokens across all turns, including setup. A long tool description can outweigh the saving on a single card.
 :::
 
+### How many tokens does a finished file take?
+
+A poster can look right on screen and still come back from the printer for missing bleed. If the words and artwork are approved, set the bleed and export again. That costs rendering time and a print check, but you can do it without another model call.
+
+Agree on what counts as a pass before comparing workflows. Here are three example briefs. Choose a tool that offers the format you need.
+
+| Delivery brief | What to set in Lolly | What to check in the finished file |
+|---|---|---|
+| A4 poster for a printer asking for 3 mm bleed | Choose [Print PDF](/info/create/exporting.html#print), the printer's CMYK press profile and 3 mm bleed. Extend the artwork past the trim edge. | Run the printer's preflight checks. Confirm the trim size, artwork in the bleed area, colour separation and legibility of small type. |
+| 10 seconds of motion at 3840 × 2160 and 60 fps | Set the size, duration, [frame rate and codec](/info/create/exporting.html#video). The browser and encoder can limit what you get. | Inspect the dimensions, duration and frame timing. Expect 600 frames. Watch for repeated frames during motion and check sound stays in sync. |
+| A stereo excerpt from a 48 kHz WAV | Trim the uncompressed source in [Lolly Audiogram](/info/create/exporting.html#audio). Export WAV with fades off and volume unchanged. | Check the sample rate, both channels and the cut points. Compare the samples with the source excerpt and listen for clicks. |
+
+Start with the export card or the CLI’s `--export-report` to see what Lolly measured in the file. Use a print preflight tool or media inspector for requirements the report leaves unverified.
+
+**Count every attempt.** Give each workflow the same source material, delivery brief and retry limit. Record the model version and tools it can use. An agent with a suitable renderer may pass on the first try. Check creative quality separately with a reviewer.
+
+Divide all input and output tokens, including failed attempts and corrections, by the number of accepted files. For example, if ten posters use 8,000 tokens and nine pass, that is about **889 tokens per accepted poster**. If none pass, report the unmet requirement. Show the first-pass rate, rendering fees and human review time alongside the token count.
+
+For a team on Lolly Work, count the time to agree on settings and approve a sample once, then track corrections and review time on each batch. Compare those figures with the same batch made individually.
+
 ### How much work does it take?
 
 | Who is making the cards? | Set up once | For each run |
