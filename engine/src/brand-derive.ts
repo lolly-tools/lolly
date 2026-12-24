@@ -664,7 +664,7 @@ function oklabDistance(a: Oklch, b: Oklch): number {
 
 /** Closer than this to its background, a fill has no edge a person can find. */
 const LEAD_VANISHES = 0.06;
-/** A deep lead on a dark background needs this much contrast; colour alone does not carry it. */
+/** A deep lead on a dark background needs this much contrast; colour alone is not enough. */
 const LEAD_ON_DARK = 2;
 
 /** Does the brand colour disappear into this background? */
@@ -728,7 +728,7 @@ function buildSemantic(
     surface = { step, value: neutral[step - 1]! };
   }
   // A brand colour this look's background would swallow (cream on a light look, black on
-  // a dark one) becomes the background, so the look still shows it.
+  // a dark one) becomes the background, so the look still shows the brand.
   if (!spec.primarySurface && leadVanishes(p, surface.value)) {
     surface = { ramp: 'primary', step: rampLeadStep(p.l, pRamp.length), value: p };
   }
