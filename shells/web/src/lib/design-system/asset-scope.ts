@@ -23,6 +23,7 @@
  * DOM-free. The active record is read from the same two stores the registry keeps, not
  * through the registry object, because the asset bridge is built before the registry.
  */
+import { tabOr } from './tab-system.ts';
 import { SHIPPED_DESIGN_SYSTEM_ID } from '../../../../../engine/src/design-system.ts';
 import {
   ACTIVE_DESIGN_SYSTEM_KEY, DESIGN_SYSTEMS_STORE, stripTokensSuffix, type DesignSystemRecord,
@@ -138,7 +139,7 @@ export async function readAssetScope(db: AssetScopeDb): Promise<AssetScope | nul
     const head = typeof source?.tokensHead === 'string' ? source.tokensHead : '';
     let active: CompanionAssets | null = null;
     if (!db.objectStoreNames || db.objectStoreNames.contains(DESIGN_SYSTEMS_STORE)) {
-      const activeId = await db.get('profile', ACTIVE_DESIGN_SYSTEM_KEY);
+      const activeId = tabOr(await db.get('profile', ACTIVE_DESIGN_SYSTEM_KEY));
       if (typeof activeId === 'string' && activeId !== SHIPPED_DESIGN_SYSTEM_ID) {
         const record = await db.get(DESIGN_SYSTEMS_STORE, activeId);
         active = await companionOfRecord(db, isRecordLike(record) ? record : null, companions);
@@ -162,7 +163,7 @@ export async function serverDrawsOtherSystem(db: AssetScopeDb): Promise<{ own: s
   try {
     const scope = await readAssetScope(db);
     if (!scope) return null;
-    const activeId = await db.get('profile', ACTIVE_DESIGN_SYSTEM_KEY);
+    const activeId = tabOr(await db.get('profile', ACTIVE_DESIGN_SYSTEM_KEY));
     if (typeof activeId !== 'string' || activeId === SHIPPED_DESIGN_SYSTEM_ID) return null;
     const record = await db.get(DESIGN_SYSTEMS_STORE, activeId);
     if (!isRecordLike(record) || record.source?.kind === 'shipped') return null;
