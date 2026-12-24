@@ -8,6 +8,18 @@ notice.
 Builds **within the repository** - depends on sibling workspace packages
 (`@lolly/engine`) / relative paths that only exist in that layout.
 
+## Tool profiles
+
+By default, `tools/list` exposes all 30 tools grouped across five workflows:
+
+- **Core (10 tools):** `lolly_list_tools`, `lolly_describe_tool`, `lolly_validate`, `lolly_build_url`, `lolly_render`, `lolly_transform`, `lolly_check`, `lolly_inspect_tokens`, `lolly_redact`, `lolly_verify`
+- **Design & Document Authoring (7):** `lolly_compile`, `lolly_inspect`, `lolly_measure`, `lolly_diff`, `lolly_measure_text`, `lolly_compose`, `lolly_package`
+- **Visual Inspection (3):** `lolly_look`, `lolly_sample_color`, `lolly_trace_edges`
+- **Brand, Decks & Campaigns (6):** `lolly_read`, `lolly_rebrand`, `lolly_unpack`, `lolly_resolve_intent`, `lolly_bom`, `lolly_draw_icon`
+- **Tool Authoring & Draft Chat (4):** `lolly_scaffold_tool`, `lolly_check_tool`, `lolly_make_tool`, `lolly_chat_edit`
+
+Set `LOLLY_MCP_PROFILE=core` to expose only the 10-tool core surface without renaming or changing any tool contract.
+
 ## Protocol and transports
 
 The server implements the stateless core of
