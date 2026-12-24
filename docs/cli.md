@@ -158,7 +158,7 @@ Start with what you have. Setup is optional, and each source can be added later.
   Explore first    lolly list
   Make something   lolly qr-code --url=https://example.com --output=qr.svg
 
-Design-system commands: lolly system status | list | use | import | add | export | inspect | diff | generate | sync
+Design-system commands: lolly system status | list | use | import | add | export | inspect | diff | generate | sync | link | update | unlink
 ```
 
 Piped into another program, the same bare `lolly` lists the tools instead.

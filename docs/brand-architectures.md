@@ -57,9 +57,9 @@ Arrangements group by how much of the parent brand the audience sees: the parent
 | Unify | Monolithic | One masterbrand, a descriptor and a division colour | One design system with a colourway per division, made in the Colours room and picked per artefact; each person takes their division's colourway as their own in Settings | An organisation setting a division's colourway for its people |
 | Unify | Expanded | The masterbrand above each product, each with its own colour and mark | One design system, a colourway and a logo identity per product; each product team takes its colourway as its own in Settings; a colourway can select the product logo through its tokens | Choosing the colourway's logo identity in the app |
 | Unify | Rotating lead colour | One brand whose lead colour changes from piece to piece, or shows every lead at once | One design system with colourways, chosen per row in a batch CSV or per file with `--themes` on the command line; charts, gradients and covers draw on every lead | A series that picks colourways by a rule; a colourway control in the batch grid |
-| Subset | Driven | The parent's logo with each business's name, tailored by audience | One design system, or a copy per business kept in step with **Review an upstream update** | A business design system that stays linked to the parent |
+| Subset | Driven | The parent's logo with each business's name, tailored by audience | One design system, or a **linked copy** per business that takes the parent's changes | Changes that arrive on another person's device by themselves |
 | Endorse | Appended | A brand's own mark with "by" the parent, for a limited time | A design system for the brand, a lockup layout or a finished custom mark, a published version for the endorsement | An end date on the brand relationship |
-| Endorse | Apparent | Distinct marks that share type, grid and motion | A design system per brand, copied from a shared start and kept in step with **Review an upstream update** | A shared core the brands follow as it changes |
+| Endorse | Apparent | Distinct marks that share type, grid and motion | A **linked copy** of the shared start per brand that follows its type, spacing and motion | Changes that arrive on another person's device by themselves |
 | Detach | Shadow | Related brands that each define themselves | A design system per brand with a named parent or partner in its token file | |
 | Detach | Discrete | Brands with no visible relationship | A design system per brand, switched per job; a saved piece offers to switch back to the design system it was made with | One artefact per brand open side by side |
 | Across | Co-branding | A partner’s mark on your artwork | Use a local or pack partner kit, a Design lockup layout or Logo Wall’s **Pair**. A Work partner programme can fill a company’s marks and details into templates. See [Co-branding](#co-branding). | |
@@ -155,7 +155,11 @@ Driven brands in the wild: Tata, Virgin and Mitsubishi.
 3. Keep the parent's tokens as a file too, with **Tokens (.json)** in the bar's **More** menu.
 4. An organisation that runs its own Lolly can supply the parent's design system to everyone. When its catalogue is not locked, it can also offer each business's design system beside the parent's, and each arrives as an editable copy ([Configuration](/info/configuration.html#supplied-and-local-design-systems)).
 
-**Not yet:** a copy does not stay linked to the parent, so a change to the parent does not reach the businesses by itself. **Until then:** when the parent changes, send each business the new **Tokens (.json)** file. In **Tokens → Inspect every token (advanced) → Review an upstream update**, the business gives the earlier file and the new one, reviews what moves and applies. A value the business changed itself comes up as a conflict, with **Keep local** or **Use incoming** to choose, and nothing changes until the business applies ([Review a change](/info/token-workflows.html#review-a-change)). `lolly system sync` does the same in a terminal.
+5. On one device, use **Settings → Preferences → Design systems → More actions → Make a linked copy** for each business, and choose **Everything**. When the parent changes, the copy's row shows **Take changes** with the number waiting. A value the business changed itself stays as it is, and logos follow too. **Stop following** ends the link and keeps every value.
+
+In a terminal, `lolly system link <parent>` makes the copy, and the parent can be a file in a shared repository. `lolly system update` shows what is waiting, and `--apply` takes the changes.
+
+**Not yet:** the link works between design systems on one device, or from a file a terminal can read. A parent kept on someone else's device does not reach the businesses by itself. **Until then:** send each business the new **Tokens (.json)** file. In **Tokens → Inspect every token (advanced) → Review an upstream update**, the business gives the earlier file and the new one, reviews what moves and applies ([Review a change](/info/token-workflows.html#review-a-change)).
 
 <!--i:eti-award-->
 ## Endorse: the parent stands behind a brand of its own
@@ -198,8 +202,9 @@ Apparent brands in the wild: Microsoft and Sony.
 1. Make the shared start once: type, spacing, corners and the other tokens every brand shares.
 2. **Export** its design system, and bring the file in again as each brand's own design system. Rename each in the studio's header and give each its own marks and colours.
 3. Keep the shared start's **Tokens (.json)** file for the next step.
+4. On one device, make each brand with **Make a linked copy** and choose **Type, spacing and motion**. The brand then takes changes to those groups and keeps its own colours and marks. In a terminal, use `lolly system link <start> --follow=foundations`.
 
-**Not yet:** copies drift apart. Nothing keeps the shared type, grid and motion in step as the shared start changes. **Until then:** after each change to the shared start, each brand runs **Review an upstream update** with the earlier file and the new one, as in [Driven](#driven).
+**Not yet:** a shared start on someone else's device does not reach the brands by itself. **Until then:** after each change, each brand runs **Review an upstream update** with the earlier file and the new one, as in [Driven](#driven).
 
 <!--i:eti-unlink-->
 ## Detach: brands that stand alone

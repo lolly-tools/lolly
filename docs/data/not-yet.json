@@ -41,13 +41,13 @@
     {
       "id": "parent-brand-updates",
       "page": "brand-architectures",
-      "sentence": "a copy does not stay linked to the parent, so a change to the parent does not reach the businesses by itself.",
+      "sentence": "the link works between design systems on one device, or from a file a terminal can read. A parent kept on someone else's device does not reach the businesses by itself.",
       "retiredBy": [
-        "Copies must follow parent updates and support audience-specific changes beyond colour."
+        "A linked system must reach a parent kept on another device, through a shared address or a Lolly Work instance."
       ],
       "shipped": false,
       "stillTrue": null,
-      "review": "shells/web/src/lib/design-system/registry.ts stores separate heads and sources, with no parent update subscription."
+      "review": "engine/src/brand-parent.ts records the parent and shells/web/src/lib/design-system/parent.ts reads it from this device's registry only."
     },
     {
       "id": "endorsement-lockup-term",
@@ -64,13 +64,13 @@
     {
       "id": "shared-brand-updates",
       "page": "brand-architectures",
-      "sentence": "copies drift apart. Nothing keeps the shared type, grid and motion in step as the shared start changes.",
+      "sentence": "a shared start on someone else's device does not reach the brands by itself.",
       "retiredBy": [
-        "Related brands must receive changes to their shared type, grid and motion."
+        "A linked system must reach a parent kept on another device, through a shared address or a Lolly Work instance."
       ],
       "shipped": false,
       "stillTrue": null,
-      "review": "shells/web/src/lib/design-system/registry.ts stores independent heads; updates still require an explicit review."
+      "review": "engine/src/brand-parent.ts records the parent and shells/web/src/lib/design-system/parent.ts reads it from this device's registry only."
     },
     {
       "id": "per-piece-design-system",

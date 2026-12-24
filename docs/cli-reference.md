@@ -374,6 +374,12 @@ Sessions are in `saved-state/<slot>.json` in that directory, in the record the d
 
 Terminal design systems are kept differently. `lolly system init`, `import`, `add` and `use` store them under `design-systems/`, with the list in `design-systems.json`, in the directory the order above picks. A bare `lolly` in a terminal also records there that you have seen its start screen.
 
+### Follow a parent design system
+
+`lolly system link <parent>` makes a copy that follows a parent and uses it from then on. The parent is another terminal design system's id, or a file such as a shared repository's `tokens.json`. `--name=` gives the copy its name. `--follow=foundations` follows type, spacing, shape and motion only, and `--follow=font,space` follows those token groups.
+
+`lolly system update` prints how many changes the parent has. `--apply` takes them. A value the copy changed itself is kept and listed. `lolly system unlink` stops following and keeps every value.
+
 <!--i:eti-globe-->
 ## Publish a brand page
 
