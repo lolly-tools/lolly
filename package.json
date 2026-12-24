@@ -212,7 +212,7 @@
     "playwright-core": "^1.63.0"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.23.0",
+    "@anthropic-ai/sdk": "^1.24.0",
     "@biomejs/biome": "^2.6.11",
     "@lolly-tools/core": "workspace:*",
     "@lolly-tools/node-shell": "workspace:*",
@@ -221,7 +221,7 @@
     "@observablehq/plot": "0.6.19",
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^26.6.12",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "@webgpu/types": "0.1.74",
     "d3-geo": "^3.1.2",
     "esbuild": "^0.28.2",
@@ -229,7 +229,7 @@
     "playwright": "1.63.0",
     "sharp": "^0.35.6",
     "svgo": "^4.1.0",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "@typescript/native": "npm:typescript@^7.1.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "yaml": "^2.9.1"
