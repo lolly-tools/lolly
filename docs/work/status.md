@@ -169,7 +169,11 @@ server MP4 and WebM rendering with video Content Credentials.
 ## Release history
 
 ::: timeline
-- <!--i:sparkle--> **1.2.5, 7 December 2026.** The current release: campaigns, slice approvals, `.ics` social calendars, inbound triggers, scheduled Release Packets and Lolly 1.2.5 shell parity.
+- <!--i:sparkle--> **1.3.1, 23 December 2026.** The current release: publish approved work to social networks, one public address that follows the newest approved version, a shorter admin console and a fix for CVE-2026-133245 in the HTML parser. Four database migrations. [Release notes](https://github.com/lolly-tools/lolly-work/releases/tag/v1.3.1).
+- <!--i:box--> **1.3.0, 18 December 2026.** Security release: Node.js 26.15.1 in every image, and checks on deeply nested JSON before it is read. [Release notes](https://github.com/lolly-tools/lolly-work/releases/tag/v1.3.0).
+- <!--i:box--> **1.2.8, 17 December 2026.** Safer catalog delivery order on PostgreSQL and full-size shader renders.
+- <!--i:box--> **1.2.7, 16 December 2026.** Design requests to partners limited to the fields you pick.
+- <!--i:box--> **1.2.5, 7 December 2026.** Campaigns, slice approvals, `.ics` social calendars, inbound triggers, scheduled Release Packets and Lolly 1.2.5 shell parity.
 - <!--i:box--> **1.2.4, 6 December 2026.** Workspace social threads, direct messages, `/ws/workspace` presence, whole-account agents and server MP4/WebM rendering.
 - <!--i:box--> **1.2.2, 24 November 2026.** Matched to Lolly 1.2.2, including YunoHost `1.2.2~ynh1` packaging.
 - <!--i:box--> **1.2.1, 19 November 2026.** Matched to Lolly 1.2.1.
