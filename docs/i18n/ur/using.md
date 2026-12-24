@@ -24,7 +24,7 @@
 
 نیچے کے بار میں **Open**، **Settings**، سرچ فیلڈ، Lolly Verify کا **Verify** شارٹ کٹ اور یہ گائیڈز کھولنے والا **Docs** ہے۔ بار Tools، Utilities، Assets، Projects، Settings اور ایپ کے اندر گائیڈز پر نظر آتا ہے، اور ٹول کھلنے پر چھپ جاتا ہے۔ [Lolly Search](/info/search.html) اسی فیلڈ سے آپ کے ٹولز، محفوظ کام، ایسیٹس اور سیٹنگز تلاش کرتا ہے۔ [Ask Lolly](/info/ask.html) ٹائپ کیے گئے سوال کا جواب ان گائیڈز کے متعلقہ حصے سے دیتا ہے۔
 
-کسی ٹول میں نیا کام شروع کرنے کے لیے اس کے کارڈ پر کلک کریں۔ محفوظ کام **Projects** سے دوبارہ کھلتا ہے۔ پہلی بار آنے پر گیلری کے اوپر استقبالی پٹی شروع کرنے کے لیے ایک ایکشن دیتی ہے: Lolly Demo کے تحت **Start making**، یا اپنا ڈیزائن سسٹم سیٹ اپ کرنے کے لیے **Make it yours**۔
+**اسے اپنا بنائیں** · رنگ چنیں یا فائل درآمد کریں۔ پروجیکٹ کی دعوت سے بھی آغاز کر سکتے ہیں۔
 
 ![گیلری کارڈ جس میں مثالوں کی نیویگیشن اور New ایکشن ہے](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Assets کا **Swatches** پینل آپ کے برانڈ کے رنگ دکھاتا 
 :::
 
 **Fonts** پینل آپ کے برانڈ کے فونٹ فیس درج کرتا ہے، ہر ایک کے ساتھ **download** ہوتا ہے تاکہ آپ اسے مقامی طور پر انسٹال کریں یا پرنٹ شاپ کو دیں۔
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### ڈیزائن ایپس
+
+**سیٹنگز → منسلک سروسز → ڈیزائن ایپس**
+
+ڈیسک ٹاپ ایپ میں متعلقہ پروگرام کو فعال کریں تاکہ اسے برانڈ کے رنگ ملیں۔
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## گرڈ کو اپنے مطابق بنائیں

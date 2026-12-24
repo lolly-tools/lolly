@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { fields, rows, formats } from '../shells/web/src/lib/production-estimate.ts';
 
-const guide = '/info/create/collaborating-with-agents.html';
 const proofs = [
   [
     'Graphic',
@@ -46,12 +45,10 @@ const proofs = [
 ] as const;
 
 function number(name: string, label: string, value: number, min = 0, id = '') {
-  const whole = ['people', 'stories', 'languages', 'pages', 'sizes'].includes(name);
+  const whole = ['people', 'stories', 'languages', 'pages', 'sizes', 'duration'].includes(name);
   const max = name.startsWith('pass') ? 100 : whole ? 10000 : 10000000;
   return `<input ${id ? `id="${id}"` : ''} type="number" inputmode="${whole ? 'numeric' : 'decimal'}" name="${name}" aria-label="${label}" value="${value}" min="${min}" max="${max}" step="${whole ? 1 : 'any'}" required>`;
 }
-const field = (name: keyof typeof fields) =>
-  `<label>${fields[name][0]}${number(name, fields[name][0], fields[name][1], fields[name][2])}</label>`;
 const icon = (path: string) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 const solo = icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4.5 21a7.5 7.5 0 1 1 15 0');
@@ -68,9 +65,9 @@ const check = icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6');
 function scrub(name: string, label: string, value: number, min: number, max: number) {
   return `<div class="ed-scrub" data-scrub="${name}" ${name === 'people' ? 'hidden' : ''}>
     <div class="ed-line"><label for="ed-${name}">${label}</label>
-    <div class="ed-steps"><button type="button" aria-label="Decrease ${label}" data-step="-1">−</button>
+    <div class="ed-steps"><button type="button" aria-label="− ${label}" data-step="-1">−</button>
     ${number(name, label, value, min, 'ed-' + name)}
-    <button type="button" aria-label="Increase ${label}" data-step="1">+</button></div></div>
+    <button type="button" aria-label="+ ${label}" data-step="1">+</button></div></div>
     <input type="range" aria-label="${label}" value="${value}" min="${min}" max="${max}" step="1">
   </div>`;
 }
@@ -90,109 +87,164 @@ const rosette = `<svg viewBox="-51 -51 102 102" aria-hidden="true" fill="none" s
   (_, i) => `<ellipse rx="6.5" ry="16" cy="-35" transform="rotate(${i * 6}) rotate(34 0 -35)"/>`,
 ).join('')}</svg>`;
 
-export const productionSection = `
-<section class="edition" id="savings" aria-labelledby="edition-title"><div class="wrap">
-<div class="ed-heading"><span class="ed-kicker">Production calculator</span>
-<h2 id="edition-title">Scale a <em>campaign.</em></h2></div>
-<form class="ed-form" hidden autocomplete="off">
+export type ProductionCopy = typeof import('./site/production.json');
+type Route = (slug: string) => string;
+export function productionSection(c: ProductionCopy, href: Route, lang: string) {
+  const english = lang === 'en';
+  const f: Record<keyof typeof fields, string> = {
+    people: c.people,
+    stories: c.cases,
+    languages: c.languages,
+    duration: c.duration,
+    pages: c.pages + ' / PDF',
+    sizes: c.sizes,
+    setup: c.setup + ' (h)',
+    admin: c.admin + ' (h / ' + c.month + ')',
+    inputPrice: c.input + ' (USD / 1M)',
+    outputPrice: c.output + ' (USD / 1M)',
+    rate: c.rate + ' (USD)',
+    hosting: c.hosting + ' (USD / ' + c.month + ')',
+  };
+  const field = (name: keyof typeof fields) =>
+    `<label>${f[name]}${number(name, f[name], fields[name][1], fields[name][2])}</label>`;
+  const labels: Record<keyof typeof rows, string> = {
+    input: c.input + ' / ' + c.call,
+    output: c.output + ' / ' + c.call,
+    calls: c.call + ' / ' + c.draft,
+    retries: c.retry + ' / ' + c.draft,
+    context: c.extra + ' · ' + c.input + ' / ' + c.month,
+    minutes: c.production + ' (min / ' + c.file + ')',
+    pageMinutes: english ? 'Extra min / PDF page' : c.extra + ' (min / PDF · ' + c.pages + ')',
+    review: c.review + ' (min / ' + c.file + ')',
+    pass: c.accepted + ' (%)',
+    fees: c.other + ' (USD / ' + c.month + ')',
+    translation: c.translation,
+    voice: c.voice,
+    edit: c.edit + ' + ' + c.sync,
+    videoReview: c.review,
+  };
+  const formatNames = { pdf: 'PDF', social: c.social, deck: c.deck, banner: c.banner };
+  const guide = href('collaborating-with-agents');
+  const genres = [c.image, c.print, c.videos, c.sound, c.deck];
+  const checks = [
+    c.text + ' · ' + c.image,
+    'ICC · CMYK · 3 mm',
+    c.videoNote,
+    c.voice + ' · ' + c.music + ' · ' + c.sync,
+    c.text + ' · ' + c.image,
+  ];
+  return `<section class="edition" id="savings" aria-labelledby="edition-title"><div class="wrap">
+<div class="ed-heading"><span class="ed-kicker">${c.title}</span>
+<h2 id="edition-title">${c.heading}</h2></div>
+<form class="ed-form" hidden autocomplete="off" data-locale="${lang}" data-words="${JSON.stringify(c).replaceAll('"', '&quot;')}">
 <div class="ed-controls">
-<div class="ed-switch" role="radiogroup" aria-label="Who’s making it?">${choose('audience', [solo + 'Solo', team + 'Team', work + 'Lolly Work'])}</div>
-<div class="ed-switch ed-work" role="radiogroup" aria-label="Lolly Work instance" hidden>${choose('instance', ['Existing instance', 'New instance'])}</div>
-${scrub('people', 'People', 1, 1, 50)}
-${scrub('stories', 'Customer stories / month', 10, 1, 50)}
-${scrub('languages', 'Languages', 8, 1, 30)}
-<div class="ed-line ed-mix"><span>Outputs per language</span><b data-result="outputs"></b></div>
-<div class="ed-formats" role="group" aria-label="Outputs per language">
+<div class="ed-switch ed-kind" role="radiogroup" aria-label="${c.title}">${choose('kind', [c.cases, c.videos])}</div>
+<div class="ed-switch" role="radiogroup" aria-label="${c.people}">${choose('audience', [solo + c.solo, team + c.team, work + 'Lolly Work'])}</div>
+<div class="ed-switch ed-work" role="radiogroup" aria-label="Lolly Work" hidden>${choose('instance', [c.existing, c.fresh])}</div>
+${scrub('people', c.people, 1, 1, 50)}
+${scrub('stories', c.cases + ' / ' + c.month, 10, 1, 50)}
+${scrub('languages', c.languages, 8, 1, 30)}
+<div data-kind="video" hidden>
+${scrub('duration', c.duration, 5, 1, 30)}
+${scrub('videoRate', c.rate + ' (USD)', 60, 0, 200)}
+<div class="ed-film">
+<div class="ed-still" aria-hidden="true"><i>▶</i></div>
+<div><b>${c.reuse}</b> ${c.image} · ${c.music}<br><b>${c.change}</b> ${c.text} · ${c.voice}</div>
+</div></div>
+<div data-kind="story">
+<div class="ed-line ed-mix"><span>${c.outputs}</span><b data-result="outputs"></b></div>
+<div class="ed-formats" role="group" aria-label="${c.outputs}">
 ${formats
   .map(
-    ([key, label, , description]) => `<label title="${description}">
-<input type="checkbox" name="${key}" checked aria-label="${description}">
+    ([key, , , description]) => `<label title="${english ? description : formatNames[key]}">
+<input type="checkbox" name="${key}" checked aria-label="${english ? description : formatNames[key]}">
 <span class="ed-art ed-${key}" aria-hidden="true"><i></i><i></i><i></i></span>
-<span>${label}${key === 'pdf' || key === 'social' ? `<span data-result="${key}"></span>` : ''}</span></label>`,
+<span>${formatNames[key]}${key === 'pdf' || key === 'social' ? `<span data-result="${key}"></span>` : ''}</span></label>`,
   )
-  .join('')}</div>
+  .join('')}</div></div>
 <div class="ed-options">
-<button type="button" aria-expanded="false" aria-controls="ed-settings">${tune} Adjust assumptions</button>
-<button type="reset">${reset} Reset</button>
-</div>
-</div>
+<button type="button" aria-expanded="false" aria-controls="ed-settings">${tune} ${c.adjust}</button>
+<button type="reset">${reset} ${c.reset}</button>
+</div></div>
 <div class="ed-sheet" data-nosnippet>
 <div class="ed-print">
-<div class="ed-line"><span class="ed-kicker">Monthly estimate</span>
-<button type="button" data-report aria-label="Download estimate" title="Download estimate">${save}</button></div>
+<div class="ed-line"><span class="ed-kicker">${c.monthly}</span>
+<button type="button" data-report aria-label="${c.download}" title="${c.download}">${save}</button></div>
 <div class="ed-equation" role="status"><span data-result="factors"></span> <b data-result="volume"></b><small data-result="detail"></small></div>
 <div class="ed-numeral" role="status">
-<div><strong class="ed-big" data-result="delta"></strong><span data-result="label"></span></div>
-<div class="ed-dial">${rosette}<b data-result="ratio"></b></div></div>
-<div class="ed-bars">${['Draft per file', 'Lolly · Reuse copy'].map((name, i) => `<div><div class="ed-line"><span data-caption="${i}">${name}</span><b data-result="total${i}"></b></div><div class="ed-track"><div></div></div></div>`).join('')}</div>
+<div><strong class="ed-big" data-result="delta" dir="ltr"></strong><span data-result="label"></span></div>
+<div class="ed-dial">${rosette}<b data-result="ratio" dir="ltr"></b></div></div>
+<div class="ed-bars">${[0, 1].map((i) => `<div><div class="ed-line"><span data-caption="${i}"></span><b data-result="total${i}"></b></div><div class="ed-track"><div></div></div></div>`).join('')}</div>
 <p data-result="scope"></p></div>
 <div class="ed-stub">
 <div>${clock}<b data-result="effort"></b><span data-result="effortLabel"></span></div>
-<div>${tune}<b data-result="setup"></b><span>Setup</span></div>
-<div>${check}<b data-result="quality"></b><span>Accepted</span></div>
-</div>
-<p class="ed-money" data-result="money" hidden></p>
-</div>
+<div>${tune}<b data-result="setup"></b><span>${c.setup}</span></div>
+<div>${check}<b data-result="quality"></b><span>${c.accepted}</span></div></div>
+<p class="ed-money" data-result="money" hidden></p></div>
 <div id="ed-settings" hidden>
-<div class="ed-tweak">
-<h3>AI &amp; review</h3>
-<table><thead><tr><th scope="col">Workflow</th><th scope="col">Today</th><th scope="col">Lolly</th></tr></thead>
-<tbody><tr><th scope="row">Draft per</th>${['A', 'B'].map((id, i) => `<td><select name="unit${id}" aria-label="${i ? 'Lolly' : 'Today'} draft per"><option value="file">File</option><option value="localized" ${i ? 'selected' : ''}>Story</option></select></td>`).join('')}</tr>${Object.entries(
-  rows,
-)
-  .map(
-    ([key, [label, a, b]]) =>
-      `<tr><th scope="row">${label}</th><td>${number(key + 'A', 'Today · ' + label, a)}</td><td>${number(key + 'B', 'Lolly · ' + label, b)}</td></tr>`,
-  )
+<div class="ed-tweak"><h3>${c.tokens} · ${c.review}</h3>
+<table><thead><tr><th scope="col">${c.production}</th><th scope="col">${c.today}</th><th scope="col">Lolly</th></tr></thead>
+<tbody><tr data-kind="story"><th scope="row">${c.draft} /</th>${['A', 'B'].map((id, i) => `<td><select name="unit${id}" aria-label="${i ? 'Lolly' : c.today} · ${c.draft}"><option value="file">${c.file}</option><option value="localized" ${i ? 'selected' : ''}>${c.story}</option></select></td>`).join('')}</tr>
+${Object.entries(rows)
+  .map(([key, [, a, b]]) => {
+    const group = ['translation', 'voice', 'edit', 'videoReview'].includes(key)
+      ? 'video'
+      : ['minutes', 'pageMinutes', 'review'].includes(key)
+        ? 'story'
+        : '';
+    const label = labels[key as keyof typeof rows];
+    return (
+      (key === 'translation'
+        ? `<tr data-kind="video" hidden><th colspan="3">${c.time} (min) / 1 min ${c.videos}</th></tr>`
+        : '') +
+      `<tr ${group ? `data-kind="${group}"` : ''}><th scope="row">${label}</th><td>${number(key + 'A', c.today + ' · ' + label, a)}</td><td>${number(key + 'B', 'Lolly · ' + label, b)}</td></tr>`
+    );
+  })
   .join('')}</tbody></table>
-<p>A story gets one draft per language. Set calls and retries to zero for supplied copy. <a href="#proofs">Check quality</a></p>
-</div>
-<div class="ed-tweak">
-<h3>Outputs, time &amp; rates</h3>
-<div class="ed-fields">${field('pages')}${field('sizes')}${field('setup')}${field('admin')}${field('inputPrice')}${field('outputPrice')}${field('rate')}${field('hosting')}</div>
-<p data-result="scenario"></p>
-</div>
+<p><a href="#proofs">${c.quality}</a></p></div>
+<div class="ed-tweak"><h3>${c.time} · ${c.cost}</h3>
+<div class="ed-fields"><div data-kind="story">${field('pages')}</div><div data-kind="story">${field('sizes')}</div>${field('setup')}${field('admin')}${field('inputPrice')}${field('outputPrice')}<div data-kind="story">${field('rate')}</div>${field('hosting')}</div>
+<p data-result="scenario"></p></div>
 <div class="ed-tweak ed-breakdown">
-<h3>Monthly totals</h3>
-<table><thead><tr><th scope="col">Estimate</th><th scope="col">Today</th><th scope="col">Lolly</th></tr></thead>
-<tbody>${pair('hours', 'Person-hours')}${pair('accepted', 'Accepted files')}${pair('perFile', 'Tokens / accepted file')}${pair('modelCost', 'AI token cost')}${pair('cost', 'Total cost')}${pair('unitCost', 'Cost / accepted file')}</tbody></table>
-<p>Only entered costs count. Add rates for annual savings and payback.</p>
-</div>
-</div>
-</form>
-<details class="ed-method"><summary>How we calculate savings</summary>
-<p>Ten customer stories × eight languages × six outputs = 480 files. Each language gets a multi-page PDF, three social sizes, a deck and a banner. Reuse the copy from one story template across the six layouts. A 12-page PDF counts as one file.</p>
-<p>Example only. Compare one AI draft per file with one per localised story, reused across formats. Both start at 1,000 output tokens per draft. Add inputs, retries and overhead, or choose the same drafting method for both if you already reuse copy. <a href="${guide}#how-many-tokens-can-you-save">See a separate measured SVG example</a></p>
-<p>Time covers production and review after copy approval, plus extra minutes for each PDF page. Setup, admin and pass rates are editable estimates. Changing team type resets setup and admin. Unit costs use accepted files. Year one deducts setup once. <a href="${guide}#how-many-tokens-does-a-finished-file-take">Check your own run</a></p></details>
-</div></section>
+<h3>${c.monthly}</h3>
+<table><thead><tr><th scope="col">${c.production}</th><th scope="col">${c.today}</th><th scope="col">Lolly</th></tr></thead>
+<tbody>${pair('hours', c.time + ' (h)')}${pair('accepted', c.accepted)}${pair('tokens', c.tokens)}${pair('perFile', c.tokens + ' / ' + c.accepted)}${pair('modelCost', c.cost + ' · ' + c.tokens)}${pair('cost', c.cost)}${pair('unitCost', c.cost + ' / ' + c.accepted)}</tbody></table>
+<p>${c.limit}</p></div></div></form>
+<details class="ed-method"><summary>${c.method}</summary>
+<p>${c.limit} ${c.storyNote}</p><p>${c.videoNote}</p>
+${
+  english
+    ? `<p>Each language gets a multi-page PDF, three social sizes, a deck and a banner by default. One PDF counts as one file. Compare a draft per file with a draft per localised story. Both start at 1,000 output tokens per call. Set calls and retries to zero for supplied copy.</p>
+<p>Training starts with an approved lesson. Both workflows budget one draft per target language per lesson. Adjust translation, narration, editing and review per finished minute. Charge external services under other costs. No savings are assumed for translation, narration or review. <a href="${guide}#how-much-does-it-cost-to-localise-a-training-video">Check the video example</a></p>
+<p>Time includes monthly administration. Changing team type resets setup and admin. Year one deducts setup once. Only entered rates count. <a href="${guide}#how-many-tokens-can-you-save">See a separate measured SVG example</a></p>`
+    : ''
+}
+<p><a href="${guide}">${c.compare} ↗</a></p></details></div></section>
 <section class="ed-proof wrap" id="proofs" aria-labelledby="proof-title">
-<div><span class="ed-kicker">Production checks</span><h2 id="proof-title">Would you<br>ship it?</h2>
-<p>Compare finished files against the same brief. Enter both pass rates in the <a href="#savings">calculator</a>.</p></div>
-<div class="ed-list">${proofs.map(([medium, spec, url, ...steps], i) => `<details name="delivery-brief" ${i === 0 ? 'open' : ''}><summary><span>${medium}</span><small>${spec}</small></summary><ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol><a href="/info/create/${url}">Explore ${medium.toLowerCase()} exports ↗</a></details>`).join('')}</div>
-</section>`;
+<div><span class="ed-kicker">${c.production}</span><h2 id="proof-title">${english ? 'Would you<br>ship it?' : c.quality}</h2>
+<p>${c.videoNote}</p></div>
+<div class="ed-list">${proofs.map(([, spec, url, ...steps], i) => `<details name="delivery-brief" ${i === 0 ? 'open' : ''}><summary><span>${genres[i]}</span><small>${i === 0 ? 'SVG' : i === 4 ? 'PPTX' : spec}</small></summary>${english ? `<ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>` : `<p>${checks[i]}</p>`}<a href="${href('exporting')}${english && url.includes('#') ? '#' + url.split('#')[1] : ''}">${c.output} ↗</a></details>`).join('')}</div></section>`;
+}
 
-export const campaignSection = `
-<section class="ed-campaign" id="on-demand" aria-labelledby="ed-plan-title"><div class="wrap">
-<div><span class="ed-kicker">Lolly Work · On demand</span>
-<h2 id="ed-plan-title">Plan the tour.<br>Render on demand.</h2>
-<p>Plan 120 QR codes. Request 12. Leave 108 unrendered while the campaign evolves.</p>
-<p><a href="/info/create/content-factory.html#plan-before-rendering">How the campaign plan works ↗</a></p>
-</div>
+export function campaignSection(c: ProductionCopy, href: Route) {
+  return `<section class="ed-campaign" id="on-demand" aria-labelledby="ed-plan-title"><div class="wrap">
+<div><span class="ed-kicker">Lolly Work</span><h2 id="ed-plan-title">${c.plan}</h2>
+<p>${c.onNote}</p><p><a href="${href('content-factory')}">${c.method} ↗</a></p></div>
 <div class="ed-plan" hidden>
 <div class="ed-grid" aria-hidden="true"></div>
-<div role="status"></div>
+<div role="status" data-plan="${c.planned}" data-request="${c.requested}" data-defer="${c.deferred}"></div>
 ${[
-  ['Venues', 10, 20],
-  ['Placements per venue', 12, 20],
-  ['Distinct variants requested', 12, 120],
+  [c.venue, 10, 20],
+  [c.slot, 12, 20],
+  [c.requested, 12, 120],
 ]
   .map(
     ([label, val, max], i) =>
       `<label><span>${label} <b></b></span><input type="range" aria-label="${label}" min="${i === 2 ? 0 : 1}" max="${max}" value="${val}"></label>`,
   )
   .join('')}
-<label>Public venue URL prefix<input data-address type="url" autocomplete="off" spellcheck="false" maxlength="320" value="https://example.org/form/" aria-describedby="ed-address-help"></label>
-<p role="alert" data-address-error hidden>Use a public HTTPS address without credentials, query parameters or a fragment.</p>
-<div class="ed-line"><button type="button" data-bom>Download BOM ↓</button><button type="button" data-paths>Work URL paths ↓</button></div>
-<p id="ed-address-help">Full plan · one path per venue and placement. Only requests trigger rendering. Keep private data out of URLs.</p></div>
+<label>${c.public}<input data-address type="url" autocomplete="off" spellcheck="false" maxlength="320" value="https://example.org/form/"></label>
+<p role="alert" data-address-error hidden>${c.invalid} · https://example.org/form/</p>
+<div class="ed-line"><button type="button" data-bom>${c.download} BOM ↓</button><button type="button" data-paths>Work URLs ↓</button></div></div>
 </div></section>`;
+}

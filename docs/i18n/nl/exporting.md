@@ -341,6 +341,12 @@ De **Print TIFF** en **EPS (CMYK)** hebben geen benoemde platen, dus ze drukken 
 
 Een link vraagt hetzelfde bestand aan met `_spots=process`, de opdrachtregel met `--spots=process`, de [MCP-server](/info/mcp.html) met `spots: "process"` en de terminalapp met de rij **Spot inks**. Er wordt niets over de keuze in het bestand opgenomen: alleen de inkten veranderen.
 
+### Drukwerk afwerken
+
+Kies in **Print PDF** bij **Finish** een plaat voor folie of plaatselijke uv-lak. Selecteer het hele ontwerp, lichte of donkere delen of één kleur. Pas de selectie aan met **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (heldere kleuren)
 
 De kaart **HDR** in het exportpaneel maakt gewoon artwork helderder voor HDR-schermen. Zie [Breed kleurbereik en HDR-bewerking](/info/hdr-editing.html) om HDR-originelen tijdens het bewerken te behouden.

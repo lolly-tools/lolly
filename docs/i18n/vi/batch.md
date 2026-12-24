@@ -24,6 +24,8 @@ Cả hai chạy trên thiết bị của bạn và xuất qua cùng đường k�
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Tạo nhiều phiên bản của một thiết kế
 
 Mở chế độ xem **Projects** và nhấn **Batch** ở phần đầu. Lưới bắt đầu với một hàng. Chọn mẫu trong hàng đó, rồi nhân đôi hàng hoặc dán dữ liệu từ bảng tính. Khi mở từ trong một thư mục, Batch đưa bạn trở lại thư mục đó.
@@ -44,6 +46,12 @@ Chọn hàng bằng hộp kiểm của chúng, hoặc giữ Shift rồi nhấp h
 Kéo qua các ô, giữ Shift rồi nhấp một ô hoặc dùng Shift+phím mũi tên để chọn một hình chữ nhật. **Copy cells**, hoặc Ctrl+C / Command+C, sao chép các giá trị để dùng trong bảng tính. Ctrl+A / Command+A từ ô đang có tiêu điểm chọn mọi cột hiển thị trên mọi trang; từ hộp kiểm của hàng, cùng phím tắt đó chọn mọi hàng. Việc chọn ô vẫn giữ các hàng đã đánh dấu. Nhấp đúp vào một ô hoặc nhấn Enter để sửa văn bản của nó. Dán một hình chữ nhật từ clipboard, hoặc dán một giá trị để điền vào mọi ô được chọn; ô trống và văn bản nhiều dòng giữ nguyên vị trí.
 :::
 
+### Start from a recording
+
+Chọn các đoạn từ bản ghi âm hoặc video trên thiết bị.
+
+**More actions → Start from a recording**
+
 ### Colourway và chủ đề cho từng hàng
 
 Mỗi hàng giữ các lựa chọn chủ đề riêng: sáng hoặc tối, và colourway khi hệ thống thiết kế có chúng. Hàng mở từ Projects, thư mục hoặc lô đã lưu được kết xuất và xem trước theo các lựa chọn đã lưu cùng phiên của nó. Tờ in, hàng được nhân đôi và hàng được điền đều giữ các lựa chọn đó.
@@ -57,6 +65,12 @@ Lưới chưa có điều khiển để đổi lựa chọn của hàng, nên h�
 ### Một ngôn ngữ cho mỗi hàng
 
 Công cụ in câu chữ riêng của nó, như Certificate, có thể nhận cột `language` với mã ngôn ngữ ngắn như `de`, `ja` hoặc `ar`. Mỗi hàng sau đó in câu chữ và ngày bằng ngôn ngữ đó. Các hàng tiếng Ả Rập và tiếng Urdu được bố trí từ phải sang trái. Ô trống dùng ngôn ngữ của ứng dụng. Ngôn ngữ mà Lolly chưa có bản dịch sẽ được in bằng tiếng Anh, kể cả ngày, nên chứng chỉ không bao giờ chỉ được dịch một nửa.
+
+### Translate
+
+Đánh dấu các hàng và chọn ngôn ngữ. Kiểm tra từng bản sao trước khi chấp nhận.
+
+**Translate → Exceptions → Accept**
 
 ### Batch, hoặc Render folder
 

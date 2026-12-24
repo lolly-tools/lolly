@@ -39,24 +39,31 @@ Karta odpovědi má pevné pořadí:
 3. **More in the docs** - až čtyři další odpovídající části jako odkazy.
 4. **Řádky s místy v aplikaci**, pod stejnými nadpisy skupin jako ve vyhledávání.
 
-Úplný text pochází z markdownové verze, kterou každá stránka dokumentace zveřejňuje na `/info/<slug>.md`. Tyto verze jsou pouze v angličtině. V jiném jazyce a na několika stránkách, které nevznikají z Markdownu, odpověď místo toho zobrazuje krátký výňatek z vyhledávacího indexu. Citace a odkaz **Open in docs** stále směřují na stránku v tvém jazyce.
+**Otevřít v dokumentech** · Otevřete zdroj odpovědi a procházejte návod v postranním panelu nebo v okně.
+
+**Na této stránce** · **Stránky** · **Zpět** · **Zavřít dokumentaci**
+
+<!--i:eti-pen-->
+## Úprava otevřeného dokumentu
+
+V nástroji nebo v Designu zkuste pokyn v angličtině. Změnu můžete vrátit zpět.
+
+`make the heading blue` → **Zpět**
 
 <!--i:eti-map-pin-->
 ## Kde ho najdeš
 
 Cesta je `#/ask`. Nemá kartu ani dlaždici v mřížce Utilities. Do zobrazení se dostaneš z vyhledávacího pole nebo přes jeho adresu.
 
-- <!--i:search--> **Z vyhledávání.** Každý panel výsledků končí řádkem **Ask Lolly: *tvůj dotaz*** pod výsledky ostatních skupin. Řádek otevře `#/ask?q=…` a zobrazení po příchodu jednou položí otázku. Slova přijdou malými písmeny a bez interpunkce, takže je v poli pro otázku podle potřeby upřesni.
+- <!--i:search--> **Hledat → Ask Lolly** · `#/ask`
 - <!--i:link--> **Z odkazu.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` otevře zobrazení s již položenou otázkou. Fragment adresy předvyplní pouze první otázku. Otázky, které napíšeš potom, se zodpovídají na místě a nikdy nemění adresu.
-
-Vyhledávací pole se v tomto zobrazení skryje, protože Enter používá pole pro otázku. Pilulka zpět tě vrátí tam, odkud jsi přišel.
 
 Odpovědi zůstávají po dobu této relace: jsou stále na místě, když odejdeš a vrátíš se, a opětovné načtení je smaže. Do úložiště se nic nezapisuje, takže není žádná historie ke správě.
 
 <!--i:eti-download-->
 ## Offline
 
-Odpovědi pocházejí ze dvou statických souborů, které zveřejňuje web dokumentace: vyhledávacího indexu pro daný jazyk a markdownové verze stránky. Oba se stahují podle názvu, takže Ask funguje bez připojení, jakmile jsou v mezipaměti. Čtení průvodců v aplikaci je uloží do mezipaměti. **Guides & docs** v části [Dostupné offline](/info/dashboard.html#available-offline) stáhne celý web včetně snímků obrazovky najednou.
+Odpověď pochází z publikované stránky v dostupném jazyce. Pro čtení offline je třeba mít v mezipaměti index vyhledávání, stránky a média.
 
 Bez těchto souborů se část odpovědi z dokumentace nezobrazí a neukáže se žádná chyba. Řádky s místy v aplikaci se zobrazují dál, protože hledají shodu v datech, která už jsou na zařízení.
 

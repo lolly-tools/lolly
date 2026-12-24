@@ -341,6 +341,12 @@ Lolly는 Fogra의 FOGRA39 특성화 데이터에 맞춰 CC0로 공개한 CMYK �
 
 링크에서는 `_spots=process`로, 명령줄에서는 `--spots=process`로, [MCP 서버](/info/mcp.html)에서는 `spots: "process"`로, 터미널 앱에서는 **Spot inks** 행으로 같은 파일을 요청해요. 선택에 관한 정보는 파일에 들어가지 않고 잉크만 바뀌어요.
 
+### 인쇄 후가공
+
+**Print PDF**에서 **Finish**를 선택하면 박 또는 부분 UV 코팅용 판을 만들 수 있습니다. 전체 디자인, 밝은 부분, 어두운 부분 또는 한 가지 색을 고르고 **Threshold**로 범위를 조정하세요.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR(밝은 색상)
 
 내보내기 패널의 **HDR** 카드는 일반 아트워크를 HDR 화면에 맞게 밝게 해요. 편집 중에 HDR 원본을 유지하려면 [광색역과 HDR 편집](/info/hdr-editing.html)을 참고하세요.

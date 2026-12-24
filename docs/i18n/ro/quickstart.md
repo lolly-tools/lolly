@@ -22,11 +22,11 @@ Alege calea potrivită pentru ce ai:
 - <!--i:upload--> **Un fișier de tokenuri.** **Add from…**, din partea de sus a Lolly Design System Setup, acceptă un fișier de tokenuri DTCG, Tokens Studio sau Penpot, un SVG sau un pachet `LollyBrand`. Paleta se completează din fișier. Cât timp sistemul de design este gol, **Start from a reference** de pe Board deschide același selector.
 - <!--i:pentool--> **Un design finalizat.** În Lolly Design, alege **Import a design** și plasează un fișier Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint sau SVG ([toate formatele](/info/design-import.html#what-comes-in-from-each-app)). Vezi [Adu ce ai deja](#bring-in-what-you-already-have) mai jos.
 
-Prima dată când deschizi galeria, un mesaj de întâmpinare din partea de sus propune un pas următor. Pe lolly.tools, **Start making** deschide Lolly Design la afișul Launch. La o instalare nouă, **Make it yours** deschide Lolly Design System Setup. Sub acel buton, **Bring a file** deschide un selector de fișiere pentru un design, iar cealaltă dintre cele două opțiuni apare ca link. Oricare dintre acestea sau butonul de închidere ascunde definitiv mesajul de întâmpinare.
+**Fă-l al tău** · Alege o culoare sau importă un fișier. Poți începe și cu o invitație la un proiect.
 
 ![Secțiunea Colours din Lolly Design System Setup pentru un sistem de design nou: un chip live, un câmp și tot ce ține de prima decizie](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Opt secțiuni, folosite în orice ordine, duc sistemul de design mai departe: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** și **Skills**. Fiecare previzualizare din aplicație se actualizează pe măsură ce tastezi. [Lolly Design System Setup](/info/brand-studio.html) prezintă fiecare secțiune.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Fonturile sunt păstrate pe dispozitivul tău. Un font Google Fonts pe care îl alegi este stocat ca resursă de brand, astfel încât tipografia ta funcționează offline și nu se preia nimic când un instrument desenează.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Deck-uri.** Trage un PowerPoint `.pptx` peste Lolly ca să-i salvezi diapozitivele ca resurse. Scrie un deck nou din Markdown în **Lolly Markdown Slides**. [Adaptează un deck la brand](/info/rebrand.html) mută un deck pe sistemul tău de design.
 
 **Date.** Lipește sau trage un tabel CSV sau JSON ca să completezi câmpurile repetitive ale unui instrument. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) creează un fișier finalizat pentru fiecare rând.
+
+### Deschide un fișier dintr-un link
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### De la un design unic la un șablon
 

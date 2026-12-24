@@ -34,6 +34,10 @@ De **Inspector** toont eerst de tekst- of afbeeldingsbediening voor het geselect
 
 ![De sectie Document van de Inspector: de tabbladen Selection en Canvas, daarna Dimensions en Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Een dia beschrijven
+
+Klik met rechts op het canvas, kies **New slide from layout** en typ een Engelse zin. Druk op Enter voor de eerste indeling met je eigen tekst.
+
 <!--i:eti-crop-->
 ## Formaat wijzigen, schalen en roteren
 
@@ -167,6 +171,10 @@ Een vak, een afbeelding, een tekenbord en een penpad kunnen elk een lijn hebben:
 :::
 
 Een halftransparante gecentreerde lijn laat door zijn binnenste helft de pagina zien, niet de vulling, op het canvas en in elke export. Een geïmporteerd Penpot-bestand behoudt de uitlijning en breedtes per zijde van elke lijn. De `strokeAlign` en afzonderlijke lijndiktes van een Figma-bestand worden ook overgenomen.
+
+## Verlopen, contouren en tegels
+
+Kies voor tekst **Gradient** of **Outline** in het infovenster. Kies **Tile** bij **Image fit** om een afbeelding te herhalen.
 
 <!--i:eti-box-->
 ## 3D-scènes en tools in een ontwerp

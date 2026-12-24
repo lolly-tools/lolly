@@ -296,8 +296,12 @@ export async function mountDocs(
   // `.listen-bar` is the print edition's bar under its old name: /info pages the service
   // worker cached before 2026-10-08 still use it, so their PDF chip must go as well.
   const pathwaysStrip = extractPathways(doc);
+  // Move the guide opening before rewriting links and stripping static controls.
+  const opening = doc.querySelector('.guide-opening');
+  if (opening) fragment.prepend(opening);
   const node = rehostFragment(fragment, { strip: 'script, .docs-edition-bar, .listen-bar, .docs-strip-band', rewriteLinks: rewriteDocLinks });
 
+  if (opening) adaptLandingLinks(node);
   // THE PAGE TITLE. `docsMasthead` (docs/build.ts) lifts each page's <h1> out of the
   // article and into a full-width band that is a SIBLING of `.docs-wrap` - so it sits
   // outside `.docs-content`, and this reader, which extracts `.docs-content` and
@@ -446,6 +450,13 @@ export async function mountDocs(
   // page's footer - the sitemap already rode up in its own slot just above; this brings
   // the rest of that footer with it so the reader isn't missing the site's contact.
   fillSlot('[data-contact]', extractContactFooter(doc));
+  // Keep an explicitly selected reading language across the article and its
+  // navigation. Unpinned links continue to follow the app language.
+  if (routeLang || new URLSearchParams(params).has('lang')) {
+    for (const link of viewEl.querySelectorAll<HTMLAnchorElement>('[data-reader] a[href^="#/docs/"]')) {
+      link.setAttribute('href', link.hash.replace('#/docs/', `#/docs/${lang}/`));
+    }
+  }
 
   // ── The page's contents and the page bar (packages/docs-render contents.ts) ──────
   // The same two forms /info has: the rail beside the article from 1100px, and below

@@ -240,21 +240,31 @@ test('rewrites internal /info doc links toward the in-app #/docs reader', async 
   await mountDocs(view, host, 'quickstart', 'de', '');
 
   const article = view.querySelector('[data-content] article.docs-content')!;
-  // /info/quickstart.html -> #/docs/quickstart (rewriteDocLinks + toReaderHref).
+  // /info/quickstart.html -> #/docs/de/quickstart (rewriteDocLinks + toReaderHref).
   assert.ok(
-    article.querySelector('a[href="#/docs/quickstart"]'),
+    article.querySelector('a[href="#/docs/de/quickstart"]'),
     'a plain internal doc link is rewritten to the reader route',
   );
-  // /info/reference.html#config -> #/docs/reference?h=config (the anchor rides as ?h=).
+  // /info/reference.html#config -> #/docs/de/reference?h=config (the anchor rides as ?h=).
   assert.ok(
-    article.querySelector('a[href="#/docs/reference?h=config"]'),
+    article.querySelector('a[href="#/docs/de/reference?h=config"]'),
     'an anchored internal doc link carries its anchor as ?h=',
   );
 
-  assert.ok(article.querySelector('a[href="#/docs/manage/permissions?h=roles"]'),
+  assert.ok(article.querySelector('a[href="#/docs/de/manage/permissions?h=roles"]'),
     'organisation guides keep their manage directory when opened in the app');
 
   view.remove();
+});
+
+test('the reader only pins links when a language was explicitly requested', async () => {
+  stubOkFetch();
+  for (const [params, expected] of [['', '#/docs/quickstart'], ['lang=fr', '#/docs/fr/quickstart']] as const) {
+    const view = freshView();
+    await mountDocs(view, host, 'quickstart', null, params);
+    assert.ok(view.querySelector(`[data-content] a[href="${expected}"]`), expected);
+    view.remove();
+  }
 });
 
 test('fills the pathways, sidebar, sitemap and TOC nav slots', async () => {
@@ -435,7 +445,7 @@ test('adopts the built pathways strip, links rewritten, with its current section
   assert.ok(strip, 'the strip is the built element, adopted into the pathways slot');
   const tabs = [...strip.querySelectorAll<HTMLAnchorElement>('a.docs-pathway')];
   assert.deepEqual(tabs.map((a) => a.textContent), ['Schnellstart', 'Für Kreative'], 'the build\'s own tabs and words, not a rebuilt list');
-  assert.deepEqual(tabs.map((a) => a.getAttribute('href')), ['#/docs/start/quickstart', '#/docs/create/creators'], 'the tabs route inside the app');
+  assert.deepEqual(tabs.map((a) => a.getAttribute('href')), ['#/docs/de/start/quickstart', '#/docs/de/create/creators'], 'the tabs route inside the app');
   assert.ok(tabs[0]!.classList.contains('active') && tabs[0]!.getAttribute('aria-current') === 'page', 'the current section rides across');
   // The bar takes the section from the strip and the page from its title.
   assert.equal(view.querySelector('.doc-pagebar-section')?.textContent, 'Schnellstart');
@@ -486,7 +496,7 @@ test('landing mode drops the sidebar and TOC rails but keeps pathways + sitemap'
   const sitemap = view.querySelector<HTMLElement>('[data-sitemap]')!;
   assert.equal(sitemap.hidden, false, 'the footer sitemap still fills');
   assert.ok(
-    sitemap.querySelector('a[href="#/docs/index"]'),
+    sitemap.querySelector('a[href="#/docs/de/index"]'),
     'the sitemap "What?" link now routes to the in-app landing rather than the app root',
   );
 
@@ -515,7 +525,7 @@ test('landing app links are rewritten to in-SPA routes (Launch App opens the too
   );
   assert.equal(seeded[1]!.getAttribute('href'), '#/u', 'a bare app route drops the leading slash');
   // The doc links on the landing keep going through the reader rewriter.
-  assert.ok(article.querySelector('a[href="#/docs/quickstart"]'), 'internal doc links still route to the reader');
+  assert.ok(article.querySelector('a[href="#/docs/de/quickstart"]'), 'internal doc links still route to the reader');
 
   view.remove();
 });

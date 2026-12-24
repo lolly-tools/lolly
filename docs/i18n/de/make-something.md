@@ -1,6 +1,6 @@
 # Ihre erste Datei erstellen
 
-Laden Sie einen QR-Code für eine Webadresse herunter und speichern Sie eine Kopie, die Sie später öffnen und ändern können. Sie brauchen kein Konto und müssen vorher nichts einrichten. Sie brauchen kein Konto und keine Einrichtung.
+Laden Sie einen QR-Code für eine Webadresse herunter und speichern Sie eine Kopie, die Sie später öffnen und ändern können. Sie brauchen kein Konto und müssen vorher nichts einrichten.
 
 ::: note Bevor Sie beginnen
 Halten Sie die Webadresse bereit, die der Code öffnen soll. Sie muss mit `https://` beginnen.

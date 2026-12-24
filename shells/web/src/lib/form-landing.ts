@@ -124,8 +124,11 @@ function campaign(root: HTMLElement) {
     const img = artwork.querySelector<HTMLImageElement>('.sculpt img')!;
     img.src = `/info/form-media/form-${i}.svg`;
     cards.forEach(({ tile, title, tag, original, caption }, n) => {
-      tile.lang = lang;
-      tile.dir = dir;
+      // Keep the link's accessible name in the reader's language.
+      for (const face of tile.querySelectorAll<HTMLElement>('.cardTop,.cardFoot')) {
+        face.lang = lang;
+        face.dir = dir;
+      }
       title.textContent = text?.[1][n] ?? original;
       tag.textContent = text?.[2][n] ?? caption;
     });
@@ -141,7 +144,8 @@ function campaign(root: HTMLElement) {
     button.onclick = () => select(i);
     return button;
   }));
-  select(0);
+  const initial = root.lang.startsWith('zh') ? 'zh-Hans' : root.lang;
+  select(Math.max(0, campaigns.findIndex(([lang]) => lang === initial)));
 }
 
 function coverFlow(root: HTMLElement) {
@@ -149,13 +153,14 @@ function coverFlow(root: HTMLElement) {
   const cards = Array.from(rail.querySelectorAll('a'));
   const total = cards.length;
   const action = root.querySelector<HTMLAnchorElement>('.take')!;
+  const direction = root.dir === 'rtl' ? -1 : 1;
   let active = 5;
   function select(index: number) {
     active = (index + total) % total;
     cards.forEach((card, i) => {
       const offset = ((i - active + total * 1.5) % total) - total / 2;
       const distance = Math.abs(offset),
-        sign = Math.sign(offset);
+        sign = Math.sign(offset) * direction;
       const x = sign * (distance === 0 ? 0 : 87 + (distance - 1) * 57);
       const tilt = -sign * (distance === 0 ? 0 : distance === 1 ? 33 : 46);
       const scale = distance === 0 ? 1 : 0.88 - (distance - 1) * 0.03;
@@ -185,7 +190,7 @@ function coverFlow(root: HTMLElement) {
   rail.onpointerup = (e) => {
     if (start != null && Math.abs(e.clientX - start) > 27) {
       swiped = true;
-      select(active + Math.sign(start - e.clientX));
+      select(active + direction * Math.sign(start - e.clientX));
     }
     start = null;
   };
@@ -206,7 +211,7 @@ function coverFlow(root: HTMLElement) {
   rail.onkeydown = (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      select(active + (e.key === 'ArrowRight' ? 1 : -1));
+      select(active + direction * (e.key === 'ArrowRight' ? 1 : -1));
     } else if (e.key === 'Enter' && e.target === rail) {
       e.preventDefault();
       action.click();
@@ -224,10 +229,10 @@ function integrations(root: HTMLElement) {
     for (const filter of filters) filter.setAttribute('aria-pressed', String(filter === current));
     let count = 0;
     for (const li of wall.querySelectorAll('li')) {
-      li.hidden = current !== filters[0] && li.dataset.group !== current.textContent;
+      li.hidden = current !== filters[0] && li.dataset.group !== current.dataset.group;
       if (!li.hidden) li.style.setProperty('--order', String(count++));
     }
-    status.textContent = count + ' integrations. ' + current.textContent;
+    status.textContent = current.textContent + ' · ' + count.toLocaleString(root.lang);
   }
   for (const button of filters) button.onclick = () => show(button);
   show(filters[0]!);
@@ -250,7 +255,7 @@ function integrations(root: HTMLElement) {
         position();
         clear();
         anchor.classList.add('chosen');
-        status.textContent = anchor.getAttribute('aria-label') + '. Tap again to open the guide.';
+        status.textContent = anchor.getAttribute('aria-label') + '. ' + status.dataset.tap;
       }
     };
   }
@@ -267,6 +272,7 @@ function screenshots(root: HTMLElement, openLens: OpenLens) {
   const devices = pair.querySelectorAll('a');
   const modes = root.querySelectorAll<HTMLButtonElement>('.modes button');
   const source = root.querySelector<HTMLDialogElement>('.lens')!;
+  const labels = source.querySelectorAll('.big-screen,.little-screen');
   for (const [i, button] of modes.entries())
     button.onclick = () => {
       modes.forEach((el, j) => { el.setAttribute('aria-pressed', String(i === j)); });
@@ -284,7 +290,7 @@ function screenshots(root: HTMLElement, openLens: OpenLens) {
         // destination available even when the previous frame is still visible.
         el.href = path;
         img.src = path;
-        img.alt = (j ? 'Phone' : 'Desktop') + ' view of ' + button.textContent;
+        img.alt = labels[j]!.textContent + ' · ' + button.textContent;
       });
     };
   if (typeof source.showModal !== 'function') return;

@@ -1,6 +1,6 @@
 # Tạo tệp đầu tiên
 
-Tải xuống mã QR cho một địa chỉ web và lưu một bản sao có thể mở và thay đổi sau này. Bạn không cần tài khoản và không phải thiết lập gì trước. Bạn không cần tài khoản hay thiết lập.
+Tải xuống mã QR cho một địa chỉ web và lưu một bản sao có thể mở và thay đổi sau này. Bạn không cần tài khoản và không phải thiết lập gì trước.
 
 ::: note Trước khi bắt đầu
 Chuẩn bị địa chỉ web mà mã cần mở, bắt đầu bằng `https://`.

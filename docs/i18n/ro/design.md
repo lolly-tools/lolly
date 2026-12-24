@@ -34,6 +34,10 @@ La începutul **barei de sus** se află **Home**, **File menu** și numele docum
 
 ![Secțiunea Document a Inspectorului: filele Selection și Canvas, urmate de Dimensions și Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Descrie un diapozitiv
+
+Fă clic dreapta pe pânză, alege **New slide from layout** și scrie o propoziție în engleză. Apasă Enter pentru a folosi prima sugestie cu textul tău.
+
 <!--i:eti-crop-->
 ## Redimensionează, scalează și rotește
 
@@ -167,6 +171,10 @@ O casetă, o imagine, o planșă și o cale desenată cu Pen pot avea fiecare un
 :::
 
 Un contur centrat translucid lasă să se vadă pagina prin jumătatea lui interioară, nu umplerea, pe canvas și în fiecare export. Un fișier Penpot importat păstrează alinierea și grosimile pe latură ale fiecărui contur. Sunt preluate și `strokeAlign` și grosimile individuale ale conturului dintr-un fișier Figma.
+
+## Degradeuri, contururi și modele
+
+Pentru text alege **Gradient** sau **Outline** în inspector. Pentru a repeta o imagine alege **Tile** în **Image fit**.
 
 <!--i:eti-box-->
 ## Scene 3D și instrumente într-un design

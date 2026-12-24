@@ -341,6 +341,12 @@ Kartu **Before you export** dan `lolly preflight` menghitung pelat yang akan dim
 
 Tautan meminta file yang sama dengan `_spots=process`, baris perintah dengan `--spots=process`, [server MCP](/info/mcp.html) dengan `spots: "process"` dan aplikasi terminal dengan baris **Spot inks**. Tidak ada informasi tentang pilihan ini yang masuk ke file: hanya tintanya yang berubah.
 
+### Finishing cetak
+
+Di **Print PDF**, pilih **Finish** untuk membuat pelat foil atau UV spot. Pilih seluruh desain, area terang atau gelap, atau satu warna. Sesuaikan rentang dengan **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (warna cerah)
 
 Kartu **HDR** pada panel ekspor mencerahkan karya biasa untuk layar HDR. Untuk mempertahankan sumber asli HDR selama penyuntingan, lihat [Penyuntingan warna luas dan HDR](/info/hdr-editing.html).

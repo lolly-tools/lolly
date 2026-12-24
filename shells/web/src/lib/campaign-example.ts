@@ -104,8 +104,13 @@ export function mountCampaign(root: HTMLElement) {
       return cell;
     });
     grid.replaceChildren(...cells);
-    demo!.querySelector('[role=status]')!.textContent =
-      total + ' planned · ' + requested + ' requested · ' + (total - requested) + ' deferred';
+    const status = demo!.querySelector<HTMLElement>('[role=status]')!;
+    const { plan, request, defer } = status.dataset;
+    status.textContent = [
+      total + ' ' + plan,
+      requested + ' ' + request,
+      total - requested + ' ' + defer,
+    ].join(' · ');
   }
   for (const input of inputs) input.oninput = refresh;
   demo.querySelector<HTMLButtonElement>('[data-bom]')!.onclick = () =>

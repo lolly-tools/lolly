@@ -341,6 +341,12 @@ Walang pinangalanang plate ang **Print TIFF** at **EPS (CMYK)**, kaya ini-print 
 
 Hinihiling ng link ang parehong file gamit ang `_spots=process`, ng command line gamit ang `--spots=process`, ng [MCP server](/info/mcp.html) gamit ang `spots: "process"` at ng terminal app gamit ang **Spot inks** row nito. Walang detalye ng pagpipilian ang napupunta sa file: ang mga ink lang ang nagbabago.
 
+### Pagtatapos sa pag-print
+
+Sa **Print PDF**, piliin ang **Finish** para gumawa ng plato para sa foil o spot UV. Piliin ang buong disenyo, maliwanag o madilim na bahagi, o isang kulay. Gamitin ang **Threshold** para baguhin ang saklaw.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (matitingkad na kulay)
 
 Pinapatingkad ng **HDR** card ng export panel ang karaniwang artwork para sa mga HDR screen. Para mapanatili ang mga orihinal na HDR habang nag-e-edit, tingnan ang [Pag-edit sa malawak na saklaw ng kulay at HDR](/info/hdr-editing.html).

@@ -24,6 +24,8 @@ Båda körs på din enhet och exporterar genom samma renderingsväg som verktyge
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Gör många versioner av en design
 
 Öppna vyn **Projects** och tryck på **Batch** i rubrikfältet. Rutnätet börjar med en rad. Välj en mall på den raden och duplicera sedan raden eller klistra in data från ett kalkylblad. När Batch öppnas inifrån en mapp tar det dig tillbaka till den mappen.
@@ -44,6 +46,12 @@ Markera rader med deras kryssrutor eller Shift-klicka på en kryssruta för ett 
 Dra över celler, Shift-klicka på en cell eller använd Shift+piltangenterna för att markera en rektangel. **Copy cells**, eller Ctrl+C / Command+C, kopierar värdena för ett kalkylblad. Ctrl+A / Command+A från en cell med fokus markerar alla synliga kolumner på alla sidor; från en rads kryssruta markerar samma kortkommando alla rader. När du markerar celler förblir ikryssade rader ikryssade. Dubbelklicka på en cell eller tryck på Enter för att redigera dess text. Klistra in en rektangel från urklipp eller klistra in ett värde för att fylla alla markerade celler; tomma celler och text med flera rader behåller sina positioner.
 :::
 
+### Start from a recording
+
+Välj avsnitt från en ljud- eller videoinspelning på din enhet.
+
+**More actions → Start from a recording**
+
 ### Färgvarianter och teman per rad
 
 Varje rad behåller sina egna temaval: ljust eller mörkt och en färgvariant när designsystemet har sådana. En rad som öppnas från Projects, en mapp eller en sparad batch renderas och förhandsvisas med de val som sessionen sparades med. Utskriftsarket, en duplicerad rad och en fylld rad behåller dem.
@@ -57,6 +65,12 @@ Rutnätet har ännu ingen kontroll för att ändra en rads val, så ställ in de
 ### Ett språk för varje rad
 
 Ett verktyg som skriver ut egna formuleringar, som Certificate, kan använda en `language`-kolumn med en kort språkkod som `de`, `ja` eller `ar`. Varje rad skriver då ut sina formuleringar och sitt datum på det språket. Rader på arabiska och urdu läggs ut från höger till vänster. En tom cell följer appens språk. Ett språk som Lolly ännu saknar översättning för skrivs ut på engelska, även datumet, så ett certifikat är aldrig halvöversatt.
+
+### Translate
+
+Markera raderna och välj språk. Granska varje kopia innan du godkänner den.
+
+**Translate → Exceptions → Accept**
 
 ### Batch eller Render folder
 

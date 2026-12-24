@@ -37,6 +37,7 @@ Studio ialah sekumpulan ruang tanpa susunan tetap. Tiada ruang yang bergantung p
 | **Tokens** | Sudut, jarak, bayang dan setiap nilai bernama yang lain | `tokens` |
 | **Files** | Fail imej, audio dan gerakan yang disimpan oleh jenama anda | `catalogue` |
 | **Sound** | Bentuk identiti bunyi, muzik untuk kegunaan berbeza dan hubungannya dengan suara | `sound` |
+| **Writing** | Perkataan yang digalakkan atau perlu dielakkan, nama, panjang ayat dan contoh nada. | `voice` |
 | **Rules** | Peraturan yang diterapkan oleh jenama anda, disemak pada contoh sebenar | `usage` |
 | **Skills** | Piawaian bertulis jenama untuk manusia dan ejen, untuk dibaca dan dimuat turun | `skills` |
 
@@ -331,6 +332,10 @@ Kegunaan ialah keadaan ketika bunyi dimainkan: **Explain**, **Demonstrate** dan 
 **Details** menyimpan watak jenama (rasa yang patut disampaikan oleh bunyi, apa yang kekal sama dan apa yang perlu dielakkan) dan semakan pendengaran. **Record a listening review** menyimpan nama penyemak, tarikh dan nota mereka bersama versi bunyi yang disimpan. Sebarang perubahan menjadikan bunyi itu draf semula. Semakan meliputi versi itu, bukan setiap lagu yang dihasilkan daripada bunyi itu kemudian: dengar setiap karya baharu sebelum ia diedarkan.
 
 **Make a music project** membuka kegunaan itu dalam penjana muzik sebagai projek yang menyimpan kegunaan, versi bunyi dan tetapan tepat. **New tune** di situ menghasilkan gubahan baharu dan mengekalkan bunyi. Jika anda mengubah tetapan, **Put the sound back** kembali kepada bunyi itu, dan **Keep as my own** meneruskan dengan lagu bebas. Sehingga anda memilih, projek tidak boleh disimpan atau dimuat turun sebagai hasil daripada bunyi itu. Pautan kongsi hanya membawa tetapan muzik. Projek dan lagu tersimpan turut menyimpan nota bunyi itu, yang tidak dimasukkan dalam pautan kongsi dan kelayakan awam fail audio. Simpan rakaman yang dirender apabila audio tepat perlu kekal merentas versi penjana pada masa hadapan.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Perkataan yang digalakkan atau perlu dielakkan, nama, panjang ayat dan contoh nada.
 
 <!--i:eti-checklist-->
 ## Peraturan

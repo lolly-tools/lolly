@@ -39,24 +39,31 @@ Yanıt kartının sırası sabittir:
 3. **More in the docs** - eşleşen en fazla dört başka bölüm, bağlantı olarak.
 4. **Uygulama içi satırlar**, Search'ün kullandığı grup başlıklarının altında.
 
-Tam metin, her belge sayfasının `/info/<slug>.md` adresinde yayımladığı Markdown eşinden gelir. Bu eşler yalnızca İngilizcedir. Başka bir dilde ve Markdown'dan oluşturulmamış az sayıdaki sayfada yanıt, bunun yerine arama dizinindeki kısa alıntıyı gösterir. Kaynak ve **Open in docs** bağlantısı yine senin dilindeki sayfayı gösterir.
+**Belgelerde aç** · Yanıtın kaynağını açıp yan panelde veya pencerede kılavuza göz atın.
+
+**Bu sayfada** · **Sayfalar** · **Geri** · **Belgeleri kapat**
+
+<!--i:eti-pen-->
+## Açık belgeyi değiştirme
+
+Bir araçta veya Design içinde İngilizce bir komut deneyin. Değişikliği geri alabilirsiniz.
+
+`make the heading blue` → **Geri al**
 
 <!--i:eti-map-pin-->
 ## Nerede bulunur
 
 Rota `#/ask` şeklindedir. Utilities ızgarasında sekmesi veya kartı yoktur. Görünüme arama çubuğundan veya adresinden ulaşırsın.
 
-- <!--i:search--> **Aramadan.** Her sonuç paneli, diğer grupların sonuçlarının altında bir **Ask Lolly: *sorgun*** satırıyla biter. Satır `#/ask?q=…` adresini açar ve görünüm açıldığında soruyu bir kez sorar. Sözcükler küçük harfle ve noktalama olmadan gelir; bu yüzden gerekirse soru alanında düzelt.
+- <!--i:search--> **Ara → Ask Lolly** · `#/ask`
 - <!--i:link--> **Bir bağlantıdan.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`, görünümü o soru zaten sorulmuş olarak açar. URL'nin hash bölümü yalnızca ilk soruyu belirler. Sonradan yazdığın sorular aynı yerde yanıtlanır ve adresi asla değiştirmez.
-
-Soru alanı Enter tuşunu kullandığı için bu görünümde arama çubuğu gizlenir. Geri hapı seni geldiğin yere döndürür.
 
 Yanıtlar bu oturum boyunca kalır: ayrılıp geri gelirsen hâlâ oradadırlar, sayfayı yeniden yüklemek onları temizler. Depolamaya hiçbir şey yazılmaz; bu yüzden yönetilecek geçmiş yoktur.
 
 <!--i:eti-download-->
 ## Çevrimdışı
 
-Yanıtlar, belge sitesinin yayımladığı iki statik dosyadan gelir: dile özel arama dizini ve sayfanın Markdown eşi. İkisi de adlarıyla getirilir; bu yüzden önbelleğe alındıktan sonra Ask bağlantı olmadan çalışır. Kılavuzları uygulamada okumak onları önbelleğe alır. [Çevrimdışı kullanılabilir](/info/dashboard.html#available-offline) altındaki **Guides & docs**, ekran görüntüleri dahil tüm siteyi tek seferde indirir.
+Yanıt, yayımlanmış sayfanın mevcut dildeki sürümünden gelir. Çevrimdışı okumak için arama dizini, sayfalar ve medya önbellekte olmalıdır.
 
 Bu dosyalar olmadan yanıtın belge yarısı görünmez ve hata gösterilmez. Uygulama içi satırlar yine görünür; çünkü zaten cihazda bulunan verilerle eşleşirler.
 

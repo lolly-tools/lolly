@@ -24,6 +24,8 @@ Begge kjører på enheten din og eksporterer gjennom den samme gjengivelsesveien
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Lag mange versjoner av ett design
 
 Åpne **Projects**-visningen og trykk **Batch** i toppfeltet. Rutenettet starter med én rad. Velg en mal i den raden, og dupliser deretter raden eller lim inn data fra et regneark. Når Batch åpnes fra en mappe, tar det deg tilbake til den mappen.
@@ -44,6 +46,12 @@ Velg rader med avkrysningsboksene, eller Shift-klikk på en avkrysningsboks for 
 Dra over celler, Shift-klikk på en celle eller bruk Shift+piltaster for å velge et rektangel. **Copy cells**, eller Ctrl+C / Command+C, kopierer verdiene for et regneark. Ctrl+A / Command+A fra en celle med fokus velger alle synlige kolonner på alle sider; fra en rads avkrysningsboks velger samme snarvei alle radene. Å velge celler lar avkryssede rader forbli avkrysset. Dobbeltklikk på en celle eller trykk Enter for å redigere teksten. Lim inn et rektangel fra utklippstavlen, eller lim inn én verdi for å fylle alle valgte celler; tomme celler og tekst over flere linjer beholder posisjonene sine.
 :::
 
+### Start from a recording
+
+Velg utdrag fra et lyd- eller videoopptak på enheten din.
+
+**More actions → Start from a recording**
+
 ### Fargevarianter og temaer per rad
 
 Hver rad beholder sine egne temavalg: lyst eller mørkt, og en fargevariant når designsystemet har dem. En rad som åpnes fra Projects, en mappe eller en lagret batch, gjengis og forhåndsvises med valgene økten ble lagret med. Utskriftsarket, en duplisert rad og en utfylt rad beholder dem.
@@ -57,6 +65,12 @@ Rutenettet har ennå ingen kontroll for å endre valgene for en rad, så angi de
 ### Et språk for hver rad
 
 Et verktøy som skriver sin egen tekst, som Certificate, kan ta imot en `language`-kolonne med en kort språkkode som `de`, `ja` eller `ar`. Hver rad skriver da teksten og datoen på det språket. Arabiske og urdu-rader settes opp fra høyre mot venstre. En tom celle følger appens språk. Et språk Lolly ennå ikke har en oversettelse for, skrives på engelsk, inkludert datoen, så et sertifikat blir aldri halvt oversatt.
+
+### Translate
+
+Merk radene og velg språk. Sjekk hver kopi før du godtar den.
+
+**Translate → Exceptions → Accept**
 
 ### Batch eller Render folder
 

@@ -1480,13 +1480,6 @@
       "owner": "tests"
     },
     {
-      "file": "tests/docs-landing-fragment.test.ts",
-      "fullName": "the persona device is CSS-only: radio pairing in the stylesheet, radios in the build",
-      "reason": "no built /info on disk (run pnpm run build:info) - markup half enforced where the site is built",
-      "capability": "docs-build",
-      "owner": "tests"
-    },
-    {
       "file": "tests/docs-nav-budget.test.ts",
       "fullName": "a long section rail shows a handful of rows until a reader opens a group",
       "reason": "no built /info on disk - run `pnpm run build:info`",

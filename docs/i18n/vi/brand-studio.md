@@ -37,6 +37,7 @@ Studio gồm các phòng không có thứ tự cố định. Không phòng nào 
 | **Tokens** | Góc, khoảng cách, đổ bóng và mọi giá trị có tên khác | `tokens` |
 | **Files** | Các tệp ảnh, âm thanh và chuyển động mà thương hiệu giữ | `catalogue` |
 | **Sound** | Định hình nhận diện âm thanh, nhạc cho các mục đích khác nhau và mối quan hệ với giọng nói | `sound` |
+| **Writing** | Từ nên dùng hoặc tránh, tên, độ dài câu và ví dụ về giọng văn. | `voice` |
 | **Rules** | Các quy tắc thương hiệu áp dụng, được kiểm tra trên ví dụ thực tế | `usage` |
 | **Skills** | Các tiêu chuẩn bằng văn bản của thương hiệu dành cho con người và tác nhân, để đọc và tải xuống | `skills` |
 
@@ -331,6 +332,10 @@ Cách dùng là thời điểm âm thanh được phát: ban đầu có **Explai
 **Details** chứa đặc tính của thương hiệu (âm thanh nên mang lại cảm giác gì, những gì giữ nguyên và những gì cần tránh) cùng đánh giá nghe. **Record a listening review** lưu tên người đánh giá, ngày và ghi chú của họ gắn với phiên bản âm thanh đã lưu. Mọi thay đổi đều đưa âm thanh về bản nháp. Đánh giá áp dụng cho phiên bản đó, không phải mọi giai điệu được tạo từ âm thanh sau này: hãy nghe từng tác phẩm mới trước khi gửi đi.
 
 **Make a music project** mở cách dùng trong trình tạo nhạc dưới dạng dự án giữ cách dùng, phiên bản âm thanh và cài đặt chính xác. **New tune** ở đó tạo bản nhạc mới và giữ âm thanh. Nếu bạn đổi cài đặt, **Put the sound back** quay về âm thanh đó, và **Keep as my own** tiếp tục với giai điệu độc lập. Cho đến khi bạn chọn, dự án không thể được lưu hoặc tải xuống với ghi nhận được tạo từ âm thanh đó. Liên kết chia sẻ chỉ mang theo cài đặt nhạc. Dự án và giai điệu đã lưu cũng giữ ghi chú của âm thanh, nhưng ghi chú không có trong liên kết chia sẻ hay thông tin chứng thực công khai của tệp âm thanh. Giữ một bản ghi đã kết xuất khi cần bảo toàn chính xác âm thanh qua các phiên bản sau của trình tạo.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Từ nên dùng hoặc tránh, tên, độ dài câu và ví dụ về giọng văn.
 
 <!--i:eti-checklist-->
 ## Quy tắc

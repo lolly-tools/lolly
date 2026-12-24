@@ -34,6 +34,10 @@ Canvas đóng vai trò như bàn dán của nhà thiết kế bao quanh artboard
 
 ![Phần Document của Inspector: các thẻ Selection và Canvas, tiếp đến Dimensions và Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Mô tả trang chiếu
+
+Nhấp chuột phải vào vùng vẽ, chọn **New slide from layout** rồi nhập một câu tiếng Anh. Nhấn Enter để đặt nội dung của bạn vào bố cục đầu tiên.
+
 <!--i:eti-crop-->
 ## Đổi kích thước, phóng to thu nhỏ và xoay
 
@@ -167,6 +171,10 @@ Hộp, ảnh, artboard và đường dẫn bút đều có thể có nét: màu,
 :::
 
 Nét bán trong suốt nằm giữa cho thấy trang qua nửa trong của nét, thay vì màu tô, trên canvas và trong mọi bản xuất. Tệp Penpot được nhập giữ căn chỉnh và độ dày từng cạnh của mỗi nét. `strokeAlign` và độ dày nét riêng của tệp Figma cũng được giữ lại.
+
+## Chuyển màu, viền chữ và họa tiết
+
+Với văn bản, chọn **Gradient** hoặc **Outline** trong bảng thuộc tính. Để lặp lại ảnh, chọn **Tile** trong **Image fit**.
 
 <!--i:eti-box-->
 ## Cảnh 3D và công cụ bên trong thiết kế

@@ -22,11 +22,11 @@ Piliin ang paraang tugma sa mayroon ka:
 - <!--i:upload--> **Isang tokens file.** Tumatanggap ang **Add from…**, sa itaas ng Lolly Design System Setup, ng DTCG, Tokens Studio o Penpot tokens file, SVG o `LollyBrand` pack. Napupunan ang palette mula sa file. Habang walang laman ang design system, binubuksan ng **Start from a reference** sa Board ang parehong picker.
 - <!--i:pentool--> **Isang tapos na design.** Sa Lolly Design, piliin ang **Import a design** at mag-drop ng Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint o SVG file ([bawat format](/info/design-import.html#what-comes-in-from-each-app)). Tingnan ang [Ipasok ang mayroon ka na](#bring-in-what-you-already-have) sa ibaba.
 
-Sa unang pagbukas mo ng gallery, may pagbati sa itaas na nag-aalok ng isang susunod na hakbang. Sa lolly.tools, binubuksan ng **Start making** ang Lolly Design sa Launch poster. Sa bagong install, binubuksan ng **Make it yours** ang Lolly Design System Setup. Sa ilalim ng button na iyon, binubuksan ng **Bring a file** ang file picker para sa design, at lumalabas bilang link ang isa pa sa dalawang pagpipiliang iyon. Alinman sa mga ito, o ang close button, ay permanenteng nag-aalis ng pagbati.
+**Gawin itong sa'yo** · Pumili ng kulay o mag-import ng file. Maaari ka ring magsimula sa imbitasyon sa proyekto.
 
 ![Ang Colours room ng Lolly Design System Setup sa bagong design system: isang live na chip, isang field at ang buong unang desisyon](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Walong room, na magagamit sa anumang pagkakasunod, ang nagpapalawak sa design system: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** at **Skills**. Nag-a-update ang bawat preview sa app habang nagta-type ka. Sinasaklaw ng [Lolly Design System Setup](/info/brand-studio.html) ang bawat room.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Itinatago ang mga font sa device mo. Iniimbak bilang brand asset ang Google Font na pipiliin mo, kaya gumagana offline ang type mo at walang kinukuha kapag gumuguhit ang tool.
 
@@ -60,6 +60,10 @@ Nirerehistro ng `--activate` ang brand bilang profile at binubuo at vina-validat
 **Mga deck.** Mag-drop ng PowerPoint `.pptx` sa Lolly para itago ang mga slide nito bilang mga asset. Sumulat ng bagong deck mula sa Markdown sa **Lolly Markdown Slides**. Inililipat ng [Palitan ang brand ng deck](/info/rebrand.html) ang isang deck sa design system mo.
 
 **Data.** Mag-paste o mag-drop ng CSV o JSON table para punan ang mga umuulit na field ng tool. Gumagawa ang [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) ng isang tapos na file bawat row.
+
+### Magbukas ng file mula sa link
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### Mula sa minsanang gawa tungo sa template
 

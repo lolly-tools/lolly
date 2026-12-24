@@ -35,6 +35,9 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   const next = headings[index + 1];
   if (next) range.setEndBefore(next);
   const fragment = range.cloneContents();
+  // An introductory guide moves its opening paragraph above the article.
+  const lead = !rec.a && doc.querySelector('.guide-copy > p');
+  if (lead && !content.contains(lead)) fragment.prepend(lead.cloneNode(true));
   for (const node of fragment.querySelectorAll('script, .docs-work-scope, .doc-section-moves, .docs-edition-bar, .listen-bar, .docs-strip-band, .md-section-icon, .diagram-actions, .shot-tryit')) node.remove();
   // Banked figures carry their own scoped styles, just as in the docs reader.
   // Other page styles and CSS network requests have no place in an answer.

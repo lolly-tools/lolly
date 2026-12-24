@@ -39,24 +39,31 @@ Une carte de réponse suit un ordre fixe :
 3. **More in the docs** - jusqu'à quatre autres sections correspondantes, sous forme de liens.
 4. **Les lignes de l'application**, sous les mêmes titres de groupe que Search.
 
-Le texte complet vient de la version markdown que chaque page de documentation publie à l'adresse `/info/<slug>.md`. Ces versions sont uniquement en anglais. Dans une autre langue, et pour les quelques pages qui ne sont pas construites à partir de markdown, la réponse affiche plutôt le court extrait de l'index de recherche. La référence et le lien **Open in docs** pointent toujours vers la page dans ta langue.
+**Ouvrir dans docs** · Depuis une réponse, ouvre la source et parcours le guide dans le panneau ou la fenêtre.
+
+**Sur cette page** · **Pages** · **Retour** · **Fermer la documentation**
+
+<!--i:eti-pen-->
+## Modifier le document ouvert
+
+Dans un outil ou dans Design, essaie une instruction en anglais. Tu peux annuler la modification.
+
+`make the heading blue` → **Annuler**
 
 <!--i:eti-map-pin-->
 ## Où le trouver
 
 La route est `#/ask`. Elle n'a ni onglet ni tuile dans la grille Utilities. Tu accèdes à la vue depuis la barre de recherche ou par son adresse.
 
-- <!--i:search--> **Depuis la recherche.** Chaque panneau de résultats se termine par une ligne **Ask Lolly : *ta requête***, sous les résultats des autres groupes. La ligne ouvre `#/ask?q=…`, et la vue pose la question une fois à l'arrivée. Les mots arrivent en minuscules sans ponctuation, donc ajuste-les dans le champ de question si nécessaire.
+- <!--i:search--> **Rechercher → Ask Lolly** · `#/ask`
 - <!--i:link--> **Depuis un lien.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` ouvre la vue avec cette question déjà posée. Le fragment d'URL ne fournit que la première question. Les questions que tu tapes ensuite reçoivent leur réponse sur place et ne changent jamais l'adresse.
-
-La barre de recherche est masquée dans cette vue, car le champ de question utilise Entrée. La pastille de retour te ramène là d'où tu viens.
 
 Les réponses restent pour cette session : elles sont toujours là si tu pars et reviens, et un rechargement les efface. Rien n'est écrit dans le stockage, donc il n'y a pas d'historique à gérer.
 
 <!--i:eti-download-->
 ## Hors ligne
 
-Les réponses viennent de deux fichiers statiques publiés par le site de documentation : l'index de recherche par langue et la version markdown de la page. Les deux sont récupérés par leur nom, donc Ask fonctionne sans connexion une fois qu'ils sont en cache. Lire les guides dans l'application les met en cache. **Guides & docs** sous [Available offline](/info/dashboard.html#available-offline) récupère tout le site, captures d'écran comprises, en un seul téléchargement.
+La réponse reprend la page publiée dans la langue disponible. Pour lire hors ligne, mets en cache l’index de recherche, les pages et les médias en les consultant en ligne.
 
 Sans ces fichiers, la partie documentation d'une réponse n'apparaît pas, et aucune erreur ne s'affiche. Les lignes de l'application apparaissent toujours, car elles correspondent à des données déjà présentes sur l'appareil.
 

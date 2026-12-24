@@ -22,8 +22,6 @@ Alle kontroller virker uten utvidelsen: mål-URL-en, rulledybden, ventetiden for
 <!--i:eti-download-->
 ## Installer
 
-**Fra Chrome Web Store:** kommer snart. Når utvidelsen er publisert, installeres den med ett klikk.
-
 **Last den inn selv (utviklere).** Kildekoden til utvidelsen ligger i kodelageret under `shells/chrome-extension/`. Pakketrinnet bygger produksjonspakken fra den mappen. Den pakken fungerer bare med Lolly på `https://lolly.tools`.
 
 1. Kjør `pnpm run pack:chrome-extension`. Den bygger pakken i `dist/chrome-extension/`.

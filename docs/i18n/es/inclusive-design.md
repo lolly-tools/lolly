@@ -1,6 +1,6 @@
 # Política de diseño inclusivo de Lolly
 
-*Última actualización: 30 de julio de 2026*
+*Última actualización: 10 de noviembre de 2026*
 
 > **Nuestro ethos.** Una comunidad de código abierto nos incluye a todos. Un
 > software que cualquiera puede leer, ejecutar y modificar solo se gana esa
@@ -25,11 +25,11 @@ cómoda y un render fiel.
 
 ## Accesibilidad
 
-![The Accessibility card on the profile page: four plain switches - Reduce motion, Hide colourful previews, High contrast and Large text - each with a help tip](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Da11y-section&width=430&height=900&dpi=192&waitMs=2000&scrollDepth=1300&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--a11y&dark=1&filename=incl-a11y-card)
+![The Accessibility card in Settings: four plain switches - Reduce motion, Hide colourful previews, High contrast and Large text - each with a help tip](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Da11y-section&width=430&height=900&dpi=192&waitMs=2000&scrollDepth=1300&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--a11y&dark=1&filename=incl-a11y-card)
 
 Además de seguir las señales de la propia plataforma (el modo oscuro del
 sistema, la preferencia de movimiento reducido del sistema operativo), Lolly
-incluye preferencias de accesibilidad explícitas y opcionales en tu perfil:
+incluye preferencias de accesibilidad explícitas y opcionales en [Ajustes, Accesibilidad](/#/settings?focus=a11y-section):
 
 - <!--i:pause--> **Reducir movimiento** desactiva las transiciones, los
   deslizamientos y las florituras animadas de la aplicación, y se combina con
@@ -53,7 +53,7 @@ Junto a las preferencias: los controles llevan nombres accesibles y estados de
 pulsado, los cambios se anuncian a los lectores de pantalla, los paneles
 superpuestos se cierran con Escape, el foco de teclado es visible y se refuerza
 aún más con contraste alto, y cada uno de estos interruptores es una tarjeta
-sencilla y siempre visible en la página de perfil, localizable por alguien que
+sencilla y siempre visible en Ajustes, localizable por alguien que
 apenas puede leer la página tal como está, que es justo el momento en que
 importa.
 
@@ -120,6 +120,10 @@ adapta en ambas direcciones, siempre de forma opcional:
 - <!--i:people--> Los textos evitan modismos y referencias culturales que se
   traducen mal, y los traductores reciben cadenas limpias y desnudas, no frases
   con fragmentos de marcado incrustados.
+
+## Requisitos de Lolly
+
+La aplicación web necesita HTTPS y un navegador que pueda crear un adaptador y un dispositivo WebGPU.
 
 ## Compromisos éticos
 

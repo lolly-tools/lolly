@@ -39,24 +39,31 @@ Karta odpowiedzi ma stałą kolejność:
 3. **More in the docs** - linki do maksymalnie czterech innych pasujących sekcji.
 4. **Wiersze miejsc w aplikacji**, pod tymi samymi nagłówkami grup, których używa Search.
 
-Pełny tekst pochodzi z kopii Markdown, którą każda strona dokumentacji publikuje pod `/info/<slug>.md`. Te kopie są tylko po angielsku. W innym języku i na kilku stronach, które nie powstają z Markdown, odpowiedź pokazuje zamiast tego krótki fragment z indeksu wyszukiwania. Wskazanie źródła i link **Open in docs** nadal prowadzą do strony w Twoim języku.
+**Otwórz w dokumentach** · Otwórz źródło odpowiedzi i przeglądaj poradnik w panelu bocznym lub oknie.
+
+**Na tej stronie** · **Strony** · **Wstecz** · **Zamknij dokumentację**
+
+<!--i:eti-pen-->
+## Zmiana otwartego dokumentu
+
+Wypróbuj polecenie po angielsku w narzędziu lub w Design. Możesz cofnąć zmianę.
+
+`make the heading blue` → **Wycofaj**
 
 <!--i:eti-map-pin-->
 ## Gdzie się znajduje
 
 Ścieżka to `#/ask`. Nie ma karty ani kafelka w siatce Utilities. Do widoku trafisz z paska wyszukiwania lub przez jego adres.
 
-- <!--i:search--> **Z wyszukiwania.** Każdy panel wyników kończy się wierszem **Ask Lolly: *Twoje zapytanie*** pod wynikami pozostałych grup. Wiersz otwiera `#/ask?q=…`, a widok zadaje pytanie raz po otwarciu. Słowa trafiają tam małymi literami, bez interpunkcji, więc w razie potrzeby dopracuj je w polu pytania.
+- <!--i:search--> **Szukaj → Ask Lolly** · `#/ask`
 - <!--i:link--> **Z linku.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` otwiera widok z już zadanym pytaniem. Fragment adresu po znaku # ustawia tylko pierwsze pytanie. Pytania wpisane później otrzymują odpowiedzi w tym samym miejscu i nigdy nie zmieniają adresu.
-
-Pasek wyszukiwania jest ukryty w tym widoku, ponieważ Enter obsługuje pole pytania. Pigułka powrotu przenosi Cię do miejsca, z którego przyszedłeś.
 
 Odpowiedzi pozostają na czas tej sesji: nadal tam są, jeśli wyjdziesz i wrócisz, a przeładowanie je usuwa. Nic nie jest zapisywane w pamięci trwałej, więc nie ma historii do zarządzania.
 
 <!--i:eti-download-->
 ## Offline
 
-Odpowiedzi pochodzą z dwóch statycznych plików publikowanych przez witrynę dokumentacji: indeksu wyszukiwania dla danego języka i kopii Markdown strony. Oba są pobierane według nazwy, więc Ask działa bez połączenia, gdy trafią do pamięci podręcznej. Czytanie przewodników w aplikacji zapisuje je w pamięci podręcznej. **Guides & docs** w sekcji [Dostępne offline](/info/dashboard.html#available-offline) pobiera całą witrynę, łącznie ze zrzutami ekranu, za jednym razem.
+Odpowiedź pochodzi z opublikowanej strony w dostępnym języku. Do pracy offline potrzebujesz indeksu wyszukiwania, stron i multimediów w pamięci podręcznej.
 
 Bez tych plików część odpowiedzi z dokumentacji nie pojawia się i nie jest wyświetlany błąd. Wiersze miejsc w aplikacji nadal się pojawiają, ponieważ dopasowują się do danych już obecnych na urządzeniu.
 

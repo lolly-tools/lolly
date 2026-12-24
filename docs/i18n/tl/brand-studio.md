@@ -37,6 +37,7 @@ Ang studio ay isang pangkat ng mga silid na walang nakapirming pagkakasunod. Wal
 | **Tokens** | Mga sulok, spacing, anino at bawat ibang pinangalanang value | `tokens` |
 | **Files** | Mga larawan, audio at motion file na iniingatan ng brand mo | `catalogue` |
 | **Sound** | Hubugin ang sonic identity, musika para sa iba't ibang gamit at ugnayan sa boses | `sound` |
+| **Writing** | Mga salitang gagamitin o iiwasan, mga pangalan, haba ng pangungusap at mga halimbawa ng tono. | `voice` |
 | **Rules** | Mga patakarang ginagamit ng brand mo, na sinusuri sa mga totoong halimbawa | `usage` |
 | **Skills** | Mga nakasulat na pamantayan ng brand para sa mga tao at agent, na puwedeng basahin at i-download | `skills` |
 
@@ -331,6 +332,10 @@ Ang gamit ay isang pagkakataong pinatutugtog ang tunog: **Explain**, **Demonstra
 **Details** ang may hawak ng karakter ng brand (anong pakiramdam ang dapat ibigay ng tunog, ano ang nananatiling pareho at ano ang iiwasan) at ng pagsusuri sa pakikinig. Iniingatan ng **Record a listening review** ang pangalan ng nagsuri, petsa at mga tala nila kaugnay ng naka-save na bersyon ng tunog. Nagiging draft muli ang tunog sa anumang pagbabago. Saklaw ng pagsusuri ang bersyong iyon, hindi bawat himig na gagawin mula sa tunog sa hinaharap: pakinggan ang bawat bagong piraso bago ito ilabas.
 
 **Make a music project** ang nagbubukas ng gamit sa music generator bilang proyektong nagpapanatili sa gamit, bersyon ng tunog at eksaktong mga setting. Gumagawa ang **New tune** doon ng bagong komposisyon at pinananatili ang tunog. Kung babaguhin mo ang mga setting, ibinabalik ng **Put the sound back** ang tunog, at nagpapatuloy ang **Keep as my own** sa hiwalay na himig. Hanggang pumili ka, hindi puwedeng i-save o i-download ang proyekto bilang ginawa mula sa tunog. Mga setting ng musika lang ang dala ng mga share link. Iniingatan din ng proyekto at naka-save na himig ang mga tala ng tunog, na hindi isinasama sa mga share link at pampublikong credential ng audio file. Magtago ng na-render na recording kapag kailangang mapanatili ang eksaktong audio sa mga susunod na bersyon ng generator.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Mga salitang gagamitin o iiwasan, mga pangalan, haba ng pangungusap at mga halimbawa ng tono.
 
 <!--i:eti-checklist-->
 ## Mga patakaran

@@ -1,6 +1,6 @@
 # Utwórz swój pierwszy plik
 
-Pobierz kod QR prowadzący do adresu internetowego i zapisz kopię, którą możesz później otworzyć i zmienić. Nie potrzebujesz konta ani wcześniejszej konfiguracji. Nie potrzebujesz konta ani konfiguracji.
+Pobierz kod QR prowadzący do adresu internetowego i zapisz kopię, którą możesz później otworzyć i zmienić. Nie potrzebujesz konta ani wcześniejszej konfiguracji.
 
 ::: note Zanim zaczniesz
 Przygotuj adres internetowy, który kod ma otwierać, zaczynający się od `https://`.

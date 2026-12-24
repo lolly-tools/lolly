@@ -22,8 +22,6 @@ Alle bediening werkt zonder de extensie: de doel-URL, de scroldiepte, de wachtti
 <!--i:eti-download-->
 ## Installeren
 
-**Uit de Chrome Web Store:** binnenkort beschikbaar. Na publicatie installeer je de extensie met één klik.
-
 **Zelf laden (ontwikkelaars).** De broncode van de extensie staat in de repository onder `shells/chrome-extension/`. De verpakkingsstap bouwt het productiepakket vanuit die map. Dat pakket werkt alleen met Lolly op `https://lolly.tools`.
 
 1. Voer `pnpm run pack:chrome-extension` uit. Dit bouwt het pakket in `dist/chrome-extension/`.

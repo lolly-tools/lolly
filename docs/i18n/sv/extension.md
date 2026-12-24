@@ -22,8 +22,6 @@ Alla kontroller fungerar utan tillägget: måladressen, rulldjupet, väntetiden 
 <!--i:eti-download-->
 ## Installera
 
-**Från Chrome Web Store:** kommer snart. När tillägget har publicerats installeras det med ett klick.
-
 **Läs in det själv (utvecklare).** Tilläggets källkod finns i kodförrådet under `shells/chrome-extension/`. Paketeringssteget bygger produktionspaketet från den mappen. Det paketet fungerar bara med Lolly på `https://lolly.tools`.
 
 1. Kör `pnpm run pack:chrome-extension`. Det bygger paketet i `dist/chrome-extension/`.

@@ -34,6 +34,10 @@ Der **Inspector** zeigt zuerst die Text- oder Bildsteuerelemente des ausgewählt
 
 ![Der Abschnitt Document im Inspector: die Tabs Selection und Canvas, gefolgt von Dimensions und Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Eine Folie beschreiben
+
+Klicke mit der rechten Maustaste auf die Arbeitsfläche, wähle **New slide from layout** und gib einen englischen Satz ein. Die Eingabetaste übernimmt den ersten Vorschlag mit deinem Text.
+
 <!--i:eti-crop-->
 ## Größe ändern, skalieren und drehen
 
@@ -167,6 +171,10 @@ Eine Box, ein Bild, ein Artboard und ein Zeichenstiftpfad können jeweils einen 
 :::
 
 Ein durchscheinender mittiger Strich lässt in seiner inneren Hälfte die Seite durchscheinen, nicht die Füllung, sowohl auf der Arbeitsfläche als auch in jedem Export. Eine importierte Penpot-Datei behält die Ausrichtung und die Breiten pro Seite für jeden Strich bei. Auch `strokeAlign` und die einzelnen Strichstärken einer Figma-Datei werden übernommen.
+
+## Verläufe, Konturen und Kacheln
+
+Wähle im Inspektor für Text **Gradient** oder **Outline**. Um ein Bild zu wiederholen, wähle unter **Image fit** die Option **Tile**.
 
 <!--i:eti-box-->
 ## 3D-Szenen und Tools in einem Design

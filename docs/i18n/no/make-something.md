@@ -1,6 +1,6 @@
 # Lag din første fil
 
-Last ned en QR-kode for en nettadresse og lagre en kopi du kan åpne og endre senere. Du trenger ingen konto og ingenting må settes opp først. Du trenger ingen konto og ikke noe oppsett.
+Last ned en QR-kode for en nettadresse og lagre en kopi du kan åpne og endre senere. Du trenger ingen konto og ingenting må settes opp først.
 
 ::: note Før du begynner
 Ha klar nettadressen koden skal åpne, med `https://` først.

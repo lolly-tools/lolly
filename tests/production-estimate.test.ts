@@ -102,7 +102,13 @@ test('the campaign guide contains an executable two-cell example', async () => {
 });
 
 test('calculator controls keep volume, time and token use independent across scenarios', async () => {
-  const { window } = new JSDOM(productionSection);
+  const { window } = new JSDOM(
+    productionSection(
+      JSON.parse(readFileSync(new URL('../docs/site/production.json', import.meta.url), 'utf8')),
+      (slug) => slug,
+      'en',
+    ),
+  );
   const root = window.document.body;
   mountCalculator(root);
   const form = root.querySelector('form')!;
@@ -138,7 +144,38 @@ test('calculator controls keep volume, time and token use independent across sce
   assert.equal(result('delta'), '0');
   set('callsA', '0');
   assert.equal(result('label'), 'Extra AI tokens');
+  form.querySelector<HTMLInputElement>('input[name=kind][value="1"]')!.click();
+  assert.equal(result('volume'), '400 videos');
+  assert.match(result('detail')!, /2,000 min/);
+  assert.equal(result('setup'), '16 h');
+  set('editB', '8');
+  assert.equal(result('label'), 'Extra hours');
   set('passB', '101');
   assert.equal(report.disabled, true);
   window.close();
+});
+
+test('localising approved lessons can save editing time with equal AI use', () => {
+  const run = (edit: number) =>
+    estimate(
+      { ...campaign, rate: 60 },
+      workflow(1),
+      { ...workflow(2), edit },
+      outputMix(campaign, []),
+      [false, true],
+      true,
+    );
+  const v = run(3);
+  assert.equal(v.volume, 80);
+  assert.equal(v.pages, 0);
+  assert.equal(v.videoMinutes, 400);
+  assert.equal(v.before.tokens, 80000);
+  assert.equal(v.tokens, 0);
+  assert.equal(v.before.hours, 100);
+  assert.equal(Math.round(v.hours * 60), 2000);
+  assert.equal(Math.round(v.net), 2000);
+  assert.equal(Math.round(v.year), 23970);
+  assert.equal(run(8).hours, 0);
+  assert.equal(run(8).net, 0);
+  assert.ok(run(10).net < 0);
 });

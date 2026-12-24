@@ -197,7 +197,7 @@ A shadow on the words of a gradient layer is drawn behind the letters and their 
 
 **Tiled pictures.** **Image fit** has a fourth choice, **Tile**. The picture repeats across its box in place of being fitted. **Tile width** is the width of one repeat in px, and 0 uses the picture at its own size. **Tile direction** repeats the picture both ways, across only or down only. **Image position** places one repeat on that anchor and the others repeat from there. A video, a Lottie animation or an animated SVG does not tile and is contained.
 
-:::: details How each format carries them
+::: details How each format carries them
 | Format | Gradient text and outline | Tiled picture |
 |---|---|---|
 | PNG and the other pictures | As on the canvas. | As on the canvas. |

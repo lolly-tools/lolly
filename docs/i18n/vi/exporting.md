@@ -341,6 +341,12 @@ Thẻ **Before you export** và `lolly preflight` đếm các bản in mà tệp
 
 Liên kết yêu cầu cùng tệp đó bằng `_spots=process`, dòng lệnh bằng `--spots=process`, [máy chủ MCP](/info/mcp.html) bằng `spots: "process"` và ứng dụng terminal bằng hàng **Spot inks**. Không thông tin nào về lựa chọn này được ghi vào tệp: chỉ các loại mực thay đổi.
 
+### Gia công bản in
+
+Trong **Print PDF**, chọn **Finish** để tạo bản ép nhũ hoặc phủ UV định vị. Chọn toàn bộ thiết kế, vùng sáng, vùng tối hoặc một màu. Dùng **Threshold** để chỉnh phạm vi.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (màu sáng)
 
 Thẻ **HDR** của bảng xuất tăng độ sáng của tác phẩm thông thường cho màn hình HDR. Để giữ bản gốc HDR trong quá trình chỉnh sửa, xem [Chỉnh sửa màu dải rộng và HDR](/info/hdr-editing.html).

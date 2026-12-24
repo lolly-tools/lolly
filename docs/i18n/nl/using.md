@@ -24,7 +24,7 @@ Bovenaan het startscherm staan vier tabbladen: **Tools**, **Utilities**, **Asset
 
 Onderaan staan **Open**, **Settings**, een zoekveld, een snelkoppeling **Verify** naar Lolly Verify en **Docs** om deze gidsen te openen. Deze balk is zichtbaar op Tools, Utilities, Assets, Projects, Settings en de gidsen in de app, en verdwijnt als je een tool opent. Vanuit het zoekveld vindt [Lolly Search](/info/search.html) je tools, opgeslagen werk, assets en instellingen. [Ask Lolly](/info/ask.html) geeft bij een getypte vraag de bijpassende sectie uit deze gidsen als antwoord.
 
-Begin nieuw werk in een tool door op de kaart te klikken. Je opgeslagen werk open je opnieuw via **Projects**. Bij je eerste bezoek biedt een begroetingsbalk bovenaan de galerij één actie om te beginnen: **Start making** onder Lolly Demo of **Make it yours** om je eigen design system in te stellen.
+**Maak het van jou** · Kies een kleur of importeer een bestand. Je kunt ook beginnen met een projectuitnodiging.
 
 ![Een kaart in de galerij met navigatie door voorbeelden en een actie New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ De details van een kleur vullen het voorbeeld met de kleur en klappen **Linked v
 :::
 
 Het paneel **Fonts** toont de lettertypen van je merk met voor elk een **download**, om lokaal te installeren of aan een drukkerij te geven.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Designapps
+
+**Instellingen → Gekoppelde diensten → Designapps**
+
+Schakel een programma in de desktopapp in om de merkkleuren met dat programma te delen.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Maak het raster van jou

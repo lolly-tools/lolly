@@ -22,11 +22,11 @@ lolly.toolsは、Lolly自身のサンプルデザインシステムである**Lo
 - <!--i:upload--> **トークンファイル。** Lolly Design System Setupの上部にある**Add from…**は、DTCG、Tokens Studio、Penpotのトークンファイル、SVG、`LollyBrand`パックを読み込みます。ファイルからパレットが埋まります。デザインシステムが空の間は、Boardの**Start from a reference**でも同じピッカーが開きます。
 - <!--i:pentool--> **完成したデザイン。** Lolly Designで**Import a design**を選び、Figma、Penpot、Illustrator、InDesign、Affinity、Photoshop、PowerPoint、SVGのファイルをドロップします([すべての形式](/info/design-import.html#what-comes-in-from-each-app))。下の[すでにあるものを取り込む](#bring-in-what-you-already-have)をご覧ください。
 
-初めてギャラリーを開くと、上部の挨拶が次の手順を1つ提示します。lolly.toolsでは、**Start making**がLolly DesignでLaunchポスターを開きます。新規インストールでは、**Make it yours**がLolly Design System Setupを開きます。そのボタンの下にある**Bring a file**は、デザイン用のファイルピッカーを開き、先の2つの選択肢のもう一方がリンクとして表示されます。これらのいずれか、または閉じるボタンを使うと、挨拶は以後表示されなくなります。
+**自分らしくカスタマイズ** · 色を選ぶか、ファイルを読み込みます。プロジェクトへの招待から始めることもできます。
 
 ![新しいデザインシステムでのLolly Design System SetupのColoursルーム: 1つのライブチップ、1つの入力欄、最初に決めることのすべて](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-8つのルームを好きな順序で使って、デザインシステムをさらに整えられます。**Board**、**Colours**、**Type**、**Logos**、**Tokens**、**Files**、**Rules**、**Skills**です。入力すると、アプリ内のすべてのプレビューが更新されます。[Lolly Design System Setup](/info/brand-studio.html)で各ルームを説明しています。
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 フォントはお使いのデバイス上に保持されます。選んだGoogle Fontはブランドアセットとして保存されるため、書体はオフラインでも使え、ツールの描画時に何かを取得することはありません。
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **デッキ。** PowerPointの`.pptx`をLollyにドロップすると、スライドがアセットとして保存されます。**Lolly Markdown Slides**では、Markdownから新しいデッキを作れます。[デッキのブランドを変更する](/info/rebrand.html)では、デッキに自分のデザインシステムを適用します。
 
 **データ。** CSVまたはJSONの表を貼り付けるかドロップすると、ツールの繰り返しフィールドに入力されます。[Lolly Batch](/info/batch.html#make-many-versions-of-one-design)は、行ごとに完成したファイルを1つ作ります。
+
+### リンクからファイルを開く
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### 一度限りの作品からテンプレートへ
 

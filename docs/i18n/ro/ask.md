@@ -39,24 +39,31 @@ Un card de răspuns are o ordine fixă:
 3. **More in the docs** - cel mult alte patru secțiuni potrivite, ca linkuri.
 4. **Rândurile din aplicație**, sub aceleași titluri de grup folosite de Search.
 
-Textul complet vine din versiunea Markdown pe care fiecare pagină de documentație o publică la `/info/<slug>.md`. Aceste versiuni sunt doar în engleză. În altă limbă și pe puținele pagini care nu sunt construite din Markdown, răspunsul arată în schimb extrasul scurt din indexul de căutare. Referința și linkul **Open in docs** duc în continuare la pagina în limba ta.
+**Deschide în docs** · Deschide sursa răspunsului și parcurge ghidul în bara laterală sau în fereastră.
+
+**Pe această pagină** · **Pagini** · **Înapoi** · **Închide documentația**
+
+<!--i:eti-pen-->
+## Modificarea documentului deschis
+
+Încearcă o instrucțiune în engleză într-un instrument sau în Design. Poți anula modificarea.
+
+`make the heading blue` → **Anulează**
 
 <!--i:eti-map-pin-->
 ## Unde se află
 
 Ruta este `#/ask`. Nu are filă și nici card în grila Utilities. Ajungi la vedere din bara de căutare sau prin adresa ei.
 
-- <!--i:search--> **Din căutare.** Fiecare panou de rezultate se termină cu un rând **Ask Lolly: *interogarea ta***, sub rezultatele celorlalte grupuri. Rândul deschide `#/ask?q=…`, iar vederea pune întrebarea o singură dată la deschidere. Cuvintele ajung cu litere mici, fără punctuație, deci ajustează-le în câmpul de întrebare dacă ai nevoie.
+- <!--i:search--> **Caută → Ask Lolly** · `#/ask`
 - <!--i:link--> **Dintr-un link.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` deschide vederea cu acea întrebare deja pusă. Fragmentul hash stabilește doar prima întrebare. Întrebările pe care le tastezi după aceea primesc răspuns în același loc și nu schimbă niciodată adresa.
-
-Bara de căutare se ascunde în această vedere, pentru că tasta Enter este folosită de câmpul de întrebare. Pastila de întoarcere te readuce de unde ai venit.
 
 Răspunsurile rămân pentru această sesiune: sunt tot acolo dacă pleci și revii, iar o reîncărcare le șterge. Nu se scrie nimic în stocare, deci nu există istoric de gestionat.
 
 <!--i:eti-download-->
 ## Offline
 
-Răspunsurile vin din două fișiere statice publicate de site-ul documentației: indexul de căutare pentru fiecare limbă și versiunea Markdown a paginii. Ambele sunt preluate după nume, deci Ask funcționează fără conexiune după ce sunt în cache. Citirea ghidurilor în aplicație le pune în cache. **Guides & docs** din [Disponibil offline](/info/dashboard.html#available-offline) preia întregul site, inclusiv capturile de ecran, într-o singură descărcare.
+Răspunsul vine din pagina publicată în limba disponibilă. Pentru citire offline, indexul de căutare, paginile și fișierele media trebuie să fie în memoria cache.
 
 Fără aceste fișiere, jumătatea de documentație a răspunsului nu apare și nu se afișează nicio eroare. Rândurile din aplicație apar în continuare, pentru că se potrivesc cu date deja aflate pe dispozitiv.
 

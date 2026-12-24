@@ -24,6 +24,8 @@
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Tek bir tasarımın birçok sürümünü oluştur
 
 Önce **Projects** görünümünü aç ve başlığındaki **Batch** düğmesine bas. Izgara tek satırla başlar. O satırda bir şablon seç, sonra satırı çoğalt veya bir elektronik tablodan veri yapıştır. Bir klasörün içinden açıldığında Batch seni o klasöre geri götürür.
@@ -44,6 +46,12 @@ Satırları onay kutularıyla seç veya bir aralık seçmek için Shift tuşunu 
 Bir dikdörtgen seçmek için hücreler boyunca sürükle, Shift tuşunu basılı tutarak bir hücreye tıkla veya Shift+Arrow tuşlarını kullan. **Copy cells** veya Ctrl+C / Command+C, değerleri elektronik tabloya uygun olarak kopyalar. Bir hücre odaktayken Ctrl+A / Command+A, her sayfadaki tüm görünür sütunları seçer; bir satırın onay kutusunda aynı kısayol her satırı seçer. Hücre seçmek, işaretlenmiş satırların işaretini kaldırmaz. Bir hücrenin metnini düzenlemek için hücreye çift tıkla veya Enter tuşuna bas. Panodan bir dikdörtgen yapıştır veya seçili her hücreyi doldurmak için tek bir değer yapıştır; boş hücreler ve çok satırlı metin konumlarını korur.
 :::
 
+### Start from a recording
+
+Cihazınızdaki ses veya video kaydından bölümler seçin.
+
+**More actions → Start from a recording**
+
 ### Satır başına colourway'ler ve temalar
 
 Her satır kendi tema seçimlerini korur: açık veya koyu ve tasarım sisteminde varsa bir colourway. Projects, bir klasör veya kayıtlı toplu işten açılan satır, oturumunun kaydedildiği seçimlerle render edilir ve önizlenir. Baskı sayfası, çoğaltılmış bir satır ve doldurulmuş bir satır bunları korur.
@@ -57,6 +65,12 @@ Izgarada bir satırın seçimlerini değiştirecek bir denetim henüz yoktur; bu
 ### Her satır için bir dil
 
 Certificate gibi kendi metnini basan bir araç, `language` sütununda `de`, `ja` veya `ar` gibi kısa bir dil kodu alabilir. Böylece her satır metnini ve tarihini o dilde basar. Arapça ve Urduca satırlar sağdan sola düzenlenir. Boş bir hücre uygulamanın dilini izler. Lolly'nin henüz çevirisinin bulunmadığı bir dilde, tarih dahil İngilizce basılır; böylece bir sertifika hiçbir zaman yarı çevrilmiş olmaz.
+
+### Translate
+
+Satırları işaretleyin ve dilleri seçin. Kabul etmeden önce her kopyayı inceleyin.
+
+**Translate → Exceptions → Accept**
 
 ### Batch veya Render folder
 

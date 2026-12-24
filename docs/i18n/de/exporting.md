@@ -341,6 +341,12 @@ Die Karte **Before you export** und `lolly preflight` zählen die Platten, die d
 
 Ein Link fordert dieselbe Datei mit `_spots=process` an, die Befehlszeile mit `--spots=process`, der [MCP-Server](/info/mcp.html) mit `spots: "process"` und die Terminal-App mit ihrer Zeile **Spot inks**. Die Option selbst wird nicht in der Datei vermerkt: Nur die Druckfarben ändern sich.
 
+### Druckveredelung
+
+Wähle in **Print PDF** unter **Finish** eine Platte für Folie oder partiellen UV-Lack. Wähle das ganze Motiv, helle oder dunkle Bereiche oder eine Farbe. Mit **Threshold** passt du die Auswahl an.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (helle Farben)
 
 Die Karte **HDR** im Export-Panel hellt gewöhnliche Grafiken für HDR-Bildschirme auf. Wie Sie HDR-Originale bei der Bearbeitung erhalten, erklärt [Bearbeiten mit großem Farbumfang und HDR](/info/hdr-editing.html).

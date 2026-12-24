@@ -37,6 +37,7 @@ Studio to zestaw sekcji bez ustalonej kolejności. Żadna sekcja nie czeka na in
 | **Tokens** | Narożniki, odstępy, cienie i wszystkie inne nazwane wartości | `tokens` |
 | **Files** | Obrazy, dźwięki i pliki animacji oraz wideo Twojej marki | `catalogue` |
 | **Sound** | Kształtuj tożsamość dźwiękową, muzykę do różnych zastosowań i relację z głosem | `sound` |
+| **Writing** | Zalecane i niepożądane słowa, nazwy, długość zdań i przykłady stylu. | `voice` |
 | **Rules** | Reguły Twojej marki, sprawdzane na rzeczywistych przykładach | `usage` |
 | **Skills** | Pisemne standardy marki dla ludzi i agentów, do przeczytania i pobrania | `skills` |
 
@@ -331,6 +332,10 @@ Zastosowanie to sytuacja, w której odtwarzany jest dźwięk: na początek **Exp
 **Details** zawiera charakter marki (jakie wrażenie ma wywoływać dźwięk, co pozostaje stałe i czego unikać) i ocenę odsłuchową. **Record a listening review** zapisuje imię i nazwisko oceniającego, datę i uwagi przy zapisanej wersji dźwięku. Każda zmiana ponownie nadaje dźwiękowi status wersji roboczej. Ocena obejmuje tę wersję, a nie każdy utwór utworzony później na podstawie tego brzmienia: odsłuchaj każdą nową pracę przed jej udostępnieniem.
 
 **Make a music project** otwiera zastosowanie w generatorze muzyki jako projekt, który zachowuje zastosowanie, wersję dźwięku i dokładne ustawienia. **New tune** tworzy tam nową kompozycję i zachowuje brzmienie. Jeśli zmienisz ustawienia, **Put the sound back** przywraca brzmienie, a **Keep as my own** pozwala kontynuować z niezależnym utworem. Dopóki nie wybierzesz, projektu nie można zapisać ani pobrać jako utworzonego na podstawie tego brzmienia. Linki udostępniania zawierają tylko ustawienia muzyki. Projekt i zapisany utwór zachowują też uwagi dotyczące dźwięku, które nie trafiają do linków udostępniania ani do publicznych poświadczeń pliku audio. Zachowaj wyrenderowane nagranie, gdy dokładne audio ma przetrwać przyszłe wersje generatora.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Zalecane i niepożądane słowa, nazwy, długość zdań i przykłady stylu.
 
 <!--i:eti-checklist-->
 ## Reguły

@@ -1,6 +1,6 @@
 # Skapa din första fil
 
-Ladda ner en QR-kod för en webbadress och spara en kopia som du kan öppna och ändra senare. Du behöver inget konto och behöver inte ställa in något först. Du behöver inget konto och inga inställningar.
+Ladda ner en QR-kod för en webbadress och spara en kopia som du kan öppna och ändra senare. Du behöver inget konto och behöver inte ställa in något först.
 
 ::: note Innan du börjar
 Ha webbadressen som koden ska öppna till hands, med `https://` i början.

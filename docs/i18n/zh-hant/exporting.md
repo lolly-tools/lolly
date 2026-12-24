@@ -341,6 +341,12 @@ Lolly 隨附一個 CMYK 描述檔，依 Fogra 的 FOGRA39 特性化資料擬合�
 
 連結以 `_spots=process` 要求相同的檔案，命令列使用 `--spots=process`，[MCP 伺服器](/info/mcp.html)使用 `spots: "process"`，終端機應用程式則使用 **Spot inks** 列。此選項本身不會寫入檔案：只有油墨會改變。
 
+### 印刷加工
+
+在 **Print PDF** 中選擇 **Finish**，加入燙箔或局部 UV 上光的專版。可選整張設計、亮部、暗部或一種顏色。用 **Threshold** 調整範圍。
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR（明亮色彩）
 
 匯出面板的 **HDR** 卡片會為 HDR 螢幕提亮一般圖稿。若要在編輯過程中保留 HDR 原始素材，請見[廣色域與 HDR 編輯](/info/hdr-editing.html)。

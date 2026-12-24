@@ -341,6 +341,12 @@ Cardul **Before you export** și `lolly preflight` numără plăcile pe care le 
 
 Un link cere același fișier cu `_spots=process`, linia de comandă cu `--spots=process`, [serverul MCP](/info/mcp.html) cu `spots: "process"`, iar aplicația de terminal cu rândul **Spot inks**. Nimic despre opțiune nu ajunge în fișier: se schimbă doar cernelurile.
 
+### Finisaje pentru tipar
+
+În **Print PDF**, alege **Finish** pentru o placă de folio sau lac UV selectiv. Alege toată grafica, zonele deschise sau închise ori o culoare. Reglează selecția cu **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (culori luminoase)
 
 Cardul **HDR** din panoul de export face grafica obișnuită mai luminoasă pentru ecrane HDR. Pentru a păstra originalele HDR în timpul editării, vezi [Editare cu gamă largă de culori și HDR](/info/hdr-editing.html).

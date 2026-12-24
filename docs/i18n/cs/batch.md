@@ -24,6 +24,8 @@ Oba běží na tvém zařízení a exportují stejnou vykreslovací cestou jako 
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Vytvoř mnoho verzí jednoho návrhu
 
 Otevři zobrazení **Projects** a v jeho záhlaví stiskni **Batch**. Mřížka začíná jedním řádkem. V tomto řádku vyber šablonu a pak řádek duplikuj nebo vlož data z tabulkového procesoru. Když Batch otevřeš ze složky, vrátí tě do této složky.
@@ -44,6 +46,12 @@ Vyber řádky jejich zaškrtávacími políčky nebo klikni na políčko se Shif
 Tažením přes buňky, kliknutím na buňku se Shiftem nebo pomocí Shift+šipek vyber obdélník. **Copy cells** nebo Ctrl+C / Command+C zkopíruje hodnoty pro tabulkový procesor. Ctrl+A / Command+A z buňky s fokusem vybere každý viditelný sloupec na každé stránce; ze zaškrtávacího políčka řádku stejná zkratka vybere každý řádek. Výběr buněk ponechá zaškrtnuté řádky zaškrtnuté. Dvojklikem na buňku nebo stiskem Enter upravíš její text. Vlož obdélník ze schránky nebo vlož jednu hodnotu do všech vybraných buněk; prázdné buňky a víceřádkový text si zachovají pozice.
 :::
 
+### Start from a recording
+
+Vyberte úseky ze zvukové nebo obrazové nahrávky v zařízení.
+
+**More actions → Start from a recording**
+
 ### Colourways a motivy pro každý řádek
 
 Každý řádek si uchovává vlastní volby motivu: světlý nebo tmavý a colourway, pokud je designový systém nabízí. Řádek otevřený z Projects, složky nebo uložené dávky se vykresluje a zobrazuje v náhledu s volbami, se kterými byla jeho relace uložena. Tiskový arch, duplikovaný řádek i vyplněný řádek je zachovávají.
@@ -57,6 +65,12 @@ Mřížka zatím nemá ovládací prvek pro změnu voleb řádku, takže je nast
 ### Jazyk pro každý řádek
 
 Nástroj, který tiskne vlastní text, například Certificate, může přijmout sloupec `language` s krátkým kódem jazyka, jako je `de`, `ja` nebo `ar`. Každý řádek pak tiskne svůj text a datum v daném jazyce. Arabské a urdské řádky se rozvrhují zprava doleva. Prázdná buňka se řídí jazykem aplikace. Jazyk, pro který Lolly zatím nemá překlad, se tiskne anglicky včetně data, takže certifikát nikdy není přeložený jen napůl.
+
+### Translate
+
+Označte řádky a vyberte jazyky. Každou kopii před přijetím zkontrolujte.
+
+**Translate → Exceptions → Accept**
 
 ### Batch nebo Render folder
 

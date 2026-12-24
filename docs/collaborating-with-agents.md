@@ -97,6 +97,26 @@ Record first-pass successes, final accepted files, time to delivery and operator
 
 [Reproduce the ten-card text count](https://github.com/lolly-tools/lolly/blob/main/scripts/count-card-tokens.mjs) with the pinned tokenizer in the script instructions. It makes no model calls.
 
+### How much does it cost to localise a training video?
+
+Start with an approved lesson. Keep the images, scene order and soundbed fixed. Translate the text and record the narration for each target language. Reusing the edit can reduce production time even when both workflows use exactly the same number of AI tokens.
+
+Choose **Training videos** in the [production calculator](/info/#savings). This planning example starts with ten approved five-minute lessons and eight target languages. That gives 80 translated videos, or 400 finished minutes. The original lessons are outside the estimate.
+
+| Labour per finished minute | Edit each version separately | Reuse the approved layout in Lolly |
+|---|---|---|
+| Translate the script and on-screen text | 3 min | 3 min |
+| Record narration | 2 min | 2 min |
+| Edit and align visual cues | 8 min | 3 min |
+| Check language, timing and sound | 2 min | 2 min |
+| Total | 15 min | 10 min |
+
+These are editable assumptions. At USD 60 per hour, five minutes less work per finished minute would save **33 hours and 20 minutes**, or **USD 2,000** before setup. If your current editor already reuses the timeline just as effectively, set both editing times to three minutes. The saving falls to zero. Include any voice service, licensing, rendering and hosting fees separately.
+
+The example budgets one 1,000-output-token draft per lesson and target language on each side. That is 80,000 output tokens each. Replace those numbers with actual usage, including input, retries and corrections. Set calls to zero for supplied translations. The example makes no claim about a particular model's translation accuracy or video generation cost.
+
+**Check the finished lesson against the approved one.** Ask a fluent reviewer to compare names, numbers, warnings and the order of instructions. Watch for new or omitted steps, clipped text and cues that move ahead of the spoken instruction. Listen for narration masked by the soundbed. Inspect the [exported video](/info/create/exporting.html#video) before counting it as accepted. A consistent layout cannot verify a translation.
+
 ### How much work does it take?
 
 | Who is making the cards? | Set up once | For each run |
@@ -115,7 +135,7 @@ Pick what is already in your pocket or on your desk right now for the fastest pa
 
 | What you already have | Fastest way to start today | Where it runs and what stays local |
 |---|---|---|
-| **iPhone or iPad** | Trigger tools with **Siri** or **Apple Shortcuts**, lift subject cutouts and read camera text with Apple Vision on your device, and open shared `/t/...` links straight into Lolly Mobile. | Cutouts, text reading and layout run on the phone or tablet; no private camera roll upload is required. |
+| **iPhone or iPad** | Trigger tools with **Siri** or **Apple Shortcuts**, lift subject cutouts and read camera text with Apple Vision on your device, and open shared `/t/qr-code` links straight into Lolly Mobile. | Cutouts, text reading and layout run on the phone or tablet; no private camera roll upload is required. |
 | **Google Pixel or Samsung Galaxy phone** | Use on-device Android **AICore** and **ML Kit** text reading and subject cutouts, then edit and export in your mobile browser or the Android app. | Camera cutouts, text extraction and template rendering stay on the phone. |
 | **Chrome or Edge on any laptop** | Open your browser's built-in assistant sidebar (**WebMCP**) on an active Lolly tab to inspect and co-edit the open canvas, and check **Settings > This device** or **Settings > Preferences > Available offline** for local model packs. | The browser assistant acts inside your active tab session; downloaded offline models run locally on WebGPU or WASM. |
 | **A Mac or PC with no AI subscription** | Download free verified models under **Settings > Preferences > Available offline** (speech, captions, text reading, cutouts, rewording), or run a free local LLM in **Ollama** (`127.0.0.1:11434`) or **LM Studio** (`127.0.0.1:1234`) with **Ask an agent** in Lolly Desktop. | Zero cloud sign-in and zero per-token bill; prompts, drafts and media stay on your own computer. |
@@ -252,7 +272,7 @@ https://lolly.tools/t/chart?chartType=bar&heading=Signups+by+channel&data=Channe
 <!--i:eti-users-->
 ## Connected to Lolly Work with your team
 
-When your organisation runs **[Lolly Work](/info/start/organisation.html)**, agent collaboration fits into the same permissions, shared projects, comment threads and compliance controls your team already uses ([Invite an agent](/info/build/work-document-agents.html)).
+When your organisation runs **[Lolly Work](/info/start/organisation.html)**, agent collaboration fits into the same permissions, shared projects, comment threads and compliance controls your team already uses ([Invite an agent](/info/build/document-agents.html)).
 
 ### Pick the narrowest invitation scope for the job
 
@@ -270,11 +290,11 @@ Creative teams rarely work alone with an assistant. In a shared Lolly Work sessi
 
 - **In a shared Design document:** Pin a comment to a slide frame or headline layer and mention `@agent` alongside a human reviewer, such as *"@agent trim this German headline by fifteen characters so it clears the badge, then @maya for final wording"*.
 - **In Lolly Batch (`#/batch` > Exceptions):** After automated auto-fit runs across sixty campaign variants, open **Exceptions** so you only look at the four cells that still clip or flag a warning. Click a cell's comment pin and tag `@agent` to propose a shorter detached cell override right inside the thread ([Review only the Exceptions](/info/create/content-factory.html#step-4-review-only-the-exceptions)).
-- **Clear visibility in People and your inbox:** Everyone in the room sees the invited assistant in **People** tagged **AI agent** with the name of the teammate who invited that assistant. Replies and review handoffs surface in thread filters (**Involving me**, **Unread**) and member notices (**Needs you** / inbox review items), while formal **[Approvals](/info/manage/work-approvals.html)** always remain a human decision: an agent has no tool to approve a release or impersonate a reviewer ([Input, not impersonation](/info/trust/input-not-impersonation.html)).
+- **Clear visibility in People and your inbox:** Everyone in the room sees the invited assistant in **People** tagged **AI agent** with the name of the teammate who invited that assistant. Replies and review handoffs surface in thread filters (**Involving me**, **Unread**) and member notices (**Needs you** / inbox review items), while formal **[Approvals](/info/manage/approvals.html)** always remain a human decision: an agent has no tool to approve a release or impersonate a reviewer ([Input, not impersonation](/info/trust/input-not-impersonation.html)).
 
 ### Stay within organisation AI policy automatically
 
-In regulated industries, creative leads should never have to guess which AI features are cleared for production work. Lolly Work administrators control a workspace-wide **[AI policy](/info/manage/work-ai-policy.html)** (`policy.ai`):
+In regulated industries, creative leads should never have to guess which AI features are cleared for production work. Lolly Work administrators control a workspace-wide **[AI policy](/info/manage/managed-ai.html)** (`policy.ai`):
 
 - Managed AI starts **off by default** until an administrator enables reviewed capabilities (such as `speech`, speech recognition, `upscale`, `matte`, `ocr`, `depth`, `reword` and `agents`).
 - Connected web and desktop apps hold a short 60-second policy lease. If an organisation disables `agents` or model downloads, **Ask an agent**, **Allow AI control** and unapproved model rows turn off cleanly across managed apps without breaking deterministic tools, templates or manual exports.
@@ -287,7 +307,7 @@ Collaborating with models and assistants in Lolly never means giving up visibili
 
 ### What stays on your device versus what crosses an invitation
 
-- **Never leaves your device by default:** Opening `/t/...` links, running tools in the browser or desktop app, lifting cutouts, reading text from images, running downloaded **Available offline** models and talking to **Ollama** or **LM Studio** on `127.0.0.1` keep every byte on your own hardware.
+- **Never leaves your device by default:** Opening `/t/qr-code` links, running tools in the browser or desktop app, lifting cutouts, reading text from images, running downloaded **Available offline** models and talking to **Ollama** or **LM Studio** on `127.0.0.1` keep every byte on your own hardware.
 - **Crosses only when you ask:** When you connect a cloud assistant over MCP, invite an assistant from **Share**, or run **Ask an agent** with a cloud CLI (such as Claude Code or Codex), Lolly sends only the structured tool inputs or the open document's layer read model to the provider you chose. Personal uploaded image bytes are left out of live document reads, and no Lolly server logs your prompts in **Ask an agent** ([Privacy Policy](/info/trust/privacy.html)).
 - **Hosted deck and file calls:** Calling hosted MCP file tools such as `lolly_rebrand` or `lolly_read` on `lolly.tools/api/mcp` sends that deck to the endpoint in memory for that single request and stores nothing afterwards. For confidential decks, run `lolly rebrand` locally or point your assistant at a local MCP server.
 

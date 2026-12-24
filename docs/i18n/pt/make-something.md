@@ -1,6 +1,6 @@
 # Crie seu primeiro arquivo
 
-Baixe um código QR para um endereço da web e salve uma cópia que possa abrir e alterar depois. Você não precisa de conta nem de configurar nada antes. Você não precisa de conta nem de configuração.
+Baixe um código QR para um endereço da web e salve uma cópia que possa abrir e alterar depois. Você não precisa de conta nem de configurar nada antes.
 
 ::: note Antes de começar
 Tenha em mãos o endereço da web que o código deve abrir, começando com `https://`.

@@ -341,6 +341,12 @@ Formaty **Print TIFF** i **EPS (CMYK)** nie mają nazwanych płyt, więc drukuj�
 
 Link żąda tego samego pliku przez `_spots=process`, wiersz poleceń przez `--spots=process`, [serwer MCP](/info/mcp.html) przez `spots: "process"`, a aplikacja terminalowa przez wiersz **Spot inks**. Informacja o tym wyborze nie trafia do pliku: zmieniają się tylko farby.
 
+### Uszlachetnianie druku
+
+W **Print PDF** wybierz **Finish**, aby utworzyć formę do folii lub wybiórczego lakieru UV. Wybierz cały projekt, jasne lub ciemne obszary albo jeden kolor. Dostosuj zakres za pomocą **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (jasne kolory)
 
 Karta **HDR** w panelu eksportu rozjaśnia zwykłe projekty na potrzeby ekranów HDR. Aby zachować oryginały HDR podczas edycji, zobacz [Edycja w szerokiej gamie kolorów i HDR](/info/hdr-editing.html).

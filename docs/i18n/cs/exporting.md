@@ -341,6 +341,12 @@ Karta **Before you export** a `lolly preflight` počítají desky, které bude s
 
 O stejný soubor požádá odkaz pomocí `_spots=process`, příkazový řádek pomocí `--spots=process`, [MCP server](/info/mcp.html) pomocí `spots: "process"` a terminálová aplikace pomocí řádku **Spot inks**. Do souboru se o této volbě nic nezapisuje: mění se jen tiskové barvy.
 
+### Dokončovací úpravy tisku
+
+V **Print PDF** zvolte **Finish** pro přípravu desky na fólii nebo parciální UV lak. Vyberte celou grafiku, světlé či tmavé oblasti nebo jednu barvu. Výběr upravte pomocí **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (jasné barvy)
 
 Karta **HDR** v panelu exportu zvyšuje jas běžných návrhů pro obrazovky HDR. Jak zachovat originály HDR při úpravách, popisuje [Široký barevný gamut a úpravy HDR](/info/hdr-editing.html).

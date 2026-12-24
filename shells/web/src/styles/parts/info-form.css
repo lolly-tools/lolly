@@ -1339,8 +1339,8 @@
 }
 .form-page .form-name:lang(ar),
 .form-page .form-name:lang(zh),
-.form-page .tile:is(:lang(ar), :lang(zh)) .cardFoot,
-.form-page .tile:is(:lang(ar), :lang(zh)) .cardFoot small {
+.form-page .cardFoot:is(:lang(ar), :lang(zh)),
+.form-page .cardFoot:is(:lang(ar), :lang(zh)) small {
   font-family: system-ui, sans-serif;
   line-height: 1.21;
 }
@@ -1357,7 +1357,7 @@
 .form-page .tile .cardFoot span {
   font-size: 7.55cqw;
 }
-.form-page .tile:lang(ar) .cardFoot span {
+.form-page .cardFoot:lang(ar) span {
   font-size: 7cqw;
 }
 .form-page .tile .cardFoot {
@@ -2333,6 +2333,25 @@ html[data-a11y-motion="reduce"] .form-page .constellation svg {
   html:not([data-a11y-motion="reduce"]) .form-page :is(.ed-art,.ed-track div) {transition:transform .22s ease,width .18s ease}
   html:not([data-a11y-motion="reduce"]) .form-page .ed-formats label:hover .ed-art {transform:translateY(-3px) rotate(-3deg)}
 }
+.form-page .ed-kind {grid-template-columns:1fr 1fr;border-radius:0;padding:0;background:none;gap:0;border-bottom:1px solid #ffffff5c;margin-bottom:1em}
+.form-page .ed-kind label {border-radius:0}
+.form-page .ed-kind input:checked+span {color:var(--lime);background:none;box-shadow:0 2px var(--lime)}
+.form-page .ed-switch span {white-space:normal;text-align:center;height:100%;overflow-wrap:anywhere}
+.form-page .ed-film {display:flex;gap:1em;align-items:center;line-height:1.5;font-size:.9em}
+.form-page .ed-film b {color:var(--lime);margin-inline-end:.3em}
+.form-page .ed-still {flex:none;width:28%;aspect-ratio:16/9;border-radius:8px;display:grid;place-items:center;background:#ff967a url(/info/form-media/form-0.svg) center/60% auto no-repeat}
+.form-page .ed-still i {display:grid;place-items:center;width:2em;aspect-ratio:1;background:var(--forest);color:white;font:normal .9em sans-serif;border-radius:50%}
+.form-page .ed-scrub .ed-line {flex-wrap:nowrap}
+.form-page .ed-steps {flex:none}
+.form-page .edition :is(h2,span,b,label,button,h3),.form-page .ed-campaign h2,.form-page .ed-proof h2 {overflow-wrap:anywhere}
+.form-page .ed-tweak :is(td,th):first-child {text-align:start}
+.form-page .ed-tweak [colspan] {width:auto}
+.form-page .ed-stub b {font-size:clamp(16px,1.55vw,28px)}
+.form-page .ed-heading {margin-bottom:.7em}
+.form-page .ed-steps,.form-page .ed-scrub input[type=range] {direction:ltr}
+.form-page .ed-proof .ed-list p {margin:0}
+.form-page .ed-steps input {min-width:0}
+.form-page .ed-invalid .ed-numeral {min-height:9em}
 .form-page .ed-proof {padding-block:var(--air)}
 .form-page .ed-proof p {margin-top:22px;max-width:39ch}
 .form-page .ed-list summary {font-size:clamp(22px,2.25vw,38px);font-family:Outfit,sans-serif}
@@ -2362,4 +2381,59 @@ html[data-a11y-motion="reduce"] .form-page .constellation svg {
 .form-page .ed-plan button:disabled {opacity:.6;cursor:default}
 .form-page .ed-plan .ed-line {margin-top:16px}
 @media(max-width:900px){.form-page .ed-campaign .wrap {grid-template-columns:minmax(0,1fr);gap:32px}}
+}
+
+@layer views {
+/* Leave room for translated headings and controls in the two readers. */
+.form-page header .guides div {
+  right: auto;
+  inset-inline-end: 0;
+  width: min(82vw, 17rem);
+  overflow-wrap: anywhere;
+}
+.form-page:not(:lang(en)) .split.form-hero .copy h1 {
+  white-space: normal;
+  font-size: clamp(38px, 5vw, 90px);
+  line-height: 1.09;
+}
+.form-page:not(:lang(en)) :is(h1, h2, .take, .filters button) {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.form-page:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) :is(.split.form-hero .copy h1, h2) {
+  line-height: 1.32;
+}
+.form-page .actions, .form-page .links, .form-page .form-footer.wrap, .form-page .form-footer > div {
+  flex-wrap: wrap;
+  height: auto;
+}
+.form-page .actions svg, .form-page .links svg, .form-page .fan-nav button {
+  flex-shrink: 0;
+}
+.form-page[dir='rtl'] :is(.primary, .links a:last-child, .fan-nav button) svg {
+  scale: -1 1;
+}
+@media (max-width: 800px) {
+  .form-page:not(:lang(en)) .split.form-hero .copy h1 {
+    font-size: clamp(28px, 9.2vw, 64px);
+  }
+  .form-page:not(:lang(en)) .actions {
+    gap: 12px;
+  }
+  .form-page:not(:lang(en)) .actions .primary {
+    padding-inline: 15px;
+    gap: 7px;
+  }
+  .form-page:not(:lang(en)) .fan-nav .take {
+    min-width: 0;
+    text-align: center;
+  }
+  .form-page:not(:lang(en)) .filters {
+    display: flex;
+    gap: 4px 15px;
+  }
+  .form-page:not(:lang(en)) .filters button {
+    min-height: 44px;
+  }
+}
 }

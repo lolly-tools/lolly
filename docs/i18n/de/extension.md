@@ -22,8 +22,6 @@ Alle Steuerelemente funktionieren ohne die Erweiterung: die Ziel-URL, die Scroll
 <!--i:eti-download-->
 ## Installieren
 
-**Aus dem Chrome Web Store:** demnächst verfügbar. Nach der Veröffentlichung lässt sich die Erweiterung mit einem Klick installieren.
-
 **Selbst laden (für Entwickler).** Der Quellcode der Erweiterung liegt im Repository unter `shells/chrome-extension/`. Der Paketierungsschritt erstellt aus diesem Ordner das Produktionspaket. Dieses Paket funktioniert nur mit Lolly unter `https://lolly.tools`.
 
 1. Führen Sie `pnpm run pack:chrome-extension` aus. Dadurch wird das Paket in `dist/chrome-extension/` erstellt.

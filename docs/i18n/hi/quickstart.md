@@ -22,11 +22,11 @@ lolly.tools **Lolly Demo** में खुलता है, जो Lolly का
 - <!--i:upload--> **टोकन फ़ाइल।** Lolly Design System Setup के ऊपर **Add from…** DTCG, Tokens Studio या Penpot टोकन फ़ाइल, SVG या `LollyBrand` पैक लेता है। पैलेट फ़ाइल से भरता है। जब तक design system खाली है, Board का **Start from a reference** वही पिकर खोलता है।
 - <!--i:pentool--> **तैयार डिज़ाइन।** Lolly Design में **Import a design** चुनें और Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint या SVG फ़ाइल छोड़ें ([हर फ़ॉर्मेट](/info/design-import.html#what-comes-in-from-each-app))। नीचे [पहले से मौजूद काम लाएँ](#bring-in-what-you-already-have) देखें।
 
-पहली बार गैलरी खोलने पर ऊपर स्वागत संदेश एक अगला कदम देता है। lolly.tools पर **Start making** Lolly Design में Launch पोस्टर खोलता है। नए इंस्टॉल पर **Make it yours** Lolly Design System Setup खोलता है। उस बटन के नीचे **Bring a file** डिज़ाइन के लिए फ़ाइल पिकर खोलता है, और उन दो विकल्पों में से दूसरा लिंक के रूप में दिखता है। इनमें से कोई भी, या बंद करने का बटन, स्वागत संदेश को हमेशा के लिए हटा देता है।
+**इसे अपना बनाएँ** · कोई रंग चुनें या फ़ाइल आयात करें। आप प्रोजेक्ट के आमंत्रण से भी शुरू कर सकते हैं।
 
 ![नए design system पर Lolly Design System Setup का Colours कक्ष: एक लाइव चिप, एक फ़ील्ड और पहले निर्णय की पूरी प्रक्रिया](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-किसी भी क्रम में उपयोग किए जा सकने वाले आठ कक्ष design system को आगे बढ़ाते हैं: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** और **Skills**। ऐप का हर प्रीव्यू आपके टाइप करते ही अपडेट होता है। [Lolly Design System Setup](/info/brand-studio.html) हर कक्ष का विवरण देता है।
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 फ़ॉन्ट आपके डिवाइस पर रखे जाते हैं। आपका चुना Google Font ब्रांड एसेट के रूप में सहेजा जाता है, इसलिए आपकी टाइपोग्राफ़ी ऑफ़लाइन काम करती है और टूल के चित्र बनाते समय कुछ नहीं लाया जाता।
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **डेक।** PowerPoint `.pptx` को Lolly पर छोड़ें ताकि उसकी स्लाइड एसेट के रूप में रखी जाएँ। **Lolly Markdown Slides** में Markdown से नया डेक लिखें। [डेक को रीब्रांड करें](/info/rebrand.html) डेक को आपके design system में ढालता है।
 
 **डेटा।** टूल के दोहराए जाने वाले फ़ील्ड भरने के लिए CSV या JSON तालिका पेस्ट करें या छोड़ें। [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) हर पंक्ति के लिए एक तैयार फ़ाइल बनाता है।
+
+### लिंक से फ़ाइल खोलें
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### एक बार के डिज़ाइन से टेम्पलेट तक
 

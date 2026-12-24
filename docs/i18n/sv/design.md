@@ -34,6 +34,10 @@ Ytan fungerar som designerns arbetsbord som omger ritytan:
 
 ![Avsnittet Document i Inspector: först flikarna Selection och Canvas, därefter Dimensions och Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Beskriv en bild i presentationen
+
+Högerklicka på arbetsytan, välj **New slide from layout** och skriv en mening på engelska. Tryck på Retur för att använda det första förslaget med din text.
+
 <!--i:eti-crop-->
 ## Ändra storlek, skala och rotera
 
@@ -167,6 +171,10 @@ En ruta, en bild, en rityta och en pennbana kan alla ha en linje: en färg, en b
 :::
 
 En halvtransparent centrerad linje visar sidan genom sin inre halva, inte fyllningen, på ytan och i alla exporter. En importerad Penpot-fil behåller varje linjes justering och bredder per sida. Även en Figma-fils `strokeAlign` och enskilda linjetjocklekar följer med.
+
+## Övertoningar, konturer och mönster
+
+Välj **Gradient** eller **Outline** för text i granskaren. Välj **Tile** under **Image fit** för att upprepa en bild.
 
 <!--i:eti-box-->
 ## 3D-scener och verktyg i en design
