@@ -436,8 +436,9 @@ A delivery waits for approval when its destination has a chain, then is queued, 
 - **The record does not change.** It binds the destination version, name, format, MIME type,
   size and SHA-256, in both the memory and PostgreSQL stores.
 - **One attempt at a time.** Attempts are claimed atomically across replicas, so two retries
-  cannot both run. A process interrupted while `delivering` stays held for an operator to
-  reconcile; another worker does not take it over automatically.
+  cannot both run. From the release after %work{version}, a delivery whose server stopped while
+  sending is settled as `unresolved` after ten minutes, and the person who sent the file is told.
+  The destination may already have the file, so nothing sends the file again automatically.
 - **Retries send the same bytes.** For S3, a retry uses the staged bytes and the same key:
   `<prefix>/<delivery-id>/<sha256-prefix>-<safe-filename>.<format>`.
 - **A changed destination needs a new delivery.** If the destination's endpoint, bucket, prefix,
@@ -448,6 +449,10 @@ A delivery waits for approval when its destination has a chain, then is queued, 
   `delivery.created`, and each attempt records `delivery.delivered` or `delivery.failed`.
 - **Rate limits.** Creating and retrying share the automation rate-limit bucket, because each may
   spend an organisation credential; discovery and receipt history do not.
+- **Staged files can expire.** From the release after %work{version},
+  [`policy.retention.deliveryFileDays`](configuration.md#telemetry-activity-and-retention) removes
+  the staged file that many days after a delivery settled. The record stays, and a retry then
+  returns `410 DELIVERY_FILE_REMOVED`.
 - **Removing a destination** stops new sends and retries. It does not delete remote objects or
   erase receipts.
 
@@ -566,8 +571,7 @@ timestamp a day old and a body that does not match its signed digest.
 ## Not built yet
 
 - A versioned small-workflow document and runner above the job-output send.
-- A replica-safe background claimant for queued or stalled deliveries.
-- Retention for staged retry bytes, and for job outputs a delivery keeps.
+- Retention for job outputs a delivery keeps.
 - Destination setup in the console or CLI; destinations are configuration only.
 - A passing run of the WebDAV and signed-HTTPS checks against a real tenant and receiver.
 
