@@ -4,6 +4,7 @@ mod atomic_write;
 #[path = "../../../tauri-shared/tauri-embedded-assets.rs"]
 mod embedded_assets;
 mod page_scroll;
+mod photos;
 mod native_view_tabs;
 mod remote_fetch;
 mod site_fetch;
@@ -256,6 +257,7 @@ pub fn run() {
             site_fetch::site_fetch,
             remote_fetch::remote_fetch,
             page_scroll::page_scroll_settle,
+            photos::save_export_to_photos,
             native_view_tabs::mobile_sync_view_tabs,
             native_view_tabs::mobile_set_full_screen,
             mobile_poll_events,

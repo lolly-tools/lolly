@@ -158,6 +158,7 @@ targets:
       - sdk: CoreImage.framework
       - sdk: CoreVideo.framework
       - sdk: ImageIO.framework
+      - sdk: Photos.framework
       - sdk: Speech.framework
       - sdk: Vision.framework
       - sdk: FoundationModels.framework

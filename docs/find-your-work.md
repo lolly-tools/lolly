@@ -138,7 +138,7 @@ Lolly also keeps two things after each download:
 
 ::: details In the desktop and mobile apps
 - **Desktop app:** **Download** saves into a **Lolly** folder inside your **Downloads** folder, with no dialog. The line under **Download** says where the file went, such as "Saved to Downloads/Lolly", with **Show in folder**. **Open Exports Folder**, in the **Window** or **Exports** menu, opens the folder at any time. A file with the same name as an earlier one is saved as "name (1)".
-- **iPhone and iPad:** the file is saved in the **Files** app, under **Lolly**, and the share sheet opens. The line under **Download** reads "Saved to Files → Lolly".
+- **iPhone and iPad:** a picture or video is added to **Photos**, and the line under **Download** reads "Saved to Photos". iOS asks for permission the first time, and Lolly can add to your library but never read what is there. Every file is also kept in the **Files** app, under **Lolly**. For other files, or when Lolly may not add to Photos, the share sheet opens. To change your answer, open **Settings → Apps → Lolly → Photos** on your device.
 - **Android:** the share menu opens. Choose where the file goes.
 
 On iPhone, iPad and Android, a new file replaces an earlier one with the same name.
