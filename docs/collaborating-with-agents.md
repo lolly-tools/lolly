@@ -34,6 +34,44 @@ Most AI creative tools blur three very different jobs into one prompt box and ho
 - **House rules and contrast checks:** automated APCA contrast measurements, required brand rules and visible writing feedback in **Before you export**.
 - **Honest provenance:** tamper-evident **[Content Credentials](/info/trust/content-credentials-identity.html)** that distinguish deterministic layout and plain cutouts from AI-generated audio, upscaled pixels or model-written copy.
 
+<!--i:eti-layers-->
+## How many tokens can you save?
+
+Imagine a tour with ten stops. Each city needs a matching card. Once you have a design in Lolly, the only thing that changes is the headline. If you already have the words, paste them into [Lolly Batch](/info/create/batch.html) and export all ten cards **without a model call**.
+
+If you want a model to write the headlines, ask for just the words. Here is the difference in **model output tokens** for a simple example.
+
+| What the model writes | One card | Ten cards |
+|---|---:|---:|
+| A complete SVG for each city | 72 | 720 |
+| Only the headline for each city | 4 | 40 |
+| Nothing, because you supplied the copy | 0 | 0 |
+
+That saves **680 output tokens** across ten cards when you switch from full SVGs to headlines. Lolly handles type, colour, positioning and export. If your current workflow already fills a template from a spreadsheet without AI, you already spend zero model tokens on that step.
+
+::: details How to check the counts
+Compare the headline `Meet us in Leeds` with this one-line SVG containing the same words.
+
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#123456"/><text x="600" y="315" text-anchor="middle" font-size="72" fill="white">Meet us in Leeds</text></svg>
+```
+
+Count each string separately with the `o200k_base` tokenizer, without a trailing newline. Repeat with London, York, Manchester, Liverpool, Bristol, Birmingham, Cardiff, Glasgow and Edinburgh in place of Leeds. Each pair gives the same counts.
+
+These are sample text outputs. They exclude prompts, tool definitions, message formatting, tool results and retries. Image generators may charge per image. To compare total usage, run the same brief both ways and add up the input and output tokens across all turns, including setup. A long tool description can outweigh the saving on a single card.
+:::
+
+### How much work does it take?
+
+| Who is making the cards? | Set up once | For each run |
+|---|---|---|
+| One person on lolly.tools | Pick a tool, set the colours and type, then check one card. No account needed. | Edit one headline and export, or choose **Make many versions** and paste the rows. |
+| A team without a shared server | Agree on a design and column names. Share the editable link and the design system with each contributor. | Each contributor opens the design, checks the version and imports their rows. Circulate changes by hand. |
+| A team with [Lolly Work](/info/start/organisation.html) already running | An administrator makes the tools and design system available. Give reviewers access to the shared project. | Sign in, load the rows and review exceptions together. Ask an agent to shorten only the headlines that overflow if policy permits. |
+| An organisation starting a new Lolly Work instance | An operator [chooses a deployment](/info/operate/deployment.html), configures access and publishes the tools and design system. Test with one team. | Follow the same shared review process. The operator also maintains the service, updates and backups. |
+
+**Lolly Work changes who manages the design and access.** The same ten headlines still take 40 output tokens. The team can reuse approved settings and resolve changes in one place. To estimate the effort for your organisation, time the first setup separately from the next batch and include review and corrections in both runs.
+
 <!--i:eti-table-->
 ## Start with what you already own
 
