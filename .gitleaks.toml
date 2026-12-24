@@ -100,3 +100,12 @@ paths = ['''^tests/cli-logo-wall\.test\.ts$''']
 commits = [
   "9710097d0205bcb7f8f3280ed1d23714f2fb7bd8",
 ]
+
+# The bundler numbers a renamed local, so the digits can differ between rebuilds.
+[[allowlists]]
+description = "The bundled MCP function copies the property desc.keyColumn, which is a code reference and not a credential"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''^api/mcp/\[\.\.\.path\]\.js$''']
+regexTarget = "secret"
+regexes = ['''^desc\d*\.keyColumn$''']
