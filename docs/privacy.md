@@ -1,11 +1,11 @@
 # Privacy Policy
 
-*Last updated: 10 November 2026*
+*Last updated: 24 December 2026*
 
 - <!--i:eti-home--> **Making things in Lolly happens on your device.** Opening a tool, typing, previewing, exporting and checking a file all run in the app on your phone, computer or browser. You need no account, and the app sets no cookies for any of that.
 - <!--i:eti-globe--> **What you make leaves your device only when you ask.** Adding a Google Font, sending a file to Drive or Dropbox, turning on Sync, playing the radio or downloading an on-device AI model each makes a request you started. The app also fetches its tools and updates from its own address, and those requests carry nothing you made. [Every network request the app can make](#every-network-request-the-app-can-make) lists them, host by host.
 - <!--i:eti-cpu--> **A few Lolly services run on a server.** Render links, the image fetcher, the AI-agent endpoint and the verified-identity service receive only what you send them, and keep it no longer than this page states.
-- <!--i:eti-building--> **Your organisation's Lolly Work instance is different.** It stores the shared work you put there and a log of your sign-ins and what you do there, and its operator's policy applies to that data, not this one.
+- <!--i:eti-building--> **Your organisation's Lolly Work instance is different.** It stores the shared work you put there, a log of your sign-ins and what you do there, and counts of the tools you use and the files you export, and its operator's policy applies to that data, not this one.
 
 To ask about your data or use your rights, see [Your rights](#your-rights) and [Who is responsible](#who-is-responsible-and-how-to-reach-us).
 
@@ -253,7 +253,9 @@ A managed device can ask to revoke its own certificate, with an authenticated pr
 
 **Lolly Work** is the Lolly project's optional organisation service, deployed separately by each organisation that runs an instance. Connecting to an instance adds data held on that server alongside your local editing. Its operator is responsible for that deployment's privacy policy, access controls, recipients, retention and backups.
 
-With a workspace connected, the privacy line on the app's first screen says so: the workspace keeps what you save to its projects or share through it, and a log of your sign-ins and what you do there.
+With a workspace connected, the privacy line on the app's first screen says so: the workspace keeps what you save to its projects or share through it, a log of your sign-ins and what you do there and, unless it turns them off, counts of the tools you use and the files you export.
+
+Connect only to a server you trust. Its tools run with the same trust as the app's own, and it receives the data in this table.
 
 | Workflow | Data handled by the organisation's service |
 |---|---|
@@ -263,14 +265,14 @@ With a workspace connected, the privacy line on the app's first screen says so: 
 | Managed share links | Link target and access settings, such as expiry and optional password protection; requests resolve through the instance and can be revoked |
 | Review and delivery | Submitted content, approval decisions, selected destination, staged files and delivery receipts |
 | Server renders and batches | Submitted tool inputs, render requests, status and retained output files. These jobs run on the server rather than on your device |
-| Usage reporting | Allowlisted event labels such as tool id, format and asset id, from a client that sends them, according to the telemetry policy below |
+| Usage counts | Labels sent by the web, desktop and mobile apps while you are signed in: app start, tool opened, time on screen, file exported and its format, save to a team project, catalog asset used or downloaded. Never what you type or make, a file name or an upload |
 | Audit | Actor and action records for governed operations, kept separately from usage telemetry |
 
 The service uses authentication cookies, including `lw_session` for signed-in members and `lw_guest` for guest access where enabled, separate from the certificate service's cookie. Policy refreshes can make requests while the app is in use, without a separate click for each. This is traffic to the configured instance, not a report to the Lolly project about deployments it does not run.
 
 **Release check.** A Lolly Work server checks the published chart index on GitHub once a day for a newer release, with the same plain request any `helm repo update` makes, carrying nothing about the instance or its people. It is on by default, and the instance's administrator can turn it off or point it at a mirror ([`updates`](/info/work-configuration.html#updates)).
 
-**Usage telemetry has three levels.** Lolly's own apps send no usage events today, so these levels apply to events from another client the operator connects. `off` stores no usage events, `aggregate` strips user ids and `standard` can attribute events. The default level is `standard`, so an instance stores the usage events it receives unless its operator chooses `off`. The default attribution policy is `opt-in`, which needs your consent before a user id is stored; an operator can instead configure attributed reporting with `telemetryAttribution: default`. Allowed attributes are labels, never tool input values. See [Lolly Work telemetry](/info/work-telemetry.html).
+**Usage counts have three levels, and the operator chooses.** Lolly's apps send them only while you are signed in to a workspace, and only to that workspace. With `off`, the apps send nothing. With `aggregate`, the workspace strips user ids. With `standard`, the default, it can keep your user id with an event, and the default attribution policy, `opt-in`, needs your consent first: **Include my name with my usage counts** in **Settings → Workspace** starts off, and you can change your answer at any time. An operator can instead name everyone with `telemetryAttribution: default`, and the same place in Settings then says so. The apps leave out the id of a tool you installed yourself, and never count your own uploads. Counts wait in memory only: what cannot be sent before you sign out, leave the workspace or close the app is dropped. The command line and the terminal app send none. See [Lolly Work telemetry](/info/work-telemetry.html).
 
 **Audit is separate.** Governed actions can keep an identified audit record whatever your telemetry consent. Turning telemetry off does not turn off shared-session storage, approval records, render-job storage or audit. The operator controls retention and erasure, including any pseudonymisation of the audit log; see [Lolly Work storage and data lifecycle](/info/work-data-lifecycle.html).
 
@@ -400,6 +402,8 @@ The date at the top changes whenever this document does. A change that alters wh
 **10 November 2026:** completed and corrected the description of existing behaviour. The device list now names your profile details, your signing identity, kept sign-ins and shared links, your answers to one-time questions, recent downloads, a connected instance's records, working files in the browser's file storage and what the docs pages keep. Corrected: the local usage counters travel inside your own backup file and Sync copy; Clear all my data does not end an organisation sign-in; the Trash empties items older than 30 days the next time you open Projects; a remembered Google Drive connection on the web is labelled with your Google account's email address; Lolly's own apps send a Lolly Work instance no usage events. Also described the workspace privacy line that 1.2.0 added, and brand pages published to an instance. Apart from that privacy line, the software itself did not change.
 
 **10 November 2026:** added the Lolly Work release check: a Lolly Work server reads the published chart index once a day to tell its administrators about a newer release. The request carries nothing about the instance or its people, and an administrator can turn it off or point it at a mirror.
+
+**24 December 2026:** the web, desktop and mobile apps now send usage counts to a connected Lolly Work workspace whose operator has not turned them off. Before this date the apps sent none. The notice on the first screen is shown once more with the new wording, and **Settings → Workspace** shows what is counted and whether your name is included. Without a workspace, nothing changes: Lolly sends no usage reports to anyone.
 
 <!--i:eti-mail-->
 ## Who is responsible, and how to reach us
