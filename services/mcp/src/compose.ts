@@ -145,12 +145,9 @@ export const COMPOSE_TOOL_DEF = {
   title: 'Compose slides from master',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    'Lay slides out from this design system\'s slide master: name an archetype per slide and its slot text (or `from` an inventory object), ' +
-    'and get a Design document with the master\'s furniture, margins and bindings, ready for lolly_package and lolly_check. ' +
-    'mode list returns the archetypes and their slots; mode suggest reads a deck (inventory, or the deck as base64, ' + FILE_SIZE_NOTE + ') and returns a first spec. ' +
-    'Each text slot is measured: the report says what clips, and fit shrink steps it down to the master\'s smallest size for its role. ' +
-    `A hosted server measures up to ${COMPOSE_HOSTED_MEASURE_UNITS} characters a call, shrink's extra measures included; a slot past that comes back unmeasured, with a note. ` +
-    'The edits it returns are the source wording the slides change or leave out, for lolly_check. The same composer as `lolly compose --json`.',
+    `Compose a slide deck Design document from this design system's master archetypes, list available archetypes, or suggest a first spec from a deck (${FILE_SIZE_NOTE}). ` +
+    `Measures each slot (up to ${COMPOSE_HOSTED_MEASURE_UNITS} chars hosted) for clip risk and returns source-diff edits for lolly_check, ready for lolly_package. ` +
+    'Do not use to renovate an existing deck while keeping its layout (use lolly_rebrand instead), to read raw deck text (use lolly_read), or to render a final PDF/PNG (use lolly_render).',
   inputSchema: { type: 'object', properties: ARGS, additionalProperties: false },
   outputSchema: COMPOSE_OUTPUT_SCHEMA,
 };

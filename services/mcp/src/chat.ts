@@ -7,6 +7,7 @@ import { loadTemplateSeed, loadToolCached } from './catalog.ts';
 import { cardResource } from './chat-card.ts';
 import { callLookTool, type LookRender } from './look.ts';
 import { object } from './negotiation.ts';
+import { CHAT_EDIT_OUTPUT_SCHEMA } from './output-schemas.ts';
 import type { ToolCallResult } from './protocol.ts';
 import type { McpToolDef } from './tools.ts';
 
@@ -20,8 +21,9 @@ const chatProperties = {
 };
 export const chatTool: McpToolDef = {
   name: 'lolly_chat_edit', title: 'Edit a Lolly draft',
-  description: 'Start a public qr-code with patch {url}, optionally templateId and presetId. On an invited instance start with {}. Continue with draftId and only changed fields (url or color). Use textOnly for text clients. Never put private data in public links. Does not save the master.',
+  description: 'Update a short-lived interactive chat draft (default qr-code link) and return its live preview and editor link without saving the master. Never place private data in public links; public drafts expire after 30 minutes (max 256 per process). Do not use to export final print/PNG/SVG files (use lolly_render instead) or to build a stateless link with full export options (use lolly_build_url).',
   inputSchema: { type: 'object', properties: chatProperties, additionalProperties: false },
+  outputSchema: CHAT_EDIT_OUTPUT_SCHEMA,
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   _meta: { ui: { resourceUri: cardResource.uri } },
 };

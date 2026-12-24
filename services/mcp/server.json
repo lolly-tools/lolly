@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.lolly-tools/lolly",
   "title": "Lolly",
-  "description": "Make on-brand files from a design system: charts, decks, diagrams, QR codes and print PDFs.",
+  "description": "Zero-install remote HTTP MCP: deterministic render, DTCG 2025.10 tokens, local C2PA, zero telemetry.",
   "websiteUrl": "https://lolly.tools/info/build/mcp.html",
   "icons": [
     {
