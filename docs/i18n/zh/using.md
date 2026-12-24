@@ -24,7 +24,7 @@
 
 底部列提供 **Open**、**Settings**、搜尋欄位、前往 Lolly Verify 的 **Verify** 捷徑，以及開啟這些指南的 **Docs**。這條列會顯示在 Tools、Utilities、Assets、Projects、Settings 與應用程式內的指南中，開啟工具後便會隱藏。[Lolly Search](/info/search.html) 可從該欄位搜尋工具、已儲存的作品、素材與設定。[Ask Lolly](/info/ask.html) 則以指南中相符的章節回答你輸入的問題。
 
-點擊卡片即可用該工具開始新作品。已儲存的作品可從 **Projects** 重新開啟。初次造訪時，工具庫頂端的歡迎橫幅會提供一個起始動作：在 Lolly Demo 下按 **Start making**，或按 **Make it yours** 設定自己的設計系統。
+**打造专属风格** · 选择一种颜色或导入文件。也可以通过项目邀请开始。
 
 ![提供範例導覽與 New 動作的工具庫卡片](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Assets 的 **Swatches** 面板顯示品牌的色彩：品牌色、你新增的�
 :::
 
 **Fonts** 面板列出品牌字型，每款都有 **download**，可在本機安裝或交給印刷廠。
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### 设计应用
+
+**设置 → 已连接的服务 → 设计应用**
+
+在桌面版中启用相应程序，即可向它发送品牌配色。
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## 自訂你的格線

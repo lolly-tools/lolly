@@ -24,7 +24,7 @@ U góry ekranu głównego są cztery karty: **Tools**, **Utilities**, **Assets**
 
 Na dolnym pasku są **Open**, **Settings**, pole wyszukiwania, skrót **Verify** do Lolly Verify oraz **Docs**, które otwiera te przewodniki. Pasek jest widoczny w Tools, Utilities, Assets, Projects, Settings i przewodnikach w aplikacji, a znika po otwarciu narzędzia. [Lolly Search](/info/search.html) wyszukuje z tego pola Twoje narzędzia, zapisane prace, zasoby i ustawienia. [Ask Lolly](/info/ask.html) odpowiada na wpisane pytanie pasującą sekcją tych przewodników.
 
-Kliknij kartę, aby rozpocząć nową pracę w danym narzędziu. Zapisane prace otwierasz ponownie w **Projects**. Przy pierwszej wizycie pas powitalny u góry galerii oferuje jedną akcję na początek: **Start making** w Lolly Demo lub **Make it yours**, aby skonfigurować własny system projektowy.
+**Dostosuj do siebie** · Wybierz kolor lub zaimportuj plik. Możesz też zacząć od zaproszenia do projektu.
 
 ![Karta galerii z nawigacją po przykładach i akcją New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Szczegóły koloru wypełniają podgląd tym kolorem i rozwijają sekcje **Linke
 :::
 
 Panel **Fonts** wymienia kroje pisma Twojej marki, każdy z opcją **download**, aby zainstalować je lokalnie lub przekazać drukarni.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Aplikacje do projektowania
+
+**Ustawienia → Połączone usługi → Aplikacje do projektowania**
+
+W aplikacji komputerowej włącz program, aby udostępnić mu kolory marki.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Dostosuj siatkę do siebie

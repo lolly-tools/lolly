@@ -22,11 +22,11 @@ Kies de route die past bij wat je hebt:
 - <!--i:upload--> **Een tokenbestand.** **Add from…**, bovenaan Lolly Design System Setup, accepteert een DTCG-, Tokens Studio- of Penpot-tokenbestand, een SVG of een `LollyBrand`-pakket. Het palet wordt vanuit het bestand ingevuld. Zolang het design system leeg is, opent **Start from a reference** op het Board dezelfde kiezer.
 - <!--i:pentool--> **Een afgerond ontwerp.** Kies in Lolly Design **Import a design** en sleep er een Figma-, Penpot-, Illustrator-, InDesign-, Affinity-, Photoshop-, PowerPoint- of SVG-bestand naartoe ([elk formaat](/info/design-import.html#what-comes-in-from-each-app)). Zie hieronder [Breng mee wat je al hebt](#bring-in-what-you-already-have).
 
-De eerste keer dat je de galerij opent, biedt een begroeting bovenaan één volgende stap. Op lolly.tools opent **Start making** Lolly Design met de Launch-poster. Bij een nieuwe installatie opent **Make it yours** Lolly Design System Setup. Onder die knop opent **Bring a file** een bestandskiezer voor een ontwerp en verschijnt de andere van die twee keuzes als link. Elk van deze opties, of de sluitknop, laat de begroeting voorgoed verdwijnen.
+**Maak het van jou** · Kies een kleur of importeer een bestand. Je kunt ook beginnen met een projectuitnodiging.
 
 ![De ruimte Colours van Lolly Design System Setup bij een nieuw design system: één live kleurstip, één veld en de volledige eerste beslissing](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Acht ruimtes, te gebruiken in elke volgorde, werken het design system verder uit: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** en **Skills**. Elk voorbeeld in de app wordt tijdens het typen bijgewerkt. [Lolly Design System Setup](/info/brand-studio.html) behandelt elke ruimte.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Lettertypen worden op je apparaat bewaard. Een Google Font dat je kiest, wordt als merkasset opgeslagen, zodat je typografie offline werkt en er niets wordt opgehaald wanneer een tool tekent.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Decks.** Sleep een PowerPoint-`.pptx` naar Lolly om de dia's als assets op te slaan. Schrijf een nieuw deck vanuit Markdown in **Lolly Markdown Slides**. [Een deck een nieuwe huisstijl geven](/info/rebrand.html) zet een deck om naar je design system.
 
 **Gegevens.** Plak of sleep een CSV- of JSON-tabel om de herhalende velden van een tool te vullen. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) maakt per rij één afgerond bestand.
+
+### Een bestand openen via een link
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### Van eenmalig ontwerp naar sjabloon
 

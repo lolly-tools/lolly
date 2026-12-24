@@ -760,7 +760,7 @@ export async function generateOgImages(
       // Stamp our own brand card with the Lolly Imprint + "made with Lolly" C2PA
       // before writing (see scripts/lib/stamp-media.ts).
       const png = await render(page.title, page);
-      const stamped = await stampBitmap(new Uint8Array(png), 'png', { id: page.slug, name: page.title });
+      const stamped = await stampBitmap(new Uint8Array(png), 'png', { id: page.slug, name: page.title }, { omitOpaqueAlpha: true });
       // A generated page's slug can hold a folder (music/lofi-house).
       mkdirSync(dirname(resolve(outDir, 'og', `${page.slug}.png`)), { recursive: true });
       writeFileSync(resolve(outDir, 'og', `${page.slug}.png`), Buffer.from(stamped));

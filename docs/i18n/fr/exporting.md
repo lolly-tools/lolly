@@ -341,6 +341,12 @@ Les formats **Print TIFF** et **EPS (CMYK)** n'ont pas de plaques nommées, donc
 
 Un lien demande le même fichier avec `_spots=process`, la ligne de commande avec `--spots=process`, le [serveur MCP](/info/mcp.html) avec `spots: "process"` et l'application de terminal avec sa ligne **Spot inks**. Rien de ce choix n'est inscrit dans le fichier : seules les encres changent.
 
+### Finitions à l’impression
+
+Dans **Print PDF**, choisis **Finish** pour créer une plaque de dorure ou de vernis sélectif. Applique la finition au visuel entier, aux zones claires ou sombres ou à une couleur. **Threshold** ajuste la sélection.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (couleurs lumineuses)
 
 La carte **HDR** du panneau d'export augmente la luminosité des visuels ordinaires pour les écrans HDR. Pour conserver les originaux HDR pendant l'édition, voir [Édition en couleurs étendues et HDR](/info/hdr-editing.html).

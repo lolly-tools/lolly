@@ -22,11 +22,11 @@ lolly.tools 開啟時使用 **Lolly Demo**，也就是 Lolly 自己的範例設�
 - <!--i:upload--> **token 檔案。** Lolly Design System Setup 頂端的 **Add from…** 接受 DTCG、Tokens Studio 或 Penpot token 檔案、SVG 或 `LollyBrand` 套件。調色盤會根據檔案填入。設計系統仍為空白時，Board 上的 **Start from a reference** 會開啟相同的選擇器。
 - <!--i:pentool--> **完成的設計。** 在 Lolly Design 中選擇 **Import a design**，並拖入 Figma、Penpot、Illustrator、InDesign、Affinity、Photoshop、PowerPoint 或 SVG 檔案（[所有格式](/info/design-import.html#what-comes-in-from-each-app)）。請見下方的[帶入你現有的內容](#bring-in-what-you-already-have)。
 
-第一次開啟工具庫時，頂端的歡迎訊息會提供一個下一步。在 lolly.tools 上，**Start making** 會開啟 Lolly Design 的 Launch 海報。全新安裝時，**Make it yours** 會開啟 Lolly Design System Setup。該按鈕下方的 **Bring a file** 會開啟設計檔案選擇器，而前述兩個選項中的另一個會顯示為連結。選擇其中任何一項，或按下關閉按鈕，都會永久關閉歡迎訊息。
+**打造专属风格** · 选择一种颜色或导入文件。也可以通过项目邀请开始。
 
 ![全新設計系統在 Lolly Design System Setup 中的 Colours 工作區：一個即時色票、一個欄位，就是第一個決定所需的一切](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-八個工作區可依任意順序使用，進一步完善設計系統：**Board**、**Colours**、**Type**、**Logos**、**Tokens**、**Files**、**Rules** 與 **Skills**。你輸入時，應用程式中的每個預覽都會更新。[Lolly Design System Setup](/info/brand-studio.html)說明了各個工作區。
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 字型保存在你的裝置上。你選擇的 Google Font 會儲存為品牌素材，因此字體可離線使用，工具繪製時也不會擷取任何內容。
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **簡報。** 將 PowerPoint `.pptx` 拖放到 Lolly 上，即可將其中的投影片存為素材。在 **Lolly Markdown Slides** 中以 Markdown 撰寫新簡報。[重塑簡報品牌](/info/rebrand.html)會將簡報改用你的設計系統。
 
 **資料。** 貼上或拖放 CSV 或 JSON 表格，即可填入工具的重複欄位。[Lolly Batch](/info/batch.html#make-many-versions-of-one-design)會為每列製作一個完成的檔案。
+
+### 从链接打开文件
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### 從單次作品變成範本
 

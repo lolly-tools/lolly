@@ -34,6 +34,10 @@ Tuval, çalışma alanının çevresinde tasarımcının yapıştırma masası g
 
 ![Inspector'ın Document bölümü: Selection ve Canvas sekmeleri, ardından Dimensions ve Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Slaytı tarif et
+
+Tuvale sağ tıkla, **New slide from layout** seçeneğini seç ve İngilizce bir cümle yaz. İlk düzeni kendi metninle kullanmak için Enter tuşuna bas.
+
 <!--i:eti-crop-->
 ## Yeniden boyutlandır, ölçekle ve döndür
 
@@ -167,6 +171,10 @@ Kutu, görsel, çalışma alanı ve kalem yolu birer çizgi taşıyabilir: renk,
 :::
 
 Yarı saydam, ortalanmış bir çizginin iç yarısından, tuvalde ve her dışa aktarmada dolgu değil sayfa görünür. İçeri aktarılan Penpot dosyası, her çizginin hizalamasını ve kenar başına kalınlıklarını korur. Figma dosyasının `strokeAlign` değeri ve ayrı çizgi kalınlıkları da aktarılır.
+
+## Renk geçişleri, dış çizgiler ve desenler
+
+Metin için denetçide **Gradient** veya **Outline** seç. Resmi tekrarlamak için **Image fit** altında **Tile** seç.
 
 <!--i:eti-box-->
 ## Tasarım içindeki 3D sahneler ve araçlar

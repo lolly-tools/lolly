@@ -24,6 +24,8 @@ Oba działają na Twoim urządzeniu i eksportują przez tę samą ścieżkę ren
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Tworzenie wielu wersji jednego projektu
 
 Otwórz widok **Projects** i naciśnij **Batch** w jego nagłówku. Siatka zaczyna się od jednego wiersza. Wybierz w nim szablon, a potem powiel wiersz lub wklej dane z arkusza kalkulacyjnego. Batch otwarte z folderu pozwala wrócić do tego folderu.
@@ -44,6 +46,12 @@ Zaznaczaj wiersze ich polami wyboru lub kliknij pole z klawiszem Shift, aby zazn
 Przeciągnij po komórkach, kliknij komórkę z klawiszem Shift lub użyj Shift i klawiszy strzałek, aby zaznaczyć prostokąt. **Copy cells** lub Ctrl+C / Command+C kopiuje wartości do arkusza kalkulacyjnego. Ctrl+A / Command+A przy fokusie na komórce zaznacza każdą widoczną kolumnę na każdej stronie; przy fokusie na polu wyboru wiersza ten sam skrót zaznacza wszystkie wiersze. Zaznaczanie komórek nie odznacza wierszy. Kliknij komórkę dwukrotnie lub naciśnij Enter, aby edytować jej tekst. Wklej prostokątny zakres ze schowka lub jedną wartość, aby wypełnić wszystkie zaznaczone komórki; puste komórki i tekst wielowierszowy zachowują swoje pozycje.
 :::
 
+### Start from a recording
+
+Wybierz fragmenty nagrania audio lub wideo na swoim urządzeniu.
+
+**More actions → Start from a recording**
+
 ### Warianty kolorystyczne i motywy dla każdego wiersza
 
 Każdy wiersz zachowuje własne wybory motywu: jasny lub ciemny oraz wariant kolorystyczny, jeśli system projektowy je oferuje. Wiersz otwarty z Projects, folderu lub zapisanej partii renderuje się i wyświetla w podglądzie z wyborami zapisanymi w jego sesji. Arkusz wydruku, powielony wiersz i wypełniony wiersz zachowują je.
@@ -57,6 +65,12 @@ Siatka nie ma jeszcze kontrolki do zmiany wyborów wiersza, więc ustaw je w CSV
 ### Język dla każdego wiersza
 
 Narzędzie, które drukuje własne sformułowania, takie jak Certificate, może przyjąć kolumnę `language` z krótkim kodem języka, takim jak `de`, `ja` lub `ar`. Każdy wiersz drukuje wtedy tekst i datę w tym języku. Wiersze arabskie i urdu mają układ od prawej do lewej. Pusta komórka używa języka aplikacji. Język, dla którego Lolly nie ma jeszcze tłumaczenia, daje wydruk po angielsku, łącznie z datą, więc certyfikat nigdy nie jest przetłumaczony tylko w połowie.
+
+### Translate
+
+Zaznacz wiersze i wybierz języki. Sprawdź każdą kopię przed zatwierdzeniem.
+
+**Translate → Exceptions → Accept**
 
 ### Batch czy Render folder
 

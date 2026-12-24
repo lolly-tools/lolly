@@ -37,6 +37,7 @@ Studio adalah kumpulan ruang tanpa urutan tetap. Tidak ada ruang yang menunggu r
 | **Tokens** | Sudut, jarak, bayangan dan setiap nilai bernama lainnya | `tokens` |
 | **Files** | File gambar, audio dan gerak yang disimpan merek Anda | `catalogue` |
 | **Sound** | Membentuk identitas suara, musik untuk berbagai penggunaan dan hubungan dengan suara | `sound` |
+| **Writing** | Kata yang dianjurkan atau dihindari, nama, panjang kalimat, dan contoh gaya bahasa. | `voice` |
 | **Rules** | Aturan yang diterapkan merek Anda, diperiksa pada contoh nyata | `usage` |
 | **Skills** | Standar tertulis merek untuk orang dan agen, untuk dibaca dan diunduh | `skills` |
 
@@ -331,6 +332,10 @@ Penggunaan adalah momen saat suara diputar: **Explain**, **Demonstrate** dan **P
 **Details** memuat karakter merek (kesan yang harus diberikan suara, hal yang tetap sama dan yang perlu dihindari) serta tinjauan hasil dengar. **Record a listening review** menyimpan nama peninjau, tanggal dan catatannya untuk versi suara yang tersimpan. Perubahan apa pun menjadikan suara sebagai draf lagi. Tinjauan mencakup versi tersebut, bukan setiap lagu yang dibuat dari suara itu kemudian: dengarkan setiap karya baru sebelum dirilis.
 
 **Make a music project** membuka penggunaan di generator musik sebagai proyek yang menyimpan penggunaan, versi suara dan pengaturan persisnya. **New tune** di sana membuat komposisi baru dan mempertahankan suara. Jika Anda mengubah pengaturan, **Put the sound back** kembali ke suara tersebut, dan **Keep as my own** melanjutkan dengan lagu yang berdiri sendiri. Sampai Anda memilih, proyek tidak dapat disimpan atau diunduh sebagai karya yang dibuat dari suara tersebut. Tautan berbagi hanya membawa pengaturan musik. Proyek dan lagu tersimpan juga menyimpan catatan suara, yang tidak disertakan dalam tautan berbagi maupun kredensial publik file audio. Simpan rekaman hasil render jika audio persisnya harus tetap tersedia pada versi generator mendatang.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Kata yang dianjurkan atau dihindari, nama, panjang kalimat, dan contoh gaya bahasa.
 
 <!--i:eti-checklist-->
 ## Aturan

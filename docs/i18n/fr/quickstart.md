@@ -22,11 +22,11 @@ Choisis le chemin qui correspond à ce que tu as :
 - <!--i:upload--> **Un fichier de tokens.** **Add from…**, en haut de Lolly Design System Setup, accepte un fichier de tokens DTCG, Tokens Studio ou Penpot, un SVG ou un pack `LollyBrand`. La palette se remplit à partir du fichier. Tant que le design system est vide, **Start from a reference** sur le Board ouvre le même sélecteur.
 - <!--i:pentool--> **Un design terminé.** Dans Lolly Design, choisis **Import a design** et dépose un fichier Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint ou SVG ([tous les formats](/info/design-import.html#what-comes-in-from-each-app)). Voir [Importer ce que tu as déjà](#bring-in-what-you-already-have) ci-dessous.
 
-La première fois que tu ouvres la galerie, un message d'accueil en haut propose une prochaine étape. Sur lolly.tools, **Start making** ouvre Lolly Design sur l'affiche Launch. Sur une nouvelle installation, **Make it yours** ouvre Lolly Design System Setup. Sous ce bouton, **Bring a file** ouvre un sélecteur de fichier pour un design, et l'autre de ces deux choix apparaît sous forme de lien. Chacun de ces choix, ou le bouton de fermeture, fait disparaître le message d'accueil pour de bon.
+**Personnalise-le** · Choisis une couleur ou importe un fichier. Tu peux commencer avec une invitation à un projet.
 
 ![La salle Colours de Lolly Design System Setup sur un nouveau design system : une pastille active, un champ et toute la première décision](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Huit salles, à utiliser dans n'importe quel ordre, permettent d'aller plus loin avec le design system : **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** et **Skills**. Chaque aperçu dans l'application se met à jour pendant que tu saisis du texte. [Lolly Design System Setup](/info/brand-studio.html) couvre chaque salle.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Les polices sont gardées sur ton appareil. Une Google Font que tu choisis est stockée comme ressource de marque, donc ta typographie fonctionne hors ligne et rien n'est récupéré quand un outil dessine.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Decks.** Dépose un PowerPoint `.pptx` sur Lolly pour ranger ses diapositives parmi tes ressources. Rédige un nouveau deck en Markdown dans **Lolly Markdown Slides**. [Adapter un deck à ta marque](/info/rebrand.html) fait passer un deck à ton design system.
 
 **Données.** Colle ou dépose un tableau CSV ou JSON pour remplir les champs répétables d'un outil. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) produit un fichier fini par ligne.
+
+### Ouvrir un fichier depuis un lien
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### D'une création ponctuelle à un modèle
 

@@ -22,8 +22,6 @@ Todos los controles funcionan sin la extensión: la URL de destino, la profundid
 <!--i:eti-download-->
 ## Instalar
 
-**Desde Chrome Web Store:** próximamente. Una vez publicada, la extensión se instala con un clic.
-
 **Cárgala tú mismo (desarrolladores).** El código fuente de la extensión está en el repositorio, en `shells/chrome-extension/`. El paso de empaquetado crea el paquete de producción a partir de esa carpeta. Ese paquete solo funciona con Lolly en `https://lolly.tools`.
 
 1. Ejecuta `pnpm run pack:chrome-extension`. Crea el paquete en `dist/chrome-extension/`.

@@ -1,6 +1,6 @@
 # Je eerste bestand maken
 
-Download een QR-code voor een webadres en sla een kopie op die je later kunt openen en wijzigen. Je hebt geen account nodig en hoeft vooraf niets in te stellen. Je hebt geen account nodig en hoeft niets in te stellen.
+Download een QR-code voor een webadres en sla een kopie op die je later kunt openen en wijzigen. Je hebt geen account nodig en hoeft vooraf niets in te stellen.
 
 ::: note Voordat je begint
 Houd het webadres bij de hand dat de code moet openen, beginnend met `https://`.

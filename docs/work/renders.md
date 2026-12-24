@@ -5,6 +5,8 @@ result to survive a restart: submit a render or a batch, fetch the file, check t
 work a crash interrupted. A render job uses your instance's tools, inputs and renderer, and each
 job belongs to the person or service token that submitted the job.
 
+For a campaign in progress, [prepare render URLs in advance](/info/create/content-factory.html#plan-before-rendering). Keep the combinations you may need in the plan and request proofs as you go. Submitting a batch starts work on its rows.
+
 For a quick render straight to bytes, with no stored job, use `GET /render` ([server
 renders](sharing.md#server-renders)).
 

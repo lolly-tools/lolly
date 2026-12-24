@@ -341,6 +341,12 @@ O **Print TIFF** e o **EPS (CMYK)** não têm chapas nomeadas, então imprimem t
 
 Um link solicita o mesmo arquivo com `_spots=process`, a linha de comando com `--spots=process`, o [servidor MCP](/info/mcp.html) com `spots: "process"` e o app de terminal com sua linha **Spot inks**. Nenhuma informação sobre a escolha entra no arquivo: só as tintas mudam.
 
+### Acabamento de impressão
+
+Em **Print PDF**, escolha **Finish** para criar uma chapa de aplicação de folha metálica ou verniz localizado. Escolha toda a arte, áreas claras ou escuras ou uma cor. Ajuste a seleção com **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (cores brilhantes)
 
 O cartão **HDR** do painel de exportação aumenta o brilho de artes comuns para telas HDR. Para manter originais HDR durante a edição, veja [Edição com ampla gama de cores e HDR](/info/hdr-editing.html).

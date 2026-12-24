@@ -24,6 +24,8 @@ Les deux fonctionnent sur ton appareil et exportent par le même chemin de rendu
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Créer plusieurs versions d'un même design
 
 Ouvre la vue **Projects** et appuie sur **Batch** dans son en-tête. La grille commence avec une ligne. Choisis un modèle dans cette ligne, puis duplique-la ou colle des données depuis un tableur. Ouvert depuis un dossier, Batch te ramène à ce dossier.
@@ -44,6 +46,12 @@ Sélectionne les lignes avec leurs cases à cocher, ou fais Maj-clic sur une cas
 Fais glisser sur les cellules, fais Maj-clic sur une cellule ou utilise Maj+touches fléchées pour sélectionner un rectangle. **Copy cells**, ou Ctrl+C / Command+C, copie les valeurs pour un tableur. Ctrl+A / Command+A depuis une cellule qui a le focus sélectionne toutes les colonnes visibles sur toutes les pages ; depuis une case de ligne, le même raccourci sélectionne toutes les lignes. Sélectionner des cellules laisse les lignes cochées. Double-clique sur une cellule ou appuie sur Entrée pour modifier son texte. Colle un rectangle depuis le presse-papiers, ou colle une valeur pour remplir toutes les cellules sélectionnées ; les cellules vides et le texte multiligne gardent leurs positions.
 :::
 
+### Start from a recording
+
+Choisis les extraits d’un enregistrement audio ou vidéo sur ton appareil.
+
+**More actions → Start from a recording**
+
 ### Colourways et thèmes par ligne
 
 Chaque ligne garde ses propres choix de thème : clair ou sombre, et un colourway quand le design system en propose. Une ligne ouverte depuis Projects, un dossier ou un lot enregistré utilise pour le rendu et l'aperçu les choix avec lesquels sa session a été enregistrée. La feuille d'impression, une ligne dupliquée et une ligne remplie les conservent.
@@ -57,6 +65,12 @@ La grille n'a pas encore de contrôle pour modifier les choix d'une ligne, donc 
 ### Une langue par ligne
 
 Un outil qui imprime ses propres formulations, comme Certificate, peut accepter une colonne `language` contenant un code de langue court comme `de`, `ja` ou `ar`. Chaque ligne imprime alors son texte et sa date dans cette langue. Les lignes en arabe et en ourdou sont disposées de droite à gauche. Une cellule vide suit la langue de l'application. Une langue pour laquelle Lolly n'a pas encore de traduction s'imprime en anglais, date comprise, donc un certificat n'est jamais à moitié traduit.
+
+### Translate
+
+Coche les lignes et sélectionne les langues. Vérifie chaque copie avant de l’accepter.
+
+**Translate → Exceptions → Accept**
 
 ### Batch ou Render folder
 

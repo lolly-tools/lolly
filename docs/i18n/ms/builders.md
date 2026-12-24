@@ -21,9 +21,7 @@ Setiap kawalan di bawah dijana daripada input yang diisytiharkan dalam `tool.jso
 
 ![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
 
-Ia berskala lebih jauh daripada lima kawalan. Berikan sesuatu input satu `section` dan hos akan melipatnya, jadi alat dengan lima puluh input seperti D3 Chart Studio masih terbuka sebagai senarai pendek, manakala yang lain difailkan di belakang kumpulan bernama.
-
-![The D3 sidebar - a handful of primary controls, then Data, Columns, Chart, Axes and the other sections collapsed into one line each](/t/url-shot?url=%2F%23%2Ftool%2Fchart&width=1440&height=1600&dpi=192&waitMs=2400&walker=1&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&dark=1&filename=ov2-d3-sections)
+**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
 
 - **[Mencipta Alat](/info/authoring-tools.html)** - panduan lengkap: manifest, templat, gaya, hook, komposisi, dan penerbitan.
 - **[Mencipta Aset](/info/authoring-assets.html)** - aset katalog, tingkatan, lokel, palet, ikon boleh ditema, dan fon.
@@ -46,9 +44,7 @@ Ia berskala lebih jauh daripada lima kawalan. Berikan sesuatu input satu `sectio
 
 ## Kepercayaan & data
 
-Hak dan pengarangan juga merupakan input seperti yang lain. Embed & Track Image mengisytiharkan medan pencipta, hak cipta, lesen dan hubungan, dan proses eksport menulisnya ke dalam metadata fail itu sendiri serta manifes C2PA-nya.
-
-![The Embed and Track Image controls - creator, copyright, a licence dropdown, contact and title, filled from the link](/t/url-shot?url=%2F%23%2Ftool%2Fclaim%3Fcreator%3DAda%2520Lovelace%26title%3DEngine%2520Notes&width=1440&height=1200&dpi=192&waitMs=2200&walker=1&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&dark=1&filename=ov2-rights-fields)
+**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
 
 - **[Identiti Content Credentials](/info/content-credentials-identity.html)** - tandatangan yang dikeluarkan oleh CA untuk C2PA pada peranti; kontrak engine dan runbook operator.
 - **[Pemindahan Data](/info/data-transfer.html)** - bungkusan `lolly-backup`: sampul, integriti, dan jaminan merentasi shell.

@@ -37,6 +37,7 @@ O estúdio é um conjunto de salas sem ordem fixa. Nenhuma sala depende de outra
 | **Tokens** | Cantos, espaçamento, sombras e todos os outros valores nomeados | `tokens` |
 | **Files** | As imagens e os arquivos de áudio e movimento que sua marca guarda | `catalogue` |
 | **Sound** | Defina a identidade sonora, a música para diferentes usos e a relação com a voz | `sound` |
+| **Writing** | Palavras preferidas ou a evitar, nomes, tamanho das frases e exemplos de tom. | `voice` |
 | **Rules** | As regras que sua marca aplica, verificadas em exemplos reais | `usage` |
 | **Skills** | Os padrões escritos da marca para pessoas e agentes, para ler e baixar | `skills` |
 
@@ -331,6 +332,10 @@ Um uso é um momento em que o som toca: **Explain**, **Demonstrate** e **Play** 
 **Details** contém a personalidade da marca (a sensação que o som deve passar, o que permanece igual e o que evitar) e a revisão de escuta. **Record a listening review** mantém o nome do revisor, a data e suas notas junto à versão salva do som. Qualquer mudança torna o som um rascunho de novo. Uma revisão cobre aquela versão, não todas as músicas feitas a partir do som depois: ouça cada peça nova antes de ela sair.
 
 **Make a music project** abre o uso no gerador de música como um projeto que mantém o uso, a versão do som e as configurações exatas. **New tune** ali cria uma nova composição e mantém o som. Se você mudar as configurações, **Put the sound back** volta ao som, e **Keep as my own** continua com uma música independente. Até você escolher, o projeto não pode ser salvo nem baixado como feito a partir do som. Os links de compartilhamento levam apenas as configurações de música. O projeto e uma música salva também mantêm as notas do som, que ficam fora dos links de compartilhamento e das credenciais públicas do arquivo de áudio. Guarde uma gravação renderizada quando o áudio exato precisar sobreviver a versões futuras do gerador.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Palavras preferidas ou a evitar, nomes, tamanho das frases e exemplos de tom.
 
 <!--i:eti-checklist-->
 ## Regras

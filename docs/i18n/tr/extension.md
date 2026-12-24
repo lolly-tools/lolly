@@ -22,8 +22,6 @@ Her denetim uzantı olmadan çalışır: hedef URL, kaydırma derinliği, beklem
 <!--i:eti-download-->
 ## Yükle
 
-**Chrome Web Store'dan:** yakında. Yayımlandığında uzantı tek tıklamayla yüklenir.
-
 **Kendin yükle (geliştiriciler).** Uzantının kaynak kodu, depodaki `shells/chrome-extension/` yolundadır. Paketleme adımı, üretim paketini bu klasörden oluşturur. Bu paket yalnızca `https://lolly.tools` adresindeki Lolly ile çalışır.
 
 1. `pnpm run pack:chrome-extension` komutunu çalıştır. Paketi `dist/chrome-extension/` içine oluşturur.

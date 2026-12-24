@@ -34,6 +34,10 @@ O **Inspector** mostra primeiro os controles de texto ou imagem do objeto seleci
 
 ![A seção Document do Inspector: as abas Selection e Canvas, seguidas de Dimensions e Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Descrever um slide
+
+Clique com o botão direito na tela, escolha **New slide from layout** e escreva uma frase em inglês. Pressione Enter para usar a primeira sugestão com seu texto.
+
 <!--i:eti-crop-->
 ## Redimensionar, escalar e girar
 
@@ -167,6 +171,10 @@ Uma caixa, uma imagem, uma prancheta e um caminho de caneta podem ter um traço:
 :::
 
 Um traço translúcido centralizado mostra a página através de sua metade interna, não o preenchimento, no canvas e em todas as exportações. Um arquivo importado do Penpot mantém o alinhamento e as espessuras por lado de cada traço. O `strokeAlign` e as espessuras individuais de traço de um arquivo do Figma também são importados.
+
+## Gradientes, contornos e mosaicos
+
+Para texto, escolha **Gradient** ou **Outline** no inspetor. Para repetir uma imagem, escolha **Tile** em **Image fit**.
 
 <!--i:eti-box-->
 ## Cenas 3D e ferramentas dentro de um design

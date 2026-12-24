@@ -2,7 +2,7 @@
 
 The Neurospicy player's generated stations compose each tune as the tune plays. Lolly's composer writes each tune and your browser synthesises the instruments. Nothing is recorded or sampled.
 
-- **The Lolly Sings group.** The original Lolly Sings and its genres. Lolly 1.2.0 ships 26: Sugar, K-pop, Straya, Chiptune, City pop, Funk, Soul, Nu-disco, Hip hop, Trip hop, Reggae, Spanish guitar, Rock, Metal, Country, Blues, Jazz, Swing, Fantasy, Dreamscape, Synthwave, Acid, Electro, Dubstep, Brostep and D&B. Thirty-one more arrived after 1.2.0: Sherbert, Persian, Guzheng, Koto, Kora, Afrobeat, Amapiano, Ska, Punk, R&B, Grunge, Stoner rock, Shoegaze, Lofi house, Salsa, Surf rock, Yacht rock, Botanica, Oompa, Mandopop, C-Pop, Breakbeat, Funky house, UK garage, Private school piano, Noosacore, Arnhem Land, Jungle, Trailer, Jingle Bells and Percussive.
+- **The Lolly Sings group.** Start with the original station or [browse the genres](/info/background-music.html), from Sugar and K-pop to jazz and synthwave.
 - **The Lofi group.** Three moods: Warm, Late night and Rainy.
 
 The **music generator** opens any of these stations as a track you can change, down to the instrument each part plays in each section.

@@ -39,24 +39,31 @@ Et svarkort har en fast rekkefølge:
 3. **More in the docs** - opptil fire andre deler som passet, som lenker.
 4. **Radene fra appen**, under de samme gruppeoverskriftene som Search bruker.
 
-Den fullstendige teksten kommer fra markdown-versjonen hver dokumentasjonsside publiserer på `/info/<slug>.md`. Disse versjonene finnes bare på engelsk. På andre språk, og på de få sidene som ikke er bygget fra markdown, viser svaret i stedet det korte utdraget fra søkeindeksen. Kildehenvisningen og **Open in docs**-lenken peker fortsatt til siden på ditt språk.
+**Åpne i dokumenter** · Åpne kilden til svaret og bla i guiden i sidepanelet eller vinduet.
+
+**På denne siden** · **Sider** · **Tilbake** · **Lukk dokumentasjon**
+
+<!--i:eti-pen-->
+## Endre det åpne dokumentet
+
+Prøv en instruksjon på engelsk i et verktøy eller i Design. Du kan angre endringen.
+
+`make the heading blue` → **Angre**
 
 <!--i:eti-map-pin-->
 ## Hvor du finner den
 
 Ruten er `#/ask`. Den har ingen fane og ingen rute i Utilities-rutenettet. Du kommer til visningen fra søkefeltet eller via adressen.
 
-- <!--i:search--> **Fra søk.** Hvert resultatpanel avsluttes med en **Ask Lolly: *søket ditt***-rad, under resultatene fra de andre gruppene. Raden åpner `#/ask?q=…`, og visningen stiller spørsmålet én gang når den åpnes. Ordene kommer med små bokstaver uten tegnsetting, så juster dem i spørsmålsfeltet hvis du trenger det.
+- <!--i:search--> **Søk → Ask Lolly** · `#/ask`
 - <!--i:link--> **Fra en lenke.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` åpner visningen med det spørsmålet allerede stilt. URL-fragmentet angir bare det første spørsmålet. Spørsmål du skriver etterpå, besvares på stedet og endrer aldri adressen.
-
-Søkefeltet skjules i denne visningen fordi spørsmålsfeltet bruker Enter. Tilbake-pillen tar deg tilbake dit du kom fra.
 
 Svarene beholdes i denne økten: de er der fortsatt hvis du går ut og kommer tilbake, og tømmes når du laster på nytt. Ingenting skrives til lagring, så det er ingen historikk å administrere.
 
 <!--i:eti-download-->
 ## Uten nett
 
-Svarene kommer fra to statiske filer dokumentasjonsnettstedet publiserer: søkeindeksen for hvert språk og sidens markdown-versjon. Begge hentes etter navn, så Ask fungerer uten tilkobling når de er hurtigbufret. Å lese veiledningene i appen hurtigbufrer dem. **Guides & docs** under [Tilgjengelig uten nett](/info/dashboard.html#available-offline) henter hele nettstedet, inkludert skjermbilder, i én nedlasting.
+Svaret kommer fra den publiserte siden på det tilgjengelige språket. Frakoblet bruk krever at søkeindeksen, sidene og mediene ligger i hurtigbufferen.
 
 Uten disse filene vises ikke dokumentasjonsdelen av et svar, og ingen feil vises. Radene fra appen vises fortsatt, fordi de sammenlignes med data som allerede finnes på enheten.
 

@@ -24,7 +24,7 @@
 
 নিচের বারে আছে **Open**, **Settings**, সার্চ ফিল্ড, Lolly Verify-র **Verify** শর্টকাট ও এই নির্দেশিকাগুলো খোলার **Docs**। বারটি Tools, Utilities, Assets, Projects, Settings ও অ্যাপের ভেতরের নির্দেশিকায় দেখা যায়, আর টুল খুললে লুকিয়ে যায়। ওই ফিল্ড থেকে [Lolly Search](/info/search.html) আপনার টুল, সংরক্ষিত কাজ, অ্যাসেট ও সেটিংস খুঁজে দেয়। [Ask Lolly](/info/ask.html) টাইপ করা প্রশ্নের উত্তর হিসেবে এই নির্দেশিকাগুলোর প্রাসঙ্গিক অংশ দেখায়।
 
-কোনো টুলে নতুন কাজ শুরু করতে তার কার্ডে ক্লিক করুন। সংরক্ষিত কাজ আবার খুলতে **Projects** ব্যবহার করুন। প্রথমবার এলে গ্যালারির ওপরের সম্ভাষণ বারে শুরু করার একটি অ্যাকশন থাকে: Lolly Demo-তে **Start making**, অথবা নিজের ডিজাইন সিস্টেম সেট আপ করতে **Make it yours**।
+**নিজের মতো করে নিন** · রং বাছুন বা ফাইল আমদানি করুন। প্রকল্পের আমন্ত্রণ থেকেও শুরু করতে পারেন।
 
 ![উদাহরণ নেভিগেশন ও New অ্যাকশন আছে এমন একটি গ্যালারি কার্ড](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Assets-এর **Swatches** প্যানেল আপনার ব্র্য
 :::
 
 ব্র্যান্ডের ফন্টগুলোর তালিকা **Fonts** প্যানেলে থাকে। স্থানীয়ভাবে ইনস্টল করতে বা প্রিন্টের দোকানে দিতে প্রতিটির জন্য **download** থাকে।
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### ডিজাইন অ্যাপ
+
+**সেটিংস → সংযুক্ত পরিষেবাসমূহ → ডিজাইন অ্যাপ**
+
+ব্র্যান্ডের রং পাঠাতে ডেস্কটপ অ্যাপে প্রোগ্রামটি চালু করুন।
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## গ্রিড নিজের মতো সাজান

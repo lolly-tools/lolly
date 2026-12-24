@@ -1,6 +1,6 @@
 # Lolly 包容性设计政策
 
-*最后更新：2026 年 7 月 30 日*
+*最后更新：2026 年 11 月 10 日*
 
 > **我们的理念。** 开源社区容纳我们每一个人。任何人都能阅读、运行和修改的软件，
 > 只有当任何人都能真正使用它时，才配得上这份开放，无论一个人看到什么、听到什么、
@@ -18,10 +18,10 @@ Lolly 自己的界面：菜单、卡片、导航、字体。它们经过专门�
 
 ## 无障碍
 
-![The Accessibility card on the profile page: four plain switches - Reduce motion, Hide colourful previews, High contrast and Large text - each with a help tip](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Da11y-section&width=430&height=900&dpi=192&waitMs=2000&scrollDepth=1300&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--a11y&dark=1&filename=incl-a11y-card)
+![The Accessibility card in Settings: four plain switches - Reduce motion, Hide colourful previews, High contrast and Large text - each with a help tip](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Da11y-section&width=430&height=900&dpi=192&waitMs=2000&scrollDepth=1300&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--a11y&dark=1&filename=incl-a11y-card)
 
 除了跟随平台自身的信号（系统深色模式、操作系统的减弱动效偏好）之外，Lolly 还在
-你的个人资料中提供明确的、需自行开启的无障碍偏好设置：
+[设置中的无障碍选项](/#/settings?focus=a11y-section)中提供明确的、需自行开启的无障碍偏好设置：
 
 - <!--i:pause--> **减弱动效** 关闭应用中的过渡、滑动和动画装饰，并与操作系统的
   设置叠加生效（绝不覆盖它）。动画导出仍会完全按设计继续运动。
@@ -36,7 +36,7 @@ Lolly 自己的界面：菜单、卡片、导航、字体。它们经过专门�
 
 除这些偏好设置之外：控件带有无障碍名称和按下状态，变化会向屏幕阅读器播报，浮层
 可按 Escape 关闭，键盘焦点清晰可见并在高对比度下进一步加强，而且每一个开关都是
-个人资料页上一张朴素、始终可见的卡片，即使是几乎无法阅读当前页面的人也能找到它，
+设置中一张朴素、始终可见的卡片，即使是几乎无法阅读当前页面的人也能找到它，
 而那正是它最重要的时刻。
 
 ## 降低与增强刺激
@@ -87,6 +87,10 @@ Lolly 自己的界面：菜单、卡片、导航、字体。它们经过专门�
   绘制正确的轮廓，而不是豆腐块或替换字形。
 - <!--i:people--> 文案避免使用难以翻译的习语和依赖特定文化的典故，并且译者拿到
   的是干净、纯粹的字符串，而不是夹杂标记片段的句子。
+
+## 运行条件
+
+网页版需要通过 HTTPS 连接，并使用支持 WebGPU 且能创建设备的浏览器。
 
 ## 伦理承诺
 

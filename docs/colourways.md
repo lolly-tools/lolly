@@ -51,7 +51,9 @@ An export started in your colourway records that colourway in its [design-system
 <!--i:eti-monitor-->
 ## The app follows your colourway
 
-The app's accent, favicon and logo tint follow your colourway, or the canonical colourway when you have not chosen one, whatever the open piece uses. A Beach poster shows Beach on the canvas and your colourway in the app around the poster. For the app, every other theme group stays on its canonical option, whether or not it declares a kind. Light and dark follow the app's appearance setting.
+Open [Settings → Appearance](/#/settings?focus=appearance-section) to choose **Light**, **Dark** or **Brand** for the app. In Lolly Demo, each of the six colourways has its own surfaces and accents. Changing the app’s appearance leaves the colours of an open piece alone.
+
+For example, you can work on a Beach poster with the app in Spearmint. To change the poster, pick a dot in the tool. In [Diagrams](/info/diagrams.html), use **Mode** beside **Colourway** to switch the drawing between light and dark when the design system offers both.
 
 The canonical colourway is the one marked `canonical`, or the first when none is marked. For Lolly Demo it is Spearmint. **Settings → Design system** lists the design system's colourways (`#/settings?dash-colourways`).
 

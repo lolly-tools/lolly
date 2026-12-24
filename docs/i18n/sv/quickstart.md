@@ -22,11 +22,11 @@ Välj den väg som passar det du har:
 - <!--i:upload--> **En tokenfil.** **Add from…**, högst upp i Lolly Design System Setup, tar emot en DTCG-tokenfil, en tokenfil från Tokens Studio eller Penpot, en SVG eller ett `LollyBrand`-paket. Paletten fylls från filen. När designsystemet är tomt öppnar **Start from a reference** på Board samma väljare.
 - <!--i:pentool--> **En färdig design.** I Lolly Design väljer du **Import a design** och släpper en Figma-, Penpot-, Illustrator-, InDesign-, Affinity-, Photoshop-, PowerPoint- eller SVG-fil ([alla format](/info/design-import.html#what-comes-in-from-each-app)). Se [Ta med det du redan har](#bring-in-what-you-already-have) nedan.
 
-Första gången du öppnar galleriet erbjuder en hälsning högst upp ett nästa steg. På lolly.tools öppnar **Start making** Lolly Design med Launch-affischen. På en ny installation öppnar **Make it yours** Lolly Design System Setup. Under den knappen öppnar **Bring a file** en filväljare för en design, och det andra av de två alternativen visas som en länk. Vilket som helst av dessa, eller stängningsknappen, tar bort hälsningen för gott.
+**Gör den till din** · Välj en färg eller importera en fil. Du kan också börja med en projektinbjudan.
 
 ![Rummet Colours i Lolly Design System Setup för ett nytt designsystem: ett levande färgprov, ett fält och hela det första beslutet](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Åtta rum, som kan användas i valfri ordning, tar designsystemet vidare: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** och **Skills**. Varje förhandsvisning i appen uppdateras medan du skriver. [Lolly Design System Setup](/info/brand-studio.html) beskriver varje rum.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Typsnitt sparas på din enhet. Ett Google Font som du väljer lagras som en varumärkestillgång, så att din typografi fungerar offline och inget hämtas när ett verktyg ritar.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Presentationer.** Släpp en PowerPoint-fil i formatet `.pptx` på Lolly för att spara dess bilder som tillgångar. Skriv en ny presentation från Markdown i **Lolly Markdown Slides**. [Byt varumärke på en presentation](/info/rebrand.html) överför en presentation till ditt designsystem.
 
 **Data.** Klistra in eller släpp en CSV- eller JSON-tabell för att fylla i ett verktygs upprepade fält. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) skapar en färdig fil per rad.
+
+### Öppna en fil via en länk
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### Från engångsjobb till mall
 

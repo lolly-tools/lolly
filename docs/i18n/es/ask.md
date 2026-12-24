@@ -39,24 +39,31 @@ Una tarjeta de respuesta tiene un orden fijo:
 3. **More in the docs** - hasta cuatro secciones más que coinciden, como enlaces.
 4. **Las filas de la aplicación**, bajo los mismos encabezados de grupo que usa Search.
 
-El texto completo procede de la versión equivalente en markdown que cada página de la documentación publica en `/info/<slug>.md`. Esas versiones solo están en inglés. En otro idioma, y en las pocas páginas que no se generan a partir de markdown, la respuesta muestra en su lugar el extracto breve del índice de búsqueda. La cita y el enlace **Open in docs** siguen apuntando a la página en tu idioma.
+**Abrir en documentos** · Abre la fuente de la respuesta y recorre la guía en el panel lateral o en la ventana.
+
+**En esta página** · **Páginas** · **Atrás** · **Cerrar documentación**
+
+<!--i:eti-pen-->
+## Modificar el documento abierto
+
+Prueba una instrucción en inglés en una herramienta o en Design. Puedes deshacer el cambio.
+
+`make the heading blue` → **Deshacer**
 
 <!--i:eti-map-pin-->
 ## Dónde está
 
 La ruta es `#/ask`. No tiene pestaña ni tarjeta en la cuadrícula de Utilities. Llegas a la vista desde la barra de búsqueda o por su dirección.
 
-- <!--i:search--> **Desde la búsqueda.** Cada panel de resultados termina con una fila **Ask Lolly: *tu consulta***, bajo los resultados de los otros grupos. La fila abre `#/ask?q=…`, y la vista hace la pregunta una vez al llegar. Las palabras llegan en minúsculas y sin puntuación, así que ajústalas en el campo de preguntas si lo necesitas.
+- <!--i:search--> **Buscar → Ask Lolly** · `#/ask`
 - <!--i:link--> **Desde un enlace.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` abre la vista con esa pregunta ya hecha. El fragmento de la URL solo fija la primera pregunta. Las preguntas que escribas después se responden en el mismo lugar y nunca cambian la dirección.
-
-La barra de búsqueda se oculta en esta vista porque el campo de preguntas usa Enter. La píldora de retroceso te devuelve a donde estabas.
 
 Las respuestas se conservan durante esta sesión: siguen ahí si sales y vuelves, y una recarga las borra. No se escribe nada en el almacenamiento, así que no hay historial que gestionar.
 
 <!--i:eti-download-->
 ## Sin conexión
 
-Las respuestas vienen de dos archivos estáticos que publica el sitio de documentación: el índice de búsqueda por idioma y la versión equivalente en markdown de la página. Ambos se solicitan por su nombre, así que Ask funciona sin conexión una vez que están en caché. Leer las guías en la aplicación las guarda en caché. **Guides & docs**, en [Disponible sin conexión](/info/dashboard.html#available-offline), obtiene todo el sitio, incluidas las capturas de pantalla, en una sola descarga.
+La respuesta procede de la página publicada en el idioma disponible. Para usarla sin conexión, el índice de búsqueda, las páginas y los archivos multimedia deben estar en caché.
 
 Sin estos archivos, la parte de documentación de una respuesta no aparece, y no se muestra ningún error. Las filas de la aplicación siguen apareciendo, porque buscan coincidencias en datos que ya están en el dispositivo.
 

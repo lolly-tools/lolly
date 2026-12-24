@@ -22,8 +22,6 @@ Gumagana ang bawat kontrol kahit walang extension: ang target na URL, lalim ng p
 <!--i:eti-download-->
 ## Mag-install
 
-**Mula sa Chrome Web Store:** malapit na. Kapag na-publish na, mai-install ang extension sa isang click.
-
 **Ikaw mismo ang mag-load (mga developer).** Nasa repository sa `shells/chrome-extension/` ang source ng extension. Binubuo ng hakbang sa packaging ang production package mula sa folder na iyon. Gumagana lang ang package na iyon sa Lolly sa `https://lolly.tools`.
 
 1. Patakbuhin ang `pnpm run pack:chrome-extension`. Binubuo nito ang package sa `dist/chrome-extension/`.

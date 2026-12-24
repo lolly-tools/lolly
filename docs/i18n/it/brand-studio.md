@@ -37,6 +37,7 @@ Lo studio è un insieme di stanze senza un ordine fisso. Nessuna stanza dipende 
 | **Tokens** | Angoli, spaziatura, ombre e ogni altro valore con nome | `tokens` |
 | **Files** | I file di immagini, audio e animazione che il tuo brand conserva | `catalogue` |
 | **Sound** | Definisci l'identità sonora, la musica per usi diversi e il rapporto con la voce | `sound` |
+| **Writing** | Parole da usare o evitare, nomi, lunghezza delle frasi ed esempi di tono. | `voice` |
 | **Rules** | Le regole applicate dal tuo brand, verificate su esempi reali | `usage` |
 | **Skills** | Gli standard scritti del brand per persone e agenti, da leggere e scaricare | `skills` |
 
@@ -331,6 +332,10 @@ Un uso è un momento in cui il suono viene riprodotto: **Explain**, **Demonstrat
 **Details** contiene il carattere del brand (quale sensazione dovrebbe dare il suono, cosa resta uguale e cosa evitare) e la revisione d'ascolto. **Record a listening review** conserva il nome del revisore, la data e le sue note associate alla versione salvata del suono. Qualsiasi modifica riporta il suono allo stato di bozza. Una revisione copre quella versione, non ogni brano creato in seguito a partire dal suono: ascolta ogni nuovo pezzo prima di distribuirlo.
 
 **Make a music project** apre l'uso nel generatore musicale come progetto che conserva l'uso, la versione del suono e le impostazioni esatte. Lì **New tune** crea una nuova composizione e mantiene il suono. Se cambi le impostazioni, **Put the sound back** ripristina il suono e **Keep as my own** prosegue con un brano indipendente. Finché non scegli, il progetto non può essere salvato o scaricato come creato da quel suono. I link di condivisione contengono solo le impostazioni musicali. Il progetto e un brano salvato conservano anche le note del suono, che restano fuori dai link di condivisione e dalle credenziali pubbliche del file audio. Conserva una registrazione renderizzata quando l'audio esatto deve restare invariato nelle versioni future del generatore.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Parole da usare o evitare, nomi, lunghezza delle frasi ed esempi di tono.
 
 <!--i:eti-checklist-->
 ## Regole

@@ -37,6 +37,7 @@ Studio je sada místností bez pevného pořadí. Žádná místnost nečeká na
 | **Tokens** | Rohy, rozestupy, stíny a všechny další pojmenované hodnoty | `tokens` |
 | **Files** | Obrázky, zvukové soubory a soubory s pohybovým obsahem, které tvá značka uchovává | `catalogue` |
 | **Sound** | Utváříš zvukovou identitu, hudbu pro různá použití a vztah k hlasu | `sound` |
+| **Writing** | Doporučená a nevhodná slova, názvy, délka vět a příklady stylu. | `voice` |
 | **Rules** | Pravidla, která tvá značka uplatňuje, ověřená na skutečných příkladech | `usage` |
 | **Skills** | Psané standardy značky pro lidi a agenty, ke čtení a stažení | `skills` |
 
@@ -331,6 +332,10 @@ Použití je situace, ve které zvuk hraje: zpočátku **Explain**, **Demonstrat
 **Details** obsahuje charakter značky (jak má zvuk působit, co zůstává stejné a čemu se vyhnout) a poslechové posouzení. **Record a listening review** uchová jméno posuzovatele, datum a jeho poznámky k uložené verzi zvuku. Jakákoli změna ze zvuku znovu udělá koncept. Posouzení platí pro tuto verzi, ne pro každou skladbu později vytvořenou z tohoto zvuku: každý nový výtvor si před zveřejněním poslechni.
 
 **Make a music project** otevře použití v generátoru hudby jako projekt, který uchová použití, verzi zvuku a přesné nastavení. **New tune** tam vytvoří novou skladbu a zachová zvuk. Pokud změníš nastavení, **Put the sound back** se vrátí ke zvuku a **Keep as my own** pokračuje s nezávislou skladbou. Dokud si nevybereš, projekt nelze uložit ani stáhnout jako vytvořený z tohoto zvuku. Odkazy pro sdílení obsahují jen nastavení hudby. Projekt a uložená skladba uchovávají také poznámky ke zvuku, které se nedostanou do odkazů pro sdílení ani do veřejných pověření zvukového souboru. Pokud se má přesné znění zvuku zachovat i v budoucích verzích generátoru, uchovej vykreslenou nahrávku.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Doporučená a nevhodná slova, názvy, délka vět a příklady stylu.
 
 <!--i:eti-checklist-->
 ## Pravidla

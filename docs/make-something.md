@@ -1,6 +1,6 @@
 # Make your first file
 
-Download a QR code for a web address and save a copy you can open and change later. You need no account and nothing set up first. You need no account and no setup.
+Download a QR code for a web address and save a copy you can open and change later. You can start without an account.
 
 ::: note Before you start
 Have the web address the code should open, starting with `https://`.

@@ -24,7 +24,7 @@
 
 下部のバーには、**Open**、**Settings**、検索欄、Lolly Verifyへのショートカットの**Verify**、このガイドを開く**Docs**があります。バーはTools、Utilities、Assets、Projects、Settings、アプリ内のガイドで表示され、ツールを開くと非表示になります。[Lolly Search](/info/search.html)では、その検索欄からツール、保存した作品、アセット、設定を探せます。[Ask Lolly](/info/ask.html)は、入力した質問に対し、このガイドの該当する節を示して答えます。
 
-カードをクリックすると、そのツールで新しい作品を作り始められます。保存済みの作品を開き直すには、**Projects**を使います。初回は、ギャラリー上部の案内帯に、始めるためのアクションが1つ表示されます。Lolly Demoを使う場合は**Start making**、独自のデザインシステムを設定する場合は**Make it yours**です。
+**自分らしくカスタマイズ** · 色を選ぶか、ファイルを読み込みます。プロジェクトへの招待から始めることもできます。
 
 ![例を切り替えるナビゲーションとNewアクションがあるギャラリーカード](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Assetsの**Swatches**パネルには、ブランドの色が表示されます�
 :::
 
 ブランドの書体は**Fonts**パネルに並び、それぞれに**download**があります。ダウンロードしてデバイスにインストールしたり、印刷会社に渡したりできます。
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### デザインアプリ
+
+**設定 → 接続済みサービス → デザインアプリ**
+
+デスクトップ版で対象のアプリを有効にすると、ブランドカラーを送れます。
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## グリッドを使いやすくする

@@ -1,6 +1,6 @@
 # Gawin ang una mong file
 
-Mag-download ng QR code para sa isang web address at mag-save ng kopyang puwede mong buksan at baguhin sa ibang pagkakataon. Hindi mo kailangan ng account o anumang paunang setup. Hindi mo kailangan ng account o setup.
+Mag-download ng QR code para sa isang web address at mag-save ng kopyang puwede mong buksan at baguhin sa ibang pagkakataon. Hindi mo kailangan ng account o anumang paunang setup.
 
 ::: note Bago ka magsimula
 Ihanda ang web address na bubuksan ng code, na nagsisimula sa `https://`.

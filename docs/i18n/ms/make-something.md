@@ -1,6 +1,6 @@
 # Buat fail pertama anda
 
-Muat turun kod QR untuk alamat web dan simpan salinan yang boleh anda buka dan ubah kemudian. Anda tidak memerlukan akaun atau menyediakan apa-apa terlebih dahulu. Anda tidak memerlukan akaun atau persediaan.
+Muat turun kod QR untuk alamat web dan simpan salinan yang boleh anda buka dan ubah kemudian. Anda tidak memerlukan akaun atau menyediakan apa-apa terlebih dahulu.
 
 ::: note Sebelum anda bermula
 Sediakan alamat web yang patut dibuka oleh kod itu, bermula dengan `https://`.

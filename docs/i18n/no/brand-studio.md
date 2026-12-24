@@ -37,6 +37,7 @@ Studioet er et sett med rom uten fast rekkefølge. Ingen rom er avhengige av et 
 | **Tokens** | Hjørner, avstand, skygger og alle andre navngitte verdier | `tokens` |
 | **Files** | Bilde-, lyd- og bevegelsesfilene merkevaren din beholder | `catalogue` |
 | **Sound** | Form lydidentitet, musikk for ulike bruksområder og forholdet til stemmen | `sound` |
+| **Writing** | Ord å bruke eller unngå, navn, setningslengde og eksempler på tone. | `voice` |
 | **Rules** | Reglene merkevaren din bruker, kontrollert på virkelige eksempler | `usage` |
 | **Skills** | Merkevarens skriftlige standarder for mennesker og agenter, til lesing og nedlasting | `skills` |
 
@@ -331,6 +332,10 @@ Et bruksområde er en situasjon lyden spilles i: **Explain**, **Demonstrate** og
 **Details** inneholder merkevarens karakter (hvordan lyden skal oppleves, hva som forblir likt og hva som skal unngås) og lyttevurderingen. **Record a listening review** lagrer vurdererens navn, datoen og notatene deres sammen med den lagrede versjonen av lyden. Enhver endring gjør lyden til et utkast igjen. En vurdering dekker den versjonen, ikke alle låter som lages fra lyden senere: lytt til hvert nytt stykke før det sendes ut.
 
 **Make a music project** åpner bruksområdet i musikkgeneratoren som et prosjekt som beholder bruksområdet, lydversjonen og de nøyaktige innstillingene. **New tune** der lager en ny komposisjon og beholder lyden. Hvis du endrer innstillingene, går **Put the sound back** tilbake til lyden, og **Keep as my own** fortsetter med en uavhengig låt. Før du velger, kan prosjektet ikke lagres eller lastes ned som laget fra lyden. Delingslenker inneholder bare musikkinnstillingene. Prosjektet og en lagret låt beholder også lydens notater, som holdes utenfor delingslenker og lydfilens offentlige autentisitetsopplysninger. Behold et gjengitt opptak når den nøyaktige lyden må bevares gjennom fremtidige versjoner av generatoren.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Ord å bruke eller unngå, navn, setningslengde og eksempler på tone.
 
 <!--i:eti-checklist-->
 ## Regler

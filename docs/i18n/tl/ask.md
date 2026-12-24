@@ -39,24 +39,31 @@ May nakatakdang pagkakasunod ang answer card:
 3. **More in the docs** - hanggang apat pang seksyong tumugma, bilang mga link.
 4. **Ang mga row sa loob ng app**, sa ilalim ng parehong mga heading ng grupo na ginagamit ng Search.
 
-Galing ang buong text sa markdown na katumbas na inilalathala ng bawat page ng dokumentasyon sa `/info/<slug>.md`. English lang ang mga katumbas na iyon. Sa ibang wika, at sa iilang page na hindi binuo mula sa markdown, ipinapakita ng sagot ang maikling sipi mula sa search index sa halip. Tumuturo pa rin ang sanggunian at ang **Open in docs** link sa page sa wika mo.
+**Buksan sa docs** · Buksan ang pinagmulan ng sagot at basahin ang gabay sa sidebar o sa window.
+
+**Sa pahinang ito** · **Mga Pahina** · **Bumalik** · **Isara ang dokumentasyon**
+
+<!--i:eti-pen-->
+## Baguhin ang nakabukas na dokumento
+
+Sumubok ng utos sa Ingles sa isang tool o sa Design. Puwede mong bawiin ang pagbabago.
+
+`make the heading blue` → **I-undo**
 
 <!--i:eti-map-pin-->
 ## Saan ito makikita
 
 Ang route ay `#/ask`. Wala itong tab at walang tile sa Utilities grid. Naaabot mo ang view mula sa search bar o sa address nito.
 
-- <!--i:search--> **Mula sa search.** Nagtatapos ang bawat result panel sa **Ask Lolly: *tanong mo*** na row, sa ilalim ng mga resulta ng ibang grupo. Binubuksan ng row ang `#/ask?q=…`, at isang beses na itinatanong ng view ang tanong pagdating. Dumarating ang mga salita sa maliliit na titik na walang bantas, kaya ayusin ang mga ito sa question field kung kailangan mo.
+- <!--i:search--> **Maghanap → Ask Lolly** · `#/ask`
 - <!--i:link--> **Mula sa link.** Binubuksan ng `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` ang view na naitanong na ang tanong na iyon. Itinatakda lang ng hash ang unang tanong. Sinasagot sa parehong lugar ang mga tanong na tina-type mo pagkatapos at hindi kailanman binabago ang address.
-
-Nakatago ang search bar sa view na ito dahil ang question field ang tumatanggap ng Enter. Ibinabalik ka ng back pill sa pinanggalingan mo.
 
 Nananatili ang mga sagot para sa session na ito: naroon pa rin ang mga ito kung umalis ka at bumalik, at inaalis ang mga ito kapag nag-reload. Walang isinusulat sa storage, kaya walang history na kailangang pamahalaan.
 
 <!--i:eti-download-->
 ## Offline
 
-Galing ang mga sagot sa dalawang static na file na inilalathala ng site ng dokumentasyon: ang search index sa bawat wika at ang markdown na katumbas ng page. Parehong kinukuha ayon sa pangalan, kaya gumagana ang Ask nang walang koneksyon kapag naka-cache na ang mga ito. Naka-cache ang mga gabay kapag binasa mo ang mga ito sa app. Kinukuha ng **Guides & docs** sa ilalim ng [Available offline](/info/dashboard.html#available-offline) ang buong site, kasama ang mga screenshot, sa isang download.
+Mula sa inilathalang pahina sa magagamit na wika ang sagot. Para magbasa offline, kailangang nasa cache ang search index, mga pahina at media.
 
 Kung wala ang mga file na ito, hindi lumalabas ang bahagi ng sagot mula sa dokumentasyon, at walang ipinapakitang error. Lumalabas pa rin ang mga row sa loob ng app, dahil tumutugma ang mga ito sa data na nasa device na.
 

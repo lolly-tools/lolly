@@ -24,6 +24,8 @@ Parehong tumatakbo sa device mo at nag-e-export sa parehong render path ng mga t
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Gumawa ng maraming bersyon ng isang design
 
 Buksan ang **Projects** view at pindutin ang **Batch** sa header nito. Nagsisimula ang grid sa isang row. Pumili ng template sa row na iyon, saka i-duplicate ang row o mag-paste ng data mula sa spreadsheet. Kapag binuksan mula sa loob ng folder, ibinabalik ka ng Batch sa folder na iyon.
@@ -44,6 +46,12 @@ Pumili ng mga row gamit ang mga checkbox nito, o mag-Shift-click sa checkbox par
 Mag-drag sa mga cell, mag-Shift-click sa cell o gumamit ng Shift+Arrow key para pumili ng parihaba. Kinokopya ng **Copy cells**, o Ctrl+C / Command+C, ang mga value para sa spreadsheet. Pinipili ng Ctrl+A / Command+A mula sa naka-focus na cell ang bawat nakikitang column sa bawat page; mula sa checkbox ng row, pinipili ng parehong shortcut ang bawat row. Pinapanatili ng pagpili ng mga cell ang tsek ng mga row na may tsek. I-double-click ang cell o pindutin ang Enter para i-edit ang text nito. Mag-paste ng parihaba mula sa clipboard, o mag-paste ng isang value para punan ang bawat napiling cell; pinapanatili ng mga blangkong cell at text na maraming linya ang mga posisyon nila.
 :::
 
+### Start from a recording
+
+Pumili ng mga bahagi ng audio o video na ni-record sa device mo.
+
+**More actions → Start from a recording**
+
 ### Mga colourway at theme sa bawat row
 
 Pinapanatili ng bawat row ang sarili nitong mga theme choice: light o dark, at colourway kapag mayroon ang design system. Ang row na binuksan mula sa Projects, folder o naka-save na batch ay nagre-render at nagpe-preview gamit ang mga pagpipiliang kasama noong na-save ang session nito. Pinapanatili ang mga ito ng print sheet, na-duplicate na row at napunang row.
@@ -57,6 +65,12 @@ Wala pang kontrol ang grid para baguhin ang mga pagpipilian ng row, kaya itakda 
 ### Wika para sa bawat row
 
 Ang tool na nagpi-print ng sarili nitong mga salita, tulad ng Certificate, ay puwedeng gumamit ng `language` column na may maikling language code tulad ng `de`, `ja` o `ar`. Ipi-print ng bawat row ang mga salita at petsa nito sa wikang iyon. Mula kanan pakaliwa ang layout ng mga Arabic at Urdu na row. Sumusunod sa wika ng app ang blangkong cell. Ang wikang wala pang salin sa Lolly ay nagpi-print sa English, kasama ang petsa, kaya hindi kailanman kalahati lang ang salin ng sertipiko.
+
+### Translate
+
+Lagyan ng tsek ang mga hilera at pumili ng mga wika. Suriin ang bawat kopya bago tanggapin.
+
+**Translate → Exceptions → Accept**
 
 ### Batch, o Render folder
 

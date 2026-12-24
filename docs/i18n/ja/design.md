@@ -34,6 +34,10 @@ Lolly Designは、テンプレートでは対応できないレイアウトを�
 
 ![InspectorのDocumentセクション: SelectionとCanvasのタブの下に、DimensionsとStyle & lookが並ぶ](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## スライドを文章で指定する
+
+キャンバスを右クリックして **New slide from layout** を選び、英文を入力します。Enter キーで最初の候補に自分の文章が入ります。
+
 <!--i:eti-crop-->
 ## リサイズ、拡大縮小、回転
 
@@ -167,6 +171,10 @@ PenやPencilで描いたパスも通常のボックスです。他と同じく�
 :::
 
 中央に配置した半透明の線は、キャンバスでもすべての書き出しでも、内側半分から塗りではなくページが透けて見えます。インポートしたPenpotファイルでは、各線の配置と辺ごとの幅が保持されます。Figmaファイルの`strokeAlign`と各辺の線の太さも引き継がれます。
+
+## グラデーション、縁取り、繰り返し
+
+文字にはインスペクターで **Gradient** または **Outline** を選びます。画像を繰り返すには **Image fit** で **Tile** を選びます。
 
 <!--i:eti-box-->
 ## デザイン内の3Dシーンとツール

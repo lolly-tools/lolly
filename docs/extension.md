@@ -22,8 +22,6 @@ Every control works without the extension: the target URL, the scroll depth, the
 <!--i:eti-download-->
 ## Install
 
-**From the Chrome Web Store:** coming soon. Once published, the extension installs in one click.
-
 **Load it yourself (developers).** The extension's source is in the repository at `shells/chrome-extension/`. The packaging step builds the production package from that folder. That package works with Lolly at `https://lolly.tools`, and at any [workspace address you add](#use-the-extension-with-your-own-lolly).
 
 1. Run `pnpm run pack:chrome-extension`. It builds the package into `dist/chrome-extension/`.

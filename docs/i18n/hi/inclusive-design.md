@@ -1,6 +1,6 @@
 # Lolly समावेशी डिज़ाइन नीति
 
-*आख़िरी अपडेट: 30 जुलाई 2026*
+*आख़िरी अपडेट: 10 नवंबर 2026*
 
 > **हमारा मूल भाव।** एक ओपन सोर्स समुदाय में हम सब शामिल हैं। जिस सॉफ़्टवेयर को कोई भी
 > पढ़, चला और बदल सकता है, वह उस खुलेपन का हक़दार तभी बनता है जब कोई भी उसे वाक़ई
@@ -22,10 +22,10 @@ Lolly एक क्रिएटिव टूल है: लोग यहाँ �
 
 ## एक्सेसिबिलिटी
 
-![The Accessibility card on the profile page: four plain switches - Reduce motion, Hide colourful previews, High contrast and Large text - each with a help tip](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Da11y-section&width=430&height=900&dpi=192&waitMs=2000&scrollDepth=1300&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--a11y&dark=1&filename=incl-a11y-card)
+![The Accessibility card in Settings: four plain switches - Reduce motion, Hide colourful previews, High contrast and Large text - each with a help tip](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Da11y-section&width=430&height=900&dpi=192&waitMs=2000&scrollDepth=1300&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--a11y&dark=1&filename=incl-a11y-card)
 
 प्लेटफ़ॉर्म के अपने संकेतों (सिस्टम डार्क मोड, OS की रिड्यूस्ड-मोशन प्राथमिकता) का पालन
-करने के अलावा, Lolly आपकी प्रोफ़ाइल पर स्पष्ट, अपनी मर्ज़ी से चालू की जाने वाली
+करने के अलावा, Lolly [सेटिंग्स में एक्सेसिबिलिटी](/#/settings?focus=a11y-section) के तहत स्पष्ट, अपनी मर्ज़ी से चालू की जाने वाली
 एक्सेसिबिलिटी प्राथमिकताएँ भी देता है:
 
 - <!--i:pause--> **मोशन कम करें** ऐप में ट्रांज़िशन, स्लाइड और एनिमेटेड सजावट बंद कर देता
@@ -44,7 +44,7 @@ Lolly एक क्रिएटिव टूल है: लोग यहाँ �
 
 प्राथमिकताओं के साथ-साथ: कंट्रोल्स के पास एक्सेसिबल नाम और प्रेस्ड स्टेट होते हैं, बदलावों
 की घोषणा स्क्रीन रीडर्स को की जाती है, ओवरले Escape से बंद होते हैं, कीबोर्ड फ़ोकस दिखाई
-देता है और हाई कॉन्ट्रास्ट में और मज़बूत हो जाता है, और इनमें से हर स्विच प्रोफ़ाइल पेज पर
+देता है और हाई कॉन्ट्रास्ट में और मज़बूत हो जाता है, और इनमें से हर स्विच सेटिंग्स में
 एक सादा, हमेशा दिखने वाला कार्ड है, जिसे वह इंसान भी ढूँढ सकता है जो पेज को मुश्किल से ही
 पढ़ पा रहा हो, और वही वह घड़ी है जब इसका सबसे ज़्यादा महत्व है।
 
@@ -103,6 +103,10 @@ Lolly एक क्रिएटिव टूल है: लोग यहाँ �
 - <!--i:people--> कॉपी में ऐसे मुहावरों और संस्कृति-विशेष संदर्भों से परहेज़ किया जाता है
   जो अनुवाद में ठीक नहीं बैठते, और अनुवादकों को साफ़, अकेली स्ट्रिंग्स मिलती हैं, न कि ऐसे
   वाक्य जिनमें मार्कअप के टुकड़े जड़े हों।
+
+## Lolly चलाने के लिए क्या चाहिए
+
+वेब ऐप के लिए HTTPS और ऐसा ब्राउज़र चाहिए जो WebGPU अडैप्टर और डिवाइस बना सके।
 
 ## नैतिक प्रतिबद्धताएँ
 

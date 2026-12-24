@@ -24,6 +24,8 @@ Ambos se ejecutan en tu dispositivo y exportan por el mismo camino de renderizad
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Crea muchas versiones de un diseño
 
 Abre la vista **Projects** y pulsa **Batch** en su encabezado. La cuadrícula empieza con una fila. Elige una plantilla en esa fila y luego duplica la fila o pega datos desde una hoja de cálculo. Si lo abres desde una carpeta, Batch te devuelve a esa carpeta.
@@ -44,6 +46,12 @@ Selecciona filas con sus casillas, o haz clic en una casilla con Shift para sele
 Arrastra sobre las celdas, haz clic en una celda con Shift o usa Shift+teclas de flecha para seleccionar un rectángulo. **Copy cells**, o Ctrl+C / Command+C, copia los valores para una hoja de cálculo. Ctrl+A / Command+A desde una celda con el foco selecciona todas las columnas visibles de todas las páginas; desde la casilla de una fila, el mismo atajo selecciona todas las filas. Seleccionar celdas mantiene marcadas las filas marcadas. Haz doble clic en una celda o pulsa Enter para editar su texto. Pega un rectángulo desde el portapapeles, o pega un valor para rellenar todas las celdas seleccionadas; las celdas vacías y el texto de varias líneas conservan sus posiciones.
 :::
 
+### Start from a recording
+
+Elige fragmentos de una grabación de audio o vídeo en tu dispositivo.
+
+**More actions → Start from a recording**
+
 ### Colourways y temas por fila
 
 Cada fila conserva sus propias opciones de tema: claro u oscuro, y una colourway cuando el design system las tiene. Una fila abierta desde Projects, una carpeta o un lote guardado se renderiza y se muestra en la vista previa con las opciones con las que se guardó su sesión. La hoja de impresión, una fila duplicada y una fila rellenada las conservan.
@@ -57,6 +65,12 @@ La cuadrícula aún no tiene un control para cambiar las opciones de una fila, a
 ### Un idioma para cada fila
 
 Una herramienta que imprime su propio texto, como Certificate, puede aceptar una columna `language` con un código corto de idioma como `de`, `ja` o `ar`. Cada fila imprime entonces su texto y su fecha en ese idioma. Las filas en árabe y urdu se disponen de derecha a izquierda. Una celda vacía sigue el idioma de la aplicación. Un idioma para el que Lolly aún no tiene traducción imprime en inglés, incluida la fecha, así que un certificado nunca queda a medio traducir.
+
+### Translate
+
+Marca las filas y elige los idiomas. Revisa cada copia antes de aceptarla.
+
+**Translate → Exceptions → Accept**
 
 ### Batch o Render folder
 

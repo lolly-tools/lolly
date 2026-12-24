@@ -22,11 +22,11 @@ Pilih laluan yang sepadan dengan apa yang anda miliki:
 - <!--i:upload--> **Fail token.** **Add from…**, di bahagian atas Lolly Design System Setup, menerima fail token DTCG, Tokens Studio atau Penpot, SVG atau pek `LollyBrand`. Palet diisi daripada fail. Semasa sistem reka bentuk masih kosong, **Start from a reference** pada Board membuka pemilih yang sama.
 - <!--i:pentool--> **Reka bentuk siap.** Dalam Lolly Design, pilih **Import a design** dan lepaskan fail Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint atau SVG ([setiap format](/info/design-import.html#what-comes-in-from-each-app)). Lihat [Bawa masuk apa yang sudah anda miliki](#bring-in-what-you-already-have) di bawah.
 
-Kali pertama anda membuka galeri, ucapan alu-aluan di bahagian atas menawarkan satu langkah seterusnya. Pada lolly.tools, **Start making** membuka Lolly Design pada poster Launch. Pada pemasangan baharu, **Make it yours** membuka Lolly Design System Setup. Di bawah butang itu, **Bring a file** membuka pemilih fail untuk reka bentuk, dan pilihan yang satu lagi daripada dua pilihan itu ditunjukkan sebagai pautan. Mana-mana tindakan ini, atau butang tutup, menyembunyikan ucapan alu-aluan itu untuk selamanya.
+**Jadikan ia milik anda** · Pilih warna atau import fail. Anda juga boleh bermula dengan jemputan projek.
 
 ![Ruang Colours Lolly Design System Setup pada sistem reka bentuk baharu: satu cip langsung, satu medan dan keseluruhan keputusan pertama](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Lapan ruang, yang digunakan dalam apa-apa susunan, mengembangkan lagi sistem reka bentuk: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** dan **Skills**. Setiap pratonton dalam apl dikemas kini semasa anda menaip. [Lolly Design System Setup](/info/brand-studio.html) meliputi setiap ruang.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Fon disimpan pada peranti anda. Google Font yang anda pilih disimpan sebagai aset jenama, jadi tipografi anda berfungsi luar talian dan tiada apa-apa diambil apabila alat melukis.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Dek.** Lepaskan PowerPoint `.pptx` pada Lolly untuk menyimpan slaidnya sebagai aset. Tulis dek baharu daripada Markdown dalam **Lolly Markdown Slides**. [Jenamakan semula dek](/info/rebrand.html) memindahkan dek kepada sistem reka bentuk anda.
 
 **Data.** Tampal atau lepaskan jadual CSV atau JSON untuk mengisi medan berulang sesuatu alat. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) menghasilkan satu fail siap bagi setiap baris.
+
+### Buka fail daripada pautan
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### Daripada karya sekali guna kepada templat
 

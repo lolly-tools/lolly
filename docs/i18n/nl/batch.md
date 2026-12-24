@@ -24,6 +24,8 @@ Beide draaien op je apparaat en exporteren via hetzelfde renderpad als de tools.
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Veel versies van één ontwerp maken
 
 Open de weergave **Projects** en druk op **Batch** in de kop. Het raster begint met één rij. Kies een sjabloon in die rij en dupliceer de rij of plak gegevens uit een spreadsheet. Als je Batch vanuit een map opent, brengt het je terug naar die map.
@@ -44,6 +46,12 @@ Selecteer rijen met hun selectievakjes of klik met Shift op een selectievakje vo
 Sleep over cellen, klik met Shift op een cel of gebruik Shift+pijltjestoetsen om een rechthoek te selecteren. **Copy cells**, of Ctrl+C / Command+C, kopieert de waarden voor een spreadsheet. Ctrl+A / Command+A vanuit een cel met focus selecteert elke zichtbare kolom op elke pagina; vanuit een selectievakje van een rij selecteert dezelfde sneltoets elke rij. Cellen selecteren laat aangevinkte rijen aangevinkt. Dubbelklik op een cel of druk op Enter om de tekst te bewerken. Plak een rechthoek vanaf het klembord of plak één waarde om elke geselecteerde cel te vullen; lege cellen en tekst met meerdere regels behouden hun posities.
 :::
 
+### Start from a recording
+
+Kies fragmenten uit een audio- of video-opname op je apparaat.
+
+**More actions → Start from a recording**
+
 ### Colourways en thema's per rij
 
 Elke rij houdt zijn eigen themakeuzes: licht of donker en een colourway wanneer het design system die heeft. Een rij die vanuit Projects, een map of een opgeslagen batch is geopend, rendert en toont een voorbeeld met de keuzes waarmee de sessie is opgeslagen. Het afdrukblad, een gedupliceerde rij en een gevulde rij behouden ze.
@@ -57,6 +65,12 @@ Het raster heeft nog geen bediening om de keuzes van een rij te wijzigen, dus st
 ### Een taal voor elke rij
 
 Een tool die zijn eigen tekst afdrukt, zoals Certificate, kan een kolom `language` gebruiken met een korte taalcode zoals `de`, `ja` of `ar`. Elke rij drukt de tekst en datum dan in die taal af. Arabische en Urdu-rijen worden van rechts naar links opgemaakt. Een lege cel volgt de taal van de app. Een taal waarvoor Lolly nog geen vertaling heeft, wordt in het Engels afgedrukt, inclusief de datum, zodat een certificaat nooit half vertaald is.
+
+### Translate
+
+Vink de rijen aan en kies de talen. Controleer elke kopie voordat je die accepteert.
+
+**Translate → Exceptions → Accept**
 
 ### Batch of Render folder
 

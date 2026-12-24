@@ -43,6 +43,18 @@ test('the stated PNG settings are sharp\'s own defaults, so stating them changed
   assert.deepEqual(await sharp!(data, raw).png(PNG_ENCODE).toBuffer(), await sharp!(data, raw).png().toBuffer());
 });
 
+test('compact docs cards keep the marked pixels and any transparency before signing', { skip }, async () => {
+  const png = await card(0);
+  const original = await stampBitmap(png, 'png', meta);
+  const compact = await stampBitmap(png, 'png', meta, { omitOpaqueAlpha: true });
+  assert.equal((await sharp!(compact).metadata()).channels, 3);
+  assert.ok(chunkTypes(compact).includes('caBX'));
+  const translucent = await sharp!(png).removeAlpha().ensureAlpha(0.5).png().toBuffer();
+  const withAlpha = await stampBitmap(translucent, 'png', meta, { omitOpaqueAlpha: true });
+  assert.equal((await sharp!(withAlpha).metadata()).channels, 4);
+  assert.deepEqual(await sharp!(compact).ensureAlpha().raw().toBuffer(), await sharp!(original).raw().toBuffer());
+});
+
 test('a stamp alone is not reproducible: the credential differs while everything else matches', { skip }, async () => {
   const png = await card(0);
   const [one, two] = [await stampBitmap(png, 'png', meta), await stampBitmap(png, 'png', meta)];

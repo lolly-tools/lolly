@@ -24,7 +24,7 @@ Phía trên màn hình chính có bốn thẻ: **Tools**, **Utilities**, **Asset
 
 Thanh ở dưới chứa **Open**, **Settings**, ô tìm kiếm, lối tắt **Verify** đến Lolly Verify và **Docs** để mở các hướng dẫn này. Thanh xuất hiện trong Tools, Utilities, Assets, Projects, Settings và hướng dẫn trong ứng dụng, rồi ẩn khi mở công cụ. [Lolly Search](/info/search.html) tìm công cụ, công việc đã lưu, tài nguyên và cài đặt của bạn từ ô đó. [Ask Lolly](/info/ask.html) trả lời câu hỏi bạn gõ bằng phần phù hợp trong các hướng dẫn này.
 
-Nhấp một thẻ để bắt đầu công việc mới bằng công cụ đó. Mở lại công việc đã lưu từ **Projects**. Ở lần truy cập đầu tiên, dải chào mừng phía trên thư viện công cụ đưa ra một hành động để bắt đầu: **Start making** khi dùng Lolly Demo hoặc **Make it yours** để thiết lập hệ thống thiết kế riêng.
+**Biến thành của riêng bạn** · Chọn một màu hoặc nhập tệp. Bạn cũng có thể bắt đầu từ lời mời tham gia dự án.
 
 ![Thẻ trong thư viện công cụ với điều hướng qua các ví dụ và hành động New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Chi tiết của một màu phủ màu đó lên bản xem trước và mở cá
 :::
 
 Bảng **Fonts** liệt kê các phông chữ thương hiệu của bạn, mỗi phông có **download** để cài trên máy hoặc gửi cho nhà in.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Ứng dụng thiết kế
+
+**Cài đặt → Dịch vụ đã kết nối → Ứng dụng thiết kế**
+
+Trong ứng dụng máy tính, bật chương trình để gửi màu thương hiệu cho chương trình đó.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Tùy chỉnh lưới theo ý bạn

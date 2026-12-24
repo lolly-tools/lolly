@@ -24,6 +24,8 @@ Entrambi vengono eseguiti sul tuo dispositivo ed esportano attraverso lo stesso 
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Crea molte versioni di un design
 
 Apri la vista **Projects** e premi **Batch** nella sua intestazione. La griglia parte con una riga. Scegli un template in quella riga, poi duplicala o incolla dati da un foglio di calcolo. Se aperto dall'interno di una cartella, Batch ti riporta a quella cartella.
@@ -44,6 +46,12 @@ Seleziona le righe con le loro caselle di spunta, oppure fai clic su una casella
 Trascina sulle celle, fai clic su una cella tenendo premuto Shift o usa Shift+tasti freccia per selezionare un rettangolo. **Copy cells**, o Ctrl+C / Command+C, copia i valori per un foglio di calcolo. Ctrl+A / Command+A da una cella con il focus seleziona ogni colonna visibile su ogni pagina; da una casella di spunta di riga, la stessa scorciatoia seleziona ogni riga. Selezionare celle lascia selezionate le righe già spuntate. Fai doppio clic su una cella o premi Enter per modificarne il testo. Incolla un rettangolo dagli appunti, oppure incolla un solo valore per riempire ogni cella selezionata; le celle vuote e il testo su più righe mantengono le loro posizioni.
 :::
 
+### Start from a recording
+
+Scegli gli estratti da una registrazione audio o video sul tuo dispositivo.
+
+**More actions → Start from a recording**
+
 ### Colourway e temi per riga
 
 Ogni riga mantiene le proprie scelte di tema: chiaro o scuro e una colourway quando il design system ne offre. Una riga aperta da Projects, da una cartella o da un batch salvato viene renderizzata e mostrata in anteprima con le scelte con cui è stata salvata la sessione. Il foglio di stampa, una riga duplicata e una riga riempita le mantengono.
@@ -57,6 +65,12 @@ La griglia non ha ancora un controllo per cambiare le scelte di una riga, quindi
 ### Una lingua per ogni riga
 
 Uno strumento che stampa il proprio testo, come Certificate, può accettare una colonna `language` con un codice lingua breve come `de`, `ja` o `ar`. Ogni riga stampa quindi il testo e la data in quella lingua. Le righe in arabo e urdu sono disposte da destra a sinistra. Una cella vuota segue la lingua dell'app. Una lingua per cui Lolly non ha ancora una traduzione viene stampata in inglese, data inclusa, così un certificato non è mai tradotto a metà.
+
+### Translate
+
+Spunta le righe e scegli le lingue. Controlla ogni copia prima di accettarla.
+
+**Translate → Exceptions → Accept**
 
 ### Batch o Render folder
 
