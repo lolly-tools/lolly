@@ -91,7 +91,8 @@ pub enum Mode {
 fn is_sidecar_verb(value: &str) -> bool {
     matches!(
         value,
-        "start"
+        "demo"
+            | "start"
             | "intent"
             | "kit"
             | "unpack"
@@ -626,7 +627,7 @@ mod tests {
     fn every_reserved_cli_verb_has_a_home() {
         let answered_here = ["run", "help", "version"];
         let reserved = [
-            "start", "system", "unpack", "list", "describe", "run", "compile", "schema", "inspect", "diff",
+            "demo", "start", "system", "unpack", "list", "describe", "run", "compile", "schema", "inspect", "diff",
             "measure", "optimize", "package", "assets", "batch", "smoke", "validate", "preflight",
             "install-browser", "completion", "help", "version", "models", "speak", "transcribe", "moments",
             "mix", "upscale", "matte", "ocr", "detect-ai", "reword", "depth", "icons", "pack",

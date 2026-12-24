@@ -11845,5 +11845,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "다중 편집은 저장된 세션 {min}–{max}개에서 작동합니다(현재 {count}개). 프로젝트에서 세션을 선택(Cmd/Ctrl-클릭)한 뒤 “함께 편집”을 선택하세요.",
   "Additional options": "추가 옵션",
   "Turned off in Additional options: {names}": "추가 옵션에서 꺼져 있어요: {names}",
-  "your additional options": "내 추가 옵션"
+  "your additional options": "내 추가 옵션",
+  "Only in this tab": "이 탭에서만",
+  "Use {name} in this tab": "이 탭에서 {name} 사용",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "이 디자인 시스템은 Lolly Work 인스턴스에서 제공되므로 모든 탭에서만 사용할 수 있습니다."
 }
