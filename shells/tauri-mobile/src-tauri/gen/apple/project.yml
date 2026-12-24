@@ -65,7 +65,7 @@ targets:
         NSCameraUsageDescription: "Lolly uses the camera for its photo, filter and recording tools. Everything stays on your device."
         NSMicrophoneUsageDescription: "Lolly uses the microphone for its voice and video recording tools. Everything stays on your device."
         NSSpeechRecognitionUsageDescription: "Lolly uses on-device speech recognition for captions and voice tools when you grant permission. Audio never leaves your device."
-        NSPhotoLibraryAddUsageDescription: "Lolly saves finished exports to your photo library only when you choose to."
+        NSPhotoLibraryAddUsageDescription: "Lolly adds the pictures and videos you export to your photo library. It cannot see what is already there."
         # Nearby discovery and direct peer collaboration over the local Wi-Fi network
         # trigger the iOS 14+ Local Network permission prompt when the person opts in.
         NSLocalNetworkUsageDescription: "Lolly uses your local network only when you choose to discover and collaborate directly with a nearby Lolly device on the same Wi-Fi network."
