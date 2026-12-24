@@ -120050,22 +120050,22 @@ function parseToUnicode(cmap) {
   const rangeArray = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*\[([\s\S]*?)\]/g;
   while (mb2 = rangeBlock.exec(cmap)) {
     const body = mb2[1];
-    let rm8;
+    let rm9;
     rangeArray.lastIndex = 0;
     const arrSpans = [];
-    while (rm8 = rangeArray.exec(body)) {
-      const lo = parseInt(rm8[1], 16), hi = parseInt(rm8[2], 16);
-      arrSpans.push([rm8.index, rm8.index + rm8[0].length]);
-      const dsts = rm8[3].match(/<([0-9A-Fa-f]+)>/g) || [];
+    while (rm9 = rangeArray.exec(body)) {
+      const lo = parseInt(rm9[1], 16), hi = parseInt(rm9[2], 16);
+      arrSpans.push([rm9.index, rm9.index + rm9[0].length]);
+      const dsts = rm9[3].match(/<([0-9A-Fa-f]+)>/g) || [];
       for (let k = 0; k <= hi - lo && k < dsts.length; k++) {
         map.set(lo + k, hexToUtf16(dsts[k].replace(/[<>]/g, "")));
       }
     }
     rangeSingle.lastIndex = 0;
-    while (rm8 = rangeSingle.exec(body)) {
-      if (arrSpans.some(([a, b]) => rm8.index >= a && rm8.index < b)) continue;
-      const lo = parseInt(rm8[1], 16), hi = parseInt(rm8[2], 16);
-      const baseHex = rm8[3];
+    while (rm9 = rangeSingle.exec(body)) {
+      if (arrSpans.some(([a, b]) => rm9.index >= a && rm9.index < b)) continue;
+      const lo = parseInt(rm9[1], 16), hi = parseInt(rm9[2], 16);
+      const baseHex = rm9[3];
       const base = parseInt(baseHex, 16);
       const span2 = Math.min(hi - lo, PDF_MAP_MAX_BF_RANGE - 1);
       for (let k = 0; k <= span2; k++) {
@@ -185121,7 +185121,7 @@ var init_font_metadata = __esm({
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync as existsSync6 } from "node:fs";
 import { basename as basename2, join as join6 } from "node:path";
-import { mkdir, readFile as readFile4, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile as readFile4, rename, writeFile, rm } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 function safeRegistry(value2) {
   if (!value2 || typeof value2 !== "object") return emptyRegistry();
@@ -199374,7 +199374,7 @@ var init_pdf_active_content = __esm({
 });
 
 // packages/node-shell/src/rebrand-project-store.ts
-import { mkdir as mkdir2, readFile as readFile8, readdir, rename as rename2, rm, stat, writeFile as writeFile2 } from "node:fs/promises";
+import { mkdir as mkdir2, readFile as readFile8, readdir, rename as rename2, rm as rm2, stat, writeFile as writeFile2 } from "node:fs/promises";
 import { randomUUID as randomUUID2 } from "node:crypto";
 import { dirname as dirname5, join as join14 } from "node:path";
 async function writeAtomic(fs, path, data) {
@@ -199404,7 +199404,7 @@ var init_rebrand_project_store = __esm({
       writeFile: (path, data) => writeFile2(path, data),
       rename: (from, to) => rename2(from, to),
       readdir: (path) => readdir(path),
-      rm: (path, opts) => rm(path, opts),
+      rm: (path, opts) => rm2(path, opts),
       exists: async (path) => {
         try {
           await stat(path);
@@ -209392,7 +209392,7 @@ __export(motion_inspect_exports, {
 });
 import { execFile } from "node:child_process";
 import { promisify as promisify2 } from "node:util";
-import { mkdtemp, writeFile as writeFile4, rm as rm3 } from "node:fs/promises";
+import { mkdtemp, writeFile as writeFile4, rm as rm4 } from "node:fs/promises";
 import { tmpdir as tmpdir2 } from "node:os";
 import { join as join34 } from "node:path";
 function videoFrameRate(video, formatName) {
@@ -209466,7 +209466,7 @@ async function inspectMotionBytes(bytes2, target2 = {}, binaries = { probe: "ffp
     }
     return motionReport(facts2, target2, checks);
   } finally {
-    await rm3(directory, { recursive: true, force: true });
+    await rm4(directory, { recursive: true, force: true });
   }
 }
 var run2, rate, measurement, ASHOWINFO_FRAME, FRAME_LOG_ARGS, afterInputSummary;
@@ -209499,7 +209499,7 @@ var init_motion_inspect = __esm({
 // packages/node-shell/src/production-motion.ts
 import { execFile as execFile2 } from "node:child_process";
 import { promisify as promisify3 } from "node:util";
-import { mkdtemp as mkdtemp2, writeFile as writeFile5, rm as rm4 } from "node:fs/promises";
+import { mkdtemp as mkdtemp2, writeFile as writeFile5, rm as rm5 } from "node:fs/promises";
 import { tmpdir as tmpdir3 } from "node:os";
 import { join as join35 } from "node:path";
 async function collectProductionMotion(bytes2, contract3, signal, binaries = { probe: "ffprobe", decode: "ffmpeg" }) {
@@ -209626,7 +209626,7 @@ async function collectProductionMotion(bytes2, contract3, signal, binaries = { p
     facts2.limitations.push(unavailable ? "motion-decoder-unavailable-or-budget" : "motion-readback-failed");
     return facts2;
   } finally {
-    await rm4(directory, { recursive: true, force: true });
+    await rm5(directory, { recursive: true, force: true });
   }
 }
 var run3, rate2;
@@ -209644,7 +209644,7 @@ var init_production_motion = __esm({
 
 // packages/node-shell/src/production-pdf.ts
 import { execFile as execFile3 } from "node:child_process";
-import { mkdtemp as mkdtemp3, readFile as readFile28, rm as rm5, writeFile as writeFile6 } from "node:fs/promises";
+import { mkdtemp as mkdtemp3, readFile as readFile28, rm as rm6, writeFile as writeFile6 } from "node:fs/promises";
 import { tmpdir as tmpdir4 } from "node:os";
 import { join as join36 } from "node:path";
 import { promisify as promisify4 } from "node:util";
@@ -209695,7 +209695,7 @@ async function collectProductionPdf(bytes2, contract3, signal) {
     facts2.limitations.push("poppler-unavailable-or-readback-failed");
     return facts2;
   } finally {
-    await rm5(dir, { recursive: true, force: true });
+    await rm6(dir, { recursive: true, force: true });
   }
 }
 var exec;
@@ -219341,7 +219341,7 @@ init_state_dir();
 init_fs_token();
 init_session_record();
 init_session_preview();
-import { mkdir as mkdir3, readdir as readdir4, readFile as readFile19, rm as rm2, writeFile as writeFile3, rename as rename3, stat as stat3 } from "node:fs/promises";
+import { mkdir as mkdir3, readdir as readdir4, readFile as readFile19, rm as rm3, writeFile as writeFile3, rename as rename3, stat as stat3 } from "node:fs/promises";
 import { join as join25 } from "node:path";
 import { randomUUID as randomUUID4 } from "node:crypto";
 var SESSION_SUBDIR = "saved-state";
@@ -219385,7 +219385,7 @@ async function writeLink(stateDir2, slot, data, ref2) {
       await writeFile3(temp, text15, { mode: 384, flag: "wx" });
       await rename3(temp, path);
     } finally {
-      await rm2(temp, { force: true });
+      await rm3(temp, { force: true });
     }
   } catch {
   }
@@ -219453,14 +219453,14 @@ async function writeSessionRecord(stateDir2, write) {
     }
     await rename3(temp, path);
   } finally {
-    await rm2(temp, { force: true });
+    await rm3(temp, { force: true });
   }
   if (record70.preview) await writeLink(stateDir2, record70.slot, record70.data, record70.preview);
   return record70;
 }
 async function deleteSessionRecord(stateDir2, slot) {
   try {
-    await rm2(sessionFilePath(stateDir2, slot));
+    await rm3(sessionFilePath(stateDir2, slot));
     return true;
   } catch {
     return false;
@@ -233893,7 +233893,7 @@ var campaign_bom_v1_schema_default = {
 init_file_v1();
 init_delivery_v1();
 import { createHash as createHash17, createHmac, randomUUID as randomUUID6 } from "node:crypto";
-import { mkdtemp as mkdtemp4, readFile as readFile35, writeFile as writeFile7, unlink, rm as rm6 } from "node:fs/promises";
+import { mkdtemp as mkdtemp4, readFile as readFile35, writeFile as writeFile7, unlink, rm as rm7 } from "node:fs/promises";
 import { tmpdir as tmpdir5 } from "node:os";
 import { join as join39 } from "node:path";
 var RESULT_LINK_THRESHOLD = 1024 * 1024;
@@ -234002,7 +234002,7 @@ var ResultFiles = class {
   async close() {
     this.closed = true;
     clearInterval(this.expiryTimer);
-    if (this.directory) await rm6(await this.directory, { recursive: true, force: true });
+    if (this.directory) await rm7(await this.directory, { recursive: true, force: true });
     this.entries.clear();
   }
 };
@@ -236609,7 +236609,7 @@ async function readResource(uri) {
 }
 
 // services/mcp/src/file-resources.ts
-import { mkdtemp as mkdtemp5, writeFile as writeFile8, unlink as unlink2, rm as rm7 } from "node:fs/promises";
+import { mkdtemp as mkdtemp5, writeFile as writeFile8, unlink as unlink2, rm as rm8 } from "node:fs/promises";
 import { tmpdir as tmpdir6 } from "node:os";
 import { join as join41 } from "node:path";
 import { randomUUID as randomUUID7 } from "node:crypto";
@@ -236846,7 +236846,7 @@ var PrivateFileResources = class {
   reservations = /* @__PURE__ */ new Map();
   pending = 0;
   async close() {
-    if (this.directory) await rm7(await this.directory, { recursive: true, force: true });
+    if (this.directory) await rm8(await this.directory, { recursive: true, force: true });
     this.entries.clear();
     this.reservations.clear();
   }
