@@ -179,10 +179,9 @@ export const BOM_TOOL_DEF = {
   title: 'Run campaign bill of materials',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   description:
-    'Plan, export a schedule calendar for, or execute a multi-step Campaign Bill of Materials (`lolly/campaign-bom-v1`). ' +
-    'Mode `preview` (default) expands the variant matrix across optional `rows` or a remote `dataSource` (`google-sheets` or `airtable`), computes `snapshotDiff` against `previousSnapshot`, deduplicates upstream ingredient steps, and checks schedule/rights windows without rendering. ' +
-    'Mode `ics` emits an RFC-5545 calendar feed for scheduled deliverables. ' +
-    'Mode `run` renders upstream ingredients in topological order, wires them into downstream deliverables, and returns each deliverable alongside its validated `ReleasePacketV1` sidecar.',
+    'Execute, dry-run preview, or export an RFC-5545 schedule for a multi-step Campaign Bill of Materials (lolly/campaign-bom-v1). ' +
+    'Preview expands the variant matrix, checks schedule/rights windows and computes snapshot diffs; run renders upstream ingredients into downstream deliverables with ReleasePacketV1 sidecars and optional remote sheet/Airtable read or writeback. ' +
+    'Do not use to render a single standalone asset (use lolly_render instead) or to package one Design document as .lolly (use lolly_package).',
   inputSchema: {
     type: 'object',
     properties: {

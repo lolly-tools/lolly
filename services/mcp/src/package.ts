@@ -130,12 +130,9 @@ export function packageToolDef(p: PackageSchemaParts) {
     title: 'Package .lolly document',
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      'Package a Design document as a .lolly file the Lolly app reopens as the same document, with its pictures and its name. ' +
-      'Give document (a boxes array, {boxes} or {values: {boxes}}; authoring keys such as $in, $style and $stack are expanded first) or toolId "design" with inputs. ' +
-      'assets carries a picture for every layer whose image is its key (a placeholder such as photo:title, or user/media/<sha256>); source is the deck whose pictures resolve user/media refs and photo:<sha12> keys (as lolly_compose suggests them). ' +
-      'Every other picture must be a catalog id of this server\'s profile; anything unresolved is refused unless allowMissingMedia. ' +
-      'Returns the .lolly as a resource and a report of what was carried and read back. ' +
-      'A compiled document of another tool, as lolly_compile returns it, is packaged as before and answers {legacy: true, manifest}.',
+      'Package a Design document (or compiled tool document) as a reopenable .lolly archive with embedded media and a read-back report. ' +
+      'Expands Design authoring keys, resolves catalog ids and supplied assets/source deck media, and refuses unresolved pictures unless overridden; other compiled tools return legacy: true. ' +
+      'Do not use to package a custom tool bundle (use lolly_make_tool instead), to audit a document without building an archive (use lolly_check), or to export PNG/SVG/PDF (use lolly_render).',
     inputSchema: {
       type: 'object',
       properties: {

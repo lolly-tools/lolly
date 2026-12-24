@@ -104,11 +104,9 @@ export const MEASURE_TEXT_TOOL_DEF = {
   title: 'Measure Design text',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    'Measure a plain Design text layer before drawing it: the line breaks with each line\'s width and a nearEdge flag, the line box, ' +
-    'height and the scrollHeight the canvas reports, and with a height whether the box clips the text (the mounted audit\'s rule). ' +
-    'Pass text and width (plus any row fields, or a style id), or a document to measure every plain text layer. ' +
-    'HarfBuzz with the faces the canvas loads and a CSS pre-wrap breaker; the same measure as `lolly measure --text --json`. ' +
-    'Widen a box a few px where a line is nearEdge rather than trust a sub-pixel fit.',
+    'Measure plain Design text wrapping, line widths, near-edge flags, scrollHeight and clip risk before layout using HarfBuzz and CSS pre-wrap breaking. ' +
+    'Widen a box by a few px when a line is flagged nearEdge. ' +
+    'Do not use for whole-document physical dimensions or asset byte budgets (use lolly_measure instead), or for rendered pixel clipping and contrast checks (use lolly_check).',
   inputSchema: { type: 'object', properties: ARGS, additionalProperties: false },
   outputSchema: MEASURE_TEXT_OUTPUT_SCHEMA,
 };
