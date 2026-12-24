@@ -575,7 +575,7 @@ export async function exportToFile(
   // Node re-stamp in write(). This also carries any bleed/marks/imprint/pressProfile the
   // shared RenderDims holds through exportUrl.
   const webDims = { ...dims, c2pa: dims.c2paDays ? true : dims.c2paOff ? false : undefined, c2paDays: dims.c2paDays };
-  // The runtime drew in the active terminal design system, which an address cannot carry.
+  // The runtime drew in the active terminal design system, which an address does not name.
   const { readActiveDesignSystemTokens } = await import('@lolly-tools/node-shell/design-systems');
   const designSystem = await readActiveDesignSystemTokens().catch(() => null);
   const designSystemSummary = designSystem ? (await runtimeHosts.get(runtime)?.tokens?.snapshot?.().catch(() => null))?.system ?? null : null;

@@ -722,7 +722,7 @@ function readActiveSelection(doc: unknown): { activeThemes?: string[]; activeSet
  */
 export const AUTOMATION_DESIGN_SYSTEM_GLOBAL = '__lollyAutomationDesignSystem';
 
-/** Which system that document is (its id, name and source), set beside it. */
+/** Which system that document is (its id, name and source). */
 export const AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL = '__lollyAutomationDesignSystemName';
 
 /** Take the automation document's name off the global, once; null when it has none. */
@@ -968,7 +968,7 @@ export function createTokensAPI(host: TokensHost): WebTokensAPI {
 
   /** The active design system summary, shared by `active()` and `snapshot()`. */
   async function activeSummary(): Promise<DesignSystemSummary | null> {
-    // A driver's document is not the profile's system, so a file never records it as that.
+    // A driver's document is not the profile's system, so a file never records that name.
     if (automationDoc) return automationSummary;
     const reg = host.designSystems;
     if (reg) {

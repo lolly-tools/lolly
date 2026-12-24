@@ -358,10 +358,10 @@ export interface RenderDims extends ProductionBrowserOptions {
   /**
    * A DTCG token document the page renders in instead of its content profile's
    * (seedPageDesignSystem): the active terminal system the caller resolved. A tool's
-   * address cannot carry one, so without this the page draws in the profile's brand.
+   * address has no room for one, so without this the page draws in the profile's brand.
    */
   designSystem?: unknown;
-  /** Which system `designSystem` is, for the record the file carries. */
+  /** Which system `designSystem` is, for the record in the file. */
   designSystemSummary?: DesignSystemSummary | null;
   onTextReport?: import('@lolly-tools/core/host-v1').ExportOpts['onTextReport'];
   onDroppedAssets?: (assets: readonly DroppedAssetLike[]) => void;
@@ -717,7 +717,7 @@ export async function renderViaWebShell(
     return renderViaChromiumShell(toolId, query, format, dims);
   }
   // The desktop app renders in its own design system and takes the job as one address,
-  // which cannot carry another. Chromium renders first then, and the app is the fallback.
+  // which has no room for another. Chromium renders first then, and the app is the fallback.
   if (dims.designSystem !== undefined && preference !== 'desktop') {
     try {
       return await renderViaChromiumShell(toolId, query, format, dims);
@@ -1054,7 +1054,7 @@ export interface OpenLollyViaWebShellOptions {
    * (seedPageDesignSystem): the `--file` or terminal system the caller resolved.
    */
   designSystem?: unknown;
-  /** Which system `designSystem` is, for the record the file carries. */
+  /** Which system `designSystem` is, for the record in the file. */
   designSystemSummary?: DesignSystemSummary | null;
 }
 
@@ -1075,7 +1075,7 @@ export const PAGE_DESIGN_SYSTEM_NAME_GLOBAL = '__lollyAutomationDesignSystemName
  * route refuses a file with a design system), so the system a page renders in is the
  * driver's choice alone. Nothing is installed in the page's store. A missing or
  * non-object document leaves the page on its content profile's system. `system` names the
- * document; without it the page records no design system, never its profile's.
+ * document. When it is missing, the page records no design system at all.
  */
 export async function seedPageDesignSystem(page: Page, doc: unknown, system?: DesignSystemSummary | null): Promise<void> {
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return;
@@ -1158,7 +1158,7 @@ export interface ExportDesignSessionOptions {
   timeoutMs?: number;
   /** A DTCG token document the page renders in (seedPageDesignSystem). Default: the page's content profile's. */
   designSystem?: unknown;
-  /** Which system `designSystem` is, for the record the file carries. */
+  /** Which system `designSystem` is, for the record in the file. */
   designSystemSummary?: DesignSystemSummary | null;
 }
 
@@ -1313,7 +1313,7 @@ export interface RenderDesignViaSessionOptions {
    * design system, so with one given Chromium renders first.
    */
   designSystem?: unknown;
-  /** Which system `designSystem` is, for the record the file carries. */
+  /** Which system `designSystem` is, for the record in the file. */
   designSystemSummary?: DesignSystemSummary | null;
 }
 
@@ -1479,7 +1479,7 @@ export interface DesignChecksViaSessionOptions extends DesignChecksViaWebShellOp
   base?: string;
   /** A DTCG token document the page checks in (seedPageDesignSystem). Default: the page's content profile's. */
   designSystem?: unknown;
-  /** Which system `designSystem` is, for the record the file carries. */
+  /** Which system `designSystem` is, for the record in the file. */
   designSystemSummary?: DesignSystemSummary | null;
 }
 

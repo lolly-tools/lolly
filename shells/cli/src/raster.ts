@@ -112,7 +112,7 @@ export async function renderRaster(opts: {
   /** A Design document's design system when it is not the content profile's (`--file`, a
    *  terminal system): the browser tier's page resolves token links in it (plan 291 M4). */
   designSystem?: Record<string, unknown>;
-  /** Which system `designSystem` is, for the record the file carries. */
+  /** Which system `designSystem` is, for the record in the file. */
   designSystemSummary?: DesignSystemSummary | null;
   /** How much pixel work the tool's hooks did through the Node canvas so far (canvas.ts
    *  `pixelWorkCount`); any at all keeps the PNG off the browser-free route. */
@@ -284,7 +284,7 @@ async function renderTierB(opts: Parameters<typeof renderRaster>[0], fmt: string
   // a local file given to an asset input travels as its bytes instead of being dropped.
   const query = serializeUrlState(model as never, { emoji: opts.emoji?.emoji, emojiFx: opts.emoji?.emojiFx, emojiStyle: opts.emoji?.emojiStyle, inlineBakedAssets: true, ...(runtime.tokenSelection ? { tokenSelection: runtime.tokenSelection } : {}), ...(runtime.madeWith?.() === false ? { madeWith: false } : {}) });
   const MOTION = ['gif', 'apng', 'webm', 'mp4'];
-  // The address says nothing about the design system, so an active terminal one goes beside it.
+  // The address says nothing about the design system, so an active terminal one is passed separately.
   const brandedDims: RenderDims = opts.designSystem ? { ...dims, designSystem: opts.designSystem, designSystemSummary: opts.designSystemSummary ?? null } : dims;
   // PROTOTYPE opt-in: real Playwright screenshots instead of dom-to-image for the
   // frame-by-frame capture (see renderVideoViaScreenshot's doc comment). Motion
@@ -545,7 +545,7 @@ async function renderHdrStill(opts: {
   emoji?: { emoji?: string | null; emojiFx?: string | null; emojiStyle?: string | null };
   initial?: Record<string, unknown>;
   designSystem?: Record<string, unknown>;
-  /** Which system `designSystem` is, for the record the file carries. */
+  /** Which system `designSystem` is, for the record in the file. */
   designSystemSummary?: DesignSystemSummary | null;
   pixelWork?: () => number;
   styles?: string | null;
