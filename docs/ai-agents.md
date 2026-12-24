@@ -8,7 +8,7 @@ If you are a creator, designer, marketer or team lead looking for everyday workf
 
 ::: note When an agent should call Lolly
 - **Repeatable brand accuracy:** typography, colour tokens, spacing and layout geometry come from the tool and design system, never from prompt guesswork.
-- **Lower token spend:** the agent supplies structured intent and field values while the local engine handles layout math and rendering.
+- **Token savings:** ask the agent for the values that change and let Lolly render the layout. [Compare token counts and setup effort](/info/create/collaborating-with-agents.html#how-many-tokens-can-you-save) for one person, a team and a Lolly Work instance.
 - **Predictable output guarantees:** exact pixel or print dimensions, optional metadata sanitisation and Content Credentials travel with the export.
 - **Direct human-in-the-loop editing:** every render can return an editable link so a person can open and adjust the same state in the browser.
 :::
@@ -61,7 +61,7 @@ Agents and people work on the same underlying state rather than passing flat exp
 - **Repeatable outputs:** the same tool, design system and inputs produce the same layout every run; see [byte-identical output](/info/cli-automation.html#how-far-byte-identical-output-goes) for per-format details.
 - **Offline core tools:** CLI and local MCP runs render SVG-native formats, charts, QR codes and file cleanup without calling an external model or cloud service.
 - **Explicit refusal codes:** unknown fields, invalid values, unsupported formats and permission-locked inputs fail cleanly with exact paths rather than guessing silently.
-- **Token efficiency:** sending a few structured fields or layer patches uses a fraction of the tokens required to describe or regenerate an entire visual layout.
+- **Token usage:** rendering uses no model tokens. Count the agent’s prompts, tool calls and responses when estimating the whole job.
 
 <!--i:eti-file-plus-->
 ## Your first render
@@ -157,7 +157,7 @@ A few more habits help:
 | | Prompting an image model | Calling a Lolly tool |
 |---|---|---|
 | Quality | Layout, type and colour change from one attempt to the next | Fixed by the tool's author; a careless prompt cannot degrade them |
-| Cost | A brief and a generation run to thousands of tokens | A tool call or a link is a handful of tokens |
+| Cost | Check the provider’s price for each generation and revision | The agent uses tokens for the request and response. Editing fields by hand and exporting uses none. |
 | Repeatable | No two runs match | The same inputs give the same design; how far bytes match depends on the format ([byte-identical output](/info/cli-automation.html#how-far-byte-identical-output-goes)) |
 | Privacy | The brief goes to the model's provider | A link or the CLI runs on the device; a hosted MCP endpoint receives what you send it ([Server Surface](/info/server-surface.html) lists each server and what it holds) |
 
