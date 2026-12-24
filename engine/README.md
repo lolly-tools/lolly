@@ -158,6 +158,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `brand-page-address.ts` | The address of a design system's published brand page, as an export may record it (plan 351 B5, approved 2026-11-05: the design-system record gains the address only when the publisher opts in per brand, off until a page… | yes | indirect | – |
 | `brand-page-render.ts` | The text files of a brand page: the page for people, its markdown twin, the agent file and the agent index. | no | none | – |
 | `brand-page.ts` | A brand page: one published address that is a press kit and an agent kit. | no | `tests/brand-page.test.ts` | – |
+| `brand-parent.ts` | A design system that follows a parent (docs/brand-architectures.md). | no | `tests/brand-parent.test.ts` | – |
 | `brand-policy.ts` | Shared managed-input projection and evidence checks. | no | `tests/brand-policy.test.ts` | – |
 | `brand-propose.ts` | Token mapping proposals shared by shells. | yes | `tests/brand-propose.test.ts` | – |
 | `brand-relations.ts` | Related brands (plan 391 M7): parents, endorsers, funders and partners declared under `$extensions["com.suse.lolly"].relations`. | yes | `tests/brand-relations.test.ts` | – |
@@ -182,7 +183,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `calc.ts` | calc.ts - the formula engine's request and answer shapes, for any shell. | yes | indirect | – |
 | `camera-raw-preset.ts` | Explicit Camera Raw settings mapped to Darkroom's existing input values. | yes | indirect | – |
 | `campaign-bom.test.ts` | Tests for Campaign BOM expansion, ingredient deduplication, schedule preflight, auto-repair, Release Packets, and RFC-5545 `.ics`. | no | none | – |
-| `campaign-bom.ts` | Campaign Bill of Materials (BOM) compiler, Variant Matrix expander, Schedule & Rights preflight checker, bounded fallback auto-repair, Release Packet builder, and RFC-5545 `.ics` calendar serializer. | yes | none | – |
+| `campaign-bom.ts` | Campaign Bill of Materials (BOM) compiler, Variant Matrix expander, Schedule & Rights preflight checker, bounded fallback auto-repair, Release Packet builder, and RFC-5545 `.ics` calendar serializer. | yes | indirect | – |
 | `canonical-json.ts` | Deterministic JSON with sorted object keys and preserved array order. | no | none | – |
 | `canvas-fonts.ts` | A colourway's face on the canvas (plan 381). | yes | indirect | – |
 | `captions-scc.ts` | SCC (Scenarist Closed Caption) pop-on captions, read and written as pure functions. | yes | indirect | yes |
