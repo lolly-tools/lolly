@@ -22,12 +22,20 @@
  *            path degrades to the saved-file toast, never a failed export.
  * Neither present (older builds) → the saved-toast behaviour.
  *
+ * On iOS a finished picture or video also goes into the Photos library, where people
+ * look for one (src-tauri/src/photos.rs), and the sheet stays closed. iOS asks for
+ * add-only access the first time. Without access, or when Photos refuses the file,
+ * the sheet is offered as before. An explicit "Send to…" always opens the sheet and
+ * never adds to Photos.
+ *
  * `download` is built with the web bridge's reportingDownload, so the export panel's
  * recovery line says the file was saved and where, as the toast does, instead of
  * saying the download was requested (plans/277, P9). There is no reveal action here:
  * the share sheet is this shell's way to reach the file.
  */
 import { createExportAPI as createWebExportAPI } from '../../web/src/bridge/export.ts';
+import { invoke } from '@tauri-apps/api/core';
+import { savedToPhotos } from './photos.ts';
 import { writeFile, mkdir, exists, BaseDirectory } from '@tauri-apps/plugin-fs';
 import { reportingDownload } from '../../web/src/bridge/download.ts';
 import type { SavedReceipt } from '../../web/src/bridge/download.ts';
@@ -138,7 +146,9 @@ async function webShare(blob: Blob, name: string, mime: string): Promise<boolean
   }
 }
 
-async function saveToDownloads(blob: Blob, filename: string | undefined, host: ExportHost): Promise<SavedReceipt> {
+async function saveToDownloads(
+  blob: Blob, filename: string | undefined, host: ExportHost, sending = false,
+): Promise<SavedReceipt> {
   const name = sanitize(filename);
   const bytes = new Uint8Array(await blob.arrayBuffer());
   try {
@@ -147,6 +157,12 @@ async function saveToDownloads(blob: Blob, filename: string | undefined, host: E
     }
     await writeFile(`${SUBDIR}/${name}`, bytes, { baseDir: SAVE_BASE });
     host?.log?.('info', `Saved ${name} to ${savedPlace()}`);
+    if (!sending && await savedToPhotos(name, {
+      ios: IS_IOS, invoke, log: (message) => host?.log?.('info', message),
+    })) {
+      toast('Saved to Photos');
+      return { saved: true, name, place: 'Photos' };
+    }
     if (shareSheet(`${SUBDIR}/${name}`, blob.type, name)) {
       toast(`Saved “${name}” - choose where to send it`);
     } else if (await webShare(blob, name, blob.type)) {
@@ -174,7 +190,7 @@ export function createExportAPI(host: ExportHost): WebExportAPI {
     // (and the sheet offered when the bridge is present) regardless of whether the chooser
     // actually opened, so the web caller never falls back and double-saves.
     async share(blob: Blob, opts: { filename?: string; mime?: string; title?: string } = {}): Promise<boolean> {
-      await saveToDownloads(blob, opts.filename || 'file', host);
+      await saveToDownloads(blob, opts.filename || 'file', host, true);
       return true;
     },
     // Native share is available where the Android LollyShare bridge is present, or
