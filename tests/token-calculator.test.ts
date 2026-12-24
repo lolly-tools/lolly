@@ -156,7 +156,7 @@ test('calculator HTML component is dependency-free, accessible, and vernacular-c
   assert.match(css, /prefers-color-scheme:\s*dark/);
 
   // Guard against banned characters (em dash, section sign, non-breaking space, zero-width space).
-  const banned = /[\u2014\u00A7\u00A0\u200B\u200C\u200D\uFEFF]/;
+  const banned = /\u2014|\u00A7|\u00A0|\u200B|\u200C|\u200D|\uFEFF/;
   for (const [name, content] of [
     ['token-calculator.html', html],
     ['token-calculator.css', css],
