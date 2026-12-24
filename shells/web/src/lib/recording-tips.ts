@@ -127,7 +127,7 @@ export function mountRecordingHelp(stageEl: HTMLElement, opts: { video?: boolean
   const onDocKey = (e: KeyboardEvent): void => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } };
   const onDocClick = (e: MouseEvent): void => { if (!wrap.contains(e.target as Node) && !panel.hidden) setOpen(false); };
 
-  btn.addEventListener('click', () => setOpen(panel.hidden));
+  btn.addEventListener('click', () => setOpen(!!panel.hidden));
   // Esc-to-close + click-away. Both handlers early-return unless the panel is open, so
   // leaving them attached is cheap; destroy() detaches them.
   document.addEventListener('keydown', onDocKey);

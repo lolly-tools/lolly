@@ -326,7 +326,7 @@ export function mountRenderTray(confirm = confirmDiscard) {
   const panel = element('aside', 'render-sheet');
   panel.id = 'render-sheet';
   panel.setAttribute('aria-label', t('Renders'));
-  const toggle = button('', () => show(panel.hidden));
+  const toggle = button('', () => show(!!panel.hidden));
   toggle.className = 'btn render-toggle';
   toggle.setAttribute('aria-controls', panel.id);
   toggle.setAttribute('aria-expanded', 'false');
