@@ -280,6 +280,8 @@ export const RATCHETED_PHRASES: { what: string; re: RegExp }[] = [
  * line it sanctioned goes away (see the test's stale-allow assertion).
  */
 const ALLOW: Record<string, string[]> = {
+  // The festival film's title line on the Info landing page, already in 26 languages.
+  'docs/site/production.json': ['One festival. Twelve ways to tell it.'],
   // Work's policy key and diagnostic text are literal names emitted by the server.
   'docs/work/ai-policy.md': ['`speech`, `transcription`'],
   'docs/work/cli.md': ['read with care: 3 comparison(s) used a stamp that names no timezone'],
