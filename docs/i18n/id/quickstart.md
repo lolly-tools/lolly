@@ -22,11 +22,11 @@ Pilih jalur yang sesuai dengan apa yang Anda miliki:
 - <!--i:upload--> **File token.** **Add from…**, di bagian atas Lolly Design System Setup, menerima file token DTCG, Tokens Studio atau Penpot, SVG atau paket `LollyBrand`. Palet terisi dari file. Saat design system masih kosong, **Start from a reference** di Board membuka pemilih yang sama.
 - <!--i:pentool--> **Desain jadi.** Di Lolly Design, pilih **Import a design** dan letakkan file Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint atau SVG ([setiap format](/info/design-import.html#what-comes-in-from-each-app)). Lihat [Bawa apa yang sudah Anda miliki](#bring-in-what-you-already-have) di bawah.
 
-Saat pertama kali Anda membuka galeri, sapaan di bagian atas menawarkan satu langkah berikutnya. Di lolly.tools, **Start making** membuka Lolly Design pada poster Launch. Pada instalasi baru, **Make it yours** membuka Lolly Design System Setup. Di bawah tombol itu, **Bring a file** membuka pemilih file desain, dan pilihan lain dari kedua pilihan tersebut muncul sebagai tautan. Memilih salah satunya, atau tombol tutup, menutup sapaan untuk selamanya.
+**Jadikan milik Anda** · Pilih warna atau impor berkas. Anda juga bisa memulai dari undangan proyek.
 
 ![Ruang Colours di Lolly Design System Setup pada design system baru: satu chip langsung, satu field dan seluruh keputusan pertama](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Delapan ruang, yang dapat digunakan dalam urutan apa pun, mengembangkan design system lebih lanjut: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** dan **Skills**. Setiap pratinjau di aplikasi diperbarui saat Anda mengetik. [Lolly Design System Setup](/info/brand-studio.html) membahas setiap ruang.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Font disimpan di perangkat Anda. Google Font yang Anda pilih disimpan sebagai aset merek, sehingga tipografi Anda berfungsi offline dan tidak ada yang diambil saat alat menggambar.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Deck.** Jatuhkan PowerPoint `.pptx` ke Lolly untuk menyimpan slide-nya sebagai aset. Tulis deck baru dari Markdown di **Lolly Markdown Slides**. [Terapkan brand baru pada deck](/info/rebrand.html) memindahkan deck ke design system Anda.
 
 **Data.** Tempel atau jatuhkan tabel CSV atau JSON untuk mengisi field berulang pada alat. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) membuat satu file jadi per baris.
+
+### Membuka berkas dari tautan
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### Dari karya sekali pakai menjadi templat
 

@@ -1,6 +1,6 @@
 # Start
 
-Set your tools to your own colours and fonts, and reuse the work you already have. You need no account, and making and exporting run on your device.
+Make a QR code in a few minutes, or pick up a project someone shared with you. You can create and export on your device without an account.
 
 ::: steps
 - <!--i:eti-sparkles--> **[Make one file](/info/make-something.html)** A QR code in a few minutes, with every step shown.
@@ -27,7 +27,7 @@ The first time you open the gallery, a small greeting titled **Make it yours** s
 
 ![The Colours room of Lolly Design System Setup on a new design system: one live chip, one field and the whole of the first decision](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Eight rooms, used in any order, take the design system further: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** and **Skills**. Every preview in the app updates as you type. [Lolly Design System Setup](/info/brand-studio.html) covers each room.
+You can stop after one colour. To add a logo, set type, choose sounds or define how your team writes, open [Lolly Design System Setup](/info/brand-studio.html). Visit the rooms in any order.
 
 Fonts are kept on your device. A Google Font you pick is stored as a brand asset, so your type works offline and nothing is fetched when a tool draws.
 

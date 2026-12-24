@@ -34,6 +34,10 @@ El **Inspector** coloca primero los controles de texto o imagen del objeto selec
 
 ![La sección Document del Inspector: las pestañas Selection y Canvas, seguidas de Dimensions y Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Describir una diapositiva
+
+Haz clic derecho en el lienzo, elige **New slide from layout** y escribe una frase en inglés. Pulsa Intro para usar la primera propuesta con tus palabras.
+
 <!--i:eti-crop-->
 ## Redimensionar, escalar y girar
 
@@ -167,6 +171,10 @@ Un cuadro, una imagen, una mesa de arte y un trazado de pluma pueden llevar un t
 :::
 
 Un trazo centrado translúcido deja ver la página a través de su mitad interior, no el relleno, tanto en el lienzo como en todas las exportaciones. Un archivo de Penpot importado conserva la alineación y los grosores por lado de cada trazo. También se transfieren el `strokeAlign` y los grosores individuales de trazo de un archivo de Figma.
+
+## Degradados, contornos y mosaicos
+
+Para el texto, elige **Gradient** u **Outline** en el inspector. Para repetir una imagen, elige **Tile** en **Image fit**.
 
 <!--i:eti-box-->
 ## Escenas 3D y herramientas dentro de un diseño

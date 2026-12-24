@@ -34,6 +34,10 @@ Lolly Design 適合範本無法涵蓋的版面：從頭製作的海報、一份�
 
 ![Inspector 的 Document 區段：Selection 與 Canvas 分頁，下方是 Dimensions 和 Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## 描述幻灯片
+
+右键单击画布，选择 **New slide from layout**，用英语输入一句话。按回车键将你的文字放入第一个推荐布局。
+
 <!--i:eti-crop-->
 ## 調整大小、縮放與旋轉
 
@@ -167,6 +171,10 @@ Pen 或 Pencil 路徑是一般方塊，可像其他方塊一樣移動、調整�
 :::
 
 在畫布和所有匯出結果中，半透明的置中筆畫，其內半部透出的是頁面，而非填色。匯入 Penpot 檔案會保留各筆畫的對齊方式與四邊寬度。Figma 檔案的 `strokeAlign` 和各邊筆畫粗細也會一併匯入。
+
+## 渐变、描边和平铺
+
+选择文字，在检查器中选择 **Gradient** 或 **Outline**。要重复显示图片，在 **Image fit** 中选择 **Tile**。
 
 <!--i:eti-box-->
 ## 設計中的 3D 場景與工具

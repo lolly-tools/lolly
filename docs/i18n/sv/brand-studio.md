@@ -37,6 +37,7 @@ Studion består av rum utan någon fast ordning. Inget rum är beroende av ett a
 | **Tokens** | Hörn, avstånd, skuggor och alla andra namngivna värden | `tokens` |
 | **Files** | De bild-, ljud- och rörelsefiler ditt varumärke håller | `catalogue` |
 | **Sound** | Forma ljudidentitet, musik för olika användningar och relationen till rösten | `sound` |
+| **Writing** | Ord att använda eller undvika, namn, meningslängd och exempel på tonfall. | `voice` |
 | **Rules** | Reglerna som ditt varumärke tillämpar, kontrollerade på verkliga exempel | `usage` |
 | **Skills** | Varumärkets skriftliga standarder för människor och agenter, att läsa och ladda ner | `skills` |
 
@@ -331,6 +332,10 @@ En användning är ett tillfälle då ljudet spelas: **Explain**, **Demonstrate*
 **Details** innehåller varumärkets karaktär (hur ljudet ska kännas, vad som förblir detsamma och vad som ska undvikas) och lyssningsgranskningen. **Record a listening review** sparar granskarens namn, datumet och anteckningarna för den sparade versionen av ljudet. Varje ändring gör ljudet till ett utkast igen. En granskning gäller den versionen, inte varje melodi som senare skapas från ljudet: lyssna på varje nytt stycke innan det skickas ut.
 
 **Make a music project** öppnar användningen i musikgeneratorn som ett projekt som behåller användningen, ljudversionen och de exakta inställningarna. **New tune** där skapar en ny komposition och behåller ljudet. Om du ändrar inställningarna återgår **Put the sound back** till ljudet, och **Keep as my own** fortsätter med en fristående melodi. Tills du väljer kan projektet inte sparas eller laddas ner som skapat från ljudet. Delningslänkar innehåller bara musikinställningarna. Projektet och en sparad melodi behåller också ljudets anteckningar, som inte följer med i delningslänkar eller ljudfilens offentliga ursprungsuppgifter. Behåll en renderad inspelning när det exakta ljudet måste bestå genom framtida versioner av generatorn.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Ord att använda eller undvika, namn, meningslängd och exempel på tonfall.
 
 <!--i:eti-checklist-->
 ## Regler

@@ -24,7 +24,7 @@ Am oberen Rand des Startbildschirms finden Sie vier Tabs: **Tools**, **Utilities
 
 In der Leiste unten finden Sie **Open**, **Settings**, ein Suchfeld, die Verknüpfung **Verify** zu Lolly Verify und **Docs** zum Öffnen dieser Anleitungen. Die Leiste ist in Tools, Utilities, Assets, Projects, Settings und den Anleitungen in der App sichtbar. Sobald ein Tool geöffnet ist, wird sie ausgeblendet. Über das Suchfeld findet [Lolly Search](/info/search.html) Ihre Tools, gespeicherte Arbeit, Assets und Einstellungen. [Ask Lolly](/info/ask.html) beantwortet eingegebene Fragen mit dem passenden Abschnitt aus diesen Anleitungen.
 
-Beginnen Sie mit einem Klick auf eine Karte eine neue Arbeit in diesem Tool. Über **Projects** öffnen Sie gespeicherte Arbeit wieder. Beim ersten Besuch bietet ein Begrüßungsband oben in der Galerie eine Aktion zum Einstieg an: **Start making** unter Lolly Demo oder **Make it yours**, um Ihr eigenes Designsystem einzurichten.
+**Machen Sie es sich zu eigen** · Wähle eine Farbe oder importiere eine Datei. Du kannst auch mit einer Projekteinladung beginnen.
 
 ![Eine Galeriekarte mit Beispielnavigation und einer New-Aktion](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Die Details einer Farbe füllen die Vorschau mit dieser Farbe und klappen folgen
 :::
 
 Das Panel **Fonts** listet die Schriften Ihrer Marke auf, jeweils mit einem **download**, um sie lokal zu installieren oder an eine Druckerei weiterzugeben.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Design-Apps
+
+**Einstellungen → Verbundene Dienste → Design-Apps**
+
+Aktiviere eine Anwendung in der Desktop-App, um ihr die Markenfarben zu übergeben.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Das Raster anpassen

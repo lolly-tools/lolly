@@ -1,6 +1,6 @@
 # AI Agents
 
-An AI agent decides what a file says and fills in a tool's inputs. Lolly draws the result in your design system, and layout, type and colour come from the tool, so they never drift.
+An AI agent decides what a file says and fills in a tool's inputs. Lolly draws the result in your design system, using the tool’s layout, type and colours.
 
 No image model is involved. A finished QR code, badge, chart or slide deck comes back as a file, with an editable link a person can open to adjust the design by hand.
 
@@ -8,8 +8,8 @@ If you are a creator, designer, marketer or team lead looking for everyday workf
 
 ::: note When an agent should call Lolly
 - **Repeatable brand accuracy:** typography, colour tokens, spacing and layout geometry come from the tool and design system, never from prompt guesswork.
-- **Lower token spend:** the agent supplies structured intent and field values while the local engine handles layout math and rendering.
-- **Predictable output guarantees:** exact pixel or print dimensions, optional metadata sanitisation and Content Credentials travel with the export.
+- **Token savings:** ask the agent for the values that change and let Lolly render the layout. [Compare token counts and setup effort](/info/create/collaborating-with-agents.html#how-many-tokens-can-you-save) for one person, a team and a Lolly Work instance.
+- **Delivery quality:** specify dimensions, colour profile or frame rate in the export settings. [Check the finished file and count retries](/info/create/collaborating-with-agents.html#how-many-tokens-does-a-finished-file-take).
 - **Direct human-in-the-loop editing:** every render can return an editable link so a person can open and adjust the same state in the browser.
 :::
 
@@ -26,7 +26,7 @@ The same settings as `--name=value` flags, with the file written to disk. It run
 
 ## The MCP server
 
-The agent calls Lolly's tools itself and gets the file back with an editable link: from the open endpoint on lolly.tools, from a full endpoint with a token or from a server on your own machine. See [MCP Server](/info/mcp.html).
+The agent calls Lolly's tools itself and gets the file back with an editable link: from the open endpoint on lolly.tools, from a full endpoint with a token or from a server on your own machine. For Print PDF or video, use the full endpoint or a local server with its browser installed. The open endpoint does not render these formats. See [MCP Server](/info/mcp.html).
 
 ## An open document
 
@@ -61,7 +61,7 @@ Agents and people work on the same underlying state rather than passing flat exp
 - **Repeatable outputs:** the same tool, design system and inputs produce the same layout every run; see [byte-identical output](/info/cli-automation.html#how-far-byte-identical-output-goes) for per-format details.
 - **Offline core tools:** CLI and local MCP runs render SVG-native formats, charts, QR codes and file cleanup without calling an external model or cloud service.
 - **Explicit refusal codes:** unknown fields, invalid values, unsupported formats and permission-locked inputs fail cleanly with exact paths rather than guessing silently.
-- **Token efficiency:** sending a few structured fields or layer patches uses a fraction of the tokens required to describe or regenerate an entire visual layout.
+- **Token usage:** rendering uses no model tokens. Count the agent’s prompts, tool calls and responses when estimating the whole job.
 
 <!--i:eti-file-plus-->
 ## Your first render
@@ -152,14 +152,34 @@ A few more habits help:
 - **Tools that take your own file**, such as `strip-data`, transform bytes in memory. A file cannot travel in a URL, so use `lolly_transform` on the MCP server or the CLI.
 
 <!--i:eti-hammer-->
-## Why a tool beats an image model
+<a id="why-a-tool-beats-an-image-model"></a>
+## When should an agent use Lolly?
 
-| | Prompting an image model | Calling a Lolly tool |
+A model that can edit your existing deck or run a rendering script may already meet the brief. For a single unfamiliar design, start there. For a regular price update, a translated campaign or a press run, try putting the decisions that repeat into a Lolly tool.
+
+| Task | Direct generation or a script | Lolly |
 |---|---|---|
-| Quality | Layout, type and colour change from one attempt to the next | Fixed by the tool's author; a careless prompt cannot degrade them |
-| Cost | A brief and a generation run to thousands of tokens | A tool call or a link is a handful of tokens |
-| Repeatable | No two runs match | The same inputs give the same design; how far bytes match depends on the format ([byte-identical output](/info/cli-automation.html#how-far-byte-identical-output-goes)) |
-| Privacy | The brief goes to the model's provider | A link or the CLI runs on the device; a hosted MCP endpoint receives what you send it ([Server Surface](/info/server-surface.html) lists each server and what it holds) |
+| Explore a new look | Generate alternatives or edit the original directly. | Start from a suitable design or allow time to make a new one. |
+| Update a campaign | An agent may need more turns. A reusable script may already run without AI. | Keep the layout and change the fields. Batch can take approved rows with no model calls. |
+| Prepare a file for delivery | Check which export tools the agent can actually run. | Select a supported export and inspect the delivered file. Fonts, source quality and encoders still matter. |
+| Make changes together | Check the editor's permissions and version history. | [Invite an agent into one document](/info/build/open-document-agents.html). Each edit has a named undo step. |
+
+Compare [tokens per accepted file](/info/create/collaborating-with-agents.html#how-many-tokens-does-a-finished-file-take), including corrections and tool calls. For repeatability across formats, see [byte-identical output](/info/cli-automation.html#how-far-byte-identical-output-goes).
+
+### Instructions for a repository agent
+
+Adapt this block for `AGENTS.md` or `CLAUDE.md`. The [complete instructions](/info/agent-instructions.md) include examples.
+
+```text
+For repeat graphics, charts and slides, check for an existing Lolly tool.
+Use the approved local profile for internal assets and brand guidance.
+Do not send confidential inputs to a public endpoint.
+Read the tool's schema and supported exports before rendering.
+Prefer approved copy and data. Reuse the layout across rows.
+Export the requested format and inspect the finished file.
+Report substitutions, failed checks and missing capabilities.
+Return the editable source or link with the file when available.
+```
 
 An agent can also write a new tool for a person, check it and hand it over as one `.lolly`: [Agents make tools](/info/agents-make-tools.html).
 

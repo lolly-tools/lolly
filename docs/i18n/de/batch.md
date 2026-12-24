@@ -24,6 +24,8 @@ Beide laufen auf Ihrem Gerät und exportieren über denselben Render-Pfad wie di
 :::
 
 <!--i:eti-table-->
+<a id="make-many-versions-of-one-design"></a>
+
 ## Viele Versionen eines Designs erstellen
 
 Öffnen Sie die Ansicht **Projects** und drücken Sie **Batch** in ihrer Kopfzeile. Das Raster beginnt mit einer Zeile. Wählen Sie in dieser Zeile eine Vorlage und duplizieren Sie dann die Zeile oder fügen Sie Daten aus einer Tabelle ein. Wenn Sie Batch aus einem Ordner öffnen, gelangen Sie danach in diesen Ordner zurück.
@@ -44,6 +46,12 @@ Wählen Sie Zeilen über ihre Kontrollkästchen aus oder klicken Sie mit gedrüc
 Ziehen Sie über Zellen, klicken Sie mit gedrückter Umschalttaste auf eine Zelle oder verwenden Sie Umschalt+Pfeiltasten, um einen rechteckigen Bereich auszuwählen. **Copy cells** oder Strg+C / Command+C kopiert die Werte für eine Tabellenkalkulation. Strg+A / Command+A wählt bei fokussierter Zelle jede sichtbare Spalte auf jeder Seite aus; bei fokussiertem Zeilen-Kontrollkästchen wählt dasselbe Tastenkürzel jede Zeile aus. Beim Auswählen von Zellen bleiben angekreuzte Zeilen angekreuzt. Doppelklicken Sie auf eine Zelle oder drücken Sie Enter, um ihren Text zu bearbeiten. Fügen Sie einen rechteckigen Bereich aus der Zwischenablage ein oder einen einzelnen Wert, um jede ausgewählte Zelle zu füllen; leere Zellen und mehrzeiliger Text behalten ihre Positionen.
 :::
 
+### Start from a recording
+
+Wähle Ausschnitte einer Audio- oder Videoaufnahme auf deinem Gerät aus.
+
+**More actions → Start from a recording**
+
 ### Farbvarianten und Themes pro Zeile
 
 Jede Zeile behält ihre eigene Theme-Auswahl: hell oder dunkel sowie eine Farbvariante, wenn das Designsystem welche anbietet. Eine Zeile, die aus Projects, einem Ordner oder einem gespeicherten Batch geöffnet wird, verwendet beim Rendern und in der Vorschau die Auswahl, mit der ihre Sitzung gespeichert wurde. Der Druckbogen, eine duplizierte Zeile und eine gefüllte Zeile behalten sie bei.
@@ -57,6 +65,12 @@ Das Raster hat noch kein Steuerelement, um die Auswahl einer Zeile zu ändern. L
 ### Eine Sprache pro Zeile
 
 Ein Tool, das eigene Formulierungen ausgibt, etwa Certificate, kann eine Spalte `language` mit einem kurzen Sprachcode wie `de`, `ja` oder `ar` verwenden. Jede Zeile gibt dann ihre Formulierungen und ihr Datum in dieser Sprache aus. Arabische und Urdu-Zeilen werden von rechts nach links angeordnet. Eine leere Zelle folgt der Sprache der App. Eine Sprache, für die Lolly noch keine Übersetzung hat, wird einschließlich Datum auf Englisch ausgegeben, sodass ein Zertifikat nie nur halb übersetzt ist.
+
+### Translate
+
+Markiere die Zeilen und wähle die Sprachen. Prüfe jede Kopie vor dem Bestätigen.
+
+**Translate → Exceptions → Accept**
 
 ### Batch oder Render folder
 

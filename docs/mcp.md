@@ -19,6 +19,16 @@ Each server draws with its content profile's design system. The public server on
 <!--i:eti-globe-->
 ## Choose an endpoint
 
+For a public QR code, use the command above. For an existing file or an organisation account, choose the narrowest invitation that covers the job.
+
+| Job | Connection | Boundary |
+|---|---|---|
+| Edit one open document | [Live relay](/info/build/open-document-agents.html) at `/live/mcp` | Nine document tools. Join within ten minutes. Each edit can be undone. |
+| Use your organisation account | [Lolly Work invitation](/info/build/document-agents.html) at `/api/workspace/mcp` | A revocable subset of the member’s permissions. No administration or approval decisions. |
+| Use internal brand guidance | Local MCP with the approved pack | Hosted brand skill listings expose public guidance only. |
+
+For a terminal setup, see [repository instructions](/info/build/ai-agents.html#instructions-for-a-repository-agent). For chat, see [Install Lolly in ChatGPT](#install-lolly-in-chatgpt).
+
 The endpoint determines who can connect, which tools are available and which export formats it can render. Use `tools/list` to inspect a connection.
 
 | Endpoint | Who can connect | What it makes |

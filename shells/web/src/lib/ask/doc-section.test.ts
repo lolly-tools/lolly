@@ -36,6 +36,12 @@ test('nested layout boundaries and intro records match the indexed section', () 
   assert.equal(renderDocSection(html, { ...rec, a: 'missing' }), null);
 });
 
+test('only the guide introduction includes the lead above the article', () => {
+  const html = '<div class="guide-copy"><p>Start here</p><a>Open</a></div>' + page('<p>Example</p>');
+  assert.equal(parse(renderDocSection(html, { ...rec, a: '' })!).body.textContent, 'Start hereIntro');
+  assert.equal(parse(renderDocSection(html, rec)!).body.textContent, 'Example');
+});
+
 test('the final answer stops at page furniture', () => {
   const html = '<main class="docs-content"><h2 id="examples">Examples</h2><p>Use a preview.</p><div class="docs-work-scope">Edition notice</div><details class="doc-section-moves">Old bookmarks</details></main>';
   assert.equal(parse(renderDocSection(html, rec)!).body.textContent, 'Use a preview.');

@@ -22,6 +22,12 @@ const { parseVectorsBin, cosineTopK } = await import('../shells/web/src/lib/ask/
 interface Example { question: string; page: string; anchor: string; facts: string[] }
 const english: Example[] = [
   {
+    question: 'How do I change the line finish on a diagram?',
+    page: 'create/diagrams',
+    anchor: 'change-the-look-without-changing-the-story',
+    facts: ['Twisted rope', 'Card shading'],
+  },
+  {
     question: 'How do I connect Brandfolder to Lolly Work?',
     page: 'manage/provider-brandfolder',
     anchor: 'onboarding',

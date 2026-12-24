@@ -22,11 +22,11 @@ lolly.tools খোলে **Lolly Demo**-তে, Lolly-র নিজস্ব ন
 - <!--i:upload--> **টোকেনের ফাইল।** Lolly Design System Setup-এর ওপরের **Add from…** একটি DTCG, Tokens Studio বা Penpot টোকেন ফাইল, SVG বা `LollyBrand` প্যাক নেয়। ফাইল থেকে প্যালেট পূরণ হয়। ডিজাইন সিস্টেম খালি থাকলে Board-এর **Start from a reference** একই পিকার খোলে।
 - <!--i:pentool--> **সম্পন্ন ডিজাইন।** Lolly Design-এ **Import a design** বেছে নিন এবং Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint বা SVG ফাইল ছেড়ে দিন ([সব ফরম্যাট](/info/design-import.html#what-comes-in-from-each-app))। নিচে [আগে থেকে যা আছে তা নিয়ে আসুন](#bring-in-what-you-already-have) দেখুন।
 
-প্রথমবার গ্যালারি খুললে ওপরের স্বাগত বার্তা পরের একটি ধাপ প্রস্তাব করে। lolly.tools-এ **Start making** Launch পোস্টারে Lolly Design খোলে। নতুন ইনস্টলে **Make it yours** Lolly Design System Setup খোলে। সেই বোতামের নিচে **Bring a file** ডিজাইনের জন্য ফাইল পিকার খোলে, আর ওই দুটি পছন্দের অন্যটি লিংক হিসেবে দেখায়। এগুলোর যেকোনোটি বা বন্ধ করার বোতাম স্বাগত বার্তাটি স্থায়ীভাবে সরিয়ে দেয়।
+**নিজের মতো করে নিন** · রং বাছুন বা ফাইল আমদানি করুন। প্রকল্পের আমন্ত্রণ থেকেও শুরু করতে পারেন।
 
 ![নতুন ডিজাইন সিস্টেমে Lolly Design System Setup-এর Colours ঘর: একটি লাইভ চিপ, একটি ফিল্ড ও প্রথম সিদ্ধান্তের পুরোটা](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-যেকোনো ক্রমে ব্যবহার করা যায় এমন আটটি ঘর ডিজাইন সিস্টেমকে আরও এগিয়ে নেয়: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** ও **Skills**। আপনি টাইপ করার সঙ্গে সঙ্গে অ্যাপের প্রতিটি প্রিভিউ হালনাগাদ হয়। [Lolly Design System Setup](/info/brand-studio.html) প্রতিটি ঘর নিয়ে আলোচনা করে।
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 ফন্ট আপনার ডিভাইসেই থাকে। বেছে নেওয়া Google Font ব্র্যান্ড অ্যাসেট হিসেবে সংরক্ষণ হয়, তাই আপনার টাইপ অফলাইনে কাজ করে এবং টুল আঁকার সময় কিছু আনা হয় না।
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **ডেক।** একটি PowerPoint `.pptx` Lolly-তে ছেড়ে দিলে তার স্লাইডগুলো অ্যাসেট হিসেবে রাখা হয়। **Lolly Markdown Slides**-এ Markdown থেকে নতুন ডেক লিখুন। [একটি ডেকের ব্র্যান্ড বদলান](/info/rebrand.html) একটি ডেককে আপনার ডিজাইন সিস্টেমে নিয়ে আসে।
 
 **ডেটা।** টুলের পুনরাবৃত্ত ফিল্ড পূরণ করতে একটি CSV বা JSON টেবিল পেস্ট করুন বা টেনে ছেড়ে দিন। [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) প্রতি সারির জন্য একটি সম্পন্ন ফাইল তৈরি করে।
+
+### লিংক থেকে ফাইল খুলুন
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### একবারের কাজ থেকে টেমপ্লেট
 

@@ -24,7 +24,7 @@
 
 निचले बार में **Open**, **Settings**, खोज फ़ील्ड, Lolly Verify के लिए **Verify** शॉर्टकट और इन गाइड को खोलने वाला **Docs** है। बार Tools, Utilities, Assets, Projects, Settings और ऐप की गाइड में दिखता है और टूल खुलते ही छिप जाता है। [Lolly Search](/info/search.html) उस फ़ील्ड से आपके टूल, सहेजे काम, एसेट और सेटिंग खोजता है। [Ask Lolly](/info/ask.html) लिखे गए प्रश्न का जवाब इन गाइड के संबंधित खंड से देता है।
 
-टूल में नया काम शुरू करने के लिए उसके कार्ड पर क्लिक करें। सहेजे काम **Projects** से फिर खुलते हैं। पहली बार आने पर गैलरी के ऊपर स्वागत पट्टी शुरुआत के लिए एक कार्रवाई देती है: Lolly Demo के साथ **Start making** या अपना design system सेट करने के लिए **Make it yours**।
+**इसे अपना बनाएँ** · कोई रंग चुनें या फ़ाइल आयात करें। आप प्रोजेक्ट के आमंत्रण से भी शुरू कर सकते हैं।
 
 ![उदाहरणों में जाने के नियंत्रण और New कार्रवाई वाला गैलरी कार्ड](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Assets का **Swatches** पैनल आपके ब्रांड के �
 :::
 
 **Fonts** पैनल में आपके ब्रांड के फ़ॉन्ट फ़ेस हैं, हर एक के साथ **download** है ताकि आप उसे अपने डिवाइस पर इंस्टॉल कर सकें या प्रिंट की दुकान को दे सकें।
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### डिज़ाइन ऐप्स
+
+**सेटिंग्स → कनेक्टेड सेवाएं → डिज़ाइन ऐप्स**
+
+डेस्कटॉप ऐप में कोई प्रोग्राम चालू करके उसे ब्रांड के रंग भेजें।
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## ग्रिड को अपने अनुसार बनाएँ

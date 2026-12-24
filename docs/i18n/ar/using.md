@@ -24,7 +24,7 @@
 
 يضم الشريط السفلي **Open** و**Settings** وحقل بحث واختصار **Verify** إلى Lolly Verify و**Docs** الذي يفتح هذه الأدلة. يظهر الشريط في Tools وUtilities وAssets وProjects وSettings والأدلة داخل التطبيق، ويختفي عند فتح أداة. يعثر [Lolly Search](/info/search.html) على أدواتك وعملك المحفوظ وأصولك وإعداداتك من ذلك الحقل. ويقدم [اسأل Lolly](/info/ask.html) إجابة عن سؤال تكتبه من القسم المطابق في هذه الأدلة.
 
-لبدء عمل جديد في أداة، انقر بطاقتها. افتح العمل المحفوظ من **Projects**. في الزيارة الأولى، يقدم شريط ترحيب أعلى المعرض إجراء واحدا للبدء: **Start making** تحت Lolly Demo، أو **Make it yours** لإعداد نظام تصميمك.
+**اجعله ملكك** · اختر لونًا أو استورد ملفًا. يمكنك أيضًا البدء من دعوة إلى مشروع.
 
 ![بطاقة في المعرض مع تنقل بين الأمثلة وإجراء New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@
 :::
 
 تسرد لوحة **Fonts** خطوط علامتك التجارية، مع **download** لكل خط لتثبيته محليا أو تسليمه إلى مطبعة.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### تطبيقات التصميم
+
+**الإعدادات → الخدمات المتصلة → تطبيقات التصميم**
+
+فعّل البرنامج في تطبيق سطح المكتب لإرسال ألوان العلامة إليه.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## خصص الشبكة

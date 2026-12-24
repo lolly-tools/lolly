@@ -341,6 +341,12 @@ Kad **Before you export** dan `lolly preflight` mengira plat yang akan ada dalam
 
 Pautan meminta fail yang sama dengan `_spots=process`, baris perintah dengan `--spots=process`, [pelayan MCP](/info/mcp.html) dengan `spots: "process"` dan apl terminal dengan baris **Spot inks**. Tiada maklumat tentang pilihan itu dimasukkan ke dalam fail: hanya dakwat yang berubah.
 
+### Kemasan cetakan
+
+Dalam **Print PDF**, pilih **Finish** untuk mencipta plat kerajang atau UV setempat. Pilih seluruh reka bentuk, kawasan cerah atau gelap atau satu warna. Laraskan julat dengan **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (warna terang)
 
 Kad **HDR** pada panel eksport mencerahkan karya seni biasa untuk skrin HDR. Untuk mengekalkan bahan asal HDR sepanjang penyuntingan, lihat [Penyuntingan gamut warna luas dan HDR](/info/hdr-editing.html).

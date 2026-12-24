@@ -26,6 +26,10 @@ The bar at the foot holds **Open**, **Settings**, a search field, a **Verify** s
 
 Click a card to start new work in that tool. Saved work reopens from **Projects**. On a first visit, a small greeting in the corner of the gallery, titled **Make it yours**, offers a row of colour swatches alongside **Edit this design** and **Bring a file**.
 
+When you return to **Tools**, saved covers appear first. New ones fade in with a gentle zoom as they load. **Reduce motion** skips the effect. Changing the app theme keeps loaded previews visible. For a quieter gallery, turn on **Hide colourful previews** in [Settings, Accessibility](/#/settings?focus=a11y-section).
+
+In **Assets**, a connected library loads thumbnails for the rows on screen first. When you are saving data or exporting, Lolly skips loading the rows ahead.
+
 **Lolly Design** starts with a sample canvas where you double-click any text with a mouse or trackpad, or double-tap any text on a phone or tablet, to edit the copy in place.
 
 ![A gallery card with example navigation and a New action](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)

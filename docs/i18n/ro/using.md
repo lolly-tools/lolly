@@ -24,7 +24,7 @@ Ecranul principal: patru file în partea de sus și bara de la bază. Un instrum
 
 Bara de la bază conține **Open**, **Settings**, un câmp de căutare, o scurtătură **Verify** către Lolly Verify și **Docs**, care deschide aceste ghiduri. Bara apare în Tools, Utilities, Assets, Projects, Settings și ghidurile din aplicație și se ascunde când deschizi un instrument. [Lolly Search](/info/search.html) găsește din acel câmp instrumentele, munca salvată, resursele și setările tale. [Ask Lolly](/info/ask.html) răspunde la o întrebare introdusă cu secțiunea corespunzătoare din aceste ghiduri.
 
-Fă clic pe un card ca să începi o lucrare nouă în acel instrument. Munca salvată se redeschide din **Projects**. La prima vizită, o bandă de întâmpinare din partea de sus a galeriei oferă o acțiune pentru început: **Start making** sub Lolly Demo sau **Make it yours** pentru a configura propriul sistem de design.
+**Fă-l al tău** · Alege o culoare sau importă un fișier. Poți începe și cu o invitație la un proiect.
 
 ![Un card din galerie cu navigare prin exemple și o acțiune New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Detaliile unei culori umplu previzualizarea cu acea culoare și extind **Linked 
 :::
 
 Panoul **Fonts** listează fonturile brandului tău, cu un **download** pentru fiecare, ca să le instalezi local sau să le trimiți unei tipografii.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Aplicații de design
+
+**Setări → Servicii conectate → Aplicații de design**
+
+În aplicația desktop, activează un program pentru a-i trimite culorile brandului.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Personalizează grila

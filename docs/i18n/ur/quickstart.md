@@ -22,11 +22,11 @@ lolly.tools، Lolly کے اپنے نمونہ ڈیزائن سسٹم **Lolly Demo*
 - <!--i:upload--> **ٹوکنز کی فائل۔** Lolly Design System Setup کے اوپر **Add from…**، DTCG، Tokens Studio یا Penpot ٹوکنز فائل، SVG یا `LollyBrand` پیک لیتا ہے۔ پیلیٹ فائل سے بھر جاتا ہے۔ ڈیزائن سسٹم خالی ہو تو Board پر **Start from a reference** یہی پکر کھولتا ہے۔
 - <!--i:pentool--> **مکمل ڈیزائن۔** Lolly Design میں **Import a design** چنیں اور Figma، Penpot، Illustrator، InDesign، Affinity، Photoshop، PowerPoint یا SVG فائل ڈالیں ([ہر فارمیٹ](/info/design-import.html#what-comes-in-from-each-app))۔ نیچے [اپنے پاس موجود کام لائیں](#bring-in-what-you-already-have) دیکھیں۔
 
-جب آپ پہلی بار گیلری کھولتے ہیں تو اوپر خیر مقدمی پیغام ایک اگلا قدم پیش کرتا ہے۔ lolly.tools پر **Start making**، Lolly Design میں Launch پوسٹر کھولتا ہے۔ نئی تنصیب پر **Make it yours**، Lolly Design System Setup کھولتا ہے۔ اس بٹن کے نیچے **Bring a file** ڈیزائن کے لیے فائل پکر کھولتا ہے، اور ان دو انتخابوں میں سے دوسرا لنک کے طور پر دکھتا ہے۔ ان میں سے کوئی بھی، یا بند کرنے کا بٹن، خیر مقدمی پیغام مستقل ہٹا دیتا ہے۔
+**اسے اپنا بنائیں** · رنگ چنیں یا فائل درآمد کریں۔ پروجیکٹ کی دعوت سے بھی آغاز کر سکتے ہیں۔
 
 ![نئے ڈیزائن سسٹم پر Lolly Design System Setup کا Colours کمرہ: ایک لائیو چپ، ایک فیلڈ اور پورا پہلا فیصلہ](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-آٹھ کمرے، کسی بھی ترتیب میں استعمال کیے جا سکتے ہیں، ڈیزائن سسٹم کو آگے بڑھاتے ہیں: **Board**، **Colours**، **Type**، **Logos**، **Tokens**، **Files**، **Rules** اور **Skills**۔ ایپ کا ہر پری ویو آپ کے ٹائپ کرتے ہی اپ ڈیٹ ہوتا ہے۔ [Lolly Design System Setup](/info/brand-studio.html) ہر کمرے کی تفصیل دیتا ہے۔
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 فونٹس آپ کی ڈیوائس پر رکھے جاتے ہیں۔ آپ کا منتخب Google Font برانڈ ایسیٹ کے طور پر محفوظ ہوتا ہے، اس لیے آپ کی ٹائپ آف لائن کام کرتی ہے اور ٹول کے ڈرا کرتے وقت کچھ حاصل نہیں کیا جاتا۔
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **ڈیکس۔** PowerPoint کی `.pptx` فائل Lolly پر ڈالیں تاکہ اس کی سلائیڈز ایسیٹس کے طور پر محفوظ ہوں۔ **Lolly Markdown Slides** میں Markdown سے نیا ڈیک لکھیں۔ [ڈیک کو نیا برانڈ دیں](/info/rebrand.html) ڈیک کو آپ کے ڈیزائن سسٹم پر منتقل کرتا ہے۔
 
 **ڈیٹا۔** ٹول کے دہرائے جانے والے فیلڈز بھرنے کے لیے CSV یا JSON جدول پیسٹ کریں یا ڈالیں۔ [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) ہر قطار کے لیے ایک مکمل فائل بناتا ہے۔
+
+### لنک سے فائل کھولیں
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### ایک بار کے کام سے ٹیمپلیٹ تک
 

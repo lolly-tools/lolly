@@ -34,6 +34,10 @@ Inuuna ng **Inspector** ang mga kontrol ng text o larawan ng napiling bagay. Nas
 
 ![Ang seksyong Document ng Inspector: ang mga tab na Selection at Canvas, saka Dimensions at Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Ilarawan ang slide
+
+Mag-right click sa canvas, piliin ang **New slide from layout** at magsulat ng isang pangungusap sa Ingles. Pindutin ang Enter para ilagay ang sarili mong teksto sa unang mungkahing layout.
+
 <!--i:eti-crop-->
 ## Pag-resize, pag-scale at pag-rotate
 
@@ -167,6 +171,10 @@ Puwedeng magkaroon ng stroke ang kahon, larawan, board at pen path: isang kulay,
 :::
 
 Ipinapakita ng nakasentrong stroke na bahagyang transparent ang page sa pamamagitan ng panloob na kalahati nito, hindi ang fill, sa canvas at sa bawat export. Pinananatili ng na-import na Penpot file ang alignment at mga lapad sa bawat panig ng bawat stroke. Naisasama rin ang `strokeAlign` at mga indibidwal na kapal ng stroke ng Figma file.
+
+## Gradient, balangkas at padron
+
+Para sa teksto, piliin ang **Gradient** o **Outline** sa inspector. Para ulitin ang larawan, piliin ang **Tile** sa **Image fit**.
 
 <!--i:eti-box-->
 ## Mga 3D scene at tool sa loob ng design

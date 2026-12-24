@@ -37,6 +37,7 @@ De studio bestaat uit ruimtes zonder vaste volgorde. Geen ruimte wacht op een an
 | **Tokens** | Hoeken, tussenruimte, schaduwen en elke andere benoemde waarde | `tokens` |
 | **Files** | De afbeeldingen, audio- en animatiebestanden die je merk bewaart | `catalogue` |
 | **Sound** | Geef vorm aan de geluidsidentiteit, muziek voor verschillende toepassingen en de relatie met de stem | `sound` |
+| **Writing** | Gewenste en te vermijden woorden, namen, zinslengte en voorbeelden van de schrijfstijl. | `voice` |
 | **Rules** | De regels die je merk toepast, getoetst aan echte voorbeelden | `usage` |
 | **Skills** | De schriftelijke normen van het merk voor mensen en agents, om te lezen en te downloaden | `skills` |
 
@@ -331,6 +332,10 @@ Een gebruik is een moment waarop het geluid speelt: om te beginnen **Explain**, 
 **Details** bevat het karakter van het merk (hoe het geluid moet aanvoelen, wat hetzelfde blijft en wat je moet vermijden) en de luisterbeoordeling. **Record a listening review** bewaart de naam van de beoordelaar, de datum en de notities bij de opgeslagen versie van het geluid. Elke wijziging maakt het geluid opnieuw een concept. Een beoordeling geldt voor die versie, niet voor elke melodie die later met het geluid wordt gemaakt: luister naar elk nieuw stuk voordat het wordt uitgebracht.
 
 **Make a music project** opent het gebruik in de muziekgenerator als een project dat het gebruik, de versie van het geluid en de exacte instellingen bewaart. **New tune** maakt daar een nieuwe compositie en behoudt het geluid. Als je de instellingen wijzigt, zet **Put the sound back** het geluid terug en gaat **Keep as my own** verder met een onafhankelijke melodie. Totdat je kiest, kan het project niet worden opgeslagen of gedownload als gemaakt met het geluid. Deellinks bevatten alleen de muziekinstellingen. Het project en een opgeslagen melodie bewaren ook de notities bij het geluid. Die blijven buiten deellinks en de openbare herkomstgegevens van het audiobestand. Bewaar een gerenderde opname wanneer de exacte audio toekomstige versies van de generator moet overleven.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Gewenste en te vermijden woorden, namen, zinslengte en voorbeelden van de schrijfstijl.
 
 <!--i:eti-checklist-->
 ## Regels

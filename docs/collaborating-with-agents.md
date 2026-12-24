@@ -34,6 +34,100 @@ Most AI creative tools blur three very different jobs into one prompt box and ho
 - **House rules and contrast checks:** automated APCA contrast measurements, required brand rules and visible writing feedback in **Before you export**.
 - **Honest provenance:** tamper-evident **[Content Credentials](/info/trust/content-credentials-identity.html)** that distinguish deterministic layout and plain cutouts from AI-generated audio, upscaled pixels or model-written copy.
 
+<!--i:eti-layers-->
+## How many tokens can you save?
+
+Imagine a tour with ten stops. Each city needs a matching card. Once you have a design in Lolly, the only thing that changes is the headline. If you already have the words, paste them into [Lolly Batch](/info/create/batch.html) and export all ten cards **without a model call**.
+
+If you want a model to write the headlines, ask for just the words. Here is the difference in **model output tokens** for a simple example.
+
+| What the model writes | One card | Ten cards |
+|---|---:|---:|
+| A complete SVG for each city | 72 | 720 |
+| Only the headline for each city | 4 | 40 |
+| Nothing, because you supplied the copy | 0 | 0 |
+
+That saves **680 output tokens** across ten cards when you switch from full SVGs to headlines. Lolly handles type, colour, positioning and export. If your current workflow already fills a template from a spreadsheet without AI, you already spend zero model tokens on that step.
+
+::: details How to check the counts
+Compare the headline `Meet us in Leeds` with this one-line SVG containing the same words.
+
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#123456"/><text x="600" y="315" text-anchor="middle" font-size="72" fill="white">Meet us in Leeds</text></svg>
+```
+
+Count each string separately with the `o200k_base` tokenizer, without a trailing newline. Repeat with London, York, Manchester, Liverpool, Bristol, Birmingham, Cardiff, Glasgow and Edinburgh in place of Leeds. Each pair gives the same counts.
+
+These are sample text outputs. They exclude prompts, tool definitions, message formatting, tool results and retries. Image generators may charge per image. To compare total usage, run the same brief both ways and add up the input and output tokens across all turns, including setup. A long tool description can outweigh the saving on a single card.
+:::
+
+### How many tokens does a finished file take?
+
+A poster can look right on screen and still come back from the printer for missing bleed. If the words and artwork are approved, set the bleed and export again. That costs rendering time and a print check, but you can do it without another model call.
+
+Agree on what counts as a pass before comparing workflows. Here are three example briefs. Choose a tool that offers the format you need.
+
+| Delivery brief | What to set in Lolly | What to check in the finished file |
+|---|---|---|
+| A4 poster for a printer asking for 3 mm bleed | Choose [Print PDF](/info/create/exporting.html#print), the printer's CMYK press profile and 3 mm bleed. Extend the artwork past the trim edge. | Run the printer's preflight checks. Confirm the trim size, artwork in the bleed area, colour separation and legibility of small type. |
+| 10 seconds of motion at 3840 × 2160 and 60 fps | Set the size, duration, [frame rate and codec](/info/create/exporting.html#video). The browser and encoder can limit what you get. | Inspect the dimensions, duration and frame timing. Expect 600 frames. Watch for repeated frames during motion and check sound stays in sync. |
+| A stereo excerpt from a 48 kHz WAV | Trim the uncompressed source in [Lolly Audiogram](/info/create/exporting.html#audio). Export WAV with fades off and volume unchanged. | Check the sample rate, both channels and the cut points. Compare the samples with the source excerpt and listen for clicks. |
+
+Start with the export card or the CLI’s `--export-report` to see what Lolly measured in the file. Use a print preflight tool or media inspector for requirements the report leaves unverified.
+
+**Count every attempt.** Give each workflow the same source material, delivery brief and retry limit. Record the model version and tools it can use. An agent with a suitable renderer may pass on the first try. Check creative quality separately with a reviewer.
+
+Divide all input and output tokens, including failed attempts and corrections, by the number of accepted files. For example, if ten posters use 8,000 tokens and nine pass, that is about **889 tokens per accepted poster**. If none pass, report the unmet requirement. Show the first-pass rate, rendering fees and human review time alongside the token count.
+
+For a team on Lolly Work, count the time to agree on settings and approve a sample once, then track corrections and review time on each batch. Compare those figures with the same batch made individually.
+
+### Run a fair production comparison
+
+Start with the [production calculator](/info/#savings). Its campaign example uses editable assumptions about tokens per draft, copy reuse, hours and acceptance. The ten SVGs above measure a separate text example. They cannot predict the cost of producing a customer reference PDF. Here, AI tokens measure model usage. Design tokens store choices such as colour. Access tokens grant permission.
+
+Test the same files with a current model and its normal tools, an existing script or template, and Lolly with and without agent assistance. Give each route the same data, fonts, time limit and delivery requirements. If a route cannot make the requested format, record that outcome. A screenshot of a slide cannot pass a request for editable text.
+
+| Sample brief | Review before accepting |
+|---|---|
+| Adapt a 12-slide deck to a second design system | Check editability, type substitution and overflow on every slide. |
+| Produce 50 cards from a spreadsheet | Match every row, including the longest names. Check margins, contrast and logo use. |
+| Update one series in a chart five times | Compare every value, unit and legend with the source after each edit. |
+
+Record first-pass successes, final accepted files, time to delivery and operator minutes. Keep first setup separate. Include provider fees for non-text generation, hosting and human review. Publish the model, version, date, tool versions, brief, retry cap and source files with any result you share. Only compare cost per 100 accepted outputs where at least one file passed. Label extrapolations.
+
+[Reproduce the ten-card text count](https://github.com/lolly-tools/lolly/blob/main/scripts/count-card-tokens.mjs) with the pinned tokenizer in the script instructions. It makes no model calls.
+
+### How much does it cost to localise a training video?
+
+Start with an approved lesson. Keep the images, scene order and soundbed fixed. Translate the text and record the narration for each target language. Reusing the edit can reduce production time even when both workflows use exactly the same number of AI tokens.
+
+Choose **Training videos** in the [production calculator](/info/#savings). This planning example starts with ten approved five-minute lessons and eight target languages. That gives 80 translated videos, or 400 finished minutes. The original lessons are outside the estimate.
+
+| Labour per finished minute | Edit each version separately | Reuse the approved layout in Lolly |
+|---|---|---|
+| Translate the script and on-screen text | 3 min | 3 min |
+| Record narration | 2 min | 2 min |
+| Edit and align visual cues | 8 min | 3 min |
+| Check language, timing and sound | 2 min | 2 min |
+| Total | 15 min | 10 min |
+
+These are editable assumptions. At USD 60 per hour, five minutes less work per finished minute would save **33 hours and 20 minutes**, or **USD 2,000** before setup. If your current editor already reuses the timeline just as effectively, set both editing times to three minutes. The saving falls to zero. Include any voice service, licensing, rendering and hosting fees separately.
+
+The example budgets one 1,000-output-token draft per lesson and target language on each side. That is 80,000 output tokens each. Replace those numbers with actual usage, including input, retries and corrections. Set calls to zero for supplied translations. The example makes no claim about a particular model's translation accuracy or video generation cost.
+
+**Check the finished lesson against the approved one.** Ask a fluent reviewer to compare names, numbers, warnings and the order of instructions. Watch for new or omitted steps, clipped text and cues that move ahead of the spoken instruction. Listen for narration masked by the soundbed. Inspect the [exported video](/info/create/exporting.html#video) before counting it as accepted. A consistent layout cannot verify a translation.
+
+### How much work does it take?
+
+| Who is making the cards? | Set up once | For each run |
+|---|---|---|
+| One person on lolly.tools | Pick a tool, set the colours and type, then check one card. No account needed. | Edit one headline and export, or choose **Make many versions** and paste the rows. |
+| A team without a shared server | Agree on a design and column names. Share the editable link and the design system with each contributor. | Each contributor opens the design, checks the version and imports their rows. Circulate changes by hand. |
+| A team with [Lolly Work](/info/start/organisation.html) already running | An administrator makes the tools and design system available. Give reviewers access to the shared project. | Sign in, load the rows and review exceptions together. Ask an agent to shorten only the headlines that overflow if policy permits. |
+| An organisation starting a new Lolly Work instance | An operator [chooses a deployment](/info/operate/deployment.html), configures access and publishes the tools and design system. Test with one team. | Follow the same shared review process. The operator also maintains the service, updates and backups. |
+
+**Lolly Work changes who manages the design and access.** The same ten headlines still take 40 output tokens. The team can reuse approved settings and resolve changes in one place. To estimate the effort for your organisation, time the first setup separately from the next batch and include review and corrections in both runs.
+
 <!--i:eti-table-->
 ## Start with what you already own
 
@@ -41,7 +135,7 @@ Pick what is already in your pocket or on your desk right now for the fastest pa
 
 | What you already have | Fastest way to start today | Where it runs and what stays local |
 |---|---|---|
-| **iPhone or iPad** | Trigger tools with **Siri** or **Apple Shortcuts**, lift subject cutouts and read camera text with Apple Vision on your device, and open shared `/t/...` links straight into Lolly Mobile. | Cutouts, text reading and layout run on the phone or tablet; no private camera roll upload is required. |
+| **iPhone or iPad** | Trigger tools with **Siri** or **Apple Shortcuts**, lift subject cutouts and read camera text with Apple Vision on your device, and open shared `/t/qr-code` links straight into Lolly Mobile. | Cutouts, text reading and layout run on the phone or tablet; no private camera roll upload is required. |
 | **Google Pixel or Samsung Galaxy phone** | Use on-device Android **AICore** and **ML Kit** text reading and subject cutouts, then edit and export in your mobile browser or the Android app. | Camera cutouts, text extraction and template rendering stay on the phone. |
 | **Chrome or Edge on any laptop** | Open your browser's built-in assistant sidebar (**WebMCP**) on an active Lolly tab to inspect and co-edit the open canvas, and check **Settings > This device** or **Settings > Preferences > Available offline** for local model packs. | The browser assistant acts inside your active tab session; downloaded offline models run locally on WebGPU or WASM. |
 | **A Mac or PC with no AI subscription** | Download free verified models under **Settings > Preferences > Available offline** (speech, captions, text reading, cutouts, rewording), or run a free local LLM in **Ollama** (`127.0.0.1:11434`) or **LM Studio** (`127.0.0.1:1234`) with **Ask an agent** in Lolly Desktop. | Zero cloud sign-in and zero per-token bill; prompts, drafts and media stay on your own computer. |
@@ -178,7 +272,7 @@ https://lolly.tools/t/chart?chartType=bar&heading=Signups+by+channel&data=Channe
 <!--i:eti-users-->
 ## Connected to Lolly Work with your team
 
-When your organisation runs **[Lolly Work](/info/start/organisation.html)**, agent collaboration fits into the same permissions, shared projects, comment threads and compliance controls your team already uses ([Invite an agent](/info/build/work-document-agents.html)).
+When your organisation runs **[Lolly Work](/info/start/organisation.html)**, agent collaboration fits into the same permissions, shared projects, comment threads and compliance controls your team already uses ([Invite an agent](/info/build/document-agents.html)).
 
 ### Pick the narrowest invitation scope for the job
 
@@ -196,11 +290,11 @@ Creative teams rarely work alone with an assistant. In a shared Lolly Work sessi
 
 - **In a shared Design document:** Pin a comment to a slide frame or headline layer and mention `@agent` alongside a human reviewer, such as *"@agent trim this German headline by fifteen characters so it clears the badge, then @maya for final wording"*.
 - **In Lolly Batch (`#/batch` > Exceptions):** After automated auto-fit runs across sixty campaign variants, open **Exceptions** so you only look at the four cells that still clip or flag a warning. Click a cell's comment pin and tag `@agent` to propose a shorter detached cell override right inside the thread ([Review only the Exceptions](/info/create/content-factory.html#step-4-review-only-the-exceptions)).
-- **Clear visibility in People and your inbox:** Everyone in the room sees the invited assistant in **People** tagged **AI agent** with the name of the teammate who invited that assistant. Replies and review handoffs surface in thread filters (**Involving me**, **Unread**) and member notices (**Needs you** / inbox review items), while formal **[Approvals](/info/manage/work-approvals.html)** always remain a human decision: an agent has no tool to approve a release or impersonate a reviewer ([Input, not impersonation](/info/trust/input-not-impersonation.html)).
+- **Clear visibility in People and your inbox:** Everyone in the room sees the invited assistant in **People** tagged **AI agent** with the name of the teammate who invited that assistant. Replies and review handoffs surface in thread filters (**Involving me**, **Unread**) and member notices (**Needs you** / inbox review items), while formal **[Approvals](/info/manage/approvals.html)** always remain a human decision: an agent has no tool to approve a release or impersonate a reviewer ([Input, not impersonation](/info/trust/input-not-impersonation.html)).
 
 ### Stay within organisation AI policy automatically
 
-In regulated industries, creative leads should never have to guess which AI features are cleared for production work. Lolly Work administrators control a workspace-wide **[AI policy](/info/manage/work-ai-policy.html)** (`policy.ai`):
+In regulated industries, creative leads should never have to guess which AI features are cleared for production work. Lolly Work administrators control a workspace-wide **[AI policy](/info/manage/managed-ai.html)** (`policy.ai`):
 
 - Managed AI starts **off by default** until an administrator enables reviewed capabilities (such as `speech`, speech recognition, `upscale`, `matte`, `ocr`, `depth`, `reword` and `agents`).
 - Connected web and desktop apps hold a short 60-second policy lease. If an organisation disables `agents` or model downloads, **Ask an agent**, **Allow AI control** and unapproved model rows turn off cleanly across managed apps without breaking deterministic tools, templates or manual exports.
@@ -213,7 +307,7 @@ Collaborating with models and assistants in Lolly never means giving up visibili
 
 ### What stays on your device versus what crosses an invitation
 
-- **Never leaves your device by default:** Opening `/t/...` links, running tools in the browser or desktop app, lifting cutouts, reading text from images, running downloaded **Available offline** models and talking to **Ollama** or **LM Studio** on `127.0.0.1` keep every byte on your own hardware.
+- **Never leaves your device by default:** Opening `/t/qr-code` links, running tools in the browser or desktop app, lifting cutouts, reading text from images, running downloaded **Available offline** models and talking to **Ollama** or **LM Studio** on `127.0.0.1` keep every byte on your own hardware.
 - **Crosses only when you ask:** When you connect a cloud assistant over MCP, invite an assistant from **Share**, or run **Ask an agent** with a cloud CLI (such as Claude Code or Codex), Lolly sends only the structured tool inputs or the open document's layer read model to the provider you chose. Personal uploaded image bytes are left out of live document reads, and no Lolly server logs your prompts in **Ask an agent** ([Privacy Policy](/info/trust/privacy.html)).
 - **Hosted deck and file calls:** Calling hosted MCP file tools such as `lolly_rebrand` or `lolly_read` on `lolly.tools/api/mcp` sends that deck to the endpoint in memory for that single request and stores nothing afterwards. For confidential decks, run `lolly rebrand` locally or point your assistant at a local MCP server.
 

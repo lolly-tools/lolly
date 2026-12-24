@@ -22,8 +22,6 @@
 <!--i:eti-download-->
 ## 安裝
 
-**從 Chrome Web Store 安裝：** 即將推出。發布後，按一下就能安裝擴充功能。
-
 **自行載入（開發者）。** 擴充功能的原始碼位於儲存庫的 `shells/chrome-extension/`。封裝步驟會從該資料夾建置正式套件。該套件僅適用於 `https://lolly.tools` 上的 Lolly。
 
 1. 執行 `pnpm run pack:chrome-extension`。它會將套件建置到 `dist/chrome-extension/`。

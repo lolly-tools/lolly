@@ -24,7 +24,7 @@ En la parte superior de la pantalla de inicio hay cuatro pestañas: **Tools**, *
 
 La barra al pie incluye **Open**, **Settings**, un campo de búsqueda, un atajo **Verify** a Lolly Verify y **Docs**, que abre estas guías. La barra aparece en Tools, Utilities, Assets, Projects, Settings y las guías dentro de la aplicación, y se oculta cuando abres una herramienta. [Lolly Search](/info/search.html) encuentra tus herramientas, trabajo guardado, recursos y ajustes desde ese campo. [Ask Lolly](/info/ask.html) responde a una pregunta escrita con la sección correspondiente de estas guías.
 
-Haz clic en una tarjeta para empezar un trabajo nuevo con esa herramienta. Puedes volver a abrir el trabajo guardado desde **Projects**. En la primera visita, una franja de bienvenida en la parte superior de la galería ofrece una acción para empezar: **Start making** con Lolly Demo o **Make it yours** para configurar tu propio design system.
+**Hazlo tuyo** · Elige un color o importa un archivo. También puedes empezar con una invitación a un proyecto.
 
 ![Una tarjeta de la galería con navegación de ejemplo y una acción Nueva](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Los detalles de un color llenan la vista previa con ese color y despliegan **Lin
 :::
 
 El panel **Fonts** enumera las tipografías de tu marca con un botón **download** para cada una, para instalarlas localmente o entregarlas a una imprenta.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Apps de diseño
+
+**Ajustes → Servicios conectados → Apps de diseño**
+
+En la aplicación de escritorio, activa una aplicación para compartir con ella los colores de la marca.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Haz tuya la cuadrícula

@@ -24,7 +24,7 @@ Empat tab berada di sepanjang bahagian atas skrin utama: **Tools**, **Utilities*
 
 Bar di bahagian bawah mengandungi **Open**, **Settings**, medan carian, pintasan **Verify** ke Lolly Verify dan **Docs**, yang membuka panduan ini. Bar itu kelihatan pada Tools, Utilities, Assets, Projects, Settings dan panduan dalam apl, dan tersembunyi apabila alat dibuka. [Lolly Search](/info/search.html) mencari alat, kerja tersimpan, aset dan tetapan anda melalui medan itu. [Ask Lolly](/info/ask.html) menjawab soalan yang ditaip dengan bahagian yang sepadan dalam panduan ini.
 
-Klik kad untuk memulakan kerja baharu dalam alat itu. Buka semula kerja tersimpan daripada **Projects**. Pada lawatan pertama, jalur ucapan di bahagian atas galeri menawarkan satu tindakan untuk bermula: **Start making** di bawah Lolly Demo, atau **Make it yours** untuk menyediakan sistem reka bentuk anda sendiri.
+**Jadikan ia milik anda** · Pilih warna atau import fail. Anda juga boleh bermula dengan jemputan projek.
 
 ![Kad galeri dengan navigasi contoh dan tindakan New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Butiran warna mengisi pratonton dengan warna itu dan mengembangkan **Linked valu
 :::
 
 Panel **Fonts** menyenaraikan muka taip jenama anda dengan **download** untuk setiap satu, untuk dipasang secara setempat atau diserahkan kepada kedai cetak.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Aplikasi reka bentuk
+
+**Tetapan → Perkhidmatan disambungkan → Aplikasi reka bentuk**
+
+Aktifkan program dalam aplikasi desktop untuk menghantar warna jenama ke program itu.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Sesuaikan grid anda

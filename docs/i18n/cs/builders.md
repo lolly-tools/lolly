@@ -21,9 +21,7 @@ Každý ovládací prvek níže vznikl z deklarovaného vstupu v `tool.json`. Ř
 
 ![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
 
-A škáluje to dál než na pět ovládacích prvků. Dej vstupu `section` a host ho složí pryč, takže i nástroj s padesáti vstupy, jako je D3 Chart Studio, se otevře jako krátký seznam a zbytek zůstane zařazený v pojmenovaných skupinách.
-
-![The D3 sidebar - a handful of primary controls, then Data, Columns, Chart, Axes and the other sections collapsed into one line each](/t/url-shot?url=%2F%23%2Ftool%2Fchart&width=1440&height=1600&dpi=192&waitMs=2400&walker=1&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&dark=1&filename=ov2-d3-sections)
+**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
 
 - **[Tvorba nástrojů](/info/authoring-tools.html)** - kompletní průvodce: manifest, šablona, styly, hooky, kompozice a publikování.
 - **[Tvorba assetů](/info/authoring-assets.html)** - assety v katalogu, úrovně, lokalizace, palety, tématizovatelné ikony a fonty.
@@ -46,9 +44,7 @@ A škáluje to dál než na pět ovládacích prvků. Dej vstupu `section` a hos
 
 ## Důvěra a data
 
-Práva a autorství jsou vstupy jako každý jiný. Embed & Track Image deklaruje pole pro autora, copyright, licenci a kontakt a export je zapíše do metadat samotného souboru i do jeho C2PA manifestu.
-
-![The Embed and Track Image controls - creator, copyright, a licence dropdown, contact and title, filled from the link](/t/url-shot?url=%2F%23%2Ftool%2Fclaim%3Fcreator%3DAda%2520Lovelace%26title%3DEngine%2520Notes&width=1440&height=1200&dpi=192&waitMs=2200&walker=1&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&dark=1&filename=ov2-rights-fields)
+**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
 
 - **[Identita Content Credentials](/info/content-credentials-identity.html)** - podepisování C2PA vydávané certifikační autoritou (CA) přímo na zařízení; kontrakty enginu a provozní runbook.
 - **[Přenos dat](/info/data-transfer.html)** - `lolly-backup` balíček: obálka, integrita a garance napříč shelly.

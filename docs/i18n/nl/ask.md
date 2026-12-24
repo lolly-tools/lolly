@@ -39,24 +39,31 @@ Een antwoordkaart heeft een vaste volgorde:
 3. **More in the docs** - maximaal vier andere overeenkomende secties, als links.
 4. **De rijen binnen de app**, onder dezelfde groepskoppen die Search gebruikt.
 
-De volledige tekst komt uit de Markdown-versie die elke documentatiepagina publiceert op `/info/<slug>.md`. Die versies zijn alleen in het Engels. In een andere taal, en op de weinige pagina's die niet uit Markdown zijn opgebouwd, toont het antwoord in plaats daarvan het korte fragment uit de zoekindex. De bronvermelding en de link **Open in docs** wijzen nog steeds naar de pagina in jouw taal.
+**Openen in documenten** · Open de bron van een antwoord en blader door de gids in de zijbalk of het venster.
+
+**Op deze pagina** · **Pagina's** · **Terug** · **Documentatie sluiten**
+
+<!--i:eti-pen-->
+## Het geopende document bewerken
+
+Probeer een Engelse opdracht in een tool of in Design. Je kunt de wijziging ongedaan maken.
+
+`make the heading blue` → **Ongedaan maken**
 
 <!--i:eti-map-pin-->
 ## Waar je het vindt
 
 De route is `#/ask`. Er is geen tabblad en geen tegel in het Utilities-raster. Je bereikt de weergave via de zoekbalk of het adres.
 
-- <!--i:search--> **Vanuit zoeken.** Elk resultatenpaneel eindigt met een rij **Ask Lolly: *je zoekopdracht***, onder de resultaten van de andere groepen. De rij opent `#/ask?q=…` en de weergave stelt de vraag eenmaal bij aankomst. De woorden komen aan in kleine letters zonder leestekens, dus pas ze zo nodig aan in het vraagveld.
+- <!--i:search--> **Zoeken → Ask Lolly** · `#/ask`
 - <!--i:link--> **Vanuit een link.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` opent de weergave met die vraag al gesteld. De hash stelt alleen de eerste vraag in. Vragen die je daarna typt, worden ter plekke beantwoord en veranderen het adres nooit.
-
-De zoekbalk is in deze weergave verborgen omdat het vraagveld Enter gebruikt. De terugpil brengt je terug naar waar je vandaan kwam.
 
 Antwoorden blijven deze sessie bewaard: ze staan er nog als je weggaat en terugkomt, en opnieuw laden wist ze. Er wordt niets naar de opslag geschreven, dus er is geen geschiedenis om te beheren.
 
 <!--i:eti-download-->
 ## Offline
 
-Antwoorden komen uit twee statische bestanden die de documentatiesite publiceert: de zoekindex per taal en de Markdown-versie van de pagina. Beide worden op naam opgehaald, dus Ask werkt zonder verbinding zodra ze in de cache staan. De gidsen lezen in de app slaat ze op in de cache. **Guides & docs** onder [Offline beschikbaar](/info/dashboard.html#available-offline) haalt de hele site, inclusief schermafbeeldingen, in één download op.
+Het antwoord komt van de gepubliceerde pagina in de beschikbare taal. Voor offline gebruik moeten de zoekindex, pagina’s en media in de cache staan.
 
 Zonder deze bestanden verschijnt het documentatiedeel van een antwoord niet en wordt er geen fout getoond. De rijen binnen de app verschijnen wel, omdat ze vergelijken met gegevens die al op het apparaat staan.
 

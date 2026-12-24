@@ -341,6 +341,12 @@ Baskı sonrası işlem bir mürekkep değildir. Varak, kabartma, çökertme, bö
 
 Aynı dosya bir bağlantıda `_spots=process`, komut satırında `--spots=process`, [MCP sunucusunda](/info/mcp.html) `spots: "process"` ve terminal uygulamasında **Spot inks** satırıyla istenir. Seçime ilişkin hiçbir bilgi dosyaya girmez: yalnızca mürekkepler değişir.
 
+### Baskı efektleri
+
+**Print PDF** içinde **Finish** ile folyo veya kısmi UV lak kalıbı oluşturun. Tüm tasarımı, açık ya da koyu alanları veya tek rengi seçin. Seçimi **Threshold** ile ayarlayın.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (parlak renkler)
 
 Dışa aktarma panelinin **HDR** kartı sıradan tasarımları HDR ekranlar için parlaklaştırır. Düzenleme boyunca HDR özgünlerini korumak için bkz. [Geniş renk ve HDR düzenleme](/info/hdr-editing.html).

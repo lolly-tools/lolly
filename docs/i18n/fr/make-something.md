@@ -1,6 +1,6 @@
 # Créer ton premier fichier
 
-Télécharge un code QR pour une adresse web et enregistre une copie que tu pourras rouvrir et modifier plus tard. Tu n'as besoin ni de compte ni de configuration préalable. Tu n'as besoin ni de compte ni de configuration.
+Télécharge un code QR pour une adresse web et enregistre une copie que tu pourras rouvrir et modifier plus tard. Tu n'as besoin ni de compte ni de configuration préalable.
 
 ::: note Avant de commencer
 Prépare l'adresse web que le code doit ouvrir, en commençant par `https://`.

@@ -24,7 +24,7 @@ Startskärmen har fyra flikar överst och ett fält längst ner. När ett verkty
 
 I fältet längst ner finns **Open**, **Settings**, ett sökfält, en **Verify**-genväg till Lolly Verify och **Docs**, som öppnar de här guiderna. Fältet visas i Tools, Utilities, Assets, Projects, Settings och guiderna i appen och döljs när ett verktyg öppnas. [Lolly Search](/info/search.html) hittar dina verktyg, sparat arbete, tillgångar och inställningar via sökfältet. [Fråga Lolly](/info/ask.html) besvarar en skriven fråga med det avsnitt i guiderna som matchar.
 
-Klicka på ett kort för att börja ett nytt arbete i verktyget. Öppna sparat arbete igen via **Projects**. Vid första besöket erbjuder en hälsningsrad överst i galleriet en åtgärd för att komma igång: **Start making** under Lolly Demo, eller **Make it yours** för att ställa in ditt eget designsystem.
+**Gör den till din** · Välj en färg eller importera en fil. Du kan också börja med en projektinbjudan.
 
 ![Ett kort i galleriet med navigering mellan exempel och åtgärden Ny](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ En färgs detaljer fyller förhandsvisningen med färgen och fäller ut **Linked
 :::
 
 Panelen **Fonts** listar varumärkets typsnitt med **download** för vart och ett, för lokal installation eller överlämning till ett tryckeri.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Designappar
+
+**Inställningar → Anslutna tjänster → Designappar**
+
+Aktivera ett program i skrivbordsappen för att dela varumärkets färger med det.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Anpassa rutnätet

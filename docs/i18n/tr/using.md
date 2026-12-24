@@ -24,7 +24,7 @@ Ana ekranın üst kısmında dört sekme bulunur: **Tools**, **Utilities**, **As
 
 Alttaki çubukta **Open**, **Settings**, arama alanı, Lolly Verify'a giden **Verify** kısayolu ve bu kılavuzları açan **Docs** bulunur. Çubuk, Tools, Utilities, Assets, Projects, Settings ve uygulama içi kılavuzlarda görünür; bir araç açıldığında gizlenir. [Lolly Search](/info/search.html), bu alandan araçlarını, kayıtlı işlerini, varlıklarını ve ayarlarını bulur. [Ask Lolly](/info/ask.html), yazdığın soruya bu kılavuzların ilgili bölümüyle yanıt verir.
 
-O araçta yeni bir işe başlamak için bir karta tıkla. Kayıtlı işler **Projects** üzerinden yeniden açılır. İlk ziyarette, galerinin üstündeki karşılama bandı başlamak için bir eylem sunar: Lolly Demo altında **Start making** veya kendi tasarım sistemini kurmak için **Make it yours**.
+**Sana özel yap** · Bir renk seçin veya dosya içe aktarın. Proje davetiyle de başlayabilirsiniz.
 
 ![Örnek gezinme ve New eylemi bulunan bir galeri kartı](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Bir rengin ayrıntıları, önizlemeyi o renkle doldurur ve **Linked values** (C
 :::
 
 **Fonts** paneli, yerel olarak kurmak veya matbaaya vermek için her birinde **download** bulunan marka yazı tiplerini listeler.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Tasarım uygulamaları
+
+**Ayarlar → Bağlı hizmetler → Tasarım uygulamaları**
+
+Marka renklerini paylaşmak için masaüstü uygulamasında ilgili programı etkinleştirin.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Izgarayı kendine göre düzenle

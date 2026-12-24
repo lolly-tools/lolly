@@ -24,7 +24,7 @@ V horní části domovské obrazovky jsou čtyři karty: **Tools**, **Utilities*
 
 Na dolní liště najdeš **Open**, **Settings**, vyhledávací pole, zkratku **Verify** do Lolly Verify a **Docs**, které otevře tyto průvodce. Lišta je vidět v Tools, Utilities, Assets, Projects, Settings a průvodcích v aplikaci a po otevření nástroje se skryje. [Lolly Search](/info/search.html) z tohoto pole vyhledává nástroje, uloženou práci, assety a nastavení. [Ask Lolly](/info/ask.html) na napsanou otázku odpoví odpovídající sekcí těchto průvodců.
 
-Klikni na kartu a začni v daném nástroji novou práci. Uloženou práci znovu otevřeš z **Projects**. Při první návštěvě nabízí uvítací pruh nahoře v galerii jednu akci pro začátek: **Start making** v Lolly Demo nebo **Make it yours** pro nastavení vlastního designového systému.
+**Udělej si to po svém** · Vyberte barvu nebo importujte soubor. Začít můžete i pozvánkou k projektu.
 
 ![Karta v galerii s ukázkovou navigací a akcí New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -221,6 +221,16 @@ Podrobnosti barvy vyplní náhled danou barvou a rozbalí **Linked values** (jej
 :::
 
 Panel **Fonts** vypisuje písma tvé značky a u každého nabízí **download** pro místní instalaci nebo předání tiskárně.
+
+<a id="give-your-other-apps-the-brand"></a>
+
+### Aplikace pro design
+
+**Nastavení → Připojené služby → Aplikace pro design**
+
+V počítačové aplikaci zapněte program, kterému chcete předat barvy značky.
+
+GIMP · Inkscape · Krita · LibreOffice · Blender
 
 <!--i:eti-grid-->
 ## Přizpůsob si mřížku

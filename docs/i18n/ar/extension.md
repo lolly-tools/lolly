@@ -22,8 +22,6 @@
 <!--i:eti-download-->
 ## التثبيت
 
-**من Chrome Web Store:** قريبا. بمجرد نشر الإضافة، يمكن تثبيتها بنقرة واحدة.
-
 **حملها بنفسك (للمطورين).** توجد الشيفرة المصدرية للإضافة في المستودع في `shells/chrome-extension/`. تبني خطوة التحزيم حزمة الإنتاج من ذلك المجلد. لا تعمل تلك الحزمة إلا مع Lolly على `https://lolly.tools`.
 
 1. شغل `pnpm run pack:chrome-extension`. يبني الحزمة في `dist/chrome-extension/`.

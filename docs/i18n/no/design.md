@@ -34,6 +34,10 @@ I **Inspector** vises det valgte objektets tekst- eller bildekontroller først. 
 
 ![Document-delen i Inspector: fanene Selection og Canvas, etterfulgt av Dimensions og Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Beskriv et lysbilde
+
+Høyreklikk på arbeidsflaten, velg **New slide from layout** og skriv en setning på engelsk. Trykk på Enter for å bruke det første forslaget med din tekst.
+
 <!--i:eti-crop-->
 ## Endre størrelse, skaler og roter
 
@@ -167,6 +171,10 @@ En boks, et bilde, et tegnebrett og en pennbane kan alle ha en strek: en farge, 
 :::
 
 En delvis gjennomsiktig, sentrert strek viser siden gjennom den indre halvdelen, ikke fyllet, på lerretet og i alle eksporter. En importert Penpot-fil beholder hver streks justering og bredder per side. En Figma-fils `strokeAlign` og individuelle strektykkelser følger også med.
+
+## Fargeoverganger, omriss og mønstre
+
+Velg **Gradient** eller **Outline** for tekst i inspektøren. Velg **Tile** under **Image fit** for å gjenta et bilde.
 
 <!--i:eti-box-->
 ## 3D-scener og verktøy inne i et design

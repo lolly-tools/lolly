@@ -341,6 +341,12 @@ Kortet **Before you export** og `lolly preflight` teller platene filen vil ha. N
 
 En lenke ber om den samme filen med `_spots=process`, kommandolinjen med `--spots=process`, [MCP-serveren](/info/mcp.html) med `spots: "process"` og terminalappen med raden **Spot inks**. Ingenting om valget skrives inn i filen: bare trykkfargene endres.
 
+### Etterbehandling av trykk
+
+Velg **Finish** i **Print PDF** for å lage en plate for folie eller punktlakk. Velg hele motivet, lyse eller mørke områder eller én farge. Juster utvalget med **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (lyssterke farger)
 
 Kortet **HDR** i eksportpanelet gjør vanlig grafikk lysere for HDR-skjermer. For å bevare HDR-originaler gjennom redigeringen, se [Utvidet fargerom og HDR-redigering](/info/hdr-editing.html).

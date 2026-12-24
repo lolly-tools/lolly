@@ -22,8 +22,6 @@ Ogni controllo funziona senza l'estensione: l'URL di destinazione, la profondit√
 <!--i:eti-download-->
 ## Installa
 
-**Dal Chrome Web Store:** in arrivo. Una volta pubblicata, l'estensione si installa con un clic.
-
 **Caricala da te (sviluppatori).** Il codice sorgente dell'estensione si trova nel repository in `shells/chrome-extension/`. Il passaggio di creazione del pacchetto genera il pacchetto di produzione da quella cartella. Quel pacchetto funziona solo con Lolly su `https://lolly.tools`.
 
 1. Esegui `pnpm run pack:chrome-extension`. Crea il pacchetto in `dist/chrome-extension/`.

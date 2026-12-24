@@ -22,11 +22,11 @@ Vyber cestu podle toho, co máš:
 - <!--i:upload--> **Soubor tokenů.** **Add from…** nahoře v Lolly Design System Setup přijímá soubor tokenů DTCG, Tokens Studio nebo Penpot, SVG nebo balíček `LollyBrand`. Paleta se vyplní ze souboru. Dokud je designový systém prázdný, **Start from a reference** na Board otevírá stejný výběr.
 - <!--i:pentool--> **Hotový návrh.** V Lolly Design zvol **Import a design** a přetáhni soubor Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint nebo SVG ([všechny formáty](/info/design-import.html#what-comes-in-from-each-app)). Viz níže [Přenes, co už máš](#bring-in-what-you-already-have).
 
-Při prvním otevření galerie nabídne uvítání nahoře jeden další krok. Na lolly.tools otevře **Start making** Lolly Design s plakátem Launch. V nové instalaci otevře **Make it yours** Lolly Design System Setup. Pod tímto tlačítkem otevře **Bring a file** výběr souboru s návrhem a druhá z těchto dvou možností se zobrazí jako odkaz. Kterákoli z nich nebo tlačítko zavření uvítání natrvalo skryje.
+**Udělej si to po svém** · Vyberte barvu nebo importujte soubor. Začít můžete i pozvánkou k projektu.
 
 ![Sekce Colours v Lolly Design System Setup u nového designového systému: jeden živý vzorek barvy, jedno pole a celé první rozhodnutí](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Osm sekcí, které můžeš použít v libovolném pořadí, rozvíjí designový systém dál: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** a **Skills**. Každý náhled v aplikaci se aktualizuje při psaní. [Lolly Design System Setup](/info/brand-studio.html) popisuje každou sekci.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Písma se uchovávají na tvém zařízení. Vybrané písmo z Google Fonts se uloží jako asset značky, takže tvá typografie funguje offline a při kreslení nástroje se nic nenačítá.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Sady snímků.** Přetáhni na Lolly soubor PowerPoint `.pptx` a jeho snímky se uloží jako assety. Novou sadu snímků napiš v Markdown v **Lolly Markdown Slides**. [Převedení sady snímků na jinou značku](/info/rebrand.html) přizpůsobí sadu tvému designovému systému.
 
 **Data.** Vlož nebo přetáhni tabulku CSV či JSON a vyplň tak opakující se pole nástroje. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) vytvoří pro každý řádek jeden hotový soubor.
+
+### Otevření souboru z odkazu
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### Od jednorázového návrhu k šabloně
 

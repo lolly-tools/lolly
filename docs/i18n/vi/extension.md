@@ -22,8 +22,6 @@ Mọi điều khiển đều hoạt động mà không cần tiện ích mở r�
 <!--i:eti-download-->
 ## Cài đặt
 
-**Từ Chrome Web Store:** sắp có. Khi được phát hành, tiện ích mở rộng sẽ cài đặt chỉ bằng một cú nhấp.
-
 **Tự tải vào (dành cho nhà phát triển).** Mã nguồn của tiện ích mở rộng nằm trong kho mã tại `shells/chrome-extension/`. Bước đóng gói tạo gói dùng chính thức từ thư mục đó. Gói này chỉ hoạt động với Lolly tại `https://lolly.tools`.
 
 1. Chạy `pnpm run pack:chrome-extension`. Lệnh này tạo gói trong `dist/chrome-extension/`.

@@ -341,6 +341,12 @@ Kortet **Before you export** och `lolly preflight` räknar plåtarna som filen k
 
 En länk begär samma fil med `_spots=process`, kommandoraden med `--spots=process`, [MCP-servern](/info/mcp.html) med `spots: "process"` och terminalappen med sin rad **Spot inks**. Inget om valet skrivs in i filen: bara tryckfärgerna ändras.
 
+### Efterbehandling av tryck
+
+Välj **Finish** i **Print PDF** för en plåt för folie eller partiell UV-lack. Välj hela motivet, ljusa eller mörka områden eller en färg. Justera urvalet med **Threshold**.
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (ljusstarka färger)
 
 Exportpanelens **HDR**-kort gör vanlig grafik ljusstarkare för HDR-skärmar. För att bevara HDR-original genom redigeringen, se [Brett färgomfång och HDR-redigering](/info/hdr-editing.html).

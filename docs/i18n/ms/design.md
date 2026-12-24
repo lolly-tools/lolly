@@ -34,6 +34,10 @@ Kanvas bertindak sebagai papan tampal pereka yang mengelilingi artboard:
 
 ![Bahagian Document Inspector: tab Selection dan Canvas, diikuti Dimensions dan Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Terangkan slaid
+
+Klik kanan pada kanvas, pilih **New slide from layout** dan taip satu ayat dalam bahasa Inggeris. Tekan Enter untuk menggunakan susun atur pertama dengan teks anda.
+
 <!--i:eti-crop-->
 ## Ubah saiz, skala dan putar
 
@@ -167,6 +171,10 @@ Kotak, gambar, papan dan laluan pen masing-masing boleh mempunyai lejang: warna,
 :::
 
 Lejang berpusat yang separa lutsinar menampakkan halaman melalui separuh dalamnya, bukannya isian, pada kanvas dan dalam setiap eksport. Fail Penpot yang diimport mengekalkan penjajaran setiap lejang dan lebar setiap sisinya. `strokeAlign` dan ketebalan lejang individu dalam fail Figma turut dibawa bersama.
+
+## Kecerunan, garis luar dan corak
+
+Untuk teks, pilih **Gradient** atau **Outline** dalam pemeriksa. Untuk mengulang imej, pilih **Tile** dalam **Image fit**.
 
 <!--i:eti-box-->
 ## Adegan 3D dan alat dalam reka bentuk

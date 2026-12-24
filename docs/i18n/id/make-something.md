@@ -1,6 +1,6 @@
 # Buat file pertama Anda
 
-Unduh kode QR untuk alamat web dan simpan salinan yang dapat Anda buka dan ubah nanti. Anda tidak memerlukan akun dan tidak perlu menyiapkan apa pun terlebih dahulu. Anda tidak memerlukan akun atau penyiapan.
+Unduh kode QR untuk alamat web dan simpan salinan yang dapat Anda buka dan ubah nanti. Anda tidak memerlukan akun dan tidak perlu menyiapkan apa pun terlebih dahulu.
 
 ::: note Sebelum memulai
 Siapkan alamat web yang akan dibuka kode, diawali dengan `https://`.

@@ -22,8 +22,6 @@ Všechny ovládací prvky fungují bez rozšíření: cílová URL, hloubka posu
 <!--i:eti-download-->
 ## Instalace
 
-**Z Chrome Web Store:** již brzy. Po zveřejnění se rozšíření nainstaluje jedním kliknutím.
-
 **Načti si ho sám (pro vývojáře).** Zdrojový kód rozšíření je v repozitáři v `shells/chrome-extension/`. Krok balení vytvoří z této složky produkční balíček. Tento balíček funguje jen s Lolly na `https://lolly.tools`.
 
 1. Spusť `pnpm run pack:chrome-extension`. Vytvoří balíček v `dist/chrome-extension/`.

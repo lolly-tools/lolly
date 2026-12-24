@@ -22,11 +22,11 @@ lolly.tools відкривається з **Lolly Demo**, власною зра�
 - <!--i:upload--> **Файл токенів.** **Add from…** угорі Lolly Design System Setup приймає файл токенів DTCG, Tokens Studio чи Penpot, SVG або пакет `LollyBrand`. Палітра заповнюється з файлу. Поки дизайн-система порожня, **Start from a reference** на Board відкриває той самий вибірник.
 - <!--i:pentool--> **Готовий дизайн.** У Lolly Design виберіть **Import a design** і перетягніть файл Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint або SVG ([усі формати](/info/design-import.html#what-comes-in-from-each-app)). Див. [Перенесіть те, що вже маєте](#bring-in-what-you-already-have) нижче.
 
-Коли ви вперше відкриваєте галерею, привітання вгорі пропонує один наступний крок. На lolly.tools **Start making** відкриває Lolly Design із плакатом Launch. На новому встановленні **Make it yours** відкриває Lolly Design System Setup. Під цією кнопкою **Bring a file** відкриває вибірник файлу дизайну, а інший із цих двох варіантів показується посиланням. Будь-який із них або кнопка закриття назавжди прибирає привітання.
+**Зробіть це своїм** · Виберіть колір або імпортуйте файл. Також можна почати із запрошення до проєкту.
 
 ![Кімната Colours у Lolly Design System Setup для нової дизайн-системи: один живий зразок кольору, одне поле й усе для першого рішення](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-Вісім кімнат, якими можна користуватися в будь-якому порядку, розвивають дизайн-систему далі: **Board**, **Colours**, **Type**, **Logos**, **Tokens**, **Files**, **Rules** та **Skills**. Кожен попередній перегляд у застосунку оновлюється під час введення. [Lolly Design System Setup](/info/brand-studio.html) описує кожну кімнату.
+[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
 
 Шрифти зберігаються на вашому пристрої. Вибраний шрифт Google Font зберігається як ресурс бренду, тож ваші шрифти працюють офлайн і нічого не завантажується, коли інструмент малює.
 
@@ -60,6 +60,10 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 **Колоди.** Перетягніть файл PowerPoint `.pptx` у Lolly, щоб зберегти його слайди як ресурси. Створіть нову колоду з Markdown у **Lolly Markdown Slides**. [Ребрендинг колоди](/info/rebrand.html) переносить колоду на вашу дизайн-систему.
 
 **Дані.** Вставте чи перетягніть таблицю CSV або JSON, щоб заповнити повторювані поля інструмента. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) створює один готовий файл на кожен рядок.
+
+### Відкриття файлу за посиланням
+
+[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
 
 ### Від разового макета до шаблону
 

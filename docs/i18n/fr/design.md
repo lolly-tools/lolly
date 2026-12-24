@@ -34,6 +34,10 @@ L'**Inspector** affiche d'abord les contrôles de texte ou d'image de l'objet s�
 
 ![La section Document de l'Inspector : les onglets Selection et Canvas, suivis de Dimensions et Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
+## Décrire une diapositive
+
+Fais un clic droit sur le canevas, choisis **New slide from layout** et écris ta phrase en anglais. Appuie sur Entrée pour utiliser la première proposition. Le texte vient de toi.
+
 <!--i:eti-crop-->
 ## Redimensionner, mettre à l'échelle et faire pivoter
 
@@ -167,6 +171,10 @@ Un bloc, une image, un plan de travail et un tracé de plume peuvent chacun port
 :::
 
 Un trait centré translucide laisse voir la page à travers sa moitié intérieure, pas le remplissage, sur le canevas et dans chaque export. Un fichier Penpot importé conserve l'alignement et les épaisseurs par côté de chaque trait. Le `strokeAlign` et les épaisseurs individuelles de trait d'un fichier Figma sont aussi repris.
+
+## Dégradés, contours et motifs
+
+Pour un texte, choisis **Gradient** ou **Outline** dans l’inspecteur. Pour répéter une image, choisis **Tile** dans **Image fit**.
 
 <!--i:eti-box-->
 ## Scènes 3D et outils dans un design

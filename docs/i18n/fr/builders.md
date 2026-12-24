@@ -21,9 +21,7 @@ Chaque contrôle ci-dessous a été généré à partir d'une entrée déclarée
 
 ![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
 
-Et ça monte bien au-delà de cinq contrôles. Donne une `section` à une entrée et le host la replie : un outil à cinquante entrées comme D3 Chart Studio s'ouvre malgré tout sur une pile courte, le reste étant rangé derrière des groupes nommés.
-
-![The D3 sidebar - a handful of primary controls, then Data, Columns, Chart, Axes and the other sections collapsed into one line each](/t/url-shot?url=%2F%23%2Ftool%2Fchart&width=1440&height=1600&dpi=192&waitMs=2400&walker=1&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&dark=1&filename=ov2-d3-sections)
+**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
 
 - **[Guide de création d'outils](/info/authoring-tools.html)** - le guide complet : manifeste, template, styles, hooks, composition et publication.
 - **[Créer des assets](/info/authoring-assets.html)** - assets du catalogue, niveaux, locales, palettes, icônes thémables et polices.
@@ -46,9 +44,7 @@ Et ça monte bien au-delà de cinq contrôles. Donne une `section` à une entré
 
 ## Confiance et données
 
-Les droits et la paternité sont des entrées comme les autres. Embed & Track Image déclare des champs auteur, copyright, licence et contact, et l'export les écrit dans les métadonnées du fichier lui-même et dans son manifeste C2PA.
-
-![The Embed and Track Image controls - creator, copyright, a licence dropdown, contact and title, filled from the link](/t/url-shot?url=%2F%23%2Ftool%2Fclaim%3Fcreator%3DAda%2520Lovelace%26title%3DEngine%2520Notes&width=1440&height=1200&dpi=192&waitMs=2200&walker=1&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&dark=1&filename=ov2-rights-fields)
+**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
 
 - **[Identité Content Credentials](/info/content-credentials-identity.html)** - signature délivrée par une autorité de certification (AC) pour le C2PA sur l'appareil ; contrats du moteur et runbook opérateur.
 - **[Transfert de données](/info/data-transfer.html)** - le bundle `lolly-backup` : enveloppe, intégrité, et garanties inter-shells.

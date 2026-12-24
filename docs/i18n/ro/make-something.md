@@ -1,6 +1,6 @@
 # Creează primul tău fișier
 
-Descarcă un cod QR pentru o adresă web și salvează o copie pe care o poți deschide și modifica mai târziu. Nu ai nevoie de cont și nu trebuie să configurezi nimic în prealabil. Nu ai nevoie de cont sau de configurare.
+Descarcă un cod QR pentru o adresă web și salvează o copie pe care o poți deschide și modifica mai târziu. Nu ai nevoie de cont și nu trebuie să configurezi nimic în prealabil.
 
 ::: note Înainte să începi
 Pregătește adresa web pe care trebuie să o deschidă codul, începând cu `https://`.

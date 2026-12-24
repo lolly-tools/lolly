@@ -341,6 +341,12 @@ Lollyには、FograのFOGRA39特性データに合わせて作成し、CC0で公
 
 リンクでは`_spots=process`、コマンドラインでは`--spots=process`、[MCPサーバー](/info/mcp.html)では`spots: "process"`、ターミナルアプリでは**Spot inks**行で、同じファイルを指定できます。この選択についての情報はファイルには含まれず、インクだけが変わります。
 
+### 印刷の仕上げ
+
+**Print PDF** の **Finish** で箔押しや部分 UV ニス用の版を作成します。全体、明るい部分、暗い部分、または 1 色を選び、**Threshold** で範囲を調整します。
+
+`_finish=foil:dark:50` · `--finish=foil:dark:50`
+
 ### HDR (明るい色)
 
 書き出しパネルの**HDR**カードは、通常のアートワークをHDR画面向けに明るくします。編集を通してHDRの原本を保持するには、[広色域とHDRの編集](/info/hdr-editing.html)をご覧ください。

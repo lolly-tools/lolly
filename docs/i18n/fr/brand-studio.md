@@ -37,6 +37,7 @@ Le studio est un ensemble d'espaces sans ordre imposé. Aucun espace ne dépend 
 | **Tokens** | Angles, espacement, ombres et toutes les autres valeurs nommées | `tokens` |
 | **Files** | Les images, fichiers audio et animations que ta marque conserve | `catalogue` |
 | **Sound** | Façonner l'identité sonore, la musique pour différents usages et la relation à la voix | `sound` |
+| **Writing** | Mots à privilégier ou à éviter, noms, longueur des phrases et exemples de ton. | `voice` |
 | **Rules** | Les règles qu'applique ta marque, vérifiées sur des exemples réels | `usage` |
 | **Skills** | Les normes écrites de la marque pour les personnes et les agents, à lire et à télécharger | `skills` |
 
@@ -331,6 +332,10 @@ Un usage est un moment où le son est joué : **Explain**, **Demonstrate** et **
 **Details** contient le caractère de la marque (l'impression que le son doit donner, ce qui reste identique et ce qu'il faut éviter) et l'évaluation d'écoute. **Record a listening review** conserve le nom de la personne qui évalue, la date et ses notes avec la version enregistrée du son. Tout changement remet le son à l'état de brouillon. Une évaluation couvre cette version, pas chaque morceau créé à partir du son ensuite : écoute chaque nouvelle pièce avant sa diffusion.
 
 **Make a music project** ouvre l'usage dans le générateur de musique comme un projet qui conserve l'usage, la version du son et les réglages exacts. **New tune** y crée une nouvelle composition et conserve le son. Si tu modifies les réglages, **Put the sound back** revient au son, et **Keep as my own** poursuit avec un morceau indépendant. Tant que tu n'as pas choisi, le projet ne peut pas être enregistré ou téléchargé comme créé à partir du son. Les liens de partage ne contiennent que les réglages musicaux. Le projet et un morceau enregistré conservent aussi les notes du son, qui restent absentes des liens de partage et des informations de provenance publiques du fichier audio. Conserve un enregistrement du rendu quand l'audio exact doit survivre aux futures versions du générateur.
+
+## Writing
+
+[Writing](/#/start?area=voice) · Mots à privilégier ou à éviter, noms, longueur des phrases et exemples de ton.
 
 <!--i:eti-checklist-->
 ## Règles
