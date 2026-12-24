@@ -7001,7 +7001,7 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // own first sentence, else the site line for the landing page.
   const production = isForm ? loadLandingJson<ProductionCopy>('production.json') : null;
   const description = production
-    ? loadLandingJson<FormCopy>('form.json').intro + ' ' + production.intro
+    ? loadLandingJson<FormCopy>('form.json').intro
     : t(page.description || mdDescription(md) || SITE_DESCRIPTION);
 
   // The print edition, on the English page that names one (empty everywhere else).
@@ -7079,7 +7079,7 @@ ${mast ? mast.band : pathwaysBand('')}
   const pageTitle  = production ? `Lolly Tools | ${t('Design')} · ${production.compare} - Open-Source Brand Engine & MCP Server` : isLanding ? LANDING_TITLE : `${t(page.title)} - ${TITLE_BRAND}`;
   const pageFaqQs = FAQ_JSONLD_SLUGS.has(page.slug) ? hubQuestions(md) : [];
   const pageJsonLd = production
-    ? sideDoorJsonLd({ name: 'Lolly', description, url: SITE_URL, featureList: [production.title, production.plan, 'MCP'] })
+    ? sideDoorJsonLd({ name: 'Lolly', description: description + ' ' + production.intro, url: SITE_URL, featureList: [production.title, production.plan, 'MCP'] })
     : (!page.generated && page.slug !== MUSIC_HUB)
       ? sideDoorJsonLd({ name: 'Lolly Tools', description, url: `${SITE_URL}${localeHref(lang, page.slug)}` })
       : '';
