@@ -181,7 +181,7 @@ export function buildLlmsFullTxt(o: AgentDocsOpts): string {
     ].join('\n');
   });
   return [
-    '# Lolly - full documentation',
+    '# Lolly & Lolly Work - full documentation',
     '',
     `> ${o.description}`,
     '',
@@ -220,6 +220,10 @@ and every page there has a markdown twin at the same path with \`.md\` in place 
 | Every docs page in one file | ${u}/llms-full.txt |
 | Discovery record (JSON) | ${u}/.well-known/lolly.json |
 | HTTP surface (OpenAPI 3.1) | ${u}/openapi.json |
+| Lolly Work /api/v1 reference | ${twinUrl(o, 'work-api')} |
+| Helm values schema (values.schema.json) | ${SOURCE_URL}/blob/main/deploy/helm/values.schema.json |
+| Sovereign profile values schema | ${SOURCE_URL}/blob/main/deploy/helm/profiles/sovereign/values.schema.json |
+| Policy and contract JSON Schemas | ${SOURCE_URL}/tree/main/schemas |
 | Format claims | ${u}/info/capabilities.json |
 | Tool catalog (generated index) | ${u}/catalog/tools/index.json |
 | One tool's manifest | ${u}/tools/{id}/tool.json |
@@ -467,6 +471,10 @@ export function buildWellKnown(o: AgentDocsOpts): Record<string, unknown> {
     llms: `${u}/llms.txt`,
     llms_full: `${u}/llms-full.txt`,
     openapi: `${u}/openapi.json`,
+    work_api_docs: `${u}/info/build/work-api.md`,
+    helm_values_schema: `${SOURCE_URL}/blob/main/deploy/helm/values.schema.json`,
+    sovereign_values_schema: `${SOURCE_URL}/blob/main/deploy/helm/profiles/sovereign/values.schema.json`,
+    schemas: `${SOURCE_URL}/tree/main/schemas`,
     docs: `${u}/info/`,
     docs_markdown: `${u}/info/{path}.md`,
     sitemap: `${u}/info/sitemap.xml`,

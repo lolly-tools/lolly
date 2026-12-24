@@ -102,3 +102,22 @@ test('the Settings row follows a choice made in the menu', async () => {
     assert.equal(dots(settings)[5]!.getAttribute('aria-checked'), 'true');
   } finally { detach(); control.destroy(); settings.remove(); }
 });
+
+test('"Only in this tab" keeps what is on screen for this tab, and clearing the tick goes back to the device', async () => {
+  const session = dom.window.sessionStorage;
+  Object.defineProperty(globalThis, 'sessionStorage', { value: session, configurable: true });
+  const host = fakeHost();
+  Object.assign(host.designSystems, { deviceActiveId: async () => 'shipped' });
+  const detach = attachDesignSystemMenu(trigger(), host as unknown as Host);
+  const tick = () => menu()!.querySelector<HTMLButtonElement>('[data-act="tab"]')!;
+  try {
+    trigger().click(); await settle();
+    assert.equal(tick().getAttribute('aria-checked'), 'false');
+    tick().click(); await settle();
+    assert.equal(session.getItem('lolly:tab-design-system'), 'shipped');
+    trigger().click(); await settle();
+    assert.equal(tick().getAttribute('aria-checked'), 'true');
+    tick().click(); await settle();
+    assert.equal(session.getItem('lolly:tab-design-system'), null);
+  } finally { detach(); session.clear(); }
+});

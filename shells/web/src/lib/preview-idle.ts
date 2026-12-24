@@ -15,6 +15,7 @@
  * visit and the tile on screen is left as it is, so nothing changes under the
  * person's eyes.
  */
+import { tabOr } from './design-system/tab-system.ts';
 import type { IDBPDatabase } from 'idb';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { prefersReducedMotion } from './a11y-prefs.ts';
@@ -115,7 +116,7 @@ async function redrawSession(tile: { slot: string; key?: string }): Promise<void
   const db = await openDB();
   const before = await db.get('state', tile.slot) as { updatedAt?: string; thumb?: string | null; preview?: unknown; designSystem?: { id: string }; data?: Record<string, unknown> } | undefined;
   if (!before?.data) return;
-  const active = await db.get('profile', 'active-design-system').catch(() => undefined);
+  const active = tabOr(await db.get('profile', 'active-design-system').catch(() => undefined));
   if (before.designSystem?.id && typeof active === 'string' && active && active !== before.designSystem.id) return;
   const { renderSessionPicture } = await import('./preview-render.ts');
   const picture = await renderSessionPicture(host, before.data);

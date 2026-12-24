@@ -11890,5 +11890,8 @@
   "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "ملٹی ایڈٹ {min}–{max} محفوظ سیشنز پر کام کرتا ہے - موصول ہوئے {count}۔ پروجیکٹس میں سیشنز منتخب کریں (Cmd/Ctrl-کلک)، پھر ”ایک ساتھ ترمیم کریں“ منتخب کریں۔",
   "Additional options": "اضافی اختیارات",
   "Turned off in Additional options: {names}": "اضافی اختیارات میں بند: {names}",
-  "your additional options": "آپ کے اضافی اختیارات"
+  "your additional options": "آپ کے اضافی اختیارات",
+  "Only in this tab": "صرف اس ٹیب میں",
+  "Use {name} in this tab": "اس ٹیب میں {name} استعمال کریں",
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "یہ ڈیزائن سسٹم Lolly Work انسٹنس سے آتا ہے، اس لیے اسے صرف تمام ٹیبز میں استعمال کیا جا سکتا ہے۔"
 }
