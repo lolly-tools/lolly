@@ -191,10 +191,9 @@ export const READ_TOOL_DEF = {
   title: 'Read deck inventory',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    `Read what a deck says (a .pptx, a PDF or a Photoshop .psd, ${FILE_SIZE_NOTE}; up to 100 slides or pages per call on a hosted server), slide by slide, as a content inventory: ` +
-    'text frames in reading order with role (title, subtitle, body, label, caption) and runs, speaker notes with paragraphs and line breaks kept apart, ' +
-    'pictures by content hash with placement and crop, tables and charts as data, and the census class of every object, so decoration can be told from content. ' +
-    'The same reader as `lolly read --json`. Pass the inventory to lolly_check as `inventory` to check a recreation against its source. No OCR runs here.',
+    `Read a deck or document (.pptx, .docx, .xlsx, PDF or .psd, ${FILE_SIZE_NOTE}; up to 100 slides or pages hosted) into a slide-by-slide content inventory. ` +
+    'Extracts text frames in reading order with semantic roles, speaker notes, picture hashes with placement/crop, tables, charts and census classes without OCR; pass the result to lolly_check or lolly_compose. ' +
+    'Do not use to renovate a deck into this brand (use lolly_rebrand instead), to extract vector marks and brand swatches (use lolly_unpack), or to verify Content Credentials (use lolly_verify).',
   inputSchema: {
     type: 'object',
     properties: {
