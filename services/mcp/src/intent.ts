@@ -108,13 +108,9 @@ export const RESOLVE_INTENT_TOOL_DEF = {
   title: 'Resolve visual intent',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    'Say what a piece has to do, and get back the tool for each surface, its input values, what is missing and why. ' +
-    'Read only: nothing is rendered or stored. No model is in this path, so it never reads meaning from text. ' +
-    'If you are happy to carry your user\'s first words in the work you return, pass them as `prompt`, then read them yourself and choose the `purpose`: ' +
-    'a prompt with no purpose comes back as outcome `purpose-needed` (code `intent.purpose-needed`) with the purposes, the tools that serve each, the surfaces and the roles, so you can call again with a purpose, surfaces and content. ' +
-    'A surface with status `ready` is rendered by calling lolly_render with its chosen `toolId`, `inputs` and `format`, plus `exportDims` as width, height and unit when `sizeSetBy` is `export`. ' +
-    'To record the intent in the file, also pass `intent` and `surface` to lolly_render, which adds a Content Credential unless you pass c2pa: "off". ' +
-    'A surface with status `needs-content` lists the roles to supply in `gaps`; supply them from your user, never invent them. `defaultsInUse` names the tool wording that would still print.',
+    'Resolve a visual brief (purpose, surfaces and content roles) deterministically to the right tool, input values, missing role gaps and defaults in use. ' +
+    'No model runs and nothing is rendered or stored; pass the user\'s first words as a prompt alone to get outcome intent.purpose-needed so you can choose the `purpose`, surfaces and content roles without inventing missing values. ' +
+    'Do not use to render final files (call lolly_render with the resolved toolId, inputs and optional intent/surface to record provenance) or to browse tools by keyword (use lolly_list_tools instead).',
   inputSchema: {
     type: 'object',
     properties: {

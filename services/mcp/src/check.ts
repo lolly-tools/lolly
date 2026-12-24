@@ -144,17 +144,9 @@ export function checkToolDef(p: CheckSchemaParts) {
     title: 'Check Design document',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      'Check a Design document, a .lolly or an export (.pdf, .pptx, .png, .jpg, .webp, .svg) with every check Lolly has, in one findings list: ' +
-      'structure, render (clipping, contrast and font coverage in the painted editor; unavailable on a server with no browser), ' +
-      "brand (this server's design system and the house rules its brand pack declares; read lolly://design-context first), " +
-      'Verify (layout clues from the layers, or from the file for an export; no OCR), and fidelity to a source deck or a lolly_read inventory. ' +
-      'Each finding has a stable code, a severity, the layer id where there is one, the message the app shows and a fix where one is safe. ' +
-      'A responsive document ($responsive) is staged before the check: at size, at each size of sizes, or at the size the template was drawn at. Each finding then carries size, and a size the template refuses is an error for that size. ' +
-      "For a document, Verify also carries the writing score of its visible text (verify.writing-score, the score Verify shows for text: info below the strong band, warn at it, never error); the score is a signal, not a verdict, and never changes exitCode. " +
-      'Read the house-rule findings and the writing score as creation feedback: revise the layers they name, then check again. They inform and never block. ' +
-      `exitCode is the code lolly check exits with: 0 clean, 5 to review, 4 refused, 3 no browser under browser: "require" (a document only; an export has no render family), 1 a family failed or nothing could be decoded. ` +
-      `Files ${FILE_SIZE_NOTE}, and up to 100 slides or PDF pages per file on a hosted server; ` +
-      'on a hosted server the file and the source travel in one request, so pass inventory rather than the source deck there.',
+      `Audit a Design document, .lolly archive or export (.pdf, .pptx, .png, .jpg, .webp, .svg; ${FILE_SIZE_NOTE}, up to 100 slides or pages hosted) across structure, render, brand house rules, Verify layout clues (no OCR) and source fidelity. ` +
+      'Returns stable finding codes, severities, layer ids, safe fixes, an advisory writing score (verify.writing-score; never changes exitCode) and exitCode (0 clean, 5 review, 4 refused, 3 no browser, 1 failed); read lolly://design-context first and revise the layers they name. ' +
+      'Do not use for fast input-schema checks on non-Design tools (use lolly_validate instead), to inspect C2PA signatures (use lolly_verify), or to validate a custom tool bundle (use lolly_check_tool).',
     inputSchema: {
       type: 'object',
       properties: {

@@ -26,12 +26,9 @@ export const DRAW_ICON_TOOL_DEF = {
   title: 'Draw an icon',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    'Draw a two-tone icon that matches the design system, from a few strokes you place on a 24 by 24 grid. ' +
-    'First read lolly://assets: when the design system has the icon, use that one. ' +
-    'x goes right and y goes down. Every stroke is 2 wide with round ends; keep points between 2 and 22, 2 to 6 shapes, and 2 units of space between strokes that do not touch. ' +
-    'base is the object, accent is the one detail that carries the meaning, and both are needed. A curve is smooth through its points; an arc runs clockwise from "from" to "to" in degrees, 0 to the right and 90 down. ' +
-    'An umbrella: {"shapes":[{"shape":"arc","part":"base","centre":[12,12],"radius":9,"from":180,"to":0},{"shape":"line","part":"base","points":[[3,12],[21,12]],"closed":false},{"shape":"line","part":"accent","points":[[12,12],[12,19]],"closed":false},{"shape":"arc","part":"accent","centre":[10,19],"radius":2,"from":0,"to":180}]}. ' +
-    'Returns the SVG and a picture of the icon large and at 24 and 16 px. Look at the picture, and draw it again if it does not read as the thing. Tell the person you drew it.',
+    'Draw a two-tone brand-matched SVG icon from 2 to 6 strokes on a 24x24 grid (points 2..22, stroke width 2, 2-unit gap, both base and accent parts required). ' +
+    'Returns the SVG plus a PNG preview large and at 24/16 px so you can verify legibility and tell the user it was drawn. ' +
+    'Check lolly://assets first and reuse an existing icon when present. Do not use for full layouts or general illustrations (use lolly_render instead) or to trace an existing image (use lolly_trace_edges).',
   inputSchema: {
     type: 'object',
     properties: {
