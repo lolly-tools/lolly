@@ -94,7 +94,7 @@ Cross-Origin-Opener-Policy:     same-origin
 Cross-Origin-Embedder-Policy:   credentialless
 Referrer-Policy:                no-referrer
 X-Content-Type-Options:         nosniff
-Permissions-Policy:             camera=(self), microphone=(self), display-capture=(self), geolocation=()
+Permissions-Policy:             camera=(self), microphone=(self), display-capture=(self), geolocation=(self)
 ```
 
 Plus: `sw.js` and `index.html` no-cache; `/_app/`, `/ort/`, `/fonts/`

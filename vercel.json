@@ -41,7 +41,7 @@
         { "key": "Cross-Origin-Embedder-Policy", "value": "credentialless" },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
+          "value": "camera=(self), microphone=(self), display-capture=(self), geolocation=(self)"
         }
       ]
     },
@@ -58,7 +58,7 @@
         { "key": "Cross-Origin-Embedder-Policy", "value": "credentialless" },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
+          "value": "camera=(self), microphone=(self), display-capture=(self), geolocation=(self)"
         }
       ]
     },

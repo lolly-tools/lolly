@@ -27,7 +27,7 @@
 			X-Content-Type-Options nosniff
 			Cross-Origin-Opener-Policy same-origin
 			Cross-Origin-Embedder-Policy credentialless
-			Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
+			Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=(self)"
 			defer
 		}
 		# Discovery belongs to the static documentation, before the app fallback.
