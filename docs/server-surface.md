@@ -90,7 +90,7 @@ The web app is a static PWA. A deployment can serve those files alone, add any o
 
 **If it is unavailable**, new sign-ins, shared saves, work collabs, server jobs and delivery cannot complete, and prepared local work carries on, subject to the instance's access policy. A policy change does not necessarily recall content already cached on a device. **Settings → Lolly instance → Leave** removes the instance connection and its managed content from the device and keeps personal work; it does not erase server records. An operator who needs a client that cannot leave must distribute their own.
 
-The public [lolly.work](https://lolly.work) demo keeps its state in memory only; a persistent instance needs its own storage. See the Lolly Work [security overview](/info/work-security-platform.html), [API](/info/work-api.html) and [current status](/info/work-status.html).
+The [public demo](/info/start/what-lolly-work-does-today.html#try-the-demo) keeps its state in memory only; a persistent instance needs its own storage. See the Lolly Work [security overview](/info/work-security-platform.html), [API](/info/work-api.html) and [current status](/info/work-status.html).
 
 <!--i:eti-home-->
 ## For self-hosters

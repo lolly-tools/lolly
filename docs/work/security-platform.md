@@ -2,7 +2,7 @@
 
 Lolly helps people make files on their own devices. Lolly Work adds organisation sign-in, approved tools, rules and shared services. The security boundary depends on the workflow a person uses, so this page follows the work: what stays on the device, what crosses the network and what each part of the deployment controls.
 
-The [lolly.work](https://lolly.work) demo's landing page shows an interactive version of this overview. It explains the architecture; it does not inspect or change a live deployment, and its offline switch is an explanation rather than a network test.
+Use the [public demo](/info/start/what-lolly-work-does-today.html#try-the-demo) to explore roles with sample data. Check access and network settings on your own deployment.
 
 <!--i:eti-monitor-->
 ## Where the work happens

@@ -520,7 +520,7 @@ const pages: Page[] = [
   { slug: 'work-automation-api', title: 'Automate with the Lolly Work API', src: 'work/automation-api.md', pathway: 'builders', canonicalPath: 'build/work-automation-api', contentLicense: 'MPL-2.0', description: 'Render on-brand files from a script: a token, discovery, the effective schema, the document verbs, jobs, callbacks and batches.' },
   { slug: 'work-api', title: 'Lolly Work API reference', src: 'work/api.md', pathway: 'builders', canonicalPath: 'build/work-api', contentLicense: 'MPL-2.0', description: 'The routes the console, the lw CLI and the apps call, grouped by job, with who may call each one.' },
   { slug: 'work-cli', title: 'lw CLI: administer Lolly Work', src: 'work/cli.md', pathway: 'builders', canonicalPath: 'build/lw-cli', contentLicense: 'MPL-2.0', description: 'Every lw command for running a Lolly Work instance: people, sources, catalog, renders, audit and governance.' },
-  { slug: 'work-status', title: 'What Lolly Work does today', src: 'work/status.md', pathway: 'quickstart', canonicalPath: 'start/what-lolly-work-does-today', contentLicense: 'MPL-2.0', description: 'What Lolly Work 1.2.5 does today, what to check on your own systems before relying on it, and what is not built yet.' },
+  { slug: 'work-status', title: 'What Lolly Work does today', src: 'work/status.md', pathway: 'quickstart', canonicalPath: 'start/what-lolly-work-does-today', contentLicense: 'MPL-2.0', description: 'Lolly Work is the self-hosted server for shared brand assets, templates, approvals and rendering. Compare it with standalone Lolly, try the demo or plan an installation.' },
   { slug: 'about', title: 'About', src: '../README.md', pathway: 'quickstart', canonicalPath: 'start/about', contentLicense: 'CC-BY-SA-4.0', description: 'What Lolly is, who builds it and how the pieces fit together. The project\'s own README.' },
   { slug: 'work-resumable-uploads', title: 'Upload large files', src: 'work/resumable-uploads.md', pathway: 'builders', canonicalPath: 'build/resumable-uploads', contentLicense: 'MPL-2.0', description: 'Send large files to Lolly Work in parts that survive a dropped connection: turn scoped uploads on, use lw upload or the API, and know the limits.' },
 ];
@@ -3231,6 +3231,18 @@ function organizationLd(): Record<string, unknown> {
   };
 }
 
+// Keep the software identity on the permanent guide, independent of the demo host.
+function workApplicationLd() {
+  const url = publicPageUrl('en', 'work-status');
+  return {
+    '@type': 'SoftwareApplication', '@id': url + '#software', name: 'Lolly Work', url,
+    sameAs: ['https://github.com/lolly-tools/lolly-work'],
+    applicationCategory: 'BusinessApplication', operatingSystem: 'Linux',
+    license: CODE_LICENSE_URL,
+    publisher: { '@id': SITE_URL + '/#organization' },
+  };
+}
+
 /** A JSON-LD graph pairing Organization and SoftwareApplication (offers price 0, MPL-2.0). */
 function sideDoorJsonLd(opts: { name: string; description: string; appDescription?: string; url: string; featureList?: string[] }): string {
   const app: Record<string, unknown> = {
@@ -3239,7 +3251,7 @@ function sideDoorJsonLd(opts: { name: string; description: string; appDescriptio
     name: 'Lolly',
     alternateName: 'Lolly Tools',
     sameAs: [REPO_URL],
-    isRelatedTo: { '@type': 'SoftwareApplication', name: 'Lolly Work', url: 'https://www.lolly.work/' },
+    isRelatedTo: workApplicationLd(),
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
     description: opts.appDescription ?? SITE_DESCRIPTION,
@@ -7121,7 +7133,8 @@ ${mast ? mast.band : pathwaysBand('')}
           headline: canonicalLang === 'en' ? page.title : t(page.title),
           url: localeUrl, inLanguage: LANG_META[canonicalLang].htmlLang, description,
           publisher: organizationLd(),
-          about: { '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#software`, name: 'Lolly Tools', url: SITE_URL + '/' },
+          about: page.slug.startsWith('work-') ? workApplicationLd()
+            : { '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#software`, name: 'Lolly Tools', url: SITE_URL + '/' },
         })
       : '';
   const faqJsonLd = pageFaqQs.length
@@ -7251,7 +7264,7 @@ Editable estimates are not benchmarks. The training example assumes equal token 
 - [Plan assets before rendering](${SITE_URL}/info/create/content-factory.md)
 - [Govern partner access](${SITE_URL}/info/manage/partner-portals-mcp.md)
 - [Read the complete document model draft](${SITE_URL}/info/${SPEC_BASE}/${SPEC_TWIN_FILE})
-- [Lolly Work sandbox](https://www.lolly.work/)
+- [Lolly Work overview, evaluation and installation](${SITE_URL}/info/${pathSlug('work-status')}.html)
 
 ${DOCS_LICENSE_MD}
 
@@ -7545,6 +7558,11 @@ async function build() {
       } finally {
         activeSrc = '';
       }
+      if (page.slug === 'work-status') {
+        // The only external trial link belongs in the human-facing guide.
+        content = content.replace('{{WORK_DEMO_LINK}}',
+          '<a href="https://www.lolly.work/?demo=1" target="_blank" rel="noopener nofollow">Open the public demo</a>');
+      }
       if (page.headingId && srcPath === resolvePageSrc(page, 'en')) content = content.replace(/(<h1\b[^>]*\bid=")[^"]+(")/, `$1${page.headingId}$2`);
       if (lang === 'en') {
         englishDetails.set(page.slug, detailIds(content));
@@ -7594,7 +7612,9 @@ async function build() {
         // Markdown twin: the English source and licence, published next to the HTML
         // so agents (and llms.txt below) can read the docs without a DOM.
         // The formats page's table is built at render time; its twin gets the same register as a list.
-        const twinSrc = page.slug === 'formats' ? md.replace(FORMATS_TABLE_MARK, formatsMarkdown()) : md;
+        const twinSrc = page.slug === 'formats' ? md.replace(FORMATS_TABLE_MARK, formatsMarkdown())
+          : page.slug === 'work-status' ? md.replace('{{WORK_DEMO_LINK}}',
+            `[Demo access](${publicPageUrl('en', 'work-status')}#try-the-demo)`) : md;
         const twinBody = stripLogoMarkers(unwrapComponentFences(unwrapFigureFences(unwrapProvenanceMarkers(commentStandaloneProvenanceLines(stripFrontMatter(twinSrc))))));
         const licence = page.contentLicense === 'MPL-2.0'
           ? `Content ([MPL 2.0](${CODE_LICENSE_URL})) · [Lolly Work source](${DOCS_REGISTRY.workImport.repository}/tree/${DOCS_REGISTRY.workImport.commit}) · [lolly.tools](${SITE_URL})`

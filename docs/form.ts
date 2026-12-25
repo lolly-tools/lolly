@@ -152,7 +152,7 @@ function directory(source: string, canonical: Canonical, c: FormCopy) {
 const close = (c: FormCopy, href: Canonical, app: string, production: ProductionCopy) => `<section class="constraint wrap"><h2>${c.question}</h2></section>
 <section id="work" tabindex="-1"><div class="team"><div class="workbody">
 <h2>Lolly Work</h2><p>${c.workPitch}</p>
-<div class="links"><a href="https://lolly.work">${c.try.replace('{name}', 'Lolly Work')} ${up}</a><a href="${href('work-deployment')}">${c.deployment} ${arrow}</a></div></div>
+<div class="links"><a href="${href('work-status')}#try-the-demo">${c.try.replace('{name}', 'Lolly Work')} ${arrow}</a><a href="${href('work-deployment')}">${c.deployment} ${arrow}</a></div></div>
 <a class="approvals" href="/info/form-media/console.svg"><img loading="lazy" alt="${c.overview} · Lolly Work" src="/info/form-media/console.svg"></a></div>
 ${campaignSection(production, href)}</section>
 <div class="form-footer wrap">${logo(app)}<div><a href="${href('about')}">${c.about}</a><a href="/brand/">${c.brand}</a><a href="${href('tenets')}">${c.tenets}</a><a href="${href('trust')}">${c.trust}</a><a href="${href('install')}">${c.download}</a><a href="https://github.com/lolly-tools/lolly">${c.source} ${up}</a></div>

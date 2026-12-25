@@ -125,7 +125,7 @@ Choose Lolly Work when a deployment needs organisation single sign-on, SCIM prov
 - [UpCloud, Evroc and fewer hosting services](/info/work-cloud-deployment.html): provider foundations and what to qualify before production.
 - [Put a CDN in front of Lolly Work](/info/work-edge-cdn.html): which of a Lolly Work instance's public files an edge may cache, and the checks before you turn one on.
 
-Review [current status](/info/work-status.html) and [production evidence](/info/work-production-readiness.html) against the release you deploy. The public demo at lolly.work keeps everything in memory; it is a sandbox to try, not a persistent organisation deployment. A static Lolly image has no organisation identity service of its own, and the standalone MCP service's shared-secret OAuth adapter does not give per-person Lolly Work sign-in.
+Review [current status](/info/work-status.html) and [production evidence](/info/work-production-readiness.html) against the release you deploy. The [public demo](/info/start/what-lolly-work-does-today.html#try-the-demo) keeps its sample data in memory and resets periodically. A static Lolly image has no organisation identity service of its own, and the standalone MCP service's shared-secret OAuth adapter does not give per-person Lolly Work sign-in.
 
 For the people you serve, link to [Use Lolly at your organisation](/info/organisation.html). For what changes in data handling, read [Server surface](/info/server-surface.html#organisation-services-with-lolly-work) and [Privacy](/info/privacy.html#organisation-services-with-lolly-work).
 

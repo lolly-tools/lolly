@@ -5,9 +5,18 @@ their own devices. Lolly Work adds the parts a team shares: one sign-in, shared 
 governed library of brand assets, server renders, links you can turn off, approvals and an
 audit trail.
 
-The current release is Lolly Work %work{version}, paired with Lolly %work{version}. The
-[GitHub releases](https://github.com/lolly-tools/lolly-work/releases) and the
-[1.2.0 release notes](release-1-2-0.md) record the component history.
+Use [standalone Lolly](/info/) for individual editing and batches. Choose Work when
+people need shared templates, managed access or [on-demand rendering](/info/#on-demand).
+
+## Try the demo
+
+Start as **Marketing** to edit a template. Switch to **Admin** to see who controls the
+locked fields. Use sample data only. The sandbox resets and its address can change.
+
+{{WORK_DEMO_LINK}}
+
+For a lasting workspace, [choose an installation](/info/operate/official-installations.html).
+Check the [release notes](https://github.com/lolly-tools/lolly-work/releases) for the version you deploy.
 
 ::: figure work-status-capabilities
 What Lolly Work %work{version} does, what to check on your own systems before you rely on it and what is not built.
@@ -74,10 +83,6 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
 - **Setup and packaging.** A six-step guided setup in the console, container images, a Helm
   chart (with an optional render-worker tier) and Compose. See
   [Configure your first Lolly Work instance](customer-setup.md) and [Install Lolly Work](install.md).
-
-Try the hosted demo at lolly.work before you install. `GET
-/render/<toolId>.<format>` serves live output. The demo holds sample data that does not persist and
-runs apart from private workspaces. Use the demo for a trial, not as a production instance.
 
 <!--i:eti-search-->
 ## Check on your own systems first

@@ -80,7 +80,7 @@ Your organisation hosts [Lolly Work](https://github.com/lolly-tools/lolly-work) 
 - **Administration.** An audit record of governed actions, and usage reporting under the instance's telemetry policy for clients that send usage events. Lolly's own apps send none today.
 :::
 
-To set up the service, start with [Deployment](/info/deployment.html#organisation-services-with-lolly-work). The public demo at [lolly.work](https://lolly.work) is a sandbox. Use your organisation's own address for work you need to keep.
+To set up the service, start with [Deployment](/info/deployment.html#organisation-services-with-lolly-work). The [public demo](/info/start/what-lolly-work-does-today.html#try-the-demo) resets periodically. Use your organisation's own address for work you need to keep.
 
 <!--i:eti-palette-->
 ## Another organisation's brand

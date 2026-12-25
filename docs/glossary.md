@@ -70,7 +70,7 @@ Keep literal labels in instructions, such as "Open the **Design** tool". Generic
 
 **Watermark.** The visible mark an experimental tool puts on its exports. The app always adds the mark; code that calls the export directly can turn the mark off. Not the same as Content Credentials or the Imprint.
 
-**Lolly Work.** The organisation server of the Lolly project: sign-in, shared projects and assets, approvals, server rendering and audit records, on a server the organisation runs. **lolly.work** is the domain of its hosted demo, not the software.
+**Lolly Work.** The organisation server of the Lolly project: sign-in, shared projects and assets, approvals, server rendering and audit records, on a server the organisation runs. See the [Lolly Work overview](/info/start/what-lolly-work-does-today.html) for the demo and installation options.
 
 **Instance.** A Lolly that serves its own tools and design systems from its own address, such as your organisation's. **Settings → Lolly instance** connects the app to one.
 
