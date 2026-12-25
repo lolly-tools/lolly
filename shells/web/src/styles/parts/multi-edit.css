@@ -378,7 +378,7 @@ html[data-a11y-motion="reduce"] .me-card-page-btn { transition: none; }
 /* Unsaved dot on edited cells and sidebar cards. */
 .me-dirty-dot { display: inline-block; width: .48rem; height: .48rem; border-radius: var(--radius-pill); background: hsl(var(--primary)); flex: none; margin-inline-end: .3rem; }
 .me-dirty-dot[hidden] { display: none; }
-.me-open-full { font-size: calc(.76rem * var(--a11y-fs)); }
+.me-open-full { font-size: var(--fs-xs); }
 .me-export--readonly { align-items: center; justify-content: space-between; }
 .me-export--readonly .me-export-note { margin: 0; }
 .me-cell-error {
@@ -394,7 +394,7 @@ html[data-a11y-motion="reduce"] .me-card-page-btn { transition: none; }
 .me-peer-avatar {
   display: inline-grid; place-items: center;
   width: 1.7rem; height: 1.7rem; padding: 0;
-  border: 2px solid var(--peer-color, hsl(var(--primary)));
+  border: 2px solid var(--peer-color, hsl(var(--border)));
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--peer-color, hsl(var(--primary))) 18%, hsl(var(--card)));
   color: hsl(var(--foreground));
@@ -406,7 +406,7 @@ html[data-a11y-motion="reduce"] .me-card-page-btn { transition: none; }
 .me-peer-avatar:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .me-peer-avatar { transition: none; } }
 html[data-a11y-motion="reduce"] .me-peer-avatar { transition: none; }
-.me-cell.is-peer-active { box-shadow: 0 0 0 2px color-mix(in srgb, var(--peer-color, hsl(var(--primary))) 72%, transparent); }
+.me-cell.is-peer-active { outline: 2px solid color-mix(in srgb, var(--peer-color, hsl(var(--primary))) 72%, transparent); outline-offset: -2px; }
 .me-peer-stack {
   position: absolute; inset-block-start: .45rem; inset-inline-end: .45rem; z-index: 4;
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem;
@@ -424,7 +424,7 @@ html[data-a11y-motion="reduce"] .me-peer-avatar { transition: none; }
   margin-inline-start: auto;
   padding: .08rem .4rem; border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--peer-color, hsl(var(--primary))) 16%, hsl(var(--card)));
-  border: 1px solid color-mix(in srgb, var(--peer-color, hsl(var(--primary))) 55%, transparent);
+  border: 1px solid hsl(var(--border));
   color: hsl(var(--foreground));
   font-size: var(--fs-2xs); font-weight: 600; white-space: nowrap;
 }
