@@ -1,49 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { fields, rows, formats } from '../shells/web/src/lib/production-estimate.ts';
 
-const proofs = [
-  [
-    'Graphic',
-    'City series',
-    'batch.html',
-    'Check the longest headline at final size.',
-    'Compare type, colours and spacing with the approved design.',
-    'Open every variant and check for clipping.',
-  ],
-  [
-    'Print',
-    'A4 · CMYK',
-    'exporting.html#print',
-    'Agree the press profile with the printer.',
-    'Confirm trim, 3 mm bleed and artwork beyond the edge.',
-    'Preflight the separations, type and overprint.',
-  ],
-  [
-    'Motion',
-    '4K · 60 fps',
-    'exporting.html#video',
-    'Inspect the encoded size (3840 × 2160) and frame timing.',
-    'For ten seconds, count 600 frames and watch for duplicates in motion.',
-    'Listen for sync drift. The browser or encoder may reduce the rate.',
-  ],
-  [
-    'Audio',
-    '48 kHz · WAV',
-    'exporting.html#audio',
-    'Start with a stereo 48 kHz source.',
-    'Check sample rate and channel layout in the exported WAV.',
-    'Listen for clipping and clicks at both cuts.',
-  ],
-  [
-    'Deck',
-    'Editable · PPTX',
-    'exporting.html#powerpoint-pptx',
-    'Open the deck in the recipient’s app.',
-    'Check editable text and font substitution.',
-    'Review overflow and contrast on each slide.',
-  ],
-] as const;
-
 function number(name: string, label: string, value: number, min = 0, id = '') {
   const whole = ['people', 'stories', 'languages', 'pages', 'sizes', 'duration'].includes(name);
   const max = name.startsWith('pass') ? 100 : whole ? 10000 : 10000000;
@@ -125,17 +82,10 @@ export function productionSection(c: ProductionCopy, href: Route, lang: string) 
   };
   const formatNames = { pdf: 'PDF', social: c.social, deck: c.deck, banner: c.banner };
   const guide = href('collaborating-with-agents');
-  const genres = [c.image, c.print, c.videos, c.sound, c.deck];
-  const checks = [
-    c.text + ' · ' + c.image,
-    'ICC · CMYK · 3 mm',
-    c.videoNote,
-    c.voice + ' · ' + c.music + ' · ' + c.sync,
-    c.text + ' · ' + c.image,
-  ];
-  return `<section class="edition" id="savings" aria-labelledby="edition-title"><div class="wrap">
-<div class="ed-heading"><span class="ed-kicker">${c.title}</span>
-<h2 id="edition-title">${c.heading}</h2></div>
+  return `<div class="edition"><div class="wrap">
+<details class="ed-fold" id="savings">
+${foldTitle('edition-title', c.title, rosette)}
+<div class="ed-calculator">
 <form class="ed-form" hidden autocomplete="off" data-locale="${lang}" data-words="${JSON.stringify(c).replaceAll('"', '&quot;')}">
 <div class="ed-controls">
 <div class="ed-switch ed-kind" role="radiogroup" aria-label="${c.title}">${choose('kind', [c.cases, c.videos])}</div>
@@ -201,7 +151,7 @@ ${Object.entries(rows)
     );
   })
   .join('')}</tbody></table>
-<p><a href="#proofs">${c.quality}</a></p></div>
+</div>
 <div class="ed-tweak"><h3>${c.time} · ${c.cost}</h3>
 <div class="ed-fields"><div data-kind="story">${field('pages')}</div><div data-kind="story">${field('sizes')}</div>${field('setup')}${field('admin')}${field('inputPrice')}${field('outputPrice')}<div data-kind="story">${field('rate')}</div>${field('hosting')}</div>
 <p data-result="scenario"></p></div>
@@ -210,29 +160,53 @@ ${Object.entries(rows)
 <table><thead><tr><th scope="col">${c.production}</th><th scope="col">${c.today}</th><th scope="col">Lolly</th></tr></thead>
 <tbody>${pair('hours', c.time + ' (h)')}${pair('accepted', c.accepted)}${pair('tokens', c.tokens)}${pair('perFile', c.tokens + ' / ' + c.accepted)}${pair('modelCost', c.cost + ' · ' + c.tokens)}${pair('cost', c.cost)}${pair('unitCost', c.cost + ' / ' + c.accepted)}</tbody></table>
 <p>${c.limit}</p></div></div></form>
-<details class="ed-method"><summary>${c.method}</summary>
-<p>${c.limit} ${c.storyNote}</p><p>${c.videoNote}</p>
-${
-  english
-    ? `<p>Each language gets a multi-page PDF, three social sizes, a deck and a banner by default. One PDF counts as one file. Compare a draft per file with a draft per localised story. Both start at 1,000 output tokens per call. Set calls and retries to zero for supplied copy.</p>
-<p>Training starts with an approved lesson. Both workflows budget one draft per target language per lesson. Adjust translation, narration, editing and review per finished minute. Charge external services under other costs. No savings are assumed for translation, narration or review. <a href="${guide}#how-much-does-it-cost-to-localise-a-training-video">Check the video example</a></p>
-<p>Time includes monthly administration. Changing team type resets setup and admin. Year one deducts setup once. Only entered rates count. <a href="${guide}#how-many-tokens-can-you-save">See a separate measured SVG example</a></p>`
-    : ''
-}
-<p><a href="${guide}">${c.compare} ↗</a></p></details></div></section>
-<section class="ed-proof wrap" id="proofs" aria-labelledby="proof-title">
-<div><span class="ed-kicker">${c.production}</span><h2 id="proof-title">${english ? 'Would you<br>ship it?' : c.quality}</h2>
-<p>${c.videoNote}</p></div>
-<div class="ed-list">${proofs.map(([, spec, url, ...steps], i) => `<details name="delivery-brief" ${i === 0 ? 'open' : ''}><summary><span>${genres[i]}</span><small>${i === 0 ? 'SVG' : i === 4 ? 'PPTX' : spec}</small></summary>${english ? `<ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>` : `<p>${checks[i]}</p>`}<a href="${href('exporting')}${english && url.includes('#') ? '#' + url.split('#')[1] : ''}">${c.output} ↗</a></details>`).join('')}</div></section>`;
+<div class="ed-notes">
+<a href="${guide}${english ? '#how-many-tokens-can-you-save' : ''}">${c.method} ↗</a>
+<a href="#proofs">${c.quality} ↓</a>
+</div></div></details>
+${qualityChecks(c, href('exporting'), english)}
+</div></div>`;
 }
 
+function foldTitle(id: string, title: string, art: string) {
+  return `<summary><h2 id="${id}"><span class="ed-mark" aria-hidden="true">${art}</span>${title}</h2></summary>`;
+}
+
+const registration = `<svg viewBox="0 0 48 48" aria-hidden="true">
+<circle cx="24" cy="16" r="14" fill="#50e2d2"/><circle cx="16" cy="30" r="14" fill="#ff91c5"/>
+<circle cx="32" cy="30" r="14" fill="#fbd453"/></svg>`;
+
+function qualityChecks(c: ProductionCopy, guide: string, english: boolean) {
+  const checks = [
+    [c.image, 'SVG', c.imageCheck, '', 'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M15 8h1'],
+    [c.print, 'A4 · CMYK', c.printCheck, 'print', 'M7 7h10v10H7zM3 7h1M7 3v1M17 3v1M20 7h1M3 17h1M7 20v1M17 20v1M20 17h1'],
+    [c.videos, '4K · 60 fps', c.videoCheck, 'video', 'M2 5h20v14H2zM10 9l5 3-5 3z'],
+    [c.sound, '48 kHz · WAV', c.soundCheck, 'audio', 'M3 10v4m3-8v12m3-15v18m3-13v8m3-11v14m3-12v10m3-7v4'],
+    [c.deck, 'PPTX', c.deckCheck, 'powerpoint-pptx', 'M2 4h20v13H2zM12 17v4M8 21h8M6 9h7M6 12h4'],
+  ] as const;
+  return `<details class="ed-fold ed-proof" id="proofs">
+${foldTitle('proof-title', c.quality, registration)}
+<div class="ed-list">${checks.map(([name, spec, action, anchor, path]) =>
+    `<a href="${guide}${english && anchor ? '#' + anchor : ''}">${icon(path)}
+    <strong>${name}&nbsp;${icon('M5 19 19 5M6 5h13v13')}</strong><b>${spec}</b><span>${action}</span></a>`,
+  ).join('')}</div></details>`;
+}
+
+const matrix = `<svg viewBox="0 0 40 40" aria-hidden="true">${Array.from({ length: 16 }, (_, i) =>
+  `<rect x="${1 + 10 * (i % 4)}" y="${1 + 10 * Math.floor(i / 4)}" width="8" height="8" rx="1.5" fill="currentColor" opacity="${[0, 3, 5, 6, 8, 11, 14].includes(i) ? 1 : .25}"/>`,
+).join('')}</svg>`;
+
 export function campaignSection(c: ProductionCopy, href: Route) {
-  return `<section class="ed-campaign" id="on-demand" aria-labelledby="ed-plan-title"><div class="wrap">
-<div><span class="ed-kicker">Lolly Work</span><h2 id="ed-plan-title">${c.plan}</h2>
-<p>${c.onNote}</p><p><a href="${href('content-factory')}">${c.method} ↗</a></p></div>
+  return `<details class="ed-fold ed-campaign wrap" id="on-demand">
+${foldTitle('ed-plan-title', c.plan, matrix)}
+<noscript><p>${c.onNote} <a href="${href('content-factory')}">${c.method} ↗</a></p></noscript>
 <div class="ed-plan" hidden>
+<div class="ed-illustration">
 <div class="ed-grid" aria-hidden="true"></div>
-<div role="status" data-plan="${c.planned}" data-request="${c.requested}" data-defer="${c.deferred}"></div>
+<div role="status">${[c.planned, c.requested, c.deferred].map(label => `<span><b></b>${label}</span>`).join('')}</div>
+</div>
+<div class="ed-demand">
+<p>${c.onNote} <a href="${href('content-factory')}">${c.method} ↗</a></p>
 ${[
   [c.venue, 10, 20],
   [c.slot, 12, 20],
@@ -243,8 +217,11 @@ ${[
       `<label><span>${label} <b></b></span><input type="range" aria-label="${label}" min="${i === 2 ? 0 : 1}" max="${max}" value="${val}"></label>`,
   )
   .join('')}
+<details class="ed-download">
+<summary>${save} ${c.download} · BOM / URLs</summary>
 <label>${c.public}<input data-address type="url" autocomplete="off" spellcheck="false" maxlength="320" value="https://example.org/form/"></label>
+<small>${c.privacy}</small>
 <p role="alert" data-address-error hidden>${c.invalid} · https://example.org/form/</p>
-<div class="ed-line"><button type="button" data-bom>${c.download} BOM ↓</button><button type="button" data-paths>Work URLs ↓</button></div></div>
-</div></section>`;
+<div class="ed-line"><button type="button" data-bom>BOM ↓</button><button type="button" data-paths>Work URLs ↓</button></div></details>
+</div></div></details>`;
 }

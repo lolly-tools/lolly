@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "scope": "Token counts for fixed text samples. No model or renderer ran. These counts exclude prompts, skill files, tool results, retries, review and service costs.",
+  "method": "https://lolly.tools/info/create/compare-ai-design-mcps.html#how-many-tokens-does-a-design-take",
+  "source": "https://github.com/lolly-tools/lolly/tree/b1e7864b12d83b40ddd3b4866c20eae94be7c736",
+  "fixtures": "https://github.com/lolly-tools/lolly/tree/b1e7864b12d83b40ddd3b4866c20eae94be7c736/benchmarks/fixtures",
+  "encoding": "o200k_base",
+  "tokenizer": "gpt-tokenizer@4.1.2",
+  "reproduce": "dir=$(mktemp -d) && npm install --prefix \"$dir\" --ignore-scripts gpt-tokenizer@4.1.2 && NODE_PATH=\"$dir/node_modules\" node scripts/benchmark-mcp-tokens.ts --tokenizer=o200k_base --stdout",
+  "setup": {
+    "scope": "Count tool definitions separately. Clients can filter or cache them.",
+    "fullCatalog": {
+      "tools": 30,
+      "tokens": 54601
+    },
+    "renderLoop": {
+      "id": "minimal-render-loop",
+      "toolNames": [
+        "lolly_list_tools",
+        "lolly_describe_tool",
+        "lolly_render"
+      ],
+      "note": "Core discover, describe and render trio",
+      "bytes": 22419,
+      "chars": 22419,
+      "lines": 1,
+      "tokens": 4937
+    }
+  },
+  "samples": [
+    {
+      "id": "pptx-compose-12-slides",
+      "markup": "`raw-12-slide-pptx.xml` (theme + 12 `p:sld`)",
+      "markupTokens": 20126,
+      "input": "`lolly_compose` 12-slide spec JSON",
+      "inputTokens": 715
+    },
+    {
+      "id": "campaign-50-rows-csv",
+      "markup": "`raw-50-card-batch.svg` (50 standalone SVGs)",
+      "markupTokens": 26296,
+      "input": "1 `lolly_render` (`card`) + `campaign-50-rows.csv`",
+      "inputTokens": 1655
+    },
+    {
+      "id": "multi-series-chart-initial",
+      "markup": "`raw-multi-series-chart.svg` (1 SVG)",
+      "markupTokens": 2496,
+      "input": "`lolly_render` (`chart`) call",
+      "inputTokens": 137
+    }
+  ]
+}

@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "Tantiya lang. Ilagay ang mga singil at suriin ang bawat resulta.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Panatilihin ang larawan at tunog sa likod. Ihambing ang salin, boses at tiyempo sa aprubadong aralin.",
   "One draft per file or one per story and language, shared across formats.": "Isang draft bawat file o bawat kuwento at wika para sa lahat ng format.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Planuhin ang lahat ng bersyon. Mga hiniling na file lang ang ire-render. Huwag maglagay ng pribadong datos sa URL."
+  "Only requested files are rendered.": "Mga hiniling na file lang ang ire-render.",
+  "Keep private data out of URLs.": "Huwag maglagay ng pribadong datos sa URL.",
+  "Type and clipping": "Mga titik at pagputol",
+  "ICC profile and bleed": "ICC profile at bleed",
+  "Frame timing and sync": "Timing at pagsabay ng mga frame",
+  "Clicks and clipping": "Mga klik at clipping",
+  "Fonts and overflow": "Mga font at lumalampas na teksto"
 }

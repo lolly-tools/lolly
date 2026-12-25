@@ -272,7 +272,6 @@ export function mountCalculator(root: HTMLElement) {
       for (const el of block.querySelectorAll<HTMLInputElement>('input,select,button'))
         el.disabled = block.hidden;
     }
-    root.querySelector('#edition-title')!.textContent = training ? c.videoTitle : c.heading;
     for (const [name, label] of [
       [
         'stories',

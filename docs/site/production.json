@@ -1,7 +1,5 @@
 {
   "title": "Production calculator",
-  "heading": "Scale a campaign.",
-  "videoTitle": "Localise a lesson.",
   "cases": "Customer stories",
   "videos": "Training videos",
   "solo": "Solo",
@@ -82,5 +80,11 @@
   "limit": "Estimates only. Enter your rates and check each result.",
   "videoNote": "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.",
   "storyNote": "One draft per file or one per story and language, shared across formats.",
-  "onNote": "Plan all variants. Only requested files are rendered. Keep private data out of URLs."
+  "onNote": "Only requested files are rendered.",
+  "privacy": "Keep private data out of URLs.",
+  "imageCheck": "Type and clipping",
+  "printCheck": "ICC profile and bleed",
+  "videoCheck": "Frame timing and sync",
+  "soundCheck": "Clicks and clipping",
+  "deckCheck": "Fonts and overflow"
 }

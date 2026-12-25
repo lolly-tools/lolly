@@ -89,7 +89,7 @@ test('the probe covers every discovery route', () => {
     '/.well-known/lolly.json', '/agents.md', '/info/agents.md',
     '/info/build/mental-model-and-gotchas.md', '/info/create/collaborating-with-agents.md',
     '/info/create/compare-ai-design-mcps.md', '/info/index.md', '/info/llms.txt',
-    '/info/manage/partner-portals-mcp.md',
+    '/info/manage/partner-portals-mcp.md', '/info/mcp-tokens.json',
     '/info/sitemap.xml', '/info/start/quickstart.md', '/llms-full.txt', '/llms.txt',
     '/openapi.json', '/robots.txt', '/sitemap.xml',
   ]);
@@ -196,6 +196,7 @@ test('the probe sends HEAD then a bounded GET, with the bypass header and no red
       case '/info/llms.txt': return new Response(body('# Lolly\n'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
       case '/agents.md':
       case '/info/agents.md': return new Response(body('# Lolly agents\n'), { headers: { 'content-type': 'text/markdown; charset=utf-8' } });
+      case '/info/mcp-tokens.json':
       case '/openapi.json':
       case '/.well-known/lolly.json': return new Response(body('{}'), { headers: { 'content-type': 'application/json' } });
       case '/info/index.md': return new Response(body('[Compare](/info/#savings)'), { headers: { 'content-type': 'text/markdown' } });

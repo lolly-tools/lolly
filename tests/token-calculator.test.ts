@@ -201,3 +201,22 @@ test('mountTokenCalculator updates DOM outputs across presets without rounding 9
   assert.equal(fullList.checked, false);
   dom.window.close();
 });
+
+test('published token counts match the comparison and distinguish setup from samples', () => {
+  const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
+  const data = JSON.parse(read('benchmarks/mcp-tokens-o200k.json'));
+  const article = read('docs/compare-ai-design-mcps.md');
+  assert.ok(article.includes('](/info/mcp-tokens.json)'));
+  assert.match(data.source, /\/tree\/[a-f0-9]{40}$/);
+  assert.ok(data.reproduce.includes('--tokenizer=' + data.encoding));
+  assert.ok(data.reproduce.includes(data.tokenizer));
+  assert.equal(data.samples.length, 3);
+  const format = (n: number) => n.toLocaleString('en-US');
+  for (const sample of data.samples) {
+    const row = article.split('\n').find(line => line.startsWith('|') && line.includes(format(sample.markupTokens)));
+    assert.ok(row?.includes(format(sample.inputTokens)), sample.id);
+  }
+  for (const setup of [data.setup.fullCatalog, data.setup.renderLoop]) {
+    assert.ok(article.includes(format(setup.tokens)));
+  }
+});

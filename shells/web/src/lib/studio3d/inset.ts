@@ -2,9 +2,9 @@
 /**
  * The bevel inset that three's ExtrudeGeometry draws, and a check that it stays valid.
  *
- * Before it triangulates, ExtrudeGeometry (three 0.186) flattens the shape with
- * `extractPoints`, turns the outer contour clockwise (and, only when it had to turn
- * it, turns any clockwise hole the other way), merges neighbouring points that are
+ * Before it triangulates, ExtrudeGeometry (three 0.188) flattens the shape with
+ * `extractPoints`, turns the outer contour clockwise and any clockwise hole the other
+ * way, whichever way the outer contour was drawn, merges neighbouring points that are
  * closer than a scaled 1e-10, and gives every point a movement vector from
  * `getBevelVec`. Each bevel layer is every point moved by `movement * s` for one
  * offset `s`, and both caps are triangulated from the most inset layer.
@@ -134,12 +134,9 @@ export function studioInsetModel(shape: THREE.Shape, curveSegments: number): Stu
   const extracted = shape.extractPoints(curveSegments);
   let outer = extracted.shape;
   const holes = extracted.holes;
-  if (!THREE.ShapeUtils.isClockWise(outer)) {
-    outer = outer.reverse();
-    // Holes turn only in this branch, as in three.
-    for (let h = 0; h < holes.length; h++)
-      if (THREE.ShapeUtils.isClockWise(holes[h]!)) holes[h] = holes[h]!.reverse();
-  }
+  if (!THREE.ShapeUtils.isClockWise(outer)) outer = outer.reverse();
+  for (let h = 0; h < holes.length; h++)
+    if (THREE.ShapeUtils.isClockWise(holes[h]!)) holes[h] = holes[h]!.reverse();
   mergeOverlapping(outer);
   for (const hole of holes) mergeOverlapping(hole);
   const contours = [outer, ...holes];

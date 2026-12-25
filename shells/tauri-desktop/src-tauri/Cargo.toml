@@ -63,7 +63,7 @@ base64 = "0.23"
 tempfile = "3"
 # Reads the symbol library the page hands over (src/creative_apps.rs) before any of
 # it reaches another app's folder. Already in the tree through plist.
-quick-xml = "0.42"
+quick-xml = "0.43"
 tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
 # Native ONNX Runtime for the reword generator (src/reword.rs), the only native
 # inference left here - background removal dropped its native path when the full
@@ -129,9 +129,6 @@ objc2-core-spotlight = { version = "0.3", default-features = false, features = [
 # Device agent detection (src/agents/detect.rs) reads CFBundleIdentifier from each
 # app's Info.plist, which may be binary. Tauri already builds this crate on macOS.
 plist = "1"
-
-[patch.crates-io]
-glib = { path = "../../../vendor/glib" }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_Foundation"] }

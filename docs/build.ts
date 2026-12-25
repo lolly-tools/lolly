@@ -23,7 +23,7 @@ import { LANGS, LANG_META, sortedLangs } from '../engine/src/lang.ts';
 import { ENGINE_VERSION } from '../engine/src/version.ts';
 // The one credit line Lolly's music asks for, as every file and saved tune carries the line.
 import { TUNE_CREDIT as MUSIC_CREDIT } from '../engine/src/tune-provenance.ts';
-import { buildAgentDocs, buildAgentInstructions, AGENT_FILES } from './agents-pages.ts';
+import { buildAgentDocs, buildAgentInstructions, AGENT_FILES, HELM_SCHEMAS } from './agents-pages.ts';
 // The document model specification (plan 276): its own web document under
 // /info/spec/document-model/, built from docs/spec/document-model/*.md.
 import { buildSpecPages, SPEC_BASE, SPEC_TWIN_FILE } from './spec-pages.ts';
@@ -7244,6 +7244,7 @@ Estimate campaign and training video costs at ${SITE_URL}/info/#savings. See the
 in ${SITE_URL}/info/create/collaborating-with-agents.md before quoting figures.
 Editable estimates are not benchmarks. The training example assumes equal token use.
 
+- [Exact token counts for fixed SVG, slide XML and tool input samples](${SITE_URL}/info/mcp-tokens.json). These exclude retries and do not measure file quality.
 - [Compare design MCPs](${SITE_URL}/info/create/compare-ai-design-mcps.md)
 - [Set up an agent](${SITE_URL}/info/build/mcp.md)
 - [Avoid common setup mistakes](${SITE_URL}/info/build/mental-model-and-gotchas.md)
@@ -7263,8 +7264,9 @@ Machine-readable specifications and schemas:
 - Lolly Work /api/v1 reference: ${SITE_URL}/info/build/work-api.md
 - Discovery record: ${SITE_URL}/.well-known/lolly.json
 - Format claims: ${SITE_URL}/info/capabilities.json
-- Helm values schema (values.schema.json): https://raw.githubusercontent.com/lolly-tools/lolly/main/deploy/helm/values.schema.json
-- Sovereign profile values schema: https://raw.githubusercontent.com/lolly-tools/lolly/main/deploy/helm/profiles/sovereign/values.schema.json
+- Lolly Tools Helm values schema: ${HELM_SCHEMAS.tools}
+- Lolly Work 1.3.1 Helm values schema: ${HELM_SCHEMAS.work}
+- Sovereign profile values schema: ${HELM_SCHEMAS.sovereign}
 - Policy and contract JSON Schemas: https://github.com/lolly-tools/lolly/tree/main/schemas
 
 Reading this as an agent? Lolly speaks MCP, so you can act, not just read:
@@ -7488,6 +7490,8 @@ async function build() {
   // translated), so it and the derived convert-pair list are resolved once here.
   const sideDoorCatalog = formatCatalog() as unknown as SideDoorCatalog;
   const sideDoorConvertPairs = convertPageList(sideDoorCatalog);
+  // Keep the dated measurement separate from the calculator's editable estimates.
+  copyFileSync(resolve(repoRoot, 'benchmarks/mcp-tokens-o200k.json'), resolve(outDir, 'mcp-tokens.json'));
   // /info/capabilities.json - the static, server-free claims file an agent can
   // fetch instead of scraping a page. Built straight from the register.
   writeFileSync(

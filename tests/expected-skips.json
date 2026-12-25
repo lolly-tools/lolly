@@ -1473,6 +1473,13 @@
       "owner": "tests"
     },
     {
+      "file": "tests/docs-info-locales.test.ts",
+      "fullName": "English fallback pages keep the language menu without claiming a translation",
+      "reason": "built /info/ja output is absent",
+      "capability": "docs-build",
+      "owner": "tests"
+    },
+    {
       "file": "tests/docs-landing-fragment.test.ts",
       "fullName": "every built /info landing wraps its body in the .docs-landing fragment marker",
       "reason": "no built /info on disk (run pnpm run build:info) - enforced where the site is built",

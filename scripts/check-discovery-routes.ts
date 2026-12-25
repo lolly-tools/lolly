@@ -52,6 +52,7 @@ export const DISCOVERY_ROUTES: readonly DiscoveryRoute[] = [
   { path: '/.well-known/lolly.json', kind: 'json' },
   { path: '/info/llms.txt', kind: 'text' },
   { path: '/info/agents.md', kind: 'markdown' },
+  { path: '/info/mcp-tokens.json', kind: 'json' },
   { path: '/info/build/mental-model-and-gotchas.md', kind: 'markdown' },
   { path: '/info/create/collaborating-with-agents.md', kind: 'markdown' },
   { path: '/info/create/compare-ai-design-mcps.md', kind: 'markdown' },

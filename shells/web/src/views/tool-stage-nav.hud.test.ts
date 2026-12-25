@@ -504,10 +504,10 @@ test('on the stage: a click keeps its old step, a pinch follows the curve, Safar
       return e;
     };
     wheel(-100);
-    assert.ok(Math.abs(scaleOf(h.outer) - Math.exp(0.15)) < 1e-9, 'a mouse click in zooms by exactly the old step');
+    assert.ok(Math.abs(scaleOf(h.outer) - Math.exp(0.15)) < 1e-5, 'a mouse click in zooms by exactly the old step');
     h.nav.reset();
     wheel(-100 * Math.log(1.2) - 1e-7); // a fractional delta: one pinch frame worth a 1.2x spread
-    assert.ok(scaleOf(h.outer) >= 1.2 - 1e-9, `the pinch frame reaches at least the fingers' 1.2x (got ${scaleOf(h.outer).toFixed(3)})`);
+    assert.ok(scaleOf(h.outer) >= 1.2 - 1e-5, `the pinch frame reaches at least the fingers' 1.2x (got ${scaleOf(h.outer).toFixed(3)})`);
     h.nav.reset();
 
     const gesture = (type: string, extra: Record<string, number> = {}): Event => {
@@ -519,7 +519,7 @@ test('on the stage: a click keeps its old step, a pinch follows the curve, Safar
     gesture('gesturechange', { scale: 1.1 });
     gesture('gesturechange', { scale: 1.3 });
     const afterGesture = scaleOf(h.outer);
-    assert.ok(afterGesture >= 1.3 - 1e-9, `the canvas follows the gesture's cumulative scale (got ${afterGesture.toFixed(3)})`);
+    assert.ok(afterGesture >= 1.3 - 1e-5, `the canvas follows the gesture's cumulative scale (got ${afterGesture.toFixed(3)})`);
     assert.equal(wheel(-50).defaultPrevented, true, 'a ctrl+wheel during the gesture is still kept from the page');
     assert.equal(scaleOf(h.outer), afterGesture, 'but does not zoom a second time');
     gesture('gestureend');

@@ -83,31 +83,30 @@ export function mountCampaign(root: HTMLElement) {
   address.oninput = validateAddress;
   validateAddress();
   const grid = demo.querySelector<HTMLElement>('.ed-grid')!;
+  const counts = demo.querySelectorAll<HTMLElement>('[role=status] b');
+  const format = new Intl.NumberFormat(root.lang || 'en');
   function refresh() {
     const total = venues!.valueAsNumber * placements!.valueAsNumber;
     demand!.max = String(total);
     const requested = Math.min(total, demand!.valueAsNumber);
     demand!.value = String(requested);
     inputs.forEach((input) => {
-      input.parentElement!.querySelector('b')!.textContent = input.value;
+      input.parentElement!.querySelector('b')!.textContent = format.format(input.valueAsNumber);
     });
     grid.style.gridTemplateColumns = 'repeat(' + placements!.value + ',1fr)';
     grid.style.gridTemplateRows = 'repeat(' + venues!.value + ',1fr)';
     const cells = Array.from({ length: total }, (_, i) => {
-      const cell = document.createElement('i');
+      const cell = grid.ownerDocument.createElement('i');
       // Distribute demand over the run so successive requests light up new slots.
       if (Math.floor(((i + 1) * requested) / total) > Math.floor((i * requested) / total))
         cell.className = 'printed';
       return cell;
     });
     grid.replaceChildren(...cells);
-    const status = demo!.querySelector<HTMLElement>('[role=status]')!;
-    const { plan, request, defer } = status.dataset;
-    status.textContent = [
-      total + ' ' + plan,
-      requested + ' ' + request,
-      total - requested + ' ' + defer,
-    ].join(' · ');
+    const values = [total, requested, total - requested];
+    counts.forEach((node, i) => {
+      node.textContent = format.format(values[i]!);
+    });
   }
   for (const input of inputs) input.oninput = refresh;
   demo.querySelector<HTMLButtonElement>('[data-bom]')!.onclick = () =>

@@ -15,7 +15,8 @@ test('native SVG variables inherit wrappers, respect local overrides and keep fu
     assert.equal(svg.querySelector('#local')?.getAttribute('fill'), '#00d5e5');
     assert.equal(svg.querySelector('#fallback')?.getAttribute('fill'), 'rgb(1, 2, 3)');
     assert.equal(svg.querySelector('#unresolved')?.getAttribute('fill'), 'var(--unknown)');
-    assert.ok(svg.querySelector('#style')?.getAttribute('style')?.includes('#30ba78'));
+    // A CSS declaration is written back the way a browser writes the colour: #30ba78 as rgb().
+    assert.match(svg.querySelector('#style')?.getAttribute('style') ?? '', /rgb\(48, 186, 120\)/);
   } finally {
     dom.window.close();
   }

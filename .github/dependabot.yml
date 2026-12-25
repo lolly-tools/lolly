@@ -50,18 +50,6 @@ updates:
       # stamping (see plans/security-audit... / the adm-zip override rationale).
       - dependency-name: "onnxruntime-node"
         update-types: ["version-update:semver-major"]
-      # jsdom 27 pulls in cssstyle 5, whose colour parser is CommonJS code that
-      # requires the ESM-only @csstools/css-calc 3, and jsdom 27.4 onward also
-      # require the ESM-only @exodus/bytes. That loads on a developer's Node and dies
-      # on Vercel: the nodejs24.x function runtime starts Node with
-      # --no-experimental-require-module (measured 2026-09-14), so the render route
-      # on lolly.tools answered 500 with ERR_REQUIRE_ESM after the jsdom 30 bump.
-      # 26.1.0 is the last release whose whole chain has a CommonJS build, pinned
-      # exactly. tests/vercel-runtime-require.test.ts is the guard. Lift this once
-      # the functions bundle jsdom, or Vercel enables require(esm) - re-measure with
-      # the diagnostic described in that test's header.
-      - dependency-name: "jsdom"
-        versions: [">=27.0.0"]
       # @cto.af/linebreak 5 breaks lines differently from the Unicode 17 rules the text
       # layout is tested against (tests/text-unicode.test.ts), so existing designs would
       # reflow. Lift this with the move to the next Unicode version (measured 2026-12-25).
@@ -72,17 +60,6 @@ updates:
       # supplies `tsc`. Moving the scripts to the new API is a change of its own.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
-      # Playwright 1.64 brings Chromium 156, which ships text-decoration-skip-spaces
-      # with the initial value `start end`: it no longer underlines the space that
-      # hangs at a soft wrap. The Design export still draws the underline under that
-      # space, so tests/design-draw-fidelity.browser.test.ts fails on the wrapped
-      # underline (PR #407, measured 2026-10-19). 1.63.0 is pinned exactly in the
-      # root package.json; pnpm-workspace.yaml carries it to playwright-core. Lift
-      # this once the decoration model follows the new initial value.
-      - dependency-name: "playwright"
-        versions: [">=1.64.0"]
-      - dependency-name: "playwright-core"
-        versions: [">=1.64.0"]
 
   # ── The two Tauri shells: their own npm manifests ─────────────────────────
   # Neither shell is a pnpm workspace member (their Rust/CLI toolchain has no

@@ -199566,7 +199566,7 @@ async function inventoryXmlParser() {
   if (parser) return parser;
   let JSDOM2;
   try {
-    ({ JSDOM: JSDOM2 } = await import("jsdom"));
+    ({ JSDOM: JSDOM2 } = await import("./_jsdom.js"));
   } catch {
     throw new Error("Reading a pptx needs an XML parser: install jsdom, or pass parseXml.");
   }
@@ -205800,7 +205800,7 @@ async function sha256Hex6(bytes2) {
 async function jsdomParser() {
   let JSDOM2;
   try {
-    ({ JSDOM: JSDOM2 } = await import("jsdom"));
+    ({ JSDOM: JSDOM2 } = await import("./_jsdom.js"));
   } catch {
     throw new Error("Emoji packs need an XML parser: install jsdom, or pass parseXml.");
   }
@@ -211495,7 +211495,7 @@ async function inspectForensicBytes(bytes2, name, opts = {}) {
   });
   let dom;
   async function parsers() {
-    dom ??= new (await import("jsdom")).JSDOM("");
+    dom ??= new (await import("./_jsdom.js")).JSDOM("");
     return {
       parse: (source) => new dom.window.DOMParser().parseFromString(source, "application/xml"),
       serialize: (el) => new dom.window.XMLSerializer().serializeToString(el)
@@ -213938,7 +213938,7 @@ var package_default = {
   dependencies: {
     "@lolly/engine": "workspace:*",
     "@resvg/resvg-js": "^2.6.2",
-    jsdom: "26.1.0",
+    jsdom: "31.3.0",
     "@lolly-tools/core": "workspace:*",
     "@lolly-tools/node-shell": "workspace:*",
     ws: "^8.23.4"
@@ -220949,7 +220949,7 @@ function safeJson(v) {
 }
 function withHost(profile2, fn, opts = {}) {
   return enqueue(async () => {
-    const { JSDOM: JSDOM2 } = await import("jsdom");
+    const { JSDOM: JSDOM2 } = await import("./_jsdom.js");
     const dom = new JSDOM2('<!DOCTYPE html><html><body><div id="canvas"></div></body></html>');
     const g2 = globalThis;
     const prev = { window: g2["window"], document: g2["document"], Element: g2["Element"] };
@@ -223981,7 +223981,7 @@ var REBRAND_TOOL_DEF = {
 var parser2 = null;
 async function xmlParser() {
   if (parser2) return parser2;
-  const { JSDOM: JSDOM2 } = await import("jsdom");
+  const { JSDOM: JSDOM2 } = await import("./_jsdom.js");
   const domParser = new new JSDOM2("").window.DOMParser();
   parser2 = (xml3) => domParser.parseFromString(xml3, "application/xml");
   return parser2;
@@ -227670,7 +227670,7 @@ Open in Lolly: ${openUrl}` }];
 init_unpack_report_v1();
 init_pdf_read();
 import { createHash as createHash14 } from "node:crypto";
-import { JSDOM } from "jsdom";
+import { JSDOM } from "./_jsdom.js";
 import { PDFDocument as PDFDocument4 } from "pdf-lib";
 
 // packages/node-shell/src/pdf-unpack.ts

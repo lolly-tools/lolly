@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "Це оцінки. Вкажіть тарифи й перевірте результати.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Збережіть зображення й фоновий звук. Звірте переклад, озвучення й синхронізацію із затвердженим уроком.",
   "One draft per file or one per story and language, shared across formats.": "Чернетка для кожного файлу або для кожної історії й мови для всіх форматів.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Плануйте всі варіанти. Генеруються лише запитані файли. Уникайте приватних даних в адресах."
+  "Only requested files are rendered.": "Генеруються лише запитані файли.",
+  "Keep private data out of URLs.": "Уникайте приватних даних в адресах.",
+  "Type and clipping": "Шрифт і кадрування",
+  "ICC profile and bleed": "ICC-профіль і вильоти під обріз",
+  "Frame timing and sync": "Тривалість кадрів і синхронізація",
+  "Clicks and clipping": "Клацання та перевантаження",
+  "Fonts and overflow": "Шрифти й вихід тексту за межі"
 }

@@ -421,9 +421,8 @@ test('the sweep agrees with an all-pairs check on seeded random shapes', () => {
   );
 });
 
-test('holes turn with the outer contour only when three turns them', () => {
-  // A clockwise outer contour is kept as drawn, and so is a hole wound the same way; that
-  // hole then moves the other way under a bevel, as three draws it.
+test('a hole wound the same way as its outer contour still widens under a bevel', () => {
+  // three turns such a hole since 0.188. Before, it stayed as drawn and moved inwards.
   const outer = square(0, 0, 4, 4, true);
   const hole = square(1, 1, 3, 3, true);
   const model = studioInsetModel(shapeOf(outer, [hole]), SMOOTHNESS);
@@ -431,8 +430,8 @@ test('holes turn with the outer contour only when three turns them', () => {
   const first = model.starts[1]!;
   const holeXs = Array.from(x.subarray(first, first + 4));
   const holeYs = Array.from(y.subarray(first, first + 4));
-  assert.ok(Math.min(...holeXs) > 1 && Math.max(...holeXs) < 3, 'the same-wound hole shrinks');
-  assert.ok(Math.min(...holeYs) > 1 && Math.max(...holeYs) < 3);
+  assert.ok(Math.min(...holeXs) < 1 && Math.max(...holeXs) > 3, 'the same-wound hole widens');
+  assert.ok(Math.min(...holeYs) < 1 && Math.max(...holeYs) > 3);
   const geometry = new THREE.ExtrudeGeometry(shapeOf(outer, [hole]), {
     depth: 1,
     curveSegments: SMOOTHNESS,

@@ -333,7 +333,7 @@ test('revealPeoplePanel brings the panel into view and focuses its heading', asy
   document.body.append(panel);
   revealPeoplePanel(panel);
   assert.deepEqual(scrolls, [{ block: 'nearest', behavior: 'smooth' }]);
-  assert.equal(panel.style.scrollMarginTop, '.75rem', 'room above the heading for its focus ring');
+  assert.equal(panel.style.scrollMarginTop, '0.75rem', 'room above the heading for its focus ring');
   assert.equal(document.activeElement, panel.querySelector('h3'));
   // Reduced motion (the app preference): the scroll is instant.
   document.documentElement.dataset.a11yMotion = 'reduce';

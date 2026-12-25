@@ -457,12 +457,12 @@ test('the dragged channel keeps painting its dial needle', async () => {
   // used to drop that channel from the dial paint entirely - so the needle froze
   // while the slider moved, and a dial drag stopped following the finger.
   assert.notEqual(needle('l'), before, 'the L needle never moved');
-  assert.equal(needle('l'), 'rotate(72.0deg)', 'L=20 of 0–100 is 72° from 12 o’clock');
+  assert.equal(needle('l'), 'rotate(72deg)', 'L=20 of 0–100 is 72° from 12 o’clock');
   // The other channels' needles still land where their own values are.
   drag(field, 'oklch', 'h', 90);
   await settlePaint();
-  assert.equal(needle('h'), 'rotate(90.0deg)');
-  assert.equal(needle('l'), 'rotate(72.0deg)', 'L stayed put while H moved');
+  assert.equal(needle('h'), 'rotate(90deg)');
+  assert.equal(needle('l'), 'rotate(72deg)', 'L stayed put while H moved');
 });
 
 // ── The boundary hairlines on the dials ───────────────────────────────────────

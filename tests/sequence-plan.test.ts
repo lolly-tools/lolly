@@ -1264,14 +1264,14 @@ const n4 = (v: number): number => Math.round(v * 10000) / 10000;
  */
 function written(el: HTMLElement): { dx: number; dy: number; sc: number; rot: number; alpha: number } {
   const t = el.style.transform || '';
-  const tr = /translate\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px\s*\)/.exec(t);
+  const tr = /translate\(\s*(-?[\d.]+)px(?:,\s*(-?[\d.]+)px)?\s*\)/.exec(t); // a zero y is left out
   const sc = /scale\(\s*(-?[\d.]+)\s*\)/.exec(t);
   let rot = 0;
   for (const m of t.matchAll(/rotate\(\s*(-?[\d.]+)deg\s*\)/g)) rot += parseFloat(m[1] as string);
   const op = el.style.opacity;
   return {
     dx: tr ? parseFloat(tr[1] as string) : 0,
-    dy: tr ? parseFloat(tr[2] as string) : 0,
+    dy: tr?.[2] ? parseFloat(tr[2]) : 0,
     sc: sc ? parseFloat(sc[1] as string) : 1,
     rot,
     alpha: op === '' || op == null ? 1 : parseFloat(op),
@@ -1282,7 +1282,7 @@ function written(el: HTMLElement): { dx: number; dy: number; sc: number; rot: nu
 
 test('DEPTH FLOOR: a document with no z and no kf writes not one new property', () => {
   const html = depthBox({
-    style: 'transform:rotate(-6deg);opacity:0.9;filter:blur(4px) drop-shadow(0px 2px 10px #00000055);',
+    style: 'transform:rotate(-6deg);opacity:0.9;filter:blur(4px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px);',
     time: 'data-t-start="0" data-t-dur="2000" data-t-enter="rise" data-t-enter-ms="600"',
   });
   const node = depthStage(html);
@@ -1291,7 +1291,7 @@ test('DEPTH FLOOR: a document with no z and no kf writes not one new property', 
   for (const t of [0, 120, 300, 900, 1900]) applyTimeToElements([el], t, ctx);
   // The two new per-frame properties are the whole of what plans/104 adds to the
   // surface, and neither may appear on a stage that authors no depth.
-  assert.equal(el.style.filter, 'blur(4px) drop-shadow(0px 2px 10px #00000055)',
+  assert.equal(el.style.filter, 'blur(4px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px)',
     'the authored filter is left spelled exactly as the hook wrote it');
   assert.equal(el.style.zIndex, '', 'no z-index is invented');
   // And the plan's own numbers are the transition\'s, untouched by the fold.
@@ -1300,7 +1300,7 @@ test('DEPTH FLOOR: a document with no z and no kf writes not one new property', 
   assert.equal(layer.z, 0);
   assert.equal(layer.kf.length, 0);
   assert.equal(layer.blur, 4, 'the authored blur is read, not invented');
-  assert.equal(layer.shadowFilter, 'drop-shadow(0px 2px 10px #00000055)');
+  assert.equal(layer.shadowFilter, 'drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px)');
   for (const t of [0, 120, 300, 900, 1900]) {
     const withEnv = sequenceDrawPlan(stage.layers, t, 4000, PLAN_ENV)[0] as PlanItem;
     const without = sequenceDrawPlan(stage.layers, t, 4000)[0] as PlanItem;
@@ -1423,8 +1423,11 @@ test('PARITY: a tilted box writes the SAME matrix in the applier and the planner
     const stage = parseSequenceStage(node)!;
     const item = sequenceDrawPlan(stage.layers, t, 4000, PLAN_ENV)[0] as PlanItem;
     assert.ok(item.m3, `${what}: the planner must hand the executor a homography`);
-    assert.ok(written.startsWith(kfMatrix3dCss(item.m3 as KfMatrix3)),
-      `${what}: the applier wrote ${written}, the planner planned ${kfMatrix3dCss(item.m3 as KfMatrix3)}`);
+    // Written through a style as well, so both sides carry the page's own rounding.
+    const planned = node.ownerDocument.createElement('div');
+    planned.style.transform = kfMatrix3dCss(item.m3 as KfMatrix3);
+    assert.ok(planned.style.transform !== '' && written.startsWith(planned.style.transform),
+      `${what}: the applier wrote ${written}, the planner planned ${planned.style.transform}`);
     // The matrix REPLACES the leading translate; it never rides beside one.
     assert.ok(!/translate\(/.test(written), `${what}: no translate beside the matrix (${written})`);
     // And the pose the editor chrome reads back knows it is looking at a trapezoid.
@@ -1822,7 +1825,7 @@ test('section 4.4 DOF: the blur the viewer sees is the engine\'s number - not ef
 
 test('section 5.5 BLUR: the DOM rewrites only the blur term, keeps the shadow, and restores both', () => {
   const node = depthStage(depthBox({
-    style: 'filter:blur(2px) drop-shadow(0px 21px 46px #00000055);',
+    style: 'filter:blur(2px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 21px 46px);',
     time: 'data-t-start="0" data-t-dur="2000" data-t-z="140" data-t-kf="t0_eh_b6*t2000_b6"',
   }));
   const el = node.querySelector('.lolly-box') as HTMLElement;
@@ -1835,14 +1838,14 @@ test('section 5.5 BLUR: the DOM rewrites only the blur term, keeps the shadow, a
   const stage = parseSequenceStage(node)!;
   const ctx = applyCtx(4000);
   applyTimeToElements([el], 500, ctx);
-  assert.equal(el.style.filter, 'blur(8px) drop-shadow(0px 21px 46px #00000055)',
+  assert.equal(el.style.filter, 'blur(8px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 21px 46px)',
     'authored 2 + keyframed 6, blur first so the shadow follows the blurred silhouette');
   // The planner reached the same total.
   assert.equal((sequenceDrawPlan(stage.layers, 500, 4000, PLAN_ENV)[0] as PlanItem).blur, 8);
   assert.equal(parseSequenceStage(node)!.layers[0]!.blur, 8,
     'and a re-parse of the POSED stage reads 8 as authored - the seam, demonstrated');
   ctx.store.restoreAll();
-  assert.equal(el.style.filter, 'blur(2px) drop-shadow(0px 21px 46px #00000055)');
+  assert.equal(el.style.filter, 'blur(2px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 21px 46px)');
 });
 
 // ── the essential one: DOM writes == plan numbers, with kf active ────────
@@ -1970,7 +1973,7 @@ test('section 4.2 Z-ORDER: a z curve returning to the board takes its z-index wi
 /** A box carrying no authored transform, so a composed `rotate()` IS the first one. */
 const SEAM_TIME = 'data-t-start="0" data-t-dur="3000" data-t-z="180"'
   + ' data-t-kf="t0_x-120_y40_s0.8_r-12_o0.5_b0*t3000_el_x120_y-40_s1.2_r18_o1_b6"';
-const SEAM_STYLE = 'opacity:0.9;filter:blur(2px) drop-shadow(0px 2px 10px #00000055);';
+const SEAM_STYLE = 'opacity:0.9;filter:blur(2px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px);';
 
 test('section 6 POINT 0: a parse of a POSED stage reads the applier\'s composition as authored', () => {
   // The defect, stated as a test so the fix below has something to be the fix OF.
@@ -2025,7 +2028,7 @@ test('section 6 POINT 0: the writer stays stood down for the WHOLE scope, not ju
     session.apply(600);
     inside = { transform: el.style.transform, filter: el.style.filter };
   });
-  assert.deepEqual(inside, { transform: '', filter: 'blur(2px) drop-shadow(0px 2px 10px #00000055)' },
+  assert.deepEqual(inside, { transform: '', filter: 'blur(2px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px)' },
     'nothing the clock asked for reached the DOM while the scope was held');
   // On the way out it re-asserts the LATEST time it was asked for, not the one it was
   // suspended at - a clock that kept running catches up rather than jumping back.
@@ -2187,7 +2190,7 @@ test('section 6.5: a thumbnail sees the authored pose, mid-keyframe exactly as a
   }
   assert.equal(new Set(poses).size, 1, 'every playhead position yields ONE authored pose');
   assert.deepEqual(JSON.parse(poses[0] as string), {
-    transform: '', opacity: '0.9', filter: 'blur(2px) drop-shadow(0px 2px 10px #00000055)',
+    transform: '', opacity: '0.9', filter: 'blur(2px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px)',
     // The layout pair joined the surface with the `w`/`h` channels (plans/104 section 5.2 P1):
     // a photographer neutralising on a CLONE has to know the AUTHORED size, or a shot
     // taken mid-size-tween re-wraps its text at the tweened width.
@@ -2197,7 +2200,7 @@ test('section 6.5: a thumbnail sees the authored pose, mid-keyframe exactly as a
   session.apply(1500);
   const posed = el.style.filter;
   const release = borrowAuthoredPose(el);
-  assert.equal(el.style.filter, 'blur(2px) drop-shadow(0px 2px 10px #00000055)');
+  assert.equal(el.style.filter, 'blur(2px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px)');
   assert.equal(el.style.opacity, '0.9');
   release();
   assert.equal(el.style.filter, posed, 'and the playhead\'s frame is put straight back');
@@ -2482,7 +2485,7 @@ test('camerasMove: the P1 ownership question, answered once for the whole render
   // compositor-owned the moment a camera moves, because a plate is shot once for the
   // whole render and cannot carry a filter that changes every frame.
   const flat = parseSequenceStage(depthStage(depthBox({
-    style: 'filter:drop-shadow(0px 2px 10px #00000055);',
+    style: 'filter:drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px);',
     time: 'data-t-start="0" data-t-dur="2000"',
   })))!.layers[0] as SeqLayer;
   assert.equal(ownsLayerFx(flat), false, 'pre-104 vocabulary: its plate keeps the shadow');

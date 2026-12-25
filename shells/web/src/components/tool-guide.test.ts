@@ -162,10 +162,14 @@ test('a tool with steps keeps them first and lists its docs below, under their o
   handle!.close();
 });
 
-test('a docs row replaces the dialog\'s Back entry, so one Back returns to the tool', () => {
+test('a docs row replaces the dialog\'s Back entry, so one Back returns to the tool', async () => {
   reset();
   const replaced: string[] = [];
   const realLocation = globalThis.location;
+  // A phone: on a wider screen the docs open in the reader window instead.
+  const { docsWindowSeams } = await import('./docs-window.ts');
+  const realIsMobile = docsWindowSeams.isMobile;
+  docsWindowSeams.isMobile = () => true;
   Object.defineProperty(globalThis, 'location', { configurable: true, value: { replace: (href: string) => { replaced.push(href); } } });
   try {
     const handle = showToolGuide({ id: 'qr-code' }, ROWS);
@@ -176,6 +180,7 @@ test('a docs row replaces the dialog\'s Back entry, so one Back returns to the t
     assert.deepEqual(replaced, ['#/docs/create/exporting?h=size-and-print-units']);
     handle!.close();
   } finally {
+    docsWindowSeams.isMobile = realIsMobile;
     Object.defineProperty(globalThis, 'location', { configurable: true, value: realLocation });
   }
 });

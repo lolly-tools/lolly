@@ -13,6 +13,7 @@ public/info/llms.txt
 # The agent-facing set beside it (docs/agents-pages.ts): full-text twin, agent guide, OpenAPI, well-known.
 public/info/llms-full.txt
 public/info/openapi.json
+public/info/mcp-tokens.json
 public/info/well-known-lolly.json
 public/info/sitemap.xml
 public/info/logos/

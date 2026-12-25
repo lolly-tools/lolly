@@ -156,8 +156,9 @@ test('Launcher card drag caches slot geometry across pointermove frames and anim
     await page.evaluate(() => window.scrollTo(0, 380));
     await page.waitForTimeout(400);
 
-    // The grid can redraw once more after it mounts, so the cards and both boxes are read
-    // together in one step, and only once they have a size.
+    // The grid can redraw after it mounts, which would leave the pointer pressing a card that
+    // has gone. Both boxes are used only once the first card has kept its place, under the
+    // pointer's starting point, for five reads in a row.
     const boxes = await page.waitForFunction(() => {
       const cards = [...document.querySelectorAll('#view .tool-masonry .gtile[data-launcher-ref]')];
       if (cards.length < 4) return null;
@@ -165,8 +166,15 @@ test('Launcher card drag caches slot geometry across pointermove frames and anim
         const { x, y, width, height } = card.getBoundingClientRect();
         return { x, y, width, height };
       });
-      return first!.width && first!.height && second!.width && second!.height ? { first: first!, second: second! } : null;
-    }, undefined, { timeout: 15_000 });
+      if (!first!.width || !first!.height || !second!.width || !second!.height) return null;
+      const under = document.elementFromPoint(first!.x + first!.width / 2, first!.y + first!.height / 2);
+      const at = JSON.stringify([first, second]);
+      const seen = window as unknown as { __cardAt?: { card: Element; at: string; reads: number } };
+      const last = seen.__cardAt;
+      const reads = last && last.card === cards[0] && last.at === at && last.card.contains(under) ? last.reads + 1 : 1;
+      seen.__cardAt = { card: cards[0]!, at, reads };
+      return reads >= 5 ? { first: first!, second: second! } : null;
+    }, undefined, { timeout: 15_000, polling: 100 });
     const { first: firstBox, second: secondBox } = (await boxes.jsonValue())!;
 
     const sx = firstBox.x + firstBox.width * 0.5;

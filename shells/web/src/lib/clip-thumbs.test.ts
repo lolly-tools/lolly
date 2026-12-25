@@ -1154,7 +1154,7 @@ test('nodeShotStyle: a shot mid-keyframe carries the SAME style as a shot at res
       // The live box IS posed - lifted, faded and (past the first diamond) blurred.
       assert.notEqual(box.style.transform, '', `the applier really did pose the box at ${t}`);
       assert.notEqual(box.style.opacity, '0.8', `and compose its opacity at ${t}`);
-      if (box.style.filter !== 'blur(3px) drop-shadow(0px 2px 10px #00000055)') composedFilter++;
+      if (box.style.filter !== 'blur(3px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px)') composedFilter++;
       styles.push(JSON.stringify(nodeShotStyle(box, 200, 100, 0.17)));
     }
     assert.ok(composedFilter >= 3, 'and rewrote the filter across most of the move');
@@ -1162,7 +1162,7 @@ test('nodeShotStyle: a shot mid-keyframe carries the SAME style as a shot at res
     assert.deepEqual(JSON.parse(styles[0] as string), {
       transform: 'scale(0.17)', transformOrigin: 'top left',
       width: '200px', height: '100px', left: '0', top: '0', margin: '0',
-      opacity: '0.8', filter: 'blur(3px) drop-shadow(0px 2px 10px #00000055)',
+      opacity: '0.8', filter: 'blur(3px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px)',
     }, 'the AUTHORED opacity and blur, not the composed ones');
   } finally { off(); session.restore(); }
 });
@@ -1208,7 +1208,7 @@ test('withBorrowedVisibility: the vector twin reads the authored pose, and gives
       seen = { filter: box.style.filter, opacity: box.style.opacity, transform: box.style.transform };
     });
     assert.deepEqual(seen, {
-      filter: 'blur(3px) drop-shadow(0px 2px 10px #00000055)', opacity: '0.8', transform: '',
+      filter: 'blur(3px) drop-shadow(rgba(0, 0, 0, 0.333) 0px 2px 10px)', opacity: '0.8', transform: '',
     });
     assert.deepEqual(
       { filter: box.style.filter, opacity: box.style.opacity, transform: box.style.transform },

@@ -38,7 +38,9 @@ For 50 campaign cards, the sample SVG markup takes 26,296 tokens. A single Lolly
 
 These are text counts for [fixed samples](https://github.com/lolly-tools/lolly/tree/42eed5ec0fc1c02be94713da76ecabfe9d04cc52/benchmarks/fixtures) using `o200k_base` with `gpt-tokenizer` 4.1.2. The totals exclude instructions, skills, retries and review. No model generated or graded the files in this test. A script that already reuses a layout can avoid repeated markup too.
 
-To reproduce the table, use the [exact counting command](https://github.com/lolly-tools/lolly/blob/main/benchmarks/mcp-tokens.md#tokenizer-method) and inspect `tasks` and `mcpToolsList` in the JSON. The default repository report uses a faster approximation.
+[Download the measured counts and reproduction command](/info/mcp-tokens.json). Run the command at the linked source revision and compare `tasks` and `mcpToolsList`. The default repository report uses a faster approximation.
+
+For a [production quality comparison](/info/create/collaborating-with-agents.html#how-many-tokens-does-a-finished-file-take), count every attempt and divide by the number of files that pass the same delivery checks.
 
 ## Questions
 
