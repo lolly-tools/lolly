@@ -1757,40 +1757,6 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.resume-card-inner {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-4);
-  max-width: 100%;
-  padding: var(--sp-4) var(--sp-6);
-  border-radius: var(--radius);
-  background: hsl(var(--card));
-  color: hsl(var(--foreground));
-  box-shadow: var(--shadow-1);
-}
-.resume-card-thumb {
-  inline-size: 44px;
-  block-size: 44px;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  flex: 0 0 auto;
-}
-.resume-card-thumb + .resume-card-icon {
-  display: none;
-}
-html[data-a11y-previews="hidden"] .resume-card-thumb {
-  display: none;
-}
-html[data-a11y-previews="hidden"] .resume-card-thumb + .resume-card-icon {
-  display: inline-flex;
-}
-.resume-card-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  margin-inline-start: var(--sp-2);
-}
 
 .gtile-sub {
   font-size: var(--fs-sm);

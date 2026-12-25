@@ -263,6 +263,31 @@ export function galleryWelcomeStep(
   }, force);
 }
 
+/** Keep the initial greeting and the later brand check on the same welcome policy. */
+export async function runGalleryWelcome(
+  root: HTMLElement | null,
+  host: GalleryHost & PickerHost,
+  opts: Omit<GalleryWelcomePlaceOpts, 'classic'> & {
+    deepLink: URLSearchParams;
+    revealFirstRunBanner: () => void;
+    resumePreviews: () => void;
+  },
+): Promise<void> {
+  const { deepLink, revealFirstRunBanner, resumePreviews, ...visit } = opts;
+  const context = { ...visit, classic: deepLink.get('welcome') === 'classic' };
+  placeGalleryWelcome(root, host, context);
+  const step = await galleryWelcomeStep(host, () => !!root?.isConnected, deepLink.has('welcome'), { ...context, root: () => root });
+  if (!step || !root?.isConnected) return;
+
+  // The inline greeting lets previews run. A modal keeps them paused until dismissal.
+  if (step.unbranded && step.closed) {
+    if (step.inPlace) resumePreviews();
+    await step.closed;
+    return;
+  }
+  revealFirstRunBanner();
+}
+
 /** Resolve the decision once brand assets arrive, without waiting for dismissal. */
 export async function showGalleryWelcome(host: GalleryHost & PickerHost, isCurrent: () => boolean): Promise<void> {
   await galleryWelcomeStep(host, isCurrent);

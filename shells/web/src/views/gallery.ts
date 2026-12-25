@@ -37,7 +37,7 @@ import { syncCatalog, prefetchAssetsById, defaultHiddenToolIds } from '../catalo
 import { shippedTemplateRef, userTemplateRef } from '../lib/template-ref.ts';
 import { createUserTemplateStore, type UserTemplate } from '../lib/user-templates.ts';
 import { taskVisit } from '../lib/arrival-intent.ts';
-import { renderGalleryEntryMarkup, syncFirstMinuteVisibility, syncResumeVisibility, wireResumeCard } from './gallery-first-minute.ts';
+import { renderFirstMinuteMarkup, syncFirstMinuteVisibility } from './gallery-first-minute.ts';
 import { isAccountScopeAuthorised, onAccountScopeChange } from '../lib/account-scope.ts';
 import { galleryTemplates, templateChip, templateSearchTerms, templateMotionPreviews, infoTemplates, NO_INFO_TEMPLATES, type InfoTemplates } from './gallery-templates.ts';
 import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, wantLooks, wireCarousel, wireLookInterest } from './gallery-carousel.ts';
@@ -62,7 +62,7 @@ import { previewGeneration, onPreviewReset } from '../lib/preview-scope.ts';
 import { catalogRefused } from '../lib/catalog-access.ts';
 import { heldGalleryLook, galleryPreviewLooks, galleryLookHref, renderGalleryLook, storedGalleryLook, galleryPreviewPriority } from '../lib/gallery-preview.ts';
 import { holdWhileBusy, type PreviewMeasure } from '../lib/preview-queue.ts';
-import { galleryWelcomeStep, placeGalleryWelcome } from './gallery-welcome.ts';
+import { runGalleryWelcome } from './gallery-welcome.ts';
 import { redirectToDefaultView } from '../lib/default-view.ts';
 import { isProgrammeMember } from '../lib/workspace-templates.ts';
 import { bakedCoverSet } from '../lib/gallery-covers.ts';
@@ -1118,7 +1118,12 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   let favStripOn = readFavStripOn(cardSizeView);
   const launcherSurface = opts.only === 'utility' ? 'utilities' : 'tools';
   const hasInitialLauncher = hasSavedLauncherOrder(profile, launcherSurface);
-  const sortOptions = gallerySortKeys(opts.only === 'utility'), visibleTools = index.tools.filter(t => !hidden.has(t.category)), deepLinkEarly = new URLSearchParams(opts.params || ''), entryBanner = taskVisit() ? { hasResume: false, html: '' } : renderGalleryEntryMarkup({ only: opts.only, hasDirectTask: Boolean(toolById.get(deepLinkEarly.get('tool') ?? deepLinkEarly.get('history') ?? '')), savedEntries: sortedSaved, tools: visibleTools, hiddenTools, capabilities: host.capabilities }, { only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: visibleTools, hiddenTools, capabilities: host.capabilities, gtpl });
+  const sortOptions = gallerySortKeys(opts.only === 'utility');
+  const visibleTools = index.tools.filter(t => !hidden.has(t.category));
+  const starter = taskVisit() ? '' : renderFirstMinuteMarkup({
+    only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length,
+    tools: visibleTools, hiddenTools, capabilities: host.capabilities, gtpl,
+  });
   // Render shell. The pill bar + masonry are filled by render(); the footer
   // (Pro link, search, info link) is left exactly as before.
   viewEl.classList.add('has-masonry');
@@ -1145,7 +1150,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
       ${visibleCats.length === 0 ? galleryEmptyHtml(index.tools.length === 0) : `
         <div class="featured-mount"></div>
-        ${entryBanner.html}
+        ${starter}
         ${homeShelvesHtml(opts.only)}
         <p class="gallery-search-status visually-hidden" role="status" aria-live="polite"></p>
         <div class="tool-masonry${opts.only === 'utility' ? ' tool-masonry--utility' : ''}"${cardSizeAttr(cardSize)}${layoutAttr(browseLayout)}${densityAttr(browseDensity)}></div>
@@ -1219,7 +1224,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   const masonry    = viewEl.querySelector<HTMLElement>('.tool-masonry');
   const gallery = masonry?.closest<HTMLElement>('.gallery');
 
-  const { cleanups, previewQueue } = createGalleryLifecycle(viewEl); wireResumeCard(viewEl, masonry, (el) => openResume(el, savedEntries)); cleanups.push(onAccountScopeChange(() => purgeGalleryScope(viewEl, savedEntries, sortedSaved, entriesByTool, () => mounted && render())));
+  const { cleanups, previewQueue } = createGalleryLifecycle(viewEl);
+  cleanups.push(onAccountScopeChange(() => purgeGalleryScope(viewEl, savedEntries, sortedSaved, entriesByTool, () => mounted && render())));
   // False once this gallery is no longer the mounted view - a background job that
   // outlives it (pinSelection) checks this before touching the bar.
   let mounted = true;
@@ -1806,7 +1812,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         utilTones?.stamp();
       }
     }
-    syncFirstMinuteVisibility(viewEl, browseLayout !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || nonDefaultSort); syncResumeVisibility(viewEl, Boolean(query.trim()) || activeCat !== 'all');
+    syncFirstMinuteVisibility(viewEl, browseLayout !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || nonDefaultSort);
     // The Show-hidden box: last in the grid, only while this view's scope has hidden
     // tiles, label flipping with the reveal. Plain text (see its creation above).
     const nHidden = hiddenInScope();
@@ -2293,35 +2299,12 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // components/welcome-dialog.ts) - no cleanup entry here, so the same-route
   // post-sync re-mount keeps it open without a flash. The decision and the open
   // dialog both hold lib/welcome-gate.ts, so boot-time maintenance waits for them.
-  const galleryRoot = viewEl.querySelector<HTMLElement>('.gallery'), welcomeHost = host as unknown as GalleryHost & PickerHost, classicWelcome = deepLink.get('welcome') === 'classic', welcomeContext = { classic: classicWelcome, only: opts.only, hasDirectTask: Boolean(deepLinkTool), hasAuthorisedWork: entryBanner.hasResume }; placeGalleryWelcome(galleryRoot, welcomeHost, welcomeContext);
-  void (async () => {
-    const step = await galleryWelcomeStep(welcomeHost, () => !!galleryRoot?.isConnected, deepLink.has('welcome'), { ...welcomeContext, root: () => galleryRoot });
-    if (!step || !galleryRoot?.isConnected) return;
-    // Branded (or locked): no welcome to wait for, so the banner slot is free.
-    // The branded intro strip that used to come first ("Your brand is loaded")
-    // was removed on 19 October 2026 as unhelpful, so the banner ladder has the
-    // slot to itself.
-    if (!step.unbranded) {
-      revealFirstRunBanner();
-      return;
-    }
-    // The step opened the welcome when due (the greeting in its corner, or the classic dialog
-    // at #/?welcome=classic). A welcome visit is the whole ask: the banner waits for a
-    // later visit, and previews wait for the dialog but never for the greeting.
-    // `#/?welcome` forces it open past the dismissed flag, so docs and screenshot
-    // runs can capture the greeting deterministically instead of needing a virgin
-    // profile. It rides INSIDE the ladder on purpose: everything above still
-    // applies, so a locked or already-branded install has already returned and the
-    // flag is silently ignored there - a deep link can't nag someone who has a brand.
-    if (step.closed) {
-      if (step.inPlace) previewQueue.setPaused(false);
-      await step.closed;
-      return;
-    }
-    revealFirstRunBanner();
-  })().finally(() => { previewQueue.setPaused(false); settleFirstRunBanner(firstRunEl); });
-
-
+  const hasAuthorisedWork = !isProgrammeMember() && visibleTools.some(tool =>
+    entriesByTool.has(tool.id) && !hiddenTools.has(tool.id) && toolSupport(tool, host.capabilities).status === 'ok');
+  const resumePreviews = () => previewQueue.setPaused(false);
+  void runGalleryWelcome(viewEl.querySelector<HTMLElement>('.gallery'), host as unknown as GalleryHost & PickerHost, {
+    only: opts.only, hasDirectTask: Boolean(deepLinkTool), hasAuthorisedWork, deepLink, revealFirstRunBanner, resumePreviews,
+  }).finally(() => { resumePreviews(); settleFirstRunBanner(firstRunEl); });
 }
 
 // ── Utility views (their card markup is in views/gallery-tiles.ts) ────────
@@ -2823,7 +2806,6 @@ function purgeGalleryScope(
   rerenderIfMounted: () => unknown,
 ): void {
   closeOpenHistoryDialogs(viewEl.ownerDocument ?? document);
-  viewEl.querySelector('[data-resume-card]')?.remove();
   savedEntries.length = 0;
   sortedSaved.length = 0;
   entriesByTool.clear();
