@@ -3225,7 +3225,7 @@ function organizationLd(): Record<string, unknown> {
     '@type': 'Organization',
     '@id': `${SITE_URL}/#organization`,
     name: 'Lolly Tools',
-    url: SITE_URL,
+    url: publicPageUrl('en', 'index'),
     logo: OG_LOGO,
     sameAs: ['https://github.com/lolly-tools'],
   };
@@ -3255,7 +3255,7 @@ function sideDoorJsonLd(opts: { name: string; description: string; appDescriptio
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
     description: opts.appDescription ?? SITE_DESCRIPTION,
-    url: SITE_URL + '/',
+    url: publicPageUrl('en', 'index'),
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
     license: CODE_LICENSE_URL,
     isAccessibleForFree: true,
@@ -7134,7 +7134,7 @@ ${mast ? mast.band : pathwaysBand('')}
           url: localeUrl, inLanguage: LANG_META[canonicalLang].htmlLang, description,
           publisher: organizationLd(),
           about: page.slug.startsWith('work-') ? workApplicationLd()
-            : { '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#software`, name: 'Lolly Tools', url: SITE_URL + '/' },
+            : { '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#software`, name: 'Lolly Tools', url: publicPageUrl('en', 'index') },
         })
       : '';
   const faqJsonLd = pageFaqQs.length
@@ -7249,6 +7249,8 @@ function buildLlmsTxt(mdBySlug: Map<string, string>): string {
   return `# Lolly & Lolly Work
 
 > ${SITE_DESCRIPTION}
+
+[Meet Lolly](${SITE_URL}/info/) is the public starting point for readers. Share the HTML guides under ${SITE_URL}/info/ for specific questions.
 
 Every page below is also served as plain markdown - a twin of the HTML page at
 the same slug under ${SITE_URL}/info/ - so fetch the .md URL directly. English

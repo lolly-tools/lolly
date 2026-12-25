@@ -159,7 +159,7 @@ test('production examples and search descriptions use the reader’s language', 
     assert.ok(app?.description.includes(local('intro')), lang);
     assert.ok(app?.featureList.includes(local('title')), lang);
     assert.equal(page?.url, 'https://lolly.tools/info/' + (lang === 'en' ? '' : lang + '/'));
-    assert.equal(app?.url, 'https://lolly.tools/');
+    assert.equal(app?.url, 'https://lolly.tools/info/');
     assert.equal(page?.about['@id'], app?.['@id']);
     assert.ok(html.includes('id="savings"') && html.includes(local('videos')),lang);
     assert.ok(html.includes('hreflang="x-default"'),lang);
