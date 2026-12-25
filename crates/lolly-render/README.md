@@ -14,6 +14,8 @@ Drawn: the frame's paint and clip (square frames), rectangles, rounded rectangle
 
 tiny-skia is built without its `simd` feature, so every machine runs its scalar code, and with `no-std-float`, so `sin`, `cos`, `acos` and `pow` come from the `libm` crate rather than the platform. The JPEG decoder runs without its x86 and neon features. The blur is integer arithmetic. `tests/render.rs` pins the PNG bytes of eight fixtures and `tests/corpus.rs` the SHA-256 of all 48 drawn corpus pages (`tests/corpus/SHA256SUMS`, recorded on macOS arm64); the corpus pictures are read by path from the lolly-demo catalog (CC0) and checked by digest.
 
+The record keeps machines in step with each other. It does not hold back a better decoder: when an update changes a page, compare the old and new pictures, and record the new digest if nobody could see the difference. zune-jpeg 0.5.17 changed one page of the 48, by at most 4 steps in 255.
+
 ## Running
 
 ```bash

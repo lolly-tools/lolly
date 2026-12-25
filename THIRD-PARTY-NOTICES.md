@@ -64887,9 +64887,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-zune-core 0.5.3
+zune-core 0.5.5
 License: MIT OR Apache-2.0 OR Zlib
-Source: https://crates.io/crates/zune-core/0.5.3
+Source: https://crates.io/crates/zune-core/0.5.5
 
 LICENSE-APACHE
                                  Apache License
@@ -65139,9 +65139,9 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 
-zune-jpeg 0.5.15
+zune-jpeg 0.5.17
 License: MIT OR Apache-2.0 OR Zlib
-Source: https://crates.io/crates/zune-jpeg/0.5.15
+Source: https://crates.io/crates/zune-jpeg/0.5.17
 
 LICENSE-APACHE
                                  Apache License
