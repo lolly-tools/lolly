@@ -2,18 +2,18 @@
   "version": 1,
   "tool": {
     "id": "wordmark",
-    "version": "1.0.3",
-    "digest": "0e50b19d4d8ee90a3eeda1950deb00b93869bcce3833364f2ccc5a3a077f0613"
+    "version": "1.1.0",
+    "digest": "fbfab0dce95c1503c3821c439c09d6c0af65be078c2cc9f167c9caa09984cf5f"
   },
   "verdict": "resvg",
   "measured": {
-    "date": "2026-11-20",
+    "date": "2026-12-25",
     "profile": "lolly-demo",
-    "webShell": "b7977cd6fa",
+    "webShell": "8c11fe5b0061eca0398af6543e063cb027803e04",
     "renderers": {
       "resvg": "2.6.2",
-      "engine": "1.348.0",
-      "chromium": "153.0.8010.12"
+      "engine": "1.412.0",
+      "chromium": "161.0.8219.4"
     },
     "bands": {
       "threshold": 24,
