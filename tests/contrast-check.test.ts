@@ -468,3 +468,20 @@ test('every template seed, preset overlay and example hydrates cleanly', { skip:
   assert.ok(examples.length >= 3, 'a new tool ships at least three examples');
   for (const ex of examples) await check(`example "${ex.label}"`, ex.values);
 });
+
+test('pair mode suggests a passing AA foreground shade only when the pair fails', { skip: SKIP }, async () => {
+  const failNormal = await mount({ color: '#9aa3ab', background: '#ffffff', mode: 'pair', textSize: 'normal' });
+  const fixHex = extra(failNormal, 'suggestion.hex');
+  assert.match(fixHex, /^#[0-9a-f]{6}$/);
+  assert.ok(contrastRatio(fixHex, '#ffffff') >= 4.5, `suggested ${fixHex} must pass AA normal`);
+  assert.match(failNormal.getHydrated() as string, /Nearest AA fix:/);
+
+  const failLarge = await mount({ color: '#b8b8b8', background: '#ffffff', mode: 'pair', textSize: 'large' });
+  const fixLarge = extra(failLarge, 'suggestion.hex');
+  assert.match(fixLarge, /^#[0-9a-f]{6}$/);
+  assert.ok(contrastRatio(fixLarge, '#ffffff') >= 3.0, `suggested ${fixLarge} must pass AA large`);
+
+  const pass = await mount({ color: '#14171a', background: '#ffffff', mode: 'pair', textSize: 'normal' });
+  assert.equal(extra(pass, 'suggestion.hex'), '');
+  assert.doesNotMatch(pass.getHydrated() as string, /Nearest AA fix:/);
+});

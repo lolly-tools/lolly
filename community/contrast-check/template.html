@@ -63,6 +63,13 @@
     <text x="{{chipAfterX}}" y="{{y}}" fill="#14171a" font-family="{{@root._fontBrand}}" font-size="17">{{label}}</text>
     <text x="1500" y="{{y}}" text-anchor="end" fill="#14171a" fill-opacity="0.7" font-family="{{@root._fontBrand}}" font-size="17" font-weight="600">needs {{need}}</text>
     {{/each}}
+    {{#if suggestion}}
+    <line x1="980" y1="640" x2="1500" y2="640" stroke="#14171a" stroke-opacity="0.12" stroke-width="1.5"/>
+    <rect x="980" y="652" width="22" height="22" rx="6" fill="{{suggestion.hex}}" stroke="#14171a" stroke-opacity="0.25"/>
+    <text x="1012" y="669" fill="#14171a" font-family="{{@root._fontBrand}}" font-size="15" font-weight="600">Nearest AA fix:</text>
+    <text x="1136" y="669" fill="#14171a" class="cx-mono" font-family="{{@root._fontMono}}" font-size="15">{{suggestion.hex}}</text>
+    <text x="1500" y="669" text-anchor="end" fill="#137333" font-family="{{@root._fontBrand}}" font-size="15" font-weight="700">{{suggestion.ratioText}} (≥ {{suggestion.targetText}})</text>
+    {{/if}}
 
     <text x="60" y="722" fill="#14171a" fill-opacity="0.7" font-family="{{@root._fontBrand}}" font-size="16" font-weight="600">The same pair as other viewers see it, each with its own recomputed ratio.</text>
     {{#each sims}}

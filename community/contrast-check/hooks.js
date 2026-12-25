@@ -226,6 +226,40 @@ function _bestInk(bg) {
 
 // The template prints this after the words "APCA: ", so the no-Lc case must not
 // repeat them.
+function _hexToRgb(hex) {
+  return cvdHexToRgb(hex) || [0, 0, 0];
+}
+function _mixHex(a, b, t) {
+  var ra = _hexToRgb(a), rb = _hexToRgb(b);
+  return cvdRgbToHex([
+    ra[0] + (rb[0] - ra[0]) * t,
+    ra[1] + (rb[1] - ra[1]) * t,
+    ra[2] + (rb[2] - ra[2]) * t,
+  ]);
+}
+// Closest tint or shade of `fg` that clears `target` ratio against `bg`.
+// Binary-searches toward #000000 and #ffffff and picks the smaller move.
+function _suggestFg(fg, bg, target) {
+  if (_contrast(fg, bg) >= target) return null;
+  var best = null;
+  var poles = ['#000000', '#ffffff'];
+  for (var p = 0; p < poles.length; p++) {
+    var pole = poles[p];
+    if (_contrast(pole, bg) < target) continue;
+    var lo = 0, hi = 1, found = pole;
+    for (var i = 0; i < 16; i++) {
+      var mid = (lo + hi) / 2;
+      var cand = _mixHex(fg, pole, mid);
+      if (_contrast(cand, bg) >= target) { found = cand; hi = mid; }
+      else lo = mid;
+    }
+    var r = _contrast(found, bg);
+    if (!best || hi < best.t) best = { hex: found, ratio: r, ratioText: r.toFixed(2) + ':1', targetText: target.toFixed(1) + ':1', t: hi };
+  }
+  if (!best) return null;
+  return { hex: best.hex, ratio: Number(best.ratio.toFixed(2)), ratioText: best.ratioText, targetText: best.targetText };
+}
+
 function _band(lc) {
   if (lc == null) return 'not available on this shell';
   for (var i = 0; i < APCA_BANDS.length; i++) {
@@ -448,6 +482,8 @@ async function compute(model) {
   }
 
   var pair = _pairRow(fg, bg, large);
+  var aaTarget = large ? 3 : 4.5;
+  var suggestion = _suggestFg(fg, bg, aaTarget);
   var sims = _sims(fg, bg, large);
   var grid = isPalette ? _matrix(swatches, large, metric) : { cells: [], rowHeads: [], colHeads: [], vbW: 1600, vbH: 1000 };
 
@@ -470,6 +506,7 @@ async function compute(model) {
     metric: metric,
     textSize: large ? 'large' : 'normal',
     pair: { fg: fg, bg: bg, ratio: Number(pair.ratio.toFixed(2)), wcag: pair.ratioText, level: pair.level, apcaLc: pair.lc, apcaBand: pair.band },
+    suggestion: suggestion,
     checks: _checks(pair.ratio, large).map(function (c) { return { id: c.key, need: c.need, pass: c.pass }; }),
     pairs: csvRows,
   };
@@ -506,6 +543,7 @@ async function compute(model) {
     // colours as the matrix and the check rows.
     verdictChip: _assign(_chipGeom(100, 614, 34, pair.chipWord, 17), _chip(pair.level)),
     checks: _checks(pair.ratio, large),
+    suggestion: suggestion,
     sims: sims,
     cells: grid.cells,
     rowHeads: grid.rowHeads,
