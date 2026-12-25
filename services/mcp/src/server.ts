@@ -6,6 +6,7 @@
  */
 
 import { LEGACY_VERSIONS, SUPPORTED_VERSIONS, SERVER_INFO, CAPABILITIES, modernRequest, validRequest, validateNegotiation, object } from './negotiation.ts';
+import { discoveryInfo } from './discovery.ts';
 import { ok, fail, ERR } from './protocol.ts';
 import type { JsonRpcRequest, JsonRpcResponse } from './protocol.ts';
 import { TOOL_DEFS, callTool, serverInstructions, listPrompts, getPrompt } from './tools.ts';
@@ -72,7 +73,7 @@ export async function dispatch(req: JsonRpcRequest, context: DispatchContext = {
     const cacheable = ['server/discover', 'tools/list', 'resources/list', 'resources/templates/list', 'resources/read', 'prompts/list'].includes(req.method);
     return ok(id, { ...(object(result) ? result : {}), resultType: 'complete',
       ...(cacheable ? { ttlMs: req.method === 'resources/read' ? 0 : 60_000, cacheScope: 'private' } : {}),
-      _meta: { ...(object(result) && object(result._meta) ? result._meta : {}), 'io.modelcontextprotocol/serverInfo': SERVER_INFO } });
+      _meta: { ...(object(result) && object(result._meta) ? result._meta : {}), 'io.modelcontextprotocol/serverInfo': req.method === 'server/discover' ? discoveryInfo : SERVER_INFO } });
   };
   try {
     switch (req.method) {
@@ -84,7 +85,7 @@ export async function dispatch(req: JsonRpcRequest, context: DispatchContext = {
         return done({
           protocolVersion: LEGACY_VERSIONS.includes(params.protocolVersion ?? '') ? params.protocolVersion : LEGACY_VERSIONS[0],
           capabilities,
-          serverInfo: SERVER_INFO,
+          serverInfo: discoveryInfo,
           instructions: await instructions(),
         });
       }

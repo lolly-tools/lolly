@@ -155,7 +155,7 @@ export function toolCompletionWords(toolIds: readonly string[]): Record<string, 
 }
 
 const CONTEXT_COMMANDS: Record<string, string[]> = {
-  projects: ['list', 'show', 'export', 'copy'], files: ['schema', 'convert'], models: ['ls', 'fetch'], learning: ['check', 'build'], tool: ['check', 'pack'],
+  projects: ['list', 'show', 'export', 'copy'], files: ['schema', 'inspect', 'convert'], music: ['list'], models: ['ls', 'fetch'], learning: ['check', 'build'], tool: ['check', 'pack'],
   system: ['status', 'init', 'import', 'add', 'export', 'palette', 'publish', 'context', 'check', 'skills', 'skill', 'voice', 'list', 'use', 'link', 'update', 'unlink', 'inspect', 'diff', 'generate', 'sync'],
 };
 

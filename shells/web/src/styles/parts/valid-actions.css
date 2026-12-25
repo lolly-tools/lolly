@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 @layer views {
-  .verify-view.has-valid-actions .valid-layout { padding-top: calc(var(--valid-actions-height, 7rem) + 5rem + var(--safe-top)); }
+  .verify-view.has-valid-actions .valid-layout { padding-top: calc(var(--valid-actions-height, 5.5rem) + 4.25rem + var(--safe-top)); }
   .valid-actions {
     position: fixed; z-index: var(--ui-layer-chrome);
     /* Centred in what a system bar on either side leaves; each side reads its own inset. */

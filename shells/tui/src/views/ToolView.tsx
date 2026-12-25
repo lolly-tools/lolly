@@ -122,8 +122,19 @@ function mimeForFile(path: string): string {
     case '.heic': case '.heif': return 'image/heic';
     case '.avif': return 'image/avif';
     case '.tif': case '.tiff': return 'image/tiff';
+    case '.bmp': return 'image/bmp';
     case '.pdf': return 'application/pdf';
     case '.json': return 'application/json';
+    case '.wav': return 'audio/wav';
+    case '.mp3': return 'audio/mpeg';
+    case '.m4a': return 'audio/mp4';
+    case '.opus': return 'audio/opus';
+    case '.ogg': return 'audio/ogg';
+    case '.flac': return 'audio/flac';
+    case '.mp4': case '.m4v': return 'video/mp4';
+    case '.mov': return 'video/quicktime';
+    case '.webm': return 'video/webm';
+    case '.mkv': return 'video/x-matroska';
     default: return 'application/octet-stream';
   }
 }

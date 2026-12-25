@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
 import { settleEditor } from '../packages/node-shell/src/open-session.ts';
+import { settledUrl } from './helpers/settled-address.ts';
 import { encodeAuthoredPath } from '../engine/src/geom/authored-url.ts';
 import type { CanvasCommitEl } from '../shells/web/src/lib/canvas-commit.ts';
 import type { InputValue } from '../engine/src/inputs.ts';
@@ -57,7 +58,7 @@ test('whole borders render, restore dash overrides, refresh themes and reopen in
     await page.locator('.fc-insp-tabs').getByRole('button', { name: 'Canvas', exact: true }).click();
     await page.locator('.fc-seg[data-seg="lolly-doc-theme-0"] .fc-seg-btn', { hasText: 'Dark' }).click();
     await wait('stroke', '#ffffff');
-    const saved = page.url(); await page.goto(saved);
+    const saved = await settledUrl(page); await page.goto(saved);
     await page.waitForFunction(() => !!(document.getElementById('tool-canvas') as CanvasCommitEl)?.__lollyModel); await page.locator('dialog.view-loading[open]').waitFor({ state: 'hidden' });
     await wait('stroke', '#ffffff'); await wait('strokeW', 4); await wait('strokeDashArray', '');
     assert.ok((await read()).every(row => JSON.parse(String(row.tokenLinks)).strokeDash.ref === '{verification.edge}'));
