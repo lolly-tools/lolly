@@ -3,7 +3,7 @@
   "name": "Brief",
   "description": "A one-page brief from Markdown: a title line, labelled points and notes. Paste what an assistant wrote, or write your own.",
   "a11yLabel": "Brief: {{default heading \"a one-page brief\"}}",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "engineVersion": "^1.358.0",
   "status": "community",
   "category": "everyone",
@@ -15,10 +15,68 @@
     "height": 1000,
     "formats": ["pdf", "png", "svg", "jpeg", "webp", "mp4", "webm", "gif", "html"],
     "actions": ["copy", "download", "save"],
+    "denseSections": ["Style", "Treatment"],
     "sectionIcons": { "Treatment": "paintbrush", "Style": "palette" }
   },
   "isolate": true,
   "hooks": { "onInit": true, "onInput": true },
+  "examples": [
+    {
+      "label": "Project kickoff",
+      "values": {
+        "style": "executive",
+        "layout": "columns",
+        "ruleStyle": "accent",
+        "ground": "surface",
+        "subheading": "Kickoff memo",
+        "body": "**Core platform migration** · Phase 1 · Q2 2027\n\nAligning infrastructure, security and product teams on scope, owners and the first milestone before sprint zero.\n\n- **Objective:** Move all twelve public APIs onto the new cluster with zero planned downtime.\n- **Scope:** Core gateway, billing webhooks and auth tokens. Legacy reporting moves in Phase 2.\n- **Milestones:** Staging parity by 18 May, canary traffic by 8 June, full cutover on 29 June.\n- **Risks:** Rate-limit calibration under peak traffic and third-party webhook retries.\n- **Owners:** Maya leads infrastructure, Jonas owns security sign-off, Priya tracks comms.\n- **First check-in:** Thursday 10:00 UTC to confirm runbook templates.\n\n**Note:** Budget approval for the extra staging nodes is pending finance review."
+      }
+    },
+    {
+      "label": "Incident summary",
+      "values": {
+        "style": "technical",
+        "layout": "stack",
+        "ruleStyle": "hairline",
+        "ground": "ink",
+        "subheading": "Postmortem · SEV-2",
+        "body": "**Checkout API latency spike** · 14 Oct 2026 · Duration 42 min\n\n- **Summary:** Elevated p99 latency and intermittent 504 timeouts affected 18% of EU checkout requests.\n- **Root cause:** A connection-pool limit regression shipped inside the v2.41 config refresh bypassed retry backoff.\n- **Detection:** Automated SLO alert paged on-call within 3 minutes of error rate crossing 1%.\n- **Mitigation:** Rolled back config bundle to v2.40 and drained stalled worker pods.\n- **Follow-ups:** Add pool-size guardrails in CI, expose saturation gauge on the checkout dashboard and test failover weekly.\n\n**Sources:** Grafana EU trace log, PagerDuty timeline #4821."
+      }
+    },
+    {
+      "label": "Product spec memo",
+      "values": {
+        "style": "editorial",
+        "layout": "columns",
+        "ruleStyle": "left",
+        "ground": "tint",
+        "subheading": "RFC 048 · Draft",
+        "body": "**Offline-first document sync** · Collaboration team · Q3\n\nDrafting should keep working on a train or poor hotel Wi-Fi, then reconcile cleanly without losing edits.\n\n- **Problem:** Concurrent saves over dropped connections overwrite local paragraphs without warning.\n- **Proposal:** Store operations in an append-only local queue and merge deterministically on reconnect.\n- **Non-goals:** Real-time cursor presence and conflict diffs across binary assets stay out of scope.\n- **Open questions:** Storage quota eviction policy for shared devices and telemetry retention window.\n\n**Note:** Feedback closes Friday before architecture review."
+      }
+    },
+    {
+      "label": "Creative brief",
+      "values": {
+        "style": "poster",
+        "layout": "cards",
+        "ruleStyle": "none",
+        "ground": "lead",
+        "subheading": "Campaign brief",
+        "body": "**Open Summit 2027** · Brand & Events · Launch window April\n\n- **Audience:** Platform engineers, architecture leads and open-source maintainers across Europe.\n- **Core message:** Practical resilience without lock-in. Show working systems instead of abstract promises.\n- **Deliverables:** Keynote title cards, social countdown series, booth wall graphics and speaker guide.\n- **Tone:** Direct, calm and confident. Favor crisp typography over decorative clutter.\n- **Success metric:** 1,800 early-bird registrations within the first three weeks.\n- **Next step:** Review initial poster concepts with the programme committee next Wednesday.\n\n**Not confirmed:** Final keynote venue capacity."
+      }
+    },
+    {
+      "label": "Executive update",
+      "values": {
+        "style": "sanctuary",
+        "layout": "auto",
+        "ruleStyle": "hairline",
+        "ground": "surface",
+        "subheading": "Quarterly briefing",
+        "body": "**Portfolio health review** · Leadership · Q4\n\nSteady execution across core reliability work while two customer pilots move into commercial negotiation.\n\n- **Highlights:** Uptime reached 99.98%, support median response fell to 24 minutes and renewal forecast holds at 94%.\n- **Attention needed:** Hiring for the regional solutions team trails plan by two roles.\n- **Next quarter:** Focus investment on self-serve onboarding and automated migration tooling.\n- **Decision requested:** Confirm priority order between enterprise SSO enhancements and partner portal work."
+      }
+    }
+  ],
   "inputs": [
     {
       "id": "body",
@@ -30,6 +88,21 @@
       "default": "**Alex Morgan** · Head of IT · Example Council\n\n- **In the news:** The council opened a tender for its data centre move on 14 October.\n- **Signal:** Downloaded the migration guide twice this month and asked for pricing.\n- **Account:** A customer since 2021, with 340 subscriptions and a renewal due in March.\n- **Support:** Two cases this year, both closed within a day.\n- **Watch out:** A competitor won the storage project in June.\n- **Next step:** Offer thirty minutes on the migration plan before the tender closes.\n\n**Not confirmed:** Who signs off the tender."
     },
     { "id": "subheading", "label": "Label", "type": "text", "sample": true, "default": "Brief", "maxLength": 40, "help": "The small label above the title." },
+    {
+      "id": "style",
+      "label": "Style",
+      "type": "select",
+      "default": "classic",
+      "options": [
+        { "value": "classic", "label": "Classic" },
+        { "value": "executive", "label": "Executive" },
+        { "value": "sanctuary", "label": "Sanctuary" },
+        { "value": "technical", "label": "Technical" },
+        { "value": "poster", "label": "Poster" },
+        { "value": "editorial", "label": "Editorial" }
+      ],
+      "section": "Style"
+    },
     {
       "id": "orientation",
       "display": "segmented",
@@ -83,6 +156,19 @@
         {"value": "columns", "label": "Columns"},
         {"value": "stack", "label": "Reading list"},
         {"value": "cards", "label": "Cards"}
+      ],
+      "section": "Treatment"
+    },
+    {
+      "id": "ruleStyle",
+      "label": "Point dividers",
+      "type": "select",
+      "default": "accent",
+      "options": [
+        {"value": "accent", "label": "Accent rule"},
+        {"value": "hairline", "label": "Hairline"},
+        {"value": "left", "label": "Left bar"},
+        {"value": "none", "label": "None"}
       ],
       "section": "Treatment"
     },

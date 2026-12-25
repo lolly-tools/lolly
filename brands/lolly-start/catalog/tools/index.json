@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-25T09:41:51.422Z",
+  "generatedAt": "2026-12-25T09:58:35.956Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -147,14 +147,11 @@
       "id": "countdown-timer",
       "name": "Countdown",
       "description": "Run a live timer or make a branded countdown video for an event.",
-      "version": "1.2.0",
+      "version": "1.1.0",
       "status": "official",
       "category": "utility",
       "tags": [
         "timer",
-        "countdown",
-        "event",
-        "stage",
         "productivity",
         "utility"
       ],
@@ -170,71 +167,6 @@
       "exportable": true,
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /><circle cx=\"12\" cy=\"14\" r=\"8\" /></svg>",
       "preview": "/catalog/previews/countdown-timer.svg",
-      "examples": [
-        {
-          "label": "Classic live timer",
-          "values": {
-            "timerMode": "live",
-            "eventLook": "classic",
-            "eventName": ""
-          }
-        },
-        {
-          "label": "Sanctuary lobby",
-          "values": {
-            "timerMode": "clip",
-            "eventLook": "sanctuary",
-            "eventName": "Welcome",
-            "subheading": "Keynote begins shortly",
-            "aspect": "screen-16x9",
-            "motionStyle": "steady"
-          }
-        },
-        {
-          "label": "Split-flap terminal",
-          "values": {
-            "timerMode": "clip",
-            "eventLook": "split-flap",
-            "eventName": "Departure",
-            "subheading": "Hall B · Gate 4",
-            "aspect": "banner-wide",
-            "motionStyle": "cascade"
-          }
-        },
-        {
-          "label": "Stage ring",
-          "values": {
-            "timerMode": "clip",
-            "eventLook": "ring",
-            "eventName": "Opening Keynote",
-            "subheading": "Main Stage",
-            "aspect": "screen-16x9",
-            "motionStyle": "tick"
-          }
-        },
-        {
-          "label": "Brutal vertical",
-          "values": {
-            "timerMode": "clip",
-            "eventLook": "brutal",
-            "eventName": "Starting Soon",
-            "subheading": "lolly.tools",
-            "aspect": "vertical-9x16",
-            "motionStyle": "pulse"
-          }
-        },
-        {
-          "label": "Signal square",
-          "values": {
-            "timerMode": "clip",
-            "eventLook": "signal",
-            "eventName": "Summit 2027",
-            "subheading": "Live Stream",
-            "aspect": "square-1x1",
-            "motionStyle": "tick"
-          }
-        }
-      ],
       "i18n": {
         "ar": {
           "name": "العد التنازلي",
@@ -703,7 +635,7 @@
       "id": "street-map",
       "name": "Street Map",
       "description": "Clean vector street-block maps of any city. Works offline.",
-      "version": "0.5.5",
+      "version": "0.6.0",
       "status": "official",
       "category": "designer",
       "tags": [
@@ -713,7 +645,8 @@
         "location",
         "vector",
         "offline",
-        "osm"
+        "osm",
+        "poster"
       ],
       "added": "2026-07-08",
       "formats": [
@@ -785,6 +718,46 @@
             "routeColor": "{color.semantic.primary}",
             "routeWidth": 4,
             "route": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Lolly\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n <trk><name>Altstadt loop</name><trkseg>\n  <trkpt lat=\"49.4530\" lon=\"11.0740\"/>\n  <trkpt lat=\"49.4538\" lon=\"11.0752\"/>\n  <trkpt lat=\"49.4547\" lon=\"11.0764\"/>\n  <trkpt lat=\"49.4553\" lon=\"11.0781\"/>\n  <trkpt lat=\"49.4547\" lon=\"11.0796\"/>\n  <trkpt lat=\"49.4536\" lon=\"11.0798\"/>\n  <trkpt lat=\"49.4527\" lon=\"11.0779\"/>\n  <trkpt lat=\"49.4529\" lon=\"11.0745\"/>\n </trkseg></trk>\n</gpx>"
+          }
+        },
+        {
+          "label": "Sanctuary Zurich print",
+          "values": {
+            "city": "zurich",
+            "theme": "sanctuary",
+            "frame": "matted",
+            "roadColor": "",
+            "waterColor": "",
+            "background": "",
+            "showScale": true,
+            "showCompass": true
+          }
+        },
+        {
+          "label": "Blueprint Copenhagen",
+          "values": {
+            "city": "copenhagen",
+            "theme": "blueprint",
+            "frame": "poster",
+            "roadColor": "",
+            "waterColor": "",
+            "background": "",
+            "subheading": "Technical street plan",
+            "showScale": true,
+            "showCompass": true
+          }
+        },
+        {
+          "label": "Nordic Oslo medallion",
+          "values": {
+            "city": "oslo",
+            "theme": "nordic",
+            "frame": "medallion",
+            "roadColor": "",
+            "waterColor": "",
+            "background": "",
+            "showCoordinates": true,
+            "showScale": true
           }
         }
       ],
@@ -2412,7 +2385,7 @@
       "id": "wordmark",
       "name": "Wordmark",
       "description": "Type a word, get a pure-path vector wordmark in the design system font - recipients never need the font installed.",
-      "version": "1.1.0",
+      "version": "1.0.3",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -2446,74 +2419,34 @@
       "preview": "/catalog/previews/wordmark.svg",
       "examples": [
         {
-          "label": "Clean semibold",
+          "label": "Brand semibold",
           "values": {
             "text": "Aurora",
-            "style": "clean",
             "weight": 600,
-            "size": 160
+            "size": 160,
+            "color": "#0c322c"
           },
           "theme": "light"
         },
         {
-          "label": "Editorial caps",
+          "label": "Hairline, wide-tracked",
           "values": {
-            "text": "atelier",
-            "style": "editorial-caps",
-            "subheading": "Zurich & Tokyo",
-            "weight": 300,
-            "tracking": 18,
-            "size": 130
+            "text": "ATELIER",
+            "weight": 100,
+            "tracking": 24,
+            "size": 140,
+            "color": "#1a1a2e"
           },
           "theme": "light"
         },
         {
-          "label": "Framed luxury",
+          "label": "Black, tight",
           "values": {
-            "text": "Maison",
-            "style": "framed",
-            "subheading": "Est. 1998",
-            "textCase": "upper",
-            "weight": 400,
-            "tracking": 18,
-            "size": 130,
-            "padding": 20
-          },
-          "theme": "light"
-        },
-        {
-          "label": "Pill badge",
-          "values": {
-            "text": "LIVE",
-            "style": "pill-badge",
-            "weight": 700,
-            "tracking": 14,
-            "size": 120,
-            "padding": 16
-          },
-          "theme": "light"
-        },
-        {
-          "label": "Accent dot",
-          "values": {
-            "text": "kinetik",
-            "style": "accent-dot",
-            "subheading": "Design Systems",
-            "weight": 700,
-            "tracking": -4,
-            "size": 150
-          },
-          "theme": "light"
-        },
-        {
-          "label": "Masthead rule",
-          "values": {
-            "text": "The Meridian",
-            "style": "rule-below",
-            "subheading": "Quarterly Review",
-            "align": "left",
-            "weight": 600,
-            "size": 140
+            "text": "Bold&Co",
+            "weight": 900,
+            "tracking": -2,
+            "size": 180,
+            "color": "#111111"
           },
           "theme": "light"
         },
@@ -2521,11 +2454,11 @@
           "label": "Mono reverse",
           "values": {
             "text": "lolly.tools",
-            "style": "clean",
             "font": "mono",
             "weight": 500,
             "tracking": 4,
-            "size": 120
+            "size": 120,
+            "color": "#ffffff"
           },
           "theme": "dark"
         }
@@ -6902,7 +6835,7 @@
       "id": "stationery",
       "name": "Stationery",
       "description": "Business cards, letterhead and compliments slips from the design system, each piece sized to its real print trim, ready as a print PDF.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -6967,6 +6900,41 @@
             "color": "#17232b",
             "background": "#f7f8fa",
             "accent": "#1f5f52",
+            "tagline": "With compliments"
+          }
+        },
+        {
+          "label": "Sanctuary card",
+          "values": {
+            "piece": "business-card-front",
+            "style": "sanctuary",
+            "edgeStyle": "hairline",
+            "density": "spacious"
+          }
+        },
+        {
+          "label": "Swiss letterhead",
+          "values": {
+            "piece": "letterhead",
+            "style": "swiss",
+            "edgeStyle": "sharp",
+            "layout": "stack"
+          }
+        },
+        {
+          "label": "Bold brand card",
+          "values": {
+            "piece": "business-card-front",
+            "style": "bold",
+            "edgeStyle": "brand"
+          }
+        },
+        {
+          "label": "Editorial compliments slip",
+          "values": {
+            "piece": "comp-slip",
+            "style": "editorial",
+            "edgeStyle": "hairline",
             "tagline": "With compliments"
           }
         }
@@ -7896,8 +7864,8 @@
     {
       "id": "signature",
       "name": "Signature",
-      "description": "Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, no scanner, no photo of a bit of paper.",
-      "version": "1.0.2",
+      "description": "Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, with nib styles and optional endorsement lockups.",
+      "version": "1.1.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -7906,7 +7874,8 @@
         "handwriting",
         "draw",
         "transparent",
-        "svg"
+        "svg",
+        "endorsement"
       ],
       "added": "2026-08-24",
       "formats": [
@@ -7927,31 +7896,57 @@
           "label": "Flowing script",
           "values": {
             "strokes": "M150,240L173,217L197,200L228,195L259,211L283,232L306,252L337,265L368,256L392,236L415,213L439,194L470,188L493,202L517,228L540,259L563,286L587,301L618,296L641,276L665,249L688,226L712,216L743,229L766,257L782,279L797,301L821,326L852,333L875,315L891,294L907,269L922,245L930,233 M180,318L278,326L377,333L475,338L574,339L672,337L770,331L869,322L967,312L984,310L1000,308 M812,150L814,152",
+            "penStyle": "monoline",
+            "inkTone": "custom",
             "color": "#1f2937",
             "penWidth": 7,
             "smoothing": 45,
+            "presentation": "transparent",
             "trim": true
           },
           "theme": "light"
         },
         {
-          "label": "Printed initials",
+          "label": "Fountain endorsement",
+          "values": {
+            "strokes": "M150,240L173,217L197,200L228,195L259,211L283,232L306,252L337,265L368,256L392,236L415,213L439,194L470,188L493,202L517,228L540,259L563,286L587,301L618,296L641,276L665,249L688,226L712,216L743,229L766,257L782,279L797,301L821,326L852,333L875,315L891,294L907,269L922,245L930,233 M180,318L278,326L377,333L475,338L574,339L672,337L770,331L869,322L967,312L984,310L1000,308 M812,150L814,152",
+            "penStyle": "fountain",
+            "inkTone": "midnight",
+            "penWidth": 6.5,
+            "smoothing": 60,
+            "presentation": "endorsement",
+            "signerName": "Clara Vance",
+            "signerTitle": "Managing Partner",
+            "signedDate": "2026-04-14",
+            "trim": true
+          },
+          "theme": "light"
+        },
+        {
+          "label": "Archival stamp",
           "values": {
             "strokes": "M420,300L428,282L437,264L445,246L454,228L462,210L470,192L479,174L487,156 M490,150L498,168L507,186L515,204L524,222L532,240L540,258L549,276L557,294 M452,240L528,240 M600,150L600,300 M600,152L688,148 M600,226L664,224 M400,332L432,334L464,337L496,338L528,340L560,340L592,340L624,338L656,337L688,334L720,332",
-            "color": "#1d4ed8",
-            "penWidth": 9,
-            "smoothing": 10,
+            "penStyle": "fine",
+            "inkTone": "charcoal",
+            "penWidth": 5,
+            "smoothing": 20,
+            "presentation": "stamp",
+            "signerName": "A. Fournier",
+            "signerTitle": "Approved for Press",
+            "signedDate": "2026-09-02",
             "trim": true
           },
           "theme": "light"
         },
         {
-          "label": "Marker, one stroke",
+          "label": "Brush baseline",
           "values": {
             "strokes": "M240,206L271,175L302,149L331,130L372,121L406,138L434,175L450,208L463,241L475,272L491,306L526,304L549,272L568,244L589,216L613,192L640,175L684,168L715,177L746,197L777,224L808,256L837,289L864,320L888,343L920,361L953,344L959,334",
-            "color": "#111111",
-            "penWidth": 18,
+            "penStyle": "brush",
+            "inkTone": "black",
+            "penWidth": 7,
             "smoothing": 70,
+            "presentation": "baseline",
             "trim": true
           },
           "theme": "light"
@@ -8621,7 +8616,7 @@
       "id": "chart",
       "name": "Chart",
       "description": "Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from the design system.",
-      "version": "1.33.0",
+      "version": "1.32.0",
       "status": "official",
       "category": "designer",
       "tags": [
@@ -8693,7 +8688,6 @@
           "label": "Trend line",
           "values": {
             "chartType": "line",
-            "chartStyle": "editorial",
             "heading": "Signups are compounding",
             "data": "Month,Signups,Churned\nJan,120,30\nFeb,150,32\nMar,210,28\nApr,260,35\nMay,330,31\nJun,410,29",
             "showPoints": true,
@@ -8714,7 +8708,6 @@
           "label": "Stacked bars",
           "values": {
             "chartType": "bar",
-            "chartStyle": "technical",
             "stackMode": "stacked",
             "data": "Quarter,North,South,East\nQ1,42,28,12\nQ2,49,35,18\nQ3,55,41,24\nQ4,61,48,31",
             "palette": "mono",
@@ -10077,7 +10070,7 @@
       "id": "prompt-card",
       "name": "Prompt Card",
       "description": "Typeset a long prompt into one image for a multimodal model - image input is often cheaper than the same words as text tokens.",
-      "version": "1.2.0",
+      "version": "1.1.0",
       "status": "official",
       "category": "utility",
       "privacy": "on-device",
@@ -10139,62 +10132,6 @@
             "text": "Release checklist:\n\n1. Changelog written\n2. Screenshots refreshed\n3. Version bumped\n4. Tags pushed\n5. Announcement drafted",
             "width": 900,
             "height": 1200
-          }
-        },
-        {
-          "label": "Warm reading sheet",
-          "values": {
-            "cardStyle": "paper",
-            "fontFamily": "sans",
-            "cardTitle": "Design Review Brief",
-            "columns": "2",
-            "padding": 48,
-            "lineHeight": 1.45,
-            "text": "Purpose\nReview the onboarding flow for clarity, calm pacing, and accessibility.\n\nFocus questions\n- Where does the first screen ask too much?\n- Which labels assume insider vocabulary?\n- Does keyboard focus follow the visual reading order?\n\nOutput\nGroup findings by severity and propose one concrete rewrite per item.",
-            "width": 1200,
-            "height": 840
-          }
-        },
-        {
-          "label": "Developer terminal",
-          "values": {
-            "cardStyle": "terminal",
-            "fontFamily": "mono",
-            "cardTitle": "system-prompt.md",
-            "columns": "1",
-            "padding": 36,
-            "lineHeight": 1.4,
-            "text": "ROLE: Senior systems reviewer\n\nCONSTRAINTS:\n- Never invent APIs or flags that are not in the diff.\n- Cite file paths and line numbers for every finding.\n- Separate blocking defects from style suggestions.\n\nOUTPUT FORMAT:\n1. Summary (max 3 sentences)\n2. Findings ordered by severity\n3. Minimal patch recommendation",
-            "width": 1120,
-            "height": 800
-          }
-        },
-        {
-          "label": "Editorial brief",
-          "values": {
-            "cardStyle": "editorial",
-            "fontFamily": "sans",
-            "cardTitle": "Quarterly Synthesis",
-            "columns": "2",
-            "padding": 44,
-            "lineHeight": 1.42,
-            "text": "Task\nSynthesise the attached customer interviews into one concise narrative brief.\n\nStructure\n- Headline theme\n- Three recurring friction points with verbatim quotes\n- Open hypotheses requiring quantitative validation\n\nTone\nPlain, direct, and free of filler adjectives.",
-            "width": 1280,
-            "height": 800
-          }
-        },
-        {
-          "label": "OCR high-contrast",
-          "values": {
-            "cardStyle": "high-contrast",
-            "fontFamily": "mono",
-            "cardTitle": "STRICT EXTRACT",
-            "columns": "2",
-            "padding": 36,
-            "lineHeight": 1.32,
-            "text": "Extract every invoice field into valid JSON.\n\nRequired keys:\n- vendor_name\n- invoice_number\n- issue_date (ISO 8601)\n- currency\n- line_items: [{ description, qty, unit_price, total }]\n- subtotal\n- tax_total\n- grand_total\n\nIf a field is absent or illegible, return null. Do not guess.",
-            "width": 1024,
-            "height": 768
           }
         }
       ],
@@ -11640,7 +11577,7 @@
       "id": "wayfinding-signage",
       "name": "Signage",
       "description": "Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready.",
-      "version": "1.8.0",
+      "version": "1.7.0",
       "status": "official",
       "category": "everyone",
       "tags": [
@@ -11667,11 +11604,7 @@
         "a-frame",
         "pull-up",
         "board",
-        "screen",
-        "kiosk",
-        "lobby",
-        "museum",
-        "transit"
+        "screen"
       ],
       "added": "2026-08-28",
       "formats": [
@@ -11699,243 +11632,6 @@
         "order": 16,
         "blurb": "Directional, notice, hours, room, aisle, price, promotion and safety signs"
       },
-      "examples": [
-        {
-          "label": "Spa lobby sanctuary",
-          "values": {
-            "kind": "direction",
-            "size": "a3",
-            "signLook": "sanctuary",
-            "layout": "directory",
-            "ground": "tint",
-            "cornerStyle": "soft",
-            "eventName": "Cedar House Spa",
-            "heading": "Level 2",
-            "directions": [
-              {
-                "label": "Thermal Baths",
-                "arrow": "up",
-                "side": "left",
-                "color": ""
-              },
-              {
-                "label": "Tea Lounge",
-                "arrow": "right",
-                "side": "right",
-                "color": ""
-              },
-              {
-                "label": "Garden Terrace",
-                "arrow": "up-right",
-                "side": "right",
-                "color": ""
-              },
-              {
-                "label": "Treatment Suites",
-                "arrow": "left",
-                "side": "left",
-                "color": ""
-              }
-            ]
-          }
-        },
-        {
-          "label": "Transit crowd redirect",
-          "values": {
-            "kind": "direction",
-            "size": "a-frame",
-            "signLook": "transit",
-            "layout": "hero",
-            "ground": "ink",
-            "cornerStyle": "sharp",
-            "eventName": "West Concourse",
-            "heading": "Detour in effect",
-            "directions": [
-              {
-                "label": "South Gate Exit",
-                "arrow": "right",
-                "side": "right",
-                "color": ""
-              },
-              {
-                "label": "Accessible Ramp",
-                "arrow": "left",
-                "side": "left",
-                "color": ""
-              },
-              {
-                "label": "Shuttle Bays",
-                "arrow": "down-right",
-                "side": "right",
-                "color": ""
-              },
-              {
-                "label": "First Aid",
-                "arrow": "up",
-                "side": "left",
-                "color": ""
-              }
-            ]
-          }
-        },
-        {
-          "label": "Museum atelier directory",
-          "values": {
-            "kind": "direction",
-            "size": "a2",
-            "signLook": "atelier",
-            "layout": "directory",
-            "ground": "surface",
-            "cornerStyle": "sharp",
-            "eventName": "North Gallery",
-            "heading": "Exhibition halls",
-            "directions": [
-              {
-                "label": "Sculpture Court",
-                "arrow": "up",
-                "side": "left",
-                "color": ""
-              },
-              {
-                "label": "Print Archive",
-                "arrow": "right",
-                "side": "right",
-                "color": ""
-              },
-              {
-                "label": "Reading Room",
-                "arrow": "left",
-                "side": "left",
-                "color": ""
-              },
-              {
-                "label": "Bookshop",
-                "arrow": "down-right",
-                "side": "right",
-                "color": ""
-              }
-            ]
-          }
-        },
-        {
-          "label": "Digital kiosk screen",
-          "values": {
-            "kind": "direction",
-            "size": "screen-16x9",
-            "signLook": "kiosk",
-            "layout": "hero",
-            "ground": "tint",
-            "cornerStyle": "soft",
-            "motionStyle": "glide",
-            "eventName": "Harbour Terminal",
-            "heading": "Departures",
-            "directions": [
-              {
-                "label": "Gates 1 to 12",
-                "arrow": "right",
-                "side": "right",
-                "color": ""
-              },
-              {
-                "label": "Bag Drop",
-                "arrow": "left",
-                "side": "left",
-                "color": ""
-              },
-              {
-                "label": "Rail Link",
-                "arrow": "down",
-                "side": "left",
-                "color": ""
-              },
-              {
-                "label": "Lounge",
-                "arrow": "up-right",
-                "side": "right",
-                "color": ""
-              }
-            ]
-          }
-        },
-        {
-          "label": "Waymark directional blade",
-          "values": {
-            "kind": "direction",
-            "size": "a3land",
-            "signLook": "waymark",
-            "layout": "list",
-            "ground": "tint",
-            "cornerStyle": "brand",
-            "eventName": "Waterfront Quarter",
-            "heading": "Promenade",
-            "directions": [
-              {
-                "label": "North Pier",
-                "arrow": "left",
-                "side": "left",
-                "color": ""
-              },
-              {
-                "label": "Market Hall",
-                "arrow": "right",
-                "side": "right",
-                "color": ""
-              },
-              {
-                "label": "Ferry Wharf",
-                "arrow": "up-right",
-                "side": "right",
-                "color": ""
-              },
-              {
-                "label": "Bike Hub",
-                "arrow": "down-left",
-                "side": "left",
-                "color": ""
-              }
-            ]
-          }
-        },
-        {
-          "label": "Classic event sign",
-          "values": {
-            "kind": "direction",
-            "size": "a3",
-            "signLook": "classic",
-            "layout": "list",
-            "ground": "tint",
-            "cornerStyle": "brand",
-            "eventName": "Annual Forum",
-            "heading": "Level 2",
-            "directions": [
-              {
-                "label": "Registration",
-                "arrow": "left",
-                "side": "left",
-                "color": ""
-              },
-              {
-                "label": "Keynote Hall",
-                "arrow": "right",
-                "side": "right",
-                "color": ""
-              },
-              {
-                "label": "Expo & Sponsors",
-                "arrow": "up-right",
-                "side": "right",
-                "color": ""
-              },
-              {
-                "label": "Restrooms",
-                "arrow": "down",
-                "side": "left",
-                "color": ""
-              }
-            ]
-          }
-        }
-      ],
       "templates": [
         {
           "id": "brand-starter",
@@ -14267,7 +13963,7 @@
       "id": "quote-card",
       "name": "Quote",
       "description": "A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -14300,6 +13996,79 @@
       "exportable": true,
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 7H6a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2c0 2-1 3-3 4\" /><path d=\"M20 7h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2c0 2-1 3-3 4\" /></svg>",
       "preview": "/catalog/previews/quote-card.svg",
+      "examples": [
+        {
+          "label": "Sanctuary pull quote",
+          "values": {
+            "quote": "Quiet clarity outlasts every loud trend.",
+            "name": "Hana Sato",
+            "role": "Editor, The Long Table",
+            "layout": "pull",
+            "style": "sanctuary",
+            "ground": "paper"
+          }
+        },
+        {
+          "label": "Swiss speaker card",
+          "values": {
+            "quote": "Grid lines are not cages; they are the room where type breathes.",
+            "name": "David Okafor",
+            "role": "Principal Designer, Northline",
+            "layout": "beside",
+            "style": "swiss",
+            "ground": "paper"
+          }
+        },
+        {
+          "label": "Editorial big quotation mark",
+          "values": {
+            "quote": "Make the simplest thing that refuses to feel cheap.",
+            "name": "Clara Lind",
+            "role": "Creative Director",
+            "layout": "glyph",
+            "style": "editorial",
+            "ground": "ink"
+          }
+        },
+        {
+          "label": "Contrast poster big type",
+          "values": {
+            "quote": "Less noise. Stronger signal.",
+            "phrase": "Stronger signal.",
+            "name": "Tomás Rivera",
+            "role": "Design Systems Lead",
+            "layout": "type",
+            "style": "contrast",
+            "ground": "lead"
+          }
+        },
+        {
+          "label": "Tinted marker highlight",
+          "values": {
+            "quote": "The best tools disappear, so the work can speak.",
+            "phrase": "work can speak.",
+            "name": "Maya Lindqvist",
+            "role": "Head of Product, Northline Studio",
+            "layout": "marker",
+            "style": "tinted",
+            "ground": "paper"
+          }
+        },
+        {
+          "label": "Classic scholarly citation",
+          "values": {
+            "quote": "We may say most aptly that the Analytical Engine weaves algebraical patterns just as the Jacquard loom weaves flowers and leaves.",
+            "name": "Ada Lovelace",
+            "role": "",
+            "source": "Sketch of the Analytical Engine, Note A",
+            "publication": "Taylor's Scientific Memoirs",
+            "date": "1843",
+            "layout": "citation",
+            "style": "classic",
+            "ground": "paper"
+          }
+        }
+      ],
       "templates": [
         {
           "id": "big-mark",
@@ -14362,7 +14131,7 @@
       "id": "battlecards",
       "name": "Battlecards",
       "description": "Turn any table into battlecards, tickets, coupons or tiles - one card per row or n-up on a print sheet with trim and crop marks.",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -14399,6 +14168,164 @@
       "exportable": true,
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"14.5 17.5 3 6 3 3 6 3 17.5 14.5\"/><line x1=\"13\" y1=\"19\" x2=\"19\" y2=\"13\"/><line x1=\"16\" y1=\"16\" x2=\"20\" y2=\"20\"/><line x1=\"19\" y1=\"21\" x2=\"21\" y2=\"19\"/></svg>",
       "preview": "/catalog/previews/battlecards.svg",
+      "examples": [
+        {
+          "label": "Executive competitive battlecard",
+          "values": {
+            "kind": "battlecard",
+            "style": "executive",
+            "ground": "surface",
+            "layout": "grid",
+            "title": "Competitive brief",
+            "footer": "Internal sales guide",
+            "data": {
+              "columns": [
+                "Topic",
+                "Why they ask",
+                "What to say",
+                "Proof point"
+              ],
+              "rows": [
+                [
+                  "Offline reliability",
+                  "Field teams lose coverage on site.",
+                  "Everything runs locally on the device with zero cloud lag.",
+                  "Demo full workflow in flight mode."
+                ],
+                [
+                  "Data ownership",
+                  "Security wants portable records.",
+                  "Every file stays open, inspectable and easy to export.",
+                  "Share a sample archive during review."
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "label": "Bold objection playbook",
+          "values": {
+            "kind": "battlecard",
+            "style": "bold",
+            "ground": "tint",
+            "layout": "grid",
+            "title": "Objection playbook",
+            "footer": "Sales enablement",
+            "data": {
+              "columns": [
+                "Objection",
+                "Short answer",
+                "Follow-up question"
+              ],
+              "rows": [
+                [
+                  "Switching takes too long",
+                  "Import existing tables and keep your layout rules intact.",
+                  "Which deck would be easiest to pilot first?"
+                ],
+                [
+                  "We need brand control",
+                  "Every card pulls live tokens and contrast checks automatically.",
+                  "Who approves colour and type updates today?"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "label": "Tactical n-up shelf tickets",
+          "values": {
+            "kind": "ticket",
+            "style": "tactical",
+            "cardSize": "shelf-ticket",
+            "sheetSize": "a4-nup",
+            "gutterMm": 6,
+            "cropMarks": true,
+            "title": "Shelf tickets",
+            "data": {
+              "columns": [
+                "Item",
+                "Price",
+                "Note"
+              ],
+              "rows": [
+                [
+                  "Harbour Roast 1 kg",
+                  "$24.50",
+                  "Whole bean"
+                ],
+                [
+                  "Oat Barista 1 L",
+                  "$4.80",
+                  "Unsweetened"
+                ],
+                [
+                  "Cold Brew Can",
+                  "$5.50",
+                  "250 ml chilled"
+                ],
+                [
+                  "Earl Grey Tin",
+                  "$16.00",
+                  "Loose leaf"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "label": "Editorial DL coupon voucher",
+          "values": {
+            "kind": "coupon",
+            "style": "editorial",
+            "cardSize": "coupon-dl",
+            "sheetSize": "single",
+            "title": "Seasonal offer",
+            "data": {
+              "columns": [
+                "Offer",
+                "Code",
+                "Valid"
+              ],
+              "rows": [
+                [
+                  "Save 20% on autumn roasts",
+                  "AUTUMN20",
+                  "Through 30 November"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "label": "Sanctuary square brand tiles",
+          "values": {
+            "kind": "tile",
+            "style": "sanctuary",
+            "cardSize": "tile-square",
+            "sheetSize": "a4-nup",
+            "gutterMm": 6,
+            "cropMarks": true,
+            "title": "Studio tiles",
+            "data": {
+              "columns": [
+                "Name",
+                "Detail"
+              ],
+              "rows": [
+                [
+                  "Harbour Studio",
+                  "Quiet craft goods"
+                ],
+                [
+                  "Northline Press",
+                  "Small-run print"
+                ]
+              ]
+            }
+          }
+        }
+      ],
       "templates": [
         {
           "id": "brand-starter",
@@ -14520,7 +14447,7 @@
       "id": "brief",
       "name": "Brief",
       "description": "A one-page brief from Markdown: a title line, labelled points and notes. Paste what an assistant wrote, or write your own.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -14550,6 +14477,63 @@
       "exportable": true,
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"2.5\" width=\"16\" height=\"19\" rx=\"2\"/><line x1=\"8\" y1=\"7\" x2=\"16\" y2=\"7\"/><line x1=\"8\" y1=\"11\" x2=\"11\" y2=\"11\"/><line x1=\"13\" y1=\"11\" x2=\"16\" y2=\"11\"/><line x1=\"8\" y1=\"14.5\" x2=\"11\" y2=\"14.5\"/><line x1=\"13\" y1=\"14.5\" x2=\"16\" y2=\"14.5\"/><line x1=\"8\" y1=\"18\" x2=\"13\" y2=\"18\"/></svg>",
       "preview": "/catalog/previews/brief.svg",
+      "examples": [
+        {
+          "label": "Project kickoff",
+          "values": {
+            "style": "executive",
+            "layout": "columns",
+            "ruleStyle": "accent",
+            "ground": "surface",
+            "subheading": "Kickoff memo",
+            "body": "**Core platform migration** · Phase 1 · Q2 2027\n\nAligning infrastructure, security and product teams on scope, owners and the first milestone before sprint zero.\n\n- **Objective:** Move all twelve public APIs onto the new cluster with zero planned downtime.\n- **Scope:** Core gateway, billing webhooks and auth tokens. Legacy reporting moves in Phase 2.\n- **Milestones:** Staging parity by 18 May, canary traffic by 8 June, full cutover on 29 June.\n- **Risks:** Rate-limit calibration under peak traffic and third-party webhook retries.\n- **Owners:** Maya leads infrastructure, Jonas owns security sign-off, Priya tracks comms.\n- **First check-in:** Thursday 10:00 UTC to confirm runbook templates.\n\n**Note:** Budget approval for the extra staging nodes is pending finance review."
+          }
+        },
+        {
+          "label": "Incident summary",
+          "values": {
+            "style": "technical",
+            "layout": "stack",
+            "ruleStyle": "hairline",
+            "ground": "ink",
+            "subheading": "Postmortem · SEV-2",
+            "body": "**Checkout API latency spike** · 14 Oct 2026 · Duration 42 min\n\n- **Summary:** Elevated p99 latency and intermittent 504 timeouts affected 18% of EU checkout requests.\n- **Root cause:** A connection-pool limit regression shipped inside the v2.41 config refresh bypassed retry backoff.\n- **Detection:** Automated SLO alert paged on-call within 3 minutes of error rate crossing 1%.\n- **Mitigation:** Rolled back config bundle to v2.40 and drained stalled worker pods.\n- **Follow-ups:** Add pool-size guardrails in CI, expose saturation gauge on the checkout dashboard and test failover weekly.\n\n**Sources:** Grafana EU trace log, PagerDuty timeline #4821."
+          }
+        },
+        {
+          "label": "Product spec memo",
+          "values": {
+            "style": "editorial",
+            "layout": "columns",
+            "ruleStyle": "left",
+            "ground": "tint",
+            "subheading": "RFC 048 · Draft",
+            "body": "**Offline-first document sync** · Collaboration team · Q3\n\nDrafting should keep working on a train or poor hotel Wi-Fi, then reconcile cleanly without losing edits.\n\n- **Problem:** Concurrent saves over dropped connections overwrite local paragraphs without warning.\n- **Proposal:** Store operations in an append-only local queue and merge deterministically on reconnect.\n- **Non-goals:** Real-time cursor presence and conflict diffs across binary assets stay out of scope.\n- **Open questions:** Storage quota eviction policy for shared devices and telemetry retention window.\n\n**Note:** Feedback closes Friday before architecture review."
+          }
+        },
+        {
+          "label": "Creative brief",
+          "values": {
+            "style": "poster",
+            "layout": "cards",
+            "ruleStyle": "none",
+            "ground": "lead",
+            "subheading": "Campaign brief",
+            "body": "**Open Summit 2027** · Brand & Events · Launch window April\n\n- **Audience:** Platform engineers, architecture leads and open-source maintainers across Europe.\n- **Core message:** Practical resilience without lock-in. Show working systems instead of abstract promises.\n- **Deliverables:** Keynote title cards, social countdown series, booth wall graphics and speaker guide.\n- **Tone:** Direct, calm and confident. Favor crisp typography over decorative clutter.\n- **Success metric:** 1,800 early-bird registrations within the first three weeks.\n- **Next step:** Review initial poster concepts with the programme committee next Wednesday.\n\n**Not confirmed:** Final keynote venue capacity."
+          }
+        },
+        {
+          "label": "Executive update",
+          "values": {
+            "style": "sanctuary",
+            "layout": "auto",
+            "ruleStyle": "hairline",
+            "ground": "surface",
+            "subheading": "Quarterly briefing",
+            "body": "**Portfolio health review** · Leadership · Q4\n\nSteady execution across core reliability work while two customer pilots move into commercial negotiation.\n\n- **Highlights:** Uptime reached 99.98%, support median response fell to 24 minutes and renewal forecast holds at 94%.\n- **Attention needed:** Hiring for the regional solutions team trails plan by two roles.\n- **Next quarter:** Focus investment on self-serve onboarding and automated migration tooling.\n- **Decision requested:** Confirm priority order between enterprise SSO enhancements and partner portal work."
+          }
+        }
+      ],
       "templates": [
         {
           "id": "brand-starter",
@@ -14761,7 +14745,7 @@
       "id": "pricing-table",
       "name": "Pricing",
       "description": "Plans as columns, features as rows, ticks and crosses, and one plan picked out as the recommended one.",
-      "version": "1.4.0",
+      "version": "1.3.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -15055,256 +15039,6 @@
               ]
             }
           }
-        },
-        {
-          "label": "Editorial matrix",
-          "values": {
-            "heading": "Feature matrix by edition",
-            "subheading": "A structured overview for technical reviews and procurement.",
-            "billingNote": "All prices in EUR, excl. VAT.",
-            "layout": "matrix",
-            "visualStyle": "editorial",
-            "highlight": 2,
-            "highlightLabel": "Standard",
-            "cta": "Select edition",
-            "background": "{color.semantic.surface}",
-            "accent": "{color.semantic.primary}",
-            "data": {
-              "columns": [
-                "Capability",
-                "Community",
-                "Standard",
-                "Enterprise"
-              ],
-              "rows": [
-                [
-                  "Price",
-                  "EUR 0",
-                  "EUR 49 / mo",
-                  "Custom"
-                ],
-                [
-                  "Tagline",
-                  "Open source core",
-                  "Production teams",
-                  "Regulated orgs"
-                ],
-                [
-                  "On-device rendering",
-                  "yes",
-                  "yes",
-                  "yes"
-                ],
-                [
-                  "Shared brand kits",
-                  "no",
-                  "yes",
-                  "yes"
-                ],
-                [
-                  "Role-based access",
-                  "no",
-                  "yes",
-                  "yes"
-                ],
-                [
-                  "Audit exports",
-                  "no",
-                  "no",
-                  "yes"
-                ],
-                [
-                  "SLA response",
-                  "Community",
-                  "Next business day",
-                  "> 4 hours"
-                ]
-              ]
-            }
-          }
-        },
-        {
-          "label": "Spotlight hero",
-          "values": {
-            "heading": "Find your pace",
-            "subheading": "Start gently and expand whenever your team is ready.",
-            "billingNote": "Billed annually. Save 20%.",
-            "layout": "spotlight",
-            "visualStyle": "sanctuary",
-            "highlight": 2,
-            "highlightLabel": "Recommended",
-            "cta": "Begin now",
-            "background": "{color.semantic.surface}",
-            "accent": "{color.semantic.primary}",
-            "data": {
-              "columns": [
-                "Feature",
-                "Quiet",
-                "Studio",
-                "Atelier"
-              ],
-              "rows": [
-                [
-                  "Price",
-                  "$12 / mo",
-                  "$34 / mo",
-                  "$88 / mo"
-                ],
-                [
-                  "Tagline",
-                  "Personal archive",
-                  "Small creative teams",
-                  "Multi-brand houses"
-                ],
-                [
-                  "Workspaces",
-                  "2",
-                  "10",
-                  "Unlimited"
-                ],
-                [
-                  "Shared libraries",
-                  "no",
-                  "yes",
-                  "yes"
-                ],
-                [
-                  "Print proofs",
-                  "yes",
-                  "yes",
-                  "yes"
-                ],
-                [
-                  "Dedicated steward",
-                  "no",
-                  "no",
-                  "yes"
-                ]
-              ]
-            }
-          }
-        },
-        {
-          "label": "Sanctuary retreat",
-          "values": {
-            "heading": "Seasonal residency",
-            "subheading": "Quiet rooms, daylight studios, and unhurried time to make.",
-            "billingNote": "Flexible seasonal pricing. Cancel anytime.",
-            "layout": "cards",
-            "visualStyle": "sanctuary",
-            "highlight": 2,
-            "highlightLabel": "Guest favourite",
-            "cta": "Reserve dates",
-            "background": "{color.semantic.surface}",
-            "accent": "{color.semantic.primary}",
-            "data": {
-              "columns": [
-                "Included",
-                "Day pass",
-                "Week stay",
-                "Full season"
-              ],
-              "rows": [
-                [
-                  "Price",
-                  "$65",
-                  "$420",
-                  "$1,450"
-                ],
-                [
-                  "Tagline",
-                  "One calm day",
-                  "Seven nights",
-                  "Four weeks"
-                ],
-                [
-                  "Desk and easel",
-                  "yes",
-                  "yes",
-                  "yes"
-                ],
-                [
-                  "Private room",
-                  "no",
-                  "yes",
-                  "yes"
-                ],
-                [
-                  "Shared table dinners",
-                  "no",
-                  "yes",
-                  "yes"
-                ],
-                [
-                  "Kiln and press access",
-                  "no",
-                  "no",
-                  "yes"
-                ]
-              ]
-            }
-          }
-        },
-        {
-          "label": "High-contrast plans",
-          "values": {
-            "heading": "Clear plans, zero guesswork",
-            "subheading": "High-visibility tiers built for rapid comparison in decks and print.",
-            "billingNote": "Transparent pricing with no hidden overage fees.",
-            "layout": "spotlight",
-            "visualStyle": "contrast",
-            "highlight": 2,
-            "highlightLabel": "Best value",
-            "cta": "Choose plan",
-            "background": "{color.semantic.surface}",
-            "accent": "{color.semantic.primary}",
-            "data": {
-              "columns": [
-                "Feature",
-                "Basic",
-                "Pro",
-                "Scale"
-              ],
-              "rows": [
-                [
-                  "Price",
-                  "$19 / mo",
-                  "$59 / mo",
-                  "$149 / mo"
-                ],
-                [
-                  "Tagline",
-                  "Single project",
-                  "Growing product team",
-                  "Full department"
-                ],
-                [
-                  "Seats",
-                  "1",
-                  "10",
-                  "50"
-                ],
-                [
-                  "API access",
-                  "no",
-                  "yes",
-                  "yes"
-                ],
-                [
-                  "Custom domain",
-                  "no",
-                  "yes",
-                  "yes"
-                ],
-                [
-                  "Priority support",
-                  "no",
-                  "Email",
-                  "> Dedicated"
-                ]
-              ]
-            }
-          }
         }
       ],
       "templates": [
@@ -15491,7 +15225,7 @@
       "id": "scorecard",
       "name": "Scorecard",
       "description": "Score a deal, a vendor or a plan against your criteria: each with a bar, a score and the evidence, and an overall score.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -15521,6 +15255,258 @@
       "exportable": true,
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"3\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"3\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"3\" y1=\"18\" x2=\"21\" y2=\"18\"/><circle cx=\"15\" cy=\"6\" r=\"2\" fill=\"currentColor\"/><circle cx=\"9\" cy=\"12\" r=\"2\" fill=\"currentColor\"/><circle cx=\"18\" cy=\"18\" r=\"2\" fill=\"currentColor\"/></svg>",
       "preview": "/catalog/previews/scorecard.svg",
+      "examples": [
+        {
+          "label": "Vendor evaluation",
+          "values": {
+            "style": "executive",
+            "barStyle": "segmented",
+            "scale": "5",
+            "ground": "surface",
+            "heading": "Observability vendor evaluation",
+            "subheading": "RFP shortlist comparison",
+            "criteria": {
+              "columns": [
+                "Criterion",
+                "Score",
+                "Evidence"
+              ],
+              "rows": [
+                [
+                  "OpenTelemetry native",
+                  "4.5",
+                  "Zero proprietary agents across Kubernetes and bare metal."
+                ],
+                [
+                  "Query latency",
+                  "4",
+                  "Sub-second traces at 95th percentile during load test."
+                ],
+                [
+                  "Cost predictability",
+                  "3.5",
+                  "Flat ingest tier; retention above 90 days costs extra."
+                ],
+                [
+                  "Role-based access",
+                  "4",
+                  "SSO and team-scoped dashboards built in."
+                ],
+                [
+                  "Self-hosting option",
+                  "5",
+                  "Runs cleanly in our air-gapped EU region."
+                ],
+                [
+                  "Migration effort",
+                  "3",
+                  "Dashboards import cleanly; alerts need rewriting."
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "label": "Deal qualification",
+          "values": {
+            "style": "classic",
+            "barStyle": "solid",
+            "scale": "1",
+            "ground": "tint",
+            "heading": "Deal qualification",
+            "subheading": "Example Council, platform renewal",
+            "criteria": {
+              "columns": [
+                "Criterion",
+                "Score",
+                "Evidence"
+              ],
+              "rows": [
+                [
+                  "Metrics",
+                  "0.8",
+                  "Cut hosting cost by a third within a year."
+                ],
+                [
+                  "Economic buyer",
+                  "0.6",
+                  "The finance director signs; met once."
+                ],
+                [
+                  "Decision criteria",
+                  "0.7",
+                  "Open source, local support, a two-site setup."
+                ],
+                [
+                  "Decision process",
+                  "0.5",
+                  "A pilot first, then the board in March."
+                ],
+                [
+                  "Paper process",
+                  "",
+                  "Not discussed yet."
+                ],
+                [
+                  "Identify pain",
+                  "0.9",
+                  "Licence costs rose sharply this year."
+                ],
+                [
+                  "Champion",
+                  "0.7",
+                  "The infrastructure lead asked for the pilot."
+                ],
+                [
+                  "Competition",
+                  "0.4",
+                  "The incumbent offered a discount."
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "label": "Launch readiness",
+          "values": {
+            "style": "signal",
+            "barStyle": "pill",
+            "scale": "100",
+            "ground": "lead",
+            "heading": "Release 3.0 readiness",
+            "subheading": "Go / no-go review",
+            "criteria": {
+              "columns": [
+                "Criterion",
+                "Score",
+                "Evidence"
+              ],
+              "rows": [
+                [
+                  "Automated tests",
+                  "96%",
+                  "All 1,420 unit and integration checks green."
+                ],
+                [
+                  "Performance budget",
+                  "88%",
+                  "Bundle size down 14%; cold start under 400ms."
+                ],
+                [
+                  "Security review",
+                  "72%",
+                  "One medium dependency advisory awaiting patch."
+                ],
+                [
+                  "Documentation",
+                  "84%",
+                  "Migration guide and API notes published in draft."
+                ],
+                [
+                  "Rollback plan",
+                  "35%",
+                  "Schema downgrade script still untested on prod copy."
+                ],
+                [
+                  "Support training",
+                  "",
+                  "Walkthrough scheduled for Tuesday."
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "label": "Accessibility audit",
+          "values": {
+            "style": "editorial",
+            "barStyle": "solid",
+            "scale": "10",
+            "ground": "surface",
+            "heading": "WCAG 2.2 AA audit",
+            "subheading": "Customer portal review",
+            "criteria": {
+              "columns": [
+                "Criterion",
+                "Score",
+                "Evidence"
+              ],
+              "rows": [
+                [
+                  "Keyboard navigation",
+                  "9",
+                  "Full tab order and visible focus rings on main flows."
+                ],
+                [
+                  "Colour contrast",
+                  "8.5",
+                  "Body text meets 4.5:1; one badge border too faint."
+                ],
+                [
+                  "Screen readers",
+                  "7",
+                  "Landmarks present; chart tables lack captions."
+                ],
+                [
+                  "Zoom and reflow",
+                  "9",
+                  "Clean single-column layout down to 320px width."
+                ],
+                [
+                  "Reduced motion",
+                  "10",
+                  "All non-essential transitions pause cleanly."
+                ],
+                [
+                  "Form error hints",
+                  "6",
+                  "Inline messages appear; ARIA live region missing."
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "label": "Team health pulse",
+          "values": {
+            "style": "sanctuary",
+            "barStyle": "outline",
+            "scale": "5",
+            "ground": "tint",
+            "heading": "Platform team pulse",
+            "subheading": "Quarter 4 check-in",
+            "criteria": {
+              "columns": [
+                "Criterion",
+                "Score",
+                "Evidence"
+              ],
+              "rows": [
+                [
+                  "Clarity of goals",
+                  "4.2",
+                  "Roadmap priorities agreed across engineering and product."
+                ],
+                [
+                  "Delivery pace",
+                  "3.8",
+                  "Steady weekly releases; fewer late-night deploys."
+                ],
+                [
+                  "Code quality",
+                  "4.4",
+                  "Review turnaround under four hours on average."
+                ],
+                [
+                  "Sustainable load",
+                  "3.1",
+                  "On-call volume rose during the billing migration."
+                ]
+              ]
+            }
+          }
+        }
+      ],
       "templates": [
         {
           "id": "brand-starter",

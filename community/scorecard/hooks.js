@@ -46,20 +46,38 @@ function format(p, scale) {
   return n + '/' + scale;
 }
 
+var STYLES = ['classic', 'executive', 'sanctuary', 'signal', 'editorial', 'minimal'];
+var BAR_STYLES = ['solid', 'segmented', 'outline', 'pill'];
+
+function pickOption(value, list, fallback) {
+  var s = String(value == null ? '' : value).trim();
+  return list.indexOf(s) >= 0 ? s : fallback;
+}
+
+function verdictOf(p) {
+  if (p === null) return 'Open';
+  if (p < 0.4) return 'Risk';
+  if (p < 0.7) return 'Mixed';
+  return 'Strong';
+}
+
 function compute(v) {
   var scale = Number(v.scale) || 1;
+  var style = pickOption(v.style, STYLES, 'classic');
+  var barStyle = pickOption(v.barStyle, BAR_STYLES, 'solid');
   var table = v.criteria && typeof v.criteria === 'object' ? v.criteria : { columns: [], rows: [] };
   var at = columnsOf(table.columns);
   var known = [];
   var rows = (Array.isArray(table.rows) ? table.rows : [])
     .filter(function (row) { return Array.isArray(row) && String(row[at.name] == null ? '' : row[at.name]).trim(); })
     .slice(0, 16)
-    .map(function (row) {
+    .map(function (row, i) {
       var cell = function (k) { return String(row[k] == null ? '' : row[k]).trim(); };
       var name = cell(at.name);
       var p = share(cell(at.score), scale);
       if (p !== null) { p = clamp01(p); known.push(p); }
       return {
+        index: String(i + 1).padStart(2, '0'),
         name: name,
         initial: Array.from(name)[0].toUpperCase(),
         evidence: cell(at.evidence),
@@ -67,15 +85,19 @@ function compute(v) {
         width: p === null ? '0%' : Math.round(p * 1000) / 10 + '%',
         scoreText: p === null ? 'Not yet' : format(p, scale),
         level: p === null ? 'is-unknown' : p < 0.4 ? 'is-low' : p < 0.7 ? 'is-mid' : 'is-high',
+        verdict: verdictOf(p),
       };
     });
   var avg = known.length ? known.reduce(function (a, b) { return a + b; }, 0) / known.length : null;
   return {
+    style: style,
+    barStyle: barStyle,
     rows: rows,
     perColumn: String(Math.max(1, Math.ceil(rows.length / 2))),
     showOverall: v.overall !== false && avg !== null,
     overallText: avg === null ? '' : format(avg, scale),
     overallWidth: avg === null ? '0%' : Math.round(avg * 1000) / 10 + '%',
+    overallVerdict: verdictOf(avg),
     knownText: known.length + ' of ' + rows.length + ' scored',
   };
 }
