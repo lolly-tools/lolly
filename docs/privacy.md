@@ -283,7 +283,7 @@ The service uses authentication cookies, including `lw_session` for signed-in me
 | Whom to ask | Nobody: the records are on your device | The instance's operator, for access, export or erasure |
 
 ::: warning Local deletion is not server deletion
-Leaving an instance or clearing your browser removes local state, not the organisation's stored records or backups. Personal [Sync](/info/sync.html) and **Export my data** back up your device, not the organisation's service. The public [lolly.work](https://lolly.work) demo keeps its state in memory only and is not durable storage for your work.
+Leaving an instance or clearing your browser removes local state, not the organisation's stored records or backups. Personal [Sync](/info/sync.html) and **Export my data** back up your device, not the organisation's service. The [public demo](/info/start/what-lolly-work-does-today.html#try-the-demo) keeps its state in memory only and is not durable storage for your work.
 :::
 
 <!--i:eti-camera-->
@@ -386,7 +386,7 @@ The public certificate service keeps no issuance log. Infrastructure logs can co
 The date at the top changes whenever this document does. A change that alters what leaves your device or what is kept gets its own line here rather than a silent edit. To see what changed, ask (below) or compare against the [public source](https://github.com/lolly-tools/lolly/commits/main/docs/privacy.md).
 
 ::: details Earlier changes, 29 September to 23 October 2026
-**29 September 2026:** clarified the optional lolly.work service, its organisation-held content, authentication cookies, usage telemetry and audit records, and the separation between local deletion and server retention. These are existing optional workflows, not a new upload requirement for local editing.
+**29 September 2026:** clarified the optional Lolly Work service, its organisation-held content, authentication cookies, usage telemetry and audit records, and the separation between local deletion and server retention. These are existing optional workflows, not a new upload requirement for local editing.
 
 **11 October 2026:** replaced the retired Vercel hosting description with the UpCloud application hostname inventory, distinguished optional identity and asset providers, and described content-addressed delivery and the held MCP download mode. No third-party CDN is enabled by this change. Log retention is controlled by the administrator rather than a stated Vercel plan default.
 

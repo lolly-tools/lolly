@@ -19,13 +19,11 @@ One question decides most of the choice: will other people use this instance? Tr
   is one Helm command, with sample people and memory storage.
 - **Have a Kubernetes platform?** [Install on Kubernetes](platform-deployment.md)
   with the Helm chart, your own PostgreSQL and your identity provider.
-- **Just looking?** Open the public demo at [lolly.work](https://lolly.work). Sign
+- **Just looking?** Open the [public demo](/info/start/what-lolly-work-does-today.html#try-the-demo). Sign
   in with one click as a sample admin, brand lead, marketer or contractor. Browse
   the console at `/admin` or render a tool from a plain link such as
   `/render/qr-code.svg?url=https://example.com`. It keeps everything in memory and
-  forgets it when it restarts. The demo runs on UpCloud in Frankfurt, on openSUSE
-  Leap and K3s, in an isolated namespace; its people, assets and room activity are
-  sample data.
+  forgets it when it restarts. Use sample data only.
 - **Trying it on your computer?** The [local demo](install.md#1-try-it-on-your-computer)
   runs from source on Node 24 in about two minutes.
 - **One Linux server for a small team?** The [ready-made package](ready-made-package.md)

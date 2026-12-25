@@ -228,6 +228,7 @@ and every page there has a markdown twin at the same path with \`.md\` in place 
 | Every docs page in one file | ${u}/llms-full.txt |
 | Discovery record (JSON) | ${u}/.well-known/lolly.json |
 | HTTP surface (OpenAPI 3.1) | ${u}/openapi.json |
+| Lolly Work overview and evaluation | ${twinUrl(o, 'work-status')} |
 | Lolly Work /api/v1 reference | ${twinUrl(o, 'work-api')} |
 | Fixed token counts and reproduction steps | ${u}/info/mcp-tokens.json |
 | Lolly Work 1.3.1 Helm values schema | ${HELM_SCHEMAS.work} |
@@ -492,6 +493,7 @@ export function buildWellKnown(o: AgentDocsOpts): Record<string, unknown> {
     llms: `${u}/llms.txt`,
     llms_full: `${u}/llms-full.txt`,
     openapi: `${u}/openapi.json`,
+    work_overview: `${u}/info/${pagePath(o, 'work-status')}.html`,
     work_api_docs: `${u}/info/build/work-api.md`,
     helm_values_schema: HELM_SCHEMAS.tools,
     work_helm_values_schema: HELM_SCHEMAS.work,

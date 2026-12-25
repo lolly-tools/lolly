@@ -3672,7 +3672,7 @@
         "start/status"
       ],
       "contentLicense": "MPL-2.0",
-      "description": "What Lolly Work 1.2.5 does today, what to check on your own systems before relying on it, and what is not built yet.",
+      "description": "Lolly Work is the self-hosted server for shared brand assets, templates, approvals and rendering. Compare it with standalone Lolly, try the demo or plan an installation.",
       "work": {
         "slug": "status",
         "path": "status.md",

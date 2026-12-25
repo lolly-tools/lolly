@@ -39,6 +39,8 @@ test('all imported Work guides and screenshot assets ship tracked in a plain clo
 
 test('public Work links resolve relative guides, assets, fragments and instance routes', () => {
   const provider = page('work-provider-gdrive');
+  const demo = publicWorkMarkdown('[lolly.work](https://lolly.work)', page('organisation'), registry);
+  assert.equal(demo, `[Lolly Work](/info/${page('work-status').path}.html#try-the-demo)`);
   const markdown = '[setup](../install.md?mode=demo#9-connect-a-source)\n![shot](../shots/provider-gdrive-setup.svg)\n[console](/admin#/providers)\n```sh\n[unchanged](../install.md)\n```';
   const publicText = publicWorkMarkdown(markdown, provider, registry);
   assert.ok(publicText.includes(`/info/${page('work-install').path}.html?mode=demo#9-connect-a-source`));
@@ -59,6 +61,24 @@ test('built public pages retain old HTML and Markdown paths and copied Work asse
     assert.ok(renderManifest.sizes[image]?.w > 0);
   }
   const llms = readFileSync(join(output, 'llms.txt'), 'utf8');
+  const work = `/info/${page('work-status').path}.html`;
+  const overview = 'https://lolly.tools' + work;
+  assert.ok(llms.includes(overview));
+  for (const file of ['llms.txt', 'llms-full.txt', 'agents.md', 'well-known-lolly.json', 'openapi.json', 'index.html', 'index.md', 'sitemap.xml']) {
+    assert.doesNotMatch(readFileSync(join(output, file), 'utf8'), /https?:\/\/(?:www\.)?lolly\.work\b/, file);
+  }
+  const landing = readFileSync(join(output, 'index.html'), 'utf8');
+  assert.ok(landing.includes(`href="${work}#try-the-demo"`));
+  const article = readFileSync(join(output, page('work-status').path + '.html'), 'utf8');
+  assert.ok(article.includes('id="try-the-demo"'));
+  assert.match(article, /href="https:\/\/www\.lolly\.work\/\?demo=1"[^>]+nofollow/);
+  for (const html of [landing, article]) {
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? '{}');
+    const subject = data.about ?? data['@graph'].find((entry: { name?: string }) => entry.name === 'Lolly').isRelatedTo;
+    assert.equal(subject.name, 'Lolly Work');
+    assert.equal(subject.url, overview);
+    assert.equal(subject['@id'], overview + '#software');
+  }
   for (const p of registry.pages) {
     const html = readFileSync(join(output, p.path + '.html'), 'utf8');
     assert.ok(html.includes(`href="/info/${p.slug}.c2pa"`), p.slug + ' keeps its signed identity');

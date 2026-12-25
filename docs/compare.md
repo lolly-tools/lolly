@@ -49,6 +49,6 @@ Standalone use keeps files on the device. Choosing shared projects, a work colla
 These limits apply to every page in this set:
 
 - **Lolly Work collabs run on a single server node today.** Their scale and operating history differ from the long-established hosted products. [Lolly Work status and roadmap](/info/work-status.html) records the current limits.
-- **The site at [lolly.work](https://lolly.work) is a demo sandbox.** A durable organisation deployment needs persistent storage and an operator. [Install Lolly Work](/info/work-install.html) covers both.
+- **The [public demo](/info/start/what-lolly-work-does-today.html#try-the-demo) is temporary.** A durable organisation deployment needs persistent storage and an operator. [Install Lolly Work](/info/work-install.html) covers both.
 - **There is no per-seat software licence charge** for Lolly or a self-hosted Lolly Work. Hosting, storage and operations still cost money.
 - **A signature is not a trusted signer.** A verifier shows the signer as trusted only when the verifier trusts the certificate that signed the file. [Content Credentials Identity](/info/content-credentials-identity.html) explains how.
