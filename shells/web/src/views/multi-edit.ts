@@ -943,7 +943,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       const dirtyCount = members.filter(m => m.dirty).length;
       if (!dirtyCount) { announce(t('All changes are already saved.')); return; }
       void saveAll({ onlyDirty: true }).then(() => {
-        announce(tn('Saved 1 design.', 'Saved {n} designs.', { n: dirtyCount }));
+        announce(t('Saved'));
       }).catch((err) => {
         console.warn('multi-edit save shortcut failed:', err);
         announce(t("Couldn't save your edits."));
