@@ -50,6 +50,7 @@ test('English fallback pages keep the language menu without claiming a translati
 }, () => {
   const read = (path: string) => readFileSync(new URL(path, output), 'utf8');
   const sitemap = read('sitemap.xml');
+  checkHomepageImages(read('index.html'), sitemap);
   const chapter = 'https://lolly.tools/info/spec/document-model/conformance.html';
   assert.ok(sitemap.includes(`<loc>${chapter}</loc>`));
   assert.ok(!sitemap.includes('/info/ja/spec/'));
@@ -77,3 +78,18 @@ test('the web build hands the same list to the shell as a build-time constant', 
   // Defined only when set, so a build without the list keeps its chunks as they were.
   assert.match(vite, /\.\.\.\(process\.env\.LOLLY_INFO_LOCALES \? \{ 'import\.meta\.env\.VITE_INFO_LOCALES': JSON\.stringify\(process\.env\.LOLLY_INFO_LOCALES\) \} : \{\}\),/);
 });
+
+function checkHomepageImages(html: string, sitemap: string) {
+  const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? '{}');
+  const find = (type: string) => data['@graph'].find((entry: Record<string, unknown>) => entry['@type'] === type);
+  const app = find('SoftwareApplication');
+  const media = 'https://lolly.tools/info/form-media/';
+  assert.deepEqual(app.screenshot, [media + 'lab1376.svg', media + 'lab410.svg']);
+  assert.equal(app.isRelatedTo.screenshot, media + 'console.svg');
+  assert.equal(find('WebPage').primaryImageOfPage, app.screenshot[0]);
+  const homepage = sitemap.split('<loc>https://lolly.tools/info/</loc>')[1]?.split('</url>')[0];
+  for (const src of [...app.screenshot, app.isRelatedTo.screenshot]) {
+    assert.ok(homepage?.includes(`<image:loc>${src}</image:loc>`));
+    assert.ok(html.includes(`src="${new URL(src).pathname}"`));
+  }
+}

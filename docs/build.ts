@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync, existsSyn
 import { resolve, dirname, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { discoveryImages, SHARE_ART } from './discovery-images.ts';
 import { generateOgImages, type OgCard } from './og-image.ts';
 import { LANGS, LANG_META, sortedLangs } from '../engine/src/lang.ts';
 import { ENGINE_VERSION } from '../engine/src/version.ts';
@@ -3244,7 +3245,7 @@ function workApplicationLd() {
 }
 
 /** A JSON-LD graph pairing Organization and SoftwareApplication (offers price 0, MPL-2.0). */
-function sideDoorJsonLd(opts: { name: string; description: string; appDescription?: string; url: string; featureList?: string[] }): string {
+function sideDoorJsonLd(opts: { name: string; description: string; appDescription?: string; url: string; featureList?: string[]; images?: string[] }): string {
   const app: Record<string, unknown> = {
     '@type': 'SoftwareApplication',
     '@id': `${SITE_URL}/#software`,
@@ -3261,11 +3262,17 @@ function sideDoorJsonLd(opts: { name: string; description: string; appDescriptio
     isAccessibleForFree: true,
     publisher: { '@id': `${SITE_URL}/#organization` },
   };
+  if (opts.images?.length) {
+    const consoleShot = opts.images.find(src => src.endsWith('/console.svg'));
+    app.screenshot = opts.images.filter(src => src !== consoleShot);
+    if (consoleShot) app.isRelatedTo = { ...workApplicationLd(), screenshot: consoleShot };
+  }
   if (opts.featureList?.length) app.featureList = opts.featureList;
   const data = {
     '@context': 'https://schema.org',
     '@graph': [organizationLd(), app, {
       '@type': 'WebPage', url: opts.url, name: opts.name, description: opts.description,
+      ...(opts.images?.length ? { primaryImageOfPage: opts.images[0] } : {}),
       about: { '@id': app['@id'] },
     }],
   };
@@ -7016,7 +7023,7 @@ const NAV_ICON_SPRITE = createIconSprite({
   ...Object.fromEntries(Object.entries(DOC_ICONS).map(([key, svg]) => [`doc-${key}`, svg])),
 });
 
-function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>, md = '') {
+function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>, md = '', images: string[] = []) {
   const activeHref = page.slug === 'index' ? '/info/index.html' : `/info/${page.slug}.html`; // logical (English) - identity only
   const isLanding  = page.isLanding;
   const isForm = isLanding && hasFormCopy();
@@ -7025,11 +7032,12 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // is a no-op there and the existing page-<slug> classes stay byte-identical.
   const slugClass  = page.slug.replace(/\//g, '-');
 
-  // A page with its own generated card (subtitle = its title) points share tags at
-  // it; the landing page and any page that failed generation keep the canonical og.png.
+  // Keep the site fallback when the build has no matching card.
   // OG cards are generated once, in English, and shared across locales (see build()).
-  const ogImage    = (!isLanding && ogSlugs?.has(page.slug)) ? `${PREVIEW_URL}/info/og/${page.slug}.png` : OG_IMAGE;
-  const ogImageAlt = isLanding ? LANDING_TITLE : `Lolly - ${page.title}`;
+  const preview = PREVIEW_URL === SITE_URL && Object.hasOwn(SHARE_ART, page.slug);
+  const ogImage = preview ? `${SITE_URL}/info/share/${page.slug}.png`
+    : (!isLanding && ogSlugs.has(page.slug)) ? `${PREVIEW_URL}/info/og/${page.slug}.png` : OG_IMAGE;
+  const ogImageAlt = isLanding ? LANDING_TITLE : `Lolly - ${t(page.title)}`;
   // What a shared link says about itself. Every page had the same site-wide
   // sentence, so forty links previewed identically and told a reader nothing
   // about where they were going. Order: an explicit description, else the page's
@@ -7124,12 +7132,13 @@ ${mast ? mast.band : pathwaysBand('')}
     ? sideDoorJsonLd({
         name: pageTitle, description, url: localeUrl,
         appDescription: description + ' ' + production.intro,
-        featureList: [production.title, production.plan, 'MCP'],
+        featureList: [production.title, production.plan, 'MCP'], images,
       })
     : (!page.generated && page.slug !== MUSIC_HUB)
       ? jsonLd({
           '@context': 'https://schema.org',
           '@type': 'TechArticle',
+          ...(images.length ? { image: images } : {}),
           headline: canonicalLang === 'en' ? page.title : t(page.title),
           url: localeUrl, inLanguage: LANG_META[canonicalLang].htmlLang, description,
           publisher: organizationLd(),
@@ -7164,6 +7173,7 @@ ${mast ? mast.band : pathwaysBand('')}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(pageTitle)}</title>
+${PREVIEW_URL === SITE_URL ? '<meta name="robots" content="max-image-preview:large">' : ''}
 <meta name="description" content="${esc(description)}">
 ${page.author ? `<meta name="author" content="${esc(page.author)}">` : ''}
 <link rel="canonical" href="${esc(localeUrl)}">
@@ -7183,6 +7193,7 @@ ${alternates}${seal}
 <meta name="twitter:title" content="${esc(pageTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(ogImage)}">
+<meta name="twitter:image:alt" content="${esc(ogImageAlt)}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -7257,6 +7268,8 @@ Estimate campaign and training video costs at ${SITE_URL}/info/#savings. See the
 in ${SITE_URL}/info/create/collaborating-with-agents.md before quoting figures.
 Editable estimates are not benchmarks. The training example assumes equal token use.
 
+- [Lolly on desktop](${SITE_URL}/info/form-media/lab1376.svg) and [on a phone](${SITE_URL}/info/form-media/lab410.svg) show the same Colour Lab in two layouts.
+- [Lolly Work console](${SITE_URL}/info/form-media/console.svg) shows the workspace overview with example data.
 - [Exact token counts for fixed SVG, slide XML and tool input samples](${SITE_URL}/info/mcp-tokens.json). These exclude retries and do not measure file quality.
 - [Compare design MCPs](${SITE_URL}/info/create/compare-ai-design-mcps.md)
 - [Set up an agent](${SITE_URL}/info/build/mcp.md)
@@ -7321,6 +7334,8 @@ async function build() {
   writeFileSync(resolve(outDir, DOC_ICON_SPRITE.filename), DOC_ICON_SPRITE.svg, 'utf-8');
   writeFileSync(resolve(outDir, NAV_ICON_SPRITE.filename), NAV_ICON_SPRITE.svg, 'utf-8');
   writeFileSync(resolve(outDir, DOCS_CSS_FILE), DOCS_CSS, 'utf-8');
+  // Ship these four previews even on a builder without Chromium.
+  if (PREVIEW_URL === SITE_URL) cpSync(resolve(__dirname, 'share'), resolve(outDir, 'share'), { recursive: true });
   cpSync(resolve(__dirname, 'form-media'), resolve(outDir, 'form-media'), { recursive: true });
   writeFileSync(resolve(outDir, FORM_JS_FILE), FORM_CLIENT);
   writeFileSync(resolve(outDir, FORM_CSS_FILE), FORM_CSS);
@@ -7490,6 +7505,7 @@ async function build() {
   // sidecar exists) translated body; otherwise the English body ships inside the
   // localized chrome rather than 404ing. See plans/38-localize.md section 8.
   discoveryLocales.clear();
+  const pageImages = new Map<string, string[]>();
   const sitemapUrls: Array<{ slug: string }> = [];
   const mdBySlug = new Map<string, string>();
   // The English pages to seal, collected as they are written (plans/105 section 7). The
@@ -7580,7 +7596,10 @@ async function build() {
       }
       const moved = srcPath === resolvePageSrc(page, 'en') ? movedSectionLinks(page.slug, slug => localeHref(lang,slug)) : '';
       const scopeNote = scope ? `<div class="docs-work-scope">${mdToHtml(scope)}</div>` : '';
-      const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md));
+      const images = discoveryImages(content, src => existsSync(resolve(outDir, src.slice('/info/'.length))))
+        .map(src => SITE_URL + src);
+      if (images.length && indexedLanguages(page.slug).includes(lang)) pageImages.set(publicPageUrl(lang, page.slug), images);
+      const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md, images));
       auditLinks(localeHref('en', page.slug), lang, html);
       const outFile = page.slug === 'index' ? 'index.html' : `${pathSlug(page.slug)}.html`;
       if (outFile.includes('/')) mkdirSync(dirname(resolve(localeOutDir, outFile)), { recursive: true });
@@ -7773,11 +7792,14 @@ async function build() {
     const alternates = languages.map(l =>
       `      <xhtml:link rel="alternate" hreflang="${LANG_META[l].htmlLang}" href="${esc(publicPageUrl(l, slug))}"/>`,
     ).join('\n') + `\n      <xhtml:link rel="alternate" hreflang="x-default" href="${esc(publicPageUrl('en', slug))}"/>`;
-    return languages.filter(lang => BUILT_LANGS.includes(lang)).map(lang =>
-      `  <url>\n    <loc>${esc(publicPageUrl(lang, slug))}</loc>\n${alternates}\n  </url>`
-    ).join('\n');
+    return languages.filter(lang => BUILT_LANGS.includes(lang)).map(lang => {
+      const url = publicPageUrl(lang, slug);
+      const art = (pageImages.get(url) ?? []).map(src =>
+        `    <image:image><image:loc>${esc(src)}</image:loc></image:image>\n`).join('');
+      return `  <url>\n    <loc>${esc(url)}</loc>\n${art}${alternates}\n  </url>`;
+    }).join('\n');
   }).join('\n');
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>${SITE_URL}/</loc></url>\n${urlEntries}\n</urlset>\n`;
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>${SITE_URL}/</loc></url>\n${urlEntries}\n</urlset>\n`;
   writeFileSync(resolve(outDir, 'sitemap.xml'), sitemap, 'utf-8');
   console.log(`✓  /info/sitemap.xml (${sitemap.match(/<loc>/g)?.length} canonical URLs)`);
 
@@ -7986,7 +8008,7 @@ if (ogExpected > 0 && ogGenerated.size < ogExpected) {
   console.warn(
     `⚠  og: generated ${ogGenerated.size}/${ogExpected} per-page share cards (${onDisk} present on disk).` +
       (onDisk === 0
-        ? ' Every /info page will use the fallback og.png - is the render browser (Playwright/Chromium) installed for this platform?'
+        ? ' Pages without shipped artwork will use the fallback og.png - is the render browser (Playwright/Chromium) installed for this platform?'
         : ''),
   );
 }
