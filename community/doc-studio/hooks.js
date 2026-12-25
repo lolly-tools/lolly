@@ -335,12 +335,22 @@ async function compute(model) {
   var W = clamp(Math.round(num(inputs.width, 794)), 100, 8000);
   var H = clamp(Math.round(num(inputs.height, 1123)), 100, 8000);
 
+  var theme = str(inputs.theme) || 'system';
+  var THEME_SPECS = {
+    sanctuary: { marginX: 0.115, marginY: 0.1, footerH: 0.036, bodyScale: 0.0158, lineH: 1.65, hScale: { 1: 2.0, 2: 1.48, 3: 1.2, 4: 1.05 } },
+    editorial: { marginX: 0.095, marginY: 0.085, footerH: 0.034, bodyScale: 0.0165, lineH: 1.56, hScale: { 1: 2.55, 2: 1.68, 3: 1.28, 4: 1.05 } },
+    swiss: { marginX: 0.075, marginY: 0.07, footerH: 0.034, bodyScale: 0.016, lineH: 1.44, hScale: { 1: 2.35, 2: 1.5, 3: 1.18, 4: 1.0 } },
+    technical: { marginX: 0.075, marginY: 0.07, footerH: 0.034, bodyScale: 0.0155, lineH: 1.48, hScale: { 1: 1.95, 2: 1.42, 3: 1.16, 4: 1.0 } },
+  };
+  var themeSpec = Object.prototype.hasOwnProperty.call(THEME_SPECS, theme) ? THEME_SPECS[theme] : null;
+  var isStyledTheme = Boolean(themeSpec);
+
   var palette = await toolSurface(Object.assign({}, inputs, {
-    ground: inputs.theme === 'dark' ? 'ink' : inputs.theme === 'light' ? 'surface' : inputs.ground,
+    ground: theme === 'dark' ? 'ink' : (theme === 'light' || isStyledTheme) ? 'surface' : inputs.ground,
   }), {}, model);
-  var marginX = Math.round(W * 0.085 * Number(palette.surfaceSpacing));
-  var marginY = Math.round(H * 0.075 * Number(palette.surfaceSpacing));
-  var footerH = Math.round(H * 0.03);
+  var marginX = Math.round(W * (themeSpec ? themeSpec.marginX : 0.085) * Number(palette.surfaceSpacing));
+  var marginY = Math.round(H * (themeSpec ? themeSpec.marginY : 0.075) * Number(palette.surfaceSpacing));
+  var footerH = Math.round(H * (themeSpec ? themeSpec.footerH : 0.03));
   var contentW = W - 2 * marginX;
   var contentH = H - 2 * marginY - footerH;
 
@@ -352,11 +362,11 @@ async function compute(model) {
   var colGap = Math.round(W * 0.04);
   var colW = cols > 1 ? Math.round((contentW - (cols - 1) * colGap) / cols) : contentW;
 
-  var bodySize = clamp(Math.round(W * 0.017), 9, 28);
-  var lineH = 1.5;
+  var bodySize = clamp(Math.round(W * (themeSpec ? themeSpec.bodyScale : 0.017)), 9, 28);
+  var lineH = themeSpec ? themeSpec.lineH : 1.5;
   var captionSize = clamp(Math.round(W * 0.0145), 8, 22);
   var footerSize = clamp(Math.round(W * 0.013), 8, 18);
-  var H_SCALE = { 1: 2.1, 2: 1.6, 3: 1.28, 4: 1.08 };
+  var H_SCALE = themeSpec ? themeSpec.hScale : { 1: 2.1, 2: 1.6, 3: 1.28, 4: 1.08 };
 
   var accent = palette.surfaceAccent;
   var paperBg = palette.surfacePaper;
@@ -462,7 +472,7 @@ async function compute(model) {
   ].join(';');
   if (palette.surfaceAccentText) docStyle += ';--content-accent-text:' + palette.surfaceAccentText;
 
-  return { inputNotices: palette.inputNotices, surfaceAccentText: palette.surfaceAccentText, pages: out, docStyle: docStyle, pageCount: total, mdSource: docToMarkdown(d) };
+  return { inputNotices: palette.inputNotices, surfaceAccentText: palette.surfaceAccentText, isStyledTheme: isStyledTheme, pages: out, docStyle: docStyle, pageCount: total, mdSource: docToMarkdown(d) };
 }
 
 function onInit(ctx) { return compute(ctx.model); }

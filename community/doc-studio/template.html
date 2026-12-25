@@ -101,7 +101,73 @@
     display: flex; justify-content: space-between; align-items: baseline;
     font-size: var(--footer-size); color: var(--muted);
   }
-  .doc-footer-title { font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 72%; }
+  .doc-footer-title { font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 72%; }{{#if isStyledTheme}}
+
+  /* Curated document themes (sanctuary, editorial, swiss, technical).
+     Emitted only when selected so default, light and dark output stays unchanged. */
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-h { font-weight: 500; letter-spacing: -.015em; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-h1 { font-weight: 500; letter-spacing: -.022em; border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, var(--paper)); padding-bottom: .32em; margin-bottom: .55em; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-h2 { font-weight: 500; border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, var(--paper)); padding-bottom: .24em; margin-top: 1.15em; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-p { margin-bottom: .78em; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-ul > li::before { width: .26em; height: .26em; top: .7em; opacity: .85; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-quote { border-left: 1px solid var(--accent); padding: .25em 0 .25em 1.25em; margin: 1em 0; font-style: italic; color: var(--muted); }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-code { background: color-mix(in srgb, var(--ink) 5%, var(--paper)); border-radius: 2px; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-pre { background: color-mix(in srgb, var(--ink) 4%, var(--paper)); border: 1px solid color-mix(in srgb, var(--ink) 12%, var(--paper)); border-radius: 2px; padding: .9em 1.1em; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-hr { border-top: 1px solid color-mix(in srgb, var(--ink) 14%, var(--paper)); margin: 1.5em 0; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-table { border-left: none; border-right: none; border-top: 1px solid color-mix(in srgb, var(--ink) 22%, var(--paper)); border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, var(--paper)); margin: 1em 0; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-cell { border-left: none; border-top: 1px solid color-mix(in srgb, var(--ink) 10%, var(--paper)); padding: .55em .65em; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-cell-head { background: transparent; border-top: none; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: calc(var(--body-size) * .82); color: var(--muted); }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-footer { border-top: 1px solid color-mix(in srgb, var(--ink) 14%, var(--paper)); padding-top: .55em; letter-spacing: .03em; }
+  .doc[data-lolly-anno-theme="sanctuary"] .doc-footer-page { font-variant-numeric: tabular-nums; }
+
+  .doc[data-lolly-anno-theme="editorial"] .doc-h1 { font-weight: 800; letter-spacing: -.028em; line-height: 1.06; border-top: 3px solid var(--accent); border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, var(--paper)); padding: .28em 0 .24em; margin-bottom: .5em; }
+  .doc[data-lolly-anno-theme="editorial"] .doc-h2 { font-weight: 700; letter-spacing: -.018em; border-bottom: 1px solid var(--accent); padding-bottom: .2em; margin-top: 1.05em; }
+  .doc[data-lolly-anno-theme="editorial"] .doc-h4 { font-size: calc(var(--body-size) * .82); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--content-accent-text, var(--accent)); margin-bottom: .35em; }
+  .doc[data-lolly-anno-theme="editorial"] .doc-p { margin-bottom: .65em; }
+  .doc[data-lolly-anno-theme="editorial"] .doc-quote { border-left: none; border-top: 2px solid var(--accent); border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, var(--paper)); padding: .8em 0; margin: .95em 0; font-size: calc(var(--body-size) * 1.12); font-style: italic; color: var(--ink); }
+  .doc[data-lolly-anno-theme="editorial"] .doc-code { background: color-mix(in srgb, var(--ink) 6%, var(--paper)); border-radius: 2px; }
+  .doc[data-lolly-anno-theme="editorial"] .doc-pre { background: color-mix(in srgb, var(--ink) 5%, var(--paper)); border-left: 3px solid var(--accent); border-radius: 0; }
+  .doc[data-lolly-anno-theme="editorial"] .doc-hr { width: 28%; margin: 1.25em auto; border-top: 1px solid var(--accent); }
+  .doc[data-lolly-anno-theme="editorial"] .doc-table { border-left: none; border-right: none; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .doc[data-lolly-anno-theme="editorial"] .doc-cell { border-left: none; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, var(--paper)); }
+  .doc[data-lolly-anno-theme="editorial"] .doc-cell-head { background: transparent; border-top: none; border-bottom: 1px solid var(--accent); font-weight: 700; }
+  .doc[data-lolly-anno-theme="editorial"] .doc-footer { border-top: 1px solid color-mix(in srgb, var(--ink) 22%, var(--paper)); padding-top: .5em; }
+  .doc[data-lolly-anno-theme="editorial"] .doc-footer-title { text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
+  .doc[data-lolly-anno-theme="editorial"] .doc-footer-page { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  .doc[data-lolly-anno-theme="swiss"] .doc-body { border-top: 2px solid var(--ink); padding-top: 16px; }
+  .doc[data-lolly-anno-theme="swiss"] .doc-h { letter-spacing: -.025em; }
+  .doc[data-lolly-anno-theme="swiss"] .doc-h1 { font-weight: 800; letter-spacing: -.032em; line-height: 1.04; border-bottom: 2px solid var(--ink); padding-bottom: .2em; margin-bottom: .5em; }
+  .doc[data-lolly-anno-theme="swiss"] .doc-h2 { font-weight: 700; border-bottom: none; border-top: 1px solid var(--ink); padding-top: .32em; margin-top: 1em; }
+  .doc[data-lolly-anno-theme="swiss"] .doc-h4 { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .doc[data-lolly-anno-theme="swiss"] .doc-ul > li::before { border-radius: 0; width: .3em; height: .3em; top: .64em; background: var(--ink); }
+  .doc[data-lolly-anno-theme="swiss"] .doc-ol > li::marker { color: var(--ink); }
+  .doc[data-lolly-anno-theme="swiss"] .doc-quote { border-left: 4px solid var(--ink); background: color-mix(in srgb, var(--ink) 4%, var(--paper)); padding: .55em .85em; color: var(--ink); }
+  .doc[data-lolly-anno-theme="swiss"] .doc-code { border-radius: 0; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); }
+  .doc[data-lolly-anno-theme="swiss"] .doc-pre { border-radius: 0; border: 1px solid var(--ink); background: color-mix(in srgb, var(--ink) 5%, var(--paper)); }
+  .doc[data-lolly-anno-theme="swiss"] .doc-fig img { border-radius: 0; }
+  .doc[data-lolly-anno-theme="swiss"] .doc-hr { border-top: 1px solid var(--ink); margin: 1em 0; }
+  .doc[data-lolly-anno-theme="swiss"] .doc-table { border: 1px solid var(--ink); }
+  .doc[data-lolly-anno-theme="swiss"] .doc-cell { border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); font-variant-numeric: tabular-nums; }
+  .doc[data-lolly-anno-theme="swiss"] .doc-cell-head { background: color-mix(in srgb, var(--ink) 7%, var(--paper)); text-transform: uppercase; letter-spacing: .04em; font-size: calc(var(--body-size) * .84); }
+  .doc[data-lolly-anno-theme="swiss"] .doc-footer { border-top: 1px solid var(--ink); padding-top: .45em; color: var(--ink); }
+  .doc[data-lolly-anno-theme="swiss"] .doc-footer-page { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .doc[data-lolly-anno-theme="technical"] .doc-page { border-top: 4px solid var(--accent); }
+  .doc[data-lolly-anno-theme="technical"] .doc-h { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); letter-spacing: -.015em; }
+  .doc[data-lolly-anno-theme="technical"] .doc-h1 { border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, var(--paper)); padding-bottom: .24em; }
+  .doc[data-lolly-anno-theme="technical"] .doc-h2 { border-bottom: none; border-left: 3px solid var(--accent); padding: .04em 0 .04em .45em; margin-top: .95em; }
+  .doc[data-lolly-anno-theme="technical"] .doc-h4 { font-size: calc(var(--body-size) * .82); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .doc[data-lolly-anno-theme="technical"] .doc-ul > li::before { border-radius: 0; width: .36em; height: .14em; top: .72em; background: var(--accent); }
+  .doc[data-lolly-anno-theme="technical"] .doc-quote { border: 1px solid color-mix(in srgb, var(--ink) 20%, var(--paper)); border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--ink) 3%, var(--paper)); padding: .6em .85em; color: var(--ink); }
+  .doc[data-lolly-anno-theme="technical"] .doc-code { background: color-mix(in srgb, var(--ink) 6%, var(--paper)); border: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper)); border-radius: 2px; }
+  .doc[data-lolly-anno-theme="technical"] .doc-pre { background: color-mix(in srgb, var(--ink) 5%, var(--paper)); border: 1px solid color-mix(in srgb, var(--ink) 22%, var(--paper)); border-left: 3px solid var(--accent); border-radius: 2px; }
+  .doc[data-lolly-anno-theme="technical"] .doc-fig img { border-radius: 2px; border: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper)); }
+  .doc[data-lolly-anno-theme="technical"] .doc-hr { border-top: 1px dashed color-mix(in srgb, var(--ink) 28%, var(--paper)); }
+  .doc[data-lolly-anno-theme="technical"] .doc-table { border: 1px solid color-mix(in srgb, var(--ink) 26%, var(--paper)); }
+  .doc[data-lolly-anno-theme="technical"] .doc-cell { border-top: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper)); border-left: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper)); font-variant-numeric: tabular-nums; }
+  .doc[data-lolly-anno-theme="technical"] .doc-cell-head { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); background: color-mix(in srgb, var(--ink) 7%, var(--paper)); text-transform: uppercase; letter-spacing: .05em; font-size: calc(var(--body-size) * .82); }
+  .doc[data-lolly-anno-theme="technical"] .doc-footer { border-top: 1px solid color-mix(in srgb, var(--ink) 24%, var(--paper)); padding-top: .45em; font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-variant-numeric: tabular-nums; }{{/if}}
 </style>
 
 <div class="doc" data-lolly-anno-font="{{font}}" data-lolly-anno-accent="{{accent}}" data-lolly-anno-theme="{{theme}}"{{#if sourceAuthor}} data-source-author="{{sourceAuthor}}"{{/if}} style="{{{docStyle}}}">

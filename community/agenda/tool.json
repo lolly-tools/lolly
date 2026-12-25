@@ -3,7 +3,7 @@
   "name": "Agenda",
   "description": "Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars.",
   "a11yLabel": "{{default headingText \"Agenda\"}} - {{sessionCount}} sessions, {{trackCount}} tracks",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "engineVersion": "^1.293.0",
   "status": "community",
   "category": "event",
@@ -31,10 +31,57 @@
         "layout": "board",
         "now": "2026-10-14T10:05"
       }
+    },
+    {
+      "label": "Editorial conference",
+      "values": {
+        "layout": "overview",
+        "style": "editorial",
+        "pageSize": "a4-portrait",
+        "motion": "editorial"
+      }
+    },
+    {
+      "label": "Summit screen",
+      "values": {
+        "layout": "departures",
+        "style": "broadcast",
+        "pageSize": "screen-landscape",
+        "motion": "broadcast"
+      }
+    },
+    {
+      "label": "Compact timetable",
+      "values": {
+        "layout": "grid",
+        "style": "signal",
+        "pageSize": "a4-landscape",
+        "compact": true,
+        "motion": "off"
+      }
+    },
+    {
+      "label": "Workshop sheet",
+      "values": {
+        "layout": "list",
+        "style": "minimal",
+        "pageSize": "a5-portrait",
+        "compact": true,
+        "motion": "off"
+      }
     }
   ],
   "render": {
+    "denseSections": [
+      "What to show",
+      "Board headings",
+      "Screen content",
+      "Presentation",
+      "Export",
+      "Event details"
+    ],
     "sectionIcons": {
+      "Look": "palette",
       "What to show": "eye",
       "Board headings": "font",
       "Presentation": "play",
@@ -569,6 +616,7 @@
       "id": "style",
       "label": "Programme style",
       "type": "select",
+      "section": "Look",
       "default": "festival",
       "options": [
         {
@@ -617,6 +665,7 @@
     {
       "id": "strictPalette",
       "label": "Use only design system colours",
+      "section": "Look",
       "help": "Keep the authored ink, paper and colour pairs. Turn off to allow blended backgrounds and tints.",
       "type": "boolean",
       "default": true
@@ -625,6 +674,7 @@
       "id": "backdrop",
       "label": "Background",
       "type": "select",
+      "section": "Look",
       "default": "paper",
       "options": [
         {
@@ -672,6 +722,7 @@
       "id": "motion",
       "label": "Motion",
       "type": "select",
+      "section": "Look",
       "default": "calm",
       "options": [
         {
