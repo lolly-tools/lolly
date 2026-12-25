@@ -15,7 +15,7 @@ test('public listings send readers to static Info and keep app links separate', 
   assert.equal(read('README.md').match(/\]\((https:[^)]+)\)/)?.[1], homepage);
   const html = read('shells/web/index.html');
   const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-  assert.ok(block);
+  assert.ok(block?.[1]);
   assert.equal(JSON.parse(block[1]).url, homepage);
   assert.ok(html.includes('rel="canonical" href="https://lolly.tools/"'));
 });
