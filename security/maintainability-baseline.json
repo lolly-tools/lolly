@@ -42,10 +42,10 @@
       "typeEscapes": 13
     },
     "shells/web/src/lib/drop-router.ts": {
-      "lines": 1601,
+      "lines": 1603,
       "largestFunctionLines": 185,
       "importFanIn": 26,
-      "importFanOut": 44,
+      "importFanOut": 45,
       "typeEscapes": 16
     },
     "shells/web/src/lib/lofi-voices.ts": {
@@ -63,17 +63,17 @@
       "typeEscapes": 0
     },
     "shells/web/src/main.ts": {
-      "lines": 1551,
+      "lines": 1563,
       "largestFunctionLines": 965,
       "importFanIn": 0,
-      "importFanOut": 149,
+      "importFanOut": 151,
       "typeEscapes": 40
     },
     "shells/web/src/views/color-lab.ts": {
-      "lines": 2101,
+      "lines": 2094,
       "largestFunctionLines": 2568,
       "importFanIn": 1,
-      "importFanOut": 24,
+      "importFanOut": 25,
       "typeEscapes": 0
     },
     "shells/web/src/views/deck-editor.ts": {

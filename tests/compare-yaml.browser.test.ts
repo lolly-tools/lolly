@@ -189,7 +189,7 @@ test('catalog YAML fallback reuses captured current and pinned bytes after provi
     assert.deepEqual(await page.evaluate(() => window.__yamlProvider!.gets), [{ id: 'before', version: undefined }, { id: 'after', version: 'captured-pin' }]);
     assert.deepEqual(await page.evaluate(() => window.__yamlProvider!.reads), ['before', 'after']);
     assert.doesNotMatch(await report(dialog, page), /PRIVATE_YAML_|CONFIDENTIAL_YAML_|captured-current|captured-pin/);
-    await mode.getByRole('button', { name: 'YAML', exact: true }).click(); await refused(dialog);
+    await mode.selectOption('yaml'); await refused(dialog);
     assert.deepEqual(await page.evaluate(() => window.__yamlProvider!.reads), ['before', 'after']);
     await mode.selectOption('text'); await dialog.locator('.compare-change').first().waitFor(); const again = await lastWorker(page);
     assert.equal(again.beforeHash, fallback.beforeHash); assert.equal(again.afterHash, fallback.afterHash);
@@ -222,7 +222,7 @@ test('unknown-format history reveals YAML controls only after verifying the sele
     assert.equal(text.result?.mode, 'text'); assert.equal(text.result?.completeness, 'complete'); assert.deepEqual(text.result!.limitations, []);
     assert.equal(text.beforeHash, yaml.beforeHash); assert.equal(text.afterHash, yaml.afterHash);
     assert.doesNotMatch(await report(dialog, page), /PRIVATE_YAML_|CONFIDENTIAL_YAML_|saved-copy|selected-original/);
-    await mode.getByRole('button', { name: 'YAML', exact: true }).click(); await refused(dialog); const again = await lastWorker(page);
+    await mode.selectOption('yaml'); await refused(dialog); const again = await lastWorker(page);
     assert.equal(again.beforeHash, yaml.beforeHash); assert.equal(again.afterHash, yaml.afterHash);
     await mode.selectOption('text'); await dialog.locator('.compare-change').first().waitFor(); const final = await lastWorker(page);
     assert.equal(final.beforeHash, yaml.beforeHash); assert.equal(final.afterHash, yaml.afterHash);

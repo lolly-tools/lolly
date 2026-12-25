@@ -116,7 +116,7 @@ import { mountColorField, swatchInk, surfaceUnder } from '../components/color-fi
 import { attachScrub } from '../lib/scrub.ts';
 import type { MountColorFieldOpts } from '../components/color-field.ts';
 import { backPillHtml, mountBackPill } from '../components/back-pill.ts';
-import { helpTip, wireHelpTips, unwireHelpTips } from '../components/help-tip.ts';
+import { paintLabShell, labHeadingTip } from './color-lab-tips.ts';
 import { GAMUT_BLURB, GAMUT_TITLE, PLANE_TITLE, PLANE_WHY } from '../lib/colour-words.ts';
 import { collectDevice, renderDeviceCards, wireDeviceLive } from '../lib/device-info.ts';
 import type { ClientGroup, ClientGroupKey } from '../lib/device-info.ts';
@@ -490,9 +490,7 @@ export async function mountColorLab(view: HTMLElement, host: ColorLabHost, param
 
   const cleanups: Array<() => void> = [];
 
-  view.innerHTML = shellHtml();
-  wireHelpTips(view);
-  cleanups.push(() => unwireHelpTips(view));
+  paintLabShell(view, shellHtml(), cleanups);
   mountBackPill(view);
   mountHomeFab(view);
 
@@ -3080,11 +3078,6 @@ function contrastCardShell(key: string, label: string, pickable = false): string
  * Nothing here reaches the typed inputs' bounds either - those are scaled to
  * CONTROL_LIMIT, because a comparison target must not change what is editable.
  */
-function labHeadingTip(text: string): string {
-  const tip = helpTip(text);
-  return `<span class="help-tip-host lab-heading-tip">${tip.button}${tip.pop}</span>`;
-}
-
 function shellHtml(): string {
   const seg = (): string =>
     `<div class="view-seg lab-seg lab-limit" role="group" aria-label="${escape(t('See it against'))}" data-lab-limit></div>`;
