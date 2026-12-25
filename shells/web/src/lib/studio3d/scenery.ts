@@ -42,10 +42,11 @@ export class StudioScenery {
     );
     this.sun = light;
     light.position.set(-24, day ? 59 : 23, -36);
-    if (natural) {
+    if (natural || s.landscape === 'city') {
       light.position.copy(this.air.sun).multiplyScalar(58);
       light.shadow.radius = 2.1;
-      light.intensity = blue ? 1.6 : day ? 3.95 : 6.3;
+      light.intensity =
+        s.landscape === 'city' && !blue ? (day ? 3.15 : 3.8) : blue ? 1.6 : day ? 3.95 : 6.3;
     }
     this.scene.add(light);
     light.castShadow = true;
@@ -90,7 +91,10 @@ export class StudioScenery {
     const y = {
       beach: 2.05,
       ocean: 2.8,
-      city: 3.2,
+      city: 6.6,
+      noosa: 2.23,
+      river: 2.06,
+      everglades: 1.04,
       country: 9.1,
       road: 3.03,
       jungle: 2.45,
@@ -98,7 +102,10 @@ export class StudioScenery {
     const pitch = {
       beach: 3,
       ocean: 9,
-      city: -4,
+      city: 1.25,
+      noosa: 4,
+      river: 3,
+      everglades: 0,
       country: 12,
       road: 4,
       jungle: 0,
@@ -125,7 +132,9 @@ export class StudioScenery {
     const fogColor = horizon.clone().lerp(new THREE.Color(0x729dc0), 0.58);
     this.scene.fog = new THREE.FogExp2(
       fogColor,
-      (kind === 'jungle' ? 0.014 : 0.004) + s.haze * 0.021
+      kind === 'city'
+        ? 0.0013 + s.haze * 0.012
+        : (kind === 'jungle' ? 0.014 : kind === 'everglades' ? 0.008 : 0.004) + s.haze * 0.021
     );
     if (water.parent) {
       // One bounded planar reflection per frame. Reproject the same world

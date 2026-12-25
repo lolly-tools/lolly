@@ -167,6 +167,26 @@
     "default": "beach",
     "options": [
       {
+        "value": "city",
+        "label": "Brisbane River",
+        "glyph": "M2 15H22M2 14L6 7L12 13L18 7L22 14M6 19V7M18 19V7M2 21Q5 19 8 21T14 21T20 21"
+      },
+      {
+        "value": "noosa",
+        "label": "Noosa Heads",
+        "glyph": "M2 14Q7 12 12 14Q17 16 22 14M2 18Q8 16 13 18T22 18M9 13L14 9L18 8L22 4M4 8A2 2 0 1 0 8 8A2 2 0 1 0 4 8"
+      },
+      {
+        "value": "river",
+        "label": "Noosa River",
+        "glyph": "M4 15H20L17 19H7ZM12 3V13H4ZM15 6V13H20ZM3 22H21"
+      },
+      {
+        "value": "everglades",
+        "label": "Noosa Everglades",
+        "glyph": "M7 15V8M5 11C1 10 3 5 5 5C6 1 11 3 10 7Q13 12 7 11M17 15V6M14 11L17 3L21 11ZM2 15H22M4 18H11M14 18H19M7 21H17"
+      },
+      {
         "value": "beach",
         "label": "Island beach",
         "glyph": "M2 20Q10 15 22 20M12 17Q15 11 11 6M5 10Q6 4 11 6Q16 1 20 7Q15 5 11 6Q17 6 18 12M11 6Q10 2 6 3"
@@ -180,11 +200,6 @@
         "value": "jungle",
         "label": "Rainforest river",
         "glyph": "M4 20L17 7M6 18C-2 5 15 4 21 3C21 10 19 23 6 18M10 14V9M13 11H17"
-      },
-      {
-        "value": "city",
-        "label": "Harbour city",
-        "glyph": "M2 21H22M4 21V10H9V21M9 10V5L16 3V21M16 12H20V21M12 8H13M12 12H13M12 16H13"
       },
       {
         "value": "road",
@@ -207,16 +222,16 @@
     "label": "Light",
     "section": "Start",
     "type": "select",
-    "default": "gold",
+    "default": "day",
     "display": "segmented",
     "options": [
       {
-        "value": "gold",
-        "label": "Gold"
-      },
-      {
         "value": "day",
         "label": "Day"
+      },
+      {
+        "value": "gold",
+        "label": "Gold"
       },
       {
         "value": "blue",
@@ -257,7 +272,7 @@
     "label": "Shadows",
     "section": "Start",
     "type": "color",
-    "default": "#112947",
+    "default": "{color.semantic.primary}",
     "showIf": {
       "source": "scenery",
       "shading": "duotone"
@@ -268,7 +283,7 @@
     "label": "Highlights",
     "section": "Start",
     "type": "color",
-    "default": "#ffdd9c",
+    "default": "{color.semantic.secondary}",
     "showIf": {
       "source": "scenery",
       "shading": "duotone"

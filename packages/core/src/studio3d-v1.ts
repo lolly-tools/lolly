@@ -148,7 +148,7 @@ export interface StudioSceneV1 {
   scenery?: {
     shading: 'natural' | 'illustrated' | 'duotone';
     inks?: [string, string];
-    landscape: 'ocean' | 'beach' | 'country' | 'city' | 'road' | 'jungle';
+    landscape: 'ocean' | 'beach' | 'country' | 'city' | 'road' | 'jungle' | 'noosa' | 'river' | 'everglades';
     light: 'day' | 'gold' | 'blue';
     seed: number;
     haze: number;

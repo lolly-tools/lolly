@@ -125,7 +125,7 @@ test('invalid scenery input cannot raise geometry limits or trigger asset loadin
     seed: 999,
     shading: 'natural',
     landscape: 'beach',
-    light: 'gold',
+    light: 'day',
     move: 'still',
     travel: 0,
     haze: 1,
@@ -158,4 +158,16 @@ test('a fresh landscape uses no assets and restored file URLs stay out of the re
   assert.doesNotMatch(runtime.getHydrated(), /private-model|sample\/model|sample\/vector/);
   assert.match(runtime.getHydrated(), /scenery/);
   runtime.destroy();
+});
+
+test('Queensland views start in daylight and share a stable landscape id through URLs', async () => {
+  for (const landscape of ['city', 'noosa', 'river', 'everglades']) {
+    const runtime = await createRuntime(tool, baseHost(), { source: 'scenery', landscape });
+    const { values } = parseUrlState(serializeUrlState(runtime.getModel()), tool.manifest);
+    const view = buildStudioScene({ version: 1, values });
+    assert.equal(view.scenery?.light, 'day');
+    assert.equal(view.scenery?.landscape, landscape);
+    assert.match(runtime.getHydrated(), new RegExp(landscape));
+    runtime.destroy();
+  }
 });

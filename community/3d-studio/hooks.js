@@ -202,6 +202,9 @@ async function compute(model, changedId) {
         : 0,
     };
   }
+  // Object renders have no outdoor palette, daylight or camera.
+  for (const key of ['landscape', 'daylight', 'shading', 'shadeDark', 'shadeLight',
+    'worldSeed', 'mist', 'relief', 'sceneryCamera', 'journey', 'travel']) delete values[key];
   const flag = (value) => value === true || value === 'true' || value === 1;
   // Collection items and arrangement objects both carry an asset per row plus booleans
   // that URL mode may deliver as strings; normalize once and write back only on change.

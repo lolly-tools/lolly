@@ -3,86 +3,25 @@ import * as THREE from 'three';
 import type { StudioSceneV1 } from '../../../../../packages/core/src/studio3d-v1.ts';
 
 import { groundCover, terrainMaterial } from './scenery-surface.ts';
+import { Batch, v } from './scenery-batch.ts';
+import { brisbane, brisbaneHeight, facade } from './scenery-brisbane.ts';
+import { noosa, noosaHeight } from './scenery-noosa.ts';
 import { foliage } from './scenery-foliage.ts';
 type Settings = NonNullable<StudioSceneV1['scenery']>;
 const { sin, cos, abs, exp, max, PI } = Math;
-const tau = PI * 2;
 const saturate = (x: number) => Math.max(0, Math.min(1, x));
 const smooth = (x: number) => {
   const t = saturate(x);
   return t * t * (3 - 2 * t);
 };
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-
-// Batch small details as coloured triangles. No object, texture or draw call
-// per leaf or building. The fixed loop counts bound the work at every seed.
-class Batch {
-  positions: number[] = [];
-  colors: number[] = [];
-  indices: number[] = [];
-  tint = new THREE.Color();
-  vertex(x: number, y: number, z: number, color: number, gain = 1) {
-    const c = this.tint.setHex(color);
-    this.positions.push(x, y, z);
-    this.colors.push(c.r * gain, c.g * gain, c.b * gain);
-    return this.positions.length / 3 - 1;
-  }
-  face(points: THREE.Vector3[], color: number, gain = 1) {
-    const first = this.positions.length / 3;
-    for (const a of points) this.vertex(a.x, a.y, a.z, color, gain);
-    for (let j = 2; j < points.length; j++) this.indices.push(first, first + j - 1, first + j);
-  }
-  // Tapered tubes angled in any direction, for trunks, stems and rails.
-  stem(a: THREE.Vector3, b: THREE.Vector3, r: number, s: number, c: number, sides = 5) {
-    const axis = b.clone().sub(a).normalize();
-    const across = v(0, 0, 1).cross(axis).normalize();
-    const along = axis.clone().cross(across);
-    const first = this.positions.length / 3;
-    for (let i = 0; i < sides; i++) {
-      const angle = (i * tau) / sides,
-        off = across.clone().multiplyScalar(cos(angle)).addScaledVector(along, sin(angle));
-      for (const [p, w] of [
-        [a, r],
-        [b, s],
-      ] as const)
-        this.vertex(p.x + off.x * w, p.y + off.y * w, p.z + off.z * w, c);
-      const j = first + 2 * i,
-        k = first + 2 * ((i + 1) % sides);
-      this.indices.push(j, k, j + 1, k, k + 1, j + 1);
-    }
-  }
-  box(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
-    const corners = (level: number) => [
-      v(x - w, level, z + d),
-      v(x + w, level, z + d),
-      v(x + w, level, z - d),
-      v(x - w, level, z - d),
-    ];
-    const bottom = corners(y),
-      top = corners(y + h);
-    this.face(top, c);
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4;
-      this.face([bottom[i]!, bottom[j]!, top[j]!, top[i]!], c);
-    }
-  }
-  mesh(material: THREE.Material) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
-    g.setIndex(this.indices);
-    g.computeVertexNormals();
-    return new THREE.Mesh(g, material);
-  }
-}
-
 export function buildLand(scene: THREE.Scene, settings: Settings) {
   const { landscape: kind, seed, relief } = settings;
   const beach = kind === 'beach',
     ocean = kind === 'ocean',
     jungle = kind === 'jungle',
     city = kind === 'city',
+    coastal = kind === 'noosa' || kind === 'river' || kind === 'everglades',
     road = kind === 'road';
   let state = seed;
   function random() {
@@ -128,7 +67,8 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
           1.8
       );
     }
-    if (city) return range < 69 ? -2 : peaks * 0.62 - 4;
+    if (city) return brisbaneHeight(x, d, r, peaks);
+    if (coastal) return noosaHeight(kind, x, d, r, relief);
     if (jungle) {
       const bank = abs(x - river(d)) - 3.3;
       return bank * 0.32 + smooth(bank / 11) * r * 5 + peaks * 0.75 + (r - 0.5) * 1.3;
@@ -150,13 +90,13 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
   }
   const cover = groundCover();
   const natural = settings.shading !== 'illustrated';
-  const trees = city ? null : foliage(road, cover.add, natural);
+  const trees = foliage(road, cover.add, natural);
   const land = new Batch(),
     plants = new Batch(),
     lights = new Batch(),
     buildings = new Batch();
   // Denser near the lens, with the same mesh at preview and export sizes.
-  const N = beach || ocean ? 266 : 214,
+  const N = beach || ocean || kind === 'noosa' ? 266 : city ? 154 : 214,
     coord = (i: number) => {
       const p = (2 * i) / N - 1;
       return p * 25 + p ** 3 * 145;
@@ -169,7 +109,9 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       const high = smooth((Math.hypot(x, d) - 40) / 35);
       let paint = 0x467345,
         brightness = 0.67 + 0.54 * noise(x * 0.7, d * 0.7);
-      if (high > 0.5 || ocean || city) paint = h > 17 ? 0x777d86 : 0x325c62;
+      if (city) paint = h > 4 ? 0x405a55 : h < 0.42 ? 0x776854 : 0x667b46;
+      else if (coastal) paint = kind === 'everglades' ? 0x594731 : h < 0.67 ? 0xf5dcb0 : 0x536537;
+      else if (high > 0.5 || ocean) paint = h > 17 ? 0x777d86 : 0x325c62;
       else if (beach) paint = h < 0.105 ? 0xbfa26f : h < 1.12 ? 0xffdc9d : 0x55753b;
       else if (jungle) paint = h < 0.28 ? 0x544331 : 0x2d5221;
       else if (road) paint = h > 6 ? 0x616555 : 0x84903e;
@@ -239,7 +181,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
     }
     for (let i = 0; i < 48; i++) {
       const d = random() * 47 - 12;
-      trees?.add(
+      trees.add(
         coast(d) + 6 + random() * 4,
         height(coast(d) + 6, d) - 0.38,
         -d,
@@ -260,14 +202,14 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       );
     }
   }
-  for (let i = 0; i < (jungle ? 1550 : road ? 940 : 580); i++) {
+  for (let i = 0; i < (coastal || city ? 0 : jungle ? 1550 : road ? 940 : 580); i++) {
     const d = random() * 68 - 10,
       x = (random() - 0.5) * 84,
       y = height(x, d),
       gap = abs(x - bend(d));
-    if (city || y < 0.3) continue;
+    if (y < 0.3) continue;
     if (beach || ocean) {
-      if (y > 1.5 && d > 14) trees?.add(x, y - 0.66, -d, 1.65, 1.6, 0x427341);
+      if (y > 1.5 && d > 14) trees.add(x, y - 0.66, -d, 1.65, 1.6, 0x427341);
       continue;
     }
     if (road && gap < 3.97) continue;
@@ -287,11 +229,11 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       0x503629
     );
     if (road) {
-      trees?.add(x, y + size * 0.03, -d, size * 0.67, size * 1.18, green);
+      trees.add(x, y + size * 0.03, -d, size * 0.67, size * 1.18, green);
     } else {
-      trees?.add(x, y + size * 0.22, -d, size * 1.16, size, green);
+      trees.add(x, y + size * 0.22, -d, size * 1.16, size, green);
       if (jungle)
-        trees?.add(
+        trees.add(
           x + 0.28 * size,
           y + 0.11 * size,
           -d,
@@ -309,7 +251,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
         y = height(x, d);
       if (y < 0.72 || (beach && x > coast(d) && d < 27)) continue;
       const size = 0.58 + random() * 1.41;
-      trees?.add(x, y - size * 0.47, -d, size * 1.45, size, i % 2 ? 0x4e793a : 0x637631);
+      trees.add(x, y - size * 0.47, -d, size * 1.45, size, i % 2 ? 0x4e793a : 0x637631);
     }
   }
   if (kind === 'country') {
@@ -317,7 +259,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       const d = i * 1.25 - 5,
         x = sin(d * 0.15) * 5 - d * 0.23;
       const h = 1.6 + random() * 1.4;
-      trees?.add(x, height(x, d) - 0.15, -d, 1.1, h, 0x27563d);
+      trees.add(x, height(x, d) - 0.15, -d, 1.1, h, 0x27563d);
     }
     for (const [x, d] of [
       [7, 14],
@@ -373,7 +315,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       }
     }
   }
-  if (!city && !ocean) {
+  if (!city && !coastal && !ocean) {
     // Fine blades on the near banks, coarser scrub where they recede.
     for (let i = 0; i < 3000; i++) {
       const d = random() * 35 - 10;
@@ -405,44 +347,8 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       }
     }
   }
-  if (city) {
-    plants.box(0, -2, -30, 95, 2.65, 5, 0x273040);
-    for (let i = 0; i < 185; i++) {
-      const row = Math.floor(i / 37),
-        x = ((i % 37) - 18) * 4.1,
-        z = -28 - row * 4.7;
-      const h =
-        (1.1 + random() ** 2 * (row ? 13 : 6) + exp(-(((x - 9) / 8) ** 2)) * random() * 15) *
-        relief;
-      const c = [0x6d8293, 0x273946, 0x8493ac, 0x455463][i % 4]!;
-      buildings.box(x, 0, z, 1.16 + random() * 0.7, h, 1.92, c);
-      buildings.box(x, h, z, 0.89, 0.42, 1.45, 0x26313e);
-      if (i % 8 === 0) {
-        buildings.box(x, h + 0.3, z, 0.72, 1.61, 1.19, c);
-        plants.stem(v(x, h + 1.8, z), v(x, h + 4.6, z), 0.119, 0.012, 0x324756);
-        lights.box(x, h + 4.6, z, 0.041, 0.048, 0.041, 0xff6521);
-      }
-      if (i % 5 === 0) plants.stem(v(x, h, z), v(x, h + 1.8, z), 0.032, 0.015, 0x1e3038);
-    }
-    // A suspended crossing in front of the waterfront.
-    plants.box(0, 1.85, -15, 60, 0.26, 0.91, 0x463431);
-    for (const x of [-14, 13]) {
-      for (const z of [-14.3, -15.7]) plants.box(x, -1, z, 0.23, 10, 0.2, 0x8e4c36);
-      plants.box(x, 7.8, -15, 0.26, 0.4, 0.9, 0x85422a);
-    }
-    for (let i = 0; i < 99; i++) {
-      const x = i * 0.64 - 32;
-      const cable = (u: number) =>
-        v(u, 2.74 + 6 * (abs(((u + 41) % 27) - 13.5) / 13.5) ** 2, -14.3);
-      plants.stem(cable(x), cable(x + 0.64), 0.05, 0.05, 0x60352c);
-      plants.stem(v(x, 2, -14.3), cable(x), 0.014, 0.014, 0x302833);
-      lights.box(x, 2.18, -14.08, 0.07, 0.04, 0.05, 0xffb051);
-      if (i % 3 === 0) {
-        plants.stem(v(x, 2, -14.2), v(x, 2.8, -14.2), 0.019, 0.016, 0x524339);
-        lights.box(x, 2.8, -14.18, 0.12, 0.045, 0.07, 0xffdb92);
-      }
-    }
-  }
+  if (city) brisbane(settings, plants, buildings, lights, trees, height, random);
+  if (coastal) noosa(settings, plants, trees, height, random);
 
   const mat = new THREE.MeshLambertMaterial({
     vertexColors: true,
@@ -489,38 +395,12 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
   const ground = land.mesh(natural ? terrainMaterial(kind, cover.shade, table) : mat);
   const surfaces = [ground];
   if (natural && !plants.indices.length) mat.dispose();
-  if (trees) surfaces.push(trees.mesh());
+  surfaces.push(trees.mesh());
   if (plants.indices.length) surfaces.push(plants.mesh(mat));
   if (city) {
-    const glass = mat.clone();
-    glass.onBeforeCompile = (shader) => {
-      shader.vertexShader =
-        'varying vec3 pos;\n' +
-        shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\n pos=position;'
-        );
-      shader.fragmentShader =
-        'varying vec3 pos;\n' +
-        shader.fragmentShader.replace(
-          '#include <emissivemap_fragment>',
-          `
-        #include <emissivemap_fragment>
-        vec2 coord=vec2((pos.x+pos.z)*4.1,pos.y*3.);
-        vec2 edge=abs(fract(coord)-.5);
-        vec2 windowMask=1.-smoothstep(vec2(.21,.1),vec2(.32,.21)+min(fwidth(coord),vec2(.18)),edge);
-        float pane=windowMask.x*windowMask.y;
-        float lit=fract(sin(dot(floor(coord),vec2(.673,91.27)))*342.7);
-        diffuseColor.rgb*=.57+.65*pane;
-        totalEmissiveRadiance+=vec3(.044,.078,.14)*smoothstep(0.,16.,pos.y)*(.8+.2*sin(pos.x*9.));
-        totalEmissiveRadiance+=pane*step(${settings.light === 'day' ? '.985' : '.79'},lit)*vec3(1.6,.83,.26);
-      `
-        );
-    };
-    surfaces.push(
-      buildings.mesh(glass),
-      lights.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }))
-    );
+    surfaces.push(buildings.mesh(facade(settings.light)));
+    if (lights.indices.length)
+      surfaces.push(lights.mesh(new THREE.MeshBasicMaterial({ vertexColors: true })));
   }
   for (const mesh of surfaces) {
     mesh.receiveShadow = true;

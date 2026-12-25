@@ -32,7 +32,7 @@ document rather than a handful of fields: **chart** (`chart.md`), **design**
 | ID | Name | Category | Formats | Requires | Capabilities | Purpose |
 |---|---|---|---|---|---|---|
 | `3d` | 3D | designer | png, jpg, webp, webm, mp4, gif, avif, tiff, apng, webp-anim | - | - | Load a 3D model into a lit scene, orbit and pose the camera, and render a still or a turntable animation. |
-| `3d-studio` | 3D Studio | designer | png, jpg, webp, avif, tiff, webm, mp4, gif, apng, webp-anim | - | - | Turn SVG artwork and 3D models into images, alone or together in one scene. |
+| `3d-studio` | 3D Studio | designer | png, jpg, webp, avif, tiff, webm, mp4, gif, apng, webp-anim | - | - | Build a landscape or stage SVG artwork, type and 3D models. |
 | `agenda` | Agenda | event | pdf, pdf-cmyk, svg, penpot, png, jpg, webp, ics, html, mp4, webm, pptx, zip | - | - | Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars. |
 | `asset-export` | Asset Export | everyone | svg, penpot, png, jpg, webp, pdf, pdf-cmyk, cmyk-tiff, ico, zip, avif, tiff, eps, dxf, emf | - | - | Render any catalog asset - or a Lolly tool link - out to any format and size. |
 | `audiogram` | Audiogram | everyone | png, webm, mp4, gif, webp-anim, html, wav, mp3, m4a, opus, srt, vtt, apng | - | - | Turn a voice clip or song into a video in your design system's colours that moves with the sound. |

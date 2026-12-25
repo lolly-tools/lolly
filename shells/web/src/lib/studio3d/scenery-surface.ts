@@ -73,7 +73,7 @@ export function terrainMaterial(kind: string, shade: Uint8Array, table: Float32A
       base*=vec3(.62,.61,.52)+roughness*.72;
       base*=max(.24,.28+.68*grain+.53*dust+.38*grit);
       ${
-        kind === 'beach' || kind === 'ocean'
+        kind === 'beach' || kind === 'noosa' || kind === 'ocean'
           ? `
       float rockiness=smoothstep(.6,2.1,ground.y);
       vec3 basalt=mix(vec3(.052,.043,.036),vec3(.26,.25,.21),roughness);

@@ -13,7 +13,7 @@ test(
     t.after(() => harness.close());
     const page = await harness.open();
     const scenes = new Set<string>();
-    for (const landscape of ['ocean', 'jungle', 'beach', 'country', 'city', 'road']) {
+    for (const landscape of ['ocean', 'jungle', 'beach', 'country', 'city', 'road', 'noosa', 'river', 'everglades']) {
       const frame = await harness.render(page, {
         source: 'scenery',
         landscape,
@@ -27,7 +27,7 @@ test(
       assert.ok(new Set(frame.pixels).size > 80);
       scenes.add(frame.png);
     }
-    assert.equal(scenes.size, 6);
+    assert.equal(scenes.size, 9);
     const beach = {
       source: 'scenery',
       landscape: 'beach',

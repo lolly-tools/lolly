@@ -78,7 +78,7 @@ const waterShader =
 uniform sampler2D reflected;
 uniform mat4 mirror;
 uniform vec3 deep;
-uniform float swell, beach;
+uniform float swell, beach, mirrorWeight;
 float wave(vec2 p,float farFade){
   vec2 offset=vec2(cos(phase),sin(phase));
   float mainWave=sin(dot(p,vec2(.63,1.9))+noise2(p*.72)*3.+phase);
@@ -111,6 +111,10 @@ void main(){
   vec3 base=deep*(.68+.33*h+.32*farFade);
   float shine=max(0.,dot(sun,reflect(-eye,n)));
   float coast=1.+sin(-p.y*.17)*2.8-p.y*.13-p.x;
+  #ifdef NOOSA
+  float depth=-p.y;
+  coast=-.26-.2*depth-.0047*depth*depth+.54*sin(depth*.23)-p.x;
+  #endif
   float curl=coast+.25*h+.25*sin(phase);
   float froth=(1.-smoothstep(0.,.48,abs(curl-.42)))*smoothstep(.23,.68,noise2(p*9.)+.25);
   froth+=.65*(1.-smoothstep(0.,.18,abs(curl-1.85)))*smoothstep(.46,.71,noise2(p*3.));
@@ -133,6 +137,15 @@ void main(){
   froth=(1.-smoothstep(.045,.67,abs(wash-.44)))*smoothstep(.28,.62,lace);
   froth+=.69*(1.-smoothstep(.0,.35,abs(wash-2.14)))*smoothstep(.46,.63,lace+.23*bed);
   #endif
+  col=mix(col,image,mirrorWeight);
+  #ifdef BRISBANE
+  // Intersect the ray to the sun with the bridge deck. The water shader
+  // is independent of Three's shadow map and needs this shadow explicitly.
+  vec2 above=p+sun.xz*(3.25/sun.y);
+  float beam=abs(above.y+15.8+.56*above.x);
+  float cover=(1.-smoothstep(.66,1.02,beam))*(1.-smoothstep(20.8,21.,abs(above.x)));
+  col*=1.-.38*cover;
+  #endif
   col=mix(col,horizon,smoothstep(35.,215.,d)*.79);
   col=mix(col,vec3(1.4,1.58,1.55),clamp(froth*beach,0.,1.)*.9);
   gl_FragColor=vec4(col,1.);
@@ -147,8 +160,14 @@ export function atmosphere(
   const day = light === 'day',
     blue = light === 'blue',
     jungle = kind === 'jungle';
-  const sun = new THREE.Vector3(-0.29, day ? 0.49 : blue ? 0.17 : 0.112, -1).normalize();
-  const horizon = new THREE.Color(blue ? 0xb481a7 : day ? 0x91d6ed : 0xffaf70);
+  const city = kind === 'city',
+    still = kind === 'everglades',
+    river = kind === 'river';
+  const sun =
+    city && !blue
+      ? new THREE.Vector3(day ? -0.81 : 1, day ? 0.98 : 0.38, day ? 0.57 : 0.32).normalize()
+      : new THREE.Vector3(-0.29, day ? 0.49 : blue ? 0.17 : 0.112, -1).normalize();
+  const horizon = new THREE.Color(blue ? 0xb481a7 : day ? 0x91d6ed : city ? 0xffcc94 : 0xffaf70);
   const shared = {
     horizon: { value: horizon },
     sun: { value: sun },
@@ -194,10 +213,38 @@ export function atmosphere(
         ...shared,
         mirror: { value: mirror },
         reflected: { value: reflection.texture },
-        swell: { value: kind === 'ocean' ? 0.073 : jungle ? 0.018 : 0.036 },
-        beach: { value: kind === 'beach' ? 1 : 0 },
+        swell: {
+          value:
+            kind === 'ocean'
+              ? 0.073
+              : still
+                ? 0.0028
+                : city
+                  ? 0.024
+                  : river
+                    ? 0.012
+                    : jungle
+                      ? 0.018
+                      : 0.036,
+        },
+        beach: { value: kind === 'beach' || kind === 'noosa' ? 1 : 0 },
+        mirrorWeight: { value: still ? 0.79 : city ? 0.085 : river ? 0.14 : 0 },
         deep: {
-          value: new THREE.Color(jungle ? 0x12574e : kind === 'city' ? 0x153555 : 0x006b86),
+          value: new THREE.Color(
+            still
+              ? 0x361d0c
+              : river
+                ? 0x108c93
+                : jungle
+                  ? 0x12574e
+                  : city
+                    ? blue
+                      ? 0x153555
+                      : 0x537672
+                    : kind === 'noosa'
+                      ? 0x008997
+                      : 0x006b86
+          ),
         },
       },
       vertexShader: ocean
@@ -209,7 +256,11 @@ export function atmosphere(
       gl_Position=`
           )
         : vertex,
-      defines: natural ? { NATURAL: 1 } : {},
+      defines: {
+        ...(natural ? { NATURAL: 1 } : {}),
+        ...(kind === 'noosa' ? { NOOSA: 1 } : {}),
+        ...(city && !blue ? { BRISBANE: 1 } : {}),
+      },
       fragmentShader: waterShader,
     })
   );

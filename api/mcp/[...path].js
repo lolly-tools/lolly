@@ -152222,12 +152222,12 @@ function buildStudioScene(input) {
   if (wrapper.version !== 1) throw new Error("This studio recipe version is not supported.");
   const values = studioActiveValues(record40(wrapper.values));
   const scenery = values.source === "scenery" ? {
-    landscape: choice2(values.landscape, ["ocean", "beach", "country", "city", "road", "jungle"], "beach"),
+    landscape: choice2(values.landscape, ["ocean", "beach", "country", "city", "road", "jungle", "noosa", "river", "everglades"], "beach"),
     shading: choice2(values.shading, ["natural", "illustrated", "duotone"], "natural"),
     ...values.shading === "duotone" ? {
       inks: [color2(values.shadeDark, "#112947"), color2(values.shadeLight, "#ffdd9c")]
     } : {},
-    light: choice2(values.daylight, ["day", "gold", "blue"], "gold"),
+    light: choice2(values.daylight, ["day", "gold", "blue"], "day"),
     seed: Math.round(number7(values.worldSeed, 17, 1, 999)),
     haze: number7(values.mist, 35, 0, 100) / 100,
     relief: number7(values.relief, 100, 50, 170) / 100,
