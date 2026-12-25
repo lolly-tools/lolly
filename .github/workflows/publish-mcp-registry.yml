@@ -30,7 +30,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          sparse-checkout: services/mcp
+          sparse-checkout: |
+            services/mcp
+            scripts/ci
       - name: Match the listing to the live server
         env:
           VERSION: ${{ inputs.version }}
@@ -52,14 +54,20 @@ jobs:
               .version == $listing[0].version and .title == $listing[0].title and
               .websiteUrl == $listing[0].websiteUrl and (.icons | length > 0)
             '
-      - name: Validate and publish using the repository identity
+      - name: Fetch the pinned registry publisher
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/mcp-publisher.tar.gz"
-          curl -fsSL --retry 3 --max-time 120 -o "$archive" \
-            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.41/mcp-publisher_linux_amd64.tar.gz
+          scripts/ci/fetch-release-asset.sh modelcontextprotocol/registry v1.8.41 \
+            mcp-publisher_linux_amd64.tar.gz "$archive"
           echo "19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821  $archive" | sha256sum --check
           tar -xzf "$archive" -C "$RUNNER_TEMP" mcp-publisher
+      - name: Validate and publish using the repository identity
+        run: |
+          set -euo pipefail
           "$RUNNER_TEMP/mcp-publisher" validate server.json
           "$RUNNER_TEMP/mcp-publisher" login github-oidc
           "$RUNNER_TEMP/mcp-publisher" publish --skip-existing server.json
