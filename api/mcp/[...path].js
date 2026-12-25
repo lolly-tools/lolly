@@ -7608,6 +7608,20 @@ function rampLightnesses(primaryL, n8) {
   }
   return Ls;
 }
+function rampLeadStep(primaryL, n8) {
+  if (n8 < 3 || inAnchorBand(primaryL)) return Math.round((n8 - 1) / 2) + 1;
+  const Ls = rampLightnesses(primaryL, n8);
+  let best = 0;
+  for (let i = 1; i < n8; i++) {
+    if (Math.abs(Ls[i] - primaryL) < Math.abs(Ls[best] - primaryL)) best = i;
+  }
+  return best + 1;
+}
+function leadRampLightnesses(primaryL, n8) {
+  const Ls = rampLightnesses(primaryL, n8);
+  if (n8 >= 3) Ls[rampLeadStep(primaryL, n8) - 1] = primaryL;
+  return Ls;
+}
 function chromaBell(L, peak) {
   const lo = 0.02;
   const hi = 1;
@@ -7661,10 +7675,30 @@ function pickOnPrimary(primaryHex, primaryRamp2, floor) {
   }
   return null;
 }
-function anchorPair(pRamp, anchor, tie, floor) {
-  for (const s of stepsByDistance(anchor, tie, pRamp.length)) {
+function oklabDistance(a, b) {
+  const rad = Math.PI / 180;
+  return Math.hypot(
+    a.l - b.l,
+    a.c * Math.cos(a.h * rad) - b.c * Math.cos(b.h * rad),
+    a.c * Math.sin(a.h * rad) - b.c * Math.sin(b.h * rad)
+  );
+}
+function leadPair(p, pRamp, surface, dark, F) {
+  const N2 = pRamp.length;
+  const lead = rampLeadStep(p.l, N2);
+  const surfaceHex = emitHex(surface);
+  const contrast3 = (v) => contrastRatio(emitHex(v), surfaceHex);
+  let start = lead;
+  if (dark && contrast3(p) < LEAD_ON_DARK) {
+    while (start < N2 && contrast3(pRamp[start - 1]) < F.muted) start++;
+  } else if (leadVanishes(p, surface)) {
+    start = Math.round(0.5 * (N2 - 1)) + 1;
+    while (start > 1 && contrast3(pRamp[start - 1]) < F.muted) start--;
+  }
+  for (const s of stepsByDistance(start, dark ? 1 : -1, N2)) {
     const v = pRamp[s - 1];
-    const on5 = pickOnPrimary(emitHex(v), pRamp, floor);
+    if (s !== lead && s !== start && contrast3(v) < F.edge) continue;
+    const on5 = pickOnPrimary(emitHex(v), pRamp, F.onPrimary);
     if (on5) return { primary: { step: s, value: v }, onPrimary: on5 };
   }
   return null;
@@ -7681,6 +7715,9 @@ function buildSemantic(spec, ramps, p, F, high, foreground) {
   } else {
     const step = spec.dark ? high ? at2(0.125) : at2(0) : high ? at2(0.875) : at2(1);
     surface = { step, value: neutral[step - 1] };
+  }
+  if (!spec.primarySurface && leadVanishes(p, surface.value)) {
+    surface = { ramp: "primary", step: rampLeadStep(p.l, pRamp.length), value: p };
   }
   const surfaceHex = emitHex(surface.value);
   const text15 = pickByContrast(neutral, spec.dark ? at2(1) : at2(0), surfaceHex, F.text, tie);
@@ -7699,7 +7736,7 @@ function buildSemantic(spec, ramps, p, F, high, foreground) {
       }
     }
   } else {
-    const pair = anchorPair(pRamp, anchor, tie, F.onPrimary);
+    const pair = leadPair(p, pRamp, surface.value, spec.dark, F);
     if (pair) ({ primary, onPrimary } = pair);
   }
   if (!primary || !onPrimary) {
@@ -7725,7 +7762,9 @@ function deriveRamps(p, scheme, steps) {
   const mkRamp = (hue, chromaScale) => Ls.map((L) => ({ l: L, c: p.c * chromaScale * chromaBell(L, peak), h: normHue(hue) }));
   const neutralC = Math.min(0.02, Math.max(4e-3, p.c * 0.25));
   return {
-    primary: mkRamp(p.h, 1),
+    // The primary ramp carries the brand colour verbatim, however light or dark: its
+    // bell peaks at the colour's own lightness and its lead step takes that lightness.
+    primary: leadRampLightnesses(p.l, steps).map((L, i) => i === rampLeadStep(p.l, steps) - 1 ? { l: p.l, c: p.c, h: p.h } : { l: L, c: p.c * chromaBell(L, p.l), h: p.h }),
     // Mono derives a LOW-CHROMA SIBLING (quiet, but a distinct ramp - never a re-alias).
     secondary: mkRamp(p.h + SCHEME_ROTATION[scheme], scheme === "mono" ? 0.35 : 1),
     neutral: Ls.map((L) => ({ l: L, c: neutralC * chromaBell(L, peak), h: p.h }))
@@ -7743,6 +7782,11 @@ function deriveBrandTokens(opts) {
   const steps = Math.round(Math.min(RAMP_STEPS_MAX, Math.max(RAMP_STEPS_MIN, opts.steps ?? RAMP_STEPS_DEFAULT)));
   const { primary: primaryRamp2, secondary: secondaryRamp, neutral: neutralRamp } = deriveRamps(p, scheme, steps);
   const rampGroup = (r5, group) => Object.fromEntries(r5.map((v, i) => [String(i + 1), literalTok(v, group)]));
+  const primaryGroup = rampGroup(primaryRamp2, "Primary");
+  const lead = rampLeadStep(p.l, steps);
+  if (lead !== Math.round((steps - 1) / 2) + 1) {
+    primaryGroup[String(lead)].$extensions = { [VENDOR_EXT]: { group: "Primary", lead: true } };
+  }
   const spectrum = Object.fromEntries(SPECTRUM.map(([name, hue]) => [name, literalTok({ l: 0.65, c: 0.12, h: nudgeHue(hue, p.h, 8) }, "Spectrum")]));
   const ramps = { primary: primaryRamp2, neutral: neutralRamp };
   const lightSem = buildSemantic({ dark: false, primarySurface: false }, ramps, p, F, high, foreground);
@@ -7760,7 +7804,7 @@ function deriveBrandTokens(opts) {
       color: {
         $type: "color",
         ramp: {
-          primary: rampGroup(primaryRamp2, "Primary"),
+          primary: primaryGroup,
           neutral: rampGroup(neutralRamp, "Neutral"),
           secondary: rampGroup(secondaryRamp, "Secondary")
         },
@@ -7779,9 +7823,11 @@ function deriveColourwaySlots(lead, opts) {
   const steps = Math.round(Math.min(RAMP_STEPS_MAX, Math.max(RAMP_STEPS_MIN, opts.steps ?? RAMP_STEPS_DEFAULT)));
   const ramps = deriveRamps(p, scheme, steps);
   const N2 = ramps.primary.length;
-  const anchor = Math.min(N2, Math.max(1, Math.round(0.5 * (N2 - 1)) + 1));
-  const tie = opts.mode === "dark" ? 1 : -1;
-  const pair = anchorPair(ramps.primary, anchor, tie, F.onPrimary);
+  const at2 = (frac) => Math.min(N2, Math.max(1, Math.round(frac * (N2 - 1)) + 1));
+  const anchor = at2(0.5);
+  const dark = opts.mode === "dark", high = opts.contrast === "high";
+  const surface = ramps.neutral[(dark ? high ? at2(0.125) : at2(0) : high ? at2(0.875) : at2(1)) - 1];
+  const pair = leadPair(p, ramps.primary, leadVanishes(p, surface) ? p : surface, dark, F);
   const primary = pair?.primary.value ?? ramps.primary[0];
   let onPrimary = pair?.onPrimary.value ?? nudged(WHITE, emitHex(primary), F.onPrimary);
   if (opts.foreground === "light") onPrimary = WHITE;
@@ -7810,7 +7856,7 @@ function isDerivedOnColourValue(value2) {
   const v = value2.trim();
   return DERIVED_INKS.includes(v) || /^\{\s*color\.ramp\.[^{}\s]+\s*\}$/.test(v);
 }
-var clamp01, normHue, apply3, srgbToLinear, linearToSrgb, lmsToOklab, D50_WHITE, D50_TO_D65, XYZ_TO_LMS, parseComponent, parseAlphaComponent, fmtNum, JND, GAMUT_EPSILON, MAP_EPSILON, inSrgbGamut, clipSrgb, RAMP_STEPS_MIN, RAMP_STEPS_MAX, RAMP_STEPS_DEFAULT, VENDOR_EXT, FLOORS, RAMP_L, SPECTRUM, SCHEME_ROTATION, WHITE, BLACK, withGroup, literalTok, aliasTok, slotTok, DERIVED_INKS;
+var clamp01, normHue, apply3, srgbToLinear, linearToSrgb, lmsToOklab, D50_WHITE, D50_TO_D65, XYZ_TO_LMS, parseComponent, parseAlphaComponent, fmtNum, JND, GAMUT_EPSILON, MAP_EPSILON, inSrgbGamut, clipSrgb, RAMP_STEPS_MIN, RAMP_STEPS_MAX, RAMP_STEPS_DEFAULT, VENDOR_EXT, FLOORS, RAMP_L, SPECTRUM, SCHEME_ROTATION, WHITE, BLACK, inAnchorBand, withGroup, literalTok, aliasTok, slotTok, LEAD_VANISHES, LEAD_ON_DARK, leadVanishes, DERIVED_INKS;
 var init_brand_derive = __esm({
   "engine/src/brand-derive.ts"() {
     "use strict";
@@ -7879,10 +7925,14 @@ var init_brand_derive = __esm({
     SCHEME_ROTATION = { mono: 0, complement: 180, analogous: 30, triad: 120 };
     WHITE = { l: 1, c: 0, h: 0 };
     BLACK = { l: 0, c: 0, h: 0 };
+    inAnchorBand = (l) => l >= 0.45 && l <= 0.75;
     withGroup = (group) => ({ [VENDOR_EXT]: { group } });
     literalTok = (v, group) => ({ $value: formatOklch(v), $extensions: withGroup(group) });
     aliasTok = (path, group) => ({ $value: `{${path}}`, $extensions: withGroup(group) });
-    slotTok = (s, ramp, group) => s.step ? aliasTok(`color.ramp.${ramp}.${s.step}`, group) : literalTok(s.value, group);
+    slotTok = (s, ramp, group) => s.step ? aliasTok(`color.ramp.${s.ramp ?? ramp}.${s.step}`, group) : literalTok(s.value, group);
+    LEAD_VANISHES = 0.06;
+    LEAD_ON_DARK = 2;
+    leadVanishes = (lead, surface) => oklabDistance(lead, surface) < LEAD_VANISHES;
     DERIVED_INKS = [formatOklch(WHITE), formatOklch(BLACK)];
   }
 });
@@ -120050,22 +120100,22 @@ function parseToUnicode(cmap) {
   const rangeArray = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*\[([\s\S]*?)\]/g;
   while (mb2 = rangeBlock.exec(cmap)) {
     const body = mb2[1];
-    let rm8;
+    let rm9;
     rangeArray.lastIndex = 0;
     const arrSpans = [];
-    while (rm8 = rangeArray.exec(body)) {
-      const lo = parseInt(rm8[1], 16), hi = parseInt(rm8[2], 16);
-      arrSpans.push([rm8.index, rm8.index + rm8[0].length]);
-      const dsts = rm8[3].match(/<([0-9A-Fa-f]+)>/g) || [];
+    while (rm9 = rangeArray.exec(body)) {
+      const lo = parseInt(rm9[1], 16), hi = parseInt(rm9[2], 16);
+      arrSpans.push([rm9.index, rm9.index + rm9[0].length]);
+      const dsts = rm9[3].match(/<([0-9A-Fa-f]+)>/g) || [];
       for (let k = 0; k <= hi - lo && k < dsts.length; k++) {
         map.set(lo + k, hexToUtf16(dsts[k].replace(/[<>]/g, "")));
       }
     }
     rangeSingle.lastIndex = 0;
-    while (rm8 = rangeSingle.exec(body)) {
-      if (arrSpans.some(([a, b]) => rm8.index >= a && rm8.index < b)) continue;
-      const lo = parseInt(rm8[1], 16), hi = parseInt(rm8[2], 16);
-      const baseHex = rm8[3];
+    while (rm9 = rangeSingle.exec(body)) {
+      if (arrSpans.some(([a, b]) => rm9.index >= a && rm9.index < b)) continue;
+      const lo = parseInt(rm9[1], 16), hi = parseInt(rm9[2], 16);
+      const baseHex = rm9[3];
       const base = parseInt(baseHex, 16);
       const span2 = Math.min(hi - lo, PDF_MAP_MAX_BF_RANGE - 1);
       for (let k = 0; k <= span2; k++) {
@@ -124847,8 +124897,8 @@ function bakeCurve(curve, n8 = curve.L.points.length) {
 }
 function defaultColorCurve(primary, n8, chromaScale = 1) {
   const count6 = Math.max(1, Math.floor(n8));
-  const peak = bellPeak(primary.l);
-  const Ls = rampLightnesses(primary.l, count6);
+  const Ls = leadRampLightnesses(primary.l, count6);
+  const lead = rampLeadStep(primary.l, count6) - 1;
   const L = [];
   const C = [];
   const H = [];
@@ -124856,7 +124906,7 @@ function defaultColorCurve(primary, n8, chromaScale = 1) {
     const t = stepT(i, count6);
     const l = Ls[i];
     L.push({ t, v: l });
-    C.push({ t, v: primary.c * chromaScale * chromaBell(l, peak) });
+    C.push({ t, v: primary.c * chromaScale * (i === lead && count6 >= 3 ? 1 : chromaBell(l, primary.l)) });
     H.push({ t, v: primary.h });
   }
   return { L: { points: L }, C: { points: C }, H: { points: H } };
@@ -124891,13 +124941,12 @@ function deserializeCurve(input) {
   });
   return { L: chan2(json.L), C: chan2(json.C), H: chan2(json.H) };
 }
-var stepT, bellPeak, sortPoints, isSorted, orderedPoints;
+var stepT, sortPoints, isSorted, orderedPoints;
 var init_color_curve = __esm({
   "engine/src/color-curve.ts"() {
     "use strict";
     init_brand_derive();
     stepT = (i, n8) => n8 <= 1 ? 0.5 : i / (n8 - 1);
-    bellPeak = (primaryL) => Math.min(0.75, Math.max(0.45, primaryL));
     sortPoints = (points) => [...points].sort((a, b) => a.t - b.t);
     isSorted = (points) => {
       for (let i = 1; i < points.length; i++) {
@@ -185121,7 +185170,7 @@ var init_font_metadata = __esm({
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync as existsSync6 } from "node:fs";
 import { basename as basename2, join as join6 } from "node:path";
-import { mkdir, readFile as readFile4, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile as readFile4, rename, writeFile, rm } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 function safeRegistry(value2) {
   if (!value2 || typeof value2 !== "object") return emptyRegistry();
@@ -199374,7 +199423,7 @@ var init_pdf_active_content = __esm({
 });
 
 // packages/node-shell/src/rebrand-project-store.ts
-import { mkdir as mkdir2, readFile as readFile8, readdir, rename as rename2, rm, stat, writeFile as writeFile2 } from "node:fs/promises";
+import { mkdir as mkdir2, readFile as readFile8, readdir, rename as rename2, rm as rm2, stat, writeFile as writeFile2 } from "node:fs/promises";
 import { randomUUID as randomUUID2 } from "node:crypto";
 import { dirname as dirname5, join as join14 } from "node:path";
 async function writeAtomic(fs, path, data) {
@@ -199404,7 +199453,7 @@ var init_rebrand_project_store = __esm({
       writeFile: (path, data) => writeFile2(path, data),
       rename: (from, to) => rename2(from, to),
       readdir: (path) => readdir(path),
-      rm: (path, opts) => rm(path, opts),
+      rm: (path, opts) => rm2(path, opts),
       exists: async (path) => {
         try {
           await stat(path);
@@ -209392,7 +209441,7 @@ __export(motion_inspect_exports, {
 });
 import { execFile } from "node:child_process";
 import { promisify as promisify2 } from "node:util";
-import { mkdtemp, writeFile as writeFile4, rm as rm3 } from "node:fs/promises";
+import { mkdtemp, writeFile as writeFile4, rm as rm4 } from "node:fs/promises";
 import { tmpdir as tmpdir2 } from "node:os";
 import { join as join34 } from "node:path";
 function videoFrameRate(video, formatName) {
@@ -209466,7 +209515,7 @@ async function inspectMotionBytes(bytes2, target2 = {}, binaries = { probe: "ffp
     }
     return motionReport(facts2, target2, checks);
   } finally {
-    await rm3(directory, { recursive: true, force: true });
+    await rm4(directory, { recursive: true, force: true });
   }
 }
 var run2, rate, measurement, ASHOWINFO_FRAME, FRAME_LOG_ARGS, afterInputSummary;
@@ -209499,7 +209548,7 @@ var init_motion_inspect = __esm({
 // packages/node-shell/src/production-motion.ts
 import { execFile as execFile2 } from "node:child_process";
 import { promisify as promisify3 } from "node:util";
-import { mkdtemp as mkdtemp2, writeFile as writeFile5, rm as rm4 } from "node:fs/promises";
+import { mkdtemp as mkdtemp2, writeFile as writeFile5, rm as rm5 } from "node:fs/promises";
 import { tmpdir as tmpdir3 } from "node:os";
 import { join as join35 } from "node:path";
 async function collectProductionMotion(bytes2, contract3, signal, binaries = { probe: "ffprobe", decode: "ffmpeg" }) {
@@ -209626,7 +209675,7 @@ async function collectProductionMotion(bytes2, contract3, signal, binaries = { p
     facts2.limitations.push(unavailable ? "motion-decoder-unavailable-or-budget" : "motion-readback-failed");
     return facts2;
   } finally {
-    await rm4(directory, { recursive: true, force: true });
+    await rm5(directory, { recursive: true, force: true });
   }
 }
 var run3, rate2;
@@ -209644,7 +209693,7 @@ var init_production_motion = __esm({
 
 // packages/node-shell/src/production-pdf.ts
 import { execFile as execFile3 } from "node:child_process";
-import { mkdtemp as mkdtemp3, readFile as readFile28, rm as rm5, writeFile as writeFile6 } from "node:fs/promises";
+import { mkdtemp as mkdtemp3, readFile as readFile28, rm as rm6, writeFile as writeFile6 } from "node:fs/promises";
 import { tmpdir as tmpdir4 } from "node:os";
 import { join as join36 } from "node:path";
 import { promisify as promisify4 } from "node:util";
@@ -209695,7 +209744,7 @@ async function collectProductionPdf(bytes2, contract3, signal) {
     facts2.limitations.push("poppler-unavailable-or-readback-failed");
     return facts2;
   } finally {
-    await rm5(dir, { recursive: true, force: true });
+    await rm6(dir, { recursive: true, force: true });
   }
 }
 var exec;
@@ -210117,6 +210166,7 @@ __export(webshell_render_exports, {
   DESKTOP_REQUEST_MAX_BYTES: () => DESKTOP_REQUEST_MAX_BYTES,
   OPEN_ROUTE_MAX_BYTES: () => OPEN_ROUTE_MAX_BYTES,
   PAGE_DESIGN_SYSTEM_GLOBAL: () => PAGE_DESIGN_SYSTEM_GLOBAL,
+  PAGE_DESIGN_SYSTEM_NAME_GLOBAL: () => PAGE_DESIGN_SYSTEM_NAME_GLOBAL,
   activeContentResponse: () => activeContentResponse,
   closeWebShell: () => closeWebShell2,
   configureTierBDebug: () => configureTierBDebug,
@@ -210490,6 +210540,7 @@ async function renderViaChromiumShell(toolId, query2, format, dims = {}) {
       let waiting;
       try {
         const route = forwardedExportRoute();
+        await seedPageDesignSystem(page3, dims.designSystem, dims.designSystemSummary);
         if (route) await page3.addInitScript(([key2, value2]) => {
           try {
             localStorage.setItem(key2, value2);
@@ -210537,12 +210588,25 @@ async function renderViaChromiumShell(toolId, query2, format, dims = {}) {
   }
 }
 async function renderViaWebShell(toolId, query2, format, dims = {}) {
-  const preference = rendererPreference();
+  let preference = rendererPreference();
   if (dims.password) {
     if (preference === "desktop") {
       throw new DesktopRendererError("LOLLY_RENDERER=desktop cannot lock a file: the desktop renderer has no private way to take a password. Nothing was written. Use LOLLY_RENDERER=chromium or auto.");
     }
     return renderViaChromiumShell(toolId, query2, format, dims);
+  }
+  if (dims.designSystem !== void 0 && preference !== "desktop") {
+    try {
+      return await renderViaChromiumShell(toolId, query2, format, dims);
+    } catch (err) {
+      if (preference === "chromium" || !readRenderServer() && !desktopInstalled()) throw err;
+      process.stderr.write(`lolly: the chromium renderer could not do this job (${err instanceof Error ? err.message : String(err)}) - trying the desktop app.
+`);
+    }
+  }
+  if (dims.designSystem !== void 0) {
+    process.stderr.write("Note: The desktop app renders this file in the app's own design system, not the active terminal one.\n");
+    preference = "desktop";
   }
   const toolUrl = exportUrl2("https://lolly.tools", toolId, query2, format, dims);
   const { result } = await renderThroughRungs(preference, {
@@ -210581,6 +210645,7 @@ async function renderVideoViaScreenshot(toolId, query2, format, dims = {}) {
     return await withRenderPage(ctx, async (page3) => {
       let waiting;
       try {
+        await seedPageDesignSystem(page3, dims.designSystem, dims.designSystemSummary);
         await page3.exposeFunction("__lollyCaptureScreenshot", async () => {
           const handle = await page3.$("#tool-canvas");
           if (!handle) return null;
@@ -210752,8 +210817,13 @@ async function designChecksViaWebShell(query2, opts = {}) {
     throw withDebugLog(err, "design.check", debug);
   }
 }
-async function seedPageDesignSystem(page3, doc) {
+async function seedPageDesignSystem(page3, doc, system) {
   if (!doc || typeof doc !== "object" || Array.isArray(doc)) return;
+  if (system) {
+    await page3.addInitScript(({ key: key2, value: value2 }) => {
+      globalThis[key2] = value2;
+    }, { key: PAGE_DESIGN_SYSTEM_NAME_GLOBAL, value: { id: system.id, label: system.label, source: system.source } });
+  }
   await page3.addInitScript(({ key: key2, value: value2 }) => {
     globalThis[key2] = value2;
   }, { key: PAGE_DESIGN_SYSTEM_GLOBAL, value: doc });
@@ -210774,7 +210844,7 @@ async function openLollyViaWebShell(bytes2, opts) {
   try {
     return await withRenderPage(ctx, async (page3) => {
       debug.attach(page3);
-      await seedPageDesignSystem(page3, opts.designSystem);
+      await seedPageDesignSystem(page3, opts.designSystem, opts.designSystemSummary);
       const opened = await openSessionInPage(page3, base, bytes2, opts.name, {
         timeoutMs: Math.max(opts.timeoutMs ?? 12e4, webGpuTimeout() + 3e4),
         step: (name) => debug.step(name)
@@ -210850,7 +210920,7 @@ async function exportDesignSessionThemesViaWebShell(bytes2, opts) {
   try {
     return await withRenderPage(ctx, async (page3) => {
       debug.attach(page3);
-      await seedPageDesignSystem(page3, opts.designSystem);
+      await seedPageDesignSystem(page3, opts.designSystem, opts.designSystemSummary);
       const opened = await openSessionInPage(page3, base, bytes2, opts.name, {
         timeoutMs: Math.max(opts.timeoutMs ?? 12e4, webGpuTimeout() + 3e4),
         step: (name) => debug.step(name)
@@ -210951,7 +211021,7 @@ async function renderDesignSessionInChromium(values, format, dims, opts, notes) 
       return await withRenderPage(ctx, async (page3) => {
         const observeInputs = await observeProductionInputs(page3, "design", dims.productionInputIds ?? []);
         debug.attach(page3);
-        await seedPageDesignSystem(page3, opts.designSystem);
+        await seedPageDesignSystem(page3, opts.designSystem, opts.designSystemSummary);
         const opened = await openSessionInPage(page3, base, packed.bytes, `${label6}.lolly`, {
           timeoutMs: Math.max(opts.timeoutMs ?? 12e4, webGpuTimeout() + 3e4),
           step: (name) => debug.step(name)
@@ -210990,7 +211060,7 @@ async function designChecksViaSession(bytes2, opts = {}) {
     try {
       const page3 = await ctx.newPage();
       debug.attach(page3);
-      await seedPageDesignSystem(page3, opts.designSystem);
+      await seedPageDesignSystem(page3, opts.designSystem, opts.designSystemSummary);
       return await checksInOpenedPage(page3, base, bytes2, name, opts.tokenSelection, timeout, (step) => debug.step(step));
     } finally {
       await ctx.close().catch(() => {
@@ -211011,7 +211081,7 @@ function checkBrowserAssets(waiting, format, bytes2, onDroppedAssets) {
     })
   });
 }
-var MIME4, served2, EXPORT_URL_RESERVED2, tierBDebugConfig, DEBUG_MAX_LINES, NO_DEBUG, PAGE_DESIGN_SYSTEM_GLOBAL, QUALITY_NOTES, FILL_NOTE, DESKTOP_REQUEST_MAX_BYTES, DESKTOP_REQUEST_MARGIN;
+var MIME4, served2, EXPORT_URL_RESERVED2, tierBDebugConfig, DEBUG_MAX_LINES, NO_DEBUG, PAGE_DESIGN_SYSTEM_GLOBAL, PAGE_DESIGN_SYSTEM_NAME_GLOBAL, QUALITY_NOTES, FILL_NOTE, DESKTOP_REQUEST_MAX_BYTES, DESKTOP_REQUEST_MARGIN;
 var init_webshell_render = __esm({
   "packages/node-shell/src/webshell-render.ts"() {
     "use strict";
@@ -211070,6 +211140,7 @@ var init_webshell_render = __esm({
       write: () => null
     };
     PAGE_DESIGN_SYSTEM_GLOBAL = "__lollyAutomationDesignSystem";
+    PAGE_DESIGN_SYSTEM_NAME_GLOBAL = "__lollyAutomationDesignSystemName";
     QUALITY_NOTES = [
       ...["pdf", "emf", "eps", "wmf"].map((f) => `[warn] ${f}: This ${f.toUpperCase()} draws some text as pictures`),
       "[warn] Video frame rate lowered to ",
@@ -219341,7 +219412,7 @@ init_state_dir();
 init_fs_token();
 init_session_record();
 init_session_preview();
-import { mkdir as mkdir3, readdir as readdir4, readFile as readFile19, rm as rm2, writeFile as writeFile3, rename as rename3, stat as stat3 } from "node:fs/promises";
+import { mkdir as mkdir3, readdir as readdir4, readFile as readFile19, rm as rm3, writeFile as writeFile3, rename as rename3, stat as stat3 } from "node:fs/promises";
 import { join as join25 } from "node:path";
 import { randomUUID as randomUUID4 } from "node:crypto";
 var SESSION_SUBDIR = "saved-state";
@@ -219385,7 +219456,7 @@ async function writeLink(stateDir2, slot, data, ref2) {
       await writeFile3(temp, text15, { mode: 384, flag: "wx" });
       await rename3(temp, path);
     } finally {
-      await rm2(temp, { force: true });
+      await rm3(temp, { force: true });
     }
   } catch {
   }
@@ -219453,14 +219524,14 @@ async function writeSessionRecord(stateDir2, write) {
     }
     await rename3(temp, path);
   } finally {
-    await rm2(temp, { force: true });
+    await rm3(temp, { force: true });
   }
   if (record70.preview) await writeLink(stateDir2, record70.slot, record70.data, record70.preview);
   return record70;
 }
 async function deleteSessionRecord(stateDir2, slot) {
   try {
-    await rm2(sessionFilePath(stateDir2, slot));
+    await rm3(sessionFilePath(stateDir2, slot));
     return true;
   } catch {
     return false;
@@ -234251,7 +234322,7 @@ var campaign_bom_v1_schema_default = {
 init_file_v1();
 init_delivery_v1();
 import { createHash as createHash17, createHmac, randomUUID as randomUUID6 } from "node:crypto";
-import { mkdtemp as mkdtemp4, readFile as readFile35, writeFile as writeFile7, unlink, rm as rm6 } from "node:fs/promises";
+import { mkdtemp as mkdtemp4, readFile as readFile35, writeFile as writeFile7, unlink, rm as rm7 } from "node:fs/promises";
 import { tmpdir as tmpdir5 } from "node:os";
 import { join as join39 } from "node:path";
 var RESULT_LINK_THRESHOLD = 1024 * 1024;
@@ -234360,7 +234431,7 @@ var ResultFiles = class {
   async close() {
     this.closed = true;
     clearInterval(this.expiryTimer);
-    if (this.directory) await rm6(await this.directory, { recursive: true, force: true });
+    if (this.directory) await rm7(await this.directory, { recursive: true, force: true });
     this.entries.clear();
   }
 };
@@ -237033,7 +237104,7 @@ async function readResource(uri) {
 }
 
 // services/mcp/src/file-resources.ts
-import { mkdtemp as mkdtemp5, writeFile as writeFile8, unlink as unlink2, rm as rm7 } from "node:fs/promises";
+import { mkdtemp as mkdtemp5, writeFile as writeFile8, unlink as unlink2, rm as rm8 } from "node:fs/promises";
 import { tmpdir as tmpdir6 } from "node:os";
 import { join as join41 } from "node:path";
 import { randomUUID as randomUUID7 } from "node:crypto";
@@ -237270,7 +237341,7 @@ var PrivateFileResources = class {
   reservations = /* @__PURE__ */ new Map();
   pending = 0;
   async close() {
-    if (this.directory) await rm7(await this.directory, { recursive: true, force: true });
+    if (this.directory) await rm8(await this.directory, { recursive: true, force: true });
     this.entries.clear();
     this.reservations.clear();
   }

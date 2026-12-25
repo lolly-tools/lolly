@@ -14,7 +14,7 @@
  */
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTokensAPI, installUserTokens, BrandLockedError, VersionExistsError, AUTOMATION_DESIGN_SYSTEM_GLOBAL, JOURNAL_WRITER_META, USER_TOKENS_ID } from './tokens.ts';
+import { createTokensAPI, installUserTokens, BrandLockedError, VersionExistsError, AUTOMATION_DESIGN_SYSTEM_GLOBAL, AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL, JOURNAL_WRITER_META, USER_TOKENS_ID } from './tokens.ts';
 import { createAssetsAPI } from './assets.ts';
 import { applyBrandVars } from '../brand-vars.ts';
 import { readFileSync } from 'node:fs';
@@ -193,6 +193,24 @@ test('an automation design system set before boot is the render document, read o
   assert.equal(await api.resolve('{color.brand.jungle}'), '#123456');
   delete g[AUTOMATION_DESIGN_SYSTEM_GLOBAL];
   assert.equal(await createTokensAPI({ assets }).resolve('{color.brand.jungle}'), '#30ba78', 'without one, the profile system');
+});
+
+test('an automation design system is recorded under its own name, never the profile\'s', async () => {
+  stubFetch({});
+  const g = globalThis as Record<string, unknown>;
+  const assets = {
+    _findMetaByType: async (type: string) => (type === 'tokens' ? { id: 'acme/tokens/brand', formats: [] } : null),
+    _getBlob: async (id: string) => (id === 'acme/tokens/brand' ? docBlob(DOC) : null),
+  };
+  g[AUTOMATION_DESIGN_SYSTEM_GLOBAL] = DOC2;
+  g[AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL] = { id: 'northwind', label: 'Northwind', source: 'local' };
+  const named = createTokensAPI({ assets });
+  assert.equal(AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL in g, false, 'taken off the global at boot');
+  assert.equal((await named.snapshot()).system?.label, 'Northwind');
+  assert.equal((await named.active!())?.id, 'northwind');
+  g[AUTOMATION_DESIGN_SYSTEM_GLOBAL] = DOC2;
+  assert.equal((await createTokensAPI({ assets }).snapshot()).system, null, 'an unnamed document records no system');
+  assert.ok((await createTokensAPI({ assets }).snapshot()).system, 'without one, the profile system is named');
 });
 
 // ── User tokens (the runtime brand) - real assets bridge over an in-memory db ──

@@ -1,5 +1,5 @@
 // Background page readings run only after extension approval.
-importScripts('policy.js', 'consent-flow.js');
+importScripts('policy.js', 'workspace-origin.js', 'workspaces.js', 'consent-flow.js');
 
 const CDP = '1.3';
 

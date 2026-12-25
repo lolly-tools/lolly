@@ -1,0 +1,663 @@
+{
+  "_note": "Deterministic typed MCP tool call payloads matching live schemas in services/mcp/src/ and community/*/tool.json.",
+  "pptxRebrandPlan": {
+    "tool": "lolly_rebrand",
+    "arguments": {
+      "stage": "plan",
+      "file": {
+        "base64": "<base64-deck-bytes>",
+        "name": "quarterly-review.pptx"
+      },
+      "seed": 42,
+      "autoMatch": "likely"
+    }
+  },
+  "pptxRebrandCompile": {
+    "tool": "lolly_rebrand",
+    "arguments": {
+      "stage": "compile",
+      "file": {
+        "base64": "<base64-deck-bytes>",
+        "name": "quarterly-review.pptx"
+      },
+      "plan": "<plan-id-from-stage-1>",
+      "acceptSuggestions": "unreviewed",
+      "export": "pptx"
+    }
+  },
+  "pptxCompose12Slides": {
+    "tool": "lolly_compose",
+    "arguments": {
+      "mode": "compose",
+      "size": "1920x1080",
+      "theme": "light",
+      "fit": "shrink",
+      "spec": {
+        "slides": [
+          {
+            "archetype": "title",
+            "slots": {
+              "title": "Quarterly Platform Review",
+              "subtitle": "Q4 2026 engineering and brand operations update"
+            }
+          },
+          {
+            "archetype": "agenda",
+            "slots": {
+              "title": "Agenda",
+              "subtitle": "Six topics across architecture, brand checks and rollout",
+              "body": "1. Adoption summary\n2. Render reliability\n3. Print and PDF checks\n4. Contrast audit results\n5. Batch localization\n6. Q1 roadmap"
+            }
+          },
+          {
+            "archetype": "metrics",
+            "slots": {
+              "title": "Adoption snapshot",
+              "subtitle": "Teams shipping through shared templates",
+              "body": "42 active brand packs\n18,400 monthly exports\n99.4% first-pass check rate\n14 supported locales"
+            }
+          },
+          {
+            "archetype": "bullets",
+            "slots": {
+              "title": "Render reliability",
+              "subtitle": "Same engine path across browser, desktop and CLI",
+              "body": "Deterministic SVG and PDF output\nZero cloud dependency for local transforms\nSigned Content Credentials on exports\nAutomated regression smoke suite"
+            }
+          },
+          {
+            "archetype": "bullets",
+            "slots": {
+              "title": "Brand and contrast checks",
+              "subtitle": "House rules catch defects before hand-over",
+              "body": "APCA contrast measured per text layer\nUnapproved colour hex values flagged\nFont substitution reported explicitly\nSafe zones validated at target export size"
+            }
+          },
+          {
+            "archetype": "two-column",
+            "slots": {
+              "title": "Local vs cloud runs",
+              "subtitle": "Match execution mode to data sensitivity",
+              "body": "Local CLI: confidential decks stay on disk\nDesktop Ask an agent: localhost Ollama or LM Studio\nHosted MCP: stateless public rendering\nLolly Work: scoped invitations with audit trail"
+            }
+          },
+          {
+            "archetype": "bullets",
+            "slots": {
+              "title": "Campaign batching",
+              "subtitle": "One table drives every channel variant",
+              "body": "CSV rows bind directly to declared input ids\nExceptions queue surfaces clipped headlines only\nDetached cell overrides avoid breaking templates\nRelease packets record asset licences"
+            }
+          },
+          {
+            "archetype": "bullets",
+            "slots": {
+              "title": "Print production readiness",
+              "subtitle": "Verified preflight settings reduce reprints",
+              "body": "CMYK press profiles attached at export\n3 mm bleed and crop marks included\nOverprint and spot inks inspected\nTrim size checked by export report"
+            }
+          },
+          {
+            "archetype": "bullets",
+            "slots": {
+              "title": "Motion and audio checks",
+              "subtitle": "Timing and loudness verified on output bytes",
+              "body": "4K 60 fps frame count verified against duration\nLoudness measured in LUFS and true peak in dBTP\nStereo 48 kHz WAV trims preserve source samples\nCaption tracks generated on device"
+            }
+          },
+          {
+            "archetype": "bullets",
+            "slots": {
+              "title": "Security and governance",
+              "subtitle": "Scoped permissions and explicit approvals",
+              "body": "AI policy defaults off in managed workspaces\nShort 60-second policy leases on connected clients\nAgents cannot approve releases or impersonate users\nHash-chained audit log records tool calls"
+            }
+          },
+          {
+            "archetype": "bullets",
+            "slots": {
+              "title": "Q1 2027 priorities",
+              "subtitle": "Next milestones for tools and integrations",
+              "body": "Expand isolate:true worker coverage across tools\nPublish interactive token cost benchmarks\nTighten slide master auto-matching precision\nAdd regional font fallback regression packs"
+            }
+          },
+          {
+            "archetype": "closing",
+            "slots": {
+              "title": "Questions and next steps",
+              "subtitle": "Open the editable .lolly package to inspect every slide",
+              "body": "Review the deck in Lolly Design\nApprove final wording in Lolly Work"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "campaignSingleCardCall": {
+    "tool": "lolly_render",
+    "arguments": {
+      "toolId": "card",
+      "format": "svg",
+      "inputs": {
+        "kind": "message",
+        "size": "og-horizontal",
+        "brandLogo": true,
+        "eyebrow": "Tour 2026",
+        "heading": "Meet us in London",
+        "subheading": "Live design systems workshop on 01 Oct",
+        "cta": "Reserve a seat"
+      }
+    }
+  },
+  "campaign50RowsBom": {
+    "tool": "lolly_bom",
+    "arguments": {
+      "mode": "run",
+      "bom": {
+        "version": 1,
+        "fields": [
+          "city",
+          "region",
+          "locale",
+          "eyebrow",
+          "heading",
+          "subheading",
+          "cta"
+        ],
+        "deliverables": [
+          {
+            "id": "social-card",
+            "toolId": "card",
+            "format": "svg",
+            "inputs": {
+              "kind": "message",
+              "size": "og-horizontal",
+              "brandLogo": true,
+              "eyebrow": "{{eyebrow}}",
+              "heading": "{{heading}}",
+              "subheading": "{{subheading}}",
+              "cta": "{{cta}}"
+            }
+          }
+        ]
+      },
+      "rows": [
+        {
+          "city": "London",
+          "region": "UK",
+          "locale": "en-GB",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in London",
+          "subheading": "Live design systems workshop on 01 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Manchester",
+          "region": "UK",
+          "locale": "en-GB",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Manchester",
+          "subheading": "Live design systems workshop on 02 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Leeds",
+          "region": "UK",
+          "locale": "en-GB",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Leeds",
+          "subheading": "Live design systems workshop on 03 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Bristol",
+          "region": "UK",
+          "locale": "en-GB",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Bristol",
+          "subheading": "Live design systems workshop on 04 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Edinburgh",
+          "region": "UK",
+          "locale": "en-GB",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Edinburgh",
+          "subheading": "Live design systems workshop on 05 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Cardiff",
+          "region": "UK",
+          "locale": "en-GB",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Cardiff",
+          "subheading": "Live design systems workshop on 06 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Glasgow",
+          "region": "UK",
+          "locale": "en-GB",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Glasgow",
+          "subheading": "Live design systems workshop on 07 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Liverpool",
+          "region": "UK",
+          "locale": "en-GB",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Liverpool",
+          "subheading": "Live design systems workshop on 08 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Birmingham",
+          "region": "UK",
+          "locale": "en-GB",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Birmingham",
+          "subheading": "Live design systems workshop on 09 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "York",
+          "region": "UK",
+          "locale": "en-GB",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in York",
+          "subheading": "Live design systems workshop on 10 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Berlin",
+          "region": "DE",
+          "locale": "de-DE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Berlin",
+          "subheading": "Live design systems workshop on 11 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Munich",
+          "region": "DE",
+          "locale": "de-DE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Munich",
+          "subheading": "Live design systems workshop on 12 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Hamburg",
+          "region": "DE",
+          "locale": "de-DE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Hamburg",
+          "subheading": "Live design systems workshop on 13 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Cologne",
+          "region": "DE",
+          "locale": "de-DE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Cologne",
+          "subheading": "Live design systems workshop on 14 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Frankfurt",
+          "region": "DE",
+          "locale": "de-DE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Frankfurt",
+          "subheading": "Live design systems workshop on 15 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Stuttgart",
+          "region": "DE",
+          "locale": "de-DE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Stuttgart",
+          "subheading": "Live design systems workshop on 16 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Paris",
+          "region": "FR",
+          "locale": "fr-FR",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Paris",
+          "subheading": "Live design systems workshop on 17 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Lyon",
+          "region": "FR",
+          "locale": "fr-FR",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Lyon",
+          "subheading": "Live design systems workshop on 18 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Marseille",
+          "region": "FR",
+          "locale": "fr-FR",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Marseille",
+          "subheading": "Live design systems workshop on 19 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Toulouse",
+          "region": "FR",
+          "locale": "fr-FR",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Toulouse",
+          "subheading": "Live design systems workshop on 20 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Nantes",
+          "region": "FR",
+          "locale": "fr-FR",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Nantes",
+          "subheading": "Live design systems workshop on 21 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Amsterdam",
+          "region": "NL",
+          "locale": "nl-NL",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Amsterdam",
+          "subheading": "Live design systems workshop on 22 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Rotterdam",
+          "region": "NL",
+          "locale": "nl-NL",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Rotterdam",
+          "subheading": "Live design systems workshop on 23 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Utrecht",
+          "region": "NL",
+          "locale": "nl-NL",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Utrecht",
+          "subheading": "Live design systems workshop on 24 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Brussels",
+          "region": "BE",
+          "locale": "fr-BE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Brussels",
+          "subheading": "Live design systems workshop on 25 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Antwerp",
+          "region": "BE",
+          "locale": "nl-BE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Antwerp",
+          "subheading": "Live design systems workshop on 26 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Zurich",
+          "region": "CH",
+          "locale": "de-CH",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Zurich",
+          "subheading": "Live design systems workshop on 27 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Geneva",
+          "region": "CH",
+          "locale": "fr-CH",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Geneva",
+          "subheading": "Live design systems workshop on 28 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Vienna",
+          "region": "AT",
+          "locale": "de-AT",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Vienna",
+          "subheading": "Live design systems workshop on 01 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Prague",
+          "region": "CZ",
+          "locale": "cs-CZ",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Prague",
+          "subheading": "Live design systems workshop on 02 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Warsaw",
+          "region": "PL",
+          "locale": "pl-PL",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Warsaw",
+          "subheading": "Live design systems workshop on 03 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Krakow",
+          "region": "PL",
+          "locale": "pl-PL",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Krakow",
+          "subheading": "Live design systems workshop on 04 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Stockholm",
+          "region": "SE",
+          "locale": "sv-SE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Stockholm",
+          "subheading": "Live design systems workshop on 05 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Gothenburg",
+          "region": "SE",
+          "locale": "sv-SE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Gothenburg",
+          "subheading": "Live design systems workshop on 06 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Oslo",
+          "region": "NO",
+          "locale": "nb-NO",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Oslo",
+          "subheading": "Live design systems workshop on 07 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Copenhagen",
+          "region": "DK",
+          "locale": "da-DK",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Copenhagen",
+          "subheading": "Live design systems workshop on 08 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Helsinki",
+          "region": "FI",
+          "locale": "fi-FI",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Helsinki",
+          "subheading": "Live design systems workshop on 09 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Dublin",
+          "region": "IE",
+          "locale": "en-IE",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Dublin",
+          "subheading": "Live design systems workshop on 10 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Madrid",
+          "region": "ES",
+          "locale": "es-ES",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Madrid",
+          "subheading": "Live design systems workshop on 11 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Barcelona",
+          "region": "ES",
+          "locale": "es-ES",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Barcelona",
+          "subheading": "Live design systems workshop on 12 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Bilbao",
+          "region": "ES",
+          "locale": "es-ES",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Bilbao",
+          "subheading": "Live design systems workshop on 13 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Lisbon",
+          "region": "PT",
+          "locale": "pt-PT",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Lisbon",
+          "subheading": "Live design systems workshop on 14 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Porto",
+          "region": "PT",
+          "locale": "pt-PT",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Porto",
+          "subheading": "Live design systems workshop on 15 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Milan",
+          "region": "IT",
+          "locale": "it-IT",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Milan",
+          "subheading": "Live design systems workshop on 16 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Rome",
+          "region": "IT",
+          "locale": "it-IT",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Rome",
+          "subheading": "Live design systems workshop on 17 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Turin",
+          "region": "IT",
+          "locale": "it-IT",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Turin",
+          "subheading": "Live design systems workshop on 18 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Bologna",
+          "region": "IT",
+          "locale": "it-IT",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Bologna",
+          "subheading": "Live design systems workshop on 19 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Athens",
+          "region": "GR",
+          "locale": "el-GR",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Athens",
+          "subheading": "Live design systems workshop on 20 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Budapest",
+          "region": "HU",
+          "locale": "hu-HU",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Budapest",
+          "subheading": "Live design systems workshop on 21 Oct",
+          "cta": "Reserve a seat"
+        },
+        {
+          "city": "Bucharest",
+          "region": "RO",
+          "locale": "ro-RO",
+          "eyebrow": "Tour 2026",
+          "heading": "Meet us in Bucharest",
+          "subheading": "Live design systems workshop on 22 Oct",
+          "cta": "Reserve a seat"
+        }
+      ]
+    }
+  },
+  "multiSeriesChartCall": {
+    "tool": "lolly_render",
+    "arguments": {
+      "toolId": "chart",
+      "format": "svg",
+      "inputs": {
+        "chartType": "bar",
+        "heading": "Monthly exports by surface",
+        "subheading": "Active workspaces, thousands of rendered assets per quarter",
+        "data": "Quarter,Web,CLI,MCP,Work\nQ1 25,420,210,95,60\nQ2 25,480,265,160,90\nQ3 25,535,310,245,140\nQ4 25,610,390,330,195\nQ1 26,690,440,415,270\nQ2 26,745,520,510,340"
+      }
+    }
+  },
+  "multiSeriesChartUpdateDelta": {
+    "tool": "lolly_render",
+    "arguments": {
+      "toolId": "chart",
+      "format": "svg",
+      "inputs": {
+        "chartType": "bar",
+        "heading": "Monthly exports by surface",
+        "data": "Quarter,Web,CLI,MCP,Work\nQ1 25,420,210,95,60\nQ2 25,480,265,160,90\nQ3 25,535,310,245,140\nQ4 25,610,390,330,195\nQ1 26,690,440,415,270\nQ2 26,768,534,540,355"
+      }
+    }
+  }
+}

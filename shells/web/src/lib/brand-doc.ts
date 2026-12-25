@@ -349,9 +349,10 @@ export function setSemanticRampAlias(doc: unknown, role: 'neutral' | 'secondary'
 // clears the other. tokens.colors() already surfaces both as `.cmyk`/`.spot`,
 // which the CMYK export and the Separation tint-transform's alternate space read.
 
-/** JSON path to the primary ramp's anchor swatch - the MIDDLE step (the brand
- *  colour), computed from however many steps the ramp carries (5 on a 9-step
- *  ramp, 3 on a 5-step ramp; = the engine's `at(0.5)`). Null if absent. A
+/** JSON path to the primary ramp's anchor swatch, the step holding the brand
+ *  colour. The engine marks that step with `lead` when a light or dark colour puts
+ *  it off centre; with no mark it is the MIDDLE step, computed from however many
+ *  steps the ramp carries (5 on a 9-step ramp, 3 on a 5-step ramp). Null if absent. A
  *  re-derive rebuilds the ramp, so the editor re-applies its lock after deriving. */
 export function primaryAnchorPath(doc: unknown): string[] | null {
   const multiSet = isRec(doc) && [...SET_KEYS].some(k => k in doc);
@@ -360,6 +361,13 @@ export function primaryAnchorPath(doc: unknown): string[] | null {
   if (!group) return null;
   const steps = Object.keys(group).filter(k => /^\d+$/.test(k)).map(Number).sort((a, b) => a - b);
   if (!steps.length) return null;
+  const isLead = (step: number): boolean => {
+    const leaf = group[String(step)];
+    const ext = isRec(leaf) && isRec(leaf.$extensions) ? leaf.$extensions[TOKEN_EXT] : null;
+    return isRec(ext) && ext.lead === true;
+  };
+  const marked = steps.find(isLead);
+  if (marked) return [...groupPath, String(marked)];
   const anchor = Math.round((steps.length - 1) / 2) + 1;
   const step = steps.includes(anchor) ? anchor : steps[Math.floor(steps.length / 2)]!;
   return [...groupPath, String(step)];

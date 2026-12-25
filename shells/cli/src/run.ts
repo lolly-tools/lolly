@@ -1687,7 +1687,7 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
         runtime, dom, manifest: tool.manifest, format: targetFormat, dims,
         emoji: { emoji: emojiParam, emojiFx: emojiFxParam, emojiStyle: emojiStyleParam },
         initial: values as Record<string, unknown>,
-        ...(pageDesignSystem ? { designSystem: pageDesignSystem } : {}),
+        ...(pageDesignSystem ? { designSystem: pageDesignSystem, designSystemSummary: (await host.tokens?.snapshot?.().catch(() => null))?.system ?? null } : {}),
         // Pixel work the tool's hooks did through the Node canvas keeps the PNG off resvg.
         pixelWork: () => pixelWorkCount(dom.window.document, host.raster),
         styles: tool.styles ?? null,

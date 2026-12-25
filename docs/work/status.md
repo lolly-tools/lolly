@@ -30,7 +30,8 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
 - **A governed library.** Your design system, assets members submit with optional review,
   your own metadata fields, collections, versions, expiry and holds, plus 15 kinds of DAM and
   storage source. See [Catalog and content](catalog.md).
-- **Rules for tools and first use.** Lock, restrict or hide a tool's inputs per group. Configure
+- **Rules for tools and first use.** Lock, restrict or hide a tool's inputs per group, and choose the
+  values a tool starts from for each group. Configure
   the first-use experience for connected apps: featured tools and utilities, starting or locked
   theme and browse view, and a welcome notice. Govern feature flags and managed AI, and keep the
   policy as one document. See [Policy and governance](governance.md).
@@ -62,8 +63,8 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
   [Host a brand page](design-system-administration.md#host-a-brand-page) and
   [Edit this instance from the studio](design-system-administration.md#edit-this-instance-from-the-studio).
 - **Records.** Content Credentials signing, a hash-chained audit log, SIEM forwarding and
-  telemetry intake with dashboards. Lolly's own apps do not send telemetry events today, so the usage
-  charts stay empty until a client sends them. See [Audit log](audit.md) and [Telemetry and dashboards](telemetry.md).
+  telemetry with dashboards: the web, desktop and mobile apps send usage counts while a member is
+  signed in, unless the policy is `off`. This needs a Lolly release after 1.3.1. See [Audit log](audit.md) and [Telemetry and dashboards](telemetry.md).
 - **Agents.** Invite an MCP agent to one document, one project or your whole account
   (`/api/v1/me/agents`), under your own identity and current permissions. See
   [Invite an agent](document-agents.md). A service token, narrowed to scopes
