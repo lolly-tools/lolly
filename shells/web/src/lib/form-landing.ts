@@ -331,6 +331,14 @@ export function mountForm(host: ParentNode, openLens: OpenLens): () => void {
   if (!root) return () => {};
   const guides = root.querySelector<HTMLDetailsElement>('.guides')!;
   mountCalculator(root);
+  // A direct link to an example opens that example. Ordinary visits keep all three closed.
+  const folds = root.querySelectorAll<HTMLDetailsElement>('details.ed-fold');
+  const reveal = (hash: string) => {
+    for (const fold of folds) if (hash === '#' + fold.id) fold.open = true;
+  };
+  const followHash = () => reveal(window.location.hash);
+  followHash();
+  window.addEventListener('hashchange', followHash);
   campaign(root);
   coverFlow(root);
   screenshots(root, openLens);
@@ -344,6 +352,8 @@ export function mountForm(host: ParentNode, openLens: OpenLens): () => void {
   root.classList.add('ready');
   const click = (e: MouseEvent) => {
     if (!(e.target instanceof Element)) return;
+    const link = e.target.closest<HTMLAnchorElement>('a[href^="#"]');
+    if (link && root.contains(link) && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) reveal(link.hash);
     if (!e.target.closest('.guides summary')) guides.open = false;
     if (!e.target.closest('.constellation a')) clear();
   };
@@ -372,6 +382,7 @@ export function mountForm(host: ParentNode, openLens: OpenLens): () => void {
         );
   root.querySelectorAll('.pair,.team,.constellation,.tiles').forEach((el) => { observer?.observe(el); });
   return () => {
+    window.removeEventListener('hashchange', followHash);
     observer?.disconnect();
     map?.removeEventListener('toggle', revealMap);
     document.removeEventListener('click', click);

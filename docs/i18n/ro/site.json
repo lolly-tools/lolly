@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "Sunt estimări. Introdu tarifele și verifică fiecare rezultat.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Păstrează imaginea și fundalul sonor. Compară traducerea, vocea și sincronizarea cu lecția aprobată.",
   "One draft per file or one per story and language, shared across formats.": "O schiță pe fișier sau una pe poveste și limbă pentru toate formatele.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Planifică toate variantele. Se generează doar fișierele solicitate. Evită datele private în URL-uri."
+  "Only requested files are rendered.": "Se generează doar fișierele solicitate.",
+  "Keep private data out of URLs.": "Evită datele private în URL-uri.",
+  "Type and clipping": "Caractere și decupaj",
+  "ICC profile and bleed": "Profil ICC și margine de tăiere",
+  "Frame timing and sync": "Durata cadrelor și sincronizarea",
+  "Clicks and clipping": "Pocnituri și distorsiuni",
+  "Fonts and overflow": "Fonturi și text în afara casetei"
 }

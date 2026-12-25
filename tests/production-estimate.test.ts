@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { formLanding } from '../docs/form.ts';
+import { LANG_META } from '../engine/src/lang.ts';
 import { productionSection } from '../docs/production-section.ts';
 import { mountCalculator } from '../shells/web/src/lib/production-calculator.ts';
 import { expandCampaignBom } from '../engine/src/campaign-bom.ts';
@@ -99,6 +101,40 @@ test('the campaign guide contains an executable two-cell example', async () => {
   const { cells } = await expandCampaignBom(JSON.parse(sample));
   assert.equal(cells.length, 2);
   assert.match(String(cells[1]!.values.url), /utm_source=ticket/);
+});
+
+test('landing tools start closed and the on-demand planner belongs to Lolly Work', () => {
+  const { window } = new JSDOM(
+    formLanding(
+      '',
+      (slug) => slug,
+      LANG_META.en,
+      '/',
+      JSON.parse(readFileSync(new URL('../docs/site/form.json', import.meta.url), 'utf8')),
+      JSON.parse(readFileSync(new URL('../docs/site/production.json', import.meta.url), 'utf8')),
+    ),
+  );
+  const root = window.document.querySelector<HTMLElement>('.form-page')!;
+  const planner = root.querySelector<HTMLDetailsElement>('#work details#on-demand')!;
+  const savings = root.querySelector<HTMLDetailsElement>('details#savings')!;
+  const checks = root.querySelector<HTMLDetailsElement>('details#proofs')!;
+  mountCalculator(root);
+  for (const fold of [planner, savings, checks]) assert.equal(fold.open, false);
+  assert.equal(root.querySelectorAll('#on-demand').length, 1);
+  const toggle = () => planner.querySelector('summary')!.click();
+  toggle();
+  const counts = () => Array.from(planner.querySelectorAll('[role=status] b'), (el) => el.textContent);
+  assert.deepEqual(counts(), ['120', '12', '108']);
+  const demand = planner.querySelector<HTMLInputElement>('input[type=range][min="0"]')!;
+  demand.value = '35';
+  demand.dispatchEvent(new window.Event('input'));
+  toggle();
+  assert.equal(planner.open, false);
+  toggle();
+  assert.deepEqual(counts(), ['120', '35', '85']);
+  assert.equal(planner.querySelectorAll('.printed').length, 35);
+  assert.ok(planner.open && !savings.open && !checks.open);
+  window.close();
 });
 
 test('calculator controls keep volume, time and token use independent across scenarios', async () => {

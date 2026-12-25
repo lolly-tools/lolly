@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "仅供估算。请输入实际费率并核对每项结果。",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "保留图像和背景音。对照已批准的课程检查每份译文、旁白和时间点。",
   "One draft per file or one per story and language, shared across formats.": "每个文件单独起草，或按案例和语言起草，供不同格式共用。",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "规划所有版本，仅渲染请求的文件。请勿在网址中包含私密信息。"
+  "Only requested files are rendered.": "仅渲染请求的文件。",
+  "Keep private data out of URLs.": "请勿在网址中包含私密信息。",
+  "Type and clipping": "字形与裁切",
+  "ICC profile and bleed": "ICC 配置文件与出血",
+  "Frame timing and sync": "帧时序与同步",
+  "Clicks and clipping": "爆音与削波",
+  "Fonts and overflow": "字体与文字溢出"
 }

@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "Schattingen. Vul je tarieven in en controleer elk resultaat.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Behoud beeld en achtergrondgeluid. Vergelijk vertaling, stem en timing met de goedgekeurde les.",
   "One draft per file or one per story and language, shared across formats.": "Eén concept per bestand of per verhaal en taal voor alle formaten.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Plan alle varianten. Alleen opgevraagde bestanden worden gerenderd. Zet geen privégegevens in URL’s."
+  "Only requested files are rendered.": "Alleen opgevraagde bestanden worden gerenderd.",
+  "Keep private data out of URLs.": "Zet geen privégegevens in URL’s.",
+  "Type and clipping": "Letters en uitsnede",
+  "ICC profile and bleed": "ICC-profiel en afloop",
+  "Frame timing and sync": "Frametiming en synchronisatie",
+  "Clicks and clipping": "Tikken en oversturing",
+  "Fonts and overflow": "Lettertypen en tekstoverloop"
 }
