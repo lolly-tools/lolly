@@ -60,7 +60,7 @@ export async function saveReportCard(
       name: file.name,
       textPreview: scope.querySelector('.valid-preview-text')?.textContent ?? undefined,
       verdict:
-        scope.querySelector('.valid-hero-pill, .valid-hero-verdict')?.textContent?.trim() ?? '',
+        scope.querySelector('.vf-answer-verdict, .valid-hero-pill, .valid-hero-verdict')?.textContent?.trim() ?? '',
       timestamp: new Date().toISOString(),
       sha256: '',
       signing: '',
@@ -85,13 +85,13 @@ export async function saveReportCard(
     const groups: [string, string][] = [
       [
         'Credentials',
-        '.valid-top, .valid-origin-layout > :not(.valid-preview), [data-lamp-section="provenance"]',
+        '.vf-answer, .vf-col-origin > :not(.valid-meta):not(.valid-auxiliary), .valid-top, .valid-origin-layout > :not(.valid-preview), [data-lamp-section="provenance"]',
       ],
       ['People and links', '.valid-people, .valid-recorded-links'],
       ['Origin', '[data-lamp-section="origin"]'],
       ['Metadata', '.valid-meta, .valid-auxiliary'],
       ['Text checks', '.valid-text-preflight, [data-ocr-result]'],
-      ['Checks', '.valid-receipt, .valid-wm, .valid-seal, .valid-notes'],
+      ['Checks', '.valid-receipt, .valid-wm, .valid-notes'],
     ];
     for (const [title, selector] of groups) {
       const nodes = [...scope.querySelectorAll(selector)].filter(

@@ -1222,7 +1222,7 @@ export function stepsHtml(report: VerifyReport): string {
       </li>`;
   }).join('');
   return `
-    <details class="valid-steps valid-panel valid-panel-disclosure" open>
+    <details class="valid-steps valid-panel valid-panel-disclosure">
       <summary class="valid-panel-summary">
         <span class="valid-panel-summary-title">${svgIcon('clock')}<span>${t('Credential journey')}</span></span>
         <span class="valid-panel-summary-meta">${tn('1 step', '{n} steps', { n: acts.length })}</span>
@@ -1334,7 +1334,7 @@ export function sourcesHtml(report: VerifyReport, fileIndex = 0): string {
           <div class="valid-sources-reuse-out" data-reuse-out="${fileIndex}" aria-live="polite"></div>
         </div>`;
   return `
-    <details class="valid-sources valid-panel valid-panel-disclosure" open>
+    <details class="valid-sources valid-panel valid-panel-disclosure">
       <summary class="valid-panel-summary">
         <span class="valid-panel-summary-title">${svgIcon('layersStack')}<span>${t('Sources')}</span></span>
         <span class="valid-panel-summary-meta">${t('{n} recorded', { n: sources.length })}</span>
@@ -1602,7 +1602,7 @@ function renderReportBody(fileName: string, report: VerifyReport, meta: FileMeta
       ${aiDisclosureHtml(report, identity)}
       <div data-lamp-section="signals">
       ${forensicPanelHtml(fileIndex, aiOrigin ? [{ kind: aiOrigin.via === 'fingerprint' ? 'container-hint' : aiOrigin.kind, source: aiOrigin.via === 'fingerprint' ? 'container-signature' : aiOrigin.via, integrity: aiOrigin.via === 'credential' ? report.state === 'valid' ? 'verified' : 'unverified' : 'unsigned', scope: 'document' }] : [])}
-      ${textSignals ? `<details class="valid-text-preflight" open><summary>${t('Text preflight details')}</summary>${textSignalsHtml(textSignals)}</details>` : ''}
+      ${textSignals ? `<details class="valid-text-preflight"><summary>${t('Text preflight details')}</summary>${textSignalsHtml(textSignals)}</details>` : ''}
       ${(preview?.kind === 'image' && (ocrReady || report.format === 'svg')) || report.format === 'pdf' ? `<div class="valid-tsig-ocr">
         <button type="button" class="btn valid-ocr-read" data-ocr-read data-read-kind="${report.format === 'pdf' ? 'pdf' : report.format === 'svg' ? 'svg' : 'image'}" data-file-index="${fileIndex}">${svgIcon('aiSpark')}<span>${report.format === 'pdf' ? t('Read the text in this document') : report.format === 'svg' ? t('Read the text in this vector') : t('Read the text in this image')}</span></button>
         <div class="valid-ocr-result" data-ocr-result hidden></div>
@@ -2148,8 +2148,18 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
         if (toggle.getAttribute('aria-expanded') !== 'true') toggle.textContent = t('Show all {n} checks', { n: count });
       }
     } else {
-      deepscanEl.insertAdjacentHTML('beforebegin',
-        `<div class="valid-score-wrap"><ul class="valid-score" aria-label="${escape(t('Verification checks at a glance'))}">${pipHtml}</ul></div>`);
+      const slotId = /ai|trustmark|seal/i.test(pip.label) ? 'ai' : 'hidden';
+      const resultRoot = deepscanEl.closest<HTMLElement>('.valid-result');
+      const slot = resultRoot?.querySelector<HTMLElement>(`.vf-slot[data-finding="${slotId}"]`);
+      if (slot) {
+        slot.classList.remove('is-quiet', 'is-good', 'is-warn', 'is-bad');
+        slot.classList.add(pip.status === 'fail' ? 'is-bad' : pip.status === 'warn' ? 'is-warn' : 'is-good');
+        const wordEl = slot.querySelector('.vf-slot-word strong');
+        if (wordEl && pip.label) wordEl.textContent = pip.label;
+      } else {
+        deepscanEl.insertAdjacentHTML('beforebegin',
+          `<ul class="valid-score valid-deepscan-pips" aria-label="${escape(t('Verification checks at a glance'))}">${pipHtml}</ul>`);
+      }
     }
     // Mirror into the collapsed row's MINI scorecard (multi-file cards only - 
     // single-file reports have no summary), so a hit shows in the summary without
@@ -2722,7 +2732,8 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
         const cardTone = noCredentialSignal(report, watermark, mine) ? 'good' : stateTone(report);
         card.className = `valid-item is-${cardTone}`;
         card.dataset.batchTone = cardTone;
-        card.dataset.batchAi = report.aiGenerated || meta?.ai ? '1' : '0';
+        const hasAiSignal = Boolean(report.aiGenerated || meta?.ai || meta?.producer?.signature === 'ai-download' || (textSignals?.band && textSignals.band !== 'none'));
+        card.dataset.batchAi = hasAiSignal ? '1' : '0';
         card.dataset.batchCredential = report.found ? '1' : '0';
         card.innerHTML = `<summary class="valid-item-summary">${summaryInner(file.name, report, meta, watermark, seal, mine)}</summary>` +
           `<div class="valid-item-body">${renderReportBody(file.name, report, meta, makePreview(file, report, snippet), i, watermark, mine, seal, notesFor(report, i), textSignals, ocrReady)}</div>`;
@@ -2744,7 +2755,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
       paintBatchOverview();
       applyBatchFilter();
       if (report?.state !== 'valid') allValid = false;
-      if (report?.aiGenerated || meta?.ai) anyAi = true;
+      if (report?.aiGenerated || meta?.ai || meta?.producer?.signature === 'ai-download' || (textSignals?.band && textSignals.band !== 'none')) anyAi = true;
       if (report?.madeWithLolly) anyLolly = true;
     }
     // One summary verdict, mirroring the single-file rule: AI in the batch → the
