@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-24T13:35:38.285Z",
+  "generatedAt": "2026-12-25T10:06:45.443Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -6276,8 +6276,8 @@
     {
       "id": "certificate",
       "name": "Certificate",
-      "description": "Completion and award certificates: four styles, print and social sizes, and motion - one name at a time, or a roster from a CSV.",
-      "version": "1.2.2",
+      "description": "Completion and award certificates: eight styles, print and social sizes, and motion - one name at a time, or a roster from a CSV.",
+      "version": "1.3.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -6372,6 +6372,69 @@
             "presenter": "Jonas Weber",
             "presenterTitle": "Community Lead",
             "company": "Riverside Library"
+          }
+        },
+        {
+          "label": "Sanctuary archival fellowship",
+          "values": {
+            "certKind": "achievement",
+            "style": "sanctuary",
+            "sealStyle": "laurel",
+            "firstname": "Clara",
+            "lastname": "Bergstrom",
+            "awardtopic": "Archival Preservation Fellowship",
+            "awarddate": "2026-08-12",
+            "presenter": "Helena Novak",
+            "presenterTitle": "Chief Curator",
+            "company": "Harbour Shire Archive"
+          }
+        },
+        {
+          "label": "Engraved diploma",
+          "values": {
+            "certKind": "completion",
+            "style": "engraved",
+            "sealStyle": "crest",
+            "firstname": "David",
+            "lastname": "Okafor",
+            "awardtopic": "Applied Typography and Print Craft",
+            "awarddate": "2026-09-20",
+            "presenter": "Martin Keller",
+            "presenterTitle": "Dean of Studies",
+            "company": "Northwind Institute",
+            "serial": "No. 2026-0891"
+          }
+        },
+        {
+          "label": "Editorial design award, portrait",
+          "values": {
+            "certKind": "award",
+            "style": "editorial",
+            "sealStyle": "minimal",
+            "pageSize": "social-portrait",
+            "firstname": "Sora",
+            "lastname": "Takahashi",
+            "awardtopic": "Editorial Design Prize",
+            "awarddate": "2026-10-04",
+            "presenter": "Nadia Benali",
+            "presenterTitle": "Editorial Director",
+            "company": "Civic Press"
+          }
+        },
+        {
+          "label": "Brutal poster recognition, square",
+          "values": {
+            "certKind": "participation",
+            "style": "brutal",
+            "sealStyle": "stamp",
+            "pageSize": "social-square",
+            "firstname": "Mateo",
+            "lastname": "Silveira",
+            "awardtopic": "Open Design Systems Summit",
+            "awarddate": "2026-11-14",
+            "presenter": "Hannah Lind",
+            "presenterTitle": "Summit Chair",
+            "company": "Open Craft Guild"
           }
         }
       ],
@@ -6533,7 +6596,7 @@
       "id": "print-sheet",
       "name": "Print Sheet",
       "description": "Lay one design - or a whole pile of them - out n-up on A4, Letter or A3, across as many pages as it takes, with crop marks in the margin.",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -6618,6 +6681,45 @@
             "margin": 10,
             "ticks": true,
             "tickShape": "rect"
+          }
+        },
+        {
+          "label": "Crosshair proof sheet, 2 x 2",
+          "values": {
+            "sheet": "a4",
+            "rows": 2,
+            "cols": 2,
+            "gap": 6,
+            "margin": 12,
+            "ticks": true,
+            "markStyle": "crosshair",
+            "showSlug": true
+          }
+        },
+        {
+          "label": "Kiss-cut sticker sheet, 3 x 3",
+          "values": {
+            "sheet": "a4",
+            "rows": 3,
+            "cols": 3,
+            "gap": 6,
+            "margin": 12,
+            "ticks": true,
+            "tickShape": "round-rect",
+            "markStyle": "dashed"
+          }
+        },
+        {
+          "label": "Tear-off coupons, 4 x 2 with slug",
+          "values": {
+            "sheet": "a4",
+            "rows": 4,
+            "cols": 2,
+            "gap": 4,
+            "margin": 12,
+            "ticks": true,
+            "markStyle": "frame",
+            "showSlug": true
           }
         }
       ],
@@ -7580,7 +7682,7 @@
       "id": "link-card",
       "name": "Link Card",
       "description": "Paste a link, get a social card in your design system - title, description, site chip and a thumbnail, at Open Graph, square or summary size.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "community",
       "category": "everyone",
       "listed": false,
@@ -7654,6 +7756,50 @@
             "color": "#f4f6f7",
             "background": "#14181b",
             "accent": "#7fd1b9"
+          }
+        },
+        {
+          "label": "Sanctuary note, Open Graph",
+          "values": {
+            "style": "sanctuary",
+            "layout": "og-horizontal",
+            "heading": "Room to read the work",
+            "body": "Archival spacing, a quiet hairline divider, and steady contrast across light and dark grounds.",
+            "siteName": "Harbour Shire",
+            "url": "https://harbourshire.example/notes/space"
+          }
+        },
+        {
+          "label": "Editorial essay, square",
+          "values": {
+            "style": "editorial",
+            "layout": "square",
+            "heading": "A brief history of the index card",
+            "body": "Why small fixed surfaces keep writing sharper than an infinite page.",
+            "siteName": "Civic Press",
+            "url": "https://civicpress.example/essays/index-card"
+          }
+        },
+        {
+          "label": "Contrast launch, summary",
+          "values": {
+            "style": "contrast",
+            "layout": "twitter-summary",
+            "heading": "Release 5.0 is ready",
+            "body": "Sharper previews, balanced typography, and contrast-checked accent bands.",
+            "siteName": "Northwind Tools",
+            "url": "https://northwind.example/releases/5-0"
+          }
+        },
+        {
+          "label": "Framed showcase, Open Graph",
+          "values": {
+            "style": "framed",
+            "layout": "og-horizontal",
+            "heading": "Field guide to print craft",
+            "body": "Margins, binding notes, and paper weights for small independent runs.",
+            "siteName": "Bindery Notes",
+            "url": "https://bindery.example/guide"
           }
         }
       ],
@@ -11819,7 +11965,7 @@
       "id": "work-avatar",
       "name": "Work Avatar",
       "description": "A round profile photo with a treatment and a ring of text - the campaign badge for LinkedIn, in your design system's colours and type.",
-      "version": "1.2.4",
+      "version": "1.3.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -11884,6 +12030,39 @@
             "textAnchor": "middle",
             "textPosition": 50,
             "textSize": 70
+          }
+        },
+        {
+          "label": "Double ring, mono photo",
+          "values": {
+            "ringStyle": "double",
+            "treatment": "mono",
+            "ringGradient": false,
+            "text": "#COMMUNITY BUILDER",
+            "textAnchor": "middle",
+            "textPosition": 50
+          }
+        },
+        {
+          "label": "Dashed campaign ring",
+          "values": {
+            "ringStyle": "dashed",
+            "ringGradient": true,
+            "text": "#OPEN SOURCE SUMMIT",
+            "textAnchor": "middle",
+            "textPosition": 50
+          }
+        },
+        {
+          "label": "Badge pill arc, text below",
+          "values": {
+            "ringStyle": "pill",
+            "ringFade": 0,
+            "ringGradient": false,
+            "text": "#SPEAKER",
+            "textAnchor": "middle",
+            "textPosition": 50,
+            "textSize": 66
           }
         }
       ],

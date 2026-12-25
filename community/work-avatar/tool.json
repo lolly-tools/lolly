@@ -3,7 +3,7 @@
   "name": "Work Avatar",
   "description": "A round profile photo with a treatment and a ring of text - the campaign badge for LinkedIn, in your design system's colours and type.",
   "a11yLabel": "Round profile photo in a ring reading {{default text \"nothing\"}}",
-  "version": "1.2.4",
+  "version": "1.3.0",
   "engineVersion": "^1.214.0",
   "status": "community",
   "category": "everyone",
@@ -57,9 +57,48 @@
         "textPosition": 50,
         "textSize": 70
       }
+    },
+    {
+      "label": "Double ring, mono photo",
+      "values": {
+        "ringStyle": "double",
+        "treatment": "mono",
+        "ringGradient": false,
+        "text": "#COMMUNITY BUILDER",
+        "textAnchor": "middle",
+        "textPosition": 50
+      }
+    },
+    {
+      "label": "Dashed campaign ring",
+      "values": {
+        "ringStyle": "dashed",
+        "ringGradient": true,
+        "text": "#OPEN SOURCE SUMMIT",
+        "textAnchor": "middle",
+        "textPosition": 50
+      }
+    },
+    {
+      "label": "Badge pill arc, text below",
+      "values": {
+        "ringStyle": "pill",
+        "ringFade": 0,
+        "ringGradient": false,
+        "text": "#SPEAKER",
+        "textAnchor": "middle",
+        "textPosition": 50,
+        "textSize": 66
+      }
     }
   ],
   "render": {
+    "denseSections": [
+      "Photo",
+      "Ring",
+      "Text",
+      "Canvas"
+    ],
     "sectionIcons": {
       "Photo": "headshot",
       "Ring": "ring",
@@ -311,6 +350,18 @@
         {
           "value": "full",
           "label": "Full ring"
+        },
+        {
+          "value": "double",
+          "label": "Double ring"
+        },
+        {
+          "value": "dashed",
+          "label": "Dashed ring"
+        },
+        {
+          "value": "pill",
+          "label": "Badge pill arc"
         },
         {
           "value": "none",

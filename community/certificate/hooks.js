@@ -516,7 +516,8 @@ var SHAPES = [
   { id: 'story', min: 0, h: 1778 },
 ];
 
-var STYLES = ['classic', 'modern', 'minimal', 'celebration'];
+var STYLES = ['classic', 'modern', 'minimal', 'celebration', 'sanctuary', 'engraved', 'editorial', 'brutal'];
+var SEAL_STYLES = ['crest', 'laurel', 'minimal', 'stamp'];
 var MOTIONS = ['none', 'fade', 'reveal', 'shimmer', 'confetti'];
 
 // === lolly:rules - generated from community/certificate/rules.json; edit rules.json and run node scripts/compile-tool-rules.ts ===
@@ -753,11 +754,13 @@ function paletteFor(style, t, args, shape) {
   } else {
     p.paper = oPaper || surface;
     p.ink = oInk || readable([text, '#111111', '#ffffff'], p.paper, 4.5);
-    if (style === 'modern') {
-      // The lead becomes a panel; the accent is a short bar beside the name.
+    if (style === 'modern' || style === 'brutal') {
+      // The lead becomes a panel or accent band; the accent sits on paper.
       p.panel = oAccent || lead;
       p.panelInk = readable([t.onLead, surface, text, '#ffffff', '#111111'], p.panel, 4.5);
-      p.accent = readable([t.partner, p.panel, p.ink], p.paper, 2);
+      p.accent = style === 'brutal'
+        ? readable([p.panel, t.partner, p.ink], p.paper, 3)
+        : readable([t.partner, p.panel, p.ink], p.paper, 2);
     } else {
       p.accent = oAccent || readable([lead, t.partner, p.ink], p.paper, 3);
       p.panel = p.accent;
@@ -766,18 +769,26 @@ function paletteFor(style, t, args, shape) {
     p.second = t.partner && t.partner !== p.accent && contrast(t.partner, p.paper) >= 1.4
       ? t.partner : mix(p.accent, p.paper, 0.4);
     p.muted = t.muted && contrast(t.muted, p.paper) >= 3.5 ? t.muted : mix(p.ink, p.paper, 0.4);
-    p.rule = mix(p.paper, p.accent, 0.45);
+    if (style === 'sanctuary') p.rule = mix(p.paper, p.accent, 0.34);
+    else if (style === 'engraved') p.rule = mix(p.paper, p.accent, 0.52);
+    else if (style === 'editorial') p.rule = mix(p.paper, p.ink, 0.2);
+    else if (style === 'brutal') p.rule = p.ink;
+    else p.rule = mix(p.paper, p.accent, 0.45);
   }
-  p.edge = t.edge && contrast(t.edge, p.paper) >= 1.2 ? t.edge : mix(p.paper, p.ink, 0.22);
+  p.edge = style === 'brutal' ? p.ink : (t.edge && contrast(t.edge, p.paper) >= 1.2 ? t.edge : mix(p.paper, p.ink, 0.22));
 
-  // The seal: a rosette in the accent (Classic, Celebration), a badge in the
-  // panel's ink (Modern), a ring in the accent (Minimal).
+  // The seal: a rosette in the accent (Classic, Celebration, Engraved), a badge
+  // in the panel's ink (Modern) or panel fill (Brutal), a ring in the accent
+  // (Minimal, Sanctuary, Editorial).
   if (style === 'modern' && shape === 'wide') {
     p.seal = p.panel;
     p.sealInk = p.panelInk;
   } else if (style === 'modern') {
     p.seal = p.panelInk;
     p.sealInk = p.panel;
+  } else if (style === 'brutal') {
+    p.seal = p.panel;
+    p.sealInk = p.panelInk;
   } else {
     p.seal = p.accent;
     p.sealInk = readable([p.accent === lead ? t.onLead : '', p.paper, '#ffffff', '#111111'], p.seal, 3);
@@ -866,8 +877,14 @@ function boxes(style, shape, sheetW) {
   if (shape === 'wide') w = sheetW - 480;
   else if (style === 'modern') w = portrait ? sheetW - 190 : sheetW - 340 - 150;
   else if (style === 'minimal') w = sheetW - 200;
+  else if (style === 'sanctuary') w = Math.min(820, sheetW - (portrait ? 200 : 280));
+  else if (style === 'engraved') w = Math.min(880, sheetW - (portrait ? 200 : 250));
+  else if (style === 'editorial') w = sheetW - (portrait ? 200 : 240);
+  else if (style === 'brutal') w = sheetW - (portrait ? 180 : 220);
   else w = Math.min(900, sheetW - (portrait ? 190 : 230));
   if (style === 'minimal') nameMax = Math.round(nameMax * 1.15);
+  if (style === 'editorial') nameMax = Math.round(nameMax * 1.12);
+  if (style === 'brutal') nameMax = Math.round(nameMax * 1.14);
   if (style === 'modern' && !portrait) nameMax = Math.round(nameMax * 0.94);
   return { width: Math.max(260, w), nameMax: nameMax, courseMax: courseMax, courseLines: portrait ? 3 : 2 };
 }
@@ -1046,6 +1063,7 @@ function sheetFor(pageW, pageH, canvas) {
 
 function build(args, theme, logoUrl, lang, canvas) {
   var style = pick(STYLES, str(args.style), 'classic');
+  var sealStyle = pick(SEAL_STYLES, str(args.sealStyle), 'crest');
   var motion = pick(MOTIONS, str(args.motion), 'none');
   var kind = own(KINDS, str(args.certKind)) ? str(args.certKind) : KIND_DEFAULT;
   var pageKey = own(PAGES, str(args.pageSize)) ? str(args.pageSize) : PAGE_DEFAULT;
@@ -1069,6 +1087,15 @@ function build(args, theme, logoUrl, lang, canvas) {
   var glyph = GLYPHS[KINDS[kind].glyph];
   var showSeal = args.seal !== false;
   var celebrate = style === 'celebration';
+  var isSanctuary = style === 'sanctuary';
+  var isEngraved = style === 'engraved';
+  var isEditorial = style === 'editorial';
+  var isBrutal = style === 'brutal';
+  var sealRibbons = sealStyle === 'crest' && (style === 'classic' || celebrate || isEngraved);
+  var sealScallop = sealStyle === 'crest' && (style === 'classic' || celebrate || isEngraved);
+  var sealRing = sealStyle === 'minimal' || (sealStyle === 'crest' && (style === 'minimal' || isSanctuary || isEditorial));
+  var sealLaurel = sealStyle === 'laurel';
+  var sealStamp = sealStyle === 'stamp';
   var ornamentList = celebrate ? ornaments(p.confetti, shape.id) : [];
   var pieces = motion === 'confetti' ? confettiPieces(p.confetti) : [];
   // The sheet reads in its print language: ar and ur lay it out right to left
@@ -1116,19 +1143,25 @@ function build(args, theme, logoUrl, lang, canvas) {
     nameLines: nameFit.lines,
     courseSizeU: fitCourse(course || ' ', box),
     courseLines: box.courseLines,
-    hasFrame: style === 'classic' || celebrate,
-    hasInnerRule: style === 'classic',
-    hasPanel: style === 'modern',
+    hasFrame: style === 'classic' || celebrate || isSanctuary || isEngraved || isBrutal,
+    hasInnerRule: style === 'classic' || isSanctuary || isEngraved,
+    hasPanel: style === 'modern' || isBrutal,
+    hasBotanical: isSanctuary,
+    hasGuilloche: isEngraved,
+    hasAccentBar: isEditorial,
 
     // The seal.
     hasSeal: showSeal,
-    sealRibbons: style === 'classic' || celebrate,
-    sealScallop: style === 'classic' || celebrate,
-    sealRing: style === 'minimal',
+    sealStyle: sealStyle,
+    sealRibbons: sealRibbons,
+    sealScallop: sealScallop,
+    sealRing: sealRing,
+    sealLaurel: sealLaurel,
+    sealStamp: sealStamp,
     sealEdge: scallopPath(22),
     sealGlyph: glyph.d,
     sealStroke: glyph.stroke,
-    sealViewH: style === 'classic' || celebrate ? 150 : 120,
+    sealViewH: sealRibbons ? 150 : 120,
 
     // Celebration's printed confetti and the falling confetti of the motion.
     ornaments: ornamentList,
@@ -1178,7 +1211,7 @@ function autoColorsFor(style, theme, args, shape) {
   return {
     color: { value: without('color').ink, source: source },
     background: { value: without('background').paper, source: source },
-    accent: { value: style === 'modern' ? accent.panel : accent.accent, source: source },
+    accent: { value: (style === 'modern' || style === 'brutal') ? accent.panel : accent.accent, source: source },
   };
 }
 
@@ -1188,11 +1221,12 @@ function blank(note, lang) {
   return out;
 }
 
-// The ground the logo sits on: Modern's panel, else the paper.
+// The ground the logo sits on: Modern's panel or Brutal's band, else the paper.
 function logoGround(args, theme) {
   var style = pick(STYLES, str(args.style), 'classic');
   var p = paletteFor(style, theme, args);
-  return { dark: isDark(style === 'modern' ? p.panel : p.paper), colourGround: style === 'modern' || style === 'celebration' };
+  var onBand = style === 'modern' || style === 'brutal';
+  return { dark: isDark(onBand ? p.panel : p.paper), colourGround: onBand || style === 'celebration' };
 }
 
 async function compute(model, lang, canvas) {

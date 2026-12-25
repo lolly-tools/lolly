@@ -36,11 +36,37 @@
             fill="none" stroke="#14171a" stroke-opacity="0.5" stroke-width="{{../hairline}}" stroke-dasharray="1.6 1.2"/>
       {{/each}}
       {{/if}}
+      {{~#if isFrame}}
+      {{#each cells}}
+      <rect class="ps-frame" x="{{x}}" y="{{y}}" width="{{w}}" height="{{h}}" rx="{{rx}}"
+            fill="none" stroke="#14171a" stroke-opacity="0.35" stroke-width="{{../hairline}}"/>
+      {{/each}}
+      {{/if~}}
+      {{~#if isDashed}}
+      {{#each cells}}
+      <rect class="ps-dash" x="{{x}}" y="{{y}}" width="{{w}}" height="{{h}}" rx="{{rx}}"
+            fill="none" stroke="#14171a" stroke-opacity="0.65" stroke-width="0.22" stroke-dasharray="1.8 1.2"/>
+      {{/each}}
+      {{/if~}}
 
       {{#each ticks}}
       <line class="ps-tick" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}"
             stroke="#14171a" stroke-width="{{../hairline}}"/>
       {{/each}}
+      {{~#if isCrosshair}}
+      {{#each regMarks}}
+      <g class="ps-reg" fill="none" stroke="#14171a" stroke-width="{{../hairline}}">
+        <circle cx="{{cx}}" cy="{{cy}}" r="{{r}}"/>
+        <circle class="ps-reg-dot" cx="{{cx}}" cy="{{cy}}" r="{{dot}}" fill="#14171a" stroke="none"/>
+        <line x1="{{x1}}" y1="{{cy}}" x2="{{x2}}" y2="{{cy}}"/>
+        <line x1="{{cx}}" y1="{{y1}}" x2="{{cx}}" y2="{{y2}}"/>
+      </g>
+      {{/each}}
+      {{/if~}}
+      {{~#if showSlug}}
+      <text class="ps-text ps-slug" x="{{slugX}}" y="{{slugY}}"
+            font-family="{{@root._fontBrand}}" font-size="{{slugSize}}" fill="#14171a" fill-opacity="0.58">{{slugText}}</text>
+      {{/if~}}
 
       {{#if hint}}
       <text class="ps-text" x="{{hintX}}" y="{{hintY}}" text-anchor="middle"
