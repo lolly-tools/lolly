@@ -1157,13 +1157,26 @@ async function render(
 
   // A tool preview is a build artifact (catalog/previews/) that, though committed, can
   // be missing on a fresh checkout / before `pnpm run previews`, or drift from the index
-  // - when one 404s, reveal the tool's inline icon instead of a broken image. Error
-  // events don't bubble, so listen in the capture phase, scoped to tool previews so
-  // library/session thumbs are untouched (mirrors gallery.ts).
+  // - when one 404s, reveal the tool's inline icon instead of a broken image. Failed
+  // asset thumbnails swap to a labelled stub so no card shows a broken-image icon.
+  // Error events don't bubble, so listen in the capture phase.
   body.addEventListener('error', (e) => {
     const img = e.target;
-    if (img instanceof HTMLImageElement && img.classList.contains('asset-picker-toolitem-preview')) {
+    if (!(img instanceof HTMLImageElement)) return;
+    if (img.classList.contains('asset-picker-toolitem-preview')) {
       img.closest('.asset-picker-toolitem')?.classList.add('no-preview');
+      return;
+    }
+    if (img.classList.contains('asset-picker-thumb') && !img.hasAttribute('data-thumb-fallback')) {
+      const card = img.closest<HTMLElement>('[data-asset-id]') ?? img.closest<HTMLElement>('.asset-picker-card')?.querySelector<HTMLElement>('[data-asset-id]');
+      const id = card?.dataset.assetId;
+      const ref = id ? (candidateById.get(id) ?? userAssets.find(a => a.id === id)) : undefined;
+      const label = String(ref?.format || ref?.type || '').toUpperCase() || '▦';
+      const stub = document.createElement('span');
+      stub.className = 'asset-picker-thumb asset-picker-thumb-stub';
+      stub.setAttribute('aria-hidden', 'true');
+      stub.textContent = label;
+      img.replaceWith(stub);
     }
   }, true);
 

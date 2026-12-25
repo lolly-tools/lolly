@@ -530,6 +530,26 @@ function tileShell({ ref, kind, batch, cover, title, sub, badges, openAttr, open
     </div>`;
 }
 
+/**
+ * Swap a failed tile or folder mosaic image to its styled empty placeholder.
+ * Call from a capture-phase `error` listener on the grid or overlay container.
+ */
+export function replaceFailedTileImg(target: EventTarget | null): boolean {
+  const img = target as HTMLImageElement | null;
+  if (img?.tagName !== 'IMG' || img.hasAttribute('data-thumb-fallback')) return false;
+  const emptyClass = img.classList.contains('tile-cover')
+    ? 'tile-cover tile-cover--empty'
+    : img.classList.contains('folder-cell')
+      ? 'folder-cell folder-cell--empty'
+      : '';
+  if (!emptyClass) return false;
+  const span = img.ownerDocument.createElement('span');
+  span.className = emptyClass;
+  span.setAttribute('aria-hidden', 'true');
+  img.replaceWith(span);
+  return true;
+}
+
 // ── Time / size helpers (shared) ────────────────────────────────────────────
 // Canonical implementations live in ./lib/format.ts; re-exported here so
 // existing importers of these names keep working.

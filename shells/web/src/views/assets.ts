@@ -301,6 +301,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   cat.textThumbs = null;     // on-screen-gated text-excerpt upgrader
   cat.motionThumbs = null;   // intent gate for every video thumbnail
   cat.pdfThumbs = null;      // on-screen-gated PDF first-page upgrader
+  cat.svgzThumbs = null;     // on-screen-gated SVGZ gunzip upgrader
   cat.emojiSpecimens = null; // on-screen-gated emoji-set specimen drawer
   cat.viewOptsOpen = false;
   cat.closeViewOpts = () => {};              // set in wire(); called on teardown
@@ -550,6 +551,8 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     cat.motionThumbs = null;
     cat.pdfThumbs?.destroy();
     cat.pdfThumbs = null;
+    cat.svgzThumbs?.destroy();
+    cat.svgzThumbs = null;
     // …and stop drawing emoji specimens: a pack that finishes loading after the
     // view is gone must not paint into a grid nobody is looking at.
     cat.emojiSpecimens?.destroy();
