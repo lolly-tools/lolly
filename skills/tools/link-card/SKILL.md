@@ -5,7 +5,7 @@ description: "Operate the Lolly Link Card tool (link-card) using its declared in
 
 # Link Card
 
-Tool ID: `link-card`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
+Tool ID: `link-card`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
 
 Paste a link, get a social card in your design system - title, description, site chip and a thumbnail, at Open Graph, square or summary size.
 
@@ -29,6 +29,7 @@ Required host APIs: none. Device capabilities: none.
 | imageFit | select |  |
 | imageFraming | vector |  |
 | layout | select |  |
+| style | select |  |
 | color | color |  |
 | background | color |  |
 | accent | color |  |

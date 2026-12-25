@@ -382,10 +382,10 @@ The **Lolly Theme swap** tool opens as **Keep the design**: [its address](/t/reb
 - **[Lolly Annotate](/t/annotate)** marks up your own screenshot with arrows, boxes, numbered steps, callouts, a highlighter and a spotlight dim.
 - **[Lolly QR Code](/t/qr-code)** makes codes and also reads them. Set **Mode** to **Scan** to read a QR code or barcode on your device, from the camera, an image or pasted text. Scan mode shows what a code carries (a link, Wi-Fi details, a contact or a product code) and copies first; opening, joining or adding takes a separate tap. Scan used to be a tool of its own, and an old Scan link still opens.
 - **Lolly Claim** is now part of [Lolly Verify](#check-where-a-file-came-from): open your file there and choose **Add your credentials**. [The Claim address](/t/claim) opens Lolly Verify, and an older link that carries its settings still opens the tool.
-- **[Lolly Countdown](/t/countdown-timer)** is a countdown with a live progress ring. Click to pause.
+- **[Lolly Countdown](/t/countdown-timer)** is a countdown with seven looks (including Sanctuary, Split-flap, Ring and Brutal), four aspect presets and four motion modes. Click to pause.
 - **[Lolly Jump](/t/jump)** makes a one-link landing page with your links, heading, portrait and colours. The page lives inside the link you share.
 - **[Lolly Sandbox](/t/sandbox)** runs pasted HTML, CSS and JavaScript, or a JSX or TypeScript component, in a private offline sandbox.
-- **[Lolly Prompt Card](/t/prompt-card)** typesets a long prompt into one compact image for a multimodal model, since image input often costs less than the same words as text.
+- **[Lolly Prompt Card](/t/prompt-card)** typesets a long prompt into one compact image for a multimodal model, with five presets (Clean, Paper, Terminal, Editorial and High contrast), monospace or sans type and an optional header label.
 
 ---
 

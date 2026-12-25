@@ -3,7 +3,9 @@
     "id": "timerMode",
     "label": "Use",
     "type": "select",
+    "display": "segmented",
     "default": "live",
+    "section": "Timer",
     "options": [
       {
         "value": "live",
@@ -20,19 +22,77 @@
     "id": "eventLook",
     "label": "Timer style",
     "type": "select",
+    "display": "picker",
     "default": "classic",
+    "section": "Style",
     "options": [
       {
         "value": "classic",
-        "label": "Classic"
+        "label": "Classic",
+        "group": "Everyday",
+        "glyph": "M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16zM12 8v4l3 2"
       },
       {
         "value": "signal",
-        "label": "Signal"
+        "label": "Signal",
+        "group": "Everyday",
+        "glyph": "M3 5h6l-6 14zM21 19h-6l6-14zM9 12h6"
       },
       {
         "value": "orbit",
-        "label": "Orbit"
+        "label": "Orbit",
+        "group": "Everyday",
+        "glyph": "M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18zM12 6.5a5.5 5.5 0 1 1 0 11a5.5 5.5 0 1 1 0-11z"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary",
+        "group": "Editorial & Luxury",
+        "glyph": "M4 5h16v14H4zM6.5 7.5h11v9h-11zM9.5 12h5"
+      },
+      {
+        "value": "split-flap",
+        "label": "Split-flap",
+        "group": "Stage & Transit",
+        "glyph": "M3 6h7.5v12H3zM13.5 6H21v12h-7.5zM3 12h7.5M13.5 12H21"
+      },
+      {
+        "value": "ring",
+        "label": "Ring",
+        "group": "Stage & Transit",
+        "glyph": "M12 3.5a8.5 8.5 0 1 1-6 14.5M12 3.5v2M20.5 12h-2M12 20.5v-2M3.5 12h2"
+      },
+      {
+        "value": "brutal",
+        "label": "Brutal",
+        "group": "Stage & Transit",
+        "glyph": "M3 4h18v16H3zM3 8h18M7 13h4M13 13h4M7 16h10"
+      }
+    ]
+  },
+  {
+    "id": "motionStyle",
+    "label": "Motion",
+    "type": "select",
+    "display": "segmented",
+    "default": "steady",
+    "section": "Style",
+    "options": [
+      {
+        "value": "steady",
+        "label": "Steady"
+      },
+      {
+        "value": "tick",
+        "label": "Tick"
+      },
+      {
+        "value": "pulse",
+        "label": "Pulse"
+      },
+      {
+        "value": "cascade",
+        "label": "Cascade"
       }
     ]
   },
@@ -40,6 +100,54 @@
     "id": "eventName",
     "type": "text",
     "label": "Event title",
-    "default": ""
+    "default": "",
+    "maxLength": 120,
+    "section": "Copy & size"
+  },
+  {
+    "id": "subheading",
+    "type": "text",
+    "label": "Subtitle",
+    "default": "",
+    "maxLength": 140,
+    "section": "Copy & size",
+    "help": "Venue, tagline, or URL shown beneath the timer."
+  },
+  {
+    "id": "aspect",
+    "label": "Aspect",
+    "type": "select",
+    "default": "screen-16x9",
+    "section": "Copy & size",
+    "options": [
+      {
+        "value": "screen-16x9",
+        "label": "Screen 16:9 · 1600 × 900",
+        "width": 1600,
+        "height": 900,
+        "unit": "px"
+      },
+      {
+        "value": "square-1x1",
+        "label": "Square 1:1 · 1080 × 1080",
+        "width": 1080,
+        "height": 1080,
+        "unit": "px"
+      },
+      {
+        "value": "vertical-9x16",
+        "label": "Vertical 9:16 · 1080 × 1920",
+        "width": 1080,
+        "height": 1920,
+        "unit": "px"
+      },
+      {
+        "value": "banner-wide",
+        "label": "Banner · 1600 × 480",
+        "width": 1600,
+        "height": 480,
+        "unit": "px"
+      }
+    ]
   }
 ]

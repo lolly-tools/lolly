@@ -740,6 +740,18 @@
             .attr('fill', spot === 0 ? stripe(0) : 'none');
         }
       }
+    } else if (cfg.chartStyle === 'sanctuary') {
+      var insetS = Math.max(10, Math.round(PAD * 0.35));
+      root.append('rect').attr('class', 'style-frame').attr('aria-hidden', 'true')
+        .attr('x', insetS).attr('y', insetS).attr('width', W - insetS * 2).attr('height', H - insetS * 2)
+        .attr('rx', 8).attr('fill', 'none').attr('stroke', ink).attr('stroke-width', 1).attr('stroke-opacity', 0.14);
+    } else if (cfg.chartStyle === 'brutal') {
+      var insetB = Math.max(6, Math.round(PAD * 0.2));
+      var frameB = root.append('g').attr('class', 'style-frame').attr('aria-hidden', 'true');
+      frameB.append('rect').attr('x', insetB).attr('y', insetB).attr('width', W - insetB * 2).attr('height', H - insetB * 2)
+        .attr('fill', 'none').attr('stroke', ink).attr('stroke-width', 3).attr('stroke-opacity', 0.9);
+      frameB.append('rect').attr('x', insetB).attr('y', insetB).attr('width', W - insetB * 2).attr('height', Math.max(6, Math.round(PAD * 0.16)))
+        .attr('fill', ink).attr('fill-opacity', 0.9);
     }
     var titleSz = cfg.titleSize || 34;
     var titleLines = cfg.heading ? wrapToWidth(cfg.heading, W - 2 * PAD, titleSz, cfg.titleWeight, 3) : [];
@@ -1217,20 +1229,23 @@
     var d3 = api.d3, cfg = api.cfg, ink = api.ink;
     if (!cfg.showGrid && !cfg.showAxes) return;
     var ticks = scale.ticks ? scale.ticks(cfg.tickCount) : [];
+    var gridW = cfg.chartStyle === 'sanctuary' ? 0.75 : cfg.chartStyle === 'brutal' ? 1.5 : 1;
+    var gridZeroOp = cfg.chartStyle === 'sanctuary' ? 0.16 : cfg.chartStyle === 'brutal' ? 0.95 : 0.28;
+    var gridOp = cfg.chartStyle === 'sanctuary' ? 0.06 : cfg.chartStyle === 'brutal' ? 0.22 : 0.1;
     var g = api.root.append('g').attr('class', 'value-axis').attr('data-canvas-input', 'numberFormat');
     ticks.forEach(function (t) {
       if (dir === 'y') {
         var y = scale(t);
         if (cfg.showGrid) g.append('line').attr('x1', plot.x).attr('y1', y).attr('x2', plot.x + plot.w).attr('y2', y)
-          .attr('stroke', ink).attr('stroke-width', 1).attr('opacity', t === 0 ? 0.28 : 0.1);
+          .attr('stroke', ink).attr('stroke-width', gridW).attr('opacity', t === 0 ? gridZeroOp : gridOp);
         if (cfg.showAxes) g.append('text').attr('x', plot.x - 8).attr('y', y + 5).attr('text-anchor', 'end')
-          .attr('font-size', clamp(cfg.labelSize, 11, 22)).attr('fill', ink).attr('opacity', 0.6).text(api.fmt(t));
+          .attr('font-size', clamp(cfg.labelSize, 11, 22)).attr('fill', ink).attr('opacity', cfg.chartStyle === 'brutal' ? 0.9 : 0.6).text(api.fmt(t));
       } else {
         var x = scale(t);
         if (cfg.showGrid) g.append('line').attr('x1', x).attr('y1', plot.y).attr('x2', x).attr('y2', plot.y + plot.h)
-          .attr('stroke', ink).attr('stroke-width', 1).attr('opacity', t === 0 ? 0.28 : 0.1);
+          .attr('stroke', ink).attr('stroke-width', gridW).attr('opacity', t === 0 ? gridZeroOp : gridOp);
         if (cfg.showAxes) g.append('text').attr('x', x).attr('y', plot.y + plot.h + clamp(cfg.labelSize,11,22) + 6).attr('text-anchor', 'middle')
-          .attr('font-size', clamp(cfg.labelSize, 11, 22)).attr('fill', ink).attr('opacity', 0.6).text(api.fmt(t));
+          .attr('font-size', clamp(cfg.labelSize, 11, 22)).attr('fill', ink).attr('opacity', cfg.chartStyle === 'brutal' ? 0.9 : 0.6).text(api.fmt(t));
       }
     });
   }
@@ -1496,7 +1511,7 @@
     var mode = (series.length > 1) ? cfg.stackMode : 'grouped';
     var scf = api.catColorFn(series.length), ccf = api.catColorFn(api.cats.length);
     var rx = clamp(cfg.cornerRadius, 0, 40);
-    var stroke = cfg.strokeWidth > 0 ? { s: cfg.strokeColor, w: cfg.strokeWidth } : null;
+    var stroke = cfg.strokeWidth > 0 ? { s: cfg.strokeColor, w: cfg.strokeWidth } : (cfg.chartStyle === 'brutal' ? { s: api.ink, w: 2 } : null);
 
     /* Optional sort reorders categories by their series total (or A→Z), carrying
        every series' values with them. `origIdx[k]` is the ORIGINAL index of the
@@ -1823,6 +1838,7 @@
       var c = g.append('circle').attr('cx', px).attr('cy', py).attr('r', r)
         .attr('fill', col).attr('fill-opacity', clamp(cfg.fillOpacity, 0.15, 1));
       if (cfg.strokeWidth > 0) c.attr('stroke', cfg.strokeColor).attr('stroke-width', cfg.strokeWidth);
+      else if (cfg.chartStyle === 'brutal') c.attr('stroke', api.ink).attr('stroke-width', 2);
       else c.attr('stroke', api.guardBg).attr('stroke-width', 1);
       if (cfg.showValues && cats[i]) valueLabel(api, px, py - r - 5 - cfg.valueOffset, trunc(cats[i], 14), 'middle', api.ink, 0.8);
     });
@@ -1964,7 +1980,7 @@
     var pie = d3.pie().sort(null).value(function (d){ return d.value; }).padAngle(cfg.sliceGap / Math.max(R,1));
     var arc = d3.arc().innerRadius(ir).outerRadius(R).cornerRadius(clamp(cfg.cornerRadius, 0, 40));
     var g = api.root.append('g').attr('transform', 'translate(' + cx + ',' + cy + ')');
-    var stroke = cfg.strokeWidth > 0 ? { s: cfg.strokeColor, w: cfg.strokeWidth } : null;
+    var stroke = cfg.strokeWidth > 0 ? { s: cfg.strokeColor, w: cfg.strokeWidth } : (cfg.chartStyle === 'brutal' ? { s: api.ink, w: 2 } : null);
     pie(items).forEach(function (d, i) {
       var col = api.override(d.data.label, legible(ccf(d.data.oi), api.guardBg));
       var p = g.append('path').attr('d', arc(d)).attr('fill', col);
@@ -1998,7 +2014,7 @@
     var g = api.root.append('g').attr('transform', 'translate(' + cx + ',' + oy + ') scale(1,' + k + ')');
     var baseG = g.append('g').attr('transform', 'translate(0,' + depLocal + ')');
     baseArcs.forEach(function (d) { baseG.append('path').attr('d', arcGen(d)).attr('fill', shade(api.override(d.data.label, legible(ccf(d.data.oi), api.guardBg)), -0.30)); });
-    var stroke = cfg.strokeWidth > 0 ? { s: cfg.strokeColor, w: cfg.strokeWidth } : null;
+    var stroke = cfg.strokeWidth > 0 ? { s: cfg.strokeColor, w: cfg.strokeWidth } : (cfg.chartStyle === 'brutal' ? { s: api.ink, w: 2 } : null);
     topArcs.forEach(function (d, i) {
       var col = api.override(d.data.label, legible(ccf(d.data.oi), api.guardBg));
       var p = g.append('path').attr('d', arcGen(d)).attr('fill', col);

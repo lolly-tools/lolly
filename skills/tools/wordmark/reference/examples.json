@@ -1,33 +1,73 @@
 [
   {
-    "label": "Brand semibold",
+    "label": "Clean semibold",
     "values": {
       "text": "Aurora",
+      "style": "clean",
       "weight": 600,
-      "size": 160,
-      "color": "#0c322c"
+      "size": 160
     },
     "theme": "light"
   },
   {
-    "label": "Hairline, wide-tracked",
+    "label": "Editorial caps",
     "values": {
-      "text": "ATELIER",
-      "weight": 100,
-      "tracking": 24,
-      "size": 140,
-      "color": "#1a1a2e"
+      "text": "atelier",
+      "style": "editorial-caps",
+      "subheading": "Zurich & Tokyo",
+      "weight": 300,
+      "tracking": 18,
+      "size": 130
     },
     "theme": "light"
   },
   {
-    "label": "Black, tight",
+    "label": "Framed luxury",
     "values": {
-      "text": "Bold&Co",
-      "weight": 900,
-      "tracking": -2,
-      "size": 180,
-      "color": "#111111"
+      "text": "Maison",
+      "style": "framed",
+      "subheading": "Est. 1998",
+      "textCase": "upper",
+      "weight": 400,
+      "tracking": 18,
+      "size": 130,
+      "padding": 20
+    },
+    "theme": "light"
+  },
+  {
+    "label": "Pill badge",
+    "values": {
+      "text": "LIVE",
+      "style": "pill-badge",
+      "weight": 700,
+      "tracking": 14,
+      "size": 120,
+      "padding": 16
+    },
+    "theme": "light"
+  },
+  {
+    "label": "Accent dot",
+    "values": {
+      "text": "kinetik",
+      "style": "accent-dot",
+      "subheading": "Design Systems",
+      "weight": 700,
+      "tracking": -4,
+      "size": 150
+    },
+    "theme": "light"
+  },
+  {
+    "label": "Masthead rule",
+    "values": {
+      "text": "The Meridian",
+      "style": "rule-below",
+      "subheading": "Quarterly Review",
+      "align": "left",
+      "weight": 600,
+      "size": 140
     },
     "theme": "light"
   },
@@ -35,11 +75,11 @@
     "label": "Mono reverse",
     "values": {
       "text": "lolly.tools",
+      "style": "clean",
       "font": "mono",
       "weight": 500,
       "tracking": 4,
-      "size": 120,
-      "color": "#ffffff"
+      "size": 120
     },
     "theme": "dark"
   }

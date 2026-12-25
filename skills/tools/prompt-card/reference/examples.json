@@ -29,5 +29,61 @@
       "width": 900,
       "height": 1200
     }
+  },
+  {
+    "label": "Warm reading sheet",
+    "values": {
+      "cardStyle": "paper",
+      "fontFamily": "sans",
+      "cardTitle": "Design Review Brief",
+      "columns": "2",
+      "padding": 48,
+      "lineHeight": 1.45,
+      "text": "Purpose\nReview the onboarding flow for clarity, calm pacing, and accessibility.\n\nFocus questions\n- Where does the first screen ask too much?\n- Which labels assume insider vocabulary?\n- Does keyboard focus follow the visual reading order?\n\nOutput\nGroup findings by severity and propose one concrete rewrite per item.",
+      "width": 1200,
+      "height": 840
+    }
+  },
+  {
+    "label": "Developer terminal",
+    "values": {
+      "cardStyle": "terminal",
+      "fontFamily": "mono",
+      "cardTitle": "system-prompt.md",
+      "columns": "1",
+      "padding": 36,
+      "lineHeight": 1.4,
+      "text": "ROLE: Senior systems reviewer\n\nCONSTRAINTS:\n- Never invent APIs or flags that are not in the diff.\n- Cite file paths and line numbers for every finding.\n- Separate blocking defects from style suggestions.\n\nOUTPUT FORMAT:\n1. Summary (max 3 sentences)\n2. Findings ordered by severity\n3. Minimal patch recommendation",
+      "width": 1120,
+      "height": 800
+    }
+  },
+  {
+    "label": "Editorial brief",
+    "values": {
+      "cardStyle": "editorial",
+      "fontFamily": "sans",
+      "cardTitle": "Quarterly Synthesis",
+      "columns": "2",
+      "padding": 44,
+      "lineHeight": 1.42,
+      "text": "Task\nSynthesise the attached customer interviews into one concise narrative brief.\n\nStructure\n- Headline theme\n- Three recurring friction points with verbatim quotes\n- Open hypotheses requiring quantitative validation\n\nTone\nPlain, direct, and free of filler adjectives.",
+      "width": 1280,
+      "height": 800
+    }
+  },
+  {
+    "label": "OCR high-contrast",
+    "values": {
+      "cardStyle": "high-contrast",
+      "fontFamily": "mono",
+      "cardTitle": "STRICT EXTRACT",
+      "columns": "2",
+      "padding": 36,
+      "lineHeight": 1.32,
+      "text": "Extract every invoice field into valid JSON.\n\nRequired keys:\n- vendor_name\n- invoice_number\n- issue_date (ISO 8601)\n- currency\n- line_items: [{ description, qty, unit_price, total }]\n- subtotal\n- tax_total\n- grand_total\n\nIf a field is absent or illegible, return null. Do not guess.",
+      "width": 1024,
+      "height": 768
+    }
   }
 ]

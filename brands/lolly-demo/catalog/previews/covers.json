@@ -20,7 +20,7 @@
    }
   },
   "agenda": {
-   "version": "1.7.0",
+   "version": "1.8.0",
    "light": {
     "templateId": "keynote-spotlight",
     "file": "/catalog/previews/covers/agenda.light.svg"
@@ -42,7 +42,7 @@
    }
   },
   "multi-page-pdf": {
-   "version": "1.3.0",
+   "version": "1.4.0",
    "light": {
     "templateId": "annual-report",
     "file": "/catalog/previews/covers/multi-page-pdf.light.webp"
@@ -75,7 +75,7 @@
    }
   },
   "card": {
-   "version": "1.0.1",
+   "version": "1.1.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/card.light.svg"
@@ -97,7 +97,7 @@
    }
   },
   "certificate": {
-   "version": "1.2.2",
+   "version": "1.3.0",
    "light": {
     "templateId": "award",
     "file": "/catalog/previews/covers/certificate.light.svg"
@@ -108,7 +108,7 @@
    }
   },
   "chart": {
-   "version": "1.32.0",
+   "version": "1.33.0",
    "light": {
     "templateId": "brand-bars",
     "file": "/catalog/previews/covers/chart.light.svg"
@@ -141,7 +141,7 @@
    }
   },
   "diagram-builder": {
-   "version": "1.10.0",
+   "version": "1.11.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/diagram-builder.light.svg"
@@ -152,7 +152,7 @@
    }
   },
   "doc-studio": {
-   "version": "1.5.0",
+   "version": "1.6.0",
    "light": {
     "templateId": "field-report",
     "file": "/catalog/previews/covers/doc-studio.light.svg"
@@ -240,7 +240,7 @@
    }
   },
   "logo-wall": {
-   "version": "1.12.0",
+   "version": "1.13.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/logo-wall.light.svg"
@@ -273,7 +273,7 @@
    }
   },
   "print-sheet": {
-   "version": "2.1.0",
+   "version": "2.2.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/print-sheet.light.svg"
@@ -295,7 +295,7 @@
    }
   },
   "quote-card": {
-   "version": "1.2.0",
+   "version": "1.3.0",
    "light": {
     "templateId": "speaker",
     "file": "/catalog/previews/covers/quote-card.light.webp"
@@ -317,7 +317,7 @@
    }
   },
   "wayfinding-signage": {
-   "version": "1.7.0",
+   "version": "1.8.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/wayfinding-signage.light.svg"
@@ -328,7 +328,7 @@
    }
   },
   "signature": {
-   "version": "1.0.2",
+   "version": "1.1.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/signature.light.svg"
@@ -350,7 +350,7 @@
    }
   },
   "stationery": {
-   "version": "1.2.0",
+   "version": "1.3.0",
    "light": {
     "templateId": "card-card-back",
     "file": "/catalog/previews/covers/stationery.light.svg"
@@ -361,7 +361,7 @@
    }
   },
   "street-map": {
-   "version": "0.5.5",
+   "version": "0.6.0",
    "light": {
     "templateId": "city-poster",
     "file": "/catalog/previews/covers/street-map.light.webp"
@@ -372,7 +372,7 @@
    }
   },
   "work-avatar": {
-   "version": "1.2.4",
+   "version": "1.3.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/work-avatar.light.webp"

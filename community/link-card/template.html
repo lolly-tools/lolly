@@ -1,5 +1,5 @@
-<div class="lc-card lc-{{layoutShape}} lc-{{layoutId}}"
-     data-card-w="{{cardW}}" data-card-h="{{cardH}}" data-card-unit="{{cardUnit}}"
+<div class="lc-card lc-{{layoutShape}} lc-{{layoutId}}{{#if styleClass}} {{styleClass}}{{/if}}"
+     data-card-w="{{cardW}}" data-card-h="{{cardH}}" data-card-unit="{{cardUnit}}"{{#if dataStyle}} data-style="{{dataStyle}}"{{/if}}
      data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{contentLayout}}" data-ornament="{{ornament}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="--content-space:{{surfaceSpacing}};--lc-ink:{{surfaceInk}};--lc-card:{{surfaceGround}};--lc-accent:{{surfaceAccent}};--lc-accent-ink:{{surfaceOnAccent}};--lc-muted:{{surfaceMuted}};--lc-rule:{{surfaceEdge}};--lc-logo-h:{{logoHeight}}{{#if brandRadius}};--lc-radius:{{brandRadius}}{{/if}}">
   {{#if _logoWarning}}<p data-export-hide role="status" style="position:absolute;z-index:10;top:8px;left:8px;right:8px;margin:0;padding:10px 14px;border:1px solid #b45309;border-radius:6px;background:#fffbeb;color:#78350f;font:14px/1.4 sans-serif">{{_logoWarning}}</p>{{/if}}
 

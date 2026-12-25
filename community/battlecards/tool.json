@@ -3,13 +3,19 @@
   "name": "Battlecards",
   "description": "Turn any table into battlecards, tickets, coupons or tiles - one card per row or n-up on a print sheet with trim and crop marks.",
   "a11yLabel": "Battlecards: {{default title \"Battlecards\"}} - one card per table row",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "engineVersion": "^1.358.0",
   "status": "community",
   "category": "everyone",
   "tags": ["battlecard", "ticket", "coupon", "tile", "n-up", "sales", "competitive", "table", "cards", "pdf", "pages", "batch"],
   "render": {
-    "sectionIcons": { "Treatment": "paintbrush" },
+    "denseSections": ["Sheet", "Treatment", "Layout"],
+    "sectionIcons": {
+      "Sheet": "document",
+      "Look": "palette",
+      "Treatment": "paintbrush",
+      "Layout": "grid"
+    },
     "width": 1200,
     "height": 900,
     "formats": ["pdf", "svg", "penpot", "pdf-cmyk", "emf", "png", "webp", "avif", "jpeg", "tiff", "cmyk-tiff"],
@@ -22,6 +28,100 @@
   },
   "isolate": true,
   "hooks": { "onInit": true, "onInput": true, "beforeExport": true },
+  "examples": [
+    {
+      "label": "Executive competitive battlecard",
+      "values": {
+        "kind": "battlecard",
+        "style": "executive",
+        "ground": "surface",
+        "layout": "grid",
+        "title": "Competitive brief",
+        "footer": "Internal sales guide",
+        "data": {
+          "columns": ["Topic", "Why they ask", "What to say", "Proof point"],
+          "rows": [
+            ["Offline reliability", "Field teams lose coverage on site.", "Everything runs locally on the device with zero cloud lag.", "Demo full workflow in flight mode."],
+            ["Data ownership", "Security wants portable records.", "Every file stays open, inspectable and easy to export.", "Share a sample archive during review."]
+          ]
+        }
+      }
+    },
+    {
+      "label": "Bold objection playbook",
+      "values": {
+        "kind": "battlecard",
+        "style": "bold",
+        "ground": "tint",
+        "layout": "grid",
+        "title": "Objection playbook",
+        "footer": "Sales enablement",
+        "data": {
+          "columns": ["Objection", "Short answer", "Follow-up question"],
+          "rows": [
+            ["Switching takes too long", "Import existing tables and keep your layout rules intact.", "Which deck would be easiest to pilot first?"],
+            ["We need brand control", "Every card pulls live tokens and contrast checks automatically.", "Who approves colour and type updates today?"]
+          ]
+        }
+      }
+    },
+    {
+      "label": "Tactical n-up shelf tickets",
+      "values": {
+        "kind": "ticket",
+        "style": "tactical",
+        "cardSize": "shelf-ticket",
+        "sheetSize": "a4-nup",
+        "gutterMm": 6,
+        "cropMarks": true,
+        "title": "Shelf tickets",
+        "data": {
+          "columns": ["Item", "Price", "Note"],
+          "rows": [
+            ["Harbour Roast 1 kg", "$24.50", "Whole bean"],
+            ["Oat Barista 1 L", "$4.80", "Unsweetened"],
+            ["Cold Brew Can", "$5.50", "250 ml chilled"],
+            ["Earl Grey Tin", "$16.00", "Loose leaf"]
+          ]
+        }
+      }
+    },
+    {
+      "label": "Editorial DL coupon voucher",
+      "values": {
+        "kind": "coupon",
+        "style": "editorial",
+        "cardSize": "coupon-dl",
+        "sheetSize": "single",
+        "title": "Seasonal offer",
+        "data": {
+          "columns": ["Offer", "Code", "Valid"],
+          "rows": [
+            ["Save 20% on autumn roasts", "AUTUMN20", "Through 30 November"]
+          ]
+        }
+      }
+    },
+    {
+      "label": "Sanctuary square brand tiles",
+      "values": {
+        "kind": "tile",
+        "style": "sanctuary",
+        "cardSize": "tile-square",
+        "sheetSize": "a4-nup",
+        "gutterMm": 6,
+        "cropMarks": true,
+        "title": "Studio tiles",
+        "data": {
+          "columns": ["Name", "Detail"],
+          "rows": [
+            ["Harbour Studio", "Quiet craft goods"],
+            ["Northline Press", "Small-run print"]
+          ]
+        }
+      }
+    }
+  ],
   "inputs": [
     {
       "id": "kind",
@@ -37,10 +137,33 @@
       ]
     },
     {
+      "id": "title",
+      "label": "Deck title",
+      "type": "text",
+      "default": "Battlecards",
+      "maxLength": 80
+    },
+    {
+      "id": "data",
+      "label": "Table",
+      "type": "table",
+      "urlKey": "t",
+      "help": "One card per row. The first column is each card's title; the other column headings become its field labels. Cells take markdown - **bold**, *italic*, # headings, - bullet and 1. numbered lists, [links](url) and ![images](url). Paste a table copied from a spreadsheet, Notion, Slack or Markdown - or click any text on the card to edit it in place (it bakes back to markdown here). An optional Icon column puts a small image on each card: click the top-right corner of a card to pick one from the catalog. The Copy button hands the finished table back to your spreadsheet."
+    },
+    {
+      "id": "footer",
+      "label": "Footer note",
+      "type": "text",
+      "default": "",
+      "placeholder": "Internal use only · Q3 2026",
+      "maxLength": 120
+    },
+    {
       "id": "cardSize",
       "label": "Card size",
       "type": "select",
       "default": "shelf-ticket",
+      "section": "Sheet",
       "showIf": { "kind": ["ticket", "coupon", "tile"] },
       "help": "Physical trim size for each card in millimetres.",
       "options": [
@@ -57,6 +180,7 @@
       "label": "Sheet layout",
       "type": "select",
       "default": "single",
+      "section": "Sheet",
       "showIf": { "kind": ["ticket", "coupon", "tile"] },
       "help": "Draw one card per page or lay cards n-up on a print sheet with trim, gutter and crop marks.",
       "options": [
@@ -75,6 +199,7 @@
       "max": 30,
       "step": 1,
       "default": 6,
+      "section": "Sheet",
       "showIf": { "kind": ["ticket", "coupon", "tile"] },
       "help": "Physical gap between cards on an n-up sheet."
     },
@@ -83,60 +208,25 @@
       "label": "Crop marks",
       "type": "boolean",
       "default": true,
+      "section": "Sheet",
       "showIf": { "kind": ["ticket", "coupon", "tile"] },
       "help": "Draw trim crop marks around each card on an n-up sheet."
     },
     {
-      "id": "data",
-      "label": "Table",
-      "type": "table",
-      "urlKey": "t",
-      "help": "One card per row. The first column is each card's title; the other column headings become its field labels. Cells take markdown - **bold**, *italic*, # headings, - bullet and 1. numbered lists, [links](url) and ![images](url). Paste a table copied from a spreadsheet, Notion, Slack or Markdown - or click any text on the card to edit it in place (it bakes back to markdown here). An optional Icon column puts a small image on each card: click the top-right corner of a card to pick one from the catalog. The Copy button hands the finished table back to your spreadsheet."
-    },
-    {
-      "id": "title",
-      "label": "Deck title",
-      "type": "text",
-      "default": "Battlecards",
-      "maxLength": 80
-    },
-    {
-      "id": "orientation",
-      "display": "segmented",
-      "label": "Orientation",
+      "id": "style",
+      "label": "Style",
       "type": "select",
-      "default": "landscape",
+      "default": "classic",
+      "section": "Look",
+      "help": "Visual character for cards and n-up sheets. Classic keeps earlier decks looking as before.",
       "options": [
-        { "value": "landscape", "label": "Landscape", "width": 1200, "height": 900, "unit": "px" },
-        { "value": "portrait", "label": "Portrait", "width": 900, "height": 1200, "unit": "px" }
-      ],
-      "help": "The card layout adapts: fields flow as a grid in landscape and stack in portrait."
-    },
-    {
-      "id": "accent",
-      "label": "Accent",
-      "type": "color",
-      "default": "{color.semantic.primary}"
-    },
-    {
-      "id": "bg",
-      "label": "Background",
-      "type": "color",
-      "default": "{color.semantic.surface}"
-    },
-    {
-      "id": "ink",
-      "label": "Text colour",
-      "type": "color",
-      "default": "{color.semantic.text}"
-    },
-    {
-      "id": "footer",
-      "label": "Footer note",
-      "type": "text",
-      "default": "",
-      "placeholder": "Internal use only · Q3 2026",
-      "maxLength": 120
+        { "value": "classic", "label": "Classic" },
+        { "value": "executive", "label": "Executive" },
+        { "value": "sanctuary", "label": "Sanctuary" },
+        { "value": "tactical", "label": "Tactical" },
+        { "value": "bold", "label": "Bold" },
+        { "value": "editorial", "label": "Editorial" }
+      ]
     },
     {
       "id": "ground",
@@ -150,20 +240,41 @@
         {"value": "surface", "label": "Surface"}
       ],
       "help": "Follows this piece’s design system and colourway. Surface uses your background and text colours.",
+      "section": "Look"
+    },
+    {
+      "id": "accent",
+      "label": "Accent",
+      "type": "color",
+      "default": "{color.semantic.primary}",
       "section": "Treatment"
     },
     {
-      "id": "density",
-      "label": "Spacing",
-      "type": "select",
-      "default": "auto",
-      "options": [
-        {"value": "auto", "label": "Fit content"},
-        {"value": "compact", "label": "Compact"},
-        {"value": "comfortable", "label": "Comfortable"},
-        {"value": "spacious", "label": "Spacious"}
-      ],
+      "id": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "{color.semantic.surface}",
       "section": "Treatment"
+    },
+    {
+      "id": "ink",
+      "label": "Text colour",
+      "type": "color",
+      "default": "{color.semantic.text}",
+      "section": "Treatment"
+    },
+    {
+      "id": "orientation",
+      "display": "segmented",
+      "label": "Orientation",
+      "type": "select",
+      "default": "landscape",
+      "section": "Layout",
+      "options": [
+        { "value": "landscape", "label": "Landscape", "width": 1200, "height": 900, "unit": "px" },
+        { "value": "portrait", "label": "Portrait", "width": 900, "height": 1200, "unit": "px" }
+      ],
+      "help": "The card layout adapts: fields flow as a grid in landscape and stack in portrait."
     },
     {
       "id": "layout",
@@ -176,7 +287,20 @@
         {"value": "stack", "label": "Stack"},
         {"value": "editorial", "label": "Editorial"}
       ],
-      "section": "Treatment"
+      "section": "Layout"
+    },
+    {
+      "id": "density",
+      "label": "Spacing",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {"value": "auto", "label": "Fit content"},
+        {"value": "compact", "label": "Compact"},
+        {"value": "comfortable", "label": "Comfortable"},
+        {"value": "spacious", "label": "Spacious"}
+      ],
+      "section": "Layout"
     }
   ]
 }

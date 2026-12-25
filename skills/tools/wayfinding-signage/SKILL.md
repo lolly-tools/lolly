@@ -5,7 +5,7 @@ description: "Operate the Lolly Signage tool (wayfinding-signage) using its decl
 
 # Signage
 
-Tool ID: `wayfinding-signage`. Tool version: `1.7.0`. Engine range: `^1.358.0`.
+Tool ID: `wayfinding-signage`. Tool version: `1.8.0`. Engine range: `^1.358.0`.
 
 Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready.
 
@@ -23,10 +23,8 @@ Required host APIs: none. Device capabilities: none.
 | size | select |  |
 | distance | select |  |
 | distanceMetres | number |  |
-| textWeight | number |  |
-| eventLogo | asset |  |
-| eventName | text |  |
 | heading | text |  |
+| eventName | text |  |
 | directions | blocks |  |
 | body | longtext |  |
 | hours | blocks |  |
@@ -51,15 +49,21 @@ Required host APIs: none. Device capabilities: none.
 | safetyClass | select |  |
 | safetySymbol | asset |  |
 | safetyMessage | longtext |  |
+| eventLogo | asset |  |
 | background | color |  |
 | accent | color |  |
 | signLook | select |  |
-| signMotion | boolean |  |
 | ground | select |  |
-| density | select |  |
 | layout | select |  |
+| cornerStyle | select |  |
+| density | select |  |
+| textWeight | number |  |
+| motionStyle | select |  |
+| signMotion | boolean |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
+
+Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
 
 ## Review
 

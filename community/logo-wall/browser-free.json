@@ -2,18 +2,18 @@
   "version": 1,
   "tool": {
     "id": "logo-wall",
-    "version": "1.12.0",
-    "digest": "a49fcea2687852a8d0c9c82d6b90f5273183c716ae728d758852d4fc9e3c6f93"
+    "version": "1.13.0",
+    "digest": "24f6622a61002f65ee4e992356154469ae65e34f1fb1875523fb1f91de164eed"
   },
   "verdict": "resvg",
   "measured": {
-    "date": "2026-12-04",
+    "date": "2026-12-25",
     "profile": "lolly-demo",
-    "webShell": "18f692238787b127968135704ec00186c6b4f9c4",
+    "webShell": "9ffd0b4c8b02b74332f03461b729637260d9ad8d",
     "renderers": {
       "resvg": "2.6.2",
-      "engine": "1.406.0",
-      "chromium": "153.0.8010.12"
+      "engine": "1.412.0",
+      "chromium": "161.0.8219.4"
     },
     "bands": {
       "threshold": 24,

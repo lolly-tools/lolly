@@ -255,15 +255,20 @@
 </style>
 
 <div class="way-stage" data-lolly-anno="{{size}}">
-  <div class="way{{#if trimLook}} way-{{trimLook}}{{/if}} way-{{orient}} way-shape-{{shapeClass}}" data-content-surface data-kind="{{kind}}" data-shape="{{shapeClass}}" data-shape-layout="{{shapeLayout}}" data-ground="{{ground}}" data-layout="{{layout}}" data-density="{{density}}" data-refused="{{refused}}"
+  <div class="way{{#if trimLook}} way-{{trimLook}}{{/if}} way-{{orient}} way-shape-{{shapeClass}}" data-content-surface data-kind="{{kind}}" data-shape="{{shapeClass}}" data-shape-layout="{{shapeLayout}}" data-ground="{{ground}}" data-layout="{{layoutMode}}"{{#if hasCustomCorner}} data-corners="{{cornerStyle}}"{{/if}}{{#if motionMode}} data-motion="{{motionMode}}"{{/if}} data-density="{{density}}" data-refused="{{refused}}"
        style="aspect-ratio: {{aspW}} / {{aspH}};
-              --content-space: {{surfaceSpacing}}; --accent: {{surfaceAccent}}; --on-accent: {{surfaceOnAccent}}; --ink: {{surfaceInk}}; --muted: {{surfaceMuted}}; --hairline: {{surfaceEdge}};
+              --content-space: {{surfaceSpacing}}; --accent: {{surfaceAccent}}; --on-accent: {{surfaceOnAccent}}; --ink: {{surfaceInk}}; --muted: {{surfaceMuted}}; --hairline: {{surfaceEdge}};{{#if trimLook}}
+              --surface-paper: {{surfacePaper}}; --surface-panel: {{surfacePanel}}; --surface-tint: {{surfaceTint}};
+              --surface-card: {{surfaceCard}}; --surface-card-border: {{surfaceCardBorder}}; --accent-soft: {{surfaceAccentSoft}}; --accent-edge: {{surfaceAccentEdge}};{{/if}}
               --text-weight: {{default textWeight 600}};
-              --way-unit: calc(100cqw / {{aspW}}); --pad-x: calc({{padX}} * var(--way-unit)); --pad-y: calc({{padY}} * var(--way-unit)); --accent-h: calc({{accentBarH}} * var(--way-unit)); --gap: calc({{gapPx}} * var(--way-unit)); --logo-h: calc({{logoMaxH}} * var(--way-unit));
-              --event-px: calc({{eventPx}} * var(--way-unit)); --heading-px: calc({{headingPx}} * var(--way-unit)); --label-px: calc({{labelPx}} * var(--way-unit)); --arrow-px: calc({{arrowPx}} * var(--way-unit));
+              --way-unit: calc(100cqw / {{aspW}}); --pad-x: calc({{padX}} * var(--way-unit)); --pad-y: calc({{padY}} * var(--way-unit)); --accent-h: calc({{accentBarH}} * var(--way-unit)); --gap: calc({{gapPx}} * var(--way-unit)); --logo-h: calc({{logoMaxH}} * var(--way-unit));{{#if trimLook}}
+              --rail-w: calc({{atelierRailW}} * var(--way-unit)); --stripe-w: calc({{waymarkStripeW}} * var(--way-unit));{{/if}}
+              --event-px: calc({{eventPx}} * var(--way-unit)); --heading-px: calc({{headingPx}} * var(--way-unit)); --label-px: calc({{labelPx}} * var(--way-unit)); --arrow-px: calc({{arrowPx}} * var(--way-unit));{{#if trimLook}}
+              --hero-label-px: calc({{heroLabelPx}} * var(--way-unit)); --hero-arrow-px: calc({{heroArrowPx}} * var(--way-unit));{{else}}{{#if isHeroLayout}}
+              --hero-label-px: calc({{heroLabelPx}} * var(--way-unit)); --hero-arrow-px: calc({{heroArrowPx}} * var(--way-unit));{{/if}}{{/if}}
               --body-px: calc({{bodyPx}} * var(--way-unit)); --contact-px: calc({{contactPx}} * var(--way-unit)); --code-px: calc({{codePx}} * var(--way-unit)); --detail-px: calc({{detailPx}} * var(--way-unit));
               --price-px: calc({{pricePx}} * var(--way-unit)); --legal-px: calc({{legalPx}} * var(--way-unit)); --safety-frame-px: calc({{safetyFramePx}} * var(--way-unit));
-              --dir-cols: {{directionColumns}};
+              --dir-cols: {{directionColumns}};{{#if hasSecondaryRows}} --sec-rows: {{secondaryRowCount}};{{/if}}
               background: {{surfaceGround}};">
 
     <div class="way-accent" aria-hidden="true">{{#if trimLook}}<span class="way-key"></span>{{/if}}{{#if trimMotion}}<span class="way-glide"></span>{{/if}}</div>
@@ -284,14 +289,15 @@
 
         {{#if isDirection}}
           {{#if heading}}<div class="way-heading">{{heading}}</div>{{/if}}
-          <main class="way-list">
+          <main class="way-list{{#if isHeroLayout}} way-list--hero{{/if}}{{#if isDirectoryLayout}} way-list--directory{{/if}}">
             {{#each directionsOut}}
-              <div class="way-row way-row--{{side}}" data-canvas-input="directions:{{bi}}" style="--row-accent: {{accent}};{{#if hasMarker}} --marker: {{marker}}; --marker-ink: {{markerInk}};{{/if}}">
+              <div class="way-row way-row--{{side}}{{#if isHero}} way-row--hero{{/if}}" data-canvas-input="directions:{{bi}}" style="--row-accent: {{accent}};{{#if ../trimMotion}} --row-i: {{rowIndex}};{{/if}}{{#if hasMarker}} --marker: {{marker}}; --marker-ink: {{markerInk}};{{/if}}">
                 <span class="way-arrow">{{#if hasMarker}}
                   <svg viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-label="{{glyph}}">
                     <path transform="rotate({{angle}} 50 50)" fill="currentColor" d="M15 44H63L44 25L53 16L87 50L53 84L44 75L63 56H15Z"/>
                   </svg>
                 {{else}}{{glyph}}{{/if}}</span>
+                {{~#if showIndex}}<span class="way-index" aria-hidden="true">{{indexLabel}}</span>{{/if}}
                 {{#if imageUrl}}
                   <img class="way-img" src="{{imageUrl}}" alt="{{imageAlt}}">
                 {{else}}

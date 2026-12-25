@@ -1,21 +1,26 @@
 {
   "version": 1,
   "toolId": "calendar-ics",
-  "toolVersion": "1.4.0",
-  "toolVersionRange": "1.4.0",
+  "toolVersion": "1.5.0",
+  "toolVersionRange": "1.5.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "reference/examples.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "300f60cad15fcbd2ffc1bdab4ed3362422f80cf8eff4cf69e58e2ea1d845723c",
-      "bytes": 1843
+      "sha256": "48e1e77f020a4f72e7d07c2d360a85a74a2252d3f63f33ec5ead60daf96994fc",
+      "bytes": 1977
     },
     "reference/inputs.json": {
-      "sha256": "6c63379e39dc83f618be3a59ab4fb83875b707f55aeb7710cdd10d59a19f1a81",
-      "bytes": 5516
+      "sha256": "746eb44dd50b676429b889e94e1748190e21c45ab8c3d2ae47d26a2f70bce2ab",
+      "bytes": 6330
+    },
+    "reference/examples.json": {
+      "sha256": "9d48877b10f4ef23f079ab540b9b2c15d2b3a7aa1a0bb1c8d724fceff4857634",
+      "bytes": 1952
     }
   }
 }

@@ -158,3 +158,293 @@
 @container (max-aspect-ratio: 4 / 5) { .qt-page[data-layout="summary"] .qt-sheet { display: flex; } }
 
 .qt-customer { font-family: var(--font-display, var(--font-brand, system-ui, sans-serif)); }
+
+/* Visual style presets. Classic leaves the rules above untouched. */
+
+/* Executive: crisp boardroom ledger with tabular numerals and hairlines. */
+.qt-page[data-style="executive"] {
+  border-top: 0.7cqmin solid var(--qt-ink);
+}
+.qt-page[data-style="executive"] .qt-sheet {
+  padding: calc(5.2cqmin * var(--content-space)) calc(6.5cqmin * var(--content-space)) calc(4.8cqmin * var(--content-space));
+  gap: calc(2.8cqmin * var(--content-space));
+}
+.qt-page[data-style="executive"] .qt-head {
+  padding-bottom: 2.2cqmin;
+  border-bottom: 0.25cqmin solid currentColor;
+}
+.qt-page[data-style="executive"] .qt-kicker {
+  font-size: 1.85cqmin;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.qt-page[data-style="executive"] .qt-customer {
+  font-size: 5.4cqmin;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.qt-page[data-style="executive"] .qt-meta dt {
+  font-size: 1.65cqmin;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.qt-page[data-style="executive"] .qt-lines {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.qt-page[data-style="executive"] .qt-lines thead tr {
+  background: var(--qt-panel, color-mix(in srgb, currentColor 5%, transparent));
+}
+.qt-page[data-style="executive"] .qt-lines th {
+  font-size: 1.65cqmin;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border-top: 0.2cqmin solid currentColor;
+  border-bottom: 0.25cqmin solid currentColor;
+  padding: 1.25cqmin 1.5cqmin;
+  opacity: 0.85;
+}
+.qt-page[data-style="executive"] .qt-lines td {
+  padding: 1.5cqmin;
+  border-bottom: 0.12cqmin solid var(--qt-edge, color-mix(in srgb, currentColor 18%, transparent));
+}
+.qt-page[data-style="executive"] .qt-sums {
+  padding: 1.4cqmin 1.8cqmin;
+  background: var(--qt-panel, color-mix(in srgb, currentColor 4%, transparent));
+  border-top: 0.25cqmin solid currentColor;
+  border-bottom: 0.25cqmin solid currentColor;
+}
+.qt-page[data-style="executive"] .qt-sum {
+  padding: 0.2cqmin 0;
+}
+.qt-page[data-style="executive"] .qt-due {
+  border-top: 0.18cqmin solid color-mix(in srgb, currentColor 32%, transparent);
+  padding-top: 1.1cqmin;
+  font-size: 3.3cqmin;
+}
+.qt-page[data-style="executive"] .qt-notes {
+  border-top: 0.12cqmin solid var(--qt-edge, color-mix(in srgb, currentColor 18%, transparent));
+  padding-top: 1.6cqmin;
+}
+
+/* Sanctuary: calm spacious client proposal. */
+.qt-page[data-style="sanctuary"] {
+  border-top: 0;
+}
+.qt-page[data-style="sanctuary"] .qt-sheet {
+  padding: calc(7cqmin * var(--content-space)) calc(8cqmin * var(--content-space)) calc(6cqmin * var(--content-space));
+  gap: calc(3.8cqmin * var(--content-space));
+  line-height: 1.48;
+}
+.qt-page[data-style="sanctuary"] .qt-kicker {
+  font-size: 1.9cqmin;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--qt-muted, currentColor);
+}
+.qt-page[data-style="sanctuary"] .qt-customer {
+  font-family: var(--font-serif, var(--font-display, Georgia, "Times New Roman", serif));
+  font-size: 6.2cqmin;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.qt-page[data-style="sanctuary"] .qt-lines th {
+  border-bottom: 0.15cqmin solid var(--qt-edge, color-mix(in srgb, currentColor 20%, transparent));
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 1.7cqmin;
+}
+.qt-page[data-style="sanctuary"] .qt-lines td {
+  padding: 2cqmin 1.4cqmin;
+  border-bottom: 0.12cqmin solid var(--qt-edge, color-mix(in srgb, currentColor 14%, transparent));
+}
+.qt-page[data-style="sanctuary"] .qt-sums {
+  padding: 2cqmin 2.4cqmin;
+  border-radius: 1.6cqmin;
+  background: var(--qt-panel, color-mix(in srgb, currentColor 4%, transparent));
+  border: 0.15cqmin solid var(--qt-edge, color-mix(in srgb, currentColor 16%, transparent));
+}
+.qt-page[data-style="sanctuary"] .qt-sum {
+  padding: 0.15cqmin 0;
+}
+.qt-page[data-style="sanctuary"] .qt-due {
+  border-top: 0.15cqmin solid var(--qt-edge, color-mix(in srgb, currentColor 22%, transparent));
+  padding-top: 1.4cqmin;
+  font-weight: 600;
+}
+.qt-page[data-style="sanctuary"] .qt-notes {
+  font-size: 2cqmin;
+  line-height: 1.5;
+}
+
+/* Editorial: bold numbered hierarchy and crisp rule accent. */
+.qt-page[data-style="editorial"] {
+  border-top: 0;
+  border-left: 1.2cqmin solid var(--qt-accent);
+}
+.qt-page[data-style="editorial"] .qt-sheet {
+  padding: calc(5.8cqmin * var(--content-space)) calc(7cqmin * var(--content-space)) calc(5cqmin * var(--content-space));
+  gap: calc(3.2cqmin * var(--content-space));
+}
+.qt-page[data-style="editorial"] .qt-head {
+  padding-bottom: 2.6cqmin;
+  border-bottom: 0.55cqmin solid currentColor;
+}
+.qt-page[data-style="editorial"] .qt-kicker {
+  font-size: 1.9cqmin;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.qt-page[data-style="editorial"] .qt-customer {
+  font-family: var(--font-serif, var(--font-display, Georgia, "Times New Roman", serif));
+  font-size: 7.2cqmin;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+.qt-page[data-style="editorial"] .qt-lines tbody {
+  counter-reset: qt-row;
+}
+.qt-page[data-style="editorial"] .qt-lines tbody tr:not(.qt-empty) {
+  counter-increment: qt-row;
+}
+.qt-page[data-style="editorial"] .qt-lines tbody tr:not(.qt-empty) .qt-item::before {
+  content: counter(qt-row, decimal-leading-zero) " ";
+  display: inline-block;
+  min-width: 2.6em;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--content-accent-text, var(--qt-accent));
+  font-variant-numeric: tabular-nums;
+}
+.qt-page[data-style="editorial"] .qt-lines th {
+  border-bottom: 0.25cqmin solid currentColor;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 1.7cqmin;
+}
+.qt-page[data-style="editorial"] .qt-due {
+  border-top: 0.5cqmin solid currentColor;
+  padding-top: 1.6cqmin;
+  font-size: 4cqmin;
+}
+@container (min-aspect-ratio: 2 / 1) {
+  .qt-page[data-style="editorial"] .qt-customer { font-size: 9.6cqmin; }
+}
+
+/* Signal: high-contrast header band with auto-contrast ink. */
+.qt-page[data-style="signal"] {
+  border-top: 0;
+}
+.qt-page[data-style="signal"] .qt-sheet {
+  padding: 0 0 calc(5cqmin * var(--content-space));
+  gap: calc(3.2cqmin * var(--content-space));
+}
+.qt-page[data-style="signal"] .qt-head {
+  padding: calc(5cqmin * var(--content-space)) calc(6.5cqmin * var(--content-space)) calc(4.2cqmin * var(--content-space));
+  background: var(--qt-accent);
+  color: var(--qt-on-accent);
+}
+.qt-page[data-style="signal"] .qt-kicker {
+  color: var(--qt-on-accent);
+  opacity: 0.85;
+  font-size: 2cqmin;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.qt-page[data-style="signal"] .qt-customer {
+  color: var(--qt-on-accent);
+  font-weight: 800;
+}
+.qt-page[data-style="signal"] .qt-meta dt {
+  color: var(--qt-on-accent);
+  opacity: 0.8;
+}
+.qt-page[data-style="signal"] .qt-meta dd {
+  color: var(--qt-on-accent);
+}
+.qt-page[data-style="signal"] .qt-lines,
+.qt-page[data-style="signal"] .qt-notes {
+  width: calc(100% - 13cqmin * var(--content-space));
+  margin-left: calc(6.5cqmin * var(--content-space));
+  margin-right: calc(6.5cqmin * var(--content-space));
+}
+.qt-page[data-style="signal"] .qt-sums {
+  margin-right: calc(6.5cqmin * var(--content-space));
+  width: min(calc(100% - 13cqmin * var(--content-space)), 46cqw);
+}
+.qt-page[data-style="signal"] .qt-due {
+  background: var(--qt-accent);
+  color: var(--qt-on-accent);
+  border-top: 0;
+  padding: 1.5cqmin 2cqmin;
+  border-radius: 0.8cqmin;
+}
+@container (min-aspect-ratio: 2 / 1) {
+  .qt-page[data-style="signal"] .qt-sheet {
+    padding: 0 0 calc(5cqmin * var(--content-space));
+    gap: 4cqmin 0;
+  }
+  .qt-page[data-style="signal"] .qt-head {
+    padding: 5.5cqmin 7cqmin 4.5cqmin;
+  }
+  .qt-page[data-style="signal"] .qt-lines,
+  .qt-page[data-style="signal"] .qt-notes {
+    width: auto;
+    margin-left: 7cqmin;
+    margin-right: 4cqmin;
+  }
+  .qt-page[data-style="signal"] .qt-sums {
+    width: auto;
+    margin-left: 3cqmin;
+    margin-right: 7cqmin;
+  }
+}
+
+/* Minimal: quiet typographic estimate. */
+.qt-page[data-style="minimal"] {
+  border-top: 0;
+}
+.qt-page[data-style="minimal"] .qt-sheet {
+  padding: calc(7cqmin * var(--content-space)) calc(8cqmin * var(--content-space)) calc(5.5cqmin * var(--content-space));
+  gap: calc(3.6cqmin * var(--content-space));
+}
+.qt-page[data-style="minimal"] .qt-kicker {
+  color: var(--qt-muted, currentColor);
+  font-size: 2.1cqmin;
+  font-weight: 500;
+  opacity: 0.72;
+}
+.qt-page[data-style="minimal"] .qt-customer {
+  font-size: 5.4cqmin;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.qt-page[data-style="minimal"] .qt-lines th {
+  border-bottom: 0.14cqmin solid color-mix(in srgb, currentColor 22%, transparent);
+  font-weight: 500;
+  opacity: 0.65;
+}
+.qt-page[data-style="minimal"] .qt-lines td {
+  border-bottom: 0.12cqmin solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.qt-page[data-style="minimal"] .qt-line.is-picked td {
+  background: transparent;
+}
+.qt-page[data-style="minimal"] .qt-line.is-picked .qt-item {
+  border-left: 0.35cqmin solid currentColor;
+  padding-left: 2cqmin;
+}
+.qt-page[data-style="minimal"] .qt-due {
+  border-top: 0.18cqmin solid currentColor;
+  font-size: 3.2cqmin;
+  font-weight: 600;
+}
+.qt-page[data-style="minimal"] .qt-notes {
+  opacity: 0.55;
+}

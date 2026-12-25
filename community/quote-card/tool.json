@@ -3,7 +3,7 @@
   "name": "Quote",
   "description": "A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.",
   "a11yLabel": "Quotation{{#if name}} from {{name}}{{/if}}: {{quote}}",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "engineVersion": "^1.293.0",
   "status": "community",
   "category": "everyone",
@@ -49,11 +49,93 @@
       "duration": 6
     },
     "followsCanvasSize": true,
+    "denseSections": [
+      "Attribution",
+      "Source",
+      "Treatment"
+    ],
     "sectionIcons": {
-      "Source": "link"
+      "Attribution": "user",
+      "Source": "link",
+      "Look": "palette",
+      "Treatment": "paintbrush",
+      "Motion": "animate"
     }
   },
   "isolate": true,
+  "examples": [
+    {
+      "label": "Sanctuary pull quote",
+      "values": {
+        "quote": "Quiet clarity outlasts every loud trend.",
+        "name": "Hana Sato",
+        "role": "Editor, The Long Table",
+        "layout": "pull",
+        "style": "sanctuary",
+        "ground": "paper"
+      }
+    },
+    {
+      "label": "Swiss speaker card",
+      "values": {
+        "quote": "Grid lines are not cages; they are the room where type breathes.",
+        "name": "David Okafor",
+        "role": "Principal Designer, Northline",
+        "layout": "beside",
+        "style": "swiss",
+        "ground": "paper"
+      }
+    },
+    {
+      "label": "Editorial big quotation mark",
+      "values": {
+        "quote": "Make the simplest thing that refuses to feel cheap.",
+        "name": "Clara Lind",
+        "role": "Creative Director",
+        "layout": "glyph",
+        "style": "editorial",
+        "ground": "ink"
+      }
+    },
+    {
+      "label": "Contrast poster big type",
+      "values": {
+        "quote": "Less noise. Stronger signal.",
+        "phrase": "Stronger signal.",
+        "name": "Tomás Rivera",
+        "role": "Design Systems Lead",
+        "layout": "type",
+        "style": "contrast",
+        "ground": "lead"
+      }
+    },
+    {
+      "label": "Tinted marker highlight",
+      "values": {
+        "quote": "The best tools disappear, so the work can speak.",
+        "phrase": "work can speak.",
+        "name": "Maya Lindqvist",
+        "role": "Head of Product, Northline Studio",
+        "layout": "marker",
+        "style": "tinted",
+        "ground": "paper"
+      }
+    },
+    {
+      "label": "Classic scholarly citation",
+      "values": {
+        "quote": "We may say most aptly that the Analytical Engine weaves algebraical patterns just as the Jacquard loom weaves flowers and leaves.",
+        "name": "Ada Lovelace",
+        "role": "",
+        "source": "Sketch of the Analytical Engine, Note A",
+        "publication": "Taylor's Scientific Memoirs",
+        "date": "1843",
+        "layout": "citation",
+        "style": "classic",
+        "ground": "paper"
+      }
+    }
+  ],
   "inputs": [
     {
       "id": "quote",
@@ -68,79 +150,6 @@
       "type": "text",
       "default": "",
       "help": "Copy a few words from the quote. Marker draws across them; other layouts use stronger type and colour."
-    },
-    {
-      "id": "name",
-      "label": "Name",
-      "type": "text",
-      "sample": true,
-      "default": "Maya Lindqvist"
-    },
-    {
-      "id": "role",
-      "label": "Role",
-      "type": "text",
-      "sample": true,
-      "default": "Head of Product, Northline Studio"
-    },
-    {
-      "id": "headshot",
-      "label": "Picture",
-      "type": "asset",
-      "assetType": "image",
-      "allowUpload": true,
-      "help": "A portrait or a character. Leave it empty for a words-only card."
-    },
-    {
-      "id": "ground",
-      "label": "Ground",
-      "type": "select",
-      "default": "lead",
-      "display": "segmented",
-      "options": [
-        {
-          "value": "lead",
-          "label": "Lead colour"
-        },
-        {
-          "value": "ink",
-          "label": "Ink"
-        },
-        {
-          "value": "paper",
-          "label": "Paper"
-        }
-      ]
-    },
-    {
-      "id": "brandLogo",
-      "label": "Brand logo",
-      "type": "boolean",
-      "default": false,
-      "help": "Include the active design system’s logo, using a version suited to the background."
-    },
-    {
-      "id": "logoSize",
-      "label": "Logo size",
-      "type": "select",
-      "default": "standard",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "standard", "label": "Standard" },
-        { "value": "large", "label": "Large" }
-      ],
-      "help": "Scales with the canvas short side and stays above the design system minimum."
-    },
-    {
-      "id": "ornament",
-      "label": "Ornament",
-      "type": "select",
-      "default": "standard",
-      "options": [
-        { "value": "standard", "label": "Standard" },
-        { "value": "plain", "label": "Plain" }
-      ],
-      "help": "Plain removes decorative quotation marks, rules and rounded corners."
     },
     {
       "id": "layout",
@@ -183,6 +192,31 @@
       ]
     },
     {
+      "id": "name",
+      "label": "Name",
+      "type": "text",
+      "sample": true,
+      "section": "Attribution",
+      "default": "Maya Lindqvist"
+    },
+    {
+      "id": "role",
+      "label": "Role",
+      "type": "text",
+      "sample": true,
+      "section": "Attribution",
+      "default": "Head of Product, Northline Studio"
+    },
+    {
+      "id": "headshot",
+      "label": "Picture",
+      "type": "asset",
+      "assetType": "image",
+      "allowUpload": true,
+      "section": "Attribution",
+      "help": "A portrait or a character. Leave it empty for a words-only card."
+    },
+    {
       "id": "source",
       "label": "Source",
       "type": "text",
@@ -213,10 +247,100 @@
       "section": "Source"
     },
     {
+      "id": "style",
+      "label": "Style",
+      "type": "select",
+      "default": "classic",
+      "section": "Look",
+      "help": "Visual character of the card. Classic matches earlier saved links. Every style draws from the active design system.",
+      "options": [
+        {
+          "value": "classic",
+          "label": "Classic"
+        },
+        {
+          "value": "sanctuary",
+          "label": "Sanctuary"
+        },
+        {
+          "value": "swiss",
+          "label": "Swiss"
+        },
+        {
+          "value": "editorial",
+          "label": "Editorial"
+        },
+        {
+          "value": "contrast",
+          "label": "Contrast"
+        },
+        {
+          "value": "tinted",
+          "label": "Tinted"
+        }
+      ]
+    },
+    {
+      "id": "ground",
+      "label": "Ground",
+      "type": "select",
+      "default": "lead",
+      "section": "Look",
+      "display": "segmented",
+      "options": [
+        {
+          "value": "lead",
+          "label": "Lead colour"
+        },
+        {
+          "value": "ink",
+          "label": "Ink"
+        },
+        {
+          "value": "paper",
+          "label": "Paper"
+        }
+      ]
+    },
+    {
+      "id": "ornament",
+      "label": "Ornament",
+      "type": "select",
+      "default": "standard",
+      "section": "Treatment",
+      "options": [
+        { "value": "standard", "label": "Standard" },
+        { "value": "plain", "label": "Plain" }
+      ],
+      "help": "Plain removes decorative quotation marks, rules and rounded corners."
+    },
+    {
+      "id": "brandLogo",
+      "label": "Brand logo",
+      "type": "boolean",
+      "default": false,
+      "section": "Treatment",
+      "help": "Include the active design system’s logo, using a version suited to the background."
+    },
+    {
+      "id": "logoSize",
+      "label": "Logo size",
+      "type": "select",
+      "default": "standard",
+      "section": "Treatment",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "standard", "label": "Standard" },
+        { "value": "large", "label": "Large" }
+      ],
+      "help": "Scales with the canvas short side and stays above the design system minimum."
+    },
+    {
       "id": "motion",
       "label": "Motion",
       "type": "select",
       "default": "none",
+      "section": "Motion",
       "help": "Video, GIF and SVG play the motion. Placed in Design, the picture plays on the timeline. PNG, PDF and other stills always show the finished card.",
       "options": [
         {

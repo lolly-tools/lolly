@@ -1,0 +1,340 @@
+[
+  {
+    "label": "Conference week",
+    "values": {
+      "style": "editorial",
+      "ground": "surface",
+      "heading": "Summit Week",
+      "subheading": "Main stage and tracks",
+      "weekOf": "2026-10-19",
+      "days": "5",
+      "fromHour": 9,
+      "toHour": 18,
+      "events": {
+        "columns": [
+          "Day",
+          "Start",
+          "End",
+          "Title",
+          "Status"
+        ],
+        "rows": [
+          [
+            "Mon",
+            "9:30",
+            "11:00",
+            "Opening keynote",
+            "booked"
+          ],
+          [
+            "Mon",
+            "13:00",
+            "14:30",
+            "Design systems panel",
+            "busy"
+          ],
+          [
+            "Tue",
+            "10:00",
+            "12:00",
+            "Live workshop",
+            "busy"
+          ],
+          [
+            "Wed",
+            "14:00",
+            "15:00",
+            "Press briefing",
+            "tentative"
+          ],
+          [
+            "Thu",
+            "11:00",
+            "12:30",
+            "Partner roundtable",
+            "proposed"
+          ],
+          [
+            "Thu",
+            "15:00",
+            "16:00",
+            "Booth slot",
+            "declined"
+          ],
+          [
+            "Fri",
+            "10:00",
+            "12:00",
+            "Closing showcase",
+            "booked"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Sprint schedule",
+    "values": {
+      "style": "swiss",
+      "ground": "tint",
+      "heading": "Sprint 14",
+      "subheading": "Core platform team",
+      "weekOf": "2026-11-02",
+      "days": "5",
+      "fromHour": 9,
+      "toHour": 17,
+      "events": {
+        "columns": [
+          "Day",
+          "Start",
+          "End",
+          "Title",
+          "Status"
+        ],
+        "rows": [
+          [
+            "Mon",
+            "9:30",
+            "11:00",
+            "Sprint planning",
+            "booked"
+          ],
+          [
+            "Tue",
+            "10:00",
+            "11:30",
+            "API architecture review",
+            "busy"
+          ],
+          [
+            "Tue",
+            "14:00",
+            "15:00",
+            "Bug triage",
+            "tentative"
+          ],
+          [
+            "Wed",
+            "13:00",
+            "15:00",
+            "Focus block",
+            "busy"
+          ],
+          [
+            "Thu",
+            "11:00",
+            "12:00",
+            "Cross-team sync",
+            "proposed"
+          ],
+          [
+            "Fri",
+            "14:00",
+            "15:30",
+            "Demo and retro",
+            "booked"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Studio calendar",
+    "values": {
+      "style": "sanctuary",
+      "ground": "tint",
+      "heading": "Quiet Studio Week",
+      "subheading": "Open sessions and critiques",
+      "weekOf": "2026-11-09",
+      "days": "7",
+      "fromHour": 8,
+      "toHour": 19,
+      "events": {
+        "columns": [
+          "Day",
+          "Start",
+          "End",
+          "Title",
+          "Status"
+        ],
+        "rows": [
+          [
+            "Mon",
+            "9:00",
+            "11:00",
+            "Morning studio",
+            "busy"
+          ],
+          [
+            "Tue",
+            "13:00",
+            "14:30",
+            "Material study",
+            "proposed"
+          ],
+          [
+            "Wed",
+            "10:00",
+            "12:00",
+            "Group critique",
+            "booked"
+          ],
+          [
+            "Thu",
+            "15:00",
+            "17:00",
+            "Client walkthrough",
+            "tentative"
+          ],
+          [
+            "Fri",
+            "9:30",
+            "11:30",
+            "Open print room",
+            "busy"
+          ],
+          [
+            "Sat",
+            "10:00",
+            "13:00",
+            "Weekend workshop",
+            "booked"
+          ],
+          [
+            "Sun",
+            "11:00",
+            "12:30",
+            "Gallery walk",
+            "proposed"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Launch week",
+    "values": {
+      "style": "bold",
+      "ground": "lead",
+      "heading": "Release 3.0",
+      "subheading": "Launch milestones",
+      "weekOf": "2026-11-16",
+      "days": "5",
+      "fromHour": 8,
+      "toHour": 18,
+      "events": {
+        "columns": [
+          "Day",
+          "Start",
+          "End",
+          "Title",
+          "Status"
+        ],
+        "rows": [
+          [
+            "Mon",
+            "9:00",
+            "11:00",
+            "Final QA sign-off",
+            "busy"
+          ],
+          [
+            "Tue",
+            "10:00",
+            "11:30",
+            "Press preview",
+            "tentative"
+          ],
+          [
+            "Wed",
+            "9:00",
+            "10:30",
+            "Public launch",
+            "booked"
+          ],
+          [
+            "Wed",
+            "14:00",
+            "15:30",
+            "Live webinar",
+            "booked"
+          ],
+          [
+            "Thu",
+            "11:00",
+            "12:00",
+            "Customer check-in",
+            "proposed"
+          ],
+          [
+            "Fri",
+            "15:00",
+            "16:30",
+            "Launch debrief",
+            "busy"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Client availability",
+    "values": {
+      "style": "minimal",
+      "ground": "surface",
+      "layout": "agenda",
+      "heading": "Project kick-off slots",
+      "subheading": "Pick one 60-minute window",
+      "weekOf": "2026-12-07",
+      "days": "5",
+      "fromHour": 9,
+      "toHour": 17,
+      "events": {
+        "columns": [
+          "Day",
+          "Start",
+          "End",
+          "Title",
+          "Status"
+        ],
+        "rows": [
+          [
+            "Mon",
+            "10:00",
+            "11:00",
+            "Kick-off option A",
+            "declined"
+          ],
+          [
+            "Tue",
+            "14:00",
+            "15:00",
+            "Kick-off option B",
+            "proposed"
+          ],
+          [
+            "Wed",
+            "10:00",
+            "11:00",
+            "Internal prep",
+            "busy"
+          ],
+          [
+            "Thu",
+            "11:00",
+            "12:00",
+            "Kick-off confirmed",
+            "booked"
+          ],
+          [
+            "Fri",
+            "13:00",
+            "14:00",
+            "Follow-up hold",
+            "tentative"
+          ]
+        ]
+      }
+    }
+  }
+]

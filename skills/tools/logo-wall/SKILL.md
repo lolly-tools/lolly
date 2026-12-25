@@ -5,7 +5,7 @@ description: "Operate the Lolly Logo Wall tool (logo-wall) using its declared in
 
 # Logo Wall
 
-Tool ID: `logo-wall`. Tool version: `1.12.0`. Engine range: `^1.358.0`.
+Tool ID: `logo-wall`. Tool version: `1.13.0`. Engine range: `^1.358.0`.
 
 Arrange a pile of logos into a clean, even sponsor grid - the “NASCAR” wall.
 
@@ -21,6 +21,7 @@ Required host APIs: none. Device capabilities: none.
 | --- | --- | --- |
 | logos | blocks |  |
 | arrangement | select |  |
+| style | select |  |
 | joiner | select |  |
 | plate | select |  |
 | divider | select |  |

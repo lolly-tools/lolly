@@ -38,11 +38,10 @@
   },
   {
     "id": "theme",
-    "display": "segmented",
-    "label": "Light / dark style",
+    "label": "Style",
     "type": "select",
     "default": "system",
-    "help": "Design system follows the colourway and treatment for this piece.",
+    "help": "Choose Design system, Light or Dark, or a publication theme for the cover, pages and back.",
     "options": [
       {
         "value": "system",
@@ -55,6 +54,22 @@
       {
         "value": "dark",
         "label": "Dark"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "swiss",
+        "label": "Swiss Grid"
+      },
+      {
+        "value": "technical",
+        "label": "Technical"
       }
     ]
   },

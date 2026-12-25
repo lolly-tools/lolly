@@ -5,7 +5,7 @@ description: "Operate the Lolly Wordmark tool (wordmark) using its declared inpu
 
 # Wordmark
 
-Tool ID: `wordmark`. Tool version: `1.0.3`. Engine range: `^1.214.0`.
+Tool ID: `wordmark`. Tool version: `1.1.0`. Engine range: `^1.214.0`.
 
 Type a word, get a pure-path vector wordmark in the design system font - recipients never need the font installed.
 
@@ -20,12 +20,18 @@ Required host APIs: none. Device capabilities: none.
 | ID | Type | URL alias |
 | --- | --- | --- |
 | text | text |  |
+| style | select |  |
+| subheading | text |  |
 | font | select |  |
 | weight | number |  |
-| tracking | number |  |
 | size | number |  |
-| color | color |  |
+| tracking | number |  |
+| textCase | select |  |
 | features | select |  |
+| color | color |  |
+| accent | color |  |
+| align | select |  |
+| padding | number |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
 

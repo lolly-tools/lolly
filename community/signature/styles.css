@@ -6,6 +6,32 @@
   position: relative;
   width: 100%;
   height: 100%;
+  container-type: size;
+  box-sizing: border-box;
+  font-family: var(--font-brand, ui-sans-serif, system-ui, sans-serif);
+}
+
+.sg-wrap *,
+.sg-wrap *::before,
+.sg-wrap *::after {
+  box-sizing: border-box;
+}
+
+.sg-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sg-pad {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .sg-svg {
@@ -17,12 +43,116 @@
   cursor: crosshair;
 }
 
+/* ── Presentation lockups ─────────────────────────────────────────────────── */
+
+.sg-wrap[data-presentation="baseline"] .sg-stage {
+  padding: 6cqh 8cqw 10cqh;
+  gap: 2cqh;
+}
+
+.sg-wrap[data-presentation="endorsement"] .sg-stage {
+  padding: 6cqh 8cqw 7cqh;
+  gap: 1.5cqh;
+}
+
+.sg-wrap[data-presentation="stamp"] .sg-stage {
+  padding: 5cqh 6cqw;
+  gap: 2cqh;
+  border: 0.45cqh solid currentColor;
+  outline: 0.16cqh solid currentColor;
+  outline-offset: -1.4cqh;
+}
+
+.sg-stamp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding: 0 0.6cqw;
+  opacity: 0.72;
+}
+
+.sg-stamp-label,
+.sg-stamp-date {
+  font-size: 3.4cqh;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.sg-rule-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.2cqw;
+  width: 100%;
+}
+
+.sg-sign-mark {
+  font-size: 6cqh;
+  font-weight: 500;
+  line-height: 0.75;
+  opacity: 0.55;
+  user-select: none;
+}
+
+.sg-rule {
+  flex: 1;
+  height: 0;
+  border-top: 0.35cqh solid currentColor;
+  opacity: 0.42;
+}
+
+.sg-wrap[data-presentation="stamp"] .sg-rule {
+  opacity: 0.32;
+}
+
+.sg-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding-top: 1.2cqh;
+}
+
+.sg-meta-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6cqh 1.4cqw;
+  min-width: 0;
+}
+
+.sg-signer-name {
+  font-size: 4.8cqh;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.sg-signer-title {
+  font-size: 3.9cqh;
+  font-weight: 400;
+  opacity: 0.72;
+  line-height: 1.15;
+}
+
+.sg-signed-date {
+  font-size: 3.6cqh;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.68;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+/* ── Interactive pad chrome (never exported) ──────────────────────────────── */
+
 .sg-hint {
   position: absolute;
   inset: auto 0 46%;
   margin: 0;
   text-align: center;
-  font-family: var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif);
+  font-family: var(--font-brand, ui-sans-serif, system-ui, sans-serif);
   font-size: 15px;
   color: var(--brand-muted, #6b7280);
   pointer-events: none;
@@ -51,7 +181,7 @@
 }
 
 .sg-act:hover:not(:disabled) {
-  border-color: var(--brand-primary, #0c322c);
+  border-color: var(--brand-primary, currentColor);
 }
 
 .sg-act:disabled {
@@ -73,7 +203,7 @@
   margin: 0;
   padding: 6px 10px;
   border-radius: 8px;
-  font-family: var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif);
+  font-family: var(--font-brand, ui-sans-serif, system-ui, sans-serif);
   font-size: 12px;
   line-height: 1.4;
   text-align: center;

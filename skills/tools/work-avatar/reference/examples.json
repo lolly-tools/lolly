@@ -37,5 +37,38 @@
       "textPosition": 50,
       "textSize": 70
     }
+  },
+  {
+    "label": "Double ring, mono photo",
+    "values": {
+      "ringStyle": "double",
+      "treatment": "mono",
+      "ringGradient": false,
+      "text": "#COMMUNITY BUILDER",
+      "textAnchor": "middle",
+      "textPosition": 50
+    }
+  },
+  {
+    "label": "Dashed campaign ring",
+    "values": {
+      "ringStyle": "dashed",
+      "ringGradient": true,
+      "text": "#OPEN SOURCE SUMMIT",
+      "textAnchor": "middle",
+      "textPosition": 50
+    }
+  },
+  {
+    "label": "Badge pill arc, text below",
+    "values": {
+      "ringStyle": "pill",
+      "ringFade": 0,
+      "ringGradient": false,
+      "text": "#SPEAKER",
+      "textAnchor": "middle",
+      "textPosition": 50,
+      "textSize": 66
+    }
   }
 ]

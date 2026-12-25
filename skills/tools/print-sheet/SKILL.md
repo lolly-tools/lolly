@@ -5,7 +5,7 @@ description: "Operate the Lolly Print Sheet tool (print-sheet) using its declare
 
 # Print Sheet
 
-Tool ID: `print-sheet`. Tool version: `2.1.0`. Engine range: `^1.0.0`.
+Tool ID: `print-sheet`. Tool version: `2.2.0`. Engine range: `^1.0.0`.
 
 Lay one design - or a whole pile of them - out n-up on A4, Letter or A3, across as many pages as it takes, with crop marks in the margin.
 
@@ -29,6 +29,8 @@ Required host APIs: none. Device capabilities: none.
 | margin | number |  |
 | ticks | boolean |  |
 | tickShape | select |  |
+| markStyle | select |  |
+| showSlug | boolean |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
 

@@ -4,6 +4,7 @@
     "label": "Page size",
     "type": "select",
     "default": "a4",
+    "section": "Sheet",
     "help": "Sets every page's size and the exported PDF page size.",
     "options": [
       {
@@ -42,6 +43,7 @@
     "label": "Original author",
     "type": "text",
     "default": "",
+    "section": "Optional details",
     "help": "The author of an imported document, filled in automatically from the file's own properties. The exported document credits them alongside you. Clear it to leave them out."
   },
   {
@@ -49,6 +51,7 @@
     "label": "Body typeface",
     "type": "select",
     "default": "SUSE",
+    "section": "Typography",
     "help": "The whole document is set in this face. Pasted text is normalised to it, so exports keep the design system's face.",
     "options": [
       {
@@ -66,6 +69,7 @@
     "label": "Accent colour",
     "type": "color",
     "default": "{color.semantic.secondary}",
+    "section": "Typography",
     "help": "Used for headings, rules and table headers."
   },
   {
@@ -73,7 +77,7 @@
     "label": "Paper",
     "type": "select",
     "default": "system",
-    "help": "Design system follows the colourway and treatment for this piece.",
+    "help": "Design system follows the colourway and treatment. Sanctuary, Editorial, Swiss and Technical apply curated margins, rules and typography.",
     "options": [
       {
         "value": "system",
@@ -86,6 +90,22 @@
       {
         "value": "dark",
         "label": "Dark"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "swiss",
+        "label": "Swiss"
+      },
+      {
+        "value": "technical",
+        "label": "Technical"
       }
     ]
   },
@@ -94,6 +114,7 @@
     "label": "Page numbers",
     "type": "boolean",
     "default": true,
+    "section": "Sheet",
     "help": "Show \"n / total\" in the footer of each page."
   },
   {
@@ -102,6 +123,7 @@
     "type": "select",
     "default": "1",
     "urlKey": "col",
+    "section": "Sheet",
     "help": "Number of text columns per page. Content flows down each column, then onto the next page.",
     "options": [
       {

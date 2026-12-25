@@ -181,6 +181,8 @@ var PIECES = {
 };
 
 var DEFAULT_PIECE = 'business-card-front';
+var STYLES = { classic: true, sanctuary: true, swiss: true, editorial: true, bold: true, minimal: true };
+var EDGE_STYLES = { brand: true, sharp: true, hairline: true, accent: true, none: true };
 
 // Fallbacks for every colour input. A colour default is a token alias that
 // resolves to '' on a brand with no tokens, so each one needs a literal here.
@@ -294,6 +296,12 @@ async function _build(args) {
     ? _str(args.piece)
     : DEFAULT_PIECE;
   var piece = PIECES[pieceId];
+  var style = Object.prototype.hasOwnProperty.call(STYLES, _str(args.style))
+    ? _str(args.style)
+    : 'classic';
+  var edgeStyle = Object.prototype.hasOwnProperty.call(EDGE_STYLES, _str(args.edgeStyle))
+    ? _str(args.edgeStyle)
+    : 'brand';
 
   var ink = _hex(args.color, INK_FALLBACK);
   var paper = _hex(args.background, PAPER_FALLBACK);
@@ -310,6 +318,12 @@ async function _build(args) {
   // here settles the whole sheet.
   var surface = args._surfacePaper || (isBack ? accent : paper);
   var surfaceInk = args._surfaceInk || (isBack ? await _inkOnAccent(accent) : ink);
+  var isBoldBand = style === 'bold' && !isBack;
+  var boldBandBg = args._surfaceAccent || (isBack ? surface : accent);
+  var candidateOnAccent = _hex(args._surfaceOnAccent, '');
+  var boldBandInk = candidateOnAccent && _contrast(candidateOnAccent, boldBandBg) >= 4.5
+    ? candidateOnAccent
+    : _onColor(boldBandBg);
 
   var first = _str(args.firstname);
   var last = _str(args.lastname);
@@ -329,6 +343,14 @@ async function _build(args) {
     trimW: piece.w,
     trimH: piece.h,
     trimUnit: piece.unit,
+    style: style,
+    edgeStyle: edgeStyle,
+    hasCustomStyle: style !== 'classic',
+    hasCustomEdgeStyle: edgeStyle !== 'brand',
+    isBoldBand: isBoldBand,
+    boldBandBg: boldBandBg,
+    boldBandInk: boldBandInk,
+    onAccentColor: boldBandInk,
 
     inkColor: surfaceInk,
     // The `--st-paper` value the template paints .st-piece with - the only
@@ -364,11 +386,11 @@ async function _build(args) {
   };
 
   var wantLogo = args.brandLogo !== false;
-  // Pale ink wants the reversed lockup, so the logo follows the ink the type really got.
-  var reversed = _contrast(PALE_INK, surfaceInk) < _contrast(DARK_INK, surfaceInk);
-  // On the accent field a full-colour mark can vanish into its own ground, so the
-  // back asks for the one-colour lockup first.
-  out.logoUrl = wantLogo ? await brandLogoUrl(reversed, isBack) : '';
+  // On a bold accent band the logo sits on boldBandBg, so its polarity follows
+  // boldBandInk and asks for the one-colour lockup first.
+  var logoInk = isBoldBand ? boldBandInk : surfaceInk;
+  var reversed = _contrast(PALE_INK, logoInk) < _contrast(DARK_INK, logoInk);
+  out.logoUrl = wantLogo ? await brandLogoUrl(reversed, isBack || isBoldBand) : '';
   out._logoWarning = brandLogoWarning(wantLogo && !out.logoUrl);
   out.hasLogo = Boolean(out.logoUrl);
 
@@ -440,7 +462,14 @@ async function surfaceRender(model) {
   var values = _args(model);
   var piece = PIECES[values.piece] || PIECES[DEFAULT_PIECE];
   var palette = await toolSurface(Object.assign({}, values, { ground: values.ground === "piece" ? (piece.face === "back" ? "lead" : "tint") : values.ground }), { ink: "color" }, model);
-  values = Object.assign({}, values, { background: palette.surfacePaper, color: palette.surfaceInk, _surfacePaper: palette.surfacePaper, _surfaceInk: palette.surfaceInk });
+  values = Object.assign({}, values, {
+    background: palette.surfacePaper,
+    color: palette.surfaceInk,
+    _surfacePaper: palette.surfacePaper,
+    _surfaceInk: palette.surfaceInk,
+    _surfaceAccent: palette.surfaceAccent,
+    _surfaceOnAccent: palette.surfaceOnAccent,
+  });
   var result = await compute(values);
   var notices = Object.assign({}, palette.inputNotices || {});
   if (result.refused && result.refusalReason) {

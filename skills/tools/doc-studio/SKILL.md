@@ -5,7 +5,7 @@ description: "Operate the Lolly Doc Studio tool (doc-studio) using its declared 
 
 # Doc Studio
 
-Tool ID: `doc-studio`. Tool version: `1.5.0`. Engine range: `^1.358.0`.
+Tool ID: `doc-studio`. Tool version: `1.6.0`. Engine range: `^1.358.0`.
 
 Write a multi-page document on the canvas - rich text, headings, tables and inserted Lolly renders that flow onto pages and export as a PDF.
 
@@ -34,6 +34,8 @@ Required host APIs: none. Device capabilities: none.
 | density | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
+
+Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
 
 ## Review
 

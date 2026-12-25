@@ -2,7 +2,7 @@
   "id": "prompt-card",
   "name": "Prompt Card",
   "description": "Typeset a long prompt into one image for a multimodal model - image input is often cheaper than the same words as text tokens.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "engineVersion": "^1.0.0",
   "status": "official",
   "category": "utility",
@@ -52,6 +52,62 @@
         "width": 900,
         "height": 1200
       }
+    },
+    {
+      "label": "Warm reading sheet",
+      "values": {
+        "cardStyle": "paper",
+        "fontFamily": "sans",
+        "cardTitle": "Design Review Brief",
+        "columns": "2",
+        "padding": 48,
+        "lineHeight": 1.45,
+        "text": "Purpose\nReview the onboarding flow for clarity, calm pacing, and accessibility.\n\nFocus questions\n- Where does the first screen ask too much?\n- Which labels assume insider vocabulary?\n- Does keyboard focus follow the visual reading order?\n\nOutput\nGroup findings by severity and propose one concrete rewrite per item.",
+        "width": 1200,
+        "height": 840
+      }
+    },
+    {
+      "label": "Developer terminal",
+      "values": {
+        "cardStyle": "terminal",
+        "fontFamily": "mono",
+        "cardTitle": "system-prompt.md",
+        "columns": "1",
+        "padding": 36,
+        "lineHeight": 1.4,
+        "text": "ROLE: Senior systems reviewer\n\nCONSTRAINTS:\n- Never invent APIs or flags that are not in the diff.\n- Cite file paths and line numbers for every finding.\n- Separate blocking defects from style suggestions.\n\nOUTPUT FORMAT:\n1. Summary (max 3 sentences)\n2. Findings ordered by severity\n3. Minimal patch recommendation",
+        "width": 1120,
+        "height": 800
+      }
+    },
+    {
+      "label": "Editorial brief",
+      "values": {
+        "cardStyle": "editorial",
+        "fontFamily": "sans",
+        "cardTitle": "Quarterly Synthesis",
+        "columns": "2",
+        "padding": 44,
+        "lineHeight": 1.42,
+        "text": "Task\nSynthesise the attached customer interviews into one concise narrative brief.\n\nStructure\n- Headline theme\n- Three recurring friction points with verbatim quotes\n- Open hypotheses requiring quantitative validation\n\nTone\nPlain, direct, and free of filler adjectives.",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "label": "OCR high-contrast",
+      "values": {
+        "cardStyle": "high-contrast",
+        "fontFamily": "mono",
+        "cardTitle": "STRICT EXTRACT",
+        "columns": "2",
+        "padding": 36,
+        "lineHeight": 1.32,
+        "text": "Extract every invoice field into valid JSON.\n\nRequired keys:\n- vendor_name\n- invoice_number\n- issue_date (ISO 8601)\n- currency\n- line_items: [{ description, qty, unit_price, total }]\n- subtotal\n- tax_total\n- grand_total\n\nIf a field is absent or illegible, return null. Do not guess.",
+        "width": 1024,
+        "height": 768
+      }
     }
   ],
   "render": {
@@ -63,6 +119,11 @@
       "download",
       "save"
     ],
+    "denseSections": ["Typography", "Frame"],
+    "sectionIcons": {
+      "Typography": "font",
+      "Frame": "fitArtboard"
+    },
     "transparentBg": false,
     "units": false
   },
@@ -80,6 +141,46 @@
       "placeholder": "Paste or drop text on the canvas…",
       "help": "Paste or drop anywhere on the canvas to fill this.",
       "default": "You are a release-notes editor.\n\nInput: a list of merged pull request titles with their labels.\nOutput: a single markdown document, grouped under these headings, in this order:\n\n  ## Added\n  ## Changed\n  ## Fixed\n  ## Removed\n\nRules:\n- One bullet per user-visible change. Skip anything labelled `chore`, `ci`, or `deps` unless it changes behaviour someone outside the team would notice.\n- Write each bullet in the present tense, describing the effect on the user - not the mechanics of the patch. \"Exports keep their original filename\" beats \"refactor filename handling in export.ts\".\n- Merge duplicates. If three PRs fix one bug, that is one bullet.\n- Never invent a change that is not in the input. If a title is too vague to summarise, quote it verbatim and add `(needs description)`.\n- Omit a heading entirely when it has no bullets. Do not write \"None\".\n\nEnd with a `## Upgrade notes` section only when something is breaking. Describe what breaks and the smallest edit that fixes it."
+    },
+    {
+      "id": "cardStyle",
+      "display": "picker",
+      "label": "Card style",
+      "type": "select",
+      "default": "clean",
+      "help": "Clean keeps the plain white page. Paper, Terminal, and Editorial follow the active design system. High contrast maximises legibility for vision models and OCR.",
+      "options": [
+        {
+          "value": "clean",
+          "label": "Clean",
+          "group": "Style",
+          "glyph": "M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"
+        },
+        {
+          "value": "paper",
+          "label": "Paper",
+          "group": "Style",
+          "glyph": "M4 3h16v18H4zM6.5 5.5h11v13h-11zM8.5 9h7M8.5 12h7M8.5 15h4"
+        },
+        {
+          "value": "terminal",
+          "label": "Terminal",
+          "group": "Style",
+          "glyph": "M3 5h18v14H3zM3 9h18M6.5 7h.5M9 7h.5M11.5 7h.5M6.5 13l2.5 2-2.5 2M11 17h5"
+        },
+        {
+          "value": "editorial",
+          "label": "Editorial",
+          "group": "Style",
+          "glyph": "M3 4h18M3 8h18M12 8v12M3 20h18M5 12h5M5 15h5M14 12h5M14 15h4"
+        },
+        {
+          "value": "high-contrast",
+          "label": "High contrast",
+          "group": "Style",
+          "glyph": "M2.5 3.5h19v17h-19zM5.5 6.5h13v3.5h-13zM6 13.5h12M6 16.5h9"
+        }
+      ]
     },
     {
       "id": "columns",
@@ -112,10 +213,30 @@
       ]
     },
     {
+      "id": "fontFamily",
+      "display": "segmented",
+      "label": "Font family",
+      "type": "select",
+      "default": "mono",
+      "section": "Typography",
+      "help": "Mono keeps code, tables, and structured prompts aligned. Sans suits prose briefs.",
+      "options": [
+        {
+          "value": "mono",
+          "label": "Mono"
+        },
+        {
+          "value": "sans",
+          "label": "Sans"
+        }
+      ]
+    },
+    {
       "id": "keepLines",
       "label": "Keep line breaks",
       "type": "boolean",
       "default": true,
+      "section": "Typography",
       "help": "On preserves the original line breaks - right for code, lists and structured prompts. Off reflows each paragraph to fill the width, which fits more in."
     },
     {
@@ -127,6 +248,7 @@
       "min": 0.9,
       "max": 2,
       "step": 0.05,
+      "section": "Typography",
       "help": "Tighten this to fit more text at the same type size. Below ~1.1 the lines start to touch."
     },
     {
@@ -138,7 +260,18 @@
       "min": 0,
       "max": 2,
       "step": 0.1,
+      "section": "Typography",
       "help": "Blank space between paragraphs, in line-heights. 0 closes it up entirely - worth it when the text is mostly short paragraphs."
+    },
+    {
+      "id": "cardTitle",
+      "label": "Header label",
+      "type": "text",
+      "default": "",
+      "maxLength": 60,
+      "placeholder": "e.g. System prompt",
+      "section": "Frame",
+      "help": "Optional short eyebrow or window label shown at the top of the card."
     },
     {
       "id": "padding",
@@ -149,6 +282,7 @@
       "min": 0,
       "max": 128,
       "step": 4,
+      "section": "Frame",
       "help": "Border of empty page around the text, in pixels. Nothing reads it, so trimming it is free space."
     },
     {

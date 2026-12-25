@@ -167,5 +167,39 @@
       }
     ],
     "section": "Output"
+  },
+  {
+    "id": "markStyle",
+    "label": "Mark style",
+    "type": "select",
+    "default": "corner",
+    "help": "Corner ticks place short guillotine lines in the margin. Crosshair adds press registration targets in the sheet corners. Frame traces a light inner trim hairline around every cell. Dashed draws a kiss-cut or tear-off guide.",
+    "options": [
+      {
+        "value": "corner",
+        "label": "Corner ticks"
+      },
+      {
+        "value": "crosshair",
+        "label": "Crosshair targets"
+      },
+      {
+        "value": "frame",
+        "label": "Inner trim frame"
+      },
+      {
+        "value": "dashed",
+        "label": "Kiss-cut dashed"
+      }
+    ],
+    "section": "Output"
+  },
+  {
+    "id": "showSlug",
+    "label": "Press slug line",
+    "type": "boolean",
+    "default": false,
+    "help": "Prints the sheet size, grid, cell count, gap and margin in the bottom margin outside the trim area.",
+    "section": "Output"
   }
 ]
