@@ -200,7 +200,9 @@
   ],
   "render": {
     "sectionIcons": {
-      "Style": "paintbrush"
+      "Style": "paintbrush",
+      "Media": "image",
+      "Forwarding": "link"
     },
     "width": 900,
     "height": 1400,

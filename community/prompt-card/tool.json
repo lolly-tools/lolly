@@ -55,6 +55,9 @@
     }
   ],
   "render": {
+    "sectionIcons": {
+      "Layout": "grid"
+    },
     "width": 1024,
     "height": 1024,
     "formats": ["png", "webp", "jpg", "avif", "svg", "penpot", "pdf"],

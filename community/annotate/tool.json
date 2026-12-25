@@ -63,6 +63,9 @@
     }
   ],
   "render": {
+    "sectionIcons": {
+      "Style": "palette"
+    },
     "width": 1200,
     "height": 750,
     "formats": ["png", "jpg", "webp", "avif", "tiff"],
