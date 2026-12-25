@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        copy: [1, 2, 3, 4]
+        copy: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.browsers
@@ -39,8 +39,8 @@ jobs:
           LOLLY_PROFILE=lolly-start pnpm --dir shells/web dev --host 127.0.0.1 --port 4187 --strictPort > /tmp/dev.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:4187/src/bridge/index.ts > /dev/null && break; sleep 1; done
           export LOLLY_EXPORT_TEST_URL=$LOLLY_IMPORT_TEST_URL LOLLY_DEEP_LINK_TEST_URL=$LOLLY_IMPORT_TEST_URL LOLLY_TIER_B_DEBUG=1
-          for n in 1 2; do
+          for n in 1 2 3; do
             node --import ./tests/css-stub.mjs --import ./tests/browser-gpu.ts scripts/run-browser-files.ts tests/design-theme.browser.test.ts packages/node-shell/test/export-wait.test.ts packages/node-shell/test/installed-browser.test.ts packages/node-shell/test/text-bidi.test.ts services/mcp/test/motion-export.browser.test.ts shells/tui/src/design-still-export.test.ts shells/web/src/bridge/export-paint-order.test.ts shells/web/src/bridge/export-pdf-svg.browser.test.ts shells/web/src/bridge/export-pdf-veil-opacity.test.ts shells/web/src/bridge/sequence-render.test.ts shells/web/src/components/theme-choices.test.ts shells/web/src/lib/collab-history-capture.test.ts shells/web/src/lib/palette-preview.browser.test.ts shells/web/src/lib/rebrand/read-slide-pictures.test.ts tests/agenda-editor.browser.test.ts tests/asset-version.browser.test.ts tests/assets-sources-rail.browser.test.ts tests/browse-layout-choices.browser.test.ts tests/browse-layouts.browser.test.ts  > /tmp/out.log 2>&1 || true
-            grep -E 'DIAG|^not ok|^# (pass|fail)' /tmp/out.log | sort -u | cut -c1-3500
+            grep -E '^not ok|^# (pass|fail)' /tmp/out.log | sort -u; cut -c1-3500 /tmp/diag.log; rm -f /tmp/diag.log
             grep -nE 'reload|optimi|hmr|error' /tmp/dev.log | cut -c1-240 | tail -20
           done

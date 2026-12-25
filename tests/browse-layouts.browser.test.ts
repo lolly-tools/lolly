@@ -17,12 +17,14 @@
  *             node --test tests/browse-layouts.browser.test.ts
  */
 import assert from 'node:assert/strict';
+import { appendFileSync } from 'node:fs';
 import test, { after } from 'node:test';
 import { selectBrowseTile } from './helpers/select-browse-tile.ts';
 import type { Page } from 'playwright-core';
 import { closeBrowser, getBrowser } from '../packages/node-shell/src/browsers.ts';
 
 const origin = process.env.LOLLY_IMPORT_TEST_URL;
+const diag = (...a: unknown[]) => appendFileSync('/tmp/diag.log', a.join(' ') + '\n');
 const skip = origin ? false : 'set LOLLY_IMPORT_TEST_URL to a local Vite shell';
 // The shared browser outlives every test body, so close it once or the file never exits.
 after(() => closeBrowser());
@@ -215,7 +217,7 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    const began = Date.now(); const said = (what: string) => console.log('DIAG-NAV', Date.now() - began, new Date().toISOString(), what.slice(0, 200)); page.on('framenavigated', (f) => said('nav ' + f.url())); page.on('console', (m) => { if (/vite|error/i.test(m.type() + m.text())) said(m.text()); });
+    const began = Date.now(); const said = (what: string) => diag('DIAG-NAV', Date.now() - began, new Date().toISOString(), what.slice(0, 200)); page.on('framenavigated', (f) => said('nav ' + f.url())); page.on('console', (m) => { if (/vite|error/i.test(m.type() + m.text())) said(m.text()); });
     await openGallery(page, '#/?layout=card&q=qr');
     const filtered = await page.locator('.tool-masonry .gtile.is-filtered').evaluateAll(els => els.map(el => el.getClientRects().length));
     assert.ok(filtered.length > 0, 'the search filtered something');
@@ -262,8 +264,8 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
     await quiet.locator('xpath=ancestor::article[1]').hover();
     let bad: unknown; try {
     await page.waitForFunction((sel) => { const el = document.querySelector(sel); return !!el && getComputedStyle(el).opacity === '1'; }, quietSel, { timeout: 2_000 });
-    } catch (e) { bad = e; }
-    said('hover done'); console.log('DIAG', bad ? 'FAIL' : 'ok', JSON.stringify(await page.evaluate(() => ((window as any).__T || ['page was reloaded']).slice(0, 40)))); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); if (bad) throw bad;
+    } catch (e) { bad = e; diag('DIAG-FAIL', JSON.stringify(await page.evaluate(() => ({ now: performance.now(), vis: document.visibilityState, focus: document.hasFocus(), hoverMedia: matchMedia('(hover: hover)').matches, anims: document.getAnimations().map(a => [a.playState, a.currentTime, ((a.effect as any)?.target as HTMLElement)?.className?.toString().slice(0, 40)]).slice(0, 6), under: document.elementsFromPoint(185, 475).slice(0, 4).map(x => x.tagName + '.' + x.className) })))); }
+    said('hover done'); diag('DIAG', bad ? 'FAIL' : 'ok', JSON.stringify(await page.evaluate(() => ((window as any).__T || ['page was reloaded']).slice(0, 40)))); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); if (bad) throw bad;
     assert.equal(await page.locator('.tool-masonry .gtile-new:visible').count(), 0, 'Card draws no Grid pill');
 
     // Right to left: the dot moves to the thumbnail's inline start, the right side.
