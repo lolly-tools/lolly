@@ -48,3 +48,55 @@ test('an already decoded image has no persistent loading message', () => {
   const dispose = mountAssetPreviewStatus(root);
   assert.equal(root.querySelector<HTMLElement>('[role="status"]')!.hidden, true); dispose();
 });
+
+test('a recovery callback runs once while keeping loading state and swaps in the decoded URL', async () => {
+  const root = document.querySelector<HTMLElement>('#preview')!;
+  const image = root.querySelector('img')!;
+  Object.defineProperty(image, 'complete', { value: false });
+  let calls = 0;
+  let disposed = 0;
+  const dispose = mountAssetPreviewStatus(root, 2.7 * 1024 * 1024, {
+    recover: async () => {
+      calls += 1;
+      return 'blob:decoded-heic';
+    },
+    onDispose: () => { disposed += 1; },
+  });
+  const status = root.querySelector<HTMLElement>('[role="status"]')!;
+  const retry = status.querySelector<HTMLButtonElement>('button')!;
+  image.dispatchEvent(new dom.window.Event('error'));
+  assert.equal(image.style.visibility, 'hidden');
+  assert.equal(retry.hidden, true);
+  assert.equal(root.getAttribute('aria-busy'), 'true');
+  await Promise.resolve();
+  assert.equal(calls, 1);
+  assert.equal(image.src, 'blob:decoded-heic');
+  image.dispatchEvent(new dom.window.Event('load'));
+  assert.equal(status.hidden, true);
+  assert.equal(image.style.visibility, '');
+  dispose();
+  assert.equal(disposed, 1);
+});
+
+test('when recovery returns null, preview falls back to the error message and allows retry', async () => {
+  const root = document.querySelector<HTMLElement>('#preview')!;
+  const image = root.querySelector('img')!;
+  Object.defineProperty(image, 'complete', { value: false });
+  let calls = 0;
+  const dispose = mountAssetPreviewStatus(root, 0, {
+    recover: async () => {
+      calls += 1;
+      return null;
+    },
+  });
+  const status = root.querySelector<HTMLElement>('[role="status"]')!;
+  const retry = status.querySelector<HTMLButtonElement>('button')!;
+  image.dispatchEvent(new dom.window.Event('error'));
+  await Promise.resolve();
+  assert.equal(calls, 1);
+  assert.equal(status.hidden, false);
+  assert.equal(retry.hidden, false);
+  assert.match(status.textContent ?? '', /could not load/);
+  assert.equal(image.style.visibility, '');
+  dispose();
+});

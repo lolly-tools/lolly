@@ -16,6 +16,7 @@ import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { openDB } from '../bridge/db.ts';
 import { restoreAssetRecord, restoreCachedBlob, storeCachedBlob } from '../bridge/user-asset-storage.ts';
 import { drawModelStill, drawUploadThumb } from './model-still.ts';
+import { isHeicRef } from './heic-preview.ts';
 import { onIdle } from './preview-work-gate.ts';
 
 /** Pictures at or under both of these are already cheap to draw. */
@@ -32,12 +33,14 @@ interface ThumbDb {
 }
 
 const versionOf = (ref: Pick<AssetRef, 'version' | 'checksum'>): string => ref.checksum || String(ref.version ?? '');
+const cacheKeyOf = (ref: Pick<AssetRef, 'id' | 'version' | 'checksum'>): string => `${ref.id}|${versionOf(ref)}`;
 
-/** A 3D file, or a still photo heavy enough that a small copy pays for itself. */
+/** A 3D file, a HEIC/HEIF still, or a still photo heavy enough that a small copy pays for itself. */
 export function wantsUploadThumb(ref: AssetRef): boolean {
   if (ref.source === 'user' && ref.type === 'model') return !ref.meta?.posterUrl;
   if (ref.source !== 'user' || ref.type !== 'raster' || ref.original || ref.meta?.animated) return false;
   if (ref.meta?.thumbUrl || String(ref.format).toLowerCase() === 'svg') return false;
+  if (isHeicRef(ref)) return true;
   const pixels = (Number(ref.width) || 0) * (Number(ref.height) || 0);
   return pixels > SMALL_PIXELS || Number(ref.meta?.bytes ?? 0) > SMALL_BYTES;
 }
@@ -45,6 +48,9 @@ export function wantsUploadThumb(ref: AssetRef): boolean {
 /** id -> the stored picture, for this page. `null` marks one that cannot be made. */
 interface Held { version: string; blob: Blob | null; url?: string }
 const held = new Map<string, Held>();
+/** Pre-fix rows stored `blob: null` for HEIC before libheif fallback existed; retry once per session. */
+const retriedNullHeic = new Set<string>();
+const inflight = new Map<string, Promise<string | null>>();
 let loaded: Promise<void> | null = null;
 
 async function load(db: ThumbDb): Promise<void> {
@@ -63,6 +69,7 @@ function urlOf(row: Held): string {
 function attach(ref: AssetRef): boolean {
   const row = held.get(ref.id);
   if (row?.version !== versionOf(ref)) return false;
+  if (!row.blob && isHeicRef(ref) && !retriedNullHeic.has(cacheKeyOf(ref))) return false;
   if (row.blob) {
     ref.meta ??= {};
     // A model's tile reads its still from posterUrl, as a catalog model's does.
@@ -84,8 +91,40 @@ export async function storeUploadThumb(ref: AssetRef, blob: Blob, made?: { pictu
     const old = held.get(ref.id)?.url;
     if (old) URL.revokeObjectURL(old);
     held.set(ref.id, { version, blob: picture });
+    if (isHeicRef(ref) && !picture) retriedNullHeic.add(cacheKeyOf(ref));
     attach(ref);
   } catch { /* the tile draws the original */ }
+}
+
+/**
+ * Ensure a user upload has a decoded thumbnail URL on demand (used when a grid tile
+ * fails native `<img>` decoding, e.g. a HEIC photo rendered before idle decoding finished).
+ */
+export async function ensureUploadThumb(ref: AssetRef): Promise<string | null> {
+  if (!wantsUploadThumb(ref)) return typeof ref.meta?.thumbUrl === 'string' ? ref.meta.thumbUrl : null;
+  const key = cacheKeyOf(ref);
+  if (inflight.has(key)) return inflight.get(key)!;
+  const task = (async (): Promise<string | null> => {
+    try {
+      const db: ThumbDb = await openDB();
+      loaded ??= load(db);
+      await loaded;
+      if (!attach(ref)) {
+        const row = restoreAssetRecord(await db.get('user-assets', ref.id) as { blob?: Blob } | undefined);
+        if (!row?.blob) return null;
+        if (isHeicRef(ref)) retriedNullHeic.add(key);
+        await storeUploadThumb(ref, row.blob);
+      }
+      const next = held.get(ref.id);
+      return next?.blob && next.version === versionOf(ref) ? urlOf(next) : null;
+    } catch {
+      return null;
+    } finally {
+      inflight.delete(key);
+    }
+  })();
+  inflight.set(key, task);
+  return task;
 }
 
 let queue: AssetRef[] = [];

@@ -63,7 +63,7 @@ export function docxDropChoices(has: (toolId: string) => boolean): DialogChoice[
     label: t('Convert document…'),
     primary: !hasDocStudio && !hasWrite,
   });
-  choices.push({ id: 'library', label: t('Add to your library') });
+  choices.push({ id: 'library', label: t('Add to your asset library') });
   return choices;
 }
 

@@ -725,3 +725,12 @@ test('a Photoshop file gets the Rebrand door; a GIMP file, layered too, does not
   assert.ok(!ids(deckSniff({ layers: true })).includes('rebrand'), 'Rebrand reads Photoshop documents, not GIMP ones');
   assert.ok(ids(deckSniff({ layers: true, psd: true })).includes('layers'), 'the layered doors stay');
 });
+
+test('a media drop labels the library and verification routes clearly', () => {
+  const choices = dropChooserChoices(
+    deckSniff({ media: true, canvasMedia: true }),
+    deckCtx(['design']),
+  );
+  assert.equal(choices.find(c => c.id === 'library')?.label, 'Add to your asset library');
+  assert.equal(choices.find(c => c.id === 'verify')?.label, 'Inspect & verify');
+});
