@@ -3232,7 +3232,7 @@ function organizationLd(): Record<string, unknown> {
 }
 
 /** A JSON-LD graph pairing Organization and SoftwareApplication (offers price 0, MPL-2.0). */
-function sideDoorJsonLd(opts: { name: string; description: string; url: string; featureList?: string[] }): string {
+function sideDoorJsonLd(opts: { name: string; description: string; appDescription?: string; url: string; featureList?: string[] }): string {
   const app: Record<string, unknown> = {
     '@type': 'SoftwareApplication',
     '@id': `${SITE_URL}/#software`,
@@ -3242,7 +3242,7 @@ function sideDoorJsonLd(opts: { name: string; description: string; url: string; 
     isRelatedTo: { '@type': 'SoftwareApplication', name: 'Lolly Work', url: 'https://www.lolly.work/' },
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
-    description: SITE_DESCRIPTION,
+    description: opts.appDescription ?? SITE_DESCRIPTION,
     url: SITE_URL + '/',
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
     license: CODE_LICENSE_URL,
@@ -7024,7 +7024,7 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // own first sentence, else the site line for the landing page.
   const production = isForm ? loadLandingJson<ProductionCopy>('production.json') : null;
   const description = production
-    ? production.intro
+    ? loadLandingJson<FormCopy>('form.json').intro
     : (lang !== 'en' && !page.generated && resolvePageSrc(page, lang) !== resolvePageSrc(page, 'en')
       && (!page.description || t(page.description) === page.description) && mdDescription(md))
       || t(page.description || mdDescription(md) || SITE_DESCRIPTION);
@@ -7109,7 +7109,11 @@ ${mast ? mast.band : pathwaysBand('')}
     : isLanding ? LANDING_TITLE : `${t(page.title)} - ${TITLE_BRAND}`;
   const pageFaqQs = FAQ_JSONLD_SLUGS.has(page.slug) ? hubQuestions(md) : [];
   const pageJsonLd = production
-    ? sideDoorJsonLd({ name: pageTitle, description, url: localeUrl, featureList: [production.title, production.plan, 'MCP'] })
+    ? sideDoorJsonLd({
+        name: pageTitle, description, url: localeUrl,
+        appDescription: description + ' ' + production.intro,
+        featureList: [production.title, production.plan, 'MCP'],
+      })
     : (!page.generated && page.slug !== MUSIC_HUB)
       ? jsonLd({
           '@context': 'https://schema.org',

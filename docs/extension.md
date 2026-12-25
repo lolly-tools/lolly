@@ -22,7 +22,7 @@ Every control works without the extension: the target URL, the scroll depth, the
 <!--i:eti-download-->
 ## Install
 
-**Load it yourself (developers).** The extension's source is in the repository at `shells/chrome-extension/`. The packaging step builds the production package from that folder. That package works only with Lolly at `https://lolly.tools`.
+**Load it yourself (developers).** The extension's source is in the repository at `shells/chrome-extension/`. The packaging step builds the production package from that folder. That package works with Lolly at `https://lolly.tools`, and at any [workspace address you add](#use-the-extension-with-your-own-lolly).
 
 1. Run `pnpm run pack:chrome-extension`. It builds the package into `dist/chrome-extension/`.
 2. Open `chrome://extensions`.
@@ -35,6 +35,20 @@ For a local development server, run `pnpm run pack:chrome-extension:dev` and loa
 
 Loading the `shells/chrome-extension/` folder itself also works for PNG screenshots. That folder has no page walk, which the packaging step builds in. An SVG from that folder holds a screenshot, not shapes.
 :::
+
+<!--i:eti-link-->
+## Use the extension with your own Lolly
+
+If your organisation runs its own Lolly, such as `https://brand.example.com`, add that address once. You need version 0.6.0 or later of the extension.
+
+1. Open your organisation's Lolly in a tab.
+2. Click the **Lolly URL Screenshot** button in the browser's toolbar. The **Lolly workspaces** page opens with the address filled in.
+3. Press **Add workspace**. Chrome asks whether the extension may access that site. Choose **Allow**.
+4. Reload the Lolly tab.
+
+An address is exact: `https://brand.example.com` does not cover a subdomain or another port. Use an `https://` address. Plain `http://` works only for a server on your own computer, such as `http://localhost:8787`.
+
+Adding an address lets that site ask. Every request still opens the approval window and still needs its own **Approve once**. Press **Remove** on the same page to stop an address asking. Chrome's access to that site is given back at the same time.
 
 <!--i:eti-user-check-->
 ## What happens when Lolly asks
@@ -78,15 +92,15 @@ Pasting an address only fills in the field. Nothing is read until you start the 
 <!--i:eti-lock-->
 ## Permissions
 
-The extension's `manifest.json` declares four permissions, plus site access that it asks for one site at a time. It sets `minimum_chrome_version: 111`, and the current version is 0.5.0.
+The extension's `manifest.json` declares four permissions, plus site access that it asks for one site at a time. It sets `minimum_chrome_version: 111`, and the current version is 0.6.0.
 
 | Permission | What it is for | When it is granted |
 |---|---|---|
 | `debugger` | Drives the background tab through the DevTools Protocol, which takes the screenshot and, for an SVG, runs the page walk. | At install |
 | `tabs` | Opens the temporary background tab and closes it afterwards, and checks that neither the Lolly page nor the target page has moved since you approved. | At install |
-| `scripting` | Runs the one-page reader inside the site you named, for the Website source. | At install |
-| `storage` | Notes the id of a tab it opened, in session storage only, so the tab still closes if the browser suspends the extension mid-read. Cleared on the next start; nothing about you is stored. | At install |
-| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Site access, not granted at install. When you press **Approve once**, the extension asks Chrome for access to the one site in that request. | The first time you approve a request for that site, after Chrome asks you |
+| `scripting` | Runs the one-page reader inside the site you named, for the Website source, and lets the extension answer Lolly at the workspace addresses you add. | At install |
+| `storage` | Notes the id of a tab it opened, in session storage only, so the tab still closes if the browser suspends the extension mid-read. Cleared on the next start. It also keeps the workspace addresses you add, on this device only. | At install |
+| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Site access, not granted at install. When you press **Approve once**, the extension asks Chrome for access to the one site in that request. Adding a workspace asks for access to that address. | The first time you approve a request for that site or add that workspace, after Chrome asks you |
 
 The extension reads only the page you approve. It does not read or send your browsing data.
 
@@ -94,5 +108,5 @@ The extension reads only the page you approve. It does not read or send your bro
 ## Troubleshooting
 
 - **Still seeing "Get the extension"?** Reload the Lolly tab.
-- **Nothing happens on this site?** The extension works only on `https://lolly.tools`, plus `http://localhost:5173` in the development package. Another origin, such as a self-hosted copy of Lolly, needs its own build of the extension that lists that origin in both `manifest.json` and `policy.js`. Editing the manifest alone does not work.
+- **Nothing happens on this site?** The extension works on `https://lolly.tools` and on the workspace addresses you added. For a self-hosted Lolly, [add its address](#use-the-extension-with-your-own-lolly), then reload the tab. The development package also accepts `http://localhost:5173`.
 - **A capture fails?** Check that the URL is reachable and starts with `http://` or `https://`. Some pages block automated capture. If you pressed **Cancel**, closed the approval window or waited longer than 30 seconds, start the capture again.

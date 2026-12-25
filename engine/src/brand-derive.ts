@@ -534,6 +534,31 @@ export function rampLightnesses(primaryL: number, n: number): number[] {
   return Ls;
 }
 
+const inAnchorBand = (l: number): boolean => l >= 0.45 && l <= 0.75;
+
+/**
+ * The 1-based step of an `n`-step primary ramp that holds the brand colour itself.
+ * A mid-range colour sits on the middle step. A lighter or darker one takes the step
+ * nearest its own lightness, so the rest of the ramp keeps its spread.
+ */
+export function rampLeadStep(primaryL: number, n: number): number {
+  if (n < 3 || inAnchorBand(primaryL)) return Math.round((n - 1) / 2) + 1;
+  const Ls = rampLightnesses(primaryL, n);
+  let best = 0;
+  for (let i = 1; i < n; i++) {
+    if (Math.abs(Ls[i]! - primaryL) < Math.abs(Ls[best]! - primaryL)) best = i;
+  }
+  return best + 1;
+}
+
+/** The primary ramp's lightnesses: `rampLightnesses` with the lead step at the brand
+ *  colour's exact lightness. Replacing the nearest step keeps the order dark to light. */
+export function leadRampLightnesses(primaryL: number, n: number): number[] {
+  const Ls = rampLightnesses(primaryL, n);
+  if (n >= 3) Ls[rampLeadStep(primaryL, n) - 1] = primaryL;
+  return Ls;
+}
+
 // Chroma bell over L: exactly 1 at the peak (so the anchor step keeps the
 // input chroma verbatim), tapering toward both lightness extremes.
 export function chromaBell(L: number, peak: number): number {
@@ -571,6 +596,8 @@ function stepsByDistance(preferred: number, tie: 1 | -1, n = 9): number[] {
 // A chosen slot value: `step` present → alias into a ramp; absent → literal.
 interface Slot {
   step?: number;
+  /** The ramp `step` counts on, when it is not the slot's usual one. */
+  ramp?: string;
   value: Oklch;
 }
 
@@ -622,16 +649,52 @@ const literalTok = (v: Oklch, group: string): Tok =>
 const aliasTok = (path: string, group: string): Tok =>
   ({ $value: `{${path}}`, $extensions: withGroup(group) });
 const slotTok = (s: Slot, ramp: string, group: string): Tok =>
-  s.step ? aliasTok(`color.ramp.${ramp}.${s.step}`, group) : literalTok(s.value, group);
+  s.step ? aliasTok(`color.ramp.${s.ramp ?? ramp}.${s.step}`, group) : literalTok(s.value, group);
 
-// The primary + on-primary PAIR for a look whose surface is not the primary
-// itself: the anchor step first, then its neighbours (ties toward `tie`), until an
-// on-primary candidate reads on that step. Null only when no step carries one, which a
-// ramp end always does at these floors.
-function anchorPair(pRamp: Oklch[], anchor: number, tie: 1 | -1, floor: number): { primary: Slot; onPrimary: Slot } | null {
-  for (const s of stepsByDistance(anchor, tie, pRamp.length)) {
+// How far apart two colours sit in OKLab, the distance that says whether a fill can be
+// seen on its background at all. WCAG contrast alone would call yellow on white invisible.
+function oklabDistance(a: Oklch, b: Oklch): number {
+  const rad = Math.PI / 180;
+  return Math.hypot(
+    a.l - b.l,
+    a.c * Math.cos(a.h * rad) - b.c * Math.cos(b.h * rad),
+    a.c * Math.sin(a.h * rad) - b.c * Math.sin(b.h * rad),
+  );
+}
+
+/** Closer than this to its background, a fill has no edge a person can find. */
+const LEAD_VANISHES = 0.06;
+/** A deep lead on a dark background needs this much contrast; colour alone is not enough. */
+const LEAD_ON_DARK = 2;
+
+/** Does the brand colour disappear into this background? */
+const leadVanishes = (lead: Oklch, surface: Oklch): boolean => oklabDistance(lead, surface) < LEAD_VANISHES;
+
+// The primary + on-primary PAIR for a look whose surface is not the primary itself. The
+// brand colour's own step comes first, then its neighbours (ties toward `tie`), until an
+// on-primary candidate reads on that step. At the comfort floor white or black always
+// reads, so the primary is the brand colour exactly. A colour that cannot be told from
+// `surface` starts from the middle step instead, and a deep one on a dark surface climbs
+// to the first step that reads there. Null only when no step carries an on-primary,
+// which a ramp end always does at these floors.
+function leadPair(
+  p: Oklch, pRamp: Oklch[], surface: Oklch, dark: boolean, F: (typeof FLOORS)[keyof typeof FLOORS],
+): { primary: Slot; onPrimary: Slot } | null {
+  const N = pRamp.length;
+  const lead = rampLeadStep(p.l, N);
+  const surfaceHex = emitHex(surface);
+  const contrast = (v: Oklch): number => contrastRatio(emitHex(v), surfaceHex);
+  let start = lead;
+  if (dark && contrast(p) < LEAD_ON_DARK) {
+    while (start < N && contrast(pRamp[start - 1]!) < F.muted) start++;
+  } else if (leadVanishes(p, surface)) {
+    start = Math.round(0.5 * (N - 1)) + 1;
+    while (start > 1 && contrast(pRamp[start - 1]!) < F.muted) start--;
+  }
+  for (const s of stepsByDistance(start, dark ? 1 : -1, N)) {
     const v = pRamp[s - 1]!;
-    const on = pickOnPrimary(emitHex(v), pRamp, floor);
+    if (s !== lead && s !== start && contrast(v) < F.edge) continue;
+    const on = pickOnPrimary(emitHex(v), pRamp, F.onPrimary);
     if (on) return { primary: { step: s, value: v }, onPrimary: on };
   }
   return null;
@@ -654,7 +717,7 @@ function buildSemantic(
   // fixed indices (9/1, 6/4, 3/7, 8/9 & 2/1, anchor 5, primary-surface 6…9).
   const N = neutral.length;
   const at = (frac: number): number => Math.min(N, Math.max(1, Math.round(frac * (N - 1)) + 1));
-  const anchor = at(0.5); // the mid ramp step (was 5) - the brand-colour anchor
+  const anchor = at(0.5); // the mid ramp step (was 5)
 
   let surface: Slot;
   if (spec.primarySurface) {
@@ -664,15 +727,19 @@ function buildSemantic(
     const step = spec.dark ? (high ? at(0.125) : at(0)) : (high ? at(0.875) : at(1));
     surface = { step, value: neutral[step - 1]! };
   }
+  // A brand colour this look's background would swallow (cream on a light look, black on
+  // a dark one) becomes the background, so the look still shows the brand.
+  if (!spec.primarySurface && leadVanishes(p, surface.value)) {
+    surface = { ramp: 'primary', step: rampLeadStep(p.l, pRamp.length), value: p };
+  }
   const surfaceHex = emitHex(surface.value);
 
   const text = pickByContrast(neutral, spec.dark ? at(1) : at(0), surfaceHex, F.text, tie);
   const muted = pickByContrast(neutral, spec.dark ? at(0.625) : at(0.375), surfaceHex, F.muted, tie);
   const edge = pickByContrast(neutral, spec.dark ? at(0.25) : at(0.75), surfaceHex, F.edge, tie);
 
-  // primary + on-primary are enforced as a PAIR: when no on-primary candidate
-  // reads on the anchor step, the primary slot itself shifts along its ramp
-  // (nearest step first) until a passing pair exists.
+  // primary + on-primary are enforced as a PAIR (leadPair above): the brand colour
+  // itself wherever it can be, else the nearest step that carries a passing on-primary.
   let primary: Slot | null = null;
   let onPrimary: Slot | null = null;
   if (spec.primarySurface) {
@@ -689,7 +756,7 @@ function buildSemantic(
       }
     }
   } else {
-    const pair = anchorPair(pRamp, anchor, tie, F.onPrimary);
+    const pair = leadPair(p, pRamp, surface.value, spec.dark, F);
     if (pair) ({ primary, onPrimary } = pair);
   }
   if (!primary || !onPrimary) {
@@ -718,8 +785,8 @@ function buildSemantic(
 }
 
 // The three ramps one brand colour derives. Hue held constant per ramp; chroma
-// bells over L, peaking at the primary's own lightness (clamped mid-range) so the
-// anchor keeps the input chroma.
+// bells over L, peaking at the primary's own lightness. The neutral and secondary
+// ramps clamp that peak to the mid range, so a pale or deep lead still gets a usable one.
 function deriveRamps(p: Oklch, scheme: keyof typeof SCHEME_ROTATION, steps: number): { primary: Oklch[]; secondary: Oklch[]; neutral: Oklch[] } {
   const peak = Math.min(0.75, Math.max(0.45, p.l));
   const Ls = rampLightnesses(p.l, steps);
@@ -728,7 +795,11 @@ function deriveRamps(p: Oklch, scheme: keyof typeof SCHEME_ROTATION, steps: numb
   // Neutrals carry the primary hue at C ≤ 0.02.
   const neutralC = Math.min(0.02, Math.max(0.004, p.c * 0.25));
   return {
-    primary: mkRamp(p.h, 1),
+    // The primary ramp carries the brand colour verbatim, however light or dark: its
+    // bell peaks at the colour's own lightness and its lead step takes that lightness.
+    primary: leadRampLightnesses(p.l, steps).map((L, i) => (
+      i === rampLeadStep(p.l, steps) - 1 ? { l: p.l, c: p.c, h: p.h } : { l: L, c: p.c * chromaBell(L, p.l), h: p.h }
+    )),
     // Mono derives a LOW-CHROMA SIBLING (quiet, but a distinct ramp - never a re-alias).
     secondary: mkRamp(p.h + SCHEME_ROTATION[scheme], scheme === 'mono' ? 0.35 : 1),
     neutral: Ls.map(L => ({ l: L, c: neutralC * chromaBell(L, peak), h: p.h })),
@@ -762,6 +833,13 @@ export function deriveBrandTokens(opts: BrandDeriveOptions): Record<string, unkn
 
   const rampGroup = (r: Oklch[], group: string): Record<string, Tok> =>
     Object.fromEntries(r.map((v, i) => [String(i + 1), literalTok(v, group)]));
+  // The editor finds the brand colour's swatch on the middle step (primaryAnchorPath in
+  // the web shell's brand-doc.ts), so a lead anywhere else is marked on its token.
+  const primaryGroup = rampGroup(primaryRamp, 'Primary');
+  const lead = rampLeadStep(p.l, steps);
+  if (lead !== Math.round((steps - 1) / 2) + 1) {
+    primaryGroup[String(lead)]!.$extensions = { [VENDOR_EXT]: { group: 'Primary', lead: true } };
+  }
 
   // Six fixed hues at moderate chroma, each nudged ≤8° toward the brand hue.
   const spectrum = Object.fromEntries(SPECTRUM.map(([name, hue]) =>
@@ -788,7 +866,7 @@ export function deriveBrandTokens(opts: BrandDeriveOptions): Record<string, unkn
       color: {
         $type: 'color',
         ramp: {
-          primary: rampGroup(primaryRamp, 'Primary'),
+          primary: primaryGroup,
           neutral: rampGroup(neutralRamp, 'Neutral'),
           secondary: rampGroup(secondaryRamp, 'Secondary'),
         },
@@ -826,7 +904,7 @@ export type ColourwaySlots = {
  * The primary, on-primary and secondary a new lead colour fills in one look
  * (plans/319). The result is exactly what `deriveBrandTokens({ primary: lead })`
  * resolves those three slots to, so a colourway derived from a colour matches a
- * whole design system derived from it: the same anchor step, the same contrast
+ * whole design system derived from it: the same lead step, the same contrast
  * floor on the on-primary, the same partner ramp. Nothing else is touched; the
  * surface, text and ramps stay the system's own.
  *
@@ -841,9 +919,11 @@ export function deriveColourwaySlots(lead: string, opts: ColourwaySlotOptions): 
   const steps = Math.round(Math.min(RAMP_STEPS_MAX, Math.max(RAMP_STEPS_MIN, opts.steps ?? RAMP_STEPS_DEFAULT)));
   const ramps = deriveRamps(p, scheme, steps);
   const N = ramps.primary.length;
-  const anchor = Math.min(N, Math.max(1, Math.round(0.5 * (N - 1)) + 1));
-  const tie: 1 | -1 = opts.mode === 'dark' ? 1 : -1;
-  const pair = anchorPair(ramps.primary, anchor, tie, F.onPrimary);
+  const at = (frac: number): number => Math.min(N, Math.max(1, Math.round(frac * (N - 1)) + 1));
+  const anchor = at(0.5);
+  const dark = opts.mode === 'dark', high = opts.contrast === 'high';
+  const surface = ramps.neutral[(dark ? (high ? at(0.125) : at(0)) : (high ? at(0.875) : at(1))) - 1]!;
+  const pair = leadPair(p, ramps.primary, leadVanishes(p, surface) ? p : surface, dark, F);
   const primary = pair?.primary.value ?? ramps.primary[0]!;
   let onPrimary = pair?.onPrimary.value ?? nudged(WHITE, emitHex(primary), F.onPrimary);
   if (opts.foreground === 'light') onPrimary = WHITE;

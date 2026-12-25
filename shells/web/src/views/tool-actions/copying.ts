@@ -15,6 +15,7 @@ import { t } from '../../i18n.ts';
 import { icon } from '../../lib/icons.ts';
 import { sendTargetId, sendTargetsFor } from '../../lib/send-target.ts';
 import { bumpMetric } from '../../metrics.js';
+import { noteUsage } from '../../lib/usage-events.ts';
 import { foldBody } from '../../lib/disclosure-motion.ts';
 import { navigateTo } from '../../nav.js';
 import { escape as escapeText, safeHref } from '../../utils.js';
@@ -397,6 +398,7 @@ export function wireSendTargets(ta: ActionsCtx): void {
         void import('./share-after-send.ts').then((m) => m.offerShareLink(status, target, out, name.toLowerCase().endsWith(`.${fmt}`) ? name : `${name}.${fmt}`));
       }
       bumpMetric('filesRendered');
+      noteUsage({ event: 'render.export', attrs: { toolId: ta.manifest.id, format: fmt, destination: 'send' } });
       announce(`Sent to ${target.label}`);
     } catch (err) {
       console.error(`Send to ${targetId} failed:`, err);

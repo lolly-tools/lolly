@@ -119,6 +119,17 @@ export interface DesignSystemRecord {
     /** The sha256 of the document this copy last matched on the instance. */
     servedDigest: string;
   };
+  /** The design system on this device that this one follows (parent.ts). */
+  parent?: {
+    id: string;
+    /** The parent's name when it was last read, for a parent that has since been removed. */
+    label: string;
+    /** Token groups that follow; absent for all of them. */
+    follow?: string[];
+    /** The parent document last taken, with logos as fingerprints of their bytes. */
+    base: Record<string, unknown>;
+    takenAt: number;
+  };
   createdAt: number;
   lastUsedAt: number;
 }

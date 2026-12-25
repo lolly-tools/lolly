@@ -13,6 +13,7 @@
  * through the DOM-free bridge. The tier internals (pxDims, resvg rasterisation, the
  * web-shell driver) live in @lolly-tools/node-shell, shared with the TUI.
  */
+import type { DesignSystemSummary } from '@lolly-tools/core/host-v1';
 import type { JSDOM } from 'jsdom';
 import { serializeUrlState, serializeHdr, HDR_DEFAULTS, isToolUrl, textReportStandInLines } from '@lolly/engine';
 import type { ExportTextReport } from '@lolly-tools/core/host-v1';
@@ -111,6 +112,8 @@ export async function renderRaster(opts: {
   /** A Design document's design system when it is not the content profile's (`--file`, a
    *  terminal system): the browser tier's page resolves token links in it (plan 291 M4). */
   designSystem?: Record<string, unknown>;
+  /** Which system `designSystem` is, for the record in the file. */
+  designSystemSummary?: DesignSystemSummary | null;
   /** How much pixel work the tool's hooks did through the Node canvas so far (canvas.ts
    *  `pixelWorkCount`); any at all keeps the PNG off the browser-free route. */
   pixelWork?: () => number;
@@ -281,17 +284,19 @@ async function renderTierB(opts: Parameters<typeof renderRaster>[0], fmt: string
   // a local file given to an asset input travels as its bytes instead of being dropped.
   const query = serializeUrlState(model as never, { emoji: opts.emoji?.emoji, emojiFx: opts.emoji?.emojiFx, emojiStyle: opts.emoji?.emojiStyle, inlineBakedAssets: true, ...(runtime.tokenSelection ? { tokenSelection: runtime.tokenSelection } : {}), ...(runtime.madeWith?.() === false ? { madeWith: false } : {}) });
   const MOTION = ['gif', 'apng', 'webm', 'mp4'];
+  // The address says nothing about the design system, so an active terminal one is passed separately.
+  const brandedDims: RenderDims = opts.designSystem ? { ...dims, designSystem: opts.designSystem, designSystemSummary: opts.designSystemSummary ?? null } : dims;
   // PROTOTYPE opt-in: real Playwright screenshots instead of dom-to-image for the
   // frame-by-frame capture (see renderVideoViaScreenshot's doc comment). Motion
   // formats only, and only when explicitly requested - every other case, and the
   // default with this unset, still goes through renderViaWebShell unchanged.
   if (MOTION.includes(fmt) && process.env.LOLLY_VIDEO_CAPTURE === 'screenshot') {
     const { renderVideoViaScreenshot } = await import('@lolly-tools/node-shell/webshell-render');
-    const { bytes } = await renderVideoViaScreenshot(manifest.id, query, fmt, dims);
+    const { bytes } = await renderVideoViaScreenshot(manifest.id, query, fmt, brandedDims);
     return { bytes, usedBrowser: true };
   }
   const { renderViaWebShell } = await import('@lolly-tools/node-shell/webshell-render');
-  const { bytes } = await renderViaWebShell(manifest.id, query, fmt, dims);
+  const { bytes } = await renderViaWebShell(manifest.id, query, fmt, brandedDims);
   return { bytes, usedBrowser: true };
 }
 
@@ -367,7 +372,7 @@ function emojiQueryParams(emoji: { emoji?: string | null; emojiFx?: string | nul
  */
 async function renderDesignSession(
   runtime: Runtime, model: readonly ModelItem[], fmt: string, dims: RenderDims,
-  opts: { emoji?: { emoji?: string | null; emojiFx?: string | null; emojiStyle?: string | null }; initial?: Record<string, unknown>; designSystem?: Record<string, unknown> },
+  opts: { emoji?: { emoji?: string | null; emojiFx?: string | null; emojiStyle?: string | null }; initial?: Record<string, unknown>; designSystem?: Record<string, unknown>; designSystemSummary?: DesignSystemSummary | null },
 ): Promise<Uint8Array> {
   const { renderDesignViaSession } = await import('@lolly-tools/node-shell/webshell-render');
   const { rendererPreference } = await import('@lolly-tools/node-shell/desktop-renderer');
@@ -380,7 +385,7 @@ async function renderDesignSession(
     emoji: emojiQueryParams(opts.emoji),
     ...(opts.initial ? { fill: opts.initial } : {}),
     ...(urlQuery !== undefined ? { urlQuery } : {}),
-    ...(opts.designSystem ? { designSystem: opts.designSystem } : {}),
+    ...(opts.designSystem ? { designSystem: opts.designSystem, designSystemSummary: opts.designSystemSummary ?? null } : {}),
   });
   for (const line of result.notes ?? []) note(`Note: ${line}`);
   return result.bytes;
@@ -540,6 +545,8 @@ async function renderHdrStill(opts: {
   emoji?: { emoji?: string | null; emojiFx?: string | null; emojiStyle?: string | null };
   initial?: Record<string, unknown>;
   designSystem?: Record<string, unknown>;
+  /** Which system `designSystem` is, for the record in the file. */
+  designSystemSummary?: DesignSystemSummary | null;
   pixelWork?: () => number;
   styles?: string | null;
   tool: ToolRouteFact;
@@ -578,7 +585,7 @@ async function renderHdrStill(opts: {
     } else {
       const query = serializeUrlState(model as never, { emoji:opts.emoji?.emoji, emojiFx:opts.emoji?.emojiFx, emojiStyle:opts.emoji?.emojiStyle, inlineBakedAssets: true, ...(runtime.tokenSelection ? { tokenSelection: runtime.tokenSelection } : {}), ...(runtime.madeWith?.() === false ? { madeWith: false } : {}) });
       const { renderViaWebShell } = await import('@lolly-tools/node-shell/webshell-render');
-      ({ bytes } = await renderViaWebShell(manifest.id, query, 'png', sourceDims));
+      ({ bytes } = await renderViaWebShell(manifest.id, query, 'png', opts.designSystem ? { ...sourceDims, designSystem: opts.designSystem, designSystemSummary: opts.designSystemSummary ?? null } : sourceDims));
     }
     const decoded = await decodeRgba(bytes);
     frame = { data: decoded.data as Uint8Array, width: decoded.width, height: decoded.height };

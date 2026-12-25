@@ -187,7 +187,15 @@ The route applies the design-system rules every format shares. A rule for one fo
 
 **Nothing is kept.** The route writes no audit record, like `POST /api/v1/validate`. It has no background mode, because a job record would hold the request: `?async=1` and `Prefer: respond-async` change nothing. The prompt and other free text go back to the caller and are not stored or logged. The route shares the automation rate limit.
 
-**What a render records.** A render on Work does not record the intent in its Content Credential. `recordPrompt` is carried in the answer and has no effect here. To record an intent in a file, use [the command line and the MCP server](/info/visual-intent.html#what-goes-in-the-file).
+**What a render records.** From the release after %work{version}, a render can record the intent in its Content Credential. Add `intent` to `POST /api/v1/renders`, `POST /api/v1/render` or the `render_tool` MCP tool, with the body you sent here as `request`, and `surface` when the intent has more than one:
+
+```json
+{ "toolId": "qr-code", "format": "png", "inputs": { "url": "https://example.com/spring" },
+  "intent": { "request": { "version": 1, "purpose": "direct", "surfaces": [{ "id": "social-square" }],
+    "content": { "url": "https://example.com/spring" } } } }
+```
+
+Lolly Work works the intent out again, so a tool that does not answer the intent is refused. The purpose, surface and language go in as words. The prompt, audience, occasion and region go in as fingerprints only, whatever `recordPrompt` says. The answer has `x-lolly-intent: recorded`, or `not-recorded` when the instance does not sign files. In release %work{version}, use [the command line and the MCP server](/info/visual-intent.html#what-goes-in-the-file) instead.
 
 A request the parser refuses answers `400 INTENT_INVALID` with `errors`, a list of `{ code, path, message }`. A body over 512 KiB answers `413 PAYLOAD_TOO_LARGE`. A caller who can render no tool here gets `403 FORBIDDEN`.
 
@@ -324,6 +332,46 @@ The job reports `callback: { id, state, attempts, lastOutcome, lastStatus, nextA
 - `lastOutcome` is `acknowledged`, `refused`, `uncertain` (the request may have reached the
   receiver) or `not-sent` (the URL is not approved, or no signing secret is configured).
 - `callbackFailed` stays `true` until the receiver acknowledges.
+
+<!--i:bell-->
+## Follow what happens on the instance
+
+A callback announces one job. An event subscription, from the release after %work{version}, sends
+your server everything that happens in the topics you choose:
+
+| Topic | For example |
+|---|---|
+| `deliveries` | `delivery.delivered`, `delivery.failed`, `delivery.unresolved` |
+| `renders` | `render.create`, `render.cancel`, `render.output.expire` |
+| `approvals` | `approval.submit`, `approval.approve`, `approval.reject` |
+| `library` | `catalog.submit`, `catalog.version`, `catalog.rollback` |
+| `brand` | `brand.edit.send`, `brand.page.publish` |
+| `campaigns` | `campaign.edition.created`, `campaign.slice.approved` |
+| `projects` | `project.create`, `project.file-upload` |
+| `templates` | `programme.template.publish`, `programme.template.retire` |
+
+```sh
+lw events add https://hooks.example.com/lolly --label "Website" --topics deliveries,approvals
+lw events                                  # every receiver, and how each one is doing
+lw events read --topics deliveries         # read the feed yourself
+lw events replay evs_example --from 1200   # send again from this event
+```
+
+Adding or changing a receiver needs `audit.export` and `policy.edit`, and an address the instance
+approves, as for a callback. The routes are `/api/v1/event-subscriptions` and `/api/v1/events`.
+
+- **An event is short on purpose.** It has an `id`, `seq`, `at`, `type`, `subject` and a few facts
+  such as `state` and `format`. Titles, file names, people and addresses are left out. For more,
+  read the record itself with a token that has access.
+- **Some things are in no topic:** sign-ins, tokens, people, grants and policy.
+  [SIEM forwarding](audit.md) covers those.
+- **Events arrive in order, in batches of up to 50,** signed like a callback. After a failure the
+  same batch is sent again, so an event can arrive twice with the same `id`.
+- **A receiver that fails for about a day is stopped,** and the person who added the receiver is
+  told. Turn the subscription on again with `lw events resume`, and events go on from where they
+  stopped.
+- **Audit retention can remove events before they are sent.** The next batch then has
+  `removedThroughSeq`, the last event that is gone.
 
 <!--i:eti-copy-->
 ## Make many files at once

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { DesignSystemSummary } from '@lolly-tools/core/host-v1';
 import { readTextReportMessage } from './text-report-transport.ts';
 import { assertRenderOk, inputFindingMessage, missingAssetMessage, type DroppedAssetLike } from './render-integrity.ts';
 import { forwardedExportRoute } from './export-route.ts';
@@ -354,6 +355,14 @@ function noFileError(toolId: string, format: string, debug: DebugRecorder, reaso
 }
 
 export interface RenderDims extends ProductionBrowserOptions {
+  /**
+   * A DTCG token document the page renders in instead of its content profile's
+   * (seedPageDesignSystem): the active terminal system the caller resolved. A tool's
+   * address has no room for one, so without this the page draws in the profile's brand.
+   */
+  designSystem?: unknown;
+  /** Which system `designSystem` is, for the record in the file. */
+  designSystemSummary?: DesignSystemSummary | null;
   onTextReport?: import('@lolly-tools/core/host-v1').ExportOpts['onTextReport'];
   onDroppedAssets?: (assets: readonly DroppedAssetLike[]) => void;
   cuts?: number;
@@ -638,6 +647,7 @@ async function renderViaChromiumShell(
       try {
         // The internal export route override travels to the page, which routes Design stills itself (plan 326).
         const route = forwardedExportRoute();
+        await seedPageDesignSystem(page, dims.designSystem, dims.designSystemSummary);
         if (route) await page.addInitScript(([key, value]: string[]) => { try { localStorage.setItem(key!, value!); } catch { /* storage blocked */ } }, ['lolly.exportRoute', route]);
         const observeInputs = await observeProductionInputs(page, toolId, dims.productionInputIds ?? []);
         debug.attach(page);
@@ -696,7 +706,7 @@ async function renderViaChromiumShell(
 export async function renderViaWebShell(
   toolId: string, query: string, format: string, dims: RenderDims = {},
 ): Promise<{ bytes: Uint8Array; mime: string }> {
-  const preference = rendererPreference();
+  let preference = rendererPreference();
   // A desktop rung takes the whole job as one address and starts its renderer with that
   // address on a command line, which any user on the machine can read. The rung has no
   // private way to take a secret, so a locked file goes to Chromium only.
@@ -705,6 +715,20 @@ export async function renderViaWebShell(
       throw new DesktopRendererError('LOLLY_RENDERER=desktop cannot lock a file: the desktop renderer has no private way to take a password. Nothing was written. Use LOLLY_RENDERER=chromium or auto.');
     }
     return renderViaChromiumShell(toolId, query, format, dims);
+  }
+  // The desktop app renders in its own design system and takes the job as one address,
+  // which has no room for another. Chromium renders first then, and the app is the fallback.
+  if (dims.designSystem !== undefined && preference !== 'desktop') {
+    try {
+      return await renderViaChromiumShell(toolId, query, format, dims);
+    } catch (err) {
+      if (preference === 'chromium' || (!readRenderServer() && !desktopInstalled())) throw err;
+      process.stderr.write(`lolly: the chromium renderer could not do this job (${err instanceof Error ? err.message : String(err)}) - trying the desktop app.\n`);
+    }
+  }
+  if (dims.designSystem !== undefined) {
+    process.stderr.write("Note: The desktop app renders this file in the app's own design system, not the active terminal one.\n");
+    preference = 'desktop';
   }
   // The URL is a transport envelope for the desktop rungs. The app extracts its tool
   // id and query, then loads its OWN embedded origin in the off-screen WebView, so
@@ -777,6 +801,7 @@ export async function renderVideoViaScreenshot(
       try {
         // Exposed before navigation. The binding survives the goto() below and every
         // frame() call for the life of this page.
+        await seedPageDesignSystem(page, dims.designSystem, dims.designSystemSummary);
         await page.exposeFunction('__lollyCaptureScreenshot', async (): Promise<string | null> => {
           const handle = await page.$('#tool-canvas');
           if (!handle) return null;
@@ -1029,6 +1054,8 @@ export interface OpenLollyViaWebShellOptions {
    * (seedPageDesignSystem): the `--file` or terminal system the caller resolved.
    */
   designSystem?: unknown;
+  /** Which system `designSystem` is, for the record in the file. */
+  designSystemSummary?: DesignSystemSummary | null;
 }
 
 /**
@@ -1037,16 +1064,26 @@ export interface OpenLollyViaWebShellOptions {
  */
 export const PAGE_DESIGN_SYSTEM_GLOBAL = '__lollyAutomationDesignSystem';
 
+/** Where the page reads which system that document is, so the file it writes records the
+ *  right name (shells/web/src/bridge/tokens.ts, AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL). */
+export const PAGE_DESIGN_SYSTEM_NAME_GLOBAL = '__lollyAutomationDesignSystemName';
+
 /**
  * Start every document of `page` with this design system (plan 291 M4): an init script
  * sets it before the app loads, and the web token bridge takes it at boot as the
  * document its renders resolve token links in. A `.lolly` never carries one (the `#/open`
  * route refuses a file with a design system), so the system a page renders in is the
  * driver's choice alone. Nothing is installed in the page's store. A missing or
- * non-object document leaves the page on its content profile's system.
+ * non-object document leaves the page on its content profile's system. `system` says which document
+ * that is. When it is missing, the page records no design system at all.
  */
-export async function seedPageDesignSystem(page: Page, doc: unknown): Promise<void> {
+export async function seedPageDesignSystem(page: Page, doc: unknown, system?: DesignSystemSummary | null): Promise<void> {
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return;
+  if (system) {
+    await page.addInitScript(({ key, value }: { key: string; value: unknown }) => {
+      (globalThis as Record<string, unknown>)[key] = value;
+    }, { key: PAGE_DESIGN_SYSTEM_NAME_GLOBAL, value: { id: system.id, label: system.label, source: system.source } });
+  }
   await page.addInitScript(({ key, value }: { key: string; value: unknown }) => {
     (globalThis as Record<string, unknown>)[key] = value;
   }, { key: PAGE_DESIGN_SYSTEM_GLOBAL, value: doc });
@@ -1080,7 +1117,7 @@ export async function openLollyViaWebShell(bytes: Uint8Array, opts: OpenLollyVia
   try {
     return await withRenderPage(ctx, async page => {
       debug.attach(page);
-      await seedPageDesignSystem(page, opts.designSystem);
+      await seedPageDesignSystem(page, opts.designSystem, opts.designSystemSummary);
       const opened = await openSessionInPage(page, base, bytes, opts.name, {
         timeoutMs: Math.max(opts.timeoutMs ?? 120_000, webGpuTimeout() + 30_000),
         step: (name) => debug.step(name),
@@ -1121,6 +1158,8 @@ export interface ExportDesignSessionOptions {
   timeoutMs?: number;
   /** A DTCG token document the page renders in (seedPageDesignSystem). Default: the page's content profile's. */
   designSystem?: unknown;
+  /** Which system `designSystem` is, for the record in the file. */
+  designSystemSummary?: DesignSystemSummary | null;
 }
 
 /**
@@ -1224,7 +1263,7 @@ export async function exportDesignSessionThemesViaWebShell(
   try {
     return await withRenderPage(ctx, async page => {
       debug.attach(page);
-      await seedPageDesignSystem(page, opts.designSystem);
+      await seedPageDesignSystem(page, opts.designSystem, opts.designSystemSummary);
       const opened = await openSessionInPage(page, base, bytes, opts.name, {
         timeoutMs: Math.max(opts.timeoutMs ?? 120_000, webGpuTimeout() + 30_000),
         step: name => debug.step(name),
@@ -1274,6 +1313,8 @@ export interface RenderDesignViaSessionOptions {
    * design system, so with one given Chromium renders first.
    */
   designSystem?: unknown;
+  /** Which system `designSystem` is, for the record in the file. */
+  designSystemSummary?: DesignSystemSummary | null;
 }
 
 /**
@@ -1405,7 +1446,7 @@ async function renderDesignSessionInChromium(
         // Before the first navigation: the observer's init script runs on a new document only.
         const observeInputs = await observeProductionInputs(page, 'design', dims.productionInputIds ?? []);
         debug.attach(page);
-        await seedPageDesignSystem(page, opts.designSystem);
+        await seedPageDesignSystem(page, opts.designSystem, opts.designSystemSummary);
         const opened = await openSessionInPage(page, base, packed.bytes, `${label}.lolly`, {
           timeoutMs: Math.max(opts.timeoutMs ?? 120_000, webGpuTimeout() + 30_000),
           step: (name) => debug.step(name),
@@ -1438,6 +1479,8 @@ export interface DesignChecksViaSessionOptions extends DesignChecksViaWebShellOp
   base?: string;
   /** A DTCG token document the page checks in (seedPageDesignSystem). Default: the page's content profile's. */
   designSystem?: unknown;
+  /** Which system `designSystem` is, for the record in the file. */
+  designSystemSummary?: DesignSystemSummary | null;
 }
 
 /**
@@ -1461,7 +1504,7 @@ export async function designChecksViaSession(
     try {
       const page = await ctx.newPage();
       debug.attach(page);
-      await seedPageDesignSystem(page, opts.designSystem);
+      await seedPageDesignSystem(page, opts.designSystem, opts.designSystemSummary);
       return await checksInOpenedPage(page, base, bytes, name, opts.tokenSelection, timeout, (step) => debug.step(step));
     } finally {
       await ctx.close().catch(() => {});

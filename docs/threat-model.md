@@ -127,10 +127,10 @@ Each card has four lines: what crosses the boundary, what checks it, the test th
 :::
 
 ::: details 14. The browser extension relay
-- **What crosses:** a `lolly-capture/page` message from any script on a Lolly origin to the extension, whose background holds the `debugger` and `tabs` permissions. Site access is optional and granted one site at a time.
-- **What checks it:** content scripts run only on Lolly origins, and the relay checks `event.source === window` and an origin allowlist. Replies go only to the validated origin, never `*`. Every request opens an **Approve once** window in the extension first.
-- **Proof:** `tests/chrome-extension-relay.test.ts` runs the shipping content script and shows foreign origins and windows are ignored.
-- **What we accept:** an XSS on a Lolly origin can still send the message. A nonce readable by that same code would not help, so the control is the extension's own approval window: nothing happens until the person approves.
+- **What crosses:** a `lolly-capture/page` message from any script on a Lolly origin to the extension. A Lolly origin is `https://lolly.tools`, or a workspace address the person added on the extension's own **Lolly workspaces** page. The message goes to the extension, whose background holds the `debugger` and `tabs` permissions. Site access is optional and granted one site at a time.
+- **What checks it:** content scripts run only on Lolly origins, and the relay checks `event.source === window` and an origin allowlist. An added address is one exact origin, HTTPS unless it is loopback, and Chrome must grant access to that site. Only the extension's own page can change the list (`shells/chrome-extension/workspaces.js`), and the worker checks the list again on every request, so a removed address is refused while its page is still open. Replies go only to the validated origin, never `*`. Every request opens an **Approve once** window in the extension first.
+- **Proof:** `tests/chrome-extension-relay.test.ts` runs the shipping content script and shows foreign origins and windows are ignored. `tests/chrome-extension-consent.test.ts` covers adding, removing and refusing workspaces, and `tests/chrome-extension-workspaces.browser.test.ts` runs the packaged extension.
+- **What we accept:** a person can add a site that is not a Lolly server, and an XSS on a Lolly origin can still send the message. A nonce readable by that same code would not help, so the control is the extension's own approval window: nothing happens until the person approves.
 :::
 
 ::: details 15. Script in the page and the network

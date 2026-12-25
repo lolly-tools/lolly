@@ -40,10 +40,16 @@ function harness() {
   let redirectedTarget: string | undefined;
   let permissionGranted = true;
   let holdRead = false;
+  const local: RecordValue = {};
+  let registered: RecordValue[] = [];
   const chrome: RecordValue = {
-    runtime: { id: caller.id, onMessage: events(), getURL: (path: string) => `chrome-extension://${caller.id}/${path}`, getPlatformInfo: async () => ({}) },
-    storage: { session: { get: async () => ({}), set: async () => {} } },
-    permissions: { contains: async () => permissionGranted },
+    runtime: { id: caller.id, onMessage: events(), getURL: (path: string) => `chrome-extension://${caller.id}/${path}`, getPlatformInfo: async () => ({}), onInstalled: events(), onStartup: events() },
+    action: { onClicked: events() },
+    storage: { session: { get: async () => ({}), set: async () => {} }, local: { get: async (key: string) => ({ [key]: local[key] }), set: async (bag: RecordValue) => { Object.assign(local, bag); } } },
+    permissions: {
+      onRemoved: events(), contains: async () => permissionGranted,
+      remove: async ({ origins }: RecordValue) => { operations.push({ type: 'permission-remove', origins: [...origins] }); return true; },
+    },
     tabs: {
       onUpdated: events(), onRemoved: events(),
       get: async (id: number) => { if (!tabs.has(id)) throw new Error('No tab'); return tabs.get(id); },
@@ -72,7 +78,11 @@ function harness() {
       detach: async () => {},
       sendCommand: async (_target: unknown, method: string) => { operations.push({ type: method }); return { data: 'AA==' }; },
     },
-    scripting: { executeScript: async () => {
+    scripting: {
+      getRegisteredContentScripts: async ({ ids }: RecordValue) => registered.filter(script => ids.includes(script.id)),
+      unregisterContentScripts: async ({ ids }: RecordValue) => { registered = registered.filter(script => !ids.includes(script.id)); },
+      registerContentScripts: async (scripts: RecordValue[]) => { registered.push(...scripts); },
+      executeScript: async () => {
       operations.push({ type: 'read-page' });
       if (holdRead) return new Promise(() => {});
       return [{ result: { html: '<main>Fixture page</main>', cssTexts: [], assets: [], finalUrl: 'https://target.example.test/page' } }];
@@ -103,6 +113,10 @@ function harness() {
     setRedirect(value: string) { redirectedTarget = value; },
     setPermission(value: boolean) { permissionGranted = value; },
     holdRead() { holdRead = true; },
+    /** The registered match patterns, by content script id. */
+    registrations: (): RecordValue => Object.fromEntries(registered.map(script => [script.id, [...script.matches]])),
+    clearRegistrations() { registered = []; },
+    settings: { id: caller.id, origin: `chrome-extension://${caller.id}`, url: `chrome-extension://${caller.id}/workspaces.html?origin=x`, frameId: 0 } as RecordValue,
   };
 }
 
@@ -273,4 +287,75 @@ test('protected approval requests site access only from a trusted button click',
   assert.deepEqual(calls, ['lolly-capture/consent']);
   nodes.get('approve')!.click({ isTrusted: true });
   assert.deepEqual(calls, ['lolly-capture/consent', 'permissions', 'lolly-capture/approve']);
+});
+
+const workspace = 'https://brand.example.test';
+const fromWorkspace = (h: ReturnType<typeof harness>): RecordValue => {
+  h.tabs.get(1)!.url = `${workspace}/#/tool/url-shot`;
+  return { ...h.caller, origin: workspace, url: h.tabs.get(1)!.url, tab: { ...h.tabs.get(1)! } };
+};
+
+test('a workspace may ask only after a person adds it, and each reading still needs approval', async () => {
+  const h = harness();
+  assert.match((await h.dispatch(request, fromWorkspace(h))).error, /not allowed/);
+  const added = await h.dispatch({ type: 'lolly-workspaces/add', origin: 'brand.example.test/#/gallery' }, h.settings);
+  assert.deepEqual([...added.workspaces], [workspace], 'the exact origin is kept, not the path');
+  assert.deepEqual(h.registrations(), { 'lolly-workspace-announce': [`${workspace}/*`], 'lolly-workspace-relay': [`${workspace}/*`] });
+
+  const result = h.dispatch(request, fromWorkspace(h));
+  await h.settle();
+  assert.equal(h.operations.length, 0, 'nothing is read before the approval');
+  const consent = h.consent();
+  assert.equal((await h.dispatch({ type: 'lolly-capture/consent', requestId: consent.requestId }, consent.sender)).origin, workspace);
+  await h.dispatch({ type: 'lolly-capture/approve', requestId: consent.requestId }, consent.sender);
+  await h.settle();
+  assert.equal((await result).dataUrl, 'data:image/png;base64,AA==');
+  for (const origin of [`${workspace}:8443`, 'https://other.brand.example.test', 'http://brand.example.test']) {
+    assert.equal((await h.dispatch(request, { ...fromWorkspace(h), origin, url: `${origin}/`, tab: { id: 1, url: `${origin}/` } })).ok, false, origin);
+  }
+});
+
+test('removing a workspace refuses a page that is still open and gives the site access back', async () => {
+  const h = harness();
+  await h.dispatch({ type: 'lolly-workspaces/add', origin: workspace }, h.settings);
+  await h.dispatch({ type: 'lolly-workspaces/add', origin: `${workspace}:8443` }, h.settings);
+  await h.dispatch({ type: 'lolly-workspaces/remove', origin: workspace }, h.settings);
+  assert.equal(h.operations.some(op => op.type === 'permission-remove'), false, 'another workspace on that host still needs the access');
+  assert.match((await h.dispatch(request, fromWorkspace(h))).error, /not allowed/);
+  const last = await h.dispatch({ type: 'lolly-workspaces/remove', origin: `${workspace}:8443` }, h.settings);
+  assert.deepEqual([...last.workspaces], []);
+  assert.deepEqual(h.registrations(), {});
+  assert.deepEqual(h.operations.filter(op => op.type === 'permission-remove'), [{ type: 'permission-remove', origins: ['https://brand.example.test/*'] }]);
+});
+
+test('only the Workspaces page can change the list, and only with site access', async () => {
+  const h = harness();
+  const add = { type: 'lolly-workspaces/add', origin: workspace };
+  for (const sender of [h.caller, { ...h.settings, id: 'other-extension' }, { ...h.settings, frameId: 1 },
+    { ...h.settings, url: 'chrome-extension://fixture-extension/consent.html' }, { ...h.settings, url: `${workspace}/workspaces.html` }]) {
+    assert.match((await h.dispatch(add, sender)).error, /Workspaces page/);
+  }
+  h.setPermission(false);
+  assert.match((await h.dispatch(add, h.settings)).error, /did not grant access/);
+  h.setPermission(true);
+  for (const [origin, why] of [['http://brand.example.test', /https/], ['https://user:pw@brand.example.test', /username/],
+    ['https://*.example.test', /wildcard/], ['javascript://x', /https/], ['', /Enter/], ['https://lolly.tools', /already works/]] as const) {
+    assert.match((await h.dispatch({ ...add, origin }, h.settings)).error, why, origin);
+  }
+  assert.deepEqual([...(await h.dispatch({ type: 'lolly-workspaces/list' }, h.settings)).workspaces], []);
+  assert.equal((await h.dispatch({ ...add, origin: 'http://localhost:8787' }, h.settings)).ok, true, 'an evaluation server on this computer');
+});
+
+test('an extension update restores the registrations, and access revoked in Chrome drops the workspace', async () => {
+  const h = harness();
+  await h.dispatch({ type: 'lolly-workspaces/add', origin: workspace }, h.settings);
+  h.clearRegistrations();
+  h.chrome.runtime.onInstalled.emit({ reason: 'update' });
+  await h.settle();
+  assert.deepEqual(h.registrations()['lolly-workspace-relay'], [`${workspace}/*`]);
+  h.setPermission(false);
+  h.chrome.permissions.onRemoved.emit({ origins: [`${workspace}/*`] });
+  await h.settle();
+  assert.deepEqual(h.registrations(), {});
+  assert.match((await h.dispatch(request, fromWorkspace(h))).error, /not allowed/);
 });

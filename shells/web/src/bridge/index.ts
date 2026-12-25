@@ -13,6 +13,7 @@ import { registerBlobAssetSaver } from '../lib/return-to-shelf.ts';
 import { pendingAssetSync } from '../lib/asset-sync.ts';
 import type { HostV1, AssetRef, AssetPickerOpts, CalcAPI, RecorderAPI } from '@lolly-tools/core/host-v1';
 import type { PickerHost } from '../views/picker.ts';
+import { noteAssetUsage } from '../lib/usage-events.ts';
 // Deep engine imports, NOT the `@lolly/engine` barrel: this module is on the
 // boot path, and engine/src/index.ts is one shared facade whose retained export
 // set is the UNION over every importer - touching it here drags createRuntime
@@ -743,7 +744,9 @@ export async function createBridge(): Promise<WebHost> {
   const pickerHost = (): PickerHost => host as unknown as PickerHost;
   host.assets.pick = async (opts: AssetPickerOpts): Promise<AssetRef | null> => {
     const { openPicker } = await import('../views/picker.ts');
-    return openPicker(pickerHost(), opts) as Promise<AssetRef | null>;
+    const picked = await openPicker(pickerHost(), opts) as AssetRef | null;
+    if (picked) noteAssetUsage('use', picked);
+    return picked;
   };
   // host.assets.add (v1.246): a tool saves a file the person made into Assets,
   // through the upload ingest. Loaded lazily, so boot carries none of this code.

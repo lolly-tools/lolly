@@ -11,7 +11,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile, rm } from 'node:fs/promises';
 import { storeZip, readStoredTokensDoc, canonicalJson } from '@lolly/engine';
 import { resolveStateDir } from './state-dir.ts';
 import { settleBrandPageWrite, withoutRecordedBrandPage } from '../../../engine/src/brand-page-address.ts';
@@ -40,6 +40,21 @@ export interface NodeDesignSystem {
   /** Null for a resources-first workspace; renders keep using catalog defaults. */
   tokensFile: string | null;
   resources: NodeDesignResource[];
+  /** The design system this one follows (system-parent.ts). */
+  parent?: NodeDesignParent;
+}
+
+/** A parent on this computer: another terminal system by id, or a file such as a shared repository's tokens.json. */
+export interface NodeDesignParent {
+  kind: 'system' | 'file';
+  /** The system's id, or the file's absolute path. */
+  from: string;
+  label: string;
+  /** Token groups that follow; absent for all of them. */
+  follow?: string[];
+  /** The parent document last taken, as a file beside this system's tokens. */
+  baseFile: string;
+  takenAt: string;
 }
 
 interface Registry {
@@ -260,6 +275,39 @@ export async function writeNodeDesignSystemTokens(input: {
   registry.startSeen = true;
   await writeRegistry(registry);
   return record;
+}
+
+/** One system's token document, or null when it has none or its file cannot be read. */
+export async function readNodeDesignSystemTokens(id: string): Promise<unknown | null> {
+  const record = (await readRegistry()).systems.find(s => s.id === id);
+  if (!record?.tokensFile) return null;
+  try { return readStoredTokensDoc(JSON.parse(await readFile(join(resolveStateDir().dir, record.tokensFile), 'utf8'))); }
+  catch { return null; }
+}
+
+/** Record what `id` follows and the parent document it last took. Null stops following and deletes that document. */
+export async function setNodeDesignParent(id: string, parent: Omit<NodeDesignParent, 'baseFile' | 'takenAt'> | null, base?: unknown): Promise<NodeDesignSystem> {
+  const registry = await readRegistry();
+  const record = registry.systems.find(s => s.id === id);
+  if (!record) throw new Error(`There is no design system “${id}”.`);
+  const baseFile = `design-systems/${record.id}/parent.json`;
+  if (!parent) {
+    delete record.parent;
+    await rm(join(resolveStateDir().dir, baseFile), { force: true });
+  } else {
+    await mkdir(join(rootDir(), record.id), { recursive: true });
+    await writeFile(join(resolveStateDir().dir, baseFile), JSON.stringify(base, null, 2) + '\n', { mode: 0o600 });
+    record.parent = { ...parent, baseFile, takenAt: new Date().toISOString() };
+  }
+  await writeRegistry(registry);
+  return record;
+}
+
+/** The parent document `record` last took, or null when it follows nothing or that file is gone. */
+export async function readNodeDesignParentBase(record: NodeDesignSystem): Promise<unknown | null> {
+  if (!record.parent) return null;
+  try { return JSON.parse(await readFile(join(resolveStateDir().dir, record.parent.baseFile), 'utf8')); }
+  catch { return null; }
 }
 
 export async function activateNodeDesignSystem(id: string): Promise<NodeDesignSystem> {

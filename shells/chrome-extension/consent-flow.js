@@ -11,7 +11,7 @@ function httpTarget(raw) {
   return url;
 }
 
-function relayCaller(sender) {
+async function relayCaller(sender) {
   if (sender?.id !== chrome.runtime.id || sender.frameId !== 0 || !Number.isInteger(sender.tab?.id)
     || typeof sender.documentId !== 'string' || !sender.documentId || sender.documentLifecycle !== 'active') {
     throw new Error('This request did not come from an active Lolly page.');
@@ -22,7 +22,7 @@ function relayCaller(sender) {
   // /t/url-shot?...), so comparing addresses refused every request from the app.
   // The document id is what proves the caller is still the same page.
   const page = httpTarget(sender.url);
-  if (!LOLLY_RELAY_ORIGINS.includes(sender.origin) || page.origin !== sender.origin || httpTarget(sender.tab.url).origin !== sender.origin) {
+  if (!(await isRelayOrigin(sender.origin)) || page.origin !== sender.origin || httpTarget(sender.tab.url).origin !== sender.origin) {
     throw new Error('This requesting page is not allowed.');
   }
   return { tabId: sender.tab.id, documentId: sender.documentId, origin: sender.origin };
@@ -64,7 +64,7 @@ function refuseReading(request, error) {
 }
 
 async function askForReading(msg, sender, respond) {
-  const caller = relayCaller(sender);
+  const caller = await relayCaller(sender);
   const target = httpTarget(msg.type === 'lolly-capture' ? msg.spec?.url : msg.url);
   if (pendingReading) throw new Error('Another page request is waiting or running. Finish that request first.');
   const request = {

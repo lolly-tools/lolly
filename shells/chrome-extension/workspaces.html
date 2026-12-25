@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lolly workspaces</title>
+  <link rel="stylesheet" href="consent.css">
+  <link rel="stylesheet" href="workspaces.css">
+  <script src="workspace-origin.js" defer></script>
+  <script src="workspaces-page.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Lolly workspaces</h1>
+    <p>This extension works with Lolly at the addresses below. If your organisation runs its own Lolly, add its address.</p>
+    <form id="add">
+      <label for="address">Workspace address</label>
+      <div class="row">
+        <input id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://brand.example.com" aria-describedby="note status">
+        <button id="submit" type="submit">Add workspace</button>
+      </div>
+    </form>
+    <p id="note">Add only an address you trust. A workspace can ask to read a page, and you approve every request before anything is read.</p>
+    <p id="status" role="status"></p>
+    <h2>Allowed addresses</h2>
+    <ul id="list"></ul>
+  </main>
+</body>
+</html>

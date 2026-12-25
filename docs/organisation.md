@@ -27,7 +27,7 @@ The app starts with its bundled tools. To connect, open the **Settings** view an
 3. Press **Use this instance**. The next screen, **Import your data (optional)**, brings saved work across from a Lolly backup. Press **Skip** if you have none.
 4. Sign in if the app asks.
 
-Tools from a connected instance run with the same trust as the app's own, so connect only to one you trust. Your organisation may instead send you a `.lolly` setup file that connects the app for you.
+Tools from a connected instance run with the same trust as the app's own, and while you are signed in the instance receives what you save or share there and counts of the tools you use and the files you export. Connect only to one you trust. Your organisation may instead send you a `.lolly` setup file that connects the app for you.
 
 To switch later, use **Change** again, or **Leave** on the same card.
 

@@ -156,7 +156,7 @@ test('production examples and search descriptions use the reader’s language', 
     const graph: Record<string, any>[] = data['@graph'];
     const app = graph.find(node => node['@type'] === 'SoftwareApplication');
     const page = graph.find(node => node['@type'] === 'WebPage');
-    assert.ok(page?.description.includes(local('intro')), lang);
+    assert.ok(app?.description.includes(local('intro')), lang);
     assert.ok(app?.featureList.includes(local('title')), lang);
     assert.equal(page?.url, 'https://lolly.tools/info/' + (lang === 'en' ? '' : lang + '/'));
     assert.equal(app?.url, 'https://lolly.tools/');

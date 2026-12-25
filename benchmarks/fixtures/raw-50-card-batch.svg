@@ -1,0 +1,799 @@
+<!-- Card 1: London (UK, en-GB) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c1-title c1-desc">
+  <title id="c1-title">Meet us in London</title>
+  <desc id="c1-desc">Live design systems workshop in London, UK on 01 Oct.</desc>
+  <defs><linearGradient id="bg-1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-1)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in London</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 01 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">UK / en-GB</text>
+</svg>
+
+<!-- Card 2: Manchester (UK, en-GB) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c2-title c2-desc">
+  <title id="c2-title">Meet us in Manchester</title>
+  <desc id="c2-desc">Live design systems workshop in Manchester, UK on 02 Oct.</desc>
+  <defs><linearGradient id="bg-2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-2)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Manchester</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 02 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">UK / en-GB</text>
+</svg>
+
+<!-- Card 3: Leeds (UK, en-GB) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c3-title c3-desc">
+  <title id="c3-title">Meet us in Leeds</title>
+  <desc id="c3-desc">Live design systems workshop in Leeds, UK on 03 Oct.</desc>
+  <defs><linearGradient id="bg-3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-3)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Leeds</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 03 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">UK / en-GB</text>
+</svg>
+
+<!-- Card 4: Bristol (UK, en-GB) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c4-title c4-desc">
+  <title id="c4-title">Meet us in Bristol</title>
+  <desc id="c4-desc">Live design systems workshop in Bristol, UK on 04 Oct.</desc>
+  <defs><linearGradient id="bg-4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-4)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Bristol</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 04 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">UK / en-GB</text>
+</svg>
+
+<!-- Card 5: Edinburgh (UK, en-GB) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c5-title c5-desc">
+  <title id="c5-title">Meet us in Edinburgh</title>
+  <desc id="c5-desc">Live design systems workshop in Edinburgh, UK on 05 Oct.</desc>
+  <defs><linearGradient id="bg-5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-5)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Edinburgh</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 05 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">UK / en-GB</text>
+</svg>
+
+<!-- Card 6: Cardiff (UK, en-GB) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c6-title c6-desc">
+  <title id="c6-title">Meet us in Cardiff</title>
+  <desc id="c6-desc">Live design systems workshop in Cardiff, UK on 06 Oct.</desc>
+  <defs><linearGradient id="bg-6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-6)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Cardiff</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 06 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">UK / en-GB</text>
+</svg>
+
+<!-- Card 7: Glasgow (UK, en-GB) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c7-title c7-desc">
+  <title id="c7-title">Meet us in Glasgow</title>
+  <desc id="c7-desc">Live design systems workshop in Glasgow, UK on 07 Oct.</desc>
+  <defs><linearGradient id="bg-7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-7)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Glasgow</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 07 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">UK / en-GB</text>
+</svg>
+
+<!-- Card 8: Liverpool (UK, en-GB) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c8-title c8-desc">
+  <title id="c8-title">Meet us in Liverpool</title>
+  <desc id="c8-desc">Live design systems workshop in Liverpool, UK on 08 Oct.</desc>
+  <defs><linearGradient id="bg-8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-8)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Liverpool</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 08 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">UK / en-GB</text>
+</svg>
+
+<!-- Card 9: Birmingham (UK, en-GB) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c9-title c9-desc">
+  <title id="c9-title">Meet us in Birmingham</title>
+  <desc id="c9-desc">Live design systems workshop in Birmingham, UK on 09 Oct.</desc>
+  <defs><linearGradient id="bg-9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-9)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Birmingham</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 09 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">UK / en-GB</text>
+</svg>
+
+<!-- Card 10: York (UK, en-GB) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c10-title c10-desc">
+  <title id="c10-title">Meet us in York</title>
+  <desc id="c10-desc">Live design systems workshop in York, UK on 10 Oct.</desc>
+  <defs><linearGradient id="bg-10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-10)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in York</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 10 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">UK / en-GB</text>
+</svg>
+
+<!-- Card 11: Berlin (DE, de-DE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c11-title c11-desc">
+  <title id="c11-title">Meet us in Berlin</title>
+  <desc id="c11-desc">Live design systems workshop in Berlin, DE on 11 Oct.</desc>
+  <defs><linearGradient id="bg-11" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-11)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Berlin</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 11 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">DE / de-DE</text>
+</svg>
+
+<!-- Card 12: Munich (DE, de-DE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c12-title c12-desc">
+  <title id="c12-title">Meet us in Munich</title>
+  <desc id="c12-desc">Live design systems workshop in Munich, DE on 12 Oct.</desc>
+  <defs><linearGradient id="bg-12" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-12)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Munich</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 12 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">DE / de-DE</text>
+</svg>
+
+<!-- Card 13: Hamburg (DE, de-DE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c13-title c13-desc">
+  <title id="c13-title">Meet us in Hamburg</title>
+  <desc id="c13-desc">Live design systems workshop in Hamburg, DE on 13 Oct.</desc>
+  <defs><linearGradient id="bg-13" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-13)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Hamburg</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 13 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">DE / de-DE</text>
+</svg>
+
+<!-- Card 14: Cologne (DE, de-DE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c14-title c14-desc">
+  <title id="c14-title">Meet us in Cologne</title>
+  <desc id="c14-desc">Live design systems workshop in Cologne, DE on 14 Oct.</desc>
+  <defs><linearGradient id="bg-14" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-14)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Cologne</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 14 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">DE / de-DE</text>
+</svg>
+
+<!-- Card 15: Frankfurt (DE, de-DE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c15-title c15-desc">
+  <title id="c15-title">Meet us in Frankfurt</title>
+  <desc id="c15-desc">Live design systems workshop in Frankfurt, DE on 15 Oct.</desc>
+  <defs><linearGradient id="bg-15" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-15)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Frankfurt</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 15 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">DE / de-DE</text>
+</svg>
+
+<!-- Card 16: Stuttgart (DE, de-DE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c16-title c16-desc">
+  <title id="c16-title">Meet us in Stuttgart</title>
+  <desc id="c16-desc">Live design systems workshop in Stuttgart, DE on 16 Oct.</desc>
+  <defs><linearGradient id="bg-16" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-16)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Stuttgart</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 16 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">DE / de-DE</text>
+</svg>
+
+<!-- Card 17: Paris (FR, fr-FR) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c17-title c17-desc">
+  <title id="c17-title">Meet us in Paris</title>
+  <desc id="c17-desc">Live design systems workshop in Paris, FR on 17 Oct.</desc>
+  <defs><linearGradient id="bg-17" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-17)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Paris</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 17 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">FR / fr-FR</text>
+</svg>
+
+<!-- Card 18: Lyon (FR, fr-FR) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c18-title c18-desc">
+  <title id="c18-title">Meet us in Lyon</title>
+  <desc id="c18-desc">Live design systems workshop in Lyon, FR on 18 Oct.</desc>
+  <defs><linearGradient id="bg-18" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-18)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Lyon</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 18 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">FR / fr-FR</text>
+</svg>
+
+<!-- Card 19: Marseille (FR, fr-FR) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c19-title c19-desc">
+  <title id="c19-title">Meet us in Marseille</title>
+  <desc id="c19-desc">Live design systems workshop in Marseille, FR on 19 Oct.</desc>
+  <defs><linearGradient id="bg-19" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-19)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Marseille</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 19 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">FR / fr-FR</text>
+</svg>
+
+<!-- Card 20: Toulouse (FR, fr-FR) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c20-title c20-desc">
+  <title id="c20-title">Meet us in Toulouse</title>
+  <desc id="c20-desc">Live design systems workshop in Toulouse, FR on 20 Oct.</desc>
+  <defs><linearGradient id="bg-20" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-20)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Toulouse</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 20 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">FR / fr-FR</text>
+</svg>
+
+<!-- Card 21: Nantes (FR, fr-FR) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c21-title c21-desc">
+  <title id="c21-title">Meet us in Nantes</title>
+  <desc id="c21-desc">Live design systems workshop in Nantes, FR on 21 Oct.</desc>
+  <defs><linearGradient id="bg-21" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-21)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Nantes</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 21 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">FR / fr-FR</text>
+</svg>
+
+<!-- Card 22: Amsterdam (NL, nl-NL) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c22-title c22-desc">
+  <title id="c22-title">Meet us in Amsterdam</title>
+  <desc id="c22-desc">Live design systems workshop in Amsterdam, NL on 22 Oct.</desc>
+  <defs><linearGradient id="bg-22" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-22)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Amsterdam</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 22 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">NL / nl-NL</text>
+</svg>
+
+<!-- Card 23: Rotterdam (NL, nl-NL) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c23-title c23-desc">
+  <title id="c23-title">Meet us in Rotterdam</title>
+  <desc id="c23-desc">Live design systems workshop in Rotterdam, NL on 23 Oct.</desc>
+  <defs><linearGradient id="bg-23" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-23)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Rotterdam</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 23 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">NL / nl-NL</text>
+</svg>
+
+<!-- Card 24: Utrecht (NL, nl-NL) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c24-title c24-desc">
+  <title id="c24-title">Meet us in Utrecht</title>
+  <desc id="c24-desc">Live design systems workshop in Utrecht, NL on 24 Oct.</desc>
+  <defs><linearGradient id="bg-24" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-24)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Utrecht</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 24 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">NL / nl-NL</text>
+</svg>
+
+<!-- Card 25: Brussels (BE, fr-BE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c25-title c25-desc">
+  <title id="c25-title">Meet us in Brussels</title>
+  <desc id="c25-desc">Live design systems workshop in Brussels, BE on 25 Oct.</desc>
+  <defs><linearGradient id="bg-25" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-25)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Brussels</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 25 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">BE / fr-BE</text>
+</svg>
+
+<!-- Card 26: Antwerp (BE, nl-BE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c26-title c26-desc">
+  <title id="c26-title">Meet us in Antwerp</title>
+  <desc id="c26-desc">Live design systems workshop in Antwerp, BE on 26 Oct.</desc>
+  <defs><linearGradient id="bg-26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-26)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Antwerp</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 26 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">BE / nl-BE</text>
+</svg>
+
+<!-- Card 27: Zurich (CH, de-CH) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c27-title c27-desc">
+  <title id="c27-title">Meet us in Zurich</title>
+  <desc id="c27-desc">Live design systems workshop in Zurich, CH on 27 Oct.</desc>
+  <defs><linearGradient id="bg-27" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-27)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Zurich</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 27 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">CH / de-CH</text>
+</svg>
+
+<!-- Card 28: Geneva (CH, fr-CH) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c28-title c28-desc">
+  <title id="c28-title">Meet us in Geneva</title>
+  <desc id="c28-desc">Live design systems workshop in Geneva, CH on 28 Oct.</desc>
+  <defs><linearGradient id="bg-28" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-28)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Geneva</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 28 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">CH / fr-CH</text>
+</svg>
+
+<!-- Card 29: Vienna (AT, de-AT) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c29-title c29-desc">
+  <title id="c29-title">Meet us in Vienna</title>
+  <desc id="c29-desc">Live design systems workshop in Vienna, AT on 01 Oct.</desc>
+  <defs><linearGradient id="bg-29" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-29)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Vienna</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 01 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">AT / de-AT</text>
+</svg>
+
+<!-- Card 30: Prague (CZ, cs-CZ) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c30-title c30-desc">
+  <title id="c30-title">Meet us in Prague</title>
+  <desc id="c30-desc">Live design systems workshop in Prague, CZ on 02 Oct.</desc>
+  <defs><linearGradient id="bg-30" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-30)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Prague</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 02 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">CZ / cs-CZ</text>
+</svg>
+
+<!-- Card 31: Warsaw (PL, pl-PL) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c31-title c31-desc">
+  <title id="c31-title">Meet us in Warsaw</title>
+  <desc id="c31-desc">Live design systems workshop in Warsaw, PL on 03 Oct.</desc>
+  <defs><linearGradient id="bg-31" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-31)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Warsaw</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 03 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">PL / pl-PL</text>
+</svg>
+
+<!-- Card 32: Krakow (PL, pl-PL) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c32-title c32-desc">
+  <title id="c32-title">Meet us in Krakow</title>
+  <desc id="c32-desc">Live design systems workshop in Krakow, PL on 04 Oct.</desc>
+  <defs><linearGradient id="bg-32" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-32)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Krakow</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 04 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">PL / pl-PL</text>
+</svg>
+
+<!-- Card 33: Stockholm (SE, sv-SE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c33-title c33-desc">
+  <title id="c33-title">Meet us in Stockholm</title>
+  <desc id="c33-desc">Live design systems workshop in Stockholm, SE on 05 Oct.</desc>
+  <defs><linearGradient id="bg-33" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-33)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Stockholm</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 05 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">SE / sv-SE</text>
+</svg>
+
+<!-- Card 34: Gothenburg (SE, sv-SE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c34-title c34-desc">
+  <title id="c34-title">Meet us in Gothenburg</title>
+  <desc id="c34-desc">Live design systems workshop in Gothenburg, SE on 06 Oct.</desc>
+  <defs><linearGradient id="bg-34" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-34)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Gothenburg</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 06 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">SE / sv-SE</text>
+</svg>
+
+<!-- Card 35: Oslo (NO, nb-NO) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c35-title c35-desc">
+  <title id="c35-title">Meet us in Oslo</title>
+  <desc id="c35-desc">Live design systems workshop in Oslo, NO on 07 Oct.</desc>
+  <defs><linearGradient id="bg-35" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-35)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Oslo</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 07 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">NO / nb-NO</text>
+</svg>
+
+<!-- Card 36: Copenhagen (DK, da-DK) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c36-title c36-desc">
+  <title id="c36-title">Meet us in Copenhagen</title>
+  <desc id="c36-desc">Live design systems workshop in Copenhagen, DK on 08 Oct.</desc>
+  <defs><linearGradient id="bg-36" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-36)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Copenhagen</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 08 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">DK / da-DK</text>
+</svg>
+
+<!-- Card 37: Helsinki (FI, fi-FI) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c37-title c37-desc">
+  <title id="c37-title">Meet us in Helsinki</title>
+  <desc id="c37-desc">Live design systems workshop in Helsinki, FI on 09 Oct.</desc>
+  <defs><linearGradient id="bg-37" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-37)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Helsinki</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 09 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">FI / fi-FI</text>
+</svg>
+
+<!-- Card 38: Dublin (IE, en-IE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c38-title c38-desc">
+  <title id="c38-title">Meet us in Dublin</title>
+  <desc id="c38-desc">Live design systems workshop in Dublin, IE on 10 Oct.</desc>
+  <defs><linearGradient id="bg-38" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-38)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Dublin</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 10 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">IE / en-IE</text>
+</svg>
+
+<!-- Card 39: Madrid (ES, es-ES) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c39-title c39-desc">
+  <title id="c39-title">Meet us in Madrid</title>
+  <desc id="c39-desc">Live design systems workshop in Madrid, ES on 11 Oct.</desc>
+  <defs><linearGradient id="bg-39" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-39)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Madrid</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 11 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">ES / es-ES</text>
+</svg>
+
+<!-- Card 40: Barcelona (ES, es-ES) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c40-title c40-desc">
+  <title id="c40-title">Meet us in Barcelona</title>
+  <desc id="c40-desc">Live design systems workshop in Barcelona, ES on 12 Oct.</desc>
+  <defs><linearGradient id="bg-40" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-40)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Barcelona</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 12 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">ES / es-ES</text>
+</svg>
+
+<!-- Card 41: Bilbao (ES, es-ES) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c41-title c41-desc">
+  <title id="c41-title">Meet us in Bilbao</title>
+  <desc id="c41-desc">Live design systems workshop in Bilbao, ES on 13 Oct.</desc>
+  <defs><linearGradient id="bg-41" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-41)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Bilbao</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 13 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">ES / es-ES</text>
+</svg>
+
+<!-- Card 42: Lisbon (PT, pt-PT) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c42-title c42-desc">
+  <title id="c42-title">Meet us in Lisbon</title>
+  <desc id="c42-desc">Live design systems workshop in Lisbon, PT on 14 Oct.</desc>
+  <defs><linearGradient id="bg-42" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-42)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Lisbon</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 14 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">PT / pt-PT</text>
+</svg>
+
+<!-- Card 43: Porto (PT, pt-PT) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c43-title c43-desc">
+  <title id="c43-title">Meet us in Porto</title>
+  <desc id="c43-desc">Live design systems workshop in Porto, PT on 15 Oct.</desc>
+  <defs><linearGradient id="bg-43" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-43)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Porto</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 15 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">PT / pt-PT</text>
+</svg>
+
+<!-- Card 44: Milan (IT, it-IT) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c44-title c44-desc">
+  <title id="c44-title">Meet us in Milan</title>
+  <desc id="c44-desc">Live design systems workshop in Milan, IT on 16 Oct.</desc>
+  <defs><linearGradient id="bg-44" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-44)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Milan</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 16 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">IT / it-IT</text>
+</svg>
+
+<!-- Card 45: Rome (IT, it-IT) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c45-title c45-desc">
+  <title id="c45-title">Meet us in Rome</title>
+  <desc id="c45-desc">Live design systems workshop in Rome, IT on 17 Oct.</desc>
+  <defs><linearGradient id="bg-45" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-45)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Rome</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 17 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">IT / it-IT</text>
+</svg>
+
+<!-- Card 46: Turin (IT, it-IT) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c46-title c46-desc">
+  <title id="c46-title">Meet us in Turin</title>
+  <desc id="c46-desc">Live design systems workshop in Turin, IT on 18 Oct.</desc>
+  <defs><linearGradient id="bg-46" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-46)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Turin</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 18 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">IT / it-IT</text>
+</svg>
+
+<!-- Card 47: Bologna (IT, it-IT) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c47-title c47-desc">
+  <title id="c47-title">Meet us in Bologna</title>
+  <desc id="c47-desc">Live design systems workshop in Bologna, IT on 19 Oct.</desc>
+  <defs><linearGradient id="bg-47" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-47)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Bologna</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 19 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">IT / it-IT</text>
+</svg>
+
+<!-- Card 48: Athens (GR, el-GR) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c48-title c48-desc">
+  <title id="c48-title">Meet us in Athens</title>
+  <desc id="c48-desc">Live design systems workshop in Athens, GR on 20 Oct.</desc>
+  <defs><linearGradient id="bg-48" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-48)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Athens</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 20 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">GR / el-GR</text>
+</svg>
+
+<!-- Card 49: Budapest (HU, hu-HU) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c49-title c49-desc">
+  <title id="c49-title">Meet us in Budapest</title>
+  <desc id="c49-desc">Live design systems workshop in Budapest, HU on 21 Oct.</desc>
+  <defs><linearGradient id="bg-49" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-49)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Budapest</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 21 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">HU / hu-HU</text>
+</svg>
+
+<!-- Card 50: Bucharest (RO, ro-RO) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="c50-title c50-desc">
+  <title id="c50-title">Meet us in Bucharest</title>
+  <desc id="c50-desc">Live design systems workshop in Bucharest, RO on 22 Oct.</desc>
+  <defs><linearGradient id="bg-50" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#033633"/><stop offset="100%" stop-color="#0a524d"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg-50)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="none" stroke="#90ebcd" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="96" y="104" width="148" height="36" rx="18" fill="#008657"/>
+  <text x="170" y="128" text-anchor="middle" font-family="SUSE, sans-serif" font-size="18" font-weight="600" fill="#f9f7ef">TOUR 2026</text>
+  <text x="96" y="278" font-family="Outfit, sans-serif" font-size="76" font-weight="600" fill="#f9f7ef">Meet us in Bucharest</text>
+  <text x="96" y="344" font-family="SUSE, sans-serif" font-size="30" fill="#d6ede5">Live design systems workshop on 22 Oct</text>
+  <rect x="96" y="438" width="248" height="62" rx="12" fill="#f9f7ef"/>
+  <text x="220" y="477" text-anchor="middle" font-family="SUSE, sans-serif" font-size="24" font-weight="600" fill="#033633">Reserve a seat</text>
+  <text x="1104" y="478" text-anchor="end" font-family="SUSE Mono, monospace" font-size="20" fill="#90ebcd">RO / ro-RO</text>
+</svg>

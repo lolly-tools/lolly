@@ -8,7 +8,7 @@
  * preferences, the profile details the person enters, an offline catalog cache,
  * the local usage counters behind the profile card's stats (metrics.ts; never read
  * by us, and they leave the device only inside the person's own backup file or
- * Sync copy), the person's own work (IndexedDB and OPFS), downloaded models, a
+ * Sync copy; the counts a connected workspace receives are separate, lib/usage-events.ts), the person's own work (IndexedDB and OPFS), downloaded models, a
  * signing identity once they enrol, and the sign-ins they choose to keep.
  * docs/privacy.md ("What stays on your device") is the full list. Standalone use
  * sets no cookies; organisation sign-in and verified-identity enrolment set their
@@ -36,15 +36,19 @@
 
 import { docsAppHref, t, tRaw } from '../i18n.ts';
 import { getSessionSource } from '../lib/session-source.ts';
+import { usageReported } from '../lib/usage-events.ts';
 import { escapeHtml } from '../lib/util/escape.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 
 const ACK_KEY = 'lolly-privacy-ack';
+/** Usage counts are a later addition to what a workspace receives, so a person who closed
+ *  the notice before then is shown the new line once. */
+const USAGE_ACK_KEY = 'lolly-privacy-ack-usage';
 
 /** True once the user has dismissed the notice (or if storage is unavailable - 
  *  nothing is being persisted in that case, so there's nothing to disclose). */
 export function privacyNoticeAcknowledged(): boolean {
-  try { return localStorage.getItem(ACK_KEY) === '1'; }
+  try { return localStorage.getItem(ACK_KEY) === '1' && (!usageReported() || localStorage.getItem(USAGE_ACK_KEY) === '1'); }
   catch { return true; }
 }
 
@@ -52,7 +56,7 @@ export function privacyNoticeAcknowledged(): boolean {
  *  which points at the same page (the greeting's "What we store" link, or the
  *  classic dialog's privacy page; plans/137 A2), so the strip has nothing to add. */
 export function ackPrivacyNotice(): void {
-  try { localStorage.setItem(ACK_KEY, '1'); } catch { /* storage blocked - just won't persist */ }
+  try { localStorage.setItem(ACK_KEY, '1'); if (usageReported()) localStorage.setItem(USAGE_ACK_KEY, '1'); } catch { /* storage blocked - just won't persist */ }
 }
 
 /**
@@ -63,11 +67,15 @@ export function ackPrivacyNotice(): void {
  * taken there. The line's first sentence is docs/privacy.md's own ("Organisation services
  * with Lolly Work"). Everything else stays here only until the person sends it
  * somewhere (a font, Drive, Sync), so the line says so rather than promising it never
- * leaves. The app itself sends no usage events (no call to the workspace's telemetry
- * route), so "no tracking or analytics" still holds for Lolly itself. With no
- * workspace, every word of the notice is unchanged.
+ * leaves. A workspace whose policy asks for them also receives usage counts
+ * (org/usage-reports.ts), and the line then says so and that the Lolly project gets none. A
+ * workspace that keeps them off gets the line without them. With no workspace, every
+ * word of the notice is unchanged.
  */
 export function workspacePrivacyLine(workspace: string): string {
+  if (usageReported()) return isTauriShell()
+    ? tRaw('{workspace} keeps what you save to its projects or share through it, a log of your sign-ins and what you do there, and counts of the tools you use and the files you export. Everything else stays on this device unless you send it elsewhere. The Lolly project receives none of this.', { workspace })
+    : tRaw('{workspace} keeps what you save to its projects or share through it, a log of your sign-ins and what you do there, and counts of the tools you use and the files you export. Everything else stays in this browser unless you send it elsewhere. The Lolly project receives none of this.', { workspace });
   return isTauriShell()
     ? tRaw('{workspace} keeps what you save to its projects or share through it, and a log of your sign-ins and what you do there. Everything else stays on this device unless you send it elsewhere. Lolly itself has no tracking or analytics.', { workspace })
     : tRaw('{workspace} keeps what you save to its projects or share through it, and a log of your sign-ins and what you do there. Everything else stays in this browser unless you send it elsewhere. Lolly itself has no tracking or analytics.', { workspace });
