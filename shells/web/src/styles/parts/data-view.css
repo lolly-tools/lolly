@@ -28,7 +28,7 @@
 
 .data-grid-host { min-height: 320px; }
 /* Let the grid use the available height in this view. */
-.data-view .data-grid .dg-viewport { height: min(60vh, 520px); }
+.data-view .data-grid .dg-viewport { height: clamp(360px, calc(100dvh - 19rem), 78dvh); }
 
 .data-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .data-actions-label {
