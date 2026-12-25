@@ -162,8 +162,8 @@ test('real community tools: a utility that draws no design-system colour shows n
     return documentThemeGroups(doc, undefined, { usage }).map((g) => g.kind);
   };
   assert.deepEqual(offered('strip-data'), [], 'Strip Data removes metadata and draws no colour');
-  assert.deepEqual(offered('prompt-card'), [], 'Prompt Card draws in its own fixed colours');
+  assert.deepEqual(offered('prompt-card'), ['colourway', 'mode'], 'Prompt Card reads design-system tokens across its visual styles');
   assert.deepEqual(offered('qr-code'), ['colourway', 'mode']);
   assert.deepEqual(offered('snippet'), ['colourway', 'mode'], 'Snippet reads the lead in its portable presentation');
-  assert.deepEqual(offered('wordmark'), ['mode'], 'Wordmark draws in the text colour, which a colourway leaves alone');
+  assert.deepEqual(offered('wordmark'), ['colourway', 'mode'], 'Wordmark reads accent and text tokens across its lockup styles');
 });
