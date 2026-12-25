@@ -44,7 +44,9 @@ test('HTML and sitemap share the translated locales and the sitemap only lists b
 
 const output = new URL('../shells/web/public/info/', import.meta.url);
 test('English fallback pages keep the language menu without claiming a translation', {
-  skip: !existsSync(new URL('ja/start/quickstart.html', output)),
+  skip: !existsSync(new URL('ja/start/quickstart.html', output))
+    ? 'built /info/ja output is absent'
+    : false,
 }, () => {
   const read = (path: string) => readFileSync(new URL(path, output), 'utf8');
   const sitemap = read('sitemap.xml');
@@ -57,7 +59,7 @@ test('English fallback pages keep the language menu without claiming a translati
     assert.ok(localized.includes(`"url":"https://lolly.tools/info/${path}"`));
     assert.ok(!sitemap.includes(`https://lolly.tools/info/ja/${path}`));
   }
-  for (const [slug, path] of [['quickstart', 'start/quickstart.html'], ['mcp', 'build/mcp.html']]) {
+  for (const [slug, path] of [['quickstart', 'start/quickstart.html'], ['mcp', 'build/mcp.html']] as const) {
     const translated = existsSync(new URL(`../docs/i18n/ja/${slug}.md`, import.meta.url));
     const en = 'https://lolly.tools/info/' + path;
     const ja = 'https://lolly.tools/info/ja/' + path;

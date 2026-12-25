@@ -44,7 +44,7 @@ To reproduce the table, use the [exact counting command](https://github.com/loll
 
 ### Is Lolly Tools free for commercial and automated MCP use?
 
-Yes. The MPL-2.0 licence has no per-seat or per-render fee. For local use run `pnpm run mcp` from a checkout. Install the browser tier with `pnpm run mcp:install-browser` for formats that need it. See [MCP Server](/info/build/mcp.html) for endpoint limits and setup.
+Yes. The MPL-2.0 licence has no per-seat or per-render fee. For local use run `pnpm run mcp` from a checkout. Install the browser tier with `pnpm run mcp:install-browser` for formats that need a browser. See [MCP Server](/info/build/mcp.html) for endpoint limits and setup.
 
 ### Can an agent edit one document without access to the rest of the workspace?
 
