@@ -1,0 +1,44 @@
+# Temporary. Lives only on tmp/hover-trace and is never merged: it traces why the Tools
+# hover test fails on some runners.
+name: Temporary hover trace
+on:
+  push:
+    branches: [tmp/hover-trace]
+permissions: {}
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2, 3, 4, 5, 6]
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.browsers
+      LOLLY_WEBGPU_TEST_ADAPTER: swiftshader
+      LOLLY_BROWSER_CHANNEL: chromium
+      LOLLY_IMPORT_TEST_URL: http://127.0.0.1:4187
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.26.0
+          run_install: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '^26.15.1'
+      - run: pnpm install --frozen-lockfile
+      - run: node node_modules/playwright-core/cli.js install chromium
+      - name: Trace
+        run: |
+          LOLLY_PROFILE=lolly-start pnpm --dir shells/web dev --host 127.0.0.1 --port 4187 --strictPort > /tmp/dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4187/src/bridge/index.ts > /dev/null && break; sleep 1; done
+          for n in 1 2 3; do
+            node --import ./tests/css-stub.mjs --import ./tests/browser-gpu.ts --test tests/browse-layouts.browser.test.ts > /tmp/out.log 2>&1 || true
+            grep -E 'DIAG|rror:|^ℹ (pass|fail)|^✖' /tmp/out.log | sort -u | cut -c1-3500
+          done

@@ -253,8 +253,16 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
     const quiet = page.locator(quietSel).first();
     await page.mouse.move(2, 450);
     assert.ok(Number(await quiet.evaluate(el => getComputedStyle(el).opacity)) < 1, 'quiet at rest');
+    const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.THR || 1) });
+    await page.evaluate((sel) => { const T = (window as any).__T = [] as any[]; const t0 = performance.now(); let last = ''; let lf = t0;
+      new MutationObserver((m) => T.push([Math.round(performance.now()-t0), 'mut', m.length, (m[0]!.target as HTMLElement).className?.toString().slice(0,40)])).observe(document.querySelector('.tool-masonry')!, { childList: true });
+      const f = () => { const n = performance.now(); if (n-lf > 300) T.push([Math.round(n-t0), 'gap', Math.round(n-lf)]); lf = n; const el = document.querySelector(sel) as HTMLElement; const c = el?.closest('article') as HTMLElement; const r = c?.getBoundingClientRect(); const v = JSON.stringify([c?.dataset.toolId, el && getComputedStyle(el).opacity, c?.matches(':hover'), Math.round(r?.x), Math.round(r?.y), Math.round(r?.height), scrollY, [...document.querySelectorAll('article:hover')].map(x => (x as HTMLElement).dataset.toolId)]); if (v !== last) { T.push([Math.round(n-t0), v]); last = v; } requestAnimationFrame(f); }; f();
+      document.addEventListener('mousemove', (e) => T.push([Math.round(performance.now()-t0), 'move', e.clientX, e.clientY]), true); }, quietSel);
     await quiet.locator('xpath=ancestor::article[1]').hover();
+    let bad: unknown; try {
     await page.waitForFunction((sel) => { const el = document.querySelector(sel); return !!el && getComputedStyle(el).opacity === '1'; }, quietSel, { timeout: 2_000 });
+    } catch (e) { bad = e; }
+    console.log('DIAG', bad ? 'FAIL' : 'ok', JSON.stringify(await page.evaluate(() => (window as any).__T.slice(0, 40)))); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); if (bad) throw bad;
     assert.equal(await page.locator('.tool-masonry .gtile-new:visible').count(), 0, 'Card draws no Grid pill');
 
     // Right to left: the dot moves to the thumbnail's inline start, the right side.
