@@ -5,6 +5,7 @@
  * panel with selection ticks for hand-off (plan 380 M6 & M7).
  */
 import type { HiddenTextFinding } from '@lolly/engine';
+import { helpTip } from '../components/help-tip.ts';
 import { escape as escapeHtml } from '../utils.ts';
 import { icon } from '../lib/icons.ts';
 import { t, tRaw, tn } from '../i18n.ts';
@@ -168,15 +169,16 @@ export function fontsPanelMarkup(fonts: readonly EmbeddedFont[], canEditSystem: 
       namesOnly ? t('referenced, not embedded') : `.${f.ext} · ${sizeLabel(f.bytes.length)}`,
     ].filter(Boolean);
 
+    const tip = helpTip(caveats.join(' '));
     return `
-      <li class="pdfx-font" data-font-family="${escapeHtml(f.family)}">
+      <li class="pdfx-font help-tip-host" data-font-family="${escapeHtml(f.family)}">
         <div class="pdfx-font-head">
-          <span class="pdfx-font-name">${escapeHtml(f.family)}</span>
+          <span class="pdfx-font-name">${escapeHtml(f.family)} ${tip.button}</span>
           ${tags.join('')}
           <span class="pdfx-font-sub">${escapeHtml(detailParts.join(' · '))}</span>
           <span class="pdfx-font-actions">${actions}</span>
         </div>
-        <p class="pdfx-font-caveat">${escapeHtml(caveats.join(' '))}</p>
+        ${tip.pop}
       </li>`;
   }).join('');
 
