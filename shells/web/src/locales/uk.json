@@ -12002,5 +12002,16 @@
   "your additional options": "ваші додаткові параметри",
   "Only in this tab": "Лише в цій вкладці",
   "Use {name} in this tab": "Використовувати {name} у цій вкладці",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Ця дизайн-система надходить з інстанції Lolly Work, тому її можна використовувати лише в усіх вкладках."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Ця дизайн-система надходить з інстанції Lolly Work, тому її можна використовувати лише в усіх вкладках.",
+  "Finding your location…": "Визначаємо ваше місцезнаходження…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Це ваше місцезнаходження з точністю приблизно до 100 м. Воно зберігається в налаштуваннях, тому посилання й збережені копії містять його.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Геолокацію для цього сайту вимкнено. Дозвольте її в налаштуваннях браузера або пристрою та спробуйте ще раз.",
+  "Your location could not be found. Try again, or type a place.": "Не вдалося знайти ваше місцезнаходження. Спробуйте ще раз або введіть місце.",
+  "Show settings": "Показати налаштування",
+  "Larger view": "Більший вигляд",
+  "My location": "Моє місцезнаходження",
+  "Pan left": "Пересунути ліворуч",
+  "Pan right": "Пересунути праворуч",
+  "Pan up": "Пересунути вгору",
+  "Pan down": "Пересунути вниз"
 }

@@ -5,7 +5,7 @@ description: "Operate the Lolly Street Map tool (street-map) using its declared 
 
 # Street Map
 
-Tool ID: `street-map`. Tool version: `0.7.0`. Engine range: `^1.0.0`.
+Tool ID: `street-map`. Tool version: `0.8.0`. Engine range: `^1.0.0`.
 
 Clean vector maps of any city, from a few streets to a whole region. Viewed areas stay saved for offline use.
 
@@ -20,21 +20,23 @@ Required host APIs: none. Device capabilities: none.
 | ID | Type | URL alias |
 | --- | --- | --- |
 | city | text |  |
-| theme | select |  |
-| frame | select |  |
-| background | color |  |
 | view | text |  |
+| theme | select |  |
+| background | color |  |
+| transparentBg | boolean |  |
+| frame | select |  |
 | heading | text |  |
 | subheading | text |  |
 | showTitle | boolean |  |
 | showCoordinates | boolean |  |
 | showScale | boolean |  |
 | showCompass | boolean |  |
-| minorRoadWeight | number |  |
+| showCredit | boolean |  |
 | majorRoadWeight | number |  |
+| minorRoadWeight | number |  |
+| roadColor | color |  |
 | showWater | boolean |  |
 | waterWeight | number |  |
-| roadColor | color |  |
 | waterColor | color |  |
 | showBuildings | boolean |  |
 | buildingColor | color |  |
@@ -45,7 +47,6 @@ Required host APIs: none. Device capabilities: none.
 | route | longtext |  |
 | routeColor | color |  |
 | routeWidth | number |  |
-| showCredit | boolean |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
 

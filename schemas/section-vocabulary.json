@@ -22,7 +22,7 @@
     "Map": { "band": "content", "glyph": "mapPin" },
     "Map detail": { "band": "content", "glyph": "mapPin" },
     "Route": { "band": "content", "glyph": "mapPin" },
-    "Roads & water": { "band": "content", "glyph": "mapPin" },
+    "Roads & water": { "band": "content", "glyph": "waves" },
     "Pins and labels": { "band": "content", "glyph": "mapPin" },
     "Logo": { "band": "content", "glyph": "stamp" },
     "QR code": { "band": "content", "glyph": "hash" },

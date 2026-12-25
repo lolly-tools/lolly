@@ -11912,5 +11912,16 @@
   "your additional options": "ang iyong mga karagdagang opsyon",
   "Only in this tab": "Sa tab na ito lang",
   "Use {name} in this tab": "Gamitin ang {name} sa tab na ito",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Galing sa isang Lolly Work instance ang design system na ito, kaya magagamit lang ito sa lahat ng tab."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Galing sa isang Lolly Work instance ang design system na ito, kaya magagamit lang ito sa lahat ng tab.",
+  "Finding your location…": "Hinahanap ang iyong lokasyon…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Ito ang iyong lokasyon, sa loob ng humigit-kumulang 100 m. Itinatago ito sa mga setting, kaya kasama ito sa mga link at naka-save na kopya.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Naka-off ang lokasyon para sa site na ito. Payagan ito sa mga setting ng browser o device, pagkatapos ay subukan muli.",
+  "Your location could not be found. Try again, or type a place.": "Hindi mahanap ang iyong lokasyon. Subukan muli, o mag-type ng lugar.",
+  "Show settings": "Ipakita ang mga setting",
+  "Larger view": "Mas malaking view",
+  "My location": "Aking lokasyon",
+  "Pan left": "Ilipat pakaliwa",
+  "Pan right": "Ilipat pakanan",
+  "Pan up": "Ilipat pataas",
+  "Pan down": "Ilipat pababa"
 }

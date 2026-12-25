@@ -11957,5 +11957,16 @@
   "your additional options": "opțiunile tale suplimentare",
   "Only in this tab": "Doar în această filă",
   "Use {name} in this tab": "Folosește {name} în această filă",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Acest sistem de design provine de la o instanță Lolly Work, așa că poate fi folosit doar în toate filele."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Acest sistem de design provine de la o instanță Lolly Work, așa că poate fi folosit doar în toate filele.",
+  "Finding your location…": "Se caută locația ta…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Aceasta este locația ta, cu o precizie de aproximativ 100 m. Se păstrează în setări, așa că linkurile și copiile salvate o includ.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Locația este dezactivată pentru acest site. Permite-o în setările browserului sau ale dispozitivului, apoi încearcă din nou.",
+  "Your location could not be found. Try again, or type a place.": "Locația ta nu a putut fi găsită. Încearcă din nou sau scrie un loc.",
+  "Show settings": "Afișează setările",
+  "Larger view": "Vizualizare mai mare",
+  "My location": "Locația mea",
+  "Pan left": "Deplasează la stânga",
+  "Pan right": "Deplasează la dreapta",
+  "Pan up": "Deplasează în sus",
+  "Pan down": "Deplasează în jos"
 }

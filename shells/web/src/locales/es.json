@@ -11957,5 +11957,16 @@
   "your additional options": "tus opciones adicionales",
   "Only in this tab": "Solo en esta pestaña",
   "Use {name} in this tab": "Usar {name} en esta pestaña",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Este sistema de diseño viene de una instancia de Lolly Work, así que solo se puede usar en todas las pestañas."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Este sistema de diseño viene de una instancia de Lolly Work, así que solo se puede usar en todas las pestañas.",
+  "Finding your location…": "Buscando tu ubicación…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Esta es tu ubicación con una precisión de unos 100 m. Se guarda en los ajustes, así que los enlaces y las copias guardadas la incluyen.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "La ubicación está desactivada para este sitio. Permítela en los ajustes del navegador o del dispositivo e inténtalo de nuevo.",
+  "Your location could not be found. Try again, or type a place.": "No se pudo encontrar tu ubicación. Inténtalo de nuevo o escribe un lugar.",
+  "Show settings": "Mostrar ajustes",
+  "Larger view": "Vista más grande",
+  "My location": "Mi ubicación",
+  "Pan left": "Desplazar a la izquierda",
+  "Pan right": "Desplazar a la derecha",
+  "Pan up": "Desplazar hacia arriba",
+  "Pan down": "Desplazar hacia abajo"
 }
