@@ -50,7 +50,7 @@ import { livePalette } from '../lib/live-palette.ts';
 import { MULTI_EDIT_MIN, MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import {
   actionTile, assetPicture, sessionTile, imageTile, FOLDER_ICON, MENU_ICON,
-  isBatchSlot, BATCH_SLOT_PREFIX, fmtBytes, replaceFailedTileImg,
+  isBatchSlot, BATCH_SLOT_PREFIX, fmtBytes, installTileErrorFallback,
   type MemberPreview, type FolderTileOpts,
 } from '../folder-tiles.ts';
 import type { PickerHost } from './picker.ts';   // type-only (erased); the value is lazy-imported in openAddPicker
@@ -970,11 +970,7 @@ export async function mountProjects(
 
   function wire(): void {
     const root = viewEl.querySelector<HTMLElement>('.projects');
-    if (!root) return;
-
-    root.addEventListener('error', (e) => {
-      replaceFailedTileImg(e.target);
-    }, true);
+    if (!root) return; installTileErrorFallback(root);
 
     root.addEventListener('click', async (e) => {
       const t = e.target as HTMLElement;

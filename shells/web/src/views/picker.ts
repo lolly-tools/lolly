@@ -4,7 +4,7 @@ import { liftCard } from '../lib/card-launch.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { savedSessionEmbedUrl } from './picker-session-embed.ts';
 import { recentPickerItems, recordRecentAsset, recordUploadedAsset, readTabMemory, recordTabMemory } from '../lib/picker-memory.ts';
-import { projectImageCardHtml, libraryCardThumb, userCardThumb } from './picker-thumbnails.ts';
+import { projectImageCardHtml, libraryCardThumb, userCardThumb, handlePickerImgError } from './picker-thumbnails.ts';
 import { assetViewerKind } from '../lib/asset-viewer-source.ts';
 import { assetFiles } from '../lib/asset-files.ts';
 import { mountAssetFilePicker } from '../components/asset-file-picker.ts';
@@ -1160,25 +1160,10 @@ async function render(
   // - when one 404s, reveal the tool's inline icon instead of a broken image. Failed
   // asset thumbnails swap to a labelled stub so no card shows a broken-image icon.
   // Error events don't bubble, so listen in the capture phase.
-  body.addEventListener('error', (e) => {
-    const img = e.target;
-    if (!(img instanceof HTMLImageElement)) return;
-    if (img.classList.contains('asset-picker-toolitem-preview')) {
-      img.closest('.asset-picker-toolitem')?.classList.add('no-preview');
-      return;
-    }
-    if (img.classList.contains('asset-picker-thumb') && !img.hasAttribute('data-thumb-fallback')) {
-      const card = img.closest<HTMLElement>('[data-asset-id]') ?? img.closest<HTMLElement>('.asset-picker-card')?.querySelector<HTMLElement>('[data-asset-id]');
-      const id = card?.dataset.assetId;
-      const ref = id ? (candidateById.get(id) ?? userAssets.find(a => a.id === id)) : undefined;
-      const label = String(ref?.format || ref?.type || '').toUpperCase() || '▦';
-      const stub = document.createElement('span');
-      stub.className = 'asset-picker-thumb asset-picker-thumb-stub';
-      stub.setAttribute('aria-hidden', 'true');
-      stub.textContent = label;
-      img.replaceWith(stub);
-    }
-  }, true);
+  body.addEventListener('error', (e) => handlePickerImgError(e.target, (id) => {
+    const ref = candidateById.get(id) ?? userAssets.find(a => a.id === id);
+    return String(ref?.format || ref?.type || '').toUpperCase();
+  }), true);
 
   function setFooter(show: boolean): void { footerEl?.toggleAttribute('hidden', !show); }
 

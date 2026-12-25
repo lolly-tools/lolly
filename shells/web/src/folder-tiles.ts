@@ -534,6 +534,10 @@ function tileShell({ ref, kind, batch, cover, title, sub, badges, openAttr, open
  * Swap a failed tile or folder mosaic image to its styled empty placeholder.
  * Call from a capture-phase `error` listener on the grid or overlay container.
  */
+export function installTileErrorFallback(root: HTMLElement): void {
+  root.addEventListener('error', (e) => { replaceFailedTileImg(e.target); }, true);
+}
+
 export function replaceFailedTileImg(target: EventTarget | null): boolean {
   const img = target as HTMLImageElement | null;
   if (img?.tagName !== 'IMG' || img.hasAttribute('data-thumb-fallback')) return false;

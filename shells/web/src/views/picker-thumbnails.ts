@@ -12,6 +12,25 @@ import { motionVideoThumb } from '../lib/preview-media.ts';
 import { assetViewerKind } from '../lib/asset-viewer-source.ts';
 import { thumbImgHtml } from '../lib/asset-thumb-src.ts';
 
+export function handlePickerImgError(
+  target: EventTarget | null,
+  labelForId: (id: string) => string,
+): void {
+  if (!(target instanceof HTMLImageElement)) return;
+  if (target.classList.contains('asset-picker-toolitem-preview')) {
+    target.closest('.asset-picker-toolitem')?.classList.add('no-preview');
+    return;
+  }
+  if (!target.classList.contains('asset-picker-thumb') || target.hasAttribute('data-thumb-fallback')) return;
+  const card = target.closest<HTMLElement>('[data-asset-id]') ?? target.closest<HTMLElement>('.asset-picker-card')?.querySelector<HTMLElement>('[data-asset-id]');
+  const label = (card?.dataset.assetId ? labelForId(card.dataset.assetId) : '') || '▦';
+  const stub = target.ownerDocument.createElement('span');
+  stub.className = 'asset-picker-thumb asset-picker-thumb-stub';
+  stub.setAttribute('aria-hidden', 'true');
+  stub.textContent = label;
+  target.replaceWith(stub);
+}
+
 // Playback starts on hover, focus or the centred touch tile through the shared media policy.
 export function videoThumb(url: string, className: string): string {
   return motionVideoThumb(url, className);
