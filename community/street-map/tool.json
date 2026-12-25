@@ -1,30 +1,31 @@
 {
   "id": "street-map",
   "name": "Street Map",
-  "description": "Clean vector street-block maps of any city. Works offline.",
+  "description": "Clean vector maps of any city, from a few streets to a whole region. Viewed areas stay saved for offline use.",
   "a11yLabel": "Street map centered on {{city}}",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "engineVersion": "^1.0.0",
   "status": "official",
   "category": "designer",
   "tags": ["map", "street", "city", "location", "vector", "offline", "osm", "poster"],
   "examples": [
-    { "label": "Paris in ink", "values": { "city": "paris", "roadColor": "#1a1a2e", "waterColor": "#93c5fd", "background": "#faf7f2" } },
-    { "label": "Tokyo neon", "values": { "city": "tokyo", "theme": "dark", "roadColor": "#22d3ee", "waterColor": "#0e7490", "background": "#0b1021" } },
-    { "label": "Amsterdam canals", "values": { "city": "amsterdam", "roadColor": "#94a3b8", "waterColor": "#0ea5e9", "waterWeight": 10, "background": "#ffffff" } },
-    { "label": "Brand-primary Berlin", "values": { "city": "berlin", "roadColor": "{color.semantic.primary}", "waterColor": "{color.semantic.secondary}", "background": "{color.semantic.surface}" } },
-    { "label": "Nuremberg morning run", "values": { "city": "nuremberg", "theme": "light", "roadColor": "#cfc7ba", "waterColor": "#bcd6e8", "background": "#faf7f2", "routeColor": "{color.semantic.primary}", "routeWidth": 4, "route": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Lolly\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n <trk><name>Altstadt loop</name><trkseg>\n  <trkpt lat=\"49.4530\" lon=\"11.0740\"/>\n  <trkpt lat=\"49.4538\" lon=\"11.0752\"/>\n  <trkpt lat=\"49.4547\" lon=\"11.0764\"/>\n  <trkpt lat=\"49.4553\" lon=\"11.0781\"/>\n  <trkpt lat=\"49.4547\" lon=\"11.0796\"/>\n  <trkpt lat=\"49.4536\" lon=\"11.0798\"/>\n  <trkpt lat=\"49.4527\" lon=\"11.0779\"/>\n  <trkpt lat=\"49.4529\" lon=\"11.0745\"/>\n </trkseg></trk>\n</gpx>" } },
-    { "label": "Sanctuary Zurich print", "values": { "city": "zurich", "theme": "sanctuary", "frame": "matted", "roadColor": "", "waterColor": "", "background": "", "showScale": true, "showCompass": true } },
-    { "label": "Blueprint Copenhagen", "values": { "city": "copenhagen", "theme": "blueprint", "frame": "poster", "roadColor": "", "waterColor": "", "background": "", "subheading": "Technical street plan", "showScale": true, "showCompass": true } },
-    { "label": "Nordic Oslo medallion", "values": { "city": "oslo", "theme": "nordic", "frame": "medallion", "roadColor": "", "waterColor": "", "background": "", "showCoordinates": true, "showScale": true } }
+    { "label": "Paris in ink", "values": { "city": "Paris", "roadColor": "#1a1a2e", "waterColor": "#93c5fd", "background": "#faf7f2" } },
+    { "label": "Tokyo neon", "values": { "city": "Tokyo", "theme": "dark", "roadColor": "#22d3ee", "waterColor": "#0e7490", "background": "#0b1021" } },
+    { "label": "Amsterdam canals", "values": { "city": "Amsterdam", "roadColor": "#94a3b8", "waterColor": "#0ea5e9", "waterWeight": 10, "background": "#ffffff" } },
+    { "label": "Brand-primary Berlin", "values": { "city": "Berlin", "roadColor": "{color.semantic.primary}", "waterColor": "{color.semantic.secondary}", "background": "{color.semantic.surface}" } },
+    { "label": "Nuremberg morning run", "values": { "city": "Nuremberg", "theme": "light", "roadColor": "#cfc7ba", "waterColor": "#bcd6e8", "background": "#faf7f2", "routeColor": "{color.semantic.primary}", "routeWidth": 4, "route": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Lolly\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n <trk><name>Altstadt loop</name><trkseg>\n  <trkpt lat=\"49.4530\" lon=\"11.0740\"/>\n  <trkpt lat=\"49.4538\" lon=\"11.0752\"/>\n  <trkpt lat=\"49.4547\" lon=\"11.0764\"/>\n  <trkpt lat=\"49.4553\" lon=\"11.0781\"/>\n  <trkpt lat=\"49.4547\" lon=\"11.0796\"/>\n  <trkpt lat=\"49.4536\" lon=\"11.0798\"/>\n  <trkpt lat=\"49.4527\" lon=\"11.0779\"/>\n  <trkpt lat=\"49.4529\" lon=\"11.0745\"/>\n </trkseg></trk>\n</gpx>" } },
+    { "label": "Sanctuary London print", "values": { "city": "London", "theme": "sanctuary", "frame": "matted", "roadColor": "", "waterColor": "", "background": "", "showScale": true, "showCompass": true } },
+    { "label": "Blueprint Singapore", "values": { "city": "Singapore", "theme": "blueprint", "frame": "poster", "roadColor": "", "waterColor": "", "background": "", "subheading": "Technical street plan", "showScale": true, "showCompass": true } },
+    { "label": "Nordic Berlin medallion", "values": { "city": "Berlin", "theme": "nordic", "frame": "medallion", "roadColor": "", "waterColor": "", "background": "", "showCoordinates": true, "showScale": true } }
   ],
   "render": {
     "sectionIcons": {
       "Frame & print": "crop",
       "Roads & water": "globe",
+      "Buildings, parks & railways": "city",
       "Route": "mapPin"
     },
-    "denseSections": ["Frame & print", "Roads & water"],
+    "denseSections": ["Frame & print", "Roads & water", "Buildings, parks & railways"],
     "width": 900,
     "height": 900,
     "formats": ["svg", "penpot", "emf", "dxf", "pdf", "pdf-cmyk", "png", "jpg", "webp", "avif", "tiff", "eps"],
@@ -40,63 +41,11 @@
     {
       "id": "city",
       "label": "City",
-      "type": "select",
-      "default": "nuremberg",
-      "options": [
-        { "value": "amsterdam", "label": "Amsterdam" },
-        { "value": "athens", "label": "Athens" },
-        { "value": "bangkok", "label": "Bangkok" },
-        { "value": "barcelona", "label": "Barcelona" },
-        { "value": "beijing", "label": "Beijing" },
-        { "value": "berlin", "label": "Berlin" },
-        { "value": "brisbane", "label": "Brisbane" },
-        { "value": "brussels", "label": "Brussels" },
-        { "value": "budapest", "label": "Budapest" },
-        { "value": "buenosaires", "label": "Buenos Aires" },
-        { "value": "cairo", "label": "Cairo" },
-        { "value": "capetown", "label": "Cape Town" },
-        { "value": "chicago", "label": "Chicago" },
-        { "value": "copenhagen", "label": "Copenhagen" },
-        { "value": "delhi", "label": "Delhi" },
-        { "value": "dubai", "label": "Dubai" },
-        { "value": "dublin", "label": "Dublin" },
-        { "value": "edinburgh", "label": "Edinburgh" },
-        { "value": "helsinki", "label": "Helsinki" },
-        { "value": "hongkong", "label": "Hong Kong" },
-        { "value": "istanbul", "label": "Istanbul" },
-        { "value": "kualalumpur", "label": "Kuala Lumpur" },
-        { "value": "lisbon", "label": "Lisbon" },
-        { "value": "london", "label": "London" },
-        { "value": "losangeles", "label": "Los Angeles" },
-        { "value": "madrid", "label": "Madrid" },
-        { "value": "mexicocity", "label": "Mexico City" },
-        { "value": "moscow", "label": "Moscow" },
-        { "value": "mumbai", "label": "Mumbai" },
-        { "value": "munich", "label": "Munich" },
-        { "value": "newyork", "label": "New York" },
-        { "value": "noosa", "label": "Noosa" },
-        { "value": "nuremberg", "label": "Nuremberg" },
-        { "value": "oslo", "label": "Oslo" },
-        { "value": "paris", "label": "Paris" },
-        { "value": "prague", "label": "Prague" },
-        { "value": "provo", "label": "Provo" },
-        { "value": "riodejaneiro", "label": "Rio de Janeiro" },
-        { "value": "rome", "label": "Rome" },
-        { "value": "sanfrancisco", "label": "San Francisco" },
-        { "value": "saopaulo", "label": "São Paulo" },
-        { "value": "seoul", "label": "Seoul" },
-        { "value": "shanghai", "label": "Shanghai" },
-        { "value": "singapore", "label": "Singapore" },
-        { "value": "stockholm", "label": "Stockholm" },
-        { "value": "sydney", "label": "Sydney" },
-        { "value": "tokyo", "label": "Tokyo" },
-        { "value": "toronto", "label": "Toronto" },
-        { "value": "vancouver", "label": "Vancouver" },
-        { "value": "vienna", "label": "Vienna" },
-        { "value": "warsaw", "label": "Warsaw" },
-        { "value": "washington", "label": "Washington, DC" },
-        { "value": "zurich", "label": "Zurich" }
-      ]
+      "type": "text",
+      "default": "Nuremberg",
+      "placeholder": "Any city, or 48.8584, 2.2945",
+      "help": "Type a city name in any language. Add the region or country if several share a name, or paste a latitude and longitude for anywhere else.",
+      "notice": "Twelve cities work offline. Others download from openfreemap.org the first time you view them, then stay on this device. That service sees the map area and your IP address."
     },
     {
       "id": "theme",
@@ -251,6 +200,55 @@
       "help": "Leave empty to use the theme's default."
     },
     {
+      "id": "showBuildings",
+      "section": "Buildings, parks & railways",
+      "label": "Show buildings",
+      "type": "boolean",
+      "default": false,
+      "help": "Buildings, parks and railways download for every city, including the twelve that work offline."
+    },
+    {
+      "id": "buildingColor",
+      "section": "Buildings, parks & railways",
+      "label": "Building colour",
+      "type": "color",
+      "default": "",
+      "help": "Leave empty to use the theme's default.",
+      "showIf": { "showBuildings": true }
+    },
+    {
+      "id": "showParks",
+      "section": "Buildings, parks & railways",
+      "label": "Show parks and woods",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "parkColor",
+      "section": "Buildings, parks & railways",
+      "label": "Park colour",
+      "type": "color",
+      "default": "",
+      "help": "Leave empty to use the theme's default.",
+      "showIf": { "showParks": true }
+    },
+    {
+      "id": "showRail",
+      "section": "Buildings, parks & railways",
+      "label": "Show railways",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "railColor",
+      "section": "Buildings, parks & railways",
+      "label": "Railway colour",
+      "type": "color",
+      "default": "",
+      "help": "Leave empty to use the theme's default.",
+      "showIf": { "showRail": true }
+    },
+    {
       "id": "route",
       "section": "Route",
       "label": "Route (GPX)",
@@ -282,6 +280,13 @@
       "max": 16,
       "step": 0.1,
       "help": "Stroke thickness of the route line."
+    },
+    {
+      "id": "showCredit",
+      "label": "Show map credit",
+      "type": "boolean",
+      "default": true,
+      "help": "OpenStreetMap's licence asks for this credit wherever the map is shown. Turn it off only if you credit OpenStreetMap beside the map."
     }
   ]
 }

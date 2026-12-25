@@ -3,7 +3,7 @@
 export const FIXED_CONNECT_ORIGINS = [
   'https://lolly.ing', 'https://lolli.li', 'https://www.googleapis.com',
   'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://api.somafm.com',
-  'https://registry.color.org', 'https://www.color.org', 'https://geocoding-api.open-meteo.com',
+  'https://registry.color.org', 'https://www.color.org', 'https://geocoding-api.open-meteo.com', 'https://tiles.openfreemap.org',
   'https://api.dropboxapi.com', 'https://content.dropboxapi.com',
   'https://login.microsoftonline.com', 'https://graph.microsoft.com', 'https://api.onedrive.com',
   'https://sheets.googleapis.com', 'https://api.airtable.com',

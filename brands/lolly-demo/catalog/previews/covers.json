@@ -361,14 +361,14 @@
    }
   },
   "street-map": {
-   "version": "0.6.0",
+   "version": "0.7.0",
    "light": {
     "templateId": "city-poster",
-    "file": "/catalog/previews/covers/street-map.light.webp"
+    "file": "/catalog/previews/covers/street-map.light.svg"
    },
    "dark": {
     "templateId": "city-poster",
-    "file": "/catalog/previews/covers/street-map.dark.webp"
+    "file": "/catalog/previews/covers/street-map.dark.svg"
    }
   },
   "work-avatar": {

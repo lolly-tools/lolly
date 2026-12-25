@@ -62216,13 +62216,44 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 --------------------------------------------------------------------------------
 OpenStreetMap street and water clips (Street Map) Overpass API extract committed 2026-06-22
 SPDX-License-Identifier: ODbL-1.0
-Files: tools/street-map/lib/roads/*.json.gz (53 cities)
+Files: tools/street-map/lib/starters/*.bin.gz (12 cities)
 Copyright: © OpenStreetMap contributors
-Road and water geometry fetched from the public Overpass API by scripts/build-street-clips.ts and clipped around each city centre. The extract date and the Overpass data timestamp were not recorded. All 53 clips are unchanged since they were first committed on 2026-06-22, the day the script was written, so the data is OpenStreetMap as Overpass served it then. History before 2026-07-07 is kept in an archive tag rather than on main, where the clips first appear on 2026-07-08 with the same bytes.
+Road and water geometry fetched from the public Overpass API by scripts/build-street-clips.ts and clipped around each city centre. The extract date and the Overpass data timestamp were not recorded. The geometry is as it was first committed on 2026-06-22, the day the script was written; on 2026-12-26 it was packed onto a grid of about 0.3 m and cut from 53 cities to 12. Other places are not redistributed: the tool downloads them from OpenFreeMap when someone views them and draws the credit in the map.
 
 Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
 This derived data is available under the Open Data Commons Open Database
 License 1.0 (ODbL): https://opendatacommons.org/licenses/odbl/1-0/
+
+--------------------------------------------------------------------------------
+Street Map city list city-timezones 3b4979521a38
+SPDX-License-Identifier: MIT
+Files: tools/street-map/lib/places.txt.gz
+Copyright: Kevin Roberts and city-timezones contributors
+Names, regions, coordinates and populations from tools/timezone/data/cities.json, with 53 centres and their names in other languages written for Lolly. Built by scripts/build-street-clips.ts.
+
+city-timezones (https://github.com/kevinroberts/city-timezones), reduced into tools/street-map/lib/places.txt.gz:
+
+MIT License
+
+Copyright (c) Kevin Roberts and city-timezones contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 Timezone tool data (boundaries, places and cities) Timezone Boundary Builder 2026c; tzdb zone.tab 2026c; city-timezones 3b4979521a38

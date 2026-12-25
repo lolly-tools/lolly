@@ -14,7 +14,7 @@ Try [a street map](/#/tool/street-map) for the venue or [a chart](/#/tool/chart)
 ::: cols
 ## A city map
 
-![Amsterdam's canal rings and road network as clean vector streets, from a dropdown and two colour fields](/info/shots/ov2-street-map-poster.svg)
+![Amsterdam's canal rings and road network as clean vector streets, from a city name and two colour fields](/info/shots/ov2-street-map-poster.svg)
 
 ## A chart
 
