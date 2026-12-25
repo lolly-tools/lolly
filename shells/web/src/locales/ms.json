@@ -11867,5 +11867,16 @@
   "your additional options": "pilihan tambahan anda",
   "Only in this tab": "Hanya dalam tab ini",
   "Use {name} in this tab": "Gunakan {name} dalam tab ini",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Sistem reka bentuk ini datang daripada tika Lolly Work, jadi ia hanya boleh digunakan dalam semua tab."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Sistem reka bentuk ini datang daripada tika Lolly Work, jadi ia hanya boleh digunakan dalam semua tab.",
+  "Finding your location…": "Mencari lokasi anda…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Ini lokasi anda dengan ketepatan kira-kira 100 m. Lokasi disimpan dalam tetapan, jadi pautan dan salinan yang disimpan turut mengandunginya.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Lokasi dimatikan untuk tapak ini. Benarkannya dalam tetapan pelayar atau peranti, kemudian cuba lagi.",
+  "Your location could not be found. Try again, or type a place.": "Lokasi anda tidak ditemui. Cuba lagi, atau taip nama tempat.",
+  "Show settings": "Tunjukkan tetapan",
+  "Larger view": "Paparan lebih besar",
+  "My location": "Lokasi saya",
+  "Pan left": "Alih ke kiri",
+  "Pan right": "Alih ke kanan",
+  "Pan up": "Alih ke atas",
+  "Pan down": "Alih ke bawah"
 }

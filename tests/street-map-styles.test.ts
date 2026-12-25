@@ -92,8 +92,8 @@ function cfgOf(rt: { getHydratedString(s: string): unknown }): Record<string, an
   return JSON.parse(decodeURIComponent(String(rt.getHydratedString('{{_cfg}}'))));
 }
 
-test('version bumped to 0.7.0 with progressive disclosure hints', { skip: SKIP }, () => {
-  assert.equal(tool.manifest.version, '0.7.0');
+test('version bumped to 0.8.0 with progressive disclosure hints', { skip: SKIP }, () => {
+  assert.equal(tool.manifest.version, '0.8.0');
   const render = tool.manifest.render as {
     sectionIcons?: Record<string, string>;
     denseSections?: string[];
@@ -296,4 +296,14 @@ test('no forbidden vernacular characters in street-map sources', { skip: SKIP },
       assert.equal(re.test(content), false, `${name} contains forbidden ${label}`);
     }
   }
+});
+
+test('every setting sits in a named section, the place first', { skip: SKIP }, () => {
+  const inputs = tool.manifest.inputs as Array<{ id: string; section?: string }>;
+  assert.deepEqual(inputs.filter((i) => !i.section).map((i) => i.id), []);
+  const sections = [...new Set(inputs.map((i) => i.section))];
+  assert.deepEqual(sections, ['Place', 'Map style', 'Frame & title', 'Roads & water', 'Buildings, parks & railways', 'Route']);
+  // A section is one run of inputs: a name that came back later would be drawn twice.
+  assert.equal(inputs.filter((i, n) => i.section !== inputs[n - 1]?.section).length, sections.length);
+  assert.equal(inputs[0]?.id, 'city');
 });

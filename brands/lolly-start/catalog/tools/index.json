@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-25T21:06:01.591Z",
+  "generatedAt": "2026-12-25T22:23:10.199Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -703,7 +703,7 @@
       "id": "street-map",
       "name": "Street Map",
       "description": "Clean vector maps of any city, from a few streets to a whole region. Viewed areas stay saved for offline use.",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "status": "official",
       "category": "designer",
       "tags": [

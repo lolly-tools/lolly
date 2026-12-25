@@ -54,6 +54,7 @@ import type { openDocumentOps } from './open-document.ts';
 import type { OpenProgress } from '../../components/open-progress.ts';
 import type { setupOps } from './setup.ts';
 import type { stageKitOps } from './stage-kit.ts';
+import type { MobileSheetHandle } from '../../lib/mobile-sheet.ts';
 import type { StageKit } from '../../lib/stage-kit.ts';
 
 export interface ToolViewCtx {
@@ -331,6 +332,10 @@ export interface ToolViewCtx {
   studioError: Error | null;
   /** The stage kit, once something asked for it (./stage-kit.ts); null until then. */
   stageKitHandle: StageKit | null;
+  /** The phone's controls sheet; null where the controls are a sidebar. */
+  controlsSheet: MobileSheetHandle | null;
+  /** Draw a tool's view buttons again (./stage-kit.ts); null until they are offered. */
+  refreshViewControls: (() => void) | null;
   paginateSource: string | undefined;
   tableEditOpts: TableEditOpts | null;
   rafId: number;

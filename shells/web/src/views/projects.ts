@@ -50,13 +50,14 @@ import { livePalette } from '../lib/live-palette.ts';
 import { MULTI_EDIT_MIN, MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import {
   actionTile, assetPicture, sessionTile, imageTile, FOLDER_ICON, MENU_ICON,
-  isBatchSlot, BATCH_SLOT_PREFIX, fmtBytes,
+  isBatchSlot, BATCH_SLOT_PREFIX, fmtBytes, installTileErrorFallback,
   type MemberPreview, type FolderTileOpts,
 } from '../folder-tiles.ts';
 import type { PickerHost } from './picker.ts';   // type-only (erased); the value is lazy-imported in openAddPicker
 import { wireTileSelect } from '../lib/tile-select.ts';
 import { menuItemHtml } from '../lib/context-menu.ts';
 import { wireProjectContextMenu } from './projects-context-menu.ts';
+import { buildMultiEditHash, makeVariantsForMultiEdit, selectEditableSlots } from './projects-variants.ts';
 import { loadProjectFavourites, saveProjectFavourites } from '../lib/project-favourites.ts';
 import { bulkBarHtml as buildBulkBar, syncBulkBar as syncSharedBulkBar, wireEscapeClearsSelection } from '../lib/bulk-bar.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
@@ -897,13 +898,7 @@ export async function mountProjects(
 
   /** The selected slots IFF the whole selection is 2–8 single-tool sessions; else null. */
   function editableSelection(): string[] | null {
-    if (selected.size < MULTI_EDIT_MIN || selected.size > MULTI_EDIT_MAX) return null;
-    const slots: string[] = [];
-    for (const [ref, kind] of selected) {
-      if (kind !== 'session' || isBatchSlot(ref)) return null;
-      slots.push(ref);
-    }
-    return slots;
+    return selectEditableSlots(selected, MULTI_EDIT_MIN, MULTI_EDIT_MAX, isBatchSlot);
   }
 
   /** Open the selected sessions in the multi-edit view (#/multi?s=slot,slot…). Carries
@@ -911,9 +906,7 @@ export async function mountProjects(
    *  back here. */
   function editSelection(): void {
     const slots = editableSelection();
-    if (!slots) return;
-    const from = folderId && folderId !== UNCAT ? `&from=${encodeURIComponent(folderId)}` : '';
-    window.location.hash = `#/multi?s=${slots.map(encodeURIComponent).join(',')}${from}`;
+    if (slots) window.location.hash = buildMultiEditHash(slots, folderId, UNCAT);
   }
 
   /** The selected SESSION + IMAGE refs (any count), or null if the selection has
@@ -970,7 +963,7 @@ export async function mountProjects(
 
   function wire(): void {
     const root = viewEl.querySelector<HTMLElement>('.projects');
-    if (!root) return;
+    if (!root) return; installTileErrorFallback(root);
 
     root.addEventListener('click', async (e) => {
       const t = e.target as HTMLElement;
@@ -1386,6 +1379,7 @@ export async function mountProjects(
       menuItem('open', OPEN_ICON, t('Open')),
       menuItem('rename-session', EDIT_ICON, t('Rename')),
       menuItem('duplicate-session', DUPLICATE_ICON, t('Duplicate')),
+      canShare ? menuItem('make-variants', EDIT_ICON, t('Make variants')) : '',
       canShare && tpl.canTemplate(entryBySlot().get(ref)?.toolId ?? '') ? menuItem('save-session-template', TEMPLATE_ICON, t('Save as a template…')) : '',
       fav(),
       menuItem('move', MOVE_ICON, t('Move to…')),
@@ -1438,6 +1432,7 @@ export async function mountProjects(
     return `<p class="folder-menu-head">${t('{n} selected', { n: selected.size })}</p>`
       + `<div class="folder-menu-list" role="menu" aria-label="${escape(t('Selection actions'))}">${[
         menuItem('render', RENDER_ICON, t('Render selection'), { render: true }),
+        ...(editableSelection() ? [menuItem('edit', EDIT_ICON, t('Edit together'))] : []),
         ...(sheetableSelection() ? [menuItem('sheet', SHEET_ICON, t('Edit as sheet'))] : []),
         ...([...selected.values()].includes('session') ? [menuItem('duplicate', DUPLICATE_ICON, t('Duplicate'))] : []),
         ...(templatableSelection().length ? [menuItem('save-templates', TEMPLATE_ICON, t('Save as a template…'))] : []),
@@ -1492,6 +1487,7 @@ export async function mountProjects(
     else if (act === 'share-with-rules') { armReturn(); await shareProjectSession(host, sessionSource(ref), true, announce); }
     else if (act === 'rename-session') startRenameSession(tileEl, ref);
     else if (act === 'duplicate-session') duplicateSession(ref);
+    else if (act === 'make-variants') { void makeVariantsForMultiEdit(ref, { duplicateSession: duplicateSessionCore, folderId, uncatId: UNCAT }).then((url) => { if (url && mounted) window.location.hash = url; }); }
     else if (act === 'save-session-template') await tpl.saveSessions([sessionSource(ref)], { ask: true });
     else if (act === 'move' || act === 'move-image') {
       const kind = act === 'move' ? 'session' : 'image';

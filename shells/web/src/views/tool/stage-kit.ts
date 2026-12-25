@@ -13,6 +13,9 @@
 import { t } from '../../i18n.ts';
 import { holdUntilGone } from '../../lib/markup-leave.ts';
 import { mountStageKit, type StageKit } from '../../lib/stage-kit.ts';
+import { isPhoneLayout, onLayoutChange } from '../../lib/layout-posture.ts';
+import type { CanvasCommitEl } from '../../lib/canvas-commit.ts';
+import { showViewControls, type ViewVerbs } from '../../lib/view-controls.ts';
 import { bindOp, type ToolViewCtx } from './context.ts';
 
 /** The mounted kit, made now if this is the first request. Null where no stage chrome is drawn. */
@@ -29,6 +32,25 @@ export function stageKit(tview: ToolViewCtx): StageKit | null {
     tview.stageKitHandle = null;
   });
   return kit;
+}
+
+/** Let the tool in this view ask for zoom, pan and location buttons (lib/view-controls.ts). */
+export function offerViewControls(tview: ToolViewCtx): void {
+  let latest: ViewVerbs | null = null;
+  const sheet = {
+    folded: () => tview.controlsSheet?.state() === 'peek',
+    fold: (folded: boolean) => tview.controlsSheet?.setState(folded ? 'peek' : 'half'),
+  };
+  const draw = (): boolean => {
+    const kit = latest && stageKit(tview);
+    if (!kit || !latest) return false;
+    showViewControls(kit, latest, { sheet: tview.controlsSheet && isPhoneLayout() ? sheet : null });
+    return true;
+  };
+  (tview.contentEl as CanvasCommitEl).__lollyViewControls = (verbs) => { latest = verbs; return draw(); };
+  // Only the phone layout has a panel to fold, and the grip can fold it too.
+  tview.refreshViewControls = () => { draw(); };
+  tview.mountLifecycle.add('view controls', onLayoutChange(() => { draw(); }));
 }
 
 export function stageKitOps(tview: ToolViewCtx) {

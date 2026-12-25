@@ -11912,5 +11912,16 @@
   "your additional options": "dina fler alternativ",
   "Only in this tab": "Bara i den här fliken",
   "Use {name} in this tab": "Använd {name} i den här fliken",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Det här designsystemet kommer från en Lolly Work-instans och kan därför bara användas i alla flikar."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Det här designsystemet kommer från en Lolly Work-instans och kan därför bara användas i alla flikar.",
+  "Finding your location…": "Hittar din plats…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Det här är din plats med en noggrannhet på ungefär 100 m. Den sparas i inställningarna, så länkar och sparade kopior innehåller den.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Plats är avstängt för den här webbplatsen. Tillåt det i webbläsarens eller enhetens inställningar och försök igen.",
+  "Your location could not be found. Try again, or type a place.": "Din plats kunde inte hittas. Försök igen eller skriv en plats.",
+  "Show settings": "Visa inställningar",
+  "Larger view": "Större vy",
+  "My location": "Min plats",
+  "Pan left": "Flytta åt vänster",
+  "Pan right": "Flytta åt höger",
+  "Pan up": "Flytta uppåt",
+  "Pan down": "Flytta nedåt"
 }

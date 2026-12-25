@@ -11867,5 +11867,16 @@
   "your additional options": "tùy chọn bổ sung của bạn",
   "Only in this tab": "Chỉ trong thẻ này",
   "Use {name} in this tab": "Dùng {name} trong thẻ này",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Hệ thống thiết kế này đến từ một phiên bản Lolly Work nên chỉ có thể dùng trong mọi thẻ."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Hệ thống thiết kế này đến từ một phiên bản Lolly Work nên chỉ có thể dùng trong mọi thẻ.",
+  "Finding your location…": "Đang tìm vị trí của bạn…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Đây là vị trí của bạn, chính xác trong khoảng 100 m. Vị trí được giữ trong phần cài đặt nên liên kết và bản đã lưu cũng chứa nó.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Vị trí đang tắt cho trang này. Hãy cho phép trong cài đặt trình duyệt hoặc thiết bị rồi thử lại.",
+  "Your location could not be found. Try again, or type a place.": "Không tìm thấy vị trí của bạn. Hãy thử lại hoặc nhập một địa điểm.",
+  "Show settings": "Hiện cài đặt",
+  "Larger view": "Xem lớn hơn",
+  "My location": "Vị trí của tôi",
+  "Pan left": "Di chuyển sang trái",
+  "Pan right": "Di chuyển sang phải",
+  "Pan up": "Di chuyển lên",
+  "Pan down": "Di chuyển xuống"
 }

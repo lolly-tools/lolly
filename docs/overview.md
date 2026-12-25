@@ -90,7 +90,7 @@ These decisions are settled. Every other decision in the codebase depends on the
 
 A tool is a manifest (`tool.json`), a template (`template.html`) and optional `hooks.js`. **The manifest declares the inputs**. Inputs are never inferred from the template's Handlebars tokens. Most tools are a manifest and a template alone, so non-developers can author them.
 
-![Street Map's control stack: a city field, a theme select, weight sliders and colour triggers, every one drawn from a manifest line](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3Damsterdam&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&dark=1&filename=ov2-street-map-controls)
+![Street Map's sidebar: the Place section open on its city field and saved view, with five more sections folded below, every one drawn from the manifest](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3Damsterdam&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&dark=1&filename=ov2-street-map-controls)
 
 Tools that compute values, such as QR encoding or chart shaping, add hooks: named lifecycle functions the runtime calls with the capability bridge injected. Hooks are a portability contract, not a security sandbox. They run within a time budget. Tools whose hooks are proven free of page globals carry `isolate: true` and run in a Worker. [Tool hooks](/info/tool-hooks.html) has the lifecycle and budgets. The [Threat Model](/info/threat-model.html) says what the in-page executor does and does not contain.
 

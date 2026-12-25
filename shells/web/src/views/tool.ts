@@ -206,6 +206,8 @@ async function mountToolInto(
   tview.openDocument = openDocumentOps(tview);
   tview.stageKit = stageKitOps(tview);
   tview.stageKitHandle = null;
+  tview.controlsSheet = null;
+  tview.refreshViewControls = null;
   tview.viewEl = viewEl;
   tview.host = host;
   tview.toolId = toolId;

@@ -53,7 +53,7 @@ test('a locked value reaches the runtime once it exists, so canvas, session and 
 test('the other sidebar hosts pass a tool id too: bulk editing and the embed child editor', () => {
   const multi = readFileSync(resolve(DIR, '..', 'multi-edit.ts'), 'utf8');
   assert.match(multi, /notifyToolInputMount\(members\[0\]\.tool\.manifest\.id\)/, 'bulk editing announces its mount');
-  assert.match(multi, /syncInputs\(m\.panelEl, model, m\.panelModel, rt, host, \(\) => \{ m\.dirty = true; \}, m\.tool\.manifest\.id\)/, 'each card syncs with its own tool id');
+  assert.match(multi, /syncInputs\(m\.panelEl, model, m\.panelModel, rt, host, \(\) => \{ m\.dirty = true;[^}]*\}, m\.tool\.manifest\.id\)/, 'each card syncs with its own tool id');
   assert.match(multi, /syncInputs\(sharedPanel,[^;]*,\s*sharedToolId\)/, 'the shared panel syncs with the one shared tool id');
   const inputs = readFileSync(resolve(DIR, '..', 'tool-inputs.ts'), 'utf8');
   assert.match(inputs, /syncInputs\(inputsEl, model, prevModel, child, host, \(\) => \{\}, child\.manifest\.id\)/, 'the embed child editor syncs with the child tool id');

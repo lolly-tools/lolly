@@ -28,6 +28,7 @@ import type { PickerHost } from '../picker.ts';
 import { mountTextThumbs } from '../../lib/text-thumbs.ts';
 import { isTextKind } from '../../lib/text-kinds.ts';
 import { mountPdfThumbs } from '../../lib/pdf-thumbs.ts';
+import { mountSvgzThumbs } from '../../lib/svgz-thumbs.ts';
 import { mountEmojiSpecimens } from '../../lib/emoji-specimen.ts';
 import { groupPalette, paletteInDisplayOrder, splitPalette, type PaletteRamp } from '../../lib/swatches.ts';
 import { prefersReducedMotion } from '../../lib/a11y-prefs.ts';
@@ -275,6 +276,7 @@ export function render(cat: CatCtx): void {
   cat.remote?.mountThumbs?.();
   mountMotionThumbs(cat);
   mountPdfThumbGrid(cat);
+  mountSvgzThumbGrid(cat);
   observeFontTiles(cat.viewEl, id => cat.assetById.get(id));
   autoShowMore(cat);
   mountEmojiSpecimenGrid(cat);
@@ -341,6 +343,14 @@ export function mountPdfThumbGrid(cat: CatCtx): void {
   const body = viewEl.querySelector<HTMLElement>('.catalog-body');
   cat.pdfThumbs = body
     ? mountPdfThumbs(body, (id) => cat.assetById.get(id), () => cat.mounted)
+    : null;
+}
+export function mountSvgzThumbGrid(cat: CatCtx): void {
+  const { viewEl } = cat;
+  cat.svgzThumbs?.destroy();
+  const body = viewEl.querySelector<HTMLElement>('.catalog-body');
+  cat.svgzThumbs = body
+    ? mountSvgzThumbs(body, (id) => cat.assetById.get(id), () => cat.mounted)
     : null;
 }
 // The emoji sibling (plans/252): fill each set's tile with five glyphs drawn from
@@ -411,6 +421,7 @@ export function renderBody(cat: CatCtx): void {
   cat.remote?.mountThumbs?.();
   mountMotionThumbs(cat);
   mountPdfThumbGrid(cat);
+  mountSvgzThumbGrid(cat);
   mountEmojiSpecimenGrid(cat);
   mountDropzone(cat);
   fillStorageChip(cat);
@@ -627,6 +638,7 @@ export function afterTilesAdded(cat: CatCtx): void {
   cat.remote?.mountThumbs?.();
   mountMotionThumbs(cat);
   mountPdfThumbGrid(cat);
+  mountSvgzThumbGrid(cat);
   mountEmojiSpecimenGrid(cat);
   cat.tileSelect?.syncRoving();
 }
@@ -684,6 +696,7 @@ export function sectionsOps(cat: CatCtx) {
     mountMotionThumbs: bindOp(cat, mountMotionThumbs),
     mountTextThumbGrid: bindOp(cat, mountTextThumbGrid),
     mountPdfThumbGrid: bindOp(cat, mountPdfThumbGrid),
+    mountSvgzThumbGrid: bindOp(cat, mountSvgzThumbGrid),
     mountEmojiSpecimenGrid: bindOp(cat, mountEmojiSpecimenGrid),
     mountDropzone: bindOp(cat, mountDropzone),
     disposeDropzone: bindOp(cat, disposeDropzone),

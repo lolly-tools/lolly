@@ -808,11 +808,15 @@
     }, { passive: false });
     svg.addEventListener('dblclick', function (e) {
       e.preventDefault(); e.stopPropagation();
+      if (map.press && map.press.touch) return; /* counted as two taps below */
       var p = at(e); zoomAt(map, e.shiftKey ? 0.5 : 2, p[0], p[1]);
     });
     svg.addEventListener('pointerdown', function (e) {
       if (e.button || fingers.size > 1) return;
       e.stopPropagation();
+      cancelAnimationFrame(map.glide);
+      if (!fingers.size) map.dragged = false;
+      map.press = fingers.size ? null : { x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse' };
       if (!fingers.size) map.hold = map.el; /* the svg is replaced by a redraw, its parent is not */
       fingers.set(e.pointerId, at(e));
       try { map.hold.setPointerCapture(e.pointerId); } catch (err) { /* the pointer has already gone */ }
@@ -822,9 +826,24 @@
     /* The canvas can be shown at another size at any time, and entering it is the moment
        the buttons are about to be used. */
     map.root.addEventListener('pointerenter', function () { fitHelp(map); });
+    /* A click opens the setting behind the map. A drag is not a click, and a finger is
+       here to explore: opening a text field would bring the keyboard up over the map. */
+    map.el.addEventListener('click', function (e) {
+      if (map.dragged || (map.press && map.press.touch)) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    map.el.addEventListener('pointerup', function (e) {
+      var last = map.tap, now = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+      map.tap = map.press && map.press.touch && !map.dragged ? now : null;
+      if (!map.tap || !last || now.at - last.at > 320 || Math.hypot(now.x - last.x, now.y - last.y) > 40) return;
+      var p = at(e);
+      map.tap = null;
+      zoomAt(map, 2, p[0], p[1]);
+    });
     map.el.addEventListener('pointermove', function (e) {
       if (!fingers.has(e.pointerId)) return;
       e.preventDefault(); e.stopPropagation();
+      if (!map.press || Math.hypot(e.clientX - map.press.x, e.clientY - map.press.y) > 6) map.dragged = true;
+      else if (!map.dragged && fingers.size === 1) return; /* a tap is never quite still */
       var before = Array.from(fingers.values()), old = middle(before);
       fingers.set(e.pointerId, at(e));
       var after = Array.from(fingers.values()), now = middle(after);
@@ -839,14 +858,45 @@
   function middle(p) { return p.length > 1 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[0]; }
   function spread(p) { return Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); }
 
+  /** Move or zoom in a short glide, so the eye can follow. Another press or a finger
+   *  takes over from where the glide has got to. */
+  function glide(map, k, dx, dy) {
+    cancelAnimationFrame(map.glide);
+    var from = map.view, W = map.frame.W, H = map.frame.H, t0 = 0;
+    k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, k));
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { at(1); return; }
+    function at(p) {
+      var zoom = from.k * Math.pow(k / from.k, p), r = zoom / from.k;
+      setView(map, { k: zoom, x: W / 2 - (W / 2 - from.x) * r - dx * W * p, y: H / 2 - (H / 2 - from.y) * r - dy * H * p });
+    }
+    map.glide = requestAnimationFrame(function step(now) {
+      t0 = t0 || now;
+      var p = Math.min(1, (now - t0) / 200);
+      if (!map.alive()) return;
+      at(1 - (1 - p) * (1 - p));
+      if (p < 1) map.glide = requestAnimationFrame(step);
+    });
+  }
+
+  function reset(map) { cancelAnimationFrame(map.glide); setView(map, { k: 1, x: 0, y: 0 }); }
+
+  /** The app draws the buttons beside the canvas, full size on a phone. Where it cannot,
+   *  the ones in the template do the job. */
   function wireButtons(map) {
+    var canvas = map.root.closest('[data-lolly-canvas]'), offer = canvas && canvas.__lollyViewControls;
+    map.root.classList.toggle('sm-shell-controls', !!offer && offer({
+      zoom: function (factor) { if (map.svg) glide(map, map.view.k * factor, 0, 0); },
+      pan: function (x, y) { if (map.svg) glide(map, map.view.k, x, y); },
+      reset: function () { if (map.svg) reset(map); },
+      goTo: function (lat, lon) { commit(map, 'city', lat + ', ' + lon); },
+    }));
     function on(id, run) {
       var button = map.root.querySelector(id);
       if (button) button.onclick = function (e) { e.preventDefault(); if (map.svg) run(); };
     }
-    on('#sm-zi', function () { zoomAt(map, 1.5, map.frame.W / 2, map.frame.H / 2); });
-    on('#sm-zo', function () { zoomAt(map, 1 / 1.5, map.frame.W / 2, map.frame.H / 2); });
-    on('#sm-zr', function () { setView(map, { k: 1, x: 0, y: 0 }); });
+    on('#sm-zi', function () { glide(map, map.view.k * 1.5, 0, 0); });
+    on('#sm-zo', function () { glide(map, map.view.k / 1.5, 0, 0); });
+    on('#sm-zr', function () { reset(map); });
   }
 
   /** The view that frames the whole route. */

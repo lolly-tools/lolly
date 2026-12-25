@@ -11867,5 +11867,16 @@
   "your additional options": "追加オプション",
   "Only in this tab": "このタブのみ",
   "Use {name} in this tab": "このタブで {name} を使う",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "このデザインシステムは Lolly Work インスタンスのものなので、すべてのタブでのみ使用できます。"
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "このデザインシステムは Lolly Work インスタンスのものなので、すべてのタブでのみ使用できます。",
+  "Finding your location…": "現在地を調べています…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "約100 m以内の現在地です。設定に保存されるため、リンクや保存したコピーにも含まれます。",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "このサイトでは位置情報がオフになっています。ブラウザーまたはデバイスの設定で許可してから、もう一度お試しください。",
+  "Your location could not be found. Try again, or type a place.": "現在地が見つかりませんでした。もう一度試すか、地名を入力してください。",
+  "Show settings": "設定を表示",
+  "Larger view": "大きく表示",
+  "My location": "現在地",
+  "Pan left": "左へ移動",
+  "Pan right": "右へ移動",
+  "Pan up": "上へ移動",
+  "Pan down": "下へ移動"
 }

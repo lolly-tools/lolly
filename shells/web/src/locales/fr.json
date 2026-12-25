@@ -11957,5 +11957,16 @@
   "your additional options": "tes options supplémentaires",
   "Only in this tab": "Uniquement dans cet onglet",
   "Use {name} in this tab": "Utiliser {name} dans cet onglet",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Ce design system provient d’une instance Lolly Work : il ne peut être utilisé que dans tous les onglets."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Ce design system provient d’une instance Lolly Work : il ne peut être utilisé que dans tous les onglets.",
+  "Finding your location…": "Recherche de votre position…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Voici votre position, à environ 100 m près. Elle est conservée dans les réglages : les liens et les copies enregistrées la contiennent donc.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "La localisation est désactivée pour ce site. Autorisez-la dans les réglages du navigateur ou de l’appareil, puis réessayez.",
+  "Your location could not be found. Try again, or type a place.": "Votre position est introuvable. Réessayez ou saisissez un lieu.",
+  "Show settings": "Afficher les réglages",
+  "Larger view": "Vue agrandie",
+  "My location": "Ma position",
+  "Pan left": "Déplacer vers la gauche",
+  "Pan right": "Déplacer vers la droite",
+  "Pan up": "Déplacer vers le haut",
+  "Pan down": "Déplacer vers le bas"
 }
