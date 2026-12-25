@@ -11912,5 +11912,16 @@
   "your additional options": "আপনার অতিরিক্ত বিকল্প",
   "Only in this tab": "শুধু এই ট্যাবে",
   "Use {name} in this tab": "এই ট্যাবে {name} ব্যবহার করুন",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "এই ডিজাইন সিস্টেমটি একটি Lolly Work ইনস্ট্যান্স থেকে আসে, তাই এটি শুধু সব ট্যাবে একসঙ্গে ব্যবহার করা যায়।"
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "এই ডিজাইন সিস্টেমটি একটি Lolly Work ইনস্ট্যান্স থেকে আসে, তাই এটি শুধু সব ট্যাবে একসঙ্গে ব্যবহার করা যায়।",
+  "Finding your location…": "আপনার অবস্থান খোঁজা হচ্ছে…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "এটি আপনার অবস্থান, প্রায় ১০০ মিটারের মধ্যে। এটি সেটিংসে রাখা হয়, তাই লিঙ্ক ও সংরক্ষিত কপিতে এটি থাকে।",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "এই সাইটের জন্য অবস্থান বন্ধ আছে। ব্রাউজার বা ডিভাইসের সেটিংসে অনুমতি দিন, তারপর আবার চেষ্টা করুন।",
+  "Your location could not be found. Try again, or type a place.": "আপনার অবস্থান পাওয়া যায়নি। আবার চেষ্টা করুন, অথবা একটি জায়গার নাম লিখুন।",
+  "Show settings": "সেটিংস দেখান",
+  "Larger view": "বড় দৃশ্য",
+  "My location": "আমার অবস্থান",
+  "Pan left": "বামে সরান",
+  "Pan right": "ডানে সরান",
+  "Pan up": "উপরে সরান",
+  "Pan down": "নিচে সরান"
 }

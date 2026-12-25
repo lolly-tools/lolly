@@ -11912,5 +11912,16 @@
   "your additional options": "je extra opties",
   "Only in this tab": "Alleen in dit tabblad",
   "Use {name} in this tab": "{name} gebruiken in dit tabblad",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Dit designsysteem komt van een Lolly Work-instantie en kan daarom alleen in alle tabbladen worden gebruikt."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Dit designsysteem komt van een Lolly Work-instantie en kan daarom alleen in alle tabbladen worden gebruikt.",
+  "Finding your location…": "Je locatie wordt gezocht…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Dit is je locatie, tot op ongeveer 100 m. Die blijft in de instellingen staan, dus links en opgeslagen kopieën bevatten hem ook.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Locatie staat uit voor deze site. Sta het toe in de instellingen van je browser of apparaat en probeer het opnieuw.",
+  "Your location could not be found. Try again, or type a place.": "Je locatie is niet gevonden. Probeer het opnieuw of typ een plaats.",
+  "Show settings": "Instellingen tonen",
+  "Larger view": "Grotere weergave",
+  "My location": "Mijn locatie",
+  "Pan left": "Naar links schuiven",
+  "Pan right": "Naar rechts schuiven",
+  "Pan up": "Omhoog schuiven",
+  "Pan down": "Omlaag schuiven"
 }

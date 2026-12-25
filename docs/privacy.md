@@ -110,6 +110,7 @@ Most requests bring tools, fonts or models to your device. Send actions transmit
 ::: details A tool that needs live data
 - <!--i:globe--> **Meeting Planner's city lookup.** It asks `geocoding-api.open-meteo.com` to turn each city name (the host city and every team member's city) into coordinates and a time zone, with no account, no key and no identifier beyond the request itself. The Host city input explains this, and each answer is saved on the device so a city is looked up once. It runs only while the tool is open. If blocked, the lookup fails and nothing else is affected.
 - <!--i:mappin--> **Street Map's map data.** Twelve cities ship with the tool, and the city search runs on your device. For any other city, for a wider view, or when you turn on buildings, parks or railways, the tool downloads the map squares in view from [OpenFreeMap](https://openfreemap.org) (`tiles.openfreemap.org`), with no account and no key. That service sees which map squares you ask for, so roughly where you are looking, and your IP address. It does not get the city name you typed, your route or anything else in the design. The City input explains this, and each square is saved on the device. Opening someone's link or design can start the same download. If blocked, the twelve cities still draw and the tool says that the rest could not be downloaded.
+- <!--i:mappin--> **Street Map's My location button.** Nothing reads your location until you press it, and your browser asks you first. The position is rounded to three decimals of a degree, about 100 m, before it reaches the tool. The tool keeps the rounded position in its City input, so it is part of saved work and of links you share. The map squares around that point then come from OpenFreeMap, as for any other place. To remove the position, type another city.
 :::
 
 ::: details Files you send
@@ -408,7 +409,7 @@ The date at the top changes whenever this document does. A change that alters wh
 
 **24 December 2026:** the web, desktop and mobile apps now send usage counts to a connected Lolly Work workspace whose operator has not turned them off. Before this date the apps sent none. The notice on the first screen is shown once more with the new wording, and **Settings → Workspace** shows what is counted and whether your name is included. Without a workspace, nothing changes: Lolly sends no usage reports to anyone.
 
-**26 December 2026:** added Street Map's downloads. The tool now draws any city, using map squares from OpenFreeMap (`tiles.openfreemap.org`), a new host. Each square is kept on your device after the first download.
+**26 December 2026:** added Street Map's downloads. The tool now draws any city, using map squares from OpenFreeMap (`tiles.openfreemap.org`), a new host. Each square is kept on your device after the first download. The same day it gained a My location button, which reads your location only when you press it and keeps a position rounded to about 100 m.
 
 <!--i:eti-mail-->
 ## Who is responsible, and how to reach us

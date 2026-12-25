@@ -57,6 +57,7 @@ import { stopSlotPreview } from '../tool-inputs.ts';
 import { armViewEnter } from '../../view-enter.ts';
 import type { PanelEl } from './shared.ts';
 import { bindOp, type ToolViewCtx } from './context.ts';
+import { offerViewControls } from './stage-kit.ts';
 import { isIframeMode } from '../../lib/iframe-mode.ts';
 import { isPhoneLayout, isSplitLayout, phoneLayoutQuery } from '../../lib/layout-posture.ts';
 import { mountSplitView } from '../../lib/split-panes.ts';
@@ -620,6 +621,7 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
   // every innerHTML paint. (The legacy global-sidebar-poke path stays as their
   // fallback for offscreen export, where no canvas is mounted.)
   attachCanvasCommit(contentEl, runtime);
+  offerViewControls(tview);
   // Inject the brand's semantic colour slots (--brand-primary, --brand-surface,
   // …) from the active tokens onto the canvas root, so templates can consume
   // `var(--brand-primary, <fallback>)`. Like the token-sourced swatches above
@@ -1141,8 +1143,10 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
       onChange: (snap) => {
         // A paged or web-page surface scrolls under the sheet's edge, so it follows every snap.
         if (snap === 'peek' || tview.pagedDoc) setTimeout(tview.stageLayout.fitCanvas, 360);
+        if (snap) tview.refreshViewControls?.();
       },
     });
+    tview.controlsSheet = sheet;
     // A warning under an input the sheet is not showing gets one chip on the sheet's edge.
     mountSheetNoticeChip({ layout, sidebar: sidebarEl, sheet });
   }

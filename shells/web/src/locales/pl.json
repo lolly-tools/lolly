@@ -12002,5 +12002,16 @@
   "your additional options": "twoje dodatkowe opcje",
   "Only in this tab": "Tylko w tej karcie",
   "Use {name} in this tab": "Użyj {name} w tej karcie",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Ten system projektowy pochodzi z instancji Lolly Work, więc można go używać tylko we wszystkich kartach."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Ten system projektowy pochodzi z instancji Lolly Work, więc można go używać tylko we wszystkich kartach.",
+  "Finding your location…": "Ustalanie Twojej lokalizacji…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "To Twoja lokalizacja z dokładnością do około 100 m. Jest przechowywana w ustawieniach, więc zawierają ją linki i zapisane kopie.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Lokalizacja jest wyłączona dla tej witryny. Zezwól na nią w ustawieniach przeglądarki lub urządzenia i spróbuj ponownie.",
+  "Your location could not be found. Try again, or type a place.": "Nie udało się znaleźć Twojej lokalizacji. Spróbuj ponownie lub wpisz miejsce.",
+  "Show settings": "Pokaż ustawienia",
+  "Larger view": "Większy widok",
+  "My location": "Moja lokalizacja",
+  "Pan left": "Przesuń w lewo",
+  "Pan right": "Przesuń w prawo",
+  "Pan up": "Przesuń w górę",
+  "Pan down": "Przesuń w dół"
 }

@@ -361,7 +361,7 @@
    }
   },
   "street-map": {
-   "version": "0.7.0",
+   "version": "0.8.0",
    "light": {
     "templateId": "city-poster",
     "file": "/catalog/previews/covers/street-map.light.svg"

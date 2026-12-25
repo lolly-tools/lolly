@@ -129,3 +129,41 @@ test('Street Map finds a city as it is typed, and saves the framing', { skip, ti
     await credit(page, /^© OpenStreetMap contributors$/);
   } finally { await context.close(); await closeBrowser(); }
 });
+
+test('on a phone the map is explored with full size buttons and a finger, and no keyboard opens', { skip, timeout: 180_000 }, async () => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const context = await browser.newContext({
+    serviceWorkers: 'block', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+    geolocation: { latitude: 41.890213, longitude: 12.492231 }, permissions: ['geolocation'],
+  });
+  try {
+    await mapService(context);
+    const page = await context.newPage(); page.setDefaultTimeout(30_000);
+    await page.goto(`${origin}/#/tool/street-map?city=Paris`);
+    await credit(page, /^© OpenStreetMap contributors$/);
+    const button = (id: string) => page.locator(`[data-kit-action="${id}"]`);
+    const view = (start: string) => page.waitForFunction((text) => String((document.getElementById('tool-canvas') as CanvasCommitEl).__lollyModel!().find(input => input.id === 'view')!.value).startsWith(text), start);
+    for (const id of ['view-panel', 'view-zoom-out', 'view-zoom-in', 'view-locate', 'view-reset']) {
+      const box = (await button(id).boundingBox())!;
+      assert.ok(box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x + box.width <= 390, `${id} is on screen and big enough: ${JSON.stringify(box)}`);
+    }
+    await button('view-zoom-in').tap(); await view('1.6,-270.00,-270.00');
+    await button('view-right').tap(); await view('1.6,-495.00,-270.00');
+    await button('view-reset').tap(); await view('1,0.00,0.00');
+
+    const canvas = page.locator('#tool-canvas'), before = (await canvas.boundingBox())!.width;
+    await button('view-panel').tap();
+    await page.waitForFunction((width) => document.getElementById('tool-canvas')!.getBoundingClientRect().width > width * 1.2, before);
+
+    const map = (await page.locator('.sm-map-wrap').boundingBox())!, x = map.x + map.width / 2, y = map.y + map.height / 2;
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(500);
+    assert.ok(!(await page.evaluate(() => document.activeElement?.matches('input, textarea'))), 'a tap on the map does not open the City field');
+    await page.touchscreen.tap(x, y); await page.touchscreen.tap(x, y);
+    await page.waitForFunction(() => String((document.getElementById('tool-canvas') as CanvasCommitEl).__lollyModel!().find(input => input.id === 'view')!.value).startsWith('2,'));
+
+    await button('view-locate').tap();
+    await page.locator('.stage-kit-status').filter({ hasText: 'to within about 100 m' }).waitFor();
+    assert.equal(await value(page, 'city'), '41.89, 12.492', 'the place is kept rounded');
+  } finally { await context.close(); await closeBrowser(); }
+});

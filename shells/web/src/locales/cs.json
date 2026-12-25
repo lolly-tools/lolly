@@ -12002,5 +12002,16 @@
   "your additional options": "tvé další možnosti",
   "Only in this tab": "Jen na této kartě",
   "Use {name} in this tab": "Použít {name} na této kartě",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Tento designový systém pochází z instance Lolly Work, takže ho lze použít jen na všech kartách."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Tento designový systém pochází z instance Lolly Work, takže ho lze použít jen na všech kartách.",
+  "Finding your location…": "Zjišťuje se vaše poloha…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Toto je vaše poloha s přesností asi na 100 m. Uchovává se v nastavení, takže ji obsahují odkazy i uložené kopie.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Poloha je pro tento web vypnutá. Povolte ji v nastavení prohlížeče nebo zařízení a zkuste to znovu.",
+  "Your location could not be found. Try again, or type a place.": "Vaši polohu se nepodařilo najít. Zkuste to znovu nebo napište místo.",
+  "Show settings": "Zobrazit nastavení",
+  "Larger view": "Větší zobrazení",
+  "My location": "Moje poloha",
+  "Pan left": "Posunout doleva",
+  "Pan right": "Posunout doprava",
+  "Pan up": "Posunout nahoru",
+  "Pan down": "Posunout dolů"
 }
