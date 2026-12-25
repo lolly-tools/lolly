@@ -735,7 +735,7 @@ export function dropChooserChoices(s: Sniff, ctx: ChooserContext): DialogChoice[
     choices.push({ id: 'design-media', label: t('Edit in Design'), primary: choices.length === 0 });
   }
   if ((single && (s.media || s.textDoc) && !s.pdf && !s.pptx) || (!single && allIngestable)) {
-    choices.push({ id: 'library', label: t('Add to your library'), primary: choices.length === 0 });
+    choices.push({ id: 'library', label: t('Add to your asset library'), primary: choices.length === 0 });
   }
   // Several decks of one kind go to Rebrand together, one project each, read one after
   // another under one job. The library keeps the lead, as it does for one deck.
@@ -747,7 +747,7 @@ export function dropChooserChoices(s: Sniff, ctx: ChooserContext): DialogChoice[
   // document (the verify view reads its AI-writing signals), to unknown formats - and
   // as the last resort when no other route landed.
   if (s.media || s.c2pa || unknown || s.textDoc || choices.length === 0) {
-    choices.push({ id: 'verify', label: t('Check Content Credentials') });
+    choices.push({ id: 'verify', label: t('Inspect & verify') });
   }
   return choices;
 }

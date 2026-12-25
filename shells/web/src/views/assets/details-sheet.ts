@@ -68,6 +68,7 @@ import { audioCardArt, wireAudioViz } from './details-shared.ts';
 import { bindOp, type DetailsCtx } from './details-context.ts';
 import { startAssetCardDrag } from '../../lib/card-drag-motion.ts';
 import { mountAssetPreviewStatus } from '../../lib/asset-preview-status.ts';
+import { createHeicPreviewResolver, isHeicRef } from '../../lib/heic-preview.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { mountAssetFileList } from '../../components/asset-file-list.ts';
 
@@ -598,7 +599,14 @@ export function buildSheet(dt: DetailsCtx): void {
       startAssetCardDrag(event, artwork, ref.id, [], ref);
     });
   }
-  dt.previewStatusDispose = mountAssetPreviewStatus(dlg.querySelector<HTMLElement>('.cat-details-preview')!, Number(ref.meta?.bytes ?? ref.meta?.size ?? 0));
+  const heicPreview = ref.type === 'raster' && isHeicRef(ref) && !ownsPreview && !specialPreview && !ref.meta?._placeholder
+    ? createHeicPreviewResolver(ref.url, { maxEdge: 4096, quality: 0.92 })
+    : null;
+  dt.previewStatusDispose = mountAssetPreviewStatus(
+    dlg.querySelector<HTMLElement>('.cat-details-preview')!,
+    Number(ref.meta?.bytes ?? ref.meta?.size ?? 0),
+    heicPreview ? { recover: () => heicPreview.recover(), onDispose: () => heicPreview.dispose() } : undefined,
+  );
   cat.detailsDialog = dlg; dlg.dataset.viewerProvider = String(ref.meta?.provider ?? '');
   cat.detailsModal = modal;
   if (emojiPackMeta(ref)) {
