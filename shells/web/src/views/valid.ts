@@ -106,7 +106,7 @@ import { docReadNotesHtml } from './valid-notes.ts';
 // The illumination strip + the completeness receipt (pure models; the strip
 // renders through this view's existing reviewed sinks).
 import { wireLampScroll } from './trust-lamps.ts';
-import { findingsFor, findingsHtml } from './valid-findings.ts';
+import { applyDeepScanSlot, findingsFor, findingsHtml, hasAnyAiSignal } from './valid-findings.ts';
 import { verifyReceiptModel, receiptCounts, type ReceiptInput } from './valid-receipt.ts';
 import { aiDetectAvailable } from '../lib/ai-detect.ts';
 import { rewordAvailable } from '../lib/reworder.ts';
@@ -2147,19 +2147,9 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
         toggle.dataset.scoreCount = String(count);
         if (toggle.getAttribute('aria-expanded') !== 'true') toggle.textContent = t('Show all {n} checks', { n: count });
       }
-    } else {
-      const slotId = /ai|trustmark|seal/i.test(pip.label) ? 'ai' : 'hidden';
-      const resultRoot = deepscanEl.closest<HTMLElement>('.valid-result');
-      const slot = resultRoot?.querySelector<HTMLElement>(`.vf-slot[data-finding="${slotId}"]`);
-      if (slot) {
-        slot.classList.remove('is-quiet', 'is-good', 'is-warn', 'is-bad');
-        slot.classList.add(pip.status === 'fail' ? 'is-bad' : pip.status === 'warn' ? 'is-warn' : 'is-good');
-        const wordEl = slot.querySelector('.vf-slot-word strong');
-        if (wordEl && pip.label) wordEl.textContent = pip.label;
-      } else {
-        deepscanEl.insertAdjacentHTML('beforebegin',
-          `<ul class="valid-score valid-deepscan-pips" aria-label="${escape(t('Verification checks at a glance'))}">${pipHtml}</ul>`);
-      }
+    } else if (!applyDeepScanSlot(deepscanEl, pip)) {
+      deepscanEl.insertAdjacentHTML('beforebegin',
+        `<ul class="valid-score valid-deepscan-pips" aria-label="${escape(t('Verification checks at a glance'))}">${pipHtml}</ul>`);
     }
     // Mirror into the collapsed row's MINI scorecard (multi-file cards only - 
     // single-file reports have no summary), so a hit shows in the summary without
@@ -2732,8 +2722,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
         const cardTone = noCredentialSignal(report, watermark, mine) ? 'good' : stateTone(report);
         card.className = `valid-item is-${cardTone}`;
         card.dataset.batchTone = cardTone;
-        const hasAiSignal = Boolean(report.aiGenerated || meta?.ai || meta?.producer?.signature === 'ai-download' || (textSignals?.band && textSignals.band !== 'none'));
-        card.dataset.batchAi = hasAiSignal ? '1' : '0';
+        card.dataset.batchAi = hasAnyAiSignal(report, meta, textSignals) ? '1' : '0';
         card.dataset.batchCredential = report.found ? '1' : '0';
         card.innerHTML = `<summary class="valid-item-summary">${summaryInner(file.name, report, meta, watermark, seal, mine)}</summary>` +
           `<div class="valid-item-body">${renderReportBody(file.name, report, meta, makePreview(file, report, snippet), i, watermark, mine, seal, notesFor(report, i), textSignals, ocrReady)}</div>`;
@@ -2755,7 +2744,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
       paintBatchOverview();
       applyBatchFilter();
       if (report?.state !== 'valid') allValid = false;
-      if (report?.aiGenerated || meta?.ai || meta?.producer?.signature === 'ai-download' || (textSignals?.band && textSignals.band !== 'none')) anyAi = true;
+      if (hasAnyAiSignal(report, meta, textSignals)) anyAi = true;
       if (report?.madeWithLolly) anyLolly = true;
     }
     // One summary verdict, mirroring the single-file rule: AI in the batch → the
