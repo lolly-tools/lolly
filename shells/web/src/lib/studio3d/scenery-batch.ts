@@ -4,6 +4,14 @@ const { sin, cos } = Math;
 const tau = 2 * Math.PI;
 export const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
+export function sceneryRandom(seed: number) {
+  let state = seed;
+  return () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
 // Batch small details as coloured triangles. No object, texture or draw call
 // per leaf or building. The fixed loop counts bound the work at every seed.
 export class Batch {

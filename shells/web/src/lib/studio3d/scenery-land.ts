@@ -3,9 +3,15 @@ import * as THREE from 'three';
 import type { StudioSceneV1 } from '../../../../../packages/core/src/studio3d-v1.ts';
 
 import { groundCover, terrainMaterial } from './scenery-surface.ts';
-import { Batch, v } from './scenery-batch.ts';
+import { Batch, sceneryRandom, v } from './scenery-batch.ts';
 import { brisbane, brisbaneHeight, facade } from './scenery-brisbane.ts';
 import { noosa, noosaHeight } from './scenery-noosa.ts';
+import { coastHeight, coastProps } from './scenery-coast.ts';
+import { isHighland, isCoast, isBrisbane, isHarbour, isOldTown } from './scenery-views.ts';
+import { highlands, conifers } from './scenery-highlands.ts';
+import { inland, inlandHeight, isInland } from './scenery-inland.ts';
+import { harbour, harbourHeight, wheel } from './scenery-waterfront.ts';
+import { oldTown, oldTownHeight } from './scenery-old-town.ts';
 import { foliage } from './scenery-foliage.ts';
 type Settings = NonNullable<StudioSceneV1['scenery']>;
 const { sin, cos, abs, exp, max, PI } = Math;
@@ -17,17 +23,17 @@ const smooth = (x: number) => {
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 export function buildLand(scene: THREE.Scene, settings: Settings) {
   const { landscape: kind, seed, relief } = settings;
+  const town = isOldTown(kind);
+  const rural = isInland(kind);
+  const shore = isCoast(kind);
   const beach = kind === 'beach',
     ocean = kind === 'ocean',
     jungle = kind === 'jungle',
-    city = kind === 'city',
+    city = isBrisbane(kind) || isHarbour(kind),
     coastal = kind === 'noosa' || kind === 'river' || kind === 'everglades',
     road = kind === 'road';
-  let state = seed;
-  function random() {
-    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
-    return state / 4294967296;
-  }
+  const random = sceneryRandom(seed);
+  if (kind === 'swell') return () => -10;
   const table = Float32Array.from({ length: 65536 }, random);
   function noise(x: number, y: number) {
     const i = Math.floor(x),
@@ -45,15 +51,19 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       noise(x * 0.6, d * 0.6) * 0.06
     );
   }
+  const alpine = isHighland(kind) ? highlands(settings, noise) : undefined;
   const bend = (d: number) => sin(d * 0.14) * 2.95 + sin(d * 0.062) * 3.6 + 2;
   const river = (d: number) => sin(0.12 * d) * 3.2 + sin(d * 0.32) * 0.6;
   const coast = (d: number) => 1 + sin(d * 0.17) * 2.8 + d * 0.13;
   const paving = (d: number) => 1.2 + 0.032 * d + 0.48 * sin(d * 0.18);
   function height(x: number, d: number) {
+    if (alpine) return alpine(x, d);
     const range = Math.hypot(x, d),
       r = ridge(x, d),
       mountains = smooth((range - 26) / 62);
     const peaks = relief * mountains * (4 + r * r * 36);
+    if (rural) return inlandHeight(kind, x, d, r, peaks, relief);
+    if (shore) return coastHeight(kind, x, d, r, relief);
     if (ocean || beach) {
       const island = (cx: number, cd: number, w: number) =>
         exp(-((x - cx) ** 2 + (d - cd) ** 2) / (w * w));
@@ -67,6 +77,8 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
           1.8
       );
     }
+    if (town) return oldTownHeight(kind === 'nuremberg', x, d, r);
+    if (isHarbour(kind)) return harbourHeight(kind === 'hong-kong', x, d, r, relief);
     if (city) return brisbaneHeight(x, d, r, peaks);
     if (coastal) return noosaHeight(kind, x, d, r, relief);
     if (jungle) {
@@ -96,10 +108,10 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
     lights = new Batch(),
     buildings = new Batch();
   // Denser near the lens, with the same mesh at preview and export sizes.
-  const N = beach || ocean || kind === 'noosa' ? 266 : city ? 154 : 214,
+  const N = alpine ? 356 : shore || beach || ocean || kind === 'noosa' ? 266 : city ? 154 : 214,
     coord = (i: number) => {
       const p = (2 * i) / N - 1;
-      return p * 25 + p ** 3 * 145;
+      return alpine ? p * 78 + p ** 3 * 71 : p * 25 + p ** 3 * 145;
     };
   for (let j = 0; j <= N; j++)
     for (let i = 0; i <= N; i++) {
@@ -109,7 +121,13 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       const high = smooth((Math.hypot(x, d) - 40) / 35);
       let paint = 0x467345,
         brightness = 0.67 + 0.54 * noise(x * 0.7, d * 0.7);
-      if (city) paint = h > 4 ? 0x405a55 : h < 0.42 ? 0x776854 : 0x667b46;
+      if (town) paint = 0x6c7946;
+      else if (rural)
+        paint = kind === 'stuart' ? 0xd86127 : kind === 'andalusia' ? 0xc59748 : 0x608439;
+      else if (shore) paint = h < 0.8 ? 0xffdaa5 : kind === 'algarve' ? 0xc56d31 : 0x556e31;
+      else if (kind === 'glacier') paint = h + 0.26 * d < 7.34 ? 0x549fbb : 0xd6ecfa;
+      else if (alpine) paint = h > 12 && kind !== 'cradle' ? 0xefefef : h > 7 ? 0x6c665f : 0x819845;
+      else if (city) paint = h > 4 ? 0x405a55 : h < 0.42 ? 0x776854 : 0x667b46;
       else if (coastal) paint = kind === 'everglades' ? 0x594731 : h < 0.67 ? 0xf5dcb0 : 0x536537;
       else if (high > 0.5 || ocean) paint = h > 17 ? 0x777d86 : 0x325c62;
       else if (beach) paint = h < 0.105 ? 0xbfa26f : h < 1.12 ? 0xffdc9d : 0x55753b;
@@ -202,7 +220,12 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       );
     }
   }
-  for (let i = 0; i < (coastal || city ? 0 : jungle ? 1550 : road ? 940 : 580); i++) {
+  for (
+    let i = 0;
+    i <
+    (town || rural || shore || alpine || coastal || city ? 0 : jungle ? 1550 : road ? 940 : 580);
+    i++
+  ) {
     const d = random() * 68 - 10,
       x = (random() - 0.5) * 84,
       y = height(x, d),
@@ -315,7 +338,11 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       }
     }
   }
-  if (!city && !coastal && !ocean) {
+  if (alpine && kind !== 'glacier') conifers(plants, height, random, kind === 'swiss');
+  if (shore) coastProps(kind, plants, trees, height, random, palm);
+  if (rural) inland(kind, plants, trees, height, random);
+  if (town) oldTown(settings, plants, lights, trees, random);
+  if (!town && !rural && !shore && !alpine && !city && !coastal && !ocean) {
     // Fine blades on the near banks, coarser scrub where they recede.
     for (let i = 0; i < 3000; i++) {
       const d = random() * 35 - 10;
@@ -347,15 +374,30 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       }
     }
   }
-  if (city) brisbane(settings, plants, buildings, lights, trees, height, random);
+  if (isHarbour(kind)) harbour(settings, plants, buildings, lights, trees, random);
+  if (kind === 'southbank') {
+    wheel(plants, lights, settings.light === 'blue', -5.92, -12.3, 4.3);
+    plants.box(-12.65, -0.39, -12.4, 10.65, 1.01, 3.3, 0x978672);
+    plants.box(-12.65, 0.57, -12.4, 10.82, 0.16, 3.4, 0x99a666);
+    for (let j = 0; j < 98; j++) {
+      const x = -2.18 - random() * 18,
+        z = -9.5 - random() * 1.16;
+      trees.add(x, 0.61, z, 1.35, random() * 1.16 + 0.72, j % 6 ? 0x5d8932 : 0xe1448f);
+      if (j % 4 === 0) plants.box(x, 0.71, -9.04, 0.029, 0.45, 0.034, 0xe2d4b6);
+    }
+    plants.box(-12.65, 1.13, -9.01, 10.82, 0.046, 0.037, 0xd9c7bd);
+  }
+  if (isBrisbane(kind)) brisbane(settings, plants, buildings, lights, trees, height, random);
   if (coastal) noosa(settings, plants, trees, height, random);
 
+  const masonry = town || (rural && kind !== 'stuart');
+  const sealed = road || kind === 'stuart';
   const mat = new THREE.MeshLambertMaterial({
     vertexColors: true,
     side: THREE.DoubleSide,
   });
   // Local detail remains pinned to the surface through a camera move.
-  mat.customProgramCacheKey = () => (road ? 'asphalt' : 'plants');
+  mat.customProgramCacheKey = () => (sealed ? kind : masonry ? 'masonry' : 'plants');
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader =
       'varying vec3 ground;\n' +
@@ -377,13 +419,24 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       float bark=1.-smoothstep(.016,.12,texel);
       float ring=sin(ground.y*73.+sin(ground.x*12.)*1.6+ground.z*4.);
       diffuseColor.rgb*=1.+bark*.125*ring*(1.-abs(normalize(cross(dFdx(ground),dFdy(ground))).y));
+      ${
+        masonry
+          ? `
+      vec2 block=vec2(ground.x+ground.z,ground.y)*vec2(3.2,7.);
+      block.x+=mod(floor(block.y),2.)*.5;
+      float joint=smoothstep(.34,.5,max(abs(fract(block.x)-.5),abs(fract(block.y)-.5)));
+      float age=fract(sin(dot(floor(block),vec2(.173,19.33)))*152.91);
+      diffuseColor.rgb*=1.+(.21*(age-.5)-.2*joint)*(1.-smoothstep(.041,.24,texel));
+      `
+          : ''
+      }
       float leaf=step(diffuseColor.r*1.06,diffuseColor.g);
       diffuseColor.rgb*=1.+leaf*.39;
       ${
-        road
+        sealed
           ? `
       float asphalt=1.-step(.135,diffuseColor.r);
-      float lane=abs(ground.x-(-sin(ground.z*.14)*2.95-sin(ground.z*.062)*3.6+2.));
+      float lane=abs(ground.x-${road ? '(-sin(ground.z*.14)*2.95-sin(ground.z*.062)*3.6+2.)' : '0.'});
       float track=cos((lane-1.26)*6.5)*.5+.5;
       diffuseColor.rgb*=1.+asphalt*(track*.18+.048*sin(lane*31.)*bark+(.5-dust)*bark*.48);
       `
@@ -397,8 +450,8 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
   if (natural && !plants.indices.length) mat.dispose();
   surfaces.push(trees.mesh());
   if (plants.indices.length) surfaces.push(plants.mesh(mat));
-  if (city) {
-    surfaces.push(buildings.mesh(facade(settings.light)));
+  if (city) surfaces.push(buildings.mesh(facade(settings.light)));
+  if (city || town) {
     if (lights.indices.length)
       surfaces.push(lights.mesh(new THREE.MeshBasicMaterial({ vertexColors: true })));
   }

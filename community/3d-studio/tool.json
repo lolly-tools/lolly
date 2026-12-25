@@ -1,7 +1,7 @@
 {
   "id": "3d-studio",
   "name": "3D Studio",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "engineVersion": ">=1.359.0",
   "status": "official",
   "singleInstance": true,
@@ -246,49 +246,196 @@
       "default": "beach",
       "options": [
         {
-          "value": "city",
-          "label": "Brisbane River",
-          "glyph": "M2 15H22M2 14L6 7L12 13L18 7L22 14M6 19V7M18 19V7M2 21Q5 19 8 21T14 21T20 21"
-        },
-        {
-          "value": "noosa",
-          "label": "Noosa Heads",
-          "glyph": "M2 14Q7 12 12 14Q17 16 22 14M2 18Q8 16 13 18T22 18M9 13L14 9L18 8L22 4M4 8A2 2 0 1 0 8 8A2 2 0 1 0 4 8"
-        },
-        {
-          "value": "river",
-          "label": "Noosa River",
-          "glyph": "M4 15H20L17 19H7ZM12 3V13H4ZM15 6V13H20ZM3 22H21"
-        },
-        {
-          "value": "everglades",
-          "label": "Noosa Everglades",
-          "glyph": "M7 15V8M5 11C1 10 3 5 5 5C6 1 11 3 10 7Q13 12 7 11M17 15V6M14 11L17 3L21 11ZM2 15H22M4 18H11M14 18H19M7 21H17"
-        },
-        {
           "value": "beach",
           "label": "Island beach",
-          "glyph": "M2 20Q10 15 22 20M12 17Q15 11 11 6M5 10Q6 4 11 6Q16 1 20 7Q15 5 11 6Q17 6 18 12M11 6Q10 2 6 3"
+          "glyph": "M2 20Q10 15 22 20M12 17Q15 11 11 6M5 10Q6 4 11 6Q16 1 20 7Q15 5 11 6Q17 6 18 12M11 6Q10 2 6 3",
+          "group": "Ocean"
         },
         {
           "value": "ocean",
           "label": "Open ocean",
-          "glyph": "M2 10Q5 12 8 10T14 10T22 10M2 15Q5 17 8 15T14 15T22 15M2 20Q5 22 8 20T14 20T22 20M8 7A4 4 0 0 1 16 7"
+          "glyph": "M2 10Q5 12 8 10T14 10T22 10M2 15Q5 17 8 15T14 15T22 15M2 20Q5 22 8 20T14 20T22 20M8 7A4 4 0 0 1 16 7",
+          "group": "Ocean"
+        },
+        {
+          "value": "swell",
+          "label": "Rough sea",
+          "glyph": "M1 15Q5 14 8 9Q14 1 21 8Q11 7 16 14Q18 17 23 14M1 20Q4 22 8 20T15 20T23 20",
+          "group": "Ocean"
+        },
+        {
+          "value": "reef",
+          "label": "Coral canyon",
+          "glyph": "M2 4Q5 6 8 4T14 4T22 4M3 14Q10 6 17 14Q10 22 3 14L2 11V17ZM17 14L22 10V18ZM11 9L8 7",
+          "group": "Ocean"
+        },
+        {
+          "value": "abyss",
+          "label": "Deep sea",
+          "glyph": "M4 12A8 9 0 0 1 20 12ZM6 12Q9 14 6 17T6 22M12 12Q15 14 12 17T12 22M18 12Q21 14 18 17T18 22",
+          "group": "Ocean"
+        },
+        {
+          "value": "swiss",
+          "label": "Swiss Alps",
+          "glyph": "M1 20L9 4L13 12L17 6L23 20ZM6 10L10 12L12 10M4 20L10 16L15 20",
+          "group": "Alps"
+        },
+        {
+          "value": "glacier",
+          "label": "Glacier crest",
+          "glyph": "M2 6L7 3L12 7L17 4L22 6V15L15 21L9 19L2 21ZM7 4L9 19M12 7L15 21M17 4L18 13",
+          "group": "Alps"
+        },
+        {
+          "value": "austria",
+          "label": "Austrian lake",
+          "glyph": "M2 17Q12 10 22 17M3 21Q11 15 20 20M2 11L7 6L10 10L15 4L22 11",
+          "group": "Alps"
+        },
+        {
+          "value": "noosa",
+          "label": "Noosa Heads",
+          "glyph": "M2 14Q7 12 12 14Q17 16 22 14M2 18Q8 16 13 18T22 18M9 13L14 9L18 8L22 4M4 8A2 2 0 1 0 8 8A2 2 0 1 0 4 8",
+          "group": "Noosa"
+        },
+        {
+          "value": "main-beach",
+          "label": "Main Beach",
+          "glyph": "M2 20Q10 15 22 20M12 17Q15 11 11 6M5 10Q6 4 11 6Q16 1 20 7Q15 5 11 6Q17 6 18 12M11 6Q10 2 6 3",
+          "group": "Noosa"
+        },
+        {
+          "value": "sunshine",
+          "label": "Sunshine Beach",
+          "glyph": "M1 15Q5 14 8 9Q14 1 21 8Q11 7 16 14Q18 17 23 14M1 20Q4 22 8 20T15 20T23 20",
+          "group": "Noosa"
+        },
+        {
+          "value": "river",
+          "label": "Noosa River",
+          "glyph": "M4 15H20L17 19H7ZM12 3V13H4ZM15 6V13H20ZM3 22H21",
+          "group": "Noosa"
+        },
+        {
+          "value": "everglades",
+          "label": "Noosa Everglades",
+          "glyph": "M7 15V8M5 11C1 10 3 5 5 5C6 1 11 3 10 7Q13 12 7 11M17 15V6M14 11L17 3L21 11ZM2 15H22M4 18H11M14 18H19M7 21H17",
+          "group": "Noosa"
+        },
+        {
+          "value": "city",
+          "label": "Brisbane River",
+          "glyph": "M2 15H22M2 14L6 7L12 13L18 7L22 14M6 19V7M18 19V7M2 21Q5 19 8 21T14 21T20 21",
+          "group": "Brisbane"
+        },
+        {
+          "value": "southbank",
+          "label": "South Bank",
+          "glyph": "M3 10A9 9 0 1 1 21 10A9 9 0 1 1 3 10M6 22L12 10L18 22M12 1V10M3 10H21M6 4L12 10L18 4",
+          "group": "Brisbane"
+        },
+        {
+          "value": "riverside",
+          "label": "Riverside",
+          "glyph": "M2 21H22M4 21V8H10V21M10 21V4H16V21M16 21V11H21V21M13 4V1M7 12V14M13 8V10M13 14V16",
+          "group": "Brisbane"
+        },
+        {
+          "value": "paddington",
+          "label": "Paddington",
+          "glyph": "M2 21H22M4 21V10L9 5L14 10V21M16 21V8L19 1L22 8V21M7 21V15H11V21M19 9V11",
+          "group": "Brisbane"
+        },
+        {
+          "value": "red-hill",
+          "label": "Red Hill",
+          "glyph": "M2 21H22M4 21V10L9 5L14 10V21M16 21V8L19 1L22 8V21M7 21V15H11V21M19 9V11",
+          "group": "Brisbane"
+        },
+        {
+          "value": "stuart",
+          "label": "Stuart Highway",
+          "glyph": "M2 21L9 5H15L22 21M12 8V10M12 14V19",
+          "group": "Northern Territory"
+        },
+        {
+          "value": "mindil",
+          "label": "Mindil Beach",
+          "glyph": "M2 15H22M5 15A7 7 0 0 1 19 15M12 2V5M2 6L5 9M19 9L22 6M4 18H20M8 21H16",
+          "group": "Northern Territory"
+        },
+        {
+          "value": "nightcliff",
+          "label": "Nightcliff",
+          "glyph": "M1 10H21V13H1M4 13V19M13 13V19M20 13V18M1 7H19M3 7V10M9 7V10M15 7V10M1 20Q5 22 9 20T17 20T23 20",
+          "group": "Northern Territory"
+        },
+        {
+          "value": "cradle",
+          "label": "Cradle Mountain",
+          "glyph": "M1 20L9 4L13 12L17 6L23 20ZM6 10L10 12L12 10M4 20L10 16L15 20",
+          "group": "Tasmania"
+        },
+        {
+          "value": "hong-kong",
+          "label": "Hong Kong",
+          "glyph": "M2 21H22M4 21V8H10V21M10 21V4H16V21M16 21V11H21V21M13 4V1M7 12V14M13 8V10M13 14V16",
+          "group": "Asia"
+        },
+        {
+          "value": "guangzhou",
+          "label": "Guangzhou",
+          "glyph": "M2 21H22M4 21V8H10V21M10 21V4H16V21M16 21V11H21V21M13 4V1M7 12V14M13 8V10M13 14V16",
+          "group": "Asia"
+        },
+        {
+          "value": "london",
+          "label": "London",
+          "glyph": "M2 8H22M2 17C2 9 11 9 11 17M13 17C13 9 22 9 22 17M1 20Q5 22 9 20T17 20T23 20M4 4V8M20 4V8",
+          "group": "Europe"
+        },
+        {
+          "value": "prague",
+          "label": "Prague",
+          "glyph": "M2 21H22M4 21V10L9 5L14 10V21M16 21V8L19 1L22 8V21M7 21V15H11V21M19 9V11",
+          "group": "Europe"
+        },
+        {
+          "value": "nuremberg",
+          "label": "Nuremberg",
+          "glyph": "M2 21H22M4 21V10L9 5L14 10V21M16 21V8L19 1L22 8V21M7 21V15H11V21M19 9V11",
+          "group": "Europe"
+        },
+        {
+          "value": "algarve",
+          "label": "Algarve",
+          "glyph": "M2 14Q7 12 12 14Q17 16 22 14M2 18Q8 16 13 18T22 18M9 13L14 9L18 8L22 4M4 8A2 2 0 1 0 8 8A2 2 0 1 0 4 8",
+          "group": "Europe"
+        },
+        {
+          "value": "andalusia",
+          "label": "Andalusia",
+          "glyph": "M2 17Q12 10 22 17M3 21Q11 15 20 20M2 11L7 6L10 10L15 4L22 11",
+          "group": "Europe"
         },
         {
           "value": "jungle",
           "label": "Rainforest river",
-          "glyph": "M4 20L17 7M6 18C-2 5 15 4 21 3C21 10 19 23 6 18M10 14V9M13 11H17"
+          "glyph": "M4 20L17 7M6 18C-2 5 15 4 21 3C21 10 19 23 6 18M10 14V9M13 11H17",
+          "group": "Inland"
         },
         {
           "value": "road",
           "label": "Mountain road",
-          "glyph": "M2 21L9 5H15L22 21M12 8V10M12 14V19"
+          "glyph": "M2 21L9 5H15L22 21M12 8V10M12 14V19",
+          "group": "Inland"
         },
         {
           "value": "country",
           "label": "Countryside",
-          "glyph": "M2 17Q12 10 22 17M3 21Q11 15 20 20M2 11L7 6L10 10L15 4L22 11"
+          "glyph": "M2 17Q12 10 22 17M3 21Q11 15 20 20M2 11L7 6L10 10L15 4L22 11",
+          "group": "Inland"
         }
       ],
       "showIf": {
