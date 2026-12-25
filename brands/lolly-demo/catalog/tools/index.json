@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-24T15:05:18.189Z",
+  "generatedAt": "2026-12-25T15:33:12.244Z",
   "tools": [
     {
       "id": "3d",
@@ -6231,7 +6231,7 @@
       "id": "flythrough",
       "name": "Flythrough",
       "description": "Fly a 3D camera through a screenshot. The picture lifts into layers at real depth; a timeline of poses animates the move. Export as video.",
-      "version": "0.2.7",
+      "version": "0.3.0",
       "status": "official",
       "category": "designer",
       "tags": [
