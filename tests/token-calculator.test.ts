@@ -51,7 +51,10 @@ test('zero-token batch amortization keeps Lolly tokens flat above asset #1', () 
   assert.equal(hundred.baseline.totalTokens, one.baseline.totalTokens * 100);
   assert.ok(one.tokensSaved < 0, 'single card with uncached setup should honestly show negative savings');
   assert.ok(twentyFive.tokensSaved > 0, 'batch of 25 social cards should amortize setup cleanly');
-  assert.equal(one.breakEvenAsset, 7);
+  // 14,751 setup + 502 call tokens versus 1,965 per generated card.
+  assert.equal(one.breakEvenAsset, 8);
+  assert.ok(run(7).tokensSaved < 0);
+  assert.ok(run(8).tokensSaved > 0);
 });
 
 test('retry turns, pricing presets, and prompt-cache billing compute exact costs', () => {
@@ -107,6 +110,9 @@ test('calculator defaults stay pinned to measured benchmarks/mcp-tokens.json val
   const tasksById = new Map(bench.tasks.map((t: { id: string; baseline: { tokens: number }; lolly: { tokens: number } }) => [t.id, t]));
 
   assert.equal(BENCHMARK_SETUP.fullToolsList, bench.mcpToolsList.fullPayload.tokens);
+  const html = readFileSync(path.join(ROOT, 'docs/site/token-calculator.html'), 'utf8');
+  assert.ok(html.includes(`estimated ${BENCHMARK_SETUP.fullToolsList.toLocaleString('en-US')} tokens`));
+  assert.ok(html.includes(`name="lollySetupTokens" min="0" step="100" value="${ASSET_PROFILES.social.lollySetupTokens}"`));
   assert.equal(BENCHMARK_SETUP.skillCore, skillsByPath.get('skills/lolly/SKILL.md'));
   assert.equal(BENCHMARK_SETUP.cardSkill, skillsByPath.get('skills/tools/card/SKILL.md'));
   assert.equal(BENCHMARK_SETUP.chartSkill, skillsByPath.get('skills/tools/chart/SKILL.md'));
@@ -177,7 +183,7 @@ test('mountTokenCalculator updates DOM outputs across presets without rounding 9
 
   const out = (k: string) => doc.querySelector(`[data-out="${k}"]`)!.textContent;
   assert.equal(out('amortExtraTotal'), '0');
-  assert.equal(out('breakEven'), 'Asset #7');
+  assert.equal(out('breakEven'), 'Asset #8');
 
   const pptx = doc.querySelector<HTMLInputElement>('[name="assetType"][value="pptx"]')!;
   pptx.checked = true;

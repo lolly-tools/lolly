@@ -18,7 +18,7 @@
           Compare raw LLM code generation (repeated SVG or OOXML per asset plus retries) against a typed Lolly MCP or Batch workflow where assets above #1 add zero model tokens.
         </p>
       </div>
-      <span class="ltc-badge">Defaults: benchmarks/mcp-tokens.json (lolly-regex-v1)</span>
+      <span class="ltc-badge">Estimated with lolly-regex-v1</span>
     </header>
 
     <div class="ltc-layout">
@@ -29,7 +29,7 @@
           <div class="ltc-group">
             <div class="ltc-label">
               <span>Asset type</span>
-              <span class="ltc-hint">Measured repo presets</span>
+              <span class="ltc-hint">Estimates from sample files</span>
             </div>
             <div class="ltc-chips" role="radiogroup" aria-label="Asset type">
               <label class="ltc-chip">
@@ -94,7 +94,7 @@
             <div class="ltc-grid-2">
               <label class="ltc-field">
                 <strong>Setup tokens (SKILL + schema)</strong>
-                <input type="number" name="lollySetupTokens" min="0" step="100" value="12784">
+                <input type="number" name="lollySetupTokens" min="0" step="100" value="14751">
               </label>
               <label class="ltc-field">
                 <strong>Asset #1 call output</strong>
@@ -112,7 +112,7 @@
             <input type="hidden" name="lollyExtraAssetInput" value="0">
             <label class="ltc-toggle">
               <input type="checkbox" name="includeFullToolsList">
-              <span>Include full un-scoped MCP <code>tools/list</code> (30 tools, 76,054 tokens)</span>
+              <span>Include full un-scoped MCP <code>tools/list</code> (30 tools, estimated 82,210 tokens)</span>
             </label>
             <label class="ltc-toggle">
               <input type="checkbox" name="usePromptCache" checked>

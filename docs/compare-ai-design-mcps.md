@@ -24,6 +24,22 @@ Lolly can reuse a layout with approved inputs across languages and sizes. For a 
 
 Use the [production calculator](/info/#savings) to compare your own assumptions. Count the initial setup, retries and rejected files on both sides. A competing workflow that already batches without a model call can have the same marginal token cost.
 
+## How many tokens does a design take?
+
+For 50 campaign cards, the sample SVG markup takes 26,296 tokens. A single Lolly call plus the 50 CSV rows takes 1,655. The difference depends on what the agent already knows. Loading a large tool catalogue for one small job can cost more than writing the markup.
+
+| Sample output | Raw markup | Lolly input |
+| --- | ---: | ---: |
+| 12 slides | 20,126 tokens of slide and theme XML | 715 tokens for a composition using an existing master |
+| 50 campaign cards | 26,296 tokens of SVG | 1,655 tokens for a card call and CSV |
+| One four-series chart | 2,496 tokens of SVG | 137 tokens for a chart call |
+
+**Count setup separately.** With the same encoding, the JSON for three discovery and rendering tools takes 4,937 tokens. The full 30-tool response takes 54,601. Clients can filter, defer or cache schemas. Check what your client actually sends.
+
+These are text counts for [fixed samples](https://github.com/lolly-tools/lolly/tree/42eed5ec0fc1c02be94713da76ecabfe9d04cc52/benchmarks/fixtures) using `o200k_base` with `gpt-tokenizer` 4.1.2. The totals exclude instructions, skills, retries and review. No model generated or graded the files in this test. A script that already reuses a layout can avoid repeated markup too.
+
+To reproduce the table, use the [exact counting command](https://github.com/lolly-tools/lolly/blob/main/benchmarks/mcp-tokens.md#tokenizer-method) and inspect `tasks` and `mcpToolsList` in the JSON. The default repository report uses a faster approximation.
+
 ## Questions
 
 ### Is Lolly Tools free for commercial and automated MCP use?
@@ -40,4 +56,4 @@ It depends on the renderer and settings. A browser-free `lolly_render` call with
 
 ## Sources
 
-Checked 25 December 2026 against the [CoDesign 0.9.0 README](https://cdn.jsdelivr.net/npm/@imgly/codesign-mcp@0.9.0/README.md) and [preview licence](https://cdn.jsdelivr.net/npm/@imgly/codesign-mcp@0.9.0/LICENSE.md). Confirm production terms with IMG.LY before deploying. The comparison describes documented capabilities. It does not measure relative output quality, token usage or network traffic.
+Checked 25 December 2026 against the [CoDesign 0.9.0 README](https://cdn.jsdelivr.net/npm/@imgly/codesign-mcp@0.9.0/README.md) and [preview licence](https://cdn.jsdelivr.net/npm/@imgly/codesign-mcp@0.9.0/LICENSE.md). Confirm production terms with IMG.LY before deploying. The feature comparison uses published documentation. The sample counts do not compare the two products’ output quality, billed usage or network traffic.
