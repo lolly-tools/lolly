@@ -50,7 +50,7 @@ test('bake mutates in place on WebKit only, and restore puts every byte back', (
 
   const restore = bakeWebKitBoxShadows(root, SAFARI_UA);
   assert.equal(root.style.boxShadow, 'none', 'the offset shadow left box-shadow');
-  assert.ok(root.style.filter.includes('drop-shadow(4px 8px 12px'), `filter carries it: ${root.style.filter}`);
+  assert.ok(/drop-shadow\((?:rgb\(1, 2, 3\) )?4px 8px 12px/.test(root.style.filter), `filter carries it: ${root.style.filter}`);
   restore();
   assert.ok(root.style.boxShadow.includes('4px 8px 12px'), 'restored');
   assert.equal(root.style.filter, '', 'the filter went back to empty');

@@ -450,6 +450,7 @@ test('token actions keep mixed values, one transaction and the open property acr
     property.value = 'opacity'; fire(property, 'change');
     assert.match(slot.textContent!, /Mixed values/);
     const custom = slot.querySelector<HTMLButtonElement>('[data-token-custom]')!;
+    unfold(custom);
     custom.focus(); click(custom);
     for (let attempt = 0; custom.isConnected && attempt < 100; attempt++) await new Promise(resolve => setTimeout(resolve, 5));
     assert.equal(custom.isConnected, false, 'the settled action repaints its token controls');
@@ -489,6 +490,16 @@ test('an abandoned token lookup cannot edit a new Design selection', async () =>
     assert.equal(h.boxes().find(box => box.id === 't1')!.w, 400);
   } finally { h.handle.destroy(); }
 });
+/**
+ * Opens every section around a control, as a person must before the keyboard can reach it.
+ * A section is opened by its own header, so the column remembers it across a rebuild.
+ */
+const unfold = (el: HTMLElement): void => {
+  for (let at: HTMLElement | null = el; at; at = at.parentElement) {
+    if (at.localName === 'details') (at as HTMLDetailsElement).open = true;
+    if (at.hidden && at.dataset.rows) click(at.previousElementSibling!);
+  }
+};
 const row = (h: Harness, sel: string): HTMLElement => h.el.querySelector<HTMLElement>(sel)!;
 /** The number cell that writes `field` - components/num-field.ts keys them by it. */
 const num = (h: Harness, field: string): HTMLInputElement => h.el.querySelector<HTMLInputElement>(`input[data-nf="f:${field}"]`)!;
@@ -763,6 +774,7 @@ test('a door opens on the rows it is mounted for, not on a selection that moved 
   const h = mount();
   h.select(['i1']);
   const cls = row(h, 'input[data-fld="cls"]') as HTMLInputElement;
+  unfold(cls);
   cls.focus();                            // holds the rebuild off, exactly as typing does
   h.select(['b1']);
   click(h.el.querySelector('[data-act="pickimage"]')!);
@@ -1489,6 +1501,7 @@ test('every non-text control keeps focus across the commit it makes', () => {
   assert.equal(document.activeElement, row(h, 'select[data-fld="weight"]'), 'select');
 
   const rng = row(h, 'input[type="range"][data-fld="opacity"]') as HTMLInputElement;
+  unfold(rng);
   rng.focus();
   rng.value = '24';
   fire(rng, 'input'); fire(rng, 'change');
@@ -1622,6 +1635,7 @@ test('a rebuild is deferred while a text field in the column has focus', async (
   const h = mount();
   h.select(['b1']);
   const cls = row(h, 'input[data-fld="cls"]') as HTMLInputElement;
+  unfold(cls);
   cls.focus();
   assert.equal(document.activeElement, cls);
   cls.value = 'callout';
