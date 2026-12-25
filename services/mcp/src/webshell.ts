@@ -73,15 +73,17 @@ async function buildAndServe(): Promise<Served> {
         `SVG/data formats render without it.`,
       );
     }
-    await buildWebShell();
+    // Stage the runtime files checked by Vite before the first local render.
+    await runBuild(['run', 'build:ort']);
+    await runBuild(['--filter', './shells/web', 'run', 'build']);
     if (!existsSync(join(dist, 'index.html'))) throw new Error(`Web shell build produced no ${dist}/index.html`);
   }
   return serveDist(dist);
 }
 
-function buildWebShell(): Promise<void> {
+function runBuild(args: string[]): Promise<void> {
   return new Promise<void>((ok, fail) => {
-    const child = spawn('npm', ['--workspace', 'shells/web', 'run', 'build'], {
+    const child = spawn('pnpm', args, {
       cwd: REPO_ROOT, stdio: 'inherit', shell: process.platform === 'win32',
     });
     child.on('error', fail);
