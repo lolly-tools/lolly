@@ -144,7 +144,13 @@ function overlapsRoom(
 function makeDefaultChannel(): PresenceChannelLike | null {
   try {
     if (typeof BroadcastChannel !== 'function') return null;
-    return new BroadcastChannel(MULTI_EDIT_PRESENCE_CHANNEL) as unknown as PresenceChannelLike;
+    const bc = new BroadcastChannel(MULTI_EDIT_PRESENCE_CHANNEL);
+    return {
+      postMessage: (msg) => bc.postMessage(msg),
+      addEventListener: (type, listener) => bc.addEventListener(type, listener),
+      removeEventListener: (type, listener) => bc.removeEventListener(type, listener),
+      close: () => bc.close(),
+    };
   } catch {
     return null;
   }
