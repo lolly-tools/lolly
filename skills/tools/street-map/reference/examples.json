@@ -2,7 +2,7 @@
   {
     "label": "Paris in ink",
     "values": {
-      "city": "paris",
+      "city": "Paris",
       "roadColor": "#1a1a2e",
       "waterColor": "#93c5fd",
       "background": "#faf7f2"
@@ -11,7 +11,7 @@
   {
     "label": "Tokyo neon",
     "values": {
-      "city": "tokyo",
+      "city": "Tokyo",
       "theme": "dark",
       "roadColor": "#22d3ee",
       "waterColor": "#0e7490",
@@ -21,7 +21,7 @@
   {
     "label": "Amsterdam canals",
     "values": {
-      "city": "amsterdam",
+      "city": "Amsterdam",
       "roadColor": "#94a3b8",
       "waterColor": "#0ea5e9",
       "waterWeight": 10,
@@ -31,7 +31,7 @@
   {
     "label": "Brand-primary Berlin",
     "values": {
-      "city": "berlin",
+      "city": "Berlin",
       "roadColor": "{color.semantic.primary}",
       "waterColor": "{color.semantic.secondary}",
       "background": "{color.semantic.surface}"
@@ -40,7 +40,7 @@
   {
     "label": "Nuremberg morning run",
     "values": {
-      "city": "nuremberg",
+      "city": "Nuremberg",
       "theme": "light",
       "roadColor": "#cfc7ba",
       "waterColor": "#bcd6e8",
@@ -51,9 +51,9 @@
     }
   },
   {
-    "label": "Sanctuary Zurich print",
+    "label": "Sanctuary London print",
     "values": {
-      "city": "zurich",
+      "city": "London",
       "theme": "sanctuary",
       "frame": "matted",
       "roadColor": "",
@@ -64,9 +64,9 @@
     }
   },
   {
-    "label": "Blueprint Copenhagen",
+    "label": "Blueprint Singapore",
     "values": {
-      "city": "copenhagen",
+      "city": "Singapore",
       "theme": "blueprint",
       "frame": "poster",
       "roadColor": "",
@@ -78,9 +78,9 @@
     }
   },
   {
-    "label": "Nordic Oslo medallion",
+    "label": "Nordic Berlin medallion",
     "values": {
-      "city": "oslo",
+      "city": "Berlin",
       "theme": "nordic",
       "frame": "medallion",
       "roadColor": "",

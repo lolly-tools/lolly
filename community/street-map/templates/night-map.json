@@ -4,7 +4,7 @@
   "category": "Poster",
   "description": "Neon streets glowing on a deep night background.",
   "values": {
-    "city": "tokyo",
+    "city": "Tokyo",
     "theme": "dark",
     "roadColor": "{color.semantic.secondary}",
     "waterColor": "{color.semantic.primary}",
@@ -20,7 +20,7 @@
       "name": "Tokyo",
       "description": "The neon original.",
       "values": {
-        "city": "tokyo"
+        "city": "Tokyo"
       },
       "kind": "retired"
     },
@@ -29,7 +29,7 @@
       "name": "Hong Kong",
       "description": "Harbour lights and dense streets.",
       "values": {
-        "city": "hongkong"
+        "city": "Hong Kong"
       },
       "kind": "retired"
     },
@@ -38,7 +38,7 @@
       "name": "London",
       "description": "The Thames cutting through the glow.",
       "values": {
-        "city": "london"
+        "city": "London"
       },
       "kind": "retired"
     }

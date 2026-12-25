@@ -5,9 +5,9 @@ description: "Operate the Lolly Street Map tool (street-map) using its declared 
 
 # Street Map
 
-Tool ID: `street-map`. Tool version: `0.6.0`. Engine range: `^1.0.0`.
+Tool ID: `street-map`. Tool version: `0.7.0`. Engine range: `^1.0.0`.
 
-Clean vector street-block maps of any city. Works offline.
+Clean vector maps of any city, from a few streets to a whole region. Viewed areas stay saved for offline use.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 
@@ -19,7 +19,7 @@ Required host APIs: none. Device capabilities: none.
 
 | ID | Type | URL alias |
 | --- | --- | --- |
-| city | select |  |
+| city | text |  |
 | theme | select |  |
 | frame | select |  |
 | background | color |  |
@@ -36,9 +36,16 @@ Required host APIs: none. Device capabilities: none.
 | waterWeight | number |  |
 | roadColor | color |  |
 | waterColor | color |  |
+| showBuildings | boolean |  |
+| buildingColor | color |  |
+| showParks | boolean |  |
+| parkColor | color |  |
+| showRail | boolean |  |
+| railColor | color |  |
 | route | longtext |  |
 | routeColor | color |  |
 | routeWidth | number |  |
+| showCredit | boolean |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
 

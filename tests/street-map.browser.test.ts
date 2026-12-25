@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Street Map in a real page: a bundled city draws with no download, any other city is
+ * downloaded once and then drawn from the device, and typing picks a place. The map
+ * service is played by tests/helpers/mvt.ts, so nothing here reaches the network.
+ */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { BrowserContext, Page } from 'playwright-core';
+
+import { closeBrowser, getBrowser } from '../packages/node-shell/src/browsers.ts';
+import { encodeTile } from './helpers/mvt.ts';
+import type { CanvasCommitEl } from '../shells/web/src/lib/canvas-commit.ts';
+
+const origin = process.env.LOLLY_EXPORT_TEST_URL;
+const skip = origin ? false : 'set LOLLY_EXPORT_TEST_URL';
+
+/** One pattern repeated across the tile, because a default view shows only a part of one. */
+const CELLS = Array.from({ length: 64 }, (_, i) => [(i % 8) * 512, Math.floor(i / 8) * 512] as const);
+const square = (at: number, size: number) => CELLS.map(([x, y]) => [[x + at, y + at], [x + at + size, y + at], [x + at + size, y + at + size], [x + at, y + at + size]]);
+const across = (at: number) => CELLS.slice(0, 8).map(([y]) => [[0, y + at], [4096, y + at]]);
+const TILE = Buffer.from(encodeTile({
+  transportation: [
+    { type: 2, tags: { class: 'primary' }, lines: across(100) },
+    { type: 2, tags: { class: 'minor' }, lines: across(200) },
+    { type: 2, tags: { class: 'rail' }, lines: across(300) },
+  ],
+  water: [{ type: 3, tags: { class: 'lake' }, lines: square(20, 60) }],
+  building: [{ type: 3, tags: { render_height: 9 }, lines: square(120, 60) }],
+  landcover: [{ type: 3, tags: { class: 'grass' }, lines: square(400, 60) }],
+}));
+
+/** Stands in for the map service and records what it was asked for. */
+async function mapService(context: BrowserContext): Promise<{ asked: string[]; down: boolean }> {
+  const service = { asked: [] as string[], down: false };
+  await context.route('https://tiles.openfreemap.org/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    service.asked.push(path);
+    if (service.down) { await route.abort(); return; }
+    const headers = { 'access-control-allow-origin': '*' };
+    if (path === '/planet') await route.fulfill({ headers, json: { tiles: ['https://tiles.openfreemap.org/planet/20261220_001001_pt/{z}/{x}/{y}.pbf'] } });
+    else await route.fulfill({ headers, contentType: 'application/x-protobuf', body: TILE });
+  });
+  return service;
+}
+
+const value = (page: Page, id: string) => page.evaluate((key) =>
+  (document.getElementById('tool-canvas') as CanvasCommitEl).__lollyModel!().find(input => input.id === key)!.value, id);
+const credit = (page: Page, text: RegExp) => page.locator('#tool-canvas .sm-credit').last().filter({ hasText: text }).waitFor();
+/** Fill colours and stroke colours of the drawn paths. */
+const paints = (page: Page) => page.locator('#tool-canvas .sm-map-g path').evaluateAll(paths => paths.map(p => (p.getAttribute('fill') === 'none' ? p.getAttribute('stroke') : p.getAttribute('fill'))));
+
+test('Street Map draws bundled cities offline, downloads others once and keeps them', { skip, timeout: 180_000 }, async () => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1300, height: 950 } });
+  try {
+    const service = await mapService(context);
+    const page = await context.newPage(); page.setDefaultTimeout(30_000);
+    const open = async (query: string): Promise<void> => {
+      await page.goto('about:blank');
+      await page.goto(`${origin}/#/tool/street-map?${query}`);
+    };
+
+    await open('city=paris');
+    await credit(page, /^© OpenStreetMap contributors$/);
+    assert.deepEqual(service.asked, [], 'a bundled city asks for nothing');
+
+    const look = 'roadColor=%23112233&waterColor=%23445566&buildingColor=%23778899&parkColor=%23aabbcc&railColor=%23ddeeff';
+    await open(`city=Kyoto&${look}&showBuildings=true&showParks=true&showRail=true`);
+    await credit(page, /OpenFreeMap © OpenMapTiles © OpenStreetMap contributors/);
+    await page.waitForFunction(() => document.querySelectorAll('#tool-canvas .sm-map-g path').length >= 6);
+    assert.deepEqual(new Set(await paints(page)), new Set(['#112233', '#445566', '#778899', '#aabbcc', '#ddeeff']));
+    const tiles = (service.asked as string[]).filter(path => path.endsWith('.pbf'));
+    assert.ok(tiles.length > 0 && tiles.length <= 9, `one screen of streets took ${tiles.length} map squares`);
+    assert.ok(tiles.every(path => path.startsWith('/planet/20261220_001001_pt/14/')));
+    assert.equal(new Set(tiles).size, tiles.length, 'and none twice');
+
+    /* A new page has an empty memory, so this comes from the device. */
+    service.asked.length = 0; service.down = true;
+    await open(`city=Kyoto&${look}`);
+    await credit(page, /OpenFreeMap/);
+    assert.deepEqual(service.asked, [], 'a saved area is not asked for again');
+    assert.deepEqual(new Set(await paints(page)), new Set(['#112233', '#445566']), 'the extra layers are off by default');
+
+    /* Somewhere new with the service down says so and offers another try. */
+    await open('city=Oslo');
+    const status = page.locator('#tool-canvas .sm-status');
+    await status.filter({ hasText: /Oslo could not be downloaded/ }).waitFor();
+    service.down = false;
+    await status.getByRole('button').click();
+    await credit(page, /OpenFreeMap/);
+    await page.waitForFunction(() => document.querySelector('#tool-canvas .sm-status')?.textContent === '');
+  } finally { await context.close(); await closeBrowser(); }
+});
+
+test('Street Map finds a city as it is typed, and saves the framing', { skip, timeout: 180_000 }, async () => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1300, height: 950 } });
+  try {
+    const service = await mapService(context);
+    const page = await context.newPage(); page.setDefaultTimeout(30_000);
+    await page.goto(`${origin}/#/tool/street-map?city=berlin`);
+    await credit(page, /^© OpenStreetMap contributors$/);
+    const city = page.locator('[data-input-id="city"]').first(), options = page.locator('#tool-canvas .sm-suggest button');
+
+    await city.fill('Kyot');
+    await options.filter({ hasText: 'Kyoto, Japan' }).waitFor();
+    assert.deepEqual(service.asked, [], 'half a name downloads nothing');
+    await options.filter({ hasText: 'Kyoto, Japan' }).click();
+    await credit(page, /OpenFreeMap/);
+    assert.equal(await value(page, 'city'), 'Kyoto');
+
+    await city.fill('Springfield');
+    await options.filter({ hasText: 'Springfield, Ohio, United States' }).click();
+    await page.waitForFunction(() => (document.getElementById('tool-canvas') as CanvasCommitEl).__lollyModel!().find(input => input.id === 'city')!.value === 'Springfield, Ohio, US');
+    /* A new city is loaded once the typing rests. */
+    await page.waitForFunction(() => String((document.getElementById('tool-canvas') as unknown as { __smPlace?: string }).__smPlace).includes('39.92'));
+
+    /* A drag moves the map and is saved; another city starts at its own centre. */
+    const box = (await page.locator('#tool-canvas .sm-map-wrap').boundingBox())!;
+    await page.mouse.move(box.x + 450, box.y + 450); await page.mouse.down();
+    await page.mouse.move(box.x + 300, box.y + 400, { steps: 6 }); await page.mouse.up();
+    await page.waitForFunction(() => String((document.getElementById('tool-canvas') as CanvasCommitEl).__lollyModel!().find(input => input.id === 'view')!.value).startsWith('1,-'));
+    const [zoom, x, y] = String(await value(page, 'view')).split(',').map(Number);
+    assert.equal(zoom, 1);
+    assert.ok(Math.abs(x! / y! - 3) < 0.05, `the map moved with the pointer: ${x}, ${y}`);
+    await city.fill('Berlin');
+    await page.waitForFunction(() => String((document.getElementById('tool-canvas') as CanvasCommitEl).__lollyModel!().find(input => input.id === 'view')!.value).startsWith('1,0.00,0.00'));
+    await credit(page, /^© OpenStreetMap contributors$/);
+  } finally { await context.close(); await closeBrowser(); }
+});

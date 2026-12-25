@@ -1,5 +1,5 @@
 /* Street Map - layout + chrome. Map geometry colors are set as SVG attributes
-   in the template script (so they survive SVG/PDF export without relying on CSS
+   in lib/map.js (so they survive SVG/PDF export without relying on CSS
    custom properties resolving in every shell). */
 
 .sm-root {
@@ -50,6 +50,8 @@
   height: 100%;
   display: block;
   cursor: grab;
+  user-select: none;
+  touch-action: none;
 }
 .sm-map-wrap svg:active { cursor: grabbing; }
 
@@ -57,7 +59,9 @@
 .sm-zoom-controls {
   position: absolute;
   right: 14px;
-  bottom: 14px;
+  bottom: 40px;
+  transform: scale(var(--sm-ui, 1));
+  transform-origin: 100% 100%;
   display: none;
   flex-direction: column;
   gap: 6px;
@@ -117,4 +121,49 @@
   font-size: 14px;
   letter-spacing: 0.04em;
   color: rgba(127, 127, 127, 0.9);
+}
+
+/* What the map is doing, and places to pick from. Both are on-canvas help and are
+   never exported. */
+.sm-help {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  max-width: var(--sm-help-w, 420px);
+  max-height: var(--sm-help-h, none);
+  overflow-y: auto;
+  transform: scale(var(--sm-ui, 1));
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sm-status, .sm-suggest {
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #1d1b18;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22);
+}
+.sm-dark .sm-status, .sm-dark .sm-suggest, .sm-blueprint .sm-status, .sm-blueprint .sm-suggest { color: #eef1f5; background: rgba(28, 33, 43, 0.94); }
+.sm-status:empty, .sm-suggest:empty { display: none; }
+.sm-suggest p { margin: 0 0 8px; }
+.sm-suggest button, .sm-status button {
+  margin: 0 6px 6px 0;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.sm-status button { margin: 0 0 0 10px; }
+.sm-suggest button:hover, .sm-status button:hover { background: rgba(127, 127, 127, 0.18); }
+@media (any-pointer: coarse) {
+  .sm-suggest button, .sm-status button { min-height: 44px; }
 }
