@@ -289,7 +289,7 @@ function compute(args) {
   var ANIMATED = { cinema: 1, aurora: 1, editorial: 1, mural: 1, orbit: 1 };
 
   var linksNotice = validCount > JUMP_MAX
-    ? { tone: 'warn', text: 'Only the first ' + JUMP_MAX + ' links are used (' + validCount + ' entered).' }
+    ? { tone: 'warning', text: 'Only the first ' + JUMP_MAX + ' links are used (' + validCount + ' entered).' }
     : items.length >= 8
       ? { tone: 'info', text: items.length + ' of ' + JUMP_MAX + ' links used.' }
       : null;
