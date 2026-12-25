@@ -62,6 +62,7 @@ export function originLine(block: ExtractBlockV1): string {
     });
   }
   if (block.origin === 'text-layer') return tRaw('From the text layer the scan carries');
+  if (block.origin === 'authored') return tRaw('Written in the file');
   return '';
 }
 
@@ -76,7 +77,7 @@ export function extractOptions(controls: ExtractControls, from?: string): Parame
 }
 
 function blockHtml(block: ExtractBlockV1, pictureUrl: (ref: string) => string | null): string {
-  const origin = originLine(block);
+  const origin = block.origin === 'authored' ? '' : originLine(block);
   const meta = origin ? `<p class="rx-meta">${escapeHtml(origin)}${block.partial ? ` · ${escapeHtml(t('Cut short by the budget'))}` : ''}</p>` : '';
   if (block.kind === 'table' && block.rows) {
     const rows = block.rows.map((row, r) => `<tr>${row.map((cell) => (r === 0 ? `<th scope="col">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join('')}</tr>`).join('');
