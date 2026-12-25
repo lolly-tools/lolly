@@ -23,6 +23,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -227,7 +228,20 @@ test('the directives that carry the security value are present', () => {
   // the user's content to any third-party host they opt into contacting.
   assert.equal(rootHeaders['Referrer-Policy'], 'no-referrer');
   assert.equal(rootHeaders['X-Content-Type-Options'], 'nosniff');
-  assert.ok(rootHeaders['Permissions-Policy']?.includes('geolocation=()'), 'geolocation must be denied outright');
+  // Lolly's own pages may ask for a location, for Street Map's button. A framed page may not.
+  assert.equal(rootHeaders['Permissions-Policy'], 'camera=(self), microphone=(self), display-capture=(self), geolocation=(self)');
+});
+
+test('every deployment sends the same Permissions-Policy', () => {
+  for (const file of ['deploy/docker/public.caddy', 'deploy/helm/profiles/sovereign/files/public.caddy', 'deploy/yunohost/conf/security-headers.inc', 'shells/web/rpm/lolly-web-security-headers.conf', 'docs/deployment.md'])
+    assert.ok(read(file).includes(rootHeaders['Permissions-Policy']!), file);
+});
+
+test('a location is read in one place, which rounds it and waits for a press', () => {
+  // The header allows the whole origin, so this holds the app and every tool to the one reader.
+  const readers = execFileSync('git', ['grep', '-lE', 'getCurrentPosition|watchPosition', '--', 'shells/web/src', 'community', 'engine/src', 'packages'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').filter((f) => f && !f.endsWith('.test.ts') && !f.includes('/vendor/'));
+  assert.deepEqual(readers, ['shells/web/src/lib/view-controls.ts']);
 });
 
 test('script-src carries unsafe-eval WITH the reason recorded, not by accident', () => {
