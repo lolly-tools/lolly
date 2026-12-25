@@ -1246,7 +1246,8 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // an engine SVG - into the compare body. No user markup reaches either sink.
   // (19 previously: +1 for renderCvdMatrix, feature #4 - the APCA contrast matrix,
   // whose only interpolations are escape()d hexes/names/title/band plus a Number Lc.)
-  'views/color-lab.ts': 21,
+  'views/color-lab.ts': 20, // shellHtml() sink moved to views/color-lab-tips.ts paintLabShell()
+  'views/color-lab-tips.ts': 1, // receives shellHtml() output from views/color-lab.ts; all values escaped or static t()
   'views/components.ts': 6, // +1 2026-09-06: the reference block's fill (components-reference.ts output, every value escape()d). 8 to 6 on 2026-11-19: the source-snippet stage was unreachable and went, and the sample and the no-sample stages share one fill
   'views/components-examples.ts': 1, // shared bulkBarHtml renderer with literal demo actions; all labels escaped by the renderer
   // The cost card's body replace. Reviewed - costBodyHtml (views/cost-panel.ts)
@@ -1641,7 +1642,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   'views/tool/history.ts': 2,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/tool/design-system.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/tool-history-controls.ts': 1, // 2026-09-08: el.innerHTML = icon(glyph), glyph an undo/redo/history literal (icon-registry markup, no user data)
-  'views/compare.ts': 2, // Shared backHomeHtml() and platHeaderHtml(), which escapes its text; all supplied comparison content uses textContent.
+  'views/compare.ts': 4, // Shared backHomeHtml(), platHeaderHtml(), segHtml() and helpTip(), each escaping its text; all supplied comparison content uses textContent.
   'views/history.ts': 1, // Shared backHomeHtml() escaped navigation chrome.
   'views/history-timeline.ts': 1, // The existing icon() sink moved from history.ts; typed registry names only, captions use textContent.
   // 21 as of 2026-07-31: +2 deep-scan watermark notes (trustmarkNoteHtml,

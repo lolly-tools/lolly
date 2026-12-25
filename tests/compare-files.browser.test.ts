@@ -18,7 +18,7 @@ test('table Compare: keyed movement, duplicate fallback, keyboard, mobile and pr
   try {
     await page.goto(`${origin}/#/data`, { waitUntil: 'networkidle' }); await shellSettled(page);
     await page.getByRole('link', { name: 'Compare table files', exact: true }).click();
-    await page.getByLabel('Comparison mode', { exact: true }).waitFor(); assert.equal(await page.getByLabel('Comparison mode', { exact: true }).inputValue(), 'table');
+    await page.getByRole('group', { name: 'Comparison mode', exact: true }).waitFor(); assert.equal(await page.getByRole('button', { name: 'Table', exact: true }).getAttribute('aria-pressed'), 'true');
     await page.getByLabel('Before text', { exact: true }).fill('id,note\na,CONFIDENTIAL_REMOVED\nb,steady');
     await page.getByLabel('After text', { exact: true }).fill('id,note\nb,steady\na,PRIVATE_C_AFTER_VALUE\nc,PRIVATE_C_INSERTED_VALUE');
     await page.getByRole('button', { name: 'Compare', exact: true }).click(); await page.getByLabel('Row key', { exact: true }).waitFor();
@@ -54,8 +54,8 @@ test('document Compare: actual Office and PDF files, retained slide IDs and trut
   const browser = await chromium.launch(), page = await browser.newPage();
   try {
     await page.goto(`${origin}/#/unpack`, { waitUntil: 'networkidle' }); await shellSettled(page);
-    await page.getByRole('link', { name: 'Compare document text', exact: true }).click(); await page.getByLabel('Comparison mode', { exact: true }).waitFor();
-    assert.equal(await page.getByLabel('Comparison mode', { exact: true }).inputValue(), 'document'); assert.equal(await page.getByRole('textbox').count(), 0);
+    await page.getByRole('link', { name: 'Compare document text', exact: true }).click(); await page.getByRole('group', { name: 'Comparison mode', exact: true }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Document', exact: true }).getAttribute('aria-pressed'), 'true'); assert.equal(await page.getByRole('textbox').count(), 0);
     const files = [docxFixture(['Anchor', 'CONFIDENTIAL_DOC', 'End']), docxFixture(['Anchor', 'Inserted', 'End', 'Tail'])];
     await page.getByLabel('Before file', { exact: true }).setInputFiles({ name: 'private-before.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(files[0]!) });
     await page.getByLabel('After file', { exact: true }).setInputFiles({ name: 'private-after.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(files[1]!) });

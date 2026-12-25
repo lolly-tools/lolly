@@ -146,6 +146,9 @@
   font-size: calc(0.95rem * var(--a11y-fs));
   letter-spacing: -0.01em;
 }
+.lab-h3-row { display: inline-flex; align-items: center; gap: 0.4rem; }
+.lab-heading-tip { display: inline-flex; align-items: center; position: relative; }
+.lab-heading-tip > .help-tip-pop { width: min(26rem, calc(100vw - 2rem)); right: auto; }
 .lab-section-note {
   margin: -0.35rem 0 0;
   max-width: 52rem;
