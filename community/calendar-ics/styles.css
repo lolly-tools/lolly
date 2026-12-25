@@ -144,31 +144,31 @@
 
 [data-style="sanctuary"] .cal-stage {
   padding: calc(36px * var(--content-space, 1));
-  background: color-mix(in srgb, var(--brand-surface) 94%, var(--brand-edge));
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 94%, var(--brand-edge, #d4d4d4));
 }
 
 [data-style="sanctuary"] .cal-card {
   max-width: 636px;
   border-radius: 22px;
-  background: var(--brand-surface);
-  border: 1px solid color-mix(in srgb, var(--brand-edge) 75%, transparent);
-  box-shadow: 0 20px 56px color-mix(in srgb, var(--brand-text) 8%, transparent);
+  background: var(--brand-surface, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--brand-edge, #d4d4d4) 75%, transparent);
+  box-shadow: 0 20px 56px color-mix(in srgb, var(--brand-text, #1d1d1d) 8%, transparent);
 }
 
 [data-style="sanctuary"] .cal-chip {
   flex: 0 0 144px;
   gap: 4px;
   padding: 28px 18px;
-  background: color-mix(in srgb, var(--brand-surface) 91%, var(--brand-primary));
-  color: var(--brand-text);
-  border-right: 1px solid color-mix(in srgb, var(--brand-edge) 70%, transparent);
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 91%, var(--brand-primary, #1d1d1d));
+  color: var(--brand-text, #1d1d1d);
+  border-right: 1px solid color-mix(in srgb, var(--brand-edge, #d4d4d4) 70%, transparent);
 }
 
 [data-style="sanctuary"] .cal-chip-month {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.24em;
-  color: var(--brand-muted);
+  color: var(--brand-muted, #525252);
 }
 
 [data-style="sanctuary"] .cal-chip-day {
@@ -185,7 +185,7 @@
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--brand-muted);
+  color: var(--brand-muted, #525252);
   opacity: 1;
 }
 
@@ -204,8 +204,8 @@
   border-radius: 999px;
   padding: 2px 8px;
   font-size: 10px;
-  background: color-mix(in srgb, var(--brand-primary) 12%, var(--brand-surface));
-  color: var(--brand-text);
+  background: color-mix(in srgb, var(--brand-primary, #1d1d1d) 12%, var(--brand-surface, #ffffff));
+  color: var(--brand-text, #1d1d1d);
 }
 
 [data-style="sanctuary"] .cal-title {
@@ -238,14 +238,14 @@
 }
 
 [data-style="editorial"] .cal-stage {
-  background: color-mix(in srgb, var(--brand-surface) 88%, var(--brand-edge));
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 88%, var(--brand-edge, #d4d4d4));
 }
 
 [data-style="editorial"] .cal-card {
   max-width: 640px;
   border-radius: 2px;
-  background: var(--brand-surface);
-  border: 1px solid var(--brand-edge);
+  background: var(--brand-surface, #ffffff);
+  border: 1px solid var(--brand-edge, #d4d4d4);
   box-shadow: none;
 }
 
@@ -254,8 +254,8 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 24px 20px;
-  background: var(--brand-text);
-  color: var(--brand-surface);
+  background: var(--brand-text, #1d1d1d);
+  color: var(--brand-surface, #ffffff);
   text-align: left;
 }
 
@@ -298,9 +298,9 @@
 [data-style="editorial"] .cal-ext {
   border-radius: 2px;
   padding: 1px 6px;
-  border: 1px solid var(--brand-edge);
+  border: 1px solid var(--brand-edge, #d4d4d4);
   background: transparent;
-  color: var(--brand-text);
+  color: var(--brand-text, #1d1d1d);
 }
 
 [data-style="editorial"] .cal-title {
@@ -314,36 +314,36 @@
 [data-style="editorial"] .cal-when {
   padding-bottom: 14px;
   margin-bottom: 16px;
-  border-bottom: 1px solid var(--brand-edge);
+  border-bottom: 1px solid var(--brand-edge, #d4d4d4);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
 [data-style="editorial"] .cal-desc {
-  border-top: 1px solid var(--brand-edge);
+  border-top: 1px solid var(--brand-edge, #d4d4d4);
 }
 
 [data-style="bold"] .cal-stage {
-  background: var(--brand-primary);
-  color: var(--brand-on-primary);
+  background: var(--brand-primary, #1d1d1d);
+  color: var(--brand-on-primary, #ffffff);
 }
 
 [data-style="bold"] .cal-card {
   max-width: 632px;
   border-radius: 14px;
-  background: var(--brand-surface);
-  color: var(--brand-text);
-  border: 2px solid var(--brand-text);
-  box-shadow: 8px 8px 0 color-mix(in srgb, var(--brand-text) 28%, transparent);
+  background: var(--brand-surface, #ffffff);
+  color: var(--brand-text, #1d1d1d);
+  border: 2px solid var(--brand-text, #1d1d1d);
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--brand-text, #1d1d1d) 28%, transparent);
 }
 
 [data-style="bold"] .cal-chip {
   flex: 0 0 148px;
   padding: 26px 16px;
-  background: var(--brand-primary);
-  color: var(--brand-on-primary);
-  border-right: 2px solid var(--brand-text);
+  background: var(--brand-primary, #1d1d1d);
+  color: var(--brand-on-primary, #ffffff);
+  border-right: 2px solid var(--brand-text, #1d1d1d);
 }
 
 [data-style="bold"] .cal-chip-month {
@@ -378,8 +378,8 @@
 [data-style="bold"] .cal-ext {
   border-radius: 999px;
   padding: 2px 9px;
-  background: var(--brand-primary);
-  color: var(--brand-on-primary);
+  background: var(--brand-primary, #1d1d1d);
+  color: var(--brand-on-primary, #ffffff);
   font-weight: 700;
 }
 
@@ -392,11 +392,11 @@
 
 [data-style="bold"] .cal-when {
   font-weight: 650;
-  color: var(--brand-text);
+  color: var(--brand-text, #1d1d1d);
 }
 
 [data-style="ticket"] .cal-stage {
-  --cal-stage-bg: color-mix(in srgb, var(--brand-surface) 90%, var(--brand-edge));
+  --cal-stage-bg: color-mix(in srgb, var(--brand-surface, #ffffff) 90%, var(--brand-edge, #d4d4d4));
   background: var(--cal-stage-bg);
 }
 
@@ -405,18 +405,18 @@
   max-width: 632px;
   border-radius: 12px;
   overflow: visible;
-  background: var(--brand-surface);
-  border: 1px solid color-mix(in srgb, var(--brand-text) 20%, var(--brand-edge));
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--brand-text) 11%, transparent);
+  background: var(--brand-surface, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--brand-text, #1d1d1d) 20%, var(--brand-edge, #d4d4d4));
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--brand-text, #1d1d1d) 11%, transparent);
 }
 
 [data-style="ticket"] .cal-chip {
   position: relative;
   flex: 0 0 148px;
   border-radius: 11px 0 0 11px;
-  background: color-mix(in srgb, var(--brand-surface) 88%, var(--brand-primary));
-  color: var(--brand-text);
-  border-right: 2px dashed color-mix(in srgb, var(--brand-text) 28%, var(--brand-edge));
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 88%, var(--brand-primary, #1d1d1d));
+  color: var(--brand-text, #1d1d1d);
+  border-right: 2px dashed color-mix(in srgb, var(--brand-text, #1d1d1d) 28%, var(--brand-edge, #d4d4d4));
 }
 
 [data-style="ticket"] .cal-chip::before,
@@ -428,7 +428,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--cal-stage-bg);
-  border: 1px solid color-mix(in srgb, var(--brand-text) 20%, var(--brand-edge));
+  border: 1px solid color-mix(in srgb, var(--brand-text, #1d1d1d) 20%, var(--brand-edge, #d4d4d4));
   z-index: 2;
 }
 
@@ -446,7 +446,7 @@
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.22em;
-  color: var(--brand-muted);
+  color: var(--brand-muted, #525252);
 }
 
 [data-style="ticket"] .cal-chip-day {
@@ -460,7 +460,7 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--brand-muted);
+  color: var(--brand-muted, #525252);
   opacity: 1;
 }
 
@@ -477,9 +477,9 @@
 
 [data-style="ticket"] .cal-ext {
   border-radius: 3px;
-  border: 1px solid color-mix(in srgb, var(--brand-text) 28%, var(--brand-edge));
+  border: 1px solid color-mix(in srgb, var(--brand-text, #1d1d1d) 28%, var(--brand-edge, #d4d4d4));
   background: transparent;
-  color: var(--brand-text);
+  color: var(--brand-text, #1d1d1d);
   font-weight: 700;
 }
 
@@ -491,11 +491,11 @@
 
 [data-style="ticket"] .cal-desc {
   border-top-style: dashed;
-  border-top-color: color-mix(in srgb, var(--brand-text) 20%, var(--brand-edge));
+  border-top-color: color-mix(in srgb, var(--brand-text, #1d1d1d) 20%, var(--brand-edge, #d4d4d4));
 }
 
 [data-style="minimal"] .cal-stage {
-  background: var(--brand-surface);
+  background: var(--brand-surface, #ffffff);
   padding: calc(36px * var(--content-space, 1));
 }
 
@@ -513,16 +513,16 @@
   justify-content: flex-start;
   padding: 26px 24px 26px 0;
   background: transparent;
-  color: var(--brand-text);
+  color: var(--brand-text, #1d1d1d);
   text-align: left;
-  border-right: 1px solid var(--brand-edge);
+  border-right: 1px solid var(--brand-edge, #d4d4d4);
 }
 
 [data-style="minimal"] .cal-chip-month {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.2em;
-  color: var(--brand-muted);
+  color: var(--brand-muted, #525252);
 }
 
 [data-style="minimal"] .cal-chip-day {
@@ -538,7 +538,7 @@
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: var(--brand-muted);
+  color: var(--brand-muted, #525252);
   opacity: 1;
 }
 
@@ -558,7 +558,7 @@
   padding: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--brand-muted);
+  color: var(--brand-muted, #525252);
   letter-spacing: 0.08em;
 }
 
@@ -573,7 +573,7 @@
 }
 
 [data-style="minimal"] .cal-desc {
-  border-top-color: color-mix(in srgb, var(--brand-edge) 75%, transparent);
+  border-top-color: color-mix(in srgb, var(--brand-edge, #d4d4d4) 75%, transparent);
 }
 
 /* ── Month grid (view=month) ─────────────────────────────────────────────────
@@ -727,7 +727,7 @@
 
 [data-style="sanctuary"] .cm-sheet {
   gap: 14px;
-  background: var(--brand-surface);
+  background: var(--brand-surface, #ffffff);
 }
 
 [data-style="sanctuary"] .cm-title {
@@ -737,19 +737,19 @@
 
 [data-style="sanctuary"] .cm-grid {
   border-radius: 14px;
-  border-color: color-mix(in srgb, var(--brand-edge) 75%, transparent);
+  border-color: color-mix(in srgb, var(--brand-edge, #d4d4d4) 75%, transparent);
 }
 
 [data-style="sanctuary"] .cm-dows {
-  background: color-mix(in srgb, var(--brand-surface) 88%, var(--brand-primary));
-  color: var(--brand-text);
-  border-bottom: 1px solid color-mix(in srgb, var(--brand-edge) 80%, transparent);
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 88%, var(--brand-primary, #1d1d1d));
+  color: var(--brand-text, #1d1d1d);
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-edge, #d4d4d4) 80%, transparent);
 }
 
 [data-style="sanctuary"] .cm-chip {
   border-radius: 999px;
   padding: 2px 6px;
-  background: color-mix(in srgb, var(--brand-primary) 13%, transparent);
+  background: color-mix(in srgb, var(--brand-primary, #1d1d1d) 13%, transparent);
 }
 
 [data-style="editorial"] .cm-title {
@@ -760,17 +760,17 @@
 
 [data-style="editorial"] .cm-grid {
   border-radius: 0;
-  border-color: var(--brand-text);
+  border-color: var(--brand-text, #1d1d1d);
 }
 
 [data-style="editorial"] .cm-dows {
-  background: var(--brand-text);
-  color: var(--brand-surface);
+  background: var(--brand-text, #1d1d1d);
+  color: var(--brand-surface, #ffffff);
 }
 
 [data-style="editorial"] .cm-chip {
   border-radius: 2px;
-  background: color-mix(in srgb, var(--brand-text) 10%, transparent);
+  background: color-mix(in srgb, var(--brand-text, #1d1d1d) 10%, transparent);
 }
 
 [data-style="bold"] .cm-title {
@@ -780,39 +780,39 @@
 
 [data-style="bold"] .cm-grid {
   border-radius: 10px;
-  border: 2px solid var(--brand-text);
+  border: 2px solid var(--brand-text, #1d1d1d);
 }
 
 [data-style="bold"] .cm-dows {
-  background: var(--brand-primary);
-  color: var(--brand-on-primary);
+  background: var(--brand-primary, #1d1d1d);
+  color: var(--brand-on-primary, #ffffff);
 }
 
 [data-style="bold"] .cm-chip {
   border-radius: 4px;
   font-weight: 600;
-  background: color-mix(in srgb, var(--brand-primary) 24%, transparent);
+  background: color-mix(in srgb, var(--brand-primary, #1d1d1d) 24%, transparent);
 }
 
 [data-style="ticket"] .cm-grid {
   border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--brand-text) 24%, var(--brand-edge));
+  border: 1px solid color-mix(in srgb, var(--brand-text, #1d1d1d) 24%, var(--brand-edge, #d4d4d4));
 }
 
 [data-style="ticket"] .cm-row + .cm-row {
   border-top-style: dashed;
-  border-top-color: color-mix(in srgb, var(--brand-text) 22%, var(--brand-edge));
+  border-top-color: color-mix(in srgb, var(--brand-text, #1d1d1d) 22%, var(--brand-edge, #d4d4d4));
 }
 
 [data-style="ticket"] .cm-dows {
-  background: color-mix(in srgb, var(--brand-surface) 86%, var(--brand-primary));
-  color: var(--brand-text);
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 86%, var(--brand-primary, #1d1d1d));
+  color: var(--brand-text, #1d1d1d);
 }
 
 [data-style="ticket"] .cm-chip {
   border-radius: 3px;
-  border: 1px solid color-mix(in srgb, var(--brand-text) 18%, var(--brand-edge));
-  background: color-mix(in srgb, var(--brand-surface) 92%, var(--brand-primary));
+  border: 1px solid color-mix(in srgb, var(--brand-text, #1d1d1d) 18%, var(--brand-edge, #d4d4d4));
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 92%, var(--brand-primary, #1d1d1d));
 }
 
 [data-style="minimal"] .cm-title {
@@ -827,16 +827,16 @@
 
 [data-style="minimal"] .cm-dows {
   background: transparent;
-  color: var(--brand-muted);
-  border-bottom: 1px solid var(--brand-text);
+  color: var(--brand-muted, #525252);
+  border-bottom: 1px solid var(--brand-text, #1d1d1d);
 }
 
 [data-style="minimal"] .cm-day + .cm-day,
 [data-style="minimal"] .cm-wk + .cm-day {
-  border-left-color: color-mix(in srgb, var(--brand-edge) 55%, transparent);
+  border-left-color: color-mix(in srgb, var(--brand-edge, #d4d4d4) 55%, transparent);
 }
 
 [data-style="minimal"] .cm-chip {
   border-radius: 2px;
-  background: color-mix(in srgb, var(--brand-text) 8%, transparent);
+  background: color-mix(in srgb, var(--brand-text, #1d1d1d) 8%, transparent);
 }

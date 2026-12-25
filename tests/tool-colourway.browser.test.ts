@@ -139,7 +139,7 @@ test('a tool that draws no design-system colour shows no Design system section',
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(30_000);
-    await page.goto(`${new URL(origin!).origin}/#/tool/clean`, { waitUntil: 'load' });
+    await page.goto(`${new URL(origin!).origin}/#/tool/lottie-digi-ad`, { waitUntil: 'load' });
     await page.locator('#tool-inputs .input-row').first().waitFor({ state: 'visible', timeout: 120_000 });
     await page.locator('dialog.view-loading[open]').waitFor({ state: 'hidden', timeout: 60_000 }).catch(() => {});
     // The controller has read the design system once the canvas carries its variables.
