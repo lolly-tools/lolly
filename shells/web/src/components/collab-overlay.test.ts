@@ -135,14 +135,14 @@ test('mapUnitPoint scales through the stage rect and rebases onto the layer', ()
 test('the same normalized point lands correctly at two zoom sizes', () => {
   const h = mount();
   h.cursors.setPeers([peer('a', 0.25, 0.5)]);
-  assert.equal(h.transformOf(), 'translate3d(120px, 110px, 0)',
+  assert.equal(h.transformOf(), 'translate3d(120px, 110px, 0px)',
     'at 1x: 20px stage offset + a quarter of 400px');
 
   // Zoom the stage to 2x. Nothing about the peer changed - this is the whole reason
   // section 4.3 puts normalized coordinates on the wire rather than pixels.
   h.setStageWidth(800);
   h.cursors.reanchor();
-  assert.equal(h.transformOf(), 'translate3d(220px, 110px, 0)',
+  assert.equal(h.transformOf(), 'translate3d(220px, 110px, 0px)',
     'at 2x the same 0.25 is 200px in, and the vertical axis is untouched');
   h.cursors.dispose();
 });
@@ -191,13 +191,13 @@ test('the ticker glides a peer between two samples', () => {
 
   h.setNow(100);
   h.frames.flush();
-  assert.equal(h.transformOf(), 'translate3d(20px, 10px, 0)', 'the glide starts at the previous sample');
+  assert.equal(h.transformOf(), 'translate3d(20px, 10px, 0px)', 'the glide starts at the previous sample');
   h.setNow(150);
   h.frames.flush();
-  assert.equal(h.transformOf(), 'translate3d(220px, 10px, 0)', 'halfway is halfway across the stage');
+  assert.equal(h.transformOf(), 'translate3d(220px, 10px, 0px)', 'halfway is halfway across the stage');
   h.setNow(300);
   h.frames.flush();
-  assert.equal(h.transformOf(), 'translate3d(420px, 10px, 0)', 'and it rests on the newest sample');
+  assert.equal(h.transformOf(), 'translate3d(420px, 10px, 0px)', 'and it rests on the newest sample');
   h.cursors.dispose();
 });
 
@@ -210,7 +210,7 @@ test('a heartbeat restating the same position does not restart the glide', () =>
   h.cursors.setPeers([peer('a', 1, 0)]);   // section 4.7's 15 s self-refresh, same coords
   h.setNow(200);
   h.frames.flush();
-  assert.equal(h.transformOf(), 'translate3d(420px, 10px, 0)',
+  assert.equal(h.transformOf(), 'translate3d(420px, 10px, 0px)',
     'the cursor stays where it arrived instead of re-walking the segment');
   h.cursors.dispose();
 });
@@ -259,7 +259,7 @@ test('Hide pointers releases every remote cursor, and Show pointers brings back 
   assert.equal(h.cursors.stats().active, 0, 'presence arriving while hidden paints nothing');
   h.cursors.setHidden(false);
   assert.equal(h.cursors.stats().active, 1, 'showing again paints the newest set, not the old one');
-  assert.equal(h.transformOf(), 'translate3d(320px, 110px, 0)');
+  assert.equal(h.transformOf(), 'translate3d(320px, 110px, 0px)');
   h.cursors.dispose();
   h.cursors.setHidden(true);
 });
@@ -274,7 +274,7 @@ test('the ticker runs only while somebody is MOVING - a parked pointer and an em
   // "the ticker is not a heartbeat").
   h.cursors.setPeers([peer('a', 0.5, 0.5)]);
   assert.equal(h.frames.pending(), 0, 'a peer who has only ever been at one point costs no loop');
-  assert.equal(h.transformOf(), 'translate3d(220px, 110px, 0)', 'and is painted where they are');
+  assert.equal(h.transformOf(), 'translate3d(220px, 110px, 0px)', 'and is painted where they are');
 
   // A MOVE opens a segment, and the loop runs exactly as long as walking it takes.
   h.setNow(100);
@@ -291,14 +291,14 @@ test('the ticker runs only while somebody is MOVING - a parked pointer and an em
   h.frames.flush();
   assert.equal(h.frames.pending(), 0, 'a parked pointer stands the loop down');
   assert.equal(h.cursors.stats().ticking, false);
-  assert.equal(h.transformOf(), 'translate3d(420px, 110px, 0)',
+  assert.equal(h.transformOf(), 'translate3d(420px, 110px, 0px)',
     'having painted the rest position on the way out, not stopped one frame short of it');
 
   // A parked cursor still follows the stage: a zoom re-anchors through reanchor()
   // with no ticker involved at all.
   h.setStageWidth(800);
   h.cursors.reanchor();
-  assert.equal(h.transformOf(), 'translate3d(820px, 110px, 0)', 'a stopped loop is not a frozen cursor');
+  assert.equal(h.transformOf(), 'translate3d(820px, 110px, 0px)', 'a stopped loop is not a frozen cursor');
   assert.equal(h.frames.pending(), 0, 'and re-anchoring does not restart it');
 
   // …and an empty roster stops it mid-segment, from wherever it was.
@@ -315,7 +315,7 @@ test('reduced motion draws static dots and starts no ticker at all', () => {
   const h = mount({ still: true });
   h.cursors.setPeers([peer('a', 0.25, 0.5)]);
   assert.equal(h.frames.pending(), 0, 'no frame loop is started (section 4.8)');
-  assert.equal(h.transformOf(), 'translate3d(120px, 110px, 0)',
+  assert.equal(h.transformOf(), 'translate3d(120px, 110px, 0px)',
     'the position is still painted - a calmer app is not a blind one');
   const node = h.nodes()[0]!;
   assert.ok(node.classList.contains('collab-cursor--still'),
@@ -334,7 +334,7 @@ test('the decoration swings about the true tip, settles, and is reset before a p
   for (let t = 50; t <= 100; t += 10) { h.setNow(t); h.frames.flush(); }
   const body = h.nodes()[0]!.querySelector<HTMLElement>('.collab-cursor-body')!;
   assert.match(body.style.transform, /rotate\(-/);
-  assert.equal(h.transformOf(), 'translate3d(420px, 110px, 0)', 'the rotation does not move the tip');
+  assert.equal(h.transformOf(), 'translate3d(420px, 110px, 0px)', 'the rotation does not move the tip');
   assert.equal(h.frames.pending(), 1, 'only the decoration continues after the position rests');
   for (let t = 110; t <= 1500; t += 10) { h.setNow(t); h.frames.flush(); }
   assert.equal(body.style.transform, '');
@@ -353,7 +353,7 @@ test('switching to reduced motion during a swing stops and clears it on the next
   h.setNow(75); h.frames.flush();
   opts.still = true;
   h.setNow(90); h.frames.flush();
-  assert.equal(h.transformOf(), 'translate3d(420px, 110px, 0)');
+  assert.equal(h.transformOf(), 'translate3d(420px, 110px, 0px)');
   assert.equal(h.nodes()[0]!.querySelector<HTMLElement>('.collab-cursor-body')!.style.transform, '');
   assert.ok(h.nodes()[0]!.classList.contains('collab-cursor--still'));
   assert.equal(h.frames.pending(), 0);
@@ -495,7 +495,7 @@ test('a canvas zoom re-anchors a parked cursor, though it fires no event of its 
   const h = mount();
   const stage = document.getElementById('stage') as HTMLElement;
   h.cursors.setPeers([peer('a', 0.5, 0.5)]);
-  assert.equal(h.transformOf(), 'translate3d(220px, 110px, 0)');
+  assert.equal(h.transformOf(), 'translate3d(220px, 110px, 0px)');
   assert.equal(h.frames.pending(), 0, 'parked: no ticker is re-measuring anything');
 
   // What views/tool-stage-nav.ts actually does - a transform on an ancestor, and no
@@ -505,7 +505,7 @@ test('a canvas zoom re-anchors a parked cursor, though it fires no event of its 
   stage.style.transform = 'translate(10px, 0px) scale(2)';
   await new Promise(r => setTimeout(r, 0));
 
-  assert.equal(h.transformOf(), 'translate3d(420px, 110px, 0)',
+  assert.equal(h.transformOf(), 'translate3d(420px, 110px, 0px)',
     'the cursor followed the zoom instead of being stranded at its pre-zoom point');
   assert.equal(h.frames.pending(), 0, 're-anchoring is a synchronous repaint, not a new frame loop');
 

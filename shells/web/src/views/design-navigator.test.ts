@@ -96,6 +96,17 @@ const kebab = (row: HTMLElement): HTMLButtonElement => {
   return btn!;
 };
 
+/**
+ * Opens the Artboards tab. The column starts on Layers with the board list hidden, and
+ * nothing in a hidden list can take the focus, in jsdom or in a browser.
+ */
+const showArtboards = (f: { nav: { el: HTMLElement } }): void => {
+  const tab = [...f.nav.el.querySelectorAll<HTMLButtonElement>('.fc-nav-modes button')].find((b) => b.textContent === 'Artboards');
+  assert.ok(tab, 'the column offers the Artboards tab');
+  tab.click();
+  assert.equal(f.nav.el.querySelector<HTMLElement>('.fc-nav-list')!.hidden, false);
+};
+
 // ── the fixture ───────────────────────────────────────────────────────────────
 
 interface Calls {
@@ -1072,6 +1083,7 @@ test('the column is chrome: hidden from every export walk and from a live take',
 
 test('a keyboard reorder keeps the focus (and the single tab stop) on the row that moved', () => {
   const f = mount(THREE);
+  showArtboards(f);
   const row = f.rowById('f2');
   row.focus();
   key(row, 'ArrowDown', { altKey: true });
@@ -1288,6 +1300,7 @@ test('the tool rail is a guest in the slot, so its canvas keys still travel', ()
 
 test('Escape hands the keyboard back to the canvas and keeps the selection', () => {
   const f = mount(THREE);
+  showArtboards(f);
   // The overlay makes every rendered card focusable; the column reaches for the selected
   // one so the keyboard goes to the artwork rather than to <body>.
   const card = document.createElement('div');
@@ -1337,6 +1350,7 @@ function kebabClick(row: HTMLElement): void {
 
 test('the kebab closes the menu it opened (its own pointerdown is not "outside")', () => {
   const f = mount(THREE);
+  showArtboards(f);
   const row = f.rowById('f2');
   kebabClick(row);
   assert.equal(f.nav.el.querySelectorAll('.fc-nav-menu').length, 1);
@@ -1411,6 +1425,7 @@ test('a row near the bottom of the viewport opens its menu upward, never off the
 
 test('a menu verb leaves the keyboard in the navigator, not on <body>', () => {
   const f = mount(THREE, { liveActions: true });
+  showArtboards(f);
   kebabClick(f.rowById('f2'));
   const items = [...f.nav.el.querySelectorAll<HTMLButtonElement>('.fc-nav-menu-item')];
   assert.equal(document.activeElement, items[0], 'the menu takes the focus when it opens');
@@ -1424,6 +1439,7 @@ test('a menu verb leaves the keyboard in the navigator, not on <body>', () => {
 
 test('deleting a slide moves the focus to the row that takes its place', () => {
   const f = mount(THREE, { liveActions: true });
+  showArtboards(f);
   kebabClick(f.rowById('f2'));
   click([...f.nav.el.querySelectorAll<HTMLButtonElement>('.fc-nav-menu-item')][1]!);   // Delete
   assert.deepEqual(f.rowIds(), ['f1', 'f3']);

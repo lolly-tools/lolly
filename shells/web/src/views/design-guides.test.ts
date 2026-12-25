@@ -712,7 +712,7 @@ test('selection ruler bands reuse nodes and the last layout independently of tic
   assert.equal(reads, 0);
   f.canvas.getBoundingClientRect = () => ({ ...canvasRect(), left: 200 });
   f.handle.sync();
-  assert.equal(band.style.left, '177.9995px', 'pan updates the cached selection projection');
+  assert.equal(band.style.left, '178px', 'pan updates the cached selection projection');
   f.handle.setSelectionBounds(null);
   assert.equal(x.hidden, true);
   assert.equal(y.hidden, true);

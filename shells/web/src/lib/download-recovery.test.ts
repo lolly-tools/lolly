@@ -28,6 +28,8 @@ function withDom(html: string): { dom: JSDOM; restore: () => void } {
   return {
     dom,
     restore: () => {
+      // The shared notice holder is reused while it is connected, so take it out of this page.
+      dom.window.document.body.replaceChildren();
       dom.window.close();
       if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow); else delete (globalThis as any).window;
       if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument); else delete (globalThis as any).document;

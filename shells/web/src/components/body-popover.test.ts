@@ -211,7 +211,7 @@ test('expanding popover content stays inside the viewport and stops tracking on 
     resize!();
     assert.equal(h.panel().style.top, '92px', 'the expanded chooser flips above its trigger');
     assert.equal(h.panel().dataset.placement, 'above', 'placement updates when flipping above');
-    assert.equal(h.panel().style.transformOrigin, 'bottom right', 'origin tracks the anchor edge when flipped');
+    assert.equal(h.panel().style.transformOrigin, 'right bottom', 'origin tracks the anchor edge when flipped');
     h.close();
     assert.equal(disconnected, true);
   } finally { h.close(); globalThis.ResizeObserver = previous; }
@@ -221,13 +221,13 @@ test('defaultPosition marks placement and transformOrigin for below and above an
   const below = harness({ top: 100, bottom: 132, right: 370 }, { w: 220, h: 200 });
   below.open();
   assert.equal(below.panel().dataset.placement, 'below');
-  assert.equal(below.panel().style.transformOrigin, 'top right');
+  assert.equal(below.panel().style.transformOrigin, 'right top');
   below.close();
 
   const above = harness({ top: 700, bottom: 732, right: 370 }, { w: 220, h: 300 });
   above.open();
   assert.equal(above.panel().dataset.placement, 'above');
-  assert.equal(above.panel().style.transformOrigin, 'bottom right');
+  assert.equal(above.panel().style.transformOrigin, 'right bottom');
   above.close();
 });
 

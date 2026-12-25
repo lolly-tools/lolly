@@ -255,7 +255,7 @@ test('canvas outlines anchor from the annotated element rects', () => {
   f.focus.setPeers([peer('p1', 'Priya', '#4ea1ff', 'headline')]);
   const ring = f.rings()[0]!;
   // 3px of breathing room on every side, rebased onto the layer's own origin.
-  assert.equal(ring.style.transform, 'translate3d(7px, 17px, 0)');
+  assert.equal(ring.style.transform, 'translate3d(7px, 17px, 0px)');
   assert.equal(ring.style.width, '306px');
   assert.equal(ring.style.height, '46px');
   assert.equal(ring.style.getPropertyValue('--collab-color'), '#4ea1ff');
@@ -265,7 +265,7 @@ test('canvas outlines anchor from the annotated element rects', () => {
   // A blocks row resolves through the SAME index mapping the sidebar uses, so both
   // decorations point at the same row.
   f.focus.setPeers([peer('p1', 'Priya', '#4ea1ff', 'scenes:R1')]);
-  assert.equal(f.rings()[0]!.style.transform, 'translate3d(7px, 97px, 0)');
+  assert.equal(f.rings()[0]!.style.transform, 'translate3d(7px, 97px, 0px)');
   f.focus.dispose();
 });
 
@@ -602,7 +602,7 @@ test('a canvas zoom re-anchors the rings, though it fires no event of its own', 
   focus.setPeers([peer('p1', 'Priya', '#4ea1ff', 'headline')]);
   const ring = focus.el?.querySelector<HTMLElement>('.collab-focus-box');
   assert.ok(ring, 'the fixture rings the annotated headline');
-  assert.equal(ring.style.transform, 'translate3d(197px, 97px, 0)', 'anchored at 1x');
+  assert.equal(ring.style.transform, 'translate3d(197px, 97px, 0px)', 'anchored at 1x');
 
   // What views/tool-stage-nav.ts actually does for Cmd-wheel zoom, pinch, Space-drag
   // pan and every HUD key: a transform on `.tool-canvas-outer`, and NO event. No
@@ -613,7 +613,7 @@ test('a canvas zoom re-anchors the rings, though it fires no event of its own', 
   outer.style.transform = 'translate(4px, 0px) scale(2)';
   await new Promise(r => setTimeout(r, 60));
 
-  assert.equal(ring.style.transform, 'translate3d(397px, 197px, 0)',
+  assert.equal(ring.style.transform, 'translate3d(397px, 197px, 0px)',
     'the ring followed the zoom instead of being stranded');
   assert.equal(focus.stats().rings, 1, 'and it is the same pooled node, re-measured');
 

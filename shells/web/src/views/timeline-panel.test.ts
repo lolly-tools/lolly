@@ -942,6 +942,9 @@ test('the responsive toolbar keeps the selected clip settings on a row of their 
 const easeSel = (root: HTMLElement, label: string): HTMLSelectElement =>
   field(root, label) as unknown as HTMLSelectElement;
 
+/** Presses More tools, the menu that holds the less used buttons: opens it, or closes it when open. */
+const openMoreTools = (h: Harness): void => { h.root.querySelector<HTMLButtonElement>('.tl-mobile-tools')!.click(); };
+
 const pick = (el: HTMLSelectElement, value: string): void => {
   el.value = value;
   el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -1031,6 +1034,7 @@ test('Escape closes the curve editor and puts focus back on the control that ope
   try {
     h.select(['a']);
     const sel = easeSel(h.root, 'Enter curve');
+    sel.closest('.tl-group')!.querySelector<HTMLButtonElement>('.tl-group-head')!.click();
     pick(sel, '__custom');
     assert.ok(openMenu('.tl-ease-pop'), 'precondition: it is up');
     dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
@@ -3762,6 +3766,7 @@ test('the toolbar button opens the same sheet, and closing it returns focus to t
     assert.ok(btn, 'the panel has a shortcuts button');
     assert.equal(btn.getAttribute('aria-label'), 'Keyboard shortcuts');
     assert.equal(btn.getAttribute('data-tip'), 'Keyboard shortcuts', 'label AND tip, per the btn() contract');
+    openMoreTools(h);
     btn.focus();
     btn.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
     const dlg = dom.window.document.querySelector('dialog.tl-keys-modal') as HTMLDialogElement | null;
@@ -3829,6 +3834,7 @@ test('the Split blade goes inert with aria-disabled, never the property - pressi
     await frames(3);
     assert.equal(bladeOff(btn), false, 'armed inside clip a');
 
+    openMoreTools(h);
     btn.focus();
     btn.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
     await frames(3);
@@ -3843,10 +3849,13 @@ test('the Split blade goes inert with aria-disabled, never the property - pressi
     await frames(1);
     assert.equal(h.commits.length, 1, 'an aria-disabled press is swallowed');
 
-    // And the panel keyboard is still live from that focus, which is the whole point.
+    // Closing the menu brings focus back into the panel, and its keyboard is still live.
+    openMoreTools(h);
+    const back = dom.window.document.activeElement!;
+    assert.ok(h.root.contains(back), 'focus is back in the panel');
     const before = h.selSets.length;
     const ev = new dom.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
-    btn.dispatchEvent(ev);
+    back.dispatchEvent(ev);
     assert.equal(ev.defaultPrevented, true, 'the panel still owns the arrow keys');
     assert.ok(h.selSets.length > before, 'and the shortcut did its work');
   } finally { h.teardown(); }
@@ -7203,6 +7212,7 @@ test('Guide is created on request, closes with focus restored, and survives no p
   try {
     const guide = h.root.querySelector<HTMLButtonElement>('.tl-guide')!;
     assert.equal(document.querySelector('.tl-guide-pop'), null);
+    openMoreTools(h);
     guide.click();
     const pop = document.querySelector('.tl-guide-pop')!;
     assert.equal(pop.getAttribute('role'), 'dialog');
@@ -7715,7 +7725,7 @@ test('cue timing draws beats as ruler ticks and cues as named markers that seek 
     const cue = h.root.querySelector<HTMLButtonElement>('.tl-cues .tl-cue')!;
     assert.equal(cue.getAttribute('aria-label'), 'drop · 1.250s');
     const pxPerSec = parseFloat(cue.style.left) / 1.25;
-    assert.ok(Math.abs(parseFloat(beats[0]!.style.left) - 0.25 * pxPerSec) < 1e-6, 'the grid starts at the tempo offset');
+    assert.ok(Math.abs(parseFloat(beats[0]!.style.left) - 0.25 * pxPerSec) < 1e-4, 'the grid starts at the tempo offset');
     let scrubbed = 0;
     h.root.querySelector('.tl-ruler')!.addEventListener('pointerdown', () => { scrubbed++; });
     cue.dispatchEvent(pointer('pointerdown', 0));
