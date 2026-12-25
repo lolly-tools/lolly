@@ -48,6 +48,7 @@ import { resolveCanvasAnnotations } from '../lib/canvas-annotations.ts';
 import { mountMultiEditPages } from '../lib/multi-edit-pages.ts';
 import { mountMultiEditFocus, type MultiEditFocusController } from './multi-edit-focus.ts';
 import { mountMultiEditMedia } from './multi-edit-media.ts';
+import { mountMultiEditPresence, type MultiEditPresenceController } from './multi-edit-presence.ts';
 import { setPendingToolSeed } from '../lib/drop-router.ts';
 import { navigateTo } from '../nav.ts';
 import { createToolRuntime as createRuntime } from '../lib/mount-runtime.ts';
@@ -198,16 +199,29 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
   const state = host.state as unknown as WebStateAPI;
   const entries = await state.list();
   const bySlot = new Map(entries.map(e => [e.slot, e]));
+  const loadedRecords = await Promise.all(
+    slots.map(async (slot) => ({ slot, entry: bySlot.get(slot), data: await state.load(slot) })),
+  );
+  // Deduplicate tool loads and clone before annotating so the shared getTool() cache
+  // is never mutated across members or revisits.
+  const toolCache = new Map<string, Promise<LoadedTool>>();
+  const loadAnnotatedTool = (toolId: string): Promise<LoadedTool> => {
+    const cached = toolCache.get(toolId);
+    if (cached) return cached;
+    const p = getTool(toolId).then((base) => ({
+      ...base,
+      template: annotateTemplate(base.template, (base.manifest.inputs ?? []).map(inp => inp.id)),
+    }));
+    toolCache.set(toolId, p);
+    return p;
+  };
   const members: Member[] = [];
-  for (const slot of slots) {
-    const entry = bySlot.get(slot);
-    const data = await state.load(slot);
+  for (const { slot, entry, data } of loadedRecords) {
     if (!entry || !data) { fail('A selected session no longer exists.'); return; }
     const toolId = String(data.__toolId ?? entry.toolId ?? '');
     let tool: LoadedTool;
-    try { tool = await getTool(toolId); }
+    try { tool = await loadAnnotatedTool(toolId); }
     catch { fail(`The tool "${toolId}" for one session isn't in this catalog.`); return; }
-    tool.template = annotateTemplate(tool.template, (tool.manifest.inputs ?? []).map(inp => inp.id));
     // Inputs plus the token context, so each session renders in its own theme choices.
     const values = sessionSeedValues(data);
     members.push({
@@ -287,7 +301,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
           ${single ? `<span class="me-live-hint" aria-hidden="true">${escape(t('Click to interact'))}</span>` : ''}
         </div>
         <figcaption class="me-cap">
-          <span class="me-cap-label">${escape(m.label)}</span>
+          <span class="me-cap-label"><span class="me-dirty-dot" data-me-dirty-cell="${i}" hidden aria-label="${escape(t('Unsaved changes'))}" title="${escape(t('Unsaved changes'))}"></span>${escape(m.label)}</span>
           <span class="me-cap-tool">${escape(m.toolName)}</span>
         </figcaption>
       </figure>`;
@@ -320,6 +334,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
           <select class="field-select field-select--sm field-select--auto" data-me-unit="${i}">${UNITS.map(u => `<option value="${u}"${u === unit ? ' selected' : ''}>${u}</option>`).join('')}</select>
         </label>
         <label class="me-exp-field me-exp-dpi" ${unit === 'px' ? 'hidden' : ''}>${t('DPI')} <input type="number" class="field-input field-input--sm" min="1" inputmode="numeric" placeholder="300" data-me-dpi="${i}" value="${escape(dpi)}"></label>
+        <button type="button" class="btn me-open-full" data-me-open="${i}" title="${escape(t('Open this design in its full editor'))}">${t('Open')}</button>
         <button type="button" class="btn me-download" data-me-download="${i}" data-sfx="whoosh">${t('Download')}</button>
       </div>`;
   };
@@ -355,7 +370,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
           </details>
           ${members.map((m, i) => `
           <details class="me-card" data-me-card="${i}">
-            <summary><span class="me-card-title">${escape(m.label)}</span><span class="me-card-count">${escape(m.toolName)}</span></summary>
+            <summary><span class="me-card-title"><span class="me-dirty-dot" data-me-dirty-card="${i}" hidden aria-label="${escape(t('Unsaved changes'))}" title="${escape(t('Unsaved changes'))}"></span>${escape(m.label)}</span><span class="me-card-count">${escape(m.toolName)}</span></summary>
             <div class="tool-inputs me-inputs" data-me-panel="${i}"></div>
             ${exportBlockHtml(m, i)}
           </details>`).join('')}
@@ -454,6 +469,30 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
   // Declared ahead of everything: runtime.subscribe emits synchronously, so
   // scheduleSidebar (hoisted fn) runs before the sidebar block below is reached.
   let sidebarRaf = 0;
+  let presenceCtl: MultiEditPresenceController | null = null;
+  const syncDirtyUi = (): void => {
+    const dirtySlots: string[] = [];
+    members.forEach((m, i) => {
+      if (m.dirty) dirtySlots.push(m.slot);
+      viewEl.querySelector<HTMLElement>(`[data-me-dirty-cell="${i}"]`)?.toggleAttribute('hidden', !m.dirty);
+      viewEl.querySelector<HTMLElement>(`[data-me-dirty-card="${i}"]`)?.toggleAttribute('hidden', !m.dirty);
+    });
+    const saveLabel = viewEl.querySelector<HTMLElement>('[data-me-saveall] .me-head-label');
+    if (saveLabel) {
+      saveLabel.textContent = dirtySlots.length
+        ? tRaw('Save all · {n} unsaved', { n: dirtySlots.length })
+        : t('Save all');
+    }
+    presenceCtl?.setDirtySlots(dirtySlots);
+  };
+  const onBeforeUnload = (e: BeforeUnloadEvent): void => {
+    if (members.some(m => m.dirty)) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  };
+  window.addEventListener('beforeunload', onBeforeUnload);
+  cleanups.push(() => window.removeEventListener('beforeunload', onBeforeUnload));
 
   // ── Lazy runtimes + viewport-gated paint ────────────────────────────────────
   // Runtimes are NOT created up front. createRuntime runs the tool's onInit and
@@ -762,13 +801,15 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       if (designField) {
         const res = await applySharedDesignFieldEdit(members, designField, value);
         if (!res.ok && res.error) announce(res.error, { assertive: true });
+        syncDirtyUi();
         scheduleSidebar();
         return;
       }
       // A live cell applies the edit through its runtime (re-render → paint if near); a
       // still-frozen cell buffers it into m.values, so createRuntime seeds it when the
       // cell is finally built (lib/multi-edit-lazy.applySharedEdit, unit-tested).
-      for (const m of sharedMembersOf(id)) await applySharedEdit(m, id, value);
+      await Promise.all(sharedMembersOf(id).map(m => applySharedEdit(m, id, value)));
+      syncDirtyUi();
     },
     getModel: () => sharedModel(),
   } as unknown as Runtime;
@@ -796,7 +837,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       const rt = m.runtime;
       if (!rt) { void ensureRuntime(m, i); return; }
       const model = rt.getModel();
-      syncGuarded(() => { m.panelModel = syncInputs(m.panelEl, model, m.panelModel, rt, host, () => { m.dirty = true; }, m.tool.manifest.id); });
+      syncGuarded(() => { m.panelModel = syncInputs(m.panelEl, model, m.panelModel, rt, host, () => { m.dirty = true; syncDirtyUi(); }, m.tool.manifest.id); });
     });
     focusCtl?.syncDesignPanels();
   }
@@ -852,12 +893,39 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     viewEl.querySelectorAll('.me-cell').forEach((c, ci) => c.classList.toggle('is-active', ci === i));
     if (members[i]?.tool.manifest.singleInstance) activateSingle(i);
     const card = viewEl.querySelector<HTMLDetailsElement>(`details[data-me-card="${i}"]`);
+    if (members[i]) presenceCtl?.setActive(members[i]!.slot, null);
     if (!card || wasActive) return;
     card.open = true;
     scheduleSidebar();
     card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     card.classList.remove('me-flash'); void card.offsetWidth; card.classList.add('me-flash');
   };
+  presenceCtl = mountMultiEditPresence({
+    viewEl,
+    gridBar: viewEl.querySelector<HTMLElement>('.me-gridbar'),
+    members: members.map(m => ({ slot: m.slot, label: m.label })),
+    projectId: originFolderId,
+    localName: t('Teammate'),
+    onJumpToCell: (idx) => activateCell(idx),
+    onReloadRequested: () => { window.dispatchEvent(new Event('lolly:remount')); },
+  });
+  cleanups.push(() => presenceCtl?.dispose());
+  void host.profile.get().then((prof) => {
+    const p = prof as { name?: string; displayName?: string; id?: string } | null;
+    const name = String(p?.displayName || p?.name || '').trim();
+    if (name) presenceCtl?.setIdentity(name, p?.id);
+  }).catch(() => { /* keep default label */ });
+  const onCellNav = (e: KeyboardEvent): void => {
+    if (!e.altKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    const active = Number(viewEl.querySelector<HTMLElement>('.me-cell.is-active')?.dataset.meCell ?? -1);
+    const step = e.key === 'ArrowRight' ? 1 : -1;
+    const next = (active + step + members.length) % members.length;
+    e.preventDefault();
+    activateCell(next);
+    viewEl.querySelector<HTMLElement>(`.me-cell[data-me-cell="${next}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  document.addEventListener('keydown', onCellNav);
+  cleanups.push(() => document.removeEventListener('keydown', onCellNav));
   viewEl.querySelectorAll<HTMLElement>('[data-me-cell]').forEach(cell => {
     const i = Number(cell.dataset.meCell);
     cell.addEventListener('click', () => activateCell(i));
@@ -964,21 +1032,31 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     const hitText = (text: string): boolean =>
       !tokens.length || scoreHaystack([{ text: fold(text), weight: 1 }], tokens) > 0;
     viewEl.querySelectorAll<HTMLDetailsElement>('.me-card').forEach(card => {
-      // Ensure lazily-skipped panels exist before filtering them.
-      if (q && !card.open) { card.open = true; syncSidebar(); }
-      let hits = 0;
-      // Filter whole control ROWS - the label text lives on .input-row; the
-      // [data-input-id] attribute rides the control element inside it.
-      card.querySelectorAll<HTMLElement>('.me-inputs .input-row').forEach(row => {
-        const id = row.dataset.designFieldId ?? row.querySelector<HTMLElement>('[data-input-id]')?.dataset.inputId ?? '';
-        const hit = hitText(`${id} ${row.textContent ?? ''}`);
-        row.hidden = !hit;
-        if (hit) hits++;
-      });
+      const cardIdx = card.dataset.meCard;
+      const member = cardIdx !== undefined ? members[Number(cardIdx)] : undefined;
       const title = card.querySelector('.me-card-title')?.textContent ?? '';
       const titleHit = tokens.length > 0 && hitText(title);
-      if (titleHit) { card.querySelectorAll<HTMLElement>('.me-inputs .input-row').forEach(r => { r.hidden = false; }); hits++; }
-      card.classList.toggle('me-card--nomatch', q !== '' && hits === 0);
+      if (card.open) {
+        let hits = 0;
+        // Filter whole control ROWS - the label text lives on .input-row; the
+        // [data-input-id] attribute rides the control element inside it.
+        card.querySelectorAll<HTMLElement>('.me-inputs .input-row').forEach(row => {
+          const id = row.dataset.designFieldId ?? row.querySelector<HTMLElement>('[data-input-id]')?.dataset.inputId ?? '';
+          const hit = hitText(`${id} ${row.textContent ?? ''}`);
+          row.hidden = !hit;
+          if (hit) hits++;
+        });
+        if (titleHit) { card.querySelectorAll<HTMLElement>('.me-inputs .input-row').forEach(r => { r.hidden = false; }); hits++; }
+        card.classList.toggle('me-card--nomatch', q !== '' && hits === 0);
+      } else if (member && q) {
+        // Match against declared manifest metadata so searching never forces every
+        // collapsed off-screen cell to boot a runtime just to inspect its labels.
+        const manifestHit = titleHit || (member.tool.manifest.inputs ?? []).some((inp) =>
+          hitText(`${inp.id ?? ''} ${(inp as { label?: string }).label ?? ''} ${(inp as { group?: string }).group ?? ''} ${(inp as { description?: string }).description ?? ''}`));
+        card.classList.toggle('me-card--nomatch', !manifestHit);
+      } else {
+        card.classList.toggle('me-card--nomatch', q !== '' && !titleHit);
+      }
     });
     if (!q) {
       // Restore the resting state: everything visible, no dimmed cards.
@@ -1080,9 +1158,20 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     await state.save(m.slot, data, m.picture);
     m.data = data;
     m.dirty = false;
+    presenceCtl?.notifySaved(m.slot);
+    syncDirtyUi();
   }
-  async function saveAll(): Promise<void> {
-    for (let i = 0; i < members.length; i++) await saveOne(i);
+  async function saveAll(opts: { onlyDirty?: boolean } = {}): Promise<void> {
+    const idxs = members
+      .map((m, i) => (!opts.onlyDirty || m.dirty ? i : -1))
+      .filter(i => i >= 0);
+    const conflicts = idxs
+      .map(i => ({ label: members[i]!.label, names: presenceCtl?.conflictingNames(members[i]!.slot) ?? [] }))
+      .filter(c => c.names.length > 0);
+    if (conflicts.length) {
+      announce(tRaw('Also being edited by {names}.', { names: [...new Set(conflicts.flatMap(c => c.names))].join(', ') }));
+    }
+    await Promise.all(idxs.map(i => saveOne(i)));
   }
 
   // Send every design to Print Sheet as a live tool link - NO render is baked here.
@@ -1179,6 +1268,15 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     // work, so it sits before the export busy-guard below.
     if (target.closest<HTMLElement>('[data-me-tosheet]')) { toSheet(); return; }
     if (target.closest<HTMLElement>('[data-me-tobatch]')) { void toBatch(); return; }
+    const openBtn = target.closest<HTMLElement>('[data-me-open]');
+    if (openBtn) {
+      const i = Number(openBtn.dataset.meOpen);
+      const m = members[i];
+      if (!m) return;
+      if (m.dirty) await saveOne(i).catch(() => { /* still open the slot */ });
+      navigateTo(`#/tool/${encodeURIComponent(m.tool.manifest.id)}?_session=${encodeURIComponent(m.slot)}`);
+      return;
+    }
     const one = target.closest<HTMLElement>('[data-me-download]');
     const all = target.closest<HTMLElement>('[data-me-downloadall]');
     const save = target.closest<HTMLElement>('[data-me-saveall]');
