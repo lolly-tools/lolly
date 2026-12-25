@@ -5,15 +5,13 @@
  *   (including metadata-only `{}` catalog entries) -> selectable headline -> confirmed Download -> single Make another
  * - Bring a file routing: direct open with original preserved for unambiguous files, asking once
  *   when choice changes result (including ordinary photos: Edit in Design vs Assets library)
- * - Returning visitor Resume + Browse with strict account/org scope isolation across Resume, tiles,
+ * - Returning visitor account/org scope isolation across tiles,
  *   history, sign-out (refusing legacy unstamped rows), and async save-race protection in bridge/state.ts
  * - Policy & precedence compliance: invited guest, managed Work custom welcome notice (never bypassed
- *   by saved work), locked shelf, blank starter, direct utility link, returning expert layout/shortcuts,
- *   and hidePreviews accessibility rules.
+ *   by saved work), locked shelf, blank starter, direct utility link, returning expert layout/shortcuts.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://lolly.tools/#/' });
@@ -40,7 +38,7 @@ const { showWelcomeHero, closeWelcomeHero } = await import('../components/welcom
 const { openSavedSessionsDialog } = await import('../components/recents-dialog.ts');
 const { closeOrgWelcomeCard } = await import('../components/org-welcome-card.ts');
 const { galleryWelcomeStep, placeGalleryWelcome, WELCOME_AUDIENCE_KEY } = await import('./gallery-welcome.ts');
-const { renderFirstMinuteMarkup, renderResumeMarkup, resolveResumePiece } = await import('./gallery-first-minute.ts');
+const { renderFirstMinuteMarkup } = await import('./gallery-first-minute.ts');
 const { _resetAccountScopeForTests, accountScopeKey, filterAuthorisedSessions, setAccountScope } = await import('../lib/account-scope.ts');
 const { _resetOrgFirstExperienceForTests, setOrgFirstExperience } = await import('../lib/org-first-experience.ts');
 const { resolveTemplateSeed } = await import('../lib/template-ref.ts');
@@ -335,7 +333,7 @@ test('bridge/state.ts captures accountScope before async awaits and prevents cro
   assert.equal(store.has('design:concurrent-slot'), false, 'write-time ownership re-check blocks concurrent cross-scope overwrite');
 });
 
-test('returning visitor Resume, tiles, and History enforce strict account/org scope isolation including post-sign-out legacy refusal', async () => {
+test('returning visitor tiles and History enforce strict account/org scope isolation including post-sign-out legacy refusal', async () => {
   await resetEnv();
 
   const aliceScope = { kind: 'member' as const, instance: 'https://work.example', orgId: 'acme', subject: 'alice' };
@@ -377,37 +375,16 @@ test('returning visitor Resume, tiles, and History enforce strict account/org sc
     },
   ];
 
-  const baseArgs = {
-    savedEntries,
-    tools: TOOLS,
-    hiddenTools: new Set<string>(),
-    capabilities: undefined,
-    programmeMember: false,
-  };
-
-  // Member Alice sees ONLY Alice's entries across Resume, tiles, and History.
   setAccountScope(aliceScope);
   assert.deepEqual(filterAuthorisedSessions(savedEntries).map((e) => e.slot), ['design:alice-secret']);
-  assert.equal(resolveResumePiece(baseArgs)?.slot, 'design:alice-secret');
-  const aliceHtml = renderResumeMarkup(baseArgs);
-  assert.match(aliceHtml, />Resume</);
-  assert.match(aliceHtml, />Browse</);
-  assert.match(aliceHtml, /resume-card-icon/, 'renders icon fallback alongside thumbnail for hidePreviews');
-  assert.doesNotMatch(aliceHtml, /Bob Event QR|Local Poster|Pre-migration Legacy/);
 
   // Switch to Member Bob: Alice's secret piece and thumbnail NEVER leak.
   setAccountScope(bobScope);
   assert.deepEqual(filterAuthorisedSessions(savedEntries).map((e) => e.slot), ['qr-code:bob-event']);
-  const bobHtml = renderResumeMarkup(baseArgs);
-  assert.doesNotMatch(bobHtml, /Alice Confidential|QUxJQ0U=/);
-  assert.match(bobHtml, /Bob Event QR/);
 
   // Sign out to local: member rows AND legacy unstamped rows are BOTH refused; only explicit local row appears.
   setAccountScope(null);
   assert.deepEqual(filterAuthorisedSessions(savedEntries).map((e) => e.slot), ['design:local-poster']);
-  const localHtml = renderResumeMarkup(baseArgs);
-  assert.doesNotMatch(localHtml, /Alice Confidential|Bob Event QR|Pre-migration Legacy|QUxJQ0U=|Qk9C|TEVHQUNZ/);
-  assert.match(localHtml, /Local Poster/);
 
   // Open History/Recents dialog as Alice: filters out Bob/local rows AND closes immediately on account switch!
   setAccountScope(aliceScope);
@@ -421,16 +398,9 @@ test('returning visitor Resume, tiles, and History enforce strict account/org sc
   setAccountScope(bobScope);
   assert.equal(document.querySelector('dialog[data-history-dialog][open]'), null, 'open History dialog closes immediately on account switch');
 
-  // Invited guest: NEVER sees any session in Resume, tiles, or History.
+  // Invited guest: NEVER sees any session in tiles or History.
   setAccountScope({ kind: 'guest', instance: 'https://work.example', guestId: 'guest-99' });
   assert.deepEqual(filterAuthorisedSessions(savedEntries), []);
-  assert.equal(resolveResumePiece(baseArgs), null);
-  assert.equal(renderResumeMarkup(baseArgs), '');
-
-  // Verify gallery.css hides .resume-card-thumb and reveals .resume-card-icon under data-a11y-previews="hidden".
-  const galleryCss = readFileSync(new URL('../styles/parts/gallery.css', import.meta.url), 'utf8');
-  assert.match(galleryCss, /html\[data-a11y-previews="hidden"\]\s+\.resume-card-thumb\s*\{\s*display:\s*none;/);
-  assert.match(galleryCss, /html\[data-a11y-previews="hidden"\]\s+\.resume-card-thumb\s*\+\s*\.resume-card-icon\s*\{\s*display:\s*inline-flex;/);
 });
 
 test('policy & precedence compliance: invited guest, managed Work custom welcome notice (never bypassed by saved work), blank starter, direct utility link, and returning expert', async () => {
@@ -471,17 +441,12 @@ test('policy & precedence compliance: invited guest, managed Work custom welcome
   }), /data-first-minute="qr-code"/);
   setOrgFirstExperience(null);
 
-  // 4. Direct utility link (#/u) or deep-linked tool dialog: welcome and Resume both stand aside.
+  // 4. Direct utility link (#/u) or deep-linked tool dialog: welcome stays out of the way.
   localStorage.setItem(WELCOME_AUDIENCE_KEY, 'demo');
   placeGalleryWelcome(galleryRoot, demoHost, { only: 'utility' });
   assert.equal(document.querySelector('.welcome-hero'), null, 'direct utility link never interrupted by welcome');
   assert.deepEqual(await galleryWelcomeStep(demoHost, () => true, false, { only: 'utility', root: () => galleryRoot }), { unbranded: false });
   assert.deepEqual(await galleryWelcomeStep(demoHost, () => true, false, { hasDirectTask: true, root: () => galleryRoot }), { unbranded: false });
-  assert.equal(resolveResumePiece({
-    only: 'utility',
-    savedEntries: [{ slot: 'design:1', toolId: 'design', updatedAt: '2026-12-20T00:00:00Z', accountScope: 'local' }],
-    tools: TOOLS, hiddenTools: new Set(), capabilities: undefined, programmeMember: false,
-  }), null);
 
   // 5. Blank starter receives blank welcome step when policy permits.
   localStorage.clear();

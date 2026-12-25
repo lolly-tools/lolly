@@ -239,3 +239,27 @@ test('scope loss clears a mounted poster synchronously and rejects an outstandin
     _setBaseForTests('');
   }
 });
+
+test('returning to Tools keeps saved work in History without a Resume or Browse row', async () => {
+  const view = document.getElementById('view')! as HTMLElement & { _cleanup?: () => void };
+  const win = window as unknown as { __toolIndex?: unknown };
+  const previous = win.__toolIndex;
+  win.__toolIndex = { tools: [{ id: 'darkroom', name: 'Darkroom', category: 'designer', formats: ['png'] }] };
+  const host = fakeHost();
+  const saved = {
+    slot: 'darkroom:photo', toolId: 'darkroom', label: 'Darkroom', accountScope: 'local',
+    updatedAt: '2026-12-20T12:00:00Z',
+  };
+  try {
+    await mountGallery(view, {
+      ...host, state: { ...host.state, list: async () => [saved] },
+    } as unknown as Parameters<typeof mountGallery>[1]);
+    assert.equal(view.querySelector('.history-fab-count')?.textContent, '1');
+    assert.ok(view.querySelector('.tool-masonry .gtile[data-tool-id="darkroom"]'));
+    assert.equal(view.querySelector('.first-minute-card, [data-resume-card], [data-browse-gallery]'), null);
+    assert.equal(view.querySelector('.welcome-hero'), null);
+  } finally {
+    view._cleanup?.();
+    win.__toolIndex = previous;
+  }
+});
