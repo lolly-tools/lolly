@@ -63,7 +63,7 @@ base64 = "0.23"
 tempfile = "3"
 # Reads the symbol library the page hands over (src/creative_apps.rs) before any of
 # it reaches another app's folder. Already in the tree through plist.
-quick-xml = "0.42"
+quick-xml = "0.43"
 tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
 # Native ONNX Runtime for the reword generator (src/reword.rs), the only native
 # inference left here - background removal dropped its native path when the full
