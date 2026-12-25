@@ -57157,9 +57157,9 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-arrayvec 0.7.8
+arrayvec 0.7.9
 License: MIT OR Apache-2.0
-Source: https://crates.io/crates/arrayvec/0.7.8
+Source: https://crates.io/crates/arrayvec/0.7.9
 
 LICENSE-APACHE
                               Apache License
@@ -57982,9 +57982,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-crc32fast 1.5.4
+crc32fast 1.5.6
 License: MIT OR Apache-2.0
-Source: https://crates.io/crates/crc32fast/1.5.4
+Source: https://crates.io/crates/crc32fast/1.5.6
 
 LICENSE-APACHE
                                  Apache License
@@ -58213,9 +58213,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-ctor 1.0.14
+ctor 1.0.15
 License: Apache-2.0 OR MIT
-Source: https://crates.io/crates/ctor/1.0.14
+Source: https://crates.io/crates/ctor/1.0.15
 
 LICENSE-APACHE
 Apache License
@@ -60770,9 +60770,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-image-webp 0.2.4
+image-webp 0.2.5
 License: MIT OR Apache-2.0
-Source: https://crates.io/crates/image-webp/0.2.4
+Source: https://crates.io/crates/image-webp/0.2.5
 
 LICENSE-APACHE
 
@@ -60981,9 +60981,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-itoa 1.0.18
+itoa 1.0.19
 License: MIT OR Apache-2.0
-Source: https://crates.io/crates/itoa/1.0.18
+Source: https://crates.io/crates/itoa/1.0.19
 
 LICENSE-APACHE
                               Apache License
@@ -61189,9 +61189,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-libc 0.2.191
+libc 0.2.192
 License: MIT OR Apache-2.0
-Source: https://crates.io/crates/libc/0.2.191
+Source: https://crates.io/crates/libc/0.2.192
 
 LICENSE-APACHE
                               Apache License
@@ -61683,9 +61683,9 @@ have been licensed under extremely permissive terms.
 Copyright notices are retained in src/* files where relevant.
 
 
-link-section 0.19.4
+link-section 0.19.5
 License: Apache-2.0 OR MIT
-Source: https://crates.io/crates/link-section/0.19.4
+Source: https://crates.io/crates/link-section/0.19.5
 
 LICENSE-APACHE
 Apache License
@@ -62133,9 +62133,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-memchr 2.8.3
+memchr 2.8.4
 License: Unlicense OR MIT
-Source: https://crates.io/crates/memchr/2.8.3
+Source: https://crates.io/crates/memchr/2.8.4
 
 COPYING
 This project is dual-licensed under the Unlicense and MIT licenses.
@@ -62935,9 +62935,9 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-pin-project-lite 0.2.18
+pin-project-lite 0.2.19
 License: Apache-2.0 OR MIT
-Source: https://crates.io/crates/pin-project-lite/0.2.18
+Source: https://crates.io/crates/pin-project-lite/0.2.19
 
 LICENSE-APACHE
 
@@ -63608,9 +63608,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-rustc-hash 2.1.3
+rustc-hash 2.1.5
 License: Apache-2.0 OR MIT
-Source: https://crates.io/crates/rustc-hash/2.1.3
+Source: https://crates.io/crates/rustc-hash/2.1.5
 
 LICENSE-APACHE
                               Apache License
@@ -63816,9 +63816,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-serde 1.0.229
+serde 1.0.230
 License: MIT OR Apache-2.0
-Source: https://crates.io/crates/serde/1.0.229
+Source: https://crates.io/crates/serde/1.0.230
 
 LICENSE-APACHE
                               Apache License
@@ -64024,9 +64024,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-serde_core 1.0.229
+serde_core 1.0.230
 License: MIT OR Apache-2.0
-Source: https://crates.io/crates/serde_core/1.0.229
+Source: https://crates.io/crates/serde_core/1.0.230
 
 LICENSE-APACHE
                               Apache License
@@ -64831,9 +64831,9 @@ license-mit
     SOFTWARE
 
 
-zlib-rs 0.6.8
+zlib-rs 0.6.10
 License: Zlib
-Source: https://crates.io/crates/zlib-rs/0.6.8
+Source: https://crates.io/crates/zlib-rs/0.6.10
 
 LICENSE
 (C) 2024 Trifecta Tech Foundation 
