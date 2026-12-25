@@ -7,6 +7,8 @@ import { mountAssetViewerDetails } from '../../components/asset-viewer-details.t
 import { mountAssetInspectorDock } from '../../components/asset-inspector-dock.ts';
 import { openAssetInText } from '../../lib/text-handoff.ts';
 import { mountModelPreview } from '../../lib/model-preview.ts';
+import { isRadianceAsset } from '../../lib/model-upload.ts';
+import { mountRadiancePreview } from '../../lib/radiance-preview.ts';
 import { mountSpecialPreview } from './special-preview.ts';
 import { workspaceTemplateOf } from '../../lib/workspace-templates.ts';
 import { paintSyntaxPreview, syntaxLanguageForFile } from '../../lib/syntax-preview.ts';
@@ -510,6 +512,7 @@ export function buildSheet(dt: DetailsCtx): void {
         ${treatable ? `<div class="cat-dl-section">${cat.thumbs.treatmentSwatchRow(dt.dTreatment)}</div>` : ''}
       </div>`; dt.content = content;
   let destroyModelPreview: (() => void) | undefined;
+  let destroyRadiancePreview: (() => void) | undefined;
   let destroySpecialPreview: (() => void) | undefined;
   // Exits inline trim mode, or null when no card is up. Assigned by enterInlineTrim
   // below; declared here so the modal's onClose can answer an open card (its teardown
@@ -533,6 +536,7 @@ export function buildSheet(dt: DetailsCtx): void {
       disposeInspector?.();
       dt.zoomDispose?.();
       destroyModelPreview?.();
+      destroyRadiancePreview?.();
       destroySpecialPreview?.();
       dt.formatViewer?.destroy();
       dt.previewStatusDispose?.();
@@ -572,6 +576,10 @@ export function buildSheet(dt: DetailsCtx): void {
   if (ref.type === 'model') {
     const preview = dlg.querySelector<HTMLElement>('.cat-preview-content');
     if (preview) destroyModelPreview = mountModelPreview(preview, ref);
+  }
+  if (isRadianceAsset(ref)) {
+    const slot = dlg.querySelector<HTMLElement>('[data-radiance-preview]');
+    if (slot) destroyRadiancePreview = mountRadiancePreview(slot, ref);
   }
   if (specialPreview) {
     const preview = dlg.querySelector<HTMLElement>('.cat-preview-content');

@@ -12,6 +12,25 @@ import { motionVideoThumb } from '../lib/preview-media.ts';
 import { assetViewerKind } from '../lib/asset-viewer-source.ts';
 import { thumbImgHtml } from '../lib/asset-thumb-src.ts';
 
+export function handlePickerImgError(
+  target: EventTarget | null,
+  labelForId: (id: string) => string,
+): void {
+  if (!(target instanceof HTMLImageElement)) return;
+  if (target.classList.contains('asset-picker-toolitem-preview')) {
+    target.closest('.asset-picker-toolitem')?.classList.add('no-preview');
+    return;
+  }
+  if (!target.classList.contains('asset-picker-thumb') || target.hasAttribute('data-thumb-fallback')) return;
+  const card = target.closest<HTMLElement>('[data-asset-id]') ?? target.closest<HTMLElement>('.asset-picker-card')?.querySelector<HTMLElement>('[data-asset-id]');
+  const label = (card?.dataset.assetId ? labelForId(card.dataset.assetId) : '') || '▦';
+  const stub = target.ownerDocument.createElement('span');
+  stub.className = 'asset-picker-thumb asset-picker-thumb-stub';
+  stub.setAttribute('aria-hidden', 'true');
+  stub.textContent = label;
+  target.replaceWith(stub);
+}
+
 // Playback starts on hover, focus or the centred touch tile through the shared media policy.
 export function videoThumb(url: string, className: string): string {
   return motionVideoThumb(url, className);
@@ -74,11 +93,29 @@ export function libraryCardThumb(ref: AssetRef): string {
   return thumbImgHtml(ref, 'asset-picker-thumb');
 }
 
+function docOrFontThumb(ref: AssetRef): string {
+  if (typeof ref.meta?.thumbUrl === 'string') {
+    return `<img class="asset-picker-thumb" src="${escapeHtml(ref.meta.thumbUrl)}" alt="" loading="lazy" decoding="async">`;
+  }
+  if (ref.type === 'font') return fontThumbHtml(ref, 'asset-picker-thumb asset-picker-thumb-stub');
+  const format = String(ref.format ?? ref.meta?.format ?? '').toLowerCase();
+  if (assetViewerKind(format) === 'pdf') {
+    return `<span class="asset-picker-thumb asset-picker-thumb-stub" data-pdf-thumb="${escapeHtml(ref.id)}" aria-hidden="true">▦</span>`;
+  }
+  return `<span class="asset-picker-thumb asset-picker-thumb-stub" aria-hidden="true">${escapeHtml(format.toUpperCase() || '▦')}</span>`;
+}
+
+function isDocOrFontRef(ref: AssetRef): boolean {
+  const format = String(ref.format ?? ref.meta?.format ?? '').toLowerCase();
+  return ref.type === 'font' || ['pdf', 'converted'].includes(assetViewerKind(format));
+}
+
 // A user upload's picture. Its lottie url is the JSON itself, so it plays as a looping motion
 // marker (autoplayLottieThumbs mounts it on screen); the ▶ stub is only the pre-mount resting
 // frame. An uploaded track shows its measured waveform once mountAudioThumbs has measured the track.
 export function userCardThumb(ref: AssetRef): string {
   if (isMogrtAsset(ref)) return mogrtThumb(ref);
+  if (isDocOrFontRef(ref)) return docOrFontThumb(ref);
   if (ref.type === 'lottie') return lottieThumb(ref, 'asset-picker-thumb') ?? `<span class="asset-picker-thumb asset-picker-thumb-stub" aria-hidden="true">▶</span>`;
   if (ref.type === 'video') return videoThumb(ref.url, 'asset-picker-thumb');
   if (ref.type === 'audio') return audioThumb(ref, 'asset-picker-thumb');
@@ -98,13 +135,7 @@ export function projectImageCardHtml(ref: AssetRef, actions: {
 }): string {
   const { upscaleButton, matteButton, vidMatteButton, formatBadge } = actions;
   const name = String(ref.meta?.name ?? t('Image'));
-  const thumb = isMogrtAsset(ref) ? mogrtThumb(ref) : ref.type === 'lottie'
-    ? (lottieThumb(ref, 'asset-picker-thumb') ?? `<span class="asset-picker-thumb asset-picker-thumb-stub" aria-hidden="true">▶</span>`)
-    : ref.type === 'video'
-      ? videoThumb(ref.url, 'asset-picker-thumb')
-      : ref.type === 'audio'
-        ? audioThumb(ref, 'asset-picker-thumb')
-        : thumbImgHtml(ref, 'asset-picker-thumb');
+  const thumb = userCardThumb(ref);
   const upBtn = upscaleButton(ref, name);
   const cutBtn = matteButton(ref, name);
   const vidBtn = vidMatteButton(ref, name);

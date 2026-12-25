@@ -148,5 +148,5 @@ let installed = false;
 export function installThumbFallback(doc: Document | undefined = globalThis.document): void {
   if (installed || !doc) return;
   installed = true;
-  doc.addEventListener('error', (event) => { swapToFallback(event.target); }, true);
+  doc.addEventListener('error', (event) => { if (swapToFallback(event.target)) event.stopPropagation(); }, true);
 }
