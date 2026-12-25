@@ -491,8 +491,8 @@ test('an abandoned token lookup cannot edit a new Design selection', async () =>
   } finally { h.handle.destroy(); }
 });
 /**
- * Opens every section around a control, as a person must before the keyboard can reach it.
- * A section is opened by its own header, so the column remembers it across a rebuild.
+ * Opens every section around a control, which a person does before typing in that control.
+ * Each section opens from its own header, so the column keeps it open across a rebuild.
  */
 const unfold = (el: HTMLElement): void => {
   for (let at: HTMLElement | null = el; at; at = at.parentElement) {
