@@ -3,7 +3,7 @@
   "name": "Pricing",
   "description": "Plans as columns, features as rows, ticks and crosses, and one plan picked out as the recommended one.",
   "a11yLabel": "Pricing table: {{default heading \"Pricing\"}}",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "engineVersion": "^1.358.0",
   "status": "community",
   "category": "everyone",
@@ -103,16 +103,122 @@
           ]
         }
       }
+    },
+    {
+      "label": "Editorial matrix",
+      "values": {
+        "heading": "Feature matrix by edition",
+        "subheading": "A structured overview for technical reviews and procurement.",
+        "billingNote": "All prices in EUR, excl. VAT.",
+        "layout": "matrix",
+        "visualStyle": "editorial",
+        "highlight": 2,
+        "highlightLabel": "Standard",
+        "cta": "Select edition",
+        "background": "{color.semantic.surface}",
+        "accent": "{color.semantic.primary}",
+        "data": {
+          "columns": ["Capability", "Community", "Standard", "Enterprise"],
+          "rows": [
+            ["Price", "EUR 0", "EUR 49 / mo", "Custom"],
+            ["Tagline", "Open source core", "Production teams", "Regulated orgs"],
+            ["On-device rendering", "yes", "yes", "yes"],
+            ["Shared brand kits", "no", "yes", "yes"],
+            ["Role-based access", "no", "yes", "yes"],
+            ["Audit exports", "no", "no", "yes"],
+            ["SLA response", "Community", "Next business day", "> 4 hours"]
+          ]
+        }
+      }
+    },
+    {
+      "label": "Spotlight hero",
+      "values": {
+        "heading": "Find your pace",
+        "subheading": "Start gently and expand whenever your team is ready.",
+        "billingNote": "Billed annually. Save 20%.",
+        "layout": "spotlight",
+        "visualStyle": "sanctuary",
+        "highlight": 2,
+        "highlightLabel": "Recommended",
+        "cta": "Begin now",
+        "background": "{color.semantic.surface}",
+        "accent": "{color.semantic.primary}",
+        "data": {
+          "columns": ["Feature", "Quiet", "Studio", "Atelier"],
+          "rows": [
+            ["Price", "$12 / mo", "$34 / mo", "$88 / mo"],
+            ["Tagline", "Personal archive", "Small creative teams", "Multi-brand houses"],
+            ["Workspaces", "2", "10", "Unlimited"],
+            ["Shared libraries", "no", "yes", "yes"],
+            ["Print proofs", "yes", "yes", "yes"],
+            ["Dedicated steward", "no", "no", "yes"]
+          ]
+        }
+      }
+    },
+    {
+      "label": "Sanctuary retreat",
+      "values": {
+        "heading": "Seasonal residency",
+        "subheading": "Quiet rooms, daylight studios, and unhurried time to make.",
+        "billingNote": "Flexible seasonal pricing. Cancel anytime.",
+        "layout": "cards",
+        "visualStyle": "sanctuary",
+        "highlight": 2,
+        "highlightLabel": "Guest favourite",
+        "cta": "Reserve dates",
+        "background": "{color.semantic.surface}",
+        "accent": "{color.semantic.primary}",
+        "data": {
+          "columns": ["Included", "Day pass", "Week stay", "Full season"],
+          "rows": [
+            ["Price", "$65", "$420", "$1,450"],
+            ["Tagline", "One calm day", "Seven nights", "Four weeks"],
+            ["Desk and easel", "yes", "yes", "yes"],
+            ["Private room", "no", "yes", "yes"],
+            ["Shared table dinners", "no", "yes", "yes"],
+            ["Kiln and press access", "no", "no", "yes"]
+          ]
+        }
+      }
+    },
+    {
+      "label": "High-contrast plans",
+      "values": {
+        "heading": "Clear plans, zero guesswork",
+        "subheading": "High-visibility tiers built for rapid comparison in decks and print.",
+        "billingNote": "Transparent pricing with no hidden overage fees.",
+        "layout": "spotlight",
+        "visualStyle": "contrast",
+        "highlight": 2,
+        "highlightLabel": "Best value",
+        "cta": "Choose plan",
+        "background": "{color.semantic.surface}",
+        "accent": "{color.semantic.primary}",
+        "data": {
+          "columns": ["Feature", "Basic", "Pro", "Scale"],
+          "rows": [
+            ["Price", "$19 / mo", "$59 / mo", "$149 / mo"],
+            ["Tagline", "Single project", "Growing product team", "Full department"],
+            ["Seats", "1", "10", "50"],
+            ["API access", "no", "yes", "yes"],
+            ["Custom domain", "no", "yes", "yes"],
+            ["Priority support", "no", "Email", "> Dedicated"]
+          ]
+        }
+      }
     }
   ],
   "render": {
     "portable": true,
     "video": { "duration": 4, "wait": 0 },
+    "denseSections": ["Highlight", "Look", "Treatment"],
     "sectionIcons": {
       "Treatment": "paintbrush",
       "Text": "font",
       "Highlight": "star",
-      "Look": "paintbrush"
+      "Look": "palette"
     },
     "width": 1600,
     "height": 1000,
@@ -171,6 +277,16 @@
       "section": "Text"
     },
     {
+      "id": "billingNote",
+      "label": "Billing note",
+      "type": "text",
+      "default": "",
+      "maxLength": 120,
+      "placeholder": "Billed annually. Save 20%.",
+      "help": "Optional short note shown beneath the heading and sub-heading, such as billing cadence or tax details.",
+      "section": "Text"
+    },
+    {
       "id": "cta",
       "label": "Button label",
       "type": "text",
@@ -226,15 +342,72 @@
     },
     {
       "id": "layout",
-      "display": "segmented",
+      "display": "picker",
       "label": "Layout",
       "type": "select",
       "default": "cards",
       "options": [
-        { "value": "cards", "label": "Cards" },
-        { "value": "grid", "label": "Comparison grid" }
+        {
+          "value": "cards",
+          "label": "Cards",
+          "group": "Structure",
+          "glyph": "M3 5h5v14H3zM9.5 4h5v16h-5zM16 5h5v14h-5z"
+        },
+        {
+          "value": "grid",
+          "label": "Comparison grid",
+          "group": "Structure",
+          "glyph": "M3 4h18v16H3zM3 9h18M3 13h18M3 17h18M9 4v16M15 4v16"
+        },
+        {
+          "value": "matrix",
+          "label": "Matrix",
+          "group": "Structure",
+          "glyph": "M3 5h18M3 9h18M3 13h18M3 17h18M3 20h18M8.5 5v15M14.5 5v15"
+        },
+        {
+          "value": "spotlight",
+          "label": "Spotlight",
+          "group": "Structure",
+          "glyph": "M3 7h4.5v11H3zM9 3h6v18H9zM16.5 7H21v11h-4.5z"
+        }
       ],
-      "help": "Cards gives each plan its own panel. Comparison grid is flat, with a hairline under every feature row.",
+      "help": "Cards gives each plan its own panel. Comparison grid is flat with hairlines. Matrix renders a horizontal comparison table. Spotlight elevates the featured plan.",
+      "section": "Look"
+    },
+    {
+      "id": "visualStyle",
+      "display": "picker",
+      "label": "Visual style",
+      "type": "select",
+      "default": "classic",
+      "options": [
+        {
+          "value": "classic",
+          "label": "Classic",
+          "group": "Style",
+          "glyph": "M4 5h16v14H4zM4 10h16M10 5v14"
+        },
+        {
+          "value": "sanctuary",
+          "label": "Sanctuary",
+          "group": "Style",
+          "glyph": "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 9h10M7 13h6M7 16h4"
+        },
+        {
+          "value": "editorial",
+          "label": "Editorial",
+          "group": "Style",
+          "glyph": "M3 5h18M3 9h18M3 19h18M9 9v10M15 9v10"
+        },
+        {
+          "value": "contrast",
+          "label": "Contrast",
+          "group": "Style",
+          "glyph": "M3 4h18v16H3zM3 4h18v5H3zM6 13h5M6 16h12"
+        }
+      ],
+      "help": "Classic keeps the clean default sheet. Sanctuary adds airy spacing and delicate hairlines. Editorial uses sharp architectural rules. Contrast applies bold borders and an inverted featured header.",
       "section": "Look"
     },
     {

@@ -14,21 +14,74 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #ffffff;
-  color: #000000;
+  background: var(--p2i-bg, #ffffff);
+  color: var(--p2i-fg, #000000);
   container-type: size;
+  box-sizing: border-box;
+}
+
+.p2i-frame {
+  position: absolute;
+  inset: var(--p2i-pad, 32px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.p2i-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqmin;
+  margin-bottom: 1.8cqmin;
+  color: var(--p2i-muted, #555555);
+  font-family: var(--font-mono, 'SUSE Mono', ui-monospace, monospace);
+  font-size: max(11px, 1.9cqmin);
+  line-height: 1.2;
+}
+
+.p2i-title {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p2i-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8cqmin;
+  flex-shrink: 0;
+}
+
+.p2i-dots i {
+  display: block;
+  width: max(8px, 1.2cqmin);
+  height: max(8px, 1.2cqmin);
+  border-radius: 50%;
+  background: var(--p2i-rule, #444444);
+}
+
+.p2i-dots i:first-child {
+  background: var(--p2i-accent, #2563eb);
 }
 
 .p2i-cols {
-  position: absolute;
-  inset: var(--p2i-pad, 32px);
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
 
   columns: var(--p2i-cols, 1);
   column-gap: calc(var(--p2i-fs, 14px) * 2);
   /* A hairline between columns so the reading order stays unambiguous once the
      text is dense. Light enough that it can't be mistaken for a glyph. */
-  column-rule: 1px solid #e5e5e5;
+  column-rule: 1px solid var(--p2i-rule, #e5e5e5);
   /* Fill each column to the bottom before starting the next one, rather than
      balancing. Balancing would leave every column short of the box, and the
      template's fit test reads "does it overflow to an N+1th column?" - which
@@ -42,6 +95,122 @@
   /* Long unbroken runs (URLs, base64, hashes) would otherwise punch out of the
      column and get clipped rather than wrapped. */
   overflow-wrap: break-word;
+}
+
+.p2i-root[data-font="sans"] .p2i-cols {
+  font-family: var(--font-brand, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  font-variant-ligatures: normal;
+}
+
+.p2i-root[data-font="mono"] .p2i-cols {
+  font-family: var(--font-mono, 'SUSE Mono', ui-monospace, monospace);
+  font-variant-ligatures: none;
+}
+
+/* ── Card Style: Clean (default, unchanged appearance) ── */
+
+.p2i-clean .p2i-header {
+  padding-bottom: 1.2cqmin;
+  border-bottom: 1px solid var(--p2i-rule, #e5e5e5);
+}
+
+/* ── Card Style: Paper (warm refined reading sheet, delicate inner border) ── */
+
+.p2i-paper .p2i-frame {
+  border: 1px solid var(--p2i-border, #c8bfb0);
+  padding: clamp(16px, 3cqmin, 40px);
+  background: var(--p2i-surface-alt, #f0e9db);
+}
+
+.p2i-paper .p2i-header {
+  padding-bottom: 1.4cqmin;
+  margin-bottom: 2.2cqmin;
+  border-bottom: 1px solid var(--p2i-rule, #c8bfb0);
+  font-family: var(--font-brand, ui-sans-serif, system-ui, sans-serif);
+  color: var(--p2i-accent, #1d1a16);
+}
+
+.p2i-paper .p2i-title {
+  letter-spacing: 0.14em;
+  font-weight: 600;
+}
+
+/* ── Card Style: Terminal (developer dark frame with window bar) ── */
+
+.p2i-terminal .p2i-frame {
+  border: 1px solid var(--p2i-border, #30363d);
+  border-radius: 1.6cqmin;
+  overflow: hidden;
+  background: var(--p2i-bg, #0d1117);
+}
+
+.p2i-terminal .p2i-header {
+  padding: max(10px, 1.4cqmin) max(14px, 2cqmin);
+  margin-bottom: 0;
+  background: var(--p2i-surface-alt, #161b22);
+  border-bottom: 1px solid var(--p2i-border, #30363d);
+  color: var(--p2i-muted, #9da7b3);
+}
+
+.p2i-terminal .p2i-title {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  margin-left: 0.6cqmin;
+}
+
+.p2i-terminal .p2i-cols {
+  padding: max(14px, 2.4cqmin);
+}
+
+/* ── Card Style: Editorial (architectural rules, sharp poise) ── */
+
+.p2i-editorial .p2i-frame {
+  border-top: 3px solid var(--p2i-border, #17232b);
+  border-bottom: 1px solid var(--p2i-border, #17232b);
+  padding-top: clamp(12px, 2cqmin, 28px);
+  padding-bottom: clamp(12px, 2cqmin, 28px);
+}
+
+.p2i-editorial .p2i-header {
+  padding-bottom: 1.2cqmin;
+  margin-bottom: 2cqmin;
+  border-bottom: 1px solid var(--p2i-rule, #8b949e);
+  color: var(--p2i-fg, #17232b);
+}
+
+.p2i-editorial .p2i-title {
+  letter-spacing: 0.16em;
+  font-weight: 800;
+}
+
+.p2i-editorial .p2i-cols {
+  column-rule-width: 1px;
+  column-rule-color: var(--p2i-rule, #8b949e);
+}
+
+/* ── Card Style: High contrast (OCR & vision-model legibility) ── */
+
+.p2i-high-contrast .p2i-frame {
+  border: 4px solid #000000;
+  padding: clamp(12px, 2.2cqmin, 28px);
+  background: #ffffff;
+}
+
+.p2i-high-contrast .p2i-header {
+  margin: calc(-1 * clamp(12px, 2.2cqmin, 28px)) calc(-1 * clamp(12px, 2.2cqmin, 28px)) 2cqmin;
+  padding: max(8px, 1.2cqmin) clamp(12px, 2.2cqmin, 28px);
+  background: #000000;
+  color: #ffffff;
+}
+
+.p2i-high-contrast .p2i-title {
+  letter-spacing: 0.12em;
+  font-weight: 800;
+}
+
+.p2i-high-contrast .p2i-cols {
+  column-rule: 2px solid #000000;
 }
 
 .p2i-cols p {

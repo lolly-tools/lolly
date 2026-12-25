@@ -59,6 +59,16 @@
   width: 20%;
   background: var(--on-accent);
 }
+.way-index {
+  display: none;
+  flex: none;
+  font-size: calc(var(--label-px, 32px) * 0.56);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  line-height: 1;
+}
 .way-signal .way-key { left: 12%; }
 .way-orbit .way-key { left: 65%; border-radius: 999px; }
 .way-signal .way-heading, .way-orbit .way-heading { letter-spacing: -.035em; }
@@ -94,11 +104,423 @@
   outline-offset: calc(var(--gap) * .32);
 }
 .way-orbit .way-split-lead { border-radius: var(--gap); }
+
+/* Directory and hero layouts */
+.way-list--directory {
+  row-gap: 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+.way-list--directory .way-row {
+  border-bottom: 1px solid var(--hairline);
+  padding-inline: calc(var(--gap) * 0.35);
+}
+.way-list--directory .way-row:last-child { border-bottom: 0; }
+.way-list--directory .way-index { display: inline-block; }
+
+.way-list--hero {
+  row-gap: calc(var(--gap) * 0.6);
+  grid-auto-rows: minmax(0, 1fr);
+}
+.way-list--hero:has(.way-row--hero) {
+  grid-template-rows: 1.55fr repeat(var(--sec-rows, 1), minmax(0, 1fr));
+}
+.way-list--hero:has(.way-row--hero):not(:has(.way-row:nth-child(2))) {
+  grid-template-rows: 1fr;
+}
+.way-row--hero {
+  grid-column: 1 / -1;
+  border-bottom: max(2px, calc(var(--accent-h) * 0.25)) solid var(--accent);
+  padding-block: calc(var(--gap) * 0.25);
+}
+.way-row--hero .way-label {
+  font-size: var(--hero-label-px, var(--label-px));
+  letter-spacing: -0.025em;
+}
+.way-row--hero .way-arrow {
+  width: var(--hero-arrow-px, var(--arrow-px));
+  height: var(--hero-arrow-px, var(--arrow-px));
+  font-size: var(--hero-arrow-px, var(--arrow-px));
+}
+.way-row--hero .way-index {
+  font-size: calc(var(--hero-label-px, var(--label-px)) * 0.42);
+}
+
+/* Sanctuary: calm hospitality and editorial poise */
+.way-sanctuary {
+  box-shadow: inset 0 0 0 calc(var(--gap) * 0.55) transparent;
+}
+.way-sanctuary .way-accent {
+  background: var(--accent-edge);
+  height: max(2px, calc(var(--accent-h) * 0.45));
+}
+.way-sanctuary .way-key {
+  left: 50%;
+  width: 14%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  border-radius: 999px;
+}
+.way-sanctuary .way-body {
+  position: relative;
+}
+.way-sanctuary .way-body::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--pad-y) * 0.42) calc(var(--pad-x) * 0.42);
+  border: 1px solid var(--accent-edge);
+  border-radius: calc(var(--brand-radius, 2cqmin) * 0.75);
+  pointer-events: none;
+}
+.way-sanctuary .way-event {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: calc(var(--event-px) * 0.86);
+  font-weight: 500;
+  color: var(--muted);
+}
+.way-sanctuary .way-heading {
+  font-weight: clamp(300, var(--text-weight, 500), 600);
+  letter-spacing: 0.01em;
+}
+.way-sanctuary .way-row {
+  border-bottom: 1px solid var(--hairline);
+  padding-inline: calc(var(--gap) * 0.6);
+}
+.way-sanctuary .way-row:last-child { border-bottom: 0; }
+.way-sanctuary .way-row--hero {
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--accent-edge);
+}
+.way-sanctuary .way-arrow {
+  display: grid;
+  place-items: center;
+  width: calc(var(--arrow-px) * 0.92);
+  height: calc(var(--arrow-px) * 0.92);
+  padding: 16%;
+  background: transparent;
+  color: var(--row-accent);
+  border: 1.5px solid var(--row-accent);
+  border-radius: 50%;
+}
+.way-sanctuary .way-row--hero .way-arrow {
+  width: calc(var(--hero-arrow-px) * 0.9);
+  height: calc(var(--hero-arrow-px) * 0.9);
+}
+.way-sanctuary .way-split-lead {
+  padding-block: calc(var(--gap) * 0.4);
+  border-top: 1px solid var(--accent-edge);
+  border-bottom: 1px solid var(--accent-edge);
+}
+.way-sanctuary .way-split--row .way-split-lead {
+  border-top: 0;
+  border-bottom: 0;
+  border-right: 1px solid var(--accent-edge);
+}
+
+/* Atelier: architectural museum monolith */
+.way-atelier {
+  border-left: var(--rail-w, max(8px, var(--accent-h))) solid var(--accent);
+}
+.way-atelier .way-accent {
+  background: var(--hairline);
+  height: max(1px, calc(var(--accent-h) * 0.25));
+}
+.way-atelier .way-key { display: none; }
+.way-atelier .way-head {
+  flex-direction: row;
+  justify-content: space-between;
+  text-align: left;
+  padding-bottom: calc(var(--gap) * 0.5);
+  border-bottom: 1px solid var(--hairline);
+}
+.way-atelier .way-event {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: calc(var(--event-px) * 0.85);
+}
+.way-atelier .way-heading {
+  text-align: left;
+  letter-spacing: -0.03em;
+}
+.way-atelier .way-list {
+  row-gap: 0;
+  border-top: 1px solid var(--hairline);
+}
+.way-atelier .way-row {
+  border-bottom: 1px solid var(--hairline);
+  padding-inline: calc(var(--gap) * 0.5);
+}
+.way-atelier .way-row:last-child { border-bottom: 1px solid var(--hairline); }
+.way-atelier .way-row--hero {
+  border-bottom: max(2px, calc(var(--accent-h) * 0.28)) solid var(--accent);
+}
+.way-atelier .way-index {
+  display: inline-block;
+  color: var(--accent);
+}
+.way-atelier .way-arrow {
+  display: grid;
+  place-items: center;
+  width: calc(var(--arrow-px) * 0.88);
+  height: calc(var(--arrow-px) * 0.88);
+  background: transparent;
+  color: var(--row-accent);
+  padding: 6%;
+}
+.way-atelier .way-row--hero .way-arrow {
+  width: calc(var(--hero-arrow-px) * 0.88);
+  height: calc(var(--hero-arrow-px) * 0.88);
+}
+.way-atelier .way-split--row .way-split-lead {
+  border-right: 1px solid var(--hairline);
+}
+
+/* Transit: high-visibility utility and crowd redirect */
+.way-transit {
+  border: max(5px, calc(var(--accent-h) * 0.35)) solid var(--ink);
+}
+.way-transit .way-accent {
+  background: var(--accent);
+  height: calc(var(--accent-h) * 1.1);
+}
+.way-transit .way-key {
+  left: 0;
+  width: 14%;
+  background: var(--ink);
+}
+.way-transit .way-event {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 800;
+  color: var(--ink);
+}
+.way-transit .way-heading {
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+.way-transit .way-list {
+  row-gap: calc(var(--gap) * 0.55);
+}
+.way-transit .way-row {
+  background: var(--marker);
+  color: var(--marker-ink);
+  padding-inline: calc(var(--gap) * 0.85);
+  border: max(2px, calc(var(--accent-h) * 0.12)) solid var(--ink);
+  border-radius: 0;
+}
+.way-transit .way-row:has(.way-img) {
+  background: var(--surface-paper);
+  color: var(--ink);
+}
+.way-transit .way-arrow {
+  display: grid;
+  place-items: center;
+  width: var(--arrow-px);
+  height: var(--arrow-px);
+  padding: 12%;
+  background: var(--marker-ink);
+  color: var(--marker);
+  border-radius: 0;
+}
+.way-transit .way-row--hero {
+  border-width: max(3px, calc(var(--accent-h) * 0.18));
+}
+.way-transit .way-row--hero .way-arrow {
+  width: var(--hero-arrow-px);
+  height: var(--hero-arrow-px);
+}
+.way-transit .way-row:has(.way-img) .way-arrow {
+  background: var(--marker);
+  color: var(--marker-ink);
+}
+.way-transit .way-split-lead {
+  padding: calc(var(--gap) * 0.6);
+  border: max(3px, calc(var(--accent-h) * 0.18)) solid var(--ink);
+}
+
+/* Kiosk: digital wayfinding screen with elevated route cards */
+.way-kiosk .way-accent {
+  background: var(--accent);
+  height: calc(var(--accent-h) * 0.85);
+}
+.way-kiosk .way-key {
+  left: 4%;
+  width: 6%;
+  border-radius: 999px;
+}
+.way-kiosk .way-list {
+  row-gap: calc(var(--gap) * 0.55);
+}
+.way-kiosk .way-row {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-card-border);
+  border-left: max(5px, calc(var(--accent-h) * 0.35)) solid var(--row-accent);
+  border-radius: var(--brand-radius, 0.7cqmin);
+  padding-inline: calc(var(--gap) * 0.75);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+.way-kiosk .way-row--right {
+  border-left: 1px solid var(--surface-card-border);
+  border-right: max(5px, calc(var(--accent-h) * 0.35)) solid var(--row-accent);
+}
+.way-kiosk .way-row--hero {
+  background: var(--surface-card);
+  border-color: var(--accent-edge);
+  border-left-color: var(--row-accent);
+}
+.way-kiosk .way-row--hero.way-row--right {
+  border-left-color: var(--accent-edge);
+  border-right-color: var(--row-accent);
+}
+.way-kiosk .way-index {
+  display: inline-block;
+  color: var(--muted);
+}
+.way-kiosk .way-arrow {
+  display: grid;
+  place-items: center;
+  width: calc(var(--arrow-px) * 0.92);
+  height: calc(var(--arrow-px) * 0.92);
+  padding: 15%;
+  background: var(--marker);
+  color: var(--marker-ink);
+  border-radius: calc(var(--brand-radius, 0.5cqmin) * 0.8);
+}
+.way-kiosk .way-row--hero .way-arrow {
+  width: calc(var(--hero-arrow-px) * 0.9);
+  height: calc(var(--hero-arrow-px) * 0.9);
+}
+.way-kiosk .way-split-lead {
+  padding: calc(var(--gap) * 0.7);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-card-border);
+  border-left: max(5px, calc(var(--accent-h) * 0.35)) solid var(--accent);
+  border-radius: var(--brand-radius, 0.7cqmin);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Waymark: tactile directional blades */
+.way-waymark {
+  border-left: var(--stripe-w, 8px) solid var(--accent);
+}
+.way-waymark .way-accent {
+  background: var(--hairline);
+  height: max(3px, calc(var(--accent-h) * 0.32));
+}
+.way-waymark .way-key {
+  left: 0;
+  width: 24%;
+  background: var(--accent);
+}
+.way-waymark .way-list {
+  row-gap: calc(var(--gap) * 0.6);
+}
+.way-waymark .way-row {
+  background: var(--surface-card);
+  border: 0;
+  border-left: max(6px, calc(var(--accent-h) * 0.42)) solid var(--row-accent);
+  padding-inline: calc(var(--gap) * 0.75);
+  border-radius: 0 calc(var(--brand-radius, 0.8cqmin) * 0.9) calc(var(--brand-radius, 0.8cqmin) * 0.9) 0;
+}
+.way-waymark .way-row--right {
+  border-left: 0;
+  border-right: max(6px, calc(var(--accent-h) * 0.42)) solid var(--row-accent);
+  border-radius: calc(var(--brand-radius, 0.8cqmin) * 0.9) 0 0 calc(var(--brand-radius, 0.8cqmin) * 0.9);
+}
+.way-waymark .way-arrow {
+  display: grid;
+  place-items: center;
+  width: calc(var(--arrow-px) * 0.98);
+  height: calc(var(--arrow-px) * 0.88);
+  padding: 15%;
+  background: var(--marker);
+  color: var(--marker-ink);
+  clip-path: polygon(18% 0%, 100% 0%, 100% 100%, 18% 100%, 0% 50%);
+}
+.way-waymark .way-row--right .way-arrow {
+  clip-path: polygon(0% 0%, 82% 0%, 100% 50%, 82% 100%, 0% 100%);
+}
+.way-waymark .way-row--hero .way-arrow {
+  width: calc(var(--hero-arrow-px) * 0.96);
+  height: calc(var(--hero-arrow-px) * 0.86);
+}
+.way-waymark .way-split-lead {
+  padding: calc(var(--gap) * 0.65);
+  background: var(--surface-card);
+  border-left: max(6px, calc(var(--accent-h) * 0.42)) solid var(--accent);
+}
+
+/* Corner overrides (compliance kinds stay on brand) */
+.way[data-corners="sharp"],
+.way[data-corners="sharp"] .way-body::before,
+.way[data-corners="sharp"] .way-row,
+.way[data-corners="sharp"] .way-arrow,
+.way[data-corners="sharp"] .way-split-lead,
+.way[data-corners="sharp"] .way-tag,
+.way[data-corners="sharp"] .way-cofunder-badge {
+  border-radius: 0;
+}
+.way[data-corners="soft"] {
+  border-radius: 1.2cqmin;
+}
+.way[data-corners="soft"] .way-body::before,
+.way[data-corners="soft"] .way-row,
+.way[data-corners="soft"] .way-split-lead,
+.way[data-corners="soft"] .way-tag,
+.way[data-corners="soft"] .way-cofunder-badge {
+  border-radius: 1.2cqmin;
+}
+.way[data-corners="soft"] .way-arrow {
+  border-radius: 1.2cqmin;
+}
+.way[data-corners="pill"] {
+  border-radius: 2.8cqmin;
+}
+.way[data-corners="pill"] .way-body::before,
+.way[data-corners="pill"] .way-split-lead {
+  border-radius: 2cqmin;
+}
+.way[data-corners="pill"] .way-row,
+.way[data-corners="pill"] .way-arrow,
+.way[data-corners="pill"] .way-tag,
+.way[data-corners="pill"] .way-cofunder-badge {
+  border-radius: 999px;
+}
+.way-waymark[data-corners="pill"] .way-arrow {
+  clip-path: none;
+}
+
+/* Motion modes (screen signs only, respects prefers-reduced-motion) */
 .way-glide { display: none; }
 @keyframes way-travel {
   from { transform: translateX(-100%); }
   to { transform: translateX(500%); }
 }
+@keyframes way-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes way-beacon-left {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-6%); }
+}
+@keyframes way-beacon-right {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6%); }
+}
+@keyframes way-cascade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
 @media screen and (prefers-reduced-motion: no-preference) {
   .way-glide { display: block; animation: way-travel 6s linear infinite; }
+  .way[data-motion="pulse"] .way-glide { animation: way-pulse 3.2s ease-in-out infinite; width: 100%; left: 0; opacity: 0.35; }
+  .way[data-motion="pulse"] .way-arrow { animation: way-pulse 3.2s ease-in-out infinite; }
+  .way[data-motion="beacon"] .way-glide { animation: way-travel 3.6s ease-in-out infinite; }
+  .way[data-motion="beacon"] .way-row--left .way-arrow svg { animation: way-beacon-left 2.4s ease-in-out infinite; }
+  .way[data-motion="beacon"] .way-row--right .way-arrow svg { animation: way-beacon-right 2.4s ease-in-out infinite; }
+  .way[data-motion="cascade"] .way-glide { animation: way-travel 7s linear infinite; opacity: 0.65; }
+  .way[data-motion="cascade"] .way-row { animation: way-cascade 4.2s ease-in-out infinite; animation-delay: calc(var(--row-i, 0) * 0.25s); }
 }

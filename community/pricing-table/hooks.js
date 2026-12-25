@@ -371,13 +371,31 @@ function _build(args) {
 
   // The same cells again, walked by feature row, for the flat grid layout.
   var featureLines = featureRows.map(function (r, k) {
+    var isAlt = k % 2 === 1;
     return {
       name: r[0],
       first: k === 0,
       last: k === lastIndex,
-      cells: tiers.map(function (t) { return t.cells[k]; }),
+      alt: isAlt,
+      cells: tiers.map(function (t) {
+        return Object.assign({}, t.cells[k], { alt: isAlt });
+      }),
     };
   });
+
+  var layout = _str(args.layout) || 'cards';
+  var visualStyle = _str(args.visualStyle) || 'classic';
+  var hasHighlight = highlight >= 1 && highlight <= tiers.length;
+  var gridCols;
+  if (layout === 'spotlight' && hasHighlight) {
+    var parts = ['1.3fr'];
+    for (var ti = 0; ti < tiers.length; ti++) {
+      parts.push(tiers[ti].highlighted ? 'minmax(0, 1.48fr)' : 'minmax(0, 0.92fr)');
+    }
+    gridCols = parts.join(' ');
+  } else {
+    gridCols = '1.5fr repeat(' + tiers.length + ', minmax(0, 1fr))';
+  }
 
   var out = pal;
   out.kind = kind;
@@ -390,7 +408,9 @@ function _build(args) {
   out.rows = featureLines;
   out.tierCount = tiers.length;
   out.featureCount = featureRows.length;
-  out.gridCols = '1.5fr repeat(' + tiers.length + ', minmax(0, 1fr))';
+  out.gridCols = gridCols;
+  out.layout = layout;
+  out.visualStyle = visualStyle;
   return out;
 }
 

@@ -18,8 +18,9 @@
 
 var GEO = {
   // Advance width of one monospace glyph as a fraction of font-size. SUSE Mono
-  // sits at ~0.6, which is the usual figure for a mono face.
-  ADVANCE: 0.6,
+  // sits at ~0.6; a proportional sans averages slightly narrower (~0.52).
+  ADVANCE_MONO: 0.6,
+  ADVANCE_SANS: 0.52,
   // How much of the theoretical grid real text actually occupies once ragged
   // line ends and short paragraph tails are counted. Tuned by eye; the template's
   // binary search corrects it either way.
@@ -30,6 +31,8 @@ var GEO = {
   MIN: 6,
   MAX: 44
 };
+
+var VALID_STYLES = ['clean', 'paper', 'terminal', 'editorial', 'high-contrast'];
 
 // Fallbacks for every geometry input, used when a headless caller omits them.
 // W/H must match render.width/height in tool.json; the rest must match the input
@@ -62,12 +65,151 @@ function clamp(n, lo, hi) {
 }
 
 // Largest font size at which `chars` glyphs still fit the inner box, from the
-// monospace grid: capacity = (innerW / (ADVANCE*fs)) * (innerH / (LINE*fs)) * PACK.
+// character grid: capacity = (innerW / (advance*fs)) * (innerH / (LINE*fs)) * PACK.
 // Solving for fs gives the sqrt below.
-function estimateFontSize(chars, innerW, innerH, line) {
+function estimateFontSize(chars, innerW, innerH, line, advance) {
   if (chars <= 0) return GEO.MAX;
-  var fs = Math.sqrt((innerW * innerH * GEO.PACK) / (GEO.ADVANCE * line * chars));
+  var fs = Math.sqrt((Math.max(1, innerW) * Math.max(1, innerH) * GEO.PACK) / (advance * line * chars));
   return clamp(fs, GEO.MIN, GEO.MAX);
+}
+
+function normalizeHex(value, fallback) {
+  if (value && typeof value === 'object' && Array.isArray(value.components)) {
+    var space = value.colorSpace || 'srgb';
+    if (space === 'srgb' && value.components.length === 3 && value.components.every(Number.isFinite)) {
+      return '#' + value.components.map(function (n) {
+        return Math.round(Math.max(0, Math.min(1, n)) * 255).toString(16).padStart(2, '0');
+      }).join('');
+    }
+  }
+  var match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(value || '').trim());
+  if (!match) return fallback;
+  var hex = match[1].toLowerCase();
+  if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+  return '#' + hex;
+}
+
+function mixHex(a, b, t) {
+  if (host && host.color && typeof host.color.mix === 'function') {
+    try { return normalizeHex(host.color.mix(a, b, t), a); } catch (_) { /* Fallback below. */ }
+  }
+  return '#' + [1, 3, 5].map(function (at) {
+    var first = parseInt(a.slice(at, at + 2), 16);
+    var last = parseInt(b.slice(at, at + 2), 16);
+    return Math.round(first + (last - first) * t).toString(16).padStart(2, '0');
+  }).join('');
+}
+
+function luminance(hex) {
+  var channels = [1, 3, 5].map(function (at) {
+    var c = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+}
+
+function contrastRatio(a, b) {
+  var la = luminance(a);
+  var lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+function readableInk(preferred, ground, fallbacks) {
+  if (contrastRatio(preferred, ground) >= 7) return preferred;
+  var best = preferred;
+  var bestRatio = contrastRatio(preferred, ground);
+  for (var i = 0; i < fallbacks.length; i++) {
+    var ratio = contrastRatio(fallbacks[i], ground);
+    if (ratio > bestRatio) { best = fallbacks[i]; bestRatio = ratio; }
+  }
+  return best;
+}
+
+async function readSemanticToken(path, fallback) {
+  try {
+    if (host && host.tokens && typeof host.tokens.resolve === 'function') {
+      return normalizeHex(await host.tokens.resolve('{' + path + '}'), fallback);
+    }
+    if (host && host.tokens && typeof host.tokens.get === 'function') {
+      var set = await host.tokens.get();
+      if (set && typeof set.resolve === 'function') {
+        return normalizeHex(set.resolve('{' + path + '}'), fallback);
+      }
+    }
+  } catch (_) { /* Keep fallback when no token provider is mounted. */ }
+  return fallback;
+}
+
+async function resolvePalette(cardStyle) {
+  if (cardStyle === 'clean') {
+    return {
+      bgColor: '#ffffff',
+      fgColor: '#000000',
+      mutedColor: '#555555',
+      ruleColor: '#e5e5e5',
+      borderColor: 'transparent',
+      accentColor: '#111111',
+      surfaceAltColor: '#f4f4f4'
+    };
+  }
+  if (cardStyle === 'high-contrast') {
+    return {
+      bgColor: '#ffffff',
+      fgColor: '#000000',
+      mutedColor: '#000000',
+      ruleColor: '#000000',
+      borderColor: '#000000',
+      accentColor: '#000000',
+      surfaceAltColor: '#000000'
+    };
+  }
+  var surface = await readSemanticToken('color.semantic.surface', '#f6f7f9');
+  var text = await readSemanticToken('color.semantic.text', '#17232b');
+  var primary = await readSemanticToken('color.semantic.primary', '#2563eb');
+  var muted = await readSemanticToken('color.semantic.muted', mixHex(text, surface, 0.42));
+  var edge = await readSemanticToken('color.semantic.edge', mixHex(surface, text, 0.22));
+  var darkSurface = luminance(surface) < 0.25;
+
+  if (cardStyle === 'paper') {
+    var warmBase = darkSurface ? mixHex(surface, '#2a241d', 0.35) : mixHex(surface, '#f5efe2', 0.52);
+    var paperInk = readableInk(text, warmBase, ['#1d1a16', '#f4efe6', '#000000', '#ffffff']);
+    return {
+      bgColor: warmBase,
+      fgColor: paperInk,
+      mutedColor: readableInk(muted, warmBase, [mixHex(paperInk, warmBase, 0.34), paperInk]),
+      ruleColor: mixHex(warmBase, paperInk, 0.18),
+      borderColor: mixHex(warmBase, paperInk, 0.24),
+      accentColor: readableInk(primary, warmBase, [paperInk]),
+      surfaceAltColor: mixHex(warmBase, paperInk, 0.045)
+    };
+  }
+
+  if (cardStyle === 'terminal') {
+    var termBg = darkSurface ? mixHex(surface, '#0d1117', 0.45) : mixHex(text, '#0b0f14', 0.65);
+    var termFg = readableInk(surface, termBg, ['#eef2f6', '#ffffff', '#111111']);
+    var termBar = mixHex(termBg, termFg, 0.08);
+    return {
+      bgColor: termBg,
+      fgColor: termFg,
+      mutedColor: readableInk(mixHex(termFg, termBg, 0.3), termBg, [termFg]),
+      ruleColor: mixHex(termBg, termFg, 0.2),
+      borderColor: mixHex(termBg, termFg, 0.28),
+      accentColor: contrastRatio(primary, termBg) >= 3.2 ? primary : mixHex(primary, termFg, 0.55),
+      surfaceAltColor: termBar
+    };
+  }
+
+  // editorial
+  var edInk = readableInk(text, surface, ['#111111', '#f5f5f5', '#000000', '#ffffff']);
+  return {
+    bgColor: surface,
+    fgColor: edInk,
+    mutedColor: readableInk(muted, surface, [mixHex(edInk, surface, 0.35), edInk]),
+    ruleColor: mixHex(surface, edInk, 0.26),
+    borderColor: edInk,
+    accentColor: readableInk(primary, surface, [edInk]),
+    surfaceAltColor: mixHex(surface, edInk, 0.04)
+  };
 }
 
 function group(n) {
@@ -92,10 +234,16 @@ function verdictOf(textTokens, imageTokens) {
   return { cheaper: imageTokens < textTokens, factor: factor, delta: delta };
 }
 
-function compute(inputs) {
+async function compute(inputs) {
   var text = String(inputs.text == null ? '' : inputs.text);
   var paras = paragraphsOf(text);
   var chars = text.trim().length;
+  var cardStyle = VALID_STYLES.indexOf(inputs.cardStyle) >= 0 ? inputs.cardStyle : 'clean';
+  var fontFamily = inputs.fontFamily === 'sans' ? 'sans' : 'mono';
+  var cardTitle = String(inputs.cardTitle == null ? '' : inputs.cardTitle).trim();
+  var isTerminal = cardStyle === 'terminal';
+  var hasHeader = isTerminal || cardTitle.length > 0;
+  var palette = await resolvePalette(cardStyle);
 
   // The export bar owns width/height (they're `group: "export"`, so they have no
   // sidebar control) and syncs them here in px on every size change - which is
@@ -120,15 +268,23 @@ function compute(inputs) {
   // 128px margin would otherwise leave an inner box of zero and divide by it).
   var pad = Math.round(clamp(num(inputs.padding, DEF.PAD), 0, Math.max(0, Math.min(W, H) / 2 - 16)));
 
-  var innerW = W - pad * 2;
-  var innerH = H - pad * 2;
+  var frameInset = cardStyle === 'paper' || cardStyle === 'editorial' ? 20 : cardStyle === 'high-contrast' ? 12 : 0;
+  var headerReserve = hasHeader ? (isTerminal ? 44 : 38) : 0;
+  var innerW = Math.max(32, W - (pad + frameInset) * 2);
+  var innerH = Math.max(32, H - (pad + frameInset) * 2 - headerReserve);
+  var advance = fontFamily === 'sans' ? GEO.ADVANCE_SANS : GEO.ADVANCE_MONO;
 
   var textTokens = Math.ceil(chars / CHARS_PER_TEXT_TOKEN);
   var imageTokens = Math.ceil((W * H) / PX_PER_IMAGE_TOKEN);
 
-  return {
+  return Object.assign({
     paras: paras,
     isEmpty: paras.length === 0,
+    cardStyle: cardStyle,
+    fontFamily: fontFamily,
+    cardTitle: cardTitle,
+    isTerminal: isTerminal,
+    hasHeader: hasHeader,
     // "auto" is resolved in the template, where columns can actually be measured.
     columns: inputs.columns || 'auto',
     // column-count needs a concrete number for the first paint; auto starts at 1
@@ -145,13 +301,13 @@ function compute(inputs) {
     para: para,
     minSize: GEO.MIN,
     maxSize: GEO.MAX,
-    fontSize: Math.round(estimateFontSize(chars, innerW, innerH, line) * 10) / 10,
+    fontSize: Math.round(estimateFontSize(chars, innerW, innerH, line, advance) * 10) / 10,
     dims: W + '×' + H,
     chars: group(chars),
     textTokens: group(textTokens),
     imageTokens: group(imageTokens),
     verdict: verdictOf(textTokens, imageTokens)
-  };
+  }, palette);
 }
 
 function inputsOf(model) {

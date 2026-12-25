@@ -3,23 +3,31 @@
   "name": "Wordmark",
   "description": "Type a word, get a pure-path vector wordmark in the design system font - recipients never need the font installed.",
   "a11yLabel": "Wordmark reading {{default text \"Wordmark\"}}",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "engineVersion": "^1.214.0",
   "status": "community",
   "category": "everyone",
   "tags": ["wordmark", "logo", "type", "font", "lockup", "svg"],
   "examples": [
-    { "label": "Brand semibold", "values": { "text": "Aurora", "weight": 600, "size": 160, "color": "#0c322c" }, "theme": "light" },
-    { "label": "Hairline, wide-tracked", "values": { "text": "ATELIER", "weight": 100, "tracking": 24, "size": 140, "color": "#1a1a2e" }, "theme": "light" },
-    { "label": "Black, tight", "values": { "text": "Bold&Co", "weight": 900, "tracking": -2, "size": 180, "color": "#111111" }, "theme": "light" },
-    { "label": "Mono reverse", "values": { "text": "lolly.tools", "font": "mono", "weight": 500, "tracking": 4, "size": 120, "color": "#ffffff" }, "theme": "dark" }
+    { "label": "Clean semibold", "values": { "text": "Aurora", "style": "clean", "weight": 600, "size": 160 }, "theme": "light" },
+    { "label": "Editorial caps", "values": { "text": "atelier", "style": "editorial-caps", "subheading": "Zurich & Tokyo", "weight": 300, "tracking": 18, "size": 130 }, "theme": "light" },
+    { "label": "Framed luxury", "values": { "text": "Maison", "style": "framed", "subheading": "Est. 1998", "textCase": "upper", "weight": 400, "tracking": 18, "size": 130, "padding": 20 }, "theme": "light" },
+    { "label": "Pill badge", "values": { "text": "LIVE", "style": "pill-badge", "weight": 700, "tracking": 14, "size": 120, "padding": 16 }, "theme": "light" },
+    { "label": "Accent dot", "values": { "text": "kinetik", "style": "accent-dot", "subheading": "Design Systems", "weight": 700, "tracking": -4, "size": 150 }, "theme": "light" },
+    { "label": "Masthead rule", "values": { "text": "The Meridian", "style": "rule-below", "subheading": "Quarterly Review", "align": "left", "weight": 600, "size": 140 }, "theme": "light" },
+    { "label": "Mono reverse", "values": { "text": "lolly.tools", "style": "clean", "font": "mono", "weight": 500, "tracking": 4, "size": 120 }, "theme": "dark" }
   ],
   "render": {
     "width": 1200,
     "height": 400,
     "formats": ["svg", "penpot", "emf", "eps", "eps-cmyk", "dxf", "pdf", "pdf-cmyk", "cmyk-tiff", "tiff", "png", "jpeg", "webp", "avif"],
     "actions": ["copy", "download", "save"],
-    "transparentBg": true
+    "transparentBg": true,
+    "denseSections": ["Type", "Colour & layout"],
+    "sectionIcons": {
+      "Type": "font",
+      "Colour & layout": "palette"
+    }
   },
   "inputs": [
     {
@@ -31,11 +39,71 @@
       "maxLength": 120
     },
     {
+      "id": "style",
+      "label": "Style",
+      "type": "select",
+      "display": "picker",
+      "default": "clean",
+      "options": [
+        {
+          "value": "clean",
+          "label": "Clean",
+          "group": "Everyday",
+          "glyph": "M4 17h16M7 7h10M12 7v10"
+        },
+        {
+          "value": "editorial-caps",
+          "label": "Editorial caps",
+          "group": "Editorial",
+          "glyph": "M3 17l3.5-10L10 17M4.2 13.5h4.6M13 17V7h3.5a2.5 2.5 0 0 1 0 5H13M13 12h4a2.5 2.5 0 0 1 0 5H13"
+        },
+        {
+          "value": "rule-above",
+          "label": "Rule above",
+          "group": "Editorial",
+          "glyph": "M5 6h14M6 17l3.5-8L13 17M7.2 14h4.6M15.5 9v8"
+        },
+        {
+          "value": "rule-below",
+          "label": "Rule below",
+          "group": "Editorial",
+          "glyph": "M6 14l3.5-8L13 14M7.2 11h4.6M15.5 6v8M5 18h14"
+        },
+        {
+          "value": "framed",
+          "label": "Framed",
+          "group": "Editorial",
+          "glyph": "M3 6h18v12H3zM7 10h10M12 10v4"
+        },
+        {
+          "value": "pill-badge",
+          "label": "Pill badge",
+          "group": "Mark & Badge",
+          "glyph": "M7 7h10a5 5 0 0 1 0 10H7a5 5 0 0 1 0-10zM9 12h6"
+        },
+        {
+          "value": "accent-dot",
+          "label": "Accent dot",
+          "group": "Mark & Badge",
+          "glyph": "M4 16l3.5-9L11 16M5.2 13h4.6M14 7v9M19 13a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3z"
+        }
+      ]
+    },
+    {
+      "id": "subheading",
+      "label": "Subtitle",
+      "type": "text",
+      "default": "",
+      "maxLength": 160,
+      "help": "Optional descriptor or tagline outlined beneath the wordmark."
+    },
+    {
       "id": "font",
       "display": "segmented",
       "label": "Font",
       "type": "select",
       "default": "brand",
+      "section": "Type",
       "options": [
         { "value": "brand", "label": "Design system" },
         { "value": "mono", "label": "Mono" }
@@ -49,18 +117,8 @@
       "default": 600,
       "min": 100,
       "max": 900,
-      "step": 100
-    },
-    {
-      "id": "tracking",
-      "display": "slider",
-      "label": "Tracking",
-      "type": "number",
-      "default": 0,
-      "min": -20,
-      "max": 60,
-      "step": 1,
-      "help": "Letter-spacing in px at the set size."
+      "step": 100,
+      "section": "Type"
     },
     {
       "id": "size",
@@ -71,25 +129,86 @@
       "min": 40,
       "max": 400,
       "step": 10,
+      "section": "Type",
       "help": "Font size the outlines are shaped at - tracking is relative to this."
     },
     {
-      "id": "color",
-      "label": "Colour",
-      "type": "color",
-      "default": "{color.semantic.text}"
+      "id": "tracking",
+      "display": "slider",
+      "label": "Tracking",
+      "type": "number",
+      "default": 0,
+      "min": -20,
+      "max": 60,
+      "step": 1,
+      "section": "Type",
+      "help": "Letter-spacing in px at the set size."
+    },
+    {
+      "id": "textCase",
+      "display": "segmented",
+      "label": "Case",
+      "type": "select",
+      "default": "as-typed",
+      "section": "Type",
+      "options": [
+        { "value": "as-typed", "label": "As typed" },
+        { "value": "upper", "label": "Upper" },
+        { "value": "lower", "label": "Lower" }
+      ]
     },
     {
       "id": "features",
       "label": "OpenType features",
       "type": "select",
       "default": "none",
+      "section": "Type",
       "help": "Standard keeps the font's default shaping, ligatures included. No ligatures keeps pairs like fi apart; stylistic alternates swap in the font's alternate letterforms.",
       "options": [
         { "value": "none", "label": "Standard" },
         { "value": "liga-off", "label": "No ligatures" },
         { "value": "salt", "label": "Stylistic alternates" }
       ]
+    },
+    {
+      "id": "color",
+      "label": "Colour",
+      "type": "color",
+      "default": "{color.semantic.text}",
+      "section": "Colour & layout"
+    },
+    {
+      "id": "accent",
+      "label": "Accent",
+      "type": "color",
+      "default": "{color.semantic.primary}",
+      "section": "Colour & layout",
+      "help": "Colours rules, frame, dot, and pill fill."
+    },
+    {
+      "id": "align",
+      "display": "segmented",
+      "label": "Alignment",
+      "type": "select",
+      "default": "center",
+      "section": "Colour & layout",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "id": "padding",
+      "display": "slider",
+      "label": "Padding",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "section": "Colour & layout",
+      "help": "Extra balanced margin around the mark."
     }
   ],
   "isolate": true,
