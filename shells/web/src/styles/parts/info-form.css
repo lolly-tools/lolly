@@ -2342,13 +2342,13 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
 /* The three disclosures share the same controls and the artwork of the Form campaign. */
 .form-page .ed-fold {
   color: #f9f7ef;
-  --accent: #c0fa83;
-  --rule: #ffffff40;
+  --ed-accent: #c0fa83;
+  --ed-rule: #ffffff40;
   scroll-margin-block-start: 14px;
 }
 .form-page .ed-fold + .ed-fold,
 .form-page .ed-campaign {
-  border-block-start: 1px solid var(--rule);
+  border-block-start: 1px solid var(--ed-rule);
 }
 .form-page .ed-fold > summary {
   justify-content: space-between;
@@ -2368,7 +2368,7 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
 .form-page .ed-mark {
   flex: none;
   width: clamp(36px, 3.65vw, 64px);
-  color: var(--accent);
+  color: var(--ed-accent);
 }
 .form-page .ed-mark svg {width: 100%; display: block}
 .form-page .ed-proof .ed-mark circle {mix-blend-mode: screen}
@@ -2377,8 +2377,8 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
   flex: none;
   width: clamp(36px, 3.3vw, 52px);
   aspect-ratio: 1;
-  color: var(--accent);
-  border-radius: 50%;
+  color: var(--ed-accent);
+  border-radius: var(--radius-round, 50%);
   border: 1px solid currentColor;
   background: linear-gradient(currentColor 0 0) center / 42% 2px no-repeat,
               linear-gradient(currentColor 0 0) center / 2px 42% no-repeat;
@@ -2386,8 +2386,8 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
 .form-page .ed-fold[open] > summary::after {background-size:42% 2px,0 0}
 .form-page .ed-fold > summary:is(:hover,:focus-visible)::after {
   color: #02352f;
-  border-color: var(--accent);
-  background-color: var(--accent);
+  border-color: var(--ed-accent);
+  background-color: var(--ed-accent);
 }
 .form-page .ed-notes {
   grid-column: 1/-1;
@@ -2411,18 +2411,18 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
   line-height: 1.3;
 }
 .form-page .ed-list a:first-child {padding-inline-start: 0}
-.form-page .ed-list a + a {border-inline-start: 1px solid var(--rule)}
-.form-page .ed-list a > svg {color: var(--accent); width: 30px; height: 30px; margin-bottom: 10px}
+.form-page .ed-list a + a {border-inline-start: 1px solid var(--ed-rule)}
+.form-page .ed-list a > svg {color: var(--ed-accent); width: 30px; height: 30px; margin-bottom: 10px}
 .form-page .ed-list strong svg {display: inline-block; width: .8em; height: .8em}
 .form-page .ed-list strong {overflow-wrap: anywhere; font: 530 clamp(18px,1.55vw,28px)/1.1 Outfit,sans-serif}
-.form-page .ed-list b {color: var(--accent); font-weight: 570}
+.form-page .ed-list b {color: var(--ed-accent); font-weight: 570}
 .form-page .ed-list span {color: #d1e9de}
 .form-page .ed-list a:hover {text-decoration: none}
 .form-page .ed-list a:hover strong {text-decoration: underline; text-underline-offset: 4px}
 
 /* Contain the console image at the join with the planner. */
 .form-page #work .team {clip-path: inset(-10% -10% 0)}
-.form-page .ed-campaign {--accent: #ffb292; color-scheme: dark}
+.form-page .ed-campaign {--ed-accent: #ffb292; color-scheme: dark}
 .form-page .ed-plan:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -2438,10 +2438,10 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
   gap: clamp(3px,.36vw,7px);
   direction: ltr;
 }
-.form-page .ed-grid i {border: 1px solid #70a198; border-radius: 3px}
+.form-page .ed-grid i {border: 1px solid #70a198; border-radius: var(--radius-xs, 3px)}
 .form-page .ed-grid .printed {
   background: repeating-linear-gradient(120deg, #ffb292 0 4px, #ff936a 4px 6px);
-  border-color: var(--accent);
+  border-color: var(--ed-accent);
 }
 .form-page .ed-plan [role=status] {
   display: grid;
@@ -2455,26 +2455,26 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
   letter-spacing: -.04em;
 }
 .form-page .ed-plan [role=status] span:nth-child(2),
-.form-page .ed-demand label:nth-of-type(3) b {color: var(--accent)}
+.form-page .ed-demand label:nth-of-type(3) b {color: var(--ed-accent)}
 .form-page .ed-demand p {font: inherit; margin-bottom: 20px}
-.form-page .ed-demand a {color: var(--accent); text-decoration: underline; text-underline-offset: .18em}
+.form-page .ed-demand a {color: var(--ed-accent); text-decoration: underline; text-underline-offset: .18em}
 .form-page .ed-plan label span {display: flex; justify-content: space-between; gap: 8px}
 .form-page .ed-plan input[type=range] {
   width: 100%;
   display: block;
   margin: 0 0 9px;
   height: 33px;
-  accent-color: var(--accent);
+  accent-color: var(--ed-accent);
   cursor: pointer;
 }
-.form-page .ed-download {margin-top: 15px; border-top: 1px solid var(--rule)}
-.form-page .ed-download summary {padding: 16px 0; color: var(--accent); font-weight: 550}
+.form-page .ed-download {margin-top: 15px; border-top: 1px solid var(--ed-rule)}
+.form-page .ed-download summary {padding: 16px 0; color: var(--ed-accent); font-weight: 550}
 .form-page .ed-download summary::after {content: '+'; margin-inline-start: auto; font-size: 1.4em}
 .form-page .ed-download[open] summary::after {content: '−'}
 .form-page .ed-plan [data-address] {
   display: block;
   width: 100%;
-  border-radius: 6px;
+  border-radius: var(--radius-sm, 6px);
   background: transparent;
   border: 1px solid #70a198;
   color: inherit;
@@ -2483,8 +2483,8 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
   margin: 8px 0;
   direction: ltr;
 }
-.form-page .ed-plan [role=alert] {color: var(--accent); overflow-wrap: anywhere}
-.form-page .ed-plan button {border: 1px solid currentColor; border-radius: 50px; padding: 10px 20px}
+.form-page .ed-plan [role=alert] {color: var(--ed-accent); overflow-wrap: anywhere}
+.form-page .ed-plan button {border: 1px solid currentColor; border-radius: var(--radius-pill, 50px); padding: 10px 20px}
 .form-page .ed-plan button:disabled {opacity: .55; cursor: default}
 .form-page .ed-plan .ed-line {margin-top: 16px; justify-content: start; gap: 12px}
 .form-page .ed-plan :is(button,summary,a,input):focus-visible {outline: 3px solid #c0fa83; outline-offset: 3px}
@@ -2497,7 +2497,7 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
     gap: 4px 12px;
     padding: 14px 0;
   }
-  .form-page .ed-list a + a {border-inline-start: none; border-block-start: 1px solid var(--rule)}
+  .form-page .ed-list a + a {border-inline-start: none; border-block-start: 1px solid var(--ed-rule)}
   .form-page .ed-list a > svg {grid-row: span 2; align-self: center; margin: 0}
   .form-page .ed-list span {grid-column: 2/-1}
   .form-page .ed-list b {font-size: 14px}
