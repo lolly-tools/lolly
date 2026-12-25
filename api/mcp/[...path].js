@@ -221171,14 +221171,15 @@ async function buildAndServe() {
         `No built web shell at ${dist2}. Set LOLLY_WEB_DIST to a prebuilt shell, or LOLLY_WEB_BASE to a running one. Tier-B (pdf/video/HTML-raster) needs it; SVG/data formats render without it.`
       );
     }
-    await buildWebShell();
+    await runBuild(["run", "build:ort"]);
+    await runBuild(["--filter", "./shells/web", "run", "build"]);
     if (!existsSync21(join33(dist2, "index.html"))) throw new Error(`Web shell build produced no ${dist2}/index.html`);
   }
   return serveDist(dist2);
 }
-function buildWebShell() {
+function runBuild(args) {
   return new Promise((ok3, fail6) => {
-    const child2 = spawn2("npm", ["--workspace", "shells/web", "run", "build"], {
+    const child2 = spawn2("pnpm", args, {
       cwd: REPO_ROOT,
       stdio: "inherit",
       shell: process.platform === "win32"
