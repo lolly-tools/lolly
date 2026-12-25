@@ -145,7 +145,9 @@ test('reference Nginx cache preserves bytes, isolates cookies and strips spoofin
   const fixture = originFixture(), originPort = await listen(fixture.server);
   const proxies: ReturnType<typeof launch>[] = [];
   try {
-    const innerPort = await unusedPort(), outerPort = await unusedPort();
+    const innerPort = await unusedPort();
+    let outerPort = await unusedPort();
+    while (outerPort === innerPort) outerPort = await unusedPort();
     for (const [name, port, upstream] of [['inner', innerPort, originPort], ['outer', outerPort, innerPort]] as const) {
       const folder = join(temporary, name); mkdirSync(folder);
       const file = join(folder, 'nginx.conf'); writeFileSync(file, nginxConfig(folder, port, upstream));

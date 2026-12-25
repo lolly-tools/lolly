@@ -15,19 +15,24 @@ const nginx = process.env.LOLLY_TEST_NGINX ?? 'nginx';
 const installed = spawnSync(nginx, ['-v']).status === 0;
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
-async function unusedPort(): Promise<number> {
-  const allocator = createServer();
-  await new Promise<void>(done => allocator.listen(0, '127.0.0.1', done));
-  const address = allocator.address(); assert.ok(address && typeof address !== 'string');
-  await new Promise<void>(done => allocator.close(() => done()));
-  return address.port;
+/** Two ports nobody uses. Both stay open until both are chosen, so they can never be the same. */
+async function unusedPorts(): Promise<[number, number]> {
+  const allocators = [createServer(), createServer()];
+  const ports: number[] = [];
+  for (const allocator of allocators) {
+    await new Promise<void>(done => allocator.listen(0, '127.0.0.1', done));
+    const address = allocator.address(); assert.ok(address && typeof address !== 'string');
+    ports.push(address.port);
+  }
+  for (const allocator of allocators) await new Promise<void>(done => allocator.close(() => done()));
+  return [ports[0]!, ports[1]!];
 }
 
 for (const configuration of ['nginx.conf', 'public.nginx.conf']) {
 test(`actual ${configuration} preserves validators, decoded signatures, ranges and private errors`, { skip: !installed }, async () => {
   const temporary = mkdtempSync(join(tmpdir(), 'lolly-nginx-'));
   const root = join(temporary, 'site'); mkdirSync(root);
-  const port = await unusedPort(), innerPort = await unusedPort();
+  const [port, innerPort] = await unusedPorts();
   const bytes = Buffer.from('const signed = "original";\n'.repeat(1000));
   const longAssetPath = `catalog/assets/${'variant'.repeat(28)}.0123456789abcdef.svg`;
   const toolPath = 'tools/example@0123456789abcdef/hooks.js';
@@ -194,9 +199,10 @@ test(`actual ${configuration} preserves validators, decoded signatures, ranges a
   }
 });
 
-test(`actual ${configuration} streams to a slow reader without proxy temp files`, { skip: !installed, timeout: 30_000 }, async () => {
-  const bytes = Buffer.alloc(4 * 1024 * 1024, 0x61);
-  // The buffering-on control proves this small fixture actually reaches the disk-buffer path.
+test(`actual ${configuration} streams to a slow reader without proxy temp files`, { skip: !installed, timeout: 60_000 }, async () => {
+  // Larger than the socket buffers on both sides together, which can hold several megabytes.
+  const bytes = Buffer.alloc(24 * 1024 * 1024, 0x61);
+  // The buffering-on control proves this fixture actually reaches the disk-buffer path.
   for (const bufferingControl of [false, true]) {
     const temporary = mkdtempSync(join(tmpdir(), 'lolly-nginx-stream-'));
     const root = join(temporary, 'site'); mkdirSync(join(root, 'models'), { recursive: true });
@@ -207,7 +213,7 @@ test(`actual ${configuration} streams to a slow reader without proxy temp files`
     for (const file of ['delivery-headers.conf', 'security-headers.conf']) {
       writeFileSync(join(temporary, file), readFileSync(resolve('deploy/docker', file), 'utf8').replaceAll('/etc/nginx/', `${temporary}/`));
     }
-    const port = await unusedPort(), innerPort = await unusedPort();
+    const [port, innerPort] = await unusedPorts();
     let serverConfig = readFileSync(resolve('deploy/docker', configuration), 'utf8')
       .replaceAll('/etc/nginx/', `${temporary}/`)
       .replace('listen 8080;', `listen 127.0.0.1:${port};`)

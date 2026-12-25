@@ -7,19 +7,19 @@ import { sha256 } from './webgpu-ios-product.ts';
 
 const registry = 'registry+https://github.com/rust-lang/crates.io-index';
 const pins = [
-  { name: 'proc-macro2', version: '1.0.106', crate: 'proc_macro2', checksum: '8fd00f0bb2e90d81d1044c2b32617f68fcb9fa3bb7640c23e9c748e53fb30934',
+  { name: 'proc-macro2', version: '1.0.107', crate: 'proc_macro2', checksum: '985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9',
     build: 'baeb20b52f6b536be8657a566591a507bb2e34a45cf8baa42b135510a0c3c729', edition: '2021', cfg: 'procmacro2_build_probe',
     sources: { 'src/probe/proc_macro_span.rs': '53853f0c70170c9695294b8867821664d9b8f1c901957b003003a3c26987abbe',
       'src/probe/proc_macro_span_location.rs': 'e022386204b6e042b3c55a6c809923849a2f915199bcbf3be72d0b7c8ffa7f83',
       'src/probe/proc_macro_span_file.rs': 'e7fb4cf8852d9d589bfa3321d8d5cdc8cccb45606ec816a6b8a08f73e416b9ce' } },
-  { name: 'anyhow', version: '1.0.103', crate: 'anyhow', checksum: '2a4385e2e34eb35d6b3efe798b9eb88096925d87726c0798709bf56d9ed84af3',
+  { name: 'anyhow', version: '1.0.105', crate: 'anyhow', checksum: '2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902',
     build: '89d1baedcff59822ed692d3a33f131c211a213bdec33c83f68b54110d9c64223', edition: '2018', cfg: 'anyhow_build_probe',
     sources: { 'src/nightly.rs': '1c0aeadfcdbe22f8f807b185dec1a7448c378bddb37689714944b60473b58049' } },
   { name: 'thiserror', version: '1.0.69', crate: 'thiserror', checksum: 'b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52',
     build: '275d0ddbb22d5f015fba360f51a48da10b6309410efe8c6ca678412b1e8c9288', edition: '2018', cfg: null,
     sources: { 'build/probe.rs': '2e2198c1aa004aabf8b36cc34e057b4dfce56d23401fe0a7582d8480225817f7' } },
-  { name: 'thiserror', version: '2.0.18', crate: 'thiserror', checksum: '4288b5bcbc7920c07a1149a35cf9590a2aa808e0bc1eafaade0b80947865fbc4',
-    build: '18bf4b4af0f507c7fdfe4dbfc98b5ac3d6a5ef924f46ee56125fd8b22fd61b4c', edition: '2018', cfg: null,
+  { name: 'thiserror', version: '2.0.21', crate: 'thiserror', checksum: '09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e',
+    build: 'ccc38283604f99237ad2333bbe395259e29fdf2ff4e04a60a95de9e4499c09a3', edition: '2018', cfg: null,
     sources: { 'build/probe.rs': '8df55471d6b75623d423b17ebbf493335ee66140d1ddd232c88db3e59f61298c' } },
 ] as const;
 type Pin = typeof pins[number];
