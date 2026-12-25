@@ -623,7 +623,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-autocfg@1.5.1 (Apache-2.0 OR MIT)
+autocfg@1.5.2 (Apache-2.0 OR MIT)
 
 
 LICENSE-APACHE
@@ -1448,7 +1448,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-crc32fast@1.5.4 (MIT OR Apache-2.0)
+crc32fast@1.5.6 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -1891,7 +1891,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-flate2@1.1.10 (MIT OR Apache-2.0)
+flate2@1.1.11 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -2337,7 +2337,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-itoa@1.0.18 (MIT OR Apache-2.0)
+itoa@1.0.19 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -2545,7 +2545,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-memchr@2.8.3 (Unlicense OR MIT)
+memchr@2.8.4 (Unlicense OR MIT)
 
 
 COPYING
@@ -3088,7 +3088,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 
 
-moxcms@0.8.1 (BSD-3-Clause OR Apache-2.0)
+moxcms@0.8.2 (BSD-3-Clause OR Apache-2.0)
 
 
 LICENSE-APACHE.md
@@ -4001,7 +4001,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-pxfm@0.1.30 (BSD-3-Clause OR Apache-2.0)
+pxfm@0.2.2 (BSD-3-Clause OR Apache-2.0)
 
 
 LICENSE-APACHE.md
@@ -4471,7 +4471,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-serde@1.0.229 (MIT OR Apache-2.0)
+serde@1.0.230 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -4679,7 +4679,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-serde_core@1.0.229 (MIT OR Apache-2.0)
+serde_core@1.0.230 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -4887,7 +4887,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-serde_derive@1.0.229 (MIT OR Apache-2.0)
+serde_derive@1.0.230 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -5095,7 +5095,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-serde_json@1.0.154 (MIT OR Apache-2.0)
+serde_json@1.0.157 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -5330,7 +5330,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-syn@3.0.9 (MIT OR Apache-2.0)
+syn@3.0.10 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -6034,7 +6034,7 @@ covered by the licence above. Affinity is a trademark of its owner; Lolly is not
 or endorsed by it.
 
 
-zlib-rs@0.6.8 (Zlib)
+zlib-rs@0.6.10 (Zlib)
 
 
 LICENSE
@@ -6088,7 +6088,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-zune-core@0.5.3 (MIT OR Apache-2.0 OR Zlib)
+zune-core@0.5.5 (MIT OR Apache-2.0 OR Zlib)
 
 
 LICENSE-APACHE
@@ -6341,7 +6341,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 
-zune-jpeg@0.5.15 (MIT OR Apache-2.0 OR Zlib)
+zune-jpeg@0.5.17 (MIT OR Apache-2.0 OR Zlib)
 
 
 LICENSE-APACHE
