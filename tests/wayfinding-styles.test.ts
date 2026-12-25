@@ -108,7 +108,7 @@ test('manifest validates against tool.schema.json with v1.8.0 progressive inputs
   assert.deepEqual(signLook.options.map((o: { value: string }) => o.value), [...LOOKS]);
   const groups = new Set(signLook.options.map((o: { group: string }) => o.group));
   assert.deepEqual([...groups], ['Everyday', 'Hospitality & Editorial', 'High Visibility & Digital']);
-  const glyphRe = /^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]+$/;
+  const glyphRe = /^[MmLlHhVvCcSsQqTtAaZz0-9 ,.-]+$/;
   for (const opt of [...manifest.inputs[0].options, ...signLook.options]) {
     assert.match(opt.glyph, glyphRe, `${opt.value} glyph matches schema pattern`);
   }
@@ -371,7 +371,7 @@ test('isolated Worker output matches in-realm for new looks and layouts', async 
 });
 
 test('modified Signage files contain no em dashes, section signs, or hidden unicode', async () => {
-  const forbidden = /[—§\u200b\u200c\u200d\ufeff]/;
+  const forbidden = /\u2014|\u00a7|\u200b|\u200c|\u200d|\ufeff/;
   for (const file of ['tool.json', 'hooks.js', 'template.html', 'styles.css']) {
     const src = await readFile(new URL(file, TOOL_DIR), 'utf8');
     assert.ok(!forbidden.test(src), `${file} contains forbidden character`);

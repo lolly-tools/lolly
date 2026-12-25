@@ -175,7 +175,7 @@ test('prompt-card examples all hydrate cleanly across lolly-start and lolly-demo
   for (const [brandName, doc] of [['lolly-start', startDoc], ['lolly-demo', demoDoc]] as const) {
     const host = hostFor(doc);
     for (const ex of examples) {
-      const rt = await createRuntime(tool, host, ex.values);
+      const rt = await createRuntime(tool, host, ex.values as never);
       try {
         assert.deepEqual(rt.hookErrors, [], `${brandName} example "${ex.label}"`);
         const html = rt.getHydrated() as string;

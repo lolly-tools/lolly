@@ -64,7 +64,7 @@ test('countdown-timer manifest exposes 7 grouped looks, 4 aspects, 4 motions, su
   assert.deepEqual(lookOpts.map((o) => o.value), [...LOOKS]);
   assert.deepEqual([...new Set(lookOpts.map((o) => o.group))], ['Everyday', 'Editorial & Luxury', 'Stage & Transit']);
   for (const opt of lookOpts) {
-    assert.ok(opt.glyph && /^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]+$/.test(opt.glyph), `valid glyph for ${opt.value}`);
+    assert.ok(opt.glyph && /^[MmLlHhVvCcSsQqTtAaZz0-9 ,.-]+$/.test(opt.glyph), `valid glyph for ${opt.value}`);
   }
 
   const aspectOpts = byId.get('aspect')?.options ?? [];

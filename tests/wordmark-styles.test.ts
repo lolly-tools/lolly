@@ -63,7 +63,7 @@ test('wordmark manifest exposes 7 grouped picker styles, subheading, controls, s
   const groups = new Set(styleOpts.map((o) => o.group));
   assert.deepEqual([...groups], ['Everyday', 'Editorial', 'Mark & Badge']);
   for (const opt of styleOpts) {
-    assert.ok(opt.glyph && /^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]+$/.test(opt.glyph), `valid glyph for ${opt.value}`);
+    assert.ok(opt.glyph && /^[MmLlHhVvCcSsQqTtAaZz0-9 ,.-]+$/.test(opt.glyph), `valid glyph for ${opt.value}`);
   }
 
   assert.deepEqual(tool.manifest.render.denseSections, ['Type', 'Colour & layout']);

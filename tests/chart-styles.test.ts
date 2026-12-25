@@ -77,11 +77,12 @@ test('chartIntent uses a picker with unique schema-valid glyphs', () => {
   const pattern = /^[MmLlHhVvCcSsQqTtAaZz0-9 ,.-]+$/;
   const seen = new Set<string>();
   for (const opt of intent.options ?? []) {
-    assert.equal(typeof opt.glyph, 'string', `chartIntent.${opt.value} needs a glyph`);
-    assert.ok(opt.glyph.length <= 900 && pattern.test(opt.glyph), `chartIntent.${opt.value} glyph invalid`);
-    assert.match(opt.glyph, /^M/, `chartIntent.${opt.value} glyph must start with M`);
-    assert.ok(!seen.has(opt.glyph), `chartIntent.${opt.value} duplicates another glyph`);
-    seen.add(opt.glyph);
+    const glyph = opt.glyph;
+    assert.ok(typeof glyph === 'string', `chartIntent.${opt.value} needs a glyph`);
+    assert.ok(glyph.length <= 900 && pattern.test(glyph), `chartIntent.${opt.value} glyph invalid`);
+    assert.match(glyph, /^M/, `chartIntent.${opt.value} glyph must start with M`);
+    assert.ok(!seen.has(glyph), `chartIntent.${opt.value} duplicates another glyph`);
+    seen.add(glyph);
   }
 });
 
