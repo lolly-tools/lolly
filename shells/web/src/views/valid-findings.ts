@@ -85,6 +85,27 @@ export function findingsMiniHtml(findings: readonly VerifyFinding[]): string {
   return `<span class="vf-mini">${findings.filter((f) => f.tone !== 'quiet').map((f) => `<span class="vf-mini-slot is-${f.tone}" title="${esc(`${t(SLOT[f.id].label)}: ${word(f)}`)}">${icon(SLOT[f.id].icon)}</span>`).join('')}</span>`;
 }
 
+/** Update an existing answer slot when a passive deep scan finds a watermark or seal. */
+export function applyDeepScanSlot(deepscanEl: Element, pip: { label: string; status: string }): boolean {
+  const slotId = /ai|trustmark|seal/i.test(pip.label) ? 'ai' : 'hidden';
+  const slot = deepscanEl.closest<HTMLElement>('.valid-result')?.querySelector<HTMLElement>(`.vf-slot[data-finding="${slotId}"]`);
+  if (!slot) return false;
+  slot.classList.remove('is-quiet', 'is-good', 'is-warn', 'is-bad');
+  slot.classList.add(pip.status === 'fail' ? 'is-bad' : pip.status === 'warn' ? 'is-warn' : 'is-good');
+  const wordEl = slot.querySelector('.vf-slot-word strong');
+  if (wordEl && pip.label) wordEl.textContent = pip.label;
+  return true;
+}
+
+/** True when a batch item carries any declared, container-hint, or text AI signal. */
+export function hasAnyAiSignal(
+  report: { aiGenerated?: unknown } | null | undefined,
+  meta: { ai?: unknown; producer?: { signature?: string } | null } | undefined,
+  textSignals: { band?: string } | undefined,
+): boolean {
+  return Boolean(report?.aiGenerated || meta?.ai || meta?.producer?.signature === 'ai-download' || (textSignals?.band && textSignals.band !== 'none'));
+}
+
 function openSection(target: HTMLElement, bringIntoView: HTMLElement = target): void {
   for (let el: HTMLElement | null = target; el; el = el.parentElement) {
     if (el instanceof HTMLDetailsElement) el.open = true;
