@@ -186,6 +186,25 @@ async function artworkPair(ref) {
 async function compute(model, changedId) {
   const values = {};
   for (let i = 0; i < model.length; i++) values[model[i].id] = model[i].value;
+  // Keep inactive file references in the saved document only. A landscape
+  // never resolves a hidden asset or forwards its URL to the renderer.
+  if (values.source === 'scenery') {
+    const outdoor = {};
+    for (const key of ['source', 'landscape', 'daylight', 'shading', 'shadeDark', 'shadeLight',
+      'worldSeed', 'mist', 'relief',
+      'sceneryCamera', 'journey', 'travel', 'duration', 'exposure', 'controls']) {
+      outdoor[key] = values[key];
+    }
+    return {
+      _studioState: JSON.stringify({ version: 1, values: outdoor }),
+      _clipMs: ['sweep', 'glide'].includes(values.journey)
+        ? Math.max(1, Math.min(30, Number(values.duration) || 5)) * 1000
+        : 0,
+    };
+  }
+  // Object renders have no outdoor palette, daylight or camera.
+  for (const key of ['landscape', 'daylight', 'shading', 'shadeDark', 'shadeLight',
+    'worldSeed', 'mist', 'relief', 'sceneryCamera', 'journey', 'travel']) delete values[key];
   const flag = (value) => value === true || value === 'true' || value === 1;
   // Collection items and arrangement objects both carry an asset per row plus booleans
   // that URL mode may deliver as strings; normalize once and write back only on change.

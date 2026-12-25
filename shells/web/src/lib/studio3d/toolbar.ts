@@ -272,6 +272,12 @@ export function studioBar(entry: StudioControls): StageKitGroup[] {
   const keys = rows(values, 'cameraKeys').length;
   const plays = values.cameraMotion === 'keys' && keys >= 2;
   const run = (action: () => void) => guarded(entry, action);
+  if (recipe.scenery) return [{
+    id: 'studio-framing', label: tRaw('Framing'), items: [{
+      id: 'studio-reset', label: tRaw('Reset camera'), icon: 'home', disabled,
+      onPress: run(() => resetCamera(entry)),
+    }],
+  }];
   const modeButton = (id: StudioMode, label: string, shortLabel: string, icon: StageKitAction['icon'], attr: string, extra: Partial<StageKitAction> = {}): StageKitAction => ({
     id: `studio-${attr}`,
     label,
@@ -542,10 +548,11 @@ export function syncStudioControls(entry: StudioControls): void {
   const chrome = entry.options.chrome;
   entry.refreshChrome = chrome ? () => chrome.setBar(studioBar(entry)) : undefined;
   let mode = studioMode(entry);
-  if (mode === 'focus') mode = 'orbit';
+  if (mode === 'focus' || entry.recipe.scenery) mode = 'orbit';
   // A repaint keeps a mode and its overlay on the newly selected object or light.
   setStudioMode(entry, mode);
-  if (!entry.status) note(entry, modeStatus(entry, mode), false);
+  if (entry.recipe.scenery) note(entry, tRaw('Drag to look around. Pinch or scroll to zoom.'), false);
+  else if (!entry.status) note(entry, modeStatus(entry, mode), false);
   if (entry.ready && entry.canvas.dataset.restoreFocus) {
     const restore = entry.canvas.dataset.restoreFocus;
     if (restore === 'canvas') entry.canvas.focus({ preventScroll: true });

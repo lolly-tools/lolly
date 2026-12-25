@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import * as THREE from 'three';
+import type { StudioSceneV1 } from '../../../../../packages/core/src/studio3d-v1.ts';
 
 const vertexShader = 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const copyShader =
@@ -8,11 +9,30 @@ const outputShader = `
 uniform sampler2D frame;
 uniform sampler2D glow;
 uniform float glowStrength;
+uniform int grade;
+uniform vec3 inkDark, inkLight;
 varying vec2 vUv;
 void main(){
   vec4 pixel=texture2D(frame,vUv)+texture2D(glow,vUv)*glowStrength;
   gl_FragColor=vec4(pixel.a>0.00001?pixel.rgb/pixel.a:vec3(0.),clamp(pixel.a,0.,1.));
   #include <tonemapping_fragment>
+  // Grade the complete scene after exposure, including sky, water and glow.
+  if(grade>0){
+    vec3 col=gl_FragColor.rgb;
+    float lum=dot(col,vec3(.2126,.7152,.0722));
+    if(grade==3){
+      col=mix(inkDark,inkLight,smoothstep(.025,.985,sqrt(max(0.,lum))));
+    }else if(grade==2){
+      float tone=sqrt(max(lum,.0001))*7.;
+      float band=(floor(tone)+smoothstep(.39,.61,fract(tone)))/7.;
+      col=mix(col,col*band*band/max(.0001,lum),.62);
+    }else{
+      col=mix(vec3(lum),col,.82);
+      col*=mix(vec3(.85,.98,1.07),vec3(1.04,1.,.97),smoothstep(.01,.53,lum));
+      col*=1.-.19*dot(vUv-.5,vUv-.5);
+    }
+    gl_FragColor.rgb=max(vec3(0.),col);
+  }
   #include <colorspace_fragment>
   #include <premultiplied_alpha_fragment>
 }`;
@@ -128,6 +148,9 @@ export class StudioCapture {
       frame: { value: this.sum.texture },
       glow: { value: this.glowB.texture },
       glowStrength: { value: 0 },
+      grade: { value: 0 },
+      inkDark: { value: new THREE.Color() },
+      inkLight: { value: new THREE.Color() },
     },
     depthTest: false,
     depthWrite: false,
@@ -172,7 +195,8 @@ export class StudioCapture {
     exposure: number,
     step: (i: number) => void,
     /** Strength of the halo around self-lit surfaces; 0 skips the pass entirely. */
-    glow = 0
+    glow = 0,
+    scenery?: StudioSceneV1['scenery']
   ): void {
     if (this.disposed) throw new Error('The studio renderer has been released.');
     const w = Math.max(1, Math.round(width)),
@@ -232,6 +256,18 @@ export class StudioCapture {
         this.output.uniforms.glow!.value = this.glowA.texture;
       }
       this.output.uniforms.glowStrength!.value = glow;
+      const uniforms = this.output.uniforms;
+      uniforms.grade!.value = !scenery
+        ? 0
+        : scenery.shading === 'illustrated'
+          ? 2
+          : scenery.inks
+            ? 3
+            : 1;
+      if (scenery?.inks) {
+        uniforms.inkDark!.value.set(scenery.inks[0]);
+        uniforms.inkLight!.value.set(scenery.inks[1]);
+      }
       renderer.setRenderTarget(null);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = exposure;

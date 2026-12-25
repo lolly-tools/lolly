@@ -2,7 +2,7 @@
 
 <a id="3d-studio"></a>
 
-**Lolly 3D Studio** renders SVG artwork, 3D models and words in your design system's font as lit stills and loops, with no 3D software to learn. Start with **Guided** controls, then choose **Expert** to edit the same scene in more detail.
+**Lolly 3D Studio** renders landscapes, SVG artwork, 3D models and words in your design system's font as lit stills and loops, with no 3D software to learn. Start with **Guided** controls, then choose **Expert** to edit the same scene in more detail.
 
 **A scene**, in four steps:
 
@@ -17,16 +17,29 @@
 ## Make a first image
 
 1. Open the **3D Studio** tool and try the two-colour sample badge.
-2. Under **Start**, choose **SVG artwork**, **A 3D model** or **Words in the brand font**. Use the asset picker to select or upload an SVG, GLB, glTF, STL or 3MF. Uploads stay on this device for reuse.
-3. Under **Look**, choose a lighting studio. Keep the source materials, or apply a colour pair and choose a finish for each colour. An SVG with one or two colours starts with those colours as its colour pair, so **Colour A** and **Colour B** change its two parts.
+2. Under **Start**, choose **SVG artwork**, **3D model** or **3D text**. Use the asset picker to select or upload an SVG, GLB, glTF, STL or 3MF. Uploads stay on this device for reuse.
+3. Under **Lighting**, choose a studio. Under **Materials**, keep the source materials, or apply a colour pair and choose a finish for each colour. An SVG with one or two colours starts with those colours as its colour pair, so **Colour A** and **Colour B** change its two parts.
 4. Choose **Fit object**, or move the camera on the preview: drag empty space to orbit, drag with Shift or with two fingers to pan and scroll or pinch to zoom. While the preview has focus and nothing is selected, the arrow keys orbit (Shift for larger steps), plus and minus zoom and 0 resets. **Reset camera** restores the starting view, a double-click frames the object and undo and redo cover each action.
 5. Click the object, or press Enter with the preview in focus, to select the object. A ring on the floor round the object and two small squares appear. Drag the object to move it along the floor. Drag the ring or its round knob to turn in steps of 15 degrees (hold Alt to turn freely), the square above the object to lift and the square on the ring to scale. While you drag, a number beside the pointer shows the turn, the height or the scale. The height snaps back to the stage near zero. With the object selected, the arrow keys move the object, comma and full stop turn the object, **Rest on the stage** puts it back on the floor and Escape clears the selection. To tilt or lean the object, choose **Tilt**: drag sideways to turn, drag up or down to tilt and press comma or full stop to lean. **Turn and tilt** under **Shape** holds the same three angles as numbers. The object stays standing on the floor.
 6. For SVG artwork, adjust **Depth** and **Bevel** under **Shape**. Small details need a smaller bevel.
-7. Choose the image contents under **Output**, then export.
+7. Choose the image contents under **Stage**, then export.
 
 ![The two-colour badge in Lolly 3D Studio, with guided controls and a shaded preview of its depth and bevel.](/t/url-shot?url=%2F3d-studio%3Fsource%3Dprimitive%26primitive%3Dbadge%26colorA%3D%2523238d75%26colorB%3D%2523ffc36a%26background%3D%2523f2eee5%26studio%3Dsoft%26motion%3Dstill%26outputMode%3Dscene%26backdrop%3Dsolid&width=960&height=700&dpi=96&waitMs=6000&format=svg&filename=3d-studio-guided&try=1&waitSelector=.studio-frame%5Bdata-studio-state%3D%22ready%22%5D&walker=1&rasterDpi=96)
 
 Colour A, colour B, the background and the lights start from your design system's colours, so switching design system or colourway recolours the scene.
+
+<!--i:eti-image-->
+## Make a landscape
+
+Choose **Scenery** under **Create**. Pick a landscape. Four views draw on Queensland, Australia. **Brisbane River** looks towards a steel truss bridge and the city centre. **Noosa Heads** follows the beach to a wooded headland. **Noosa River** opens onto a broad reach with moored boats. **Noosa Everglades** brings the camera close to the reflections of paperbarks. These are imagined views inspired by the places. The other choices are island beach, open ocean, rainforest river, mountain road and countryside.
+
+Start in **Day** for sunlight. Try **Gold** for warm, low light or **Blue** for dusk. The city lights come on at dusk. Under **Shading**, choose **Natural** for surface detail and reflected light, **Illustrated** for simpler shapes and bolder colour, or **Duotone** to map shadows and highlights to two colours. Pick contrasting colours from your brand palette. Switching shading keeps the camera and layout.
+
+**Variation** changes the layout. Keep the number to return to the same landscape in this version.
+
+Drag the preview to look around. Scroll or pinch to zoom. **Reset camera** restores the opening view. For a loop, open **Motion** and choose **Glide** to move forward and back or **Sweep** to move sideways. **Expert** adds haze, terrain height, exposure, precise camera settings and travel distance.
+
+Scenery builds a complete scene locally, without an uploaded model, downloaded map or texture pack. It draws a perspective view with an opaque sky. Object settings stay in the document when you switch back. Lighting and water reflections are approximations and output can vary between GPUs.
 
 <!--i:eti-box-->
 ## What goes in front of the camera
@@ -37,11 +50,11 @@ Colour A, colour B, the background and the lights start from your design system'
 An inward bevel contracts the faces. Before building the bevel, the studio follows the contracted outline and holes through every bevel step and checks three things: no edge reverses, no outline or hole collapses and no two edges touch or cross, including a hole growing past its outline. A size that fails is halved until it passes. Bevel thickness is limited to half the extrusion depth. Rings, letter counters and other shapes with curved holes keep their full bevel wherever the geometry allows.
 :::
 
-**A 3D model** can be a GLB, glTF, STL or 3MF file. A `.gltf` must hold everything in the one file, as described under Limits. A GLB or glTF in **Keep source materials** mode keeps its own materials and textures, and a 3MF keeps its base and vertex colours. An STL without usable normals gets flat normals computed per facet, and Source notes records the fix.
+**3D model** can be a GLB, glTF, STL or 3MF file. A `.gltf` must hold everything in the one file, as described under Limits. A GLB or glTF in **Keep source materials** mode keeps its own materials and textures, and a 3MF keeps its base and vertex colours. An STL without usable normals gets flat normals computed per facet, and Source notes records the fix.
 
-**Words in the brand font** sets up to eight lines in your design system's sans, display or mono face, or any font added under Brand fonts. **Weight** picks the instance, and Expert mode adds letter spacing, line height and alignment. Words face the camera by default. **Pose** applies **Turn and tilt** instead, and turning words on the preview chooses that pose. The letters are shaped by the same engine that outlines text in exports, so ligatures and kerning are the font's own. Words take colour A, and a colour A edit reaches words and STL models straight away. In an arrangement, a **Words** row sets its own text and shares the scene's font settings. A role the design system does not define falls back to its main face, and a font missing on this device is reported rather than replaced.
+**3D text** sets up to eight lines in your design system's sans, display or mono face, or any font added under Brand fonts. **Weight** picks the instance, and Expert mode adds letter spacing, line height and alignment. Words face the camera by default. **Pose** applies **Turn and tilt** instead, and turning words on the preview chooses that pose. The letters are shaped by the same engine that outlines text in exports, so ligatures and kerning are the font's own. Words take colour A, and a colour A edit reaches words and STL models straight away. In an arrangement, a **Words** row sets its own text and shares the scene's font settings. A role the design system does not define falls back to its main face, and a font missing on this device is reported rather than replaced.
 
-**Several objects together** and **A collection** put more than one thing in the picture; see [Groups and sets](#groups-and-sets).
+**Group of objects** and **Collection** put more than one thing in the picture; see [Groups and sets](#groups-and-sets).
 
 **A table of numbers** belongs in [Lolly Chart](/info/chart.html), whose 3-D renderer draws data as bars, tiles, a city of values or a spiral, with a camera you can drag.
 
@@ -75,7 +88,7 @@ Beyond matte, satin, enamel and metal:
 
 - **Chrome** is a mirror, and **Clay** a soft dead matte.
 - **Velvet** adds the fuzz of fabric at grazing angles.
-- **Glow** and **Neon** light a region in its own colour, Neon more strongly; **Glow halo** under Look sets the soft spill around them.
+- **Glow** and **Neon** light a region in its own colour, Neon more strongly; **Glow halo** under Materials in Expert mode sets the soft spill around them.
 - **Glass** and **Frosted glass** let light through, so they belong in a complete scene. A transparent output shows them as solid crystal and adds a note.
 - **Pearl** and **Iridescent** shift colour with the viewing angle.
 
@@ -175,7 +188,7 @@ The export panel's size and DPI render the scene again at that pixel size, up to
 
 ### Arrange several objects
 
-Choose **Several objects together** under **Start with** for an icon cluster, a product line-up or a hero object with supporting pieces. **Add objects** on the preview opens the library and keeps the library open. Every icon, logo or model you choose becomes an object, and **Done** frames the group. Dropping SVG, GLB, glTF, STL or 3MF files on the **Objects** list does the same with your own files. Each row is one SVG, GLB, glTF, STL, 3MF or sample shape, named after its file and placed in the next free spot. Each row has its own position, rotation, scale, **Rest on the stage** and **Visible** switches. Objects that name the same file share its loaded geometry. **Add object** adds one row of a chosen kind and waits for its file without disturbing the scene. Lighting, colours, finishes, extrusion, stage and camera are shared.
+Choose **Group of objects** under **Create** for an icon cluster, a product line-up or a hero object with supporting pieces. **Add objects** on the preview opens the library and keeps the library open. Every icon, logo or model you choose becomes an object, and **Done** frames the group. Dropping SVG, GLB, glTF, STL or 3MF files on the **Objects** list does the same with your own files. Each row is one SVG, GLB, glTF, STL, 3MF or sample shape, named after its file and placed in the next free spot. Each row has its own position, rotation, scale, **Rest on the stage** and **Visible** switches. Objects that name the same file share its loaded geometry. **Add object** adds one row of a chosen kind and waits for its file without disturbing the scene. Lighting, colours, finishes, extrusion, stage and camera are shared.
 
 On the preview, click to select an object and drag to move one. A drag on empty space orbits the camera, and a click there clears the selection. With the preview in focus, Enter selects the object too. The selected object shows the same ring and squares as a single object. While a **Motion** plays, the ring and squares are hidden, because the object is not at its rest place. They return when **Motion** is **Still image**. With an object selected, the arrow keys move the object, comma and full stop turn the object, the square brackets select the previous or next object and Delete removes the selected object. The object's name in the studio's controls opens the list of objects. **Duplicate**, **Remove**, **Rest on the stage** and **Tilt** act on the selection. On a wide screen they stand under the selected object, and on a phone they are in the row of controls. **Move lights** makes a drag move the lights. **View**, **Frame all**, **Fit selected** and **Reset camera** frame the picture. Two fingers, a pinch and the scroll wheel move the camera at any time. Every step is one undo entry with a number in the row. The controls sit beside the picture at the size of the screen: above the picture on a wide screen and in one row above **Export** on a phone. **Source notes** at the end of the row opens the notes on the scene.
 
@@ -183,7 +196,7 @@ Objects rest on the stage by default. Turn **Rest on the stage** off to let one 
 
 ### Build and review a collection
 
-Choose **A collection** under **Start with** for a consistent set, such as twelve icons rendered the same way. Drop several SVG or model files onto **Collection items**, or use **Add item**. An item can also be **Words**. Lighting, colours, finishes, background and camera are shared. **Preview item** picks the object on the main canvas. Dragging that object records a framing override for that item alone, and so does **Pick focus**. Turn off **Own focus distance** to use the shared focus again. **Use shared framing** removes the override. Each row's **Item size**, **Nudge X** and **Nudge Y** bring icons drawn at different weights to the same apparent size. The size multiplies the shared scale, and the nudges add to the shared position. In Expert mode a row's **Stable id** addresses its overrides, so reordering cannot move one item's framing onto another. Delivered file names follow the saved order.
+Choose **Collection** under **Create** for a consistent set, such as twelve icons rendered the same way. Drop several SVG or model files onto **Collection items**, or use **Add item**. An item can also be **Words**. Lighting, colours, finishes, background and camera are shared. **Preview item** picks the object on the main canvas. Dragging that object records a framing override for that item alone, and so does **Pick focus**. Turn off **Own focus distance** to use the shared focus again. **Use shared framing** removes the override. Each row's **Item size**, **Nudge X** and **Nudge Y** bring icons drawn at different weights to the same apparent size. The size multiplies the shared scale, and the nudges add to the shared position. In Expert mode a row's **Stable id** addresses its overrides, so reordering cannot move one item's framing onto another. Delivered file names follow the saved order.
 
 **Review collection** opens a contact sheet with fifteen of the shared controls. One edit there refreshes every tile. A **Studio** control applies a saved studio to the whole set. Each tile renders at the saved image size reduced to 512 pixels on the long side, and the footer states both sizes. Failed sources are listed by item and must be fixed before exporting. **Download sheet** saves the sheet as one PNG, with each name under its tile. **Export PNG set** renders every item at **Collection image size** from a snapshot of the current settings. The export numbers repeated names and has progress, cancellation and download recovery. The sheet and the PNG set show the start of the loop. For motion, export the selected item as video.
 
