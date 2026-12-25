@@ -504,7 +504,7 @@ export async function mountToolStudio(
     elevation: recipe.camera.elevation,
     fov: recipe.camera.fov,
     zoom: recipe.camera.zoom,
-    ...(studioActiveValues(entry.inputValues).camera as StudioValues),
+    ...((recipe.scenery ? entry.inputValues.sceneryCamera : studioActiveValues(entry.inputValues).camera) as StudioValues),
   };
   const generation = ++entry.generation;
   marker.appendChild(entry.canvas);
@@ -531,7 +531,7 @@ export async function mountToolStudio(
     status(entry, '', 'ready');
     // The source notes: shown by the Info control in the stage kit, and kept on the
     // marker for scripts and tests that read what the scene loaded.
-    const prefix = recipe.objects
+    const prefix = recipe.scenery ? `${Math.round(info.triangles).toLocaleString()} triangles` : recipe.objects
       ? `${recipe.objects.filter((object) => object.visible && !object.pending).length} of ${recipe.objects.length} objects visible, ${Math.round(info.triangles).toLocaleString()} triangles. Selected object slots: `
       : '';
     entry.notes = `${prefix}${info.slots.map((slot, i) => `${i + 1}: ${slot.id}`).join(' / ')}${info.warnings.length ? '\n' + info.warnings.join('\n') : ''}`;

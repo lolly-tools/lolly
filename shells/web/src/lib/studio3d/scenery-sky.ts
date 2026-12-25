@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: MPL-2.0
+import * as THREE from 'three';
+
+const vertex = `
+varying vec3 point;
+void main() {
+  point=(modelMatrix*vec4(position,1.)).xyz;
+  gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
+}`;
+
+// Noise is in world space. The export clock traces a closed path through the field.
+// Fade the fine waves with distance so a receding crest cannot strobe.
+const field = `
+varying vec3 point;
+uniform float phase, variation;
+uniform vec3 sun, glow, horizon;
+float hash(vec2 p) {
+  vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));
+  a+=dot(a,a.yzx+33.33);
+  return fract((a.x+a.y)*a.z);
+}
+float noise2(vec2 p) {
+  vec2 i=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+             mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+float turbulence(vec2 p) {
+  float x=0.;
+  for(int j=0;j<5;j++){
+    x+=noise2(p)*exp2(-float(j)-1.);
+    p=mat2(1.7,1.17,-1.17,1.7)*p+13.;
+  }
+  return x;
+}`;
+
+const skyShader =
+  field +
+  `
+uniform vec3 zenith;
+void main(){
+  vec3 dir=normalize(point-cameraPosition);
+  float h=max(dir.y,0.), dist=length(dir-sun);
+  float light=exp(-dist*4.);
+  vec3 air=mix(horizon,zenith,1.-exp(-5.4*h));
+  vec2 p=dir.xz/(h+.047)*1.02+variation+vec2(cos(phase),sin(phase))*.028;
+  float body=turbulence(p*vec2(.65,1.1));
+  float cloud=smoothstep(.39,.68,body)*smoothstep(.02,.19,h);
+  vec3 silver=mix(horizon*1.55,zenith*.64,smoothstep(.49,.82,body));
+  vec3 col=mix(air,silver,cloud*.85);
+  col+=glow*(.65*light+exp(-dist*24.)*1.65+10.*(1.-smoothstep(.019,.022,dist)));
+  gl_FragColor=vec4(col,1.);
+}`;
+
+const waterShader =
+  field +
+  `
+uniform sampler2D reflected;
+uniform mat4 mirror;
+uniform vec3 deep;
+uniform float swell, beach;
+float wave(vec2 p,float farFade){
+  vec2 offset=vec2(cos(phase),sin(phase));
+  float mainWave=sin(dot(p,vec2(.63,1.9))+noise2(p*.72)*3.+phase);
+  float crest=noise2(p*vec2(1.15,3.3)+offset*.7);
+  float ripple=noise2(p*vec2(4.3,12.)-offset)*.16+noise2(p*vec2(9.,24.)+offset)*.065;
+  return (mainWave*.42+crest+ripple*farFade);
+}
+void main(){
+  vec2 p=point.xz;
+  vec3 eye=cameraPosition-point;
+  float d=length(eye), farFade=1.-smoothstep(8.,38.,d);
+  eye/=d;
+  float e=.025+.0018*d;
+  float h=wave(p,farFade);
+  vec2 slope=vec2(h-wave(p+vec2(e,0),farFade),h-wave(p+vec2(0,e),farFade))/e;
+  vec3 n=normalize(vec3(slope.x*swell,1.,slope.y*swell));
+  vec4 screen=mirror*vec4(point,1.);
+  vec2 uv=screen.xy/screen.w*.5+.5;
+  uv+=n.xz*vec2(.055,.18)*(.32+farFade);
+  vec3 image=texture2D(reflected,clamp(uv,.002,.998)).rgb;
+  float fresnel=.12+.88*pow(1.-clamp(dot(n,eye),0.,1.),3.);
+  vec3 base=deep*(.68+.33*h+.32*farFade);
+  float shine=max(0.,dot(sun,reflect(-eye,n)));
+  float coast=1.+sin(-p.y*.17)*2.8-p.y*.13-p.x;
+  float curl=coast+.25*h+.25*sin(phase);
+  float froth=(1.-smoothstep(0.,.48,abs(curl-.42)))*smoothstep(.23,.68,noise2(p*9.)+.25);
+  froth+=.65*(1.-smoothstep(0.,.18,abs(curl-1.85)))*smoothstep(.46,.71,noise2(p*3.));
+  base=mix(base,vec3(.06,.62,.52),beach*.74*exp(-abs(coast)*.16));
+  vec3 col=mix(base,image,fresnel)+glow*(pow(shine,480.)*2.8+pow(shine,32.)*.105);
+  col=mix(col,horizon,smoothstep(35.,215.,d)*.79);
+  col=mix(col,vec3(1.4,1.58,1.55),clamp(froth*beach,0.,1.)*.9);
+  gl_FragColor=vec4(col,1.);
+}`;
+
+export function atmosphere(light: 'gold' | 'blue' | 'day', seed: number, kind: string) {
+  const day = light === 'day',
+    blue = light === 'blue',
+    jungle = kind === 'jungle';
+  const sun = new THREE.Vector3(-0.29, day ? 0.49 : blue ? 0.17 : 0.112, -1).normalize();
+  const horizon = new THREE.Color(blue ? 0xb481a7 : day ? 0x91d6ed : 0xffaf70);
+  const shared = {
+    horizon: { value: horizon },
+    sun: { value: sun },
+    phase: { value: 0 },
+    variation: { value: seed * 0.37 },
+    glow: { value: new THREE.Color(blue ? 0xadcaff : day ? 0xfffaeb : 0xffac54) },
+  };
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(440, 32, 16),
+    new THREE.ShaderMaterial({
+      uniforms: {
+        ...shared,
+        zenith: { value: new THREE.Color(blue ? 0x151739 : day ? 0x1675c3 : 0x386fac) },
+      },
+      vertexShader: vertex,
+      fragmentShader: skyShader,
+      side: THREE.BackSide,
+      depthWrite: false,
+    })
+  );
+  sky.renderOrder = -10;
+  const reflection = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+  const mirror = new THREE.Matrix4();
+  const ocean = kind === 'ocean';
+  // A compressed grid puts most of the displacement near the observer.
+  const plane = new THREE.PlaneGeometry(600, 600, ocean ? 164 : 1, ocean ? 164 : 1);
+  if (ocean) {
+    const pos = plane.getAttribute('position');
+    const warp = (v: number) => v * (0.095 + 0.905 * (v / 300) ** 2);
+    for (let i = 0; i < pos.count; i++) pos.setXYZ(i, warp(pos.getX(i)), warp(pos.getY(i)), 0);
+  }
+  const water = new THREE.Mesh(
+    plane,
+    new THREE.ShaderMaterial({
+      uniforms: {
+        ...shared,
+        mirror: { value: mirror },
+        reflected: { value: reflection.texture },
+        swell: { value: kind === 'ocean' ? 0.073 : jungle ? 0.018 : 0.036 },
+        beach: { value: kind === 'beach' ? 1 : 0 },
+        deep: { value: new THREE.Color(jungle ? 0x12574e : kind === 'city' ? 0x153555 : 0x006b86) },
+      },
+      vertexShader: ocean
+        ? 'uniform float phase;\n' +
+          vertex.replace(
+            '  gl_Position=',
+            `
+      point.y+=.16*sin(point.z*1.4+point.x*.39+phase)+.084*cos(point.x*1.1-point.z*.8+2.*phase);
+      gl_Position=`
+          )
+        : vertex,
+      fragmentShader: waterShader,
+    })
+  );
+  water.rotation.x = -Math.PI / 2;
+  return { sky, water, horizon, phase: shared.phase, mirror, reflection };
+}

@@ -265,6 +265,7 @@ export class StudioRenderer implements StudioSceneHost<HTMLCanvasElement, THREE.
   private instanceKey = '';
   private materialKey = '';
   private frameKey = '';
+  private scenery?: import('./scenery.ts').StudioScenery;
   private recipe: StudioSceneV1 | null = null;
   /** The camera the last preview frame was drawn with, without its sample jitter. */
   private previewCamera: THREE.PerspectiveCamera | THREE.OrthographicCamera | null = null;
@@ -334,6 +335,27 @@ export class StudioRenderer implements StudioSceneHost<HTMLCanvasElement, THREE.
     this.controller = new AbortController();
     const signal = this.controller.signal,
       revision = ++this.revision;
+    if (recipe.scenery) {
+      const { StudioScenery } = await import('./scenery.ts');
+      signal.throwIfAborted();
+      while (this.hold) {
+        await this.hold.released;
+        signal.throwIfAborted();
+      }
+      const key = StudioScenery.keyFor(recipe.scenery);
+      if (this.scenery?.key !== key) {
+        const next = new StudioScenery(recipe.scenery);
+        this.scenery?.dispose();
+        this.scenery = next;
+      }
+      this.releaseInstances();
+      this.evictAssets(new Set());
+      this.liveKeys = [];
+      this.recipe = recipe;
+      this.frameKey = '';
+      this.previewCamera = null;
+      return { triangles: this.scenery.triangles, slots: [], warnings: [] };
+    }
     const everySpec = studioSceneObjects(recipe);
     // A row still waiting for its file is listed, named in the notes, and never loaded.
     const rows = everySpec.flatMap((spec, row) => (spec.pending ? [] : [row]));
@@ -415,6 +437,8 @@ export class StudioRenderer implements StudioSceneHost<HTMLCanvasElement, THREE.
         if (revision !== this.revision || this.disposed)
           throw new DOMException('Studio update cancelled', 'AbortError');
       }
+      this.scenery?.dispose();
+      this.scenery = undefined;
       for (const [key, asset] of loaded) this.assets.set(key, asset);
       loaded.clear();
       if (pending.backdrop) {
@@ -663,6 +687,14 @@ export class StudioRenderer implements StudioSceneHost<HTMLCanvasElement, THREE.
   ): void {
     const posed = this.recipe,
       environment = this.environment;
+    if (posed?.scenery && this.scenery && !this.disposed) {
+      const key = JSON.stringify([this.revision, width, height, quality, studioAnimated(posed) ? time : 0]);
+      if (key === this.frameKey) return;
+      this.scenery.draw(this.output, posed, width, height, quality, time);
+      this.frameKey = key;
+      this.counts.frames++;
+      return;
+    }
     if (!posed || !this.instances.length || !this.backdrop || !environment || this.disposed)
       throw new Error('Wait for the studio source to finish loading.');
     // On a camera path the frame's camera is the sampled pose; the saved camera is the rest view.
@@ -820,7 +852,7 @@ export class StudioRenderer implements StudioSceneHost<HTMLCanvasElement, THREE.
   ): void {
     this.counts.captures++;
     this.render(width, height, quality, time, clipSeconds);
-    if (verify) this.verifyFrame(width, height, time, clipSeconds);
+    if (verify && !this.recipe?.scenery) this.verifyFrame(width, height, time, clipSeconds);
   }
 
   /**
@@ -1098,6 +1130,7 @@ export class StudioRenderer implements StudioSceneHost<HTMLCanvasElement, THREE.
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.scenery?.dispose();
     this.revision++;
     this.controller.abort();
     // An update held by a capture wakes, sees the abort and releases what it loaded.

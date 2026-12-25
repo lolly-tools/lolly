@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: MPL-2.0
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { startStudioHarness, studioSkip } from './helpers/studio3d-browser.ts';
+
+test('outdoor scenes render without assets, close their loops and switch back to objects', {
+  skip: studioSkip,
+}, async (t) => {
+  const harness = await startStudioHarness({ size: 224 });
+  t.after(() => harness.close());
+  const page = await harness.open();
+  const scenes = new Set<string>();
+  for (const landscape of ['ocean', 'jungle', 'beach', 'country', 'city', 'road']) {
+    const frame = await harness.render(page, {
+      source: 'scenery',
+      landscape,
+      journey: 'glide',
+      environment: 'image',
+      modelAsset: { url: '/bad.glb' },
+    });
+    assert.equal(frame.state, 'ready');
+    assert.equal(frame.reads, 0);
+    assert.match(frame.info, /triangles/);
+    assert.ok(new Set(frame.pixels).size > 80);
+    scenes.add(frame.png);
+  }
+  assert.equal(scenes.size, 6);
+  const beach = { source: 'scenery', landscape: 'beach', journey: 'sweep', worldSeed: 31 };
+  await harness.render(page, beach);
+  const results = await page.evaluate(() => {
+    const sample = (t: number) => window.studioTest!.sample(t);
+    const first = sample(0),
+      mid = sample(0.22),
+      end = sample(1);
+    return { seam: first === end, moving: first !== mid, repeat: mid === sample(0.22) };
+  });
+  assert.deepEqual(results, { seam: true, moving: true, repeat: true });
+  const still = await harness.render(page, { ...beach, journey: 'still' });
+  const variation = await harness.render(page, { ...beach, journey: 'still', worldSeed: 32 });
+  assert.ok(still.png !== variation.png);
+  const badge = await harness.render(page, { source: 'primitive' });
+  assert.ok(badge.reused && badge.state === 'ready' && !badge.info.includes('triangles'));
+  const again = await harness.render(page, { ...beach, journey: 'still' });
+  assert.ok(again.png === still.png);
+  assert.deepEqual(harness.errors, []);
+});

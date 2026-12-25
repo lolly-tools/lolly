@@ -144,6 +144,16 @@ export interface StudioPoseV1 {
 
 /** Portable evaluated scene. URLs are resolved by the shell; source IDs are retained. */
 export interface StudioSceneV1 {
+  /** An outdoor scene has its own camera and generates its subjects locally. */
+  scenery?: {
+    landscape: 'ocean' | 'beach' | 'country' | 'city' | 'road' | 'jungle';
+    light: 'day' | 'gold' | 'blue';
+    seed: number;
+    haze: number;
+    relief: number;
+    move: 'still' | 'glide' | 'sweep';
+    travel: number;
+  };
   version: 1;
   source: StudioSourceV1;
   /**

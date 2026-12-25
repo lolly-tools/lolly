@@ -5,9 +5,9 @@ description: "Operate the Lolly 3D Studio tool (3d-studio) using its declared in
 
 # 3D Studio
 
-Tool ID: `3d-studio`. Tool version: `0.14.0`. Engine range: `>=1.359.0`.
+Tool ID: `3d-studio`. Tool version: `0.15.0`. Engine range: `>=1.359.0`.
 
-Turn SVG artwork and 3D models into images, alone or together in one scene. Shape materials, lighting, focus and shadows.
+Build a landscape or stage SVG artwork, type and 3D models. Choose lighting and camera motion for a still or a looping clip.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 
@@ -19,32 +19,42 @@ Required host APIs: none. Device capabilities: none.
 
 | ID | Type | URL alias |
 | --- | --- | --- |
+| source | select |  |
 | primitive | select |  |
 | artwork | asset |  |
 | modelAsset | asset |  |
 | words | longtext |  |
-| source | select |  |
 | controls | select |  |
 | modelFormat | select |  |
+| landscape | select |  |
+| daylight | select |  |
+| worldSeed | number |  |
+| mist | number |  |
+| relief | number |  |
 | wordFont | select |  |
 | wordWeight | number |  |
 | wordPose | select |  |
+| wordAlign | select |  |
 | wordTracking | number |  |
 | wordLineHeight | number |  |
-| wordAlign | select |  |
-| studioRef | text |  |
-| studioOverrides | longtext |  |
 | collectionName | text |  |
 | activeSubject | number |  |
 | subjects | blocks |  |
 | activeObject | number |  |
 | objects | blocks |  |
-| studio | select |  |
+| shape | vector |  |
+| curveDetail | select |  |
+| rotation | vector |  |
+| position | vector |  |
+| transform | vector |  |
 | materialMode | select |  |
+| materials | blocks |  |
 | colorA | color |  |
-| colorB | color |  |
 | finishA | select |  |
+| materialSlotA | text |  |
+| colorB | color |  |
 | finishB | select |  |
+| materialSlotB | text |  |
 | glow | number |  |
 | surfaceFinishes | boolean |  |
 | faceFinishA | select |  |
@@ -53,27 +63,21 @@ Required host APIs: none. Device capabilities: none.
 | faceFinishB | select |  |
 | bevelFinishB | select |  |
 | sideFinishB | select |  |
+| studio | select |  |
 | drama | number |  |
 | softness | number |  |
 | exposure | number |  |
-| lightMotion | select |  |
-| lightMotionAmount | number |  |
-| curveDetail | select |  |
-| shape | vector |  |
-| rotation | vector |  |
-| position | vector |  |
-| transform | vector |  |
-| projection | select |  |
-| camera | vector |  |
-| target | vector |  |
-| depthOfField | boolean |  |
-| aperture | number |  |
-| focusDistance | number |  |
-| atmosphere | boolean |  |
-| atmosphereForms | select |  |
-| atmosphereSpread | number |  |
-| atmosphereCount | number |  |
-| seed | number |  |
+| lights | blocks |  |
+| lightLevels | vector |  |
+| keyPosition | vector |  |
+| keyColor | color |  |
+| fillPosition | vector |  |
+| fillColor | color |  |
+| rimPosition | vector |  |
+| rimColor | color |  |
+| coolColor | color |  |
+| warmColor | color |  |
+| outputMode | select |  |
 | backdrop | select |  |
 | background | color |  |
 | background2 | color |  |
@@ -83,32 +87,29 @@ Required host APIs: none. Device capabilities: none.
 | floorColor | color |  |
 | shadowOpacity | number |  |
 | pedestal | boolean |  |
-| keyColor | color |  |
-| fillColor | color |  |
-| rimColor | color |  |
-| coolColor | color |  |
-| warmColor | color |  |
-| lightLevels | vector |  |
-| keyPosition | vector |  |
-| fillPosition | vector |  |
-| rimPosition | vector |  |
 | environment | select |  |
 | environmentImage | asset |  |
 | environmentBackground | boolean |  |
 | environmentBlur | number |  |
 | environmentIntensity | number |  |
 | environmentRotation | number |  |
-| lights | blocks |  |
-| materials | blocks |  |
-| materialSlotA | text |  |
-| materialSlotB | text |  |
-| outputMode | select |  |
-| collectionSize | vector |  |
-| samples | number |  |
-| videoSamples | number |  |
+| sceneryCamera | vector |  |
+| camera | vector |  |
+| projection | select |  |
+| target | vector |  |
+| depthOfField | boolean |  |
+| aperture | number |  |
+| focusDistance | number |  |
+| atmosphere | boolean |  |
+| atmosphereForms | select |  |
+| atmosphereSpread | number |  |
+| atmosphereCount | number |  |
+| seed | number |  |
+| journey | select |  |
 | motion | select |  |
 | motionAmount | number |  |
 | motionRest | number |  |
+| turnDegrees | number |  |
 | playClip | boolean |  |
 | clipIndex | number |  |
 | cameraMotion | select |  |
@@ -116,8 +117,15 @@ Required host APIs: none. Device capabilities: none.
 | cameraKeys | blocks |  |
 | cameraEase | select |  |
 | cameraLoop | boolean |  |
+| lightMotion | select |  |
+| lightMotionAmount | number |  |
+| travel | number |  |
 | duration | number |  |
-| turnDegrees | number |  |
+| collectionSize | vector |  |
+| samples | number |  |
+| videoSamples | number |  |
+| studioRef | text |  |
+| studioOverrides | longtext |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
 
