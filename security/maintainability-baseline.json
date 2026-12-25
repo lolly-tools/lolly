@@ -42,10 +42,10 @@
       "typeEscapes": 13
     },
     "shells/web/src/lib/drop-router.ts": {
-      "lines": 1603,
+      "lines": 1601,
       "largestFunctionLines": 185,
       "importFanIn": 26,
-      "importFanOut": 45,
+      "importFanOut": 44,
       "typeEscapes": 16
     },
     "shells/web/src/lib/lofi-voices.ts": {
@@ -63,10 +63,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/main.ts": {
-      "lines": 1563,
+      "lines": 1551,
       "largestFunctionLines": 965,
       "importFanIn": 0,
-      "importFanOut": 151,
+      "importFanOut": 149,
       "typeEscapes": 40
     },
     "shells/web/src/views/color-lab.ts": {
