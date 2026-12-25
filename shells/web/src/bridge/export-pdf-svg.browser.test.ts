@@ -896,7 +896,7 @@ test('markers scale with a non-scaling stroke, take the context shape\'s gradien
     [160, 20, 'context-fill sampled from the polygon\'s gradient at the polygon\'s corner'],
     [300, 50, 'and at the far corner'],
     [85, 90, 'nothing where a zero-height path lends its gradient'],
-    [74, 164, 'overflow auto does not clip the circle'],
+    [74, 164, 'overflow auto clips the circle where this browser does'],
     [130, 150, 'a lone moveto takes its start and end markers'],
     [260, 140, 'where the path doubles back the mid arrow points up'],
   ] as const) {

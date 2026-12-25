@@ -13,7 +13,7 @@
  *   `clipPathUnits`: one outline as a PDF clip, several as a soft mask of their union;
  * - paint carried on `<use>`, which the drawn instance inherits (StyleScope);
  * - the edge of every viewport, root and nested `<svg>`, as a clip; a nested one's
- *   overflow visible or auto, as in Chromium, leaves it unclipped;
+ *   overflow visible leaves it unclipped, and auto does what this browser does with it;
  * - fill, stroke and element opacity as alpha in the graphics state, and the opacity
  *   of a group or of a shape with both fill and stroke as a transparency group, so
  *   overlapping parts are faded as one picture;
@@ -238,6 +238,8 @@ interface Ctx {
   /** Page points per CSS pixel of the outermost SVG: the space a non-scaling stroke is measured in. */
   hostScale: number;
   groups: boolean;
+  /** Whether this browser clips `overflow: auto` inside an SVG (autoOverflowClips). */
+  autoClips: boolean;
   walked: number;
   depth: number;
   /** Markers being drawn, so a marker that marks its own content stops there. */
@@ -254,6 +256,31 @@ interface Ctx {
    * for the same text, so a group's bounds take in what was drawn.
    */
   drawn: { box: Box | null }[];
+}
+
+let autoOverflow: Promise<boolean> | undefined;
+/**
+ * Whether this browser clips `overflow: auto` on a nested SVG, a marker, a symbol or a
+ * pattern. Chromium drew the overflow up to version 159 and clips it from 160, so it is
+ * asked once: a tiny picture whose content overflows an auto viewport is drawn, and a
+ * pixel outside that viewport is read. Without an answer the current rule is used.
+ */
+function autoOverflowClips(): Promise<boolean> {
+  autoOverflow ??= (async () => {
+    try {
+      const img = new Image(8, 8);
+      if (typeof img.decode !== 'function') return true;
+      img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><svg width="2" height="2" overflow="auto"><rect width="8" height="8"/></svg></svg>');
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 8;
+      const draw = canvas.getContext('2d');
+      if (!draw) return true;
+      draw.drawImage(img, 0, 0);
+      return draw.getImageData(6, 6, 1, 1).data[3] === 0;
+    } catch { return true; }
+  })();
+  return autoOverflow;
 }
 
 /** Nesting deeper than this is not drawn, which bounds a hostile or runaway tree. */
@@ -289,7 +316,7 @@ export async function paintSvgToPdf(pdf: PdfDoc, svgEl: Element, region: Box, op
   const ctx: Ctx = {
     pdf, root: svgEl, scope, opts, vp: { w: vb.w, h: vb.h }, ctm: mul(parentCtm, m),
     hostScale: lengthScale(parentCtm) * (region.w / own.w),
-    groups: typeof pdf.beginGroup === 'function', walked: 0, depth: 0, markers: new Set(), tiles: new Map(), context: null,
+    groups: typeof pdf.beginGroup === 'function', autoClips: await autoOverflowClips(), walked: 0, depth: 0, markers: new Set(), tiles: new Map(), context: null,
     contextCtm: null, contextVp: null, drawn: [],
   };
   // The walker fades an <img>, or an <svg> of a few shapes, by setting an alpha around
@@ -389,10 +416,10 @@ function paintFor(el: Element, prop: 'fill' | 'stroke', subs: SubPath[] | null, 
   return paintOf(parsePaint(v), boxEl, subs, ctx);
 }
 
-/** Whether a viewport clips what falls outside: hidden, scroll and clip do; visible and auto do not. */
+/** Whether a viewport clips what falls outside: hidden, scroll and clip do, visible does not and auto is up to the browser. */
 function clipsOverflow(el: Element, ctx: Ctx): boolean {
   const overflow = ctx.scope.raw(el, 'overflow');
-  return overflow !== 'visible' && overflow !== 'auto';
+  return overflow === 'auto' ? ctx.autoClips : overflow !== 'visible';
 }
 
 /** A stroke's width in the shape's user space. A non-scaling stroke is measured in the outermost SVG's own pixels. */
@@ -628,7 +655,7 @@ async function drawElement(el: Element, ctx: Ctx, alpha: number): Promise<void> 
   }
 }
 
-/** A nested viewport: its box, its own viewBox and a clip at its edge unless overflow is visible or auto. */
+/** A nested viewport: its box, its own viewBox and a clip at its edge where its overflow clips. */
 async function drawNestedSvg(el: Element, ctx: Ctx, alpha: number, size?: { w: number; h: number }): Promise<void> {
   const box: Box = {
     x: size ? 0 : len(el.getAttribute('x'), ctx.vp.w), y: size ? 0 : len(el.getAttribute('y'), ctx.vp.h),
