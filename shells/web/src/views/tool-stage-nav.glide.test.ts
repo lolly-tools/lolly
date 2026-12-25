@@ -28,8 +28,8 @@ function transformOf(outer: HTMLElement): { scale: number; tx: number; ty: numbe
   const t = outer.style.transform;
   if (!t) return { scale: 1, tx: 0, ty: 0 };
   const s = t.match(/scale\(([\d.e+-]+)\)/);
-  const p = t.match(/translate\(([\d.e+-]+)px,\s*([\d.e+-]+)px\)/);
-  return { scale: s ? Number(s[1]) : 1, tx: p ? Number(p[1]) : 0, ty: p ? Number(p[2]) : 0 };
+  const p = t.match(/translate\(([\d.e+-]+)px(?:,\s*([\d.e+-]+)px)?\)/);
+  return { scale: s ? Number(s[1]) : 1, tx: p ? Number(p[1]) : 0, ty: p ? Number(p[2] ?? 0) : 0 };
 }
 
 function fakeRaf() {
@@ -129,7 +129,7 @@ test('a wheel gesture cancels an in-flight camera glide immediately', () => {
 
     raf.tick(300);
     assert.ok(Math.abs(transformOf(h.outer).scale - afterWheel) < 1e-9, 'cancelled glide never overwrites the wheel pose');
-    assert.ok(Math.abs(h.nav.viewState().scale - afterWheel) < 1e-9, 'viewState matches the interrupted pose after cancellation');
+    assert.ok(Math.abs(h.nav.viewState().scale - afterWheel) < 1e-5, 'viewState matches the interrupted pose after cancellation');
   } finally { h.teardown(); raf.restore(); }
 });
 

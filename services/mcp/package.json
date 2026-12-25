@@ -23,7 +23,7 @@
   "dependencies": {
     "@lolly/engine": "workspace:*",
     "@resvg/resvg-js": "^2.6.2",
-    "jsdom": "26.1.0",
+    "jsdom": "31.3.0",
     "@lolly-tools/core": "workspace:*",
     "@lolly-tools/node-shell": "workspace:*",
     "ws": "^8.23.4"

@@ -228,7 +228,7 @@ test('a two-second line-height drag shows on the box and commits once, on releas
     // Two seconds at sixty ticks a second.
     for (let i = 1; i <= 120; i++) tick(range, 1.12 + i * 0.01);
     assert.equal(f.commits(), before, 'no tick reached the model');
-    assert.equal(text.style.lineHeight, range.value, 'but the box shows the dragged value');
+    assert.equal(Number(text.style.lineHeight).toFixed(4), Number(range.value).toFixed(4), 'but the box shows the dragged value');
     assert.equal(panel!.querySelector('[data-tp-val="lh"]')!.textContent, Number(range.value).toFixed(2), 'and so does the readout');
 
     fire(range, 'change');
