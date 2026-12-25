@@ -44,6 +44,7 @@ const HELP = `lolly prepare <file…> [--replace-all] [--recipe=recipe.json] [--
   --choices=file      Apply an edited review envelope; stale source bytes are rejected.
   --save-recipe=file  Save category/field settings only, without private literals or mappings.
   --report=file       Write the value-free report (stdout remains the default).
+  --json              Emit the structured JSON report explicitly (incompatible with --output=-).
   Files are created exclusively with owner-only permissions. Existing files are never overwritten.
   --output=- writes one result's bytes to stdout and sends the report to stderr.
   ZIP inspection has member/depth/expansion bounds; unsupported and encrypted content is retained.
@@ -105,6 +106,12 @@ export async function prepareCli(paths: string[], flags: Record<string, string>)
     if (error instanceof CliError) throw error;
     if (controller.signal.aborted) throw new CliError('Preparation cancelled. Originals are unchanged.', EXIT.FAILED, 'PREPARATION_CANCELLED');
     // Do not echo syntax-error snippets or imported private rule values.
-    throw new CliError('Preparation could not finish. Check inputs, choices and output paths; originals are unchanged.', EXIT.FAILED, 'PREPARATION_FAILED');
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    const reason = code === 'ENOENT' ? 'File not found.'
+      : code === 'EEXIST' ? 'Output path already exists; choose a new path.'
+        : code === 'EACCES' || code === 'EPERM' ? 'Permission denied.'
+          : error instanceof SyntaxError ? 'Invalid JSON input.'
+            : 'Check inputs, choices and output paths.';
+    throw new CliError(`Preparation could not finish. ${reason} Originals are unchanged.`, EXIT.FAILED, 'PREPARATION_FAILED');
   } finally { process.removeListener('SIGINT', cancel); }
 }
