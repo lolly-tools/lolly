@@ -215,6 +215,7 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
+    const began = Date.now(); const said = (what: string) => console.log('DIAG-NAV', Date.now() - began, new Date().toISOString(), what.slice(0, 200)); page.on('framenavigated', (f) => said('nav ' + f.url())); page.on('console', (m) => { if (/vite|error/i.test(m.type() + m.text())) said(m.text()); });
     await openGallery(page, '#/?layout=card&q=qr');
     const filtered = await page.locator('.tool-masonry .gtile.is-filtered').evaluateAll(els => els.map(el => el.getClientRects().length));
     assert.ok(filtered.length > 0, 'the search filtered something');
@@ -262,7 +263,7 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
     let bad: unknown; try {
     await page.waitForFunction((sel) => { const el = document.querySelector(sel); return !!el && getComputedStyle(el).opacity === '1'; }, quietSel, { timeout: 2_000 });
     } catch (e) { bad = e; }
-    console.log('DIAG', bad ? 'FAIL' : 'ok', JSON.stringify(await page.evaluate(() => (window as any).__T.slice(0, 40)))); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); if (bad) throw bad;
+    said('hover done'); console.log('DIAG', bad ? 'FAIL' : 'ok', JSON.stringify(await page.evaluate(() => ((window as any).__T || ['page was reloaded']).slice(0, 40)))); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); if (bad) throw bad;
     assert.equal(await page.locator('.tool-masonry .gtile-new:visible').count(), 0, 'Card draws no Grid pill');
 
     // Right to left: the dot moves to the thumbnail's inline start, the right side.
