@@ -47,9 +47,13 @@
 
 # TRIGGERS
 # Path-filtered to the generator's actual inputs, so an ordinary docs or source
-# push to main does not pay for a pnpm install. If an input is ever missed, the
-# only symptom is the old behaviour (drift caught by the audit job), and
-# workflow_dispatch runs the refresh by hand.
+# push to main does not pay for a pnpm install.
+#
+# GitHub starts no push workflow for a merge made with GITHUB_TOKEN, and that is
+# how dependabot-auto-merge.yml lands its bumps, so the push trigger alone misses
+# the very case this workflow exists for. The schedule catches those within two
+# hours. A run that finds main current opens nothing. workflow_dispatch runs the
+# refresh by hand.
 name: SBOM refresh
 
 on:
@@ -74,6 +78,8 @@ on:
       - 'scripts/lib/pnpm-lock.ts'
       - 'scripts/lib/vendor-artifacts.ts'
       - '.github/workflows/sbom-refresh.yml'
+  schedule:
+    - cron: '37 */2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -101,6 +107,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
+          # The push below sends its own header. Git refuses a request that carries two,
+          # so the checkout must not leave its token behind.
+          persist-credentials: false
           # brands/suse is `update = none` and private, so recursive is a no-op here.
           # The generator is existence-guarded for exactly that case.
           submodules: recursive
