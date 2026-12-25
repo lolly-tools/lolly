@@ -66,7 +66,10 @@ function crossing(steel: Batch, lights: Batch, dusk: boolean, random: () => numb
         beam(p(x, base), p(x, top(x)), abs(i) === 10 ? 0.084 : 0.033);
         if (i % 2) beam(p(x, base), p(u, top(u)), 0.037);
         else beam(p(x, top(x)), p(u, base), 0.037);
-        if (abs(i) >= 7 && abs(i) <= 13) beam(p(x, top(x)), p(u, base), 0.026);
+        if (abs(i) >= 7 && abs(i) <= 13) {
+          if (i % 2) beam(p(x, top(x)), p(u, base), 0.026);
+          else beam(p(x, base), p(u, top(u)), 0.026);
+        }
       }
       if (i % 3 === 0) {
         beam(p(x, deck), p(x, deck + 0.38), 0.011);
@@ -104,7 +107,7 @@ function tower(
   const steps = rounded ? 16 : 8;
   const angle = rand() * 0.79 - 0.395;
   const radius = w * (0.67 + rand() * 0.39);
-  const paint = [0x417487, 0x598498, 0x6d8995, 0x96abb4, 0x386473, 0x758180][style]!;
+  const paint = [0x2f6774, 0x3a6379, 0x6c706e, 0xaaa698, 0x152832, 0x917762][style]!;
   const ring = (y: number, k: number) =>
     Array.from({ length: steps }, (_, i) => {
       const t = ((i + 0.5) * 2 * PI) / steps;
@@ -135,7 +138,12 @@ function tower(
       shell(ring(y, 1.045), ring(y + 0.059, 1.045), trim, 0xcad0cf);
     }
   }
-  trim.box(x, h, -d, w * 0.49, 0.24 + rand() * 0.46, radius * 0.44, 0x697880);
+  const cap = 0.12 + rand() * 0.38;
+  if (style === 1 || style === 5) {
+    shell(ring(h - 0.05, 0.86), ring(h + cap, 0.86), trim, 0x667575);
+  } else if (style === 3 || h < 12) {
+    trim.box(x, h, -d, w * 0.49, cap, radius * 0.44, 0x697880);
+  }
   if (h > 12 && style % 2 === 0) {
     shell(ring(h - 0.1, 0.69), ring(h + 1.34, 0.61), glass, paint);
     trim.stem(v(x, h + 1.28, -d), v(x, h + 2.44, -d), 0.041, 0.012, 0xcad6dc);
@@ -301,7 +309,7 @@ export function facade(light: Settings['light']) {
       float glazing=.12+.88*pane;
       diffuseColor.rgb*=.4+glazing*(.23+blinds*.44);
       vec3 skyColor=${light === 'blue' ? 'vec3(.056,.108,.21)' : light === 'gold' ? 'vec3(.57,.41,.29)' : 'vec3(.27,.49,.72)'};
-      totalEmissiveRadiance+=skyColor*(.04+.51*sky)*glazing*(.46+.27*stripe+.2*blinds);
+      totalEmissiveRadiance+=skyColor*(.04+.51*sky)*(.19+min(1.,diffuseColor.g*5.))*glazing*(.46+.27*stripe+.2*blinds);
       ${light === 'blue' ? 'totalEmissiveRadiance+=pane*step(.74,blinds)*vec3(1.6,.81,.29);' : ''}
     `
       );

@@ -64,16 +64,26 @@ export function foliage(
     side: THREE.DoubleSide,
   });
   if (natural) {
-    // Leaf clusters scatter some backlight, particularly at the crown.
+    // Bias the whole crown towards skylight. A hard face normal would
+    // reveal where the three cutouts cross, especially in afternoon sun.
     material.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <emissivemap_fragment>',
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <normal_fragment_begin>',
+          `
+        #include <normal_fragment_begin>
+        vec3 up = mat3(viewMatrix)*vec3(0.,1.,0.);
+        normal = normalize(normal*.33+up);
         `
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `
         #include <emissivemap_fragment>
         float rim=pow(clamp(vMapUv.y,.0,1.),3.);
-        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.88,.69,.28)*(.32+rim*1.34);
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.88,.69,.28)*(.19+rim*.79);
       `
-      );
+        );
     };
   }
   const positions: number[] = [],

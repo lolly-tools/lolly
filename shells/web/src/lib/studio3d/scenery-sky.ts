@@ -42,24 +42,26 @@ void main(){
   vec3 dir=normalize(point-cameraPosition);
   float h=max(dir.y,0.), dist=length(dir-sun);
   float light=exp(-dist*4.);
-  vec3 air=mix(horizon,zenith,1.-exp(-5.4*h));
+  vec3 air=mix(horizon,zenith,1.-exp(-7.4*h));
   vec2 p=dir.xz/(h+.047)*1.02+variation+vec2(cos(phase),sin(phase))*.028;
   #ifdef NATURAL
   // Two cloud decks, with a displaced second sample towards the sun for
   // silver linings and shadow on the underside of the cloud bank.
-  vec2 q=p*vec2(.63,1.22);
-  q+=vec2(noise2(q*1.85),noise2(q*1.87+7.))*.23;
-  float body=turbulence(q)+.075*turbulence(q*7.);
-  float bank=smoothstep(.48,.67,body)*smoothstep(.013,.135,h);
-  float shade=turbulence(q+.093*sun.xz+vec2(0.,.09));
-  float edge=clamp((body-shade)*3.8+.28,.0,1.);
+  // Project billows onto a much steeper layer than the high wisps.
+  // This keeps their tops rounded even just above the skyline.
+  vec2 q=dir.xz*vec2(6.5,7.7)/(h+.86)+variation+vec2(cos(phase),sin(phase))*.017;
+  q+=vec2(noise2(q*2.4),noise2(q*2.3+7.))*.19;
+  float body=turbulence(q)+.13*turbulence(q*6.);
+  float bank=smoothstep(.592,.67,body)*smoothstep(.016,.104,h);
+  float shade=turbulence(q+.068*sun.xz+dir.xz*.102);
+  float edge=clamp((body-shade)*4.3-.09,.0,1.);
   float veil=turbulence(p*vec2(.73,3.2)+7.2);
   vec3 haze=mix(horizon,glow,.37);
-  vec3 col=mix(air,haze*1.27,smoothstep(.47,.76,veil)*.39);
+  vec3 col=mix(air,haze*1.27,smoothstep(.47,.76,veil)*.15);
   col+=glow*(.61*light+1.33*exp(-dist*15.));
-  vec3 grey=mix(zenith,horizon,.44)*.69;
-  vec3 silver=mix(horizon,glow,.38)*(1.66+light*2.5);
-  col=mix(col,mix(grey,silver,edge),bank*.91);
+  vec3 grey=mix(zenith,horizon,.54)*.73;
+  vec3 silver=mix(horizon,glow,.38)*(2.25+light*2.5);
+  col=mix(col,mix(grey,silver,edge),bank*.98);
   float disc=1.-smoothstep(.009,.009+max(.001,fwidth(dist)),dist);
   col+=glow*(14.*disc+2.3*exp(-dist*68.))*(1.-bank*.97);
   #else
@@ -145,6 +147,15 @@ void main(){
   float beam=abs(above.y+15.8+.56*above.x);
   float cover=(1.-smoothstep(.66,1.02,beam))*(1.-smoothstep(20.8,21.,abs(above.x)));
   col*=1.-.38*cover;
+  // The two hulls leave a broken fan of foam behind the ferry.
+  vec2 aft=vec2(-2.63,-7.8)-p;
+  float trail=abs(aft.y)-.24;
+  float dist=abs(trail-.29*aft.x-.095*(h-.5));
+  float spread=.105+.046*max(0.,aft.x);
+  float wake=1.-smoothstep(0.,spread,dist);
+  wake+=.52*(1.-smoothstep(.0,.38+.12*max(aft.x,0.),abs(trail)));
+  wake*=smoothstep(-.57,1.,aft.x)*(1.-smoothstep(1.,8.,aft.x));
+  col=mix(col,vec3(1.1,1.26,1.31),wake*(.11+.49*noise2(p*8.+h)));
   #endif
   col=mix(col,horizon,smoothstep(35.,215.,d)*.79);
   col=mix(col,vec3(1.4,1.58,1.55),clamp(froth*beach,0.,1.)*.9);
@@ -167,12 +178,12 @@ export function atmosphere(
     city && !blue
       ? new THREE.Vector3(day ? -0.81 : 1, day ? 0.98 : 0.38, day ? 0.57 : 0.32).normalize()
       : new THREE.Vector3(-0.29, day ? 0.49 : blue ? 0.17 : 0.112, -1).normalize();
-  const horizon = new THREE.Color(blue ? 0xb481a7 : day ? 0x91d6ed : city ? 0xffcc94 : 0xffaf70);
+  const horizon = new THREE.Color(blue ? 0xb481a7 : day ? 0xa1c9ee : city ? 0xffcc94 : 0xffaf70);
   const shared = {
     horizon: { value: horizon },
     sun: { value: sun },
     phase: { value: 0 },
-    variation: { value: seed * 0.37 },
+    variation: { value: seed * 0.37 + (river ? 4 : still ? 2 : kind === 'noosa' ? 7 : 0) },
     glow: {
       value: new THREE.Color(blue ? 0xadcaff : day ? 0xfffaeb : 0xffac54),
     },
@@ -183,7 +194,7 @@ export function atmosphere(
       uniforms: {
         ...shared,
         zenith: {
-          value: new THREE.Color(blue ? 0x151739 : day ? 0x1675c3 : 0x386fac),
+          value: new THREE.Color(blue ? 0x151739 : day ? 0x1752aa : 0x386fac),
         },
       },
       vertexShader: vertex,
@@ -220,9 +231,9 @@ export function atmosphere(
               : still
                 ? 0.0028
                 : city
-                  ? 0.024
+                  ? 0.046
                   : river
-                    ? 0.012
+                    ? 0.025
                     : jungle
                       ? 0.018
                       : 0.036,
@@ -234,13 +245,13 @@ export function atmosphere(
             still
               ? 0x361d0c
               : river
-                ? 0x108c93
+                ? 0x236878
                 : jungle
                   ? 0x12574e
                   : city
                     ? blue
                       ? 0x153555
-                      : 0x537672
+                      : 0x646449
                     : kind === 'noosa'
                       ? 0x008997
                       : 0x006b86
