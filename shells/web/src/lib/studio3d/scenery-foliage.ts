@@ -3,7 +3,11 @@ import * as THREE from 'three';
 
 // Bake a small cutout from branching strokes. Three intersecting planes per
 // crown keep their width at oblique angles and cast the same silhouette.
-export function foliage(pine: boolean) {
+export function foliage(
+  pine: boolean,
+  contact: (x: number, z: number, r: number, strength: number) => void,
+  natural: boolean
+) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
@@ -14,7 +18,7 @@ export function foliage(pine: boolean) {
     return state / 4294967296;
   }
   function leaf(x: number, y: number, size: number) {
-    const light = Math.round(95 + 75 * rand() + 75 * (1 - y / 512));
+    const light = Math.round(80 + 104 * rand() + 65 * (1 - y / 512));
     brush.fillStyle = 'rgb(' + light + ',' + light + ',' + light + ')';
     brush.beginPath();
     brush.ellipse(x, y, size, size * 0.51, rand() * Math.PI, 0, 6.2832);
@@ -23,8 +27,8 @@ export function foliage(pine: boolean) {
   if (pine) {
     brush.fillStyle = '#454545';
     brush.fillRect(253, 40, 6, 471);
-    for (let i = 0; i < 200; i++) {
-      const a = i / 200,
+    for (let i = 0; i < 132; i++) {
+      const a = i / 132,
         sign = i % 2 ? 1 : -1;
       const y = 14 + a * 365;
       const len =
@@ -36,18 +40,19 @@ export function foliage(pine: boolean) {
         for (let k = 0; k < 6; k++)
           leaf(
             x + rand() * 12,
-            tip + (rand() - 0.4) * (11 + 34 * a) * (1 - t * 0.7),
-            2 + rand() * 4
+            tip + (rand() - 0.4) * (6 + 23 * a) * (1 - t * 0.7),
+            1.3 + rand() * 3.4
           );
       }
     }
   } else {
-    for (let i = 0; i < 285; i++) {
+    for (let i = 0; i < 166; i++) {
       const angle = rand() * Math.PI * 2,
-        r = Math.sqrt(rand()) * 202;
+        r = Math.sqrt(rand()) * (184 + 32 * Math.sin(7 * angle + 1.7) + 19 * Math.cos(13 * angle));
       const x = 256 + Math.cos(angle) * r,
         y = 256 + Math.sin(angle) * r;
-      for (let j = 0; j < 58; j++) leaf(x + rand() * 61 - 30, y + rand() * 48 - 24, 3 + rand() * 8);
+      for (let j = 0; j < 93; j++)
+        leaf(x + rand() * 61 - 30, y + rand() * 48 - 24, 1.7 + rand() * 5.5);
     }
   }
   const map = new THREE.CanvasTexture(canvas);
@@ -58,12 +63,27 @@ export function foliage(pine: boolean) {
     vertexColors: true,
     side: THREE.DoubleSide,
   });
+  if (natural) {
+    // Leaf clusters scatter some backlight, particularly at the crown.
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `
+        #include <emissivemap_fragment>
+        float rim=pow(clamp(vMapUv.y,.0,1.),3.);
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.88,.69,.28)*(.32+rim*1.34);
+      `
+      );
+    };
+  }
   const positions: number[] = [],
     uv: number[] = [],
     colors: number[] = [],
     indices: number[] = [];
   const tint = new THREE.Color();
   function add(x: number, y: number, z: number, width: number, height: number, color: number) {
+    contact(x, z, width * 0.92, 0.7);
+    contact(x, z, width * 0.29, 0.86);
     tint.setHex(color);
     const angle = rand() * Math.PI;
     for (let i = 0; i < 3; i++) {
@@ -86,7 +106,7 @@ export function foliage(pine: boolean) {
         z - dz
       );
       uv.push(0, 0, 1, 0, 1, 1, 0, 1);
-      for (const k of [0.58, 0.58, 1.75, 1.75]) colors.push(tint.r * k, tint.g * k, tint.b * k);
+      for (const k of [0.28, 0.28, 1.97, 1.97]) colors.push(tint.r * k, tint.g * k, tint.b * k);
       indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
     }
   }

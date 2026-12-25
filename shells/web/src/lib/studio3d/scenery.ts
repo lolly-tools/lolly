@@ -18,12 +18,13 @@ export class StudioScenery {
   readonly key: string;
 
   static keyFor(s: Settings) {
-    return JSON.stringify([s.landscape, s.light, s.seed, s.relief]);
+    return JSON.stringify([s.landscape, s.light, s.seed, s.relief, s.shading === 'illustrated']);
   }
 
   constructor(s: Settings) {
     this.key = StudioScenery.keyFor(s);
-    this.air = atmosphere(s.light, s.seed, s.landscape);
+    const natural = s.shading !== 'illustrated';
+    this.air = atmosphere(s.light, s.seed, s.landscape, natural);
     const day = s.light === 'day',
       blue = s.light === 'blue';
     this.scene.add(this.air.sky);
@@ -41,6 +42,11 @@ export class StudioScenery {
     );
     this.sun = light;
     light.position.set(-24, day ? 59 : 23, -36);
+    if (natural) {
+      light.position.copy(this.air.sun).multiplyScalar(58);
+      light.shadow.radius = 2.1;
+      light.intensity = blue ? 1.6 : day ? 3.95 : 6.3;
+    }
     this.scene.add(light);
     light.castShadow = true;
     Object.assign(light.shadow.camera, {
@@ -81,8 +87,22 @@ export class StudioScenery {
     const glide = s.move === 'glide' ? (1 - Math.cos(t)) * 0.5 * travel : 0;
     const sweep = s.move === 'sweep' ? Math.sin(t) * travel : 0;
     const kind = s.landscape;
-    const y = { beach: 2.05, ocean: 2.8, city: 3.2, country: 9.1, road: 3.03, jungle: 2.45 }[kind];
-    const pitch = { beach: 3, ocean: 9, city: -4, country: 12, road: 4, jungle: 0 }[kind];
+    const y = {
+      beach: 2.05,
+      ocean: 2.8,
+      city: 3.2,
+      country: 9.1,
+      road: 3.03,
+      jungle: 2.45,
+    }[kind];
+    const pitch = {
+      beach: 3,
+      ocean: 9,
+      city: -4,
+      country: 12,
+      road: 4,
+      jungle: 0,
+    }[kind];
     const yaw = view.azimuth * rad - sweep * 0.11;
     const tilt = THREE.MathUtils.clamp(view.elevation + pitch, -74, 83) * rad;
     const camera = new THREE.PerspectiveCamera(
@@ -159,7 +179,8 @@ export class StudioScenery {
             height
           );
       },
-      s.light === 'day' ? 0 : 0.075
+      s.light === 'day' ? 0 : 0.075,
+      s
     );
   }
 

@@ -152223,6 +152223,10 @@ function buildStudioScene(input) {
   const values = studioActiveValues(record40(wrapper.values));
   const scenery = values.source === "scenery" ? {
     landscape: choice2(values.landscape, ["ocean", "beach", "country", "city", "road", "jungle"], "beach"),
+    shading: choice2(values.shading, ["natural", "illustrated", "duotone"], "natural"),
+    ...values.shading === "duotone" ? {
+      inks: [color2(values.shadeDark, "#112947"), color2(values.shadeLight, "#ffdd9c")]
+    } : {},
     light: choice2(values.daylight, ["day", "gold", "blue"], "gold"),
     seed: Math.round(number7(values.worldSeed, 17, 1, 999)),
     haze: number7(values.mist, 35, 0, 100) / 100,
@@ -152750,6 +152754,9 @@ var init_studio3d_look = __esm({
       "source",
       "landscape",
       "daylight",
+      "shading",
+      "shadeDark",
+      "shadeLight",
       "worldSeed",
       "mist",
       "relief",

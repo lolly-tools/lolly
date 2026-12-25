@@ -31,7 +31,9 @@ Colour A, colour B, the background and the lights start from your design system'
 <!--i:eti-image-->
 ## Make a landscape
 
-Choose **Scenery** under **Create**. Pick a beach, ocean, rainforest river, harbour city, mountain road or countryside. Switch between **Gold**, **Day** and **Blue** for the light. **Variation** changes the layout. Keep the number to return to the same landscape in this version.
+Choose **Scenery** under **Create**. Pick a beach, ocean, rainforest river, harbour city, mountain road or countryside. Switch between **Gold**, **Day** and **Blue** for the light. Under **Shading**, choose **Natural** for surface detail and reflected light, **Illustrated** for simpler shapes and bolder colour, or **Duotone** to map shadows and highlights to two colours. Pick contrasting colours from your brand palette. Switching shading keeps the camera and layout.
+
+**Variation** changes the layout. Keep the number to return to the same landscape in this version.
 
 Drag the preview to look around. Scroll or pinch to zoom. **Reset camera** restores the opening view. For a loop, open **Motion** and choose **Glide** to move forward and back or **Sweep** to move sideways. **Expert** adds haze, terrain height, exposure, precise camera settings and travel distance.
 

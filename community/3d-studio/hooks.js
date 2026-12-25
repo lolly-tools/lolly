@@ -190,7 +190,8 @@ async function compute(model, changedId) {
   // never resolves a hidden asset or forwards its URL to the renderer.
   if (values.source === 'scenery') {
     const outdoor = {};
-    for (const key of ['source', 'landscape', 'daylight', 'worldSeed', 'mist', 'relief',
+    for (const key of ['source', 'landscape', 'daylight', 'shading', 'shadeDark', 'shadeLight',
+      'worldSeed', 'mist', 'relief',
       'sceneryCamera', 'journey', 'travel', 'duration', 'exposure', 'controls']) {
       outdoor[key] = values[key];
     }

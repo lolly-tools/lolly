@@ -28,6 +28,9 @@ Required host APIs: none. Device capabilities: none.
 | modelFormat | select |  |
 | landscape | select |  |
 | daylight | select |  |
+| shading | select |  |
+| shadeDark | color |  |
+| shadeLight | color |  |
 | worldSeed | number |  |
 | mist | number |  |
 | relief | number |  |

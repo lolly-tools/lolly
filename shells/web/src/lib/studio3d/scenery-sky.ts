@@ -44,11 +44,31 @@ void main(){
   float light=exp(-dist*4.);
   vec3 air=mix(horizon,zenith,1.-exp(-5.4*h));
   vec2 p=dir.xz/(h+.047)*1.02+variation+vec2(cos(phase),sin(phase))*.028;
+  #ifdef NATURAL
+  // Two cloud decks, with a displaced second sample towards the sun for
+  // silver linings and shadow on the underside of the cloud bank.
+  vec2 q=p*vec2(.63,1.22);
+  q+=vec2(noise2(q*1.85),noise2(q*1.87+7.))*.23;
+  float body=turbulence(q)+.075*turbulence(q*7.);
+  float bank=smoothstep(.48,.67,body)*smoothstep(.013,.135,h);
+  float shade=turbulence(q+.093*sun.xz+vec2(0.,.09));
+  float edge=clamp((body-shade)*3.8+.28,.0,1.);
+  float veil=turbulence(p*vec2(.73,3.2)+7.2);
+  vec3 haze=mix(horizon,glow,.37);
+  vec3 col=mix(air,haze*1.27,smoothstep(.47,.76,veil)*.39);
+  col+=glow*(.61*light+1.33*exp(-dist*15.));
+  vec3 grey=mix(zenith,horizon,.44)*.69;
+  vec3 silver=mix(horizon,glow,.38)*(1.66+light*2.5);
+  col=mix(col,mix(grey,silver,edge),bank*.91);
+  float disc=1.-smoothstep(.009,.009+max(.001,fwidth(dist)),dist);
+  col+=glow*(14.*disc+2.3*exp(-dist*68.))*(1.-bank*.97);
+  #else
   float body=turbulence(p*vec2(.65,1.1));
   float cloud=smoothstep(.39,.68,body)*smoothstep(.02,.19,h);
   vec3 silver=mix(horizon*1.55,zenith*.64,smoothstep(.49,.82,body));
   vec3 col=mix(air,silver,cloud*.85);
   col+=glow*(.65*light+exp(-dist*24.)*1.65+10.*(1.-smoothstep(.019,.022,dist)));
+  #endif
   gl_FragColor=vec4(col,1.);
 }`;
 
@@ -64,7 +84,15 @@ float wave(vec2 p,float farFade){
   float mainWave=sin(dot(p,vec2(.63,1.9))+noise2(p*.72)*3.+phase);
   float crest=noise2(p*vec2(1.15,3.3)+offset*.7);
   float ripple=noise2(p*vec2(4.3,12.)-offset)*.16+noise2(p*vec2(9.,24.)+offset)*.065;
+  #ifdef NATURAL
+  vec2 wind=mat2(.91,-.41,.41,.91)*p;
+  float crossSea=noise2(wind*vec2(1.8,5.45)+offset*.64);
+  float glitter=noise2(wind*vec2(7.,19.)+offset*.51);
+  ripple+=.072*glitter+.051*noise2(wind*vec2(16.,37.)-offset);
+  return mainWave*.32+crest*.74+.4*crossSea+ripple*farFade;
+  #else
   return (mainWave*.42+crest+ripple*farFade);
+  #endif
 }
 void main(){
   vec2 p=point.xz;
@@ -88,12 +116,34 @@ void main(){
   froth+=.65*(1.-smoothstep(0.,.18,abs(curl-1.85)))*smoothstep(.46,.71,noise2(p*3.));
   base=mix(base,vec3(.06,.62,.52),beach*.74*exp(-abs(coast)*.16));
   vec3 col=mix(base,image,fresnel)+glow*(pow(shine,480.)*2.8+pow(shine,32.)*.105);
+  #ifdef NATURAL
+  // Shallow water transmits the colour of the bottom. Break up the
+  // reflection near the foam line and broaden glints in the distance.
+  float bed=turbulence(p*.39+vec2(h*.65));
+  float shallows=beach*exp(-max(0.,coast-.5)*(.19+.085*bed));
+  vec3 sand=mix(vec3(.12,.49,.44),vec3(.64,.61,.41),exp(-abs(coast)*.88));
+  vec3 transmitted=mix(deep*.56,sand*1.24,shallows);
+  transmitted*=.7+.49*bed+.18*h;
+  float gloss=mix(210.,1270.,farFade);
+  float streak=pow(shine,gloss)*(1.93+farFade*4.6)+pow(shine,86.)*.19;
+  col=mix(transmitted,image,.065+.91*pow(1.-clamp(dot(n,eye),0.,1.),4.));
+  col+=glow*streak;
+  float lace=turbulence(p*vec2(4.6,3.5)+h*.75);
+  float wash=curl+.58*(bed-.52)+.66*(lace-.48);
+  froth=(1.-smoothstep(.045,.67,abs(wash-.44)))*smoothstep(.28,.62,lace);
+  froth+=.69*(1.-smoothstep(.0,.35,abs(wash-2.14)))*smoothstep(.46,.63,lace+.23*bed);
+  #endif
   col=mix(col,horizon,smoothstep(35.,215.,d)*.79);
   col=mix(col,vec3(1.4,1.58,1.55),clamp(froth*beach,0.,1.)*.9);
   gl_FragColor=vec4(col,1.);
 }`;
 
-export function atmosphere(light: 'gold' | 'blue' | 'day', seed: number, kind: string) {
+export function atmosphere(
+  light: 'gold' | 'blue' | 'day',
+  seed: number,
+  kind: string,
+  natural: boolean
+) {
   const day = light === 'day',
     blue = light === 'blue',
     jungle = kind === 'jungle';
@@ -104,23 +154,30 @@ export function atmosphere(light: 'gold' | 'blue' | 'day', seed: number, kind: s
     sun: { value: sun },
     phase: { value: 0 },
     variation: { value: seed * 0.37 },
-    glow: { value: new THREE.Color(blue ? 0xadcaff : day ? 0xfffaeb : 0xffac54) },
+    glow: {
+      value: new THREE.Color(blue ? 0xadcaff : day ? 0xfffaeb : 0xffac54),
+    },
   };
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(440, 32, 16),
     new THREE.ShaderMaterial({
       uniforms: {
         ...shared,
-        zenith: { value: new THREE.Color(blue ? 0x151739 : day ? 0x1675c3 : 0x386fac) },
+        zenith: {
+          value: new THREE.Color(blue ? 0x151739 : day ? 0x1675c3 : 0x386fac),
+        },
       },
       vertexShader: vertex,
+      defines: natural ? { NATURAL: 1 } : {},
       fragmentShader: skyShader,
       side: THREE.BackSide,
       depthWrite: false,
     })
   );
   sky.renderOrder = -10;
-  const reflection = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+  const reflection = new THREE.WebGLRenderTarget(1, 1, {
+    type: THREE.HalfFloatType,
+  });
   const mirror = new THREE.Matrix4();
   const ocean = kind === 'ocean';
   // A compressed grid puts most of the displacement near the observer.
@@ -139,7 +196,9 @@ export function atmosphere(light: 'gold' | 'blue' | 'day', seed: number, kind: s
         reflected: { value: reflection.texture },
         swell: { value: kind === 'ocean' ? 0.073 : jungle ? 0.018 : 0.036 },
         beach: { value: kind === 'beach' ? 1 : 0 },
-        deep: { value: new THREE.Color(jungle ? 0x12574e : kind === 'city' ? 0x153555 : 0x006b86) },
+        deep: {
+          value: new THREE.Color(jungle ? 0x12574e : kind === 'city' ? 0x153555 : 0x006b86),
+        },
       },
       vertexShader: ocean
         ? 'uniform float phase;\n' +
@@ -150,9 +209,10 @@ export function atmosphere(light: 'gold' | 'blue' | 'day', seed: number, kind: s
       gl_Position=`
           )
         : vertex,
+      defines: natural ? { NATURAL: 1 } : {},
       fragmentShader: waterShader,
     })
   );
   water.rotation.x = -Math.PI / 2;
-  return { sky, water, horizon, phase: shared.phase, mirror, reflection };
+  return { sun, sky, water, horizon, phase: shared.phase, mirror, reflection };
 }

@@ -39,10 +39,16 @@ test('Create comes first and the outdoor sidebar only shows controls that affect
     'controls',
     'landscape',
     'daylight',
+    'shading',
     'worldSeed',
     'journey',
     'duration',
   ]);
+  const duo = visible({ ...guided, shading: 'duotone' });
+  assert.deepEqual(
+    duo.filter((id) => !ids.includes(id)),
+    ['shadeDark', 'shadeLight']
+  );
   assert.ok(!visible({ ...guided, journey: 'still' }).includes('duration'));
   const expert = visible({
     ...guided,
@@ -78,11 +84,16 @@ test('scenery is portable and ignores inactive object motion, lens and missing e
   const runtime = await createRuntime(tool, baseHost(), {
     ...outdoor,
     ...hidden,
+    shading: 'duotone',
+    shadeDark: '#161216',
+    shadeLight: '#abcdee',
     sceneryCamera: { azimuth: -12, fov: 51 },
   });
   const parsed = parseUrlState(serializeUrlState(runtime.getModel()), tool.manifest);
   const recipe = buildStudioScene({ version: 1, values: parsed.values });
   assert.equal(recipe.scenery?.landscape, 'city');
+  assert.match(runtime.getHydrated(), /#abcdee/);
+  assert.deepEqual(recipe.scenery?.inks, ['#161216', '#abcdee']);
   assert.equal(recipe.scenery?.seed, 73);
   assert.equal(recipe.camera.azimuth, -12);
   assert.equal(recipe.camera.projection, 'perspective');
@@ -112,6 +123,7 @@ test('invalid scenery input cannot raise geometry limits or trigger asset loadin
   });
   assert.deepEqual(scene.scenery, {
     seed: 999,
+    shading: 'natural',
     landscape: 'beach',
     light: 'gold',
     move: 'still',

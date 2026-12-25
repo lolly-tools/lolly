@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { StudioSceneV1 } from '../../../../../packages/core/src/studio3d-v1.ts';
 
+import { groundCover, terrainMaterial } from './scenery-surface.ts';
 import { foliage } from './scenery-foliage.ts';
 type Settings = NonNullable<StudioSceneV1['scenery']>;
 const { sin, cos, abs, exp, max, PI } = Math;
@@ -121,7 +122,10 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       const sand = (x - coast(d)) * 0.155;
       return max(
         ocean ? -10 : sand + max(0, sand - 0.55) * r * 2.2,
-        headland * (0.25 + r * 1.28) * relief - 1.8
+        headland *
+          (0.12 + r * 1.31 + 0.19 * noise(x * 0.29, d * 0.34) + 0.086 * noise(x * 0.77, d * 0.83)) *
+          relief -
+          1.8
       );
     }
     if (city) return range < 69 ? -2 : peaks * 0.62 - 4;
@@ -144,13 +148,15 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       peaks * 0.76
     );
   }
-  const trees = city ? null : foliage(road);
+  const cover = groundCover();
+  const natural = settings.shading !== 'illustrated';
+  const trees = city ? null : foliage(road, cover.add, natural);
   const land = new Batch(),
     plants = new Batch(),
     lights = new Batch(),
     buildings = new Batch();
   // Denser near the lens, with the same mesh at preview and export sizes.
-  const N = 196,
+  const N = beach || ocean ? 266 : 214,
     coord = (i: number) => {
       const p = (2 * i) / N - 1;
       return p * 25 + p ** 3 * 145;
@@ -180,6 +186,8 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
 
   function palm(x: number, d: number, h: number, lean: number) {
     const root = v(x, height(x, d) - 0.12, -d);
+    cover.add(x, -d, 1.75, 0.44);
+    cover.add(x, -d, 0.56, 0.86);
     let prev = root;
     for (let i = 1; i <= 8; i++) {
       const t = i / 8,
@@ -259,7 +267,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       gap = abs(x - bend(d));
     if (city || y < 0.3) continue;
     if (beach || ocean) {
-      if (y > 1.5 && d > 14) trees?.add(x, y - 0.72, -d, 3, 2.3, 0x427341);
+      if (y > 1.5 && d > 14) trees?.add(x, y - 0.66, -d, 1.65, 1.6, 0x427341);
       continue;
     }
     if (road && gap < 3.97) continue;
@@ -293,6 +301,17 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
         );
     }
   }
+  if (ocean || beach) {
+    // Small overlapping crowns trace the headland instead of isolated trees.
+    for (let i = 0; i < 5300; i++) {
+      const d = random() * 84 + 14,
+        x = random() * 99 - 54,
+        y = height(x, d);
+      if (y < 0.72 || (beach && x > coast(d) && d < 27)) continue;
+      const size = 0.58 + random() * 1.41;
+      trees?.add(x, y - size * 0.47, -d, size * 1.45, size, i % 2 ? 0x4e793a : 0x637631);
+    }
+  }
   if (kind === 'country') {
     for (let i = 0; i < 42; i++) {
       const d = i * 1.25 - 5,
@@ -309,6 +328,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       const z = -d,
         y = height(x, d),
         eaves = y + 1.13;
+      cover.add(x, z, 2.46, 0.93);
       plants.box(x, y - 1, z, 1, 2.13, 0.68, 0xffe9bf);
       for (const k of [-1, 1]) {
         const u = x + k;
@@ -341,7 +361,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
     }
     for (let i = 0; i < 360; i++) {
       const d = i * 0.22 - 15;
-      strip(d, d + 0.22, 0, 2.75, 0.045, 0x34343b);
+      strip(d, d + 0.22, 0, 2.75, 0.045, 0x555961);
       for (const side of [-1, 1]) {
         strip(d, d + 0.22, side * 2.47, 0.047, 0.052, 0xffffff);
         strip(d, d + 0.22, side * 0.076, 0.031, 0.052, 0xffc446);
@@ -367,18 +387,20 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
             : random() * 26 - 13;
       const y = height(x, d);
       if (y < 0) continue;
-      const size = (0.26 + random() * 0.87) * (beach ? 0.72 : jungle ? 1.11 : road ? 0.38 : 0.29);
-      const col = beach ? 0x87a331 : jungle ? 0x6dac35 : road ? 0x8a992f : 0xf8be41;
-      for (let k = 0; k < 6; k++) {
+      const size =
+        (0.1 + random() ** 1.45 * 0.82) * (beach ? 0.49 : jungle ? 0.9 : road ? 0.38 : 0.29);
+      const col = beach ? 0x87a331 : jungle ? 0x4d832e : road ? 0x8a992f : 0xf8be41;
+      cover.add(x, -d, size * 0.57 + 0.13, 0.52);
+      for (let k = 0; k < 10; k++) {
         const u = x + random() * 0.16 - 0.08,
           z = -d + random() * 0.15;
         const spread = (random() - 0.5) * size,
           tip = y + size * (0.41 + 0.59 * random());
-        const w = size * (jungle ? 0.084 : 0.043);
+        const w = size * (jungle ? 0.047 : 0.023);
         plants.face(
           [v(u - w, y - 0.09, z), v(u + w, y - 0.09, z), v(u + spread, tip, z + size * 0.23)],
           col,
-          0.55 + random()
+          0.37 + random() * 0.82
         );
       }
     }
@@ -422,8 +444,12 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
     }
   }
 
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const mat = new THREE.MeshLambertMaterial({
+    vertexColors: true,
+    side: THREE.DoubleSide,
+  });
   // Local detail remains pinned to the surface through a camera move.
+  mat.customProgramCacheKey = () => (road ? 'asphalt' : 'plants');
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader =
       'varying vec3 ground;\n' +
@@ -439,12 +465,30 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       #include <color_fragment>
       vec3 q=fract(floor(ground*42.)*.1031);
       q+=dot(q,q.yzx+33.33);
-      diffuseColor.rgb*=1.+.18*(fract((q.x+q.y)*q.z)-.5)*(1.-smoothstep(.012,.06,length(fwidth(ground))));
+      float dust=fract((q.x+q.y)*q.z);
+      float texel=length(fwidth(ground));
+      diffuseColor.rgb*=1.+.68*(dust-.5)*(1.-smoothstep(.012,.06,texel));
+      float bark=1.-smoothstep(.016,.12,texel);
+      float ring=sin(ground.y*73.+sin(ground.x*12.)*1.6+ground.z*4.);
+      diffuseColor.rgb*=1.+bark*.125*ring*(1.-abs(normalize(cross(dFdx(ground),dFdy(ground))).y));
+      float leaf=step(diffuseColor.r*1.06,diffuseColor.g);
+      diffuseColor.rgb*=1.+leaf*.39;
+      ${
+        road
+          ? `
+      float asphalt=1.-step(.135,diffuseColor.r);
+      float lane=abs(ground.x-(-sin(ground.z*.14)*2.95-sin(ground.z*.062)*3.6+2.));
+      float track=cos((lane-1.26)*6.5)*.5+.5;
+      diffuseColor.rgb*=1.+asphalt*(track*.18+.048*sin(lane*31.)*bark+(.5-dust)*bark*.48);
+      `
+          : ''
+      }
     `
       );
   };
-  const ground = land.mesh(mat);
+  const ground = land.mesh(natural ? terrainMaterial(kind, cover.shade, table) : mat);
   const surfaces = [ground];
+  if (natural && !plants.indices.length) mat.dispose();
   if (trees) surfaces.push(trees.mesh());
   if (plants.indices.length) surfaces.push(plants.mesh(mat));
   if (city) {

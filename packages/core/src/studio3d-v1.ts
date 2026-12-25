@@ -146,6 +146,8 @@ export interface StudioPoseV1 {
 export interface StudioSceneV1 {
   /** An outdoor scene has its own camera and generates its subjects locally. */
   scenery?: {
+    shading: 'natural' | 'illustrated' | 'duotone';
+    inks?: [string, string];
     landscape: 'ocean' | 'beach' | 'country' | 'city' | 'road' | 'jungle';
     light: 'day' | 'gold' | 'blue';
     seed: number;

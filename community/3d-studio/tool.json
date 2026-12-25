@@ -307,6 +307,53 @@
       }
     },
     {
+      "id": "shading",
+      "label": "Shading",
+      "section": "Start",
+      "type": "select",
+      "default": "natural",
+      "display": "segmented",
+      "options": [
+        {
+          "value": "natural",
+          "label": "Natural"
+        },
+        {
+          "value": "illustrated",
+          "label": "Illustrated"
+        },
+        {
+          "value": "duotone",
+          "label": "Duotone"
+        }
+      ],
+      "showIf": {
+        "source": "scenery"
+      }
+    },
+    {
+      "id": "shadeDark",
+      "label": "Shadows",
+      "section": "Start",
+      "type": "color",
+      "default": "#112947",
+      "showIf": {
+        "source": "scenery",
+        "shading": "duotone"
+      }
+    },
+    {
+      "id": "shadeLight",
+      "label": "Highlights",
+      "section": "Start",
+      "type": "color",
+      "default": "#ffdd9c",
+      "showIf": {
+        "source": "scenery",
+        "shading": "duotone"
+      }
+    },
+    {
       "id": "worldSeed",
       "label": "Variation",
       "section": "Start",
