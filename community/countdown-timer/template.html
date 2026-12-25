@@ -100,7 +100,31 @@
 .ct-input:focus { border-bottom-color: var(--brand-primary, #30ba78); }
 
 /* Buttons */
-.ct-controls { display: flex; gap: 10px; margin-top: 6px; }
+.ct-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.ct-presets { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 2px; }
+.ct-preset {
+  border: 1px solid color-mix(in srgb, var(--brand-surface, #fff) 24%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--brand-surface, #fff) 76%, transparent);
+  border-radius: 100px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: opacity 0.15s, border-color 0.15s, color 0.15s;
+}
+.ct-preset:hover {
+  color: var(--brand-surface, #fff);
+  border-color: var(--brand-primary, #30ba78);
+}
+.ct-sanctuary .ct-preset,
+.ct-brutal .ct-preset {
+  color: color-mix(in srgb, var(--brand-text, #111) 76%, transparent);
+  border-color: color-mix(in srgb, var(--brand-text, #111) 24%, transparent);
+}
+.ct-brutal .ct-preset { border-radius: 0; border-width: 2px; }
 
 .ct-btn {
   border: none;
@@ -754,6 +778,13 @@
       '<input class="ct-input" id="ct-input" type="text" value="' + fmt(totalMs) + '" ' +
         'autocomplete="off" spellcheck="false" maxlength="5">' +
       '<div class="ct-hint">enter time · press enter</div>' +
+      '<div class="ct-presets" role="group" aria-label="Quick durations">' +
+        '<button type="button" class="ct-preset" data-min="1">1m</button>' +
+        '<button type="button" class="ct-preset" data-min="5">5m</button>' +
+        '<button type="button" class="ct-preset" data-min="10">10m</button>' +
+        '<button type="button" class="ct-preset" data-min="15">15m</button>' +
+        '<button type="button" class="ct-preset" data-min="25">25m</button>' +
+      '</div>' +
       '<div class="ct-controls">' +
         '<button class="ct-btn ct-btn-primary" id="ct-start-btn">Start</button>' +
       '</div>';
@@ -762,6 +793,16 @@
     function doStart() { start(parse(input.value)); }
 
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') doStart(); });
+    root.querySelectorAll('.ct-preset').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var mins = parseInt(btn.dataset.min, 10) || 5;
+        totalMs = mins * 60 * 1000;
+        remainMs = totalMs;
+        input.value = fmt(totalMs);
+        input.focus();
+      });
+    });
     root.querySelector('#ct-start-btn').addEventListener('click', function (e) {
       e.stopPropagation(); doStart();
     });
@@ -779,17 +820,25 @@
   }
 
   function renderPaused() {
-    canvas.style.cursor = 'default';
+    canvas.style.cursor = 'pointer';
     overlay.innerHTML =
       '<div class="ct-time" id="ct-paused-display"></div>' +
-      '<div class="ct-hint">paused</div>' +
+      '<div class="ct-hint">paused · click or space to resume</div>' +
       '<div class="ct-controls">' +
         '<button class="ct-btn ct-btn-ghost"   id="ct-reset-btn">Reset</button>' +
+        '<button class="ct-btn ct-btn-ghost"   id="ct-plus-btn">+1m</button>' +
         '<button class="ct-btn ct-btn-primary" id="ct-resume-btn">Resume</button>' +
       '</div>';
     setTimeContent(root.querySelector('#ct-paused-display'), fmt(remainMs));
 
     root.querySelector('#ct-reset-btn').addEventListener('click',  function (e) { e.stopPropagation(); reset(); });
+    root.querySelector('#ct-plus-btn').addEventListener('click',   function (e) {
+      e.stopPropagation();
+      remainMs += 60 * 1000;
+      totalMs = Math.max(totalMs, remainMs);
+      updateRing();
+      setTimeContent(root.querySelector('#ct-paused-display'), fmt(remainMs));
+    });
     root.querySelector('#ct-resume-btn').addEventListener('click', function (e) { e.stopPropagation(); resume(); });
   }
 
@@ -824,11 +873,28 @@
     return ((n > 0 && isFinite(n)) ? n : 5) * 60 * 1000;
   }
 
-  // Canvas click -> pause while running
+  // Canvas click -> pause while running, resume while paused
 
   canvas.addEventListener('click', function () {
     if (state === 'running') pause();
+    else if (state === 'paused') resume();
   });
+
+  // Keyboard shortcuts: Space pauses/resumes, R resets (ignored while typing)
+  function onKey(e) {
+    if (!root.isConnected) { window.removeEventListener('keydown', onKey); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === ' ' && (state === 'running' || state === 'paused')) {
+      e.preventDefault();
+      state === 'running' ? pause() : resume();
+    } else if ((e.key === 'r' || e.key === 'R') && (state === 'paused' || state === 'done')) {
+      e.preventDefault();
+      reset();
+    }
+  }
+  window.addEventListener('keydown', onKey);
 
   // Auto-hide the shell "Tools" back button after 3s of no mouse/keyboard
   (function () {
