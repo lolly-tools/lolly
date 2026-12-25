@@ -3,7 +3,7 @@
     "id": "text",
     "label": "Text",
     "type": "longtext",
-    "rows": 14,
+    "rows": 8,
     "placeholder": "Paste or drop text on the canvas…",
     "help": "Paste or drop anywhere on the canvas to fill this.",
     "default": "You are a release-notes editor.\n\nInput: a list of merged pull request titles with their labels.\nOutput: a single markdown document, grouped under these headings, in this order:\n\n  ## Added\n  ## Changed\n  ## Fixed\n  ## Removed\n\nRules:\n- One bullet per user-visible change. Skip anything labelled `chore`, `ci`, or `deps` unless it changes behaviour someone outside the team would notice.\n- Write each bullet in the present tense, describing the effect on the user - not the mechanics of the patch. \"Exports keep their original filename\" beats \"refactor filename handling in export.ts\".\n- Merge duplicates. If three PRs fix one bug, that is one bullet.\n- Never invent a change that is not in the input. If a title is too vague to summarise, quote it verbatim and add `(needs description)`.\n- Omit a heading entirely when it has no bullets. Do not write \"None\".\n\nEnd with a `## Upgrade notes` section only when something is breaking. Describe what breaks and the smallest edit that fixes it."
@@ -99,6 +99,7 @@
   },
   {
     "id": "keepLines",
+    "display": "pill",
     "label": "Keep line breaks",
     "type": "boolean",
     "default": true,
