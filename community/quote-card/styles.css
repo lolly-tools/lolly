@@ -316,3 +316,185 @@
 .qc-plain .qc-rule { display: none; }
 .qc-plain .qc-photo,
 .qc-plain .qc-photo img { border-radius: 0; box-shadow: none; }
+
+/* ── Aesthetic style presets (opt-in; classic leaves the base card untouched) ── */
+/* Weights stay strictly at 400 and 500, and text never uses --brand-primary directly. */
+
+/* Sanctuary: warm, quiet, spacious editorial luxury. */
+.qc-style-sanctuary {
+  box-shadow: inset 0 0 0 0.25cqmin var(--qc-rule, var(--brand-edge, currentColor));
+}
+.qc-style-sanctuary .qc-words {
+  padding: 10.5cqmin;
+  gap: 2.6cqmin;
+}
+.qc-style-sanctuary .qc-quote {
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: -0.006em;
+}
+.qc-style-sanctuary .qc-mark {
+  width: 7.5cqmin;
+  opacity: 0.72;
+}
+.qc-style-sanctuary .qc-name {
+  font-size: calc(2.9cqmin * var(--qc-meta-fit, 1));
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.qc-style-sanctuary .qc-role,
+.qc-style-sanctuary .qc-source {
+  font-size: calc(2.5cqmin * var(--qc-meta-fit, 1));
+  opacity: 0.82;
+}
+.qc-style-sanctuary .qc-photo {
+  background: var(--qc-band, var(--brand-edge, transparent));
+}
+.qc-style-sanctuary .qc-photo img {
+  border-radius: 1.8cqmin;
+}
+.qc-style-sanctuary.qc-plain {
+  box-shadow: none;
+}
+
+/* Swiss: crisp hairline grid, sharp corners, disciplined alignment. */
+.qc-style-swiss {
+  border-top: 1.4cqmin solid var(--qc-deco, var(--qc-accent));
+}
+.qc-style-swiss .qc-words {
+  padding: 7.5cqmin 8cqmin;
+  gap: 2cqmin;
+}
+.qc-style-swiss .qc-quote {
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  font-weight: 500;
+}
+.qc-style-swiss .qc-mark {
+  width: 8cqmin;
+  margin-bottom: 1cqmin;
+}
+.qc-style-swiss .qc-name,
+.qc-style-swiss .qc-ref {
+  padding-top: 2.2cqmin;
+  border-top: 0.22cqmin solid var(--qc-rule, currentColor);
+  width: 100%;
+}
+.qc-style-swiss .qc-photo,
+.qc-style-swiss .qc-photo img {
+  border-radius: 0;
+}
+.qc-style-swiss.qc-beside .qc-photo {
+  border-inline-end: 0.22cqmin solid var(--qc-rule, currentColor);
+}
+.qc-style-swiss.qc-plain {
+  border-top: 0;
+}
+.qc-style-swiss.qc-plain .qc-name,
+.qc-style-swiss.qc-plain .qc-ref {
+  border-top: 0;
+  padding-top: 0;
+}
+.qc-style-swiss.qc-plain.qc-beside .qc-photo {
+  border-inline-end: 0;
+}
+
+/* Editorial: bold display rhythm with an accent vertical rule. */
+.qc-style-editorial .qc-words {
+  padding: 8.5cqmin 9cqmin;
+  position: relative;
+}
+.qc-style-editorial:not(.qc-centred):not(.qc-pull) .qc-words::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 4.5cqmin;
+  top: 8.5cqmin;
+  bottom: 8.5cqmin;
+  width: 0.8cqmin;
+  background: var(--qc-deco, var(--qc-accent));
+}
+.qc-style-editorial:not(.qc-centred):not(.qc-pull) .qc-words {
+  padding-inline-start: 9cqmin;
+}
+.qc-style-editorial .qc-quote {
+  font-weight: 500;
+  line-height: 1.07;
+  letter-spacing: -0.02em;
+}
+.qc-style-editorial .qc-mark {
+  fill: var(--qc-deco, var(--qc-accent));
+}
+.qc-style-editorial .qc-name {
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+.qc-style-editorial .qc-role,
+.qc-style-editorial .qc-source {
+  opacity: 0.84;
+}
+.qc-style-editorial.qc-plain .qc-words::before {
+  display: none;
+}
+
+/* Contrast: high-impact poster frame with sharp geometry and readable ink. */
+.qc-style-contrast {
+  box-shadow: inset 0 0 0 1.4cqmin var(--qc-frame, var(--qc-ink));
+}
+.qc-style-contrast .qc-words {
+  padding: 9.5cqmin;
+  gap: 2.2cqmin;
+}
+.qc-style-contrast .qc-quote {
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+}
+.qc-style-contrast .qc-name {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0.7cqmin 1.4cqmin;
+  background: var(--qc-ink);
+  color: var(--qc-ground);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+.qc-style-contrast.qc-centred .qc-name {
+  align-self: center;
+}
+.qc-style-contrast .qc-role,
+.qc-style-contrast .qc-source {
+  font-weight: 500;
+}
+.qc-style-contrast .qc-photo,
+.qc-style-contrast .qc-photo img {
+  border-radius: 0;
+}
+.qc-style-contrast.qc-plain {
+  box-shadow: none;
+}
+
+/* Tinted: soft brand-accent wash with quiet hairline border. */
+.qc-style-tinted {
+  box-shadow: inset 0 0 0 0.25cqmin var(--qc-rule, var(--brand-edge, currentColor));
+}
+.qc-style-tinted .qc-words {
+  padding: 9cqmin;
+  gap: 2.3cqmin;
+}
+.qc-style-tinted .qc-quote {
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.qc-style-tinted .qc-mark {
+  fill: var(--qc-deco, var(--qc-accent));
+  opacity: 0.85;
+}
+.qc-style-tinted .qc-photo {
+  background: var(--qc-band, var(--brand-edge, transparent));
+}
+.qc-style-tinted .qc-photo img {
+  border-radius: 2.4cqmin;
+}
+.qc-style-tinted.qc-plain {
+  box-shadow: none;
+}

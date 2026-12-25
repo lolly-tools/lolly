@@ -3,23 +3,28 @@
   "name": "Street Map",
   "description": "Clean vector street-block maps of any city. Works offline.",
   "a11yLabel": "Street map centered on {{city}}",
-  "version": "0.5.5",
+  "version": "0.6.0",
   "engineVersion": "^1.0.0",
   "status": "official",
   "category": "designer",
-  "tags": ["map", "street", "city", "location", "vector", "offline", "osm"],
+  "tags": ["map", "street", "city", "location", "vector", "offline", "osm", "poster"],
   "examples": [
     { "label": "Paris in ink", "values": { "city": "paris", "roadColor": "#1a1a2e", "waterColor": "#93c5fd", "background": "#faf7f2" } },
     { "label": "Tokyo neon", "values": { "city": "tokyo", "theme": "dark", "roadColor": "#22d3ee", "waterColor": "#0e7490", "background": "#0b1021" } },
     { "label": "Amsterdam canals", "values": { "city": "amsterdam", "roadColor": "#94a3b8", "waterColor": "#0ea5e9", "waterWeight": 10, "background": "#ffffff" } },
     { "label": "Brand-primary Berlin", "values": { "city": "berlin", "roadColor": "{color.semantic.primary}", "waterColor": "{color.semantic.secondary}", "background": "{color.semantic.surface}" } },
-    { "label": "Nuremberg morning run", "values": { "city": "nuremberg", "theme": "light", "roadColor": "#cfc7ba", "waterColor": "#bcd6e8", "background": "#faf7f2", "routeColor": "{color.semantic.primary}", "routeWidth": 4, "route": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Lolly\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n <trk><name>Altstadt loop</name><trkseg>\n  <trkpt lat=\"49.4530\" lon=\"11.0740\"/>\n  <trkpt lat=\"49.4538\" lon=\"11.0752\"/>\n  <trkpt lat=\"49.4547\" lon=\"11.0764\"/>\n  <trkpt lat=\"49.4553\" lon=\"11.0781\"/>\n  <trkpt lat=\"49.4547\" lon=\"11.0796\"/>\n  <trkpt lat=\"49.4536\" lon=\"11.0798\"/>\n  <trkpt lat=\"49.4527\" lon=\"11.0779\"/>\n  <trkpt lat=\"49.4529\" lon=\"11.0745\"/>\n </trkseg></trk>\n</gpx>" } }
+    { "label": "Nuremberg morning run", "values": { "city": "nuremberg", "theme": "light", "roadColor": "#cfc7ba", "waterColor": "#bcd6e8", "background": "#faf7f2", "routeColor": "{color.semantic.primary}", "routeWidth": 4, "route": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Lolly\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n <trk><name>Altstadt loop</name><trkseg>\n  <trkpt lat=\"49.4530\" lon=\"11.0740\"/>\n  <trkpt lat=\"49.4538\" lon=\"11.0752\"/>\n  <trkpt lat=\"49.4547\" lon=\"11.0764\"/>\n  <trkpt lat=\"49.4553\" lon=\"11.0781\"/>\n  <trkpt lat=\"49.4547\" lon=\"11.0796\"/>\n  <trkpt lat=\"49.4536\" lon=\"11.0798\"/>\n  <trkpt lat=\"49.4527\" lon=\"11.0779\"/>\n  <trkpt lat=\"49.4529\" lon=\"11.0745\"/>\n </trkseg></trk>\n</gpx>" } },
+    { "label": "Sanctuary Zurich print", "values": { "city": "zurich", "theme": "sanctuary", "frame": "matted", "roadColor": "", "waterColor": "", "background": "", "showScale": true, "showCompass": true } },
+    { "label": "Blueprint Copenhagen", "values": { "city": "copenhagen", "theme": "blueprint", "frame": "poster", "roadColor": "", "waterColor": "", "background": "", "subheading": "Technical street plan", "showScale": true, "showCompass": true } },
+    { "label": "Nordic Oslo medallion", "values": { "city": "oslo", "theme": "nordic", "frame": "medallion", "roadColor": "", "waterColor": "", "background": "", "showCoordinates": true, "showScale": true } }
   ],
   "render": {
     "sectionIcons": {
+      "Frame & print": "crop",
       "Roads & water": "globe",
       "Route": "mapPin"
     },
+    "denseSections": ["Frame & print", "Roads & water"],
     "width": 900,
     "height": 900,
     "formats": ["svg", "penpot", "emf", "dxf", "pdf", "pdf-cmyk", "png", "jpg", "webp", "avif", "tiff", "eps"],
@@ -100,8 +105,91 @@
       "default": "light",
       "options": [
         { "value": "light", "label": "Light" },
-        { "value": "dark", "label": "Dark" }
+        { "value": "dark", "label": "Dark" },
+        { "value": "sanctuary", "label": "Sanctuary" },
+        { "value": "blueprint", "label": "Blueprint" },
+        { "value": "transit", "label": "Transit" },
+        { "value": "poster", "label": "Poster" },
+        { "value": "nordic", "label": "Nordic" },
+        { "value": "high-contrast", "label": "High contrast" }
       ]
+    },
+    {
+      "id": "frame",
+      "label": "Frame",
+      "type": "select",
+      "default": "bleed",
+      "options": [
+        { "value": "bleed", "label": "Full bleed" },
+        { "value": "matted", "label": "Matted gallery" },
+        { "value": "poster", "label": "Poster band" },
+        { "value": "medallion", "label": "Medallion" }
+      ]
+    },
+    {
+      "id": "background",
+      "label": "Background",
+      "type": "color",
+      "default": "transparent",
+      "help": "Leave empty to use the theme's default."
+    },
+    {
+      "id": "view",
+      "label": "Map viewport",
+      "type": "text",
+      "default": "",
+      "placeholder": "Pan or zoom to set",
+      "help": "Auto-saved when you pan or zoom. Clear to reset to the default framing."
+    },
+    {
+      "id": "heading",
+      "section": "Frame & print",
+      "label": "Title",
+      "type": "text",
+      "default": "",
+      "placeholder": "Uses city name",
+      "help": "Optional title. Shown on framed layouts, or on full bleed when Show title is enabled."
+    },
+    {
+      "id": "subheading",
+      "section": "Frame & print",
+      "label": "Subtitle",
+      "type": "text",
+      "default": "",
+      "placeholder": "Uses coordinates",
+      "help": "Optional line under the title, such as a region, date, or coordinates."
+    },
+    {
+      "id": "showTitle",
+      "section": "Frame & print",
+      "label": "Show title",
+      "type": "boolean",
+      "default": false,
+      "help": "Add a title strip to full-bleed maps. Framed layouts always show the title."
+    },
+    {
+      "id": "showCoordinates",
+      "section": "Frame & print",
+      "label": "Show coordinates",
+      "type": "boolean",
+      "default": false,
+      "help": "Show latitude and longitude when Subtitle is empty."
+    },
+    {
+      "id": "showScale",
+      "section": "Frame & print",
+      "label": "Scale bar",
+      "type": "boolean",
+      "default": false,
+      "help": "Draw a metric scale bar that updates as you zoom."
+    },
+    {
+      "id": "showCompass",
+      "section": "Frame & print",
+      "label": "Compass rose",
+      "type": "boolean",
+      "default": false,
+      "help": "Draw a minimal north indicator."
     },
     {
       "id": "minorRoadWeight",
@@ -163,13 +251,6 @@
       "help": "Leave empty to use the theme's default."
     },
     {
-      "id": "background",
-      "label": "Background",
-      "type": "color",
-      "default": "transparent",
-      "help": "Leave empty to use the theme's default."
-    },
-    {
       "id": "route",
       "section": "Route",
       "label": "Route (GPX)",
@@ -201,14 +282,6 @@
       "max": 16,
       "step": 0.1,
       "help": "Stroke thickness of the route line."
-    },
-    {
-      "id": "view",
-      "label": "Map viewport",
-      "type": "text",
-      "default": "",
-      "placeholder": "Pan or zoom to set",
-      "help": "Auto-saved when you pan or zoom. Clear to reset to the default framing."
     }
   ]
 }

@@ -1,8 +1,33 @@
-<div class="sg-wrap" data-ink="{{inkColor}}" data-pen="{{penStroke}}" data-strokes="{{strokesValue}}"{{#if inkColor}} style="color:{{inkColor}}"{{/if}}>
-  <svg class="sg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="{{viewBox}}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Handwritten signature, {{strokeCount}} strokes">
-    {{#each paths}}<path d="{{d}}" fill="none" stroke="currentColor" stroke-width="{{../penStroke}}" stroke-linecap="round" stroke-linejoin="round" />
-    {{/each}}
-  </svg>
+<div class="sg-wrap" data-ink="{{inkColor}}" data-ink-tone="{{inkTone}}" data-pen="{{penStroke}}" data-pen-style="{{penStyle}}" data-presentation="{{presentation}}" data-strokes="{{strokesValue}}"{{#if inkColor}} style="color:{{inkColor}}"{{/if}}>
+  <div class="sg-stage">
+    {{#if isStamp}}
+    <div class="sg-stamp-head">
+      <span class="sg-stamp-label">Signed</span>
+      {{#if signedDate}}<span class="sg-stamp-date">{{signedDate}}</span>{{/if}}
+    </div>
+    {{/if}}
+    <div class="sg-pad">
+      <svg class="sg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="{{viewBox}}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Handwritten signature, {{strokeCount}} strokes">
+        {{#each paths}}<path d="{{d}}" fill="{{fill}}" stroke="{{stroke}}"{{#if strokeWidth}} stroke-width="{{strokeWidth}}"{{/if}}{{#if lineCap}} stroke-linecap="{{lineCap}}"{{/if}}{{#if lineJoin}} stroke-linejoin="{{lineJoin}}"{{/if}}{{#if opacity}} opacity="{{opacity}}"{{/if}} />
+        {{/each}}
+      </svg>
+    </div>
+    {{#if showRule}}
+    <div class="sg-rule-row">
+      {{#if isBaseline}}<span class="sg-sign-mark" aria-hidden="true">×</span>{{/if}}
+      <div class="sg-rule"></div>
+    </div>
+    {{/if}}
+    {{#if hasMeta}}
+    <div class="sg-meta">
+      <div class="sg-meta-who">
+        {{#if signerName}}<span class="sg-signer-name">{{signerName}}</span>{{/if}}
+        {{#if signerTitle}}<span class="sg-signer-title">{{signerTitle}}</span>{{/if}}
+      </div>
+      {{#unless isStamp}}{{#if signedDate}}<span class="sg-signed-date">{{signedDate}}</span>{{/if}}{{/unless}}
+    </div>
+    {{/if}}
+  </div>
   {{#if isEmpty}}
   <p class="sg-hint" data-export-hide>Sign here. Drag with a finger, a stylus or the mouse.</p>
   {{/if}}
@@ -21,17 +46,6 @@
 <script>
   (function () {
     'use strict';
-    /* The signing pad. Pointer strokes are drawn live into the sheet's own
-       <svg>, and ONE committed stroke is written back to the `strokes` input on
-       release - so a stroke is an ordinary edit: it undoes, it saves, it rides
-       the share link. Nothing here keeps state between paints; the input is the
-       state. Drawing needs a pointer, so the sidebar's stroke field stays the
-       keyboard and screen-reader path (as on gradient's dots).
-
-       Own wrap = this script's previous sibling: offscreen compose/batch stages
-       mount extra copies after the app root, so a global last-match can grab the
-       wrong instance. currentScript is null when the shell executes detached -
-       fall back to newest-wrap then. */
     var cs = document.currentScript;
     var wrap = cs && cs.previousElementSibling && cs.previousElementSibling.classList
       && cs.previousElementSibling.classList.contains('sg-wrap')
@@ -47,11 +61,6 @@
     var bar = wrap.querySelector('.sg-bar');
     if (!svg) return;
 
-    /* Per-canvas commit channel, bound by the shell to THIS session's runtime
-       (never fanned to sibling sessions in multi-edit). Without it there is no
-       way to record a stroke, so the pad is not a pad: strip its controls and
-       leave the rendered signature alone. That is the offscreen export stage,
-       the gallery preview and any older shell. */
     var canvasRoot = wrap.closest('[data-lolly-canvas]');
     var commitFn = canvasRoot && canvasRoot.__lollyCommit;
     if (!commitFn) {
@@ -61,9 +70,6 @@
     wrap.dataset.sgWired = '1';
 
     var SVG_NS = 'http://www.w3.org/2000/svg';
-    /* Points closer together than this (in the 1200 x 400 drawing frame) are
-       dropped. A pointer reports far more detail than a signature carries, and
-       every kept point is bytes in the share link. */
     var MIN_STEP = 4;
 
     function r1(n) { return Math.round(n * 10) / 10; }
@@ -73,22 +79,11 @@
       return v.split(' ').filter(function (s) { return s.length > 0; });
     }
 
-    /* Commit, and write the same value onto the wrap. committed() reads that
-       attribute, and the repaint that replaces this subtree with the canonical
-       value is a frame or two behind the commit - so a second stroke drawn in
-       that gap (dotting an i) would otherwise be built on the pre-commit value
-       and take the stroke before it with it. */
     function commit(value) {
       wrap.setAttribute('data-strokes', value);
       commitFn('strokes', value);
     }
 
-    /* The pointer-to-drawing-frame map. Read once per stroke: the viewBox moves
-       when trim re-frames the ink, and 'xMidYMid meet' letterboxes whenever the
-       box and the element disagree on aspect - so both the fitted scale and the
-       centring offset are needed, or a trimmed signature records its next
-       stroke in the wrong place. The stage zoom is a uniform transform on the
-       canvas wrapper, so it cancels out of the live bounding rect. */
     function frame() {
       var vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(parseFloat);
       var rect = svg.getBoundingClientRect();
@@ -142,8 +137,6 @@
         if (el.parentNode) el.parentNode.removeChild(el);
         return;
       }
-      /* One commit for the whole stroke. The repaint that follows replaces this
-         subtree, taking the live path with it and drawing the committed one. */
       commit(committed().concat([token(pts)]).join(' '));
     }
 
@@ -166,10 +159,6 @@
 
     svg.addEventListener('pointermove', function (e) {
       if (!live || e.pointerId !== live.id) return;
-      /* Coalesced events where the browser offers them: one move event can
-         stand for several samples, and the dropped ones are the curve. Pressure
-         is deliberately ignored - the stroke is one width, so the same
-         signature comes out of a mouse, a finger and a stylus. */
       var batch = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
       if (!batch || !batch.length) batch = [e];
       for (var i = 0; i < batch.length; i++) add(toUser(live.f, batch[i]));

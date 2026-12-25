@@ -6,10 +6,10 @@
   </div>
 </div>
 {{else if isNupSheet}}
-<div class="bc-sheet" data-content-surface data-kind="{{kind}}" data-shape="{{shapeClass}}" data-nup="true"
-     style="width: {{sheetWpx}}px; height: {{sheetHpx}}px; aspect-ratio: {{sheetWpx}} / {{sheetHpx}}; --bc-accent: {{surfaceAccent}}; --bc-bg: {{surfaceGround}}; --bc-ink: {{surfaceInk}}; --bc-muted: {{surfaceMuted}}; --bc-edge: {{surfaceEdge}};">
+<div class="bc-sheet" data-content-surface data-kind="{{kind}}" data-shape="{{shapeClass}}" data-style="{{style}}" data-nup="true"
+     style="width: {{sheetWpx}}px; height: {{sheetHpx}}px; aspect-ratio: {{sheetWpx}} / {{sheetHpx}}; --bc-accent: {{surfaceAccent}}; --bc-on-accent: {{surfaceOnAccent}}; --bc-bg: {{surfaceGround}}; --bc-ink: {{surfaceInk}}; --bc-muted: {{surfaceMuted}}; --bc-edge: {{surfaceEdge}}; --bc-panel: {{surfacePanel}}; --bc-tint: {{surfaceTint}};">
   {{#each nupCards}}
-    <div class="bc-nup-card bc-kind-{{../kind}} bc-shape-{{../shapeClass}}"
+    <div class="bc-nup-card bc-kind-{{../kind}} bc-shape-{{../shapeClass}} bc-style-{{../style}}"
          style="left: {{x}}px; top: {{y}}px; width: {{w}}px; height: {{h}}px; padding: {{../cardPadPx}}px;">
       {{#if ../cropMarks}}
         <span class="bc-crop bc-crop-tl"></span>
@@ -28,7 +28,7 @@
 </div>
 {{else}}
 <div class="bc-card bc-kind-{{kind}} bc-shape-{{shapeClass}} {{#if (eq orientation "portrait")}}is-portrait{{/if}}"
-     data-content-surface data-kind="{{kind}}" data-shape="{{shapeClass}}" data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}};--bc-accent: {{surfaceAccent}}; --bc-bg: {{surfaceGround}}; --bc-ink: {{surfaceInk}};">
+     data-content-surface data-kind="{{kind}}" data-shape="{{shapeClass}}" data-style="{{style}}" data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}};--bc-accent: {{surfaceAccent}}; --bc-on-accent: {{surfaceOnAccent}}; --bc-bg: {{surfaceGround}}; --bc-ink: {{surfaceInk}}; --bc-muted: {{surfaceMuted}}; --bc-edge: {{surfaceEdge}}; --bc-panel: {{surfacePanel}}; --bc-tint: {{surfaceTint}};">
   <div class="bc-inner">
     <header class="bc-head">
       <span class="bc-deck">{{default title "Battlecards"}}</span>
