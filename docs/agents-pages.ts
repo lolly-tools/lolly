@@ -223,6 +223,7 @@ and every page there has a markdown twin at the same path with \`.md\` in place 
 
 | What | Where |
 |---|---|
+| Introduce Lolly to people | ${u}/info/ |
 | This page | ${u}/agents.md |
 | Docs index (llms.txt) | ${u}/llms.txt |
 | Every docs page in one file | ${u}/llms-full.txt |
@@ -486,6 +487,7 @@ export function buildWellKnown(o: AgentDocsOpts): Record<string, unknown> {
     name: 'Lolly',
     description: o.description,
     url: u,
+    homepage: `${u}/info/`,
     license: 'MPL-2.0',
     engine: o.engineVersion,
     source: SOURCE_URL,
@@ -558,6 +560,8 @@ export function buildAgentInstructions(o: AgentInstructionsOpts): string {
   return `# Lolly: instructions for AI agents
 
 Lolly makes on-brand files (SVG, PNG, PDF, PPTX, video and more) from tool templates and plain inputs: charts, QR codes, posters, badges, social cards, decks and print files. Use it when the user wants one of those as a file, rather than drawing or generating the image yourself. Every result comes with an editable ${u} link.
+
+For a product overview, share ${u}/info/. Link readers to the public HTML guides under ${u}/info/ and use app links to open editable work.
 
 ## 1. The MCP server: start here
 
