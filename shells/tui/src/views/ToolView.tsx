@@ -1433,6 +1433,8 @@ export function ToolView({ toolId, query, values, fromLink = false, session, bri
         const active = focus === 'inputs' && idx === sel;
         const editingThis = active && mode === 'editing' && (TEXTUAL.has(item.type) || EDITABLE_PATH.has(item.type) || item.type === 'vector');
         const editingMlThis = active && mode === 'editml';
+        const notice = runtime?.getNotices?.()?.[item.id];
+        const noticeColor = notice?.tone === 'error' ? theme.danger : notice?.tone === 'warning' ? theme.warn : theme.dim;
         return (
           <Box key={item.id} flexDirection="column">
             <Text color={active ? theme.accentName : undefined} wrap="truncate-end">{active ? '▸ ' : '  '}{item.label ?? item.id}{item.required ? ' *' : ''}</Text>
@@ -1441,6 +1443,7 @@ export function ToolView({ toolId, query, values, fromLink = false, session, bri
               : editingThis
               ? <Box><Text color={theme.accentName}>  › </Text><TextInput value={draft} onChange={setDraft} onSubmit={commit} /></Box>
               : <Text color={active ? theme.fg : theme.dim} wrap="truncate-end">{'   ' + editHint(item)}</Text>}
+            {notice?.text ? <Text color={noticeColor} wrap="truncate-end">{'   ' + (notice.tone === 'warning' ? '⚠ ' : notice.tone === 'error' ? '✗ ' : '· ') + notice.text}</Text> : null}
           </Box>
         );
       });
