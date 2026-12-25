@@ -71,6 +71,7 @@ import {
 import { onStartupMotionResume, startupMotionHeld } from './startup-motion.ts';
 import { perfUiOn, subscribePerfUi } from '../feature-flags.ts';
 import { t } from '../i18n.ts';
+import { attachVideoHoverReel } from './video-hover-reel.ts';
 
 export function isHtmlPreview(src: string | undefined | null): boolean {
   return !!src && src.endsWith('.html');
@@ -144,8 +145,9 @@ export function previewMedia(
  * fetched every one of their headers and played every one of them off screen.
  * `muted` + `playsinline` stay mandatory - a browser refuses to start a video without them.
  */
-export function motionVideoThumb(url: string, cls: string): string {
-  return `<video class="${cls}" data-motion="video" src="${escapeHtml(url)}" muted loop playsinline preload="none"></video>`;
+export function motionVideoThumb(url: string, cls: string, poster?: string | null): string {
+  const posterAttr = poster ? ` poster="${escapeHtml(poster)}"` : '';
+  return `<video class="${cls}" data-motion="video" src="${escapeHtml(url)}"${posterAttr} muted loop playsinline preload="none"></video>`;
 }
 
 /** Every motion-capable element under `root`, in document order. */
@@ -155,6 +157,8 @@ export function motionPreviewEls(root: ParentNode): HTMLElement[] {
 
 /** The `<video>` an `<img data-motion="video">` was upgraded into, so a stop can reverse it. */
 const upgraded = new WeakMap<HTMLElement, HTMLVideoElement>();
+/** Active hover moment-reel teardowns keyed by the preview element. */
+const activeReels = new WeakMap<HTMLElement, () => void>();
 
 /**
  * The one preview allowed to be moving anywhere in the app, enforced here rather than per
@@ -203,7 +207,12 @@ export function playMotionPreview(el: HTMLElement, explicit = false): void {
     }).catch(() => { delete el.dataset.motionVerifying; showPreviewRefusal(el); stopMotionPreview(el); });
     return;
   }
-  if (el.tagName === 'VIDEO') { startVideo(el as HTMLVideoElement); return; }
+  if (el.tagName === 'VIDEO') {
+    const video = el as HTMLVideoElement;
+    startVideo(video);
+    if (!activeReels.has(el)) activeReels.set(el, attachVideoHoverReel(video));
+    return;
+  }
   const motionSrc = el.dataset.motionSrc;
   if (!motionSrc) return;
   if (el.dataset.motion === 'raster') {
@@ -230,6 +239,7 @@ export function playMotionPreview(el: HTMLElement, explicit = false): void {
   el.after(video);
   upgraded.set(el, video);
   startVideo(video);
+  activeReels.set(el, attachVideoHoverReel(video));
 }
 
 /** play() rejects on a refused autoplay and returns undefined on hosts that never
@@ -250,6 +260,11 @@ export function stopMotionPreview(el: HTMLElement): void {
     release?.();
   }
   updatePlayButton(el, false);
+  const stopReel = activeReels.get(el);
+  if (stopReel) {
+    activeReels.delete(el);
+    stopReel();
+  }
   if (el.tagName === 'VIDEO') {
     const v = el as HTMLVideoElement;
     v.pause();

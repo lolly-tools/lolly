@@ -32,8 +32,8 @@ export function handlePickerImgError(
 }
 
 // Playback starts on hover, focus or the centred touch tile through the shared media policy.
-export function videoThumb(url: string, className: string): string {
-  return motionVideoThumb(url, className);
+export function videoThumb(url: string, className: string, poster?: string | null): string {
+  return motionVideoThumb(url, className, poster);
 }
 
 // Keep the poster or play glyph until the visible-tile player mounts.
@@ -84,7 +84,7 @@ export function libraryCardThumb(ref: AssetRef): string {
   if (ref.meta?._placeholder) return `<div class="asset-picker-thumb asset-picker-thumb-stub">${escapeHtml(ref.type)}</div>`;
   if (isMogrtAsset(ref)) return mogrtThumb(ref);
   if (ref.type === 'lottie') return lottieThumb(ref, 'asset-picker-thumb') ?? `<span class="asset-picker-thumb asset-picker-thumb-stub" aria-hidden="true">▶</span>`;
-  if (ref.type === 'video') return videoThumb(ref.url, 'asset-picker-thumb');
+  if (ref.type === 'video') return videoThumb(ref.url, 'asset-picker-thumb', typeof ref.meta?.posterUrl === 'string' ? ref.meta.posterUrl : undefined);
   if (ref.type === 'audio') return audioThumb(ref, 'asset-picker-thumb');
   // A 3-D model / LUT's `url` is the .glb / .cube binary, which an <img> can't paint (the
   // blank `Lolly/02-3d` tile, plan 216 item 9). Use the baked still (posterUrl) when the
@@ -117,7 +117,7 @@ export function userCardThumb(ref: AssetRef): string {
   if (isMogrtAsset(ref)) return mogrtThumb(ref);
   if (isDocOrFontRef(ref)) return docOrFontThumb(ref);
   if (ref.type === 'lottie') return lottieThumb(ref, 'asset-picker-thumb') ?? `<span class="asset-picker-thumb asset-picker-thumb-stub" aria-hidden="true">▶</span>`;
-  if (ref.type === 'video') return videoThumb(ref.url, 'asset-picker-thumb');
+  if (ref.type === 'video') return videoThumb(ref.url, 'asset-picker-thumb', typeof ref.meta?.posterUrl === 'string' ? ref.meta.posterUrl : undefined);
   if (ref.type === 'audio') return audioThumb(ref, 'asset-picker-thumb');
   if (ref.type === 'text') return `<span class="asset-picker-thumb asset-picker-thumb-stub" data-text-thumb="${escapeHtml(ref.id)}" aria-hidden="true">¶</span>`;
   if (ref.type === 'data' && !isRadianceAsset(ref)) return `<span class="asset-picker-thumb asset-picker-thumb-stub" aria-hidden="true">▦</span>`;

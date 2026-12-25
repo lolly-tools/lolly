@@ -133,9 +133,11 @@ export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = fal
   // the one video that should load and play on sight - the intent gate exists to stop a
   // grid of them, not to make an opened clip sit there dead with no poster to show.
   if (ref.type === 'video') {
+    const poster = typeof ref.meta?.posterUrl === 'string' ? ref.meta.posterUrl : undefined;
+    const posterAttr = poster ? ` poster="${escapeText(poster)}"` : '';
     return full
-      ? `<video class="cat-thumb" src="${escapeText(ref.url)}" muted loop autoplay playsinline preload="metadata"></video>`
-      : motionVideoThumb(ref.url, 'cat-thumb');
+      ? `<video class="cat-thumb" src="${escapeText(ref.url)}"${posterAttr} muted loop autoplay playsinline preload="metadata"></video>`
+      : motionVideoThumb(ref.url, 'cat-thumb', poster);
   }
   // Audio. In the details modal (full) it gets a real <audio controls> player to preview;
   // on a grid tile it draws its own MEASURED waveform (mountAudioThumbs swaps the glyph
