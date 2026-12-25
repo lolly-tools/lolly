@@ -2,7 +2,7 @@
   "id": "logo-wall",
   "name": "Logo Wall",
   "description": "Arrange a pile of logos into a clean, even sponsor grid - the “NASCAR” wall.",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "engineVersion": "^1.358.0",
   "status": "official",
   "category": "designer",
@@ -19,10 +19,49 @@
       {"logo":{"source":"remote","id":"/tools/logo-wall/assets/lorem-ipsum.svg","_unresolved":true},"tier":"Supporters"},
       {"logo":{"source":"remote","id":"/tools/logo-wall/assets/placeholder.svg","_unresolved":true},"tier":"Supporters"},
       {"logo":{"source":"remote","id":"/tools/logo-wall/assets/partner-name.svg","_unresolved":true},"tier":"Supporters"},
-      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/wordmark.svg","_unresolved":true},"tier":"Supporters"}],"vectorizeAll":true}}
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/wordmark.svg","_unresolved":true},"tier":"Supporters"}],"vectorizeAll":true}},
+    {"label":"Gallery matted partner grid with subtle hairline cells","values":{"style":"gallery","columns":4,"ground":"surface","transparentBg":false,"vectorizeAll":true,"logos":[
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/your-logo.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/logo-here.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/company.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/sponsor.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/brand-name.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/sample-co.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/example.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/partner-name.svg","_unresolved":true}}]}},
+    {"label":"Sanctuary press wall with calm spacious margins","values":{"style":"sanctuary","columns":3,"ground":"surface","transparentBg":false,"vectorizeAll":true,"padding":80,"paddingY":72,"gap":48,"gapY":48,"logos":[
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/your-logo.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/company.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/brand-name.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/example.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/lorem-ipsum.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/wordmark.svg","_unresolved":true}}]}},
+    {"label":"Editorial numbered partner directory with hairline rules","values":{"style":"editorial","columns":3,"ground":"surface","transparentBg":false,"vectorizeAll":true,"gap":32,"gapY":32,"logos":[
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/logo-here.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/sponsor.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/sample-co.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/placeholder.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/partner-name.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/wordmark.svg","_unresolved":true}}]}},
+    {"label":"Monolith high-contrast brand band with auto-contrast ink","values":{"style":"monolith","columns":4,"ground":"ink","transparentBg":false,"vectorizeAll":true,"logos":[
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/your-logo.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/logo-here.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/company.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/sponsor.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/brand-name.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/sample-co.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/placeholder.svg","_unresolved":true}},
+      {"logo":{"source":"remote","id":"/tools/logo-wall/assets/wordmark.svg","_unresolved":true}}]}}
   ],
   "a11yLabel": "A grid of {{logos.length}} logos",
   "render": {
+    "denseSections": [
+      "Layout",
+      "Tiers",
+      "Vector ink",
+      "Step & repeat",
+      "Treatment"
+    ],
     "sectionIcons": {
       "Treatment": "paintbrush",
       "Layout": "grid",
@@ -92,6 +131,22 @@
         { "value": "wall", "label": "Wall" },
         { "value": "pair", "label": "Pair" },
         { "value": "strip", "label": "Strip" }
+      ]
+    },
+    {
+      "id": "style",
+      "section": "Layout",
+      "label": "Style",
+      "type": "select",
+      "default": "classic",
+      "help": "Visual frame for the wall. Classic draws bare logos on the ground; the other styles add matted cells, quiet rules, numbered indices or a high-contrast band.",
+      "options": [
+        { "value": "classic", "label": "Classic" },
+        { "value": "gallery", "label": "Gallery" },
+        { "value": "sanctuary", "label": "Sanctuary" },
+        { "value": "editorial", "label": "Editorial" },
+        { "value": "monolith", "label": "Monolith" },
+        { "value": "minimal", "label": "Minimal" }
       ]
     },
     {

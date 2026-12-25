@@ -16,6 +16,7 @@ var DAY_NAMES = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 var DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 var STATUSES = { busy: 1, proposed: 1, declined: 1, tentative: 1, booked: 1 };
 var STATUS_LABELS = { proposed: 'Proposed', declined: 'Declined', tentative: 'Tentative', booked: 'Booked' };
+var VALID_STYLES = { classic: 1, sanctuary: 1, swiss: 1, editorial: 1, bold: 1, minimal: 1 };
 
 /** A yyyy-mm-dd date as a UTC Date, or null. */
 function isoDate(s) {
@@ -125,7 +126,16 @@ function compute(v) {
   var booked = null;
   days.forEach(function (day) { day.events.forEach(function (e) { if (e.booked && !booked) booked = day.label + (day.date ? ' ' + day.date : '') + ', ' + e.time.split(' to ')[0]; }); });
 
-  return { weekDays: days, hourMarks: marks, dayCount: String(count), bookedText: booked || '' };
+  var rawStyle = String(v.style || 'classic').trim().toLowerCase();
+  var style = VALID_STYLES[rawStyle] ? rawStyle : 'classic';
+
+  return {
+    weekDays: days,
+    hourMarks: marks,
+    dayCount: String(count),
+    bookedText: booked || '',
+    styleAttr: style === 'classic' ? '' : style,
+  };
 }
 
 function _args(model) {

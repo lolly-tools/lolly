@@ -9,6 +9,202 @@
  */
 
 var HEADER = /^\s*(?:\*\*|__)?(subject|to|cc|from)(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*(.*?)\s*(?:\*\*|__)?\s*$/i;
+var EMAIL_STYLES = { classic: true, sanctuary: true, editorial: true, swiss: true, bold: true, minimal: true };
+
+function resolveEmailStyle(raw) {
+  return EMAIL_STYLES[raw] ? raw : 'classic';
+}
+
+function emailStyleMeta(styleName, palette) {
+  if (styleName === 'classic') {
+    return { isStyledEmail: false, emailStyle: '', emailStyleVars: '' };
+  }
+  return {
+    isStyledEmail: true,
+    emailStyle: styleName,
+    emailStyleVars: '--qe-panel:' + palette.surfacePanel
+      + ';--qe-muted:' + palette.surfaceMuted
+      + ';--qe-edge:' + palette.surfaceEdge
+      + ';--qe-tint:' + palette.surfaceTint + ';',
+  };
+}
+
+function applySendableEmailStyleHtml(html, styleName, palette) {
+  if (!html || styleName === 'classic') return html;
+  var card = palette.surfacePaper || '#ffffff';
+  var panel = palette.surfacePanel || '#f8fafc';
+  var ink = palette.surfaceInk || '#111827';
+  var edge = palette.surfaceEdge || '#d1d5db';
+  var accent = palette.surfaceAccent || '#2563eb';
+  var onAccent = palette.surfaceOnAccent || '#ffffff';
+  var outer = palette.surfaceGround && palette.surfaceGround !== 'transparent' ? palette.surfaceGround : '#f3f4f6';
+  var serif = 'Georgia, &quot;Times New Roman&quot;, Times, serif';
+  var out = String(html);
+
+  if (styleName === 'sanctuary') {
+    out = out.replace(
+      'style="padding:24px 12px;background-color:' + outer + ';"',
+      'style="padding:36px 16px;background-color:' + outer + ';"'
+    );
+    out = out.replace(
+      'class="email-container" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:' + card + ';border:1px solid ' + edge + ';"',
+      'class="email-container" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:' + card + ';border:1px solid ' + edge + ';border-radius:8px;overflow:hidden;"'
+    );
+    out = out.replace(
+      'style="padding:24px 24px 12px 24px;background-color:' + card + ';"',
+      'style="padding:36px 36px 14px 36px;background-color:' + card + ';"'
+    );
+    out = out.replace(
+      /(<h1 style="margin:0;font-family:).*?(;font-size:)26px(;line-height:)1\.25(;font-weight:)700(;color:[^"]+;">)/,
+      '$1' + serif + '$228px$31.28$4400$5'
+    );
+    out = out.replace(
+      'style="padding:4px 24px 16px 24px;background-color:' + card + ';"',
+      'style="padding:8px 36px 20px 36px;background-color:' + card + ';"'
+    );
+    out = out.replaceAll(
+      'font-size:16px;line-height:1.55;color:' + ink + ';',
+      'font-size:16px;line-height:1.68;color:' + ink + ';'
+    );
+    out = out.replaceAll(
+      'style="padding:16px 24px;background-color:' + card + ';border-top:1px solid ' + edge + ';"',
+      'style="padding:22px 36px;background-color:' + card + ';border-top:1px solid ' + edge + ';"'
+    );
+    out = out.replace(
+      'style="padding:8px 24px 24px 24px;background-color:' + card + ';"',
+      'style="padding:12px 36px 34px 36px;background-color:' + card + ';"'
+    );
+    out = out.replace(
+      'style="background-color:' + accent + ';border-radius:6px;"',
+      'style="background-color:' + accent + ';border-radius:999px;"'
+    );
+    out = out.replace(
+      'style="padding:18px 24px;background-color:' + panel + ';border-top:1px solid ' + edge + ';"',
+      'style="padding:24px 36px;background-color:' + panel + ';border-top:1px solid ' + edge + ';"'
+    );
+  } else if (styleName === 'editorial') {
+    out = out.replace(
+      'class="email-container" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:' + card + ';border:1px solid ' + edge + ';"',
+      'class="email-container" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:' + card + ';border-top:4px solid ' + accent + ';border-right:1px solid ' + edge + ';border-bottom:1px solid ' + edge + ';border-left:1px solid ' + edge + ';"'
+    );
+    out = out.replace(
+      'style="padding:24px 24px 12px 24px;background-color:' + card + ';"',
+      'style="padding:30px 28px 18px 28px;background-color:' + card + ';border-bottom:2px solid ' + ink + ';"'
+    );
+    out = out.replace(
+      /(<h1 style="margin:0;font-family:).*?(;font-size:)26px(;line-height:)1\.25(;font-weight:)700(;color:[^"]+;">)/,
+      '$1' + serif + '$230px$31.14$4700;letter-spacing:-0.015em$5'
+    );
+    out = out.replace(
+      /(<h2 style="margin:0 0 6px 0;font-family:).*?(;font-size:)18px(;line-height:1\.3;font-weight:700;color:[^"]+;">)/g,
+      '$1' + serif + '$221px$3'
+    );
+    out = out.replace(
+      'style="padding:4px 24px 16px 24px;background-color:' + card + ';"',
+      'style="padding:20px 28px 16px 28px;background-color:' + card + ';"'
+    );
+    out = out.replace(
+      'style="background-color:' + accent + ';border-radius:6px;"',
+      'style="background-color:' + accent + ';border-radius:0;"'
+    );
+    out = out.replace(
+      'style="padding:18px 24px;background-color:' + panel + ';border-top:1px solid ' + edge + ';"',
+      'style="padding:20px 28px;background-color:' + panel + ';border-top:2px solid ' + ink + ';"'
+    );
+  } else if (styleName === 'swiss') {
+    out = out.replace(
+      'class="email-container" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:' + card + ';border:1px solid ' + edge + ';"',
+      'class="email-container" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:' + card + ';border-top:4px solid ' + ink + ';border-right:1px solid ' + ink + ';border-bottom:1px solid ' + ink + ';border-left:1px solid ' + ink + ';"'
+    );
+    out = out.replace(
+      'style="padding:24px 24px 12px 24px;background-color:' + card + ';"',
+      'style="padding:26px 24px 18px 24px;background-color:' + card + ';border-bottom:1px solid ' + ink + ';"'
+    );
+    out = out.replace(
+      /(<h1 style="margin:0;font-family:.*?;font-size:)26px(;line-height:)1\.25(;font-weight:)700(;color:[^"]+;">)/,
+      '$128px$21.12$3800;letter-spacing:-0.025em$4'
+    );
+    out = out.replace(
+      'style="padding:4px 24px 16px 24px;background-color:' + card + ';"',
+      'style="padding:20px 24px 16px 24px;background-color:' + card + ';"'
+    );
+    out = out.replace(
+      'style="background-color:' + accent + ';border-radius:6px;"',
+      'style="background-color:' + accent + ';border-radius:0;"'
+    );
+    out = out.replaceAll(
+      'border:1px solid ' + edge + ';',
+      'border:1px solid ' + ink + ';'
+    );
+    out = out.replace(
+      'style="padding:18px 24px;background-color:' + panel + ';border-top:1px solid ' + edge + ';"',
+      'style="padding:18px 24px;background-color:' + panel + ';border-top:1px solid ' + ink + ';"'
+    );
+  } else if (styleName === 'bold') {
+    out = out.replace(
+      'class="email-container" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:' + card + ';border:1px solid ' + edge + ';"',
+      'class="email-container" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:' + card + ';border:2px solid ' + accent + ';"'
+    );
+    out = out.replace(
+      '<td bgcolor="' + card + '" style="padding:24px 24px 12px 24px;background-color:' + card + ';"><h1 style="margin:0;font-family:',
+      '<td bgcolor="' + accent + '" style="padding:32px 28px 26px 28px;background-color:' + accent + ';"><h1 style="margin:0;font-family:'
+    );
+    out = out.replace(
+      /(<td bgcolor="[^"]+" style="padding:32px 28px 26px 28px;background-color:[^"]+;"><h1 style="margin:0;font-family:.*?;font-size:)26px(;line-height:)1\.25(;font-weight:700;color:)[^"]+;">/,
+      '$130px$21.15$3' + onAccent + ';">'
+    );
+    out = out.replace(
+      'style="padding:4px 24px 16px 24px;background-color:' + card + ';"',
+      'style="padding:24px 28px 16px 28px;background-color:' + card + ';"'
+    );
+    out = out.replace(
+      'style="background-color:' + accent + ';border-radius:6px;"',
+      'style="background-color:' + accent + ';border-radius:4px;"'
+    );
+  } else if (styleName === 'minimal') {
+    out = out.replace(
+      'class="email-container" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:' + card + ';border:1px solid ' + edge + ';"',
+      'class="email-container" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:' + card + ';border:0;"'
+    );
+    out = out.replace(
+      'style="padding:24px 24px 12px 24px;background-color:' + card + ';"',
+      'style="padding:34px 28px 14px 28px;background-color:' + card + ';"'
+    );
+    out = out.replace(
+      /(<h1 style="margin:0;font-family:.*?;font-size:)26px(;line-height:)1\.25(;font-weight:)700(;color:[^"]+;">)/,
+      '$124px$21.3$3500;letter-spacing:-0.01em$4'
+    );
+    out = out.replace(
+      'style="padding:4px 24px 16px 24px;background-color:' + card + ';"',
+      'style="padding:8px 28px 20px 28px;background-color:' + card + ';"'
+    );
+    out = out.replace(
+      'style="padding:8px 24px 24px 24px;background-color:' + card + ';"',
+      'style="padding:10px 28px 32px 28px;background-color:' + card + ';"'
+    );
+    out = out.replace(
+      new RegExp('<td bgcolor="' + accent + '" style="background-color:' + accent + ';border-radius:6px;"><a ([^>]*?)color:' + onAccent + ';'),
+      '<td bgcolor="' + ink + '" style="background-color:' + ink + ';border-radius:2px;"><a $1color:' + card + ';'
+    );
+    out = out.replace(
+      'style="padding:18px 24px;background-color:' + panel + ';border-top:1px solid ' + edge + ';"',
+      'style="padding:22px 28px;background-color:' + card + ';border-top:1px solid ' + edge + ';"'
+    );
+  }
+  return out;
+}
+
+function applySendableEmailStyle(doc, styleName, palette) {
+  if (styleName === 'classic') return doc;
+  return {
+    html: applySendableEmailStyleHtml(doc.html, styleName, palette),
+    previewHtml: applySendableEmailStyleHtml(doc.previewHtml, styleName, palette),
+    text: doc.text,
+    errors: doc.errors,
+    notices: doc.notices,
+    zipAssets: doc.zipAssets,
+  };
+}
 
 /** "Name <address>", "address" or "Name" as { name, address }. */
 function person(raw) {
@@ -153,7 +349,7 @@ async function resolveSendableContext(values, model, preview, zipMode, textOnly)
   var logoAsset = values.headerMode === 'image' || values.headerMode === 'none'
     ? null
     : await resolveBrandLogo(isDark, false);
-  var doc = emailBuildDocument(values, {
+  var rawDoc = emailBuildDocument(values, {
     preview: preview,
     zip: zipMode,
     textOnly: Boolean(textOnly),
@@ -163,7 +359,9 @@ async function resolveSendableContext(values, model, preview, zipMode, textOnly)
     brandLogoUrl: logoAsset && logoAsset.url ? logoAsset.url : '',
     brandLogoAlt: (logoAsset && logoAsset.name) || tokens.organisation || '',
   });
-  return { palette: palette, tokens: tokens, doc: doc };
+  var styleName = resolveEmailStyle(values.style);
+  var doc = applySendableEmailStyle(rawDoc, styleName, palette);
+  return { palette: palette, tokens: tokens, doc: doc, styleName: styleName };
 }
 
 // biome-ignore lint/correctness/noUnusedVariables: The engine calls this named hook.
@@ -178,10 +376,11 @@ function onInput({ model }) {
 
 async function surfaceRender(model) {
   var values = _args(model);
+  var styleName = resolveEmailStyle(values.style);
   var isSendable = Boolean(EMAIL_SENDABLE_KINDS[values.kind]);
   if (!isSendable) {
     var palette = await toolSurface(values, {}, model);
-    return Object.assign(compute(values), palette, {
+    return Object.assign(compute(values), palette, emailStyleMeta(styleName, palette), {
       isSendable: false,
       sendablePreviewHtml: '',
       senderManaged: false,
@@ -189,7 +388,7 @@ async function surfaceRender(model) {
   }
   var built = await resolveSendableContext(values, model, true, false);
   var mergedNotices = Object.assign({}, built.palette.inputNotices || {}, built.doc.notices || {});
-  return Object.assign(compute(values), built.palette, {
+  return Object.assign(compute(values), built.palette, emailStyleMeta(built.styleName, built.palette), {
     isSendable: true,
     sendablePreviewHtml: built.doc.previewHtml,
     senderManaged: built.tokens.senderManaged,
