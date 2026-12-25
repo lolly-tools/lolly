@@ -84,7 +84,7 @@ export function productionSection(c: ProductionCopy, href: Route, lang: string) 
   const guide = href('collaborating-with-agents');
   return `<div class="edition"><div class="wrap">
 <details class="ed-fold" id="savings">
-${foldTitle(c.title, rosette)}
+${foldTitle('edition-title', c.title, rosette)}
 <div class="ed-calculator">
 <form class="ed-form" hidden autocomplete="off" data-locale="${lang}" data-words="${JSON.stringify(c).replaceAll('"', '&quot;')}">
 <div class="ed-controls">
@@ -168,8 +168,8 @@ ${qualityChecks(c, href('exporting'), english)}
 </div></div>`;
 }
 
-function foldTitle(title: string, art: string) {
-  return `<summary><h2><span class="ed-mark" aria-hidden="true">${art}</span>${title}</h2></summary>`;
+function foldTitle(id: string, title: string, art: string) {
+  return `<summary><h2 id="${id}"><span class="ed-mark" aria-hidden="true">${art}</span>${title}</h2></summary>`;
 }
 
 const registration = `<svg viewBox="0 0 48 48" aria-hidden="true">
@@ -185,7 +185,7 @@ function qualityChecks(c: ProductionCopy, guide: string, english: boolean) {
     [c.deck, 'PPTX', c.deckCheck, 'powerpoint-pptx', 'M2 4h20v13H2zM12 17v4M8 21h8M6 9h7M6 12h4'],
   ] as const;
   return `<details class="ed-fold ed-proof" id="proofs">
-${foldTitle(c.quality, registration)}
+${foldTitle('proof-title', c.quality, registration)}
 <div class="ed-list">${checks.map(([name, spec, action, anchor, path]) =>
     `<a href="${guide}${english && anchor ? '#' + anchor : ''}">${icon(path)}
     <strong>${name}&nbsp;${icon('M5 19 19 5M6 5h13v13')}</strong><b>${spec}</b><span>${action}</span></a>`,
@@ -198,7 +198,7 @@ const matrix = `<svg viewBox="0 0 40 40" aria-hidden="true">${Array.from({ lengt
 
 export function campaignSection(c: ProductionCopy, href: Route) {
   return `<details class="ed-fold ed-campaign wrap" id="on-demand">
-${foldTitle(c.plan, matrix)}
+${foldTitle('ed-plan-title', c.plan, matrix)}
 <noscript><p>${c.onNote} <a href="${href('content-factory')}">${c.method} ↗</a></p></noscript>
 <div class="ed-plan" hidden>
 <div class="ed-illustration">

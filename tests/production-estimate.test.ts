@@ -119,6 +119,11 @@ test('landing tools start closed and the on-demand planner belongs to Lolly Work
   const savings = root.querySelector<HTMLDetailsElement>('details#savings')!;
   const checks = root.querySelector<HTMLDetailsElement>('details#proofs')!;
   mountCalculator(root);
+  // Search records and existing inbound links target these heading IDs.
+  assert.deepEqual(
+    [savings, checks, planner].map((fold) => fold.querySelector('summary h2')?.id),
+    ['edition-title', 'proof-title', 'ed-plan-title'],
+  );
   for (const fold of [planner, savings, checks]) assert.equal(fold.open, false);
   assert.equal(root.querySelectorAll('#on-demand').length, 1);
   const toggle = () => planner.querySelector('summary')!.click();

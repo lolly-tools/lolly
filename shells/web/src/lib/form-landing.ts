@@ -334,7 +334,10 @@ export function mountForm(host: ParentNode, openLens: OpenLens): () => void {
   // A direct link to an example opens that example. Ordinary visits keep all three closed.
   const folds = root.querySelectorAll<HTMLDetailsElement>('details.ed-fold');
   const reveal = (hash: string) => {
-    for (const fold of folds) if (hash === '#' + fold.id) fold.open = true;
+    for (const fold of folds) {
+      const heading = fold.querySelector('summary h2');
+      if (hash === '#' + fold.id || (heading && hash === '#' + heading.id)) fold.open = true;
+    }
   };
   const followHash = () => reveal(window.location.hash);
   followHash();
