@@ -116,6 +116,7 @@ import { mountColorField, swatchInk, surfaceUnder } from '../components/color-fi
 import { attachScrub } from '../lib/scrub.ts';
 import type { MountColorFieldOpts } from '../components/color-field.ts';
 import { backPillHtml, mountBackPill } from '../components/back-pill.ts';
+import { helpTip, wireHelpTips, unwireHelpTips } from '../components/help-tip.ts';
 import { GAMUT_BLURB, GAMUT_TITLE, PLANE_TITLE, PLANE_WHY } from '../lib/colour-words.ts';
 import { collectDevice, renderDeviceCards, wireDeviceLive } from '../lib/device-info.ts';
 import type { ClientGroup, ClientGroupKey } from '../lib/device-info.ts';
@@ -490,6 +491,8 @@ export async function mountColorLab(view: HTMLElement, host: ColorLabHost, param
   const cleanups: Array<() => void> = [];
 
   view.innerHTML = shellHtml();
+  wireHelpTips(view);
+  cleanups.push(() => unwireHelpTips(view));
   mountBackPill(view);
   mountHomeFab(view);
 
@@ -3077,6 +3080,11 @@ function contrastCardShell(key: string, label: string, pickable = false): string
  * Nothing here reaches the typed inputs' bounds either - those are scaled to
  * CONTROL_LIMIT, because a comparison target must not change what is editable.
  */
+function labHeadingTip(text: string): string {
+  const tip = helpTip(text);
+  return `<span class="help-tip-host lab-heading-tip">${tip.button}${tip.pop}</span>`;
+}
+
 function shellHtml(): string {
   const seg = (): string =>
     `<div class="view-seg lab-seg lab-limit" role="group" aria-label="${escape(t('See it against'))}" data-lab-limit></div>`;
@@ -3294,8 +3302,7 @@ function shellHtml(): string {
             scale, Display-P3 NOT being contained by Rec.2020 shows up as SHAPE.
             Folded; rendered on open - see renderCompare. */''}
       <details class="lab-compare" data-lab-compare-panel>
-        <summary>${escape(t('Compare gamuts: Display-P3 vs Rec.2020'))}</summary>
-        <p class="lab-section-note">${escape(t('The two widest screen gamuts, side by side at the same angle and scale - turn the solid above and reopen this to match it. Display-P3 is not contained by Rec.2020, which is why the shapes differ. Painted in sRGB: these stills show the hulls’ structure, not colours beyond sRGB.'))}</p>
+        <summary>${escape(t('Compare gamuts: Display-P3 vs Rec.2020'))} ${labHeadingTip(t('The two widest screen gamuts, side by side at the same angle and scale - turn the solid above and reopen this to match it. Display-P3 is not contained by Rec.2020, which is why the shapes differ. Painted in sRGB: these stills show the hulls’ structure, not colours beyond sRGB.'))}</summary>
         <div class="lab-compare-grid" data-lab-compare-body></div>
       </details>
     </section>
@@ -3303,9 +3310,8 @@ function shellHtml(): string {
     <!-- 3 · EVERY NOTATION. -->
     <section class="lab-step-block">
       <h2 class="lab-h2 lab-step-h">
-        <span class="lab-step-n" aria-hidden="true">3</span>${escape(t('Every notation'))}
+        <span class="lab-step-n" aria-hidden="true">3</span>${escape(t('Every notation'))}${labHeadingTip(t('The same colour, written for each space. A row marked “clamped” shows a space too narrow to hold it - CSS would round those numbers into range.'))}
       </h2>
-      <p class="lab-section-note">${escape(t('The same colour, written for each space. A row marked “clamped” shows a space too narrow to hold it - CSS would round those numbers into range.'))}</p>
       <table class="lab-notations">
         <thead><tr>
           <th scope="col">${escape(t('Space'))}</th>
@@ -3321,14 +3327,12 @@ function shellHtml(): string {
     <section class="lab-step-block">
       <div class="lab-step-head">
         <h2 class="lab-h2 lab-step-h">
-          <span class="lab-step-n" aria-hidden="true">4</span>${escape(t('Tones and blends'))}
+          <span class="lab-step-n" aria-hidden="true">4</span>${escape(t('Tones and blends'))}${labHeadingTip(t('Tone steps re-seed the report; blend stops copy to the clipboard.'))}
         </h2>
 
       </div>
-      <p class="lab-section-note">${escape(t('Tone steps re-seed the report; blend stops copy to the clipboard.'))}</p>
 
-      <h3 class="lab-h3">${escape(t('Tones'))}</h3>
-      <p class="lab-section-note">${escape(t('A perceptually even ramp through this colour, pale to dark.'))}</p>
+      <h3 class="lab-h3 lab-h3-row">${escape(t('Tones'))}${labHeadingTip(t('A perceptually even ramp through this colour, pale to dark.'))}</h3>
       ${/* The same mixer slider the blend carries, for the same reason: its rail is
             the continuous ramp the swatches below are sampling, so the control shows
             what it is subdividing. Two ramps, one idiom. */''}
@@ -3343,8 +3347,7 @@ function shellHtml(): string {
       </div>
       <div class="lab-ramp" data-lab-ramp></div>
 
-      <h3 class="lab-h3">${escape(t('Blend to another colour'))}</h3>
-      <p class="lab-section-note">${escape(t('The space it travels through decides what the middle looks like. Click a stop to copy it.'))}</p>
+      <h3 class="lab-h3 lab-h3-row">${escape(t('Blend to another colour'))}${labHeadingTip(t('The space it travels through decides what the middle looks like. Click a stop to copy it.'))}</h3>
       ${/* TWO COLUMNS: the far-end picker BESIDE the ramp it changes, stacking on a
             narrow viewport. Stacked everywhere, the expanded picker's ~554px of tabs,
             dials, channel sliders and alpha pushed the style pills, the stop count and
@@ -3462,9 +3465,7 @@ function shellHtml(): string {
           ))}</p>
         </div>
       </div>
-      <h3 class="lab-h3">${escape(t('Readability'))}</h3>
-      <p class="lab-section-note">${escape(t('APCA first, WCAG second: APCA models polarity - light text on dark reads worse than the same pair inverted - which the WCAG ratio scores identically. Black and white are the ceiling on what the colour can carry; the third surface is yours to set.'))}</p>
-      <p class="lab-section-note">${escape(t(APCA_SRGB_ONLY))}</p>
+      <h3 class="lab-h3 lab-h3-row">${escape(t('Readability'))}${labHeadingTip(`${t('APCA first, WCAG second: APCA models polarity - light text on dark reads worse than the same pair inverted - which the WCAG ratio scores identically. Black and white are the ceiling on what the colour can carry; the third surface is yours to set.')} ${t(APCA_SRGB_ONLY)}`)}</h3>
       ${/* The three cards are STABLE markup, scored in place - they are NOT rebuilt on
             every change. The third one hosts a live popover picker, and re-rendering
             the card destroyed that picker on its own first `input` event: the slider
@@ -3486,9 +3487,9 @@ function shellHtml(): string {
         <summary class="lab-diag-summary">
           <h3 class="lab-h3">${escape(t('Palette contrast & vision preview'))}</h3>
           <span class="lab-diag-hint">${escape(t('An APCA grid, and how it reads for colour-vision deficiency'))}</span>
+          ${labHeadingTip(t('Every palette colour as TEXT (down the rows) over every palette colour as BACKGROUND (across the columns), plus white and black. APCA is polarity-dependent: a cell and its mirror differ, and the diagonal - a colour on itself - reads ~0. Pick a vision mode to recolour the grid and the brand rail and rescore each pairing for that vision.'))}
         </summary>
         <div class="lab-diag-body">
-          <p class="lab-section-note">${escape(t('Every palette colour as TEXT (down the rows) over every palette colour as BACKGROUND (across the columns), plus white and black. APCA is polarity-dependent: a cell and its mirror differ, and the diagonal - a colour on itself - reads ~0. Pick a vision mode to recolour the grid and the brand rail and rescore each pairing for that vision.'))}</p>
           <div class="lab-cvd">
             <div class="view-seg lab-seg" role="group" aria-label="${escape(t('Vision preview'))}" data-lab-cvd>
               <button type="button" class="view-seg-btn" data-val="normal" aria-pressed="true">${escape(t('Normal'))}</button>
@@ -3521,8 +3522,7 @@ function shellHtml(): string {
           depends on them, rather than only a tab away. Same renderer, so the two
           readouts cannot drift; hidden entirely if the probe finds nothing. */''}
     <section class="lab-step-block lab-device" data-lab-device hidden>
-      <h2 class="lab-h2">${escape(t('This screen'))}</h2>
-      <p class="lab-section-note">${escape(t('What the charts above are being judged on. Read live from this session; nothing is stored or sent anywhere.'))}</p>
+      <h2 class="lab-h2 lab-h3-row">${escape(t('This screen'))}${labHeadingTip(t('What the charts above are being judged on. Read live from this session; nothing is stored or sent anywhere.'))}</h2>
       <div class="plat-client-grid lab-device-grid" data-lab-device-grid></div>
       <p class="lab-device-more">
         <a class="lab-device-link" href="#/d?tab=device">${escape(t('Full device readout'))} →</a>

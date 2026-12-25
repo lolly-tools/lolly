@@ -56,6 +56,13 @@ export function mountComparisonResults(root: HTMLElement, result: ComparisonResu
     const item = items[selected]!; item.querySelector('summary')?.focus(); item.scrollIntoView({ block: 'nearest' });
   };
   prev.disabled = next.disabled = !items.length; prev.addEventListener('click', () => move(-1)); next.addEventListener('click', () => move(1));
+  root.addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || !items.length) return;
+    const tag = (event.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (event.key === 'j') { event.preventDefault(); move(1); }
+    else if (event.key === 'k') { event.preventDefault(); move(-1); }
+  });
   layout.addEventListener('change', () => { list.dataset.layout = layout.value; });
   reveal.addEventListener('change', () => { for (const item of items) item.open = reveal.checked; });
   const report = el('div', undefined, 'compare-toolbar');
