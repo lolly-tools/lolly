@@ -70,7 +70,7 @@ import { mountZoomHud } from '../components/zoom-hud.ts';
 import { startBatchExport } from '../lib/batch-job.ts';
 import { MULTI_EDIT_MIN, MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import { memberSaveValues, applySharedEdit, memberSelection, runtimeSaveValues, sessionSaveData, sessionSeedValues } from '../lib/multi-edit-lazy.ts';
-import { applySharedDesignFieldEdit, findSharedDesignFields, sharedDesignFieldModel } from '../lib/multi-edit-design-fields.ts';
+import { applySharedDesignFieldEdit, findSharedDesignFields, memberDesignFields, sharedDesignFieldModel } from '../lib/multi-edit-design-fields.ts';
 import { createSinglePreviewer } from '../lib/multi-edit-single.ts';
 import { printSheetCellUrl } from '../lib/print-sheet-cell.ts';
 import { setupMobileSheet } from '../lib/mobile-sheet.ts';
@@ -314,7 +314,12 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     const h = String(m.data.__export_height ?? '');
     const unit = String(m.data.__export_unit ?? 'px');
     const dpi = String(m.data.__export_dpi ?? '');
-    if (!isExportable(m.tool.manifest)) return `<p class="me-export-note">${t('This tool is render-only - it has no file export.')}</p>`;
+    if (!isExportable(m.tool.manifest)) {
+      return `<div class="me-export me-export--readonly" data-me-export="${i}">
+        <span class="me-export-note">${t('This tool is render-only - it has no file export.')}</span>
+        <button type="button" class="btn me-open-full" data-me-open="${i}" title="${escape(t('Open this design in its full editor'))}">${t('Open')}</button>
+      </div>`;
+    }
     // The design system's sizes, the same select and words as the single tool's export
     // panel (views/tool-actions/markup.ts). Hidden until a size set is read (the sizes
     // block further down), and absent for a tool whose size is not the person's to set.
@@ -506,19 +511,6 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
   // what's on screen, not the selection size. `m.values` stays authoritative until a
   // runtime exists, so a never-created cell still saves/exports correctly.
 
-  // Tools that appear MORE THAN ONCE in the grid: only their cells get per-cell id
-  // namespacing (below). Scoping it to duplicates keeps a mixed-tool grid byte-identical
-  // to before and shields any tool whose script hard-codes an element id - the reported
-  // "multiple of the same tool render wrong" is exactly the duplicate case.
-  const dupToolIds = new Set<string>();
-  {
-    const seen = new Set<string>();
-    for (const m of members) {
-      const id = m.tool.manifest.id;
-      if (seen.has(id)) dupToolIds.add(id); else seen.add(id);
-    }
-  }
-
   // The ONE singleInstance cell currently LIVE (real interactive canvas), or null (all
   // still previews). They share window globals + the WebGL context cap, so at most one
   // holds live tool DOM at a time; every other cell is an id-free <img> still, which is
@@ -574,7 +566,10 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       // …but NOT a singleInstance tool: it only ever paints as the SOLE live cell (all
       // its siblings are id-free stills), so there is no collision to fix, and renaming
       // its ids would break a script that re-queries by id in a pointer handler.
-      if (dupToolIds.has(m.tool.manifest.id) && !m.tool.manifest.singleInstance) namespaceInlinedSvgIds(m.canvasEl, `mc${i}`);
+      // Namespace SVG def ids (gradients, filters, clipPaths, masks, markers, <use href>)
+      // on EVERY non-singleInstance cell so even mixed-tool selections that reuse common
+      // ids like "g" or "bg" never cross-bind inside one document.
+      if (!m.tool.manifest.singleInstance) namespaceInlinedSvgIds(m.canvasEl, `mc${i}`);
       // A tool link in the cell draws in the session's theme choices, as the cell does.
       void hydrateEmbeds(m.canvasEl, { host: withComposeSelection(host, () => memberSelection(m)), isCurrent: () => gen === m.renderGen });
       // Emoji from the chosen set, exactly as the single-tool canvas draws them, so
@@ -687,22 +682,48 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       const mountHost = withComposeSelection(netHost, () => memberSelection(m));
       // The kind of communication the session was made as goes in by name, as the tool
       // view passes it (views/tool/setup.ts); the seed carries it too (lib/multi-edit-lazy).
-      const rt = await createRuntime(m.tool, mountHost, m.values, { savedSession: true, communication: savedCommunication(m.values) });
-      m.runtime = rt;
-      // The cell's brand variables, from a host scoped to the session's choices, the
-      // way the tool view paints its canvas (views/tool/stage-layout.ts). Without them
-      // a cell inherited the app's own `--brand-*` from :root. Painted on the cell
-      // element, which every repaint keeps, and before the first paint so the cell
-      // never flashes in the app's colours. Cosmetic: a failure leaves the inherited ones.
-      await applyBrandVars(m.canvasEl, themedHost(host, rt.tokenSelection)).catch(() => { /* cosmetic */ });
-      // Bind this canvas to ITS OWN runtime: an interactive tool (gradient dots,
-      // street-map pan) commits 1:1 to this session, never through the shared/fan
-      // sidebar control that a global data-input-id query would hit.
-      attachCanvasCommit(m.canvasEl, rt);
-      cleanups.push(rt.subscribe(() => { schedulePaint(m, i); scheduleSidebar(); }));
-      schedulePaint(m, i);   // first paint (near by construction - we only create on approach/open)
-      scheduleSidebar();     // its card may be open, waiting on the model
-      return rt;
+      try {
+        const rt = await createRuntime(m.tool, mountHost, m.values, { savedSession: true, communication: savedCommunication(m.values) });
+        m.runtime = rt;
+        // The cell's brand variables, from a host scoped to the session's choices, the
+        // way the tool view paints its canvas (views/tool/stage-layout.ts). Without them
+        // a cell inherited the app's own `--brand-*` from :root. Painted on the cell
+        // element, which every repaint keeps, and before the first paint so the cell
+        // never flashes in the app's colours. Cosmetic: a failure leaves the inherited ones.
+        await applyBrandVars(m.canvasEl, themedHost(host, rt.tokenSelection)).catch(() => { /* cosmetic */ });
+        // Bind this canvas to ITS OWN runtime: an interactive tool (gradient dots,
+        // street-map pan) commits 1:1 to this session, never through the shared/fan
+        // sidebar control that a global data-input-id query would hit.
+        attachCanvasCommit(m.canvasEl, rt);
+        cleanups.push(rt.subscribe(() => { schedulePaint(m, i); scheduleSidebar(); }));
+        m.canvasEl.closest('.me-stage')?.querySelector('.me-cell-error')?.remove();
+        schedulePaint(m, i);   // first paint (near by construction - we only create on approach/open)
+        scheduleSidebar();     // its card may be open, waiting on the model
+        return rt;
+      } catch (err) {
+        m.creating = null;
+        console.warn('[multi-edit] runtime boot failed:', m.tool.manifest.id, err);
+        const stage = m.canvasEl.closest<HTMLElement>('.me-stage');
+        if (stage && !stage.querySelector('.me-cell-error')) {
+          const note = document.createElement('div');
+          note.className = 'me-cell-error';
+          note.setAttribute('role', 'alert');
+          const msg = document.createElement('span');
+          msg.textContent = t('Could not load this design preview.');
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'btn btn--sm';
+          retry.textContent = t('Try again');
+          retry.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            note.remove();
+            void ensureRuntime(m, i).catch(() => { /* reported inline */ });
+          });
+          note.append(msg, retry);
+          stage.append(note);
+        }
+        throw err;
+      }
     })();
     return m.creating;
   };
@@ -755,7 +776,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       const m = members[i];
       if (!m) continue;
       m.near = e.isIntersecting;
-      if (e.isIntersecting) void ensureRuntime(m, i).then(() => { if (m.needsPaint) schedulePaint(m, i); });
+      if (e.isIntersecting) void ensureRuntime(m, i).then(() => { if (m.needsPaint) schedulePaint(m, i); }).catch(() => { /* shown inline on cell */ });
     }
   }, { rootMargin: `${NEAR_MARGIN}px 0px` });
   members.forEach((m, i) => {
@@ -764,14 +785,14 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     io.observe(cell);
     // Initial live band: mark + build the cells on screen now, so they paint on the
     // first frame instead of waiting for the observer.
-    if (isNear(cell)) { m.near = true; void ensureRuntime(m, i); }
+    if (isNear(cell)) { m.near = true; void ensureRuntime(m, i).catch(() => { /* shown inline on cell */ }); }
   });
   cleanups.push(() => io.disconnect());
 
   // Shared-input LEADS must be live so the Shared card can read (and fan out from) a
   // real model - create just those up front (usually member 0, already built above if
   // it's on screen). Everything else waits for its cell to scroll into range.
-  for (const s of shared) void ensureRuntime(s.lead, members.indexOf(s.lead));
+  for (const s of shared) void ensureRuntime(s.lead, members.indexOf(s.lead)).catch(() => { /* shown inline on cell */ });
 
   // ── The combined sidebar ────────────────────────────────────────────────────
   // Shared card: a fan-out "runtime". renderInputs drives it through setInput,
@@ -835,7 +856,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       // An opened card needs a live runtime for its model; build it if the cell was
       // still frozen, and re-sync once it arrives (ensureRuntime calls scheduleSidebar).
       const rt = m.runtime;
-      if (!rt) { void ensureRuntime(m, i); return; }
+      if (!rt) { void ensureRuntime(m, i).catch(() => { /* shown inline on cell */ }); return; }
       const model = rt.getModel();
       syncGuarded(() => { m.panelModel = syncInputs(m.panelEl, model, m.panelModel, rt, host, () => { m.dirty = true; syncDirtyUi(); }, m.tool.manifest.id); });
     });
@@ -916,6 +937,21 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     if (name) presenceCtl?.setIdentity(name, p?.id);
   }).catch(() => { /* keep default label */ });
   const onCellNav = (e: KeyboardEvent): void => {
+    const target = e.target as HTMLElement | null;
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      const dirtyCount = members.filter(m => m.dirty).length;
+      if (!dirtyCount) { announce(t('All changes are already saved.')); return; }
+      void saveAll({ onlyDirty: true }).then(() => {
+        announce(tn('Saved 1 design.', 'Saved {n} designs.', { n: dirtyCount }));
+      }).catch((err) => {
+        console.warn('multi-edit save shortcut failed:', err);
+        announce(t("Couldn't save your edits."));
+      });
+      return;
+    }
+    // Leave Option/Alt+Arrow untouched inside text controls so word navigation still works.
+    if (target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
     if (!e.altKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
     const active = Number(viewEl.querySelector<HTMLElement>('.me-cell.is-active')?.dataset.meCell ?? -1);
     const step = e.key === 'ArrowRight' ? 1 : -1;
@@ -1049,10 +1085,13 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
         if (titleHit) { card.querySelectorAll<HTMLElement>('.me-inputs .input-row').forEach(r => { r.hidden = false; }); hits++; }
         card.classList.toggle('me-card--nomatch', q !== '' && hits === 0);
       } else if (member && q) {
-        // Match against declared manifest metadata so searching never forces every
-        // collapsed off-screen cell to boot a runtime just to inspect its labels.
-        const manifestHit = titleHit || (member.tool.manifest.inputs ?? []).some((inp) =>
-          hitText(`${inp.id ?? ''} ${(inp as { label?: string }).label ?? ''} ${(inp as { group?: string }).group ?? ''} ${(inp as { description?: string }).description ?? ''}`));
+        // Match against declared manifest metadata and named Design fields so searching
+        // never forces every collapsed off-screen cell to boot a runtime.
+        const manifestHit = titleHit
+          || (member.tool.manifest.inputs ?? []).some((inp) =>
+            hitText(`${inp.id ?? ''} ${(inp as { label?: string }).label ?? ''} ${(inp as { group?: string }).group ?? ''} ${(inp as { description?: string }).description ?? ''}`))
+          || memberDesignFields(member).some((f) =>
+            hitText(`${f.id} ${(f.input as { label?: string }).label ?? ''} ${(f.input as { description?: string }).description ?? ''}`));
         card.classList.toggle('me-card--nomatch', !manifestHit);
       } else {
         card.classList.toggle('me-card--nomatch', q !== '' && !titleHit);
@@ -1141,19 +1180,23 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
   // The thumb is kept as-is; the tool view refreshes it on its own saves.
   async function saveOne(i: number): Promise<void> {
     const m = members[i]!;
-    const opts = exportOpts(i);
+    const exportable = isExportable(m.tool.manifest);
+    const opts = exportable ? exportOpts(i) : null;
     // A live cell's runtime is authoritative; a never-created cell saves the values it
     // was seeded with plus any shared edits buffered into m.values (lib/multi-edit-lazy).
     // The token context comes from those values alone (lib/multi-edit-lazy sessionSaveData).
+    // Render-only tools omit the export controls, so preserve any stored export metadata.
     const data: SavedStateData = {
       ...sessionSaveData(m.data, memberSaveValues(m, runtimeSaveValues)),
       __toolId: m.tool.manifest.id,
       __toolVersion: m.tool.manifest.version,
-      __export_format: opts.format ?? '',
-      __export_width: opts.width != null ? String(opts.width) : '',
-      __export_height: opts.height != null ? String(opts.height) : '',
-      __export_unit: opts.unit ?? 'px',
-      __export_dpi: opts.dpi != null ? String(opts.dpi) : '',
+      ...(opts ? {
+        __export_format: opts.format ?? '',
+        __export_width: opts.width != null ? String(opts.width) : '',
+        __export_height: opts.height != null ? String(opts.height) : '',
+        __export_unit: opts.unit ?? 'px',
+        __export_dpi: opts.dpi != null ? String(opts.dpi) : '',
+      } : {}),
     };
     await state.save(m.slot, data, m.picture);
     m.data = data;

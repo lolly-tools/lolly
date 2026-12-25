@@ -379,6 +379,14 @@ html[data-a11y-motion="reduce"] .me-card-page-btn { transition: none; }
 .me-dirty-dot { display: inline-block; width: .48rem; height: .48rem; border-radius: var(--radius-pill); background: hsl(var(--primary)); flex: none; margin-inline-end: .3rem; }
 .me-dirty-dot[hidden] { display: none; }
 .me-open-full { font-size: calc(.76rem * var(--a11y-fs)); }
+.me-export--readonly { align-items: center; justify-content: space-between; }
+.me-export--readonly .me-export-note { margin: 0; }
+.me-cell-error {
+  position: absolute; inset: 0; z-index: 5;
+  display: grid; align-content: center; justify-items: center; gap: .5rem; padding: 1rem;
+  background: hsl(var(--card) / .94); color: hsl(var(--foreground));
+  font-size: var(--fs-xs); text-align: center;
+}
 
 /* Live collaborator presence (views/multi-edit-presence.ts). */
 .me-presence-bar { gap: .25rem; }
