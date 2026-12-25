@@ -1,21 +1,26 @@
 {
   "version": 1,
   "toolId": "quote",
-  "toolVersion": "1.2.0",
-  "toolVersionRange": "1.2.0",
+  "toolVersion": "1.3.0",
+  "toolVersionRange": "1.3.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "reference/examples.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "524ecf92511f54dd7f2eb8256e64d3e3f6c1ffe17f261ed63c6e1f95d90c955a",
-      "bytes": 1938
+      "sha256": "0ac3c4a42e586371e1e612d23760c66b28d13dcee3e189e0687c4ae6edb19acf",
+      "bytes": 2072
     },
     "reference/inputs.json": {
-      "sha256": "117a812b22f0d8e8918aa284c6e1153166ea30822241975cd4695606a3e319db",
-      "bytes": 5541
+      "sha256": "f025fb9a1e27e86171c1c9a165fae8494586504efcccd08a481bbb67daaaf258",
+      "bytes": 6216
+    },
+    "reference/examples.json": {
+      "sha256": "c3439f65becba714fe85eb19cea4c6a71edaf6682ecd7850a6e1d9741da48a62",
+      "bytes": 3832
     }
   }
 }

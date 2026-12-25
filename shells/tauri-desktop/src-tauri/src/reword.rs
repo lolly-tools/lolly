@@ -32,7 +32,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use ort::environment::Environment;
 use ort::session::Session;
 use ort::value::Tensor;
-use rand::Rng;
+use rand::{Rng, RngExt};
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, Manager};
 use tokenizers::Tokenizer;
@@ -204,7 +204,7 @@ fn sample_top_p<R: Rng>(logits: &[f32], temperature: f32, top_p: f32, rng: &mut 
     }
     let nucleus = &probs[..kept.max(1)];
     let total: f32 = nucleus.iter().map(|(_, p)| p).sum();
-    let mut roll = rng.gen_range(0f32..total.max(f32::MIN_POSITIVE));
+    let mut roll = rng.random_range(0f32..total.max(f32::MIN_POSITIVE));
     for (id, p) in nucleus {
         if roll < *p {
             return *id;
@@ -319,7 +319,7 @@ fn generate(
         .collect();
     let prefill = step(&mut session, &eng, &prompt_ids, DUMMY, DUMMY, &dummy)?;
 
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     let mut out = Vec::with_capacity(count);
     for _ in 0..count {
         let mut kv = prefill.kv.clone();

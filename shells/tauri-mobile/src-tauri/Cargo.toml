@@ -32,6 +32,3 @@ url = "2"
 objc2-foundation = { version = "0.3.2", features = ["NSString", "NSURL"] }
 objc2 = "0.6"
 block2 = "0.6"
-
-[patch.crates-io]
-glib = { path = "../../../vendor/glib" }

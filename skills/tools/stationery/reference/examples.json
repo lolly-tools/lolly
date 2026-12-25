@@ -36,5 +36,40 @@
       "accent": "#1f5f52",
       "tagline": "With compliments"
     }
+  },
+  {
+    "label": "Sanctuary card",
+    "values": {
+      "piece": "business-card-front",
+      "style": "sanctuary",
+      "edgeStyle": "hairline",
+      "density": "spacious"
+    }
+  },
+  {
+    "label": "Swiss letterhead",
+    "values": {
+      "piece": "letterhead",
+      "style": "swiss",
+      "edgeStyle": "sharp",
+      "layout": "stack"
+    }
+  },
+  {
+    "label": "Bold brand card",
+    "values": {
+      "piece": "business-card-front",
+      "style": "bold",
+      "edgeStyle": "brand"
+    }
+  },
+  {
+    "label": "Editorial compliments slip",
+    "values": {
+      "piece": "comp-slip",
+      "style": "editorial",
+      "edgeStyle": "hairline",
+      "tagline": "With compliments"
+    }
   }
 ]

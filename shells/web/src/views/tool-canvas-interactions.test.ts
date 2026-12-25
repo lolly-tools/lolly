@@ -146,11 +146,11 @@ test('remote previews retain scoped typography at native size and scale separate
     f.frames();
     const clone = f.layer.querySelector<HTMLElement>('.collab-preview-content')!;
     assert.equal(clone.style.fontSize,'32px'); assert.equal(clone.style.width,'100px');
-    assert.equal(clone.style.transform,'scale(2, 2)');
+    assert.equal(clone.style.transform,'scale(2)');
     assert.equal(clone.querySelector('p')!.style.fontSize,'28px');
     assert.equal(clone.querySelector('p')!.style.lineHeight,'42px');
     f.peer({ claimId:'peer-claim',collection:'boxes',kind:'resize',phase:'active',objects:[{id:'one',x:40,y:50,w:200,h:160,rot:0}] });
-    assert.equal(clone.style.width,'200px'); assert.equal(clone.style.transform,'scale(2, 2)');
+    assert.equal(clone.style.width,'200px'); assert.equal(clone.style.transform,'scale(2)');
     assert.equal(clone.querySelector('p')!.style.fontSize,'28px'); assert.equal(f.art.outerHTML,artwork);
   } finally { f.destroy(); }
 });
@@ -163,9 +163,9 @@ test('a remote Scale lays its copy out at the committed size, so the content gro
     const ghost = f.layer.querySelector<HTMLElement>('.collab-preview-ghost')!, clone = ghost.querySelector<HTMLElement>('.collab-preview-content')!;
     assert.equal(ghost.style.width, '400px', 'the ghost covers the scaled box on screen');
     assert.equal(clone.style.width, '100px', 'its copy keeps the committed layout');
-    assert.equal(clone.style.transform, 'scale(4, 4)', 'and scales twice for the box, twice for the camera');
+    assert.equal(clone.style.transform, 'scale(4)', 'and scales twice for the box, twice for the camera');
     f.peer({ claimId: 'peer-claim', collection: 'boxes', kind: 'resize', phase: 'active', objects: [{ id: 'one', x: 40, y: 50, w: 200, h: 160, rot: 0 }] });
-    assert.equal(clone.style.width, '200px', 'a resize reflows at the new size'); assert.equal(clone.style.transform, 'scale(2, 2)');
+    assert.equal(clone.style.width, '200px', 'a resize reflows at the new size'); assert.equal(clone.style.transform, 'scale(2)');
   } finally { f.destroy(); }
 });
 test('a Scale preview goes out as a resize to a room that granted its claim without the listed fields', async () => {

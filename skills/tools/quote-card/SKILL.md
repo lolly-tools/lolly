@@ -5,7 +5,7 @@ description: "Operate the Lolly Quote tool (quote-card) using its declared input
 
 # Quote
 
-Tool ID: `quote-card`. Tool version: `1.2.0`. Engine range: `^1.293.0`.
+Tool ID: `quote-card`. Tool version: `1.3.0`. Engine range: `^1.293.0`.
 
 A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.
 
@@ -21,21 +21,24 @@ Required host APIs: none. Device capabilities: none.
 | --- | --- | --- |
 | quote | longtext |  |
 | phrase | text |  |
+| layout | select |  |
 | name | text |  |
 | role | text |  |
 | headshot | asset |  |
-| ground | select |  |
-| brandLogo | boolean |  |
-| logoSize | select |  |
-| ornament | select |  |
-| layout | select |  |
 | source | text |  |
 | publication | text |  |
 | date | text |  |
 | url | url |  |
+| style | select |  |
+| ground | select |  |
+| ornament | select |  |
+| brandLogo | boolean |  |
+| logoSize | select |  |
 | motion | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
+
+Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
 
 ## Review
 

@@ -103,11 +103,23 @@ export function setupScreenCaptureControl({
   const reportFailure = (e: unknown, what: string): void => {
     if (disposed) return;
     const name = (e as { name?: string })?.name;
-    announce(
+    const msg =
       name === 'NotAllowedError' ? 'Screen sharing was cancelled.'
       : name === 'NotFoundError' ? 'No screen was available to capture.'
       : name === 'NotReadableError' ? 'Your screen could not be read - another app may be blocking capture.'
-      : `Couldn’t ${what}.`, { assertive: true });
+      : `Couldn’t ${what}.`;
+    announce(msg, { assertive: true });
+    let errEl = bar.querySelector<HTMLElement>('[data-screen-error]');
+    if (!errEl) {
+      errEl = document.createElement('span');
+      errEl.dataset.screenError = '';
+      errEl.setAttribute('role', 'alert');
+      errEl.className = 'canvas-screen-error';
+      bar.append(errEl);
+    }
+    errEl.textContent = msg;
+    errEl.hidden = false;
+    setTimeout(() => { if (!disposed && errEl && errEl.textContent === msg) errEl.hidden = true; }, 6000);
     host.log('warn', `screencap: ${what} failed`, { error: String(e) });
   };
 

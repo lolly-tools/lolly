@@ -27,7 +27,7 @@ tauri-plugin-fs = "2"
 tauri-plugin-dialog = "2"
 # Native HTTPS is exposed only through the bounded `remote_fetch` and
 # `site_fetch` commands; there is deliberately no raw HTTP plugin/ACL surface.
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "charset"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "charset"] }
 tauri-plugin-window-state = "2"
 # One running app per user (plans/174): a second launch forwards its argv (file
 # paths from the file manager, lolly:// links) to the live window and exits.
@@ -63,7 +63,7 @@ base64 = "0.23"
 tempfile = "3"
 # Reads the symbol library the page hands over (src/creative_apps.rs) before any of
 # it reaches another app's folder. Already in the tree through plist.
-quick-xml = "0.42"
+quick-xml = "0.43"
 tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
 # Native ONNX Runtime for the reword generator (src/reword.rs), the only native
 # inference left here - background removal dropped its native path when the full
@@ -78,7 +78,7 @@ ort = "=2.0.0-rc.15"
 # fancy-regex feature keeps the pretokenizer pure Rust (no oniguruma C dep) -
 # the same no-C rule that picked snow's default-resolver.
 tokenizers = { version = "0.23", default-features = false, features = ["fancy-regex"] }
-rand = "0.8"
+rand = "0.10"
 # Nearby discovery (src/nearby.rs, plans/110 section 3): pure-Rust mDNS/DNS-SD, no Bonjour
 # daemon and no C dependency, so it builds the same on macOS/Linux/Windows. Runs its
 # own background thread; the invite exchange itself is plain std::net TCP, no async
@@ -129,9 +129,6 @@ objc2-core-spotlight = { version = "0.3", default-features = false, features = [
 # Device agent detection (src/agents/detect.rs) reads CFBundleIdentifier from each
 # app's Info.plist, which may be binary. Tauri already builds this crate on macOS.
 plist = "1"
-
-[patch.crates-io]
-glib = { path = "../../../vendor/glib" }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_Foundation"] }

@@ -32,6 +32,12 @@ export function publicWorkMarkdown(markdown: string, page: DocsPage, registry: D
     if (fenced) return line;
     return line.replace(/(!?)\[([^\]]*)\]\(([^)\s]+)\)/g, (original, image: string, label: string, url: string) => {
       if (page.work && !image && /^(?:\/admin(?:[#/?]|$)|\/#)/.test(url)) return `${label} (\`${url}\` on your Lolly Work instance)`;
+      // Older translations name the trial host. Route readers to the current
+      // demo instructions even if that host changes or the trial is retired.
+      if (!image && /^https:\/\/(?:www\.)?lolly\.work\/?$/.test(url)) {
+        const status = registry.pages.find(p => p.slug === 'work-status')!;
+        return `[${label === 'lolly.work' ? 'Lolly Work' : label}](/info/${status.path}.html#try-the-demo)`;
+      }
       const target = resolveLink(url, Boolean(image));
       return target === url ? original : `${image}[${label}](${target})`;
     });

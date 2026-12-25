@@ -224,6 +224,70 @@
     "section": "Treatment"
   },
   {
+    "id": "style",
+    "label": "Style",
+    "type": "select",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "swiss",
+        "label": "Swiss"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "bold",
+        "label": "Bold"
+      },
+      {
+        "value": "minimal",
+        "label": "Minimal"
+      }
+    ],
+    "help": "Visual character across the stationery family. Classic keeps the clean bottom accent bar; Bold adds a solid brand band with contrast-safe ink.",
+    "section": "Treatment"
+  },
+  {
+    "id": "edgeStyle",
+    "label": "Rule & edge",
+    "type": "select",
+    "default": "brand",
+    "options": [
+      {
+        "value": "brand",
+        "label": "Match style"
+      },
+      {
+        "value": "sharp",
+        "label": "Sharp bar"
+      },
+      {
+        "value": "hairline",
+        "label": "Hairline"
+      },
+      {
+        "value": "accent",
+        "label": "Inset bar"
+      },
+      {
+        "value": "none",
+        "label": "None"
+      }
+    ],
+    "help": "Controls the decorative print bar and rule. Match style lets the chosen visual preset decide.",
+    "section": "Treatment"
+  },
+  {
     "id": "layout",
     "label": "Layout",
     "type": "select",

@@ -259,5 +259,255 @@
         ]
       }
     }
+  },
+  {
+    "label": "Editorial matrix",
+    "values": {
+      "heading": "Feature matrix by edition",
+      "subheading": "A structured overview for technical reviews and procurement.",
+      "billingNote": "All prices in EUR, excl. VAT.",
+      "layout": "matrix",
+      "visualStyle": "editorial",
+      "highlight": 2,
+      "highlightLabel": "Standard",
+      "cta": "Select edition",
+      "background": "{color.semantic.surface}",
+      "accent": "{color.semantic.primary}",
+      "data": {
+        "columns": [
+          "Capability",
+          "Community",
+          "Standard",
+          "Enterprise"
+        ],
+        "rows": [
+          [
+            "Price",
+            "EUR 0",
+            "EUR 49 / mo",
+            "Custom"
+          ],
+          [
+            "Tagline",
+            "Open source core",
+            "Production teams",
+            "Regulated orgs"
+          ],
+          [
+            "On-device rendering",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          [
+            "Shared brand kits",
+            "no",
+            "yes",
+            "yes"
+          ],
+          [
+            "Role-based access",
+            "no",
+            "yes",
+            "yes"
+          ],
+          [
+            "Audit exports",
+            "no",
+            "no",
+            "yes"
+          ],
+          [
+            "SLA response",
+            "Community",
+            "Next business day",
+            "> 4 hours"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Spotlight hero",
+    "values": {
+      "heading": "Find your pace",
+      "subheading": "Start gently and expand whenever your team is ready.",
+      "billingNote": "Billed annually. Save 20%.",
+      "layout": "spotlight",
+      "visualStyle": "sanctuary",
+      "highlight": 2,
+      "highlightLabel": "Recommended",
+      "cta": "Begin now",
+      "background": "{color.semantic.surface}",
+      "accent": "{color.semantic.primary}",
+      "data": {
+        "columns": [
+          "Feature",
+          "Quiet",
+          "Studio",
+          "Atelier"
+        ],
+        "rows": [
+          [
+            "Price",
+            "$12 / mo",
+            "$34 / mo",
+            "$88 / mo"
+          ],
+          [
+            "Tagline",
+            "Personal archive",
+            "Small creative teams",
+            "Multi-brand houses"
+          ],
+          [
+            "Workspaces",
+            "2",
+            "10",
+            "Unlimited"
+          ],
+          [
+            "Shared libraries",
+            "no",
+            "yes",
+            "yes"
+          ],
+          [
+            "Print proofs",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          [
+            "Dedicated steward",
+            "no",
+            "no",
+            "yes"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Sanctuary retreat",
+    "values": {
+      "heading": "Seasonal residency",
+      "subheading": "Quiet rooms, daylight studios, and unhurried time to make.",
+      "billingNote": "Flexible seasonal pricing. Cancel anytime.",
+      "layout": "cards",
+      "visualStyle": "sanctuary",
+      "highlight": 2,
+      "highlightLabel": "Guest favourite",
+      "cta": "Reserve dates",
+      "background": "{color.semantic.surface}",
+      "accent": "{color.semantic.primary}",
+      "data": {
+        "columns": [
+          "Included",
+          "Day pass",
+          "Week stay",
+          "Full season"
+        ],
+        "rows": [
+          [
+            "Price",
+            "$65",
+            "$420",
+            "$1,450"
+          ],
+          [
+            "Tagline",
+            "One calm day",
+            "Seven nights",
+            "Four weeks"
+          ],
+          [
+            "Desk and easel",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          [
+            "Private room",
+            "no",
+            "yes",
+            "yes"
+          ],
+          [
+            "Shared table dinners",
+            "no",
+            "yes",
+            "yes"
+          ],
+          [
+            "Kiln and press access",
+            "no",
+            "no",
+            "yes"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "High-contrast plans",
+    "values": {
+      "heading": "Clear plans, zero guesswork",
+      "subheading": "High-visibility tiers built for rapid comparison in decks and print.",
+      "billingNote": "Transparent pricing with no hidden overage fees.",
+      "layout": "spotlight",
+      "visualStyle": "contrast",
+      "highlight": 2,
+      "highlightLabel": "Best value",
+      "cta": "Choose plan",
+      "background": "{color.semantic.surface}",
+      "accent": "{color.semantic.primary}",
+      "data": {
+        "columns": [
+          "Feature",
+          "Basic",
+          "Pro",
+          "Scale"
+        ],
+        "rows": [
+          [
+            "Price",
+            "$19 / mo",
+            "$59 / mo",
+            "$149 / mo"
+          ],
+          [
+            "Tagline",
+            "Single project",
+            "Growing product team",
+            "Full department"
+          ],
+          [
+            "Seats",
+            "1",
+            "10",
+            "50"
+          ],
+          [
+            "API access",
+            "no",
+            "yes",
+            "yes"
+          ],
+          [
+            "Custom domain",
+            "no",
+            "yes",
+            "yes"
+          ],
+          [
+            "Priority support",
+            "no",
+            "Email",
+            "> Dedicated"
+          ]
+        ]
+      }
+    }
   }
 ]

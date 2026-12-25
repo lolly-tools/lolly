@@ -11,7 +11,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const build = readFileSync(new URL('../docs/build.ts', import.meta.url), 'utf8');
 const vite = readFileSync(new URL('../shells/web/vite.config.js', import.meta.url), 'utf8');
@@ -35,13 +35,61 @@ test('the language switcher links a locale this build leaves out at lolly.tools'
   assert.match(build, /class="lang-menu-item" data-lang="\$\{l\}" data-href="\$\{esc\(localeLink\(l, slug\)\)\}"/);
 });
 
-test('hreflang alternates name every locale at lolly.tools; the sitemap lists only built pages', () => {
-  assert.match(build, /const alternates = LANGS\.map\(l =>\n\s+`<link rel="alternate" hreflang="\$\{LANG_META\[l\]\.htmlLang\}" href="\$\{esc\(`\$\{SITE_URL\}\$\{localeHref\(l, page\.slug\)\}`\)\}">`/);
-  assert.match(build, /return BUILT_LANGS\.map\(lang => ` {2}<url>\\n {4}<loc>\$\{esc\(`\$\{SITE_URL\}\$\{localeHref\(lang, slug\)\}`\)\}<\/loc>/);
-  assert.match(build, /<xhtml:link rel="alternate" hreflang="\$\{LANG_META\[l\]\.htmlLang\}" href="\$\{esc\(`\$\{SITE_URL\}\$\{localeHref\(l, slug\)\}`\)\}"\/>/);
+test('HTML and sitemap share the translated locales and the sitemap only lists built pages', () => {
+  assert.ok(build.includes('const languages = indexedLanguages(page.slug)'));
+  assert.ok(build.includes('const languages = indexedLanguages(slug)'));
+  assert.ok(build.includes('languages.filter(lang => BUILT_LANGS.includes(lang))'));
+  assert.ok(build.includes("resolvePageSrc(page, lang) !== resolvePageSrc(page, 'en')"));
+});
+
+const output = new URL('../shells/web/public/info/', import.meta.url);
+test('English fallback pages keep the language menu without claiming a translation', {
+  skip: !existsSync(new URL('ja/start/quickstart.html', output))
+    ? 'built /info/ja output is absent'
+    : false,
+}, () => {
+  const read = (path: string) => readFileSync(new URL(path, output), 'utf8');
+  const sitemap = read('sitemap.xml');
+  checkHomepageImages(read('index.html'), sitemap);
+  const chapter = 'https://lolly.tools/info/spec/document-model/conformance.html';
+  assert.ok(sitemap.includes(`<loc>${chapter}</loc>`));
+  assert.ok(!sitemap.includes('/info/ja/spec/'));
+  for (const path of ['formats/pdf/', 'convert/svg-to-pdf/']) {
+    const localized = read('ja/' + path + 'index.html');
+    assert.ok(localized.includes(`rel="canonical" href="https://lolly.tools/info/${path}"`));
+    assert.ok(localized.includes(`"url":"https://lolly.tools/info/${path}"`));
+    assert.ok(!sitemap.includes(`https://lolly.tools/info/ja/${path}`));
+  }
+  for (const [slug, path] of [['quickstart', 'start/quickstart.html'], ['mcp', 'build/mcp.html']] as const) {
+    const translated = existsSync(new URL(`../docs/i18n/ja/${slug}.md`, import.meta.url));
+    const en = 'https://lolly.tools/info/' + path;
+    const ja = 'https://lolly.tools/info/ja/' + path;
+    const japanese = read('ja/' + path);
+    assert.ok(japanese.includes(`rel="canonical" href="${translated ? ja : en}"`));
+    assert.equal(sitemap.includes(`<loc>${ja}</loc>`), translated);
+    for (const markup of [japanese, read(path), sitemap]) {
+      assert.ok(markup.includes(`hreflang="x-default" href="${en}"`));
+      assert.equal(markup.includes(`hreflang="ja" href="${ja}"`), translated);
+    }
+  }
 });
 
 test('the web build hands the same list to the shell as a build-time constant', () => {
   // Defined only when set, so a build without the list keeps its chunks as they were.
   assert.match(vite, /\.\.\.\(process\.env\.LOLLY_INFO_LOCALES \? \{ 'import\.meta\.env\.VITE_INFO_LOCALES': JSON\.stringify\(process\.env\.LOLLY_INFO_LOCALES\) \} : \{\}\),/);
 });
+
+function checkHomepageImages(html: string, sitemap: string) {
+  const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? '{}');
+  const find = (type: string) => data['@graph'].find((entry: Record<string, unknown>) => entry['@type'] === type);
+  const app = find('SoftwareApplication');
+  const media = 'https://lolly.tools/info/form-media/';
+  assert.deepEqual(app.screenshot, [media + 'lab1376.svg', media + 'lab410.svg']);
+  assert.equal(app.isRelatedTo.screenshot, media + 'console.svg');
+  assert.equal(find('WebPage').primaryImageOfPage, app.screenshot[0]);
+  const homepage = sitemap.split('<loc>https://lolly.tools/info/</loc>')[1]?.split('</url>')[0];
+  for (const src of [...app.screenshot, app.isRelatedTo.screenshot]) {
+    assert.ok(homepage?.includes(`<image:loc>${src}</image:loc>`));
+    assert.ok(html.includes(`src="${new URL(src).pathname}"`));
+  }
+}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** A workspace install is insufficient when the final image omits a link target. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -43,5 +43,18 @@ for (const file of ['mcp.Dockerfile', 'mcp-browser.Dockerfile']) {
     const check = runtime.indexOf('RUN node --input-type=module -e "await import(\'./services/mcp/src/server.ts\');');
     assert.ok(check > runtime.indexOf('COPY --from=build /runtime-content/catalog ./catalog'));
     assert.ok(check < runtime.indexOf('USER node'));
+  });
+}
+
+for (const image of ['mcp', 'mcp-browser', 'ca']) {
+  test(`${image} image has all literal COPY sources in the checkout`, () => {
+    const file = `deploy/docker/${image}.Dockerfile`;
+    const sources = read(file).split('\n')
+      .filter(line => line.startsWith('COPY ') && !line.includes('--from='))
+      .flatMap(line => line.trim().split(/\s+/).slice(1, -1));
+    assert.ok(sources.includes('pnpm-lock.yaml'), file);
+    for (const source of sources) {
+      assert.ok(existsSync(new URL(`../${source}`, import.meta.url)), `${file} copies missing ${source}`);
+    }
   });
 }

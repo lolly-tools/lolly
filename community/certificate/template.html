@@ -21,7 +21,37 @@
       <span class="ct-corner ct-corner--tl"></span><span class="ct-corner ct-corner--tr"></span><span class="ct-corner ct-corner--br"></span><span class="ct-corner ct-corner--bl"></span>
     </div>
     {{/if}}
+    {{#if hasGuilloche}}
+    <div class="ct-guilloche-corners" aria-hidden="true">
+      <svg class="ct-rosette ct-rosette--tl" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" focusable="false"><rect x="3" y="3" width="34" height="34" fill="none" stroke="{{accentColor}}" stroke-width="1.4"/><circle cx="20" cy="20" r="11" fill="none" stroke="{{accentColor}}" stroke-width="1.1"/><circle cx="20" cy="20" r="7" fill="none" stroke="{{ruleColor}}" stroke-width="1" stroke-dasharray="1.8 1.8"/><path d="M20 5 L23 17 L35 20 L23 23 L20 35 L17 23 L5 20 L17 17 Z" fill="none" stroke="{{accentColor}}" stroke-width="1.1"/><circle cx="20" cy="20" r="2.2" fill="{{accentColor}}"/></svg>
+      <svg class="ct-rosette ct-rosette--tr" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" focusable="false"><rect x="3" y="3" width="34" height="34" fill="none" stroke="{{accentColor}}" stroke-width="1.4"/><circle cx="20" cy="20" r="11" fill="none" stroke="{{accentColor}}" stroke-width="1.1"/><circle cx="20" cy="20" r="7" fill="none" stroke="{{ruleColor}}" stroke-width="1" stroke-dasharray="1.8 1.8"/><path d="M20 5 L23 17 L35 20 L23 23 L20 35 L17 23 L5 20 L17 17 Z" fill="none" stroke="{{accentColor}}" stroke-width="1.1"/><circle cx="20" cy="20" r="2.2" fill="{{accentColor}}"/></svg>
+      <svg class="ct-rosette ct-rosette--br" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" focusable="false"><rect x="3" y="3" width="34" height="34" fill="none" stroke="{{accentColor}}" stroke-width="1.4"/><circle cx="20" cy="20" r="11" fill="none" stroke="{{accentColor}}" stroke-width="1.1"/><circle cx="20" cy="20" r="7" fill="none" stroke="{{ruleColor}}" stroke-width="1" stroke-dasharray="1.8 1.8"/><path d="M20 5 L23 17 L35 20 L23 23 L20 35 L17 23 L5 20 L17 17 Z" fill="none" stroke="{{accentColor}}" stroke-width="1.1"/><circle cx="20" cy="20" r="2.2" fill="{{accentColor}}"/></svg>
+      <svg class="ct-rosette ct-rosette--bl" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" focusable="false"><rect x="3" y="3" width="34" height="34" fill="none" stroke="{{accentColor}}" stroke-width="1.4"/><circle cx="20" cy="20" r="11" fill="none" stroke="{{accentColor}}" stroke-width="1.1"/><circle cx="20" cy="20" r="7" fill="none" stroke="{{ruleColor}}" stroke-width="1" stroke-dasharray="1.8 1.8"/><path d="M20 5 L23 17 L35 20 L23 23 L20 35 L17 23 L5 20 L17 17 Z" fill="none" stroke="{{accentColor}}" stroke-width="1.1"/><circle cx="20" cy="20" r="2.2" fill="{{accentColor}}"/></svg>
+    </div>
+    {{/if}}
+    {{#if hasBotanical}}
+    <div class="ct-botanical" aria-hidden="true">
+      <svg class="ct-sprig ct-sprig--top" viewBox="0 0 180 28" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <path d="M12 14 H76 M104 14 H168" fill="none" stroke="{{ruleColor}}" stroke-width="1"/>
+        <path d="M90 6 C94 10 94 18 90 22 C86 18 86 10 90 6 Z" fill="{{accentColor}}" opacity="0.82"/>
+        <path d="M84 14 C78 9 72 9 68 14 C72 19 78 19 84 14 Z" fill="none" stroke="{{accentColor}}" stroke-width="1.1" opacity="0.78"/>
+        <path d="M96 14 C102 9 108 9 112 14 C108 19 102 19 96 14 Z" fill="none" stroke="{{accentColor}}" stroke-width="1.1" opacity="0.78"/>
+        <circle cx="90" cy="14" r="1.4" fill="{{paperColor}}"/>
+      </svg>
+      <svg class="ct-sprig ct-sprig--bottom" viewBox="0 0 180 28" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <path d="M12 14 H76 M104 14 H168" fill="none" stroke="{{ruleColor}}" stroke-width="1"/>
+        <path d="M90 6 C94 10 94 18 90 22 C86 18 86 10 90 6 Z" fill="{{accentColor}}" opacity="0.82"/>
+        <path d="M84 14 C78 9 72 9 68 14 C72 19 78 19 84 14 Z" fill="none" stroke="{{accentColor}}" stroke-width="1.1" opacity="0.78"/>
+        <path d="M96 14 C102 9 108 9 112 14 C108 19 102 19 96 14 Z" fill="none" stroke="{{accentColor}}" stroke-width="1.1" opacity="0.78"/>
+        <circle cx="90" cy="14" r="1.4" fill="{{paperColor}}"/>
+      </svg>
+    </div>
+    {{/if}}
   </div>
+  {{/if}}
+
+  {{#if hasAccentBar}}
+  <div class="ct-accent-bar" aria-hidden="true"></div>
   {{/if}}
 
   {{#if ornaments.length}}
@@ -71,7 +101,7 @@
     {{/if}}
 
     {{#if hasSeal}}
-    <div class="ct-seal" data-ct-part="seal" aria-hidden="true">
+    <div class="ct-seal{{#if sealStamp}} ct-seal--stamp{{/if}}" data-ct-part="seal" data-ct-seal-style="{{sealStyle}}" aria-hidden="true">
       <svg class="ct-seal-svg" viewBox="0 0 120 {{sealViewH}}" xmlns="http://www.w3.org/2000/svg" focusable="false">
         {{#if sealRibbons}}
         <path d="M45 90 L29 146 L40 139 L49.5 148 L61 98 Z" fill="{{ribbonColor}}"/>
@@ -82,17 +112,26 @@
         <circle cx="60" cy="60" r="43" fill="{{sealInner}}"/>
         <circle cx="60" cy="60" r="47.5" fill="none" stroke="{{sealInk}}" stroke-width="1.2" stroke-dasharray="1.6 2.4" opacity="0.7"/>
         <circle cx="60" cy="60" r="38.5" fill="none" stroke="{{sealInk}}" stroke-width="1" opacity="0.55"/>
+        {{else}}{{#if sealLaurel}}
+        <circle cx="60" cy="60" r="40" fill="none" stroke="{{sealColor}}" stroke-width="1.4" opacity="0.45"/>
+        <path d="M60 106 C32 104 14 84 14 58 C14 40 23 24 38 15" fill="none" stroke="{{sealColor}}" stroke-width="2" stroke-linecap="round"/>
+        <path d="M60 106 C88 104 106 84 106 58 C106 40 97 24 82 15" fill="none" stroke="{{sealColor}}" stroke-width="2" stroke-linecap="round"/>
+        <path d="M22 86 C15 80 14 73 20 71 C24 76 26 82 22 86 Z M16 68 C10 61 11 54 17 53 C21 59 21 65 16 68 Z M18 49 C14 41 17 34 23 35 C25 42 24 47 18 49 Z M27 32 C25 24 29 18 35 21 C36 27 33 32 27 32 Z M37 98 C29 94 26 88 31 85 C36 88 39 93 37 98 Z M98 86 C105 80 106 73 100 71 C96 76 94 82 98 86 Z M104 68 C110 61 109 54 103 53 C99 59 99 65 104 68 Z M102 49 C106 41 103 34 97 35 C95 42 96 47 102 49 Z M93 32 C95 24 91 18 85 21 C84 27 87 32 93 32 Z M83 98 C91 94 94 88 89 85 C84 88 81 93 83 98 Z" fill="{{sealColor}}"/>
+        {{else}}{{#if sealStamp}}
+        <circle cx="60" cy="60" r="55" fill="none" stroke="{{sealColor}}" stroke-width="4.2"/>
+        <circle cx="60" cy="60" r="46" fill="none" stroke="{{sealColor}}" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="60" cy="60" r="39" fill="none" stroke="{{sealColor}}" stroke-width="1.2"/>
         {{else}}{{#if sealRing}}
         <circle cx="60" cy="60" r="55" fill="none" stroke="{{sealColor}}" stroke-width="2.5"/>
         <circle cx="60" cy="60" r="47" fill="none" stroke="{{sealColor}}" stroke-width="1" stroke-dasharray="1.6 2.6"/>
         {{else}}
         <circle cx="60" cy="60" r="56" fill="{{sealColor}}"/>
         <circle cx="60" cy="60" r="48" fill="none" stroke="{{sealInk}}" stroke-width="1.4" opacity="0.6"/>
-        {{/if}}{{/if}}
+        {{/if}}{{/if}}{{/if}}{{/if}}
         {{#if sealStroke}}
-        <path d="{{sealGlyph}}" fill="none" stroke="{{#if sealRing}}{{sealColor}}{{else}}{{sealInk}}{{/if}}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="{{sealGlyph}}" fill="none" stroke="{{#if sealRing}}{{sealColor}}{{else}}{{#if sealLaurel}}{{sealColor}}{{else}}{{#if sealStamp}}{{sealColor}}{{else}}{{sealInk}}{{/if}}{{/if}}{{/if}}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
         {{else}}
-        <path d="{{sealGlyph}}" fill="{{#if sealRing}}{{sealColor}}{{else}}{{sealInk}}{{/if}}"/>
+        <path d="{{sealGlyph}}" fill="{{#if sealRing}}{{sealColor}}{{else}}{{#if sealLaurel}}{{sealColor}}{{else}}{{#if sealStamp}}{{sealColor}}{{else}}{{sealInk}}{{/if}}{{/if}}{{/if}}"/>
         {{/if}}
       </svg>
     </div>

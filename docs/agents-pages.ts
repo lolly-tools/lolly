@@ -72,6 +72,14 @@ const MCP_FULL_DEFAULT = 'https://mcp.lolly.tools/mcp';
 const MCP_OPEN_LIMITS = '60 calls a minute per address; a daily compute and data-transfer budget for the whole endpoint (503 with Retry-After to 00:00 UTC once spent); png up to 1600 x 1600 pixels of area; 4.4 MB per answer; rebrand decks up to 100 slides.';
 const SOURCE_URL = 'https://github.com/lolly-tools/lolly';
 
+// The Work and Tools charts have different settings. Pin the Work example
+// so a client validating that release always gets the same contract.
+export const HELM_SCHEMAS = {
+  tools: 'https://raw.githubusercontent.com/lolly-tools/lolly/main/deploy/helm/values.schema.json',
+  sovereign: 'https://raw.githubusercontent.com/lolly-tools/lolly/main/deploy/helm/profiles/sovereign/values.schema.json',
+  work: 'https://raw.githubusercontent.com/lolly-tools/lolly-work/v1.3.1/deploy/helm/values.schema.json',
+} as const;
+
 /**
  * The browser-free formats the public GET render route serves - TIER_A in
  * services/mcp/src/render.ts, plus png for SVG-native tools. Held to that set by the
@@ -215,14 +223,18 @@ and every page there has a markdown twin at the same path with \`.md\` in place 
 
 | What | Where |
 |---|---|
+| Introduce Lolly to people | ${u}/info/ |
 | This page | ${u}/agents.md |
 | Docs index (llms.txt) | ${u}/llms.txt |
 | Every docs page in one file | ${u}/llms-full.txt |
 | Discovery record (JSON) | ${u}/.well-known/lolly.json |
 | HTTP surface (OpenAPI 3.1) | ${u}/openapi.json |
+| Lolly Work overview and evaluation | ${twinUrl(o, 'work-status')} |
 | Lolly Work /api/v1 reference | ${twinUrl(o, 'work-api')} |
-| Helm values schema (values.schema.json) | ${SOURCE_URL}/blob/main/deploy/helm/values.schema.json |
-| Sovereign profile values schema | ${SOURCE_URL}/blob/main/deploy/helm/profiles/sovereign/values.schema.json |
+| Fixed token counts and reproduction steps | ${u}/info/mcp-tokens.json |
+| Lolly Work 1.3.1 Helm values schema | ${HELM_SCHEMAS.work} |
+| Lolly Tools Helm values schema | ${HELM_SCHEMAS.tools} |
+| Sovereign profile values schema | ${HELM_SCHEMAS.sovereign} |
 | Policy and contract JSON Schemas | ${SOURCE_URL}/tree/main/schemas |
 | Format claims | ${u}/info/capabilities.json |
 | Tool catalog (generated index) | ${u}/catalog/tools/index.json |
@@ -422,6 +434,17 @@ export function buildOpenApi(o: AgentDocsOpts): Record<string, unknown> {
       '/tools/{id}/tool.json': {
         get: { tags: ['catalog'], operationId: 'getToolManifest', summary: "One tool's manifest: inputs, defaults, formats, canvas size", parameters: [renderParameters[0]], responses: { '200': { description: 'The manifest, validated against schemas/tool.schema.json.', content: { 'application/json': { schema: { type: 'object' } } } }, '404': { description: 'No such tool.' } } },
       },
+      '/info/mcp-tokens.json': {
+        get: {
+          tags: ['catalog'],
+          operationId: 'getTokenMeasurements',
+          summary: 'Fixed text sample counts and reproduction steps',
+          responses: { '200': {
+            description: 'Counts for markup, tool inputs and setup. Excludes model runs and delivery checks.',
+            content: { 'application/json': { schema: { type: 'object' } } },
+          } },
+        },
+      },
       '/info/capabilities.json': {
         get: { tags: ['catalog'], operationId: 'getCapabilities', summary: 'Format claims: reads, writes, round trips and metadata per format', responses: { '200': { description: 'The claims file.', content: { 'application/json': { schema: { type: 'object' } } } } } },
       },
@@ -464,6 +487,7 @@ export function buildWellKnown(o: AgentDocsOpts): Record<string, unknown> {
     name: 'Lolly',
     description: o.description,
     url: u,
+    homepage: `${u}/info/`,
     license: 'MPL-2.0',
     engine: o.engineVersion,
     source: SOURCE_URL,
@@ -471,9 +495,12 @@ export function buildWellKnown(o: AgentDocsOpts): Record<string, unknown> {
     llms: `${u}/llms.txt`,
     llms_full: `${u}/llms-full.txt`,
     openapi: `${u}/openapi.json`,
+    work_overview: `${u}/info/${pagePath(o, 'work-status')}.html`,
     work_api_docs: `${u}/info/build/work-api.md`,
-    helm_values_schema: `${SOURCE_URL}/blob/main/deploy/helm/values.schema.json`,
-    sovereign_values_schema: `${SOURCE_URL}/blob/main/deploy/helm/profiles/sovereign/values.schema.json`,
+    helm_values_schema: HELM_SCHEMAS.tools,
+    work_helm_values_schema: HELM_SCHEMAS.work,
+    token_measurements: `${u}/info/mcp-tokens.json`,
+    sovereign_values_schema: HELM_SCHEMAS.sovereign,
     schemas: `${SOURCE_URL}/tree/main/schemas`,
     docs: `${u}/info/`,
     docs_markdown: `${u}/info/{path}.md`,
@@ -533,6 +560,8 @@ export function buildAgentInstructions(o: AgentInstructionsOpts): string {
   return `# Lolly: instructions for AI agents
 
 Lolly makes on-brand files (SVG, PNG, PDF, PPTX, video and more) from tool templates and plain inputs: charts, QR codes, posters, badges, social cards, decks and print files. Use it when the user wants one of those as a file, rather than drawing or generating the image yourself. Every result comes with an editable ${u} link.
+
+For a product overview, share ${u}/info/. Link readers to the public HTML guides under ${u}/info/ and use app links to open editable work.
 
 ## 1. The MCP server: start here
 

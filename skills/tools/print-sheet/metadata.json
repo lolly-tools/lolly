@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "print-sheet",
-  "toolVersion": "2.1.0",
-  "toolVersionRange": "2.1.0",
+  "toolVersion": "2.2.0",
+  "toolVersionRange": "2.2.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -11,16 +11,16 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "c71ec9cecc5f2dab7322d06b530818f774892257b40eec0357a81541e9582d05",
-      "bytes": 1867
+      "sha256": "7c9539d921bcbd07d9635c3e57dc348cc0c54b550675e1c8800ba75160af8295",
+      "bytes": 1919
     },
     "reference/inputs.json": {
-      "sha256": "c2bd73ce871e36a4854442d90ff1c05d1198750d8af15daf0ec6dafa6a9ae228",
-      "bytes": 4489
+      "sha256": "cdca37bf5d3701f729abf76e99abaa9c30dfe4e1426ebabffd1f966b02983cf9",
+      "bytes": 5446
     },
     "reference/examples.json": {
-      "sha256": "482bdc61e76d27a04f6f4380c086e8c938617d995c983899346a0cca4cf1a184",
-      "bytes": 1031
+      "sha256": "a8e186552589ec4a715890f2620e87c58c8a26a564a7cae413b97de050e64f63",
+      "bytes": 1768
     }
   }
 }

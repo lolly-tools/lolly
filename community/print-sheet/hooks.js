@@ -54,6 +54,11 @@ var MAX_CELLS = 40;
 // Raise MAX_PAGES only alongside a per-cell render budget if that ever bites.
 var MAX_PAGES = 20;
 var MIN_CELL = 6;
+var MARK_STYLES = ['corner', 'crosshair', 'frame', 'dashed'];
+
+function _markStyle(v) {
+  return typeof v === 'string' && MARK_STYLES.indexOf(v) >= 0 ? v : 'corner';
+}
 
 function _sheet(v) {
   return typeof v === 'string' && Object.prototype.hasOwnProperty.call(SHEETS, v)
@@ -119,7 +124,8 @@ function compute(model) {
 
   var key = JSON.stringify([
     inputs.sheet, inputs.rows, inputs.cols, inputs.gap, inputs.margin,
-    inputs.ticks, inputs.tickShape, inputs.fill, inputs.pages,
+    inputs.ticks, inputs.tickShape, inputs.markStyle, inputs.showSlug,
+    inputs.fill, inputs.pages,
     arts.map(function (a) { return a.block + ':' + a.url; }),
   ]);
   if (key === _memoKey) return _memoResult;
@@ -156,6 +162,11 @@ function compute(model) {
 
   var isRound = inputs.tickShape === 'round-rect';
   var radius = isRound ? Math.max(1, Math.min(5, Math.min(cellW, cellH) * 0.12)) : 0;
+  var markStyle = _markStyle(inputs.markStyle);
+  var isCrosshair = markStyle === 'crosshair';
+  var isFrame = markStyle === 'frame';
+  var isDashed = markStyle === 'dashed';
+  var wantSlug = inputs.showSlug === true || inputs.showSlug === 'true';
 
   // Cell geometry is identical on every page - only the artwork in each slot
   // changes. Compute the placed boxes once.
@@ -200,6 +211,53 @@ function compute(model) {
     notes.push('Crop marks need a margin of about 2 mm or more; this sheet has no room for them.');
   }
 
+  // Registration targets sit in the four corner squares of the sheet margin,
+  // guaranteed clear of both cell trim boxes and every row/column crop tick.
+  var regMarks = [];
+  if (isCrosshair && wantTicks) {
+    if (margin >= 4) {
+      var regR = _r(Math.min(1.5, margin * 0.16));
+      var regArm = _r(Math.min(2.8, margin * 0.30));
+      var regDot = _r(Math.max(0.25, regR * 0.2));
+      var corners = [
+        [margin / 2, margin / 2],
+        [W - margin / 2, margin / 2],
+        [margin / 2, H - margin / 2],
+        [W - margin / 2, H - margin / 2],
+      ];
+      for (var rmi = 0; rmi < corners.length; rmi++) {
+        var rcx = _r(corners[rmi][0]);
+        var rcy = _r(corners[rmi][1]);
+        regMarks.push({
+          cx: rcx, cy: rcy, r: regR, dot: regDot,
+          x1: _r(rcx - regArm), x2: _r(rcx + regArm),
+          y1: _r(rcy - regArm), y2: _r(rcy + regArm),
+        });
+      }
+    } else {
+      notes.push('Crosshair registration targets need a margin of about 4 mm or more.');
+    }
+  }
+
+  var showSlug = false;
+  var slugX = 0;
+  var slugY = 0;
+  var slugSize = 0;
+  if (wantSlug) {
+    if (margin >= 5) {
+      showSlug = true;
+      slugX = _r(margin);
+      slugSize = _r(Math.max(1.8, Math.min(2.4, margin * 0.22)));
+      var tickClear = wantTicks && tickLen >= 1.4 ? tickOff + tickLen : 0;
+      var below = margin - tickClear;
+      slugY = tickClear > 0
+        ? _r(H - Math.max(1.0, below * 0.32))
+        : _r(H - Math.max(1.4, (margin - slugSize * 0.7) / 2));
+    } else {
+      notes.push('Press slug line needs a margin of about 5 mm or more.');
+    }
+  }
+
   // ─── Fill: map the artwork blocks into the grid, across pages ───────────────
   // repeat: cycle the blocks to fill every cell of `pages` sheets.
   // once:   place each block once; page count derives from how many there are.
@@ -238,13 +296,25 @@ function compute(model) {
     }
     pages.push({
       sheetW: _r(W), sheetH: _r(H), sheetPxW: pxW, sheetPxH: pxH,
-      isRound: isRound, hairline: hairline,
+      isRound: isRound, isFrame: isFrame, isDashed: isDashed,
+      isCrosshair: regMarks.length > 0, hairline: hairline,
       rowsOut: rows, colsOut: cols,
       // The empty-state hint sits on the first page only, when nothing is dropped in yet.
       hint: !hasArt && p === 0,
       hintX: _r(W / 2), hintY: _r(H / 2), hintSize: hintSize,
       cells: pcells,
       ticks: ticks,
+      regMarks: regMarks,
+      showSlug: showSlug,
+      slugX: slugX,
+      slugY: slugY,
+      slugSize: slugSize,
+      slugText: showSlug
+        ? sheet.label + ' (' + _r(W) + ' x ' + _r(H) + ' mm) · '
+          + rows + ' x ' + cols + ' (' + perSheet + (perSheet === 1 ? ' cell' : ' cells') + ') · '
+          + 'gap ' + _r(gap) + ' mm · margin ' + _r(margin) + ' mm'
+          + (pageCount > 1 ? ' · p' + (p + 1) + '/' + pageCount : '')
+        : '',
     });
   }
 
@@ -328,7 +398,8 @@ function _layout(ctx) {
       sheets: [{
         sheetW: a4.w, sheetH: a4.h,
         sheetPxW: Math.round(a4.w * PX_PER_MM), sheetPxH: Math.round(a4.h * PX_PER_MM),
-        isRound: false, hairline: 0.2, cells: [], ticks: [], hint: false,
+        isRound: false, isFrame: false, isDashed: false, isCrosshair: false,
+        hairline: 0.2, cells: [], ticks: [], regMarks: [], hint: false, showSlug: false,
       }],
       pageCount: 1,
     };

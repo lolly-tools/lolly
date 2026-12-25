@@ -5,7 +5,7 @@ description: "Operate the Lolly Countdown tool (countdown-timer) using its decla
 
 # Countdown
 
-Tool ID: `countdown-timer`. Tool version: `1.1.0`. Engine range: `^1.356.0`.
+Tool ID: `countdown-timer`. Tool version: `1.2.0`. Engine range: `^1.356.0`.
 
 Run a live timer or make a branded countdown video for an event.
 
@@ -21,9 +21,14 @@ Required host APIs: none. Device capabilities: none.
 | --- | --- | --- |
 | timerMode | select |  |
 | eventLook | select |  |
+| motionStyle | select |  |
 | eventName | text |  |
+| subheading | text |  |
+| aspect | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
+
+Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
 
 ## Review
 

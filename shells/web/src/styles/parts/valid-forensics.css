@@ -85,26 +85,31 @@
     list-style: none;
     padding: 0;
     margin: 0.75rem 0;
-    display:grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
   }
-  .forensic-findings li {margin: 1rem 0;
-    border-bottom: 1px solid var(--ui-color-border-default);
+  .forensic-findings li {
+    margin: 0;
   }
   .forensic-findings button {
     border-radius: var(--ui-radius-control);
     display: grid;
-    gap: 0.3rem;
+    gap: 0.25rem;
     text-align: left;
     width: 100%;
-    padding: 0.75rem;
+    padding: 0.65rem 0.85rem;
     color: inherit;
-    background: transparent;
-    border: 1px solid transparent;
+    background: var(--ui-color-surface-canvas);
+    border: 1px solid var(--ui-color-border-default);
     cursor: pointer;
   }
+  .forensic-findings button:hover {
+    border-color: var(--ui-color-focus-ring);
+  }
   .forensic-findings button[aria-pressed="true"] {
-    border-color: currentColor;
+    border-color: var(--ui-color-focus-ring);
+    background: var(--ui-color-selection-surface);
   }
   .forensic-findings span {
     font-size: 0.8rem;

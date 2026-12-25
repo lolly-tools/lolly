@@ -1,4 +1,4 @@
-<div class="qs-page" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}}; --qs-on-accent:{{surfaceOnAccent}}; --qs-accent: {{surfaceAccent}}; --qs-bg: {{surfaceGround}}; --qs-ink: {{surfaceInk}}; --qs-per-col: {{default perColumn "4"}};">
+<div class="qs-page" data-content-surface data-style="{{default style "classic"}}" data-bar-style="{{default barStyle "solid"}}" data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}}; --qs-on-accent:{{surfaceOnAccent}}; --qs-accent: {{surfaceAccent}}; --qs-bg: {{surfaceGround}}; --qs-ink: {{surfaceInk}}; --qs-muted: {{surfaceMuted}}; --qs-edge: {{surfaceEdge}}; --qs-panel: {{surfacePanel}}; --qs-tint: {{surfaceTint}}; --qs-per-col: {{default perColumn "4"}};">
   <div class="qs-sheet" data-content-fit>
     <header class="qs-head" data-reveal>
       <div class="qs-titles">
@@ -21,8 +21,9 @@
       {{#each rows}}
       <div class="qs-row {{level}}" data-reveal>
         <span class="qs-initial" aria-hidden="true">{{initial}}</span>
+        <span class="qs-index" aria-hidden="true">{{index}}</span>
         <div class="qs-main">
-          <div class="qs-line"><span class="qs-name">{{name}}</span><span class="qs-score">{{scoreText}}</span></div>
+          <div class="qs-line"><span class="qs-name">{{name}}</span><span class="qs-score-group"><span class="qs-verdict">{{verdict}}</span><span class="qs-score">{{scoreText}}</span></span></div>
           <span class="qs-bar"><span data-meter style="width: {{width}}"></span></span>
           {{#if evidence}}<div class="qs-evidence">{{markdown evidence}}</div>{{/if}}
         </div>
@@ -33,4 +34,4 @@
   {{#unless (eq motion "none")}}<button type="button" data-content-play data-export-hide>Play motion</button>{{/unless}}
   <p data-content-fit-warning data-export-hide hidden role="status">This content needs more room. Choose a larger size, fewer columns or shorter text.</p>
   <canvas data-content-clock width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"></canvas>
-</div>{{#if surfaceAccentText}}<style>.qs-kicker, .qs-overall-value, .is-unknown .qs-initial { color: var(--content-accent-text, var(--qs-accent)); }</style>{{/if}}
+</div>{{#if surfaceAccentText}}<style>.qs-page:not([data-style="signal"]):not([data-style="minimal"]) .qs-kicker, .qs-page:not([data-style="signal"]):not([data-style="minimal"]) .qs-overall-value, .is-unknown .qs-initial, .qs-page[data-style="editorial"] .qs-index { color: var(--content-accent-text, var(--qs-accent)); } .qs-page[data-style="signal"] .qs-head .qs-kicker, .qs-page[data-style="signal"] .qs-head .qs-overall-value { color: var(--qs-on-accent); }</style>{{/if}}

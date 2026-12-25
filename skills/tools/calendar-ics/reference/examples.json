@@ -1,0 +1,67 @@
+[
+  {
+    "label": "Executive roundtable",
+    "values": {
+      "style": "editorial",
+      "ground": "surface",
+      "eventName": "Q4 Executive Roundtable",
+      "meetingTime": "2026-10-15T10:00",
+      "meetingEndTime": "2026-10-15T12:00",
+      "city": "Boardroom 4B, Zurich",
+      "description": "Quarterly priorities, capital plan, and leadership Q&A.",
+      "reminder": "30"
+    }
+  },
+  {
+    "label": "Spa & wellness workshop",
+    "values": {
+      "style": "sanctuary",
+      "ground": "tint",
+      "eventName": "Morning Breathwork & Stillness",
+      "meetingTime": "2026-11-07T08:30",
+      "meetingEndTime": "2026-11-07T10:00",
+      "city": "Garden Pavilion",
+      "description": "Guided breathwork, herbal tea, and quiet reflection.",
+      "reminder": "60"
+    }
+  },
+  {
+    "label": "Summit keynote",
+    "values": {
+      "style": "bold",
+      "ground": "lead",
+      "eventName": "Opening Keynote: Designing Calm Systems",
+      "meetingTime": "2026-10-22T09:00",
+      "meetingEndTime": "2026-10-22T10:15",
+      "city": "Main Auditorium, Berlin",
+      "url": "https://example.com/summit-keynote",
+      "reminder": "15"
+    }
+  },
+  {
+    "label": "Team offsite",
+    "values": {
+      "style": "ticket",
+      "ground": "ink",
+      "eventName": "Autumn Product Offsite",
+      "meetingTime": "2026-11-11T09:00",
+      "meetingEndTime": "2026-11-13T17:00",
+      "allDay": true,
+      "city": "Harbour House, Lisbon",
+      "description": "Three days of roadmap planning, studio critiques, and coastal walks."
+    }
+  },
+  {
+    "label": "Live webinar",
+    "values": {
+      "style": "minimal",
+      "ground": "surface",
+      "eventName": "Design Systems Live Q&A",
+      "meetingTime": "2026-12-03T16:00",
+      "meetingEndTime": "2026-12-03T17:00",
+      "url": "https://example.com/webinar",
+      "description": "Live walkthrough of token updates, followed by open questions.",
+      "reminder": "10"
+    }
+  }
+]

@@ -1,0 +1,252 @@
+[
+  {
+    "label": "Vendor evaluation",
+    "values": {
+      "style": "executive",
+      "barStyle": "segmented",
+      "scale": "5",
+      "ground": "surface",
+      "heading": "Observability vendor evaluation",
+      "subheading": "RFP shortlist comparison",
+      "criteria": {
+        "columns": [
+          "Criterion",
+          "Score",
+          "Evidence"
+        ],
+        "rows": [
+          [
+            "OpenTelemetry native",
+            "4.5",
+            "Zero proprietary agents across Kubernetes and bare metal."
+          ],
+          [
+            "Query latency",
+            "4",
+            "Sub-second traces at 95th percentile during load test."
+          ],
+          [
+            "Cost predictability",
+            "3.5",
+            "Flat ingest tier; retention above 90 days costs extra."
+          ],
+          [
+            "Role-based access",
+            "4",
+            "SSO and team-scoped dashboards built in."
+          ],
+          [
+            "Self-hosting option",
+            "5",
+            "Runs cleanly in our air-gapped EU region."
+          ],
+          [
+            "Migration effort",
+            "3",
+            "Dashboards import cleanly; alerts need rewriting."
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Deal qualification",
+    "values": {
+      "style": "classic",
+      "barStyle": "solid",
+      "scale": "1",
+      "ground": "tint",
+      "heading": "Deal qualification",
+      "subheading": "Example Council, platform renewal",
+      "criteria": {
+        "columns": [
+          "Criterion",
+          "Score",
+          "Evidence"
+        ],
+        "rows": [
+          [
+            "Metrics",
+            "0.8",
+            "Cut hosting cost by a third within a year."
+          ],
+          [
+            "Economic buyer",
+            "0.6",
+            "The finance director signs; met once."
+          ],
+          [
+            "Decision criteria",
+            "0.7",
+            "Open source, local support, a two-site setup."
+          ],
+          [
+            "Decision process",
+            "0.5",
+            "A pilot first, then the board in March."
+          ],
+          [
+            "Paper process",
+            "",
+            "Not discussed yet."
+          ],
+          [
+            "Identify pain",
+            "0.9",
+            "Licence costs rose sharply this year."
+          ],
+          [
+            "Champion",
+            "0.7",
+            "The infrastructure lead asked for the pilot."
+          ],
+          [
+            "Competition",
+            "0.4",
+            "The incumbent offered a discount."
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Launch readiness",
+    "values": {
+      "style": "signal",
+      "barStyle": "pill",
+      "scale": "100",
+      "ground": "lead",
+      "heading": "Release 3.0 readiness",
+      "subheading": "Go / no-go review",
+      "criteria": {
+        "columns": [
+          "Criterion",
+          "Score",
+          "Evidence"
+        ],
+        "rows": [
+          [
+            "Automated tests",
+            "96%",
+            "All 1,420 unit and integration checks green."
+          ],
+          [
+            "Performance budget",
+            "88%",
+            "Bundle size down 14%; cold start under 400ms."
+          ],
+          [
+            "Security review",
+            "72%",
+            "One medium dependency advisory awaiting patch."
+          ],
+          [
+            "Documentation",
+            "84%",
+            "Migration guide and API notes published in draft."
+          ],
+          [
+            "Rollback plan",
+            "35%",
+            "Schema downgrade script still untested on prod copy."
+          ],
+          [
+            "Support training",
+            "",
+            "Walkthrough scheduled for Tuesday."
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Accessibility audit",
+    "values": {
+      "style": "editorial",
+      "barStyle": "solid",
+      "scale": "10",
+      "ground": "surface",
+      "heading": "WCAG 2.2 AA audit",
+      "subheading": "Customer portal review",
+      "criteria": {
+        "columns": [
+          "Criterion",
+          "Score",
+          "Evidence"
+        ],
+        "rows": [
+          [
+            "Keyboard navigation",
+            "9",
+            "Full tab order and visible focus rings on main flows."
+          ],
+          [
+            "Colour contrast",
+            "8.5",
+            "Body text meets 4.5:1; one badge border too faint."
+          ],
+          [
+            "Screen readers",
+            "7",
+            "Landmarks present; chart tables lack captions."
+          ],
+          [
+            "Zoom and reflow",
+            "9",
+            "Clean single-column layout down to 320px width."
+          ],
+          [
+            "Reduced motion",
+            "10",
+            "All non-essential transitions pause cleanly."
+          ],
+          [
+            "Form error hints",
+            "6",
+            "Inline messages appear; ARIA live region missing."
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Team health pulse",
+    "values": {
+      "style": "sanctuary",
+      "barStyle": "outline",
+      "scale": "5",
+      "ground": "tint",
+      "heading": "Platform team pulse",
+      "subheading": "Quarter 4 check-in",
+      "criteria": {
+        "columns": [
+          "Criterion",
+          "Score",
+          "Evidence"
+        ],
+        "rows": [
+          [
+            "Clarity of goals",
+            "4.2",
+            "Roadmap priorities agreed across engineering and product."
+          ],
+          [
+            "Delivery pace",
+            "3.8",
+            "Steady weekly releases; fewer late-night deploys."
+          ],
+          [
+            "Code quality",
+            "4.4",
+            "Review turnaround under four hours on average."
+          ],
+          [
+            "Sustainable load",
+            "3.1",
+            "On-call volume rose during the billing migration."
+          ]
+        ]
+      }
+    }
+  }
+]

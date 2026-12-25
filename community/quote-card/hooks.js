@@ -89,6 +89,7 @@ async function resolveBrandLogoSize(choice, shortSide, unit) {
 // === /lolly:shared brand-logo-size ===
 
 const GROUNDS = { lead: 1, ink: 1, paper: 1 };
+const STYLES = { classic: 1, sanctuary: 1, swiss: 1, editorial: 1, contrast: 1, tinted: 1 };
 const MOTIONS = { none: 1, word: 1, line: 1, sweep: 1, draw: 1 };
 // How far a layout may grow its type to fill the frame. The two original layouts
 // never grow; they only shrink when a long quote would not fit.
@@ -373,6 +374,71 @@ function readable(candidates, ground, min) {
   return best;
 }
 
+function mixHex(a, b, t) {
+  const k = Math.max(0, Math.min(1, t));
+  const out = [];
+  for (let i = 1; i <= 5; i += 2) {
+    const c1 = parseInt(a.slice(i, i + 2), 16);
+    const c2 = parseInt(b.slice(i, i + 2), 16);
+    out.push(Math.round(c1 + (c2 - c1) * k).toString(16).padStart(2, '0'));
+  }
+  return '#' + out.join('');
+}
+
+// Compute the active background for a ground + style pair from design-system tokens.
+function styleGroundColor(style, ground, t) {
+  const base = ground === 'lead' ? t.lead : ground === 'ink' ? t.text : t.surface;
+  if (!base) return '';
+  if (style === 'sanctuary') {
+    if (ground === 'paper') return mixHex(t.surface, t.muted || t.lead, 0.06);
+    if (ground === 'ink') return mixHex(t.text, t.surface, 0.06);
+    return mixHex(t.lead, t.text, 0.14);
+  }
+  if (style === 'tinted') {
+    if (ground === 'paper') return mixHex(t.surface, t.lead, 0.11);
+    if (ground === 'ink') return mixHex(t.text, t.lead, 0.22);
+    return mixHex(t.lead, t.surface, 0.18);
+  }
+  return base;
+}
+
+// Aesthetic palette tokens for non-classic styles, keeping text at >= 4.5:1 contrast.
+function stylePaletteVars(style, ground, t) {
+  if (!t.surface || !t.text || !t.lead) return { css: '', bg: '' };
+  const onLead = t.onLead || readable([t.surface, t.text, '#111111', '#ffffff'], t.lead, 4.5);
+  const g = styleGroundColor(style, ground, t);
+  const fallbackInks = ground === 'paper'
+    ? [t.text, onLead, t.surface, '#111111', '#ffffff']
+    : [onLead, t.surface, t.text, '#ffffff', '#111111'];
+  const ink = readable(fallbackInks, g, 4.5);
+  const deco = readable(ground === 'lead' ? [t.partner, onLead, ink] : [t.lead, t.partner, ink], g, 3);
+  const rule = style === 'contrast'
+    ? ink
+    : readable(ground === 'lead' ? [onLead, t.partner, ink] : [t.edge || t.muted, t.lead, ink], g, style === 'swiss' ? 2.4 : 1.7);
+  const band = style === 'tinted'
+    ? mixHex(g, deco, 0.18)
+    : style === 'sanctuary'
+      ? mixHex(g, deco, 0.14)
+      : readable(ground === 'lead' ? [t.partner, onLead] : [t.lead, t.partner, ink], g, 1.6);
+  const em = readable(ground === 'lead' ? [onLead, ink] : [t.lead, t.partner, ink], g, 4.5);
+  const hlBg = ground === 'lead' ? onLead : readable([t.lead, t.partner, ink], g, 2.2);
+  const hlInk = readable([onLead, t.lead, t.surface, t.text, '#111111', '#ffffff'], hlBg, 4.5);
+  const accent = style === 'sanctuary' || style === 'editorial' ? deco : ink;
+  const css = [
+    '--qc-ground:' + g,
+    '--qc-ink:' + ink,
+    '--qc-accent:' + accent,
+    '--qc-deco:' + deco,
+    '--qc-rule:' + rule,
+    '--qc-band:' + band,
+    '--qc-em:' + em,
+    '--qc-hl-bg:' + hlBg,
+    '--qc-hl-ink:' + hlInk,
+    '--qc-frame:' + (style === 'contrast' ? ink : rule),
+  ].join(';');
+  return { css: css, bg: g };
+}
+
 // The colours a new layout reads. Empty when the design system could not be read,
 // and the stylesheet's own var() fallbacks draw the card instead.
 function paletteVars(ground, t, emphasisOnly) {
@@ -415,6 +481,8 @@ async function compute(model, canvasSize) {
   const phrase = clean(v.phrase);
   const layout = String(v.layout || 'beside');
   const ground = own(GROUNDS, v.ground) ? v.ground : 'lead';
+  const style = own(STYLES, v.style) ? v.style : 'classic';
+  const isStyled = style !== 'classic';
   const motion = own(MOTIONS, v.motion) ? v.motion : 'none';
   const plain = v.ornament === 'plain';
   const isNew = own(GROW, layout);
@@ -423,11 +491,13 @@ async function compute(model, canvasSize) {
   const built = quoteMarkup(quote, phrase, { split: wantsSplit, marker: marker });
   const src = sourceLines(v);
   const moving = motion !== 'none';
-  const theme = (isNew || moving || phrase || v.brandLogo) ? await readTheme() : null;
+  const theme = (isNew || moving || phrase || v.brandLogo || isStyled) ? await readTheme() : null;
   let logo = null;
   let logoStyle = '';
   if (v.brandLogo && theme) {
-    const bg = ground === 'lead' ? theme.lead : ground === 'ink' ? theme.text : theme.surface;
+    const bg = isStyled
+      ? styleGroundColor(style, ground, theme)
+      : (ground === 'lead' ? theme.lead : ground === 'ink' ? theme.text : theme.surface);
     if (bg) logo = await resolveBrandLogo(luminance(bg) < 0.179, ground === 'lead');
     if (logo) {
       const shortSide = canvasSize && canvasSize.width > 0 && canvasSize.height > 0
@@ -440,6 +510,7 @@ async function compute(model, canvasSize) {
   brandLogoWarning(v.brandLogo && !logo);
 
   const classes = [
+    isStyled ? 'qc-style-' + style : '',
     isNew && RTL_RE.test(quote) ? 'qc-rtl' : '',
     findPhrase(quote, phrase) && !marker ? 'qc-emphasis' : '',
     plain ? 'qc-plain' : '',
@@ -450,7 +521,10 @@ async function compute(model, canvasSize) {
   const blockMs = theme?.blockMs || BLOCK_MS;
   const stagger = built.units ? Math.min(STAGGER_MS, Math.floor(MAX_DEAL_MS / built.units)) : 0;
   const styleParts = [];
-  if ((isNew || phrase) && theme) {
+  if (isStyled && theme) {
+    const sv = stylePaletteVars(style, ground, theme);
+    if (sv.css) styleParts.push(sv.css);
+  } else if ((isNew || phrase) && theme) {
     const pv = paletteVars(ground, theme, !isNew);
     if (pv) styleParts.push(pv);
   }

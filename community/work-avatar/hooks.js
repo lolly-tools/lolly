@@ -126,8 +126,11 @@ var RINGS = {
   arc: { start: 315, sweep: 270 },
   half: { start: 270, sweep: 180 },
   full: { start: 0, sweep: 360 },
+  double: { start: 0, sweep: 360 },
+  dashed: { start: 0, sweep: 360 },
+  pill: { start: 250, sweep: 140 },
 };
-var STYLES = ['arc', 'half', 'full', 'none'];
+var STYLES = ['arc', 'half', 'full', 'double', 'dashed', 'pill', 'none'];
 var TREATMENTS = ['none', 'mono', 'duotone', 'tint', 'warm', 'cool', 'pop', 'matte'];
 var WEIGHTS = ['400', '500', '600', '700', '800'];
 var SIDES = ['inside', 'outside'];
@@ -229,6 +232,71 @@ function ringSectors(h, g, p) {
     out.push('<path d="' + sectorPath(g.R, g.Ri, b0, b1) + '" fill="' + esc(col) + '"/>');
   }
   return out.join('');
+}
+
+// One full 360-degree hollow ring with opposite winding directions (outer CW,
+// inner CCW) so every renderer draws the hole cleanly under either fill rule.
+function fullRingPath(Ro, Ri) {
+  return 'M' + f2(CX) + ' ' + f2(CY - Ro)
+    + 'A' + f2(Ro) + ' ' + f2(Ro) + ' 0 1 1 ' + f2(CX) + ' ' + f2(CY + Ro)
+    + 'A' + f2(Ro) + ' ' + f2(Ro) + ' 0 1 1 ' + f2(CX) + ' ' + f2(CY - Ro) + 'Z'
+    + 'M' + f2(CX) + ' ' + f2(CY - Ri)
+    + 'A' + f2(Ri) + ' ' + f2(Ri) + ' 0 1 0 ' + f2(CX) + ' ' + f2(CY + Ri)
+    + 'A' + f2(Ri) + ' ' + f2(Ri) + ' 0 1 0 ' + f2(CX) + ' ' + f2(CY - Ri) + 'Z';
+}
+
+// Double ring: refined concentric outer and inner hairlines framing a main band.
+function doubleRingMarkup(h, g, p) {
+  var thick = g.R - g.Ri;
+  var hairW = thick * 0.055;
+  var hairGap = thick * 0.065;
+  var inset = hairW + hairGap;
+  var bandG = { start: g.start, sweep: g.sweep, R: g.R - inset, Ri: g.Ri + inset, full: true };
+  return '<g class="wa-ring-double">'
+    + '<path class="wa-ring-hairline" d="' + fullRingPath(g.R, g.R - hairW) + '" fill="' + esc(p.c1) + '"/>'
+    + ringSectors(h, bandG, p)
+    + '<path class="wa-ring-hairline" d="' + fullRingPath(g.Ri + hairW, g.Ri) + '" fill="' + esc(p.c1) + '"/>'
+    + '</g>';
+}
+
+// Dashed ring: tactile outer ring of 24 campaign segments over a solid inner
+// band so ring text always stays legible at thumbnail size.
+function dashedRingMarkup(h, g, p) {
+  var thick = g.R - g.Ri;
+  var segW = thick * 0.18;
+  var segGap = thick * 0.06;
+  var segCount = 24;
+  var pitch = 360 / segCount;
+  var dashDeg = pitch * (10 / 15);
+  var out = [];
+  for (var i = 0; i < segCount; i++) {
+    var tm = (i + 0.5) / segCount;
+    var b0 = g.start - i * pitch;
+    var b1 = b0 - dashDeg;
+    var col = p.gradient ? mixColor(h, p.c1, p.c2, middleWeight(tm, p.spread)) : p.c1;
+    out.push('<path class="wa-ring-dash" d="' + sectorPath(g.R, g.R - segW, b0, b1) + '" fill="' + esc(col) + '"/>');
+  }
+  var bandG = { start: g.start, sweep: g.sweep, R: g.R - segW - segGap, Ri: g.Ri, full: true };
+  return {
+    markup: '<g class="wa-ring-dashed">' + out.join('') + ringSectors(h, bandG, p) + '</g>',
+    textR: bandG.R,
+    textRi: bandG.Ri,
+  };
+}
+
+// Pill badge arc: rounded end caps tangent to both arc tips. Because middleWeight
+// returns 0 at both ends of an open gradient ring, c1 matches both sector tips.
+function pillRingMarkup(h, g, p) {
+  var capR = (g.R - g.Ri) / 2;
+  var rMid = (g.R + g.Ri) / 2;
+  var aStart = xy(rMid, g.start);
+  var aEnd = xy(rMid, g.start - g.sweep);
+  var fill = esc(p.c1);
+  return '<g class="wa-ring-pill">'
+    + '<circle class="wa-ring-cap" cx="' + f2(aStart[0]) + '" cy="' + f2(aStart[1]) + '" r="' + f2(capR) + '" fill="' + fill + '"/>'
+    + '<circle class="wa-ring-cap" cx="' + f2(aEnd[0]) + '" cy="' + f2(aEnd[1]) + '" r="' + f2(capR) + '" fill="' + fill + '"/>'
+    + ringSectors(h, g, p)
+    + '</g>';
 }
 
 // How much of the middle colour a point at fraction t along the arc gets: a
@@ -544,13 +612,29 @@ async function compute(h, a) {
     var spec = RINGS[style];
     var g = { start: spec.start + clamp(num(a.ringRotate, 0), -180, 180), sweep: spec.sweep, R: R, Ri: Ri, full: spec.sweep >= 360 };
     var fade = clamp(num(a.ringFade, 12), 0, 40) / 100;
-    var body = ringSectors(h, g, {
+    var ringPaint = {
       c1: safeColor(a.ringColor, FB_RING),
       c2: safeColor(a.ringColor2, FB_RING2),
       gradient: bool(a.ringGradient, true),
       spread: clamp(num(a.ringSpread, 55), 0, 90) / 100,
-    });
-    var mask = fadeMask(g, fade, [g.start, g.sweep, f2(R), f2(Ri), f3(fade)].join('|'));
+    };
+    var body;
+    var textR = R;
+    var textRi = Ri;
+    var mask = { defs: '', attr: '' };
+    if (style === 'double') {
+      body = doubleRingMarkup(h, g, ringPaint);
+    } else if (style === 'dashed') {
+      var dashed = dashedRingMarkup(h, g, ringPaint);
+      body = dashed.markup;
+      textR = dashed.textR;
+      textRi = dashed.textRi;
+    } else if (style === 'pill') {
+      body = pillRingMarkup(h, g, ringPaint);
+    } else {
+      body = ringSectors(h, g, ringPaint);
+      mask = fadeMask(g, fade, [g.start, g.sweep, f2(R), f2(Ri), f3(fade)].join('|'));
+    }
 
     var text = typeof a.text === 'string' ? a.text.trim().slice(0, 60) : '';
     if (bool(a.uppercase, true)) text = text.toUpperCase();
@@ -571,7 +655,7 @@ async function compute(h, a) {
       // the middle of the run lands at the top).
       var dir = side === 'outside' ? 1 : -1;
       var start = dir < 0 ? g.start : (g.full ? g.start + 180 : g.start - g.sweep);
-      var rMid = (R + Ri) / 2;
+      var rMid = (textR + textRi) / 2;
       var baseline = function (capH) { return side === 'outside' ? rMid - capH / 2 : rMid + capH / 2; };
 
       var family = await familyFor(h, fontKind);

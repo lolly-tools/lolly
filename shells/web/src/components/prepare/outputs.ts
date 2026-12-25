@@ -5,6 +5,7 @@
  * The report that describes the run lives in the inspection panel (inspector.ts).
  */
 import type { HostV1, PreparationSource, PreparationResult } from '@lolly-tools/core/host-v1';
+import { storeZip } from '@lolly/engine';
 import type { FileResultLibraryHost } from '../../lib/file-result-library.ts';
 import { attachDeliveryResult, releaseDeliveryFor } from '../../lib/download-recovery.ts';
 import { deliverFile } from '../../lib/deliver-file.ts';
@@ -34,9 +35,29 @@ export function renderPreparationOutputs(root: HTMLElement, result: PreparationR
   const summary = changed
     ? `${result.report.replaced} ${result.report.replaced === 1 ? t('occurrence changed or removed across') : t('occurrences changed or removed across')} ${changed} ${changed === 1 ? t('copy') : t('copies')}.`
     : t('The copies match your originals. Review retained findings and coverage notes before sharing.');
-  root.innerHTML = `<header class="prep-card-head"><h2 class="prep-card-title">${t('Prepared copies')}</h2><p class="prep-card-sub">${htmlEscape(summary)} ${t('Copies stay in this view until you leave.')}</p></header>
+  root.innerHTML = `<header class="prep-card-head"><h2 class="prep-card-title">${t('Prepared copies')}</h2><p class="prep-card-sub">${htmlEscape(summary)} ${t('Copies stay in this view until you leave.')}</p>${result.outputs.length > 1 ? `<button type="button" class="btn btn--primary btn--sm" data-download-all>${icon('download')}${t('Download all (ZIP)')}</button>` : ''}</header>
     ${result.report.stages?.some(s => s.status === 'failed') ? `<p class="prep-alert" role="alert">${t('Some changes could not be made. The affected files were kept for review; the other copies are ready.')}</p>` : ''}
     <div class="prep-outputs"></div>`;
+  root.querySelector<HTMLButtonElement>('[data-download-all]')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    button.disabled = true;
+    try {
+      const used = new Set<string>();
+      const entries = result.outputs.map((output) => {
+        let name = output.name;
+        const dot = name.lastIndexOf('.');
+        const stem = dot > 0 ? name.slice(0, dot) : name;
+        const ext = dot > 0 ? name.slice(dot) : '';
+        for (let n = 2; used.has(name.toLowerCase()); n++) name = `${stem}-${n}${ext}`;
+        used.add(name.toLowerCase());
+        return { name, bytes: output.bytes };
+      });
+      const zip = new File([storeZip(entries) as BlobPart], 'prepared-copies.zip', { type: 'application/zip' });
+      await deliverFile(host, zip, zip.name);
+    } finally {
+      button.disabled = false;
+    }
+  });
   const list = root.querySelector<HTMLElement>('.prep-outputs')!;
   for (const [i, output] of result.outputs.entries()) {
     const section = document.createElement('article'); section.className = 'prep-output';

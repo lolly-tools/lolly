@@ -18,7 +18,22 @@ export function mountWriterLayout(ctx: TextContext): WriterLayout {
   const grip = document.createElement('div');
   grip.className = 'write-splitter resize-grip';
   pane.before(grip);
-  let fraction = 0.5;
+  const PREFS_KEY = 'lolly-write-layout';
+  const loadPrefs = (): { measure?: string; columns?: string; lineFocus?: boolean; fraction?: number } => {
+    try { return JSON.parse(globalThis.localStorage?.getItem(PREFS_KEY) || '{}') ?? {}; } catch { return {}; }
+  };
+  const savePrefs = (): void => {
+    try {
+      globalThis.localStorage?.setItem(PREFS_KEY, JSON.stringify({ measure: measure.value, columns: columns.value, lineFocus: focus.checked, fraction }));
+    } catch { /* Private browsing keeps prefs for this session only. */ }
+  };
+  const saved = loadPrefs();
+  if (typeof saved.measure === 'string' && [...measure.options].some((o) => o.value === saved.measure)) measure.value = saved.measure;
+  if (typeof saved.columns === 'string') columns.value = saved.columns;
+  if (typeof saved.lineFocus === 'boolean') focus.checked = saved.lineFocus;
+  let fraction = typeof saved.fraction === 'number' && saved.fraction >= 0.25 && saved.fraction <= 0.75 ? saved.fraction : 0.5;
+  area.style.setProperty('--write-source-share', String(fraction));
+  area.style.setProperty('--write-preview-share', String(1 - fraction));
   const available = (): number => Math.max(0, area.clientWidth - grip.offsetWidth);
   const splitter = mountSplitter({
     grip, controls: pane, panel: 'end', label: 'Resize writing panes',
@@ -29,6 +44,7 @@ export function mountWriterLayout(ctx: TextContext): WriterLayout {
       if (available() > 0) fraction = 1 - px / available();
       area.style.setProperty('--write-source-share', String(fraction));
       area.style.setProperty('--write-preview-share', String(1 - fraction));
+      savePrefs();
       return available() * (1 - fraction);
     },
   });
@@ -84,11 +100,12 @@ export function mountWriterLayout(ctx: TextContext): WriterLayout {
     const wrap = value !== 'nowrap';
     root.querySelector<HTMLInputElement>('[data-wrap]')!.checked = wrap;
     editor.wrap(wrap);
+    savePrefs();
     refresh();
   };
   measure.addEventListener('change', setMeasure, { signal: abort.signal });
   columns.addEventListener('change', setMeasure, { signal: abort.signal });
-  focus.addEventListener('change', refresh, { signal: abort.signal });
+  focus.addEventListener('change', () => { savePrefs(); refresh(); }, { signal: abort.signal });
   for (const event of ['input', 'select', 'keyup', 'pointerup', 'scroll']) editor.input.addEventListener(event, refresh, { signal: abort.signal });
   const resize = new ResizeObserver(() => { splitter.sync(); refresh(); });
   resize.observe(canvas);
@@ -97,7 +114,14 @@ export function mountWriterLayout(ctx: TextContext): WriterLayout {
   const bar = document.createElement('header');
   bar.className = 'write-fullscreen-bar';
   bar.hidden = true;
-  bar.innerHTML = '<span class="text-muted">Write <span aria-hidden="true">·</span> Esc to leave fullscreen</span><button type="button" class="btn btn--ghost" data-write-exit>Exit fullscreen</button>';
+  bar.innerHTML = '<span class="text-muted">Write <span aria-hidden="true">·</span> <span data-write-fs-stats>0 words</span> <span aria-hidden="true">·</span> Esc to exit</span><button type="button" class="btn btn--ghost" data-write-exit>Exit fullscreen</button>';
+  const fsStats = bar.querySelector<HTMLElement>('[data-write-fs-stats]')!;
+  const updateFsStats = (): void => {
+    const words = editor.input.value.trim() ? editor.input.value.trim().split(/\s+/).length : 0;
+    const mins = Math.max(1, Math.ceil(words / 200));
+    fsStats.textContent = words === 1 ? '1 word' : words > 0 ? `${words} words · ${mins} min` : '0 words';
+  };
+  editor.input.addEventListener('input', updateFsStats, { signal: abort.signal });
   root.prepend(bar);
   const fullButton = root.querySelector<HTMLButtonElement>('[data-write-fullscreen]')!;
   const placeholder = document.createComment('Write workspace position');
@@ -121,6 +145,7 @@ export function mountWriterLayout(ctx: TextContext): WriterLayout {
     root.before(placeholder);
     document.body.append(root);
     root.classList.add('write-distraction');
+    updateFsStats();
     bar.hidden = false;
     fullButton.setAttribute('aria-pressed', 'true');
     // Keep the writing view available when the browser declines native fullscreen.

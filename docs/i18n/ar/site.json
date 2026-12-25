@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "هذه تقديرات. أدخل أسعارك وتحقق من كل نتيجة.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "احتفظ بالصورة والخلفية الصوتية. راجع الترجمة والتعليق والتوقيت بالرجوع إلى الدرس المعتمد.",
   "One draft per file or one per story and language, shared across formats.": "مسودة لكل ملف أو مسودة لكل قصة ولغة مشتركة بين الصيغ.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "خطط لكل النسخ. تُنشأ الملفات المطلوبة فقط. لا تضع بيانات خاصة في الروابط."
+  "Only requested files are rendered.": "تُنشأ الملفات المطلوبة فقط.",
+  "Keep private data out of URLs.": "لا تضع بيانات خاصة في الروابط.",
+  "Type and clipping": "الخطوط والقص",
+  "ICC profile and bleed": "ملف ICC وهوامش النزف",
+  "Frame timing and sync": "توقيت الإطارات والتزامن",
+  "Clicks and clipping": "الطقطقة وقص الصوت",
+  "Fonts and overflow": "الخطوط وتجاوز حدود النص"
 }

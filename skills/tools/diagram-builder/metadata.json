@@ -1,7 +1,7 @@
 {
   "version": 1,
   "toolId": "diagram-builder",
-  "toolVersion": "1.10.0",
+  "toolVersion": "1.11.0",
   "toolVersionRange": "^1.8.1",
   "skillRevision": "1.1.0",
   "origin": "authored",
@@ -20,8 +20,8 @@
       "bytes": 55364
     },
     "reference/examples.json": {
-      "sha256": "e07c3cc5419f8118db1d0c3b48fe62450718195d6f23b3b6f8ca571a342b5c88",
-      "bytes": 2793
+      "sha256": "9a14670007479d14581b504d927e1186cb9ca952a4b5cd74ef5408b7f0c93a7d",
+      "bytes": 3822
     },
     "skill/workflow.md": {
       "sha256": "794c8535f16448138a0137863903183de8a71f836a2eb79180f33f8ada9d7f32",

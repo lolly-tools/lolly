@@ -58,7 +58,6 @@ have no upstream.
 | Detent physics | `shells/web/src/lib/detent-physics.ts` | the file header; `security/vendor-artifacts.json` | by hand, keeping the local changes listed in the header |
 | Penpot layout sidebar | `shells/web/src/views/design-layout-section.penpot/` | `upstream.json` and `PROVENANCE.md` | by hand, as `PROVENANCE.md` describes |
 | Penpot canvas interactions | `shells/web/src/views/design-canvas-ux.penpot/` | `upstream.json` and `PROVENANCE.md` | by hand, as `PROVENANCE.md` describes |
-| glib, patched for the Tauri shells | `vendor/glib/` | `vendor/glib/PATCHES.md`; `sourceTrees` in `security/vendor-artifacts.json` | by hand; remove the override when the shells' GTK crates accept a corrected glib release, as `PATCHES.md` says |
 | application release classifier, from lolly-work | `vendor/application-release-classifier/` | `scripts/data/application-release-classifier-source.json` | copy the files again and update the commit and blob hashes |
 | Flathub shared-modules | `shells/tauri-desktop/flatpak/shared-modules/` | its notice | by hand |
 
@@ -96,7 +95,8 @@ have no upstream.
 | C2PA trust anchors | `engine/src/c2pa-trust.ts` | the file header | paste the PEM blocks from the published lists |
 | Timezone boundaries, places and cities | `community/timezone/data/` | `community/timezone/THIRD_PARTY.md` and `data/sources.json` | `node scripts/vendor-timezone-data.ts` |
 | world-atlas countries | `community/meeting-planner/lib/`, `community/timezone/data/` | its notice | by hand, or with the timezone data |
-| OpenStreetMap street clips | `community/street-map/lib/roads/` (each clip gzipped) | its notice | `node scripts/build-street-clips.ts`, which queries the Overpass API |
+| OpenStreetMap street clips | `community/street-map/lib/starters/` (packed and gzipped) | its notice | `node scripts/build-street-clips.ts --starters`, which queries the Overpass API |
+| Street Map city list | `community/street-map/lib/places.txt.gz` | its notice | `node scripts/build-street-clips.ts`, from the timezone data |
 
 On-device model weights are not in the repository. Their pins are in
 `packages/node-shell/src/ml/model-pins.ts` and the `scripts/fetch-*-models.ts`

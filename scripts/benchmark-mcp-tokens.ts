@@ -16,7 +16,7 @@
  * Optional exact BPE mode (matches scripts/count-card-tokens.mjs):
  *   dir=$(mktemp -d)
  *   npm install --prefix "$dir" --ignore-scripts gpt-tokenizer@4.1.2
- *   NODE_PATH="$dir/node_modules" node scripts/benchmark-mcp-tokens.ts --tokenizer=o200k_base
+ *   NODE_PATH="$dir/node_modules" node scripts/benchmark-mcp-tokens.ts --tokenizer=o200k_base --stdout
  *
  * Usage:
  *   node scripts/benchmark-mcp-tokens.ts          # write benchmarks/mcp-tokens.{json,md}
@@ -54,7 +54,7 @@ interface TokenizerInfo {
 }
 
 const OPTIONAL_EXACT_CMD =
-  'dir=$(mktemp -d) && npm install --prefix "$dir" --ignore-scripts gpt-tokenizer@4.1.2 && NODE_PATH="$dir/node_modules" node scripts/benchmark-mcp-tokens.ts --tokenizer=o200k_base';
+  'dir=$(mktemp -d) && npm install --prefix "$dir" --ignore-scripts gpt-tokenizer@4.1.2 && NODE_PATH="$dir/node_modules" node scripts/benchmark-mcp-tokens.ts --tokenizer=o200k_base --stdout';
 
 /**
  * Deterministic offline token estimator (`lolly-regex-v1`).
@@ -529,6 +529,13 @@ async function run() {
   };
 
   const jsonOut = JSON.stringify(data, null, 2) + '\n';
+  // Let readers reproduce exact counts without replacing the calculator's
+  // dependency-free estimate files in their checkout.
+  if (args.includes('--stdout')) {
+    if (checkOnly) throw new Error('Choose either --stdout or --check.');
+    process.stdout.write(jsonOut);
+    return;
+  }
   const mdOut = renderMarkdown(data);
 
   if (checkOnly) {

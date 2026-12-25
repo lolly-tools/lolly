@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "یہ تخمینے ہیں۔ اپنی شرحیں درج کریں اور ہر نتیجہ جانچیں۔",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "تصویر اور پس منظر کی آواز برقرار رکھیں۔ ترجمہ، آواز اور وقت کو منظور شدہ سبق سے ملائیں۔",
   "One draft per file or one per story and language, shared across formats.": "فی فائل ایک مسودہ یا ہر کہانی اور زبان کے لیے تمام فارمیٹس میں مشترکہ مسودہ۔",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "تمام نسخوں کی منصوبہ بندی کریں۔ صرف مطلوبہ فائلیں بنتی ہیں۔ پتوں میں نجی معلومات نہ ڈالیں۔"
+  "Only requested files are rendered.": "صرف مطلوبہ فائلیں بنتی ہیں۔",
+  "Keep private data out of URLs.": "پتوں میں نجی معلومات نہ ڈالیں۔",
+  "Type and clipping": "حروف اور تراش",
+  "ICC profile and bleed": "ICC پروفائل اور بلیڈ",
+  "Frame timing and sync": "فریم کا وقت اور ہم آہنگی",
+  "Clicks and clipping": "کلک اور آواز کا کٹنا",
+  "Fonts and overflow": "فونٹ اور حد سے باہر متن"
 }

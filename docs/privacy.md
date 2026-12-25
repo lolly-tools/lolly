@@ -36,6 +36,7 @@ Lolly's web, desktop and mobile apps run the whole render engine on the device. 
 - <!--i:hash--> **Local usage counters** for your profile card's stats, such as how many exports and which tools: a small bounded record in `localStorage`, never read by us. They leave the device only inside your own backup file or Sync copy.
 - <!--i:folder--> **Your own work**: documents, saved sessions and their history, uploaded images and fonts, file results and earlier versions, and the Trash, which keeps deleted items for 30 days unless you empty it sooner. After 30 days an item goes the next time you open Projects, unless saved work still uses it, as it can an image or a font. These live in IndexedDB and in the browser's private file storage (OPFS) on the device, and stay there unless you choose Sync or sharing.
 - <!--i:globe--> **Meeting Planner's city lookups**, in `localStorage`, so each city is looked up once.
+- <!--i:mappin--> **Street Map's map areas**, in IndexedDB, so each area is downloaded once. The oldest are removed first when there are more than 1,500 map squares.
 - <!--i:cpu--> **Downloaded models and pinned tools**: on-device AI models you agreed to download and tools you pinned for offline use.
 - <!--i:seal--> **Your signing identity**, once you enrol: the lasting key pair that signs your Content Credentials and its certificate with your verified email address, in IndexedDB. The private key never leaves the device. Without enrolment, each export's key is made for that export and dropped; [Verified identity](#verified-identity-a-sign-in-you-start-yourself) explains both.
 - <!--i:link--> **Connected services**: the sign-ins, app passwords, keys and Sync passphrase you choose to keep, the account labels shown beside them, and the **Links you've shared** list, with each file's name and link. They are never in a backup or a Sync copy; [Files you send](#files-you-send) describes each service.
@@ -107,7 +108,8 @@ Most requests bring tools, fonts or models to your device. Send actions transmit
 :::
 
 ::: details A tool that needs live data
-- <!--i:globe--> **Meeting Planner's city lookup.** Today this is the only tool that fetches live data. It asks `geocoding-api.open-meteo.com` to turn each city name (the host city and every team member's city) into coordinates and a time zone, with no account, no key and no identifier beyond the request itself. The Host city input explains this, and each answer is saved on the device so a city is looked up once. It runs only while the tool is open. If blocked, the lookup fails and nothing else is affected.
+- <!--i:globe--> **Meeting Planner's city lookup.** It asks `geocoding-api.open-meteo.com` to turn each city name (the host city and every team member's city) into coordinates and a time zone, with no account, no key and no identifier beyond the request itself. The Host city input explains this, and each answer is saved on the device so a city is looked up once. It runs only while the tool is open. If blocked, the lookup fails and nothing else is affected.
+- <!--i:mappin--> **Street Map's map data.** Twelve cities ship with the tool, and the city search runs on your device. For any other city, for a wider view, or when you turn on buildings, parks or railways, the tool downloads the map squares in view from [OpenFreeMap](https://openfreemap.org) (`tiles.openfreemap.org`), with no account and no key. That service sees which map squares you ask for, so roughly where you are looking, and your IP address. It does not get the city name you typed, your route or anything else in the design. The City input explains this, and each square is saved on the device. Opening someone's link or design can start the same download. If blocked, the twelve cities still draw and the tool says that the rest could not be downloaded.
 :::
 
 ::: details Files you send
@@ -167,6 +169,7 @@ The web app's Content Security Policy is what stops a script from reaching any h
 | Send to and Sync with OneDrive | The file or backup you chose, your display name for the account label, and the link request when you ask for a share link | `login.microsoftonline.com`, `graph.microsoft.com`, `api.onedrive.com` |
 | Batch table connectors for Google Sheets and Airtable | The spreadsheet or base ID, range or view filter, your API key or token, and any status or link values you choose to write back | `sheets.googleapis.com`, `api.airtable.com` |
 | Meeting Planner's city lookup | Each city name | `geocoding-api.open-meteo.com` |
+| Street Map's map data | The map squares in view, with your IP address | `tiles.openfreemap.org` |
 | ICC press profiles | A request for a public profile | `registry.color.org`, `www.color.org` |
 | Internet radio | A playlist request and an audio stream | `api.somafm.com`, `*.somafm.com` |
 | Invite an agent, and the lolly.ing workspace | The invited document's state, previews and edits, and the workspace requests you make | `lolly.ing` |
@@ -283,7 +286,7 @@ The service uses authentication cookies, including `lw_session` for signed-in me
 | Whom to ask | Nobody: the records are on your device | The instance's operator, for access, export or erasure |
 
 ::: warning Local deletion is not server deletion
-Leaving an instance or clearing your browser removes local state, not the organisation's stored records or backups. Personal [Sync](/info/sync.html) and **Export my data** back up your device, not the organisation's service. The public [lolly.work](https://lolly.work) demo keeps its state in memory only and is not durable storage for your work.
+Leaving an instance or clearing your browser removes local state, not the organisation's stored records or backups. Personal [Sync](/info/sync.html) and **Export my data** back up your device, not the organisation's service. The [public demo](/info/start/what-lolly-work-does-today.html#try-the-demo) keeps its state in memory only and is not durable storage for your work.
 :::
 
 <!--i:eti-camera-->
@@ -386,7 +389,7 @@ The public certificate service keeps no issuance log. Infrastructure logs can co
 The date at the top changes whenever this document does. A change that alters what leaves your device or what is kept gets its own line here rather than a silent edit. To see what changed, ask (below) or compare against the [public source](https://github.com/lolly-tools/lolly/commits/main/docs/privacy.md).
 
 ::: details Earlier changes, 29 September to 23 October 2026
-**29 September 2026:** clarified the optional lolly.work service, its organisation-held content, authentication cookies, usage telemetry and audit records, and the separation between local deletion and server retention. These are existing optional workflows, not a new upload requirement for local editing.
+**29 September 2026:** clarified the optional Lolly Work service, its organisation-held content, authentication cookies, usage telemetry and audit records, and the separation between local deletion and server retention. These are existing optional workflows, not a new upload requirement for local editing.
 
 **11 October 2026:** replaced the retired Vercel hosting description with the UpCloud application hostname inventory, distinguished optional identity and asset providers, and described content-addressed delivery and the held MCP download mode. No third-party CDN is enabled by this change. Log retention is controlled by the administrator rather than a stated Vercel plan default.
 
@@ -404,6 +407,8 @@ The date at the top changes whenever this document does. A change that alters wh
 **10 November 2026:** added the Lolly Work release check: a Lolly Work server reads the published chart index once a day to tell its administrators about a newer release. The request carries nothing about the instance or its people, and an administrator can turn it off or point it at a mirror.
 
 **24 December 2026:** the web, desktop and mobile apps now send usage counts to a connected Lolly Work workspace whose operator has not turned them off. Before this date the apps sent none. The notice on the first screen is shown once more with the new wording, and **Settings → Workspace** shows what is counted and whether your name is included. Without a workspace, nothing changes: Lolly sends no usage reports to anyone.
+
+**26 December 2026:** added Street Map's downloads. The tool now draws any city, using map squares from OpenFreeMap (`tiles.openfreemap.org`), a new host. Each square is kept on your device after the first download.
 
 <!--i:eti-mail-->
 ## Who is responsible, and how to reach us

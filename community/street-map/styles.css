@@ -1,5 +1,5 @@
 /* Street Map - layout + chrome. Map geometry colors are set as SVG attributes
-   in the template script (so they survive SVG/PDF export without relying on CSS
+   in lib/map.js (so they survive SVG/PDF export without relying on CSS
    custom properties resolving in every shell). */
 
 .sm-root {
@@ -7,13 +7,39 @@
   height: 100%;
   position: relative;
   overflow: hidden;
-  font-family: var(--font-brand, SUSE, ui-sans-serif, sans-serif);
+  font-family: var(--font-brand, ui-sans-serif, -apple-system, sans-serif);
   --sm-bg: #f5f2ec;
+  --sm-ink: #1f1d1a;
+  color: var(--sm-ink);
+  background: var(--sm-bg);
 }
-.sm-root.sm-dark  { --sm-bg: #10131a; }
-.sm-root.sm-light { --sm-bg: #f5f2ec; }
 
-.sm-root { background: var(--sm-bg); }
+.sm-root.sm-light         { --sm-bg: #f5f2ec; --sm-ink: #1f1d1a; }
+.sm-root.sm-dark          { --sm-bg: #10131a; --sm-ink: #edf1f5; }
+.sm-root.sm-sanctuary     { --sm-bg: #f3efe6; --sm-ink: #2b241d; }
+.sm-root.sm-blueprint     { --sm-bg: #0f2438; --sm-ink: #f0f6fc; }
+.sm-root.sm-transit       { --sm-bg: #f8fafc; --sm-ink: #0f172a; }
+.sm-root.sm-poster        { --sm-bg: #f4f1ea; --sm-ink: #111827; }
+.sm-root.sm-nordic        { --sm-bg: #edf1f2; --sm-ink: #222c33; }
+.sm-root.sm-high-contrast { --sm-bg: #ffffff; --sm-ink: #000000; }
+
+.sm-root.sm-frame-matted.sm-light         { --sm-bg: #faf8f4; }
+.sm-root.sm-frame-matted.sm-dark          { --sm-bg: #0a0d12; }
+.sm-root.sm-frame-matted.sm-sanctuary     { --sm-bg: #faf8f3; }
+.sm-root.sm-frame-matted.sm-blueprint     { --sm-bg: #0b1b2b; }
+.sm-root.sm-frame-matted.sm-transit       { --sm-bg: #ffffff; }
+.sm-root.sm-frame-matted.sm-poster        { --sm-bg: #fdfcfa; }
+.sm-root.sm-frame-matted.sm-nordic        { --sm-bg: #f8fafb; }
+.sm-root.sm-frame-matted.sm-high-contrast { --sm-bg: #ffffff; }
+
+.sm-root.sm-frame-medallion.sm-light         { --sm-bg: #faf8f4; }
+.sm-root.sm-frame-medallion.sm-dark          { --sm-bg: #0a0d12; }
+.sm-root.sm-frame-medallion.sm-sanctuary     { --sm-bg: #faf8f3; }
+.sm-root.sm-frame-medallion.sm-blueprint     { --sm-bg: #0b1b2b; }
+.sm-root.sm-frame-medallion.sm-transit       { --sm-bg: #ffffff; }
+.sm-root.sm-frame-medallion.sm-poster        { --sm-bg: #fdfcfa; }
+.sm-root.sm-frame-medallion.sm-nordic        { --sm-bg: #f8fafb; }
+.sm-root.sm-frame-medallion.sm-high-contrast { --sm-bg: #ffffff; }
 
 .sm-map-wrap {
   width: 100%;
@@ -24,6 +50,8 @@
   height: 100%;
   display: block;
   cursor: grab;
+  user-select: none;
+  touch-action: none;
 }
 .sm-map-wrap svg:active { cursor: grabbing; }
 
@@ -31,7 +59,9 @@
 .sm-zoom-controls {
   position: absolute;
   right: 14px;
-  bottom: 14px;
+  bottom: 40px;
+  transform: scale(var(--sm-ui, 1));
+  transform-origin: 100% 100%;
   display: none;
   flex-direction: column;
   gap: 6px;
@@ -50,11 +80,11 @@
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
-  background: rgba(127, 127, 127, 0.18);
+  background: rgba(127, 127, 127, 0.22);
   color: inherit;
   backdrop-filter: blur(6px);
 }
-.sm-zoom-btn:hover { background: rgba(127, 127, 127, 0.32); }
+.sm-zoom-btn:hover { background: rgba(127, 127, 127, 0.36); }
 @media (hover: none) {
   .sm-zoom-controls { display: flex; }
 }
@@ -75,7 +105,7 @@
   font-size: 13px;
   line-height: 1.35;
   color: inherit;
-  background: rgba(127, 127, 127, 0.18);
+  background: rgba(127, 127, 127, 0.22);
   backdrop-filter: blur(6px);
 }
 .sm-route-warn:empty { display: none; }
@@ -91,4 +121,49 @@
   font-size: 14px;
   letter-spacing: 0.04em;
   color: rgba(127, 127, 127, 0.9);
+}
+
+/* What the map is doing, and places to pick from. Both are on-canvas help and are
+   never exported. */
+.sm-help {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  max-width: var(--sm-help-w, 420px);
+  max-height: var(--sm-help-h, none);
+  overflow-y: auto;
+  transform: scale(var(--sm-ui, 1));
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sm-status, .sm-suggest {
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #1d1b18;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22);
+}
+.sm-dark .sm-status, .sm-dark .sm-suggest, .sm-blueprint .sm-status, .sm-blueprint .sm-suggest { color: #eef1f5; background: rgba(28, 33, 43, 0.94); }
+.sm-status:empty, .sm-suggest:empty { display: none; }
+.sm-suggest p { margin: 0 0 8px; }
+.sm-suggest button, .sm-status button {
+  margin: 0 6px 6px 0;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.sm-status button { margin: 0 0 0 10px; }
+.sm-suggest button:hover, .sm-status button:hover { background: rgba(127, 127, 127, 0.18); }
+@media (any-pointer: coarse) {
+  .sm-suggest button, .sm-status button { min-height: 44px; }
 }

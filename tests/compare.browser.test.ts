@@ -85,7 +85,7 @@ test('Compare utility: real worker, keyboard, files, report privacy and mobile l
     assert.match(await page.locator('.compare-pair section').first().innerText(), /replacement/);
     await page.getByRole('textbox', { name: 'Before text', exact: true }).fill('edited again');
     assert.equal(await page.locator('.compare-change').count(), 0, 'input edits clear stale results');
-    await page.getByLabel('Comparison mode', { exact: true }).selectOption('json');
+    await page.getByRole('button', { name: 'JSON', exact: true }).click();
     await page.getByLabel('Before file', { exact: true }).setInputFiles({ name: 'before.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1,"b":2}') });
     await page.getByLabel('After file', { exact: true }).setInputFiles({ name: 'after.json', mimeType: 'application/json', buffer: Buffer.from('{ "b": 2, "a": 1 }') });
     await page.getByRole('button', { name: 'Compare', exact: true }).click();

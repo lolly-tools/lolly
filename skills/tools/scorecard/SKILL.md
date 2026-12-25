@@ -5,7 +5,7 @@ description: "Operate the Lolly Scorecard tool (scorecard) using its declared in
 
 # Scorecard
 
-Tool ID: `scorecard`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
+Tool ID: `scorecard`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
 
 Score a deal, a vendor or a plan against your criteria: each with a bar, a score and the evidence, and an overall score.
 
@@ -23,7 +23,9 @@ Required host APIs: none. Device capabilities: none.
 | heading | text |  |
 | subheading | text |  |
 | scale | select |  |
+| barStyle | select |  |
 | overall | boolean |  |
+| style | select |  |
 | orientation | select |  |
 | accent | color |  |
 | background | color |  |
@@ -34,6 +36,8 @@ Required host APIs: none. Device capabilities: none.
 | motion | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
+
+Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
 
 ## Review
 

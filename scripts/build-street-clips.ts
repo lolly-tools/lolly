@@ -1,22 +1,24 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MPL-2.0
 /**
- * build-street-clips.js - offline street-map data prep for the `street-map` tool.
+ * build-street-clips.ts - the map data the `street-map` tool ships.
  *
- * Fetches road + water geometry from OpenStreetMap (via the public Overpass API),
- * clips it to a radius around each city centre, converts OSM ways → GeoJSON, and
- * writes one gzipped clip per city to tools/street-map/lib/roads/<key>.json.gz.
- * Also maintains tools/street-map/lib/cities.json (the name → centre registry the
- * tool's <select> and projection read from).
+ *   node scripts/build-street-clips.ts               # rebuild the city list (no network)
+ *   node scripts/build-street-clips.ts nuremberg     # fetch one starter city (or several)
+ *   node scripts/build-street-clips.ts --starters    # fetch every starter city
  *
- * This is the ONLY step that touches the network. The tool itself ships the
- * generated files and runs fully offline - no API at render time.
+ * Two outputs, both in the tool's lib/ directory:
  *
- *   node scripts/build-street-clips.ts                # build every city in CITIES
- *   node scripts/build-street-clips.ts nuremberg      # build one (or several)
+ *   starters/<key>.bin.gz  roads and water around a starter city's centre, so the tool
+ *                          draws with no connection. Fetched from OpenStreetMap through
+ *                          the public Overpass API and packed by lib/street-map-pack.ts.
+ *   places.txt.gz          the city list the tool searches on the device: the cities in
+ *                          CITIES with their hand-picked centres and their names in
+ *                          other languages, then the Time Zone tool's city list.
  *
- * Add a city by extending CITIES below and re-running. center is [lon, lat];
- * radiusM is the half-extent (how far the user can pan from centre, in metres).
+ * The tool downloads every other city itself, when someone looks at that city. Add a
+ * starter by giving its CITIES entry `starter: true`, then add it to STARTERS in the
+ * tool's lib/map.js. center is [lon, lat]; radiusM is the half-extent of the data.
  */
 
 import { mkdirSync, writeFileSync, readFileSync, statSync } from 'node:fs';
@@ -24,11 +26,13 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 import { toolDirs } from '@lolly-tools/node-shell/content-roots';
+import { packFeatures } from './lib/street-map-pack.ts';
+import { packPlaces } from './lib/street-map-places.ts';
+import type { CatalogCity } from './lib/street-map-places.ts';
 
 type Coord = [number, number];
 type BBox = { s: number; w: number; n: number; e: number };
-type City = { label: string; center: Coord; radiusM: number };
-type RegistryEntry = { label: string; center: Coord; data: string };
+type City = { label: string; center: Coord; radiusM: number; starter?: true; country: string; region?: string };
 
 type OsmPoint = { lon: number; lat: number };
 type OsmElement = {
@@ -47,73 +51,74 @@ type Feature = {
 };
 
 // ─── City registry ───────────────────────────────────────────────────────────
-// center is [lon, lat] (an iconic, dense downtown point); radiusM is the pan
-// half-extent in metres. The default framing shows ~700 m / 5 blocks across.
+// center is [lon, lat] (an iconic, dense downtown point), and it is permanent: a saved
+// map stores its pan as a distance from this point. The default framing shows about
+// 700 m / 5 blocks across.
 const CITIES: Record<string, City> = {
   // ── Original 15 ──────────────────────────────────────────────────────────
-  nuremberg:    { label: 'Nuremberg',     center: [11.0767, 49.4521],    radiusM: 1100 },
-  provo:        { label: 'Provo',         center: [-111.6586, 40.2338],  radiusM: 1100 },
-  munich:       { label: 'Munich',        center: [11.5755, 48.1374],    radiusM: 1100 },
-  berlin:       { label: 'Berlin',        center: [13.4050, 52.5200],    radiusM: 1100 },
-  prague:       { label: 'Prague',        center: [14.4209, 50.0875],    radiusM: 1100 },
-  london:       { label: 'London',        center: [-0.1276, 51.5072],    radiusM: 1100 },
-  paris:        { label: 'Paris',         center: [2.3376, 48.8606],     radiusM: 1100 },
-  barcelona:    { label: 'Barcelona',     center: [2.1734, 41.3851],     radiusM: 1100 },
-  amsterdam:    { label: 'Amsterdam',     center: [4.8952, 52.3702],     radiusM: 1100 },
-  dublin:       { label: 'Dublin',        center: [-6.2603, 53.3498],    radiusM: 1100 },
-  newyork:      { label: 'New York',      center: [-73.9857, 40.7484],   radiusM: 1100 },
-  sanfrancisco: { label: 'San Francisco', center: [-122.4089, 37.7837],  radiusM: 1100 },
-  tokyo:        { label: 'Tokyo',         center: [139.7671, 35.6812],   radiusM: 1100 },
-  singapore:    { label: 'Singapore',     center: [103.8519, 1.2897],    radiusM: 1100 },
-  sydney:       { label: 'Sydney',        center: [151.2093, -33.8688],  radiusM: 1100 },
+  nuremberg:    { label: 'Nuremberg',     center: [11.0767, 49.4521],    radiusM: 1100, country: 'DE', starter: true },
+  provo:        { label: 'Provo',         center: [-111.6586, 40.2338],  radiusM: 1100, country: 'US', region: 'Utah' },
+  munich:       { label: 'Munich',        center: [11.5755, 48.1374],    radiusM: 1100, country: 'DE' },
+  berlin:       { label: 'Berlin',        center: [13.4050, 52.5200],    radiusM: 1100, country: 'DE', starter: true },
+  prague:       { label: 'Prague',        center: [14.4209, 50.0875],    radiusM: 1100, country: 'CZ' },
+  london:       { label: 'London',        center: [-0.1276, 51.5072],    radiusM: 1100, country: 'GB', starter: true },
+  paris:        { label: 'Paris',         center: [2.3376, 48.8606],     radiusM: 1100, country: 'FR', starter: true },
+  barcelona:    { label: 'Barcelona',     center: [2.1734, 41.3851],     radiusM: 1100, country: 'ES' },
+  amsterdam:    { label: 'Amsterdam',     center: [4.8952, 52.3702],     radiusM: 1100, country: 'NL', starter: true },
+  dublin:       { label: 'Dublin',        center: [-6.2603, 53.3498],    radiusM: 1100, country: 'IE' },
+  newyork:      { label: 'New York',      center: [-73.9857, 40.7484],   radiusM: 1100, country: 'US', region: 'New York', starter: true },
+  sanfrancisco: { label: 'San Francisco', center: [-122.4089, 37.7837],  radiusM: 1100, country: 'US', region: 'California' },
+  tokyo:        { label: 'Tokyo',         center: [139.7671, 35.6812],   radiusM: 1100, country: 'JP', starter: true },
+  singapore:    { label: 'Singapore',     center: [103.8519, 1.2897],    radiusM: 1100, country: 'SG', starter: true },
+  sydney:       { label: 'Sydney',        center: [151.2093, -33.8688],  radiusM: 1100, country: 'AU', region: 'New South Wales', starter: true },
 
   // ── Europe ───────────────────────────────────────────────────────────────
-  madrid:       { label: 'Madrid',        center: [-3.7038, 40.4168],    radiusM: 1100 }, // Puerta del Sol
-  rome:         { label: 'Rome',          center: [12.4823, 41.8955],    radiusM: 1100 }, // Piazza Venezia
-  vienna:       { label: 'Vienna',        center: [16.3725, 48.2085],    radiusM: 1100 }, // Stephansplatz
-  lisbon:       { label: 'Lisbon',        center: [-9.1393, 38.7139],    radiusM: 1100 }, // Baixa / Rossio
-  copenhagen:   { label: 'Copenhagen',    center: [12.5700, 55.6759],    radiusM: 1100 }, // Rådhuspladsen
-  stockholm:    { label: 'Stockholm',     center: [18.0686, 59.3293],    radiusM: 1100 }, // Gamla stan
-  oslo:         { label: 'Oslo',          center: [10.7390, 59.9133],    radiusM: 1100 }, // Karl Johans gate
-  helsinki:     { label: 'Helsinki',      center: [24.9420, 60.1699],    radiusM: 1100 }, // Senate Square
-  warsaw:       { label: 'Warsaw',        center: [21.0122, 52.2297],    radiusM: 1100 }, // Śródmieście
-  budapest:     { label: 'Budapest',      center: [19.0536, 47.4972],    radiusM: 1100 }, // Deák Ferenc tér
-  athens:       { label: 'Athens',        center: [23.7348, 37.9755],    radiusM: 1100 }, // Syntagma
-  brussels:     { label: 'Brussels',      center: [4.3525, 50.8467],     radiusM: 1100 }, // Grand-Place
-  zurich:       { label: 'Zurich',        center: [8.5400, 47.3744],     radiusM: 1100 }, // Paradeplatz
-  edinburgh:    { label: 'Edinburgh',     center: [-3.1900, 55.9533],    radiusM: 1100 }, // Old Town
-  istanbul:     { label: 'Istanbul',      center: [28.9770, 41.0086],    radiusM: 1100 }, // Sultanahmet
-  moscow:       { label: 'Moscow',        center: [37.6173, 55.7558],    radiusM: 1100 }, // Red Square
+  madrid:       { label: 'Madrid',        center: [-3.7038, 40.4168],    radiusM: 1100, country: 'ES' }, // Puerta del Sol
+  rome:         { label: 'Rome',          center: [12.4823, 41.8955],    radiusM: 1100, country: 'IT' }, // Piazza Venezia
+  vienna:       { label: 'Vienna',        center: [16.3725, 48.2085],    radiusM: 1100, country: 'AT' }, // Stephansplatz
+  lisbon:       { label: 'Lisbon',        center: [-9.1393, 38.7139],    radiusM: 1100, country: 'PT' }, // Baixa / Rossio
+  copenhagen:   { label: 'Copenhagen',    center: [12.5700, 55.6759],    radiusM: 1100, country: 'DK' }, // Rådhuspladsen
+  stockholm:    { label: 'Stockholm',     center: [18.0686, 59.3293],    radiusM: 1100, country: 'SE' }, // Gamla stan
+  oslo:         { label: 'Oslo',          center: [10.7390, 59.9133],    radiusM: 1100, country: 'NO' }, // Karl Johans gate
+  helsinki:     { label: 'Helsinki',      center: [24.9420, 60.1699],    radiusM: 1100, country: 'FI' }, // Senate Square
+  warsaw:       { label: 'Warsaw',        center: [21.0122, 52.2297],    radiusM: 1100, country: 'PL' }, // Śródmieście
+  budapest:     { label: 'Budapest',      center: [19.0536, 47.4972],    radiusM: 1100, country: 'HU' }, // Deák Ferenc tér
+  athens:       { label: 'Athens',        center: [23.7348, 37.9755],    radiusM: 1100, country: 'GR' }, // Syntagma
+  brussels:     { label: 'Brussels',      center: [4.3525, 50.8467],     radiusM: 1100, country: 'BE' }, // Grand-Place
+  zurich:       { label: 'Zurich',        center: [8.5400, 47.3744],     radiusM: 1100, country: 'CH' }, // Paradeplatz
+  edinburgh:    { label: 'Edinburgh',     center: [-3.1900, 55.9533],    radiusM: 1100, country: 'GB', region: 'Scotland' }, // Old Town
+  istanbul:     { label: 'Istanbul',      center: [28.9770, 41.0086],    radiusM: 1100, country: 'TR' }, // Sultanahmet
+  moscow:       { label: 'Moscow',        center: [37.6173, 55.7558],    radiusM: 1100, country: 'RU' }, // Red Square
 
   // ── Americas ─────────────────────────────────────────────────────────────
-  washington:   { label: 'Washington, DC',center: [-77.0364, 38.8951],   radiusM: 1100 }, // Downtown
-  chicago:      { label: 'Chicago',       center: [-87.6298, 41.8781],   radiusM: 1100 }, // The Loop
-  losangeles:   { label: 'Los Angeles',   center: [-118.2437, 34.0522],  radiusM: 1100 }, // Downtown
-  toronto:      { label: 'Toronto',       center: [-79.3832, 43.6532],   radiusM: 1100 }, // Downtown
-  vancouver:    { label: 'Vancouver',     center: [-123.1207, 49.2827],  radiusM: 1100 }, // Downtown
-  mexicocity:   { label: 'Mexico City',   center: [-99.1332, 19.4326],   radiusM: 1100 }, // Zócalo
-  buenosaires:  { label: 'Buenos Aires',  center: [-58.3816, -34.6037],  radiusM: 1100 }, // Microcentro
-  riodejaneiro: { label: 'Rio de Janeiro',center: [-43.1822, -22.9035],  radiusM: 1100 }, // Centro
-  saopaulo:     { label: 'São Paulo',     center: [-46.6388, -23.5475],  radiusM: 1100 }, // Sé
+  washington:   { label: 'Washington, DC',center: [-77.0364, 38.8951],   radiusM: 1100, country: 'US', region: 'District of Columbia' }, // Downtown
+  chicago:      { label: 'Chicago',       center: [-87.6298, 41.8781],   radiusM: 1100, country: 'US', region: 'Illinois' }, // The Loop
+  losangeles:   { label: 'Los Angeles',   center: [-118.2437, 34.0522],  radiusM: 1100, country: 'US', region: 'California' }, // Downtown
+  toronto:      { label: 'Toronto',       center: [-79.3832, 43.6532],   radiusM: 1100, country: 'CA', region: 'Ontario' }, // Downtown
+  vancouver:    { label: 'Vancouver',     center: [-123.1207, 49.2827],  radiusM: 1100, country: 'CA', region: 'British Columbia' }, // Downtown
+  mexicocity:   { label: 'Mexico City',   center: [-99.1332, 19.4326],   radiusM: 1100, country: 'MX' }, // Zócalo
+  buenosaires:  { label: 'Buenos Aires',  center: [-58.3816, -34.6037],  radiusM: 1100, country: 'AR' }, // Microcentro
+  riodejaneiro: { label: 'Rio de Janeiro',center: [-43.1822, -22.9035],  radiusM: 1100, country: 'BR' }, // Centro
+  saopaulo:     { label: 'São Paulo',     center: [-46.6388, -23.5475],  radiusM: 1100, country: 'BR', starter: true }, // Sé
 
   // ── Asia & Middle East ───────────────────────────────────────────────────
-  beijing:      { label: 'Beijing',       center: [116.4074, 39.9087],   radiusM: 1100 }, // Tiananmen
-  shanghai:     { label: 'Shanghai',      center: [121.4750, 31.2304],   radiusM: 1100 }, // People's Square
-  seoul:        { label: 'Seoul',         center: [126.9780, 37.5665],   radiusM: 1100 }, // City Hall
-  bangkok:      { label: 'Bangkok',       center: [100.5333, 13.7460],   radiusM: 1100 }, // Siam
-  hongkong:     { label: 'Hong Kong',     center: [114.1577, 22.2820],   radiusM: 1100 }, // Central
-  mumbai:       { label: 'Mumbai',        center: [72.8311, 18.9389],    radiusM: 1100 }, // Fort
-  delhi:        { label: 'Delhi',         center: [77.2197, 28.6328],    radiusM: 1100 }, // Connaught Place
-  dubai:        { label: 'Dubai',         center: [55.2744, 25.1972],    radiusM: 1100 }, // Downtown
-  kualalumpur:  { label: 'Kuala Lumpur',  center: [101.6958, 3.1478],    radiusM: 1100 }, // Bukit Bintang
+  beijing:      { label: 'Beijing',       center: [116.4074, 39.9087],   radiusM: 1100, country: 'CN' }, // Tiananmen
+  shanghai:     { label: 'Shanghai',      center: [121.4750, 31.2304],   radiusM: 1100, country: 'CN' }, // People's Square
+  seoul:        { label: 'Seoul',         center: [126.9780, 37.5665],   radiusM: 1100, country: 'KR' }, // City Hall
+  bangkok:      { label: 'Bangkok',       center: [100.5333, 13.7460],   radiusM: 1100, country: 'TH' }, // Siam
+  hongkong:     { label: 'Hong Kong',     center: [114.1577, 22.2820],   radiusM: 1100, country: 'HK' }, // Central
+  mumbai:       { label: 'Mumbai',        center: [72.8311, 18.9389],    radiusM: 1100, country: 'IN' }, // Fort
+  delhi:        { label: 'Delhi',         center: [77.2197, 28.6328],    radiusM: 1100, country: 'IN' }, // Connaught Place
+  dubai:        { label: 'Dubai',         center: [55.2744, 25.1972],    radiusM: 1100, country: 'AE' }, // Downtown
+  kualalumpur:  { label: 'Kuala Lumpur',  center: [101.6958, 3.1478],    radiusM: 1100, country: 'MY' }, // Bukit Bintang
 
   // ── Africa ───────────────────────────────────────────────────────────────
-  cairo:        { label: 'Cairo',         center: [31.2357, 30.0444],    radiusM: 1100 }, // Tahrir
-  capetown:     { label: 'Cape Town',     center: [18.4241, -33.9249],   radiusM: 1100 }, // CBD
+  cairo:        { label: 'Cairo',         center: [31.2357, 30.0444],    radiusM: 1100, country: 'EG' }, // Tahrir
+  capetown:     { label: 'Cape Town',     center: [18.4241, -33.9249],   radiusM: 1100, country: 'ZA', starter: true }, // CBD
 
   // ── Oceania ──────────────────────────────────────────────────────────────
-  brisbane:     { label: 'Brisbane',      center: [153.0251, -27.4698],  radiusM: 1100 }, // Queen Street Mall
-  noosa:        { label: 'Noosa',         center: [153.0910, -26.3910],  radiusM: 1100 }, // Hastings St / Main Beach
+  brisbane:     { label: 'Brisbane',      center: [153.0251, -27.4698],  radiusM: 1100, country: 'AU', region: 'Queensland', starter: true }, // Queen Street Mall
+  noosa:        { label: 'Noosa',         center: [153.0910, -26.3910],  radiusM: 1100, country: 'AU', region: 'Queensland' }, // Hastings St / Main Beach
 };
 
 // street-map is a plain community tool (never overlaid), so its dir is stable
@@ -125,7 +130,7 @@ if (!STREET_MAP_DIR) {
   process.exit(1);
 }
 const LIB_DIR   = join(STREET_MAP_DIR, 'lib');
-const ROADS_DIR = join(LIB_DIR, 'roads');
+const STARTERS_DIR = join(LIB_DIR, 'starters');
 const OVERPASS  = 'https://overpass-api.de/api/interpreter';
 
 // Highway classes we keep, mapped to a render weight tier. Anything not listed
@@ -403,7 +408,7 @@ function assembleSea(coastLines: Coord[][], R: BBox): Coord[][] {
   return [];
 }
 
-async function buildCity(key: string): Promise<RegistryEntry> {
+async function buildCity(key: string): Promise<void> {
   const city = CITIES[key];
   if (!city) throw new Error(`Unknown city "${key}". Known: ${Object.keys(CITIES).join(', ')}`);
   const b = bbox(city.center, city.radiusM);
@@ -432,52 +437,42 @@ async function buildCity(key: string): Promise<RegistryEntry> {
     }
   }
 
-  const fc = {
-    type: 'FeatureCollection',
-    center: city.center,
-    bbox: [b.w, b.s, b.e, b.n],
-    features,
-  };
-  mkdirSync(ROADS_DIR, { recursive: true });
-  // Stored gzipped: about an eighth of the bytes in a checkout and in every app
-  // that carries the tool. The template inflates a clip when a city is chosen.
-  const file = join(ROADS_DIR, `${key}.json.gz`);
-  writeFileSync(file, gzipSync(JSON.stringify(fc), { level: 9 }));
-  const kb = (statSync(file).size / 1024).toFixed(0);
-  console.log(`${features.length} features → roads/${key}.json.gz (${kb} KB)`);
-  return { label: city.label, center: city.center, data: `roads/${key}.json.gz` };
+  mkdirSync(STARTERS_DIR, { recursive: true });
+  const file = join(STARTERS_DIR, `${key}.bin.gz`);
+  writeFileSync(file, gzipSync(packFeatures(features, city.center), { level: 9 }));
+  console.log(`${features.length} features → starters/${key}.bin.gz (${(statSync(file).size / 1024).toFixed(0)} KB)`);
+}
+
+/** The searchable city list. `scripts/data/street-map-names.json` holds each CITIES
+ *  entry's names in other languages, by key. */
+function buildPlaces(): void {
+  const timezone = toolDirs().get('timezone')?.dir;
+  if (!timezone) throw new Error('no "timezone" tool in the active profile, so there is no city list to read');
+  const catalog = JSON.parse(readFileSync(join(timezone, 'data', 'cities.json'), 'utf8')) as CatalogCity[];
+  const names = JSON.parse(readFileSync(new URL('./data/street-map-names.json', import.meta.url), 'utf8')) as Record<string, string[]>;
+  const picked = Object.entries(CITIES).map(([key, city]) => ({ key, ...city, names: names[key] ?? [] }));
+  const text = packPlaces(picked, catalog);
+  const file = join(LIB_DIR, 'places.txt.gz');
+  writeFileSync(file, gzipSync(text, { level: 9 }));
+  console.log(`${text.split('\n').length} places → places.txt.gz (${(statSync(file).size / 1024).toFixed(0)} KB)`);
 }
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
-  const keys = args.length ? args : Object.keys(CITIES);
-
-  const registry: Record<string, RegistryEntry> = {};
+  const keys = args.includes('--starters') ? Object.keys(CITIES).filter((k) => CITIES[k]!.starter) : args;
   const failed: string[] = [];
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i]!;
     try {
-      registry[k] = await buildCity(k);
+      await buildCity(k);
     } catch (e) {
       failed.push(k);
       console.log(`[${k}] FAILED - ${(e as Error).message} (skipping)`);
     }
     if (i < keys.length - 1) await sleep(1500); // be polite to the public API
   }
-  if (!Object.keys(registry).length) throw new Error('No cities built.');
-
-  // Merge into any existing registry so adding one city doesn't drop the rest.
-  const citiesFile = join(LIB_DIR, 'cities.json');
-  let existing: Record<string, RegistryEntry> = {};
-  try {
-    existing = JSON.parse(readFileSync(citiesFile, 'utf8'));
-  } catch (_) {
-    /* first run */
-  }
-  const merged = { ...existing, ...registry };
-  writeFileSync(citiesFile, JSON.stringify(merged, null, 2) + '\n');
-  console.log(`cities.json → ${Object.keys(merged).join(', ')}`);
-  if (failed.length) console.log(`\n⚠ failed (re-run to retry): ${failed.join(', ')}`);
+  buildPlaces();
+  if (failed.length) throw new Error(`these cities failed, run them again: ${failed.join(', ')}`);
 }
 
 main().catch((e) => {

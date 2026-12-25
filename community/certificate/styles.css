@@ -606,6 +606,423 @@
   background: var(--ct-rule, #cdbfa4);
 }
 
+/* ── Sanctuary: quiet archival hairline frame, botanical sprigs, calm air ── */
+
+.ct-style-sanctuary .ct-rules {
+  inset: calc(34 * var(--ct-u));
+  --w: 1.1;
+}
+
+.ct-style-sanctuary .ct-rules--inner {
+  inset: calc(46 * var(--ct-u));
+  --w: 0.75;
+}
+
+.ct-style-sanctuary .ct-rules--outer .ct-bar {
+  background: var(--ct-accent, #8a6a2b);
+}
+
+.ct-style-sanctuary .ct-corner {
+  width: calc(8 * var(--ct-u));
+  height: calc(8 * var(--ct-u));
+  background: transparent;
+  border: calc(1 * var(--ct-u)) solid var(--ct-accent, #8a6a2b);
+  transform: none;
+}
+
+.ct-style-sanctuary .ct-corner--tl { left: calc(-4.4 * var(--ct-u)); top: calc(-4.4 * var(--ct-u)); }
+.ct-style-sanctuary .ct-corner--tr { right: calc(-4.4 * var(--ct-u)); top: calc(-4.4 * var(--ct-u)); }
+.ct-style-sanctuary .ct-corner--br { right: calc(-4.4 * var(--ct-u)); bottom: calc(-4.4 * var(--ct-u)); }
+.ct-style-sanctuary .ct-corner--bl { left: calc(-4.4 * var(--ct-u)); bottom: calc(-4.4 * var(--ct-u)); }
+
+.ct-botanical {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ct-sprig {
+  position: absolute;
+  left: 50%;
+  width: calc(210 * var(--ct-u));
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.ct-sprig--top { top: calc(32 * var(--ct-u)); }
+.ct-sprig--bottom { bottom: calc(32 * var(--ct-u)); }
+
+.ct-style-sanctuary .ct-body {
+  --pad-y: 82;
+  --pad-x: 132;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 0.55fr) auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "issuer issuer issuer"
+    ". . ."
+    "title title title"
+    "main main main"
+    ". . ."
+    "sign sign sign"
+    "serial serial serial";
+}
+
+.ct-style-sanctuary .ct-title {
+  font-family: var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif);
+  font-size: calc(var(--t-title) * 0.42 * var(--ct-u));
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ct-accent, #8a6a2b);
+}
+
+.ct-style-sanctuary .ct-name {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.ct-style-sanctuary .ct-name-rule {
+  width: calc(300 * var(--ct-u));
+  height: calc(1 * var(--ct-u));
+  background: var(--ct-rule, #cdbfa4);
+}
+
+.ct-style-sanctuary .ct-seal {
+  grid-area: 6 / 2 / 7 / 3;
+  align-self: end;
+  width: calc(var(--seal-w) * 0.84 * var(--ct-u));
+}
+
+.ct-style-sanctuary.ct-has-seal .ct-sign {
+  gap: calc((var(--seal-w) + 86) * var(--ct-u));
+}
+
+.ct-style-sanctuary .ct-sign-rule {
+  height: calc(0.9 * var(--ct-u));
+  background: var(--ct-rule, #cdbfa4);
+}
+
+/* ── Engraved: double-rule guilloche certificate with corner rosettes ─────── */
+
+.ct-style-engraved .ct-rules {
+  inset: calc(20 * var(--ct-u));
+  --w: 3.4;
+}
+
+.ct-style-engraved .ct-rules--inner {
+  inset: calc(35 * var(--ct-u));
+  --w: 1.4;
+}
+
+.ct-style-engraved .ct-rules--inner::before {
+  content: '';
+  position: absolute;
+  inset: calc(-6 * var(--ct-u));
+  border: calc(1.2 * var(--ct-u)) dashed var(--ct-rule, #cdbfa4);
+  pointer-events: none;
+}
+
+.ct-style-engraved .ct-corner {
+  display: none;
+}
+
+.ct-guilloche-corners {
+  position: absolute;
+  inset: calc(16 * var(--ct-u));
+  pointer-events: none;
+}
+
+.ct-rosette {
+  position: absolute;
+  width: calc(40 * var(--ct-u));
+  height: calc(40 * var(--ct-u));
+  background: var(--ct-paper, #faf8f4);
+}
+
+.ct-rosette--tl { top: 0; left: 0; }
+.ct-rosette--tr { top: 0; right: 0; }
+.ct-rosette--br { bottom: 0; right: 0; }
+.ct-rosette--bl { bottom: 0; left: 0; }
+
+.ct-style-engraved .ct-body {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 0.5fr) auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "issuer issuer issuer"
+    ". . ."
+    "title title title"
+    "main main main"
+    ". . ."
+    "sign sign sign"
+    "serial serial serial";
+}
+
+.ct-style-engraved .ct-title {
+  color: var(--ct-ink, #1f2933);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding-bottom: calc(10 * var(--ct-u));
+  border-bottom: calc(1.2 * var(--ct-u)) solid var(--ct-rule, #cdbfa4);
+}
+
+.ct-style-engraved .ct-name {
+  color: var(--ct-accent, #8a6a2b);
+  font-weight: 600;
+}
+
+.ct-style-engraved .ct-name-rule {
+  height: calc(3.8 * var(--ct-u));
+  background: transparent;
+  border-top: calc(1.2 * var(--ct-u)) solid var(--ct-accent, #8a6a2b);
+  border-bottom: calc(1.2 * var(--ct-u)) solid var(--ct-accent, #8a6a2b);
+}
+
+.ct-style-engraved .ct-seal {
+  grid-area: 6 / 2 / 7 / 3;
+  align-self: end;
+}
+
+.ct-style-engraved.ct-has-seal .ct-sign {
+  gap: calc((var(--seal-w) + 84) * var(--ct-u));
+}
+
+/* ── Editorial: bold contemporary display hierarchy + vertical accent bar ── */
+
+.ct-accent-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: calc(20 * var(--ct-u));
+  background: var(--ct-accent, #8a6a2b);
+  pointer-events: none;
+}
+
+.ct-style-editorial .ct-body {
+  --pad-y: 66;
+  --pad-x: 92;
+  padding-inline-start: calc(116 * var(--ct-u));
+  justify-items: start;
+  text-align: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 0.7fr) auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "issuer issuer"
+    ". ."
+    "title title"
+    "main main"
+    ". ."
+    "sign seal"
+    "serial seal";
+}
+
+.ct-style-editorial .ct-issuer {
+  width: 100%;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: calc(22 * var(--ct-u));
+  border-bottom: calc(1.4 * var(--ct-u)) solid var(--ct-rule, #d5d9dc);
+}
+
+.ct-style-editorial .ct-logo {
+  width: calc(220 * var(--ct-u));
+  height: calc(var(--logo-h) * 0.85 * var(--ct-u));
+  object-position: left center;
+}
+
+.ct-style-editorial .ct-logo:dir(rtl) {
+  object-position: right center;
+}
+
+.ct-style-editorial .ct-title {
+  font-family: var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif);
+  font-size: calc(var(--t-title) * 0.36 * var(--ct-u));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ct-accent, #8a6a2b);
+}
+
+.ct-style-editorial .ct-main {
+  align-items: flex-start;
+  max-width: none;
+  margin-top: calc(16 * var(--ct-u));
+}
+
+.ct-style-editorial .ct-name {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+}
+
+.ct-style-editorial .ct-name-rule {
+  width: 100%;
+  height: calc(1.6 * var(--ct-u));
+  margin-top: calc(22 * var(--ct-u));
+  background: var(--ct-rule, #d5d9dc);
+}
+
+.ct-style-editorial .ct-cite {
+  margin-top: calc(20 * var(--ct-u));
+}
+
+.ct-style-editorial .ct-sign {
+  justify-content: flex-start;
+  gap: calc(76 * var(--ct-u));
+  padding-top: calc(20 * var(--ct-u));
+  border-top: calc(1.4 * var(--ct-u)) solid var(--ct-rule, #d5d9dc);
+}
+
+.ct-style-editorial .ct-sign-rule {
+  display: none;
+}
+
+.ct-style-editorial .ct-sign-value {
+  margin-top: 0;
+}
+
+.ct-style-editorial .ct-seal {
+  align-self: end;
+  width: calc(var(--seal-w) * 0.88 * var(--ct-u));
+  margin-inline-start: calc(48 * var(--ct-u));
+}
+
+/* ── Brutal: high-contrast modernist poster with accent band ─────────────── */
+
+.ct-style-brutal .ct-rules {
+  inset: calc(18 * var(--ct-u));
+  --w: 3.2;
+}
+
+.ct-style-brutal .ct-bar {
+  background: var(--ct-ink, #1f2933);
+}
+
+.ct-style-brutal .ct-body {
+  --pad-y: 0;
+  --pad-x: 72;
+  padding: calc(18 * var(--ct-u)) calc(18 * var(--ct-u)) calc(52 * var(--ct-u));
+  justify-items: start;
+  text-align: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 0.8fr) auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "issuer title"
+    ". ."
+    "main main"
+    ". ."
+    "sign seal"
+    "serial seal";
+}
+
+.ct-style-brutal .ct-panel {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-self: stretch;
+  justify-self: stretch;
+  background: var(--ct-panel, #8a6a2b);
+  border-bottom: calc(3.2 * var(--ct-u)) solid var(--ct-ink, #1f2933);
+}
+
+.ct-style-brutal .ct-issuer,
+.ct-style-brutal .ct-title {
+  align-self: center;
+  padding: calc(30 * var(--ct-u)) calc(54 * var(--ct-u));
+  z-index: 1;
+}
+
+.ct-style-brutal .ct-issuer {
+  align-items: flex-start;
+}
+
+.ct-style-brutal .ct-logo {
+  width: calc(220 * var(--ct-u));
+  height: calc(var(--logo-h) * 0.82 * var(--ct-u));
+  object-position: left center;
+}
+
+.ct-style-brutal .ct-logo:dir(rtl) {
+  object-position: right center;
+}
+
+.ct-style-brutal .ct-company {
+  color: var(--ct-panel-ink, #ffffff);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ct-style-brutal .ct-title {
+  font-family: var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif);
+  font-size: calc(var(--t-title) * 0.42 * var(--ct-u));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: end;
+  color: var(--ct-panel-ink, #ffffff);
+}
+
+.ct-style-brutal .ct-main,
+.ct-style-brutal .ct-sign,
+.ct-style-brutal .ct-serial,
+.ct-style-brutal .ct-seal {
+  box-sizing: border-box;
+  margin-inline: calc(54 * var(--ct-u));
+}
+
+.ct-style-brutal .ct-main {
+  align-items: flex-start;
+  max-width: none;
+  margin-top: calc(10 * var(--ct-u));
+}
+
+.ct-style-brutal .ct-lead,
+.ct-style-brutal .ct-cite {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: calc(var(--t-label) * 1.1 * var(--ct-u));
+}
+
+.ct-style-brutal .ct-name {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.ct-style-brutal .ct-name-rule {
+  width: 100%;
+  height: calc(3.2 * var(--ct-u));
+  margin-top: calc(18 * var(--ct-u));
+  background: var(--ct-ink, #1f2933);
+}
+
+.ct-style-brutal .ct-sign {
+  justify-content: flex-start;
+  gap: calc(64 * var(--ct-u));
+  padding-top: calc(18 * var(--ct-u));
+  border-top: calc(2.4 * var(--ct-u)) solid var(--ct-ink, #1f2933);
+}
+
+.ct-style-brutal .ct-sign-rule {
+  display: none;
+}
+
+.ct-style-brutal .ct-sign-value {
+  margin-top: 0;
+  font-weight: 700;
+}
+
+.ct-style-brutal .ct-seal {
+  align-self: end;
+  width: calc(var(--seal-w) * 0.9 * var(--ct-u));
+}
+
+.ct-seal--stamp .ct-seal-svg {
+  transform: rotate(-8deg);
+}
+
 /* ── Square, portrait and story: one column, the seal over the signatures ── */
 
 @container (max-aspect-ratio: 1199/1000) {
@@ -622,7 +1039,9 @@
   }
 
   .ct-style-classic .ct-body,
-  .ct-style-celebration .ct-body {
+  .ct-style-celebration .ct-body,
+  .ct-style-sanctuary .ct-body,
+  .ct-style-engraved .ct-body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr) auto auto auto;
     grid-template-areas:
@@ -637,13 +1056,17 @@
   }
 
   .ct-style-classic .ct-seal,
-  .ct-style-celebration .ct-seal {
+  .ct-style-celebration .ct-seal,
+  .ct-style-sanctuary .ct-seal,
+  .ct-style-engraved .ct-seal {
     grid-area: seal;
     align-self: end;
     margin: 0 0 calc(30 * var(--ct-u));
   }
 
-  .ct-style-classic.ct-has-seal .ct-sign {
+  .ct-style-classic.ct-has-seal .ct-sign,
+  .ct-style-sanctuary.ct-has-seal .ct-sign,
+  .ct-style-engraved.ct-has-seal .ct-sign {
     gap: calc(110 * var(--ct-u));
   }
 
@@ -731,6 +1154,57 @@
   .ct-style-minimal .ct-seal {
     align-self: start;
   }
+
+  .ct-style-editorial .ct-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 0.8fr) auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      "issuer"
+      "."
+      "title"
+      "main"
+      "."
+      "seal"
+      "sign"
+      "serial";
+  }
+
+  .ct-style-editorial .ct-seal {
+    justify-self: start;
+    margin: 0 0 calc(28 * var(--ct-u));
+  }
+
+  .ct-style-brutal .ct-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 0.8fr) auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      "issuer"
+      "title"
+      "."
+      "main"
+      "."
+      "seal"
+      "sign"
+      "serial";
+  }
+
+  .ct-style-brutal .ct-panel {
+    grid-row: 1 / 3;
+  }
+
+  .ct-style-brutal .ct-issuer {
+    padding-bottom: calc(8 * var(--ct-u));
+  }
+
+  .ct-style-brutal .ct-title {
+    padding-top: calc(8 * var(--ct-u));
+    text-align: start;
+  }
+
+  .ct-style-brutal .ct-seal {
+    justify-self: start;
+    margin-bottom: calc(26 * var(--ct-u));
+  }
 }
 
 @container (max-aspect-ratio: 899/1000) {
@@ -769,7 +1243,9 @@
   }
 
   .ct-style-modern .ct-sign,
-  .ct-style-minimal .ct-sign {
+  .ct-style-minimal .ct-sign,
+  .ct-style-editorial .ct-sign,
+  .ct-style-brutal .ct-sign {
     align-items: flex-start;
   }
 
@@ -780,6 +1256,10 @@
 
   .ct-style-classic.ct-has-seal .ct-sign,
   .ct-style-celebration .ct-sign,
+  .ct-style-sanctuary.ct-has-seal .ct-sign,
+  .ct-style-engraved.ct-has-seal .ct-sign,
+  .ct-style-editorial .ct-sign,
+  .ct-style-brutal .ct-sign,
   .ct-style-minimal .ct-sign,
   .ct-style-modern .ct-sign {
     gap: calc(40 * var(--ct-u));
@@ -804,7 +1284,10 @@
 
   .ct-style-classic .ct-body,
   .ct-style-celebration .ct-body,
-  .ct-style-minimal .ct-body {
+  .ct-style-minimal .ct-body,
+  .ct-style-sanctuary .ct-body,
+  .ct-style-engraved .ct-body,
+  .ct-style-editorial .ct-body {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
     grid-template-areas:
@@ -817,10 +1300,64 @@
 
   .ct-style-classic .ct-seal,
   .ct-style-celebration .ct-seal,
-  .ct-style-minimal .ct-seal {
+  .ct-style-minimal .ct-seal,
+  .ct-style-sanctuary .ct-seal,
+  .ct-style-engraved .ct-seal,
+  .ct-style-editorial .ct-seal {
     grid-area: seal;
     align-self: center;
     margin: 0;
+  }
+
+  .ct-style-sanctuary .ct-botanical,
+  .ct-style-engraved .ct-guilloche-corners {
+    display: none;
+  }
+
+  .ct-style-editorial .ct-issuer {
+    width: auto;
+    flex-direction: column;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .ct-style-brutal .ct-body {
+    padding: calc(14 * var(--ct-u)) calc(48 * var(--ct-u)) calc(14 * var(--ct-u)) calc(14 * var(--ct-u));
+    grid-template-columns: calc(260 * var(--ct-u)) minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "issuer . seal"
+      "issuer title seal"
+      "issuer main seal"
+      "issuer sign seal"
+      "issuer . seal";
+  }
+
+  .ct-style-brutal .ct-panel {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    border-bottom: 0;
+    border-inline-end: calc(3.2 * var(--ct-u)) solid var(--ct-ink, #1f2933);
+  }
+
+  .ct-style-brutal .ct-issuer {
+    padding: calc(20 * var(--ct-u)) calc(28 * var(--ct-u));
+  }
+
+  .ct-style-brutal .ct-title {
+    padding: 0;
+    text-align: start;
+    color: var(--ct-accent, #8a6a2b);
+  }
+
+  .ct-style-brutal .ct-main,
+  .ct-style-brutal .ct-sign,
+  .ct-style-brutal .ct-seal {
+    margin-inline: 0;
+  }
+
+  .ct-style-brutal .ct-seal {
+    align-self: center;
   }
 
   .ct-style-celebration .ct-issuer,
@@ -878,10 +1415,16 @@
   .ct-style-classic .ct-title,
   .ct-style-modern .ct-title,
   .ct-style-minimal .ct-title,
-  .ct-style-celebration .ct-title {
+  .ct-style-celebration .ct-title,
+  .ct-style-sanctuary .ct-title,
+  .ct-style-engraved .ct-title,
+  .ct-style-editorial .ct-title,
+  .ct-style-brutal .ct-title {
     font-family: var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif);
     font-size: calc(var(--t-title) * var(--ct-u));
     color: var(--ct-accent, #8a6a2b);
+    padding-bottom: 0;
+    border-bottom: 0;
   }
 
   .ct-style-celebration .ct-title {
@@ -901,7 +1444,11 @@
   .ct-sign,
   .ct-style-minimal .ct-sign,
   .ct-style-modern .ct-sign,
-  .ct-style-celebration .ct-sign {
+  .ct-style-celebration .ct-sign,
+  .ct-style-sanctuary .ct-sign,
+  .ct-style-engraved .ct-sign,
+  .ct-style-editorial .ct-sign,
+  .ct-style-brutal .ct-sign {
     justify-content: flex-start;
     margin-top: calc(10 * var(--ct-u));
     padding: 0;

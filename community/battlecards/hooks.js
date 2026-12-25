@@ -472,11 +472,14 @@ function computeCardsLayout(values, palette, canvasSize) {
   };
 }
 
+var CARD_STYLES = ['classic', 'executive', 'sanctuary', 'tactical', 'bold', 'editorial'];
+
 async function onInit({ model, canvasSize }) {
   var values = Object.fromEntries(model.map(function (i) { return [i.id, i.value]; }));
+  var style = CARD_STYLES.indexOf(values.style) !== -1 ? values.style : 'classic';
   var palette = await toolSurface(values, { background: "bg" }, model);
   var layout = computeCardsLayout(values, palette, canvasSize);
-  return Object.assign({}, palette, layout);
+  return Object.assign({}, palette, layout, { style: style });
 }
 async function onInput(ctx) { return onInit(ctx); }
 function beforeExport() {

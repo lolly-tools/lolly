@@ -2,7 +2,7 @@
   "id": "stationery",
   "name": "Stationery",
   "description": "Business cards, letterhead and compliments slips from the design system, each piece sized to its real print trim, ready as a print PDF.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "engineVersion": "^1.358.0",
   "status": "community",
   "category": "everyone",
@@ -18,8 +18,13 @@
     "sectionIcons": {
       "Treatment": "paintbrush",
       "Organisation": "building",
-      "Look": "paintbrush"
+      "Look": "palette"
     },
+    "denseSections": [
+      "Treatment",
+      "Look",
+      "Organisation"
+    ],
     "width": 850,
     "height": 550,
     "formats": ["pdf", "pdf-cmyk", "svg", "penpot", "png", "jpg", "webp", "tiff", "cmyk-tiff"],
@@ -232,6 +237,37 @@
       "section": "Treatment"
     },
     {
+      "id": "style",
+      "label": "Style",
+      "type": "select",
+      "default": "classic",
+      "options": [
+        { "value": "classic", "label": "Classic" },
+        { "value": "sanctuary", "label": "Sanctuary" },
+        { "value": "swiss", "label": "Swiss" },
+        { "value": "editorial", "label": "Editorial" },
+        { "value": "bold", "label": "Bold" },
+        { "value": "minimal", "label": "Minimal" }
+      ],
+      "help": "Visual character across the stationery family. Classic keeps the clean bottom accent bar; Bold adds a solid brand band with contrast-safe ink.",
+      "section": "Treatment"
+    },
+    {
+      "id": "edgeStyle",
+      "label": "Rule & edge",
+      "type": "select",
+      "default": "brand",
+      "options": [
+        { "value": "brand", "label": "Match style" },
+        { "value": "sharp", "label": "Sharp bar" },
+        { "value": "hairline", "label": "Hairline" },
+        { "value": "accent", "label": "Inset bar" },
+        { "value": "none", "label": "None" }
+      ],
+      "help": "Controls the decorative print bar and rule. Match style lets the chosen visual preset decide.",
+      "section": "Treatment"
+    },
+    {
       "id": "layout",
       "label": "Layout",
       "type": "select",
@@ -280,6 +316,41 @@
         "color": "#17232b",
         "background": "#f7f8fa",
         "accent": "#1f5f52",
+        "tagline": "With compliments"
+      }
+    },
+    {
+      "label": "Sanctuary card",
+      "values": {
+        "piece": "business-card-front",
+        "style": "sanctuary",
+        "edgeStyle": "hairline",
+        "density": "spacious"
+      }
+    },
+    {
+      "label": "Swiss letterhead",
+      "values": {
+        "piece": "letterhead",
+        "style": "swiss",
+        "edgeStyle": "sharp",
+        "layout": "stack"
+      }
+    },
+    {
+      "label": "Bold brand card",
+      "values": {
+        "piece": "business-card-front",
+        "style": "bold",
+        "edgeStyle": "brand"
+      }
+    },
+    {
+      "label": "Editorial compliments slip",
+      "values": {
+        "piece": "comp-slip",
+        "style": "editorial",
+        "edgeStyle": "hairline",
         "tagline": "With compliments"
       }
     }

@@ -1,0 +1,65 @@
+[
+  {
+    "label": "Classic live timer",
+    "values": {
+      "timerMode": "live",
+      "eventLook": "classic",
+      "eventName": ""
+    }
+  },
+  {
+    "label": "Sanctuary lobby",
+    "values": {
+      "timerMode": "clip",
+      "eventLook": "sanctuary",
+      "eventName": "Welcome",
+      "subheading": "Keynote begins shortly",
+      "aspect": "screen-16x9",
+      "motionStyle": "steady"
+    }
+  },
+  {
+    "label": "Split-flap terminal",
+    "values": {
+      "timerMode": "clip",
+      "eventLook": "split-flap",
+      "eventName": "Departure",
+      "subheading": "Hall B · Gate 4",
+      "aspect": "banner-wide",
+      "motionStyle": "cascade"
+    }
+  },
+  {
+    "label": "Stage ring",
+    "values": {
+      "timerMode": "clip",
+      "eventLook": "ring",
+      "eventName": "Opening Keynote",
+      "subheading": "Main Stage",
+      "aspect": "screen-16x9",
+      "motionStyle": "tick"
+    }
+  },
+  {
+    "label": "Brutal vertical",
+    "values": {
+      "timerMode": "clip",
+      "eventLook": "brutal",
+      "eventName": "Starting Soon",
+      "subheading": "lolly.tools",
+      "aspect": "vertical-9x16",
+      "motionStyle": "pulse"
+    }
+  },
+  {
+    "label": "Signal square",
+    "values": {
+      "timerMode": "clip",
+      "eventLook": "signal",
+      "eventName": "Summit 2027",
+      "subheading": "Live Stream",
+      "aspect": "square-1x1",
+      "motionStyle": "tick"
+    }
+  }
+]

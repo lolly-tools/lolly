@@ -204,9 +204,11 @@ pub fn write_frame(stream: &mut impl Write, payload: &[u8]) -> Result<(), String
 /// A fresh per-launch token: 32 hex characters from the operating system's random
 /// source. It lives only in the advert file and in memory, and dies with the process.
 pub(crate) fn fresh_token() -> String {
-    use rand::RngCore;
+    use rand::TryRng;
     let mut bytes = [0u8; 16];
-    rand::rngs::OsRng.fill_bytes(&mut bytes);
+    rand::rngs::SysRng
+        .try_fill_bytes(&mut bytes)
+        .expect("the operating system supplies random bytes");
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 

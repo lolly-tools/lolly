@@ -181,6 +181,40 @@
     ]
   },
   {
+    "id": "style",
+    "section": "Layout",
+    "label": "Style",
+    "type": "select",
+    "default": "classic",
+    "help": "Visual frame for the wall. Classic draws bare logos on the ground; the other styles add matted cells, quiet rules, numbered indices or a high-contrast band.",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "gallery",
+        "label": "Gallery"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "monolith",
+        "label": "Monolith"
+      },
+      {
+        "value": "minimal",
+        "label": "Minimal"
+      }
+    ]
+  },
+  {
     "id": "joiner",
     "section": "Layout",
     "label": "Joiner",

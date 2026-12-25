@@ -40,7 +40,11 @@ function mount() {
   };
   const fit = () => dlg.querySelector<HTMLButtonElement>('[data-zoomhud-nav="fit"]')!.click();
   const size = () => Number.parseFloat(img.style.width);
-  const pan = () => img.style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\)/)?.slice(1).map(Number);
+  // An offset of zero on the second axis may be left out of the written style.
+  const pan = () => {
+    const at = img.style.transform.match(/translate\(([-\d.]+)px(?:, ([-\d.]+)px)?\)/);
+    return at ? [Number(at[1]), Number(at[2] ?? 0)] : undefined;
+  };
   return { dlg, stage, img, press, tap, fit, size, pan, dispose,
     async resize(w: number, h: number) {
       width = w; height = h; resized();

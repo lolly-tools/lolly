@@ -14,7 +14,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]] as con
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
     try {
       await page.goto(`${origin}/#/compare`, { waitUntil: 'networkidle' }); await shellSettled(page);
-      await page.getByLabel('Comparison mode', { exact: true }).selectOption('visual');
+      await page.getByRole('button', { name: 'Visual', exact: true }).click();
       assert.equal(await page.getByRole('textbox').count(), 0, 'visual mode hides text editors');
       await page.getByLabel('Before file', { exact: true }).setInputFiles({ name: 'CONFIDENTIAL-before.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg(20)) });
       await page.getByLabel('After file', { exact: true }).setInputFiles({ name: 'CONFIDENTIAL-after.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg(100)) });
@@ -116,7 +116,7 @@ test('PDF comparison reports page additions, rotation, changed text and font fid
   };
   const before = await make(false), after = await make(true), browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
   try {
-    await page.goto(`${origin}/#/compare`, { waitUntil: 'networkidle' }); await shellSettled(page); await page.getByLabel('Comparison mode', { exact: true }).selectOption('visual');
+    await page.goto(`${origin}/#/compare`, { waitUntil: 'networkidle' }); await shellSettled(page); await page.getByRole('button', { name: 'Visual', exact: true }).click();
     await page.getByLabel('Before file', { exact: true }).setInputFiles({ name: 'before.pdf', mimeType: 'application/pdf', buffer: before });
     await page.getByLabel('After file', { exact: true }).setInputFiles({ name: 'after.pdf', mimeType: 'application/pdf', buffer: after });
     await page.getByRole('button', { name: 'Compare', exact: true }).click(); await page.getByText('2 pages differ', { exact: true }).waitFor();

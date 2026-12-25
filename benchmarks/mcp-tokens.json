@@ -4,7 +4,7 @@
     "id": "lolly-regex-v1",
     "exactBpe": false,
     "description": "Deterministic zero-dependency regex estimator (no npm install required). Calibrated against the pinned o200k_base 10-city example in docs/collaborating-with-agents.md. Exact byte counts are reported alongside every token figure.",
-    "optionalExactCommand": "dir=$(mktemp -d) && npm install --prefix \"$dir\" --ignore-scripts gpt-tokenizer@4.1.2 && NODE_PATH=\"$dir/node_modules\" node scripts/benchmark-mcp-tokens.ts --tokenizer=o200k_base"
+    "optionalExactCommand": "dir=$(mktemp -d) && npm install --prefix \"$dir\" --ignore-scripts gpt-tokenizer@4.1.2 && NODE_PATH=\"$dir/node_modules\" node scripts/benchmark-mcp-tokens.ts --tokenizer=o200k_base --stdout"
   },
   "scopeNote": "Measures AI model tokens (prompts, SKILL.md, MCP tool schemas, emitted payloads), not DTCG design tokens (see docs/token-workflows.md).",
   "referenceCalibration": {
@@ -183,10 +183,10 @@
     "source": "services/mcp/src/server.ts dispatch({ method: \"tools/list\" })",
     "toolCount": 30,
     "fullPayload": {
-      "bytes": 217740,
-      "chars": 217737,
+      "bytes": 235610,
+      "chars": 235610,
       "lines": 1,
-      "tokens": 76054
+      "tokens": 82210
     },
     "subsets": [
       {
@@ -195,10 +195,10 @@
           "lolly_chat_edit"
         ],
         "note": "Single-tool draft editor exposed on workChat invitations",
-        "bytes": 1132,
-        "chars": 1132,
+        "bytes": 2149,
+        "chars": 2149,
         "lines": 1,
-        "tokens": 369
+        "tokens": 701
       },
       {
         "id": "minimal-render-loop",
@@ -208,10 +208,10 @@
           "lolly_render"
         ],
         "note": "Core discover, describe and render trio",
-        "bytes": 16565,
-        "chars": 16563,
+        "bytes": 22419,
+        "chars": 22419,
         "lines": 1,
-        "tokens": 5382
+        "tokens": 7349
       },
       {
         "id": "deck-rebrand-pair",
@@ -220,10 +220,10 @@
           "lolly_check"
         ],
         "note": "Deck renovation plus verification gate",
-        "bytes": 38860,
-        "chars": 38860,
+        "bytes": 37934,
+        "chars": 37934,
         "lines": 1,
-        "tokens": 14007
+        "tokens": 13770
       },
       {
         "id": "deck-compose-pair",
@@ -232,10 +232,10 @@
           "lolly_check"
         ],
         "note": "Slide master composition plus verification gate",
-        "bytes": 32299,
-        "chars": 32299,
+        "bytes": 30978,
+        "chars": 30978,
         "lines": 1,
-        "tokens": 11364
+        "tokens": 11018
       },
       {
         "id": "batch-bom-pair",
@@ -244,222 +244,222 @@
           "lolly_check"
         ],
         "note": "Campaign BOM batch runner plus verification gate",
-        "bytes": 24721,
-        "chars": 24721,
+        "bytes": 23595,
+        "chars": 23595,
         "lines": 1,
-        "tokens": 8452
+        "tokens": 8149
       }
     ],
     "tools": [
       {
         "name": "lolly_rebrand",
-        "bytes": 19944,
-        "chars": 19944,
+        "bytes": 20002,
+        "chars": 20002,
         "lines": 1,
-        "tokens": 7522
+        "tokens": 7541
       },
       {
         "name": "lolly_check",
-        "bytes": 18903,
-        "chars": 18903,
+        "bytes": 17919,
+        "chars": 17919,
         "lines": 1,
-        "tokens": 6479
+        "tokens": 6223
       },
       {
         "name": "lolly_render",
-        "bytes": 15090,
-        "chars": 15088,
+        "bytes": 17555,
+        "chars": 17555,
         "lines": 1,
-        "tokens": 4886
+        "tokens": 5705
       },
       {
         "name": "lolly_compose",
-        "bytes": 13383,
-        "chars": 13383,
+        "bytes": 13046,
+        "chars": 13046,
         "lines": 1,
-        "tokens": 4879
-      },
-      {
-        "name": "lolly_resolve_intent",
-        "bytes": 12895,
-        "chars": 12895,
-        "lines": 1,
-        "tokens": 4679
+        "tokens": 4789
       },
       {
         "name": "lolly_read",
-        "bytes": 12643,
-        "chars": 12643,
+        "bytes": 12568,
+        "chars": 12568,
         "lines": 1,
-        "tokens": 4649
+        "tokens": 4631
+      },
+      {
+        "name": "lolly_resolve_intent",
+        "bytes": 12356,
+        "chars": 12356,
+        "lines": 1,
+        "tokens": 4521
       },
       {
         "name": "lolly_package",
-        "bytes": 12393,
-        "chars": 12393,
+        "bytes": 12042,
+        "chars": 12042,
         "lines": 1,
-        "tokens": 4306
-      },
-      {
-        "name": "lolly_measure_text",
-        "bytes": 11061,
-        "chars": 11061,
-        "lines": 1,
-        "tokens": 3864
+        "tokens": 4208
       },
       {
         "name": "lolly_build_url",
-        "bytes": 10764,
-        "chars": 10764,
+        "bytes": 11572,
+        "chars": 11572,
         "lines": 1,
-        "tokens": 3559
+        "tokens": 3816
       },
       {
-        "name": "lolly_inspect_tokens",
-        "bytes": 8278,
-        "chars": 8278,
+        "name": "lolly_measure_text",
+        "bytes": 10878,
+        "chars": 10878,
         "lines": 1,
-        "tokens": 3002
+        "tokens": 3817
       },
       {
         "name": "lolly_look",
-        "bytes": 7338,
-        "chars": 7338,
+        "bytes": 8885,
+        "chars": 8885,
         "lines": 1,
-        "tokens": 2449
-      },
-      {
-        "name": "lolly_trace_edges",
-        "bytes": 7215,
-        "chars": 7215,
-        "lines": 1,
-        "tokens": 2406
-      },
-      {
-        "name": "lolly_unpack",
-        "bytes": 6760,
-        "chars": 6760,
-        "lines": 1,
-        "tokens": 2581
+        "tokens": 2966
       },
       {
         "name": "lolly_inspect",
-        "bytes": 6715,
-        "chars": 6715,
+        "bytes": 8742,
+        "chars": 8742,
         "lines": 1,
-        "tokens": 2230
-      },
-      {
-        "name": "lolly_sample_color",
-        "bytes": 6344,
-        "chars": 6343,
-        "lines": 1,
-        "tokens": 2112
-      },
-      {
-        "name": "lolly_make_tool",
-        "bytes": 6137,
-        "chars": 6137,
-        "lines": 1,
-        "tokens": 2263
-      },
-      {
-        "name": "lolly_bom",
-        "bytes": 5805,
-        "chars": 5805,
-        "lines": 1,
-        "tokens": 1967
-      },
-      {
-        "name": "lolly_compile",
-        "bytes": 5462,
-        "chars": 5462,
-        "lines": 1,
-        "tokens": 1801
-      },
-      {
-        "name": "lolly_measure",
-        "bytes": 5462,
-        "chars": 5462,
-        "lines": 1,
-        "tokens": 1801
+        "tokens": 2912
       },
       {
         "name": "lolly_validate",
-        "bytes": 5414,
-        "chars": 5414,
+        "bytes": 8100,
+        "chars": 8100,
         "lines": 1,
-        "tokens": 1787
+        "tokens": 2695
+      },
+      {
+        "name": "lolly_inspect_tokens",
+        "bytes": 8045,
+        "chars": 8045,
+        "lines": 1,
+        "tokens": 2944
+      },
+      {
+        "name": "lolly_trace_edges",
+        "bytes": 7823,
+        "chars": 7823,
+        "lines": 1,
+        "tokens": 2609
+      },
+      {
+        "name": "lolly_sample_color",
+        "bytes": 7005,
+        "chars": 7005,
+        "lines": 1,
+        "tokens": 2326
+      },
+      {
+        "name": "lolly_compile",
+        "bytes": 6854,
+        "chars": 6854,
+        "lines": 1,
+        "tokens": 2245
+      },
+      {
+        "name": "lolly_unpack",
+        "bytes": 6777,
+        "chars": 6777,
+        "lines": 1,
+        "tokens": 2583
+      },
+      {
+        "name": "lolly_measure",
+        "bytes": 6774,
+        "chars": 6774,
+        "lines": 1,
+        "tokens": 2234
+      },
+      {
+        "name": "lolly_make_tool",
+        "bytes": 6113,
+        "chars": 6113,
+        "lines": 1,
+        "tokens": 2261
+      },
+      {
+        "name": "lolly_bom",
+        "bytes": 5663,
+        "chars": 5663,
+        "lines": 1,
+        "tokens": 1920
       },
       {
         "name": "lolly_draw_icon",
-        "bytes": 5318,
-        "chars": 5318,
+        "bytes": 4671,
+        "chars": 4671,
         "lines": 1,
-        "tokens": 1918
+        "tokens": 1665
       },
       {
         "name": "lolly_check_tool",
-        "bytes": 4213,
-        "chars": 4213,
+        "bytes": 4047,
+        "chars": 4047,
         "lines": 1,
-        "tokens": 1504
+        "tokens": 1469
       },
       {
         "name": "lolly_redact",
-        "bytes": 2478,
-        "chars": 2478,
+        "bytes": 3434,
+        "chars": 3434,
         "lines": 1,
-        "tokens": 838
-      },
-      {
-        "name": "lolly_scaffold_tool",
-        "bytes": 1815,
-        "chars": 1815,
-        "lines": 1,
-        "tokens": 622
-      },
-      {
-        "name": "lolly_verify",
-        "bytes": 1756,
-        "chars": 1756,
-        "lines": 1,
-        "tokens": 545
-      },
-      {
-        "name": "lolly_chat_edit",
-        "bytes": 1120,
-        "chars": 1120,
-        "lines": 1,
-        "tokens": 364
-      },
-      {
-        "name": "lolly_transform",
-        "bytes": 1008,
-        "chars": 1008,
-        "lines": 1,
-        "tokens": 352
-      },
-      {
-        "name": "lolly_list_tools",
-        "bytes": 980,
-        "chars": 980,
-        "lines": 1,
-        "tokens": 329
-      },
-      {
-        "name": "lolly_diff",
-        "bytes": 524,
-        "chars": 524,
-        "lines": 1,
-        "tokens": 166
+        "tokens": 1174
       },
       {
         "name": "lolly_describe_tool",
-        "bytes": 481,
-        "chars": 481,
+        "bytes": 2470,
+        "chars": 2470,
         "lines": 1,
-        "tokens": 160
+        "tokens": 840
+      },
+      {
+        "name": "lolly_list_tools",
+        "bytes": 2380,
+        "chars": 2380,
+        "lines": 1,
+        "tokens": 797
+      },
+      {
+        "name": "lolly_verify",
+        "bytes": 2214,
+        "chars": 2214,
+        "lines": 1,
+        "tokens": 737
+      },
+      {
+        "name": "lolly_chat_edit",
+        "bytes": 2137,
+        "chars": 2137,
+        "lines": 1,
+        "tokens": 696
+      },
+      {
+        "name": "lolly_transform",
+        "bytes": 2113,
+        "chars": 2113,
+        "lines": 1,
+        "tokens": 725
+      },
+      {
+        "name": "lolly_scaffold_tool",
+        "bytes": 1874,
+        "chars": 1874,
+        "lines": 1,
+        "tokens": 639
+      },
+      {
+        "name": "lolly_diff",
+        "bytes": 1510,
+        "chars": 1510,
+        "lines": 1,
+        "tokens": 488
       }
     ]
   },

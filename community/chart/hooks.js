@@ -504,6 +504,18 @@ const STYLE_PRESETS = {
     cornerRadius: 12, lineWidth: 6, pointSize: 16, titleSize: 50,
     titleWeight: 800, labelSize: 27, legendGap: 34, barPadding: 0.28,
   },
+  sanctuary: {
+    showGrid: true, showAxes: true, shadow: 'none', cornerRadius: 4,
+    barPadding: 0.34, lineWidth: 2, titleSize: 38, titleWeight: 500,
+    labelSize: 18, legendPosition: 'bc', legendGap: 32, legendRadius: 10,
+    tickCount: 4,
+  },
+  brutal: {
+    showGrid: true, showAxes: true, shadow: 'none', cornerRadius: 0,
+    barPadding: 0.16, lineWidth: 5, pointSize: 12, titleSize: 48,
+    titleWeight: 800, labelSize: 20, labelWeight: 700, showValues: true,
+    valueSize: 20, valueWeight: 800, legendRadius: 0, legendGap: 28,
+  },
   'iso-vector': {
     shadow: 'none', depth3d: 44, cornerRadius: 2,
   },
@@ -1183,7 +1195,7 @@ function chartThemeFromBrand(cfg) {
     motion: {
       easing: cfg.animEase === 'linear' ? 'linear' : 'smooth',
       durationMs: Math.round(cfg.animSpeed * 1000),
-      staggerMs: cfg.chartStyle === 'poster' ? 70 : 45,
+      staggerMs: cfg.chartStyle === 'poster' ? 70 : cfg.chartStyle === 'sanctuary' ? 65 : cfg.chartStyle === 'brutal' ? 30 : 45,
     },
     provenance: {
       palette: authored ? 'active-brand:authored-order' : 'derived:active-brand-primary',

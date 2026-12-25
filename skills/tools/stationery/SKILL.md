@@ -5,7 +5,7 @@ description: "Operate the Lolly Stationery tool (stationery) using its declared 
 
 # Stationery
 
-Tool ID: `stationery`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
+Tool ID: `stationery`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
 
 Business cards, letterhead and compliments slips from the design system, each piece sized to its real print trim, ready as a print PDF.
 
@@ -36,6 +36,8 @@ Required host APIs: none. Device capabilities: none.
 | accent | color |  |
 | ground | select |  |
 | density | select |  |
+| style | select |  |
+| edgeStyle | select |  |
 | layout | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.

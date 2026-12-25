@@ -22,7 +22,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  buildAgentDocs, buildAgentsMd, buildLlmsFullTxt, buildOpenApi, buildWellKnown,
+  HELM_SCHEMAS, buildAgentDocs, buildAgentsMd, buildLlmsFullTxt, buildOpenApi, buildWellKnown,
   AGENT_FILES, ROOT_ALIASES, RENDER_GET_FORMATS, RENDER_GET_MIME, RENDER_GET_TEXT, MCP_TOOLS, MCP_RESOURCES,
   type AgentDocsOpts,
 } from '../docs/agents-pages.ts';
@@ -128,6 +128,7 @@ test('agents.md names every entry point and the three ways to get bytes', () => 
   const md = buildAgentsMd(opts);
   for (const alias of ROOT_ALIASES) assert.ok(md.includes(`${URL}${alias.source}`), `agents.md must point at ${alias.source}`);
   for (const must of [
+    `${URL}/info/mcp-tokens.json`, ...Object.values(HELM_SCHEMAS),
     `${URL}/info/capabilities.json`, `${URL}/catalog/tools/index.json`, `${URL}/tools/{id}/tool.json`,
     `GET ${URL}/tool/{id}.{ext}?{inputs}`, 'https://mcp.lolly.tools/mcp', `${URL}/api/mcp`,
     'lolly install-browser', '`_v`', 'lolly://assets', `${URL}/info/build/url-mode.md`,
@@ -165,7 +166,7 @@ test('openapi.json is 3.1 and describes the render route from the same facts', (
   const ok = render.responses['200']!.content!;
   for (const f of RENDER_GET_FORMATS) assert.ok(ok[mimeForFormat(f)], `200 response lists ${mimeForFormat(f)}`);
   for (const code of ['304', '400', '404', '429', '500']) assert.ok(render.responses[code], `documents ${code}`);
-  for (const path of ['/catalog/tools/index.json', '/tools/{id}/tool.json', '/info/capabilities.json', '/.well-known/lolly.json', '/api/mcp']) {
+  for (const path of ['/catalog/tools/index.json', '/tools/{id}/tool.json', '/info/capabilities.json', '/info/mcp-tokens.json', '/.well-known/lolly.json', '/api/mcp']) {
     assert.ok(api.paths[path], `describes ${path}`);
   }
   // lolly.tools/api/mcp is open: no security requirement, no OAuth routes on this host,
@@ -188,15 +189,19 @@ test('the text-format list matches isTextFormat, so the response schemas follow 
 
 // ── well-known ────────────────────────────────────────────────────────────────
 
-test('the discovery record points every URL at the site (or the MCP host) and lists the render formats', () => {
+test('the discovery record links the published measurements, charts and render formats', () => {
   const wk = buildWellKnown(opts) as Record<string, unknown> & { render: { formats: string[] }; mcp: Record<string, unknown> };
   const walk = (v: unknown): string[] => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(walk) : v && typeof v === 'object' ? Object.values(v).flatMap(walk) : [];
   const urls = walk(wk).filter((s) => /^https?:\/\//.test(s));
   assert.ok(urls.length >= 15, 'a real record has many URLs');
   for (const s of urls) {
-    assert.ok(s.startsWith(URL) || s.startsWith('https://mcp.lolly.tools/') || s.startsWith('https://github.com/lolly-tools/'), `unexpected host in ${s}`);
+    assert.ok(s.startsWith(URL) || s.startsWith('https://mcp.lolly.tools/') || s.startsWith('https://github.com/lolly-tools/') || s.startsWith('https://raw.githubusercontent.com/lolly-tools/'), `unexpected host in ${s}`);
   }
   assert.deepEqual(wk.render.formats, [...RENDER_GET_FORMATS]);
+  assert.equal(wk.token_measurements, `${URL}/info/mcp-tokens.json`);
+  assert.match(String(wk.work_helm_values_schema), /lolly-work\/v[0-9.]+\/deploy\/helm\/values\.schema\.json$/);
+  assert.equal(wk.helm_values_schema, HELM_SCHEMAS.tools);
+  assert.equal(wk.sovereign_values_schema, HELM_SCHEMAS.sovereign);
   assert.equal(wk.engine, '9.9.9');
   assert.equal(wk.license, 'MPL-2.0');
   for (const alias of ROOT_ALIASES.filter((a) => a.source !== '/.well-known/lolly.json')) {

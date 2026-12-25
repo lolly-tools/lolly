@@ -72,7 +72,7 @@ test('the render endpoint is a hidden mode on a loopback socket with a per-launc
   for (const field of ['"port"', '"token"', '"pid"', '"version"']) {
     assert.match(renderServer, new RegExp(field), `render.json must carry ${field}`);
   }
-  assert.match(renderServer, /OsRng/, 'the token comes from the operating system, not a clock');
+  assert.match(renderServer, /rand::rngs::SysRng\s*\.try_fill_bytes/, 'the token comes from the operating system, not a clock');
   assert.match(renderServer, /fn clear_advert/, 'a dead server must not leave an address behind');
 });
 

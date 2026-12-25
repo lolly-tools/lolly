@@ -648,7 +648,7 @@ test('real observer invocation preserves compiler arguments and records only saf
     assert.equal(probeRun.status, 1, probeRun.stderr); assert.deepEqual(JSON.parse(await readFile(argvFile, 'utf8')), probeArgs);
     const probeStarted = JSON.parse(await readFile(startedFile, 'utf8'));
     assert.equal(probeStarted.status, 'started'); assert.equal(probeStarted.operation, 'capability-probe');
-    assert.equal(probeStarted.probeSourcesRechecked, false); assert.equal(probeStarted.capabilityProbe.id, 'anyhow@1.0.103:src/nightly.rs');
+    assert.equal(probeStarted.probeSourcesRechecked, false); assert.equal(probeStarted.capabilityProbe.id, 'anyhow@1.0.105:src/nightly.rs');
     assert.equal(probeStarted.capabilityProbe.argvSha256, sha256(JSON.stringify(probeArgs)));
     assert.ok(!JSON.stringify(probeStarted).includes(fixture) && !JSON.stringify(probeStarted).includes(anyhowProbeSource));
     const probes = await compilerProvenance(guard, binding); assert.equal(probes.invocationCount, 3); assert.equal(probes.nonzeroCapabilityProbes, 1);
@@ -722,7 +722,7 @@ test('build timeout cleans an explicitly leased detached descendant and interrup
 });
 
 /*
- * Exact public fixtures: https://github.com/dtolnay/anyhow, crate 1.0.103,
+ * Exact public fixtures: https://github.com/dtolnay/anyhow, crate 1.0.105,
  * build.rs and src/nightly.rs. Upstream offers MIT OR Apache-2.0; these
  * copied fixture portions are used under the following MIT terms.
  * Permission is hereby granted, free of charge, to any
@@ -1012,25 +1012,25 @@ function anyhowProbeArgs(target: string, triple = 'aarch64-apple-darwin'): strin
     'src/nightly.rs', '--target', triple];
 }
 async function anyhowProbeFiles(parent: string, target: string): Promise<string> {
-  const cwd = join(parent, 'anyhow-1.0.103'); await mkdir(join(cwd, 'src'), { recursive: true });
+  const cwd = join(parent, 'anyhow-1.0.105'); await mkdir(join(cwd, 'src'), { recursive: true });
   await mkdir(anyhowProbeArgs(target)[7]!, { recursive: true });
-  await writeFile(join(cwd, 'Cargo.toml'), '[package]\nname = "anyhow"\nversion = "1.0.103"\nbuild = "build.rs"\n');
+  await writeFile(join(cwd, 'Cargo.toml'), '[package]\nname = "anyhow"\nversion = "1.0.105"\nbuild = "build.rs"\n');
   await writeFile(join(cwd, 'build.rs'), anyhowProbeBuild); await writeFile(join(cwd, 'src/nightly.rs'), anyhowProbeSource); return cwd;
 }
 
 test('capability probe grammar requires exact pinned argv, source identity and owned probe output', async () => {
-  const target = '/owned/target', cwd = '/registry/anyhow-1.0.103', args = anyhowProbeArgs(target);
+  const target = '/owned/target', cwd = '/registry/anyhow-1.0.105', args = anyhowProbeArgs(target);
   const candidate = capabilityProbeCandidate(args, cwd, target); assert.ok(candidate);
   const facts = { lock: await readFile(join(root, 'shells/tauri-mobile/src-tauri/Cargo.lock'), 'utf8'),
-    manifest: '[package]\nname = "anyhow"\nversion = "1.0.103"\nbuild = "build.rs"\n',
+    manifest: '[package]\nname = "anyhow"\nversion = "1.0.105"\nbuild = "build.rs"\n',
     buildSha256: sha256(anyhowProbeBuild), sourceSha256: sha256(anyhowProbeSource) };
   const receipt = capabilityProbeReceipt(candidate, facts); validateCapabilityProbe(receipt);
-  assert.equal(receipt.argvSha256, sha256(JSON.stringify(args))); assert.equal(receipt.id, 'anyhow@1.0.103:src/nightly.rs');
+  assert.equal(receipt.argvSha256, sha256(JSON.stringify(args))); assert.equal(receipt.id, 'anyhow@1.0.105:src/nightly.rs');
   assert.ok(!JSON.stringify(receipt).includes(cwd) && !JSON.stringify(receipt).includes(args[7]!));
-  for (const changed of [{ lock: facts.lock.replace('version = "1.0.103"', 'version = "1.0.104"') },
-    { lock: facts.lock.replace('2a4385e2e34eb35d6b3efe798b9eb88096925d87726c0798709bf56d9ed84af3', '0'.repeat(64)) },
-    { lock: facts.lock + '\n[[package]]\nname = "anyhow"\nversion = "1.0.103"\n' },
-    { manifest: facts.manifest.replace('1.0.103', '1.0.104') }, { buildSha256: '0'.repeat(64) }, { sourceSha256: '0'.repeat(64) }])
+  for (const changed of [{ lock: facts.lock.replace('version = "1.0.105"', 'version = "1.0.999"') },
+    { lock: facts.lock.replace('2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902', '0'.repeat(64)) },
+    { lock: facts.lock + '\n[[package]]\nname = "anyhow"\nversion = "1.0.105"\n' },
+    { manifest: facts.manifest.replace('1.0.105', '1.0.999') }, { buildSha256: '0'.repeat(64) }, { sourceSha256: '0'.repeat(64) }])
     assert.throws(() => capabilityProbeReceipt(candidate, { ...facts, ...changed }));
   for (const changed of [[...args, '-Copt-level=3'], [...args, '@private.rsp'], args.map(arg => arg === 'src/nightly.rs' ? 'src/lib.rs' : arg),
     args.map(arg => arg === args[7] ? '/outside/out/probe' : arg), args.map(arg => arg === args[7] ? '/owned/target/../outside/out/probe' : arg),
@@ -1038,9 +1038,9 @@ test('capability probe grammar requires exact pinned argv, source identity and o
     assert.equal(capabilityProbeCandidate(changed, cwd, target), null);
 
   for (const [name, version, cfg, edition, sources] of [
-    ['proc-macro2', '1.0.106', 'procmacro2_build_probe', '2021', ['src/probe/proc_macro_span.rs', 'src/probe/proc_macro_span_location.rs', 'src/probe/proc_macro_span_file.rs']],
-    ['anyhow', '1.0.103', 'anyhow_build_probe', '2018', ['src/nightly.rs']],
-    ['thiserror', '1.0.69', null, '2018', ['build/probe.rs']], ['thiserror', '2.0.18', null, '2018', ['build/probe.rs']],
+    ['proc-macro2', '1.0.107', 'procmacro2_build_probe', '2021', ['src/probe/proc_macro_span.rs', 'src/probe/proc_macro_span_location.rs', 'src/probe/proc_macro_span_file.rs']],
+    ['anyhow', '1.0.105', 'anyhow_build_probe', '2018', ['src/nightly.rs']],
+    ['thiserror', '1.0.69', null, '2018', ['build/probe.rs']], ['thiserror', '2.0.21', null, '2018', ['build/probe.rs']],
   ] as const) for (const source of sources) for (const triple of ['aarch64-apple-ios', 'aarch64-apple-darwin']) for (const profile of ['debug', 'release']) {
     const expected = [...(cfg ? ['--cfg=' + cfg] : []), '--edition=' + edition, '--crate-name=' + (name === 'proc-macro2' ? 'proc_macro2' : name),
       '--crate-type=lib', '--cap-lints=allow', '--emit=dep-info,metadata', '--out-dir',
@@ -1048,9 +1048,9 @@ test('capability probe grammar requires exact pinned argv, source identity and o
     const matched = capabilityProbeCandidate(expected, '/registry/' + name + '-' + version, target); assert.ok(matched);
     assert.equal(matched.source, source); assert.equal(matched.argvSha256, sha256(JSON.stringify(expected)));
   }
-  assert.equal(capabilityProbeCandidate(args, '/registry/anyhow-1.0.104', target), null);
-  assert.equal(capabilityProbeCandidate(args, '/registry/../anyhow-1.0.103', target), null);
-  for (const changed of [{ ...receipt, id: 'anyhow@1.0.104:src/nightly.rs' }, { ...receipt, extra: 'private-value' },
+  assert.equal(capabilityProbeCandidate(args, '/registry/anyhow-1.0.999', target), null);
+  assert.equal(capabilityProbeCandidate(args, '/registry/../anyhow-1.0.105', target), null);
+  for (const changed of [{ ...receipt, id: 'anyhow@1.0.999:src/nightly.rs' }, { ...receipt, extra: 'private-value' },
     { ...receipt, packageChecksum: '0'.repeat(64) }, { ...receipt, buildScriptSha256: '0'.repeat(64) }]) assert.throws(() => validateCapabilityProbe(changed));
 });
 
@@ -1064,7 +1064,7 @@ test('capability source observation refuses changed files and rechecks after the
     await assert.rejects(observeCapabilityProbe(args, { repo: root, target }, cwd), /source changed/);
     await writeFile(join(cwd, 'src/nightly.rs'), anyhowProbeSource); await writeFile(join(cwd, 'build.rs'), 'changed build');
     await assert.rejects(observeCapabilityProbe(args, { repo: root, target }, cwd), /build script changed/);
-    await writeFile(join(cwd, 'build.rs'), anyhowProbeBuild); await writeFile(join(cwd, 'Cargo.toml'), '[package]\nname = "anyhow"\nversion = "1.0.104"\nbuild = "build.rs"\n');
+    await writeFile(join(cwd, 'build.rs'), anyhowProbeBuild); await writeFile(join(cwd, 'Cargo.toml'), '[package]\nname = "anyhow"\nversion = "1.0.999"\nbuild = "build.rs"\n');
     await assert.rejects(observeCapabilityProbe(args, { repo: root, target }, cwd));
     await anyhowProbeFiles(output, target); await rm(join(cwd, 'src/nightly.rs')); await symlink(join(cwd, 'build.rs'), join(cwd, 'src/nightly.rs'));
     await assert.rejects(observeCapabilityProbe(args, { repo: root, target }, cwd), /canonical/);

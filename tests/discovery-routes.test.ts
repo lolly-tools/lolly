@@ -29,7 +29,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROBOTS_FILE = 'shells/web/public/robots-lolly-tools.txt';
 const ROBOTS_TEXT = readFileSync(resolve(ROOT, ROBOTS_FILE), 'utf8');
 const APP_SHELL = '<!DOCTYPE html>\n<html lang="en" data-theme="light">\n<head>\n  <meta charset="UTF-8" />\n';
-const SITEMAP_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n';
+const SITEMAP_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n<xhtml:link rel="alternate" hreflang="x-default" href="https://lolly.tools/info/"/>\n';
 
 interface Rule { source: string; destination: string; permanent?: boolean; has?: unknown }
 const vercel = JSON.parse(readFileSync(resolve(ROOT, 'vercel.json'), 'utf8')) as { rewrites: Rule[]; redirects: Rule[] };
@@ -86,7 +86,10 @@ test('vercel.json redirects the root /sitemap.xml permanently to the /info sitem
 
 test('the probe covers every discovery route', () => {
   assert.deepEqual(DISCOVERY_ROUTES.map((r) => r.path).sort(), [
-    '/.well-known/lolly.json', '/agents.md', '/info/agents.md', '/info/llms.txt',
+    '/.well-known/lolly.json', '/agents.md', '/info/agents.md',
+    '/info/build/mental-model-and-gotchas.md', '/info/create/collaborating-with-agents.md',
+    '/info/create/compare-ai-design-mcps.md', '/info/index.md', '/info/llms.txt',
+    '/info/manage/partner-portals-mcp.md', '/info/mcp-tokens.json',
     '/info/sitemap.xml', '/info/start/quickstart.md', '/llms-full.txt', '/llms.txt',
     '/openapi.json', '/robots.txt', '/sitemap.xml',
   ]);
@@ -129,6 +132,14 @@ test('sitemap: accepts XML that opens with <?xml and a <urlset, refuses the wron
   assert.match(classifyDiscoveryResponse(r, { status: 200, contentType: 'text/plain', body: SITEMAP_HEAD }).join('\n'), /Content-Type/);
   assert.match(classifyDiscoveryResponse(r, { status: 200, contentType: 'application/xml', body: `\n${SITEMAP_HEAD}` }).join('\n'), /<\?xml/);
   assert.match(classifyDiscoveryResponse(r, { status: 200, contentType: 'application/xml', body: '<?xml version="1.0"?>\n<sitemapindex>' }).join('\n'), /<urlset/);
+});
+
+test('the probe rejects a stale landing page or sitemap even with a correct MIME type', () => {
+  const index = DISCOVERY_ROUTES.find(r => r.path === '/info/index.md')!;
+  assert.match(classifyDiscoveryResponse(index, { status: 200, contentType: 'text/markdown', body: '# Lolly' }).join(), /calculator/);
+  assert.match(classifyDiscoveryResponse(route('sitemap'), {
+    status: 200, contentType: 'application/xml', body: SITEMAP_HEAD.replace('x-default', 'en'),
+  }).join(), /x-default/);
 });
 
 test('llms.txt and the Markdown twin: accept their own types only', () => {
@@ -185,8 +196,14 @@ test('the probe sends HEAD then a bounded GET, with the bypass header and no red
       case '/info/llms.txt': return new Response(body('# Lolly\n'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
       case '/agents.md':
       case '/info/agents.md': return new Response(body('# Lolly agents\n'), { headers: { 'content-type': 'text/markdown; charset=utf-8' } });
+      case '/info/mcp-tokens.json':
       case '/openapi.json':
       case '/.well-known/lolly.json': return new Response(body('{}'), { headers: { 'content-type': 'application/json' } });
+      case '/info/index.md': return new Response(body('[Compare](/info/#savings)'), { headers: { 'content-type': 'text/markdown' } });
+      case '/info/build/mental-model-and-gotchas.md':
+      case '/info/create/collaborating-with-agents.md':
+      case '/info/create/compare-ai-design-mcps.md':
+      case '/info/manage/partner-portals-mcp.md':
       case '/info/start/quickstart.md': return new Response(body('# Quickstart\n'), { headers: { 'content-type': 'text/markdown; charset=utf-8' } });
       default: return new Response(body(APP_SHELL), { headers: { 'content-type': 'text/html; charset=utf-8' } });
     }

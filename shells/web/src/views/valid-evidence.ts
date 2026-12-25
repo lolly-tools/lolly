@@ -120,8 +120,10 @@ export function applyDepth(root: HTMLElement, depth: VerifyDepth, fileAt: (index
   syncSeg(root, depth, 'data-verify-depth');
   for (const result of root.querySelectorAll<HTMLElement>('.valid-result')) {
     if (result.dataset.vfDepth === depth) continue;
-    // A report starts with the raw metadata closed in Summary: the sections above already say what matters.
-    if (!result.dataset.vfDepth && depth === 'summary') result.querySelectorAll<HTMLDetailsElement>('.vf-column details.valid-meta[open]').forEach((d) => { d.open = false; });
+    // A report starts with disclosures closed in Summary: the answer slots above already say what matters.
+    if (!result.dataset.vfDepth && depth === 'summary') {
+      result.querySelectorAll<HTMLDetailsElement>('.vf-column details.valid-meta[open], .vf-column details.valid-steps[open], .vf-column details.valid-sources[open], .vf-column details.valid-text-preflight[open]').forEach((d) => { d.open = false; });
+    }
     result.dataset.vfDepth = depth;
     for (const block of result.querySelectorAll<HTMLElement>('[data-evidence-only]')) {
       block.hidden = depth !== 'evidence';

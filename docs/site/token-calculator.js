@@ -6,11 +6,11 @@
  */
 
 export const BENCHMARK_SETUP = Object.freeze({
-  fullToolsList: 76054,
+  fullToolsList: 82210,
   skillCore: 6707,
-  minimalRenderLoop: 5382,
-  deckComposePair: 11364,
-  deckRebrandPair: 14007,
+  minimalRenderLoop: 7349,
+  deckComposePair: 11018,
+  deckRebrandPair: 13770,
   cardSkill: 695,
   chartSkill: 2025,
 });

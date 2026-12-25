@@ -21,6 +21,7 @@ import { buildExportC2paOpts } from '@lolly-tools/node-shell/c2pa-opts';
 import { inputFindingMessage, missingAssetMessage, assertRenderOk } from '@lolly-tools/node-shell/render-integrity';
 import { withoutSvgCredentials } from '@lolly-tools/node-shell/lolly-file';
 import { assertExportLocked, exportPasswordRefusal } from '@lolly-tools/node-shell/export-lock';
+import { isFileTransform } from '@lolly-tools/node-shell/transform-tool';
 import type { RenderDims } from '@lolly-tools/node-shell/webshell-render';
 import { toolFetchFile } from './catalog.ts';
 import { getProfile } from './store.ts';
@@ -31,6 +32,7 @@ import { createNetAPI } from '@lolly-tools/node-shell/net';
 import type { HostV1, IngredientCredential, Profile } from '@lolly-tools/core/host-v1';
 import type { DesignExportRouteRecord } from '../../../engine/src/design-export-route.ts';
 import type { JSDOM } from 'jsdom';
+import { extname } from 'node:path';
 
 export type Runtime = Awaited<ReturnType<typeof createRuntime>>;
 export type Manifest = Awaited<ReturnType<typeof loadTool>>['manifest'];
@@ -209,10 +211,14 @@ export function isCaptureTool(manifest: Manifest): boolean {
   return ((manifest as { capabilities?: string[] }).capabilities ?? []).includes('capture');
 }
 
-/** True when the tool is a file-in/file-out transform utility (strip-data, compress-pdf)
- * - its output is a FILE via the exportFile hook, not a render. */
+/** True when the tool is a file-in/file-out transform utility (pages, redact,
+ * clean, trim) - its output is a FILE via the exportFile hook, not a render.
+ * Reuses the shared isFileTransform helper and requires a file input so canvas
+ * editors like text-helper and write stay interactive HTML documents in the TUI. */
 export function isTransform(manifest: Manifest): boolean {
-  return Boolean((manifest as { hooks?: { exportFile?: unknown } }).hooks?.exportFile);
+  const m = manifest as { hooks?: { exportFile?: unknown; exportStill?: unknown }; render?: { export?: unknown }; inputs?: Array<{ type?: string }> };
+  if (!isFileTransform(m)) return false;
+  return (m.inputs ?? []).some((i) => i.type === 'file');
 }
 
 function canvasOf(dom: JSDOM): HTMLElement {
@@ -446,15 +452,23 @@ export async function exportToFile(
     return buf.length;
   };
 
-  // 1. On-device transform utilities (strip-data, compress-pdf) produce bytes via the
-  //    exportFile hook, not a render.
+  // 1. On-device transform utilities (pages, redact, clean, trim) produce bytes via
+  //    the exportFile hook, not a render.
   if (transform) {
-    // exportFile returns one result or a batch (a `multiple` file input). The CLI/TUI
-    // path is single-file (one --file arg → one --output), so take the first result.
     const res = await runtime.exportFile(dims.password ? { password: dims.password } : {});
     const first = Array.isArray(res) ? res[0] : res;
     if (!first?.bytes) throw new Error('exportFile produced no bytes');
-    return write(first.bytes as Uint8Array);
+    // Honour the extension returned by exportFile (e.g. .pdf, .zip, .mp3) instead of
+    // writing under the manifest's first declared format.
+    const actualExt = typeof first.filename === 'string' ? extname(first.filename) : '';
+    const targetPath = actualExt && extname(outPath).toLowerCase() !== actualExt.toLowerCase()
+      ? outPath.slice(0, outPath.length - extname(outPath).length) + actualExt
+      : outPath;
+    if (dims.password) await assertExportLocked(first.bytes as Uint8Array, actualExt.replace(/^\./, '') || fmt, dims.password);
+    await mkdir(dirname(targetPath), { recursive: true });
+    const buf = Buffer.from(first.bytes as Uint8Array);
+    await writeFile(targetPath, buf);
+    return buf.length;
   }
 
   // 2. Capture tools (url-shot): drive Chromium straight at the target URL. Produces

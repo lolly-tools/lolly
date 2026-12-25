@@ -1,0 +1,176 @@
+[
+  {
+    "label": "Retainer proposal",
+    "values": {
+      "style": "sanctuary",
+      "heading": "Retainer proposal",
+      "customer": "Harbour Advisory",
+      "number": "Q-2048",
+      "date": "2026-11-01",
+      "validUntil": "2026-11-30",
+      "currency": "USD",
+      "lines": {
+        "columns": [
+          "Item",
+          "Quantity",
+          "Unit price"
+        ],
+        "rows": [
+          [
+            "Monthly design direction",
+            "3",
+            "4200"
+          ],
+          [
+            "System governance reviews",
+            "3",
+            "1800"
+          ],
+          [
+            "Priority advisory hours",
+            "12",
+            "220"
+          ]
+        ]
+      },
+      "discount": 5,
+      "tax": 0,
+      "taxLabel": "Tax",
+      "highlight": 0,
+      "notes": "Quarterly commitment billed monthly in advance. Unused hours roll over once."
+    }
+  },
+  {
+    "label": "Event build estimate",
+    "values": {
+      "style": "signal",
+      "heading": "Event build estimate",
+      "customer": "Northside Forum",
+      "number": "Q-2052",
+      "date": "2026-11-04",
+      "validUntil": "2026-12-04",
+      "currency": "EUR",
+      "lines": {
+        "columns": [
+          "Item",
+          "Quantity",
+          "Unit price"
+        ],
+        "rows": [
+          [
+            "Stage backdrop and rigging",
+            "1",
+            "9600"
+          ],
+          [
+            "Wayfinding signage package",
+            "1",
+            "4400"
+          ],
+          [
+            "Audio and lighting crew",
+            "2",
+            "1950"
+          ],
+          [
+            "On-site print contingency",
+            "1",
+            "1200"
+          ]
+        ]
+      },
+      "discount": 0,
+      "tax": 21,
+      "taxLabel": "VAT",
+      "highlight": 2,
+      "notes": "Signage proof approval required 14 days before load-in. Prices exclude VAT."
+    }
+  },
+  {
+    "label": "SaaS renewal quote",
+    "values": {
+      "style": "executive",
+      "heading": "Renewal quote",
+      "customer": "Alder Systems",
+      "number": "Q-2061",
+      "date": "2026-11-08",
+      "validUntil": "2026-12-15",
+      "currency": "GBP",
+      "lines": {
+        "columns": [
+          "Item",
+          "Quantity",
+          "Unit price"
+        ],
+        "rows": [
+          [
+            "Annual workspace seats",
+            "45",
+            "240"
+          ],
+          [
+            "Single sign-on and audit logs",
+            "1",
+            "3600"
+          ],
+          [
+            "Dedicated onboarding check-ins",
+            "4",
+            "450"
+          ]
+        ]
+      },
+      "discount": 10,
+      "tax": 20,
+      "taxLabel": "VAT",
+      "highlight": 0,
+      "notes": "12-month renewal from 1 January. Net 30 payment terms."
+    }
+  },
+  {
+    "label": "Creative sprint scope",
+    "values": {
+      "style": "editorial",
+      "heading": "Sprint scope",
+      "customer": "Kestrel Studio",
+      "number": "Q-2074",
+      "date": "2026-11-12",
+      "validUntil": "2026-11-26",
+      "currency": "EUR",
+      "lines": {
+        "columns": [
+          "Item",
+          "Quantity",
+          "Unit price"
+        ],
+        "rows": [
+          [
+            "Discovery and brand audit",
+            "1",
+            "2800"
+          ],
+          [
+            "Concept direction routes",
+            "2",
+            "2400"
+          ],
+          [
+            "Template build and hand-off",
+            "1",
+            "5200"
+          ],
+          [
+            "Optional launch motion kit",
+            "1",
+            ""
+          ]
+        ]
+      },
+      "discount": 0,
+      "tax": 0,
+      "taxLabel": "VAT",
+      "highlight": 4,
+      "notes": "Optional line confirmed after concept sign-off. Two-week sprint cadence."
+    }
+  }
+]

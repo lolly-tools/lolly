@@ -25,6 +25,11 @@
   font-family: var(--font-brand, system-ui, sans-serif);
 }
 
+.lw-svg text.lw-index {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
 .lw-empty-layer {
   position: absolute;
   inset: 0;

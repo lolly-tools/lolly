@@ -1680,7 +1680,7 @@
   "tests/studio3d-compat.browser.test.ts": 4,
   "tests/studio3d-geometry-fixtures.test.ts": 1,
   "tests/studio3d-geometry.test.ts": 1,
-  "tests/studio3d-inset.test.ts": 2,
+  "tests/studio3d-inset.test.ts": 1,
   "tests/studio3d-library.browser.test.ts": 2,
   "tests/studio3d-lifecycle.browser.test.ts": 4,
   "tests/studio3d-look.test.ts": 3,

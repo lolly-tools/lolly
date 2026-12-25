@@ -3,46 +3,106 @@
     <!-- Controls hug the right: the top-left is left clear for the shell's fixed
          back pill (position:fixed, z-index 99999) whose label width is unbounded. -->
     <span class="rwc-flex"></span>
-    <select class="rwc-mode" data-rwc-mode aria-label="Language for the JS pane" title="Language / preprocessor for the JS pane">
-      <option value="none">Plain JS</option>
-      <option value="jsx">JSX (React)</option>
-      <option value="ts">TypeScript</option>
-      <option value="tsx">TSX (React + TS)</option>
-    </select>
-    <!-- The real Lolly app theme switcher (light → dark → brand) - the shell injects
-         createThemeToggle() here (tool.ts mountToolbarSlots). The tool palette follows
-         --background/--primary, so this re-themes the whole editor. Syntax colours now
-         follow the brand theme automatically (the old syntax-only dropdown was removed;
-         its handler was already null-guarded). -->
-    <span class="rwc-theme-slot" data-shell-slot="theme"></span>
-    <button class="rwc-about-btn" type="button" data-rwc-about-open aria-haspopup="dialog" aria-label="About Run Web Code">i</button>
-    <label class="rwc-auto" title="Re-run automatically as you type">
-      <input type="checkbox" data-rwc-auto checked> Auto-run
-    </label>
-    <button class="rwc-btn rwc-ghost" type="button" data-rwc-layout aria-label="Toggle layout" title="Side-by-side / stacked">⊞</button>
-    <button class="rwc-btn rwc-ghost" type="button" data-rwc-fullscreen aria-label="Toggle fullscreen" aria-pressed="false" title="Fullscreen (whole browser window)">⛶</button>
-    <!-- Full-page mode: hide all chrome, the live preview takes over the whole viewport
-         (deep-linkable via ?full). A floating top-right control returns to the split view. -->
-    <button class="rwc-btn rwc-ghost rwc-svgbtn" type="button" data-rwc-fullpage aria-pressed="false" aria-label="Full page - preview only" title="Full page - the preview fills the whole window (shareable with ?full)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M6.5 9.3h11"/></svg>
-    </button>
-    <!-- Put this demo on a Design slide (plan 288): copies a link carrying the code, and a
-         paste onto the Design canvas makes a live web page box with the demo's own picture. -->
-    <button class="rwc-btn rwc-ghost rwc-svgbtn" type="button" data-rwc-slide aria-label="Copy for a slide" title="Copy a link to paste onto a Design slide, where the demo runs live">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m10 8.5-2 2 2 2M14 8.5l2 2-2 2"/></svg>
-    </button>
-    <div class="rwc-sess" data-rwc-sess>
-      <span class="rwc-sess-name" data-rwc-sess-name hidden></span>
-      <button class="rwc-btn rwc-ghost" type="button" data-rwc-save title="Save the current code (updates the open session, or names a new one)">Save</button>
-      <!-- Opens the docked sessions drawer (below, in the body) for quick-switching. -->
-      <button class="rwc-btn rwc-ghost" type="button" data-rwc-sess-open aria-haspopup="true" aria-expanded="false" aria-controls="rwc-sessbar" title="Saved sessions - a quick-switch panel">Sessions</button>
+
+    <div class="rwc-group" role="group" aria-label="Code options">
+      <select class="rwc-mode" data-rwc-presets aria-label="Starter presets" title="Load a starter preset">
+        <option value="">Presets…</option>
+        <option value="starter">Starter</option>
+        <option value="card">Modern card</option>
+        <option value="canvas">Canvas sketch</option>
+        <option value="react">React counter</option>
+        <option value="ts">TypeScript list</option>
+        <option value="svg">SVG poster</option>
+      </select>
+      <select class="rwc-mode" data-rwc-mode aria-label="Language for the JS pane" title="Language / preprocessor for the JS pane">
+        <option value="none">Plain JS</option>
+        <option value="jsx">JSX (React)</option>
+        <option value="ts">TypeScript</option>
+        <option value="tsx">TSX (React + TS)</option>
+      </select>
     </div>
-    <button class="rwc-btn rwc-ghost" type="button" data-rwc-reset title="Load the starter example">Reset</button>
-    <!-- The shell relocates its render/export pill here (tool.ts placeActions →
-         [data-shell-slot="export"]) instead of floating it over the stage. -->
+
+    <div class="rwc-seg" role="group" aria-label="Pane layout">
+      <button class="rwc-seg-btn is-on" type="button" data-rwc-view="split" aria-pressed="true" title="Side-by-side split view" aria-label="Side-by-side split view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>
+      </button>
+      <button class="rwc-seg-btn" type="button" data-rwc-layout aria-pressed="false" title="Stacked top/bottom view" aria-label="Toggle layout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/></svg>
+      </button>
+      <button class="rwc-seg-btn" type="button" data-rwc-view="code" aria-pressed="false" title="Code only (expand editor)" aria-label="Code only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 10-2 2 2 2m6-4 2 2-2 2m-2-4-2 8"/></svg>
+      </button>
+      <button class="rwc-seg-btn" type="button" data-rwc-view="preview" aria-pressed="false" title="Preview only" aria-label="Preview only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
+      </button>
+    </div>
+
+    <div class="rwc-group rwc-sess" data-rwc-sess>
+      <span class="rwc-sess-name" data-rwc-sess-name hidden></span>
+      <button class="rwc-btn rwc-ghost rwc-compact" type="button" data-rwc-save title="Save current code (⌘S)">Save</button>
+      <button class="rwc-btn rwc-ghost rwc-compact" type="button" data-rwc-sess-open aria-haspopup="true" aria-expanded="false" aria-controls="rwc-sessbar" title="Saved sessions">Sessions</button>
+    </div>
+
+    <div class="rwc-group" role="group" aria-label="Focus and menu">
+      <button class="rwc-btn rwc-ghost rwc-svgbtn" type="button" data-rwc-focus aria-pressed="false" aria-label="Focus mode" title="Distraction-free focus mode (⌘⇧F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></svg>
+      </button>
+      <button class="rwc-btn rwc-ghost rwc-svgbtn" type="button" data-rwc-fullpage aria-pressed="false" aria-label="Full page - preview only" title="Full page preview (?full)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </button>
+      <div class="rwc-more-wrap">
+        <button class="rwc-btn rwc-ghost rwc-svgbtn" type="button" data-rwc-more-btn aria-haspopup="menu" aria-expanded="false" aria-controls="rwc-more-menu" aria-label="More actions" title="More actions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        </button>
+        <div class="rwc-menu" id="rwc-more-menu" data-rwc-more-menu role="menu" hidden>
+          <label class="rwc-menu-toggle" title="Re-run automatically as you type">
+            <span>Auto-run</span>
+            <input type="checkbox" data-rwc-auto checked>
+          </label>
+          <label class="rwc-menu-toggle" title="Wrap long lines in editor">
+            <span>Word wrap</span>
+            <input type="checkbox" data-rwc-wrap>
+          </label>
+          <div class="rwc-menu-row">
+            <span>Text size</span>
+            <span class="rwc-stepper">
+              <button type="button" data-rwc-fs="-1" aria-label="Decrease font size">−</button>
+              <span data-rwc-fs-val>13</span>
+              <button type="button" data-rwc-fs="1" aria-label="Increase font size">+</button>
+            </span>
+          </div>
+          <div class="rwc-menu-sep" role="separator"></div>
+          <button class="rwc-menu-item" type="button" role="menuitem" data-rwc-slide title="Copy link to paste onto a Design slide">
+            <span>Copy for slide</span>
+          </button>
+          <button class="rwc-menu-item" type="button" role="menuitem" data-rwc-fullscreen aria-pressed="false">
+            <span>Window fullscreen</span>
+          </button>
+          <button class="rwc-menu-item" type="button" role="menuitem" data-rwc-reset>
+            <span>Reset to starter</span>
+          </button>
+          <div class="rwc-menu-sep" role="separator"></div>
+          <button class="rwc-menu-item" type="button" role="menuitem" data-rwc-about-open aria-haspopup="dialog">
+            <span>About &amp; shortcuts</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- The real Lolly app theme switcher (light -> dark -> brand) - the shell injects
+         createThemeToggle() here (tool.ts mountToolbarSlots). -->
+    <span class="rwc-theme-slot" data-shell-slot="theme"></span>
+    <!-- The shell relocates its render/export pill here (tool.ts placeActions). -->
     <span class="rwc-export-slot" data-shell-slot="export"></span>
-    <button class="rwc-btn rwc-run" type="button" data-rwc-run>Run <kbd class="rwc-kbd">⌘⏎</kbd></button>
+    <button class="rwc-btn rwc-run" type="button" data-rwc-run title="Run code (⌘⏎)">Run <kbd class="rwc-kbd">⌘⏎</kbd></button>
   </header>
+
+  <!-- Minimal floating toolbar shown only during distraction-free Focus mode. -->
+  <div class="rwc-focus-pill" data-rwc-focus-pill data-export-hide aria-label="Focus mode controls">
+    <button class="rwc-fpill-btn" type="button" data-rwc-focus-exit title="Exit focus mode (Esc)">Exit focus</button>
+    <button class="rwc-fpill-btn" type="button" data-rwc-focus-run title="Run code (⌘⏎)">Run</button>
+    <button class="rwc-fpill-btn" type="button" data-rwc-focus-layout title="Toggle split / stacked">Layout</button>
+  </div>
 
   <div class="rwc-body" data-rwc-body data-export-hide>
     <!-- Optional docked sessions panel - an overlay drawer for quick-switching
@@ -62,52 +122,81 @@
 
     <section class="rwc-editor" aria-label="Code editor">
       <!-- Slim rail shown only while the editor is collapsed; click to expand. -->
-      <button class="rwc-rail" type="button" data-rwc-expand="editor" aria-label="Expand code editor" title="Expand editor"><span class="rwc-rail-label">Code ›</span></button>
+      <button class="rwc-rail" type="button" data-rwc-expand="editor" aria-label="Expand code editor" title="Expand editor"><span class="rwc-rail-label">Code</span></button>
       <div class="rwc-tabs" role="tablist" aria-label="Code language">
         <button class="rwc-tab is-active" type="button" role="tab" aria-selected="true" data-pane="html">HTML<span class="rwc-tab-dot" data-dot="html" hidden></span></button>
         <button class="rwc-tab" type="button" role="tab" aria-selected="false" data-pane="css">CSS<span class="rwc-tab-dot" data-dot="css" hidden></span></button>
         <button class="rwc-tab" type="button" role="tab" aria-selected="false" data-pane="js"><span data-js-label>JS</span><span class="rwc-tab-dot" data-dot="js" hidden></span></button>
         <span class="rwc-saved" data-rwc-saved role="status" aria-live="polite"></span>
         <span class="rwc-tabs-gap"></span>
-        <button class="rwc-tab rwc-tab-head" type="button" role="tab" aria-selected="false" data-pane="head" title="Persistent <head> - added to every preview, and travels with a saved or shared pen">Head<span class="rwc-tab-dot" data-dot="head" hidden></span></button>
-        <button class="rwc-collapse" type="button" data-rwc-collapse="editor" aria-label="Collapse code editor" title="Collapse editor - give the preview the full width">⟨</button>
+        <span class="rwc-cursor" data-rwc-cursor aria-hidden="true">Ln 1, Col 1</span>
+        <button class="rwc-tab rwc-tab-head" type="button" role="tab" aria-selected="false" data-pane="head" title="Markup added to &lt;head&gt; of every preview">Head<span class="rwc-tab-dot" data-dot="head" hidden></span></button>
+        <button class="rwc-collapse" type="button" data-rwc-collapse="editor" aria-label="Collapse code editor" title="Collapse editor (⌘B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
       </div>
       <div class="rwc-panes">
-        <textarea class="rwc-code is-active" data-pane="html" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" placeholder="Paste your HTML here - a full page or just a snippet…" aria-label="HTML"></textarea>
-        <textarea class="rwc-code" data-pane="css" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" placeholder="Optional CSS - or keep it inside your HTML…" aria-label="CSS"></textarea>
-        <textarea class="rwc-code" data-pane="js" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" placeholder="Optional JavaScript - or keep it inside your HTML…" aria-label="JavaScript"></textarea>
-        <textarea class="rwc-code" data-pane="head" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" placeholder="Persistent &lt;head&gt; - meta, fonts, base styles, library &lt;script&gt;/&lt;link&gt;. Added to every preview, and travels with a saved or shared pen." aria-label="Persistent head"></textarea>
+        <textarea class="rwc-code is-active" data-pane="html" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" placeholder="HTML snippet or full page…" aria-label="HTML"></textarea>
+        <textarea class="rwc-code" data-pane="css" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" placeholder="Styles…" aria-label="CSS"></textarea>
+        <textarea class="rwc-code" data-pane="js" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" placeholder="JavaScript, JSX, or TypeScript…" aria-label="JavaScript"></textarea>
+        <textarea class="rwc-code" data-pane="head" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" placeholder="&lt;meta&gt;, fonts, base styles, or library tags…" aria-label="Persistent head"></textarea>
       </div>
     </section>
 
-    <div class="rwc-split" data-rwc-split role="separator" aria-orientation="vertical" aria-label="Drag to resize"></div>
+    <div class="rwc-split" data-rwc-split role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize editor and preview" aria-valuemin="20" aria-valuemax="80" aria-valuenow="44" title="Drag or use arrow keys to resize. Double-click or Enter to reset."></div>
 
     <section class="rwc-preview" aria-label="Live preview">
       <!-- Slim rail shown only while the preview is collapsed; click to expand. -->
-      <button class="rwc-rail" type="button" data-rwc-expand="preview" aria-label="Expand preview" title="Expand preview"><span class="rwc-rail-label">‹ Preview</span></button>
+      <button class="rwc-rail" type="button" data-rwc-expand="preview" aria-label="Expand preview" title="Expand preview"><span class="rwc-rail-label">Preview</span></button>
       <div class="rwc-preview-head">
         <span class="rwc-live" data-rwc-live aria-hidden="true"></span>
         <span class="rwc-preview-label">Preview</span>
         <span class="rwc-status" data-rwc-status role="status" aria-live="polite"></span>
+        <span class="rwc-vp-readout" data-rwc-vp-readout hidden></span>
         <span class="rwc-flex"></span>
-        <button class="rwc-icbtn rwc-consbtn" type="button" data-rwc-console-vis aria-pressed="true" title="Show or hide the console" aria-label="Toggle console visibility">Console</button>
-        <button class="rwc-icbtn" type="button" data-rwc-reload title="Reload preview" aria-label="Reload preview">⟳</button>
-        <button class="rwc-collapse" type="button" data-rwc-collapse="preview" aria-label="Collapse preview" title="Collapse preview - give the editor the full width">⟩</button>
+        <select class="rwc-mini-sel" data-rwc-vp aria-label="Preview viewport" title="Preview viewport size">
+          <option value="fit">Fit</option>
+          <option value="390x844">Mobile (390)</option>
+          <option value="768x1024">Tablet (768)</option>
+          <option value="1280x720">Desktop (1280)</option>
+        </select>
+        <button class="rwc-icbtn" type="button" data-rwc-bg="light" title="Preview backdrop (light / dark / grid)" aria-label="Cycle preview backdrop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 12h18M12 3v18"/></svg>
+        </button>
+        <button class="rwc-icbtn rwc-consbtn" type="button" data-rwc-console-vis aria-pressed="true" title="Toggle console (⌘J)" aria-label="Toggle console visibility">
+          <span>Console</span>
+          <span class="rwc-cons-badge" data-rwc-cons-badge hidden></span>
+        </button>
+        <button class="rwc-icbtn" type="button" data-rwc-reload title="Reload preview" aria-label="Reload preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button class="rwc-collapse" type="button" data-rwc-collapse="preview" aria-label="Collapse preview" title="Collapse preview (⌘B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
 
       <div class="rwc-banner" data-rwc-banner hidden></div>
 
-      <div class="rwc-stage">
-        <iframe class="rwc-frame" data-rwc-frame title="Code preview" sandbox="allow-scripts allow-modals allow-popups allow-forms allow-pointer-lock allow-downloads allow-presentation"></iframe>
+      <div class="rwc-stage" data-rwc-stage data-bg="light">
+        <div class="rwc-frame-wrap" data-rwc-frame-wrap>
+          <iframe class="rwc-frame" data-rwc-frame title="Code preview" sandbox="allow-scripts allow-modals allow-popups allow-forms allow-pointer-lock allow-downloads allow-presentation"></iframe>
+        </div>
       </div>
 
-      <div class="rwc-console" data-rwc-console>
-        <div class="rwc-console-grip" data-rwc-console-grip role="separator" aria-orientation="horizontal" aria-label="Drag to resize the console"></div>
-        <div class="rwc-console-head" data-rwc-console-toggle role="button" tabindex="0" aria-expanded="true" aria-label="Toggle console">
-          <span class="rwc-chevron">▾</span>
+      <div class="rwc-console is-collapsed" data-rwc-console>
+        <div class="rwc-console-grip" data-rwc-console-grip role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize console" aria-valuemin="64" aria-valuemax="600" aria-valuenow="172" title="Drag or use arrow keys to resize. Double-click or Enter to reset."></div>
+        <div class="rwc-console-head" data-rwc-console-toggle role="button" tabindex="0" aria-expanded="false" aria-label="Toggle console">
+          <span class="rwc-chevron" aria-hidden="true">▾</span>
           <span class="rwc-console-title">Console</span>
           <span class="rwc-console-count" data-rwc-count></span>
+          <span class="rwc-console-filters" data-rwc-console-filters hidden>
+            <button type="button" class="rwc-cf is-on" data-cf="all">All</button>
+            <button type="button" class="rwc-cf" data-cf="error">Errors</button>
+            <button type="button" class="rwc-cf" data-cf="warn">Warn</button>
+            <button type="button" class="rwc-cf" data-cf="log">Log</button>
+          </span>
           <span class="rwc-flex"></span>
+          <button class="rwc-linkbtn" type="button" data-rwc-console-copy hidden>Copy</button>
           <button class="rwc-linkbtn" type="button" data-rwc-console-clear>Clear</button>
         </div>
         <div class="rwc-console-body" data-rwc-console-body role="log" aria-live="polite" aria-label="Console output"></div>
@@ -128,14 +217,26 @@
       <div class="rwc-about-icon" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M2.5 8.5h19"/><path d="M9.8 11.4l4.4 2.6-4.4 2.6z"/></svg>
       </div>
-      <h2 class="rwc-about-title" id="rwc-about-title">Run Web Code</h2>
-      <p class="rwc-about-desc" id="rwc-about-desc">Paste HTML, CSS and JavaScript - say, a snippet an AI assistant handed you - and see it run instantly.</p>
+      <h2 class="rwc-about-title" id="rwc-about-title">Sandbox</h2>
+      <p class="rwc-about-desc" id="rwc-about-desc">Paste HTML, CSS, JS, JSX or TypeScript and see it run offline on its own throwaway origin.</p>
       <ul class="rwc-about-points">
-        <li><strong>Private &amp; offline.</strong> Your code runs in a locked-down sandbox right here in your browser. Nothing is uploaded, and it works with no connection.</li>
-        <li><strong>Isolated.</strong> The preview can't reach your saved work, this app, or your other tabs - it runs on its own throwaway origin.</li>
-        <li><strong>Frameworks.</strong> Switch the JS language to JSX, TypeScript or TSX and paste a component - it's transpiled and, for React, mounted into <code>#root</code> for you. React is bundled in, so it all works offline. Name your component <code>App</code> for auto-mounting, or render it yourself.</li>
-        <li><strong>External libraries.</strong> To keep things private and offline, scripts and styles loaded from the web are blocked by default. When your code references one, you can choose to <em>fetch &amp; inline</em> it - trusted sources like Google Fonts work out of the box; others may be blocked by the app's security policy.</li>
+        <li><strong>Private &amp; offline.</strong> Nothing is uploaded. React and Babel are bundled in, so components run without a network connection.</li>
+        <li><strong>External resources.</strong> Blocked by default. Use <em>Fetch &amp; inline</em> when your code needs a remote stylesheet or script.</li>
+        <li><strong>Shortcuts.</strong> <kbd>⌘⏎</kbd> Run · <kbd>⌘S</kbd> Save · <kbd>⌘⇧F</kbd> Focus · <kbd>⌘B</kbd> Expand/split · <kbd>⌘J</kbd> Console · <kbd>⌘/</kbd> Comment · <kbd>Tab</kbd> Indent</li>
       </ul>
+    </div>
+  </div>
+
+  <!-- In-app confirm/prompt dialog (replaces native window.confirm / window.prompt). -->
+  <div class="rwc-about-overlay rwc-dlg-overlay" data-rwc-dlg data-export-hide hidden>
+    <div class="rwc-dlg" role="dialog" aria-modal="true" aria-labelledby="rwc-dlg-title">
+      <h3 class="rwc-dlg-title" id="rwc-dlg-title" data-rwc-dlg-title></h3>
+      <p class="rwc-dlg-msg" data-rwc-dlg-msg hidden></p>
+      <input class="rwc-sess-input" type="text" data-rwc-dlg-input hidden>
+      <div class="rwc-dlg-actions">
+        <button class="rwc-btn rwc-ghost rwc-compact" type="button" data-rwc-dlg-cancel>Cancel</button>
+        <button class="rwc-btn rwc-run rwc-compact" type="button" data-rwc-dlg-ok>Confirm</button>
+      </div>
     </div>
   </div>
 </div>
@@ -181,15 +282,79 @@
 
 /* ── Top bar ─────────────────────────────────────────────────────────────── */
 .rwc-bar {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 16px; flex: 0 0 auto;
-  /* Tall enough to contain the shell's fixed back pill (top --chrome-top, height
-     --chrome-h) so it floats within the empty left of the bar, never over the
-     editor/preview headers below. */
-  min-height: calc(var(--chrome-top, 0.5rem) + var(--chrome-h, 2.6rem) + 0.4rem);
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 12px; flex: 0 0 auto;
+  min-height: calc(var(--chrome-top, 0.5rem) + var(--chrome-h, 2.6rem) + 0.3rem);
   border-bottom: 1px solid hsl(var(--rwc-bd));
   background: hsl(var(--rwc-card));
 }
+.rwc-group { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+.rwc-seg {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  border: 1px solid hsl(var(--rwc-bd)); border-radius: var(--radius, 9px);
+  background: hsl(var(--rwc-fill)); padding: 2px; gap: 1px;
+}
+.rwc-seg-btn {
+  appearance: none; border: 0; background: transparent; color: hsl(var(--rwc-muted));
+  width: 28px; height: 26px; padding: 0; border-radius: calc(var(--radius, 9px) - 2px);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: background .12s, color .12s, box-shadow .12s;
+}
+.rwc-seg-btn svg { width: 15px; height: 15px; display: block; }
+.rwc-seg-btn:hover { color: hsl(var(--rwc-fg)); }
+.rwc-seg-btn.is-on, .rwc-seg-btn[aria-pressed="true"] {
+  background: hsl(var(--rwc-card)); color: hsl(var(--rwc-brand));
+  box-shadow: 0 1px 2px hsl(var(--rwc-fg) / .08);
+}
+.rwc-seg-btn:focus-visible { outline: 2px solid hsl(var(--rwc-brand)); outline-offset: 1px; }
+.rwc-compact { padding: 6px 10px; font-size: 12.5px; }
+.rwc-more-wrap { position: relative; display: inline-flex; }
+.rwc-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 160;
+  min-width: 210px; padding: 6px; border-radius: 12px;
+  border: 1px solid hsl(var(--rwc-bd)); background: hsl(var(--rwc-card));
+  box-shadow: 0 14px 36px hsl(var(--rwc-fg) / .18);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.rwc-menu[hidden] { display: none; }
+.rwc-menu-toggle, .rwc-menu-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 7px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: hsl(var(--rwc-fg));
+}
+.rwc-menu-toggle { cursor: pointer; }
+.rwc-menu-toggle:hover { background: hsl(var(--rwc-fill)); }
+.rwc-menu-toggle input { width: 15px; height: 15px; accent-color: hsl(var(--rwc-brand)); cursor: pointer; }
+.rwc-stepper { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; }
+.rwc-stepper button {
+  appearance: none; width: 22px; height: 22px; border-radius: 6px; border: 1px solid hsl(var(--rwc-bd));
+  background: hsl(var(--rwc-bg)); color: hsl(var(--rwc-fg)); cursor: pointer; line-height: 1; font-weight: 700;
+}
+.rwc-stepper button:hover { border-color: hsl(var(--rwc-brand) / .55); color: hsl(var(--rwc-brand)); }
+.rwc-menu-item {
+  appearance: none; border: 0; background: transparent; color: hsl(var(--rwc-fg));
+  font: inherit; font-size: 12.5px; font-weight: 600; text-align: left;
+  padding: 7px 10px; border-radius: 8px; cursor: pointer;
+}
+.rwc-menu-item:hover { background: hsl(var(--rwc-fill)); color: hsl(var(--rwc-brand)); }
+.rwc-menu-sep { height: 1px; background: hsl(var(--rwc-bd)); margin: 4px 6px; }
+.rwc-focus-pill { display: none; }
+.rwc.is-focus .rwc-bar { display: none !important; }
+.rwc.is-focus .rwc-focus-pill {
+  position: absolute; top: 10px; right: 12px; z-index: 140;
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px;
+  border-radius: 999px; border: 1px solid hsl(var(--rwc-bd));
+  background: hsl(var(--rwc-card) / .88); box-shadow: 0 8px 24px hsl(var(--rwc-fg) / .16);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.rwc-fpill-btn {
+  appearance: none; border: 0; background: transparent; color: hsl(var(--rwc-fg));
+  font: inherit; font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+}
+.rwc-fpill-btn:hover { background: hsl(var(--rwc-brand) / .12); color: hsl(var(--rwc-brand)); }
+.rwc-dlg { width: 100%; max-width: 360px; background: hsl(var(--rwc-card)); border: 1px solid hsl(var(--rwc-bd)); border-radius: 14px; padding: 20px; box-shadow: 0 20px 50px hsl(var(--rwc-fg) / .24); display: flex; flex-direction: column; gap: 12px; }
+.rwc-dlg-title { margin: 0; font-size: 15px; font-weight: 800; }
+.rwc-dlg-msg { margin: 0; font-size: 13px; line-height: 1.5; color: hsl(var(--rwc-muted)); }
+.rwc-dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .rwc-about-btn {
   width: 26px; height: 26px; flex: 0 0 auto; border-radius: 999px;
   border: 1px solid hsl(var(--rwc-bd)); background: hsl(var(--rwc-fill));
@@ -268,19 +433,31 @@
 .rwc-editor { flex: 0 0 var(--rwc-left, 44%); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .rwc-preview { flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: hsl(var(--rwc-fill) / .5); }
 
-.rwc-split { flex: 0 0 8px; cursor: col-resize; touch-action: none; position: relative; }
+.rwc-split { flex: 0 0 8px; cursor: col-resize; touch-action: none; position: relative; outline: none; }
 .rwc-split::before {
   content: ''; position: absolute; inset: 0; margin: auto; width: 1px; background: hsl(var(--rwc-bd));
-  transition: background .12s, width .12s;
+  transition: background .12s, width .12s, height .12s;
 }
-.rwc-split:hover::before, .rwc-split.is-drag::before { width: 3px; background: hsl(var(--rwc-brand)); }
+.rwc-split:hover::before, .rwc-split.is-drag::before, .rwc-split:focus-visible::before { width: 3px; background: hsl(var(--rwc-brand)); }
+.rwc.is-resizing .rwc-frame { pointer-events: none; }
+.rwc-body.is-stack .rwc-split, .rwc-body.is-narrow .rwc-split {
+  display: block; flex: 0 0 8px; cursor: row-resize;
+}
+.rwc-body.is-stack .rwc-split::before, .rwc-body.is-narrow .rwc-split::before {
+  width: 100%; height: 1px;
+}
+.rwc-body.is-stack .rwc-split:hover::before, .rwc-body.is-stack .rwc-split.is-drag::before, .rwc-body.is-stack .rwc-split:focus-visible::before,
+.rwc-body.is-narrow .rwc-split:hover::before, .rwc-body.is-narrow .rwc-split.is-drag::before, .rwc-body.is-narrow .rwc-split:focus-visible::before {
+  width: 100%; height: 3px;
+}
 
 /* ── Editor ──────────────────────────────────────────────────────────────── */
-.rwc-tabs { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; padding: 8px 10px 0; background: hsl(var(--rwc-card)); border-bottom: 1px solid hsl(var(--rwc-bd)); }
+.rwc-tabs { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; padding: 6px 8px 0; background: hsl(var(--rwc-card)); border-bottom: 1px solid hsl(var(--rwc-bd)); }
 .rwc-tabs-gap { flex: 1 1 auto; }
+.rwc-cursor { font-family: var(--font-mono, ui-monospace, monospace); font-size: 10.5px; color: hsl(var(--rwc-muted) / .75); font-variant-numeric: tabular-nums; padding: 0 6px; white-space: nowrap; }
 /* The persistent-head tab is global config, not per-pen content - set it apart. */
 .rwc-tab-head { color: hsl(var(--rwc-muted) / .8); font-weight: 600; }
-.rwc-tab-head::before { content: '⚙'; margin-right: 5px; font-size: 11px; opacity: .8; }
+.rwc-tab-head::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 2px; border: 1.4px solid currentColor; opacity: .75; vertical-align: middle; }
 .rwc-saved { font-size: 11px; font-weight: 700; color: hsl(var(--rwc-ok)); opacity: 0; transition: opacity .2s; align-self: center; padding: 0 6px; white-space: nowrap; }
 .rwc-saved.is-on { opacity: 1; }
 .rwc-tab {
@@ -297,8 +474,11 @@
   position: absolute; inset: 0; width: 100%; height: 100%; display: none; resize: none; border: 0;
   padding: 14px 16px; background: transparent; color: hsl(var(--rwc-fg));
   font-family: var(--font-mono, "SUSE Mono", ui-monospace, "SF Mono", Menlo, monospace);
-  font-size: 13px; line-height: 1.6; tab-size: 2; white-space: pre; overflow: auto;
+  font-size: var(--rwc-fs, 13px); line-height: 1.6; tab-size: 2; white-space: pre; overflow: auto;
 }
+.rwc.is-wrap .rwc-code, .rwc.is-wrap .rwc-hl { white-space: pre-wrap; overflow-wrap: break-word; }
+.rwc.is-wrap .rwc-ln { display: none !important; }
+.rwc.is-wrap .rwc-code, .rwc.is-wrap .rwc-hl { left: 0 !important; width: 100% !important; padding-left: 16px !important; }
 .rwc-code.is-active { display: block; }
 .rwc-code:focus { outline: none; }
 .rwc-code::placeholder { color: hsl(var(--rwc-muted) / .65); }
@@ -377,13 +557,49 @@
 .rwc-status { font-size: 12px; color: hsl(var(--rwc-muted)); font-family: var(--font-mono, ui-monospace, monospace); }
 .rwc-icbtn {
   appearance: none; border: 1px solid hsl(var(--rwc-bd)); background: hsl(var(--rwc-card)); color: hsl(var(--rwc-muted));
-  width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 15px; line-height: 1;
+  width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 13px; line-height: 1;
   display: inline-flex; align-items: center; justify-content: center;
 }
+.rwc-icbtn svg { width: 14px; height: 14px; display: block; }
 .rwc-icbtn:hover { color: hsl(var(--rwc-brand)); border-color: hsl(var(--rwc-brand) / .5); }
+.rwc-mini-sel {
+  appearance: auto; border: 1px solid hsl(var(--rwc-bd)); background: hsl(var(--rwc-card));
+  color: hsl(var(--rwc-fg)); font: inherit; font-size: 11px; font-weight: 600;
+  padding: 4px 6px; border-radius: 7px; cursor: pointer; height: 28px;
+}
+.rwc-vp-readout { font-family: var(--font-mono, ui-monospace, monospace); font-size: 10.5px; color: hsl(var(--rwc-muted)); font-variant-numeric: tabular-nums; }
+.rwc-cons-badge {
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; line-height: 16px; text-align: center;
+  background: hsl(var(--rwc-warn)); color: #fff;
+}
+.rwc-cons-badge[hidden] { display: none; }
 
-.rwc-stage { flex: 1 1 auto; min-height: 200px; position: relative; }
+.rwc-stage {
+  flex: 1 1 auto; min-height: 200px; position: relative;
+  display: flex; align-items: stretch; justify-content: stretch; overflow: auto;
+  background: hsl(var(--rwc-fill));
+}
+.rwc-stage[data-bg="dark"] { background: #101418; }
+.rwc-stage[data-bg="grid"] {
+  background-color: hsl(var(--rwc-card));
+  background-image: linear-gradient(45deg, hsl(var(--rwc-bd) / .45) 25%, transparent 25%),
+    linear-gradient(-45deg, hsl(var(--rwc-bd) / .45) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, hsl(var(--rwc-bd) / .45) 75%),
+    linear-gradient(-45deg, transparent 75%, hsl(var(--rwc-bd) / .45) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+.rwc-frame-wrap { flex: 1 1 auto; position: relative; min-width: 0; min-height: 0; }
+.rwc-stage.is-vp { padding: 18px; align-items: flex-start; justify-content: center; }
+.rwc-stage.is-vp .rwc-frame-wrap {
+  flex: 0 0 auto; width: var(--rwc-vp-w); height: var(--rwc-vp-h);
+  max-width: 100%; border-radius: 10px; overflow: hidden;
+  border: 1px solid hsl(var(--rwc-bd)); box-shadow: 0 12px 32px hsl(var(--rwc-fg) / .14);
+}
 .rwc-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+.rwc-stage[data-bg="dark"] .rwc-frame { background: #0f1419; }
+.rwc-stage[data-bg="grid"] .rwc-frame { background: transparent; }
 
 /* ── External-resources banner ───────────────────────────────────────────── */
 .rwc-banner { flex: 0 0 auto; padding: 11px 14px; border-bottom: 1px solid hsl(var(--rwc-bd)); background: hsl(var(--rwc-info) / .08); font-size: 12.5px; line-height: 1.5; }
@@ -431,8 +647,19 @@
 .rwc-console-count.has-err { color: color-mix(in oklab, hsl(var(--rwc-warn)), hsl(var(--rwc-fg)) 20%); }
 .rwc-linkbtn { appearance: none; border: 0; background: transparent; color: hsl(var(--rwc-muted)); font: inherit; font-size: 11.5px; cursor: pointer; text-decoration: underline; padding: 2px 4px; }
 .rwc-linkbtn:hover { color: hsl(var(--rwc-brand)); }
+.rwc-console-filters { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; }
+.rwc-console-filters[hidden] { display: none; }
+.rwc-cf {
+  appearance: none; border: 1px solid transparent; background: transparent; color: hsl(var(--rwc-muted));
+  font: inherit; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; cursor: pointer;
+}
+.rwc-cf:hover { color: hsl(var(--rwc-fg)); background: hsl(var(--rwc-fill)); }
+.rwc-cf.is-on { color: hsl(var(--rwc-brand)); background: hsl(var(--rwc-brand) / .1); border-color: hsl(var(--rwc-brand) / .3); }
 .rwc-console-body { flex: 1 1 auto; min-height: 40px; overflow: auto; padding: 4px 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: 1.5; }
 .rwc-log { padding: 3px 14px 3px 30px; border-bottom: 1px solid hsl(var(--rwc-bd) / .5); white-space: pre-wrap; word-break: break-word; position: relative; }
+.rwc-log.is-hidden { display: none; }
+.rwc-log.is-jump { cursor: pointer; }
+.rwc-log.is-jump:hover { background: hsl(var(--rwc-brand) / .08); }
 .rwc-log::before { content: '›'; position: absolute; left: 12px; color: hsl(var(--rwc-muted) / .6); }
 .rwc-log.lvl-error { background: hsl(var(--rwc-warn) / .08); color: color-mix(in oklab, hsl(var(--rwc-warn)), hsl(var(--rwc-fg)) 24%); }
 .rwc-log.lvl-error::before { content: '✕'; color: hsl(var(--rwc-warn)); }
@@ -520,6 +747,7 @@
   color: hsl(var(--rwc-muted)); font-size: 13px; line-height: 1;
   display: inline-flex; align-items: center; justify-content: center;
 }
+.rwc-collapse svg { width: 14px; height: 14px; display: block; }
 .rwc-collapse:hover { color: hsl(var(--rwc-brand)); border-color: hsl(var(--rwc-brand) / .5); }
 /* The rail: hidden until its panel is collapsed, then it fills the panel box. */
 .rwc-rail {
@@ -603,15 +831,13 @@
 .rwc-body.is-stack, .rwc-body.is-narrow { flex-direction: column; }
 .rwc-body.is-stack .rwc-editor, .rwc-body.is-narrow .rwc-editor { flex: 0 0 var(--rwc-top, 46%); }
 .rwc-body.is-stack .rwc-preview, .rwc-body.is-narrow .rwc-preview { flex: 1 1 0; }
-.rwc-body.is-stack .rwc-split, .rwc-body.is-narrow .rwc-split { display: none; }
 @media (max-width: 720px) {
-  /* Narrow: no room to keep the whole control row right of the fixed back pill,
-     so drop it below the pill instead. */
   .rwc-bar { flex-wrap: wrap; justify-content: flex-end; padding-top: calc(var(--chrome-top, 0.5rem) + var(--chrome-h, 2.6rem)); }
-  .rwc-kbd { display: none; }
+  .rwc-kbd, .rwc-cursor { display: none; }
   .rwc-body { flex-direction: column; }
-  .rwc-editor { flex: 0 0 46%; }
-  .rwc-split { display: none; }
+  .rwc-editor { flex: 0 0 var(--rwc-top, 46%); }
+  .rwc-split { display: block; flex: 0 0 8px; cursor: row-resize; }
+  .rwc-split::before { width: 100%; height: 1px; }
 }
 </style>
 
@@ -1051,14 +1277,45 @@
   }
   function isReactMode(mode) { return mode === 'jsx' || mode === 'tsx'; }
 
+  // Rewrite common ES module import/export syntax pasted from AI assistants so
+  // React/TS components run cleanly in Babel's classic script mode.
+  function adaptPastedModules(src, isReact) {
+    var s = String(src || '');
+    if (!/\b(import|export)\b/.test(s)) return s;
+    var reactNamed = [];
+    s = s.replace(/^\s*import\s+([^;\n]+?)\s+from\s+['"]react['"];?\s*$/gm, function (_, spec) {
+      if (!isReact) return '';
+      var m = spec.match(/\{([^}]+)\}/);
+      if (m) m[1].split(',').forEach(function (part) {
+        var clean = part.trim().split(/\s+as\s+/);
+        var orig = clean[0] && clean[0].trim();
+        var alias = (clean[1] || clean[0] || '').trim();
+        if (orig && alias) reactNamed.push(alias + ': React.' + orig);
+      });
+      return '';
+    });
+    s = s.replace(/^\s*import\s+[^;\n]+?\s+from\s+['"](?:react-dom(?:\/client)?|[^'"]+)['"];?\s*$/gm, '');
+    s = s.replace(/^\s*import\s+['"][^'"]+['"];?\s*$/gm, '');
+    s = s.replace(/^\s*export\s+default\s+(function|class)\s+([A-Za-z_$][\w$]*)/gm, '$1 $2');
+    s = s.replace(/^\s*export\s+default\s+(function|class)\b/gm, '$1 App');
+    s = s.replace(/^\s*export\s+default\s+([A-Za-z_$][\w$]*)\s*;?\s*$/gm, 'var App = $1;');
+    s = s.replace(/^\s*export\s+(?=(?:const|let|var|function|class|async\s+function)\b)/gm, '');
+    if (isReact && reactNamed.length) {
+      var map = reactNamed.map(function (p) { var kv = p.split(': '); return 'var ' + kv[0] + ' = ' + kv[1] + ';'; });
+      s = map.join('\n') + '\n' + s;
+    }
+    return s;
+  }
+
   // Transpile the JS pane for the current mode; for React modes prepend the
   // vendored React runtime and append the auto-mount shim, and guarantee a #root.
   // Returns modified files, or null when transpiling failed (error already logged).
   function prepareJs(files, mode, my) {
     if (mode === 'none' || !files.js.trim()) return Promise.resolve(files);
+    var src = adaptPastedModules(files.js, isReactMode(mode));
     return loadBabel().then(function (Babel) {
       var out;
-      try { out = Babel.transform(files.js, { presets: presetsFor(mode), filename: 'user.' + (mode === 'ts' ? 'ts' : mode === 'tsx' ? 'tsx' : 'jsx') }).code; }
+      try { out = Babel.transform(src, { presets: presetsFor(mode), filename: 'user.' + (mode === 'ts' ? 'ts' : mode === 'tsx' ? 'tsx' : 'jsx') }).code; }
       catch (e) { if (my === runSeq) { addLog('error', mode.toUpperCase() + ': ' + (e && e.message || e)); setStatus(''); } return null; }
       if (!isReactMode(mode)) return { html: files.html, css: files.css, head: files.head, js: out };
       return Promise.all([grabText(REACT_URL), grabText(REACTDOM_URL)]).then(function (libs) {
@@ -1179,30 +1436,102 @@
   }
 
   // ── Console ─────────────────────────────────────────────────────────────────
-  var logCount = 0, errCount = 0;
+  var logCount = 0, errCount = 0, warnCount = 0, consoleFilter = 'all';
+  var consoleFiltersEl = $('[data-rwc-console-filters]');
+  var consoleCopyBtn = $('[data-rwc-console-copy]');
+  var consBadgeEl = $('[data-rwc-cons-badge]');
+  var logLines = [];
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function clearConsole() {
-    logCount = 0; errCount = 0;
-    consoleBody.innerHTML = '<div class="rwc-console-empty">Console output from your code appears here.</div>';
+    logCount = 0; errCount = 0; warnCount = 0; logLines = [];
+    consoleBody.innerHTML = '<div class="rwc-console-empty">No console output yet.</div>';
+    if (consoleFiltersEl) consoleFiltersEl.hidden = true;
+    if (consoleCopyBtn) consoleCopyBtn.hidden = true;
     updateCount();
   }
   function updateCount() {
-    countEl.textContent = logCount ? (logCount + (errCount ? ' · ' + errCount + ' error' + (errCount > 1 ? 's' : '') : '')) : '';
+    var parts = [];
+    if (logCount) parts.push(String(logCount));
+    if (errCount) parts.push(errCount + ' error' + (errCount > 1 ? 's' : ''));
+    else if (warnCount) parts.push(warnCount + ' warn');
+    countEl.textContent = parts.join(' · ');
     countEl.classList.toggle('has-err', errCount > 0);
+    if (consBadgeEl) {
+      consBadgeEl.hidden = errCount === 0;
+      consBadgeEl.textContent = String(errCount);
+    }
+  }
+  function applyConsoleFilter() {
+    Array.prototype.forEach.call(consoleBody.querySelectorAll('.rwc-log'), function (row) {
+      var show = consoleFilter === 'all' || row.dataset.level === consoleFilter;
+      row.classList.toggle('is-hidden', !show);
+    });
+  }
+  function jumpToLineFromText(text) {
+    var m = String(text || '').match(/(?:user\.(?:js|ts|jsx|tsx)|<anonymous>|^|\()\s*:?(\d+)(?::(\d+))?/);
+    if (!m) m = String(text || '').match(/\((\d+):(\d+)\)/);
+    if (!m) return;
+    var lineNo = Math.max(1, parseInt(m[1], 10));
+    var colNo = m[2] ? Math.max(1, parseInt(m[2], 10)) : 1;
+    var pane = 'js';
+    if (!codeEls.js.value.trim()) pane = 'html';
+    selectTab(pane);
+    var ta = codeEls[pane];
+    var lines = ta.value.split('\n');
+    var idx = 0;
+    for (var i = 0; i < Math.min(lineNo - 1, lines.length); i++) idx += lines[i].length + 1;
+    idx += Math.min(colNo - 1, (lines[lineNo - 1] || '').length);
+    ta.focus();
+    ta.setSelectionRange(idx, idx);
+    var lh = parseFloat(getComputedStyle(ta).lineHeight) || 20;
+    ta.scrollTop = Math.max(0, (lineNo - 4) * lh);
+    updateCursor();
   }
   function addLog(level, text) {
     if (logCount === 0) consoleBody.innerHTML = '';
     logCount++;
-    if (level === 'error') errCount++;
+    if (level === 'error') {
+      errCount++;
+      if (consoleEl.classList.contains('is-collapsed') && !(previewSection && previewSection.classList.contains('no-console'))) {
+        consoleEl.classList.remove('is-collapsed');
+        consoleHead.setAttribute('aria-expanded', 'true');
+      }
+    } else if (level === 'warn') warnCount++;
+    logLines.push('[' + level + '] ' + text);
+    if (logLines.length > 600) logLines.shift();
+    if (consoleFiltersEl) consoleFiltersEl.hidden = false;
+    if (consoleCopyBtn) consoleCopyBtn.hidden = false;
     var atBottom = consoleBody.scrollHeight - consoleBody.scrollTop - consoleBody.clientHeight < 24;
     var div = document.createElement('div');
-    div.className = 'rwc-log lvl-' + level;
+    div.className = 'rwc-log lvl-' + level + (level === 'error' && /\d+:\d+/.test(text) ? ' is-jump' : '');
+    div.dataset.level = level;
     div.textContent = text;
+    if (div.classList.contains('is-jump')) {
+      div.title = 'Click to jump to line';
+      div.addEventListener('click', function () { jumpToLineFromText(text); });
+    }
+    if (consoleFilter !== 'all' && level !== consoleFilter) div.classList.add('is-hidden');
     consoleBody.appendChild(div);
     if (logCount > 600) consoleBody.removeChild(consoleBody.firstChild);
     if (atBottom) consoleBody.scrollTop = consoleBody.scrollHeight;
     updateCount();
   }
+  if (consoleFiltersEl) consoleFiltersEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-cf]');
+    if (!btn) return;
+    e.stopPropagation();
+    consoleFilter = btn.getAttribute('data-cf') || 'all';
+    Array.prototype.forEach.call(consoleFiltersEl.querySelectorAll('.rwc-cf'), function (b) {
+      b.classList.toggle('is-on', b === btn);
+    });
+    applyConsoleFilter();
+  });
+  if (consoleCopyBtn) consoleCopyBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var txt = logLines.join('\n');
+    if (!txt) return;
+    try { navigator.clipboard.writeText(txt).then(function () { setStatus('Copied console'); }); } catch (_) {}
+  });
 
   function setStatus(t) { statusEl.textContent = t; }
 
@@ -1410,23 +1739,67 @@
   // ── Wire up ─────────────────────────────────────────────────────────────────
   tabEls.forEach(function (t) { t.addEventListener('click', function () { selectTab(t.dataset.pane); }); });
 
+  // Cursor position readout in editor tabs strip.
+  var cursorEl = $('[data-rwc-cursor]');
+  function updateCursor() {
+    if (!cursorEl) return;
+    var ta = root.querySelector('.rwc-code.is-active');
+    if (!ta) return;
+    var pos = ta.selectionStart || 0;
+    var before = ta.value.slice(0, pos);
+    var line = 1, lastNl = -1;
+    for (var i = 0; i < before.length; i++) if (before.charCodeAt(i) === 10) { line++; lastNl = i; }
+    cursorEl.textContent = 'Ln ' + line + ', Col ' + (pos - lastNl);
+  }
+
+  // Toggle line/block comment helper for Ctrl/Cmd+/
+  function toggleComment(ta, pane) {
+    var val = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+    var lineStart = val.lastIndexOf('\n', s - 1) + 1;
+    var lineEnd = val.indexOf('\n', e);
+    if (lineEnd === -1) lineEnd = val.length;
+    var block = val.slice(lineStart, lineEnd);
+    var open = pane === 'css' ? '/* ' : pane === 'html' || pane === 'head' ? '<!-- ' : '// ';
+    var close = pane === 'css' ? ' */' : pane === 'html' || pane === 'head' ? ' -->' : '';
+    var next;
+    if (close) {
+      var trimmed = block.trim();
+      if (trimmed.indexOf(open.trim()) === 0 && trimmed.slice(-close.trim().length) === close.trim()) {
+        next = block.replace(open.trim(), '').replace(new RegExp(close.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '').replace(/^ /, '').replace(/ $/, '');
+      } else {
+        next = open + block + close;
+      }
+    } else {
+      var lines = block.split('\n');
+      var allCommented = lines.every(function (l) { return !l.trim() || /^\s*\/\//.test(l); });
+      next = lines.map(function (l) {
+        if (!l.trim()) return l;
+        return allCommented ? l.replace(/^(\s*)\/\/\s?/, '$1') : '// ' + l;
+      }).join('\n');
+    }
+    ta.setSelectionRange(lineStart, lineEnd);
+    if (!document.execCommand || !document.execCommand('insertText', false, next)) {
+      ta.value = val.slice(0, lineStart) + next + val.slice(lineEnd);
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    ta.setSelectionRange(lineStart, lineStart + next.length);
+  }
+
   Object.keys(codeEls).forEach(function (k) {
     codeEls[k].addEventListener('input', function () {
       updateDots();
       var dirty = sig(readFiles()) !== lastRunSig;
       runBtn.classList.toggle('is-dirty', dirty);
       schedulePersist();
-      // Mirror this pane into the synced model: quiet per keystroke (live URL / model, no
-      // undo flood), coarse on the ~pause (undo checkpoint + collab broadcast).
       editedWhileFocused[k] = true;
       scheduleQuiet(k); scheduleCoarse(k);
       if (autoEl.checked) scheduleRun();
+      updateCursor();
     });
-    codeEls[k].addEventListener('focus', function () { editedWhileFocused[k] = false; });
+    codeEls[k].addEventListener('keyup', updateCursor);
+    codeEls[k].addEventListener('click', updateCursor);
+    codeEls[k].addEventListener('focus', function () { editedWhileFocused[k] = false; updateCursor(); });
     codeEls[k].addEventListener('blur', function () {
-      // Local-wins LWW: if you touched this pane while focused your edit is the latest -
-      // flush it (broadcast + undo). If you did NOT touch it but a remote edit arrived
-      // while the caret sat here, adopt that deferred value now.
       if (editedWhileFocused[k]) { flushCoarse(k); delete pendingRemote[k]; }
       else if (Object.prototype.hasOwnProperty.call(pendingRemote, k)) {
         var v = pendingRemote[k]; delete pendingRemote[k];
@@ -1435,7 +1808,42 @@
       editedWhileFocused[k] = false;
     });
     codeEls[k].addEventListener('keydown', function (e) {
-      if ((e.metaKey || e.ctrlKey) && (e.key === 'Enter' || e.keyCode === 13)) { e.preventDefault(); userRun(); }
+      var mod = e.metaKey || e.ctrlKey;
+      if (mod && (e.key === 'Enter' || e.keyCode === 13)) { e.preventDefault(); userRun(); return; }
+      if (mod && e.key === '/') { e.preventDefault(); toggleComment(codeEls[k], k); return; }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        var ta = codeEls[k], val = ta.value, s = ta.selectionStart, end = ta.selectionEnd;
+        if (e.shiftKey) {
+          var ls = val.lastIndexOf('\n', s - 1) + 1;
+          var le = val.indexOf('\n', end); if (le === -1) le = val.length;
+          var seg = val.slice(ls, le);
+          var out = seg.replace(/^  /gm, '');
+          ta.setSelectionRange(ls, le);
+          if (!document.execCommand || !document.execCommand('insertText', false, out)) {
+            ta.value = val.slice(0, ls) + out + val.slice(le);
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          ta.setSelectionRange(ls, ls + out.length);
+        } else if (s !== end && val.slice(s, end).indexOf('\n') !== -1) {
+          var ls2 = val.lastIndexOf('\n', s - 1) + 1;
+          var le2 = val.indexOf('\n', end); if (le2 === -1) le2 = val.length;
+          var out2 = val.slice(ls2, le2).replace(/^/gm, '  ');
+          ta.setSelectionRange(ls2, le2);
+          if (!document.execCommand || !document.execCommand('insertText', false, out2)) {
+            ta.value = val.slice(0, ls2) + out2 + val.slice(le2);
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          ta.setSelectionRange(ls2, ls2 + out2.length);
+        } else {
+          if (!document.execCommand || !document.execCommand('insertText', false, '  ')) {
+            ta.value = val.slice(0, s) + '  ' + val.slice(end);
+            ta.setSelectionRange(s + 2, s + 2);
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+        updateCursor();
+      }
     });
   });
 
@@ -1642,26 +2050,175 @@
   })();
   try { ln.ensure(); } catch (e) { /* line numbers are progressive enhancement - editing still works */ }
 
-  // Reset - two-click confirm to avoid clobbering pasted work.
-  var resetBtn = $('[data-rwc-reset]'), resetArmed = false, resetTimer = null;
-  resetBtn.addEventListener('click', function () {
-    if (!resetArmed) {
-      resetArmed = true; resetBtn.textContent = 'Replace?';
-      resetTimer = setTimeout(function () { resetArmed = false; resetBtn.textContent = 'Reset'; }, 2600);
-      return;
-    }
-    clearTimeout(resetTimer); resetArmed = false; resetBtn.textContent = 'Reset';
-    codeEls.html.value = STARTER.html; codeEls.css.value = STARTER.css; codeEls.js.value = STARTER.js;
-    if (modeSel) modeSel.value = 'none'; relabelJs();
-    commitAll(true);   // push the starter into the model - one undo checkpoint + broadcast
-    idbSet('draft', null).catch(function () {});   // forget the saved pen; the persistent <head> stays
-    bannerDismissed = false; updateDots(); selectTab('html'); run();
-    openSessionId = null; openSessionName = ''; openSessionSig = null; updateSessBadge();
-    if (typeof hl !== 'undefined' && hl) hl.paintAll();
+  // Reset - uses the in-app confirm dialog so it works cleanly from the overflow menu.
+  var resetBtn = $('[data-rwc-reset]');
+  if (resetBtn) resetBtn.addEventListener('click', function () {
+    var dirty = openSessionId ? (sessSig() !== openSessionSig) : !isPristine();
+    var go = dirty ? askDlg({ title: 'Reset to starter?', msg: 'Replace your current code with the starter example?', ok: 'Reset' }) : Promise.resolve(true);
+    go.then(function (ok) {
+      if (!ok) return;
+      codeEls.html.value = STARTER.html; codeEls.css.value = STARTER.css; codeEls.js.value = STARTER.js;
+      if (modeSel) modeSel.value = 'none'; relabelJs();
+      commitAll(true);
+      idbSet('draft', null).catch(function () {});
+      bannerDismissed = false; updateDots(); selectTab('html'); run();
+      openSessionId = null; openSessionName = ''; openSessionSig = null; updateSessBadge();
+      if (typeof hl !== 'undefined' && hl) hl.paintAll();
+      updateCursor();
+    });
   });
 
-  // Layout toggle (side-by-side / stacked).
-  $('[data-rwc-layout]').addEventListener('click', function () { body.classList.toggle('is-stack'); saveUi(); });
+  // Layout segmented controls + focus mode + presets + viewport + backdrop + menu.
+  var layoutBtn = $('[data-rwc-layout]');
+  var segBtns = Array.prototype.slice.call(root.querySelectorAll('.rwc-seg-btn'));
+  function syncLayoutSeg() {
+    var col = body.classList.contains('editor-collapsed') ? 'preview'
+            : body.classList.contains('preview-collapsed') ? 'code'
+            : body.classList.contains('is-stack') ? 'stack' : 'split';
+    segBtns.forEach(function (b) {
+      var mode = b.getAttribute('data-rwc-view') || (b === layoutBtn ? 'stack' : '');
+      var on = mode === col;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  layoutBtn.addEventListener('click', function () {
+    setCollapse('');
+    body.classList.toggle('is-stack');
+    syncLayoutSeg(); syncSplitOrientation(); saveUi();
+  });
+  root.addEventListener('click', function (e) {
+    var vb = e.target.closest('[data-rwc-view]');
+    if (!vb) return;
+    var v = vb.getAttribute('data-rwc-view');
+    if (v === 'split') { body.classList.remove('is-stack'); setCollapse(''); }
+    else if (v === 'code') { setCollapse('preview'); }
+    else if (v === 'preview') { setCollapse('editor'); }
+    syncLayoutSeg(); syncSplitOrientation();
+  });
+
+  // Focus / distraction-free mode (hides top bar, keeps minimal pill).
+  var focusBtn = $('[data-rwc-focus]');
+  function setFocusMode(on) {
+    root.classList.toggle('is-focus', on);
+    if (focusBtn) { focusBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); focusBtn.classList.toggle('is-on', on); }
+    saveUi();
+  }
+  if (focusBtn) focusBtn.addEventListener('click', function () { setFocusMode(!root.classList.contains('is-focus')); });
+  var fExit = $('[data-rwc-focus-exit]'), fRun = $('[data-rwc-focus-run]'), fLay = $('[data-rwc-focus-layout]');
+  if (fExit) fExit.addEventListener('click', function () { setFocusMode(false); });
+  if (fRun) fRun.addEventListener('click', userRun);
+  if (fLay) fLay.addEventListener('click', function () { body.classList.toggle('is-stack'); syncLayoutSeg(); syncSplitOrientation(); saveUi(); });
+
+  // Starter presets.
+  var PRESETS = {
+    starter: { mode: 'none', html: STARTER.html, css: STARTER.css, js: STARTER.js },
+    card: {
+      mode: 'none',
+      html: '<main class="card">\n  <span class="tag">Preview</span>\n  <h1>Clean card layout</h1>\n  <p>Edit styles in CSS or switch viewport sizes above.</p>\n  <button id="ping">Count: 0</button>\n</main>',
+      css: 'body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f3f5f7;color:#142029}\n.card{width:min(360px,90vw);padding:28px;border-radius:18px;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.08)}\n.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#0e7a5a}\nh1{margin:8px 0 6px;font-size:24px}\np{margin:0 0 18px;color:#52616e;line-height:1.5}\nbutton{border:0;border-radius:10px;padding:10px 16px;background:#0e7a5a;color:#fff;font-weight:700;cursor:pointer}',
+      js: 'var n = 0;\ndocument.getElementById("ping").addEventListener("click", function (e) {\n  e.target.textContent = "Count: " + (++n);\n});'
+    },
+    canvas: {
+      mode: 'none',
+      html: '<canvas id="c"></canvas>',
+      css: 'html,body{margin:0;height:100%;overflow:hidden;background:#0c1419}\ncanvas{display:block;width:100%;height:100%}',
+      js: 'const c = document.getElementById("c"), ctx = c.getContext("2d");\nfunction fit(){ c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; }\nfit(); addEventListener("resize", fit);\nlet t = 0;\nfunction draw(){\n  t += 0.015; const { width: w, height: h } = c;\n  ctx.fillStyle = "rgba(12,20,25,0.16)"; ctx.fillRect(0, 0, w, h);\n  for (let i = 0; i < 18; i++) {\n    const a = t + i * 0.35, r = Math.min(w, h) * 0.28;\n    ctx.fillStyle = `hsl(${155 + i * 6} 70% 58%)`;\n    ctx.beginPath(); ctx.arc(w/2 + Math.cos(a)*r, h/2 + Math.sin(a*1.3)*r*0.7, 6*devicePixelRatio, 0, Math.PI*2); ctx.fill();\n  }\n  requestAnimationFrame(draw);\n}\ndraw();'
+    },
+    react: {
+      mode: 'jsx',
+      html: '<div id="root"></div>',
+      css: 'body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f7f8fa}\n.box{background:#fff;padding:28px 36px;border-radius:16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.07)}\nbutton{padding:9px 18px;border:0;border-radius:9px;background:#0e7a5a;color:#fff;font-weight:700;font-size:15px;cursor:pointer}',
+      js: 'import React, { useState } from "react";\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n  return (\n    <div className="box">\n      <h2>React Counter</h2>\n      <button onClick={() => setCount(c => c + 1)}>Clicked {count}</button>\n    </div>\n  );\n}'
+    },
+    ts: {
+      mode: 'ts',
+      html: '<ul id="list"></ul>',
+      css: 'body{font-family:system-ui,sans-serif;padding:24px;margin:0;color:#162028}\nli{padding:8px 0;border-bottom:1px solid #e5eaee;font-variant-numeric:tabular-nums}',
+      js: 'interface Item { name: string; score: number }\nconst items: Item[] = [\n  { name: "Clarity", score: 96 },\n  { name: "Speed", score: 94 },\n  { name: "Privacy", score: 100 }\n];\nconst ul = document.getElementById("list")!;\nul.innerHTML = items.map(i => `<li><strong>${i.name}</strong>: ${i.score}%</li>`).join("");'
+    },
+    svg: {
+      mode: 'none',
+      html: '<svg viewBox="0 0 800 500" width="100%" height="100%">\n  <rect width="800" height="500" fill="#0d2a25"/>\n  <circle cx="400" cy="250" r="160" fill="#30ba78" opacity="0.9"/>\n  <circle cx="400" cy="250" r="95" fill="#0d2a25"/>\n  <text x="400" y="262" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="38" font-weight="800">SANDBOX</text>\n</svg>',
+      css: 'html,body{margin:0;height:100%;display:grid;place-items:center;background:#0d2a25}',
+      js: ''
+    }
+  };
+  var presetSel = $('[data-rwc-presets]');
+  if (presetSel) presetSel.addEventListener('change', function () {
+    var key = presetSel.value; presetSel.value = '';
+    var p = PRESETS[key]; if (!p) return;
+    codeEls.html.value = p.html; codeEls.css.value = p.css; codeEls.js.value = p.js;
+    if (modeSel) modeSel.value = p.mode;
+    relabelJs(); updateDots(); commitAll(true); run();
+    if (typeof hl !== 'undefined' && hl) hl.paintAll();
+    updateCursor();
+  });
+
+  // More menu popover.
+  var moreBtn = $('[data-rwc-more-btn]'), moreMenu = $('[data-rwc-more-menu]');
+  function closeMore() { if (moreMenu) moreMenu.hidden = true; if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false'); }
+  if (moreBtn && moreMenu) {
+    moreBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = moreMenu.hidden;
+      moreMenu.hidden = !open;
+      moreBtn.setAttribute('aria-expanded', String(open));
+    });
+    moreMenu.addEventListener('click', function (e) {
+      if (e.target.closest('.rwc-menu-item')) closeMore();
+    });
+    document.addEventListener('click', function (e) {
+      if (!moreMenu.hidden && !e.target.closest('.rwc-more-wrap')) closeMore();
+    });
+  }
+
+  // Word wrap + editor font size.
+  var wrapEl = $('[data-rwc-wrap]');
+  var fsValEl = $('[data-rwc-fs-val]');
+  var editorFs = 13;
+  function applyEditorFs(next) {
+    editorFs = Math.max(11, Math.min(20, next));
+    root.style.setProperty('--rwc-fs', editorFs + 'px');
+    if (fsValEl) fsValEl.textContent = String(editorFs);
+    if (typeof ln !== 'undefined' && ln) Object.keys(codeEls).forEach(function (p) { ln.sync(p); });
+  }
+  if (wrapEl) wrapEl.addEventListener('change', function () {
+    root.classList.toggle('is-wrap', wrapEl.checked);
+    saveUi();
+  });
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rwc-fs]');
+    if (!b) return;
+    e.stopPropagation();
+    applyEditorFs(editorFs + parseInt(b.getAttribute('data-rwc-fs'), 10));
+    saveUi();
+  });
+
+  // Preview viewport presets + backdrop cycle.
+  var vpSel = $('[data-rwc-vp]'), stageEl = $('[data-rwc-stage]'), vpReadout = $('[data-rwc-vp-readout]'), bgBtn = $('[data-rwc-bg]');
+  var BGS = ['light', 'dark', 'grid'], bgIdx = 0;
+  function applyViewport(v) {
+    if (!stageEl) return;
+    if (!v || v === 'fit') {
+      stageEl.classList.remove('is-vp');
+      if (vpReadout) vpReadout.hidden = true;
+    } else {
+      var parts = v.split('x');
+      stageEl.classList.add('is-vp');
+      stageEl.style.setProperty('--rwc-vp-w', parts[0] + 'px');
+      stageEl.style.setProperty('--rwc-vp-h', parts[1] + 'px');
+      if (vpReadout) { vpReadout.textContent = parts[0] + '×' + parts[1]; vpReadout.hidden = false; }
+    }
+    if (vpSel && vpSel.value !== (v || 'fit')) vpSel.value = v || 'fit';
+  }
+  if (vpSel) vpSel.addEventListener('change', function () { applyViewport(vpSel.value); saveUi(); });
+  if (bgBtn && stageEl) bgBtn.addEventListener('click', function () {
+    bgIdx = (bgIdx + 1) % BGS.length;
+    stageEl.setAttribute('data-bg', BGS[bgIdx]);
+    bgBtn.setAttribute('data-rwc-bg', BGS[bgIdx]);
+    saveUi();
+  });
 
   // Console collapse (peek - hides the log body, keeps the header strip).
   var consoleHead = $('[data-rwc-console-toggle]');
@@ -1669,9 +2226,28 @@
     var collapsed = consoleEl.classList.toggle('is-collapsed');
     consoleHead.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
   }
-  consoleHead.addEventListener('click', function (e) { if (e.target.closest('[data-rwc-console-clear]')) return; toggleConsole(); });
+  consoleHead.addEventListener('click', function (e) { if (e.target.closest('[data-rwc-console-clear],[data-rwc-console-copy],[data-cf]')) return; toggleConsole(); });
   consoleHead.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleConsole(); } });
   $('[data-rwc-console-clear]').addEventListener('click', function (e) { e.stopPropagation(); clearConsole(); });
+
+  // Global flow-state shortcuts.
+  document.addEventListener('keydown', function (e) {
+    if (framed || !root.isConnected) return;
+    var mod = e.metaKey || e.ctrlKey;
+    if (e.key === 'Escape') {
+      if (moreMenu && !moreMenu.hidden) { closeMore(); return; }
+      if (root.classList.contains('is-focus')) { e.preventDefault(); setFocusMode(false); return; }
+    }
+    if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveQuick(); return; }
+    if (mod && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); setFocusMode(!root.classList.contains('is-focus')); return; }
+    if (mod && e.key.toLowerCase() === 'j') { e.preventDefault(); setConsoleVisible(!!(previewSection && previewSection.classList.contains('no-console'))); return; }
+    if (mod && e.key.toLowerCase() === 'b') {
+      e.preventDefault();
+      if (body.classList.contains('preview-collapsed')) setCollapse('');
+      else setCollapse('preview');
+      syncLayoutSeg();
+    }
+  });
 
   // ── Collapsible panels + console visibility ─────────────────────────────────
   // Collapse the editor OR the preview to a slim rail so the other fills the space
@@ -1700,15 +2276,21 @@
     setConsoleVisible(!!(previewSection && previewSection.classList.contains('no-console')));
   });
 
-  // Persist the layout prefs (collapse side, console visibility, stacked) on-device
-  // in the same IDB 'kv' store as the draft/head/sessions. Guarded - a blocked IDB
-  // just means the layout resets to the default on reload.
+  // Persist layout prefs (collapse, console, stack, split ratios, wrap, fs, vp, bg) on-device.
+  var leftPct = 44, topPct = 46, consoleH = 172;
   function currentUi() {
     return {
       col: body.classList.contains('editor-collapsed') ? 'editor'
          : body.classList.contains('preview-collapsed') ? 'preview' : '',
       noConsole: !!(previewSection && previewSection.classList.contains('no-console')),
-      stack: body.classList.contains('is-stack')
+      stack: body.classList.contains('is-stack'),
+      leftPct: leftPct,
+      topPct: topPct,
+      consoleH: consoleH,
+      wrap: !!(wrapEl && wrapEl.checked),
+      fs: editorFs,
+      vp: vpSel ? vpSel.value : 'fit',
+      bg: BGS[bgIdx] || 'light'
     };
   }
   var uiTimer = null;
@@ -1718,6 +2300,14 @@
     if (ui.col === 'editor' || ui.col === 'preview') body.classList.add(ui.col + '-collapsed');
     if (ui.noConsole && previewSection) { previewSection.classList.add('no-console'); if (consVisBtn) consVisBtn.setAttribute('aria-pressed', 'false'); }
     if (ui.stack) body.classList.add('is-stack');
+    if (typeof ui.leftPct === 'number') { leftPct = Math.max(20, Math.min(80, ui.leftPct)); root.style.setProperty('--rwc-left', leftPct + '%'); }
+    if (typeof ui.topPct === 'number') { topPct = Math.max(20, Math.min(80, ui.topPct)); root.style.setProperty('--rwc-top', topPct + '%'); }
+    if (typeof ui.consoleH === 'number') { consoleH = Math.max(64, Math.min(600, ui.consoleH)); root.style.setProperty('--rwc-console-h', consoleH + 'px'); }
+    if (ui.wrap && wrapEl) { wrapEl.checked = true; root.classList.add('is-wrap'); }
+    if (typeof ui.fs === 'number') applyEditorFs(ui.fs);
+    if (ui.vp) applyViewport(ui.vp);
+    if (ui.bg && BGS.indexOf(ui.bg) >= 0) { bgIdx = BGS.indexOf(ui.bg); if (stageEl) stageEl.setAttribute('data-bg', ui.bg); if (bgBtn) bgBtn.setAttribute('data-rwc-bg', ui.bg); }
+    syncLayoutSeg(); syncSplitOrientation();
   }
   idbGet('ui').then(applyUi, function () {});
 
@@ -1755,35 +2345,69 @@
   aboutOverlay.addEventListener('click', function (e) { if (e.target === aboutOverlay) closeAbout(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !aboutOverlay.hidden) closeAbout(); });
 
-  // Split drag.
+  // Accessible split drag (side-by-side AND stacked, keyboard + dblclick reset + iframe shield).
   var split = $('[data-rwc-split]');
   var dragging = false;
-  split.addEventListener('pointerdown', function (e) { dragging = true; split.classList.add('is-drag'); split.setPointerCapture(e.pointerId); });
+  function isStacked() { return body.classList.contains('is-stack') || body.classList.contains('is-narrow') || window.innerWidth <= 720; }
+  function syncSplitOrientation() {
+    if (!split) return;
+    var st = isStacked();
+    split.setAttribute('aria-orientation', st ? 'horizontal' : 'vertical');
+    split.setAttribute('aria-valuenow', String(Math.round(st ? topPct : leftPct)));
+  }
+  function setSplitPct(pct) {
+    var v = Math.max(20, Math.min(80, pct));
+    if (isStacked()) { topPct = v; root.style.setProperty('--rwc-top', v + '%'); }
+    else { leftPct = v; root.style.setProperty('--rwc-left', v + '%'); }
+    split.setAttribute('aria-valuenow', String(Math.round(v)));
+    saveUi();
+  }
+  split.addEventListener('pointerdown', function (e) { dragging = true; split.classList.add('is-drag'); root.classList.add('is-resizing'); split.setPointerCapture(e.pointerId); });
   split.addEventListener('pointermove', function (e) {
     if (!dragging) return;
     var r = body.getBoundingClientRect();
-    var pct = ((e.clientX - r.left) / r.width) * 100;
-    pct = Math.max(20, Math.min(80, pct));
-    root.style.setProperty('--rwc-left', pct + '%');
+    var pct = isStacked() ? ((e.clientY - r.top) / r.height) * 100 : ((e.clientX - r.left) / r.width) * 100;
+    setSplitPct(pct);
   });
-  function endDrag(e) { if (!dragging) return; dragging = false; split.classList.remove('is-drag'); try { split.releasePointerCapture(e.pointerId); } catch (_) {} }
+  function endDrag(e) { if (!dragging) return; dragging = false; split.classList.remove('is-drag'); root.classList.remove('is-resizing'); try { split.releasePointerCapture(e.pointerId); } catch (_) {} }
   split.addEventListener('pointerup', endDrag);
   split.addEventListener('pointercancel', endDrag);
+  split.addEventListener('dblclick', function () { setSplitPct(isStacked() ? 46 : 44); });
+  split.addEventListener('keydown', function (e) {
+    var st = isStacked(), step = e.shiftKey ? 10 : 4, cur = st ? topPct : leftPct;
+    if ((st ? e.key === 'ArrowDown' : e.key === 'ArrowRight')) { e.preventDefault(); setSplitPct(cur + step); }
+    else if ((st ? e.key === 'ArrowUp' : e.key === 'ArrowLeft')) { e.preventDefault(); setSplitPct(cur - step); }
+    else if (e.key === 'Home') { e.preventDefault(); setSplitPct(20); }
+    else if (e.key === 'End') { e.preventDefault(); setSplitPct(80); }
+    else if (e.key === 'Enter') { e.preventDefault(); setSplitPct(st ? 46 : 44); }
+  });
 
-  // Console height resize - drag the grip on the console's top border.
+  // Console height resize - accessible drag/keyboard + dblclick reset.
   var cgrip = $('[data-rwc-console-grip]');
   var previewEl = consoleEl.parentNode;
   var cDrag = false;
-  cgrip.addEventListener('pointerdown', function (e) { cDrag = true; cgrip.classList.add('is-drag'); cgrip.setPointerCapture(e.pointerId); e.preventDefault(); });
+  function setConsoleHeight(h) {
+    var max = previewEl ? Math.max(120, previewEl.getBoundingClientRect().height - 120) : 600;
+    consoleH = Math.max(64, Math.min(max, Math.round(h)));
+    root.style.setProperty('--rwc-console-h', consoleH + 'px');
+    cgrip.setAttribute('aria-valuenow', String(consoleH));
+    saveUi();
+  }
+  cgrip.addEventListener('pointerdown', function (e) { cDrag = true; cgrip.classList.add('is-drag'); root.classList.add('is-resizing'); cgrip.setPointerCapture(e.pointerId); e.preventDefault(); });
   cgrip.addEventListener('pointermove', function (e) {
     if (!cDrag) return;
-    var pr = previewEl.getBoundingClientRect();
-    var h = Math.max(64, Math.min(pr.height - 140, pr.bottom - e.clientY));
-    root.style.setProperty('--rwc-console-h', h + 'px');
+    setConsoleHeight(previewEl.getBoundingClientRect().bottom - e.clientY);
   });
-  function cEnd(e) { if (!cDrag) return; cDrag = false; cgrip.classList.remove('is-drag'); try { cgrip.releasePointerCapture(e.pointerId); } catch (_) {} }
+  function cEnd(e) { if (!cDrag) return; cDrag = false; cgrip.classList.remove('is-drag'); root.classList.remove('is-resizing'); try { cgrip.releasePointerCapture(e.pointerId); } catch (_) {} }
   cgrip.addEventListener('pointerup', cEnd);
   cgrip.addEventListener('pointercancel', cEnd);
+  cgrip.addEventListener('dblclick', function () { setConsoleHeight(172); });
+  cgrip.addEventListener('keydown', function (e) {
+    var step = e.shiftKey ? 64 : 24;
+    if (e.key === 'ArrowUp') { e.preventDefault(); setConsoleHeight(consoleH + step); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); setConsoleHeight(consoleH - step); }
+    else if (e.key === 'Enter') { e.preventDefault(); setConsoleHeight(172); }
+  });
 
   // Fullscreen - the tool root becomes the fullscreen element.
   var fsBtn = $('[data-rwc-fullscreen]');
@@ -2245,43 +2869,72 @@
       return saveSessions(arr).then(function () { openSessionSig = sessSig(); flashSaved(); updateSessBadge(); });
     });
   }
+  // In-app dialog helper (replaces native confirm/prompt).
+  var dlgOverlay = $('[data-rwc-dlg]'), dlgTitle = $('[data-rwc-dlg-title]'), dlgMsg = $('[data-rwc-dlg-msg]'), dlgInput = $('[data-rwc-dlg-input]'), dlgOk = $('[data-rwc-dlg-ok]'), dlgCancel = $('[data-rwc-dlg-cancel]');
+  var dlgResolve = null;
+  function closeDlg(val) {
+    if (!dlgOverlay) return;
+    dlgOverlay.hidden = true;
+    var fn = dlgResolve; dlgResolve = null;
+    if (fn) fn(val);
+  }
+  function askDlg(opts) {
+    if (!dlgOverlay) return Promise.resolve(opts.prompt ? null : false);
+    dlgTitle.textContent = opts.title || '';
+    if (opts.msg) { dlgMsg.textContent = opts.msg; dlgMsg.hidden = false; } else dlgMsg.hidden = true;
+    if (opts.prompt) { dlgInput.value = opts.value || ''; dlgInput.hidden = false; } else dlgInput.hidden = true;
+    dlgOk.textContent = opts.ok || 'Confirm';
+    dlgOverlay.hidden = false;
+    setTimeout(function () { try { (opts.prompt ? dlgInput : dlgOk).focus(); if (opts.prompt) dlgInput.select(); } catch (_) {} }, 0);
+    return new Promise(function (resolve) { dlgResolve = resolve; });
+  }
+  if (dlgOk) dlgOk.addEventListener('click', function () { closeDlg(dlgInput.hidden ? true : dlgInput.value); });
+  if (dlgCancel) dlgCancel.addEventListener('click', function () { closeDlg(dlgInput.hidden ? false : null); });
+  if (dlgInput) dlgInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); closeDlg(dlgInput.value); } });
+  if (dlgOverlay) dlgOverlay.addEventListener('click', function (e) { if (e.target === dlgOverlay) closeDlg(dlgInput.hidden ? false : null); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dlgOverlay && !dlgOverlay.hidden) { e.preventDefault(); closeDlg(dlgInput.hidden ? false : null); } });
+
   function openSession(id) {
     loadSessions().then(function (arr) {
       var s = null; arr.forEach(function (x) { if (x.id === id) s = x; });
       if (!s) { renderSessList(); return; }
       var dirty = openSessionId ? (sessSig() !== openSessionSig) : !isPristine();
-      if (dirty && !window.confirm('Replace the current code with "' + s.name + '"? Unsaved changes will be lost.')) return;
-      codeEls.html.value = s.html || ''; codeEls.css.value = s.css || '';
-      codeEls.js.value = s.js || ''; codeEls.head.value = s.head || '';
-      if (modeSel) modeSel.value = s.mode || 'none';
-      relabelJs();
-      commitAll(true);   // push the loaded session into the model - undo checkpoint + broadcast
-      openSessionId = s.id; openSessionName = s.name; openSessionSig = sessSig();
-      // Keep the drawer open so the user can keep quick-switching; just re-render
-      // the list so the "· open" marker moves to the freshly loaded session.
-      bannerDismissed = false; updateDots(); updateSessBadge(); renderSessList();
-      schedulePersist();
-      selectTab('html'); run();
-      if (typeof hl !== 'undefined' && hl) hl.paintAll();
+      var go = dirty ? askDlg({ title: 'Replace current code?', msg: 'Unsaved changes will be lost when opening "' + s.name + '".', ok: 'Replace' }) : Promise.resolve(true);
+      return go.then(function (ok) {
+        if (!ok) return;
+        codeEls.html.value = s.html || ''; codeEls.css.value = s.css || '';
+        codeEls.js.value = s.js || ''; codeEls.head.value = s.head || '';
+        if (modeSel) modeSel.value = s.mode || 'none';
+        relabelJs();
+        commitAll(true);
+        openSessionId = s.id; openSessionName = s.name; openSessionSig = sessSig();
+        bannerDismissed = false; updateDots(); updateSessBadge(); renderSessList();
+        schedulePersist();
+        selectTab('html'); run();
+        if (typeof hl !== 'undefined' && hl) hl.paintAll();
+      });
     });
   }
   function renameSession(id) {
     loadSessions().then(function (arr) {
       var s = null; arr.forEach(function (x) { if (x.id === id) s = x; });
       if (!s) return;
-      var name = window.prompt('Rename session', s.name);
-      if (name == null) return; name = name.trim(); if (!name) return;
-      s.name = name;
-      return saveSessions(arr).then(function () { if (openSessionId === id) { openSessionName = name; updateSessBadge(); } return renderSessList(); });
+      return askDlg({ title: 'Rename session', prompt: true, value: s.name, ok: 'Rename' }).then(function (name) {
+        if (name == null) return; name = name.trim(); if (!name) return;
+        s.name = name;
+        return saveSessions(arr).then(function () { if (openSessionId === id) { openSessionName = name; updateSessBadge(); } return renderSessList(); });
+      });
     });
   }
   function deleteSession(id) {
     loadSessions().then(function (arr) {
       var s = null; arr.forEach(function (x) { if (x.id === id) s = x; });
       if (!s) return;
-      if (!window.confirm('Delete session "' + s.name + '"? This cannot be undone.')) return;
-      arr = arr.filter(function (x) { return x.id !== id; });
-      return saveSessions(arr).then(function () { if (openSessionId === id) { openSessionId = null; openSessionName = ''; openSessionSig = null; updateSessBadge(); } return renderSessList(); });
+      return askDlg({ title: 'Delete session?', msg: 'Delete "' + s.name + '"? This cannot be undone.', ok: 'Delete' }).then(function (ok) {
+        if (!ok) return;
+        arr = arr.filter(function (x) { return x.id !== id; });
+        return saveSessions(arr).then(function () { if (openSessionId === id) { openSessionId = null; openSessionName = ''; openSessionSig = null; updateSessBadge(); } return renderSessList(); });
+      });
     });
   }
 

@@ -149060,6 +149060,31 @@ function highlightCode(source, language = "auto", opts = {}) {
   const lang = language === "auto" ? detectCodeLanguage(source) : language;
   if (lang === "plain" || !SYNTAX_LANGUAGES.includes(lang))
     return { html: escapeCode(source), language: "plain", truncated: false };
+  if (lang === "markdown") {
+    const end2 = Math.min(source.length, 8e4);
+    const body = source.slice(0, end2);
+    const lines = body.split("\n");
+    let inFence = false;
+    const out = lines.map((line2) => {
+      if (/^\s*```/.test(line2)) {
+        inFence = !inFence;
+        return `<span class="tok-comment">${escapeCode(line2)}</span>`;
+      }
+      if (inFence) return `<span class="tok-string">${escapeCode(line2)}</span>`;
+      if (/^\s{0,3}#{1,6}\s/.test(line2)) return `<span class="tok-keyword">${escapeCode(line2)}</span>`;
+      if (/^\s*>\s?/.test(line2)) return `<span class="tok-comment">${escapeCode(line2)}</span>`;
+      let h = escapeCode(line2);
+      h = h.replace(/`([^`]+)`/g, '<span class="tok-string">`$1`</span>');
+      h = h.replace(/(\[[^\]]+\]\([^)]+\))/g, '<span class="tok-function">$1</span>');
+      h = h.replace(/^(\s*(?:[-*+]|\d+\.)\s)/, '<span class="tok-number">$1</span>');
+      return h;
+    });
+    return {
+      html: out.join("\n") + escapeCode(source.slice(end2)),
+      language: "markdown",
+      truncated: source.length > end2
+    };
+  }
   const end = Math.min(source.length, 8e4), parts = [];
   const keywords = new Set(
     (KW[lang] ?? (lang === "sql" ? "SELECT|FROM|WHERE|AS|JOIN|ON|AND|OR|NOT|NULL|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|ORDER|BY|GROUP|LIMIT" : "true|false|null")).split("|")
@@ -149147,6 +149172,7 @@ var init_text_syntax = __esm({
       dockerfile: "FROM|AS|RUN|CMD|LABEL|MAINTAINER|EXPOSE|ENV|ADD|COPY|ENTRYPOINT|VOLUME|USER|WORKDIR|ARG|ONBUILD|STOPSIGNAL|HEALTHCHECK|SHELL",
       json: "",
       html: "",
+      markdown: "",
       plain: ""
     };
     SYNTAX_LANGUAGES = [...Object.keys(KW), "yaml", "toml", "sql", "xml"];
@@ -199566,7 +199592,7 @@ async function inventoryXmlParser() {
   if (parser) return parser;
   let JSDOM2;
   try {
-    ({ JSDOM: JSDOM2 } = await import("jsdom"));
+    ({ JSDOM: JSDOM2 } = await import("./_jsdom.js"));
   } catch {
     throw new Error("Reading a pptx needs an XML parser: install jsdom, or pass parseXml.");
   }
@@ -205800,7 +205826,7 @@ async function sha256Hex6(bytes2) {
 async function jsdomParser() {
   let JSDOM2;
   try {
-    ({ JSDOM: JSDOM2 } = await import("jsdom"));
+    ({ JSDOM: JSDOM2 } = await import("./_jsdom.js"));
   } catch {
     throw new Error("Emoji packs need an XML parser: install jsdom, or pass parseXml.");
   }
@@ -211495,7 +211521,7 @@ async function inspectForensicBytes(bytes2, name, opts = {}) {
   });
   let dom;
   async function parsers() {
-    dom ??= new (await import("jsdom")).JSDOM("");
+    dom ??= new (await import("./_jsdom.js")).JSDOM("");
     return {
       parse: (source) => new dom.window.DOMParser().parseFromString(source, "application/xml"),
       serialize: (el) => new dom.window.XMLSerializer().serializeToString(el)
@@ -213938,7 +213964,7 @@ var package_default = {
   dependencies: {
     "@lolly/engine": "workspace:*",
     "@resvg/resvg-js": "^2.6.2",
-    jsdom: "26.1.0",
+    jsdom: "31.3.0",
     "@lolly-tools/core": "workspace:*",
     "@lolly-tools/node-shell": "workspace:*",
     ws: "^8.23.4"
@@ -214056,6 +214082,55 @@ function parseBoundedJson(text15, maxDepth = MAX_JSON_NESTING_DEPTH) {
   assertJsonNestingDepth(text15, maxDepth);
   return JSON.parse(text15);
 }
+
+// services/mcp/server.json
+var server_default = {
+  $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  name: "io.github.lolly-tools/lolly",
+  title: "Lolly",
+  description: "Zero-install remote HTTP MCP: deterministic render, DTCG 2025.10 tokens, local C2PA, zero telemetry.",
+  websiteUrl: "https://lolly.tools/info/build/mcp.html",
+  icons: [
+    {
+      src: "https://lolly.tools/icons/icon-512.png",
+      mimeType: "image/png",
+      sizes: ["512x512"]
+    },
+    {
+      src: "https://lolly.tools/icon-primary.svg",
+      mimeType: "image/svg+xml",
+      sizes: ["any"],
+      theme: "light"
+    },
+    {
+      src: "https://lolly.tools/icon-reverse.svg",
+      mimeType: "image/svg+xml",
+      sizes: ["any"],
+      theme: "dark"
+    }
+  ],
+  repository: {
+    url: "https://github.com/lolly-tools/lolly",
+    source: "github",
+    subfolder: "services/mcp"
+  },
+  version: "1.3.1",
+  remotes: [
+    {
+      type: "streamable-http",
+      url: "https://lolly.tools/api/mcp"
+    }
+  ]
+};
+
+// services/mcp/src/discovery.ts
+var lollyDiscoveryMark = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAACQFBMVEUAAAAAqlUAhlEAgFUAgIAAg1UAhlcAhlcAhlcAhlYAh1cAh1cAhlcAhlcAhlcAhlcAhlcAhVcAhlcAhlcAhFYAgFsAhlUAhlcAhlcAh1UAgFUAhlcAhlcAh1gAgFAAhlUAhVYAhVcAhlgAh1cAhlcAhlcAhlgAh1cAiU4AhlcAhlcAh1gAi1kAh1gAhlkAi1cAglQAglIAhlcAhlcAh1gAh1cAh1oAhVYAhlcAhVUAhlcAgVIAf1IAhlcAhlcAhlcAhlYAflQAh1gAh1cAhlcAgFEAhlYAhlcAhVYAh1oAhlYAf1EAhlcAhlcAhlgAhVcAhlcAh1gAhVcAhlcAgFUAi10AhlcAhlcAfU8AiVUAjFkAhlgAhlYAhlYAhlgAhlYAg1UAhVcAglMAiFEAiVcAiFkAhlcKi10AhVcAckYAhlcAi10A/wAAhlcAiFUUj2QAh1cAhVwAflEAhVgAhFgAhlgAgE0+o4AAhlgAhlUAhVcAdkcAhlYAhlYAhVgAhldVrY8AhlcAhlcAg1MAgEAAg1oAhFUAh1cAh1fy//IPjWEAhVcAg1cAhlYAhlf///8AhlcAg1MAglEAhlcAhFgAh1YAhFUAc0QAiFUAhlYAg1MAhVcAhFUAc0kAfFAAgFEAhVYAhlcAh1YAg1UAhlcAhlcAhVcAhlcAhlcAf1MAhlcAhlgAhlcAgVQAh1YAflAAhlgAflIAhlYAhFQAhlUAhlgAhVcAh1UAhlcAiFUAiFcAh1cAhlcHiVwbk2kFiFr4gXKyAAAAvHRSTlMAAxMSAieq3t+rZFX1/NO5qF79r00OP/m4JAzl+mYQFYhJN4zL4qlbDfP+Vy4xKCx0u/vxfZAiriYw8sSF6uSt6UNRbO9CkfdcEeOF8NKabYcgWKcGC+fbl0UUVEq6Y1BpsJ9YKStnsNbA6CwB3Q9AnxngazROCoBuOZuthbGGfmD4mGUEJTZq2hSL6yPmYQK7onTcHX/pw1plu6xdr+LDYvZZIdRpb5zuh+FdkkNTQz2GlLoqyYQzTDxPsv0b48wAAAJ3SURBVDjLdZPpV1JRFMW3IKgISJRRLyIzRX2WKDQIhplahqGZSoOKZaENIg2mmY2WjZSZzXOmNmjzYNOu/rXWe+kHFc6nu+4+95x17v4dYErEKJSxiBoqdRxJxidolBH1RK0kU6dPUhs0ipn6LCNJ4+w5yVHqzzWRnDc/an9hAWleKB8tiyIlpJDaxUDqkjQTaU63Zlim6plZFLOxdFmOINhy8+wkHcuFSVGqqCFXrFyVDzjVLrJgtZtkYepEggbAGhatdRQDJWZ51NJ160WybIOse9QAyrnRWwFkiyyq3KSp0ns3V2tJY6JcoAaopb2AVfBt2bpte510Wa9Gg5nUqgAk+AEF88hG7NjZRJp37RaAQDNaSFoBxFcAHuaSJRD2/K5qLt67b3820Iqgn2wDYkRdCMhqdrESB/4cRC0OuQ+L7QgcQb6RxhgoyQ4gLdPKos6jf7uOuSzoPk6TM/kEcJJUQkE2AacynSaePkN7T5kFZ8+5aUhOAzqkhF6RxvO4kIOL4qXLV8Jx1fAVXu2mw+YCQjpdLBBHJgXRCiRe67sOQNl/A13kAEOA/iYANckW2AJAZ4eAW7fv3L2H++QDegC/QQJNS9ob8LBe+qDQo8dP3D6k8KmdvYDhmYyakRx8PuQdThl58TJMsRrQv3rNUQDW/6aPSTC9eVsq+2RuB95534cpWdQ44eeHcpLhjwWko8YJqBKGPpF9AOomkfCdcpG0fx6wCULgiw0ZpMM3jck+9ajE0dfxb8D3QXI8ApexHpmy4IidTPchWqj6Sfb8iKKGfv6S92dsplSnsar9wzp5VG19xNeeRmsbSbHNqoraH0Hl9PX/B/m+3BLopBtDAAAAAElFTkSuQmCC";
+var discoveryInfo = {
+  ...SERVER_INFO,
+  title: server_default.title,
+  websiteUrl: server_default.websiteUrl,
+  icons: [{ src: lollyDiscoveryMark, mimeType: "image/png", sizes: ["32x32"] }]
+};
 
 // services/mcp/src/tools.ts
 init_src2();
@@ -220949,7 +221024,7 @@ function safeJson(v) {
 }
 function withHost(profile2, fn, opts = {}) {
   return enqueue(async () => {
-    const { JSDOM: JSDOM2 } = await import("jsdom");
+    const { JSDOM: JSDOM2 } = await import("./_jsdom.js");
     const dom = new JSDOM2('<!DOCTYPE html><html><body><div id="canvas"></div></body></html>');
     const g2 = globalThis;
     const prev = { window: g2["window"], document: g2["document"], Element: g2["Element"] };
@@ -221122,14 +221197,15 @@ async function buildAndServe() {
         `No built web shell at ${dist2}. Set LOLLY_WEB_DIST to a prebuilt shell, or LOLLY_WEB_BASE to a running one. Tier-B (pdf/video/HTML-raster) needs it; SVG/data formats render without it.`
       );
     }
-    await buildWebShell();
+    await runBuild(["run", "build:ort"]);
+    await runBuild(["--filter", "./shells/web", "run", "build"]);
     if (!existsSync21(join33(dist2, "index.html"))) throw new Error(`Web shell build produced no ${dist2}/index.html`);
   }
   return serveDist(dist2);
 }
-function buildWebShell() {
+function runBuild(args) {
   return new Promise((ok3, fail6) => {
-    const child2 = spawn2("npm", ["--workspace", "shells/web", "run", "build"], {
+    const child2 = spawn2("pnpm", args, {
       cwd: REPO_ROOT,
       stdio: "inherit",
       shell: process.platform === "win32"
@@ -223981,7 +224057,7 @@ var REBRAND_TOOL_DEF = {
 var parser2 = null;
 async function xmlParser() {
   if (parser2) return parser2;
-  const { JSDOM: JSDOM2 } = await import("jsdom");
+  const { JSDOM: JSDOM2 } = await import("./_jsdom.js");
   const domParser = new new JSDOM2("").window.DOMParser();
   parser2 = (xml3) => domParser.parseFromString(xml3, "application/xml");
   return parser2;
@@ -227670,7 +227746,7 @@ Open in Lolly: ${openUrl}` }];
 init_unpack_report_v1();
 init_pdf_read();
 import { createHash as createHash14 } from "node:crypto";
-import { JSDOM } from "jsdom";
+import { JSDOM } from "./_jsdom.js";
 import { PDFDocument as PDFDocument4 } from "pdf-lib";
 
 // packages/node-shell/src/pdf-unpack.ts
@@ -237893,7 +237969,7 @@ async function dispatch(req, context = {}) {
       ...object(result) ? result : {},
       resultType: "complete",
       ...cacheable ? { ttlMs: req.method === "resources/read" ? 0 : 6e4, cacheScope: "private" } : {},
-      _meta: { ...object(result) && object(result._meta) ? result._meta : {}, "io.modelcontextprotocol/serverInfo": SERVER_INFO }
+      _meta: { ...object(result) && object(result._meta) ? result._meta : {}, "io.modelcontextprotocol/serverInfo": req.method === "server/discover" ? discoveryInfo : SERVER_INFO }
     });
   };
   try {
@@ -237906,7 +237982,7 @@ async function dispatch(req, context = {}) {
         return done({
           protocolVersion: LEGACY_VERSIONS.includes(params2.protocolVersion ?? "") ? params2.protocolVersion : LEGACY_VERSIONS[0],
           capabilities,
-          serverInfo: SERVER_INFO,
+          serverInfo: discoveryInfo,
           instructions: await instructions()
         });
       }

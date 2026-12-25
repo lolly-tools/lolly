@@ -108,22 +108,36 @@ test('a colour painted by a CSS class rule (var(--brand-*)) binds via matched-ru
   );
 });
 
-test('an unsupported <canvas> is embedded locally without flattening neighbouring text', async () => {
+test('a <canvas> that cannot be read becomes a local placeholder without flattening neighbouring text', async () => {
   await withDom(
     '<div id="stage" style="background-color:rgb(255,255,255)">' +
       '<p style="color:#111111">Caption above</p>' +
       '<canvas width="120" height="80" aria-label="Live viz"></canvas>' +
     '</div>',
     async (_win, stage) => {
+      // A canvas holding a cross-origin picture refuses to be read.
+      stage.querySelector('canvas')!.toDataURL = () => { throw new Error('tainted'); };
       const result = await domToPenpotDoc(stage, { name: 'Viz tool', bindToken });
       assert.ok(result);
       const flat = flatten(result!.doc.pages[0]!.shapes);
       assert.ok(flat.some(s => s.type === 'text' && s.paragraphs[0]!.runs[0]!.text.trim() === 'Caption above'), 'the caption is still editable');
-      // jsdom cannot rasterise the canvas (toDataURL is unimplemented), so it becomes a
-      // local PLACEHOLDER rect - kept in place, not flattening the caption, and NOT
-      // counted as an embedded still (no media stored). A real browser stores the pixels.
+      // It becomes a local PLACEHOLDER rect - kept in place, not flattening the caption, and
+      // NOT counted as an embedded still (no media stored).
       assert.ok(flat.some(s => s.type === 'rect' && s.name === 'Live viz'), 'the canvas is a local placeholder, not flattened away');
       assert.equal(result!.report.embedded, 0, 'a placeholder is a simplification, not an embedded still');
+    },
+  );
+});
+
+test('a readable <canvas> is embedded as a still picture', async () => {
+  await withDom(
+    '<div id="stage" style="background-color:rgb(255,255,255)"><p style="color:#111111">Caption above</p><canvas width="120" height="80" aria-label="Live viz"></canvas></div>',
+    async (_win, stage) => {
+      stage.querySelector('canvas')!.toDataURL = () => 'data:image/png;base64,iVBORw0KGgo=';
+      const result = await domToPenpotDoc(stage, { name: 'Viz tool', bindToken });
+      assert.ok(result);
+      assert.ok(flatten(result!.doc.pages[0]!.shapes).some(s => s.type === 'image' && s.name === 'Live viz'));
+      assert.equal(result!.report.embedded, 1);
     },
   );
 });

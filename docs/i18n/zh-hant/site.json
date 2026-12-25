@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "僅供估算。請輸入實際費率並核對每項結果。",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "保留影像和背景音。對照核准的課程檢查各個譯文、旁白和時間點。",
   "One draft per file or one per story and language, shared across formats.": "每個檔案各自起草，或依案例和語言起草，供各種格式共用。",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "規劃所有版本，僅算繪所需的檔案。請勿在網址中包含私人資料。"
+  "Only requested files are rendered.": "僅算繪所需的檔案。",
+  "Keep private data out of URLs.": "請勿在網址中包含私人資料。",
+  "Type and clipping": "字形與裁切",
+  "ICC profile and bleed": "ICC 描述檔與出血",
+  "Frame timing and sync": "影格時間與同步",
+  "Clicks and clipping": "爆音與削波",
+  "Fonts and overflow": "字型與文字溢出"
 }

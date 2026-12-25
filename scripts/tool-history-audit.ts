@@ -594,6 +594,18 @@ export function normaliseEmbeddedJson(markup: string, doc: Document, dropUploadP
 }
 
 /**
+ * The markup without the previous picture a canvas tool keeps under the new one until
+ * that has loaded (`data-bs-base`, which the template's own script then removes). A
+ * tool that was just edited has one and a tool that was just opened does not.
+ */
+export function withoutPreviousFrame(markup: string, doc: Document): string {
+  const template = doc.createElement('template');
+  template.innerHTML = markup;
+  for (const el of template.content.querySelectorAll('image[data-bs-base]')) el.remove();
+  return template.innerHTML;
+}
+
+/**
  * Set aside the one value the engine refreshes on every mount by contract: the
  * cached face of a token-backed colour input (`{ ref, value }`, re-resolved by
  * resolveTokenRefs so a token edit or the editing range carries through). The
@@ -828,8 +840,12 @@ async function auditOne(tool: PackTool, roots: ContentRoots, det: Determinism, o
     // A file recorded as not kept reopens as an empty slot, which is what history promises.
     const caches = setAsideTokenCaches(withoutNotKept(stored, notKept), again, colorInputs);
     const valueDiff = firstDifference(caches.stored, caches.reopened);
-    const render = reopened.runtime.getHydrated();
     const doc = dom.window.document;
+    let render = reopened.runtime.getHydrated();
+    if (render !== liveRender && (render + liveRender).includes('data-bs-base')) {
+      render = withoutPreviousFrame(render, doc);
+      liveRender = withoutPreviousFrame(liveRender, doc);
+    }
     const keyOrderOnly = render !== liveRender && normaliseEmbeddedJson(render, doc) === normaliseEmbeddedJson(liveRender, doc);
     const pinOnly = render !== liveRender && !keyOrderOnly && normaliseEmbeddedJson(render, doc, true) === normaliseEmbeddedJson(liveRender, doc, true);
     const dropped = reopened.runtime.droppedAssets.map(d => `${d.inputId} (${d.reason})`);

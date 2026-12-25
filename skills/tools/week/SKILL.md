@@ -5,7 +5,7 @@ description: "Operate the Lolly Week tool (week) using its declared inputs and s
 
 # Week
 
-Tool ID: `week`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
+Tool ID: `week`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
 
 A week of a calendar: busy time, the slots you proposed, the ones declined and the meeting that's booked, for a slide or a walkthrough.
 
@@ -26,6 +26,7 @@ Required host APIs: none. Device capabilities: none.
 | days | select |  |
 | fromHour | number |  |
 | toHour | number |  |
+| style | select |  |
 | orientation | select |  |
 | accent | color |  |
 | background | color |  |
@@ -36,6 +37,8 @@ Required host APIs: none. Device capabilities: none.
 | motion | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
+
+Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
 
 ## Review
 

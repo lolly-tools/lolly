@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "Değerler tahminidir. Ücretleri gir ve her sonucu kontrol et.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Görseli ve arka plan sesini koru. Çeviriyi, seslendirmeyi ve zamanlamayı onaylı dersle karşılaştır.",
   "One draft per file or one per story and language, shared across formats.": "Dosya başına bir taslak veya tüm biçimler için hikâye ve dil başına tek taslak.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Tüm sürümleri planla. Yalnızca istenen dosyalar oluşturulur. Adreslere özel veri ekleme."
+  "Only requested files are rendered.": "Yalnızca istenen dosyalar oluşturulur.",
+  "Keep private data out of URLs.": "Adreslere özel veri ekleme.",
+  "Type and clipping": "Yazı tipi ve kırpma",
+  "ICC profile and bleed": "ICC profili ve taşma payı",
+  "Frame timing and sync": "Kare süresi ve eşzamanlama",
+  "Clicks and clipping": "Çıtırtı ve ses kırpılması",
+  "Fonts and overflow": "Yazı tipleri ve metin taşması"
 }
