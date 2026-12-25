@@ -152,10 +152,15 @@ test('production examples and search descriptions use the reader’s language', 
     if(!existsSync(index))continue;
     const html=readFileSync(index,'utf8');
     const local=(key:string)=>catalog[copy[key]!]??copy[key]!;
-    const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1]??'{}');
-    const data = graph['@graph']?.find((entry: Record<string, unknown>) => entry['@type'] === 'SoftwareApplication');
-    assert.ok(data?.description?.includes(local('intro')),lang);
-    assert.ok(data.featureList.includes(local('title')),lang);
+    const data=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1]??'{}');
+    const graph: Record<string, any>[] = data['@graph'];
+    const app = graph.find(node => node['@type'] === 'SoftwareApplication');
+    const page = graph.find(node => node['@type'] === 'WebPage');
+    assert.ok(app?.description.includes(local('intro')), lang);
+    assert.ok(app?.featureList.includes(local('title')), lang);
+    assert.equal(page?.url, 'https://lolly.tools/info/' + (lang === 'en' ? '' : lang + '/'));
+    assert.equal(app?.url, 'https://lolly.tools/');
+    assert.equal(page?.about['@id'], app?.['@id']);
     assert.ok(html.includes('id="savings"') && html.includes(local('videos')),lang);
     assert.ok(html.includes('hreflang="x-default"'),lang);
   }

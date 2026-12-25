@@ -23,10 +23,10 @@ import { LANGS, LANG_META, sortedLangs } from '../engine/src/lang.ts';
 import { ENGINE_VERSION } from '../engine/src/version.ts';
 // The one credit line Lolly's music asks for, as every file and saved tune carries the line.
 import { TUNE_CREDIT as MUSIC_CREDIT } from '../engine/src/tune-provenance.ts';
-import { buildAgentDocs, buildAgentInstructions, AGENT_FILES } from './agents-pages.ts';
+import { buildAgentDocs, buildAgentInstructions, AGENT_FILES, HELM_SCHEMAS } from './agents-pages.ts';
 // The document model specification (plan 276): its own web document under
 // /info/spec/document-model/, built from docs/spec/document-model/*.md.
-import { buildSpecPages, SPEC_BASE } from './spec-pages.ts';
+import { buildSpecPages, SPEC_BASE, SPEC_TWIN_FILE } from './spec-pages.ts';
 import { readShotProvenance } from './shot-provenance.ts';
 import { diagramRecipes } from './diagram-recipes.ts';
 import { scan as scanVernacular, staleAllows as staleVernacularAllows } from '../scripts/check-docs-vernacular.ts';
@@ -172,18 +172,9 @@ const OG_IMAGE = `${PREVIEW_URL}/og.png`;
 const OG_LOGO = `${PREVIEW_URL}/icons/icon-512.png`;
 // What search results, link previews, llms.txt and the side-door JSON-LD say Lolly
 // is (plan 341): the one-sentence definition, in the landing's own plain words.
-const SITE_DESCRIPTION = 'Lolly Tools (lolly.tools) is an open-source MPL-2.0 brand engine and MCP server that generates graphics, documents, video and print from templates and W3C DTCG tokens on your device. Separate from unrelated consumer brands at lolly.com or itslolly.com.';
-// Landing-page and inner-page <title> suffix with category disambiguation.
-const TITLE_BRAND = 'Lolly Tools (Open-Source Brand Engine & MCP Server)';
-const LANDING_TITLE = 'Lolly Tools - Open-Source Brand Engine & MCP Server';
-const SAME_AS_URLS = [
-  'https://lolly.tools',
-  'https://lolly.work',
-  'https://github.com/lolly-tools/lolly',
-  'https://github.com/lolly-tools/lolly-work',
-  'https://www.npmjs.com/package/@lolly-tools/cli',
-  'https://artifacthub.io/packages/helm/lolly-work/lolly-work',
-] as const;
+const SITE_DESCRIPTION = 'Lolly Tools is an open-source design and rendering application with an MCP server. Reuse templates and design tokens for graphics, documents, video and print.';
+const TITLE_BRAND = 'Lolly Tools';
+const LANDING_TITLE = 'Lolly Tools | Open-source design and rendering with MCP';
 const FAQ_JSONLD_SLUGS = new Set([
   'compare-ai-design-mcps',
   'mental-model-and-gotchas',
@@ -367,7 +358,7 @@ const pages: Page[] = [
   { slug: 'compare-converters', title: 'Lolly and online file converters', src: 'compare-converters.md', pathway: 'creators', canonicalPath: 'create/compare-converters', contentLicense: 'CC-BY-SA-4.0', description: 'Turning one file format into another on your own device, without uploading it to a stranger\'s server.' },
   { slug: 'compare-penpot', title: 'Lolly and Penpot', src: 'compare-penpot.md', pathway: 'creators', canonicalPath: 'create/compare-penpot', contentLicense: 'CC-BY-SA-4.0', description: 'Two open-source answers to design work: where Lolly and Penpot overlap, what Penpot does better today, and how the two projects work together.' },
   { slug: 'compare-brand-portals', title: 'Lolly and brand portals', src: 'compare-brand-portals.md', pathway: 'creators', canonicalPath: 'create/compare-brand-portals', contentLicense: 'CC-BY-SA-4.0', description: 'Use Lolly alongside a brand portal or DAM: keep the approved library, make controlled outputs and understand where access, review and delivery sit.' },
-  { slug: 'compare-ai-design-mcps', title: 'AI Design MCPs Compared', src: 'compare-ai-design-mcps.md', pathway: 'creators', canonicalPath: 'create/compare-ai-design-mcps', contentLicense: 'CC-BY-SA-4.0', description: 'Fair comparison between Lolly\'s MPL-2.0 zero-telemetry design MCP server and commercial MCP servers such as @imgly/codesign-mcp across licensing, hosting, and formats.' },
+  { slug: 'compare-ai-design-mcps', title: 'AI Design MCPs Compared', src: 'compare-ai-design-mcps.md', pathway: 'creators', canonicalPath: 'create/compare-ai-design-mcps', contentLicense: 'CC-BY-SA-4.0', description: 'Compare Lolly Tools and IMG.LY CoDesign for design file imports, print PDF, video, licensing, data handling and agent access.' },
   { slug: 'dam-production', title: 'Create on-brand content from approved DAM assets', src: 'dam-production.md', pathway: 'creators', canonicalPath: 'create/dam-production', contentLicense: 'CC-BY-SA-4.0', description: 'Make an event card from a connected asset library: expose approved sources, constrain edits, produce variants, review finished bytes and check delivery.' },
   { slug: 'overview', title: 'Lolly architecture', src: 'overview.md', pathway: 'builders', canonicalPath: 'build/overview', contentLicense: 'CC-BY-SA-4.0', description: 'For contributors: how the engine, shells and tool packs fit, the repository layout, the ten architectural commitments and the lifecycle of one render.' },
   { slug: 'design-tokens', title: 'Design Tokens', src: 'design-tokens.md', pathway: 'builders', canonicalPath: 'build/design-tokens', contentLicense: 'CC-BY-SA-4.0', description: 'One named brand value feeds every tool, the colour picker and Penpot: where tokens come from, the DTCG format, how tools use them and how to theme the app.' },
@@ -3236,22 +3227,23 @@ function organizationLd(): Record<string, unknown> {
     name: 'Lolly Tools',
     url: SITE_URL,
     logo: OG_LOGO,
-    sameAs: [...SAME_AS_URLS],
+    sameAs: ['https://github.com/lolly-tools'],
   };
 }
 
 /** A JSON-LD graph pairing Organization and SoftwareApplication (offers price 0, MPL-2.0). */
-function sideDoorJsonLd(opts: { name: string; description: string; url: string; featureList?: string[] }): string {
+function sideDoorJsonLd(opts: { name: string; description: string; appDescription?: string; url: string; featureList?: string[] }): string {
   const app: Record<string, unknown> = {
     '@type': 'SoftwareApplication',
     '@id': `${SITE_URL}/#software`,
     name: 'Lolly',
     alternateName: 'Lolly Tools',
-    sameAs: [...SAME_AS_URLS],
+    sameAs: [REPO_URL],
+    isRelatedTo: { '@type': 'SoftwareApplication', name: 'Lolly Work', url: 'https://www.lolly.work/' },
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
-    description: opts.description,
-    url: opts.url,
+    description: opts.appDescription ?? SITE_DESCRIPTION,
+    url: SITE_URL + '/',
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
     license: CODE_LICENSE_URL,
     isAccessibleForFree: true,
@@ -3260,7 +3252,10 @@ function sideDoorJsonLd(opts: { name: string; description: string; url: string; 
   if (opts.featureList?.length) app.featureList = opts.featureList;
   const data = {
     '@context': 'https://schema.org',
-    '@graph': [organizationLd(), app],
+    '@graph': [organizationLd(), app, {
+      '@type': 'WebPage', url: opts.url, name: opts.name, description: opts.description,
+      about: { '@id': app['@id'] },
+    }],
   };
   // Escape the closing-tag opener so the JSON can never break out of the script.
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
@@ -3298,7 +3293,7 @@ function sideDoorDirLine(dir: 'in' | 'out' | 'both'): string {
 
 /** /info/formats/<token>/ - one page per register format. */
 function renderFormatSideDoor(model: FormatPageModel, lang: Lang): string {
-  const url = `${SITE_URL}${localeHref(lang, `formats/${model.slug}`)}`;
+  const url = publicPageUrl(lang, `formats/${model.slug}`);
   const provLine = model.provenance
     ? t('Content Credentials survive this format')
     : t('This format carries no Content Credential');
@@ -3329,7 +3324,7 @@ function renderFormatSideDoor(model: FormatPageModel, lang: Lang): string {
 
 /** /info/convert/<in>-to-<out>/ - one page per curated conversion pair. */
 function renderConvertSideDoor(model: ConvertPageModel, lang: Lang): string {
-  const url = `${SITE_URL}${localeHref(lang, `convert/${model.slug}`)}`;
+  const url = publicPageUrl(lang, `convert/${model.slug}`);
   const provLine = model.provenance
     ? t('Content Credentials survive this format')
     : t('This format carries no Content Credential');
@@ -3520,8 +3515,8 @@ function musicSampleHtml(mood: LofiMood, s: SampleRecipe | undefined): string {
 function renderMusicGenrePage(copy: GenreCopy, group: GenreCategory, lang: Lang): string {
   const mood = copy.id;
   const slug = genrePageSlug(mood);
-  const url = `${SITE_URL}${localeHref(lang, slug)}`;
-  const hubUrl = `${SITE_URL}${localeHref(lang, MUSIC_HUB)}`;
+  const url = publicPageUrl(lang, slug);
+  const hubUrl = publicPageUrl(lang, MUSIC_HUB);
   const sample = MUSIC_SAMPLE.get(mood);
   const make = appHref(lang, makeYourOwnHash(mood, sample?.seed ?? 1, sample?.bars ?? 64));
   const title = genreTitle(mood);
@@ -3550,7 +3545,7 @@ function renderMusicGenrePage(copy: GenreCopy, group: GenreCategory, lang: Lang)
         isAccessibleForFree: true,
         license: MUSIC_LICENCE_URL,
         creditText: MUSIC_CREDIT,
-        usageInfo: `${SITE_URL}${localeHref(lang, MUSIC_GUIDE)}#${MUSIC_CREDIT_ANCHOR}`,
+        usageInfo: `${publicPageUrl(lang, MUSIC_GUIDE)}#${MUSIC_CREDIT_ANCHOR}`,
         audio: {
           '@type': 'AudioObject',
           contentUrl: `${SITE_URL}/info/${SAMPLES_DIR}/${sample.file}`,
@@ -3611,7 +3606,7 @@ function renderMusicHubPage(md: string, lang: Lang): string {
   // A translation without the mark renders as markdown alone.
   const [before, after] = md.split(MUSIC_GRID_MARK);
   const html = after === undefined ? mdToHtml(md) : `${mdToHtml(before ?? '')}\n${musicGridHtml(lang)}\n${mdToHtml(after)}`;
-  const url = `${SITE_URL}${localeHref(lang, MUSIC_HUB)}`;
+  const url = publicPageUrl(lang, MUSIC_HUB);
   const qs = hubQuestions(md);
   const ld = {
     '@context': 'https://schema.org',
@@ -3624,7 +3619,7 @@ function renderMusicHubPage(md: string, lang: Lang): string {
         name: t('Background music genres'),
         url,
         itemListElement: MUSIC_GENRES.filter(g => MUSIC_REGISTER.genres.some(c => c.id === g.mood)).map((g, i) => ({
-          '@type': 'ListItem', position: i + 1, name: genreTitle(g.mood), url: `${SITE_URL}${localeHref(lang, genrePageSlug(g.mood))}`,
+          '@type': 'ListItem', position: i + 1, name: genreTitle(g.mood), url: publicPageUrl(lang, genrePageSlug(g.mood)),
         })),
       },
     ],
@@ -5890,6 +5885,34 @@ function localeHref(lang: Lang, slug: string): string {
   const file = slug === 'index' ? 'index.html' : `${pathSlug(slug)}.html`;
   return lang === 'en' ? `/info/${file}` : `/info/${lang}/${file}`;
 }
+// A translated navigation bar does not make an English article a translation.
+// Keep language switching available everywhere. Only advertise versions with
+// their own content, including translations built by the landing renderer.
+const discoveryLocales = new Map<string, readonly Lang[]>();
+function indexedLanguages(slug: string): readonly Lang[] {
+  const cached = discoveryLocales.get(slug);
+  if (cached) return cached;
+  const page = pages.find(p => p.slug === slug);
+  const genre = MUSIC_GENRES.find(g => genrePageSlug(g.mood) === slug);
+  const languages = LANGS.filter(lang => {
+    if (lang === 'en' || slug === 'index') return true;
+    if (page) return resolvePageSrc(page, lang) !== resolvePageSrc(page, 'en');
+    if (genre) return musicCopy(genre.mood, lang)?.description !== musicCopy(genre.mood, 'en')?.description;
+    // The specification, format descriptions and conversion instructions
+    // are English even where the navigation and some labels are translated.
+    return false;
+  });
+  discoveryLocales.set(slug, languages);
+  return languages;
+}
+
+function publicPageUrl(lang: Lang, slug: string): string {
+  // Specification chapters are files. The other generated pages use directories.
+  if (slug.startsWith(SPEC_BASE + '/')) return `${SITE_URL}/info/${slug}.html`;
+  const path = localeHref(indexedLanguages(slug).includes(lang) ? lang : 'en', slug);
+  return SITE_URL + (slug === 'index' ? path.replace(/index\.html$/, '') : path);
+}
+
 function hrefToSlug(href: string): string {
   const bare = href.replace(/^\/info\//, '').replace(/\.html$/, '');
   const m = bare.match(/^([\w-]+)\/([\w-]+)$/);
@@ -7002,7 +7025,9 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   const production = isForm ? loadLandingJson<ProductionCopy>('production.json') : null;
   const description = production
     ? loadLandingJson<FormCopy>('form.json').intro
-    : t(page.description || mdDescription(md) || SITE_DESCRIPTION);
+    : (lang !== 'en' && !page.generated && resolvePageSrc(page, lang) !== resolvePageSrc(page, 'en')
+      && (!page.description || t(page.description) === page.description) && mdDescription(md))
+      || t(page.description || mdDescription(md) || SITE_DESCRIPTION);
 
   // The print edition, on the English page that names one (empty everywhere else).
   const edition = editionBarHtml(page, lang);
@@ -7042,7 +7067,9 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   };
   // The page's <main> is the skip link's target (buildNav); the in-app reader keeps only
   // its classes when it rehosts the fragment, so the id stays on /info.
-  const mainAttrs = ' id="docs-main" tabindex="-1"';
+  const languages = indexedLanguages(page.slug);
+  const canonicalLang = languages.includes(lang) ? lang : 'en';
+  const mainAttrs = ' id="docs-main" tabindex="-1"' + (lang !== canonicalLang ? ' lang="en" dir="ltr"' : '');
 
   // The band is a SIBLING of .docs-wrap, not something inside the content column:
   // full viewport width, with the rail and the article both starting underneath it.
@@ -7076,21 +7103,33 @@ ${mast ? mast.band : pathwaysBand('')}
   ${contents.rail}
 </div>`;
 
-  const pageTitle  = production ? `Lolly Tools | ${t('Design')} · ${production.compare} - Open-Source Brand Engine & MCP Server` : isLanding ? LANDING_TITLE : `${t(page.title)} - ${TITLE_BRAND}`;
+  const localeUrl = publicPageUrl(lang, page.slug);
+  const shareUrl = PREVIEW_URL + localeUrl.slice(SITE_URL.length);
+  const pageTitle = production ? `Lolly Tools | ${production.compare}`
+    : isLanding ? LANDING_TITLE : `${t(page.title)} - ${TITLE_BRAND}`;
   const pageFaqQs = FAQ_JSONLD_SLUGS.has(page.slug) ? hubQuestions(md) : [];
   const pageJsonLd = production
-    ? sideDoorJsonLd({ name: 'Lolly', description: description + ' ' + production.intro, url: SITE_URL, featureList: [production.title, production.plan, 'MCP'] })
+    ? sideDoorJsonLd({
+        name: pageTitle, description, url: localeUrl,
+        appDescription: description + ' ' + production.intro,
+        featureList: [production.title, production.plan, 'MCP'],
+      })
     : (!page.generated && page.slug !== MUSIC_HUB)
-      ? sideDoorJsonLd({ name: 'Lolly Tools', description, url: `${SITE_URL}${localeHref(lang, page.slug)}` })
+      ? jsonLd({
+          '@context': 'https://schema.org',
+          '@type': 'TechArticle',
+          headline: canonicalLang === 'en' ? page.title : t(page.title),
+          url: localeUrl, inLanguage: LANG_META[canonicalLang].htmlLang, description,
+          publisher: organizationLd(),
+          about: { '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#software`, name: 'Lolly Tools', url: SITE_URL + '/' },
+        })
       : '';
   const faqJsonLd = pageFaqQs.length
     ? jsonLd({ '@context': 'https://schema.org', ...faqLd(pageFaqQs) })
     : '';
-  const localeUrl  = `${SITE_URL}${localeHref(lang, page.slug)}`;
-  const shareUrl   = `${PREVIEW_URL}${localeHref(lang, page.slug)}`;
-  const alternates = LANGS.map(l =>
-    `<link rel="alternate" hreflang="${LANG_META[l].htmlLang}" href="${esc(`${SITE_URL}${localeHref(l, page.slug)}`)}">`,
-  ).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${esc(`${SITE_URL}${localeHref('en', page.slug)}`)}">`
+  const alternates = languages.map(l =>
+    `<link rel="alternate" hreflang="${LANG_META[l].htmlLang}" href="${esc(publicPageUrl(l, page.slug))}">`,
+  ).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${esc(publicPageUrl('en', page.slug))}">`
     // The English Markdown twin beside the page (written in the build loop for every
     // English page that is not generated), so a reader or an agent can find the same
     // content without a DOM.
@@ -7205,6 +7244,15 @@ Estimate campaign and training video costs at ${SITE_URL}/info/#savings. See the
 in ${SITE_URL}/info/create/collaborating-with-agents.md before quoting figures.
 Editable estimates are not benchmarks. The training example assumes equal token use.
 
+- [Exact token counts for fixed SVG, slide XML and tool input samples](${SITE_URL}/info/mcp-tokens.json). These exclude retries and do not measure file quality.
+- [Compare design MCPs](${SITE_URL}/info/create/compare-ai-design-mcps.md)
+- [Set up an agent](${SITE_URL}/info/build/mcp.md)
+- [Avoid common setup mistakes](${SITE_URL}/info/build/mental-model-and-gotchas.md)
+- [Plan assets before rendering](${SITE_URL}/info/create/content-factory.md)
+- [Govern partner access](${SITE_URL}/info/manage/partner-portals-mcp.md)
+- [Read the complete document model draft](${SITE_URL}/info/${SPEC_BASE}/${SPEC_TWIN_FILE})
+- [Lolly Work sandbox](https://www.lolly.work/)
+
 ${DOCS_LICENSE_MD}
 
 Lolly Work guides retain MPL 2.0. Each Markdown twin states its content licence.
@@ -7216,8 +7264,9 @@ Machine-readable specifications and schemas:
 - Lolly Work /api/v1 reference: ${SITE_URL}/info/build/work-api.md
 - Discovery record: ${SITE_URL}/.well-known/lolly.json
 - Format claims: ${SITE_URL}/info/capabilities.json
-- Helm values schema (values.schema.json): https://github.com/lolly-tools/lolly/blob/main/deploy/helm/values.schema.json
-- Sovereign profile values schema: https://github.com/lolly-tools/lolly/blob/main/deploy/helm/profiles/sovereign/values.schema.json
+- Lolly Tools Helm values schema: ${HELM_SCHEMAS.tools}
+- Lolly Work 1.3.1 Helm values schema: ${HELM_SCHEMAS.work}
+- Sovereign profile values schema: ${HELM_SCHEMAS.sovereign}
 - Policy and contract JSON Schemas: https://github.com/lolly-tools/lolly/tree/main/schemas
 
 Reading this as an agent? Lolly speaks MCP, so you can act, not just read:
@@ -7427,7 +7476,8 @@ async function build() {
   // page set, same slugs, translated chrome + (where a docs/i18n/<lang>/<slug>.md
   // sidecar exists) translated body; otherwise the English body ships inside the
   // localized chrome rather than 404ing. See plans/38-localize.md section 8.
-  const sitemapUrls: Array<{ slug: string; isLanding?: boolean }> = [];
+  discoveryLocales.clear();
+  const sitemapUrls: Array<{ slug: string }> = [];
   const mdBySlug = new Map<string, string>();
   // The English pages to seal, collected as they are written (plans/105 section 7). The
   // list is built here rather than from `pages` so a page whose source could not
@@ -7440,6 +7490,8 @@ async function build() {
   // translated), so it and the derived convert-pair list are resolved once here.
   const sideDoorCatalog = formatCatalog() as unknown as SideDoorCatalog;
   const sideDoorConvertPairs = convertPageList(sideDoorCatalog);
+  // Keep the dated measurement separate from the calculator's editable estimates.
+  copyFileSync(resolve(repoRoot, 'benchmarks/mcp-tokens-o200k.json'), resolve(outDir, 'mcp-tokens.json'));
   // /info/capabilities.json - the static, server-free claims file an agent can
   // fetch instead of scraping a page. Built straight from the register.
   writeFileSync(
@@ -7529,7 +7581,7 @@ async function build() {
         if (t(page.title) === page.title) untranslatedTitleCount++;
       }
       if (lang === 'en') {
-        sitemapUrls.push({ slug: page.slug, isLanding: page.isLanding });
+        sitemapUrls.push({ slug: page.slug });
         sealTargets.push({
           slug: page.slug,
           path: resolve(localeOutDir, outFile),
@@ -7658,7 +7710,10 @@ async function build() {
     const path = resolve(outDir, rel);
     mkdirSync(dirname(path), { recursive: true });
     const published = rel.endsWith('.md') ? `${body.trimEnd()}\n\n---\n\n${DOCS_LICENSE_MD}\n` : body;
-    if (rel.endsWith('.html')) auditLinks(`/info/${rel}`, 'en', published);
+    if (rel.endsWith('.html')) {
+      auditLinks(`/info/${rel}`, 'en', published);
+      sitemapUrls.push({ slug: rel.slice(0, -'.html'.length) });
+    }
     writeFileSync(path, published, 'utf-8');
   }
   failOnUnpublishedLinks();
@@ -7692,18 +7747,19 @@ async function build() {
     console.log(`↪  /info/${s.slug}.html → ${s.target}`);
   }
 
-  // Sitemap - every page × every locale this build writes, with hreflang alternates for
-  // every locale (all at SITE_URL, which carries them) so search engines route each
-  // locale to the language it actually serves.
+  // Match the canonical URLs and the reciprocal translations in the HTML.
   const urlEntries = sitemapUrls.map(({ slug }) => {
-    const alternates = LANGS.map(l =>
-      `      <xhtml:link rel="alternate" hreflang="${LANG_META[l].htmlLang}" href="${esc(`${SITE_URL}${localeHref(l, slug)}`)}"/>`,
-    ).join('\n') + `\n      <xhtml:link rel="alternate" hreflang="x-default" href="${esc(`${SITE_URL}${localeHref('en', slug)}`)}"/>`;
-    return BUILT_LANGS.map(lang => `  <url>\n    <loc>${esc(`${SITE_URL}${localeHref(lang, slug)}`)}</loc>\n${alternates}\n  </url>`).join('\n');
+    const languages = indexedLanguages(slug);
+    const alternates = languages.map(l =>
+      `      <xhtml:link rel="alternate" hreflang="${LANG_META[l].htmlLang}" href="${esc(publicPageUrl(l, slug))}"/>`,
+    ).join('\n') + `\n      <xhtml:link rel="alternate" hreflang="x-default" href="${esc(publicPageUrl('en', slug))}"/>`;
+    return languages.filter(lang => BUILT_LANGS.includes(lang)).map(lang =>
+      `  <url>\n    <loc>${esc(publicPageUrl(lang, slug))}</loc>\n${alternates}\n  </url>`
+    ).join('\n');
   }).join('\n');
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urlEntries}\n</urlset>\n`;
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>${SITE_URL}/</loc></url>\n${urlEntries}\n</urlset>\n`;
   writeFileSync(resolve(outDir, 'sitemap.xml'), sitemap, 'utf-8');
-  console.log(`✓  /info/sitemap.xml (${sitemapUrls.length} pages × ${BUILT_LANGS.length} locales)`);
+  console.log(`✓  /info/sitemap.xml (${sitemap.match(/<loc>/g)?.length} canonical URLs)`);
 
   writeFileSync(resolve(outDir, 'llms.txt'), buildLlmsTxt(mdBySlug), 'utf-8');
   console.log(`✓  /info/llms.txt (+${mdBySlug.size} markdown twins)`);

@@ -1193,7 +1193,7 @@
       "slug": "compare-ai-design-mcps",
       "title": "AI Design MCPs Compared",
       "src": "compare-ai-design-mcps.md",
-      "description": "Fair comparison between Lolly's MPL-2.0 zero-telemetry design MCP server and commercial MCP servers such as @imgly/codesign-mcp across licensing, hosting, and formats.",
+      "description": "Compare Lolly Tools and IMG.LY CoDesign for design file imports, print PDF, video, licensing, data handling and agent access.",
       "section": "create",
       "secondarySections": [
         "build"

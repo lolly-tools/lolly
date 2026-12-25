@@ -22,8 +22,8 @@
  * needs to see the redirect itself.
  *
  * Each route gets a HEAD, then (except the redirect) a GET that reads at most
- * BODY_LIMIT bytes and cancels the rest. /info/sitemap.xml is over 16 MB, and its
- * first line is all this needs.
+ * BODY_LIMIT bytes and cancels the rest. the sitemap needs only
+ * its opening element and the first documentation entry.
  */
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -52,6 +52,12 @@ export const DISCOVERY_ROUTES: readonly DiscoveryRoute[] = [
   { path: '/.well-known/lolly.json', kind: 'json' },
   { path: '/info/llms.txt', kind: 'text' },
   { path: '/info/agents.md', kind: 'markdown' },
+  { path: '/info/mcp-tokens.json', kind: 'json' },
+  { path: '/info/build/mental-model-and-gotchas.md', kind: 'markdown' },
+  { path: '/info/create/collaborating-with-agents.md', kind: 'markdown' },
+  { path: '/info/create/compare-ai-design-mcps.md', kind: 'markdown' },
+  { path: '/info/index.md', kind: 'markdown' },
+  { path: '/info/manage/partner-portals-mcp.md', kind: 'markdown' },
   { path: '/info/start/quickstart.md', kind: 'markdown' },
 ];
 
@@ -121,6 +127,9 @@ export function classifyDiscoveryResponse(route: DiscoveryRoute, res: ProbeRespo
   } else if (route.kind === 'sitemap') {
     if (!body.replace(/^﻿/, '').startsWith('<?xml')) problems.push('the body does not start with <?xml');
     if (!body.includes('<urlset')) problems.push(`no <urlset in the first ${BODY_LIMIT} bytes`);
+    if (!body.includes('hreflang="x-default"')) problems.push('no x-default language on the first docs entry');
+  } else if (route.path === '/info/index.md' && !body.includes('/info/#savings')) {
+    problems.push('the Markdown landing page is missing its calculator link');
   } else if (route.kind === 'json' && !body.trimStart().startsWith('{')) {
     problems.push('the body does not start with a JSON object');
   }
