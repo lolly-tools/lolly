@@ -24,6 +24,7 @@ const KW: Record<string, string> = {
     'FROM|AS|RUN|CMD|LABEL|MAINTAINER|EXPOSE|ENV|ADD|COPY|ENTRYPOINT|VOLUME|USER|WORKDIR|ARG|ONBUILD|STOPSIGNAL|HEALTHCHECK|SHELL',
   json: '',
   html: '',
+  markdown: '',
   plain: '',
 };
 export const SYNTAX_LANGUAGES = [...Object.keys(KW), 'yaml', 'toml', 'sql', 'xml'];
@@ -83,6 +84,31 @@ export function highlightCode(
   const lang = language === 'auto' ? detectCodeLanguage(source) : language;
   if (lang === 'plain' || !SYNTAX_LANGUAGES.includes(lang))
     return { html: escapeCode(source), language: 'plain', truncated: false };
+  if (lang === 'markdown') {
+    const end = Math.min(source.length, 80000);
+    const body = source.slice(0, end);
+    const lines = body.split('\n');
+    let inFence = false;
+    const out = lines.map((line) => {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        return `<span class="tok-comment">${escapeCode(line)}</span>`;
+      }
+      if (inFence) return `<span class="tok-string">${escapeCode(line)}</span>`;
+      if (/^\s{0,3}#{1,6}\s/.test(line)) return `<span class="tok-keyword">${escapeCode(line)}</span>`;
+      if (/^\s*>\s?/.test(line)) return `<span class="tok-comment">${escapeCode(line)}</span>`;
+      let h = escapeCode(line);
+      h = h.replace(/`([^`]+)`/g, '<span class="tok-string">`$1`</span>');
+      h = h.replace(/(\[[^\]]+\]\([^)]+\))/g, '<span class="tok-function">$1</span>');
+      h = h.replace(/^(\s*(?:[-*+]|\d+\.)\s)/, '<span class="tok-number">$1</span>');
+      return h;
+    });
+    return {
+      html: out.join('\n') + escapeCode(source.slice(end)),
+      language: 'markdown',
+      truncated: source.length > end,
+    };
+  }
   const end = Math.min(source.length, 80000),
     parts: string[] = [];
   const keywords = new Set(
