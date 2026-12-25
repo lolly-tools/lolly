@@ -30,4 +30,4 @@ more_set_headers "Referrer-Policy: no-referrer";
 more_set_headers "X-Content-Type-Options: nosniff";
 more_set_headers "Cross-Origin-Opener-Policy: same-origin";
 more_set_headers "Cross-Origin-Embedder-Policy: credentialless";
-more_set_headers "Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=()";
+more_set_headers "Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=(self)";
