@@ -19,6 +19,7 @@ import type {
   TeamProjectVia, TeamProjectVisibility, TeamRole, TeamSessionData, TeamSessionRef, TeamSessionSave, TeamSessionWrite,
   SourceList,
 } from '../lib/session-source.ts';
+import { noteUsage } from '../lib/usage-events.ts';
 import { onProjectOpenedRecord } from './opened-projects.ts';
 
 async function getJson<T>(path: string): Promise<T | null> {
@@ -330,6 +331,12 @@ async function shareFiles(projectId: string, inputs: Record<string, unknown>): P
 
 /** Build the write half. `config` is read on every call, so policy that changes
  *  mid-session applies at once. */
+/** Count a successful save for the workspace that stored the session. */
+function counted(save: TeamSessionSave, attrs: { toolId?: string; projectId?: string }): TeamSessionSave {
+  if (save.kind === 'saved') noteUsage({ event: 'session.save', attrs });
+  return save;
+}
+
 export function createInstanceSessionWriter(config: () => TeamWriteConfig | null): SessionSourceWriter {
   return {
     projectOptions: () => teamProjectOptions(config()),
@@ -359,7 +366,7 @@ export function createInstanceSessionWriter(config: () => TeamWriteConfig | null
       });
       if (bodyBytes(json) > SESSION_BODY_LIMIT) return { kind: 'error', status: 413 };
       const res = await sendJson('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/sessions`, json);
-      return sessionSaveFrom(res, '');
+      return counted(await sessionSaveFrom(res, ''), { toolId: input.toolId, projectId });
     },
     async updateSession(input): Promise<TeamSessionSave> {
       let inputs = input.inputs;
@@ -377,7 +384,7 @@ export function createInstanceSessionWriter(config: () => TeamWriteConfig | null
       const json = JSON.stringify({ inputs, ...(input.meta ? { meta: input.meta } : {}), rev: input.rev });
       if (bodyBytes(json) > SESSION_BODY_LIMIT) return { kind: 'error', status: 413 };
       const res = await sendJson('PUT', `/api/v1/sessions/${encodeURIComponent(input.id)}`, json);
-      return sessionSaveFrom(res, input.id);
+      return counted(await sessionSaveFrom(res, input.id), { projectId: input.projectId });
     },
   };
 }

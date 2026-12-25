@@ -12,4 +12,4 @@
  * request or reply shape changes; absent means "this extension cannot read sites".
  * `vectorProtocol` announces the vector screenshot (`spec.vector`) the same way.
  */
-window.__lollyCapture = { version: '0.5.0', siteProtocol: 1, vectorProtocol: 1 };
+window.__lollyCapture = { version: '0.6.0', siteProtocol: 1, vectorProtocol: 1 };

@@ -326,3 +326,9 @@ passwordless local sign-in for development, demos and tests. The Helm values shi
 ::: warning Keep the dev provider off in production
 It bypasses OpenID Connect entirely, and setting an issuer does not turn it off.
 :::
+
+The server refuses to start when the dev provider is on beside a real sign-in method (an
+issuer, a reverse proxy or email and password) and `instance.baseUrl` is not a loopback
+address. To keep both while you prepare identity on a restricted evaluation instance, set
+`LW_ALLOW_DEV_LOGIN=1`, then remove the variable once a real owner has signed in. In
+production the dev provider is refused with or without the variable.

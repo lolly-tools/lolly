@@ -100,12 +100,12 @@ and Preview lists every tool a set of groups would not see.
 | `defaults` | input values for groups, as `[{ groups, values }]` | Applied when saved in that shape: new work and server renders start from the values for the person's groups, the most specific group winning, below a template's own values and the person's own entry. Stored in the older flat shape, defaults are not applied to a tool's initial inputs by org-config or the render paths. The policy editor marks them, and saving them again as group rules applies them. Locked presets do enforce values. |
 | `escalation` | a chain id | Enforced for requests: the chain a tool's exports go through, and an export review naming another chain is refused. Pair it with a deny on `export.download` to route a group through review ([review an exported file](approvals.md#review-an-exported-file)). The chain must exist when you save. Otherwise the save answers `400 CHAIN_NOT_BOUND`. |
 | `approvalCovers` | `file` (the default) or `template-variants` | Enforced under `until-approved`: with `template-variants`, one approval of a published template's version covers every partner render from it ([one approval for a template's variants](partner-approvals.md#one-approval-for-a-template-s-variants)). |
-| `c2pa` | | Declared in the overlay type, refused by the write paths. Signing is instance-wide through `render.c2pa` ([Configure Lolly Work export signing](c2pa.md)). |
+| `c2pa` | `org-identity` or `off` | From the release after %work{version}. With `org-identity`, a server render that cannot carry your organisation's Content Credential is refused with `CREDENTIAL_REQUIRED`. With `off`, this tool's files are not signed. With no rule, files are signed when the instance has a [signing identity](c2pa.md). Release %work{version} refuses this key. |
 
 With no `watermark` rule, a server render has no mark. The render pipeline can take a request for the preview mark, but no Lolly Work route makes that request today, so a share link or a preview does not ask for the mark.
 
 The console offers **No rule**, **Never watermark**, **Always watermark** and **Until approved**.
-Stored fields the policy writer cannot keep, such as `enforce.c2pa`, block a console save with an
+Stored fields the policy writer cannot keep block a console save with an
 explanation rather than being silently removed.
 
 ### A watermark that follows approval

@@ -1,0 +1,632 @@
+{
+  "schemaVersion": 1,
+  "tokenizer": {
+    "id": "lolly-regex-v1",
+    "exactBpe": false,
+    "description": "Deterministic zero-dependency regex estimator (no npm install required). Calibrated against the pinned o200k_base 10-city example in docs/collaborating-with-agents.md. Exact byte counts are reported alongside every token figure.",
+    "optionalExactCommand": "dir=$(mktemp -d) && npm install --prefix \"$dir\" --ignore-scripts gpt-tokenizer@4.1.2 && NODE_PATH=\"$dir/node_modules\" node scripts/benchmark-mcp-tokens.ts --tokenizer=o200k_base"
+  },
+  "scopeNote": "Measures AI model tokens (prompts, SKILL.md, MCP tool schemas, emitted payloads), not DTCG design tokens (see docs/token-workflows.md).",
+  "referenceCalibration": {
+    "source": "docs/collaborating-with-agents.md (scripts/count-card-tokens.mjs)",
+    "pinnedO200kBasePerCard": {
+      "svg": 72,
+      "headline": 4,
+      "saved": 68
+    },
+    "pinnedO200kBaseTenCards": {
+      "svg": 720,
+      "headline": 40,
+      "saved": 680
+    },
+    "measuredPerCard": {
+      "svg": 85,
+      "headline": 4,
+      "saved": 81
+    },
+    "measuredTenCards": {
+      "svg": 862,
+      "headline": 52,
+      "saved": 810
+    },
+    "svgBytes": 214,
+    "headlineBytes": 16
+  },
+  "skills": {
+    "files": [
+      {
+        "id": "skills/lolly/SKILL.md",
+        "path": "skills/lolly/SKILL.md",
+        "bytes": 21546,
+        "chars": 21537,
+        "lines": 319,
+        "tokens": 6707
+      },
+      {
+        "id": ".claude/skills/lolly/SKILL.md",
+        "path": ".claude/skills/lolly/SKILL.md",
+        "bytes": 21546,
+        "chars": 21537,
+        "lines": 319,
+        "tokens": 6707
+      },
+      {
+        "id": "skills/lolly/reference/rebrand.md",
+        "path": "skills/lolly/reference/rebrand.md",
+        "bytes": 17555,
+        "chars": 17549,
+        "lines": 317,
+        "tokens": 5587
+      },
+      {
+        "id": "skills/lolly/reference/recreate.md",
+        "path": "skills/lolly/reference/recreate.md",
+        "bytes": 24569,
+        "chars": 24569,
+        "lines": 333,
+        "tokens": 7464
+      },
+      {
+        "id": "skills/lolly/reference/design.md",
+        "path": "skills/lolly/reference/design.md",
+        "bytes": 81739,
+        "chars": 81697,
+        "lines": 1307,
+        "tokens": 27117
+      },
+      {
+        "id": "skills/lolly/reference/chart.md",
+        "path": "skills/lolly/reference/chart.md",
+        "bytes": 18283,
+        "chars": 18275,
+        "lines": 283,
+        "tokens": 6859
+      },
+      {
+        "id": "skills/lolly/reference/deck.md",
+        "path": "skills/lolly/reference/deck.md",
+        "bytes": 3687,
+        "chars": 3685,
+        "lines": 116,
+        "tokens": 1281
+      },
+      {
+        "id": "skills/lolly/reference/design-system.md",
+        "path": "skills/lolly/reference/design-system.md",
+        "bytes": 7623,
+        "chars": 7621,
+        "lines": 125,
+        "tokens": 2279
+      },
+      {
+        "id": "skills/lolly/reference/surfaces.md",
+        "path": "skills/lolly/reference/surfaces.md",
+        "bytes": 27294,
+        "chars": 27283,
+        "lines": 376,
+        "tokens": 8873
+      },
+      {
+        "id": "skills/tools/card/SKILL.md",
+        "path": "skills/tools/card/SKILL.md",
+        "bytes": 2224,
+        "chars": 2224,
+        "lines": 56,
+        "tokens": 695
+      },
+      {
+        "id": "skills/tools/chart/SKILL.md",
+        "path": "skills/tools/chart/SKILL.md",
+        "bytes": 5846,
+        "chars": 5846,
+        "lines": 172,
+        "tokens": 2025
+      },
+      {
+        "id": "skills/tools/deck-studio/SKILL.md",
+        "path": "skills/tools/deck-studio/SKILL.md",
+        "bytes": 1808,
+        "chars": 1808,
+        "lines": 40,
+        "tokens": 548
+      },
+      {
+        "id": "skills/tools/rebrand-deck/SKILL.md",
+        "path": "skills/tools/rebrand-deck/SKILL.md",
+        "bytes": 1683,
+        "chars": 1683,
+        "lines": 37,
+        "tokens": 498
+      },
+      {
+        "id": "community/design/SKILL.md",
+        "path": "community/design/SKILL.md",
+        "bytes": 1088,
+        "chars": 1088,
+        "lines": 22,
+        "tokens": 328
+      },
+      {
+        "id": "community/diagram-builder/SKILL.md",
+        "path": "community/diagram-builder/SKILL.md",
+        "bytes": 1735,
+        "chars": 1735,
+        "lines": 31,
+        "tokens": 519
+      }
+    ],
+    "toolSkillAggregate": {
+      "count": 75,
+      "totalBytes": 158888,
+      "totalTokens": 50009,
+      "meanTokens": 667,
+      "medianTokens": 585,
+      "min": {
+        "id": "skills/tools/design/SKILL.md",
+        "path": "skills/tools/design/SKILL.md",
+        "bytes": 1088,
+        "chars": 1088,
+        "lines": 22,
+        "tokens": 328
+      },
+      "max": {
+        "id": "skills/tools/chart/SKILL.md",
+        "path": "skills/tools/chart/SKILL.md",
+        "bytes": 5846,
+        "chars": 5846,
+        "lines": 172,
+        "tokens": 2025
+      }
+    }
+  },
+  "mcpToolsList": {
+    "source": "services/mcp/src/server.ts dispatch({ method: \"tools/list\" })",
+    "toolCount": 30,
+    "fullPayload": {
+      "bytes": 217740,
+      "chars": 217737,
+      "lines": 1,
+      "tokens": 76054
+    },
+    "subsets": [
+      {
+        "id": "work-chat-single",
+        "toolNames": [
+          "lolly_chat_edit"
+        ],
+        "note": "Single-tool draft editor exposed on workChat invitations",
+        "bytes": 1132,
+        "chars": 1132,
+        "lines": 1,
+        "tokens": 369
+      },
+      {
+        "id": "minimal-render-loop",
+        "toolNames": [
+          "lolly_list_tools",
+          "lolly_describe_tool",
+          "lolly_render"
+        ],
+        "note": "Core discover, describe and render trio",
+        "bytes": 16565,
+        "chars": 16563,
+        "lines": 1,
+        "tokens": 5382
+      },
+      {
+        "id": "deck-rebrand-pair",
+        "toolNames": [
+          "lolly_rebrand",
+          "lolly_check"
+        ],
+        "note": "Deck renovation plus verification gate",
+        "bytes": 38860,
+        "chars": 38860,
+        "lines": 1,
+        "tokens": 14007
+      },
+      {
+        "id": "deck-compose-pair",
+        "toolNames": [
+          "lolly_compose",
+          "lolly_check"
+        ],
+        "note": "Slide master composition plus verification gate",
+        "bytes": 32299,
+        "chars": 32299,
+        "lines": 1,
+        "tokens": 11364
+      },
+      {
+        "id": "batch-bom-pair",
+        "toolNames": [
+          "lolly_bom",
+          "lolly_check"
+        ],
+        "note": "Campaign BOM batch runner plus verification gate",
+        "bytes": 24721,
+        "chars": 24721,
+        "lines": 1,
+        "tokens": 8452
+      }
+    ],
+    "tools": [
+      {
+        "name": "lolly_rebrand",
+        "bytes": 19944,
+        "chars": 19944,
+        "lines": 1,
+        "tokens": 7522
+      },
+      {
+        "name": "lolly_check",
+        "bytes": 18903,
+        "chars": 18903,
+        "lines": 1,
+        "tokens": 6479
+      },
+      {
+        "name": "lolly_render",
+        "bytes": 15090,
+        "chars": 15088,
+        "lines": 1,
+        "tokens": 4886
+      },
+      {
+        "name": "lolly_compose",
+        "bytes": 13383,
+        "chars": 13383,
+        "lines": 1,
+        "tokens": 4879
+      },
+      {
+        "name": "lolly_resolve_intent",
+        "bytes": 12895,
+        "chars": 12895,
+        "lines": 1,
+        "tokens": 4679
+      },
+      {
+        "name": "lolly_read",
+        "bytes": 12643,
+        "chars": 12643,
+        "lines": 1,
+        "tokens": 4649
+      },
+      {
+        "name": "lolly_package",
+        "bytes": 12393,
+        "chars": 12393,
+        "lines": 1,
+        "tokens": 4306
+      },
+      {
+        "name": "lolly_measure_text",
+        "bytes": 11061,
+        "chars": 11061,
+        "lines": 1,
+        "tokens": 3864
+      },
+      {
+        "name": "lolly_build_url",
+        "bytes": 10764,
+        "chars": 10764,
+        "lines": 1,
+        "tokens": 3559
+      },
+      {
+        "name": "lolly_inspect_tokens",
+        "bytes": 8278,
+        "chars": 8278,
+        "lines": 1,
+        "tokens": 3002
+      },
+      {
+        "name": "lolly_look",
+        "bytes": 7338,
+        "chars": 7338,
+        "lines": 1,
+        "tokens": 2449
+      },
+      {
+        "name": "lolly_trace_edges",
+        "bytes": 7215,
+        "chars": 7215,
+        "lines": 1,
+        "tokens": 2406
+      },
+      {
+        "name": "lolly_unpack",
+        "bytes": 6760,
+        "chars": 6760,
+        "lines": 1,
+        "tokens": 2581
+      },
+      {
+        "name": "lolly_inspect",
+        "bytes": 6715,
+        "chars": 6715,
+        "lines": 1,
+        "tokens": 2230
+      },
+      {
+        "name": "lolly_sample_color",
+        "bytes": 6344,
+        "chars": 6343,
+        "lines": 1,
+        "tokens": 2112
+      },
+      {
+        "name": "lolly_make_tool",
+        "bytes": 6137,
+        "chars": 6137,
+        "lines": 1,
+        "tokens": 2263
+      },
+      {
+        "name": "lolly_bom",
+        "bytes": 5805,
+        "chars": 5805,
+        "lines": 1,
+        "tokens": 1967
+      },
+      {
+        "name": "lolly_compile",
+        "bytes": 5462,
+        "chars": 5462,
+        "lines": 1,
+        "tokens": 1801
+      },
+      {
+        "name": "lolly_measure",
+        "bytes": 5462,
+        "chars": 5462,
+        "lines": 1,
+        "tokens": 1801
+      },
+      {
+        "name": "lolly_validate",
+        "bytes": 5414,
+        "chars": 5414,
+        "lines": 1,
+        "tokens": 1787
+      },
+      {
+        "name": "lolly_draw_icon",
+        "bytes": 5318,
+        "chars": 5318,
+        "lines": 1,
+        "tokens": 1918
+      },
+      {
+        "name": "lolly_check_tool",
+        "bytes": 4213,
+        "chars": 4213,
+        "lines": 1,
+        "tokens": 1504
+      },
+      {
+        "name": "lolly_redact",
+        "bytes": 2478,
+        "chars": 2478,
+        "lines": 1,
+        "tokens": 838
+      },
+      {
+        "name": "lolly_scaffold_tool",
+        "bytes": 1815,
+        "chars": 1815,
+        "lines": 1,
+        "tokens": 622
+      },
+      {
+        "name": "lolly_verify",
+        "bytes": 1756,
+        "chars": 1756,
+        "lines": 1,
+        "tokens": 545
+      },
+      {
+        "name": "lolly_chat_edit",
+        "bytes": 1120,
+        "chars": 1120,
+        "lines": 1,
+        "tokens": 364
+      },
+      {
+        "name": "lolly_transform",
+        "bytes": 1008,
+        "chars": 1008,
+        "lines": 1,
+        "tokens": 352
+      },
+      {
+        "name": "lolly_list_tools",
+        "bytes": 980,
+        "chars": 980,
+        "lines": 1,
+        "tokens": 329
+      },
+      {
+        "name": "lolly_diff",
+        "bytes": 524,
+        "chars": 524,
+        "lines": 1,
+        "tokens": 166
+      },
+      {
+        "name": "lolly_describe_tool",
+        "bytes": 481,
+        "chars": 481,
+        "lines": 1,
+        "tokens": 160
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "id": "benchmarks/fixtures/raw-12-slide-pptx.xml",
+      "path": "benchmarks/fixtures/raw-12-slide-pptx.xml",
+      "bytes": 49981,
+      "chars": 49981,
+      "lines": 697,
+      "tokens": 23395
+    },
+    {
+      "id": "benchmarks/fixtures/raw-50-card-batch.svg",
+      "path": "benchmarks/fixtures/raw-50-card-batch.svg",
+      "bytes": 74282,
+      "chars": 74282,
+      "lines": 800,
+      "tokens": 30520
+    },
+    {
+      "id": "benchmarks/fixtures/campaign-50-rows.csv",
+      "path": "benchmarks/fixtures/campaign-50-rows.csv",
+      "bytes": 5048,
+      "chars": 5048,
+      "lines": 52,
+      "tokens": 1780
+    },
+    {
+      "id": "benchmarks/fixtures/raw-multi-series-chart.svg",
+      "path": "benchmarks/fixtures/raw-multi-series-chart.svg",
+      "bytes": 6382,
+      "chars": 6382,
+      "lines": 66,
+      "tokens": 2780
+    }
+  ],
+  "tasks": [
+    {
+      "id": "pptx-rebrand-12-slides",
+      "label": "12-slide rebranded PPTX (rebrand)",
+      "baseline": {
+        "label": "`raw-12-slide-pptx.xml` (theme + 12 `p:sld`)",
+        "id": "benchmarks/fixtures/raw-12-slide-pptx.xml",
+        "path": "benchmarks/fixtures/raw-12-slide-pptx.xml",
+        "bytes": 49981,
+        "chars": 49981,
+        "lines": 697,
+        "tokens": 23395
+      },
+      "lolly": {
+        "label": "`lolly_rebrand` plan + compile calls",
+        "bytes": 366,
+        "chars": 366,
+        "lines": 1,
+        "tokens": 146
+      },
+      "payloadSavingsPct": 99.4,
+      "note": "Baseline is a minimal OOXML floor (theme1.xml + 12 slide XMLs, excluding masters, layouts, rels, and content types). Binary deck bytes ride out-of-band as file handles rather than model output tokens."
+    },
+    {
+      "id": "pptx-compose-12-slides",
+      "label": "12-slide PPTX (compose from master)",
+      "baseline": {
+        "label": "`raw-12-slide-pptx.xml` (theme + 12 `p:sld`)",
+        "id": "benchmarks/fixtures/raw-12-slide-pptx.xml",
+        "path": "benchmarks/fixtures/raw-12-slide-pptx.xml",
+        "bytes": 49981,
+        "chars": 49981,
+        "lines": 697,
+        "tokens": 23395
+      },
+      "lolly": {
+        "label": "`lolly_compose` 12-slide spec JSON",
+        "bytes": 3389,
+        "chars": 3389,
+        "lines": 1,
+        "tokens": 1068
+      },
+      "payloadSavingsPct": 95.4,
+      "note": "Compares regenerating all 12 slide XML files vs passing a typed slide-master spec naming archetypes and slot text."
+    },
+    {
+      "id": "campaign-50-rows-csv",
+      "label": "50-row campaign batch (1 setup + CSV)",
+      "baseline": {
+        "label": "`raw-50-card-batch.svg` (50 standalone SVGs)",
+        "id": "benchmarks/fixtures/raw-50-card-batch.svg",
+        "path": "benchmarks/fixtures/raw-50-card-batch.svg",
+        "bytes": 74282,
+        "chars": 74282,
+        "lines": 800,
+        "tokens": 30520
+      },
+      "lolly": {
+        "label": "1 `lolly_render` (`card`) + `campaign-50-rows.csv`",
+        "bytes": 5313,
+        "chars": 5313,
+        "lines": 53,
+        "tokens": 1882
+      },
+      "payloadSavingsPct": 93.8,
+      "note": "When the 50-row CSV already exists from a spreadsheet, assets #2 through #50 use 0 model tokens in Lolly Batch. Here the CSV bytes are counted conservatively to show an upper bound when the model writes every row."
+    },
+    {
+      "id": "campaign-50-rows-bom",
+      "label": "50-row campaign batch (`lolly_bom` JSON)",
+      "baseline": {
+        "label": "`raw-50-card-batch.svg` (50 standalone SVGs)",
+        "id": "benchmarks/fixtures/raw-50-card-batch.svg",
+        "path": "benchmarks/fixtures/raw-50-card-batch.svg",
+        "bytes": 74282,
+        "chars": 74282,
+        "lines": 800,
+        "tokens": 30520
+      },
+      "lolly": {
+        "label": "`lolly_bom` call with 50 inline row objects",
+        "bytes": 9380,
+        "chars": 9380,
+        "lines": 1,
+        "tokens": 3671
+      },
+      "payloadSavingsPct": 88,
+      "note": "Shows the single structured `lolly_bom` MCP JSON payload carrying all 50 row objects inline; still omits repeated SVG layout, font, and colour markup."
+    },
+    {
+      "id": "multi-series-chart-initial",
+      "label": "Multi-series chart (initial 4x6)",
+      "baseline": {
+        "label": "`raw-multi-series-chart.svg` (1 SVG)",
+        "id": "benchmarks/fixtures/raw-multi-series-chart.svg",
+        "path": "benchmarks/fixtures/raw-multi-series-chart.svg",
+        "bytes": 6382,
+        "chars": 6382,
+        "lines": 66,
+        "tokens": 2780
+      },
+      "lolly": {
+        "label": "`lolly_render` (`chart`) call",
+        "bytes": 381,
+        "chars": 381,
+        "lines": 1,
+        "tokens": 165
+      },
+      "payloadSavingsPct": 94.1,
+      "note": "Single grouped bar chart (4 series x 6 quarters = 24 data points) with title, subtitle, legend, gridlines, and accessible SVG labels."
+    },
+    {
+      "id": "multi-series-chart-6-emits",
+      "label": "Multi-series chart (1 + 5 updates)",
+      "baseline": {
+        "label": "6 x `raw-multi-series-chart.svg`",
+        "bytes": 38292,
+        "chars": 38292,
+        "lines": 396,
+        "tokens": 16680
+      },
+      "lolly": {
+        "label": "1 initial + 5 `chart` updates",
+        "bytes": 1911,
+        "chars": 1911,
+        "lines": 6,
+        "tokens": 870
+      },
+      "payloadSavingsPct": 94.8,
+      "note": "Matches the fair-comparison brief in docs/collaborating-with-agents.md: update values five times and compare every value, unit, and legend after each edit."
+    }
+  ]
+}

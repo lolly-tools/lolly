@@ -24,8 +24,8 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import {
   designSessionValues, OPEN_ROUTE_MAX_BYTES, OpenSessionError, openSessionInPage, packageDesignSession, serveSessionOnce, sessionExportQuery, sessionQuery, shortenUrls,
 } from '../packages/node-shell/src/open-session.ts';
-import { DESKTOP_REQUEST_MAX_BYTES, PAGE_DESIGN_SYSTEM_GLOBAL, exportUrl, fitsDesktopRequest, renderDesignViaSession, seedPageDesignSystem } from '../packages/node-shell/src/webshell-render.ts';
-import { AUTOMATION_DESIGN_SYSTEM_GLOBAL } from '../shells/web/src/bridge/tokens.ts';
+import { DESKTOP_REQUEST_MAX_BYTES, PAGE_DESIGN_SYSTEM_GLOBAL, PAGE_DESIGN_SYSTEM_NAME_GLOBAL, exportUrl, fitsDesktopRequest, renderDesignViaSession, seedPageDesignSystem } from '../packages/node-shell/src/webshell-render.ts';
+import { AUTOMATION_DESIGN_SYSTEM_GLOBAL, AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL } from '../shells/web/src/bridge/tokens.ts';
 import { readLollyFile } from '../packages/node-shell/src/lolly-file.ts';
 import { closeBrowser } from '../packages/node-shell/src/browsers.ts';
 import { closeWebShell } from '../packages/node-shell/src/webshell-render.ts';
@@ -453,6 +453,18 @@ test('a saved session takes --theme or --_themes for one file under the exact --
   assert.throws(() => designSessionRunPlan({ export: 'pptx', theme: 'light,dark' }), /takes one theme name/);
   assert.throws(() => designSessionRunPlan({ export: 'pptx', theme: 'all' }), /takes one theme name/);
   assert.throws(() => designSessionRunPlan({ export: 'pptx', _themes: '["dark"]' }), /JSON object of token group to theme id/);
+});
+
+test('the page is told which system the document is, so the file records its name', async () => {
+  assert.equal(PAGE_DESIGN_SYSTEM_NAME_GLOBAL, AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL);
+  const args: Array<{ key: string; value: unknown }> = [];
+  const page = { addInitScript: async (_fn: unknown, arg: { key: string; value: unknown }) => { args.push(arg); } };
+  const system = { id: 'northwind', label: 'Northwind', source: 'local', active: true, locked: false, headId: null } as const;
+  await seedPageDesignSystem(page as never, undefined, system);
+  assert.equal(args.length, 0, 'a name with no document says nothing');
+  await seedPageDesignSystem(page as never, { color: {} }, system);
+  assert.deepEqual(args.map(a => a.key), [AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL, AUTOMATION_DESIGN_SYSTEM_GLOBAL]);
+  assert.deepEqual(args[0]!.value, { id: 'northwind', label: 'Northwind', source: 'local' });
 });
 
 test('the page is started with the design system the caller resolved, by an init script only', async () => {

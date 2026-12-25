@@ -10,8 +10,9 @@
  *   • mutated in memory and flushed *debounced* + on tab-hide, so even a
  *     per-keystroke caller would cost one write per burst, not per event.
  *
- * Everything is local-only - nothing here is ever sent anywhere, which is also
- * the nicest line on the profile card. Delete this file + its call sites to
+ * Everything here is local-only, which is also the nicest line on the profile card.
+ * What a connected workspace is told goes through lib/usage-events.ts instead, and
+ * nothing in this file is read for that. Delete this file + its call sites to
  * remove the feature entirely.
  */
 

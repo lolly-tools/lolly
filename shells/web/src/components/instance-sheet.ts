@@ -25,6 +25,7 @@
  */
 import '../styles/parts/instance-sheet.css';
 import { t, tRaw } from '../i18n.ts';
+import { connectTrustWarning } from '../lib/connect-trust.ts';
 import { escape, NAV_EVENTS } from '../utils.ts';
 import { icon } from '../lib/icons.ts';
 import { announce } from '../a11y.ts';
@@ -181,7 +182,7 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
             </span>
           </button>
         </div>
-        <p class="note note--warning">${t('Tools from a connected instance run with the same trust as bundled ones - connect only to instances you trust.')}</p>
+        <p class="note note--warning">${escape(connectTrustWarning())}</p>
         ${current ? `<p class="modal-msg">${t('Currently connected to {base}.', { base: current })}</p>` : ''}
       `;
     }
@@ -222,7 +223,7 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
           <input type="text" class="field-input field-input--mono" id="instance-url" placeholder="lolly.ing or https://lolly.ing/l/join/…" value="${escape(s.url)}" inputmode="url" autocomplete="off" spellcheck="false">
         </div>
         ${err}${probe}${exportRow}
-        <p class="note note--warning">${t('Tools from a connected instance run with the same trust as bundled ones - connect only to instances you trust.')}</p>
+        <p class="note note--warning">${escape(connectTrustWarning())}</p>
         <div class="modal-actions">
           <button type="button" class="btn" data-act="connect-back">${startAtConnect ? t('Cancel') : t('Back')}</button>
           ${s.probed

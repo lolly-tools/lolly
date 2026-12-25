@@ -152,8 +152,9 @@ test('production examples and search descriptions use the reader’s language', 
     if(!existsSync(index))continue;
     const html=readFileSync(index,'utf8');
     const local=(key:string)=>catalog[copy[key]!]??copy[key]!;
-    const data=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1]??'{}');
-    assert.ok(data.description?.includes(local('intro')),lang);
+    const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1]??'{}');
+    const data = graph['@graph']?.find((entry: Record<string, unknown>) => entry['@type'] === 'SoftwareApplication');
+    assert.ok(data?.description?.includes(local('intro')),lang);
     assert.ok(data.featureList.includes(local('title')),lang);
     assert.ok(html.includes('id="savings"') && html.includes(local('videos')),lang);
     assert.ok(html.includes('hreflang="x-default"'),lang);

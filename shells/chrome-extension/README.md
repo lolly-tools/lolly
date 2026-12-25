@@ -4,7 +4,7 @@ This Chrome extension supplies screenshots and website readings to the Lolly web
 
 Readings use the browser session, so signed-in pages can contain private information. The result goes back to the requesting Lolly page. Approval applies to one request, even when Chrome already remembers access to that site. Closing the approval window, leaving the requesting Lolly page (loading another page or moving to another site), or moving the target to another origin cancels the request. Lolly updating its own address as it runs stays the same page, so that does not. Approval expires after 30 seconds; a reading is bounded to 55 seconds. Only one request can wait or run at a time.
 
-The production relay accepts the exact `https://lolly.tools` origin. Other origins need a separate build. The approval page is extension-owned and is never a web-accessible resource.
+The production relay accepts the exact `https://lolly.tools` origin, plus workspace origins the person adds on the **Lolly workspaces** page (the toolbar button, or the extension's options). Adding one asks Chrome for that site, then registers the relay there. The worker checks the list on every request, and an added workspace needs **Approve once** for each reading like the built-in origin. The approval page is extension-owned and is never a web-accessible resource.
 
 ## Load and package
 
@@ -19,7 +19,11 @@ For a store package, run `pnpm run pack:chrome-extension`. The script verifies t
 | File | Role |
 |---|---|
 | `manifest.json` | Chrome MV3 configuration and optional HTTP host access |
-| `policy.js` | Exact requesting origins |
+| `policy.js` | The built-in requesting origin |
+| `workspace-origin.js` | Address rules for a workspace: HTTPS, or HTTP on loopback; one exact origin |
+| `workspaces.js` | The approved workspace list, its content script registrations and the check on each request |
+| `workspace-relay.js` | Marks the relay as running in an approved workspace |
+| `workspaces.html`, `workspaces-page.js`, `workspaces.css` | The page that adds and removes workspaces |
 | `background.js` | Bounded screenshot and page-reading operations |
 | `consent-flow.js` | Request authentication, approval and cleanup |
 | `consent.html`, `consent.js`, `consent.css` | Protected approval window |

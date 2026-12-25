@@ -7,7 +7,9 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
 
 window.addEventListener('message', (event) => {
   if (window.top !== window || event.source !== window) return;
-  if (!LOLLY_RELAY_ORIGINS.includes(event.origin) || location.origin !== event.origin) return;
+  if (location.origin !== event.origin) return;
+  // The built-in origin, or a workspace the person approved (workspace-relay.js).
+  if (!LOLLY_RELAY_ORIGINS.includes(event.origin) && globalThis.LOLLY_APPROVED_WORKSPACE !== event.origin) return;
   const msg = event.data;
   if (!msg || msg.source !== 'lolly-capture/page') return;
 
