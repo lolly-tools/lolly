@@ -858,7 +858,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-crc32fast@1.5.4 (MIT OR Apache-2.0)
+crc32fast@1.5.6 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -1090,7 +1090,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-flate2@1.1.10 (MIT OR Apache-2.0)
+flate2@1.1.11 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -1858,7 +1858,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-zune-core@0.5.3 (MIT OR Apache-2.0 OR Zlib)
+zune-core@0.5.5 (MIT OR Apache-2.0 OR Zlib)
 
 
 LICENSE-APACHE
@@ -2111,7 +2111,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 
-zune-jpeg@0.5.15 (MIT OR Apache-2.0 OR Zlib)
+zune-jpeg@0.5.17 (MIT OR Apache-2.0 OR Zlib)
 
 
 LICENSE-APACHE

@@ -375,7 +375,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 
-autocfg@1.5.1 (Apache-2.0 OR MIT)
+autocfg@1.5.2 (Apache-2.0 OR MIT)
 
 
 LICENSE-APACHE
@@ -610,7 +610,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-chrono@0.4.45 (MIT OR Apache-2.0)
+chrono@0.4.46 (MIT OR Apache-2.0)
 
 
 LICENSE.txt
@@ -1341,7 +1341,7 @@ docs/brand/LICENSE-brand.txt.
 
 
 
-itoa@1.0.18 (MIT OR Apache-2.0)
+itoa@1.0.19 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -1549,7 +1549,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-memchr@2.8.3 (Unlicense OR MIT)
+memchr@2.8.4 (Unlicense OR MIT)
 
 
 COPYING
@@ -2233,7 +2233,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-serde@1.0.229 (MIT OR Apache-2.0)
+serde@1.0.230 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -2441,7 +2441,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-serde_core@1.0.229 (MIT OR Apache-2.0)
+serde_core@1.0.230 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -2649,7 +2649,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-serde_derive@1.0.229 (MIT OR Apache-2.0)
+serde_derive@1.0.230 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -2857,7 +2857,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-serde_json@1.0.154 (MIT OR Apache-2.0)
+serde_json@1.0.157 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
@@ -3065,7 +3065,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-syn@3.0.9 (MIT OR Apache-2.0)
+syn@3.0.10 (MIT OR Apache-2.0)
 
 
 LICENSE-APACHE
