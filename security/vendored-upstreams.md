@@ -58,7 +58,6 @@ have no upstream.
 | Detent physics | `shells/web/src/lib/detent-physics.ts` | the file header; `security/vendor-artifacts.json` | by hand, keeping the local changes listed in the header |
 | Penpot layout sidebar | `shells/web/src/views/design-layout-section.penpot/` | `upstream.json` and `PROVENANCE.md` | by hand, as `PROVENANCE.md` describes |
 | Penpot canvas interactions | `shells/web/src/views/design-canvas-ux.penpot/` | `upstream.json` and `PROVENANCE.md` | by hand, as `PROVENANCE.md` describes |
-| glib, patched for the Tauri shells | `vendor/glib/` | `vendor/glib/PATCHES.md`; `sourceTrees` in `security/vendor-artifacts.json` | by hand; remove the override when the shells' GTK crates accept a corrected glib release, as `PATCHES.md` says |
 | application release classifier, from lolly-work | `vendor/application-release-classifier/` | `scripts/data/application-release-classifier-source.json` | copy the files again and update the commit and blob hashes |
 | Flathub shared-modules | `shells/tauri-desktop/flatpak/shared-modules/` | its notice | by hand |
 

@@ -130,8 +130,5 @@ objc2-core-spotlight = { version = "0.3", default-features = false, features = [
 # app's Info.plist, which may be binary. Tauri already builds this crate on macOS.
 plist = "1"
 
-[patch.crates-io]
-glib = { path = "../../../vendor/glib" }
-
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_Foundation"] }

@@ -194,14 +194,6 @@
       "owner": "crates/lolly-render-node"
     },
     {
-      "id": "tauri-glib-iterator-probe-cargo",
-      "ecosystem": "cargo",
-      "directory": "shells/tauri-desktop/src-tauri/probes/glib-iterator",
-      "lockfile": "shells/tauri-desktop/src-tauri/probes/glib-iterator/Cargo.lock",
-      "exposure": "build-toolchain",
-      "owner": "shells/tauri-desktop"
-    },
-    {
       "id": "tauri-isolated-capture-probe-cargo",
       "ecosystem": "cargo",
       "directory": "shells/tauri-desktop/src-tauri/probes/isolated-capture",
