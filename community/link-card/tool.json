@@ -3,7 +3,7 @@
   "name": "Link Card",
   "description": "Paste a link, get a social card in your design system - title, description, site chip and a thumbnail, at Open Graph, square or summary size.",
   "a11yLabel": "Link card for {{siteLabel}}: {{headingLabel}}",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "deprecated": true,
   "replacedBy": "card",
   "listed": false,
@@ -24,8 +24,12 @@
     "video": { "duration": 4, "wait": 0 },
     "sectionIcons": {
       "Treatment": "paintbrush",
-      "Look": "paintbrush"
+      "Look": "palette"
     },
+    "denseSections": [
+      "Look",
+      "Treatment"
+    ],
     "width": 1200,
     "height": 630,
     "followsCanvasSize": true,
@@ -151,6 +155,21 @@
           "height": 600,
           "unit": "px"
         }
+      ]
+    },
+    {
+      "id": "style",
+      "label": "Style",
+      "type": "select",
+      "default": "classic",
+      "help": "Sets the visual composition of the card while keeping your colours, logo and size.",
+      "options": [
+        { "value": "classic", "label": "Classic · standard" },
+        { "value": "sanctuary", "label": "Sanctuary · airy quiet" },
+        { "value": "editorial", "label": "Editorial · hairline" },
+        { "value": "contrast", "label": "Contrast · accent masthead" },
+        { "value": "framed", "label": "Framed · gallery inset" },
+        { "value": "tinted", "label": "Tinted · soft brand wash" }
       ]
     },
     {
@@ -283,6 +302,50 @@
         "color": "#f4f6f7",
         "background": "#14181b",
         "accent": "#7fd1b9"
+      }
+    },
+    {
+      "label": "Sanctuary note, Open Graph",
+      "values": {
+        "style": "sanctuary",
+        "layout": "og-horizontal",
+        "heading": "Room to read the work",
+        "body": "Archival spacing, a quiet hairline divider, and steady contrast across light and dark grounds.",
+        "siteName": "Harbour Shire",
+        "url": "https://harbourshire.example/notes/space"
+      }
+    },
+    {
+      "label": "Editorial essay, square",
+      "values": {
+        "style": "editorial",
+        "layout": "square",
+        "heading": "A brief history of the index card",
+        "body": "Why small fixed surfaces keep writing sharper than an infinite page.",
+        "siteName": "Civic Press",
+        "url": "https://civicpress.example/essays/index-card"
+      }
+    },
+    {
+      "label": "Contrast launch, summary",
+      "values": {
+        "style": "contrast",
+        "layout": "twitter-summary",
+        "heading": "Release 5.0 is ready",
+        "body": "Sharper previews, balanced typography, and contrast-checked accent bands.",
+        "siteName": "Northwind Tools",
+        "url": "https://northwind.example/releases/5-0"
+      }
+    },
+    {
+      "label": "Framed showcase, Open Graph",
+      "values": {
+        "style": "framed",
+        "layout": "og-horizontal",
+        "heading": "Field guide to print craft",
+        "body": "Margins, binding notes, and paper weights for small independent runs.",
+        "siteName": "Bindery Notes",
+        "url": "https://bindery.example/guide"
       }
     }
   ]

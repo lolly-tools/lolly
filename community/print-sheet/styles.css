@@ -44,6 +44,14 @@
 /* Marks and die lines take the brand ink when there is one, so a sheet printed
    from a dark-ink brand pack matches the rest of that brand's print output. */
 .ps-svg .ps-tick,
-.ps-svg .ps-cut {
+.ps-svg .ps-cut,
+.ps-svg .ps-frame,
+.ps-svg .ps-dash,
+.ps-svg .ps-reg {
   stroke: var(--brand-text, #14171a);
+}
+
+.ps-svg .ps-reg-dot,
+.ps-svg .ps-slug {
+  fill: var(--brand-text, #14171a);
 }
