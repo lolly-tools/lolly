@@ -8,6 +8,12 @@ import { chromium } from 'playwright';
 import { studioAlphaReport } from './helpers/studio3d-alpha.ts';
 import { pollPage } from './helpers/page-poll.ts';
 
+const launchStudioBrowser = () => chromium.launch({
+  headless: true,
+  ...(process.env.STUDIO_NATIVE
+    ? { executablePath: chromium.executablePath(), args: ['--use-angle=metal'] }
+    : {}),
+});
 const origin = process.env.STUDIO_SHELL_URL;
 const collectionPath =
   '/@fs' + fileURLToPath(new URL('../engine/src/studio3d-collection.ts', import.meta.url));
@@ -19,12 +25,7 @@ test('3D Studio imports, reopens a portable model and exports through editor and
   skip: !origin && 'Set STUDIO_SHELL_URL to a running web shell.',
   timeout: 900_000,
 }, async (t) => {
-  const browser = await chromium.launch({
-    headless: true,
-    ...(process.env.STUDIO_NATIVE
-      ? { executablePath: chromium.executablePath(), args: ['--use-angle=metal'] }
-      : {}),
-  });
+  const browser = await launchStudioBrowser();
   const errors: string[] = [];
   try {
     const page = await browser.newPage({
@@ -63,10 +64,10 @@ test('3D Studio imports, reopens a portable model and exports through editor and
       .locator('[data-lolly-studio]')
       .evaluate((el) => JSON.parse((el as HTMLElement).dataset.lollyStudio!).values);
     assert.match(values.modelAsset.id, /^user\/upload\//);
-    await page.locator('[data-input-id="controls"]').selectOption('expert');
+    await page.locator('[data-badge-select="controls"] [data-badge-value="expert"]').click();
     await page.locator('[data-studio-state="ready"]').waitFor();
     assert.equal(await page.locator('[data-input-id="projection"]').count(), 1);
-    await page.locator('[data-input-id="controls"]').selectOption('guided');
+    await page.locator('[data-badge-select="controls"] [data-badge-value="guided"]').click();
     await page.locator('[data-studio-state="ready"]').waitFor();
     assert.equal(await page.locator('[data-input-id="projection"]').count(), 0);
     const after = await page
@@ -330,7 +331,7 @@ test('3D Studio imports, reopens a portable model and exports through editor and
     reader.on('pageerror', (e) => errors.push(e.message));
     await reader.goto(`${origin}/`);
     await reader
-      .getByRole('button', { name: 'Open a file - import a .lolly, design or image', exact: true })
+      .locator('[data-choice="import"], [data-open-file]').first()
       .waitFor({ state: 'attached' });
     const reopened = await reader.evaluate(async (bytes) => {
       const bridgePath = '/src/bridge/index.ts',
@@ -431,6 +432,8 @@ test('3D Studio imports, reopens a portable model and exports through editor and
       .evaluate(async (img) =>
         Array.from(new Uint8Array(await (await fetch((img as HTMLImageElement).src)).arrayBuffer()))
       );
+    const lighting = review.locator('details:not([open]):has([data-input-id="studio"]) > summary');
+    if (await lighting.count()) await lighting.click();
     await review.locator('[data-input-id="studio"]').selectOption('warm');
     step('studio: shared lighting changed');
     await review
@@ -523,7 +526,7 @@ test('3D Studio imports, reopens a portable model and exports through editor and
     collectionReader.on('pageerror', (e) => errors.push(e.message));
     await collectionReader.goto(`${origin}/`);
     await collectionReader
-      .getByRole('button', { name: 'Open a file - import a .lolly, design or image', exact: true })
+      .locator('[data-choice="import"], [data-open-file]').first()
       .waitFor({ state: 'attached' });
     const restored = await collectionReader.evaluate(
       async ({ bytes, collectionPath }) => {
@@ -579,12 +582,7 @@ test('3D Studio arranges several objects: click selects, drags move with no mode
   skip: !origin && 'Set STUDIO_SHELL_URL to a running web shell.',
   timeout: 600_000,
 }, async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    ...(process.env.STUDIO_NATIVE
-      ? { executablePath: chromium.executablePath(), args: ['--use-angle=metal'] }
-      : {}),
-  });
+  const browser = await launchStudioBrowser();
   const errors: string[] = [];
   try {
     const page = await browser.newPage({
@@ -856,12 +854,7 @@ test('3D Studio handles on the selected object: the ring turns in 15 degree step
   skip: !origin && 'Set STUDIO_SHELL_URL to a running web shell.',
   timeout: 600_000,
 }, async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    ...(process.env.STUDIO_NATIVE
-      ? { executablePath: chromium.executablePath(), args: ['--use-angle=metal'] }
-      : {}),
-  });
+  const browser = await launchStudioBrowser();
   const errors: string[] = [];
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block' });
@@ -1016,12 +1009,7 @@ test('3D Studio keeps the object in reach: actions by the selection, Enter to se
   skip: !origin && 'Set STUDIO_SHELL_URL to a running web shell.',
   timeout: 600_000,
 }, async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    ...(process.env.STUDIO_NATIVE
-      ? { executablePath: chromium.executablePath(), args: ['--use-angle=metal'] }
-      : {}),
-  });
+  const browser = await launchStudioBrowser();
   const errors: string[] = [];
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block' });
@@ -1138,12 +1126,7 @@ test('3D Studio sets words in the brand font on the live shell, alone and inside
   skip: !origin && 'Set STUDIO_SHELL_URL to a running web shell.',
   timeout: 600_000,
 }, async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    ...(process.env.STUDIO_NATIVE
-      ? { executablePath: chromium.executablePath(), args: ['--use-angle=metal'] }
-      : {}),
-  });
+  const browser = await launchStudioBrowser();
   const errors: string[] = [];
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block' });
@@ -1201,12 +1184,7 @@ test('3D Studio moves its camera on the canvas: wrap, keys, wheel, pan, frame an
   skip: !origin && 'Set STUDIO_SHELL_URL to a running web shell.',
   timeout: 600_000,
 }, async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    ...(process.env.STUDIO_NATIVE
-      ? { executablePath: chromium.executablePath(), args: ['--use-angle=metal'] }
-      : {}),
-  });
+  const browser = await launchStudioBrowser();
   const errors: string[] = [];
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block' });
@@ -1351,7 +1329,7 @@ test('3D Studio on a phone: a pinch zooms the camera, two fingers pan, and the b
   skip: !origin && 'Set STUDIO_SHELL_URL to a running web shell.',
   timeout: 600_000,
 }, async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchStudioBrowser();
   const errors: string[] = [];
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
@@ -1409,4 +1387,34 @@ test('3D Studio on a phone: a pinch zooms the camera, two fingers pan, and the b
   } finally {
     await browser.close();
   }
+});
+
+test('3D Studio on a phone opens a shared landscape and changes place from the sheet', {
+  skip: !origin && 'Set STUDIO_SHELL_URL to a running web shell.',
+  timeout: 120_000,
+}, async (t) => {
+  const browser = await launchStudioBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    serviceWorkers: 'block',
+  });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}/t/3d-studio?source=scenery&landscape=main-beach&daylight=gold`);
+  const ready = (id: string) => page.waitForFunction((landscape) => {
+    const marker = document.querySelector<HTMLElement>('[data-studio-state="ready"]');
+    if (!marker?.dataset.lollyStudio) return false;
+    const values = JSON.parse(marker.dataset.lollyStudio).values;
+    return values.landscape === landscape && values.daylight === 'gold';
+  }, id);
+  await ready('main-beach');
+  await page.locator('[data-input-id="landscape"]').tap();
+  const sheet = page.locator('.option-picker-surface');
+  await sheet.getByRole('option', { name: 'Deep sea', exact: true }).tap();
+  await ready('abyss');
+  await sheet.waitFor({ state: 'hidden' });
+  assert.deepEqual(errors, []);
 });
