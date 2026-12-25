@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "3d-studio",
-  "toolVersion": "0.14.0",
-  "toolVersionRange": "0.14.0",
+  "toolVersion": "0.15.0",
+  "toolVersionRange": "0.15.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -10,12 +10,12 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "3af71425a297d057ab55331ccf64ddedb992a8bc03b55148e5f07fd64852145f",
-      "bytes": 4212
+      "sha256": "778f16714eda15c88272e1e986b695441dad05da5443db7bb812468445411cfe",
+      "bytes": 4488
     },
     "reference/inputs.json": {
-      "sha256": "ab697021ff5f5222e16e51a9b8e3524f8283f9ff18973d9729451e6d1e5c739e",
-      "bytes": 72674
+      "sha256": "db1b649d37c4f6df78bac6895a28c0947c2c8a4573f4f8782f1a8096a7e0378d",
+      "bytes": 90923
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-25T16:46:56.421Z",
+  "generatedAt": "2026-12-25T18:52:32.269Z",
   "tools": [
     {
       "id": "3d",
@@ -149,8 +149,8 @@
     {
       "id": "3d-studio",
       "name": "3D Studio",
-      "description": "Turn SVG artwork and 3D models into images, alone or together in one scene. Shape materials, lighting, focus and shadows.",
-      "version": "0.14.0",
+      "description": "Build a landscape or stage SVG artwork, type and 3D models. Choose lighting and camera motion for a still or a looping clip.",
+      "version": "0.15.0",
       "status": "official",
       "category": "designer",
       "tags": [
@@ -167,7 +167,11 @@
         "product",
         "arrangement",
         "scene",
-        "3mf"
+        "3mf",
+        "scenery",
+        "landscape",
+        "ocean",
+        "city"
       ],
       "added": "2026-09-16",
       "formats": [

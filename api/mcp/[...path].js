@@ -152220,7 +152220,26 @@ function arrangementObjects(v) {
 function buildStudioScene(input) {
   const wrapper = record40(input);
   if (wrapper.version !== 1) throw new Error("This studio recipe version is not supported.");
-  const v = studioActiveValues(record40(wrapper.values));
+  const values = studioActiveValues(record40(wrapper.values));
+  const scenery = values.source === "scenery" ? {
+    landscape: choice2(values.landscape, ["ocean", "beach", "country", "city", "road", "jungle", "noosa", "river", "everglades"], "beach"),
+    shading: choice2(values.shading, ["natural", "illustrated", "duotone"], "natural"),
+    ...values.shading === "duotone" ? {
+      inks: [color2(values.shadeDark, "#112947"), color2(values.shadeLight, "#ffdd9c")]
+    } : {},
+    light: choice2(values.daylight, ["day", "gold", "blue"], "day"),
+    seed: Math.round(number7(values.worldSeed, 17, 1, 999)),
+    haze: number7(values.mist, 35, 0, 100) / 100,
+    relief: number7(values.relief, 100, 50, 170) / 100,
+    move: choice2(values.journey, ["still", "glide", "sweep"], "still"),
+    travel: number7(values.travel, 60, 0, 100) / 100
+  } : void 0;
+  const v = scenery ? {
+    camera: { azimuth: 0, elevation: 0, fov: 54, ...record40(values.sceneryCamera) },
+    outputMode: "scene",
+    duration: values.duration,
+    exposure: values.exposure
+  } : values;
   const arrangement = v.source === "arrangement";
   const objects = arrangement ? arrangementObjects(v) : [];
   if (arrangement && !objects.some((object5) => object5.visible && !object5.pending))
@@ -152358,6 +152377,7 @@ function buildStudioScene(input) {
   const authoredKeys = cameraKeys(v);
   return {
     version: 1,
+    ...scenery ? { scenery } : {},
     source,
     shape: {
       depth: number7(shape.depth, 0.25, 0.01, 2),
@@ -152490,6 +152510,7 @@ function cameraKeys(v) {
   });
 }
 function studioAnimated(scene) {
+  if (scene.scenery) return scene.scenery.move !== "still";
   return scene.motion.kind !== "still" || studioCameraTravels(scene) || !!(scene.lightAnimation && scene.lightAnimation.kind !== "still" && scene.lightAnimation.amount > 0);
 }
 function studioLightMotion(scene, time2, clipSeconds) {
@@ -152731,6 +152752,17 @@ var init_studio3d_look = __esm({
       // The subject
       "controls",
       "source",
+      "landscape",
+      "daylight",
+      "shading",
+      "shadeDark",
+      "shadeLight",
+      "worldSeed",
+      "mist",
+      "relief",
+      "sceneryCamera",
+      "journey",
+      "travel",
       "primitive",
       "artwork",
       "modelAsset",

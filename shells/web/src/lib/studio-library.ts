@@ -232,10 +232,10 @@ function sectionFor(panel: ParentNode): HTMLElement | null {
   const sections = panel.querySelectorAll<HTMLElement>('details.input-section');
   const made = document.createElement('details');
   made.className = `input-section ${ROW_CLASS}-section`;
-  made.open = true;
+  made.open = false;
   made.innerHTML = `<summary class="input-section-summary"><span class="input-section-title">${t('Studio')}</span></summary><div class="input-section-body"></div>`;
-  const first = sections[0];
-  if (first?.parentNode) first.after(made);
+  const last = sections[sections.length - 1];
+  if (last?.parentNode) last.after(made);
   else (panel as Element).prepend(made);
   return made.querySelector<HTMLElement>('.input-section-body');
 }
@@ -247,6 +247,11 @@ function sectionFor(panel: ParentNode): HTMLElement | null {
  */
 export function mountStudioActions(panel: ParentNode | null, deps: StudioActionsDeps): void {
   if (!panel) return;
+  const values = studioValuesOf(deps.runtime);
+  if (values.source === 'scenery') {
+    panel.querySelector(`.${ROW_CLASS}-section`)?.remove();
+    return;
+  }
   const body = sectionFor(panel);
   if (!body) return;
   let row = body.querySelector<HTMLElement>(`.${ROW_CLASS}`);
@@ -263,7 +268,6 @@ export function mountStudioActions(panel: ParentNode | null, deps: StudioActions
   // Only the two studio inputs decide what this row says, and only the actions below
   // change the saved studios, so a paint that moved neither needs no profile read. An
   // orbit drag paints many times and must not read the profile on each one.
-  const values = studioValuesOf(deps.runtime);
   const signature = `${String(values.studioRef ?? '')}|${String(values.studioOverrides ?? '')}`;
   if (row.dataset.studioSig === signature && row.childElementCount) return;
   row.dataset.studioSig = signature;

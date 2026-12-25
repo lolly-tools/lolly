@@ -253,7 +253,26 @@ function arrangementObjects(v: Values): StudioObjectV1[] {
 export function buildStudioScene(input: unknown): StudioSceneV1 {
   const wrapper = record(input);
   if (wrapper.version !== 1) throw new Error('This studio recipe version is not supported.');
-  const v = studioActiveValues(record(wrapper.values));
+  const values = studioActiveValues(record(wrapper.values));
+  // A source switch keeps the object's saved settings, but no hidden model,
+  // lighting map, camera track or file request belongs to an outdoor render.
+  const scenery: StudioSceneV1['scenery'] = values.source === 'scenery' ? {
+    landscape: choice(values.landscape, ['ocean', 'beach', 'country', 'city', 'road', 'jungle', 'noosa', 'river', 'everglades'] as const, 'beach'),
+    shading: choice(values.shading, ['natural', 'illustrated', 'duotone'] as const, 'natural'),
+    ...(values.shading === 'duotone' ? {
+      inks: [color(values.shadeDark, '#112947'), color(values.shadeLight, '#ffdd9c')] as [string, string],
+    } : {}),
+    light: choice(values.daylight, ['day', 'gold', 'blue'] as const, 'day'),
+    seed: Math.round(number(values.worldSeed, 17, 1, 999)),
+    haze: number(values.mist, 35, 0, 100) / 100,
+    relief: number(values.relief, 100, 50, 170) / 100,
+    move: choice(values.journey, ['still', 'glide', 'sweep'] as const, 'still'),
+    travel: number(values.travel, 60, 0, 100) / 100,
+  } : undefined;
+  const v: Values = scenery ? {
+    camera: { azimuth: 0, elevation: 0, fov: 54, ...record(values.sceneryCamera) },
+    outputMode: 'scene', duration: values.duration, exposure: values.exposure,
+  } : values;
   const arrangement = v.source === 'arrangement';
   const objects = arrangement ? arrangementObjects(v) : [];
   if (arrangement && !objects.some((object) => object.visible && !object.pending))
@@ -415,6 +434,7 @@ export function buildStudioScene(input: unknown): StudioSceneV1 {
   const authoredKeys = cameraKeys(v);
   return {
     version: 1,
+    ...(scenery ? { scenery } : {}),
     source,
     shape: {
       depth: number(shape.depth, 0.25, 0.01, 2),
@@ -565,6 +585,7 @@ function cameraKeys(v: Values): StudioCameraKeyV1[] {
 }
 
 export function studioAnimated(scene: StudioSceneV1): boolean {
+  if (scene.scenery) return scene.scenery.move !== 'still';
   return (
     scene.motion.kind !== 'still' ||
     studioCameraTravels(scene) ||

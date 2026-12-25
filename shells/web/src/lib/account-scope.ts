@@ -96,7 +96,7 @@ export function onAccountScopeChange(fn: () => void): () => void {
 
 /**
  * Deterministic scope key stamped on saved sessions so another account, org,
- * or signed-out visitor never sees a prior account's preview or Resume card.
+ * or signed-out visitor never sees a prior account's saved work.
  */
 export function accountScopeKey(scope: AccountScopeIdentity = activeScope): string {
   if (scope.kind === 'local') return 'local';
@@ -115,7 +115,7 @@ export function currentAccountScopeKey(): string {
 
 /**
  * Whether a saved session stamped with `entryScope` is authorised to appear in
- * Resume, gallery tiles, previews, or history for `scope`.
+ * gallery tiles, previews, or history for `scope`.
  *
  * Strict isolation rules:
  * - Invited guests never see prior device or member work.

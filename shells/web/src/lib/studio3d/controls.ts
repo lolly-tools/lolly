@@ -90,7 +90,7 @@ export function commit(entry: StudioControls, label: string, ...edits: { id: str
 }
 export function cameraEdit(entry: StudioControls, values: StudioValues): void {
   const camera = { ...entry.inputCamera, ...values };
-  const edit = studioCameraEdit(entry.inputValues, camera);
+  const edit = entry.recipe.scenery ? {id: 'sceneryCamera', value: camera} : studioCameraEdit(entry.inputValues, camera);
   commit(entry, 'Camera', edit);
   // The saved inputs come back with the next render. An action that runs in the same
   // turn reads the view from the entry (Add key straight after an arrow key saved the
@@ -131,7 +131,7 @@ export function studioMode(entry: StudioControls): StudioMode {
  * drag moves the camera, as before.
  */
 export function objectEditing(entry: StudioControls): boolean {
-  return !!entry.options.setInput && !!entry.options.chrome?.layer && entry.inputValues.source !== 'collection';
+  return !entry.recipe.scenery && !!entry.options.setInput && !!entry.options.chrome?.layer && entry.inputValues.source !== 'collection';
 }
 /** The row whose handles show, or null: the arrangement's selected row, or 0 for a lone subject. */
 export function selectedObject(entry: StudioControls): number | null {
@@ -225,6 +225,7 @@ export function setStudioMode(entry: StudioControls, mode: StudioMode): void {
  * fit answers a world target; the camera keeps it as pan added to the saved target.
  */
 export function studioFit(entry: StudioControls, index?: number): boolean {
+  if (entry.recipe.scenery) { resetCamera(entry); return true; }
   const box = entry.canvas.getBoundingClientRect();
   const result = entry.handle.fit(box.width / Math.max(1, box.height), index);
   if (!result) return false;
@@ -240,7 +241,9 @@ export function studioFit(entry: StudioControls, index?: number): boolean {
   return true;
 }
 export function resetCamera(entry: StudioControls): void {
-  cameraEdit(entry, { ...STUDIO_REST_CAMERA });
+  cameraEdit(entry, entry.recipe.scenery
+    ? { azimuth: 0, elevation: 0, fov: 54, zoom: 1, panX: 0, panY: 0, panZ: 0 }
+    : { ...STUDIO_REST_CAMERA });
 }
 /** Turn the camera to a named view: azimuth and elevation only, one undo step. */
 export function viewFrom(entry: StudioControls, azimuth: number, elevation: number): void {
