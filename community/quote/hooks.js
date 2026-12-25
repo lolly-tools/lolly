@@ -32,6 +32,22 @@ var LOCALE_FOR = {
   AUD: 'en-AU', CAD: 'en-CA', SEK: 'sv-SE', INR: 'en-IN',
 };
 var PENDING = '…';
+var QUOTE_STYLES = { classic: true, executive: true, sanctuary: true, editorial: true, signal: true, minimal: true };
+
+function quoteStyleMeta(raw, palette) {
+  var styleName = QUOTE_STYLES[raw] ? raw : 'classic';
+  if (styleName === 'classic') {
+    return { isStyledQuote: false, quoteStyle: '', quoteStyleVars: '' };
+  }
+  return {
+    isStyledQuote: true,
+    quoteStyle: styleName,
+    quoteStyleVars: '--qt-panel:' + palette.surfacePanel
+      + ';--qt-muted:' + palette.surfaceMuted
+      + ';--qt-edge:' + palette.surfaceEdge
+      + ';--qt-tint:' + palette.surfaceTint + ';',
+  };
+}
 
 /** A pasted amount as a number, or null. A lone separator followed by exactly
  *  three digits is a thousands separator ("2,672"); otherwise the last separator
@@ -180,7 +196,7 @@ async function onInput({ model }) {
 async function surfaceRender(model) {
   var values = _args(model);
   var palette = await toolSurface(values, {}, model);
-  return Object.assign(await compute(values, await workedOut(values)), palette);
+  return Object.assign(await compute(values, await workedOut(values)), palette, quoteStyleMeta(values.style, palette));
 }
 
 // === lolly:shared tool-surface - generated from community/_shared/tool-surface.js; edit there and run pnpm run sync:shared ===

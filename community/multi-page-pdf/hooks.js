@@ -61,6 +61,14 @@ var SIZE_ROWS = { short: 3, medium: 5, tall: 8, full: ROWS };
 // steps grow mainly by giving the mark more VERTICAL space - a wide lockup can't
 // spill past the page, and a tall / square logo gets the extra height to fill.
 var LOGO_SCALE = { small: 0.72, medium: 1, large: 1.4, xlarge: 1.9, xxlarge: 2.5 };
+var THEME_IDS = { system: 1, light: 1, dark: 1, sanctuary: 1, editorial: 1, swiss: 1, technical: 1 };
+var PUB_THEMES = { sanctuary: 1, editorial: 1, swiss: 1, technical: 1 };
+var THEME_META = {
+  sanctuary: { kicker: 'Monograph', running: 'Monograph' },
+  editorial: { kicker: 'Feature Edition', running: 'Editorial' },
+  swiss: { kicker: 'Index 01', running: 'Grid Edition' },
+  technical: { kicker: 'SPEC / REV 01', running: 'TECHNICAL SPEC' },
+};
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -125,12 +133,21 @@ async function compute(model) {
   var H = clamp(Math.round(num(inputs.height, 1123)), 100, 8000);
 
   // Derived layout - all proportional to the page so A4/A5/Letter all look right.
+  var rawTheme = str(inputs.theme) || 'system';
+  var theme = THEME_IDS[rawTheme] ? rawTheme : 'system';
+  var isPubTheme = !!PUB_THEMES[theme];
   var surfaceDensity = await toolSurface(inputs, {}, model);
-  var marginX = Math.round(W * 0.085) * Number(surfaceDensity.surfaceSpacing);
-  var marginY = Math.round(H * 0.07) * Number(surfaceDensity.surfaceSpacing);
+  var spacingScale = Number(surfaceDensity.surfaceSpacing);
+  var mxRatio = 0.085, myRatio = 0.07, cgRatio = 0.05, rgRatio = 0.018;
+  if (theme === 'sanctuary') { mxRatio = 0.115; myRatio = 0.092; cgRatio = 0.064; rgRatio = 0.022; }
+  else if (theme === 'editorial') { mxRatio = 0.08; myRatio = 0.068; cgRatio = 0.045; rgRatio = 0.02; }
+  else if (theme === 'swiss') { mxRatio = 0.066; myRatio = 0.062; cgRatio = 0.036; rgRatio = 0.016; }
+  else if (theme === 'technical') { mxRatio = 0.072; myRatio = 0.068; cgRatio = 0.04; rgRatio = 0.018; }
+  var marginX = Math.round(W * mxRatio) * spacingScale;
+  var marginY = Math.round(H * myRatio) * spacingScale;
   var footerH = Math.round(H * 0.035);
-  var colGap  = Math.round(W * 0.05);
-  var rowGap  = Math.round(H * 0.018);
+  var colGap  = Math.round(W * cgRatio);
+  var rowGap  = Math.round(H * rgRatio);
   var contentW = W - 2 * marginX;
   // Leave a little slack above the footer so a full grid never collides with it.
   var contentH = H - 2 * marginY - footerH - Math.round(H * 0.02);
@@ -164,20 +181,40 @@ async function compute(model) {
 
   // Cover: the light/dark style sets the ink + logo variant; an optional custom
   // background colour overrides the style's default background.
-  var coverDark = str(inputs.theme) === 'dark';
-  var coverBg  = colour(inputs.coverBg, coverDark ? primary : paper);
-  var coverInk = surfaceReadable(coverDark ? onPrimary : paperInk, surfaceHex(coverBg, paper), [paperInk, onPrimary]);
+  var groundMode = str(inputs.ground) || 'tint';
+  var isStrictGround = groundMode === 'lead' || groundMode === 'ink';
+  var defaultCoverBg = theme === 'dark' ? primary : paper;
+  if (isPubTheme && !isStrictGround) {
+    var paperLum = relLum(surfaceHex(paper, '#ffffff'));
+    if (theme === 'sanctuary') {
+      defaultCoverBg = paperLum >= 0.35 ? surfaceMix(paper, '#f5efe6', 0.55) : surfaceMix(paper, '#1e1a16', 0.45);
+    } else if (theme === 'technical') {
+      defaultCoverBg = surfaceMix(paper, paperInk, 0.035);
+    }
+  }
+  var coverBg = colour(inputs.coverBg, defaultCoverBg);
+  var coverBgHex = surfaceHex(coverBg, paper);
+  var coverDark = isPubTheme
+    ? surfaceContrast('#ffffff', coverBgHex) > surfaceContrast('#111111', coverBgHex)
+    : theme === 'dark';
+  var coverInk = surfaceReadable(coverDark ? onPrimary : paperInk, coverBgHex, [paperInk, onPrimary, '#111111', '#ffffff']);
 
   // Content pages follow the selected treatment and document mode.
-  var ink = paperInk;
-  var muted = paperMuted;
+  var paperHex = surfaceHex(paper, '#ffffff');
+  var ink = isPubTheme ? surfaceReadable(paperInk, paperHex, [paperInk, onPrimary, '#111111', '#ffffff']) : paperInk;
+  var muted = isPubTheme ? surfaceReadable(paperMuted, paperHex, [ink, paperInk, onPrimary, '#111111', '#ffffff']) : paperMuted;
 
   // Back page shares the cover's light/dark style (ink + logo variant), but keeps
   // its own optional custom background so the two cards can differ in colour.
-  var backDark  = coverDark;
-  var backBg    = colour(inputs.backBg, backDark ? primary : paper);
-  var backInk   = surfaceReadable(backDark ? onPrimary : paperInk, surfaceHex(backBg, paper), [paperInk, onPrimary]);
-  var backMuted = backDark ? onPrimary : paperMuted;
+  var backBg = colour(inputs.backBg, isPubTheme ? defaultCoverBg : (theme === 'dark' ? primary : paper));
+  var backBgHex = surfaceHex(backBg, paper);
+  var backDark = isPubTheme
+    ? surfaceContrast('#ffffff', backBgHex) > surfaceContrast('#111111', backBgHex)
+    : coverDark;
+  var backInk = surfaceReadable(backDark ? onPrimary : paperInk, backBgHex, [paperInk, onPrimary, '#111111', '#ffffff']);
+  var backMuted = isPubTheme
+    ? surfaceReadable(surfaceMix(backInk, backBgHex, 0.25), backBgHex, [backInk, paperInk, onPrimary, '#111111', '#ffffff'])
+    : (backDark ? onPrimary : paperMuted);
   var coverPalette, backPalette;
   var inputNotices = Object.assign({}, palette.inputNotices);
   if (palette.surfaceAccentText) {
@@ -277,6 +314,7 @@ async function compute(model) {
 
     pg.cells.push({
       blockIndex: blk.idx,            // → data-canvas-input="content:N" for click-to-focus
+      cellNum: isPubTheme ? (k + 1 < 10 ? '0' + (k + 1) : String(k + 1)) : '',
       kind: blk.kind,
       isImage: blk.kind === 'image',
       heading: blk.heading,
@@ -328,10 +366,16 @@ async function compute(model) {
   // Footer page numbering ("n / total"), shown on content + back pages.
   var total = pages.length;
   var docTitle = str(inputs.coverTitle);
+  var meta = THEME_META[theme] || null;
   for (var q = 0; q < pages.length; q++) {
     pages[q].pageNo = q + 1;
     pages[q].pageTotal = total;
     pages[q].docTitle = docTitle;
+    if (meta) {
+      pages[q].isPubTheme = true;
+      pages[q].coverKicker = meta.kicker;
+      pages[q].runningLabel = meta.running;
+    }
   }
 
   // CSS custom properties consumed by the template's <style> block.
@@ -358,9 +402,27 @@ async function compute(model) {
     '--back-accent:' + backPalette.surfaceAccent, '--back-accent-text:' + backPalette.surfaceAccentText,
     '--back-edge:' + backPalette.surfaceEdge,
   ].join(';');
+  if (isPubTheme) {
+    var pubAccentHex = surfaceHex(accent, ink);
+    var pubContentAccentText = surfaceContrast(pubAccentHex, paperHex) >= 4.5 ? pubAccentHex : ink;
+    var pubCoverAccentText = surfaceContrast(pubAccentHex, coverBgHex) >= 4.5 ? pubAccentHex : coverInk;
+    var pubBackAccentText = surfaceContrast(pubAccentHex, backBgHex) >= 4.5 ? pubAccentHex : backInk;
+    docStyle += [
+      '',
+      '--edge-soft:' + surfaceMix(paperHex, ink, 0.16),
+      '--cover-edge-soft:' + surfaceMix(coverBgHex, coverInk, 0.18),
+      '--back-edge-soft:' + surfaceMix(backBgHex, backInk, 0.18),
+      '--surface-tint:' + surfaceMix(paperHex, ink, 0.04),
+      '--pub-accent-text:' + pubContentAccentText,
+      '--pub-cover-accent-text:' + pubCoverAccentText,
+      '--pub-back-accent-text:' + pubBackAccentText,
+    ].join(';');
+  }
 
   return {
     inputNotices: inputNotices,
+    themeClass: theme,
+    isPubTheme: isPubTheme,
     surfaceAccentText: palette.surfaceAccentText,
     _logoWarning: brandLogoWarning(wantLogo && (!coverLogoUrl || !backLogoUrl)),
     pages: pages,
