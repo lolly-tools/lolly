@@ -89,8 +89,8 @@
           "bytes": 1868
         },
         "reference/inputs.json": {
-          "sha256": "2874b5f2a5d18d884eb93414ab63c1bebb38c6587b13a651cb676a1bcd662819",
-          "bytes": 5560
+          "sha256": "446f60093afbd7b044fbba0bee222ae7fd64b5c3c759f83369392de9e7c256d6",
+          "bytes": 5425
         },
         "reference/examples.json": {
           "sha256": "992b57e41e6f71708a0f07f04e23a25cc99cd34f7e333141cc744058564b1fe4",
@@ -513,8 +513,8 @@
           "bytes": 1795
         },
         "reference/inputs.json": {
-          "sha256": "dd53e825720757d4a971f2298019d959a09c6711fb71edb7ef5ebccd3ca47db7",
-          "bytes": 1982
+          "sha256": "419117f2ebab5b58a933b8108024f2de14c52110aa2a59f17f4e958b4771a63c",
+          "bytes": 2028
         },
         "reference/examples.json": {
           "sha256": "fcffb130f3e11ab92f8d51716319c4862f835eab261f84b4c8eae2e0b4f799e0",
@@ -947,8 +947,8 @@
           "bytes": 1824
         },
         "reference/inputs.json": {
-          "sha256": "deeca97990508abb0490cc50ee9308408cc9c5ccba06dd5c8543fea25349da81",
-          "bytes": 5017
+          "sha256": "25cd5e3896f5f3e3ae48d820ac7e8e622227e7cc717b0ebef389461d7d30da5c",
+          "bytes": 4734
         },
         "reference/examples.json": {
           "sha256": "d963a478e8d5d17a23f0445d2c0b4cf70cc9826828a57f5fdd2a0d02df6f39d6",
@@ -1192,8 +1192,8 @@
           "bytes": 1955
         },
         "reference/inputs.json": {
-          "sha256": "5facec73574130ed27b61c30ee08f333af736a16d16a8dadb72c5b9ad40041d9",
-          "bytes": 3263
+          "sha256": "80aeb86c839c6bf8c62b322a33c4dd68154c326e56f18d030f856ad84e8f64c9",
+          "bytes": 3410
         },
         "reference/examples.json": {
           "sha256": "efaaad5a7d8c76fe5d85f2f806c48d3229f1488d1e13bb1f97910f2e564dce43",
@@ -1333,8 +1333,8 @@
           "bytes": 1869
         },
         "reference/inputs.json": {
-          "sha256": "5a492ebb929ff606d0d108f8df41f41dff00102ca75d5232c0a99114d99ed25b",
-          "bytes": 5300
+          "sha256": "e5b5bbfcf48897a801ad9514ce7f007d0ef773031904c08e0fa0a117638a32cb",
+          "bytes": 4657
         }
       },
       "path": "redact/SKILL.md"
@@ -1693,8 +1693,8 @@
           "bytes": 1854
         },
         "reference/inputs.json": {
-          "sha256": "767ab5eec0e1a8357695a2bbbf408b77ee94889d2e74a5bb27529095b4ba76ab",
-          "bytes": 5594
+          "sha256": "4ad7ad396a763319daa7b69566e0b2c521dc15e2c82dea225d96f19c11232520",
+          "bytes": 5687
         }
       },
       "path": "url-shot/SKILL.md"

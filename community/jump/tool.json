@@ -200,9 +200,7 @@
   ],
   "render": {
     "sectionIcons": {
-      "Style": "paintbrush",
-      "Media": "image",
-      "Forwarding": "link"
+      "Style": "paintbrush"
     },
     "width": 900,
     "height": 1400,
@@ -355,7 +353,6 @@
     },
     {
       "id": "avatar",
-      "section": "Media",
       "label": "Portrait",
       "type": "asset",
       "assetType": "image",
@@ -365,7 +362,6 @@
     },
     {
       "id": "backdrop",
-      "section": "Media",
       "label": "Backdrop",
       "type": "asset",
       "assetType": "image",
@@ -375,7 +371,6 @@
     },
     {
       "id": "onVisit",
-      "section": "Forwarding",
       "display": "segmented",
       "label": "On visit",
       "type": "select",

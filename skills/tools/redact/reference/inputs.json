@@ -39,7 +39,7 @@
         "label": "Stamped"
       }
     ],
-    "help": "How the mark looks. Solid is a square near-black bar. Tinted takes a dark tone from the loaded design system and rounds the corners slightly. Stamped adds a small label on top of the bar. Every style is 100% opaque, so all three destroy exactly the same pixels; the rounded shape is grown by its own corner radius so the area you marked stays completely covered."
+    "help": "All three styles are 100% opaque and destroy the same pixels. Tinted uses your design system's dark tone; Stamped adds a label on top."
   },
   {
     "id": "stampLabel",
@@ -84,7 +84,7 @@
     "showIf": {
       "fileKind": "PDF"
     },
-    "help": "Off by default: each page is flattened to a picture, so nothing readable is left. On: the text and drawings under each bar are removed and the rest of the page stays real text you can select and search. Lolly then checks the result and refuses to save it if anything is left under a bar. Bars are plain rectangles, and a shape only partly under a bar is clipped, not cut."
+    "help": "Off flattens pages to images. On deletes content under each bar, keeps remaining text selectable, and verifies nothing remains under any bar."
   },
   {
     "id": "resign",
@@ -94,7 +94,7 @@
     "showIf": {
       "fileKind": "PDF"
     },
-    "help": "Off by default. When on, the redacted PDF is signed as a new work: your name from your profile as its author, the app that made it, and one edit step saying content was removed and the file rebuilt. No ingredients and no thumbnail of the original travel with it. Your name is only recorded when \"Use my details\" is on in your profile."
+    "help": "Signs the rebuilt PDF as a new work with your profile name (only when 'Use my details' is on) and an edit note. No original ingredients travel with it."
   },
   {
     "id": "bars",
