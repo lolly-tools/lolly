@@ -149,11 +149,12 @@ function directory(source: string, canonical: Canonical, c: FormCopy) {
  <div class="filters enhanced" role="group" aria-label="${c.integrations}">${['All', ...groups.keys()].map((x) => `<button data-group="${x}" aria-pressed="${x === 'All'}">${categories[x]}</button>`).join('')}</div>
  <a class="skip-wall" href="#work">${c.skip}</a><ul class="constellation" aria-label="${c.integrations}">${[...groups.values()].flat().join('')}</ul><span data-tap="${c.tap}" role="status" class="sr"></span></section>`;
 }
-const close = (c: FormCopy, href: Canonical, app: string) => `<section class="constraint wrap"><h2>${c.question}</h2></section>
+const close = (c: FormCopy, href: Canonical, app: string, production: ProductionCopy) => `<section class="constraint wrap"><h2>${c.question}</h2></section>
 <section id="work" tabindex="-1"><div class="team"><div class="workbody">
 <h2>Lolly Work</h2><p>${c.workPitch}</p>
 <div class="links"><a href="https://lolly.work">${c.try.replace('{name}', 'Lolly Work')} ${up}</a><a href="${href('work-deployment')}">${c.deployment} ${arrow}</a></div></div>
-<a class="approvals" href="/info/form-media/console.svg"><img loading="lazy" alt="${c.overview} · Lolly Work" src="/info/form-media/console.svg"></a></div></section>
+<a class="approvals" href="/info/form-media/console.svg"><img loading="lazy" alt="${c.overview} · Lolly Work" src="/info/form-media/console.svg"></a></div>
+${campaignSection(production, href)}</section>
 <div class="form-footer wrap">${logo(app)}<div><a href="${href('about')}">${c.about}</a><a href="/brand/">${c.brand}</a><a href="${href('tenets')}">${c.tenets}</a><a href="${href('trust')}">${c.trust}</a><a href="${href('install')}">${c.download}</a><a href="https://github.com/lolly-tools/lolly">${c.source} ${up}</a></div>
 <p class="contact">${c.contact.replace(/\s+[-\u2013\u2014]$/, '')} <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p></div>
 <dialog class="lens" aria-label="${c.screens}"><div class="lensmenu"><button class="big-screen">${c.desktop}</button><button class="little-screen">${c.phone}</button><button class="close" aria-label="${c.close}">${icon('M5 5l14 14M19 5 5 19')}</button></div><div class="zoom"><img alt=""></div></dialog>`;
@@ -161,7 +162,7 @@ const close = (c: FormCopy, href: Canonical, app: string) => `<section class="co
 export function formLanding(integrations: string, canonical: Canonical, locale: LangMeta, app: string, copy: FormCopy, production: ProductionCopy): string {
   const p = Object.fromEntries(Object.entries(production).map(([k,v])=>[k,encodeHtml(v)])) as ProductionCopy;
   const c = Object.fromEntries(Object.entries(copy).map(([k, v]) => [k, encodeHtml(v)])) as FormCopy;
-  return `<div class="form-page" lang="${locale.htmlLang}" dir="${locale.dir ?? 'ltr'}">${hero(c, canonical, app,p)}${productionSection(p, canonical,locale.htmlLang)}${gallery({...c,potential:p.potential}, app)}${campaignSection(p,canonical)}${studio(c)}${directory(integrations, canonical, c)}${close(c, canonical, app)}</div>`;
+  return `<div class="form-page" lang="${locale.htmlLang}" dir="${locale.dir ?? 'ltr'}">${hero(c, canonical, app,p)}${productionSection(p, canonical,locale.htmlLang)}${gallery({...c,potential:p.potential}, app)}${studio(c)}${directory(integrations, canonical, c)}${close(c, canonical, app, p)}</div>`;
 }
 
 /** An article keeps its published heading and its print link in both readers.

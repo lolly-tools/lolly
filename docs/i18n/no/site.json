@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "Anslag. Oppgi prisene dine og sjekk hvert resultat.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Behold bilde og bakgrunnslyd. Sjekk oversettelse, stemme og timing mot den godkjente leksjonen.",
   "One draft per file or one per story and language, shared across formats.": "Ett utkast per fil eller per historie og språk for alle formater.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Planlegg alle varianter. Bare etterspurte filer gjengis. Unngå private data i nettadresser."
+  "Only requested files are rendered.": "Bare etterspurte filer gjengis.",
+  "Keep private data out of URLs.": "Unngå private data i nettadresser.",
+  "Type and clipping": "Skrift og beskjæring",
+  "ICC profile and bleed": "ICC-profil og utfallende trykk",
+  "Frame timing and sync": "Bildetiming og synkronisering",
+  "Clicks and clipping": "Klikk og overstyring",
+  "Fonts and overflow": "Skrifttyper og tekst som flyter over"
 }

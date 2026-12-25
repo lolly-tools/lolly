@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:9496d52f-b518-4c94-8c4a-aa1d1552ebc5",
+  "serialNumber": "urn:uuid:64057f42-830e-44ae-8594-710aa838cd11",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-25T05:36:14.477Z",
+    "timestamp": "2026-12-25T07:27:32.252Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -748,31 +748,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/autocfg@1.5.1",
-      "name": "autocfg",
-      "version": "1.5.1",
-      "purl": "pkg:cargo/autocfg@1.5.1",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/xlsx-numfmt/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/autocfg@1.5.2",
       "name": "autocfg",
       "version": "1.5.2",
@@ -1198,31 +1173,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/block-buffer@0.12.1",
-      "name": "block-buffer",
-      "version": "0.12.1",
-      "purl": "pkg:cargo/block-buffer@0.12.1",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/gridcraft-calc/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/block-buffer@0.12.3",
       "name": "block-buffer",
       "version": "0.12.3",
@@ -1470,33 +1420,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/bytes@1.12.1",
-      "name": "bytes",
-      "version": "1.12.1",
-      "purl": "pkg:cargo/bytes@1.12.1",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/woff2-kernel/Cargo.lock"
         }
       ]
     },
@@ -1935,31 +1858,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/chrono@0.4.45",
-      "name": "chrono",
-      "version": "0.4.45",
-      "purl": "pkg:cargo/chrono@0.4.45",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/gridcraft-calc/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/chrono@0.4.46",
       "name": "chrono",
       "version": "0.4.46",
@@ -1980,31 +1878,6 @@
         {
           "name": "lolly:source",
           "value": "packages/node-shell/wasm/xlsx-numfmt/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/cipher@0.5.2",
-      "name": "cipher",
-      "version": "0.5.2",
-      "purl": "pkg:cargo/cipher@0.5.2",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "e8cf2a2c93cd704877c0858356ed03480ff301ee950b43f1cbe4573b088bfa6c"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/pdf-a11y/Cargo.lock"
         }
       ]
     },
@@ -2186,31 +2059,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/const-oid@0.10.2",
-      "name": "const-oid",
-      "version": "0.10.2",
-      "purl": "pkg:cargo/const-oid@0.10.2",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "a6ef517f0926dd24a1582492c791b6a4818a4d94e789a334894aa15b0d12f55c"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/pdf-a11y/Cargo.lock"
         }
       ]
     },
@@ -2570,31 +2418,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/cpufeatures@0.3.1",
-      "name": "cpufeatures",
-      "version": "0.3.1",
-      "purl": "pkg:cargo/cpufeatures@0.3.1",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/gridcraft-calc/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/cpufeatures@0.3.2",
       "name": "cpufeatures",
       "version": "0.3.2",
@@ -2615,81 +2438,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/crc32fast@1.5.2",
-      "name": "crc32fast",
-      "version": "1.5.2",
-      "purl": "pkg:cargo/crc32fast@1.5.2",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "01a7799fd6b852db0e61728dde9a204c423b44d689dbd432522543614b490e78"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/adobe-psd/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/crc32fast@1.5.3",
-      "name": "crc32fast",
-      "version": "1.5.3",
-      "purl": "pkg:cargo/crc32fast@1.5.3",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "0ba106e844045ddc02c20768ac4b0b7cb45f2cc2ecbd833ac9f5dacb183c2055"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/pdf-a11y/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/crc32fast@1.5.4",
-      "name": "crc32fast",
-      "version": "1.5.4",
-      "purl": "pkg:cargo/crc32fast@1.5.4",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "5f97d3416d5337d15c4b0d78c8c91df922ca143f57ec20e2d1c188333047ef04"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/camera-raw/Cargo.lock"
         }
       ]
     },
@@ -4610,31 +4358,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/flate2@1.1.10",
-      "name": "flate2",
-      "version": "1.1.10",
-      "purl": "pkg:cargo/flate2@1.1.10",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "6e634e2e0ebac1ee034020da1ca582e17ffe4e0f5e985823721e168928136dcb"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/adobe-psd/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/flate2@1.1.11",
       "name": "flate2",
       "version": "1.1.11",
@@ -6014,31 +5737,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/hashbrown@0.17.1",
-      "name": "hashbrown",
-      "version": "0.17.1",
-      "purl": "pkg:cargo/hashbrown@0.17.1",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/skera/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/hashbrown@0.17.2",
       "name": "hashbrown",
       "version": "0.17.2",
@@ -6392,31 +6090,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/hybrid-array@0.4.15",
-      "name": "hybrid-array",
-      "version": "0.4.15",
-      "purl": "pkg:cargo/hybrid-array@0.4.15",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "27f864f10dfb56725ce5ce5472bc52252c8f93a4ab86327122cebf62c5f59a17"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/gridcraft-calc/Cargo.lock"
         }
       ]
     },
@@ -7042,31 +6715,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/inout@0.2.5",
-      "name": "inout",
-      "version": "0.2.5",
-      "purl": "pkg:cargo/inout@0.2.5",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "3b5cf4372d022092674a83b8febf5865f7a573cc0c5baec5e49c879b6a20978f"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/pdf-a11y/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/inout@0.2.6",
       "name": "inout",
       "version": "0.2.6",
@@ -7137,31 +6785,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/itoa@1.0.18",
-      "name": "itoa",
-      "version": "1.0.18",
-      "purl": "pkg:cargo/itoa@1.0.18",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/adobe-psd/Cargo.lock"
         }
       ]
     },
@@ -7650,31 +7273,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/libc@0.2.191",
-      "name": "libc",
-      "version": "0.2.191",
-      "purl": "pkg:cargo/libc@0.2.191",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/gridcraft-calc/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/libc@0.2.192",
       "name": "libc",
       "version": "0.2.192",
@@ -7922,31 +7520,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/log@0.4.34",
-      "name": "log",
-      "version": "0.4.34",
-      "purl": "pkg:cargo/log@0.4.34",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/skera/Cargo.lock"
         }
       ]
     },
@@ -8561,31 +8134,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/memchr@2.8.3",
-      "name": "memchr",
-      "version": "2.8.3",
-      "purl": "pkg:cargo/memchr@2.8.3",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Unlicense OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/adobe-psd/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/memchr@2.8.4",
       "name": "memchr",
       "version": "2.8.4",
@@ -8837,31 +8385,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/moxcms@0.8.1",
-      "name": "moxcms",
-      "version": "0.8.1",
-      "purl": "pkg:cargo/moxcms@0.8.1",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/affinity/Cargo.lock"
         }
       ]
     },
@@ -11510,31 +11033,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/pxfm@0.1.30",
-      "name": "pxfm",
-      "version": "0.1.30",
-      "purl": "pkg:cargo/pxfm@0.1.30",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/affinity/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/pxfm@0.2.2",
       "name": "pxfm",
       "version": "0.2.2",
@@ -12064,31 +11562,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/read-fonts@0.46.0",
-      "name": "read-fonts",
-      "version": "0.46.0",
-      "purl": "pkg:cargo/read-fonts@0.46.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "bdaa4fffe9ff3ca2c353fa9729792805b9b3e324695ff5a081f860612e81b330"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/skera/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/read-fonts@0.47.0",
       "name": "read-fonts",
       "version": "0.47.0",
@@ -12108,7 +11581,7 @@
       "properties": [
         {
           "name": "lolly:source",
-          "value": "packages/node-shell/wasm/pdf-a11y/Cargo.lock"
+          "value": "packages/node-shell/wasm/skera/Cargo.lock"
         }
       ]
     },
@@ -13536,10 +13009,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/skera@0.9.0",
+      "bom-ref": "pkg:cargo/skera@0.10.0",
       "name": "skera",
-      "version": "0.9.0",
-      "purl": "pkg:cargo/skera@0.9.0",
+      "version": "0.10.0",
+      "purl": "pkg:cargo/skera@0.10.0",
       "scope": "required",
       "licenses": [
         {
@@ -13549,32 +13022,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1304685b8b275337200c0c138d8ca1b0b19be6185e4eb4013aebc9a1c270d761"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/skera/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/skrifa@0.49.0",
-      "name": "skrifa",
-      "version": "0.49.0",
-      "purl": "pkg:cargo/skrifa@0.49.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "a7459fb60888ad9a5f367dd293fa2fb9df142cb451aa6bfd6cd66a7d6a9b739d"
+          "content": "02fa4a4dc04b2d2326e4cfdcf890234a58419d00953e512fbf2823d33965d26b"
         }
       ],
       "properties": [
@@ -13605,7 +13053,7 @@
       "properties": [
         {
           "name": "lolly:source",
-          "value": "packages/node-shell/wasm/pdf-a11y/Cargo.lock"
+          "value": "packages/node-shell/wasm/skera/Cargo.lock"
         }
       ]
     },
@@ -13633,56 +13081,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/smallvec@1.16.4",
-      "name": "smallvec",
-      "version": "1.16.4",
-      "purl": "pkg:cargo/smallvec@1.16.4",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "d0d5d4b1981b8bbbb7aed204cae5726d683d5d6ac7e74ec54122ea28f315e7c8"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/skera/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/smallvec@1.16.6",
-      "name": "smallvec",
-      "version": "1.16.6",
-      "purl": "pkg:cargo/smallvec@1.16.6",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/pdf-a11y/Cargo.lock"
         }
       ]
     },
@@ -14224,81 +13622,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/syn@3.0.5",
-      "name": "syn",
-      "version": "3.0.5",
-      "purl": "pkg:cargo/syn@3.0.5",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "12df2e0110f65b775f769bb17ef989067a1d931b2eb822bd4346631eeada89f9"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/skera/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/syn@3.0.6",
-      "name": "syn",
-      "version": "3.0.6",
-      "purl": "pkg:cargo/syn@3.0.6",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "8593e8e72159ed2257d083c7a454a85cbf854f37a0966d8d483aff8c8a3ebcee"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/adobe-psd/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/syn@3.0.9",
-      "name": "syn",
-      "version": "3.0.9",
-      "purl": "pkg:cargo/syn@3.0.9",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "d78c8dee4c7bf0e14673097256fed6142ce9d3b85a408189d07482442145823b"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/xlsx-numfmt/Cargo.lock"
         }
       ]
     },
@@ -15129,31 +14452,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/thiserror-impl@2.0.20",
-      "name": "thiserror-impl",
-      "version": "2.0.20",
-      "purl": "pkg:cargo/thiserror-impl@2.0.20",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "bc04cd3e1236dd4a98afca4569f2deb3f120e5422a4023be2cb683f8486292af"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/skera/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/thiserror-impl@2.0.21",
       "name": "thiserror-impl",
       "version": "2.0.21",
@@ -15199,31 +14497,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/thiserror@2.0.20",
-      "name": "thiserror",
-      "version": "2.0.20",
-      "purl": "pkg:cargo/thiserror@2.0.20",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "ec86235f5fcc2a73650310756d2ac5b138a5780bbbdfae3eeccec992c435ba4f"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/skera/Cargo.lock"
         }
       ]
     },
@@ -16135,56 +15408,6 @@
         {
           "name": "lolly:source",
           "value": "packages/node-shell/wasm/pdf-a11y/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/unicode-ident@1.0.24",
-      "name": "unicode-ident",
-      "version": "1.0.24",
-      "purl": "pkg:cargo/unicode-ident@1.0.24",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "(MIT OR Apache-2.0) AND Unicode-3.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/skera/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/unicode-ident@1.0.26",
-      "name": "unicode-ident",
-      "version": "1.0.26",
-      "purl": "pkg:cargo/unicode-ident@1.0.26",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "(MIT OR Apache-2.0) AND Unicode-3.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "d245f478577f809a851594d02313b640fb437e0bb33866753cff937863096954"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/adobe-psd/Cargo.lock"
         }
       ]
     },
@@ -18554,10 +17777,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/write-fonts@0.55.0",
+      "bom-ref": "pkg:cargo/write-fonts@0.56.0",
       "name": "write-fonts",
-      "version": "0.55.0",
-      "purl": "pkg:cargo/write-fonts@0.55.0",
+      "version": "0.56.0",
+      "purl": "pkg:cargo/write-fonts@0.56.0",
       "scope": "required",
       "licenses": [
         {
@@ -18567,7 +17790,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3e91ad74b39f48f456560ed1ccc75959efa19bf6f0817d1560751bb49db84f6c"
+          "content": "944049531d52f9002812ea9de23ec8aa4e9577a7bee6869a1d0f297c679817ea"
         }
       ],
       "properties": [
@@ -18836,33 +18059,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/yoke@0.8.3",
-      "name": "yoke",
-      "version": "0.8.3",
-      "purl": "pkg:cargo/yoke@0.8.3",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "Unicode-3.0"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "709fe23a0424b6a435d82152b1bd3fdfb0833487d5fa90d05d42762a9891fef5"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/skera/Cargo.lock"
         }
       ]
     },
@@ -19373,33 +18569,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zlib-rs@0.6.8",
-      "name": "zlib-rs",
-      "version": "0.6.8",
-      "purl": "pkg:cargo/zlib-rs@0.6.8",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "Zlib"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "b268e58e7c693d7c271f93ffc4ba3b380412554231c85bf61ca7af91042a4112"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/affinity/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/zmij@1.0.23",
       "name": "zmij",
       "version": "1.0.23",
@@ -19481,31 +18650,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zune-core@0.5.3",
-      "name": "zune-core",
-      "version": "0.5.3",
-      "purl": "pkg:cargo/zune-core@0.5.3",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0 OR Zlib"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "d56377fd46368984a170bc5aac5567e52ca5da874caa60bea39fcbca78fb658b"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/affinity/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/zune-core@0.5.5",
       "name": "zune-core",
       "version": "0.5.5",
@@ -19526,31 +18670,6 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/zune-jpeg@0.5.15",
-      "name": "zune-jpeg",
-      "version": "0.5.15",
-      "purl": "pkg:cargo/zune-jpeg@0.5.15",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0 OR Zlib"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "27bc9d5b815bc103f142aa054f561d9187d191692ec7c2d1e2b4737f8dbd7296"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "packages/node-shell/wasm/affinity/Cargo.lock"
         }
       ]
     },

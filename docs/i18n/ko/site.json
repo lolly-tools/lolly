@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "추정치입니다. 실제 요금을 입력하고 각 결과를 확인하세요.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "이미지와 배경음을 유지하세요. 번역, 음성, 타이밍을 승인된 강의와 대조하세요.",
   "One draft per file or one per story and language, shared across formats.": "파일마다 초안을 만들거나 사례와 언어별로 초안 하나를 여러 형식에 공유합니다.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "모든 버전을 계획하고 요청된 파일만 렌더링합니다. URL에 비공개 정보를 넣지 마세요."
+  "Only requested files are rendered.": "요청된 파일만 렌더링합니다.",
+  "Keep private data out of URLs.": "URL에 비공개 정보를 넣지 마세요.",
+  "Type and clipping": "서체와 잘림",
+  "ICC profile and bleed": "ICC 프로파일과 재단 여백",
+  "Frame timing and sync": "프레임 타이밍과 동기화",
+  "Clicks and clipping": "클릭 잡음과 클리핑",
+  "Fonts and overflow": "글꼴과 텍스트 넘침"
 }

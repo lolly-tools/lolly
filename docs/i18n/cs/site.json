@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "Jde o odhady. Zadejte sazby a ověřte každý výsledek.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Zachovejte obraz a zvukové pozadí. Porovnejte překlad, hlas a časování se schválenou lekcí.",
   "One draft per file or one per story and language, shared across formats.": "Jeden návrh pro každý soubor nebo pro příběh a jazyk napříč formáty.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Naplánujte všechny varianty. Vykreslí se jen vyžádané soubory. Do adres URL nedávejte soukromé údaje."
+  "Only requested files are rendered.": "Vykreslí se jen vyžádané soubory.",
+  "Keep private data out of URLs.": "Do adres URL nedávejte soukromé údaje.",
+  "Type and clipping": "Písmo a ořez",
+  "ICC profile and bleed": "ICC profil a spadávka",
+  "Frame timing and sync": "Časování snímků a synchronizace",
+  "Clicks and clipping": "Praskání a přebuzení",
+  "Fonts and overflow": "Písma a přetékání textu"
 }

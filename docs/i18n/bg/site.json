@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "Прогнозни данни. Въведете цените си и проверете резултатите.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Запазете изображението и фоновия звук. Сравнете превода, гласа и синхрона с одобрения урок.",
   "One draft per file or one per story and language, shared across formats.": "Чернова за всеки файл или за всяка история и език за всички формати.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Планирайте всички варианти. Създават се само заявените файлове. Без лични данни в адресите."
+  "Only requested files are rendered.": "Създават се само заявените файлове.",
+  "Keep private data out of URLs.": "Без лични данни в адресите.",
+  "Type and clipping": "Шрифт и изрязване",
+  "ICC profile and bleed": "ICC профил и обрязване",
+  "Frame timing and sync": "Времетраене на кадрите и синхрон",
+  "Clicks and clipping": "Пукане и клипинг",
+  "Fonts and overflow": "Шрифтове и излизащ текст"
 }

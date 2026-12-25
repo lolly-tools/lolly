@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "Anggaran sahaja. Masukkan kadar dan semak setiap hasil.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Kekalkan imej dan bunyi latar. Bandingkan terjemahan, suara dan pemasaan dengan pelajaran yang diluluskan.",
   "One draft per file or one per story and language, shared across formats.": "Satu draf setiap fail atau setiap kisah dan bahasa untuk semua format.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Rancang semua variasi. Hanya fail yang diminta dirender. Jangan sertakan data peribadi dalam URL."
+  "Only requested files are rendered.": "Hanya fail yang diminta dirender.",
+  "Keep private data out of URLs.": "Jangan sertakan data peribadi dalam URL.",
+  "Type and clipping": "Tipografi dan pemotongan",
+  "ICC profile and bleed": "Profil ICC dan lebihan cetak",
+  "Frame timing and sync": "Masa bingkai dan penyegerakan",
+  "Clicks and clipping": "Bunyi klik dan herotan",
+  "Fonts and overflow": "Fon dan limpahan teks"
 }

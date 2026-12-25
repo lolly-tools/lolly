@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "試算です。実際の単価を入力し、各結果を確認してください。",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "画像と背景音を維持し、翻訳、音声、タイミングを承認済みの教材と照合してください。",
   "One draft per file or one per story and language, shared across formats.": "ファイルごとに下書きを作るか、事例と言語ごとにひとつの下書きを各形式で共有します。",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "全パターンを計画し、要求されたファイルだけを生成します。URLに非公開情報を含めないでください。"
+  "Only requested files are rendered.": "要求されたファイルだけを生成します。",
+  "Keep private data out of URLs.": "URLに非公開情報を含めないでください。",
+  "Type and clipping": "書体と見切れ",
+  "ICC profile and bleed": "ICC プロファイルと塗り足し",
+  "Frame timing and sync": "フレームのタイミングと同期",
+  "Clicks and clipping": "クリックノイズと音割れ",
+  "Fonts and overflow": "フォントと文字のはみ出し"
 }

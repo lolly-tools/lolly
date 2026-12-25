@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "Chỉ là ước tính. Nhập đơn giá và kiểm tra từng kết quả.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Giữ hình ảnh và âm nền. Đối chiếu bản dịch, giọng đọc và thời điểm với bài học đã duyệt.",
   "One draft per file or one per story and language, shared across formats.": "Một bản nháp mỗi tệp hoặc mỗi câu chuyện và ngôn ngữ dùng chung cho mọi định dạng.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Lên kế hoạch cho mọi phiên bản. Chỉ kết xuất tệp được yêu cầu. Không đưa dữ liệu riêng tư vào URL."
+  "Only requested files are rendered.": "Chỉ kết xuất tệp được yêu cầu.",
+  "Keep private data out of URLs.": "Không đưa dữ liệu riêng tư vào URL.",
+  "Type and clipping": "Kiểu chữ và cắt xén",
+  "ICC profile and bleed": "Hồ sơ ICC và tràn lề",
+  "Frame timing and sync": "Thời lượng khung hình và đồng bộ",
+  "Clicks and clipping": "Tiếng tách và vỡ âm",
+  "Fonts and overflow": "Phông chữ và tràn văn bản"
 }
