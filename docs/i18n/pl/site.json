@@ -656,5 +656,11 @@
   "Estimates only. Enter your rates and check each result.": "To szacunki. Podaj swoje stawki i sprawdź każdy wynik.",
   "Keep the image and soundbed. Check each translation, voice track and cue against the approved lesson.": "Zachowaj obraz i podkład. Porównaj tłumaczenie, głos i synchronizację z zatwierdzoną lekcją.",
   "One draft per file or one per story and language, shared across formats.": "Szkic na plik lub jeden na historię i język dla wszystkich formatów.",
-  "Plan all variants. Only requested files are rendered. Keep private data out of URLs.": "Zaplanuj wszystkie wersje. Renderowane są tylko zamówione pliki. Pomiń dane prywatne w adresach URL."
+  "Only requested files are rendered.": "Renderowane są tylko zamówione pliki.",
+  "Keep private data out of URLs.": "Pomiń dane prywatne w adresach URL.",
+  "Type and clipping": "Krój pisma i kadrowanie",
+  "ICC profile and bleed": "Profil ICC i spady",
+  "Frame timing and sync": "Czas klatek i synchronizacja",
+  "Clicks and clipping": "Trzaski i przesterowanie",
+  "Fonts and overflow": "Fonty i tekst poza ramką"
 }
