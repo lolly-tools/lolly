@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
-import { type Batch, v } from './scenery-batch.ts';
+import type { foliage } from './scenery-foliage.ts';
+import type { Batch } from './scenery-batch.ts';
 import type { Scenery } from './scenery-views.ts';
 
-const { abs, max, min, sin, cos, hypot } = Math;
+const { abs, max, min, sin, cos, hypot, exp } = Math;
 type Field = (x: number, d: number) => number;
 
 // Shape the skyline independently of the seed. The folded ridges and
@@ -19,8 +20,16 @@ export function highlands(s: Scenery, noise: Field) {
     const valley = lake ? max(shore, d - 34, -d - 13) : abs(bend) - 4;
     const side = min(1, max(0, valley * 0.1));
     const n = noise(x * 0.092, d * 0.089);
-    const spine = (u: number, w: number, top: number, fall: number) =>
-      top - hypot(x - u, (d - w) * 0.82) * fall;
+    // A pitched spine meets two oblique buttresses. Break up their
+    // intersection with a broad warp before carving the small channels.
+    const u = x + (noise(x * 0.052, d * 0.048) - 0.5) * 4.8;
+    const w = d + (noise(d * 0.07, x * 0.052) - 0.5) * 3.7;
+    const spine = (cx: number, cd: number, top: number, fall: number) => {
+      const a = u - cx,
+        b = w - cd;
+      const slope = max(abs(a + b * 0.28) * 0.92, abs(b - a * 0.55) * 0.71, 0.46 * a - 0.79 * b);
+      return top - (0.36 * hypot(a, b) + 0.64 * slope) * fall;
+    };
     let ridge = max(
       spine(-43, 54, 28, 0.59),
       spine(42, 63, 32, 0.58),
@@ -35,103 +44,161 @@ export function highlands(s: Scenery, noise: Field) {
         y - max(0, abs(x - u) - w) * 1.44 - abs(d - 64) * 0.51;
       ridge = max(mesa(-9, 21, 3), mesa(6, 19, 2), mesa(0, 14, 12), mesa(14, 15, 3), ridge * 0.36);
     } else if (lake) {
-      ridge = max(ridge, spine(17, 61, 31, 0.78), spine(-25, 38, 23, 0.87), spine(9, 50, 24, 1.09));
+      ridge = max(ridge, spine(16, 64, 30, 1.16), spine(-27, 43, 22, 1.1), spine(7, 59, 26, 1.16));
     } else if (ice) {
-      ridge = max(ridge, spine(-18, 70, 36, 1.1), spine(4, 72, 28, 0.92), spine(31, 53, 34, 0.92));
+      ridge = max(ridge, spine(-17, 69, 30, 1.14), spine(6, 73, 25, 1.22), spine(28, 54, 27, 0.93));
     } else {
-      ridge = max(ridge, spine(6, 63, 38, 1.17), spine(-20, 59, 25, 0.72), spine(26, 49, 26, 0.96));
+      ridge = max(
+        ridge,
+        spine(7, 62, 36, 1.32),
+        spine(-19, 66, 25, 0.85),
+        spine(29, 48, 23, 1.13),
+        spine(-6, 57, 28, 0.99)
+      );
     }
     const mountain = min(1, max(0, (range - 19) / 33));
+    // Long runnels follow the fall line and split at finer scales.
+    const along = u + 0.23 * w + 2.4 * n,
+      across = w - 0.19 * u;
     let fold = 0,
-      a = 0.036;
+      frequency = 0.055,
+      gain = 15;
     for (let i = 0; i < 6; i++) {
-      const r = noise((x + 0.31 * d + 3 * n) * a, (d - 0.21 * x) * a * 0.64);
-      fold += (0.28 - abs(r - 0.5)) / a;
-      a *= 2.19;
+      const seam = noise(along * frequency, across * frequency * 0.48);
+      fold += gain * (0.185 - abs(seam - 0.48));
+      frequency *= 2.21;
+      gain *= 0.49;
     }
-    const rock =
-      (ridge + fold * 0.64 + 3.2 * abs(noise(x * 0.24, d * 0.084) - 0.48) + 2.5 * (n - 0.5)) *
-      mountain;
-    const flank = valley * (0.24 + 0.42 * n) + side * (fold * 0.32 + 2.6 * n);
-    if (lake) return scale * max(-3, min(flank, 12 * scale), rock - 2) + 0.37 * (noise(x, d) - 0.5);
+    const scree = noise(x * 0.58, d * 0.43) - 0.5;
+    const rock = (ridge + fold + 1.25 * scree + 1.98 * (n - 0.5)) * mountain;
+    const flank = valley * (0.18 + 0.31 * n) + side * (fold * 0.39 + 1.67 * n) + 0.38 * scree;
+    if (lake) {
+      const shoreHeight = flank + min(1, side + 0.12) * (noise(x * 1.1, d * 0.97) - 0.5) * 0.84;
+      return scale * max(-3, min(shoreHeight, 9 * scale), rock - (tas ? 1 : 2));
+    }
     if (ice) {
       const stream = abs(x + sin(0.13 * d) * 2.5 + 1);
-      const slot = abs(sin(0.43 * d + 0.075 * x + 0.88 * noise(0.29 * x, 0.53 * d) + 0.55 * n));
-      const crack = max(0, 1 - slot * 2.8) ** 1.4;
+      // Shear opens transverse crevasses where the ice accelerates.
+      const warp = 3.9 * noise(x * 0.12, d * 0.11) + 0.43 * noise(x * 0.46, d * 0.38);
+      const channel = 0.36 * d + 0.095 * x + warp * 0.68 + 0.19 * stream;
+      const shear = noise(x * 0.21 + 0.095 * d, w * 0.14);
+      const branch = abs(shear - 0.42);
+      const fissure = abs(sin(channel));
+      const depth = max(0, 1 - fissure * 2.53) ** 1.8 * (0.74 + 1.92 * noise(x * 0.23, d * 0.12));
+      const serac = abs(noise(u * 0.43, w * 0.28) - 0.5);
       const floor =
-        8.1 -
+        8.2 -
         0.26 * d +
-        max(0, stream - 3) * 0.49 +
-        3.1 * (n - 0.5) +
-        0.55 * (noise(0.78 * x, 0.58 * d) - 0.5) -
-        crack * (1.9 + noise(x * 0.2, d) * 2.4);
+        max(0, stream - 3) * 0.46 +
+        2.28 * (n - 0.5) +
+        1.06 * serac -
+        0.24 * scree -
+        depth -
+        1.02 * max(0, 1 - branch * 8) ** 1.6;
       return max(floor, rock * scale, flank * scale - 2);
     }
     return max(
       rock * scale,
       flank * scale,
-      2.3 + 1.12 * n + 0.43 * noise(0.54 * x, 0.54 * d) + 0.6 * sin(d * 0.33) - 0.064 * d
+      2.3 + 1.12 * n + 0.21 * noise(0.54 * x, 0.54 * d) + 0.6 * sin(d * 0.33) - 0.064 * d
     );
   }
   return height;
 }
 
-// Individual sprays near the lens give way to closed crowns in the distance.
-export function conifers(b: Batch, height: Field, random: () => number, swiss: boolean) {
-  for (let i = 0; i < 4800; i++) {
-    const x = random() * 84 - 42,
-      d = random() * 62 - 13,
-      y = height(x, d);
-    if (y < 0.03 || y > 10 + random() * 3 || (swiss && abs(x) < 3.2 + sin(d * 0.27) * 2.1))
-      continue;
-    const h = (0.54 + random() * 1.78) * min(1, 1.45 - y * 0.065);
-    const green = i % 3 === 0 ? 0x153c33 : i % 3 === 1 ? 0x285136 : 0x426337;
-    if (d < 15)
-      b.stem(v(x, y - 0.18, -d), v(x, y + h * 0.76, -d), h * 0.028, h * 0.009, 0x47342a, 4);
-    const count = d < 14 && abs(x) < 18 ? 15 : 5;
-    for (let j = 0; j < count; j++) {
-      const k = j / count,
-        angle = j * 2.4,
-        w = h * (1 - k) * (0.14 + 0.13 * random());
-      const edge = (a: number) =>
-        v(x + cos(a) * w, y + h * (k * 0.85 - 0.06 + random() * 0.15), -d + sin(a) * w);
-      const tip = v(x, y + h * min(1, 0.48 + k * 0.8), -d);
-      const gain = (0.42 + k * 0.8) * (0.68 + 0.5 * random());
-      b.face([edge(angle), edge(angle + 1.44), tip], green, gain);
-      b.face([edge(angle + 3.14), edge(angle + 4.58), tip], green, gain);
+// Estimate the portion of open sky at each vertex from the built mesh.
+// Encode exposure and concavity in the ground colours of natural views.
+// A separate pass lets us use the complete neighbourhood without resampling terrain.
+export function alpineShelter(grid: Batch, n: number) {
+  const stride = n + 1,
+    p = grid.positions;
+  for (let j = 0; j <= n; j++)
+    for (let i = 0; i <= n; i++) {
+      const a = 3 * (j * stride + i);
+      let horizon = 0,
+        hollow = 0;
+      for (const delta of [-1, 1, -stride, stride]) {
+        let high = 0;
+        const steps = delta === 1 ? n - i : delta === -1 ? i : delta > 0 ? n - j : j;
+        for (let step = 1; step <= Math.min(steps, 32); step *= 2) {
+          const b = a + 3 * delta * step;
+          const slope =
+            (p[b + 1]! - p[a + 1]!) /
+            abs(delta === 1 || delta === -1 ? p[b]! - p[a]! : p[b + 2]! - p[a + 2]!);
+          high = max(high, slope);
+          if (step === 2) hollow += slope;
+        }
+        horizon += high / Math.sqrt(1 + high * high);
+      }
+      grid.colors[a] = exp(-0.35 * horizon);
+      grid.colors[a + 1] = min(1, max(0, 0.5 + 0.31 * hollow));
     }
+}
+
+export function conifers(
+  trees: ReturnType<typeof foliage>,
+  height: Field,
+  random: () => number,
+  swiss: boolean
+) {
+  // Clusters thin out on the scree and at the tree line. Keep the central
+  // trough open and allow a few much closer firs to frame the Swiss valley.
+  for (let i = 0; i < 10500; i++) {
+    const x = random() * 90 - 45,
+      d = random() * 67 - 12,
+      y = height(x, d);
+    const band = sin(x * 0.34 + d * 0.41) + cos(d * 0.61 - x * 0.23);
+    const corridor = abs(x + sin(0.14 * d) * 1.43);
+    if (y < 0.03 || y > 9 + 1.5 * band + random() * 2 || (swiss && corridor < 3.58 + 0.75 * band))
+      continue;
+    if (band < -1.16 && random() < 0.8) continue;
+    const near = swiss ? max(0, 1 - d * 0.06) : 0;
+    const h = (0.44 + random() ** 1.3 * 1.39) * min(1, 1.6 - y * 0.09) * (1 + 0.42 * near);
+    const green = i % 3 === 0 ? 0x184332 : i % 3 === 1 ? 0x295a41 : 0x476039;
+    trees.add(x, y - 0.12 * h, -d, h * (0.47 + random() * 0.24), h, green);
   }
 }
 
-// Snow collects in sheltered hollows. Exposed stone has tilted bedding
-// and narrower vertical seams. Use the same filtered field as the ground.
+// Use an interpolated slope for snow rather than the triangle face.
+// Snow gathers in gullies while exposed ribs and steep ledges remain dark.
 export const highlandSurface = (ice: boolean, tas: boolean) => `
-  float strata = ground.y*.78 + ground.x*.21 + clump*.34 + rock*.12;
-  float seam = abs(fract(strata)-.5);
-  float band = (1.-smoothstep(.01,.08,seam)) * (1.-smoothstep(.08,.65,fwidth(strata)));
-  float cracks=texture2D(map,vec2(ground.x+.31*ground.y,ground.z)*vec2(.024,.002)).g;
-  vec3 cliff=mix(vec3(.041,.047,.06),vec3(.34,.325,.31),smoothstep(.14,.82,roughness));
-  cliff*= (.56+.84*cracks)*(.64+grain*.59)*(1.-.49*band);
-  float cover=smoothstep(5.,13.,ground.y+4.*clump-2.);
-  float snow=smoothstep(.04,.16,.39-slope+.87*(roughness-.45)+.31*(cracks-.5)+.009*max(0.,ground.y-16.));
-  vec3 grass=mix(vec3(.042,.079,.022),vec3(.45,.36,.112),smoothstep(.25,.7,roughness));
-  grass*=.45+grain*.62+dust*.44;
-  float slip=smoothstep(.15,.44,slope+.17*rock);
-  vec3 ice=mix(vec3(.006,.09,.16),vec3(.37,.68,.84),smoothstep(.24,1.18,abs(face.y)+roughness*.31));
-  vec3 powder=mix(vec3(.56,.69,.81),vec3(1.,1.,1.),roughness);
+  float skyAccess=vColor.r;
+  float hollow=vColor.g-.5;
+  vec3 slopeNormal=normalize(vSlope);
+  float incline=1.-abs(slopeNormal.y);
+  float layers=ground.y*.91+ground.x*.43+clump*.36+rock*.23;
+  float seam=abs(fract(layers)-.5);
+  float band=(1.-smoothstep(.01,.1,seam))*(1.-smoothstep(.1,.7,fwidth(layers)));
+  vec2 ridge=vec2(ground.x+.33*ground.y+.24*ground.z,ground.z-.21*ground.x);
+  float fissure=texture2D(map,ridge*vec2(.015,.002)).g;
+  float chute=texture2D(map,ridge*vec2(.004,.0009)+.002*rock).g;
+  float drift=.41*(chute-.5)+.31*(fissure-.5)+.62*(roughness-.48);
+  float limit=.32+drift+max(0.,ground.y-17.)*.012+.34*hollow;
+  float snow=smoothstep(-.062,.064,limit-incline);
+  vec3 cliff=mix(vec3(.022,.026,.036),vec3(.198,.187,.184),smoothstep(.17,.85,roughness));
+  cliff*=(.49+.95*fissure)*(.39+grain*.96)*(1.-.46*band);
+  vec3 meadow=mix(vec3(.018,.062,.018),vec3(.32,.29,.065),smoothstep(.29,.67,roughness));
+  meadow*=.38+.73*grain+.39*dust;
+  float barren=smoothstep(7.,13.,ground.y+4.*drift);
+  vec3 grass=mix(meadow,cliff,max(barren,smoothstep(.16,.38,incline+.14*rock)));
+  vec3 powder=mix(vec3(.43,.59,.79),vec3(1.,.99,.97),clamp(.92*roughness+.32-.45*hollow,0.,1.));
   ${
     ice
       ? `
-    float glacier=1.-smoothstep(10.,17.,ground.y);
-    base=mix(cliff,ice*(.66+.45*grain),glacier);
-    base=mix(base,powder,snow*(.48+.4*clump));
+    float iceSheet=1.-smoothstep(9.5,15.5,ground.y-.26*ground.z);
+    float cleft=smoothstep(.055,.65,incline+hollow*.51+.54*drift+.15*(grain-.5));
+    float ribbon=sin(ground.y*28.+ground.z*7.+rock*5.+2.*chute);
+    cleft=clamp(cleft*(.94+.06*ribbon),0.,1.);
+    powder*=.89+.13*grain+.07*chute;
+    vec3 ice=mix(vec3(.43,.72,.93),vec3(.006,.111,.215),cleft);
+    base=mix(mix(cliff,powder,snow),mix(powder,ice,.35+.62*cleft),iceSheet);
   `
       : tas
-        ? `
-    base=mix(grass,cliff,max(cover,slip));
-  `
+        ? 'base=grass;'
         : `
-    base=mix(mix(grass,cliff,max(cover,slip)),powder,snow*smoothstep(9.,19.,ground.y+5.*clump));
+    float line=smoothstep(11.2,15.6,ground.y+6.*drift+3.*hollow-1.46*slopeNormal.x);
+    base=mix(grass,powder,snow*line);
   `
   }
+  base*=mix(vec3(.32,.45,.62),vec3(1.12),skyAccess);
 `;

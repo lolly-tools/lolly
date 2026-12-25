@@ -29,15 +29,16 @@ export class StudioScenery {
     this.key = StudioScenery.keyFor(s);
     const natural = s.shading !== 'illustrated';
     this.air = atmosphere(s.light, s.seed, s.landscape, natural, s.relief);
+    const alpine = isHighland(s.landscape);
     const day = s.light === 'day',
       blue = s.light === 'blue';
     this.scene.add(this.air.sky);
     if (views[s.landscape][2]) this.scene.add(this.air.water);
     this.scene.add(
       new THREE.HemisphereLight(
-        blue ? 0x91a2ff : 0xe0f4ff,
-        blue ? 0x292653 : 0xb98a68,
-        blue ? 0.69 : day ? 1.85 : 1.26
+        blue ? 0x91a2ff : alpine ? 0x9bc4ff : 0xe0f4ff,
+        blue ? 0x292653 : alpine ? 0x42526d : 0xb98a68,
+        blue ? 0.69 : alpine ? (day ? 1.62 : 1.13) : day ? 1.85 : 1.26
       )
     );
     const light = new THREE.DirectionalLight(
@@ -53,19 +54,27 @@ export class StudioScenery {
         isBrisbane(s.landscape) && !blue ? (day ? 3.15 : 3.8) : blue ? 1.6 : day ? 3.95 : 6.3;
     }
     this.scene.add(light);
-    light.castShadow = true;
+    // Centre the shadow volume between the trees and the distant ridge.
+    // A camera centred at the origin left the peaks outside the map.
+    if (alpine) {
+      light.target.position.z = -34;
+      this.scene.add(light.target);
+      light.position.setLength(124).add(light.target.position);
+    }
+    const extent = alpine ? 76 : 32;
+    light.castShadow = s.landscape !== 'aerial';
     Object.assign(light.shadow.camera, {
-      left: -32,
-      right: 32,
-      top: 32,
-      bottom: -32,
+      left: -extent,
+      right: extent,
+      top: extent,
+      bottom: -extent,
       near: 0.5,
-      far: 155,
+      far: alpine ? 266 : 155,
     });
     light.shadow.camera.updateProjectionMatrix();
-    light.shadow.mapSize.set(1536, 1536);
-    light.shadow.bias = -0.00035;
-    light.shadow.normalBias = 0.037;
+    light.shadow.mapSize.setScalar(alpine ? 2048 : 1536);
+    light.shadow.bias = alpine ? -0.00014 : -0.00035;
+    light.shadow.normalBias = alpine ? 0.087 : 0.037;
     light.shadow.autoUpdate = false;
     light.shadow.needsUpdate = true;
     if (isUnderwater(s.landscape)) {
@@ -92,6 +101,7 @@ export class StudioScenery {
     const { water, horizon, reflection, mirror, phase } = this.air;
     const t = s.move === 'still' || !Number.isFinite(time) ? 0 : Math.PI * 2 * (time % 1);
     phase.value = t;
+    this.air.spectrum?.update(t, s.haze);
     if (this.density) this.density.value = 0.039 + 0.087 * s.haze;
     const travel = s.travel;
     const glide = s.move === 'glide' ? (1 - Math.cos(t)) * 0.5 * travel : 0;
@@ -103,16 +113,21 @@ export class StudioScenery {
     const drift = s.move === 'glide' ? Math.sin(t) * travel : 0;
     const bob = kind === 'swell' ? travel * Math.sin(t * 2) : 0;
     const yaw = view.azimuth * rad - sweep * 0.11 - drift * 0.022;
-    const tilt = THREE.MathUtils.clamp(view.elevation + pitch + bob * 1.45, -74, 83) * rad;
+    const tilt =
+      THREE.MathUtils.clamp(
+        view.elevation + pitch + bob * 1.45,
+        -74,
+        kind === 'aerial' ? 89.9 : 83
+      ) * rad;
     const camera = new THREE.PerspectiveCamera(
       THREE.MathUtils.clamp(view.fov / view.zoom, 12, 100),
       width / height,
       0.08,
-      650
+      kind === 'aerial' ? 2600 : 650
     );
     const x =
       view.target[0] +
-      (sweep * 2.6 + drift * 0.48) * (isUnderwater(kind) ? 0.48 : 1) +
+      (sweep * 2.6 + drift * 0.48) * (isUnderwater(kind) ? 0.48 : kind === 'aerial' ? 6 : 1) +
       (kind === 'road' ? -0.85 : kind === 'jungle' ? -2.36 : 0);
     const z = 10 - distance * glide - view.target[2];
     const eye = Math.max(
@@ -132,12 +147,12 @@ export class StudioScenery {
     this.scene.fog = new THREE.FogExp2(
       fogColor,
       isHighland(kind)
-        ? 0.0016 + s.haze * 0.012
+        ? 0.0011 + s.haze * 0.01
         : isBrisbane(kind) || isHarbour(kind)
           ? 0.0013 + s.haze * 0.012
           : (kind === 'jungle' ? 0.014 : kind === 'everglades' ? 0.008 : 0.004) + s.haze * 0.021
     );
-    if (water.parent && kind !== 'swell') {
+    if (water.parent && kind !== 'swell' && kind !== 'aerial') {
       // One bounded planar reflection per frame. Reproject the same world
       // points through a second camera so both shores stay attached.
       const flipped = camera.clone(),
@@ -197,6 +212,7 @@ export class StudioScenery {
   dispose() {
     this.air.reflection.dispose();
     this.sun.shadow.dispose();
+    this.air.spectrum?.dispose();
     this.scene.add(this.air.water);
     const materials = new Set<THREE.Material>();
     this.scene.traverse((node) => {

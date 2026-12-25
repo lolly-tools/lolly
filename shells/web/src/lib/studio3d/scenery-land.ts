@@ -8,7 +8,7 @@ import { brisbane, brisbaneHeight, facade } from './scenery-brisbane.ts';
 import { noosa, noosaHeight } from './scenery-noosa.ts';
 import { coastHeight, coastProps } from './scenery-coast.ts';
 import { isHighland, isCoast, isBrisbane, isHarbour, isOldTown } from './scenery-views.ts';
-import { highlands, conifers } from './scenery-highlands.ts';
+import { highlands, conifers, alpineShelter } from './scenery-highlands.ts';
 import { inland, inlandHeight, isInland } from './scenery-inland.ts';
 import { harbour, harbourHeight, wheel } from './scenery-waterfront.ts';
 import { oldTown, oldTownHeight } from './scenery-old-town.ts';
@@ -33,7 +33,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
     coastal = kind === 'noosa' || kind === 'river' || kind === 'everglades',
     road = kind === 'road';
   const random = sceneryRandom(seed);
-  if (kind === 'swell') return () => -10;
+  if (kind === 'swell' || kind === 'aerial') return () => -10;
   const table = Float32Array.from({ length: 65536 }, random);
   function noise(x: number, y: number) {
     const i = Math.floor(x),
@@ -102,21 +102,33 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
   }
   const cover = groundCover();
   const natural = settings.shading !== 'illustrated';
-  const trees = foliage(road, cover.add, natural);
+  const trees = foliage(road || !!alpine, cover.add, natural);
   const land = new Batch(),
     plants = new Batch(),
     lights = new Batch(),
     buildings = new Batch();
   // Denser near the lens, with the same mesh at preview and export sizes.
-  const N = alpine ? 356 : shore || beach || ocean || kind === 'noosa' ? 266 : city ? 154 : 214,
-    coord = (i: number) => {
+  const N = alpine ? 386 : shore || beach || ocean || kind === 'noosa' ? 266 : city ? 154 : 214,
+    coord = (i: number, depth = false) => {
       const p = (2 * i) / N - 1;
-      return alpine ? p * 78 + p ** 3 * 71 : p * 25 + p ** 3 * 145;
+      if (kind === 'glacier') {
+        if (!depth) return 24 * p + 99 * p ** 3;
+        // Most of the visible crevasses sit in the first twenty metres.
+        // Spend the rear part of the grid on the ice below the camera.
+        if (p < -0.78) return -10 + 470 * (p + 0.78);
+        if (p < -0.04) return -10 + 27 * (p + 0.78);
+        return 9.98 + (p + 0.04) * (46 + 49 * (p + 0.04));
+      }
+      if (alpine) {
+        if (depth) return 27 + p * 75 + p ** 5 * 81;
+        return p * 43 + p ** 3 * 101;
+      }
+      return p * 25 + p ** 3 * 145;
     };
   for (let j = 0; j <= N; j++)
     for (let i = 0; i <= N; i++) {
       const x = coord(i),
-        d = coord(j),
+        d = coord(j, true),
         h = height(x, d);
       const high = smooth((Math.hypot(x, d) - 40) / 35);
       let paint = 0x467345,
@@ -338,7 +350,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
       }
     }
   }
-  if (alpine && kind !== 'glacier') conifers(plants, height, random, kind === 'swiss');
+  if (alpine && kind !== 'glacier') conifers(trees, height, random, kind === 'swiss');
   if (shore) coastProps(kind, plants, trees, height, random, palm);
   if (rural) inland(kind, plants, trees, height, random);
   if (town) oldTown(settings, plants, lights, trees, random);
@@ -445,6 +457,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
     `
       );
   };
+  if (alpine && natural) alpineShelter(land, N);
   const ground = land.mesh(natural ? terrainMaterial(kind, cover.shade, table) : mat);
   const surfaces = [ground];
   if (natural && !plants.indices.length) mat.dispose();

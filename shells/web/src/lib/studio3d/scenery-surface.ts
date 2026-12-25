@@ -50,13 +50,13 @@ export function terrainMaterial(kind: Landscape, shade: Uint8Array, table: Float
   mat.customProgramCacheKey = () => 'terrain-' + kind;
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader =
-      'varying vec3 ground;\n' +
+      'varying vec3 ground,vSlope;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\n ground=position;'
+        '#include <begin_vertex>\n ground=position; vSlope=normal;'
       );
     shader.fragmentShader =
-      'varying vec3 ground;\n' +
+      'varying vec3 ground,vSlope;\n' +
       shader.fragmentShader.replace('#include <map_fragment>', '').replace(
         '#include <color_fragment>',
         `

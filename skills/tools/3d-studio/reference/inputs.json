@@ -179,6 +179,12 @@
         "group": "Ocean"
       },
       {
+        "value": "aerial",
+        "label": "Endless ocean",
+        "glyph": "M2 5H22M3 10Q6 8 9 10T15 10T21 10M2 15Q5 13 8 15T14 15T22 15M3 20Q6 18 9 20T15 20T21 20",
+        "group": "Ocean"
+      },
+      {
         "value": "swell",
         "label": "Rough sea",
         "glyph": "M1 15Q5 14 8 9Q14 1 21 8Q11 7 16 14Q18 17 23 14M1 20Q4 22 8 20T15 20T23 20",

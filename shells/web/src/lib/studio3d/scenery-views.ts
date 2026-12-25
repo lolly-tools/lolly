@@ -9,6 +9,7 @@ export type Landscape = Scenery['landscape'];
 type View = [height: number, pitch: number, water: boolean, travel?: number];
 export const views: Record<Landscape, View> = {
   beach: [2.05, 3, true],
+  aerial: [29, 22, true, 18],
   ocean: [2.8, 9, true],
   jungle: [2.45, 0, true],
   road: [3.03, 4, false, 3],
@@ -24,8 +25,8 @@ export const views: Record<Landscape, View> = {
   swell: [1.63, 3, true, 2.5],
   reef: [5.1, -4, false, 2.6],
   abyss: [6, 0, false, 2],
-  swiss: [7.4, -4, false],
-  glacier: [14.6, 10, false],
+  swiss: [7.4, -6, false],
+  glacier: [16.4, 7, false],
   austria: [2.1, -5, true],
   cradle: [1.8, -2, true],
   'main-beach': [2.16, 5, true, 3.4],

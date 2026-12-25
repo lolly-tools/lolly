@@ -31,7 +31,7 @@ Colour A, colour B, the background and the lights start from your design system'
 <!--i:eti-image-->
 ## Make a landscape
 
-Choose **Scenery** under **Create**, then open **Landscape**. Try **Glacier crest** for a view over blue ice, **Rough sea** for a waterline view or **Deep sea** to film below the surface.
+Choose **Scenery** under **Create**, then open **Landscape**. Try **Glacier crest** for a view over blue ice, **Endless ocean** to fly over the waves, **Rough sea** for a waterline view or **Deep sea** to film below the surface.
 
 Explore a place from several angles. In **Noosa**, compare the surf at **Sunshine Beach** with the paperbark reflections in **Noosa Everglades**. In **Brisbane**, move from the river to the rooftops of **Paddington** or **Red Hill**. The landscapes take inspiration from real places. Distances and landmarks are imagined.
 

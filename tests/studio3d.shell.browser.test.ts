@@ -5,6 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { unzipSync } from 'fflate';
 import { chromium } from 'playwright';
+import { getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
 import { studioAlphaReport } from './helpers/studio3d-alpha.ts';
 import { pollPage } from './helpers/page-poll.ts';
 
@@ -1389,12 +1390,13 @@ test('3D Studio on a phone: a pinch zooms the camera, two fingers pan, and the b
   }
 });
 
+const sceneryOrigin = origin || process.env.LOLLY_EXPORT_TEST_URL;
 test('3D Studio on a phone opens a shared landscape and changes place from the sheet', {
-  skip: !origin && 'Set STUDIO_SHELL_URL to a running web shell.',
+  skip: !sceneryOrigin && 'Set STUDIO_SHELL_URL or LOLLY_EXPORT_TEST_URL to a running web shell.',
   timeout: 120_000,
 }, async (t) => {
-  const browser = await launchStudioBrowser();
-  t.after(() => browser.close());
+  const browser = await getBrowser({ graphics: 'auto' });
+  t.after(() => closeBrowser());
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -1403,7 +1405,7 @@ test('3D Studio on a phone opens a shared landscape and changes place from the s
   });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${origin}/t/3d-studio?source=scenery&landscape=main-beach&daylight=gold`);
+  await page.goto(`${sceneryOrigin}/t/3d-studio?source=scenery&landscape=main-beach&daylight=gold`);
   const ready = (id: string) => page.waitForFunction((landscape) => {
     const marker = document.querySelector<HTMLElement>('[data-studio-state="ready"]');
     if (!marker?.dataset.lollyStudio) return false;
@@ -1415,6 +1417,10 @@ test('3D Studio on a phone opens a shared landscape and changes place from the s
   const sheet = page.locator('.option-picker-surface');
   await sheet.getByRole('option', { name: 'Deep sea', exact: true }).tap();
   await ready('abyss');
+  await sheet.waitFor({ state: 'hidden' });
+  await page.locator('[data-input-id="landscape"]').tap();
+  await sheet.getByRole('option', { name: 'Endless ocean', exact: true }).tap();
+  await ready('aerial');
   await sheet.waitFor({ state: 'hidden' });
   assert.deepEqual(errors, []);
 });

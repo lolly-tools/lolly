@@ -5146,7 +5146,7 @@ var STUDIO_LANDSCAPES;
 var init_studio3d_v1 = __esm({
   "packages/core/src/studio3d-v1.ts"() {
     "use strict";
-    STUDIO_LANDSCAPES = ["beach", "ocean", "swell", "reef", "abyss", "swiss", "glacier", "austria", "noosa", "main-beach", "sunshine", "river", "everglades", "city", "southbank", "riverside", "paddington", "red-hill", "stuart", "mindil", "nightcliff", "cradle", "hong-kong", "guangzhou", "london", "prague", "nuremberg", "algarve", "andalusia", "jungle", "road", "country"];
+    STUDIO_LANDSCAPES = ["beach", "ocean", "aerial", "swell", "reef", "abyss", "swiss", "glacier", "austria", "noosa", "main-beach", "sunshine", "river", "everglades", "city", "southbank", "riverside", "paddington", "red-hill", "stuart", "mindil", "nightcliff", "cradle", "hong-kong", "guangzhou", "london", "prague", "nuremberg", "algarve", "andalusia", "jungle", "road", "country"];
   }
 });
 

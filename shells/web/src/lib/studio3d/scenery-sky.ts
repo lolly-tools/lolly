@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import * as THREE from 'three';
+import { oceanSpectrum, oceanVertex, oceanFragment } from './scenery-ocean.ts';
 import { shoreline } from './scenery-coast.ts';
 import {
   isOldTown,
@@ -267,11 +268,13 @@ export function atmosphere(
       ? new THREE.Vector3(0.91, day ? 0.89 : blue ? 0.22 : 0.32, 0.58).normalize()
       : kind === 'algarve'
         ? new THREE.Vector3(0.83, day ? 0.69 : 0.25, 0.54).normalize()
-        : isHighland(kind) || isHarbour(kind)
-          ? new THREE.Vector3(-0.91, day ? 0.78 : blue ? 0.16 : 0.26, 0.26).normalize()
-          : city && !blue
-            ? new THREE.Vector3(day ? -0.81 : 1, day ? 0.98 : 0.38, day ? 0.57 : 0.32).normalize()
-            : new THREE.Vector3(-0.29, day ? 0.49 : blue ? 0.17 : 0.112, -1).normalize();
+        : isHighland(kind)
+          ? new THREE.Vector3(-0.86, day ? 0.71 : blue ? 0.18 : 0.34, 0.11).normalize()
+          : isHarbour(kind)
+            ? new THREE.Vector3(-0.91, day ? 0.78 : blue ? 0.16 : 0.26, 0.26).normalize()
+            : city && !blue
+              ? new THREE.Vector3(day ? -0.81 : 1, day ? 0.98 : 0.38, day ? 0.57 : 0.32).normalize()
+              : new THREE.Vector3(-0.29, day ? 0.49 : blue ? 0.17 : 0.112, -1).normalize();
   const horizon = new THREE.Color(blue ? 0xb481a7 : day ? 0xa1c9ee : city ? 0xffcc94 : 0xffaf70);
   const offset =
     [
@@ -298,14 +301,19 @@ export function atmosphere(
     sun: { value: sun },
     phase: { value: 0 },
     variation: {
-      value: seed * 0.37 + offset * 1.37 + (river ? 4 : still ? 2 : kind === 'noosa' ? 7 : 0),
+      value:
+        (kind === 'glacier' ? 2.75 : isHighland(kind) ? 1.49 : 0) +
+        seed * 0.37 +
+        offset * 1.37 +
+        (river ? 4 : still ? 2 : kind === 'noosa' ? 7 : 0),
     },
     glow: {
       value: new THREE.Color(blue ? 0xadcaff : day ? 0xfffaeb : 0xffac54),
     },
   };
   const storm = kind === 'swell';
-  const ocean = kind === 'ocean' || storm;
+  const spectrum = kind === 'aerial' ? oceanSpectrum(seed, relief) : undefined;
+  const ocean = kind === 'ocean' || storm || !!spectrum;
   const zenith = {
     value: new THREE.Color(blue ? 0x151739 : day ? (storm ? 0x294662 : 0x1752aa) : 0x386fac),
   };
@@ -333,13 +341,17 @@ export function atmosphere(
   const plane = new THREE.PlaneGeometry(
     600,
     600,
-    storm ? 274 : ocean ? 164 : 1,
-    storm ? 274 : ocean ? 164 : 1
+    spectrum ? 256 : storm ? 274 : ocean ? 164 : 1,
+    spectrum ? 256 : storm ? 274 : ocean ? 164 : 1
   );
   if (ocean) {
     const pos = plane.getAttribute('position');
     const warp = (v: number) =>
-      storm ? v * (0.044 + 0.956 * (v / 300) ** 4) : v * (0.095 + 0.905 * (v / 300) ** 2);
+      spectrum
+        ? v * (0.145 + 5.855 * (v / 300) ** 6)
+        : storm
+          ? v * (0.044 + 0.956 * (v / 300) ** 4)
+          : v * (0.095 + 0.905 * (v / 300) ** 2);
     for (let i = 0; i < pos.count; i++) pos.setXYZ(i, warp(pos.getX(i)), warp(pos.getY(i)), 0);
   }
   const water = new THREE.Mesh(
@@ -348,6 +360,7 @@ export function atmosphere(
       uniforms: {
         ...shared,
         zenith,
+        ...spectrum?.uniforms,
         amplitude: { value: storm ? 0.45 + 0.53 * relief : 0.24 },
         mirror: { value: mirror },
         reflected: { value: reflection.texture },
@@ -403,16 +416,16 @@ export function atmosphere(
           ),
         },
       },
-      vertexShader: ocean ? seaVertex : vertex,
+      vertexShader: spectrum ? oceanVertex : ocean ? seaVertex : vertex,
       defines: {
         ...(storm ? { STORM: 1 } : ocean ? { SWELL: 1 } : {}),
         ...(natural ? { NATURAL: 1 } : {}),
         ...(kind === 'sunshine' ? { SUNSHINE: 1 } : {}),
         ...(kind === 'city' && !blue ? { BRISBANE: 1 } : {}),
       },
-      fragmentShader: waterShader,
+      fragmentShader: spectrum ? field + oceanFragment : waterShader,
     })
   );
   water.rotation.x = -Math.PI / 2;
-  return { sun, sky, water, horizon, phase: shared.phase, mirror, reflection };
+  return { spectrum, sun, sky, water, horizon, phase: shared.phase, mirror, reflection };
 }
