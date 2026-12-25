@@ -1494,7 +1494,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // static t()), the voice list escapes id/name/lang, the preview sink writes
   // audioTransportHtml() (labels escaped internally), and the saved line's one
   // interpolation is the freshly minted asset id, encodeURIComponent + escape()d.
-  'views/script-studio.ts': 5,
+  'views/script-studio.ts': 4,
   // Design System Setup (plan 97). 7, unchanged by the M2 fix pass - 
   // reviewed 2026-08-09: the two view scaffolds and the editor-error line (t()
   // literals, escape()d error text), the result sink `importResult.innerHTML`
