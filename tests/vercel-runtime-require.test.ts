@@ -6,13 +6,12 @@
  * Under those flags a CommonJS module cannot require() an ES module: it throws
  * ERR_REQUIRE_ESM. A developer's Node has require(esm) on by default, so a
  * dependency that pulls an ESM-only package into a CommonJS require chain loads
- * everywhere except production. jsdom 27 did exactly that (cssstyle 5's colour
- * parser requires the ESM-only @csstools/css-calc 3, and from 27.4 jsdom's own
- * html-encoding-sniffer 6 requires the ESM-only @exodus/bytes); after the jsdom 30
- * bump every render on lolly.tools answered 500. jsdom is pinned to 26.1.0 and
- * .github/dependabot.yml ignores newer releases for that reason.
+ * everywhere except production. jsdom 27 did exactly that: after the jsdom 30 bump
+ * every render on lolly.tools answered 500. jsdom therefore goes into the MCP function
+ * as one bundled file, `api/mcp/_jsdom.js` (scripts/lib/jsdom-fn-bundle.ts), and this
+ * test loads that file rather than the package.
  *
- * The functions bundle with `packages: 'external'` and load jsdom lazily, so the
+ * The functions bundle every other package as `packages: 'external'`, some of them lazily, so the
  * committed bundles import cleanly and the failure only surfaces on the first
  * render. This test therefore imports each runtime dependency of the functions
  * (services/mcp and packages/node-shell) under the same flags, in a child process,
@@ -46,9 +45,10 @@ function runtimeDependencies(): string[] {
 test('every function runtime dependency loads under the Vercel Node flags', () => {
   const deps = runtimeDependencies();
   assert.ok(deps.includes('jsdom'), 'jsdom is the dependency this guard exists for; the manifests moved?');
+  const packages = deps.filter(name => name !== 'jsdom');
   const script = `
     const failed = [];
-    for (const name of ${JSON.stringify(deps)}) {
+    for (const name of ${JSON.stringify(packages)}) {
       try { await import(name); }
       catch (e) { failed.push(name + ': ' + (e && e.code ? e.code + ' ' : '') + String(e && e.message || e).split('\\n')[0]); }
     }
@@ -60,22 +60,18 @@ test('every function runtime dependency loads under the Vercel Node flags', () =
   assert.equal(res.status, 0, `a function dependency cannot load on Vercel's runtime:\n${res.stderr.trim()}`);
 });
 
-// jsdom 26 needs a synchronous CommonJS parser on Vercel. The pnpm patch adds
-// only that export. Rebuild from the installed ESM sources and compare every
-// byte, including the two licences, so the bundled copy cannot silently drift.
-test('the CommonJS parser shipped for jsdom is built from the lockfile sources', async () => {
-  const { build } = await import('esbuild');
-  const { createRequire } = await import('node:module');
-  const fromJsdom = createRequire(createRequire(import.meta.url).resolve('jsdom'));
-  const cjs = fromJsdom.resolve('parse5');
-  const parser = resolve(cjs, '../..');
-  const entities = resolve(createRequire(cjs).resolve('entities'), '../..');
-  const licences = [parser, entities].map(dir => readFileSync(resolve(dir, 'LICENSE'), 'utf8').trim());
-  const header = '/* Generated CommonJS entry for jsdom. See tests/vercel-runtime-require.test.ts.\n'
-    + licences.join('\n\n') + '\n*/';
-  const built = await build({
-    entryPoints: [resolve(parser, 'dist/index.js')], platform: 'node', target: 'node22',
-    bundle: true, format: 'cjs', banner: { js: header }, minify: true, lineLimit: 140, write: false,
-  });
-  assert.ok(readFileSync(cjs).equals(built.outputFiles[0]!.contents), 'rebuild the parse5 CommonJS patch from the pinned ESM source');
+test('the function carries a jsdom that loads and parses under the Vercel Node flags', () => {
+  const fn = readFileSync(resolve(ROOT, 'api/mcp/[...path].js'), 'utf8');
+  assert.match(fn, /["']\.\/_jsdom\.js["']/);
+  assert.doesNotMatch(fn, /(?:from\s*|import\(\s*|require\(\s*)["']jsdom["']/, 'the function must not import the jsdom package');
+  const script = `
+    const { JSDOM } = await import('./api/mcp/_jsdom.js');
+    const { window } = new JSDOM('<style>p{color:red}</style><p class="a">hi <b>x</b></p>');
+    const p = window.document.querySelector('p:has(b)');
+    const svg = new window.DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg"><g/></svg>', 'image/svg+xml');
+    console.log([p.textContent, window.getComputedStyle(p).color, svg.documentElement.localName].join('|'));
+  `;
+  const res = spawnSync(process.execPath, [...VERCEL_NODE_FLAGS, '--input-type=module', '-e', script], { cwd: ROOT, encoding: 'utf8', timeout: 120_000 });
+  assert.equal(res.status, 0, res.stderr.trim());
+  assert.equal(res.stdout.trim(), 'hi x|rgb(255, 0, 0)|svg');
 });

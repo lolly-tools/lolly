@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { chromiumUsernsProfile } from '../scripts/ci-chromium-userns.ts';
 
 const root = '/home/runner/work/lolly/lolly/.browsers';
-const binary = `${root}/chromium-1243/chrome-linux64/chrome`;
+const binary = `${root}/chromium-1260/chrome-linux64/chrome`;
 
 test('runner profile grants userns only to one literal installed Chromium executable', () => {
   const profile = chromiumUsernsProfile(binary, root);
@@ -22,9 +22,9 @@ test('runner profile refuses external, wildcard and malformed executable attachm
     `${root}/../chrome`,
     `${root}/chromium-*/chrome-linux64/chrome`,
     `${binary}\nprofile evil /**`,
-    `${root}/chromium-1243/chrome-linux64/other`,
+    `${root}/chromium-1260/chrome-linux64/other`,
     'relative/chrome',
-    `${root}/chromium-1243/chrome-linux64/chrome"`,
+    `${root}/chromium-1260/chrome-linux64/chrome"`,
   ])
     assert.throws(() => chromiumUsernsProfile(path, root));
 });

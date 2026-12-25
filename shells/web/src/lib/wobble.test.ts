@@ -110,7 +110,7 @@ test('grab anchors transform-origin at the grab point and arms a frame', () => {
   const w = attachWobble(h.el, { raf: h.raf, caf: h.caf, reduced: NEVER_REDUCED });
   // jsdom getBoundingClientRect is all-zeros, so origin === the client coords.
   w.grab(12, 7);
-  assert.equal(h.el.style.transformOrigin, '12.0px 7.0px');
+  assert.equal(h.el.style.transformOrigin, '12px 7px');
   assert.equal(h.el.style.willChange, 'transform');
   assert.equal(h.scheduled(), true);
 });

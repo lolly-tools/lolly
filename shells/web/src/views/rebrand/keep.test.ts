@@ -383,7 +383,7 @@ test('Original, Both and Wipe from the segment; the inset swaps the hero; the wi
   assert.ok(slider.closest('.rb-keep-cap'), 'the slider sits in the caption row under the hero');
   assert.equal(slider.getAttribute('aria-label'), 'Wipe between the original and the result');
   slider.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-  assert.equal(pane.style.clipPath, 'inset(0 0 0 51%)');
+  assert.equal(pane.style.clipPath, 'inset(0px 0px 0px 51%)');
   assert.equal(divider.style.left, '51%');
   slider.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
   assert.equal(divider.hidden, true, 'at an end the divider would be a stripe down one edge');
@@ -394,7 +394,7 @@ test('Original, Both and Wipe from the segment; the inset swaps the hero; the wi
   assert.equal(area.querySelector('[role="slider"]'), null);
   assert.equal(area.querySelector<HTMLElement>('.rb-keep-art--after')?.style.clipPath ?? '', '', 'the Result hero is never clipped');
   area.querySelector<HTMLElement>('[data-keep-view="wipe"]')?.click();
-  assert.equal(area.querySelector<HTMLElement>('.rb-keep-art--after')?.style.clipPath, 'inset(0 0 0 80%)', 'the wipe comes back where it was left');
+  assert.equal(area.querySelector<HTMLElement>('.rb-keep-art--after')?.style.clipPath, 'inset(0px 0px 0px 80%)', 'the wipe comes back where it was left');
 });
 
 test('holding the slide, or the backslash key, shows the Original on the hero without a redraw', (t) => {

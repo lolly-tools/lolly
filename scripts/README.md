@@ -126,7 +126,7 @@ These drive tools in a real browser and export through the app's own render path
 
 ## API function bundles
 
-`api/mcp/[...path].js` and `api/ca/[...path].js` are generated esbuild bundles. Never hand-edit them. CI's `api-bundles` job rebuilds both and fails on drift.
+`api/mcp/[...path].js`, `api/mcp/_jsdom.js` and `api/ca/[...path].js` are generated esbuild bundles. Never hand-edit them. CI's `api-bundles` job rebuilds both and fails on drift.
 
 | Script | npm alias | Purpose | Flags |
 |---|---|---|---|
