@@ -1663,7 +1663,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
       const signed = await credentialMusicFile(host, blob, format, state, trackName());
       await host.export.download(signed.blob, fileName(format));
       // Only what the reading of the written file found: the declaration, then the licence.
-      say(tRaw('File handed to your device’s save/download flow. Its Content Credentials record: {declaration} {licence}', { declaration: signed.declaration, licence: signed.licence }));
+      say(`${want === 'm4a' && format === 'wav' ? `${t('AAC encoding is unavailable in this browser, so a WAV was saved.')} ` : ''}${tRaw('File handed to your device’s save/download flow. Its Content Credentials record: {declaration} {licence}', { declaration: signed.declaration, licence: signed.licence })}`);
     });
     if (failed) say(failed);
     return !failed;
