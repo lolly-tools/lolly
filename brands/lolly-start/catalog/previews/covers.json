@@ -8,105 +8,6 @@
   "21786315d79ff602f5261cdd82f125e6": "dark"
  },
  "covers": {
-  "design": {
-   "version": "1.53.1",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/design.light.webp"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/design.dark.webp"
-   }
-  },
-  "darkroom": {
-   "version": "2.7.0",
-   "light": {
-    "templateId": "warm-portrait",
-    "file": "/catalog/previews/covers/darkroom.light.webp"
-   },
-   "dark": {
-    "templateId": "warm-portrait",
-    "file": "/catalog/previews/covers/darkroom.dark.webp"
-   }
-  },
-  "filter": {
-   "version": "1.8.0",
-   "light": {
-    "templateId": "colour-scanlines",
-    "file": "/catalog/previews/covers/filter.light.webp"
-   },
-   "dark": {
-    "templateId": "colour-scanlines",
-    "file": "/catalog/previews/covers/filter.dark.webp"
-   }
-  },
-  "chart": {
-   "version": "1.32.0",
-   "light": {
-    "templateId": "brand-bars",
-    "file": "/catalog/previews/covers/chart.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-bars-dark",
-    "file": "/catalog/previews/covers/chart.dark.svg"
-   }
-  },
-  "snippet": {
-   "version": "1.7.1",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/snippet.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/snippet.dark.svg"
-   }
-  },
-  "qr-code": {
-   "version": "2.12.1",
-   "light": {
-    "templateId": "website",
-    "file": "/catalog/previews/covers/qr-code.light.svg"
-   },
-   "dark": {
-    "templateId": "website-dark",
-    "file": "/catalog/previews/covers/qr-code.dark.svg"
-   }
-  },
-  "card-deck": {
-   "version": "1.0.0",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/card-deck.light.webp"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/card-deck.dark.webp"
-   }
-  },
-  "card": {
-   "version": "1.0.1",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/card.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/card.dark.svg"
-   }
-  },
-  "quote-card": {
-   "version": "1.2.0",
-   "light": {
-    "templateId": "speaker",
-    "file": "/catalog/previews/covers/quote-card.light.webp"
-   },
-   "dark": {
-    "templateId": "speaker",
-    "file": "/catalog/previews/covers/quote-card.dark.webp"
-   }
-  },
   "3d-studio": {
    "version": "0.14.0",
    "light": {
@@ -119,7 +20,7 @@
    }
   },
   "agenda": {
-   "version": "1.7.0",
+   "version": "1.8.0",
    "light": {
     "templateId": "keynote-spotlight",
     "file": "/catalog/previews/covers/agenda.light.svg"
@@ -127,225 +28,6 @@
    "dark": {
     "templateId": "keynote-spotlight",
     "file": "/catalog/previews/covers/agenda.dark.svg"
-   }
-  },
-  "work-avatar": {
-   "version": "1.2.4",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/work-avatar.light.webp"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/work-avatar.dark.webp"
-   }
-  },
-  "wayfinding-signage": {
-   "version": "1.7.0",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/wayfinding-signage.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/wayfinding-signage.dark.svg"
-   }
-  },
-  "logo-wall": {
-   "version": "1.12.0",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/logo-wall.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter-dark",
-    "file": "/catalog/previews/covers/logo-wall.dark.svg"
-   }
-  },
-  "diagram-builder": {
-   "version": "1.10.0",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/diagram-builder.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/diagram-builder.dark.svg"
-   }
-  },
-  "icon": {
-   "version": "1.1.4",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/icon.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/icon.dark.svg"
-   }
-  },
-  "gradient": {
-   "version": "1.5.0",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/gradient.light.webp"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/gradient.dark.webp"
-   }
-  },
-  "frame": {
-   "version": "1.2.0",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/frame.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/frame.dark.svg"
-   }
-  },
-  "growth": {
-   "version": "1.1.4",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/growth.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter-dark",
-    "file": "/catalog/previews/covers/growth.dark.svg"
-   }
-  },
-  "signature": {
-   "version": "1.0.2",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/signature.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter-dark",
-    "file": "/catalog/previews/covers/signature.dark.svg"
-   }
-  },
-  "stationery": {
-   "version": "1.2.0",
-   "light": {
-    "templateId": "card-card-back",
-    "file": "/catalog/previews/covers/stationery.light.svg"
-   },
-   "dark": {
-    "templateId": "card-card-back",
-    "file": "/catalog/previews/covers/stationery.dark.svg"
-   }
-  },
-  "print-sheet": {
-   "version": "2.1.0",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/print-sheet.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/print-sheet.dark.svg"
-   }
-  },
-  "certificate": {
-   "version": "1.2.2",
-   "light": {
-    "templateId": "award",
-    "file": "/catalog/previews/covers/certificate.light.svg"
-   },
-   "dark": {
-    "templateId": "award",
-    "file": "/catalog/previews/covers/certificate.dark.svg"
-   }
-  },
-  "captions": {
-   "version": "1.1.1",
-   "light": {
-    "templateId": "subtitles",
-    "file": "/catalog/previews/covers/captions.light.webp"
-   },
-   "dark": {
-    "templateId": "subtitles",
-    "file": "/catalog/previews/covers/captions.dark.webp"
-   }
-  },
-  "record": {
-   "version": "1.5.0",
-   "light": {
-    "templateId": "landscape-intro",
-    "file": "/catalog/previews/covers/record.light.webp"
-   },
-   "dark": {
-    "file": "/catalog/previews/covers/record.dark.webp"
-   }
-  },
-  "multi-page-pdf": {
-   "version": "1.3.0",
-   "light": {
-    "templateId": "annual-report",
-    "file": "/catalog/previews/covers/multi-page-pdf.light.webp"
-   },
-   "dark": {
-    "templateId": "annual-report",
-    "file": "/catalog/previews/covers/multi-page-pdf.dark.webp"
-   }
-  },
-  "lottie-digi-ad": {
-   "version": "1.0.4",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/lottie-digi-ad.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/lottie-digi-ad.dark.svg"
-   }
-  },
-  "doc-studio": {
-   "version": "1.5.0",
-   "light": {
-    "templateId": "field-report",
-    "file": "/catalog/previews/covers/doc-studio.light.svg"
-   },
-   "dark": {
-    "templateId": "field-report",
-    "file": "/catalog/previews/covers/doc-studio.dark.svg"
-   }
-  },
-  "booth-studio": {
-   "version": "0.5.0",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/booth-studio.light.webp"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/booth-studio.dark.webp"
-   }
-  },
-  "flythrough": {
-   "version": "0.2.7",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/flythrough.light.webp"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/flythrough.dark.webp"
-   }
-  },
-  "finish-preview": {
-   "version": "1.2.0",
-   "light": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/finish-preview.light.svg"
-   },
-   "dark": {
-    "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/finish-preview.dark.svg"
    }
   },
   "audiogram": {
@@ -359,6 +41,226 @@
     "file": "/catalog/previews/covers/audiogram.dark.webp"
    }
   },
+  "multi-page-pdf": {
+   "version": "1.4.0",
+   "light": {
+    "templateId": "annual-report",
+    "file": "/catalog/previews/covers/multi-page-pdf.light.webp"
+   },
+   "dark": {
+    "templateId": "annual-report",
+    "file": "/catalog/previews/covers/multi-page-pdf.dark.webp"
+   }
+  },
+  "booth-studio": {
+   "version": "0.5.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/booth-studio.light.webp"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/booth-studio.dark.webp"
+   }
+  },
+  "captions": {
+   "version": "1.1.1",
+   "light": {
+    "templateId": "subtitles",
+    "file": "/catalog/previews/covers/captions.light.webp"
+   },
+   "dark": {
+    "templateId": "subtitles",
+    "file": "/catalog/previews/covers/captions.dark.webp"
+   }
+  },
+  "card": {
+   "version": "1.1.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/card.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/card.dark.svg"
+   }
+  },
+  "card-deck": {
+   "version": "1.0.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/card-deck.light.webp"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/card-deck.dark.webp"
+   }
+  },
+  "certificate": {
+   "version": "1.3.0",
+   "light": {
+    "templateId": "award",
+    "file": "/catalog/previews/covers/certificate.light.svg"
+   },
+   "dark": {
+    "templateId": "award",
+    "file": "/catalog/previews/covers/certificate.dark.svg"
+   }
+  },
+  "chart": {
+   "version": "1.33.0",
+   "light": {
+    "templateId": "brand-bars",
+    "file": "/catalog/previews/covers/chart.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-bars-dark",
+    "file": "/catalog/previews/covers/chart.dark.svg"
+   }
+  },
+  "darkroom": {
+   "version": "2.7.0",
+   "light": {
+    "templateId": "warm-portrait",
+    "file": "/catalog/previews/covers/darkroom.light.webp"
+   },
+   "dark": {
+    "templateId": "warm-portrait",
+    "file": "/catalog/previews/covers/darkroom.dark.webp"
+   }
+  },
+  "design": {
+   "version": "1.53.1",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/design.light.webp"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/design.dark.webp"
+   }
+  },
+  "diagram-builder": {
+   "version": "1.11.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/diagram-builder.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/diagram-builder.dark.svg"
+   }
+  },
+  "doc-studio": {
+   "version": "1.6.0",
+   "light": {
+    "templateId": "field-report",
+    "file": "/catalog/previews/covers/doc-studio.light.svg"
+   },
+   "dark": {
+    "templateId": "field-report",
+    "file": "/catalog/previews/covers/doc-studio.dark.svg"
+   }
+  },
+  "filter": {
+   "version": "1.8.0",
+   "light": {
+    "templateId": "colour-scanlines",
+    "file": "/catalog/previews/covers/filter.light.webp"
+   },
+   "dark": {
+    "templateId": "colour-scanlines",
+    "file": "/catalog/previews/covers/filter.dark.webp"
+   }
+  },
+  "finish-preview": {
+   "version": "1.2.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/finish-preview.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/finish-preview.dark.svg"
+   }
+  },
+  "flythrough": {
+   "version": "0.2.7",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/flythrough.light.webp"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/flythrough.dark.webp"
+   }
+  },
+  "frame": {
+   "version": "1.2.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/frame.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/frame.dark.svg"
+   }
+  },
+  "gradient": {
+   "version": "1.5.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/gradient.light.webp"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/gradient.dark.webp"
+   }
+  },
+  "growth": {
+   "version": "1.1.4",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/growth.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter-dark",
+    "file": "/catalog/previews/covers/growth.dark.svg"
+   }
+  },
+  "icon": {
+   "version": "1.1.4",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/icon.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/icon.dark.svg"
+   }
+  },
+  "logo-wall": {
+   "version": "1.13.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/logo-wall.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter-dark",
+    "file": "/catalog/previews/covers/logo-wall.dark.svg"
+   }
+  },
+  "lottie-digi-ad": {
+   "version": "1.0.4",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/lottie-digi-ad.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/lottie-digi-ad.dark.svg"
+   }
+  },
   "deck-studio": {
    "version": "1.2.4",
    "light": {
@@ -370,15 +272,114 @@
     "file": "/catalog/previews/covers/deck-studio.dark.webp"
    }
   },
+  "print-sheet": {
+   "version": "2.2.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/print-sheet.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/print-sheet.dark.svg"
+   }
+  },
+  "qr-code": {
+   "version": "2.12.1",
+   "light": {
+    "templateId": "website",
+    "file": "/catalog/previews/covers/qr-code.light.svg"
+   },
+   "dark": {
+    "templateId": "website-dark",
+    "file": "/catalog/previews/covers/qr-code.dark.svg"
+   }
+  },
+  "quote-card": {
+   "version": "1.3.0",
+   "light": {
+    "templateId": "speaker",
+    "file": "/catalog/previews/covers/quote-card.light.webp"
+   },
+   "dark": {
+    "templateId": "speaker",
+    "file": "/catalog/previews/covers/quote-card.dark.webp"
+   }
+  },
+  "record": {
+   "version": "1.5.0",
+   "light": {
+    "templateId": "landscape-intro",
+    "file": "/catalog/previews/covers/record.light.webp"
+   },
+   "dark": {
+    "templateId": "landscape-intro",
+    "file": "/catalog/previews/covers/record.dark.webp"
+   }
+  },
+  "wayfinding-signage": {
+   "version": "1.8.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/wayfinding-signage.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/wayfinding-signage.dark.svg"
+   }
+  },
+  "signature": {
+   "version": "1.1.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/signature.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter-dark",
+    "file": "/catalog/previews/covers/signature.dark.svg"
+   }
+  },
+  "snippet": {
+   "version": "1.7.1",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/snippet.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/snippet.dark.svg"
+   }
+  },
+  "stationery": {
+   "version": "1.3.0",
+   "light": {
+    "templateId": "card-card-back",
+    "file": "/catalog/previews/covers/stationery.light.svg"
+   },
+   "dark": {
+    "templateId": "card-card-back",
+    "file": "/catalog/previews/covers/stationery.dark.svg"
+   }
+  },
   "street-map": {
-   "version": "0.5.5",
+   "version": "0.7.0",
    "light": {
     "templateId": "city-poster",
-    "file": "/catalog/previews/covers/street-map.light.webp"
+    "file": "/catalog/previews/covers/street-map.light.svg"
    },
    "dark": {
     "templateId": "city-poster",
-    "file": "/catalog/previews/covers/street-map.dark.webp"
+    "file": "/catalog/previews/covers/street-map.dark.svg"
+   }
+  },
+  "work-avatar": {
+   "version": "1.3.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/work-avatar.light.webp"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/work-avatar.dark.webp"
    }
   }
  }

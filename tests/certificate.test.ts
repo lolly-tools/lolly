@@ -295,7 +295,7 @@ test('the inputs read in the order a certificate is filled in', { skip: SKIP }, 
   assert.deepEqual(manifest.inputs.map((i: { id: string }) => i.id), [
     'certKind', 'firstname', 'lastname', 'awardtopic', 'awarddate', 'style', 'pageSize', 'motion',
     'presenter', 'presenterTitle',
-    'company', 'brandLogo', 'logoStyle', 'seal', 'serial',
+    'company', 'brandLogo', 'logoStyle', 'seal', 'sealStyle', 'serial',
     'accent', 'color', 'background',
     'language', 'heading',
   ]);
@@ -314,9 +314,9 @@ test('every example, template and preset seed hydrates with no error note', { sk
   const seeds: Array<[string, Record<string, unknown>]> = [];
 
   const manifest = await readJson('tool.json');
-  assert.ok(manifest.examples.length >= 4, 'the gallery shows every style');
+  assert.ok(manifest.examples.length >= 8, 'the gallery shows every style');
   assert.deepEqual([...new Set(manifest.examples.map((e: any) => e.values.style))].sort(),
-    ['celebration', 'classic', 'minimal', 'modern']);
+    ['brutal', 'celebration', 'classic', 'editorial', 'engraved', 'minimal', 'modern', 'sanctuary']);
   for (const ex of manifest.examples) seeds.push([`example "${ex.label}"`, ex.values]);
 
   const files = readdirSync(join(PKG, 'templates')).filter(f => f.endsWith('.json')).sort();

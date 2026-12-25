@@ -5,9 +5,9 @@ description: "Operate the Lolly Certificate tool (certificate) using its declare
 
 # Certificate
 
-Tool ID: `certificate`. Tool version: `1.2.2`. Engine range: `^1.293.0`.
+Tool ID: `certificate`. Tool version: `1.3.0`. Engine range: `^1.293.0`.
 
-Completion and award certificates: four styles, print and social sizes, and motion - one name at a time, or a roster from a CSV.
+Completion and award certificates: eight styles, print and social sizes, and motion - one name at a time, or a roster from a CSV.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 
@@ -33,6 +33,7 @@ Required host APIs: none. Device capabilities: none.
 | brandLogo | boolean |  |
 | logoStyle | select | lv |
 | seal | boolean | se |
+| sealStyle | select | ss |
 | serial | text |  |
 | accent | color |  |
 | color | color |  |

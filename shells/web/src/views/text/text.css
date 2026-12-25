@@ -46,9 +46,9 @@
 .text-editor-tools label { font-size: var(--ui-type-caption); }
 .text-editor-tools select { min-height: var(--ui-size-target); font-size: var(--ui-type-caption); }
 .text-wrap { display: flex; align-items: center; gap: var(--ui-space-control-block); }
-.text-workspace .code-editor { height: clamp(18rem,calc(100dvh - 27rem),38rem); min-height: 18rem; border: 0; border-radius: 0; }
+.text-workspace .code-editor { height: clamp(20rem,calc(100dvh - 21rem),44rem); min-height: 20rem; border: 0; border-radius: 0; }
 .text-workspace .code-editor:focus-within { outline-offset: -2px; }
-.text-workspace[data-empty="true"] .code-editor { height: 13rem; min-height: 13rem; }
+.text-workspace[data-empty="true"] .code-editor { height: clamp(16rem,calc(100dvh - 24rem),30rem); min-height: 16rem; }
 .text-empty-help { text-align: center; padding: 0 var(--ui-space-panel) var(--ui-space-panel); }
 .text-empty-help > .text-row, .text-samples { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--ui-space-control-inline); }
 .text-empty-help > p { color: var(--ui-color-text-muted); }

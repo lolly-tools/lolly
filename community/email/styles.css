@@ -169,3 +169,242 @@
   background: var(--qe-bg, #f3f4f6);
   color: var(--qe-ink, #111827);
 }
+
+/* Visual style presets for mock-up windows. Classic leaves the rules above untouched. */
+
+/* Sanctuary: airy calm luxury newsletter rhythm. */
+.qe-page[data-style="sanctuary"] .qe-sheet {
+  padding: calc(7cqmin * var(--content-space)) calc(8cqmin * var(--content-space));
+  gap: calc(3.8cqmin * var(--content-space));
+  line-height: 1.62;
+}
+.qe-page[data-style="sanctuary"] .qe-avatar {
+  background: var(--qe-tint, color-mix(in srgb, var(--qe-accent) 16%, transparent));
+  color: var(--content-accent-text, var(--qe-ink));
+  border: 0.2cqmin solid var(--qe-edge, color-mix(in srgb, currentColor 20%, transparent));
+  font-weight: 600;
+}
+.qe-page[data-style="sanctuary"] .qe-subject {
+  font-family: var(--font-serif, var(--font-display, Georgia, "Times New Roman", serif));
+  font-weight: 400;
+  font-size: calc(5.2cqmin * var(--content-fit, 1));
+  letter-spacing: 0.005em;
+  line-height: 1.18;
+  padding-bottom: 2.8cqmin;
+  border-bottom: 0.15cqmin solid var(--qe-edge, color-mix(in srgb, currentColor 18%, transparent));
+}
+.qe-page[data-style="sanctuary"] .qe-status {
+  border-color: var(--qe-edge, color-mix(in srgb, currentColor 24%, transparent));
+  font-weight: 600;
+}
+.qe-page[data-style="sanctuary"] .qe-file {
+  border-radius: 99cqmin;
+  padding: 0.9cqmin 2.2cqmin 0.9cqmin 1cqmin;
+  background: var(--qe-panel, color-mix(in srgb, currentColor 4%, transparent));
+  border-color: var(--qe-edge, color-mix(in srgb, currentColor 18%, transparent));
+}
+.qe-page[data-style="sanctuary"] .qe-ext {
+  border-radius: 99cqmin;
+}
+
+/* Editorial: crisp magazine rules and display serif voice. */
+.qe-page[data-style="editorial"] {
+  border-top: 0.9cqmin solid var(--qe-accent);
+}
+.qe-page[data-style="editorial"] .qe-sheet {
+  padding: calc(5.5cqmin * var(--content-space)) calc(6.5cqmin * var(--content-space));
+  gap: calc(3.2cqmin * var(--content-space));
+}
+.qe-page[data-style="editorial"] .qe-head {
+  padding-bottom: 2cqmin;
+  border-bottom: 0.18cqmin solid color-mix(in srgb, currentColor 24%, transparent);
+}
+.qe-page[data-style="editorial"] .qe-avatar {
+  border-radius: 0;
+  background: var(--qe-ink);
+  color: var(--qe-bg);
+}
+.qe-page[data-style="editorial"] .qe-subject {
+  font-family: var(--font-serif, var(--font-display, Georgia, "Times New Roman", serif));
+  font-size: calc(5.6cqmin * var(--content-fit, 1));
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  padding-bottom: 2.6cqmin;
+  border-bottom: 0.45cqmin solid currentColor;
+}
+.qe-page[data-style="editorial"] .qe-status {
+  border-radius: 0;
+  letter-spacing: 0.12em;
+}
+.qe-page[data-style="editorial"] .qe-file,
+.qe-page[data-style="editorial"] .qe-ext {
+  border-radius: 0;
+}
+.qe-page[data-style="editorial"] .qe-file {
+  border-color: color-mix(in srgb, currentColor 32%, transparent);
+}
+
+/* Swiss: architectural grid precision. */
+.qe-page[data-style="swiss"] {
+  border-left: 1.4cqmin solid var(--qe-accent);
+}
+.qe-page[data-style="swiss"] .qe-sheet {
+  padding: 0;
+  gap: 0;
+}
+.qe-page[data-style="swiss"] .qe-head {
+  padding: calc(3.8cqmin * var(--content-space)) calc(5.5cqmin * var(--content-space));
+  border-bottom: 0.25cqmin solid currentColor;
+}
+.qe-page[data-style="swiss"] .qe-avatar {
+  border-radius: 0;
+  background: var(--qe-accent);
+  color: var(--qe-on-accent);
+  font-weight: 800;
+}
+.qe-page[data-style="swiss"] .qe-subject {
+  padding: calc(4.2cqmin * var(--content-space)) calc(5.5cqmin * var(--content-space));
+  border-bottom: 0.25cqmin solid currentColor;
+  font-size: calc(5.4cqmin * var(--content-fit, 1));
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+}
+.qe-page[data-style="swiss"] .qe-body {
+  padding: calc(4.2cqmin * var(--content-space)) calc(5.5cqmin * var(--content-space));
+}
+.qe-page[data-style="swiss"] .qe-files {
+  padding: calc(2.8cqmin * var(--content-space)) calc(5.5cqmin * var(--content-space));
+  border-top: 0.2cqmin solid currentColor;
+}
+.qe-page[data-style="swiss"] .qe-status,
+.qe-page[data-style="swiss"] .qe-file,
+.qe-page[data-style="swiss"] .qe-ext {
+  border-radius: 0;
+}
+.qe-page[data-style="swiss"] .qe-status {
+  border-width: 0.22cqmin;
+  letter-spacing: 0.1em;
+}
+.qe-page[data-style="swiss"] .qe-file {
+  border-color: currentColor;
+}
+.qe-page[data-style="swiss"][data-layout="split"] .qe-body {
+  border-left: 0.25cqmin solid currentColor;
+}
+@container (min-aspect-ratio: 2 / 1) {
+  .qe-page[data-style="swiss"] .qe-sheet {
+    gap: 0;
+    padding: 0;
+  }
+  .qe-page[data-style="swiss"] .qe-body {
+    border-left: 0.25cqmin solid currentColor;
+  }
+  .qe-page[data-style="swiss"] .qe-subject {
+    border-bottom: 0;
+  }
+}
+
+/* Bold: high-contrast brand header band with auto-contrast ink. */
+.qe-page[data-style="bold"] .qe-sheet {
+  padding: 0;
+  gap: 0;
+}
+.qe-page[data-style="bold"] .qe-head {
+  padding: calc(4.6cqmin * var(--content-space)) calc(6cqmin * var(--content-space));
+  background: var(--qe-accent);
+  color: var(--qe-on-accent);
+}
+.qe-page[data-style="bold"] .qe-address,
+.qe-page[data-style="bold"] .qe-to,
+.qe-page[data-style="bold"] .qe-date {
+  opacity: 0.85;
+}
+.qe-page[data-style="bold"] .qe-avatar {
+  background: var(--qe-on-accent);
+  color: var(--qe-accent);
+}
+.qe-page[data-style="bold"] .qe-status {
+  border-color: var(--qe-on-accent);
+  color: var(--qe-on-accent);
+  opacity: 1;
+}
+.qe-page[data-style="bold"].is-sent .qe-status {
+  background: var(--qe-on-accent);
+  color: var(--qe-accent);
+  border-color: var(--qe-on-accent);
+}
+.qe-page[data-style="bold"] .qe-subject {
+  padding: calc(4.4cqmin * var(--content-space)) calc(6cqmin * var(--content-space)) calc(2.4cqmin * var(--content-space));
+  border-bottom: 0.35cqmin solid var(--qe-accent);
+  font-size: calc(5.2cqmin * var(--content-fit, 1));
+  font-weight: 800;
+}
+.qe-page[data-style="bold"] .qe-body {
+  padding: calc(3.6cqmin * var(--content-space)) calc(6cqmin * var(--content-space));
+}
+.qe-page[data-style="bold"] .qe-files {
+  padding: 0 calc(6cqmin * var(--content-space)) calc(4.8cqmin * var(--content-space));
+}
+.qe-page[data-style="bold"] .qe-file {
+  border-color: var(--qe-accent);
+  border-width: 0.25cqmin;
+}
+@container (min-aspect-ratio: 2 / 1) {
+  .qe-page[data-style="bold"] .qe-sheet {
+    gap: 0;
+    padding: 0;
+  }
+  .qe-page[data-style="bold"] .qe-subject {
+    border-bottom: 0;
+  }
+  .qe-page[data-style="bold"] .qe-body {
+    border-left: 0.35cqmin solid var(--qe-accent);
+  }
+}
+
+/* Minimal: pure typographic restraint. */
+.qe-page[data-style="minimal"] .qe-sheet {
+  padding: calc(7cqmin * var(--content-space)) calc(8cqmin * var(--content-space));
+  gap: calc(3.4cqmin * var(--content-space));
+}
+.qe-page[data-style="minimal"] .qe-avatar {
+  background: transparent;
+  color: var(--qe-ink);
+  border: 0.2cqmin solid color-mix(in srgb, currentColor 32%, transparent);
+  font-weight: 500;
+}
+.qe-page[data-style="minimal"] .qe-subject {
+  font-size: calc(4.2cqmin * var(--content-fit, 1));
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  border-bottom: 0.14cqmin solid color-mix(in srgb, currentColor 14%, transparent);
+  padding-bottom: 2.2cqmin;
+}
+.qe-page[data-style="minimal"] .qe-status {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.65;
+  letter-spacing: 0.1em;
+}
+.qe-page[data-style="minimal"].is-sent .qe-status {
+  background: transparent;
+  color: var(--content-accent-text, var(--qe-ink));
+  border: 0;
+}
+.qe-page[data-style="minimal"] .qe-file {
+  border: 0;
+  border-bottom: 0.16cqmin solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 0;
+  padding: 0.6cqmin 0.4cqmin;
+}
+.qe-page[data-style="minimal"] .qe-ext {
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  padding: 0;
+  font-weight: 600;
+}

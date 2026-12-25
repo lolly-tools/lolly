@@ -205,6 +205,18 @@
         "label": "Full ring"
       },
       {
+        "value": "double",
+        "label": "Double ring"
+      },
+      {
+        "value": "dashed",
+        "label": "Dashed ring"
+      },
+      {
+        "value": "pill",
+        "label": "Badge pill arc"
+      },
+      {
         "value": "none",
         "label": "No ring"
       }

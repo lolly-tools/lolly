@@ -430,6 +430,129 @@ Exit codes:
     which role or surface, and no invented value is ever used
 `;
 
+export const FILES_HELP = `lolly files: inspect and convert images, fonts, PDFs and spreadsheets locally.
+
+Usage:
+  lolly files schema [--json]
+  lolly files inspect <file> [--json]
+  lolly files convert <file> --to=<format> --output=<new-file> [options]
+
+Input:
+  A local image, font, PDF, CSV, TSV, JSON or XLSX file.
+
+Options:
+  --to=<format>         Target format (png, jpg, webp, avif, jxl, tiff, bmp, ico, pdf, woff, ttf, otf, csv, tsv, json, xlsx, pdf-clean, pdf-optimize)
+  --output=<path>       New output path (existing files are preserved)
+  --max-edge=<px>       Resize longest image edge
+  --quality=<1-100>     Encoder quality for lossy image formats
+  --target-bytes=<n>    Aim for a maximum output byte size
+  --background=<hex>    Matte colour when flattening transparency
+  --sheet=<name|index>  Select one worksheet (XLSX)
+  --all-sheets          Export every worksheet into a ZIP with manifest.json
+  --cells=<values|formulas> Read cached values or formula text
+  --delimiter=<char>    CSV/TSV column delimiter
+  --encoding=<name>     CSV/TSV text encoding
+  --header=<auto|data|none> First-row heading mode
+  --json                Emit structured JSON output
+
+Exit codes:
+  0  operation succeeded
+  1  conversion or read failed
+  2  usage error or unsupported option
+`;
+
+export const UNPACK_HELP = `lolly unpack: extract text, vector marks, images, fonts and colours from a design file.
+
+Usage:
+  lolly unpack <file.pdf|file.ai|file.svg> --out-dir=<dir> [--pages=<range>] [--max-marks=<n>] [--force] [--json]
+
+Input:
+  A local PDF, PDF-compatible Illustrator (.ai) or SVG file.
+
+Options:
+  --out-dir=<dir>   Directory to write extracted assets and report.json
+  --pages=<range>   Page range to inspect (e.g. 1-4,7)
+  --max-marks=<n>   Maximum vector marks to extract per run (default 40)
+  --force           Allow writing into a non-empty output directory
+  --json            Emit the structured JSON report to stdout
+
+Exit codes:
+  0  file unpacked
+  1  file could not be read or unpacked
+  2  usage error
+`;
+
+export const VALIDATE_HELP = `lolly validate: verify Content Credentials, embedded metadata, provenance and AI signals.
+
+Usage:
+  lolly validate <file...> [--deep] [--metadata] [--rebuild=<session.lolly>] [--require=credential|none] [--trust-anchor=<pem>] [--no-default-anchors] [--json]
+
+Input:
+  One or more local files (images, PDFs, audio, video, text or documents).
+
+Options:
+  --deep                Run passive pixel watermark/seal checks
+  --metadata            Include detailed embedded metadata fields
+  --rebuild=<session>   Compare against a saved .lolly session
+  --require=<mode>      Fail unless requirement is met (credential or none)
+  --trust-anchor=<pem>  Add a PEM trust anchor certificate
+  --no-default-anchors  Ignore bundled trust anchors
+  --json                Emit structured JSON report
+
+Exit codes:
+  0  verification completed and passed requirements
+  1  verification or requirement failed
+  2  usage error
+`;
+
+export const MUSIC_HELP = `lolly music: compose or inspect branded Lolly Sings tracks locally.
+
+Usage:
+  lolly music list [--json]
+  lolly music <genre|link> [--seed=<n>|--shuffle] [--bars=<n>] [--bpm=<n>] [--transpose=<n>] [--format=wav|m4a] [--out=<file>] [--link] [--json]
+
+Input:
+  A genre name from \`lolly music list\` or a shareable Lolly music link.
+
+Options:
+  --seed=<n>          Deterministic composition seed
+  --shuffle           Pick a random seed
+  --bars=<n>          Track length in bars
+  --bpm=<n>           Tempo override
+  --transpose=<n>     Semitone shift
+  --format=<wav|m4a>  Audio output format (rendering requires the web shell)
+  --out=<file>        Write rendered audio to this path
+  --link              Print the shareable link instead of rendering
+  --json              Emit structured JSON output
+
+Exit codes:
+  0  succeeded
+  1  composition or render failed
+  2  usage error
+  3  audio rendering unavailable (requires browser tier)
+`;
+
+export const SPEAK_HELP = `lolly speak: synthesize speech locally on device.
+
+Usage:
+  lolly speak "<text>" [--voice=<id>] [--speed=<n>] [--out=<clip.wav>] [--json]
+
+Input:
+  Inline text argument or text piped from standard input.
+
+Options:
+  --voice=<id>   Voice or blend id (e.g. af_heart or af_heart+bf_lily:0.3)
+  --speed=<n>    Playback rate multiplier (default 1)
+  --out=<file>   Output WAV file path
+  --json         Emit structured JSON metadata
+
+Exit codes:
+  0  audio generated
+  1  synthesis failed
+  2  usage error
+  3  speech runtime or model unavailable
+`;
+
 /**
  * The verb help for an argv that asks for help, or null for the global usage. `run`
  * has its own help only on a saved session file (`lolly run deck.lolly --help`).
@@ -447,6 +570,11 @@ export function verbHelp(args: readonly string[]): string | null {
   if (verb === 'package') return PACKAGE_HELP;
   if (verb === 'tool') return TOOL_HELP;
   if (verb === 'measure') return MEASURE_HELP;
+  if (verb === 'files') return FILES_HELP;
+  if (verb === 'unpack') return UNPACK_HELP;
+  if (verb === 'validate') return VALIDATE_HELP;
+  if (verb === 'music') return MUSIC_HELP;
+  if (verb === 'speak') return SPEAK_HELP;
   if (verb === 'run' && /\.lolly$/i.test(positionals[1] ?? '')) return SESSION_RUN_HELP;
   return null;
 }

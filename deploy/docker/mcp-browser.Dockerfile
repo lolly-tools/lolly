@@ -17,7 +17,6 @@ ENV NODE_ENV=production
 
 # Keep model weights and web/docs outputs out of the build context snapshot.
 # Runtime workspace manifests are still present for the frozen-lockfile install.
-COPY patches ./patches
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml profiles.json ./
 COPY engine ./engine
 COPY schemas ./schemas

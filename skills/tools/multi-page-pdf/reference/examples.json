@@ -1,0 +1,171 @@
+[
+  {
+    "label": "Sanctuary monograph with generous margins and hairline rules",
+    "values": {
+      "theme": "sanctuary",
+      "ground": "surface",
+      "density": "spacious",
+      "accent": "#6e6259",
+      "coverTitle": "Quiet Spaces 2026",
+      "coverSubtitle": "Notes on light, proportion and calm craft",
+      "coverText": "Annual monograph of the studio archive.\n\n**Edition I** - printed on uncoated cotton stock.",
+      "headingWeight": 400,
+      "bodyWeight": 400,
+      "content": [
+        {
+          "kind": "text",
+          "heading": "On restraint",
+          "body": "Generous margins give dense ideas room to settle. When every element carries space around it, readers move through the page without strain.\n\n- Uncluttered reading measure\n- Hairline structural rules\n- Quiet tonal contrast",
+          "width": "wide",
+          "size": "auto",
+          "break": "auto"
+        },
+        {
+          "kind": "text",
+          "heading": "Proportion",
+          "body": "Typography anchors the spread before decoration enters. A balanced two-column cadence keeps notes beside long-form essays.",
+          "width": "column",
+          "size": "auto",
+          "break": "auto"
+        },
+        {
+          "kind": "text",
+          "heading": "Materials",
+          "body": "Warm paper tints reduce glare in print and on screen. Ink contrast stays calm yet unmistakable across headings and captions.",
+          "width": "column",
+          "size": "auto",
+          "break": "auto"
+        }
+      ],
+      "backHeading": "Colophon",
+      "backText": "Typeset for digital and print distribution. Archive copies available on request.",
+      "backCompany": "Atelier North"
+    }
+  },
+  {
+    "label": "Editorial magazine spread with kicker hierarchy and pulled rules",
+    "values": {
+      "theme": "editorial",
+      "ground": "surface",
+      "accent": "#9e2a2b",
+      "coverTitle": "Field Notes: Issue 14",
+      "coverSubtitle": "Dispatches from design systems and print",
+      "coverText": "Quarterly essays, case studies and visual research.\n\n**Autumn 2026** - open publication edition.",
+      "headingWeight": 700,
+      "bodyWeight": 400,
+      "content": [
+        {
+          "kind": "text",
+          "heading": "The state of structured publishing",
+          "body": "Modern teams need publications that move smoothly from Markdown draft to press-ready PDF without rebuilding layouts by hand.\n\nA clear editorial hierarchy carries readers from **kicker** to **headline** to **body** in one glance.",
+          "width": "wide",
+          "size": "auto",
+          "break": "auto"
+        },
+        {
+          "kind": "text",
+          "heading": "Grid discipline",
+          "body": "Columns lock essays and callouts onto one shared baseline rhythm, keeping every spread coherent even as copy grows.",
+          "width": "column",
+          "size": "auto",
+          "break": "auto"
+        },
+        {
+          "kind": "text",
+          "heading": "Key takeaways",
+          "body": "1. Lead with one unmistakable focal point\n2. Pair bold rules with calm negative space\n3. Verify legibility in every lighting condition",
+          "width": "column",
+          "size": "auto",
+          "break": "auto"
+        }
+      ],
+      "backHeading": "Reader desk",
+      "backText": "Send correspondence, essay pitches and errata to the editorial office.",
+      "backCompany": "Meridian Press"
+    }
+  },
+  {
+    "label": "Swiss Grid report with architectural column precision",
+    "values": {
+      "theme": "swiss",
+      "ground": "surface",
+      "accent": "#1d3557",
+      "coverTitle": "Grid & Signal",
+      "coverSubtitle": "Systems Architecture Annual Report 2026",
+      "coverText": "Document 04 · Public edition\n\nPrepared by the Systems Practice Group.",
+      "headingWeight": 700,
+      "bodyWeight": 400,
+      "content": [
+        {
+          "kind": "text",
+          "heading": "Executive summary",
+          "body": "Across four quarters the organisation standardised **24 templates**, cut export drift to zero and unified typography across print and web.\n\n| Metric | 2025 | 2026 |\n| --- | ---: | ---: |\n| Shared templates | 9 | 24 |\n| Export formats | 2 | 5 |\n| Review cycles | 4.2 | 1.6 |",
+          "width": "wide",
+          "size": "auto",
+          "break": "auto"
+        },
+        {
+          "kind": "text",
+          "heading": "Structure",
+          "body": "Every block aligns flush to the grid edge with square corners and crisp rectilinear bands. Decoration never competes with data.",
+          "width": "column",
+          "size": "auto",
+          "break": "auto"
+        },
+        {
+          "kind": "text",
+          "heading": "Distribution",
+          "body": "Single-source pagination guarantees identical page counts from headless CLI renders through interactive browser previews.",
+          "width": "column",
+          "size": "auto",
+          "break": "auto"
+        }
+      ],
+      "backHeading": "Contact",
+      "backText": "Full data appendices and vector source files are available upon request.",
+      "backCompany": "Halden Systems"
+    }
+  },
+  {
+    "label": "Technical handbook with monospace labels and drafting borders",
+    "values": {
+      "theme": "technical",
+      "ground": "surface",
+      "accent": "#0f4c5c",
+      "coverTitle": "Systems Spec v4.2",
+      "coverSubtitle": "Reference handbook and verification criteria",
+      "coverText": "DOC-ID: SPEC-2026-042\n\n**Status:** Active baseline · Portrait A4",
+      "headingWeight": 600,
+      "bodyWeight": 400,
+      "content": [
+        {
+          "kind": "text",
+          "heading": "Scope & tolerances",
+          "body": "All generated booklets must emit fixed-size portrait page boxes with deterministic pagination and contrast-verified ink pairings.\n\n- Minimum body ink contrast: **4.5:1**\n- Grid rows per page: **12**\n- Export fidelity: vector PDF, SVG, PPTX, Markdown",
+          "width": "wide",
+          "size": "auto",
+          "break": "auto"
+        },
+        {
+          "kind": "text",
+          "heading": "Layout parameters",
+          "body": "Block spans compute from line estimates or explicit Height presets (`short`, `medium`, `tall`, `full`).",
+          "width": "column",
+          "size": "auto",
+          "break": "auto"
+        },
+        {
+          "kind": "text",
+          "heading": "Verification checklist",
+          "body": "1. Validate manifest against tool schema\n2. Confirm clean worker isolation analysis\n3. Inspect exported PDF page boundaries",
+          "width": "column",
+          "size": "auto",
+          "break": "auto"
+        }
+      ],
+      "backHeading": "Document control",
+      "backText": "Direct specification enquiries and revision proposals to Engineering Standards.",
+      "backCompany": "Northline Engineering"
+    }
+  }
+]

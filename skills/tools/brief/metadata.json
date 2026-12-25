@@ -1,21 +1,26 @@
 {
   "version": 1,
   "toolId": "brief",
-  "toolVersion": "1.2.0",
-  "toolVersionRange": "1.2.0",
+  "toolVersion": "1.3.0",
+  "toolVersionRange": "1.3.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "reference/examples.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "7f973c4d5d075c744874219183a151ad0933ca7c8794c4ae50d907ea5629359d",
-      "bytes": 1757
+      "sha256": "07030678e6bb7b241ceccf93c2d10af55b494750be237c4414e8c98a0d669cbb",
+      "bytes": 1917
     },
     "reference/inputs.json": {
-      "sha256": "e48a86b3be0a9572bfeb9557eaa27a325852508236903456720af1c7063a59b3",
-      "bytes": 4536
+      "sha256": "ff9ceb89b0d0c7cc3a43d9058090699b91d5cfddbf3469c63571ffc74e721b4e",
+      "bytes": 5571
+    },
+    "reference/examples.json": {
+      "sha256": "81ebcce097d2d031ba47eda00e5115f3fbf640e5aa6d4ef5eab8c7b248c43f32",
+      "bytes": 4516
     }
   }
 }

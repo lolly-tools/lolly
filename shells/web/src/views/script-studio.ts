@@ -54,6 +54,7 @@ import { backHomeHtml, mountBackPill } from '../components/back-pill.ts';
 import { mountHomeFab } from '../components/home-fab.ts';
 import { mountThemeFab } from '../components/theme-toggle.ts';
 import { mountProfileFab } from '../components/profile-menu.ts';
+import { pillSliderHtml, showPillSlider } from '../components/pill-slider.ts';
 import { announce } from '../a11y.ts';
 import type { SpeechResult, SpeechVoiceInfo } from '@lolly-tools/core/host-v1';
 
@@ -251,12 +252,10 @@ export async function mountScriptStudio(viewEl: HTMLElement, host: ScriptAudioHo
             <select class="field-select" data-blend disabled><option value="">${t('No second voice')}</option></select>
           </label>
           <div class="scriptst-mix" data-mix hidden>
-            <label class="scriptst-field">
+            <div class="scriptst-field">
               <span data-mix-label></span>
-              <input type="range" class="scriptst-slider" data-mix-weight
-                min="${BLEND_MIN_PCT}" max="${BLEND_MAX_PCT}" step="5" value="${BLEND_DEFAULT_PCT}"
-                aria-label="${escape(t('How much of the second voice'))}">
-            </label>
+              ${pillSliderHtml({ label: t('Second voice'), min: BLEND_MIN_PCT, max: BLEND_MAX_PCT, step: 5, value: BLEND_DEFAULT_PCT, format: (v) => `${Math.round(v)}%`, attrs: 'data-mix-weight' })}
+            </div>
             <p class="scriptst-accent" data-accent hidden></p>
           </div>
           <button type="button" class="btn scriptst-audition" data-audition disabled>
@@ -434,9 +433,9 @@ export async function mountScriptStudio(viewEl: HTMLElement, host: ScriptAudioHo
     });
     // The slider's own aria-label names the control, so it wins over the
     // wrapping label's text and a screen reader would otherwise announce a
-    // bare "55" - 55 of what, against which lead voice, never said. The mix
-    // both shares, as sighted users read it, goes in as the value text.
+    // bare "55". The mix ratio goes in as the value text.
     mixRange.setAttribute('aria-valuetext', mixLabelEl.textContent);
+    showPillSlider(mixRange, (v) => `${Math.round(v)}%`);
     const accent = crossAccentOf(voiceSetting());
     accentEl.hidden = !accent;
     accentEl.textContent = accent === 'b'
@@ -471,21 +470,34 @@ export async function mountScriptStudio(viewEl: HTMLElement, host: ScriptAudioHo
   const voicesReady = speech.voices().then((voices) => {
     if (!viewEl.isConnected) return;
     voiceList = voices;
-    voiceSel.innerHTML = voices.map(v =>
-      `<option value="${escape(v.id)}">${escape(v.name)} (${escape(v.lang)})</option>`).join('');
-    // The blend select is built as DOM rather than markup: it needs an extra
-    // first option, and a second raw-HTML sink here would be a second place to
-    // get escaping right for no gain.
-    const option = (value: string, label: string): HTMLOptionElement => {
+    const byLang = new Map<string, SpeechVoiceInfo[]>();
+    for (const v of voices) {
+      const list = byLang.get(v.lang) ?? [];
+      list.push(v);
+      byLang.set(v.lang, list);
+    }
+    const buildOption = (value: string, label: string): HTMLOptionElement => {
       const el = document.createElement('option');
       el.value = value;
       el.textContent = label;
       return el;
     };
-    blendSel.replaceChildren(
-      option('', t('No second voice')),
-      ...voices.map(v => option(v.id, tRaw('{name} ({lang})', { name: v.name, lang: v.lang }))),
-    );
+    const fillGrouped = (sel: HTMLSelectElement, lead?: HTMLOptionElement): void => {
+      const nodes: Array<HTMLOptionElement | HTMLOptGroupElement> = lead ? [lead] : [];
+      for (const [lang, list] of byLang) {
+        if (byLang.size <= 1) {
+          for (const v of list) nodes.push(buildOption(v.id, v.name));
+        } else {
+          const group = document.createElement('optgroup');
+          group.label = lang;
+          for (const v of list) group.append(buildOption(v.id, v.name));
+          nodes.push(group);
+        }
+      }
+      sel.replaceChildren(...nodes);
+    };
+    fillGrouped(voiceSel);
+    fillGrouped(blendSel, buildOption('', t('No second voice')));
     voiceSel.disabled = voices.length === 0;
     blendSel.disabled = voices.length === 0;
     auditionBtn.disabled = voices.length === 0;
@@ -653,7 +665,8 @@ export async function mountScriptStudio(viewEl: HTMLElement, host: ScriptAudioHo
   const prefillFrom = async (assetId: string): Promise<void> => {
     const ref = await host.assets.get(assetId);
     const recipe = ref ? ttsRecipeFromMeta(ref.meta as Record<string, unknown> | undefined) : null;
-    if (!recipe || !viewEl.isConnected) return;
+    if (!viewEl.isConnected) return;
+    if (!recipe) { showStatus(t('That asset could not be opened as a script clip.'), true); return; }
     await voicesReady;
     if (!viewEl.isConnected) return;
     // The words the voice actually read, which is the marks-bearing script
@@ -701,6 +714,7 @@ export async function mountScriptStudio(viewEl: HTMLElement, host: ScriptAudioHo
   if (assetParam) {
     void prefillFrom(assetParam).catch((e) => {
       host.log('error', 'Script audio prefill failed', { id: assetParam, error: String(e) });
+      if (viewEl.isConnected) showStatus(t('That asset could not be opened as a script clip.'), true);
     });
   }
 

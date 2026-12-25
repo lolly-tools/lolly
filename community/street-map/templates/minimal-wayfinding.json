@@ -4,7 +4,7 @@
   "category": "Wayfinding",
   "description": "A clean high-contrast street grid for signage and directions.",
   "values": {
-    "city": "berlin",
+    "city": "Berlin",
     "theme": "light",
     "roadColor": "{color.semantic.secondary}",
     "waterColor": "{color.semantic.primary}",
@@ -20,7 +20,7 @@
       "name": "Berlin",
       "description": "Wide avenues that read at a glance.",
       "values": {
-        "city": "berlin"
+        "city": "Berlin"
       },
       "kind": "retired"
     },
@@ -29,7 +29,7 @@
       "name": "Zurich",
       "description": "A compact centre split by the river.",
       "values": {
-        "city": "zurich"
+        "city": "Zurich"
       },
       "kind": "retired"
     },
@@ -38,7 +38,7 @@
       "name": "Copenhagen",
       "description": "Harbour streets in crisp black and white.",
       "values": {
-        "city": "copenhagen"
+        "city": "Copenhagen"
       },
       "kind": "retired"
     }

@@ -2,47 +2,45 @@
 /**
  * Signature hooks.
  *
- * The tool holds ONE piece of data: `strokes`, a string of SVG move-commands,
- * one per stroke, written by the pad in the template. Everything here turns
- * that string into the paths the template draws:
+ * The tool holds one piece of drawing data: `strokes`, a string of SVG move
+ * commands written by the pad in the template (or a pasted curve path).
+ * Everything here turns those inputs into the paths and optional endorsement
+ * metadata the template draws:
  *
- *  - parse: tolerant on purpose. The value can arrive from the pad, a share
- *    link, a paste or the CLI, so both the pad's compact form
- *    ("M120,300L124,290") and hand-pasted spaced path data ("M 120 300 L 124
- *    290") read the same, and anything unreadable is COUNTED into `warning`
- *    rather than dropped in silence.
+ *  - parse: tolerant on purpose. Both compact pad form ("M120,300L124,290") and
+ *    spaced path data ("M 120 300 L 124 290") read identically, and unreadable
+ *    segments are counted into `warning`.
  *  - smooth: 0 keeps the recorded polyline. Above 0 a local Chaikin pass
- *    rounds the corners a pointer records as hard turns. It is arithmetic on
- *    the stored points, so every shell draws the same signature.
+ *    rounds corners deterministically so every shell matches.
+ *  - penStyle: `monoline` keeps a uniform round-cap stroke (default, matching
+ *    earlier versions). `fountain` computes a tapered chisel-nib ribbon from
+ *    stroke direction. `brush` computes a pressure-swelled organic ribbon.
+ *    `fine` renders a crisp hairline stroke.
+ *  - inkTone: `custom` reads `color` (or leaves empty for currentColor).
+ *    `black`, `midnight` and `charcoal` pin archival tones; `brand` resolves
+ *    the active design system's `{color.semantic.primary}` token.
+ *  - presentation: `transparent` draws bare ink (default). `baseline` adds a
+ *    hairline signing rule. `endorsement` adds optional signer details below
+ *    the rule. `stamp` frames the endorsement inside an archival border.
  *
- *    host.geom.simplify was measured first and is deliberately NOT used: it
- *    fits cubics to CURVES, and a recorded stroke is all line segments, so on
- *    hand-drawn input it returns a path with about the same segment count (60
- *    in, 57 out), unchanged from tolerance 0.6 to 6, and LONGER as text
- *    because a cubic costs six numbers where a line costs two. The jitter
- *    survives. Corner cutting is what actually smooths handwriting, and
- *    keeping one route means the CLI, the web shell and an embedding host
- *    cannot disagree about what a signature looks like.
- *  - trim: the viewBox is tightened to the ink's bounding box plus a margin
- *    that covers the pen's own width, so the signature fills the frame.
- *
- * Nothing is drawn behind the strokes: the sheet is transparent, and the
- * export bar's "No BG" toggle keeps raster exports that way (beforeExport).
- *
- * The hook never throws - a failure ends up in `warning` as plain text.
+ * Nothing is painted behind the strokes unless the host disables transparentBg.
+ * The hook never throws - any failure ends up in `warning` as plain text.
  */
 
-// The drawing frame, and the coordinate space every stored point lives in.
-// It matches render.width / render.height, so a point is a pixel at 1x.
 var FRAME_W = 1200;
 var FRAME_H = 400;
 
-// Ceilings. A signature is a few dozen strokes; these exist so a pasted or
-// hand-built value cannot make the template unbounded. Both are reported.
 var MAX_STROKES = 400;
 var MAX_POINTS = 6000;
-// Past this a coordinate is not a slip of the pen, it is corrupt data.
 var COORD_LIMIT = 100000;
+
+var PEN_STYLES = { monoline: true, fountain: true, brush: true, fine: true };
+var PRESENTATIONS = { transparent: true, baseline: true, endorsement: true, stamp: true };
+var INK_PRESETS = {
+  black: '#111111',
+  midnight: '#1e3a5f',
+  charcoal: '#374151',
+};
 
 function num(v, fb) {
   var n = typeof v === 'number' ? v : parseFloat(v);
@@ -51,32 +49,45 @@ function num(v, fb) {
 
 function clamp(n, lo, hi) { return n < lo ? lo : (n > hi ? hi : n); }
 
-// One decimal is the pen's own resolution; more is bytes nobody can see.
 function r1(n) {
   var v = Math.round(n * 10) / 10;
   return v === 0 ? 0 : v;
 }
 
-// Colour values land raw inside an SVG attribute, so only a real hex form is
-// accepted - an unresolved {color.semantic.*} alias flattens to '' on a brand
-// with no tokens, and takes the neutral ink below.
+function str(v) {
+  return (v == null ? '' : String(v)).trim();
+}
+
 function hex(v, fb) {
-  var s = (v == null ? '' : String(v)).trim().toLowerCase();
+  var s = str(v).toLowerCase();
   var m3 = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(s);
   if (m3) return '#' + m3[1] + m3[1] + m3[2] + m3[2] + m3[3] + m3[3];
   var m6 = /^#?([0-9a-f]{6})$/.exec(s);
-  return m6 ? '#' + m6[1] : fb;
+  if (m6) return '#' + m6[1];
+  var m8 = /^#?([0-9a-f]{6})[0-9a-f]{2}$/.exec(s);
+  return m8 ? '#' + m8[1] : fb;
+}
+
+async function resolveInkColor(inkTone, rawColor) {
+  if (Object.prototype.hasOwnProperty.call(INK_PRESETS, inkTone)) {
+    return INK_PRESETS[inkTone];
+  }
+  if (inkTone === 'brand') {
+    var fallback = hex(rawColor, '#1f2937');
+    try {
+      if (typeof host !== 'undefined' && host && host.tokens && typeof host.tokens.resolve === 'function') {
+        var resolved = await host.tokens.resolve('{color.semantic.primary}');
+        var brandHex = hex(resolved, '');
+        if (brandHex) return brandHex;
+      }
+    } catch (_) { /* Fall back cleanly when no brand token resolves. */ }
+    return fallback;
+  }
+  return hex(rawColor, '');
 }
 
 // ── parse ────────────────────────────────────────────────────────────────────
 
-/**
- * "M10,20L12,22 M40,50" -> { strokes: [[[10,20],[12,22]], [[40,50]]], … }
- *
- * Split on the move command rather than on whitespace: the pad never writes a
- * space inside a stroke, but a person pasting path data from elsewhere does,
- * and splitting on spaces would turn one readable path into a pile of junk.
- */
 function parseStrokes(value) {
   var out = { strokes: [], skipped: 0, points: 0, truncated: '' };
   var raw = value == null ? '' : String(value);
@@ -86,10 +97,6 @@ function parseStrokes(value) {
   for (var i = 0; i < segs.length; i++) {
     var seg = segs[i];
     if (!seg || !seg.trim()) continue;
-    // A stroke is a move plus straight segments, which is all a pointer records.
-    // Anything else in there - a curve or arc command, a relative m/l, an
-    // exponent - has its numbers read as bare coordinate pairs and would put ink
-    // in the wrong place, so it is counted as unreadable instead of guessed at.
     if (!/^M/.test(seg.trim()) || /[^ML0-9.,\s+-]/.test(seg)) { out.skipped++; continue; }
 
     var nums = seg.match(/-?(?:\d+\.?\d*|\.\d+)/g) || [];
@@ -98,9 +105,6 @@ function parseStrokes(value) {
     for (var j = 0; j + 1 < nums.length; j += 2) {
       var x = parseFloat(nums[j]);
       var y = parseFloat(nums[j + 1]);
-      // A coordinate this far out is corrupt data, and the rest of the stroke
-      // cannot be trusted either - so the whole stroke is counted, not thinned
-      // down to the points that happened to look sane.
       if (!isFinite(x) || !isFinite(y) || Math.abs(x) > COORD_LIMIT || Math.abs(y) > COORD_LIMIT) {
         bad = true;
         break;
@@ -110,8 +114,6 @@ function parseStrokes(value) {
     if (bad || !pts.length) { out.skipped++; continue; }
 
     if (out.strokes.length >= MAX_STROKES) { out.truncated = 'strokes'; break; }
-    // Past the point budget the stroke is CLIPPED, not dropped: one pasted
-    // stroke over the budget would otherwise leave the whole sheet blank.
     if (out.points + pts.length > MAX_POINTS) {
       pts = pts.slice(0, MAX_POINTS - out.points);
       out.truncated = 'points';
@@ -124,7 +126,6 @@ function parseStrokes(value) {
   return out;
 }
 
-/** The canonical text form of parsed strokes - what the pad commits back. */
 function serialise(strokes) {
   var parts = [];
   for (var i = 0; i < strokes.length; i++) {
@@ -142,20 +143,12 @@ function serialise(strokes) {
 
 function polyD(pts) {
   if (!pts.length) return '';
-  // A one-point stroke is a dot: a zero-length subpath under a round cap.
   if (pts.length === 1) return 'M' + pts[0][0] + ',' + pts[0][1] + 'L' + pts[0][0] + ',' + pts[0][1];
   var d = 'M' + pts[0][0] + ',' + pts[0][1];
   for (var i = 1; i < pts.length; i++) d += 'L' + pts[i][0] + ',' + pts[i][1];
   return d;
 }
 
-/**
- * Chaikin corner cutting, endpoints pinned. Every new point is a fixed blend
- * of two old ones, so it is exactly reproducible and can only move the line
- * INWARD, never outside the hull the bounding box was measured from - which is
- * what lets the trim margin be a constant rather than a function of the
- * smoothing setting.
- */
 function chaikin(pts, iterations) {
   var cur = pts;
   for (var k = 0; k < iterations; k++) {
@@ -173,15 +166,127 @@ function chaikin(pts, iterations) {
   return cur;
 }
 
-/**
- * One stroke's rendered path data, plus which route drew it. Two points have
- * no corner to cut, so they come back as recorded whatever the slider says.
- */
-function smoothStroke(pts, smoothing) {
-  if (smoothing <= 0 || pts.length < 3) return { d: polyD(pts), mode: 'raw' };
-  // Above the halfway mark a second pass runs: one is a rounded corner, two is
-  // a flowing line. More than two only adds points nobody can see.
-  return { d: polyD(chaikin(pts, smoothing > 50 ? 2 : 1)), mode: 'smooth' };
+function smoothPoints(pts, smoothing) {
+  if (smoothing <= 0 || pts.length < 3) return { pts: pts, mode: 'raw' };
+  return { pts: chaikin(pts, smoothing > 50 ? 2 : 1), mode: 'smooth' };
+}
+
+// ── nib ribbon generator ─────────────────────────────────────────────────────
+
+// Builds a closed variable-width outline polygon along `pts`. Pure arithmetic
+// so every shell produces identical SVG geometry.
+function ribbonPath(pts, penWidth, style) {
+  if (!pts.length) return '';
+  if (pts.length === 1) {
+    var rad = r1(Math.max(0.5, penWidth * (style === 'brush' ? 0.65 : 0.45)));
+    var cx = pts[0][0];
+    var cy = pts[0][1];
+    return 'M' + r1(cx - rad) + ',' + cy
+      + 'A' + rad + ',' + rad + ' 0 1,0 ' + r1(cx + rad) + ',' + cy
+      + 'A' + rad + ',' + rad + ' 0 1,0 ' + r1(cx - rad) + ',' + cy + 'Z';
+  }
+
+  var n = pts.length;
+  var cum = [0];
+  var totalLen = 0;
+  for (var i = 1; i < n; i++) {
+    var ddx = pts[i][0] - pts[i - 1][0];
+    var ddy = pts[i][1] - pts[i - 1][1];
+    totalLen += Math.sqrt(ddx * ddx + ddy * ddy);
+    cum.push(totalLen);
+  }
+  if (totalLen < 0.01) return '';
+
+  // Chisel angle (about 38 deg) gives crisp thick downstrokes and fine upstrokes.
+  var nibCos = Math.cos(0.66);
+  var nibSin = Math.sin(0.66);
+
+  var left = [];
+  var right = [];
+  for (var j = 0; j < n; j++) {
+    var prev = pts[Math.max(0, j - 1)];
+    var next = pts[Math.min(n - 1, j + 1)];
+    var tx = next[0] - prev[0];
+    var ty = next[1] - prev[1];
+    var tlen = Math.sqrt(tx * tx + ty * ty);
+    if (tlen < 0.001) {
+      tx = 1;
+      ty = 0;
+    } else {
+      tx /= tlen;
+      ty /= tlen;
+    }
+    var nx = -ty;
+    var ny = tx;
+    var frac = cum[j] / totalLen;
+
+    var hw;
+    if (style === 'fountain') {
+      // Project stroke normal onto the fixed chisel angle.
+      var proj = Math.abs(nx * nibCos + ny * nibSin);
+      var edgeTaper = Math.min(1, Math.min(frac, 1 - frac) / 0.14);
+      var taper = 0.42 + 0.58 * edgeTaper;
+      hw = penWidth * (0.22 + 0.72 * proj) * taper;
+    } else {
+      // Expressive brush swell with smooth tapered entry and exit.
+      var swell = Math.sin(frac * Math.PI);
+      var segPrev = j > 0 ? cum[j] - cum[j - 1] : 0;
+      var segNext = j < n - 1 ? cum[j + 1] - cum[j] : 0;
+      var step = (segPrev + segNext) / (j > 0 && j < n - 1 ? 2 : 1);
+      var slowWeight = clamp(1.22 - step / 36, 0.72, 1.25);
+      hw = penWidth * (0.2 + 0.92 * Math.pow(swell, 0.65)) * slowWeight;
+    }
+    hw = Math.max(0.2, hw);
+
+    left.push([r1(pts[j][0] + nx * hw), r1(pts[j][1] + ny * hw)]);
+    right.push([r1(pts[j][0] - nx * hw), r1(pts[j][1] - ny * hw)]);
+  }
+
+  var d = 'M' + left[0][0] + ',' + left[0][1];
+  for (var li = 1; li < left.length; li++) d += 'L' + left[li][0] + ',' + left[li][1];
+  for (var ri = right.length - 1; ri >= 0; ri--) d += 'L' + right[ri][0] + ',' + right[ri][1];
+  return d + 'Z';
+}
+
+function r2(n) {
+  var v = Math.round(n * 100) / 100;
+  return v === 0 ? 0 : v;
+}
+
+function effStrokeWidth(penWidth, penStyle) {
+  return penStyle === 'fine'
+    ? r2(clamp(penWidth * 0.55, 0.25, 7))
+    : r2(penWidth);
+}
+
+function strokeRecord(pts, smoothing, penWidth, penStyle) {
+  var smoothed = smoothPoints(pts, smoothing);
+  if (penStyle === 'fountain' || penStyle === 'brush') {
+    var ribbon = ribbonPath(smoothed.pts, penWidth, penStyle);
+    if (ribbon) {
+      return {
+        d: ribbon,
+        fill: 'currentColor',
+        stroke: 'none',
+        strokeWidth: '',
+        lineCap: '',
+        lineJoin: '',
+        opacity: '',
+        mode: smoothed.mode,
+      };
+    }
+  }
+  var effW = effStrokeWidth(penWidth, penStyle);
+  return {
+    d: polyD(smoothed.pts),
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: String(effW),
+    lineCap: 'round',
+    lineJoin: 'round',
+    opacity: '',
+    mode: smoothed.mode,
+  };
 }
 
 // ── frame ────────────────────────────────────────────────────────────────────
@@ -203,14 +308,14 @@ function inkBox(strokes) {
   return isFinite(x0) ? { x0: x0, y0: y0, x1: x1, y1: y1 } : null;
 }
 
-/**
- * The trimmed viewBox. The margin is half the pen (the cap paints there, so
- * without it every export clips the outer edge of the line) plus a fixed
- * breathing space. Smoothing never widens the box: corner cutting stays inside
- * the points it was measured on.
- */
-function trimmedViewBox(box, penWidth) {
-  var pad = penWidth / 2 + 12;
+function trimPad(penWidth, penStyle) {
+  if (penStyle === 'brush') return penWidth * 1.45 + 12;
+  if (penStyle === 'fountain') return penWidth * 1.05 + 12;
+  return penWidth / 2 + 12;
+}
+
+function trimmedViewBox(box, penWidth, penStyle) {
+  var pad = trimPad(penWidth, penStyle);
   var x = r1(box.x0 - pad);
   var y = r1(box.y0 - pad);
   var w = r1(box.x1 - box.x0 + pad * 2);
@@ -220,30 +325,19 @@ function trimmedViewBox(box, penWidth) {
 
 // ── designed path data ───────────────────────────────────────────────────────
 
-// A command the DRAWING PAD never writes. The pad only ever emits absolute
-// M/L polylines, so any curve (c/s/q/t/a), relative move (m/l) or shorthand
-// (h/v/z) means the value is a signature someone pasted or authored as real SVG
-// path data - render it as given rather than reading its numbers as bare point
-// pairs (which is what put a curved signature in the wrong place, unread).
 var PAD_ONLY = /[CcSsQqTtAaHhVvZzml]/;
-// The SVG path-data grammar. The value lands raw in a `d` attribute, so a value
-// with any character outside this is refused, not rendered as garbage.
 var PATH_GRAMMAR = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]*$/;
 
-/**
- * A pasted/authored SVG path -> one verbatim path plus its trimmed frame, or
- * null when the value is plain pad polyline data (the existing point pipeline
- * handles that). The tight box comes from host.geom (curve-aware, exact); a
- * hand-typed polyline of straight segments would box fine from its points, but
- * a real signature's coordinates live on the curves between them, so points
- * would trim too tight.
- */
-function richPath(value, penWidth, trim) {
+function richPath(value, penWidth, trim, penStyle) {
   var d = (value == null ? '' : String(value)).trim();
   if (!d || !PAD_ONLY.test(d)) return null;
   if (!PATH_GRAMMAR.test(d)) {
-    return { d: '', viewBox: '0 0 ' + FRAME_W + ' ' + FRAME_H, trimmed: false,
-      warning: 'That signature is not readable SVG path data, so nothing is drawn.' };
+    return {
+      d: '',
+      viewBox: '0 0 ' + FRAME_W + ' ' + FRAME_H,
+      trimmed: false,
+      warning: 'That signature is not readable SVG path data, so nothing is drawn.',
+    };
   }
   var viewBox = '0 0 ' + FRAME_W + ' ' + FRAME_H;
   var trimmed = false;
@@ -253,58 +347,120 @@ function richPath(value, penWidth, trim) {
       ? host.geom.bounds(d) : null;
     var b = res && res.ok ? res.value : null;
     if (b && isFinite(b.x0) && isFinite(b.y0) && isFinite(b.x1) && isFinite(b.y1)) {
-      viewBox = trimmedViewBox(b, penWidth);
+      viewBox = trimmedViewBox(b, penWidth, penStyle);
       trimmed = true;
     } else {
-      // ponytail: no curve-aware box without host.geom (always present in
-      // web/CLI/Tauri) - fall back to the full frame rather than ship a bezier
-      // flattener just for the minimal test host. Upgrade: wire host.geom there.
       warning = 'This signature could not be trimmed to the ink on this device.';
     }
   }
   return { d: d, viewBox: viewBox, trimmed: trimmed, warning: warning };
 }
 
+function richPathRecords(d, penWidth, penStyle) {
+  if (!d) return [];
+  if (penStyle === 'fountain') {
+    return [
+      {
+        d: d,
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: String(r1(clamp(penWidth * 1.15, 0.35, 8))),
+        lineCap: 'square',
+        lineJoin: 'bevel',
+        opacity: '',
+      },
+      {
+        d: d,
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: String(r1(clamp(penWidth * 0.55, 0.25, 4))),
+        lineCap: 'round',
+        lineJoin: 'round',
+        opacity: '0.55',
+      },
+    ];
+  }
+  if (penStyle === 'brush') {
+    return [
+      {
+        d: d,
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: String(r1(clamp(penWidth * 1.55, 0.5, 10))),
+        lineCap: 'round',
+        lineJoin: 'round',
+        opacity: '0.92',
+      },
+    ];
+  }
+  var effW = effStrokeWidth(penWidth, penStyle);
+  return [
+    {
+      d: d,
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: String(effW),
+      lineCap: 'round',
+      lineJoin: 'round',
+      opacity: '',
+    },
+  ];
+}
+
 // ── compute ──────────────────────────────────────────────────────────────────
 
 var memoKey = null;
 var memoResult = null;
-// The export bar's "No BG" state, remembered for beforeExport - which is handed
-// { node, format, opts, host } and NO model, so the toggle can only be read
-// here. The engine puts render.transparentBg in the input model (inputs.ts), so
-// it arrives with every onInit/onInput. Set before the memo check: the toggle is
-// not part of the render, so a flip must still update the flag.
 var transparentBg = true;
 
-function compute(model) {
+async function compute(model) {
   var a = {};
   for (var i = 0; i < model.length; i++) a[model[i].id] = model[i].value;
   transparentBg = a.transparentBg !== false;
 
-  // Empty when the ink is unset/unresolved, so the template paints currentColor
-  // and the signature follows the theme's foreground. A real pick pins the ink.
-  var ink = hex(a.color, '');
+  var penStyle = Object.prototype.hasOwnProperty.call(PEN_STYLES, str(a.penStyle))
+    ? str(a.penStyle) : 'monoline';
+  var inkTone = str(a.inkTone) || 'custom';
+  var ink = await resolveInkColor(inkTone, a.color);
   var penWidth = clamp(num(a.penWidth, 1), 0.25, 7);
   var smoothing = clamp(num(a.smoothing, 35), 0, 100);
   var trim = a.trim !== false;
+  var presentation = Object.prototype.hasOwnProperty.call(PRESENTATIONS, str(a.presentation))
+    ? str(a.presentation) : 'transparent';
+  var signerName = str(a.signerName);
+  var signerTitle = str(a.signerTitle);
+  var signedDate = str(a.signedDate);
+  var showRule = presentation !== 'transparent';
+  var showEndorsement = presentation === 'endorsement' || presentation === 'stamp';
+  var hasMeta = showEndorsement && Boolean(signerName || signerTitle || signedDate);
+  var isStamp = presentation === 'stamp';
+  var isBaseline = presentation === 'baseline';
 
-  var key = JSON.stringify([a.strokes, ink, penWidth, smoothing, trim]);
+  var key = JSON.stringify([
+    a.strokes, ink, penStyle, inkTone, penWidth, smoothing, trim,
+    presentation, signerName, signerTitle, signedDate,
+  ]);
   if (key === memoKey) return memoResult;
 
-  // A pasted or authored signature (curves, relative moves) renders verbatim -
-  // it is already a designed line, so it is not thinned, smoothed or reboxed
-  // from points. The pad's own M/L polylines fall through to the pipeline below.
-  var rich = richPath(a.strokes, penWidth, trim);
+  var rich = richPath(a.strokes, penWidth, trim, penStyle);
   if (rich) {
     memoKey = key;
     memoResult = {
-      paths: rich.d ? [{ d: rich.d }] : [],
+      paths: richPathRecords(rich.d, penWidth, penStyle),
       viewBox: rich.viewBox,
       inkColor: ink,
+      inkTone: inkTone,
+      penStyle: penStyle,
       penStroke: penWidth,
-      // The value is already canonical SVG path data - write it back unchanged
-      // so save, share links and the pad (which appends its strokes to it) keep
-      // the exact path.
+      presentation: presentation,
+      showRule: showRule,
+      showEndorsement: showEndorsement,
+      hasMeta: hasMeta,
+      isStamp: isStamp,
+      isBaseline: isBaseline,
+      signerName: signerName,
+      signerTitle: signerTitle,
+      signedDate: signedDate,
       strokesValue: rich.d,
       strokeCount: rich.d ? 1 : 0,
       pointCount: 0,
@@ -320,13 +476,21 @@ function compute(model) {
   var paths = [];
   var modes = {};
   for (var s = 0; s < parsed.strokes.length; s++) {
-    var one = smoothStroke(parsed.strokes[s], smoothing);
-    if (one.d) paths.push({ d: one.d });
-    modes[one.mode] = true;
+    var rec = strokeRecord(parsed.strokes[s], smoothing, penWidth, penStyle);
+    if (rec.d) paths.push({
+      d: rec.d,
+      fill: rec.fill,
+      stroke: rec.stroke,
+      strokeWidth: rec.strokeWidth,
+      lineCap: rec.lineCap,
+      lineJoin: rec.lineJoin,
+      opacity: rec.opacity,
+    });
+    modes[rec.mode] = true;
   }
 
   var box = inkBox(parsed.strokes);
-  var viewBox = trim && box ? trimmedViewBox(box, penWidth) : '0 0 ' + FRAME_W + ' ' + FRAME_H;
+  var viewBox = trim && box ? trimmedViewBox(box, penWidth, penStyle) : '0 0 ' + FRAME_W + ' ' + FRAME_H;
 
   var notes = [];
   if (parsed.skipped) {
@@ -345,9 +509,18 @@ function compute(model) {
     paths: paths,
     viewBox: viewBox,
     inkColor: ink,
+    inkTone: inkTone,
+    penStyle: penStyle,
     penStroke: penWidth,
-    // The pad appends to THIS value, so it is the parsed set written back in
-    // canonical form: a drawn stroke never re-commits somebody's broken paste.
+    presentation: presentation,
+    showRule: showRule,
+    showEndorsement: showEndorsement,
+    hasMeta: hasMeta,
+    isStamp: isStamp,
+    isBaseline: isBaseline,
+    signerName: signerName,
+    signerTitle: signerTitle,
+    signedDate: signedDate,
     strokesValue: serialise(parsed.strokes),
     strokeCount: paths.length,
     pointCount: parsed.points,
@@ -362,10 +535,6 @@ function compute(model) {
 function onInit(ctx) { return compute(ctx.model); }
 function onInput(ctx) { return compute(ctx.model); }
 
-// The export bar's "No BG" toggle: clear the container fill so the alpha
-// formats keep the transparency the sheet already has. Every format this tool
-// offers carries alpha (svg, png, webp, avif, pdf), so there is nothing to
-// exclude.
 function beforeExport(ctx) {
   if (transparentBg && ctx && ctx.opts) ctx.opts.background = 'transparent';
 }

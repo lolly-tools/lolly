@@ -124,7 +124,7 @@ var _cropCache = {};
 // draws is carried as its own bytes.
 var _embedCache = {};
 // Remembered for beforeExport (which only sees format/opts).
-var _transparent = false, _bg = '#ffffff';
+var _transparent = false, _bg = '#ffffff', _monolithBg = '';
 // The last layout's decisions and the frame it filled, for an export at another
 // shape (restage), and what that export changed, for afterExport to put back.
 var _last = null, _staged = null;
@@ -1532,8 +1532,184 @@ function layoutTiers(groups, o, F) {
 // Columns, which is rounded the way that fills more of the frame: a tier's cells
 // are never taller than wide, so a count that rounds up can leave the stack short
 // of the frame's height. The manifest's own frame takes the counts as set.
+var WALL_STYLES = { classic: 1, gallery: 1, sanctuary: 1, editorial: 1, monolith: 1, minimal: 1 };
+var STYLE_INSET = { classic: 0, gallery: 0.14, sanctuary: 0.18, editorial: 0.08, monolith: 0.08, minimal: 0.12 };
+
+function styleCellBox(it, cell, style) {
+  var box = logoBox(it, cell);
+  var inset = STYLE_INSET[style] || 0;
+  if (!inset) return box;
+  var topPad = style === 'editorial' ? clamp(Math.round(cell.h * 0.18), 20, 32) : 0;
+  var maxW = Math.max(0, cell.w * (1 - inset * 2));
+  var maxH = Math.max(0, (cell.h - topPad) * (1 - inset * 2));
+  var scale = Math.min(1, box.w > 0 ? maxW / box.w : 1, box.h > 0 ? maxH / box.h : 1);
+  var w = box.w * scale;
+  var h = box.h * scale;
+  return {
+    x: cell.x + (cell.w - w) / 2,
+    y: cell.y + topPad + (cell.h - topPad - h) / 2,
+    w: w,
+    h: h,
+  };
+}
+
+function buildStyleMeta(style, inputs, palette) {
+  if (!style || style === 'classic') return null;
+  var basePaper = surfaceHex(palette.surfacePaper, '#f6f7f9');
+  var baseInk = surfaceHex(palette.surfaceInk, '#17232b');
+  var baseAccent = surfaceHex(palette.surfaceAccent, baseInk);
+  var ground = inputs.ground || 'tint';
+  var meta = {
+    style: style,
+    paper: basePaper,
+    ink: baseInk,
+    accent: baseAccent,
+    rule: surfaceMix(basePaper, baseInk, 0.2),
+    hairline: surfaceMix(basePaper, baseInk, 0.12),
+    mat: surfaceMix(basePaper, baseInk, 0.035),
+    indexInk: surfaceReadable(surfaceMix(baseInk, basePaper, 0.3), basePaper, [baseInk, '#111111', '#ffffff']),
+    bandBg: '',
+  };
+  if (style === 'monolith') {
+    var bandBg = (ground === 'ink' || ground === 'lead')
+      ? basePaper
+      : (colorLuminance(basePaper) >= 0.35 ? baseInk : basePaper);
+    var bandInk = surfaceReadable(basePaper, bandBg, [baseInk, '#ffffff', '#111111']);
+    meta.bandBg = bandBg;
+    meta.ink = bandInk;
+    meta.accent = surfaceContrast(baseAccent, bandBg) >= 3 ? baseAccent : bandInk;
+    meta.rule = surfaceMix(bandBg, bandInk, 0.22);
+    meta.hairline = surfaceMix(bandBg, bandInk, 0.14);
+    meta.indexInk = bandInk;
+  }
+  return meta;
+}
+
+function styleLayers(s, placed, headings, F) {
+  var meta = s.styleMeta;
+  if (!meta) return { plates: '', decoration: '' };
+  var style = meta.style;
+  var plates = '';
+  var deco = '';
+  var padX = s.o.padX, padY = s.o.padY;
+  var innerX = f2(Math.max(16, padX * 0.55));
+  var innerY = f2(Math.max(16, padY * 0.55));
+  var innerW = f2(Math.max(0, F.W - innerX * 2));
+  var innerH = f2(Math.max(0, F.H - innerY * 2));
+
+  if (style === 'monolith') {
+    plates += '<rect class="lw-monolith-band" x="0" y="0" width="' + F.W + '" height="' + F.H + '" fill="' + esc(meta.bandBg) + '"/>';
+    plates += '<rect class="lw-monolith-accent" x="0" y="0" width="' + F.W + '" height="6" fill="' + esc(meta.accent) + '"/>';
+    plates += '<rect class="lw-monolith-frame" x="' + innerX + '" y="' + innerY + '" width="' + innerW + '" height="' + innerH + '" fill="none" stroke="' + esc(meta.rule) + '" stroke-width="1"/>';
+  } else if (style === 'gallery') {
+    plates += '<rect class="lw-gallery-frame" x="' + innerX + '" y="' + innerY + '" width="' + innerW + '" height="' + innerH + '" fill="none" stroke="' + esc(meta.rule) + '" stroke-width="1"/>';
+    if (!s.doRepeat && s.arrangement === 'wall') {
+      placed.forEach(function (p) {
+        var c = p.cell;
+        var x = f2(c.x), y = f2(c.y), w = f2(Math.max(0, c.w)), h = f2(Math.max(0, c.h));
+        plates += '<rect class="lw-cell-mat" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + esc(meta.mat) + '" stroke="' + esc(meta.rule) + '" stroke-width="1"/>';
+        if (w > 18 && h > 18) {
+          plates += '<rect class="lw-cell-mat-inner" x="' + f2(c.x + 6) + '" y="' + f2(c.y + 6) + '" width="' + f2(w - 12) + '" height="' + f2(h - 12) + '" fill="none" stroke="' + esc(meta.hairline) + '" stroke-width="0.75"/>';
+        }
+      });
+    }
+  } else if (style === 'sanctuary') {
+    var sY1 = f2(Math.max(12, padY * 0.55));
+    var sY2 = f2(Math.max(12, F.H - padY * 0.55));
+    plates += '<line class="lw-sanctuary-rule" x1="' + f2(padX) + '" y1="' + sY1 + '" x2="' + f2(F.W - padX) + '" y2="' + sY1 + '" stroke="' + esc(meta.rule) + '" stroke-width="1"/>';
+    plates += '<line class="lw-sanctuary-rule" x1="' + f2(padX) + '" y1="' + sY2 + '" x2="' + f2(F.W - padX) + '" y2="' + sY2 + '" stroke="' + esc(meta.rule) + '" stroke-width="1"/>';
+    if (headings.length > 1) {
+      for (var hi = 1; hi < headings.length; hi++) {
+        var hy = f2(headings[hi].y - headings[hi].size * 1.45);
+        plates += '<line class="lw-sanctuary-divider" x1="' + f2(padX + (F.W - 2 * padX) * 0.2) + '" y1="' + hy + '" x2="' + f2(F.W - padX - (F.W - 2 * padX) * 0.2) + '" y2="' + hy + '" stroke="' + esc(meta.hairline) + '" stroke-width="1"/>';
+      }
+    }
+  } else if (style === 'editorial') {
+    if (!s.doRepeat && s.arrangement === 'wall' && placed.length) {
+      var rows = [];
+      placed.forEach(function (p) {
+        var ry = Math.round(p.cell.y);
+        var found = rows.find(function (r) { return Math.abs(r.y - ry) < 2; });
+        if (!found) { found = { y: p.cell.y, h: p.cell.h, items: [] }; rows.push(found); }
+        found.items.push(p);
+      });
+      var xStart = f2(padX), xEnd = f2(F.W - padX);
+      rows.forEach(function (row, ri) {
+        var topY = f2(row.y);
+        var botY = f2(row.y + row.h);
+        plates += '<line class="lw-editorial-rule" x1="' + xStart + '" y1="' + topY + '" x2="' + xEnd + '" y2="' + topY + '" stroke="' + esc(meta.rule) + '" stroke-width="1"/>';
+        if (ri === rows.length - 1) {
+          plates += '<line class="lw-editorial-rule" x1="' + xStart + '" y1="' + botY + '" x2="' + xEnd + '" y2="' + botY + '" stroke="' + esc(meta.rule) + '" stroke-width="1"/>';
+        }
+        row.items.sort(function (a, b) { return a.cell.x - b.cell.x; });
+        for (var ci = 1; ci < row.items.length; ci++) {
+          var prev = row.items[ci - 1].cell;
+          var curr = row.items[ci].cell;
+          var midX = f2((prev.x + prev.w + curr.x) / 2);
+          plates += '<line class="lw-editorial-vrule" x1="' + midX + '" y1="' + f2(row.y + 6) + '" x2="' + midX + '" y2="' + f2(row.y + row.h - 6) + '" stroke="' + esc(meta.hairline) + '" stroke-width="1"/>';
+        }
+      });
+      placed.forEach(function (p, idx) {
+        var label = idx + 1 < 10 ? '0' + (idx + 1) : String(idx + 1);
+        var c = p.cell;
+        var fs = f2(clamp(Math.min(c.w, c.h) * 0.085, 10, 14));
+        deco += '<text class="lw-index" x="' + f2(c.x + 8) + '" y="' + f2(c.y + fs + 7) + '" font-size="' + fs + '" font-weight="600" letter-spacing="0.08em" fill="' + esc(meta.indexInk) + '">' + label + '</text>';
+      });
+    } else if (headings.length) {
+      headings.forEach(function (h) {
+        var uy = f2(h.y + 8);
+        plates += '<line class="lw-editorial-rule" x1="' + f2(padX) + '" y1="' + uy + '" x2="' + f2(F.W - padX) + '" y2="' + uy + '" stroke="' + esc(meta.rule) + '" stroke-width="1"/>';
+      });
+    }
+  } else if (style === 'minimal') {
+    var rw = f2(Math.min(120, Math.max(48, F.W * 0.1)));
+    var rx1 = f2((F.W - rw) / 2);
+    var rx2 = f2((F.W + rw) / 2);
+    var my1 = f2(Math.max(14, padY * 0.55));
+    var my2 = f2(Math.max(14, F.H - padY * 0.55));
+    plates += '<line class="lw-minimal-rule" x1="' + rx1 + '" y1="' + my1 + '" x2="' + rx2 + '" y2="' + my1 + '" stroke="' + esc(meta.rule) + '" stroke-width="1"/>';
+    plates += '<line class="lw-minimal-rule" x1="' + rx1 + '" y1="' + my2 + '" x2="' + rx2 + '" y2="' + my2 + '" stroke="' + esc(meta.rule) + '" stroke-width="1"/>';
+  }
+
+  return { plates: plates, decoration: deco };
+}
+
+function decorateHeadings(headings, meta) {
+  if (!meta) return headings;
+  var opts = {
+    fill: meta.style === 'monolith' ? meta.ink : undefined,
+    weight: (meta.style === 'sanctuary' || meta.style === 'minimal') ? 500 : 600,
+    tracking: meta.style === 'sanctuary' ? '0.14em'
+      : meta.style === 'minimal' ? '0.12em'
+      : meta.style === 'editorial' ? '0.08em'
+      : meta.style === 'monolith' ? '0.06em'
+      : undefined,
+  };
+  return headings.map(function (h) {
+    var out = Object.assign({}, h);
+    if (opts.fill) out.fill = opts.fill;
+    if (opts.weight !== 600) out.weight = opts.weight;
+    if (opts.tracking) out.tracking = opts.tracking;
+    return out;
+  });
+}
+
 function wallLayout(s, F) {
-  if (s.arrangement !== 'wall') return lockupLayout(s, F);
+  if (s.arrangement !== 'wall') {
+    var lockup = lockupLayout(s, F);
+    if (s.styleMeta) {
+      var lStyle = styleLayers(s, lockup.placed, [], F);
+      if (lStyle.plates) {
+        var existingPlates = (lockup.plates || '').replace(/^<g class="lw-plates">|<\/g>$/g, '');
+        lockup.plates = '<g class="lw-plates">' + lStyle.plates + existingPlates + '</g>';
+      }
+      if (lStyle.decoration) {
+        var existingDeco = (lockup.decoration || '').replace(/^<g class="lw-lockup">|<\/g>$/g, '');
+        lockup.decoration = '<g class="lw-lockup">' + existingDeco + lStyle.decoration + '</g>';
+      }
+    }
+    return lockup;
+  }
   var o = s.o, rowsN = s.rowsN, ideal = o.cols;
   if (F.W !== WALL_W || F.H !== WALL_H) {
     var k = Math.sqrt((F.W / F.H) / (WALL_W / WALL_H));
@@ -1541,18 +1717,38 @@ function wallLayout(s, F) {
     o = Object.assign({}, o, { cols: clamp(Math.round(ideal), 1, 12) });
     rowsN = clamp(Math.round(rowsN / k), 2, 32);
   }
-  if (!s.visible.length) return { placed: [], headings: [] };
-  if (s.doRepeat) return { placed: layoutRepeat(s.visible, o, s.mode, rowsN, F), headings: [] };
-  if (s.groups) {
+  if (!s.visible.length) {
+    if (!s.styleMeta) return { placed: [], headings: [] };
+    var eStyle = styleLayers(s, [], [], F);
+    return {
+      placed: [], headings: [],
+      plates: eStyle.plates ? '<g class="lw-plates">' + eStyle.plates + '</g>' : '',
+      decoration: eStyle.decoration ? '<g class="lw-lockup">' + eStyle.decoration + '</g>' : '',
+    };
+  }
+  var placed, heads = [];
+  if (s.doRepeat) {
+    placed = layoutRepeat(s.visible, o, s.mode, rowsN, F);
+  } else if (s.groups) {
     var t = layoutTiers(s.groups, o, F);
     var other = clamp(o.cols > ideal ? Math.floor(ideal) : Math.ceil(ideal), 1, 12);
     if (other !== o.cols) {
       var t2 = layoutTiers(s.groups, Object.assign({}, o, { cols: other }), F);
       if (t2.used > t.used + 0.5) t = t2;
     }
-    return { placed: t.cells, headings: t.headings };
+    placed = t.cells;
+    heads = t.headings;
+  } else {
+    placed = layoutGrid(s.visible, o, F);
   }
-  return { placed: layoutGrid(s.visible, o, F), headings: [] };
+  if (!s.styleMeta) return { placed: placed, headings: heads };
+  var layers = styleLayers(s, placed, heads, F);
+  return {
+    placed: placed,
+    headings: decorateHeadings(heads, s.styleMeta),
+    plates: layers.plates ? '<g class="lw-plates">' + layers.plates + '</g>' : '',
+    decoration: layers.decoration ? '<g class="lw-lockup">' + layers.decoration + '</g>' : '',
+  };
 }
 
 // The backdrop's clip, at the padding edge of frame F.
@@ -1679,8 +1875,8 @@ function lockupLayout(s, F) {
 // One placed logo for the template. An image: href + box, the template fits it
 // with "meet". A vector: the nested one-ink <svg>, built here because its box
 // differs per copy on a repeated wall.
-function placeCell(p) {
-  var it = p.it, box = p.box || logoBox(it, p.cell);
+function placeCell(p, style) {
+  var it = p.it, box = p.box || (style && style !== 'classic' ? styleCellBox(it, p.cell, style) : logoBox(it, p.cell));
   var cell = {
     index: it.index,
     name: it.name,
@@ -1730,6 +1926,10 @@ async function compute(model, canvasSize) {
   if (paintChosen) inputs.transparentBg = false;
   _transparent = flag(inputs.transparentBg);
   var palette = await toolSurface(inputs, { ink: 'headingColor', accent: 'inkColor' }, model);
+  var rawStyle = typeof inputs.style === 'string' ? inputs.style : 'classic';
+  var style = WALL_STYLES[rawStyle] ? rawStyle : 'classic';
+  var styleMeta = buildStyleMeta(style, inputs, palette);
+  _monolithBg = styleMeta && styleMeta.bandBg ? styleMeta.bandBg : '';
   inputs = Object.assign({}, inputs, { background: palette.surfacePaper, headingColor: palette.surfaceInk, inkColor: palette.surfaceAccent });
   _bg = palette.surfacePaper;
   // Lead colour and Ink take the ground from the design system. A background
@@ -1747,7 +1947,7 @@ async function compute(model, canvasSize) {
 
   // Build the vector for each vectorised logo. Tracing an image needs a canvas;
   // recolouring an SVG does not. Whatever cannot be built keeps its image.
-  var ink = color(inputs.inkColor, '#0c322c');
+  var ink = styleMeta && styleMeta.style === 'monolith' ? styleMeta.ink : color(inputs.inkColor, '#0c322c');
   var globalTP = traceParams(inputs.threshold, inputs.invert, inputs.detail, inputs.smoothing);
   var untraced = 0;
   await Promise.all(items.map(async function (it) {
@@ -1826,10 +2026,13 @@ async function compute(model, canvasSize) {
     : null;
   var state = {
     arrangement: arrangement,
+    style: style,
+    styleMeta: styleMeta,
     divider: arrangement === 'pair' ? pairJoiner !== 'none' : inputs.divider !== 'none',
     joiner: pairJoiner,
     caption: tierName(inputs.caption),
-    ink: palette.surfaceInk, font: arrangement !== 'wall' && inputs.caption ? await headingFont(['brand']) : '',
+    ink: styleMeta && styleMeta.style === 'monolith' ? styleMeta.ink : palette.surfaceInk,
+    font: arrangement !== 'wall' && inputs.caption ? await headingFont(['brand']) : '',
     visible: visible, o: o, mode: mode, doRepeat: doRepeat,
     rowsN: clamp(Math.round(num(inputs.repeatRows, 6)), 2, 16),
     groups: doRepeat ? null : tierGroups(visible, presenceTable),
@@ -1842,7 +2045,7 @@ async function compute(model, canvasSize) {
   }
   var headings = lay.headings;
 
-  var cells = lay.placed.map(placeCell);
+  var cells = lay.placed.map(function (p) { return placeCell(p, style); });
   // What an export at another shape lays out again (restage): the decisions, the
   // frame they filled, and which logo each drawn cell is, in drawing order.
   _last = { state: state, frame: F, cellIndex: cells.map(function (c) { return c.index; }), headings: headings.length };
@@ -1979,6 +2182,7 @@ function childElements(el, tag) {
 // match the last layout (a wall drawn by another render) is left as it is.
 function restage(ctx) {
   var isLockup = _last && _last.state.arrangement !== 'wall';
+  var hasLayers = _last && (isLockup || (_last.state.style && _last.state.style !== 'classic'));
   var F = _last ? (isLockup ? lockupExportFrame(ctx.opts, _last.frame) : exportFrame(ctx.opts, _last.frame)) : null;
   var lay = F && _last ? wallLayout(_last.state, F) : null;
   if (lay && lay.failure) throw new Error(lay.failure);
@@ -2035,7 +2239,7 @@ function restage(ctx) {
         if (cell.grey) el.setAttribute('filter', 'url(#lw-grey)');
       }
     }
-    var box = p.box || logoBox(p.it, p.cell);
+    var box = p.box || (_last.state.style && _last.state.style !== 'classic' ? styleCellBox(p.it, p.cell, _last.state.style) : logoBox(p.it, p.cell));
     var target = el.tagName.toLowerCase() === 'image' ? el : el.querySelector('svg');
     if (target) {
       target.setAttribute('x', f2(box.x));
@@ -2047,7 +2251,7 @@ function restage(ctx) {
   });
   while (group.firstChild) group.removeChild(group.firstChild);
   copies.forEach(function (el) { if (el) group.appendChild(el); });
-  if (isLockup) {
+  if (hasLayers) {
     var platesEl = svg.querySelector('.lw-plates');
     var plateInner = (lay.plates || '').replace(/^<g class="lw-plates">|<\/g>$/g, '');
     if (platesEl) {
@@ -2063,7 +2267,7 @@ function restage(ctx) {
     var decoration = svg.querySelector('.lw-lockup');
     if (decoration) {
       staged.decoration = { node: decoration, html: decoration.innerHTML };
-      decoration.innerHTML = lay.decoration.replace(/^<g class="lw-lockup">|<\/g>$/g, '');
+      decoration.innerHTML = (lay.decoration || '').replace(/^<g class="lw-lockup">|<\/g>$/g, '');
     } else if (lay.decoration) {
       decoration = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
       decoration.setAttribute('class', 'lw-lockup');
@@ -2109,11 +2313,11 @@ function beforeExport(ctx) {
   // own background rect / transparency by design.)
   var alpha = ['png', 'webp'];
   if (alpha.indexOf(ctx.format) !== -1) {
-    ctx.opts.background = _transparent ? 'transparent' : _bg;
+    ctx.opts.background = _monolithBg || (_transparent ? 'transparent' : _bg);
   } else if (ctx.format === 'jpg' || ctx.format === 'jpeg') {
     // JPEG has no alpha - a "No background" wall would otherwise fall back to the
     // exporter's default (white). Give it an explicit colour instead.
-    ctx.opts.background = _bg;
+    ctx.opts.background = _monolithBg || _bg;
   }
   // A previous export that never reached afterExport is put back first.
   unstage();

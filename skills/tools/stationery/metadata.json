@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "stationery",
-  "toolVersion": "1.2.0",
-  "toolVersionRange": "1.2.0",
+  "toolVersion": "1.3.0",
+  "toolVersionRange": "1.3.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -11,16 +11,16 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "e07c54b86b778761171b382865de0a7575fa408ab1ab7d6d9777826e045e4ad9",
-      "bytes": 2062
+      "sha256": "5fb13a8c573714c544595f8cb2bb2f831964de4839a43997365d877b7fa7e30d",
+      "bytes": 2110
     },
     "reference/inputs.json": {
-      "sha256": "66ea568f4f98e37954ebe79c0c0c8a5c114f67f02ef87262cbac273d482b0d9e",
-      "bytes": 5771
+      "sha256": "3bbae4ca0d5dc57c1786a595d9ac6206940a415f1a0c757c2f2227b225c417fe",
+      "bytes": 7131
     },
     "reference/examples.json": {
-      "sha256": "b6f7cc1ad3b9c93aa0e660bc1e0340d19ba31f2a98b70bf5176f2b8cb8c95f62",
-      "bytes": 832
+      "sha256": "737db446e395c7fbb00ea45660429d6e35cfb401c137cab9024524d9080bb5ae",
+      "bytes": 1536
     }
   }
 }

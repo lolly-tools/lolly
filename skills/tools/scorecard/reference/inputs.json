@@ -95,11 +95,69 @@
     "section": "Scores"
   },
   {
+    "id": "barStyle",
+    "label": "Bar style",
+    "type": "select",
+    "default": "solid",
+    "options": [
+      {
+        "value": "solid",
+        "label": "Solid"
+      },
+      {
+        "value": "segmented",
+        "label": "Segmented"
+      },
+      {
+        "value": "outline",
+        "label": "Outline"
+      },
+      {
+        "value": "pill",
+        "label": "Pill"
+      }
+    ],
+    "section": "Scores"
+  },
+  {
     "id": "overall",
     "label": "Show the overall score",
     "type": "boolean",
     "default": true,
     "section": "Scores"
+  },
+  {
+    "id": "style",
+    "label": "Style",
+    "type": "select",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "executive",
+        "label": "Executive"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "signal",
+        "label": "Signal"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "minimal",
+        "label": "Minimal"
+      }
+    ],
+    "section": "Style"
   },
   {
     "id": "orientation",

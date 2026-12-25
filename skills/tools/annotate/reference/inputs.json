@@ -164,13 +164,15 @@
   },
   {
     "id": "accent",
+    "section": "Style",
     "label": "Accent",
     "type": "color",
     "default": "{color.semantic.primary}",
-    "help": "One colour for every mark. Callouts and pins put their words in whichever of black or white reads better on it."
+    "help": "One colour for every mark. Callouts and pins pick black or white text for contrast."
   },
   {
     "id": "strokeWidth",
+    "section": "Style",
     "label": "Line weight",
     "type": "number",
     "display": "slider",
@@ -178,10 +180,11 @@
     "min": 1,
     "max": 12,
     "step": 1,
-    "help": "Scales with the picture, so the same weight looks the same on a phone grab and a 4K screenshot."
+    "help": "Scales with the picture so weights stay consistent across resolutions."
   },
   {
     "id": "annotStyle",
+    "section": "Style",
     "display": "segmented",
     "label": "Mark style",
     "type": "select",
@@ -196,7 +199,7 @@
         "label": "Sketchy"
       }
     ],
-    "help": "Sketchy gives every line a slight hand-drawn wobble. The wobble is worked out from the mark's position in the list, so it never changes between renders or between the preview and the file you download."
+    "help": "Sketchy adds a deterministic hand-drawn wobble."
   },
   {
     "id": "ocr",

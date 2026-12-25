@@ -81,7 +81,7 @@ test('YAML utility uses the real worker, separates structure from Text, refuses 
   const errors: string[] = [], requests: string[] = []; page.on('pageerror', error => errors.push(error.message)); page.on('request', request => requests.push(request.url() + (request.postData() ?? '')));
   try {
     await watchWorkers(page); await page.goto(`${origin}/#/compare?mode=yaml`, { waitUntil: 'networkidle' }); await shellSettled(page);
-    const mode = page.getByLabel('Comparison mode', { exact: true }); assert.equal(await mode.inputValue(), 'yaml');
+    const mode = page.getByRole('group', { name: 'Comparison mode', exact: true }); await mode.waitFor(); assert.equal(await mode.getByRole('button', { name: 'YAML', exact: true }).getAttribute('aria-pressed'), 'true');
     await page.getByLabel('Before file', { exact: true }).setInputFiles(file(yamlEquivalentBefore, 'CONFIDENTIAL_YAML_before.yaml'));
     await page.getByLabel('After file', { exact: true }).setInputFiles(file(yamlEquivalentAfter, 'CONFIDENTIAL_YAML_after.yml'));
     await page.getByRole('button', { name: 'Compare', exact: true }).click();
@@ -90,10 +90,10 @@ test('YAML utility uses the real worker, separates structure from Text, refuses 
     assert.equal(semantic.result?.mode, 'structure'); assert.equal(semantic.result?.byteEquality, 'different');
     assert.equal(semantic.beforeHash, digest(yamlEquivalentBefore)); assert.equal(semantic.afterHash, digest(yamlEquivalentAfter));
     assert.doesNotMatch(await report(page.locator('.compare-panel'), page), /PRIVATE_YAML_|CONFIDENTIAL_YAML_|service|replicas|text-0/);
-    await mode.selectOption('text'); await page.getByRole('button', { name: 'Compare', exact: true }).click(); await page.locator('.compare-change').first().waitFor();
+    await mode.getByRole('button', { name: 'Text', exact: true }).click(); await page.getByRole('button', { name: 'Compare', exact: true }).click(); await page.locator('.compare-change').first().waitFor();
     const literal = await lastWorker(page); assert.equal(literal.result?.mode, 'text'); assert.ok(literal.result!.summary.total > 0);
     assert.equal(literal.beforeHash, semantic.beforeHash); assert.equal(literal.afterHash, semantic.afterHash);
-    await mode.selectOption('yaml');
+    await mode.getByRole('button', { name: 'YAML', exact: true }).click();
     await page.getByLabel('Before file', { exact: true }).setInputFiles(file(yamlRefusedBefore, 'before.yaml'));
     await page.getByLabel('After file', { exact: true }).setInputFiles(file(yamlRefusedAfter, 'after.yaml'));
     await page.getByRole('button', { name: 'Compare', exact: true }).click(); await refused(page.locator('.compare-panel'));
@@ -102,7 +102,7 @@ test('YAML utility uses the real worker, separates structure from Text, refuses 
     assert.doesNotMatch(refusedReport, /PRIVATE_YAML_|CONFIDENTIAL_YAML_|before.yaml|after.yaml|anchors|limitations/);
     const evidence = process.env.LOLLY_YAML_EVIDENCE_DIR || 'plans/229-yaml-evidence-20261012'; mkdirSync(evidence, { recursive: true });
     await page.screenshot({ path: join(evidence, 'yaml-refusal-mobile.png'), fullPage: true });
-    await mode.selectOption('text'); await page.getByRole('button', { name: 'Compare', exact: true }).click(); await page.locator('.compare-change').first().waitFor();
+    await mode.getByRole('button', { name: 'Text', exact: true }).click(); await page.getByRole('button', { name: 'Compare', exact: true }).click(); await page.locator('.compare-change').first().waitFor();
     const fallback = await lastWorker(page); assert.equal(fallback.beforeHash, digest(yamlRefusedBefore)); assert.equal(fallback.afterHash, digest(yamlRefusedAfter));
     assert.equal(fallback.result?.completeness, 'complete'); assert.deepEqual(fallback.result!.limitations, []);
     assert.equal(await page.locator('.compare-change[open]').count(), 0);

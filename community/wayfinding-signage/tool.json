@@ -3,17 +3,22 @@
   "name": "Signage",
   "description": "Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready.",
   "a11yLabel": "Sign for {{default eventName \"the venue\"}}{{#if heading}} - {{heading}}{{/if}}",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "engineVersion": "^1.358.0",
   "status": "official",
   "category": "everyone",
-  "tags": ["signage", "wayfinding", "directional", "arrow", "notice", "hours", "room", "aisle", "price", "promotion", "funded", "safety", "warning", "event", "conference", "venue", "directory", "poster", "navigation", "banner", "a-frame", "pull-up", "board", "screen"],
+  "tags": ["signage", "wayfinding", "directional", "arrow", "notice", "hours", "room", "aisle", "price", "promotion", "funded", "safety", "warning", "event", "conference", "venue", "directory", "poster", "navigation", "banner", "a-frame", "pull-up", "board", "screen", "kiosk", "lobby", "museum", "transit"],
   "featured": {
     "order": 16,
     "blurb": "Directional, notice, hours, room, aisle, price, promotion and safety signs"
   },
   "render": {
-    "sectionIcons": { "Treatment": "paintbrush" },
+    "sectionIcons": {
+      "Content": "document",
+      "Brand": "palette",
+      "Treatment": "paintbrush"
+    },
+    "denseSections": ["Treatment"],
     "width": 1240,
     "height": 1754,
     "formats": ["pdf", "pdf-cmyk", "svg", "penpot", "dxf", "png", "jpg", "webp", "avif", "tiff", "cmyk-tiff", "emf", "mp4", "webm"],
@@ -34,18 +39,19 @@
       "id": "kind",
       "label": "Sign kind",
       "type": "select",
+      "display": "picker",
       "default": "direction",
       "help": "Choose what this sign communicates. Direction keeps saved signs drawing as before.",
       "options": [
-        { "value": "direction", "label": "Direction" },
-        { "value": "notice", "label": "Notice" },
-        { "value": "hours", "label": "Opening hours" },
-        { "value": "room", "label": "Room" },
-        { "value": "aisle", "label": "Aisle" },
-        { "value": "price", "label": "Price" },
-        { "value": "promotion", "label": "Promotion" },
-        { "value": "funded-project", "label": "Funded project" },
-        { "value": "safety-notice", "label": "Safety notice" }
+        { "value": "direction", "label": "Direction", "group": "Wayfinding", "glyph": "M4 12h16M14 6l6 6-6 6" },
+        { "value": "room", "label": "Room", "group": "Wayfinding", "glyph": "M6 3h12v18H6zM14 11a1 1 0 1 0 0 2a1 1 0 1 0 0 -2" },
+        { "value": "aisle", "label": "Aisle", "group": "Wayfinding", "glyph": "M4 5h16M4 12h16M4 19h16M8 5v14M16 5v14" },
+        { "value": "notice", "label": "Notice", "group": "Information", "glyph": "M5 4h14v16H5zM9 9h6M9 13h6M9 17h4" },
+        { "value": "hours", "label": "Opening hours", "group": "Information", "glyph": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M12 7v5l3 2" },
+        { "value": "price", "label": "Price", "group": "Retail", "glyph": "M4 12l8-8h8v8l-8 8zM15 8a1 1 0 1 0 0 2a1 1 0 1 0 0 -2" },
+        { "value": "promotion", "label": "Promotion", "group": "Retail", "glyph": "M4 13l10-6v10L4 13zM14 9l6-3v12l-6-3M7 14l1 5" },
+        { "value": "funded-project", "label": "Funded project", "group": "Compliance", "glyph": "M3 10l9-6 9 6M5 10v9M9 10v9M15 10v9M19 10v9M3 19h18" },
+        { "value": "safety-notice", "label": "Safety notice", "group": "Compliance", "glyph": "M12 4l9 16H3zM12 10v4M11.5 16.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0" }
       ]
     },
     {
@@ -96,21 +102,12 @@
       "showIf": { "distance": "custom" }
     },
     {
-      "id": "textWeight",
-      "label": "Text weight",
-      "type": "number",
-      "display": "slider",
-      "min": 100, "max": 900, "step": 100,
-      "default": 600,
-      "help": "Stroke weight of the heading, labels and arrows. Needs a variable design system font to show every step."
-    },
-    {
-      "id": "eventLogo",
-      "label": "Logo",
-      "type": "asset",
-      "assetType": "any",
-      "allowUpload": true,
-      "help": "Sits at the top of the sign. Leave empty for no logo."
+      "id": "heading",
+      "label": "Sign heading",
+      "type": "text",
+      "default": "",
+      "maxLength": 48,
+      "help": "Big title at the top of the sign - e.g. a level, hall, room or notice title. Leave empty to hide the heading."
     },
     {
       "id": "eventName",
@@ -121,17 +118,10 @@
       "help": "Shown under the logo. Leave empty to hide the venue line."
     },
     {
-      "id": "heading",
-      "label": "Sign heading",
-      "type": "text",
-      "default": "",
-      "maxLength": 48,
-      "help": "Big title at the top of the sign - e.g. a level, hall, room or notice title. Leave empty to hide the heading."
-    },
-    {
       "id": "directions",
       "label": "Directions",
       "type": "blocks",
+      "section": "Content",
       "showIf": { "kind": "direction" },
       "help": "Each row is a destination with an arrow. Pick the arrow direction and whether the arrow sits to the left or right of the label.",
       "fields": [
@@ -176,6 +166,7 @@
       "id": "body",
       "label": "Notice text",
       "type": "longtext",
+      "section": "Content",
       "default": "Main entrance is closed for maintenance today. Please use the East Courtyard doors.",
       "maxLength": 600,
       "help": "Main message on a notice sign. Wraps automatically and never clips.",
@@ -185,6 +176,7 @@
       "id": "hours",
       "label": "Opening hours",
       "type": "blocks",
+      "section": "Content",
       "showIf": { "kind": "hours" },
       "help": "Each row lists a day or range, the hours and an optional note.",
       "fields": [
@@ -202,6 +194,7 @@
       "id": "contact",
       "label": "Contact line",
       "type": "text",
+      "section": "Content",
       "default": "",
       "maxLength": 100,
       "help": "Phone, website or desk shown at the foot of the sign.",
@@ -211,6 +204,7 @@
       "id": "roomNumber",
       "label": "Room number",
       "type": "text",
+      "section": "Content",
       "default": "2.04",
       "maxLength": 16,
       "help": "Short code or number shown large beside or above the room name.",
@@ -220,6 +214,7 @@
       "id": "roomDetail",
       "label": "Room detail",
       "type": "text",
+      "section": "Content",
       "default": "Level 2 · East Wing",
       "maxLength": 80,
       "help": "Subtitle shown under the room name, such as a floor or capacity.",
@@ -229,6 +224,7 @@
       "id": "aisleCode",
       "label": "Aisle or bay",
       "type": "text",
+      "section": "Content",
       "default": "Aisle 4",
       "maxLength": 24,
       "help": "Short aisle number or service point code.",
@@ -238,6 +234,7 @@
       "id": "aisleItems",
       "label": "Items or services",
       "type": "longtext",
+      "section": "Content",
       "default": "Timber\nFasteners\nHardware\nSafety gear",
       "maxLength": 300,
       "help": "One category or service per line.",
@@ -247,6 +244,7 @@
       "id": "priceItem",
       "label": "Item",
       "type": "text",
+      "section": "Content",
       "default": "Harbour Roast Coffee Beans 1 kg",
       "maxLength": 100,
       "help": "Product or offer name shown above or beside the price.",
@@ -256,6 +254,7 @@
       "id": "priceDollars",
       "label": "Price",
       "type": "text",
+      "section": "Content",
       "default": "$24.50",
       "maxLength": 24,
       "help": "Main price amount. Add valid dates below whenever a price is shown.",
@@ -265,6 +264,7 @@
       "id": "unitPrice",
       "label": "Unit price",
       "type": "text",
+      "section": "Content",
       "default": "$2.45 per 100 g",
       "maxLength": 40,
       "help": "Optional comparison unit price shown under the main price.",
@@ -274,6 +274,7 @@
       "id": "promoTag",
       "label": "Offer tag",
       "type": "text",
+      "section": "Content",
       "default": "Member offer",
       "maxLength": 32,
       "help": "Short label above the promotion headline.",
@@ -283,6 +284,7 @@
       "id": "promoHeadline",
       "label": "Offer headline",
       "type": "text",
+      "section": "Content",
       "default": "Save 20% this weekend",
       "maxLength": 80,
       "help": "Main promotional offer.",
@@ -292,6 +294,7 @@
       "id": "promoDetail",
       "label": "Offer detail",
       "type": "longtext",
+      "section": "Content",
       "default": "On selected studio supplies across all Harbour Shire branches.",
       "maxLength": 240,
       "help": "Supporting detail for the offer.",
@@ -301,6 +304,7 @@
       "id": "validFrom",
       "label": "Valid from",
       "type": "text",
+      "section": "Content",
       "default": "",
       "maxLength": 32,
       "help": "Start date for a price or promotion.",
@@ -310,6 +314,7 @@
       "id": "validTo",
       "label": "Valid to",
       "type": "text",
+      "section": "Content",
       "default": "",
       "maxLength": 32,
       "help": "End date for a price or promotion.",
@@ -319,6 +324,7 @@
       "id": "legalLine",
       "label": "Legal line",
       "type": "text",
+      "section": "Content",
       "default": "While stocks last. Harbour Shire Demo.",
       "maxLength": 140,
       "help": "Terms or disclaimer line at the foot of the sign.",
@@ -328,6 +334,7 @@
       "id": "projectTitle",
       "label": "Project title",
       "type": "text",
+      "section": "Content",
       "default": "Harbour Foreshore Path Upgrade",
       "maxLength": 90,
       "help": "Capital works or funded project title.",
@@ -337,6 +344,7 @@
       "id": "projectSummary",
       "label": "Project summary",
       "type": "longtext",
+      "section": "Content",
       "default": "Jointly funded to improve pedestrian access and coastal drainage.",
       "maxLength": 240,
       "help": "Short description of the funded work.",
@@ -346,6 +354,7 @@
       "id": "projectCompletion",
       "label": "Completion",
       "type": "text",
+      "section": "Content",
       "default": "Expected completion: Spring 2027",
       "maxLength": 60,
       "help": "Target completion date or milestone.",
@@ -355,6 +364,7 @@
       "id": "cofunders",
       "label": "Co-funders",
       "type": "blocks",
+      "section": "Content",
       "showIf": { "kind": "funded-project" },
       "help": "Co-funders and their funding share (0 to 1). The organisation's partner-presence table decides whether each co-funder shows a logo or name.",
       "fields": [
@@ -371,6 +381,7 @@
       "id": "safetyClass",
       "label": "Safety class",
       "type": "select",
+      "section": "Content",
       "default": "warning",
       "help": "Sets the geometric frame shape and colour class from ISO 3864-1. Supply your own approved symbol and wording; this tool checks no safety standard.",
       "showIf": { "kind": "safety-notice" },
@@ -386,6 +397,7 @@
       "id": "safetySymbol",
       "label": "Safety symbol",
       "type": "asset",
+      "section": "Content",
       "assetType": "any",
       "allowUpload": true,
       "help": "Supply your organisation's own approved safety symbol. Lolly ships no safety symbols and checks no safety standard.",
@@ -395,21 +407,33 @@
       "id": "safetyMessage",
       "label": "Safety wording",
       "type": "longtext",
+      "section": "Content",
       "default": "Caution: wet floor ahead. Use the marked walkway.",
       "maxLength": 240,
       "help": "Organisation wording for this safety notice. This tool checks no safety standard.",
       "showIf": { "kind": "safety-notice" }
     },
     {
+      "id": "eventLogo",
+      "label": "Logo",
+      "type": "asset",
+      "section": "Brand",
+      "assetType": "any",
+      "allowUpload": true,
+      "help": "Sits at the top of the sign. Leave empty for no logo."
+    },
+    {
       "id": "background",
       "label": "Background",
       "type": "color",
+      "section": "Brand",
       "default": "{color.semantic.surface}"
     },
     {
       "id": "accent",
       "label": "Arrow colour",
       "type": "color",
+      "section": "Brand",
       "default": "{color.semantic.secondary}",
       "help": "Default colour for arrows and rules. A row with its own colour overrides the default."
     },
@@ -417,15 +441,107 @@
       "id": "signLook",
       "label": "Sign style",
       "type": "select",
+      "display": "picker",
       "default": "classic",
       "options": [
-        {"value": "classic", "label": "Classic"},
-        {"value": "signal", "label": "Signal · route blocks"},
-        {"value": "orbit", "label": "Orbit · round markers"}
+        { "value": "classic", "label": "Classic", "group": "Everyday", "glyph": "M4 5h16M4 10h16M4 15h10M4 20h10" },
+        { "value": "signal", "label": "Signal", "group": "Everyday", "glyph": "M3 5h18v5H3zM3 13h18v6H3zM6 7.5h6M6 16h6" },
+        { "value": "orbit", "label": "Orbit", "group": "Everyday", "glyph": "M4 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M13 8h7M4 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M13 16h7" },
+        { "value": "sanctuary", "label": "Sanctuary", "group": "Hospitality & Editorial", "glyph": "M4 4h16v16H4zM7 7h10v10H7zM9 12h6" },
+        { "value": "atelier", "label": "Atelier", "group": "Hospitality & Editorial", "glyph": "M5 4v16M9 7h11M9 12h11M9 17h7" },
+        { "value": "transit", "label": "Transit", "group": "High Visibility & Digital", "glyph": "M3 4h18v16H3zM3 12h18M7 8l3-2M7 16l3-2" },
+        { "value": "kiosk", "label": "Kiosk", "group": "High Visibility & Digital", "glyph": "M4 5h16v6H4zM4 13h16v6H4zM4 5v6M4 13v6M8 8h8M8 16h8" },
+        { "value": "waymark", "label": "Waymark", "group": "High Visibility & Digital", "glyph": "M4 6h12l4 3-4 3H4zM4 14h10l4 3-4 3H4z" }
       ],
-      "help": "Use the active palette for the frame and direction markers.",
+      "help": "Choose the architectural sign treatment using your active design system palette.",
       "showIf": { "kind": ["direction", "notice", "hours", "room", "aisle", "price", "promotion"] },
       "section": "Treatment"
+    },
+    {
+      "id": "ground",
+      "label": "Colour treatment",
+      "type": "select",
+      "default": "tint",
+      "options": [
+        { "value": "tint", "label": "Brand tint" },
+        { "value": "lead", "label": "Lead colour" },
+        { "value": "ink", "label": "Ink" },
+        { "value": "surface", "label": "Surface" }
+      ],
+      "help": "Follows this piece’s design system and colourway. Surface uses your background and text colours.",
+      "section": "Treatment"
+    },
+    {
+      "id": "layout",
+      "label": "Layout",
+      "type": "select",
+      "default": "list",
+      "options": [
+        { "value": "list", "label": "List" },
+        { "value": "grid", "label": "Two columns" },
+        { "value": "directory", "label": "Directory" },
+        { "value": "hero", "label": "Hero spotlight" }
+      ],
+      "help": "Arrange directional rows as a list, two columns, an indexed directory, or a primary spotlight over secondary rows.",
+      "showIf": { "kind": "direction" },
+      "section": "Treatment"
+    },
+    {
+      "id": "cornerStyle",
+      "label": "Corners",
+      "type": "select",
+      "display": "segmented",
+      "default": "brand",
+      "options": [
+        { "value": "brand", "label": "Brand" },
+        { "value": "sharp", "label": "Sharp" },
+        { "value": "soft", "label": "Soft" },
+        { "value": "pill", "label": "Pill" }
+      ],
+      "help": "Keep the design system radius or switch to sharp, soft, or pill-shaped corners.",
+      "showIf": { "kind": ["direction", "notice", "hours", "room", "aisle", "price", "promotion"] },
+      "section": "Treatment"
+    },
+    {
+      "id": "density",
+      "label": "Spacing",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        { "value": "auto", "label": "Fit content" },
+        { "value": "compact", "label": "Compact" },
+        { "value": "comfortable", "label": "Comfortable" },
+        { "value": "spacious", "label": "Spacious" }
+      ],
+      "section": "Treatment"
+    },
+    {
+      "id": "textWeight",
+      "label": "Text weight",
+      "type": "number",
+      "display": "slider",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 600,
+      "section": "Treatment",
+      "help": "Stroke weight of the heading, labels and arrows. Needs a variable design system font to show every step."
+    },
+    {
+      "id": "motionStyle",
+      "label": "Screen motion",
+      "type": "select",
+      "default": "steady",
+      "options": [
+        { "value": "steady", "label": "Steady" },
+        { "value": "glide", "label": "Glide" },
+        { "value": "pulse", "label": "Pulse" },
+        { "value": "beacon", "label": "Beacon" },
+        { "value": "cascade", "label": "Cascade" }
+      ],
+      "help": "Gentle motion for digital screens and exported video. Print sizes and compliance signs stay still.",
+      "section": "Treatment",
+      "showIf": { "kind": ["direction", "notice", "hours", "room", "aisle", "price", "promotion"], "size": ["screen-16x9", "screen-portrait"] }
     },
     {
       "id": "signMotion",
@@ -435,45 +551,123 @@
       "help": "Move the accent on screen signs and in their videos. Print sizes stay still.",
       "section": "Treatment",
       "showIf": { "kind": ["direction", "notice", "hours", "room", "aisle", "price", "promotion"], "size": ["screen-16x9", "screen-portrait"] }
+    }
+  ],
+  "examples": [
+    {
+      "label": "Spa lobby sanctuary",
+      "values": {
+        "kind": "direction",
+        "size": "a3",
+        "signLook": "sanctuary",
+        "layout": "directory",
+        "ground": "tint",
+        "cornerStyle": "soft",
+        "eventName": "Cedar House Spa",
+        "heading": "Level 2",
+        "directions": [
+          { "label": "Thermal Baths", "arrow": "up", "side": "left", "color": "" },
+          { "label": "Tea Lounge", "arrow": "right", "side": "right", "color": "" },
+          { "label": "Garden Terrace", "arrow": "up-right", "side": "right", "color": "" },
+          { "label": "Treatment Suites", "arrow": "left", "side": "left", "color": "" }
+        ]
+      }
     },
     {
-      "id": "ground",
-      "label": "Colour treatment",
-      "type": "select",
-      "default": "tint",
-      "options": [
-        {"value": "tint", "label": "Brand tint"},
-        {"value": "lead", "label": "Lead colour"},
-        {"value": "ink", "label": "Ink"},
-        {"value": "surface", "label": "Surface"}
-      ],
-      "help": "Follows this piece’s design system and colourway. Surface uses your background and text colours.",
-      "section": "Treatment"
+      "label": "Transit crowd redirect",
+      "values": {
+        "kind": "direction",
+        "size": "a-frame",
+        "signLook": "transit",
+        "layout": "hero",
+        "ground": "ink",
+        "cornerStyle": "sharp",
+        "eventName": "West Concourse",
+        "heading": "Detour in effect",
+        "directions": [
+          { "label": "South Gate Exit", "arrow": "right", "side": "right", "color": "" },
+          { "label": "Accessible Ramp", "arrow": "left", "side": "left", "color": "" },
+          { "label": "Shuttle Bays", "arrow": "down-right", "side": "right", "color": "" },
+          { "label": "First Aid", "arrow": "up", "side": "left", "color": "" }
+        ]
+      }
     },
     {
-      "id": "density",
-      "label": "Spacing",
-      "type": "select",
-      "default": "auto",
-      "options": [
-        {"value": "auto", "label": "Fit content"},
-        {"value": "compact", "label": "Compact"},
-        {"value": "comfortable", "label": "Comfortable"},
-        {"value": "spacious", "label": "Spacious"}
-      ],
-      "section": "Treatment"
+      "label": "Museum atelier directory",
+      "values": {
+        "kind": "direction",
+        "size": "a2",
+        "signLook": "atelier",
+        "layout": "directory",
+        "ground": "surface",
+        "cornerStyle": "sharp",
+        "eventName": "North Gallery",
+        "heading": "Exhibition halls",
+        "directions": [
+          { "label": "Sculpture Court", "arrow": "up", "side": "left", "color": "" },
+          { "label": "Print Archive", "arrow": "right", "side": "right", "color": "" },
+          { "label": "Reading Room", "arrow": "left", "side": "left", "color": "" },
+          { "label": "Bookshop", "arrow": "down-right", "side": "right", "color": "" }
+        ]
+      }
     },
     {
-      "id": "layout",
-      "label": "Layout",
-      "type": "select",
-      "default": "list",
-      "options": [
-        {"value": "list", "label": "List"},
-        {"value": "grid", "label": "Two columns"}
-      ],
-      "showIf": { "kind": "direction" },
-      "section": "Treatment"
+      "label": "Digital kiosk screen",
+      "values": {
+        "kind": "direction",
+        "size": "screen-16x9",
+        "signLook": "kiosk",
+        "layout": "hero",
+        "ground": "tint",
+        "cornerStyle": "soft",
+        "motionStyle": "glide",
+        "eventName": "Harbour Terminal",
+        "heading": "Departures",
+        "directions": [
+          { "label": "Gates 1 to 12", "arrow": "right", "side": "right", "color": "" },
+          { "label": "Bag Drop", "arrow": "left", "side": "left", "color": "" },
+          { "label": "Rail Link", "arrow": "down", "side": "left", "color": "" },
+          { "label": "Lounge", "arrow": "up-right", "side": "right", "color": "" }
+        ]
+      }
+    },
+    {
+      "label": "Waymark directional blade",
+      "values": {
+        "kind": "direction",
+        "size": "a3land",
+        "signLook": "waymark",
+        "layout": "list",
+        "ground": "tint",
+        "cornerStyle": "brand",
+        "eventName": "Waterfront Quarter",
+        "heading": "Promenade",
+        "directions": [
+          { "label": "North Pier", "arrow": "left", "side": "left", "color": "" },
+          { "label": "Market Hall", "arrow": "right", "side": "right", "color": "" },
+          { "label": "Ferry Wharf", "arrow": "up-right", "side": "right", "color": "" },
+          { "label": "Bike Hub", "arrow": "down-left", "side": "left", "color": "" }
+        ]
+      }
+    },
+    {
+      "label": "Classic event sign",
+      "values": {
+        "kind": "direction",
+        "size": "a3",
+        "signLook": "classic",
+        "layout": "list",
+        "ground": "tint",
+        "cornerStyle": "brand",
+        "eventName": "Annual Forum",
+        "heading": "Level 2",
+        "directions": [
+          { "label": "Registration", "arrow": "left", "side": "left", "color": "" },
+          { "label": "Keynote Hall", "arrow": "right", "side": "right", "color": "" },
+          { "label": "Expo & Sponsors", "arrow": "up-right", "side": "right", "color": "" },
+          { "label": "Restrooms", "arrow": "down", "side": "left", "color": "" }
+        ]
+      }
     }
   ]
 }

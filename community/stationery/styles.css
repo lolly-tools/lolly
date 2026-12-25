@@ -300,3 +300,369 @@
   font-size: 7cqmin;
   color: var(--st-muted);
 }
+
+/* ── Visual style presets (classic is the base above) ─────────────────────── */
+
+/* Sanctuary: quiet luxury hairline and generous negative space */
+.st-piece[data-style="sanctuary"] .st-card-inner,
+.st-piece[data-style="sanctuary"] .st-sheet,
+.st-piece[data-style="sanctuary"] .st-back-inner,
+.st-piece[data-style="sanctuary"] .st-badge-inner {
+  padding: calc(11cqmin * var(--content-space));
+}
+
+.st-piece[data-style="sanctuary"] .st-role {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78em;
+}
+
+.st-piece[data-style="sanctuary"] .st-name,
+.st-piece[data-style="sanctuary"] .st-wordmark {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.st-piece[data-style="sanctuary"] .st-edge {
+  height: 0.35cqmin;
+  background: var(--st-rule);
+}
+
+.st-piece[data-style="sanctuary"].st-card .st-contact {
+  letter-spacing: 0.02em;
+  font-size: 4.3cqmin;
+}
+
+.st-piece[data-style="sanctuary"].st-letterhead .st-head {
+  padding-bottom: 3.2cqmin;
+  border-bottom: 0.16cqmin solid var(--st-rule);
+}
+
+.st-piece[data-style="sanctuary"].st-slip .st-compliments {
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.st-piece[data-style="sanctuary"].st-back::after {
+  content: '';
+  position: absolute;
+  inset: 5.5cqmin;
+  border: 0.18cqmin solid var(--st-ink);
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+/* Swiss: architectural precision, grid lines and left vertical anchor */
+.st-piece[data-style="swiss"] .st-edge {
+  top: 0;
+  bottom: 0;
+  right: auto;
+  width: 2.8cqmin;
+  height: auto;
+}
+
+.st-piece[data-style="swiss"].st-letterhead .st-edge {
+  width: 1.4cqmin;
+}
+
+.st-piece[data-style="swiss"].st-card .st-card-inner,
+.st-piece[data-style="swiss"].st-slip .st-sheet,
+.st-piece[data-style="swiss"].st-badge .st-badge-inner {
+  padding-left: calc(11cqmin * var(--content-space));
+}
+
+.st-piece[data-style="swiss"].st-letterhead .st-sheet {
+  padding-left: calc(10cqmin * var(--content-space));
+}
+
+.st-piece[data-style="swiss"].st-card .st-foot,
+.st-piece[data-style="swiss"].st-letterhead .st-head {
+  padding-top: 3cqmin;
+  border-top: 0.25cqmin solid var(--st-ink);
+}
+
+.st-piece[data-style="swiss"].st-letterhead .st-head {
+  border-top: 0;
+  padding-top: 0;
+  padding-bottom: 3cqmin;
+  border-bottom: 0.3cqmin solid var(--st-ink);
+}
+
+.st-piece[data-style="swiss"] .st-name,
+.st-piece[data-style="swiss"] .st-wordmark {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.st-piece[data-style="swiss"] .st-contact,
+.st-piece[data-style="swiss"] .st-footline,
+.st-piece[data-style="swiss"] .st-sig-contact {
+  font-variant-numeric: tabular-nums;
+}
+
+.st-piece[data-style="swiss"].st-slip .st-compliments {
+  border-left: 0.6cqmin solid var(--st-accent);
+  padding-left: 3.5cqmin;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.st-piece[data-style="swiss"].st-signature .st-sig-mark {
+  border-right-width: 3px;
+  border-right-color: var(--st-ink);
+}
+
+/* Editorial: serif display voice with classic double rules */
+.st-piece[data-style="editorial"] .st-wordmark,
+.st-piece[data-style="editorial"] .st-name,
+.st-piece[data-style="editorial"] .st-compliments,
+.st-piece[data-style="editorial"] .st-tagline,
+.st-piece[data-style="editorial"] .st-badge-name,
+.st-piece[data-style="editorial"] .st-sig-name {
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+.st-piece[data-style="editorial"] .st-role,
+.st-piece[data-style="editorial"] .st-badge-org {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.78em;
+}
+
+.st-piece[data-style="editorial"] .st-edge {
+  height: 1.2cqmin;
+  background: transparent;
+  border-top: 0.3cqmin solid var(--st-accent);
+  border-bottom: 0.12cqmin solid var(--st-ink);
+  bottom: 2.2cqmin;
+  left: calc(8cqmin * var(--content-space));
+  right: calc(8cqmin * var(--content-space));
+}
+
+.st-piece[data-style="editorial"].st-letterhead .st-head {
+  padding-bottom: 2.8cqmin;
+  border-bottom: 0.45cqmin double var(--st-rule);
+}
+
+.st-piece[data-style="editorial"].st-letterhead .st-body {
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  line-height: 1.7;
+}
+
+.st-piece[data-style="editorial"].st-slip .st-compliments {
+  font-style: italic;
+  font-size: 8.6cqmin;
+}
+
+.st-piece[data-style="editorial"].st-back::after {
+  content: '';
+  position: absolute;
+  inset: 4.5cqmin;
+  border: 0.45cqmin double var(--st-ink);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Bold: monolithic brand-colour band with contrast-safe auto ink */
+.st-piece[data-style="bold"].st-card:not(.st-back) .st-card-inner {
+  padding: 0;
+  gap: 0;
+}
+
+.st-piece[data-style="bold"].st-card:not(.st-back) .st-mark {
+  background: var(--st-bold-bg, var(--st-accent));
+  color: var(--st-bold-ink, var(--st-on-accent));
+  padding: calc(7cqmin * var(--content-space)) calc(8cqmin * var(--content-space));
+  flex: 0 0 42%;
+  display: flex;
+  align-items: center;
+}
+
+.st-piece[data-style="bold"].st-card:not(.st-back) .st-foot {
+  flex: 1;
+  padding: calc(6cqmin * var(--content-space)) calc(8cqmin * var(--content-space));
+}
+
+.st-piece[data-style="bold"].st-card[data-layout="side"]:not(.st-back) .st-mark {
+  flex: 0 0 40%;
+  max-width: 40%;
+  height: 100%;
+}
+
+.st-piece[data-style="bold"].st-letterhead .st-sheet {
+  padding: 0;
+  gap: 0;
+}
+
+.st-piece[data-style="bold"].st-letterhead .st-head {
+  background: var(--st-bold-bg, var(--st-accent));
+  color: var(--st-bold-ink, var(--st-on-accent));
+  padding: calc(6.5cqmin * var(--content-space)) calc(8cqmin * var(--content-space));
+  align-items: center;
+}
+
+.st-piece[data-style="bold"].st-letterhead .st-head .st-role {
+  color: var(--st-bold-ink, var(--st-on-accent));
+  opacity: 0.85;
+}
+
+.st-piece[data-style="bold"].st-letterhead .st-body {
+  margin-top: 0;
+  padding: calc(7cqmin * var(--content-space)) calc(8cqmin * var(--content-space)) 0;
+}
+
+.st-piece[data-style="bold"].st-letterhead .st-footer {
+  padding: 0 calc(8cqmin * var(--content-space)) calc(5.5cqmin * var(--content-space));
+}
+
+.st-piece[data-style="bold"].st-slip .st-slip-inner {
+  padding: 0;
+  gap: 0;
+}
+
+.st-piece[data-style="bold"].st-slip .st-mark {
+  background: var(--st-bold-bg, var(--st-accent));
+  color: var(--st-bold-ink, var(--st-on-accent));
+  padding: calc(6cqmin * var(--content-space)) calc(9cqmin * var(--content-space));
+}
+
+.st-piece[data-style="bold"].st-slip .st-compliments {
+  margin-top: 0;
+  padding: calc(6cqmin * var(--content-space)) calc(9cqmin * var(--content-space)) 0;
+  font-weight: 700;
+}
+
+.st-piece[data-style="bold"].st-slip .st-footer {
+  padding: 0 calc(9cqmin * var(--content-space)) calc(6cqmin * var(--content-space));
+}
+
+.st-piece[data-style="bold"].st-badge .st-badge-inner {
+  padding: 0;
+}
+
+.st-piece[data-style="bold"].st-badge .st-mark {
+  background: var(--st-bold-bg, var(--st-accent));
+  color: var(--st-bold-ink, var(--st-on-accent));
+  padding: 5.5cqmin 8cqmin;
+}
+
+.st-piece[data-style="bold"].st-badge .st-badge-person {
+  padding: 6cqmin 8cqmin 8cqmin;
+}
+
+.st-piece[data-style="bold"].st-signature .st-sig-inner {
+  padding: 0;
+  gap: 0;
+}
+
+.st-piece[data-style="bold"].st-signature .st-sig-mark {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 6cqmin 7cqmin;
+  background: var(--st-bold-bg, var(--st-accent));
+  color: var(--st-bold-ink, var(--st-on-accent));
+  border-right: 0;
+}
+
+.st-piece[data-style="bold"].st-signature .st-sig-body {
+  padding: 6cqmin 8cqmin;
+}
+
+.st-piece[data-style="bold"]:not(.st-back) .st-edge {
+  display: none;
+}
+
+.st-piece[data-style="bold"].st-back::after {
+  content: '';
+  position: absolute;
+  inset: 5cqmin;
+  border: 0.7cqmin solid var(--st-ink);
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+/* Minimal: pure typographic naked layout */
+.st-piece[data-style="minimal"] .st-edge {
+  display: none;
+}
+
+.st-piece[data-style="minimal"] .st-footline {
+  border-top: 0;
+}
+
+.st-piece[data-style="minimal"].st-signature .st-sig-mark {
+  border-right: 0;
+  padding-right: 2cqmin;
+}
+
+.st-piece[data-style="minimal"] .st-wordmark {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ── Edge & rule overrides (data-edge-style) ──────────────────────────────── */
+
+.st-piece[data-edge-style="none"] .st-edge {
+  display: none;
+}
+
+.st-piece[data-edge-style="sharp"]:not(.st-back) .st-edge {
+  display: block;
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  border: 0;
+  background: var(--st-accent);
+  height: 4.4cqmin;
+}
+
+.st-piece[data-edge-style="sharp"].st-letterhead .st-edge {
+  height: 1.1cqmin;
+}
+
+.st-piece[data-edge-style="sharp"].st-slip .st-edge {
+  height: 2.2cqmin;
+}
+
+.st-piece[data-edge-style="hairline"]:not(.st-back) .st-edge {
+  display: block;
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  border: 0;
+  background: var(--st-accent);
+  height: 0.4cqmin;
+}
+
+.st-piece[data-edge-style="hairline"].st-letterhead .st-edge {
+  height: 0.2cqmin;
+}
+
+.st-piece[data-edge-style="accent"]:not(.st-back) .st-edge {
+  display: block;
+  top: auto;
+  left: calc(8cqmin * var(--content-space));
+  right: calc(8cqmin * var(--content-space));
+  bottom: 3cqmin;
+  width: auto;
+  border: 0;
+  background: var(--st-accent);
+  height: 1.8cqmin;
+}
+
+.st-piece[data-edge-style="accent"].st-letterhead .st-edge {
+  height: 0.6cqmin;
+  bottom: 2cqmin;
+}
+
+.st-piece[data-edge-style="accent"].st-slip .st-edge {
+  height: 1.2cqmin;
+  bottom: 2.2cqmin;
+}

@@ -5,7 +5,7 @@ description: "Operate the Lolly Pricing tool (pricing-table) using its declared 
 
 # Pricing
 
-Tool ID: `pricing-table`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
+Tool ID: `pricing-table`. Tool version: `1.4.0`. Engine range: `^1.358.0`.
 
 Plans as columns, features as rows, ticks and crosses, and one plan picked out as the recommended one.
 
@@ -23,6 +23,7 @@ Required host APIs: none. Device capabilities: none.
 | data | table | t |
 | heading | text |  |
 | subheading | text |  |
+| billingNote | text |  |
 | cta | text |  |
 | footnote | text |  |
 | highlight | number |  |
@@ -30,6 +31,7 @@ Required host APIs: none. Device capabilities: none.
 | background | color |  |
 | accent | color |  |
 | layout | select |  |
+| visualStyle | select |  |
 | ground | select |  |
 | density | select |  |
 | motion | select |  |

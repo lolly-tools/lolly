@@ -5,7 +5,7 @@ description: "Operate the Lolly Email tool (email) using its declared inputs and
 
 # Email
 
-Tool ID: `email`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
+Tool ID: `email`. Tool version: `1.4.0`. Engine range: `^1.358.0`.
 
 A mail window mock-up for slides and walkthroughs, or a sendable newsletter, offer or announcement exported as table-based HTML, plain text and a ZIP bundle.
 
@@ -44,6 +44,7 @@ Required host APIs: none. Device capabilities: none.
 | sentAt | text |  |
 | attachments | text |  |
 | status | select |  |
+| style | select |  |
 | orientation | select |  |
 | accent | color |  |
 | background | color |  |
@@ -54,6 +55,8 @@ Required host APIs: none. Device capabilities: none.
 | motion | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
+
+Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
 
 ## Review
 

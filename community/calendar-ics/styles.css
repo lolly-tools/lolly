@@ -138,6 +138,444 @@
   white-space: pre-wrap;
 }
 
+/* ── Event card visual styles (classic keeps the rules above untouched) ─────
+   Every colour resolves through the design-system CSS variables so styles stay
+   readable across grounds, modes, and colourways. */
+
+[data-style="sanctuary"] .cal-stage {
+  padding: calc(36px * var(--content-space, 1));
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 94%, var(--brand-edge, #d4d4d4));
+}
+
+[data-style="sanctuary"] .cal-card {
+  max-width: 636px;
+  border-radius: 22px;
+  background: var(--brand-surface, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--brand-edge, #d4d4d4) 75%, transparent);
+  box-shadow: 0 20px 56px color-mix(in srgb, var(--brand-text, #1d1d1d) 8%, transparent);
+}
+
+[data-style="sanctuary"] .cal-chip {
+  flex: 0 0 144px;
+  gap: 4px;
+  padding: 28px 18px;
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 91%, var(--brand-primary, #1d1d1d));
+  color: var(--brand-text, #1d1d1d);
+  border-right: 1px solid color-mix(in srgb, var(--brand-edge, #d4d4d4) 70%, transparent);
+}
+
+[data-style="sanctuary"] .cal-chip-month {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--brand-muted, #525252);
+}
+
+[data-style="sanctuary"] .cal-chip-day {
+  font-family: var(--font-display, var(--font-brand, Georgia, serif));
+  font-size: 62px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 6px;
+}
+
+[data-style="sanctuary"] .cal-chip-weekday {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand-muted, #525252);
+  opacity: 1;
+}
+
+[data-style="sanctuary"] .cal-main {
+  padding: calc(30px * var(--content-space, 1)) calc(34px * var(--content-space, 1));
+}
+
+[data-style="sanctuary"] .cal-kicker {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+[data-style="sanctuary"] .cal-ext {
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  background: color-mix(in srgb, var(--brand-primary, #1d1d1d) 12%, var(--brand-surface, #ffffff));
+  color: var(--brand-text, #1d1d1d);
+}
+
+[data-style="sanctuary"] .cal-title {
+  font-size: 28px;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  line-height: 1.22;
+}
+
+[data-style="sanctuary"] .cal-when {
+  margin-bottom: 18px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+[data-style="sanctuary"] .cal-meta {
+  gap: 10px;
+}
+
+[data-style="sanctuary"] .cal-meta li {
+  font-size: 13.5px;
+}
+
+[data-style="sanctuary"] .cal-desc {
+  margin-top: 18px;
+  padding-top: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+[data-style="editorial"] .cal-stage {
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 88%, var(--brand-edge, #d4d4d4));
+}
+
+[data-style="editorial"] .cal-card {
+  max-width: 640px;
+  border-radius: 2px;
+  background: var(--brand-surface, #ffffff);
+  border: 1px solid var(--brand-edge, #d4d4d4);
+  box-shadow: none;
+}
+
+[data-style="editorial"] .cal-chip {
+  flex: 0 0 152px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 24px 20px;
+  background: var(--brand-text, #1d1d1d);
+  color: var(--brand-surface, #ffffff);
+  text-align: left;
+}
+
+[data-style="editorial"] .cal-chip-month {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+[data-style="editorial"] .cal-chip-day {
+  font-family: var(--font-display, var(--font-brand, system-ui, sans-serif));
+  font-size: 72px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  font-variant-numeric: tabular-nums;
+  margin: auto 0 10px;
+}
+
+[data-style="editorial"] .cal-chip-weekday {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+
+[data-style="editorial"] .cal-main {
+  padding: calc(28px * var(--content-space, 1)) calc(32px * var(--content-space, 1));
+}
+
+[data-style="editorial"] .cal-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+[data-style="editorial"] .cal-ext {
+  border-radius: 2px;
+  padding: 1px 6px;
+  border: 1px solid var(--brand-edge, #d4d4d4);
+  background: transparent;
+  color: var(--brand-text, #1d1d1d);
+}
+
+[data-style="editorial"] .cal-title {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+[data-style="editorial"] .cal-when {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--brand-edge, #d4d4d4);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+[data-style="editorial"] .cal-desc {
+  border-top: 1px solid var(--brand-edge, #d4d4d4);
+}
+
+[data-style="bold"] .cal-stage {
+  background: var(--brand-primary, #1d1d1d);
+  color: var(--brand-on-primary, #ffffff);
+}
+
+[data-style="bold"] .cal-card {
+  max-width: 632px;
+  border-radius: 14px;
+  background: var(--brand-surface, #ffffff);
+  color: var(--brand-text, #1d1d1d);
+  border: 2px solid var(--brand-text, #1d1d1d);
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--brand-text, #1d1d1d) 28%, transparent);
+}
+
+[data-style="bold"] .cal-chip {
+  flex: 0 0 148px;
+  padding: 26px 16px;
+  background: var(--brand-primary, #1d1d1d);
+  color: var(--brand-on-primary, #ffffff);
+  border-right: 2px solid var(--brand-text, #1d1d1d);
+}
+
+[data-style="bold"] .cal-chip-month {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+[data-style="bold"] .cal-chip-day {
+  font-size: 64px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.96;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-style="bold"] .cal-chip-weekday {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.95;
+}
+
+[data-style="bold"] .cal-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+[data-style="bold"] .cal-ext {
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: var(--brand-primary, #1d1d1d);
+  color: var(--brand-on-primary, #ffffff);
+  font-weight: 700;
+}
+
+[data-style="bold"] .cal-title {
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+[data-style="bold"] .cal-when {
+  font-weight: 650;
+  color: var(--brand-text, #1d1d1d);
+}
+
+[data-style="ticket"] .cal-stage {
+  --cal-stage-bg: color-mix(in srgb, var(--brand-surface, #ffffff) 90%, var(--brand-edge, #d4d4d4));
+  background: var(--cal-stage-bg);
+}
+
+[data-style="ticket"] .cal-card {
+  position: relative;
+  max-width: 632px;
+  border-radius: 12px;
+  overflow: visible;
+  background: var(--brand-surface, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--brand-text, #1d1d1d) 20%, var(--brand-edge, #d4d4d4));
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--brand-text, #1d1d1d) 11%, transparent);
+}
+
+[data-style="ticket"] .cal-chip {
+  position: relative;
+  flex: 0 0 148px;
+  border-radius: 11px 0 0 11px;
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 88%, var(--brand-primary, #1d1d1d));
+  color: var(--brand-text, #1d1d1d);
+  border-right: 2px dashed color-mix(in srgb, var(--brand-text, #1d1d1d) 28%, var(--brand-edge, #d4d4d4));
+}
+
+[data-style="ticket"] .cal-chip::before,
+[data-style="ticket"] .cal-chip::after {
+  content: "";
+  position: absolute;
+  right: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cal-stage-bg);
+  border: 1px solid color-mix(in srgb, var(--brand-text, #1d1d1d) 20%, var(--brand-edge, #d4d4d4));
+  z-index: 2;
+}
+
+[data-style="ticket"] .cal-chip::before {
+  top: -11px;
+  clip-path: inset(50% 0 0 0);
+}
+
+[data-style="ticket"] .cal-chip::after {
+  bottom: -11px;
+  clip-path: inset(0 0 50% 0);
+}
+
+[data-style="ticket"] .cal-chip-month {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--brand-muted, #525252);
+}
+
+[data-style="ticket"] .cal-chip-day {
+  font-size: 60px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-style="ticket"] .cal-chip-weekday {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand-muted, #525252);
+  opacity: 1;
+}
+
+[data-style="ticket"] .cal-main {
+  padding: calc(26px * var(--content-space, 1)) calc(30px * var(--content-space, 1)) calc(26px * var(--content-space, 1)) calc(32px * var(--content-space, 1));
+}
+
+[data-style="ticket"] .cal-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+[data-style="ticket"] .cal-ext {
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--brand-text, #1d1d1d) 28%, var(--brand-edge, #d4d4d4));
+  background: transparent;
+  color: var(--brand-text, #1d1d1d);
+  font-weight: 700;
+}
+
+[data-style="ticket"] .cal-title {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+[data-style="ticket"] .cal-desc {
+  border-top-style: dashed;
+  border-top-color: color-mix(in srgb, var(--brand-text, #1d1d1d) 20%, var(--brand-edge, #d4d4d4));
+}
+
+[data-style="minimal"] .cal-stage {
+  background: var(--brand-surface, #ffffff);
+  padding: calc(36px * var(--content-space, 1));
+}
+
+[data-style="minimal"] .cal-card {
+  max-width: 640px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+
+[data-style="minimal"] .cal-chip {
+  flex: 0 0 132px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 26px 24px 26px 0;
+  background: transparent;
+  color: var(--brand-text, #1d1d1d);
+  text-align: left;
+  border-right: 1px solid var(--brand-edge, #d4d4d4);
+}
+
+[data-style="minimal"] .cal-chip-month {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--brand-muted, #525252);
+}
+
+[data-style="minimal"] .cal-chip-day {
+  font-size: 62px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  margin: 8px 0 10px;
+}
+
+[data-style="minimal"] .cal-chip-weekday {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--brand-muted, #525252);
+  opacity: 1;
+}
+
+[data-style="minimal"] .cal-main {
+  padding: 26px 0 26px calc(30px * var(--content-space, 1));
+}
+
+[data-style="minimal"] .cal-kicker {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+[data-style="minimal"] .cal-ext {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--brand-muted, #525252);
+  letter-spacing: 0.08em;
+}
+
+[data-style="minimal"] .cal-title {
+  font-size: 28px;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+}
+
+[data-style="minimal"] .cal-when {
+  font-weight: 400;
+}
+
+[data-style="minimal"] .cal-desc {
+  border-top-color: color-mix(in srgb, var(--brand-edge, #d4d4d4) 75%, transparent);
+}
+
 /* ── Month grid (view=month) ─────────────────────────────────────────────────
    The printable side of the same data: a wall sheet, not a card. Type and
    colour follow the active brand through the chrome vars, with light print
@@ -284,3 +722,121 @@
 .cm-sheet { padding: calc(32px * var(--content-space, 1)); }
 
 .cal-title, .cm-title { font-family: var(--font-display, var(--font-brand, system-ui, sans-serif)); }
+
+/* ── Month grid visual styles (never put brand-primary on one-sided borders) ─ */
+
+[data-style="sanctuary"] .cm-sheet {
+  gap: 14px;
+  background: var(--brand-surface, #ffffff);
+}
+
+[data-style="sanctuary"] .cm-title {
+  font-weight: 450;
+  letter-spacing: 0.01em;
+}
+
+[data-style="sanctuary"] .cm-grid {
+  border-radius: 14px;
+  border-color: color-mix(in srgb, var(--brand-edge, #d4d4d4) 75%, transparent);
+}
+
+[data-style="sanctuary"] .cm-dows {
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 88%, var(--brand-primary, #1d1d1d));
+  color: var(--brand-text, #1d1d1d);
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-edge, #d4d4d4) 80%, transparent);
+}
+
+[data-style="sanctuary"] .cm-chip {
+  border-radius: 999px;
+  padding: 2px 6px;
+  background: color-mix(in srgb, var(--brand-primary, #1d1d1d) 13%, transparent);
+}
+
+[data-style="editorial"] .cm-title {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+[data-style="editorial"] .cm-grid {
+  border-radius: 0;
+  border-color: var(--brand-text, #1d1d1d);
+}
+
+[data-style="editorial"] .cm-dows {
+  background: var(--brand-text, #1d1d1d);
+  color: var(--brand-surface, #ffffff);
+}
+
+[data-style="editorial"] .cm-chip {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--brand-text, #1d1d1d) 10%, transparent);
+}
+
+[data-style="bold"] .cm-title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+[data-style="bold"] .cm-grid {
+  border-radius: 10px;
+  border: 2px solid var(--brand-text, #1d1d1d);
+}
+
+[data-style="bold"] .cm-dows {
+  background: var(--brand-primary, #1d1d1d);
+  color: var(--brand-on-primary, #ffffff);
+}
+
+[data-style="bold"] .cm-chip {
+  border-radius: 4px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--brand-primary, #1d1d1d) 24%, transparent);
+}
+
+[data-style="ticket"] .cm-grid {
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--brand-text, #1d1d1d) 24%, var(--brand-edge, #d4d4d4));
+}
+
+[data-style="ticket"] .cm-row + .cm-row {
+  border-top-style: dashed;
+  border-top-color: color-mix(in srgb, var(--brand-text, #1d1d1d) 22%, var(--brand-edge, #d4d4d4));
+}
+
+[data-style="ticket"] .cm-dows {
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 86%, var(--brand-primary, #1d1d1d));
+  color: var(--brand-text, #1d1d1d);
+}
+
+[data-style="ticket"] .cm-chip {
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--brand-text, #1d1d1d) 18%, var(--brand-edge, #d4d4d4));
+  background: color-mix(in srgb, var(--brand-surface, #ffffff) 92%, var(--brand-primary, #1d1d1d));
+}
+
+[data-style="minimal"] .cm-title {
+  font-weight: 450;
+  letter-spacing: -0.015em;
+}
+
+[data-style="minimal"] .cm-grid {
+  border: none;
+  border-radius: 0;
+}
+
+[data-style="minimal"] .cm-dows {
+  background: transparent;
+  color: var(--brand-muted, #525252);
+  border-bottom: 1px solid var(--brand-text, #1d1d1d);
+}
+
+[data-style="minimal"] .cm-day + .cm-day,
+[data-style="minimal"] .cm-wk + .cm-day {
+  border-left-color: color-mix(in srgb, var(--brand-edge, #d4d4d4) 55%, transparent);
+}
+
+[data-style="minimal"] .cm-chip {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--brand-text, #1d1d1d) 8%, transparent);
+}

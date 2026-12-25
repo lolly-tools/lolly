@@ -58,6 +58,9 @@
     "type": "select",
     "display": "segmented",
     "default": "normal",
+    "showIf": {
+      "metric": "wcag"
+    },
     "help": "Large text is 18pt, or 14pt bold. It passes at a lower ratio: AA 3:1 and AAA 4.5:1, against 4.5:1 and 7:1 for normal text.",
     "options": [
       {

@@ -42,6 +42,7 @@ Some features reach the network only when you use them, and each is visible in t
 - clicking an **ICC press-profile preset** fetches that profile from the ICC's public registry at color.org;
 - playing the optional built-in **radio** streams from the station;
 - entering a location in **Meeting Planner** looks that place up at open-meteo's geocoding service for its coordinates and time zone, once per city (answers are saved on your device), and the field says so where you type;
+- viewing a place in **Lolly Street Map** that is not one of its twelve bundled city centres downloads that part of the map from openfreemap.org, once per area (it is saved on your device), and the City field says so;
 - **Lolly URL Screenshot** loads the address you typed, and you watch it happen.
 
 A tool that declares a network capability may fetch only from the hosts its manifest allowlists, and that check fails closed. No tool shipped today declares one, so the browser-enforced Content-Security-Policy limits the list above to its hosts. The [privacy policy](/info/privacy.html) has the canonical table of all of these, including managed-instance traffic such as policy refreshes and enabled reporting.

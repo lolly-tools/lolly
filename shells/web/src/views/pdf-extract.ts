@@ -48,6 +48,7 @@ import { backHomeHtml, mountBackPill } from '../components/back-pill.ts';
 import { mountHomeFab } from '../components/home-fab.ts';
 import { mountThemeFab } from '../components/theme-toggle.ts';
 import { mountProfileFab } from '../components/profile-menu.ts';
+import { unwireHelpTips, wireHelpTips } from '../components/help-tip.ts';
 import { mountSavedToAssetsLine } from '../lib/return-to-shelf.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { UserFontsHost } from '../user-fonts.ts';
@@ -468,6 +469,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
   const drop = viewEl.querySelector<HTMLElement>('[data-drop]')!;
   const input = drop.querySelector<HTMLInputElement>('input[type="file"]')!;
   const out = viewEl.querySelector<HTMLElement>('[data-out]')!;
+  wireHelpTips(out);
 
   let current: Extracted | null = null;
   /** The open document - kept for the lazy per-page SVG renders. */
@@ -477,6 +479,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
   let active = true;
   (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => {
     active = false;
+    unwireHelpTips(out);
     reset();
   };
   /** Can this shell read a scanned page? The AI policy and a wasm-capable

@@ -98,6 +98,16 @@
     "section": "Text"
   },
   {
+    "id": "billingNote",
+    "label": "Billing note",
+    "type": "text",
+    "default": "",
+    "maxLength": 120,
+    "placeholder": "Billed annually. Save 20%.",
+    "help": "Optional short note shown beneath the heading and sub-heading, such as billing cadence or tax details.",
+    "section": "Text"
+  },
+  {
     "id": "cta",
     "label": "Button label",
     "type": "text",
@@ -153,21 +163,72 @@
   },
   {
     "id": "layout",
-    "display": "segmented",
+    "display": "picker",
     "label": "Layout",
     "type": "select",
     "default": "cards",
     "options": [
       {
         "value": "cards",
-        "label": "Cards"
+        "label": "Cards",
+        "group": "Structure",
+        "glyph": "M3 5h5v14H3zM9.5 4h5v16h-5zM16 5h5v14h-5z"
       },
       {
         "value": "grid",
-        "label": "Comparison grid"
+        "label": "Comparison grid",
+        "group": "Structure",
+        "glyph": "M3 4h18v16H3zM3 9h18M3 13h18M3 17h18M9 4v16M15 4v16"
+      },
+      {
+        "value": "matrix",
+        "label": "Matrix",
+        "group": "Structure",
+        "glyph": "M3 5h18M3 9h18M3 13h18M3 17h18M3 20h18M8.5 5v15M14.5 5v15"
+      },
+      {
+        "value": "spotlight",
+        "label": "Spotlight",
+        "group": "Structure",
+        "glyph": "M3 7h4.5v11H3zM9 3h6v18H9zM16.5 7H21v11h-4.5z"
       }
     ],
-    "help": "Cards gives each plan its own panel. Comparison grid is flat, with a hairline under every feature row.",
+    "help": "Cards gives each plan its own panel. Comparison grid is flat with hairlines. Matrix renders a horizontal comparison table. Spotlight elevates the featured plan.",
+    "section": "Look"
+  },
+  {
+    "id": "visualStyle",
+    "display": "picker",
+    "label": "Visual style",
+    "type": "select",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic",
+        "group": "Style",
+        "glyph": "M4 5h16v14H4zM4 10h16M10 5v14"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary",
+        "group": "Style",
+        "glyph": "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 9h10M7 13h6M7 16h4"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial",
+        "group": "Style",
+        "glyph": "M3 5h18M3 9h18M3 19h18M9 9v10M15 9v10"
+      },
+      {
+        "value": "contrast",
+        "label": "Contrast",
+        "group": "Style",
+        "glyph": "M3 4h18v16H3zM3 4h18v5H3zM6 13h5M6 16h12"
+      }
+    ],
+    "help": "Classic keeps the clean default sheet. Sanctuary adds airy spacing and delicate hairlines. Editorial uses sharp architectural rules. Contrast applies bold borders and an inverted featured header.",
     "section": "Look"
   },
   {

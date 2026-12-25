@@ -472,6 +472,40 @@
     ]
   },
   {
+    "id": "style",
+    "label": "Visual style",
+    "type": "select",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "swiss",
+        "label": "Swiss"
+      },
+      {
+        "value": "bold",
+        "label": "Bold"
+      },
+      {
+        "value": "minimal",
+        "label": "Minimal"
+      }
+    ],
+    "help": "Visual tone for both mock-up windows and sendable email layouts.",
+    "section": "Style"
+  },
+  {
     "id": "orientation",
     "display": "segmented",
     "label": "Orientation",

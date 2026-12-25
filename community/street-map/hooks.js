@@ -1,20 +1,32 @@
 /**
  * Street Map hooks.
  *
- * The interactive map itself lives in the template <script> (it needs the DOM
- * and d3, which the sandboxed hook context doesn't have). The hook's only job is
- * to normalise input values and expose them as `_`-prefixed extras so the
- * template script can read them - declared input IDs get wrapped in HTML comment
- * markers by the engine's annotateTemplate, which would break JS if read inside
- * <script>. See meeting-planner for the same pattern.
+ * lib/map.js finds the city, loads its map and draws it, because that needs the DOM and
+ * a download. This hook reads the settings and the GPX route, and hands them over as one
+ * encoded value (`_cfg`): a city is free text, so it must never land in a script as code.
  *
  * The GPX route is parsed HERE, with string + regex work only: no DOMParser, so
  * the CLI (jsdom-free hook context) reads the same file the browser does. What
- * the hook hands over is plain "lon,lat" lists - it never projects anything.
- * Projection stays in the template script, which draws the route with the SAME
- * d3 geoPath/projection objects that draw the roads, so a route can never sit
- * off the streets it was recorded on.
+ * the hook hands over is plain [lon, lat] lists - it never projects anything.
+ * lib/map.js puts the route through the same projection as the roads, so a route
+ * can never sit off the streets it was recorded on.
+ *
+ * The blueprint and poster themes take their colours from the active brand, checked for
+ * contrast here because this is where the brand tokens can be read.
  */
+
+var THEMES = [
+  'light',
+  'dark',
+  'sanctuary',
+  'blueprint',
+  'transit',
+  'poster',
+  'nordic',
+  'high-contrast',
+];
+
+var FRAMES = ['bleed', 'matted', 'poster', 'medallion'];
 
 /* Rendered track points, after downsampling. A watch export can carry tens of
    thousands of trackpoints and every one of them would ride into the extras
@@ -31,6 +43,170 @@ var LON_RE = /\blon\s*=\s*["']?([^"'\s>/]+)/i;
 
 function round6(n) {
   return Math.round(n * 1e6) / 1e6;
+}
+
+/* ── Small deterministic hex colour utilities for token-derived themes ──────── */
+var HEX3_RE = /^#([0-9a-fA-F]{3})$/;
+var HEX6_RE = /^#([0-9a-fA-F]{6})$/;
+
+function parseHex(v) {
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  const m3 = HEX3_RE.exec(s);
+  if (m3) {
+    const h = m3[1];
+    return [
+      parseInt(h[0] + h[0], 16),
+      parseInt(h[1] + h[1], 16),
+      parseInt(h[2] + h[2], 16),
+    ];
+  }
+  const m6 = HEX6_RE.exec(s);
+  if (m6) {
+    const f = m6[1];
+    return [
+      parseInt(f.slice(0, 2), 16),
+      parseInt(f.slice(2, 4), 16),
+      parseInt(f.slice(4, 6), 16),
+    ];
+  }
+  return null;
+}
+
+function toByte(n) {
+  return Math.max(0, Math.min(255, Math.round(n)));
+}
+
+function toHex(rgb) {
+  const r = toByte(rgb[0]).toString(16);
+  const g = toByte(rgb[1]).toString(16);
+  const b = toByte(rgb[2]).toString(16);
+  return '#' + (r.length < 2 ? '0' + r : r) + (g.length < 2 ? '0' + g : g) + (b.length < 2 ? '0' + b : b);
+}
+
+function mixHex(a, b, t) {
+  const ca = parseHex(a);
+  const cb = parseHex(b);
+  if (!ca || !cb) return a;
+  const u = Math.max(0, Math.min(1, t));
+  return toHex([
+    ca[0] + (cb[0] - ca[0]) * u,
+    ca[1] + (cb[1] - ca[1]) * u,
+    ca[2] + (cb[2] - ca[2]) * u,
+  ]);
+}
+
+function relLum(hex) {
+  const rgb = parseHex(hex);
+  if (!rgb) return 0;
+  const c = rgb.map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+
+function contrastRatio(a, b) {
+  const l1 = relLum(a);
+  const l2 = relLum(b);
+  const hi = Math.max(l1, l2);
+  const lo = Math.min(l1, l2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function ensureContrast(fg, bg, minRatio, fallbackDark, fallbackLight) {
+  if (contrastRatio(fg, bg) >= minRatio) return fg;
+  const cd = contrastRatio(fallbackDark, bg);
+  const cl = contrastRatio(fallbackLight, bg);
+  const target = cd >= cl ? fallbackDark : fallbackLight;
+  for (let i = 1; i <= 10; i++) {
+    const candidate = mixHex(fg, target, i / 10);
+    if (contrastRatio(candidate, bg) >= minRatio) return candidate;
+  }
+  return target;
+}
+
+async function resolveBrandToken(ref) {
+  if (typeof host === 'undefined' || !host || !host.tokens || typeof host.tokens.resolve !== 'function') {
+    return null;
+  }
+  try {
+    const v = await host.tokens.resolve(ref);
+    if (typeof v === 'string' && parseHex(v)) return toHex(parseHex(v));
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+async function deriveBrandPalette(theme) {
+  if (theme !== 'blueprint' && theme !== 'poster') return null;
+  const primary = await resolveBrandToken('{color.semantic.primary}');
+  const secondary = await resolveBrandToken('{color.semantic.secondary}');
+  const surface = await resolveBrandToken('{color.semantic.surface}');
+  const text = await resolveBrandToken('{color.semantic.text}');
+  if (!primary && !secondary && !surface && !text) return null;
+
+  const p = primary || '#335577';
+  const s = secondary || p;
+  const surf = surface && relLum(surface) > 0.6 ? surface : '#f4f1ea';
+  const ink = text && relLum(text) < 0.25 ? text : '#111827';
+
+  if (theme === 'blueprint') {
+    const bpBase = '#0b1e33';
+    let bg = mixHex(bpBase, p, 0.26);
+    if (relLum(bg) > 0.08) bg = mixHex(bpBase, p, 0.14);
+    const road = ensureContrast(mixHex('#edf4fb', p, 0.08), bg, 9, '#0b1e33', '#f4f8fc');
+    const water = mixHex(bg, s, 0.24);
+    const waterLine = ensureContrast(mixHex('#72a8d8', s, 0.35), bg, 3.2, '#0b1e33', '#b8d7f0');
+    let route = ensureContrast('#f5a623', bg, 5.5, '#111111', '#ffd166');
+    if (contrastRatio(route, road) < 1.8) route = '#ff9f1c';
+    return {
+      bg,
+      road,
+      water,
+      waterLine,
+      route,
+      ink: ensureContrast('#f0f6fc', bg, 9, '#0b1e33', '#ffffff'),
+      muted: ensureContrast(mixHex('#a5c2dc', road, 0.2), bg, 4.5, '#0b1e33', '#d9e8f6'),
+      rule: ensureContrast(mixHex(bg, road, 0.42), bg, 2.4, '#0b1e33', '#a6c7e2'),
+      mat: mixHex(bg, '#000000', 0.22),
+      band: mixHex(bg, '#000000', 0.32),
+      bandInk: '#f4f8fc',
+      grid: mixHex(bg, road, 0.14),
+      building: mixHex(bg, road, 0.16),
+      green: mixHex(mixHex(bg, '#2f8f5b', 0.3), s, 0.08),
+      rail: mixHex(bg, road, 0.5),
+    };
+  }
+
+  /* Poster: bold duotone screenprint anchored in active brand surface/ink/primary. */
+  const posterBg = surf;
+  const posterRoad = ensureContrast(p, posterBg, 3.5, ink, '#f4f1ea');
+  const posterWater = mixHex(posterBg, posterRoad, 0.18);
+  const posterWaterLine = ensureContrast(mixHex(posterBg, s, 0.55), posterBg, 2.2, ink, '#ffffff');
+  const posterBand = ensureContrast(p, '#ffffff', 4.5, ink, '#111827');
+  const posterBandInk = ensureContrast('#faf8f4', posterBand, 4.8, '#111111', '#ffffff');
+  const posterRoute = contrastRatio('#c81e3a', posterRoad) >= 1.5 && contrastRatio('#c81e3a', posterBg) >= 3.5
+    ? '#c81e3a'
+    : ensureContrast('#d97706', posterBg, 3.5, '#7c2d12', '#fef3c7');
+  return {
+    bg: posterBg,
+    road: posterRoad,
+    water: posterWater,
+    waterLine: posterWaterLine,
+    route: posterRoute,
+    ink: ensureContrast(ink, posterBg, 7, '#111827', '#ffffff'),
+    muted: ensureContrast(mixHex(ink, posterBg, 0.42), posterBg, 4.5, '#333333', '#e5e7eb'),
+    rule: ensureContrast(mixHex(ink, posterBg, 0.25), posterBg, 3.0, '#111827', '#d1d5db'),
+    mat: mixHex(posterBg, '#ffffff', 0.45),
+    band: posterBand,
+    bandInk: posterBandInk,
+    grid: '',
+    building: mixHex(posterBg, posterRoad, 0.13),
+    green: mixHex(posterBg, '#6f9a4e', 0.3),
+    rail: mixHex(posterBg, ink, 0.45),
+  };
 }
 
 /* Pull every point of the wanted kinds out of one chunk of GPX text.
@@ -140,58 +316,76 @@ function gpxFor(text) {
   return _lastParse;
 }
 
-function compute(inputs) {
-  const theme           = inputs.theme === 'dark' ? 'dark' : 'light';
-  const city            = (inputs.city || 'nuremberg').trim();
-  const minorRoadWeight = Math.max(0.1, Number(inputs.minorRoadWeight) || 1);
-  const majorRoadWeight = Math.max(0.1, Number(inputs.majorRoadWeight) || 1);
-  const waterWeight     = Math.max(0.1, Number(inputs.waterWeight) || 1);
-  const showWater       = inputs.showWater !== false && inputs.showWater !== 'false';
-  const roadColor       = (inputs.roadColor || '').trim();
-  const waterColor      = (inputs.waterColor || '').trim();
-  const background       = (inputs.background || '').trim();
-  const view            = (inputs.view || '').trim();
-  const routeColor      = (inputs.routeColor || '').trim();
-  const routeWidth      = Math.max(0.2, Number(inputs.routeWidth) || 3);
+function text(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
 
+/* Switches arrive as booleans from the sidebar and as text from a link. */
+function on(value, fallback) {
+  if (value === undefined || value === null || value === '') return fallback;
+  return value !== false && value !== 'false' && value !== '0';
+}
+
+function atLeast(min, value, fallback) {
+  return Math.max(min, Number(value) || fallback);
+}
+
+async function compute(inputs) {
+  const theme = THEMES.includes(text(inputs.theme)) ? text(inputs.theme) : 'light';
+  const frame = FRAMES.includes(text(inputs.frame)) ? text(inputs.frame) : 'bleed';
+  const view = text(inputs.view);
   const route = gpxFor(typeof inputs.route === 'string' ? inputs.route : '');
-  const hasRoute = route.lines.length > 0 || route.dots.length > 0;
+  const cfg = {
+    city: text(inputs.city),
+    theme,
+    frame,
+    brand: await deriveBrandPalette(theme),
+    view,
+    heading: text(inputs.heading),
+    subheading: text(inputs.subheading),
+    showTitle: on(inputs.showTitle, false),
+    showCoordinates: on(inputs.showCoordinates, false),
+    showScale: on(inputs.showScale, false),
+    showCompass: on(inputs.showCompass, false),
+    minorWeight: atLeast(0.1, inputs.minorRoadWeight, 1),
+    majorWeight: atLeast(0.1, inputs.majorRoadWeight, 1),
+    waterWeight: atLeast(0.1, inputs.waterWeight, 1),
+    showWater: on(inputs.showWater, true),
+    showBuildings: on(inputs.showBuildings, false),
+    showParks: on(inputs.showParks, false),
+    showRail: on(inputs.showRail, false),
+    showCredit: on(inputs.showCredit, true),
+    roadColor: text(inputs.roadColor),
+    waterColor: text(inputs.waterColor),
+    buildingColor: text(inputs.buildingColor),
+    parkColor: text(inputs.parkColor),
+    railColor: text(inputs.railColor),
+    background: text(inputs.background),
+    routeColor: text(inputs.routeColor),
+    routeWidth: atLeast(0.2, inputs.routeWidth, 3),
+    routeLines: route.lines,
+    routeDots: route.dots,
+    // Auto-fit only while the viewport is untouched: an explicit pan or zoom
+    // has written `view`, and the user's framing always wins from then on.
+    routeFit: (route.lines.length > 0 || route.dots.length > 0) && !view,
+  };
 
   return {
-    // Declared values - only used in attribute context in the markup (safe).
     theme,
-    city,
-
+    frame,
     // Route report - plain extras, so the template can show them as text.
     routeWarning: routeWarning(route),
     routePoints: route.points,
     routeSegments: route.lines.length,
-
-    // Extras for the template <script> (keys don't match input IDs → not annotated).
-    _theme:           theme,
-    _city:            city,
-    _minorRoadWeight: String(minorRoadWeight),
-    _majorRoadWeight: String(majorRoadWeight),
-    _waterWeight:     String(waterWeight),
-    _showWater:       showWater ? 'yes' : 'no',
-    _roadColor:       roadColor,
-    _waterColor:      waterColor,
-    _background:      background,
-    _view:            view,
-    _routeSegs:       route.lines.map(encodePts).join('|'),
-    _routeDots:       encodePts(route.dots),
-    _routeColor:      routeColor,
-    _routeWidth:      String(routeWidth),
-    // Auto-fit only while the viewport is untouched: an explicit pan or zoom
-    // has written `view`, and the user's framing always wins from then on.
-    _routeFit:        hasRoute && !view ? 'yes' : 'no',
+    // encodeURIComponent keeps ' as it is, and the template quotes this value with one.
+    _cfg: encodeURIComponent(JSON.stringify(cfg)).replace(/'/g, '%27'),
   };
 }
 
-function onInit({ model }) {
+async function onInit({ model }) {
   return compute(Object.fromEntries(model.map((i) => [i.id, i.value])));
 }
 
-function onInput({ model }) {
+async function onInput({ model }) {
   return compute(Object.fromEntries(model.map((i) => [i.id, i.value])));
 }

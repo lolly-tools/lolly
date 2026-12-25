@@ -3,7 +3,7 @@
   "name": "Doc Studio",
   "description": "Write a multi-page document on the canvas - rich text, headings, tables and inserted Lolly renders that flow onto pages and export as a PDF.",
   "a11yLabel": "{{default docTitle \"Untitled\"}} - multi-page document",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "engineVersion": "^1.358.0",
   "status": "official",
   "category": "designer",
@@ -23,7 +23,13 @@
     "compose"
   ],
   "render": {
-    "sectionIcons": { "Treatment": "paintbrush" },
+    "sectionIcons": {
+      "Sheet": "document",
+      "Typography": "font",
+      "Treatment": "palette",
+      "Optional details": "sliders"
+    },
+    "denseSections": ["Sheet", "Typography", "Treatment"],
     "width": 794,
     "height": 1123,
     "formats": ["pdf", "pptx", "svg", "penpot", "md", "docx", "odt", "html"],
@@ -50,6 +56,7 @@
       "label": "Page size",
       "type": "select",
       "default": "a4",
+      "section": "Sheet",
       "help": "Sets every page's size and the exported PDF page size.",
       "options": [
         {
@@ -88,6 +95,7 @@
       "label": "Original author",
       "type": "text",
       "default": "",
+      "section": "Optional details",
       "help": "The author of an imported document, filled in automatically from the file's own properties. The exported document credits them alongside you. Clear it to leave them out."
     },
     {
@@ -95,6 +103,7 @@
       "label": "Body typeface",
       "type": "select",
       "default": "SUSE",
+      "section": "Typography",
       "help": "The whole document is set in this face. Pasted text is normalised to it, so exports keep the design system's face.",
       "options": [
         {
@@ -112,6 +121,7 @@
       "label": "Accent colour",
       "type": "color",
       "default": "{color.semantic.secondary}",
+      "section": "Typography",
       "help": "Used for headings, rules and table headers."
     },
     {
@@ -119,11 +129,15 @@
       "label": "Paper",
       "type": "select",
       "default": "system",
-      "help": "Design system follows the colourway and treatment for this piece.",
+      "help": "Design system follows the colourway and treatment. Sanctuary, Editorial, Swiss and Technical apply curated margins, rules and typography.",
       "options": [
         {"value": "system", "label": "Design system"},
         {"value": "light", "label": "Light"},
-        {"value": "dark", "label": "Dark"}
+        {"value": "dark", "label": "Dark"},
+        {"value": "sanctuary", "label": "Sanctuary"},
+        {"value": "editorial", "label": "Editorial"},
+        {"value": "swiss", "label": "Swiss"},
+        {"value": "technical", "label": "Technical"}
       ]
     },
     {
@@ -131,6 +145,7 @@
       "label": "Page numbers",
       "type": "boolean",
       "default": true,
+      "section": "Sheet",
       "help": "Show \"n / total\" in the footer of each page."
     },
     {
@@ -139,6 +154,7 @@
       "type": "select",
       "default": "1",
       "urlKey": "col",
+      "section": "Sheet",
       "help": "Number of text columns per page. Content flows down each column, then onto the next page.",
       "options": [
         {
@@ -207,6 +223,47 @@
         {"value": "spacious", "label": "Spacious"}
       ],
       "section": "Treatment"
+    }
+  ],
+  "examples": [
+    {
+      "label": "Sanctuary report",
+      "values": {
+        "theme": "sanctuary",
+        "density": "spacious",
+        "pageSize": "a4",
+        "docTitle": "Annual Quiet Study",
+        "content": "{\"type\":\"doc\",\"content\":[{\"type\":\"heading\",\"attrs\":{\"level\":1},\"content\":[{\"type\":\"text\",\"text\":\"Annual Quiet Study\"}]},{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Generous margins, calm hierarchy and light hairline rules keep long-form reports effortless to read.\"}]},{\"type\":\"blockquote\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Restraint lets structure carry the page without competing with the message.\"}]}]},{\"type\":\"heading\",\"attrs\":{\"level\":2},\"content\":[{\"type\":\"text\",\"text\":\"Key findings\"}]},{\"type\":\"table\",\"attrs\":{\"border\":\"rows\",\"pad\":\"roomy\"},\"content\":[{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Metric\"}]}]},{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Change\"}]}]}]},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Completion rate\"}]}]},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"+18%\"}]}]}]},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Review cycles\"}]}]},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"-2 rounds\"}]}]}]}]}]}"
+      }
+    },
+    {
+      "label": "Editorial feature",
+      "values": {
+        "theme": "editorial",
+        "columns": "2",
+        "pageSize": "a4",
+        "docTitle": "Issue 14 · Field Notes",
+        "content": "{\"type\":\"doc\",\"content\":[{\"type\":\"heading\",\"attrs\":{\"level\":4},\"content\":[{\"type\":\"text\",\"text\":\"Feature essay\"}]},{\"type\":\"heading\",\"attrs\":{\"level\":1},\"content\":[{\"type\":\"text\",\"text\":\"Notes from the workshop floor\"}]},{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Strong display proportions and crisp accent rules turn shared notes into a magazine-grade spread across two balanced columns.\"}]},{\"type\":\"blockquote\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Every column keeps the eye moving cleanly from headline to evidence.\"}]}]},{\"type\":\"heading\",\"attrs\":{\"level\":2},\"content\":[{\"type\":\"text\",\"text\":\"What lasted\"}]},{\"type\":\"bulletList\",\"content\":[{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Consistent headings across print and screen\"}]}]},{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Shared token palettes that adapt automatically\"}]}]},{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Readable pull-quotes framed by hairlines\"}]}]}]}]}"
+      }
+    },
+    {
+      "label": "Swiss specification",
+      "values": {
+        "theme": "swiss",
+        "pageSize": "a4",
+        "docTitle": "Grid System Brief",
+        "content": "{\"type\":\"doc\",\"content\":[{\"type\":\"heading\",\"attrs\":{\"level\":1},\"content\":[{\"type\":\"text\",\"text\":\"Grid System Brief\"}]},{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Architectural borders, square geometry and tight spacing lock every section to a disciplined page grid.\"}]},{\"type\":\"heading\",\"attrs\":{\"level\":2},\"content\":[{\"type\":\"text\",\"text\":\"Module ratios\"}]},{\"type\":\"table\",\"attrs\":{\"border\":\"grid\",\"pad\":\"normal\"},\"content\":[{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Element\"}]}]},{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Scale\"}]}]},{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Weight\"}]}]}]},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Heading 1\"}]}]},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"2.35x\"}]}]},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"800\"}]}]}]},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Heading 2\"}]}]},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"1.50x\"}]}]},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"700\"}]}]}]}]},{\"type\":\"heading\",\"attrs\":{\"level\":2},\"content\":[{\"type\":\"text\",\"text\":\"Rules\"}]},{\"type\":\"orderedList\",\"content\":[{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Align all prose flush left to the baseline grid.\"}]}]},{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Keep corner radii at zero for structural elements.\"}]}]}]}]}"
+      }
+    },
+    {
+      "label": "Technical handbook",
+      "values": {
+        "theme": "technical",
+        "font": "SUSE Mono",
+        "pageSize": "letter",
+        "docTitle": "Service Runbook v2",
+        "content": "{\"type\":\"doc\",\"content\":[{\"type\":\"heading\",\"attrs\":{\"level\":4},\"content\":[{\"type\":\"text\",\"text\":\"Operational spec\"}]},{\"type\":\"heading\",\"attrs\":{\"level\":1},\"content\":[{\"type\":\"text\",\"text\":\"Service Runbook v2\"}]},{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Monospace labels, crisp callout borders and structured code blocks support reproducible handoffs.\"}]},{\"type\":\"heading\",\"attrs\":{\"level\":2},\"content\":[{\"type\":\"text\",\"text\":\"Quick verification\"}]},{\"type\":\"codeBlock\",\"content\":[{\"type\":\"text\",\"text\":\"pnpm run validate:catalog\\npnpm run cli doc-studio --export=pdf\"}]},{\"type\":\"blockquote\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Verify checksums before publishing a revision to the shared archive.\"}]}]}]}"
+      }
     }
   ]
 }

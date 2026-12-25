@@ -31,6 +31,7 @@ const REMINDER_LABEL = {
   '5': '5 minutes before', '10': '10 minutes before', '15': '15 minutes before',
   '30': '30 minutes before', '60': '1 hour before', '1440': '1 day before',
 };
+const VALID_STYLES = { classic: 1, sanctuary: 1, editorial: 1, bold: 1, ticket: 1, minimal: 1 };
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -350,9 +351,13 @@ function build(model) {
     ? monthView(v, mainEvent ? [mainEvent, ...rowEvents] : rowEvents, skippedRows)
     : {};
 
+  const rawStyle = String(v.style || 'classic').trim().toLowerCase();
+  const style = VALID_STYLES[rawStyle] ? rawStyle : 'classic';
+
   return {
     ics, // consumed by template.ics ({{{ics}}})
     ...month, // isMonth + the grid, only in view=month
+    styleAttr: style === 'classic' ? '' : style,
     // preview card
     cardTitle: name.trim() || 'Untitled event',
     cardMonth: mon3(start.getMonth()).toUpperCase(),

@@ -109,6 +109,10 @@ Stats draws an editorial dot plot, intervals and range bands, the difference bet
 
 Every chart carries a written description and a table of its values. The description is part of the chart. A screen reader reads out the title and how many rows and series the chart holds, and the table gives the numbers. **Colour by** and **Palette** let you choose design system colours that are easy to tell apart.
 
+## Style presets and compact controls
+
+Pick **Style** to switch the whole look without touching individual sliders. Alongside `Brand default`, `Editorial`, `Technical`, `Signal`, `Orbit` and `Poster`, Chart 1.33 adds **Sanctuary** (quiet rounded frame and thin gridlines) and **Brutal** (high-contrast poster frame, bold gridlines and crisp mark outlines). All styles follow the active design system's surface and ink tokens. Fine-tune sections fold into compact two-column grids, and **What to show** opens as a grouped visual picker.
+
 <!--i:eti-download-->
 ## Export and share
 

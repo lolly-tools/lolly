@@ -52,6 +52,14 @@
   max-width: 60ch;
 }
 
+.pt-billing {
+  margin: 0;
+  font-size: max(12px, calc(clamp(12px, 1.55cqmin, 20px) * var(--content-fit, 1)));
+  line-height: 1.3;
+  letter-spacing: 0.015em;
+  color: var(--pt-muted, #5c6a72);
+}
+
 .pt-note {
   margin: 0;
   padding: clamp(18px, 2.8cqmin, 40px) clamp(20px, 3.2cqmin, 46px);
@@ -274,6 +282,423 @@
 .pt-grid .pt-act.pt-on,
 .pt-grid .pt-cell.pt-on {
   background: var(--pt-tint, #e6edfb);
+}
+
+/* ── Matrix: clean editorial horizontal comparison table ── */
+
+.pt-matrix .pt-table {
+  column-gap: 0;
+  border-bottom: 2px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+}
+
+.pt-matrix .pt-corner:first-child {
+  border-top: 2px solid var(--pt-ink, #17232b);
+  border-bottom: 2px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--pt-paper, #f7f8fa);
+}
+
+.pt-matrix .pt-tier {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--pt-paper, #f7f8fa);
+  border-top: 2px solid var(--pt-ink, #17232b);
+  border-bottom: 2px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  border-left: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  padding-inline: clamp(12px, 2cqmin, 30px);
+}
+
+.pt-matrix .pt-act {
+  border-left: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  border-bottom: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  padding-top: clamp(10px, 1.5cqmin, 22px);
+}
+
+.pt-matrix .pt-feature {
+  font-weight: 500;
+  padding-left: clamp(8px, 1.4cqmin, 22px);
+  border-top: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+}
+
+.pt-matrix .pt-cell {
+  border-top: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  border-left: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  justify-content: center;
+  text-align: center;
+}
+
+.pt-matrix .pt-feature[data-row-alt],
+.pt-matrix .pt-cell[data-row-alt] {
+  background: var(--pt-card, #eef0f3);
+}
+
+.pt-matrix .pt-feature.pt-first,
+.pt-matrix .pt-cell.pt-first {
+  border-top-width: 0;
+}
+
+.pt-matrix .pt-tier.pt-on,
+.pt-matrix .pt-act.pt-on,
+.pt-matrix .pt-cell.pt-on {
+  background: var(--pt-tint, #e6edfb);
+}
+
+.pt-matrix .pt-name {
+  font-size: calc(clamp(13px, 6.8cqw, 24px) * var(--content-fit, 1));
+  letter-spacing: 0.01em;
+}
+
+.pt-matrix .pt-price {
+  font-size: calc(clamp(16px, 9.2cqw, 34px) * var(--content-fit, 1));
+}
+
+/* ── Spotlight: asymmetric hero layout elevating the featured plan ── */
+
+.pt-spotlight .pt-table {
+  column-gap: clamp(8px, 1.6cqmin, 24px);
+}
+
+.pt-spotlight .pt-feature {
+  border-top-color: transparent;
+  color: var(--pt-muted, #5c6a72);
+}
+
+.pt-spotlight .pt-tier,
+.pt-spotlight .pt-act,
+.pt-spotlight .pt-cell {
+  background: var(--pt-card, #eef0f3);
+}
+
+.pt-spotlight .pt-tier {
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+  border-top: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  border-left: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  border-right: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+}
+
+.pt-spotlight .pt-act,
+.pt-spotlight .pt-cell {
+  border-left: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  border-right: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+}
+
+.pt-spotlight .pt-cell.pt-last {
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+  border-bottom: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+}
+
+.pt-spotlight .pt-tier.pt-on,
+.pt-spotlight .pt-act.pt-on,
+.pt-spotlight .pt-cell.pt-on {
+  background: var(--pt-tint, #e6edfb);
+  border-left-color: var(--pt-ink, #17232b);
+  border-right-color: var(--pt-ink, #17232b);
+  position: relative;
+  z-index: 2;
+}
+
+.pt-spotlight .pt-tier.pt-on {
+  border-top-color: var(--pt-ink, #17232b);
+  border-top-width: 2px;
+  margin-top: calc(-1 * clamp(10px, 1.8cqmin, 24px));
+  padding-top: calc(clamp(20px, 3cqmin, 42px) * var(--content-space, 1));
+  padding-inline: clamp(18px, 2.8cqmin, 42px);
+}
+
+.pt-spotlight .pt-act.pt-on,
+.pt-spotlight .pt-cell.pt-on {
+  padding-inline: clamp(18px, 2.8cqmin, 42px);
+}
+
+.pt-spotlight .pt-cell.pt-last.pt-on {
+  border-bottom-color: var(--pt-ink, #17232b);
+  border-bottom-width: 2px;
+  margin-bottom: calc(-1 * clamp(8px, 1.4cqmin, 18px));
+  padding-bottom: calc(clamp(18px, 2.6cqmin, 38px) * var(--content-space, 1));
+}
+
+.pt-spotlight .pt-tier.pt-on .pt-price {
+  font-size: calc(clamp(20px, 12cqw, 52px) * var(--content-fit, 1));
+}
+
+.pt-spotlight .pt-tier.pt-on .pt-name {
+  font-size: calc(clamp(17px, 8.8cqw, 34px) * var(--content-fit, 1));
+}
+
+.pt-spotlight .pt-tier:not(.pt-on) .pt-price {
+  font-size: calc(clamp(15px, 9.4cqw, 34px) * var(--content-fit, 1));
+}
+
+/* ── Visual Style: Sanctuary (gentle luxury, whisper-quiet hairlines, airy rhythm) ── */
+
+.pt-vs-sanctuary .pt-stage {
+  gap: calc(3.8cqmin * var(--content-space, 1));
+  padding: calc(5.8cqmin * var(--content-space, 1));
+}
+
+.pt-vs-sanctuary .pt-heading {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.pt-vs-sanctuary .pt-billing {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: max(11px, calc(clamp(11px, 1.3cqmin, 16px) * var(--content-fit, 1)));
+}
+
+.pt-vs-sanctuary .pt-name {
+  font-size: calc(clamp(12px, 6.2cqw, 20px) * var(--content-fit, 1));
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pt-muted, #5c6a72);
+}
+
+.pt-vs-sanctuary .pt-price {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.pt-vs-sanctuary .pt-badge {
+  background: var(--pt-paper, #f7f8fa);
+  color: var(--pt-ink, #17232b);
+  border: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  font-size: max(10px, calc(clamp(10px, 1.25cqmin, 15px) * var(--content-fit, 1)));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.pt-vs-sanctuary .pt-cta {
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.pt-vs-sanctuary .pt-on .pt-cta {
+  background: var(--pt-accent, #2563eb);
+  border-color: transparent;
+  color: var(--pt-on-accent, #ffffff);
+}
+
+.pt-vs-sanctuary.pt-cards .pt-tier,
+.pt-vs-sanctuary.pt-spotlight .pt-tier {
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+.pt-vs-sanctuary.pt-cards .pt-cell.pt-last,
+.pt-vs-sanctuary.pt-spotlight .pt-cell.pt-last {
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+}
+
+.pt-vs-sanctuary .pt-feature,
+.pt-vs-sanctuary .pt-cell {
+  min-height: clamp(44px, 6.8cqmin, 98px);
+}
+
+.pt-vs-sanctuary .pt-stack-card {
+  border-radius: 20px;
+  padding: clamp(18px, 2.8cqmin, 30px);
+}
+
+/* ── Visual Style: Editorial (architectural hairline matrix, sharp corners) ── */
+
+.pt-vs-editorial .pt-head {
+  padding-bottom: clamp(10px, 1.6cqmin, 24px);
+  border-bottom: 2px solid var(--pt-ink, #17232b);
+}
+
+.pt-vs-editorial .pt-heading {
+  letter-spacing: -0.025em;
+}
+
+.pt-vs-editorial .pt-billing {
+  font-style: italic;
+}
+
+.pt-vs-editorial .pt-tier,
+.pt-vs-editorial .pt-act,
+.pt-vs-editorial .pt-cell,
+.pt-vs-editorial .pt-badge,
+.pt-vs-editorial .pt-cta,
+.pt-vs-editorial .pt-note,
+.pt-vs-editorial .pt-stack-card {
+  border-radius: 0;
+}
+
+.pt-vs-editorial.pt-cards .pt-tier,
+.pt-vs-editorial.pt-cards .pt-act,
+.pt-vs-editorial.pt-cards .pt-cell {
+  background: transparent;
+  border-left: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  border-right: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+}
+
+.pt-vs-editorial.pt-cards .pt-tier {
+  border-top: 2px solid var(--pt-ink, #17232b);
+}
+
+.pt-vs-editorial.pt-cards .pt-cell.pt-last {
+  border-bottom: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+}
+
+.pt-vs-editorial.pt-cards .pt-tier.pt-on,
+.pt-vs-editorial.pt-cards .pt-act.pt-on,
+.pt-vs-editorial.pt-cards .pt-cell.pt-on,
+.pt-vs-editorial.pt-grid .pt-tier.pt-on,
+.pt-vs-editorial.pt-grid .pt-act.pt-on,
+.pt-vs-editorial.pt-grid .pt-cell.pt-on,
+.pt-vs-editorial.pt-matrix .pt-tier.pt-on,
+.pt-vs-editorial.pt-matrix .pt-act.pt-on,
+.pt-vs-editorial.pt-matrix .pt-cell.pt-on,
+.pt-vs-editorial.pt-spotlight .pt-tier.pt-on,
+.pt-vs-editorial.pt-spotlight .pt-act.pt-on,
+.pt-vs-editorial.pt-spotlight .pt-cell.pt-on {
+  background: var(--pt-tint, #e6edfb);
+}
+
+.pt-vs-editorial .pt-badge {
+  background: transparent;
+  color: var(--pt-ink, #17232b);
+  border-top: 1px solid var(--pt-ink, #17232b);
+  border-bottom: 1px solid var(--pt-ink, #17232b);
+  padding: 2px 6px;
+  font-size: max(10px, calc(clamp(10px, 1.25cqmin, 15px) * var(--content-fit, 1)));
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.pt-vs-editorial .pt-name {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: calc(clamp(13px, 6.8cqw, 22px) * var(--content-fit, 1));
+}
+
+.pt-vs-editorial .pt-cta {
+  background: transparent;
+  border: 1px solid var(--pt-ink, #17232b);
+  color: var(--pt-ink, #17232b);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: max(11px, calc(clamp(11px, 4.6cqw, 17px) * var(--content-fit, 1)));
+}
+
+.pt-vs-editorial .pt-on .pt-cta {
+  background: var(--pt-ink, #17232b);
+  border-color: var(--pt-ink, #17232b);
+  color: var(--pt-paper, #f7f8fa);
+}
+
+.pt-vs-editorial.pt-matrix .pt-feature[data-row-alt],
+.pt-vs-editorial.pt-matrix .pt-cell[data-row-alt] {
+  background: transparent;
+}
+
+/* ── Visual Style: Contrast (bold perimeter borders, inverted featured header) ── */
+
+.pt-vs-contrast .pt-heading {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.pt-vs-contrast .pt-billing {
+  font-weight: 600;
+  color: var(--pt-ink, #17232b);
+}
+
+.pt-vs-contrast .pt-tier,
+.pt-vs-contrast .pt-act,
+.pt-vs-contrast .pt-cell,
+.pt-vs-contrast .pt-stack-card {
+  border-color: var(--pt-ink, #17232b);
+}
+
+.pt-vs-contrast.pt-cards .pt-tier,
+.pt-vs-contrast.pt-spotlight .pt-tier {
+  border-top: 2px solid var(--pt-ink, #17232b);
+  border-left: 2px solid var(--pt-ink, #17232b);
+  border-right: 2px solid var(--pt-ink, #17232b);
+}
+
+.pt-vs-contrast.pt-cards .pt-act,
+.pt-vs-contrast.pt-cards .pt-cell,
+.pt-vs-contrast.pt-spotlight .pt-act,
+.pt-vs-contrast.pt-spotlight .pt-cell {
+  border-left: 2px solid var(--pt-ink, #17232b);
+  border-right: 2px solid var(--pt-ink, #17232b);
+}
+
+.pt-vs-contrast.pt-cards .pt-cell.pt-last,
+.pt-vs-contrast.pt-spotlight .pt-cell.pt-last {
+  border-bottom: 2px solid var(--pt-ink, #17232b);
+}
+
+.pt-vs-contrast .pt-tier.pt-on {
+  background: var(--pt-ink, #17232b);
+  color: var(--pt-paper, #f7f8fa);
+}
+
+.pt-vs-contrast .pt-tier.pt-on .pt-tagline {
+  color: var(--pt-paper, #f7f8fa);
+  opacity: 0.85;
+}
+
+.pt-vs-contrast .pt-tier.pt-on .pt-badge {
+  background: var(--pt-accent, #2563eb);
+  color: var(--pt-on-accent, #ffffff);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.pt-vs-contrast .pt-feature {
+  font-weight: 600;
+  color: var(--pt-ink, #17232b);
+}
+
+.pt-vs-contrast .pt-price {
+  font-weight: 800;
+}
+
+.pt-vs-contrast .pt-cta {
+  border: 2px solid var(--pt-ink, #17232b);
+  background: var(--pt-paper, #f7f8fa);
+  color: var(--pt-ink, #17232b);
+  font-weight: 700;
+}
+
+.pt-vs-contrast .pt-on .pt-cta {
+  background: var(--pt-accent, #2563eb);
+  border-color: var(--pt-ink, #17232b);
+  color: var(--pt-on-accent, #ffffff);
+}
+
+.pt-vs-contrast .pt-stack-card {
+  border-width: 2px;
+}
+
+.pt-vs-contrast .pt-stack-card.pt-on .pt-stack-head {
+  margin: calc(-1 * clamp(12px, 2cqmin, 22px)) calc(-1 * clamp(12px, 2cqmin, 22px)) 6px;
+  padding: clamp(12px, 2cqmin, 22px);
+  background: var(--pt-ink, #17232b);
+  color: var(--pt-paper, #f7f8fa);
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.pt-vs-contrast .pt-stack-card.pt-on .pt-stack-head .pt-tagline {
+  color: var(--pt-paper, #f7f8fa);
+  opacity: 0.85;
 }
 
 .pt-stage { padding: calc(5cqmin * var(--content-space)); gap: calc(3cqmin * var(--content-space)); }

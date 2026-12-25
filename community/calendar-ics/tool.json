@@ -2,16 +2,86 @@
   "id": "calendar-ics",
   "name": "Calendar",
   "description": "Turn event details into a calendar (.ics) file for any calendar app.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "engineVersion": "^1.358.0",
   "status": "official",
   "category": "event",
   "tags": ["calendar", "ics", "event", "ical", "invite", "meeting", "schedule", "month", "print"],
+  "examples": [
+    {
+      "label": "Executive roundtable",
+      "values": {
+        "style": "editorial",
+        "ground": "surface",
+        "eventName": "Q4 Executive Roundtable",
+        "meetingTime": "2026-10-15T10:00",
+        "meetingEndTime": "2026-10-15T12:00",
+        "city": "Boardroom 4B, Zurich",
+        "description": "Quarterly priorities, capital plan, and leadership Q&A.",
+        "reminder": "30"
+      }
+    },
+    {
+      "label": "Spa & wellness workshop",
+      "values": {
+        "style": "sanctuary",
+        "ground": "tint",
+        "eventName": "Morning Breathwork & Stillness",
+        "meetingTime": "2026-11-07T08:30",
+        "meetingEndTime": "2026-11-07T10:00",
+        "city": "Garden Pavilion",
+        "description": "Guided breathwork, herbal tea, and quiet reflection.",
+        "reminder": "60"
+      }
+    },
+    {
+      "label": "Summit keynote",
+      "values": {
+        "style": "bold",
+        "ground": "lead",
+        "eventName": "Opening Keynote: Designing Calm Systems",
+        "meetingTime": "2026-10-22T09:00",
+        "meetingEndTime": "2026-10-22T10:15",
+        "city": "Main Auditorium, Berlin",
+        "url": "https://example.com/summit-keynote",
+        "reminder": "15"
+      }
+    },
+    {
+      "label": "Team offsite",
+      "values": {
+        "style": "ticket",
+        "ground": "ink",
+        "eventName": "Autumn Product Offsite",
+        "meetingTime": "2026-11-11T09:00",
+        "meetingEndTime": "2026-11-13T17:00",
+        "allDay": true,
+        "city": "Harbour House, Lisbon",
+        "description": "Three days of roadmap planning, studio critiques, and coastal walks."
+      }
+    },
+    {
+      "label": "Live webinar",
+      "values": {
+        "style": "minimal",
+        "ground": "surface",
+        "eventName": "Design Systems Live Q&A",
+        "meetingTime": "2026-12-03T16:00",
+        "meetingEndTime": "2026-12-03T17:00",
+        "url": "https://example.com/webinar",
+        "description": "Live walkthrough of token updates, followed by open questions.",
+        "reminder": "10"
+      }
+    }
+  ],
   "render": {
     "sectionIcons": {
-      "Treatment": "paintbrush",
-      "Calendar": "calendar"
+      "Event details": "calendar",
+      "Calendar": "calendar",
+      "Style": "palette",
+      "Treatment": "paintbrush"
     },
+    "denseSections": ["Calendar", "Event details", "Treatment"],
     "width": 760,
     "height": 460,
     "formats": ["ics", "png", "svg", "penpot", "pdf", "jpg", "webp"],
@@ -66,7 +136,7 @@
       "type": "boolean",
       "default": false,
       "showIf": { "view": "month" },
-      "help": "Add an ISO-8601 week number column. ISO weeks are Monday based, so on a Sunday-start grid each row shows the week of the Monday inside it."
+      "help": "Add an ISO-8601 week number column. ISO weeks are Monday based, so on a Sunday-start grid each row shows the week containing that Monday."
     },
     {
       "id": "eventName",
@@ -99,22 +169,16 @@
     },
     {
       "id": "city",
+      "section": "Event details",
       "label": "Location",
       "type": "text",
       "default": "",
       "placeholder": "e.g. Nuremberg, or a meeting link",
-      "help": "Where it happens. A place, or a link to join."
-    },
-    {
-      "id": "description",
-      "label": "Description",
-      "type": "longtext",
-      "default": "",
-      "placeholder": "Agenda, notes, dial-in details…",
-      "help": "Notes that ride along in the calendar entry."
+      "help": "Where the event takes place. A venue or a link to join."
     },
     {
       "id": "url",
+      "section": "Event details",
       "label": "Event URL",
       "type": "url",
       "default": "",
@@ -123,6 +187,7 @@
     },
     {
       "id": "reminder",
+      "section": "Event details",
       "label": "Reminder",
       "type": "select",
       "default": "none",
@@ -138,7 +203,17 @@
       ]
     },
     {
+      "id": "description",
+      "section": "Event details",
+      "label": "Description",
+      "type": "longtext",
+      "default": "",
+      "placeholder": "Agenda, notes, dial-in details…",
+      "help": "Notes that ride along in the calendar entry."
+    },
+    {
       "id": "events",
+      "section": "Event details",
       "label": "More dates",
       "type": "blocks",
       "default": [],
@@ -148,6 +223,22 @@
         { "id": "date", "label": "Date", "placeholder": "2026-09-14", "help": "YYYY-MM-DD." },
         { "id": "time", "label": "Time", "placeholder": "09:30", "help": "Optional, 24-hour. Blank means all day." },
         { "id": "title", "label": "Name", "placeholder": "e.g. Release review" }
+      ]
+    },
+    {
+      "id": "style",
+      "section": "Style",
+      "label": "Visual style",
+      "type": "select",
+      "default": "classic",
+      "help": "Choose how the event card and month grid look.",
+      "options": [
+        { "value": "classic", "label": "Classic" },
+        { "value": "sanctuary", "label": "Sanctuary" },
+        { "value": "editorial", "label": "Editorial" },
+        { "value": "bold", "label": "Bold" },
+        { "value": "ticket", "label": "Ticket" },
+        { "value": "minimal", "label": "Minimal" }
       ]
     },
     {

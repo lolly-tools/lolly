@@ -27,15 +27,14 @@
     <label>Loudness<select class="field-select field-select--sm" data-input-id="normalize">
      <option value="off" {{#if (eq normalize "off")}}selected{{/if}}>Leave unchanged</option><option value="-16" {{#if (eq normalize "-16")}}selected{{/if}}>Podcast · -16 LUFS</option><option value="-14" {{#if (eq normalize "-14")}}selected{{/if}}>Streaming · -14 LUFS</option><option value="-23" {{#if (eq normalize "-23")}}selected{{/if}}>Broadcast · -23 LUFS</option>
     </select></label>
-    <label>Audio output<select class="field-select field-select--sm" data-input-id="audioFormat" aria-describedby="clean-video-format">
+    <label>Audio output<select class="field-select field-select--sm" data-input-id="audioFormat">
      <option value="wav" {{#if (eq audioFormat "wav")}}selected{{/if}}>WAV</option><option value="mp3" {{#if (eq audioFormat "mp3")}}selected{{/if}}>MP3</option><option value="m4a" {{#if (eq audioFormat "m4a")}}selected{{/if}}>M4A</option><option value="opus" {{#if (eq audioFormat "opus")}}selected{{/if}}>Opus</option>
     </select></label>
-    <label class="check"><input class="field-check" type="checkbox" data-input-id="trimSilence" {{#if trimSilence}}checked{{/if}}>Trim leading and trailing silence</label>
-    <small id="clean-video-format">Audio output applies to audio-only files. Video keeps its picture, timing and container.</small>
+    <label class="check"><input class="field-check" type="checkbox" data-input-id="trimSilence" {{#if trimSilence}}checked{{/if}}>Trim silence</label>
    </section>
-   {{#if pending}}<div class="notice"><strong>Ready to clean</strong><span>The finished measurements will be calculated during download.</span></div>{{/if}}
-   {{#if done}}<div class="metrics"><div><small>Before</small><strong>{{before}}</strong></div><b>→</b><div><small>After</small><strong>{{after}}</strong></div>{{#if range}}<div><small>Range</small><strong>{{range}}</strong></div>{{/if}}<div><small>True peak</small><strong>{{peak}}</strong></div><div><small>Trimmed</small><strong>{{trimmed}}</strong></div></div><div class="notice"><strong>{{outputText}}</strong><span>{{operations}}</span></div>{{/if}}
-   <button type="button" class="btn btn--primary download" data-export-file data-busy-label="Cleaning…">Download cleaned file</button><p class="muted">No watermark or credential is added. Video inputs keep their picture and receive the cleaned audio track.</p>
+   {{#if pending}}<div class="notice"><strong>Ready to clean</strong><span>Measurements calculate during download.</span></div>{{/if}}
+   {{#if done}}{{#if previewUrl}}<div class="audition"><small>Cleaned preview · {{previewNote}}</small><div class="wave wave--after" role="img" aria-label="Cleaned waveform">{{#each afterWave}}<i style="height:{{h}}px"></i>{{/each}}</div><!-- biome-ignore lint/a11y/useMediaCaption: the cleaned recording has no separate caption track --><audio class="player" controls preload="metadata" src="{{previewUrl}}"></audio></div>{{/if}}<div class="metrics"><div><small>Before</small><strong>{{before}}</strong></div><b>→</b><div><small>After</small><strong>{{after}}</strong></div>{{#if range}}<div><small>Range</small><strong>{{range}}</strong></div>{{/if}}<div><small>True peak</small><strong>{{peak}}</strong></div><div><small>Trimmed</small><strong>{{trimmed}}</strong></div></div><div class="notice"><strong>{{outputText}}</strong><span>{{operations}}</span></div>{{/if}}
+   <button type="button" class="btn btn--primary download" data-export-file data-busy-label="Cleaning…">Download cleaned file</button>
   {{/if}}
  </section>{{/if}}
 </main>

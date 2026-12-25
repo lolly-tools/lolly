@@ -1,0 +1,73 @@
+[
+  {
+    "label": "Sanctuary pull quote",
+    "values": {
+      "quote": "Quiet clarity outlasts every loud trend.",
+      "name": "Hana Sato",
+      "role": "Editor, The Long Table",
+      "layout": "pull",
+      "style": "sanctuary",
+      "ground": "paper"
+    }
+  },
+  {
+    "label": "Swiss speaker card",
+    "values": {
+      "quote": "Grid lines are not cages; they are the room where type breathes.",
+      "name": "David Okafor",
+      "role": "Principal Designer, Northline",
+      "layout": "beside",
+      "style": "swiss",
+      "ground": "paper"
+    }
+  },
+  {
+    "label": "Editorial big quotation mark",
+    "values": {
+      "quote": "Make the simplest thing that refuses to feel cheap.",
+      "name": "Clara Lind",
+      "role": "Creative Director",
+      "layout": "glyph",
+      "style": "editorial",
+      "ground": "ink"
+    }
+  },
+  {
+    "label": "Contrast poster big type",
+    "values": {
+      "quote": "Less noise. Stronger signal.",
+      "phrase": "Stronger signal.",
+      "name": "Tomás Rivera",
+      "role": "Design Systems Lead",
+      "layout": "type",
+      "style": "contrast",
+      "ground": "lead"
+    }
+  },
+  {
+    "label": "Tinted marker highlight",
+    "values": {
+      "quote": "The best tools disappear, so the work can speak.",
+      "phrase": "work can speak.",
+      "name": "Maya Lindqvist",
+      "role": "Head of Product, Northline Studio",
+      "layout": "marker",
+      "style": "tinted",
+      "ground": "paper"
+    }
+  },
+  {
+    "label": "Classic scholarly citation",
+    "values": {
+      "quote": "We may say most aptly that the Analytical Engine weaves algebraical patterns just as the Jacquard loom weaves flowers and leaves.",
+      "name": "Ada Lovelace",
+      "role": "",
+      "source": "Sketch of the Analytical Engine, Note A",
+      "publication": "Taylor's Scientific Memoirs",
+      "date": "1843",
+      "layout": "citation",
+      "style": "classic",
+      "ground": "paper"
+    }
+  }
+]

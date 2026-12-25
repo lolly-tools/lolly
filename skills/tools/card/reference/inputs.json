@@ -104,6 +104,7 @@
   },
   {
     "id": "brandLogo",
+    "section": "Look",
     "label": "Design system logo",
     "type": "boolean",
     "default": true,
@@ -111,6 +112,7 @@
   },
   {
     "id": "logoSize",
+    "section": "Look",
     "label": "Logo size",
     "type": "select",
     "default": "standard",
@@ -363,6 +365,41 @@
         "default": 50
       }
     ]
+  },
+  {
+    "id": "style",
+    "section": "Look",
+    "label": "Style",
+    "type": "select",
+    "group": "Look",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "contrast",
+        "label": "Contrast"
+      },
+      {
+        "value": "framed",
+        "label": "Framed"
+      },
+      {
+        "value": "tinted",
+        "label": "Tinted"
+      }
+    ],
+    "help": "Shapes borders, framing, spacing and typographic voice using the active design system."
   },
   {
     "id": "color",

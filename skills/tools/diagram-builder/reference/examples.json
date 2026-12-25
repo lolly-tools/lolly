@@ -131,5 +131,34 @@
       "flowDir": "right",
       "dsl": "Pick a photo -> Add a caption -> Publish"
     }
+  },
+  {
+    "label": "Architecture",
+    "values": {
+      "look": "orbit",
+      "source": "text",
+      "diagramType": "layercake",
+      "dsl": "# Experience\nWeb app\nMobile app\nCLI\n# Services\nAPI gateway\nWorkflow engine\nAuth\n# Data\nPostgreSQL\nObject store"
+    }
+  },
+  {
+    "label": "Executive org",
+    "values": {
+      "look": "signal",
+      "source": "text",
+      "diagramType": "org",
+      "orgDir": "down",
+      "dsl": "Leadership\n  Product :: Strategy\n    Design\n    Research\n  Engineering :: Platform\n    Core\n    Reliability\n  Operations :: Delivery"
+    }
+  },
+  {
+    "label": "Blueprint",
+    "values": {
+      "look": "minimal",
+      "source": "dot",
+      "gridBg": "grid",
+      "connectionRoute": "elbow",
+      "dot": "digraph system {\n  rankdir=LR\n  client [label=\"Client\"]\n  gateway [label=\"Gateway\"]\n  service [label=\"Service\"]\n  store [label=\"Store\", shape=box]\n  client -> gateway -> service -> store\n  service -> gateway [label=\"retry\", style=dashed]\n}"
+    }
   }
 ]

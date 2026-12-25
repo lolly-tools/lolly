@@ -70,10 +70,10 @@
       "typeEscapes": 40
     },
     "shells/web/src/views/color-lab.ts": {
-      "lines": 2101,
+      "lines": 2094,
       "largestFunctionLines": 2568,
       "importFanIn": 1,
-      "importFanOut": 24,
+      "importFanOut": 25,
       "typeEscapes": 0
     },
     "shells/web/src/views/deck-editor.ts": {

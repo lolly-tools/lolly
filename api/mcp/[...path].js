@@ -149060,6 +149060,31 @@ function highlightCode(source, language = "auto", opts = {}) {
   const lang = language === "auto" ? detectCodeLanguage(source) : language;
   if (lang === "plain" || !SYNTAX_LANGUAGES.includes(lang))
     return { html: escapeCode(source), language: "plain", truncated: false };
+  if (lang === "markdown") {
+    const end2 = Math.min(source.length, 8e4);
+    const body = source.slice(0, end2);
+    const lines = body.split("\n");
+    let inFence = false;
+    const out = lines.map((line2) => {
+      if (/^\s*```/.test(line2)) {
+        inFence = !inFence;
+        return `<span class="tok-comment">${escapeCode(line2)}</span>`;
+      }
+      if (inFence) return `<span class="tok-string">${escapeCode(line2)}</span>`;
+      if (/^\s{0,3}#{1,6}\s/.test(line2)) return `<span class="tok-keyword">${escapeCode(line2)}</span>`;
+      if (/^\s*>\s?/.test(line2)) return `<span class="tok-comment">${escapeCode(line2)}</span>`;
+      let h = escapeCode(line2);
+      h = h.replace(/`([^`]+)`/g, '<span class="tok-string">`$1`</span>');
+      h = h.replace(/(\[[^\]]+\]\([^)]+\))/g, '<span class="tok-function">$1</span>');
+      h = h.replace(/^(\s*(?:[-*+]|\d+\.)\s)/, '<span class="tok-number">$1</span>');
+      return h;
+    });
+    return {
+      html: out.join("\n") + escapeCode(source.slice(end2)),
+      language: "markdown",
+      truncated: source.length > end2
+    };
+  }
   const end = Math.min(source.length, 8e4), parts = [];
   const keywords = new Set(
     (KW[lang] ?? (lang === "sql" ? "SELECT|FROM|WHERE|AS|JOIN|ON|AND|OR|NOT|NULL|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|ORDER|BY|GROUP|LIMIT" : "true|false|null")).split("|")
@@ -149147,6 +149172,7 @@ var init_text_syntax = __esm({
       dockerfile: "FROM|AS|RUN|CMD|LABEL|MAINTAINER|EXPOSE|ENV|ADD|COPY|ENTRYPOINT|VOLUME|USER|WORKDIR|ARG|ONBUILD|STOPSIGNAL|HEALTHCHECK|SHELL",
       json: "",
       html: "",
+      markdown: "",
       plain: ""
     };
     SYNTAX_LANGUAGES = [...Object.keys(KW), "yaml", "toml", "sql", "xml"];

@@ -11,5 +11,43 @@
       "layout": "board",
       "now": "2026-10-14T10:05"
     }
+  },
+  {
+    "label": "Editorial conference",
+    "values": {
+      "layout": "overview",
+      "style": "editorial",
+      "pageSize": "a4-portrait",
+      "motion": "editorial"
+    }
+  },
+  {
+    "label": "Summit screen",
+    "values": {
+      "layout": "departures",
+      "style": "broadcast",
+      "pageSize": "screen-landscape",
+      "motion": "broadcast"
+    }
+  },
+  {
+    "label": "Compact timetable",
+    "values": {
+      "layout": "grid",
+      "style": "signal",
+      "pageSize": "a4-landscape",
+      "compact": true,
+      "motion": "off"
+    }
+  },
+  {
+    "label": "Workshop sheet",
+    "values": {
+      "layout": "list",
+      "style": "minimal",
+      "pageSize": "a5-portrait",
+      "compact": true,
+      "motion": "off"
+    }
   }
 ]

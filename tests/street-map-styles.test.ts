@@ -1,0 +1,299 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Street Map (community/street-map) - cartographic styles, frames and print chrome.
+ *
+ * Verifies:
+ *  - all 8 cartographic themes are wired across tool.json, hooks.js, lib/map.js, styles.css;
+ *  - all 4 frame modes and optional print toggles are wired and backward-compatible;
+ *  - palettes carry no hardcoded SUSE brand greens, keep route distinct from roads,
+ *    and pass contrast checks (including token-derived blueprint and poster themes);
+ *  - canonical input IDs, sectionIcons, denseSections, and new examples are valid;
+ *  - no forbidden vernacular characters (em dash, section sign, hidden unicode).
+ *
+ * Run with: node --import ./tests/css-stub.mjs --test tests/street-map-styles.test.ts
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+import { loadTool } from '../engine/src/loader.ts';
+import { createRuntime } from '../engine/src/runtime.ts';
+import { baseHost } from './helpers/host.ts';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const COMMUNITY = join(ROOT, 'community');
+const TOOL_DIR = join(COMMUNITY, 'street-map');
+const fetchFile = (path: string) => readFile(join(COMMUNITY, path), 'utf8');
+
+const PACK_MOUNTED = existsSync(TOOL_DIR);
+const SKIP = !PACK_MOUNTED && 'community/street-map not mounted';
+
+const tool: any = SKIP ? null : await loadTool('street-map', fetchFile);
+const TOOL_JSON = SKIP ? '' : readFileSync(join(TOOL_DIR, 'tool.json'), 'utf8');
+const HOOKS_JS = SKIP ? '' : readFileSync(join(TOOL_DIR, 'hooks.js'), 'utf8');
+const TEMPLATE = SKIP ? '' : readFileSync(join(TOOL_DIR, 'template.html'), 'utf8');
+const MAP_JS = SKIP ? '' : readFileSync(join(TOOL_DIR, 'lib/map.js'), 'utf8');
+const STYLES = SKIP ? '' : readFileSync(join(TOOL_DIR, 'styles.css'), 'utf8');
+
+const EXPECTED_THEMES = [
+  'light',
+  'dark',
+  'sanctuary',
+  'blueprint',
+  'transit',
+  'poster',
+  'nordic',
+  'high-contrast',
+];
+
+const EXPECTED_FRAMES = ['bleed', 'matted', 'poster', 'medallion'];
+
+const SUSE_COLORS = ['#30ba78', '#0c322c', '#90ebcd', '#24534c', '#73ba25'];
+
+function relLum(hex: string): number {
+  const m = /^#([0-9a-fA-F]{6})$/.exec(hex);
+  const body = m?.[1];
+  if (!body) return 0;
+  const rgb = [0, 2, 4].map(i => Number.parseInt(body.slice(i, i + 2), 16) / 255);
+  const lin = rgb.map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * lin[0]! + 0.7152 * lin[1]! + 0.0722 * lin[2]!;
+}
+
+function contrast(a: string, b: string): number {
+  const l1 = relLum(a);
+  const l2 = relLum(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function inputById(id: string): Record<string, unknown> {
+  const found = (tool.manifest.inputs as Array<Record<string, unknown>>).find(i => i.id === id);
+  assert.ok(found, `missing input "${id}" in tool.json`);
+  return found;
+}
+
+/** The helpers and palettes lib/map.js hands to tests. */
+function mapParts(): any {
+  const window: Record<string, any> = {};
+  vm.runInNewContext(MAP_JS, { window });
+  return window.__smMap.parts;
+}
+
+async function mount(state: Record<string, unknown>, hostOverrides: Record<string, unknown> = {}) {
+  return createRuntime(tool, baseHost(hostOverrides), state as Record<string, any>);
+}
+
+/** The settings the hook hands to lib/map.js. */
+function cfgOf(rt: { getHydratedString(s: string): unknown }): Record<string, any> {
+  return JSON.parse(decodeURIComponent(String(rt.getHydratedString('{{_cfg}}'))));
+}
+
+test('version bumped to 0.7.0 with progressive disclosure hints', { skip: SKIP }, () => {
+  assert.equal(tool.manifest.version, '0.7.0');
+  const render = tool.manifest.render as {
+    sectionIcons?: Record<string, string>;
+    denseSections?: string[];
+  };
+  assert.ok(render.sectionIcons, 'render.sectionIcons must be set');
+  assert.ok(render.denseSections && render.denseSections.length >= 2, 'render.denseSections must list fine-tune sections');
+
+  const sections = new Set(
+    (tool.manifest.inputs as Array<{ section?: string }>)
+      .map(i => i.section)
+      .filter((s): s is string => typeof s === 'string'),
+  );
+  for (const label of Object.keys(render.sectionIcons ?? {})) {
+    assert.ok(sections.has(label), `sectionIcons key "${label}" does not match any input section`);
+  }
+  for (const label of render.denseSections ?? []) {
+    assert.ok(sections.has(label), `denseSections entry "${label}" does not match any input section`);
+  }
+});
+
+test('all 8 themes are declared, hydrated, styled, and free of SUSE greens', { skip: SKIP }, async () => {
+  const themeInput = inputById('theme');
+  const options = (themeInput.options as Array<{ value: string; label: string }>).map(o => o.value);
+  assert.deepEqual(options, EXPECTED_THEMES);
+  assert.equal(themeInput.default, 'light');
+
+  const palettes = mapParts().PALETTES;
+  assert.deepEqual(Object.keys(palettes), EXPECTED_THEMES);
+
+  for (const theme of EXPECTED_THEMES) {
+    const pal = palettes[theme];
+    assert.ok(pal, `missing palette for ${theme}`);
+    assert.ok(STYLES.includes(`.sm-root.sm-${theme}`), `missing CSS rule for .sm-${theme}`);
+    assert.ok(pal.road && pal.bg && pal.water && pal.waterLine && pal.route && pal.ink && pal.muted && pal.rule && pal.mat && pal.band && pal.bandInk
+      && pal.building && pal.green && pal.rail,
+      `incomplete palette tokens for ${theme}`);
+    assert.notEqual(pal.route, pal.road, `${theme} route must differ from road`);
+    assert.ok(contrast(pal.ink, pal.bg) >= 4.5, `${theme} ink/bg contrast too low`);
+    assert.ok(contrast(pal.ink, pal.mat) >= 4.5, `${theme} ink/mat contrast too low`);
+    assert.ok(contrast(pal.bandInk, pal.band) >= 4.5, `${theme} bandInk/band contrast too low`);
+    assert.ok(contrast(pal.road, pal.bg) >= 3.0, `${theme} road/bg contrast too low`);
+
+    const rt = await mount({ theme });
+    assert.equal(cfgOf(rt).theme, theme);
+    assert.ok(rt.getHydrated().includes(`sm-${theme}`), `${theme} class missing from hydrated HTML`);
+  }
+
+  const allText = `${TOOL_JSON}\n${HOOKS_JS}\n${TEMPLATE}\n${MAP_JS}\n${STYLES}`.toLowerCase();
+  for (const hex of SUSE_COLORS) {
+    assert.equal(allText.includes(hex), false, `found hardcoded SUSE color ${hex}`);
+  }
+});
+
+test('all 4 frames and backward-compatible defaults are wired', { skip: SKIP }, async () => {
+  const frameInput = inputById('frame');
+  const options = (frameInput.options as Array<{ value: string; label: string }>).map(o => o.value);
+  assert.deepEqual(options, EXPECTED_FRAMES);
+  assert.equal(frameInput.default, 'bleed');
+
+  assert.equal(inputById('heading').default, '');
+  assert.equal(inputById('subheading').default, '');
+  assert.equal(inputById('showTitle').default, false);
+  assert.equal(inputById('showCoordinates').default, false);
+  assert.equal(inputById('showScale').default, false);
+  assert.equal(inputById('showCompass').default, false);
+  assert.equal(inputById('background').default, 'transparent');
+  assert.equal(inputById('roadColor').default, '{color.semantic.primary}');
+  assert.equal(inputById('waterColor').default, '{color.semantic.secondary}');
+
+  for (const frame of EXPECTED_FRAMES) {
+    const rt = await mount({ frame });
+    assert.equal(cfgOf(rt).frame, frame);
+    assert.ok(rt.getHydrated().includes(`sm-frame-${frame}`), `sm-frame-${frame} missing from HTML`);
+  }
+
+  // Unknown theme or frame falls back cleanly to legacy defaults.
+  const fallbackRt = await mount({ theme: 'unknown-style', frame: 'oval' });
+  assert.equal(cfgOf(fallbackRt).theme, 'light');
+  assert.equal(cfgOf(fallbackRt).frame, 'bleed');
+});
+
+test('optional caption and chrome toggles hydrate safely including quotes', { skip: SKIP }, async () => {
+  const rt = await mount({
+    heading: "L'Ile de la Cite",
+    subheading: '48.85 "Historic" Core',
+    showTitle: true,
+    showCoordinates: true,
+    showScale: true,
+    showCompass: true,
+  });
+  const cfg = cfgOf(rt);
+  for (const id of ['showTitle', 'showCoordinates', 'showScale', 'showCompass']) assert.equal(cfg[id], true, id);
+  assert.equal(cfg.heading, "L'Ile de la Cite");
+  assert.equal(cfg.subheading, '48.85 "Historic" Core');
+  const html = rt.getHydrated();
+  // Script tag must not interpolate raw heading/subheading directly.
+  const scriptStart = html.indexOf('<script>');
+  assert.ok(scriptStart > 0);
+  const scriptBody = html.slice(scriptStart);
+  assert.equal(scriptBody.includes('L\'Ile de la Cite'), false, 'raw heading leaked into script block');
+  assert.equal(scriptBody.includes('"Historic"'), false, 'raw subheading leaked into script block');
+});
+
+test('blueprint and poster derive contrast-checked palettes from brand tokens', { skip: SKIP }, async () => {
+  const tokens: Record<string, string> = {
+    '{color.semantic.primary}': '#3b4cca',
+    '{color.semantic.secondary}': '#0088a9',
+    '{color.semantic.surface}': '#faf9f5',
+    '{color.semantic.text}': '#18181b',
+  };
+  const hostTokens = {
+    tokens: {
+      resolve: async (ref: string) => tokens[ref] ?? null,
+    },
+  };
+
+  const bp = await mount({ theme: 'blueprint', background: '', roadColor: '', waterColor: '' }, hostTokens);
+  const bpBrand = cfgOf(bp).brand;
+  const bpBg = bpBrand.bg;
+  const bpRoad = bpBrand.road;
+  const bpInk = bpBrand.ink;
+  const bpRoute = bpBrand.route;
+  assert.match(bpBg, /^#[0-9a-f]{6}$/);
+  assert.ok(contrast(bpRoad, bpBg) >= 7.0, `blueprint road/bg contrast too low: ${bpRoad} on ${bpBg}`);
+  assert.ok(contrast(bpInk, bpBg) >= 7.0, `blueprint ink/bg contrast too low: ${bpInk} on ${bpBg}`);
+  assert.ok(contrast(bpRoute, bpBg) >= 4.5, `blueprint route/bg contrast too low: ${bpRoute} on ${bpBg}`);
+
+  const po = await mount({ theme: 'poster', background: '', roadColor: '', waterColor: '' }, hostTokens);
+  const poBrand = cfgOf(po).brand;
+  const poBg = poBrand.bg;
+  const poRoad = poBrand.road;
+  const poBand = poBrand.band;
+  const poBandInk = poBrand.bandInk;
+  assert.equal(poBg, '#faf9f5');
+  assert.ok(contrast(poRoad, poBg) >= 3.5, `poster road/bg contrast too low: ${poRoad} on ${poBg}`);
+  assert.ok(contrast(poBandInk, poBand) >= 4.5, `poster bandInk/band contrast too low: ${poBandInk} on ${poBand}`);
+
+  // Themes with colours of their own take none from the brand.
+  const lt = await mount({ theme: 'light' }, hostTokens);
+  assert.equal(cfgOf(lt).brand, null);
+});
+
+test('formatCoords and niceScale helpers compute deterministic output', { skip: SKIP }, () => {
+  const { formatCoords, niceScale } = mapParts();
+
+  assert.equal(formatCoords([11.0767, 49.4521]), '49.4521\u00b0 N, 11.0767\u00b0 E');
+  assert.equal(formatCoords([-111.6586, -33.8688]), '33.8688\u00b0 S, 111.6586\u00b0 W');
+
+  const s1 = niceScale(700 / 900);
+  assert.ok(s1.px >= 56 && s1.px <= 180, `scale bar width out of range: ${s1.px}`);
+  assert.match(s1.label, /^\d+( m| km)$/);
+
+  const s2 = niceScale(10000 / 900);
+  assert.equal(s2.label, '1 km');
+  assert.equal(niceScale(3500).label, '500 km', 'a bar for a whole country');
+});
+
+test('canonical input names align and curated examples include new styles', { skip: SKIP }, () => {
+  const canonicalPath = join(ROOT, 'schemas', 'canonical-inputs.json');
+  const canonical = JSON.parse(readFileSync(canonicalPath, 'utf8')) as {
+    inputs: Record<string, { type: string }>;
+  };
+  for (const id of ['heading', 'subheading', 'background']) {
+    const spec = canonical.inputs[id];
+    assert.ok(spec, `canonical id "${id}" missing`);
+    assert.equal(inputById(id).type, spec.type, `input "${id}" diverges from canonical type`);
+  }
+
+  const examples = tool.manifest.examples as Array<{ label: string; values: Record<string, unknown> }>;
+  assert.ok(examples.length >= 8, 'expected at least 8 curated examples');
+  const labels = examples.map(e => e.label);
+  for (const kept of ['Paris in ink', 'Tokyo neon', 'Amsterdam canals', 'Brand-primary Berlin', 'Nuremberg morning run']) {
+    assert.ok(labels.includes(kept), `legacy example "${kept}" removed`);
+  }
+  const themesUsed = new Set(examples.map(e => e.values.theme).filter(Boolean));
+  assert.ok(themesUsed.has('sanctuary'));
+  assert.ok(themesUsed.has('blueprint'));
+  assert.ok(themesUsed.has('nordic'));
+  const framesUsed = new Set(examples.map(e => e.values.frame).filter(Boolean));
+  assert.ok(framesUsed.has('matted'));
+  assert.ok(framesUsed.has('poster'));
+  assert.ok(framesUsed.has('medallion'));
+});
+
+test('no forbidden vernacular characters in street-map sources', { skip: SKIP }, () => {
+  const forbidden: Array<[string, RegExp]> = [
+    ['em dash', /\u2014/],
+    ['section sign', /\u00a7/],
+    ['zero-width or hidden unicode', /[\u200b-\u200f\u202a-\u202e\ufeff]/],
+  ];
+  const files: Array<[string, string]> = [
+    ['tool.json', TOOL_JSON],
+    ['hooks.js', HOOKS_JS],
+    ['template.html', TEMPLATE],
+    ['lib/map.js', MAP_JS],
+    ['styles.css', STYLES],
+  ];
+  for (const [name, content] of files) {
+    for (const [label, re] of forbidden) {
+      assert.equal(re.test(content), false, `${name} contains forbidden ${label}`);
+    }
+  }
+});

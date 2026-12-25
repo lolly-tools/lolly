@@ -251,6 +251,8 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
 
   async function onFile(file: File): Promise<void> {
     const current = ++generation;
+    clearRecovery?.(); clearRecovery = undefined;
+    status.textContent = t('Reading spreadsheet…');
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (!active || current !== generation) return;
@@ -272,7 +274,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
         xlsxBytes = null;
         sheetNames = [stem];
         activeSheet = 0; sheets.clear(); sheets.set(0, first);
-        clearRecovery?.(); clearRecovery = undefined; status.textContent = '';
+        status.textContent = `${first.value.rows.length.toLocaleString('en')} × ${first.value.columns.length}`;
         showGrid(first.value, first.note);
         renderTabs([]);
         return;
@@ -282,7 +284,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
       xlsxBytes = bytes;
       sheetNames = nextNames.length ? nextNames : ['Sheet1'];
       activeSheet = 0; sheets.clear(); sheets.set(0, first);
-      clearRecovery?.(); clearRecovery = undefined; status.textContent = '';
+      status.textContent = `${first.value.rows.length.toLocaleString('en')} × ${first.value.columns.length}`;
       showGrid(first.value, first.note);
       renderTabs(nextNames);
     } catch (e) {
