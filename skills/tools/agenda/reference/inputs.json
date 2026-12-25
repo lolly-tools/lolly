@@ -516,6 +516,7 @@
     "id": "style",
     "label": "Programme style",
     "type": "select",
+    "section": "Look",
     "default": "festival",
     "options": [
       {
@@ -564,6 +565,7 @@
   {
     "id": "strictPalette",
     "label": "Use only design system colours",
+    "section": "Look",
     "help": "Keep the authored ink, paper and colour pairs. Turn off to allow blended backgrounds and tints.",
     "type": "boolean",
     "default": true
@@ -572,6 +574,7 @@
     "id": "backdrop",
     "label": "Background",
     "type": "select",
+    "section": "Look",
     "default": "paper",
     "options": [
       {
@@ -619,6 +622,7 @@
     "id": "motion",
     "label": "Motion",
     "type": "select",
+    "section": "Look",
     "default": "calm",
     "options": [
       {

@@ -1,0 +1,158 @@
+[
+  {
+    "label": "Executive competitive battlecard",
+    "values": {
+      "kind": "battlecard",
+      "style": "executive",
+      "ground": "surface",
+      "layout": "grid",
+      "title": "Competitive brief",
+      "footer": "Internal sales guide",
+      "data": {
+        "columns": [
+          "Topic",
+          "Why they ask",
+          "What to say",
+          "Proof point"
+        ],
+        "rows": [
+          [
+            "Offline reliability",
+            "Field teams lose coverage on site.",
+            "Everything runs locally on the device with zero cloud lag.",
+            "Demo full workflow in flight mode."
+          ],
+          [
+            "Data ownership",
+            "Security wants portable records.",
+            "Every file stays open, inspectable and easy to export.",
+            "Share a sample archive during review."
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Bold objection playbook",
+    "values": {
+      "kind": "battlecard",
+      "style": "bold",
+      "ground": "tint",
+      "layout": "grid",
+      "title": "Objection playbook",
+      "footer": "Sales enablement",
+      "data": {
+        "columns": [
+          "Objection",
+          "Short answer",
+          "Follow-up question"
+        ],
+        "rows": [
+          [
+            "Switching takes too long",
+            "Import existing tables and keep your layout rules intact.",
+            "Which deck would be easiest to pilot first?"
+          ],
+          [
+            "We need brand control",
+            "Every card pulls live tokens and contrast checks automatically.",
+            "Who approves colour and type updates today?"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Tactical n-up shelf tickets",
+    "values": {
+      "kind": "ticket",
+      "style": "tactical",
+      "cardSize": "shelf-ticket",
+      "sheetSize": "a4-nup",
+      "gutterMm": 6,
+      "cropMarks": true,
+      "title": "Shelf tickets",
+      "data": {
+        "columns": [
+          "Item",
+          "Price",
+          "Note"
+        ],
+        "rows": [
+          [
+            "Harbour Roast 1 kg",
+            "$24.50",
+            "Whole bean"
+          ],
+          [
+            "Oat Barista 1 L",
+            "$4.80",
+            "Unsweetened"
+          ],
+          [
+            "Cold Brew Can",
+            "$5.50",
+            "250 ml chilled"
+          ],
+          [
+            "Earl Grey Tin",
+            "$16.00",
+            "Loose leaf"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Editorial DL coupon voucher",
+    "values": {
+      "kind": "coupon",
+      "style": "editorial",
+      "cardSize": "coupon-dl",
+      "sheetSize": "single",
+      "title": "Seasonal offer",
+      "data": {
+        "columns": [
+          "Offer",
+          "Code",
+          "Valid"
+        ],
+        "rows": [
+          [
+            "Save 20% on autumn roasts",
+            "AUTUMN20",
+            "Through 30 November"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "label": "Sanctuary square brand tiles",
+    "values": {
+      "kind": "tile",
+      "style": "sanctuary",
+      "cardSize": "tile-square",
+      "sheetSize": "a4-nup",
+      "gutterMm": 6,
+      "cropMarks": true,
+      "title": "Studio tiles",
+      "data": {
+        "columns": [
+          "Name",
+          "Detail"
+        ],
+        "rows": [
+          [
+            "Harbour Studio",
+            "Quiet craft goods"
+          ],
+          [
+            "Northline Press",
+            "Small-run print"
+          ]
+        ]
+      }
+    }
+  }
+]

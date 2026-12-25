@@ -484,6 +484,9 @@ async function surfaceRender(model, canvasSize) {
     result.tiers.forEach(function (tier) {
       tier.cells.forEach(function (cell) { cell.glyph = cell.tick ? palette.surfaceAccent : palette.surfaceMuted; });
     });
+    result.rows.forEach(function (row) {
+      row.cells.forEach(function (cell) { cell.glyph = cell.tick ? palette.surfaceAccent : palette.surfaceMuted; });
+    });
   }
   var metrics = {
     kind: kind,

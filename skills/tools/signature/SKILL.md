@@ -5,9 +5,9 @@ description: "Operate the Lolly Signature tool (signature) using its declared in
 
 # Signature
 
-Tool ID: `signature`. Tool version: `1.0.2`. Engine range: `^1.0.0`.
+Tool ID: `signature`. Tool version: `1.1.0`. Engine range: `^1.0.0`.
 
-Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, no scanner, no photo of a bit of paper.
+Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, with nib styles and optional endorsement lockups.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 
@@ -19,11 +19,17 @@ Required host APIs: none. Device capabilities: none.
 
 | ID | Type | URL alias |
 | --- | --- | --- |
+| strokes | longtext | d |
+| penStyle | select | ps |
+| inkTone | select | it |
 | color | color | c |
 | penWidth | number | pw |
 | smoothing | number | sm |
+| presentation | select | pr |
+| signerName | text | sn |
+| signerTitle | text | st |
+| signedDate | date | sd |
 | trim | boolean | tr |
-| strokes | longtext | d |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
 

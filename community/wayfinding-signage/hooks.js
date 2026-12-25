@@ -1705,10 +1705,11 @@ async function computeSign(inputs, palette, canvasSize) {
   }
   var trimMotion = effectiveMotion !== 'steady';
   var motionMode = trimMotion ? effectiveMotion : '';
-  var surfaceCard = surfaceMix(palette.surfacePaper, palette.surfaceInk, 0.055);
-  var surfaceCardBorder = surfaceMix(palette.surfacePaper, palette.surfaceInk, 0.16);
-  var surfaceAccentSoft = surfaceMix(palette.surfacePaper, accent, 0.14);
-  var surfaceAccentEdge = surfaceMix(palette.surfacePaper, accent, 0.35);
+  var hasLookStyle = decorated && !refused && Boolean(lookChoice);
+  var surfaceCard = hasLookStyle ? surfaceMix(palette.surfacePaper, palette.surfaceInk, 0.055) : '';
+  var surfaceCardBorder = hasLookStyle ? surfaceMix(palette.surfacePaper, palette.surfaceInk, 0.16) : '';
+  var surfaceAccentSoft = hasLookStyle ? surfaceMix(palette.surfacePaper, accent, 0.14) : '';
+  var surfaceAccentEdge = hasLookStyle ? surfaceMix(palette.surfacePaper, accent, 0.35) : '';
 
   var metrics = {
     kind: kind,
@@ -1740,6 +1741,7 @@ async function computeSign(inputs, palette, canvasSize) {
     trimMotion: trimMotion,
     motionMode: motionMode,
     cornerStyle: cornerStyleOut,
+    hasCustomCorner: cornerStyleOut !== 'brand',
     layoutMode: layoutMode,
     isHeroLayout: isHeroActive,
     isDirectoryLayout: isDirectoryLayout,

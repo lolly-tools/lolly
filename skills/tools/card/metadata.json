@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "card",
-  "toolVersion": "1.0.1",
-  "toolVersionRange": "1.0.1",
+  "toolVersion": "1.1.0",
+  "toolVersionRange": "1.1.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -11,16 +11,16 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "46b18d652817f93beec77d742fd55079f1635b27f5031abac923ea1cf756c481",
-      "bytes": 2224
+      "sha256": "41752b048ec355a5614c9b052a835829ba6be650891c6fb3dd0d0673e64f646d",
+      "bytes": 2246
     },
     "reference/inputs.json": {
-      "sha256": "ff955cd73d3f97614df159367ba208aed93324cdeadead9e5fcb5253190b5dd7",
-      "bytes": 9481
+      "sha256": "db4411e749711d42931e757daf22aa1a20a984801946f6aac9ebf787008ab324",
+      "bytes": 10231
     },
     "reference/examples.json": {
-      "sha256": "d6d200c7fe28dac2b035213c143d3f6745f08b5c01e105633122c2ba3c9e438c",
-      "bytes": 901
+      "sha256": "2e70a163c3438e8b3c2e60d29e411e63974134ef49b96d463e8f516953496921",
+      "bytes": 1989
     }
   }
 }

@@ -25,10 +25,33 @@
     ]
   },
   {
+    "id": "title",
+    "label": "Deck title",
+    "type": "text",
+    "default": "Battlecards",
+    "maxLength": 80
+  },
+  {
+    "id": "data",
+    "label": "Table",
+    "type": "table",
+    "urlKey": "t",
+    "help": "One card per row. The first column is each card's title; the other column headings become its field labels. Cells take markdown - **bold**, *italic*, # headings, - bullet and 1. numbered lists, [links](url) and ![images](url). Paste a table copied from a spreadsheet, Notion, Slack or Markdown - or click any text on the card to edit it in place (it bakes back to markdown here). An optional Icon column puts a small image on each card: click the top-right corner of a card to pick one from the catalog. The Copy button hands the finished table back to your spreadsheet."
+  },
+  {
+    "id": "footer",
+    "label": "Footer note",
+    "type": "text",
+    "default": "",
+    "placeholder": "Internal use only · Q3 2026",
+    "maxLength": 120
+  },
+  {
     "id": "cardSize",
     "label": "Card size",
     "type": "select",
     "default": "shelf-ticket",
+    "section": "Sheet",
     "showIf": {
       "kind": [
         "ticket",
@@ -87,6 +110,7 @@
     "label": "Sheet layout",
     "type": "select",
     "default": "single",
+    "section": "Sheet",
     "showIf": {
       "kind": [
         "ticket",
@@ -138,6 +162,7 @@
     "max": 30,
     "step": 1,
     "default": 6,
+    "section": "Sheet",
     "showIf": {
       "kind": [
         "ticket",
@@ -152,6 +177,7 @@
     "label": "Crop marks",
     "type": "boolean",
     "default": true,
+    "section": "Sheet",
     "showIf": {
       "kind": [
         "ticket",
@@ -162,68 +188,38 @@
     "help": "Draw trim crop marks around each card on an n-up sheet."
   },
   {
-    "id": "data",
-    "label": "Table",
-    "type": "table",
-    "urlKey": "t",
-    "help": "One card per row. The first column is each card's title; the other column headings become its field labels. Cells take markdown - **bold**, *italic*, # headings, - bullet and 1. numbered lists, [links](url) and ![images](url). Paste a table copied from a spreadsheet, Notion, Slack or Markdown - or click any text on the card to edit it in place (it bakes back to markdown here). An optional Icon column puts a small image on each card: click the top-right corner of a card to pick one from the catalog. The Copy button hands the finished table back to your spreadsheet."
-  },
-  {
-    "id": "title",
-    "label": "Deck title",
-    "type": "text",
-    "default": "Battlecards",
-    "maxLength": 80
-  },
-  {
-    "id": "orientation",
-    "display": "segmented",
-    "label": "Orientation",
+    "id": "style",
+    "label": "Style",
     "type": "select",
-    "default": "landscape",
+    "default": "classic",
+    "section": "Look",
+    "help": "Visual character for cards and n-up sheets. Classic keeps earlier decks looking as before.",
     "options": [
       {
-        "value": "landscape",
-        "label": "Landscape",
-        "width": 1200,
-        "height": 900,
-        "unit": "px"
+        "value": "classic",
+        "label": "Classic"
       },
       {
-        "value": "portrait",
-        "label": "Portrait",
-        "width": 900,
-        "height": 1200,
-        "unit": "px"
+        "value": "executive",
+        "label": "Executive"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "tactical",
+        "label": "Tactical"
+      },
+      {
+        "value": "bold",
+        "label": "Bold"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
       }
-    ],
-    "help": "The card layout adapts: fields flow as a grid in landscape and stack in portrait."
-  },
-  {
-    "id": "accent",
-    "label": "Accent",
-    "type": "color",
-    "default": "{color.semantic.primary}"
-  },
-  {
-    "id": "bg",
-    "label": "Background",
-    "type": "color",
-    "default": "{color.semantic.surface}"
-  },
-  {
-    "id": "ink",
-    "label": "Text colour",
-    "type": "color",
-    "default": "{color.semantic.text}"
-  },
-  {
-    "id": "footer",
-    "label": "Footer note",
-    "type": "text",
-    "default": "",
-    "placeholder": "Internal use only · Q3 2026",
-    "maxLength": 120
+    ]
   },
   {
     "id": "ground",
@@ -249,32 +245,53 @@
       }
     ],
     "help": "Follows this piece’s design system and colourway. Surface uses your background and text colours.",
+    "section": "Look"
+  },
+  {
+    "id": "accent",
+    "label": "Accent",
+    "type": "color",
+    "default": "{color.semantic.primary}",
     "section": "Treatment"
   },
   {
-    "id": "density",
-    "label": "Spacing",
+    "id": "bg",
+    "label": "Background",
+    "type": "color",
+    "default": "{color.semantic.surface}",
+    "section": "Treatment"
+  },
+  {
+    "id": "ink",
+    "label": "Text colour",
+    "type": "color",
+    "default": "{color.semantic.text}",
+    "section": "Treatment"
+  },
+  {
+    "id": "orientation",
+    "display": "segmented",
+    "label": "Orientation",
     "type": "select",
-    "default": "auto",
+    "default": "landscape",
+    "section": "Layout",
     "options": [
       {
-        "value": "auto",
-        "label": "Fit content"
+        "value": "landscape",
+        "label": "Landscape",
+        "width": 1200,
+        "height": 900,
+        "unit": "px"
       },
       {
-        "value": "compact",
-        "label": "Compact"
-      },
-      {
-        "value": "comfortable",
-        "label": "Comfortable"
-      },
-      {
-        "value": "spacious",
-        "label": "Spacious"
+        "value": "portrait",
+        "label": "Portrait",
+        "width": 900,
+        "height": 1200,
+        "unit": "px"
       }
     ],
-    "section": "Treatment"
+    "help": "The card layout adapts: fields flow as a grid in landscape and stack in portrait."
   },
   {
     "id": "layout",
@@ -299,6 +316,31 @@
         "label": "Editorial"
       }
     ],
-    "section": "Treatment"
+    "section": "Layout"
+  },
+  {
+    "id": "density",
+    "label": "Spacing",
+    "type": "select",
+    "default": "auto",
+    "options": [
+      {
+        "value": "auto",
+        "label": "Fit content"
+      },
+      {
+        "value": "compact",
+        "label": "Compact"
+      },
+      {
+        "value": "comfortable",
+        "label": "Comfortable"
+      },
+      {
+        "value": "spacious",
+        "label": "Spacious"
+      }
+    ],
+    "section": "Layout"
   }
 ]

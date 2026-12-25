@@ -14,94 +14,6 @@
     "help": "Copy a few words from the quote. Marker draws across them; other layouts use stronger type and colour."
   },
   {
-    "id": "name",
-    "label": "Name",
-    "type": "text",
-    "sample": true,
-    "default": "Maya Lindqvist"
-  },
-  {
-    "id": "role",
-    "label": "Role",
-    "type": "text",
-    "sample": true,
-    "default": "Head of Product, Northline Studio"
-  },
-  {
-    "id": "headshot",
-    "label": "Picture",
-    "type": "asset",
-    "assetType": "image",
-    "allowUpload": true,
-    "help": "A portrait or a character. Leave it empty for a words-only card."
-  },
-  {
-    "id": "ground",
-    "label": "Ground",
-    "type": "select",
-    "default": "lead",
-    "display": "segmented",
-    "options": [
-      {
-        "value": "lead",
-        "label": "Lead colour"
-      },
-      {
-        "value": "ink",
-        "label": "Ink"
-      },
-      {
-        "value": "paper",
-        "label": "Paper"
-      }
-    ]
-  },
-  {
-    "id": "brandLogo",
-    "label": "Brand logo",
-    "type": "boolean",
-    "default": false,
-    "help": "Include the active design system’s logo, using a version suited to the background."
-  },
-  {
-    "id": "logoSize",
-    "label": "Logo size",
-    "type": "select",
-    "default": "standard",
-    "options": [
-      {
-        "value": "small",
-        "label": "Small"
-      },
-      {
-        "value": "standard",
-        "label": "Standard"
-      },
-      {
-        "value": "large",
-        "label": "Large"
-      }
-    ],
-    "help": "Scales with the canvas short side and stays above the design system minimum."
-  },
-  {
-    "id": "ornament",
-    "label": "Ornament",
-    "type": "select",
-    "default": "standard",
-    "options": [
-      {
-        "value": "standard",
-        "label": "Standard"
-      },
-      {
-        "value": "plain",
-        "label": "Plain"
-      }
-    ],
-    "help": "Plain removes decorative quotation marks, rules and rounded corners."
-  },
-  {
     "id": "layout",
     "label": "Layout",
     "type": "select",
@@ -142,6 +54,31 @@
     ]
   },
   {
+    "id": "name",
+    "label": "Name",
+    "type": "text",
+    "sample": true,
+    "section": "Attribution",
+    "default": "Maya Lindqvist"
+  },
+  {
+    "id": "role",
+    "label": "Role",
+    "type": "text",
+    "sample": true,
+    "section": "Attribution",
+    "default": "Head of Product, Northline Studio"
+  },
+  {
+    "id": "headshot",
+    "label": "Picture",
+    "type": "asset",
+    "assetType": "image",
+    "allowUpload": true,
+    "section": "Attribution",
+    "help": "A portrait or a character. Leave it empty for a words-only card."
+  },
+  {
     "id": "source",
     "label": "Source",
     "type": "text",
@@ -172,10 +109,115 @@
     "section": "Source"
   },
   {
+    "id": "style",
+    "label": "Style",
+    "type": "select",
+    "default": "classic",
+    "section": "Look",
+    "help": "Visual character of the card. Classic matches earlier saved links. Every style draws from the active design system.",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "swiss",
+        "label": "Swiss"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "contrast",
+        "label": "Contrast"
+      },
+      {
+        "value": "tinted",
+        "label": "Tinted"
+      }
+    ]
+  },
+  {
+    "id": "ground",
+    "label": "Ground",
+    "type": "select",
+    "default": "lead",
+    "section": "Look",
+    "display": "segmented",
+    "options": [
+      {
+        "value": "lead",
+        "label": "Lead colour"
+      },
+      {
+        "value": "ink",
+        "label": "Ink"
+      },
+      {
+        "value": "paper",
+        "label": "Paper"
+      }
+    ]
+  },
+  {
+    "id": "ornament",
+    "label": "Ornament",
+    "type": "select",
+    "default": "standard",
+    "section": "Treatment",
+    "options": [
+      {
+        "value": "standard",
+        "label": "Standard"
+      },
+      {
+        "value": "plain",
+        "label": "Plain"
+      }
+    ],
+    "help": "Plain removes decorative quotation marks, rules and rounded corners."
+  },
+  {
+    "id": "brandLogo",
+    "label": "Brand logo",
+    "type": "boolean",
+    "default": false,
+    "section": "Treatment",
+    "help": "Include the active design system’s logo, using a version suited to the background."
+  },
+  {
+    "id": "logoSize",
+    "label": "Logo size",
+    "type": "select",
+    "default": "standard",
+    "section": "Treatment",
+    "options": [
+      {
+        "value": "small",
+        "label": "Small"
+      },
+      {
+        "value": "standard",
+        "label": "Standard"
+      },
+      {
+        "value": "large",
+        "label": "Large"
+      }
+    ],
+    "help": "Scales with the canvas short side and stays above the design system minimum."
+  },
+  {
     "id": "motion",
     "label": "Motion",
     "type": "select",
     "default": "none",
+    "section": "Motion",
     "help": "Video, GIF and SVG play the motion. Placed in Design, the picture plays on the timeline. PNG, PDF and other stills always show the finished card.",
     "options": [
       {

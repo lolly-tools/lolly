@@ -5,7 +5,7 @@ description: "Operate the Lolly Sales Quote tool (quote) using its declared inpu
 
 # Sales Quote
 
-Tool ID: `quote`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
+Tool ID: `quote`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
 
 A sales quote from a table of line items: each line's total, the subtotal, a discount, tax and the amount due, worked out as you type.
 
@@ -31,6 +31,7 @@ Required host APIs: none. Device capabilities: none.
 | taxLabel | text |  |
 | highlight | number |  |
 | notes | longtext |  |
+| style | select |  |
 | orientation | select |  |
 | accent | color |  |
 | background | color |  |
@@ -40,6 +41,8 @@ Required host APIs: none. Device capabilities: none.
 | layout | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
+
+Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
 
 ## Review
 

@@ -117,6 +117,40 @@
     "section": "Week"
   },
   {
+    "id": "style",
+    "label": "Visual style",
+    "type": "select",
+    "default": "classic",
+    "help": "Choose the look of the header, grid, and event blocks.",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "swiss",
+        "label": "Swiss"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "bold",
+        "label": "Bold"
+      },
+      {
+        "value": "minimal",
+        "label": "Minimal"
+      }
+    ],
+    "section": "Style"
+  },
+  {
     "id": "orientation",
     "display": "segmented",
     "label": "Orientation",

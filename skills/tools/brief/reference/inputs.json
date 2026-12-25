@@ -18,6 +18,39 @@
     "help": "The small label above the title."
   },
   {
+    "id": "style",
+    "label": "Style",
+    "type": "select",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "executive",
+        "label": "Executive"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "technical",
+        "label": "Technical"
+      },
+      {
+        "value": "poster",
+        "label": "Poster"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      }
+    ],
+    "section": "Style"
+  },
+  {
     "id": "orientation",
     "display": "segmented",
     "label": "Orientation",
@@ -141,6 +174,31 @@
       {
         "value": "cards",
         "label": "Cards"
+      }
+    ],
+    "section": "Treatment"
+  },
+  {
+    "id": "ruleStyle",
+    "label": "Point dividers",
+    "type": "select",
+    "default": "accent",
+    "options": [
+      {
+        "value": "accent",
+        "label": "Accent rule"
+      },
+      {
+        "value": "hairline",
+        "label": "Hairline"
+      },
+      {
+        "value": "left",
+        "label": "Left bar"
+      },
+      {
+        "value": "none",
+        "label": "None"
       }
     ],
     "section": "Treatment"

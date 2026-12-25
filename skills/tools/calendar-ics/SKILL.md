@@ -5,7 +5,7 @@ description: "Operate the Lolly Calendar tool (calendar-ics) using its declared 
 
 # Calendar
 
-Tool ID: `calendar-ics`. Tool version: `1.4.0`. Engine range: `^1.358.0`.
+Tool ID: `calendar-ics`. Tool version: `1.5.0`. Engine range: `^1.358.0`.
 
 Turn event details into a calendar (.ics) file for any calendar app.
 
@@ -28,14 +28,17 @@ Required host APIs: none. Device capabilities: none.
 | meetingEndTime | datetime-local |  |
 | allDay | boolean |  |
 | city | text |  |
-| description | longtext |  |
 | url | url |  |
 | reminder | select |  |
+| description | longtext |  |
 | events | blocks |  |
+| style | select |  |
 | ground | select |  |
 | density | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
+
+Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
 
 ## Review
 

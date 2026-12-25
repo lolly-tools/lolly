@@ -38,5 +38,49 @@
       "background": "#14181b",
       "accent": "#7fd1b9"
     }
+  },
+  {
+    "label": "Sanctuary note, Open Graph",
+    "values": {
+      "style": "sanctuary",
+      "layout": "og-horizontal",
+      "heading": "Room to read the work",
+      "body": "Archival spacing, a quiet hairline divider, and steady contrast across light and dark grounds.",
+      "siteName": "Harbour Shire",
+      "url": "https://harbourshire.example/notes/space"
+    }
+  },
+  {
+    "label": "Editorial essay, square",
+    "values": {
+      "style": "editorial",
+      "layout": "square",
+      "heading": "A brief history of the index card",
+      "body": "Why small fixed surfaces keep writing sharper than an infinite page.",
+      "siteName": "Civic Press",
+      "url": "https://civicpress.example/essays/index-card"
+    }
+  },
+  {
+    "label": "Contrast launch, summary",
+    "values": {
+      "style": "contrast",
+      "layout": "twitter-summary",
+      "heading": "Release 5.0 is ready",
+      "body": "Sharper previews, balanced typography, and contrast-checked accent bands.",
+      "siteName": "Northwind Tools",
+      "url": "https://northwind.example/releases/5-0"
+    }
+  },
+  {
+    "label": "Framed showcase, Open Graph",
+    "values": {
+      "style": "framed",
+      "layout": "og-horizontal",
+      "heading": "Field guide to print craft",
+      "body": "Margins, binding notes, and paper weights for small independent runs.",
+      "siteName": "Bindery Notes",
+      "url": "https://bindery.example/guide"
+    }
   }
 ]

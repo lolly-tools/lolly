@@ -83,6 +83,22 @@
       {
         "value": "celebration",
         "label": "Celebration · full colour"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary · quiet archival"
+      },
+      {
+        "value": "engraved",
+        "label": "Engraved · double guilloche"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial · display and bar"
+      },
+      {
+        "value": "brutal",
+        "label": "Brutal · modernist poster"
       }
     ]
   },
@@ -273,6 +289,36 @@
     "help": "A seal in the design system's colours. Its mark follows the Kind: a tick, a star or a heart."
   },
   {
+    "id": "sealStyle",
+    "label": "Seal style",
+    "type": "select",
+    "urlKey": "ss",
+    "default": "crest",
+    "section": "Issuer",
+    "showIf": {
+      "seal": true
+    },
+    "help": "Crest matches the chosen style automatically. Pick Laurel, Minimal or Stamp to override the style default.",
+    "options": [
+      {
+        "value": "crest",
+        "label": "Crest · style default"
+      },
+      {
+        "value": "laurel",
+        "label": "Laurel · wreath"
+      },
+      {
+        "value": "minimal",
+        "label": "Minimal · hairline ring"
+      },
+      {
+        "value": "stamp",
+        "label": "Stamp · ink mark"
+      }
+    ]
+  },
+  {
     "id": "serial",
     "label": "Reference",
     "type": "text",
@@ -288,7 +334,7 @@
     "type": "color",
     "default": "",
     "section": "Colour",
-    "help": "Leave empty to follow the design system and its colourway. Classic: the name, the frame and the seal. Minimal: the title, the bar above the title and the seal ring. Modern: the panel and the seal. Celebration: the seal, the bar under the name and the confetti."
+    "help": "Leave empty to follow the design system and its colourway. Classic: the name, the frame and the seal. Minimal: the title, the bar above the title and the seal ring. Modern: the panel and the seal. Celebration: the seal, the bar under the name and the confetti. Sanctuary: the frame, the botanical sprigs and the seal. Engraved: the frame, the corner rosettes and the seal. Editorial: the vertical bar, the title kicker and the seal. Brutal: the accent band and the seal."
   },
   {
     "id": "color",

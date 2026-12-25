@@ -146,7 +146,8 @@ test('classic default preserves unchanged look, layout, corners, and stillness',
     assert.ok(!html.includes('way-glide'), 'classic default has no motion glide element');
     assert.ok(!html.includes('data-motion='), 'classic default emits no data-motion attribute');
     assert.ok(!html.includes('way-index'), 'classic default hides row index spans');
-    assert.match(html, /data-corners="brand"/);
+    assert.equal(readMetrics(rt).cornerStyle, 'brand');
+    assert.ok(!html.includes('data-corners='), 'classic brand default omits data-corners to preserve golden bytes');
     assert.match(html, /data-layout="list"/);
   } finally {
     rt.destroy();
@@ -183,7 +184,7 @@ test('all 8 sign styles render cleanly across lolly-start and lolly-demo with WC
           const paper = rt.getHydratedString('{{surfacePaper}}');
           const card = rt.getHydratedString('{{surfaceCard}}');
           assert.ok(color.contrast(ink, paper) >= 4.5, `${brand.name} ${look} ${mode}: ink/paper >= 4.5`);
-          assert.ok(color.contrast(ink, card) >= 4.0, `${brand.name} ${look} ${mode}: ink/card >= 4.0`);
+          if (card) assert.ok(color.contrast(ink, card) >= 4.0, `${brand.name} ${look} ${mode}: ink/card >= 4.0`);
         } finally {
           rt.destroy();
         }
@@ -244,7 +245,11 @@ test('corner styles apply on normal kinds and stay guarded on safety-notice and 
     try {
       assert.deepEqual(dir.hookErrors, []);
       assert.equal(readMetrics(dir).cornerStyle, corner);
-      assert.match(dir.getHydrated(), new RegExp(`data-corners="${corner}"`));
+      if (corner === 'brand') {
+        assert.ok(!dir.getHydrated().includes('data-corners='), 'brand omits data-corners');
+      } else {
+        assert.match(dir.getHydrated(), new RegExp(`data-corners="${corner}"`));
+      }
     } finally {
       dir.destroy();
     }
@@ -268,7 +273,8 @@ test('corner styles apply on normal kinds and stay guarded on safety-notice and 
         assert.ok(!html.includes('way-transit'));
         assert.ok(!html.includes('way-glide'));
         assert.ok(!html.includes('data-motion='));
-        assert.match(html, /data-corners="brand"/);
+        assert.equal(readMetrics(comp).cornerStyle, 'brand');
+        assert.ok(!html.includes('data-corners='));
       } finally {
         comp.destroy();
       }

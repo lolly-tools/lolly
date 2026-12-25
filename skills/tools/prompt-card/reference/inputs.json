@@ -9,6 +9,46 @@
     "default": "You are a release-notes editor.\n\nInput: a list of merged pull request titles with their labels.\nOutput: a single markdown document, grouped under these headings, in this order:\n\n  ## Added\n  ## Changed\n  ## Fixed\n  ## Removed\n\nRules:\n- One bullet per user-visible change. Skip anything labelled `chore`, `ci`, or `deps` unless it changes behaviour someone outside the team would notice.\n- Write each bullet in the present tense, describing the effect on the user - not the mechanics of the patch. \"Exports keep their original filename\" beats \"refactor filename handling in export.ts\".\n- Merge duplicates. If three PRs fix one bug, that is one bullet.\n- Never invent a change that is not in the input. If a title is too vague to summarise, quote it verbatim and add `(needs description)`.\n- Omit a heading entirely when it has no bullets. Do not write \"None\".\n\nEnd with a `## Upgrade notes` section only when something is breaking. Describe what breaks and the smallest edit that fixes it."
   },
   {
+    "id": "cardStyle",
+    "display": "picker",
+    "label": "Card style",
+    "type": "select",
+    "default": "clean",
+    "help": "Clean keeps the plain white page. Paper, Terminal, and Editorial follow the active design system. High contrast maximises legibility for vision models and OCR.",
+    "options": [
+      {
+        "value": "clean",
+        "label": "Clean",
+        "group": "Style",
+        "glyph": "M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"
+      },
+      {
+        "value": "paper",
+        "label": "Paper",
+        "group": "Style",
+        "glyph": "M4 3h16v18H4zM6.5 5.5h11v13h-11zM8.5 9h7M8.5 12h7M8.5 15h4"
+      },
+      {
+        "value": "terminal",
+        "label": "Terminal",
+        "group": "Style",
+        "glyph": "M3 5h18v14H3zM3 9h18M6.5 7h.5M9 7h.5M11.5 7h.5M6.5 13l2.5 2-2.5 2M11 17h5"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial",
+        "group": "Style",
+        "glyph": "M3 4h18M3 8h18M12 8v12M3 20h18M5 12h5M5 15h5M14 12h5M14 15h4"
+      },
+      {
+        "value": "high-contrast",
+        "label": "High contrast",
+        "group": "Style",
+        "glyph": "M2.5 3.5h19v17h-19zM5.5 6.5h13v3.5h-13zM6 13.5h12M6 16.5h9"
+      }
+    ]
+  },
+  {
     "id": "columns",
     "display": "segmented",
     "label": "Columns",
@@ -39,10 +79,30 @@
     ]
   },
   {
+    "id": "fontFamily",
+    "display": "segmented",
+    "label": "Font family",
+    "type": "select",
+    "default": "mono",
+    "section": "Typography",
+    "help": "Mono keeps code, tables, and structured prompts aligned. Sans suits prose briefs.",
+    "options": [
+      {
+        "value": "mono",
+        "label": "Mono"
+      },
+      {
+        "value": "sans",
+        "label": "Sans"
+      }
+    ]
+  },
+  {
     "id": "keepLines",
     "label": "Keep line breaks",
     "type": "boolean",
     "default": true,
+    "section": "Typography",
     "help": "On preserves the original line breaks - right for code, lists and structured prompts. Off reflows each paragraph to fill the width, which fits more in."
   },
   {
@@ -54,6 +114,7 @@
     "min": 0.9,
     "max": 2,
     "step": 0.05,
+    "section": "Typography",
     "help": "Tighten this to fit more text at the same type size. Below ~1.1 the lines start to touch."
   },
   {
@@ -65,7 +126,18 @@
     "min": 0,
     "max": 2,
     "step": 0.1,
+    "section": "Typography",
     "help": "Blank space between paragraphs, in line-heights. 0 closes it up entirely - worth it when the text is mostly short paragraphs."
+  },
+  {
+    "id": "cardTitle",
+    "label": "Header label",
+    "type": "text",
+    "default": "",
+    "maxLength": 60,
+    "placeholder": "e.g. System prompt",
+    "section": "Frame",
+    "help": "Optional short eyebrow or window label shown at the top of the card."
   },
   {
     "id": "padding",
@@ -76,6 +148,7 @@
     "min": 0,
     "max": 128,
     "step": 4,
+    "section": "Frame",
     "help": "Border of empty page around the text, in pixels. Nothing reads it, so trimming it is free space."
   },
   {

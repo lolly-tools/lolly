@@ -232,8 +232,121 @@
       {
         "value": "dark",
         "label": "Dark"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "blueprint",
+        "label": "Blueprint"
+      },
+      {
+        "value": "transit",
+        "label": "Transit"
+      },
+      {
+        "value": "poster",
+        "label": "Poster"
+      },
+      {
+        "value": "nordic",
+        "label": "Nordic"
+      },
+      {
+        "value": "high-contrast",
+        "label": "High contrast"
       }
     ]
+  },
+  {
+    "id": "frame",
+    "label": "Frame",
+    "type": "select",
+    "default": "bleed",
+    "options": [
+      {
+        "value": "bleed",
+        "label": "Full bleed"
+      },
+      {
+        "value": "matted",
+        "label": "Matted gallery"
+      },
+      {
+        "value": "poster",
+        "label": "Poster band"
+      },
+      {
+        "value": "medallion",
+        "label": "Medallion"
+      }
+    ]
+  },
+  {
+    "id": "background",
+    "label": "Background",
+    "type": "color",
+    "default": "transparent",
+    "help": "Leave empty to use the theme's default."
+  },
+  {
+    "id": "view",
+    "label": "Map viewport",
+    "type": "text",
+    "default": "",
+    "placeholder": "Pan or zoom to set",
+    "help": "Auto-saved when you pan or zoom. Clear to reset to the default framing."
+  },
+  {
+    "id": "heading",
+    "section": "Frame & print",
+    "label": "Title",
+    "type": "text",
+    "default": "",
+    "placeholder": "Uses city name",
+    "help": "Optional title. Shown on framed layouts, or on full bleed when Show title is enabled."
+  },
+  {
+    "id": "subheading",
+    "section": "Frame & print",
+    "label": "Subtitle",
+    "type": "text",
+    "default": "",
+    "placeholder": "Uses coordinates",
+    "help": "Optional line under the title, such as a region, date, or coordinates."
+  },
+  {
+    "id": "showTitle",
+    "section": "Frame & print",
+    "label": "Show title",
+    "type": "boolean",
+    "default": false,
+    "help": "Add a title strip to full-bleed maps. Framed layouts always show the title."
+  },
+  {
+    "id": "showCoordinates",
+    "section": "Frame & print",
+    "label": "Show coordinates",
+    "type": "boolean",
+    "default": false,
+    "help": "Show latitude and longitude when Subtitle is empty."
+  },
+  {
+    "id": "showScale",
+    "section": "Frame & print",
+    "label": "Scale bar",
+    "type": "boolean",
+    "default": false,
+    "help": "Draw a metric scale bar that updates as you zoom."
+  },
+  {
+    "id": "showCompass",
+    "section": "Frame & print",
+    "label": "Compass rose",
+    "type": "boolean",
+    "default": false,
+    "help": "Draw a minimal north indicator."
   },
   {
     "id": "minorRoadWeight",
@@ -295,13 +408,6 @@
     "help": "Leave empty to use the theme's default."
   },
   {
-    "id": "background",
-    "label": "Background",
-    "type": "color",
-    "default": "transparent",
-    "help": "Leave empty to use the theme's default."
-  },
-  {
     "id": "route",
     "section": "Route",
     "label": "Route (GPX)",
@@ -333,13 +439,5 @@
     "max": 16,
     "step": 0.1,
     "help": "Stroke thickness of the route line."
-  },
-  {
-    "id": "view",
-    "label": "Map viewport",
-    "type": "text",
-    "default": "",
-    "placeholder": "Pan or zoom to set",
-    "help": "Auto-saved when you pan or zoom. Clear to reset to the default framing."
   }
 ]

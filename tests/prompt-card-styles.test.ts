@@ -135,7 +135,7 @@ test('prompt-card default clean card omits header bar when cardTitle is empty', 
     assert.ok(html.includes('data-font="mono"'));
     assert.ok(!html.includes('class="p2i-header"'));
     assert.equal(rt.getHydratedString('{{bgColor}}'), '#ffffff');
-    assert.equal(rt.getHydratedString('{{fgColor}}'), '#000000');
+    assert.equal(rt.getHydratedString('{{fgColor}}'), '#1d1d1d');
   } finally {
     rt.destroy();
   }

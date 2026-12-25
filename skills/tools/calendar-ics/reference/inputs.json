@@ -63,7 +63,7 @@
     "showIf": {
       "view": "month"
     },
-    "help": "Add an ISO-8601 week number column. ISO weeks are Monday based, so on a Sunday-start grid each row shows the week of the Monday inside it."
+    "help": "Add an ISO-8601 week number column. ISO weeks are Monday based, so on a Sunday-start grid each row shows the week containing that Monday."
   },
   {
     "id": "eventName",
@@ -96,22 +96,16 @@
   },
   {
     "id": "city",
+    "section": "Event details",
     "label": "Location",
     "type": "text",
     "default": "",
     "placeholder": "e.g. Nuremberg, or a meeting link",
-    "help": "Where it happens. A place, or a link to join."
-  },
-  {
-    "id": "description",
-    "label": "Description",
-    "type": "longtext",
-    "default": "",
-    "placeholder": "Agenda, notes, dial-in details…",
-    "help": "Notes that ride along in the calendar entry."
+    "help": "Where the event takes place. A venue or a link to join."
   },
   {
     "id": "url",
+    "section": "Event details",
     "label": "Event URL",
     "type": "url",
     "default": "",
@@ -120,6 +114,7 @@
   },
   {
     "id": "reminder",
+    "section": "Event details",
     "label": "Reminder",
     "type": "select",
     "default": "none",
@@ -156,7 +151,17 @@
     ]
   },
   {
+    "id": "description",
+    "section": "Event details",
+    "label": "Description",
+    "type": "longtext",
+    "default": "",
+    "placeholder": "Agenda, notes, dial-in details…",
+    "help": "Notes that ride along in the calendar entry."
+  },
+  {
     "id": "events",
+    "section": "Event details",
     "label": "More dates",
     "type": "blocks",
     "default": [],
@@ -179,6 +184,40 @@
         "id": "title",
         "label": "Name",
         "placeholder": "e.g. Release review"
+      }
+    ]
+  },
+  {
+    "id": "style",
+    "section": "Style",
+    "label": "Visual style",
+    "type": "select",
+    "default": "classic",
+    "help": "Choose how the event card and month grid look.",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "bold",
+        "label": "Bold"
+      },
+      {
+        "value": "ticket",
+        "label": "Ticket"
+      },
+      {
+        "value": "minimal",
+        "label": "Minimal"
       }
     ]
   },

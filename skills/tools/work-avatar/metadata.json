@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "work-avatar",
-  "toolVersion": "1.2.4",
-  "toolVersionRange": "1.2.4",
+  "toolVersion": "1.3.0",
+  "toolVersionRange": "1.3.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -11,16 +11,16 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "ce5217ee0c798a3d22608058291c9a980d429c107758339d7ea79faff30e489f",
+      "sha256": "03225354fa8a5df2ba6b20fd9c92d2305d5f8847ecdd5bf1b6d592aef7019af4",
       "bytes": 2499
     },
     "reference/inputs.json": {
-      "sha256": "4bb25c869d3d13901e6a20981e62ea3771352c492ea73d83fae7c7d8a3c8f8a1",
-      "bytes": 10110
+      "sha256": "60f5a05ff28f290f7524a4506ae8724d3d8d9567956b38fde74c2b931fb98f26",
+      "bytes": 10336
     },
     "reference/examples.json": {
-      "sha256": "9a73ef28025676d613f2abef3cf334c55b43d7764d155ec262b05bcd8ef71ba2",
-      "bytes": 843
+      "sha256": "028e4de19255ac09c7b1003882b66c75078e532d31cdd1bab12b45f865929fa3",
+      "bytes": 1561
     }
   }
 }

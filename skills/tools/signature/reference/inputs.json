@@ -1,14 +1,87 @@
 [
   {
+    "id": "strokes",
+    "label": "Stroke data",
+    "type": "longtext",
+    "rows": 3,
+    "default": "m4 13q23 0 39-3m-42 12q2 0 6-7q7-13 11-13c3 0-13 28-6 20c14-14 17-25 11-17s-5 19-7 21s-6 2-2-2l10-9s-5 11-1 7l13-17c-24 31-2 9 2 9s-3 4-5 6s2-1 3 0s-6 4-6 7s11-9 19-9",
+    "urlKey": "d",
+    "maxLength": 20000,
+    "help": "The signature itself, as one SVG path per stroke. The pad writes this for you - every stroke you draw, undo or clear is one edit here, so it rides undo, share links and saves. Long signatures make long links: the pad drops points closer than a few units apart to keep them short, and past a few hundred strokes a link gets unwieldy."
+  },
+  {
+    "id": "penStyle",
+    "section": "Pen",
+    "label": "Nib style",
+    "type": "select",
+    "default": "monoline",
+    "urlKey": "ps",
+    "options": [
+      {
+        "value": "monoline",
+        "label": "Monoline"
+      },
+      {
+        "value": "fountain",
+        "label": "Fountain"
+      },
+      {
+        "value": "brush",
+        "label": "Brush"
+      },
+      {
+        "value": "fine",
+        "label": "Fine"
+      }
+    ],
+    "help": "Monoline keeps one crisp uniform stroke. Fountain adds calligraphic nib taper. Brush adds expressive pressure swell. Fine renders a delicate archival hairline."
+  },
+  {
+    "id": "inkTone",
+    "section": "Pen",
+    "label": "Ink preset",
+    "type": "select",
+    "default": "custom",
+    "urlKey": "it",
+    "options": [
+      {
+        "value": "custom",
+        "label": "Custom / theme"
+      },
+      {
+        "value": "black",
+        "label": "Black"
+      },
+      {
+        "value": "midnight",
+        "label": "Midnight"
+      },
+      {
+        "value": "charcoal",
+        "label": "Charcoal"
+      },
+      {
+        "value": "brand",
+        "label": "Brand primary"
+      }
+    ],
+    "help": "Pick an archival ink tone, follow the active brand primary, or leave on Custom / theme to use the colour picker (or theme foreground when empty)."
+  },
+  {
     "id": "color",
+    "section": "Pen",
     "label": "Ink",
     "type": "color",
     "default": "",
     "urlKey": "c",
+    "showIf": {
+      "inkTone": "custom"
+    },
     "help": "Left empty it follows the theme foreground, so the signature shows up in light and dark alike; pick a colour to pin it."
   },
   {
     "id": "penWidth",
+    "section": "Pen",
     "label": "Pen width",
     "type": "number",
     "display": "slider",
@@ -21,6 +94,7 @@
   },
   {
     "id": "smoothing",
+    "section": "Pen",
     "label": "Smoothing",
     "type": "number",
     "display": "slider",
@@ -32,21 +106,84 @@
     "help": "0 keeps the line exactly as recorded. Above 0 the corners are rounded off, which takes the jitter out of a mouse-drawn signature."
   },
   {
+    "id": "presentation",
+    "section": "Endorsement",
+    "label": "Lockup",
+    "type": "select",
+    "default": "transparent",
+    "urlKey": "pr",
+    "options": [
+      {
+        "value": "transparent",
+        "label": "Bare signature"
+      },
+      {
+        "value": "baseline",
+        "label": "Baseline rule"
+      },
+      {
+        "value": "endorsement",
+        "label": "Endorsement block"
+      },
+      {
+        "value": "stamp",
+        "label": "Archival stamp"
+      }
+    ],
+    "help": "Bare signature exports pure ink on transparency. Baseline adds a hairline rule. Endorsement and Archival stamp add optional signer details."
+  },
+  {
+    "id": "signerName",
+    "section": "Endorsement",
+    "label": "Signer name",
+    "type": "text",
+    "default": "",
+    "urlKey": "sn",
+    "showIf": {
+      "presentation": [
+        "endorsement",
+        "stamp"
+      ]
+    },
+    "help": "Printed beneath the signature rule."
+  },
+  {
+    "id": "signerTitle",
+    "section": "Endorsement",
+    "label": "Title / role",
+    "type": "text",
+    "default": "",
+    "urlKey": "st",
+    "showIf": {
+      "presentation": [
+        "endorsement",
+        "stamp"
+      ]
+    },
+    "help": "Optional role or office printed next to or under the signer name."
+  },
+  {
+    "id": "signedDate",
+    "section": "Endorsement",
+    "label": "Date signed",
+    "type": "date",
+    "default": "",
+    "urlKey": "sd",
+    "showIf": {
+      "presentation": [
+        "endorsement",
+        "stamp"
+      ]
+    },
+    "help": "Optional endorsement date."
+  },
+  {
     "id": "trim",
+    "section": "Export",
     "label": "Trim to the ink",
     "type": "boolean",
     "default": true,
     "urlKey": "tr",
     "help": "Tighten the view to what you drew, plus a small margin, so the signature fills the frame instead of floating in the middle of it."
-  },
-  {
-    "id": "strokes",
-    "label": "Stroke data",
-    "type": "longtext",
-    "rows": 3,
-    "default": "m4 13q23 0 39-3m-42 12q2 0 6-7q7-13 11-13c3 0-13 28-6 20c14-14 17-25 11-17s-5 19-7 21s-6 2-2-2l10-9s-5 11-1 7l13-17c-24 31-2 9 2 9s-3 4-5 6s2-1 3 0s-6 4-6 7s11-9 19-9",
-    "urlKey": "d",
-    "maxLength": 20000,
-    "help": "The signature itself, as one SVG path per stroke. The pad writes this for you - every stroke you draw, undo or clear is one edit here, so it rides undo, share links and saves. Long signatures make long links: the pad drops points closer than a few units apart to keep them short, and past a few hundred strokes a link gets unwieldy."
   }
 ]

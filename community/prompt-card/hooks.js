@@ -141,17 +141,6 @@ async function readSemanticToken(path, fallback) {
 }
 
 async function resolvePalette(cardStyle) {
-  if (cardStyle === 'clean') {
-    return {
-      bgColor: '#ffffff',
-      fgColor: '#000000',
-      mutedColor: '#555555',
-      ruleColor: '#e5e5e5',
-      borderColor: 'transparent',
-      accentColor: '#111111',
-      surfaceAltColor: '#f4f4f4'
-    };
-  }
   if (cardStyle === 'high-contrast') {
     return {
       bgColor: '#ffffff',
@@ -169,6 +158,19 @@ async function resolvePalette(cardStyle) {
   var muted = await readSemanticToken('color.semantic.muted', mixHex(text, surface, 0.42));
   var edge = await readSemanticToken('color.semantic.edge', mixHex(surface, text, 0.22));
   var darkSurface = luminance(surface) < 0.25;
+
+  if (cardStyle === 'clean') {
+    var cleanInk = readableInk(text, surface, ['#000000', '#ffffff']);
+    return {
+      bgColor: surface,
+      fgColor: cleanInk,
+      mutedColor: readableInk(muted, surface, [cleanInk]),
+      ruleColor: edge,
+      borderColor: 'transparent',
+      accentColor: readableInk(primary, surface, [cleanInk]),
+      surfaceAltColor: surface
+    };
+  }
 
   if (cardStyle === 'paper') {
     var warmBase = darkSurface ? mixHex(surface, '#2a241d', 0.35) : mixHex(surface, '#f5efe2', 0.52);
