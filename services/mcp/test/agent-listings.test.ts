@@ -169,3 +169,13 @@ test('every MCP tool served on /api/mcp and /api/mcp/agents carries title, safet
   }
   assert.deepEqual(missingDescriptions, [], `every inputSchema property must have a description; missing:\n${missingDescriptions.join('\n')}`);
 });
+
+test('clients can show the public Lolly identity without a network image request', async () => {
+  const response = await dispatch({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25' } });
+  const { serverInfo } = response!.result as { serverInfo: { title: string; websiteUrl: string; icons: RegistryIcon[] } };
+  const listing = json('services/mcp/server.json');
+  assert.equal(serverInfo.title, listing.title);
+  assert.equal(serverInfo.websiteUrl, listing.websiteUrl);
+  const png = readFileSync(resolve(ROOT, 'shells/tauri-desktop/flatpak/icon-32.png'));
+  assert.deepEqual(serverInfo.icons, [{ src: 'data:image/png;base64,' + png.toString('base64'), mimeType: 'image/png', sizes: ['32x32'] }]);
+});
