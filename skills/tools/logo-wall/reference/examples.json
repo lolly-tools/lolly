@@ -95,5 +95,255 @@
       ],
       "vectorizeAll": true
     }
+  },
+  {
+    "label": "Gallery matted partner grid with subtle hairline cells",
+    "values": {
+      "style": "gallery",
+      "columns": 4,
+      "ground": "surface",
+      "transparentBg": false,
+      "vectorizeAll": true,
+      "logos": [
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/your-logo.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/logo-here.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/company.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/sponsor.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/brand-name.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/sample-co.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/example.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/partner-name.svg",
+            "_unresolved": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "label": "Sanctuary press wall with calm spacious margins",
+    "values": {
+      "style": "sanctuary",
+      "columns": 3,
+      "ground": "surface",
+      "transparentBg": false,
+      "vectorizeAll": true,
+      "padding": 80,
+      "paddingY": 72,
+      "gap": 48,
+      "gapY": 48,
+      "logos": [
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/your-logo.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/company.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/brand-name.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/example.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/lorem-ipsum.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/wordmark.svg",
+            "_unresolved": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "label": "Editorial numbered partner directory with hairline rules",
+    "values": {
+      "style": "editorial",
+      "columns": 3,
+      "ground": "surface",
+      "transparentBg": false,
+      "vectorizeAll": true,
+      "gap": 32,
+      "gapY": 32,
+      "logos": [
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/logo-here.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/sponsor.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/sample-co.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/placeholder.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/partner-name.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/wordmark.svg",
+            "_unresolved": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "label": "Monolith high-contrast brand band with auto-contrast ink",
+    "values": {
+      "style": "monolith",
+      "columns": 4,
+      "ground": "ink",
+      "transparentBg": false,
+      "vectorizeAll": true,
+      "logos": [
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/your-logo.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/logo-here.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/company.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/sponsor.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/brand-name.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/sample-co.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/placeholder.svg",
+            "_unresolved": true
+          }
+        },
+        {
+          "logo": {
+            "source": "remote",
+            "id": "/tools/logo-wall/assets/wordmark.svg",
+            "_unresolved": true
+          }
+        }
+      ]
+    }
   }
 ]

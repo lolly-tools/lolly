@@ -906,9 +906,29 @@ async function computeSign(inputs, palette, canvasSize) {
 
   var sizeSpec = findSizeSpec(inputs.size);
   var isDigitalDisplay = sizeSpec.medium === 'screen';
-  var decorated = kind !== 'safety-notice' && kind !== 'funded-project'
-    && (inputs.signLook === 'signal' || inputs.signLook === 'orbit');
-  var signal = decorated && inputs.signLook === 'signal';
+  var isCompliance = kind === 'safety-notice' || kind === 'funded-project';
+  var styledLooks = ['signal', 'orbit', 'sanctuary', 'atelier', 'transit', 'kiosk', 'waymark'];
+  var lookChoice = (typeof inputs.signLook === 'string' && styledLooks.indexOf(inputs.signLook) !== -1) ? inputs.signLook : 'classic';
+  var decorated = !isCompliance && lookChoice !== 'classic';
+  var signal = decorated && lookChoice === 'signal';
+  var isSanctuary = decorated && lookChoice === 'sanctuary';
+  var isAtelier = decorated && lookChoice === 'atelier';
+  var isTransit = decorated && lookChoice === 'transit';
+  var isKiosk = decorated && lookChoice === 'kiosk';
+  var isWaymark = decorated && lookChoice === 'waymark';
+
+  var allowedLayouts = ['list', 'grid', 'directory', 'hero'];
+  var layoutMode = (typeof inputs.layout === 'string' && allowedLayouts.indexOf(inputs.layout) !== -1) ? inputs.layout : 'list';
+  var isDirectoryLayout = kind === 'direction' && layoutMode === 'directory';
+  var isHeroLayout = kind === 'direction' && layoutMode === 'hero';
+
+  var allowedCorners = ['brand', 'sharp', 'soft', 'pill'];
+  var rawCorner = (typeof inputs.cornerStyle === 'string' && allowedCorners.indexOf(inputs.cornerStyle) !== -1) ? inputs.cornerStyle : 'brand';
+  var cornerStyleOut = isCompliance ? 'brand' : rawCorner;
+
+  var allowedMotions = ['steady', 'glide', 'pulse', 'beacon', 'cascade'];
+  var rawMotion = (typeof inputs.motionStyle === 'string' && allowedMotions.indexOf(inputs.motionStyle) !== -1) ? inputs.motionStyle : 'steady';
+
   var canvas = resolveCanvas(sizeSpec, canvasSize);
   var canvasW = canvas.w;
   var canvasH = canvas.h;
@@ -925,11 +945,14 @@ async function computeSign(inputs, palette, canvasSize) {
 
   var densityScale = Number(palette.surfaceSpacing) || 1;
   var minDim = Math.min(canvasW, canvasH);
-  var padX = Math.max(16, Math.round(minDim * 0.06 * densityScale));
-  var padY = Math.max(16, Math.round(minDim * 0.055 * densityScale));
-  var accentBarH = Math.max(6, Math.round(minDim * 0.022));
+  var lookPadBoost = isSanctuary ? 1.18 : isTransit ? 1.12 : 1;
+  var padX = Math.max(16, Math.round(minDim * 0.06 * densityScale * lookPadBoost));
+  var padY = Math.max(16, Math.round(minDim * 0.055 * densityScale * lookPadBoost));
+  var atelierRailW = isAtelier ? Math.max(8, Math.round(minDim * 0.018)) : 0;
+  var waymarkStripeW = isWaymark ? Math.max(6, Math.round(minDim * 0.012)) : 0;
+  var accentBarH = Math.max(6, Math.round(minDim * (isSanctuary ? 0.008 : isAtelier ? 0.010 : isTransit ? 0.032 : 0.022)));
   var gapPx = Math.max(8, Math.round(minDim * 0.024 * densityScale));
-  var innerW = Math.max(1, canvasW - padX * 2);
+  var innerW = Math.max(1, canvasW - padX * 2 - atelierRailW - waymarkStripeW);
   var innerH = Math.max(1, canvasH - accentBarH - padY * 2);
 
   var eventName = typeof inputs.eventName === 'string' ? inputs.eventName.trim() : '';
@@ -959,6 +982,11 @@ async function computeSign(inputs, palette, canvasSize) {
   var headingPx = 0;
   var labelPx = 0;
   var arrowPx = 0;
+  var heroLabelPx = 0;
+  var heroArrowPx = 0;
+  var secondaryRowCount = 0;
+  var secondaryColumns = 1;
+  var isHeroActive = false;
   var bodyPx = 0;
   var contactPx = 0;
   var codePx = 0;
@@ -1000,6 +1028,16 @@ async function computeSign(inputs, palette, canvasSize) {
   var rightColW = isSplit ? Math.floor(innerW - leftColW - gapPx * 1.5) : innerW;
   var contentAvailH = Math.max(1, innerH - usedTop);
 
+  var rowPadReserve = signal ? gapPx * 2
+    : isTransit ? gapPx * 2.2
+    : isKiosk ? gapPx * 2.0
+    : isWaymark ? gapPx * 1.8
+    : isSanctuary ? gapPx * 1.2
+    : isAtelier ? gapPx * 1.1
+    : 0;
+  var wantsRowIndex = isAtelier || isKiosk || isDirectoryLayout;
+  var showRowIndex = wantsRowIndex;
+
   if (kind === 'direction') {
     if (heading) {
       var headMaxH = Math.max(minTextPx * 1.3, contentAvailH * 0.24);
@@ -1022,7 +1060,7 @@ async function computeSign(inputs, palette, canvasSize) {
         var hasLabel = typeof d.label === 'string' && d.label.trim();
         return hasLabel || rowImage(d);
       })
-      .map(function (x) {
+      .map(function (x, outIdx) {
         var d = x.d;
         var key = (typeof d.arrow === 'string' && GLYPHS[d.arrow]) ? d.arrow : 'right';
         var c = (typeof d.color === 'string' && d.color.trim()) ? d.color.trim() : accent;
@@ -1041,6 +1079,10 @@ async function computeSign(inputs, palette, canvasSize) {
           glyph: GLYPHS[key],
           angle: ['right','down-right','down','down-left','left','up-left','up','up-right'].indexOf(key) * 45,
           hasMarker: decorated,
+          showIndex: showRowIndex,
+          indexLabel: String(outIdx + 1).padStart(2, '0'),
+          rowIndex: outIdx,
+          isHero: false,
           side: (d.side === 'right') ? 'right' : 'left',
           accent: c,
           marker: marker,
@@ -1053,53 +1095,166 @@ async function computeSign(inputs, palette, canvasSize) {
     if (count > 0) {
       if (shapeLayout === 'single-row') {
         directionColumns = count;
-      } else if (inputs.layout === 'grid' || (shapeLayout === 'two-column' && count > 2)) {
+      } else if (isHeroLayout) {
+        isHeroActive = true;
+        directionsOut[0].isHero = true;
+        var secCount = count - 1;
+        secondaryColumns = (secCount >= 2 && (shapeClass === 'wide' || shapeClass === 'square')) ? 2 : 1;
+        directionColumns = secondaryColumns;
+        secondaryRowCount = secCount > 0 ? Math.ceil(secCount / secondaryColumns) : 0;
+      } else if (isDirectoryLayout) {
+        directionColumns = 1;
+      } else if (layoutMode === 'grid' || (shapeLayout === 'two-column' && count > 2)) {
         directionColumns = 2;
       } else {
         directionColumns = 1;
       }
-      var rowCount = Math.ceil(count / directionColumns);
-      var colGap = directionColumns > 1 ? gapPx : 0;
-      var rowGap = rowCount > 1 ? Math.max(6, Math.round(gapPx * 0.5)) : 0;
-      var cellW = (innerW - colGap * (directionColumns - 1)) / directionColumns;
-      var cellH = (listH - rowGap * (rowCount - 1)) / rowCount;
 
-      var idealLabelPx = Math.max(minTextPx, Math.min(cellH * 0.42, minDim * 0.11));
-      var textRows = directionsOut.filter(function (r) { return !r.imageUrl && r.label; });
+      // Preserve horizontal label room on narrow multi-column grids and banners.
+      showRowIndex = wantsRowIndex && directionColumns === 1;
+      for (var ri = 0; ri < directionsOut.length; ri++) {
+        directionsOut[ri].showIndex = showRowIndex || (wantsRowIndex && directionsOut[ri].isHero);
+      }
 
-      if (textRows.length > 0) {
-        async function allRowsFit(sz) {
-          var arrowReserve = sz * (decorated ? 1.6 : 1.35) + Math.max(8, sz * 0.35);
-          var textW = cellW - arrowReserve - (signal ? gapPx * 2 : 0);
-          if (shapeClass === 'banner') textW -= gapPx + 2;
-          if (textW <= 0 || cellH < sz * 1.15) return false;
-          for (var r = 0; r < textRows.length; r++) {
-            var wrapped = await wrapTextLines(textRows[r].label, textW, sz, measureWidth);
-            if (wrapped.clippedWord) return false;
-            if (wrapped.lines.length * sz * 1.15 > cellH + 0.5) return false;
+      if (isHeroActive) {
+        var totalGridRows = secondaryRowCount + 1;
+        var hRowGap = totalGridRows > 1 ? Math.max(6, Math.round(gapPx * 0.6)) : 0;
+        var heroUnits = secondaryRowCount > 0 ? 1.55 : 1;
+        var unitTotal = heroUnits + secondaryRowCount;
+        var availRowsH = Math.max(1, listH - hRowGap * (totalGridRows - 1));
+        var heroCellH = availRowsH * (heroUnits / unitTotal);
+        var secCellH = secondaryRowCount > 0 ? (availRowsH * (1 / unitTotal)) : heroCellH;
+        var secColGap = secondaryColumns > 1 ? gapPx : 0;
+        var secCellW = (innerW - secColGap * (secondaryColumns - 1)) / secondaryColumns;
+
+        var secTextRows = directionsOut.slice(1).filter(function (r) { return !r.imageUrl && r.label; });
+        var heroRow = directionsOut[0];
+
+        if (secTextRows.length > 0) {
+          async function secRowsFit(sz) {
+            var arrowRes = sz * (decorated ? 1.6 : 1.35) + Math.max(8, sz * 0.35);
+            var idxRes = showRowIndex ? (sz * 1.45) : 0;
+            var textW = secCellW - arrowRes - rowPadReserve - idxRes;
+            if (textW <= 0 || secCellH < sz * 1.15) return false;
+            for (var r = 0; r < secTextRows.length; r++) {
+              var wrapped = await wrapTextLines(secTextRows[r].label, textW, sz, measureWidth);
+              if (wrapped.clippedWord) return false;
+              if (wrapped.lines.length * sz * 1.15 > secCellH + 0.5) return false;
+            }
+            return true;
           }
-          return true;
-        }
-        var lo = minTextPx;
-        var hi = Math.max(minTextPx, idealLabelPx);
-        if (await allRowsFit(hi)) {
-          labelPx = hi;
-        } else if (!(await allRowsFit(lo))) {
-          labelPx = lo;
-          refused = true;
+          var sIdeal = Math.max(minTextPx, Math.min(secCellH * 0.44, minDim * 0.095));
+          var sLo = minTextPx;
+          var sHi = sIdeal;
+          if (await secRowsFit(sHi)) labelPx = sHi;
+          else if (!(await secRowsFit(sLo))) { labelPx = sLo; refused = true; }
+          else {
+            var sBest = sLo;
+            for (var hsIdx = 0; hsIdx < 12; hsIdx++) {
+              var sMid = (sLo + sHi) / 2;
+              if (await secRowsFit(sMid)) { sBest = sMid; sLo = sMid; }
+              else { sHi = sMid; }
+            }
+            labelPx = sBest;
+          }
+          arrowPx = decorated ? Math.min(secCellH * 0.78, labelPx * 1.55) : Math.min(secCellH * 0.70, labelPx * 1.4);
+          textSizesPx.label = round2(labelPx);
         } else {
-          var bestSz = lo;
-          for (var s = 0; s < 12; s++) {
-            var mid = (lo + hi) / 2;
-            if (await allRowsFit(mid)) { bestSz = mid; lo = mid; }
-            else { hi = mid; }
-          }
-          labelPx = bestSz;
+          labelPx = Math.max(minTextPx, minDim * 0.055);
+          arrowPx = Math.min(secCellH * 0.65, minDim * 0.11);
         }
-        arrowPx = decorated ? Math.min(cellH * 0.82, labelPx * 1.6) : Math.min(cellH * 0.72, labelPx * 1.45);
-        textSizesPx.label = round2(labelPx);
+
+        if (!heroRow.imageUrl && heroRow.label) {
+          async function heroFits(sz) {
+            var arrowRes = sz * (decorated ? 1.65 : 1.38) + Math.max(10, sz * 0.35);
+            var idxRes = wantsRowIndex ? (sz * 1.3) : 0;
+            var textW = innerW - arrowRes - rowPadReserve - idxRes;
+            if (textW <= 0 || heroCellH < sz * 1.12) return false;
+            var wrapped = await wrapTextLines(heroRow.label, textW, sz, measureWidth);
+            if (wrapped.clippedWord) return false;
+            if (wrapped.lines.length * sz * 1.12 > heroCellH + 0.5) return false;
+            return true;
+          }
+          var heroIdeal = Math.max(labelPx * 1.25, Math.min(heroCellH * 0.44, minDim * 0.135));
+          var hrLo = minTextPx;
+          var hrHi = Math.max(minTextPx, heroIdeal);
+          if (await heroFits(hrHi)) heroLabelPx = hrHi;
+          else if (!(await heroFits(hrLo))) { heroLabelPx = hrLo; refused = true; }
+          else {
+            var hrBest = hrLo;
+            for (var hrIdx = 0; hrIdx < 12; hrIdx++) {
+              var hrMid = (hrLo + hrHi) / 2;
+              if (await heroFits(hrMid)) { hrBest = hrMid; hrLo = hrMid; }
+              else { hrHi = hrMid; }
+            }
+            heroLabelPx = hrBest;
+          }
+          heroArrowPx = decorated ? Math.min(heroCellH * 0.78, heroLabelPx * 1.55) : Math.min(heroCellH * 0.70, heroLabelPx * 1.4);
+          if (count === 1) {
+            labelPx = heroLabelPx;
+            arrowPx = heroArrowPx;
+            textSizesPx.label = round2(labelPx);
+          } else {
+            // Keep secondary rows visually subordinate to the hero spotlight label.
+            var maxSecLabelPx = Math.max(minTextPx, heroLabelPx * 0.85);
+            if (labelPx > maxSecLabelPx) {
+              labelPx = maxSecLabelPx;
+              arrowPx = decorated ? Math.min(secCellH * 0.78, labelPx * 1.55) : Math.min(secCellH * 0.70, labelPx * 1.4);
+              textSizesPx.label = round2(labelPx);
+            }
+            textSizesPx.heroLabel = round2(heroLabelPx);
+          }
+        } else {
+          heroLabelPx = labelPx;
+          heroArrowPx = Math.min(heroCellH * 0.70, minDim * 0.15);
+        }
       } else {
-        arrowPx = Math.min(cellH * 0.65, minDim * 0.12);
+        var rowCount = Math.ceil(count / directionColumns);
+        var colGap = directionColumns > 1 ? gapPx : 0;
+        var rowGap = rowCount > 1 ? Math.max(6, Math.round(gapPx * 0.5)) : 0;
+        var cellW = (innerW - colGap * (directionColumns - 1)) / directionColumns;
+        var cellH = (listH - rowGap * (rowCount - 1)) / rowCount;
+
+        var idealLabelPx = Math.max(minTextPx, Math.min(cellH * 0.42, minDim * 0.11));
+        var textRows = directionsOut.filter(function (r) { return !r.imageUrl && r.label; });
+
+        if (textRows.length > 0) {
+          async function allRowsFit(sz) {
+            var arrowReserve = sz * (decorated ? 1.6 : 1.35) + Math.max(8, sz * 0.35);
+            var idxReserve = showRowIndex ? (sz * 1.45) : 0;
+            var textW = cellW - arrowReserve - rowPadReserve - idxReserve;
+            if (shapeClass === 'banner') textW -= gapPx + 2;
+            if (textW <= 0 || cellH < sz * 1.15) return false;
+            for (var r = 0; r < textRows.length; r++) {
+              var wrapped = await wrapTextLines(textRows[r].label, textW, sz, measureWidth);
+              if (wrapped.clippedWord) return false;
+              if (wrapped.lines.length * sz * 1.15 > cellH + 0.5) return false;
+            }
+            return true;
+          }
+          var lo = minTextPx;
+          var hi = Math.max(minTextPx, idealLabelPx);
+          if (await allRowsFit(hi)) {
+            labelPx = hi;
+          } else if (!(await allRowsFit(lo))) {
+            labelPx = lo;
+            refused = true;
+          } else {
+            var bestSz = lo;
+            for (var s = 0; s < 12; s++) {
+              var mid = (lo + hi) / 2;
+              if (await allRowsFit(mid)) { bestSz = mid; lo = mid; }
+              else { hi = mid; }
+            }
+            labelPx = bestSz;
+          }
+          arrowPx = decorated ? Math.min(cellH * 0.82, labelPx * 1.6) : Math.min(cellH * 0.72, labelPx * 1.45);
+          textSizesPx.label = round2(labelPx);
+        } else {
+          arrowPx = Math.min(cellH * 0.65, minDim * 0.12);
+        }
+        heroLabelPx = labelPx;
+        heroArrowPx = arrowPx;
       }
     }
   } else if (kind === 'notice') {
@@ -1543,8 +1698,25 @@ async function computeSign(inputs, palette, canvasSize) {
     notices.size = { tone: 'error', text: refusalReason };
   }
 
+  var effectiveMotion = 'steady';
+  if (isDigitalDisplay && !refused && !isCompliance) {
+    if (rawMotion !== 'steady') effectiveMotion = rawMotion;
+    else if (inputs.signMotion) effectiveMotion = 'glide';
+  }
+  var trimMotion = effectiveMotion !== 'steady';
+  var motionMode = trimMotion ? effectiveMotion : '';
+  var hasLookStyle = decorated && !refused && Boolean(lookChoice);
+  var surfaceCard = hasLookStyle ? surfaceMix(palette.surfacePaper, palette.surfaceInk, 0.055) : '';
+  var surfaceCardBorder = hasLookStyle ? surfaceMix(palette.surfacePaper, palette.surfaceInk, 0.16) : '';
+  var surfaceAccentSoft = hasLookStyle ? surfaceMix(palette.surfacePaper, accent, 0.14) : '';
+  var surfaceAccentEdge = hasLookStyle ? surfaceMix(palette.surfacePaper, accent, 0.35) : '';
+
   var metrics = {
     kind: kind,
+    look: decorated && !refused ? lookChoice : 'classic',
+    layout: layoutMode,
+    cornerStyle: cornerStyleOut,
+    motionMode: motionMode,
     shapeClass: shapeClass,
     shapeLayout: shapeLayout,
     medium: isDigitalDisplay ? 'screen' : 'print',
@@ -1565,8 +1737,22 @@ async function computeSign(inputs, palette, canvasSize) {
 
   return {
     kind: kind,
-    trimLook: decorated && !refused ? inputs.signLook : '',
-    trimMotion: isDigitalDisplay && inputs.signMotion && !refused && kind !== 'safety-notice' && kind !== 'funded-project',
+    trimLook: decorated && !refused ? lookChoice : '',
+    trimMotion: trimMotion,
+    motionMode: motionMode,
+    cornerStyle: cornerStyleOut,
+    hasCustomCorner: cornerStyleOut !== 'brand',
+    layoutMode: layoutMode,
+    isHeroLayout: isHeroActive,
+    isDirectoryLayout: isDirectoryLayout,
+    hasSecondaryRows: isHeroActive && secondaryRowCount > 0,
+    secondaryRowCount: secondaryRowCount,
+    atelierRailW: atelierRailW,
+    waymarkStripeW: waymarkStripeW,
+    surfaceCard: surfaceCard,
+    surfaceCardBorder: surfaceCardBorder,
+    surfaceAccentSoft: surfaceAccentSoft,
+    surfaceAccentEdge: surfaceAccentEdge,
     isDirection: kind === 'direction',
     isNotice: kind === 'notice',
     isHours: kind === 'hours',
@@ -1594,6 +1780,8 @@ async function computeSign(inputs, palette, canvasSize) {
     headingPx: round2(headingPx || minTextPx),
     labelPx: round2(labelPx || minTextPx),
     arrowPx: round2(arrowPx || minTextPx * 1.3),
+    heroLabelPx: round2(heroLabelPx || labelPx || minTextPx),
+    heroArrowPx: round2(heroArrowPx || arrowPx || minTextPx * 1.3),
     bodyPx: round2(bodyPx || minTextPx),
     contactPx: round2(contactPx || minTextPx),
     codePx: round2(codePx || minTextPx * 1.4),

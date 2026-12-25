@@ -3,7 +3,7 @@
   "name": "Card",
   "description": "One card tool for social tiles, editorial highlights, links and video titles in your design system, responsive across portrait, square, wide and banner sizes.",
   "a11yLabel": "{{kindLabel}} card: {{headingLabel}}",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "engineVersion": "^1.293.0",
   "status": "community",
   "category": "everyone",
@@ -24,9 +24,10 @@
   ],
   "render": {
     "sectionIcons": {
-      "Treatment": "paintbrush",
-      "Look": "paintbrush"
+      "Treatment": "palette",
+      "Look": "palette"
     },
+    "denseSections": ["Look", "Treatment"],
     "width": 1200,
     "height": 630,
     "followsCanvasSize": true,
@@ -78,6 +79,7 @@
     },
     {
       "id": "brandLogo",
+      "section": "Look",
       "label": "Design system logo",
       "type": "boolean",
       "default": true,
@@ -85,6 +87,7 @@
     },
     {
       "id": "logoSize",
+      "section": "Look",
       "label": "Logo size",
       "type": "select",
       "default": "standard",
@@ -229,6 +232,23 @@
       ]
     },
     {
+      "id": "style",
+      "section": "Look",
+      "label": "Style",
+      "type": "select",
+      "group": "Look",
+      "default": "classic",
+      "options": [
+        { "value": "classic", "label": "Classic" },
+        { "value": "sanctuary", "label": "Sanctuary" },
+        { "value": "editorial", "label": "Editorial" },
+        { "value": "contrast", "label": "Contrast" },
+        { "value": "framed", "label": "Framed" },
+        { "value": "tinted", "label": "Tinted" }
+      ],
+      "help": "Shapes borders, framing, spacing and typographic voice using the active design system."
+    },
+    {
       "id": "color",
       "section": "Look",
       "label": "Ink",
@@ -331,6 +351,45 @@
         "eyebrow": "Episode 04",
         "heading": "Responsive brand tools",
         "ground": "ink"
+      }
+    },
+    {
+      "label": "Sanctuary quote",
+      "values": {
+        "kind": "quote",
+        "size": "portrait",
+        "style": "sanctuary",
+        "ground": "surface",
+        "heading": "Clarity comes from what you leave out.",
+        "sourceAuthor": "Tomas Lind",
+        "jobTitle": "Editorial Director"
+      }
+    },
+    {
+      "label": "Editorial release",
+      "values": {
+        "kind": "release",
+        "size": "og-horizontal",
+        "style": "editorial",
+        "ground": "surface",
+        "version": "v3.2",
+        "eyebrow": "Quarterly Release",
+        "heading": "Built for print and screen",
+        "body": "Balanced hairlines, disciplined spacing, and predictable scale across every format.",
+        "cta": "Read the notes"
+      }
+    },
+    {
+      "label": "Contrast chapter",
+      "values": {
+        "kind": "chapter",
+        "size": "hd-16x9",
+        "style": "contrast",
+        "ground": "surface",
+        "chapterNumber": "02",
+        "eyebrow": "Architecture",
+        "heading": "Systems that hold their shape",
+        "subheading": "Rules that protect readability from phone previews to wide banners."
       }
     }
   ]

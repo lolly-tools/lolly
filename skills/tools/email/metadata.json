@@ -1,21 +1,26 @@
 {
   "version": 1,
   "toolId": "email",
-  "toolVersion": "1.3.0",
-  "toolVersionRange": "1.3.0",
+  "toolVersion": "1.4.0",
+  "toolVersionRange": "1.4.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "reference/examples.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "b6e49bb7b679c5c60d6b6cb5020ca35896b72477ceab9061bab6425f8dc1bea4",
-      "bytes": 2328
+      "sha256": "fda880e004d3aaef97d15b7e9c143bc709238e03b076374b9dc732bd8feb9320",
+      "bytes": 2462
     },
     "reference/inputs.json": {
-      "sha256": "829c8ffbffd422a29090e3da8e49aa1fd6a1b2c80f26a7f3353aea93cef455c1",
-      "bytes": 13088
+      "sha256": "a4b52bd5963ebfa0e62979239b31410ddbeb29e630a0354a059cec81486397c4",
+      "bytes": 13749
+    },
+    "reference/examples.json": {
+      "sha256": "66387528b6b584e725f60ee33bf1a0cd621721f71920d3f37f70f0ad24bdfca0",
+      "bytes": 5618
     }
   }
 }

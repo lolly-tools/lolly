@@ -226,3 +226,158 @@
   .lc-split .lc-media,
   .lc-card[data-layout="split"] .lc-media { width: 100%; height: 42%; }
 }
+
+/* ── Additional card styles (classic remains the untouched default) ───────── */
+
+/* Sanctuary: airy quiet luxury with hairline dividers and calm weight. */
+.lc-card.lc-style-sanctuary {
+  box-shadow: inset 0 0 0 0.25cqmin var(--lc-rule, #dde2e5);
+}
+.lc-card.lc-style-sanctuary .lc-body {
+  padding: calc(8.2cqmin * var(--content-space));
+  gap: calc(3.8cqmin * var(--content-space));
+}
+.lc-card.lc-style-sanctuary .lc-heading {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.lc-card.lc-style-sanctuary .lc-rule {
+  width: 14cqmin;
+  height: 0.35cqmin;
+  border-radius: 0;
+  opacity: 0.6;
+}
+.lc-card.lc-style-sanctuary .lc-placeholder {
+  background: color-mix(in srgb, var(--lc-accent, #1f5f52) 12%, var(--lc-card, #ffffff));
+  color: var(--lc-ink, #17232b);
+}
+.lc-card.lc-style-sanctuary .lc-placeholder-mark {
+  font-weight: 400;
+  opacity: 0.72;
+}
+.lc-card.lc-style-sanctuary.lc-split .lc-media,
+.lc-card.lc-style-sanctuary[data-layout="split"] .lc-media {
+  border-inline-start: 0.25cqmin solid var(--lc-rule, #dde2e5);
+}
+.lc-card.lc-style-sanctuary.lc-stack .lc-media,
+.lc-card.lc-style-sanctuary[data-layout="stack"] .lc-media {
+  border-bottom: 0.25cqmin solid var(--lc-rule, #dde2e5);
+}
+
+/* Editorial: sharp hairline masthead, crisp uppercase chip, display voice. */
+.lc-card.lc-style-editorial {
+  --lc-radius: 0px;
+  border-top: 0.85cqmin solid var(--lc-ink, #17232b);
+}
+.lc-card.lc-style-editorial .lc-body {
+  padding: calc(6.6cqmin * var(--content-space));
+  gap: calc(2.8cqmin * var(--content-space));
+}
+.lc-card.lc-style-editorial .lc-host {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: calc(2.9cqmin * var(--content-fit, 1));
+}
+.lc-card.lc-style-editorial .lc-heading {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.lc-card.lc-style-editorial .lc-rule {
+  width: 100%;
+  height: 0.28cqmin;
+  border-radius: 0;
+  background: var(--lc-rule, #dde2e5);
+}
+.lc-card.lc-style-editorial .lc-media {
+  border-radius: 0;
+}
+.lc-card.lc-style-editorial.lc-split .lc-media,
+.lc-card.lc-style-editorial[data-layout="split"] .lc-media {
+  border-inline-start: 0.3cqmin solid var(--lc-rule, #dde2e5);
+}
+.lc-card.lc-style-editorial.lc-stack .lc-media,
+.lc-card.lc-style-editorial[data-layout="stack"] .lc-media {
+  border-bottom: 0.3cqmin solid var(--lc-rule, #dde2e5);
+}
+
+/* Contrast: bold accent masthead band with auto-contrast ink. */
+.lc-card.lc-style-contrast {
+  border-top: 1.4cqmin solid var(--lc-accent, #1f5f52);
+}
+.lc-card.lc-style-contrast .lc-chip {
+  width: calc(100% + 12cqmin * var(--content-space));
+  margin: calc(-6cqmin * var(--content-space)) calc(-6cqmin * var(--content-space)) 0;
+  padding: calc(3.2cqmin * var(--content-space)) calc(6cqmin * var(--content-space));
+  background: var(--lc-accent, #1f5f52);
+  color: var(--lc-accent-ink, #ffffff);
+}
+.lc-card.lc-style-contrast .lc-host,
+.lc-card.lc-style-contrast .lc-site {
+  color: var(--lc-accent-ink, #ffffff);
+}
+.lc-card.lc-style-contrast .lc-site {
+  opacity: 0.86;
+}
+.lc-card.lc-style-contrast .lc-rule {
+  width: 14cqmin;
+  height: 1.1cqmin;
+  border-radius: 0;
+}
+
+/* Framed: crisp gallery mat inset border around the card and media. */
+.lc-card.lc-style-framed {
+  padding: 3.4cqmin;
+  gap: 2.8cqmin;
+  background: color-mix(in srgb, var(--lc-ink, #17232b) 4%, var(--lc-card, #ffffff));
+}
+.lc-card.lc-style-framed .lc-media {
+  border: 0.35cqmin solid var(--lc-rule, #dde2e5);
+  border-radius: var(--lc-radius, 2cqmin);
+}
+.lc-card.lc-style-framed .lc-body {
+  padding: calc(5cqmin * var(--content-space));
+  background: var(--lc-card, #ffffff);
+  border: 0.35cqmin solid var(--lc-rule, #dde2e5);
+  border-radius: var(--lc-radius, 2cqmin);
+}
+
+/* Tinted: soft brand wash across the card and subtle chip pill. */
+.lc-card.lc-style-tinted {
+  background: color-mix(in srgb, var(--lc-accent, #1f5f52) 10%, var(--lc-card, #ffffff));
+}
+.lc-card.lc-style-tinted .lc-chip {
+  padding: 1.4cqmin 2.6cqmin;
+  border-radius: min(var(--lc-radius, 999px), 999px);
+  background: color-mix(in srgb, var(--lc-accent, #1f5f52) 12%, var(--lc-card, #ffffff));
+  border: 0.25cqmin solid color-mix(in srgb, var(--lc-accent, #1f5f52) 28%, transparent);
+}
+.lc-card.lc-style-tinted .lc-placeholder {
+  background: color-mix(in srgb, var(--lc-accent, #1f5f52) 22%, var(--lc-card, #ffffff));
+  color: var(--lc-ink, #17232b);
+}
+.lc-card.lc-style-tinted .lc-placeholder-mark {
+  opacity: 0.82;
+}
+
+/* Plain ornament always drops decorative rules and radii across new styles. */
+.lc-card[data-ornament="plain"].lc-style-sanctuary,
+.lc-card[data-ornament="plain"].lc-style-editorial,
+.lc-card[data-ornament="plain"].lc-style-contrast {
+  border-top: 0;
+  box-shadow: none;
+}
+.lc-card[data-ornament="plain"].lc-style-framed .lc-media,
+.lc-card[data-ornament="plain"].lc-style-framed .lc-body,
+.lc-card[data-ornament="plain"].lc-style-tinted .lc-chip {
+  border-radius: 0;
+}
+
+@container (max-aspect-ratio: 1 / 1) {
+  .lc-card.lc-style-sanctuary.lc-split .lc-media,
+  .lc-card.lc-style-sanctuary[data-layout="split"] .lc-media,
+  .lc-card.lc-style-editorial.lc-split .lc-media,
+  .lc-card.lc-style-editorial[data-layout="split"] .lc-media {
+    border-inline-start: 0;
+    border-bottom: 0.25cqmin solid var(--lc-rule, #dde2e5);
+  }
+}

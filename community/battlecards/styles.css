@@ -315,3 +315,224 @@
 .bc-card[data-layout="editorial"] .bc-field-label { flex: 0 0 24%; }
 
 .bc-title { font-family: var(--font-display, var(--font-brand, system-ui, sans-serif)); }
+
+/* ── Aesthetic style presets (opt-in; classic leaves the base card untouched) ── */
+
+/* Executive: clean hairline boardroom card with quiet structured elevation. */
+.bc-card[data-style="executive"] .bc-inner {
+  border-top: 0.7cqmin solid var(--bc-accent, #1e293b);
+  box-shadow: inset 0 0 0 0.18cqmin var(--bc-edge, #cbd5e1);
+}
+.bc-card[data-style="executive"] .bc-head {
+  padding-bottom: 1.4cqmin;
+  border-bottom: 0.18cqmin solid var(--bc-edge, #cbd5e1);
+}
+.bc-card[data-style="executive"] .bc-deck {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 2cqmin;
+}
+.bc-card[data-style="executive"] .bc-title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.bc-card[data-style="executive"] .bc-field {
+  border-radius: 0.4cqmin;
+  background: transparent;
+  border-top: 0.18cqmin solid var(--bc-edge, #cbd5e1);
+  padding: 2cqmin 0.6cqmin 1.4cqmin;
+}
+.bc-card[data-style="executive"] .bc-field-label {
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-size: 1.65cqmin;
+  color: var(--bc-muted, var(--bc-ink));
+}
+.bc-card[data-style="executive"] .bc-foot {
+  padding-top: 1.2cqmin;
+  border-top: 0.18cqmin solid var(--bc-edge, #cbd5e1);
+}
+
+/* Sanctuary: calm spacious luxury card with airy rhythm and soft panels. */
+.bc-card[data-style="sanctuary"] .bc-inner {
+  border-top: 0;
+  padding: calc(7cqmin * var(--content-space)) calc(7.5cqmin * var(--content-space));
+  gap: calc(3.2cqmin * var(--content-space));
+  box-shadow: inset 0 0 0 0.22cqmin var(--bc-edge, rgba(0, 0, 0, 0.12));
+}
+.bc-card[data-style="sanctuary"] .bc-deck {
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  font-size: 2.2cqmin;
+  color: var(--bc-muted, var(--bc-ink));
+}
+.bc-card[data-style="sanctuary"] .bc-title {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+.bc-card[data-style="sanctuary"] .bc-fields {
+  gap: calc(2.8cqmin * var(--content-space));
+}
+.bc-card[data-style="sanctuary"] .bc-field {
+  border-radius: 2.2cqmin;
+  background: var(--bc-panel, color-mix(in oklab, var(--bc-ink) 4%, transparent));
+  padding: 2.8cqmin 3.2cqmin;
+}
+.bc-card[data-style="sanctuary"] .bc-field-label {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--bc-muted, var(--bc-ink));
+}
+.bc-card[data-style="sanctuary"] .bc-field-value {
+  line-height: 1.5;
+}
+
+/* Tactical: dense scannable grid with sharp hairline rules and zero rounds. */
+.bc-card[data-style="tactical"] .bc-inner {
+  border-top: 1.2cqmin solid var(--bc-accent, #1e293b);
+  padding: calc(3.5cqmin * var(--content-space)) calc(3.8cqmin * var(--content-space));
+  gap: calc(1.5cqmin * var(--content-space));
+}
+.bc-card[data-style="tactical"] .bc-head {
+  padding-bottom: 1cqmin;
+  border-bottom: 0.25cqmin solid var(--bc-ink, #111827);
+}
+.bc-card[data-style="tactical"] .bc-deck {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 1.9cqmin;
+}
+.bc-card[data-style="tactical"] .bc-pageno {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  opacity: 0.8;
+}
+.bc-card[data-style="tactical"] .bc-title {
+  font-size: calc(6.2cqmin * var(--fit, 1));
+  letter-spacing: -0.02em;
+}
+.bc-card[data-style="tactical"] .bc-fields {
+  gap: calc(1cqmin * var(--content-space));
+}
+.bc-card[data-style="tactical"] .bc-field {
+  border-radius: 0;
+  border: 0.22cqmin solid var(--bc-edge, var(--bc-ink));
+  background: transparent;
+  padding: 1.6cqmin 2cqmin;
+}
+.bc-card[data-style="tactical"] .bc-field-label {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 1.6cqmin;
+}
+.bc-card[data-style="tactical"] .bc-field-value {
+  font-size: calc(2.4cqmin * var(--fit, 1));
+  line-height: 1.32;
+}
+
+/* Bold: high-contrast brand header band with guaranteed auto-contrast ink. */
+.bc-card[data-style="bold"] .bc-inner {
+  border-top: 0;
+  box-shadow: inset 0 0 0 0.6cqmin var(--bc-accent, #1e293b);
+}
+.bc-card[data-style="bold"] .bc-head {
+  margin: calc(-5cqmin * var(--content-space)) calc(-5.5cqmin * var(--content-space)) 0;
+  padding: 3.4cqmin calc(5.5cqmin * var(--content-space));
+  background: var(--bc-accent, #1e293b);
+  color: var(--bc-on-accent, #ffffff);
+}
+.bc-card[data-style="bold"] .bc-head .bc-deck {
+  color: var(--bc-on-accent, #ffffff);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 2.2cqmin;
+}
+.bc-card[data-style="bold"] .bc-head .bc-pageno {
+  color: var(--bc-on-accent, #ffffff);
+  opacity: 0.9;
+}
+.bc-card[data-style="bold"] .bc-title {
+  padding-top: 0.6cqmin;
+  letter-spacing: -0.025em;
+}
+.bc-card[data-style="bold"] .bc-field {
+  border-radius: 0;
+  border-left: 0.6cqmin solid var(--bc-accent, #1e293b);
+  background: var(--bc-panel, color-mix(in oklab, var(--bc-accent) 7%, transparent));
+  padding: 2cqmin 2.4cqmin;
+}
+.bc-card[data-style="bold"] .bc-icon {
+  top: 11.4cqmin;
+}
+
+/* Editorial: typographic numbered card with clean top rules and open ground. */
+.bc-card[data-style="editorial"] .bc-inner {
+  border-top: 0;
+  padding: calc(6cqmin * var(--content-space)) calc(6.5cqmin * var(--content-space));
+  gap: calc(2.6cqmin * var(--content-space));
+}
+.bc-card[data-style="editorial"] .bc-head {
+  align-items: flex-end;
+  padding-bottom: 1.6cqmin;
+  border-bottom: 0.45cqmin solid var(--bc-ink, #111827);
+}
+.bc-card[data-style="editorial"] .bc-pageno {
+  font-family: var(--font-display, var(--font-brand, system-ui, sans-serif));
+  font-size: 5.2cqmin;
+  line-height: 0.9;
+  font-weight: 500;
+  opacity: 0.82;
+}
+.bc-card[data-style="editorial"] .bc-title {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+}
+.bc-card[data-style="editorial"] .bc-field {
+  border-radius: 0;
+  background: transparent;
+  border-top: 0.22cqmin solid var(--bc-edge, var(--bc-ink));
+  padding: 1.8cqmin 0;
+}
+.bc-card[data-style="editorial"] .bc-field-label {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--bc-muted, var(--bc-ink));
+}
+.bc-card[data-style="editorial"] .bc-foot {
+  border-top: 0.22cqmin solid var(--bc-edge, var(--bc-ink));
+  padding-top: 1.2cqmin;
+}
+
+/* N-up sheet card presets so tickets, coupons and tiles share the chosen style. */
+.bc-nup-card.bc-style-executive {
+  border-top-width: 2.5px;
+  border-color: var(--bc-edge, currentColor);
+  border-top-color: var(--bc-accent, currentColor);
+}
+.bc-nup-card.bc-style-sanctuary {
+  border-radius: 6px;
+  border-top-width: 1px;
+  border-color: var(--bc-edge, currentColor);
+  background: var(--bc-panel, var(--bc-bg, #ffffff));
+}
+.bc-nup-card.bc-style-tactical {
+  border-radius: 0;
+  border-width: 1.5px;
+  border-color: var(--bc-ink, currentColor);
+  border-top: 5px solid var(--bc-accent, currentColor);
+}
+.bc-nup-card.bc-style-bold {
+  border-radius: 0;
+  border: 2px solid var(--bc-accent, currentColor);
+  border-top: 8px solid var(--bc-accent, currentColor);
+}
+.bc-nup-card.bc-style-editorial {
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--bc-edge, currentColor);
+  border-top: 2.5px solid var(--bc-ink, currentColor);
+}

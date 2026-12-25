@@ -4,6 +4,7 @@ import DOMPurify from 'dompurify';
 import { mdToHtml } from '../../lib/markdown.ts';
 import { escapeHtml } from '../../lib/html.ts';
 import { wireTabs } from '../../lib/tabs.ts';
+import { helpTip, wireHelpTips } from '../../components/help-tip.ts';
 import { displayOffset } from '../../../../../engine/src/text-document.ts';
 import { analyseWriting, WRITING_SCAN_LIMIT, type WritingAnalysis, type WritingIssue, type WritingIssueKind } from '../../lib/writing-analysis.ts';
 import type { TextContext } from './context.ts';
@@ -34,10 +35,12 @@ function reviewMarkup(text: string, analysis: WritingAnalysis): string {
 function checksMarkup(text: string, analysis: WritingAnalysis): string {
   const seconds = analysis.readingSeconds;
   const time = seconds < 60 ? `${seconds} sec` : `${Math.ceil(seconds / 60)} min`;
-  return `<p class="text-muted">English estimates. Suggestions help you review your style; keep what suits your voice.</p>
-    <dl class="write-stats"><div><dt>Reading grade</dt><dd>${analysis.grade === null ? 'Not available' : analysis.grade}</dd></div><div><dt>Reading time</dt><dd>${time}</dd></div><div><dt>Words</dt><dd>${analysis.words}</dd></div><div><dt>Sentences</dt><dd>${analysis.sentences}</dd></div></dl>
-    <p class="text-muted">${analysis.paragraphs} ${analysis.paragraphs === 1 ? 'paragraph' : 'paragraphs'}. Grade uses an approximate Flesch-Kincaid formula for English prose of at least 20 words. Reading time assumes 200 words per minute.</p>
-    ${analysis.limited ? '<p class="write-limit" role="status">Showing up to 100 suggestions from the first 50,000 characters. Your full document is kept.</p>' : ''}
+  const note = analysis.limited
+    ? 'English estimates using approximate Flesch-Kincaid grade and 200 wpm. Showing up to 100 suggestions from the first 50,000 characters; your full document is kept.'
+    : 'English estimates using approximate Flesch-Kincaid grade (20+ words) and 200 wpm. Keep what suits your voice.';
+  const tip = helpTip(note);
+  return `<div class="help-tip-host"><dl class="write-stats"><div><dt>Reading grade ${tip.button}</dt><dd>${analysis.grade === null ? 'Not available' : analysis.grade}</dd></div><div><dt>Reading time</dt><dd>${time}</dd></div><div><dt>Words</dt><dd>${analysis.words}</dd></div><div><dt>Sentences</dt><dd>${analysis.sentences}</dd></div></dl>${tip.pop}</div>
+    <p class="text-muted">${analysis.paragraphs} ${analysis.paragraphs === 1 ? 'paragraph' : 'paragraphs'}</p>
     <div class="write-legend">${Object.entries(labels).map(([kind, label]) => `<span class="write-mark write-mark--${kind}">${label}: ${analysis.issues.filter(issue => issue.kind === kind).length}</span>`).join('')}</div>
     ${text.trim() ? `<details class="write-review"><summary>Highlighted text</summary><div>${reviewMarkup(text, analysis)}</div></details>` : ''}
     <h3>${analysis.issues.length ? 'Suggestions' : text.trim() ? 'No suggestions from these checks' : 'Start writing to see suggestions'}</h3>
@@ -59,6 +62,7 @@ export function mountWriterTools(ctx: TextContext): WriterTools {
   root.querySelector('[data-result]')!.before(pane);
   const preview = pane.querySelector<HTMLElement>('[data-write-preview]')!;
   const checks = pane.querySelector<HTMLElement>('[data-write-checks]')!;
+  wireHelpTips(checks);
   const toggles = [...root.querySelectorAll<HTMLButtonElement>('[data-writer-view]')];
   for (const toggle of toggles) toggle.setAttribute('aria-controls', pane.id);
   let view = 'preview', revision = -1, format = '',

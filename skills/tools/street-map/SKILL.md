@@ -5,7 +5,7 @@ description: "Operate the Lolly Street Map tool (street-map) using its declared 
 
 # Street Map
 
-Tool ID: `street-map`. Tool version: `0.5.5`. Engine range: `^1.0.0`.
+Tool ID: `street-map`. Tool version: `0.6.0`. Engine range: `^1.0.0`.
 
 Clean vector street-block maps of any city. Works offline.
 
@@ -21,17 +21,24 @@ Required host APIs: none. Device capabilities: none.
 | --- | --- | --- |
 | city | select |  |
 | theme | select |  |
+| frame | select |  |
+| background | color |  |
+| view | text |  |
+| heading | text |  |
+| subheading | text |  |
+| showTitle | boolean |  |
+| showCoordinates | boolean |  |
+| showScale | boolean |  |
+| showCompass | boolean |  |
 | minorRoadWeight | number |  |
 | majorRoadWeight | number |  |
 | showWater | boolean |  |
 | waterWeight | number |  |
 | roadColor | color |  |
 | waterColor | color |  |
-| background | color |  |
 | route | longtext |  |
 | routeColor | color |  |
 | routeWidth | number |  |
-| view | text |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
 

@@ -47,7 +47,12 @@
 .rx-scan p,
 .rx-more p { margin: 0; }
 
-.rx-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.5rem; }
+.rx-actions {
+  position: sticky; top: calc(var(--chrome-top, 0.5rem) + var(--chrome-h, 2.6rem) + 0.25rem); z-index: 4;
+  display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.5rem;
+  padding: 0.5rem 0; background: var(--ui-color-surface-canvas);
+  border-bottom: 1px solid var(--ui-color-border-default);
+}
 
 /* ─── pages and blocks ──────────────────────────────────────────────────────── */
 

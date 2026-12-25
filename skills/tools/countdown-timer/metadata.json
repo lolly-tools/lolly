@@ -1,21 +1,26 @@
 {
   "version": 1,
   "toolId": "countdown-timer",
-  "toolVersion": "1.1.0",
-  "toolVersionRange": "1.1.0",
+  "toolVersion": "1.2.0",
+  "toolVersionRange": "1.2.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "reference/examples.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "ec3429436dadaf41078607bfe8d5a226f7edffd0e26657c7f0ecabcdb8a7adf6",
-      "bytes": 1519
+      "sha256": "afec02c29cdc435e34fc4ddc3e414ececdc7e51e72d68810c88c3df906035315",
+      "bytes": 1707
     },
     "reference/inputs.json": {
-      "sha256": "1db608356a44bc0856668a2240222507b09c8de01940d42bc515ec01039de655",
-      "bytes": 808
+      "sha256": "021f8c5950fbcd7c4585f34f0e30683dc4592162d13698ba784a2bc29bc5931c",
+      "bytes": 3474
+    },
+    "reference/examples.json": {
+      "sha256": "a3591044b6d63ce8d9366dc758aebb7abd62c477701723b7760830cd8d2ba91f",
+      "bytes": 1407
     }
   }
 }

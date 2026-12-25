@@ -3,6 +3,9 @@ import { platHeaderHtml, wirePlatHeader } from '../lib/plat-page.ts';
 import type { HostV1, ComparisonSource } from '@lolly-tools/core/host-v1';
 import { backHomeHtml, mountBackPill } from '../components/back-pill.ts';
 import { mountHomeFab } from '../components/home-fab.ts';
+import { langFabHtml, attachLangMenu } from '../components/lang-menu.ts';
+import { mountThemeFab } from '../components/theme-toggle.ts';
+import { mountProfileFab } from '../components/profile-menu.ts';
 import { mountComparison } from '../components/compare-panel.ts';
 import { mountVisualComparison } from '../components/compare-visual-panel.ts';
 import { comparisonVisualSource } from '../lib/compare-visual-sources.ts';
@@ -12,7 +15,11 @@ import { t } from '../i18n.ts';
 
 export function mountCompare(view: HTMLElement & { _cleanup?: () => void }, host: HostV1, params = ''): void {
   document.title = `${t('Compare')} - Lolly`;
-  view.innerHTML = backHomeHtml(); mountBackPill(view); mountHomeFab(view);
+  view.innerHTML = `${backHomeHtml()}<div class="gallery-topright">${langFabHtml()}</div>`;
+  mountBackPill(view);
+  mountHomeFab(view);
+  const topRight = view.querySelector<HTMLElement>('.gallery-topright');
+  if (topRight) { attachLangMenu(topRight, host); mountThemeFab(topRight, host); mountProfileFab(topRight, host); }
   const page = el('section', undefined, 'compare-page');
   page.insertAdjacentHTML('beforeend', platHeaderHtml(t('Compare'), t('Compare text, JSON, YAML, tables, documents, images or PDFs on this device. Your sources stay unchanged.'))); wirePlatHeader(page);
   const mode = el('select', undefined, 'field-select'); mode.setAttribute('aria-label', t('Comparison mode'));

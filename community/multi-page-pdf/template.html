@@ -238,9 +238,221 @@
   .mpdf-cell-body h5, .mpdf-cover-text h5, .mpdf-back-text h5, .mpdf-back-about-text h5,
   .mpdf-cell-body h6, .mpdf-cover-text h6, .mpdf-back-text h6, .mpdf-back-about-text h6 {
     font-size: .92em;  }
+
+  /* ── Publication themes (1.4.0) ───────────────────────────────────────── */
+  .mpdf-cover-kicker {
+    font-size: var(--caption-size);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--pub-cover-accent-text, var(--cover-ink));
+    margin: 0 0 calc(var(--margin-y) * .28);
+  }
+  .mpdf-running-head {
+    position: absolute;
+    top: calc(var(--margin-y) * .42);
+    left: var(--margin-x);
+    right: var(--margin-x);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: var(--footer-size);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: .35em;
+    border-bottom: 1px solid var(--edge-soft, color-mix(in srgb, currentColor 18%, transparent));
+  }
+  .mpdf-cell-num {
+    font-size: var(--footer-size);
+    letter-spacing: .12em;
+    font-variant-numeric: tabular-nums;
+    color: var(--pub-accent-text, var(--muted));
+    margin: 0 0 .35em;
+  }
+
+  /* Sanctuary: quiet luxury monograph with generous margins and hairlines. */
+  .mpdf-theme-sanctuary .mpdf-cover-body {
+    border-top: 1px solid var(--cover-edge-soft);
+    border-bottom: 1px solid var(--cover-edge-soft);
+    margin: calc(var(--margin-y) * .35) var(--margin-x);
+    padding: calc(var(--margin-y) * .65) 0;
+  }
+  .mpdf-theme-sanctuary .mpdf-cover-band {
+    width: calc(var(--margin-x) * .9);
+    height: 1px;
+    background: var(--cover-ink);
+    opacity: .55;
+    margin-bottom: calc(var(--margin-y) * .55);
+  }
+  .mpdf-theme-sanctuary .mpdf-cover-title {
+    font-family: var(--font-display, var(--font-brand, Georgia, serif));
+    letter-spacing: -.015em;
+    line-height: 1.08;
+  }
+  .mpdf-theme-sanctuary .mpdf-cover-subtitle {
+    color: var(--pub-cover-accent-text, var(--cover-ink));
+    font-weight: 400;
+    letter-spacing: .01em;
+  }
+  .mpdf-theme-sanctuary .mpdf-page--content::before { height: 1px; opacity: .35; }
+  .mpdf-theme-sanctuary .mpdf-cell-heading {
+    font-family: var(--font-display, var(--font-brand, Georgia, serif));
+    border-bottom: 1px solid var(--edge-soft);
+    padding-bottom: .35em;
+    margin-bottom: .6em;
+  }
+  .mpdf-theme-sanctuary .mpdf-cell-num { display: none; }
+  .mpdf-theme-sanctuary .mpdf-cell-img { border-radius: 0; }
+  .mpdf-theme-sanctuary .mpdf-footer {
+    border-top: 1px solid var(--edge-soft);
+    padding-top: .55em;
+  }
+  .mpdf-theme-sanctuary .mpdf-page--back .mpdf-footer { border-top-color: var(--back-edge-soft); }
+  .mpdf-theme-sanctuary .mpdf-back-rule { height: 1px; background: var(--back-edge-soft); }
+
+  /* Editorial: magazine spread with strong kicker/rule hierarchy. */
+  .mpdf-theme-editorial .mpdf-cover-body {
+    border-top: 4px solid var(--accent);
+    padding-top: calc(var(--margin-y) * .7);
+  }
+  .mpdf-theme-editorial .mpdf-cover-kicker {
+    display: inline-block;
+    align-self: flex-start;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: .25em;
+  }
+  .mpdf-theme-editorial .mpdf-cover-band {
+    width: 100%;
+    height: 1px;
+    background: var(--cover-edge-soft);
+    margin-bottom: calc(var(--margin-y) * .45);
+  }
+  .mpdf-theme-editorial .mpdf-cover-title {
+    font-family: var(--font-display, var(--font-brand, Georgia, serif));
+    letter-spacing: -.02em;
+    line-height: 1;
+  }
+  .mpdf-theme-editorial .mpdf-cover-subtitle {
+    color: var(--pub-cover-accent-text, var(--accent));
+    border-left: 3px solid var(--accent);
+    padding-left: .6em;
+    margin-top: calc(var(--margin-y) * .45);
+  }
+  .mpdf-theme-editorial .mpdf-page--content::before { height: 4px; }
+  .mpdf-theme-editorial .mpdf-cell-heading {
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--edge-soft);
+    padding: .35em 0 .28em;
+    margin-bottom: .5em;
+  }
+  .mpdf-theme-editorial .mpdf-cell-num { font-weight: 700; }
+  .mpdf-theme-editorial .mpdf-cell-img { border-radius: 0; }
+  .mpdf-theme-editorial .mpdf-back-rule { height: 3px; }
+
+  /* Swiss Grid: architectural column grid precision. */
+  .mpdf-theme-swiss .mpdf-page--cover { border-top: 16px solid var(--accent); }
+  .mpdf-theme-swiss .mpdf-cover-band {
+    width: 100%;
+    height: 3px;
+    background: var(--cover-ink);
+    margin-bottom: calc(var(--margin-y) * .45);
+  }
+  .mpdf-theme-swiss .mpdf-cover-title {
+    letter-spacing: -.035em;
+    line-height: .96;
+  }
+  .mpdf-theme-swiss .mpdf-cover-subtitle {
+    color: var(--pub-cover-accent-text, var(--accent));
+    letter-spacing: -.01em;
+  }
+  .mpdf-theme-swiss .mpdf-page--content::before { height: 10px; }
+  .mpdf-theme-swiss .mpdf-running-head {
+    border-bottom: 2px solid var(--ink);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .mpdf-theme-swiss .mpdf-cell {
+    border-top: 2px solid var(--ink);
+    padding-top: .5em;
+  }
+  .mpdf-theme-swiss .mpdf-cell-heading {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: .45em;
+    letter-spacing: -.02em;
+  }
+  .mpdf-theme-swiss .mpdf-cell-num {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-weight: 700;
+    color: var(--pub-accent-text, var(--ink));
+  }
+  .mpdf-theme-swiss .mpdf-cell-img { border-radius: 0; }
+  .mpdf-theme-swiss .mpdf-back-details {
+    border-top: 2px solid var(--back-ink);
+    padding-top: .7em;
+  }
+  .mpdf-theme-swiss .mpdf-back-rule { height: 8px; }
+
+  /* Technical: monospace labels and crisp drafting borders. */
+  .mpdf-theme-technical .mpdf-cover-body {
+    margin: calc(var(--margin-y) * .35) var(--margin-x);
+    padding: calc(var(--margin-y) * .55);
+    border: 1px solid var(--cover-edge-soft);
+    background: var(--cover-bg);
+  }
+  .mpdf-theme-technical .mpdf-cover-kicker,
+  .mpdf-theme-technical .mpdf-running-head,
+  .mpdf-theme-technical .mpdf-cell-num,
+  .mpdf-theme-technical .mpdf-footer,
+  .mpdf-theme-technical .mpdf-back-details dt,
+  .mpdf-theme-technical .mpdf-back-about-heading {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
+  .mpdf-theme-technical .mpdf-cover-band {
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+    margin-bottom: calc(var(--margin-y) * .4);
+  }
+  .mpdf-theme-technical .mpdf-cover-subtitle {
+    color: var(--pub-cover-accent-text, var(--accent));
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: var(--body-size);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .mpdf-theme-technical .mpdf-page--content::before { height: 3px; }
+  .mpdf-theme-technical .mpdf-cell {
+    border: 1px solid var(--edge-soft);
+    padding: .75em .85em;
+    background: var(--paper);
+  }
+  .mpdf-theme-technical .mpdf-cell-heading {
+    border-bottom: 1px solid var(--edge-soft);
+    background: var(--surface-tint);
+    margin: -.75em -.85em .65em;
+    padding: .45em .85em;
+    font-size: calc(var(--heading-size) * .82);
+  }
+  .mpdf-theme-technical .mpdf-cell-num {
+    color: var(--pub-accent-text, var(--ink));
+    font-weight: 600;
+  }
+  .mpdf-theme-technical .mpdf-cell-img { border-radius: 0; border: 1px solid var(--edge-soft); }
+  .mpdf-theme-technical .mpdf-footer {
+    border-top: 1px solid var(--edge-soft);
+    padding-top: .45em;
+  }
+  .mpdf-theme-technical .mpdf-page--back .mpdf-footer { border-top-color: var(--back-edge-soft); }
+  .mpdf-theme-technical .mpdf-back-details {
+    border: 1px solid var(--back-edge-soft);
+    padding: .7em .85em;
+  }
+  .mpdf-theme-technical .mpdf-back-rule { height: 2px; }
 </style>
 
-<div class="mpdf-doc" data-lolly-anno="{{theme}}" style="{{{docStyle}}};--body-weight:{{default bodyWeight 400}};--heading-weight:{{default headingWeight 700}}">
+<div class="mpdf-doc mpdf-theme-{{themeClass}}" data-lolly-anno="{{theme}}" style="{{{docStyle}}};--body-weight:{{default bodyWeight 400}};--heading-weight:{{default headingWeight 700}}">
   {{#if _logoWarning}}<p data-export-hide role="status" style="position:absolute;z-index:10;top:8px;left:8px;right:8px;margin:0;padding:10px 14px;border:1px solid #b45309;border-radius:6px;background:#fffbeb;color:#78350f;font:14px/1.4 sans-serif">{{_logoWarning}}</p>{{/if}}
   {{#each pages}}
   <div class="mpdf-page mpdf-page--{{type}}" data-pdf-page data-lolly-anno="{{pageSize}}">
@@ -250,6 +462,7 @@
       <div class="mpdf-cover-body" data-lolly-anno="{{coverLogoSize}}">
         {{#if coverLogoUrl}}<img class="mpdf-cover-logo" data-canvas-input="coverLogo" src="{{coverLogoUrl}}" alt="">{{/if}}
         <div class="mpdf-cover-fill" data-lolly-anno="{{coverBg}}"></div>
+        {{#if isPubTheme}}<div class="mpdf-cover-kicker">{{coverKicker}}</div>{{/if}}
         <div class="mpdf-cover-band" data-lolly-anno="{{accent}}"></div>
         <h1 class="mpdf-cover-title">{{coverTitle}}</h1>
         {{#if coverSubtitle}}<div class="mpdf-cover-subtitle">{{coverSubtitle}}</div>{{/if}}
@@ -258,9 +471,11 @@
     {{/if}}
 
     {{#if isContent}}
+      {{#if isPubTheme}}<div class="mpdf-running-head"><span>{{runningLabel}}</span><span>{{docTitle}}</span></div>{{/if}}
       <div class="mpdf-content">
         {{#each cells}}
         <div class="mpdf-cell mpdf-cell--{{kind}}" style="{{{gridStyle}}}" data-canvas-input="content:{{blockIndex}}">
+          {{#if cellNum}}<div class="mpdf-cell-num">{{cellNum}}</div>{{/if}}
           {{#if heading}}<h2 class="mpdf-cell-heading">{{heading}}</h2>{{/if}}
           {{#if isImage}}
             {{#if imageUrl}}<div class="mpdf-cell-img"><img src="{{imageUrl}}" alt="{{caption}}"></div>{{/if}}

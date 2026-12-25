@@ -98,6 +98,8 @@ var LAYOUTS = {
 };
 
 var DEFAULT_LAYOUT = 'og-horizontal';
+var STYLES = ['classic', 'sanctuary', 'editorial', 'contrast', 'framed', 'tinted'];
+var DEFAULT_STYLE = 'classic';
 
 // Fallbacks for every colour input. A colour default is a token alias that
 // resolves to '' on a brand with no tokens, so each one needs a literal here.
@@ -265,6 +267,8 @@ async function _build(args, canvasSize) {
     ? (cardW / cardH <= 1.05 ? 'stack' : 'split')
     : layout.shape;
   var ornament = args.ornament === 'plain' ? 'plain' : 'standard';
+  var styleRaw = _str(args.style);
+  var style = STYLES.indexOf(styleRaw) >= 0 ? styleRaw : DEFAULT_STYLE;
 
   var ink = _hex(args.color, INK_FALLBACK);
   var card = _hex(args.background, CARD_FALLBACK);
@@ -286,6 +290,9 @@ async function _build(args, canvasSize) {
   var hasThumb = !!(thumb && typeof thumb.url === 'string' && thumb.url);
 
   var out = {
+    style: style,
+    styleClass: style === DEFAULT_STYLE ? '' : 'lc-style-' + style,
+    dataStyle: style === DEFAULT_STYLE ? '' : style,
     layoutId: layoutId,
     layoutShape: layoutShape,
     isSplit: layoutShape === 'split',

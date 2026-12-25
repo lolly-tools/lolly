@@ -6,7 +6,7 @@
 
 Pick a tool, add your words, pictures or data, and download a finished file in your own colours and fonts. Lolly is free and open source. It runs in your browser and you need no account.
 
-**[Open Lolly](https://lolly.tools)** · [iPhone and iPad](https://apps.apple.com/app/id6836763603) · [Install](https://lolly.tools/info/install.html) · [Make your first file](docs/make-something.md) · [Documentation](https://lolly.tools/info/)
+**[Meet Lolly](https://lolly.tools/info/)** · [Open the app](https://lolly.tools/) · [iPhone and iPad](https://apps.apple.com/app/id6836763603) · [Install](https://lolly.tools/info/install.html) · [Make your first file](docs/make-something.md) · [Documentation](https://lolly.tools/info/)
 
 <img src="docs/readme/lolly-desktop-and-phone.webp" alt="Lolly on a computer with a launch poster of a rainbow lorikeet holding a lollipop open in Lolly Design, and the tools gallery on a phone in front" width="100%"/>
 

@@ -1,9 +1,9 @@
 {
   "id": "certificate",
   "name": "Certificate",
-  "description": "Completion and award certificates: four styles, print and social sizes, and motion - one name at a time, or a roster from a CSV.",
+  "description": "Completion and award certificates: eight styles, print and social sizes, and motion - one name at a time, or a roster from a CSV.",
   "a11yLabel": "{{default titleText \"Certificate\"}} for {{default recipientName \"a recipient\"}}",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "engineVersion": "^1.293.0",
   "status": "community",
   "category": "everyone",
@@ -77,9 +77,78 @@
         "presenterTitle": "Community Lead",
         "company": "Riverside Library"
       }
+    },
+    {
+      "label": "Sanctuary archival fellowship",
+      "values": {
+        "certKind": "achievement",
+        "style": "sanctuary",
+        "sealStyle": "laurel",
+        "firstname": "Clara",
+        "lastname": "Bergstrom",
+        "awardtopic": "Archival Preservation Fellowship",
+        "awarddate": "2026-08-12",
+        "presenter": "Helena Novak",
+        "presenterTitle": "Chief Curator",
+        "company": "Harbour Shire Archive"
+      }
+    },
+    {
+      "label": "Engraved diploma",
+      "values": {
+        "certKind": "completion",
+        "style": "engraved",
+        "sealStyle": "crest",
+        "firstname": "David",
+        "lastname": "Okafor",
+        "awardtopic": "Applied Typography and Print Craft",
+        "awarddate": "2026-09-20",
+        "presenter": "Martin Keller",
+        "presenterTitle": "Dean of Studies",
+        "company": "Northwind Institute",
+        "serial": "No. 2026-0891"
+      }
+    },
+    {
+      "label": "Editorial design award, portrait",
+      "values": {
+        "certKind": "award",
+        "style": "editorial",
+        "sealStyle": "minimal",
+        "pageSize": "social-portrait",
+        "firstname": "Sora",
+        "lastname": "Takahashi",
+        "awardtopic": "Editorial Design Prize",
+        "awarddate": "2026-10-04",
+        "presenter": "Nadia Benali",
+        "presenterTitle": "Editorial Director",
+        "company": "Civic Press"
+      }
+    },
+    {
+      "label": "Brutal poster recognition, square",
+      "values": {
+        "certKind": "participation",
+        "style": "brutal",
+        "sealStyle": "stamp",
+        "pageSize": "social-square",
+        "firstname": "Mateo",
+        "lastname": "Silveira",
+        "awardtopic": "Open Design Systems Summit",
+        "awarddate": "2026-11-14",
+        "presenter": "Hannah Lind",
+        "presenterTitle": "Summit Chair",
+        "company": "Open Craft Guild"
+      }
     }
   ],
   "render": {
+    "denseSections": [
+      "Signature",
+      "Issuer",
+      "Colour",
+      "Wording"
+    ],
     "sectionIcons": {
       "Signature": "pen",
       "Issuer": "badgeCheck",
@@ -206,6 +275,22 @@
         {
           "value": "celebration",
           "label": "Celebration · full colour"
+        },
+        {
+          "value": "sanctuary",
+          "label": "Sanctuary · quiet archival"
+        },
+        {
+          "value": "engraved",
+          "label": "Engraved · double guilloche"
+        },
+        {
+          "value": "editorial",
+          "label": "Editorial · display and bar"
+        },
+        {
+          "value": "brutal",
+          "label": "Brutal · modernist poster"
         }
       ]
     },
@@ -396,6 +481,36 @@
       "help": "A seal in the design system's colours. Its mark follows the Kind: a tick, a star or a heart."
     },
     {
+      "id": "sealStyle",
+      "label": "Seal style",
+      "type": "select",
+      "urlKey": "ss",
+      "default": "crest",
+      "section": "Issuer",
+      "showIf": {
+        "seal": true
+      },
+      "help": "Crest matches the chosen style automatically. Pick Laurel, Minimal or Stamp to override the style default.",
+      "options": [
+        {
+          "value": "crest",
+          "label": "Crest · style default"
+        },
+        {
+          "value": "laurel",
+          "label": "Laurel · wreath"
+        },
+        {
+          "value": "minimal",
+          "label": "Minimal · hairline ring"
+        },
+        {
+          "value": "stamp",
+          "label": "Stamp · ink mark"
+        }
+      ]
+    },
+    {
       "id": "serial",
       "label": "Reference",
       "type": "text",
@@ -411,7 +526,7 @@
       "type": "color",
       "default": "",
       "section": "Colour",
-      "help": "Leave empty to follow the design system and its colourway. Classic: the name, the frame and the seal. Minimal: the title, the bar above the title and the seal ring. Modern: the panel and the seal. Celebration: the seal, the bar under the name and the confetti."
+      "help": "Leave empty to follow the design system and its colourway. Classic: the name, the frame and the seal. Minimal: the title, the bar above the title and the seal ring. Modern: the panel and the seal. Celebration: the seal, the bar under the name and the confetti. Sanctuary: the frame, the botanical sprigs and the seal. Engraved: the frame, the corner rosettes and the seal. Editorial: the vertical bar, the title kicker and the seal. Brutal: the accent band and the seal."
     },
     {
       "id": "color",

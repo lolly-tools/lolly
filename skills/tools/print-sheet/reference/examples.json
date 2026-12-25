@@ -54,5 +54,44 @@
       "ticks": true,
       "tickShape": "rect"
     }
+  },
+  {
+    "label": "Crosshair proof sheet, 2 x 2",
+    "values": {
+      "sheet": "a4",
+      "rows": 2,
+      "cols": 2,
+      "gap": 6,
+      "margin": 12,
+      "ticks": true,
+      "markStyle": "crosshair",
+      "showSlug": true
+    }
+  },
+  {
+    "label": "Kiss-cut sticker sheet, 3 x 3",
+    "values": {
+      "sheet": "a4",
+      "rows": 3,
+      "cols": 3,
+      "gap": 6,
+      "margin": 12,
+      "ticks": true,
+      "tickShape": "round-rect",
+      "markStyle": "dashed"
+    }
+  },
+  {
+    "label": "Tear-off coupons, 4 x 2 with slug",
+    "values": {
+      "sheet": "a4",
+      "rows": 4,
+      "cols": 2,
+      "gap": 4,
+      "margin": 12,
+      "ticks": true,
+      "markStyle": "frame",
+      "showSlug": true
+    }
   }
 ]

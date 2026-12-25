@@ -23,8 +23,12 @@ test('stateless discovery and ordinary calls carry modern result metadata', asyn
   assert.equal(found.cacheScope, 'private');
   assert.ok(Number(found.ttlMs) >= 0);
   assert.equal((found._meta as Record<string, { name: string }>)['io.modelcontextprotocol/serverInfo']?.name, 'lolly-mcp');
+  const identity = (found._meta as Record<string, { icons: { src: string }[] }>)['io.modelcontextprotocol/serverInfo'];
+  assert.match(identity!.icons[0]!.src, /^data:image\/png;base64,/);
   for (const method of ['tools/list', 'resources/list', 'resources/templates/list', 'prompts/list']) {
     const value = await result(method);
+    const info = (value._meta as Record<string, object>)['io.modelcontextprotocol/serverInfo'];
+    assert.ok(info && !('icons' in info));
     assert.equal(value.resultType, 'complete'); assert.equal(value.cacheScope, 'private'); assert.equal(typeof value.ttlMs, 'number');
   }
   const value = await result('tools/call', { name: 'lolly_list_tools', arguments: { q: 'qr', limit: 1 } });

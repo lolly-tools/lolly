@@ -149,6 +149,39 @@
     ]
   },
   {
+    "id": "style",
+    "label": "Style",
+    "type": "select",
+    "default": "classic",
+    "help": "Sets the visual composition of the card while keeping your colours, logo and size.",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic · standard"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary · airy quiet"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial · hairline"
+      },
+      {
+        "value": "contrast",
+        "label": "Contrast · accent masthead"
+      },
+      {
+        "value": "framed",
+        "label": "Framed · gallery inset"
+      },
+      {
+        "value": "tinted",
+        "label": "Tinted · soft brand wash"
+      }
+    ]
+  },
+  {
     "id": "color",
     "section": "Look",
     "label": "Ink",

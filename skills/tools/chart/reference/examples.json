@@ -3,6 +3,7 @@
     "label": "Trend line",
     "values": {
       "chartType": "line",
+      "chartStyle": "editorial",
       "heading": "Signups are compounding",
       "data": "Month,Signups,Churned\nJan,120,30\nFeb,150,32\nMar,210,28\nApr,260,35\nMay,330,31\nJun,410,29",
       "showPoints": true,
@@ -23,6 +24,7 @@
     "label": "Stacked bars",
     "values": {
       "chartType": "bar",
+      "chartStyle": "technical",
       "stackMode": "stacked",
       "data": "Quarter,North,South,East\nQ1,42,28,12\nQ2,49,35,18\nQ3,55,41,24\nQ4,61,48,31",
       "palette": "mono",

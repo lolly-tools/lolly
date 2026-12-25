@@ -4,9 +4,9 @@
   "description": "Collaborate with your team in the Lolly document you invite your agent into. Read and change a tool's inputs, find and edit layers, create slide alternatives, place text and images in frames, and check the live result.",
   "author": {
     "name": "Andy Fitzsimon",
-    "url": "https://lolly.tools"
+    "url": "https://lolly.tools/info/"
   },
-  "homepage": "https://lolly.tools",
+  "homepage": "https://lolly.tools/info/",
   "repository": "https://github.com/lolly-tools/lolly",
   "license": "MPL-2.0",
   "keywords": [
@@ -32,7 +32,7 @@
       "Create artboard alternatives",
       "Preview changes"
     ],
-    "websiteURL": "https://lolly.tools",
+    "websiteURL": "https://lolly.tools/info/",
     "supportURL": "https://github.com/lolly-tools/lolly/issues",
     "privacyPolicyURL": "https://lolly.tools/info/trust/privacy.html",
     "termsOfServiceURL": "https://lolly.tools/info/build/mcp.html#plugin-use",

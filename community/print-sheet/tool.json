@@ -3,7 +3,7 @@
   "name": "Print Sheet",
   "description": "Lay one design - or a whole pile of them - out n-up on A4, Letter or A3, across as many pages as it takes, with crop marks in the margin.",
   "a11yLabel": "Print sheet, {{default rowsOut rows}} rows by {{default colsOut cols}} columns",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "engineVersion": "^1.0.0",
   "status": "community",
   "category": "everyone",
@@ -27,9 +27,22 @@
     {
       "label": "Cards, 2 x 5 on A4",
       "values": { "sheet": "a4", "rows": 5, "cols": 2, "gap": 4, "margin": 10, "ticks": true, "tickShape": "rect" }
+    },
+    {
+      "label": "Crosshair proof sheet, 2 x 2",
+      "values": { "sheet": "a4", "rows": 2, "cols": 2, "gap": 6, "margin": 12, "ticks": true, "markStyle": "crosshair", "showSlug": true }
+    },
+    {
+      "label": "Kiss-cut sticker sheet, 3 x 3",
+      "values": { "sheet": "a4", "rows": 3, "cols": 3, "gap": 6, "margin": 12, "ticks": true, "tickShape": "round-rect", "markStyle": "dashed" }
+    },
+    {
+      "label": "Tear-off coupons, 4 x 2 with slug",
+      "values": { "sheet": "a4", "rows": 4, "cols": 2, "gap": 4, "margin": 12, "ticks": true, "markStyle": "frame", "showSlug": true }
     }
   ],
   "render": {
+    "denseSections": ["Sheet", "Layout", "Output"],
     "sectionIcons": {
       "Sheet": "document",
       "Layout": "grid",
@@ -166,6 +179,28 @@
         { "value": "rect", "label": "Straight cut" },
         { "value": "round-rect", "label": "Rounded corners (stickers)" }
       ],
+      "section": "Output"
+    },
+    {
+      "id": "markStyle",
+      "label": "Mark style",
+      "type": "select",
+      "default": "corner",
+      "help": "Corner ticks place short guillotine lines in the margin. Crosshair adds press registration targets in the sheet corners. Frame traces a light inner trim hairline around every cell. Dashed draws a kiss-cut or tear-off guide.",
+      "options": [
+        { "value": "corner", "label": "Corner ticks" },
+        { "value": "crosshair", "label": "Crosshair targets" },
+        { "value": "frame", "label": "Inner trim frame" },
+        { "value": "dashed", "label": "Kiss-cut dashed" }
+      ],
+      "section": "Output"
+    },
+    {
+      "id": "showSlug",
+      "label": "Press slug line",
+      "type": "boolean",
+      "default": false,
+      "help": "Prints the sheet size, grid, cell count, gap and margin in the bottom margin outside the trim area.",
       "section": "Output"
     }
   ]

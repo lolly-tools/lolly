@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "logo-wall",
-  "toolVersion": "1.12.0",
-  "toolVersionRange": "1.12.0",
+  "toolVersion": "1.13.0",
+  "toolVersionRange": "1.13.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -11,16 +11,16 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "79490da516617e1fdf584a8a227481b3c06187b86d8085fe4fb97b0702012816",
-      "bytes": 2310
+      "sha256": "03876b16c75a05fde4d43992444b10e9391015c4a68b549639456c77a7951f2b",
+      "bytes": 2332
     },
     "reference/inputs.json": {
-      "sha256": "81fda20475ccaec50c9db57e699a7ad8ecbdb8a9195be4810abd2a2c0e8dcdda",
-      "bytes": 13635
+      "sha256": "efc41bd61bd357841330759466aaa1959bd2e1da88222717934cabc4acaab326",
+      "bytes": 14394
     },
     "reference/examples.json": {
-      "sha256": "571070ba28cc5d80bf5929d2c2b97f73126c0701def32bb72c3a8a2fc87166ee",
-      "bytes": 2502
+      "sha256": "c6bb76accb26cda80499fcf36c87269534785b21bfb260a3df43a204560f7a05",
+      "bytes": 8565
     }
   }
 }

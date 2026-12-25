@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { TextOperation } from '@lolly-tools/core/host-v1';
 import { mountModal } from '../../components/modal.ts';
+import { helpTip, unwireHelpTips, wireHelpTips } from '../../components/help-tip.ts';
 import { escapeHtml as esc } from '../../lib/html.ts';
 import { detectCodeLanguage } from '../../../../../engine/src/text-syntax.ts';
 import { actionName, actionHelp, actionIcon } from './shared.ts';
@@ -68,8 +69,10 @@ export function openActionForm(ctx: TextContext, operation: TextOperation): void
       : `Whole text · ${source.text.length} characters`;
   let running = false;
   let previewRevision = 0;
+  const desc = actionHelp(operation);
+  const tip = desc ? helpTip(desc) : null;
   const form = mountModal(
-    `<form class="text-action-form"><header><h2>${actionIcon(operation)}${esc(actionName(operation))}</h2><p class="text-muted">${esc(actionHelp(operation))}</p><p class="text-form-scope">${operation.id === 'ascii' ? 'Creates a new result. Your text stays unchanged.' : esc(scope)}</p></header>
+    `<form class="text-action-form"><header class="help-tip-host"><h2>${actionIcon(operation)}${esc(actionName(operation))}${tip ? ` ${tip.button}` : ''}</h2>${tip ? tip.pop : ''}<p class="text-form-scope">${operation.id === 'ascii' ? 'Creates a new result. Your text stays unchanged.' : esc(scope)}</p></header>
       ${operation.id === 'ascii' ? `<label><span>Text for the banner</span><textarea name="__phrase" rows="2" maxlength="300" placeholder="Your words here" required>${esc(String(cached.__phrase ?? source.text))}</textarea></label>` : ''}
       ${ordinary.map(render).join('')}
       ${advanced.length ? `<details class="text-advanced"><summary>${operation.id === 'xml' ? 'Validate against a schema (optional)' : 'More options'}</summary><div>${advanced.map(render).join('')}</div></details>` : ''}
@@ -79,12 +82,14 @@ export function openActionForm(ctx: TextContext, operation: TextOperation): void
       className: 'modal text-action-dialog',
       ariaLabel: actionName(operation),
       onClose: () => {
+        if (tip) unwireHelpTips(form.el);
         if (running) ctx.activeJob?.abort();
       },
       initialFocus: (el) => el.querySelector<HTMLElement>('textarea, input, select'),
     }
   );
   const message = form.el.querySelector<HTMLElement>('[data-form-message]')!;
+  if (tip) wireHelpTips(form.el);
   const fields = (): Record<string, string | number | boolean> => {
     const data = new FormData(form.el.querySelector('form')!);
     return Object.fromEntries(

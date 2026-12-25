@@ -1,13 +1,25 @@
-<div class="p2i-root"
-     style="--p2i-pad:{{pad}}px; --p2i-line:{{line}}; --p2i-para:{{para}}; --p2i-fs:{{fontSize}}px; --p2i-cols:{{initialColumns}}; --p2i-wrap:{{wrap}};"
+<div class="p2i-root p2i-{{cardStyle}}{{#if hasHeader}} has-header{{/if}}"
+     style="--p2i-pad:{{pad}}px; --p2i-line:{{line}}; --p2i-para:{{para}}; --p2i-fs:{{fontSize}}px; --p2i-cols:{{initialColumns}}; --p2i-wrap:{{wrap}}; --p2i-bg:{{bgColor}}; --p2i-fg:{{fgColor}}; --p2i-muted:{{mutedColor}}; --p2i-rule:{{ruleColor}}; --p2i-border:{{borderColor}}; --p2i-accent:{{accentColor}}; --p2i-surface-alt:{{surfaceAltColor}};"
+     data-card-style="{{cardStyle}}"
+     data-font="{{fontFamily}}"
      data-columns="{{columns}}"
      data-min="{{minSize}}"
      data-max="{{maxSize}}"
      data-pad="{{pad}}"
      data-page-w="{{pageW}}">
 
-  <div class="p2i-cols" data-canvas-input="text">
-    {{#each paras}}<p>{{this}}</p>{{/each}}
+  <div class="p2i-frame">
+    {{#if hasHeader}}
+    <header class="p2i-header">
+      {{#if isTerminal}}
+      <span class="p2i-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      {{/if}}
+      {{#if cardTitle}}<span class="p2i-title">{{cardTitle}}</span>{{/if}}
+    </header>
+    {{/if}}
+    <div class="p2i-cols" data-canvas-input="text">
+      {{#each paras}}<p>{{this}}</p>{{/each}}
+    </div>
   </div>
 
   {{#if isEmpty}}

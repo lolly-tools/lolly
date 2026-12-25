@@ -156,16 +156,31 @@ async function resolveBrandRadius(ornament) {
   return '';
 }
 
+var STYLES = ['classic', 'executive', 'sanctuary', 'technical', 'poster', 'editorial'];
+var RULE_STYLES = ['accent', 'hairline', 'left', 'none'];
+
+function pickOption(value, list, fallback) {
+  var s = String(value == null ? '' : value).trim();
+  return list.indexOf(s) >= 0 ? s : fallback;
+}
+
 async function compute(v) {
   var b = parse(v.body);
   var chars = b.intro.concat(b.points.map(function (p) { return p.label + ' ' + p.text; })).join(' ').length;
   var n = b.points.length;
   var ornament = v.ornament === 'plain' ? 'plain' : 'standard';
+  var style = pickOption(v.style, STYLES, 'classic');
+  var ruleStyle = pickOption(v.ruleStyle, RULE_STYLES, 'accent');
+  var indexedPoints = b.points.map(function (p, i) {
+    return { index: String(i + 1).padStart(2, '0'), label: p.label, text: p.text };
+  });
   return {
+    style: style,
+    ruleStyle: ruleStyle,
     briefTitle: b.title,
     briefMeta: b.meta,
     intro: b.intro,
-    points: b.points,
+    points: indexedPoints,
     notes: b.notes,
     hasNotes: b.notes.length > 0,
     scale: String(scaleFor(chars)),

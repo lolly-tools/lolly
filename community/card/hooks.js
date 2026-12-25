@@ -472,6 +472,7 @@ var SIZES = {
 
 var DEFAULT_SIZE = 'og-horizontal';
 var DEFAULT_KIND = 'message';
+var CARD_STYLES = { classic: 1, sanctuary: 1, editorial: 1, contrast: 1, framed: 1, tinted: 1 };
 var FIRST_LETTER = /[\p{L}\p{N}]/u;
 var _lastRefusal = '';
 
@@ -732,6 +733,9 @@ async function computeCard(args, palette, canvasSize) {
   var shapeLayout = (contentLayout && contentLayout !== 'auto') ? contentLayout : ruleLayout;
 
   var ornament = args.ornament === 'plain' ? 'plain' : 'standard';
+  var rawStyle = _str(args.style);
+  var style = Object.prototype.hasOwnProperty.call(CARD_STYLES, rawStyle) ? rawStyle : 'classic';
+  var isStyled = style !== 'classic';
   var isLink = kind === 'link';
   var isQuote = kind === 'quote';
   var isLowerThird = kind === 'lower-third';
@@ -746,7 +750,8 @@ async function computeCard(args, palette, canvasSize) {
   var slots = activeSlots(kind, args, hostName);
 
   var wantLogo = args.brandLogo !== false;
-  var logoAsset = wantLogo ? await resolveBrandLogo(isDarkSurface(palette.surfacePaper), false) : null;
+  var logoGround = style === 'contrast' ? palette.surfaceAccent : palette.surfacePaper;
+  var logoAsset = wantLogo ? await resolveBrandLogo(isDarkSurface(logoGround), false) : null;
   var logoUrl = logoAsset ? logoAsset.url : '';
   var logoWarn = brandLogoWarning(wantLogo && !logoUrl);
   var hasLogo = Boolean(logoUrl);
@@ -792,6 +797,7 @@ async function computeCard(args, palette, canvasSize) {
 
   var metrics = {
     kind: kind,
+    style: style,
     shapeClass: shapeClass,
     shapeLayout: shapeLayout,
     canvasWidthPx: cardW,
@@ -819,6 +825,8 @@ async function computeCard(args, palette, canvasSize) {
     cardW: cardW,
     cardH: cardH,
     ground: args.ground || 'surface',
+    style: style,
+    isStyled: isStyled,
     ornament: ornament,
     brandRadius: await resolveBrandRadius(ornament),
     accentTextColor: palette.surfaceAccentText || palette.surfaceAccent,

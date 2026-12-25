@@ -150,6 +150,40 @@
     "section": "Totals"
   },
   {
+    "id": "style",
+    "label": "Visual style",
+    "type": "select",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "executive",
+        "label": "Executive"
+      },
+      {
+        "value": "sanctuary",
+        "label": "Sanctuary"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "signal",
+        "label": "Signal"
+      },
+      {
+        "value": "minimal",
+        "label": "Minimal"
+      }
+    ],
+    "help": "Visual tone for the proposal layout, table rhythm and header band.",
+    "section": "Style"
+  },
+  {
     "id": "orientation",
     "display": "segmented",
     "label": "Orientation",

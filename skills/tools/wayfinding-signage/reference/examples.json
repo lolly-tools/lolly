@@ -1,0 +1,237 @@
+[
+  {
+    "label": "Spa lobby sanctuary",
+    "values": {
+      "kind": "direction",
+      "size": "a3",
+      "signLook": "sanctuary",
+      "layout": "directory",
+      "ground": "tint",
+      "cornerStyle": "soft",
+      "eventName": "Cedar House Spa",
+      "heading": "Level 2",
+      "directions": [
+        {
+          "label": "Thermal Baths",
+          "arrow": "up",
+          "side": "left",
+          "color": ""
+        },
+        {
+          "label": "Tea Lounge",
+          "arrow": "right",
+          "side": "right",
+          "color": ""
+        },
+        {
+          "label": "Garden Terrace",
+          "arrow": "up-right",
+          "side": "right",
+          "color": ""
+        },
+        {
+          "label": "Treatment Suites",
+          "arrow": "left",
+          "side": "left",
+          "color": ""
+        }
+      ]
+    }
+  },
+  {
+    "label": "Transit crowd redirect",
+    "values": {
+      "kind": "direction",
+      "size": "a-frame",
+      "signLook": "transit",
+      "layout": "hero",
+      "ground": "ink",
+      "cornerStyle": "sharp",
+      "eventName": "West Concourse",
+      "heading": "Detour in effect",
+      "directions": [
+        {
+          "label": "South Gate Exit",
+          "arrow": "right",
+          "side": "right",
+          "color": ""
+        },
+        {
+          "label": "Accessible Ramp",
+          "arrow": "left",
+          "side": "left",
+          "color": ""
+        },
+        {
+          "label": "Shuttle Bays",
+          "arrow": "down-right",
+          "side": "right",
+          "color": ""
+        },
+        {
+          "label": "First Aid",
+          "arrow": "up",
+          "side": "left",
+          "color": ""
+        }
+      ]
+    }
+  },
+  {
+    "label": "Museum atelier directory",
+    "values": {
+      "kind": "direction",
+      "size": "a2",
+      "signLook": "atelier",
+      "layout": "directory",
+      "ground": "surface",
+      "cornerStyle": "sharp",
+      "eventName": "North Gallery",
+      "heading": "Exhibition halls",
+      "directions": [
+        {
+          "label": "Sculpture Court",
+          "arrow": "up",
+          "side": "left",
+          "color": ""
+        },
+        {
+          "label": "Print Archive",
+          "arrow": "right",
+          "side": "right",
+          "color": ""
+        },
+        {
+          "label": "Reading Room",
+          "arrow": "left",
+          "side": "left",
+          "color": ""
+        },
+        {
+          "label": "Bookshop",
+          "arrow": "down-right",
+          "side": "right",
+          "color": ""
+        }
+      ]
+    }
+  },
+  {
+    "label": "Digital kiosk screen",
+    "values": {
+      "kind": "direction",
+      "size": "screen-16x9",
+      "signLook": "kiosk",
+      "layout": "hero",
+      "ground": "tint",
+      "cornerStyle": "soft",
+      "motionStyle": "glide",
+      "eventName": "Harbour Terminal",
+      "heading": "Departures",
+      "directions": [
+        {
+          "label": "Gates 1 to 12",
+          "arrow": "right",
+          "side": "right",
+          "color": ""
+        },
+        {
+          "label": "Bag Drop",
+          "arrow": "left",
+          "side": "left",
+          "color": ""
+        },
+        {
+          "label": "Rail Link",
+          "arrow": "down",
+          "side": "left",
+          "color": ""
+        },
+        {
+          "label": "Lounge",
+          "arrow": "up-right",
+          "side": "right",
+          "color": ""
+        }
+      ]
+    }
+  },
+  {
+    "label": "Waymark directional blade",
+    "values": {
+      "kind": "direction",
+      "size": "a3land",
+      "signLook": "waymark",
+      "layout": "list",
+      "ground": "tint",
+      "cornerStyle": "brand",
+      "eventName": "Waterfront Quarter",
+      "heading": "Promenade",
+      "directions": [
+        {
+          "label": "North Pier",
+          "arrow": "left",
+          "side": "left",
+          "color": ""
+        },
+        {
+          "label": "Market Hall",
+          "arrow": "right",
+          "side": "right",
+          "color": ""
+        },
+        {
+          "label": "Ferry Wharf",
+          "arrow": "up-right",
+          "side": "right",
+          "color": ""
+        },
+        {
+          "label": "Bike Hub",
+          "arrow": "down-left",
+          "side": "left",
+          "color": ""
+        }
+      ]
+    }
+  },
+  {
+    "label": "Classic event sign",
+    "values": {
+      "kind": "direction",
+      "size": "a3",
+      "signLook": "classic",
+      "layout": "list",
+      "ground": "tint",
+      "cornerStyle": "brand",
+      "eventName": "Annual Forum",
+      "heading": "Level 2",
+      "directions": [
+        {
+          "label": "Registration",
+          "arrow": "left",
+          "side": "left",
+          "color": ""
+        },
+        {
+          "label": "Keynote Hall",
+          "arrow": "right",
+          "side": "right",
+          "color": ""
+        },
+        {
+          "label": "Expo & Sponsors",
+          "arrow": "up-right",
+          "side": "right",
+          "color": ""
+        },
+        {
+          "label": "Restrooms",
+          "arrow": "down",
+          "side": "left",
+          "color": ""
+        }
+      ]
+    }
+  }
+]

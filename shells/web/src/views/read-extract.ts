@@ -77,7 +77,7 @@ export function extractOptions(controls: ExtractControls, from?: string): Parame
 }
 
 function blockHtml(block: ExtractBlockV1, pictureUrl: (ref: string) => string | null): string {
-  const origin = originLine(block);
+  const origin = block.origin === 'authored' ? '' : originLine(block);
   const meta = origin ? `<p class="rx-meta">${escapeHtml(origin)}${block.partial ? ` · ${escapeHtml(t('Cut short by the budget'))}` : ''}</p>` : '';
   if (block.kind === 'table' && block.rows) {
     const rows = block.rows.map((row, r) => `<tr>${row.map((cell) => (r === 0 ? `<th scope="col">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join('')}</tr>`).join('');
@@ -173,9 +173,9 @@ export async function mountReadExtract(viewEl: HTMLElement, host: HostV1, _param
       <div class="rx-status" data-status role="status" aria-live="polite"></div>
       <div class="rx-out" data-out hidden>
         <form class="rx-controls" data-controls>
-          <label>${t('Pages')}<input name="pages" type="text" placeholder="${escapeHtml(t('All, or 1-3, 7'))}" autocomplete="off"></label>
-          <label>${t('Character budget')}<input name="maxChars" type="number" min="1" step="1" placeholder="${escapeHtml(t('No limit'))}"></label>
-          <label>${t('Recognised text')}<select name="minConfidence">
+          <label>${t('Pages')}<input class="field-input field-input--sm" name="pages" type="text" placeholder="${escapeHtml(t('All, or 1-3, 7'))}" autocomplete="off"></label>
+          <label>${t('Character budget')}<input class="field-input field-input--sm" name="maxChars" type="number" min="1" step="1" placeholder="${escapeHtml(t('No limit'))}"></label>
+          <label>${t('Recognised text')}<select class="field-select field-select--sm" name="minConfidence">
             <option value="">${t('Keep all')}</option>
             <option value="0.5">${t('Leave out under 50%')}</option>
             <option value="0.7">${t('Leave out under 70%')}</option>
@@ -350,7 +350,17 @@ export async function mountReadExtract(viewEl: HTMLElement, host: HostV1, _param
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('is-over'); pick(e.dataTransfer?.files?.[0]); });
-  form.addEventListener('input', () => { from = undefined; render(); });
+  let filterTimer: ReturnType<typeof setTimeout> | undefined;
+  form.addEventListener('input', () => {
+    from = undefined;
+    if (filterTimer) clearTimeout(filterTimer);
+    filterTimer = setTimeout(() => { filterTimer = undefined; render(); }, 180);
+  });
+  form.addEventListener('change', () => {
+    from = undefined;
+    if (filterTimer) { clearTimeout(filterTimer); filterTimer = undefined; }
+    render();
+  });
   form.addEventListener('submit', (e) => e.preventDefault());
 
   const save = (text: string, ext: string, mime: string): void => {

@@ -5,7 +5,7 @@ description: "Operate the Lolly Brief tool (brief) using its declared inputs and
 
 # Brief
 
-Tool ID: `brief`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
+Tool ID: `brief`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
 
 A one-page brief from Markdown: a title line, labelled points and notes. Paste what an assistant wrote, or write your own.
 
@@ -21,6 +21,7 @@ Required host APIs: none. Device capabilities: none.
 | --- | --- | --- |
 | body | longtext |  |
 | subheading | text |  |
+| style | select |  |
 | orientation | select |  |
 | accent | color |  |
 | background | color |  |
@@ -28,10 +29,13 @@ Required host APIs: none. Device capabilities: none.
 | ground | select |  |
 | density | select |  |
 | layout | select |  |
+| ruleStyle | select |  |
 | ornament | select |  |
 | motion | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
+
+Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
 
 ## Review
 

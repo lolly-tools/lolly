@@ -37,5 +37,44 @@
       "heading": "Responsive brand tools",
       "ground": "ink"
     }
+  },
+  {
+    "label": "Sanctuary quote",
+    "values": {
+      "kind": "quote",
+      "size": "portrait",
+      "style": "sanctuary",
+      "ground": "surface",
+      "heading": "Clarity comes from what you leave out.",
+      "sourceAuthor": "Tomas Lind",
+      "jobTitle": "Editorial Director"
+    }
+  },
+  {
+    "label": "Editorial release",
+    "values": {
+      "kind": "release",
+      "size": "og-horizontal",
+      "style": "editorial",
+      "ground": "surface",
+      "version": "v3.2",
+      "eyebrow": "Quarterly Release",
+      "heading": "Built for print and screen",
+      "body": "Balanced hairlines, disciplined spacing, and predictable scale across every format.",
+      "cta": "Read the notes"
+    }
+  },
+  {
+    "label": "Contrast chapter",
+    "values": {
+      "kind": "chapter",
+      "size": "hd-16x9",
+      "style": "contrast",
+      "ground": "surface",
+      "chapterNumber": "02",
+      "eyebrow": "Architecture",
+      "heading": "Systems that hold their shape",
+      "subheading": "Rules that protect readability from phone previews to wide banners."
+    }
   }
 ]

@@ -5,7 +5,7 @@ description: "Operate the Lolly Prompt Card tool (prompt-card) using its declare
 
 # Prompt Card
 
-Tool ID: `prompt-card`. Tool version: `1.1.0`. Engine range: `^1.0.0`.
+Tool ID: `prompt-card`. Tool version: `1.2.0`. Engine range: `^1.0.0`.
 
 Typeset a long prompt into one image for a multimodal model - image input is often cheaper than the same words as text tokens.
 
@@ -22,10 +22,13 @@ This is an on-device utility. File bytes require a separately permitted file rou
 | ID | Type | URL alias |
 | --- | --- | --- |
 | text | longtext |  |
+| cardStyle | select |  |
 | columns | select |  |
+| fontFamily | select |  |
 | keepLines | boolean |  |
 | lineHeight | number |  |
 | paraGap | number |  |
+| cardTitle | text |  |
 | padding | number |  |
 | width | number |  |
 | height | number |  |

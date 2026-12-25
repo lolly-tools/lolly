@@ -3,7 +3,7 @@
   "displayName": "Lolly",
   "version": "1.3.1",
   "description": "Make on-brand graphics, charts, slides, diagrams and documents with Lolly in VS Code Copilot, GitHub Copilot Coding Agent and Cursor.",
-  "homepage": "https://lolly.tools",
+  "homepage": "https://lolly.tools/info/",
   "repository": "https://github.com/lolly-tools/lolly",
   "license": "MPL-2.0",
   "documentationUrl": "https://lolly.tools/info/build/mcp.html",

@@ -1,0 +1,164 @@
+[
+  {
+    "label": "Sanctuary newsletter",
+    "values": {
+      "kind": "newsletter",
+      "style": "sanctuary",
+      "heading": "Autumn notes for {{first_name}}",
+      "preheader": "Quiet progress from the studio and two upcoming sessions.",
+      "body": "Hello {{first_name}},\n\nWe spent the past month slowing down our layout system and testing calmer reading rhythms across every screen size.",
+      "stories": {
+        "columns": [
+          "Title",
+          "Summary",
+          "Link",
+          "Picture",
+          "Alt text"
+        ],
+        "rows": [
+          [
+            "Inside our reading rhythm",
+            "How generous margins and restrained type help long-form updates breathe.",
+            "https://example.com/stories/rhythm",
+            "",
+            ""
+          ],
+          [
+            "Winter studio workshops",
+            "Small-group sessions covering email typography and print hand-offs.",
+            "https://example.com/stories/workshops",
+            "",
+            ""
+          ]
+        ]
+      },
+      "ctaLabel": "Read the full issue",
+      "ctaUrl": "https://example.com/newsletter/autumn",
+      "legal": "Sent to subscribers of Studio Journal.",
+      "organisation": "Northside Studio",
+      "address": "14 Harbour Lane, Bristol BS1 4AB",
+      "unsubscribe": "{{unsubscribe_url}}",
+      "mergeFields": "first_name=Sam, unsubscribe_url=https://example.com/unsubscribe",
+      "headerMode": "none"
+    }
+  },
+  {
+    "label": "Editorial announcement",
+    "values": {
+      "kind": "announcement",
+      "style": "editorial",
+      "heading": "Issue 12 is now open for reading",
+      "preheader": "Essays on craft, print systems and accessible publishing.",
+      "body": "# Issue 12: Print and screen\n\nThis edition brings together **six essays** from designers building durable templates for real teams.\n\n1. Grid discipline on small screens\n2. Colourways without manual overrides\n3. Archival exports that age well",
+      "ctaLabel": "Browse Issue 12",
+      "ctaUrl": "https://example.com/issue-12",
+      "legal": "Published quarterly by Northside Press.",
+      "organisation": "Northside Press",
+      "address": "14 Harbour Lane, Bristol BS1 4AB",
+      "unsubscribe": "{{unsubscribe_url}}",
+      "mergeFields": "first_name=Sam, unsubscribe_url=https://example.com/unsubscribe",
+      "headerMode": "none"
+    }
+  },
+  {
+    "label": "Bold seasonal offer",
+    "values": {
+      "kind": "offer",
+      "style": "bold",
+      "heading": "Weekend studio sale for {{first_name}}",
+      "preheader": "Three curated bundles available through Sunday.",
+      "body": "Hi {{first_name}}, pick any studio essential below while stock lasts.",
+      "tiles": {
+        "columns": [
+          "Brand",
+          "Name",
+          "Price",
+          "Unit price",
+          "Dates",
+          "Link",
+          "Picture",
+          "Alt text"
+        ],
+        "rows": [
+          [
+            "Northside",
+            "Field Notebook Set",
+            "$22.00",
+            "$7.33 each",
+            "Ends Sunday",
+            "https://example.com/offers/notebooks",
+            "",
+            ""
+          ],
+          [
+            "Northside",
+            "Brass Pen Rest",
+            "$18.00",
+            "$18.00 each",
+            "Ends Sunday",
+            "https://example.com/offers/pen-rest",
+            "",
+            ""
+          ],
+          [
+            "Northside",
+            "Canvas Folio Sleeve",
+            "$36.00",
+            "$36.00 each",
+            "Ends Sunday",
+            "https://example.com/offers/folio",
+            "",
+            ""
+          ],
+          [
+            "Northside",
+            "Desktop Colour Deck",
+            "$28.00",
+            "$28.00 each",
+            "Ends Sunday",
+            "https://example.com/offers/deck",
+            "",
+            ""
+          ]
+        ]
+      },
+      "tileColumns": "2",
+      "tileRowCap": 6,
+      "ctaLabel": "Shop all offers",
+      "ctaUrl": "https://example.com/offers",
+      "legal": "Prices exclude shipping. Valid through Sunday at midnight.",
+      "organisation": "Northside Goods",
+      "address": "14 Harbour Lane, Bristol BS1 4AB",
+      "unsubscribe": "{{unsubscribe_url}}",
+      "mergeFields": "first_name=Sam, unsubscribe_url=https://example.com/unsubscribe",
+      "headerMode": "none"
+    }
+  },
+  {
+    "label": "Swiss update mock-up",
+    "values": {
+      "kind": "mockup",
+      "style": "swiss",
+      "from": "Elena Novak <elena@example.com>",
+      "to": "Product Ops <ops@example.org>",
+      "heading": "Release 4.2 schedule and checklist",
+      "sentAt": "Tue, 10:30",
+      "status": "sent",
+      "attachments": "release-4.2-plan.pdf, qa-matrix.xlsx",
+      "body": "Team,\n\nRelease 4.2 is locked for Thursday morning. Key milestones:\n\n1. Code freeze Wednesday at 16:00\n2. Accessibility audit sign-off by 18:00\n3. Customer notes published Thursday at 09:00\n\nFlag any blockers before noon.\n\nElena"
+    }
+  },
+  {
+    "label": "Minimal note mock-up",
+    "values": {
+      "kind": "mockup",
+      "style": "minimal",
+      "from": "Daniel Okafor <daniel@example.com>",
+      "to": "Maya Patel <maya@example.org>",
+      "heading": "Following up after Thursday",
+      "sentAt": "Draft",
+      "status": "draft",
+      "body": "Hi Maya,\n\nThank you for walking us through the renewal timeline on Thursday. I pulled together the simpler scope we discussed so your team can review each item without clutter.\n\nLet me know if Tuesday afternoon works for a brief check-in.\n\nBest,\nDaniel"
+    }
+  }
+]
