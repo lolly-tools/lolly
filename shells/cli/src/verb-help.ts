@@ -532,6 +532,42 @@ Exit codes:
   3  audio rendering unavailable (requires browser tier)
 `;
 
+export const REBRAND_HELP = `lolly rebrand: plan, compile and inspect brand-renovation passes over decks and PDFs.
+
+Usage:
+  lolly rebrand <plan|compile|inspect|presets> [file|dir] [options]
+
+Input:
+  A PowerPoint deck (.pptx), PDF, saved plan JSON or folder of files.
+
+Options:
+  --plan-out=<path>     Write the renovation plan JSON to this path
+  --plan=<path>         Read an existing renovation plan JSON
+  --preset=<name|path>  Use a named or file-based renovation preset
+  --out-dir=<dir>       Output directory for compiled files
+  --export=<format>     Export format for compiled output
+  --slide=<range>       Select specific slides
+  --page=<range>        Select specific pages
+  --limit=<n>           Stop after processing N items
+  --source=<path>       Source reference file
+  --jobs=<n>            Concurrent workers for folder runs
+  --accept-suggestions  Accept suggested replacements (=all for all)
+  --auto-match          Automatically match assets/styles
+  --dry-run             Preview planned changes without writing files
+  --keep-going          Continue after an individual file fails
+  --offline             Disable network fetches
+  --force               Overwrite existing outputs
+  --resume              Reuse completed outputs from a prior run
+  --recursive           Scan input folders recursively
+  --ocr                 Read scanned slides with the local OCR model
+  --json                Emit structured JSON output
+
+Exit codes:
+  0  operation succeeded
+  1  renovation or read failed
+  2  usage error or unsupported option
+`;
+
 export const SPEAK_HELP = `lolly speak: synthesize speech locally on device.
 
 Usage:
@@ -574,6 +610,7 @@ export function verbHelp(args: readonly string[]): string | null {
   if (verb === 'unpack') return UNPACK_HELP;
   if (verb === 'validate') return VALIDATE_HELP;
   if (verb === 'music') return MUSIC_HELP;
+  if (verb === 'rebrand') return REBRAND_HELP;
   if (verb === 'speak') return SPEAK_HELP;
   if (verb === 'run' && /\.lolly$/i.test(positionals[1] ?? '')) return SESSION_RUN_HELP;
   return null;
