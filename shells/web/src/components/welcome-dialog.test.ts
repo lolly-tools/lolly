@@ -124,10 +124,13 @@ test('a route change is teardown, not a dismissal - it persists neither flag', a
 test('taking a door persists the dismissal - the fork never re-asks after a detour (audit 167 F-A5)', async () => {
   // The brand door: choosing it IS an answer. Backing out of the brand room
   // must not re-raise the welcome; its own empty state is the re-invitation.
+  // The door navigates, and its hashchange arrives later: wait for that event, or it would close the next test's dialog.
+  const moved = new Promise(resolve => window.addEventListener('hashchange', resolve, { once: true }));
   const settled = open();
   const shell = dialog();
   shell.querySelector<HTMLButtonElement>('.welcome-card--brand')?.click();
   const result = await settled;
+  await moved;
   assert.equal(result, 'brand');
   assert.equal(localStorage.getItem('lolly-welcome-dismissed'), '1', 'the brand door settles the welcome');
   // The door-taker never read page 2, so the privacy notice keeps its one-line
