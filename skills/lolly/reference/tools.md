@@ -75,7 +75,7 @@ document rather than a handful of fields: **chart** (`chart.md`), **design**
 | `signature` | Signature | everyone | svg, penpot, png, webp, avif, pdf | - | - | Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, with nib styles and optio… |
 | `snippet` | Snippet | everyone | png, svg, penpot, jpg, webp, pdf, mp4, webm, gif, webp-anim, html | textTools | - | Present text in a desktop window, as a still image or a directed interaction with typing, selections, autocomplete an… |
 | `stationery` | Stationery | everyone | pdf, pdf-cmyk, svg, penpot, png, jpg, webp, tiff, cmyk-tiff | - | - | Business cards, letterhead and compliments slips from the design system, each piece sized to its real print trim, rea… |
-| `street-map` | Street Map | designer | svg, penpot, emf, dxf, pdf, pdf-cmyk, png, jpg, webp, avif, tiff, eps | - | - | Clean vector street-block maps of any city. |
+| `street-map` | Street Map | designer | svg, penpot, emf, dxf, pdf, pdf-cmyk, png, jpg, webp, avif, tiff, eps | - | - | Clean vector maps of any city, from a few streets to a whole region. |
 | `synth` | Synth | designer | png, jpg, webp, webm, mp4, gif, apng, avif, tiff, webp-anim | - | - | A visual instrument you play. |
 | `timezone` | Timezone | event | svg, png, pdf, webp, jpeg, webm, mp4, gif, apng, webp-anim, json, csv, md, ics | - | - | Turn places and timezones into artwork. |
 | `wayfinding-signage` | Signage | everyone | pdf, pdf-cmyk, svg, penpot, dxf, png, jpg, webp, avif, tiff, cmyk-tiff, emf, mp4, webm | - | - | Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. |

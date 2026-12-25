@@ -2,222 +2,11 @@
   {
     "id": "city",
     "label": "City",
-    "type": "select",
-    "default": "nuremberg",
-    "options": [
-      {
-        "value": "amsterdam",
-        "label": "Amsterdam"
-      },
-      {
-        "value": "athens",
-        "label": "Athens"
-      },
-      {
-        "value": "bangkok",
-        "label": "Bangkok"
-      },
-      {
-        "value": "barcelona",
-        "label": "Barcelona"
-      },
-      {
-        "value": "beijing",
-        "label": "Beijing"
-      },
-      {
-        "value": "berlin",
-        "label": "Berlin"
-      },
-      {
-        "value": "brisbane",
-        "label": "Brisbane"
-      },
-      {
-        "value": "brussels",
-        "label": "Brussels"
-      },
-      {
-        "value": "budapest",
-        "label": "Budapest"
-      },
-      {
-        "value": "buenosaires",
-        "label": "Buenos Aires"
-      },
-      {
-        "value": "cairo",
-        "label": "Cairo"
-      },
-      {
-        "value": "capetown",
-        "label": "Cape Town"
-      },
-      {
-        "value": "chicago",
-        "label": "Chicago"
-      },
-      {
-        "value": "copenhagen",
-        "label": "Copenhagen"
-      },
-      {
-        "value": "delhi",
-        "label": "Delhi"
-      },
-      {
-        "value": "dubai",
-        "label": "Dubai"
-      },
-      {
-        "value": "dublin",
-        "label": "Dublin"
-      },
-      {
-        "value": "edinburgh",
-        "label": "Edinburgh"
-      },
-      {
-        "value": "helsinki",
-        "label": "Helsinki"
-      },
-      {
-        "value": "hongkong",
-        "label": "Hong Kong"
-      },
-      {
-        "value": "istanbul",
-        "label": "Istanbul"
-      },
-      {
-        "value": "kualalumpur",
-        "label": "Kuala Lumpur"
-      },
-      {
-        "value": "lisbon",
-        "label": "Lisbon"
-      },
-      {
-        "value": "london",
-        "label": "London"
-      },
-      {
-        "value": "losangeles",
-        "label": "Los Angeles"
-      },
-      {
-        "value": "madrid",
-        "label": "Madrid"
-      },
-      {
-        "value": "mexicocity",
-        "label": "Mexico City"
-      },
-      {
-        "value": "moscow",
-        "label": "Moscow"
-      },
-      {
-        "value": "mumbai",
-        "label": "Mumbai"
-      },
-      {
-        "value": "munich",
-        "label": "Munich"
-      },
-      {
-        "value": "newyork",
-        "label": "New York"
-      },
-      {
-        "value": "noosa",
-        "label": "Noosa"
-      },
-      {
-        "value": "nuremberg",
-        "label": "Nuremberg"
-      },
-      {
-        "value": "oslo",
-        "label": "Oslo"
-      },
-      {
-        "value": "paris",
-        "label": "Paris"
-      },
-      {
-        "value": "prague",
-        "label": "Prague"
-      },
-      {
-        "value": "provo",
-        "label": "Provo"
-      },
-      {
-        "value": "riodejaneiro",
-        "label": "Rio de Janeiro"
-      },
-      {
-        "value": "rome",
-        "label": "Rome"
-      },
-      {
-        "value": "sanfrancisco",
-        "label": "San Francisco"
-      },
-      {
-        "value": "saopaulo",
-        "label": "São Paulo"
-      },
-      {
-        "value": "seoul",
-        "label": "Seoul"
-      },
-      {
-        "value": "shanghai",
-        "label": "Shanghai"
-      },
-      {
-        "value": "singapore",
-        "label": "Singapore"
-      },
-      {
-        "value": "stockholm",
-        "label": "Stockholm"
-      },
-      {
-        "value": "sydney",
-        "label": "Sydney"
-      },
-      {
-        "value": "tokyo",
-        "label": "Tokyo"
-      },
-      {
-        "value": "toronto",
-        "label": "Toronto"
-      },
-      {
-        "value": "vancouver",
-        "label": "Vancouver"
-      },
-      {
-        "value": "vienna",
-        "label": "Vienna"
-      },
-      {
-        "value": "warsaw",
-        "label": "Warsaw"
-      },
-      {
-        "value": "washington",
-        "label": "Washington, DC"
-      },
-      {
-        "value": "zurich",
-        "label": "Zurich"
-      }
-    ]
+    "type": "text",
+    "default": "Nuremberg",
+    "placeholder": "Any city, or 48.8584, 2.2945",
+    "help": "Type a city name in any language. Add the region or country if several share a name, or paste a latitude and longitude for anywhere else.",
+    "notice": "Twelve cities work offline. Others download from openfreemap.org the first time you view them, then stay on this device. That service sees the map area and your IP address."
   },
   {
     "id": "theme",
@@ -408,6 +197,61 @@
     "help": "Leave empty to use the theme's default."
   },
   {
+    "id": "showBuildings",
+    "section": "Buildings, parks & railways",
+    "label": "Show buildings",
+    "type": "boolean",
+    "default": false,
+    "help": "Buildings, parks and railways download for every city, including the twelve that work offline."
+  },
+  {
+    "id": "buildingColor",
+    "section": "Buildings, parks & railways",
+    "label": "Building colour",
+    "type": "color",
+    "default": "",
+    "help": "Leave empty to use the theme's default.",
+    "showIf": {
+      "showBuildings": true
+    }
+  },
+  {
+    "id": "showParks",
+    "section": "Buildings, parks & railways",
+    "label": "Show parks and woods",
+    "type": "boolean",
+    "default": false
+  },
+  {
+    "id": "parkColor",
+    "section": "Buildings, parks & railways",
+    "label": "Park colour",
+    "type": "color",
+    "default": "",
+    "help": "Leave empty to use the theme's default.",
+    "showIf": {
+      "showParks": true
+    }
+  },
+  {
+    "id": "showRail",
+    "section": "Buildings, parks & railways",
+    "label": "Show railways",
+    "type": "boolean",
+    "default": false
+  },
+  {
+    "id": "railColor",
+    "section": "Buildings, parks & railways",
+    "label": "Railway colour",
+    "type": "color",
+    "default": "",
+    "help": "Leave empty to use the theme's default.",
+    "showIf": {
+      "showRail": true
+    }
+  },
+  {
     "id": "route",
     "section": "Route",
     "label": "Route (GPX)",
@@ -439,5 +283,12 @@
     "max": 16,
     "step": 0.1,
     "help": "Stroke thickness of the route line."
+  },
+  {
+    "id": "showCredit",
+    "label": "Show map credit",
+    "type": "boolean",
+    "default": true,
+    "help": "OpenStreetMap's licence asks for this credit wherever the map is shown. Turn it off only if you credit OpenStreetMap beside the map."
   }
 ]

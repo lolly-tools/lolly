@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-25T16:28:26.289Z",
+  "generatedAt": "2026-12-25T18:52:31.513Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -702,8 +702,8 @@
     {
       "id": "street-map",
       "name": "Street Map",
-      "description": "Clean vector street-block maps of any city. Works offline.",
-      "version": "0.6.0",
+      "description": "Clean vector maps of any city, from a few streets to a whole region. Viewed areas stay saved for offline use.",
+      "version": "0.7.0",
       "status": "official",
       "category": "designer",
       "tags": [
@@ -740,7 +740,7 @@
         {
           "label": "Paris in ink",
           "values": {
-            "city": "paris",
+            "city": "Paris",
             "roadColor": "#1a1a2e",
             "waterColor": "#93c5fd",
             "background": "#faf7f2"
@@ -749,7 +749,7 @@
         {
           "label": "Tokyo neon",
           "values": {
-            "city": "tokyo",
+            "city": "Tokyo",
             "theme": "dark",
             "roadColor": "#22d3ee",
             "waterColor": "#0e7490",
@@ -759,7 +759,7 @@
         {
           "label": "Amsterdam canals",
           "values": {
-            "city": "amsterdam",
+            "city": "Amsterdam",
             "roadColor": "#94a3b8",
             "waterColor": "#0ea5e9",
             "waterWeight": 10,
@@ -769,7 +769,7 @@
         {
           "label": "Brand-primary Berlin",
           "values": {
-            "city": "berlin",
+            "city": "Berlin",
             "roadColor": "{color.semantic.primary}",
             "waterColor": "{color.semantic.secondary}",
             "background": "{color.semantic.surface}"
@@ -778,7 +778,7 @@
         {
           "label": "Nuremberg morning run",
           "values": {
-            "city": "nuremberg",
+            "city": "Nuremberg",
             "theme": "light",
             "roadColor": "#cfc7ba",
             "waterColor": "#bcd6e8",
@@ -789,9 +789,9 @@
           }
         },
         {
-          "label": "Sanctuary Zurich print",
+          "label": "Sanctuary London print",
           "values": {
-            "city": "zurich",
+            "city": "London",
             "theme": "sanctuary",
             "frame": "matted",
             "roadColor": "",
@@ -802,9 +802,9 @@
           }
         },
         {
-          "label": "Blueprint Copenhagen",
+          "label": "Blueprint Singapore",
           "values": {
-            "city": "copenhagen",
+            "city": "Singapore",
             "theme": "blueprint",
             "frame": "poster",
             "roadColor": "",
@@ -816,9 +816,9 @@
           }
         },
         {
-          "label": "Nordic Oslo medallion",
+          "label": "Nordic Berlin medallion",
           "values": {
-            "city": "oslo",
+            "city": "Berlin",
             "theme": "nordic",
             "frame": "medallion",
             "roadColor": "",
@@ -853,107 +853,107 @@
       "i18n": {
         "ar": {
           "name": "خريطة الشوارع",
-          "description": "خرائط شوارع متجهة نظيفة لأي مدينة. تعمل دون اتصال."
+          "description": "خرائط متجهية واضحة لأي مدينة، من بضعة شوارع إلى منطقة كاملة. تبقى المناطق التي تعرضها محفوظة للاستخدام دون اتصال."
         },
         "bg": {
           "name": "Улична карта",
-          "description": "Чисти векторни карти на уличните блокове на всеки град. Работи офлайн."
+          "description": "Ясни векторни карти на всеки град, от няколко улици до цял регион. Разгледаните райони остават запазени за работа офлайн."
         },
         "bn": {
           "name": "স্ট্রিট ম্যাপ",
-          "description": "যেকোনো শহরের পরিচ্ছন্ন ভেক্টর স্ট্রিট-ব্লক মানচিত্র। অফলাইনে কাজ করে।"
+          "description": "যেকোনো শহরের পরিষ্কার ভেক্টর মানচিত্র, কয়েকটি রাস্তা থেকে পুরো অঞ্চল পর্যন্ত। দেখা এলাকাগুলো অফলাইনে ব্যবহারের জন্য সংরক্ষিত থাকে।"
         },
         "cs": {
           "name": "Mapa ulic",
-          "description": "Čisté vektorové mapy ulic libovolného města. Funguje offline."
+          "description": "Přehledné vektorové mapy libovolného města, od několika ulic po celý region. Zobrazené oblasti zůstávají uložené pro použití offline."
         },
         "de": {
           "name": "Straßenkarte",
-          "description": "Übersichtliche Vektor-Straßenkarten jeder Stadt. Funktioniert offline."
+          "description": "Klare Vektorkarten jeder Stadt, von wenigen Straßen bis zur ganzen Region. Angesehene Gebiete bleiben für die Offline-Nutzung gespeichert."
         },
         "es": {
           "name": "Mapa de calles",
-          "description": "Mapas vectoriales limpios de las calles de cualquier ciudad. Funciona sin conexión."
+          "description": "Mapas vectoriales limpios de cualquier ciudad, desde unas pocas calles hasta toda una región. Las zonas que ves quedan guardadas para usarlas sin conexión."
         },
         "fr": {
           "name": "Carte des rues",
-          "description": "Des cartes vectorielles épurées des rues de n'importe quelle ville. Fonctionne hors ligne."
+          "description": "Des cartes vectorielles nettes de n’importe quelle ville, de quelques rues à toute une région. Les zones consultées restent enregistrées pour un usage hors ligne."
         },
         "hi": {
           "name": "स्ट्रीट मैप",
-          "description": "किसी भी शहर के साफ़ वेक्टर स्ट्रीट-ब्लॉक मैप। ऑफ़लाइन काम करता है।"
+          "description": "किसी भी शहर के साफ़ वेक्टर नक्शे, कुछ गलियों से लेकर पूरे इलाके तक। देखे गए इलाके ऑफ़लाइन इस्तेमाल के लिए सहेजे रहते हैं।"
         },
         "id": {
           "name": "Peta Jalan",
-          "description": "Peta blok jalan vektor yang bersih untuk kota mana pun. Berfungsi secara offline."
+          "description": "Peta vektor yang rapi untuk kota mana pun, dari beberapa jalan hingga satu wilayah penuh. Area yang dilihat tetap tersimpan untuk digunakan secara offline."
         },
         "it": {
           "name": "Mappa stradale",
-          "description": "Mappe vettoriali essenziali delle strade di qualsiasi città. Funziona offline."
+          "description": "Mappe vettoriali pulite di qualsiasi città, da poche strade a un’intera regione. Le zone visualizzate restano salvate per l’uso offline."
         },
         "ja": {
           "name": "ストリートマップ",
-          "description": "任意の都市のすっきりとしたベクター街区マップを作成します。オフラインでも動作します。"
+          "description": "数本の通りから地域全体まで、どの都市もすっきりしたベクター地図にします。表示した範囲は保存され、オフラインでも使えます。"
         },
         "ko": {
           "name": "스트리트 맵",
-          "description": "어떤 도시든 깔끔한 벡터 스트리트 맵으로 표현해요. 오프라인에서도 작동해요."
+          "description": "거리 몇 개부터 지역 전체까지, 어느 도시든 깔끔한 벡터 지도로 만듭니다. 본 지역은 저장되어 오프라인에서도 쓸 수 있습니다."
         },
         "ms": {
           "name": "Peta Jalan",
-          "description": "Peta blok jalan vektor yang kemas untuk sebarang bandar. Berfungsi luar talian."
+          "description": "Peta vektor yang kemas untuk mana-mana bandar, daripada beberapa jalan hingga seluruh wilayah. Kawasan yang dilihat kekal disimpan untuk kegunaan luar talian."
         },
         "nl": {
           "name": "Stratenplan",
-          "description": "Strakke vector-stratenplannen van elke stad. Werkt offline."
+          "description": "Heldere vectorkaarten van elke stad, van een paar straten tot een hele regio. Bekeken gebieden blijven bewaard voor offline gebruik."
         },
         "no": {
           "name": "Gatekart",
-          "description": "Rene vektor-gatekart for enhver by. Fungerer offline."
+          "description": "Rene vektorkart over alle byer, fra noen få gater til en hel region. Områder du har sett på, blir lagret for bruk uten nett."
         },
         "pl": {
           "name": "Mapa ulic",
-          "description": "Czyste, wektorowe mapy siatki ulic dla każdego miasta. Działa offline."
+          "description": "Przejrzyste mapy wektorowe dowolnego miasta, od kilku ulic po cały region. Oglądane obszary pozostają zapisane do użytku offline."
         },
         "pt": {
           "name": "Mapa de Ruas",
-          "description": "Mapas vetoriais limpos de quarteirões de qualquer cidade. Funciona offline."
+          "description": "Mapas vetoriais limpos de qualquer cidade, de algumas ruas a uma região inteira. As áreas visualizadas ficam salvas para uso offline."
         },
         "ro": {
           "name": "Hartă stradală",
-          "description": "Hărți vectoriale clare, cu blocuri stradale, pentru orice oraș. Funcționează offline."
+          "description": "Hărți vectoriale clare ale oricărui oraș, de la câteva străzi la o regiune întreagă. Zonele vizualizate rămân salvate pentru utilizare offline."
         },
         "sv": {
           "name": "Gatukarta",
-          "description": "Rena vektorkartor över gatukvarter i valfri stad. Fungerar offline."
+          "description": "Rena vektorkartor över vilken stad som helst, från några gator till en hel region. Områden du har tittat på sparas för användning offline."
         },
         "tl": {
           "name": "Mapa ng Kalye",
-          "description": "Malinis na vector na mapa ng mga kalye ng kahit anong lungsod. Gumagana kahit offline."
+          "description": "Malilinis na vector na mapa ng anumang lungsod, mula sa ilang kalye hanggang sa buong rehiyon. Nananatiling naka-save ang mga lugar na tiningnan para magamit offline."
         },
         "tr": {
           "name": "Sokak Haritası",
-          "description": "Herhangi bir şehrin temiz vektörel sokak bloğu haritaları. Çevrimdışı çalışır."
+          "description": "Birkaç sokaktan bütün bir bölgeye kadar her şehrin sade vektör haritaları. Görüntülenen alanlar çevrimdışı kullanım için kayıtlı kalır."
         },
         "uk": {
           "name": "Карта вулиць",
-          "description": "Чисті векторні карти вуличних квартàлів будь-якого міста. Працює офлайн."
+          "description": "Чіткі векторні карти будь-якого міста, від кількох вулиць до цілого регіону. Переглянуті ділянки залишаються збереженими для роботи офлайн."
         },
         "ur": {
           "name": "اسٹریٹ میپ",
-          "description": "کسی بھی شہر کے صاف ستھرے ویکٹر اسٹریٹ بلاک نقشے۔ آف لائن کام کرتا ہے۔"
+          "description": "کسی بھی شہر کے صاف ویکٹر نقشے، چند گلیوں سے لے کر پورے علاقے تک۔ دیکھے گئے علاقے آف لائن استعمال کے لیے محفوظ رہتے ہیں۔"
         },
         "vi": {
           "name": "Bản Đồ Đường Phố",
-          "description": "Bản đồ vector các ô phố gọn gàng của bất kỳ thành phố nào. Hoạt động ngoại tuyến."
+          "description": "Bản đồ vector rõ ràng của mọi thành phố, từ vài con phố đến cả một vùng. Những khu vực đã xem được lưu lại để dùng ngoại tuyến."
         },
         "zh-hant": {
           "name": "街道地圖",
-          "description": "任何城市的簡潔向量街廓地圖，離線也能使用。"
+          "description": "任何城市的簡潔向量地圖，從幾條街道到整個地區。看過的區域會保留在裝置上，可離線使用。"
         },
         "zh": {
           "name": "街道地图",
-          "description": "生成任意城市的简洁矢量街区地图，支持离线使用。"
+          "description": "任何城市的简洁矢量地图，从几条街道到整个地区。看过的区域会保存在设备上，可离线使用。"
         }
       }
     },

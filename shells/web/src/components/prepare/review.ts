@@ -6,6 +6,7 @@
  * listens for change/input on the panel and re-prepares the copies as choices move.
  */
 import type { PreparationInspection, PreparationChoice } from '@lolly-tools/core/host-v1';
+import { helpTip, wireHelpTips } from '../help-tip.ts';
 import { icon } from '../../lib/icons.ts';
 import { escape as htmlEscape } from '../../utils.ts';
 import { t } from '../../i18n.ts';
@@ -27,11 +28,13 @@ export function renderPreparationReview(root: HTMLElement, inspection: Preparati
   const privateLocations = new Map(inspection.findings.filter(f => f.action === 'remove-property').map(f => [f.id, `${f.label} · ${f.location}`]));
   // A fresh element per render, so the handlers below never stack across inspections.
   const box = document.createElement('div'); box.className = 'prep-review';
-  box.innerHTML = `<header class="prep-sec-head">
-      <h3 class="prep-sec-title">${t('Suggestions')} <span class="chip chip--count">${groups.length}</span></h3>
+  const tip = groups.length ? helpTip(t('Patterns can miss private information or flag ordinary text. Selected suggestions apply to the copies as you change them.')) : null;
+  box.innerHTML = `<header class="prep-sec-head help-tip-host">
+      <h3 class="prep-sec-title">${t('Suggestions')} <span class="chip chip--count">${groups.length}</span>${tip ? ` ${tip.button}` : ''}</h3>
       ${groups.length ? `<div class="prep-sec-tools"><button type="button" class="btn btn--sm btn--ghost" data-select-all>${t('Select all')}</button><button type="button" class="btn btn--sm btn--ghost" data-unchanged data-keep-all>${t('Keep everything')}</button></div>` : ''}
+      ${tip ? tip.pop : ''}
     </header>
-    ${groups.length ? `<p class="prep-hint">${t('Patterns can miss private information or flag ordinary text. Selected suggestions are applied to the copies as you change them.')}</p>` : ''}
+    ${groups.length > 6 ? `<input type="search" class="field-input field-input--sm prep-filter" data-group-filter placeholder="${htmlEscape(t('Filter suggestions…'))}" aria-label="${htmlEscape(t('Filter suggestions'))}">` : ''}
     ${cats.length > 1 ? `<div class="prep-cats" role="group" aria-label="${t('Categories')}">${cats.map(c => `<button type="button" class="chip prep-cat" data-category="${htmlEscape(c)}" aria-pressed="true">${categoryIcon(c)}${htmlEscape(categoryLabel(c))} <b>${countFor(c)}</b></button>`).join('')}</div>` : ''}
     <div class="prep-groups" data-groups>${groups.map(g => {
       const findings = inspection.findings.filter(f => f.groupId === g.id);
@@ -47,6 +50,15 @@ export function renderPreparationReview(root: HTMLElement, inspection: Preparati
       </div>`;
     }).join('') || `<p class="prep-hint">${t('No pattern suggestions. Read the content yourself before sharing it.')}</p>`}</div>`;
   root.replaceChildren(box);
+  if (tip) wireHelpTips(box);
+  box.querySelector<HTMLInputElement>('[data-group-filter]')?.addEventListener('input', event => {
+    const q = (event.currentTarget as HTMLInputElement).value.trim().toLowerCase();
+    box.querySelectorAll<HTMLElement>('[data-group]').forEach(el => {
+      if (!q) { el.hidden = false; return; }
+      const text = `${el.dataset.groupCategory ?? ''} ${el.textContent ?? ''}`.toLowerCase();
+      el.hidden = !text.includes(q);
+    });
+  });
 
   const groupBoxes = (): HTMLInputElement[] => [...box.querySelectorAll<HTMLInputElement>('[data-selected]:not(:disabled)')];
   const syncCategories = (): void => {

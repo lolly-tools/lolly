@@ -155,6 +155,9 @@
     "min": 0,
     "max": 360,
     "step": 5,
+    "showIf": {
+      "recolor": "hue"
+    },
     "help": "Degrees to rotate every colour by when Recolour is 'Hue shift'."
   },
   {
@@ -163,6 +166,9 @@
     "label": "Tint colour",
     "type": "color",
     "default": "{color.semantic.primary}",
+    "showIf": {
+      "recolor": "tint"
+    },
     "help": "The colour the page is washed in when Recolour is 'Tint'."
   },
   {

@@ -1,19 +1,18 @@
 /**
  * Street Map hooks.
  *
- * The interactive map itself lives in the template <script> (it needs the DOM
- * and d3, which the sandboxed hook context doesn't have). The hook's job is to
- * normalise input values, derive contrast-checked brand-safe palette overrides
- * for token-aware themes (blueprint, poster), parse GPX routes with pure string
- * work, and expose `_`-prefixed extras so the template script can read values
- * without HTML comment markers from annotateTemplate.
+ * lib/map.js finds the city, loads its map and draws it, because that needs the DOM and
+ * a download. This hook reads the settings and the GPX route, and hands them over as one
+ * encoded value (`_cfg`): a city is free text, so it must never land in a script as code.
  *
  * The GPX route is parsed HERE, with string + regex work only: no DOMParser, so
  * the CLI (jsdom-free hook context) reads the same file the browser does. What
- * the hook hands over is plain "lon,lat" lists - it never projects anything.
- * Projection stays in the template script, which draws the route with the SAME
- * d3 geoPath/projection objects that draw the roads, so a route can never sit
- * off the streets it was recorded on.
+ * the hook hands over is plain [lon, lat] lists - it never projects anything.
+ * lib/map.js puts the route through the same projection as the roads, so a route
+ * can never sit off the streets it was recorded on.
+ *
+ * The blueprint and poster themes take their colours from the active brand, checked for
+ * contrast here because this is where the brand tokens can be read.
  */
 
 var THEMES = [
@@ -44,10 +43,6 @@ var LON_RE = /\blon\s*=\s*["']?([^"'\s>/]+)/i;
 
 function round6(n) {
   return Math.round(n * 1e6) / 1e6;
-}
-
-function isTrue(v) {
-  return v === true || v === 'true';
 }
 
 /* ── Small deterministic hex colour utilities for token-derived themes ──────── */
@@ -179,6 +174,9 @@ async function deriveBrandPalette(theme) {
       band: mixHex(bg, '#000000', 0.32),
       bandInk: '#f4f8fc',
       grid: mixHex(bg, road, 0.14),
+      building: mixHex(bg, road, 0.16),
+      green: mixHex(mixHex(bg, '#2f8f5b', 0.3), s, 0.08),
+      rail: mixHex(bg, road, 0.5),
     };
   }
 
@@ -205,6 +203,9 @@ async function deriveBrandPalette(theme) {
     band: posterBand,
     bandInk: posterBandInk,
     grid: '',
+    building: mixHex(posterBg, posterRoad, 0.13),
+    green: mixHex(posterBg, '#6f9a4e', 0.3),
+    rail: mixHex(posterBg, ink, 0.45),
   };
 }
 
@@ -315,89 +316,76 @@ function gpxFor(text) {
   return _lastParse;
 }
 
-async function compute(inputs) {
-  var rawTheme        = typeof inputs.theme === 'string' ? inputs.theme.trim() : '';
-  var theme           = THEMES.indexOf(rawTheme) >= 0 ? rawTheme : 'light';
-  var rawFrame        = typeof inputs.frame === 'string' ? inputs.frame.trim() : '';
-  var frame           = FRAMES.indexOf(rawFrame) >= 0 ? rawFrame : 'bleed';
-  var city            = (inputs.city || 'nuremberg').trim();
-  var minorRoadWeight = Math.max(0.1, Number(inputs.minorRoadWeight) || 1);
-  var majorRoadWeight = Math.max(0.1, Number(inputs.majorRoadWeight) || 1);
-  var waterWeight     = Math.max(0.1, Number(inputs.waterWeight) || 1);
-  var showWater       = inputs.showWater !== false && inputs.showWater !== 'false';
-  var roadColor       = (inputs.roadColor || '').trim();
-  var waterColor      = (inputs.waterColor || '').trim();
-  var background      = (inputs.background || '').trim();
-  var view            = (inputs.view || '').trim();
-  var routeColor      = (inputs.routeColor || '').trim();
-  var routeWidth      = Math.max(0.2, Number(inputs.routeWidth) || 3);
-  var heading         = typeof inputs.heading === 'string' ? inputs.heading.trim() : '';
-  var subheading      = typeof inputs.subheading === 'string' ? inputs.subheading.trim() : '';
-  var showTitle       = isTrue(inputs.showTitle);
-  var showCoordinates = isTrue(inputs.showCoordinates);
-  var showScale       = isTrue(inputs.showScale);
-  var showCompass     = isTrue(inputs.showCompass);
+function text(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
 
-  var brandPal = await deriveBrandPalette(theme);
-  var route = gpxFor(typeof inputs.route === 'string' ? inputs.route : '');
-  var hasRoute = route.lines.length > 0 || route.dots.length > 0;
+/* Switches arrive as booleans from the sidebar and as text from a link. */
+function on(value, fallback) {
+  if (value === undefined || value === null || value === '') return fallback;
+  return value !== false && value !== 'false' && value !== '0';
+}
+
+function atLeast(min, value, fallback) {
+  return Math.max(min, Number(value) || fallback);
+}
+
+async function compute(inputs) {
+  const theme = THEMES.includes(text(inputs.theme)) ? text(inputs.theme) : 'light';
+  const frame = FRAMES.includes(text(inputs.frame)) ? text(inputs.frame) : 'bleed';
+  const view = text(inputs.view);
+  const route = gpxFor(typeof inputs.route === 'string' ? inputs.route : '');
+  const cfg = {
+    city: text(inputs.city),
+    theme,
+    frame,
+    brand: await deriveBrandPalette(theme),
+    view,
+    heading: text(inputs.heading),
+    subheading: text(inputs.subheading),
+    showTitle: on(inputs.showTitle, false),
+    showCoordinates: on(inputs.showCoordinates, false),
+    showScale: on(inputs.showScale, false),
+    showCompass: on(inputs.showCompass, false),
+    minorWeight: atLeast(0.1, inputs.minorRoadWeight, 1),
+    majorWeight: atLeast(0.1, inputs.majorRoadWeight, 1),
+    waterWeight: atLeast(0.1, inputs.waterWeight, 1),
+    showWater: on(inputs.showWater, true),
+    showBuildings: on(inputs.showBuildings, false),
+    showParks: on(inputs.showParks, false),
+    showRail: on(inputs.showRail, false),
+    showCredit: on(inputs.showCredit, true),
+    roadColor: text(inputs.roadColor),
+    waterColor: text(inputs.waterColor),
+    buildingColor: text(inputs.buildingColor),
+    parkColor: text(inputs.parkColor),
+    railColor: text(inputs.railColor),
+    background: text(inputs.background),
+    routeColor: text(inputs.routeColor),
+    routeWidth: atLeast(0.2, inputs.routeWidth, 3),
+    routeLines: route.lines,
+    routeDots: route.dots,
+    // Auto-fit only while the viewport is untouched: an explicit pan or zoom
+    // has written `view`, and the user's framing always wins from then on.
+    routeFit: (route.lines.length > 0 || route.dots.length > 0) && !view,
+  };
 
   return {
-    // Declared values - only used in attribute context in the markup (safe).
-    theme: theme,
-    frame: frame,
-    city: city,
-
+    theme,
+    frame,
     // Route report - plain extras, so the template can show them as text.
     routeWarning: routeWarning(route),
     routePoints: route.points,
     routeSegments: route.lines.length,
-
-    // Extras for the template <script> and safe HTML text nodes (not annotated).
-    _theme:           theme,
-    _frame:           frame,
-    _city:            city,
-    _minorRoadWeight: String(minorRoadWeight),
-    _majorRoadWeight: String(majorRoadWeight),
-    _waterWeight:     String(waterWeight),
-    _showWater:       showWater ? 'yes' : 'no',
-    _roadColor:       roadColor,
-    _waterColor:      waterColor,
-    _background:      background,
-    _view:            view,
-    _heading:         heading,
-    _subheading:      subheading,
-    _showTitle:       showTitle ? 'yes' : 'no',
-    _showCoordinates: showCoordinates ? 'yes' : 'no',
-    _showScale:       showScale ? 'yes' : 'no',
-    _showCompass:     showCompass ? 'yes' : 'no',
-    _routeSegs:       route.lines.map(encodePts).join('|'),
-    _routeDots:       encodePts(route.dots),
-    _routeColor:      routeColor,
-    _routeWidth:      String(routeWidth),
-    // Auto-fit only while the viewport is untouched: an explicit pan or zoom
-    // has written `view`, and the user's framing always wins from then on.
-    _routeFit:        hasRoute && !view ? 'yes' : 'no',
-    // Brand-derived overrides (empty strings when no token resolver is active).
-    _bBg:             brandPal ? brandPal.bg : '',
-    _bRoad:           brandPal ? brandPal.road : '',
-    _bWater:          brandPal ? brandPal.water : '',
-    _bWaterLine:      brandPal ? brandPal.waterLine : '',
-    _bRoute:          brandPal ? brandPal.route : '',
-    _bInk:            brandPal ? brandPal.ink : '',
-    _bMuted:          brandPal ? brandPal.muted : '',
-    _bRule:           brandPal ? brandPal.rule : '',
-    _bMat:            brandPal ? brandPal.mat : '',
-    _bBand:           brandPal ? brandPal.band : '',
-    _bBandInk:        brandPal ? brandPal.bandInk : '',
-    _bGrid:           brandPal ? brandPal.grid : '',
+    // encodeURIComponent keeps ' as it is, and the template quotes this value with one.
+    _cfg: encodeURIComponent(JSON.stringify(cfg)).replace(/'/g, '%27'),
   };
 }
 
 async function onInit({ model }) {
-  return compute(Object.fromEntries(model.map(function (i) { return [i.id, i.value]; })));
+  return compute(Object.fromEntries(model.map((i) => [i.id, i.value])));
 }
 
 async function onInput({ model }) {
-  return compute(Object.fromEntries(model.map(function (i) { return [i.id, i.value]; })));
+  return compute(Object.fromEntries(model.map((i) => [i.id, i.value])));
 }
