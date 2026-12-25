@@ -37,7 +37,7 @@ type RoleId = import('./roles.ts').RoleId;
 type Rec = Record<string, unknown>;
 
 /** A fresh derived document - never share one across mutating tests. */
-const derived = (): Rec => deriveBrandTokens({ primary: '#0c322c', name: 'Test' }) as Rec;
+const derived = (primary = '#0c322c'): Rec => deriveBrandTokens({ primary, name: 'Test' }) as Rec;
 
 /** A LAYERED import, in the shape `views/start.ts` installs verbatim: a
  *  Tokens-Studio / Penpot document whose sets are named by the designer, plus
@@ -274,7 +274,7 @@ function withSwatch(doc: Rec, name: string, value: string): string {
 const inkOn = (doc: Rec, mode: string): string => colorToHex(createTokenSet(doc, { theme: mode }).resolve('color.semantic.on-primary')) as string;
 
 test('assignRole primary: a derived on-primary that no longer reads is re-picked by the derive\'s rule, per mode', () => {
-  const doc = derived();
+  const doc = derived('#4f83cc');
   assert.equal(inkOn(doc, 'light'), '#000000', 'the derive put black on its mid-ramp primary');
   assert.equal(assignRole(doc, 'primary', withSwatch(doc, 'deep', '#102030')), true);
   for (const mode of ['light', 'dark']) {
@@ -297,7 +297,7 @@ test('assignRole primary: one mode at a time when the strip names one', () => {
 });
 
 test('assignRole primary: an on-primary that still reads stays exactly as it was', () => {
-  const doc = derived();
+  const doc = derived('#4f83cc');
   const before = JSON.stringify(semanticAt(doc, 'light')['on-primary']);
   assignRole(doc, 'primary', withSwatch(doc, 'pale', '#ffe08a'), 'light');
   assert.equal(JSON.stringify(semanticAt(doc, 'light')['on-primary']), before);

@@ -45,6 +45,7 @@
  */
 
 import { t, tRaw, tn } from '../i18n.ts';
+import { fileConnectWarning } from './connect-trust.ts';
 import { isTauriShell } from './instance-choice.ts';
 import { NAV_EVENTS } from '../utils.ts';
 import { navigateTo } from '../nav.ts';
@@ -1049,9 +1050,10 @@ function previewFacts(preview: LollySessionPreview | LollyBrandPreview): string 
     preview.versions ? (tn('1 published version', '{n} published versions', { n: preview.versions })) : null,
   ].filter(Boolean).join(' · ') || t('design-system material');
   if (preview.kind === 'instance') {
-    return tRaw('“{name}” is a {size} brand workspace: {content}, {tools} tools and {assets} catalogue assets. It is added as a design system and replaces any previously loaded brand-workspace tools and catalogue.{pace}', {
+    const summary = tRaw('“{name}” is a {size} brand workspace: {content}, {tools} tools and {assets} catalogue assets. It is added as a design system and replaces any previously loaded brand-workspace tools and catalogue.{pace}', {
       name: preview.label, size, content, tools: preview.tools, assets: preview.catalogAssets, pace,
     });
+    return preview.instance ? `${summary} ${fileConnectWarning(preview.instance)}` : summary;
   }
   return tRaw('“{name}” is a {size} design-system pack: {content}. It is added as a separate design system and your existing systems remain.{pace}', {
     name: preview.label, size, content, pace,

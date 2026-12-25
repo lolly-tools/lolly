@@ -24,6 +24,7 @@ import { startJob } from '../../lib/jobs.ts';
 import { extractC2paStore, verifyC2pa } from '@lolly/engine';
 import { STAMPABLE_FORMATS as STAMPABLE } from '../../lib/derived-asset.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
+import { noteAssetUsage } from '../../lib/usage-events.ts';
 import { EMPTY_HAYSTACK, downloadName } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
 import { assetComparisonMode, comparisonAssetRef } from '../../lib/compare-asset-sources.ts';
@@ -368,6 +369,7 @@ export async function downloadSelection(cat: CatCtx): Promise<void> {
   });
   try {
     const files: { name: string; blob: Blob }[] = [];
+    const zipped: AssetRef[] = [];
     const names = new Set<string>();
     let credentialed = 0;
     for (const { ref, appearance } of members) {
@@ -386,6 +388,7 @@ export async function downloadSelection(cat: CatCtx): Promise<void> {
         }
         names.add(name);
         files.push({ name, blob });
+        zipped.push(ref);
       } catch (err) {
         host.log?.('warn', 'Catalog bulk download: member skipped', { id: ref.id, error: String(err) });
       }
@@ -403,6 +406,7 @@ export async function downloadSelection(cat: CatCtx): Promise<void> {
     }
     if (job.cancelled) return;
     await saveBlob(zip, 'lolly-assets.zip');
+    for (const ref of zipped) noteAssetUsage('zip', ref);
     job.finish();
     announce(files.length === 1
       ? t('1 asset zipped · {c} with Content Credentials', { c: credentialed })

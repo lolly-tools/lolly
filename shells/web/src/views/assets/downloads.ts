@@ -25,6 +25,7 @@ import type { DerivedSignInputs } from '../../lib/derived-asset.ts';
 import type { AssetRef, IngredientCredential } from '@lolly-tools/core/host-v1';
 import type { PhotoTreatment } from '../../../../../engine/src/photo-treatment.ts';
 import type { IconTheme } from '../../../../../engine/src/icon-theme.ts';
+import { noteAssetUsage } from '../../lib/usage-events.ts';
 import { CAT_ICONS, ORIGINAL_THEME, ZOOM_IN_ICON, ZOOM_OUT_ICON, blobToDataUrl, cropSvg, downloadName, iconThemeById, isThemable, isVector, stripC2paManifest, svgAspect, svgTextToDataUrl, svgToPng, svgToRaster, svgViewBox } from './shared.ts';
 import type { AssetDownloadAppearance, CropDeliver, CropSource, CropTransform } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
@@ -64,6 +65,7 @@ export const signDerived = (cat: CatCtx, ref: AssetRef, blob: Blob, format: stri
 export async function downloadSigned(cat: CatCtx, ref: AssetRef, blob: Blob, format: string, filename: string, o: DerivedSignInputs): Promise<void> {
   const { host } = cat;
   await host.export.download(await signDerived(cat, ref, blob, format, o), filename);
+  noteAssetUsage('direct', ref);
 }
 // Raster / video / lottie: download the file as-is (no styling or reformat to
 // offer) - except a user upload whose ingest captured a credential: its stored
@@ -76,6 +78,7 @@ export async function directDownload(cat: CatCtx, ref: AssetRef): Promise<void> 
   const filename = downloadName(ref, format);
   // credentialedBytes IS this save's byte rule (it was extracted for the bulk
   // zip and the send dialog; the three delivery surfaces share one path now).
+  noteAssetUsage('direct', ref);
   try { await host.export.download(await cat.bulk.credentialedBytes(ref), filename); return; }
   catch { /* fetch blocked (opaque/data URL edge) - anchor fallback below */ }
   await saveUrl(cat, ref.original?.url ?? ref.url, filename);

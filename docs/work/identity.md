@@ -519,6 +519,8 @@ Every way a session can end:
 |---|---|---|
 | **Disable access**, or SCIM `active=false` | every session of the person, at once | admin (console) or your provider (SCIM) |
 | **Sign out on all devices** (`POST /api/v1/me/revoke-sessions`) | every session you hold, in any browser or app | the person themselves |
+| **Signed in on**, in the console (`POST /api/v1/me/sessions/:id/end`) | one browser or app you chose, from the release after %work{version} | the person themselves |
+| End one session (`POST /api/v1/users/:id/sessions/:session/end`, `grant.edit`, or `lw users end-session`) | one browser or app another person is signed in on, from the release after %work{version} | admin |
 | Admin revoke (`POST /api/v1/users/:id/revoke-sessions`, `grant.edit`) | every session of another person, without disabling them | admin |
 | Sign out (`POST /api/auth/logout`) | this browser's session chain and any guest cookie | the person |
 | Provider back-channel logout | the sessions from one provider session (`sid`) | your provider ([setup](enterprise-identity.md#2-register-the-client)) |

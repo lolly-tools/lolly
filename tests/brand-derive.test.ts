@@ -311,6 +311,57 @@ test('deriveBrandTokens: a mid-range primary appears verbatim at ramp step 5', (
   assertHexClose(slotHex(blue, 'color.ramp.primary.5'), '#0000ff', 1, 'blue anchor step');
 });
 
+test('deriveBrandTokens: any brand colour is the light primary exactly, on every shade count', () => {
+  // Yellow, neon green, sky, pink, navy, forest and mid tones: the light look's primary is
+  // the colour the person typed. Off-white and near-black have cases of their own below.
+  for (const primary of ['#ffe600', '#39ff14', '#00ffff', '#ffc0cb', '#000080', '#0c322c', '#111111', '#c8102e', '#ff6600']) {
+    for (const steps of [3, 5, 9, 20]) {
+      const ts = createTokenSet(deriveBrandTokens({ primary, steps }), { theme: 'light' });
+      assertHexClose(slotHex(ts, 'color.semantic.primary'), primary, 1, `${primary} at ${steps} steps`);
+    }
+  }
+});
+
+test('deriveBrandTokens: every sRGB colour is in its own palette', () => {
+  for (let r = 0; r < 256; r += 51) for (let g = 0; g < 256; g += 51) for (let b = 0; b < 256; b += 51) {
+    const primary = `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+    const ts = createTokenSet(deriveBrandTokens({ primary }), { theme: 'light' });
+    const p = hexToOklch(primary)!;
+    let prev = -1;
+    let found = false;
+    for (let step = 1; step <= 9; step++) {
+      const hex = slotHex(ts, `color.ramp.primary.${step}`);
+      const v = parseOklch(String(ts.get(`color.ramp.primary.${step}`)!.value))!;
+      assert.ok(v.l > prev, `${primary}: step ${step} is lighter than step ${step - 1}`);
+      prev = v.l;
+      const c = hexToOklch(hex)!;
+      if (Math.abs(c.l - p.l) < 0.006 && Math.abs(c.c - p.c) < 0.006) found = true;
+    }
+    assert.ok(found, `${primary} is on its own ramp`);
+  }
+});
+
+test('deriveBrandTokens: a colour the background would swallow becomes the background', () => {
+  const cream = createTokenSet(deriveBrandTokens({ primary: '#f3efe6' }), { theme: 'light' });
+  assertHexClose(slotHex(cream, 'color.semantic.surface'), '#f3efe6', 1, 'cream light surface');
+  assert.ok(contrastRatio(slotHex(cream, 'color.semantic.primary'), '#f3efe6') >= 3, 'and its primary reads there');
+  const black = createTokenSet(deriveBrandTokens({ primary: '#111111' }), { theme: 'dark' });
+  assertHexClose(slotHex(black, 'color.semantic.surface'), '#111111', 1, 'black dark surface');
+  assert.ok(contrastRatio(slotHex(black, 'color.semantic.primary'), '#111111') >= 3, 'and its primary reads there');
+});
+
+test('deriveBrandTokens: a deep colour is lifted on the dark look until it reads', () => {
+  const navy = createTokenSet(deriveBrandTokens({ primary: '#000080' }), { theme: 'dark' });
+  assert.ok(contrastRatio(slotHex(navy, 'color.semantic.primary'), slotHex(navy, 'color.semantic.surface')) >= 3);
+});
+
+test('deriveBrandTokens: a mid-range palette is unchanged by the lead rule', () => {
+  const text = JSON.stringify(deriveBrandTokens({ primary: '#4f83cc' }));
+  assert.ok(!text.includes('"lead"'), 'the middle step needs no mark');
+  assert.ok(text.includes('{color.ramp.primary.5}'));
+  assert.ok(JSON.stringify(deriveBrandTokens({ primary: '#ffe600' })).includes('"lead":true'));
+});
+
 test('deriveBrandTokens: mono keeps one hue family, secondary chroma reduced', () => {
   const p = hexToOklch('#4f83cc')!;
   const doc = deriveBrandTokens({ primary: '#4f83cc', scheme: 'mono' });

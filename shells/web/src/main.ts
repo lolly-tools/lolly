@@ -85,6 +85,7 @@ import type { BackupDeps } from './lib/sync-engine.ts';
 import { initSelectPreview } from './select-preview.ts';
 import { installDepthSeam } from './lib/depth-seam.ts';
 import { recordTool, recordBatch, bumpMetric, recordFormat } from './metrics.ts';
+import { noteBatchExport, noteToolView } from './lib/usage-events.ts';
 import { announce } from './a11y.ts';
 import { takeCardLaunch, watchCardActivation } from './lib/card-launch.ts';
 import { afterNextPaint, beginViewFade, isBrowseTabChange, navigateBrowseTabs, reclaimViewFade, TOOL_OPEN_BEAT_MS, viewSettled } from './view-fade.ts';
@@ -809,6 +810,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
       window.setTimeout(() => notice.remove(), 15_000);
     }
   }
+  noteToolView(route.name === 'tool' && !isIframeMode() ? route.toolId : null);
   switch (route.name) {
     case 'tool': {
       if (!isIframeMode()) recordTool(route.toolId); // local usage metric (profile page); a framed tool is not a visit
@@ -916,6 +918,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
         recordBatch(files.length);
         bumpMetric('filesRendered', files.length);
         for (const f of files) recordFormat(String(f.name).split('.').pop());
+        noteBatchExport(files.map(f => f.name));
       };
       // Save-a-batch-to-a-project (Andy, 2026-08-26): the Projects Batch button /
       // "Edit as sheet" carry `?from=<folderId>` as the batch's origin. folders.ts is
@@ -983,6 +986,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
         recordBatch(files.length);
         bumpMetric('filesRendered', files.length);
         for (const f of files) recordFormat(String(f.name).split('.').pop());
+        noteBatchExport(files.map(f => f.name));
       };
       await mountProjects(view, host, route.folderId, { onBatchRendered, params: route.params });
       break;

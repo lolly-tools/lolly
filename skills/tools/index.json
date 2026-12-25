@@ -1036,8 +1036,8 @@
     {
       "version": 1,
       "toolId": "meeting-planner",
-      "toolVersion": "1.3.2",
-      "toolVersionRange": "1.3.2",
+      "toolVersion": "1.3.3",
+      "toolVersionRange": "1.3.3",
       "skillRevision": "1",
       "origin": "generated",
       "references": [
@@ -1045,7 +1045,7 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "d336fa031e8aec2127f829e4b4d2bbd0b9956afdedce00320a0a8aab8db09a2b",
+          "sha256": "39b0bbe55a414560a48dbda1ad6933fada6f5abab82af31095bab00ad86730e0",
           "bytes": 2063
         },
         "reference/inputs.json": {

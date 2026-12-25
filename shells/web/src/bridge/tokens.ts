@@ -722,6 +722,18 @@ function readActiveSelection(doc: unknown): { activeThemes?: string[]; activeSet
  */
 export const AUTOMATION_DESIGN_SYSTEM_GLOBAL = '__lollyAutomationDesignSystem';
 
+/** Which system that document is (its id, name and source). */
+export const AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL = '__lollyAutomationDesignSystemName';
+
+/** Take the automation document's name off the global, once; null when it has none. */
+function takeAutomationSummary(): DesignSystemSummary | null {
+  const g = globalThis as Record<string, unknown>;
+  const value = g[AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL] as { id?: unknown; label?: unknown; source?: unknown } | undefined;
+  try { delete g[AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL]; } catch { g[AUTOMATION_DESIGN_SYSTEM_NAME_GLOBAL] = undefined; }
+  if (!value || typeof value.id !== 'string' || typeof value.label !== 'string') return null;
+  return { id: value.id, label: value.label, source: value.source === 'file' ? 'file' : 'local', active: true, locked: false, headId: null };
+}
+
 /** Take the automation design system off the global, once; null when none was given. */
 function takeAutomationDesignSystem(): Record<string, unknown> | null {
   const g = globalThis as Record<string, unknown>;
@@ -741,6 +753,7 @@ export function createTokensAPI(host: TokensHost): WebTokensAPI {
    * is untouched.
    */
   const automationDoc = takeAutomationDesignSystem();
+  const automationSummary = takeAutomationSummary();
 
   /** The first catalog asset with `type: 'tokens'`, or null if there is none
    *  reachable. Synced metadata first - present and offline-safe once boot
@@ -955,6 +968,8 @@ export function createTokensAPI(host: TokensHost): WebTokensAPI {
 
   /** The active design system summary, shared by `active()` and `snapshot()`. */
   async function activeSummary(): Promise<DesignSystemSummary | null> {
+    // A driver's document is not the profile's system, so a file never records that name.
+    if (automationDoc) return automationSummary;
     const reg = host.designSystems;
     if (reg) {
       const record = await reg.active().catch(() => null);

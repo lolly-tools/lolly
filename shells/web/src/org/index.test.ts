@@ -1367,3 +1367,25 @@ test('org-config programmeScoped marks a programme member from the start, and on
   }
   setProgrammeMember(false);
 });
+
+// ── Usage counts for the workspace (lib/usage-events.ts, org/usage-reports.ts) ─────
+const { usageReported } = await import('../lib/usage-events.ts');
+
+test('counts start for a member of a workspace that asks for them, and for nobody else', async () => {
+  const boot = async (telemetry: unknown): Promise<boolean> => {
+    _resetOrgForTests();
+    store.clear();
+    memberPlane(() => json({ instance: { name: 'Acme' }, inboxUnread: 0, ...(telemetry ? { telemetry } : {}) }));
+    await initOrg();
+    return usageReported();
+  };
+  assert.equal(await boot({ level: 'standard', attribution: 'opt-in', consented: false }), true);
+  assert.equal(await boot({ level: 'aggregate' }), true);
+  assert.equal(await boot({ level: 'off' }), false, 'the reporter of the session before is gone too');
+  assert.equal(await boot(null), false, 'an older workspace says nothing about counts');
+  _resetOrgForTests();
+  store.clear();
+  router = () => new Response('', { status: 404 });
+  await initOrg();
+  assert.equal(usageReported(), false, 'no workspace');
+});

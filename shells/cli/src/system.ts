@@ -43,7 +43,7 @@ Start with what you have. Setup is optional, and each source can be added later.
   Explore first    lolly list
   Make something   lolly qr-code --url=https://example.com --output=qr.svg
 
-Design-system commands: lolly system status | list | use | import | add | export | publish | inspect | diff | generate | sync | members | rules | skills | skill | voice
+Design-system commands: lolly system status | list | use | import | add | export | publish | inspect | diff | generate | sync | link | update | unlink | members | rules | skills | skill | voice
 `;
 
 type Flags = Record<string, string>;
@@ -431,7 +431,8 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
   }
   if (action === 'status') {
     const result = await statusResult();
-    await emit(result, humanStatus(result), json);
+    const parent = result.active?.parent ? await (await import('./system-parent.ts')).parentStatusLine(result.active) : '';
+    await emit(result, humanStatus(result) + parent, json);
     return;
   }
   if (action === 'list') {
@@ -524,6 +525,11 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     await publishBrandPage(flags, json);
     return;
   }
+  if (action === 'link' || action === 'update' || action === 'unlink') {
+    const { systemParentCli } = await import('./system-parent.ts');
+    await systemParentCli(positionals, flags, json);
+    return;
+  }
   if (action === 'use') {
     const id = positionals[1];
     if (!id) throw usageError('usage: lolly system use <id>', 'MISSING_ARGUMENT');
@@ -532,7 +538,7 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     await emit(result, `Now using ${record.label}.\n${humanStatus(result)}`, json);
     return;
   }
-  throw usageError(`Unknown system command “${action}”. Use status, list, init, import, add, export, palette, publish, context, check, inspect, diff, generate, sync, members, rules, skills, skill or use.`, 'UNKNOWN_COMMAND');
+  throw usageError(`Unknown system command “${action}”. Use status, list, init, import, add, export, palette, publish, context, check, inspect, diff, generate, sync, link, update, unlink, members, rules, skills, skill or use.`, 'UNKNOWN_COMMAND');
 }
 
 /**

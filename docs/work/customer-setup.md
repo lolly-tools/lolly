@@ -107,8 +107,9 @@ produces no owner or assigns a group twice. It also refuses one that removes eve
 development owner while development sign-in stays on. A preview tests the strings you typed; it cannot prove the
 provider will send them.
 
-Keep development sign-in during restricted evaluation. Generate and apply the OIDC
-settings and role mapping, restart, then register the exact callback the page shows:
+Keep development sign-in during restricted evaluation. Unless the instance runs at a loopback
+address, set `LW_ALLOW_DEV_LOGIN=1` for this step, because the server otherwise refuses to start
+with both sign-in methods on. Generate and apply the OIDC settings and role mapping, restart, then register the exact callback the page shows:
 
 ```text
 https://your-work-host/api/auth/callback

@@ -114,3 +114,25 @@ test('a workspace that connects after the first paint swaps the line once', () =
   assert.equal(notice.querySelector('.privacy-notice-link')!.getAttribute('href'), WORKSPACE_PRIVACY_HREF);
   _clearSessionSourceForTests();
 });
+
+const { setUsageReporter } = await import('../lib/usage-events.ts');
+
+test('a workspace that receives usage counts is said to, once more to a person who had closed the notice', () => {
+  _clearSessionSourceForTests();
+  localStorage.clear();
+  ackPrivacyNotice();
+  connect('Acme');
+  assert.ok(privacyNoticeAcknowledged(), 'a workspace with counts off changes nothing');
+  const stop = setUsageReporter({ note() {}, toolView() {} });
+  try {
+    assert.equal(privacyNoticeAcknowledged(), false);
+    const html = privacyNoticeMarkup();
+    assert.ok(html.includes('counts of the tools you use and the files you export'));
+    assert.ok(html.includes('The Lolly project receives none of this.'));
+    assert.ok(!html.includes('no tracking'));
+    ackPrivacyNotice();
+    assert.ok(privacyNoticeAcknowledged());
+    assert.equal(privacyNoticeMarkup(), '');
+  } finally { stop(); }
+  assert.ok(privacyNoticeAcknowledged());
+});

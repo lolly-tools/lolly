@@ -21,7 +21,7 @@ import { t, tRaw } from '../../i18n.ts';
 import { isTauriShell } from '../instance-choice.ts';
 import { escape } from '../../utils.ts';
 import { icon } from '../icons.ts';
-import { confirmDialog, promptDialog } from '../../components/confirm-dialog.ts';
+import { choiceDialog, confirmDialog, promptDialog } from '../../components/confirm-dialog.ts';
 import type { DesignSystemRecord } from './registry.ts';
 import { createDesignSystem, type ManageHost } from './manage.ts';
 import { hideShippedDesignSystem, prepareDesignSystemRemoval, removeAndSwitchDesignSystem } from './remove-coordinator.ts';
@@ -116,7 +116,7 @@ async function readPreviews(host: CardHost, records: readonly DesignSystemRecord
 
 /** `canHide`: the shipped row may be removed (hidden) because the build is not
  *  locked and another system is on the device to fall back to. */
-export function designSystemCardHtml(r: DesignSystemRecord, activeId: string, bytes: number | undefined, preview: RowPreview, adminHref?: string | null, opts: { canHide?: boolean } = {}): string {
+export function designSystemCardHtml(r: DesignSystemRecord, activeId: string, bytes: number | undefined, preview: RowPreview, adminHref?: string | null, opts: { canHide?: boolean; waiting?: number } = {}): string {
   const active = r.id === activeId;
   const removable = r.source.kind !== 'shipped' || (!!opts.canHide && !r.locked);
   // The switch's name is what the row shows: the "Use" pill, then the system's
@@ -143,21 +143,37 @@ export function designSystemCardHtml(r: DesignSystemRecord, activeId: string, by
           <h3 class="ds-row-label" id="${labelId}">${escape(r.label)}${r.locked ? `<span class="ds-row-lock" title="${escape(t('Read-only'))}">${icon('lock', { size: 14 })}</span>` : ''}</h3>
           ${active ? `<span class="ds-row-active">${icon('check', { size: 14 })} ${t('Active')}</span>` : `<span class="ds-row-use" id="${useId}">${t('Use')}</span>`}
         </div>
-        <span class="ds-row-source">${escape(sourceLine(r))}</span>
+        <span class="ds-row-source">${escape(r.parent ? tRaw('Follows {name}', { name: r.parent.label }) : sourceLine(r))}</span>
         <span class="ds-row-facts">${facts}</span>
+        ${r.parent && opts.waiting ? `<button type="button" class="btn btn--primary ds-row-btn ds-row-take" data-ds-act="take">${escape(tRaw('Take changes ({n})', { n: opts.waiting }))}</button>` : ''}
         ${catalogSourceHtml(r, adminHref)}
       </div>
       <div class="ds-row-actions">
         <button type="button" class="btn ds-row-btn" data-ds-act="studio">${t('Open')}</button>
         <button type="button" class="btn ds-row-btn ds-row-download" data-ds-act="download" aria-label="${escape(tRaw('Download {name} as .lolly', { name: r.label }))}">${icon('download', { size: 16 })}<span>${t('Download')}</span></button>
-        ${removable || r.locked ? `<details class="ds-row-more"><summary aria-label="${escape(tRaw('More actions for {name}', { name: r.label }))}">${icon('menu', { size: 16 })}</summary><div class="ds-row-menu">
+        ${`<details class="ds-row-more"><summary aria-label="${escape(tRaw('More actions for {name}', { name: r.label }))}">${icon('menu', { size: 16 })}</summary><div class="ds-row-menu">
           ${r.source.kind === 'hosted' ? `<button type="button" data-ds-act="refresh">${icon('refresh', { size: 16 })}${t('Check for updates')}</button>` : ''}
           ${r.locked ? `<button type="button" data-ds-act="fork">${icon('duplicate', { size: 16 })}${t('Make an editable copy')}</button>` : ''}
+          <button type="button" data-ds-act="link">${icon('link', { size: 16 })}${t('Make a linked copy')}</button>
+          ${r.parent ? `<button type="button" data-ds-act="unlink">${icon('close', { size: 16 })}${escape(tRaw('Stop following {name}', { name: r.parent.label }))}</button>` : ''}
           ${resetKind(r) ? `<button type="button" data-ds-act="reset">${icon('undo', { size: 16 })}${t('Reset to original')}</button>` : ''}
           ${removable ? `<button type="button" class="ds-row-remove" data-ds-act="remove">${icon('trash', { size: 16 })}${t('Remove')}</button>` : ''}
-        </div></details>` : '<span class="ds-row-more-placeholder" aria-hidden="true"></span>'}
+        </div></details>`}
       </div>
     </article>`;
+}
+
+/** How many changes are waiting for each linked copy. Loads nothing when no copy is linked. */
+async function waitingChanges(host: CardHost, records: DesignSystemRecord[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  const linked = records.filter(r => r.parent);
+  if (!linked.length) return out;
+  const { pendingParentUpdate } = await import('./parent.ts');
+  for (const record of linked) {
+    const update = await pendingParentUpdate(host, record).catch(() => null);
+    if (update?.changes) out.set(record.id, update.changes);
+  }
+  return out;
 }
 
 /** Render the card body. `cache` is the mounted card's own (mountDesignSystemsCard). */
@@ -171,12 +187,13 @@ export async function renderDesignSystemsCard(body: HTMLElement, host: CardHost,
   ]);
   const adminHref = (await import('../../org/index.ts')).orgAdminHref();
   const previews = await readPreviews(host, records, cache);
+  const waiting = await waitingChanges(host, records);
   // The shipped row can go while something else stays; a removed one can come back.
   const canHide = records.some(r => r.source.kind !== 'shipped');
   const hiddenShipped = records.some(r => r.source.kind === 'shipped') ? null : all.find(r => r.source.kind === 'shipped' && !r.locked) ?? null;
   body.innerHTML = `
     <p class="profile-appearance-sub">${isTauriShell() ? t('The design systems on this device. The active one is what every tool renders with.') : t('The design systems in this browser. The active one is what every tool renders with.')}</p>
-    <div class="ds-rows">${records.map((r, i) => designSystemCardHtml(r, activeId, sizes[r.id], previews[i]!, adminHref ? `${adminHref}#/instance?tab=design` : null, { canHide })).join('')}</div>
+    <div class="ds-rows">${records.map((r, i) => designSystemCardHtml(r, activeId, sizes[r.id], previews[i]!, adminHref ? `${adminHref}#/instance?tab=design` : null, { canHide, waiting: waiting.get(r.id) })).join('')}</div>
     <div class="ds-add">
       ${hiddenShipped ? `<button type="button" class="btn" data-ds-act="restore">${icon('refresh', { size: 14 })} ${escape(records.some(r => r.label === hiddenShipped.label)
         ? tRaw('Bring back the original {name}', { name: hiddenShipped.label }) : tRaw('Bring back {name}', { name: hiddenShipped.label }))}</button>` : ''}
@@ -419,6 +436,39 @@ export function mountDesignSystemsCard(body: HTMLElement, host: CardHost): () =>
         await switchDesignSystem(host, copy.id, { route: 'profile', noRemount: true });
         location.hash = '#/start';
         return;
+      }
+      if (act === 'link' && id) {
+        const record = await host.designSystems.get(id);
+        const name = record?.label ?? id;
+        const what = await choiceDialog({
+          title: t('Make a linked copy of “{name}”', { name }),
+          message: t('When “{name}” changes, you can take what is new into the copy. Anything you change in the copy stays yours. Follow everything, or only the type, spacing and motion.', { name }),
+          choices: [
+            { id: 'foundations', label: t('Type, spacing and motion') },
+            { id: 'all', label: t('Everything'), primary: true },
+          ],
+        });
+        if (!what) return;
+        const [{ createLinkedCopy }, { SHARED_FOUNDATIONS }] = await Promise.all([import('./parent.ts'), import('../../../../../engine/src/brand-parent.ts')]);
+        const copy = await createLinkedCopy(host, id, { label: tRaw('{name} copy', { name }), ...(what === 'foundations' ? { follow: SHARED_FOUNDATIONS } : {}) });
+        await switchDesignSystem(host, copy.id, { route: 'profile', noRemount: true });
+        location.hash = '#/start?rename=1';
+        return;
+      }
+      if (act === 'take' && id) {
+        const { takeParentUpdate } = await import('./parent.ts');
+        const taken = await takeParentUpdate(host, id);
+        const parent = (await host.designSystems.get(id))?.parent?.label ?? '';
+        const line = !taken ? t('Up to date.') : tRaw('Took changes from {name}: {n}.', { n: taken.changes, name: parent })
+          + (taken.conflicts.length ? ' ' + tRaw('Values you changed yourself and kept: {n}.', { n: taken.conflicts.length }) : '');
+        announce(body, line);
+        if (taken && (await host.designSystems.activeId()) === id) await switchDesignSystem(host, id, { route: 'profile', noRemount: true });
+      }
+      if (act === 'unlink' && id) {
+        const { stopFollowing } = await import('./parent.ts');
+        const name = (await host.designSystems.get(id))?.parent?.label ?? '';
+        await stopFollowing(host, id);
+        announce(body, tRaw('No longer follows {name}. The values stay as they are.', { name }));
       }
       if (act === 'instance') {
         const url = await promptDialog({ title: t('Add a design system from an instance'), message: t('The address of a Lolly instance, for example https://brand.example.com'), confirmLabel: t('Add'), placeholder: 'https://' });
