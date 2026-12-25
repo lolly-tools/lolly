@@ -1,0 +1,72 @@
+# Temporary. Lives only on tmp/build-wasm and is never merged: it rebuilds the committed
+# WebAssembly modules and the Flatpak package list, and saves them to that branch.
+name: Temporary module build
+on:
+  push:
+    branches: [tmp/build-wasm]
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+      - name: Build the modules with the pinned Rust
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal --target wasm32-unknown-unknown
+          for m in adobe-psd affinity audio-dsp camera-raw dxf gridcraft-calc image-trace layout-kernel pdf-a11y skera woff2-kernel xlsx-numfmt; do
+            echo "::group::$m"
+            node "scripts/build-$m.ts"
+            echo "::endgroup::"
+          done
+      - name: Regenerate the Flatpak package list
+        run: |
+          python3 -m venv /tmp/venv
+          git clone -q https://github.com/flatpak/flatpak-builder-tools /tmp/fbt
+          git -C /tmp/fbt checkout -q 9d86d336a39b9af38b86f114b6ce5820fe260f91
+          /tmp/venv/bin/pip install -q /tmp/fbt/node
+          locks=$(mktemp -d); mkdir -p "$locks/desktop"
+          cp pnpm-lock.yaml "$locks/pnpm-lock.yaml"
+          cp shells/tauri-desktop/pnpm-lock.yaml "$locks/desktop/pnpm-lock.yaml"
+          /tmp/venv/bin/flatpak-node-generator pnpm "$locks/pnpm-lock.yaml" --recursive \
+            --pnpm-store-version v11 --no-xdg-layout --node-sdk-extension node24 \
+            -o shells/tauri-desktop/flatpak/flathub/node-sources.json
+      - name: Collect the changed files
+        run: |
+          mkdir out
+          git diff --name-only -- '*.wasm' '*/LICENSES.txt' shells/tauri-desktop/flatpak/flathub/node-sources.json | tee /tmp/list
+          tar -cf out/files.tar -T /tmp/list
+          git status --short
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: files
+          path: out/files.tar
+          retention-days: 1
+  save:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: files
+          path: /tmp/files
+      - name: Save them to this branch only
+        run: |
+          tar -tf /tmp/files/files.tar | grep -vE '^(packages/node-shell/wasm/[a-z0-9-]+/([a-z0-9-]+\.wasm|LICENSES\.txt)|shells/tauri-desktop/flatpak/flathub/node-sources\.json)$' && exit 1
+          tar -xf /tmp/files/files.tar
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add packages/node-shell/wasm shells/tauri-desktop/flatpak/flathub/node-sources.json
+          git commit -m 'Rebuild the WebAssembly modules and the Flatpak package list'
+          git push origin HEAD:refs/heads/tmp/build-wasm
