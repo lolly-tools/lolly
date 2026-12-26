@@ -220,7 +220,7 @@ export async function reload(cat: CatCtx): Promise<void> {
   // everything. A catalog with no scope lists the same rows either way.
   const everySystem = cat.allSystems && typeof host.assets._queryEverySystem === 'function';
   const [catalog, user, prof, livePal, trashEntries, scope, thumbLeads, brandFonts] = await Promise.all([
-    (everySystem ? host.assets._queryEverySystem!({ includeDeprecated: true }) : host.assets.query({ includeDeprecated: true })).catch(() => { failed = true; return [] as AssetRef[]; }),
+    (everySystem ? host.assets._queryEverySystem!({}) : host.assets.query({})).catch(() => { failed = true; return [] as AssetRef[]; }),
     host.assets._listUserAssets().catch(() => [] as AssetRef[]),
     host.profile.get().catch(() => null),
     livePalette(host),
