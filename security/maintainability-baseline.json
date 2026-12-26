@@ -155,7 +155,7 @@
     },
     "shells/web/src/views/tool-inputs.ts": {
       "lines": 2784,
-      "largestFunctionLines": 2017,
+      "largestFunctionLines": 2016,
       "importFanIn": 9,
       "importFanOut": 52,
       "typeEscapes": 5

@@ -682,12 +682,11 @@ export function renderInputs(
     // settings zone, not as a lead column - so the card keeps its source→preview→
     // settings hierarchy. Every other control still gets the generic .input-attached
     // flex row, agnostic about what it wraps.
-    const rawControl =
-      renderInput.control === 'asset-picker'
-        ? controlHtml(renderInput, modelValues, pol, lead)
-        : lead
-          ? `<div class="input-attached">${lead}${controlHtml(renderInput, modelValues, pol, '', toolId)}</div>`
-          : controlHtml(renderInput, modelValues, pol, '', toolId);
+    const isAssetSlot = renderInput.control === 'asset-picker';
+    const fieldHtml = controlHtml(renderInput, modelValues, pol, isAssetSlot ? lead : '', toolId);
+    const rawControl = lead && !isAssetSlot
+      ? `<div class="input-attached">${lead}${fieldHtml}</div>`
+      : fieldHtml;
     // A governed lock renders inert + dimmed; the document layer (a viewer) renders
     // read-only and readable instead (lib/input-readonly.ts). .input-locked (tool.css)
     // adds the pointer-events guard for both. Cooperative only - the server is the
