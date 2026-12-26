@@ -73,7 +73,7 @@ export function openWhatsNew(trigger: HTMLElement): void {
     };
     grid.append(button);
   }
-  card('scenery', tRaw('33 landscapes'));
+  card('scenery', tRaw('31 landscapes'));
   card('conference', tRaw('Conference opener'));
   card('destination', tRaw('Destination campaign'));
   card('product', tRaw('Product reveal'));

@@ -6,8 +6,6 @@ export const landscapes: readonly string[] = [
   'ocean',
   'aerial',
   'swell',
-  'reef',
-  'abyss',
   'swiss',
   'glacier',
   'austria',

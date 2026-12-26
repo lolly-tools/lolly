@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /** Stable recipe ids, independent of picker order and translated headings. */
-export const STUDIO_LANDSCAPES = ['beach', 'ocean', 'aerial', 'swell', 'reef', 'abyss', 'swiss', 'glacier', 'austria', 'noosa', 'main-beach', 'sunshine', 'river', 'everglades', 'city', 'southbank', 'riverside', 'paddington', 'red-hill', 'stuart', 'mindil', 'nightcliff', 'cradle', 'hong-kong', 'guangzhou', 'london', 'prague', 'nuremberg', 'algarve', 'andalusia', 'jungle', 'road', 'country'] as const;
+export const STUDIO_LANDSCAPES = ['beach', 'ocean', 'aerial', 'swell', 'swiss', 'glacier', 'austria', 'noosa', 'main-beach', 'sunshine', 'river', 'everglades', 'city', 'southbank', 'riverside', 'paddington', 'red-hill', 'stuart', 'mindil', 'nightcliff', 'cradle', 'hong-kong', 'guangzhou', 'london', 'prague', 'nuremberg', 'algarve', 'andalusia', 'jungle', 'road', 'country'] as const;
 
 export type StudioVector3 = [number, number, number];
 export type StudioProjection = 'perspective' | 'orthographic';
@@ -151,12 +151,13 @@ export interface StudioSceneV1 {
   scenery?: {
     shading: 'natural' | 'illustrated' | 'duotone';
     inks?: [string, string];
-    landscape: typeof STUDIO_LANDSCAPES[number];
+    // Read older saved underwater scenes without offering them in the gallery.
+    landscape: typeof STUDIO_LANDSCAPES[number] | 'reef' | 'abyss';
     light: 'day' | 'gold' | 'blue';
     seed: number;
     haze: number;
     relief: number;
-    move: 'still' | 'glide' | 'sweep';
+    move: 'still' | 'fixed' | 'glide' | 'sweep';
     travel: number;
   };
   version: 1;

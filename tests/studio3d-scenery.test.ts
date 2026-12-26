@@ -37,8 +37,8 @@ test('Create comes first and the outdoor sidebar only shows controls that affect
   const ids = visible(guided);
   assert.deepEqual(ids, [
     'source',
-    'controls',
     'landscape',
+    'controls',
     'daylight',
     'shading',
     'worldSeed',
@@ -51,6 +51,8 @@ test('Create comes first and the outdoor sidebar only shows controls that affect
     ['shadeDark', 'shadeLight']
   );
   assert.ok(!visible({ ...guided, journey: 'still' }).includes('duration'));
+  const fixed = visible({ ...guided, controls: 'expert', journey: 'fixed' });
+  assert.ok(fixed.includes('duration') && fixed.includes('sceneryCamera') && !fixed.includes('travel'));
   const expert = visible({
     ...guided,
     controls: 'expert',
@@ -100,6 +102,12 @@ test('scenery is portable and ignores inactive object motion, lens and missing e
   assert.equal(recipe.camera.projection, 'perspective');
   assert.equal(recipe.stage.output, 'scene');
   assert.ok(studioAnimated(recipe));
+  assert.match(runtime.getHydrated(), /data-clip-ms="6000"/);
+  await runtime.setInput('journey', 'fixed');
+  const locked = parseUrlState(serializeUrlState(runtime.getModel()), tool.manifest);
+  const fixed = buildStudioScene({ version: 1, values: locked.values });
+  assert.equal(fixed.scenery?.move, 'fixed');
+  assert.ok(studioAnimated(fixed));
   assert.match(runtime.getHydrated(), /data-clip-ms="6000"/);
   await runtime.setInput('journey', 'still');
   assert.match(runtime.getHydrated(), /data-clip-ms="0"/);
@@ -166,6 +174,14 @@ test('every landscape tile maps to a stable daylight recipe through URL mode', a
   const tiles = picker.options!;
   assert.deepEqual(tiles.map(({ value }) => value).sort(), [...STUDIO_LANDSCAPES].sort());
   assert.equal(new Set(STUDIO_LANDSCAPES).size, STUDIO_LANDSCAPES.length);
+  assert.equal(tiles.length, 31);
+  for (const landscape of ['reef', 'abyss']) {
+    assert.ok(!tiles.some(tile => tile.value === landscape));
+    const saved = await createRuntime(tool, baseHost(), { source: 'scenery', landscape });
+    assert.match(saved.getHydrated(), new RegExp(landscape));
+    assert.equal(buildStudioScene({ version: 1, values: { source: 'scenery', landscape } }).scenery?.landscape, landscape);
+    saved.destroy();
+  }
   assert.ok(tiles.every((tile) => tile.group && tile.glyph));
   for (const [region, views] of Object.entries({
     Noosa: ['noosa', 'river', 'everglades', 'main-beach', 'sunshine'],

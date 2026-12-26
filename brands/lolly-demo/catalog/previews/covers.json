@@ -9,7 +9,7 @@
  },
  "covers": {
   "3d-studio": {
-   "version": "0.16.0",
+   "version": "0.17.0",
    "light": {
     "templateId": "studio-object",
     "file": "/catalog/previews/covers/3d-studio.light.webp"

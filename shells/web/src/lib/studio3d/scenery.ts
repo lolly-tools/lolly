@@ -105,7 +105,9 @@ export class StudioScenery {
     if (this.air.banks) this.air.banks.density.value = Math.min(1.32, 1.14 * s.haze);
     this.air.spectrum?.update(t, s.haze);
     if (this.density) this.density.value = 0.039 + 0.087 * s.haze;
-    const travel = s.travel;
+    // Keep the scene clock running even when the camera is locked.
+    // Zero travel also removes the rise and roll at the waterline.
+    const travel = s.move === 'fixed' ? 0 : s.travel;
     const glide = s.move === 'glide' ? (1 - Math.cos(t)) * 0.5 * travel : 0;
     const sweep = s.move === 'sweep' ? Math.sin(t) * travel : 0;
     const kind = s.landscape;

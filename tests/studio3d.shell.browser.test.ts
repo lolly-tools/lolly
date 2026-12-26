@@ -1415,8 +1415,10 @@ test('3D Studio on a phone opens a shared landscape and changes place from the s
   await ready('main-beach');
   await page.locator('[data-input-id="landscape"]').tap();
   const sheet = page.locator('.option-picker-surface');
-  await sheet.getByRole('option', { name: 'Deep sea', exact: true }).tap();
-  await ready('abyss');
+  await sheet.waitFor({ state: 'visible' });
+  assert.equal(await sheet.getByRole('option', { name: /Deep sea|Coral canyon/ }).count(), 0);
+  await sheet.getByRole('option', { name: 'Rough sea', exact: true }).tap();
+  await ready('swell');
   await sheet.waitFor({ state: 'hidden' });
   await page.locator('[data-input-id="landscape"]').tap();
   await sheet.getByRole('option', { name: 'Endless ocean', exact: true }).tap();

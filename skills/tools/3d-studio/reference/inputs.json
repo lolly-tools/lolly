@@ -109,57 +109,6 @@
     "help": "Up to eight lines and 200 characters, set in the brand font and extruded like artwork."
   },
   {
-    "id": "controls",
-    "label": "Controls",
-    "type": "select",
-    "default": "guided",
-    "section": "Start",
-    "options": [
-      {
-        "value": "guided",
-        "label": "Guided"
-      },
-      {
-        "value": "expert",
-        "label": "Expert"
-      }
-    ],
-    "display": "segmented"
-  },
-  {
-    "id": "modelFormat",
-    "label": "Model format",
-    "type": "select",
-    "default": "auto",
-    "section": "Start",
-    "options": [
-      {
-        "value": "auto",
-        "label": "Detect from filename"
-      },
-      {
-        "value": "glb",
-        "label": "GLB"
-      },
-      {
-        "value": "gltf",
-        "label": "glTF"
-      },
-      {
-        "value": "stl",
-        "label": "STL"
-      },
-      {
-        "value": "3mf",
-        "label": "3MF"
-      }
-    ],
-    "showIf": {
-      "source": "model",
-      "controls": "expert"
-    }
-  },
-  {
     "id": "landscape",
     "label": "Landscape",
     "section": "Start",
@@ -188,18 +137,6 @@
         "value": "swell",
         "label": "Rough sea",
         "glyph": "M1 15Q5 14 8 9Q14 1 21 8Q11 7 16 14Q18 17 23 14M1 20Q4 22 8 20T15 20T23 20",
-        "group": "Ocean"
-      },
-      {
-        "value": "reef",
-        "label": "Coral canyon",
-        "glyph": "M2 4Q5 6 8 4T14 4T22 4M3 14Q10 6 17 14Q10 22 3 14L2 11V17ZM17 14L22 10V18ZM11 9L8 7",
-        "group": "Ocean"
-      },
-      {
-        "value": "abyss",
-        "label": "Deep sea",
-        "glyph": "M4 12A8 9 0 0 1 20 12ZM6 12Q9 14 6 17T6 22M12 12Q15 14 12 17T12 22M18 12Q21 14 18 17T18 22",
         "group": "Ocean"
       },
       {
@@ -369,6 +306,57 @@
       "source": "scenery"
     },
     "display": "picker"
+  },
+  {
+    "id": "controls",
+    "label": "Controls",
+    "type": "select",
+    "default": "guided",
+    "section": "Start",
+    "options": [
+      {
+        "value": "guided",
+        "label": "Guided"
+      },
+      {
+        "value": "expert",
+        "label": "Expert"
+      }
+    ],
+    "display": "segmented"
+  },
+  {
+    "id": "modelFormat",
+    "label": "Model format",
+    "type": "select",
+    "default": "auto",
+    "section": "Start",
+    "options": [
+      {
+        "value": "auto",
+        "label": "Detect from filename"
+      },
+      {
+        "value": "glb",
+        "label": "GLB"
+      },
+      {
+        "value": "gltf",
+        "label": "glTF"
+      },
+      {
+        "value": "stl",
+        "label": "STL"
+      },
+      {
+        "value": "3mf",
+        "label": "3MF"
+      }
+    ],
+    "showIf": {
+      "source": "model",
+      "controls": "expert"
+    }
   },
   {
     "id": "daylight",
@@ -3756,7 +3744,7 @@
   },
   {
     "id": "journey",
-    "label": "Camera move",
+    "label": "Motion",
     "section": "Motion",
     "type": "select",
     "default": "still",
@@ -3765,6 +3753,10 @@
       {
         "value": "still",
         "label": "Still"
+      },
+      {
+        "value": "fixed",
+        "label": "Fixed camera"
       },
       {
         "value": "glide",
@@ -3778,7 +3770,7 @@
     "showIf": {
       "source": "scenery"
     },
-    "help": "Glide moves forward and back. Sweep travels sideways. Both loop."
+    "help": "Still freezes the scene. Fixed camera keeps the view steady while the scene moves. Glide moves forward and back. Sweep travels sideways."
   },
   {
     "id": "motion",
@@ -4391,6 +4383,7 @@
       {
         "source": "scenery",
         "journey": [
+          "fixed",
           "glide",
           "sweep"
         ]
