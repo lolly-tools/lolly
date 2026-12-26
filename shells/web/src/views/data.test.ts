@@ -30,7 +30,13 @@ test('Spreadsheet preserves edits and file ownership through tab switches, failu
   set('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   set('ResizeObserver', undefined);
   Object.defineProperty(dom.window.HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => 280 });
+  // jsdom has the element without its methods.
+  Object.assign(dom.window.HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); },
+    close(this: HTMLDialogElement) { this.removeAttribute('open'); this.dispatchEvent(new dom.window.Event('close')); },
+  });
   const delivered: { blob: Blob; name: string }[] = [];
+  const uploads: { id: string }[] = [];
   let rejectDownload = false;
   const host = {
     profile: { get: async () => ({}) }, state: { get: async () => null, set: async () => {} }, log() {},
@@ -38,8 +44,9 @@ test('Spreadsheet preserves edits and file ownership through tab switches, failu
       if (rejectDownload) throw new Error('Storage refused');
       delivered.push({ blob, name });
     } },
+    assets: { _uploadUserAsset: async (asset: { id: string }) => { uploads.push(asset); } },
   } as unknown as HostV1;
-  const view = document.querySelector<HTMLElement>('#view')! as HTMLElement & { _cleanup?: () => void };
+  const view = document.querySelector<HTMLElement>('#view')! as HTMLElement & { _cleanup?: () => void; _beforeLeave?: () => Promise<boolean> };
   try {
     const { mountDataView } = await import('./data.ts');
     await mountDataView(view, host);
@@ -79,8 +86,10 @@ test('Spreadsheet preserves edits and file ownership through tab switches, failu
       edit('edited second');
       button('[data-sheet="0"]').click();
       assert.match(await (await download()).blob.text(), /edited first/);
+      assert.equal(view.dataset.dirty, 'true', 'a CSV holds one sheet, so the workbook is still unsaved');
       button('[data-sheet="1"]').click();
       const saved = await download('xlsx');
+      assert.equal(view.dataset.dirty, undefined, 'an Excel file holds every sheet');
       const savedBytes = new Uint8Array(await saved.blob.arrayBuffer());
       assert.deepEqual(readXlsx(savedBytes, { sheet: 0 }).rows, [['Name'], ['edited first']]);
       assert.deepEqual(readXlsx(savedBytes, { sheet: 1 }).rows, [['Name'], ['edited second']]);
@@ -148,18 +157,72 @@ test('Spreadsheet preserves edits and file ownership through tab switches, failu
     });
 
     await suite.test('download refusal is visible and permits retry', async () => {
+      edit('kept after a refusal');
       rejectDownload = true; button('[data-dl="csv"]').click(); await tick();
       assert.match(view.querySelector('[data-status]')!.textContent!, /Storage refused/);
+      assert.equal(view.dataset.dirty, 'true', 'a refused download saves nothing');
       assert.equal(button('[data-dl="csv"]').disabled, false);
       rejectDownload = false;
       assert.equal((await download()).name, 'latest.csv');
+      assert.equal(view.dataset.dirty, undefined);
+    });
+
+    await suite.test('an edit made while a save is running still counts as unsaved', async () => {
+      let finish!: () => void;
+      const assets = host.assets as unknown as { _uploadUserAsset: (asset: { id: string }) => Promise<void> };
+      const store = assets._uploadUserAsset;
+      assets._uploadUserAsset = () => new Promise<void>(resolve => { finish = resolve; });
+      edit('in the file'); button('[data-save-library]').click(); await tick();
+      edit('after the copy'); finish(); await tick();
+      assert.equal(view.dataset.dirty, 'true');
+      assets._uploadUserAsset = store;
+    });
+
+    await suite.test('leaving or opening another file asks first, and each answer is kept', async () => {
+      const answer = async (act: string): Promise<void> => {
+        await new Promise(resolve => setTimeout(resolve, 80));
+        const choice = document.querySelectorAll<HTMLElement>(`.unsaved-dialog [data-act="${act}"]`);
+        assert.equal(choice.length, 1, `one prompt offers ${act}`);
+        choice[0]!.click(); await new Promise(resolve => setTimeout(resolve, 400));
+      };
+      const mine = location.href;
+      const leave = async (): Promise<boolean> => {
+        history.pushState(null, '', '#/projects');
+        const now = await view._beforeLeave!();
+        assert.equal(location.href, mine, 'the address stays with the page while it asks');
+        return now;
+      };
+      assert.equal(await leave(), false);
+      assert.equal(await leave(), false, 'Back reports two changes, and only one prompt opens');
+      await answer('cancel');
+      assert.equal(location.href, mine);
+      assert.equal(view.dataset.dirty, 'true');
+
+      open(new File(['Name\nother'], 'other.csv')); await answer('cancel');
+      assert.match(await (await download()).blob.text(), /after the copy/);
+      assert.equal(await view._beforeLeave!(), true, 'nothing left to ask about');
+
+      edit('saved on the way out');
+      const before = uploads.length, guard = view._beforeLeave;
+      assert.equal(await leave(), false);
+      await answer('save');
+      assert.equal(uploads.length, before + 1);
+      assert.equal(location.hash, '#/projects', 'saving goes on to where the person was heading');
+
+      history.replaceState(null, '', mine); view._beforeLeave = guard;
+      edit('given up');
+      assert.equal(await leave(), false);
+      await answer('leave');
+      assert.equal(uploads.length, before + 1);
+      assert.equal(location.hash, '#/projects');
     });
 
     await suite.test('leaving releases the grid and ignores pending reads', async () => {
       let release!: (bytes: ArrayBuffer) => void;
       const slow = new File([], 'after-leave.csv');
       Object.defineProperty(slow, 'arrayBuffer', { value: () => new Promise<ArrayBuffer>(resolve => { release = resolve; }) });
-      open(slow); view._cleanup?.();
+      button('[data-dl="xlsx"]').click(); await tick();
+      open(slow); await tick(); view._cleanup?.();
       release(new TextEncoder().encode('Name\nlate').buffer); await tick();
       assert.equal(view.querySelector('[data-grid]')!.getAttribute('role'), null);
       assert.equal(view.querySelector('.dg-cell'), null);
