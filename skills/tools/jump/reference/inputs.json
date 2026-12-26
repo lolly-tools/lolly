@@ -5,6 +5,9 @@
     "type": "select",
     "urlKey": "st",
     "section": "Style",
+    "showIf": {
+      "onVisit": "page"
+    },
     "default": "cinema",
     "help": "Scroll cinema opens full-height with one scene per link. Aurora glass, Front page, Cover story and Playroom are expressive landing pages built from the design system's colours and type; Buttons, Cards and Minimal are plain lists.",
     "options": [
@@ -49,6 +52,9 @@
     "type": "select",
     "urlKey": "m",
     "section": "Style",
+    "showIf": {
+      "onVisit": "page"
+    },
     "default": "calm",
     "help": "How far the page moves. Each style animates something different, and the plain lists do not move at all. A visitor who asks for reduced motion always gets the still page.",
     "options": [
@@ -98,6 +104,9 @@
     "type": "boolean",
     "urlKey": "ft",
     "section": "Style",
+    "showIf": {
+      "onVisit": "page"
+    },
     "default": true,
     "help": "A visible \"Made with Lolly\" line closing the animated styles. Nothing is embedded in the link either way - turning it off simply removes the line."
   },
@@ -146,6 +155,9 @@
     "assetType": "image",
     "allowUpload": true,
     "urlKey": "av",
+    "showIf": {
+      "onVisit": "page"
+    },
     "help": "A face or logo above the heading. A catalog or design system asset travels as a tiny reference, so the share link stays short; an uploaded picture only opens on this device unless the link is packed."
   },
   {
@@ -155,6 +167,9 @@
     "assetType": "image",
     "allowUpload": true,
     "urlKey": "bg",
+    "showIf": {
+      "onVisit": "page"
+    },
     "help": "A full-bleed picture behind the page. The Cover story style builds its whole opening from it; Aurora dims it under the glass. Catalog and design system assets keep the share link tiny."
   },
   {
