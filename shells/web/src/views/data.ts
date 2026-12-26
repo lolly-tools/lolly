@@ -33,6 +33,7 @@ import {
 import { openToolWithSeed } from '../lib/drop-router.ts';
 import { t, tRaw } from '../i18n.ts';
 import { navigateTo } from '../nav.ts';
+import { currentAddress } from '../lib/url-state.ts';
 import { escape } from '../utils.ts';
 import { wireTabs } from '../lib/tabs.ts';
 import { attachDeliveryResult, releaseDeliveryFor } from '../lib/download-recovery.ts';
@@ -167,7 +168,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
     // The address has already moved on. Put this page's own back and stay, then ask: a
     // dialog open while the address changes is closed by the change (components/modal.ts),
     // and one press of Back reports two changes.
-    const target = location.pathname + location.search + location.hash;
+    const target = currentAddress();
     history.replaceState(history.state, '', address);
     if (asking) return false;
     asking = true;
