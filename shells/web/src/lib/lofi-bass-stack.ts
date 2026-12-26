@@ -65,17 +65,17 @@ export interface StackPlan {
  * their records, and Sugar's slap is a played bass guitar.
  */
 export const STACKS: Partial<Record<LofiMood, StackPlan>> = {
-  dubstep: { xover: 110, mono: 200, width: 0.9, cents: 10, late: 0.006, sub: 1, take: 1.5, soft: 0.9, top: 0.5 },
-  brostep: { xover: 120, mono: 200, width: 0.9, cents: 12, late: 0.006, sub: 0.75, take: 1.4, soft: 0.85, top: 0.8 },
-  dnb: { xover: 120, mono: 180, width: 0.7, cents: 8, late: 0.005, sub: 1.2, take: 1.25, soft: 0.85, top: 0.4 },
+  dubstep: { xover: 110, mono: 200, width: 0.95, cents: 15, late: 0.006, sub: 1.24, take: 1.85, soft: 0.95, top: 0.68 },
+  brostep: { xover: 115, mono: 200, width: 0.96, cents: 16, late: 0.006, sub: 1.15, take: 1.9, soft: 0.9, top: 0.78 },
+  dnb: { xover: 120, mono: 180, width: 0.85, cents: 12, late: 0.005, sub: 1.32, take: 1.38, soft: 0.9, top: 0.45 },
   // Drum and bass's flavours: jump-up's stabs wide and bright with more top; the dark one
   // wider and dirtier; liquid and deep narrower, their sub in charge, with little top.
-  dnbJump: { xover: 120, mono: 180, width: 0.75, cents: 8, late: 0.005, sub: 1.2, take: 1.2, soft: 0.85, top: 0.5 },
-  dnbDark: { xover: 120, mono: 180, width: 0.85, cents: 12, late: 0.006, sub: 1.2, take: 1.35, soft: 0.85, top: 0.6 },
-  dnbLiquid: { xover: 120, mono: 180, width: 0.5, cents: 6, late: 0.004, sub: 1.2, take: 0.9, soft: 0.75, top: 0.15 },
-  dnbDeep: { xover: 110, mono: 200, width: 0.4, cents: 5, late: 0.004, sub: 1.4, take: 0.8, soft: 0.7, top: 0 },
-  dnbRave: { xover: 120, mono: 180, width: 0.7, cents: 8, late: 0.005, sub: 1.1, take: 1.15, soft: 0.85, top: 0.45 },
-  electro: { xover: 120, mono: 180, width: 0.6, cents: 8, late: 0.004, sub: 0.9, take: 0.7, soft: 0.6, top: 0.3 },
+  dnbJump: { xover: 120, mono: 180, width: 0.9, cents: 13, late: 0.005, sub: 1.52, take: 1.25, soft: 0.9, top: 0.5 },
+  dnbDark: { xover: 120, mono: 180, width: 0.92, cents: 15, late: 0.006, sub: 1.32, take: 1.45, soft: 0.9, top: 0.52 },
+  dnbLiquid: { xover: 120, mono: 180, width: 0.68, cents: 8, late: 0.004, sub: 1.24, take: 1.05, soft: 0.8, top: 0.18 },
+  dnbDeep: { xover: 110, mono: 200, width: 0.48, cents: 6, late: 0.004, sub: 1.48, take: 0.88, soft: 0.72, top: 0.05 },
+  dnbRave: { xover: 120, mono: 180, width: 0.82, cents: 11, late: 0.005, sub: 1.25, take: 1.32, soft: 0.9, top: 0.45 },
+  electro: { xover: 115, mono: 180, width: 0.72, cents: 10, late: 0.004, sub: 1.2, take: 0.95, soft: 0.68, top: 0.32 },
   lofiHouse: { xover: 140, mono: 200, width: 0.3, cents: 5, late: 0.004, sub: 0.85, take: 0.82, soft: 0.8, top: 0 },
   nudisco: { xover: 130, mono: 200, width: 0.35, cents: 6, late: 0.004, sub: 0.45, take: 0.52, soft: 0.5, top: 0 },
   // The club genres (engine/src/lofi-club.ts). Breakbeat's rolling reese is as wide as drum
@@ -83,7 +83,7 @@ export const STACKS: Partial<Record<LofiMood, StackPlan>> = {
   // little top for the warp; private school's log drum crosses over low (its slide is in
   // its own fundamental) and barely spreads.
   breakbeat: { xover: 120, mono: 180, width: 0.7, cents: 8, late: 0.005, sub: 1, take: 0.9, soft: 0.8, top: 0.35 },
-  funkyHouse: { xover: 130, mono: 200, width: 0.35, cents: 6, late: 0.004, sub: 0.5, take: 0.55, soft: 0.5, top: 0 },
+  funkyHouse: { xover: 120, mono: 200, width: 0.42, cents: 6, late: 0.004, sub: 1.15, take: 0.65, soft: 0.55, top: 0.16 },
   ukGarage: { xover: 130, mono: 200, width: 0.6, cents: 7, late: 0.004, sub: 0.9, take: 0.7, soft: 0.75, top: 0.15 },
   privateSchool: { xover: 70, mono: 220, width: 0.2, cents: 3, late: 0.003, sub: 0.35, take: 0.85, soft: 0.85, top: 0 },
   // Jungle's dub sub (engine/src/lofi-jungle.ts): the sine carries it, the round bass over it
@@ -173,10 +173,10 @@ function busOf(k: VoiceKit, lane: AudioNode, mood: LofiMood, seed: number): Bus 
     hp.frequency.value = 1800;
     hp.Q.value = Math.SQRT1_2;
     // Oversampled only in a render worked out ahead (k.hq): the top runs for the whole tune.
-    const [push, ws] = drivenBy(ctx, 2.4, k.hq === true);
+    const [push, ws] = drivenBy(ctx, 2.6, k.hq === true, 'asym');
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 10500;
+    lp.frequency.value = 9000;
     hp.connect(push);
     ws.connect(lp).connect(top).connect(into);
     return hp;
@@ -381,7 +381,7 @@ export function duck(lane: AudioNode, at: number, depth: number): void {
   }
 }
 /** How far the sub dips under a kick, per unit of the style's duck. */
-const SUB_DUCK = 0.45;
+const SUB_DUCK = 0.56;
 
 /** A bar's start: the stack's width and top for its section. A build widens bar by bar (`buildBars` is how many bars into the build). */
 export function mark(k: VoiceKit, lane: AudioNode, bar: LofiBar, at: number, buildBars: number): void {

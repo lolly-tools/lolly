@@ -887,7 +887,9 @@ test('adding lofi house changed no other style: its draws come from a stream of 
   // (RETIRED_LEADS): its vibes play in its place.
   // Drum and bass's drops gained their answers on 2026-11-21 (BASS_PLANS.dnb: jump-up stabs
   // or a foghorn in a phrase's second half), so its pin moved again.
-  const before: Record<string, number> = { 'nudisco.7': 2308739195, 'citypop.7': 832681177, 'amapiano.7': 1275618927, 'jazz.7': 3436312216, 'dnb.7': 1629253665, 'grunge.7': 2971831676, 'warm.7': 1548052373 };
+  // Drum and bass's kit, lead pool and minor bias tightened on 2026-12-27 for modern club
+  // punch (lofi-compose.ts DANCE.dnb), moving its pin again.
+  const before: Record<string, number> = { 'nudisco.7': 2308739195, 'citypop.7': 832681177, 'amapiano.7': 1275618927, 'jazz.7': 3436312216, 'dnb.7': 1240716698, 'grunge.7': 2971831676, 'warm.7': 1548052373 };
   for (const [key, want] of Object.entries(before)) {
     const [mood, seed] = key.split('.') as [Parameters<typeof composeLofiTune>[1], string];
     assert.equal(fingerprint(withoutPhrases(composeLofiTune(Number(seed), mood))), want, `${key} composes as it did`);
@@ -1031,7 +1033,7 @@ test('the shouts come from a stream of their own: the rest of every tune compose
   // phrases, each tune is unchanged.
   const before: Record<string, number> = {
     'punk.7': 2506933748, 'rock.7': 2592240155, 'metal.7': 864814450, 'funk.7': 2782109403, 'soul.7': 123733926, 'hiphop.7': 307798947,
-    'kpop.7': 1246354836, 'electro.7': 4141735150, 'dnb.7': 1629253665, 'dubstep.7': 1198571479, 'brostep.7': 1216733133, 'sherbert.7': 1787953580,
+    'kpop.7': 1246354836, 'electro.7': 4141735150, 'dnb.7': 1240716698, 'dubstep.7': 2171670410, 'brostep.7': 4289301294, 'sherbert.7': 1787953580,
   };
   // The same day drum and bass gained chopped voices among its leads and a bass attack
   // into its drops, and Sherbert a wider tempo and more chop voices: both pins moved.
@@ -1046,6 +1048,8 @@ test('the shouts come from a stream of their own: the rest of every tune compose
   // comes in the bar before its first drop, the chopped vocal cleared from under it, so its pin moved.
   // Its verse now ends in a console spin into the build (lofi-console.ts, 2026-11-14), which
   // takes the place of the jump that ended the verse, so its pin moved again.
+  // Dubstep, brostep and drum and bass tightened their kits, lead pools, minor bias and
+  // breath-pocket figures on 2026-12-27 (metal stays on GROWLS unchanged), moving those three pins.
   for (const [key, want] of Object.entries(before)) {
     const [mood, seed] = key.split('.') as [Parameters<typeof composeLofiTune>[1], string];
     assert.equal(fingerprint(withoutPhrases(composeLofiTune(Number(seed), mood))), want, `${key} composes as it did`);
