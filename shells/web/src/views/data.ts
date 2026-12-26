@@ -130,9 +130,17 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
   let generation = 0;
   let active = true;
   let busy = false;
+  let dirty = false;
   let clearRecovery: (() => void) | undefined;
+  const onBeforeUnload = (e: BeforeUnloadEvent): void => {
+    if (!dirty) return;
+    e.preventDefault();
+    e.returnValue = '';
+  };
+  window.addEventListener('beforeunload', onBeforeUnload);
   (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => {
-    active = false; generation++;
+    active = false; generation++; dirty = false; delete viewEl.dataset.dirty;
+    window.removeEventListener('beforeunload', onBeforeUnload);
     clearRecovery?.(); grid?.destroy(); grid = null;
     sheets.clear(); xlsxBytes = null; sheetNames = [];
   };
@@ -175,6 +183,8 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
   ));
 
   function handleGridEdit(edited: TableValue, change?: { deletedRow: number }): void {
+    dirty = true;
+    viewEl.dataset.dirty = 'true';
     const needsLazyCalc = !calcEngine && edited.rows.some((r) => r.some((c) => isFormulaText(c)));
     const updated = applyWorkbookGridEdit(sheets, sheetNames, activeSheet, edited, change, calcEngine);
     if (updated) {
@@ -274,6 +284,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
         xlsxBytes = null;
         sheetNames = [stem];
         activeSheet = 0; sheets.clear(); sheets.set(0, first);
+        dirty = false; delete viewEl.dataset.dirty;
         status.textContent = `${first.value.rows.length.toLocaleString('en')} × ${first.value.columns.length}`;
         showGrid(first.value, first.note);
         renderTabs([]);
@@ -284,6 +295,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
       xlsxBytes = bytes;
       sheetNames = nextNames.length ? nextNames : ['Sheet1'];
       activeSheet = 0; sheets.clear(); sheets.set(0, first);
+      dirty = false; delete viewEl.dataset.dirty;
       status.textContent = `${first.value.rows.length.toLocaleString('en')} × ${first.value.columns.length}`;
       showGrid(first.value, first.note);
       renderTabs(nextNames);
@@ -317,6 +329,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
           saved: t('File saved.'),
         });
         await result.retry();
+        dirty = false; delete viewEl.dataset.dirty;
       } catch (e) {
         if (active && current === generation) announceError((e as Error).message);
       } finally {
@@ -343,7 +356,10 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
           blob: file,
           meta: { name: filename, format: 'xlsx', sourceHint: 'spreadsheet' },
         });
-        if (active && current === generation) status.textContent = t('Saved to your library.');
+        if (active && current === generation) {
+          dirty = false; delete viewEl.dataset.dirty;
+          status.textContent = t('Saved to your library.');
+        }
       } else {
         announceError(t('Library storage is unavailable in this shell.'));
       }

@@ -66,7 +66,12 @@ test('Spreadsheet preserves edits and file ownership through tab switches, failu
       view.querySelector('[data-drop]')!.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       assert.equal(picks, 1);
       open(new File([workbook() as BlobPart], 'book.xlsx')); await tick();
+      assert.equal(view.dataset.dirty, undefined);
       edit('edited first');
+      assert.equal(view.dataset.dirty, 'true');
+      const unloadEv = new dom.window.Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(unloadEv);
+      assert.equal(unloadEv.defaultPrevented, true, 'dirty workbook warns before unload');
       const first = button('[data-sheet="0"]'); first.focus();
       first.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
       assert.equal(document.activeElement, button('[data-sheet="1"]'));
