@@ -686,8 +686,8 @@ export function renderInputs(
       renderInput.control === 'asset-picker'
         ? controlHtml(renderInput, modelValues, pol, lead)
         : lead
-          ? `<div class="input-attached">${lead}${controlHtml(renderInput, modelValues, pol)}</div>`
-          : controlHtml(renderInput, modelValues, pol);
+          ? `<div class="input-attached">${lead}${controlHtml(renderInput, modelValues, pol, '', toolId)}</div>`
+          : controlHtml(renderInput, modelValues, pol, '', toolId);
     // A governed lock renders inert + dimmed; the document layer (a viewer) renders
     // read-only and readable instead (lib/input-readonly.ts). .input-locked (tool.css)
     // adds the pointer-events guard for both. Cooperative only - the server is the
@@ -2602,7 +2602,8 @@ function controlHtml(
   input: InputModelItem,
   modelValues: Record<string, InputValue> = {},
   policy?: InputPolicy,
-  attachedHtml = ''
+  attachedHtml = '',
+  toolId?: string
 ): string {
   const id = escape(input.id);
   input = { ...input, value: flattenValue(input.value) };
@@ -2695,7 +2696,7 @@ function controlHtml(
         const restricted = selOpts.filter((o) => allow.has(o.value));
         if (restricted.length) selOpts = restricted;
       }
-      if (input.display === 'picker') return optionPickerHtml(input, selOpts);
+      if (input.display === 'picker') return optionPickerHtml(input, selOpts, toolId);
       // Badged picker: when ANY option carries a `badge`, render a radiogroup of
       // labelled pills instead of a native <select>, so the badge (e.g. vector/raster)
       // is visible while choosing rather than hidden inside a closed dropdown. Roving

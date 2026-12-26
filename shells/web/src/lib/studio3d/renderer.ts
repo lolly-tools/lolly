@@ -851,7 +851,13 @@ export class StudioRenderer implements StudioSceneHost<HTMLCanvasElement, THREE.
     verify = false
   ): void {
     this.counts.captures++;
-    this.render(width, height, quality, time, clipSeconds);
+    try {
+      this.render(width, height, quality, time, clipSeconds);
+    } catch (error) {
+      // A failed resize can have cleared the previous preview.
+      this.frameKey = '';
+      throw error;
+    }
     if (verify && !this.recipe?.scenery) this.verifyFrame(width, height, time, clipSeconds);
   }
 

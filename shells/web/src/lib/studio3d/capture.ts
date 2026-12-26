@@ -58,7 +58,13 @@ void main(){
   gl_FragColor=sum;
 }`;
 
-/** Why a studio frame cannot be drawn after the browser dropped the graphics context. */
+/** Refuse a reduced drawing buffer without poisoning subsequent exports. */
+export class StudioSizeError extends Error {
+  constructor() {
+    super('This device could not draw the full frame. Reduce the export size and try again.');
+  }
+}
+
 export const STUDIO_CONTEXT_LOST =
   'The graphics context was lost. Reload the studio and try a smaller output.';
 /** Why a transparent capture with its subject in frame was refused. */
@@ -203,10 +209,17 @@ export class StudioCapture {
       h = Math.max(1, Math.round(height));
     if (w > 4096 || h > 4096 || w * h > 12_000_000)
       throw new Error('Use studio output up to 4096 pixels per side and 12 megapixels total.');
+    const gl = this.renderer.getContext();
+    if (gl.isContextLost()) throw new Error(STUDIO_CONTEXT_LOST);
     if (w !== this.width || h !== this.height) {
       this.width = w;
       this.height = h;
       this.renderer.setSize(w, h, false);
+      if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) {
+        // Some mobile GPUs silently allocate a smaller buffer under pressure.
+        this.width = this.height = 0;
+        throw new StudioSizeError();
+      }
       this.sample.setSize(w, h);
       this.sum.setSize(w, h);
       this.glowA.setSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));

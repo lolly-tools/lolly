@@ -464,7 +464,12 @@ function ensureWindow(): DockWindow {
   tocBtn.setAttribute('aria-expanded', 'false');
   copyBtn = frame.button('copy-link', icon('link'), t('Copy link to article'));
   expandBtn = frame.button('expand', icon('expand'), t('Open full page'));
-  frame.tools.append(copyBtn, expandBtn);
+  const news = frame.button('whats-new', icon('sparkle'), t('What’s new'));
+  news.addEventListener('click', async () => {
+    const { openWhatsNew } = await import('./whats-new.ts');
+    if (news.isConnected) openWhatsNew(news);
+  });
+  frame.tools.append(news, copyBtn, expandBtn);
   tocBtn.append(t('Contents'));
   tocBtn.setAttribute('aria-controls', 'docs-win-contents');
 

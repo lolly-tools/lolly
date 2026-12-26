@@ -190,6 +190,10 @@ export function attachProfileMenu(
         <span>${t('Verify')}</span>
         ${VERIFY_ICON}
       </a>
+      <button type="button" class="profile-menu-item" role="menuitem" data-act="whats-new">
+        <span>${t('What’s new')}</span>
+        ${icon('sparkle', { size: 16 })}
+      </button>
       <a class="profile-menu-item" role="menuitem" href="${docsHref}" data-act="docs">
         <span>${t('Docs')}</span>
         ${DOCS_ICON}
@@ -209,6 +213,12 @@ export function attachProfileMenu(
     if (account.childElementCount) el.append(account);
 
     notificationCountSlot = el.querySelector('[data-notification-count]');
+    el.querySelector('[data-act="whats-new"]')?.addEventListener('click', () => {
+      pop.close(true);
+      void Promise.all([import('./whats-new.ts'), historySettled()]).then(([module]) => {
+        if (trigger.isConnected) module.openWhatsNew(trigger);
+      });
+    });
     el.querySelector('[data-act="notifications"]')?.addEventListener('click', () => {
       pop.close(true);
       void Promise.all([import('./notification-center.ts'), historySettled()]).then(([module]) => {

@@ -5,7 +5,7 @@ import {
   studioActiveValues,
 } from '../../../../../engine/src/studio3d-collection.ts';
 import type { StudioSceneV1 } from '../../../../../packages/core/src/studio3d-v1.ts';
-import { STUDIO_CONTEXT_LOST, StudioEmptyFrameError } from './capture.ts';
+import { STUDIO_CONTEXT_LOST, StudioEmptyFrameError, StudioSizeError } from './capture.ts';
 import { studioFit } from './controls.ts';
 import { wireStudioGestures } from './gestures.ts';
 import { clearStudioControls, syncStudioControls } from './toolbar.ts';
@@ -114,7 +114,7 @@ export interface StudioMountOptions {
 }
 
 /**
- * How long a raised capture flag may stand before the mount takes the studio back. Every
+ * How long a capture may sit idle before the mount takes the studio back. Every
  * export path clears the flag in a finally block, so reaching this means an export died
  * between its two edges, and without it the studio would stay frozen for the session.
  * Shortened by tests.
@@ -246,6 +246,11 @@ function beginCapture(entry: Entry): void {
   entry.verifyNext = true;
   entry.canvas.dispatchEvent(new Event('studio-reset-gesture'));
   entry.handle.freeze(true);
+  renewCapture(entry);
+}
+
+// A 4K encode can run for minutes. Only time out a stalled producer.
+function renewCapture(entry: Entry): void {
   clearTimeout(entry.captureTimer);
   entry.captureTimer = setTimeout(() => expireCapture(entry), STUDIO_CAPTURE_BUDGET.ms);
 }
@@ -254,6 +259,15 @@ function endCapture(entry: Entry): void {
   clearTimeout(entry.captureTimer);
   entry.handle.freeze(false);
   if (entry.deferred) runDeferred(entry);
+  else if (!entry.pooled && entry.options.setInput && entry.ready &&
+    (entry.captureError instanceof StudioSizeError || entry.canvas.width * entry.canvas.height > 1_000_000)) {
+    // Return large float targets to preview size after the encoder has read
+    // the final frame. Still scenes have no animation tick to do this.
+    requestAnimationFrame(() => {
+      if (entry.closed || entry.capturing || entry.deferred || !entry.ready) return;
+      try { entry.render('preview'); } catch { /* The stage displays the error. */ }
+    });
+  }
 }
 
 /**
@@ -266,6 +280,7 @@ function expireCapture(entry: Entry): void {
   console.warn(
     `The studio capture flag cleared after ${Math.round(STUDIO_CAPTURE_BUDGET.ms / 1000)} s (${entry.captureKind} export). The export that raised it did not finish.`
   );
+  entry.captureError ??= new Error('Studio export stopped responding. Try a shorter clip or a smaller frame.');
   entry.capturing = false;
   endCapture(entry);
   entry.verifyNext = true;
@@ -407,12 +422,13 @@ export async function mountToolStudio(
             // The handles over the preview move in the same task as the frame they sit on.
             if (!capture && quality === 'preview') current.drawHandles?.();
           }
+          if (capture && current.capturing) renewCapture(current);
         } catch (error) {
           const failure = error instanceof Error ? error : new Error(String(error));
           if (capture) current.captureError ??= failure;
-          // An empty frame fails this capture only: the studio stays ready, so exporting
+          // An empty or undersized frame fails this capture only. Exporting
           // again draws and checks the frame again.
-          if (failure instanceof StudioEmptyFrameError) throw failure;
+          if (failure instanceof StudioEmptyFrameError || (capture && failure instanceof StudioSizeError)) throw failure;
           current.error = failure;
           current.ready = false;
           status(current, failure.message, 'error');

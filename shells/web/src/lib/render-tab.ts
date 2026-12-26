@@ -3,6 +3,11 @@ import { hasUnsavedTrayOutputs, jobsSnapshot, subscribe } from './jobs.ts';
 
 const marker = 'lolly:render-in-progress';
 
+export function hasLocalRender(jobs = jobsSnapshot()): boolean {
+  return jobs.some(j => j.location === 'this-tab' && (j.capture || j.heavy) &&
+    (j.status === 'queued' || j.status === 'running' || j.phase === 'saving'));
+}
+
 /** A session marker can survive a killed page. Never store titles, sources or handles.
  * A new tab can inherit session storage, so only report a known reload or restoration. */
 export function guardRenderTab(target: Window, restored: boolean, interrupted: () => void): () => void {
@@ -18,8 +23,7 @@ export function guardRenderTab(target: Window, restored: boolean, interrupted: (
     if (restored && previous === '1') interrupted();
   } catch { /* Storage can be disabled. The warning still works. */ }
   const sync = (jobs: ReturnType<typeof jobsSnapshot>) => {
-    const active = jobs.some(j => j.location === 'this-tab' && (j.capture || j.heavy) &&
-      (j.status === 'queued' || j.status === 'running' || j.phase === 'saving'));
+    const active = hasLocalRender(jobs);
     const protect = active || jobs.some(j => j.external?.uploading) || hasUnsavedTrayOutputs(jobs);
     if (armed !== protect) {
       armed = protect;

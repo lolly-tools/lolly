@@ -622,3 +622,18 @@ test('drawsAsButtons: picker, segmented and badged selects; never a plain select
   assert.equal(drawsAsButtons({ control: 'select', options: [{}] }), false);
   assert.equal(drawsAsButtons({ control: 'text-input', display: 'picker' }), false);
 });
+
+test('Studio thumbnails keep their atlas positions when the workspace narrows the list', () => {
+  const input = { id: 'landscape', value: 'country', options: [{value: 'city'}, {value:'country'}] };
+  const choices = [{value: 'country', label: 'Countryside'}];
+  const button = JSDOM.fragment(optionPickerHtml(input, choices, '3d-studio')).querySelector('button')!;
+  const spec = JSON.parse(button.dataset.picker!);
+  for (const sheet of [true, false]) {
+    const panel = JSDOM.fragment(pickerPanelHtml(spec, sheet));
+    const marks = panel.querySelectorAll('.landscape-still');
+    assert.equal(marks.length, 1);
+    assert.equal(marks[0]!.getAttribute('style'), button.querySelector('.landscape-still')!.getAttribute('style'));
+    assert.match(marks[0]!.getAttribute('style')!, /background-position:40% 100%/);
+  }
+  assert.doesNotMatch(optionPickerHtml(input, choices, 'another-tool'), /landscape-still/);
+});

@@ -244,3 +244,39 @@ html[data-a11y-motion="reduce"] .option-picker-surface { animation: none; }
 html[data-a11y-motion="reduce"] .option-picker-tile { transition: none; }
 
 }
+
+@layer views {
+  .landscape-still {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: calc(var(--radius) * .7);
+    background: var(--ui-color-surface-muted) url('./landscapes.webp') no-repeat;
+  }
+  .option-picker-glyph:has(.landscape-still) { width: 44px; }
+  .option-picker-panel.is-landscape:not(.is-sheet) .option-picker-surface {
+    width: min(618px, calc(100vw - 24px));
+  }
+  .is-landscape .option-picker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+  .is-landscape .option-picker-heading { margin-inline-start: var(--sp-2); }
+  .is-landscape .option-picker-list .option-picker-tile[role="option"] {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--sp-2);
+    justify-items: stretch;
+    text-align: start;
+  }
+  .is-landscape .option-picker-tile-label {
+    margin-inline: var(--sp-1);
+    font-size: var(--fs-md);
+    font-weight: var(--ui-type-weight-label);
+  }
+  .is-landscape .option-picker-tile.is-on .landscape-still {
+    box-shadow: 0 0 0 2px hsl(var(--primary));
+  }
+  @media (max-width: 540px) {
+    .is-landscape .option-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
