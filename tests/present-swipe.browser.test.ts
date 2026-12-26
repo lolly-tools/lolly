@@ -141,6 +141,30 @@ async function point(page: Page, fx: number, fy = 0.92): Promise<{ x: number; y:
 const lands = (page: Page, x: number, y: number, selector: string): Promise<boolean> =>
   page.evaluate(({ x, y, selector }) => !!document.elementFromPoint(x, y)?.closest(selector), { x, y, selector });
 
+/** Tap an edge zone until the browser reports a click. Chromium drops the click of a tap
+ *  made while the last swipe is still coasting: the finger's down and up arrive and
+ *  no click follows, so a slow frame can lose a tap that came well after the swipe. Only a
+ *  tap that never became a click is repeated, so a click the deck ignores still fails. */
+async function tapEdge(page: Page, selector: string): Promise<void> {
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    await page.evaluate(selector => {
+      const win = window as unknown as { edgeTap?: Promise<boolean> };
+      win.edgeTap = new Promise(resolve => {
+        const on = (event: Event): void => {
+          if (!(event.target as Element).closest?.(selector)) return;
+          if (event.type === 'click') resolve(true);
+          else setTimeout(() => requestAnimationFrame(() => resolve(false)), 500);
+        };
+        window.addEventListener('click', on, { capture: true });
+        window.addEventListener('pointerup', on, { capture: true });
+      });
+    }, selector);
+    await page.locator(selector).tap();
+    if (await page.evaluate(() => (window as unknown as { edgeTap: Promise<boolean> }).edgeTap)) return;
+  }
+  assert.fail(`five taps on ${selector} never became a click`);
+}
+
 async function phone(browser: Browser, reducedMotion: 'reduce' | 'no-preference' = 'no-preference'): Promise<{ context: BrowserContext; page: Page; t: Touch }> {
   const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, deviceScaleFactor: 2, reducedMotion, serviceWorkers: 'block' });
   const page = await context.newPage();
@@ -257,9 +281,9 @@ test('a swipe that starts on an interactive web page box is the page\'s, a secon
     assert.equal(await page.locator('.pr-stage .pr-active .lolly-box-web.pr-interact-focus').count(), 1, 'and keeps its focus');
 
     // Edge taps work exactly as before: Back first steps out of the focus, then leaves.
-    await page.locator('.pr-tap-prev').tap();
+    await tapEdge(page, '.pr-tap-prev');
     await page.waitForFunction(() => !document.querySelector('.pr-stage .pr-interact-focus'));
-    await page.locator('.pr-tap-prev').tap();
+    await tapEdge(page, '.pr-tap-prev');
     await settled(page, 'c');
   } finally { await browser.close(); }
 });
