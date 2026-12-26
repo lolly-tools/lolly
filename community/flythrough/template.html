@@ -1,5 +1,5 @@
 <div class="fly-wrap" data-lolly-anno="{{move}} {{background}}">
-  <canvas class="fly-canvas" id="fly-canvas" data-canvas-input="shot" data-capture-stream></canvas>
+  <canvas class="fly-canvas" id="fly-canvas" data-canvas-input="shot"></canvas>
 </div>
 <script type="application/json" id="fly-state">{{{_state}}}</script>
 <script>
@@ -209,7 +209,7 @@
     // Work from the browser's final ink, including transformed paths, clips, holes,
     // nested SVGs, gradients and images. A bounded mask is enough for the walls.
     // The face keeps its own full resolution, even for tiny text and hairlines.
-    function inspectInk(cv, vector) {
+    function inspectInk(cv, vector, split) {
       var ratio = Math.min(1, 768 / Math.max(cv.width, cv.height));
       var w = Math.max(1, Math.round(cv.width * ratio)), h = Math.max(1, Math.round(cv.height * ratio));
       var mask = document.createElement('canvas');
@@ -233,6 +233,10 @@
         }
       }
       if (!area) return null;
+      if (split && vector) {
+        var parts = panels(cv, rgba, w, h);
+        if (parts) return parts;
+      }
       // Trim clear margins before uploading. Keep padding for mipmaps.
       var x0 = Math.max(0, Math.floor((left - 3) * cv.width / w));
       var x1 = Math.min(cv.width, Math.ceil((right + 3) * cv.width / w));
@@ -251,6 +255,90 @@
         w: tile.width / cv.width, h: tile.height / cv.height,
         rings: vector ? outlines(rgba, w, h) : []
       };
+    }
+
+    // Screenshots can put a row or grid of cards inside one SVG group.
+    // Cut only through full transparent gutters. Connected ink, holes and
+    // the small marks of a label stay on the same piece of artwork.
+    function panels(cv, mask, w, h) {
+      if (w < 64 || h < 64) return null;
+      function bands(horizontal) {
+        var length = horizontal ? w : h, used = new Uint8Array(length);
+        for (var i = 0; i < w * h; i++) {
+          if (mask[i * 4 + 3]) used[horizontal ? i % w : Math.floor(i / w)] = 1;
+        }
+        var cuts = [0], last = -1;
+        for (var j = 0; j < length; j++) {
+          if (!used[j]) continue;
+          if (last >= 0 && j - last > Math.max(4, length * 0.009)) {
+            cuts.push(Math.round((last + 1 + j) / 2));
+          }
+          last = j;
+        }
+        cuts.push(length);
+        // Avoid splitting text runs or turning a plot into hundreds of bars.
+        if (cuts.length > 7 || cuts.some(function (v, n) {
+          return n && v - cuts[n - 1] < length * 0.085;
+        })) return [0, length];
+        return cuts;
+      }
+      var xs = bands(true), ys = bands(false);
+      var count = (xs.length - 1) * (ys.length - 1);
+      if (count < 2 || count > Math.min(12, Math.floor(64 / (layers ? layers.length : 1)))) return null;
+      var boxes = [];
+      for (var row = 1; row < ys.length; row++) {
+        for (var col = 1; col < xs.length; col++) {
+          var x0 = xs[col - 1], x1 = xs[col], y0 = ys[row - 1], y1 = ys[row];
+          var area = 0, ink = false;
+          for (var y = y0; y < y1; y++) {
+            for (var x = x0; x < x1; x++) {
+              var alpha = mask[(y * w + x) * 4 + 3];
+              if (alpha) ink = true;
+              if (alpha >= 128) area++;
+            }
+          }
+          if (!ink) return null;
+          if (area < w * h * 0.008 || area < (x1 - x0) * (y1 - y0) * 0.14) return null;
+          boxes.push([x0, y0, x1, y1]);
+        }
+      }
+      if (boxes.length < 2) return null;
+      // Check the full resolution too. A hairline can disappear in the mask.
+      var ctx = cv.getContext('2d');
+      function crosses(cuts, horizontal) {
+        return cuts.slice(1, -1).some(function (cut) {
+          var line = horizontal
+            ? ctx.getImageData(Math.round(cut * cv.width / w) - 1, 0, 2, cv.height)
+            : ctx.getImageData(0, Math.round(cut * cv.height / h) - 1, cv.width, 2);
+          for (var i = 3; i < line.data.length; i += 4) if (line.data[i]) return true;
+          return false;
+        });
+      }
+      if (crosses(xs, true) || crosses(ys, false)) return null;
+      // Map each smaller mask and its contours back to the same source coordinates.
+      var pieces = boxes.map(function (box) {
+        var left = Math.round(box[0] * cv.width / w), top = Math.round(box[1] * cv.height / h);
+        var sub = document.createElement('canvas');
+        sub.width = Math.round(box[2] * cv.width / w) - left;
+        sub.height = Math.round(box[3] * cv.height / h) - top;
+        sub.getContext('2d').drawImage(cv, -left, -top);
+        var part = inspectInk(sub, true, false);
+        if (!part) return null;
+        var fx = sub.width / cv.width, fy = sub.height / cv.height;
+        var ox = left / cv.width, oy = top / cv.height;
+        function X(x) { return ox + (x + 0.5) * fx - 0.5; }
+        function Y(y) { return 0.5 - oy - (0.5 - y) * fy; }
+        part.x = X(part.x); part.y = Y(part.y);
+        part.w *= fx; part.h *= fy; part.area *= fx * fy;
+        var b = part.bounds;
+        b.left = ox + b.left * fx; b.right = ox + b.right * fx;
+        b.top = oy + b.top * fy; b.bottom = oy + b.bottom * fy;
+        part.rings.forEach(function (ring) {
+          ring.forEach(function (p) { p.x = X(p.x); p.y = Y(p.y); });
+        });
+        return part;
+      });
+      return pieces.every(Boolean) ? pieces : null;
     }
 
     // Trace each boundary with solid pixels on its right, including inner
@@ -325,7 +413,7 @@
     function buildWalls(rings) {
       if (!rings.length) return null;
       var pos = [], colors = [], indices = [];
-      var profile = [[-0.0025, 0, 1.22], [0.0035, -0.045, 0.83], [0.0035, -0.85, 0.43], [0, -1, 0.12]];
+      var profile = [[-0.0025, 0, 1.12], [0.0035, -0.045, 0.78], [0.0035, -0.75, 0.40], [0, -1, 0.08]];
       rings.forEach(function (ring) {
         var first = pos.length / 3, n = ring.length;
         ring.forEach(function (point, j) {
@@ -354,7 +442,7 @@
     // Cache only the current shot at one resolution. The GPU resources are
     // always per renderer, including when gallery tiles share the same image.
     var layers = cfg.layers && cfg.layers.length >= 2 ? cfg.layers : null;
-    var cacheKey = [cfg.shotUrl, layers ? layers.length : 0, baseW].join('|');
+    var cacheKey = [cfg.shotUrl, layers ? layers.length : 0, baseW, landscape].join('|');
     var cache = window.__lollyFlyCache;
     if (!cache || cache.key !== cacheKey) {
       cache = { key: cacheKey, tiles: [] };
@@ -372,9 +460,13 @@
             var cv = document.createElement('canvas');
             cv.width = Math.max(1, Math.round(Math.min(width, 4096 * a)));
             cv.height = Math.max(1, Math.round(Math.min(4096, cv.width / a)));
-            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-            var ink = inspectInk(cv, vector);
-            if (ink) ink.aspect = a;
+            cv.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, cv.width, cv.height);
+            // Bound extra pieces independently of the order of image decodes.
+            var ink = inspectInk(cv, vector, landscape && (!layers || layers.length <= 12));
+            if (ink) {
+              if (!Array.isArray(ink)) ink = [ink];
+              ink.forEach(function (tile) { tile.aspect = a; });
+            }
             cache.tiles[index] = ink;
             resolve(ink);
           } catch (err) { reject(err); }
@@ -412,10 +504,10 @@
         if (/\.svg(\?|#|$)|^data:image\/svg|^blob:/i.test(url)) {
           try {
             var txt = await (await fetch(url)).text();
-            if (/<svg\b/i.test(txt)) return [await vectorTile(txt, width, 0)];
+            if (/<svg\b/i.test(txt)) return await vectorTile(txt, width, 0) || [];
           } catch (err) { /* Let the image decoder try the original URL. */ }
         }
-        return [await raster(url, null, width, 0, false)];
+        return await raster(url, null, width, 0, false) || [];
       }
       // Bound concurrent decodes and total raster area, including tall shots.
       // Never discard ink from an approximate SVG bbox: a filter or clip can
@@ -430,7 +522,7 @@
         }
       }
       await Promise.all([decode(), decode(), decode()]);
-      return result.filter(Boolean);
+      return result.filter(Boolean).flat();
     }
 
     // Project the caster onto the actual surface below it. Both maps are in
@@ -442,7 +534,7 @@
         extent: { value: new THREE.Vector2() },
         castSize: { value: new THREE.Vector2() },
         shift: { value: new THREE.Vector2() }, blur: { value: new THREE.Vector2() },
-        strength: { value: 0 }, lod: { value: 0 }
+        strength: { value: 0 }, lod: { value: 0 }, shear: { value: 0 }, softness: { value: 0 }
       };
       var material = new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, uniforms: params,
@@ -458,7 +550,7 @@
           '#include <logdepthbuf_pars_fragment>',
           'uniform sampler2D ink, surface;',
           'uniform vec2 shift, extent, castSize, blur;',
-          'uniform float strength, lod;',
+          'uniform float strength, lod, shear, softness;',
           'varying vec2 st;',
           'float tap(vec2 q){',
           '  vec2 edge = smoothstep(vec2(0.0), blur, min(q, 1.0-q));',
@@ -467,17 +559,39 @@
           'void main(){',
           '#include <logdepthbuf_fragment>',
           '  vec2 p = (st-0.5)*castSize + 0.5;',
-          '  float a = 4.0*tap(p);',
-          '  a += tap(p+blur)+tap(p-blur)+tap(p+vec2(blur.x,-blur.y))+tap(p+vec2(-blur.x,blur.y));',
+          '  p.x -= shear * (p.y-0.5);',
+          '  vec2 b = blur * (1.0 + softness * clamp(p.y-0.5, -0.5, 0.5));',
+          '  vec2 u = vec2(b.x, 0.0), v = vec2(0.0, b.y);',
+          '  float a = 4.0*tap(p) + 2.0*(tap(p+u)+tap(p-u)+tap(p+v)+tap(p-v));',
+          '  a += tap(p+u+v)+tap(p-u-v)+tap(p+u-v)+tap(p-u+v);',
           '  vec2 uv = (st-0.5)*extent + 0.5 + shift;',
           '  vec2 edge = smoothstep(vec2(0.0),fwidth(uv),min(uv,1.0-uv));',
-          '  gl_FragColor=vec4(0.015,0.025,0.06, strength * edge.x * edge.y * texture2D(surface,uv).a * a / 8.0);',
+          '  gl_FragColor=vec4(0.015,0.025,0.06, strength * edge.x * edge.y * texture2D(surface,uv).a * a / 16.0);',
           '}'
         ].join('\n')
       });
       var shadow = new THREE.Mesh(layer.front.geometry, material);
       stackGroup.add(shadow);
       return shadow;
+    }
+
+    // MSAA covers polygon edges, but the small type and hairlines sit
+    // inside a texture. Integrate a rotated grid in screen pixels. Gradients
+    // select the mip from the same footprint for all four taps. A frame is
+    // independent of previous frames and of the order of export seeks.
+    function filterInk(shader) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', [
+        'vec2 dx = dFdx(vMapUv), dy = dFdy(vMapUv);',
+        'vec2 u = 0.375 * dx + 0.125 * dy, v = 0.375 * dy - 0.125 * dx;',
+        'vec2 gx = dx * 0.72, gy = dy * 0.72;',
+        'vec4 a = textureGrad(map, vMapUv + u, gx, gy);',
+        'vec4 b = textureGrad(map, vMapUv - u, gx, gy);',
+        'vec4 c = textureGrad(map, vMapUv + v, gx, gy);',
+        'vec4 d = textureGrad(map, vMapUv - v, gx, gy);',
+        'float coverage = a.a + b.a + c.a + d.a;',
+        'vec3 ink = a.rgb*a.a + b.rgb*b.a + c.rgb*c.a + d.rgb*d.a;',
+        'diffuseColor *= vec4(ink / max(coverage, 0.00001), coverage * 0.25);'
+      ].join('\n'));
     }
 
     function buildScene(tiles) {
@@ -508,6 +622,7 @@
         var front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
           map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true
         }));
+        if (landscape) front.material.onBeforeCompile = filterInk;
         var wall = buildWalls(tile.rings);
         if (wall) stackGroup.add(wall);
         stackGroup.add(front);
@@ -577,11 +692,13 @@
         }
       }
       var N = layerMeshes.length;
+      // Start opening the relief before the camera banks. Slow the
+      // last part of the ascent so the viewer can read the composition.
       var lift = landscape && N > 1 ? s * depth * 0.71 : 0;
       var gap = N > 1 ? 0.7 * depth / (N - 1) : 0;
       for (var i = 0; i < N; i++) {
         var L = layerMeshes[i];
-        var z = landscape ? (L.tier * (1 + (1 - L.tier) * (1 - s) * 0.48) - 0.24) * lift : (i - (N - 1) / 2) * gap;
+        var z = landscape ? (L.tier * (1 + (1 - L.tier) * (1 - s) * 0.82) - 0.24) * lift : (i - (N - 1) / 2) * gap;
         var drift = L.airborne ? 0.11 : L.rail && L.area < 0.35 ? 0.15 : 0.03;
         var spread = landscape ? 1 + lift * drift : 1;
         var x = L.x * spread, y = L.y * spread;
@@ -605,24 +722,40 @@
           L.wall.rotation.x = L.front.rotation.x;
           L.wall.scale.z = Math.max(0.00001, thickness);
           L.wall.material.opacity = opacity * Math.min(1, thickness * 180);
-          L.wall.material.depthWrite = L.wall.material.opacity === 1;
+          // Keep the depth policy stable through the bevel fade-in.
+          L.wall.material.depthWrite = opacity === 1;
         }
         if (L.shadow) {
-          var fall = Math.max(0, above - thickness * 0.62);
+          // Project in the supporting panel's frame. A floating panel can
+          // itself carry a control, so its local up differs from world up.
           var receiver = base.front.position, uniforms = L.shadow.material.uniforms;
-          L.shadow.rotation.x = base.front.rotation.x;
+          var angle = base.front.rotation.x, c = Math.cos(angle), sn = Math.sin(angle);
+          var dy = y - receiver.y;
+          var gapZ = Math.max(0, above * c - dy * sn);
+          var fall = Math.max(0, gapZ - thickness * 0.58);
+          var delta = L.front.rotation.x - angle;
+          var slope = Math.sin(delta);
+          // A distant card casts a softer shadow, with the far edge more
+          // diffuse than the near edge. The projection shears as it tilts.
+          var castH = L.h * (Math.cos(delta) - slope * 0.38);
+          var shear = L.h * slope * 0.47;
+          var penumbra = 0.005 + fall * 0.076;
+          var casterX = x - receiver.x + fall * 0.47;
+          var casterY = dy * c + above * sn - fall * 0.38;
+          var spanX = L.w + Math.abs(shear) + penumbra * 6, spanY = castH + penumbra * 6;
+          L.shadow.rotation.x = angle;
           L.shadow.renderOrder = base.front.renderOrder + 1;
-          var penumbra = 0.004 + fall * 0.095;
-          var casterX = x + fall * 0.47, casterY = y - fall * 0.38;
-          var spanX = L.w + penumbra * 4, spanY = L.h + penumbra * 4;
           L.shadow.scale.set(spanX / L.w, spanY / L.h, 1);
-          L.shadow.position.set(casterX, casterY, receiver.z + (casterY - receiver.y) * Math.tan(L.shadow.rotation.x));
+          L.shadow.position.set(receiver.x + casterX, receiver.y + c * casterY, receiver.z + sn * casterY);
           uniforms.extent.value.set(spanX / base.w, spanY / base.h);
-          uniforms.castSize.value.set(spanX / L.w, spanY / L.h);
-          uniforms.shift.value.set((casterX - receiver.x) / base.w, (casterY - receiver.y) / base.h);
-          uniforms.blur.value.set(penumbra / L.w, penumbra / L.h);
-          uniforms.lod.value = Math.max(0, Math.log2(1.6 * penumbra * L.front.material.map.image.width / L.w));
-          uniforms.strength.value = Math.min(1, shadowK * 1.38) * opacity * Math.min(1, above * 32) / (1 + 0.9 * fall);
+          uniforms.castSize.value.set(spanX / L.w, spanY / castH);
+          uniforms.shift.value.set(casterX / base.w, casterY / base.h);
+          uniforms.blur.value.set(penumbra / L.w, penumbra / castH);
+          uniforms.shear.value = shear / L.w;
+          uniforms.softness.value = Math.min(0.8, slope * L.h * 0.076 / penumbra);
+          uniforms.lod.value = Math.max(0, Math.log2(1.4 * penumbra * L.front.material.map.image.width / L.w));
+          uniforms.strength.value = Math.min(1, shadowK * 1.65) * opacity * Math.min(1, gapZ * 32) / (1 + 1.28 * fall);
+          L.shadow.visible = uniforms.strength.value > 0;
         }
       }
       // FOV animates only under a PERSPECTIVE camera. Orthographic (Isometric) has no FOV -
@@ -631,6 +764,48 @@
         var fov = ps.fov || 42;
         if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
       }
+    }
+
+    // Fit the moving corners, including the back edge of each bevel, before
+    // applying the artist's own scale, pan or tilt. Camera distance follows
+    // the tightest pair of frustum planes. No previous frame enters the fit.
+    function frameLandscape(pitch, bank, s, ps) {
+      var cp = Math.cos(pitch), sp = Math.sin(pitch), cb = Math.cos(bank), sb = Math.sin(bank);
+      var margin = lerp(0.98, 0.89, s);
+      var ty = isOrtho ? 0 : Math.tan(d2r(ps.fov || 42) / 2) * margin;
+      var tx = ty * camAspect;
+      var left = Infinity, right = -Infinity, top = -Infinity, bottom = Infinity;
+      function corner(x, y, z) {
+        var u = x * cb - y * sb, v = x * sb + y * cb;
+        var vertical = cp * v + sp * z, depth = cp * z - sp * v;
+        left = Math.min(left, u - tx * depth); right = Math.max(right, u + tx * depth);
+        bottom = Math.min(bottom, vertical - ty * depth); top = Math.max(top, vertical + ty * depth);
+      }
+      // Preserve the source canvas, even when the artwork has transparent margins.
+      for (var x = -1; x <= 1; x += 2) {
+        for (var y = -1; y <= 1; y += 2) corner(x * planeW / 2, y * planeH / 2, layerMeshes[0].front.position.z);
+      }
+      layerMeshes.forEach(function (layer) {
+        var center = layer.front.position, tilt = layer.front.rotation.x;
+        var ct = Math.cos(tilt), st = Math.sin(tilt);
+        var thickness = layer.wall && layer.wall.visible ? layer.wall.scale.z : 0;
+        for (var side = -1; side <= 1; side += 2) {
+          for (var end = -1; end <= 1; end += 2) {
+            var x = center.x + side * layer.w / 2;
+            var y = center.y + end * layer.h * ct / 2, z = center.z + end * layer.h * st / 2;
+            corner(x, y, z);
+            if (thickness) corner(x, y + st * thickness, z - ct * thickness);
+          }
+        }
+      });
+      var cx = (left + right) / 2, cy = (top + bottom) / 2;
+      var span = Math.max((right - left) / camAspect, top - bottom) / 2;
+      if (isOrtho) {
+        camera.zoom = 1.2 * margin / span;
+        camera.updateProjectionMatrix();
+      }
+      camera.position.set(cx, cy, isOrtho ? 10 : span / ty);
+      camera.lookAt(cx, cy, 0);
     }
 
     // ── per-frame: orient the SUBJECT, then place the camera. `p` raw loop progress; `s`
@@ -665,15 +840,11 @@
       if (landscape) {
         // Negative pitch makes local +Z rise above the ground. Bank about
         // the artwork normal before pitching so the horizon stays level.
-        var pitch = d2r(53 * s), bank = d2r(-19 * s + 4 * Math.sin(Math.PI * s));
+        var pitch = d2r(53 * s * (0.72 + 0.28 * s)), bank = d2r(-19 * s + 4 * Math.sin(Math.PI * s));
         stackGroup.rotation.set(txR - pitch, tyR, tzR + bank);
         stackGroup.scale.setScalar(Math.max(0.05, scl));
-        var frame = Math.max(1, planeW / (2 * camAspect));
-        var travel = isOrtho ? 0.83 : Math.tan(d2r(REF_FOV) / 2) / Math.tan(d2r(ps.fov || 42) / 2);
-        var pull = lerp(1.02, 1.62 + 0.22 * Math.max(0, ps.depth - 1.6), s);
-        camera.position.set(0, 0, d * frame * travel * pull);
-        camera.lookAt(0, -0.22 * s, 0);
-        dollyOrtho(); return;
+        frameLandscape(pitch, bank, s, ps);
+        return;
       }
       if (cfg.move === 'custom' || cfg.move === 'immersive') {
         // Dive IN: dolly from the framing distance toward the stack. `custom` reads the
@@ -707,8 +878,18 @@
     }
 
     function animS(p) { return cfg.loop ? pingpong(p) : Math.max(0, Math.min(1, p)); }
-    function renderFrame(p) {
+    // Render geometry at the requested pixel density, preserving the stage
+    // aspect. Bound the multisampled colour and depth buffers on large jobs.
+    var renderLimit = renderer.capabilities.maxTextureSize;
+    function renderFrame(p, size) {
       if (!layerMeshes.length || disposed) return;
+      var scale = 1;
+      if (size && size.width > 0 && size.height > 0) {
+        scale = Math.min(size.width / W, size.height / H, renderLimit / Math.max(W, H),
+          Math.sqrt(4096 * 2160 / (W * H)));
+      }
+      var width = Math.max(1, Math.round(W * scale)), height = Math.max(1, Math.round(H * scale));
+      if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false);
       // "Still" is a single-pose configurator: it HOLDS the first pose (the Start card) and
       // never tweens - s pinned to 0 - so people can dial one pose in without keeping Start
       // and End in sync. (Same result a single-pose Custom scene gives.) Every other flight
@@ -716,6 +897,9 @@
       var phase = animS(p);
       var s = (cfg.move === 'still' || dragPin) ? 0 : landscape ? phase * phase * (3 - 2 * phase) : easeInOut(phase);
       var ps = poseAt(s);
+      // The hooks have already reversed the poses. Send the landscape
+      // camera and lift back along the same path as the pose channels.
+      if (landscape && cfg.reverse) s = 1 - s;
       updateStack(ps, s); placeCamera(p, s, ps); renderer.render(scene, camera);
     }
 
@@ -740,7 +924,13 @@
       });
     }
 
-    canvas.__lollyFrameRender = function (t01) { if (!alive()) return; resumeAfterDrive = true; renderFrame(Math.max(0, Math.min(1, t01 || 0))); };
+    // Video and stills share this clock. A slow GPU can take as long as
+    // it needs for each pose. The next preview draw restores the stage size.
+    canvas.__lollyFrameRender = function (t01, clipSec, size) {
+      if (disposed || !alive()) return;
+      resumeAfterDrive = true;
+      renderFrame(Math.max(0, Math.min(1, t01 || 0)), size);
+    };
 
     // ── Drag to articulate: click-drag the canvas to orbit the subject, like handling a real
     //    object in 3D. Plain drag = Tilt Y (yaw, horizontal) + Tilt X (pitch, vertical). Hold

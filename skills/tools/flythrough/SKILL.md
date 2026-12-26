@@ -20,11 +20,11 @@ Required host APIs: none. Device capabilities: none.
 | ID | Type | URL alias |
 | --- | --- | --- |
 | shot | asset | sh |
-| background | color | bg |
 | move | select | m |
-| iso | boolean | iso |
 | duration | number | sec |
 | loop | boolean | lp |
+| background | color | bg |
+| iso | boolean | iso |
 | reverse | boolean | rev |
 | light | number | lt |
 | shadow | number | sd |
