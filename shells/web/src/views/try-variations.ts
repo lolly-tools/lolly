@@ -29,7 +29,7 @@ import {
   type UtilityInputSnapshot,
 } from '../lib/action-registry.ts';
 import { icon, type IconName } from '../lib/icons.ts';
-import { flashPlayState, setPlayState } from '../lib/shell-play.ts';
+import { flashPlayState } from '../lib/shell-play.ts';
 import { isTypingTarget } from '../lib/typing-target.ts';
 import {
   activeConstraintsForContext,
@@ -700,7 +700,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   closeBtn.setAttribute('data-try-cancel', '');
   closeBtn.setAttribute('aria-label', t('Cancel and restore original'));
   closeBtn.textContent = t('Cancel');
-  header.append(titleWrap, closeBtn);
+  header.append(titleWrap);
 
   // Required warnings & remote-change alert (never hidden)
   const alertsEl = doc.createElement('div');
@@ -724,7 +724,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   // Candidate grid (up to 3 genuine alternatives)
   const listEl = doc.createElement('div');
   listEl.className = 'ctx-try__cards';
-  listEl.setAttribute('role', 'radiogroup');
+  listEl.setAttribute('role', 'group');
   listEl.setAttribute('aria-label', t('Choose a variation to preview'));
   listEl.setAttribute('data-try-list', '');
 
@@ -746,12 +746,8 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   compareToggleLabel.textContent = t('Compare');
   compareToggleBtn.appendChild(compareToggleLabel);
 
-  const compareHoldBtn = doc.createElement('button');
-  compareHoldBtn.type = 'button';
-  compareHoldBtn.className = 'ctx-btn';
-  compareHoldBtn.setAttribute('data-try-compare-hold', '');
-  compareHoldBtn.setAttribute('aria-pressed', 'false');
-  compareHoldBtn.textContent = t('Hold to compare');
+  compareToggleBtn.title = t('Hold to compare');
+  compareToggleBtn.setAttribute('aria-description', compareToggleBtn.title);
 
   const moreLikeBtn = doc.createElement('button');
   moreLikeBtn.type = 'button';
@@ -759,7 +755,8 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   moreLikeBtn.setAttribute('data-try-more-like', '');
   moreLikeBtn.hidden = true;
   moreLikeBtn.disabled = true;
-  moreLikeBtn.textContent = t('More like this');
+  moreLikeBtn.textContent = t('More');
+  moreLikeBtn.title = t('More like this');
 
   const refreshBtn = doc.createElement('button');
   refreshBtn.type = 'button';
@@ -768,7 +765,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   refreshBtn.hidden = true;
   refreshBtn.textContent = t('Refresh from latest');
 
-  compareGroup.append(compareToggleBtn, compareHoldBtn, moreLikeBtn, refreshBtn);
+  compareGroup.append(compareToggleBtn, moreLikeBtn, refreshBtn);
 
   const commitGroup = doc.createElement('div');
   commitGroup.className = 'ctx-try__commit-group';
@@ -785,7 +782,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   applyBtn.setAttribute('data-try-apply', '');
   applyBtn.textContent = t('Apply');
 
-  commitGroup.append(keepBothBtn, applyBtn);
+  commitGroup.append(keepBothBtn, closeBtn, applyBtn);
   footer.append(compareGroup, commitGroup);
 
   root.append(header, summaryEl, alertsEl, conflictEl, listEl, footer);
@@ -830,15 +827,10 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
         : ctx.surface === 'utility'
           ? t('No adjustable options are available to vary on this tool.')
           : t('Select a text layer or photo to preview variations.');
-    } else if (showingOriginal) {
-      statusEl.textContent = cand
-        ? t('Comparing with original')
-        : t('Previewing original. Pick a variation to compare.');
     } else {
-      statusEl.textContent = t('Previewing: {name} (not saved yet)', { name: cand.label });
+      statusEl.textContent = cand && showingOriginal ? t('Comparing with original') : '';
     }
-    compareToggleBtn.setAttribute('aria-pressed', String(compareToggleOn));
-    compareHoldBtn.setAttribute('aria-pressed', String(compareHoldOn));
+    compareToggleBtn.setAttribute('aria-pressed', String(isComparing()));
   };
 
   const renderAlerts = (ctx: ActionContext): void => {
@@ -883,7 +875,6 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     const hasChoice = cand !== null;
 
     compareToggleBtn.disabled = !hasChoice;
-    compareHoldBtn.disabled = !hasChoice;
 
     // "More like this" only appears after a person has chosen a direction.
     moreLikeBtn.hidden = !chosenDirection || !items.length;
@@ -905,37 +896,33 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     keepBothBtn.disabled = !hasChoice || readOnly;
   };
 
-  /** Update radio selection state and roving tabIndex IN PLACE so keyboard focus is preserved. */
+  // A second press restores the original, so these are toggle buttons.
+  // Keep keyboard focus independent of the single active preview.
   const syncCardSelectionInPlace = (): void => {
-    const cards = [...listEl.querySelectorAll<HTMLButtonElement>('[data-try-card]')];
-    const hasSelected = selectedId !== null && cards.some((c) => c.getAttribute('data-try-card') === selectedId);
-    cards.forEach((card, index) => {
-      const id = card.getAttribute('data-try-card');
-      const checked = hasSelected ? id === selectedId : false;
-      card.setAttribute('aria-checked', String(checked));
-      card.classList.toggle('is-selected', checked);
-      card.tabIndex = hasSelected ? (checked ? 0 : -1) : (index === 0 ? 0 : -1);
+    const cards = listEl.querySelectorAll<HTMLButtonElement>('[data-try-card]');
+    cards.forEach((card) => {
+      card.setAttribute('aria-pressed', String(card.dataset.tryCard === selectedId));
     });
   };
 
-  const selectCandidate = (cand: VariationCandidate, optsSel: { focusCard?: boolean } = {}): void => {
+  const selectCandidate = (cand: VariationCandidate | null): void => {
     checkRevisionDrift();
     actionError = null;
-    selectedId = cand.id;
-    chosenDirection = cand.direction;
+    selectedId = cand?.id ?? null;
+    chosenDirection = cand?.direction;
     compareToggleOn = false;
     compareHoldOn = false;
     syncCardSelectionInPlace();
-    const card = listEl.querySelector<HTMLButtonElement>(`[data-try-card="${cand.id}"]`);
-    if (card) {
-      if (optsSel.focusCard) card.focus({ preventScroll: true });
-      setPlayState(card, 'focused');
-    }
     const freshCtx = opts.getContext();
     renderAlerts(freshCtx);
     syncButtons(freshCtx);
     syncPreview();
   };
+
+  const clearOutside = (event: MouseEvent): void => {
+    if (openState && selectedId && !event.composedPath().includes(root)) selectCandidate(null);
+  };
+  doc.addEventListener('click', clearOutside, true);
 
   const renderCards = (preserveFocus = false): void => {
     const hadFocusInList = preserveFocus && doc.activeElement instanceof Node && listEl.contains(doc.activeElement);
@@ -944,7 +931,6 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
       const card = doc.createElement('button');
       card.type = 'button';
       card.className = 'ctx-try__card';
-      card.setAttribute('role', 'radio');
       card.setAttribute('data-try-card', cand.id);
       card.setAttribute('data-try-direction', cand.direction);
 
@@ -952,33 +938,36 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
       nameEl.className = 'ctx-try__card-name';
       nameEl.textContent = cand.label;
 
-      const descEl = doc.createElement('span');
-      descEl.className = 'ctx-try__card-desc';
-      descEl.textContent = cand.description;
-
-      const summaryEl = doc.createElement('span');
-      summaryEl.className = 'ctx-try__card-summary';
-      summaryEl.textContent = cand.patch.summary;
-
-      card.append(nameEl, descEl, summaryEl);
-      card.addEventListener('click', () => {
-        selectCandidate(cand);
-      });
+      const check = safeIconNode(doc, 'check');
+      if (check) {
+        check.setAttribute('aria-hidden', 'true');
+        nameEl.appendChild(check);
+      }
+      card.appendChild(nameEl);
+      // A utility label already shows the field and its new value. Design
+      // variations can move several objects and need their change summary.
+      if (!cand.patch.inputPatches && cand.patch.summary) {
+        const summary = doc.createElement('span');
+        summary.className = 'ctx-try__card-summary';
+        summary.textContent = cand.patch.summary;
+        card.appendChild(summary);
+      }
+      card.addEventListener('click', () => selectCandidate(selectedId === cand.id ? null : cand));
       listEl.appendChild(card);
     }
     syncCardSelectionInPlace();
     if (hadFocusInList) {
-      const focusTarget = listEl.querySelector<HTMLButtonElement>('[data-try-card][tabindex="0"]');
-      focusTarget?.focus({ preventScroll: true });
+      const focusTarget = listEl.querySelector<HTMLButtonElement>('[data-try-card][aria-pressed="true"]');
+      (focusTarget ?? listEl.querySelector<HTMLButtonElement>('[data-try-card]'))?.focus({ preventScroll: true });
     }
   };
 
-  // WAI-ARIA radiogroup arrow-key navigation (Left/Right/Up/Down/Home/End)
+  // Arrow keys preview adjacent cards. Home and End go to the edges.
   listEl.addEventListener('keydown', (e) => {
     if (!items.length) return;
     const cards = [...listEl.querySelectorAll<HTMLButtonElement>('[data-try-card]')];
     if (!cards.length) return;
-    const currentIdx = cards.findIndex((c) => c === doc.activeElement || c.getAttribute('data-try-card') === selectedId);
+    const currentIdx = cards.findIndex((c) => c.matches(':focus'));
     let nextIdx = -1;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       nextIdx = currentIdx < 0 ? 0 : (currentIdx + 1) % cards.length;
@@ -992,7 +981,10 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     if (nextIdx < 0) return;
     e.preventDefault();
     const cand = items[nextIdx];
-    if (cand) selectCandidate(cand, { focusCard: true });
+    if (cand) {
+      cards[nextIdx]?.focus();
+      selectCandidate(cand);
+    }
   });
 
   const computeCandidates = (
@@ -1119,6 +1111,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   const close = (outcome: 'cancelled' | 'applied' | 'kept-both' = 'cancelled'): void => {
     if (!openState) return;
     openState = false;
+    stopCompare();
     compareToggleOn = false;
     compareHoldOn = false;
     actionError = null;
@@ -1150,8 +1143,47 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     );
   };
 
-  // Persistent Compare toggle
+  // Tap to toggle, or hold to see the original only until release. A hold
+  // consumes its own click so releasing never turns comparison back on.
+  let holdTimer: ReturnType<typeof setTimeout> | undefined;
+  let held = false;
+  const startCompare = (): void => {
+    if (compareToggleBtn.disabled || holdTimer !== undefined) return;
+    held = false;
+    holdTimer = setTimeout(() => {
+      holdTimer = undefined;
+      if (!openState || !currentCandidate()) return;
+      held = true;
+      compareHoldOn = true;
+      syncPreview();
+    }, 300);
+  };
+  const stopCompare = (): void => {
+    clearTimeout(holdTimer);
+    holdTimer = undefined;
+    if (!compareHoldOn) return;
+    compareHoldOn = false;
+    syncPreview();
+  };
+  compareToggleBtn.addEventListener('pointerdown', (e) => {
+    if (e.button === 0 && e.isPrimary !== false) startCompare();
+  });
+  compareToggleBtn.addEventListener('pointerup', stopCompare);
+  compareToggleBtn.addEventListener('pointercancel', stopCompare);
+  compareToggleBtn.addEventListener('pointerleave', stopCompare);
+  compareToggleBtn.addEventListener('blur', stopCompare);
+  compareToggleBtn.addEventListener('keydown', (e) => {
+    if (e.key === ' ' && !e.repeat) startCompare();
+    if (e.key === 'Enter') {
+      if (e.repeat) e.preventDefault();
+      held = false;
+    }
+  });
+  compareToggleBtn.addEventListener('keyup', (e) => {
+    if (e.key === ' ') stopCompare();
+  });
   compareToggleBtn.addEventListener('click', () => {
+    if (held) { held = false; return; }
     if (compareToggleBtn.disabled) return;
     checkRevisionDrift();
     compareToggleOn = !compareToggleOn;
@@ -1160,45 +1192,6 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     syncButtons(ctx);
     syncPreview();
   });
-
-  // Hold-to-compare (pointer & keyboard hold)
-  const beginHoldCompare = (): void => {
-    if (compareHoldBtn.disabled) return;
-    checkRevisionDrift();
-    if (compareHoldOn) return;
-    compareHoldOn = true;
-    const ctx = opts.getContext();
-    renderAlerts(ctx);
-    syncButtons(ctx);
-    syncPreview();
-  };
-  const endHoldCompare = (): void => {
-    if (!compareHoldOn) return;
-    compareHoldOn = false;
-    syncPreview();
-  };
-
-  compareHoldBtn.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.isPrimary === false) return;
-    beginHoldCompare();
-  });
-  compareHoldBtn.addEventListener('pointerup', endHoldCompare);
-  compareHoldBtn.addEventListener('pointercancel', endHoldCompare);
-  compareHoldBtn.addEventListener('pointerleave', endHoldCompare);
-  compareHoldBtn.addEventListener('keydown', (e) => {
-    if (e.key === ' ' || e.key === 'Enter') {
-      e.preventDefault();
-      beginHoldCompare();
-    }
-  });
-  compareHoldBtn.addEventListener('keyup', (e) => {
-    if (e.key === ' ' || e.key === 'Enter') {
-      e.preventDefault();
-      endHoldCompare();
-    }
-  });
-  doc.addEventListener('pointerup', endHoldCompare, { passive: true });
-  doc.addEventListener('pointercancel', endHoldCompare, { passive: true });
 
   // More like this (available once a direction is chosen)
   moreLikeBtn.addEventListener('click', () => {
@@ -1355,8 +1348,8 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
         openState = false;
         opts.preview.restore();
       }
-      doc.removeEventListener('pointerup', endHoldCompare);
-      doc.removeEventListener('pointercancel', endHoldCompare);
+      stopCompare();
+      doc.removeEventListener('click', clearOutside, true);
       root.removeEventListener('keydown', onRootKeyDown);
       root.remove();
     },

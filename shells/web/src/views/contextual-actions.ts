@@ -33,7 +33,7 @@ import {
   type EvaluatedAction,
 } from '../lib/action-registry.ts';
 import { icon, type IconName, type IconOpts } from '../lib/icons.ts';
-import { flashPlayState, setPlayState } from '../lib/shell-play.ts';
+import { flashPlayState } from '../lib/shell-play.ts';
 import { isTypingTarget } from '../lib/typing-target.ts';
 import { registerWhatStaysActions } from '../lib/what-stays-controls.ts';
 import { attachCtxBarDrag, type CtxBarDragHandle } from './contextual-actions-drag.ts';
@@ -905,8 +905,8 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   tryBtn.addEventListener('click', () => {
     howDoI.close(false);
     syncPanelAnchor(ca);
-    setPlayState(tryBtn, 'focused');
-    tryVariations.open(tryBtn);
+    if (tryVariations.isOpen()) tryVariations.close('cancelled');
+    else tryVariations.open(tryBtn);
   });
 
   helpBtn.addEventListener('click', () => {

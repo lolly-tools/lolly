@@ -110,6 +110,13 @@
     display: none;
   }
 
+  .ctx-try[data-ctx-dock="inline"] {
+    --ctx-clear-left: var(--safe-left, 0px);
+    --ctx-clear-right: var(--safe-right, 0px);
+    --ctx-clear-bottom: var(--safe-bottom, 0px);
+    max-block-size: min(62dvh, calc(100% - var(--sp-4) * 2 - var(--ctx-clear-bottom) - var(--vv-bottom, 0px)));
+  }
+
   .ctx-try[data-ctx-dock="inline"],
   .ctx-hdi[data-ctx-dock="inline"] {
     position: fixed;
@@ -471,6 +478,10 @@
     display: none;
   }
 
+  .ctx-try {
+    inline-size: min(680px, calc(100% - var(--sp-4) * 2 - var(--ctx-clear-left) - var(--ctx-clear-right)));
+  }
+
   .ctx-try__head,
   .ctx-hdi__head {
     display: flex;
@@ -521,11 +532,13 @@
 
   .ctx-try__cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: var(--sp-2);
   }
 
   .ctx-try__card {
+    min-block-size: var(--ui-size-target);
+    justify-content: center;
     appearance: none;
     display: flex;
     flex-direction: column;
@@ -548,21 +561,42 @@
     background: var(--ui-color-surface-muted);
   }
 
-  .ctx-try__card.is-selected {
+  .ctx-try__card:focus-visible {
+    outline: 2px solid var(--ui-color-focus-ring);
+    outline-offset: 1px;
+  }
+
+  .ctx-try__card[aria-pressed="true"] {
     background: var(--ui-color-selection-surface);
     box-shadow: var(--ui-edge-default), var(--ui-elevation-control);
   }
 
   .ctx-try__card-name {
-    font-size: var(--fs-xs);
+    display: flex;
+    inline-size: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    font-size: var(--fs-lg);
     font-weight: 700;
     overflow-wrap: anywhere;
   }
 
-  .ctx-try__card-desc {
-    font-size: var(--fs-xs);
-    color: var(--ui-color-text-muted);
-    overflow-wrap: anywhere;
+  .ctx-try__card-name svg {
+    flex: none;
+    visibility: hidden;
+  }
+
+  .ctx-try__card[aria-pressed="true"] .ctx-try__card-name svg {
+    visibility: visible;
+  }
+
+  .ctx-try__title {
+    font-size: var(--fs-xl);
+  }
+
+  .ctx-try__status:empty {
+    display: none;
   }
 
   .ctx-try__card-summary {
@@ -585,6 +619,22 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-1);
+  }
+
+  .ctx-try__commit-group {
+    margin-inline-start: auto;
+    justify-content: flex-end;
+  }
+
+  .ctx-try__footer .ctx-btn {
+    font-size: var(--fs-md);
+    padding-inline: var(--sp-3);
+    min-inline-size: var(--ui-size-target);
+    overflow-wrap: anywhere;
+  }
+
+  .ctx-try__footer .ctx-btn--primary {
+    padding-inline: var(--sp-5);
   }
 
   /* ── How do I local finder ────────────────────────────────────────────────── */
