@@ -1,0 +1,22 @@
+name: Brand Check
+
+on:
+  pull_request:
+    paths:
+      - "**/*.lolly"
+      - "**/*.svg"
+      - "**/*.pptx"
+      - "**/*tokens*.json"
+
+jobs:
+  brand-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Check brand rules and contrast
+        uses: ./ecosystem-pack/brand-check-action
+        with:
+          tokens: ecosystem-pack/brand-check-action/fixtures/tokens.json
+          paths: ecosystem-pack/brand-check-action/fixtures/passing.svg
+          strict: "true"

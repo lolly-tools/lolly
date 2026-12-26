@@ -1,0 +1,16 @@
+{
+  "name": "dtcg-gitlab-pajamas-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runnable W3C DTCG 2025.10 showcase: pipe published @gitlab/ui Pajamas design tokens straight into Lolly to render an editable PPTX deck, a data chart SVG/PNG, and a print PDF with deterministic contrast checks.",
+  "license": "MPL-2.0",
+  "scripts": {
+    "extract": "node scripts/extract-tokens.mjs",
+    "render": "node scripts/render-demo.mjs",
+    "demo": "node scripts/extract-tokens.mjs && node scripts/render-demo.mjs"
+  },
+  "dependencies": {
+    "@gitlab/ui": "^147.1.1"
+  }
+}

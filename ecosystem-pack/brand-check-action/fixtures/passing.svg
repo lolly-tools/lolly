@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="24" y="24" width="592" height="12" rx="6" fill="#7759c2"/>
+  <text x="24" y="88" font-family="sans-serif" font-size="28" font-weight="700" fill="#18171d">On-brand release banner</text>
+  <text x="24" y="128" font-family="sans-serif" font-size="16" fill="#3a383d">All colours come from tokens.json and clear WCAG AA contrast.</text>
+  <text x="24" y="160" font-family="sans-serif" font-size="14" fill="#646163">Muted label still passes at 6.12:1 against white.</text>
+</svg>
