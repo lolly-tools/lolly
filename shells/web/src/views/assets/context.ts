@@ -40,6 +40,16 @@ export interface DamSendOps {
   enhanceSourcesRail(root: HTMLElement): void;
   wireDragDrop(): () => void;
 }
+export interface PassportCred {
+  found: boolean;
+  state: string;
+  trusted: boolean;
+  approval?: boolean;
+  author?: string;
+  origin?: 'camera';
+  camera?: string;
+}
+
 export interface CatCtx {
   projects?: ReturnType<typeof import('./projects.ts').projectsOps>;
   remote?: ReturnType<typeof import('./remote.ts').remoteOps>;
@@ -142,7 +152,7 @@ export interface CatCtx {
   COLLAPSE_KEY: "lolly-catalog-collapsed";
   ALL_SECTION_KEYS: string[];
   FIRST_VISIT_COLLAPSED: string[];
-  PASSPORT_CRED_CACHE: Map<string, { found: boolean; state: string; trusted: boolean; approval?: boolean; } | null>;
+  PASSPORT_CRED_CACHE: Map<string, PassportCred | null>;
   modulesPlayable: boolean | null;
   SWATCH_DOWNLOADS: { fmt: SwatchExportFormat; label: string }[];
   bulkBarCfg: BulkBarConfig;

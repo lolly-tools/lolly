@@ -4,6 +4,7 @@ import { announce } from '../../a11y.ts';
 import { promptDialog } from '../../components/confirm-dialog.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { readAuthorDeclaration, withAuthorDeclaration } from '../../lib/asset-authorship.ts';
+import { readAssetRightsRecord } from '../../lib/asset-rights.ts';
 import { bindOp, type DetailsCtx } from './details-context.ts';
 
 export function renderAuthorship(dt: DetailsCtx): void {
@@ -12,9 +13,25 @@ export function renderAuthorship(dt: DetailsCtx): void {
   if (!box) return;
   box.replaceChildren();
   const declaration = readAuthorDeclaration(ref.meta);
+  const credAuthor = dt.verifiedCred?.found && dt.verifiedCred.state === 'valid' ? dt.verifiedCred.author : undefined;
+  const rightsRecord = readAssetRightsRecord((ref.meta as { rights?: unknown } | undefined)?.rights);
+  const catalogCreators = (rightsRecord?.creators ?? [])
+    .filter((party) => party.role !== 'publisher')
+    .map((party) => party.name)
+    .filter(Boolean)
+    .join(', ');
+  const attribution = typeof ref.meta?.attribution === 'string' && ref.meta.attribution.trim() ? ref.meta.attribution.trim() : '';
   const state = document.createElement('span');
   state.className = 'cat-origins-state';
-  state.textContent = declaration ? tRaw('{name} · self-declared', { name: declaration.name }) : t('Not declared');
+  if (declaration) {
+    state.textContent = tRaw('{name} · self-declared', { name: declaration.name });
+  } else if (credAuthor) {
+    state.textContent = tRaw('{name} · Content Credential', { name: credAuthor });
+  } else if (catalogCreators || attribution) {
+    state.textContent = tRaw('{name} · recorded by the catalog', { name: catalogCreators || attribution });
+  } else {
+    state.textContent = t('Not declared');
+  }
   box.append(state);
   if (!isUser) return;
   const controls = document.createElement('span');

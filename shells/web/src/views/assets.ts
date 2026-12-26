@@ -56,7 +56,7 @@ import type { AssetRef, HostV1 } from '@lolly-tools/core/host-v1';
 import { DOWNLOAD_ICON, PENCIL_ICON, REPLACE_ICON, STAR_ICON, TAG_ICON, TRASH_ICON } from './assets/shared.ts';
 import type { CatalogHost } from './assets/shared.ts';
 import { actionsOps } from './assets/actions.ts';
-import type { AssetPreviewOptions, CatCtx } from './assets/context.ts';
+import type { AssetPreviewOptions, CatCtx, PassportCred } from './assets/context.ts';
 import { projectsOps } from './assets/projects.ts';
 import { remoteOps } from './assets/remote.ts';
 import { readSourcesOpenPref, sourcesOps } from './assets/sources.ts';
@@ -350,7 +350,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   // the risk shows at the moment an ingredient is chosen).
   /** Inline passport credential results, per id|version - hashing an asset's
    *  bytes is not free, and paging back should be. */
-  const PASSPORT_CRED_CACHE = new Map<string, { found: boolean; state: string; trusted: boolean } | null>(); cat.PASSPORT_CRED_CACHE = PASSPORT_CRED_CACHE;
+  const PASSPORT_CRED_CACHE = new Map<string, PassportCred | null>(); cat.PASSPORT_CRED_CACHE = PASSPORT_CRED_CACHE;
   // Tracker modules (.xm/.it/.mod) are song data the libopenmpt worker renders to PCM.
   // Where that decoder cannot instantiate there is nothing to play, so the cards go
   // rather than sit there with a note glyph (Andy, 2026-09-03). Optimistic until the
