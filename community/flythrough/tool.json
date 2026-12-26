@@ -1,7 +1,7 @@
 {
   "id": "flythrough",
   "name": "Flythrough",
-  "version": "0.2.7",
+  "version": "0.3.0",
   "engineVersion": "^1.0.0",
   "status": "official",
   "singleInstance": true,
@@ -39,13 +39,14 @@
       "id": "move", "urlKey": "m", "label": "Camera flight", "section": "Scene", "type": "select", "default": "immersive",
       "options": [
         { "value": "custom", "label": "Custom (drive from poses)" },
+        { "value": "landscape", "label": "Exploded landscape" },
         { "value": "immersive", "label": "Dive inside" },
         { "value": "glide", "label": "Surface glide" },
         { "value": "orbit", "label": "Orbit" },
         { "value": "push-in", "label": "Push in" },
         { "value": "still", "label": "Still (hold first pose)" }
       ],
-      "help": "A preset flight, or Custom to drive the camera distance and height from the poses. Every pose property animates under any flight, except Still, which holds the first pose so you can set up a single pose on its own."
+      "help": "Exploded landscape turns SVG layers into terraces and floating details. Adjust Depth for lift and Extrusion for thickness. Custom uses the camera distance and height in each pose. Still holds the first pose."
     },
     { "id": "iso", "urlKey": "iso", "label": "Isometric (no perspective)", "section": "Scene", "type": "boolean", "default": false, "help": "Switches to a parallel projection, with no perspective convergence. Combine it with the pose Tilt sliders for a true isometric; Perspective is ignored while this is on." },
     { "id": "duration", "urlKey": "sec", "label": "Seconds", "section": "Scene", "type": "number", "display": "slider", "default": 6, "min": 1, "max": 30, "step": 0.5, "help": "Length of the move. Match the export Duration for a clean loop." },

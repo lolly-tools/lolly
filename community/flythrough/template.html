@@ -108,12 +108,38 @@
 
     var scene = new THREE.Scene();
     scene.background = new THREE.Color(cfg.background || '#0e1726');
-    // Lights so the EXTRUDED walls shade and read as solid (the flat textured fronts are
-    // MeshBasic / unlit, so the picture shows exactly as-is). The Light slider rakes the
-    // key harder for more form on the side walls.
-    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
-    var key = new THREE.DirectionalLight(0xffffff, 0.7 * (cfg.light != null ? cfg.light : 1));
-    key.position.set(0.4, 0.9, 2); scene.add(key);
+    var landscape = cfg.move === 'landscape' && !cfg.cameraSamples;
+    var intensity = cfg.light != null ? cfg.light : 1;
+    // A warm raking key and a cool edge light. Keep the artwork unlit.
+    scene.add(new THREE.HemisphereLight(0xf3f7ff, 0x798bb5, 1.02));
+    var key = new THREE.DirectionalLight(0xffefd9, 2.7 * intensity);
+    var rim = new THREE.DirectionalLight(0x91d7ff, 2.65 * intensity);
+    key.position.set(-3, 4, 2);
+    rim.position.set(3, 1, -2);
+    scene.add(key); scene.add(rim);
+    var bounce = new THREE.DirectionalLight(0xd4dcff, 1.25 * intensity);
+    bounce.position.set(-2, -1, 3);
+    scene.add(bounce);
+
+    // Soft studio sweep, tinted by the user's backdrop. This stays fixed
+    // behind the shot as the horizon moves.
+    var sky = null;
+    if (landscape) {
+      var sweep = document.createElement('canvas');
+      sweep.width = 1024; sweep.height = 576;
+      var paint = sweep.getContext('2d');
+      paint.fillStyle = cfg.background;
+      paint.fillRect(0, 0, 1024, 576);
+      var glow = paint.createRadialGradient(360, 240, 0, 360, 240, 660);
+      glow.addColorStop(0, 'rgba(158,201,255,0.32)');
+      glow.addColorStop(0.45, 'rgba(123,168,255,0.16)');
+      glow.addColorStop(1, 'rgba(9,14,34,0.12)');
+      paint.fillStyle = glow;
+      paint.fillRect(0, 0, 1024, 576);
+      sky = new THREE.CanvasTexture(sweep);
+      sky.colorSpace = THREE.SRGBColorSpace;
+      scene.background = sky;
+    }
 
     // Everything liftable lives in a GROUP: the Dive / Custom flights TILT this group back
     // like a floor (the far plane recedes to a horizon; depth becomes ground / extruded /
@@ -149,16 +175,6 @@
       else stackGroup.add(floorMesh);                   // rigid with the objects
     }
 
-    // Offscreen measuring SVG - the browser computes exact path geometry (getBBox +
-    // getPointAtLength) so we never hand-parse a `d` string. Reused for every path.
-    var SVGNS = 'http://www.w3.org/2000/svg';
-    var measSvg = document.createElementNS(SVGNS, 'svg');
-    measSvg.setAttribute('width', '10'); measSvg.setAttribute('height', '10');
-    measSvg.style.cssText = 'position:absolute;left:-99999px;top:-99999px;width:10px;height:10px;overflow:hidden;opacity:0;pointer-events:none';
-    document.body.appendChild(measSvg);
-    var measPath = document.createElementNS(SVGNS, 'path');
-    measSvg.appendChild(measPath);
-
     // near 0.05 (not 0.01): the depth buffer is hugely front-weighted, so pushing the near
     // plane out this much sharpens depth precision through the stack and is the real lever
     // against z-fighting between the layers and their extruded solids. Still closer than the
@@ -188,308 +204,359 @@
 
     var disposed = false, raf = 0;
     var textures = [], layerMeshes = [];
-    var animState = null;   // a per-frame re-rasterised animated-SVG shot (first cut: single plane)
     var dragPin = false;    // true while the user drags the canvas to articulate the subject
 
-    // Per-shot cache (window-scoped, survives the WebGL re-inits the shell fires on every
-    // input change): the parsed solid SHAPES and the rasterised layer CANVASES depend only on
-    // the SHOT, not the pose - so a pose-slider drag (shot unchanged) reuses them instead of
-    // re-sampling every path (a main-thread stall - hundreds of getPointAtLength) and
-    // re-rasterising every SVG (an async reload flicker) each frame, which is what made the
-    // sliders stall. Reset when the shot changes so a new picture never renders with the old
-    // one's geometry or pixels.
-    function flyCache() {
-      var c = window.__lollyFlyCache, key = cfg.shotUrl || '';
-      if (!c || c.shot !== key) { c = { shot: key, solids: {}, tex: {} }; window.__lollyFlyCache = c; }
-      return c;
-    }
-
-    // ── real extrusion: parse the BIG solid shapes out of a layer's SVG and build 3D
-    //    solids (front/back caps + side walls) coloured by fill. Small shapes, text-as-
-    //    paths, gradient/image fills and complex paths stay FLAT on the textured plane -
-    //    only cards / panels / buttons get true thickness, which keeps the poly count low. ──
-    function buildSolids(svgText, aspect, layerKey) {
-      var out = [];
-      var cache = flyCache();
-      var ck = (layerKey || 's') + '|' + Math.round((aspect || 1) * 1000);
-      var meshFromDesc = function (shape, color, order) {
-        var geo = new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 6, steps: 1 });
-        geo.computeVertexNormals();   // smooth wall shading (no banding); caps stay flat
-        var mat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.85, metalness: 0.0, transparent: false, side: THREE.FrontSide });
-        var mesh = new THREE.Mesh(geo, mat); mesh.visible = false; mesh.userData.order = order;
-        return mesh;
-      };
-      var cd = cache.solids[ck];
-      if (cd) {   // cache hit - reuse the parsed shapes; no DOM parse, no path sampling
-        for (var ci = 0; ci < cd.length; ci++) out.push(meshFromDesc(cd[ci].shape, cd[ci].color, ci));
-        return out;
-      }
-      var descs = [];
-      var store = function () { cache.solids[ck] = descs; return out; };
-      if (!svgText) return store();
-      var doc; try { doc = new DOMParser().parseFromString(svgText, 'image/svg+xml'); } catch (e) { return store(); }
-      if (!doc || doc.getElementsByTagName('parsererror').length) return store();
-      var vb = cfg.viewBox || { w: W, h: H }, vbW = vb.w || W, vbH = vb.h || H;
-      var pw = 2 * aspect, ph = 2, sx = pw / vbW, sy = ph / vbH;
-      var lx = function (x) { return (x / vbW - 0.5) * pw; };
-      var ly = function (y) { return (0.5 - y / vbH) * ph; };          // SVG y-down → three y-up
-      var minArea = 0.015 * vbW * vbH;   // skip anything under ~1.5% of the frame (text, tiny icons)
-      // A shape is skipped as a BACKPLATE only when it is essentially edge-to-edge (fills
-      // ≥94% of BOTH axes) - a true background whose extruded slab would z-fight its own
-      // texture. A large HERO shape (a logo, a gear, a chameleon body) is NOT a backplate
-      // just because it's big: it has margins on at least one axis, so it still extrudes.
-      // (The old 0.6-of-area cap wrongly filtered every hero logo out of the extrusion.)
-      var isBackplate = function (bw, bh) { return bw >= 0.94 * vbW && bh >= 0.94 * vbH; };
-      function resolveFill(el) {
-        var f = el.getAttribute('fill'), st = el.getAttribute('style');
-        if ((!f || f === '') && st) { var m = /fill\s*:\s*([^;]+)/.exec(st); if (m) f = m[1].trim(); }
-        if (!f || f === 'none' || f === 'transparent' || f === 'currentColor') return null;
-        // Gradient fill (linear/radial) → the average of its stop colours, so gradient
-        // shapes (e.g. the icon's radial-gradient "shadow" rings) still extrude with a tone.
-        var u = /^url\(['"]?#([^'")]+)/i.exec(f);
-        if (u) {
-          var grad = doc.getElementById(u[1]); if (!grad) return null;
-          var stops = grad.getElementsByTagName('stop'), r = 0, g = 0, b = 0, n = 0;
-          for (var k = 0; k < stops.length; k++) {
-            var sc = stops[k].getAttribute('stop-color'), ss = stops[k].getAttribute('style');
-            if (!sc && ss) { var mm = /stop-color\s*:\s*([^;]+)/.exec(ss); if (mm) sc = mm[1].trim(); }
-            if (!sc) continue;
-            try { var c = new THREE.Color(sc); r += c.r; g += c.g; b += c.b; n++; } catch (e) {}
+    // Work from the browser's final ink, including transformed paths, clips, holes,
+    // nested SVGs, gradients and images. A bounded mask is enough for the walls.
+    // The face keeps its own full resolution, even for tiny text and hairlines.
+    function inspectInk(cv, vector) {
+      var ratio = Math.min(1, 768 / Math.max(cv.width, cv.height));
+      var w = Math.max(1, Math.round(cv.width * ratio)), h = Math.max(1, Math.round(cv.height * ratio));
+      var mask = document.createElement('canvas');
+      mask.width = w; mask.height = h;
+      var ctx = mask.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(cv, 0, 0, w, h);
+      var rgba = ctx.getImageData(0, 0, w, h).data;
+      var left = w, right = 0, top = h, bottom = 0, area = 0;
+      var solidLeft = w, solidRight = 0, solidTop = h, solidBottom = 0;
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          var alpha = rgba[4 * (y * w + x) + 3];
+          if (!alpha) continue;
+          area += alpha / 255;
+          if (alpha >= 128) {
+            solidLeft = Math.min(solidLeft, x); solidRight = Math.max(solidRight, x + 1);
+            solidTop = Math.min(solidTop, y); solidBottom = Math.max(solidBottom, y + 1);
           }
-          if (n) { var col = new THREE.Color(); col.setRGB(r / n, g / n, b / n); return col; }
-          return new THREE.Color(0x808080);
+          left = Math.min(left, x); right = Math.max(right, x + 1);
+          top = Math.min(top, y); bottom = Math.max(bottom, y + 1);
         }
-        try { return new THREE.Color(f); } catch (e) { return null; }
       }
-      function roundedRect(x, y, w, h, r) {   // x,y = bottom-left in three-local units
-        r = Math.max(0, Math.min(r, w / 2, h / 2));
-        var s = new THREE.Shape();
-        s.moveTo(x + r, y); s.lineTo(x + w - r, y);
-        if (r > 0) s.quadraticCurveTo(x + w, y, x + w, y + r);
-        s.lineTo(x + w, y + h - r);
-        if (r > 0) s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        s.lineTo(x + r, y + h);
-        if (r > 0) s.quadraticCurveTo(x, y + h, x, y + h - r);
-        s.lineTo(x, y + r);
-        if (r > 0) s.quadraticCurveTo(x, y, x + r, y);
-        return s;
+      if (!area) return null;
+      // Trim clear margins before uploading. Keep padding for mipmaps.
+      var x0 = Math.max(0, Math.floor((left - 3) * cv.width / w));
+      var x1 = Math.min(cv.width, Math.ceil((right + 3) * cv.width / w));
+      var y0 = Math.max(0, Math.floor((top - 3) * cv.height / h));
+      var y1 = Math.min(cv.height, Math.ceil((bottom + 3) * cv.height / h));
+      var tile = cv;
+      if (x1 - x0 < cv.width || y1 - y0 < cv.height) {
+        tile = document.createElement('canvas');
+        tile.width = x1 - x0; tile.height = y1 - y0;
+        tile.getContext('2d').drawImage(cv, -x0, -y0);
       }
-      // Record the shape+colour into the per-shot cache AND build its mesh now. FrontSide,
-      // not DoubleSide: a closed opaque solid only needs its outward faces (DoubleSide's
-      // interior back-walls z-fought on thin shapes - the green cracks + duplicate "copies").
-      // meshFromDesc smooths the wall normals (no banding); it flips to DoubleSide only when
-      // x-ray/ghosted (updateStack). On a later re-init the cache hit above skips this parse.
-      function extrude(shape, color) {
-        descs.push({ shape: shape, color: color });
-        out.push(meshFromDesc(shape, color, out.length));   // order = paint order (index)
-      }
-      var i, el;
-      var rects = doc.getElementsByTagName('rect');
-      for (i = 0; i < rects.length; i++) {
-        el = rects[i];
-        var w = parseFloat(el.getAttribute('width')) || 0, h = parseFloat(el.getAttribute('height')) || 0;
-        if (w * h < minArea || isBackplate(w, h)) continue;
-        var fill = resolveFill(el); if (!fill) continue;
-        var x = parseFloat(el.getAttribute('x')) || 0, y = parseFloat(el.getAttribute('y')) || 0;
-        var rx = parseFloat(el.getAttribute('rx')); if (isNaN(rx)) rx = parseFloat(el.getAttribute('ry')) || 0;
-        extrude(roundedRect(lx(x), ly(y + h), w * sx, h * sy, rx * sx), fill);
-      }
-      var circles = doc.getElementsByTagName('circle');
-      for (i = 0; i < circles.length; i++) {
-        el = circles[i];
-        var r = parseFloat(el.getAttribute('r')) || 0;
-        if (Math.PI * r * r < minArea || isBackplate(2 * r, 2 * r)) continue;
-        var cfl = resolveFill(el); if (!cfl) continue;
-        var cs = new THREE.Shape();
-        cs.absellipse(lx(parseFloat(el.getAttribute('cx')) || 0), ly(parseFloat(el.getAttribute('cy')) || 0), r * sx, r * sy, 0, Math.PI * 2, false, 0);
-        extrude(cs, cfl);
-      }
-      var ells = doc.getElementsByTagName('ellipse');
-      for (i = 0; i < ells.length; i++) {
-        el = ells[i];
-        var erx = parseFloat(el.getAttribute('rx')) || 0, ery = parseFloat(el.getAttribute('ry')) || 0;
-        if (Math.PI * erx * ery < minArea || isBackplate(2 * erx, 2 * ery)) continue;
-        var efl = resolveFill(el); if (!efl) continue;
-        var es = new THREE.Shape();
-        es.absellipse(lx(parseFloat(el.getAttribute('cx')) || 0), ly(parseFloat(el.getAttribute('cy')) || 0), erx * sx, ery * sy, 0, Math.PI * 2, false, 0);
-        extrude(es, efl);
-      }
-      // Compose the transform chain (self + every ancestor <g transform>) into one matrix,
-      // so a path that carries - or sits under - a transform still lands on the picture. The
-      // shared measPath ignores transforms (getBBox/getPointAtLength are local), so we bake
-      // the CTM into each sampled point ourselves instead of hand-multiplying matrices.
-      function pathCtm(node) {
-        var parts = [];
-        for (var n = node; n && n.nodeType === 1 && (n.tagName || '').toLowerCase() !== 'svg'; n = n.parentNode) {
-          var t = n.getAttribute && n.getAttribute('transform'); if (t) parts.unshift(t);   // outermost first
-        }
-        if (!parts.length) return null;
-        var mtx = null;
-        try {
-          measPath.setAttribute('transform', parts.join(' '));
-          var cons = measPath.transform && measPath.transform.baseVal && measPath.transform.baseVal.consolidate();
-          mtx = cons ? cons.matrix : null;
-        } catch (e) { mtx = null; }
-        measPath.removeAttribute('transform');
-        return mtx;
-      }
-      // PATHS (the icon's whole body). The browser computes the geometry: getTotalLength +
-      // getPointAtLength sample the outline into a polyline; subpaths (holes) are detected as
-      // big jumps between samples and split into ShapePath subpaths, so ShapePath.toShapes
-      // carves the holes correctly. Area is gated in TRANSFORMED viewBox units - tiny (text
-      // glyphs) and near-full-frame (backgrounds) both stay flat on the texture.
-      var paths = doc.getElementsByTagName('path');
-      for (i = 0; i < paths.length; i++) {
-        el = paths[i];
-        var pf = resolveFill(el); if (!pf) continue;
-        var d = el.getAttribute('d'); if (!d) continue;
-        measPath.setAttribute('d', d);
-        var len; try { len = measPath.getTotalLength(); } catch (e) { continue; }
-        if (!(len > 0)) continue;
-        var mtx = pathCtm(el);
-        var steps = Math.max(32, Math.min(400, Math.round(len / 4)));
-        var pts = [], minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
-        for (var t2 = 0; t2 <= steps; t2++) {
-          var lp; try { lp = measPath.getPointAtLength(len * t2 / steps); } catch (e) { break; }
-          var vp = mtx ? lp.matrixTransform(mtx) : lp;
-          pts.push(vp);
-          if (vp.x < minx) minx = vp.x; if (vp.x > maxx) maxx = vp.x;
-          if (vp.y < miny) miny = vp.y; if (vp.y > maxy) maxy = vp.y;
-        }
-        if (pts.length < 3) continue;
-        var pw2 = maxx - minx, ph2 = maxy - miny, area = pw2 * ph2;
-        if (area < minArea || isBackplate(pw2, ph2)) continue;
-        var diag2 = Math.hypot(pw2, ph2), jump = diag2 * 0.06;
-        // Drop points closer than ~0.4% of the shape's diagonal to the previous KEPT point:
-        // getPointAtLength bunches samples at tight corners / a spiral's centre, and those
-        // near-coincident points make zero-area wall quads that show as thin cracks. A
-        // subpath break (a jump) always emits a fresh moveTo regardless.
-        var minStep = diag2 * 0.004;
-        var sp = new THREE.ShapePath(), prev = null, started = false;
-        for (var q = 0; q < pts.length; q++) {
-          var p = pts[q];
-          var jumped = prev && Math.hypot(p.x - prev.x, p.y - prev.y) > jump;
-          if (jumped) { sp.moveTo(lx(p.x), ly(p.y)); prev = p; continue; }
-          if (started && prev && Math.hypot(p.x - prev.x, p.y - prev.y) < minStep) continue;
-          if (!started) sp.moveTo(lx(p.x), ly(p.y));
-          else sp.lineTo(lx(p.x), ly(p.y));
-          started = true; prev = p;
-        }
-        var shapes; try { shapes = sp.toShapes(true); } catch (e) { shapes = []; }
-        for (var sh = 0; sh < shapes.length; sh++) extrude(shapes[sh], pf);
-      }
-      return store();
-    }
-
-    // ── texture loading (rasterise onto a fixed-size canvas: robust for SVG AND raster) ──
-    var layers = (cfg.layers && cfg.layers.length >= 2) ? cfg.layers : null;
-    var toLoad = layers ? layers.length : 1;
-    var loaded = 0;
-    function onLoaded() { loaded++; renderFrame(0); if (loaded >= toLoad) fireReady(); }
-    // Wrap a rasterised canvas in a fresh texture (called on both the load path and a cache
-    // hit). The canvas is CPU-side and survives the old renderer's dispose(), so re-wrapping
-    // it is cheap; only the GPU re-upload is unavoidable on a new context.
-    function texFromCanvas(cv) {
-      var tex = new THREE.CanvasTexture(cv); tex.needsUpdate = true;
-      if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
-      try { tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); } catch (e) {}
-      return tex;
-    }
-    function rasterTex(url, aspect, texW, cb, texKey) {
-      var cache = flyCache(), tk = (texKey || 't') + '|' + Math.round(texW);
-      var hit = cache.tex[tk];
-      if (hit) { cb(texFromCanvas(hit.cv), hit.a); return; }   // cache hit - no Image reload
-      var img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = function () {
-        if (disposed || !alive()) { cb(null); return; }
-        var a = (aspect && aspect > 0) ? aspect : ((img.naturalWidth || W) / (img.naturalHeight || H));
-        var TW = Math.max(1, Math.round(texW)), TH = Math.max(1, Math.round(TW / a));
-        var cv = document.createElement('canvas'); cv.width = TW; cv.height = TH;
-        var cx = cv.getContext('2d'); cx.clearRect(0, 0, TW, TH);
-        try { cx.drawImage(img, 0, 0, TW, TH); } catch (e) { console.error('[flythrough] draw failed', e); cb(null); return; }
-        cache.tex[tk] = { cv: cv, a: a };
-        cb(texFromCanvas(cv), a);
+      return {
+        cv: tile, area: area / (w * h),
+        bounds: { left: solidLeft / w, right: solidRight / w, top: solidTop / h, bottom: solidBottom / h },
+        x: (x0 + x1) / (2 * cv.width) - 0.5, y: 0.5 - (y0 + y1) / (2 * cv.height),
+        w: tile.width / cv.width, h: tile.height / cv.height,
+        rings: vector ? outlines(rgba, w, h) : []
       };
-      img.onerror = function () { console.error('[flythrough] image load failed:', String(url).slice(0, 64)); cb(null); };
-      img.src = url;
     }
 
-    // An SVG with only a viewBox (no width/height - the common case) rasterises at its tiny
-    // intrinsic size and then upscales, which is what aliases a dive-in. Force an explicit
-    // high-res width/height into the root so the browser rasterises the VECTOR at that size.
-    function sizedSvgDataUrl(markup, texW, texH) {
-      var sized = markup.replace(/<svg\b([^>]*)>/i, function (m, attrs) {
-        var a = attrs.replace(/\s(?:width|height)\s*=\s*"[^"]*"/gi, '');
-        return '<svg' + a + ' width="' + Math.round(texW) + '" height="' + Math.round(texH) + '">';
+    // Trace each boundary with solid pixels on its right, including inner
+    // boundaries. No cap triangulation or bridges between disjoint subpaths.
+    function outlines(rgba, w, h) {
+      var stride = w + 1, edges = new Uint8Array(stride * (h + 1));
+      var step = [1, stride, -1, -stride];
+      function solid(x, y) {
+        return x >= 0 && x < w && y >= 0 && y < h && rgba[4 * (x + y * w) + 3] >= 128;
+      }
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          if (!solid(x, y)) continue;
+          var id = x + y * stride;
+          if (!solid(x, y - 1)) edges[id] |= 1;
+          if (!solid(x + 1, y)) edges[id + 1] |= 2;
+          if (!solid(x, y + 1)) edges[id + stride + 1] |= 4;
+          if (!solid(x - 1, y)) edges[id + stride] |= 8;
+        }
+      }
+      var rings = [], budget = 6000;
+      for (var start = 0; start < edges.length && budget > 0; start++) {
+        if (!edges[start]) continue;
+        var at = start, dir = 0, run = [], twiceArea = 0;
+        do {
+          var bits = edges[at];
+          // Prefer a right turn at a diagonal contact.
+          dir = bits & (1 << ((dir + 1) % 4)) ? (dir + 1) % 4 :
+            bits & (1 << dir) ? dir : bits & (1 << ((dir + 3) % 4)) ? (dir + 3) % 4 : (dir + 2) % 4;
+          if (!(bits & (1 << dir))) break;
+          edges[at] &= ~(1 << dir);
+          var px = at % stride, py = Math.floor(at / stride);
+          run.push([px, py]);
+          twiceArea += dir === 0 ? -py : dir === 1 ? px : dir === 2 ? py : -px;
+          at += step[dir];
+        } while (at !== start && run.length <= 16000);
+        if (at !== start || Math.abs(twiceArea) < Math.max(42, w * h * 0.0006)) continue;
+        // Simplify the closed contour to within a mask pixel. Keep genuine
+        // corners but avoid a separate lighting normal per stairstep.
+        var end = run.length, keep = new Uint8Array(end + 1);
+        run.push(run[0]); keep[0] = 1;
+        var spans = [[0, end]];
+        while (spans.length) {
+          var span = spans.pop(), a = run[span[0]], b = run[span[1]];
+          var dx = b[0] - a[0], dy = b[1] - a[1], len2 = dx * dx + dy * dy;
+          var best = 0.92, split = 0;
+          for (var j = span[0] + 1; j < span[1]; j++) {
+            var u = run[j][0] - a[0], v = run[j][1] - a[1];
+            var t = Math.min(1, Math.max(0, (u * dx + v * dy) / (len2 || 1)));
+            var err = (u - dx * t) ** 2 + (v - dy * t) ** 2;
+            if (err > best) { best = err; split = j; }
+          }
+          if (split) { keep[split] = 1; spans.push([span[0], split], [split, span[1]]); }
+        }
+        var ring = [];
+        for (var q = 0; q < end; q++) {
+          if (!keep[q]) continue;
+          var p = run[q], next = run[(q + 2) % end];
+          var ix = Math.round((p[0] + next[0]) / 2 - (next[1] - p[1]) - 0.5);
+          var iy = Math.round((p[1] + next[1]) / 2 + (next[0] - p[0]) - 0.5);
+          var offset = 4 * (Math.min(w - 1, Math.max(0, ix)) + Math.min(h - 1, Math.max(0, iy)) * w);
+          var tint = new THREE.Color().setRGB(rgba[offset] / 255, rgba[offset + 1] / 255, rgba[offset + 2] / 255, THREE.SRGBColorSpace);
+          ring.push({ x: p[0] / w - 0.5, y: 0.5 - p[1] / h, tint: tint });
+        }
+        if (ring.length >= 3 && ring.length <= budget) { rings.push(ring); budget -= ring.length; }
+      }
+      return rings;
+    }
+
+    // One indexed mesh per layer. The shoulder catches a fine highlight,
+    // the foot falls into ambient shade. No solid front cap behind the ink.
+    function buildWalls(rings) {
+      if (!rings.length) return null;
+      var pos = [], colors = [], indices = [];
+      var profile = [[-0.0025, 0, 1.22], [0.0035, -0.045, 0.83], [0.0035, -0.85, 0.43], [0, -1, 0.12]];
+      rings.forEach(function (ring) {
+        var first = pos.length / 3, n = ring.length;
+        ring.forEach(function (point, j) {
+          var prev = ring[(j + n - 1) % n], next = ring[(j + 1) % n];
+          var dx = (next.x - prev.x) * planeW, dy = (next.y - prev.y) * planeH;
+          var len = Math.hypot(dx, dy) || 1, c = point.tint;
+          for (var r = 0; r < profile.length; r++) {
+            var row = profile[r], a = first + j * 4 + r, b = first + ((j + 1) % n) * 4 + r;
+            pos.push(point.x * planeW - dy * row[0] / len, point.y * planeH + dx * row[0] / len, row[1]);
+            var gleam = [0.11, 0.035, 0.012, 0.005][r];
+            colors.push(c.r * row[2] + gleam, c.g * row[2] + gleam * 1.3, c.b * row[2] + gleam * 1.8);
+            if (r) indices.push(a - 1, b - 1, a, a, b - 1, b);
+          }
+        });
       });
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sized);
+      var geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+        vertexColors: true, roughness: 0.55, metalness: 0.05, transparent: true, side: THREE.FrontSide
+      }));
     }
+    // Rasterise once, then reuse the tiles when a pose slider repaints the tool.
+    // Cache only the current shot at one resolution. The GPU resources are
+    // always per renderer, including when gallery tiles share the same image.
+    var layers = cfg.layers && cfg.layers.length >= 2 ? cfg.layers : null;
+    var cacheKey = [cfg.shotUrl, layers ? layers.length : 0, baseW].join('|');
+    var cache = window.__lollyFlyCache;
+    if (!cache || cache.key !== cacheKey) {
+      cache = { key: cacheKey, tiles: [] };
+      window.__lollyFlyCache = cache;
+    }
+    function raster(url, aspect, width, index, vector) {
+      if (cache.tiles[index] !== undefined) return Promise.resolve(cache.tiles[index]);
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () {
+          if (disposed || !alive()) { resolve(null); return; }
+          try {
+            var a = aspect || (img.naturalWidth || W) / (img.naturalHeight || H);
+            var cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(Math.min(width, 4096 * a)));
+            cv.height = Math.max(1, Math.round(Math.min(4096, cv.width / a)));
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            var ink = inspectInk(cv, vector);
+            if (ink) ink.aspect = a;
+            cache.tiles[index] = ink;
+            resolve(ink);
+          } catch (err) { reject(err); }
+        };
+        img.onerror = function () { reject(new Error('Image decode failed')); };
+        img.src = url;
+      });
+    }
+
     function svgAspect(markup) {
-      var vb = /viewBox\s*=\s*"([^"]+)"/i.exec(markup);
-      if (vb) { var p = vb[1].split(/[\s,]+/).map(parseFloat); if (p.length === 4 && p[3] > 0) return p[2] / p[3]; }
-      return 1;
-    }
-
-    // One layer: the FRONT textured plane (DoubleSide, so it stays visible when the camera
-    // flies through it), a soft SHADOW, and the extruded SOLIDS for its big shapes.
-    function addLayer(tex, unitZ, aspect, svgText, layerKey) {
-      textures.push(tex);
-      planeH = 2; planeW = 2 * aspect;
-      var geo = new THREE.PlaneGeometry(planeW, planeH);
-      var front = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide }));
-      var shadow = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: 0x000000, depthWrite: false, side: THREE.DoubleSide }));
-      shadow.visible = false;
-      var solids = buildSolids(svgText, aspect, layerKey);
-      for (var k = 0; k < solids.length; k++) stackGroup.add(solids[k]);
-      stackGroup.add(shadow); stackGroup.add(front);
-      layerMeshes.push({ front: front, shadow: shadow, solids: solids, unitZ: unitZ });
-      fitDist = (planeH / 2) / Math.tan(d2r(REF_FOV) / 2);
-    }
-
-    if (layers) {
-      var vb = cfg.viewBox;
-      var aspect = (vb && vb.h > 0) ? (vb.w / vb.h) : (W / H);
-      var N = layers.length;
-      // Supersampled, shrinking as the layer count grows so many layers don't exhaust GPU
-      // memory - but never below the export size, so edges stay crisp on a dive-in.
-      var texW = Math.max(1024, Math.min(2048, Math.round(baseW * 2.4 / Math.sqrt(N))));
-      for (var i = 0; i < N; i++) {
-        (function (i) {
-          var svgText = layers[i].svg;
-          var url = sizedSvgDataUrl(svgText, texW, texW / aspect);
-          rasterTex(url, aspect, texW, function (tex) {
-            if (disposed || !alive() || !tex) { onLoaded(); return; }
-            addLayer(tex, i - (N - 1) / 2, aspect, svgText, 'L' + i);   // back → front
-            onLoaded();
-          }, 'L' + i);
-        })(i);
+      var vb = /<svg\b[^>]*?\bviewBox\s*=\s*["']([^"']+)["']/i.exec(markup);
+      if (vb) {
+        var p = vb[1].trim().split(/[\s,]+/).map(Number);
+        if (p.length === 4 && p[2] > 0 && p[3] > 0 && Number.isFinite(p[2] / p[3])) return p[2] / p[3];
       }
-    } else {
-      var tw = Math.min(4096, baseW * 2);
-      var url = cfg.shotUrl;
-      var done = function (tex, a) {
-        if (disposed || !alive() || !tex) { message('Could not load the image.'); onLoaded(); return; }
-        addLayer(tex, 0, a, singleSvg, 'single'); onLoaded();
+      return null;
+    }
+
+    function vectorTile(markup, width, index) {
+      var a = svgAspect(markup);
+      if (!a && cfg.viewBox && cfg.viewBox.h > 0) a = cfg.viewBox.w / cfg.viewBox.h;
+      if (a) {
+        width = Math.max(1, Math.round(Math.min(width, 4096 * a)));
+        markup = markup.replace(/<svg\b([^>]*)>/i, function (m, attrs) {
+          var clean = attrs.replace(/\s(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+          return '<svg' + clean + ' width="' + width + '" height="' + Math.max(1, Math.round(width / a)) + '">';
+        });
+      }
+      return raster('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup), a, width, index, true);
+    }
+
+    async function loadTiles() {
+      if (!layers) {
+        var url = cfg.shotUrl, width = Math.min(4096, baseW * 2);
+        if (/\.svg(\?|#|$)|^data:image\/svg|^blob:/i.test(url)) {
+          try {
+            var txt = await (await fetch(url)).text();
+            if (/<svg\b/i.test(txt)) return [await vectorTile(txt, width, 0)];
+          } catch (err) { /* Let the image decoder try the original URL. */ }
+        }
+        return [await raster(url, null, width, 0, false)];
+      }
+      // Bound concurrent decodes and total raster area, including tall shots.
+      // Never discard ink from an approximate SVG bbox: a filter or clip can
+      // move it. Empty tiles fall out before they take a slot in the scene.
+      var result = new Array(layers.length), cursor = 0;
+      var a = cfg.viewBox && cfg.viewBox.h > 0 ? cfg.viewBox.w / cfg.viewBox.h : W / H;
+      var resolution = Math.min(3072, baseW * 1.85, Math.sqrt(42000000 * a / layers.length));
+      async function decode() {
+        while (cursor < layers.length && alive() && !disposed) {
+          var i = cursor++;
+          result[i] = await vectorTile(layers[i].svg, resolution, i);
+        }
+      }
+      await Promise.all([decode(), decode(), decode()]);
+      return result.filter(Boolean);
+    }
+
+    // Project the caster onto the actual surface below it. Both maps are in
+    // the receiver's local frame. Explicit mip levels give a continuous soft
+    // penumbra without a camera-relative shadow map or per-frame noise.
+    function castOnto(layer, base) {
+      var params = {
+        ink: { value: layer.front.material.map }, surface: { value: base.front.material.map },
+        extent: { value: new THREE.Vector2() },
+        castSize: { value: new THREE.Vector2() },
+        shift: { value: new THREE.Vector2() }, blur: { value: new THREE.Vector2() },
+        strength: { value: 0 }, lod: { value: 0 }
       };
-      var singleSvg = null;   // set to the SVG markup when the single shot is a vector (below)
-      // If the single shot is a vector (SVG - or any imported vector, which becomes SVG),
-      // fetch its markup and sample it at high res via its viewBox; a raster loads directly
-      // (no wasteful text fetch).
-      var maybeSvg = /\.svg(\?|#|$)/i.test(url) || /^data:image\/svg/i.test(url) || /^blob:/i.test(url);
-      if (maybeSvg) {
-        fetch(url).then(function (r) { return r.text(); }).then(function (txt) {
-          if (disposed || !alive()) return;
-          if (/<svg/i.test(txt)) { singleSvg = txt; var a = svgAspect(txt); rasterTex(sizedSvgDataUrl(txt, tw, tw / a), a, tw, done, 'single'); }
-          else rasterTex(url, null, tw, done, 'single');
-        }).catch(function () { rasterTex(url, null, tw, done, 'single'); });
-      } else {
-        rasterTex(url, null, tw, done, 'single');
+      var material = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, uniforms: params,
+        vertexShader: [
+          'varying vec2 st;',
+          '#include <common>',
+          '#include <logdepthbuf_pars_vertex>',
+          'void main(){ st=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);',
+          '#include <logdepthbuf_vertex>',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          '#include <logdepthbuf_pars_fragment>',
+          'uniform sampler2D ink, surface;',
+          'uniform vec2 shift, extent, castSize, blur;',
+          'uniform float strength, lod;',
+          'varying vec2 st;',
+          'float tap(vec2 q){',
+          '  vec2 edge = smoothstep(vec2(0.0), blur, min(q, 1.0-q));',
+          '  return edge.x * edge.y * textureLod(ink,q,lod).a;',
+          '}',
+          'void main(){',
+          '#include <logdepthbuf_fragment>',
+          '  vec2 p = (st-0.5)*castSize + 0.5;',
+          '  float a = 4.0*tap(p);',
+          '  a += tap(p+blur)+tap(p-blur)+tap(p+vec2(blur.x,-blur.y))+tap(p+vec2(-blur.x,blur.y));',
+          '  vec2 uv = (st-0.5)*extent + 0.5 + shift;',
+          '  vec2 edge = smoothstep(vec2(0.0),fwidth(uv),min(uv,1.0-uv));',
+          '  gl_FragColor=vec4(0.015,0.025,0.06, strength * edge.x * edge.y * texture2D(surface,uv).a * a / 8.0);',
+          '}'
+        ].join('\n')
+      });
+      var shadow = new THREE.Mesh(layer.front.geometry, material);
+      stackGroup.add(shadow);
+      return shadow;
+    }
+
+    function buildScene(tiles) {
+      if (disposed || !alive()) return;
+      if (!tiles.length || !tiles[0]) throw new Error('No visible image');
+      planeW = 2 * tiles[0].aspect;
+      fitDist = 1 / Math.tan(d2r(REF_FOV) / 2);
+      // Choose the flying pieces before assigning heights so captions and
+      // other overlays always inherit the height of the panel below.
+      var islands = tiles.map(function (tile, i) {
+        var ridge = 0.5 + 0.5 * Math.cos(tile.x * 12 + tile.y * 6 + i * 1.05);
+        var cropped = tile.h < 0.14 && Math.abs(tile.y) + tile.h / 2 > 0.499;
+        var rail = tile.h > 0.9 || tile.w > 0.9 || (tile.w > 0.55 && tile.h < 0.12);
+        var inset = i > 0 && !cropped && !rail;
+        return { ridge: cropped ? ridge * 0.16 : ridge, rail: rail, inset: inset,
+          airborne: inset && (tile.area < 0.04 || (tile.area < 0.27 && ridge > 0.69)) };
+      });
+      if (!islands.some(function (item) { return item.airborne; })) {
+        var panel = islands.find(function (item) { return item.inset; });
+        if (panel) panel.airborne = true;
       }
+      tiles.forEach(function (tile, i) {
+        var tex = new THREE.CanvasTexture(tile.cv);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        textures.push(tex);
+        var w = tile.w * planeW, h = tile.h * planeH;
+        var front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
+          map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true
+        }));
+        var wall = buildWalls(tile.rings);
+        if (wall) stackGroup.add(wall);
+        stackGroup.add(front);
+        var L = { front: front, wall: wall, w: w, h: h, x: tile.x * planeW, y: tile.y * planeH,
+          area: tile.area, tier: 0, base: null, shadow: null };
+        // Overlapping artwork keeps its paint order. Independent islands
+        // can rise to different heights, irrespective of SVG source order.
+        var level = 0;
+        for (var j = 0; j < i; j++) {
+          var other = layerMeshes[j];
+          var dx = Math.abs(other.x - L.x), dy = Math.abs(other.y - L.y);
+          if (dx >= (other.w + w) / 2 || dy >= (other.h + h) / 2) continue;
+          // A slide's soft shadow can reach into a toolbar. Only let
+          // solid overlap carry the toolbar up with the slide.
+          var box = tile.bounds, prev = tiles[j].bounds;
+          var beside = islands[i].rail && other.airborne &&
+            (box.right <= prev.left || box.left >= prev.right || box.top >= prev.bottom || box.bottom <= prev.top);
+          if (!beside) level = Math.max(level, other.tier);
+          if (dx < other.w / 2 && dy < other.h / 2 && other.area >= L.area * 0.42) L.base = other;
+        }
+        var ridge = islands[i].ridge;
+        L.airborne = islands[i].airborne;
+        L.tier = i === 0 ? 0 : Math.max(level + 0.055,
+          L.airborne ? 0.55 + 0.26 * ridge : 0.065 + 0.20 * ridge * (1 - tile.area));
+        L.rail = islands[i].rail;
+        if (L.base && cfg.shadow > 0) L.shadow = castOnto(L, L.base);
+        layerMeshes.push(L);
+      });
+      var maxTier = Math.max(1, ...layerMeshes.map(function (l) { return l.tier; }));
+      layerMeshes.forEach(function (l) { l.tier /= maxTier; });
+      // Fix the transparent paint order once. Never let camera distance or
+      // asynchronous decode order decide which island occludes a neighbour.
+      var order = layerMeshes.slice();
+      if (landscape) order.sort(function (a, b) { return a.tier - b.tier; });
+      order.forEach(function (l, i) {
+        l.front.renderOrder = i * 3 + 1;
+        if (l.wall) {
+          l.wall.renderOrder = i * 3;
+          l.wall.geometry.translate(-l.x, -l.y, 0);
+        }
+      });
+      if (!canvas.isConnected) { disposeAll(); return; }
+      renderFrame(0);
+      fireReady();
+      loop();
     }
 
     // ── per-frame: tween the STACK state (Depth / Opacity / Extrusion) from the pose ──
-    function updateStack(ps) {
+    function updateStack(ps, s) {
       var depth = ps.depth != null ? ps.depth : 1;
       var opacity = ps.opacity != null ? ps.opacity : 1;
       var extrude = ps.extrude || 0;
@@ -510,45 +577,59 @@
         }
       }
       var N = layerMeshes.length;
-      var gap = N > 1 ? (0.7 * depth) / (N - 1) : 0;
-      var realDepth = extrude * 0.5;
-      var opaque = opacity >= 0.999, showEx = realDepth > 0.001;
+      var lift = landscape && N > 1 ? s * depth * 0.71 : 0;
+      var gap = N > 1 ? 0.7 * depth / (N - 1) : 0;
       for (var i = 0; i < N; i++) {
-        var L = layerMeshes[i], z = L.unitZ * gap;
-        L.front.position.z = z;
-        L.front.material.opacity = opacity; L.front.material.depthWrite = opaque;
-        for (var k = 0; k < L.solids.length; k++) {
-          var sm = L.solids[k];
-          sm.visible = showEx;
-          if (showEx) {
-            // Front cap sits just behind the textured face; the solid extrudes AWAY from
-            // the lens. scale.z is the animating thickness (unit geometry, no rebuild). The
-            // solid stays OPAQUE (occludes the texture from behind) until Opacity < 1.
-            // Front caps are STAGGERED by paint order (last-painted a hair in front) so a
-            // shape sitting ON another - a square on a card - never shares its cap plane and
-            // z-fights. All stay behind the texture (topOrder → 0.006, earlier further back).
-            var back = 0.008 + (L.solids.length - 1 - (sm.userData.order || 0)) * 0.0026;
-            sm.scale.z = realDepth;
-            sm.position.z = z - back - realDepth;
-            var wantT = opacity < 0.999;
-            // Opaque solids cull back-faces (FrontSide - clean walls). A GHOSTED solid needs
-            // its back walls drawn or it reads as a hollow shell, so x-ray flips to DoubleSide.
-            var wantSide = wantT ? THREE.DoubleSide : THREE.FrontSide;
-            if (sm.material.transparent !== wantT || sm.material.side !== wantSide) {
-              sm.material.transparent = wantT; sm.material.side = wantSide; sm.material.needsUpdate = true;
-            }
-            sm.material.opacity = opacity;
-            sm.material.depthWrite = true;
-          }
+        var L = layerMeshes[i];
+        var z = landscape ? (L.tier * (1 + (1 - L.tier) * (1 - s) * 0.48) - 0.24) * lift : (i - (N - 1) / 2) * gap;
+        var drift = L.airborne ? 0.11 : L.rail && L.area < 0.35 ? 0.15 : 0.03;
+        var spread = landscape ? 1 + lift * drift : 1;
+        var x = L.x * spread, y = L.y * spread;
+        L.front.position.set(x, y, z);
+        L.front.material.opacity = opacity;
+        // Tilt the hovering cards toward the lens around their own centres.
+        L.front.rotation.x = landscape && L.airborne ? d2r(24 * s) : 0;
+        var base = L.base;
+        var above = base ? z - base.front.position.z : z + 0.24 * lift;
+        var thickness = extrude * 0.5;
+        if (landscape) {
+          // Large panels grow from the ground, smaller cutouts drift clear.
+          var reach = L.airborne ? 0.16 : 1;
+          thickness = i ? Math.min(above * reach, s * extrude * (L.airborne ? 0.46 : L.rail ? 1 : 3.1)) : s * extrude * 0.42;
+        } else if (i) {
+          thickness = Math.min(thickness, gap * 0.94);
         }
-        L.shadow.visible = showEx && shadowK > 0.001;
-        if (L.shadow.visible) { L.shadow.position.set(realDepth * 0.5, -realDepth * 0.5, z - Math.max(realDepth + 0.008, gap * 0.9)); L.shadow.material.opacity = shadowK * opacity; }
+        if (L.wall) {
+          L.wall.visible = thickness > 0.00001 && opacity > 0;
+          L.wall.position.copy(L.front.position);
+          L.wall.rotation.x = L.front.rotation.x;
+          L.wall.scale.z = Math.max(0.00001, thickness);
+          L.wall.material.opacity = opacity * Math.min(1, thickness * 180);
+          L.wall.material.depthWrite = L.wall.material.opacity === 1;
+        }
+        if (L.shadow) {
+          var fall = Math.max(0, above - thickness * 0.62);
+          var receiver = base.front.position, uniforms = L.shadow.material.uniforms;
+          L.shadow.rotation.x = base.front.rotation.x;
+          L.shadow.renderOrder = base.front.renderOrder + 1;
+          var penumbra = 0.004 + fall * 0.095;
+          var casterX = x + fall * 0.47, casterY = y - fall * 0.38;
+          var spanX = L.w + penumbra * 4, spanY = L.h + penumbra * 4;
+          L.shadow.scale.set(spanX / L.w, spanY / L.h, 1);
+          L.shadow.position.set(casterX, casterY, receiver.z + (casterY - receiver.y) * Math.tan(L.shadow.rotation.x));
+          uniforms.extent.value.set(spanX / base.w, spanY / base.h);
+          uniforms.castSize.value.set(spanX / L.w, spanY / L.h);
+          uniforms.shift.value.set((casterX - receiver.x) / base.w, (casterY - receiver.y) / base.h);
+          uniforms.blur.value.set(penumbra / L.w, penumbra / L.h);
+          uniforms.lod.value = Math.max(0, Math.log2(1.6 * penumbra * L.front.material.map.image.width / L.w));
+          uniforms.strength.value = Math.min(1, shadowK * 1.38) * opacity * Math.min(1, above * 32) / (1 + 0.9 * fall);
+        }
       }
       // FOV animates only under a PERSPECTIVE camera. Orthographic (Isometric) has no FOV -
       // its apparent size is driven by dollyOrtho()'s zoom instead - so leave it alone.
       if (!isOrtho) {
         var fov = ps.fov || 42;
-        if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+        if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
       }
     }
 
@@ -581,6 +662,19 @@
       }
 
       var d = fitDist;
+      if (landscape) {
+        // Negative pitch makes local +Z rise above the ground. Bank about
+        // the artwork normal before pitching so the horizon stays level.
+        var pitch = d2r(53 * s), bank = d2r(-19 * s + 4 * Math.sin(Math.PI * s));
+        stackGroup.rotation.set(txR - pitch, tyR, tzR + bank);
+        stackGroup.scale.setScalar(Math.max(0.05, scl));
+        var frame = Math.max(1, planeW / (2 * camAspect));
+        var travel = isOrtho ? 0.83 : Math.tan(d2r(REF_FOV) / 2) / Math.tan(d2r(ps.fov || 42) / 2);
+        var pull = lerp(1.02, 1.62 + 0.22 * Math.max(0, ps.depth - 1.6), s);
+        camera.position.set(0, 0, d * frame * travel * pull);
+        camera.lookAt(0, -0.22 * s, 0);
+        dollyOrtho(); return;
+      }
       if (cfg.move === 'custom' || cfg.move === 'immersive') {
         // Dive IN: dolly from the framing distance toward the stack. `custom` reads the
         // Start/End distance + height; `immersive` is a strong preset dive with its own
@@ -614,13 +708,15 @@
 
     function animS(p) { return cfg.loop ? pingpong(p) : Math.max(0, Math.min(1, p)); }
     function renderFrame(p) {
+      if (!layerMeshes.length || disposed) return;
       // "Still" is a single-pose configurator: it HOLDS the first pose (the Start card) and
       // never tweens - s pinned to 0 - so people can dial one pose in without keeping Start
       // and End in sync. (Same result a single-pose Custom scene gives.) Every other flight
       // eases across the pose timeline.
-      var s = (cfg.move === 'still' || dragPin) ? 0 : easeInOut(animS(p));
+      var phase = animS(p);
+      var s = (cfg.move === 'still' || dragPin) ? 0 : landscape ? phase * phase * (3 - 2 * phase) : easeInOut(phase);
       var ps = poseAt(s);
-      updateStack(ps); placeCamera(p, s, ps); renderer.render(scene, camera);
+      updateStack(ps, s); placeCamera(p, s, ps); renderer.render(scene, camera);
     }
 
     var t0 = null, resumeAfterDrive = false;
@@ -635,15 +731,16 @@
       raf = requestAnimationFrame(function (ts) {
         if (disposed || !alive()) return;
         if (!canvas.isConnected) { disposeAll(); return; }
+        if (canvas.__lollyFrameDriven) { loop(); return; }
         if (t0 === null) t0 = ts;
         var elapsed = (ts - t0) / 1000;
         var p = (cfg.duration <= 0) ? 0 : (elapsed / cfg.duration);
-        p = p - Math.floor(p);
+        p = cfg.loop ? p - Math.floor(p) : Math.min(1, p);
         renderFrame(p); loop();
       });
     }
 
-    canvas.__lollyFrameRender = function (t01) { if (!alive()) return; resumeAfterDrive = true; renderFrame((t01 || 0) - Math.floor(t01 || 0)); };
+    canvas.__lollyFrameRender = function (t01) { if (!alive()) return; resumeAfterDrive = true; renderFrame(Math.max(0, Math.min(1, t01 || 0))); };
 
     // ── Drag to articulate: click-drag the canvas to orbit the subject, like handling a real
     //    object in 3D. Plain drag = Tilt Y (yaw, horizontal) + Tilt X (pitch, vertical). Hold
@@ -740,8 +837,14 @@
       canvas.addEventListener('pointercancel', end);
     })();
 
-    renderFrame(0);
-    if (!disposed) loop();
+    // Commit a complete scene in source order. Loading and scrubbing never
+    // advance the animation clock or present a partly assembled frame.
+    loadTiles().then(buildScene).catch(function (error) {
+      if (disposed || !alive()) return;
+      console.error('[flythrough]', error);
+      fail('Could not render the image.');
+      disposeAll();
+    });
 
     function disposeAll() {
       if (disposed) return;
@@ -750,13 +853,14 @@
       for (var i = 0; i < layerMeshes.length; i++) {
         var L = layerMeshes[i];
         try {
-          L.front.geometry.dispose(); L.front.material.dispose(); L.shadow.material.dispose();
-          for (var k = 0; k < L.solids.length; k++) { L.solids[k].geometry.dispose(); L.solids[k].material.dispose(); }
+          L.front.geometry.dispose(); L.front.material.dispose();
+          if (L.shadow) L.shadow.material.dispose();
+          if (L.wall) { L.wall.geometry.dispose(); L.wall.material.dispose(); }
         } catch (e) {}
       }
       for (var j = 0; j < textures.length; j++) { try { textures[j].dispose(); } catch (e) {} }
+      if (sky) sky.dispose();
       try { if (floorMesh) { floorMesh.geometry.dispose(); floorMesh.material.dispose(); } if (floorTex) floorTex.dispose(); } catch (e) {}
-      try { if (measSvg && measSvg.parentNode) measSvg.parentNode.removeChild(measSvg); } catch (e) {}
       try { renderer.dispose(); } catch (e) {}
       try { renderer.forceContextLoss(); } catch (e) {}
     }

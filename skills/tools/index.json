@@ -816,8 +816,8 @@
     {
       "version": 1,
       "toolId": "flythrough",
-      "toolVersion": "0.2.7",
-      "toolVersionRange": "0.2.7",
+      "toolVersion": "0.3.0",
+      "toolVersionRange": "0.3.0",
       "skillRevision": "1",
       "origin": "generated",
       "references": [
@@ -825,12 +825,12 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "3ca76b34659ccc3d16ebaad1f314e5bbd1e373936724e9613704bfccd1697573",
+          "sha256": "2140610bf1af785fdf65c7c539fe27192d5aa02fb144de651c8d999950978213",
           "bytes": 1865
         },
         "reference/inputs.json": {
-          "sha256": "1cf5e05cd3f0f1805678b763ff63daa09c6af586658695dd1fee5ac5f35157b5",
-          "bytes": 9747
+          "sha256": "1632a8c82b84cc16717089e9e19b3d582cd104863c02e2e4a4a0d81db87df2eb",
+          "bytes": 9825
         }
       },
       "path": "flythrough/SKILL.md"
