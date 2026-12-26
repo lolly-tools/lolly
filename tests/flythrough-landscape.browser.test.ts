@@ -279,3 +279,63 @@ test('overlapping cards keep their fine marks and leave clearance for the tilted
     assert.ok(frame.blue > 4000, JSON.stringify(frame));
   }
 });
+
+test('a held frame survives still capture, video export and reverse playback', { skip }, async t => {
+  const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
+  t.after(() => browser.close());
+  const svg = await readFile(join(root, 'community/flythrough/assets/headland.svg'), 'utf8');
+  for (const loop of [true, false]) {
+    const { page, errors } = await open(browser, svg, loop, { reverse: true, holdFrame: true, framePosition: 35 });
+    const result = await page.evaluate(async () => {
+      const c = document.querySelector<Driven>('canvas')! as Driven & { __lollyFrameDriven: boolean };
+      const preview = c.toDataURL();
+      c.__lollyFrameRender(0);
+      const still = c.toDataURL();
+      c.__lollyFrameRender(0, 6);
+      const start = c.toDataURL();
+      c.__lollyFrameRender(0.35, 6);
+      const chosen = c.toDataURL();
+      c.__lollyFrameRender(0.7, 6, { width: 320, height: 180 });
+      c.__lollyFrameDriven = false;
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      return { still: preview === still, match: chosen === preview, moving: start !== preview, restored: preview === c.toDataURL() };
+    });
+    assert.deepEqual(errors, []);
+    assert.deepEqual(result, { still: true, match: true, moving: true, restored: true });
+    await page.close();
+  }
+});
+
+test('dragging a held flight edits the nearest saved pose in reverse order', { skip }, async t => {
+  const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
+  t.after(() => browser.close());
+  const svg = await readFile(join(root, 'community/flythrough/assets/headland.svg'), 'utf8');
+  for (const [framePosition, row] of [[0, 1], [50, 0], [100, 1]] as const) {
+    const { page, errors } = await open(browser, svg, true, { reverse: true, holdFrame: true, framePosition });
+    const edit = await page.evaluate(() => {
+      const c = document.querySelector<Driven>('canvas')!;
+      const panel = document.createElement('div');
+      panel.id = 'tool-inputs';
+      document.body.appendChild(panel);
+      const changes: string[] = [];
+      for (const i of [0, 1]) {
+        const input = document.createElement('input');
+        input.dataset.fieldId = 'poses:' + i + ':tiltZ';
+        input.oninput = () => changes.push(input.dataset.fieldId + '=' + input.value);
+        panel.appendChild(input);
+      }
+      const before = c.toDataURL();
+      const drag = (type: string, clientX: number) =>
+        c.dispatchEvent(new PointerEvent(type, { pointerId: 3, ctrlKey: true, clientX }));
+      drag('pointerdown', 10);
+      drag('pointermove', 34);
+      const during = c.toDataURL();
+      drag('pointerup', 34);
+      c.__lollyFrameRender(0);
+      return { changes, moved: before !== during, held: c.toDataURL() === during };
+    });
+    assert.deepEqual(errors, []);
+    assert.deepEqual(edit, { changes: ['poses:' + row + ':tiltZ=12'], moved: true, held: true });
+    await page.close();
+  }
+});
