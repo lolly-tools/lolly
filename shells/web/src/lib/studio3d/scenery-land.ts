@@ -6,8 +6,9 @@ import { groundCover, terrainMaterial } from './scenery-surface.ts';
 import { Batch, sceneryRandom, v } from './scenery-batch.ts';
 import { brisbane, brisbaneHeight, facade } from './scenery-brisbane.ts';
 import { noosa, noosaHeight } from './scenery-noosa.ts';
-import { coastHeight, coastProps } from './scenery-coast.ts';
+import { coastHeight, coastProps, mainBeachDeck } from './scenery-coast.ts';
 import { isHighland, isCoast, isBrisbane, isHarbour, isOldTown } from './scenery-views.ts';
+import { banks, stream } from './scenery-stream.ts';
 import { highlands, conifers, alpineShelter } from './scenery-highlands.ts';
 import { inland, inlandHeight, isInland } from './scenery-inland.ts';
 import { harbour, harbourHeight, wheel } from './scenery-waterfront.ts';
@@ -21,7 +22,7 @@ const smooth = (x: number) => {
   return t * t * (3 - 2 * t);
 };
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-export function buildLand(scene: THREE.Scene, settings: Settings) {
+export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value: number }) {
   const { landscape: kind, seed, relief } = settings;
   const town = isOldTown(kind);
   const rural = isInland(kind);
@@ -351,6 +352,9 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
     }
   }
   if (alpine && kind !== 'glacier') conifers(trees, height, random, kind === 'swiss');
+  if (kind === 'swiss') scene.add(stream(phase, seed, settings.light));
+  if (kind === 'swiss' || kind === 'austria' || kind === 'cradle')
+    banks(plants, height, random, kind !== 'swiss');
   if (shore) coastProps(kind, plants, trees, height, random, palm);
   if (rural) inland(kind, plants, trees, height, random);
   if (town) oldTown(settings, plants, lights, trees, random);
@@ -460,6 +464,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings) {
   if (alpine && natural) alpineShelter(land, N);
   const ground = land.mesh(natural ? terrainMaterial(kind, cover.shade, table) : mat);
   const surfaces = [ground];
+  if (kind === 'main-beach') surfaces.push(mainBeachDeck(natural));
   if (natural && !plants.indices.length) mat.dispose();
   surfaces.push(trees.mesh());
   if (plants.indices.length) surfaces.push(plants.mesh(mat));

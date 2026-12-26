@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { riverbank } from './scenery-stream.ts';
 import type { foliage } from './scenery-foliage.ts';
 import type { Batch } from './scenery-batch.ts';
 import type { Scenery } from './scenery-views.ts';
@@ -97,11 +98,12 @@ export function highlands(s: Scenery, noise: Field) {
         1.02 * max(0, 1 - branch * 8) ** 1.6;
       return max(floor, rock * scale, flank * scale - 2);
     }
-    return max(
+    const meadow = max(
       rock * scale,
       flank * scale,
-      2.3 + 1.12 * n + 0.21 * noise(0.54 * x, 0.54 * d) + 0.6 * sin(d * 0.33) - 0.064 * d
+      2.22 + 1.12 * n + 0.21 * noise(0.54 * x, 0.54 * d) + 0.35 * sin(d * 0.33) + 0.046 * d
     );
+    return abs(d - 6) < 26 && abs(x) < 9 ? riverbank(x, d, meadow, scree + 0.5) : meadow;
   }
   return height;
 }

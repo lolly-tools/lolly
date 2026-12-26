@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import { type Batch, v } from './scenery-batch.ts';
+import { Batch, v } from './scenery-batch.ts';
+import * as THREE from 'three';
 import type { Landscape } from './scenery-views.ts';
 import type { foliage } from './scenery-foliage.ts';
 const { sin, cos, PI, min, max, exp } = Math;
@@ -17,7 +18,7 @@ export function shoreline(k: Landscape): [number, number, number, number] {
     case 'algarve':
       return [1.3, 0.083, 0.002, 1.16];
     case 'main-beach':
-      return [-0.85, 0.089, -0.005, 0.47];
+      return [-2.45, 0.204, -0.0068, 0.211];
     case 'noosa':
       return [-0.26, -0.2, -0.0047, 0.54];
     default:
@@ -30,6 +31,17 @@ function edge(k: Landscape, d: number) {
 }
 export function coastHeight(k: Landscape, x: number, d: number, r: number, scale: number) {
   const u = (k === 'sunshine' ? -x : x) - edge(k, d);
+  if (k === 'main-beach') {
+    // Level promenade, sand almost flush with its edge, then a shallow
+    // intertidal shelf. Leave the headland independent of the promenade.
+    const bank = x - path(d);
+    const sand =
+      min(0.59, u * 0.159 + max(0, bank + 2.35) * 0.18) +
+      min(1, max(0, u * 0.9)) * (r - 0.5) * 0.095;
+    const rise = max(0, bank - 1.77) * (0.22 + 0.35 * r) * scale;
+    const bluff = exp(-(((x + 12) / 18) ** 2 + ((d - 47) / 8) ** 2));
+    return max(min(sand + rise, (46 - d) * 0.31), bluff * (3.8 + 6 * r) * scale - 1.34);
+  }
   const sand = u * (k === 'mindil' ? 0.056 : 0.109);
   const dune = max(0, u - 3.7) * (r * 0.55 + 0.19) * scale;
   if (k === 'mindil') return sand + dune * 0.34;
@@ -121,7 +133,7 @@ export function coastProps(
     const d = rand() * 75 - 12,
       x = (sun ? -1 : 1) * (edge(k, d) + 3.8 + rand() * 16),
       y = height(x, d);
-    if (y < 0.45 || (k === 'nightcliff' && d < 6) || (k === 'main-beach' && x - edge(k, d) < 6.1))
+    if (y < 0.45 || (k === 'nightcliff' && d < 6) || (k === 'main-beach' && x < path(d) + 2.47))
       continue;
     const h = (0.65 + rand() * 1.85) * (k === 'algarve' || sun ? 0.49 : 1);
     trees.add(x, y - 0.18, -d, h * 1.5, h, i % 3 ? 0x446137 : 0x75962c);
@@ -135,15 +147,15 @@ export function coastProps(
     return;
   }
   if (k === 'main-beach') {
-    boardwalk(b, height, rand);
-    for (let i = 0; i < 340; i++) {
-      const d = rand() * 9 + 41,
+    pandanusGrove(b, height, rand);
+    for (let i = 0; i < 670; i++) {
+      const d = rand() * 14 + 38,
         x = rand() * 40 - 30,
         y = height(x, d);
       if (y > 0.32) trees.add(x, y - 0.36, -d, 2, 1.8, 0x536938);
     }
-    for (const d of [3, 15]) {
-      const x = edge(k, d) + 1.79,
+    for (const d of [8, 24]) {
+      const x = edge(k, d) + 0.73,
         y = height(x, d);
       b.box(x, y - 0.08, -d, 0.017, 2.48, 0.016, 0xfffbee);
       for (let i = 0; i < 8; i++) {
@@ -156,14 +168,32 @@ export function coastProps(
           );
       }
     }
-    for (let i = 0; i < 17; i++) {
-      const d = i * 1.85 + 8,
-        x = edge(k, d) + 3.4 + rand() * 1.63,
+    // Windblown pandanus leaf litter where the timber meets the sand.
+    for (let j = 0; j < 92; j++) {
+      const d = rand() * 25 - 10,
+        x = path(d) - 1.54 - rand() ** 3 * 0.82;
+      const y = height(x, d) + 0.016;
+      const theta = rand() * PI * 2,
+        l = 0.03 + rand() * 0.109;
+      const tip = (t: number, w: number) =>
+        v(
+          x + l * cos(theta) * t - w * sin(theta),
+          y + 0.012 * (1 - t * t),
+          -d + l * sin(theta) * t + w * cos(theta)
+        );
+      b.face(
+        [tip(-1, 0), tip(0.16, -0.021), tip(1, 0), tip(0.19, 0.016)],
+        j % 3 ? 0x946535 : 0x646131
+      );
+    }
+    for (let i = 0; i < 7; i++) {
+      const d = 3.42 + i * 4.41 + rand() * 1.38,
+        x = path(d) - 2.36 - rand() * 1.24,
         y = height(x, d);
       b.box(x, y - 0.04, -d, 0.022, 1.39, 0.022, 0xfdf6e3);
       for (let j = 0; j < 12; j++) {
         const rib = (a: number) =>
-          v(x + 0.86 * cos((PI * a) / 6), y + 1.2, -d + 0.86 * sin((PI * a) / 6));
+          v(x + 0.72 * cos((PI * a) / 6), y + 1.2, -d + 0.72 * sin((PI * a) / 6));
         b.face(
           [rib(j), rib(j + 1), v(x, y + 1.55, -d)],
           j % 2 ? 0xfff7db : [0x13a3d9, 0xf25430, 0xffb122][i % 3]!
@@ -188,39 +218,68 @@ export function coastProps(
     }
   }
 }
-// Follow the dune back from the sand. The deck and rails use the same
-// path, so a low camera can glide past the exposed roots and between posts.
-function boardwalk(b: Batch, height: Field, rand: () => number) {
-  const path = (d: number) => 0.98 + 0.26 * (d + 7) + 0.53 * sin((d + 6) * 0.54);
-  const deck = (d: number) => 0.73 + 0.064 * (d + 6) + 0.17 * sin((d + 6) * 0.36);
-  const at = (d: number, x: number, h: number) => v(path(d) + x, deck(d) + h, -d);
-  for (let i = 0; i < 186; i++) {
-    const d = -13 + i * 0.145;
-    const timber = [0xab8462, 0xbf9a77, 0xbb946e, 0xb89070, 0xa17a5c][Math.floor(rand() * 5)]!;
-    b.face(
-      [at(d, -1.19, 0), at(d, 1.19, 0), at(d + 0.139, 1.19, 0), at(d + 0.139, -1.19, 0)],
-      timber
-    );
-    for (const side of [-1, 1]) {
-      const x = side * 1.19;
-      b.face([at(d, x, 0), at(d + 0.14, x, 0), at(d + 0.14, x, -0.1), at(d, x, -0.1)], 0x66452f);
-      if (i % 10 === 0) {
-        const p = at(d, x, 0);
-        b.box(p.x, 0.01, p.z, 0.062, p.y + 0.16, 0.062, 0x705039);
-        b.box(p.x, p.y + 0.162, p.z, 0.065, 0.015, 0.065, 0xe0b884);
-      }
-      b.stem(at(d, x, -0.144), at(d + 0.146, x, -0.144), 0.077, 0.077, 0x634634, 4);
-      b.box(path(d) + side * 1.04, deck(d) + 0.002, -d - 0.06, 0.009, 0.002, 0.009, 0x4a3825);
-    }
-    if (i % 10 === 0) {
-      const p = at(d, 1.1, 0);
-      b.box(p.x, p.y, p.z, 0.061, 0.96, 0.053, 0x775134);
-    }
-    for (const h of [0.43, 0.68, 0.94]) {
-      const r = h > 0.9 ? 0.058 : 0.012;
-      b.stem(at(d, 1.1, h), at(d + 0.146, 1.1, h), r, r, h > 0.9 ? 0xbd9670 : 0x72665d, 5);
+// The Hastings Street path runs along the beach at sand level.
+// Continuous timber edges avoid gaps as the deck follows the curve.
+const path = (d: number) => 1.22 + 0.152 * (d + 7) + 0.18 * sin(0.25 * d);
+export function mainBeachDeck(natural: boolean) {
+  const deck = new Batch();
+  const width = 1.57,
+    pitch = 0.146;
+  const at = (d: number, side: number, y: number) => v(path(d) + side * width, y, -d);
+  const uv: number[] = [];
+  for (let i = 0; i < 312; i++) {
+    const a = i * pitch - 14,
+      b = a + pitch;
+    const colour = [0xd5bd99, 0xded0b4, 0xd0bc9f, 0xe1cfb1, 0xcbb595, 0xdac6a4, 0xcab695][
+      Math.floor(31 * sin(i * 3.7) + 35) % 7
+    ]!;
+    deck.face([at(a, -1, 0.65), at(a, 1, 0.65), at(b, 1, 0.65), at(b, -1, 0.65)], colour);
+    uv.push(0, i, 1, i, 1, i + 1, 0, i + 1);
+    for (const sign of [-1, 1]) {
+      deck.face(
+        [at(a, sign, 0.65), at(b, sign, 0.65), at(b, sign, 0.49), at(a, sign, 0.49)],
+        0xb89f7c
+      );
+      uv.push(0, i, 0, i + 1, 0.04, i + 1, 0.04, i);
     }
   }
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  if (natural)
+    mat.onBeforeCompile = (shader) => {
+      shader.vertexShader =
+        'varying vec2 plank;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\n plank=uv;'
+        );
+      shader.fragmentShader =
+        'varying vec2 plank;\n' +
+        shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          `
+      #include <color_fragment>
+      float board=floor(plank.y), t=fract(plank.y);
+      float footprint=max(.001,fwidth(plank.y));
+      float edge=min(t,1.-t);
+      float join=(1.-smoothstep(0.,.018+footprint*.6,edge))*.062/(.062+footprint);
+      float fibre=t*67.+board*23.+sin(plank.x*7.+board)*1.8;
+      float grain=sin(fibre)+.57*sin(fibre*2.16)+.39*cos(fibre*4.39);
+      float warp=plank.x*9.+board;
+      float ray=t*18.+sin(warp)+.7*sin(warp*.68)+.45*sin(fibre);
+      float grainLine=sin(ray)+.65*cos(ray*1.86)+.39*sin(warp*4.87);
+      float patina=(1.-smoothstep(.05,.24,footprint))*grainLine;
+      float screw=length(vec2((min(plank.x,1.-plank.x)-.037)*21.5,t-.5));
+      float head=1.-smoothstep(.021,.048+footprint*.5,screw);
+      diffuseColor.rgb*=.82-1.21*join+.055*patina+(grain*.045-head*.61)*(1.-smoothstep(.03,.12,footprint));
+    `
+        );
+    };
+  const mesh = deck.mesh(mat);
+  mesh.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return mesh;
+}
+
+function pandanusGrove(b: Batch, height: Field, rand: () => number) {
   function pandanus(x: number, d: number, h: number, lean: number) {
     const root = v(x, height(x, d) - 0.06, -d);
     const fork = root.clone().add(v(lean * 0.36, h * 0.52, 0));
@@ -268,6 +327,8 @@ function boardwalk(b: Batch, height: Field, rand: () => number) {
       }
     }
   }
-  pandanus(2.83, -6.42, 3.21, -1.36);
-  pandanus(5.62, -1.9, 3.64, -0.52);
+  pandanus(3.62, -6.28, 3.36, -2.49);
+  pandanus(4.71, -2.6, 4.26, -3.8);
+  pandanus(5.38, 3.8, 4.07, -1.95);
+  pandanus(7.4, 13.6, 4.86, -1.45);
 }

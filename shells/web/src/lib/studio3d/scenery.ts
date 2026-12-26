@@ -33,6 +33,7 @@ export class StudioScenery {
     const day = s.light === 'day',
       blue = s.light === 'blue';
     this.scene.add(this.air.sky);
+    if (this.air.banks) this.scene.add(this.air.banks.clouds);
     if (views[s.landscape][2]) this.scene.add(this.air.water);
     this.scene.add(
       new THREE.HemisphereLight(
@@ -81,7 +82,7 @@ export class StudioScenery {
       const water = seabed(this.scene, s, this.air.sky, this.air.phase, sceneryRandom(s.seed));
       this.height = water.height;
       this.density = water.density;
-    } else this.height = buildLand(this.scene, s);
+    } else this.height = buildLand(this.scene, s, this.air.phase);
     this.triangles = this.scene.children.reduce(
       (n, obj) => n + (obj instanceof THREE.Mesh ? (obj.geometry.index?.count ?? 0) / 3 : 0),
       0
@@ -101,6 +102,7 @@ export class StudioScenery {
     const { water, horizon, reflection, mirror, phase } = this.air;
     const t = s.move === 'still' || !Number.isFinite(time) ? 0 : Math.PI * 2 * (time % 1);
     phase.value = t;
+    if (this.air.banks) this.air.banks.density.value = Math.min(1.32, 1.14 * s.haze);
     this.air.spectrum?.update(t, s.haze);
     if (this.density) this.density.value = 0.039 + 0.087 * s.haze;
     const travel = s.travel;
@@ -146,11 +148,13 @@ export class StudioScenery {
     const fogColor = horizon.clone().lerp(new THREE.Color(0x729dc0), 0.58);
     this.scene.fog = new THREE.FogExp2(
       fogColor,
-      isHighland(kind)
-        ? 0.0011 + s.haze * 0.01
-        : isBrisbane(kind) || isHarbour(kind)
-          ? 0.0013 + s.haze * 0.012
-          : (kind === 'jungle' ? 0.014 : kind === 'everglades' ? 0.008 : 0.004) + s.haze * 0.021
+      kind === 'main-beach'
+        ? 0.0016 + s.haze * 0.012
+        : isHighland(kind)
+          ? 0.0011 + s.haze * 0.01
+          : isBrisbane(kind) || isHarbour(kind)
+            ? 0.0013 + s.haze * 0.012
+            : (kind === 'jungle' ? 0.014 : kind === 'everglades' ? 0.008 : 0.004) + s.haze * 0.021
     );
     if (water.parent && kind !== 'swell' && kind !== 'aerial') {
       // One bounded planar reflection per frame. Reproject the same world

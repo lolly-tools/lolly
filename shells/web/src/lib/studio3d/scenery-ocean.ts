@@ -196,6 +196,16 @@ void main(){
   float occluder=texture2D(longSea,(rest+towardsSun*4.2)*largeScale.x).r*2.-1.;
   float clearance=(occluder-a.r)*largeScale.y*strength-4.2*sun.y;
   float visibility=1.-smoothstep(-.55,.6,clearance);
+  #ifdef NATURAL
+    // Project wind-blown patches of shade onto the swell. Keep the
+    // reflected skylight in the shadow, but soften the sun glints.
+    vec2 wind=vec2(cos(phase),sin(phase));
+    vec2 projected=(point.xz+sun.xz*(49.-point.y)/sun.y)*.014+variation;
+    float cover=turbulence(projected+.1*wind);
+    float shade=smoothstep(.44,.72,cover)*min(1.,mist*1.74);
+    visibility*=1.-shade*.86;
+    col*=1.-shade*.39;
+  #endif
   col*=.77+.23*visibility;
   // Broaden the reflected disc once the fine slopes fall below a pixel.
   vec3 halfDir=normalize(sun+eye);

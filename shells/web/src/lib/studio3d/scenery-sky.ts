@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import * as THREE from 'three';
 import { oceanSpectrum, oceanVertex, oceanFragment } from './scenery-ocean.ts';
+import { weather } from './scenery-weather.ts';
 import { shoreline } from './scenery-coast.ts';
 import {
   isOldTown,
@@ -62,9 +63,13 @@ vec3 skyColour(vec3 dir){
   float bank=smoothstep(.592,.67,body)*smoothstep(.016,.104,h);
   float shade=turbulence(q+.068*sun.xz+dir.xz*.102);
   float edge=clamp((body-shade)*4.3-.09,.0,1.);
-  float veil=turbulence(p*vec2(.73,3.2)+7.2);
+  // Wind shear stretches the high, translucent layer into cirrus.
+  vec2 high=dir.xz/(.24+h)*1.85;
+  high=mat2(.9,.435,-.435,.9)*high+variation+.041*vec2(cos(phase),sin(phase));
+  high.y+=noise2(high*.77)*.48+.18*noise2(high*2.1);
+  float veil=turbulence(high*vec2(.93,3.15)+7.2);
   vec3 haze=mix(horizon,glow,.37);
-  vec3 col=mix(air,haze*1.27,smoothstep(.47,.76,veil)*.15);
+  vec3 col=mix(air,haze*1.27,smoothstep(.44,.79,veil)*.39*smoothstep(.04,.32,h));
   col+=glow*(.61*light+1.33*exp(-dist*15.));
   vec3 grey=mix(zenith,horizon,.54)*.73;
   vec3 silver=mix(horizon,glow,.38)*(2.25+light*2.5);
@@ -126,6 +131,24 @@ const seaVertex =
   gl_Position=`
   );
 
+// Displace the shore mesh as each breaker reaches the sand. The water
+// intersects the beach higher on the run-up and recedes with the foam.
+const surfVertex =
+  'uniform float phase,surf;uniform vec4 shore;\n' +
+  vertex.replace(
+    '  gl_Position=',
+    `
+  float depth=-point.z;
+  float dist=shore.x+shore.y*depth+shore.z*depth*depth+shore.w*sin(depth*.23)-point.x;
+  #ifdef SUNSHINE
+    dist+=2.*point.x;
+  #endif
+  float crest=2.35*dist+phase*2.+1.35+.67*sin(depth*.48+phase)+.27*sin(depth*1.7-phase);
+  float roll=.062*cos(crest)+.044*pow(.5+.5*cos(crest),5.);
+  float rise=.025+.049*sin(phase+depth*.33)+.017*cos(depth*1.72-phase);
+  point.y=surf*mix(rise,roll,smoothstep(0.,1.25,dist))*(1.-smoothstep(5.,14.,dist));
+  gl_Position=`
+  );
 const waterShader =
   field +
   skyColour +
@@ -224,6 +247,14 @@ void main(){
     float crest=smoothstep(.39,.61,lace+.15*h)*band;
     froth+=surf*(crest+.18*band);
     col+=surf*band*.11;
+    #ifdef BREAKERS
+      float runup=coast+point.y*(surf>1.?9.17:6.29);
+      float front=1.-smoothstep(.04,.59,abs(runup+.19*(h-.5)+.48*(lace-.43)));
+      float bubbles=noise2(p*24.+h*.31);
+      float laceEdge=smoothstep(.29,.64,lace*.78+bubbles*.22+.18*front);
+      froth=froth*.43+front*laceEdge+.38*smoothstep(.026,.091,point.y)*laceEdge;
+      col+=vec3(.025,.13,.119)*exp(-.24*abs(coast-2.4))*(1.-fresnel);
+    #endif
   }
   #endif
   col=mix(col,image,mirrorWeight);
@@ -264,17 +295,23 @@ export function atmosphere(
     still = kind === 'everglades' || kind === 'austria' || kind === 'cradle',
     river = kind === 'river';
   const sun =
-    isOldTown(kind) || kind === 'paddington' || kind === 'red-hill' || kind === 'andalusia'
-      ? new THREE.Vector3(0.91, day ? 0.89 : blue ? 0.22 : 0.32, 0.58).normalize()
-      : kind === 'algarve'
-        ? new THREE.Vector3(0.83, day ? 0.69 : 0.25, 0.54).normalize()
-        : isHighland(kind)
-          ? new THREE.Vector3(-0.86, day ? 0.71 : blue ? 0.18 : 0.34, 0.11).normalize()
-          : isHarbour(kind)
-            ? new THREE.Vector3(-0.91, day ? 0.78 : blue ? 0.16 : 0.26, 0.26).normalize()
-            : city && !blue
-              ? new THREE.Vector3(day ? -0.81 : 1, day ? 0.98 : 0.38, day ? 0.57 : 0.32).normalize()
-              : new THREE.Vector3(-0.29, day ? 0.49 : blue ? 0.17 : 0.112, -1).normalize();
+    kind === 'main-beach' && day
+      ? new THREE.Vector3(0.79, 1.16, -0.37).normalize()
+      : isOldTown(kind) || kind === 'paddington' || kind === 'red-hill' || kind === 'andalusia'
+        ? new THREE.Vector3(0.91, day ? 0.89 : blue ? 0.22 : 0.32, 0.58).normalize()
+        : kind === 'algarve'
+          ? new THREE.Vector3(0.83, day ? 0.69 : 0.25, 0.54).normalize()
+          : isHighland(kind)
+            ? new THREE.Vector3(-0.86, day ? 0.71 : blue ? 0.18 : 0.34, 0.11).normalize()
+            : isHarbour(kind)
+              ? new THREE.Vector3(-0.91, day ? 0.78 : blue ? 0.16 : 0.26, 0.26).normalize()
+              : city && !blue
+                ? new THREE.Vector3(
+                    day ? -0.81 : 1,
+                    day ? 0.98 : 0.38,
+                    day ? 0.57 : 0.32
+                  ).normalize()
+                : new THREE.Vector3(-0.29, day ? 0.49 : blue ? 0.17 : 0.112, -1).normalize();
   const horizon = new THREE.Color(blue ? 0xb481a7 : day ? 0xa1c9ee : city ? 0xffcc94 : 0xffaf70);
   const offset =
     [
@@ -314,6 +351,8 @@ export function atmosphere(
   const storm = kind === 'swell';
   const spectrum = kind === 'aerial' ? oceanSpectrum(seed, relief) : undefined;
   const ocean = kind === 'ocean' || storm || !!spectrum;
+  const breaking = natural && (kind === 'main-beach' || kind === 'sunshine');
+  const divisions = spectrum ? 256 : storm ? 274 : breaking ? 232 : ocean ? 164 : 1;
   const zenith = {
     value: new THREE.Color(blue ? 0x151739 : day ? (storm ? 0x294662 : 0x1752aa) : 0x386fac),
   };
@@ -338,18 +377,13 @@ export function atmosphere(
   const mirror = new THREE.Matrix4();
 
   // A compressed grid puts most of the displacement near the observer.
-  const plane = new THREE.PlaneGeometry(
-    600,
-    600,
-    spectrum ? 256 : storm ? 274 : ocean ? 164 : 1,
-    spectrum ? 256 : storm ? 274 : ocean ? 164 : 1
-  );
-  if (ocean) {
+  const plane = new THREE.PlaneGeometry(600, 600, divisions, divisions);
+  if (ocean || breaking) {
     const pos = plane.getAttribute('position');
     const warp = (v: number) =>
       spectrum
         ? v * (0.145 + 5.855 * (v / 300) ** 6)
-        : storm
+        : storm || breaking
           ? v * (0.044 + 0.956 * (v / 300) ** 4)
           : v * (0.095 + 0.905 * (v / 300) ** 2);
     for (let i = 0; i < pos.count; i++) pos.setXYZ(i, warp(pos.getX(i)), warp(pos.getY(i)), 0);
@@ -416,16 +450,27 @@ export function atmosphere(
           ),
         },
       },
-      vertexShader: spectrum ? oceanVertex : ocean ? seaVertex : vertex,
+      vertexShader: spectrum ? oceanVertex : ocean ? seaVertex : breaking ? surfVertex : vertex,
       defines: {
         ...(storm ? { STORM: 1 } : ocean ? { SWELL: 1 } : {}),
         ...(natural ? { NATURAL: 1 } : {}),
         ...(kind === 'sunshine' ? { SUNSHINE: 1 } : {}),
+        ...(breaking ? { BREAKERS: 1 } : {}),
         ...(kind === 'city' && !blue ? { BRISBANE: 1 } : {}),
       },
       fragmentShader: spectrum ? field + oceanFragment : waterShader,
     })
   );
   water.rotation.x = -Math.PI / 2;
-  return { spectrum, sun, sky, water, horizon, phase: shared.phase, mirror, reflection };
+  const banks =
+    natural &&
+    (isHighland(kind) ||
+      spectrum ||
+      storm ||
+      kind === 'main-beach' ||
+      kind === 'sunshine' ||
+      kind === 'ocean')
+      ? weather(kind, seed, relief, shared, field)
+      : undefined;
+  return { banks, spectrum, sun, sky, water, horizon, phase: shared.phase, mirror, reflection };
 }

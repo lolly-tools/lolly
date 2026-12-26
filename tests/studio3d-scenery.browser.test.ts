@@ -27,7 +27,7 @@ test(
       assert.match(frame.info, /triangles/);
       assert.ok(new Set(frame.pixels).size > 80);
       scenes.add(frame.png);
-      if (['aerial', 'swell', 'reef', 'abyss', 'glacier', 'main-beach', 'stuart'].includes(landscape)) {
+      if (['aerial', 'swell', 'reef', 'abyss', 'glacier', 'swiss', 'austria', 'main-beach', 'sunshine', 'stuart'].includes(landscape)) {
         const loop = await page.evaluate(() => {
           const sample = (time: number) => window.studioTest!.sample(time);
           const start = sample(0);

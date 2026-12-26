@@ -94,6 +94,21 @@ export function terrainMaterial(kind: Landscape, shade: Uint8Array, table: Float
       vec3 viewDir=normalize(cameraPosition-ground);
       base=mix(base,vec3(.83,.68,.48)*(.69+.3*roughness+.25*grit),1.-rockiness);
       base=mix(base,base*.47+vec3(.25,.28,.32)*pow(1.-abs(viewDir.y),3.),wet);
+      ${
+        kind === 'main-beach'
+          ? `
+        vec2 sandP=ground.xz;
+        float ripple=sin(sandP.x*48.+sin(sandP.y*9.+clump*6.)+rock*11.);
+        float close=1.-smoothstep(.02,.11,length(fwidth(ground)));
+        base*=.92+close*(.062*ripple+.24*(grain-.5)+.42*(grit-.5));
+        float track=abs(fract((sandP.y+rock*.09)*1.61)-.5);
+        float across=sandP.x+1.14+.186*sandP.y-.23*sin(sandP.y*.84)+.077*cos(10.12*sandP.y);
+        float footprint=1.-smoothstep(.35,1.,length(vec2(across*12.,track*5.)));
+        base*=1.-.26*footprint*close;
+        base=mix(base,vec3(.079,.11,.05)*(.42+rock),smoothstep(.78,1.37,ground.y+rock*.1));
+      `
+          : ''
+      }
       `
             : kind === 'country'
               ? `
