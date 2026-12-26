@@ -8,28 +8,107 @@ const copyShader =
 const outputShader = `
 uniform sampler2D frame;
 uniform sampler2D glow;
+uniform sampler2D depthTex;
 uniform float glowStrength;
+uniform float dofStrength;
+uniform float camNear;
+uniform float camFar;
+uniform float focusDist;
+uniform float grain;
 uniform int grade;
 uniform vec3 inkDark, inkLight;
 varying vec2 vUv;
+float linDepth(float z){
+  float ndc=z*2.-1.;
+  return (2.*camNear*camFar)/(camFar+camNear-ndc*(camFar-camNear));
+}
+float hash12(vec2 p){
+  vec3 p3=fract(vec3(p.xyx)*.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
 void main(){
-  vec4 pixel=texture2D(frame,vUv)+texture2D(glow,vUv)*glowStrength;
+  vec4 pixel=texture2D(frame,vUv);
+  if(dofStrength>0.){
+    float d0=linDepth(texture2D(depthTex,vUv).r);
+    float coc=clamp(abs(d0-focusDist)/max(1.,focusDist),0.,1.)*dofStrength;
+    if(coc>.0004){
+      vec4 acc=pixel;
+      float wsum=1.;
+      vec2 taps[12];
+      taps[0]=vec2(-.326,-.406); taps[1]=vec2(-.840,-.074);
+      taps[2]=vec2(-.696,.457);  taps[3]=vec2(-.203,.621);
+      taps[4]=vec2(.962,-.195);  taps[5]=vec2(.473,-.480);
+      taps[6]=vec2(.519,.767);   taps[7]=vec2(.185,-.893);
+      taps[8]=vec2(.507,.064);   taps[9]=vec2(.896,.412);
+      taps[10]=vec2(-.322,-.933);taps[11]=vec2(-.792,-.598);
+      for(int i=0;i<12;i++){
+        vec2 suv=clamp(vUv+taps[i]*coc,vec2(.001),vec2(.999));
+        float sd=linDepth(texture2D(depthTex,suv).r);
+        float scoc=clamp(abs(sd-focusDist)/max(1.,focusDist),0.,1.)*dofStrength;
+        float w=sd>=d0?1.:smoothstep(0.,coc+.0005,scoc);
+        acc+=texture2D(frame,suv)*w;
+        wsum+=w;
+      }
+      pixel=acc/wsum;
+    }
+  }
+  pixel+=texture2D(glow,vUv)*glowStrength;
   gl_FragColor=vec4(pixel.a>0.00001?pixel.rgb/pixel.a:vec3(0.),clamp(pixel.a,0.,1.));
   #include <tonemapping_fragment>
   // Grade the complete scene after exposure, including sky, water and glow.
   if(grade>0){
     vec3 col=gl_FragColor.rgb;
     float lum=dot(col,vec3(.2126,.7152,.0722));
+    vec2 center=vUv-.5;
+    float vig=dot(center,center);
     if(grade==3){
       col=mix(inkDark,inkLight,smoothstep(.025,.985,sqrt(max(0.,lum))));
     }else if(grade==2){
       float tone=sqrt(max(lum,.0001))*7.;
       float band=(floor(tone)+smoothstep(.39,.61,fract(tone)))/7.;
       col=mix(col,col*band*band/max(.0001,lum),.62);
-    }else{
+    }else if(grade==4){
+      // Editorial: lifted shadow toe, crisp clean midtones, cool-neutral whites.
+      col=mix(vec3(lum),col,.94);
+      col=col/(1.+0.08*col)+0.012*(1.-smoothstep(0.,.35,lum));
+      col*=mix(vec3(.96,.98,1.02),vec3(1.01,1.,.99),smoothstep(.08,.68,lum));
+      col*=1.-.10*vig;
+    }else if(grade==5){
+      // Cinematic: subtle teal shadows, warm amber highlights, gentle roll-off.
+      col=mix(vec3(lum),col,.90);
+      col=pow(max(col,vec3(0.)),vec3(1.04))*.98+.006;
+      col*=mix(vec3(.88,.97,1.06),vec3(1.08,1.01,.93),smoothstep(.04,.62,lum));
+      col*=1.-.28*vig;
+    }else if(grade==6){
+      // Slide film: rich warm mids, crisp contrast, deep clean blues.
+      col=mix(vec3(lum),col,1.10);
+      col=pow(max(col,vec3(0.)),vec3(1.10))*1.03;
+      col*=mix(vec3(.95,.96,1.03),vec3(1.07,1.01,.91),smoothstep(.15,.72,lum));
+      col*=1.-.22*vig;
+    }else if(grade==7){
+      // Airy film: softly lifted matte blacks, restrained saturation, warm highlights.
       col=mix(vec3(lum),col,.82);
-      col*=mix(vec3(.85,.98,1.07),vec3(1.04,1.,.97),smoothstep(.01,.53,lum));
-      col*=1.-.19*dot(vUv-.5,vUv-.5);
+      col=col*.91+vec3(.024,.025,.028);
+      col*=mix(vec3(.95,.99,1.02),vec3(1.05,1.01,.96),smoothstep(.1,.75,lum));
+      col*=1.-.08*vig;
+    }else if(grade==8){
+      // Silver gelatin monochrome with subtle yellow-filter sky contrast.
+      float bw=dot(col,vec3(.34,.55,.11));
+      bw=smoothstep(.01,.99,pow(max(0.,bw),1.06));
+      bw=bw*.96+.01;
+      col=vec3(bw)*mix(vec3(.97,.98,1.),vec3(1.02,1.,.96),bw);
+      col*=1.-.26*vig;
+    }else{
+      // True to life: restrained natural colour balance with soft vignette.
+      col=mix(vec3(lum),col,.91);
+      col*=mix(vec3(.94,.98,1.03),vec3(1.03,1.005,.98),smoothstep(.04,.58,lum));
+      col*=1.-.14*vig;
+    }
+    if(grain>0.){
+      float n=hash12(gl_FragCoord.xy*1.17)-.5;
+      float mid=1.-abs(lum*2.-1.)*.55;
+      col+=n*grain*mid*.095;
     }
     gl_FragColor.rgb=max(vec3(0.),col);
   }
@@ -101,6 +180,12 @@ export class StudioCapture {
     depthBuffer: true,
     samples: 4,
   });
+  private readonly depthTarget = new THREE.WebGLRenderTarget(1, 1, {
+    type: THREE.UnsignedByteType,
+    format: THREE.RGBAFormat,
+    depthBuffer: true,
+    depthTexture: new THREE.DepthTexture(1, 1),
+  });
   private readonly sum = new THREE.WebGLRenderTarget(1, 1, {
     type: THREE.HalfFloatType,
     format: THREE.RGBAFormat,
@@ -153,7 +238,13 @@ export class StudioCapture {
     uniforms: {
       frame: { value: this.sum.texture },
       glow: { value: this.glowB.texture },
+      depthTex: { value: this.depthTarget.depthTexture },
       glowStrength: { value: 0 },
+      dofStrength: { value: 0 },
+      camNear: { value: 0.08 },
+      camFar: { value: 650 },
+      focusDist: { value: 24 },
+      grain: { value: 0 },
       grade: { value: 0 },
       inkDark: { value: new THREE.Color() },
       inkLight: { value: new THREE.Color() },
@@ -222,6 +313,7 @@ export class StudioCapture {
       }
       this.sample.setSize(w, h);
       this.sum.setSize(w, h);
+      this.depthTarget.setSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
       this.glowA.setSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
       this.glowB.setSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
     }
@@ -270,13 +362,56 @@ export class StudioCapture {
       }
       this.output.uniforms.glowStrength!.value = glow;
       const uniforms = this.output.uniforms;
+      const style = scenery?.style ?? 'natural';
+      const styleGrade =
+        style === 'editorial'
+          ? 4
+          : style === 'cinematic'
+            ? 5
+            : style === 'kodachrome'
+              ? 6
+              : style === 'pastel'
+                ? 7
+                : style === 'monochrome'
+                  ? 8
+                  : 1;
       uniforms.grade!.value = !scenery
         ? 0
         : scenery.shading === 'illustrated'
           ? 2
           : scenery.inks
             ? 3
-            : 1;
+            : styleGrade;
+      const presetGrain =
+        scenery && scenery.shading === 'natural'
+          ? style === 'kodachrome' || style === 'monochrome'
+            ? 0.22
+            : style === 'cinematic'
+              ? 0.1
+              : 0
+          : 0;
+      uniforms.grain!.value = scenery
+        ? Math.min(1, Math.max(presetGrain, scenery.grain ?? 0))
+        : 0;
+      const dof =
+        scenery && camera instanceof THREE.PerspectiveCamera && scenery.dof && scenery.dof !== 'off'
+          ? scenery.dof === 'f2'
+            ? 0.011
+            : scenery.dof === 'f56'
+              ? 0.0052
+              : 0.0022
+          : 0;
+      if (dof > 0 && camera instanceof THREE.PerspectiveCamera) {
+        step(0);
+        renderer.setRenderTarget(this.depthTarget);
+        renderer.clear(true, true, true);
+        renderer.render(scene, camera);
+        uniforms.camNear!.value = camera.near;
+        uniforms.camFar!.value = camera.far;
+        uniforms.focusDist!.value =
+          scenery?.landscape === 'aerial' || scenery?.landscape === 'swell' ? 28 : 19;
+      }
+      uniforms.dofStrength!.value = dof;
       if (scenery?.inks) {
         uniforms.inkDark!.value.set(scenery.inks[0]);
         uniforms.inkLight!.value.set(scenery.inks[1]);
@@ -320,6 +455,8 @@ export class StudioCapture {
     this.disposed = true;
     this.sample.dispose();
     this.sum.dispose();
+    this.depthTarget.depthTexture?.dispose();
+    this.depthTarget.dispose();
     this.glowA.dispose();
     this.glowB.dispose();
     this.bright.dispose();

@@ -1,0 +1,21 @@
+{
+  "id": "prague-golden-bridge",
+  "name": "Old town golden hour",
+  "category": "Landscapes",
+  "description": "Stone bridge arches, spires, and warm roofs on vintage slide film.",
+  "thumb": "/tools/3d-studio/thumbs/prague-golden-bridge.webp",
+  "values": {
+    "source": "scenery",
+    "landscape": "prague",
+    "daylight": "gold",
+    "shading": "natural",
+    "photoStyle": "kodachrome",
+    "worldSeed": 17,
+    "sceneryLens": "50mm",
+    "sceneryVantage": "default",
+    "sceneryCamera": { "azimuth": 0, "elevation": 0, "fov": 44, "zoom": 1, "panX": 0, "panY": 0, "panZ": 0 },
+    "mist": 32,
+    "relief": 100,
+    "journey": "still"
+  }
+}

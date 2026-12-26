@@ -41,7 +41,19 @@ export function stream(phase: { value: number }, seed: number, light: Scenery['l
       phase,
       variation: { value: seed },
       tint: {
-        value: new THREE.Color(light === 'day' ? 0xa3d4ff : light === 'gold' ? 0xffbf85 : 0x808edf),
+        value: new THREE.Color(
+          light === 'day'
+            ? 0xa3d4ff
+            : light === 'overcast'
+              ? 0xcbd5df
+              : light === 'dawn'
+                ? 0xebbda9
+                : light === 'gold'
+                  ? 0xffbf85
+                  : light === 'night'
+                    ? 0x26385e
+                    : 0x808edf
+        ),
       },
     },
     vertexShader: `

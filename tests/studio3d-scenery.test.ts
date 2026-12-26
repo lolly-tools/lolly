@@ -33,7 +33,7 @@ const hidden = {
 test('Create comes first and the outdoor sidebar only shows controls that affect the scene', () => {
   const visible = (values: Record<string, unknown>) =>
     tool.manifest.inputs.filter((i) => matchesShowIf(i.showIf, values)).map((i) => i.id);
-  const guided = { ...hidden, ...outdoor, controls: 'guided' };
+  const guided = { ...hidden, ...outdoor, shading: 'natural', controls: 'guided' };
   const ids = visible(guided);
   assert.deepEqual(ids, [
     'source',
@@ -41,7 +41,10 @@ test('Create comes first and the outdoor sidebar only shows controls that affect
     'controls',
     'daylight',
     'shading',
+    'photoStyle',
     'worldSeed',
+    'sceneryLens',
+    'sceneryVantage',
     'journey',
     'duration',
   ]);
@@ -50,6 +53,7 @@ test('Create comes first and the outdoor sidebar only shows controls that affect
     duo.filter((id) => !ids.includes(id)),
     ['shadeDark', 'shadeLight']
   );
+  assert.ok(!visible({ ...guided, shading: 'illustrated' }).includes('photoStyle'));
   assert.ok(!visible({ ...guided, journey: 'still' }).includes('duration'));
   const fixed = visible({ ...guided, controls: 'expert', journey: 'fixed' });
   assert.ok(fixed.includes('duration') && fixed.includes('sceneryCamera') && !fixed.includes('travel'));
@@ -60,7 +64,7 @@ test('Create comes first and the outdoor sidebar only shows controls that affect
     depthOfField: true,
     atmosphere: true,
   });
-  for (const id of ['travel', 'relief', 'mist', 'sceneryCamera', 'exposure'])
+  for (const id of ['travel', 'relief', 'mist', 'sceneryGrain', 'sceneryDof', 'sceneryCamera', 'exposure'])
     assert.ok(expert.includes(id));
   for (const id of [
     'camera',

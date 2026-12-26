@@ -1,0 +1,21 @@
+{
+  "id": "glacier-telephoto",
+  "name": "Glacier crest telephoto",
+  "category": "Landscapes",
+  "description": "Compressed 85 mm study of blue ice crevasses and snow gullies in crisp daylight.",
+  "thumb": "/tools/3d-studio/thumbs/glacier-telephoto.webp",
+  "values": {
+    "source": "scenery",
+    "landscape": "glacier",
+    "daylight": "day",
+    "shading": "natural",
+    "photoStyle": "editorial",
+    "worldSeed": 17,
+    "sceneryLens": "85mm",
+    "sceneryVantage": "default",
+    "sceneryCamera": { "azimuth": 0, "elevation": -4, "fov": 24, "zoom": 1, "panX": 0, "panY": 0, "panZ": 0 },
+    "mist": 28,
+    "relief": 112,
+    "journey": "still"
+  }
+}

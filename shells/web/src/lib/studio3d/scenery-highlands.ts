@@ -179,8 +179,8 @@ export const highlandSurface = (ice: boolean, tas: boolean) => `
   float snow=smoothstep(-.062,.064,limit-incline);
   vec3 cliff=mix(vec3(.022,.026,.036),vec3(.198,.187,.184),smoothstep(.17,.85,roughness));
   cliff*=(.49+.95*fissure)*(.39+grain*.96)*(1.-.46*band);
-  vec3 meadow=mix(vec3(.018,.062,.018),vec3(.32,.29,.065),smoothstep(.29,.67,roughness));
-  meadow*=.38+.73*grain+.39*dust;
+  vec3 meadow=mix(vec3(.032,.064,.026),vec3(.22,.22,.095),smoothstep(.24,.74,roughness));
+  meadow*=.56+.52*grain+.24*dust;
   float barren=smoothstep(7.,13.,ground.y+4.*drift);
   vec3 grass=mix(meadow,cliff,max(barren,smoothstep(.16,.38,incline+.14*rock)));
   vec3 powder=mix(vec3(.43,.59,.79),vec3(1.,.99,.97),clamp(.92*roughness+.32-.45*hollow,0.,1.));

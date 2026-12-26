@@ -31,28 +31,47 @@ export class StudioScenery {
     this.air = atmosphere(s.light, s.seed, s.landscape, natural, s.relief);
     const alpine = isHighland(s.landscape);
     const day = s.light === 'day',
-      blue = s.light === 'blue';
+      overcast = s.light === 'overcast',
+      dawn = s.light === 'dawn',
+      blue = s.light === 'blue',
+      night = s.light === 'night';
     this.scene.add(this.air.sky);
     if (this.air.banks) this.scene.add(this.air.banks.clouds);
     if (views[s.landscape][2]) this.scene.add(this.air.water);
     this.scene.add(
       new THREE.HemisphereLight(
-        blue ? 0x91a2ff : alpine ? 0x9bc4ff : 0xe0f4ff,
-        blue ? 0x292653 : alpine ? 0x42526d : 0xb98a68,
-        blue ? 0.69 : alpine ? (day ? 1.62 : 1.13) : day ? 1.85 : 1.26
+        night ? 0x3b4d8a : blue ? 0x91a2ff : overcast ? 0xd7dfe8 : dawn ? 0xd6c8e8 : alpine ? 0x9bc4ff : 0xe0f4ff,
+        night ? 0x0c1020 : blue ? 0x292653 : overcast ? 0x6f7578 : dawn ? 0x7a6566 : alpine ? 0x42526d : 0xb98a68,
+        night ? 0.42 : blue ? 0.69 : overcast ? 1.95 : dawn ? 1.38 : alpine ? (day ? 1.62 : 1.13) : day ? 1.85 : 1.26
       )
     );
     const light = new THREE.DirectionalLight(
-      day ? 0xfff8e1 : blue ? 0xf99acc : 0xffc071,
-      blue ? 1.46 : day ? 3.45 : 4.3
+      night ? 0xa9c3f5 : day ? 0xfff8e1 : overcast ? 0xf2f5f8 : dawn ? 0xffcaa0 : blue ? 0xf99acc : 0xffc071,
+      night ? 0.85 : overcast ? 1.55 : dawn ? 3.85 : blue ? 1.46 : day ? 3.45 : 4.3
     );
     this.sun = light;
-    light.position.set(-24, day ? 59 : 23, -36);
+    light.position.set(-24, day || overcast ? 59 : 23, -36);
     if (natural || isBrisbane(s.landscape)) {
       light.position.copy(this.air.sun).multiplyScalar(58);
-      light.shadow.radius = 2.1;
+      light.shadow.radius = overcast ? 4.2 : 2.1;
       light.intensity =
-        isBrisbane(s.landscape) && !blue ? (day ? 3.15 : 3.8) : blue ? 1.6 : day ? 3.95 : 6.3;
+        night
+          ? 0.92
+          : overcast
+            ? 1.72
+            : isBrisbane(s.landscape) && !blue
+              ? day
+                ? 3.15
+                : dawn
+                  ? 3.2
+                  : 3.8
+              : blue
+                ? 1.6
+                : dawn
+                  ? 4.4
+                  : day
+                    ? 3.95
+                    : 5.6;
     }
     this.scene.add(light);
     // Centre the shadow volume between the trees and the distant ridge.
@@ -82,7 +101,7 @@ export class StudioScenery {
       const water = seabed(this.scene, s, this.air.sky, this.air.phase, sceneryRandom(s.seed));
       this.height = water.height;
       this.density = water.density;
-    } else this.height = buildLand(this.scene, s, this.air.phase);
+    } else this.height = buildLand(this.scene, s, this.air.phase, this.air.sun);
     this.triangles = this.scene.children.reduce(
       (n, obj) => n + (obj instanceof THREE.Mesh ? (obj.geometry.index?.count ?? 0) / 3 : 0),
       0
@@ -110,16 +129,25 @@ export class StudioScenery {
     const travel = s.move === 'fixed' ? 0 : s.travel;
     const glide = s.move === 'glide' ? (1 - Math.cos(t)) * 0.5 * travel : 0;
     const sweep = s.move === 'sweep' ? Math.sin(t) * travel : 0;
+    const orbit = s.move === 'orbit' ? Math.sin(t) * travel : 0;
+    const crane = s.move === 'crane' ? (1 - Math.cos(t)) * 0.5 * travel : 0;
     const kind = s.landscape;
     const [y, pitch, , distance = 5] = views[kind];
+    const vantage = s.vantage ?? 'default';
+    const vantageLift =
+      vantage === 'low' ? -1.05 : vantage === 'eye' ? -0.35 : vantage === 'overlook' ? 4.8 : vantage === 'aerial' ? 14.5 : 0;
+    const vantagePitch =
+      vantage === 'low' ? -4.5 : vantage === 'eye' ? -1.2 : vantage === 'overlook' ? 8.5 : vantage === 'aerial' ? 18 : 0;
+    const vantageBack =
+      vantage === 'low' ? 1.2 : vantage === 'overlook' ? 3.5 : vantage === 'aerial' ? 7 : 0;
     // Offset the two halves of a dolly into a narrow ellipse. Every term
     // depends on clip time, including the rise and roll of the ocean camera.
     const drift = s.move === 'glide' ? Math.sin(t) * travel : 0;
     const bob = kind === 'swell' ? travel * Math.sin(t * 2) : 0;
-    const yaw = view.azimuth * rad - sweep * 0.11 - drift * 0.022;
+    const yaw = view.azimuth * rad - sweep * 0.11 - orbit * 0.34 - drift * 0.022;
     const tilt =
       THREE.MathUtils.clamp(
-        view.elevation + pitch + bob * 1.45,
+        view.elevation + pitch + vantagePitch + crane * 6.5 + bob * 1.45,
         -74,
         kind === 'aerial' ? 89.9 : 83
       ) * rad;
@@ -131,13 +159,13 @@ export class StudioScenery {
     );
     const x =
       view.target[0] +
-      (sweep * 2.6 + drift * 0.48) * (isUnderwater(kind) ? 0.48 : kind === 'aerial' ? 6 : 1) +
+      ((sweep * 2.6 + orbit * 5.2) + drift * 0.48) * (isUnderwater(kind) ? 0.48 : kind === 'aerial' ? 6 : 1) +
       (kind === 'road' ? -0.85 : kind === 'jungle' ? -2.36 : 0);
-    const z = 10 - distance * glide - view.target[2];
+    const z = 10 + vantageBack - distance * glide - view.target[2];
     const eye = Math.max(
       0.58,
       this.height(x, -z) + 0.75,
-      y + (view.target[1] - 1.6) + glide * (kind === 'stuart' ? 0.13 : 0.8) + bob * 0.31
+      y + vantageLift + crane * (kind === 'aerial' ? 16 : 4.2) + (view.target[1] - 1.6) + glide * (kind === 'stuart' ? 0.13 : 0.8) + bob * 0.31
     );
     camera.position.set(x, eye, z);
     camera.lookAt(
@@ -147,16 +175,18 @@ export class StudioScenery {
     );
     if (kind === 'swell') camera.rotateZ(Math.sin(t) * travel * 0.035);
     camera.updateMatrixWorld();
-    const fogColor = horizon.clone().lerp(new THREE.Color(0x729dc0), 0.58);
+    const fogTint = s.light === 'night' ? 0x162238 : s.light === 'overcast' ? 0xbecad6 : s.light === 'dawn' ? 0xd9a89d : 0x729dc0;
+    const fogColor = horizon.clone().lerp(new THREE.Color(fogTint), s.light === 'dawn' ? 0.32 : 0.52);
+    const moodHaze = s.light === 'dawn' ? 1.42 : s.light === 'overcast' ? 1.24 : s.light === 'night' ? 0.92 : 1;
     this.scene.fog = new THREE.FogExp2(
       fogColor,
-      kind === 'main-beach'
-        ? 0.0016 + s.haze * 0.012
+      (kind === 'main-beach'
+        ? 0.0014 + s.haze * 0.011
         : isHighland(kind)
           ? 0.0011 + s.haze * 0.01
           : isBrisbane(kind) || isHarbour(kind)
-            ? 0.0013 + s.haze * 0.012
-            : (kind === 'jungle' ? 0.014 : kind === 'everglades' ? 0.008 : 0.004) + s.haze * 0.021
+            ? 0.0013 + s.haze * 0.0115
+            : (kind === 'jungle' ? 0.013 : kind === 'everglades' ? 0.0078 : 0.0036) + s.haze * 0.019) * moodHaze
     );
     if (water.parent && kind !== 'swell' && kind !== 'aerial') {
       // One bounded planar reflection per frame. Reproject the same world
@@ -210,7 +240,13 @@ export class StudioScenery {
             height
           );
       },
-      s.light === 'day' ? 0 : 0.075,
+      s.light === 'night'
+        ? 0.14
+        : s.light === 'blue' || s.light === 'gold' || s.light === 'dawn'
+          ? 0.075
+          : s.style === 'cinematic'
+            ? 0.045
+            : 0,
       s
     );
   }

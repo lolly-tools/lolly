@@ -1,0 +1,22 @@
+{
+  "id": "hong-kong-night-harbour",
+  "name": "Harbour night skyline",
+  "category": "Landscapes",
+  "description": "Towering harbourfront reflections and red junk under pinpoint stars.",
+  "thumb": "/tools/3d-studio/thumbs/hong-kong-night-harbour.webp",
+  "values": {
+    "source": "scenery",
+    "landscape": "hong-kong",
+    "daylight": "night",
+    "shading": "natural",
+    "photoStyle": "cinematic",
+    "worldSeed": 17,
+    "sceneryLens": "35mm",
+    "sceneryVantage": "default",
+    "sceneryCamera": { "azimuth": 0, "elevation": 0, "fov": 52, "zoom": 1, "panX": 0, "panY": 0, "panZ": 0 },
+    "mist": 28,
+    "relief": 105,
+    "journey": "fixed",
+    "duration": 6
+  }
+}

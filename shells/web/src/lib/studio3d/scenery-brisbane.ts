@@ -159,7 +159,7 @@ export function brisbane(
   height: (x: number, d: number) => number,
   rand: () => number
 ) {
-  const dusk = settings.light === 'blue';
+  const dusk = settings.light === 'blue' || settings.light === 'night';
   if (settings.landscape === 'city') crossing(solid, lamps, dusk, rand);
   const scale = 0.49 + 0.51 * settings.relief;
   // High points of the skyline hold their place when the seed changes.
@@ -317,15 +317,30 @@ export function facade(light: Settings['light']) {
       mask=mix(vec2(.9,.724),mask,detail);
       float pane=mask.x*mask.y;
       float blinds=fract(sin(dot(cell,vec2(.673,91.27)))*342.7);
+      // Office floor-band correlation avoids isolated glowing checkerboard pixels.
+      float floorHash=fract(sin(cell.y*12.9898+floor(pos.x*.18)*78.233)*43758.5);
+      float officeRun=smoothstep(.45,.92,sin(cell.x*.42+floorHash*6.28)*.5+.5);
       float stripe=fract(sin(cell.x*18.41)*3541.);
       blinds=mix(.5,blinds,detail.x*detail.y);
       stripe=mix(.5,stripe,detail.x);
-      float sky=smoothstep(-.25,.39,reflected.y+.115*sin(reflected.x*8.));
+      float sky=smoothstep(-.25,.42,reflected.y+.115*sin(reflected.x*8.));
+      float fres=pow(1.-clamp(abs(dot(ray,N)),0.,1.),3.5);
       float glazing=.12+.88*pane;
-      diffuseColor.rgb*=.4+glazing*(.23+blinds*.44);
-      vec3 skyColor=${light === 'blue' ? 'vec3(.056,.108,.21)' : light === 'gold' ? 'vec3(.57,.41,.29)' : 'vec3(.27,.49,.72)'};
-      totalEmissiveRadiance+=skyColor*(.04+.51*sky)*(.19+min(1.,diffuseColor.g*5.))*glazing*(.46+.27*stripe+.2*blinds);
-      ${light === 'blue' ? 'totalEmissiveRadiance+=pane*step(.74,blinds)*vec3(1.6,.81,.29);' : ''}
+      diffuseColor.rgb*=.4+glazing*(.22+blinds*.42);
+      vec3 skyColor=${light === 'night' ? 'vec3(.028,.052,.115)' : light === 'blue' ? 'vec3(.058,.112,.22)' : light === 'dawn' ? 'vec3(.56,.44,.42)' : light === 'overcast' ? 'vec3(.42,.46,.52)' : light === 'gold' ? 'vec3(.62,.42,.26)' : 'vec3(.30,.50,.72)'};
+      totalEmissiveRadiance+=skyColor*(.05+.56*sky+.28*fres)*(.19+min(1.,diffuseColor.g*5.))*glazing*(.44+.26*stripe+.22*blinds);
+      ${
+        light === 'blue' || light === 'night'
+          ? `
+        float litMask=step(${light === 'night' ? '.72' : '.76'},floorHash*.62+officeRun*.38)*step(.28,blinds);
+        float lobby=step(pos.y,1.15)*.62;
+        vec3 temp=mix(vec3(1.52,.86,.38),vec3(.92,1.12,1.34),step(.78,fract(floorHash*13.7)));
+        totalEmissiveRadiance+=pane*(litMask+lobby)*temp*${light === 'night' ? '1.22' : '.92'};
+      `
+          : ''
+      }
+      float waterLine=1.-smoothstep(0.,.48,pos.y);
+      diffuseColor.rgb*=1.-waterLine*.34;
     `
       );
   };

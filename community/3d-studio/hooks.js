@@ -189,22 +189,31 @@ async function compute(model, changedId) {
   // Keep inactive file references in the saved document only. A landscape
   // never resolves a hidden asset or forwards its URL to the renderer.
   if (values.source === 'scenery') {
+    const lensFov = { '18mm': 90, '24mm': 74, '35mm': 54, '50mm': 40, '85mm': 24, '135mm': 15 };
+    const outdoorPatch = {};
+    if (changedId === 'sceneryLens' && lensFov[values.sceneryLens] !== undefined) {
+      const base = values.sceneryCamera && typeof values.sceneryCamera === 'object' ? values.sceneryCamera : {};
+      values.sceneryCamera = { ...base, fov: lensFov[values.sceneryLens] };
+      outdoorPatch.sceneryCamera = values.sceneryCamera;
+    }
     const outdoor = {};
-    for (const key of ['source', 'landscape', 'daylight', 'shading', 'shadeDark', 'shadeLight',
-      'worldSeed', 'mist', 'relief',
+    for (const key of ['source', 'landscape', 'daylight', 'shading', 'photoStyle', 'shadeDark', 'shadeLight',
+      'worldSeed', 'mist', 'relief', 'sceneryGrain', 'sceneryLens', 'sceneryVantage', 'sceneryDof',
       'sceneryCamera', 'journey', 'travel', 'duration', 'exposure', 'controls']) {
       outdoor[key] = values[key];
     }
     return {
+      ...outdoorPatch,
       _studioState: JSON.stringify({ version: 1, values: outdoor }),
-      _clipMs: ['fixed', 'sweep', 'glide'].includes(values.journey)
+      _clipMs: ['fixed', 'sweep', 'glide', 'orbit', 'crane'].includes(values.journey)
         ? Math.max(1, Math.min(30, Number(values.duration) || 5)) * 1000
         : 0,
     };
   }
   // Object renders have no outdoor palette, daylight or camera.
-  for (const key of ['landscape', 'daylight', 'shading', 'shadeDark', 'shadeLight',
-    'worldSeed', 'mist', 'relief', 'sceneryCamera', 'journey', 'travel']) delete values[key];
+  for (const key of ['landscape', 'daylight', 'shading', 'photoStyle', 'shadeDark', 'shadeLight',
+    'worldSeed', 'mist', 'relief', 'sceneryGrain', 'sceneryLens', 'sceneryVantage', 'sceneryDof',
+    'sceneryCamera', 'journey', 'travel']) delete values[key];
   const flag = (value) => value === true || value === 'true' || value === 1;
   // Collection items and arrangement objects both carry an asset per row plus booleans
   // that URL mode may deliver as strings; normalize once and write back only on change.

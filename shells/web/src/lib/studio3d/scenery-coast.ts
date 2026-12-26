@@ -123,10 +123,49 @@ export function coastProps(
     stack(-0.63, 16, 2, 6.59);
     stack(-14, 36, 3, 12);
     stack(-21, 35, 2.4, 6);
+    // Continuous lofted limestone arch replaces stepped cylinder discs.
+    const archSteps = 28,
+      ringSides = 16;
+    for (let i = 0; i <= archSteps; i++) {
+      const t = i / archSteps;
+      const cx = -7.8 + 7.2 * t;
+      const cy = 4.65 + 1.85 * sin(t * PI);
+      const cz = -15.05 - 0.9 * t;
+      const radY = 1.05 + 0.35 * (1 - sin(t * PI)) + 0.14 * sin(t * 9);
+      const radZ = 1.25 + 0.25 * cos(t * 5);
+      for (let j = 0; j <= ringSides; j++) {
+        const a = (j / ringSides) * 2 * PI;
+        const n = 0.08 * sin(a * 4 + t * 11) + 0.06 * cos(a * 7 - t * 6);
+        const vy = cy + sin(a) * radY * (1 + n);
+        const vz = cz + cos(a) * radZ * (1 + n);
+        const strata = Math.floor(vy * 2.5) % 4 === 0 ? 0xc0723b : 0xde914d;
+        const f = b.vertex(cx, vy, vz, strata, 0.85 + 0.22 * (0.5 + 0.5 * sin(vy * 6.5 + t * 4)));
+        if (i && j) {
+          const stride = ringSides + 1;
+          b.indices.push(f - stride - 1, f - stride, f, f - stride - 1, f, f - 1);
+        }
+      }
+    }
+    // Grounded, capped limestone boulders tucked along the base of the cliff.
     for (let i = 0; i < 42; i++) {
-      const t = i / 41;
-      const p = v(-7.7 + 7.1 * t, 4.52 + 1.69 * sin(t * PI), -15 - t);
-      b.stem(p, p.clone().add(v(0.28, 0.065, 0)), 1.12 + 0.24 * rand(), 1.17, 0xd98842, 9);
+      const d = rand() * 52 - 6;
+      const x = edge(k, d) + 2.8 + rand() * 1.1;
+      const by = height(x, d);
+      if (by > 2.2) continue;
+      const r = 0.22 + rand() * 0.52;
+      const h = r * (0.55 + rand() * 0.35);
+      const col = i % 2 ? 0x9b623b : 0xbd814f;
+      const sides = 7;
+      const topR = r * 0.68;
+      b.stem(v(x, by - 0.14, -d), v(x, by + h, -d), r, topR, col, sides);
+      b.face(
+        Array.from({ length: sides }, (_, j) => {
+          const a = (j * 2 * PI) / sides;
+          return v(x + cos(a) * topR, by + h, -d + sin(a) * topR);
+        }),
+        col,
+        1.08
+      );
     }
   }
   for (let i = 0; i < 850; i++) {
@@ -135,6 +174,8 @@ export function coastProps(
       y = height(x, d);
     if (y < 0.45 || (k === 'nightcliff' && d < 6) || (k === 'main-beach' && x < path(d) + 2.47))
       continue;
+    // Keep shrubs off steep vertical Algarve limestone cliff faces.
+    if (k === 'algarve' && y < 7.8) continue;
     const h = (0.65 + rand() * 1.85) * (k === 'algarve' || sun ? 0.49 : 1);
     trees.add(x, y - 0.18, -d, h * 1.5, h, i % 3 ? 0x446137 : 0x75962c);
   }

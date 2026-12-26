@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-26T19:24:41.754Z",
+  "generatedAt": "2026-12-26T23:34:01.503Z",
   "tools": [
     {
       "id": "3d",
@@ -193,10 +193,59 @@
       "preview": "/catalog/previews/3d-studio.webp",
       "templates": [
         {
+          "id": "algarve-golden-arch",
+          "name": "Algarve limestone arch",
+          "category": "Landscapes",
+          "description": "Sculpted sea arch, golden cliffs, and gentle shoreline surf in warm light.",
+          "thumb": "/tools/3d-studio/thumbs/algarve-golden-arch.webp"
+        },
+        {
+          "id": "alpine-valley-dawn",
+          "name": "Alpine valley at dawn",
+          "category": "Landscapes",
+          "description": "Misty morning light over a granite peak, conifers, and braided river with a 50 mm lens.",
+          "thumb": "/tools/3d-studio/thumbs/alpine-valley-dawn.webp"
+        },
+        {
+          "id": "austria-golden-lake",
+          "name": "Golden mountain lake",
+          "category": "Landscapes",
+          "description": "Warm low light reflected across still alpine water with cinematic grading.",
+          "thumb": "/tools/3d-studio/thumbs/austria-golden-lake.webp"
+        },
+        {
           "id": "bouncing-icon",
           "name": "Bouncing icon",
           "category": "Promotion",
           "description": "An icon crouches, jumps and comes down again under soft light. Swap in your own SVG under Start."
+        },
+        {
+          "id": "brisbane-dusk-loop",
+          "name": "Brisbane River dusk",
+          "category": "Landscapes",
+          "description": "Blue hour skyline and Story Bridge reflections with a steady looping ferry view.",
+          "thumb": "/tools/3d-studio/thumbs/brisbane-dusk-loop.webp"
+        },
+        {
+          "id": "everglades-mirror",
+          "name": "Everglades reflections",
+          "category": "Landscapes",
+          "description": "Paperbark trunks and feathery canopy mirrored in calm tannin water.",
+          "thumb": "/tools/3d-studio/thumbs/everglades-mirror.webp"
+        },
+        {
+          "id": "glacier-telephoto",
+          "name": "Glacier crest telephoto",
+          "category": "Landscapes",
+          "description": "Compressed 85 mm study of blue ice crevasses and snow gullies in crisp daylight.",
+          "thumb": "/tools/3d-studio/thumbs/glacier-telephoto.webp"
+        },
+        {
+          "id": "hong-kong-night-harbour",
+          "name": "Harbour night skyline",
+          "category": "Landscapes",
+          "description": "Towering harbourfront reflections and red junk under pinpoint stars.",
+          "thumb": "/tools/3d-studio/thumbs/hong-kong-night-harbour.webp"
         },
         {
           "id": "icon-backdrop",
@@ -215,6 +264,41 @@
           "name": "Logo sting",
           "category": "Promotion",
           "description": "A badge spins in and lands while the camera settles a little on the design system's emphasised curve, then both hold still for the second half of the clip. Swap in your own SVG under Start, or choose Words in the brand font for a wordmark."
+        },
+        {
+          "id": "main-beach-morning",
+          "name": "Main Beach morning",
+          "category": "Landscapes",
+          "description": "Sunlit timber boardwalk, pandanus shade, and coastal headland on airy film.",
+          "thumb": "/tools/3d-studio/thumbs/main-beach-morning.webp"
+        },
+        {
+          "id": "noosa-golden-shore",
+          "name": "Noosa Heads sunset",
+          "category": "Landscapes",
+          "description": "Low golden sun behind the hoop-pine headland with slide film colour.",
+          "thumb": "/tools/3d-studio/thumbs/noosa-golden-shore.webp"
+        },
+        {
+          "id": "north-sea-monochrome",
+          "name": "Open sea monochrome",
+          "category": "Landscapes",
+          "description": "Silver gelatin study of wind-driven ocean swell beneath overcast light.",
+          "thumb": "/tools/3d-studio/thumbs/north-sea-monochrome.webp"
+        },
+        {
+          "id": "outback-highway-sunset",
+          "name": "Outback highway sunset",
+          "category": "Landscapes",
+          "description": "Red earth, powerlines, and open desert sky lit low from the west.",
+          "thumb": "/tools/3d-studio/thumbs/outback-highway-sunset.webp"
+        },
+        {
+          "id": "prague-golden-bridge",
+          "name": "Old town golden hour",
+          "category": "Landscapes",
+          "description": "Stone bridge arches, spires, and warm roofs on vintage slide film.",
+          "thumb": "/tools/3d-studio/thumbs/prague-golden-bridge.webp"
         },
         {
           "id": "shatter-reveal",

@@ -22,7 +22,7 @@ const smooth = (x: number) => {
   return t * t * (3 - 2 * t);
 };
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value: number }) {
+export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value: number }, sunDir?: THREE.Vector3) {
   const { landscape: kind, seed, relief } = settings;
   const town = isOldTown(kind);
   const rural = isInland(kind);
@@ -103,7 +103,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   }
   const cover = groundCover();
   const natural = settings.shading !== 'illustrated';
-  const trees = foliage(road || !!alpine, cover.add, natural);
+  const trees = foliage(road || !!alpine, cover.add, natural, sunDir);
   const land = new Batch(),
     plants = new Batch(),
     lights = new Batch(),
@@ -427,34 +427,49 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
         '#include <color_fragment>',
         `
       #include <color_fragment>
-      vec3 q=fract(floor(ground*42.)*.1031);
-      q+=dot(q,q.yzx+33.33);
-      float dust=fract((q.x+q.y)*q.z);
+      // Smooth interpolated world-space grain avoids blocky integer-floor
+      // checkerboard pixels on road markings, cliff walls, and masonry.
+      vec3 gi=floor(ground*28.), gf=fract(ground*28.);
+      gf=gf*gf*(3.-2.*gf);
+      vec3 ga=fract((gi+vec3(0.,0.,0.))*.1031); ga+=dot(ga,ga.yzx+33.33);
+      vec3 gb=fract((gi+vec3(1.,0.,0.))*.1031); gb+=dot(gb,gb.yzx+33.33);
+      vec3 gc=fract((gi+vec3(0.,0.,1.))*.1031); gc+=dot(gc,gc.yzx+33.33);
+      vec3 gd=fract((gi+vec3(1.,0.,1.))*.1031); gd+=dot(gd,gd.yzx+33.33);
+      float n00=fract((ga.x+ga.y)*ga.z), n10=fract((gb.x+gb.y)*gb.z);
+      float n01=fract((gc.x+gc.y)*gc.z), n11=fract((gd.x+gd.y)*gd.z);
+      float dust=mix(mix(n00,n10,gf.x),mix(n01,n11,gf.x),gf.z);
+      float macro=sin(ground.x*2.3+sin(ground.z*1.7))*.5+.5;
       float texel=length(fwidth(ground));
-      diffuseColor.rgb*=1.+.68*(dust-.5)*(1.-smoothstep(.012,.06,texel));
-      float bark=1.-smoothstep(.016,.12,texel);
-      float ring=sin(ground.y*73.+sin(ground.x*12.)*1.6+ground.z*4.);
-      diffuseColor.rgb*=1.+bark*.125*ring*(1.-abs(normalize(cross(dFdx(ground),dFdy(ground))).y));
+      float detailFade=1.-smoothstep(.02,.18,texel);
+      diffuseColor.rgb*=1.+.22*(dust-.5)*detailFade+.07*(macro-.5);
+      float bark=1.-smoothstep(.016,.14,texel);
+      float ring=sin(ground.y*58.+sin(ground.x*11.)*1.6+ground.z*3.5);
+      diffuseColor.rgb*=1.+bark*.095*ring*(1.-abs(normalize(cross(dFdx(ground),dFdy(ground))).y));
       ${
         masonry
           ? `
       vec2 block=vec2(ground.x+ground.z,ground.y)*vec2(3.2,7.);
       block.x+=mod(floor(block.y),2.)*.5;
-      float joint=smoothstep(.34,.5,max(abs(fract(block.x)-.5),abs(fract(block.y)-.5)));
+      float joint=smoothstep(.41,.49,max(abs(fract(block.x)-.5),abs(fract(block.y)-.5)));
       float age=fract(sin(dot(floor(block),vec2(.173,19.33)))*152.91);
-      diffuseColor.rgb*=1.+(.21*(age-.5)-.2*joint)*(1.-smoothstep(.041,.24,texel));
+      float damp=1.-smoothstep(.0,.55,ground.y);
+      diffuseColor.rgb*=1.+(.14*(age-.5)-.15*joint)*(1.-smoothstep(.041,.24,texel));
+      diffuseColor.rgb*=1.-damp*vec3(.32,.26,.22);
       `
           : ''
       }
       float leaf=step(diffuseColor.r*1.06,diffuseColor.g);
-      diffuseColor.rgb*=1.+leaf*.39;
+      diffuseColor.rgb*=1.+leaf*.24;
       ${
         sealed
           ? `
       float asphalt=1.-step(.135,diffuseColor.r);
       float lane=abs(ground.x-${road ? '(-sin(ground.z*.14)*2.95-sin(ground.z*.062)*3.6+2.)' : '0.'});
       float track=cos((lane-1.26)*6.5)*.5+.5;
-      diffuseColor.rgb*=1.+asphalt*(track*.18+.048*sin(lane*31.)*bark+(.5-dust)*bark*.48);
+      float aggregate=sin(ground.x*97.+ground.z*83.)*sin(ground.z*113.-ground.x*61.)*.5+.5;
+      float wear=smoothstep(3.12,3.45,lane);
+      diffuseColor.rgb*=1.+asphalt*(track*.16+.03*sin(lane*26.)*bark+(.5-dust)*bark*.24+(aggregate-.5)*.08*detailFade);
+      ${kind === 'stuart' ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.22,.11),asphalt*wear*.65);' : ''}
       `
           : ''
       }
