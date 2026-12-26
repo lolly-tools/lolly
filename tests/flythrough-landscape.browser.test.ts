@@ -237,3 +237,45 @@ test('Reverse poses brings the exploded camera and thickness back down together'
   assert.ok(forward[0] !== forward[2]);
   assert.ok(forward.every((frame, i) => frame === back[2 - i]));
 });
+
+test('overlapping cards keep their fine marks and leave clearance for the tilted card below', { skip }, async t => {
+  const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
+  t.after(() => browser.close());
+  // Separate SVG groups model a printed label on the red dialog over a blue card.
+  const { page, errors } = await open(browser, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90">
+    <g><rect width="160" height="90" fill="#efefef"/></g>
+    <g><rect x="82" y="54" width="18" height="30" fill="#0000ff"/></g>
+    <g><rect x="30" y="20" width="85" height="38" fill="#ff0000"/></g>
+    <g fill="#00ff00">
+      <circle cx="62" cy="32" r="1"/><circle cx="72" cy="32" r="1"/><circle cx="82" cy="32" r="1"/>
+      <circle cx="62" cy="42" r="1"/><circle cx="72" cy="42" r="1"/><circle cx="82" cy="42" r="1"/>
+    </g>
+  </svg>`, true);
+  const frames = await page.evaluate(() => {
+    const c = document.querySelector<Driven>('canvas')!;
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    ctx.canvas.width = c.width;
+    ctx.canvas.height = c.height;
+    return [0.25, 0.35, 0.5, 0.65, 0.75].map(time => {
+      c.__lollyFrameRender(time);
+      ctx.drawImage(c, 0, 0);
+      const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
+      let blue = 0, green = 0, detached = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 2]! > 245 && pixels[i]! < 15 && pixels[i + 1]! < 15) blue++;
+        if (pixels[i + 1]! < 200 || pixels[i]! > 110 || pixels[i + 2]! > 40) continue;
+        green++;
+        // Both sides of a green mark should still be on the red surface.
+        if (pixels[i - 8 * 4]! < 230 || pixels[i + 8 * 4]! < 230) detached++;
+      }
+      return { blue, green, detached };
+    });
+  });
+  assert.deepEqual(errors, []);
+  assert.deepEqual(frames, frames.slice().reverse());
+  for (const frame of frames) {
+    assert.ok(frame.green > 5 && frame.detached === 0, JSON.stringify(frame));
+    // The deep wall used to hide most of the card at the top of the flight.
+    assert.ok(frame.blue > 4000, JSON.stringify(frame));
+  }
+});
