@@ -142,7 +142,7 @@ const lands = (page: Page, x: number, y: number, selector: string): Promise<bool
   page.evaluate(({ x, y, selector }) => !!document.elementFromPoint(x, y)?.closest(selector), { x, y, selector });
 
 /** Tap an edge zone until the browser reports a click. Chromium drops the click of a tap
- *  that lands while the last swipe is still coasting: the finger's down and up arrive and
+ *  made while the last swipe is still coasting: the finger's down and up arrive and
  *  no click follows, so a slow frame can lose a tap that came well after the swipe. Only a
  *  tap that never became a click is repeated, so a click the deck ignores still fails. */
 async function tapEdge(page: Page, selector: string): Promise<void> {
