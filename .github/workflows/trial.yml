@@ -1,0 +1,23 @@
+name: Loader trial (temporary, never merged)
+on: { push: { branches: ['tmp/loader-hang'] } }
+permissions: { contents: read }
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        stub: [css-stub-old.mjs, css-stub.mjs]
+        mode: [load, real]
+        copy: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with: { version: 11.26.0, run_install: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: { node-version: '^26.15.1', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: (command -v gdb || (sudo apt-get update && sudo apt-get install -y gdb)) > /dev/null 2>&1 || true
+      - run: bash trial.sh ${{ matrix.stub }} ${{ matrix.mode }} 25
