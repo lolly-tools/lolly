@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Portable studio recipe validation, material finishes and repeatable camera time. */
+import { STUDIO_LANDSCAPES } from '@lolly-tools/core';
 import type {
   StudioCameraKeyV1,
   StudioFinish,
@@ -257,7 +258,7 @@ export function buildStudioScene(input: unknown): StudioSceneV1 {
   // A source switch keeps the object's saved settings, but no hidden model,
   // lighting map, camera track or file request belongs to an outdoor render.
   const scenery: StudioSceneV1['scenery'] = values.source === 'scenery' ? {
-    landscape: choice(values.landscape, ['ocean', 'beach', 'country', 'city', 'road', 'jungle', 'noosa', 'river', 'everglades'] as const, 'beach'),
+    landscape: choice(values.landscape, STUDIO_LANDSCAPES, 'beach'),
     shading: choice(values.shading, ['natural', 'illustrated', 'duotone'] as const, 'natural'),
     ...(values.shading === 'duotone' ? {
       inks: [color(values.shadeDark, '#112947'), color(values.shadeLight, '#ffdd9c')] as [string, string],

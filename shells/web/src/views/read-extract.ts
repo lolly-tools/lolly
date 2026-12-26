@@ -110,7 +110,7 @@ export function renderExtractHtml(extract: ReadExtractV1, pictureUrl: (ref: stri
       chip = ` <span class="rx-chip" data-read="${escapeHtml(page.read ?? 'not-read')}">${escapeHtml(read)}</span>`;
     }
     const body = blocks.length ? blocks.map((b) => blockHtml(b, pictureUrl)).join('') : `<p class="rx-empty">${escapeHtml(t('Nothing on this page in this extract.'))}</p>`;
-    return `<section class="rx-page" aria-label="${escapeHtml(tRaw('Page {n}', { n: page.number }))}"><h3 class="rx-page-title">${escapeHtml(tRaw('Page {n}', { n: page.number }))}${chip}</h3>${body}</section>`;
+    return `<section class="rx-page" id="rx-page-${page.number}" aria-label="${escapeHtml(tRaw('Page {n}', { n: page.number }))}"><h3 class="rx-page-title">${escapeHtml(tRaw('Page {n}', { n: page.number }))}${chip}</h3>${body}</section>`;
   });
   return pages.join('');
 }
@@ -184,6 +184,8 @@ export async function mountReadExtract(viewEl: HTMLElement, host: HostV1, _param
         </form>
         <div class="rx-scan" data-scan hidden></div>
         <div class="rx-actions">
+          <select class="field-select field-select--sm" data-page-jump aria-label="${escapeHtml(t('Jump to page'))}" hidden></select>
+          <a class="btn" href="#/unpack" data-unpack-link hidden>${t('Open in Unpack')}</a>
           <button type="button" class="btn" data-act="copy">${icon('clipboard', { size: 16 })} ${t('Copy text')}</button>
           <button type="button" class="btn" data-act="txt">${icon('download', { size: 16 })} ${t('Text')}</button>
           <button type="button" class="btn" data-act="md">${icon('download', { size: 16 })} ${t('Markdown')}</button>
@@ -209,6 +211,8 @@ export async function mountReadExtract(viewEl: HTMLElement, host: HostV1, _param
   const form = viewEl.querySelector<HTMLFormElement>('[data-controls]')!;
   const scanBox = viewEl.querySelector<HTMLElement>('[data-scan]')!;
   const pagesEl = viewEl.querySelector<HTMLElement>('[data-pages]')!;
+  const pageJump = viewEl.querySelector<HTMLSelectElement>('[data-page-jump]')!;
+  const unpackLink = viewEl.querySelector<HTMLAnchorElement>('[data-unpack-link]')!;
   const moreEl = viewEl.querySelector<HTMLElement>('[data-more]')!;
   const warningsEl = viewEl.querySelector<HTMLUListElement>('[data-warnings]')!;
 
@@ -275,6 +279,14 @@ export async function mountReadExtract(viewEl: HTMLElement, host: HostV1, _param
       name, blocks: extract.blocks.length, chars: extract.chars, pages: extract.request.pages.length, total: extract.source.pages,
     }));
     pagesEl.innerHTML = renderExtractHtml(extract, pictureUrl);
+    if (extract.pages.length > 1) {
+      pageJump.hidden = false;
+      pageJump.replaceChildren(...extract.pages.map((p) => new Option(tRaw('Page {n}', { n: p.number }), String(p.number))));
+    } else {
+      pageJump.hidden = true;
+      pageJump.replaceChildren();
+    }
+    unpackLink.hidden = !/\.pdf$/i.test(name);
     moreEl.hidden = !extract.next;
     moreEl.innerHTML = !extract.next ? '' : `<p>${escapeHtml(tRaw('The budget stopped the extract before block {next}.', { next: extract.next ?? '' }))}</p><button type="button" class="btn" data-act="continue">${escapeHtml(t('Continue'))}</button>`;
     const notes = extract.warnings.filter((w) => w.code !== 'budget-reached');
@@ -366,6 +378,10 @@ export async function mountReadExtract(viewEl: HTMLElement, host: HostV1, _param
   const save = (text: string, ext: string, mime: string): void => {
     void host.export.download(new Blob([text], { type: `${mime};charset=utf-8` }), `${stem(source?.inventory.source.name ?? 'extract')}.${ext}`);
   };
+  pageJump.addEventListener('change', () => {
+    const target = pagesEl.querySelector<HTMLElement>(`#rx-page-${pageJump.value}`);
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   out.addEventListener('click', (e) => {
     const act = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-act]')?.dataset.act;
     if (act === 'ocr') { void readScans(); return; }

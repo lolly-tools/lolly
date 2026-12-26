@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { STUDIO_LANDSCAPES } from '@lolly-tools/core';
 import { startStudioHarness, studioSkip } from './helpers/studio3d-browser.ts';
 
 test(
@@ -13,7 +14,7 @@ test(
     t.after(() => harness.close());
     const page = await harness.open();
     const scenes = new Set<string>();
-    for (const landscape of ['ocean', 'jungle', 'beach', 'country', 'city', 'road', 'noosa', 'river', 'everglades']) {
+    for (const landscape of STUDIO_LANDSCAPES) {
       const frame = await harness.render(page, {
         source: 'scenery',
         landscape,
@@ -26,8 +27,17 @@ test(
       assert.match(frame.info, /triangles/);
       assert.ok(new Set(frame.pixels).size > 80);
       scenes.add(frame.png);
+      if (['aerial', 'swell', 'reef', 'abyss', 'glacier', 'swiss', 'austria', 'main-beach', 'sunshine', 'stuart'].includes(landscape)) {
+        const loop = await page.evaluate(() => {
+          const sample = (time: number) => window.studioTest!.sample(time);
+          const start = sample(0);
+          const mid = sample(0.32);
+          return start !== mid && start === sample(1) && mid === sample(0.32);
+        });
+        assert.ok(loop, landscape);
+      }
     }
-    assert.equal(scenes.size, 9);
+    assert.equal(scenes.size, STUDIO_LANDSCAPES.length);
     const beach = {
       source: 'scenery',
       landscape: 'beach',

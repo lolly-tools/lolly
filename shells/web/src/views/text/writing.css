@@ -21,6 +21,24 @@
 .write-stats dt { color: var(--ui-color-text-muted); font-size: var(--ui-type-caption); }
 .write-stats dd { margin: 0; font-size: var(--ui-type-lead); font-weight: 600; }
 .write-legend { display: flex; flex-wrap: wrap; gap: var(--ui-space-control-inline); margin-block: var(--ui-space-panel); font-size: var(--ui-type-caption); }
+.write-legend-chip {
+  font: inherit;
+  cursor: pointer;
+  border-top: 1px solid transparent;
+  border-inline: 1px solid transparent;
+  border-radius: var(--ui-radius-control);
+  padding: .2rem .55rem;
+}
+.write-legend-chip[aria-pressed="true"] {
+  outline: 2px solid var(--ui-color-selection-border);
+  outline-offset: 1px;
+  font-weight: 600;
+}
+.write-legend-chip--all {
+  background: var(--ui-color-surface-muted);
+  border: 1px solid var(--ui-color-border-default);
+  color: var(--ui-color-text-default);
+}
 .write-mark { color: var(--ui-color-text-default); background: var(--ui-color-selection-surface); border-bottom: 2px solid var(--ui-color-selection-border); padding: 0 .15em; }
 .write-mark--hard { border-bottom-width: 3px; }
 .write-mark--very-hard { border-bottom-width: 4px; }

@@ -253,6 +253,8 @@
   position: absolute;
   right: 2cqmin;
   bottom: 2cqmin;
+  max-width: calc(100% - 4cqmin);
+  box-sizing: border-box;
   padding: 1.4cqmin 2.2cqmin;
   border-radius: 1.6cqmin;
   background: rgba(244, 244, 244, 0.94);
@@ -262,7 +264,8 @@
   color: #555555;
   text-align: right;
   pointer-events: none;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .p2i-stats b {

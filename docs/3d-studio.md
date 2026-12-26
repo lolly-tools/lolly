@@ -31,7 +31,9 @@ Colour A, colour B, the background and the lights start from your design system'
 <!--i:eti-image-->
 ## Make a landscape
 
-Choose **Scenery** under **Create**. Pick a landscape. Four views draw on Queensland, Australia. **Brisbane River** looks towards a steel truss bridge and the city centre. **Noosa Heads** follows the beach to a wooded headland. **Noosa River** opens onto a broad reach with moored boats. **Noosa Everglades** brings the camera close to the reflections of paperbarks. These are imagined views inspired by the places. The other choices are island beach, open ocean, rainforest river, mountain road and countryside.
+Choose **Scenery** under **Create**, then open **Landscape**. Try **Glacier crest** for a view over blue ice, **Endless ocean** to fly over the waves, **Rough sea** for a waterline view or **Deep sea** to film below the surface.
+
+Explore a place from several angles. In **Noosa**, compare the surf at **Sunshine Beach** with the paperbark reflections in **Noosa Everglades**. In **Brisbane**, move from the river to the rooftops of **Paddington** or **Red Hill**. The landscapes take inspiration from real places. Distances and landmarks are imagined.
 
 Start in **Day** for sunlight. Try **Gold** for warm, low light or **Blue** for dusk. The city lights come on at dusk. Under **Shading**, choose **Natural** for surface detail and reflected light, **Illustrated** for simpler shapes and bolder colour, or **Duotone** to map shadows and highlights to two colours. Pick contrasting colours from your brand palette. Switching shading keeps the camera and layout.
 

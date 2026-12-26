@@ -5141,6 +5141,15 @@ var init_live_v1 = __esm({
   }
 });
 
+// packages/core/src/studio3d-v1.ts
+var STUDIO_LANDSCAPES;
+var init_studio3d_v1 = __esm({
+  "packages/core/src/studio3d-v1.ts"() {
+    "use strict";
+    STUDIO_LANDSCAPES = ["beach", "ocean", "aerial", "swell", "reef", "abyss", "swiss", "glacier", "austria", "noosa", "main-beach", "sunshine", "river", "everglades", "city", "southbank", "riverside", "paddington", "red-hill", "stuart", "mindil", "nightcliff", "cradle", "hong-kong", "guangzhou", "london", "prague", "nuremberg", "algarve", "andalusia", "jungle", "road", "country"];
+  }
+});
+
 // packages/core/src/text-v1.ts
 var init_text_v1 = __esm({
   "packages/core/src/text-v1.ts"() {
@@ -6227,6 +6236,7 @@ var init_src = __esm({
     init_rebrand_v1();
     init_rebrand_v1();
     init_live_v1();
+    init_studio3d_v1();
     init_text_v1();
     init_slide_master_v1();
     init_content_inventory_v1();
@@ -152222,7 +152232,7 @@ function buildStudioScene(input) {
   if (wrapper.version !== 1) throw new Error("This studio recipe version is not supported.");
   const values = studioActiveValues(record40(wrapper.values));
   const scenery = values.source === "scenery" ? {
-    landscape: choice2(values.landscape, ["ocean", "beach", "country", "city", "road", "jungle", "noosa", "river", "everglades"], "beach"),
+    landscape: choice2(values.landscape, STUDIO_LANDSCAPES, "beach"),
     shading: choice2(values.shading, ["natural", "illustrated", "duotone"], "natural"),
     ...values.shading === "duotone" ? {
       inks: [color2(values.shadeDark, "#112947"), color2(values.shadeLight, "#ffdd9c")]
@@ -152548,6 +152558,7 @@ var STUDIO_FINISHES, FINISHES, STUDIO_CAMERA_KEY_NAME_LIMIT, STUDIO_CLIP_INDEX_M
 var init_studio3d = __esm({
   "engine/src/studio3d.ts"() {
     "use strict";
+    init_src();
     init_studio3d_camera_path();
     init_studio3d_arrangement();
     init_studio3d_collection();
