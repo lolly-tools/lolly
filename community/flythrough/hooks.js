@@ -103,16 +103,19 @@ async function compute(ctx) {
   // Reverse: play the poses back to front (one-click fix for a move built backwards).
   if (inp.reverse === true) poses.reverse();
 
+  // The stage shape lives on the hook context. Older hosts can pass
+  // dimensions as inputs. Bound the preview separately from movie frames.
+  var size = ctx && ctx.canvasSize || inp;
+  var w = Math.max(16, num(size.width, 1280)), h = Math.max(16, num(size.height, 720));
+  var scale = Math.min(1, 4096 / Math.max(w, h), Math.sqrt(4096 * 2160 / (w * h)));
   var cfg = {
     shotUrl: shotUrl,
     layers: lift.layers,          // [] when the shot can't be lifted → single flat plane
     viewBox: lift.viewBox,
-    // The EXPORT dimensions reach the hook as the reserved width/height (same as the 3d
-    // tool), so the WebGL buffer tracks the export panel live - hard-coding 1280×720 left
-    // the canvas the wrong size until a refresh happened to re-fit it.
-    width: Math.max(16, Math.round(num(inp.width, 1280))),
-    height: Math.max(16, Math.round(num(inp.height, 720))),
+    width: Math.max(1, Math.round(w * scale)),
+    height: Math.max(1, Math.round(h * scale)),
     move: inp.move || 'immersive',
+    reverse: inp.reverse === true,
     iso: inp.iso === true,          // orthographic projection toggle (FOV is hidden when on)
     cameraSamples: cameraSamples,  // a kf path, if given, overrides everything below
     background: inp.background || '#0e1726',

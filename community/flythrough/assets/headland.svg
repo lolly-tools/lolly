@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900">
+  <!-- An illustrated paper atlas. Each group is a separate sheet in the relief. -->
+  <defs>
+    <linearGradient id="sea" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#1a8194"/><stop offset="1" stop-color="#07416b"/>
+    </linearGradient>
+    <linearGradient id="trees" x2="1" y2=".4"><stop stop-color="#06555a"/><stop offset="1" stop-color="#178978"/></linearGradient>
+    <path id="shore" d="M-5 394 C223 386 357 475 610 405 S870 132 1017 156 S1038 428 1281 493 Q1460 553 1470 753"/>
+    <path id="wave" d="M0 0q20 -16 40 0t40 0t40 0t40 0"/>
+  </defs>
+  <g id="ocean">
+    <rect width="1440" height="900" fill="url(#sea)"/>
+    <g transform="translate(0 900) scale(1 -1)" fill="none" stroke="#70dbdb" stroke-width="2" opacity=".42">
+      <use href="#shore" y="-186"/><use href="#shore" y="-166"/><use href="#shore" y="-146"/>
+      <use href="#shore" y="-126"/><use href="#shore" y="-106"/><use href="#shore" y="-86"/>
+    </g>
+    <g transform="translate(-120 525)" fill="#f2f5dc">
+      <path d="M730 140l32 -77 -1 74zM767 86l15 48 -13 2zM724 147l62 -9 -12 11 -43 6z"/>
+      <path d="M635 200l22 -53 -1 51zM661 161l11 36 -9 1zM631 205l43 -5 -6 7 -38 4z"/>
+    </g>
+    <g transform="translate(-120 525)" fill="none" stroke="#b6e1d7" stroke-width="2" stroke-dasharray="4 9"><path d="M757 158 Q740 225 801 274"/><path d="M650 213 Q642 253 690 278"/></g>
+  </g>
+  <g id="lagoon" transform="translate(0 900) scale(1 -1)">
+    <path fill="#148f9d" d="M0 312 C218 300 353 387 574 324 S838 55 1005 81 S1060 342 1304 417 Q1405 450 1440 517V900H0Z"/>
+    <g fill="none" stroke="#88e9df" stroke-width="2.5" opacity=".66">
+      <use href="#shore" y="-58"/><use href="#shore" y="-36"/><use href="#shore" y="-14"/>
+    </g>
+  </g>
+  <g id="shallows" transform="translate(0 900) scale(1 -1)">
+    <path fill="#52d6c3" d="M0 392 C223 386 357 475 610 405 S870 132 1017 156 S1038 428 1281 493 Q1390 530 1440 618V900H0Z"/>
+    <g fill="none" stroke="#d5fff2" stroke-width="3"><use href="#shore" y="29"/><use href="#shore" y="43"/></g>
+  </g>
+  <g id="beach" transform="translate(0 900) scale(1 -1)">
+    <path fill="#ffe2a5" d="M0 472 C241 460 329 563 617 477 S870 210 1003 225 S1022 483 1240 545 Q1368 584 1440 731V900H0Z"/>
+    <path fill="none" stroke="#fff6d9" stroke-dasharray="60 8 8 12" stroke-width="9" d="M0 482 C241 470 329 573 617 487 S870 220 1003 235 S1022 493 1240 555 Q1368 594 1440 741"/>
+  </g>
+  <g id="headland" transform="translate(0 900) scale(1 -1)">
+    <path fill="#86bd7e" d="M0 557 C189 531 309 652 621 551 S883 282 969 283 S1016 524 1215 603 Q1390 673 1440 816V900H0Z"/>
+  </g>
+  <g id="forest" transform="translate(0 900) scale(1 -1)">
+    <path fill="url(#trees)" d="M0 617 C167 584 324 708 642 594 S901 360 946 359 S1001 563 1167 638 Q1321 709 1364 900H0Z"/>
+    <path d="M167 747 C348 762 574 793 850 575 S934 626 1137 729" fill="none" stroke="#ffeba8" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 17"/>
+    <circle cx="168" cy="747" r="11" fill="#ffeba8"/>
+    <g fill="none" stroke="#8edda0" stroke-width="2" opacity=".55">
+      <path d="M479 899 Q720 882 840 743 T1104 899M529 899 Q720 897 850 762 T1083 899M614 899 Q751 882 861 781 T1063 899M686 899 Q780 881 874 800 T1042 899M760 899 Q801 894 889 817 T1021 899"/>
+    </g>
+  </g>
+  <g id="sun">
+    <circle cx="1262" cy="169" r="101" fill="#ff7848"/>
+    <g fill="none" stroke="#ffdb93" stroke-width="5">
+      <use href="#wave" x="1182" y="198"/><use href="#wave" x="1182" y="213"/>
+      <path d="M1201 233q20 16 40 0t40 0t40 0"/>
+    </g>
+  </g>
+  <g id="title">
+    <rect x="60" y="62" width="473" height="234" rx="10" fill="#fff6dd"/>
+    <g fill="#093d47" font-family="Arial,sans-serif">
+      <text x="96" y="118" font-size="20" font-weight="bold" letter-spacing="5">COASTAL ATLAS</text>
+      <text x="447" y="118" font-size="22" font-weight="bold">01</text>
+      <path d="M95 140H497" stroke="#093d47" stroke-width="2"/>
+      <text x="88" y="259" font-weight="bold" font-size="141" letter-spacing="-8">Noosa</text>
+    </g>
+  </g>
+  <g id="route">
+    <rect x="75" y="715" width="397" height="106" rx="53" fill="#fbd56d"/>
+    <g stroke="#123e47" stroke-width="5" fill="none"><circle cx="133" cy="768" r="32"/><path d="M117 779l17 -23 16 23M132 740v56"/></g>
+    <text x="196" y="777" font-size="27" font-family="Arial,sans-serif" font-weight="bold" fill="#123e47">Coastal walk</text>
+  </g>
+  <g id="marker" transform="translate(-44 -298)">
+    <path fill="#ff7145" fill-rule="evenodd" d="M1028 567a67 67 0 1 1 134 0q0 46 -67 122q-67 -76 -67 -122M1068 567a27 27 0 1 0 54 0a27 27 0 1 0 -54 0"/>
+  </g>
+</svg>

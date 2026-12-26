@@ -16,13 +16,15 @@ const tool = await loadTool('flythrough', p => readFile(join(root, 'community', 
 const executablePath = process.env.LOLLY_BROWSER_PATH || chromium.executablePath();
 const skip = !existsSync(executablePath) && 'Install Playwright Chromium for Flythrough coverage';
 
-async function open(browser: Browser, svg: string, loop: boolean, settings: Record<string, number> = {}) {
+async function open(browser: Browser, svg: string, loop: boolean, settings: Record<string, number | boolean> = {}) {
   const shot = enumerateSvgLayers(svg, { cropToInk: false });
   assert.ok(shot.layers.length >= 2);
   const host = baseHost({ lift: { svg: async () => ({
     layers: shot.layers.map(layer => ({ svg: layer.markup })), viewBox: shot.viewBox,
   }) } });
-  const runtime = await createRuntime(tool, host, { move: 'landscape', loop, width: 640, height: 360, ...settings });
+  const { width = 640, height = 360, ...inputs } = settings;
+  const canvasSize = { width: Number(width), height: Number(height) };
+  const runtime = await createRuntime(tool, host, { move: 'landscape', loop, ...inputs }, { canvasSize });
   const page = await browser.newPage();
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -46,15 +48,19 @@ async function open(browser: Browser, svg: string, loop: boolean, settings: Reco
   await page.goto('https://fly.test/');
   await page.waitForFunction(() => document.body.dataset.state);
   assert.equal(await page.getAttribute('body', 'data-state'), 'ready');
+  assert.deepEqual(await page.locator('#fly-canvas').evaluate((c: HTMLCanvasElement) =>
+    ({ width: c.width, height: c.height })), canvasSize);
   return { page, errors };
 }
 
-type Driven = HTMLCanvasElement & { __lollyFrameRender(t: number): void };
+type Driven = HTMLCanvasElement & { __lollyFrameRender(t: number, seconds?: number, size?: { width: number; height: number }): void };
 
 test('Flythrough seeks reproduce the same gallery pixels, including the loop seam', { skip }, async t => {
   const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
   t.after(() => browser.close());
   const { page, errors } = await open(browser, await readFile(join(root, 'docs/shots/aud-gallery-landscape.svg'), 'utf8'), true);
+  // Live MediaRecorder capture bypasses the frame clock for MP4 and WebM.
+  assert.equal(await page.locator('canvas[data-capture-stream]').count(), 0);
   const result = await page.evaluate(() => {
     const c = document.querySelector<Driven>('canvas')!;
     function frame(time: number) {
@@ -64,16 +70,19 @@ test('Flythrough seeks reproduce the same gallery pixels, including the loop sea
     const start = frame(0);
     const middle = frame(0.31);
     const high = frame(0.5);
+    c.__lollyFrameRender(0.5, 3, { width: 960, height: 540 });
+    const sized = c.width === 960 && c.height === 540;
     return {
+      sized,
       moving: start !== high && middle !== high,
-      repeat: middle === frame(0.31),
+      repeat: middle === frame(0.31) && c.width === 640 && c.height === 360,
       mirror: middle === frame(0.69),
       seam: start === frame(1),
       error: c.getContext('webgl2')!.getError(),
     };
   });
   assert.deepEqual(errors, []);
-  assert.deepEqual(result, { moving: true, repeat: true, mirror: true, seam: true, error: 0 });
+  assert.deepEqual(result, { sized: true, moving: true, repeat: true, mirror: true, seam: true, error: 0 });
 });
 
 test('Flythrough keeps transformed SVG holes clear and holds the last non-looping pose', { skip }, async t => {
@@ -129,4 +138,102 @@ test('Light and Shadow affect the raised sample independently while the original
   assert.ok(neutral.flat === lit.flat && lit.flat === shaded.flat);
   assert.ok(lit.sum > neutral.sum, 'raking light catches extruded walls');
   assert.ok(shaded.sum < lit.sum, 'projected shadows darken receivers');
+});
+
+test('a single SVG group of cards separates at the clear gutters in parallel projection', { skip }, async t => {
+  const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
+  t.after(() => browser.close());
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90">
+    <rect width="160" height="90" fill="#fff"/>
+    <g>
+      <rect x="10" y="28" width="40" height="32" fill="#ff0000"/>
+      <rect x="60" y="28" width="40" height="32" fill="#00ff00"/>
+      <rect x="110" y="28" width="40" height="32" fill="#0000ff"/>
+    </g>
+  </svg>`;
+  assert.equal(enumerateSvgLayers(svg, { cropToInk: false }).layers.length, 2);
+  const { page, errors } = await open(browser, svg, false, { iso: true });
+  const result = await page.evaluate(() => {
+    const c = document.querySelector<Driven>('canvas')!;
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    ctx.canvas.width = c.width;
+    ctx.canvas.height = c.height;
+    function separation(time: number) {
+      c.__lollyFrameRender(time);
+      ctx.drawImage(c, 0, 0);
+      const rgba = ctx.getImageData(0, 0, c.width, c.height).data;
+      const centers = [0, 1, 2].map(channel => {
+        let x = 0, y = 0, n = 0;
+        for (let i = 0; i < rgba.length; i += 4) {
+          if (rgba[i + channel]! < 248 || rgba[i + (channel + 1) % 3]! > 5 || rgba[i + (channel + 2) % 3]! > 5) continue;
+          x += (i / 4) % c.width;
+          y += Math.floor(i / (4 * c.width));
+          n++;
+        }
+        if (n < 500) throw new Error('A card disappeared');
+        return [x / n, y / n] as const;
+      });
+      const a = centers[0]!, b = centers[1]!, d = centers[2]!;
+      // Under an orthographic camera the three centres on one slab
+      // would remain collinear for every pitch, pan, roll and zoom.
+      return Math.abs(b[1] - a[1] - (b[0] - a[0]) * (d[1] - a[1]) / (d[0] - a[0]));
+    }
+    return { flat: separation(0), relief: separation(1) };
+  });
+  assert.deepEqual(errors, []);
+  assert.ok(result.flat < 1 && result.relief > 10, JSON.stringify(result));
+});
+
+test('the atlas stays in frame through the bank, including on a portrait canvas', { skip }, async t => {
+  const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
+  t.after(() => browser.close());
+  const svg = await readFile(join(root, 'community/flythrough/assets/headland.svg'), 'utf8');
+  const { page, errors } = await open(browser, svg, true, { width: 360, height: 640 });
+  const result = await page.evaluate(() => {
+    const c = document.querySelector<Driven>('canvas')!;
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    ctx.canvas.width = c.width;
+    ctx.canvas.height = c.height;
+    const frames = [];
+    for (const time of [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1]) {
+      c.__lollyFrameRender(time);
+      ctx.drawImage(c, 0, 0);
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      let ink = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i]! < 210) continue;
+        const x = i / 4 % c.width, y = Math.floor(i / 4 / c.width);
+        if (x < 2 || x >= c.width - 2 || y < 2 || y >= c.height - 2) throw new Error('Artwork clipped at ' + time);
+        ink++;
+      }
+      frames.push(ink);
+    }
+    return frames;
+  });
+  assert.deepEqual(errors, []);
+  assert.ok(result.every(ink => ink > 200));
+  assert.deepEqual(result, result.slice().reverse());
+});
+
+test('Reverse poses brings the exploded camera and thickness back down together', { skip }, async t => {
+  const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
+  t.after(() => browser.close());
+  const svg = await readFile(join(root, 'community/flythrough/assets/headland.svg'), 'utf8');
+  async function frames(reverse: boolean) {
+    const { page, errors } = await open(browser, svg, false, { reverse });
+    const pixels = await page.evaluate(() => {
+      const c = document.querySelector<Driven>('canvas')!;
+      return [0, 0.5, 1].map(time => {
+        c.__lollyFrameRender(time);
+        return c.toDataURL();
+      });
+    });
+    assert.deepEqual(errors, []);
+    await page.close();
+    return pixels;
+  }
+  const forward = await frames(false);
+  const back = await frames(true);
+  assert.ok(forward[0] !== forward[2]);
+  assert.ok(forward.every((frame, i) => frame === back[2 - i]));
 });

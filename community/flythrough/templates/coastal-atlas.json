@@ -1,0 +1,17 @@
+{
+  "id": "coastal-atlas",
+  "name": "Coastal atlas",
+  "category": "Motion",
+  "galleryCover": true,
+  "description": "Lift a paper coastline into relief. Swap in your own layered SVG.",
+  "values": {
+    "shot": "/tools/flythrough/assets/headland.svg",
+    "move": "landscape",
+    "background": "#102535",
+    "duration": 7,
+    "reverse": true,
+    "light": 1.25,
+    "shadow": 0.5,
+    "loop": true
+  }
+}

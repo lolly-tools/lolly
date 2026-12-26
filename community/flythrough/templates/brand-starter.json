@@ -3,7 +3,6 @@
   "name": "Open in motion",
   "category": "Brand",
   "description": "Brand chart bars lifted into 3D layers and camera depth.",
-  "galleryCover": true,
   "values": {
     "shot": {
       "source": "remote",

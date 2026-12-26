@@ -185,13 +185,13 @@
    }
   },
   "flythrough": {
-   "version": "0.2.7",
+   "version": "0.3.0",
    "light": {
-    "templateId": "brand-starter",
+    "templateId": "coastal-atlas",
     "file": "/catalog/previews/covers/flythrough.light.webp"
    },
    "dark": {
-    "templateId": "brand-starter",
+    "templateId": "coastal-atlas",
     "file": "/catalog/previews/covers/flythrough.dark.webp"
    }
   },

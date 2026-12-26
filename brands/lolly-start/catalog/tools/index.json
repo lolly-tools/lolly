@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-26T06:06:49.386Z",
+  "generatedAt": "2026-12-26T07:55:21.820Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -3789,7 +3789,13 @@
           "id": "brand-starter",
           "name": "Open in motion",
           "category": "Brand",
-          "description": "Brand chart bars lifted into 3D layers and camera depth.",
+          "description": "Brand chart bars lifted into 3D layers and camera depth."
+        },
+        {
+          "id": "coastal-atlas",
+          "name": "Coastal atlas",
+          "category": "Motion",
+          "description": "Lift a paper coastline into relief. Swap in your own layered SVG.",
           "galleryCover": true
         }
       ],
