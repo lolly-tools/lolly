@@ -136,6 +136,11 @@ export const renderOrigins = (dt: DetailsCtx): void => {
     state.appendChild(cat.thumbs.genAiPillEl());
     state.append(` ${kind === 'full' ? t('AI-generated') : t('AI-assisted')}`);
     if (!declaredByUser) state.append(` · ${isUser ? t('read from the file') : t('recorded by the catalog')}`);
+  } else if (dt.verifiedCred?.found && dt.verifiedCred.state === 'valid' && dt.verifiedCred.origin === 'camera') {
+    const parts = [t('Captured by a camera')];
+    if (dt.verifiedCred.camera) parts.push(dt.verifiedCred.camera);
+    parts.push(t('Content Credential'));
+    state.textContent = parts.join(' · ');
   } else {
     state.textContent = t('Not recorded');
   }
@@ -168,7 +173,7 @@ export const renderOrigins = (dt: DetailsCtx): void => {
 // flat lamp strip over an INLINE credential check of the asset's own
 // bytes, plus the licensing chips. The check is lazy + stale-guarded like
 // the tech panel, and cached per id+version so paging back is free.
-export const renderPassport = (dt: DetailsCtx, cred: 'checking' | 'unchecked' | { found: boolean; state: string; trusted: boolean; approval?: boolean } | null): void => {
+export const renderPassport = (dt: DetailsCtx, cred: 'checking' | 'unchecked' | import('./context.ts').PassportCred | null): void => {
   const { dlg, ref } = dt;
   const box = dlg.querySelector<HTMLElement>('[data-passport]');
   if (!box) return;
@@ -197,7 +202,9 @@ export const renderPassport = (dt: DetailsCtx, cred: 'checking' | 'unchecked' | 
       ? { id: 'origin', label: t('Origin'), state: 'fact', word: kind === 'full' ? t('AI-generated') : t('AI-assisted') }
       : maker?.vendor
         ? { id: 'origin', label: t('Origin'), state: 'hint', word: t('likely AI-made'), detail: tRaw('This file is packaged the way {vendor} AI products package downloads ({hint}). A signal, not proof.', { vendor: maker.vendor, hint: maker.hint ?? '' }) }
-        : { id: 'origin', label: t('Origin'), state: 'unlit', word: t('not declared') },
+        : cred && typeof cred === 'object' && cred.found && cred.state === 'valid' && cred.origin === 'camera'
+          ? { id: 'origin', label: t('Origin'), state: 'fact', word: t('camera capture') }
+          : { id: 'origin', label: t('Origin'), state: 'unlit', word: t('not declared') },
     sigFresh
       ? (sigFresh.band === 'notable' || sigFresh.band === 'strong'
         ? { id: 'signals', label: t('Content signals'), state: 'hint', word: t('signals found'), ...(sigFresh.at ? { detail: tRaw('Analysed {date}.', { date: new Date(sigFresh.at).toLocaleDateString() }) } : {}) }

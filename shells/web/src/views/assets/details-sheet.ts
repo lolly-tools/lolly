@@ -589,7 +589,9 @@ export function buildSheet(dt: DetailsCtx): void {
   fileSlot.dataset.assetFiles = '';
   dlg.querySelector('.cat-details-body')?.prepend(fileSlot);
   mountAssetFileList(fileSlot, ref, selected => cat.details.openDetails(selected, dt.initialTheme, dt.initialTreatment));
-  const historySlot = document.createElement('div'); fileSlot.after(historySlot);
+  const historySlot = document.createElement('div');
+  historySlot.dataset.sourceHistorySlot = '';
+  dlg.querySelector('.cat-details-body')?.append(historySlot);
   void import('./source-history.ts').then(({ mountSourceHistory }) => {
     if (historySlot.isConnected) mountSourceHistory(historySlot, ref, cat.host.assets);
   });
@@ -648,12 +650,33 @@ export function buildSheet(dt: DetailsCtx): void {
  * dialog, since left and right paging swaps it out. `lamps` is for the viewer's read, the
  * one path where the passport has not read the file itself.
  */
+function credFromReport(report: Awaited<ReturnType<typeof verifyC2pa>>): NonNullable<DetailsCtx['verifiedCred']> {
+  const author = typeof report.author?.name === 'string' && report.author.name.trim() ? report.author.name.trim() : undefined;
+  const camera = typeof report.environment?.camera === 'string' && report.environment.camera.trim() ? report.environment.camera.trim() : undefined;
+  const hasDigitalCapture = !report.aiGenerated
+    && Array.isArray(report.history)
+    && report.history.some(step => typeof step.digitalSourceType === 'string' && step.digitalSourceType.endsWith('digitalCapture'));
+  return {
+    found: !!report.found,
+    state: String(report.state),
+    trusted: !!report.trusted,
+    approval: !!report.approval,
+    ...(author ? { author } : {}),
+    ...(hasDigitalCapture ? { origin: 'camera' as const } : {}),
+    ...(camera ? { camera } : {}),
+  };
+}
+
 async function paintCredential(dt: DetailsCtx, bytes: Uint8Array, lamps = false): Promise<void> {
   const { cat, dlg } = dt;
   if (!extractC2paStore(bytes)) return;
   const report = await verifyC2pa(bytes);
   if (cat.detailsDialog !== dlg) return;
-  if (lamps) dt.panels.renderPassport({ found: !!report.found, state: String(report.state), trusted: !!report.trusted, approval: !!report.approval });
+  const cred = credFromReport(report);
+  dt.verifiedCred = cred;
+  if (lamps) dt.panels.renderPassport(cred);
+  dt.panels.renderOrigins();
+  dt.provenance.renderAuthorship();
   if (report.madeWithLolly) {
     const lockup = dlg.querySelector<HTMLElement>('.cat-cred-lolly');
     if (lockup) lockup.hidden = false;
@@ -685,12 +708,15 @@ export function paintPassport(dt: DetailsCtx): void {
       try {
         const bytes = new Uint8Array(await (await fetch(sourceRef.url)).arrayBuffer());
         const r = await verifyC2pa(bytes);
-        cred = { found: !!r.found, state: String(r.state), trusted: !!(r as { trusted?: boolean }).trusted, approval: !!(r as { approval?: unknown }).approval };
+        cred = credFromReport(r);
       } catch { cred = null; }
       PASSPORT_CRED_CACHE.set(cacheKey, cred);
     }
     if (cat.detailsDialog !== dlg) return; // paged away while hashing
+    dt.verifiedCred = skipAutomaticBytes ? null : cred;
     dt.panels.renderPassport(skipAutomaticBytes ? 'unchecked' : cred);
+    dt.panels.renderOrigins();
+    dt.provenance.renderAuthorship();
   })();
 
   // Technical metadata (resolution, DPI, EXIF, audio/video props, page count, viewBox…)

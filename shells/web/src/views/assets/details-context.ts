@@ -25,6 +25,7 @@ export interface DetailsCtx {
   initialTheme: string | null | undefined;
   initialTreatment: string;
   PASSPORT_CRED_CACHE: CatCtx['PASSPORT_CRED_CACHE'];
+  verifiedCred?: import('./context.ts').PassportCred | null;
   TREATMENT_FILTER_PREFIX: string;
   host: CatCtx['host'];
   emojiBrowser?: { destroy(): void };

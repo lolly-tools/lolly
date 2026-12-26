@@ -131,7 +131,11 @@ export function mountAssetInspectorDock(dialog: HTMLDialogElement): () => void {
   const refresh = () => {
     if (disposed) return;
     for (const section of body.querySelectorAll<HTMLDetailsElement>('[data-source-history]')) enhance(section, 'source-history');
-    if (checks && body.lastElementChild !== checks) body.append(checks);
+    const historySlot = body.querySelector<HTMLElement>('[data-source-history-slot]');
+    if (checks) {
+      if (historySlot ? checks.nextElementSibling !== historySlot : body.lastElementChild !== checks) body.append(checks);
+    }
+    if (historySlot && body.lastElementChild !== historySlot) body.append(historySlot);
     for (const [section, node] of watched) if (section && node) {
       const hidden = node.hidden || !node.hasChildNodes();
       if (section.hidden !== hidden) { section.hidden = hidden; if (!hidden && section === textSection) section.open = true; }
