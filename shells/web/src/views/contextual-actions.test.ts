@@ -481,6 +481,26 @@ test('Try variations: zero preview writes, hold & toggle Compare, More like this
   assert.equal(h.saveCount, 0, 'zero saves while previewing');
   assert.equal(h.previewLog.at(-1)?.showingOriginal, false);
 
+  const active = () => [...tv.el.querySelectorAll('[data-try-card][aria-pressed="true"]')];
+  assert.deepEqual(active(), [cards[0]]);
+  cards[2]!.click();
+  assert.deepEqual(active(), [cards[2]]);
+  assert.equal(tv.el.querySelector('[data-play-state="focused"]'), null);
+  cards[2]!.click();
+  assert.deepEqual(active(), []);
+  assert.equal(tv.selectedCandidate(), null);
+  assert.equal(h.previewLog.at(-1)?.showingOriginal, true);
+  assert.equal(moreLikeBtn.hidden, true);
+  assert.equal(tv.el.querySelector<HTMLButtonElement>('[data-try-apply]')!.disabled, true);
+  assert.equal(tv.el.querySelector('[data-try-cancel]')?.nextElementSibling, tv.el.querySelector('[data-try-apply]'));
+  assert.equal(h.commitCount, 0);
+  cards[1]!.click();
+  document.body.click();
+  assert.deepEqual(active(), []);
+  assert.equal(h.previewLog.at(-1)?.showingOriginal, true);
+  cards[0]!.click();
+  assert.equal(tv.el.querySelector('[data-try-status]')?.textContent, '');
+
   // Persistent Compare toggle switches to original and stays toggled
   const toggleBtn = tv.el.querySelector<HTMLButtonElement>('[data-try-compare-toggle]')!;
   toggleBtn.click();
@@ -491,12 +511,14 @@ test('Try variations: zero preview writes, hold & toggle Compare, More like this
   assert.equal(tv.isComparing(), false);
   assert.equal(toggleBtn.getAttribute('aria-pressed'), 'false');
 
-  // Hold-to-compare shows original on pointerdown and returns to variation on pointerup
-  const holdBtn = tv.el.querySelector<HTMLButtonElement>('[data-try-compare-hold]')!;
+  // A long press compares until release. Its click must not latch the toggle.
+  const holdBtn = toggleBtn;
   holdBtn.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, button: 0 }));
+  await new Promise(resolve => setTimeout(resolve, 330));
   assert.equal(tv.isComparing(), true);
   assert.equal(h.previewLog.at(-1)?.showingOriginal, true);
   holdBtn.dispatchEvent(new FakePointerEvent('pointerup', { bubbles: true, button: 0 }));
+  holdBtn.click();
   assert.equal(tv.isComparing(), false);
   assert.equal(h.previewLog.at(-1)?.showingOriginal, false);
 
@@ -954,7 +976,7 @@ test('regressions #1-#11: inherited group locks, photo imgpos/imageFraming parit
   assert.equal(commits, 0, 'switching selection after opening Try cannot bypass target lock');
   handle.tryVariations.close('cancelled');
 
-  // #3 + #9: Photo variations use real fit/imgpos/imageFraming, preview matches renderer, AND radiogroup keeps focus + arrow nav!
+  // #3 + #9: Photo variations use real fit/imgpos/imageFraming, preview matches renderer, and preview buttons keep focus and arrow navigation.
   fakeDesign.selection.set(['photo-1']);
   handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
   const cards = [...handle.tryVariations.el.querySelectorAll<HTMLButtonElement>('[data-try-card]')];
@@ -968,9 +990,10 @@ test('regressions #1-#11: inherited group locks, photo imgpos/imageFraming parit
   const listEl = handle.tryVariations.el.querySelector<HTMLElement>('[data-try-list]')!;
   listEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
   assert.equal(document.activeElement, cards[1]);
-  assert.equal(cards[1]!.getAttribute('aria-checked'), 'true');
+  assert.equal(cards[1]!.getAttribute('aria-pressed'), 'true');
   assert.equal(cards[1]!.tabIndex, 0);
-  assert.equal(cards[0]!.tabIndex, -1);
+  assert.equal(cards[0]!.getAttribute('aria-pressed'), 'false');
+  assert.equal(cards[0]!.tabIndex, 0);
 
   // Disposable preview CSS matches community/design/hooks.js imgCss (#3)
   assert.equal(imgEl.style.objectFit, 'cover');
@@ -1027,6 +1050,7 @@ test('regressions #1-#11: inherited group locks, photo imgpos/imageFraming parit
   });
   utilHandle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
   assert.equal(utilHandle.tryVariations.candidates().length, 2, 'utility generates variations from its real declared inputs');
+  assert.equal(utilHandle.tryVariations.el.querySelector('[data-try-card]')?.textContent, 'Style: Bold');
   utilHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]')?.click();
   utilHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-apply]')?.click();
   await Promise.resolve();
