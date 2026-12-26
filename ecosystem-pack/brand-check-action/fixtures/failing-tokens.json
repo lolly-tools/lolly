@@ -1,0 +1,14 @@
+{
+  "$description": "Failing W3C DTCG 2025.10 fixture with low-contrast body text",
+  "$extensions": {
+    "tools.lolly.pairs": [
+      { "name": "Light grey on white", "fg": "#a3a3a3", "bg": "#ffffff", "minRatio": 4.5 }
+    ]
+  },
+  "color": {
+    "semantic": {
+      "surface": { "$type": "color", "$value": "#ffffff" },
+      "text": { "$type": "color", "$value": "#b0b0b0" }
+    }
+  }
+}

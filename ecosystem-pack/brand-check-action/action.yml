@@ -1,0 +1,62 @@
+name: "Lolly Brand Check"
+description: "Run deterministic house rules and WCAG contrast checks (design.text.contrast-low) against .lolly, .svg, .pptx, and DTCG token JSON changes in pull requests."
+branding:
+  icon: "check-circle"
+  color: "green"
+
+inputs:
+  tokens:
+    description: "Path to a W3C DTCG token JSON file (optional)."
+    required: false
+    default: ""
+  paths:
+    description: "Space-separated files or directories to check."
+    required: false
+    default: "."
+  strict:
+    description: "Treat warnings (for example off-brand colours) as errors."
+    required: false
+    default: "false"
+  lolly-root:
+    description: "Optional path to a local Lolly checkout to also invoke lolly check --json."
+    required: false
+    default: ""
+  node-version:
+    description: "Node.js version to use."
+    required: false
+    default: "26"
+
+outputs:
+  findings:
+    description: "Total number of findings reported."
+    value: ${{ steps.check.outputs.findings }}
+  errors:
+    description: "Total number of error findings reported."
+    value: ${{ steps.check.outputs.errors }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run Lolly brand check
+      id: check
+      shell: bash
+      env:
+        INPUT_TOKENS: ${{ inputs.tokens }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        LOLLY_ROOT: ${{ inputs.lolly-root }}
+      run: |
+        ARGS=()
+        if [ -n "$INPUT_TOKENS" ]; then
+          ARGS+=("--tokens=$INPUT_TOKENS")
+        fi
+        if [ "$INPUT_STRICT" = "true" ]; then
+          ARGS+=("--strict")
+        fi
+        read -r -a TARGETS <<< "$INPUT_PATHS"
+        node "$GITHUB_ACTION_PATH/scripts/check-brand.mjs" "${ARGS[@]}" "${TARGETS[@]}"
