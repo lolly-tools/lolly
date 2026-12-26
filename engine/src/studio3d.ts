@@ -258,7 +258,9 @@ export function buildStudioScene(input: unknown): StudioSceneV1 {
   // A source switch keeps the object's saved settings, but no hidden model,
   // lighting map, camera track or file request belongs to an outdoor render.
   const scenery: StudioSceneV1['scenery'] = values.source === 'scenery' ? {
-    landscape: choice(values.landscape, STUDIO_LANDSCAPES, 'beach'),
+    landscape: values.landscape === 'reef' || values.landscape === 'abyss'
+      ? values.landscape
+      : choice(values.landscape, STUDIO_LANDSCAPES, 'beach'),
     shading: choice(values.shading, ['natural', 'illustrated', 'duotone'] as const, 'natural'),
     ...(values.shading === 'duotone' ? {
       inks: [color(values.shadeDark, '#112947'), color(values.shadeLight, '#ffdd9c')] as [string, string],
@@ -267,7 +269,7 @@ export function buildStudioScene(input: unknown): StudioSceneV1 {
     seed: Math.round(number(values.worldSeed, 17, 1, 999)),
     haze: number(values.mist, 35, 0, 100) / 100,
     relief: number(values.relief, 100, 50, 170) / 100,
-    move: choice(values.journey, ['still', 'glide', 'sweep'] as const, 'still'),
+    move: choice(values.journey, ['still', 'fixed', 'glide', 'sweep'] as const, 'still'),
     travel: number(values.travel, 60, 0, 100) / 100,
   } : undefined;
   const v: Values = scenery ? {

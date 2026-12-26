@@ -27,7 +27,7 @@ test(
       assert.match(frame.info, /triangles/);
       assert.ok(new Set(frame.pixels).size > 80);
       scenes.add(frame.png);
-      if (['aerial', 'swell', 'reef', 'abyss', 'glacier', 'swiss', 'austria', 'main-beach', 'sunshine', 'stuart'].includes(landscape)) {
+      if (['aerial', 'swell', 'glacier', 'swiss', 'austria', 'main-beach', 'sunshine', 'stuart'].includes(landscape)) {
         const loop = await page.evaluate(() => {
           const sample = (time: number) => window.studioTest!.sample(time);
           const start = sample(0);
@@ -57,6 +57,16 @@ test(
       };
     });
     assert.deepEqual(results, { seam: true, moving: true, repeat: true });
+    // Rough sea normally pitches and rolls. With a fixed camera the same
+    // waves play at zero and full travel, including across the loop seam.
+    const locked = { ...beach, landscape: 'swell', journey: 'fixed' };
+    const frames = async (travel: number) => {
+      await harness.render(page, { ...locked, travel });
+      return page.evaluate(() => [0, 0.18, 1].map(t => window.studioTest!.sample(t)));
+    };
+    const full = await frames(100);
+    assert.ok(full[0] !== full[1] && full[0] === full[2]);
+    assert.ok(JSON.stringify(full) === JSON.stringify(await frames(0)));
     const still = await harness.render(page, { ...beach, journey: 'still' });
     const preset = { ...beach, journey: 'still' };
     const art = await harness.render(page, {
