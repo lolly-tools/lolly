@@ -14,6 +14,7 @@ import { listXlsxSheets, type TableValue, type XlsxCellFormatter, type XlsxRecal
 import { isFormulaText, xlsxRecalculator, type CalcEngine } from '../../../../engine/src/calc.ts';
 import { mountDataGrid, type DataGridHandle } from '../components/data-grid.ts';
 import { choiceDialog } from '../components/confirm-dialog.ts';
+import { showUnsavedDialog } from './tool-leave-dialog.ts';
 import { sourceToGrid, gridToTarget } from '../lib/convert-codecs.ts';
 import {
   applyWorkbookGridEdit,
@@ -31,6 +32,8 @@ import {
 } from '../lib/drop-router-office.ts';
 import { openToolWithSeed } from '../lib/drop-router.ts';
 import { t, tRaw } from '../i18n.ts';
+import { navigateTo } from '../nav.ts';
+import { currentAddress } from '../lib/url-state.ts';
 import { escape } from '../utils.ts';
 import { wireTabs } from '../lib/tabs.ts';
 import { attachDeliveryResult, releaseDeliveryFor } from '../lib/download-recovery.ts';
@@ -130,9 +133,58 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
   let generation = 0;
   let active = true;
   let busy = false;
+  // Each edit takes a new number. A save records the number it copied, so an edit made
+  // while the file was being written still counts as unsaved.
+  let edits = 0;
+  let savedEdits = 0;
+  const unsaved = (): boolean => edits !== savedEdits;
+  const markSaved = (upTo: number): void => {
+    savedEdits = upTo;
+    if (unsaved()) viewEl.dataset.dirty = 'true';
+    else delete viewEl.dataset.dirty;
+  };
   let clearRecovery: (() => void) | undefined;
-  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => {
-    active = false; generation++;
+  const onBeforeUnload = (e: BeforeUnloadEvent): void => {
+    if (!unsaved()) return;
+    e.preventDefault();
+    e.returnValue = '';
+  };
+  window.addEventListener('beforeunload', onBeforeUnload);
+  /** True when the edits are saved, or the person chose to give them up. */
+  const mayDiscard = async (): Promise<boolean> => {
+    if (!unsaved()) return true;
+    return new Promise((resolve) => {
+      showUnsavedDialog(
+        hasUploadUserAsset(host.assets) ? async () => { resolve(await saveToLibrary() && !unsaved()); } : null,
+        () => resolve(true), undefined, () => resolve(false),
+      );
+    });
+  };
+  const guarded = viewEl as HTMLElement & { _cleanup?: () => void; _beforeLeave?: () => Promise<boolean> };
+  const address = location.href;
+  let asking = false;
+  guarded._beforeLeave = async () => {
+    if (!unsaved()) return true;
+    // The address has already moved on. Put this page's own back and stay, then ask: a
+    // dialog open while the address changes is closed by the change (components/modal.ts),
+    // and one press of Back reports two changes.
+    const target = currentAddress();
+    history.replaceState(history.state, '', address);
+    if (asking) return false;
+    asking = true;
+    setTimeout(() => {
+      void (active ? mayDiscard() : Promise.resolve(false)).then((leave) => {
+        asking = false;
+        if (!leave || !active) return;
+        delete guarded._beforeLeave;
+        navigateTo(target);
+      });
+    }, 60);
+    return false;
+  };
+  guarded._cleanup = () => {
+    active = false; generation++; markSaved(edits); delete guarded._beforeLeave;
+    window.removeEventListener('beforeunload', onBeforeUnload);
     clearRecovery?.(); grid?.destroy(); grid = null;
     sheets.clear(); xlsxBytes = null; sheetNames = [];
   };
@@ -175,6 +227,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
   ));
 
   function handleGridEdit(edited: TableValue, change?: { deletedRow: number }): void {
+    edits++; markSaved(savedEdits);
     const needsLazyCalc = !calcEngine && edited.rows.some((r) => r.some((c) => isFormulaText(c)));
     const updated = applyWorkbookGridEdit(sheets, sheetNames, activeSheet, edited, change, calcEngine);
     if (updated) {
@@ -250,6 +303,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
   }
 
   async function onFile(file: File): Promise<void> {
+    if (!await mayDiscard() || !active) return;
     const current = ++generation;
     clearRecovery?.(); clearRecovery = undefined;
     status.textContent = t('Reading spreadsheet…');
@@ -274,6 +328,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
         xlsxBytes = null;
         sheetNames = [stem];
         activeSheet = 0; sheets.clear(); sheets.set(0, first);
+        markSaved(edits);
         status.textContent = `${first.value.rows.length.toLocaleString('en')} × ${first.value.columns.length}`;
         showGrid(first.value, first.note);
         renderTabs([]);
@@ -284,6 +339,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
       xlsxBytes = bytes;
       sheetNames = nextNames.length ? nextNames : ['Sheet1'];
       activeSheet = 0; sheets.clear(); sheets.set(0, first);
+      markSaved(edits);
       status.textContent = `${first.value.rows.length.toLocaleString('en')} × ${first.value.columns.length}`;
       showGrid(first.value, first.note);
       renderTabs(nextNames);
@@ -305,6 +361,9 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
       clearRecovery?.(); clearRecovery = undefined;
       try {
         const target = DOWNLOAD_TARGETS.find((d) => d.id === btn.dataset.dl)!;
+        // Only Excel holds every sheet, so another format saves a workbook of one.
+        const whole = target.id === 'xlsx' || sheetNames.length <= 1;
+        const copied = edits;
         const out = target.id === 'xlsx'
           ? buildWorkbookXlsxBytes(sheetNames, ensureSheet, baseName)
           : gridToTarget([grid.getValue().columns, ...grid.getValue().rows], target.id);
@@ -316,6 +375,10 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
           ready: t('File ready.'),
           saved: t('File saved.'),
         });
+        // A refused or cancelled download saves nothing. A later retry can still save.
+        result.subscribe(({ state }) => {
+          if (whole && active && current === generation && copied > savedEdits && (state === 'requested' || state === 'saved')) markSaved(copied);
+        });
         await result.retry();
       } catch (e) {
         if (active && current === generation) announceError((e as Error).message);
@@ -325,10 +388,12 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
     });
   });
 
-  actionsEl.querySelector<HTMLButtonElement>('[data-save-library]')?.addEventListener('click', async () => {
-    if (!grid || busy || !active) return;
+  /** Save every sheet to the library. True when the file was stored. */
+  async function saveToLibrary(): Promise<boolean> {
+    if (!grid || busy || !active) return false;
     setBusy(true);
     const current = generation;
+    const copied = edits;
     clearRecovery?.(); clearRecovery = undefined;
     try {
       const xlsxOut = buildWorkbookXlsxBytes(sheetNames, ensureSheet, baseName);
@@ -343,7 +408,11 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
           blob: file,
           meta: { name: filename, format: 'xlsx', sourceHint: 'spreadsheet' },
         });
-        if (active && current === generation) status.textContent = t('Saved to your library.');
+        if (active && current === generation) {
+          markSaved(copied);
+          status.textContent = t('Saved to your library.');
+        }
+        return true;
       } else {
         announceError(t('Library storage is unavailable in this shell.'));
       }
@@ -352,7 +421,9 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
     } finally {
       setBusy(false);
     }
-  });
+    return false;
+  }
+  actionsEl.querySelector<HTMLButtonElement>('[data-save-library]')?.addEventListener('click', () => { void saveToLibrary(); });
 
   actionsEl.querySelector<HTMLButtonElement>('[data-open-tool]')?.addEventListener('click', async () => {
     if (!grid || busy || !active) return;
@@ -370,7 +441,8 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
     });
     if (!picked || !active) return;
     const seed = seedForTableTool(picked, { columns: value.columns, rows: value.rows });
-    if (!seed) return;
+    if (!seed || !await mayDiscard() || !active) return;
+    delete guarded._beforeLeave; // answered already
     openToolWithSeed(picked, seed);
   });
 
