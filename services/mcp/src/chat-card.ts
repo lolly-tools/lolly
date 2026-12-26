@@ -1,40 +1,130 @@
 // SPDX-License-Identifier: MPL-2.0
-export const cardResource = {
-  uri: 'ui://lolly/chat-edit.html',
-  mimeType: 'text/html;profile=mcp-app',
-  text: String.raw`<!doctype html>
+/**
+ * Self-contained MCP Apps HTML card renderers (`ui://lolly/chat-edit.html` and
+ * `ui://lolly/card.html`, plan 448). Default-deny CSP, zero remote fetches,
+ * zero innerHTML sinks, hostContext theming, autoResize, focus preservation,
+ * and allowlisted model context updates.
+ */
+
+export const DEFAULT_DENY_CSP = {
+  connectDomains: [] as string[],
+  resourceDomains: [] as string[],
+  frameDomains: [] as string[],
+  baseUriDomains: [] as string[],
+};
+
+export const UI_META = {
+  ui: {
+    csp: DEFAULT_DENY_CSP,
+    permissions: {},
+  },
+};
+
+const STYLE = `
+:root{color-scheme:light dark;--bg:Canvas;--fg:CanvasText;--muted:GrayText;--line:color-mix(in srgb,CanvasText 16%,transparent);--soft:color-mix(in srgb,CanvasText 6%,transparent);--accent:#008657;font:14px/1.4 var(--font-sans,system-ui,-apple-system,sans-serif)}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+img{width:min(42vw,180px);max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;flex:none}
+main{flex:1 1 190px;min-width:0;display:flex;flex-direction:column;gap:8px}
+form{display:flex;flex-direction:column;gap:8px;margin:0}
+label{display:grid;gap:4px;font-weight:550;font-size:13px}
+input,select,button{font:inherit;min-width:0;min-height:36px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+input[type=color]{width:100%;height:38px;padding:2px}
+input[type=checkbox]{min-height:20px;width:20px;justify-self:start}
+button{cursor:pointer;background:var(--soft);font-weight:550}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.sw{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:3px 8px;font-size:12px;border-radius:999px}
+.sw[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.dot{width:12px;height:12px;border-radius:999px;border:1px solid var(--line);flex:none}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.notices{margin:0;padding-left:16px;font-size:12px}
+.notices li.warn{color:#9a5b00}
+.notices li.error{color:#b42318}
+.facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:12px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.voice{margin:0;font-weight:550}
+.status{margin:0;font-size:12px;color:var(--muted)}
+a{color:var(--accent);font-size:13px;font-weight:550;text-decoration:none}
+a:hover{text-decoration:underline}
+details{font-size:12px}
+summary{cursor:pointer;color:var(--accent);padding:2px 0}
+@media (pointer:coarse){button,input,select,.sw{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+`;
+
+const SHARED_HELPERS = `
+const get = s => document.querySelector(s);
+const mk = (tag, cls, txt) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt !== undefined) n.textContent = String(txt);
+  return n;
+};
+const safeHttp = u => {
+  try {
+    const p = new URL(u);
+    return (p.protocol === 'https:' || p.protocol === 'http:') && !p.username && !p.password;
+  } catch { return false; }
+};
+const send = (method, params, id) => parent.postMessage({ jsonrpc: '2.0', method, params, ...(id !== undefined ? { id } : {}) }, '*');
+const VAR_ALLOW = {
+  '--color-background-primary': '--bg',
+  '--color-text-primary': '--fg',
+  '--color-border-primary': '--line',
+  '--color-background-secondary': '--soft',
+  '--font-sans': '--font-sans',
+};
+function applyHost(ctx) {
+  if (!ctx || typeof ctx !== 'object') return;
+  if (ctx.theme === 'dark' || ctx.theme === 'light') document.documentElement.dataset.theme = ctx.theme;
+  const vars = ctx.styles && ctx.styles.variables;
+  if (vars && typeof vars === 'object') {
+    for (const [k, target] of Object.entries(VAR_ALLOW)) {
+      if (typeof vars[k] === 'string' && vars[k].length < 120) document.documentElement.style.setProperty(target, vars[k]);
+    }
+  }
+}
+function wireResize() {
+  if (typeof ResizeObserver === 'undefined') return;
+  let lastH = 0;
+  const obs = new ResizeObserver(() => {
+    const h = Math.min(640, Math.max(80, Math.ceil(document.body.scrollHeight)));
+    if (h !== lastH) { lastH = h; send('ui/notifications/size-changed', { height: h }); }
+  });
+  obs.observe(document.body);
+}
+`;
+
+const CHAT_CARD_HTML = `<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Edit in Lolly</title>
-<style>
-:root{color-scheme:light dark;font:15px system-ui}
-body{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:1rem}
-img{width:min(42vw,180px);background:white;border-radius:6px}
-main{flex:1;min-width:min(100%,190px)}
-label{display:grid;gap:.3rem;margin-bottom:.7rem}
-input,select,button{font:inherit;box-sizing:border-box;min-width:0;padding:.4rem}
-input[type=color]{width:100%;height:2.5rem}
-p{font-size:.88rem}
-</style>
+<style>${STYLE}</style>
 <img hidden alt="Latest successful Lolly preview">
-<main><form></form><button hidden>Preview</button><p aria-live="polite">Waiting for preview</p>
+<main><form></form><button hidden type="button" data-preview>Preview</button><ul class="notices" hidden></ul><div class="row" data-bar></div><p class="status" aria-live="polite">Waiting for preview</p>
 <a hidden target="_blank" rel="noopener noreferrer">Open in Lolly</a></main>
 <script>
-const get = s => document.querySelector(s);
-const form = get('form'), statusLine = get('p'), preview = get('img'), link = get('a'), button = get('button');
-let draft, timer, sequence = 0, flight, pending = {}, ready = false, revision = -1;
+${SHARED_HELPERS}
+const form = get('form'), statusLine = get('.status'), preview = get('img'), link = get('a'), button = get('[data-preview]'), notices = get('.notices'), bar = get('[data-bar]');
+let draft, timer, sequence = 0, flight, pending = {}, ready = false, revision = -1, toolId = 'qr-code', lastChanged = [];
 let canOpen = false;
 link.onclick = event => {
   if (!canOpen) return;
   event.preventDefault();
-  send('ui/open-link', {url:link.href}, 'open');
+  send('ui/open-link', { url: link.href }, 'open');
 };
-const send = (method, params, id) => parent.postMessage({jsonrpc:'2.0', method, params, id}, '*');
-function flush() {
-  if (flight || !ready || !Object.keys(pending).length) return;
-  ready = false;
-  flight = sequence;
-  send('tools/call', {name:'lolly_chat_edit', arguments:{draftId:draft, patch:pending}}, flight);
-  pending = {};
+function reportContext(status) {
+  send('ui/update-model-context', { content: [{ type: 'text', text: JSON.stringify({ toolId, draftId: draft, revision, status, changedFieldIds: lastChanged }) }] });
+}
+function flush(extra) {
+  if (flight) return;
+  const args = extra || (ready && Object.keys(pending).length ? { draftId: draft, patch: pending } : null);
+  if (!args) return;
+  if (!extra) { lastChanged = Object.keys(pending); pending = {}; ready = false; }
+  flight = ++sequence;
+  send('tools/call', { name: 'lolly_chat_edit', arguments: args }, flight);
   statusLine.textContent = 'Updating preview';
 }
 function queue() {
@@ -44,56 +134,108 @@ function queue() {
 }
 form.onsubmit = event => { event.preventDefault(); queue(); };
 button.onclick = queue;
+function scheduleEdit(id, val) {
+  sequence++;
+  ready = false;
+  clearTimeout(timer);
+  pending[id] = val;
+  statusLine.textContent = 'Changes pending';
+  if (button.hidden) timer = setTimeout(queue, 300);
+}
 function display(result) {
-  const data = result?.structuredContent;
+  const data = result && result.structuredContent;
   if (!data || result.isError) {
     statusLine.textContent = preview.hidden ? 'Preview unavailable.' : 'Update failed. Showing the last good preview.';
+    reportContext('failed');
     return;
   }
   if (data.draftId === draft && data.revision < revision) return;
   draft = data.draftId;
   revision = data.revision;
-  const image = result.content.find(c => c.type === 'image' && c.mimeType === 'image/png');
+  if (typeof data.toolId === 'string') toolId = data.toolId;
+  const image = Array.isArray(result.content) && result.content.find(c => c.type === 'image' && c.mimeType === 'image/png');
   if (image) {
     preview.src = 'data:image/png;base64,' + image.data;
     preview.hidden = false;
   } else preview.hidden = true;
-  if (/^https?:\/\//i.test(data.openUrl)) { link.href = data.openUrl; link.hidden = false; }
+  if (typeof data.openUrl === 'string' && safeHttp(data.openUrl)) { link.href = data.openUrl; link.hidden = false; }
   button.hidden = !data.explicitPreview;
-  const focus = document.activeElement?.name;
+  const active = document.activeElement;
+  const focus = active && active.name;
+  const selStart = active && typeof active.selectionStart === 'number' ? active.selectionStart : null;
+  const selEnd = active && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
   form.replaceChildren();
-  for (const f of data.controls.slice(0,2)) {
-    const label = document.createElement('label');
-    label.textContent = f.label;
-    const input = document.createElement(f.type === 'select' ? 'select' : 'input');
-    if (f.type === 'select') for (const o of f.options) input.add(new Option(o.label, o.value));
-    else input.type = f.type === 'boolean' ? 'checkbox' : f.type;
-    input.name = f.id;
-    for (const k of ['required','pattern','min','max','step','maxLength']) if (f[k] != null) input[k] = f[k];
-    if (input.type === 'checkbox') input.checked = f.value;
-    else input.value = f.value;
-    input.oninput = () => {
-      sequence++;
-      ready = false;
-      clearTimeout(timer);
-      pending[f.id] = input.type === 'checkbox' ? input.checked : input.type === 'number' ? input.valueAsNumber : input.value;
-      statusLine.textContent = 'Changes pending';
-      if (button.hidden) timer = setTimeout(queue, 300);
-    };
-    label.append(input);
+  for (const f of (data.controls || []).slice(0, 4)) {
+    const label = mk('label', '', f.label);
+    if (f.type === 'color' && Array.isArray(f.palette) && f.palette.length) {
+      const swRow = mk('div', 'swatches');
+      for (const p of f.palette.slice(0, 8)) {
+        const b = mk('button', 'sw');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(String(f.value || '').toLowerCase() === String(p.value || '').toLowerCase()));
+        const dot = mk('span', 'dot');
+        if (/^#[0-9a-f]{6}$/i.test(p.value)) dot.style.background = p.value;
+        b.append(dot, mk('span', '', p.name));
+        b.onclick = () => { scheduleEdit(f.id, p.value); queue(); };
+        swRow.append(b);
+      }
+      label.append(swRow);
+    }
+    if (f.type !== 'color' || !f.brandOnly) {
+      const input = document.createElement(f.type === 'select' ? 'select' : 'input');
+      if (f.type === 'select') for (const o of (f.options || [])) input.add(new Option(o.label, o.value));
+      else input.type = f.type === 'boolean' ? 'checkbox' : f.type;
+      input.name = f.id;
+      for (const k of ['required', 'pattern', 'min', 'max', 'step', 'maxLength']) if (f[k] != null) input[k] = f[k];
+      if (input.type === 'checkbox') input.checked = !!f.value;
+      else input.value = f.value ?? '';
+      input.oninput = () => {
+        const v = input.type === 'checkbox' ? input.checked : input.type === 'number' ? input.valueAsNumber : input.value;
+        scheduleEdit(f.id, v);
+      };
+      label.append(input);
+      if (focus === f.id) {
+        input.focus();
+        if (selStart !== null && selEnd !== null && input.setSelectionRange) try { input.setSelectionRange(selStart, selEnd); } catch {}
+      }
+    }
     form.append(label);
-    if (focus === f.id) input.focus();
+  }
+  notices.replaceChildren();
+  const list = Array.isArray(data.notices) ? data.notices.slice(0, 3) : [];
+  for (const n of list) notices.append(mk('li', n.severity || 'info', n.message));
+  notices.hidden = !list.length;
+  bar.replaceChildren();
+  if (Array.isArray(data.availableFormats) && data.availableFormats.length > 1) {
+    const cur = data.format || data.availableFormats[0];
+    const next = data.availableFormats.find(x => x !== cur);
+    if (next) {
+      const fb = mk('button', '', String(next).toUpperCase());
+      fb.type = 'button';
+      fb.onclick = () => { lastChanged = []; flush({ draftId: draft, format: next }); };
+      bar.append(fb);
+    }
+  }
+  if (data.canUndo) {
+    const ub = mk('button', '', 'Undo');
+    ub.type = 'button';
+    ub.onclick = () => { lastChanged = []; flush({ draftId: draft, undo: true }); };
+    bar.append(ub);
   }
   statusLine.textContent = image ? 'Latest preview ready' : 'Values updated';
+  reportContext('complete');
 }
 window.addEventListener('message', event => {
-  if (event.source !== parent || event.data?.jsonrpc !== '2.0') return;
+  if (event.source !== parent || !event.data || event.data.jsonrpc !== '2.0') return;
   const msg = event.data;
   if (msg.id === 'init') {
-    canOpen = !!msg.result?.hostCapabilities?.openLinks;
+    canOpen = !!(msg.result && msg.result.hostCapabilities && msg.result.hostCapabilities.openLinks);
+    applyHost(msg.result && msg.result.hostContext);
+    wireResize();
     send('ui/notifications/initialized', {});
-  }
-  else if (msg.method === 'ui/notifications/tool-result') {
+  } else if (msg.method === 'ui/notifications/host-context-changed') {
+    applyHost(msg.params);
+  } else if (msg.method === 'ui/notifications/tool-result') {
     if (!flight && !Object.keys(pending).length) display(msg.params);
   } else if (!msg.method && flight && msg.id === flight) {
     if (flight === sequence) display(msg.result);
@@ -101,6 +243,109 @@ window.addEventListener('message', event => {
     flush();
   }
 });
-send('ui/initialize', {protocolVersion:'2026-01-26',appInfo:{name:'Lolly',version:'1.0.0'},appCapabilities:{}}, 'init');
-</script></html>`,
+send('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'Lolly', version: '1.0.0' }, appCapabilities: {} }, 'init');
+</script></html>`;
+
+const RESULT_CARD_HTML = `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lolly Result</title>
+<style>${STYLE}</style>
+<main id="root" aria-live="polite"><p class="status">Waiting for result</p></main>
+<script>
+${SHARED_HELPERS}
+const root = get('#root');
+function addFacts(target, rows) {
+  if (!rows.length) return;
+  const dl = mk('dl', 'facts');
+  for (const r of rows) {
+    dl.append(mk('dt', '', r[0]), mk('dd', '', r[2] ? '\u201c' + r[1] + '\u201d' : r[1]));
+  }
+  target.append(dl);
+}
+function addNotices(target, items) {
+  if (!items.length) return;
+  const ul = mk('ul', 'notices');
+  for (const n of items) ul.append(mk('li', n.severity || 'info', n.untrusted ? '\u201c' + n.message + '\u201d' : n.message));
+  target.append(ul);
+}
+function buildCard(data) {
+  root.replaceChildren();
+  if (!data || typeof data !== 'object') { root.append(mk('p', 'status', 'No result.')); return; }
+  if (data.error && data.error.message) {
+    root.append(mk('p', 'voice', 'Blocked: ' + data.error.code), mk('p', 'status', data.error.message));
+    return;
+  }
+  if (data.format === 'lolly-intent-resolution' || Array.isArray(data.surfaces)) {
+    const surfaces = Array.isArray(data.surfaces) ? data.surfaces : [];
+    const gaps = surfaces.flatMap(s => Array.isArray(s.gaps) ? s.gaps.map(g => ({ severity: 'warn', message: s.surface.id + ': missing ' + g })) : []);
+    const defaults = surfaces.flatMap(s => Array.isArray(s.defaultsInUse) ? s.defaultsInUse.map(d => ({ severity: 'info', message: s.surface.id + ': default ' + (d.label || d.input || d) })) : []);
+    root.append(mk('p', 'voice', 'Intent: ' + (data.outcome || 'unknown')));
+    addFacts(root, surfaces.slice(0, 4).map(s => [s.surface.id, (s.chosen ? s.chosen.toolId : s.status)]));
+    addNotices(root, gaps.slice(0, 3));
+    if (defaults.length || gaps.length > 3) {
+      const d = mk('details'); d.append(mk('summary', '', 'Details'));
+      addNotices(d, gaps.slice(3).concat(defaults.slice(0, 12)));
+      root.append(d);
+    }
+    return;
+  }
+  if (data.format === 'lolly-check' || Array.isArray(data.findings) && typeof data.exitCode === 'number') {
+    const findings = Array.isArray(data.findings) ? data.findings : [];
+    const fams = data.families && typeof data.families === 'object' ? Object.entries(data.families).map(([k, v]) => [k, v.state || String(v)]) : [];
+    root.append(mk('p', 'voice', 'Check exit ' + data.exitCode + ' (' + findings.length + ' findings)'));
+    addFacts(root, fams.slice(0, 4));
+    addNotices(root, findings.slice(0, 3).map(f => ({ severity: f.severity === 'error' ? 'error' : f.severity === 'warn' ? 'warn' : 'info', message: (f.layerId ? f.layerId + ': ' : '') + f.message })));
+    if (findings.length > 3 || fams.length > 4) {
+      const d = mk('details'); d.append(mk('summary', '', 'Details'));
+      addFacts(d, fams.slice(4));
+      addNotices(d, findings.slice(3, 24).map(f => ({ severity: f.severity === 'error' ? 'error' : f.severity === 'warn' ? 'warn' : 'info', message: (f.layerId ? f.layerId + ': ' : '') + f.message })));
+      root.append(d);
+    }
+    return;
+  }
+  if (data.verdict && Array.isArray(data.findings)) {
+    const rows = [['Verdict', String(data.verdict)]];
+    const prompt = data.report && data.report.intent && data.report.intent.prompt;
+    if (typeof prompt === 'string' && prompt) rows.push(['Recorded prompt (data)', prompt, true]);
+    root.append(mk('p', 'voice', 'Verify: ' + String(data.verdict)));
+    addFacts(root, rows);
+    const items = data.findings.map(f => ({ severity: f.tone === 'bad' ? 'error' : f.tone === 'warn' ? 'warn' : 'info', message: (f.label || f.id || 'Check') + ': ' + (f.summary || f.value || f.state || '') }));
+    addNotices(root, items.slice(0, 3));
+    if (items.length > 3) {
+      const d = mk('details'); d.append(mk('summary', '', 'Details'));
+      addNotices(d, items.slice(3));
+      root.append(d);
+    }
+    return;
+  }
+  root.append(mk('p', 'status', 'Result ready.'));
+}
+window.addEventListener('message', event => {
+  if (event.source !== parent || !event.data || event.data.jsonrpc !== '2.0') return;
+  const msg = event.data;
+  if (msg.id === 'init') {
+    applyHost(msg.result && msg.result.hostContext);
+    wireResize();
+    send('ui/notifications/initialized', {});
+  } else if (msg.method === 'ui/notifications/host-context-changed') {
+    applyHost(msg.params);
+  } else if (msg.method === 'ui/notifications/tool-result') {
+    buildCard(msg.params && msg.params.structuredContent);
+  }
+});
+send('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'Lolly', version: '1.0.0' }, appCapabilities: {} }, 'init');
+</script></html>`;
+
+export const cardResource = {
+  uri: 'ui://lolly/chat-edit.html',
+  mimeType: 'text/html;profile=mcp-app',
+  _meta: UI_META,
+  text: CHAT_CARD_HTML,
+};
+
+export const resultCardResource = {
+  uri: 'ui://lolly/card.html',
+  mimeType: 'text/html;profile=mcp-app',
+  _meta: UI_META,
+  text: RESULT_CARD_HTML,
 };

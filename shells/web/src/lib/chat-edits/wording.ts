@@ -94,11 +94,19 @@ export function refusalText(r: ChatRefusal): string {
     case 'locked': return r.reason ? tRaw('{name}: {reason}', { name, reason: r.reason }) : tRaw('{name} is locked', { name });
     case 'not-here': return tRaw('No “{name}” here', { name });
     case 'already': return tRaw('{name}: already so', { name });
-    case 'range': return r.min !== undefined && r.max !== undefined ? tRaw('{name}: {min} to {max}', { name, min: r.min, max: r.max }) : tRaw('{name}: out of range', { name });
+    case 'range':
+      if (r.translate?.length && r.max !== undefined && r.min !== undefined) {
+        return r.translate[0]!.label.endsWith(String(r.max)) ? tRaw('Max {max}.', { max: r.max }) : tRaw('Min {min}.', { min: r.min });
+      }
+      return r.min !== undefined && r.max !== undefined ? tRaw('{name}: {min} to {max}', { name, min: r.min, max: r.max }) : tRaw('{name}: out of range', { name });
     case 'nothing': return t('Nothing to change');
     case 'everything': return t('Not everything at once');
     case 'negative': return t('Nothing changed');
     case 'too-long': return t('Too long');
-    default: return name ? tRaw('{name} can’t do that', { name }) : t('Can’t do that here');
+    default:
+      if (r.translate?.length) {
+        return r.translate[0]!.far ? t('Not in brand. Closest option is far.') : t('Not in brand.');
+      }
+      return name ? tRaw('{name} can’t do that', { name }) : t('Can’t do that here');
   }
 }

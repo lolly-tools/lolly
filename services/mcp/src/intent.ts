@@ -19,6 +19,7 @@ import type { C2paIntentRecord, IntentRecordOutcome } from '@lolly/engine';
 import requestSchema from '../../../schemas/visual-intent-v1.schema.json' with { type: 'json' };
 import resolutionSchema from '../../../schemas/intent-resolution-v1.schema.json' with { type: 'json' };
 import { loadIndex, loadToolCached } from './catalog.ts';
+import { resultCardResource } from './chat-card.ts';
 import { fetchToolFile } from './paths.ts';
 import {
   ToolCodeError,
@@ -107,6 +108,7 @@ export const RESOLVE_INTENT_TOOL_DEF = {
   name: 'lolly_resolve_intent',
   title: 'Resolve visual intent',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  _meta: { ui: { resourceUri: resultCardResource.uri } },
   description:
     'Resolve a visual brief (purpose, surfaces and content roles) deterministically to the right tool, input values, missing role gaps and defaults in use. ' +
     'No model runs and nothing is rendered or stored; pass the user\'s first words as a prompt alone to get outcome intent.purpose-needed so you can choose the `purpose`, surfaces and content roles without inventing missing values. ' +

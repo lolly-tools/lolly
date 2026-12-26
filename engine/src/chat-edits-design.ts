@@ -3,7 +3,8 @@
 import { FILLER, PRONOUNS, QUOTED, canon, compact, editDistance, findColour, isPartNoun, nameWords, nearest, slack, stem } from './chat-edits-words.ts';
 import type { ChatToken, ColourMatch } from './chat-edits-words.ts';
 import { say, wordsOf } from './chat-edits-words.ts';
-import type { ChatAction, ChatAlign, ChatAsset, ChatDesign, ChatLayer, ChatQuestion, ClauseContext, ClauseResult } from './chat-edits.ts';
+import type { ChatAction, ChatAlign, ChatAsset, ChatDesign, ChatLayer, ChatOption, ChatQuestion, ClauseContext, ClauseResult } from './chat-edits.ts';
+import { nearestPaletteColour } from './chat-edits.ts';
 
 const ORDINALS: Record<string, number> = { first: 1, '1st': 1, second: 2, '2nd': 2, third: 3, '3rd': 3, fourth: 4, '4th': 4, fifth: 5, '5th': 5, last: -1 };
 const COUNTS: Record<string, number> = { both: 2, two: 2, three: 3, four: 4, five: 5, six: 6 };
@@ -189,6 +190,12 @@ export function designClause(tokens: ChatToken[], doc: ChatDesign, ctx: ClauseCo
   return new DesignClause(tokens, doc, ctx).read() ?? afterOther(tokens, doc, ctx);
 }
 
+const layerOption = (l: ChatLayer): ChatOption => {
+  const snippet = l.text?.trim().replace(/\s+/g, ' ');
+  const detail = snippet ? `${l.kind} · “${snippet.length > 24 ? `${snippet.slice(0, 23).trimEnd()}…` : snippet}”` : l.aliases?.[0] ? `${l.kind} · ${l.aliases[0]}` : l.kind;
+  return { id: l.id, label: l.name, detail };
+};
+
 /** What a clause means only after an earlier clause: ", the photo", "and centred". */
 function afterOther(tokens: ChatToken[], doc: ChatDesign, ctx: ClauseContext): ClauseResult {
   const same = ctx.repeat;
@@ -256,7 +263,7 @@ class DesignClause {
       if (!chosen) {
         const some = 'many' in found && found.many.length ? found.many.filter(open) : this.doc.layers.filter(l => open(l) && l.visible);
         if (!some.length) return { refusal: { code: 'nothing' } };
-        return { question: this.ask('which-one', 'missing' in found ? found.missing : undefined, some.map(l => ({ id: l.id, label: l.name })), 'missing' in found ? { missing: true } : {}) };
+        return { question: this.ask('which-one', 'missing' in found ? found.missing : undefined, some.map(layerOption), 'missing' in found ? { missing: true } : {}) };
       }
       found = { layers: [chosen] };
     }
@@ -318,11 +325,17 @@ class DesignClause {
     return phrase ? findColour(phrase.split(' '), this.doc.palette, this.doc.brandOnly) : null;
   }
   /** `onWords` colours the words of a shape that has its own. */
-  private paint(phrase: string | undefined, c: ColourMatch, onWords = false): ClauseResult {
+  private paint(phrase: string | undefined, c: ColourMatch, onWords = false, rawColour?: string): ClauseResult {
     const chosen = this.doc.palette.find(p => p.name === this.answer('which-colour'))?.name;
     return this.on(phrase, onWords ? hasText : hasColour, l => {
       const colour = c?.kind === 'one' ? c.colour : chosen;
       if (colour) return { type: 'set_colour', layer: l.id, colour, ...(onWords && l.kind === 'shape' ? { part: 'text' as const } : {}) };
+      if (!c && this.doc.brandOnly && rawColour) {
+        const off = findColour(rawColour.split(' '), this.doc.palette, false);
+        if (off?.kind === 'one' && nearestPaletteColour(off.colour, this.doc.palette)) {
+          return { type: 'set_colour', layer: l.id, colour: off.colour, ...(onWords && l.kind === 'shape' ? { part: 'text' as const } : {}) };
+        }
+      }
       return this.ask('which-colour', l.name, (c?.kind === 'many' ? c.colours : this.doc.palette).map(p => ({ id: p.name, label: p.name })));
     });
   }
@@ -332,7 +345,7 @@ class DesignClause {
       const fill = from && 'layers' in from && from.layers.length === 1 ? from.layers[0]!.fill?.toLowerCase() : undefined;
       if (!fill) return null;
       return this.paint(g.t, { kind: 'one', colour: this.doc.palette.find(p => p.value.toLowerCase() === fill)?.name ?? fill, exact: true });
-    }) ?? this.first([RE.colourOf, RE.colourAfter], g => this.paint(g.t, this.named(g.c), !!g.p))
+    }) ?? this.first([RE.colourOf, RE.colourAfter], g => this.paint(g.t, this.named(g.c), !!g.p, g.c))
       ?? this.first([RE.colourVerb], g => (/^(?:change|set|update|switch)$/.test(g.v!) ? null : this.colourSplit(g.r!)))
       ?? this.first([RE.recolour], g => this.paint(g.t, null));
   }
@@ -341,19 +354,31 @@ class DesignClause {
     const list = rest.split(' ');
     if (list.length > 14) return null;
     let asked: ClauseResult = null;
+    let offBrand: ClauseResult = null;
     for (let i = 1; i < list.length; i++) {
       const orders = [[list.slice(0, i), list.slice(i)], [list.slice(i), list.slice(0, i)]] as const;
       for (const [who, what] of orders) {
-        const c = this.named(what.join(' ').replace(/^(?:(?:to|should) be|to|in|into|with|is|be|as|:|=) /, ''));
-        if (!c) continue;
+        const colourWords = what.join(' ').replace(/^(?:(?:to|should) be|to|in|into|with|is|be|as|:|=) /, '');
+        const c = this.named(colourWords);
         const target = who.join(' ').replace(/ (?:to be|should be|to|in|into|with|is|be|:|=)$/, '');
         const shape = / (?:text|words)$/.test(target) ? byName(this.doc, target.split(' ').slice(0, -1).filter(w => !FILLER.has(w))) : [];
-        const done = this.paint(target, c, shape.length === 1 && shape[0]!.kind === 'shape' && hasText(shape[0]!));
+        const onWords = shape.length === 1 && shape[0]!.kind === 'shape' && hasText(shape[0]!);
+        if (!c) {
+          if (this.doc.brandOnly && !offBrand) {
+            const off = findColour(colourWords.split(' '), this.doc.palette, false);
+            if (off?.kind === 'one' && nearestPaletteColour(off.colour, this.doc.palette)) {
+              const maybe = this.on(target, onWords ? hasText : hasColour, l => ({ type: 'set_colour', layer: l.id, colour: off.colour, ...(onWords ? { part: 'text' as const } : {}) }));
+              if (maybe && 'actions' in maybe) offBrand = maybe;
+            }
+          }
+          continue;
+        }
+        const done = this.paint(target, c, onWords, colourWords);
         if (done && 'actions' in done) return done;
         asked ??= done;
       }
     }
-    return asked;
+    return asked ?? offBrand;
   }
 
   /** Words between quotation marks, or a layer's own words, replaced where they stand. */
@@ -378,7 +403,7 @@ class DesignClause {
       }
       if (!holders.length || !b.length) return null;
       const one = holders.length === 1 ? holders[0]! : holders.find(l => l.id === this.answer('which-one'));
-      if (!one) return { question: this.ask('which-one', undefined, holders.map(l => ({ id: l.id, label: l.name }))) };
+      if (!one) return { question: this.ask('which-one', undefined, holders.map(layerOption)) };
       const hit = inside.exec(one.text!)!;
       const text = one.text!.slice(0, hit.index) + wordsOf(this.ctx.src, b) + one.text!.slice(hit.index + hit[0].length);
       return { actions: [{ type: 'set_text', layer: one.id, text }], free: b.at(-1)!.quote === undefined && b === afterA };

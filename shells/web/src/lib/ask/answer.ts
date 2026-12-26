@@ -42,6 +42,10 @@ export interface AskAnswer {
   related: DocsRecord[];
   /** Grouped in-app hits (tools, settings, places…) for navigate/make intents. */
   toolHits: ProviderHitGroup[];
+  /** Previous question when this turn deterministically refined it (plan 448). */
+  refinedFrom?: string;
+  /** Original standalone query to re-run if the person taps "Ask fresh". */
+  rawQuery?: string;
 }
 
 /** How many related sections to offer under the primary answer. */
@@ -65,7 +69,7 @@ export function _resetTwinCache(): void {
 }
 
 /** Assemble the answer for one raw question. */
-export async function answerQuestion(raw: string): Promise<AskAnswer> {
+export async function answerQuestion(raw: string, opts?: { refinedFrom?: string; rawQuery?: string }): Promise<AskAnswer> {
   const tokens = tokenize(raw);
   const intent = classifyIntent(raw);
   const [docHits, toolHits] = await Promise.all([
@@ -103,5 +107,9 @@ export async function answerQuestion(raw: string): Promise<AskAnswer> {
     for (const dh of docHits.slice(1, RELATED_MAX + 1)) related.push(dh.rec);
   }
 
-  return { intent, primary, related, toolHits };
+  return {
+    intent, primary, related, toolHits,
+    ...(opts?.refinedFrom ? { refinedFrom: opts.refinedFrom } : {}),
+    ...(opts?.rawQuery ? { rawQuery: opts.rawQuery } : {}),
+  };
 }

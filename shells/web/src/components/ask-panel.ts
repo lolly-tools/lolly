@@ -14,6 +14,7 @@
  * instead: one line and Undo, from lib/chat-edits. Questions never do.
  */
 import '../styles/parts/ask.css';
+import '../styles/parts/response-card.css';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-components.css';
 import '../styles/parts/docs-credential-app.css';
@@ -25,10 +26,14 @@ import { LOLLY_MARK_SVG } from '../lib/lolly-mark.ts';
 import { GROUP_LABELS, type SearchGroupId } from '../lib/search/registry.ts';
 import { docsIconName } from '../lib/search/providers/docs.ts';
 import { docsAppHrefFor } from '../lib/search/docs-index.ts';
-import { askSession, pushTurn, type AskTurn } from '../lib/ask/session.ts';
+import { askContext, askSession, pushTurn, setAskContext, type AskTurn } from '../lib/ask/session.ts';
+import { refineDocsQuery } from '../lib/ask/follow-up.ts';
+import { tokenize } from '../lib/search/match.ts';
 import { chatEditSource } from '../lib/chat-edits/surface.ts';
 import type { EditTurn } from '../lib/chat-edits/turn.ts';
+import type { ChatEditContext } from '../../../../engine/src/chat-edits.ts';
 import { answerQuestion, type AskAnswer } from '../lib/ask/answer.ts';
+import { renderResponseCard } from './response-card.ts';
 import { enhanceDocsLightbox, lightboxIcons } from '../lib/docs-lightbox.ts';
 import { registerOverlay } from '../lib/overlay-back.ts';
 import { orgAccountAgentInvitesEnabled } from '../org/document-agent-config.ts';
@@ -108,11 +113,18 @@ function turnHtml(turn: AskTurn): string {
     return `<div class="ask-turn ask-turn-user"><p class="ask-q">${esc(turn.q)}</p></div>`;
   }
   if (turn.role === 'edit') {
+    const refined = turn.edit.refined
+      ? `<p class="ask-refined"><span>${t('Refining previous turn')}</span> · <button type="button" class="btn btn-link" data-ask-fresh>${t('Ask fresh')}</button></p>`
+      : '';
+    if (turn.edit.card) return `<div class="ask-turn ask-turn-answer" data-edit-card>${refined}</div>`;
     const buttons = turn.edit.live() ? turn.edit.buttons : [];
-    return `<div class="ask-turn ask-turn-answer"><div class="ask-edit" role="group"><p class="ask-edit-text">${esc(turn.edit.text)}</p>${
+    return `<div class="ask-turn ask-turn-answer">${refined}<div class="ask-edit" role="group"><p class="ask-edit-text">${esc(turn.edit.text)}</p>${
       buttons.map((b, i) => `<button type="button" class="btn btn-link" data-edit-press="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
   }
-  return `<div class="ask-turn ask-turn-answer">${answerCardHtml(turn.answer)}</div>`;
+  const refined = turn.answer.refinedFrom
+    ? `<p class="ask-refined"><span>${t('Refining previous turn')}</span> · <button type="button" class="btn btn-link" data-ask-fresh>${t('Ask fresh')}</button></p>`
+    : '';
+  return `<div class="ask-turn ask-turn-answer">${refined}${answerCardHtml(turn.answer)}</div>`;
 }
 
 export interface AskPanel {
@@ -131,9 +143,9 @@ export interface AskPanelOptions {
 
 /** The seams a test replaces. */
 export const askPanelSeams = {
-  answer: (q: string): Promise<AskAnswer> => answerQuestion(q),
+  answer: (q: string, opts?: { refinedFrom?: string; rawQuery?: string }): Promise<AskAnswer> => answerQuestion(q, opts),
   /** A change to the open piece, when the words are an instruction for one. */
-  edit: async (q: string): Promise<EditTurn | null> => (await import('../lib/chat-edits/turn.ts')).editTurn(q),
+  edit: async (q: string, context?: ChatEditContext | null): Promise<EditTurn | null> => (await import('../lib/chat-edits/turn.ts')).editTurn(q, context),
   /** A connected instance that offers account invitations: the person's agent, with their permissions. */
   accountInvites: (): boolean => orgAccountAgentInvitesEnabled(),
   inviteAccountAgent: async (): Promise<void> => {
@@ -302,6 +314,30 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
          <div class="ask-turn ask-turn-answer"><div class="ask-answer ask-thinking">${t('Looking through the docs…')}</div></div>`
       : '';
     transcriptEl.innerHTML = turns + thinking;
+    const allTurns = askSession();
+    const domTurns = transcriptEl.querySelectorAll<HTMLElement>('.ask-turn');
+    for (let i = 0; i < allTurns.length; i++) {
+      const turn = allTurns[i];
+      const slot = domTurns[i];
+      if (turn?.role !== 'edit' || !turn.edit.card || !slot) continue;
+      const runPress = (press?: () => Promise<EditTurn>): void => {
+        if (!press || busy) return;
+        busy = true;
+        void press().then((next) => {
+          turn.edit = next;
+          if (next.context) setAskContext({ kind: 'edit', ...next.context });
+          if (next.prefill) inputEl.value = next.prefill;
+        }).finally(() => {
+          busy = false;
+          if (root.isConnected) { render(); inputEl.focus({ preventScroll: true }); }
+        });
+      };
+      slot.append(renderResponseCard(turn.edit.card, {
+        live: turn.edit.live(),
+        onAction: (id) => runPress(turn.edit.pressById?.[id]),
+        onChoice: (id) => runPress(turn.edit.pressById?.[id]),
+      }));
+    }
     disposeMarks = enhanceDocsCredentials(transcriptEl, { writeText: text => navigator.clipboard.writeText(text) });
     disposePictures = enhanceDocsLightbox(transcriptEl, {
       includePictureLists: true,
@@ -332,25 +368,37 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
   render();
 
   let busy = false;
-  const ask = async (raw: string): Promise<void> => {
+  const ask = async (raw: string, opts?: { fresh?: boolean }): Promise<void> => {
     const q = raw.trim();
     if (busy || q.length < MIN_LEN) return;
     busy = true;
     try {
-      const edit = chatEditSource() ? await askPanelSeams.edit(q).catch(() => null) : null;
+      const ctx = opts?.fresh ? null : askContext();
+      if (opts?.fresh) setAskContext(null);
+      const editCtx = ctx?.kind === 'edit' ? { targetIds: ctx.targetIds, lastAction: ctx.lastAction } : null;
+      const edit = chatEditSource() ? await askPanelSeams.edit(q, editCtx).catch(() => null) : null;
       if (edit && !edit.docs) {
         pushTurn({ role: 'user', q });
         pushTurn({ role: 'edit', edit });
+        if (edit.context) setAskContext({ kind: 'edit', ...edit.context });
         if (edit.prefill && root.isConnected) inputEl.value = edit.prefill;
         return;
       }
       if (!root.isConnected) return;
       render(q); // question + a "thinking" placeholder
-      const answer = await askPanelSeams.answer(q);
+      const follow = !opts?.fresh && ctx?.kind === 'docs' ? refineDocsQuery(q, ctx) : null;
+      const answer = await askPanelSeams.answer(
+        follow ? follow.query : q,
+        follow ? { refinedFrom: follow.refinedFrom, rawQuery: q } : undefined,
+      );
       if (!root.isConnected) return;
       pushTurn({ role: 'user', q });
       if (edit) pushTurn({ role: 'edit', edit });
       pushTurn({ role: 'answer', answer });
+      if (answer.primary || answer.toolHits.length) {
+        const nextQuery = follow ? follow.query : q;
+        setAskContext({ kind: 'docs', q: nextQuery, tokens: tokenize(nextQuery) });
+      }
     } finally {
       busy = false;
       if (root.isConnected) { render(); void offerConsent(); }
@@ -373,13 +421,22 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
 
   // Undo, Apply or an answer: the line it stands beside says what happened, and typing goes on.
   transcriptEl.addEventListener('click', (e) => {
+    const fresh = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ask-fresh]');
+    if (fresh) {
+      if (busy) return;
+      const at = [...transcriptEl.querySelectorAll('.ask-turn')].indexOf(fresh.closest('.ask-turn')!);
+      const userTurn = askSession()[at - 1];
+      if (userTurn?.role === 'user') void ask(userTurn.q, { fresh: true });
+      return;
+    }
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-edit-press]');
     const at = button ? [...transcriptEl.querySelectorAll('.ask-turn')].indexOf(button.closest('.ask-turn')!) : -1;
     const turn = askSession()[at];
-    if (busy || turn?.role !== 'edit') return;
+    if (busy || turn?.role !== 'edit' || turn.edit.card) return;
     busy = true;
     void turn.edit.buttons[Number(button!.dataset.editPress)]!.press().then((next) => {
       turn.edit = next;
+      if (next.context) setAskContext({ kind: 'edit', ...next.context });
       if (next.prefill) inputEl.value = next.prefill;
     }).finally(() => {
       busy = false;

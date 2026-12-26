@@ -286,7 +286,11 @@ export const CHAT_EDIT_OUTPUT_SCHEMA: Schema = {
   description: 'Updated chat draft state, resolved control definitions and editor link.',
   properties: {
     draftId: desc(STR, 'Draft reference to pass on follow-up edits.'),
+    toolId: desc(STR, 'Active tool id for this draft.'),
     revision: desc(INT, 'Monotonic draft revision counter.'),
+    format: desc({ type: 'string', enum: ['png', 'svg'] }, 'Active preview format.'),
+    availableFormats: desc({ type: 'array', items: { type: 'string', enum: ['png', 'svg'] } }, 'Preview formats allowed for this tool.'),
+    canUndo: desc(BOOL, 'True when the draft has a previous snapshot to restore.'),
     controls: desc({ type: 'array', items: { type: 'object', additionalProperties: true } }, 'Editable controls exposed for this draft with current values and constraints.'),
     applied: desc({ type: 'object', additionalProperties: true }, 'Map of control id to active value.'),
     openUrl: desc(STR, 'Editor URL opening this draft.'),

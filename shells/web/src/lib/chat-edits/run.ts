@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Read one instruction against the open piece, and apply it when asked to. Loaded on the first use. */
-import { planChatEdit } from '../../../../../engine/src/chat-edits.ts';
-import type { ChatAction, ChatPiece, ChatPlan } from '../../../../../engine/src/chat-edits.ts';
+import { followUpEdit, planChatEdit } from '../../../../../engine/src/chat-edits.ts';
+import type { ChatAction, ChatEditContext, ChatPiece, ChatPlan } from '../../../../../engine/src/chat-edits.ts';
 import { t } from '../../i18n.ts';
 import { chatEditSource, type ChatEditSource, type ChatEditSurface, type UndoEdit } from './surface.ts';
 import { doneText, stepName } from './wording.ts';
@@ -13,15 +13,22 @@ export interface ReadEdit {
   plan: ChatPlan;
   surface: ChatEditSurface;
   source: ChatEditSource;
+  refined?: boolean;
 }
 
-export async function readEdit(command: string, answers: Readonly<Record<string, string>> = {}): Promise<ReadEdit | null> {
+export async function readEdit(command: string, answers: Readonly<Record<string, string>> = {}, context?: ChatEditContext | null): Promise<ReadEdit | null> {
   const source = chatEditSource();
   if (!source) return null;
   const surface = await source.load();
   const piece = await surface.describe();
   if (chatEditSource() !== source) return null;
-  return { command, answers, piece, plan: planChatEdit(command, piece, answers), surface, source };
+  const direct = planChatEdit(command, piece, answers);
+  if (direct.kind !== 'none' || !context || Object.keys(answers).length) {
+    return { command, answers, piece, plan: direct, surface, source };
+  }
+  const follow = followUpEdit(command, piece, context);
+  if (follow) return { command, answers, piece, plan: follow, surface, source, refined: true };
+  return { command, answers, piece, plan: direct, surface, source };
 }
 
 /** Whether two descriptions are of the same artboard or page: a layer of one is still in the other. */

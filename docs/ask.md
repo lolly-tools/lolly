@@ -11,8 +11,8 @@ Type into the question field at the foot of the view and press Enter. Anything s
 
 ![Ask Lolly, open and empty: the question field at the foot of the view, with the note that answers come from the docs](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
 
-::: note Each question stands alone
-Earlier questions carry no context forward, so "what about PDF?" after a question about exporting is read as a question about PDF only. Ask the whole question each time.
+::: note Follow-ups stay local
+Short follow-ups such as `what about PDF?` after an export question, or `darker` after a colour edit, refine the previous turn in place and show **Refining previous turn · Ask fresh** so you can clear it with one tap. Longer questions still stand alone, and nothing is stored past a reload.
 :::
 
 The first word of your question decides what leads the answer:
@@ -55,7 +55,7 @@ Lolly makes the change, says what changed and shows **Undo**. One Undo reverses 
 
 - **Colours** come from your design system first, then the standard colour names. A small misspelling still matches.
 - **Which one?** When your words fit more than one thing, Lolly asks and waits for your choice. In Design, select a layer first, then use *it* in your words.
-- **No.** A locked or managed control stays as set. An instruction applies in full or not at all.
+- **No.** A locked or managed control stays as set. An out-of-range size or off-brand colour offers up to two valid choices, such as `Use 800` or the nearest design-system colour, and changes nothing until you pick one. An instruction applies in full or not at all.
 
 No AI model is needed. The instructions are read as English; the names of controls and layers match in the language you use. Words Lolly cannot read change nothing. If your device has its own AI model and AI use is allowed, Ask may offer an **AI suggestion**, which changes nothing until you choose **Apply**.
 

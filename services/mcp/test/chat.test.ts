@@ -93,6 +93,12 @@ test('standalone image and text edits share the draft and reopen with the preset
   assert.equal(reopened.color, color);
   assert.equal(reopened.url, destination);
   assert.ok(serializeUrlState(buildInputModel(qr, { initial: reopened })).includes('padding=3'));
+  const switched = await edit({ draftId: template.structuredContent.draftId, format: 'svg', textOnly: true });
+  assert.equal((switched.structuredContent as { format?: string; canUndo?: boolean }).format, 'svg');
+  assert.equal((switched.structuredContent as { canUndo?: boolean }).canUndo, true);
+  const undone = await edit({ draftId: template.structuredContent.draftId, undo: true, textOnly: true });
+  assert.deepEqual(undone.structuredContent.applied, updated.structuredContent.applied);
+  assert.notEqual((undone.structuredContent as { format?: string }).format, 'svg');
 });
 
 test('only the authenticated Work draft can change, with fresh scope and expiry at commit', async () => {

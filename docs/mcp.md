@@ -261,7 +261,7 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 
 | Tool | Does |
 |---|---|
-| `lolly_chat_edit` | Start a draft or pass `draftId` and a `patch` with only the changed inputs. Returns a link and a PNG preview. Set `textOnly` to skip the preview. |
+| `lolly_chat_edit` | Start a draft or pass `draftId` and a `patch` with only the changed inputs, `format` (`png` or `svg`) or `undo: true`. Returns a link and a preview. Set `textOnly` to skip the preview. |
 | `lolly_look` | The render with a labelled grid, or one region enlarged to read small type. For looking only, never an export. |
 | `lolly_sample_color` | The colours at points, each compared with the active design system. |
 | `lolly_trace_edges` | The edges in a render or image as polylines in document units, longest first. |
@@ -492,7 +492,8 @@ The server also exposes read-only **MCP resources**, so agents need not guess as
 
 | Resource | Contents |
 |---|---|
-| `ui://lolly/chat-edit.html` | Interactive controls for `lolly_chat_edit` in clients that support MCP Apps. |
+| `ui://lolly/chat-edit.html` | Interactive controls for `lolly_chat_edit` in clients that support MCP Apps, with brand swatches, format toggle, draft undo and default-deny CSP. |
+| `ui://lolly/card.html` | Compact read-only result card for `lolly_resolve_intent`, `lolly_check` and `lolly_verify` in clients that support MCP Apps. |
 | `lolly://skill` | The Lolly agent skill (Markdown): the shared workflows and design-system setup. |
 | `lolly://skill/{path}` | One reference or example file from that skill, such as `reference/design.md`. |
 | `lolly://tool/{id}/skill` | Guidance for one tool, matched to the tool revision this server runs, with its references and version. |

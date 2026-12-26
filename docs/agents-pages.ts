@@ -141,7 +141,7 @@ export const MCP_TOOLS: readonly string[] = [
 ];
 
 export const MCP_RESOURCES: readonly string[] = [
-  'ui://lolly/chat-edit.html', 'lolly://catalog', 'lolly://assets', 'lolly://tokens', 'lolly://design-context',
+  'ui://lolly/chat-edit.html', 'ui://lolly/card.html', 'lolly://catalog', 'lolly://assets', 'lolly://tokens', 'lolly://design-context',
   'lolly://skill', 'lolly://skill/{path}', 'lolly://tool/{id}/skill',
   'lolly://tool/{id}', 'lolly://tool/{id}/preview', 'lolly://asset/{id}',
   'lolly://design-system/skills', 'lolly://design-system/skill/{name}', 'lolly://design-system/skill/{name}/{path}',

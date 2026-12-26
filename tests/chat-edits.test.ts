@@ -61,7 +61,10 @@ test('a brand colour comes before the CSS colour of the same name', () => {
   const doc: ChatDesign = { ...poster, palette: [{ name: 'Red', value: '#aa0011' }] };
   assert.deepEqual(actions(planChatEdit('make the heading red', doc)), [{ type: 'set_colour', layer: 'heading', colour: 'Red' }]);
   assert.deepEqual(actions(planChatEdit('make the heading navy', doc)), [{ type: 'set_colour', layer: 'heading', colour: '#000080' }]);
-  assert.equal(planChatEdit('make the heading navy', { ...doc, brandOnly: true }).kind, 'none');
+  const offBrand = planChatEdit('make the heading navy', { ...doc, brandOnly: true });
+  assert.equal(offBrand.kind, 'refusal');
+  assert.equal(offBrand.refusal.code, 'cannot');
+  assert.equal(offBrand.refusal.translate?.[0]?.label, 'Use Red');
 });
 
 test('one part that cannot be done stops the whole instruction', () => {
