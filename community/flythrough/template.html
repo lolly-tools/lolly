@@ -675,7 +675,7 @@
         }
       });
       if (!canvas.isConnected) { disposeAll(); return; }
-      renderFrame(0);
+      renderFrame(cfg.heldPhase || 0);
       fireReady();
       loop();
     }
@@ -914,6 +914,11 @@
     }
 
     function animS(p) { return cfg.loop ? pingpong(p) : Math.max(0, Math.min(1, p)); }
+    function poseProgress(p) {
+      if (cfg.move === 'still') return 0;
+      var phase = animS(p);
+      return landscape ? phase * phase * (3 - 2 * phase) : easeInOut(phase);
+    }
     // Render geometry at the requested pixel density, preserving the stage
     // aspect. Bound the multisampled colour and depth buffers on large jobs.
     var renderLimit = renderer.capabilities.maxTextureSize;
@@ -926,12 +931,7 @@
       }
       var width = Math.max(1, Math.round(W * scale)), height = Math.max(1, Math.round(H * scale));
       if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false);
-      // "Still" is a single-pose configurator: it HOLDS the first pose (the Start card) and
-      // never tweens - s pinned to 0 - so people can dial one pose in without keeping Start
-      // and End in sync. (Same result a single-pose Custom scene gives.) Every other flight
-      // eases across the pose timeline.
-      var phase = animS(p);
-      var s = (cfg.move === 'still' || dragPin) ? 0 : landscape ? phase * phase * (3 - 2 * phase) : easeInOut(phase);
+      var s = poseProgress(p);
       var ps = poseAt(s);
       // The hooks have already reversed the poses. Send the landscape
       // camera and lift back along the same path as the pose channels.
@@ -947,11 +947,21 @@
       // stage was removed kept this loop drawing for the rest of the session.
       if (!canvas.isConnected) { disposeAll(); return; }
       if (canvas.__lollyFrameDriven) { raf = requestAnimationFrame(loop); return; }
+      // A held image only needs a redraw after export or a canvas gesture.
+      // Keep checking for detachment without continually repainting WebGL.
+      if (cfg.heldPhase != null) {
+        if (resumeAfterDrive && !dragPin) {
+          resumeAfterDrive = false;
+          renderFrame(cfg.heldPhase);
+        }
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       if (resumeAfterDrive) { t0 = null; resumeAfterDrive = false; }
       raf = requestAnimationFrame(function (ts) {
         if (disposed || !alive()) return;
         if (!canvas.isConnected) { disposeAll(); return; }
-        if (canvas.__lollyFrameDriven) { loop(); return; }
+        if (canvas.__lollyFrameDriven || dragPin) { loop(); return; }
         if (t0 === null) t0 = ts;
         var elapsed = (ts - t0) / 1000;
         var p = (cfg.duration <= 0) ? 0 : (elapsed / cfg.duration);
@@ -965,13 +975,16 @@
     canvas.__lollyFrameRender = function (t01, clipSec, size) {
       if (disposed || !alive()) return;
       resumeAfterDrive = true;
-      renderFrame(Math.max(0, Math.min(1, t01 || 0)), size);
+      // The host supplies a clip duration for every animation frame, even
+      // frame zero. Only undated still captures use the selected poster.
+      var poster = cfg.heldPhase != null && clipSec == null && !t01;
+      renderFrame(poster ? cfg.heldPhase : Math.max(0, Math.min(1, t01 || 0)), size);
     };
 
     // ── Drag to articulate: click-drag the canvas to orbit the subject, like handling a real
     //    object in 3D. Plain drag = Tilt Y (yaw, horizontal) + Tilt X (pitch, vertical). Hold
-    //    ⌘ / Ctrl and horizontal drag = Tilt Z (ROLL) instead. The preview is pinned to the
-    //    FIRST pose while dragging (instant, local - no re-render); on RELEASE the changed
+    //    ⌘ / Ctrl and horizontal drag = Tilt Z (ROLL) instead. Dragging edits the first pose during playback
+    //    or the nearest pose when a frame is held. On release the changed
     //    axes are written back to that pose's Tilt sliders through the sidebar DOM (the
     //    supported input-write path: set the control + fire 'input'), so URL / undo / save all
     //    come for free. Commit is deferred to release because a mid-drag commit re-hydrates the
@@ -982,7 +995,8 @@
       var PAN = 0.006;     // world units per pixel (translation)
       var clamp180 = function (v) { return Math.max(-180, Math.min(180, v)); };
       var clampOff = function (v) { return Math.max(-3, Math.min(3, v)); };
-      var pose0 = function () { return (cfg.poses && cfg.poses[0]) ? cfg.poses[0] : null; };
+      var dragPhase = cfg.heldPhase || 0;
+      var poseIndex = Math.round(poseProgress(dragPhase) * (POSES.length - 1));
       // Gesture mode from the held modifier: Shift = pan (translate), ⌘/Ctrl = roll, none =
       // orbit (pitch + yaw). Shift wins if both are down. No wheel handler at all - scrolling
       // stays the page's / canvas's own, so nothing fights the core scroll.
@@ -990,14 +1004,16 @@
       var commitAxis = function (fieldId, value) {
         var panel = document.getElementById('tool-inputs');   // SCOPE to the sidebar, never global
         if (!panel) return;
-        var c = panel.querySelector('[data-field-id="poses:0:' + fieldId + '"]');
+        // The hook reverses the playback array, never the saved input rows.
+        var row = cfg.reverse ? POSES.length - 1 - poseIndex : poseIndex;
+        var c = panel.querySelector('[data-field-id="poses:' + row + ':' + fieldId + '"]');
         if (!c) return;
         c.value = String(value);
         c.dispatchEvent(new Event('input', { bubbles: true }));   // shell listener → runtime.setInput
       };
       var dg = { on: false, sx: 0, sy: 0, bx: 0, by: 0, bz: 0, box: 0, boy: 0, px: 0, yw: 0, rz: 0, ox: 0, oy: 0, moved: false, mode: 'rot', pid: null, chP: false, chY: false, chR: false, chOX: false, chOY: false };
       var anchor = function (e) {   // (re)set the drag origin + base values to the live pose
-        var p0 = pose0();
+        var p0 = POSES[poseIndex];
         dg.sx = e.clientX; dg.sy = e.clientY;
         dg.bx = (p0 && p0.tiltX != null) ? +p0.tiltX : dg.px;
         dg.by = (p0 && p0.tiltY != null) ? +p0.tiltY : dg.yw;
@@ -1019,8 +1035,9 @@
         var mode = modeOf(e);
         if (mode !== dg.mode) { anchor(e); dg.mode = mode; }   // seamless switch orbit ⇄ roll ⇄ pan
         var dx = e.clientX - dg.sx, dy = e.clientY - dg.sy;
-        if (Math.abs(dx) + Math.abs(dy) > 3) dg.moved = true;
-        var p0 = pose0(); if (!p0) return;
+        if (!dg.moved && Math.abs(dx) + Math.abs(dy) <= 3) return;
+        dg.moved = true;
+        var p0 = POSES[poseIndex]; if (!p0) return;
         if (mode === 'pan') {
           dg.ox = clampOff(dg.box + dx * PAN);    // Shift + drag → move X (right = +)
           dg.oy = clampOff(dg.boy - dy * PAN);    // drag up → move up
@@ -1033,7 +1050,7 @@
           dg.yw = clamp180(dg.by + dx * SENS);    // horizontal drag → yaw (Tilt Y)
           p0.tiltX = dg.px; p0.tiltY = dg.yw; dg.chP = true; dg.chY = true;
         }
-        dragPin = true; renderFrame(0);          // instant local feedback (no model write)
+        dragPin = true; renderFrame(dragPhase);          // instant local feedback (no model write)
       });
       var end = function () {
         if (!dg.on) return;
@@ -1057,6 +1074,7 @@
           };
           flush(0);
         }
+        if (dragPin && cfg.heldPhase != null) resumeAfterDrive = true;
         dragPin = false;
       };
       canvas.addEventListener('pointerup', end);

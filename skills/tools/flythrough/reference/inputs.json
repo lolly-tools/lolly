@@ -67,6 +67,47 @@
     "help": "On: eases out to End then reverses home (a continuous loop). Off: plays once, from Start to End."
   },
   {
+    "id": "holdFrame",
+    "urlKey": "hold",
+    "label": "Hold frame",
+    "type": "boolean",
+    "default": false,
+    "showIf": {
+      "move": [
+        "custom",
+        "landscape",
+        "immersive",
+        "glide",
+        "orbit",
+        "push-in"
+      ]
+    },
+    "help": "Pick a frame for still exports. Drag to adjust the nearest pose. Video keeps the full flight."
+  },
+  {
+    "id": "framePosition",
+    "urlKey": "at",
+    "label": "Flight position (%)",
+    "type": "number",
+    "display": "slider",
+    "default": 50,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "showIf": {
+      "holdFrame": true,
+      "move": [
+        "custom",
+        "landscape",
+        "immersive",
+        "glide",
+        "orbit",
+        "push-in"
+      ]
+    },
+    "help": "With Loop home on, 50% is the turn and 100% is home."
+  },
+  {
     "id": "background",
     "urlKey": "bg",
     "label": "Background",

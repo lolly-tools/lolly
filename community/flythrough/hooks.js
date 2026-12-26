@@ -95,11 +95,10 @@ async function compute(ctx) {
 
   // The blocks value is an array of pose objects keyed by field id (numbers may arrive as
   // strings - poseState coerces). Guard the degenerate shapes: none → the two-pose default;
-  // one → duplicate so the template can tween trivially (a single held pose).
+  // one → poseAt holds the only row for the entire flight.
   var rawPoses = Array.isArray(inp.poses) ? inp.poses : [];
   var poses = rawPoses.map(poseState);
   if (poses.length === 0) poses = [poseState({ depth: 0.8 }), poseState({ depth: 1.6, extrude: 0.15, fov: 58, distance: 0.42, height: -0.32 })];
-  if (poses.length === 1) poses = [poses[0], poses[0]];
   // Reverse: play the poses back to front (one-click fix for a move built backwards).
   if (inp.reverse === true) poses.reverse();
 
@@ -121,6 +120,8 @@ async function compute(ctx) {
     background: inp.background || '#0e1726',
     duration: Math.max(0.5, num(inp.duration, 6)),
     loop: inp.loop !== false,
+    heldPhase: inp.holdFrame === true && inp.move !== 'still'
+      ? Math.max(0, Math.min(100, num(inp.framePosition, 50))) / 100 : null,
     light: Math.max(0, Math.min(2.5, num(inp.light, 1))),
     shadow: Math.max(0, Math.min(1, num(inp.shadow, 0.35))),
     floor: Math.max(0, Math.min(1, num(inp.floor, 0))),   // studio-floor showroom shadow (0 = off)

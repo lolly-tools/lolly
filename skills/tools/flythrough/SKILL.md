@@ -5,7 +5,7 @@ description: "Operate the Lolly Flythrough tool (flythrough) using its declared 
 
 # Flythrough
 
-Tool ID: `flythrough`. Tool version: `0.3.0`. Engine range: `^1.0.0`.
+Tool ID: `flythrough`. Tool version: `0.3.1`. Engine range: `^1.0.0`.
 
 Fly a 3D camera through a screenshot. The picture lifts into layers at real depth; a timeline of poses animates the move. Export as video.
 
@@ -23,6 +23,8 @@ Required host APIs: none. Device capabilities: none.
 | move | select | m |
 | duration | number | sec |
 | loop | boolean | lp |
+| holdFrame | boolean | hold |
+| framePosition | number | at |
 | background | color | bg |
 | iso | boolean | iso |
 | reverse | boolean | rev |
