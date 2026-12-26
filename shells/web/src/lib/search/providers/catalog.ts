@@ -5,8 +5,8 @@
  * (views/assets-filter.ts buildSearchHaystack - name, id, tags, category,
  * format/type), so the overlay and the view's live filter agree on recall.
  *
- * The asset set mirrors views/assets.ts's reload: catalog assets (deprecated
- * included - the view lists them) plus user uploads minus the profile
+ * The asset set mirrors views/assets.ts's reload: live catalog assets (deprecated
+ * entries stay out of the grid and search, while direct asset links still resolve) plus user uploads minus the profile
  * headshot, filtered to what the catalogue actually TILES (visual types, the
  * user's own audio, and neurospicy focus audio) - a hit must land on a visible
  * tile, since the href is a #/a?q= scoped list keyed on the asset's name
@@ -61,7 +61,7 @@ export function createCatalogProvider(host: CatalogSearchHost): SearchProvider {
   function load(): Promise<Row[]> {
     if (cache && Date.now() < cache.expires) return cache.promise;
     const promise = Promise.all([
-      host.assets.query({ includeDeprecated: true }).catch(() => [] as AssetRef[]),
+      host.assets.query({}).catch(() => [] as AssetRef[]),
       host.assets._listUserAssets?.().catch(() => [] as AssetRef[]) ?? Promise.resolve([] as AssetRef[]),
     ]).then(([catalog, user]): Row[] => {
       const assets = [...catalog, ...user.filter((a) => a.id !== HEADSHOT_ID)].filter(listable);

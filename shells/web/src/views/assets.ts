@@ -617,10 +617,12 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     const { theme } = parseThemedAssetId(linkedAsset);
     const { treatment } = parseTreatedAssetId(linkedAsset);
     const baseId = assetBaseId(linkedAsset);   // strips ?theme= AND ?treatment=
-    // A link can point at another design system's asset: the details open, and the grid stays as it is.
-    if (cat.scope && !cat.assetById.has(baseId)) {
-      const everySystem = await host.assets._queryEverySystem?.({ includeDeprecated: true }).catch(() => [] as AssetRef[]);
-      const found = everySystem?.find(a => assetBaseId(a.id) === baseId);
+    // A link can point at another design system's asset or a deprecated alias: the details open, and the grid stays as it is.
+    if (!cat.assetById.has(baseId)) {
+      const lookup = cat.scope && typeof host.assets._queryEverySystem === 'function'
+        ? host.assets._queryEverySystem({ includeDeprecated: true })
+        : host.assets.query({ includeDeprecated: true });
+      const found = (await lookup.catch(() => [] as AssetRef[])).find(a => assetBaseId(a.id) === baseId);
       if (found) cat.assetById.set(found.id, found);
     }
     const ref = cat.assetById.get(baseId)
