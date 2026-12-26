@@ -23,8 +23,8 @@ const bars = Array.from({ length: 60 }, (_, i) => {
   return `<i style="--b:${h.toFixed(2)}%;--d:-${(i * 0.057).toFixed(2)}s"></i>`;
 }).join('');
 const logo = (app: string) =>
-  `<a href="${app}" class="brand"><img class="swirl" width="40" height="40" alt="" src="/info/form-media/logo-primary.svg"><img class="logotype" alt="Lolly" width="73" src="/info/form-media/logo-horizontal.svg"></a>`;
-function hero(c: FormCopy, href: Canonical, app: string, p: ProductionCopy) {
+  `<a href="${app}" class="brand" aria-label="Lolly"><img class="swirl" width="40" height="40" alt="" src="/info/form-media/logo-primary.svg"><img class="logotype" alt="Lolly" width="73" src="/info/form-media/logo-horizontal.svg"></a>`;
+function hero(c: FormCopy, href: Canonical, app: string, p: ProductionCopy, picker: string) {
   return `
 <header class="wrap">${logo(app)}<nav aria-label="${c.info}"><a href="#work">Lolly Work</a>
 <details class="guides"><summary>${c.guides} ${icon('m6 9 6 6 6-6', 14)}</summary><div>
@@ -38,7 +38,7 @@ function hero(c: FormCopy, href: Canonical, app: string, p: ProductionCopy) {
 <a href="${href('operators')}">${c.manage}</a>
 <a href="${href('work-deployment')}">${c.deploy}</a>
 <a href="${href('trust')}">${c.trustPrivacy}</a>
-</div></details></nav></header>
+</div></details>${picker}</nav></header>
 <section class="paper split wrap form-hero">
 <div class="copy"><h1>${c.brandLine}<br><span>${c.mediaLine}</span></h1>
 <p class="saves">${p.saves}</p>
@@ -159,10 +159,10 @@ ${campaignSection(production, href)}</section>
 <p class="contact">${c.contact.replace(/\s+[-\u2013\u2014]$/, '')} <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p></div>
 <dialog class="lens" aria-label="${c.screens}"><div class="lensmenu"><button class="big-screen">${c.desktop}</button><button class="little-screen">${c.phone}</button><button class="close" aria-label="${c.close}">${icon('M5 5l14 14M19 5 5 19')}</button></div><div class="zoom"><img alt=""></div></dialog>`;
 
-export function formLanding(integrations: string, canonical: Canonical, locale: LangMeta, app: string, copy: FormCopy, production: ProductionCopy): string {
+export function formLanding(integrations: string, canonical: Canonical, locale: LangMeta, app: string, copy: FormCopy, production: ProductionCopy, picker = ''): string {
   const p = Object.fromEntries(Object.entries(production).map(([k,v])=>[k,encodeHtml(v)])) as ProductionCopy;
   const c = Object.fromEntries(Object.entries(copy).map(([k, v]) => [k, encodeHtml(v)])) as FormCopy;
-  return `<div class="form-page" lang="${locale.htmlLang}" dir="${locale.dir ?? 'ltr'}">${hero(c, canonical, app,p)}${productionSection(p, canonical,locale.htmlLang)}${gallery({...c,potential:p.potential}, app)}${studio(c)}${directory(integrations, canonical, c)}${close(c, canonical, app, p)}</div>`;
+  return `<div class="form-page" lang="${locale.htmlLang}" dir="${locale.dir ?? 'ltr'}">${hero(c, canonical, app, p, picker)}${productionSection(p, canonical,locale.htmlLang)}${gallery({...c,potential:p.potential}, app)}${studio(c)}${directory(integrations, canonical, c)}${close(c, canonical, app, p)}</div>`;
 }
 
 /** An article keeps its published heading and its print link in both readers.

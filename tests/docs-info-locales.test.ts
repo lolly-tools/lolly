@@ -10,6 +10,9 @@
  * behaviour in shells/web/src/lib/info-locales.test.ts.
  */
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -51,6 +54,8 @@ test('English fallback pages keep the language menu without claiming a translati
   const read = (path: string) => readFileSync(new URL(path, output), 'utf8');
   const sitemap = read('sitemap.xml');
   checkHomepageImages(read('index.html'), sitemap);
+  checkLandingPicker(read('index.html'), true);
+  checkLandingPicker(read('ja/index.html'), false);
   const chapter = 'https://lolly.tools/info/spec/document-model/conformance.html';
   assert.ok(sitemap.includes(`<loc>${chapter}</loc>`));
   assert.ok(!sitemap.includes('/info/ja/spec/'));
@@ -93,3 +98,39 @@ function checkHomepageImages(html: string, sitemap: string) {
     assert.ok(html.includes(`src="${new URL(src).pathname}"`));
   }
 }
+
+function checkLandingPicker(html: string, detectLanguage: boolean) {
+  const header = html.match(/<header class="wrap">[\s\S]*?<\/header>/)?.[0] ?? '';
+  assert.match(header, /class="site-fab site-fab--lang"/);
+  assert.equal(html.match(/class="site-fab site-fab--lang"/g)?.length, 1);
+  assert.ok(html.indexOf('class="lang-menu"') > html.indexOf('</main>'));
+  assert.ok(html.indexOf('class="lang-menu"') < html.indexOf('class="form-tools"'));
+  assert.equal(html.includes(' data-locales='), detectLanguage);
+}
+
+test('landing language respects overrides, storage denial, installed languages and anchors', () => {
+  const script = buildSync({
+    entryPoints: [fileURLToPath(new URL('../docs/landing-language.ts', import.meta.url))],
+    bundle: true, write: false, format: 'iife', platform: 'browser',
+  }).outputFiles[0]!.text;
+  const choose = (query: string, saved?: string, locales = 'en,fr,ja') => {
+    let target = '';
+    runInNewContext(script, {
+      URL,
+      document: { currentScript: { getAttribute: () => locales } },
+      navigator: { languages: ['fi', 'fr-CA', 'ja'] },
+      localStorage: { getItem: () => {
+        if (saved === undefined) throw new Error('storage disabled');
+        return saved;
+      } },
+      location: { href: 'https://example.org/info/' + query, replace: (href: string) => { target = href; } },
+    });
+    return target;
+  };
+  assert.equal(choose('?campaign=42#savings'), 'https://example.org/info/fr/?campaign=42#savings');
+  assert.equal(choose('', 'ja'), 'https://example.org/info/ja/');
+  assert.equal(choose('?lang=en', 'ja'), '');
+  assert.equal(choose('', 'en'), '');
+  assert.equal(choose('', undefined, 'en,ja'), 'https://example.org/info/ja/');
+  assert.equal(choose('', undefined, 'en'), '');
+});
