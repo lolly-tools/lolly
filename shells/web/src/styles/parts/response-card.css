@@ -23,7 +23,7 @@
   display: inline-block;
   width: calc(14px * var(--a11y-fs));
   height: calc(14px * var(--a11y-fs));
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid hsl(var(--foreground) / 0.2);
   flex: none;
 }
@@ -39,9 +39,9 @@
 .rc-fact-k { color: hsl(var(--muted-foreground)); }
 .rc-fact-v { margin: 0; overflow-wrap: anywhere; }
 .rc-fact-v.is-warn { color: hsl(var(--warning-foreground, var(--foreground))); }
-.rc-fact-v.is-error { color: hsl(var(--destructive)); }
+.rc-fact-v.is-error { color: hsl(var(--destructive-text)); }
 .rc-notices { margin: 0; padding-inline-start: 1.1rem; font-size: var(--fs-md); }
-.rc-notice.is-error { color: hsl(var(--destructive)); }
+.rc-notice.is-error { color: hsl(var(--destructive-text)); }
 .rc-choices, .rc-actions {
   display: flex;
   flex-wrap: wrap;
@@ -62,8 +62,8 @@
 .rc-choice-detail { font-size: var(--fs-sm); color: hsl(var(--muted-foreground)); overflow-wrap: anywhere; }
 .rc-action { min-height: 44px; }
 .rc-choice:focus-visible, .rc-action:focus-visible, .rc-summary:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.4);
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
 }
 .rc-details { font-size: var(--fs-md); }
 .rc-summary { cursor: pointer; color: hsl(var(--primary-text)); padding: 0.2rem 0; }
