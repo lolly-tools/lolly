@@ -250,7 +250,9 @@
       }
       return {
         cv: tile, area: area / (w * h),
-        bounds: { left: solidLeft / w, right: solidRight / w, top: solidTop / h, bottom: solidBottom / h },
+        // A translucent wash can have no pixels above the contour threshold.
+        bounds: solidRight ? { left: solidLeft / w, right: solidRight / w, top: solidTop / h, bottom: solidBottom / h }
+          : { left: left / w, right: right / w, top: top / h, bottom: bottom / h },
         x: (x0 + x1) / (2 * cv.width) - 0.5, y: 0.5 - (y0 + y1) / (2 * cv.height),
         w: tile.width / cv.width, h: tile.height / cv.height,
         rings: vector ? outlines(rgba, w, h) : []
@@ -605,8 +607,11 @@
         var ridge = 0.5 + 0.5 * Math.cos(tile.x * 12 + tile.y * 6 + i * 1.05);
         var cropped = tile.h < 0.14 && Math.abs(tile.y) + tile.h / 2 > 0.499;
         var rail = tile.h > 0.9 || tile.w > 0.9 || (tile.w > 0.55 && tile.h < 0.12);
-        var inset = i > 0 && !cropped && !rail;
-        return { ridge: cropped ? ridge * 0.16 : ridge, rail: rail, inset: inset,
+        // Isolated type, separators and outlined labels often occupy a
+        // separate SVG group. Keep sparse ink on its supporting panel.
+        var detail = landscape && i > 0 && !tile.rings.length && tile.area < tile.w * tile.h * 0.2;
+        var inset = i > 0 && !cropped && !rail && !detail;
+        return { ridge: cropped ? ridge * 0.16 : ridge, rail: rail, inset: inset, detail: detail,
           airborne: inset && (tile.area < 0.04 || (tile.area < 0.27 && ridge > 0.69)) };
       });
       if (!islands.some(function (item) { return item.airborne; })) {
@@ -627,7 +632,7 @@
         if (wall) stackGroup.add(wall);
         stackGroup.add(front);
         var L = { front: front, wall: wall, w: w, h: h, x: tile.x * planeW, y: tile.y * planeH,
-          area: tile.area, tier: 0, base: null, shadow: null };
+          area: tile.area, tier: 0, base: null, shadow: null, printed: false, overlaps: [] };
         // Overlapping artwork keeps its paint order. Independent islands
         // can rise to different heights, irrespective of SVG source order.
         var level = 0;
@@ -638,17 +643,22 @@
           // A slide's soft shadow can reach into a toolbar. Only let
           // solid overlap carry the toolbar up with the slide.
           var box = tile.bounds, prev = tiles[j].bounds;
-          var beside = islands[i].rail && other.airborne &&
-            (box.right <= prev.left || box.left >= prev.right || box.top >= prev.bottom || box.bottom <= prev.top);
-          if (!beside) level = Math.max(level, other.tier);
-          if (dx < other.w / 2 && dy < other.h / 2 && other.area >= L.area * 0.42) L.base = other;
+          var overlapX = Math.min(box.right, prev.right) - Math.max(box.left, prev.left);
+          var overlapY = Math.min(box.bottom, prev.bottom) - Math.max(box.top, prev.top);
+          if (!other.printed && dx < other.w / 2 && dy < other.h / 2 && other.area >= L.area * 0.42) L.base = other;
+          if (landscape && (overlapX <= 0 || overlapY <= 0)) continue;
+          level = Math.max(level, other.tier);
+          if (landscape && !other.printed && (islands[i].airborne || other.airborne)) L.overlaps.push(other);
         }
         var ridge = islands[i].ridge;
         L.airborne = islands[i].airborne;
         L.tier = i === 0 ? 0 : Math.max(level + 0.055,
           L.airborne ? 0.55 + 0.26 * ridge : 0.065 + 0.20 * ridge * (1 - tile.area));
         L.rail = islands[i].rail;
-        if (L.base && cfg.shadow > 0) L.shadow = castOnto(L, L.base);
+        if (islands[i].detail && L.base && level <= L.base.tier) {
+          L.printed = true;
+          L.tier = L.base.tier;
+        } else if (L.base && cfg.shadow > 0) L.shadow = castOnto(L, L.base);
         layerMeshes.push(L);
       });
       var maxTier = Math.max(1, ...layerMeshes.map(function (l) { return l.tier; }));
@@ -702,17 +712,43 @@
         var drift = L.airborne ? 0.11 : L.rail && L.area < 0.35 ? 0.15 : 0.03;
         var spread = landscape ? 1 + lift * drift : 1;
         var x = L.x * spread, y = L.y * spread;
-        L.front.position.set(x, y, z);
+        var base = L.base;
         L.front.material.opacity = opacity;
+        if (L.printed) {
+          // Use the exact rigid transform of the surface, including its
+          // pivot. Equal depth is safe because faces only read the buffer.
+          var anchor = base.front.position, tilt = base.front.rotation.x;
+          L.front.rotation.x = tilt;
+          L.front.position.set(anchor.x + L.x - base.x, anchor.y + (L.y - base.y) * Math.cos(tilt),
+            anchor.z + (L.y - base.y) * Math.sin(tilt));
+          continue;
+        }
         // Tilt the hovering cards toward the lens around their own centres.
         L.front.rotation.x = landscape && L.airborne ? d2r(24 * s) : 0;
-        var base = L.base;
+        // A rear card's bevel can pierce a dialog as both tip forward.
+        // Height on either face is linear in y, so the closest approach
+        // lies at one end of the shared interval. Keep pairs fixed across
+        // frames to avoid popping when the projected edges just touch.
+        var faceSlope = Math.tan(L.front.rotation.x), support = -Infinity;
+        for (var j = 0; j < L.overlaps.length; j++) {
+          var below = L.overlaps[j], pos = below.front.position;
+          var otherSlope = Math.tan(below.front.rotation.x);
+          var edge = otherSlope > faceSlope ? Math.min(y + L.h / 2, pos.y + below.h / 2)
+            : Math.max(y - L.h / 2, pos.y - below.h / 2);
+          support = Math.max(support, pos.z + (edge - pos.y) * otherSlope - (edge - y) * faceSlope);
+        }
+        z = Math.max(z, support + 0.04 * lift);
+        L.front.position.set(x, y, z);
         var above = base ? z - base.front.position.z : z + 0.24 * lift;
         var thickness = extrude * 0.5;
         if (landscape) {
           // Large panels grow from the ground, smaller cutouts drift clear.
           var reach = L.airborne ? 0.16 : 1;
           thickness = i ? Math.min(above * reach, s * extrude * (L.airborne ? 0.46 : L.rail ? 1 : 3.1)) : s * extrude * 0.42;
+          // Project the available vertical clearance onto the panel normal.
+          // A thin toolbar also needs a shallow bevel when it floats alone.
+          if (i) thickness = Math.min(thickness, Math.min(L.w, L.h) * 0.5,
+            (z - support) * Math.cos(L.front.rotation.x) * 0.97);
         } else if (i) {
           thickness = Math.min(thickness, gap * 0.94);
         }
