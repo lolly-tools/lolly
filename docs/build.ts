@@ -2930,7 +2930,7 @@ function buildLandingContent(md: string, lang: Lang) {
   // Every shipped language has Form copy, verified in docs-landing-fragment.
   if (hasFormCopy()) {
     return formLanding(readFileSync(resolve(__dirname, 'integrations.md'), 'utf8'),
-      slug => localeHref(lang, slug), LANG_META[lang], appHref(lang, ''), loadLandingJson<FormCopy>('form.json'), loadLandingJson<ProductionCopy>('production.json'));
+      slug => localeHref(lang, slug), LANG_META[lang], appHref(lang, ''), loadLandingJson<FormCopy>('form.json'), loadLandingJson<ProductionCopy>('production.json'), langButton());
   }
 
   const rawSections = md.split(/\n---\n/);
@@ -3946,7 +3946,7 @@ html[data-a11y-motion="reduce"] .lang-menu:not([hidden]){animation:none}
 .lang-menu-name{flex:1 1 auto;min-width:0}
 .lang-menu-item:hover{background:var(--ui-color-surface-muted)}
 .lang-menu-item:focus-visible{outline:2px solid var(--ui-color-focus-ring);outline-offset:-2px}
-.lang-menu-item[aria-pressed=true]{background:var(--ui-color-selection-surface);color:var(--ui-color-action-primary);font-weight:700}
+.lang-menu-item[aria-checked=true]{background:var(--ui-color-selection-surface);color:var(--ui-color-action-primary);font-weight:700}
 
 /* ── The phone menu (buildNav's <details class="site-menu">) ─────────────────
    A native disclosure, so it opens without JavaScript. Its sheet is the app's
@@ -5970,7 +5970,7 @@ const LANG_ICON_SVG = `<svg class="lang-switch-icon" viewBox="0 0 440.332 510.23
 // choice is shared with the app's lang menu via the same-origin 'langSort'
 // localStorage key. Clicking a language navigates to that locale's version
 // of the current page and saves the choice to localStorage.
-function langPickerHtml(lang: Lang, slug: string): string {
+function langPickerHtml(lang: Lang, slug: string, menuOnly = false): string {
   const flags = (code: Lang): string => {
     const flagCodes = LANG_META[code].flags ?? [];
     if (!flagCodes.length) return '';
@@ -5988,10 +5988,16 @@ function langPickerHtml(lang: Lang, slug: string): string {
   // speakers re-sort tie-breaks on it so an az→speakers round trip restores THIS
   // exact order (equal-speakers pairs would otherwise settle in az-relative order).
   const options = sortedLangs('speakers').map((l, i) =>
-    `<button type="button" class="lang-menu-item" data-lang="${l}" data-href="${esc(localeLink(l, slug))}" data-name="${esc(LANG_META[l].nativeName)}" data-speakers="${LANG_META[l].speakers}" data-idx="${i}" aria-pressed="${l === lang}">${flags(l)}<span class="lang-menu-name">${esc(LANG_META[l].nativeName)}</span></button>`,
+    `<button type="button" class="lang-menu-item" data-lang="${l}" data-href="${esc(localeLink(l, slug))}" data-name="${esc(LANG_META[l].nativeName)}" data-speakers="${LANG_META[l].speakers}" data-idx="${i}" role="menuitemradio" aria-checked="${l === lang}" lang="${LANG_META[l].htmlLang}" dir="${LANG_META[l].dir ?? 'ltr'}">${flags(l)}<span class="lang-menu-name">${esc(LANG_META[l].nativeName)}</span></button>`,
   ).join('');
   const sortTabs = `<div class="lang-sort-tabs" role="tablist" aria-label="${esc(t('Sort languages'))}"><button type="button" class="lang-sort-tab" role="tab" data-sort="speakers" aria-selected="true">№ ${esc(t('Speakers'))}</button><button type="button" class="lang-sort-tab" role="tab" data-sort="az" aria-selected="false">A–Z</button></div>`;
-  return `<div class="lang-fab-wrap"><button type="button" class="site-fab site-fab--lang" aria-label="${esc(t('Language'))}" aria-haspopup="menu" aria-expanded="false" title="${esc(t('Language'))}">${LANG_ICON_SVG}</button><div class="lang-menu" role="group" aria-label="${esc(t('Language'))}" hidden>${sortTabs}<div class="lang-menu-list" role="menu" aria-label="${esc(t('Language'))}">${options}</div></div></div>`;
+  const menu = `<div class="lang-menu" role="group" aria-label="${esc(t('Language'))}" hidden>${sortTabs}<div class="lang-menu-list" role="menu" aria-label="${esc(t('Language'))}">${options}</div></div>`;
+  // The reader adopts the landing header and wires its own language menu.
+  // Keep the static popover outside the article and its stacking context.
+  return menuOnly ? menu : `<div class="lang-fab-wrap">${langButton()}${menu}</div>`;
+}
+function langButton(): string {
+  return `<button type="button" class="site-fab site-fab--lang" aria-label="${esc(t('Language'))}" aria-haspopup="menu" aria-expanded="false" title="${esc(t('Language'))}">${LANG_ICON_SVG}</button>`;
 }
 const LANG_PICKER_SCRIPT = `<script>
 (function(){
@@ -6022,6 +6028,7 @@ const LANG_PICKER_SCRIPT = `<script>
   // inside the window either way and no taller than the room below.
   function positionMenu() {
     const rect = anchor.getBoundingClientRect();
+    if (rect.bottom <= 0) { close(false); return; }
     const vw = document.documentElement.clientWidth;
     const w = menu.offsetWidth;
     menu.style.top = (rect.bottom + 8) + 'px';
@@ -6042,6 +6049,7 @@ const LANG_PICKER_SCRIPT = `<script>
     document.removeEventListener('pointerdown', onOutside);
     document.removeEventListener('keydown', onKey);
     window.removeEventListener('resize', positionMenu);
+    window.removeEventListener('scroll', positionMenu);
     if (returnFocus && anchor) anchor.focus();
   }
   function open(from) {
@@ -6052,11 +6060,12 @@ const LANG_PICKER_SCRIPT = `<script>
     from.setAttribute('aria-expanded', 'true');
     isOpen = true;
     positionMenu();
-    const current = menu.querySelector('.lang-menu-item[aria-pressed="true"]') || menu.querySelector('.lang-menu-item');
+    const current = menu.querySelector('.lang-menu-item[aria-checked="true"]') || menu.querySelector('.lang-menu-item');
     if (current) current.focus();
     setTimeout(() => document.addEventListener('pointerdown', onOutside), 0);
     document.addEventListener('keydown', onKey);
     window.addEventListener('resize', positionMenu);
+    if (anchor.closest('.form-page')) window.addEventListener('scroll', positionMenu, { passive: true });
   }
   function onOutside(e) {
     if (!menu.contains(e.target) && !triggers.some(t => t.contains(e.target))) close(false);
@@ -6092,7 +6101,16 @@ const LANG_PICKER_SCRIPT = `<script>
     const btn = e.target.closest('.lang-menu-item');
     if (!btn) return;
     try { localStorage.setItem('lang', btn.dataset.lang); } catch(err) {}
-    location.href = btn.dataset.href;
+    const target = new URL(btn.dataset.href, location.href);
+    if (target.origin === location.origin && anchor.closest('.form-page')) {
+      target.search = location.search;
+      target.hash = location.hash;
+      target.searchParams.delete('lang');
+      // English has no locale prefix. Honour a manual switch even when
+      // the browser blocks storage on the next page.
+      if (btn.dataset.lang === 'en') target.searchParams.set('lang', 'en');
+    }
+    location.href = target.href;
   });
 })();
 </script>`;
@@ -6996,6 +7014,11 @@ const DOCS_LANDING_CSS = minifyCss('@layer base, primitives, chrome, views, over
 const FORM_CSS = minifyCss(['info-form', 'info-tenets'].map(name =>
   readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts', name + '.css'), 'utf8')).join('\n'));
 const FORM_CSS_FILE = `form.${fingerprint(FORM_CSS)}.css`;
+const LANGUAGE_INIT = buildSync({
+  entryPoints: [resolve(__dirname, 'landing-language.ts')], bundle: true, write: false,
+  format: 'iife', minify: true, platform: 'browser', target: 'es2019',
+}).outputFiles[0]!.text;
+const LANGUAGE_FILE = `docs.${fingerprint(LANGUAGE_INIT)}.js`;
 const FORM_CLIENT = buildSync({
   entryPoints: [resolve(repoRoot, 'shells/web/src/lib/form-landing.ts')], bundle: true, write: false,
   format: 'iife', globalName: 'LollyForm', minify: true, platform: 'browser', target: 'es2019',
@@ -7198,6 +7221,7 @@ ${alternates}${seal}
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/SUSE[wght].woff2">
+${isForm && lang === 'en' && BUILT_LANGS.length > 1 ? `<script src="/info/${LANGUAGE_FILE}" data-locales="${BUILT_LANGS.join(',')}"></script>` : ''}
 ${DOCS_INIT_TAG}
 ${DOCS_CSS_LINK}${isLanding || page.immersive ? `\n${DOCS_LANDING_CSS_LINK}` : ''}
 ${isForm || page.slug === 'tenets' ? `<link rel="stylesheet" href="/info/${FORM_CSS_FILE}">` : ''}
@@ -7210,7 +7234,7 @@ ${NOSCRIPT_NAV}
 <a class="skip-link" href="#docs-main">${esc(t('Skip to content'))}</a>
 ${isForm ? '' : buildNav(lang, page.slug, isLanding, sheet, strip)}
 ${body}
-${isForm ? `<div class="form-tools">${langPickerHtml(lang, page.slug)}${THEME_TOGGLE}${footerSitemap(lang)}</div>` : FOOTER(lang, page)}
+${isForm ? `${langPickerHtml(lang, page.slug, true)}<div class="form-tools">${THEME_TOGGLE}${footerSitemap(lang)}</div>` : FOOTER(lang, page)}
 ${DOCS_JS_TAG}
 </body>
 </html>`);
@@ -7341,6 +7365,7 @@ async function build() {
   cpSync(resolve(__dirname, 'form-media'), resolve(outDir, 'form-media'), { recursive: true });
   writeFileSync(resolve(outDir, FORM_JS_FILE), FORM_CLIENT);
   writeFileSync(resolve(outDir, FORM_CSS_FILE), FORM_CSS);
+  writeFileSync(resolve(outDir, LANGUAGE_FILE), LANGUAGE_INIT);
   writeFileSync(resolve(outDir, DOCS_LANDING_CSS_FILE), DOCS_LANDING_CSS, 'utf-8');
   writeFileSync(resolve(outDir, DOCS_JS_FILE), DOCS_JS, 'utf-8');
   writeFileSync(resolve(outDir, DOCS_INIT_FILE), DOCS_INIT_JS, 'utf-8');

@@ -22,6 +22,7 @@
 // (Handlebars) + loadTool/validate (Ajv) + c2pa onto first paint. See
 // scripts/check-bundle-budget.ts.
 import { updateRouteParams } from './lib/url-state.ts';
+import { browserLanguage } from './lib/browser-language.ts';
 import { LANGS, LANG_META, normalizeLang, flagEmoji, sortedLangs } from '../../../engine/src/lang.ts';
 import type { Lang, LangSort } from '../../../engine/src/lang.ts';
 // utils.ts is a dependency-free leaf (escape/safeHref/NAV_EVENTS only), so this
@@ -185,8 +186,9 @@ export function langOptions(): Array<{ code: Lang; nativeName: string; flags: re
 export async function initI18n(opts: { urlLang?: string | null; profileLang?: string | null } = {}): Promise<Lang> {
   const fromUrl      = normalizeLang(opts.urlLang);
   const fromProfile  = normalizeLang(opts.profileLang);
-  const fromStorage  = normalizeLang(localStorage.getItem('lang'));
-  const fromBrowser  = normalizeLang(navigator.language?.split('-')[0]);
+  let fromStorage = null;
+  try { fromStorage = normalizeLang(localStorage.getItem('lang')); } catch { /* Private browsing */ }
+  const fromBrowser = browserLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
   const lang = fromUrl ?? fromProfile ?? fromStorage ?? fromBrowser ?? 'en';
   await setActiveLang(lang, { persist: false });
   return lang;
@@ -230,7 +232,7 @@ export async function setActiveLang(lang: Lang, opts: { persist?: boolean } = {}
   // stale dir from the previous choice.
   document.documentElement.dir = LANG_META[lang].dir ?? 'ltr';
   if (opts.persist) {
-    localStorage.setItem('lang', lang);
+    try { localStorage.setItem('lang', lang); } catch { /* The profile and URL still work. */ }
     // persist ⇒ an explicit user choice - clear any session `lang` override
     // from the URL so it can't out-rank this choice on the next (re)load.
     stripUrlLangOverride();
