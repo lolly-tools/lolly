@@ -93,7 +93,7 @@ function crossing(steel: Batch, lights: Batch, dusk: boolean, random: () => numb
 
 // Chamfered corners, tapered crowns, glass fins and projecting slab edges
 // give the riverfront a different silhouette from each camera position.
-function tower(
+export function tower(
   glass: Batch,
   trim: Batch,
   x: number,
@@ -160,7 +160,7 @@ export function brisbane(
   rand: () => number
 ) {
   const dusk = settings.light === 'blue';
-  crossing(solid, lamps, dusk, rand);
+  if (settings.landscape === 'city') crossing(solid, lamps, dusk, rand);
   const scale = 0.49 + 0.51 * settings.relief;
   // High points of the skyline hold their place when the seed changes.
   const core = [
@@ -249,6 +249,21 @@ export function brisbane(
       solid.box(x - 0.63, 0.74, -d + 0.42 * sign, 0.031, 0.59, 0.38, 0x253843);
     }
     for (const z of [-d - 0.8, -d + 0.8]) solid.box(x - 1.68, -0.12, z, 0.066, 1, 0.07, 0x55402f);
+  }
+  if (settings.landscape === 'riverside') {
+    for (let i = 0; i < 8; i++) {
+      const x = i * 3.29 - 17,
+        d = quay(x);
+      tower(glass, solid, x, d - 2.4, 1.5, 7.4 + rand() * 7, i % 3, rand);
+    }
+    for (let i = 0; i < 20; i++) {
+      const d = i * 1.25 - 10,
+        x = 4.7 + 0.16 * d;
+      solid.box(x, 0.27, -d, 0.85, 0.42, 0.68, 0x947452);
+      solid.box(x - 0.8, 0.71, -d, 0.027, 0.57, 0.027, 0xaaa69b);
+      solid.stem(v(x - 0.8, 1.28, -d), v(x - 0.6, 1.28, -d - 1.25), 0.03, 0.03, 0xf2e8d3);
+      solid.box(x - 0.79, -0.2, -d, 0.084, 0.8, 0.084, 0x59453a);
+    }
   }
   // A twin-hulled commuter ferry, with a blue belt and glazed cabin.
   const fx = -2.63,

@@ -5,7 +5,7 @@ description: "Operate the Lolly 3D Studio tool (3d-studio) using its declared in
 
 # 3D Studio
 
-Tool ID: `3d-studio`. Tool version: `0.15.0`. Engine range: `>=1.359.0`.
+Tool ID: `3d-studio`. Tool version: `0.16.0`. Engine range: `>=1.359.0`.
 
 Build a landscape or stage SVG artwork, type and 3D models. Choose lighting and camera motion for a still or a looping clip.
 
