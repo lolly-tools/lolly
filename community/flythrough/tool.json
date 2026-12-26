@@ -1,7 +1,7 @@
 {
   "id": "flythrough",
   "name": "Flythrough",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "engineVersion": "^1.0.0",
   "status": "official",
   "singleInstance": true,
@@ -49,6 +49,17 @@
     },
     { "id": "duration", "urlKey": "sec", "label": "Seconds", "type": "number", "display": "slider", "default": 6, "min": 1, "max": 30, "step": 0.5, "help": "Length of the move. Match the export Duration for a clean loop." },
     { "id": "loop", "urlKey": "lp", "label": "Loop home", "type": "boolean", "default": true, "help": "On: eases out to End then reverses home (a continuous loop). Off: plays once, from Start to End." },
+    {
+      "id": "holdFrame", "urlKey": "hold", "label": "Hold frame", "type": "boolean", "default": false,
+      "showIf": { "move": ["custom", "landscape", "immersive", "glide", "orbit", "push-in"] },
+      "help": "Pick a frame for still exports. Drag to adjust the nearest pose. Video keeps the full flight."
+    },
+    {
+      "id": "framePosition", "urlKey": "at", "label": "Flight position (%)", "type": "number", "display": "slider",
+      "default": 50, "min": 0, "max": 100, "step": 1,
+      "showIf": { "holdFrame": true, "move": ["custom", "landscape", "immersive", "glide", "orbit", "push-in"] },
+      "help": "With Loop home on, 50% is the turn and 100% is home."
+    },
     { "id": "background", "urlKey": "bg", "label": "Background", "section": "Scene", "type": "color", "default": "#0e1726" },
     { "id": "iso", "urlKey": "iso", "label": "Isometric (no perspective)", "section": "Scene", "type": "boolean", "default": false, "help": "Switches to a parallel projection, with no perspective convergence. Combine it with the pose Tilt sliders for a true isometric; Perspective is ignored while this is on." },
     { "id": "reverse", "urlKey": "rev", "label": "Reverse poses", "section": "Scene", "type": "boolean", "default": false, "help": "Play the poses back to front - a one-click fix when you built the move backwards. The pose list stays as-is; only the play direction flips." },

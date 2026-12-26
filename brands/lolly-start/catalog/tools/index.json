@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-26T19:21:48.565Z",
+  "generatedAt": "2026-12-26T19:24:34.270Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -3752,7 +3752,7 @@
       "id": "flythrough",
       "name": "Flythrough",
       "description": "Fly a 3D camera through a screenshot. The picture lifts into layers at real depth; a timeline of poses animates the move. Export as video.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "status": "official",
       "category": "designer",
       "tags": [
