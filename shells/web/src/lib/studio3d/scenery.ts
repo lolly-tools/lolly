@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 import type { StudioSceneV1 } from '../../../../../packages/core/src/studio3d-v1.ts';
 import type { StudioCapture } from './capture.ts';
+import { sceneryRandom } from './scenery-batch.ts';
+import { seabed } from './scenery-sea.ts';
 import { buildLand } from './scenery-land.ts';
+import { views, isHighland, isBrisbane, isHarbour, isUnderwater } from './scenery-views.ts';
 import { atmosphere } from './scenery-sky.ts';
 
 type Settings = NonNullable<StudioSceneV1['scenery']>;
@@ -13,6 +16,7 @@ export class StudioScenery {
   private readonly scene = new THREE.Scene();
   private readonly air;
   private readonly height;
+  private readonly density?: { value: number };
   private readonly sun: THREE.DirectionalLight;
   readonly triangles: number;
   readonly key: string;
@@ -24,16 +28,18 @@ export class StudioScenery {
   constructor(s: Settings) {
     this.key = StudioScenery.keyFor(s);
     const natural = s.shading !== 'illustrated';
-    this.air = atmosphere(s.light, s.seed, s.landscape, natural);
+    this.air = atmosphere(s.light, s.seed, s.landscape, natural, s.relief);
+    const alpine = isHighland(s.landscape);
     const day = s.light === 'day',
       blue = s.light === 'blue';
     this.scene.add(this.air.sky);
-    if (s.landscape !== 'country' && s.landscape !== 'road') this.scene.add(this.air.water);
+    if (this.air.banks) this.scene.add(this.air.banks.clouds);
+    if (views[s.landscape][2]) this.scene.add(this.air.water);
     this.scene.add(
       new THREE.HemisphereLight(
-        blue ? 0x91a2ff : 0xe0f4ff,
-        blue ? 0x292653 : 0xb98a68,
-        blue ? 0.69 : day ? 1.85 : 1.26
+        blue ? 0x91a2ff : alpine ? 0x9bc4ff : 0xe0f4ff,
+        blue ? 0x292653 : alpine ? 0x42526d : 0xb98a68,
+        blue ? 0.69 : alpine ? (day ? 1.62 : 1.13) : day ? 1.85 : 1.26
       )
     );
     const light = new THREE.DirectionalLight(
@@ -42,29 +48,41 @@ export class StudioScenery {
     );
     this.sun = light;
     light.position.set(-24, day ? 59 : 23, -36);
-    if (natural || s.landscape === 'city') {
+    if (natural || isBrisbane(s.landscape)) {
       light.position.copy(this.air.sun).multiplyScalar(58);
       light.shadow.radius = 2.1;
       light.intensity =
-        s.landscape === 'city' && !blue ? (day ? 3.15 : 3.8) : blue ? 1.6 : day ? 3.95 : 6.3;
+        isBrisbane(s.landscape) && !blue ? (day ? 3.15 : 3.8) : blue ? 1.6 : day ? 3.95 : 6.3;
     }
     this.scene.add(light);
-    light.castShadow = true;
+    // Centre the shadow volume between the trees and the distant ridge.
+    // A camera centred at the origin left the peaks outside the map.
+    if (alpine) {
+      light.target.position.z = -34;
+      this.scene.add(light.target);
+      light.position.setLength(124).add(light.target.position);
+    }
+    const extent = alpine ? 76 : 32;
+    light.castShadow = s.landscape !== 'aerial';
     Object.assign(light.shadow.camera, {
-      left: -32,
-      right: 32,
-      top: 32,
-      bottom: -32,
+      left: -extent,
+      right: extent,
+      top: extent,
+      bottom: -extent,
       near: 0.5,
-      far: 155,
+      far: alpine ? 266 : 155,
     });
     light.shadow.camera.updateProjectionMatrix();
-    light.shadow.mapSize.set(1536, 1536);
-    light.shadow.bias = -0.00035;
-    light.shadow.normalBias = 0.037;
+    light.shadow.mapSize.setScalar(alpine ? 2048 : 1536);
+    light.shadow.bias = alpine ? -0.00014 : -0.00035;
+    light.shadow.normalBias = alpine ? 0.087 : 0.037;
     light.shadow.autoUpdate = false;
     light.shadow.needsUpdate = true;
-    this.height = buildLand(this.scene, s);
+    if (isUnderwater(s.landscape)) {
+      const water = seabed(this.scene, s, this.air.sky, this.air.phase, sceneryRandom(s.seed));
+      this.height = water.height;
+      this.density = water.density;
+    } else this.height = buildLand(this.scene, s, this.air.phase);
     this.triangles = this.scene.children.reduce(
       (n, obj) => n + (obj instanceof THREE.Mesh ? (obj.geometry.index?.count ?? 0) / 3 : 0),
       0
@@ -84,59 +102,61 @@ export class StudioScenery {
     const { water, horizon, reflection, mirror, phase } = this.air;
     const t = s.move === 'still' || !Number.isFinite(time) ? 0 : Math.PI * 2 * (time % 1);
     phase.value = t;
+    if (this.air.banks) this.air.banks.density.value = Math.min(1.32, 1.14 * s.haze);
+    this.air.spectrum?.update(t, s.haze);
+    if (this.density) this.density.value = 0.039 + 0.087 * s.haze;
     const travel = s.travel;
     const glide = s.move === 'glide' ? (1 - Math.cos(t)) * 0.5 * travel : 0;
     const sweep = s.move === 'sweep' ? Math.sin(t) * travel : 0;
     const kind = s.landscape;
-    const y = {
-      beach: 2.05,
-      ocean: 2.8,
-      city: 6.6,
-      noosa: 2.23,
-      river: 2.06,
-      everglades: 1.04,
-      country: 9.1,
-      road: 3.03,
-      jungle: 2.45,
-    }[kind];
-    const pitch = {
-      beach: 3,
-      ocean: 9,
-      city: 1.25,
-      noosa: 4,
-      river: 3,
-      everglades: 0,
-      country: 12,
-      road: 4,
-      jungle: 0,
-    }[kind];
-    const yaw = view.azimuth * rad - sweep * 0.11;
-    const tilt = THREE.MathUtils.clamp(view.elevation + pitch, -74, 83) * rad;
+    const [y, pitch, , distance = 5] = views[kind];
+    // Offset the two halves of a dolly into a narrow ellipse. Every term
+    // depends on clip time, including the rise and roll of the ocean camera.
+    const drift = s.move === 'glide' ? Math.sin(t) * travel : 0;
+    const bob = kind === 'swell' ? travel * Math.sin(t * 2) : 0;
+    const yaw = view.azimuth * rad - sweep * 0.11 - drift * 0.022;
+    const tilt =
+      THREE.MathUtils.clamp(
+        view.elevation + pitch + bob * 1.45,
+        -74,
+        kind === 'aerial' ? 89.9 : 83
+      ) * rad;
     const camera = new THREE.PerspectiveCamera(
       THREE.MathUtils.clamp(view.fov / view.zoom, 12, 100),
       width / height,
       0.08,
-      650
+      kind === 'aerial' ? 2600 : 650
     );
     const x =
-      view.target[0] + sweep * 2.6 + (kind === 'road' ? -0.85 : kind === 'jungle' ? -2.36 : 0);
-    const z = 10 - (kind === 'road' ? 3 : 5) * glide - view.target[2];
-    const eye = Math.max(0.58, this.height(x, -z) + 0.75, y + (view.target[1] - 1.6) + glide * 0.8);
+      view.target[0] +
+      (sweep * 2.6 + drift * 0.48) * (isUnderwater(kind) ? 0.48 : kind === 'aerial' ? 6 : 1) +
+      (kind === 'road' ? -0.85 : kind === 'jungle' ? -2.36 : 0);
+    const z = 10 - distance * glide - view.target[2];
+    const eye = Math.max(
+      0.58,
+      this.height(x, -z) + 0.75,
+      y + (view.target[1] - 1.6) + glide * (kind === 'stuart' ? 0.13 : 0.8) + bob * 0.31
+    );
     camera.position.set(x, eye, z);
     camera.lookAt(
       x + Math.sin(yaw) * Math.cos(tilt),
       eye - Math.sin(tilt),
       z - Math.cos(yaw) * Math.cos(tilt)
     );
+    if (kind === 'swell') camera.rotateZ(Math.sin(t) * travel * 0.035);
     camera.updateMatrixWorld();
     const fogColor = horizon.clone().lerp(new THREE.Color(0x729dc0), 0.58);
     this.scene.fog = new THREE.FogExp2(
       fogColor,
-      kind === 'city'
-        ? 0.0013 + s.haze * 0.012
-        : (kind === 'jungle' ? 0.014 : kind === 'everglades' ? 0.008 : 0.004) + s.haze * 0.021
+      kind === 'main-beach'
+        ? 0.0016 + s.haze * 0.012
+        : isHighland(kind)
+          ? 0.0011 + s.haze * 0.01
+          : isBrisbane(kind) || isHarbour(kind)
+            ? 0.0013 + s.haze * 0.012
+            : (kind === 'jungle' ? 0.014 : kind === 'everglades' ? 0.008 : 0.004) + s.haze * 0.021
     );
-    if (water.parent) {
+    if (water.parent && kind !== 'swell' && kind !== 'aerial') {
       // One bounded planar reflection per frame. Reproject the same world
       // points through a second camera so both shores stay attached.
       const flipped = camera.clone(),
@@ -196,6 +216,7 @@ export class StudioScenery {
   dispose() {
     this.air.reflection.dispose();
     this.sun.shadow.dispose();
+    this.air.spectrum?.dispose();
     this.scene.add(this.air.water);
     const materials = new Set<THREE.Material>();
     this.scene.traverse((node) => {

@@ -19,10 +19,11 @@ export interface WriterTools {
   show(view: 'preview' | 'checks'): void;
 }
 
-function reviewMarkup(text: string, analysis: WritingAnalysis): string {
+function reviewMarkup(text: string, analysis: WritingAnalysis, filter: WritingIssueKind | null): string {
   let end = 0;
   const parts: string[] = [];
   for (const issue of analysis.issues) {
+    if (filter && issue.kind !== filter) continue;
     if (issue.start < end) continue;
     parts.push(escapeHtml(text.slice(end, issue.start)));
     parts.push(`<mark class="write-mark write-mark--${issue.kind}" title="${labels[issue.kind]}">${escapeHtml(text.slice(issue.start, issue.end))}</mark>`);
@@ -32,19 +33,28 @@ function reviewMarkup(text: string, analysis: WritingAnalysis): string {
   return parts.join('');
 }
 
-function checksMarkup(text: string, analysis: WritingAnalysis): string {
+function checksMarkup(text: string, analysis: WritingAnalysis, filter: WritingIssueKind | null): string {
   const seconds = analysis.readingSeconds;
   const time = seconds < 60 ? `${seconds} sec` : `${Math.ceil(seconds / 60)} min`;
   const note = analysis.limited
     ? 'English estimates using approximate Flesch-Kincaid grade and 200 wpm. Showing up to 100 suggestions from the first 50,000 characters; your full document is kept.'
     : 'English estimates using approximate Flesch-Kincaid grade (20+ words) and 200 wpm. Keep what suits your voice.';
   const tip = helpTip(note);
+  const shown = analysis.issues
+    .map((issue, index) => ({ issue, index }))
+    .filter(({ issue }) => !filter || issue.kind === filter);
+  const chips = Object.entries(labels).map(([kind, label]) => {
+    const count = analysis.issues.filter(issue => issue.kind === kind).length;
+    if (!count && filter !== kind) return '';
+    return `<button type="button" class="write-legend-chip write-mark write-mark--${kind}" data-write-filter="${kind}" aria-pressed="${filter === kind}">${label}: ${count}</button>`;
+  }).filter(Boolean).join('');
+  const allChip = filter ? `<button type="button" class="write-legend-chip write-legend-chip--all" data-write-filter="" aria-pressed="false">All (${analysis.issues.length})</button>` : '';
   return `<div class="help-tip-host"><dl class="write-stats"><div><dt>Reading grade ${tip.button}</dt><dd>${analysis.grade === null ? 'Not available' : analysis.grade}</dd></div><div><dt>Reading time</dt><dd>${time}</dd></div><div><dt>Words</dt><dd>${analysis.words}</dd></div><div><dt>Sentences</dt><dd>${analysis.sentences}</dd></div></dl>${tip.pop}</div>
     <p class="text-muted">${analysis.paragraphs} ${analysis.paragraphs === 1 ? 'paragraph' : 'paragraphs'}</p>
-    <div class="write-legend">${Object.entries(labels).map(([kind, label]) => `<span class="write-mark write-mark--${kind}">${label}: ${analysis.issues.filter(issue => issue.kind === kind).length}</span>`).join('')}</div>
-    ${text.trim() ? `<details class="write-review"><summary>Highlighted text</summary><div>${reviewMarkup(text, analysis)}</div></details>` : ''}
-    <h3>${analysis.issues.length ? 'Suggestions' : text.trim() ? 'No suggestions from these checks' : 'Start writing to see suggestions'}</h3>
-    <ol class="write-issues">${analysis.issues.map((issue, index) => `<li class="write-issue write-issue--${issue.kind}"><strong>${labels[issue.kind]}</strong><blockquote>${escapeHtml(text.slice(issue.start, Math.min(issue.end, issue.start + 220)))}${issue.end - issue.start > 220 ? '…' : ''}</blockquote><p>${escapeHtml(issue.advice)}</p><div class="text-row"><button type="button" class="btn btn--ghost" data-write-select="${index}" aria-label="Find suggestion ${index + 1} in text">Find in text</button>${issue.replacement === undefined ? '' : `<button type="button" class="btn btn--ghost" data-write-use="${index}">Use “${escapeHtml(issue.replacement)}”</button>`}</div></li>`).join('')}</ol>`;
+    ${chips ? `<div class="write-legend" role="group" aria-label="Filter suggestions by type">${allChip}${chips}</div>` : ''}
+    ${text.trim() ? `<details class="write-review"><summary>Highlighted text</summary><div>${reviewMarkup(text, analysis, filter)}</div></details>` : ''}
+    <h3>${shown.length ? (filter ? `${labels[filter]} (${shown.length})` : 'Suggestions') : text.trim() ? 'No suggestions from these checks' : 'Start writing to see suggestions'}</h3>
+    <ol class="write-issues">${shown.map(({ issue, index }) => `<li class="write-issue write-issue--${issue.kind}"><strong>${labels[issue.kind]}</strong><blockquote>${escapeHtml(text.slice(issue.start, Math.min(issue.end, issue.start + 220)))}${issue.end - issue.start > 220 ? '…' : ''}</blockquote><p>${escapeHtml(issue.advice)}</p><div class="text-row"><button type="button" class="btn btn--ghost" data-write-select="${index}" aria-label="Find suggestion ${index + 1} in text">Find in text</button>${issue.replacement === undefined ? '' : `<button type="button" class="btn btn--ghost" data-write-use="${index}">Use “${escapeHtml(issue.replacement)}”</button>`}</div></li>`).join('')}</ol>`;
 }
 
 export function mountWriterTools(ctx: TextContext): WriterTools {
@@ -68,10 +78,17 @@ export function mountWriterTools(ctx: TextContext): WriterTools {
   let view = 'preview', revision = -1, format = '',
     timer: ReturnType<typeof setTimeout> | undefined;
   let snapshot = '', snapshotRevision = -1, issues: WritingIssue[] = [];
+  let activeFilter: WritingIssueKind | null = null;
+  let lastAnalysis: WritingAnalysis | null = null;
   let renderedPreview = '', renderedChecks = '';
   const updateButtons = (): void => {
     root.classList.toggle('has-writing-pane', !pane.hidden);
     for (const button of toggles) button.setAttribute('aria-expanded', String(!pane.hidden && button.dataset.writerView === view));
+  };
+  const renderChecksDom = (text: string, analysis: WritingAnalysis): void => {
+    const scroll = checks.parentElement!.scrollTop;
+    checks.innerHTML = checksMarkup(text, analysis, activeFilter);
+    checks.parentElement!.scrollTop = scroll;
   };
   const render = (): void => {
     clearTimeout(timer);
@@ -88,10 +105,9 @@ export function mountWriterTools(ctx: TextContext): WriterTools {
       snapshot = text;
       snapshotRevision = editor.document.revision;
       const analysis = analyseWriting(text, markdown);
+      lastAnalysis = analysis;
       issues = analysis.issues;
-      const scroll = checks.parentElement!.scrollTop;
-      checks.innerHTML = checksMarkup(text, analysis);
-      checks.parentElement!.scrollTop = scroll;
+      renderChecksDom(text, analysis);
     }
   };
   const selectTab = wireTabs(pane.querySelector('[role="tablist"]')!, {
@@ -123,6 +139,12 @@ export function mountWriterTools(ctx: TextContext): WriterTools {
       else show(next);
     }
     if (target.hasAttribute('data-write-hide')) hide();
+    if (target.hasAttribute('data-write-filter')) {
+      const val = target.dataset.writeFilter as WritingIssueKind | '';
+      activeFilter = !val || activeFilter === val ? null : val;
+      if (lastAnalysis) renderChecksDom(snapshot, lastAnalysis);
+      return;
+    }
     const index = target.dataset.writeSelect ?? target.dataset.writeUse;
     if (index === undefined) return;
     const issue = issues[Number(index)];

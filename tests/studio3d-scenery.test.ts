@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { STUDIO_LANDSCAPES } from '@lolly-tools/core';
 import { matchesShowIf } from '../engine/src/inputs.ts';
 import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
@@ -160,8 +161,19 @@ test('a fresh landscape uses no assets and restored file URLs stay out of the re
   runtime.destroy();
 });
 
-test('Queensland views start in daylight and share a stable landscape id through URLs', async () => {
-  for (const landscape of ['city', 'noosa', 'river', 'everglades']) {
+test('every landscape tile maps to a stable daylight recipe through URL mode', async () => {
+  const picker = tool.manifest.inputs.find((field) => field.id === 'landscape')!;
+  const tiles = picker.options!;
+  assert.deepEqual(tiles.map(({ value }) => value).sort(), [...STUDIO_LANDSCAPES].sort());
+  assert.equal(new Set(STUDIO_LANDSCAPES).size, STUDIO_LANDSCAPES.length);
+  assert.ok(tiles.every((tile) => tile.group && tile.glyph));
+  for (const [region, views] of Object.entries({
+    Noosa: ['noosa', 'river', 'everglades', 'main-beach', 'sunshine'],
+    Brisbane: ['city', 'southbank', 'riverside', 'paddington', 'red-hill'],
+  })) {
+    for (const id of views) assert.equal(tiles.find((tile) => tile.value === id)?.group, region);
+  }
+  for (const landscape of STUDIO_LANDSCAPES) {
     const runtime = await createRuntime(tool, baseHost(), { source: 'scenery', landscape });
     const { values } = parseUrlState(serializeUrlState(runtime.getModel()), tool.manifest);
     const view = buildStudioScene({ version: 1, values });

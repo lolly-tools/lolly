@@ -254,7 +254,9 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
     await page.mouse.move(2, 450);
     assert.ok(Number(await quiet.evaluate(el => getComputedStyle(el).opacity)) < 1, 'quiet at rest');
     await quiet.locator('xpath=ancestor::article[1]').hover();
-    await page.waitForFunction((sel) => { const el = document.querySelector(sel); return !!el && getComputedStyle(el).opacity === '1'; }, quietSel, { timeout: 2_000 });
+    // The wait is long because the density switch repaints every card. On a CI runner's
+    // software graphics that held the page's frames for up to 3.6 s after the hover.
+    await page.waitForFunction((sel) => { const el = document.querySelector(sel); return !!el && getComputedStyle(el).opacity === '1'; }, quietSel, { timeout: 20_000 });
     assert.equal(await page.locator('.tool-masonry .gtile-new:visible').count(), 0, 'Card draws no Grid pill');
 
     // Right to left: the dot moves to the thumbnail's inline start, the right side.

@@ -45,11 +45,16 @@ export function wantsUploadThumb(ref: AssetRef): boolean {
   return pixels > SMALL_PIXELS || Number(ref.meta?.bytes ?? 0) > SMALL_BYTES;
 }
 
+/** HEIC photos and 3D models whose stored thumbnail failed before (e.g. missing decoder or WebGL) retry once per session. */
+export function shouldRetryNullThumb(ref: Pick<AssetRef, 'source' | 'type' | 'format' | 'meta'>): boolean {
+  return ref.source === 'user' && (ref.type === 'model' || isHeicRef(ref));
+}
+
 /** id -> the stored picture, for this page. `null` marks one that cannot be made. */
 interface Held { version: string; blob: Blob | null; url?: string }
 const held = new Map<string, Held>();
-/** Pre-fix rows stored `blob: null` for HEIC before libheif fallback existed; retry once per session. */
-const retriedNullHeic = new Set<string>();
+/** Retried `blob: null` keys for this page so a genuinely unreadable file never loops. */
+const retriedNullThumb = new Set<string>();
 const inflight = new Map<string, Promise<string | null>>();
 let loaded: Promise<void> | null = null;
 
@@ -69,7 +74,7 @@ function urlOf(row: Held): string {
 function attach(ref: AssetRef): boolean {
   const row = held.get(ref.id);
   if (row?.version !== versionOf(ref)) return false;
-  if (!row.blob && isHeicRef(ref) && !retriedNullHeic.has(cacheKeyOf(ref))) return false;
+  if (!row.blob && shouldRetryNullThumb(ref) && !retriedNullThumb.has(cacheKeyOf(ref))) return false;
   if (row.blob) {
     ref.meta ??= {};
     // A model's tile reads its still from posterUrl, as a catalog model's does.
@@ -91,7 +96,7 @@ export async function storeUploadThumb(ref: AssetRef, blob: Blob, made?: { pictu
     const old = held.get(ref.id)?.url;
     if (old) URL.revokeObjectURL(old);
     held.set(ref.id, { version, blob: picture });
-    if (isHeicRef(ref) && !picture) retriedNullHeic.add(cacheKeyOf(ref));
+    if (shouldRetryNullThumb(ref) && !picture) retriedNullThumb.add(cacheKeyOf(ref));
     attach(ref);
   } catch { /* the tile draws the original */ }
 }
@@ -101,7 +106,10 @@ export async function storeUploadThumb(ref: AssetRef, blob: Blob, made?: { pictu
  * fails native `<img>` decoding, e.g. a HEIC photo rendered before idle decoding finished).
  */
 export async function ensureUploadThumb(ref: AssetRef): Promise<string | null> {
-  if (!wantsUploadThumb(ref)) return typeof ref.meta?.thumbUrl === 'string' ? ref.meta.thumbUrl : null;
+  if (!wantsUploadThumb(ref)) {
+    const field = ref.type === 'model' ? ref.meta?.posterUrl : ref.meta?.thumbUrl;
+    return typeof field === 'string' ? field : null;
+  }
   const key = cacheKeyOf(ref);
   if (inflight.has(key)) return inflight.get(key)!;
   const task = (async (): Promise<string | null> => {
@@ -112,7 +120,7 @@ export async function ensureUploadThumb(ref: AssetRef): Promise<string | null> {
       if (!attach(ref)) {
         const row = restoreAssetRecord(await db.get('user-assets', ref.id) as { blob?: Blob } | undefined);
         if (!row?.blob) return null;
-        if (isHeicRef(ref)) retriedNullHeic.add(key);
+        if (shouldRetryNullThumb(ref)) retriedNullThumb.add(key);
         await storeUploadThumb(ref, row.blob);
       }
       const next = held.get(ref.id);
