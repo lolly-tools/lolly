@@ -42,7 +42,7 @@
     width: 100%;
     aspect-ratio: 16 / 9;
     background: var(--ui-color-surface-muted) center / cover no-repeat;
-    box-shadow: inset 0 0 0 1px hsl(var(--border) / .4);
+    box-shadow: var(--ui-edge-default);
     border-radius: var(--radius-lg);
   }
   .release-caption {

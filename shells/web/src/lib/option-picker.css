@@ -274,7 +274,7 @@ html[data-a11y-motion="reduce"] .option-picker-tile { transition: none; }
     font-weight: var(--ui-type-weight-label);
   }
   .is-landscape .option-picker-tile.is-on .landscape-still {
-    box-shadow: 0 0 0 2px hsl(var(--primary));
+    outline: 2px solid var(--ui-color-text-accent);
   }
   @media (max-width: 540px) {
     .is-landscape .option-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
