@@ -37,6 +37,7 @@
  * Send to Print Sheet carries them (plans/319 A6). Before, every cell's canvas drew
  * in the app's own colours whatever its session was saved in.
  */
+import { protectDocumentUnload } from '../lib/document-unload.ts';
 import { rowPicture } from '../lib/session-picture.ts';
 import { previewImg, type PictureSource } from '../components/preview-image.ts';
 import type { SessionPreviewRef } from '../bridge/preview-store.ts';
@@ -489,15 +490,9 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
         : t('Save all');
     }
     presenceCtl?.setDirtySlots(dirtySlots);
+    viewEl.dispatchEvent(new Event('lolly-session-status'));
   };
-  const onBeforeUnload = (e: BeforeUnloadEvent): void => {
-    if (members.some(m => m.dirty)) {
-      e.preventDefault();
-      e.returnValue = '';
-    }
-  };
-  window.addEventListener('beforeunload', onBeforeUnload);
-  cleanups.push(() => window.removeEventListener('beforeunload', onBeforeUnload));
+  cleanups.push(protectDocumentUnload(window, viewEl, () => members.some(m => m.dirty)));
 
   // ── Lazy runtimes + viewport-gated paint ────────────────────────────────────
   // Runtimes are NOT created up front. createRuntime runs the tool's onInit and

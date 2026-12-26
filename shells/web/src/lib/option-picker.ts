@@ -35,6 +35,7 @@ import { t } from '../i18n.ts';
 import { hasIcon, icon } from './icons.ts';
 import { isPhoneLayout, onLayoutChange } from './layout-posture.ts';
 import { escapeHtml } from './util/escape.ts';
+import { landscapeMark } from './landscape-gallery.ts';
 import './option-picker.css';
 
 /** The schema's bound on `options[].glyph` (schemas/tool.schema.json), tested again
@@ -70,6 +71,7 @@ export interface PickerSpec {
   label: string;
   value: string;
   options: PickerOption[];
+  scenery?: boolean;
 }
 
 /**
@@ -100,6 +102,10 @@ function markHtml(opt: PickerOption): string {
   return opt.icon && hasIcon(opt.icon) ? icon(opt.icon) : '';
 }
 
+function picture(spec: PickerSpec, option: PickerOption): string {
+  return (spec.scenery && landscapeMark(option.value)) || markHtml(option);
+}
+
 const pictured = (spec: PickerSpec): boolean => spec.options.some((o) => markHtml(o) !== '');
 const listboxId = (id: string): string => `opick-${id}`;
 
@@ -127,11 +133,12 @@ export function pickerSpec(input: PickerInput, choices: readonly PickerChoice[])
  * focus restore finds the button after a rebuild. Its name is the row caption plus the
  * current choice (`irow-label-<id>` is the caption id a composite row gets).
  */
-export function optionPickerHtml(input: PickerInput, choices: readonly PickerChoice[]): string {
+export function optionPickerHtml(input: PickerInput, choices: readonly PickerChoice[], toolId?: string): string {
   const spec = pickerSpec(input, choices);
+  if (toolId === '3d-studio' && spec.id === 'landscape') spec.scenery = true;
   const id = escapeHtml(spec.id);
   const cur = spec.options.find((o) => o.value === spec.value);
-  const mark = pictured(spec) ? `<span class="option-picker-glyph" aria-hidden="true">${cur ? markHtml(cur) : ''}</span>` : '';
+  const mark = spec.scenery || pictured(spec) ? `<span class="option-picker-glyph" aria-hidden="true">${cur ? picture(spec, cur) : ''}</span>` : '';
   const na = cur?.na ? `<span class="option-picker-na"> (${escapeHtml(t('not applicable'))})</span>` : '';
   return `<button type="button" class="field-select option-picker-trigger${cur?.na ? ' is-na' : ''}" data-option-picker`
     + ` data-badge-select="${id}" data-input-id="${id}" value="${escapeHtml(spec.value)}" aria-haspopup="listbox" aria-expanded="false"`
@@ -154,7 +161,7 @@ export function groupOptions(options: readonly PickerOption[]): Array<{ heading:
 /** The panel's content. `sheet` adds the phone's dimmed area and its header row. */
 export function pickerPanelHtml(spec: PickerSpec, sheet: boolean): string {
   const list = listboxId(escapeHtml(spec.id));
-  const marks = pictured(spec);
+  const marks = spec.scenery || pictured(spec);
   const hasCurrent = spec.options.some((o) => o.value === spec.value);
   let n = 0;
   const tile = (o: PickerOption): string => {
@@ -163,7 +170,7 @@ export function pickerPanelHtml(spec: PickerSpec, sheet: boolean): string {
     const html = `<div class="option-picker-tile${on ? ' is-on' : ''}${o.na ? ' is-na' : ''}" role="option" id="${list}-${n}"`
       + ` tabindex="${stop ? '0' : '-1'}" aria-selected="${on ? 'true' : 'false'}" data-value="${escapeHtml(o.value)}"`
       + `${o.na ? ` title="${escapeHtml(t('Not applicable in this mode'))}"` : ''}>`
-      + `${marks ? `<span class="option-picker-tile-glyph" aria-hidden="true">${markHtml(o)}</span>` : ''}`
+      + `${marks ? `<span class="option-picker-tile-glyph" aria-hidden="true">${picture(spec, o)}</span>` : ''}`
       + `<span class="option-picker-tile-label">${escapeHtml(o.label)}</span>`
       + `${o.na ? `<span class="visually-hidden"> (${escapeHtml(t('not applicable'))})</span>` : ''}</div>`;
     n += 1;
@@ -407,6 +414,7 @@ export function wireOptionPicker(el: HTMLElement, commit: (value: string) => voi
 
     const render = (host: HTMLDivElement, pop: BodyPopoverHandle): HTMLElement | null => {
       panel = host;
+      host.classList.toggle('is-landscape', !!spec.scenery);
       host.innerHTML = pickerPanelHtml(spec, sheet);
       // A sheet takes its columns from the phone's width; the floating panel from the set.
       if (!sheet) host.dataset.cols = String(pickerColumns(groupOptions(spec.options)));

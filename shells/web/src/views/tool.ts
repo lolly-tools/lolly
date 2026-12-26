@@ -1,4 +1,5 @@
 import { navigateTo } from '../nav.ts';
+import { protectDocumentUnload } from '../lib/document-unload.ts';
 import { registerUpdateDocument, type UpdateDocument } from '../lib/update-work-state.ts';
 import { registerAssetPlacer } from '../lib/asset-placer.ts';
 import { showUnsavedDialog } from './tool-leave-dialog.ts';
@@ -591,6 +592,8 @@ async function mountToolInto(
     () => { document.body.inert = true; void updateDocument.discard().then(() => resolve(true), () => { updateSaveFailed = true; resolve(false); }); },
     undefined, () => resolve(false)));
   const stopUpdate = registerUpdateDocument(updateDocument);
+  const stopUnload = protectDocumentUnload(window, viewEl,
+    () => tview.hasInputs && !tview.leavingWithoutSaving && updateDocument.unsaved());
   // An asset chosen on the shelf fills a picture slot here: the one the person last
   // used, else the first that takes this kind of asset. Lolly Design registers its own
   // placer after this one, and places on the canvas.
@@ -631,6 +634,7 @@ async function mountToolInto(
     if (tview.designChrome && tview.canvasEl) tview.canvasEl.style.visibility = 'hidden';
     stopReady();
     stopScope();
+    stopUnload();
     stopUpdate();
     unregisterPlacer();
     viewEl.removeEventListener('focusin', noteAssetInput);

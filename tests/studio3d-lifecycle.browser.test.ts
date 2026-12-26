@@ -908,6 +908,67 @@ describe('3D Studio lifecycle', { skip: studioSkip }, () => {
     });
   });
 
+  it('returns a large still frame to preview size once the encoder lets go', async () => {
+    await withPage(async (page) => {
+      const l = api(page);
+      await l.mount({ source: 'primitive', primitive: 'sphere', videoSamples: 8 }, { interactive: true });
+      const width = () => page.locator('#content canvas').first().evaluate(canvas => (canvas as HTMLCanvasElement).width);
+      const preview = await width();
+      assert.ok(preview > 0 && preview <= 800);
+      assert.ok(await l.begin());
+      const size = { width: 1440, height: 810 };
+      assert.deepEqual(await l.frame(0, 1, size), size);
+      assert.equal(await width(), size.width);
+      await l.end();
+      await page.evaluate(() => window.lifecycle!.settle());
+      assert.equal(await width(), preview);
+    });
+  });
+
+  it('renews the active capture and reports an abandoned export', async () => {
+    await withPage(async (page) => {
+      const l = api(page);
+      await l.mount({ source: 'primitive', primitive: 'sphere' });
+      // Use a controlled clock for the watchdog. Rendering speed varies by GPU.
+      await page.clock.install();
+      await page.clock.pauseAt(new Date(Date.now() + 1000));
+      assert.ok(await l.begin());
+      await page.clock.fastForward(20_000);
+      await l.frame(0, 1);
+      await page.clock.fastForward(20_000);
+      assert.equal(await l.captureError(), null);
+      await page.clock.fastForward(11_000);
+      assert.match(await l.captureError() ?? '', /stopped responding/);
+      await l.end();
+    });
+  });
+
+  it('lets a smaller export retry after the GPU reduced the buffer', async () => {
+    await withPage(async (page) => {
+      const l = api(page);
+      await l.mount({ source: 'primitive', primitive: 'sphere' });
+      const result = await page.evaluate(() => {
+        const canvas = document.querySelector<HTMLCanvasElement>('#content canvas')!;
+        const gl = canvas.getContext('webgl2')!;
+        Object.defineProperty(gl, 'drawingBufferWidth', { configurable: true, value: 1 });
+        try {
+          window.studioTest!.resample({ width: 384, height: 216 });
+          return '';
+        } catch (error) {
+          return String(error);
+        } finally {
+          Reflect.deleteProperty(gl, 'drawingBufferWidth');
+        }
+      });
+      assert.match(result, /full frame/);
+      assert.match(await l.captureError() ?? '', /full frame/);
+      await page.evaluate(() => window.studioTest!.prepare());
+      assert.equal(await l.captureError(), null);
+      const smaller = await page.evaluate(() => window.studioTest!.resample({ width: 128, height: 72 }));
+      assert.equal(smaller.width, 128);
+    });
+  });
+
   it('clears a capture flag its export never lowered, and runs what was waiting', async () => {
     await withPage(async (page) => {
       const l = api(page);

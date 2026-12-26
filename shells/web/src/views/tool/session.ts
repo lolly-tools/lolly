@@ -234,11 +234,15 @@ export const currentDesignOutcome = (tview: ToolViewCtx) =>
 // animation is restarted by removing+re-adding the class (a no-op re-add wouldn't
 // replay it), so it fires again after each subsequent save→edit cycle.
 export function markSessionDirty(tview: ToolViewCtx): void {
+  const afterExport = tview.exportedSinceEdit;
   tview.exportedSinceEdit = false; // a fresh edit re-arms the leave guard
   // The entry remembers the edit, so a reload, Back or Forward that brings the edit
   // back still counts as unsaved (plan 277 P1). Set on every edit; a save clears the mark.
   rememberEntryEdits(tview, true);
-  if (tview.userHasMadeChanges) return; // already dirty - keep the resting amber
+  if (tview.userHasMadeChanges) {
+    if (afterExport) tview.canvasEl?.dispatchEvent(new Event('lolly-session-status'));
+    return;
+  }
   tview.userHasMadeChanges = true;
   tview.canvasEl?.dispatchEvent(new Event('lolly-session-status'));
   if (tview.renderSaveBtn) {
