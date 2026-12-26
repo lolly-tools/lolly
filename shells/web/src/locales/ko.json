@@ -11867,5 +11867,16 @@
   "your additional options": "내 추가 옵션",
   "Only in this tab": "이 탭에서만",
   "Use {name} in this tab": "이 탭에서 {name} 사용",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "이 디자인 시스템은 Lolly Work 인스턴스에서 제공되므로 모든 탭에서만 사용할 수 있습니다."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "이 디자인 시스템은 Lolly Work 인스턴스에서 제공되므로 모든 탭에서만 사용할 수 있습니다.",
+  "Finding your location…": "현재 위치를 찾는 중…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "약 100m 이내의 현재 위치입니다. 설정에 보관되므로 링크와 저장된 사본에도 포함됩니다.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "이 사이트의 위치 정보가 꺼져 있습니다. 브라우저 또는 기기 설정에서 허용한 후 다시 시도하세요.",
+  "Your location could not be found. Try again, or type a place.": "현재 위치를 찾을 수 없습니다. 다시 시도하거나 장소를 입력하세요.",
+  "Show settings": "설정 표시",
+  "Larger view": "크게 보기",
+  "My location": "내 위치",
+  "Pan left": "왼쪽으로 이동",
+  "Pan right": "오른쪽으로 이동",
+  "Pan up": "위로 이동",
+  "Pan down": "아래로 이동"
 }

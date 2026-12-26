@@ -7,6 +7,8 @@ import { mountAssetViewerDetails } from '../../components/asset-viewer-details.t
 import { mountAssetInspectorDock } from '../../components/asset-inspector-dock.ts';
 import { openAssetInText } from '../../lib/text-handoff.ts';
 import { mountModelPreview } from '../../lib/model-preview.ts';
+import { isRadianceAsset } from '../../lib/model-upload.ts';
+import { mountRadiancePreview } from '../../lib/radiance-preview.ts';
 import { mountSpecialPreview } from './special-preview.ts';
 import { workspaceTemplateOf } from '../../lib/workspace-templates.ts';
 import { paintSyntaxPreview, syntaxLanguageForFile } from '../../lib/syntax-preview.ts';
@@ -68,6 +70,7 @@ import { audioCardArt, wireAudioViz } from './details-shared.ts';
 import { bindOp, type DetailsCtx } from './details-context.ts';
 import { startAssetCardDrag } from '../../lib/card-drag-motion.ts';
 import { mountAssetPreviewStatus } from '../../lib/asset-preview-status.ts';
+import { createHeicPreviewResolver, isHeicRef } from '../../lib/heic-preview.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { mountAssetFileList } from '../../components/asset-file-list.ts';
 
@@ -509,6 +512,7 @@ export function buildSheet(dt: DetailsCtx): void {
         ${treatable ? `<div class="cat-dl-section">${cat.thumbs.treatmentSwatchRow(dt.dTreatment)}</div>` : ''}
       </div>`; dt.content = content;
   let destroyModelPreview: (() => void) | undefined;
+  let destroyRadiancePreview: (() => void) | undefined;
   let destroySpecialPreview: (() => void) | undefined;
   // Exits inline trim mode, or null when no card is up. Assigned by enterInlineTrim
   // below; declared here so the modal's onClose can answer an open card (its teardown
@@ -532,6 +536,7 @@ export function buildSheet(dt: DetailsCtx): void {
       disposeInspector?.();
       dt.zoomDispose?.();
       destroyModelPreview?.();
+      destroyRadiancePreview?.();
       destroySpecialPreview?.();
       dt.formatViewer?.destroy();
       dt.previewStatusDispose?.();
@@ -572,6 +577,10 @@ export function buildSheet(dt: DetailsCtx): void {
     const preview = dlg.querySelector<HTMLElement>('.cat-preview-content');
     if (preview) destroyModelPreview = mountModelPreview(preview, ref);
   }
+  if (isRadianceAsset(ref)) {
+    const slot = dlg.querySelector<HTMLElement>('[data-radiance-preview]');
+    if (slot) destroyRadiancePreview = mountRadiancePreview(slot, ref);
+  }
   if (specialPreview) {
     const preview = dlg.querySelector<HTMLElement>('.cat-preview-content');
     if (preview) destroySpecialPreview = mountSpecialPreview(preview, ref, cat);
@@ -598,7 +607,14 @@ export function buildSheet(dt: DetailsCtx): void {
       startAssetCardDrag(event, artwork, ref.id, [], ref);
     });
   }
-  dt.previewStatusDispose = mountAssetPreviewStatus(dlg.querySelector<HTMLElement>('.cat-details-preview')!, Number(ref.meta?.bytes ?? ref.meta?.size ?? 0));
+  const heicPreview = ref.type === 'raster' && isHeicRef(ref) && !ownsPreview && !specialPreview && !ref.meta?._placeholder
+    ? createHeicPreviewResolver(ref.url, { maxEdge: 4096, quality: 0.92 })
+    : null;
+  dt.previewStatusDispose = mountAssetPreviewStatus(
+    dlg.querySelector<HTMLElement>('.cat-details-preview')!,
+    Number(ref.meta?.bytes ?? ref.meta?.size ?? 0),
+    heicPreview ? { recover: () => heicPreview.recover(), onDispose: () => heicPreview.dispose() } : undefined,
+  );
   cat.detailsDialog = dlg; dlg.dataset.viewerProvider = String(ref.meta?.provider ?? '');
   cat.detailsModal = modal;
   if (emojiPackMeta(ref)) {

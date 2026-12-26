@@ -11867,5 +11867,16 @@
   "your additional options": "你的其他选项",
   "Only in this tab": "仅在此标签页",
   "Use {name} in this tab": "在此标签页中使用 {name}",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "此设计系统来自 Lolly Work 实例，因此只能在所有标签页中使用。"
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "此设计系统来自 Lolly Work 实例，因此只能在所有标签页中使用。",
+  "Finding your location…": "正在查找您的位置…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "这是您的位置，精确到约 100 米。它保存在设置中，因此链接和已保存的副本也会包含它。",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "此网站的位置权限已关闭。请在浏览器或设备设置中允许，然后重试。",
+  "Your location could not be found. Try again, or type a place.": "找不到您的位置。请重试，或输入一个地点。",
+  "Show settings": "显示设置",
+  "Larger view": "放大视图",
+  "My location": "我的位置",
+  "Pan left": "向左平移",
+  "Pan right": "向右平移",
+  "Pan up": "向上平移",
+  "Pan down": "向下平移"
 }

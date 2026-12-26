@@ -11867,5 +11867,16 @@
   "your additional options": "你的其他選項",
   "Only in this tab": "僅在此分頁",
   "Use {name} in this tab": "在此分頁使用 {name}",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "此設計系統來自 Lolly Work 執行個體，因此只能在所有分頁中使用。"
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "此設計系統來自 Lolly Work 執行個體，因此只能在所有分頁中使用。",
+  "Finding your location…": "正在尋找您的位置…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "這是您的位置，精確到約 100 公尺。它會保存在設定中，因此連結和已儲存的副本也會包含它。",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "此網站的位置權限已關閉。請在瀏覽器或裝置設定中允許，然後再試一次。",
+  "Your location could not be found. Try again, or type a place.": "找不到您的位置。請再試一次，或輸入地點。",
+  "Show settings": "顯示設定",
+  "Larger view": "放大檢視",
+  "My location": "我的位置",
+  "Pan left": "向左平移",
+  "Pan right": "向右平移",
+  "Pan up": "向上平移",
+  "Pan down": "向下平移"
 }

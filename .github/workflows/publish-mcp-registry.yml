@@ -1,0 +1,73 @@
+# Publish only the reviewed listing for the version already serving public requests.
+name: Publish MCP registry listing
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact version already live at lolly.tools/api/mcp
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: public-mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'lolly-tools/lolly' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+        working-directory: services/mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            services/mcp
+            scripts/ci
+      - name: Match the listing to the live server
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          endpoint=https://lolly.tools/api/mcp
+          jq -e --arg v "$VERSION" --arg endpoint "$endpoint" '
+            .version == $v and .name == "io.github.lolly-tools/lolly" and
+            .remotes == [{type:"streamable-http",url:$endpoint}] and
+            .repository.url == "https://github.com/lolly-tools/lolly" and
+            (.websiteUrl | startswith("https://lolly.tools/info/"))
+          ' server.json
+          jq -e --arg v "$VERSION" '.version == $v' package.json
+          curl --fail --silent --show-error --max-time 40 --retry 2 \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"LollyRegistryCheck","version":"1"}}}' \
+            "$endpoint" | jq -e --slurpfile listing server.json '
+              .result.serverInfo |
+              .version == $listing[0].version and .title == $listing[0].title and
+              .websiteUrl == $listing[0].websiteUrl and (.icons | length > 0)
+            '
+      - name: Fetch the pinned registry publisher
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/mcp-publisher.tar.gz"
+          scripts/ci/fetch-release-asset.sh modelcontextprotocol/registry v1.8.41 \
+            mcp-publisher_linux_amd64.tar.gz "$archive"
+          echo "19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" mcp-publisher
+      - name: Validate and publish using the repository identity
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/mcp-publisher" validate server.json
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish --skip-existing server.json

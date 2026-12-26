@@ -93,6 +93,8 @@ const PATHS = {
   // The back pill's leading mark (components/back-pill.ts). A stroked Lucide
   // arrow so the pill reads as one of the top-row chrome set rather than the
   // text "←" glyph it used to draw from a ::before.
+  arrowUp: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+  arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
   arrowLeft: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
@@ -219,6 +221,8 @@ const PATHS = {
   // The same padlock with its shackle swung open: the music generator's genre lock when
   // shuffle may change the genre (closed, `lock`, keeps the genre).
   lockOpen: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.8-1.25"/><circle cx="12" cy="15.2" r="1.1"/>',
+  // Lucide locate-fixed: where the device is, asked for by a press.
+  locate: '<path d="M2 12h3"/><path d="M19 12h3"/><path d="M12 2v3"/><path d="M12 19v3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>',
   mapPin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
   camera: '<path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L19 6h0a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',
   // The details list's row glyphs (lib/meta-rows.ts): Lucide ruler, hard-drive,

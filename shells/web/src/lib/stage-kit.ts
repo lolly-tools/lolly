@@ -80,6 +80,8 @@ export interface StageKitGroup {
   segmented?: boolean;
   /** On a phone the group shows icons only, whatever its short labels say. */
   phoneIcons?: boolean;
+  /** The group is icons only at every width: arrows say enough without words. */
+  icons?: boolean;
   /**
    * When the bar is too wide for its labels, groups give theirs up in this order, lowest
    * first. Unset: from the last group forward, segmented modes last.
@@ -447,6 +449,7 @@ export function mountStageKit(stage: HTMLElement, opts: StageKitOptions = {}): S
       if (el.getAttribute('aria-label') !== group.label) el.setAttribute('aria-label', group.label);
       el.toggleAttribute('data-segmented', !!group.segmented);
       el.toggleAttribute('data-phone-icons', !!group.phoneIcons);
+      el.toggleAttribute('data-kit-icons', !!group.icons);
       if (group.collapse === undefined) delete el.dataset.kitCollapse;
       else el.dataset.kitCollapse = String(group.collapse);
       // A floating group stands by the selection where there is room for one; on a
@@ -545,7 +548,7 @@ export function mountStageKit(stage: HTMLElement, opts: StageKitOptions = {}): S
    */
   function fitLabels(): void {
     // A floating group is always icons: there is no room for words by the selection.
-    for (const el of groupEls.values()) el.toggleAttribute('data-compact', el.hasAttribute('data-float'));
+    for (const el of groupEls.values()) el.toggleAttribute('data-compact', el.hasAttribute('data-float') || el.hasAttribute('data-kit-icons'));
     if (root.dataset.placement === 'foot' || root.hidden) return;
     const shown = ([...bar.children] as HTMLElement[]).filter((el) => !el.hidden).reverse();
     const rank = (el: HTMLElement): number =>

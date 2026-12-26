@@ -11912,5 +11912,16 @@
   "your additional options": "ek seçeneklerin",
   "Only in this tab": "Yalnızca bu sekmede",
   "Use {name} in this tab": "Bu sekmede {name} kullan",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Bu tasarım sistemi bir Lolly Work örneğinden geliyor, bu yüzden yalnızca tüm sekmelerde kullanılabilir."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Bu tasarım sistemi bir Lolly Work örneğinden geliyor, bu yüzden yalnızca tüm sekmelerde kullanılabilir.",
+  "Finding your location…": "Konumunuz bulunuyor…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Bu, yaklaşık 100 m hassasiyetle konumunuz. Ayarlarda tutulur, bu yüzden bağlantılar ve kaydedilen kopyalar da konumu içerir.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Konum bu site için kapalı. Tarayıcı veya cihaz ayarlarından izin verip yeniden deneyin.",
+  "Your location could not be found. Try again, or type a place.": "Konumunuz bulunamadı. Yeniden deneyin veya bir yer yazın.",
+  "Show settings": "Ayarları göster",
+  "Larger view": "Daha büyük görünüm",
+  "My location": "Konumum",
+  "Pan left": "Sola kaydır",
+  "Pan right": "Sağa kaydır",
+  "Pan up": "Yukarı kaydır",
+  "Pan down": "Aşağı kaydır"
 }

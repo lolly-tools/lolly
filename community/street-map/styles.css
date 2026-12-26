@@ -88,6 +88,8 @@
 @media (hover: none) {
   .sm-zoom-controls { display: flex; }
 }
+/* The app is drawing them beside the canvas instead. */
+.sm-shell-controls .sm-zoom-controls.sm-zoom-controls { display: none; }
 @media (any-pointer: coarse) {
   .sm-zoom-btn { min-width: 44px; min-height: 44px; }
 }

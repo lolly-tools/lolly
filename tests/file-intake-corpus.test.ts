@@ -170,7 +170,7 @@ const ingest: Policy = (d, choices) => {
   if (d.dataset.dialogTag !== 'drop-chooser') return null;
   if (choices.includes('unpack')) return 'unpack';
   const library = d.querySelector('[data-choice="library"]');
-  return library?.textContent?.trim() === 'Add to your library' ? 'library' : null;
+  return library?.textContent?.trim() === 'Add to your asset library' ? 'library' : null;
 };
 const leadChoice: Policy = (d, choices) => (d.dataset.dialogTag === 'lolly-intake' ? choices[0] ?? null : null);
 

@@ -4,7 +4,7 @@ import { liftCard } from '../lib/card-launch.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { savedSessionEmbedUrl } from './picker-session-embed.ts';
 import { recentPickerItems, recordRecentAsset, recordUploadedAsset, readTabMemory, recordTabMemory } from '../lib/picker-memory.ts';
-import { projectImageCardHtml, libraryCardThumb, userCardThumb } from './picker-thumbnails.ts';
+import { projectImageCardHtml, libraryCardThumb, userCardThumb, handlePickerImgError } from './picker-thumbnails.ts';
 import { assetViewerKind } from '../lib/asset-viewer-source.ts';
 import { assetFiles } from '../lib/asset-files.ts';
 import { mountAssetFilePicker } from '../components/asset-file-picker.ts';
@@ -1157,15 +1157,13 @@ async function render(
 
   // A tool preview is a build artifact (catalog/previews/) that, though committed, can
   // be missing on a fresh checkout / before `pnpm run previews`, or drift from the index
-  // - when one 404s, reveal the tool's inline icon instead of a broken image. Error
-  // events don't bubble, so listen in the capture phase, scoped to tool previews so
-  // library/session thumbs are untouched (mirrors gallery.ts).
-  body.addEventListener('error', (e) => {
-    const img = e.target;
-    if (img instanceof HTMLImageElement && img.classList.contains('asset-picker-toolitem-preview')) {
-      img.closest('.asset-picker-toolitem')?.classList.add('no-preview');
-    }
-  }, true);
+  // - when one 404s, reveal the tool's inline icon instead of a broken image. Failed
+  // asset thumbnails swap to a labelled stub so no card shows a broken-image icon.
+  // Error events don't bubble, so listen in the capture phase.
+  body.addEventListener('error', (e) => handlePickerImgError(e.target, (id) => {
+    const ref = candidateById.get(id) ?? userAssets.find(a => a.id === id);
+    return String(ref?.format || ref?.type || '').toUpperCase();
+  }), true);
 
   function setFooter(show: boolean): void { footerEl?.toggleAttribute('hidden', !show); }
 

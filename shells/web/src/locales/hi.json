@@ -11912,5 +11912,16 @@
   "your additional options": "आपके अतिरिक्त विकल्प",
   "Only in this tab": "केवल इस टैब में",
   "Use {name} in this tab": "इस टैब में {name} का उपयोग करें",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "यह डिज़ाइन सिस्टम एक Lolly Work इंस्टेंस से आता है, इसलिए इसका उपयोग केवल सभी टैब में किया जा सकता है।"
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "यह डिज़ाइन सिस्टम एक Lolly Work इंस्टेंस से आता है, इसलिए इसका उपयोग केवल सभी टैब में किया जा सकता है।",
+  "Finding your location…": "आपका स्थान खोजा जा रहा है…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "यह आपका स्थान है, लगभग 100 मी के भीतर। यह सेटिंग में रखा जाता है, इसलिए लिंक और सहेजी गई प्रतियों में भी यह शामिल होता है।",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "इस साइट के लिए स्थान बंद है। ब्राउज़र या डिवाइस की सेटिंग में अनुमति दें, फिर दोबारा कोशिश करें।",
+  "Your location could not be found. Try again, or type a place.": "आपका स्थान नहीं मिला। दोबारा कोशिश करें या किसी जगह का नाम लिखें।",
+  "Show settings": "सेटिंग दिखाएँ",
+  "Larger view": "बड़ा दृश्य",
+  "My location": "मेरा स्थान",
+  "Pan left": "बाएँ खिसकाएँ",
+  "Pan right": "दाएँ खिसकाएँ",
+  "Pan up": "ऊपर खिसकाएँ",
+  "Pan down": "नीचे खिसकाएँ"
 }

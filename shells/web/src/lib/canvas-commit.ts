@@ -26,6 +26,7 @@
  */
 import type { Runtime, RuntimeState } from '../../../../engine/src/runtime.js';
 import type { InputModelItem, InputValue } from '../../../../engine/src/inputs.js';
+import type { ViewVerbs } from './view-controls.ts';
 import { onTrustedSitesChange, siteVerdict, trustSite } from './trusted-sites.ts';
 
 export interface CanvasCommitEl extends HTMLElement {
@@ -98,6 +99,13 @@ export interface CanvasCommitEl extends HTMLElement {
    * edit they cannot take back.
    */
   __lollyCommitQuiet?: (id: string, value: InputValue) => void;
+  /**
+   * Ask the shell to draw zoom, pan, reset and location buttons for a view this tool
+   * moves itself (lib/view-controls.ts), at screen size beside the picture. True when they
+   * are drawn. Absent or false where the stage has no chrome of its own (multi-edit, an
+   * embed, an export): the tool keeps the buttons in its template then.
+   */
+  __lollyViewControls?: (verbs: ViewVerbs) => boolean;
   /**
    * Trusted sites (plan 288) for a template script that cannot reach `host`: the
    * Sandbox's fetch-and-inline asks `check` before contacting a URL ('trusted' fetches

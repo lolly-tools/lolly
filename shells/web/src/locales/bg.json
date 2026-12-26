@@ -11912,5 +11912,16 @@
   "your additional options": "твоите допълнителни опции",
   "Only in this tab": "Само в този раздел",
   "Use {name} in this tab": "Използване на {name} в този раздел",
-  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Тази дизайн система идва от инстанция на Lolly Work, затова може да се използва само във всички раздели."
+  "This design system comes from a Lolly Work instance, so it can only be used in every tab.": "Тази дизайн система идва от инстанция на Lolly Work, затова може да се използва само във всички раздели.",
+  "Finding your location…": "Местоположението ви се определя…",
+  "This is your location to within about 100 m. It is kept in the settings, so links and saved copies include this place.": "Това е местоположението ви с точност до около 100 м. То се пази в настройките, затова връзките и запазените копия го съдържат.",
+  "Location is turned off for this site. Allow it in your browser or device settings, then try again.": "Местоположението е изключено за този сайт. Разрешете го в настройките на браузъра или устройството и опитайте отново.",
+  "Your location could not be found. Try again, or type a place.": "Местоположението ви не беше намерено. Опитайте отново или въведете място.",
+  "Show settings": "Показване на настройките",
+  "Larger view": "По-голям изглед",
+  "My location": "Моето местоположение",
+  "Pan left": "Преместване наляво",
+  "Pan right": "Преместване надясно",
+  "Pan up": "Преместване нагоре",
+  "Pan down": "Преместване надолу"
 }

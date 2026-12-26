@@ -62,7 +62,9 @@ A static host sends only the headers you configure, so these six are yours to ad
 - `X-Content-Type-Options: nosniff`
 - `Cross-Origin-Opener-Policy: same-origin`
 - `Cross-Origin-Embedder-Policy: credentialless`
-- `Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=()`
+- `Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=(self)`
+
+`geolocation=(self)` lets Lolly's own pages ask for a location, and no page framed inside Lolly can. Street Map's My location button is the only feature that asks, and the browser still asks the person. With `geolocation=()`, the value before 26 December 2026, Chromium browsers refuse without asking and the app hides the button.
 
 The two `Cross-Origin-*` headers keep the app cross-origin isolated. Browsers give shared memory (`SharedArrayBuffer`) only to an isolated page, and some of the app's on-device models use that memory to run WebAssembly on several threads.
 

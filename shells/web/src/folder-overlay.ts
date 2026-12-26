@@ -28,7 +28,7 @@ import { createFolderStore } from './folders.ts';
 import type { Folder, FolderItem } from './folders.ts';
 import {
   sessionTile, imageTile, folderTile, isBatchSlot, BATCH_SLOT_PREFIX, FOLDER_ICON,
-  assetPicture,
+  assetPicture, replaceFailedTileImg,
 } from './folder-tiles.ts';
 import type { SessionEntry, TileToolInfo, ImageTileRef, MemberPreview } from './folder-tiles.ts';
 
@@ -227,6 +227,10 @@ export function openFolderOverlay(host: OverlayHost, opts: FolderOverlayOpts = {
   }
 
   // ── Delegated interactions ─────────────────────────────────────────────────
+
+  dialog.addEventListener('error', (e) => {
+    replaceFailedTileImg(e.target);
+  }, true);
 
   dialog.addEventListener('click', async (e) => {
     const t = e.target as Element;

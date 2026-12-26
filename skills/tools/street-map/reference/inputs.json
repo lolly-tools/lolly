@@ -1,6 +1,7 @@
 [
   {
     "id": "city",
+    "section": "Place",
     "label": "City",
     "type": "text",
     "default": "Nuremberg",
@@ -9,7 +10,17 @@
     "notice": "Twelve cities work offline. Others download from openfreemap.org the first time you view them, then stay on this device. That service sees the map area and your IP address."
   },
   {
+    "id": "view",
+    "section": "Place",
+    "label": "Saved view",
+    "type": "text",
+    "default": "",
+    "placeholder": "Pan or zoom to set",
+    "help": "Where you moved the map and how far you zoomed. Clear it to go back to the start."
+  },
+  {
     "id": "theme",
+    "section": "Map style",
     "label": "Theme",
     "type": "select",
     "default": "light",
@@ -49,7 +60,24 @@
     ]
   },
   {
+    "id": "background",
+    "section": "Map style",
+    "label": "Background",
+    "type": "color",
+    "default": "transparent",
+    "help": "Leave empty to use the theme's default."
+  },
+  {
+    "id": "transparentBg",
+    "section": "Map style",
+    "label": "Transparent background",
+    "type": "boolean",
+    "default": false,
+    "help": "Remove the background fill so alpha-supporting formats (PNG/WebP/SVG) keep transparency."
+  },
+  {
     "id": "frame",
+    "section": "Frame & title",
     "label": "Frame",
     "type": "select",
     "default": "bleed",
@@ -73,49 +101,34 @@
     ]
   },
   {
-    "id": "background",
-    "label": "Background",
-    "type": "color",
-    "default": "transparent",
-    "help": "Leave empty to use the theme's default."
-  },
-  {
-    "id": "view",
-    "label": "Map viewport",
-    "type": "text",
-    "default": "",
-    "placeholder": "Pan or zoom to set",
-    "help": "Auto-saved when you pan or zoom. Clear to reset to the default framing."
-  },
-  {
     "id": "heading",
-    "section": "Frame & print",
+    "section": "Frame & title",
     "label": "Title",
     "type": "text",
     "default": "",
     "placeholder": "Uses city name",
-    "help": "Optional title. Shown on framed layouts, or on full bleed when Show title is enabled."
+    "help": "Leave empty to use the city name. Full bleed maps need Show title turned on."
   },
   {
     "id": "subheading",
-    "section": "Frame & print",
+    "section": "Frame & title",
     "label": "Subtitle",
     "type": "text",
     "default": "",
     "placeholder": "Uses coordinates",
-    "help": "Optional line under the title, such as a region, date, or coordinates."
+    "help": "The line under the title. Leave empty to use the coordinates."
   },
   {
     "id": "showTitle",
-    "section": "Frame & print",
+    "section": "Frame & title",
     "label": "Show title",
     "type": "boolean",
     "default": false,
-    "help": "Add a title strip to full-bleed maps. Framed layouts always show the title."
+    "help": "For full bleed maps. The other frames always show the title."
   },
   {
     "id": "showCoordinates",
-    "section": "Frame & print",
+    "section": "Frame & title",
     "label": "Show coordinates",
     "type": "boolean",
     "default": false,
@@ -123,43 +136,59 @@
   },
   {
     "id": "showScale",
-    "section": "Frame & print",
-    "label": "Scale bar",
+    "section": "Frame & title",
+    "label": "Show scale bar",
     "type": "boolean",
     "default": false,
-    "help": "Draw a metric scale bar that updates as you zoom."
+    "help": "A bar that shows distance on the map, and follows the zoom."
   },
   {
     "id": "showCompass",
-    "section": "Frame & print",
-    "label": "Compass rose",
+    "section": "Frame & title",
+    "label": "Show compass",
     "type": "boolean",
     "default": false,
-    "help": "Draw a minimal north indicator."
+    "help": "A small arrow that points north."
   },
   {
-    "id": "minorRoadWeight",
-    "section": "Roads & water",
-    "label": "Minor road weight",
-    "type": "number",
-    "display": "slider",
-    "default": 6.02,
-    "min": 0.25,
-    "max": 24,
-    "step": 0.01,
-    "help": "Stroke thickness of minor streets (service, residential, tertiary)."
+    "id": "showCredit",
+    "section": "Frame & title",
+    "label": "Show map credit",
+    "type": "boolean",
+    "default": true,
+    "help": "OpenStreetMap's licence asks for this credit wherever the map is shown. Turn it off only if you credit OpenStreetMap beside the map."
   },
   {
     "id": "majorRoadWeight",
     "section": "Roads & water",
-    "label": "Major road weight",
+    "label": "Main road width",
     "type": "number",
     "display": "slider",
     "default": 5.46,
     "min": 0.25,
     "max": 24,
     "step": 0.01,
-    "help": "Stroke thickness of major roads (secondary, primary, motorway)."
+    "help": "How thick motorways and main roads are drawn."
+  },
+  {
+    "id": "minorRoadWeight",
+    "section": "Roads & water",
+    "label": "Small street width",
+    "type": "number",
+    "display": "slider",
+    "default": 6.02,
+    "min": 0.25,
+    "max": 24,
+    "step": 0.01,
+    "help": "How thick side streets and paths are drawn."
+  },
+  {
+    "id": "roadColor",
+    "section": "Roads & water",
+    "label": "Road colour",
+    "type": "color",
+    "default": "{color.semantic.primary}",
+    "help": "Leave empty to use the theme's default."
   },
   {
     "id": "showWater",
@@ -171,22 +200,17 @@
   {
     "id": "waterWeight",
     "section": "Roads & water",
-    "label": "Waterway weight",
+    "label": "River width",
     "type": "number",
     "display": "slider",
     "default": 6.72,
     "min": 0.25,
     "max": 30,
     "step": 0.01,
-    "help": "Stroke thickness of rivers and streams. Crank it up to make waterways more prominent."
-  },
-  {
-    "id": "roadColor",
-    "section": "Roads & water",
-    "label": "Road colour",
-    "type": "color",
-    "default": "{color.semantic.primary}",
-    "help": "Leave empty to use the theme's default."
+    "help": "How thick rivers and streams are drawn.",
+    "showIf": {
+      "showWater": true
+    }
   },
   {
     "id": "waterColor",
@@ -194,7 +218,10 @@
     "label": "Water colour",
     "type": "color",
     "default": "{color.semantic.secondary}",
-    "help": "Leave empty to use the theme's default."
+    "help": "Leave empty to use the theme's default.",
+    "showIf": {
+      "showWater": true
+    }
   },
   {
     "id": "showBuildings",
@@ -275,20 +302,13 @@
   {
     "id": "routeWidth",
     "section": "Route",
-    "label": "Route weight",
+    "label": "Route width",
     "type": "number",
     "display": "slider",
     "default": 3,
     "min": 0.5,
     "max": 16,
     "step": 0.1,
-    "help": "Stroke thickness of the route line."
-  },
-  {
-    "id": "showCredit",
-    "label": "Show map credit",
-    "type": "boolean",
-    "default": true,
-    "help": "OpenStreetMap's licence asks for this credit wherever the map is shown. Turn it off only if you credit OpenStreetMap beside the map."
+    "help": "How thick the route line is drawn."
   }
 ]

@@ -27,6 +27,8 @@ import type { SwatchExportFormat } from '../../lib/swatch-export.ts';
 import { staggerReveal } from '../../lib/reveal.ts';
 import { restyleIconTheme, treatmentFilterSvg } from '@lolly/engine';
 import { CAT_ICONS, applyAssetGround, iconThemeById, iconThemeForGround, isThemable, readAssetGround, setCatToggle, svgTextToDataUrl, writeAssetGround } from './shared.ts';
+import { isHeicRef } from '../../lib/heic-preview.ts';
+import { ensureUploadThumb } from '../../lib/upload-thumbs.ts';
 import { bindOp, type CatCtx } from './context.ts';
 import { findFacetOption, withProviderFacet } from '../assets-provider.ts';
 
@@ -409,10 +411,24 @@ export function wire(cat: CatCtx): void {
     const img = e.target;
     if (!(img instanceof HTMLImageElement) || !img.classList.contains('cat-thumb')) return;
     const id = img.closest<HTMLElement>('.cat-tile')?.dataset.id ?? '';
+    const ref = cat.assetById.get(id);
     const stub = document.createElement('span');
     stub.className = 'cat-thumb cat-thumb-stub';
-    stub.textContent = cat.assetById.get(id)?.type ?? 'image';
+    stub.textContent = ref?.type ?? 'image';
     img.replaceWith(stub);
+    if (ref && ref.source === 'user' && ref.type === 'raster' && isHeicRef(ref) && !img.dataset.heicTried) {
+      void ensureUploadThumb(ref).then((url) => {
+        if (!url || !stub.isConnected) return;
+        const next = document.createElement('img');
+        next.className = 'cat-thumb';
+        next.alt = '';
+        next.loading = 'lazy';
+        next.decoding = 'async';
+        next.dataset.heicTried = '1';
+        next.src = url;
+        stub.replaceWith(next);
+      });
+    }
   }, true);
 
   // ── Bulk-action bar (lives in .catalog, outside .catalog-body) ──────────────

@@ -43,6 +43,9 @@ import { CHECK_ICON, PLAY_ICON, emojiPackMeta } from './shared.ts';
 import type { AiSignalsNote, RewordUiState } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
 import { fontThumbHtml } from '../../lib/font-thumb.ts';
+import { assetViewerKind } from '../../lib/asset-viewer-source.ts';
+import { isRadianceAsset } from '../../lib/model-upload.ts';
+import { isSvgzRef } from '../../lib/svgz-thumbs.ts';
 
 // `asSpan` renders the thumbnail with span-only markup (for nesting inside a <button>);
 // otherwise a plain <img>/<div>. Both are used: tiles nest it in the open-details button.
@@ -130,9 +133,11 @@ export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = fal
   // the one video that should load and play on sight - the intent gate exists to stop a
   // grid of them, not to make an opened clip sit there dead with no poster to show.
   if (ref.type === 'video') {
+    const poster = typeof ref.meta?.posterUrl === 'string' ? ref.meta.posterUrl : undefined;
+    const posterAttr = poster ? ` poster="${escapeText(poster)}"` : '';
     return full
-      ? `<video class="cat-thumb" src="${escapeText(ref.url)}" muted loop autoplay playsinline preload="metadata"></video>`
-      : motionVideoThumb(ref.url, 'cat-thumb');
+      ? `<video class="cat-thumb" src="${escapeText(ref.url)}"${posterAttr} muted loop autoplay playsinline preload="metadata"></video>`
+      : motionVideoThumb(ref.url, 'cat-thumb', poster);
   }
   // Audio. In the details modal (full) it gets a real <audio controls> player to preview;
   // on a grid tile it draws its own MEASURED waveform (mountAudioThumbs swaps the glyph
@@ -238,13 +243,17 @@ export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = fal
     if (isTextKind(ref.type)) {
       return `<${tag} class="cat-thumb cat-thumb-stub cat-thumb-ttxt" data-text-thumb="${escapeText(ref.id)}" aria-hidden="true">¶</${tag}>`;
     }
-    // A stored PDF (an auto-saved render keeps its credentialed bytes verbatim,
-    // so it is typed 'data') starts as the ▦ stub and is upgraded
+    // A stored PDF or Illustrator file (an auto-saved render keeps its credentialed bytes
+    // verbatim, so it is typed 'data') starts as the ▦ stub and is upgraded
     // post-mount to a first-page vector preview by lib/pdf-thumbs.ts
     // (mountPdfThumbGrid) - the audio/text-thumb treatment, for documents.
-    const fmt = String(ref.meta?.format ?? '').toLowerCase();
-    if (fmt.startsWith('pdf') || /\.pdf$/i.test(String(ref.meta?.name ?? ''))) {
+    const fmt = String(ref.format ?? ref.meta?.format ?? '').toLowerCase();
+    if (fmt.startsWith('pdf') || assetViewerKind(fmt) === 'pdf' || /\.(pdf|ai)$/i.test(String(ref.meta?.name ?? ''))) {
       return `<${tag} class="cat-thumb cat-thumb-stub" data-pdf-thumb="${escapeText(ref.id)}" aria-hidden="true">▦</${tag}>`;
+    }
+    if (isRadianceAsset(ref)) {
+      const attr = full ? ` data-radiance-preview="${escapeText(ref.id)}"` : '';
+      return `<${tag} class="cat-thumb cat-thumb-stub"${attr} aria-hidden="true">${icon('sunburst', { size: 30 })}</${tag}>`;
     }
     return `<${tag} class="cat-thumb cat-thumb-stub" aria-hidden="true">▦</${tag}>`;
   }
@@ -258,6 +267,14 @@ export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = fal
     return poster
       ? `<img class="cat-thumb" src="${escapeText(poster)}" alt="" loading="lazy" decoding="async">`
       : `<${tag} class="cat-thumb cat-thumb-stub" aria-hidden="true">◈</${tag}>`;
+  }
+  if (!full && assetViewerKind(String(ref.format ?? ref.meta?.format ?? '').toLowerCase()) === 'pdf') {
+    return `<${tag} class="cat-thumb cat-thumb-stub" data-pdf-thumb="${escapeText(ref.id)}" aria-hidden="true">▦</${tag}>`;
+  }
+  if (!full && isSvgzRef(ref)) {
+    return typeof ref.meta?.thumbUrl === 'string' && ref.meta.thumbUrl
+      ? `<img class="cat-thumb" src="${escapeText(ref.meta.thumbUrl)}" alt="" loading="lazy" decoding="async">`
+      : `<${tag} class="cat-thumb cat-thumb-stub" data-svgz-thumb="${escapeText(ref.id)}" aria-hidden="true">SVGZ</${tag}>`;
   }
   // Grid tiles show the small `thumb` derivative (query() puts its url on meta.thumbUrl),
   // except a vector, which draws its own SVG (lib/asset-thumb-src.ts); the details/zoom

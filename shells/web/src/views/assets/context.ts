@@ -124,6 +124,7 @@ export interface CatCtx {
   textThumbs: { destroy(): void } | null;
   motionThumbs: { destroy(): void } | null;
   pdfThumbs: { destroy(): void } | null;
+  svgzThumbs: { destroy(): void } | null;
   emojiSpecimens: { destroy(): void } | null;
   viewOptsOpen: boolean;
   closeViewOpts: () => void;
