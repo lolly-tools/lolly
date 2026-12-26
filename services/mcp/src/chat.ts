@@ -17,6 +17,8 @@ const chatProperties = {
   presetId: { type: 'string', description: 'Preset of the starting template.' },
   draftId: { type: 'string', description: 'Reference returned by the previous edit on this instance.' },
   patch: { type: 'object', maxProperties: 4, description: 'Only changed controls, keyed by input id.' },
+  format: { type: 'string', enum: ['png', 'svg'], description: 'Preview format switch without changing values.' },
+  undo: { type: 'boolean', description: 'Step back to the previous draft revision.' },
   textOnly: { type: 'boolean', description: 'Omit the PNG for text clients.' },
 };
 export const chatTool: McpToolDef = {
@@ -29,12 +31,18 @@ export const chatTool: McpToolDef = {
 };
 
 type Values = Record<string, unknown>;
+interface DraftSnapshot {
+  values: Values;
+  format: 'png' | 'svg';
+}
 interface Draft {
   draftId: string;
   toolId: string;
   templateId?: string;
   presetId?: string;
   values: Values;
+  format?: 'png' | 'svg';
+  history?: DraftSnapshot[];
   expiresAt: number;
   revision: number;
 }
@@ -49,6 +57,7 @@ export interface WorkChat extends Draft {
   lockedInputs: readonly string[];
   chatInputs?: readonly string[];
   resolveColor?(ref: string): unknown;
+  palette?: readonly { name: string; value: string }[];
   preview(values: Values, designSystem: string): Promise<Uint8Array>;
 }
 
@@ -91,16 +100,27 @@ export async function editChat(args: Values, render: LookRender, base: string, w
     if (!object(patch) || Object.keys(patch).length > 4 || Object.keys(args).some(key => !Object.hasOwn(chatProperties, key))
       || ['toolId', 'templateId', 'presetId', 'draftId'].some(key => key in args && (typeof args[key] !== 'string' || !args[key]))
       || ('textOnly' in args && typeof args.textOnly !== 'boolean')
+      || ('undo' in args && typeof args.undo !== 'boolean')
+      || ('format' in args && args.format !== 'png' && args.format !== 'svg')
+      || (args.undo === true && Object.keys(patch).length > 0)
       || ((work || args.draftId) && (args.toolId || args.templateId || args.presetId))) return chatFailure('Invalid draft request.');
     const draft = work ?? standalone(args);
     if (!draft || expired(draft) || (args.draftId && draft.draftId !== args.draftId)) return chatFailure('Invitation or draft unavailable or expired.');
     const { toolId, templateId, presetId, revision, draftId } = draft;
     const { manifest } = await loadToolCached(toolId);
+    const availableFormats = (['png', 'svg'] as const).filter(fmt => manifest.render.formats.includes(fmt));
+    const currentFormat: 'png' | 'svg' = draft.format ?? (availableFormats[0] ?? 'png');
+    if (args.format !== undefined && !availableFormats.includes(args.format as 'png' | 'svg')) return chatFailure('Preview format unavailable.');
+    let nextFormat: 'png' | 'svg' = (args.format as 'png' | 'svg' | undefined) ?? currentFormat;
     const seed = templateId ? await loadTemplateSeed(toolId, templateId, presetId) : undefined;
     const inline = templateId ? manifest.templates?.find(t => t.id === templateId) : undefined;
     const preset = inline?.presets?.find(p => p.id === presetId);
     const layers = [manifest, inline ?? {}, seed?.template ?? {}, preset ?? {}, seed?.preset ?? {}, work ?? {}];
-    const values = { ...seed?.inputs, ...draft.values };
+    const priorValues = { ...seed?.inputs, ...draft.values };
+    const restored = args.undo === true ? draft.history?.at(-1) : undefined;
+    if (args.undo === true && !restored) return chatFailure('Nothing to undo.');
+    const values = restored ? structuredClone(restored.values) : priorValues;
+    if (restored) nextFormat = restored.format;
     // The public QR pilot edits links. A different payload can carry credentials.
     if (!work && toolId === 'qr-code' && (values.payload ?? 'url') !== 'url') return chatFailure('Choose a URL template.');
     const initial = values as Record<string, InputValue>;
@@ -122,9 +142,15 @@ export async function editChat(args: Values, render: LookRender, base: string, w
     if (toolId === 'qr-code' && current.some(f => f.id === 'url' && !f.value)) return chatFailure('Provide a QR destination.');
     const tokens = work ? null : readProfileTokenDocument();
     const palette = work?.resolveColor ? { resolve: work.resolveColor.bind(work) } : tokens && createTokenSet(tokens.doc);
+    const publicSwatches = work
+      ? (work.palette ?? []).slice(0, 8)
+      : tokens && palette && 'colors' in palette
+        ? palette.colors().filter((c: { name: string; value: string }) => /^#[0-9a-f]{6}$/i.test(c.value)).slice(0, 8).map((c: { name: string; value: string }) => ({ name: c.name, value: c.value.toLowerCase() }))
+        : [];
     const controls = current.map(({ id, type, label, value, options, required, pattern, min, max, step, maxLength }) => ({
       id, type, label, required, pattern, min, max, step, maxLength,
       options: options?.map(o => ({ label: o.label, value: o.value })),
+      ...(type === 'color' && publicSwatches.length ? { palette: publicSwatches } : {}),
       value: type === 'color' ? resolveColorValue(palette, value) ?? ''
         : typeof value === 'object' ? '' : value,
     }));
@@ -141,7 +167,7 @@ export async function editChat(args: Values, render: LookRender, base: string, w
       if (presetId) query.set('preset', presetId);
       openUrl = base + '/#/tool/' + toolId + '?' + query;
     }
-    const content: ToolCallResult['content'] = [{ type: 'text', text: `Draft ${draftId}\n${JSON.stringify(applied)}\nOpen in Lolly: ${openUrl}` }];
+    const content: ToolCallResult['content'] = [{ type: 'text', text: `${toolId} draft ready (rev ${draft.revision + 1}). Open in Lolly: ${openUrl}` }];
     if (!args.textOnly) {
       if (work) {
         const png = await work.preview(structuredClone(values), work.designSystem);
@@ -157,15 +183,33 @@ export async function editChat(args: Values, render: LookRender, base: string, w
     const permitted = new Set(fields().map(field => field.id));
     if (expired(draft) || draft.revision !== revision || current.some(f => !permitted.has(f.id)))
       return chatFailure('Draft changed or invitation expired. Refresh before editing.');
-    if (!work || Object.keys(patch).length) {
+    const mutated = args.undo === true || Object.keys(patch).length > 0 || args.format !== undefined;
+    if (args.undo === true) {
+      draft.history = (draft.history ?? []).slice(0, -1);
       draft.values = values;
+      draft.format = nextFormat;
+      draft.revision++;
+    } else if (!work || mutated) {
+      if (mutated && draft.revision > 0) {
+        draft.history = [...(draft.history ?? []), { values: structuredClone(draft.values), format: currentFormat }].slice(-5);
+      }
+      draft.values = values;
+      draft.format = nextFormat;
       draft.revision++;
     }
     if (!work) {
       publicDrafts.set(draftId, draft);
       if (publicDrafts.size > 256) publicDrafts.delete(publicDrafts.keys().next().value!);
     }
-    return { content, structuredContent: { draftId, revision: draft.revision, controls, applied, openUrl, explicitPreview: toolId !== 'qr-code' } };
+    return {
+      content,
+      structuredContent: {
+        draftId, toolId, revision: draft.revision, format: nextFormat,
+        availableFormats: [...availableFormats],
+        canUndo: (draft.history?.length ?? 0) > 0,
+        controls, applied, openUrl, explicitPreview: toolId !== 'qr-code',
+      },
+    };
   } catch {
     return chatFailure('Unable to edit this draft. Check the inputs and invitation.');
   }

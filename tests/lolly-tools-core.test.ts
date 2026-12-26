@@ -29,6 +29,7 @@ for (const name of [
   'intent-resolution-v1.schema.json',
   'design-authoring-v1.schema.json',
   'design-compose-v1.schema.json',
+  'response-card-v1.schema.json',
 ]) {
   test(`@lolly-tools/core bundles an identical ${name} (no drift)`, () => {
     const source = read(`../schemas/${name}`);

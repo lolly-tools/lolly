@@ -3,6 +3,7 @@
 import { FILLER, PRONOUNS, canon, compact, findColour, isPartNoun, nameWords, nearest, say, stem, wordsOf } from './chat-edits-words.ts';
 import type { ChatToken } from './chat-edits-words.ts';
 import type { ChatAction, ChatInput, ChatQuestion, ChatTool, ClauseContext, ClauseResult } from './chat-edits.ts';
+import { nearestPaletteColour } from './chat-edits.ts';
 
 const OPTIONS_MAX = 8;
 const SMALL = new Set([...FILLER, 'to', 'in', 'into', 'with', 'for', 'by', 'as', 'is', 'be', 'and', 'on', 'at', 'it', 'this', 'me', 'one', 'version', 'setting', 'option', 'some']);
@@ -246,9 +247,16 @@ class ToolClause {
     let refused: ClauseResult = null;
     for (let i = 1; i < list.length && list.length <= 14; i++) {
       for (const [who, what] of [[list.slice(0, i), list.slice(i)], [list.slice(i), list.slice(0, i)]] as const) {
-        const c = this.hue(what.filter(w => !['to', 'in', 'into', 'with', 'as', 'is', 'be', 'should', ':', '=', 'colour', 'color'].includes(w)));
+        const colourWords = what.filter(w => !['to', 'in', 'into', 'with', 'as', 'is', 'be', 'should', ':', '=', 'colour', 'color'].includes(w));
+        const c = this.hue(colourWords);
         const target = who.filter(w => !['to', 'in', 'into', 'with', 'as', 'is', 'be', 'should', ':', '='].includes(w));
-        if (!c || !target.length) continue;
+        if (!target.length) continue;
+        if (!c) {
+          const hit = this.named(target.join(' ')).inputs.filter(x => x.type === 'color' && x.brandOnly);
+          const off = hit.length === 1 ? findColour(colourWords, this.tool.palette, false) : null;
+          if (off?.kind === 'one' && nearestPaletteColour(off.colour, this.tool.palette)) return this.set(hit[0]!, off.colour);
+          continue;
+        }
         const it = PRONOUNS.has(target.join(' ')) && !this.ctx.last.length;
         const hit = it ? inks : this.named(target.join(' ')).inputs;
         const inked = hit.filter(x => x.type === 'color');
@@ -267,6 +275,10 @@ class ToolClause {
         if (it) {
           const chosen = takes.find(x => x.id === this.answer('which-one'));
           return chosen ? paint(chosen) : this.ask('which-one', undefined, takes.filter(x => !x.locked).map(x => ({ id: x.id, label: x.label })));
+        }
+        const off = !c && takes.length === 1 && takes[0]!.brandOnly ? findColour(what.filter(w => !['to', 'in', 'into', 'with', 'as', 'is', 'be', 'should', ':', '=', 'colour', 'color'].includes(w)), this.tool.palette, false) : null;
+        if (off?.kind === 'one' && nearestPaletteColour(off.colour, this.tool.palette)) {
+          return this.set(takes[0]!, off.colour);
         }
         return this.one(takes, paint);
       }

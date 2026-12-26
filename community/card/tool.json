@@ -37,6 +37,7 @@
     "transparentBg": false
   },
   "isolate": true,
+  "chatInputs": ["heading", "body", "ground", "size"],
   "hooks": {
     "onInit": true,
     "onInput": true,

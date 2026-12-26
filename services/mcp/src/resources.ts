@@ -18,7 +18,7 @@ import { createTokenSet, pickHeadAssetId } from '@lolly/engine';
 import { assetIndex, contentUrl, REPO_ROOT } from './paths.ts';
 import { loadIndex, loadToolCached } from './catalog.ts';
 import { toolInputSchema } from './schema.ts';
-import { cardResource } from './chat-card.ts';
+import { cardResource, resultCardResource } from './chat-card.ts';
 import { withHost } from './host.ts';
 
 export interface ResourceContent {
@@ -29,7 +29,8 @@ export interface ResourceContent {
 }
 
 export const RESOURCES = [
-  { uri: cardResource.uri, name: 'Edit in Lolly', mimeType: cardResource.mimeType },
+  { uri: cardResource.uri, name: 'Edit in Lolly', mimeType: cardResource.mimeType, _meta: cardResource._meta },
+  { uri: resultCardResource.uri, name: 'Lolly Result', mimeType: resultCardResource.mimeType, _meta: resultCardResource._meta },
   { uri: 'lolly://skill', name: 'Lolly skill', description: 'Shared Lolly workflows and design-system setup. Tool guidance is available through lolly://tool/{id}/skill.', mimeType: 'text/markdown' },
   { uri: 'lolly://catalog', name: 'Tool catalog', description: 'The full generated Lolly tool index.', mimeType: 'application/json' },
   { uri: 'lolly://assets', name: 'Brand asset listing', description: 'Every catalog asset id with its type, name, tags and formats - the ids lolly://asset/{id} resolves.', mimeType: 'application/json' },
@@ -217,6 +218,7 @@ async function brandSkillResource(uri: string): Promise<ResourceContent | null> 
 
 export async function readResource(uri: string): Promise<ResourceContent> {
   if (uri === cardResource.uri) return cardResource;
+  if (uri === resultCardResource.uri) return resultCardResource;
   if (uri.startsWith('lolly://design-system/')) {
     const skill = await brandSkillResource(uri);
     if (skill) return skill;

@@ -9,6 +9,12 @@
  */
 import type { AskAnswer } from './answer.ts';
 import type { EditTurn } from '../chat-edits/turn.ts';
+import type { ChatAction } from '../../../../../engine/src/chat-edits.ts';
+
+/** Session-only pointer enabling narrow deterministic follow-ups (plan 448). */
+export type AskContext =
+  | { kind: 'edit'; targetIds: string[]; lastAction?: ChatAction }
+  | { kind: 'docs'; q: string; tokens: string[] };
 
 /** A question the user asked (raw text, as typed). */
 export interface AskUserTurn { role: 'user'; q: string }
@@ -19,10 +25,21 @@ export interface AskEditTurn { role: 'edit'; edit: EditTurn }
 export type AskTurn = AskUserTurn | AskAnswerTurn | AskEditTurn;
 
 let turns: AskTurn[] = [];
+let context: AskContext | null = null;
 
 /** The transcript so far (newest last). */
 export function askSession(): readonly AskTurn[] {
   return turns;
+}
+
+/** Current session-only follow-up context, or null. */
+export function askContext(): AskContext | null {
+  return context;
+}
+
+/** Update the session-only follow-up context. */
+export function setAskContext(next: AskContext | null): void {
+  context = next;
 }
 
 /** Append one turn. */
@@ -38,7 +55,8 @@ export function lastAskedQuestion(): string | null {
   return null;
 }
 
-/** Test seam / hard reset - drop the whole transcript. */
+/** Test seam / hard reset - drop the whole transcript and follow-up context. */
 export function resetAskSession(): void {
   turns = [];
+  context = null;
 }

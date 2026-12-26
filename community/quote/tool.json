@@ -18,6 +18,7 @@
     "sectionIcons": { "Treatment": "paintbrush", "Totals": "hash", "Style": "palette" }
   },
   "isolate": true,
+  "chatInputs": ["heading", "customer", "currency", "discount"],
   "hooks": { "onInit": true, "onInput": true },
   "inputs": [
     {

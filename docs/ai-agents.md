@@ -131,7 +131,7 @@ For a known recipe, skip listing the whole catalog. For a revision, send the cha
 
 A result is complete when its declared checks pass. Ask a person to review only when the task names something this instance cannot measure, such as how a print looks on paper or whether someone approves. Otherwise report the result and carry on.
 
-Report each result with one of six words: `complete`, `partial`, `approximate`, `blocked`, `failed` or `unknown`. Say what changed, what was kept, what was checked and what is still unknown. Never describe an unchecked property as passed.
+Report each result with one of six words: `complete`, `partial`, `approximate`, `blocked`, `failed` or `unknown`. Say what changed, what was kept, what was checked and what is still unknown. Never describe an unchecked property as passed. When a Lolly UI card (`ui://lolly/chat-edit.html` or `ui://lolly/card.html`) renders in the client, keep your reply to one short status line instead of re-typing tables, findings or defaults already shown on the card.
 
 A few more habits help:
 

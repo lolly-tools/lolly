@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lolly.tools/schemas/response-card-v1.schema.json",
+  "title": "ResponseCardV1",
+  "description": "Flat, non-nested semantic card shared by Ask Lolly and Lolly MCP Apps views (plan 448).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "status", "voice", "source", "blocks"],
+  "properties": {
+    "format": { "const": "lolly-response-card" },
+    "version": { "const": 1 },
+    "status": { "$ref": "#/$defs/status" },
+    "voice": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["chat-edit", "intent", "check", "verify", "edit", "ask"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "revision": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/previewBlock" },
+          { "$ref": "#/$defs/factsBlock" },
+          { "$ref": "#/$defs/noticesBlock" },
+          { "$ref": "#/$defs/choicesBlock" },
+          { "$ref": "#/$defs/controlsBlock" },
+          { "$ref": "#/$defs/actionsBlock" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "status": { "enum": ["complete", "partial", "approximate", "blocked", "failed", "unknown"] },
+    "hexColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "previewBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "alt"],
+      "properties": {
+        "type": { "const": "preview" },
+        "alt": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "image": { "enum": ["inline-png", "inline-svg", "swatch"] },
+        "swatch": { "$ref": "#/$defs/hexColor" },
+        "swatchTo": { "$ref": "#/$defs/hexColor" },
+        "stale": { "type": "boolean" },
+        "caption": { "type": "string", "maxLength": 256 },
+        "details": { "type": "boolean" }
+      }
+    },
+    "factsBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "rows"],
+      "properties": {
+        "type": { "const": "facts" },
+        "details": { "type": "boolean" },
+        "rows": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "label", "value"],
+            "properties": {
+              "key": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "value": { "type": "string", "maxLength": 1024 },
+              "kind": { "enum": ["text", "color", "badge", "data-quoted"] },
+              "tone": { "enum": ["neutral", "ok", "warn", "error"] },
+              "untrustedData": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "noticesBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "notices" },
+        "details": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "severity", "message"],
+            "properties": {
+              "code": { "type": "string", "minLength": 1, "maxLength": 96 },
+              "severity": { "enum": ["info", "warn", "error"] },
+              "message": { "type": "string", "maxLength": 1024 },
+              "targetId": { "type": "string", "maxLength": 128 },
+              "untrustedData": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "choicesBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "mode", "items"],
+      "properties": {
+        "type": { "const": "choices" },
+        "mode": { "enum": ["disambiguate", "translate", "surfaces", "options"] },
+        "prompt": { "type": "string", "maxLength": 160 },
+        "details": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 96 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "detail": { "type": "string", "maxLength": 120 },
+              "swatch": { "$ref": "#/$defs/hexColor" },
+              "badge": { "type": "string", "maxLength": 32 },
+              "locked": { "type": "boolean" },
+              "actionId": { "type": "string", "maxLength": 64 }
+            }
+          }
+        }
+      }
+    },
+    "controlsBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "controls" },
+        "details": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "type"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "type": { "enum": ["text", "longtext", "url", "number", "boolean", "select", "color", "date"] },
+              "value": { "type": ["string", "number", "boolean"] },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["value", "label"],
+                  "properties": {
+                    "value": { "type": "string" },
+                    "label": { "type": "string" }
+                  }
+                }
+              },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "step": { "type": "number" },
+              "pattern": { "type": "string" },
+              "required": { "type": "boolean" },
+              "maxLength": { "type": "integer", "minimum": 1 },
+              "locked": { "type": "boolean" },
+              "lockReason": { "type": "string", "maxLength": 120 },
+              "brandOnly": { "type": "boolean" },
+              "palette": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["name", "value"],
+                  "properties": {
+                    "name": { "type": "string" },
+                    "value": { "$ref": "#/$defs/hexColor" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "actionsBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "actions" },
+        "details": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "kind", "enabled"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "kind": { "enum": ["open-link", "apply", "undo", "format", "preview", "ask-fresh", "select"] },
+              "href": { "type": "string", "maxLength": 2048 },
+              "value": { "type": "string", "maxLength": 128 },
+              "primary": { "type": "boolean" },
+              "enabled": { "type": "boolean" },
+              "disabledReason": { "type": "string", "maxLength": 120 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -45,6 +45,7 @@ import { readProfileBriefCatalog, readProfileTokenDocument } from '@lolly-tools/
 import reportSchema from '../../../schemas/check-report-v1.schema.json' with { type: 'json' };
 import inventorySchema from '../../../schemas/content-inventory-v1.schema.json' with { type: 'json' };
 import { loadToolCached } from './catalog.ts';
+import { resultCardResource } from './chat-card.ts';
 import { browserTierAvailable, designChecksTierB } from './render.ts';
 import { isHostedServer, slidePartCount } from './rebrand.ts';
 import { FILE_SIZE_NOTE, deckSlideCount } from './read.ts';
@@ -143,6 +144,7 @@ export function checkToolDef(p: CheckSchemaParts) {
     name: 'lolly_check',
     title: 'Check Design document',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    _meta: { ui: { resourceUri: resultCardResource.uri } },
     description:
       `Audit a Design document, .lolly archive or export (.pdf, .pptx, .png, .jpg, .webp, .svg; ${FILE_SIZE_NOTE}, up to 100 slides or pages hosted) across structure, render, brand house rules, Verify layout clues (no OCR) and source fidelity. ` +
       'Returns stable finding codes, severities, layer ids, safe fixes, an advisory writing score (verify.writing-score; never changes exitCode) and exitCode (0 clean, 5 review, 4 refused, 3 no browser, 1 failed); read lolly://design-context first and revise the layers they name. ' +

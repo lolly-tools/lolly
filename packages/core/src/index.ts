@@ -31,6 +31,18 @@ export { TOKEN_AXIS_KINDS } from './host-v1.ts';
 export { validateTool, validateCanvasOp } from './validate.ts';
 export { RENDITION_ACTIONS, renditionOfErrors } from './rendition-v1.ts';
 export type { ValidationIssue, ValidationResult } from './validate.ts';
+export {
+  RESPONSE_CARD_FORMAT, RESPONSE_CARD_VERSION, RESPONSE_CARD_STATUSES,
+  RESPONSE_CARD_SOURCE_KINDS, RESPONSE_CARD_LIMITS,
+  isSafeCardHref, countVoiceWords, isCardWorthy, validateResponseCardV1,
+} from './response-card-v1.ts';
+export type {
+  ResponseCardStatus, ResponseCardSourceKind, ResponseCardSource,
+  PreviewBlockV1, FactRowV1, FactsBlockV1, NoticeItemV1, NoticesBlockV1,
+  ChoiceItemV1, ChoicesBlockV1, CardControlOptionV1, CardControlPaletteV1,
+  CardControlTypeV1, CardControlV1, ControlsBlockV1, CardActionKindV1,
+  CardActionV1, ActionsBlockV1, ResponseBlockV1, ResponseCardV1,
+} from './response-card-v1.ts';
 
 export { createMockHost } from './mock-host.ts';
 export { HOST_V1_OPTIONAL_APIS, presentApis, missingRequires } from './host-v1/apis.ts';

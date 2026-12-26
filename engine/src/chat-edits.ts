@@ -10,10 +10,13 @@
  * whatever the caller passes, so names in another language match, and a sentence in
  * another language is not understood and changes nothing.
  */
+import { hexToOklch } from './brand-derive.ts';
+import { nearestBrandColor } from './brand-map.ts';
 import { designClause } from './chat-edits-design.ts';
 import { toolClause } from './chat-edits-tool.ts';
-import { FILLER, PRONOUNS, canon, isDate, isPartNoun, isQuestion, nameWords, say, stem, stripCourtesy, tokenise, wordsOf } from './chat-edits-words.ts';
+import { FILLER, PRONOUNS, canon, findColour, isDate, isPartNoun, isQuestion, nameWords, say, stem, stripCourtesy, tokenise, wordsOf } from './chat-edits-words.ts';
 import type { ChatToken } from './chat-edits-words.ts';
+import { NAMED_COLORS } from './css-color.ts';
 
 export interface ChatColour {
   name: string;
@@ -52,6 +55,8 @@ export interface ChatDesign {
   assets?: ChatAsset[];
   /** Colours outside the design system are not offered here. */
   brandOnly?: boolean;
+  /** Optional brand type-scale sizes (px) offered by translate on out-of-range sizes. */
+  typeScale?: number[];
 }
 
 export type ChatInputType = 'text' | 'longtext' | 'url' | 'number' | 'boolean' | 'select' | 'color' | 'date';
@@ -86,7 +91,17 @@ export type ChatAction =
   | { type: 'select'; layer: string }
   | { type: 'set_input'; input: string; value: string | number | boolean };
 
-export interface ChatOption { id: string; label: string }
+export interface ChatOption { id: string; label: string; detail?: string }
+export interface ChatTranslateOffer {
+  label: string;
+  actions: ChatAction[];
+  note?: string;
+  far?: boolean;
+}
+export interface ChatEditContext {
+  targetIds: string[];
+  lastAction?: ChatAction;
+}
 export interface ChatQuestion {
   /** The id of this question, so an answer can be passed back in `answers`. */
   slot: string;
@@ -105,6 +120,7 @@ export interface ChatRefusal {
   reason?: string;
   min?: number;
   max?: number;
+  translate?: ChatTranslateOffer[];
 }
 export type ChatPlan =
   /** `direct` is true for a plain instruction; "honey heading" alone could also be a search. */
@@ -178,7 +194,11 @@ export function planChatEdit(command: string, piece: ChatPiece, answers: Readonl
     // "make the heading red and blue" gives one thing two values.
     if (clashes(read.actions)) return { kind: 'none', about: true };
     const refusal = checkChatActions(piece, read.actions);
-    if (refusal) return direct ? { kind: 'refusal', refusal } : none;
+    if (refusal) {
+      if (!direct) return none;
+      const translate = translateRefusal(piece, read.actions, refusal);
+      return { kind: 'refusal', refusal: translate.length ? { ...refusal, translate } : refusal };
+    }
     return { kind: 'actions', actions: read.actions, direct };
   }
   if (!direct) return none;
@@ -423,3 +443,144 @@ export function readChatActions(piece: ChatPiece, raw: unknown): ChatAction[] | 
 
 /** Whether a word is a part a piece could have, for "there is no photo here". */
 export const namesAPart = (words: readonly string[]): string | null => words.find(isPartNoun) ?? null;
+
+function cssHexOf(raw: string): string | null {
+  const s = raw.trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(s)) return s;
+  if (/^#[0-9a-f]{3}$/.test(s)) return `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}`;
+  const packed = Object.hasOwn(NAMED_COLORS, s) && s !== 'transparent' ? NAMED_COLORS[s] : undefined;
+  return packed === undefined ? null : `#${packed.toString(16).padStart(6, '0')}`;
+}
+
+/** Nearest palette colour to a CSS name or hex using OKLab delta-E (brand-map.ts). */
+export function nearestPaletteColour(raw: string, palette: readonly ChatColour[]): { colour: ChatColour; deltaE: number; far: boolean } | null {
+  const hex = cssHexOf(raw);
+  if (!hex || !palette.length) return null;
+  const near = nearestBrandColor(hex, palette.map(p => ({ name: p.name, hex: p.value })));
+  if (!near) return null;
+  const colour = palette.find(p => p.name === near.name || p.value.toLowerCase() === near.hex.toLowerCase());
+  return colour ? { colour, deltaE: near.deltaE, far: near.review } : null;
+}
+
+/** Turn a hard range or brand-only colour refusal into up to 2 explicit translate offers. */
+export function translateRefusal(piece: ChatPiece, actions: readonly ChatAction[], refusal: ChatRefusal): ChatTranslateOffer[] {
+  if (actions.length !== 1) return [];
+  const a = actions[0]!;
+  if (refusal.code === 'range' && a.type === 'set_size' && piece.kind === 'design') {
+    const min = refusal.min ?? 4;
+    const max = refusal.max ?? 800;
+    const clamped = a.size < min ? min : max;
+    const offers: ChatTranslateOffer[] = [{ label: `Use ${clamped}`, actions: [{ ...a, size: clamped }] }];
+    const scale = (piece.typeScale ?? []).filter(n => n >= min && n <= max && n !== clamped).sort((x, y) => x - y);
+    const pick = a.size < min ? scale[0] : scale.at(-1);
+    if (pick !== undefined) offers.push({ label: `Use ${pick}`, actions: [{ ...a, size: pick }] });
+    return offers.slice(0, 2);
+  }
+  if (refusal.code === 'range' && a.type === 'set_input' && piece.kind === 'tool' && typeof a.value === 'number') {
+    const input = piece.inputs.find(i => i.id === a.input);
+    if (!input) return [];
+    const clamped = input.min !== undefined && a.value < input.min ? input.min : input.max;
+    if (clamped === undefined || clamped === a.value) return [];
+    return [{ label: `Use ${clamped}`, actions: [{ ...a, value: clamped }] }];
+  }
+  if (refusal.code === 'cannot' && a.type === 'set_colour' && piece.kind === 'design' && piece.brandOnly) {
+    const near = nearestPaletteColour(a.colour, piece.palette);
+    if (!near) return [];
+    return [{ label: `Use ${near.colour.name}`, actions: [{ ...a, colour: near.colour.name }], ...(near.far ? { note: 'Far from brand', far: true } : {}) }];
+  }
+  if (refusal.code === 'cannot' && a.type === 'set_input' && piece.kind === 'tool') {
+    const input = piece.inputs.find(i => i.id === a.input);
+    if (!input?.brandOnly || input.type !== 'color' || typeof a.value !== 'string') return [];
+    const near = nearestPaletteColour(a.value, piece.palette);
+    if (!near) return [];
+    return [{ label: `Use ${near.colour.name}`, actions: [{ ...a, value: near.colour.name }], ...(near.far ? { note: 'Far from brand', far: true } : {}) }];
+  }
+  return [];
+}
+
+function stepPaletteLuminance(currentHex: string | undefined, palette: readonly ChatColour[], darker: boolean): ChatColour | null {
+  const from = currentHex ? hexToOklch(currentHex) : null;
+  if (!from) return null;
+  let best: { p: ChatColour; score: number } | null = null;
+  for (const p of palette) {
+    const c = hexToOklch(p.value);
+    if (!c) continue;
+    const dl = darker ? from.l - c.l : c.l - from.l;
+    if (dl < 0.06) continue;
+    const dC = Math.abs(c.c - from.c);
+    const score = dl + dC * 0.8;
+    if (!best || score < best.score) best = { p, score };
+  }
+  return best?.p ?? null;
+}
+
+const FOLLOW_SHADE = /^(?:make (?:it|that|this) )?(?:(?:a )?(?:bit|little|touch|slightly) )?(?<d>darker|lighter)$/;
+const FOLLOW_TRY = /^(?:try|use|now|make it|change it to|switch to) (?<v>.+?)(?: instead)?$/;
+const FOLLOW_ALIGN = /^(?:align (?:it )?)?(?<a>left|center|centre|right)$/;
+
+/**
+ * Deterministic single-turn follow-up against the previous edit target (plan 448).
+ * Returns null when the input is not a clear refinement, so normal parsing or docs run.
+ */
+export function followUpEdit(command: string, piece: ChatPiece, last: ChatEditContext): ChatPlan | null {
+  if (!last.targetIds.length || !command.trim() || command.length > 120 || isQuestion(command)) return null;
+  const s = say(tokenise(stripCourtesy(command.normalize('NFC')))).replace(/\.$/, '').trim();
+  if (!s) return null;
+  if (UNDO.test(s)) return { kind: 'actions', actions: [{ type: 'undo' }], direct: true };
+  const targetId = last.targetIds[0]!;
+
+  const shade = FOLLOW_SHADE.exec(s);
+  if (shade) {
+    const darker = shade.groups!.d === 'darker';
+    if (piece.kind === 'design') {
+      const layer = piece.layers.find(l => l.id === targetId && !l.locked && (l.kind === 'text' || l.kind === 'shape'));
+      if (!layer) return null;
+      const next = stepPaletteLuminance(layer.fill, piece.palette, darker);
+      if (!next) return { kind: 'refusal', refusal: { code: 'range', subject: layer.name } };
+      const actions: ChatAction[] = [{ type: 'set_colour', layer: layer.id, colour: next.name, ...(last.lastAction?.type === 'set_colour' && last.lastAction.part ? { part: last.lastAction.part } : {}) }];
+      const refusal = checkChatActions(piece, actions);
+      return refusal ? { kind: 'refusal', refusal } : { kind: 'actions', actions, direct: true };
+    }
+    const input = piece.inputs.find(i => i.id === targetId && !i.locked && i.type === 'color');
+    if (!input) return null;
+    const current = typeof input.value === 'string' ? cssHexOf(input.value) ?? piece.palette.find(p => p.name === input.value)?.value : undefined;
+    const next = stepPaletteLuminance(current, piece.palette, darker);
+    if (!next) return { kind: 'refusal', refusal: { code: 'range', subject: input.label } };
+    const actions: ChatAction[] = [{ type: 'set_input', input: input.id, value: next.name }];
+    const refusal = checkChatActions(piece, actions);
+    return refusal ? { kind: 'refusal', refusal } : { kind: 'actions', actions, direct: true };
+  }
+
+  const align = FOLLOW_ALIGN.exec(s);
+  if (align && piece.kind === 'design') {
+    const a = align.groups!.a === 'centre' ? 'center' : align.groups!.a as ChatAlign;
+    const actions: ChatAction[] = [{ type: 'set_align', layer: targetId, align: a }];
+    return checkChatActions(piece, actions) ? null : { kind: 'actions', actions, direct: true };
+  }
+
+  const tried = FOLLOW_TRY.exec(s);
+  if (tried) {
+    const words = tried.groups!.v!.split(' ');
+    const brandOnly = piece.kind === 'design' ? piece.brandOnly : piece.inputs.find(i => i.id === targetId)?.brandOnly;
+    const match = findColour(words, piece.palette, brandOnly);
+    if (match?.kind === 'one') {
+      const actions: ChatAction[] = piece.kind === 'design'
+        ? [{ type: 'set_colour', layer: targetId, colour: match.colour }]
+        : [{ type: 'set_input', input: targetId, value: match.colour }];
+      const refusal = checkChatActions(piece, actions);
+      return refusal ? { kind: 'refusal', refusal } : { kind: 'actions', actions, direct: true };
+    }
+    if (!match && brandOnly) {
+      const raw = tried.groups!.v!;
+      const near = nearestPaletteColour(raw, piece.palette);
+      if (near) {
+        const subject = piece.kind === 'design' ? piece.layers.find(l => l.id === targetId)?.name : piece.inputs.find(i => i.id === targetId)?.label;
+        const action: ChatAction = piece.kind === 'design'
+          ? { type: 'set_colour', layer: targetId, colour: near.colour.name }
+          : { type: 'set_input', input: targetId, value: near.colour.name };
+        return { kind: 'refusal', refusal: { code: 'cannot', ...(subject ? { subject } : {}), translate: [{ label: `Use ${near.colour.name}`, actions: [action], ...(near.far ? { note: 'Far from brand', far: true } : {}) }] } };
+      }
+    }
+  }
+  return null;
+}
