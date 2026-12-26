@@ -31,7 +31,7 @@ Colour A, colour B, the background and the lights start from your design system'
 <!--i:eti-image-->
 ## Make a landscape
 
-Choose **Scenery** under **Create**, then open **Landscape**. Try **Glacier crest** for a view over blue ice, **Endless ocean** to fly over the waves, **Rough sea** for a waterline view or **Deep sea** to film below the surface.
+Choose **Scenery** under **Create**, then open **Landscape**. Try **Glacier crest** for a view over blue ice, **Endless ocean** to fly over the waves or **Rough sea** for a waterline view.
 
 Explore a place from several angles. In **Noosa**, compare the surf at **Sunshine Beach** with the paperbark reflections in **Noosa Everglades**. In **Brisbane**, move from the river to the rooftops of **Paddington** or **Red Hill**. The landscapes take inspiration from real places. Distances and landmarks are imagined.
 
@@ -39,7 +39,7 @@ Start in **Day** for sunlight. Try **Gold** for warm, low light or **Blue** for 
 
 **Variation** changes the layout. Keep the number to return to the same landscape in this version.
 
-Drag the preview to look around. Scroll or pinch to zoom. **Reset camera** restores the opening view. For a loop, open **Motion** and choose **Glide** to move forward and back or **Sweep** to move sideways. **Expert** adds haze, terrain height, exposure, precise camera settings and travel distance.
+Drag the preview to look around. Scroll or pinch to zoom. **Reset camera** restores the opening view. In **Motion**, choose **Fixed camera** to loop the scene with a steady view. Try **Brisbane River** and watch the ferry pass under the bridge. **Still** freezes the whole scene. **Glide** moves forward and back and **Sweep** moves sideways. **Expert** adds haze, terrain height, exposure, precise camera settings and travel distance.
 
 Scenery builds a complete scene locally, without an uploaded model, downloaded map or texture pack. It draws a perspective view with an opaque sky. Object settings stay in the document when you switch back. Lighting and water reflections are approximations and output can vary between GPUs.
 

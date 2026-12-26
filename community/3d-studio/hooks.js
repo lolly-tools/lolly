@@ -197,7 +197,7 @@ async function compute(model, changedId) {
     }
     return {
       _studioState: JSON.stringify({ version: 1, values: outdoor }),
-      _clipMs: ['sweep', 'glide'].includes(values.journey)
+      _clipMs: ['fixed', 'sweep', 'glide'].includes(values.journey)
         ? Math.max(1, Math.min(30, Number(values.duration) || 5)) * 1000
         : 0,
     };

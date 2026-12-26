@@ -637,7 +637,7 @@ test('Studio thumbnails keep their atlas positions when the workspace narrows th
     const marks = panel.querySelectorAll('.landscape-still');
     assert.equal(marks.length, 1);
     assert.equal(marks[0]!.getAttribute('style'), button.querySelector('.landscape-still')!.getAttribute('style'));
-    assert.match(marks[0]!.getAttribute('style')!, /background-position:40% 100%/);
+    assert.match(marks[0]!.getAttribute('style')!, /background-position:0% 100%/);
   }
   assert.doesNotMatch(optionPickerHtml(input, choices, 'another-tool'), /landscape-still/);
 });

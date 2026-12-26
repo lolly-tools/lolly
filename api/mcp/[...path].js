@@ -5146,7 +5146,7 @@ var STUDIO_LANDSCAPES;
 var init_studio3d_v1 = __esm({
   "packages/core/src/studio3d-v1.ts"() {
     "use strict";
-    STUDIO_LANDSCAPES = ["beach", "ocean", "aerial", "swell", "reef", "abyss", "swiss", "glacier", "austria", "noosa", "main-beach", "sunshine", "river", "everglades", "city", "southbank", "riverside", "paddington", "red-hill", "stuart", "mindil", "nightcliff", "cradle", "hong-kong", "guangzhou", "london", "prague", "nuremberg", "algarve", "andalusia", "jungle", "road", "country"];
+    STUDIO_LANDSCAPES = ["beach", "ocean", "aerial", "swell", "swiss", "glacier", "austria", "noosa", "main-beach", "sunshine", "river", "everglades", "city", "southbank", "riverside", "paddington", "red-hill", "stuart", "mindil", "nightcliff", "cradle", "hong-kong", "guangzhou", "london", "prague", "nuremberg", "algarve", "andalusia", "jungle", "road", "country"];
   }
 });
 
@@ -152232,7 +152232,7 @@ function buildStudioScene(input) {
   if (wrapper.version !== 1) throw new Error("This studio recipe version is not supported.");
   const values = studioActiveValues(record40(wrapper.values));
   const scenery = values.source === "scenery" ? {
-    landscape: choice2(values.landscape, STUDIO_LANDSCAPES, "beach"),
+    landscape: values.landscape === "reef" || values.landscape === "abyss" ? values.landscape : choice2(values.landscape, STUDIO_LANDSCAPES, "beach"),
     shading: choice2(values.shading, ["natural", "illustrated", "duotone"], "natural"),
     ...values.shading === "duotone" ? {
       inks: [color2(values.shadeDark, "#112947"), color2(values.shadeLight, "#ffdd9c")]
@@ -152241,7 +152241,7 @@ function buildStudioScene(input) {
     seed: Math.round(number7(values.worldSeed, 17, 1, 999)),
     haze: number7(values.mist, 35, 0, 100) / 100,
     relief: number7(values.relief, 100, 50, 170) / 100,
-    move: choice2(values.journey, ["still", "glide", "sweep"], "still"),
+    move: choice2(values.journey, ["still", "fixed", "glide", "sweep"], "still"),
     travel: number7(values.travel, 60, 0, 100) / 100
   } : void 0;
   const v = scenery ? {
