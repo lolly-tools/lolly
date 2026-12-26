@@ -54,6 +54,8 @@ test('English fallback pages keep the language menu without claiming a translati
   const read = (path: string) => readFileSync(new URL(path, output), 'utf8');
   const sitemap = read('sitemap.xml');
   checkHomepageImages(read('index.html'), sitemap);
+  checkLandingPicker(read('index.html'), true);
+  checkLandingPicker(read('ja/index.html'), false);
   const chapter = 'https://lolly.tools/info/spec/document-model/conformance.html';
   assert.ok(sitemap.includes(`<loc>${chapter}</loc>`));
   assert.ok(!sitemap.includes('/info/ja/spec/'));
@@ -97,19 +99,14 @@ function checkHomepageImages(html: string, sitemap: string) {
   }
 }
 
-test('the landing header offers one language trigger and the footer cannot constrain its menu', {
-  skip: !existsSync(new URL('fr/index.html', output)),
-}, () => {
-  for (const path of ['index.html', 'fr/index.html']) {
-    const html = readFileSync(new URL(path, output), 'utf8');
-    const header = html.match(/<header class="wrap">[\s\S]*?<\/header>/)?.[0] ?? '';
-    assert.match(header, /class="site-fab site-fab--lang"/);
-    assert.equal(html.match(/class="site-fab site-fab--lang"/g)?.length, 1);
-    assert.ok(html.indexOf('class="lang-menu"') > html.indexOf('</main>'));
-    assert.ok(html.indexOf('class="lang-menu"') < html.indexOf('class="form-tools"'));
-    assert.equal(html.includes(' data-locales='), path === 'index.html');
-  }
-});
+function checkLandingPicker(html: string, detectLanguage: boolean) {
+  const header = html.match(/<header class="wrap">[\s\S]*?<\/header>/)?.[0] ?? '';
+  assert.match(header, /class="site-fab site-fab--lang"/);
+  assert.equal(html.match(/class="site-fab site-fab--lang"/g)?.length, 1);
+  assert.ok(html.indexOf('class="lang-menu"') > html.indexOf('</main>'));
+  assert.ok(html.indexOf('class="lang-menu"') < html.indexOf('class="form-tools"'));
+  assert.equal(html.includes(' data-locales='), detectLanguage);
+}
 
 test('landing language respects overrides, storage denial, installed languages and anchors', () => {
   const script = buildSync({
