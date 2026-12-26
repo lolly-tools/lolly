@@ -17,7 +17,7 @@
 
 const STYLE_EXT = /\.(css|scss|sass|less)(\?.*)?$/;
 
-export async function load(url, context, nextLoad) {
+export function load(url, context, nextLoad) {
   if (STYLE_EXT.test(url)) {
     // An empty ES module: the import succeeds and contributes nothing.
     return { format: 'module', shortCircuit: true, source: 'export default undefined;' };
