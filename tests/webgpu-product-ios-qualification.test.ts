@@ -542,6 +542,9 @@ test('build ownership adopts descendants only from live anchors and refuses a re
   assert.equal(sameProcess(actor, replacement), false);
   assert.deepEqual(collectOwnedProcesses([actor], [replacement, child]), [actor]);
   assert.deepEqual(collectOwnedProcesses([], [replacement, child], [actor]), []);
+  const renamed = { ...actor, executable: '/owned/builder-after-exec' };
+  assert.equal(sameProcess(actor, renamed), true, 'A process keeps its identity when it changes its name.');
+  assert.deepEqual(collectOwnedProcesses([actor], [renamed, child]), [actor, child]);
 });
 
 test('build teardown waits for exit after KILL and never signals a replacement process', async () => {
@@ -566,6 +569,25 @@ test('owned build supervisor cleans a real detached test process without native 
     const journals = await Promise.all((await readdir(output)).map(async file => JSON.parse(await readFile(join(output, file), 'utf8'))));
     assert.ok(journals.some(row => row.teardown === 'all observed owned descendants exited'));
   } finally { await rm(output, { recursive: true, force: true }); }
+});
+
+test('build timeout stops a program that changed its name after it started', async () => {
+  const parent = join(root, 'plans/295-validation/ios-build-rename-tests'); await mkdir(parent, { recursive: true });
+  const output = await mkdtemp(join(parent, 'rename-')), leases = join(output, 'leases'), pidFile = join(output, 'pid');
+  await mkdir(leases);
+  let pid = 0;
+  try {
+    const protectedGroup = processFacts().find(row => row.pid === process.pid)!.group;
+    // The shell becomes Node: one process, two names. Node also renames itself while it starts.
+    await assert.rejects(runOwnedBuild({ command: '/bin/sh', args: ['-c', 'echo $$ > "$1"; sleep 0.5; exec "$2" -e "setInterval(() => {}, 1000)"', 'sh', pidFile, process.execPath],
+      cwd: root, env: { PATH: process.env.PATH }, stdio: ['ignore', 'inherit', 'inherit'], leases, binding: 'rename-test', deadline: Date.now() + 2000, supervise: true, protectedGroup }), /deadline expired/);
+    pid = Number(await readFile(pidFile, 'utf8')); assert.ok(pid > 0);
+    assert.ok(!processFacts().some(row => row.pid === pid), 'The renamed program is still running after teardown.');
+  } finally {
+    // A survivor holds this file's output open, and the whole suite would wait for the file.
+    if (pid) try { process.kill(pid, 'SIGKILL'); } catch { /* Already stopped. */ }
+    await rm(output, { recursive: true, force: true });
+  }
 });
 
 test('real observer invocation preserves compiler arguments and records only safe completed metadata', async () => {

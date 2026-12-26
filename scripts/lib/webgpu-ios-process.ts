@@ -22,7 +22,10 @@ export function processFacts(): ProcessFact[] {
     return { pid: Number(match[1]), parent: Number(match[2]), group: Number(match[3]), born: match[4]!.replace(/\s+/g, ' '), executable: match[5]! };
   });
 }
-export const sameProcess = (a: ProcessFact, b: ProcessFact): boolean => a.pid === b.pid && a.born === b.born && a.executable === b.executable && a.group === b.group;
+// The name is not part of the identity. A shell that execs its command, or Node naming its
+// main thread as it starts, keeps its PID, start time and group under a new name. Comparing
+// names made teardown skip such a process and leave the program running.
+export const sameProcess = (a: ProcessFact, b: ProcessFact): boolean => a.pid === b.pid && a.born === b.born && a.group === b.group;
 
 export function collectOwnedProcesses(known: ProcessFact[], current: ProcessFact[], additional: ProcessFact[] = []): ProcessFact[] {
   const result = new Map(known.map(row => [row.pid, row]));
