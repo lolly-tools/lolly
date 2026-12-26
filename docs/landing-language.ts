@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { isLang, normalizeLang } from '../engine/src/lang.ts';
-import { browserLanguage } from '../shells/web/src/lib/browser-language.ts';
+import { browserLanguage, isLang, normalizeLang } from '../engine/src/lang.ts';
 
 // Only the unprefixed landing page loads this script. Keep explicit locale
 // links and articles stable, including when a build ships fewer languages.

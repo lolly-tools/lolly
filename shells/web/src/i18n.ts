@@ -22,8 +22,7 @@
 // (Handlebars) + loadTool/validate (Ajv) + c2pa onto first paint. See
 // scripts/check-bundle-budget.ts.
 import { updateRouteParams } from './lib/url-state.ts';
-import { browserLanguage } from './lib/browser-language.ts';
-import { LANGS, LANG_META, normalizeLang, flagEmoji, sortedLangs } from '../../../engine/src/lang.ts';
+import { LANGS, LANG_META, normalizeLang, flagEmoji, sortedLangs, browserLanguage } from '../../../engine/src/lang.ts';
 import type { Lang, LangSort } from '../../../engine/src/lang.ts';
 // utils.ts is a dependency-free leaf (escape/safeHref/NAV_EVENTS only), so this
 // adds nothing to the boot chunk and cannot cycle back into i18n.

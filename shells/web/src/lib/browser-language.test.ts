@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { browserLanguage } from './browser-language.ts';
+import { browserLanguage } from '../../../../engine/src/lang.ts';
 
 test('match the first available browser preference and keep Chinese script distinctions', () => {
   assert.equal(browserLanguage(['fi-FI', 'fr-CA', 'en-AU']), 'fr');
