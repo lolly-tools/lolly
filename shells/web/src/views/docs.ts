@@ -62,6 +62,7 @@ import { enhanceDocsCredentials } from '../lib/docs-credential.ts';
 import { enhanceDocsLightbox, lightboxIcons, type DocsLightboxLabels } from '../lib/docs-lightbox.ts';
 import { registerOverlay } from '../lib/overlay-back.ts';
 import { mountModal } from '../components/modal.ts';
+import { attachLangMenu } from '../components/lang-menu.ts';
 import { mountForm } from '../lib/form-landing.ts';
 import { enhancePathwaysStrip, revealCurrentPage } from '../lib/docs-strip.ts';
 import { docsClipboardWriter, docsCopyLabels } from '../lib/docs-clipboard.ts';
@@ -550,6 +551,7 @@ export async function mountDocs(
   // and every card is open on both surfaces.
   if (isLanding && node.querySelector('.form-page')) {
     adaptLandingLinks(node);
+    scope.add(attachLangMenu(node.querySelector('.form-page .site-fab--lang'), host));
     // The reader places the sitemap beside the article, in its own slot.
     scope.add(mountForm(viewEl, (source, container) => {
       const content = document.createDocumentFragment();

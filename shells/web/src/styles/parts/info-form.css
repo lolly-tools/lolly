@@ -2107,13 +2107,35 @@ html[data-theme='dark'] .form-page .campaign:before {
 .docs-reader--landing:has(.form-page) .sitemap-disclosure {
   scroll-margin-top: 7rem;
 }
-body.page-index:has(.form-page) .form-tools .lang-fab-wrap,
 body.page-index:has(.form-page) .form-tools .site-fab {
   display: block;
 }
-body.page-index:has(.form-page) .form-tools .lang-menu {
-  top: auto;
-  bottom: 100%;
+/* The landing page has its own header, including at phone widths. */
+.form-page header .site-fab--lang {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  background: transparent;
+  color: inherit;
+  border-radius: var(--radius-round);
+}
+.form-page header .site-fab--lang svg {
+  width: 20px;
+  height: 20px;
+}
+.form-page header .site-fab--lang:hover,
+.form-page header .site-fab--lang[aria-expanded="true"] {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+@media (max-width: 640px) {
+  .form-page header .brand { flex: none; }
+  .form-page header nav { gap: 12px; font-size: 14px; }
+}
+@media (max-width: 389px) {
+  .form-page header .logotype { display: none; }
 }
 .form-page .actions .try-design {
   display: none;
