@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
-import { wantsUploadThumb } from './upload-thumbs.ts';
+import { shouldRetryNullThumb, wantsUploadThumb } from './upload-thumbs.ts';
 import { fitLongestEdge, isHeicRef } from './heic-preview.ts';
 import { assetPicture } from '../folder-tiles.ts';
 
@@ -45,4 +45,13 @@ test('fitLongestEdge preserves aspect ratio and avoids upscaling', () => {
   assert.deepEqual(fitLongestEdge(4032, 3024, 640), { width: 640, height: 480 });
   assert.deepEqual(fitLongestEdge(3024, 4032, 640), { width: 480, height: 640 });
   assert.deepEqual(fitLongestEdge(400, 300, 640), { width: 400, height: 300 });
+});
+
+test('HEIC photos and 3D model user uploads retry null thumbnails once per session', () => {
+  assert.equal(shouldRetryNullThumb(ref({ format: 'heic' })), true);
+  assert.equal(shouldRetryNullThumb(ref({ type: 'model', format: 'glb' })), true);
+  assert.equal(shouldRetryNullThumb(ref({ type: 'model', format: 'stl' })), true);
+  assert.equal(shouldRetryNullThumb(ref({ format: 'jpg' })), false);
+  assert.equal(shouldRetryNullThumb(ref({ type: 'model', format: 'glb', source: 'library' })), false);
+  assert.equal(shouldRetryNullThumb(ref({ format: 'heic', source: 'library' })), false);
 });
