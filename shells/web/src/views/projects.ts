@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import { projectIndex } from './projects-index.ts';
 import { editorWindows } from '../lib/editor-windows.ts';
 import { rowPicture } from '../lib/session-picture.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
@@ -71,7 +72,7 @@ import { projectsTopRight } from './projects-topbar.ts';
 import { claimSearchBar, clearSearchBar } from '../components/search-bar.ts';
 import {
   RETURN_KEY, armSessionReturn, sessionOpenHref, sessionRenderHref,
-  buildSessionHaystack, buildFolderHaystack, matchesHaystack,
+  buildFolderHaystack, matchesHaystack,
 } from '../lib/search/projects-source.ts';
 import { tokenize } from '../lib/search/match.ts';
 import { confirmDialog as baseConfirmDialog, closeConfirmDialogs } from '../components/confirm-dialog.ts';
@@ -266,7 +267,7 @@ export async function mountProjects(
   let trashEntries: TrashEntry[] = []; // profile.trash (plans/133 WP-4)
   let templates: ProjectTemplate[] = []; // profile.projectTemplates (plans/133 WP-11a)
   let sizes: Record<string, number> = {};            // slot -> bytes
-  // Derived indices, rebuilt once per reload() (see reindex()). `folders`/`entries` only
+  // Derived indices, rebuilt once per reload() (see projectIndex()). `folders`/`entries` only
   // change in reload(), so these stay valid between renders and turn the per-tile lookups
   // below from O(entries)/O(folders×items) rebuilds-per-call into O(1) map hits - the
   // difference between linear and quadratic work when a project holds thousands of sessions.
@@ -382,7 +383,8 @@ export async function mountProjects(
     // Self-heal stale refs (a session deleted elsewhere) so counts/mosaics are honest.
     await store.prune().catch(() => {});
     folders = await store.list();
-    reindex();
+    ({ entryMap, ownerByRef, uncatCache, searchIndex } = projectIndex(entries, folders, toolName));
+    searchCache = null;
     await resolveImages();
   }
 
@@ -392,25 +394,6 @@ export async function mountProjects(
   async function resolveImages(): Promise<void> {
     const refs = [...new Set(folders.flatMap(f => f.items.filter(i => i.type === 'image').map(i => i.ref)))];
     imageRefs = await resolveFolderImages((host as ProjectsHost).assets, refs);
-  }
-
-  // Rebuild the derived indices from the freshly-loaded folders/entries. One linear pass
-  // each - everything downstream then reads O(1) instead of re-deriving per call/per tile.
-  function reindex(): void {
-    entryMap = new Map(entries.map(e => [e.slot, e]));
-    ownerByRef = new Map();
-    const claimed = new Set<string>();
-    for (const f of folders) {
-      for (const it of f.items) {
-        // Every item (session OR image) lives in at most one folder (store invariant);
-        // map it to its owner so a per-tile "remove"/"move" can find its home in O(1).
-        ownerByRef.set(it.ref, f);
-        if (it.type === 'session') claimed.add(it.ref);   // only sessions gate the Uncategorised bucket
-      }
-    }
-    uncatCache = entries.filter(e => !claimed.has(e.slot));
-    searchIndex = new Map(entries.map(e => [e.slot, buildSessionHaystack(e, toolName, isBatchSlot(e.slot))]));
-    searchCache = null;   // matches depend on the data that just changed
   }
 
   const entryBySlot = (): Map<string, Entry> => entryMap;
@@ -1772,7 +1755,8 @@ export async function mountProjects(
         if (!name || !modal.el.isConnected) return;
         const created = await store.create(name, cursor);
         folders = await store.list();
-        reindex();
+        ({ entryMap, ownerByRef, uncatCache, searchIndex } = projectIndex(entries, folders, toolName));
+    searchCache = null;
         cursor = created.id;
         redraw();
       }
@@ -2719,16 +2703,19 @@ export async function mountProjects(
   try { sessionStorage.removeItem(FILE_INTO_KEY); sessionStorage.removeItem(RETURN_KEY); } catch { /* ignore */ }
   // NB tileSelect.destroy() is not optional: its mousedown is bound to viewEl (#view), which
   // the router REUSES for every route - leave it bound and the next mount stacks another.
+  const initialLoad = reload();
   const stopWatching = editorWindows?.watch(async () => {
+    await initialLoad;
     if (!mounted) return;
     await reload();
     if (!mounted) return;
     if (folderId && folderId !== UNCAT && folderId !== TEMPLATES && !folders.some(f => f.id === folderId)) folderId = null;
     render();
   });
-  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { mounted = false; stopWatching?.(); attachDrops.stop(); clearRootToolbar?.(); disposeAssetPreview?.(); shared.dispose(); window.removeEventListener('lolly:trash-changed', onTrashChanged); scenePreviews.destroy(); flushUndoToasts(); cancelArrivalAah(); tileSelect.destroy(); tileMenu.destroy(); unwireEscape(); featuredHandle?.destroy(); featuredHandle = null; tpl.destroy(); closeMenu(); closeConfirmDialogs(); closeNewFile?.();
+  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { mounted = false; attachDrops.stop(); stopWatching?.(); clearRootToolbar?.(); disposeAssetPreview?.(); shared.dispose(); window.removeEventListener('lolly:trash-changed', onTrashChanged); scenePreviews.destroy(); flushUndoToasts(); cancelArrivalAah(); tileSelect.destroy(); tileMenu.destroy(); unwireEscape(); featuredHandle?.destroy(); featuredHandle = null; tpl.destroy(); closeMenu(); closeConfirmDialogs(); closeNewFile?.();
     overlayModal?.close(); releaseSearch?.(); };
-  await reload();
+  await initialLoad;
+  if (!mounted) return;
   void sweepTrash();   // age out trash entries past the 30-day retention (silent)
   // A stale /p/<id> deep link to a deleted folder falls back to root.
   if (folderId && folderId !== UNCAT && folderId !== TEMPLATES && !folders.some(f => f.id === folderId)) folderId = null;

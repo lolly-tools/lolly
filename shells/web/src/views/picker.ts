@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { editorWindows } from '../lib/editor-windows.ts';
+import { pickerSessions, loadPickerLibrary } from './picker-sessions.ts';
 import { startPickerAssetDrag } from '../lib/card-drag-motion.ts';
 import { liftCard } from '../lib/card-launch.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
@@ -41,7 +41,6 @@ import { mountAssetFilePicker } from '../components/asset-file-picker.ts';
 
 import { focusPickerCard as focusCard, movePickerSelection, createCollectToast, flashCard, renderTabCounts, guidedCollection, mountGuidedCollection } from './picker-feedback.ts';
 import '../styles/picker.css';   // async CSS chunk (lazy view - not on the landing)
-import { isHiddenSlot } from '../lib/batch-slots.ts';
 import { archiveBudgetFor, archiveMemberFile, readArchiveMembers, readUploadArchiveBytes } from '../lib/archive-ingest.ts';
 import DOMPurify from 'dompurify';
 import { videoImportFacts } from '../lib/video-device-check.ts';
@@ -2165,7 +2164,7 @@ async function render(
   // The folder tree may resolve before (or without) the user-image / session lists;
   // paint the Projects tab as soon as it's ready so folders show without waiting.
   foldersReady.then(() => {
-    if (activeTab === 'projects') renderProjects(searchInput.value.trim().toLowerCase());
+    if (!closed && activeTab === 'projects') renderProjects(searchInput.value.trim().toLowerCase());
   });
 
   // Load saved sessions in parallel too (only when composing is possible). Restrict
@@ -2175,25 +2174,13 @@ async function render(
     await host.state.list()
       .then(list => {
         if (closed) return;
-        sessions = (list ?? [])
-          .filter(e => e.slot && !e.slot.startsWith('__batch__:') && !e.slot.startsWith('__learning__:') && !isHiddenSlot(e.slot)) // single-tool, not trashed
-          // Collect mode files the SESSION itself (kept editable), so any single-tool
-          // session whose tool still ships qualifies - it needn't render to an image.
-          .filter(e => e.toolId && (collect ? toolById.has(e.toolId) : isEmbeddable(toolById.get(e.toolId), needsSvg)))
-          .map(e => {
-            const t = toolById.get(e.toolId);
-            return {
-              slot: e.slot, toolId: e.toolId, label: e.label,
-              toolName: t?.name ?? e.toolId, toolIcon: t?.icon ?? null,
-              thumb: e.thumb ?? null, preview: e.preview ?? null, updatedAt: e.updatedAt,
-            };
-          })
-          .sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')));
+        sessions = pickerSessions(list, toolById, !!collect, needsSvg);
         const q = searchInput.value.trim().toLowerCase();
         if (activeTab === 'sessions') renderSessions(q);
         else if (activeTab === 'projects') renderProjects(q); // session tiles + counts fill in
       })
       .catch(e => {
+        if (closed) return;
         host.log('warn', 'Failed to list saved sessions', { error: String(e) });
         sessions = [];
         if (activeTab === 'sessions') renderSessions('');
@@ -2201,16 +2188,9 @@ async function render(
       });
   }
 
-  const initialLibrary = Promise.all([foldersReady, loadUploads(true), loadSessions()]);
-  const stopWatching = editorWindows?.watch(async () => {
-    await initialLibrary;
-    if (closed) return;
-    await loadFolders();
-    if (closed) return;
-    await Promise.all([loadUploads(false), loadSessions()]);
-    if (!closed && activeTab === 'projects') renderProjects(searchInput.value.trim().toLowerCase());
+  loadPickerLibrary(templateAbort.signal, foldersReady, loadFolders, loadUploads, loadSessions, () => {
+    if (activeTab === 'projects') renderProjects(searchInput.value.trim().toLowerCase());
   });
-  if (stopWatching) templateAbort.signal.addEventListener('abort', stopWatching, { once: true });
 
   try {
     const [queried, checker] = await Promise.all([

@@ -135,6 +135,43 @@ test('scenes isolate projects, versions, guest and read-only mounts, and catch u
   assert.equal(b.read('title'), 'missed while asleep');
 });
 
+test('Save As drops queued peer edits and ignores hook completions from the previous slot', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { scene } = device();
+  const a = open(scene('main').windows);
+  const sibling = scene('ios-editor-b');
+  const b = open(sibling.windows);
+  await settle();
+  let release!: () => void;
+  const hook = new Promise<void>(resolve => { release = resolve; });
+  const apply = b.runtime.applyPatch;
+  b.runtime.applyPatch = async (values, options) => {
+    await apply(values, options);
+    await hook;
+  };
+  a.write('title', 'before save');
+  t.mock.timers.tick(80);
+  await settle();
+  assert.equal(b.read('title'), 'before save');
+  a.write('subtitle', 'old slot only');
+  t.mock.timers.tick(80);
+  await settle();
+  b.page.slot = 'design:copy';
+  sibling.windows.saved(b.runtime);
+  release();
+  await settle();
+  assert.equal(b.read('subtitle'), '');
+  assert.equal(b.page.applied, 0);
+  const copy = open(scene('copy').windows, 'design:copy');
+  await settle();
+  assert.equal(copy.read('title'), 'initial', 'no stale peer history is sent to new joiners');
+  copy.write('subtitle', 'new slot only');
+  t.mock.timers.tick(80);
+  await settle();
+  assert.equal(b.read('subtitle'), 'new slot only');
+  assert.equal(b.page.applied, 1);
+});
+
 test('asset pins travel without object URLs, file inputs, nested files or binary data', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { scene, sent } = device();

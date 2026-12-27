@@ -59,6 +59,7 @@ function linkEditor(port: WindowPort, editor: LocalEditor) {
     return slot && !isHiddenSlot(slot) ? JSON.stringify([editor.tool, editor.version, slot]) : null;
   }
   let key = identity();
+  let generation = 0;
   const active = () => !closed && scope && scope === port.scope() && key && key === identity() && editor.writable();
   function join() {
     if (active() && scope && key) port.send({ type: 'join', scope, from: port.label, key });
@@ -97,8 +98,10 @@ function linkEditor(port: WindowPort, editor: LocalEditor) {
     if (pending.size && !timer) timer = setTimeout(flush, 60);
   }
 
-  async function apply(incoming: Field[]) {
-    if (!active()) return;
+  async function apply(incoming: Field[], receivedAt: number) {
+    // Save As can switch the slot while a peer edit waits behind an input
+    // hook. Even a switch back to the original slot starts a new session.
+    if (receivedAt !== generation || !active()) return;
     const accepted = new Map<string, Field>();
     for (const field of incoming) {
       if (!field || !baseline.has(field.id) || !Number.isSafeInteger(field.tick) || field.tick <= 0 ||
@@ -131,14 +134,14 @@ function linkEditor(port: WindowPort, editor: LocalEditor) {
     baseline = model();
     undo.received(accepted.keys());
     await writing;
-    if (!active()) return;
+    if (receivedAt !== generation || !active()) return;
     for (const [id, field] of accepted) {
       if (!newer(field, fields.get(id))) continue;
       pending.delete(id);
       fields.set(id, field);
     }
     if (resolves) await editor.runtime.resolveRefs();
-    if (!active()) return;
+    if (receivedAt !== generation || !active()) return;
     baseline = model();
     editor.applied([...accepted.keys()]);
   }
@@ -149,6 +152,7 @@ function linkEditor(port: WindowPort, editor: LocalEditor) {
     saved() {
       if (identity() !== key) {
         leave();
+        generation++;
         key = identity(); fields.clear(); pending.clear();
         baseline = model(); join();
       } else { changed(); flush(); }
@@ -163,7 +167,8 @@ function linkEditor(port: WindowPort, editor: LocalEditor) {
       }
       if (!Array.isArray(message.fields)) return;
       if (message.type === 'welcome' && fields.size) send('edit', message.from, [...fields.values()]);
-      queue = queue.then(() => apply(message.fields)).catch(error => console.warn('[lolly] Editor update failed', error));
+      const receivedAt = generation;
+      queue = queue.then(() => apply(message.fields, receivedAt)).catch(error => console.warn('[lolly] Editor update failed', error));
     },
     dispose() { flush(); leave(); closed = true; undo.dispose(); },
   };

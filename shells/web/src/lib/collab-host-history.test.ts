@@ -228,7 +228,7 @@ test('the tool view takes its history role from mountHistoryRole and feeds peer 
   const view = [join(dir, '..', 'tool.ts'), ...readdirSync(dir).filter(f => f.endsWith('.ts') && !f.endsWith('.test.ts')).sort().map(f => join(dir, f))]
     .map(file => readFileSync(file, 'utf8')).join('\n');
   assert.match(view, /const historyRole = mountHistoryRole\(\{ toolId, collabHandle, ephemeralState, sessionSource: !!getCollabSessionSource\(\) \}\);/);
-  assert.match(view, /\.\.\.historyParticipation\(tview\.tool\.manifest, historyRole\.shared\),/, 'participation reads the role, so the host keeps local history');
+  assert.match(view, /const participation = historyParticipation\(tview\.tool\.manifest, historyRole\.shared\);\s+const actionsApi = renderActions\([\s\S]*?\.\.\.participation,/, 'participation reads the role, so the host keeps local history');
   assert.match(view, /historyRole\.followPeerEdits\(actionsApi\?\.history\)/, 'peer edits go to the history controller and nothing else');
   assert.doesNotMatch(view, /onPeerEdit\(/, 'the view never subscribes to peer edits itself, so the session log cannot hear them');
 });

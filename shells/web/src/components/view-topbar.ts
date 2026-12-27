@@ -107,13 +107,26 @@ export function mountViewTopbar(viewEl: HTMLElement, host: HostV1, opts: MountVi
   syncViewToggleIndicator(viewEl.querySelector<HTMLElement>('.gallery-topbar .view-toggle'), { scope: 'topbar' });
   const topbar = viewEl.querySelector<HTMLElement>('.gallery-topbar');
   if (topbar) void import('../lib/mobile-brand-logo.ts').then((m) => { if (topbar.isConnected) m.mountMobileBrandLogo(topbar, host, { logo: opts.showBrandLogo !== false }); }).catch(() => {});
-  // The profile pill's popover, lazy-loaded for the same reason as the language menu
-  // below and on the same terms: the pill's markup (including its menu semantics) is
-  // rendered above, and opening it is a gesture. attachProfileMenu's whole synchronous
-  // half was setting those two aria attributes, which viewTopbarHtml now writes - so
-  // what is deferred is only the popover body. Worth 1.9 KB gz off first paint: this is
-  // the topbar's only boot importer of it (plans/155 WP-3).
-  void import('./profile-menu.ts').then(m => m.attachProfileMenu(viewEl.querySelector<HTMLElement>('.profile-link'), host, opts.profileMenu));
+  // The link is live before its menu chunk arrives. Remember a plain click
+  // on this specific trigger so it cannot navigate to Settings or open a
+  // different view's menu after a remount.
+  const profile = viewEl.querySelector<HTMLAnchorElement>('.profile-link');
+  if (profile) {
+    let pending = false;
+    const waitForMenu = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      pending = !pending;
+    };
+    profile.addEventListener('click', waitForMenu);
+    void import('./profile-menu.ts').then(m => {
+      profile.removeEventListener('click', waitForMenu);
+      if (profile.isConnected) m.attachProfileMenu(profile, host, { ...opts.profileMenu, openOnAttach: pending });
+    }, () => {
+      profile.removeEventListener('click', waitForMenu);
+      if (pending && profile.isConnected) location.href = profile.href;
+    });
+  }
   const topRight = viewEl.querySelector<HTMLElement>('.gallery-topright');
   if (topRight) {
     if (topbar && typeof ResizeObserver === 'function') {

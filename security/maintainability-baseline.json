@@ -133,8 +133,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2278,
-      "largestFunctionLines": 1966,
+      "lines": 2276,
+      "largestFunctionLines": 1964,
       "importFanIn": 35,
       "importFanOut": 79,
       "typeEscapes": 3
@@ -148,9 +148,9 @@
     },
     "shells/web/src/views/projects.ts": {
       "lines": 1933,
-      "largestFunctionLines": 2521,
+      "largestFunctionLines": 2514,
       "importFanIn": 1,
-      "importFanOut": 69,
+      "importFanOut": 71,
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
