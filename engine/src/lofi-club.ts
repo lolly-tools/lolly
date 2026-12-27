@@ -65,7 +65,7 @@ const GARAGE_SUBS: readonly Figure[] = [
 const WARPS: readonly Figure[] = [
   [[0, 6, 2, 0], [6, 2, 0, 0], [10, 6, 3, 0]],
   [[0, 3, 0, 0], [3, 5, 10, 0], [10, 2, 0, 12], [12, 4, 2, 0]],
-  [[0, 8, 2, 0], [10, 2, 0, 0], [12, 4, 4, 12]],
+  [[0, 8, 2, 0], [10, 2, 0, 0], [12, 4, 2, 12]],
   [[0, 2, 0, 0], [3, 7, 9, 0], [10, 6, 2, 7]],
 ];
 /** Private school's log drum: low, few and sliding (`mod` 2), the knock off the beat, rarely up the octave. */

@@ -111,7 +111,7 @@ interface MouthSpec {
 function mouth(k: VoiceKit, out: AudioNode, t: number, len: number, m: MouthSpec): GainNode {
   const { ctx } = k;
   const input = ctx.createGain();
-  const [rub, ws] = drivenBy(ctx, m.rub, k.hq === true, m.rub >= 2.35 ? 'fold' : 'asym');
+  const [rub, ws] = drivenBy(ctx, Math.min(1.6, m.rub), true, 'soft');
   const n = m.curve.length;
   const up = new Float32Array(n);
   const down = new Float32Array(n);
@@ -124,11 +124,11 @@ function mouth(k: VoiceKit, out: AudioNode, t: number, len: number, m: MouthSpec
     for (let i = 0; i < 3; i++) {
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.value = Math.min(9000, vowel[0][i]! * (i === 0 ? 1 : m.bright ** 0.5));
+      bp.frequency.value = Math.min(6000, vowel[0][i]! * (i === 0 ? 1 : m.bright ** 0.5));
       bp.Q.value = m.q * (i === 0 ? 0.7 : 1);
       const lvl = ctx.createGain();
-      // A saw falls 6 dB an octave, so the upper peaks are lifted to stand as tall as the first.
-      lvl.gain.value = vowel[1][i]! * 2.2 * (vowel[0][i]! / vowel[0][0]!) ** 0.75;
+      // Gentle upper-formant tilt compensates for sawtooth rolloff without piercing 2-3 kHz spikes.
+      lvl.gain.value = vowel[1][i]! * 1.6 * (vowel[0][i]! / vowel[0][0]!) ** 0.42;
       input.connect(bp).connect(lvl).connect(g);
     }
     g.connect(rub);
@@ -143,22 +143,25 @@ function mouth(k: VoiceKit, out: AudioNode, t: number, len: number, m: MouthSpec
   const bg = ctx.createGain();
   bg.gain.value = m.body;
   input.connect(body).connect(bg).connect(rub);
-  // After the rub: the whole sound under 9 kHz, and the air over 3.5 kHz, opening with the mouth.
+  // Smooth upper rolloff keeps the talking character warm and free of digital fizz.
   const top = ctx.createBiquadFilter();
   top.type = 'lowpass';
-  top.frequency.value = Math.min(12000, 9000 * m.bright);
+  top.frequency.value = Math.min(7200, 5600 * m.bright);
   ws.connect(top).connect(out);
   if (m.air > 0) {
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
-    hp.frequency.value = 3500;
-    hp.Q.value = 0.9;
+    hp.frequency.value = 2800;
+    hp.Q.value = 0.7;
+    const airLp = ctx.createBiquadFilter();
+    airLp.type = 'lowpass';
+    airLp.frequency.value = 6500;
     const ag = ctx.createGain();
     const breath = new Float32Array(n);
-    for (let i = 0; i < n; i++) breath[i] = m.air * (0.35 + 0.65 * m.curve[i]!);
+    for (let i = 0; i < n; i++) breath[i] = m.air * (0.3 + 0.7 * m.curve[i]!);
     ag.gain.setValueAtTime(breath[0]!, 0);
     ag.gain.setValueCurveAtTime(breath, t, span);
-    ws.connect(hp).connect(ag).connect(out);
+    ws.connect(hp).connect(airLp).connect(ag).connect(out);
   }
   return input;
 }
@@ -188,21 +191,22 @@ function rough(k: VoiceKit, to: AudioNode, f: number, t: number, end: number, ce
   car.connect(g).connect(to);
 }
 
-/** The vowel pairs a growl talks in, and the shapes its mouth takes. */
+/** The vowel pairs a growl talks in, and the shapes its mouth takes (smooth musical swings, no buzzing gate). */
 const GROWL_VOWELS: ReadonlyArray<readonly [Vowel, Vowel]> = [[V.oh, V.ee], [V.aw, V.eh], [V.oo, V.ah], [V.er, V.ae], [V.oh, V.eh], [V.ah, V.ee]];
-const GROWL_SHAPES: readonly Shape[] = ['swing', 'wow', 'yoi', 'swing', 'gate'];
+const GROWL_SHAPES: readonly Shape[] = ['swing', 'wow', 'yoi', 'swing', 'wow'];
 
 /**
  * Growl: the rough source driven into the mouth, which talks at `rate` between a vowel
  * pair picked for the note. A fast, short note says one syllable; a long one swings, wows
- * or stutters.
+ * or yois smoothly in time with the tempo.
  */
 export function growl(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number, dur: number, rate: number, tone: Tone): void {
   const { ctx } = k;
   const f = mtof(midi);
   const len = Math.max(0.05, dur);
   const end = t + len + 0.08;
-  const r = Math.max(1, rate);
+  // Cap modulation rate musically so fast BPMs never turn growls into buzzing chatter.
+  const r = Math.min(5.5, Math.max(0.75, rate));
   const pair = GROWL_VOWELS[Math.floor(hash(midi, len, r, 1) * GROWL_VOWELS.length)]!;
   const shape = GROWL_SHAPES[Math.floor(hash(midi, len, r, 2) * GROWL_SHAPES.length)]!;
   const curve = curveOf(shape, len, r, tone.phase ?? 0);
@@ -218,22 +222,28 @@ export function growl(k: VoiceKit, out: AudioNode, t: number, midi: number, vel:
   scoop.Q.value = 1.3;
   scoop.gain.value = -5.5;
   scoop.connect(amp).connect(out);
-  const brightSpread = tone.take === 0 ? 0.94 : tone.take === 1 ? 1.06 : 1;
-  const input = mouth(k, scoop, t, len, { from: pair[0], to: pair[1], curve, q: 6.5, body: 1.05, bodyHz: 460, band: true, air: 1.45, rub: 2.15, bright: tone.bright * brightSpread });
-  const [push, ws] = drivenBy(ctx, 1.35 * tone.drive, true, 'asym');
+  const input = mouth(k, scoop, t, len, { from: pair[0], to: pair[1], curve, q: 4.4, body: 1.45, bodyHz: 520, band: true, air: 0.36, rub: 1.25, bright: tone.bright });
+  const [push, ws] = drivenBy(ctx, 0.85 * Math.min(2.2, tone.drive), true, 'soft');
   ws.connect(input);
-  rough(k, push, f, t, end, tone.take === undefined ? [-14, 0, 12] : tone.take === 0 ? [-14, -4] : [5, 13], 1.5 + 0.008 * (midi % 5), 3.0, 0.48, 1.07);
+  // Harmonic integer FM ratio (1.0 / 2.0) keeps the tearing growl strictly locked in key with the track.
+  rough(k, push, f, t, end, tone.take === undefined ? [-10, 0, 10] : tone.take === 0 ? [-10, -2] : [2, 10], tone.take === 1 ? 2.0 : 1.0, 0.68, 0.35, 1.0);
+  // Pitched octave-up saw locks the ear clearly onto the melody note inside the formant throat.
+  const oct = osc(k, 'sawtooth', f * 2, t, end);
+  oct.detune.value = tone.take === 1 ? 6 : -6;
+  const og = ctx.createGain();
+  og.gain.value = 0.42;
+  oct.connect(og).connect(push);
   // Octave-down square supplies throat weight above the sub crossover.
   const sq = osc(k, 'square', f / 2, t, end);
   const sg = ctx.createGain();
-  sg.gain.value = 0.4;
+  sg.gain.value = 0.24;
   sq.connect(sg).connect(push);
   if (tone.sub !== false) sub(k, out, t, f, vel * 0.9, dur);
 }
-const GROWL_LEVEL = 0.072;
+const GROWL_LEVEL = 0.095;
 
-/** The shapes a wobble's filter takes; a wobble mixes round swings, talking syllables, and crisp bubble chirps. */
-const WOBBLE_SHAPES: readonly Shape[] = ['swing', 'swing', 'bubble', 'wow', 'yoi', 'gate'];
+/** The shapes a wobble's filter takes: smooth musical swings, wows and yois (no buzzing gate). */
+const WOBBLE_SHAPES: readonly Shape[] = ['swing', 'swing', 'swing', 'wow', 'yoi'];
 const WOBBLE_VOWELS: ReadonlyArray<readonly [Vowel, Vowel]> = [[V.oo, V.ah], [V.oo, V.aw], [V.oh, V.ae], [V.oo, V.eh]];
 
 /**
@@ -246,48 +256,69 @@ export function wobble(k: VoiceKit, out: AudioNode, t: number, midi: number, vel
   const f = mtof(midi);
   const len = Math.max(0.05, dur);
   const end = t + len + 0.1;
-  const r = Math.max(0.5, rate);
+  // Cap LFO rate musically so short notes sweep cleanly rather than buzzing at audio rate.
+  const r = Math.min(5.0, Math.max(0.5, rate));
   const pair = WOBBLE_VOWELS[Math.floor(hash(midi, len, r, 3) * WOBBLE_VOWELS.length)]!;
   const shape = WOBBLE_SHAPES[Math.floor(hash(midi, len, r, 4) * WOBBLE_SHAPES.length)]!;
   const curve = curveOf(shape, len, r, tone.phase ?? 0);
   const amp = ctx.createGain();
   amp.gain.setValueAtTime(EPS, t);
   amp.gain.exponentialRampToValueAtTime(WOBBLE_LEVEL * vel, t + 0.004);
-  amp.gain.setTargetAtTime(EPS, t + len, 0.014);
+  amp.gain.setTargetAtTime(EPS, t + len, 0.018);
   amp.connect(out);
-  // Parallel classic 24 dB/oct resonant low-pass wobble sweep plus talking mouth.
-  const input = mouth(k, amp, t, len, { from: pair[0], to: pair[1], curve, q: 5.2, body: 1.45, bodyHz: 520, air: 0.9, rub: 1.7 * tone.drive, bright: tone.bright });
+  // Classic deep, pitch-tracking 24 dB/oct resonant low-pass wobble so every note sings clearly.
   const lpA = ctx.createBiquadFilter();
   const lpB = ctx.createBiquadFilter();
   const sweepCurve = new Float32Array(curve.length);
-  // Offset the two stereo takes' cutoff ceilings and resonance so the wobble stays wide.
-  const span = (tone.take === 1 ? 3950 : tone.take === 0 ? 2850 : 3400) * tone.bright;
-  const floor = tone.take === 1 ? 210 : 165;
+  const floor = Math.max(125, f * (tone.take === 1 ? 2.6 : 2.2));
+  const peak = Math.max(1200, Math.min(2600, f * (tone.take === 1 ? 28 : 24) * Math.min(1.25, tone.bright)));
+  const span = Math.max(400, peak - floor);
   for (let i = 0; i < curve.length; i++) sweepCurve[i] = floor + curve[i]! * span;
-  const qVal = tone.take === 1 ? 3.5 : 3.0;
+  lpA.type = 'lowpass';
+  lpB.type = 'lowpass';
+  lpA.Q.value = tone.take === 1 ? 2.3 : 1.9;
+  lpB.Q.value = 1.05;
   for (const lp of [lpA, lpB]) {
-    lp.type = 'lowpass';
-    lp.Q.value = qVal;
     lp.frequency.setValueAtTime(sweepCurve[0]!, 0);
     lp.frequency.setValueCurveAtTime(sweepCurve, t, Math.max(0.02, len));
   }
-  const [wubPush, wubWs] = drivenBy(ctx, 1.6 * tone.drive, true, 'asym');
+  const [wubPush, wubWs] = drivenBy(ctx, 0.85 * Math.min(2.2, tone.drive), true, 'soft');
+  const wubSmooth = ctx.createBiquadFilter();
+  wubSmooth.type = 'lowpass';
+  wubSmooth.frequency.value = 4400;
   const wubGain = ctx.createGain();
-  wubGain.gain.value = 0.52;
+  wubGain.gain.value = 0.96;
   lpA.connect(lpB).connect(wubPush);
-  wubWs.connect(wubGain).connect(amp);
-  rough(k, lpA, f, t, end, tone.take === 1 ? [11] : [-11], 1.5, 1.5, 0.55, 1.0);
-  const sq = osc(k, 'square', f, t, end);
-  sq.detune.value = tone.take === 1 ? -7 : 7;
+  wubWs.connect(wubSmooth).connect(wubGain).connect(amp);
+  // Subtle warm talking body adds organic vowel movement without harsh upper-mid peaks.
+  const bodyGain = ctx.createGain();
+  bodyGain.gain.value = 0.28;
+  bodyGain.connect(amp);
+  const input = mouth(k, bodyGain, t, len, { from: pair[0], to: pair[1], curve, q: 2.5, body: 1.1, bodyHz: 460, air: 0, rub: 0.72, bright: tone.bright });
+  const sawA = osc(k, 'sawtooth', f, t, end);
+  sawA.detune.value = tone.take === 1 ? 7 : -7;
+  const sawB = osc(k, 'sawtooth', f, t, end);
+  sawB.detune.value = tone.take === 1 ? -3 : 3;
+  // Clear pitched octave-up saw cuts cleanly above the sub crossover so the melody sings.
+  const sawOct = osc(k, 'sawtooth', f * 2, t, end);
+  sawOct.detune.value = tone.take === 1 ? 5 : -5;
+  const octG = ctx.createGain();
+  octG.gain.value = 0.62;
+  const sq = osc(k, 'square', f * 0.5, t, end);
+  sq.detune.value = tone.take === 1 ? -4 : 4;
   const sg = ctx.createGain();
-  sg.gain.value = 0.65;
-  osc(k, 'sawtooth', f, t, end).connect(input);
+  sg.gain.value = 0.22;
+  sawA.connect(lpA);
+  sawB.connect(lpA);
+  sawOct.connect(octG);
+  octG.connect(lpA);
+  sawA.connect(input);
+  octG.connect(input);
   sq.connect(sg);
-  sg.connect(input);
   sg.connect(lpA);
   if (tone.sub !== false) sub(k, out, t, f, vel, dur);
 }
-const WOBBLE_LEVEL = 0.165;
+const WOBBLE_LEVEL = 0.145;
 
 /**
  * Foghorn: a long, flat, held note. Five saws (three at the note, two an octave up) and a
@@ -307,10 +338,9 @@ export function fog(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: n
   amp.gain.setValueAtTime(FOG_LEVEL * vel, t + len);
   amp.gain.exponentialRampToValueAtTime(EPS, t + len + 0.015);   // and stops dead
   amp.connect(out);
-  const fogSpread = tone.take === 0 ? 0.94 : tone.take === 1 ? 1.06 : 1;
-  const input = mouth(k, amp, t, len, { from: V.oh, to: V.aw, curve, q: 3.4, body: 1.25, bodyHz: 1350, air: 1.75, rub: 2.1 * (0.7 + 0.3 * tone.drive), bright: tone.bright * fogSpread });
+  const input = mouth(k, amp, t, len, { from: V.oh, to: V.aw, curve, q: 2.6, body: 1.2, bodyHz: 1100, air: 0.4, rub: 1.1, bright: tone.bright });
   const one = tone.take === undefined;
-  rough(k, input, f, t, end, one ? [-13, 0, 12] : tone.take === 0 ? [-13, 3] : [-3, 12], 0.5, 0.35, 1, 1);
+  rough(k, input, f, t, end, one ? [-10, 0, 10] : tone.take === 0 ? [-10, 3] : [-3, 10], 1.0, 0.28, 0.6, 1);
   for (const c of one ? [-7, 8] : tone.take === 0 ? [-7] : [8]) {
     const o = osc(k, 'sawtooth', f * 2, t, end);
     o.detune.value = c;
@@ -350,9 +380,10 @@ export function jump(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
   const f = mtof(midi);
   const len = Math.max(0.06, dur);
   const end = t + len + 0.25;
-  const stutter = rate > 0 && rate * len >= 1;
-  const pair = JUMP_VOWELS[Math.floor(hash(midi, len, rate, 5) * JUMP_VOWELS.length)]!;
-  const curve = stutter ? curveOf('gate', len, rate, 0) : curveOf('wow', len + 0.2, 0, 0);
+  const stutterRate = Math.min(6, rate);
+  const stutter = stutterRate > 0 && stutterRate * len >= 1;
+  const pair = JUMP_VOWELS[Math.floor(hash(midi, len, stutterRate, 5) * JUMP_VOWELS.length)]!;
+  const curve = stutter ? curveOf('gate', len, stutterRate, 0) : curveOf('wow', len + 0.2, 0, 0);
   // A stab rings on after its note for a moment; a stutter is cut by its gate.
   const ring = stutter ? len : len + 0.2;
   const amp = ctx.createGain();
@@ -373,16 +404,15 @@ export function jump(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
   hp.frequency.value = 260;
   hp.Q.value = 1.0;
   hp.connect(amp).connect(out);
-  const jumpSpread = tone.take === 0 ? 0.94 : tone.take === 1 ? 1.06 : 1;
-  const input = mouth(k, hp, t, ring, { from: pair[1], to: pair[0], curve, q: 6.2, body: 0.4, bodyHz: 940, band: true, air: 1.45, rub: 2.35, bright: tone.bright * jumpSpread });
-  const [push, ws] = drivenBy(ctx, 1.65 * tone.drive, true, 'fold');
+  const input = mouth(k, hp, t, ring, { from: pair[1], to: pair[0], curve, q: 4.2, body: 0.65, bodyHz: 860, band: true, air: 0.35, rub: 1.25, bright: tone.bright });
+  const [push, ws] = drivenBy(ctx, 0.95 * Math.min(2.2, tone.drive), true, 'soft');
   ws.connect(input);
-  // Crisp metallic FM jump-up snap with downward pitch bend.
-  rough(k, push, f * 2, t, end, tone.take === 1 ? [12] : [-12], 2.76, 2.85, 0.3, tone.take === undefined ? 1.24 : 1.18);
+  // Punchy harmonic jump-up snap locked tightly to pitch (no +3-semitone sour bend).
+  rough(k, push, f * 2, t, end, tone.take === 1 ? [8] : [-8], 2.0, 0.72, 0.25, tone.take === undefined ? 1.02 : 1.015);
   const ng = ctx.createGain();
-  ng.gain.setValueAtTime(0.5, t);
-  ng.gain.exponentialRampToValueAtTime(EPS, t + 0.025);
-  noiseAt(k, t, 0.035).connect(ng).connect(input);
+  ng.gain.setValueAtTime(0.32, t);
+  ng.gain.exponentialRampToValueAtTime(EPS, t + 0.02);
+  noiseAt(k, t, 0.03).connect(ng).connect(input);
   if (tone.sub !== false) sub(k, out, t, f, vel * 0.9, Math.min(len, 0.25));
 }
-const JUMP_LEVEL = 0.115;
+const JUMP_LEVEL = 0.16;

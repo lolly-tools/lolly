@@ -64,6 +64,7 @@ import { playGrain } from './lofi-grains.ts';
 import { BeatRepeat, playGlitch, repeatSlice } from './lofi-glitch.ts';
 import * as BR from './lofi-breaks.ts';
 import * as GA from './lofi-garage.ts';
+import * as EL from './lofi-electronic.ts';
 import { houseOrgan } from './lofi-organ.ts';
 import { DidgePlayer } from './lofi-didge-player.ts';
 import { DIDGE_LEAD, readBird, readDidge } from '../../../../engine/src/lofi-straya.ts';
@@ -144,13 +145,13 @@ const NATURE_ROOM = 0.18;
 const SECTION_ROOM: Partial<Record<string, number>> = { intro: 1.25, break: 1.35, outro: 1.4, bridge: 1.15, build: 1.1, drop: 0.85 };
 /**
  * The styles whose supersaw is played as the layered future-bass chord (lib/lofi-future.ts):
- * Sherbert only. Sugar's and the other styles' supersaw stays the four-saw chord it was.
+ * Sherbert and the electronic bass/club styles, keeping Sugar and non-electronic styles untouched.
  */
-const LAYERED_SAWS = new Set<LofiMood>(['sherbert']);
+const LAYERED_SAWS = new Set<LofiMood>(['sherbert', 'dubstep', 'brostep', 'dnb', 'dnbDark', 'dnbRave', 'electro', 'breakbeat']);
 /** The styles built on drops, whose builds sweep a high-pass up the music. */
 const SWEEPS = new Set<LofiMood>(['dnbJump', 'dnbDark', 'dnbLiquid', 'dnbDeep', 'dnbRave', 'italo', 'sugar', 'sherbert', 'kpop', 'chiptune', 'nudisco', 'synthwave', 'acid', 'electro', 'dubstep', 'brostep', 'dnb', 'amapiano', 'citypop', 'dream', 'fantasy', 'breakbeat', 'funkyHouse', 'ukGarage', 'cpop', 'jungle']);
 /** The styles that throw a phrase's last lead note into the echo, and those that keep a little echo on the lead throughout. */
-const THROWS = new Set<LofiMood>(['balearic', 'italo', 'reggae', 'synthwave', 'sugar', 'sherbert', 'kpop', 'dream', 'fantasy', 'triphop', 'rnb', 'citypop', 'chiptune', 'dubstep', 'amapiano', 'ska', 'lofiHouse', 'yacht', 'botanica', 'ukGarage', 'privateSchool', 'noosa', 'mandopop', 'cpop', 'jungle']);
+const THROWS = new Set<LofiMood>(['balearic', 'italo', 'reggae', 'synthwave', 'sugar', 'sherbert', 'kpop', 'dream', 'fantasy', 'triphop', 'rnb', 'citypop', 'chiptune', 'dubstep', 'brostep', 'dnb', 'dnbLiquid', 'dnbDark', 'dnbRave', 'electro', 'breakbeat', 'funkyHouse', 'amapiano', 'ska', 'lofiHouse', 'yacht', 'botanica', 'ukGarage', 'privateSchool', 'noosa', 'mandopop', 'cpop', 'jungle']);
 const ECHO_ALWAYS = new Set<LofiMood>(['synthwave', 'dream', 'reggae']);
 const ECHO_BED = 0.12;
 /** The drums' room send, at the middle of the arrangement; the room slider and the section scale the send. */
@@ -180,10 +181,10 @@ const VARIANT: { keys: Record<LofiStyle['keys'], number>; lead: Record<LiveLead,
   // so they take most of the measured difference, not the whole difference. The electric
   // guitars (the keys' electric and the lead guitars) set their own level, as their
   // velocity chooses how hard the string is picked (lib/lofi-lead-guitars.ts).
-  keys: { rhodes: 1, felt: 0.93, wurli: 1.4, pluck: 1.8, pad: 1, supersaw: 1, nylon: 1.8, crunch: 1, heavy: 1, buzzsaw: 1, clean: 1, fuzz: 1, wall: 1, wah: 1, chiparp: 1.6, steel: 1, banjo: 2, honky: 1, organ: 2.2, brass: 2, jazzbox: 2, electric: 1, harp: 1.3, choir: 1, future: 1.5, tar: 1, santur: 1, zheng: 1.2, koto: 1, shamisen: 1, kora: 1.2, balafon: 1.1, strings: 1, grand: 1, surf: 1, combo: 2.2, houseOrgan: 1, horns: 1, didgeridoo: 0.7, yidaki: 0.7 },
-  lead: { vibes: 1, flute: 0.82, kalimba: 1.7, chip: 0.8, angel: 0.76, pulse: 2.4, guitar: 1, overdrive: 1, synthwave: 0.86, metal: 1, panflute: 0.56, nylon: 1.9, riff: 1, twang: 1, banjo: 1.5, harmonica: 0.55, sax: 1, trumpet: 1, clarinet: 1, pedal: 0.44, fiddle: 1, bells: 1.6, chop: 1, bit: 1,
+  keys: { rhodes: 1, felt: 0.93, wurli: 1.4, pluck: 1.8, pad: 1, supersaw: 1, acidArp: 1.45, nylon: 1.8, crunch: 1, heavy: 1, buzzsaw: 1, clean: 1, fuzz: 1, wall: 1, wah: 1, chiparp: 1.6, steel: 1, banjo: 2, honky: 1, organ: 2.2, brass: 2, jazzbox: 2, electric: 1, harp: 1.3, choir: 1, future: 1.5, tar: 1, santur: 1, zheng: 1.2, koto: 1, shamisen: 1, kora: 1.2, balafon: 1.1, strings: 1, grand: 1, surf: 1, combo: 2.2, houseOrgan: 1, horns: 1, didgeridoo: 0.7, yidaki: 0.7 },
+  lead: { vibes: 1, flute: 0.82, kalimba: 1.7, chip: 0.8, angel: 0.76, pulse: 2.4, glideLead: 1, guitar: 1, overdrive: 1, synthwave: 0.86, metal: 1, panflute: 0.56, nylon: 1.9, riff: 1, twang: 1, banjo: 1.5, harmonica: 0.55, sax: 1, trumpet: 1, clarinet: 1, pedal: 0.44, fiddle: 1, bells: 1.6, chop: 1, bit: 1,
     santur: 1, ney: 1, kamancheh: 1, erhu: 1, dizi: 1, zheng: 1, pipa: 1, shakuhachi: 1, koto: 1, shamisen: 1, kora: 1, balafon: 1, harp: 1.3, steel: 1, tar: 1, viola: 1, cello: 1, doublebass: 1, surf: 1, chorus: 1, none: 0, flugelhorn: 1, tenorhorn: 1, yidaki: 1, turntable: 0.5,
-    chopFemale: 1, chopMale: 1, chopBaritone: 1, chopChild: 1, chopOctave: 1, chopChoir: 1, chopGroup: 1,
+    chopFemale: 1, chopMale: 1, chopBaritone: 1, chopChild: 1, chopMachine: 1, chopOctave: 1, chopChoir: 1, chopGroup: 1,
     // The season's struck steel (lib/lofi-festive.ts), each note peaking with the bells' on the same phrase.
     glockenspiel: 1, celesta: 1, musicbox: 1.1,
     // Percussive's tuned objects (lib/lofi-found.ts).
@@ -191,7 +192,7 @@ const VARIANT: { keys: Record<LofiStyle['keys'], number>; lead: Record<LiveLead,
   // The reese is drum and bass's whole low end, so it sits about 4 dB up (Andy, 2026-11-08).
   // The tuba had sat 8.8 dB under the round bass (soloed, K-weighted, in nine styles where a
   // bass plays whole: 8.1 to 9.9 dB), so it takes the whole difference (bassVariant says where).
-  bass: { tubes: 1, round: 1, upright: 1.05, synth: 1.2, wobble: 1, growl: 1.8, reese: 1.6, slap: 1.6, screech: 1.7, pulse: 1, electro: 1, picked: 1, croak: 1, eight: 1, acid: 1, motown: 1, didgeridoo: 1.1, log: 1, deep: 1, warp: 1, tuba: 2.75, fog: 1, jump: 1 },
+  bass: { tubes: 1, round: 1, upright: 1.05, synth: 1.2, wobble: 1, growl: 1.8, reese: 1.6, slap: 1.6, screech: 1.7, pulse: 1, electro: 1, acidSaw: 1.15, picked: 1, croak: 1, eight: 1, acid: 1, motown: 1, didgeridoo: 1.1, log: 1, deep: 1, warp: 1, tuba: 2.75, fog: 1, jump: 1 },
   snare: { snare: 1, brush: 1.15, rim: 1.8, clap: 2.3, stack: 1, snap: 2 },
   hats: { hat: 1, shaker: 1.15, ride: 0.8, none: 0 },
 };
@@ -825,6 +826,7 @@ export class LofiStation {
         else if (keysV === 'steel') V.steelKeys(k, lanes.keys, t, note.midi, vel * VARIANT.keys[keysV], len, m);
         else if (S.STRING_KEYS.has(keysV)) S.keys(k, lanes.keys, t, note.midi, vel * VARIANT.keys[keysV], len);
         else if (keysV === 'houseOrgan') houseOrgan(k, lanes.keys, t, note.midi, vel * VARIANT.keys[keysV], len);
+        else if (EL.ELECTRO_KEYS.has(keysV)) EL.acidArp(k, lanes.keys, t, note.midi, vel * VARIANT.keys[keysV], len);
         // The band's after-beats, one player to a chord tone (lib/lofi-oompa.ts); in its own tunes, through its fader.
         else if (keysV === 'horns') OB.horns(k, OB.bandLane(k, lanes.keys, bar), bar.tune.seed, t, note.midi, vel, len);
         else if (P.PIANO_KEYS.has(keysV)) P.grand(k, lanes.keys, t, note.midi, vel * VARIANT.keys[keysV], len);
@@ -848,7 +850,7 @@ export class LofiStation {
       case 'bass': {
         // A wobble's, growl's or screech's swing is cycles a beat (the voice wants Hz); the
         // other basses' `mod` is how the note is played, passed as it is.
-        const swings = bassV === 'wobble' || bassV === 'growl' || bassV === 'screech' || bassV === 'fog' || bassV === 'jump';
+        const swings = bassV === 'wobble' || bassV === 'growl' || bassV === 'screech' || bassV === 'fog' || bassV === 'jump' || bassV === 'reese';
         const mod = swings ? (note.mod ?? 0) / spb : (note.mod ?? 0);
         const level = vel * bassVariant(bassV, bar) * 10 ** ((BASS_SEAT[bar.tune.mood] ?? 0) / 20);
         // The Didgeridoo: its drone, on the player that also plays its rhythm when the drone turns into one.
@@ -862,6 +864,7 @@ export class LofiStation {
           else if (H.HOUSE_BASSES.has(bassV)) H.bass(kit, out, at, midi, lvl, len, tn);
           else if (TALK.TALK_BASSES.has(bassV)) TALK.bass(bassV, kit, out, at, midi, lvl, len, mod, tn);
           else if (GA.GARAGE_BASSES.has(bassV)) GA.bass(kit, out, at, midi, lvl, len, mod, spb, tn);
+          else if (EL.ELECTRO_BASSES.has(bassV)) EL.acidSaw(kit, out, at, midi, lvl, len, mod, tn);
           else V.bass(bassV, kit, out, at, midi, lvl, len, mod, tn);
         };
         // The electronic styles play a bass note as a stack: a mono sub under the bass's
@@ -917,6 +920,7 @@ export class LofiStation {
           else if (S.STRING_LEADS.has(v)) S.lead(v, k, seat, at, note.midi + shift, level, len, mod, from === undefined ? undefined : from + shift);
           else if (LG.LEAD_GUITARS.has(v)) LG.lead(v, k, seat, at, note.midi + shift, level, len, mod, from === undefined ? undefined : from + shift, how);
           else if (W.WORLD_LEADS.has(v as LofiStyle['lead'])) W.lead(v as LofiStyle['lead'], k, seat, at, note.midi + shift, level, len, mod, from === undefined ? undefined : from + shift);
+          else if (EL.ELECTRO_LEADS.has(v)) EL.glideLead(k, seat, at, note.midi + shift, level, len, from === undefined ? undefined : from + shift);
           else V.lead(v as LofiStyle['lead'], k, seat, at, note.midi + shift, level, len, mod, from === undefined ? undefined : from + shift);
         };
         // A horn section: in the styles built on one, a horn's line is played by the

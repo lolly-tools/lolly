@@ -29,23 +29,22 @@ interface Finish {
 
 const FINISH: Partial<Record<LofiMood, Finish>> = {
   sherbert: { side: 3, from: 500, air: 4, airFrom: 4800, lift: 3 },
-  // The bass styles, tuned against measured drops (docs/generated-music.md): keep the sub
-  // mono, carve a little mud around 480 Hz in dubstep/brostep, widen the mids and upper
-  // harmonics, and push a presence shelf near 2.4-2.8 kHz through a soft ceiling.
-  dubstep: { side: 5.0, from: 420, air: 1.8, airFrom: 5600, mid: [1.4, 2400], scoop: [-2.0, 480], lift: 4.4 },
-  brostep: { side: 5.2, from: 420, air: 1.8, airFrom: 5600, mid: [1.5, 2600], scoop: [-1.8, 480], lift: 4.5 },
-  electro: { side: 3.8, from: 460, air: 1.4, airFrom: 5800, mid: [1.0, 2000], lift: 3.6 },
-  funkyHouse: { side: 4.2, from: 420, air: 2.4, airFrom: 5600, mid: [1.2, 2000], lift: 3.8 },
-  ukGarage: { side: 5.2, from: 360, air: 2.0, airFrom: 5600, mid: [1.0, 2000], lift: 3.4 },
-  breakbeat: { side: 5.2, from: 360, air: 1.8, airFrom: 5600, mid: [1.0, 2200], lift: 3.6 },
+  // The bass styles: warm clean mids, mono sub, and open uncompressed air above 9 kHz
+  // (extrapolated beyond the reference AAC brick-wall rolloff).
+  dubstep: { side: 3.8, from: 480, mid: [6.4, 960], air: 2.2, airFrom: 9500, lift: 3.2 },
+  brostep: { side: 4.0, from: 480, mid: [6.6, 980], air: 2.2, airFrom: 9500, lift: 3.4 },
+  electro: { side: 3.4, from: 500, mid: [6.5, 960], air: 2.4, airFrom: 9500, lift: 3.2 },
+  breakbeat: { side: 3.8, from: 480, mid: [6.0, 960], air: 2.2, airFrom: 9500, lift: 3.2 },
+  funkyHouse: { side: 3.0, from: 480, mid: [5.4, 940], air: 2.4, airFrom: 9000, lift: 3.2 },
+  ukGarage: { side: 3.4, from: 480, mid: [5.2, 960], air: 2.2, airFrom: 9200, lift: 3.0 },
   lofiHouse: { side: 4.8, from: 320, air: 1.6, airFrom: 5800, lift: 2.8 },
   triphop: { side: 5.8, from: 280, air: 1.4, airFrom: 5800, lift: 2.2 },
-  dnb: { side: 6.2, from: 460, air: 2.0, airFrom: 5600, mid: [1.5, 2800], lift: 4.2 },
-  dnbJump: { side: 6.2, from: 460, air: 1.4, airFrom: 5800, mid: [1.2, 2600], lift: 4.0 },
-  dnbDark: { side: 6.5, from: 440, air: 1.8, airFrom: 5600, mid: [1.6, 2800], scoop: [-1.2, 460], lift: 4.3 },
-  dnbLiquid: { side: 6.2, from: 480, air: 2.2, airFrom: 5800, lift: 2.8 },
-  dnbDeep: { side: 4.5, from: 550, air: 1.2, airFrom: 5800, lift: 2.5 },
-  dnbRave: { side: 6.0, from: 500, air: 1.8, airFrom: 5800, mid: [0.8, 2200], lift: 4.0 },
+  dnb: { side: 5.2, from: 500, mid: [6.8, 980], air: 2.4, airFrom: 9500, lift: 3.2 },
+  dnbJump: { side: 5.2, from: 500, mid: [6.4, 980], air: 2.0, airFrom: 9800, lift: 3.2 },
+  dnbDark: { side: 5.4, from: 480, mid: [7.0, 960], air: 2.2, airFrom: 9500, lift: 3.2 },
+  dnbLiquid: { side: 5.6, from: 460, mid: [4.2, 960], air: 2.8, airFrom: 9000, lift: 2.8 },
+  dnbDeep: { side: 4.2, from: 520, mid: [4.4, 920], air: 2.0, airFrom: 9500, lift: 2.6 },
+  dnbRave: { side: 5.2, from: 500, mid: [6.4, 980], air: 2.4, airFrom: 9500, lift: 3.2 },
   // The chip and retro styles, measured 2026-11-21 against classic chip and console music
   // (measurement only). There the octave from 500 Hz to 1 kHz is the loudest thing in the
   // mix (2 to 7 dB under the whole), the top octave is rolled away (21 to 29 dB under), the

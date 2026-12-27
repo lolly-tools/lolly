@@ -21,7 +21,7 @@ import { arnhemOf, arnhemUnison } from './lofi-arnhem.ts';
 import { mulberry32 } from './zzfx-compose.ts';
 
 /** The four voices a chop is sung in. */
-export const CHOP_VOICES = ['female', 'male', 'baritone', 'child'] as const;
+export const CHOP_VOICES = ['female', 'male', 'baritone', 'child', 'deepMachine'] as const;
 export type ChopVoice = typeof CHOP_VOICES[number];
 
 /**
@@ -29,7 +29,7 @@ export type ChopVoice = typeof CHOP_VOICES[number];
  * octave under, a children's choir and a mixed group. Their ids are in the composer's
  * LOFI_LEADS too, so a link can name any of them.
  */
-export const CHOP_LEADS = ['chop', 'chopFemale', 'chopMale', 'chopBaritone', 'chopChild', 'chopOctave', 'chopChoir', 'chopGroup'] as const;
+export const CHOP_LEADS = ['chop', 'chopFemale', 'chopMale', 'chopBaritone', 'chopChild', 'chopMachine', 'chopOctave', 'chopChoir', 'chopGroup'] as const;
 export type ChopLead = typeof CHOP_LEADS[number];
 /** Whether a lead is one of the vocal chops. */
 export const isChopLead = (lead: string): lead is ChopLead => (CHOP_LEADS as readonly string[]).includes(lead);
@@ -89,7 +89,8 @@ const octave = (barMean: number, female: ChopSinger, under: 'male' | 'baritone' 
 
 /** A singer at the octave that voice sings a line in. */
 function solo(voice: ChopVoice, barMean: number, speed = 1): ChopSinger {
-  return one(voice, voice === 'baritone' ? baritoneShift(barMean) : voice === 'male' ? -12 : 0, speed);
+  const shift = voice === 'deepMachine' ? (barMean - 24 > 54 ? -36 : -24) : voice === 'baritone' ? baritoneShift(barMean) : voice === 'male' ? -12 : 0;
+  return one(voice, shift, speed);
 }
 
 type Odds<T extends string> = Partial<Record<T, number>>;
@@ -121,14 +122,14 @@ const PLANS: Partial<Record<LofiMood, ChopPlan>> = {
   hiphop: { voices: { female: 10, male: 7, baritone: 3 }, up: 0.3, speed: [1.04, 1.12] },
   triphop: { voices: { female: 4, male: 1 } },
   lofiHouse: { voices: { female: 7, male: 3 }, up: 0.4, speed: [1.03, 1.12] },
-  funkyHouse: { voices: { female: 13, male: 7 }, up: 0.4, octave: 0.2, under: { baritone: 1 } },
-  ukGarage: { voices: { female: 3, male: 1 }, up: 0.8, octave: 0.15, under: { male: 1 } },
-  breakbeat: { voices: { female: 13, male: 7 }, up: 0.7, octave: 0.2, under: { male: 1, baritone: 1 } },
+  funkyHouse: { voices: { female: 11, male: 6, deepMachine: 4 }, up: 0.4, octave: 0.2, under: { baritone: 1 } },
+  ukGarage: { voices: { female: 10, male: 4, deepMachine: 4 }, up: 0.8, octave: 0.15, under: { male: 1 } },
+  breakbeat: { voices: { female: 10, male: 5, deepMachine: 5 }, up: 0.7, octave: 0.2, under: { male: 1, baritone: 1 } },
   jungle: { voices: { female: 13, male: 7 }, up: 0.7, octave: 0.2, under: { male: 1, baritone: 1 } },
-  dnb: { voices: { female: 13, male: 7 }, up: 0.7, octave: 0.2, under: { male: 1, baritone: 1 } },
-  dubstep: { voices: { female: 7, male: 2, baritone: 1 }, up: 0.7, octave: 0.3, under: { baritone: 1 } },
-  brostep: { voices: { female: 7, male: 2, baritone: 1 }, up: 0.7, octave: 0.3, under: { baritone: 1 } },
-  electro: { voices: { female: 7, male: 3 }, up: 0.6, octave: 0.2, under: { male: 1 } },
+  dnb: { voices: { female: 10, male: 5, deepMachine: 5 }, up: 0.7, octave: 0.2, under: { male: 1, baritone: 1 } },
+  dubstep: { voices: { female: 6, male: 2, baritone: 1, deepMachine: 3 }, up: 0.7, octave: 0.3, under: { baritone: 1 } },
+  brostep: { voices: { female: 6, male: 2, baritone: 1, deepMachine: 3 }, up: 0.7, octave: 0.3, under: { baritone: 1 } },
+  electro: { voices: { female: 5, male: 3, deepMachine: 4 }, up: 0.6, octave: 0.2, under: { male: 1 } },
   // A botanica moment: a child's voice now and then, and some tunes' breakdowns sung by a children's choir.
   botanica: { voices: { female: 14, child: 3, male: 3 }, choir: 0.25, choirIn: ['break'] },
   dream: { voices: { female: 4, child: 1 }, choir: 0.25, choirIn: ['break'] },
@@ -202,6 +203,7 @@ export function chopCast(lead: ChopLead, bar: ChopBar): ChopSinger[] {
     case 'chopMale': return [solo('male', m)];
     case 'chopBaritone': return [solo('baritone', m)];
     case 'chopChild': return [solo('child', m)];
+    case 'chopMachine': return [solo('deepMachine', m)];
     case 'chopOctave': return octave(m, solo('female', m));
     case 'chopChoir': return choir();
     case 'chopGroup': return group(m);
