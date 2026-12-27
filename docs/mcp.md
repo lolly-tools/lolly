@@ -1,22 +1,24 @@
 # MCP Server
 
-Connect an AI assistant or an agent runtime to Lolly to make on-brand files: a QR code, a badge, a chart or a slide deck, as SVG, PNG, PDF and more. A render includes a link to open the result in Lolly.
+Connect an assistant to Lolly to make a QR code, badge, chart or slide deck. Each render includes an editable link.
 
-The quickest start needs no account. In Claude Code, run:
+For a quick start in Claude Code, run this command. The public endpoint needs no account.
 
 ```bash
 claude mcp add --transport http lolly https://lolly.tools/api/mcp
 ```
 
-Then ask: "Use Lolly to make a QR code for https://example.com as an SVG."
-
-The agent lists the tools, reads one tool's inputs, renders the tool and returns the file. Tools are data, so a new tool reaches a server as a catalog update with no change to the server's code.
+Try asking “Use Lolly to make a QR code for https://example.com as an SVG.” The agent finds a tool, checks its inputs and returns the file and link.
 
 Each server draws with its content profile's design system. The public server on lolly.tools uses Lolly Demo. Read the `lolly://design-context` resource to see which design system a server uses, with its colours, type, logos and house rules.
 
-[AI agents](/info/ai-agents.html) compares this server with the other ways an agent can drive Lolly, [AI Design MCPs Compared](/info/compare-ai-design-mcps.html) compares Lolly with commercial MCP servers, [Mental Model and Common Gotchas](/info/mental-model-and-gotchas.html) covers common surprises, and [Collaborating with agents](/info/collaborating-with-agents.html) covers everyday creator workflows across phones, browsers, local models, chat apps and Lolly Work.
+See [Collaborating with agents](/info/collaborating-with-agents.html) for everyday workflows or [Common gotchas](/info/mental-model-and-gotchas.html) for troubleshooting.
 
-::: note Three meanings of "token" in Lolly
+::: details Compare ways to connect
+[AI agents](/info/ai-agents.html) covers other ways to control Lolly. [AI Design MCPs Compared](/info/compare-ai-design-mcps.html) compares commercial servers.
+:::
+
+::: details Three meanings of "token" in Lolly
 - **Design token (W3C DTCG):** a named brand value such as `{color.semantic.text}` stored in `tokens.json` ([Design Tokens](/info/design-tokens.html)).
 - **Service token (`lwt_...`):** a scoped bearer credential minted in Lolly Work for headless automation and partner agents on `/api/v1/mcp` ([Partners' agents](/info/manage/partner-agents.html)).
 - **LLM context/output token:** the words and markup billed by an AI model when you send prompts or ask a model to hand-code coordinates.
@@ -27,12 +29,14 @@ Each server draws with its content profile's design system. The public server on
 
 For a public QR code, use the command above. For an existing file, local browser rendering or an organisation account, pick the narrowest MCP mode that covers the job.
 
+::: details Compare access, permissions and time limits
 | Mode | Endpoint / Transport | Auth & Lifetime | Capabilities & Boundary |
 | --- | --- | --- | --- |
 | **Remote open HTTP** | `https://lolly.tools/api/mcp` | None; zero install (60 calls/min per address + shared daily budget) | Browser-free tier: vector (`svg`, `emf`, `eps`, `dxf`, `penpot`), data/text, captions, palettes, and `png`/`exr`/`hdr` for SVG-native tools. |
 | **Open-document co-editing** | `/live/mcp` (via `lolly_live_connect`) | Document invitation bearer token; 10-minute join window | Nine document-scoped tools for one open document. Every edit can be undone. No server files or off-document rendering. |
 | **Local `stdio` MCP** | `pnpm run mcp` (or desktop/CLI local checkout) | None (runs on your machine) | Full tool list plus `files_*` and live tools, local design system, and every browser-tier format (PDF, PPTX, raster, video) after `pnpm run mcp:install-browser`. |
 | **Lolly Work org & partner MCP** | Self-hosted `POST /api/v1/mcp` | Scoped service token (`lwt_...`, 1 to 365 days) | Headless CI, org automation, and governed [partner portals](/info/manage/partner-portals-mcp.html) (default 120 calls/min, 2,000 renders/day). Personal invitations stay on `/api/workspace/mcp`. |
+:::
 
 For a terminal setup, see [repository instructions](/info/build/ai-agents.html#instructions-for-a-repository-agent). For chat, see [Install Lolly in ChatGPT](#install-lolly-in-chatgpt).
 
@@ -54,6 +58,7 @@ or PPTX slide XML in LLM output tokens. Route those tasks through Lolly instead:
 ```
 :::
 
+::: details Formats available on each endpoint
 The endpoint determines who can connect, which tools are available and which export formats it can render. Use `tools/list` to inspect a connection.
 
 | Endpoint | Who can connect | What it makes |
@@ -61,6 +66,7 @@ The endpoint determines who can connect, which tools are available and which exp
 | `https://lolly.tools/api/mcp`, the **open** endpoint | Anyone. No token and no sign-in; calls are limited per address and per day (see [Limits on the open endpoint](#limits-on-the-open-endpoint)). | Vector (`svg`, `emf`, `eps`, `eps-cmyk`, `dxf`, `penpot`), data and text (`html`, `md`, `txt`, `json`, `csv`, `ics`, `vcf`), captions (`srt`, `vtt`, `ttml`, `scc`), palettes (`css`, `scss`, `gpl`) and, for SVG-native tools, `png` plus the float formats `exr` and `hdr` (with `hdr` set). |
 | `https://mcp.lolly.tools/mcp`, the **full** endpoint | Whoever holds the access token from the operator, by OAuth or bearer. | Everything a tool declares: vector, every raster format, print PDF (CMYK and crop marks included) and animation and video (`gif`, `apng`, `webm`, `mp4`). |
 | **Your own machine**, over stdio or local HTTP | You. No token is needed over stdio. | Every format, once the scoped browser is installed with `pnpm run mcp:install-browser`. In a checkout, the server builds the web shell it renders through on first use. |
+:::
 
 Start with the open endpoint. It needs no setup and covers every SVG-native tool. Tools laid out in HTML, such as `design` and `chart`, draw in the browser tier, so rendering or looking at them needs the full endpoint or your own machine. So does print PDF. Run large files and heavy automation on your own machine.
 
@@ -89,6 +95,7 @@ A render on any endpoint runs **the same render path a person's export runs**. T
 
 Point any MCP client that speaks Streamable HTTP at `https://lolly.tools/api/mcp`. No sign-in is needed:
 
+::: details Open endpoint configuration and connection check
 ```json
 {
   "mcpServers": {
@@ -97,13 +104,16 @@ Point any MCP client that speaks Streamable HTTP at `https://lolly.tools/api/mcp
 }
 ```
 
-In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the thirty tools):
+In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank.
+
+To check with `curl` (expect a JSON list of the thirty tools):
 
 ```bash
 curl -s -X POST https://lolly.tools/api/mcp \
   -H "content-type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
+:::
 
 ### The full endpoint (access token)
 
@@ -119,8 +129,9 @@ curl -s -X POST https://lolly.tools/api/mcp \
 
 Then ask the agent to *"list the Lolly tools"* or *"render the wordmark tool as a PNG."*
 
-**With a bearer token (CLI or any HTTP client).** The full endpoint also accepts the raw token, so scripted clients skip the OAuth steps. Most MCP clients take a config entry like:
+Scripted clients can also use the access token directly.
 
+::: details Bearer token configuration and connection check
 ```json
 {
   "mcpServers": {
@@ -141,6 +152,7 @@ curl -s -X POST https://mcp.lolly.tools/mcp \
   -H "content-type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
+:::
 
 ### Install Lolly in ChatGPT
 
@@ -201,9 +213,13 @@ The server's prompts guide an agent in this order:
 - <!--i:seal--> **Prove it, when asked.** `lolly_verify` shows that a file the agent holds is an untouched Lolly export.
 :::
 
-Every input and export control is a URL parameter, defined by [URL mode](/info/url-mode.html) and [Reserved URL parameters](/info/url-parameters.html). The MCP `query` argument, a share link, the CLI's `--flag=value` pairs and the hot-link render URL are one contract under four transports. The reserved parameters an agent uses most are `format`, `width`, `height`, `unit` and `dpi`, `profile`, `_spots`, `password`, `bleed` and `marks`, the provenance switches (`c2pa`, `imprint`, `durable`, `meta`), `_madewith` (the [design-system record](/info/exporting.html#the-design-system-record), on unless `_madewith=0`), `hdr` and `depth`, `cuts`, `s`, `lang`, `emoji` and `emojifx`, plus `fps`, `seconds`, `wait`, `codec` and `vq` for the motion formats.
+Every input and export control is a URL parameter. See [URL mode](/info/url-mode.html) and [Reserved URL parameters](/info/url-parameters.html).
+
+::: details How queries and formats work
+The MCP `query` argument, a share link, the CLI's `--flag=value` pairs and the hot-link render URL are one contract under four transports. The reserved parameters an agent uses most are `format`, `width`, `height`, `unit` and `dpi`, `profile`, `_spots`, `password`, `bleed` and `marks`, the provenance switches (`c2pa`, `imprint`, `durable`, `meta`), `_madewith` (the [design-system record](/info/exporting.html#the-design-system-record), on unless `_madewith=0`), `hdr` and `depth`, `cuts`, `s`, `lang`, `emoji` and `emojifx`, plus `fps`, `seconds`, `wait`, `codec` and `vq` for the motion formats.
 
 You can ask only for a format the tool declares, and `lolly_describe_tool` lists them. The call is the same for a QR tool's `svg` or an animated tool's `mp4`; the server decides how to produce the file. [Every format Lolly can open and make](/info/formats.html) lists them all. To ask whether Lolly reads or writes a format, call `lolly_list_tools` with a format filter, or fetch [`/info/capabilities.json`](/info/capabilities.json). Each format has a page at `/info/formats/<token>/`, and each common conversion has one at `/info/convert/<in>-to-<out>/`.
+:::
 
 ::: details One vocabulary across the CLI and this server
 `lolly_verify` and the CLI's `lolly validate --json` give the same answer in the same words. Both report a `verdict` slug from one shared table (`made-with-lolly`, `delivered-by-lolly`, `likely-made-with-lolly`, `credential-expired`, `credential-intact`, `credential-broken`, `no-credential`) with `resolved` (the engine's semantic verdict) and the full verifier `report`. The slugs are frozen: an existing one is never re-pointed, and a new engine state adds a new slug. A consumer needs only a default branch.
@@ -216,15 +232,23 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 <!--i:eti-hammer-->
 ## The thirty tools
 
-**Discover and describe:**
+To edit a draft in chat, call `lolly_chat_edit` with a `patch` such as `{"url":"https://example.com"}`. You get a PNG preview and an editable link. For an SVG file, use `lolly_render`.
 
+::: details Update a draft or undo an edit
+1. Send the returned `draftId` and latest `revision` with a `patch` of just the changed inputs, or with `undo: true`.
+2. If another client changed the draft, send `draftId` alone to read the latest values. Check which edits you still want before sending another change.
+
+Use `textOnly: true` to skip both the preview and its checks.
+:::
+
+::: details Find a tool and check its inputs
 | Tool | Does |
 |---|---|
 | `lolly_list_tools` | List or search the catalogue by text, status, category, format or capability. `limit` keeps the matches small. |
 | `lolly_describe_tool` | One tool's input JSON Schema, formats, canvas size and examples, plus `emojiSets`, the emoji sets this deployment registers. |
+:::
 
-**Check and inspect a document before you spend a render:**
-
+::: details Inspect, measure and package a document
 | Tool | Does |
 |---|---|
 | `lolly_validate` | Check tool inputs, and Lolly Design structure, with path-specific errors and warnings. Draws nothing. |
@@ -236,38 +260,38 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 | `lolly_measure_text` | Where a plain Lolly Design text layer's lines break and how tall it is, before it is drawn. Works on the open endpoint. |
 | `lolly_draw_icon` | A two-tone icon in the design system's colours, from strokes the agent places on a 24 grid, with a picture to check. Draws nothing it was not given. |
 | `lolly_compose` | Slides laid out from the slide master's archetypes, as a Lolly Design document. |
+:::
 
-**Explain the design system:**
-
+::: details Look up design tokens
 | Tool | Does |
 |---|---|
 | `lolly_inspect_tokens` | Why a design token has its value, without rendering. Writes nothing. |
+:::
 
-**Start from what the piece has to do:**
-
+::: details Choose tools for a brief
 | Tool | Does |
 |---|---|
 | `lolly_resolve_intent` | The tool for each surface, its input values, what is missing and why, from a stated purpose. Renders nothing and stores nothing. |
 | `lolly_bom` | Preview, render or export an `.ics` schedule for a Campaign Bill of Materials (`CampaignBomV1`), with Release Packet sidecars. |
+:::
 
-**Build a link or render:**
-
+::: details Build an editable link or render a file
 | Tool | Does |
 |---|---|
 | `lolly_build_url` | A shareable, editable link and a raw render URL, without rendering. |
 | `lolly_render` | Render a tool to a file. Returns the bytes and the editable link. |
+:::
 
-**Look at a render in its own coordinates:**
-
+::: details Edit in chat and inspect a preview
 | Tool | Does |
 |---|---|
-| `lolly_chat_edit` | Start a draft or pass `draftId` and the latest `revision` with a `patch` of changed inputs or `undo: true`. If another client changed the draft, read the latest values with `draftId` alone before deciding which edits to keep. Returns a link and a PNG preview. Set `textOnly` to skip the preview and its checks. Use `lolly_render` for SVG export. |
+| `lolly_chat_edit` | Preview changes to a draft, undo an edit or reopen the draft in Lolly. |
 | `lolly_look` | The render with a labelled grid, or one region enlarged to read small type. For looking only, never an export. |
 | `lolly_sample_color` | The colours at points, each compared with the active design system. |
 | `lolly_trace_edges` | The edges in a render or image as polylines in document units, longest first. |
+:::
 
-**On-device file utilities (bytes in, bytes out):**
-
+::: details Transform, verify and check files
 | Tool | Does |
 |---|---|
 | `lolly_transform` | Run an on-device file utility (`strip-data`, `pages`) on a file you supply. A utility with several operations takes the choice in `inputs`, as `{"operation": "compress"}` does for `pages`. |
@@ -280,6 +304,7 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 | `lolly_scaffold_tool` | The starting files of a new tool of one kind: `badge`, `card`, `label`, `chart` or `poster`. |
 | `lolly_check_tool` | Check a tool you wrote, sent as its files. Findings with stable codes, and each drawing as SVG text. |
 | `lolly_make_tool` | Package a tool you wrote as one `.lolly` a person opens in Lolly. With any error it returns the findings and no file. |
+:::
 
 On an authenticated connection with a file scope, six more tools appear for importing a private file once and working on its handle: `files_import`, `files_list`, `files_download`, `files_convert`, `files_report` and `files_delete`.
 
@@ -312,6 +337,7 @@ On an authenticated connection with a file scope, six more tools appear for impo
 
 For Lolly Design, start from `templateId`, an optional `presetId` and a few input overrides; `lolly_describe_tool` lists the starting points. The same arguments work with validate, compile, inspect, measure, URL building and render. Inspect the template once to find its stable layer ids, then send `layerPatches: [{ "id": "s1title", "set": { "text": "Your title" } }]` to replace content without resending layer geometry. An agent can start from a slide deck or a square poster without inventing coordinates.
 
+::: details Add a text layer and change its contents
 Use `layerOperations` to change the set of layers. It supports strict stable-id `add`, `duplicate`, `remove`, `reparent` and `reorder` operations. Reorder anchors must be siblings. Reparent keeps the layer's geometry and accepts a destination `artboardId` (`null` means the pasteboard), plus an optional destination sibling anchor. Every duplicate takes an explicit `newId`; duplicating a non-empty artboard also needs a complete `childIds` map. Removing a non-empty artboard needs `cascade: true`. Operations run before `layerPatches`, so a newly created or moved layer can be patched in the same call:
 
 ```json
@@ -330,6 +356,7 @@ Use `layerOperations` to change the set of layers. It supports strict stable-id 
   ]
 }
 ```
+:::
 
 <a id="rebrand-renovate-a-deck-in-stages"></a>
 ### Lolly Rebrand: renovate a deck, in stages
@@ -362,6 +389,7 @@ When an agent rebuilds a deck in Lolly Design rather than renovating it with `lo
 - <!--i:check--> **Check the result.** `lolly_check` against the source or its inventory, then revise the layers its house-rule findings and writing score name, and check again.
 :::
 
+::: details What the inventory and check reports contain
 `lolly_read` takes `{file}` and returns the content inventory (schema `content-inventory-v1`) with counts per kind: text in reading order with roles and runs, speaker notes with paragraphs and line breaks kept apart, pictures by content hash with placement and crop, tables and charts as data, plus the class of every object. An inventory over 128 KB comes back as an embedded JSON resource instead of inside the structured result. Pictures come back as facts (hash, type, size, placement); `media: "inline"` also returns the bytes of each distinct picture, one embedded resource each. No text recognition runs, so a slide that is one picture of a slide reads as a picture (`ocr` is `false`). The same reader as `lolly read --json`.
 
 `lolly_check` returns the same report `lolly check --json` writes (schema `check-report-v1`): five families (`structure`, `render`, `brand`, `verify`, `fidelity`), each `ran`, `skipped`, `unavailable` or `failed` with a reason, and one findings list. Each finding has a stable `code`, a `severity`, the `layerId` where there is one, the message the app shows and a `fix` where one is safe. Findings are data, so the call is a tool error only when the request or the file cannot be read.
@@ -369,6 +397,7 @@ When an agent rebuilds a deck in Lolly Design rather than renovating it with `lo
 For a Lolly Design document or a `.lolly`, the `verify` family also carries one `verify.writing-score` finding: the writing score Lolly Verify shows for the document's visible text, with hidden layers left out. It is `info` below the strong band and `warn` at it, never `error`, and its evidence gives the score, the band and the layers that hold the strongest flagged phrases. The score is a signal, not a verdict. Read the score with the house-rule findings in the `brand` family: revise the layers they name and check again. The score never blocks a render.
 
 The render family (clipped text, contrast and font coverage on the painted page, with the document's pictures painted) needs the browser tier. A hosted server runs it only where it has a browser and a web shell to drive: the browser image with `LOLLY_WEB_BASE` set. On `lolly.tools/api/mcp`, which has no browser, it reports `unavailable` and the other families still run. Lolly Verify runs with text recognition off on every server. On a hosted server the file and the source travel in one request, so pass the `lolly_read` inventory instead of the source deck.
+:::
 
 ::: details What lolly_check takes and the exit codes it reports
 `lolly_check` takes exactly one of `file` (a Lolly Design document, a `.lolly` or an export), `toolId: "design"` with `inputs`, `templateId`, `layerOperations` and `layerPatches` as `lolly_render` takes them, or a compiled `document`.
@@ -431,6 +460,7 @@ Every tool that takes a Lolly Design source lowers them first, to ordinary layer
 
 `lolly_render` takes `c2pa`. Its effect depends on which tier makes the file, and the result says which tier. A browser-free render is SVG or PNG from an SVG-native tool such as `qr-code`. A browser-tier render is everything that needs the web shell: any PDF, and SVG or PNG from a tool laid out in HTML, such as `certificate`.
 
+::: details Credential settings, verification and exceptions
 | You pass | Browser-free render | Browser-tier render |
 |---|---|---|
 | Nothing | No credential. | The web shell's own credential, valid for 30 days, unless the tool opts out. |
@@ -444,6 +474,7 @@ This server's credentials are self-signed. Passing `intent` with no `c2pa` adds 
 **`c2pa: "off"` removes the credential and nothing else.** An SVG that inlines artwork with its own credential, such as a catalog logo, loses that artwork's credential too, because a verifier reads it as the file's own. The Lolly Imprint stays until you pass `imprint: false`. The design-system record stays until you pass `madeWith: false`. The rest of the file's metadata stays. Before 1.2.0, server renders ignored `c2pa: "off"`, and an SVG with an inlined logo kept the logo's own credential, so check an older file with `lolly_verify` before you rely on it holding none.
 
 **On the browser tier, a credential from this server keeps the record of the pictures on the page.** The web shell's credential records each placed picture that carries a credential of its own, with that credential, and each picture declared AI-made. This server reads that record before replacing the web shell's credential, and writes the same ingredients and AI steps into its own, with the emoji in the render. It adds nothing that the web shell's credential did not hold. A TIFF is the exception: the web shell writes no credential there, so there is no record to carry.
+:::
 
 The [hot-link render URL](#hot-link-render-urls) ignores `c2pa`: Content Credentials are always off there.
 
@@ -470,8 +501,9 @@ From v1.0.7 to v1.1.3 a `pdf` rendered on the browser tier with `password` came 
 
 ### Emoji: name the set you want drawn
 
-Emoji in a render are drawn from a chosen set, never from the machine the server runs on. `lolly_render` and `lolly_build_url` both take two optional arguments for that choice and read them the same way:
+Choose an emoji set for `lolly_render` or `lolly_build_url`. Without a set, emoji appear as neutral placeholders. The server uses the same artwork for a given set on every machine.
 
+::: details Set names, style options and artwork sources
 | Argument | Takes |
 |---|---|
 | `emoji` | The set: `<id>@<version>` (`community/emoji/twemoji/color@17.0.3`), its last two segments (`twemoji/color@17.0.3`), or a bare id when exactly one version is registered. |
@@ -484,11 +516,14 @@ Call `lolly_describe_tool` first and read **`emojiSets`**: one row per registere
 - **With no `emoji` argument, every emoji draws as a neutral placeholder.** Nothing falls back to the operating system's emoji font, on any surface.
 - **Simple SVG text uses shaped outlines and pack artwork.** Unsupported positioning, bidi or missing fonts produce a neutral placeholder with a layout diagnostic. `emojifx` with no `emoji` picks a treatment with no artwork to treat, and is reported as a warning.
 - **The sources are recorded.** A render that placed pack artwork reports the pack's credit and licence in its `Rights:` line, and writes one Content Credential source per distinct glyph where the format can carry one. A browser-tier render takes the same census on the server, so a PDF or an MP4 records its sources too.
+:::
 
 <!--i:eti-folder-shared-->
 ## Resources and prompts
 
-The server also exposes read-only **MCP resources**, so agents need not guess asset ids or brand colours. Read `lolly://skill` first:
+Read `lolly://skill` for the agent workflow. Use `lolly://assets` to find an asset id for `lolly_render`. Clients with MCP Apps can show draft controls, preview warnings and Undo in chat.
+
+::: details MCP resource addresses and contents
 
 | Resource | Contents |
 |---|---|
@@ -508,9 +543,9 @@ The server also exposes read-only **MCP resources**, so agents need not guess as
 | `lolly://tool/{id}/preview` | The tool's committed gallery preview, where one exists: SVG as text, or WebP or PNG as a base64 blob. |
 | `lolly://asset/{id}` | A catalog asset (logo, palette, font) resolved to bytes. |
 
-Read `lolly://assets` once, then pass a real id to any `asset`-typed input in `lolly_render`.
+:::
 
-The server also publishes **MCP prompts**, for clients that show them as slash commands or quick actions:
+Clients can show **MCP prompts** as slash commands or quick actions.
 
 - **`create-branded-asset`**, the generic guided workflow: give it a plain-language `brief` (and optionally a `format`) and it walks the agent through picking a tool, reading its schema, rendering and sharing the editable link.
 - **One prompt per featured tool**, named by tool id and built from the live catalog at request time. Its arguments are the tool's inputs (required ones first), its description is the tool's blurb and its message includes the tool's example looks. A newly featured tool gets a prompt automatically, and a pinned prompt keeps working even if the tool later leaves the featured set (only the listing is curated).
@@ -532,8 +567,9 @@ A GET's query string ends up in the host's access logs, and a link's inputs can 
 
 Fetching one sends the server only what is in the URL. Your on-device documents, sessions and uploads can never appear in one. The [privacy policy](/info/privacy.html) says what the host keeps.
 
-Its scope is narrow:
+Use public tool and catalog data only. This route has no accounts and serves browser-free formats.
 
+::: details Hot-link formats, limits and caching rules
 - **No auth, no accounts, no state.** It renders public tool and catalog data only, and nothing is stored per request.
 - **Official and community tools only.** Anything else is a 404.
 - **Browser-free formats only**: `svg`, `emf`, `eps`, `eps-cmyk`, `dxf`, `exr`, `hdr`, `penpot`, `html`, `md`, `txt`, `json`, `csv`, `ics`, `vcf`, the caption files `srt`, `vtt`, `ttml` and `scc` for a tool such as `captions`, the palette files `css`, `scss` and `gpl` for `color-palette`, plus `png` for SVG-native tools such as `qr-code`. A format that needs the browser tier returns a `400`; use `lolly_render` or the app for those.
@@ -544,6 +580,7 @@ Its scope is narrow:
 - **`noindex`.** Search engines do not index your renders.
 
 The route's parameters, refusals and headers are described in OpenAPI 3.1 at [`/openapi.json`](/openapi.json). An operator switches the route off with `LOLLY_DISABLE_RENDER_GET=1`, and every such URL then returns 404.
+:::
 
 <!--i:eti-lock-->
 ## Authentication and security

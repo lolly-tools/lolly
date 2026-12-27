@@ -43,12 +43,6 @@ const RASTER_ALLOWED: Record<string, string> = {
   // honest for everything that is not a screenshot of a control.
   //
   // The three publishing shots were the last `format=jpg` baselines in the docs.
-  'seq-sound-strip':
-    'The subject is the timeline panel with a selected AUDIO clip, whose bar is a '
-    + 'canvas-painted waveform (clip-thumbs) carrying the clip-warning amber/red '
-    + 'tint - the very thing the shot documents. Canvas paint has no vector form '
-    + 'to walk; the sibling seq-sound-eq shot crops to the DOM-only EQ popover '
-    + 'and stays SVG. Added 2026-09-02 with the Sound section.',
   // gallery + aud-gallery-landscape left this list 2026-07-31: the missing top nav was a
   // walker defect, not a property of the page. `.gallery-topbar` is `display: contents`,
   // whose getBoundingClientRect() is 0x0, and the walker's `rect.width < 0.5` guard was
