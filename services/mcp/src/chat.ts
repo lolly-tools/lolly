@@ -67,6 +67,10 @@ export interface WorkChat extends Draft {
 // writes this cache. Work sessions stay on their originating instance.
 const publicDrafts = new Map<string, Draft>();
 const chatFailure = (text: string): ToolCallResult => ({ isError: true, content: [{ type: 'text', text }] });
+const changedDraft = (): ToolCallResult => ({
+  ...chatFailure('Draft changed. Refresh before editing.'),
+  _meta: { 'lolly.tools/draftChanged': true },
+});
 const expired = (draft: Draft) => !Number.isFinite(draft.expiresAt) || draft.expiresAt <= Date.now();
 
 function standalone(args: Values): Draft | undefined {
@@ -126,7 +130,7 @@ export async function editChat(args: Values, render: LookRender, base: string, w
     const draft = work ?? standalone(args);
     if (!draft || expired(draft) || (args.draftId && draft.draftId !== args.draftId)) return chatFailure('Invitation or draft unavailable or expired.');
     const { toolId, templateId, presetId, revision, draftId } = draft;
-    if (args.revision !== undefined && args.revision !== revision) return chatFailure('Draft changed. Refresh before editing.');
+    if (args.revision !== undefined && args.revision !== revision) return changedDraft();
     const { manifest } = await loadToolCached(toolId);
     const seed = templateId ? await loadTemplateSeed(toolId, templateId, presetId) : undefined;
     const inline = templateId ? manifest.templates?.find(t => t.id === templateId) : undefined;
@@ -223,8 +227,8 @@ export async function editChat(args: Values, render: LookRender, base: string, w
       }
     }
     const permitted = new Set(fields().map(field => field.id));
-    if (expired(draft) || draft.revision !== revision || !coloursAllowed() || current.some(f => !permitted.has(f.id)))
-      return chatFailure('Draft changed or invitation expired. Refresh before editing.');
+    if (expired(draft)) return chatFailure('Invitation or draft unavailable or expired.');
+    if (draft.revision !== revision || !coloursAllowed() || current.some(f => !permitted.has(f.id))) return changedDraft();
     const notices = visibleNotices(inputNotices, permitted, toolId === 'qr-code');
     const writes = changed.filter(id => values[id] !== priorValues[id]);
     if (restored) draft.history = (draft.history ?? []).slice(0, -1);

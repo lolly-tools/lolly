@@ -308,3 +308,82 @@ test('Undo history is bounded, skips reads and never overwrites unrelated Work v
   }
   assert.ok((await edit({ undo: true, textOnly: true }, work)).isError);
 });
+
+test('a second client editing during preview keeps the newest draft and offers recovery without replay', async t => {
+  const { cardResource } = await import('../src/chat-card.ts');
+  const { window } = new JSDOM(cardResource.text, { runScripts: 'dangerously' });
+  t.after(() => window.close());
+  const doc = window.document;
+  const calls: { id: number; params: { arguments: Record<string, unknown> } }[] = [];
+  window.addEventListener('message', e => { if (e.data.method === 'tools/call') calls.push(e.data); });
+  const receive = (data: object) => window.dispatchEvent(new window.MessageEvent('message', { source: window, data: { jsonrpc: '2.0', ...data } }));
+  const notify = (params: ToolCallResult) => receive({ method: 'ui/notifications/tool-result', params });
+  const input = () => doc.querySelector<HTMLInputElement>('[name=url]')!;
+  const button = (name: string) => doc.querySelector<HTMLButtonElement>('[data-' + name + ']');
+  const type = (suffix: string) => {
+    input().value = destination + suffix;
+    input().dispatchEvent(new window.Event('input'));
+  };
+  const submit = async () => {
+    doc.querySelector('form')!.dispatchEvent(new window.Event('submit', { cancelable: true }));
+    await delay(20);
+  };
+  const first = await edit({ patch: { url: destination }, textOnly: true });
+  const { draftId, revision } = first.structuredContent;
+  notify(first);
+  type('/a');
+  await submit();
+  const other = await edit({ draftId, revision, patch: { url: destination + '/b' }, textOnly: true });
+  const newer = await edit({ draftId, revision: revision + 1, patch: { url: destination + '/c' }, textOnly: true });
+  notify(newer);
+  notify(other);
+  const rejected = await edit({ ...calls[0]!.params.arguments, textOnly: true });
+  assert.ok(rejected.isError);
+  receive({ id: calls[0]!.id, result: rejected });
+  assert.equal(input().value, destination + '/a');
+  assert.ok(button('reload'), 'a notification during the rejected edit must remain available');
+  type('/still-local');
+  await submit();
+  assert.equal(calls.length, 1, 'no write while there is an unresolved conflict');
+  button('reload')!.click();
+  assert.equal(input().value, destination + '/c');
+  assert.equal(button('reload'), null);
+
+  // A host may provide just the error reply, without a separate notification.
+  type('/unsent');
+  await submit();
+  const fourth = await edit({ draftId, revision: revision + 2, patch: { url: destination + '/d' }, textOnly: true });
+  const stale = await edit({ ...calls[1]!.params.arguments, textOnly: true });
+  receive({ id: calls[1]!.id, result: stale });
+  assert.ok(button('reload'));
+  button('reload')!.click();
+  await delay(20);
+  assert.deepEqual({ ...calls[2]!.params.arguments }, { draftId });
+  assert.equal(input().value, destination + '/unsent');
+  receive({ id: calls[2]!.id, result: { isError: true } });
+  assert.equal(input().value, destination + '/unsent');
+  button('reload')!.click();
+  await delay(20);
+  const read = await edit({ ...calls[3]!.params.arguments, textOnly: true });
+  receive({ id: calls[3]!.id, result: read });
+  assert.equal(input().value, destination + '/d');
+  assert.equal(read.structuredContent.revision, fourth.structuredContent.revision);
+  assert.equal(button('reload'), null);
+
+  // The first write succeeds, but the other client's next write reaches this card before its reply.
+  type('/accepted');
+  await submit();
+  const accepted = await edit({ ...calls[4]!.params.arguments, textOnly: true });
+  const last = await edit({ draftId, revision: accepted.structuredContent.revision, patch: { url: destination + '/last' }, textOnly: true });
+  type('/local');
+  notify(last);
+  receive({ id: calls[4]!.id, result: accepted });
+  assert.equal(input().value, destination + '/local');
+  assert.ok(button('reload'));
+  button('reload')!.click();
+  assert.equal(input().value, destination + '/last');
+  assert.equal(calls.length, 5);
+  notify({ content: [], structuredContent: { draftId, revision: 1000, controls: [null] } });
+  assert.equal(input().value, destination + '/last');
+  assert.match(doc.querySelector('.status')!.textContent!, /unavailable/);
+});

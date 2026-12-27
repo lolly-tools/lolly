@@ -95,3 +95,63 @@ test('sandboxed MCP card preserves focus across QR edits, Undo and a deliberate 
   assert.match(await frame.locator('#root').innerText(), /heading/i);
   assert.deepEqual(errors, []);
 });
+
+test('narrow touch cards keep controls reachable, long text readable and keyboard focus free to leave', {
+  skip: browserInstalled() ? false : 'Install Chromium with pnpm exec playwright install chromium',
+  timeout: 30_000,
+}, async t => {
+  const browser = await getBrowser();
+  t.after(closeBrowser);
+  const page = await browser.newPage({
+    viewport: { width: 360, height: 800 }, hasTouch: true, colorScheme: 'dark', reducedMotion: 'reduce',
+  });
+  const site = 'https://host.example.org/';
+  await page.route(site, route => route.fulfill({
+    contentType: 'text/html',
+    body: '<button>Before</button><iframe sandbox="allow-scripts" width="180" height="620"></iframe><button>After</button>',
+  }));
+  await page.goto(site);
+  const frame = page.frameLocator('iframe');
+  const load = async (html: string, root: string, structuredContent: object) => {
+    await page.evaluate(text => { document.querySelector('iframe')!.srcdoc = text; }, html);
+    await frame.locator(root).waitFor({ state: 'attached' });
+    await page.evaluate(data => {
+      document.querySelector('iframe')!.contentWindow!.postMessage({
+        jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { structuredContent: data },
+      }, '*');
+    }, structuredContent);
+  };
+  const long = 'VeryLongName'.repeat(12);
+  await load(cardResource.text, 'form', {
+    draftId: 'narrow', revision: 1, explicitPreview: true, openUrl: 'https://example.org/',
+    controls: [
+      { type: 'longtext', id: 'body', label: 'Body', value: 'مرحبا بالعالم' },
+      { type: 'color', id: 'ink', label: 'Ink', value: '#111111', palette: [{ name: long, value: '#111111' }] },
+    ],
+    notices: [{ severity: 'warn', message: long }],
+  });
+  await frame.getByRole('link').waitFor();
+  const layout = () => frame.locator('body').evaluate(body => ({
+    overflow: body.scrollWidth > body.ownerDocument.documentElement.clientWidth,
+    small: [...body.querySelectorAll<HTMLElement>('textarea, input, button, a, summary')].filter(el => {
+      const box = el.getBoundingClientRect();
+      return box.width > 0 && (box.width < 44 || box.height < 44);
+    }).map(el => el.tagName),
+  }));
+  assert.deepEqual(await layout(), { overflow: false, small: [] });
+  const body = frame.getByRole('textbox', { name: 'Body' });
+  assert.equal(await body.evaluate(e => getComputedStyle(e).direction), 'rtl');
+  await page.getByText('Before').focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await body.evaluate(e => document.activeElement === e));
+  await frame.getByRole('link').focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'After');
+  await load(resultCardResource.text, '#root', {
+    verdict: 'credential-intact', report: { intent: { prompt: long } },
+    findings: Array.from({ length: 6 }, (_, i) => ({ label: 'Finding', summary: long + i })),
+  });
+  await frame.locator('summary').tap();
+  assert.equal(await frame.locator('li:visible').count(), 6);
+  assert.deepEqual(await layout(), { overflow: false, small: [] });
+});

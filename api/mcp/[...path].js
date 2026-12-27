@@ -224868,15 +224868,17 @@ var UI_META = {
 var STYLE = `
 :root{color-scheme:light dark;--bg:Canvas;--fg:CanvasText;--muted:GrayText;--line:color-mix(in srgb,CanvasText 16%,transparent);--soft:color-mix(in srgb,CanvasText 6%,transparent);--accent:#008657;font:14px/1.4 var(--font-sans,system-ui,-apple-system,sans-serif)}
 *{box-sizing:border-box}
-body{margin:0;padding:12px;background:var(--bg);color:var(--fg);display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;overflow-wrap:anywhere}
 img{width:min(42vw,180px);max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;flex:none}
 main{flex:1 1 190px;min-width:0;display:flex;flex-direction:column;gap:8px}
 form{display:flex;flex-direction:column;gap:8px;margin:0}
-label{display:grid;gap:4px;font-weight:550;font-size:13px}
+label,.field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-weight:550;font-size:13px}
 input,textarea,select,button{font:inherit;min-width:0;min-height:36px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 input[type=color]{width:100%;height:38px;padding:2px}
 input[type=checkbox]{min-height:20px;width:20px;justify-self:start}
-button{cursor:pointer;background:var(--soft);font-weight:550}
+button{cursor:pointer;background:var(--soft);font-weight:550;max-width:100%;overflow-wrap:anywhere}
 button:disabled{opacity:.55;cursor:not-allowed}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .swatches{display:flex;flex-wrap:wrap;gap:6px}
@@ -224885,18 +224887,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .dot{width:12px;height:12px;border-radius:999px;border:1px solid var(--line);flex:none}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .notices{margin:0;padding-left:16px;font-size:12px}
-.notices li.warn{color:#9a5b00}
-.notices li.error{color:#b42318}
+.notices li.warn{color:light-dark(#935700,#ffc56b)}
+.notices li.error{color:light-dark(#b42318,#ffaaa1)}
 .facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:12px}
 .facts dt{color:var(--muted)}
 .facts dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:280px){.facts{grid-template-columns:minmax(0,1fr)}.facts dd{margin-bottom:5px}}
 .voice{margin:0;font-weight:550}
 .status{margin:0;font-size:12px;color:var(--muted)}
-a{color:var(--accent);font-size:13px;font-weight:550;text-decoration:none}
+a{color:light-dark(var(--accent),#74e0bf);font-size:13px;font-weight:550;text-decoration:none}
 a:hover{text-decoration:underline}
 details{font-size:12px}
 summary{cursor:pointer;color:var(--accent);padding:2px 0}
-@media (pointer:coarse){button,input,textarea,select,.sw,a,summary{min-height:44px}}
+@media (pointer:coarse){button,input,textarea,select,.sw,a,summary{min-width:44px;min-height:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 `;
 var SHARED_HELPERS = `
@@ -224953,8 +224956,18 @@ ${SHARED_HELPERS}
 const form = get('form'), statusLine = get('.status'), preview = get('img'), link = get('a'), button = get('[data-preview]'), notices = get('.notices'), bar = get('[data-bar]');
 let draft, timer, sequence = 0, flight, pending = {}, ready = false, revision = -1, toolId = 'qr-code', lastChanged = [];
 let canOpen = false, sending, retry = false;
+let newer, conflict = false, reading = false;
+function validDraft(data) {
+  return data && typeof data.draftId === 'string' && data.draftId && Number.isSafeInteger(data.revision)
+    && data.revision >= 0 && Array.isArray(data.controls) && data.controls.length <= 4
+    && data.controls.every(f => f && typeof f.id === 'string' && typeof f.label === 'string'
+      && ['text','longtext','url','color','select','number','boolean'].includes(f.type)
+      && (f.options == null || (Array.isArray(f.options) && f.options.every(o => o && o.value != null)))
+      && (f.palette == null || (Array.isArray(f.palette) && f.palette.every(p => p && typeof p.value === 'string'))))
+    && (data.notices == null || (Array.isArray(data.notices) && data.notices.every(n => n && typeof n.message === 'string')));
+}
 function syncActions() {
-  const busy = !!flight || Object.keys(pending).length > 0;
+  const busy = !!flight || conflict || Object.keys(pending).length > 0;
   const undo = bar.querySelector('[data-undo]');
   if (undo) {
     undo.disabled = busy;
@@ -224962,7 +224975,7 @@ function syncActions() {
   }
   const reload = bar.querySelector('[data-reload]');
   if (reload) reload.disabled = !!flight;
-  button.disabled = !!flight || !Object.keys(pending).length;
+  button.disabled = !!flight || conflict || !Object.keys(pending).length;
   link.hidden = busy || !link.hasAttribute('href');
 }
 link.onclick = event => {
@@ -224974,7 +224987,7 @@ function reportContext(status) {
   send('ui/update-model-context', { content: [{ type: 'text', text: JSON.stringify({ toolId, draftId: draft, revision, status, changedFieldIds: lastChanged }) }] });
 }
 function flush(extra) {
-  if (flight || (extra && Object.keys(pending).length)) return;
+  if (flight || conflict || (extra && Object.keys(pending).length)) return;
   const args = extra || (ready && Object.keys(pending).length ? { draftId: draft, patch: pending } : null);
   if (!args) return;
   if (!extra) { lastChanged = Object.keys(pending); pending = {}; ready = false; }
@@ -224998,13 +225011,47 @@ function scheduleEdit(id, val) {
   clearTimeout(timer);
   pending[id] = val;
   syncActions();
+  if (conflict) {
+    if (!reading) showConflict();
+    return;
+  }
   statusLine.textContent = 'Changes pending';
   if (button.hidden || retry) timer = setTimeout(queue, 300);
 }
+function showConflict() {
+  clearTimeout(timer);
+  ready = false;
+  conflict = true;
+  const dirty = Object.keys(pending).length > 0;
+  statusLine.textContent = dirty ? 'Draft changed elsewhere. Your edits are still in the form.' : 'Draft changed elsewhere.';
+  const reload = bar.querySelector('[data-reload]') || mk('button');
+  reload.textContent = dirty ? 'Discard edits and reload' : 'Reload draft';
+  reload.type = 'button';
+  reload.dataset.reload = '';
+  reload.onclick = () => {
+    if (flight) return;
+    if (newer) { acceptLatest(newer); return; }
+    reading = true;
+    flight = ++sequence;
+    syncActions();
+    statusLine.textContent = 'Reloading draft';
+    send('tools/call', { name: 'lolly_chat_edit', arguments: { draftId: draft } }, flight);
+  };
+  if (!reload.isConnected) bar.append(reload);
+  syncActions();
+}
+function acceptLatest(result) {
+  clearTimeout(timer);
+  flight = sending = newer = undefined;
+  pending = {};
+  conflict = reading = ready = false;
+  lastChanged = [];
+  display(result);
+}
 function display(result) {
   const data = result && result.structuredContent;
-  if (!data || result.isError) {
-    const reason = result?.content?.find(c => c.type === 'text')?.text;
+  if (!validDraft(data) || result.isError) {
+    const reason = Array.isArray(result?.content) && result.content.find(c => c?.type === 'text')?.text;
     statusLine.textContent = (preview.hidden ? 'Preview unavailable.' : 'Update failed. Showing the last good preview.') + (reason ? ' ' + reason : '');
     reportContext('failed');
     return;
@@ -225013,7 +225060,7 @@ function display(result) {
   draft = data.draftId;
   revision = data.revision;
   if (typeof data.toolId === 'string') toolId = data.toolId;
-  const image = Array.isArray(result.content) && result.content.find(c => c.type === 'image' && c.mimeType === 'image/png');
+  const image = Array.isArray(result.content) && result.content.find(c => c?.type === 'image' && c.mimeType === 'image/png');
   if (image) {
     preview.src = 'data:image/png;base64,' + image.data;
     preview.hidden = false;
@@ -225030,9 +225077,11 @@ function display(result) {
   const selEnd = active && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
   form.replaceChildren();
   for (const f of (data.controls || []).slice(0, 4)) {
-    const label = mk('label', '', f.label);
+    const label = f.type === 'color' ? mk('div', 'field', f.label) : mk('label', '', f.label);
     if (f.type === 'color' && Array.isArray(f.palette) && f.palette.length) {
       const swRow = mk('div', 'swatches');
+      swRow.setAttribute('role', 'group');
+      swRow.setAttribute('aria-label', f.label);
       for (const p of f.palette.slice(0, 8)) {
         const b = mk('button', 'sw');
         b.type = 'button';
@@ -225062,6 +225111,7 @@ function display(result) {
       if (f.type === 'select') for (const o of (f.options || [])) input.add(new Option(o.label, o.value));
       else if (f.type !== 'longtext') input.type = f.type === 'boolean' ? 'checkbox' : f.type;
       input.name = f.id;
+      if (f.type === 'text' || f.type === 'longtext') input.dir = 'auto';
       for (const k of ['required', 'pattern', 'min', 'max', 'step', 'maxLength']) if (f[k] != null) input[k] = f[k];
       if (input.type === 'checkbox') input.checked = !!f.value;
       else input.value = f.value ?? '';
@@ -225112,36 +225162,31 @@ window.addEventListener('message', event => {
     applyHost(msg.params);
   } else if (msg.method === 'ui/notifications/tool-result') {
     const incoming = msg.params?.structuredContent;
-    if (incoming && incoming.draftId !== draft) {
-      clearTimeout(timer);
-      flight = sending = undefined;
-      pending = {};
-      ready = false;
-      lastChanged = [];
+    if (!validDraft(incoming) || msg.params.isError) {
+      if (!flight && !conflict) display(msg.params);
+      return;
     }
-    if (!flight && !Object.keys(pending).length) display(msg.params);
-    else if (!flight && incoming?.revision > revision) {
-      clearTimeout(timer);
-      ready = false;
-      statusLine.textContent = 'Draft changed elsewhere. Your edits are still in the form.';
-      const reload = mk('button', '', 'Discard edits and reload');
-      reload.type = 'button';
-      reload.onclick = () => {
-        clearTimeout(timer);
-        pending = {};
-        ready = false;
-        lastChanged = [];
-        display(msg.params);
-      };
-      bar.querySelector('[data-reload]')?.remove();
-      reload.dataset.reload = '';
-      bar.append(reload);
-    }
+    if (incoming.draftId !== draft) return acceptLatest(msg.params);
+    if (incoming.revision < revision || (newer && incoming.revision <= newer.structuredContent.revision)) return;
+    if (!flight && !Object.keys(pending).length) return acceptLatest(msg.params);
+    if (incoming.revision === revision) return;
+    newer = msg.params;
+    if (!flight) showConflict();
   } else if (!msg.method && flight && msg.id === flight) {
     flight = undefined;
     const ack = msg.result?.structuredContent;
-    if (!ack || msg.result.isError || ack.draftId !== draft || ack.revision < revision) {
+    const ok = validDraft(ack) && !msg.result.isError && ack.draftId === draft && ack.revision >= revision;
+    if (reading) {
+      reading = false;
+      if (ok && (!newer || newer.structuredContent.revision < ack.revision)) newer = msg.result;
+      if (newer && sequence === msg.id) return acceptLatest(newer);
+      showConflict();
+      if (!newer) statusLine.textContent = 'Reload failed. The form is unchanged.';
+      return;
+    }
+    if (!ok) {
       pending = { ...sending, ...pending };
+      if (newer || msg.result?._meta?.['lolly.tools/draftChanged']) return showConflict();
       ready = false;
       clearTimeout(timer);
       if (sending) { retry = retry || button.hidden; button.hidden = false; }
@@ -225149,6 +225194,11 @@ window.addEventListener('message', event => {
       display(msg.result?.isError ? msg.result : null);
     } else {
       revision = ack.revision;
+      if (newer && newer.structuredContent.revision > revision) {
+        if (Object.keys(pending).length) return showConflict();
+        return acceptLatest(newer);
+      }
+      newer = undefined;
       if (!Object.keys(pending).length) display(msg.result);
       else {
         statusLine.textContent = 'Changes pending';
@@ -228047,6 +228097,10 @@ var chatTool = {
 };
 var publicDrafts = /* @__PURE__ */ new Map();
 var chatFailure = (text15) => ({ isError: true, content: [{ type: "text", text: text15 }] });
+var changedDraft = () => ({
+  ...chatFailure("Draft changed. Refresh before editing."),
+  _meta: { "lolly.tools/draftChanged": true }
+});
 var expired = (draft) => !Number.isFinite(draft.expiresAt) || draft.expiresAt <= Date.now();
 function standalone(args) {
   for (const [key2, draft] of publicDrafts) if (expired(draft)) publicDrafts.delete(key2);
@@ -228102,7 +228156,7 @@ async function editChat(args, render2, base, work) {
     const draft = work ?? standalone(args);
     if (!draft || expired(draft) || args.draftId && draft.draftId !== args.draftId) return chatFailure("Invitation or draft unavailable or expired.");
     const { toolId, templateId, presetId, revision, draftId } = draft;
-    if (args.revision !== void 0 && args.revision !== revision) return chatFailure("Draft changed. Refresh before editing.");
+    if (args.revision !== void 0 && args.revision !== revision) return changedDraft();
     const { manifest } = await loadToolCached(toolId);
     const seed = templateId ? await loadTemplateSeed(toolId, templateId, presetId) : void 0;
     const inline = templateId ? manifest.templates?.find((t) => t.id === templateId) : void 0;
@@ -228195,8 +228249,8 @@ async function editChat(args, render2, base, work) {
       }
     }
     const permitted = new Set(fields2().map((field3) => field3.id));
-    if (expired(draft) || draft.revision !== revision || !coloursAllowed() || current.some((f) => !permitted.has(f.id)))
-      return chatFailure("Draft changed or invitation expired. Refresh before editing.");
+    if (expired(draft)) return chatFailure("Invitation or draft unavailable or expired.");
+    if (draft.revision !== revision || !coloursAllowed() || current.some((f) => !permitted.has(f.id))) return changedDraft();
     const notices = visibleNotices(inputNotices, permitted, toolId === "qr-code");
     const writes = changed.filter((id5) => values[id5] !== priorValues[id5]);
     if (restored) draft.history = (draft.history ?? []).slice(0, -1);

@@ -53,4 +53,5 @@ export interface ToolCallResult {
   content: ContentBlock[];
   isError?: boolean;
   structuredContent?: unknown;
+  _meta?: Record<string, unknown>;
 }
