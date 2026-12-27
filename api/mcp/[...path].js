@@ -224947,11 +224947,11 @@ function namedItems(items2, raw) {
   const exact = items2.find((item2) => item2.id === raw);
   if (exact) return [exact];
   const slug4 = toolSlug(raw);
-  return items2.filter((item2) => item2.id === slug4 || item2.name.toLowerCase() === raw.toLowerCase());
+  return items2.filter((item2) => item2.id === slug4 || item2.name?.toLowerCase() === raw.toLowerCase());
 }
 function oneItem(items2) {
   if (items2.length > 1) {
-    const choices2 = items2.slice(0, 4).map((item2) => item2.id + " (" + item2.name.slice(0, 64) + ")");
+    const choices2 = items2.slice(0, 4).map((item2) => item2.name ? item2.id + " (" + item2.name.slice(0, 64) + ")" : item2.id);
     throw new InputMatchError("Several catalog items match. Use an exact id from " + choices2.join(", ") + ".");
   }
   return items2[0];

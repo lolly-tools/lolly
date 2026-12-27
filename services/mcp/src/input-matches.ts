@@ -96,7 +96,8 @@ export function matchInputs(toolId: string, fields: Fields, raw: Values, palette
   return { inputs, matches };
 }
 
-interface NamedItem { id: string; name: string }
+// A materialized catalog may list only ids, with labels in the manifest.
+interface NamedItem { id: string; name?: string }
 
 /** Preserve exact identifiers. A display name must point to a single catalog entry. */
 function namedItems<T extends NamedItem>(items: readonly T[], raw: unknown): T[] {
@@ -104,12 +105,12 @@ function namedItems<T extends NamedItem>(items: readonly T[], raw: unknown): T[]
   const exact = items.find(item => item.id === raw);
   if (exact) return [exact];
   const slug = toolSlug(raw);
-  return items.filter(item => item.id === slug || item.name.toLowerCase() === raw.toLowerCase());
+  return items.filter(item => item.id === slug || item.name?.toLowerCase() === raw.toLowerCase());
 }
 
 function oneItem<T extends NamedItem>(items: T[]) {
   if (items.length > 1) {
-    const choices = items.slice(0, 4).map(item => item.id + ' (' + item.name.slice(0, 64) + ')');
+    const choices = items.slice(0, 4).map(item => item.name ? item.id + ' (' + item.name.slice(0, 64) + ')' : item.id);
     throw new InputMatchError('Several catalog items match. Use an exact id from ' + choices.join(', ') + '.');
   }
   return items[0];
