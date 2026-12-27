@@ -7,7 +7,7 @@
  */
 
 import { findingLine } from '@lolly-tools/node-shell/verdict-report';
-import { intentRows } from './cards.ts';
+import { intentRows, projectCard } from './cards.ts';
 
 export const DEFAULT_DENY_CSP = {
   connectDomains: [] as string[],
@@ -56,7 +56,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 a{color:light-dark(var(--accent),#74e0bf);font-size:13px;font-weight:550;text-decoration:none}
 a:hover{text-decoration:underline}
 details{font-size:12px}
-summary{cursor:pointer;color:var(--accent);padding:2px 0}
+summary{cursor:pointer;color:light-dark(var(--accent),#74e0bf);padding:2px 0;list-style:none;display:flex;align-items:center;gap:7px;width:max-content}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'';width:6px;height:6px;border:solid;border-width:0 1.25px 1.25px 0;transform:rotate(-45deg);flex:none}
+details[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
 @media (pointer:coarse){button,input,textarea,select,.sw,a,summary{min-width:44px;min-height:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 `;
@@ -378,78 +381,29 @@ const RESULT_CARD_HTML = `<!doctype html>
 <main id="root" aria-live="polite"><p class="status">Waiting for result</p></main>
 <script>
 ${SHARED_HELPERS}
-const describeFinding = ${findingLine.toString()};
-const projectIntent = ${intentRows.toString()};
+const deps = { findingLine: ${findingLine.toString()}, intentRows: ${intentRows.toString()} };
+const projectCard = ${projectCard.toString()};
 const root = get('#root');
-function addFacts(target, rows) {
-  if (!rows.length) return;
-  const dl = mk('dl', 'facts');
-  for (const r of rows) {
-    dl.append(mk('dt', '', r[0]), mk('dd', '', r[2] ? '\u201c' + r[1] + '\u201d' : r[1]));
-  }
-  target.append(dl);
-}
-function addNotices(target, items) {
-  if (!items.length) return;
-  const ul = mk('ul', 'notices');
-  for (const n of items) ul.append(mk('li', n.severity || 'info', n.untrusted ? '\u201c' + n.message + '\u201d' : n.message));
-  target.append(ul);
+function addBlock(target, block) {
+  const list = mk(block.type === 'facts' ? 'dl' : 'ul', block.type);
+  for (const r of block.rows || []) list.append(mk('dt', '', r.label), mk('dd', '', r.untrustedData ? '\u201c' + r.value + '\u201d' : r.value));
+  for (const n of block.items || []) list.append(mk('li', n.severity, n.message));
+  target.append(list);
 }
 function buildCard(data) {
   root.replaceChildren();
   if (!data || typeof data !== 'object') { root.append(mk('p', 'status', 'No result.')); return; }
-  if (data.error && data.error.message) {
-    root.append(mk('p', 'voice', 'Blocked: ' + data.error.code), mk('p', 'status', data.error.message));
-    return;
-  }
-  if (data.format === 'lolly-intent-resolution' || Array.isArray(data.surfaces)) {
-    try {
-      const { rows, gaps, defaults } = projectIntent(data);
-      root.append(mk('p', 'voice', 'Intent: ' + (data.outcome || 'unknown')));
-      addFacts(root, rows.slice(0, 4));
-      addNotices(root, gaps.slice(0, 3));
-      if (rows.length > 4 || defaults.length || gaps.length > 3) {
-        const d = mk('details'); d.append(mk('summary', '', 'Details'));
-        addFacts(d, rows.slice(4));
-        addNotices(d, gaps.slice(3).concat(defaults));
-        root.append(d);
-      }
-    } catch {
-      root.replaceChildren(mk('p', 'status', 'Check the original intent result for missing fields.'));
-    }
-    return;
-  }
-  if (data.format === 'lolly-check' || Array.isArray(data.findings) && typeof data.exitCode === 'number') {
-    const findings = Array.isArray(data.findings) ? data.findings : [];
-    const fams = data.families && typeof data.families === 'object' ? Object.entries(data.families).map(([k, v]) => [k, v.state || String(v)]) : [];
-    fams.sort((a, b) => Number(b[1] === 'unavailable') - Number(a[1] === 'unavailable'));
-    root.append(mk('p', 'voice', 'Check exit ' + data.exitCode + ' (' + findings.length + ' findings)'));
-    addFacts(root, fams.slice(0, 4));
-    addNotices(root, findings.slice(0, 3).map(f => ({ severity: f.severity === 'error' ? 'error' : f.severity === 'warn' ? 'warn' : 'info', message: (f.layerId ? f.layerId + ': ' : '') + f.message })));
-    if (findings.length > 3 || fams.length > 4) {
-      const d = mk('details'); d.append(mk('summary', '', 'Details'));
-      addFacts(d, fams.slice(4));
-      addNotices(d, findings.slice(3, 24).map(f => ({ severity: f.severity === 'error' ? 'error' : f.severity === 'warn' ? 'warn' : 'info', message: (f.layerId ? f.layerId + ': ' : '') + f.message })));
-      root.append(d);
-    }
-    return;
-  }
-  if (data.verdict && Array.isArray(data.findings)) {
-    const rows = [['Verdict', String(data.verdict)]];
-    const prompt = data.report && data.report.intent && data.report.intent.prompt;
-    if (typeof prompt === 'string' && prompt) rows.push(['Recorded prompt (data)', prompt, true]);
-    root.append(mk('p', 'voice', 'Verify: ' + String(data.verdict)));
-    addFacts(root, rows);
-    const items = data.findings.map(f => ({ severity: f.tone === 'bad' ? 'error' : f.tone === 'warn' ? 'warn' : 'info', message: f.word ? describeFinding(f) : (f.label || f.id || 'Check') + ': ' + (f.summary || f.value || f.state || '') }));
-    addNotices(root, items.slice(0, 3));
-    if (items.length > 3) {
-      const d = mk('details'); d.append(mk('summary', '', 'Details'));
-      addNotices(d, items.slice(3));
-      root.append(d);
-    }
-    return;
-  }
-  root.append(mk('p', 'status', 'Result ready.'));
+  if (data.error && data.error.message) { root.append(mk('p', 'voice', data.error.message)); return; }
+  let card;
+  try { card = projectCard(data, deps); } catch { root.append(mk('p', 'status', 'This card could not be drawn. Read the text result.')); return; }
+  if (!card) { root.append(mk('p', 'status', 'Result ready.')); return; }
+  root.append(mk('p', 'voice', card.voice));
+  for (const b of card.blocks) if (!b.details) addBlock(root, b);
+  const rest = card.blocks.filter(b => b.details);
+  if (!rest.length) return;
+  const d = mk('details'); d.append(mk('summary', '', 'Details'));
+  for (const b of rest) addBlock(d, b);
+  root.append(d);
 }
 window.addEventListener('message', event => {
   if (event.source !== parent || !event.data || event.data.jsonrpc !== '2.0') return;

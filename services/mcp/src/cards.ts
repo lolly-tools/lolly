@@ -1,21 +1,16 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Pure `ResponseCardV1` projections for the three high-friction MCP results
- * (`lolly_resolve_intent`, `lolly_check`, `lolly_verify`, plan 448).
- * Mirrors the compact logic embedded in `ui://lolly/card.html`.
+ * The `ResponseCardV1` projection for `lolly_resolve_intent`, `lolly_check` and
+ * `lolly_verify`. `ui://lolly/card.html` embeds the source text of these functions, so
+ * the tests and the shipped card run the same code. Each must stay self-contained:
+ * no imported value, module constant or other function by name.
  */
 import { findingLine, type VerdictFinding } from '@lolly-tools/node-shell/verdict-report';
-import {
-  RESPONSE_CARD_FORMAT, RESPONSE_CARD_VERSION,
-  type IntentResolutionV1, type NoticeItemV1, type ResponseBlockV1, type ResponseCardV1,
+import type {
+  CheckReportV1, FactRowV1, IntentResolutionV1, NoticeItemV1, ResponseBlockV1, ResponseCardSourceKind, ResponseCardStatus, ResponseCardV1,
 } from '@lolly-tools/core';
 
-const clip = (s: unknown, max = 240): string => {
-  const txt = String(s ?? '');
-  return txt.length > max ? `${txt.slice(0, max - 1)}…` : txt;
-};
-
-/** Self-contained so the sandboxed resource can include this same projection. */
+/** What each surface got, still needs and fills with a sample. The text answer reads this too. */
 export function intentRows(data: Pick<IntentResolutionV1, 'surfaces' | 'purposeNeeded'>) {
   const gaps: NoticeItemV1[] = [];
   const defaults: NoticeItemV1[] = [];
@@ -40,56 +35,87 @@ export function intentRows(data: Pick<IntentResolutionV1, 'surfaces' | 'purposeN
   return { rows, gaps, defaults };
 }
 
-export function cardFromResolveIntent(data: IntentResolutionV1): ResponseCardV1 {
-  const { rows, gaps, defaults } = intentRows(data);
-  const status = data.outcome === 'ready' ? 'complete' : data.outcome === 'partial' ? 'partial' : data.outcome === 'needs-content' || data.outcome === 'purpose-needed' || data.outcome === 'refused' ? 'blocked' : 'unknown';
-  const blocks: ResponseBlockV1[] = [];
-  if (rows.length) blocks.push({ type: 'facts', rows: rows.slice(0, 4).map(([id, value]) => ({ key: id, label: clip(id, 60), value: clip(value) })) });
-  if (rows.length > 4) blocks.push({ type: 'facts', details: true, rows: rows.slice(4, 16).map(([id, value]) => ({ key: id, label: clip(id, 60), value: clip(value) })) });
-  if (gaps.length) blocks.push({ type: 'notices', items: gaps.slice(0, 3) });
-  if (gaps.length > 3 || defaults.length) blocks.push({ type: 'notices', details: true, items: [...gaps.slice(3), ...defaults].slice(0, 24) });
-  return { format: RESPONSE_CARD_FORMAT, version: RESPONSE_CARD_VERSION, status, voice: clip(`Intent: ${data.outcome ?? 'unknown'}.`, 160), source: { kind: 'intent', id: 'resolve-intent' }, blocks };
-}
-
-export function cardFromCheck(data: {
-  exitCode: number;
-  families?: Record<string, { state?: string } | string>;
-  findings?: Array<{ code?: string; severity?: string; layerId?: string; message?: string }>;
-}): ResponseCardV1 {
-  const findings = data.findings ?? [];
-  const fams = Object.entries(data.families ?? {}).map(([k, v]) => ({ key: k, label: clip(k, 40), value: clip(typeof v === 'string' ? v : v.state ?? 'unknown') }));
-  const items: NoticeItemV1[] = findings.slice(0, 24).map((f, i) => ({
-    code: clip(f.code ?? `finding.${i}`, 96),
-    severity: f.severity === 'error' ? 'error' : f.severity === 'warn' || f.severity === 'warning' ? 'warn' : 'info',
-    message: clip(`${f.layerId ? `${f.layerId}: ` : ''}${f.message ?? ''}`),
-    ...(f.layerId ? { targetId: clip(f.layerId, 128) } : {}),
-  }));
-  const status = data.exitCode === 0 ? 'complete' : data.exitCode === 5 ? 'partial' : data.exitCode === 4 ? 'blocked' : 'failed';
-  const blocks: ResponseBlockV1[] = [];
-  fams.sort((a, b) => Number(b.value === 'unavailable') - Number(a.value === 'unavailable'));
-  if (fams.length) blocks.push({ type: 'facts', rows: fams.slice(0, 4) });
-  if (items.length) blocks.push({ type: 'notices', items: items.slice(0, 3) });
-  if (items.length > 3) blocks.push({ type: 'notices', details: true, items: items.slice(3) });
-  return { format: RESPONSE_CARD_FORMAT, version: RESPONSE_CARD_VERSION, status, voice: clip(`Check exit ${data.exitCode} (${findings.length} findings).`, 160), source: { kind: 'check', id: 'lolly_check' }, blocks };
-}
-
-export function cardFromVerify(data: {
+export interface VerifyCardData {
   verdict: string;
   report?: { intent?: { prompt?: string } };
-  findings?: VerdictFinding[];
-}): ResponseCardV1 {
-  const rows: Array<{ key: string; label: string; value: string; untrustedData?: boolean; kind?: 'data-quoted' | 'badge' }> = [
-    { key: 'verdict', label: 'Verdict', value: clip(data.verdict, 80), kind: 'badge' },
-  ];
-  const prompt = data.report?.intent?.prompt;
-  if (typeof prompt === 'string' && prompt) rows.push({ key: 'prompt', label: 'Recorded prompt (data)', value: clip(prompt, 900), kind: 'data-quoted', untrustedData: true });
-  const items: NoticeItemV1[] = (data.findings ?? []).slice(0, 24).map((f, i) => ({
-    code: clip(f.id ?? `verify.${i}`, 96),
-    severity: f.tone === 'bad' ? 'error' : f.tone === 'warn' ? 'warn' : 'info',
-    message: clip(findingLine(f)),
-  }));
-  const blocks: ResponseBlockV1[] = [{ type: 'facts', rows }];
-  if (items.length) blocks.push({ type: 'notices', items: items.slice(0, 3) });
-  if (items.length > 3) blocks.push({ type: 'notices', details: true, items: items.slice(3) });
-  return { format: RESPONSE_CARD_FORMAT, version: RESPONSE_CARD_VERSION, status: 'complete', voice: clip(`Verify: ${data.verdict}.`, 160), source: { kind: 'verify', id: 'lolly_verify' }, blocks };
+  findings: VerdictFinding[];
 }
+export type ResultCardData = IntentResolutionV1 | CheckReportV1 | VerifyCardData;
+
+/** Null for a result that has no card. `deps` carries the two shared functions by value. */
+export function projectCard(data: ResultCardData, deps: { findingLine: typeof findingLine; intentRows: typeof intentRows }): ResponseCardV1 | null {
+  const clip = (s: unknown, max = 240): string => {
+    const text = String(s ?? '');
+    return text.length > max ? text.slice(0, max - 1) + '\u2026' : text;
+  };
+  const blocks: ResponseBlockV1[] = [];
+  const card = (kind: ResponseCardSourceKind, id: string, status: ResponseCardStatus, voice: string): ResponseCardV1 =>
+    ({ format: 'lolly-response-card', version: 1, status, voice: clip(voice, 160), source: { kind, id }, blocks });
+  // A list too long for the card says how many it leaves out.
+  const facts = (rows: FactRowV1[], details = false) => {
+    if (!rows.length) return;
+    const shown = rows.length > 12 ? [...rows.slice(0, 11), { key: 'more', label: 'More', value: rows.length - 11 + ' in the full result' }] : rows;
+    blocks.push({ type: 'facts', ...(details ? { details } : {}), rows: shown });
+  };
+  const notices = (items: NoticeItemV1[], details = false) => {
+    if (!items.length) return;
+    const shown: NoticeItemV1[] = items.length > 24 ? [...items.slice(0, 23), { code: 'more', severity: 'info', message: items.length - 23 + ' more in the full result' }] : items;
+    blocks.push({ type: 'notices', ...(details ? { details } : {}), items: shown });
+  };
+
+  if ('surfaces' in data) {
+    const { rows, gaps, defaults } = deps.intentRows(data);
+    const list = rows.map(([id, value]) => ({ key: id, label: clip(id, 60), value: clip(value) }));
+    const clipped = (items: NoticeItemV1[]) => items.map(n => ({ ...n, message: clip(n.message) }));
+    facts(list.slice(0, 4));
+    notices(clipped(gaps.slice(0, 3)));
+    facts(list.slice(4), true);
+    notices(clipped([...gaps.slice(3), ...defaults]), true);
+    const status = data.outcome === 'ready' ? 'complete' : data.outcome === 'partial' ? 'partial' : 'blocked';
+    const voice = data.outcome === 'ready' ? 'Ready to make'
+      : data.outcome === 'partial' ? 'Some sizes are ready'
+        : data.outcome === 'needs-content' ? 'Needs more content'
+          : data.outcome === 'purpose-needed' ? 'Needs a purpose' : 'Cannot be made as asked';
+    return card('intent', 'resolve-intent', status, voice);
+  }
+
+  if ('exitCode' in data) {
+    const names = { structure: 'Structure', render: 'Rendering', brand: 'Brand', verify: 'Layout', fidelity: 'Match to source' };
+    const families = (Object.keys(names) as (keyof typeof names)[]).map(key => ({ key, label: names[key], ...data.families[key] }));
+    // Fidelity is skipped whenever no source is given, which is most checks.
+    const missed = families.filter(f => f.state !== 'ran' && !(f.key === 'fidelity' && f.state === 'skipped'));
+    const rank = { error: 0, warn: 1, info: 2 };
+    const items = [...data.findings].sort((a, b) => rank[a.severity] - rank[b.severity])
+      .map(f => ({ code: clip(f.code, 96), severity: f.severity, message: clip(f.message), ...(f.layerId ? { targetId: clip(f.layerId, 128) } : {}) }));
+    const visible = items.filter(f => f.severity !== 'info').slice(0, 3);
+    notices(visible);
+    facts(missed.slice(0, 4).map(f => ({ key: f.key, label: f.label, value: f.state === 'skipped' ? 'Not checked' : f.state === 'failed' ? 'Check failed' : 'Could not be checked' })));
+    notices(items.slice(visible.length), true);
+    facts(missed.map(f => ({ key: f.key, label: f.label, value: clip(f.reason) })), true);
+    const { error, warn } = data.summary;
+    const counts = [error ? error + (error === 1 ? ' error' : ' errors') : '', warn ? warn + ' to review' : ''].filter(Boolean).join(', ');
+    return card('check', 'lolly_check',
+      data.outcome === 'clean' ? (missed.length ? 'partial' : 'complete') : data.outcome === 'review' ? 'partial' : data.outcome === 'refused' ? 'blocked' : 'failed',
+      data.outcome === 'failed' ? 'The check did not finish' + (counts ? '. ' + counts : '') : counts || (missed.length ? 'No problems found in what was checked' : 'No problems found'));
+  }
+
+  if ('verdict' in data && Array.isArray(data.findings)) {
+    const alert = (f: VerdictFinding) => f.tone === 'bad' || f.tone === 'warn';
+    const credential = data.findings.find(f => f.id === 'credential');
+    const alerts: NoticeItemV1[] = data.findings.filter(alert).map(f => ({
+      code: clip(f.id, 96), severity: f.tone === 'bad' ? 'error' : 'warn',
+      message: clip(f === credential ? f.detail : deps.findingLine(f) + '. ' + f.detail),
+    }));
+    notices(alerts.slice(0, 3));
+    const rest = data.findings.filter(f => f !== credential && !alert(f))
+      .map(f => ({ key: f.id, label: f.label, value: clip(f.word + (f.strengthLabel ? ' (' + f.strengthLabel + ')' : '')) }));
+    facts(rest.slice(0, 4));
+    notices(alerts.slice(3), true);
+    const prompt = data.report?.intent?.prompt;
+    facts([...rest.slice(4), ...(prompt ? [{ key: 'prompt', label: 'Recorded prompt', value: clip(prompt, 900), kind: 'data-quoted' as const, untrustedData: true }] : [])], true);
+    return card('verify', 'lolly_verify', credential?.tone === 'bad' ? 'failed' : 'complete', credential ? credential.word : 'Checked');
+  }
+  return null;
+}
+
+export const resultCard = (data: ResultCardData): ResponseCardV1 | null => projectCard(data, { findingLine, intentRows });

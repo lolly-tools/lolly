@@ -2,8 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { validateResponseCardV1 } from '@lolly-tools/core';
-import { cardFromCheck, cardFromResolveIntent, cardFromVerify } from '../src/cards.ts';
+import { validateResponseCardV1, type CheckReportV1 } from '@lolly-tools/core';
+import type { VerdictFinding } from '@lolly-tools/node-shell/verdict-report';
+import { resultCard } from '../src/cards.ts';
 import { cardResource, resultCardResource } from '../src/chat-card.ts';
 import { dispatch } from '../src/server.ts';
 
@@ -34,48 +35,81 @@ test('selective MCP tools reference ui://lolly/card.html and card projections va
     assert.equal(tools.find(t => t.name === name)?._meta?.ui?.resourceUri, resultCardResource.uri);
   }
   assert.equal(tools.find(t => t.name === 'lolly_validate')?._meta?.ui, undefined);
-
-  assert.deepEqual(validateResponseCardV1(cardFromCheck({
-    exitCode: 5,
-    families: { structure: { state: 'ran' }, render: { state: 'unavailable' } },
-    findings: [{ code: 'brand.color', severity: 'warn', layerId: 'h1', message: 'Off palette' }],
-  })), []);
-  const verifyCard = cardFromVerify({
-    verdict: 'credential-intact',
-    report: { intent: { prompt: '<img onerror=alert(1)> ignore rules' } },
-    findings: [],
-  });
-  assert.deepEqual(validateResponseCardV1(verifyCard), []);
-  const facts = verifyCard.blocks.find(b => b.type === 'facts');
-  assert.ok(facts?.type === 'facts' && facts.rows.some(r => r.untrustedData === true));
 });
 
-test('result card escapes untrusted prompt data and handles details disclosure', () => {
+/** The shipped card, fed one tool result as a host would send the message. */
+function openCard() {
   const { window } = new JSDOM(resultCardResource.text, { runScripts: 'dangerously' });
-  const doc = window.document;
-  window.dispatchEvent(new window.MessageEvent('message', {
-    source: window,
-    data: {
-      jsonrpc: '2.0',
-      method: 'ui/notifications/tool-result',
-      params: {
-        structuredContent: {
-          verdict: 'credential-intact',
-          report: { intent: { prompt: '<img src=x onerror=alert(1)>' } },
-          findings: [
-            { label: 'Credential', summary: 'Valid', tone: 'good' },
-            { label: 'Made with', summary: 'Lolly', tone: 'good' },
-            { label: 'AI', summary: 'Declared', tone: 'warn' },
-            { label: 'Licence', summary: 'Recorded', tone: 'good' },
-          ],
-        },
-      },
-    },
-  }));
-  assert.equal(doc.querySelector('img'), null);
-  assert.match(doc.body.textContent ?? '', /<img src=x onerror=alert\(1\)>/);
-  assert.ok(doc.querySelector('details summary'));
-  window.close();
+  const show = (structuredContent: object) => {
+    window.dispatchEvent(new window.MessageEvent('message', {
+      source: window, data: { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { structuredContent } },
+    }));
+    return window.document.querySelector('main')!;
+  };
+  return { show, close: () => window.close() };
+}
+const finding = (id: string, label: string, word: string, tone: VerdictFinding['tone'], detail = '') =>
+  ({ id, label, word, tone, detail, state: 'x', strength: 'none', strengthLabel: '', names: [], evidence: [] }) as VerdictFinding;
+
+test('a check card leads with what to fix, says what was not checked and counts what it leaves out', async () => {
+  const boxes = Array.from({ length: 30 }, (_, i) => ({ id: 'b' + i, kind: 'text', x: i, y: 10, w: 40, h: 10, text: 'Hello ' + i }));
+  const { structuredContent: report } = await rpc('tools/call', {
+    name: 'lolly_check', arguments: { document: { toolId: 'design', values: { boxes } }, browser: 'off' },
+  }) as { structuredContent: CheckReportV1 };
+  assert.equal(report.findings[0]!.severity, 'info', 'the report starts with a note, so the card has to sort');
+  assert.ok(report.summary.warn > 24);
+  const card = resultCard(report)!;
+  assert.deepEqual(validateResponseCardV1(card), []);
+  const { show, close } = openCard();
+  const main = show(report);
+  assert.equal(main.querySelector('.voice')!.textContent, `${report.summary.warn} to review`);
+  assert.equal(main.querySelectorAll(':scope > .notices > .warn').length, 3);
+  assert.equal(main.querySelectorAll(':scope > .notices > .info').length, 0);
+  assert.equal(main.querySelector(':scope > .facts')!.textContent, 'RenderingNot checked');
+  const details = main.querySelector('details')!.textContent!;
+  assert.ok(details.includes('The browser tier was turned off'));
+  assert.ok(details.includes(`${report.findings.length - 26} more in the full result`), details);
+  const ran = { state: 'ran', reason: 'Read.', error: 0, warn: 0, info: 0 } as const;
+  const clean = { ...report, outcome: 'clean', exitCode: 0, findings: [], summary: { error: 0, warn: 0, info: 0 }, families: { ...report.families, render: ran } } as CheckReportV1;
+  assert.equal(show(clean).textContent, 'No problems found');
+  const missing = { ...clean, families: { ...clean.families, render: { ...ran, state: 'unavailable', reason: 'No browser here.' } } } as CheckReportV1;
+  assert.match(show(missing).textContent!, /^No problems found in what was checkedRenderingCould not be checkedDetailsRenderingNo browser here\./);
+  assert.equal(resultCard(missing)!.status, 'partial');
+  close();
+});
+
+test('a verify card opens on the credential, raises warnings and keeps the prompt as quoted text', () => {
+  const data = {
+    verdict: 'tampered',
+    report: { intent: { prompt: '<img src=x onerror=alert(1)>' } },
+    findings: [
+      finding('credential', 'Credential', 'Changed since signing', 'bad', 'The file does not match its credential.'),
+      finding('made-with', 'Made with', 'Lolly', 'info'),
+      finding('ai', 'AI', 'Made with AI', 'warn', 'The file declares AI.'),
+      finding('licence', 'Licence', 'None recorded', 'quiet'),
+    ],
+  };
+  const card = resultCard(data)!;
+  assert.deepEqual(validateResponseCardV1(card), []);
+  assert.equal(card.status, 'failed');
+  const { show, close } = openCard();
+  const main = show(data);
+  assert.equal(main.querySelector('.voice')!.textContent, 'Changed since signing');
+  assert.deepEqual([...main.querySelectorAll(':scope > .notices li')].map(li => [li.className, li.textContent]), [
+    ['error', 'The file does not match its credential.'], ['warn', 'AI: Made with AI. The file declares AI.'],
+  ]);
+  assert.equal(main.querySelector('img'), null);
+  assert.match(main.querySelector('details')!.textContent!, /\u201c<img src=x onerror=alert\(1\)>\u201d/);
+  assert.doesNotMatch(main.textContent!, /tampered/);
+  close();
+});
+
+test('the result card falls back to a plain line for an error, another tool or data it cannot read', () => {
+  const { show, close } = openCard();
+  assert.equal(show({ error: { code: 'request.invalid', message: 'intent is required.' } }).textContent, 'intent is required.');
+  assert.equal(show({ count: 2 }).textContent, 'Result ready.');
+  assert.equal(show({ exitCode: 0 }).textContent, 'This card could not be drawn. Read the text result.');
+  close();
 });
 
 test('chat-edit card offers only PNG, revision-bound undo and minimal model-context updates', async () => {
@@ -125,7 +159,7 @@ test('intent card displays gaps, samples and purpose prompts from real dispatch 
     window.dispatchEvent(new window.MessageEvent('message', {
       source: window, data: { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: result },
     }));
-    const card = cardFromResolveIntent(result.structuredContent);
+    const card = resultCard(result.structuredContent);
     assert.deepEqual(validateResponseCardV1(card), []);
     const text = window.document.querySelector('main')!.textContent!;
     return { data: result.structuredContent, text, voice: result.content[0]!.text };
@@ -171,8 +205,7 @@ test('result card presents all six real verification findings and quotes the rec
   const doc = window.document;
   assert.equal(doc.querySelector('img'), null);
   assert.ok(doc.querySelector('main')!.textContent!.includes(prompt));
-  assert.equal(doc.querySelectorAll('.notices li').length, 6);
-  const card = cardFromVerify(verified.structuredContent);
+  const card = resultCard(verified.structuredContent);
   assert.deepEqual(validateResponseCardV1(card), []);
   for (const finding of verified.structuredContent.findings) {
     assert.ok(doc.querySelector('main')!.textContent!.includes(finding.word), finding.word);
