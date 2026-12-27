@@ -21,23 +21,28 @@ interface Finish {
   airFrom: number;
   /** A broad lift or cut of the middle (dB at Hz), where a chip or a synth lead carries the tune. */
   mid?: readonly [number, number];
+  /** Optional low-mid dip (dB at Hz) to keep a heavy sub separate from talking mids. */
+  scoop?: readonly [number, number];
   /** How far the whole mix is raised (dB) into a soft ceiling, for the styles whose records are loud; 0 is the ceiling alone. */
   lift?: number;
 }
 
 const FINISH: Partial<Record<LofiMood, Finish>> = {
   sherbert: { side: 3, from: 500, air: 4, airFrom: 4800, lift: 3 },
-  // The bass styles: produced drops sit about 10 dB louder than these did, with 5 dB less
-  // between their peaks and their average. A 3 dB lift into a soft ceiling goes part of the
-  // way and leaves the drums their snap. Drum and bass's tops were 15 to 22 dB narrower than
-  // its middle above 1 kHz, where its records are wide.
-  dubstep: { side: 4.5, from: 450, air: 1.2, airFrom: 6000, mid: [0.8, 2200], lift: 4.0 },
-  brostep: { side: 4.8, from: 450, air: 1.2, airFrom: 6000, mid: [0.8, 2400], lift: 4.2 },
-  electro: { side: 3.5, from: 500, air: 1.2, airFrom: 6000, mid: [0.8, 1900], lift: 3.5 },
-  funkyHouse: { side: 3.0, from: 500, air: 2.2, airFrom: 5800, mid: [1.0, 1800], lift: 3.5 },
-  dnb: { side: 6.0, from: 500, air: 1.8, airFrom: 5800, mid: [0.8, 2200], lift: 4.0 },
-  dnbJump: { side: 6.0, from: 500, air: 1.0, airFrom: 6000, mid: [0.5, 2200], lift: 3.8 },
-  dnbDark: { side: 6.2, from: 480, air: 1.5, airFrom: 5800, mid: [1.0, 2200], lift: 4.0 },
+  // The bass styles, tuned against measured drops (docs/generated-music.md): keep the sub
+  // mono, carve a little mud around 480 Hz in dubstep/brostep, widen the mids and upper
+  // harmonics, and push a presence shelf near 2.4-2.8 kHz through a soft ceiling.
+  dubstep: { side: 5.0, from: 420, air: 1.8, airFrom: 5600, mid: [1.4, 2400], scoop: [-2.0, 480], lift: 4.4 },
+  brostep: { side: 5.2, from: 420, air: 1.8, airFrom: 5600, mid: [1.5, 2600], scoop: [-1.8, 480], lift: 4.5 },
+  electro: { side: 3.8, from: 460, air: 1.4, airFrom: 5800, mid: [1.0, 2000], lift: 3.6 },
+  funkyHouse: { side: 4.2, from: 420, air: 2.4, airFrom: 5600, mid: [1.2, 2000], lift: 3.8 },
+  ukGarage: { side: 5.2, from: 360, air: 2.0, airFrom: 5600, mid: [1.0, 2000], lift: 3.4 },
+  breakbeat: { side: 5.2, from: 360, air: 1.8, airFrom: 5600, mid: [1.0, 2200], lift: 3.6 },
+  lofiHouse: { side: 4.8, from: 320, air: 1.6, airFrom: 5800, lift: 2.8 },
+  triphop: { side: 5.8, from: 280, air: 1.4, airFrom: 5800, lift: 2.2 },
+  dnb: { side: 6.2, from: 460, air: 2.0, airFrom: 5600, mid: [1.5, 2800], lift: 4.2 },
+  dnbJump: { side: 6.2, from: 460, air: 1.4, airFrom: 5800, mid: [1.2, 2600], lift: 4.0 },
+  dnbDark: { side: 6.5, from: 440, air: 1.8, airFrom: 5600, mid: [1.6, 2800], scoop: [-1.2, 460], lift: 4.3 },
   dnbLiquid: { side: 6.2, from: 480, air: 2.2, airFrom: 5800, lift: 2.8 },
   dnbDeep: { side: 4.5, from: 550, air: 1.2, airFrom: 5800, lift: 2.5 },
   dnbRave: { side: 6.0, from: 500, air: 1.8, airFrom: 5800, mid: [0.8, 2200], lift: 4.0 },
@@ -80,14 +85,24 @@ export function finish(ctx: BaseAudioContext, mood: LofiMood, into: AudioNode): 
   // Left and right pass straight through; the side above `from` is added to the left and taken from the right.
   const split = ctx.createChannelSplitter(2);
   const merge = ctx.createChannelMerger(2);
+  let chain: AudioNode = input;
+  if (f.scoop) {
+    const dip = ctx.createBiquadFilter();
+    dip.type = 'peaking';
+    dip.frequency.value = f.scoop[1];
+    dip.Q.value = 1.2;
+    dip.gain.value = f.scoop[0];
+    chain = chain.connect(dip);
+  }
   if (f.mid) {
     const mid = ctx.createBiquadFilter();
     mid.type = 'peaking';
     mid.frequency.value = f.mid[1];
     mid.Q.value = 0.8;
     mid.gain.value = f.mid[0];
-    input.connect(mid).connect(split);
-  } else input.connect(split);
+    chain = chain.connect(mid);
+  }
+  chain.connect(split);
   split.connect(merge, 0, 0);
   split.connect(merge, 1, 1);
   const side = ctx.createGain();
