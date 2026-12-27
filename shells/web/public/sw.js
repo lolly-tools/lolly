@@ -511,13 +511,22 @@ async function networkThenAppCache(event) {
 // and cache-first served them for good (measured 2026-09-02 on lolly.tools).
 // A stale hit is dropped and refetched; if the network is down the stale copy
 // is still better than a 503 (an offline user keeps whatever worked for them).
-function isolationCompatible(response) {
-  return response.headers.has('cross-origin-embedder-policy');
+// An older server sent the module loaders as application/octet-stream.
+// Their bytes and ETags are identical, but browsers refuse a binary import.
+function runtimeModule(request) {
+  return new URL(request.url).pathname.endsWith('.mjs');
+}
+
+function runtimeCompatible(request, response) {
+  if (!response.headers.has('cross-origin-embedder-policy')) return false;
+  return !runtimeModule(request)
+    || /^(application|text)\/javascript(?:\s*;|$)/i.test(response.headers.get('content-type') || '');
 }
 
 async function refreshRuntime(cache, request, stale) {
   try {
-    const response = await fetch(request);
+    // A module cache miss also needs to bypass the immutable HTTP response.
+    const response = runtimeModule(request) ? await fetch(request, { cache: 'reload' }) : await fetch(request);
     if (response && response.ok) {
       await cache.put(request, response.clone());
       return response;
@@ -532,7 +541,7 @@ async function cacheFirstIn(cacheName, event) {
   const { request } = event;
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
-  if (cached && isolationCompatible(cached)) return cached;
+  if (cached && runtimeCompatible(request, cached)) return cached;
   if (cached) await cache.delete(request);
   return refreshRuntime(cache, request, cached);
 }
@@ -546,11 +555,11 @@ async function cacheFirstInEither(primaryCache, fallbackCache, event) {
   const { request } = event;
   const primary = await caches.open(primaryCache);
   const hit = await primary.match(request);
-  if (hit && isolationCompatible(hit)) return hit;
+  if (hit && runtimeCompatible(request, hit)) return hit;
   if (hit) await primary.delete(request);
   const fallback = await caches.open(fallbackCache);
   const legacy = await fallback.match(request);
-  if (legacy && isolationCompatible(legacy)) return legacy;
+  if (legacy && runtimeCompatible(request, legacy)) return legacy;
   if (legacy) await fallback.delete(request);
   return refreshRuntime(primary, request, hit || legacy);
 }
