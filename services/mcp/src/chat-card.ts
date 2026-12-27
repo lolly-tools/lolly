@@ -6,6 +6,9 @@
  * and allowlisted model context updates.
  */
 
+import { findingLine } from '@lolly-tools/node-shell/verdict-report';
+import { intentRows } from './cards.ts';
+
 export const DEFAULT_DENY_CSP = {
   connectDomains: [] as string[],
   resourceDomains: [] as string[],
@@ -28,12 +31,12 @@ img{width:min(42vw,180px);max-width:100%;height:auto;background:#fff;border:1px 
 main{flex:1 1 190px;min-width:0;display:flex;flex-direction:column;gap:8px}
 form{display:flex;flex-direction:column;gap:8px;margin:0}
 label{display:grid;gap:4px;font-weight:550;font-size:13px}
-input,select,button{font:inherit;min-width:0;min-height:36px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+input,textarea,select,button{font:inherit;min-width:0;min-height:36px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 input[type=color]{width:100%;height:38px;padding:2px}
 input[type=checkbox]{min-height:20px;width:20px;justify-self:start}
 button{cursor:pointer;background:var(--soft);font-weight:550}
 button:disabled{opacity:.55;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .swatches{display:flex;flex-wrap:wrap;gap:6px}
 .sw{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:3px 8px;font-size:12px;border-radius:999px}
 .sw[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -51,7 +54,7 @@ a{color:var(--accent);font-size:13px;font-weight:550;text-decoration:none}
 a:hover{text-decoration:underline}
 details{font-size:12px}
 summary{cursor:pointer;color:var(--accent);padding:2px 0}
-@media (pointer:coarse){button,input,select,.sw{min-height:44px}}
+@media (pointer:coarse){button,input,textarea,select,.sw,a,summary{min-height:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 `;
 
@@ -109,7 +112,19 @@ const CHAT_CARD_HTML = `<!doctype html>
 ${SHARED_HELPERS}
 const form = get('form'), statusLine = get('.status'), preview = get('img'), link = get('a'), button = get('[data-preview]'), notices = get('.notices'), bar = get('[data-bar]');
 let draft, timer, sequence = 0, flight, pending = {}, ready = false, revision = -1, toolId = 'qr-code', lastChanged = [];
-let canOpen = false;
+let canOpen = false, sending, retry = false;
+function syncActions() {
+  const busy = !!flight || Object.keys(pending).length > 0;
+  const undo = bar.querySelector('[data-undo]');
+  if (undo) {
+    undo.disabled = busy;
+    undo.title = busy ? 'Wait for preview before undoing' : '';
+  }
+  const reload = bar.querySelector('[data-reload]');
+  if (reload) reload.disabled = !!flight;
+  button.disabled = !!flight || !Object.keys(pending).length;
+  link.hidden = busy || !link.hasAttribute('href');
+}
 link.onclick = event => {
   if (!canOpen) return;
   event.preventDefault();
@@ -119,11 +134,14 @@ function reportContext(status) {
   send('ui/update-model-context', { content: [{ type: 'text', text: JSON.stringify({ toolId, draftId: draft, revision, status, changedFieldIds: lastChanged }) }] });
 }
 function flush(extra) {
-  if (flight) return;
+  if (flight || (extra && Object.keys(pending).length)) return;
   const args = extra || (ready && Object.keys(pending).length ? { draftId: draft, patch: pending } : null);
   if (!args) return;
   if (!extra) { lastChanged = Object.keys(pending); pending = {}; ready = false; }
+  sending = args.patch;
   flight = ++sequence;
+  args.revision = revision;
+  syncActions();
   send('tools/call', { name: 'lolly_chat_edit', arguments: args }, flight);
   statusLine.textContent = 'Updating preview';
 }
@@ -139,13 +157,15 @@ function scheduleEdit(id, val) {
   ready = false;
   clearTimeout(timer);
   pending[id] = val;
+  syncActions();
   statusLine.textContent = 'Changes pending';
-  if (button.hidden) timer = setTimeout(queue, 300);
+  if (button.hidden || retry) timer = setTimeout(queue, 300);
 }
 function display(result) {
   const data = result && result.structuredContent;
   if (!data || result.isError) {
-    statusLine.textContent = preview.hidden ? 'Preview unavailable.' : 'Update failed. Showing the last good preview.';
+    const reason = result?.content?.find(c => c.type === 'text')?.text;
+    statusLine.textContent = (preview.hidden ? 'Preview unavailable.' : 'Update failed. Showing the last good preview.') + (reason ? ' ' + reason : '');
     reportContext('failed');
     return;
   }
@@ -158,10 +178,14 @@ function display(result) {
     preview.src = 'data:image/png;base64,' + image.data;
     preview.hidden = false;
   } else preview.hidden = true;
-  if (typeof data.openUrl === 'string' && safeHttp(data.openUrl)) { link.href = data.openUrl; link.hidden = false; }
+  link.removeAttribute('href');
+  if (typeof data.openUrl === 'string' && safeHttp(data.openUrl)) link.href = data.openUrl;
+  retry = false;
   button.hidden = !data.explicitPreview;
   const active = document.activeElement;
   const focus = active && active.name;
+  const swatch = active?.dataset?.swatch;
+  let restore;
   const selStart = active && typeof active.selectionStart === 'number' ? active.selectionStart : null;
   const selEnd = active && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
   form.replaceChildren();
@@ -172,57 +196,68 @@ function display(result) {
       for (const p of f.palette.slice(0, 8)) {
         const b = mk('button', 'sw');
         b.type = 'button';
+        b.dataset.swatch = f.id + ':' + p.value;
+        if (swatch === b.dataset.swatch) restore = b;
         b.setAttribute('aria-pressed', String(String(f.value || '').toLowerCase() === String(p.value || '').toLowerCase()));
         const dot = mk('span', 'dot');
         if (/^#[0-9a-f]{6}$/i.test(p.value)) dot.style.background = p.value;
         b.append(dot, mk('span', '', p.name));
-        b.onclick = () => { scheduleEdit(f.id, p.value); queue(); };
+        b.onclick = () => {
+          scheduleEdit(f.id, p.value);
+          for (const other of swRow.children) other.setAttribute('aria-pressed', String(other === b));
+          const input = label.querySelector('input');
+          if (input) input.value = p.value;
+          if (button.hidden) queue();
+        };
         swRow.append(b);
       }
       label.append(swRow);
     }
+    if (f.type === 'color' && f.brandOnly && !f.palette?.length) {
+      label.append(mk('span', 'status', 'No approved swatches available.'));
+    }
     if (f.type !== 'color' || !f.brandOnly) {
-      const input = document.createElement(f.type === 'select' ? 'select' : 'input');
+      const input = document.createElement(f.type === 'select' ? 'select' : f.type === 'longtext' ? 'textarea' : 'input');
+      input.setAttribute('aria-label', f.label);
       if (f.type === 'select') for (const o of (f.options || [])) input.add(new Option(o.label, o.value));
-      else input.type = f.type === 'boolean' ? 'checkbox' : f.type;
+      else if (f.type !== 'longtext') input.type = f.type === 'boolean' ? 'checkbox' : f.type;
       input.name = f.id;
       for (const k of ['required', 'pattern', 'min', 'max', 'step', 'maxLength']) if (f[k] != null) input[k] = f[k];
       if (input.type === 'checkbox') input.checked = !!f.value;
       else input.value = f.value ?? '';
-      input.oninput = () => {
+      input.oncompositionstart = () => { clearTimeout(timer); ready = false; };
+      input.oncompositionend = () => scheduleEdit(f.id, input.value);
+      input.oninput = event => {
         const v = input.type === 'checkbox' ? input.checked : input.type === 'number' ? input.valueAsNumber : input.value;
         scheduleEdit(f.id, v);
+        if (event.isComposing) clearTimeout(timer);
       };
       label.append(input);
-      if (focus === f.id) {
-        input.focus();
-        if (selStart !== null && selEnd !== null && input.setSelectionRange) try { input.setSelectionRange(selStart, selEnd); } catch {}
-      }
+      if (focus === f.id) restore = input;
     }
     form.append(label);
   }
+  if (restore) {
+    restore.focus({ preventScroll: true });
+    if (selStart !== null && selEnd !== null && restore.setSelectionRange) restore.setSelectionRange(selStart, selEnd);
+  } else if (focus || swatch) {
+    form.querySelector('input,select,textarea,button')?.focus();
+  }
   notices.replaceChildren();
-  const list = Array.isArray(data.notices) ? data.notices.slice(0, 3) : [];
+  const list = Array.isArray(data.notices) ? data.notices.slice(0, 5) : [];
   for (const n of list) notices.append(mk('li', n.severity || 'info', n.message));
   notices.hidden = !list.length;
   bar.replaceChildren();
-  if (Array.isArray(data.availableFormats) && data.availableFormats.length > 1) {
-    const cur = data.format || data.availableFormats[0];
-    const next = data.availableFormats.find(x => x !== cur);
-    if (next) {
-      const fb = mk('button', '', String(next).toUpperCase());
-      fb.type = 'button';
-      fb.onclick = () => { lastChanged = []; flush({ draftId: draft, format: next }); };
-      bar.append(fb);
-    }
-  }
   if (data.canUndo) {
     const ub = mk('button', '', 'Undo');
     ub.type = 'button';
+    ub.dataset.undo = '';
     ub.onclick = () => { lastChanged = []; flush({ draftId: draft, undo: true }); };
     bar.append(ub);
   }
-  statusLine.textContent = image ? 'Latest preview ready' : 'Values updated';
+  syncActions();
+  if (list.length) statusLine.textContent = image ? 'Check preview warnings' : 'Check draft warnings';
+  else statusLine.textContent = image ? 'Latest preview ready' : 'Values updated';
   reportContext('complete');
 }
 window.addEventListener('message', event => {
@@ -236,11 +271,51 @@ window.addEventListener('message', event => {
   } else if (msg.method === 'ui/notifications/host-context-changed') {
     applyHost(msg.params);
   } else if (msg.method === 'ui/notifications/tool-result') {
+    const incoming = msg.params?.structuredContent;
+    if (incoming && incoming.draftId !== draft) {
+      clearTimeout(timer);
+      flight = sending = undefined;
+      pending = {};
+      ready = false;
+      lastChanged = [];
+    }
     if (!flight && !Object.keys(pending).length) display(msg.params);
+    else if (!flight && incoming?.revision > revision) {
+      clearTimeout(timer);
+      ready = false;
+      statusLine.textContent = 'Draft changed elsewhere. Your edits are still in the form.';
+      const reload = mk('button', '', 'Discard edits and reload');
+      reload.type = 'button';
+      reload.onclick = () => {
+        clearTimeout(timer);
+        pending = {};
+        ready = false;
+        lastChanged = [];
+        display(msg.params);
+      };
+      bar.querySelector('[data-reload]')?.remove();
+      reload.dataset.reload = '';
+      bar.append(reload);
+    }
   } else if (!msg.method && flight && msg.id === flight) {
-    if (flight === sequence) display(msg.result);
     flight = undefined;
-    flush();
+    const ack = msg.result?.structuredContent;
+    if (!ack || msg.result.isError || ack.draftId !== draft || ack.revision < revision) {
+      pending = { ...sending, ...pending };
+      ready = false;
+      clearTimeout(timer);
+      if (sending) { retry = retry || button.hidden; button.hidden = false; }
+      syncActions();
+      display(msg.result?.isError ? msg.result : null);
+    } else {
+      revision = ack.revision;
+      if (!Object.keys(pending).length) display(msg.result);
+      else {
+        statusLine.textContent = 'Changes pending';
+        syncActions();
+        flush();
+      }
+    }
   }
 });
 send('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'Lolly', version: '1.0.0' }, appCapabilities: {} }, 'init');
@@ -253,6 +328,8 @@ const RESULT_CARD_HTML = `<!doctype html>
 <main id="root" aria-live="polite"><p class="status">Waiting for result</p></main>
 <script>
 ${SHARED_HELPERS}
+const describeFinding = ${findingLine.toString()};
+const projectIntent = ${intentRows.toString()};
 const root = get('#root');
 function addFacts(target, rows) {
   if (!rows.length) return;
@@ -276,22 +353,26 @@ function buildCard(data) {
     return;
   }
   if (data.format === 'lolly-intent-resolution' || Array.isArray(data.surfaces)) {
-    const surfaces = Array.isArray(data.surfaces) ? data.surfaces : [];
-    const gaps = surfaces.flatMap(s => Array.isArray(s.gaps) ? s.gaps.map(g => ({ severity: 'warn', message: s.surface.id + ': missing ' + g })) : []);
-    const defaults = surfaces.flatMap(s => Array.isArray(s.defaultsInUse) ? s.defaultsInUse.map(d => ({ severity: 'info', message: s.surface.id + ': default ' + (d.label || d.input || d) })) : []);
-    root.append(mk('p', 'voice', 'Intent: ' + (data.outcome || 'unknown')));
-    addFacts(root, surfaces.slice(0, 4).map(s => [s.surface.id, (s.chosen ? s.chosen.toolId : s.status)]));
-    addNotices(root, gaps.slice(0, 3));
-    if (defaults.length || gaps.length > 3) {
-      const d = mk('details'); d.append(mk('summary', '', 'Details'));
-      addNotices(d, gaps.slice(3).concat(defaults.slice(0, 12)));
-      root.append(d);
+    try {
+      const { rows, gaps, defaults } = projectIntent(data);
+      root.append(mk('p', 'voice', 'Intent: ' + (data.outcome || 'unknown')));
+      addFacts(root, rows.slice(0, 4));
+      addNotices(root, gaps.slice(0, 3));
+      if (rows.length > 4 || defaults.length || gaps.length > 3) {
+        const d = mk('details'); d.append(mk('summary', '', 'Details'));
+        addFacts(d, rows.slice(4));
+        addNotices(d, gaps.slice(3).concat(defaults));
+        root.append(d);
+      }
+    } catch {
+      root.replaceChildren(mk('p', 'status', 'Check the original intent result for missing fields.'));
     }
     return;
   }
   if (data.format === 'lolly-check' || Array.isArray(data.findings) && typeof data.exitCode === 'number') {
     const findings = Array.isArray(data.findings) ? data.findings : [];
     const fams = data.families && typeof data.families === 'object' ? Object.entries(data.families).map(([k, v]) => [k, v.state || String(v)]) : [];
+    fams.sort((a, b) => Number(b[1] === 'unavailable') - Number(a[1] === 'unavailable'));
     root.append(mk('p', 'voice', 'Check exit ' + data.exitCode + ' (' + findings.length + ' findings)'));
     addFacts(root, fams.slice(0, 4));
     addNotices(root, findings.slice(0, 3).map(f => ({ severity: f.severity === 'error' ? 'error' : f.severity === 'warn' ? 'warn' : 'info', message: (f.layerId ? f.layerId + ': ' : '') + f.message })));
@@ -309,7 +390,7 @@ function buildCard(data) {
     if (typeof prompt === 'string' && prompt) rows.push(['Recorded prompt (data)', prompt, true]);
     root.append(mk('p', 'voice', 'Verify: ' + String(data.verdict)));
     addFacts(root, rows);
-    const items = data.findings.map(f => ({ severity: f.tone === 'bad' ? 'error' : f.tone === 'warn' ? 'warn' : 'info', message: (f.label || f.id || 'Check') + ': ' + (f.summary || f.value || f.state || '') }));
+    const items = data.findings.map(f => ({ severity: f.tone === 'bad' ? 'error' : f.tone === 'warn' ? 'warn' : 'info', message: f.word ? describeFinding(f) : (f.label || f.id || 'Check') + ': ' + (f.summary || f.value || f.state || '') }));
     addNotices(root, items.slice(0, 3));
     if (items.length > 3) {
       const d = mk('details'); d.append(mk('summary', '', 'Details'));

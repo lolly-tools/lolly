@@ -43,7 +43,7 @@ async function rpc(method: string, params: Record<string, unknown>, workChat?: W
 }
 async function edit(args: Record<string, unknown>, work?: WorkChat) {
   return await rpc('tools/call', { name: 'lolly_chat_edit', arguments: args }, work) as ToolCallResult & {
-    structuredContent: { draftId: string; applied: Record<string, unknown>; openUrl: string };
+    structuredContent: { draftId: string; revision: number; notices?: unknown[]; format: string; applied: Record<string, unknown>; openUrl: string };
   };
 }
 async function scan(bytes: Buffer) {
@@ -94,11 +94,11 @@ test('standalone image and text edits share the draft and reopen with the preset
   assert.equal(reopened.url, destination);
   assert.ok(serializeUrlState(buildInputModel(qr, { initial: reopened })).includes('padding=3'));
   const switched = await edit({ draftId: template.structuredContent.draftId, format: 'svg', textOnly: true });
-  assert.equal((switched.structuredContent as { format?: string; canUndo?: boolean }).format, 'svg');
-  assert.equal((switched.structuredContent as { canUndo?: boolean }).canUndo, true);
-  const undone = await edit({ draftId: template.structuredContent.draftId, undo: true, textOnly: true });
-  assert.deepEqual(undone.structuredContent.applied, updated.structuredContent.applied);
-  assert.notEqual((undone.structuredContent as { format?: string }).format, 'svg');
+  assert.ok(switched.isError);
+  assert.match(JSON.stringify(switched.content), /lolly_render/);
+  const undone = await edit({ draftId: template.structuredContent.draftId, undo: true, revision: updated.structuredContent.revision, textOnly: true });
+  assert.deepEqual(undone.structuredContent.applied, template.structuredContent.applied);
+  assert.equal(undone.structuredContent.format, 'png');
 });
 
 test('only the authenticated Work draft can change, with fresh scope and expiry at commit', async () => {
@@ -175,7 +175,7 @@ test('Apps card queues the latest edit and keeps the last good image on failure'
   window.addEventListener('message', e => { if (e.data.method === 'tools/call') messages.push(e.data); });
   const receive = (data: object) => window.dispatchEvent(new window.MessageEvent('message', { source: window, data: { jsonrpc: '2.0', ...data } }));
   const result = (revision: number) => ({
-    structuredContent: { draftId: 'one', revision, controls: [{ id: 'url', type: 'url', label: 'URL', value: destination }], openUrl: 'https://example.org/' },
+    structuredContent: { draftId: 'one', revision, canUndo: true, controls: [{ id: 'url', type: 'url', label: 'URL', value: destination }], openUrl: 'https://example.org/' },
     content: [{ type: 'image', mimeType: 'image/png', data: 'png' + revision }],
   });
   receive({ method: 'ui/notifications/tool-result', params: result(1) });
@@ -184,16 +184,27 @@ test('Apps card queues the latest edit and keeps the last good image on failure'
     input.value = destination + suffix;
     input.dispatchEvent(new window.Event('input'));
   };
+  doc.querySelector('input')!.focus();
   type('a'); type('b');
+  const undo = doc.querySelector<HTMLButtonElement>('[data-bar] button')!;
+  assert.equal(undo.disabled, true);
   await delay(370);
   assert.equal(messages.length, 1);
   assert.deepEqual(JSON.parse(JSON.stringify(messages[0]!.params.arguments.patch)), { url: destination + 'b' });
+  assert.equal(undo.disabled, true);
+  undo.click();
   type('c');
+  doc.querySelector('input')!.setSelectionRange(2, 6);
   await delay(370);
   receive({ id: messages[0]!.id, result: result(2) });
   await delay(20);
   assert.match(doc.querySelector('img')!.src, /png1$/);
+  assert.equal((messages[1]!.params.arguments as { revision?: number }).revision, 2);
   receive({ id: messages[1]!.id, result: result(3) });
+  assert.equal(doc.activeElement, doc.querySelector('input'));
+  assert.equal(doc.querySelector('input')!.selectionStart, 2);
+  assert.equal(doc.querySelector('input')!.selectionEnd, 6);
+  assert.equal(doc.querySelector<HTMLButtonElement>('[data-bar] button')!.disabled, false);
   receive({ id: messages[0]!.id, result: result(2) });
   assert.match(doc.querySelector('img')!.src, /png3$/);
   type('d');
@@ -202,6 +213,8 @@ test('Apps card queues the latest edit and keeps the last good image on failure'
   assert.match(doc.querySelector('img')!.src, /png3$/);
   assert.match(doc.querySelector('[aria-live=polite]')!.textContent!, /failed/);
   receive({ method: 'ui/notifications/tool-result', params: { ...result(4), structuredContent: { ...result(4).structuredContent, explicitPreview: true } } });
+  assert.equal(doc.querySelector('input')!.value, destination + 'd');
+  doc.querySelector<HTMLButtonElement>('[data-reload]')!.click();
   type('e');
   await delay(370);
   assert.equal(Number(messages.length), 3);
@@ -209,4 +222,89 @@ test('Apps card queues the latest edit and keeps the last good image on failure'
   await delay(20);
   assert.equal(Number(messages.length), 4);
   window.close();
+});
+
+test('QR warnings follow the rendered revision and clear on correction', async () => {
+  const weak = await edit({ patch: { url: destination, color: '#cccccc' } });
+  assert.match(JSON.stringify(weak.structuredContent.notices ?? []), /Low contrast/i);
+  assert.match(JSON.stringify(weak.content[0]), /Low contrast/i);
+  const { draftId, revision } = weak.structuredContent;
+  const good = await edit({ draftId, revision, patch: { color: '#111111' } });
+  assert.equal(good.isError, undefined);
+  assert.doesNotMatch(JSON.stringify(good.structuredContent), /Low contrast/i);
+  const img = good.content[1];
+  assert.ok(img?.type === 'image');
+  await scan(Buffer.from(img.data, 'base64'));
+  const stale = await edit({ draftId, revision, undo: true });
+  assert.ok(stale.isError);
+  assert.match(JSON.stringify(stale.content), /changed/i);
+  const back = await edit({ draftId, revision: good.structuredContent.revision, undo: true });
+  assert.match(JSON.stringify(back.structuredContent.notices), /Low contrast/i);
+});
+
+test('Undo cannot restore a field after the invitation narrows', async () => {
+  const work: WorkChat = {
+    draftId: 'scope', origin: 'https://work.example.org', editorPath: '/draft/scope', toolId: 'qr-code',
+    designSystem: 'studio', revision: 1, values: { url: destination, color: '#111111' },
+    allowedInputs: ['url', 'color'], lockedInputs: [], expiresAt: Date.now() + 60000,
+    async preview() { throw new Error('unexpected render'); },
+  };
+  assert.equal((await edit({ patch: { color }, textOnly: true }, work)).isError, undefined);
+  work.lockedInputs = ['color'];
+  const before = structuredClone(work.values);
+  assert.ok((await edit({ undo: true, textOnly: true }, work)).isError);
+  assert.deepEqual(work.values, before);
+  assert.equal(work.revision, 2);
+});
+
+test('Work restricts brand colours at commit and keeps private notices out of the result', async () => {
+  const work: WorkChat = {
+    draftId: 'brand', origin: 'https://work.example.org', editorPath: '/draft/brand', toolId: 'qr-code',
+    designSystem: 'studio', revision: 0, values: { url: destination, color: '#111111' },
+    allowedInputs: ['url', 'color'], lockedInputs: [], expiresAt: Date.now() + 60000,
+    brandOnly: true, palette: [{ name: 'Ink', value: color }],
+    async preview() {
+      return { png: Buffer.from('89504e470d0a1a0a', 'hex'), inputNotices: {
+        color: { tone: 'warning', text: 'Visible warning' }, wifiKey: { tone: 'error', text: 'Private warning' },
+      } };
+    },
+  };
+  assert.ok((await edit({ patch: { color: '#112244' } }, work)).isError);
+  const result = await edit({ patch: { color } }, work);
+  assert.equal(result.isError, undefined);
+  assert.match(JSON.stringify(result), /"brandOnly":true/);
+  assert.match(JSON.stringify(result), /Visible warning/);
+  assert.doesNotMatch(JSON.stringify(result), /wifiKey|Private warning/);
+  assert.ok((await edit({ undo: true }, work)).isError);
+  work.brandOnly = false;
+  assert.equal((await edit({ undo: true }, work)).isError, undefined);
+  assert.equal(work.values.color, '#111111');
+  work.preview = async () => {
+    work.brandOnly = true;
+    work.palette = [];
+    return Buffer.from('89504e470d0a1a0a', 'hex');
+  };
+  assert.ok((await edit({ patch: { color } }, work)).isError);
+  assert.equal(work.values.color, '#111111');
+});
+
+test('Undo history is bounded, skips reads and never overwrites unrelated Work values', async () => {
+  const work: WorkChat = {
+    draftId: 'history', origin: 'https://work.example.org', editorPath: '/draft/history', toolId: 'qr-code',
+    designSystem: 'studio', revision: 0, values: { url: destination, color: '#111111' },
+    allowedInputs: ['url'], lockedInputs: [], expiresAt: Date.now() + 60000,
+    async preview() { throw new Error('unexpected render'); },
+  };
+  for (let i = 0; i < 6; i++) {
+    const r = await edit({ patch: { url: destination + i }, revision: i, textOnly: true }, work);
+    assert.equal(r.structuredContent.revision, i + 1);
+  }
+  assert.equal((await edit({ textOnly: true }, work)).structuredContent.revision, 6);
+  work.values.color = color;
+  for (let i = 4; i >= 0; i--) {
+    const r = await edit({ undo: true, revision: work.revision, textOnly: true }, work);
+    assert.equal(r.structuredContent.applied.url, destination + i);
+    assert.equal(work.values.color, color);
+  }
+  assert.ok((await edit({ undo: true, textOnly: true }, work)).isError);
 });

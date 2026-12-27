@@ -16,19 +16,18 @@
     }
   },
   {
-    "id": "qr-format-toggle",
+    "id": "qr-update-and-undo",
     "expectCard": true,
     "card": {
       "format": "lolly-response-card",
       "version": 1,
       "status": "complete",
-      "voice": "QR updated (SVG, rev 2).",
+      "voice": "QR updated (PNG, rev 2).",
       "source": { "kind": "chat-edit", "id": "qr-code", "revision": 2 },
       "blocks": [
-        { "type": "preview", "alt": "QR code preview", "image": "inline-svg" },
+        { "type": "preview", "alt": "QR code preview", "image": "inline-png" },
         { "type": "actions", "items": [
           { "id": "open", "label": "Open in Lolly", "kind": "open-link", "href": "https://lolly.tools/#/tool/qr-code", "primary": true, "enabled": true },
-          { "id": "fmt", "label": "PNG", "kind": "format", "value": "png", "enabled": true },
           { "id": "undo", "label": "Undo", "kind": "undo", "enabled": true }
         ] }
       ]

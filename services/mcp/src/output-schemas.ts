@@ -288,8 +288,18 @@ export const CHAT_EDIT_OUTPUT_SCHEMA: Schema = {
     draftId: desc(STR, 'Draft reference to pass on follow-up edits.'),
     toolId: desc(STR, 'Active tool id for this draft.'),
     revision: desc(INT, 'Monotonic draft revision counter.'),
-    format: desc({ type: 'string', enum: ['png', 'svg'] }, 'Active preview format.'),
-    availableFormats: desc({ type: 'array', items: { type: 'string', enum: ['png', 'svg'] } }, 'Preview formats allowed for this tool.'),
+    format: desc({ type: 'string', enum: ['png'] }, 'Active preview format.'),
+    availableFormats: desc({ type: 'array', items: { type: 'string', enum: ['png'] } }, 'Preview formats allowed for this tool.'),
+    notices: desc({
+      type: 'array', maxItems: 5, items: {
+        type: 'object', additionalProperties: false, required: ['severity', 'message'],
+        properties: {
+          inputId: desc(STR, 'Control that needs attention, when visible.'),
+          severity: desc({ type: 'string', enum: ['info', 'warn', 'error'] }, 'How urgent the notice is.'),
+          message: desc({ type: 'string', maxLength: 512 }, 'Guidance for this preview.'),
+        },
+      },
+    }, 'Warnings and checks for this preview revision.'),
     canUndo: desc(BOOL, 'True when the draft has a previous snapshot to restore.'),
     controls: desc({ type: 'array', items: { type: 'object', additionalProperties: true } }, 'Editable controls exposed for this draft with current values and constraints.'),
     applied: desc({ type: 'object', additionalProperties: true }, 'Map of control id to active value.'),
