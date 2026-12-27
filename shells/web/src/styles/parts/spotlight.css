@@ -305,7 +305,10 @@ html[data-a11y-motion="reduce"] .spotlight-scope-pill { transition: none; }
 }
 .spotlight-opt[data-group="ask"]:is(:hover, .is-active) {
   background: hsl(var(--primary) / 0.16);
-  box-shadow: inset 0 0 0 1px currentColor;
+  box-shadow: var(--ui-effect-selection-ring-hover);
+}
+.spotlight-opt[data-group="ask"].is-active {
+  box-shadow: var(--ui-effect-selection-ring);
 }
 .spotlight-opt[data-group="ask"] .spotlight-opt-title {
   overflow: hidden;
