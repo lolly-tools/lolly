@@ -31,13 +31,14 @@
  * groups; model-parts.test.ts runs both over the committed listing and fails on
  * a difference.
  */
+import { currentModelStoredFileName, hasCachedModelFile, modelNetworkUrl } from './model-manifest.ts';
 import { modelLicenceLine } from './model-licences.ts';
 import modelsListing from '../../models-manifest.json' with { type: 'json' };
 import { t } from '../i18n.ts';
 import { aiOfflinePartAllowed } from './ai-policy.ts';
 import {
   downloadAiDetect, downloadAsk, downloadDurable, downloadMatte, downloadOcr, downloadReword,
-  downloadSpeech, downloadUpscale, downloadVerify, fetchPrecacheManifest, modelFetchUrl,
+  downloadSpeech, downloadUpscale, downloadVerify, fetchPrecacheManifest,
   partRecords, speechFileLists, trustmarkGroupSplit, SPEECH_CACHE, TRANSFORMERS_CACHE,
   type ManifestFile, type OfflinePartId, type OnProgress, type PartRecord, type PartState, type PrecacheManifest,
 } from './offline-manager.ts';
@@ -205,7 +206,7 @@ const PROBE_TIMEOUT_MS = 4000;
  *  keeping for the session: served, missing (404/410), or the SPA fallback page. */
 async function probeServed(url: string): Promise<{ served: boolean; definite: boolean }> {
   try {
-    const resp = await fetch(modelFetchUrl(url), { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
+    const resp = await fetch(modelNetworkUrl(url), { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
     if (resp.ok) {
       const html = (resp.headers.get('content-type') ?? '').includes('text/html');
       return { served: !html, definite: true };
@@ -224,8 +225,7 @@ async function cacheHasAll(cacheName: string, files: readonly ManifestFile[]): P
   if (!files.length) return false;
   const cache = await caches.open(cacheName);
   for (const f of files) {
-    const held = (await cache.match(modelFetchUrl(f.url))) ?? (await cache.match(f.url));
-    if (!held) return false;
+    if (!(await hasCachedModelFile(cache, f.url))) return false;
   }
   return true;
 }
@@ -234,7 +234,7 @@ async function storeHasAll(store: string, files: readonly string[]): Promise<boo
   if (!files.length) return false;
   const { openDB } = await import('../bridge/db.ts');
   const db = await openDB();
-  const keys = new Set((await db.getAllKeys(store)).map(String));
+  const keys = new Set((await db.getAllKeys(store)).map(key => currentModelStoredFileName(String(key))));
   return files.every(f => keys.has(f));
 }
 

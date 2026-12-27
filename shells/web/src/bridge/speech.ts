@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { hasCachedModelFile } from '../lib/model-manifest.ts';
 import { aiAllowed, assertAiAllowed, guardAiWorker } from '../lib/ai-policy.ts';
 import { abortError as makeAbortError } from '../lib/util/abort.ts';
 import { audioSourceBytes } from '../lib/util/bytes.ts';
@@ -48,8 +49,7 @@ import { isSilentPcm, WHISPER_MODEL_BYTES, WHISPER_MODEL_ID, WHISPER_SAMPLE_RATE
 import type { TranscribeWorkerReply, TranscribeWorkerRequest } from '../lib/speech-whisper-worker.ts';
 import { MODELS_BASE } from '../lib/models-base.ts';
 
-/** The cache key transformers.js stores the model under (utils/hub.js: the
- *  resolved local path, relative to origin). Probed by cached(), never fetched. */
+/** The manifest maps this path to the current cache key. */
 const MODEL_CACHE_URL = `${MODELS_BASE}/models/${KOKORO_MODEL_ID}/onnx/model_quantized.onnx`;
 
 /** Whisper's q8 pair, same probe. BOTH files - transformers.js caches per file,
@@ -210,7 +210,7 @@ export function createSpeechAPI(): WebSpeechAPI {
       if (typeof caches === 'undefined') return false;
       try {
         const c = await caches.open('transformers-cache');
-        return (await c.match(MODEL_CACHE_URL)) !== undefined;
+        return await hasCachedModelFile(c, MODEL_CACHE_URL);
       } catch {
         return false; // Cache API visible but sealed (incognito iframe) - treat as cold
       }
@@ -276,7 +276,7 @@ export function createSpeechAPI(): WebSpeechAPI {
       try {
         const c = await caches.open('transformers-cache');
         for (const url of WHISPER_CACHE_URLS) {
-          if ((await c.match(url)) === undefined) return false;
+          if (!(await hasCachedModelFile(c, url))) return false;
         }
         return true;
       } catch {

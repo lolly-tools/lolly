@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { hasCachedModelFile } from './model-manifest.ts';
 import { aiAllowed, assertAiAllowed, guardAiWorker } from './ai-policy.ts';
 /**
  * Main-thread facade over the AI-text detector worker (plans/126 WP-A) - the
@@ -48,7 +49,7 @@ export async function aiDetectStatus(): Promise<AiDetectStatus> {
   if (typeof caches === 'undefined') return 'need-download';
   try {
     const c = await caches.open('transformers-cache');
-    return (await c.match(aiDetectCacheUrl(m))) !== undefined ? 'ready' : 'need-download';
+    return await hasCachedModelFile(c, aiDetectCacheUrl(m)) ? 'ready' : 'need-download';
   } catch {
     return 'need-download'; // Cache API visible but sealed - treat as cold
   }
