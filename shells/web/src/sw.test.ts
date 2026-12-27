@@ -32,7 +32,7 @@ class FakeCache {
   meta = new Map<string, Record<string, string>>();
   /** Keys stored BEFORE the isolation headers shipped: their response carries no
    *  cross-origin-embedder-policy, the same form as the stale runtime entries the
-   *  worker must refetch (sw.js isolationCompatible, 2026-09-02). */
+   *  worker must refetch (sw.js runtimeCompatible, 2026-09-02). */
   stale = new Set<string>();
   private key(req: { url?: string } | string): string {
     const key = typeof req === 'string' ? req : (req.url ?? '');
@@ -98,7 +98,7 @@ interface Harness {
   /** Paths the network answers with a text/html body. */
   htmlPaths: Set<string>;
   /** Optional hook awaited during fetch to observe concurrency. */
-  onFetch?: (path: string) => Promise<void> | void;
+  onFetch?: (path: string, cache?: string) => Promise<void> | void;
 }
 
 /** Evaluate the real sw.js in a sandbox and hand back its registered handlers. */
@@ -113,7 +113,7 @@ function loadServiceWorker(): Harness {
   const redirects = new Set<string>();
   /** Paths the network answers with a text/html body. */
   const htmlPaths = new Set<string>();
-  const hook: { onFetch?: (path: string) => Promise<void> | void } = {};
+  const hook: { onFetch?: (path: string, cache?: string) => Promise<void> | void } = {};
 
   const cachesApi = {
     async open(name: string) {
@@ -136,17 +136,18 @@ function loadServiceWorker(): Harness {
       location: { origin: 'https://lolly.tools' },
     },
     caches: cachesApi,
-    fetch: async (req: { url: string } | string, init: { redirect?: string } = {}) => {
+    fetch: async (req: { url: string } | string, init: { redirect?: string; cache?: string } = {}) => {
       if (offline.value) throw new TypeError('Failed to fetch');
       const path = new URL(typeof req === 'string' ? req : req.url).pathname;
       fetched.push(path);
-      if (hook.onFetch) await hook.onFetch(path);
+      if (hook.onFetch) await hook.onFetch(path, init.cache);
       if (redirects.has(path)) {
         if (init.redirect === 'error') throw new TypeError('Failed to fetch: redirect');
         return { ...makeResponse('<!doctype html><title>Sign in</title>'), redirected: true };
       }
       const body = server.get(path);
       if (body !== undefined && htmlPaths.has(path)) return makeResponse(body, { headers: { 'content-type': 'text/html' } });
+      if (body !== undefined && path.endsWith('.mjs')) return makeResponse(body, { headers: { 'content-type': 'application/javascript' } });
       return body === undefined ? makeResponse('not found', { status: 404 }) : makeResponse(body);
     },
     // The worker constructs responses from a string (the offline sentinel) and
@@ -590,6 +591,26 @@ describe('service worker: the offline-download buckets', () => {
     assert.equal(await subresource(h, url), 'NEW_HF');
     assert.equal(h.caches.get('lolly-ort-hf')?.entries.get(url), 'NEW_HF', 'refetched into the primary bucket');
     assert.equal(legacy.entries.has(url), false, 'the stale legacy copy is dropped');
+  });
+
+  test('a binary response cached for a module is replaced even if the HTTP cache is immutable', async () => {
+    for (const [path, key] of [
+      ['/ort/loader.mjs', 'lolly-ort'], ['/ort-hf/1/loader.mjs', 'lolly-ort-hf'], ['/ort-hf/1/loader.mjs', 'lolly-ort'],
+    ] as const) {
+      const h = loadServiceWorker();
+      const url = `https://lolly.tools${path}`;
+      const bucket = new FakeCache();
+      h.caches.set(key, bucket);
+      bucket.entries.set(url, 'BINARY');
+      bucket.meta.set(url, { 'content-type': 'application/octet-stream' });
+      h.server.set(path, 'JAVASCRIPT');
+      const modes: Array<string | undefined> = [];
+      h.onFetch = (_, mode) => { modes.push(mode); };
+      assert.equal(await subresource(h, url), 'JAVASCRIPT');
+      assert.deepEqual(modes, ['reload']);
+      h.offline.value = true;
+      assert.equal(await subresource(h, url), 'JAVASCRIPT');
+    }
   });
 
   test('offline, a stale runtime entry is still served rather than a 503', async () => {

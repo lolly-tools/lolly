@@ -36,7 +36,8 @@ test(`actual ${configuration} preserves validators, decoded signatures, ranges a
   const bytes = Buffer.from('const signed = "original";\n'.repeat(1000));
   const longAssetPath = `catalog/assets/${'variant'.repeat(28)}.0123456789abcdef.svg`;
   const toolPath = 'tools/example@0123456789abcdef/hooks.js';
-  for (const name of ['index.html', 'sw.js', '_app/app.js', 'catalog/tools/index.json', 'view/tools.html', toolPath, longAssetPath]) {
+  const loader = 'ort-hf/1.31.0/ort-wasm-simd-threaded.asyncify.mjs';
+  for (const name of [loader, 'index.html', 'sw.js', '_app/app.js', 'catalog/tools/index.json', 'view/tools.html', toolPath, longAssetPath]) {
     mkdirSync(resolve(root, name, '..'), { recursive: true }); writeFileSync(join(root, name), bytes);
   }
   const modelPaths = ['models/specimen.onnx', 'models/specimen@0123456789abcdef/weights.onnx'];
@@ -69,6 +70,11 @@ test(`actual ${configuration} preserves validators, decoded signatures, ranges a
   try {
     for (let i = 0; i < 100; i++) {
       try { await get('/healthz'); break; } catch { if (child.exitCode !== null) throw new Error(errors); await delay(20); }
+    }
+    for (const encoding of ['identity', 'gzip']) {
+      const moduleResponse = await get(`/${loader}`, { 'accept-encoding': encoding });
+      assert.equal(moduleResponse.status, 200);
+      assert.match(moduleResponse.headers['content-type']!, /^(application|text)\/javascript(?:;|$)/i);
     }
     const identity = await get('/_app/app.js', { 'accept-encoding': 'identity' });
     assert.equal(identity.status, 200); assert.deepEqual(identity.bytes, bytes);
