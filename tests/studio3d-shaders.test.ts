@@ -17,7 +17,7 @@ test('screenEffect is omitted when off so existing recipes keep identical shape'
   const baseline = buildStudioScene({ version: 1, values: { source: 'primitive' } });
   const explicitOff = buildStudioScene({
     version: 1,
-    values: { source: 'primitive', screenEffect: 'off', pixelSize: 12, crtScanlines: 90 },
+    values: { source: 'primitive', screenEffect: 'off', screenDetail: 12, crtScanlines: 90 },
   });
   assert.equal('effect' in baseline, false);
   assert.equal('effect' in explicitOff, false);
@@ -31,7 +31,7 @@ test('pixelated and CRT recipes normalize and clamp dials for objects and scener
     values: {
       source: 'primitive',
       screenEffect: 'pixelated',
-      pixelSize: 99,
+      screenDetail: 150,
       screenColors: 1,
       screenDither: 150,
       screenPalette: 'gameboy',
@@ -40,7 +40,7 @@ test('pixelated and CRT recipes normalize and clamp dials for objects and scener
   });
   assert.deepEqual(pix.effect, {
     mode: 'pixelated',
-    pixelSize: 24,
+    detail: 100,
     colors: 2,
     dither: 1,
     palette: 'gameboy',
@@ -64,7 +64,7 @@ test('pixelated and CRT recipes normalize and clamp dials for objects and scener
       landscape: 'city',
       journey: 'still',
       screenEffect: 'crt',
-      pixelSize: 0,
+      screenDetail: -10,
       screenColors: -5,
       screenPalette: 'phosphor',
       crtScanlines: 65,
@@ -79,7 +79,7 @@ test('pixelated and CRT recipes normalize and clamp dials for objects and scener
     },
   });
   assert.equal(crtStatic.effect?.mode, 'crt');
-  assert.equal(crtStatic.effect?.pixelSize, 1);
+  assert.equal(crtStatic.effect?.detail, 0);
   assert.equal(crtStatic.effect?.colors, 0);
   assert.equal(crtStatic.effect?.palette, 'phosphor');
   assert.equal(crtStatic.effect?.scanlines, 0.65);
@@ -114,13 +114,13 @@ test('hooks forward screen effect controls and emit clip length for animated CRT
   assert.match(runtime.getHydrated(), /data-clip-ms="0"/);
 
   await runtime.setInput('screenEffect', 'pixelated');
-  assert.equal(runtime.getModel().find((i) => i.id === 'pixelSize')?.value, 6);
+  assert.equal(runtime.getModel().find((i) => i.id === 'screenDetail')?.value, 25);
   assert.equal(runtime.getModel().find((i) => i.id === 'screenColors')?.value, 16);
   assert.equal(runtime.getModel().find((i) => i.id === 'screenDither')?.value, 35);
   assert.match(runtime.getHydrated(), /data-clip-ms="0"/);
 
   await runtime.setInput('screenEffect', 'crt');
-  assert.equal(runtime.getModel().find((i) => i.id === 'pixelSize')?.value, 2);
+  assert.equal(runtime.getModel().find((i) => i.id === 'screenDetail')?.value, 75);
   assert.equal(runtime.getModel().find((i) => i.id === 'screenColors')?.value, 0);
   assert.match(runtime.getHydrated(), /data-clip-ms="5000"/);
 
@@ -141,7 +141,7 @@ test('hooks forward screen effect controls and emit clip length for animated CRT
 test('all screen effect controls are carried by saved studios', () => {
   for (const key of [
     'screenEffect',
-    'pixelSize',
+    'screenDetail',
     'screenColors',
     'screenDither',
     'screenPalette',

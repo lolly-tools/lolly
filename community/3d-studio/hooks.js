@@ -72,7 +72,7 @@ const STUDIO_LOOK_INPUTS = [
   'duration',
   'turnDegrees',
   'screenEffect',
-  'pixelSize',
+  'screenDetail',
   'screenColors',
   'screenDither',
   'screenPalette',
@@ -89,7 +89,7 @@ const STUDIO_LOOK_INPUTS = [
 
 const SCREEN_EFFECT_KEYS = [
   'screenEffect',
-  'pixelSize',
+  'screenDetail',
   'screenColors',
   'screenDither',
   'screenPalette',
@@ -228,11 +228,11 @@ async function compute(model, changedId) {
   // Give each screen mode an immediate, tasteful starting look when selected.
   if (changedId === 'screenEffect') {
     if (values.screenEffect === 'pixelated') {
-      effectPatch.pixelSize = values.pixelSize = 6;
+      effectPatch.screenDetail = values.screenDetail = 25;
       effectPatch.screenColors = values.screenColors = 16;
       effectPatch.screenDither = values.screenDither = 35;
     } else if (values.screenEffect === 'crt') {
-      effectPatch.pixelSize = values.pixelSize = 2;
+      effectPatch.screenDetail = values.screenDetail = 75;
       effectPatch.screenColors = values.screenColors = 0;
       effectPatch.screenDither = values.screenDither = 0;
     }

@@ -20,7 +20,7 @@ uniform vec3 inkDark, inkLight;
 uniform int effectMode;
 uniform vec2 resolution;
 uniform float effectTime;
-uniform float pixelSize;
+uniform float effectDetail;
 uniform float colorSteps;
 uniform float ditherAmt;
 uniform int paletteMode;
@@ -66,9 +66,15 @@ float crtBezelMask(vec2 uv, float amt){
   float rounded=1.-smoothstep(-.008,.012,corner);
   return box*mix(1.,rounded,smoothstep(0.,.15,amt));
 }
-vec2 snapUv(vec2 uv, vec2 res, float px){
-  if(px<=1.01) return uv;
-  vec2 grid=max(vec2(1.),floor(res/px));
+vec2 virtualGrid(vec2 res, float detail){
+  float maxSide=max(res.x,res.y);
+  if(detail>=99.5) return res;
+  float targetLong=min(maxSide,32.*pow(32.,clamp(detail,0.,100.)/100.));
+  return max(vec2(1.),floor(res*(targetLong/max(1.,maxSide))+.5));
+}
+vec2 snapUv(vec2 uv, vec2 res, float detail){
+  if(detail>=99.5) return uv;
+  vec2 grid=virtualGrid(res,detail);
   return (floor(clamp(uv,vec2(0.),vec2(.999999))*grid)+.5)/grid;
 }
 vec3 applyPalette(vec3 col, int pal, float bayer, float dither){
@@ -113,12 +119,12 @@ void main(){
     }
   }
   vec2 uv=clamp(baseUv,vec2(.0005),vec2(.9995));
-  vec2 sampleUv=effectMode>0?snapUv(uv,resolution,pixelSize):uv;
+  vec2 sampleUv=effectMode>0?snapUv(uv,resolution,effectDetail):uv;
   vec4 pixel=texture2D(frame,sampleUv);
   if(effectMode==2&&aberrationAmt>0.){
     float ca=aberrationAmt*.0065*(.55+length(baseUv-.5)*.9);
-    vec2 uvR=snapUv(clamp(vec2(uv.x+ca,uv.y),vec2(.0005),vec2(.9995)),resolution,pixelSize);
-    vec2 uvB=snapUv(clamp(vec2(uv.x-ca,uv.y),vec2(.0005),vec2(.9995)),resolution,pixelSize);
+    vec2 uvR=snapUv(clamp(vec2(uv.x+ca,uv.y),vec2(.0005),vec2(.9995)),resolution,effectDetail);
+    vec2 uvB=snapUv(clamp(vec2(uv.x-ca,uv.y),vec2(.0005),vec2(.9995)),resolution,effectDetail);
     vec4 pR=texture2D(frame,uvR);
     vec4 pB=texture2D(frame,uvB);
     float aOut=max(max(pR.a,pixel.a),pB.a);
@@ -154,8 +160,8 @@ void main(){
   vec4 bloomSample=texture2D(glow,sampleUv);
   if(effectMode==2&&aberrationAmt>0.){
     float ca=aberrationAmt*.0065*(.55+length(baseUv-.5)*.9);
-    vec2 uvR=snapUv(clamp(vec2(uv.x+ca,uv.y),vec2(.0005),vec2(.9995)),resolution,pixelSize);
-    vec2 uvB=snapUv(clamp(vec2(uv.x-ca,uv.y),vec2(.0005),vec2(.9995)),resolution,pixelSize);
+    vec2 uvR=snapUv(clamp(vec2(uv.x+ca,uv.y),vec2(.0005),vec2(.9995)),resolution,effectDetail);
+    vec2 uvB=snapUv(clamp(vec2(uv.x-ca,uv.y),vec2(.0005),vec2(.9995)),resolution,effectDetail);
     vec4 gR=texture2D(glow,uvR);
     vec4 gB=texture2D(glow,uvB);
     bloomSample=vec4(gR.r,bloomSample.g,gB.b,max(max(gR.a,bloomSample.a),gB.a));
@@ -221,7 +227,8 @@ void main(){
   }
   if(effectMode>0){
     vec3 dCol=pow(max(gl_FragColor.rgb,vec3(0.)),vec3(1./2.2));
-    vec2 cell=pixelSize>1.01?floor(uv*max(vec2(1.),floor(resolution/pixelSize))):gl_FragCoord.xy;
+    vec2 grid=virtualGrid(resolution,effectDetail);
+    vec2 cell=effectDetail>=99.5?gl_FragCoord.xy:floor(uv*grid);
     float bayer=bayer4(cell);
     if(paletteMode>0){
       dCol=applyPalette(dCol,paletteMode,bayer,ditherAmt);
@@ -236,7 +243,7 @@ void main(){
       float pl=dot(dCol,vec3(.2126,.7152,.0722));
       dCol+=dCol*smoothstep(.28,1.,pl)*crtGlowAmt*.28;
       if(scanlineAmt>0.){
-        float lineCount=clamp(resolution.y/max(2.,pixelSize>1.5?pixelSize:2.6),160.,480.);
+        float lineCount=clamp(min(grid.y,resolution.y/2.5),40.,480.);
         float scan=.5+.5*sin(uv.y*lineCount*TAU);
         dCol*=mix(1.,.50+.50*scan,scanlineAmt);
       }
@@ -405,7 +412,7 @@ export class StudioCapture {
       effectMode: { value: 0 },
       resolution: { value: new THREE.Vector2(1, 1) },
       effectTime: { value: 0 },
-      pixelSize: { value: 1 },
+      effectDetail: { value: 100 },
       colorSteps: { value: 0 },
       ditherAmt: { value: 0 },
       paletteMode: { value: 0 },
@@ -552,7 +559,7 @@ export class StudioCapture {
         effect?.mode === 'crt' && Number.isFinite(screen?.time)
           ? (screen!.time! as number) * effect.speed
           : 0;
-      uniforms.pixelSize!.value = effect?.pixelSize ?? 1;
+      uniforms.effectDetail!.value = effect?.detail ?? 100;
       uniforms.colorSteps!.value = effect?.colors ?? 0;
       uniforms.ditherAmt!.value = effect?.dither ?? 0;
       uniforms.paletteMode!.value = paletteId;

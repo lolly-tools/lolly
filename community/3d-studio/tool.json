@@ -4760,13 +4760,13 @@
       "help": "Add a retro pixel or animated CRT phosphor finish over the rendered frame. Works with landscapes, shapes, SVG artwork, type and 3D models."
     },
     {
-      "id": "pixelSize",
-      "label": "Pixel size",
+      "id": "screenDetail",
+      "label": "Detail / resolution",
       "type": "number",
       "display": "slider",
-      "default": 6,
-      "min": 1,
-      "max": 24,
+      "default": 25,
+      "min": 0,
+      "max": 100,
       "step": 1,
       "section": "Studio",
       "showIf": {
@@ -4775,7 +4775,7 @@
           "crt"
         ]
       },
-      "help": "Size of each rendered pixel block. Keep at 1 or 2 for fine CRT softness, or raise for bold retro pixels."
+      "help": "Lower for chunky retro pixels, raise for finer detail. At 100 the frame keeps full native resolution. Scales evenly across preview and export sizes."
     },
     {
       "id": "screenColors",

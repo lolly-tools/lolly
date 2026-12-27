@@ -111,7 +111,7 @@ export const STUDIO_LOOK_KEYS: readonly string[] = [
   'turnDegrees',
   // Post-process screen effect
   'screenEffect',
-  'pixelSize',
+  'screenDetail',
   'screenColors',
   'screenDither',
   'screenPalette',

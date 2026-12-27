@@ -15,8 +15,8 @@ export type StudioScreenPalette = (typeof STUDIO_SCREEN_PALETTES)[number];
 /** Post-process pixelated or CRT screen styling applied after tonemapping and grading. */
 export interface StudioScreenEffectV1 {
   mode: StudioScreenEffectMode;
-  /** Output pixel block size in rendered pixels (1 = native, 2 to 24 = chunky). */
-  pixelSize: number;
+  /** Output-independent detail / resolution slider (0 = chunky 32px, 100 = full native). */
+  detail: number;
   /** Colour quantization levels per channel (0 = full colour, 2 to 64 = posterized). */
   colors: number;
   /** Ordered Bayer 4x4 dithering amount (0 to 1). */

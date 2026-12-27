@@ -26,32 +26,43 @@ test(
     const off = await harness.render(page, { ...baseCity, screenEffect: 'off' });
     assert.equal(off.state, 'ready');
 
-    const pixel = await harness.render(page, {
+    const pixelLow = await harness.render(page, {
       ...baseCity,
       screenEffect: 'pixelated',
-      pixelSize: 6,
+      screenDetail: 15,
       screenColors: 16,
       screenDither: 35,
       screenPalette: 'full',
     });
-    assert.equal(pixel.state, 'ready');
-    assert.notEqual(pixel.png, off.png);
+    assert.equal(pixelLow.state, 'ready');
+    assert.notEqual(pixelLow.png, off.png);
+
+    const pixelHigh = await harness.render(page, {
+      ...baseCity,
+      screenEffect: 'pixelated',
+      screenDetail: 65,
+      screenColors: 16,
+      screenDither: 35,
+      screenPalette: 'full',
+    });
+    assert.equal(pixelHigh.state, 'ready');
+    assert.notEqual(pixelHigh.png, pixelLow.png, 'detail / resolution slider must visibly change output');
 
     const gameboy = await harness.render(page, {
       ...baseCity,
       screenEffect: 'pixelated',
-      pixelSize: 5,
+      screenDetail: 25,
       screenColors: 4,
       screenDither: 45,
       screenPalette: 'gameboy',
     });
     assert.equal(gameboy.state, 'ready');
-    assert.notEqual(gameboy.png, pixel.png);
+    assert.notEqual(gameboy.png, pixelLow.png);
 
     const crtScene = {
       ...baseCity,
       screenEffect: 'crt',
-      pixelSize: 2,
+      screenDetail: 75,
       screenColors: 0,
       screenDither: 0,
       screenPalette: 'full',
@@ -101,7 +112,7 @@ test(
       studio: 'electric',
       motion: 'still',
       screenEffect: 'crt',
-      pixelSize: 2,
+      screenDetail: 75,
       crtScanlines: 55,
       crtCurvature: 35,
       crtAberration: 35,
@@ -123,7 +134,8 @@ test(
       const dump = (name: string, dataUrl: string) =>
         writeFileSync(join(outDir, name), Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64'));
       dump('01-off.png', off.png);
-      dump('02-pixelated.png', pixel.png);
+      dump('02-pixelated-low.png', pixelLow.png);
+      dump('02b-pixelated-high.png', pixelHigh.png);
       dump('03-gameboy.png', gameboy.png);
       dump('04-crt-t0.png', crt.png);
       dump('05-crt-tMid.png', loop.tMid);

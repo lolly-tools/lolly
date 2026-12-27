@@ -267,7 +267,7 @@ function screenEffect(values: Values): StudioScreenEffectV1 | undefined {
   const colors = rawColors <= 0 ? 0 : Math.max(2, rawColors);
   return {
     mode,
-    pixelSize: Math.round(number(values.pixelSize, mode === 'pixelated' ? 6 : 2, 1, 24)),
+    detail: Math.round(number(values.screenDetail, mode === 'pixelated' ? 25 : 75, 0, 100)),
     colors,
     dither: number(values.screenDither, mode === 'pixelated' ? 35 : 0, 0, 100) / 100,
     palette: choice(values.screenPalette, STUDIO_SCREEN_PALETTES, 'full'),
