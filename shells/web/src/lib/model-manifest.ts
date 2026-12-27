@@ -26,6 +26,13 @@ export function legacyModelCacheUrl(url: string): string {
   const target = modelFile(url)?.url ?? url;
   return target.startsWith('/models/') ? MODELS_BASE + target : target;
 }
+/** Presence only. The worker still verifies the bytes before use. */
+export async function hasCachedModelFile(cache: Cache, url: string): Promise<boolean> {
+  const key = modelCacheUrl(url);
+  if (await cache.match(key)) return true;
+  const legacy = legacyModelCacheUrl(url);
+  return legacy !== key && !!(await cache.match(legacy));
+}
 /** Storage meters and installed-file rosters keep their conventional filenames. */
 export const modelStoredFileName = (key: string): string => key.replace(/^\/models\/[a-z0-9-]+@[a-f0-9]{16}\//, '');
 /** Old immutable versions remain stored, but are not installed for this release. */

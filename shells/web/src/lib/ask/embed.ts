@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { hasCachedModelFile } from '../model-manifest.ts';
 import { aiAllowed, assertAiAllowed, guardAiWorker } from '../ai-policy.ts';
 /**
  * Ask embed client (plans/103 M1) - the main-thread face of the embed worker.
@@ -25,9 +26,7 @@ export const EMBED_MODEL_ID = 'embed';
  *  sizes live in that script's PINS table. */
 export const EMBED_MODEL_BYTES = 23_685_047;
 
-/** The cache key transformers.js stores the model under (utils/hub.js: the
- *  resolved local path, relative to origin). Probed by cachedEmbedModel(),
- *  never fetched. */
+/** The manifest maps this path to the current cache key. */
 const MODEL_CACHE_URL = `${MODELS_BASE}/models/${EMBED_MODEL_ID}/onnx/model_quantized.onnx`;
 
 export interface EmbedProgress { phase: 'download'; fraction: number; loaded?: number; total?: number }
@@ -72,7 +71,7 @@ export async function cachedEmbedModel(): Promise<boolean> {
   if (typeof caches === 'undefined') return false;
   try {
     const c = await caches.open('transformers-cache');
-    return (await c.match(MODEL_CACHE_URL)) !== undefined;
+    return await hasCachedModelFile(c, MODEL_CACHE_URL);
   } catch {
     return false; // Cache API visible but sealed (incognito iframe) - treat as cold
   }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { hasCachedModelFile } from './model-manifest.ts';
 import { aiAllowed, assertAiAllowed, guardAiWorker, runAi } from './ai-policy.ts';
 /**
  * Main-thread facade over the reword worker (plans/127) - the catalog UI's one
@@ -171,7 +172,7 @@ export async function rewordStatus(): Promise<RewordStatus> {
   if (typeof caches === 'undefined') return 'need-download';
   try {
     const c = await caches.open('transformers-cache');
-    return (await c.match(REWORD_MODEL_CACHE_URL)) !== undefined ? 'ready' : 'need-download';
+    return await hasCachedModelFile(c, REWORD_MODEL_CACHE_URL) ? 'ready' : 'need-download';
   } catch {
     return 'need-download'; // Cache API visible but sealed - treat as cold
   }
