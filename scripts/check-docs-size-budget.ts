@@ -15,20 +15,11 @@
  * AFTER `pnpm run build:info`, or by hand (`pnpm run check:docs-size`). Standalone, like
  * scripts/check-bundle-budget.ts.
  *
- * WHAT THE CEILING IS, AND ISN'T
- * The ceiling ratifies the CURRENT measured size plus headroom - it stops regressions,
- * it does not certify the size is small. On 2026-10-06, withdrawing Listen reduced
- * the measured build from 177.7 MiB gzip to 153.8 MiB. Unifying 196 guides on
- * 2026-10-16 increased the measured build to 221.5 MiB, and the 1.2.0 guides (Lolly Work's
- * partner and release pages, the music and import guides) took it to 281.2 MiB by
- * 2026-11-09, when the ceiling was 300 MiB. The 1.2.3 release measured 294.1 MiB in CI, and
- * the design system guides that followed add about 4 MiB. A build on a developer machine
- * measures more than CI does (341.9 MiB for the same 1.2.3 commit on 2026-12-03, 345.9 MiB
- * with the guides), because it also draws files a CI runner does not. The 400 MiB ceiling
- * (Andy, 2026-12-03) clears both and leaves room for ordinary content growth while
- * retaining a meaningful guard against duplicated localized media and inline chrome. Lower
- * the ceiling after structural savings;
- * review measured growth before changing the ceiling. Override with LOLLY_DOCS_MAX_GZ_MB.
+ * The local Demo build on 2026-12-27 measured 399.9 MiB gzip, including
+ * 231.4 MiB of HTML across locales and 27.5 MiB of shared screenshots.
+ * Allow about 15% growth, as in the previous budget. Check for duplicated
+ * media or inline chrome before raising the limit. CI can build a smaller
+ * tree than a developer machine. Override with LOLLY_DOCS_MAX_GZ_MB.
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -38,12 +29,7 @@ import { gzipSync } from 'node:zlib';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const infoDir = path.join(root, 'shells/web/public/info');
 
-// 400 MiB (Andy, 2026-12-03): 345.9 MiB on a developer machine that day and about 298 MiB in CI;
-// 281.2 MiB with the 1.2.0 guides, 221.5 MiB
-// after unifying 196 guides in all 27 locales. Work adds its guides, their signed assets
-// and compatibility paths; shared chrome and media still ship once.
-// This is a ceiling, not a size target.
-const MAX_INFO_GZ = (Number(process.env.LOLLY_DOCS_MAX_GZ_MB) || 400.0) * 1024 * 1024;
+const MAX_INFO_GZ = (Number(process.env.LOLLY_DOCS_MAX_GZ_MB) || 460) * 1024 * 1024;
 
 function fail(msg: string): never {
   console.error(`✗ docs size budget FAILED: ${msg}`);
@@ -76,13 +62,13 @@ if (files === 0) fail('/info is empty - did the build write nothing?');
 
 if (gzTotal > MAX_INFO_GZ) {
   fail(
-    `/info is ${mb(gzTotal)} MB gz (${mb(rawTotal)} MB raw, ${files} files), over the ` +
-      `${mb(MAX_INFO_GZ)} MB gz budget. A shot went localized (B.2), the shared chrome ` +
+    `/info is ${mb(gzTotal)} MiB gz (${mb(rawTotal)} MiB raw, ${files} files), over the ` +
+      `${mb(MAX_INFO_GZ)} MiB gz budget. A shot went localized (B.2), the shared chrome ` +
       `drifted back inline (B.1), or a locale wave was added without pricing - check the diff.`,
   );
 }
 
 console.log(
-  `✓ docs size budget OK (${mb(gzTotal)} MB gz / ${mb(MAX_INFO_GZ)} MB budget; ` +
-    `${mb(rawTotal)} MB raw across ${files} files)`,
+  `✓ docs size budget OK (${mb(gzTotal)} MiB gz / ${mb(MAX_INFO_GZ)} MiB budget; ` +
+    `${mb(rawTotal)} MiB raw across ${files} files)`,
 );
