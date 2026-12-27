@@ -121,7 +121,19 @@ export function terrainMaterial(kind: Landscape, shade: Uint8Array, table: Float
       float rows=.5+.5*sin(spacing)*(1.-smoothstep(1.,3.,fwidth(spacing)));
       base*=.82+.26*rows+.16*rock;
       `
-              : `
+              : kind === 'calgary'
+                ? `
+      float rockMask=smoothstep(6.5,14.,ground.y);
+      float snowMask=smoothstep(15.5,22.,ground.y+roughness*3.5);
+      vec3 prairie=base*(.78+.42*roughness);
+      vec3 peak=mix(vec3(.28,.31,.35),vec3(.88,.91,.95),snowMask)*(.72+.36*grain);
+      base=mix(prairie,peak,rockMask);
+      `
+                : kind === 'linuxcaffe'
+                  ? `
+      base*=.86+.24*roughness;
+      `
+                  : `
       base*=.66+roughness*.68;
       base=mix(base,vec3(.22,.19,.155)*(.22+roughness*1.32),smoothstep(.18,.52,slope+rock*.18));
       `

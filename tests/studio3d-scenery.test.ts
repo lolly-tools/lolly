@@ -178,7 +178,7 @@ test('every landscape tile maps to a stable daylight recipe through URL mode', a
   const tiles = picker.options!;
   assert.deepEqual(tiles.map(({ value }) => value).sort(), [...STUDIO_LANDSCAPES].sort());
   assert.equal(new Set(STUDIO_LANDSCAPES).size, STUDIO_LANDSCAPES.length);
-  assert.equal(tiles.length, 31);
+  assert.equal(tiles.length, 35);
   for (const landscape of ['reef', 'abyss']) {
     assert.ok(!tiles.some(tile => tile.value === landscape));
     const saved = await createRuntime(tool, baseHost(), { source: 'scenery', landscape });
@@ -189,7 +189,8 @@ test('every landscape tile maps to a stable daylight recipe through URL mode', a
   assert.ok(tiles.every((tile) => tile.group && tile.glyph));
   for (const [region, views] of Object.entries({
     Noosa: ['noosa', 'river', 'everglades', 'main-beach', 'sunshine'],
-    Brisbane: ['city', 'southbank', 'riverside', 'paddington', 'red-hill'],
+    Brisbane: ['city', 'southbank', 'riverside', 'wynnum', 'moreton-bay', 'paddington', 'red-hill'],
+    Canada: ['linuxcaffe', 'calgary'],
   })) {
     for (const id of views) assert.equal(tiles.find((tile) => tile.value === id)?.group, region);
   }
