@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Chat edits on a tool's inputs: the controls in the sidebar, described and written as one undo step. */
 import { checkChatActions } from '../../../../../engine/src/chat-edits.ts';
-import type { ChatAction, ChatColour, ChatInput, ChatInputType, ChatPiece } from '../../../../../engine/src/chat-edits.ts';
+import type { ChatAction, ChatColour, ChatInput, ChatInputType, ChatPiece, ChatTool } from '../../../../../engine/src/chat-edits.ts';
 import { matchesShowIf, type InputModelItem } from '../../../../../engine/src/inputs.ts';
 import { t } from '../../i18n.ts';
 import type { ChatEditSurface, UndoEdit } from '../../lib/chat-edits/surface.ts';
@@ -43,17 +43,29 @@ function describeInput(tview: ToolViewCtx, item: InputModelItem, all: Record<str
   const allow = policy?.mode === 'choice' && policy.allow?.length ? new Set(policy.allow.map(String)) : null;
   const options = item.options?.filter(o => matchesShowIf(o.showIf, all) && (!allow || allow.has(String(o.value))))
     .map(o => ({ value: String(o.value), label: String(o.label ?? o.value) }));
-  const locked = whole ?? (policyLocksControl(item.control, policy) ? policy?.note || policy?.reason || true : null);
+  // Colourway leads use a separate picker. Keep a restricted field there until chat can resolve its exact set.
+  const pickerOnly = item.swatchesOnly && item.palette === 'colourway-leads';
+  const locked = whole ?? (pickerOnly || policyLocksControl(item.control, policy) ? policy?.note || policy?.reason || true : null);
   const value: unknown = item.value;
   return {
     id: item.id, label: item.label || item.id, type,
     value: value && typeof value === 'object' && 'value' in value ? value.value : value,
     ...(options ? { options } : {}),
+    ...(type === 'color' && item.swatchesOnly ? { brandOnly: true } : {}),
     ...(typeof item.min === 'number' ? { min: item.min } : {}),
     ...(typeof item.max === 'number' ? { max: item.max } : {}),
     ...(typeof item.maxLength === 'number' ? { maxLength: item.maxLength } : {}),
     ...(locked ? { locked } : {}),
   };
+}
+
+/** A mounted tool can change document, template or history without unmounting. */
+export function captureTool(tview: ToolViewCtx): () => boolean {
+  const { runtime, openedSession, templateParam, mountedSystemId, inputHistory } = tview;
+  const step = inputHistory.peekUndo();
+  return () => tview.runtime === runtime && tview.openedSession === openedSession
+    && tview.templateParam === templateParam && tview.mountedSystemId === mountedSystemId
+    && tview.inputHistory === inputHistory && inputHistory.peekUndo() === step;
 }
 
 /** Check actions against the piece as it is now: a lock or a change may have come since they were read. */
@@ -72,27 +84,37 @@ export function undoOf(tview: ToolViewCtx, write: () => void): UndoEdit | null {
   write();
   const step = tview.inputHistory.peekUndo();
   if (!step || step === before) return null;
-  return () => {
-    if (tview.inputHistory.peekUndo() !== step) return false;
+  const current = captureTool(tview);
+  return Object.assign(() => {
+    if (!current() || lockedPiece(tview)) return false;
     tview.history.undoHistory();
     return true;
-  };
+  }, { current });
 }
 
 export function toolChatEdits(tview: ToolViewCtx): ChatEditSurface {
   let colours: BrandColour[] = [];
-  const describeNow = (): ChatPiece => {
+  const describeNow = (): ChatTool => {
     const model = tview.runtime.getModel();
     const values = Object.fromEntries(model.map(i => [i.id, i.value]));
     const whole = lockedPiece(tview);
     return { kind: 'tool', palette: colours, inputs: model.flatMap(i => describeInput(tview, i, values, whole) ?? []) };
   };
   return {
+    capture(actions = []) {
+      const current = captureTool(tview);
+      const ids = actions.flatMap(a => a.type === 'set_input' ? [a.input] : []);
+      if (!ids.length) return current;
+      const fields = () => describeNow().inputs.filter(i => ids.includes(i.id));
+      const snapshot = JSON.stringify(fields());
+      return () => current() && snapshot === JSON.stringify(fields());
+    },
     async describe(): Promise<ChatPiece> {
       colours = await brandColours(tview.host);
       return describeNow();
     },
-    async apply(actions: readonly ChatAction[], label: string): Promise<UndoEdit | null> {
+    async apply(actions: readonly ChatAction[], label: string, current?: () => boolean): Promise<UndoEdit | null> {
+      if (current && !current()) return null;
       stillAllowed(describeNow(), actions);
       const values: Record<string, unknown> = {};
       for (const a of actions) {

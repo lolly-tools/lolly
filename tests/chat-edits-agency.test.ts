@@ -84,3 +84,16 @@ test('refineDocsQuery combines only clear short follow-ups', () => {
   assert.equal(refineDocsQuery('how do I configure brand skills for an organisation server', last), null);
   assert.equal(refineDocsQuery('what about PDF?', null), null);
 });
+
+test('colour refinements require one compatible property and preserve the ink of a shape', () => {
+  const doc = design();
+  assert.equal(followUpEdit('darker', doc, { targetIds: ['h1', 's1'] }), null);
+  assert.equal(followUpEdit('try Honey', doc, { targetIds: ['h1'], lastAction: { type: 'set_text', layer: 'h1', text: 'Test' } }), null);
+  const shape = design({ layers: [{ id: 'box', name: 'Box', kind: 'shape', text: 'Label', fill: '#ffffff', visible: true }] });
+  const last = { targetIds: ['box'], lastAction: { type: 'set_colour', layer: 'box', part: 'text', colour: 'Bunyapine' } } as const;
+  for (const [q, colour] of [['try Honey', 'Honey'], ['darker', 'Spearmint']] as const) {
+    const plan = followUpEdit(q, shape, { targetIds: ['box'], lastAction: last.lastAction });
+    assert.ok(plan?.kind === 'actions');
+    assert.deepEqual(plan.actions, [{ ...last.lastAction, colour }]);
+  }
+});

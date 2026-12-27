@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Chat edits in Ask Lolly: one flat ResponseCardV1 turn with Undo, translate offers, or disambiguation cues. */
-import { RESPONSE_CARD_FORMAT, RESPONSE_CARD_VERSION, type CardActionV1, type ResponseBlockV1, type ResponseCardV1 } from '@lolly-tools/core';
-import { touchedIds, type ChatAction, type ChatEditContext, type ChatPiece } from '../../../../../engine/src/chat-edits.ts';
+import { RESPONSE_CARD_FORMAT, RESPONSE_CARD_VERSION, validateResponseCardV1, type CardActionV1, type ResponseBlockV1, type ResponseCardV1 } from '@lolly-tools/core';
+import { touchedIds, type ChatAction, type ChatPiece } from '../../../../../engine/src/chat-edits.ts';
 import { tRaw } from '../../i18n.ts';
 import { suggestEdit } from './model.ts';
-import { answerEdit, applyEdit, readEdit, type ReadEdit } from './run.ts';
+import { answerEdit, applyEdit, readEdit, type EditContinuation, type ReadEdit } from './run.ts';
 import { chatEditSource } from './surface.ts';
 import { offerText, optionText, questionText, refusalText } from './wording.ts';
 
@@ -23,7 +23,7 @@ export interface EditTurn {
   /** True when this turn deterministically refined the previous edit target. */
   refined?: boolean;
   /** Context to store in session memory for the next turn. */
-  context?: ChatEditContext;
+  context?: EditContinuation;
   /** False once another piece is open; the buttons are then left out. */
   live(): boolean;
 }
@@ -68,11 +68,11 @@ function line(
   edit: ReadEdit,
   text: string,
   buttons: EditTurn['buttons'] = [],
-  opts: { card?: ResponseCardV1; pressById?: EditTurn['pressById']; context?: ChatEditContext; prefill?: string; docs?: true } = {},
+  opts: { card?: ResponseCardV1; pressById?: EditTurn['pressById']; context?: EditContinuation; prefill?: string; docs?: true } = {},
 ): EditTurn {
   return {
     text, buttons, live: isLive(edit),
-    ...(opts.card ? { card: opts.card } : {}),
+    ...(opts.card && !validateResponseCardV1(opts.card).length ? { card: opts.card } : {}),
     ...(opts.pressById ? { pressById: opts.pressById } : {}),
     ...(opts.context ? { context: opts.context } : {}),
     ...(opts.prefill ? { prefill: opts.prefill } : {}),
@@ -85,7 +85,8 @@ async function applied(edit: ReadEdit, actions: readonly ChatAction[]): Promise<
   const done = await applyEdit(edit, actions);
   const { undo } = done;
   const ids = touchedIds(actions);
-  const context: ChatEditContext | undefined = ids.length ? { targetIds: ids, lastAction: actions.at(-1) } : undefined;
+  const context: EditContinuation | undefined = undo?.current?.() && actions.length === 1 && ids.length === 1
+    ? { targetIds: ids, lastAction: actions[0], undo, current: undo.current } : undefined;
   const sw = undo ? swatchPair(edit.piece, actions) : null;
   const pressById: Record<string, () => Promise<EditTurn>> = {};
   const buttons: EditTurn['buttons'] = undo ? [{ label: tRaw('Undo'), press: async () => line(edit, undo() ? tRaw('Undone') : tRaw('Changed since')) }] : [];
@@ -127,7 +128,7 @@ async function turnOf(edit: ReadEdit): Promise<EditTurn | null> {
     }
     case 'refusal': {
       const text = refusalText(plan.refusal);
-      const offers = (plan.refusal.translate ?? []).slice(0, 2);
+      const offers = (plan.refusal.translate ?? []).filter(offer => !offer.far).slice(0, 2);
       const pressById: Record<string, () => Promise<EditTurn>> = {};
       const buttons = offers.map((o, i) => {
         const press = () => applied(edit, o.actions);
@@ -153,7 +154,11 @@ async function turnOf(edit: ReadEdit): Promise<EditTurn | null> {
 }
 
 /** The turn for an instruction, or null when the docs should answer as they always do. */
-export async function editTurn(command: string, context?: ChatEditContext | null): Promise<EditTurn | null> {
+export async function editTurn(command: string, context?: EditContinuation | null): Promise<EditTurn | null> {
   const edit = await readEdit(command, {}, context);
-  return edit ? turnOf(edit) : null;
+  if (!edit) return null;
+  if (edit.plan.kind === 'actions' && edit.plan.actions[0]?.type === 'undo' && /\b(that|it|this)\b/i.test(command)) {
+    return line(edit, context?.current() && context.undo() ? tRaw('Undone') : tRaw('Nothing to undo'));
+  }
+  return turnOf(edit);
 }

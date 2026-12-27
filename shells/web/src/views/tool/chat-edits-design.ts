@@ -11,7 +11,7 @@ import { managedRulesFromRuntime, parseDesignBoxes } from '../../lib/what-stays-
 import { layerDefaultName, layerTextLabel } from '../design-navigator.ts';
 import type { DesignCanvasPorts } from '../design-ports.ts';
 import type { Box } from '../free-canvas-math.ts';
-import { brandColours, colourValue, lockedPiece, stillAllowed, undoOf, type BrandColour } from './chat-edits.ts';
+import { brandColours, captureTool, colourValue, lockedPiece, stillAllowed, undoOf, type BrandColour } from './chat-edits.ts';
 import type { ToolViewCtx } from './context.ts';
 import { effectiveLockedIds } from './contextual-actions-mount.ts';
 
@@ -43,6 +43,23 @@ export function designChatEdits(tview: ToolViewCtx, design: DesignCanvasPorts): 
   const frameKind = model.frame?.frameKind ?? 'frame';
   let colours: BrandColour[] = [];
   let logos: ChatAsset[] | null = null;
+  let typeScale: number[] = [];
+
+  async function readTypeScale(): Promise<number[]> {
+    const tokens = await tview.host.tokens?.get?.().catch(() => null);
+    const sizes = new Set<number>();
+    for (const token of tokens?.query() ?? []) {
+      let size = token.value;
+      if (token.type === 'typography' && size && typeof size === 'object') {
+        const style = size as Record<string, unknown>;
+        size = style.fontSize ?? style.fontSizes;
+      } else if (token.type !== 'fontSize' && token.type !== 'fontSizes') continue;
+      if (size && typeof size === 'object' && 'unit' in size && size.unit === 'px' && 'value' in size) size = size.value;
+      if (typeof size === 'string' && /^\d+(?:\.\d+)?px$/.test(size)) size = Number.parseFloat(size);
+      if (typeof size === 'number' && Number.isFinite(size) && size > 0) sizes.add(size);
+    }
+    return [...sizes];
+  }
 
   const idOf = (b: Box, i: number): string => String(b[F.id] ?? i);
   const isFrame = (b: Box): boolean => b[F.kind] === frameKind;
@@ -117,19 +134,32 @@ export function designChatEdits(tview: ToolViewCtx, design: DesignCanvasPorts): 
     layers.unshift({ id: frame ? board : GROUND, name: tRaw('Background'), aliases: ['background'], kind: 'shape', visible: true, ground: true, ...(fill ? { fill } : {}), ...(frame && locked.has(board) ? { locked: true as const } : {}) });
     if (whole) for (const l of layers) l.locked = whole;
     const selected = design.selection.get().map(String).filter(id => layers.some(l => l.id === id));
-    return { kind: 'design', layers, selected, palette: colours, assets };
+    return { kind: 'design', layers, selected, palette: colours, assets, ...(typeScale.length ? { typeScale } : {}) };
   }
 
   return {
+    capture(actions = []) {
+      const current = captureTool(tview);
+      const page = design.pages?.active(), board = design.artboard.active();
+      const ids = new Set(actions.flatMap(a => 'layer' in a ? [a.layer] : []));
+      const target = () => {
+        if (!ids.size) return '';
+        const { selected, layers } = describeNow([]);
+        return JSON.stringify([selected, layers.filter(layer => ids.has(layer.id))]);
+      };
+      const snapshot = target();
+      return () => current() && page === design.pages?.active() && board === design.artboard.active() && target() === snapshot;
+    },
     async describe(): Promise<ChatDesign> {
-      colours = await brandColours(tview.host);
+      [colours, typeScale] = await Promise.all([brandColours(tview.host), readTypeScale()]);
       return describeNow(await brandMarks());
     },
 
-    async apply(actions: readonly ChatAction[], label: string): Promise<UndoEdit | null> {
+    async apply(actions: readonly ChatAction[], label: string, current?: () => boolean): Promise<UndoEdit | null> {
       // Everything awaited comes first, so the layers read next are the ones written.
       const pictures = new Map<string, unknown>();
       for (const a of actions) if (a.type === 'set_asset') pictures.set(a.asset, await tview.host.assets.get(a.asset));
+      if (current && !current()) return null;
       stillAllowed(describeNow(logos ?? []), actions);
       const before = model.getBoxes();
       let next = before.slice();
