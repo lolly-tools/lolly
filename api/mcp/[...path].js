@@ -5142,7 +5142,7 @@ var init_live_v1 = __esm({
 });
 
 // packages/core/src/studio3d-v1.ts
-var STUDIO_LANDSCAPES, STUDIO_DAYLIGHTS, STUDIO_PHOTO_STYLES, STUDIO_VANTAGES, STUDIO_SCENERY_DOF, STUDIO_SCENERY_MOVES;
+var STUDIO_LANDSCAPES, STUDIO_DAYLIGHTS, STUDIO_PHOTO_STYLES, STUDIO_VANTAGES, STUDIO_SCENERY_DOF, STUDIO_SCENERY_MOVES, STUDIO_SCREEN_EFFECTS, STUDIO_SCREEN_PALETTES;
 var init_studio3d_v1 = __esm({
   "packages/core/src/studio3d-v1.ts"() {
     "use strict";
@@ -5152,6 +5152,8 @@ var init_studio3d_v1 = __esm({
     STUDIO_VANTAGES = ["default", "low", "eye", "overlook", "aerial"];
     STUDIO_SCENERY_DOF = ["off", "f2", "f56", "f11"];
     STUDIO_SCENERY_MOVES = ["still", "fixed", "glide", "sweep", "orbit", "crane"];
+    STUDIO_SCREEN_EFFECTS = ["off", "pixelated", "crt"];
+    STUDIO_SCREEN_PALETTES = ["full", "phosphor", "amber", "gameboy", "mono"];
   }
 });
 
@@ -152232,10 +152234,33 @@ function arrangementObjects(v) {
     };
   });
 }
+function screenEffect(values) {
+  const mode3 = choice2(values.screenEffect, STUDIO_SCREEN_EFFECTS, "off");
+  if (mode3 === "off") return void 0;
+  const rawColors = Math.round(number7(values.screenColors, mode3 === "pixelated" ? 16 : 0, 0, 64));
+  const colors = rawColors <= 0 ? 0 : Math.max(2, rawColors);
+  return {
+    mode: mode3,
+    detail: Math.round(number7(values.screenDetail, mode3 === "pixelated" ? 25 : 75, 0, 100)),
+    colors,
+    dither: number7(values.screenDither, mode3 === "pixelated" ? 35 : 0, 0, 100) / 100,
+    palette: choice2(values.screenPalette, STUDIO_SCREEN_PALETTES, "full"),
+    scanlines: mode3 === "crt" ? number7(values.crtScanlines, 55, 0, 100) / 100 : 0,
+    curvature: mode3 === "crt" ? number7(values.crtCurvature, 22, 0, 100) / 100 : 0,
+    aberration: mode3 === "crt" ? number7(values.crtAberration, 28, 0, 100) / 100 : 0,
+    grille: mode3 === "crt" ? number7(values.crtGrille, 25, 0, 100) / 100 : 0,
+    flicker: mode3 === "crt" ? number7(values.crtFlicker, 15, 0, 100) / 100 : 0,
+    humBar: mode3 === "crt" ? number7(values.crtHumBar, 25, 0, 100) / 100 : 0,
+    jitter: mode3 === "crt" ? number7(values.crtJitter, 10, 0, 100) / 100 : 0,
+    bloom: mode3 === "crt" ? number7(values.crtBloom, 25, 0, 100) / 100 : 0,
+    speed: mode3 === "crt" ? number7(values.crtSpeed, 1, 0.25, 3) : 1
+  };
+}
 function buildStudioScene(input) {
   const wrapper = record40(input);
   if (wrapper.version !== 1) throw new Error("This studio recipe version is not supported.");
   const values = studioActiveValues(record40(wrapper.values));
+  const effect = screenEffect(values);
   const scenery = values.source === "scenery" ? {
     landscape: values.landscape === "reef" || values.landscape === "abyss" ? values.landscape : choice2(values.landscape, STUDIO_LANDSCAPES, "beach"),
     shading: choice2(values.shading, ["natural", "illustrated", "duotone"], "natural"),
@@ -152510,7 +152535,8 @@ function buildStudioScene(input) {
       loop: enabled3(v.cameraLoop),
       amount: cameraAmount,
       keys: studioIsCameraPreset(cameraKind) ? studioCameraPreset(cameraKind, view, cameraAmount) : authoredKeys
-    }
+    },
+    ...effect ? { effect } : {}
   };
 }
 function cameraKeys(v) {
@@ -152536,7 +152562,12 @@ function cameraKeys(v) {
     };
   });
 }
+function studioEffectAnimated(scene) {
+  const e = scene.effect;
+  return !!e && e.mode === "crt" && (e.flicker > 0 || e.humBar > 0 || e.jitter > 0);
+}
 function studioAnimated(scene) {
+  if (studioEffectAnimated(scene)) return true;
   if (scene.scenery) return scene.scenery.move !== "still";
   return scene.motion.kind !== "still" || studioCameraTravels(scene) || !!(scene.lightAnimation && scene.lightAnimation.kind !== "still" && scene.lightAnimation.amount > 0);
 }
@@ -152774,7 +152805,22 @@ var init_studio3d_look = __esm({
       "cameraEase",
       "cameraLoop",
       "duration",
-      "turnDegrees"
+      "turnDegrees",
+      // Post-process screen effect
+      "screenEffect",
+      "screenDetail",
+      "screenColors",
+      "screenDither",
+      "screenPalette",
+      "crtScanlines",
+      "crtCurvature",
+      "crtAberration",
+      "crtGrille",
+      "crtBloom",
+      "crtFlicker",
+      "crtHumBar",
+      "crtJitter",
+      "crtSpeed"
     ];
     STUDIO_INSTANCE_KEYS = [
       // The subject
