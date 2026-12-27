@@ -7,7 +7,7 @@
 import type { LiveLead, LofiStyle } from '../../../../engine/src/lofi-compose.ts';
 
 export const LOFI_KEYS_NAME: Record<LofiStyle['keys'], string> = {
-  rhodes: 'Rhodes', felt: 'felt piano', wurli: 'Wurlitzer', pluck: 'soft pluck', pad: 'pad', supersaw: 'saw chords',
+  rhodes: 'Rhodes', felt: 'felt piano', wurli: 'Wurlitzer', pluck: 'soft pluck', pad: 'pad', supersaw: 'saw chords', acidArp: 'acid arp',
   nylon: 'nylon guitar', crunch: 'rhythm guitar', heavy: 'heavy guitars', buzzsaw: 'buzzsaw guitars', clean: 'clean chorus guitar', fuzz: 'fuzz guitars', wall: 'wall of guitars', wah: 'wah guitar', chiparp: 'chip arpeggio',
   steel: 'acoustic guitar', banjo: 'banjo', honky: 'honky-tonk piano', organ: 'organ', brass: 'brass section', jazzbox: 'jazz guitar', electric: 'electric guitar', harp: 'harp', choir: 'choir', future: 'future-bass chords',
   tar: 'tar', santur: 'santur', zheng: 'guzheng', koto: 'koto', shamisen: 'shamisen', kora: 'kora', balafon: 'balafon', strings: 'string section',
@@ -19,7 +19,7 @@ export const LOFI_KEYS_NAME: Record<LofiStyle['keys'], string> = {
 
 /** The leads that still play (a retired lead plays its replacement, so it needs no name). */
 export const LOFI_LEAD_NAME: Record<LiveLead, string> = {
-  vibes: 'vibes', flute: 'flute', kalimba: 'kalimba', chip: 'chip lead', angel: 'angel lead', pulse: 'pulse lead',
+  vibes: 'vibes', flute: 'flute', kalimba: 'kalimba', chip: 'chip lead', angel: 'angel lead', pulse: 'pulse lead', glideLead: 'glide lead',
   guitar: 'guitar', overdrive: 'lead guitar', synthwave: 'synthwave lead', metal: 'metal guitar', panflute: 'pan flute',
   nylon: 'nylon guitar', riff: 'riff guitar', twang: 'twang guitar', banjo: 'banjo', harmonica: 'harmonica', sax: 'sax',
   trumpet: 'trumpet', clarinet: 'clarinet', pedal: 'pedal steel', fiddle: 'fiddle', bells: 'bells', chop: 'vocal chops', bit: '8-bit lead',
@@ -29,7 +29,7 @@ export const LOFI_LEAD_NAME: Record<LiveLead, string> = {
   flugelhorn: 'flugelhorn', tenorhorn: 'tenor horn', turntable: 'turntable',
   glockenspiel: 'glockenspiel', celesta: 'celesta', musicbox: 'music box',
   pipes: 'slapped tubes', bottles: 'bottles', pans: 'saucepans',
-  chopFemale: 'vocal chops (female)', chopMale: 'vocal chops (male)', chopBaritone: 'vocal chops (baritone)', chopChild: 'vocal chops (child)',
+  chopFemale: 'vocal chops (female)', chopMale: 'vocal chops (male)', chopBaritone: 'vocal chops (baritone)', chopChild: 'vocal chops (child)', chopMachine: 'vocal chops (deep machine)',
   chopOctave: 'vocal chops (female and baritone)', chopChoir: 'vocal chops (children\'s choir)', chopGroup: 'vocal chops (mixed group)',
 };
 
@@ -38,7 +38,7 @@ export const LOFI_HATS_NAME: Record<LofiStyle['hats'], string> = { hat: 'hi-hat'
 
 export const LOFI_BASS_NAME: Record<LofiStyle['bass'], string> = {
   round: 'rolling bass', upright: 'upright bass', synth: 'synth bass', wobble: 'wobble bass', growl: 'growl bass',
-  reese: 'reese bass', slap: 'slap bass', screech: 'screech bass', pulse: 'chip bass', electro: 'electro bass',
+  reese: 'reese bass', slap: 'slap bass', screech: 'screech bass', pulse: 'chip bass', electro: 'electro bass', acidSaw: 'acid saw',
   picked: 'bass guitar', croak: 'croak bass', eight: '808', acid: 'acid bass', motown: 'soul bass', didgeridoo: 'didgeridoo', tubes: 'floor tubes', log: 'log drum', deep: 'deep-house bass', warp: 'warp bass', tuba: 'tuba', fog: 'foghorn bass', jump: 'jump-up bass',
 };
 
@@ -54,6 +54,10 @@ export const LOFI_INSTRUMENT_LINE: Readonly<Partial<Record<string, string>>> = {
   chopFemale: 'A woman\'s voice, soprano or alto: a light vibrato and a clear head voice up high, sped up a little in the club styles.',
   chopMale: 'A tenor an octave under the melody: pressed and bright when loud, breaking into falsetto at the top.',
   chopBaritone: 'A deep baritone an octave or two under the melody, darker, with a slower vibrato and slower slides.',
+  chopMachine: 'A flat, pitch-locked deep machine baritone with a darker vocal tract and tight rhythmic stutter chops.',
+  acidArp: 'A tight stereo saw-and-triangle pluck arpeggio that pans across the speakers above the mono sub.',
+  acidSaw: 'A driving, pitch-locked analog saw bass with accented filter bites and slides.',
+  glideLead: 'A smooth pitch-gliding synth hook lead with an octave FM shimmer.',
   chopChild: 'A child\'s voice: higher and lighter, breathier, with almost no vibrato.',
   chopOctave: 'A woman\'s chops with a baritone singing them an octave under her.',
   chopChoir: 'Five children on the line, each with their own take, timing and place across the speakers.',

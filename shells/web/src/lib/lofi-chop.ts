@@ -185,7 +185,7 @@ export function chopVocal(seed: number, mood?: string, voice?: ChopVoice, speed 
   return { spec, tract, speed, breathy, vibRate, vibDepth, slices, byPitch };
 }
 /** Each voice's own stream for its singer. */
-const CHOP_VOICES_SALT: Readonly<Record<ChopVoice, number>> = { female: 0xf1, male: 0x3a1e, baritone: 0xba5, child: 0xc41d };
+const CHOP_VOICES_SALT: Readonly<Record<ChopVoice, number>> = { female: 0xf1, male: 0x3a1e, baritone: 0xba5, child: 0xc41d, deepMachine: 0xd33b };
 
 // ── the chopper ─────────────────────────────────────────────────────────────
 

@@ -216,9 +216,11 @@ export {
   STUDIO_PHOTO_STYLES,
   STUDIO_SCENERY_DOF,
   STUDIO_SCENERY_MOVES,
+  STUDIO_SCREEN_EFFECTS,
+  STUDIO_SCREEN_PALETTES,
   STUDIO_VANTAGES,
 } from './studio3d-v1.ts';
-export type { StudioSceneV1, StudioSourceV1, StudioObjectV1, StudioCameraKeyV1, StudioMaterialV1, StudioLightV1, StudioSurfaceInfo, StudioSourceInfo, StudioClipInfo, StudioVector3, StudioProjection, StudioFinish, StudioFinishSpec, StudioLookScopeV1, StudioLinkV1, StudioMotionKind, StudioPoseV1 } from './studio3d-v1.ts';
+export type { StudioSceneV1, StudioSourceV1, StudioObjectV1, StudioCameraKeyV1, StudioMaterialV1, StudioLightV1, StudioSurfaceInfo, StudioSourceInfo, StudioClipInfo, StudioVector3, StudioProjection, StudioFinish, StudioFinishSpec, StudioLookScopeV1, StudioLinkV1, StudioMotionKind, StudioPoseV1, StudioScreenEffectMode, StudioScreenPalette, StudioScreenEffectV1 } from './studio3d-v1.ts';
 
 export * from './text-v1.ts';
 

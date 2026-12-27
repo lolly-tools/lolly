@@ -65,25 +65,25 @@ export interface StackPlan {
  * their records, and Sugar's slap is a played bass guitar.
  */
 export const STACKS: Partial<Record<LofiMood, StackPlan>> = {
-  dubstep: { xover: 102, mono: 180, width: 0.96, cents: 15, late: 0.006, sub: 1.44, take: 1.72, soft: 0.95, top: 0.78 },
-  brostep: { xover: 105, mono: 180, width: 0.97, cents: 16, late: 0.006, sub: 1.32, take: 1.82, soft: 0.9, top: 0.84 },
-  dnb: { xover: 120, mono: 170, width: 0.88, cents: 12, late: 0.005, sub: 1.36, take: 1.38, soft: 0.9, top: 0.52 },
+  dubstep: { xover: 110, mono: 200, width: 0.88, cents: 11, late: 0.006, sub: 1.25, take: 1.35, soft: 0.9, top: 0.28 },
+  brostep: { xover: 115, mono: 200, width: 0.9, cents: 12, late: 0.006, sub: 1.15, take: 1.4, soft: 0.88, top: 0.35 },
+  dnb: { xover: 120, mono: 180, width: 0.76, cents: 9, late: 0.005, sub: 1.28, take: 1.18, soft: 0.85, top: 0.22 },
   // Drum and bass's flavours: jump-up's stabs wide and bright with more top; the dark one
   // wider and dirtier; liquid and deep narrower, their sub in charge, with little top.
-  dnbJump: { xover: 120, mono: 170, width: 0.92, cents: 13, late: 0.005, sub: 1.54, take: 1.25, soft: 0.9, top: 0.58 },
-  dnbDark: { xover: 120, mono: 170, width: 0.94, cents: 15, late: 0.006, sub: 1.36, take: 1.45, soft: 0.9, top: 0.6 },
-  dnbLiquid: { xover: 120, mono: 180, width: 0.68, cents: 8, late: 0.004, sub: 1.24, take: 1.05, soft: 0.8, top: 0.18 },
-  dnbDeep: { xover: 110, mono: 200, width: 0.48, cents: 6, late: 0.004, sub: 1.48, take: 0.88, soft: 0.72, top: 0.05 },
-  dnbRave: { xover: 120, mono: 180, width: 0.82, cents: 11, late: 0.005, sub: 1.25, take: 1.32, soft: 0.9, top: 0.45 },
-  electro: { xover: 115, mono: 180, width: 0.72, cents: 10, late: 0.004, sub: 1.2, take: 0.95, soft: 0.68, top: 0.32 },
+  dnbJump: { xover: 120, mono: 180, width: 0.8, cents: 10, late: 0.005, sub: 1.42, take: 1.12, soft: 0.85, top: 0.25 },
+  dnbDark: { xover: 120, mono: 180, width: 0.84, cents: 11, late: 0.006, sub: 1.28, take: 1.22, soft: 0.85, top: 0.26 },
+  dnbLiquid: { xover: 120, mono: 180, width: 0.58, cents: 6, late: 0.004, sub: 1.25, take: 0.92, soft: 0.75, top: 0.08 },
+  dnbDeep: { xover: 110, mono: 200, width: 0.44, cents: 5, late: 0.004, sub: 1.45, take: 0.8, soft: 0.7, top: 0 },
+  dnbRave: { xover: 120, mono: 180, width: 0.74, cents: 9, late: 0.005, sub: 1.2, take: 1.15, soft: 0.85, top: 0.22 },
+  electro: { xover: 115, mono: 180, width: 0.65, cents: 8, late: 0.004, sub: 1.1, take: 0.85, soft: 0.65, top: 0.16 },
   lofiHouse: { xover: 130, mono: 190, width: 0.52, cents: 6, late: 0.004, sub: 0.92, take: 0.82, soft: 0.8, top: 0.08 },
   nudisco: { xover: 130, mono: 200, width: 0.35, cents: 6, late: 0.004, sub: 0.45, take: 0.52, soft: 0.5, top: 0 },
   // The club genres (engine/src/lofi-club.ts). Breakbeat's rolling reese is as wide as drum
-  // and bass's; funky house and UK garage keep a dead-mono sub under wider stereo mids,
+  // and bass's; funky house and UK garage keep a dead-mono sub under wider stereo mids;
   // private school's log drum crosses over low and barely spreads.
-  breakbeat: { xover: 115, mono: 180, width: 0.8, cents: 9, late: 0.005, sub: 1.1, take: 0.9, soft: 0.8, top: 0.4 },
-  funkyHouse: { xover: 115, mono: 190, width: 0.58, cents: 7, late: 0.004, sub: 1.22, take: 0.68, soft: 0.55, top: 0.22 },
-  ukGarage: { xover: 120, mono: 190, width: 0.72, cents: 8, late: 0.004, sub: 1.0, take: 0.72, soft: 0.75, top: 0.2 },
+  breakbeat: { xover: 120, mono: 180, width: 0.7, cents: 8, late: 0.005, sub: 1.25, take: 0.9, soft: 0.8, top: 0.35 },
+  funkyHouse: { xover: 120, mono: 200, width: 0.38, cents: 5, late: 0.004, sub: 1.05, take: 0.6, soft: 0.55, top: 0.05 },
+  ukGarage: { xover: 130, mono: 200, width: 0.6, cents: 7, late: 0.004, sub: 1.22, take: 0.7, soft: 0.75, top: 0.15 },
   privateSchool: { xover: 70, mono: 220, width: 0.2, cents: 3, late: 0.003, sub: 0.35, take: 0.85, soft: 0.85, top: 0 },
   // Jungle's dub sub (engine/src/lofi-jungle.ts): the sine carries it, the round bass over it
   // only a little body for small speakers, narrow, with no top.
@@ -102,7 +102,7 @@ const SUB_TOP = 100;
  * The croak laid over the bass, against a bass note's level. It was 0.7, which Andy heard
  * as a little loud against the other calls (2026-11-14), so it sits about 3 dB lower.
  */
-const OVER_LEVEL = 0.5;
+const OVER_LEVEL = 0.34;
 /** The croak's place when the style has no stack: high-passed at OVER_HP, and panned OVER_PAN off centre. */
 const OVER_HP = 160;
 const OVER_PAN = 0.35;
@@ -119,6 +119,9 @@ interface Bus {
   centre: GainNode;
   panL: StereoPannerNode;
   panR: StereoPannerNode;
+  /** Clean alternate-side inputs for overlaid croak notes, bypassing top distortion. */
+  overL: AudioNode;
+  overR: AudioNode;
   /** The top's level (both sides), opened in a drop. */
   top: GainNode;
   /** The second take's own draws, so the first take keeps the voice kit's. */
@@ -171,11 +174,11 @@ function busOf(k: VoiceKit, lane: AudioNode, mood: LofiMood, seed: number): Bus 
     hp.type = 'highpass';
     hp.frequency.value = 1800;
     hp.Q.value = Math.SQRT1_2;
-    // Oversampled only in a render worked out ahead (k.hq): the top runs for the whole tune.
-    const [push, ws] = drivenBy(ctx, 2.6, k.hq === true, 'asym');
+    // Warm oversampled soft saturation gives small-speaker presence without digital fizz.
+    const [push, ws] = drivenBy(ctx, 1.3, true, 'soft');
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 9000;
+    lp.frequency.value = 5200;
     hp.connect(push);
     ws.connect(lp).connect(top).connect(into);
     return hp;
@@ -202,9 +205,17 @@ function busOf(k: VoiceKit, lane: AudioNode, mood: LofiMood, seed: number): Bus 
   };
   const [left, panL] = side(-plan.width);
   const [right, panR] = side(plan.width);
+  const overSide = (pan: number): AudioNode => {
+    const place = ctx.createStereoPanner();
+    place.pan.value = pan;
+    place.connect(lane);
+    return highpass(ctx, OVER_HP, place);
+  };
+  const overL = overSide(-0.45);
+  const overR = overSide(0.45);
   const centre = ctx.createGain();
   centre.connect(highpass(ctx, plan.xover, lane));
-  const bus: Bus = { plan, sub, duck, left, right, centre, panL, panR, top, rng: mulberry32((seed ^ 0x57ac0b) >>> 0) };
+  const bus: Bus = { plan, sub, duck, left, right, centre, panL, panR, overL, overR, top, rng: mulberry32((seed ^ 0x57ac0b) >>> 0) };
   byMood.set(mood, bus);
   return bus;
 }
@@ -326,8 +337,8 @@ export function soar(k: VoiceKit, lane: AudioNode, bar: LofiBar, t: number, midi
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
     lp.Q.value = climbing ? 3 : 1.2;
-    lp.frequency.setValueAtTime(climbing ? 250 : 500, t);
-    lp.frequency.exponentialRampToValueAtTime(climbing ? 3200 : 1700, t + (climbing ? dur : 0.4));
+    lp.frequency.setValueAtTime(climbing ? 280 : 540, t);
+    lp.frequency.exponentialRampToValueAtTime(climbing ? 3600 : 2300, t + (climbing ? dur : 0.36));
     const amp = ctx.createGain();
     amp.gain.setValueAtTime(EPS, t);
     amp.gain.exponentialRampToValueAtTime(SOAR_LEVEL * vel, t + (climbing ? dur * 0.6 : 0.08));
@@ -354,7 +365,7 @@ export function overNote(k: VoiceKit, lane: AudioNode, bar: LofiBar, note: LofiN
   const right = bar.index % 2 === 1;
   const bus = busOf(k, lane, bar.tune.mood, bar.tune.seed);
   let out: AudioNode;
-  if (bus) out = right ? bus.right : bus.left;
+  if (bus) out = right ? bus.overR : bus.overL;
   else {
     let place = OVERS.get(lane);
     if (!place) {

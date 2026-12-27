@@ -26,7 +26,7 @@ export function bass(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
   const end = t + hold + 0.2;
   const swings = Math.round(mod) % 8;
   const slide = mod >= 8;
-  const [push, ws] = drivenBy(ctx, 0.6 + 0.3 * tone.drive);
+  const [push, ws] = drivenBy(ctx, 0.6 + 0.25 * tone.drive, true, 'soft');
   const amp = ctx.createGain();
   const peak = LEVEL * vel;
   amp.gain.setValueAtTime(EPS, t);

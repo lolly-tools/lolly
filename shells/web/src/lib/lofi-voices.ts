@@ -1092,7 +1092,7 @@ function kalimba(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: numb
  * popped note.
  */
 export function bass(style: LofiStyle['bass'], k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number, dur: number, mod = 0, tone: Tone = PLAIN_TONE): void {
-  if (style === 'reese') { reese(k, out, t, midi, vel, dur, tone); return; }
+  if (style === 'reese') { reese(k, out, t, midi, vel, dur, tone, mod); return; }
   if (style === 'slap') { fmSlap(k, out, t, midi, vel, dur, Math.round(mod), tone); return; }
   if (style === 'screech') { screech(k, out, t, midi, vel, dur, mod, tone); return; }
   if (style === 'pulse') { pulseBass(k, out, t, midi, vel, dur, tone); return; }
@@ -1170,33 +1170,39 @@ function pulseOsc(k: VoiceKit, duty: number, f: number, t: number, end: number):
   return o;
 }
 
-/** Soft-clipping, asymmetric tube, sine wavefolder, and hard-knee curves for bass synthesis. */
+/** Smooth, zero-DC saturation curves for bass synthesis (no hard wavefolding or aliasing edges). */
 const DRIVE = ((): Float32Array => {
   const c = new Float32Array(1024);
-  for (let i = 0; i < c.length; i++) { const x = (i / (c.length - 1)) * 2 - 1; c[i] = Math.tanh(x * 2.5) / Math.tanh(2.5); }
+  const norm = Math.tanh(2.0);
+  for (let i = 0; i < c.length; i++) { const x = (i / (c.length - 1)) * 2 - 1; c[i] = Math.tanh(x * 2.0) / norm; }
   return c;
 })();
 const DRIVE_ASYM = ((): Float32Array => {
   const c = new Float32Array(1024);
+  const raw = (x: number): number => Math.tanh((x + 0.08) * 2.15) - Math.tanh(0.08 * 2.15);
+  const pos = raw(1);
+  const neg = Math.abs(raw(-1));
   for (let i = 0; i < c.length; i++) {
     const x = (i / (c.length - 1)) * 2 - 1;
-    c[i] = x >= 0 ? Math.tanh(x * 3.8) : Math.tanh(x * 2.4) * 0.92;
+    c[i] = x >= 0 ? raw(x) / pos : raw(x) / neg;
   }
   return c;
 })();
 const DRIVE_FOLD = ((): Float32Array => {
   const c = new Float32Array(1024);
+  const norm = Math.tanh(2.6);
   for (let i = 0; i < c.length; i++) {
     const x = (i / (c.length - 1)) * 2 - 1;
-    c[i] = Math.sin(x * 3.15) * 0.68 + Math.tanh(x * 2.8) * 0.34;
+    c[i] = Math.tanh(x * 2.6 + 0.18 * x * x * Math.sign(x)) / (norm * 1.05);
   }
   return c;
 })();
 const DRIVE_HARD = ((): Float32Array => {
   const c = new Float32Array(1024);
+  const norm = Math.tanh(3.2);
   for (let i = 0; i < c.length; i++) {
     const x = (i / (c.length - 1)) * 2 - 1;
-    c[i] = Math.max(-0.96, Math.min(0.96, Math.tanh(x * 5.2) * 1.08));
+    c[i] = Math.tanh(x * 3.2) / norm;
   }
   return c;
 })();
@@ -1241,63 +1247,74 @@ export function sub(k: VoiceKit, out: AudioNode, t: number, f: number, vel: numb
  * moving low-pass, then driven hard into a clipper (the dirt) and smoothed after it so
  * the grit stays in the bass's range rather than fizzing.
  */
-function reese(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number, dur: number, tone: Tone): void {
+function reese(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number, dur: number, tone: Tone, rate = 0): void {
   const { ctx } = k;
   const f = mtof(midi);
   const end = t + dur + 0.15;
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.value = 1850 * tone.bright;
-  lp.Q.value = 2.6;
-  const drift = osc(k, 'sine', 0.35 + k.rng() * 0.25, t, end);
+  // Pitch-linked center keeps long soaring notes unmistakably melodic across the range.
+  lp.frequency.value = Math.max(920, Math.min(1800, f * 22)) * tone.bright;
+  lp.Q.value = rate > 0 ? 2.1 : 1.7;
+  // Tempo-synced breathing wobble when `rate` is set; slow lush drift otherwise.
+  const lfoHz = rate > 0 ? Math.min(2.2, rate) : 0.32 + k.rng() * 0.18;
+  const drift = osc(k, 'sine', lfoHz, t, end);
   const d = ctx.createGain();
-  d.gain.value = 920;
+  d.gain.value = rate > 0 ? 740 : 620;
   drift.connect(d).connect(lp.frequency);
-  // Dual counter-moving phase notch gives a modern DnB reese its churning motion; offset per take for width.
+  // Subtle counter-moving phase notch gives a rolling DnB reese motion and stereo width.
   const notch = ctx.createBiquadFilter();
   notch.type = 'notch';
-  notch.Q.value = 2.8;
-  notch.frequency.value = (tone.take === 1 ? 690 : tone.take === 0 ? 560 : 620) * tone.bright;
+  notch.Q.value = 1.1;
+  notch.frequency.value = (tone.take === 1 ? 660 : tone.take === 0 ? 540 : 600) * tone.bright;
   const nd = ctx.createGain();
-  nd.gain.value = tone.take === 1 ? 360 : -360;
+  nd.gain.value = tone.take === 1 ? 220 : -220;
   drift.connect(nd).connect(notch.frequency);
   const push = ctx.createGain();
-  push.gain.value = 1.85 * tone.drive;
-  const ws = driven(ctx, 'asym');
-  if (k.hq) ws.oversample = '2x';
+  push.gain.value = 1.05 * Math.min(2.4, tone.drive);
+  const ws = driven(ctx, 'soft');
+  ws.oversample = '2x';
   const scoop = ctx.createBiquadFilter();
   scoop.type = 'peaking';
   scoop.frequency.value = 260;
   scoop.Q.value = 1.1;
-  scoop.gain.value = -3.8;
+  scoop.gain.value = -2.5;
   const smooth = ctx.createBiquadFilter();
   smooth.type = 'lowpass';
-  smooth.frequency.value = 7200;
-  // Upper-mid tear lifts the reese cleanly beside kick and snare transients.
+  smooth.frequency.value = 4800;
+  // Gentle presence lift keeps the reese clear beside drums without upper-mid fizz.
   const tear = ctx.createBiquadFilter();
   tear.type = 'peaking';
-  tear.frequency.value = 2500;
-  tear.Q.value = 1.05;
-  tear.gain.value = 7.2;
+  tear.frequency.value = 1500;
+  tear.Q.value = 0.8;
+  tear.gain.value = 3.4;
   const amp = ctx.createGain();
   amp.gain.setValueAtTime(EPS, t);
-  amp.gain.exponentialRampToValueAtTime(0.082 * vel, t + 0.015);
-  amp.gain.setTargetAtTime(EPS, t + dur, 0.045);
+  amp.gain.exponentialRampToValueAtTime(0.118 * vel, t + 0.018);
+  amp.gain.setTargetAtTime(EPS, t + dur, 0.06);
   lp.connect(notch).connect(push).connect(ws).connect(scoop).connect(tear).connect(smooth).connect(amp).connect(out);
   const detunes = tone.take === undefined
-    ? [-22, -11, 0, 11, 22]
+    ? [-12, -5, 0, 5, 12]
     : tone.take === 0
-      ? [-24, -8, 9]
-      : [-9, 8, 24];
+      ? [-11, -3, 5]
+      : [-5, 3, 11];
   for (const cents of detunes) {
     const o = osc(k, 'sawtooth', f, t, end);
     o.detune.value = cents;
     o.connect(lp);
   }
+  // Soaring pitched octave-up saw pair brings the melody clearly forward above the sub.
+  for (const cents of tone.take === 1 ? [6] : tone.take === 0 ? [-6] : [-6, 6]) {
+    const oct = osc(k, 'sawtooth', f * 2, t, end);
+    oct.detune.value = cents;
+    const og = ctx.createGain();
+    og.gain.value = tone.take === undefined ? 0.3 : 0.44;
+    oct.connect(og).connect(lp);
+  }
   const sq = osc(k, 'square', f * 0.5, t, end);
-  sq.detune.value = tone.take === 1 ? 6 : -6;
+  sq.detune.value = tone.take === 1 ? 4 : -4;
   const sg = ctx.createGain();
-  sg.gain.value = 0.28;
+  sg.gain.value = 0.14;
   sq.connect(sg).connect(lp);
   if (tone.sub !== false) sub(k, out, t, f, vel, dur);
 }
@@ -1317,7 +1334,9 @@ function reese(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number
  */
 function stringSlap(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number, dur: number, art: number, tone: Tone, raw = false): void {
   const { ctx } = k;
-  const f = mtof(midi);
+  let f = mtof(midi);
+  // Keep the raw croak below the Karplus-Strong 128-sample delay floor so it stays warm and in tune.
+  if (raw) { while (f > 220) f /= 2; }
   const pop = art === 1 || art === 3;
   // A dead note is a muted, percussive tick with no ringing string: a short pitched
   // buzz at bass pitch is the fart-like sound a dead note must never make.
@@ -1352,40 +1371,39 @@ function stringSlap(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: n
   } else {
     pitch.setValueAtTime(period(f), t);
   }
-  // Smooth by default: a darker string loop, a warmer strike, little drive and a
-  // low-pass after the drive. The croak (`raw`) keeps the bright, buzzy, driven string on purpose.
+  // Warm, organic feedback loop. The croak (`raw`) adds gentle wood and grit without metallic fizz.
   const damp = ctx.createBiquadFilter();
   damp.type = 'lowpass';
-  damp.frequency.value = (raw ? (pop ? 7000 : 3200) : (pop ? 4500 : 1800)) * tone.bright;
-  const keep = pop ? 0.993 : 0.99;
+  damp.frequency.value = (raw ? (pop ? 1300 : 900) : (pop ? 4500 : 1800)) * tone.bright;
+  const keep = raw ? 0.98 : pop ? 0.993 : 0.99;
   const loop = ctx.createGain();
   loop.gain.setValueAtTime(keep, t);
   loop.gain.setValueAtTime(keep, t + len);
   loop.gain.linearRampToValueAtTime(0, t + len + 0.03);   // let go of the string
   delay.connect(damp).connect(loop).connect(delay);
   const excite = ctx.createBiquadFilter();
-  excite.type = pop ? 'bandpass' : 'lowpass';
-  excite.frequency.value = pop ? 3500 : raw ? 2600 : 1500;
-  excite.Q.value = pop ? 0.9 : 0.7;
+  excite.type = pop && !raw ? 'bandpass' : 'lowpass';
+  excite.frequency.value = raw ? 950 : pop ? 3500 : 1500;
+  excite.Q.value = pop && !raw ? 0.9 : 0.7;
   const eg = ctx.createGain();
-  eg.gain.setValueAtTime(pop ? 1.2 : 1, t);
+  eg.gain.setValueAtTime(raw ? 0.85 : pop ? 1.2 : 1, t);
   eg.gain.exponentialRampToValueAtTime(EPS, t + (pop ? 0.006 : 0.009));
   noiseAt(k, t, 0.012).connect(excite).connect(eg).connect(delay);
   // The string slapping the frets (or snapping back off them), heard directly.
   const fret = ctx.createBiquadFilter();
   fret.type = 'bandpass';
-  fret.frequency.value = pop ? 4200 : 1900;
+  fret.frequency.value = raw ? 1200 : pop ? 4200 : 1900;
   fret.Q.value = 1.4;
   const fg = ctx.createGain();
-  fg.gain.setValueAtTime((pop ? 0.2 : 0.12) * vel, t);
+  fg.gain.setValueAtTime((raw ? 0.05 : pop ? 0.2 : 0.12) * vel, t);
   fg.gain.exponentialRampToValueAtTime(EPS, t + (pop ? 0.004 : 0.008));
   noiseAt(k, t, 0.01).connect(fret).connect(fg).connect(out);
-  const [push, ws] = drivenBy(ctx, raw ? 1.4 : 0.7);
+  const [push, ws] = drivenBy(ctx, raw ? 0.9 : 0.7, raw, 'soft');
   const smooth = ctx.createBiquadFilter();
   smooth.type = 'lowpass';
-  smooth.frequency.value = raw ? 9000 : pop ? 5000 : 2600;
+  smooth.frequency.value = raw ? 1800 : pop ? 5000 : 2600;
   const amp = ctx.createGain();
-  amp.gain.setValueAtTime((pop ? 0.5 : raw ? 0.6 : 0.42) * vel, t);
+  amp.gain.setValueAtTime((raw ? 0.16 : pop ? 0.5 : 0.42) * vel, t);
   amp.gain.setTargetAtTime(EPS, t + len, 0.03);
   const hp = ctx.createBiquadFilter();
   hp.type = 'highpass';
@@ -1511,42 +1529,48 @@ function acid(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number,
 }
 
 /**
- * Screech: an FM cry. A saw is frequency-modulated by a sine at one and a half times its
- * pitch; the modulation depth and a peaky band-pass both swing at `rate`, then the lot
- * is driven hard. Mid-range and aggressive, with a sine under it for the low end.
+ * Screech: a key-locked harmonic FM cry. A saw is modulated by a sine at twice its pitch
+ * (harmonic octave FM so notes sing cleanly in key) with a tempo-synced LFO capped at 4.5 Hz,
+ * rounded through a warm mid body and soft oversampled saturation.
  */
 function screech(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number, dur: number, rate: number, tone: Tone): void {
   const { ctx } = k;
   const f = mtof(midi);
   const end = t + dur + 0.06;
-  const carrier = osc(k, 'sawtooth', f * 1.18, t, end);
-  carrier.frequency.exponentialRampToValueAtTime(f, t + Math.min(0.055, dur * 0.45));
-  const mod = osc(k, 'sine', f * 1.5, t, end);
+  const carrier = osc(k, 'sawtooth', f * 1.03, t, end);
+  carrier.frequency.exponentialRampToValueAtTime(f, t + Math.min(0.035, dur * 0.35));
+  const mod = osc(k, 'sine', f * 2.0, t, end);
   const index = ctx.createGain();
-  index.gain.value = f * 3.6;
-  const lfo = osc(k, 'triangle', Math.max(1, rate), swingFrom(t, Math.max(1, rate), tone), end);
+  index.gain.value = f * 0.65;
+  const lfoHz = Math.min(4.5, Math.max(0.75, rate));
+  const lfo = osc(k, 'triangle', lfoHz, swingFrom(t, lfoHz, tone), end);
   const swing = ctx.createGain();
-  swing.gain.value = f * 2.4;
+  swing.gain.value = f * 0.35;
   lfo.connect(swing).connect(index.gain);
   mod.connect(index).connect(carrier.frequency);
   const bp = ctx.createBiquadFilter();
   bp.type = 'bandpass';
-  bp.Q.value = 5.2;
-  bp.frequency.value = 1850 * tone.bright;
+  bp.Q.value = 2.0;
+  bp.frequency.value = 1150 * tone.bright;
   const sweep = ctx.createGain();
-  sweep.gain.value = 1350 * tone.bright;
+  sweep.gain.value = 620 * tone.bright;
   lfo.connect(sweep).connect(bp.frequency);
-  const [push, ws] = drivenBy(ctx, 1.25 * tone.drive, true, 'fold');
-  const [hardPush, hardWs] = drivenBy(ctx, 1.15 * tone.drive, true, 'asym');
+  const body = ctx.createBiquadFilter();
+  body.type = 'peaking';
+  body.frequency.value = 820;
+  body.Q.value = 0.8;
+  body.gain.value = 3.5;
+  const [push, ws] = drivenBy(ctx, 0.72 * Math.min(2.2, tone.drive), true, 'soft');
+  const [hardPush, hardWs] = drivenBy(ctx, 0.76 * Math.min(2.2, tone.drive), true, 'soft');
   const fizz = ctx.createBiquadFilter();
   fizz.type = 'lowpass';
-  fizz.frequency.value = 9500;
+  fizz.frequency.value = 3600;
   const amp = ctx.createGain();
   amp.gain.setValueAtTime(EPS, t);
-  amp.gain.exponentialRampToValueAtTime(0.13 * vel, t + 0.003);
+  amp.gain.exponentialRampToValueAtTime(0.15 * vel, t + 0.004);
   amp.gain.setTargetAtTime(EPS, t + dur, 0.015);
   carrier.connect(push);
-  ws.connect(bp).connect(hardPush);
+  ws.connect(bp).connect(body).connect(hardPush);
   hardWs.connect(fizz).connect(amp).connect(out);
   if (tone.sub !== false) sub(k, out, t, f / 2, vel * 0.85, dur);
 }
@@ -1574,8 +1598,8 @@ function pulseBass(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: nu
 }
 
 /**
- * Electro: a saw and a square through a resonant low-pass that snaps shut (a wah on every
- * note), driven very hard and high-passed so the dirt sits in the mids, over a sine for the low end.
+ * Electro: a crisp saw, octave saw and square through a resonant low-pass that snaps shut,
+ * gently soft-saturated (oversampled), scooped in the mud and high-passed above the sub.
  */
 function electro(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number, dur: number, tone: Tone): void {
   const { ctx } = k;
@@ -1584,20 +1608,33 @@ function electro(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: numb
   const end = t + len + 0.06;
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.Q.value = 5;
-  lp.frequency.setValueAtTime(5200 * tone.bright, t);
-  lp.frequency.exponentialRampToValueAtTime(700 * tone.bright, t + Math.min(0.18, len));
-  const [push, ws] = drivenBy(ctx, 1.1 * tone.drive);
+  lp.Q.value = 3.6;
+  lp.frequency.setValueAtTime(5800 * tone.bright, t);
+  lp.frequency.exponentialRampToValueAtTime(620 * tone.bright, t + Math.min(0.16, len));
+  const [push, ws] = drivenBy(ctx, 0.95 * Math.min(2.2, tone.drive), true, 'soft');
   const hp = ctx.createBiquadFilter();
   hp.type = 'highpass';
-  hp.frequency.value = 90;
+  hp.frequency.value = 95;
+  const scoop = ctx.createBiquadFilter();
+  scoop.type = 'peaking';
+  scoop.frequency.value = 260;
+  scoop.Q.value = 1.1;
+  scoop.gain.value = -2.5;
+  const top = ctx.createBiquadFilter();
+  top.type = 'lowpass';
+  top.frequency.value = 5200;
   const amp = ctx.createGain();
   amp.gain.setValueAtTime(EPS, t);
-  amp.gain.exponentialRampToValueAtTime(0.15 * vel, t + 0.003);
+  amp.gain.exponentialRampToValueAtTime(0.155 * vel, t + 0.003);
   amp.gain.setTargetAtTime(EPS, t + len, 0.02);
   lp.connect(push);
-  ws.connect(hp).connect(amp).connect(out);
+  ws.connect(hp).connect(scoop).connect(top).connect(amp).connect(out);
   osc(k, 'sawtooth', f, t, end).connect(lp);
+  const oct = osc(k, 'sawtooth', f * 2, t, end);
+  oct.detune.value = 5;
+  const og = ctx.createGain();
+  og.gain.value = 0.38;
+  oct.connect(og).connect(lp);
   const sq = osc(k, 'square', f, t, end);
   sq.detune.value = -8;
   sq.connect(lp);
@@ -1692,8 +1729,8 @@ export function soar(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
   lp.Q.value = climbing ? 3 : 1.2;
-  lp.frequency.setValueAtTime(climbing ? 250 : 500, t);
-  lp.frequency.exponentialRampToValueAtTime(climbing ? 3200 : 1700, t + (climbing ? dur : 0.4));
+  lp.frequency.setValueAtTime(climbing ? 280 : 540, t);
+  lp.frequency.exponentialRampToValueAtTime(climbing ? 3600 : 2300, t + (climbing ? dur : 0.36));
   const amp = ctx.createGain();
   amp.gain.setValueAtTime(EPS, t);
   amp.gain.exponentialRampToValueAtTime(0.055 * vel, t + (climbing ? dur * 0.6 : 0.08));
@@ -2122,15 +2159,15 @@ export function bwah(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
   lp.type = 'lowpass';
   const lp2 = ctx.createBiquadFilter();
   lp2.type = 'lowpass';
-  lp2.Q.value = 1.6;
-  lp2.frequency.value = 4200 * bright;
+  lp2.Q.value = 1.0;
+  lp2.frequency.value = 3000 * bright;
   const mouth = ctx.createGain();
-  const [push, ws] = drivenBy(ctx, (shot === 3 ? 2.4 : 3.2) * tone.drive, true, shot === 1 ? 'fold' : 'asym');
+  const [push, ws] = drivenBy(ctx, (shot === 3 ? 1.2 : 1.6) * Math.min(2.2, tone.drive), true, 'soft');
   const scoop = ctx.createBiquadFilter();
   scoop.type = 'peaking';
   scoop.frequency.value = 280;
-  scoop.Q.value = 1.2;
-  scoop.gain.value = -4;
+  scoop.Q.value = 1.1;
+  scoop.gain.value = -3;
   const amp = ctx.createGain();
   amp.gain.setValueAtTime(EPS, t);
   amp.gain.exponentialRampToValueAtTime(0.15 * vel, t + 0.006);
@@ -2140,29 +2177,33 @@ export function bwah(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
   mouth.connect(push);
   ws.connect(scoop).connect(amp).connect(out);
   const saw = osc(k, 'sawtooth', f, t, end);
+  const oct = osc(k, 'sawtooth', f * 2, t, end);
+  const og = ctx.createGain();
+  og.gain.value = 0.32;
   const sq = osc(k, 'square', f / 2, t, end);
   const sg = ctx.createGain();
-  sg.gain.value = 0.65;
+  sg.gain.value = 0.6;
   saw.connect(lp);
+  oct.connect(og).connect(lp);
   sq.connect(sg).connect(lp);
   if (shot === 0) {
-    for (const o of [saw, sq]) { const base = o === sq ? f / 2 : f; o.frequency.setValueAtTime(base * 1.5, t); o.frequency.exponentialRampToValueAtTime(base, t + 0.05); }
-    lp.Q.value = 7.5;
-    lp.frequency.setValueAtTime(190, t);
-    lp.frequency.exponentialRampToValueAtTime(4200 * bright, t + 0.055);
-    lp.frequency.exponentialRampToValueAtTime(340, t + len);
+    for (const o of [saw, oct, sq]) { const base = o === sq ? f / 2 : o === oct ? f * 2 : f; o.frequency.setValueAtTime(base * 1.06, t); o.frequency.exponentialRampToValueAtTime(base, t + 0.035); }
+    lp.Q.value = 3.2;
+    lp.frequency.setValueAtTime(170, t);
+    lp.frequency.exponentialRampToValueAtTime(2600 * bright, t + 0.05);
+    lp.frequency.exponentialRampToValueAtTime(280, t + len);
   } else if (shot === 1) {
-    for (const o of [saw, sq]) { const base = o === sq ? f / 2 : f; o.frequency.setValueAtTime(base * 0.72, t); o.frequency.exponentialRampToValueAtTime(base, t + 0.08); }
-    lp.Q.value = 2.8;
-    lp.frequency.setValueAtTime(3100 * bright, t);
-    formants(k, lp, mouth, t, len, [[450, 800], [300, 2300]]);
+    for (const o of [saw, oct, sq]) { const base = o === sq ? f / 2 : o === oct ? f * 2 : f; o.frequency.setValueAtTime(base * 0.89, t); o.frequency.exponentialRampToValueAtTime(base, t + 0.055); }
+    lp.Q.value = 2.0;
+    lp.frequency.setValueAtTime(2400 * bright, t);
+    formants(k, lp, mouth, t, len, [[450, 800], [300, 2100]]);
   } else {
     const throat = shot === 2;
-    lp.Q.value = throat ? 6.5 : 5.5;
-    lp.frequency.setValueAtTime(throat ? 1450 * bright : 580, t);
-    const lfo = osc(k, throat ? 'square' : 'sine', Math.max(0.5, rate), t, end);
+    lp.Q.value = throat ? 3.4 : 2.8;
+    lp.frequency.setValueAtTime(throat ? 1200 * bright : 540, t);
+    const lfo = osc(k, throat ? 'triangle' : 'sine', Math.min(4.5, Math.max(0.5, rate)), t, end);
     const depth = ctx.createGain();
-    depth.gain.value = throat ? 1300 * bright : 520;
+    depth.gain.value = throat ? 820 * bright : 460;
     lfo.connect(depth).connect(lp.frequency);
     if (throat) formants(k, lp, mouth, t, len, [[620, 1100], [720, 1300]]);
   }
@@ -2231,13 +2272,73 @@ export function phaser(k: VoiceKit, out: AudioNode, t: number, midi: number, vel
 }
 
 /**
- * A blip (the bass genres): a short FM bleep in the gaps of a drop. `kind` 0 bleeps up,
- * 1 bloops down, 2 is a pair a fifth apart. A sine carrier with a modulator twice its
- * pitch, the brightness gone in a moment, placed a little to one side.
+ * A blip (the bass genres): crisp FM ear candy tucked into a drop's gaps.
+ * `kind` 0 bleeps up, 1 bloops down, 2 is a fifth pair, 3 is a stereo laser pew,
+ * 4 is a sparkling 3-note chord chirp bouncing across the field, and 5 is a high
+ * formant whistle-ping gliding up a fifth.
  */
 export function blip(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number, kind: number): void {
   const { ctx } = k;
   const f = mtof(midi);
+  if (kind === 3) {
+    const side = ctx.createStereoPanner();
+    side.pan.setValueAtTime((k.rng() < 0.5 ? -1 : 1) * 0.75, t);
+    side.pan.linearRampToValueAtTime((k.rng() < 0.5 ? 1 : -1) * 0.5, t + 0.14);
+    side.connect(out);
+    const car = osc(k, 'sine', f * 2.2, t, t + 0.16);
+    car.frequency.exponentialRampToValueAtTime(Math.max(180, f * 0.55), t + 0.13);
+    const mod = osc(k, 'sine', f * 4, t, t + 0.16);
+    const idx = ctx.createGain();
+    idx.gain.setValueAtTime(f * 1.6, t);
+    idx.gain.exponentialRampToValueAtTime(f * 0.08, t + 0.1);
+    mod.connect(idx).connect(car.frequency);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(EPS, t);
+    g.gain.exponentialRampToValueAtTime(0.085 * vel, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(EPS, t + 0.14);
+    car.connect(g).connect(side);
+    return;
+  }
+  if (kind === 4) {
+    const steps: ReadonlyArray<readonly [number, number, number]> = [[0, 0, -0.65], [0.055, 7, 0], [0.11, 12, 0.65]];
+    for (const [delay, semis, pan] of steps) {
+      const at = t + delay;
+      const p = Math.min(4400, f * 2 ** (semis / 12));
+      const side = ctx.createStereoPanner();
+      side.pan.value = pan;
+      side.connect(out);
+      const car = osc(k, 'sine', p, at, at + 0.11);
+      const mod = osc(k, 'sine', p * 2, at, at + 0.11);
+      const idx = ctx.createGain();
+      idx.gain.setValueAtTime(p * 1.4, at);
+      idx.gain.exponentialRampToValueAtTime(p * 0.05, at + 0.06);
+      mod.connect(idx).connect(car.frequency);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(EPS, at);
+      g.gain.exponentialRampToValueAtTime(0.072 * vel, at + 0.003);
+      g.gain.exponentialRampToValueAtTime(EPS, at + 0.095);
+      car.connect(g).connect(side);
+    }
+    return;
+  }
+  if (kind === 5) {
+    const side = ctx.createStereoPanner();
+    side.pan.value = (k.rng() < 0.5 ? -1 : 1) * 0.6;
+    side.connect(out);
+    const car = osc(k, 'triangle', f, t, t + 0.18);
+    car.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.11);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 2.6;
+    bp.frequency.setValueAtTime(Math.min(4800, f * 1.6), t);
+    bp.frequency.exponentialRampToValueAtTime(Math.min(6200, f * 2.8), t + 0.12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(EPS, t);
+    g.gain.exponentialRampToValueAtTime(0.11 * vel, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(EPS, t + 0.16);
+    car.connect(bp).connect(g).connect(side);
+    return;
+  }
   const side = ctx.createStereoPanner();
   side.pan.value = (k.rng() - 0.5) * 0.9;
   side.connect(out);
@@ -2249,12 +2350,12 @@ export function blip(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
     car.frequency.exponentialRampToValueAtTime(kind === 1 ? p * 0.7 : kind === 0 ? p * 1.5 : p, at + 0.08);
     const mod = osc(k, 'sine', p * 2, at, at + 0.12);
     const idx = ctx.createGain();
-    idx.gain.setValueAtTime(p * 2.5, at);
+    idx.gain.setValueAtTime(p * 2.2, at);
     idx.gain.exponentialRampToValueAtTime(p * 0.1, at + 0.06);
     mod.connect(idx).connect(car.frequency);
     const g = ctx.createGain();
     g.gain.setValueAtTime(EPS, at);
-    g.gain.exponentialRampToValueAtTime(0.06 * vel, at + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.085 * vel, at + 0.004);
     g.gain.exponentialRampToValueAtTime(EPS, at + 0.09);
     car.connect(g).connect(side);
   }
