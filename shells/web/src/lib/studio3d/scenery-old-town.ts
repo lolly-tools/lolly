@@ -112,7 +112,7 @@ export function oldTown(
   trees: ReturnType<typeof foliage>,
   rand: () => number
 ) {
-  const blue = s.light === 'blue',
+  const blue = s.light === 'blue' || s.light === 'night',
     london = s.landscape === 'london',
     narrow = s.landscape === 'nuremberg';
   if (london) westminster(b, lamps, blue);
@@ -201,17 +201,23 @@ export function oldTown(
     for (let i = offset; i < batch.positions.length; i += 3)
       batch.positions[i + 2] = batch.positions[i + 2]! + tilt * batch.positions[i]!;
   if (!narrow) {
-    // A low passenger launch between the observer and the crossing.
+    // Low passenger launch with tapered bow, warm timber gunwale, and upper rail.
     const x = london ? 2.9 : -3.5,
       z = london ? -4.6 : -5.6;
-    b.box(x, -0.14, z, 1.96, 0.4, 0.46, 0x293f51);
-    b.box(x, 0.25, z, 2, 0.12, 0.47, 0xe1dccb);
-    b.box(x, 0.34, z, 1.57, 0.43, 0.37, 0x1c3844);
-    b.box(x, 0.78, z, 1.65, 0.11, 0.44, 0xfffce6);
+    b.box(x, -0.14, z, 1.82, 0.36, 0.44, 0x24394a);
+    b.face([v(x + 1.82, -0.12, z - 0.44), v(x + 1.82, 0.22, z - 0.44), v(x + 2.48, 0.26, z)], 0x24394a);
+    b.face([v(x + 1.82, -0.12, z + 0.44), v(x + 2.48, 0.26, z), v(x + 1.82, 0.22, z + 0.44)], 0x24394a);
+    b.face([v(x + 1.82, 0.22, z - 0.44), v(x + 1.82, 0.22, z + 0.44), v(x + 2.48, 0.26, z)], 0xc9b495);
+    b.box(x, 0.22, z, 1.86, 0.08, 0.46, 0xded7c5);
+    b.box(x - 0.08, 0.30, z, 1.48, 0.42, 0.36, 0x1b3441);
+    b.box(x - 0.08, 0.72, z, 1.56, 0.08, 0.42, 0xf7f2e4);
+    b.box(x + 0.92, 0.78, z, 0.34, 0.16, 0.28, 0x203948);
+    b.box(x + 0.92, 0.94, z, 0.38, 0.04, 0.30, 0xf7f2e4);
     for (let j = -6; j <= 6; j++) {
-      b.box(x + 0.24 * j, 0.34, z + 0.38, 0.019, 0.44, 0.024, 0xecddce);
+      b.box(x - 0.08 + 0.22 * j, 0.30, z + 0.37, 0.018, 0.42, 0.022, 0xe8d9c8);
       if (blue && j % 3)
-        lamps.box(x + 0.24 * j + 0.11, 0.46, z + 0.38, 0.058, 0.19, 0.016, 0xffb268);
+        lamps.box(x - 0.08 + 0.22 * j + 0.10, 0.42, z + 0.37, 0.055, 0.18, 0.015, 0xffb268);
     }
+    b.stem(v(x - 1.55, 0.80, z + 0.39), v(x + 1.38, 0.80, z + 0.39), 0.016, 0.016, 0x8f6b47, 4);
   }
 }

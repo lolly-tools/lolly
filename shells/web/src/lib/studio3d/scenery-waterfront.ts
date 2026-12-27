@@ -67,7 +67,7 @@ export function harbour(
   rand: () => number
 ) {
   const hk = s.landscape === 'hong-kong',
-    blue = s.light === 'blue';
+    blue = s.light === 'blue' || s.light === 'night';
   for (let i = -17; i <= 17; i++) {
     const x = i * 2.8,
       d = 37 + 3 * cos(x * 0.13);

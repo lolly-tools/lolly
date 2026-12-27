@@ -5142,11 +5142,16 @@ var init_live_v1 = __esm({
 });
 
 // packages/core/src/studio3d-v1.ts
-var STUDIO_LANDSCAPES;
+var STUDIO_LANDSCAPES, STUDIO_DAYLIGHTS, STUDIO_PHOTO_STYLES, STUDIO_VANTAGES, STUDIO_SCENERY_DOF, STUDIO_SCENERY_MOVES;
 var init_studio3d_v1 = __esm({
   "packages/core/src/studio3d-v1.ts"() {
     "use strict";
     STUDIO_LANDSCAPES = ["beach", "ocean", "aerial", "swell", "swiss", "glacier", "austria", "noosa", "main-beach", "sunshine", "river", "everglades", "city", "southbank", "riverside", "paddington", "red-hill", "stuart", "mindil", "nightcliff", "cradle", "hong-kong", "guangzhou", "london", "prague", "nuremberg", "algarve", "andalusia", "jungle", "road", "country"];
+    STUDIO_DAYLIGHTS = ["day", "overcast", "dawn", "gold", "blue", "night"];
+    STUDIO_PHOTO_STYLES = ["natural", "editorial", "cinematic", "kodachrome", "pastel", "monochrome"];
+    STUDIO_VANTAGES = ["default", "low", "eye", "overlook", "aerial"];
+    STUDIO_SCENERY_DOF = ["off", "f2", "f56", "f11"];
+    STUDIO_SCENERY_MOVES = ["still", "fixed", "glide", "sweep", "orbit", "crane"];
   }
 });
 
@@ -152237,11 +152242,23 @@ function buildStudioScene(input) {
     ...values.shading === "duotone" ? {
       inks: [color2(values.shadeDark, "#112947"), color2(values.shadeLight, "#ffdd9c")]
     } : {},
-    light: choice2(values.daylight, ["day", "gold", "blue"], "day"),
+    light: choice2(values.daylight, STUDIO_DAYLIGHTS, "day"),
+    ...values.photoStyle && values.photoStyle !== "natural" ? {
+      style: choice2(values.photoStyle, STUDIO_PHOTO_STYLES, "natural")
+    } : {},
+    ...values.sceneryVantage && values.sceneryVantage !== "default" ? {
+      vantage: choice2(values.sceneryVantage, STUDIO_VANTAGES, "default")
+    } : {},
+    ...values.sceneryDof && values.sceneryDof !== "off" ? {
+      dof: choice2(values.sceneryDof, STUDIO_SCENERY_DOF, "off")
+    } : {},
+    ...number7(values.sceneryGrain, 0, 0, 100) > 0 ? {
+      grain: number7(values.sceneryGrain, 0, 0, 100) / 100
+    } : {},
     seed: Math.round(number7(values.worldSeed, 17, 1, 999)),
     haze: number7(values.mist, 35, 0, 100) / 100,
     relief: number7(values.relief, 100, 50, 170) / 100,
-    move: choice2(values.journey, ["still", "fixed", "glide", "sweep"], "still"),
+    move: choice2(values.journey, STUDIO_SCENERY_MOVES, "still"),
     travel: number7(values.travel, 60, 0, 100) / 100
   } : void 0;
   const v = scenery ? {
@@ -152372,7 +152389,7 @@ function buildStudioScene(input) {
     projection,
     azimuth: number7(camera.azimuth, 25, -180, 180),
     elevation: number7(camera.elevation, 14, -60, 80),
-    fov: number7(camera.fov, 29, 15, 80),
+    fov: scenery ? number7(camera.fov, 54, 15, 96) : number7(camera.fov, 29, 15, 80),
     zoom: number7(camera.zoom, 1, 0.05, 3),
     target: [
       number7(target2.x, 0, -5, 5) + number7(camera.panX, 0, -20, 20),
@@ -152766,11 +152783,16 @@ var init_studio3d_look = __esm({
       "landscape",
       "daylight",
       "shading",
+      "photoStyle",
       "shadeDark",
       "shadeLight",
       "worldSeed",
       "mist",
       "relief",
+      "sceneryGrain",
+      "sceneryLens",
+      "sceneryVantage",
+      "sceneryDof",
       "sceneryCamera",
       "journey",
       "travel",

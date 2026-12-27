@@ -35,12 +35,12 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "e0e52f344191705df04fb6ca56e2e0efde4a75d181fdb7dd069db784cc758643",
-          "bytes": 4488
+          "sha256": "dab469899a5c2c52ac122ccbd8de4351789e26ed5e7424340896e391cd966f0d",
+          "bytes": 4630
         },
         "reference/inputs.json": {
-          "sha256": "9381f5b55e2cc946e56a2bce7c2f0d63bdc557cc3171f58cd650a73bfdbf26fe",
-          "bytes": 95733
+          "sha256": "8eaf76fa2ef62a4466d6faca358de2796e4fc797d43dae18e68d54b89d204091",
+          "bytes": 98805
         }
       },
       "path": "3d-studio/SKILL.md"

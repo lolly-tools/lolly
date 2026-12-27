@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Portable studio recipe validation, material finishes and repeatable camera time. */
-import { STUDIO_LANDSCAPES } from '@lolly-tools/core';
+import {
+  STUDIO_DAYLIGHTS,
+  STUDIO_LANDSCAPES,
+  STUDIO_PHOTO_STYLES,
+  STUDIO_SCENERY_DOF,
+  STUDIO_SCENERY_MOVES,
+  STUDIO_VANTAGES,
+} from '@lolly-tools/core';
 import type {
   StudioCameraKeyV1,
   StudioFinish,
@@ -265,11 +272,23 @@ export function buildStudioScene(input: unknown): StudioSceneV1 {
     ...(values.shading === 'duotone' ? {
       inks: [color(values.shadeDark, '#112947'), color(values.shadeLight, '#ffdd9c')] as [string, string],
     } : {}),
-    light: choice(values.daylight, ['day', 'gold', 'blue'] as const, 'day'),
+    light: choice(values.daylight, STUDIO_DAYLIGHTS, 'day'),
+    ...(values.photoStyle && values.photoStyle !== 'natural' ? {
+      style: choice(values.photoStyle, STUDIO_PHOTO_STYLES, 'natural'),
+    } : {}),
+    ...(values.sceneryVantage && values.sceneryVantage !== 'default' ? {
+      vantage: choice(values.sceneryVantage, STUDIO_VANTAGES, 'default'),
+    } : {}),
+    ...(values.sceneryDof && values.sceneryDof !== 'off' ? {
+      dof: choice(values.sceneryDof, STUDIO_SCENERY_DOF, 'off'),
+    } : {}),
+    ...(number(values.sceneryGrain, 0, 0, 100) > 0 ? {
+      grain: number(values.sceneryGrain, 0, 0, 100) / 100,
+    } : {}),
     seed: Math.round(number(values.worldSeed, 17, 1, 999)),
     haze: number(values.mist, 35, 0, 100) / 100,
     relief: number(values.relief, 100, 50, 170) / 100,
-    move: choice(values.journey, ['still', 'fixed', 'glide', 'sweep'] as const, 'still'),
+    move: choice(values.journey, STUDIO_SCENERY_MOVES, 'still'),
     travel: number(values.travel, 60, 0, 100) / 100,
   } : undefined;
   const v: Values = scenery ? {
@@ -417,7 +436,7 @@ export function buildStudioScene(input: unknown): StudioSceneV1 {
     projection,
     azimuth: number(camera.azimuth, 25, -180, 180),
     elevation: number(camera.elevation, 14, -60, 80),
-    fov: number(camera.fov, 29, 15, 80),
+    fov: scenery ? number(camera.fov, 54, 15, 96) : number(camera.fov, 29, 15, 80),
     zoom: number(camera.zoom, 1, 0.05, 3),
     target: [
       number(target.x, 0, -5, 5) + number(camera.panX, 0, -20, 20),

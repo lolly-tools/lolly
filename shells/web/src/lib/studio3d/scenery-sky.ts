@@ -49,33 +49,61 @@ const skyColour = `
 uniform vec3 zenith;
 vec3 skyColour(vec3 dir){
   float h=max(dir.y,0.), dist=length(dir-sun);
-  float light=exp(-dist*4.);
-  vec3 air=mix(horizon,zenith,1.-exp(-7.4*h));
+  float light=exp(-dist*3.6);
+  float mie=pow(max(0.,dot(dir,sun)),8.);
+  float anti=pow(max(0.,dot(dir,-sun)),3.)*exp(-abs(h-.09)*14.);
+  vec3 air=mix(horizon,zenith,1.-exp(-6.2*h));
+  // Subtle optical scattering band along the horizon and anti-solar blush.
+  air+=glow*(.18*mie*exp(-h*4.5));
+  #ifdef TWILIGHT
+    air=mix(air,horizon*vec3(1.09,.82,.95),anti*.42);
+  #endif
+  #ifdef NIGHT
+    // Pinpoint round stars with random sub-cell jitter above the horizon haze.
+    vec2 sg=(dir.xz/(h+.28))*130.;
+    vec2 sc=floor(sg);
+    vec2 jitter=(vec2(hash(sc+1.7),hash(sc+5.3))-.5)*.62;
+    float dStar=length(fract(sg)-.5-jitter);
+    float mag=hash(sc+3.1);
+    float twinkle=step(.9935,mag)*smoothstep(.15,.018,dStar)*smoothstep(.10,.36,h);
+    air+=vec3(.82,.88,1.)*twinkle*(.52+.48*sin(phase+mag*53.))*(mag-.9935)*150.;
+  #endif
   vec2 p=dir.xz/(h+.047)*1.02+variation+vec2(cos(phase),sin(phase))*.028;
   #ifdef NATURAL
-  // Two cloud decks, with a displaced second sample towards the sun for
-  // silver linings and shadow on the underside of the cloud bank.
-  // Project billows onto a much steeper layer than the high wisps.
-  // This keeps their tops rounded even just above the skyline.
-  vec2 q=dir.xz*vec2(6.5,7.7)/(h+.86)+variation+vec2(cos(phase),sin(phase))*.017;
-  q+=vec2(noise2(q*2.4),noise2(q*2.3+7.))*.19;
-  float body=turbulence(q)+.13*turbulence(q*6.);
-  float bank=smoothstep(.592,.67,body)*smoothstep(.016,.104,h);
-  float shade=turbulence(q+.068*sun.xz+dir.xz*.102);
-  float edge=clamp((body-shade)*4.3-.09,.0,1.);
-  // Wind shear stretches the high, translucent layer into cirrus.
-  vec2 high=dir.xz/(.24+h)*1.85;
-  high=mat2(.9,.435,-.435,.9)*high+variation+.041*vec2(cos(phase),sin(phase));
-  high.y+=noise2(high*.77)*.48+.18*noise2(high*2.1);
-  float veil=turbulence(high*vec2(.93,3.15)+7.2);
-  vec3 haze=mix(horizon,glow,.37);
-  vec3 col=mix(air,haze*1.27,smoothstep(.44,.79,veil)*.39*smoothstep(.04,.32,h));
-  col+=glow*(.61*light+1.33*exp(-dist*15.));
-  vec3 grey=mix(zenith,horizon,.54)*.73;
-  vec3 silver=mix(horizon,glow,.38)*(2.25+light*2.5);
-  col=mix(col,mix(grey,silver,edge),bank*.98);
-  float disc=1.-smoothstep(.009,.009+max(.001,fwidth(dist)),dist);
-  col+=glow*(14.*disc+2.3*exp(-dist*68.))*(1.-bank*.97);
+  #ifdef OVERCAST
+    // Soft luminous stratus ceiling with gentle breaks, no harsh cumulus blobs.
+    vec2 ov=dir.xz*2.6/(h+.46)+variation+vec2(cos(phase),sin(phase))*.014;
+    float sheet=turbulence(ov)+.18*turbulence(ov*3.1);
+    float tex=smoothstep(.26,.78,sheet);
+    vec3 col=mix(horizon*1.04,mix(zenith,horizon,.58)*(0.76+0.34*tex),smoothstep(.0,.18,h));
+    col+=glow*(.24*light*(1.-tex*.55));
+  #else
+  // Perspective-flattened cumulus deck so clouds recede naturally to the horizon
+  // rather than hovering as large round blobs straight above the skyline.
+  vec2 q=dir.xz*vec2(3.1,3.5)/(h+.36)+variation+vec2(cos(phase),sin(phase))*.016;
+  q+=vec2(noise2(q*1.9),noise2(q*1.85+7.))*.24;
+  float body=turbulence(q)+.16*turbulence(q*4.4);
+  float horizonFade=smoothstep(.022,.16,h);
+  float coverage=smoothstep(.545,.72,body)*horizonFade;
+  float shade=turbulence(q+.082*sun.xz+dir.xz*.06);
+  float rim=clamp((body-shade)*3.8+.16,.0,1.);
+  // Wind-sheared high cirrus veil.
+  vec2 high=dir.xz/(.22+h)*2.15;
+  high=mat2(.9,.435,-.435,.9)*high+variation+.036*vec2(cos(phase),sin(phase));
+  high.y+=noise2(high*.77)*.42+.16*noise2(high*2.1);
+  float veil=turbulence(high*vec2(.95,3.35)+7.2);
+  vec3 haze=mix(horizon,glow,.36);
+  vec3 col=mix(air,haze*1.18,smoothstep(.45,.82,veil)*.34*smoothstep(.04,.30,h));
+  col+=glow*(.48*light+1.05*exp(-dist*16.));
+  vec3 belly=mix(zenith,horizon,.62)*.64;
+  vec3 crown=mix(horizon,glow,.48)*(1.55+light*1.9);
+  #ifdef NIGHT
+    belly*=.34; crown*=.46;
+  #endif
+  col=mix(col,mix(belly,crown,rim),coverage*.92);
+  float disc=1.-smoothstep(.0085,.0085+max(.001,fwidth(dist)),dist);
+  col+=glow*(10.*disc+1.8*exp(-dist*64.))*(1.-coverage*.96);
+  #endif
   #else
   float body=turbulence(p*vec2(.65,1.1));
   float cloud=smoothstep(.39,.68,body)*smoothstep(.02,.19,h);
@@ -84,8 +112,12 @@ vec3 skyColour(vec3 dir){
   col+=glow*(.65*light+exp(-dist*24.)*1.65+10.*(1.-smoothstep(.019,.022,dist)));
   #endif
   #ifdef STORM
-    float front=turbulence(dir.xz*4.3/(h+.47)+variation+.061*vec2(cos(phase),sin(phase)));
-    col=mix(col,mix(horizon*.42,zenith*.36,smoothstep(.33,.65,front)),smoothstep(.32,.61,front)*.83);
+    vec2 sp=dir.xz*3.1/(h+.32)+variation+.048*vec2(cos(phase),sin(phase));
+    float deck=turbulence(sp)+.22*turbulence(sp*3.4);
+    vec3 dark=mix(horizon*.56,zenith*.40,smoothstep(.30,.72,deck));
+    vec3 breakLight=mix(horizon*.96,glow*.88,.35);
+    col=mix(col,mix(dark,breakLight,smoothstep(.76,.32,deck)*.42),smoothstep(.04,.16,h)*.86);
+    col=mix(horizon*.88,col,smoothstep(.0,.09,h));
   #endif
   return col;
 }`;
@@ -184,25 +216,29 @@ void main(){
   vec2 slope=vec2(h-wave(p+vec2(e,0),farFade),h-wave(p+vec2(0,e),farFade))/e;
   vec3 n=normalize(vec3(slope.x*swell,1.,slope.y*swell));
   #ifdef STORM
-  // The open sea has no shore to reflect. Trace the sky directly from
-  // the moving surface, including rays outside the camera's field.
-  n=normalize(swellNormal+vec3(n.x,0.,n.z)*(.47+.27*farFade));
+  // Sharper wind-driven open ocean with directional foam streaks and deep
+  // North-Atlantic slate-teal scatter dissolving cleanly into horizon haze.
+  float chop=noise2(p*vec2(3.6,7.1)+vec2(cos(phase),sin(phase))*.55)*.16+noise2(p*vec2(8.3,16.5)-vec2(sin(phase),cos(phase))*.4)*.07;
+  n=normalize(swellNormal+vec3(n.x+chop*.22,0.,n.z-chop*.16)*(.52+.32*farFade));
   vec3 ray=reflect(-eye,n);
-  vec3 env=skyColour(vec3(ray.x,abs(ray.y),ray.z));
-  float fres=.034+.966*pow(1.-max(0.,dot(n,eye)),4.);
-  float through=smoothstep(-.4,1.1,point.y)*(.42+.58*max(0.,dot(-eye,sun)));
-  vec3 foamLight=horizon*.61+glow*.31;
-  vec3 body=mix(vec3(.002,.023,.04),vec3(.009,.315,.274),through);
-  vec3 sea=mix(body*foamLight,env,fres*.87);
-  float sparkle=pow(max(0.,dot(ray,sun)),350.);
-  sea+=glow*sparkle*2.3;
-  vec2 wind=vec2(p.x-.28*p.y,p.y);
-  float lace=turbulence(wind*vec2(2.4,4.7)+vec2(h,sin(phase))*.4);
-  float streak=noise2(wind*vec2(3.1,.59)+cos(phase)*.48);
-  float white=smoothstep(.43,.69,compression+(lace-.5)*1.98);
-  float spray=smoothstep(.47,.72,lace*.53+streak*.26+.36*compression+.18*h);
-  sea=mix(sea,foamLight*(.63+lace*.85),clamp(white+.43*spray,0.,1.));
-  gl_FragColor=vec4(mix(sea,horizon,1.-exp(-.00032*d*d)),1.);
+  vec3 env=skyColour(vec3(ray.x,max(.001,abs(ray.y)),ray.z));
+  float fres=.028+.972*pow(1.-max(0.,dot(n,eye)),4.5);
+  float through=smoothstep(-.25,1.15,point.y)*(.36+.64*max(0.,dot(-eye,sun)));
+  vec3 foamLight=horizon*.78+glow*.24;
+  vec3 body=mix(vec3(.004,.022,.036),vec3(.012,.145,.152),through);
+  vec3 sea=mix(body*(.55+.45*horizon),env,fres*.88);
+  float sparkle=pow(max(0.,dot(ray,sun)),280.);
+  sea+=glow*sparkle*1.45;
+  vec2 wind=mat2(.94,-.34,.34,.94)*p;
+  float lace=turbulence(wind*vec2(3.8,9.6)+vec2(h*.5,sin(phase)*.35));
+  float streak=noise2(wind*vec2(1.9,14.2)+cos(phase)*.28);
+  float fineBubbles=noise2(wind*21.+lace*2.1);
+  float crestLine=smoothstep(.46,.82,compression*1.12+(lace-.48)*.72);
+  float windLace=smoothstep(.54,.84,lace*.58+streak*.32+fineBubbles*.18+.32*compression)*smoothstep(.12,.68,compression+.18);
+  float foamAmt=clamp(crestLine*.74+windLace*.42,0.,1.);
+  foamAmt*=.58+.42*fineBubbles;
+  sea=mix(sea,foamLight*(.66+.38*lace),foamAmt*.84);
+  gl_FragColor=vec4(mix(sea,horizon*.88,1.-exp(-.00024*d*d-.006*d)),1.);
   return;
   #else
   #ifdef SWELL
@@ -276,43 +312,67 @@ void main(){
   col=mix(col,vec3(1.1,1.26,1.31),wake*(.11+.49*noise2(p*8.+h)));
   #endif
   col=mix(col,horizon,smoothstep(35.,215.,d)*.79);
-  col=mix(col,vec3(1.4,1.58,1.55),clamp(froth*beach,0.,1.)*.9);
-  gl_FragColor=vec4(col,1.);
+  float shoreFeather=beach>0.?smoothstep(-.18,.48,coast+.26*h):1.;
+  col=mix(col,mix(horizon*.96,vec3(1.16,1.20,1.18),.66),clamp(froth*beach*shoreFeather,0.,1.)*.74);
+  float edgeAlpha=beach>0.?smoothstep(-.02,.62,coast+.16*(noise2(p*2.3)-.5)):1.;
+  gl_FragColor=vec4(col,edgeAlpha);
   #endif
 }`;
 
 export function atmosphere(
-  light: 'gold' | 'blue' | 'day',
+  light: 'day' | 'overcast' | 'dawn' | 'gold' | 'blue' | 'night',
   seed: number,
   kind: Landscape,
   natural: boolean,
   relief: number
 ) {
   const day = light === 'day',
+    overcast = light === 'overcast',
+    dawn = light === 'dawn',
     blue = light === 'blue',
+    night = light === 'night',
+    low = dawn || light === 'gold',
+    twilight = blue || low,
     jungle = kind === 'jungle';
   const city = isBrisbane(kind),
     still = kind === 'everglades' || kind === 'austria' || kind === 'cradle',
     river = kind === 'river';
+  const elev = day ? 0.85 : overcast ? 0.72 : dawn ? 0.16 : light === 'gold' ? 0.30 : blue ? 0.17 : 0.24;
   const sun =
-    kind === 'main-beach' && day
-      ? new THREE.Vector3(0.79, 1.16, -0.37).normalize()
+    kind === 'main-beach' && (day || overcast)
+      ? new THREE.Vector3(0.79, overcast ? 1.05 : 1.16, -0.37).normalize()
       : isOldTown(kind) || kind === 'paddington' || kind === 'red-hill' || kind === 'andalusia'
-        ? new THREE.Vector3(0.91, day ? 0.89 : blue ? 0.22 : 0.32, 0.58).normalize()
+        ? new THREE.Vector3(0.91, elev, 0.58).normalize()
         : kind === 'algarve'
-          ? new THREE.Vector3(0.83, day ? 0.69 : 0.25, 0.54).normalize()
+          ? new THREE.Vector3(0.83, elev * 0.82, 0.54).normalize()
           : isHighland(kind)
-            ? new THREE.Vector3(-0.86, day ? 0.71 : blue ? 0.18 : 0.34, 0.11).normalize()
+            ? new THREE.Vector3(-0.86, elev * 0.86, 0.11).normalize()
             : isHarbour(kind)
-              ? new THREE.Vector3(-0.91, day ? 0.78 : blue ? 0.16 : 0.26, 0.26).normalize()
-              : city && !blue
+              ? new THREE.Vector3(-0.91, elev * 0.9, 0.26).normalize()
+              : city && !blue && !night
                 ? new THREE.Vector3(
-                    day ? -0.81 : 1,
-                    day ? 0.98 : 0.38,
-                    day ? 0.57 : 0.32
+                    day || overcast ? -0.81 : 1,
+                    day || overcast ? 0.98 : dawn ? 0.22 : 0.38,
+                    day || overcast ? 0.57 : 0.32
                   ).normalize()
-                : new THREE.Vector3(-0.29, day ? 0.49 : blue ? 0.17 : 0.112, -1).normalize();
-  const horizon = new THREE.Color(blue ? 0xb481a7 : day ? 0xa1c9ee : city ? 0xffcc94 : 0xffaf70);
+                : new THREE.Vector3(-0.29, day ? 0.49 : overcast ? 0.68 : dawn ? 0.095 : night ? 0.26 : blue ? 0.17 : 0.112, -1).normalize();
+  const horizon = new THREE.Color(
+    night
+      ? city || isHarbour(kind)
+        ? 0x262843
+        : 0x162238
+      : overcast
+        ? 0xcbd4dd
+        : dawn
+          ? 0xf2b9a5
+          : blue
+            ? 0xa47da3
+            : day
+              ? 0xb4d1ea
+              : city
+                ? 0xffc68f
+                : 0xffa86a
+  );
   const offset =
     [
       'southbank',
@@ -345,7 +405,9 @@ export function atmosphere(
         (river ? 4 : still ? 2 : kind === 'noosa' ? 7 : 0),
     },
     glow: {
-      value: new THREE.Color(blue ? 0xadcaff : day ? 0xfffaeb : 0xffac54),
+      value: new THREE.Color(
+        night ? 0xa5beee : overcast ? 0xe7edf2 : dawn ? 0xffc288 : blue ? 0xadcaff : day ? 0xfff8e8 : 0xffaa56
+      ),
     },
   };
   const storm = kind === 'swell';
@@ -354,7 +416,21 @@ export function atmosphere(
   const breaking = natural && (kind === 'main-beach' || kind === 'sunshine');
   const divisions = spectrum ? 256 : storm ? 274 : breaking ? 232 : ocean ? 164 : 1;
   const zenith = {
-    value: new THREE.Color(blue ? 0x151739 : day ? (storm ? 0x294662 : 0x1752aa) : 0x386fac),
+    value: new THREE.Color(
+      night
+        ? 0x050918
+        : overcast
+          ? 0x7d8f9f
+          : dawn
+            ? 0x45608f
+            : blue
+              ? 0x161a3c
+              : day
+                ? storm
+                  ? 0x354d63
+                  : 0x1d58a8
+                : 0x315f98
+    ),
   };
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(440, 32, 16),
@@ -364,7 +440,13 @@ export function atmosphere(
         zenith,
       },
       vertexShader: vertex,
-      defines: { ...(natural ? { NATURAL: 1 } : {}), ...(storm ? { STORM: 1 } : {}) },
+      defines: {
+        ...(natural ? { NATURAL: 1 } : {}),
+        ...(storm ? { STORM: 1 } : {}),
+        ...(overcast ? { OVERCAST: 1 } : {}),
+        ...(twilight ? { TWILIGHT: 1 } : {}),
+        ...(night ? { NIGHT: 1 } : {}),
+      },
       fragmentShader: skyShader,
       side: THREE.BackSide,
       depthWrite: false,
@@ -450,13 +532,17 @@ export function atmosphere(
           ),
         },
       },
+      transparent: !ocean && (isCoast(kind) || kind === 'beach' || kind === 'noosa'),
       vertexShader: spectrum ? oceanVertex : ocean ? seaVertex : breaking ? surfVertex : vertex,
       defines: {
         ...(storm ? { STORM: 1 } : ocean ? { SWELL: 1 } : {}),
         ...(natural ? { NATURAL: 1 } : {}),
+        ...(overcast ? { OVERCAST: 1 } : {}),
+        ...(twilight ? { TWILIGHT: 1 } : {}),
+        ...(night ? { NIGHT: 1 } : {}),
         ...(kind === 'sunshine' ? { SUNSHINE: 1 } : {}),
         ...(breaking ? { BREAKERS: 1 } : {}),
-        ...(kind === 'city' && !blue ? { BRISBANE: 1 } : {}),
+        ...(kind === 'city' && !blue && !night ? { BRISBANE: 1 } : {}),
       },
       fragmentShader: spectrum ? field + oceanFragment : waterShader,
     })

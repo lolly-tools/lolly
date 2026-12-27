@@ -46,6 +46,7 @@ import { closeButtonHtml } from '../lib/close-button.ts';
 import '../styles/template-chooser.css'; // async CSS chunk (lazy view - not on the landing)
 import { t, tRaw } from '../i18n.ts';
 import { escapeHtml } from '../lib/html.ts';
+import { instancePath } from '../lib/instance.ts';
 import { mountModal, type ModalHandle } from '../components/modal.ts';
 import { icon } from '../lib/icons.ts';
 import type { InputValue } from '../../../../engine/src/inputs.ts';
@@ -371,8 +372,9 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
     const tileHtml = (v: TemplateVariant): string => {
       // The media slot starts as the authored thumb (if any) or a category glyph; when a
       // host + formats are supplied, renderPreviews() swaps in a live-rendered <img>.
-      const media = v.thumb
-        ? `<img class="tmpl-chooser-tile-thumb" src="${escapeHtml(v.thumb)}" alt="" loading="lazy">`
+      const thumbSrc = v.thumb ? (v.thumb.startsWith('/tools/') ? instancePath(v.thumb) : v.thumb) : '';
+      const media = thumbSrc
+        ? `<img class="tmpl-chooser-tile-thumb" src="${escapeHtml(thumbSrc)}" alt="" loading="lazy">`
         : `<span class="tmpl-chooser-tile-icon" aria-hidden="true">${icon(glyphFor(v), { size: 22 })}</span>`;
       const search = `${v.name} ${v.description ?? ''} ${v.category ?? ''} ${(v.presets ?? []).map(p => p.name).join(' ')}`.toLowerCase();
       // Preset chips (plans/142 WP-3): the tile itself picks the template BASE; a chip

@@ -44,14 +44,14 @@ export function seabed(
   const dark = s.landscape === 'abyss';
   const tint = new THREE.Color(
     dark
-      ? s.light === 'gold'
+      ? s.light === 'gold' || s.light === 'dawn'
         ? 0x362655
-        : s.light === 'blue'
+        : s.light === 'blue' || s.light === 'night'
           ? 0x102244
           : 0x084469
-      : s.light === 'gold'
+      : s.light === 'gold' || s.light === 'dawn'
         ? 0x0a957e
-        : s.light === 'blue'
+        : s.light === 'blue' || s.light === 'night'
           ? 0x08336c
           : 0x007da5
   );

@@ -1,0 +1,21 @@
+{
+  "id": "algarve-golden-arch",
+  "name": "Algarve limestone arch",
+  "category": "Landscapes",
+  "description": "Sculpted sea arch, golden cliffs, and gentle shoreline surf in warm light.",
+  "thumb": "/tools/3d-studio/thumbs/algarve-golden-arch.webp",
+  "values": {
+    "source": "scenery",
+    "landscape": "algarve",
+    "daylight": "gold",
+    "shading": "natural",
+    "photoStyle": "natural",
+    "worldSeed": 17,
+    "sceneryLens": "35mm",
+    "sceneryVantage": "default",
+    "sceneryCamera": { "azimuth": 0, "elevation": 0, "fov": 54, "zoom": 1, "panX": 0, "panY": 0, "panZ": 0 },
+    "mist": 28,
+    "relief": 100,
+    "journey": "still"
+  }
+}

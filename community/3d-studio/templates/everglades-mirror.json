@@ -1,0 +1,21 @@
+{
+  "id": "everglades-mirror",
+  "name": "Everglades reflections",
+  "category": "Landscapes",
+  "description": "Paperbark trunks and feathery canopy mirrored in calm tannin water.",
+  "thumb": "/tools/3d-studio/thumbs/everglades-mirror.webp",
+  "values": {
+    "source": "scenery",
+    "landscape": "everglades",
+    "daylight": "day",
+    "shading": "natural",
+    "photoStyle": "natural",
+    "worldSeed": 17,
+    "sceneryLens": "35mm",
+    "sceneryVantage": "default",
+    "sceneryCamera": { "azimuth": 0, "elevation": 0, "fov": 54, "zoom": 1, "panX": 0, "panY": 0, "panZ": 0 },
+    "mist": 38,
+    "relief": 100,
+    "journey": "still"
+  }
+}

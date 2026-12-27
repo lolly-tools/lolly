@@ -1,0 +1,22 @@
+{
+  "id": "main-beach-morning",
+  "name": "Main Beach morning",
+  "category": "Landscapes",
+  "description": "Sunlit timber boardwalk, pandanus shade, and coastal headland on airy film.",
+  "thumb": "/tools/3d-studio/thumbs/main-beach-morning.webp",
+  "values": {
+    "source": "scenery",
+    "landscape": "main-beach",
+    "daylight": "day",
+    "shading": "natural",
+    "photoStyle": "pastel",
+    "worldSeed": 17,
+    "sceneryLens": "35mm",
+    "sceneryVantage": "default",
+    "sceneryCamera": { "azimuth": 0, "elevation": 0, "fov": 54, "zoom": 1, "panX": 0, "panY": 0, "panZ": 0 },
+    "mist": 28,
+    "relief": 100,
+    "journey": "fixed",
+    "duration": 6
+  }
+}

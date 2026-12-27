@@ -2,6 +2,11 @@
 
 /** Stable recipe ids, independent of picker order and translated headings. */
 export const STUDIO_LANDSCAPES = ['beach', 'ocean', 'aerial', 'swell', 'swiss', 'glacier', 'austria', 'noosa', 'main-beach', 'sunshine', 'river', 'everglades', 'city', 'southbank', 'riverside', 'paddington', 'red-hill', 'stuart', 'mindil', 'nightcliff', 'cradle', 'hong-kong', 'guangzhou', 'london', 'prague', 'nuremberg', 'algarve', 'andalusia', 'jungle', 'road', 'country'] as const;
+export const STUDIO_DAYLIGHTS = ['day', 'overcast', 'dawn', 'gold', 'blue', 'night'] as const;
+export const STUDIO_PHOTO_STYLES = ['natural', 'editorial', 'cinematic', 'kodachrome', 'pastel', 'monochrome'] as const;
+export const STUDIO_VANTAGES = ['default', 'low', 'eye', 'overlook', 'aerial'] as const;
+export const STUDIO_SCENERY_DOF = ['off', 'f2', 'f56', 'f11'] as const;
+export const STUDIO_SCENERY_MOVES = ['still', 'fixed', 'glide', 'sweep', 'orbit', 'crane'] as const;
 
 export type StudioVector3 = [number, number, number];
 export type StudioProjection = 'perspective' | 'orthographic';
@@ -153,11 +158,15 @@ export interface StudioSceneV1 {
     inks?: [string, string];
     // Read older saved underwater scenes without offering them in the gallery.
     landscape: typeof STUDIO_LANDSCAPES[number] | 'reef' | 'abyss';
-    light: 'day' | 'gold' | 'blue';
+    light: typeof STUDIO_DAYLIGHTS[number];
+    style?: typeof STUDIO_PHOTO_STYLES[number];
+    vantage?: typeof STUDIO_VANTAGES[number];
+    dof?: typeof STUDIO_SCENERY_DOF[number];
+    grain?: number;
     seed: number;
     haze: number;
     relief: number;
-    move: 'still' | 'fixed' | 'glide' | 'sweep';
+    move: typeof STUDIO_SCENERY_MOVES[number];
     travel: number;
   };
   version: 1;
