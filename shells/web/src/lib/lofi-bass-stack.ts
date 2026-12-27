@@ -65,26 +65,25 @@ export interface StackPlan {
  * their records, and Sugar's slap is a played bass guitar.
  */
 export const STACKS: Partial<Record<LofiMood, StackPlan>> = {
-  dubstep: { xover: 110, mono: 200, width: 0.95, cents: 15, late: 0.006, sub: 1.24, take: 1.85, soft: 0.95, top: 0.68 },
-  brostep: { xover: 115, mono: 200, width: 0.96, cents: 16, late: 0.006, sub: 1.15, take: 1.9, soft: 0.9, top: 0.78 },
-  dnb: { xover: 120, mono: 180, width: 0.85, cents: 12, late: 0.005, sub: 1.32, take: 1.38, soft: 0.9, top: 0.45 },
+  dubstep: { xover: 102, mono: 180, width: 0.96, cents: 15, late: 0.006, sub: 1.44, take: 1.72, soft: 0.95, top: 0.78 },
+  brostep: { xover: 105, mono: 180, width: 0.97, cents: 16, late: 0.006, sub: 1.32, take: 1.82, soft: 0.9, top: 0.84 },
+  dnb: { xover: 120, mono: 170, width: 0.88, cents: 12, late: 0.005, sub: 1.36, take: 1.38, soft: 0.9, top: 0.52 },
   // Drum and bass's flavours: jump-up's stabs wide and bright with more top; the dark one
   // wider and dirtier; liquid and deep narrower, their sub in charge, with little top.
-  dnbJump: { xover: 120, mono: 180, width: 0.9, cents: 13, late: 0.005, sub: 1.52, take: 1.25, soft: 0.9, top: 0.5 },
-  dnbDark: { xover: 120, mono: 180, width: 0.92, cents: 15, late: 0.006, sub: 1.32, take: 1.45, soft: 0.9, top: 0.52 },
+  dnbJump: { xover: 120, mono: 170, width: 0.92, cents: 13, late: 0.005, sub: 1.54, take: 1.25, soft: 0.9, top: 0.58 },
+  dnbDark: { xover: 120, mono: 170, width: 0.94, cents: 15, late: 0.006, sub: 1.36, take: 1.45, soft: 0.9, top: 0.6 },
   dnbLiquid: { xover: 120, mono: 180, width: 0.68, cents: 8, late: 0.004, sub: 1.24, take: 1.05, soft: 0.8, top: 0.18 },
   dnbDeep: { xover: 110, mono: 200, width: 0.48, cents: 6, late: 0.004, sub: 1.48, take: 0.88, soft: 0.72, top: 0.05 },
   dnbRave: { xover: 120, mono: 180, width: 0.82, cents: 11, late: 0.005, sub: 1.25, take: 1.32, soft: 0.9, top: 0.45 },
   electro: { xover: 115, mono: 180, width: 0.72, cents: 10, late: 0.004, sub: 1.2, take: 0.95, soft: 0.68, top: 0.32 },
-  lofiHouse: { xover: 140, mono: 200, width: 0.3, cents: 5, late: 0.004, sub: 0.85, take: 0.82, soft: 0.8, top: 0 },
+  lofiHouse: { xover: 130, mono: 190, width: 0.52, cents: 6, late: 0.004, sub: 0.92, take: 0.82, soft: 0.8, top: 0.08 },
   nudisco: { xover: 130, mono: 200, width: 0.35, cents: 6, late: 0.004, sub: 0.45, take: 0.52, soft: 0.5, top: 0 },
   // The club genres (engine/src/lofi-club.ts). Breakbeat's rolling reese is as wide as drum
-  // and bass's; funky house and UK garage keep the house styles' narrow middle, garage with a
-  // little top for the warp; private school's log drum crosses over low (its slide is in
-  // its own fundamental) and barely spreads.
-  breakbeat: { xover: 120, mono: 180, width: 0.7, cents: 8, late: 0.005, sub: 1, take: 0.9, soft: 0.8, top: 0.35 },
-  funkyHouse: { xover: 120, mono: 200, width: 0.42, cents: 6, late: 0.004, sub: 1.15, take: 0.65, soft: 0.55, top: 0.16 },
-  ukGarage: { xover: 130, mono: 200, width: 0.6, cents: 7, late: 0.004, sub: 0.9, take: 0.7, soft: 0.75, top: 0.15 },
+  // and bass's; funky house and UK garage keep a dead-mono sub under wider stereo mids,
+  // private school's log drum crosses over low and barely spreads.
+  breakbeat: { xover: 115, mono: 180, width: 0.8, cents: 9, late: 0.005, sub: 1.1, take: 0.9, soft: 0.8, top: 0.4 },
+  funkyHouse: { xover: 115, mono: 190, width: 0.58, cents: 7, late: 0.004, sub: 1.22, take: 0.68, soft: 0.55, top: 0.22 },
+  ukGarage: { xover: 120, mono: 190, width: 0.72, cents: 8, late: 0.004, sub: 1.0, take: 0.72, soft: 0.75, top: 0.2 },
   privateSchool: { xover: 70, mono: 220, width: 0.2, cents: 3, late: 0.003, sub: 0.35, take: 0.85, soft: 0.85, top: 0 },
   // Jungle's dub sub (engine/src/lofi-jungle.ts): the sine carries it, the round bass over it
   // only a little body for small speakers, narrow, with no top.

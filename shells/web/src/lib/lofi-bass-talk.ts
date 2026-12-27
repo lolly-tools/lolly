@@ -52,7 +52,7 @@ const V = {
 } as const satisfies Record<string, Vowel>;
 
 /** How a mouth moves through a note: the crossfade from the first vowel (0) to the second (1) over time. */
-type Shape = 'swing' | 'wow' | 'yoi' | 'gate' | 'open';
+type Shape = 'swing' | 'wow' | 'yoi' | 'gate' | 'open' | 'bubble';
 
 /** The points a mouth's curve is drawn with, per second of note (a curve is a ramp between points). */
 const CURVE_RATE = 240;
@@ -76,6 +76,7 @@ function curveOf(shape: Shape, len: number, rate: number, phase: number): Float3
     else if (shape === 'wow') v = Math.min(1, frac * 12) * (1 - frac) ** 1.5;
     else if (shape === 'yoi') v = frac ** 1.4 * Math.min(1, (1 - frac) * 14);
     else if (shape === 'gate') v = frac < 0.5 ? Math.min(1, frac * 30, (0.5 - frac) * 30) : 0;
+    else if (shape === 'bubble') v = Math.sin(Math.PI * Math.min(1, frac * 1.4)) ** 2 * Math.exp(-frac * 1.8);
     else v = 0.5 - 0.5 * Math.cos(2 * Math.PI * x);
     c[i] = v;
   }
@@ -215,9 +216,10 @@ export function growl(k: VoiceKit, out: AudioNode, t: number, midi: number, vel:
   scoop.type = 'peaking';
   scoop.frequency.value = 280;
   scoop.Q.value = 1.3;
-  scoop.gain.value = -4;
+  scoop.gain.value = -5.5;
   scoop.connect(amp).connect(out);
-  const input = mouth(k, scoop, t, len, { from: pair[0], to: pair[1], curve, q: 6.5, body: 1.05, bodyHz: 460, band: true, air: 1.4, rub: 2.15, bright: tone.bright });
+  const brightSpread = tone.take === 0 ? 0.94 : tone.take === 1 ? 1.06 : 1;
+  const input = mouth(k, scoop, t, len, { from: pair[0], to: pair[1], curve, q: 6.5, body: 1.05, bodyHz: 460, band: true, air: 1.45, rub: 2.15, bright: tone.bright * brightSpread });
   const [push, ws] = drivenBy(ctx, 1.35 * tone.drive, true, 'asym');
   ws.connect(input);
   rough(k, push, f, t, end, tone.take === undefined ? [-14, 0, 12] : tone.take === 0 ? [-14, -4] : [5, 13], 1.5 + 0.008 * (midi % 5), 3.0, 0.48, 1.07);
@@ -228,10 +230,10 @@ export function growl(k: VoiceKit, out: AudioNode, t: number, midi: number, vel:
   sq.connect(sg).connect(push);
   if (tone.sub !== false) sub(k, out, t, f, vel * 0.9, dur);
 }
-const GROWL_LEVEL = 0.068;
+const GROWL_LEVEL = 0.072;
 
-/** The shapes a wobble's filter takes; a wobble is mostly the round swing a dubstep record is known for. */
-const WOBBLE_SHAPES: readonly Shape[] = ['swing', 'swing', 'swing', 'wow', 'yoi', 'gate'];
+/** The shapes a wobble's filter takes; a wobble mixes round swings, talking syllables, and crisp bubble chirps. */
+const WOBBLE_SHAPES: readonly Shape[] = ['swing', 'swing', 'bubble', 'wow', 'yoi', 'gate'];
 const WOBBLE_VOWELS: ReadonlyArray<readonly [Vowel, Vowel]> = [[V.oo, V.ah], [V.oo, V.aw], [V.oh, V.ae], [V.oo, V.eh]];
 
 /**
@@ -259,7 +261,7 @@ export function wobble(k: VoiceKit, out: AudioNode, t: number, midi: number, vel
   const lpB = ctx.createBiquadFilter();
   const sweepCurve = new Float32Array(curve.length);
   // Offset the two stereo takes' cutoff ceilings and resonance so the wobble stays wide.
-  const span = (tone.take === 1 ? 3750 : tone.take === 0 ? 3050 : 3400) * tone.bright;
+  const span = (tone.take === 1 ? 3950 : tone.take === 0 ? 2850 : 3400) * tone.bright;
   const floor = tone.take === 1 ? 210 : 165;
   for (let i = 0; i < curve.length; i++) sweepCurve[i] = floor + curve[i]! * span;
   const qVal = tone.take === 1 ? 3.5 : 3.0;
@@ -305,7 +307,8 @@ export function fog(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: n
   amp.gain.setValueAtTime(FOG_LEVEL * vel, t + len);
   amp.gain.exponentialRampToValueAtTime(EPS, t + len + 0.015);   // and stops dead
   amp.connect(out);
-  const input = mouth(k, amp, t, len, { from: V.oh, to: V.aw, curve, q: 3.4, body: 1.25, bodyHz: 1350, air: 1.75, rub: 2.1 * (0.7 + 0.3 * tone.drive), bright: tone.bright });
+  const fogSpread = tone.take === 0 ? 0.94 : tone.take === 1 ? 1.06 : 1;
+  const input = mouth(k, amp, t, len, { from: V.oh, to: V.aw, curve, q: 3.4, body: 1.25, bodyHz: 1350, air: 1.75, rub: 2.1 * (0.7 + 0.3 * tone.drive), bright: tone.bright * fogSpread });
   const one = tone.take === undefined;
   rough(k, input, f, t, end, one ? [-13, 0, 12] : tone.take === 0 ? [-13, 3] : [-3, 12], 0.5, 0.35, 1, 1);
   for (const c of one ? [-7, 8] : tone.take === 0 ? [-7] : [8]) {
@@ -370,7 +373,8 @@ export function jump(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
   hp.frequency.value = 260;
   hp.Q.value = 1.0;
   hp.connect(amp).connect(out);
-  const input = mouth(k, hp, t, ring, { from: pair[1], to: pair[0], curve, q: 6.2, body: 0.4, bodyHz: 940, band: true, air: 1.45, rub: 2.35, bright: tone.bright });
+  const jumpSpread = tone.take === 0 ? 0.94 : tone.take === 1 ? 1.06 : 1;
+  const input = mouth(k, hp, t, ring, { from: pair[1], to: pair[0], curve, q: 6.2, body: 0.4, bodyHz: 940, band: true, air: 1.45, rub: 2.35, bright: tone.bright * jumpSpread });
   const [push, ws] = drivenBy(ctx, 1.65 * tone.drive, true, 'fold');
   ws.connect(input);
   // Crisp metallic FM jump-up snap with downward pitch bend.
