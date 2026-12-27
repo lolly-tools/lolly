@@ -160,8 +160,8 @@ export class StudioScenery {
     const x =
       view.target[0] +
       ((sweep * 2.6 + orbit * 5.2) + drift * 0.48) * (isUnderwater(kind) ? 0.48 : kind === 'aerial' ? 6 : 1) +
-      (kind === 'road' ? -0.85 : kind === 'jungle' ? -2.36 : kind === 'linuxcaffe' ? -2.6 : kind === 'wynnum' ? -0.8 : 0);
-    const z = (kind === 'wynnum' ? 5.6 : 10) + vantageBack - distance * glide - view.target[2];
+      (kind === 'road' ? -0.85 : kind === 'jungle' ? -2.36 : kind === 'linuxcaffe' ? -2.2 : kind === 'wynnum' ? 0.5 : kind === 'moreton-bay' ? 1.5 : 0);
+    const z = (kind === 'wynnum' ? 5.6 : kind === 'linuxcaffe' ? 4.4 : kind === 'moreton-bay' ? 9.8 : 10) + vantageBack - distance * glide - view.target[2];
     const eye = Math.max(
       0.58,
       this.height(x, -z) + 0.75,

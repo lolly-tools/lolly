@@ -113,6 +113,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   const cover = groundCover();
   const natural = settings.shading !== 'illustrated';
   const trees = foliage(road || !!alpine, cover.add, natural, sunDir);
+  const pines = cal || kind === 'wynnum' ? foliage(true, cover.add, natural, sunDir) : undefined;
   const land = new Batch(),
     plants = new Batch(),
     lights = new Batch(),
@@ -371,8 +372,8 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   if (rural) inland(kind, plants, trees, height, random);
   if (town) oldTown(settings, plants, lights, trees, random);
   if (cafe) linuxcaffe(scene, settings, plants, lights, trees, height, random);
-  if (cal) calgary(scene, settings, plants, buildings, lights, trees, height, random);
-  if (bay) bayside(settings, plants, lights, trees, height, random);
+  if (cal) calgary(scene, settings, plants, buildings, lights, trees, pines!, height, random);
+  if (bay) bayside(scene, settings, plants, lights, trees, pines, height, random);
   if (!town && !cafe && !cal && !bay && !rural && !shore && !alpine && !city && !coastal && !ocean) {
     // Fine blades on the near banks, coarser scrub where they recede.
     for (let i = 0; i < 3000; i++) {
@@ -497,6 +498,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   if (kind === 'main-beach') surfaces.push(mainBeachDeck(natural));
   if (natural && !plants.indices.length) mat.dispose();
   surfaces.push(trees.mesh());
+  if (pines) surfaces.push(pines.mesh());
   if (plants.indices.length) surfaces.push(plants.mesh(mat));
   if (city || cal) surfaces.push(buildings.mesh(facade(settings.light)));
   if (city || town || cafe || cal || bay) {

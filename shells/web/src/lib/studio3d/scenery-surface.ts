@@ -123,15 +123,36 @@ export function terrainMaterial(kind: Landscape, shade: Uint8Array, table: Float
       `
               : kind === 'calgary'
                 ? `
-      float rockMask=smoothstep(6.5,14.,ground.y);
-      float snowMask=smoothstep(15.5,22.,ground.y+roughness*3.5);
-      vec3 prairie=base*(.78+.42*roughness);
-      vec3 peak=mix(vec3(.28,.31,.35),vec3(.88,.91,.95),snowMask)*(.72+.36*grain);
+      float strata=sin(ground.y*3.2+clump*4.5+rock*2.2)*.14+sin(ground.y*9.4+grain*2.8)*.06;
+      float cutSlope=smoothstep(.16,.44,slope+rock*.14);
+      float rockMask=smoothstep(10.,20.,ground.y);
+      float snowMask=smoothstep(24.,34.,ground.y+roughness*4.2);
+      vec3 fescue=mix(vec3(.44,.40,.22),vec3(.29,.34,.18),clump*.7+rock*.3);
+      vec3 sandstone=mix(vec3(.34,.29,.22),vec3(.56,.49,.38),clamp(.5+strata+roughness*.4,0.,1.));
+      vec3 prairie=mix(base*(.72+.44*roughness),fescue*(.76+.46*roughness),.42);
+      prairie=mix(prairie,sandstone*(.72+.36*grain),cutSlope*.76);
+      vec3 peak=mix(vec3(.26,.29,.33),vec3(.88,.91,.95),snowMask)*(.74+.36*grain);
       base=mix(prairie,peak,rockMask);
       `
-                : kind === 'linuxcaffe'
+                : kind === 'wynnum' || kind === 'moreton-bay'
                   ? `
-      base*=.86+.24*roughness;
+      float tideWet=1.-smoothstep(.02,.24,ground.y+.04*(grain-.5));
+      float beachBand=(1.-smoothstep(.32,1.05,ground.y))*smoothstep(-3.4,-4.2,ground.z)*${kind === 'wynnum' ? 'smoothstep(1.2,4.4,ground.x)' : '0.'};
+      float rockBand=smoothstep(.20,.46,slope+rock*.16)*smoothstep(.35,1.2,ground.y);
+      vec3 sandTone=vec3(.86,.78,.61)*(.84+.24*roughness+.10*(grit-.5));
+      vec3 basalt=mix(vec3(.13,.13,.12),vec3(.34,.32,.28),roughness);
+      base*=.72+.52*roughness;
+      base=mix(base,sandTone,beachBand*.78);
+      base=mix(base,basalt,rockBand*.65);
+      base=mix(base,base*.56+vec3(.14,.20,.24),tideWet*.68*step(-45.,ground.z));
+      `
+                  : kind === 'linuxcaffe'
+                    ? `
+      float parkGrass=step(-3.6,ground.z);
+      float curbEdge=1.-smoothstep(0.,.14,abs(ground.z+4.0));
+      base*=.78+.34*roughness;
+      base=mix(base,base*(.86+.14*(grain-.5)+.06*(grit-.5)),parkGrass);
+      base*=1.-.18*curbEdge;
       `
                   : `
       base*=.66+roughness*.68;
