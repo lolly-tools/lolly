@@ -47,6 +47,7 @@ test('Create comes first and the outdoor sidebar only shows controls that affect
     'sceneryVantage',
     'journey',
     'duration',
+    'screenEffect',
   ]);
   const duo = visible({ ...guided, shading: 'duotone' });
   assert.deepEqual(

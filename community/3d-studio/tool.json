@@ -4738,6 +4738,245 @@
       "help": "Samples per frame of a video or GIF. Motion hides the noise a still would show; 16 keeps an eight-second clip to well under a minute on a laptop."
     },
     {
+      "id": "screenEffect",
+      "label": "Screen effect",
+      "type": "select",
+      "default": "off",
+      "section": "Studio",
+      "options": [
+        {
+          "value": "off",
+          "label": "Off"
+        },
+        {
+          "value": "pixelated",
+          "label": "Pixelated"
+        },
+        {
+          "value": "crt",
+          "label": "CRT screen"
+        }
+      ],
+      "help": "Add a retro pixel or animated CRT phosphor finish over the rendered frame. Works with landscapes, shapes, SVG artwork, type and 3D models."
+    },
+    {
+      "id": "screenDetail",
+      "label": "Detail / resolution",
+      "type": "number",
+      "display": "slider",
+      "default": 25,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": [
+          "pixelated",
+          "crt"
+        ]
+      },
+      "help": "Lower for chunky retro pixels, raise for finer detail. At 100 the frame keeps full native resolution. Scales evenly across preview and export sizes."
+    },
+    {
+      "id": "screenColors",
+      "label": "Colour steps",
+      "type": "number",
+      "display": "slider",
+      "default": 0,
+      "min": 0,
+      "max": 64,
+      "step": 2,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": [
+          "pixelated",
+          "crt"
+        ]
+      },
+      "help": "Levels per colour channel. Zero keeps full colour; lower numbers posterize into fewer retro tones."
+    },
+    {
+      "id": "screenDither",
+      "label": "Dithering",
+      "type": "number",
+      "display": "slider",
+      "default": 25,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": [
+          "pixelated",
+          "crt"
+        ]
+      },
+      "help": "Ordered Bayer 4x4 pattern across colour steps and the Pocket LCD palette."
+    },
+    {
+      "id": "screenPalette",
+      "label": "Palette",
+      "type": "select",
+      "default": "full",
+      "section": "Studio",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full colour"
+        },
+        {
+          "value": "phosphor",
+          "label": "Phosphor green"
+        },
+        {
+          "value": "amber",
+          "label": "Amber terminal"
+        },
+        {
+          "value": "gameboy",
+          "label": "Pocket LCD"
+        },
+        {
+          "value": "mono",
+          "label": "Monochrome"
+        }
+      ],
+      "showIf": {
+        "screenEffect": [
+          "pixelated",
+          "crt"
+        ]
+      }
+    },
+    {
+      "id": "crtScanlines",
+      "label": "Scanlines",
+      "type": "number",
+      "display": "slider",
+      "default": 55,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": "crt"
+      }
+    },
+    {
+      "id": "crtCurvature",
+      "label": "Tube curve",
+      "type": "number",
+      "display": "slider",
+      "default": 22,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": "crt"
+      }
+    },
+    {
+      "id": "crtAberration",
+      "label": "RGB fringe",
+      "type": "number",
+      "display": "slider",
+      "default": 28,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": "crt"
+      }
+    },
+    {
+      "id": "crtGrille",
+      "label": "Shadow mask",
+      "type": "number",
+      "display": "slider",
+      "default": 25,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": "crt"
+      }
+    },
+    {
+      "id": "crtBloom",
+      "label": "Phosphor glow",
+      "type": "number",
+      "display": "slider",
+      "default": 25,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": "crt"
+      }
+    },
+    {
+      "id": "crtFlicker",
+      "label": "Flicker",
+      "type": "number",
+      "display": "slider",
+      "default": 15,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": "crt"
+      },
+      "help": "Animated phosphor shimmer over the loop. Set Flicker, Refresh bar and Sync wobble to 0 for a static CRT frame."
+    },
+    {
+      "id": "crtHumBar",
+      "label": "Refresh bar",
+      "type": "number",
+      "display": "slider",
+      "default": 25,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": "crt"
+      }
+    },
+    {
+      "id": "crtJitter",
+      "label": "Sync wobble",
+      "type": "number",
+      "display": "slider",
+      "default": 10,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": "crt"
+      }
+    },
+    {
+      "id": "crtSpeed",
+      "label": "CRT speed",
+      "type": "number",
+      "display": "slider",
+      "default": 1,
+      "min": 0.5,
+      "max": 3,
+      "step": 0.5,
+      "section": "Studio",
+      "showIf": {
+        "screenEffect": "crt"
+      },
+      "help": "Speed multiplier for animated CRT flicker, refresh bar and sync wobble. Whole numbers repeat without a jump."
+    },
+    {
       "id": "studioRef",
       "label": "Studio in use",
       "type": "text",

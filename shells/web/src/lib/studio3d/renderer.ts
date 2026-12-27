@@ -830,7 +830,11 @@ export class StudioRenderer implements StudioSceneHost<HTMLCanvasElement, THREE.
           width,
           height
         );
-      }, glow);
+      }, glow, undefined, {
+        effect: recipe.effect,
+        time,
+        cutout: recipe.stage.output !== 'scene',
+      });
     } finally {
       if (handles) {
         this.scene.remove(handles.group);

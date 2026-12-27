@@ -249,7 +249,8 @@ export class StudioScenery {
           : s.style === 'cinematic'
             ? 0.045
             : 0,
-      s
+      s,
+      { effect: recipe.effect, time, cutout: false }
     );
   }
 

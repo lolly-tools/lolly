@@ -132,6 +132,20 @@ Required host APIs: none. Device capabilities: none.
 | collectionSize | vector |  |
 | samples | number |  |
 | videoSamples | number |  |
+| screenEffect | select |  |
+| screenDetail | number |  |
+| screenColors | number |  |
+| screenDither | number |  |
+| screenPalette | select |  |
+| crtScanlines | number |  |
+| crtCurvature | number |  |
+| crtAberration | number |  |
+| crtGrille | number |  |
+| crtBloom | number |  |
+| crtFlicker | number |  |
+| crtHumBar | number |  |
+| crtJitter | number |  |
+| crtSpeed | number |  |
 | studioRef | text |  |
 | studioOverrides | longtext |  |
 
