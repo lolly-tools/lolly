@@ -3,11 +3,8 @@
  * Ask Lolly (#/ask) - the in-app help surface (plans/103 M0).
  *
  * A routed utility view like the Colour Lab or Script Audio: no tab, the shared
- * back pill, and its OWN composer rather than the shell search bar. You type a
- * question; the answer is a VERBATIM documentation section (extracted full text,
- * not the search snippet) with a citation and an open-in-docs link, followed by
- * any in-app places the same query matches (tools, settings, projects…) as
- * navigate-only buttons. Nothing is generated - the words are the docs' own.
+ * back pill, and its OWN composer rather than the shell search bar. Questions quote the
+ * matching guide. Asset and tool requests lead with links into the app.
  *
  * The transcript is session memory (lib/ask/session.ts): it survives a spotlight
  * → #/ask re-ask and a Back into the view, and dies on reload. A #/ask?q= seed
@@ -41,7 +38,7 @@ export async function mountAsk(viewEl: HTMLElement, host: AskHost, params: strin
       <header class="plat-header">
         <h1 class="plat-title">${t('Ask Lolly')}</h1>
         <div class="plat-header-text">
-          <p class="plat-sub">${t('Answers come from the docs, nothing you write leaves this device')}</p>
+          <p class="plat-sub">${t('Find assets, tools and guides. Your question stays on this device.')}</p>
         </div>
       </header>
     </div>`;

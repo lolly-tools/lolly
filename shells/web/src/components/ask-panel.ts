@@ -5,9 +5,8 @@
  * routed view (views/ask.ts) and the dockable reader window
  * (components/docs-window.ts), so an answer reads the same in each.
  *
- * You type a question; the answer is a VERBATIM documentation section with a
- * citation and an open-in-docs link, followed by any in-app places the same
- * query matches. Nothing is generated: the words are the docs' own. The
+ * Questions lead with the cited guide. Lookups lead with matching assets or
+ * places, and requests to make something lead with tools. The
  * transcript is session memory (lib/ask/session.ts), shared by every mount.
  *
  * With a piece open, a plain instruction ("make the heading green") changes that piece
@@ -85,19 +84,28 @@ function answerCardHtml(answer: AskAnswer): string {
     parts.push(`<div class="ask-related"><p class="ask-group-label">${t('More in the docs')}</p><ul>${rows}</ul></div>`);
   }
 
+  const leading: string[] = [];
   for (const group of answer.toolHits) {
     const label = t(GROUP_LABELS[group.group as SearchGroupId]);
     const rows = group.hits.filter((hit) => safeHref(hit.href)).map((hit) => {
+      const visual = hit.preview
+        ? `<img class="ask-asset-thumb${hit.preview.onDark ? ' on-dark' : ''}" loading="lazy" decoding="async" src="${esc(hit.preview.src)}" alt="">`
+        : hit.icon;
       const sub = hit.subtitle ? `<span class="ask-hit-sub">${esc(hit.subtitle)}</span>` : '';
       // nosemgrep: lolly-href-escape-is-not-scheme-validation - safeHref()-gated by the .filter() above; an unsafe hit href is dropped, never painted
       return `<a href="${esc(hit.href)}" class="ask-hit" data-sfx="navigate">
-          <span class="ask-hit-icon" aria-hidden="true">${hit.icon}</span>
+          <span class="ask-hit-icon" aria-hidden="true">${visual}</span>
           <span class="ask-hit-text"><span class="ask-hit-title">${esc(hit.title)}</span>${sub}</span>
         </a>`;
     }).join('');
     if (!rows) continue;
-    parts.push(`<div class="ask-hits"><p class="ask-group-label">${esc(label)}</p><div class="ask-hit-list">${rows}</div></div>`);
+    const section = `<div class="ask-hits"><p class="ask-group-label">${esc(label)}</p><div class="ask-hit-list">${rows}</div></div>`;
+    if (answer.intent === 'find' && group.group === 'catalog') leading.unshift(section);
+    else if ((answer.intent === 'find' && group.group !== 'docs')
+      || (answer.intent === 'make' && (group.group === 'tools' || group.group === 'utilities'))) leading.push(section);
+    else parts.push(section);
   }
+  parts.unshift(...leading);
 
   if (!parts.length) {
     parts.push(`<p class="ask-empty">${t('I could not find anything for that. Try rephrasing, or browse the documentation.')}

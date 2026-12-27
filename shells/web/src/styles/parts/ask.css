@@ -201,7 +201,16 @@
 .ask-hit:hover { background: hsl(var(--accent)); }
 .ask-hit-icon { display: inline-flex; flex: none; color: hsl(var(--muted-foreground)); }
 .ask-hit-icon svg { width: calc(18px * var(--a11y-fs)); height: calc(18px * var(--a11y-fs)); }
-.ask-hit-text { display: flex; flex-direction: column; min-width: 0; }
+.ask-asset-thumb {
+  width: 5rem;
+  height: 3rem;
+  object-fit: contain;
+  padding: 0.3rem;
+  border-radius: var(--radius);
+  background: #fff;
+}
+.ask-asset-thumb.on-dark { background: #20242b; }
+.ask-hit-text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .ask-hit-title { font-size: var(--fs-lg); font-weight: 500; }
 .ask-hit-sub { font-size: var(--fs-sm); color: hsl(var(--muted-foreground)); }
 

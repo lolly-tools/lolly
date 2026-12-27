@@ -2,11 +2,8 @@
 /**
  * Intent classification for the Ask help surface (plans/103 M0).
  *
- * Three intents decide only the ORDER an answer is assembled in, never which
- * retrieval runs - both the docs retrieve and the provider federation always
- * run (answer.ts), so a misclassified query degrades to a reordering, never to
- * a wrong or missing answer. That is the whole safety argument for a keyword
- * classifier instead of a model here.
+ * Both the docs and the in-app providers run for every question. Only the
+ * latter need a lookup phrase, since their matcher requires every word.
  *
  *  - 'find' - "where is…", "open…", "go to…": lead with in-app navigation hits.
  *  - 'make' - "make…", "create…", "convert…": lead with tool hits.
@@ -23,7 +20,7 @@ export type AskIntent = 'docs' | 'find' | 'make';
 
 /** Leading verbs that ask to be TAKEN somewhere already in the app. */
 const FIND_LEADS = new Set([
-  'find', 'open', 'show', 'where', 'goto', 'go', 'take', 'jump', 'navigate', 'switch',
+  'find', 'open', 'show', 'get', 'give', 'fetch', 'return', 'where', 'goto', 'go', 'take', 'jump', 'navigate', 'switch',
 ]);
 
 /** Leading verbs that ask to MAKE or transform an asset (→ a tool). */
@@ -32,16 +29,36 @@ const MAKE_LEADS = new Set([
   'remove', 'strip', 'export', 'render', 'add',
 ]);
 
-/**
- * Classify a raw query. Only the FIRST meaningful token decides - "where is the
- * export button" is a find, "how do I export" is a docs question even though
- * both contain "export". An empty query is 'docs' (the neutral default).
- */
+export function queryWords(tokens: readonly string[]): string[] {
+  return tokens.map(token => token.replace(/^[¿¡"'“‘(]+|[?？!！。、.,:;”’"')]+$/gu, '')).filter(Boolean);
+}
+
+/** Keep the target intact, including words inside names like "On the Road". */
+export function askLookup(tokens: readonly string[]): { intent: AskIntent; terms: string[] } {
+  const words = queryWords(tokens);
+  const terms = [...words];
+  if (terms[0] === 'please') terms.shift();
+  if (/^(can|could|would|will)$/.test(terms[0] ?? '') && terms[1] === 'you') terms.splice(0, 2);
+  if (terms[0] === 'please') terms.shift();
+  const head = terms[0] ?? '';
+  const intent = FIND_LEADS.has(head) ? 'find' : MAKE_LEADS.has(head) ? 'make' : 'docs';
+  if (intent === 'docs') return { intent, terms: words };
+  if (intent === 'find' || /^(make|create|generate|build|design|render|add)$/.test(head)) {
+    terms.shift();
+    if (head === 'where') {
+      if (terms[0] === 'is' || terms[0] === 'are') terms.shift();
+      if ((terms[0] === 'can' || terms[0] === 'do') && terms[1] === 'i' && terms[2] === 'find') terms.splice(0, 3);
+    }
+    if (terms[0] === 'me') terms.shift();
+    if (terms[0] === 'to') terms.shift();
+  }
+  if (terms[0] === 'a' || terms[0] === 'an' || terms[0] === 'the' || terms[0] === 'my') terms.shift();
+  if (terms.at(-1) === 'please') terms.pop();
+  // A URL is input to a tool, never part of the tool's name.
+  if (intent === 'make' && terms.at(-2) === 'for' && /^https?:\/\//.test(terms.at(-1) ?? '')) terms.splice(-2);
+  return { intent, terms: terms.length ? terms : words };
+}
+
 export function classifyIntent(raw: string): AskIntent {
-  const tokens = tokenize(raw);
-  const head = tokens[0];
-  if (!head) return 'docs';
-  if (FIND_LEADS.has(head)) return 'find';
-  if (MAKE_LEADS.has(head)) return 'make';
-  return 'docs';
+  return askLookup(tokenize(raw)).intent;
 }

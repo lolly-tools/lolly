@@ -32,6 +32,8 @@ export interface SearchHit {
   href: string;
   /** lib/search scoreHaystack value - orders rows within the group. */
   score: number;
+  /** Local thumbnail on a direct asset result in Ask. */
+  preview?: { src: string; onDark: boolean };
   /** Ancestor folder keys (for folder-scoped Spotlight filtering inside `#/p/<id>`). */
   folderIds?: readonly string[];
   /** Folder path badge rendered prominently in cross-folder results (even on mobile). */
@@ -44,6 +46,8 @@ export interface SearchProvider {
    *  to `limit`, best score first. Must never throw for an empty result - and
    *  a provider that CAN'T serve (data missing, fetch failed) returns []. */
   search(tokens: readonly string[], limit: number, rawQuery?: string): Promise<SearchHit[]>;
+  /** Ask can show a specific asset while Spotlight opens a scoped list. */
+  searchForAsk?(tokens: readonly string[], limit: number): Promise<SearchHit[]>;
 }
 
 /** Fixed presentation order (plans/99 section 2a - no interleaved global ranking). The
