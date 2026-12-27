@@ -58,6 +58,6 @@ export interface AssetRow {
  *  Merged by the resolver: the brand catalog's entries plus every shared asset root's,
  *  so a pack mounted once outside the brands is listed on every profile (plan 252). */
 export async function loadAssets(): Promise<AssetRow[]> {
-  const idx = readAssetIndex() as { assets?: AssetRow[] };
-  return idx.assets ?? [];
+  const idx = readAssetIndex() as { assets?: Array<AssetRow & { deprecated?: boolean }> };
+  return (idx.assets ?? []).filter(a => !a.deprecated);
 }

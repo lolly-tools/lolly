@@ -488,7 +488,10 @@
         "demo",
         "example",
         "placeholder",
-        "sample"
+        "sample",
+        "lorikeet",
+        "bird",
+        "lollipop"
       ],
       "formats": [
         {
@@ -3679,10 +3682,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/frangipani-blossom.jpg",
-          "checksum": "sha256-OOPPzo+KjTtyNq3VOfb4qlQgubOkxnHReXxIMbJkRAc=",
+          "checksum": "sha256-0OjhPsrrYIFA0cX3pZFHNLk/NT/3Sp3dQmhGaDMrtHE=",
           "width": 2400,
           "height": 1600,
-          "size": 113439,
+          "size": 114720,
           "depth": 8
         }
       ],
@@ -3745,10 +3748,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/coastal-timber-pier.jpg",
-          "checksum": "sha256-SNCbk7YeYA5M8ypclLBtRz7FxXBtLK/vAc8+G8t32YY=",
+          "checksum": "sha256-xHhS7fjNJXK7D5LAIKI6TsiNSLU3Vb8xhWO5XSZoPEQ=",
           "width": 2400,
           "height": 1600,
-          "size": 205540,
+          "size": 206824,
           "depth": 8
         }
       ],
@@ -3811,10 +3814,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/ferry-gangway-perspective.jpg",
-          "checksum": "sha256-6wunnqVINZrDLcWQGJon7i8L4DswRVeGSaqUQfGPxNo=",
+          "checksum": "sha256-BVsvsfa7P9wAUU8PtGu5pXMoyhfVjEcFwrxl3M1kqPM=",
           "width": 1578,
           "height": 1184,
-          "size": 208456,
+          "size": 209638,
           "depth": 8
         }
       ],
@@ -3885,10 +3888,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/curved-wall-red-rail.jpg",
-          "checksum": "sha256-Wzk4eF2mxu7Dj3CQP9IWMKrtuyqkZPr3d5QJCdep34M=",
+          "checksum": "sha256-9b4eu95u+zWpxbitWl2EGE+NpQMultVhJ+87g2CF3Qs=",
           "width": 2400,
           "height": 1600,
-          "size": 122790,
+          "size": 124087,
           "depth": 8
         }
       ],
@@ -3950,10 +3953,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/children-holding-hands.jpg",
-          "checksum": "sha256-cLPjJbLmAvsQxl0IruDHIr7UmaxUqw47z76ri5aGAjM=",
+          "checksum": "sha256-Tgvl4gQW26LKpE2Iawjhe+TIUGvpGOiTmPpI7giX210=",
           "width": 2400,
           "height": 1600,
-          "size": 198886,
+          "size": 200179,
           "depth": 8
         }
       ],
@@ -4016,10 +4019,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/piano-hammers-front.jpg",
-          "checksum": "sha256-8MqfOo6hO+9dzffv7cu5/anPsxC0QT+gzPGDxa//wuM=",
+          "checksum": "sha256-KCsskjNFWaDD9FSjdaebLdbvUINQ3kG3vtMQCv48VHA=",
           "width": 1776,
           "height": 1184,
-          "size": 247069,
+          "size": 248245,
           "depth": 8
         }
       ],
@@ -4082,10 +4085,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/wooden-eyeglasses-cluster.jpg",
-          "checksum": "sha256-gqfWH8bLLTgMnms5fSwRqwk5gZchDjG52bVn45hc2II=",
+          "checksum": "sha256-Qeiz4sH3F/jxoWsTqPoQj/lQSoSy94oE4VdpbkFhlXI=",
           "width": 1184,
           "height": 1184,
-          "size": 74417,
+          "size": 75599,
           "depth": 8
         }
       ],
@@ -4156,10 +4159,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/round-cobble-floor-light.jpg",
-          "checksum": "sha256-TgThO9uQqs0OUcjPGbLsliwlk3rVWDmhaUbLBcaGYuA=",
+          "checksum": "sha256-NlFUTiaBQkXDy5gGM8BQDDDB2VYTq09iKobUWpnq+yo=",
           "width": 2400,
           "height": 1600,
-          "size": 296162,
+          "size": 297461,
           "depth": 8
         }
       ],
@@ -4222,10 +4225,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/piano-keys-shallow-focus.jpg",
-          "checksum": "sha256-2KRGHG1ftD1BKeZsCwzoAYUFHFxaC8H3kmkmrmrjnNY=",
+          "checksum": "sha256-bGcPnUrYl2ctUykob9hx/f1WmhkhySPZLT06RfxC20w=",
           "width": 1776,
           "height": 1184,
-          "size": 103358,
+          "size": 104543,
           "depth": 8
         }
       ],
@@ -4287,10 +4290,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/salted-pretzel-basket.jpg",
-          "checksum": "sha256-BlQOMuF/DBb7TlVxQSrHVROoCnoqxdMrDQm/feQfW6E=",
+          "checksum": "sha256-c0xX+A05z7BqxYBR50/Vqee4gy9b89FecxfZYjTQndA=",
           "width": 1776,
           "height": 1184,
-          "size": 146073,
+          "size": 147369,
           "depth": 8
         }
       ],
@@ -4352,10 +4355,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/sunglasses-display-case.jpg",
-          "checksum": "sha256-Aod+QeoI6Vx3rEyyLlLG7iKGUJYL4sYqaAZBaRuMGwo=",
+          "checksum": "sha256-dui+EP2qBOyw04/igyfBEe/4BCQ6RQIHqITlBhNHwAk=",
           "width": 1184,
           "height": 1184,
-          "size": 117922,
+          "size": 119098,
           "depth": 8
         }
       ],
@@ -4425,10 +4428,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/wooden-glasses-hand.jpg",
-          "checksum": "sha256-vOoYMYgI/tqoK79jXxvnF+XmB69GAzBhZMn0Vmv9aKQ=",
+          "checksum": "sha256-QzY7Tdz2Ggd+nwafA2gi7Lgwd5J/weWbaIpz08N0Qt4=",
           "width": 1183,
           "height": 1184,
-          "size": 57884,
+          "size": 59054,
           "depth": 8
         }
       ],
@@ -4498,10 +4501,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/palm-trees-white-house.jpg",
-          "checksum": "sha256-cEJt3Du8Y9HttQb6iDFVnoOt3csEOkcVe7M46Ub7Loc=",
+          "checksum": "sha256-J884vu6h6wka7ZWlyycXSFbFXfIZE6WHHHjSaAaEayU=",
           "width": 1183,
           "height": 1184,
-          "size": 252460,
+          "size": 253639,
           "depth": 8
         }
       ],
@@ -4572,10 +4575,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/oak-wine-barrels.jpg",
-          "checksum": "sha256-514QnFpB2nJezoX4cNeqfgHUWEPwGgdDEGdttWm2/sM=",
+          "checksum": "sha256-XSR9i5eSBiQgO308pLi/bXZRBFHfUqHXqw/ht4Xhxoo=",
           "width": 1183,
           "height": 1184,
-          "size": 62095,
+          "size": 63250,
           "depth": 8
         }
       ],
@@ -4646,10 +4649,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/red-wine-glass-table.jpg",
-          "checksum": "sha256-ubkXxmqSu0gY5O470qB/CIDLwvhlrhRYBWZY16cgvMw=",
+          "checksum": "sha256-K9eb9tNgKm4F2yid0t/kHxi+GxG/kp/aNvh59ON6Y2o=",
           "width": 1183,
           "height": 1183,
-          "size": 63597,
+          "size": 64770,
           "depth": 8
         }
       ],
@@ -4711,10 +4714,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/bay-bridge-steel-span.jpg",
-          "checksum": "sha256-NaV1gxfc2/fdh+NdFFrEDTyL2DpTuqGNpwqTFzPhUXs=",
+          "checksum": "sha256-L1n7Ltn/QQq2/4HYYRMl2RVozn2ox4QKJhrlbdqfLYA=",
           "width": 1183,
           "height": 1184,
-          "size": 190442,
+          "size": 191612,
           "depth": 8
         }
       ],
@@ -4785,10 +4788,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/vintage-green-streetcar.jpg",
-          "checksum": "sha256-X/kJhNIZPg8q3u3xby/RUkUgRasMX7COwkv0llM3QBM=",
+          "checksum": "sha256-zhXqomlvSllB7TQtwo01SqX2Kn3temP9hL39sAtswVg=",
           "width": 1183,
           "height": 1184,
-          "size": 217957,
+          "size": 219133,
           "depth": 8
         }
       ],
@@ -4858,10 +4861,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/eucalyptus-bark-blue-sky.jpg",
-          "checksum": "sha256-wCpYH/S+zFGCoRC4OkalMuMT2KckO3by7Z4Rx65zS+8=",
+          "checksum": "sha256-CQaaEh/+lkp7aL0WuDVFkA84wTUj9Q/2q9v/Y85Wg/8=",
           "width": 1184,
           "height": 1184,
-          "size": 123861,
+          "size": 125048,
           "depth": 8
         }
       ],
@@ -4924,10 +4927,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/plum-suede-boot.jpg",
-          "checksum": "sha256-FCGpo6e73ME7tiij5wWnPOJ5OP50pcuCgFv7WTIr3vI=",
+          "checksum": "sha256-YL1NKBDO0Z2wNjqKUwIkcjflQfPQCLbpBHKIMHsr2c4=",
           "width": 1183,
           "height": 1183,
-          "size": 63273,
+          "size": 64425,
           "depth": 8
         }
       ],
@@ -4990,10 +4993,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/misty-mountain-sunbeam.jpg",
-          "checksum": "sha256-qDD6zXJXeUgpo5GudJk+7gFbvkbjqBt3d9Guld8+ncw=",
+          "checksum": "sha256-n+xnsMOBk4mMOT9D8HOSnTptooQPOYa8u8sGSyJznhg=",
           "width": 1145,
           "height": 1145,
-          "size": 41240,
+          "size": 42413,
           "depth": 8
         }
       ],
@@ -5064,10 +5067,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/snowy-alpine-peaks.jpg",
-          "checksum": "sha256-g0zhcvbTW0+KurnFTxaqDN3mE78VrNRuvTBCaz+SENs=",
+          "checksum": "sha256-YSRHPJCYWlk0VBx66gfgAdTuJIr8eMUd3PcyiDV4OCM=",
           "width": 2400,
           "height": 1600,
-          "size": 601800,
+          "size": 603081,
           "depth": 8
         }
       ],
@@ -5130,10 +5133,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/forest-river-aerial.jpg",
-          "checksum": "sha256-sY9FU+kxGxELwqQ0nfc2OkTM4IyQr/msg698+9gtWMo=",
+          "checksum": "sha256-UcplimHH+wwFAp6HF8X0qj7rlQkS1CBqGTUyWnQEYzE=",
           "width": 1776,
           "height": 1184,
-          "size": 614546,
+          "size": 615830,
           "depth": 8
         }
       ],
@@ -5204,10 +5207,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/dandelion-puffballs-meadow.jpg",
-          "checksum": "sha256-oYvUNb+PQXIZhnh/1VFgria1a4LFXWe9r1jKT8y0xaY=",
+          "checksum": "sha256-7nER0CQGhvz1QHmHrECi0lIt1xejULWZp1K1Tf97Rk4=",
           "width": 2400,
           "height": 1600,
-          "size": 176621,
+          "size": 177932,
           "depth": 8
         }
       ],
@@ -5270,10 +5273,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/mossy-forest-trunks.jpg",
-          "checksum": "sha256-ysLUOGsSJx1uSKCSKFt9rY4goUNMaRzRBhYmKMN05/c=",
+          "checksum": "sha256-TIfUSooFTW/vhVnR+BFoA722WDsBUIDKUGSZ0qwSsO8=",
           "width": 2400,
           "height": 1600,
-          "size": 490947,
+          "size": 492231,
           "depth": 8
         }
       ],
@@ -5336,10 +5339,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/textured-cedar-bark.jpg",
-          "checksum": "sha256-AQosatj9s+OqRgHlQ96tUDj8mfYAjolJSdlKGc/nhJE=",
+          "checksum": "sha256-QVaHWdBbbqS64SpZmBo7i6/C4L433mLo/tuk+ZgEMlk=",
           "width": 1183,
           "height": 1184,
-          "size": 315215,
+          "size": 316379,
           "depth": 8
         }
       ],
@@ -5410,10 +5413,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/weathered-bark-canopy.jpg",
-          "checksum": "sha256-V6kN9YgDbi8PwKWJQ4mo7UWuYZ8pgXXZMFHPMenCa+A=",
+          "checksum": "sha256-9cmjRxQrMuwE32/cn8/FQ/ISyMxVXsrR6SaWGRU+R1Q=",
           "width": 1776,
           "height": 1184,
-          "size": 199896,
+          "size": 201074,
           "depth": 8
         }
       ],
@@ -5484,10 +5487,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/white-coastal-blossoms.jpg",
-          "checksum": "sha256-dcAZfNj5EP7HPnnGEJHMVf4nkCtfXgcjL9JDPeM2uo4=",
+          "checksum": "sha256-1SNLFM4fJ3qvbY64OPT12Crozrlvjc0jOr0Q/NB7SkI=",
           "width": 2400,
           "height": 1600,
-          "size": 308685,
+          "size": 309978,
           "depth": 8
         }
       ],
@@ -5550,10 +5553,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/sunlit-grass-foxtail.jpg",
-          "checksum": "sha256-/ECaZ/W+R90sBcX5SsiC9dF92IFrWOaICbYaB/upvrQ=",
+          "checksum": "sha256-2e/bVME88ylKPGJbZihPd1Z/jLcAReySM/oMT6sCDSM=",
           "width": 1776,
           "height": 1184,
-          "size": 92433,
+          "size": 93600,
           "depth": 8
         }
       ],
@@ -5624,10 +5627,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/story-bridge-truss.jpg",
-          "checksum": "sha256-/yMwq1/E9tZ3JSh2o/wnp60MGmFOitt+a2fVPkQXxiA=",
+          "checksum": "sha256-e+6ntHhaoXUxUmJiL/eU+YHOQtYHN8wWqWjyVCPV9No=",
           "width": 2400,
           "height": 1600,
-          "size": 587556,
+          "size": 588849,
           "depth": 8
         }
       ],
@@ -5690,10 +5693,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/magenta-bougainvillea.jpg",
-          "checksum": "sha256-up8MRGSuVw+6k9WIWu1pbfBmjqmZC5imcrlIFxPBo50=",
+          "checksum": "sha256-9m1bXF9D/wAYvFMJCmsJ3Otkha3bK4DPjvcYC8kqZo4=",
           "width": 2400,
           "height": 1600,
-          "size": 247417,
+          "size": 248707,
           "depth": 8
         }
       ],
@@ -5756,10 +5759,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/timber-window-shutters.jpg",
-          "checksum": "sha256-1RZ9lbI8E/OiOYpz9wv4Ueqheqzm1t2fh1crzvfplkU=",
+          "checksum": "sha256-woAIgtKAFQYxuyV5Osuin6Z7/uRekFkhUoxSwnnJ/IE=",
           "width": 1776,
           "height": 1184,
-          "size": 215553,
+          "size": 216726,
           "depth": 8
         }
       ],
@@ -5830,10 +5833,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/bridge-traffic-light-trails.jpg",
-          "checksum": "sha256-JtB6vkzfRKiaTh2pqde0/eLg6jDKN+nZyBceZWZW+p8=",
+          "checksum": "sha256-JaHL+z0aPciRMk9i24IMzB4JnmpHN+3BdSnQbRjS0pk=",
           "width": 2400,
           "height": 1600,
-          "size": 327112,
+          "size": 328420,
           "depth": 8
         }
       ],
@@ -5896,10 +5899,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/water-dragon-basking.jpg",
-          "checksum": "sha256-g7U+xwxVQnoKopvyloJEArzn6ej4FIl+gah4Npl1s/o=",
+          "checksum": "sha256-sZBHyIF1sduXYuU2GA+6NOPN73cPBMqeTlKEkrZ4dks=",
           "width": 1776,
           "height": 1184,
-          "size": 212128,
+          "size": 213415,
           "depth": 8
         }
       ],
@@ -5962,10 +5965,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/green-agave-rosette.jpg",
-          "checksum": "sha256-Fa4dIg2neIHfbhgXbubZkSPiEZ2/zLFCtil4NIlvxAQ=",
+          "checksum": "sha256-7kPquEfBCZpDUQZmSj2fq+mEghrkRll/FPTw6svHokk=",
           "width": 1776,
           "height": 1184,
-          "size": 151239,
+          "size": 152403,
           "depth": 8
         }
       ],
@@ -6027,10 +6030,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/eucalyptus-cracked-bark.jpg",
-          "checksum": "sha256-5fOc45MZsdGEGBmzpVvPj2dydcukNhDyEMJzOPSQ2GI=",
+          "checksum": "sha256-3rqJdFUnJ4EUvVzirpaIt8PZGiDdHQBnQDlHB9wolVo=",
           "width": 1184,
           "height": 1184,
-          "size": 248858,
+          "size": 250154,
           "depth": 8
         }
       ],
@@ -6101,10 +6104,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/palm-silhouette-twilight.jpg",
-          "checksum": "sha256-DxGJmI8t9wKskqWOtQ5Uu3tnBtbQScDBrk+v3So04Ks=",
+          "checksum": "sha256-q6Ze6SiLrblb/Ao6bvwouzhdKhivfqGUgNdMI301HSw=",
           "width": 1600,
           "height": 2400,
-          "size": 289157,
+          "size": 290462,
           "depth": 8
         }
       ],
@@ -6167,10 +6170,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/native-foliage-bottle.jpg",
-          "checksum": "sha256-pwhXoLq9IobZ64YRXl/v542FyQg8yYUvuppLo6l8dGg=",
+          "checksum": "sha256-jEHSi6q6jI2LpmUlFSYVyOkoRGexWdII3QfExS1aTrk=",
           "width": 1184,
           "height": 1184,
-          "size": 177714,
+          "size": 178902,
           "depth": 8
         }
       ],
@@ -6241,10 +6244,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/coastal-scrub-ocean-view.jpg",
-          "checksum": "sha256-/F96wSrdcGa2QsByosgnIFKKFH4o6CjNva1KupYmbwM=",
+          "checksum": "sha256-EJRawvP9AzxV3lAfzrGWZxsn919Soeklc7K/MmlDmBg=",
           "width": 1776,
           "height": 1184,
-          "size": 326170,
+          "size": 327467,
           "depth": 8
         }
       ],
@@ -6315,10 +6318,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/banksia-flower-spike.jpg",
-          "checksum": "sha256-kMp+LZDqyoXm4iwE5ztBdZivhy6GwBDvPkHERxz05FY=",
+          "checksum": "sha256-EBrC7tPf16SUuI3njQgJjVvgaQTPqaeu/54telPZdpA=",
           "width": 1776,
           "height": 1184,
-          "size": 213669,
+          "size": 214836,
           "depth": 8
         }
       ],
@@ -6381,10 +6384,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/red-native-bell-flowers.jpg",
-          "checksum": "sha256-j/CJCQWGo3Z2f/bxWeUBtZ3Nr/GVKegfTFMoPgEj7uE=",
+          "checksum": "sha256-a/QNKp0FBOWivGisUhaCZcthNX6WHm+2bdWxGLi7CGw=",
           "width": 1144,
           "height": 1144,
-          "size": 85303,
+          "size": 86479,
           "depth": 8
         }
       ],
@@ -6455,10 +6458,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/dune-grass-seed-head.jpg",
-          "checksum": "sha256-DyfFm3racZOCiiWcPBaXXbjOxNeNlbKfL7Nt+1f8cQw=",
+          "checksum": "sha256-6C0qxwuLMzGOcmfjqBgHUxmlmhdRFm0lQLeYm3b1Zeg=",
           "width": 1184,
           "height": 1184,
-          "size": 128799,
+          "size": 129966,
           "depth": 8
         }
       ],
@@ -6529,10 +6532,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/white-tea-tree-blossoms.jpg",
-          "checksum": "sha256-bS1qvYNPyWxhYt+Q1gul1lqrnZUcB3PoZKM295j9s00=",
+          "checksum": "sha256-N8G3Tjzpd1E7lYWFVadh68Pbz/sd5zLmFfNs/A6f34E=",
           "width": 1479,
           "height": 1184,
-          "size": 158867,
+          "size": 160043,
           "depth": 8
         }
       ],
@@ -6603,10 +6606,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/pink-carnations-vase.jpg",
-          "checksum": "sha256-VA318sV09/mdp5SQ5pJ8x7jHT2vX9wR1uaq5Bi7jEEQ=",
+          "checksum": "sha256-Qqlx7h3f9anPUVx1+y2Czmx0NoU3JiRmZN2KoSb4KKs=",
           "width": 1600,
           "height": 2400,
-          "size": 255540,
+          "size": 256833,
           "depth": 8
         }
       ],
@@ -6668,10 +6671,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/gold-ring-open-box.jpg",
-          "checksum": "sha256-KCxcGxemxvd6+TkKCQGPccRBYZmHGK+2eGC2mKMaM+I=",
+          "checksum": "sha256-tZFGGP38cfyRKoUh/08DLekGK2EgOqbTuZpM4kSzumI=",
           "width": 2400,
           "height": 1600,
-          "size": 153684,
+          "size": 154971,
           "depth": 8
         }
       ],
@@ -6734,10 +6737,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/abstract-pigment-droplets.jpg",
-          "checksum": "sha256-fCMF55JHSxD2lFnmNwaO5crPQhxe4cGP/gBrDhC9lCg=",
+          "checksum": "sha256-Y3wgLKRIsmnsriaFlqwVxSNjDa/KQPWIKTFoPsLkPns=",
           "width": 2496,
           "height": 1664,
-          "size": 201869,
+          "size": 203051,
           "depth": 8
         }
       ],
@@ -6800,10 +6803,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/wooden-tic-tac-toe-shadow.jpg",
-          "checksum": "sha256-jxzqbSxfQHMrjyOqj8nJRB28shgbnUy4WU7q8O6jA5k=",
+          "checksum": "sha256-BsxzpovRVUbePZbATf5U/hScmcIStdkf1Pfw0tBqU9Y=",
           "width": 2400,
           "height": 1600,
-          "size": 348798,
+          "size": 350100,
           "depth": 8
         }
       ],
@@ -6866,10 +6869,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/stacked-wood-blocks.jpg",
-          "checksum": "sha256-VJ6HVkRgjy+5x4kNMSztzSKgE5xfD9RKfqM/BUacRrU=",
+          "checksum": "sha256-ePIBW6S4rKduBqDXjh9Jj5lBfU6P0IAOhIyOQmADPDE=",
           "width": 2400,
           "height": 2400,
-          "size": 389163,
+          "size": 390447,
           "depth": 8
         }
       ],
@@ -6932,10 +6935,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/vines-framing-ocean-surf.jpg",
-          "checksum": "sha256-ksBg4h+4i4sOVwkQM15N8mO+dZ7vTPjC45/yujv7Ch4=",
+          "checksum": "sha256-BP2aeIdnd1126/VWPKRHF6fpn3NyigpjwuvNgh28s/Q=",
           "width": 1743,
           "height": 1743,
-          "size": 428533,
+          "size": 429832,
           "depth": 8
         }
       ],
@@ -6998,10 +7001,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/turquoise-rolling-waves.jpg",
-          "checksum": "sha256-IYbGrBonRD+lzePpUu9jWoGj8aGi0s9iE7cTOtn28wE=",
+          "checksum": "sha256-Vo5w0q20jS+Uxxt+9scV0wiQ00qNQv7oamUy/8C4E78=",
           "width": 1860,
           "height": 1860,
-          "size": 642432,
+          "size": 643728,
           "depth": 8
         }
       ],
@@ -7064,10 +7067,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/urban-tower-dusk-sunset.jpg",
-          "checksum": "sha256-akmdO0yNHXKUhYnk7wOKH5cKO4tLNu4doyH8bfTDsS0=",
+          "checksum": "sha256-WzwBd72kKB4eg6aCst3tVlPxi+UF0ajXmpv8oKH9IvY=",
           "width": 2400,
           "height": 1600,
-          "size": 118752,
+          "size": 120048,
           "depth": 8
         }
       ],
@@ -7130,10 +7133,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/sunset-through-blinds.jpg",
-          "checksum": "sha256-23iC9REiUtlMmRGPjHhsCPy7K6O63bK5Wz+g6C8Cuu0=",
+          "checksum": "sha256-AItmyP/9YpJPE8A4B1JFbZIc1/r3/GR1GWp8DQhD94w=",
           "width": 2400,
           "height": 1600,
-          "size": 243294,
+          "size": 244598,
           "depth": 8
         }
       ],
@@ -7196,10 +7199,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/globe-cacti-cluster.jpg",
-          "checksum": "sha256-0qjCiRmdLVSeKqjVrbub33OZtl4ZdfZId8Hb6fq4TCc=",
+          "checksum": "sha256-XUyAOqw4KgrC13sgN7T/LttsLwMsxO6B1LGak9Pss1k=",
           "width": 1324,
           "height": 1324,
-          "size": 173976,
+          "size": 175140,
           "depth": 8
         }
       ],
@@ -7270,10 +7273,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/horned-cow-pasture-fence.jpg",
-          "checksum": "sha256-nVBFtKqMQ546ysunE8OnaUde49e+Eiw1oU8Y0l4qmWs=",
+          "checksum": "sha256-OzdPm6Hw+9dfb32MvFvVzGGdy2p/cLzJagaIusZuC+U=",
           "width": 2496,
           "height": 1664,
-          "size": 216741,
+          "size": 217926,
           "depth": 8
         }
       ],
@@ -7336,10 +7339,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/roasted-coffee-beans.jpg",
-          "checksum": "sha256-+DTpooe4irZq9V6CUVH6bqWrtgKJPYZ8tkOqxz9ubvA=",
+          "checksum": "sha256-Sc8X8JmJlk0qd2Gx7bguVWblYdqTkFzw/WuPUtrfBxY=",
           "width": 2358,
           "height": 2358,
-          "size": 470333,
+          "size": 471500,
           "depth": 8
         }
       ],
@@ -7402,10 +7405,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/golden-sunset-anchored-boats.jpg",
-          "checksum": "sha256-OgKuZD0ijkZxbaclXT1kG1SsBk3Eey2bA3MesyNAw78=",
+          "checksum": "sha256-yo+bMA5fhXdOa1MJS6N6ZhaJin8hM1RMF0o60M/Yhpk=",
           "width": 2400,
           "height": 1600,
-          "size": 209791,
+          "size": 211094,
           "depth": 8
         }
       ],
@@ -7468,10 +7471,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/twilight-beach-sailboats.jpg",
-          "checksum": "sha256-JLIYh4mvQzhJwKvRlunKKvbVWQuYUedrxxbAs2DRtNo=",
+          "checksum": "sha256-TQz58madDAC2lK41YYyc0Yi6DXJ8WmCV4dV5udxcsVs=",
           "width": 2400,
           "height": 1600,
-          "size": 342274,
+          "size": 343583,
           "depth": 8
         }
       ],
@@ -7534,10 +7537,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/string-lights-sunset-gathering.jpg",
-          "checksum": "sha256-t3M4YKT+iDUal6Q1N89+h+zG8TulDpx/71BGxr2WOxg=",
+          "checksum": "sha256-jrH7U97eNMwwhhvh7hwcRXuOcd60tMzSAcfe45db32M=",
           "width": 2400,
           "height": 2400,
-          "size": 565451,
+          "size": 566754,
           "depth": 8
         }
       ],
@@ -7608,10 +7611,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/rocky-coastline-sunlight.jpg",
-          "checksum": "sha256-niIGCX+tHjqkseB+UKAb/P0hLQbz4PQxu6APjEOE/Bw=",
+          "checksum": "sha256-3Qh+2JOPB4raUvmMR6Y3kpQHwnjQH1Akj+FU3GEshVE=",
           "width": 2400,
           "height": 1600,
-          "size": 568287,
+          "size": 569592,
           "depth": 8
         }
       ],
@@ -7674,10 +7677,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/seagull-coastal-grass.jpg",
-          "checksum": "sha256-K6xYbK43ASY2bEvv66TdIeFuRjcmC9YunTj/SzaArA4=",
+          "checksum": "sha256-f3gYJ7Y1Hbh1OvPXoNBuZeP7Y8SToqEFw9nJ9DgztlM=",
           "width": 2400,
           "height": 2072,
-          "size": 331648,
+          "size": 332944,
           "depth": 8
         }
       ],
@@ -7740,10 +7743,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/sunset-pandanus-silhouettes.jpg",
-          "checksum": "sha256-PH2zo9yERoju1cNNxDjBxy/1/9XEL+qDtMvTE34YR10=",
+          "checksum": "sha256-GSho3fqriW9c8nVrJNMOgIU1u4OgtzXcve8LjmlV37A=",
           "width": 2400,
           "height": 1600,
-          "size": 399548,
+          "size": 400854,
           "depth": 8
         }
       ],
@@ -7806,10 +7809,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/red-sun-ocean-horizon.jpg",
-          "checksum": "sha256-Md1iIFxSFY5O/38VNftc6LzvTOkk4PCp1VStSEhpcU8=",
+          "checksum": "sha256-pMSx6yHGJHvvCu3ZKUQAC87RCY37JKNtJQNIq0kReoo=",
           "width": 2400,
           "height": 1600,
-          "size": 144520,
+          "size": 145816,
           "depth": 8
         }
       ],
@@ -7872,10 +7875,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/two-white-boats-blue-sea.jpg",
-          "checksum": "sha256-gxvBKl9HYJxKwIsX4RzXBHA1jhCXFmcAORWBG3X27KY=",
+          "checksum": "sha256-IOp1dpo0YBzWqj901judiQq9pK7rQMrk4lapZyF3EJg=",
           "width": 2400,
           "height": 1601,
-          "size": 177713,
+          "size": 179018,
           "depth": 8
         }
       ],
@@ -7938,10 +7941,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/rainforest-creek-canopy.jpg",
-          "checksum": "sha256-WUO2YE91LDzbNOwFyJuHBDPuriYk/dx9NcxvBhjO7DE=",
+          "checksum": "sha256-4/gyF0NmB8hDBZVaZyFWbtTUac/PsvHClKjw1sZP1Mk=",
           "width": 2400,
           "height": 1600,
-          "size": 525612,
+          "size": 526908,
           "depth": 8
         }
       ],
@@ -8004,10 +8007,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/sparkling-stream-ripples.jpg",
-          "checksum": "sha256-0JYJBjxSkJibK27zber5ep4eLiKil2iP47AUg4cHPCk=",
+          "checksum": "sha256-FRKn/pOVKZWlpdkdQpi5oc4viUgn2ddU53hbVsjyRQU=",
           "width": 2400,
           "height": 1601,
-          "size": 358846,
+          "size": 360145,
           "depth": 8
         }
       ],
@@ -8070,10 +8073,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/indigo-clouds-ocean-sunset.jpg",
-          "checksum": "sha256-KHHe6MTHrmxL0w5cHc7C7EjJGJ+QBrk46E7Gi6fG6iQ=",
+          "checksum": "sha256-+vi36dWewnoVox34RhCr+o6hmt8+yDdO1HJgUqB6t70=",
           "width": 2400,
           "height": 1600,
-          "size": 117500,
+          "size": 118815,
           "depth": 8
         }
       ],
@@ -8136,10 +8139,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/gorge-cliffs-mirror-river.jpg",
-          "checksum": "sha256-JN2aX5Bks30J36oe/uR1jh6XFQDvQeTfbVwu602pIvc=",
+          "checksum": "sha256-ouS0oBgZmUL0Fo8O5sdJHFZRrOm9MQOzq3W2MSb4Xl8=",
           "width": 2400,
           "height": 1600,
-          "size": 263302,
+          "size": 264614,
           "depth": 8
         }
       ],
@@ -8202,10 +8205,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/misty-gorge-sunbeams.jpg",
-          "checksum": "sha256-14rKEUzD0iJKXnbxTADniMMN+IFUeRhripD3Dwkoh58=",
+          "checksum": "sha256-pqLtzIMpG5cTsbJxaacx01qIDCcC9hReQzBeAugbAoo=",
           "width": 2400,
           "height": 1731,
-          "size": 311900,
+          "size": 313199,
           "depth": 8
         }
       ],
@@ -8268,10 +8271,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/canyon-river-passage.jpg",
-          "checksum": "sha256-c5+RMdrG6L2ykJudodohYSwQKpkE291bIISoL8A+hC4=",
+          "checksum": "sha256-Cqm/BG4f52IVfVHrUtkBfpA4mQsd1BT8Df3TeilXUhM=",
           "width": 2400,
           "height": 1601,
-          "size": 489730,
+          "size": 491017,
           "depth": 8
         }
       ],
@@ -8334,10 +8337,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/ochre-sandstone-cliff.jpg",
-          "checksum": "sha256-YKhEFi/ekQAwmDzfJSt/1/BAhi4nYn+8ZFx/+GUxLTE=",
+          "checksum": "sha256-Kx498bapm67cweyAYhid615TTihPEItwfGdEyX9k5Sw=",
           "width": 2400,
           "height": 1601,
-          "size": 682242,
+          "size": 683532,
           "depth": 8
         }
       ],
@@ -8400,10 +8403,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/teal-inlet-clouds.jpg",
-          "checksum": "sha256-acYoE60DePR1q/28o3Mx7DJsf/6qroMM6bXecMqIQB4=",
+          "checksum": "sha256-l+Swl2XHyG0ifG5DLtD9vZABcT4V7onn0pEmkVOx5TU=",
           "width": 1444,
           "height": 1444,
-          "size": 414961,
+          "size": 416251,
           "depth": 8
         }
       ],
@@ -8474,10 +8477,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/toddler-red-dress-walk.jpg",
-          "checksum": "sha256-1h2X6ecFW70+DfCIwJOblvi8XaT7RSATs18pyrKw+nY=",
+          "checksum": "sha256-WV0o3X75/IVDvFj7WtYW1KlfvXUcn56BYxXlLyww6Fg=",
           "width": 1920,
           "height": 2400,
-          "size": 528616,
+          "size": 529921,
           "depth": 8
         }
       ],
@@ -8540,10 +8543,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/catamaran-turquoise-bay.jpg",
-          "checksum": "sha256-E5bh545JQ9YjKsk/oaV72mXpqhxGCVilQqTTkR0qntw=",
+          "checksum": "sha256-n92qyiVhkat5GKWR7rJzz7MivMckZqdKOSGmt/yhnyk=",
           "width": 2400,
           "height": 1600,
-          "size": 431576,
+          "size": 432878,
           "depth": 8
         }
       ],
@@ -8606,10 +8609,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/green-mangoes-branch.jpg",
-          "checksum": "sha256-bg1d51iHyHIcSrYPpfdY10hNovZdlnz0JLziOs28LOE=",
+          "checksum": "sha256-+1rF8zrJ9pCCeEU60YwhQPGcoQw7nt4fLvcRao/Hqtc=",
           "width": 2400,
           "height": 1600,
-          "size": 196438,
+          "size": 197731,
           "depth": 8
         }
       ],
@@ -8672,10 +8675,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/brown-backyard-hen.jpg",
-          "checksum": "sha256-hut40Z9EYJmFKgFqz9Ctj0iYq8+5W0XGfJnt+jMj5RI=",
+          "checksum": "sha256-rZP5biFIB05x7ja3IxCLjCi5UdQ4n/VxD3P82EuoKzM=",
           "width": 2322,
           "height": 2322,
-          "size": 445747,
+          "size": 447028,
           "depth": 8
         }
       ],
@@ -8738,10 +8741,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/pebble-shore-turquoise-sea.jpg",
-          "checksum": "sha256-eyAEQGfS9K3/K7zmOfgu2NQ8rSJbxaa0p71DwDfa/1E=",
+          "checksum": "sha256-Am6IDEja6ACm7Yi9RTB6+QI0YK+hYJsL2cYVmhba83A=",
           "width": 2400,
           "height": 1800,
-          "size": 442344,
+          "size": 443657,
           "depth": 8
         }
       ],
@@ -8804,10 +8807,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/coastal-town-hazy-overview.jpg",
-          "checksum": "sha256-cS+aufwTsGRbfPHx/Qdrdtcu32Yrrezrhj8bRJDIJlU=",
+          "checksum": "sha256-1IkbpqkJMS6iuiwuBofsFzPdhtscasZ/F0GPrIw1SFs=",
           "width": 2400,
           "height": 2137,
-          "size": 598815,
+          "size": 600120,
           "depth": 8
         }
       ],
@@ -8870,10 +8873,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/wallaby-green-lawn.jpg",
-          "checksum": "sha256-jPltYKPKbVeY0L4ngOoTuWetZ7IRVeFb6W8RGdyVjZQ=",
+          "checksum": "sha256-7WhcCpKi1s3hpNTz1mrLtYSYlrVMrg6v9LqtiV9Q3pg=",
           "width": 2400,
           "height": 2400,
-          "size": 835002,
+          "size": 836289,
           "depth": 8
         }
       ],
@@ -8936,10 +8939,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/pandanus-turquoise-headland.jpg",
-          "checksum": "sha256-nuQl+NzgW1S6QsMGu+Yb5MBj9SRgzKO9h/btC/mNXQY=",
+          "checksum": "sha256-WdS1CVFOkLzTxy+ZvY7zDVcmq+qxKquTEN91hvJ1KOg=",
           "width": 2400,
           "height": 1601,
-          "size": 724259,
+          "size": 725577,
           "depth": 8
         }
       ],
@@ -9002,10 +9005,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/linux-penguin-car-sticker.jpg",
-          "checksum": "sha256-MvAmkJ5r9BiRBIxMr2HMepM5QYqA/cuT+rMICPWgf8k=",
+          "checksum": "sha256-7A3ZceRiAcaVOOsT1A+M8LaQj4CR1UG/4kYZ2TQtaEA=",
           "width": 2400,
           "height": 1600,
-          "size": 147751,
+          "size": 149049,
           "depth": 8
         }
       ],
@@ -9068,10 +9071,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/sunlit-bush-track.jpg",
-          "checksum": "sha256-D5QLqFrycgf2aPPJINJkGSI/dlA/ubrRWA9dk/Y2jtg=",
+          "checksum": "sha256-yvu2/CsZcR4khkUUnPNeJcLjbPN1eO6ZDANXn54Vki4=",
           "width": 1600,
           "height": 2400,
-          "size": 640627,
+          "size": 641905,
           "depth": 8
         }
       ],
@@ -9134,10 +9137,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/wooden-jetty-calm-estuary.jpg",
-          "checksum": "sha256-FYFTAD/j22xox4vYgrMHoGdwca49WbGpDqXBDnXHApQ=",
+          "checksum": "sha256-H72iQKvjMkdYs7Pme2WtVL+KyvmJ/GRNjIQ6ol/74U0=",
           "width": 2400,
           "height": 1600,
-          "size": 269667,
+          "size": 270975,
           "depth": 8
         }
       ],
@@ -9200,10 +9203,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/pandanus-estuary-beach.jpg",
-          "checksum": "sha256-vPI94RK17+8gbJqG9xeM3+nimxlkaXi2wRsiFQEqyuY=",
+          "checksum": "sha256-emqy/w51isAK6zI5zuVJiEGyp3cwu/x/Sd+P0Bot1sE=",
           "width": 2400,
           "height": 1600,
-          "size": 468211,
+          "size": 469520,
           "depth": 8
         }
       ],
@@ -9266,10 +9269,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/headland-curving-surf-beach.jpg",
-          "checksum": "sha256-nlpt3PbJeceM8bygXsgg9bVseBHzBGhNVTUebbDcY30=",
+          "checksum": "sha256-p6LSPv11cuhwjnPf1cZKCvJaTN++dKmqrqP20LyvbRY=",
           "width": 2400,
           "height": 1600,
-          "size": 757505,
+          "size": 758823,
           "depth": 8
         }
       ],
@@ -9332,10 +9335,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/pink-iced-dinosaur-donuts.jpg",
-          "checksum": "sha256-f/nnRi4T3mSduIv0WAIaE8Spn3HLzQFyAyy90TDAYFI=",
+          "checksum": "sha256-7pTh4kitGgQNO6pub+J+jcNTB0MXWfVoou4Mhx4WVVQ=",
           "width": 2400,
           "height": 1600,
-          "size": 247286,
+          "size": 248588,
           "depth": 8
         }
       ],
@@ -9398,10 +9401,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/succulent-ceramic-bowl.jpg",
-          "checksum": "sha256-ti9ZMeT7GJThgufBhD3dXgC5Ti08nvTiHNAgKHJdp98=",
+          "checksum": "sha256-JWnScsNKFT7BhW8mHZ3UlXG8dEfZQAmyxL0gpRklld4=",
           "width": 1776,
           "height": 1184,
-          "size": 229527,
+          "size": 230706,
           "depth": 8
         }
       ],
@@ -9464,10 +9467,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/calm-river-trees-sky.jpg",
-          "checksum": "sha256-eEmqHY+AGiUUQZvziEJyqOAsRfw3R4RRCWgOp2w7Q3k=",
+          "checksum": "sha256-tafExSHf1F2t+x3hO3o/fcjeKU6yCAwHzkw9CM0Ac6E=",
           "width": 1600,
           "height": 2400,
-          "size": 608482,
+          "size": 609769,
           "depth": 8
         }
       ],
@@ -9530,10 +9533,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/epic-letters-courtyard.jpg",
-          "checksum": "sha256-EOTibvWcRkKa9qrNk4LAe69xxUhgYRko3b0J2IitDU0=",
+          "checksum": "sha256-MbPK6FcSkQgZvwx19lop0Pqi5AcQIojHXSJSWNwnlWM=",
           "width": 2400,
           "height": 1600,
-          "size": 464255,
+          "size": 465560,
           "depth": 8
         }
       ],
@@ -9596,10 +9599,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/dried-teasel-seed-heads.jpg",
-          "checksum": "sha256-n82T3XJyfpsnnInu7CQ4pIsuEhEK7xnypNIM5XOqF8s=",
+          "checksum": "sha256-rBqhWX4wEDKCqwJBdDb6G1sW2ZY19ZVGnoYOA+ek1vI=",
           "width": 2400,
           "height": 1600,
-          "size": 168596,
+          "size": 169892,
           "depth": 8
         }
       ],
@@ -9662,10 +9665,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/ivy-mossy-tree-bark.jpg",
-          "checksum": "sha256-wGoBEhoNMPwHG7kCHv3X/ifIte0MOgd65suXEcXz/X0=",
+          "checksum": "sha256-A9Ue7Z3mHUufwhZGbZSwa1GxzYMQIqw7dBQf80DMfXo=",
           "width": 1776,
           "height": 1184,
-          "size": 434600,
+          "size": 435890,
           "depth": 8
         }
       ],
@@ -9728,10 +9731,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/coral-rose-park-bench.jpg",
-          "checksum": "sha256-u7K/gX0EtpY30CeV9PsazfvfcDl24+7BpCeBZ5icOUc=",
+          "checksum": "sha256-CpquHLYQI/1MLZRQ1NPB0Lk2OycDsKRXdixOqEjSZXk=",
           "width": 2400,
           "height": 1600,
-          "size": 245060,
+          "size": 246356,
           "depth": 8
         }
       ],
@@ -9794,10 +9797,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/autumn-leaves-sunlit-grass.jpg",
-          "checksum": "sha256-hlg3fzAjN/eFnsof1VNBv8kdG+RsZ48WjhxfXo7f5eo=",
+          "checksum": "sha256-+IPAWVjrqkz7GFS45YbPXh8i514h9WuBYUfZZLHmboc=",
           "width": 2400,
           "height": 1600,
-          "size": 327529,
+          "size": 328840,
           "depth": 8
         }
       ],
@@ -9860,10 +9863,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/sunlit-leaf-canopy-bokeh.jpg",
-          "checksum": "sha256-Jm0dRHJfZ0IhAux3DJQ+89TY0P2V3ulVF7mdBp8jri4=",
+          "checksum": "sha256-77i16PR8vbX37cMDsRWvAF9ioIVqxfBoBJnQp0xg3TQ=",
           "width": 2400,
           "height": 1600,
-          "size": 426173,
+          "size": 427472,
           "depth": 8
         }
       ],
@@ -9926,10 +9929,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/commuter-train-platform.jpg",
-          "checksum": "sha256-3LRxG6kVpHx2lvRLp0/KKzM6Ov1nklz1TLahWOnkxI8=",
+          "checksum": "sha256-zI0Ff8B0JSmqCGM7m7x6OQDpb+j0X+vTN8BDXpVqekA=",
           "width": 2400,
           "height": 1600,
-          "size": 320805,
+          "size": 322107,
           "depth": 8
         }
       ],
@@ -9992,10 +9995,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/carved-stone-autumn-foliage.jpg",
-          "checksum": "sha256-Fbdtp94f0pdnOn37pXRY4FRCyiwrU+EaFvVpUCXQW0A=",
+          "checksum": "sha256-NGKLYPYZ4O62lKIePcLi4hYCHj9UX/tsezusYdj1pb4=",
           "width": 2400,
           "height": 1600,
-          "size": 396737,
+          "size": 398051,
           "depth": 8
         }
       ],
@@ -10058,10 +10061,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/purple-flame-reflection-art.jpg",
-          "checksum": "sha256-Xg9useoSW7ZftykoKv0vqMeeLOzQsjNUgZCBQC2F/Kk=",
+          "checksum": "sha256-97QTcjR4U01pqGO0Px0bE2iBCWIdAKmSdbiYZ+BLVIg=",
           "width": 1170,
           "height": 2080,
-          "size": 331125,
+          "size": 332313,
           "depth": 8
         }
       ],
@@ -10124,10 +10127,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/backlit-green-leaves.jpg",
-          "checksum": "sha256-vITJp4DOgQV63+Wyb0AYJ3jOiDjPcIphoCwDdHlDRPw=",
+          "checksum": "sha256-cKpYun1NGj7O05hfI5GtdJ0tSIL0HqpjgJyVMqvVfaw=",
           "width": 1600,
           "height": 2400,
-          "size": 667132,
+          "size": 668419,
           "depth": 8
         }
       ],
@@ -10190,10 +10193,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/minimalist-concrete-staircase.jpg",
-          "checksum": "sha256-kYPR7x/NLiV2J/Eboh2PCXhNdRCNpoV3ORMDvqskYec=",
+          "checksum": "sha256-XS/bX6/qWogF/7UAfLgiBSzAgePD+G9FENUckZALihE=",
           "width": 1170,
           "height": 2080,
-          "size": 183004,
+          "size": 184318,
           "depth": 8
         }
       ],
@@ -10256,10 +10259,10 @@
         {
           "format": "jpg",
           "url": "/catalog/assets/lolly/photos/vintage-suit-cobble-alley.jpg",
-          "checksum": "sha256-zDrCwUK6KB1Av58FKxD4G3HyOi/BOWpZj/igM+BY1VM=",
+          "checksum": "sha256-FDwdVL6KS4JusALq1S+uW8LLvsPoOazT4Ys5LXRsq9k=",
           "width": 1600,
           "height": 2400,
-          "size": 372222,
+          "size": 373532,
           "depth": 8
         }
       ],

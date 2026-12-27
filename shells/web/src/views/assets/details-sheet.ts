@@ -53,6 +53,7 @@ import { derivePeaks } from '../../lib/audio-peaks.ts';
 import { songUrlToWavBlobUrl } from '../../lib/zzfxm-render.ts';
 import { modUrlToWavBlobUrl } from '../../lib/mod-render.ts';
 import { attachAudioMeter } from '../../lib/audio-meter.ts';
+import { configuredVerifyOptions } from '../valid-verification.ts';
 import { applySuggestion, buildThemedAssetId, buildTreatedAssetId, extractC2paStore, humanizeText, restyleIconTheme, rewordCandidates, verifyC2pa } from '@lolly/engine';
 import type { RewordCandidate, } from '@lolly/engine';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
@@ -650,30 +651,42 @@ export function buildSheet(dt: DetailsCtx): void {
  * dialog, since left and right paging swaps it out. `lamps` is for the viewer's read, the
  * one path where the passport has not read the file itself.
  */
-function credFromReport(report: Awaited<ReturnType<typeof verifyC2pa>>): NonNullable<DetailsCtx['verifiedCred']> {
-  const author = typeof report.author?.name === 'string' && report.author.name.trim() ? report.author.name.trim() : undefined;
-  const camera = typeof report.environment?.camera === 'string' && report.environment.camera.trim() ? report.environment.camera.trim() : undefined;
-  const hasDigitalCapture = !report.aiGenerated
-    && Array.isArray(report.history)
-    && report.history.some(step => typeof step.digitalSourceType === 'string' && step.digitalSourceType.endsWith('digitalCapture'));
+function credFromReport(report: Awaited<ReturnType<typeof verifyC2pa>>, ref: AssetRef): NonNullable<DetailsCtx['verifiedCred']> {
+  const trustedValid = report.state === 'valid' && !!report.trusted;
+  const author = trustedValid && typeof report.author?.name === 'string' && report.author.name.trim()
+    ? report.author.name.trim()
+    : undefined;
+  const camera = typeof report.environment?.camera === 'string' && report.environment.camera.trim()
+    ? report.environment.camera.trim()
+    : undefined;
+  const hasComposite = Array.isArray(report.ingredients)
+    && report.ingredients.some(ing => ing.relationship === 'componentOf');
+  const firstStep = Array.isArray(report.history) ? report.history[0] : undefined;
+  const firstDesc = typeof firstStep?.description === 'string' ? firstStep.description : '';
+  const isMicCapture = ref.type === 'audio' || /\b(microphone|mic|audio)\b/i.test(firstDesc);
+  const isCameraCapture = trustedValid
+    && !report.aiGenerated
+    && !hasComposite
+    && !isMicCapture
+    && (firstStep?.action === 'c2pa.created' || firstStep?.action === 'c2pa.opened')
+    && typeof firstStep?.digitalSourceType === 'string'
+    && firstStep.digitalSourceType.endsWith('digitalCapture');
   return {
     found: !!report.found,
     state: String(report.state),
     trusted: !!report.trusted,
     approval: !!report.approval,
     ...(author ? { author } : {}),
-    ...(hasDigitalCapture ? { origin: 'camera' as const } : {}),
-    ...(camera ? { camera } : {}),
+    ...(isCameraCapture ? { origin: 'camera' as const } : {}),
+    ...(camera && isCameraCapture ? { camera } : {}),
   };
 }
 
-async function paintCredential(dt: DetailsCtx, bytes: Uint8Array, lamps = false): Promise<void> {
-  const { cat, dlg } = dt;
-  if (!extractC2paStore(bytes)) return;
-  const report = await verifyC2pa(bytes);
+async function paintCredentialReport(dt: DetailsCtx, report: Awaited<ReturnType<typeof verifyC2pa>>, lamps = false): Promise<void> {
+  const { cat, dlg, ref } = dt;
   if (cat.detailsDialog !== dlg) return;
-  const cred = credFromReport(report);
-  dt.verifiedCred = cred;
+  const cred = credFromReport(report, ref);
+  if (!dt.verifiedCred?.trusted || cred.trusted) dt.verifiedCred = cred;
   if (lamps) dt.panels.renderPassport(cred);
   dt.panels.renderOrigins();
   dt.provenance.renderAuthorship();
@@ -696,27 +709,55 @@ async function paintCredential(dt: DetailsCtx, bytes: Uint8Array, lamps = false)
   }
 }
 
+async function paintCredential(dt: DetailsCtx, bytes: Uint8Array, lamps = false): Promise<void> {
+  const { cat, dlg } = dt;
+  if (!extractC2paStore(bytes)) return;
+  const report = await verifyC2pa(bytes, await configuredVerifyOptions());
+  if (cat.detailsDialog !== dlg) return;
+  await paintCredentialReport(dt, report, lamps);
+}
+
 export function paintPassport(dt: DetailsCtx): void {
   const { PASSPORT_CRED_CACHE, TREATMENT_FILTER_PREFIX, cat, dlg, initialTheme, ref, showVerify, themable, treatable } = dt;
   const sourceRef = ref.source === 'remote' && ref.original ? { ...ref, url: ref.original.url, format: ref.original.format } : ref;
   const skipAutomaticBytes = !!dt.formatViewer || leavesOriginalUnread(ref);
   dt.panels.renderPassport(skipAutomaticBytes ? 'unchecked' : 'checking');
+  const wantPanels = !skipAutomaticBytes && showVerify && ref.type !== 'video' && ref.type !== 'audio';
   void (async () => {
     const cacheKey = `${ref.id}|${ref.version ?? 'x'}`;
     let cred = PASSPORT_CRED_CACHE.get(cacheKey) ?? null;
-    if (cred === null && !PASSPORT_CRED_CACHE.has(cacheKey) && !skipAutomaticBytes) {
+    let fetchedReport: Awaited<ReturnType<typeof verifyC2pa>> | null = null;
+    const needFetch = !skipAutomaticBytes && ((cred === null && !PASSPORT_CRED_CACHE.has(cacheKey)) || (wantPanels && (!cred || cred.found)));
+    if (needFetch) {
       try {
-        const bytes = new Uint8Array(await (await fetch(sourceRef.url)).arrayBuffer());
-        const r = await verifyC2pa(bytes);
-        cred = credFromReport(r);
-      } catch { cred = null; }
-      PASSPORT_CRED_CACHE.set(cacheKey, cred);
+        const resp = await fetch(sourceRef.url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const bytes = new Uint8Array(await resp.arrayBuffer());
+        if (extractC2paStore(bytes)) {
+          fetchedReport = await verifyC2pa(bytes, await configuredVerifyOptions());
+          cred = credFromReport(fetchedReport, ref);
+        } else {
+          cred = { found: false, state: 'none', trusted: false };
+        }
+        PASSPORT_CRED_CACHE.set(cacheKey, cred);
+      } catch {
+        // Leave transient fetch failures uncached so reopening retries cleanly,
+        // and never overwrite an already cached verified credential.
+        cred = PASSPORT_CRED_CACHE.get(cacheKey) ?? null;
+      }
     }
     if (cat.detailsDialog !== dlg) return; // paged away while hashing
-    dt.verifiedCred = skipAutomaticBytes ? null : cred;
+    if (!skipAutomaticBytes && (cred !== null || !dt.verifiedCred)) {
+      dt.verifiedCred = cred;
+    } else if (skipAutomaticBytes) {
+      dt.verifiedCred = null;
+    }
     dt.panels.renderPassport(skipAutomaticBytes ? 'unchecked' : cred);
     dt.panels.renderOrigins();
     dt.provenance.renderAuthorship();
+    if (wantPanels && fetchedReport) {
+      await paintCredentialReport(dt, fetchedReport, false);
+    }
   })();
 
   // Technical metadata (resolution, DPI, EXIF, audio/video props, page count, viewBox…)
@@ -746,17 +787,8 @@ export function paintPassport(dt: DetailsCtx): void {
     box.hidden = false;
   }).catch(() => { /* best-effort - the panel just stays hidden */ });
 
-  // A large original is already left unread by skipAutomaticBytes, which exempts uploads,
-  // so a big Lolly export uploaded again still shows its lockup. Video/audio are skipped
-  // (a whole-file fetch just for a badge isn't worth it - the checker button still covers
-  // them). A file the format viewer shows arrives through the viewer's own read instead.
-  if (!skipAutomaticBytes && showVerify && ref.type !== 'video' && ref.type !== 'audio') {
-    void (async () => {
-      try {
-        await paintCredential(dt, new Uint8Array(await (await fetch(sourceRef.url)).arrayBuffer()));
-      } catch { /* leave the lockup + panels hidden - the checker button is still there */ }
-    })();
-  }
+  // Credential lockup + inline Verify panels are now filled by the single fetch in the
+  // passport block above (no duplicate network read).
 
   // A shared themed link opens on that colour - recolour the preview to match on open
   // (the swatch is already marked active above). Best-effort; leaves the base otherwise.

@@ -11,9 +11,12 @@ export function renderAuthorship(dt: DetailsCtx): void {
   const { dlg, ref, isUser } = dt;
   const box = dlg.querySelector<HTMLElement>('[data-authorship]');
   if (!box) return;
+  const activeAct = dlg.ownerDocument?.activeElement instanceof HTMLElement && box.contains(dlg.ownerDocument.activeElement)
+    ? dlg.ownerDocument.activeElement.dataset.act
+    : undefined;
   box.replaceChildren();
   const declaration = readAuthorDeclaration(ref.meta);
-  const credAuthor = dt.verifiedCred?.found && dt.verifiedCred.state === 'valid' ? dt.verifiedCred.author : undefined;
+  const credAuthor = dt.verifiedCred?.found && dt.verifiedCred.state === 'valid' && dt.verifiedCred.trusted ? dt.verifiedCred.author : undefined;
   const rightsRecord = readAssetRightsRecord((ref.meta as { rights?: unknown } | undefined)?.rights);
   const catalogCreators = (rightsRecord?.creators ?? [])
     .filter((party) => party.role !== 'publisher')
@@ -47,6 +50,7 @@ export function renderAuthorship(dt: DetailsCtx): void {
   controls.append(button(declaration ? t('Edit author declaration') : t('Claim authorship'), 'author-declare'));
   if (declaration) controls.append(button(t('Remove declaration'), 'author-clear'));
   box.append(controls);
+  if (activeAct) box.querySelector<HTMLElement>(`[data-act="${activeAct}"]`)?.focus({ preventScroll: true });
 }
 
 export async function updateAuthorship(dt: DetailsCtx, clear: boolean): Promise<void> {
