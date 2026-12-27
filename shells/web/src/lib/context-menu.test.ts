@@ -697,3 +697,29 @@ test('a tile menu hosted inside an open modal <dialog> mounts inside that dialog
   assert.equal(mounted!.parentElement, dialog, 'popover mounts inside enclosing <dialog> rather than document.body');
   menu.destroy();
 });
+
+test('the tile sheet grip dismisses without running a command and ignores a cancelled drag', () => {
+  const h = sheetHarness(true, SHEET);
+  fire(h.tile('a'), 'contextmenu', { pointerType: 'touch' });
+  const el = h.mounted()!;
+  const grip = el.querySelector<HTMLElement>('.ctx-sheet-grip')!;
+  const sheet = el.querySelector<HTMLElement>('.ctx-sheet')!;
+  const pointer = (type: string, clientY: number, pointerId = 1): void => {
+    fire(grip, type, { pointerId, isPrimary: true, clientX: 30, clientY, button: 0 });
+  };
+  grip.setPointerCapture = () => {};
+  pointer('pointerdown', 30);
+  pointer('pointermove', 78);
+  assert.equal(sheet.style.translate, '0px 48px');
+  pointer('pointerup', 92, 2);
+  assert.equal(h.mounted(), el);
+  pointer('pointercancel', 78);
+  assert.equal(sheet.style.translate, '');
+  assert.equal(h.mounted(), el);
+  pointer('pointerdown', 30);
+  pointer('pointermove', 182);
+  pointer('pointerup', 185);
+  assert.equal(h.mounted(), null);
+  assert.deepEqual(h.actions, []);
+  h.menu.destroy();
+});

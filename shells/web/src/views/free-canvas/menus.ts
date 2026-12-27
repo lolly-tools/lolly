@@ -16,6 +16,7 @@ import type { LayoutFinding } from '@lolly/engine';
 import type { InputValue } from '../../../../../engine/src/inputs.ts';
 import { mountEditorPanel, placeAtPoint, placeEditorPanel, placePanelBeside, positionEditorPopover, stageFoot } from '../free-canvas-popover.ts';
 import { escape as escapeText } from '../../utils.ts';
+import { wireSheetDismiss } from '../../lib/sheet-dismiss.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { SVG, icon } from '../free-canvas-icons.ts';
 import { icon as uiIcon } from '../../lib/icons.ts';
@@ -268,8 +269,9 @@ export function spawnPopover(fc: FcCtx, anchor: HTMLElement, items: PopItem[]): 
       const svg = new Parser().parseFromString(uiIcon('chevronDown', { size: 18 }), 'image/svg+xml').documentElement;
       if (svg?.tagName.toLowerCase() === 'svg') closeBtn.append(document.importNode(svg, true));
     }
-    closeBtn.addEventListener('click', () => fc.toolbox.closePopover(true));
+    head.addEventListener('click', () => fc.toolbox.closePopover(true));
     head.append(titleEl, closeBtn);
+    wireSheetDismiss(head, fc.popover, () => fc.toolbox.closePopover(true));
 
     const gridBody = document.createElement('div');
     gridBody.className = 'fc-sheet-grid';
@@ -281,6 +283,16 @@ export function spawnPopover(fc: FcCtx, anchor: HTMLElement, items: PopItem[]): 
   fc.popover.addEventListener('pointerdown', (e) => e.stopPropagation());
   fc.popover.addEventListener('keydown', fc.menus.onPopoverKey);
   positionEditorPopover(fc.popover, anchor, stageEl);
+  if (isBottomSheet) {
+    // Keep the top bar and canvas out of the hit test until the tap ends.
+    // The bottom tabs stay reachable to switch sheets in one tap.
+    const scrim = document.createElement('div');
+    scrim.className = 'fc-sheet-scrim';
+    scrim.setAttribute('aria-hidden', 'true');
+    scrim.addEventListener('click', () => fc.toolbox.closePopover(true));
+    fc.popover.before(scrim);
+    fc.popover.addEventListener('lolly:popover-close', () => scrim.remove(), { once: true });
+  }
   fc.popoverAnchor = anchor;
   if (anchor.hasAttribute('aria-haspopup')) anchor.setAttribute('aria-expanded', 'true');
   popoverItems(fc)[0]?.focus();

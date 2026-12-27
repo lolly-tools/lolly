@@ -426,3 +426,63 @@ test('org-chart and record get the same panel; desktop, a landscape phone and tw
     } finally { await context.close(); }
   } finally { await closeBrowser(); }
 });
+
+test('a phone sheet closes from its grip or the first outside tap without activating the toolbar', { skip, timeout: 120000 }, async () => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const context = await phone(browser, { large: true });
+  try {
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    for (const [route, trigger, panel, grip, profile] of [
+      ['tools', '.gallery-viewopts', '#filter-popover', '.filter-sheet-grip', '.gallery-topright .profile-link'],
+      ['assets', '.cat-viewopts-btn', '.cat-viewopts', '.filter-sheet-grip', '.gallery-topright .profile-link'],
+      ['design', '[data-design-tab="design_add"]', '.fc-popover--bottom-sheet', '.fc-sheet-head', '.dtb-profile .profile-link'],
+    ] as const) {
+      if (route === 'design') await visit(page);
+      else await gotoSettled(page, `${origin}/#/${route}`);
+      const opener = page.locator(trigger).first();
+      const sheet = page.locator(panel).first();
+      const other = page.locator(`${profile}:visible`).first();
+      await other.waitFor({ state: 'visible' });
+      const box = await other.boundingBox();
+      assert.ok(box, route);
+      // Count the press as well as the click. A route check alone misses controls
+      // that act immediately or open another panel without navigating.
+      await other.evaluate(el => {
+        for (const type of ['pointerdown', 'click']) el.addEventListener(type, e => {
+          e.preventDefault();
+          el.setAttribute('data-pressed', type);
+        });
+      });
+      await opener.tap();
+      await sheet.waitFor({ state: 'visible' });
+      await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await sheet.waitFor({ state: 'hidden' });
+      assert.equal(await other.getAttribute('data-pressed'), null, route);
+      assert.ok(await opener.evaluate(el => el === document.activeElement), route);
+
+      await opener.tap();
+      const handle = sheet.locator(grip);
+      await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      const r = (await handle.boundingBox())!;
+      assert.ok(r.height >= 44, `${route} has a full touch target`);
+      const y = r.y + 9;
+      await touchDrag(cdp, r.x + r.width / 2, y, y + 12);
+      assert.ok(await sheet.isVisible(), 'a small drag settles back');
+      await touchDrag(cdp, r.x + r.width / 2, y, y + 155);
+      await sheet.waitFor({ state: 'hidden' });
+      await opener.tap();
+      if (route === 'design') {
+        await page.locator('[data-design-tab="design_more"]').first().tap();
+        await page.locator('[data-design-sheet="design_more"]').waitFor();
+        await page.locator('.fc-sheet-close').first().tap();
+        assert.equal(await page.locator('.fc-sheet-scrim').count(), 0);
+      } else {
+        await handle.focus();
+        await page.keyboard.press('Enter');
+      }
+      await sheet.waitFor({ state: 'hidden' });
+    }
+  } finally { await context.close(); await closeBrowser(); }
+});
