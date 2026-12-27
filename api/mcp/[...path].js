@@ -224851,6 +224851,73 @@ function intentRows(data) {
   }
   return { rows: rows3, gaps, defaults: defaults2 };
 }
+function projectCard(data, deps) {
+  const clip4 = (s, max = 240) => {
+    const text15 = String(s ?? "");
+    return text15.length > max ? text15.slice(0, max - 1) + "\u2026" : text15;
+  };
+  const blocks = [];
+  const card = (kind, id5, status, voice) => ({ format: "lolly-response-card", version: 1, status, voice: clip4(voice, 160), source: { kind, id: id5 }, blocks });
+  const facts2 = (rows3, details = false) => {
+    if (!rows3.length) return;
+    const shown = rows3.length > 12 ? [...rows3.slice(0, 11), { key: "more", label: "More", value: rows3.length - 11 + " in the full result" }] : rows3;
+    blocks.push({ type: "facts", ...details ? { details } : {}, rows: shown });
+  };
+  const notices = (items2, details = false) => {
+    if (!items2.length) return;
+    const shown = items2.length > 24 ? [...items2.slice(0, 23), { code: "more", severity: "info", message: items2.length - 23 + " more in the full result" }] : items2;
+    blocks.push({ type: "notices", ...details ? { details } : {}, items: shown });
+  };
+  if ("surfaces" in data) {
+    const { rows: rows3, gaps, defaults: defaults2 } = deps.intentRows(data);
+    const list3 = rows3.map(([id5, value2]) => ({ key: id5, label: clip4(id5, 60), value: clip4(value2) }));
+    const clipped = (items2) => items2.map((n8) => ({ ...n8, message: clip4(n8.message) }));
+    facts2(list3.slice(0, 4));
+    notices(clipped(gaps.slice(0, 3)));
+    facts2(list3.slice(4), true);
+    notices(clipped([...gaps.slice(3), ...defaults2]), true);
+    const status = data.outcome === "ready" ? "complete" : data.outcome === "partial" ? "partial" : "blocked";
+    const voice = data.outcome === "ready" ? "Ready to make" : data.outcome === "partial" ? "Some sizes are ready" : data.outcome === "needs-content" ? "Needs more content" : data.outcome === "purpose-needed" ? "Needs a purpose" : "Cannot be made as asked";
+    return card("intent", "resolve-intent", status, voice);
+  }
+  if ("exitCode" in data) {
+    const names = { structure: "Structure", render: "Rendering", brand: "Brand", verify: "Layout", fidelity: "Match to source" };
+    const families2 = Object.keys(names).map((key2) => ({ key: key2, label: names[key2], ...data.families[key2] }));
+    const missed = families2.filter((f) => f.state !== "ran" && !(f.key === "fidelity" && f.state === "skipped"));
+    const rank = { error: 0, warn: 1, info: 2 };
+    const items2 = [...data.findings].sort((a, b) => rank[a.severity] - rank[b.severity]).map((f) => ({ code: clip4(f.code, 96), severity: f.severity, message: clip4(f.message), ...f.layerId ? { targetId: clip4(f.layerId, 128) } : {} }));
+    const visible2 = items2.filter((f) => f.severity !== "info").slice(0, 3);
+    notices(visible2);
+    facts2(missed.slice(0, 4).map((f) => ({ key: f.key, label: f.label, value: f.state === "skipped" ? "Not checked" : f.state === "failed" ? "Check failed" : "Could not be checked" })));
+    notices(items2.slice(visible2.length), true);
+    facts2(missed.map((f) => ({ key: f.key, label: f.label, value: clip4(f.reason) })), true);
+    const { error: error2, warn } = data.summary;
+    const counts = [error2 ? error2 + (error2 === 1 ? " error" : " errors") : "", warn ? warn + " to review" : ""].filter(Boolean).join(", ");
+    return card(
+      "check",
+      "lolly_check",
+      data.outcome === "clean" ? missed.length ? "partial" : "complete" : data.outcome === "review" ? "partial" : data.outcome === "refused" ? "blocked" : "failed",
+      data.outcome === "failed" ? "The check did not finish" + (counts ? ". " + counts : "") : counts || (missed.length ? "No problems found in what was checked" : "No problems found")
+    );
+  }
+  if ("verdict" in data && Array.isArray(data.findings)) {
+    const alert = (f) => f.tone === "bad" || f.tone === "warn";
+    const credential = data.findings.find((f) => f.id === "credential");
+    const alerts = data.findings.filter(alert).map((f) => ({
+      code: clip4(f.id, 96),
+      severity: f.tone === "bad" ? "error" : "warn",
+      message: clip4(f === credential ? f.detail : deps.findingLine(f) + ". " + f.detail)
+    }));
+    notices(alerts.slice(0, 3));
+    const rest2 = data.findings.filter((f) => f !== credential && !alert(f)).map((f) => ({ key: f.id, label: f.label, value: clip4(f.word + (f.strengthLabel ? " (" + f.strengthLabel + ")" : "")) }));
+    facts2(rest2.slice(0, 4));
+    notices(alerts.slice(3), true);
+    const prompt = data.report?.intent?.prompt;
+    facts2([...rest2.slice(4), ...prompt ? [{ key: "prompt", label: "Recorded prompt", value: clip4(prompt, 900), kind: "data-quoted", untrustedData: true }] : []], true);
+    return card("verify", "lolly_verify", credential?.tone === "bad" ? "failed" : "complete", credential ? credential.word : "Checked");
+  }
+  return null;
+}
 
 // services/mcp/src/chat-card.ts
 var DEFAULT_DENY_CSP = {
@@ -224898,7 +224965,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 a{color:light-dark(var(--accent),#74e0bf);font-size:13px;font-weight:550;text-decoration:none}
 a:hover{text-decoration:underline}
 details{font-size:12px}
-summary{cursor:pointer;color:var(--accent);padding:2px 0}
+summary{cursor:pointer;color:light-dark(var(--accent),#74e0bf);padding:2px 0;list-style:none;display:flex;align-items:center;gap:7px;width:max-content}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'';width:6px;height:6px;border:solid;border-width:0 1.25px 1.25px 0;transform:rotate(-45deg);flex:none}
+details[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
 @media (pointer:coarse){button,input,textarea,select,.sw,a,summary{min-width:44px;min-height:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 `;
@@ -225217,78 +225287,29 @@ var RESULT_CARD_HTML = `<!doctype html>
 <main id="root" aria-live="polite"><p class="status">Waiting for result</p></main>
 <script>
 ${SHARED_HELPERS}
-const describeFinding = ${findingLine.toString()};
-const projectIntent = ${intentRows.toString()};
+const deps = { findingLine: ${findingLine.toString()}, intentRows: ${intentRows.toString()} };
+const projectCard = ${projectCard.toString()};
 const root = get('#root');
-function addFacts(target, rows) {
-  if (!rows.length) return;
-  const dl = mk('dl', 'facts');
-  for (const r of rows) {
-    dl.append(mk('dt', '', r[0]), mk('dd', '', r[2] ? '\u201C' + r[1] + '\u201D' : r[1]));
-  }
-  target.append(dl);
-}
-function addNotices(target, items) {
-  if (!items.length) return;
-  const ul = mk('ul', 'notices');
-  for (const n of items) ul.append(mk('li', n.severity || 'info', n.untrusted ? '\u201C' + n.message + '\u201D' : n.message));
-  target.append(ul);
+function addBlock(target, block) {
+  const list = mk(block.type === 'facts' ? 'dl' : 'ul', block.type);
+  for (const r of block.rows || []) list.append(mk('dt', '', r.label), mk('dd', '', r.untrustedData ? '\u201C' + r.value + '\u201D' : r.value));
+  for (const n of block.items || []) list.append(mk('li', n.severity, n.message));
+  target.append(list);
 }
 function buildCard(data) {
   root.replaceChildren();
   if (!data || typeof data !== 'object') { root.append(mk('p', 'status', 'No result.')); return; }
-  if (data.error && data.error.message) {
-    root.append(mk('p', 'voice', 'Blocked: ' + data.error.code), mk('p', 'status', data.error.message));
-    return;
-  }
-  if (data.format === 'lolly-intent-resolution' || Array.isArray(data.surfaces)) {
-    try {
-      const { rows, gaps, defaults } = projectIntent(data);
-      root.append(mk('p', 'voice', 'Intent: ' + (data.outcome || 'unknown')));
-      addFacts(root, rows.slice(0, 4));
-      addNotices(root, gaps.slice(0, 3));
-      if (rows.length > 4 || defaults.length || gaps.length > 3) {
-        const d = mk('details'); d.append(mk('summary', '', 'Details'));
-        addFacts(d, rows.slice(4));
-        addNotices(d, gaps.slice(3).concat(defaults));
-        root.append(d);
-      }
-    } catch {
-      root.replaceChildren(mk('p', 'status', 'Check the original intent result for missing fields.'));
-    }
-    return;
-  }
-  if (data.format === 'lolly-check' || Array.isArray(data.findings) && typeof data.exitCode === 'number') {
-    const findings = Array.isArray(data.findings) ? data.findings : [];
-    const fams = data.families && typeof data.families === 'object' ? Object.entries(data.families).map(([k, v]) => [k, v.state || String(v)]) : [];
-    fams.sort((a, b) => Number(b[1] === 'unavailable') - Number(a[1] === 'unavailable'));
-    root.append(mk('p', 'voice', 'Check exit ' + data.exitCode + ' (' + findings.length + ' findings)'));
-    addFacts(root, fams.slice(0, 4));
-    addNotices(root, findings.slice(0, 3).map(f => ({ severity: f.severity === 'error' ? 'error' : f.severity === 'warn' ? 'warn' : 'info', message: (f.layerId ? f.layerId + ': ' : '') + f.message })));
-    if (findings.length > 3 || fams.length > 4) {
-      const d = mk('details'); d.append(mk('summary', '', 'Details'));
-      addFacts(d, fams.slice(4));
-      addNotices(d, findings.slice(3, 24).map(f => ({ severity: f.severity === 'error' ? 'error' : f.severity === 'warn' ? 'warn' : 'info', message: (f.layerId ? f.layerId + ': ' : '') + f.message })));
-      root.append(d);
-    }
-    return;
-  }
-  if (data.verdict && Array.isArray(data.findings)) {
-    const rows = [['Verdict', String(data.verdict)]];
-    const prompt = data.report && data.report.intent && data.report.intent.prompt;
-    if (typeof prompt === 'string' && prompt) rows.push(['Recorded prompt (data)', prompt, true]);
-    root.append(mk('p', 'voice', 'Verify: ' + String(data.verdict)));
-    addFacts(root, rows);
-    const items = data.findings.map(f => ({ severity: f.tone === 'bad' ? 'error' : f.tone === 'warn' ? 'warn' : 'info', message: f.word ? describeFinding(f) : (f.label || f.id || 'Check') + ': ' + (f.summary || f.value || f.state || '') }));
-    addNotices(root, items.slice(0, 3));
-    if (items.length > 3) {
-      const d = mk('details'); d.append(mk('summary', '', 'Details'));
-      addNotices(d, items.slice(3));
-      root.append(d);
-    }
-    return;
-  }
-  root.append(mk('p', 'status', 'Result ready.'));
+  if (data.error && data.error.message) { root.append(mk('p', 'voice', data.error.message)); return; }
+  let card;
+  try { card = projectCard(data, deps); } catch { root.append(mk('p', 'status', 'This card could not be drawn. Read the text result.')); return; }
+  if (!card) { root.append(mk('p', 'status', 'Result ready.')); return; }
+  root.append(mk('p', 'voice', card.voice));
+  for (const b of card.blocks) if (!b.details) addBlock(root, b);
+  const rest = card.blocks.filter(b => b.details);
+  if (!rest.length) return;
+  const d = mk('details'); d.append(mk('summary', '', 'Details'));
+  for (const b of rest) addBlock(d, b);
+  root.append(d);
 }
 window.addEventListener('message', event => {
   if (event.source !== parent || !event.data || event.data.jsonrpc !== '2.0') return;

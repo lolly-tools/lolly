@@ -149,13 +149,15 @@ test('narrow touch cards keep controls reachable, long text readable and keyboar
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'After');
   await load(resultCardResource.text, '#root', {
     verdict: 'credential-intact', report: { intent: { prompt: long } },
-    findings: Array.from({ length: 6 }, (_, i) => ({ label: 'Finding', summary: long + i })),
+    findings: ['credential', 'made-with', 'ai', 'licence', 'personal', 'hidden'].map(id => ({
+      id, label: id, state: 'x', tone: 'quiet', strength: 'none', strengthLabel: '', word: long + id, detail: '', names: [], evidence: [],
+    })),
   });
   const summary = frame.locator('summary');
   await summary.scrollIntoViewIfNeeded();
-  assert.equal(await frame.locator('li:visible').count(), 3);
+  assert.equal(await frame.locator('dd:visible').count(), 4);
   await summary.tap();
-  await frame.locator('details[open] li').first().waitFor({ state: 'visible', timeout: 3000 });
-  assert.equal(await frame.locator('li:visible').count(), 6);
+  await frame.locator('details[open] dd').first().waitFor({ state: 'visible', timeout: 3000 });
+  assert.equal(await frame.locator('dd:visible').count(), 6);
   assert.deepEqual(await layout(), { overflow: false, small: [] });
 });
