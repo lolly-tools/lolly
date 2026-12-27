@@ -1515,17 +1515,20 @@ function fitTrack(seed: number, opts: Omit<LofiOptions, 'repeat'>, target: numbe
       while (from > 0 && (tune[from - 1]!.section === 'outro' || tune[from - 1]!.section === 'rest')) from--;
       const outro = tune.slice(from);
       const want = left - outro.length;
-      let cut = Math.min(from, 4);
+      const minCut = out.length > 0 ? FIT_PART : 4;
+      let cut = 0;
       let best = Infinity;
-      for (let i = 4; i <= from; i += 4) {
+      for (let i = minCut; i <= from; i += 4) {
         if (tune[i - 1]!.section === 'build') continue;   // a build must break into its drop
+        if (out.length > 0 && i + outro.length > left + FIT_SLACK) continue;
         const ends = i === from || tune[i]!.section !== tune[i - 1]!.section;
         const miss = Math.abs(i - want) + (ends ? 0 : 2);
         if (miss < best) { best = miss; cut = i; }
       }
-      // A later tune joins only with a real part of itself: an intro run straight into an
-      // outro is a scrap, and the track ends better on the previous song.
+      // A later tune joins only with a real part of itself within slack: an intro run
+      // straight into an outro is a scrap, and the track ends better on the previous song.
       if (out.length > 0 && cut < FIT_PART) break;
+      if (cut === 0) cut = Math.min(from, 4);
       out.push(...tune.slice(0, cut), ...outro);
       break;
     }
