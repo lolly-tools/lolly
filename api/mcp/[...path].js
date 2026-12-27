@@ -224942,25 +224942,43 @@ function matchInputs(toolId, fields2, raw, palette) {
   }
   return { inputs, matches: matches3 };
 }
-function namedItem(items2, raw) {
-  if (typeof raw !== "string" || raw.length > 128 || !/^[\p{L}\p{N}][\p{L}\p{N} _,·()&-]*$/u.test(raw)) return;
+function namedItems(items2, raw) {
+  if (typeof raw !== "string" || raw.length > 128 || !/^[\p{L}\p{N}][\p{L}\p{N} _,·()&-]*$/u.test(raw)) return [];
   const exact = items2.find((item2) => item2.id === raw);
-  if (exact) return exact;
+  if (exact) return [exact];
   const slug4 = toolSlug(raw);
-  const names = items2.filter((item2) => item2.id === slug4 || item2.name.toLowerCase() === raw.toLowerCase());
-  if (names.length > 1) throw new InputMatchError("Several catalog items match. Use an exact id.");
-  return names[0];
+  return items2.filter((item2) => item2.id === slug4 || item2.name.toLowerCase() === raw.toLowerCase());
 }
-function matchCatalog(args, catalog, qrDefault) {
-  const tool = namedItem(catalog, qrDefault && args.toolId === void 0 ? "qr-code" : args.toolId);
+function oneItem(items2) {
+  if (items2.length > 1) {
+    const choices2 = items2.slice(0, 4).map((item2) => item2.id + " (" + item2.name.slice(0, 64) + ")");
+    throw new InputMatchError("Several catalog items match. Use an exact id from " + choices2.join(", ") + ".");
+  }
+  return items2[0];
+}
+async function byInputNames(items2, args, chat) {
+  const raw = chat ? args.patch ?? args.inputs : args.inputs;
+  if (items2.length < 2 || items2.length > 4 || args.draftId || !raw || typeof raw !== "object" || Array.isArray(raw)) return oneItem(items2);
+  const keys2 = Object.keys(raw);
+  if (!keys2.length || keys2.length > 32) return oneItem(items2);
+  const candidates2 = await Promise.all(items2.map((item2) => loadToolCached(item2.id)));
+  const fits = items2.filter((item2, i) => keys2.every((id5) => {
+    const field3 = matchField(item2.id, id5, candidates2[i].manifest.inputs);
+    return field3 && matchableScalar(field3);
+  }));
+  return fits.length === 1 ? fits[0] : oneItem(items2);
+}
+async function matchCatalog(args, catalog, chat) {
+  const candidates2 = namedItems(catalog, chat && args.toolId === void 0 ? "qr-code" : args.toolId);
+  const tool = await byInputNames(candidates2, args, chat);
   if (!tool) return args;
   const result = { ...args };
   if (args.toolId !== void 0) result.toolId = tool.id;
-  const template = namedItem(tool.templates ?? [], args.templateId);
+  const template = oneItem(namedItems(tool.templates ?? [], args.templateId));
   if (template) {
     result.templateId = template.id;
     if (typeof args.presetId === "string" && !/^[a-z0-9-]+$/.test(args.presetId)) {
-      const preset = namedItem(template.presets ?? [], args.presetId);
+      const preset = oneItem(namedItems(template.presets ?? [], args.presetId));
       if (preset) result.presetId = preset.id;
     }
   }
@@ -237256,7 +237274,7 @@ async function callTool(name, args, holdResult, workChat) {
       "lolly_look",
       "lolly_sample_color",
       "lolly_trace_edges"
-    ].includes(name)) args = matchCatalog(args, (await loadIndex()).tools, name === chatTool.name);
+    ].includes(name)) args = await matchCatalog(args, (await loadIndex()).tools, name === chatTool.name);
     if (name === chatTool.name) return editChat(args, renderForLook, WEB_BASE, workChat);
     if (args.fields !== void 0 && args.document !== void 0) {
       const document2 = inputObject(args.document);

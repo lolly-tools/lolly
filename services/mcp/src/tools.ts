@@ -1175,7 +1175,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
     if (!workChat && (typeof args.toolId === 'string' || typeof args.templateId === 'string') && [
       'lolly_describe_tool', 'lolly_chat_edit', 'lolly_compile', 'lolly_inspect', 'lolly_measure', 'lolly_validate',
       'lolly_render', 'lolly_build_url', 'lolly_look', 'lolly_sample_color', 'lolly_trace_edges',
-    ].includes(name)) args = matchCatalog(args, (await loadIndex()).tools, name === chatTool.name);
+    ].includes(name)) args = await matchCatalog(args, (await loadIndex()).tools, name === chatTool.name);
     if (name === chatTool.name) return editChat(args, renderForLook, WEB_BASE, workChat);
     if (args.fields !== undefined && args.document !== undefined) {
       const document = inputObject(args.document);

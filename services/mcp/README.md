@@ -101,7 +101,10 @@ Lolly uses the active palette and reports the swatch name and hex. Show the
 returned colour and any contrast warning before approving the QR.
 
 - A registered tool, template or visible preset can be named by a unique
-  display name. Keep retired preset IDs exact.
+  display name. If one tool's name matches another tool's ID, Lolly checks
+  which tool accepts all the fields. For example, `Quote` with `discount`
+  and `currency` selects Sales Quote. Without distinguishing fields, choose
+  `quote` or `quote-card` explicitly. Keep retired preset IDs exact.
 - An editable field accepts a unique label or a change in case or word
   separators. Selects can use labels and declared aliases. Plain numeric
   strings and `true` or `false` become typed values only in matching controls.

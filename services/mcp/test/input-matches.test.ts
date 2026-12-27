@@ -108,7 +108,7 @@ test('template display names agree across draft and validation, with retired pre
   const catalog = [{ id: 'card', name: 'Card', version: '1.0.0', status: 'stable', formats: ['png'], templates: [
     { id: 'poster', name: 'Event poster', presets: [{ id: 'wide', name: 'Wide banner' }] },
   ] }];
-  assert.deepEqual(matchCatalog({ toolId: 'Card', templateId: 'Event poster', presetId: 'Wide banner' }, catalog, false),
+  assert.deepEqual(await matchCatalog({ toolId: 'Card', templateId: 'Event poster', presetId: 'Wide banner' }, catalog, false),
     { toolId: 'card', templateId: 'poster', presetId: 'wide' });
 });
 
@@ -123,4 +123,19 @@ test('a misplaced preset gets a correction without starting a different tool', a
   assert.equal(applied.heading, 'Local trial');
   assert.equal(applied.currency, 'USD');
   assert.equal(applied.discount, 10);
+});
+
+test('a display name colliding with another tool id needs distinguishing fields', async () => {
+  const ambiguous = await callTool('lolly_chat_edit', { toolId: 'Quote', textOnly: true });
+  assert.ok(ambiguous.isError);
+  assert.match(JSON.stringify(ambiguous.content), /quote-card/);
+  assert.match(JSON.stringify(ambiguous.content), /quote \(Sales Quote\)/);
+  const sale = await callTool('lolly_chat_edit', {
+    toolId: 'Quote', patch: { title: 'Local trial', discount: '10', currency: 'US dollar (USD)' }, textOnly: true,
+  });
+  assert.equal((sale.structuredContent as { toolId: string }).toolId, 'quote');
+  const card = await callTool('lolly_validate', { toolId: 'Quote', inputs: { quote: 'Hello' } });
+  assert.equal((card.structuredContent as { ok: boolean }).ok, true);
+  const exact = await callTool('lolly_validate', { toolId: 'quote', inputs: { quote: 'Hello' } });
+  assert.equal((exact.structuredContent as { ok: boolean }).ok, false);
 });
