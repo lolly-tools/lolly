@@ -68,18 +68,46 @@ test('renderAuthorship shows verified Content Credential author, catalog creator
   assert.match(selfDeclared.dlg.querySelector('[data-authorship]')!.textContent ?? '', /A\. Self · self-declared/);
 });
 
-test('renderOrigins and renderPassport show camera capture from a valid Content Credential', () => {
+test('renderOrigins and renderPassport require a trusted valid credential for camera capture', () => {
   const photo = { id: 'lolly/photos/test', type: 'raster', format: 'jpg', url: '/test.jpg', meta: { license: 'CC0-1.0' } } as unknown as AssetRef;
-  const cred = { found: true, state: 'valid', trusted: true, author: 'Andy Fitzsimon', origin: 'camera' as const, camera: 'FUJIFILM X-S20' };
-  const dt = mkCtx(photo, cred);
+  const trusted = { found: true, state: 'valid', trusted: true, author: 'Andy Fitzsimon', origin: 'camera' as const, camera: 'FUJIFILM X-S20' };
+  const dt = mkCtx(photo, trusted);
   renderOrigins(dt);
   assert.equal(dt.dlg.querySelector('[data-origins]')!.textContent, 'Captured by a camera · FUJIFILM X-S20 · Content Credential');
-  renderPassport(dt, cred);
+  renderPassport(dt, trusted);
   assert.match(dt.dlg.querySelector('[data-passport]')!.textContent ?? '', /camera capture/i);
+
+  const untrusted = { found: true, state: 'valid', trusted: false, author: 'Spoofed', origin: 'camera' as const, camera: 'FakeCam' };
+  const dtUntrusted = mkCtx(photo, untrusted);
+  renderOrigins(dtUntrusted);
+  assert.equal(dtUntrusted.dlg.querySelector('[data-origins]')!.textContent, 'Not recorded');
+  renderAuthorship(dtUntrusted);
+  assert.equal(dtUntrusted.dlg.querySelector('[data-authorship]')!.textContent, 'Not declared');
+  renderPassport(dtUntrusted, untrusted);
+  assert.doesNotMatch(dtUntrusted.dlg.querySelector('[data-passport]')!.textContent ?? '', /camera capture/i);
 
   const empty = mkCtx(photo, null);
   renderOrigins(empty);
   assert.equal(empty.dlg.querySelector('[data-origins]')!.textContent, 'Not recorded');
+});
+
+test('renderAuthorship preserves focus across async re-renders', () => {
+  const photo = { id: 'user/upload/1', type: 'raster', format: 'jpg', url: '/u.jpg', meta: {} } as unknown as AssetRef;
+  const dt = mkCtx(photo, null, true);
+  dt.dlg.open = true;
+  document.body.append(dt.dlg);
+  try {
+    renderAuthorship(dt);
+    const btn = dt.dlg.querySelector<HTMLButtonElement>('[data-act="author-declare"]');
+    assert.ok(btn);
+    btn.focus();
+    assert.equal(document.activeElement, btn);
+    dt.verifiedCred = { found: true, state: 'valid', trusted: true, author: 'Andy Fitzsimon' };
+    renderAuthorship(dt);
+    assert.equal(document.activeElement?.getAttribute('data-act'), 'author-declare');
+  } finally {
+    dt.dlg.remove();
+  }
 });
 
 test('mountAssetInspectorDock keeps Source history below Checks at the very bottom', async () => {

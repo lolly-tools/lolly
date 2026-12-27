@@ -127,6 +127,9 @@ export const renderOrigins = (dt: DetailsCtx): void => {
   const { cat, dlg, isUser, ref } = dt;
   const dd = dlg.querySelector<HTMLElement>('[data-origins]');
   if (!dd) return;
+  const activeAct = dlg.ownerDocument?.activeElement instanceof HTMLElement && dd.contains(dlg.ownerDocument.activeElement)
+    ? dlg.ownerDocument.activeElement.dataset.act
+    : undefined;
   dd.replaceChildren();
   const kind = assetAiKind(ref);
   const declaredByUser = !!(ref.meta as Record<string, unknown> | undefined)?.aiOriginsDeclared;
@@ -136,7 +139,7 @@ export const renderOrigins = (dt: DetailsCtx): void => {
     state.appendChild(cat.thumbs.genAiPillEl());
     state.append(` ${kind === 'full' ? t('AI-generated') : t('AI-assisted')}`);
     if (!declaredByUser) state.append(` · ${isUser ? t('read from the file') : t('recorded by the catalog')}`);
-  } else if (dt.verifiedCred?.found && dt.verifiedCred.state === 'valid' && dt.verifiedCred.origin === 'camera') {
+  } else if (dt.verifiedCred?.found && dt.verifiedCred.state === 'valid' && dt.verifiedCred.trusted && dt.verifiedCred.origin === 'camera') {
     const parts = [t('Captured by a camera')];
     if (dt.verifiedCred.camera) parts.push(dt.verifiedCred.camera);
     parts.push(t('Content Credential'));
@@ -168,6 +171,7 @@ export const renderOrigins = (dt: DetailsCtx): void => {
     note.textContent = t('Your declaration is saved with the asset record.');
     dd.appendChild(note);
   }
+  if (activeAct) dd.querySelector<HTMLElement>(`[data-act="${activeAct}"]`)?.focus({ preventScroll: true });
 };
 // ── The provenance passport (plans/136 W2a): one glanceable card - the
 // flat lamp strip over an INLINE credential check of the asset's own
@@ -202,7 +206,7 @@ export const renderPassport = (dt: DetailsCtx, cred: 'checking' | 'unchecked' | 
       ? { id: 'origin', label: t('Origin'), state: 'fact', word: kind === 'full' ? t('AI-generated') : t('AI-assisted') }
       : maker?.vendor
         ? { id: 'origin', label: t('Origin'), state: 'hint', word: t('likely AI-made'), detail: tRaw('This file is packaged the way {vendor} AI products package downloads ({hint}). A signal, not proof.', { vendor: maker.vendor, hint: maker.hint ?? '' }) }
-        : cred && typeof cred === 'object' && cred.found && cred.state === 'valid' && cred.origin === 'camera'
+        : cred && typeof cred === 'object' && cred.found && cred.state === 'valid' && cred.trusted && cred.origin === 'camera'
           ? { id: 'origin', label: t('Origin'), state: 'fact', word: t('camera capture') }
           : { id: 'origin', label: t('Origin'), state: 'unlit', word: t('not declared') },
     sigFresh

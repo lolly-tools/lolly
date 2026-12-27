@@ -3010,7 +3010,7 @@ export async function listAssetsCli(query?: string, opts: { type?: string; json?
   // a pack mounted once outside the brands (an emoji pack, plan 252) is discoverable
   // whichever profile is active.
   const index = readAssetIndex() as {
-    assets: Array<{ id: string; name?: string; type: string; tags?: string[] }>;
+    assets: Array<{ id: string; name?: string; type: string; tags?: string[]; deprecated?: boolean }>;
   };
   const q = (query ?? '').trim().toLowerCase();
   const type = opts.type?.trim().toLowerCase();
@@ -3026,6 +3026,7 @@ export async function listAssetsCli(query?: string, opts: { type?: string; json?
     }
   }
   const matches = index.assets.filter(a => {
+    if (a.deprecated) return false;
     if (type && a.type.toLowerCase() !== type) return false;
     if (!q) return true;
     const hay = `${a.id} ${a.name ?? ''} ${(a.tags ?? []).join(' ')}`.toLowerCase();

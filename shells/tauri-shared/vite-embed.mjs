@@ -51,7 +51,7 @@ import {
 // Asset-id prefixes the neutral seed EXCLUDES. An id prefix, not a path glob,
 // so a future asset added to an excluded family stays excluded. Everything
 // else in the lolly-start asset index ships with its bytes.
-const NEUTRAL_EXCLUDED_ASSET_PREFIXES = ['lolly/loops/', 'lolly/modules/'];
+const NEUTRAL_EXCLUDED_ASSET_PREFIXES = ['lolly/loops/', 'lolly/modules/', 'lolly/photos/'];
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -368,6 +368,7 @@ export function assertDistState({ outDirDefault, mode, iosAppStore = isIosAppSto
         mustNot('catalog/og', 'the neutral seed carries no og cards');
         mustNot('catalog/assets/lolly/loops', 'excluded asset family (NEUTRAL_EXCLUDED_ASSET_PREFIXES)');
         mustNot('catalog/assets/lolly/modules', 'excluded asset family (NEUTRAL_EXCLUDED_ASSET_PREFIXES)');
+        mustNot('catalog/assets/lolly/photos', 'excluded asset family (NEUTRAL_EXCLUDED_ASSET_PREFIXES)');
         mustNot('info/audio', 'the removed docs narration must not embed');
         mustNot('info/audio-index.json', 'the removed docs narration playlist must not embed');
         const index = JSON.parse(readFileSync(join(outDir, 'catalog/assets/index.json'), 'utf8'));
