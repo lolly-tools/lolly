@@ -68,3 +68,27 @@ test('a Trash-style move through restore keeps the save time, so the moved copy 
   await restoreBackupSessions(laptop, entries as Record<string, Uint8Array<ArrayBuffer>>, {});
   assert.equal((await laptop.load('qr-code:1'))?.url, 'newer on the laptop');
 });
+
+test('a delayed iOS preview cannot overwrite a second editor save or revive a deleted session', async () => {
+  const { editorStorage } = await import('../shells/tauri-mobile/bridge-overrides/editor-storage.ts');
+  const fs = fakeStateFs();
+  const updates: string[] = [];
+  const windows = { publish: (kind: string) => updates.push(kind) };
+  const left = editorStorage(createFsStateAPI(fs), windows);
+  const right = editorStorage(createFsStateAPI(fs), windows);
+  const slot = 'qr-code:1';
+  const old = { __toolId: 'qr-code', url: 'old' };
+  const fresh = { __toolId: 'qr-code', url: 'new' };
+  const thumb = 'data:image/png;base64,AA==';
+  await left.save(slot, old);
+  await right.save(slot, fresh);
+  await left.save(slot, old, thumb);
+  assert.equal((await right.load(slot))?.url, 'new');
+  await left.delete(slot);
+  await right.save(slot, fresh, thumb);
+  assert.equal(await left.load(slot), null);
+  assert.deepEqual(updates, ['projects', 'projects', 'projects']);
+  await right.save(slot, fresh);
+  await right.save(slot, fresh, thumb);
+  assert.equal(updates.length, 5, 'an up-to-date preview still commits');
+});

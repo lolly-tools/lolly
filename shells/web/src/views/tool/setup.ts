@@ -1,4 +1,5 @@
 import { canvasBlockBooleanValue } from '../../lib/canvas-block-input.ts';
+import { editorWindows } from '../../lib/editor-windows.ts';
 import { RETIRED_INTO_VIEW } from '../../lib/tool-retired-views.ts';
 import { RESULT_CONTEXT_PARAMS } from '../../lib/tool-url-state.ts';
 import { getDesignPublication, restoreDesignPublication } from '../../lib/design-tool-publication.ts';
@@ -67,7 +68,7 @@ import { carriedEmojiPins } from '../tool-session-snapshot.ts';
 import { partnerKitOffer } from '../../lib/partner-kit-state.ts';
 import { _sliderDragging, fileToRef, fmtBytes, makeBlocksDropper, syncInputs } from '../tool-inputs.ts';
 import { cappedFileRef, fileInputCap } from '../../lib/file-input-ref.ts';
-import { notifyToolInputMount, guardDocumentEdits, getInputPolicy, policyValuesFor, toolStartValues } from '../../lib/input-policy.ts';
+import { documentReadOnlyNote, notifyToolInputMount, guardDocumentEdits, getInputPolicy, policyValuesFor, toolStartValues } from '../../lib/input-policy.ts';
 import { createLiveControls, mountSidebarLiveControls, registerLiveControls } from '../live-controls.ts';
 import { mountCaptureSignin } from '../capture-signin.ts';
 import { captureThumbnail, renderActions } from '../tool-actions.ts';
@@ -1217,6 +1218,7 @@ export function mountActions(tview: ToolViewCtx): void {
   // A P2P host owns the shared document (plan 221 section 9), so its own history keeps
   // the converged document; every other shared mount keeps none on this device.
   const historyRole = mountHistoryRole({ toolId, collabHandle, ephemeralState, sessionSource: !!getCollabSessionSource() });
+  const participation = historyParticipation(tview.tool.manifest, historyRole.shared);
   const actionsApi = renderActions(
     actionsEl,
     tview.tool.manifest,
@@ -1243,7 +1245,7 @@ export function mountActions(tview: ToolViewCtx): void {
         ...(tview.templateOrigin ? { __template: tview.templateOrigin } : {}),
         ...carriedEmojiPins(runtime.emoji, tview.initialValues),
         ...tview.documentMeta?.() }),
-      ...historyParticipation(tview.tool.manifest, historyRole.shared),
+      ...participation,
     }
   ); tview.actionsApi = actionsApi;
   if (!tview.isFull && !tview.autoExport && !tview.autoCopy) mountLifecycle.add('recovery notice', mountRecoveryNotice(viewEl, {
@@ -1309,6 +1311,28 @@ export function mountActions(tview: ToolViewCtx): void {
     runtime, host: tview.host, policy: tview.tool.manifest.designTool, actions: tview.actionsEl,
   }));
   tview.revisionChanged = () => actionsApi?.history?.changed();
+  if (editorWindows && participation.localHistory && !collabHandle && !ephemeralState && !getCollabSessionSource()
+      && !tview.isFull && !tview.isPresent && !tview.autoExport && !tview.autoCopy && !tview.urlNostage
+      && !tview.urlFlags.has('readonly') && actionsApi?.getSlot && (!slot || openedSession.savedSession)) {
+    const link = editorWindows.mount({
+      runtime, tool: toolId, version: tview.tool.manifest.version, excluded: participation.notKept,
+      slot: () => actionsApi.getSlot?.() ?? null,
+      writable: () => !mountLifecycle.disposed && !tview.collabHandle && !getCollabSessionSource() && !documentReadOnlyNote(toolId),
+      allows(id, value) {
+        const policy = getInputPolicy(toolId, id);
+        return !policy || (policy.mode === 'choice' && !Object.hasOwn(policyValuesFor(toolId, [{ id, value }]), id));
+      },
+      applied(ids) {
+        tview.inputHistory.endGesture();
+        for (const id of ids) tview.dirtyParams.add(id);
+        tview.session.markSessionDirty();
+        tview.session.syncUrl();
+      },
+    });
+    const priorChanged = tview.revisionChanged;
+    tview.revisionChanged = () => { priorChanged(); link.changed(); };
+    mountLifecycle.add('local editor', link.dispose);
+  }
   const capture = mountCollabActionHistory({ handle: collabHandle, snapshot: actionsApi?.sessionState,
     toolId, slot: actionsApi?.getSlot?.(), open: () => revisionPanel.open() }); tview.capture = capture;
   if (capture) {

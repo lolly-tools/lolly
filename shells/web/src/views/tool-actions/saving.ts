@@ -7,6 +7,7 @@
  * a value (an event listener), goes through `ta.<module>.<fn>`. Extracted verbatim
  * from renderActions() by scripts/split-closure.ts.
  */
+import { editorWindows } from '../../lib/editor-windows.ts';
 import { announce } from '../../a11y.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { retainInline } from '../../lib/direct-render.ts';
@@ -121,7 +122,7 @@ export async function performSave(ta: ActionsCtx,
   try {
     // Reuse the session's slot after the first save (or when resuming an existing
     // session) so a re-save updates it in place; only mint a new slot the first time.
-    const slot = ta.activeSlot || `${manifest.id}:${Date.now()}`;
+    const slot = ta.activeSlot || `${manifest.id}:${editorWindows ? crypto.randomUUID() : Date.now()}`;
     const data = ta.automaticHistory ? keptSnapshot(ta) : sessionSnapshot(ta);
     // Durable FIRST. The thumbnail is best-effort decoration, but it used to be
     // AWAITED ahead of the write - so in a throttled tab (hidden or occluded:
@@ -170,6 +171,7 @@ export async function performSave(ta: ActionsCtx,
     // duplicate (see activeSlot above). Set before filing so a fresh first-save is
     // both filed into its folder AND pinned as the active slot for later edits.
     ta.activeSlot = slot;
+    editorWindows?.saved(ta.runtime);
     // Bind any linked story created on this unsaved runtime to its saved session slot
     // so reopening the saved slot in a fresh runtime finds the same story (Plan 428).
     try {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { editorWindows } from '../lib/editor-windows.ts';
 import { aiAllowed, callAiApi } from '../lib/ai-policy.ts';
 /**
  * Web implementation of the v1 capability bridge.
@@ -147,7 +148,9 @@ export async function createBridge(): Promise<WebHost> {
 
   // Order matters: assets depends on db; export depends on host for watermark style.
   host.state = createStateAPI(db, REVISION_STORES.every(name => db.objectStoreNames.contains(name)) ? createRevisionStore(db) : undefined);
-  host.profile = createProfileAPI(db);
+  const profile = createProfileAPI(db);
+  host.profile = profile;
+  editorWindows?.profile(profile);
   // Shell-internal like previews (not part of HostV1): Content Credentials device
   // identity + CA cert. A lazy facade - all five methods are async, and its only
   // callers are the /profile view's credentials card and tool-actions' signer

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { editorWindows } from '../lib/editor-windows.ts';
 import { startPickerAssetDrag } from '../lib/card-drag-motion.ts';
 import { liftCard } from '../lib/card-launch.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
@@ -422,10 +423,12 @@ async function render(
   // Load the folder tree once whenever it could be shown (the Projects tab or the
   // "Your images" folder grouping), so a slot that only offers saved creations (no
   // upload) still gets its projects.
-  const foldersReady: Promise<void> = showProjects
+  const loadFolders = (): Promise<void> => showProjects
     ? folderStore.list().then(fs => { folders = fs; foldersLoaded = true; })
         .catch(() => { foldersLoaded = true; })
     : Promise.resolve();
+
+  const foldersReady = loadFolders();
 
   // A vector slot wants vector renders, so only tools that can emit SVG qualify.
   const needsSvg = opts.type === 'vector';
@@ -2111,13 +2114,15 @@ async function render(
 
   // Load the user's saved images (filtered to the requested type) in parallel with
   // the library - they don't depend on each other.
-  if (showUserAssets) {
-    Promise.all([
+  async function loadUploads(first: boolean): Promise<void> {
+    if (!showUserAssets) return;
+    await Promise.all([
       listUploadsWithThumbs(host),
       foldersReady, // shared with the Projects tab; sets `folders`
       profileReady,
     ])
       .then(([list]) => {
+        if (closed) return;
         // An `image` slot accepts raster OR vector (SVG); every other type is exact.
         // An `image` slot whose caller declared `motion` (the tool has an onFrame
         // hook, so the live frame loop can PLAY a video through the effect - see
@@ -2143,14 +2148,14 @@ async function render(
         // An upload takes a look too: fetch the looks for this pane when the Catalogue
         // holds no photo of its own (loadPhotoTreatments redraws this pane with them).
         if (userAssets.some(isTreatableRef)) void loadPhotoTreatments();
-        if (collect?.guided && !opts.initialFolder && !userTouched && !userAssets.length && activeTab === 'uploads') setTab(sessions?.length ? 'sessions' : 'library');
+        if (first && collect?.guided && !opts.initialFolder && !userTouched && !userAssets.length && activeTab === 'uploads') setTab(sessions?.length ? 'sessions' : 'library');
         markIncompatibleTiles();
         renderFavourites();
         // "Private assets first and default" (plan 216 item 5), resolved now that we
         // know there ARE some: with no initialTab / remembered tab / collect intent,
         // and only if the user hasn't already moved, open the uploads pane. Empty
         // uploads never reaches here (length 0), so the default stays Catalogue.
-        if (autoUploadsDefault && !userTouched && userAssets.length > 0 && activeTab === 'library') setTab('uploads');
+        if (first && autoUploadsDefault && !userTouched && userAssets.length > 0 && activeTab === 'library') setTab('uploads');
         // Images just arrived - refresh Projects so folder item tiles + counts fill in.
         if (activeTab === 'projects') renderProjects(searchInput.value.trim().toLowerCase());
       })
@@ -2165,9 +2170,11 @@ async function render(
 
   // Load saved sessions in parallel too (only when composing is possible). Restrict
   // to single-tool sessions whose tool still ships AND can render an image.
-  if (allowToolUrl) {
-    host.state.list()
+  async function loadSessions(): Promise<void> {
+    if (!allowToolUrl) return;
+    await host.state.list()
       .then(list => {
+        if (closed) return;
         sessions = (list ?? [])
           .filter(e => e.slot && !e.slot.startsWith('__batch__:') && !e.slot.startsWith('__learning__:') && !isHiddenSlot(e.slot)) // single-tool, not trashed
           // Collect mode files the SESSION itself (kept editable), so any single-tool
@@ -2193,6 +2200,17 @@ async function render(
         else if (activeTab === 'projects') renderProjects(searchInput.value.trim().toLowerCase());
       });
   }
+
+  const initialLibrary = Promise.all([foldersReady, loadUploads(true), loadSessions()]);
+  const stopWatching = editorWindows?.watch(async () => {
+    await initialLibrary;
+    if (closed) return;
+    await loadFolders();
+    if (closed) return;
+    await Promise.all([loadUploads(false), loadSessions()]);
+    if (!closed && activeTab === 'projects') renderProjects(searchInput.value.trim().toLowerCase());
+  });
+  if (stopWatching) templateAbort.signal.addEventListener('abort', stopWatching, { once: true });
 
   try {
     const [queried, checker] = await Promise.all([

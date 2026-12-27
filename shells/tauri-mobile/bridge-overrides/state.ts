@@ -22,6 +22,9 @@
  * workspaces, so the plugin lives only in this shell's node_modules).
  */
 
+import { editorWindows } from '../../web/src/lib/editor-windows.ts';
+import { installEditorPeers } from './editor-peers.ts';
+import { editorStorage } from './editor-storage.ts';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import {
@@ -58,7 +61,9 @@ const appDataFs: StateFs = {
 
 // createStateAPI signature matches the web shell (db param ignored - not needed here).
 export function createStateAPI(_db: StateDb): WebStateAPI {
-  return createFsStateAPI(appDataFs);
+  installEditorPeers();
+  const state = createFsStateAPI(appDataFs);
+  return editorWindows ? editorStorage(state, editorWindows) : state;
 }
 
 // ── Instance-pack store backend (plans/132 wave 3) ────────────────────────────

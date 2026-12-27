@@ -23,6 +23,7 @@
  * re-export forwards them; the local createAssetsAPI below shadows the starred one
  * per ES module semantics - the export.ts override's exact pattern.
  */
+import { editorWindows } from '../../web/src/lib/editor-windows.ts';
 import {
   BaseDirectory, exists, mkdir, readFile, writeFile, readTextFile, writeTextFile, readDir, remove,
 } from '@tauri-apps/plugin-fs';
@@ -71,6 +72,7 @@ export function createAssetsAPI(
     db as unknown as RealAssetsDb,
     appDataFs,
     (level, message, ctx) => console[level === 'error' ? 'error' : 'warn'](`[lolly:user-assets] ${message}`, ctx ?? ''),
+    () => editorWindows?.publish('uploads'),
   );
   return createWebAssetsAPI(mirrored as unknown as Parameters<typeof createWebAssetsAPI>[0], opts);
 }
