@@ -37,6 +37,7 @@ import type {
   UpscaleFeasibility, UpscaleFrame, UpscaleModelId, UpscaleModelInfo, UpscaleOpts, UpscaleProgress,
 } from '@lolly-tools/core/host-v1';
 import { openDB } from '../bridge/db.ts';
+import { modelFile } from './model-manifest.ts';
 import { abortError as makeAbortError } from './util/abort.ts';
 import {
   createDebugLogger, createModelFetcher, loadOrt, makeCanvas, packNchw01, serializeSessionCreate,
@@ -174,8 +175,10 @@ function loadSession(fileName: string, onDownload?: (p: FetchProgress) => void):
 export async function modelCached(id: UpscaleModelId): Promise<boolean> {
   try {
     const db = await openDB();
-    const key = await db.getKey(UPSCALE_MODEL_STORE, UPSCALE_MODEL_FILES[id]);
-    return key !== undefined;
+    const name = UPSCALE_MODEL_FILES[id];
+    const current = modelFile(`/models/${UPSCALE_MODEL_DIR}/${name}`)?.immutableUrl;
+    if (current && await db.getKey(UPSCALE_MODEL_STORE, current) !== undefined) return true;
+    return await db.getKey(UPSCALE_MODEL_STORE, name) !== undefined;
   } catch { return false; }
 }
 
