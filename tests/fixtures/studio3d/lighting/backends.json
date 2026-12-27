@@ -15,7 +15,7 @@
         "contactAlpha": 0.4,
         "clipFraction": 0,
         "darkFraction": 0.0352,
-        "darkSpread": 0.0368
+        "darkSpread": 0.0502
       },
       "satin-torus": {
         "keyLightRatio": 1.0453,
@@ -59,7 +59,7 @@
         "contactAlpha": 0.4,
         "clipFraction": 0,
         "darkFraction": 0.0352,
-        "darkSpread": 0.0368
+        "darkSpread": 0.0502
       },
       "satin-torus": {
         "keyLightRatio": 1.0449,
