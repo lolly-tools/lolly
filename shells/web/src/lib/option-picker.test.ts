@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'node:fs';
 
+import { columns, landscapes } from './landscape-gallery.ts';
 import {
   closeOptionPicker,
   drawsAsButtons,
@@ -624,6 +625,9 @@ test('drawsAsButtons: picker, segmented and badged selects; never a plain select
 });
 
 test('Studio thumbnails keep their atlas positions when the workspace narrows the list', () => {
+  // Countryside is the first picture in the sixth row of the whole sheet.
+  const rows = Math.ceil(landscapes.length / columns);
+  assert.equal(landscapes.indexOf('country'), 5 * columns);
   const input = { id: 'landscape', value: 'country', options: [{value: 'city'}, {value:'country'}] };
   const choices = [{value: 'country', label: 'Countryside'}];
   const doc = new JSDOM('<!doctype html>').window.document;
@@ -637,7 +641,7 @@ test('Studio thumbnails keep their atlas positions when the workspace narrows th
     const marks = panel.querySelectorAll('.landscape-still');
     assert.equal(marks.length, 1);
     assert.equal(marks[0]!.getAttribute('style'), button.querySelector('.landscape-still')!.getAttribute('style'));
-    assert.match(marks[0]!.getAttribute('style')!, /background-position:0% 100%/);
+    assert.ok(marks[0]!.getAttribute('style')!.endsWith(`background-position:0% ${(5 / (rows - 1)) * 100}%`));
   }
   assert.doesNotMatch(optionPickerHtml(input, choices, 'another-tool'), /landscape-still/);
 });
