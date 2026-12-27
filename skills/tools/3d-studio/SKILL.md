@@ -29,11 +29,13 @@ Required host APIs: none. Device capabilities: none.
 | modelFormat | select |  |
 | daylight | select |  |
 | shading | select |  |
+| photoStyle | select |  |
 | shadeDark | color |  |
 | shadeLight | color |  |
 | worldSeed | number |  |
 | mist | number |  |
 | relief | number |  |
+| sceneryGrain | number |  |
 | wordFont | select |  |
 | wordWeight | number |  |
 | wordPose | select |  |
@@ -96,6 +98,9 @@ Required host APIs: none. Device capabilities: none.
 | environmentBlur | number |  |
 | environmentIntensity | number |  |
 | environmentRotation | number |  |
+| sceneryLens | select |  |
+| sceneryVantage | select |  |
+| sceneryDof | select |  |
 | sceneryCamera | vector |  |
 | camera | vector |  |
 | projection | select |  |

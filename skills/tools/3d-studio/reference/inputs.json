@@ -364,11 +364,18 @@
     "section": "Start",
     "type": "select",
     "default": "day",
-    "display": "segmented",
     "options": [
       {
         "value": "day",
         "label": "Day"
+      },
+      {
+        "value": "overcast",
+        "label": "Overcast"
+      },
+      {
+        "value": "dawn",
+        "label": "Dawn mist"
       },
       {
         "value": "gold",
@@ -377,6 +384,10 @@
       {
         "value": "blue",
         "label": "Blue"
+      },
+      {
+        "value": "night",
+        "label": "Night"
       }
     ],
     "showIf": {
@@ -406,6 +417,43 @@
     ],
     "showIf": {
       "source": "scenery"
+    }
+  },
+  {
+    "id": "photoStyle",
+    "label": "Style",
+    "section": "Start",
+    "type": "select",
+    "default": "natural",
+    "options": [
+      {
+        "value": "natural",
+        "label": "True to life"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "cinematic",
+        "label": "Cinematic"
+      },
+      {
+        "value": "kodachrome",
+        "label": "Slide film"
+      },
+      {
+        "value": "pastel",
+        "label": "Airy film"
+      },
+      {
+        "value": "monochrome",
+        "label": "Black and white"
+      }
+    ],
+    "showIf": {
+      "source": "scenery",
+      "shading": "natural"
     }
   },
   {
@@ -469,6 +517,21 @@
     "min": 50,
     "max": 170,
     "step": 5,
+    "showIf": {
+      "source": "scenery",
+      "controls": "expert"
+    }
+  },
+  {
+    "id": "sceneryGrain",
+    "label": "Film grain",
+    "section": "Scenery",
+    "type": "number",
+    "display": "slider",
+    "default": 0,
+    "min": 0,
+    "max": 100,
+    "step": 1,
     "showIf": {
       "source": "scenery",
       "controls": "expert"
@@ -3348,6 +3411,103 @@
     }
   },
   {
+    "id": "sceneryLens",
+    "label": "Lens",
+    "section": "Camera",
+    "type": "select",
+    "default": "35mm",
+    "options": [
+      {
+        "value": "18mm",
+        "label": "18 mm ultra-wide"
+      },
+      {
+        "value": "24mm",
+        "label": "24 mm wide"
+      },
+      {
+        "value": "35mm",
+        "label": "35 mm classic"
+      },
+      {
+        "value": "50mm",
+        "label": "50 mm standard"
+      },
+      {
+        "value": "85mm",
+        "label": "85 mm telephoto"
+      },
+      {
+        "value": "135mm",
+        "label": "135 mm compressed"
+      }
+    ],
+    "showIf": {
+      "source": "scenery"
+    }
+  },
+  {
+    "id": "sceneryVantage",
+    "label": "Vantage",
+    "section": "Camera",
+    "type": "select",
+    "default": "default",
+    "options": [
+      {
+        "value": "default",
+        "label": "Opening"
+      },
+      {
+        "value": "low",
+        "label": "Low hero"
+      },
+      {
+        "value": "eye",
+        "label": "Eye level"
+      },
+      {
+        "value": "overlook",
+        "label": "Overlook"
+      },
+      {
+        "value": "aerial",
+        "label": "High aerial"
+      }
+    ],
+    "showIf": {
+      "source": "scenery"
+    }
+  },
+  {
+    "id": "sceneryDof",
+    "label": "Depth of field",
+    "section": "Camera",
+    "type": "select",
+    "default": "off",
+    "options": [
+      {
+        "value": "off",
+        "label": "Off"
+      },
+      {
+        "value": "f2",
+        "label": "Shallow (f/2)"
+      },
+      {
+        "value": "f56",
+        "label": "Balanced (f/5.6)"
+      },
+      {
+        "value": "f11",
+        "label": "Deep (f/11)"
+      }
+    ],
+    "showIf": {
+      "source": "scenery",
+      "controls": "expert"
+    }
+  },
+  {
     "id": "sceneryCamera",
     "label": "View",
     "type": "vector",
@@ -3374,7 +3534,7 @@
         "label": "Lens angle",
         "default": 54,
         "min": 15,
-        "max": 80,
+        "max": 96,
         "step": 1
       },
       {
@@ -3748,7 +3908,6 @@
     "section": "Motion",
     "type": "select",
     "default": "still",
-    "display": "segmented",
     "options": [
       {
         "value": "still",
@@ -3765,12 +3924,20 @@
       {
         "value": "sweep",
         "label": "Sweep"
+      },
+      {
+        "value": "orbit",
+        "label": "Orbit"
+      },
+      {
+        "value": "crane",
+        "label": "Crane"
       }
     ],
     "showIf": {
       "source": "scenery"
     },
-    "help": "Still freezes the scene. Fixed camera keeps the view steady while the scene moves. Glide moves forward and back. Sweep travels sideways."
+    "help": "Still freezes the scene. Fixed camera keeps the view steady while the scene moves. Glide, Sweep, Orbit and Crane move smoothly around the view."
   },
   {
     "id": "motion",
@@ -4302,7 +4469,9 @@
       "source": "scenery",
       "journey": [
         "glide",
-        "sweep"
+        "sweep",
+        "orbit",
+        "crane"
       ],
       "controls": "expert"
     }
@@ -4385,7 +4554,9 @@
         "journey": [
           "fixed",
           "glide",
-          "sweep"
+          "sweep",
+          "orbit",
+          "crane"
         ]
       }
     ]
