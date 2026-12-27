@@ -14,8 +14,36 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
 import { materializeDirectory } from '../shells/web/build/materialize-directory.ts';
 import { stripModelCandidates } from '../shells/web/vite.config.js';
+
+test('closing the web dev server preserves the previously built profile', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'lolly-serve-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const outDir = join(dir, 'release');
+  mkdirSync(join(outDir, 'catalog'), { recursive: true });
+  const marker = join(outDir, 'catalog', 'built-profile');
+  writeFileSync(marker, 'previous build');
+
+  const server = await createServer({
+    root: fileURLToPath(new URL('../shells/web', import.meta.url)),
+    build: { outDir },
+    server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true, include: [] },
+    cacheDir: join(dir, 'cache'),
+    logLevel: 'error',
+  });
+  try {
+    await server.listen();
+  } finally {
+    await server.close();
+  }
+  assert.equal(readFileSync(marker, 'utf8'), 'previous build');
+  assert.equal(existsSync(join(outDir, 'tools')), false);
+  assert.equal(existsSync(join(outDir, 'schemas')), false);
+});
 
 test('profile directory and file symlinks become standalone release bytes', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'lolly-materialize-'));
