@@ -52,6 +52,24 @@ async function scan(bytes: Buffer) {
   assert.equal(hits[0]?.rawValue, destination);
 }
 
+test('clients with only text can continue a draft and reject stale edits', async () => {
+  const bad = await edit({ tool: 'private-value', includeImage: true });
+  assert.ok(bad.isError);
+  assert.match(JSON.stringify(bad.content), /toolId.*patch.*PNG/);
+  assert.doesNotMatch(JSON.stringify(bad.content), /private-value/);
+  const start = await edit({ patch: { url: destination }, textOnly: true });
+  const text = start.content[0];
+  assert.ok(text?.type === 'text');
+  const handle = /draftId ([a-f0-9-]+), revision (\d+)/.exec(text.text);
+  assert.ok(handle);
+  const args = { draftId: handle[1], revision: Number(handle[2]), patch: { color }, textOnly: true };
+  const next = await edit(args);
+  assert.deepEqual(next.structuredContent.applied, { url: destination, color });
+  assert.match(JSON.stringify(next.content), /revision 2/);
+  assert.ok(!next.structuredContent.openUrl.includes(handle[1]!));
+  assert.ok((await edit(args)).isError);
+});
+
 test('standalone image and text edits share the draft and reopen with the preset', async () => {
   const denied = await edit({ templateId: 'wifi', textOnly: true });
   assert.ok(denied.isError);
@@ -105,7 +123,7 @@ test('only the authenticated Work draft can change, with fresh scope and expiry 
   const master = { url: 'https://example.org/event', wifiKey: 'private-key', logo: 'private-asset', color: '#112233' };
   const original = structuredClone(master);
   const work: WorkChat = {
-    draftId: 'invited', origin: 'https://work.example.org', editorPath: '/draft/invited', toolId: 'qr-code',
+    draftId: 'private-handle', origin: 'https://work.example.org', editorPath: '/draft/invited', toolId: 'qr-code',
     templateId: 'website', presetId: 'ink', designSystem: 'studio', revision: 0, values: master,
     allowedInputs: ['url', 'color'], lockedInputs: ['color'], expiresAt: Date.now() + 60000,
     async preview(values, ds) {
@@ -138,6 +156,7 @@ test('only the authenticated Work draft can change, with fresh scope and expiry 
       return (await response.json() as { result: Awaited<ReturnType<typeof edit>> }).result;
     } finally { server.close(); }
   })();
+  assert.doesNotMatch(JSON.stringify(result.content[0]), /private-handle|draftId/);
   const image = result.content[1];
   assert.ok(image?.type === 'image');
   await scan(Buffer.from(image.data, 'base64'));

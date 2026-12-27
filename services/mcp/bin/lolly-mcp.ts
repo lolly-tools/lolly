@@ -8,10 +8,15 @@
  *   claude mcp add lolly -- node /path/to/lolly/services/mcp/bin/lolly-mcp.ts
  */
 
+import { Console } from 'node:console';
 import { dispatch } from '../src/server.ts';
 import { parseBoundedJson, unsupportedNodeMessage } from '@lolly-tools/node-shell/node-patch-level';
 import { LiveBridge } from '../src/live-bridge.ts';
 import type { JsonRpcRequest } from '../src/protocol.ts';
+
+// Engine and tool diagnostics share this process. Reserve stdout for the
+// explicit JSON-RPC writes below, including during the first catalog load.
+globalThis.console = new Console({ stdout: process.stderr, stderr: process.stderr });
 
 // A Node older than the Brotli fix for CVE-2026-111497 on its line is refused before the
 // first request is read. Stderr only, and nothing has reached stdout, the JSON-RPC channel.

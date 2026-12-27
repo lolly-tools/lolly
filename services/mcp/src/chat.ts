@@ -24,7 +24,7 @@ const chatProperties = {
 };
 export const chatTool: McpToolDef = {
   name: 'lolly_chat_edit', title: 'Edit a Lolly draft',
-  description: 'Update a short-lived interactive chat draft (default qr-code link) and return its live preview and editor link without saving the master. Never place private data in public links; public drafts expire after 30 minutes (max 256 per process). Do not use to export final print/PNG/SVG files (use lolly_render instead) or to build a stateless link with full export options (use lolly_build_url).',
+  description: 'Edit a temporary draft without saving the master. Start a QR with {"patch":{"url":"https://example.org"}}. PNG and editor link included by default. For edits send draftId, revision and only changed fields in patch. Never place private data in public links; public drafts expire after 30 minutes (max 256 per process). Do not use to export final print/PNG/SVG files (use lolly_render instead) or to build a stateless link with full export options (use lolly_build_url).',
   inputSchema: { type: 'object', properties: chatProperties, additionalProperties: false },
   outputSchema: CHAT_EDIT_OUTPUT_SCHEMA,
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -119,7 +119,10 @@ export async function editChat(args: Values, render: LookRender, base: string, w
   try {
     if (args.format === 'svg') return chatFailure('Previews are PNG. Use lolly_render for an SVG file.');
     const patch = args.patch === undefined ? {} : args.patch;
-    if (!object(patch) || Object.keys(patch).length > 4 || Object.keys(args).some(key => !Object.hasOwn(chatProperties, key))
+    if (Object.keys(args).some(key => !Object.hasOwn(chatProperties, key))) {
+      return chatFailure('Unsupported draft option. Use toolId only when starting a public draft. Send changes in patch. PNG is included by default. For edits include draftId and revision.');
+    }
+    if (!object(patch) || Object.keys(patch).length > 4
       || ['toolId', 'templateId', 'presetId', 'draftId'].some(key => key in args && (typeof args[key] !== 'string' || !args[key]))
       || ('textOnly' in args && typeof args.textOnly !== 'boolean')
       || ('undo' in args && typeof args.undo !== 'boolean')
@@ -241,7 +244,10 @@ export async function editChat(args: Values, render: LookRender, base: string, w
       draft.revision++;
     }
     const note = notices.map(n => n.message).join(' ');
-    content.unshift({ type: 'text', text: (note || toolId + ' draft ready (rev ' + draft.revision + ').') + ' Open in Lolly: ' + openUrl });
+    // Some clients expose only content. Keep the public edit handle out of
+    // the shareable URL and never add an invitation handle to Work text.
+    const followUp = work ? ` Revision ${draft.revision}.` : ` Edit with draftId ${draftId}, revision ${draft.revision} and a patch.`;
+    content.unshift({ type: 'text', text: (note || toolId + ' draft ready.') + followUp + ' Open in Lolly: ' + openUrl });
     if (!work) {
       publicDrafts.set(draftId, draft);
       if (publicDrafts.size > 256) publicDrafts.delete(publicDrafts.keys().next().value!);

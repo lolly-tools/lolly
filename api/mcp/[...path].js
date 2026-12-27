@@ -228156,7 +228156,7 @@ var chatProperties = {
 var chatTool = {
   name: "lolly_chat_edit",
   title: "Edit a Lolly draft",
-  description: "Update a short-lived interactive chat draft (default qr-code link) and return its live preview and editor link without saving the master. Never place private data in public links; public drafts expire after 30 minutes (max 256 per process). Do not use to export final print/PNG/SVG files (use lolly_render instead) or to build a stateless link with full export options (use lolly_build_url).",
+  description: 'Edit a temporary draft without saving the master. Start a QR with {"patch":{"url":"https://example.org"}}. PNG and editor link included by default. For edits send draftId, revision and only changed fields in patch. Never place private data in public links; public drafts expire after 30 minutes (max 256 per process). Do not use to export final print/PNG/SVG files (use lolly_render instead) or to build a stateless link with full export options (use lolly_build_url).',
   inputSchema: { type: "object", properties: chatProperties, additionalProperties: false },
   outputSchema: CHAT_EDIT_OUTPUT_SCHEMA,
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -228219,7 +228219,10 @@ async function editChat(args, render2, base, work) {
   try {
     if (args.format === "svg") return chatFailure("Previews are PNG. Use lolly_render for an SVG file.");
     const patch = args.patch === void 0 ? {} : args.patch;
-    if (!object(patch) || Object.keys(patch).length > 4 || Object.keys(args).some((key2) => !Object.hasOwn(chatProperties, key2)) || ["toolId", "templateId", "presetId", "draftId"].some((key2) => key2 in args && (typeof args[key2] !== "string" || !args[key2])) || "textOnly" in args && typeof args.textOnly !== "boolean" || "undo" in args && typeof args.undo !== "boolean" || "revision" in args && (!Number.isSafeInteger(args.revision) || Number(args.revision) < 0 || !args.draftId && !work) || "format" in args && args.format !== "png" || args.undo === true && Object.keys(patch).length > 0 || (work || args.draftId) && (args.toolId || args.templateId || args.presetId)) return chatFailure("Invalid draft request.");
+    if (Object.keys(args).some((key2) => !Object.hasOwn(chatProperties, key2))) {
+      return chatFailure("Unsupported draft option. Use toolId only when starting a public draft. Send changes in patch. PNG is included by default. For edits include draftId and revision.");
+    }
+    if (!object(patch) || Object.keys(patch).length > 4 || ["toolId", "templateId", "presetId", "draftId"].some((key2) => key2 in args && (typeof args[key2] !== "string" || !args[key2])) || "textOnly" in args && typeof args.textOnly !== "boolean" || "undo" in args && typeof args.undo !== "boolean" || "revision" in args && (!Number.isSafeInteger(args.revision) || Number(args.revision) < 0 || !args.draftId && !work) || "format" in args && args.format !== "png" || args.undo === true && Object.keys(patch).length > 0 || (work || args.draftId) && (args.toolId || args.templateId || args.presetId)) return chatFailure("Invalid draft request.");
     const draft = work ?? standalone(args);
     if (!draft || expired(draft) || args.draftId && draft.draftId !== args.draftId) return chatFailure("Invitation or draft unavailable or expired.");
     const { toolId, templateId, presetId, revision, draftId } = draft;
@@ -228330,7 +228333,8 @@ async function editChat(args, render2, base, work) {
       draft.revision++;
     }
     const note = notices.map((n8) => n8.message).join(" ");
-    content2.unshift({ type: "text", text: (note || toolId + " draft ready (rev " + draft.revision + ").") + " Open in Lolly: " + openUrl });
+    const followUp = work ? ` Revision ${draft.revision}.` : ` Edit with draftId ${draftId}, revision ${draft.revision} and a patch.`;
+    content2.unshift({ type: "text", text: (note || toolId + " draft ready.") + followUp + " Open in Lolly: " + openUrl });
     if (!work) {
       publicDrafts.set(draftId, draft);
       if (publicDrafts.size > 256) publicDrafts.delete(publicDrafts.keys().next().value);

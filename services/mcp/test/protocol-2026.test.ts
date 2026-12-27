@@ -101,10 +101,17 @@ test('stdio drains requests at EOF and keeps diagnostics off stdout', async () =
   const output = new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
     let stdout = '', stderr = '';
     child.stdout!.on('data', data => { stdout += data; }); child.stderr!.on('data', data => { stderr += data; });
-    child.on('error', reject); child.on('exit', code => code === 0 ? resolve({ stdout, stderr }) : reject(new Error(stderr)));
+    child.on('error', reject); child.on('close', code => code === 0 ? resolve({ stdout, stderr }) : reject(new Error(stderr)));
   });
-  child.stdin!.end(JSON.stringify(request('server/discover')) + '\n');
+  const edit = request('tools/call', { name: 'lolly_chat_edit', arguments: {
+    patch: { url: 'https://example.org/event' }, textOnly: true,
+  } });
+  child.stdin!.end([request('server/discover'), { ...edit, id: 1 }].map(r => JSON.stringify(r)).join('\n') + '\n');
   const out = await output;
-  assert.equal(JSON.parse(out.stdout).result.resultType, 'complete');
+  const replies = out.stdout.trimEnd().split('\n').map(line => JSON.parse(line)).sort((a, b) => a.id - b.id);
+  assert.deepEqual(replies.map(reply => reply.id), [0, 1]);
+  assert.equal(replies[0].result.resultType, 'complete');
+  assert.equal(replies[1].result.structuredContent.revision, 1);
   assert.match(out.stderr, /ready/);
+  assert.match(out.stderr, /catalog integrity: unsigned catalog/);
 });
