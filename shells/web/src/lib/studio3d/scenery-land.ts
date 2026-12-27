@@ -10,11 +10,13 @@ import { coastHeight, coastProps, mainBeachDeck } from './scenery-coast.ts';
 import { isHighland, isCoast, isBrisbane, isHarbour, isOldTown } from './scenery-views.ts';
 import { banks, stream } from './scenery-stream.ts';
 import { highlands, conifers, alpineShelter } from './scenery-highlands.ts';
+import { timpanogos, timpanogosHeight, timpanogosPaint } from './scenery-timpanogos.ts';
 import { inland, inlandHeight, isInland } from './scenery-inland.ts';
 import { harbour, harbourHeight, wheel } from './scenery-waterfront.ts';
 import { oldTown, oldTownHeight } from './scenery-old-town.ts';
 import { linuxcaffe, linuxcaffeHeight } from './scenery-linuxcaffe.ts';
 import { calgary, calgaryHeight } from './scenery-calgary.ts';
+import { berlaymont, berlaymontHeight } from './scenery-berlaymont.ts';
 import { bayside, baysideHeight, isBayside } from './scenery-bayside.ts';
 import { foliage } from './scenery-foliage.ts';
 type Settings = NonNullable<StudioSceneV1['scenery']>;
@@ -38,6 +40,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
     road = kind === 'road',
     cafe = kind === 'linuxcaffe',
     cal = kind === 'calgary',
+    europe = kind === 'berlaymont',
     bay = isBayside(kind);
   const random = sceneryRandom(seed);
   if (kind === 'swell' || kind === 'aerial') return () => -10;
@@ -58,7 +61,12 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
       noise(x * 0.6, d * 0.6) * 0.06
     );
   }
-  const alpine = isHighland(kind) ? highlands(settings, noise) : undefined;
+  const utah = kind === 'timpanogos';
+  const alpine = utah
+    ? timpanogosHeight(settings, noise)
+    : isHighland(kind)
+      ? highlands(settings, noise)
+      : undefined;
   const bend = (d: number) => sin(d * 0.14) * 2.95 + sin(d * 0.062) * 3.6 + 2;
   const river = (d: number) => sin(0.12 * d) * 3.2 + sin(d * 0.32) * 0.6;
   const coast = (d: number) => 1 + sin(d * 0.17) * 2.8 + d * 0.13;
@@ -87,6 +95,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
     if (town) return oldTownHeight(kind === 'nuremberg', x, d, r);
     if (cafe) return linuxcaffeHeight(x, d, r);
     if (cal) return calgaryHeight(x, d, r, relief);
+    if (europe) return berlaymontHeight(x, d, r);
     if (bay) return baysideHeight(kind, x, d, r);
     if (isHarbour(kind)) return harbourHeight(kind === 'hong-kong', x, d, r, relief);
     if (city) return brisbaneHeight(x, d, r, peaks);
@@ -112,8 +121,8 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   }
   const cover = groundCover();
   const natural = settings.shading !== 'illustrated';
-  const trees = foliage(road || !!alpine, cover.add, natural, sunDir);
-  const pines = cal || kind === 'wynnum' ? foliage(true, cover.add, natural, sunDir) : undefined;
+  const trees = foliage(road || (!!alpine && !utah), cover.add, natural, sunDir);
+  const pines = cal || utah || kind === 'wynnum' ? foliage(true, cover.add, natural, sunDir) : undefined;
   const land = new Batch(),
     plants = new Batch(),
     lights = new Batch(),
@@ -129,6 +138,12 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
         if (p < -0.78) return -10 + 470 * (p + 0.78);
         if (p < -0.04) return -10 + 27 * (p + 0.78);
         return 9.98 + (p + 0.04) * (46 + 49 * (p + 0.04));
+      }
+      if (utah) {
+        // Two thirds of the rows cover the face and its foothills.
+        if (!depth) return p * 62 + p ** 3 * 88;
+        const u = (p + 1) / 2;
+        return u < 0.04 ? -52 + 1000 * u : u < 0.3 ? -12 + (u - 0.04) * 184.6 : u < 0.92 ? 36 + (u - 0.3) * 117.7 : 109 + (u - 0.92) * 950;
       }
       if (alpine) {
         if (depth) return 27 + p * 75 + p ** 5 * 81;
@@ -146,12 +161,14 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
         brightness = 0.67 + 0.54 * noise(x * 0.7, d * 0.7);
       if (town) paint = 0x6c7946;
       else if (cafe) paint = d < 3.6 ? 0x5c7c41 : d <= 13.4 || (d > 13.4 && x >= -11.8 && x <= -5.6) ? 0x3f4144 : 0x99958c;
+      else if (europe) paint = 0x66823f;
       else if (cal) paint = h > 16 ? 0xdde3ea : h > 9 ? 0x68727c : h < 1.2 ? 0xa59254 : 0xb59c5c;
       else if (bay) paint = kind === 'wynnum' && d < 3.6 ? 0x5d7e42 : h < 0.72 ? 0xead8b5 : 0x4b6e3f;
       else if (rural)
         paint = kind === 'stuart' ? 0xd86127 : kind === 'andalusia' ? 0xc59748 : 0x608439;
       else if (shore) paint = h < 0.8 ? 0xffdaa5 : kind === 'algarve' ? 0xc56d31 : 0x556e31;
       else if (kind === 'glacier') paint = h + 0.26 * d < 7.34 ? 0x549fbb : 0xd6ecfa;
+      else if (utah) paint = timpanogosPaint(h, d);
       else if (alpine) paint = h > 12 && kind !== 'cradle' ? 0xefefef : h > 7 ? 0x6c665f : 0x819845;
       else if (city) paint = h > 4 ? 0x405a55 : h < 0.42 ? 0x776854 : 0x667b46;
       else if (coastal) paint = kind === 'everglades' ? 0x594731 : h < 0.67 ? 0xf5dcb0 : 0x536537;
@@ -249,7 +266,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   for (
     let i = 0;
     i <
-    (town || cafe || cal || bay || rural || shore || alpine || coastal || city ? 0 : jungle ? 1550 : road ? 940 : 580);
+    (town || cafe || cal || europe || bay || rural || shore || alpine || coastal || city ? 0 : jungle ? 1550 : road ? 940 : 580);
     i++
   ) {
     const d = random() * 68 - 10,
@@ -364,7 +381,8 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
       }
     }
   }
-  if (alpine && kind !== 'glacier') conifers(trees, height, random, kind === 'swiss');
+  if (utah) timpanogos(plants, lights, trees, pines!, height, random, settings.light === 'blue' || settings.light === 'night');
+  else if (alpine && kind !== 'glacier') conifers(trees, height, random, kind === 'swiss');
   if (kind === 'swiss') scene.add(stream(phase, seed, settings.light));
   if (kind === 'swiss' || kind === 'austria' || kind === 'cradle')
     banks(plants, height, random, kind !== 'swiss');
@@ -373,8 +391,9 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   if (town) oldTown(settings, plants, lights, trees, random);
   if (cafe) linuxcaffe(scene, settings, plants, lights, trees, height, random);
   if (cal) calgary(scene, settings, plants, buildings, lights, trees, pines!, height, random);
+  if (europe) berlaymont(scene, settings, plants, lights, trees, phase, random);
   if (bay) bayside(scene, settings, plants, lights, trees, pines, height, random);
-  if (!town && !cafe && !cal && !bay && !rural && !shore && !alpine && !city && !coastal && !ocean) {
+  if (!town && !cafe && !cal && !europe && !bay && !rural && !shore && !alpine && !city && !coastal && !ocean) {
     // Fine blades on the near banks, coarser scrub where they recede.
     for (let i = 0; i < 3000; i++) {
       const d = random() * 35 - 10;
@@ -429,7 +448,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
     side: THREE.DoubleSide,
   });
   // Local detail remains pinned to the surface through a camera move.
-  mat.customProgramCacheKey = () => (sealed ? kind : masonry ? 'masonry' : 'plants');
+  mat.customProgramCacheKey = () => (sealed || europe ? kind : masonry ? 'masonry' : 'plants');
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader =
       'varying vec3 ground;\n' +
@@ -459,7 +478,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
       float detailFade=1.-smoothstep(.02,.18,texel);
       diffuseColor.rgb*=1.+.22*(dust-.5)*detailFade+.07*(macro-.5);
       float bark=1.-smoothstep(.016,.14,texel);
-      float ring=sin(ground.y*58.+sin(ground.x*11.)*1.6+ground.z*3.5);
+      float ring=${europe ? '0.' : '1.'}*sin(ground.y*58.+sin(ground.x*11.)*1.6+ground.z*3.5);
       diffuseColor.rgb*=1.+bark*.095*ring*(1.-abs(normalize(cross(dFdx(ground),dFdy(ground))).y));
       ${
         masonry
@@ -501,7 +520,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   if (pines) surfaces.push(pines.mesh());
   if (plants.indices.length) surfaces.push(plants.mesh(mat));
   if (city || cal) surfaces.push(buildings.mesh(facade(settings.light)));
-  if (city || town || cafe || cal || bay) {
+  if (city || town || cafe || cal || bay || utah || europe) {
     if (lights.indices.length)
       surfaces.push(lights.mesh(new THREE.MeshBasicMaterial({ vertexColors: true })));
   }

@@ -39,6 +39,8 @@ export function weather(kind: Landscape, seed: number, relief: number, air: Air,
     }
     indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
   }
+  // The desert side of the Wasatch keeps only a few wisps under the summit.
+  const damp = kind === 'timpanogos' ? 0.34 : 1;
   if (alpine) {
     const scale = (kind === 'cradle' ? 0.63 : 1) * (0.54 + 0.46 * relief);
     // Mountaintop streamers, a broken inversion and thinner valley mist.
@@ -50,7 +52,7 @@ export function weather(kind: Landscape, seed: number, relief: number, air: Air,
         -57 + random() * 13,
         8 + random() * 13,
         1.78 + random() * 3.3,
-        0.42
+        0.42 * damp
       );
     }
     for (const side of [-1, 1]) {
@@ -62,7 +64,7 @@ export function weather(kind: Landscape, seed: number, relief: number, air: Air,
           -47 + random() * 13,
           9 + random() * 14,
           2.5 + random() * 3.27,
-          0.58
+          0.58 * damp
         );
       }
     }
@@ -73,7 +75,7 @@ export function weather(kind: Landscape, seed: number, relief: number, air: Air,
         -29 + random() * 10,
         7 + random() * 10,
         1.12 + random() * 1.28,
-        0.18
+        0.18 * damp
       );
     }
   } else {

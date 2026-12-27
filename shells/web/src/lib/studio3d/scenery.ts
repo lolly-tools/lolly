@@ -5,7 +5,8 @@ import type { StudioCapture } from './capture.ts';
 import { sceneryRandom } from './scenery-batch.ts';
 import { seabed } from './scenery-sea.ts';
 import { buildLand } from './scenery-land.ts';
-import { views, isHighland, isBrisbane, isHarbour, isUnderwater } from './scenery-views.ts';
+import { views, isHighland, isBrisbane, isHarbour, isRoom, isUnderwater } from './scenery-views.ts';
+import type { RoomView } from './scenery-interior.ts';
 import { atmosphere } from './scenery-sky.ts';
 
 type Settings = NonNullable<StudioSceneV1['scenery']>;
@@ -18,6 +19,7 @@ export class StudioScenery {
   private readonly height;
   private readonly density?: { value: number };
   private readonly sun: THREE.DirectionalLight;
+  private readonly room?: RoomView;
   readonly triangles: number;
   readonly key: string;
 
@@ -25,7 +27,12 @@ export class StudioScenery {
     return JSON.stringify([s.landscape, s.light, s.seed, s.relief, s.shading === 'illustrated']);
   }
 
-  constructor(s: Settings) {
+  /** Rooms load their own module. Outdoor scenes never fetch the furniture. */
+  static async furniture(s: Settings) {
+    return isRoom(s.landscape) ? import('./scenery-indoors.ts') : undefined;
+  }
+
+  constructor(s: Settings, inside?: typeof import('./scenery-indoors.ts')) {
     this.key = StudioScenery.keyFor(s);
     const natural = s.shading !== 'illustrated';
     this.air = atmosphere(s.light, s.seed, s.landscape, natural, s.relief);
@@ -76,12 +83,21 @@ export class StudioScenery {
     this.scene.add(light);
     // Centre the shadow volume between the trees and the distant ridge.
     // A camera centred at the origin left the peaks outside the map.
-    if (alpine) {
+    const wide = alpine || s.landscape === 'berlaymont';
+    if (wide) {
       light.target.position.z = -34;
       this.scene.add(light.target);
       light.position.setLength(124).add(light.target.position);
     }
-    const extent = alpine ? 76 : 32;
+    const indoor = isRoom(s.landscape);
+    if (indoor) {
+      // Fit the shadow map to the room and let the sun outshine the lamps.
+      light.target.position.set(0, 0, s.landscape === 'data-centre' ? -11 : s.landscape === 'office' ? -5 : -2.5);
+      this.scene.add(light.target);
+      light.position.setLength(60).add(light.target.position);
+      light.intensity = night ? 0.25 : blue ? 0.5 : overcast ? 0.7 : dawn ? 6 : day ? 6.5 : 8;
+    }
+    const extent = alpine ? 76 : wide ? 54 : indoor ? (s.landscape === 'boardroom' ? 10 : s.landscape === 'server-room' ? 13.5 : 17) : 32;
     light.castShadow = s.landscape !== 'aerial';
     Object.assign(light.shadow.camera, {
       left: -extent,
@@ -89,18 +105,21 @@ export class StudioScenery {
       top: extent,
       bottom: -extent,
       near: 0.5,
-      far: alpine ? 266 : 155,
+      far: wide ? 266 : 155,
     });
     light.shadow.camera.updateProjectionMatrix();
-    light.shadow.mapSize.setScalar(alpine ? 2048 : 1536);
-    light.shadow.bias = alpine ? -0.00014 : -0.00035;
-    light.shadow.normalBias = alpine ? 0.087 : 0.037;
+    light.shadow.mapSize.setScalar(wide ? 2048 : 1536);
+    light.shadow.bias = alpine ? -0.00014 : wide ? -0.0006 : -0.00035;
+    light.shadow.normalBias = alpine ? 0.087 : wide ? 0.14 : 0.037;
     light.shadow.autoUpdate = false;
     light.shadow.needsUpdate = true;
     if (isUnderwater(s.landscape)) {
       const water = seabed(this.scene, s, this.air.sky, this.air.phase, sceneryRandom(s.seed));
       this.height = water.height;
       this.density = water.density;
+    } else if (inside) {
+      this.room = inside.indoors(this.scene, s, this.air);
+      this.height = () => -10;
     } else this.height = buildLand(this.scene, s, this.air.phase, this.air.sun);
     this.triangles = this.scene.children.reduce(
       (n, obj) => n + (obj instanceof THREE.Mesh ? (obj.geometry.index?.count ?? 0) / 3 : 0),
@@ -123,6 +142,7 @@ export class StudioScenery {
     phase.value = t;
     if (this.air.banks) this.air.banks.density.value = Math.min(1.32, 1.14 * s.haze);
     this.air.spectrum?.update(t, s.haze);
+    this.room?.update(t);
     if (this.density) this.density.value = 0.039 + 0.087 * s.haze;
     // Keep the scene clock running even when the camera is locked.
     // Zero travel also removes the rise and roll at the waterline.
@@ -157,16 +177,22 @@ export class StudioScenery {
       0.08,
       kind === 'aerial' ? 2600 : 650
     );
-    const x =
+    let x =
       view.target[0] +
-      ((sweep * 2.6 + orbit * 5.2) + drift * 0.48) * (isUnderwater(kind) ? 0.48 : kind === 'aerial' ? 6 : 1) +
+      ((sweep * 2.6 + orbit * 5.2) + drift * 0.48) * (this.room ? this.room.sway : isUnderwater(kind) ? 0.48 : kind === 'aerial' ? 6 : 1) +
       (kind === 'road' ? -0.85 : kind === 'jungle' ? -2.36 : kind === 'linuxcaffe' ? -2.2 : kind === 'wynnum' ? 0.5 : kind === 'moreton-bay' ? 1.5 : 0);
-    const z = (kind === 'wynnum' ? 5.6 : kind === 'linuxcaffe' ? 4.4 : kind === 'moreton-bay' ? 9.8 : 10) + vantageBack - distance * glide - view.target[2];
-    const eye = Math.max(
+    let z = (kind === 'wynnum' ? 5.6 : kind === 'linuxcaffe' ? 4.4 : kind === 'moreton-bay' ? 9.8 : 10) + vantageBack - distance * glide - view.target[2];
+    let eye = Math.max(
       0.58,
       this.height(x, -z) + 0.75,
       y + vantageLift + crane * (kind === 'aerial' ? 16 : 4.2) + (view.target[1] - 1.6) + glide * (kind === 'stuart' ? 0.13 : 0.8) + bob * 0.31
     );
+    if (this.room) {
+      const { start, x: across, z: along, top } = this.room;
+      x = THREE.MathUtils.clamp(x + start[0], across[0], across[1]);
+      z = THREE.MathUtils.clamp(z + start[1] - 10, along[0], along[1]);
+      eye = Math.min(eye, top);
+    }
     camera.position.set(x, eye, z);
     camera.lookAt(
       x + Math.sin(yaw) * Math.cos(tilt),
@@ -184,13 +210,16 @@ export class StudioScenery {
         ? 0.0014 + s.haze * 0.011
         : isHighland(kind)
           ? 0.0011 + s.haze * 0.01
-          : isBrisbane(kind) || isHarbour(kind) || kind === 'calgary' || kind === 'wynnum' || kind === 'moreton-bay'
+          : isBrisbane(kind) || isHarbour(kind) || kind === 'calgary' || kind === 'berlaymont' || kind === 'wynnum' || kind === 'moreton-bay'
             ? 0.0012 + s.haze * 0.009
-            : kind === 'linuxcaffe'
+            : this.room
+              ? 0.0006 + s.haze * 0.0042
+              : kind === 'linuxcaffe'
               ? 0.002 + s.haze * 0.012
               : (kind === 'jungle' ? 0.013 : kind === 'everglades' ? 0.0078 : 0.0036) + s.haze * 0.019) * moodHaze
     );
-    if (water.parent && kind !== 'swell' && kind !== 'aerial') {
+    const mirrored = this.room?.floor ?? (water.parent && kind !== 'swell' && kind !== 'aerial' ? water : undefined);
+    if (mirrored) {
       // One bounded planar reflection per frame. Reproject the same world
       // points through a second camera so both shores stay attached.
       const flipped = camera.clone(),
@@ -205,7 +234,7 @@ export class StudioScenery {
         Math.max(1, Math.round(width * scale)),
         Math.max(1, Math.round(height * scale))
       );
-      water.visible = false;
+      mirrored.visible = false;
       const renderer = output.renderer;
       const previous = renderer.getRenderTarget(),
         planes = renderer.clippingPlanes;
@@ -217,7 +246,7 @@ export class StudioScenery {
       } finally {
         renderer.clippingPlanes = planes;
         renderer.setRenderTarget(previous);
-        water.visible = true;
+        mirrored.visible = true;
       }
     }
 
@@ -258,6 +287,7 @@ export class StudioScenery {
     this.air.reflection.dispose();
     this.sun.shadow.dispose();
     this.air.spectrum?.dispose();
+    this.room?.dispose();
     this.scene.add(this.air.water);
     const materials = new Set<THREE.Material>();
     this.scene.traverse((node) => {

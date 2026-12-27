@@ -37,6 +37,12 @@ export const landscapes: readonly string[] = [
   'moreton-bay',
   'linuxcaffe',
   'calgary',
+  'berlaymont',
+  'timpanogos',
+  'data-centre',
+  'server-room',
+  'office',
+  'boardroom',
 ];
 
 export function landscapeMark(value: string): string {
