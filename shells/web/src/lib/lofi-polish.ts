@@ -31,15 +31,16 @@ const FINISH: Partial<Record<LofiMood, Finish>> = {
   // between their peaks and their average. A 3 dB lift into a soft ceiling goes part of the
   // way and leaves the drums their snap. Drum and bass's tops were 15 to 22 dB narrower than
   // its middle above 1 kHz, where its records are wide.
-  dubstep: { side: 2, from: 600, air: 1, airFrom: 6000, lift: 3 },
-  brostep: { side: 2, from: 600, air: 1, airFrom: 6000, lift: 3 },
-  electro: { side: 2, from: 600, air: 1, airFrom: 6000, lift: 3 },
-  dnb: { side: 5, from: 600, air: 2, airFrom: 5500, lift: 3 },
-  dnbJump: { side: 5, from: 600, air: 2, airFrom: 5500, lift: 3 },
-  dnbDark: { side: 5, from: 600, air: 1.5, airFrom: 5500, lift: 3 },
-  dnbLiquid: { side: 6, from: 500, air: 2.5, airFrom: 5500, lift: 2 },
-  dnbDeep: { side: 4, from: 600, air: 1, airFrom: 5500, lift: 2 },
-  dnbRave: { side: 5, from: 600, air: 2, airFrom: 5500, lift: 3 },
+  dubstep: { side: 4.5, from: 450, air: 1.2, airFrom: 6000, mid: [0.8, 2200], lift: 4.0 },
+  brostep: { side: 4.8, from: 450, air: 1.2, airFrom: 6000, mid: [0.8, 2400], lift: 4.2 },
+  electro: { side: 3.5, from: 500, air: 1.2, airFrom: 6000, mid: [0.8, 1900], lift: 3.5 },
+  funkyHouse: { side: 3.0, from: 500, air: 2.2, airFrom: 5800, mid: [1.0, 1800], lift: 3.5 },
+  dnb: { side: 6.0, from: 500, air: 1.8, airFrom: 5800, mid: [0.8, 2200], lift: 4.0 },
+  dnbJump: { side: 6.0, from: 500, air: 1.0, airFrom: 6000, mid: [0.5, 2200], lift: 3.8 },
+  dnbDark: { side: 6.2, from: 480, air: 1.5, airFrom: 5800, mid: [1.0, 2200], lift: 4.0 },
+  dnbLiquid: { side: 6.2, from: 480, air: 2.2, airFrom: 5800, lift: 2.8 },
+  dnbDeep: { side: 4.5, from: 550, air: 1.2, airFrom: 5800, lift: 2.5 },
+  dnbRave: { side: 6.0, from: 500, air: 1.8, airFrom: 5800, mid: [0.8, 2200], lift: 4.0 },
   // The chip and retro styles, measured 2026-11-21 against classic chip and console music
   // (measurement only). There the octave from 500 Hz to 1 kHz is the loudest thing in the
   // mix (2 to 7 dB under the whole), the top octave is rolled away (21 to 29 dB under), the

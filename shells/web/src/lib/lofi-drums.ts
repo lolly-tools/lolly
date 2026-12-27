@@ -101,6 +101,9 @@ export function drumKit(seed: number, mood: LofiMood): DrumKit {
         : mood === 'privateSchool' ? 'boom'
         : mood === 'breakbeat' || mood === 'funkyHouse' || mood === 'ukGarage' ? pick(['punch', 'punch', 'tight'] as const)
         : DUSTY.has(mood) ? pick(['boom', 'boom', 'tight'] as const)
+        : mood === 'dubstep' || mood === 'brostep' ? 'punch'
+        : mood === 'dnb' || mood === 'dnbJump' || mood === 'dnbDark' || mood === 'dnbRave' ? pick(['punch', 'tight'] as const)
+        : mood === 'dnbLiquid' ? pick(['punch', 'boom'] as const)
         : SUBS.has(mood) ? pick(['sub', 'sub', 'punch'] as const)
           : pick(['sub', 'punch', 'tight'] as const);
   return {
@@ -406,9 +409,8 @@ export function snare(style: LofiStyle['snare'], k: VoiceKit, out: AudioNode, t:
   wg.gain.exponentialRampToValueAtTime(Math.max(EPS * 2, 0.14 * kit.wires * vel ** 1.5), t + 0.004);
   wg.gain.exponentialRampToValueAtTime(EPS, t + 0.24 * (0.7 + 0.3 * kit.wires));
   noiseAt(k, t, 0.3).connect(wires).connect(wg).connect(out);
-  // The body (the drum): a short tone that drops, and a ring at about 330 Hz, as long as
-  // the kit's head rings.
-  for (const [type, from, to, level, len] of [['triangle', 205, 165, 0.3, 0.1], ['sine', 330, 290, 0.1, 0.07]] as const) {
+  // The body (the drum): resonant chest knock around 200 Hz for dubstep and DnB punch.
+  for (const [type, from, to, level, len] of [['triangle', 220, 175, 0.36, 0.11], ['sine', 340, 290, 0.12, 0.075]] as const) {
     const ring = len * kit.ring;
     const body = osc(k, type, from * (1 + 0.04 * vel), t, t + ring + 0.01);
     body.frequency.exponentialRampToValueAtTime(to, t + ring * 0.8);

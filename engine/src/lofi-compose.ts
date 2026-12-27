@@ -1633,10 +1633,10 @@ const KORA_TUNINGS: readonly Mode[] = [
 const DANCE: Record<DanceMood, DanceLean> = {
   // Drum and bass's flavours (DNB_FLAVOURS). Jump-up: bouncing mid-range stabs over the sub, bright and cheeky.
   dnbJump: {
-    bpm: [172, 176], minor: 0.6, groove: 'twoStep', chordBars: 2,
-    keys: [['pluck', 3], ['pad', 2], ['organ', 1]], lead: [['chip', 2], ['pulse', 2], ['synthwave', 2], ['chop', 1], ['riff', 1], ['none', 2]],
-    bass: [['jump', 1]], snare: [['snare', 4], ['clap', 1]], kick: [56, 63], kickLen: [0.2, 0.28], duck: [1.1, 1.4], crunch: 0.1,
-    swing: 0.5, intro: 16, build: [8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.7,
+    bpm: [174, 178], minor: 0.85, groove: 'twoStep', chordBars: 2,
+    keys: [['pluck', 3], ['pad', 2], ['organ', 1]], lead: [['pulse', 3], ['synthwave', 3], ['chop', 2], ['chip', 2], ['riff', 1], ['none', 2]],
+    bass: [['jump', 1]], snare: [['snare', 5], ['clap', 1]], kick: [58, 66], kickLen: [0.14, 0.22], duck: [1.2, 1.5], crunch: 0.25,
+    swing: 0.5, intro: 16, build: [8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.75,
     softKeys: [['pad', 2], ['pluck', 2]], verseBass: [['reese', 1]], switchBass: [['jump', 2], ['reese', 1]],
   },
   // Dark: a hard-driven reese that tears, minor, few notes above the bass, long tense builds.
@@ -2064,24 +2064,24 @@ const DANCE: Record<DanceMood, DanceLean> = {
     room: [0.9, 1.2], wow: [0.6, 1.1], dust: 1.3,
   },
   dubstep: {
-    bpm: [138, 142], minor: 0.45, groove: 'halfStep', chordBars: 2,
-    keys: [['pad', 4], ['supersaw', 2]], lead: [['chip', 2], ['kalimba', 2], ['vibes', 1], ['angel', 2], ['synthwave', 2], ['guitar', 1], ['metal', 2], ['panflute', 1]],
-    bass: [['wobble', 1]], snare: [['snare', 3], ['clap', 2]], kick: [48, 56], kickLen: [0.35, 0.5], duck: [1.3, 1.7], crunch: 0,
-    swing: 0.5, intro: 8, build: [4, 8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.7,
-    softKeys: [['pad', 2], ['pluck', 1], ['felt', 1]], verseBass: [['wobble', 1]], switchBass: [['wobble', 2], ['growl', 1]],
+    bpm: [138, 142], minor: 0.88, groove: 'halfStep', chordBars: 2,
+    keys: [['pad', 3], ['supersaw', 3]], lead: [['synthwave', 3], ['overdrive', 2], ['pulse', 2], ['metal', 2], ['chip', 2], ['angel', 2], ['chop', 2]],
+    bass: [['wobble', 2], ['growl', 1]], snare: [['snare', 4], ['clap', 1]], kick: [52, 60], kickLen: [0.16, 0.26], duck: [1.3, 1.7], crunch: 0.25,
+    swing: 0.5, intro: 8, build: [4, 8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.72,
+    softKeys: [['pad', 2], ['pluck', 1], ['felt', 1]], verseBass: [['wobble', 1]], switchBass: [['wobble', 1], ['growl', 2]],
   },
   brostep: {
-    bpm: [145, 150], minor: 0.75, groove: 'halfStep', chordBars: 2,
-    keys: [['pad', 3], ['supersaw', 2]], lead: [['chip', 2], ['bells', 2], ['angel', 1], ['overdrive', 3], ['synthwave', 1], ['metal', 3]],
-    bass: [['growl', 1], ['screech', 1]], snare: [['snare', 4], ['clap', 1]], kick: [50, 58], kickLen: [0.3, 0.45], duck: [1.4, 1.8], crunch: 0.4,
-    swing: 0.5, intro: 8, build: [4, 8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.75,
+    bpm: [145, 150], minor: 0.94, groove: 'halfStep', chordBars: 2,
+    keys: [['pad', 3], ['supersaw', 3]], lead: [['overdrive', 3], ['metal', 3], ['synthwave', 2], ['pulse', 2], ['chip', 2], ['angel', 1]],
+    bass: [['growl', 2], ['screech', 1]], snare: [['snare', 5], ['clap', 1]], kick: [54, 62], kickLen: [0.15, 0.24], duck: [1.4, 1.8], crunch: 0.55,
+    swing: 0.5, intro: 8, build: [4, 8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.78,
     softKeys: [['pad', 2], ['pluck', 1]], verseBass: [['growl', 1]], switchBass: [['growl', 1], ['screech', 1]],
   },
   dnb: {
-    bpm: [170, 176], minor: 0.5, groove: 'twoStep', chordBars: 2,
-    keys: [['pad', 3], ['rhodes', 2], ['pluck', 2]], lead: [['chop', 7], ['vibes', 2], ['kalimba', 2], ['chip', 1], ['angel', 2], ['guitar', 1], ['synthwave', 2], ['flute', 2], ['panflute', 1], ['riff', 1]],
-    bass: [['reese', 1]], snare: [['snare', 4], ['clap', 1]], kick: [55, 62], kickLen: [0.22, 0.3], duck: [1.1, 1.4], crunch: 0,
-    swing: 0.5, intro: 16, build: [8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.6,
+    bpm: [172, 176], minor: 0.78, groove: 'twoStep', chordBars: 2,
+    keys: [['pad', 3], ['rhodes', 2], ['pluck', 2]], lead: [['chop', 7], ['synthwave', 3], ['vibes', 2], ['angel', 2], ['pulse', 2], ['flute', 2], ['riff', 1]],
+    bass: [['reese', 1]], snare: [['snare', 4], ['clap', 1]], kick: [56, 64], kickLen: [0.15, 0.24], duck: [1.1, 1.5], crunch: 0.15,
+    swing: 0.5, intro: 16, build: [8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.65,
     softKeys: [['rhodes', 2], ['pad', 2], ['pluck', 1]], verseBass: [['reese', 1]], switchBass: [['reese', 1]],
   },
   // Electro: French-house filth. Four on the floor under a hard pump, a distorted bass
@@ -2658,13 +2658,13 @@ const PERCUSSION: Partial<Record<DanceMood, { kinds: readonly Percussion[]; in: 
 /** A bass figure: [sixteenth, length in sixteenths, movement (see LofiNote.mod), semitones above the root]. */
 type Figure = ReadonlyArray<readonly [number, number, number, number]>;
 
-/** Dubstep wobbles: the filter's rate changes inside the bar, which is what makes a wobble talk. */
+/** Dubstep wobbles: dramatic breath pockets before the snare, triplet feels, and shifting rates. */
 const WOBBLES: readonly Figure[] = [
-  [[0, 6, 2, 0], [6, 2, 4, 0], [8, 8, 3, 0]],
-  [[0, 4, 1, 0], [4, 4, 2, 0], [8, 4, 4, 12], [12, 4, 6, 0]],
-  [[0, 8, 2, 0], [8, 4, 3, 7], [12, 2, 4, 0], [14, 2, 6, 12]],
-  [[0, 3, 4, 0], [3, 3, 4, 0], [6, 2, 2, 12], [8, 8, 1.5, 0]],
-  [[0, 2, 8, 0], [4, 4, 2, 0], [8, 6, 3, 10], [14, 2, 4, 12]],
+  [[0, 6, 2, 0], [10, 4, 3, 0], [14, 2, 6, 12]],
+  [[0, 4, 1, 0], [4, 3, 2, 0], [10, 3, 4, 12], [13, 3, 6, 0]],
+  [[0, 7, 2, 0], [10, 2, 4, 1], [12, 2, 4, 0], [14, 2, 6, 12]],
+  [[0, 3, 4, 0], [3, 3, 4, 0], [6, 2, 2, 12], [10, 6, 1.5, 0]],
+  [[0, 2, 8, 0], [3, 3, 3, 12], [10, 4, 3, 10], [14, 2, 6, 12]],
 ];
 /** Brostep growls: short, fast-moving hits around the kick and the snare, a call and its answer. */
 const GROWLS: readonly Figure[] = [
@@ -2672,6 +2672,14 @@ const GROWLS: readonly Figure[] = [
   [[0, 2, 8, 0], [3, 1, 8, 0], [5, 1, 8, 12], [10, 1, 8, 1], [11, 1, 8, 0], [13, 3, 4, 7]],
   [[0, 4, 3, 0], [6, 1, 8, 12], [7, 1, 8, 10], [10, 1, 8, 0], [11, 1, 8, 0], [12, 4, 2, 12]],
   [[0, 1, 8, 0], [1, 1, 8, 12], [2, 2, 4, 0], [6, 2, 6, 7], [10, 3, 3, 0], [14, 1, 8, 12], [15, 1, 8, 1]],
+];
+/** Dubstep and brostep growls: punchy call-and-response hits with breathing space around the beat-three snare. */
+const DUB_GROWLS: readonly Figure[] = [
+  [[0, 3, 6, 0], [4, 2, 8, 12], [10, 2, 6, 1], [12, 1, 8, 0], [13, 1, 8, 12], [14, 2, 6, 0]],
+  [[0, 2, 8, 0], [3, 2, 6, 0], [6, 1, 8, 12], [10, 1, 8, 1], [11, 1, 8, 0], [13, 3, 4, 7]],
+  [[0, 4, 3, 0], [6, 1, 8, 12], [10, 1, 8, 0], [11, 1, 8, 1], [12, 4, 2, 12]],
+  [[0, 1, 8, 0], [1, 1, 8, 12], [2, 2, 4, 0], [6, 1, 8, 7], [10, 3, 3, 0], [14, 1, 8, 12], [15, 1, 8, 1]],
+  [[0, 6, 2, 0], [10, 1, 8, 12], [11, 1, 8, 13], [12, 2, 6, 12], [14, 2, 4, 0]],
 ];
 /** Drum and bass: a reese held under the break, or a rolling two-step line. */
 const REESES: readonly Figure[] = [
@@ -2690,12 +2698,13 @@ const FOGS: readonly Figure[] = [
   [[0, 6, 0.25, 0], [6, 2, 0.25, 0], [8, 7, 0.5, 3]],
   [[0, 11, 0.25, 0], [12, 3, 0.5, 3]],
 ];
-/** Jump-up stabs: short barks around the snare, with a note held and gated into a stutter (mod is the stutter's rate, in gates a beat). */
+/** Jump-up stabs: bouncy syncopated barks and stutters around the two-step snare. */
 const JUMPS: readonly Figure[] = [
   [[0, 2, 0, 0], [3, 1, 0, 0], [6, 2, 0, 12], [10, 1, 0, 0], [11, 1, 0, 0], [14, 2, 0, 7]],
   [[0, 1, 0, 0], [2, 1, 0, 0], [3, 1, 0, 12], [6, 4, 2, 0], [12, 1, 0, 10], [14, 2, 0, 12]],
   [[0, 4, 4, 0], [6, 1, 0, 12], [7, 1, 0, 0], [10, 2, 0, 3], [13, 1, 0, 0], [14, 2, 0, 12]],
   [[0, 2, 0, 0], [4, 1, 0, 12], [6, 1, 0, 0], [8, 6, 3, 0], [14, 1, 0, 7], [15, 1, 0, 12]],
+  [[0, 1, 0, 0], [3, 1, 0, 12], [6, 1, 0, 1], [7, 1, 0, 0], [10, 2, 4, 12], [14, 1, 0, 0], [15, 1, 0, 12]],
 ];
 /** Slap bass: thumbed roots (0), popped octaves (1), dead notes (a quiet thumb), and a walk into the next chord. */
 const SLAPS: readonly Figure[] = [
@@ -3445,7 +3454,7 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
   const verseKeysDrawn = lean.verseKeys ? weightedPick(rng, lean.verseKeys) : undefined;
   const verseKeys = fixed.keys ?? verseKeysDrawn;
   // A reese holds a note under the break, or rolls along with the drums.
-  const figuresOf = (b: LofiStyle['bass']): readonly Figure[] => clubFigures(mood, b, club) ?? jungleFigures(mood, b) ?? (b === 'wobble' ? WOBBLES : b === 'fog' ? FOGS : b === 'jump' ? JUMPS : b === 'growl' ? GROWLS : b === 'slap' ? SLAPS
+  const figuresOf = (b: LofiStyle['bass']): readonly Figure[] => clubFigures(mood, b, club) ?? jungleFigures(mood, b) ?? (b === 'wobble' ? WOBBLES : b === 'fog' ? FOGS : b === 'jump' ? JUMPS : b === 'growl' ? (mood === 'dubstep' || mood === 'brostep' ? DUB_GROWLS : GROWLS) : b === 'slap' ? SLAPS
     : MOOD_BASS[mood] && b === lean.bass[0]![0] ? MOOD_BASS[mood]!
     : b === 'log' ? LOGS : b === 'deep' ? HOUSE_BASS
     : b === 'didgeridoo' ? DIDGES : b === 'electro' ? RIFFS : b === 'pulse' ? BLIPS : b === 'screech' ? SCREECHES : b === 'picked' ? ROCKBASS : b === 'croak' ? CROAKS : b === 'upright' ? RUMBA : b === 'eight' ? (mood === 'sherbert' ? SUBS : EIGHTS) : b === 'synth' ? OCTAVES : b === 'round' ? RIDDIMS : b === 'motown' ? SOUL : b === 'acid' ? ACIDS
