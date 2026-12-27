@@ -109,6 +109,21 @@ export const STUDIO_LOOK_KEYS: readonly string[] = [
   'cameraLoop',
   'duration',
   'turnDegrees',
+  // Post-process screen effect
+  'screenEffect',
+  'pixelSize',
+  'screenColors',
+  'screenDither',
+  'screenPalette',
+  'crtScanlines',
+  'crtCurvature',
+  'crtAberration',
+  'crtGrille',
+  'crtBloom',
+  'crtFlicker',
+  'crtHumBar',
+  'crtJitter',
+  'crtSpeed',
 ];
 
 /** What stays with the document when a studio is applied to it. */

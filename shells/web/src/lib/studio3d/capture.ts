@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import * as THREE from 'three';
-import type { StudioSceneV1 } from '../../../../../packages/core/src/studio3d-v1.ts';
+import type { StudioSceneV1, StudioScreenEffectV1 } from '../../../../../packages/core/src/studio3d-v1.ts';
 
 const vertexShader = 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const copyShader =
@@ -17,7 +17,24 @@ uniform float focusDist;
 uniform float grain;
 uniform int grade;
 uniform vec3 inkDark, inkLight;
+uniform int effectMode;
+uniform vec2 resolution;
+uniform float effectTime;
+uniform float pixelSize;
+uniform float colorSteps;
+uniform float ditherAmt;
+uniform int paletteMode;
+uniform float scanlineAmt;
+uniform float curvatureAmt;
+uniform float aberrationAmt;
+uniform float grilleAmt;
+uniform float flickerAmt;
+uniform float humBarAmt;
+uniform float jitterAmt;
+uniform float crtGlowAmt;
+uniform float effectCutout;
 varying vec2 vUv;
+const float TAU = 6.2831853;
 float linDepth(float z){
   float ndc=z*2.-1.;
   return (2.*camNear*camFar)/(camFar+camNear-ndc*(camFar-camNear));
@@ -27,10 +44,91 @@ float hash12(vec2 p){
   p3+=dot(p3,p3.yzx+33.33);
   return fract((p3.x+p3.y)*p3.z);
 }
+float bayer2(vec2 q){
+  float i=mod(q.x,2.)*2.+mod(q.y,2.);
+  return i<.5?0.:(i<1.5?3.:(i<2.5?2.:1.));
+}
+float bayer4(vec2 p){
+  vec2 q=mod(floor(p),4.);
+  return ((bayer2(q)*4.+bayer2(floor(q*.5)))+.5)/16.-.5;
+}
+vec2 crtCurve(vec2 uv, float amt){
+  vec2 c=uv*2.-1.;
+  c*=1.+amt*.22*dot(c,c);
+  return c*.5+.5;
+}
+float crtBezelMask(vec2 uv, float amt){
+  if(amt<=.001) return 1.;
+  vec2 edge=min(uv,1.-uv);
+  float box=smoothstep(0.,.012+amt*.016,min(edge.x,edge.y));
+  vec2 r=abs(uv-.5)-vec2(.485-amt*.02);
+  float corner=length(max(r,vec2(0.)))-amt*.065;
+  float rounded=1.-smoothstep(-.008,.012,corner);
+  return box*mix(1.,rounded,smoothstep(0.,.15,amt));
+}
+vec2 snapUv(vec2 uv, vec2 res, float px){
+  if(px<=1.01) return uv;
+  vec2 grid=max(vec2(1.),floor(res/px));
+  return (floor(clamp(uv,vec2(0.),vec2(.999999))*grid)+.5)/grid;
+}
+vec3 applyPalette(vec3 col, int pal, float bayer, float dither){
+  float lum=dot(col,vec3(.2126,.7152,.0722));
+  if(pal==1){
+    vec3 dark=vec3(.012,.05,.02);
+    vec3 mid=vec3(.10,.65,.30);
+    vec3 hi=vec3(.72,1.,.82);
+    return lum<.5?mix(dark,mid,lum*2.):mix(mid,hi,(lum-.5)*2.);
+  }
+  if(pal==2){
+    vec3 dark=vec3(.06,.028,.008);
+    vec3 mid=vec3(.85,.48,.06);
+    vec3 hi=vec3(1.,.90,.66);
+    return lum<.5?mix(dark,mid,lum*2.):mix(mid,hi,(lum-.5)*2.);
+  }
+  if(pal==3){
+    float t=clamp(lum+bayer*dither*.28,0.,1.);
+    if(t<.25) return vec3(.059,.220,.059);
+    if(t<.50) return vec3(.188,.384,.188);
+    if(t<.75) return vec3(.545,.675,.059);
+    return vec3(.608,.737,.059);
+  }
+  if(pal==4){
+    return mix(vec3(.03,.035,.045),vec3(.96,.97,.98),lum);
+  }
+  return col;
+}
 void main(){
-  vec4 pixel=texture2D(frame,vUv);
+  vec2 baseUv=vUv;
+  float bezel=1.;
+  float scanShift=0.;
+  if(effectMode==2){
+    baseUv=crtCurve(vUv,curvatureAmt);
+    bezel=crtBezelMask(baseUv,curvatureAmt);
+    if(jitterAmt>0.){
+      float band=pow(max(0.,sin(baseUv.y*3.-effectTime*TAU)),12.);
+      float wave=sin(baseUv.y*46.+effectTime*TAU*3.)*band;
+      float micro=sin(baseUv.y*120.+effectTime*TAU*11.)*.2;
+      scanShift=(wave+micro)*jitterAmt*.012;
+      baseUv.x+=scanShift;
+    }
+  }
+  vec2 uv=clamp(baseUv,vec2(.0005),vec2(.9995));
+  vec2 sampleUv=effectMode>0?snapUv(uv,resolution,pixelSize):uv;
+  vec4 pixel=texture2D(frame,sampleUv);
+  if(effectMode==2&&aberrationAmt>0.){
+    float ca=aberrationAmt*.0065*(.55+length(baseUv-.5)*.9);
+    vec2 uvR=snapUv(clamp(vec2(uv.x+ca,uv.y),vec2(.0005),vec2(.9995)),resolution,pixelSize);
+    vec2 uvB=snapUv(clamp(vec2(uv.x-ca,uv.y),vec2(.0005),vec2(.9995)),resolution,pixelSize);
+    vec4 pR=texture2D(frame,uvR);
+    vec4 pB=texture2D(frame,uvB);
+    float aOut=max(max(pR.a,pixel.a),pB.a);
+    float rOut=pR.a>0.00001?pR.r/pR.a:(pixel.a>0.00001?pixel.r/pixel.a:0.);
+    float gOut=pixel.a>0.00001?pixel.g/pixel.a:0.;
+    float bOut=pB.a>0.00001?pB.b/pB.a:(pixel.a>0.00001?pixel.b/pixel.a:0.);
+    pixel=effectCutout>.5?vec4(vec3(rOut,gOut,bOut)*aOut,aOut):vec4(pR.r,pixel.g,pB.b,aOut);
+  }
   if(dofStrength>0.){
-    float d0=linDepth(texture2D(depthTex,vUv).r);
+    float d0=linDepth(texture2D(depthTex,sampleUv).r);
     float coc=clamp(abs(d0-focusDist)/max(1.,focusDist),0.,1.)*dofStrength;
     if(coc>.0004){
       vec4 acc=pixel;
@@ -43,7 +141,7 @@ void main(){
       taps[8]=vec2(.507,.064);   taps[9]=vec2(.896,.412);
       taps[10]=vec2(-.322,-.933);taps[11]=vec2(-.792,-.598);
       for(int i=0;i<12;i++){
-        vec2 suv=clamp(vUv+taps[i]*coc,vec2(.001),vec2(.999));
+        vec2 suv=clamp(sampleUv+taps[i]*coc,vec2(.001),vec2(.999));
         float sd=linDepth(texture2D(depthTex,suv).r);
         float scoc=clamp(abs(sd-focusDist)/max(1.,focusDist),0.,1.)*dofStrength;
         float w=sd>=d0?1.:smoothstep(0.,coc+.0005,scoc);
@@ -53,14 +151,23 @@ void main(){
       pixel=acc/wsum;
     }
   }
-  pixel+=texture2D(glow,vUv)*glowStrength;
+  vec4 bloomSample=texture2D(glow,sampleUv);
+  if(effectMode==2&&aberrationAmt>0.){
+    float ca=aberrationAmt*.0065*(.55+length(baseUv-.5)*.9);
+    vec2 uvR=snapUv(clamp(vec2(uv.x+ca,uv.y),vec2(.0005),vec2(.9995)),resolution,pixelSize);
+    vec2 uvB=snapUv(clamp(vec2(uv.x-ca,uv.y),vec2(.0005),vec2(.9995)),resolution,pixelSize);
+    vec4 gR=texture2D(glow,uvR);
+    vec4 gB=texture2D(glow,uvB);
+    bloomSample=vec4(gR.r,bloomSample.g,gB.b,max(max(gR.a,bloomSample.a),gB.a));
+  }
+  pixel+=bloomSample*glowStrength;
   gl_FragColor=vec4(pixel.a>0.00001?pixel.rgb/pixel.a:vec3(0.),clamp(pixel.a,0.,1.));
   #include <tonemapping_fragment>
   // Grade the complete scene after exposure, including sky, water and glow.
   if(grade>0){
     vec3 col=gl_FragColor.rgb;
     float lum=dot(col,vec3(.2126,.7152,.0722));
-    vec2 center=vUv-.5;
+    vec2 center=sampleUv-.5;
     float vig=dot(center,center);
     if(grade==3){
       col=mix(inkDark,inkLight,smoothstep(.025,.985,sqrt(max(0.,lum))));
@@ -111,6 +218,53 @@ void main(){
       col+=n*grain*mid*.095;
     }
     gl_FragColor.rgb=max(vec3(0.),col);
+  }
+  if(effectMode>0){
+    vec3 dCol=pow(max(gl_FragColor.rgb,vec3(0.)),vec3(1./2.2));
+    vec2 cell=pixelSize>1.01?floor(uv*max(vec2(1.),floor(resolution/pixelSize))):gl_FragCoord.xy;
+    float bayer=bayer4(cell);
+    if(paletteMode>0){
+      dCol=applyPalette(dCol,paletteMode,bayer,ditherAmt);
+    }
+    if(colorSteps>1.5&&paletteMode!=3){
+      float levels=colorSteps-1.;
+      dCol=clamp(dCol+bayer*ditherAmt/levels,0.,1.);
+      dCol=floor(dCol*levels+.5)/levels;
+    }
+    if(effectMode==2){
+      // Phosphor lift keeps midtones vibrant before scanlines darken alternating rows.
+      float pl=dot(dCol,vec3(.2126,.7152,.0722));
+      dCol+=dCol*smoothstep(.28,1.,pl)*crtGlowAmt*.28;
+      if(scanlineAmt>0.){
+        float lineCount=clamp(resolution.y/max(2.,pixelSize>1.5?pixelSize:2.6),160.,480.);
+        float scan=.5+.5*sin(uv.y*lineCount*TAU);
+        dCol*=mix(1.,.50+.50*scan,scanlineAmt);
+      }
+      if(grilleAmt>0.){
+        float triad=mod(gl_FragCoord.x,3.);
+        vec3 mask=triad<1.?vec3(1.16,.84,.84):(triad<2.?vec3(.84,1.16,.84):vec3(.84,.84,1.16));
+        dCol*=mix(vec3(1.),mask,grilleAmt*.55);
+      }
+      if(humBarAmt>0.){
+        float barPos=fract(uv.y+effectTime);
+        float bar=exp(-pow((barPos-.5)*7.5,2.));
+        dCol+=dCol*bar*humBarAmt*.24+vec3(bar*humBarAmt*.042)*step(.01,gl_FragColor.a);
+      }
+      if(flickerAmt>0.){
+        float flick=sin(effectTime*TAU*7.)*.4+sin(effectTime*TAU*19.)*.35+sin(effectTime*TAU*37.)*.25;
+        dCol*=1.+flick*flickerAmt*.085;
+      }
+      float vigDist=dot(baseUv-.5,baseUv-.5);
+      float tubeVig=1.-vigDist*(.22+curvatureAmt*.68);
+      dCol*=clamp(tubeVig,0.,1.);
+      if(effectCutout>.5){
+        gl_FragColor.a*=bezel;
+      }else{
+        dCol=mix(vec3(.012,.014,.018),dCol,bezel);
+        gl_FragColor.a=max(gl_FragColor.a,1.-bezel);
+      }
+    }
+    gl_FragColor.rgb=pow(max(dCol,vec3(0.)),vec3(2.2));
   }
   #include <colorspace_fragment>
   #include <premultiplied_alpha_fragment>
@@ -248,6 +402,22 @@ export class StudioCapture {
       grade: { value: 0 },
       inkDark: { value: new THREE.Color() },
       inkLight: { value: new THREE.Color() },
+      effectMode: { value: 0 },
+      resolution: { value: new THREE.Vector2(1, 1) },
+      effectTime: { value: 0 },
+      pixelSize: { value: 1 },
+      colorSteps: { value: 0 },
+      ditherAmt: { value: 0 },
+      paletteMode: { value: 0 },
+      scanlineAmt: { value: 0 },
+      curvatureAmt: { value: 0 },
+      aberrationAmt: { value: 0 },
+      grilleAmt: { value: 0 },
+      flickerAmt: { value: 0 },
+      humBarAmt: { value: 0 },
+      jitterAmt: { value: 0 },
+      crtGlowAmt: { value: 0 },
+      effectCutout: { value: 0 },
     },
     depthTest: false,
     depthWrite: false,
@@ -293,7 +463,8 @@ export class StudioCapture {
     step: (i: number) => void,
     /** Strength of the halo around self-lit surfaces; 0 skips the pass entirely. */
     glow = 0,
-    scenery?: StudioSceneV1['scenery']
+    scenery?: StudioSceneV1['scenery'],
+    screen?: { effect?: StudioScreenEffectV1; time?: number; cutout?: boolean }
   ): void {
     if (this.disposed) throw new Error('The studio renderer has been released.');
     const w = Math.max(1, Math.round(width)),
@@ -335,7 +506,10 @@ export class StudioCapture {
         renderer.setRenderTarget(this.sum);
         renderer.render(this.screen, this.screenCamera);
       }
-      if (glow > 0) {
+      const effect = screen?.effect;
+      const effectiveGlow =
+        effect?.mode === 'crt' && effect.bloom > 0 ? Math.max(glow, effect.bloom * 0.28) : glow;
+      if (effectiveGlow > 0) {
         // Bright pass into A, then two separable blurs at half size: A → B (across),
         // B → A (down), A → B (across), B → A (down); the output reads the last target.
         this.mesh.material = this.bright;
@@ -360,8 +534,37 @@ export class StudioCapture {
         }
         this.output.uniforms.glow!.value = this.glowA.texture;
       }
-      this.output.uniforms.glowStrength!.value = glow;
+      this.output.uniforms.glowStrength!.value = effectiveGlow;
       const uniforms = this.output.uniforms;
+      const paletteId =
+        effect?.palette === 'phosphor'
+          ? 1
+          : effect?.palette === 'amber'
+            ? 2
+            : effect?.palette === 'gameboy'
+              ? 3
+              : effect?.palette === 'mono'
+                ? 4
+                : 0;
+      uniforms.effectMode!.value = !effect || effect.mode === 'off' ? 0 : effect.mode === 'pixelated' ? 1 : 2;
+      (uniforms.resolution!.value as THREE.Vector2).set(w, h);
+      uniforms.effectTime!.value =
+        effect?.mode === 'crt' && Number.isFinite(screen?.time)
+          ? (screen!.time! as number) * effect.speed
+          : 0;
+      uniforms.pixelSize!.value = effect?.pixelSize ?? 1;
+      uniforms.colorSteps!.value = effect?.colors ?? 0;
+      uniforms.ditherAmt!.value = effect?.dither ?? 0;
+      uniforms.paletteMode!.value = paletteId;
+      uniforms.scanlineAmt!.value = effect?.scanlines ?? 0;
+      uniforms.curvatureAmt!.value = effect?.curvature ?? 0;
+      uniforms.aberrationAmt!.value = effect?.aberration ?? 0;
+      uniforms.grilleAmt!.value = effect?.grille ?? 0;
+      uniforms.flickerAmt!.value = effect?.flicker ?? 0;
+      uniforms.humBarAmt!.value = effect?.humBar ?? 0;
+      uniforms.jitterAmt!.value = effect?.jitter ?? 0;
+      uniforms.crtGlowAmt!.value = effect?.bloom ?? 0;
+      uniforms.effectCutout!.value = screen?.cutout ? 1 : 0;
       const style = scenery?.style ?? 'natural';
       const styleGrade =
         style === 'editorial'

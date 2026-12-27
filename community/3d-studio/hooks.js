@@ -71,7 +71,45 @@ const STUDIO_LOOK_INPUTS = [
   'cameraLoop',
   'duration',
   'turnDegrees',
+  'screenEffect',
+  'pixelSize',
+  'screenColors',
+  'screenDither',
+  'screenPalette',
+  'crtScanlines',
+  'crtCurvature',
+  'crtAberration',
+  'crtGrille',
+  'crtBloom',
+  'crtFlicker',
+  'crtHumBar',
+  'crtJitter',
+  'crtSpeed',
 ];
+
+const SCREEN_EFFECT_KEYS = [
+  'screenEffect',
+  'pixelSize',
+  'screenColors',
+  'screenDither',
+  'screenPalette',
+  'crtScanlines',
+  'crtCurvature',
+  'crtAberration',
+  'crtGrille',
+  'crtBloom',
+  'crtFlicker',
+  'crtHumBar',
+  'crtJitter',
+  'crtSpeed',
+];
+
+function isEffectAnimated(values) {
+  return (
+    values.screenEffect === 'crt' &&
+    (Number(values.crtFlicker) > 0 || Number(values.crtHumBar) > 0 || Number(values.crtJitter) > 0)
+  );
+}
 
 /**
  * A studio control the reader changed while a saved studio is attached becomes theirs:
@@ -186,11 +224,25 @@ async function artworkPair(ref) {
 async function compute(model, changedId) {
   const values = {};
   for (let i = 0; i < model.length; i++) values[model[i].id] = model[i].value;
+  const effectPatch = {};
+  // Give each screen mode an immediate, tasteful starting look when selected.
+  if (changedId === 'screenEffect') {
+    if (values.screenEffect === 'pixelated') {
+      effectPatch.pixelSize = values.pixelSize = 6;
+      effectPatch.screenColors = values.screenColors = 16;
+      effectPatch.screenDither = values.screenDither = 35;
+    } else if (values.screenEffect === 'crt') {
+      effectPatch.pixelSize = values.pixelSize = 2;
+      effectPatch.screenColors = values.screenColors = 0;
+      effectPatch.screenDither = values.screenDither = 0;
+    }
+  }
+  const clipDurationMs = Math.max(1, Math.min(30, Number(values.duration) || 5)) * 1000;
   // Keep inactive file references in the saved document only. A landscape
   // never resolves a hidden asset or forwards its URL to the renderer.
   if (values.source === 'scenery') {
     const lensFov = { '18mm': 90, '24mm': 74, '35mm': 54, '50mm': 40, '85mm': 24, '135mm': 15 };
-    const outdoorPatch = {};
+    const outdoorPatch = { ...effectPatch };
     if (changedId === 'sceneryLens' && lensFov[values.sceneryLens] !== undefined) {
       const base = values.sceneryCamera && typeof values.sceneryCamera === 'object' ? values.sceneryCamera : {};
       values.sceneryCamera = { ...base, fov: lensFov[values.sceneryLens] };
@@ -199,15 +251,17 @@ async function compute(model, changedId) {
     const outdoor = {};
     for (const key of ['source', 'landscape', 'daylight', 'shading', 'photoStyle', 'shadeDark', 'shadeLight',
       'worldSeed', 'mist', 'relief', 'sceneryGrain', 'sceneryLens', 'sceneryVantage', 'sceneryDof',
-      'sceneryCamera', 'journey', 'travel', 'duration', 'exposure', 'controls']) {
+      'sceneryCamera', 'journey', 'travel', 'duration', 'exposure', 'controls', ...SCREEN_EFFECT_KEYS]) {
       outdoor[key] = values[key];
     }
     return {
       ...outdoorPatch,
       _studioState: JSON.stringify({ version: 1, values: outdoor }),
-      _clipMs: ['fixed', 'sweep', 'glide', 'orbit', 'crane'].includes(values.journey)
-        ? Math.max(1, Math.min(30, Number(values.duration) || 5)) * 1000
-        : 0,
+      _clipMs:
+        ['fixed', 'sweep', 'glide', 'orbit', 'crane'].includes(values.journey) ||
+        isEffectAnimated(values)
+          ? clipDurationMs
+          : 0,
     };
   }
   // Object renders have no outdoor palette, daylight or camera.
@@ -221,7 +275,7 @@ async function compute(model, changedId) {
     subjects: ['ownFraming', 'ownFocus'],
     objects: ['grounded', 'visible'],
   };
-  const patch = {};
+  const patch = { ...effectPatch };
   for (const key of ['artwork', 'modelAsset', 'backdropImage']) {
     let value = values[key];
     if (typeof value === 'string' && value) value = await host.assets.get(value);
@@ -352,12 +406,13 @@ async function compute(model, changedId) {
     _clipMs:
       (values.motion && values.motion !== 'still') ||
       (values.lightMotion && values.lightMotion !== 'still') ||
+      isEffectAnimated(values) ||
       (values.cameraMotion === 'keys'
         ? Array.isArray(values.cameraKeys) && values.cameraKeys.length >= 2
         : !!values.cameraMotion &&
           values.cameraMotion !== 'still' &&
           !(values.cameraMotion === 'dolly' && values.projection === 'orthographic'))
-        ? Math.max(1, Math.min(30, Number(values.duration) || 5)) * 1000
+        ? clipDurationMs
         : 0,
   };
 }

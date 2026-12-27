@@ -7,6 +7,41 @@ export const STUDIO_PHOTO_STYLES = ['natural', 'editorial', 'cinematic', 'kodach
 export const STUDIO_VANTAGES = ['default', 'low', 'eye', 'overlook', 'aerial'] as const;
 export const STUDIO_SCENERY_DOF = ['off', 'f2', 'f56', 'f11'] as const;
 export const STUDIO_SCENERY_MOVES = ['still', 'fixed', 'glide', 'sweep', 'orbit', 'crane'] as const;
+export const STUDIO_SCREEN_EFFECTS = ['off', 'pixelated', 'crt'] as const;
+export const STUDIO_SCREEN_PALETTES = ['full', 'phosphor', 'amber', 'gameboy', 'mono'] as const;
+export type StudioScreenEffectMode = (typeof STUDIO_SCREEN_EFFECTS)[number];
+export type StudioScreenPalette = (typeof STUDIO_SCREEN_PALETTES)[number];
+
+/** Post-process pixelated or CRT screen styling applied after tonemapping and grading. */
+export interface StudioScreenEffectV1 {
+  mode: StudioScreenEffectMode;
+  /** Output pixel block size in rendered pixels (1 = native, 2 to 24 = chunky). */
+  pixelSize: number;
+  /** Colour quantization levels per channel (0 = full colour, 2 to 64 = posterized). */
+  colors: number;
+  /** Ordered Bayer 4x4 dithering amount (0 to 1). */
+  dither: number;
+  /** Optional colour ramp applied after pixelation and grading. */
+  palette: StudioScreenPalette;
+  /** CRT scanline intensity (0 to 1). */
+  scanlines: number;
+  /** CRT barrel curvature and rounded bezel vignette (0 to 1). */
+  curvature: number;
+  /** CRT RGB phosphor horizontal fringing (0 to 1). */
+  aberration: number;
+  /** CRT aperture grille / shadow mask strength (0 to 1). */
+  grille: number;
+  /** Animated phosphor flicker intensity (0 to 1). */
+  flicker: number;
+  /** Animated scrolling refresh bar intensity (0 to 1). */
+  humBar: number;
+  /** Animated horizontal sync wobble (0 to 1). */
+  jitter: number;
+  /** Soft CRT phosphor glow lift (0 to 1). */
+  bloom: number;
+  /** Animation speed multiplier for animated CRT effects (0.25 to 3). */
+  speed: number;
+}
 
 export type StudioVector3 = [number, number, number];
 export type StudioProjection = 'perspective' | 'orthographic';
@@ -300,6 +335,8 @@ export interface StudioSceneV1 {
     amount?: number;
     keys: StudioCameraKeyV1[];
   };
+  /** Optional pixelated or CRT post-process pass. Absent when off. */
+  effect?: StudioScreenEffectV1;
 }
 
 /** One saved view on a camera path; `at` is the loop fraction it is reached at. */
