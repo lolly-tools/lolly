@@ -1,6 +1,10 @@
 # Ask Lolly
 
-Open Search and choose **Ask Lolly**. Ask a question to see an extract from these guides and links to matching tools, settings and projects. Choose **Open in docs** to read the source.
+Open Search and choose **Ask Lolly**.
+
+- **Find an asset.** Try `show me the logo`. Choose a result to open its details. Ask searches the active design system and your uploads.
+- **Start a new piece.** Try `make a QR code`. Open the matching tool to enter the details and export. To request a finished file in chat, [connect an agent](/info/mcp.html#connect-a-client).
+- **Get help.** Try `how do I export a PNG?`. Choose **Open in docs** to read the full guide.
 
 Questions leave your work unchanged. To [edit the open piece](#changing-what-is-open), give an instruction such as `make the heading blue`.
 
@@ -14,13 +18,13 @@ Type at least two characters in the field at the bottom. Press **Enter** to ask 
 After an export question, try `what about PDF?`. **Refining previous turn** shows when Ask uses the previous question. Choose **Ask fresh** to start again. Longer questions stand alone.
 
 ::: details How Ask ranks matches
-The first word decides whether you see places, tools or documentation first.
+Ask uses the first request word to order matches. A matching asset name on its own also brings assets to the top.
 
 | You start with | What leads |
 |---|---|
-| *where*, *find*, *open*, *show*, *go to*, *goto*, *take*, *jump*, *navigate*, *switch* | the places in the app that match |
+| *where*, *find*, *open*, *show*, *get*, *give*, *fetch*, *return*, *go to*, *goto*, *take*, *jump*, *navigate*, *switch* | matching assets and places in the app |
 | *make*, *create*, *generate*, *build*, *design*, *convert*, *resize*, *compress*, *remove*, *strip*, *export*, *render*, *add* | the tools that match |
-| anything else - including *how do I* and *what is* | the documentation section, which is the default |
+| questions such as *how do I* and *what is* | the documentation section, which is the default |
 
 Ask looks for both guides and places in the app. It ignores common words such as *how*, *do* and *I*. Sections that match more words rank higher, with extra weight for headings. Matching ignores case and accents and finds parts of words. Check your spelling if nothing matches.
 

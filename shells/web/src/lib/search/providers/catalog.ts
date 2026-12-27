@@ -26,12 +26,15 @@ import { icon } from '../../icons.ts';
 import { fold, scoreHaystack } from '../match.ts';
 import { buildSearchHaystack } from '../../../views/assets-filter.ts';
 import { categoryLabel, libCategory } from '../../asset-category.ts';
+import { thumbSources } from '../../asset-thumb-src.ts';
+import type { DesignSystemRecord } from '../../design-system/registry.ts';
 import { VISUAL_TYPES } from '../../asset-kinds.ts';
 import type { SearchHit, SearchProvider } from '../registry.ts';
 
 /** Minimal structural host slice (repo convention - see SyncHost): the two
  *  asset reads views/assets.ts's reload makes. Never the full HostV1. */
 export interface CatalogSearchHost {
+  tokens?: { activeRecord?(): Promise<Pick<DesignSystemRecord, 'id' | 'headId' | 'label' | 'source'> | null> };
   assets: {
     query(filter?: unknown): Promise<AssetRef[]>;
     _listUserAssets?(): Promise<AssetRef[]>;
@@ -55,11 +58,21 @@ const CACHE_TTL_MS = 5000;
 
 interface Row { asset: AssetRef; category: string; haystack: string }
 
-export function createCatalogProvider(host: CatalogSearchHost): SearchProvider {
-  let cache: { promise: Promise<Row[]>; expires: number } | null = null;
+// Ask draws only local images. A remote library, audio or an absent picture
+// still gets its normal glyph and can be opened through the asset details.
+function assetPreview(asset: AssetRef): SearchHit['preview'] {
+  if (asset.type !== 'raster' && asset.type !== 'vector') return;
+  const { src } = thumbSources(asset);
+  if (!src.startsWith('/catalog/') && !src.startsWith('blob:')) return;
+  const tags = asset.meta?.tags;
+  return { src, onDark: Array.isArray(tags) && tags.includes('on-dark') };
+}
 
-  function load(): Promise<Row[]> {
-    if (cache && Date.now() < cache.expires) return cache.promise;
+export function createCatalogProvider(host: CatalogSearchHost): SearchProvider {
+  let cache: { system: string; promise: Promise<Row[]>; expires: number } | null = null;
+
+  function load(system: string): Promise<Row[]> {
+    if (cache?.system === system && Date.now() < cache.expires) return cache.promise;
     const promise = Promise.all([
       host.assets.query({}).catch(() => [] as AssetRef[]),
       host.assets._listUserAssets?.().catch(() => [] as AssetRef[]) ?? Promise.resolve([] as AssetRef[]),
@@ -76,7 +89,7 @@ export function createCatalogProvider(host: CatalogSearchHost): SearchProvider {
         haystack: fold(haystack.get(asset.id) ?? ''),
       }));
     });
-    const slot = { promise, expires: Number.POSITIVE_INFINITY };
+    const slot = { system, promise, expires: Number.POSITIVE_INFINITY };
     cache = slot;
     promise.then(
       () => { if (cache === slot) slot.expires = Date.now() + CACHE_TTL_MS; },
@@ -94,32 +107,40 @@ export function createCatalogProvider(host: CatalogSearchHost): SearchProvider {
   };
   const glyphFor = (type: string): string => GLYPHS[type] ?? GLYPHS.image!;
 
+  async function matches(tokens: readonly string[], limit: number, ask: boolean): Promise<SearchHit[]> {
+    const active = await host.tokens?.activeRecord?.().catch(() => null);
+    const rows = await load(active?.id ?? '');
+    // A companion's displayed name can be longer than the namespace in
+    // its asset ids. Only its own listed assets get that additional name.
+    const head = active?.source.kind === 'local' ? active.source.companion?.tokens : active?.headId;
+    const prefix = head?.slice(0, head.indexOf('/') + 1);
+    const label = ask && active ? fold(active.label) : '';
+    const scored: Array<{ row: Row; score: number }> = [];
+    for (const row of rows) {
+      const fields = [{ text: row.haystack, weight: 1 }];
+      if (label && prefix && row.asset.id.startsWith(prefix)) fields.push({ text: label, weight: 1 });
+      const score = scoreHaystack(fields, tokens);
+      if (score > 0) scored.push({ row, score });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, Math.max(0, limit)).map(({ row, score }) => ({
+      icon: glyphFor(String(row.asset.type)),
+      title: String(row.asset.meta?.name ?? row.asset.id),
+      // Category where it says something; the catch-all 'other' bucket reads
+      // better as the concrete format.
+      subtitle: row.category !== 'other'
+        ? t(categoryLabel(row.category))
+        : String(row.asset.format || row.asset.type),
+      href: ask ? `#/a?asset=${encodeURIComponent(row.asset.id)}`
+        : `#/a?q=${encodeURIComponent(String(row.asset.meta?.name ?? row.asset.id))}`,
+      ...(ask ? { preview: assetPreview(row.asset) } : {}),
+      score,
+    }));
+  }
+
   return {
     id: 'catalog',
-    async search(tokens, limit): Promise<SearchHit[]> {
-      const rows = await load();
-      const scored: Array<{ row: Row; score: number }> = [];
-      for (const row of rows) {
-        const score = scoreHaystack([{ text: row.haystack, weight: 1 }], tokens);
-        if (score > 0) scored.push({ row, score });
-      }
-      scored.sort((a, b) => b.score - a.score);
-      return scored.slice(0, Math.max(0, limit)).map(({ row, score }) => ({
-        icon: glyphFor(String(row.asset.type)),
-        title: String(row.asset.meta?.name ?? row.asset.id),
-        // Category where it says something; the catch-all 'other' bucket reads
-        // better as the concrete format.
-        subtitle: row.category !== 'other'
-          ? t(categoryLabel(row.category))
-          : String(row.asset.format || row.asset.type),
-        // The locked plans/99 section 5 target: catalogue hits land on the #/a?q=
-        // SCOPED LIST (never the per-asset details modal, which #/a?asset=
-        // would open - detail affordances vary by asset type). Scoping to the
-        // asset's own name narrows the list to it and its likenames, so the
-        // hit still lands somewhere obviously specific.
-        href: `#/a?q=${encodeURIComponent(String(row.asset.meta?.name ?? row.asset.id))}`,
-        score,
-      }));
-    },
+    search: (tokens, limit) => matches(tokens, limit, false),
+    searchForAsk: (tokens, limit) => matches(tokens, limit, true),
   };
 }

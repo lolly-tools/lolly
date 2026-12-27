@@ -94,3 +94,31 @@ test('a failing host yields empty, never a throw', async () => {
   });
   assert.deepEqual(await broken.search(tokenize('primary'), 5), []);
 });
+
+test('Ask opens the matching asset and previews only local pictures from the active library', async () => {
+  const logo = { ...catalogAssets[0]!, id: 'studio/logo/reverse', url: '/catalog/assets/reverse.svg',
+    meta: { name: 'Reverse', tags: ['logo', 'on-dark'] } };
+  const remote = { ...logo, id: 'shared/logo/remote', url: 'https://example.org/image.svg' };
+  let companion = true;
+  const catalog = createCatalogProvider({
+    tokens: { async activeRecord() {
+      return companion ? { id: 'demo', label: 'Studio Demo', headId: 'user/ds/demo/tokens/brand',
+        source: { kind: 'local', companion: { tokens: 'studio/tokens/demo', label: 'Studio Demo' } } } : null;
+    } },
+    assets: {
+      async query() { return (companion ? [logo, remote] : catalogAssets) as never[]; },
+      async _listUserAssets() { return userAssets as never[]; },
+    },
+  });
+  const hits = await catalog.searchForAsk!(tokenize('studio demo logo'), 5);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0]!.href, '#/a?asset=studio%2Flogo%2Freverse');
+  assert.deepEqual(hits[0]!.preview, { src: logo.url, onDark: true });
+  assert.equal((await catalog.searchForAsk!(['remote'], 5))[0]!.preview, undefined);
+  assert.deepEqual(await catalog.searchForAsk!(['headshot'], 5), []);
+  assert.deepEqual(await catalog.searchForAsk!(['studio', 'purple', 'logo'], 5), []);
+  assert.deepEqual(await catalog.search(['studio', 'demo', 'logo'], 5), []);
+  companion = false;
+  assert.deepEqual(await catalog.searchForAsk!(['studio', 'logo'], 5), []);
+  assert.equal((await catalog.searchForAsk!(['logo'], 5))[0]!.title, 'Primary Logo');
+});

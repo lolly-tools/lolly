@@ -157,3 +157,23 @@ test('blendHybrid: lexical coverage breaks blended-score ties', async () => {
   assert.deepEqual(out.map((h) => h.rec.p), ['p1', 'p0'],
     'equal blended scores fall back to how much of the question each hit covered');
 });
+
+test('a full Ask request reaches the asset provider and retains a bare title match', async () => {
+  resetProviders();
+  const { answerQuestion } = await import('./answer.ts');
+  indexBody = [];
+  _resetDocsIndexCache();
+  const row = { title: 'Green logo', icon: '', score: 2, href: '#/a?asset=green' };
+  registerProvider({
+    id: 'catalog',
+    async search() { throw new Error('Spotlight only'); },
+    async searchForAsk(words) { return words.join(' ') === 'green logo' ? [row] : []; },
+  });
+  for (const query of ['Can you show me the green logo?', 'green logo']) {
+    const answer = await answerQuestion(query);
+    assert.equal(answer.intent, 'find');
+    assert.deepEqual(answer.toolHits, [{ group: 'catalog', hits: [row] }]);
+  }
+  assert.deepEqual((await answerQuestion('show me the green logo on purple')).toolHits, []);
+  resetProviders();
+});

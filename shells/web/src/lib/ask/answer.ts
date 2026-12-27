@@ -12,7 +12,7 @@
 import { currentLang } from '../../i18n.ts';
 import { tokenize } from '../search/match.ts';
 import { docsAppHrefFor, loadDocsIndex, type DocsRecord } from '../search/docs-index.ts';
-import { classifyIntent, type AskIntent } from './intent.ts';
+import { askLookup, type AskIntent } from './intent.ts';
 import { alignPage } from './chunks.ts';
 import { renderAnswerMd } from './render-md.ts';
 import { retrieveDocsSections, retrieveProviderHits, type ProviderHitGroup } from './retrieve.ts';
@@ -71,10 +71,10 @@ export function _resetTwinCache(): void {
 /** Assemble the answer for one raw question. */
 export async function answerQuestion(raw: string, opts?: { refinedFrom?: string; rawQuery?: string }): Promise<AskAnswer> {
   const tokens = tokenize(raw);
-  const intent = classifyIntent(raw);
+  const { intent, terms } = askLookup(tokens);
   const [docHits, toolHits] = await Promise.all([
     retrieveDocsSections(tokens, RELATED_MAX + 1, raw),
-    retrieveProviderHits(tokens),
+    retrieveProviderHits(tokens, terms),
   ]);
 
   let primary: AskPrimary | null = null;
@@ -108,7 +108,10 @@ export async function answerQuestion(raw: string, opts?: { refinedFrom?: string;
   }
 
   return {
-    intent, primary, related, toolHits,
+    // A bare matching asset name is a lookup too. Keep questions docs-first.
+    intent: intent === 'docs' && toolHits.some(g => g.group === 'catalog')
+      && !/^(how|why|what|when|which|who|can|could|is|are|do|does)$/.test(terms[0] ?? '') ? 'find' : intent,
+    primary, related, toolHits,
     ...(opts?.refinedFrom ? { refinedFrom: opts.refinedFrom } : {}),
     ...(opts?.rawQuery ? { rawQuery: opts.rawQuery } : {}),
   };

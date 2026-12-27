@@ -140,3 +140,36 @@ test('Ask fresh uses the recorded question even when an edit explanation precede
   assert.equal(questions.at(-1), 'what about PDF?');
   panel.destroy();
 });
+
+test('Ask leads with assets for lookups, tools for creation and cited text for questions', async () => {
+  resetAskSession();
+  for (const intent of ['find', 'make', 'docs'] as const) {
+    pushTurn({ role: 'answer', answer: { intent, related: [], primary: {
+      html: '<p>Guide text</p>', citation: { page: 'ask', pageTitle: 'Ask', heading: '' },
+      href: '#/docs/ask', fromSnippet: false,
+    }, toolHits: [
+      { group: 'tools', hits: [{ title: 'QR Code', href: '#/tool/qr-code', icon: '', score: 2 }] },
+      { group: 'catalog', hits: [
+        { title: 'Logo <green>', href: '#/a?asset=studio%2Flogo', icon: '', score: 2,
+          preview: { src: '/catalog/logo.svg', onDark: true } },
+        { title: 'Unsafe', href: 'javascript:alert(1)', icon: '', score: 1 },
+      ] },
+    ] } });
+  }
+  const el = root();
+  const panel = await mountAskPanel(el, host);
+  try {
+    const answers = el.querySelectorAll('.ask-answer');
+    const asset = answers[0]!.firstElementChild!.querySelector('a')!;
+    assert.equal(asset.textContent?.trim(), 'Logo <green>');
+    assert.equal(asset.getAttribute('href'), '#/a?asset=studio%2Flogo');
+    assert.equal(asset.querySelector('img.on-dark')?.getAttribute('src'), '/catalog/logo.svg');
+    assert.ok(!el.textContent?.includes('Unsafe'));
+    assert.equal(answers[1]!.firstElementChild!.querySelector('.ask-hit-title')?.textContent, 'QR Code');
+    assert.ok(answers[2]!.firstElementChild!.classList.contains('ask-answer-body'));
+    for (const answer of answers) assert.equal(answer.querySelectorAll('.ask-cite').length, 1);
+  } finally {
+    panel.destroy();
+    resetAskSession();
+  }
+});

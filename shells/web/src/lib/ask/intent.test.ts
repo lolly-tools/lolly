@@ -8,7 +8,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyIntent } from './intent.ts';
+import { tokenize } from '../search/match.ts';
+import { askLookup, classifyIntent } from './intent.ts';
 
 test('question words and the empty query default to docs', () => {
   for (const q of ['how do I export a PNG', 'what is a brand pack', 'why is my logo blurry', '', '   ']) {
@@ -36,4 +37,18 @@ test('only the first token decides - "how do I export" is docs, not make', () =>
 test('classification folds case and diacritics', () => {
   assert.equal(classifyIntent('WHERE is verify'), 'find');
   assert.equal(classifyIntent('Créate a palette'), 'make'); // fold: créate→create
+});
+
+test('lookup phrases keep names, colours and orientation intact', () => {
+  for (const q of [
+    'show me the SUSE horizontal green logo',
+    'Can you please find the SUSE horizontal green logo?',
+    'Where can I find the SUSE horizontal green logo?',
+    'Give me a SUSE horizontal green logo, please.',
+  ]) {
+    assert.deepEqual(askLookup(tokenize(q)), { intent: 'find', terms: ['suse', 'horizontal', 'green', 'logo'] }, q);
+  }
+  assert.deepEqual(askLookup(tokenize('find On the Road')).terms, ['on', 'the', 'road']);
+  assert.deepEqual(askLookup(tokenize('Make a QR code for https://example.org')), { intent: 'make', terms: ['qr', 'code'] });
+  assert.equal(classifyIntent('Can you explain how to export?'), 'docs');
 });

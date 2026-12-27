@@ -13,6 +13,7 @@
  *    The `ask` group is skipped (it would recurse into this surface).
  */
 import { GROUP_CAP, searchProviders, type SearchGroupId, type SearchHit } from '../search/registry.ts';
+import { queryWords } from './intent.ts';
 import { scoreHaystack } from '../search/match.ts';
 import { loadDocsIndex, type DocsRecord, type PreparedRecord } from '../search/docs-index.ts';
 import { cachedEmbedModel, embedAvailable, embedQuery } from './embed.ts';
@@ -54,7 +55,7 @@ const STOPWORDS = new Set([
  * semantic score in here and nowhere else.
  */
 export function rankAskLexical(entries: readonly PreparedRecord[], tokens: readonly string[]) {
-  const words = tokens.map(token => token.replace(/^[¿¡"'“‘(]+|[?？!！。、.,:;”’"')]+$/gu, '')).filter(Boolean);
+  const words = queryWords(tokens);
   const content = words.filter((t) => !STOPWORDS.has(t));
   const use = content.length ? content : words; // never strip a query to nothing
   const scored: Array<DocsSectionHit & { matched: number; i: number }> = [];
@@ -150,15 +151,21 @@ export function blendHybrid(
 export interface ProviderHitGroup { group: SearchGroupId; hits: SearchHit[] }
 
 /** Ask every registered provider (except `ask`) the tokens; drop empty groups. */
-export async function retrieveProviderHits(tokens: readonly string[]): Promise<ProviderHitGroup[]> {
+export async function retrieveProviderHits(tokens: readonly string[], terms: readonly string[] = tokens): Promise<ProviderHitGroup[]> {
   if (!tokens.length) return [];
   const groups = await Promise.all(
     searchProviders()
       .filter((p) => p.id !== 'ask')
-      .map(async (p): Promise<ProviderHitGroup> => ({
-        group: p.id,
-        hits: await p.search(tokens, GROUP_CAP).catch(() => []),
-      })),
+      .map(async (p): Promise<ProviderHitGroup> => {
+        // Preserve literal matches, including names beginning with a verb.
+        const search = (words: readonly string[]) => p.searchForAsk
+          ? p.searchForAsk(words, GROUP_CAP) : p.search(words, GROUP_CAP);
+        let hits = await search(tokens).catch(() => []);
+        if (!hits.length && p.id !== 'docs' && terms.length && terms.join(' ') !== tokens.join(' ')) {
+          hits = await search(terms).catch(() => []);
+        }
+        return { group: p.id, hits };
+      }),
   );
   return groups.filter((g) => g.hits.length > 0);
 }
