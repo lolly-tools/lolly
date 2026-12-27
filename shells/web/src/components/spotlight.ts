@@ -549,7 +549,7 @@ function rowHtml(hit: SearchHit, n: number, gid: SearchGroupId, own: boolean, sh
     <span class="spotlight-opt-text">
       <span class="spotlight-opt-title">${escape(hit.title)}</span>${hit.subtitle ? `
       <span class="spotlight-opt-sub">${escape(hit.subtitle)}</span>` : ''}
-    </span>${badge}
+    </span>${badge}${gid === 'ask' ? '<span class="spotlight-see-all-arrow" aria-hidden="true">→</span>' : ''}
   </div>`;
 }
 
@@ -578,7 +578,10 @@ function navigableHits(hits: readonly SearchHit[]): SearchHit[] {
 
 function setListMarkup(html: string, countText: string): void {
   const list = listEl();
-  if (list) list.innerHTML = html;
+  if (list) {
+    list.innerHTML = html;
+    list.scrollTop = 0;
+  }
   const status = statusEl();
   if (status) status.textContent = countText;
 }
@@ -620,19 +623,22 @@ function renderZeroState(id: number): void {
   drawnFor = null;
   enterWaits = null;
   if (scopeBarEl) scopeBarEl.hidden = true;
+  const ask: SearchHit = {
+    icon: icon('aiSpark'), title: t('Ask Lolly'), subtitle: t('Ask a question about any tool or workflow'),
+    href: '#/ask', score: 1,
+  };
   const quickPlaces: SearchHit[] = [
     { icon: icon('tool'), title: t('Tools'), subtitle: t('Create with Lolly tools'), href: '#/', score: 10 },
     { icon: icon('zap'), title: t('Utilities'), subtitle: t('Quick file and media utilities'), href: '#/utilities', score: 9 },
     { icon: icon('photos'), title: t('Assets'), subtitle: t('Logos, photos, palettes, and templates'), href: '#/assets', score: 8 },
     { icon: icon('layers'), title: t('Projects'), subtitle: t('Saved sessions and folders'), href: '#/p', score: 7 },
     { icon: icon('document'), title: t('Documentation'), subtitle: t('Open guides in the reader window'), href: '#/docs/start/quickstart', score: 6 },
-    { icon: icon('aiSpark'), title: t('Ask Lolly'), subtitle: t('Ask a question about any tool or workflow'), href: '#/ask', score: 5 },
     { icon: icon('sliders'), title: t('Settings'), subtitle: t('Profile, design system, language, and storage'), href: '#/settings', score: 4 },
   ];
 
   const paint = (guideRows: readonly ToolGuideRow[]): void => {
-    let html = '';
     let n = 0;
+    let html = rowHtml(ask, n++, 'ask', false);
     const guideHits = navigableHits(
       guideRows.slice(0, 4).map((row, idx): SearchHit => {
         const { title, page } = toolGuideLabel(row);
@@ -651,12 +657,13 @@ function renderZeroState(id: number): void {
     }
     html += `<div class="spotlight-group-label" role="presentation">${t('Places')}</div>`;
     for (const hit of navigableHits(quickPlaces)) {
-      const gid: SearchGroupId = hit.href.startsWith('#/docs/') ? 'docs' : hit.href === '#/ask' ? 'ask' : 'places';
+      const gid: SearchGroupId = hit.href.startsWith('#/docs/') ? 'docs' : 'places';
       html += rowHtml(hit, n++, gid, false);
     }
-    setListMarkup(html, tn('1 result', '{n} results', { n }));
-    activeIndex = -1;
+    const selected = guideRows.length && activeIndex >= 0 ? rowEls()[activeIndex]?.dataset.href : null;
+    setListMarkup(html, tn('1 result', '{n} results', { n: n - 1 }));
     open();
+    setActive(selected ? rowEls().findIndex(row => row.dataset.href === selected) : -1);
   };
 
   paint([]);
@@ -700,28 +707,16 @@ function renderResults(
   let html = lead?.html(0) ?? '';
   let n = lead?.rows ?? 0;
   let contentTotal = 0;
-  let hasFallback = false;
+  // Ask is an action above the matches, including in a scoped project folder.
+  const ask = !edit || edit.kind === 'note' ? navigableHits(hitsByGroup.get('ask') ?? [])[0] : undefined;
+  if (ask) html += rowHtml(ask, n++, 'ask', false);
+  let localOnly = false;
 
   if (folderScope) {
     const folderName = folderScopeDisplayName(folderScope);
     const allProjectHits = navigableHits(hitsByGroup.get('projects') ?? []);
     const localHits = allProjectHits.filter((h) => hitInFolderScope(h, folderScope)).slice(0, OWN_GROUP_CAP);
     const otherHits = allProjectHits.filter((h) => !hitInFolderScope(h, folderScope)).slice(0, OWN_GROUP_CAP);
-
-    if (!folderScopeGlobal && localHits.length > 0) {
-      contentTotal += localHits.length;
-      html += `<div class="spotlight-group-label spotlight-group-label--own" role="presentation">${t('In {folder}', { folder: folderName })}</div>`;
-      for (const hit of localHits) html += rowHtml(hit, n++, 'projects', true);
-      const localSeeAll = folderScope.seeAllHref(trimmed);
-      if (safeHref(localSeeAll)) html += seeAllViewHtml(folderName, localSeeAll, n++);
-      html += searchAllProjectsRowHtml(n++);
-      setListMarkup(html, tn('1 result', '{n} results', { n: contentTotal }));
-      activeIndex = -1;
-      open();
-      setSearchBarExpanded(true, null);
-      setModalExpanded(true, null);
-      return;
-    }
 
     if (localHits.length > 0) {
       contentTotal += localHits.length;
@@ -733,57 +728,35 @@ function renderResults(
       html += `<div class="spotlight-empty">${t('No matches in {folder}', { folder: folderName })}</div>`;
     }
 
-    if (otherHits.length > 0) {
+    localOnly = !folderScopeGlobal && localHits.length > 0;
+    if (localOnly) {
+      html += searchAllProjectsRowHtml(n++);
+    } else if (otherHits.length > 0) {
       contentTotal += otherHits.length;
       html += `<div class="spotlight-group-label" role="presentation">${t('Other folders')}</div>`;
       for (const hit of otherHits) html += rowHtml(hit, n++, 'projects', false, true);
       const globalSeeAll = GROUP_SEE_ALL.projects?.(trimmed) ?? '';
       if (globalSeeAll && safeHref(globalSeeAll)) html += seeAllHtml('projects', globalSeeAll, n++);
     }
-
-    for (const gid of order) {
-      if (gid === 'projects') continue;
-      const hits = navigableHits(hitsByGroup.get(gid) ?? []);
-      if (!hits.length) continue;
-      const isFallback = gid === 'ask';
-      if (isFallback) hasFallback = true;
-      else contentTotal += hits.length;
-      if (!isFallback) html += `<div class="spotlight-group-label" role="presentation">${t(GROUP_LABELS[gid])}</div>`;
-      for (const hit of hits) html += rowHtml(hit, n++, gid, false);
-      const seeAll = GROUP_SEE_ALL[gid];
-      const seeAllHref = seeAll ? seeAll(trimmed) : '';
-      if (seeAllHref && safeHref(seeAllHref)) html += seeAllHtml(gid, seeAllHref, n++);
-    }
-    setListMarkup(html, tn('1 result', '{n} results', { n: contentTotal }));
-    activeIndex = -1;
-    open();
-    setSearchBarExpanded(true, null);
-    setModalExpanded(true, null);
-    return;
   }
 
-  for (const gid of order) {
+  for (const gid of localOnly ? [] : order) {
+    if (gid === 'ask' || (folderScope && gid === 'projects')) continue;
     const hits = navigableHits(hitsByGroup.get(gid) ?? []);
     if (!hits.length) continue;
-    const isFallback = gid === 'ask';
-    if (isFallback && edit && edit.kind !== 'note') continue;
-    const own = gid === ownGroup && !isFallback;
-    if (isFallback) {
-      hasFallback = true;
-      if (!contentTotal && !edit) {
-        html += `<div class="spotlight-empty">${t('No matches')}</div>`;
-      }
-    } else {
-      contentTotal += hits.length;
-    }
-    if (!isFallback) html += `<div class="spotlight-group-label${own ? ' spotlight-group-label--own' : ''}" role="presentation">${t(GROUP_LABELS[gid])}</div>`;
+    const own = gid === ownGroup;
+    contentTotal += hits.length;
+    html += `<div class="spotlight-group-label${own ? ' spotlight-group-label--own' : ''}" role="presentation">${t(GROUP_LABELS[gid])}</div>`;
     for (const hit of hits) html += rowHtml(hit, n++, gid, own);
     const seeAll = GROUP_SEE_ALL[gid];
     const seeAllHref = seeAll ? seeAll(trimmed) : '';
     if (seeAllHref && safeHref(seeAllHref)) html += seeAllHtml(gid, seeAllHref, n++);
   }
   if (edit && !lead) html += edit.html(n);
-  if (!contentTotal && !hasFallback && !edit) html = `<div class="spotlight-empty">${t('No matches for “{q}”', { q: trimmed })}</div>`;
+  if (!contentTotal && !edit && !folderScope) {
+    const message = ask ? t('No matches') : t('No matches for “{q}”', { q: trimmed });
+    html += `<div class="spotlight-empty">${message}</div>`;
+  }
   const count = tn('1 result', '{n} results', { n: contentTotal });
   setListMarkup(html, edit ? `${edit.spoken}. ${count}` : count);
   activeIndex = -1;
@@ -858,7 +831,9 @@ function pressEnter(newTab: boolean): void {
     return;
   }
   if (edit?.kind === 'question' && activeIndex < 0) { setActive(0); return; }
-  const row = rowEls()[activeIndex >= 0 ? activeIndex : 0];
+  // Keep Enter on a direct match unless Ask is selected or the only action.
+  const rows = rowEls();
+  const row = activeIndex >= 0 ? rows[activeIndex] : rows.find(r => r.dataset.group !== 'ask') ?? rows[0];
   if (row) activate(row, newTab);
 }
 

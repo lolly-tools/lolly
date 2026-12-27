@@ -50,10 +50,8 @@ export interface SearchProvider {
   searchForAsk?(tokens: readonly string[], limit: number): Promise<SearchHit[]>;
 }
 
-/** Fixed presentation order (plans/99 section 2a - no interleaved global ranking). The
- *  `ask` group is LAST: it is the fallback affordance ("ask Lolly about this")
- *  under whatever concrete hits the other providers found (plans/103 M0). */
-export const GROUP_ORDER: readonly SearchGroupId[] = ['tools', 'utilities', 'projects', 'catalog', 'settings', 'places', 'docs', 'ask'];
+/** Ask leads, then the matching groups with the current view's group first. */
+export const GROUP_ORDER: readonly SearchGroupId[] = ['ask', 'tools', 'utilities', 'projects', 'catalog', 'settings', 'places', 'docs'];
 
 /** Group headers - English t() keys, translated at render time. */
 export const GROUP_LABELS: Record<SearchGroupId, string> = {

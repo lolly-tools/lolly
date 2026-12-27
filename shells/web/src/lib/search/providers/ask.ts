@@ -2,12 +2,8 @@
 /**
  * The Ask spotlight provider (plans/103 M0) - the hand-off from search to help.
  *
- * It emits exactly ONE hit, a constant-score row that carries the typed query
- * into the #/ask view. It is the fallback affordance: GROUP_ORDER places `ask`
- * last, so it sits under whatever concrete tool/settings/docs hits the other
- * providers found - "didn't see it? ask." Navigation-only, like every hit.
- *
- * Spotlight supplies the original wording for the question shown and sent.
+ * Spotlight puts this action above the matches. It carries the original
+ * wording of the question to Ask Lolly when selected.
  */
 import { icon } from '../../icons.ts';
 import { tRaw } from '../../../i18n.ts';
