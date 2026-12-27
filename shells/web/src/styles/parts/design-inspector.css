@@ -579,7 +579,17 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
   .tool-stage[data-design-layout="compact"]::before { transition: none; }
   :is(.fc-popover--bottom-sheet, .fc-insp.is-compact-sheet, .tool-stage > .fc-nav) { animation: none !important; }
 }
+.fc-sheet-scrim {
+  position: fixed;
+  inset: 0 0 calc(60px + var(--safe-bottom, 0px) + var(--vv-bottom, 0px));
+  z-index: calc(var(--z-overlay) + 1);
+  background: hsl(0 0% 0% / 0.24);
+  touch-action: none;
+}
 .fc-popover--bottom-sheet .fc-sheet-head {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
   position: relative;
   flex: none;
   display: flex;
@@ -596,7 +606,7 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
   width: 36px;
   height: 4px;
   border-radius: var(--ui-radius-pill);
-  background: var(--ui-color-border-default);
+  background: var(--ui-color-text-muted);
 }
 .fc-popover--bottom-sheet .fc-sheet-title {
   flex: 1 1 auto;

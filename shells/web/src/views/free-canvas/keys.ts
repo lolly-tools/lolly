@@ -761,6 +761,7 @@ export function onPreviewKey(fc: FcCtx, e: KeyboardEvent): void {
 // outside: each one closes its sheet itself on the click, and closing it here on the press
 // made a second tap on Add shut the sheet and then open it again.
 export const onDocDown = (fc: FcCtx, e: PointerEvent): void => {
+  if ((e.target as Element).classList?.contains('fc-sheet-scrim')) return;
   if (fc.popover && !fc.popover.contains(e.target as Node) && !(e.target as Element).closest?.('[data-text-adjust], .design-compact-actions')) fc.toolbox.closePopover();
   // The colour popover is a companion of the panel, not an outside click: the whole
   // point of the gradient panel is to pick stop colours from the brand palette, and

@@ -104,6 +104,8 @@ export function mountDesignPanels(opts: {
   actions.setAttribute('data-export-hide', '');
   actions.setAttribute('data-live-hide', '');
   actions.setAttribute('data-canvas-keys', 'off');
+  // Tapping a tab again after dismissing its sheet must not double-tap zoom the artboard.
+  actions.setAttribute('data-stage-gestures', 'own');
   const doc = stage.ownerDocument;
   const Parser = doc.defaultView?.DOMParser ?? (globalThis as { DOMParser?: typeof DOMParser }).DOMParser;
   const button = (label: string, glyph: IconName, run: (button: HTMLButtonElement) => void): HTMLButtonElement => {

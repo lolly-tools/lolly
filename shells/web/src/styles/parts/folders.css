@@ -240,6 +240,21 @@ a.tile-primary[data-open-team-session] > .tile-cover { pointer-events: none; }
   box-shadow: var(--ui-elevation-sheet);
   animation: ctx-sheet-rise var(--ui-motion-overlay) var(--ui-motion-standard);
 }
+.ctx-sheet-grip {
+  flex: none;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+.ctx-sheet-grip::before {
+  content: "";
+  width: 36px;
+  height: 4px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-text-muted);
+}
 .ctx-sheet-head {
   display: flex; align-items: center; gap: var(--sp-3); min-width: 0;
   padding: var(--sp-3) var(--sp-5) var(--sp-2);

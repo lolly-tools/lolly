@@ -818,7 +818,7 @@ stroke-width:.81;
 .gallery-sort-dir.is-asc .sd-up { opacity: 1; }
 .gallery-sort-dir.is-asc .sd-down { opacity: 0.3; }
 
-.filter-backdrop { display: none; }
+.filter-backdrop, .filter-sheet-grip { display: none; }
 
 /* Mobile: the popover becomes a bottom sheet with a tap-to-close scrim. */
 @media (max-width: 640px) {
@@ -836,13 +836,47 @@ stroke-width:.81;
     box-shadow: 0 -10px 32px hsl(0 0% 0% / 0.32);
     animation: filter-sheet-up var(--dur-2) ease both;
   }
+  .filter-sheet-grip {
+    position: sticky;
+    top: -16px;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 44px;
+    margin: -16px -16px 0;
+    padding-inline: 16px;
+    background: var(--ui-color-surface-overlay);
+    border: 0;
+    color: var(--ui-color-text-default);
+    font: inherit;
+    cursor: grab;
+    touch-action: none;
+  }
+  .filter-sheet-grip::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-color-text-muted);
+  }
   .filter-backdrop:not([hidden]) {
+    touch-action: none;
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 99998;
+    /* The sheet follows this sibling at the same level, above the profile link. */
+    z-index: var(--z-top);
     background: hsl(0 0% 0% / 0.4);
   }
+}
+html[data-a11y-motion="reduce"] .filter-popover { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .filter-popover { animation: none; }
 }
 @keyframes filter-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 

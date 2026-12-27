@@ -38,6 +38,8 @@
  * innermost overlay, so a menu opened over a dialog closes and the dialog stays. See
  * the pointer gate in `open()` for why a fine-pointer desktop pushes no entry.
  */
+import { t } from '../i18n.ts';
+import { wireSheetDismiss } from '../lib/sheet-dismiss.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
 import { isOwnPop, registerOverlay, type OverlayEntry } from '../lib/overlay-back.ts';
@@ -266,6 +268,7 @@ export function wireDisclosure(
   function bind(): void {
     const handler = (e: PointerEvent): void => {
       const target = e.target as Node;
+      if (opts.backdrop?.contains(target)) return; // The scrim owns the whole tap.
       if (pop && !pop.contains(target) && !fab?.contains(target)) close();
     };
     outside = handler;
@@ -302,7 +305,18 @@ export function wireDisclosure(
   const toggle = (): void => { if (pop) pop.hidden ? open() : close(); };
 
   fab?.addEventListener('click', toggle);
-  opts.backdrop?.addEventListener('click', () => close());
+  if (opts.backdrop && pop) {
+    // The top bar has its own stacking context. Cover its other buttons too.
+    pop.before(opts.backdrop);
+    opts.backdrop.addEventListener('click', () => close(true));
+    const grip = pop.ownerDocument.createElement('button');
+    grip.type = 'button';
+    grip.className = 'filter-sheet-grip';
+    grip.textContent = t('Close');
+    pop.prepend(grip);
+    wireSheetDismiss(grip, pop, () => close(true));
+    grip.addEventListener('click', () => close(true));
+  }
   // Rendered already-open (a view that re-renders its chrome while the popover is up):
   // adopt that state so the dismissal listeners exist without a first toggle.
   if (pop && !pop.hidden) bind();

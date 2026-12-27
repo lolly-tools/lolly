@@ -51,6 +51,7 @@
 
 import { mountBodyPopover, pointAnchor, type PopoverAnchor } from '../components/body-popover.ts';
 import { t } from '../i18n.ts';
+import { wireSheetDismiss } from './sheet-dismiss.ts';
 import { escape } from '../utils.ts';
 
 /** How long a press has to be held to count as "show me this tile's menu" rather
@@ -177,7 +178,7 @@ function sheetHtml(body: string, kind: 'single' | 'bulk' | 'background', head: C
   // are bare rows, so the sheet gives them the list.
   const list = kind === 'bulk' ? body : `<div class="ctx-sheet-list" role="menu"${head ? ` aria-labelledby="${id}"` : ''}>${body}</div>`;
   return '<div class="ctx-sheet-scrim" data-sheet-scrim aria-hidden="true"></div>'
-    + `<div class="ctx-sheet">${headHtml}<div class="ctx-sheet-body">${list}</div>`
+    + `<div class="ctx-sheet"><div class="ctx-sheet-grip" aria-hidden="true"></div>${headHtml}<div class="ctx-sheet-body">${list}</div>`
     + `<div class="ctx-sheet-foot"><button type="button" class="btn btn--ghost ctx-sheet-cancel" data-sheet-cancel>${escape(t('Cancel'))}</button></div>`
     + '</div>';
 }
@@ -239,6 +240,8 @@ export function wireTileContextMenu(opts: TileContextMenuOptions): TileContextMe
       el.setAttribute('role', 'dialog');
       el.setAttribute('aria-modal', 'true');
       labelSheet(el, head, id);
+      const sheet = el.querySelector<HTMLElement>('.ctx-sheet')!;
+      wireSheetDismiss(sheet.querySelector<HTMLElement>('.ctx-sheet-grip')!, sheet, () => popover.close(true));
       el.addEventListener('pointerdown', onSheetPointerDown);
       el.addEventListener('mousedown', onSheetMouseDown);
       if (pending.quiet) {
@@ -293,7 +296,7 @@ export function wireTileContextMenu(opts: TileContextMenuOptions): TileContextMe
       pressedIn = '';
       if (hit.closest('[data-sheet-scrim]')) { if (pressed === 'scrim') popover.close(true); return; }
       if (e.detail > 0 && pressed !== 'sheet') return;
-      if (hit.closest('[data-sheet-cancel]')) { popover.close(true); return; }
+      if (hit.closest('[data-sheet-cancel], .ctx-sheet-grip')) { popover.close(true); return; }
     }
     const item = hit.closest<HTMLElement>('[data-act]');
     const p = pending; // snapshot - close() below is what makes a stale click impossible
