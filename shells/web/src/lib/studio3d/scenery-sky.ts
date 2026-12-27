@@ -9,6 +9,7 @@ import {
   isBrisbane,
   isHighland,
   isHarbour,
+  isRoom,
   type Landscape,
 } from './scenery-views.ts';
 
@@ -335,12 +336,17 @@ export function atmosphere(
     twilight = blue || low,
     jungle = kind === 'jungle';
   const city = isBrisbane(kind) || kind === 'wynnum' || kind === 'moreton-bay',
-    urban = city || kind === 'linuxcaffe' || kind === 'calgary',
+    urban = city || kind === 'berlaymont' || kind === 'linuxcaffe' || kind === 'calgary',
     still = kind === 'everglades' || kind === 'austria' || kind === 'cradle',
     river = kind === 'river';
   const elev = day ? 0.85 : overcast ? 0.72 : dawn ? 0.16 : light === 'gold' ? 0.30 : blue ? 0.17 : 0.24;
-  const sun =
-    kind === 'main-beach' && (day || overcast)
+  const sun = isRoom(kind)
+    ? new THREE.Vector3(
+        kind === 'data-centre' ? 0.42 : kind === 'office' ? -0.9 : -1,
+        elev * (day || overcast ? 0.44 : 0.66),
+        kind === 'data-centre' ? -1 : kind === 'office' ? -0.52 : kind === 'boardroom' ? -0.2 : 0.24
+      ).normalize()
+    : kind === 'main-beach' && (day || overcast)
       ? new THREE.Vector3(0.79, overcast ? 1.05 : 1.16, -0.37).normalize()
       : kind === 'linuxcaffe'
         ? new THREE.Vector3(0.56, elev * 0.95, 0.78).normalize()
@@ -350,6 +356,10 @@ export function atmosphere(
         ? new THREE.Vector3(0.91, elev, 0.58).normalize()
         : kind === 'algarve'
           ? new THREE.Vector3(0.83, elev * 0.82, 0.54).normalize()
+          : kind === 'berlaymont'
+            ? new THREE.Vector3(-0.72, elev * 0.95, 0.62).normalize()
+          : kind === 'timpanogos'
+            ? new THREE.Vector3(0.8, elev * (day || overcast ? 0.95 : 0.9), 0.46).normalize()
           : isHighland(kind)
             ? new THREE.Vector3(-0.86, elev * 0.86, 0.11).normalize()
             : isHarbour(kind)
@@ -401,6 +411,8 @@ export function atmosphere(
       'austria',
       'cradle',
       'algarve',
+      'berlaymont',
+      'timpanogos',
     ].indexOf(kind) + 1;
   const shared = {
     horizon: { value: horizon },

@@ -1,0 +1,21 @@
+{
+  "id": "data-centre-night",
+  "name": "Data centre at night",
+  "category": "Landscapes",
+  "description": "Rows of racks, status lights and a polished floor after hours.",
+  "thumb": "/tools/3d-studio/thumbs/data-centre-night.webp",
+  "values": {
+    "source": "scenery",
+    "landscape": "data-centre",
+    "daylight": "night",
+    "shading": "natural",
+    "photoStyle": "cinematic",
+    "worldSeed": 7,
+    "sceneryLens": "35mm",
+    "sceneryVantage": "default",
+    "sceneryCamera": { "azimuth": 0, "elevation": 0, "fov": 50, "zoom": 1, "panX": 0, "panY": 0, "panZ": 0 },
+    "mist": 10,
+    "relief": 100,
+    "journey": "still"
+  }
+}
