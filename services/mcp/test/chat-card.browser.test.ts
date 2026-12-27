@@ -151,7 +151,11 @@ test('narrow touch cards keep controls reachable, long text readable and keyboar
     verdict: 'credential-intact', report: { intent: { prompt: long } },
     findings: Array.from({ length: 6 }, (_, i) => ({ label: 'Finding', summary: long + i })),
   });
-  await frame.locator('summary').tap();
+  const summary = frame.locator('summary');
+  await summary.scrollIntoViewIfNeeded();
+  assert.equal(await frame.locator('li:visible').count(), 3);
+  await summary.tap();
+  await frame.locator('details[open] li').first().waitFor({ state: 'visible', timeout: 3000 });
   assert.equal(await frame.locator('li:visible').count(), 6);
   assert.deepEqual(await layout(), { overflow: false, small: [] });
 });
