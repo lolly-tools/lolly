@@ -324,6 +324,42 @@
         "label": "Road to Calgary",
         "glyph": "M2 21L8 12M22 21L16 12M12 21V13M7 12V7H10V12M11 12V4H14V12M15 12V8H17V12M19 12V2M18 6H20",
         "group": "Canada"
+      },
+      {
+        "value": "berlaymont",
+        "label": "European Commission",
+        "glyph": "M3 6Q12 14 21 6V17Q12 23 3 17ZM3 10Q12 17 21 10M3 13.5Q12 20 21 13.5",
+        "group": "Europe"
+      },
+      {
+        "value": "timpanogos",
+        "label": "Mount Timpanogos",
+        "glyph": "M1 20L6 9L9 12L13 4L17 10L19 8L23 20ZM5 13H9M11 10H16M14 14H20",
+        "group": "Utah"
+      },
+      {
+        "value": "data-centre",
+        "label": "Modern data centre",
+        "glyph": "M4 3H10V21H4ZM14 3H20V21H14ZM6 7H8M6 11H8M6 15H8M16 7H18M16 11H18M16 15H18",
+        "group": "Indoors"
+      },
+      {
+        "value": "server-room",
+        "label": "Dated data centre",
+        "glyph": "M4 2H20V22H4ZM8.5 9A2.5 2.5 0 1 0 8.5 8.9M15.5 9A2.5 2.5 0 1 0 15.5 8.9M7 16H17M7 19H17",
+        "group": "Indoors"
+      },
+      {
+        "value": "office",
+        "label": "Modern office",
+        "glyph": "M2 13H22M4 13V21M20 13V21M8 5H16V11H8ZM12 11V13",
+        "group": "Indoors"
+      },
+      {
+        "value": "boardroom",
+        "label": "Boardroom",
+        "glyph": "M3 14Q12 10 21 14Q12 18 3 14M12 16V21M8 21H16M12 11V7M12 8Q7 8 7 3Q12 3 12 8Q12 3 17 3Q17 8 12 8",
+        "group": "Indoors"
       }
     ],
     "showIf": {
