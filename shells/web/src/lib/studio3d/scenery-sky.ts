@@ -334,14 +334,19 @@ export function atmosphere(
     low = dawn || light === 'gold',
     twilight = blue || low,
     jungle = kind === 'jungle';
-  const city = isBrisbane(kind),
+  const city = isBrisbane(kind) || kind === 'wynnum' || kind === 'moreton-bay',
+    urban = city || kind === 'linuxcaffe' || kind === 'calgary',
     still = kind === 'everglades' || kind === 'austria' || kind === 'cradle',
     river = kind === 'river';
   const elev = day ? 0.85 : overcast ? 0.72 : dawn ? 0.16 : light === 'gold' ? 0.30 : blue ? 0.17 : 0.24;
   const sun =
     kind === 'main-beach' && (day || overcast)
       ? new THREE.Vector3(0.79, overcast ? 1.05 : 1.16, -0.37).normalize()
-      : isOldTown(kind) || kind === 'paddington' || kind === 'red-hill' || kind === 'andalusia'
+      : kind === 'linuxcaffe'
+        ? new THREE.Vector3(0.56, elev * 0.95, 0.78).normalize()
+        : kind === 'calgary'
+          ? new THREE.Vector3(-0.78, elev * 0.78, 0.36).normalize()
+          : isOldTown(kind) || kind === 'paddington' || kind === 'red-hill' || kind === 'andalusia'
         ? new THREE.Vector3(0.91, elev, 0.58).normalize()
         : kind === 'algarve'
           ? new THREE.Vector3(0.83, elev * 0.82, 0.54).normalize()
@@ -358,7 +363,7 @@ export function atmosphere(
                 : new THREE.Vector3(-0.29, day ? 0.49 : overcast ? 0.68 : dawn ? 0.095 : night ? 0.26 : blue ? 0.17 : 0.112, -1).normalize();
   const horizon = new THREE.Color(
     night
-      ? city || isHarbour(kind)
+      ? urban || isHarbour(kind)
         ? 0x262843
         : 0x162238
       : overcast
@@ -377,8 +382,12 @@ export function atmosphere(
     [
       'southbank',
       'riverside',
+      'wynnum',
+      'moreton-bay',
       'hong-kong',
       'guangzhou',
+      'linuxcaffe',
+      'calgary',
       'london',
       'prague',
       'nuremberg',
@@ -506,7 +515,7 @@ export function atmosphere(
         },
         beach: { value: isCoast(kind) || kind === 'beach' || kind === 'noosa' ? 1 : 0 },
         mirrorWeight: {
-          value: isHighland(kind) ? 0.28 : still ? 0.79 : city ? 0.085 : river ? 0.14 : 0,
+          value: isHighland(kind) ? 0.28 : still ? 0.79 : kind === 'wynnum' || kind === 'moreton-bay' ? 0.24 : city ? 0.085 : river ? 0.14 : 0,
         },
         deep: {
           value: new THREE.Color(
@@ -522,13 +531,17 @@ export function atmosphere(
                     ? 0x236878
                     : jungle
                       ? 0x12574e
-                      : city
-                        ? blue
-                          ? 0x153555
-                          : 0x646449
-                        : kind === 'noosa'
-                          ? 0x008997
-                          : 0x006b86
+                      : kind === 'wynnum' || kind === 'moreton-bay'
+                        ? blue || night
+                          ? 0x123956
+                          : 0x0c788a
+                        : city
+                          ? blue
+                            ? 0x153555
+                            : 0x646449
+                          : kind === 'noosa'
+                            ? 0x008997
+                            : 0x006b86
           ),
         },
       },

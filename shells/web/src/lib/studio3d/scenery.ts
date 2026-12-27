@@ -160,8 +160,8 @@ export class StudioScenery {
     const x =
       view.target[0] +
       ((sweep * 2.6 + orbit * 5.2) + drift * 0.48) * (isUnderwater(kind) ? 0.48 : kind === 'aerial' ? 6 : 1) +
-      (kind === 'road' ? -0.85 : kind === 'jungle' ? -2.36 : 0);
-    const z = 10 + vantageBack - distance * glide - view.target[2];
+      (kind === 'road' ? -0.85 : kind === 'jungle' ? -2.36 : kind === 'linuxcaffe' ? -2.2 : kind === 'wynnum' ? 0.5 : kind === 'moreton-bay' ? 1.5 : 0);
+    const z = (kind === 'wynnum' ? 5.6 : kind === 'linuxcaffe' ? 4.4 : kind === 'moreton-bay' ? 9.8 : 10) + vantageBack - distance * glide - view.target[2];
     const eye = Math.max(
       0.58,
       this.height(x, -z) + 0.75,
@@ -184,9 +184,11 @@ export class StudioScenery {
         ? 0.0014 + s.haze * 0.011
         : isHighland(kind)
           ? 0.0011 + s.haze * 0.01
-          : isBrisbane(kind) || isHarbour(kind)
-            ? 0.0013 + s.haze * 0.0115
-            : (kind === 'jungle' ? 0.013 : kind === 'everglades' ? 0.0078 : 0.0036) + s.haze * 0.019) * moodHaze
+          : isBrisbane(kind) || isHarbour(kind) || kind === 'calgary' || kind === 'wynnum' || kind === 'moreton-bay'
+            ? 0.0012 + s.haze * 0.009
+            : kind === 'linuxcaffe'
+              ? 0.002 + s.haze * 0.012
+              : (kind === 'jungle' ? 0.013 : kind === 'everglades' ? 0.0078 : 0.0036) + s.haze * 0.019) * moodHaze
     );
     if (water.parent && kind !== 'swell' && kind !== 'aerial') {
       // One bounded planar reflection per frame. Reproject the same world
@@ -264,7 +266,9 @@ export class StudioScenery {
       }
     });
     for (const material of materials) {
-      if (material instanceof THREE.MeshLambertMaterial) material.map?.dispose();
+      if (material instanceof THREE.MeshLambertMaterial || material instanceof THREE.MeshBasicMaterial || material instanceof THREE.MeshStandardMaterial) {
+        material.map?.dispose();
+      }
       material.dispose();
     }
     this.scene.clear();

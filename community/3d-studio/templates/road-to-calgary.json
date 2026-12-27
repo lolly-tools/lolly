@@ -1,0 +1,21 @@
+{
+  "id": "road-to-calgary",
+  "name": "Road to Calgary",
+  "category": "Landscapes",
+  "description": "Trans-Canada Highway 1 sweeping down the Alberta foothills toward the Calgary skyline and Tower.",
+  "thumb": "/tools/3d-studio/thumbs/road-to-calgary.webp",
+  "values": {
+    "source": "scenery",
+    "landscape": "calgary",
+    "daylight": "gold",
+    "shading": "natural",
+    "photoStyle": "cinematic",
+    "worldSeed": 24,
+    "sceneryLens": "50mm",
+    "sceneryVantage": "default",
+    "sceneryCamera": { "azimuth": 0, "elevation": 0, "fov": 42, "zoom": 1, "panX": 0, "panY": 0, "panZ": 0 },
+    "mist": 14,
+    "relief": 100,
+    "journey": "still"
+  }
+}

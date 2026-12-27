@@ -1,0 +1,21 @@
+{
+  "id": "moreton-bay-sail",
+  "name": "Moreton Bay sail",
+  "category": "Landscapes",
+  "description": "Sailing yachts, lateral channel beacons, and St Helena and Stradbroke Islands across Brisbane's bay.",
+  "thumb": "/tools/3d-studio/thumbs/moreton-bay-sail.webp",
+  "values": {
+    "source": "scenery",
+    "landscape": "moreton-bay",
+    "daylight": "day",
+    "shading": "natural",
+    "photoStyle": "natural",
+    "worldSeed": 31,
+    "sceneryLens": "35mm",
+    "sceneryVantage": "default",
+    "sceneryCamera": { "azimuth": 0, "elevation": 0, "fov": 46, "zoom": 1, "panX": 0, "panY": 0, "panZ": 0 },
+    "mist": 10,
+    "relief": 100,
+    "journey": "still"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "wynnum-jetty-dawn",
+  "name": "Wynnum Jetty dawn",
+  "category": "Landscapes",
+  "description": "Timber Wynnum Jetty, the 1932 wading pool, and Moreton Bay islands in soft dawn light.",
+  "thumb": "/tools/3d-studio/thumbs/wynnum-jetty-dawn.webp",
+  "values": {
+    "source": "scenery",
+    "landscape": "wynnum",
+    "daylight": "dawn",
+    "shading": "natural",
+    "photoStyle": "editorial",
+    "worldSeed": 19,
+    "sceneryLens": "35mm",
+    "sceneryVantage": "default",
+    "sceneryCamera": { "azimuth": 0, "elevation": 0, "fov": 48, "zoom": 1, "panX": 0, "panY": 0, "panZ": 0 },
+    "mist": 15,
+    "relief": 100,
+    "journey": "still"
+  }
+}

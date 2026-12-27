@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-26T23:34:00.912Z",
+  "generatedAt": "2026-12-27T06:15:14.811Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -14953,6 +14953,13 @@
           "description": "An icon or logo as an extruded object, lit dramatically, with copies drifting in depth and a slow camera move. Swap in your own SVG under Start."
         },
         {
+          "id": "linuxcaffe-toronto",
+          "name": "Linuxcaffe Toronto",
+          "category": "Landscapes",
+          "description": "326 Harbord Street corner cafe at Grace Street with patio, plants, bike rack, and Bickford Park.",
+          "thumb": "/tools/3d-studio/thumbs/linuxcaffe-toronto.webp"
+        },
+        {
           "id": "logo-drop",
           "name": "Logo drop",
           "category": "Promotion",
@@ -14970,6 +14977,13 @@
           "category": "Landscapes",
           "description": "Sunlit timber boardwalk, pandanus shade, and coastal headland on airy film.",
           "thumb": "/tools/3d-studio/thumbs/main-beach-morning.webp"
+        },
+        {
+          "id": "moreton-bay-sail",
+          "name": "Moreton Bay sail",
+          "category": "Landscapes",
+          "description": "Sailing yachts, lateral channel beacons, and St Helena and Stradbroke Islands across Brisbane's bay.",
+          "thumb": "/tools/3d-studio/thumbs/moreton-bay-sail.webp"
         },
         {
           "id": "noosa-golden-shore",
@@ -15000,6 +15014,13 @@
           "thumb": "/tools/3d-studio/thumbs/prague-golden-bridge.webp"
         },
         {
+          "id": "road-to-calgary",
+          "name": "Road to Calgary",
+          "category": "Landscapes",
+          "description": "Trans-Canada Highway 1 sweeping down the Alberta foothills toward the Calgary skyline and Tower.",
+          "thumb": "/tools/3d-studio/thumbs/road-to-calgary.webp"
+        },
+        {
           "id": "shatter-reveal",
           "name": "Shatter reveal",
           "category": "Promotion",
@@ -15017,6 +15038,13 @@
           "name": "Wordmark backdrop",
           "category": "Promotion",
           "description": "Your words in the brand font, lit dramatically, with copies drifting in depth and a slow camera move. Export as video or GIF for a promotional backdrop."
+        },
+        {
+          "id": "wynnum-jetty-dawn",
+          "name": "Wynnum Jetty dawn",
+          "category": "Landscapes",
+          "description": "Timber Wynnum Jetty, the 1932 wading pool, and Moreton Bay islands in soft dawn light.",
+          "thumb": "/tools/3d-studio/thumbs/wynnum-jetty-dawn.webp"
         }
       ],
       "i18n": {

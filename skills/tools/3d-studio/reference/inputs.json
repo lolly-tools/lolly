@@ -300,6 +300,30 @@
         "label": "Countryside",
         "glyph": "M2 17Q12 10 22 17M3 21Q11 15 20 20M2 11L7 6L10 10L15 4L22 11",
         "group": "Inland"
+      },
+      {
+        "value": "wynnum",
+        "label": "Wynnum Jetty",
+        "glyph": "M2 16H22M4 16L10 10H14L20 16M7 16V20M17 16V20M1 21Q6 19 12 21T23 21M12 10V6M9 6H15",
+        "group": "Brisbane"
+      },
+      {
+        "value": "moreton-bay",
+        "label": "Moreton Bay",
+        "glyph": "M1 18Q6 16 12 18T23 18M4 15H17L14 18H6ZM10 15V4L16 13H10ZM10 6L6 13H10ZM1 21Q6 19 12 21T23 21",
+        "group": "Brisbane"
+      },
+      {
+        "value": "linuxcaffe",
+        "label": "Linuxcaffe",
+        "glyph": "M3 21V8H17V21M17 12H21V21M2 21H22M5 12H15V16H5ZM6 5H14M6 8V5M14 8V5M8 16V21M12 16V21",
+        "group": "Canada"
+      },
+      {
+        "value": "calgary",
+        "label": "Road to Calgary",
+        "glyph": "M2 21L8 12M22 21L16 12M12 21V13M7 12V7H10V12M11 12V4H14V12M15 12V8H17V12M19 12V2M18 6H20",
+        "group": "Canada"
       }
     ],
     "showIf": {

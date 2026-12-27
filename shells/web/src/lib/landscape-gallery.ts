@@ -33,6 +33,10 @@ export const landscapes: readonly string[] = [
   'jungle',
   'road',
   'country',
+  'wynnum',
+  'moreton-bay',
+  'linuxcaffe',
+  'calgary',
 ];
 
 export function landscapeMark(value: string): string {

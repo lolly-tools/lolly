@@ -13,6 +13,9 @@ import { highlands, conifers, alpineShelter } from './scenery-highlands.ts';
 import { inland, inlandHeight, isInland } from './scenery-inland.ts';
 import { harbour, harbourHeight, wheel } from './scenery-waterfront.ts';
 import { oldTown, oldTownHeight } from './scenery-old-town.ts';
+import { linuxcaffe, linuxcaffeHeight } from './scenery-linuxcaffe.ts';
+import { calgary, calgaryHeight } from './scenery-calgary.ts';
+import { bayside, baysideHeight, isBayside } from './scenery-bayside.ts';
 import { foliage } from './scenery-foliage.ts';
 type Settings = NonNullable<StudioSceneV1['scenery']>;
 const { sin, cos, abs, exp, max, PI } = Math;
@@ -32,7 +35,10 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
     jungle = kind === 'jungle',
     city = isBrisbane(kind) || isHarbour(kind),
     coastal = kind === 'noosa' || kind === 'river' || kind === 'everglades',
-    road = kind === 'road';
+    road = kind === 'road',
+    cafe = kind === 'linuxcaffe',
+    cal = kind === 'calgary',
+    bay = isBayside(kind);
   const random = sceneryRandom(seed);
   if (kind === 'swell' || kind === 'aerial') return () => -10;
   const table = Float32Array.from({ length: 65536 }, random);
@@ -79,6 +85,9 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
       );
     }
     if (town) return oldTownHeight(kind === 'nuremberg', x, d, r);
+    if (cafe) return linuxcaffeHeight(x, d, r);
+    if (cal) return calgaryHeight(x, d, r, relief);
+    if (bay) return baysideHeight(kind, x, d, r);
     if (isHarbour(kind)) return harbourHeight(kind === 'hong-kong', x, d, r, relief);
     if (city) return brisbaneHeight(x, d, r, peaks);
     if (coastal) return noosaHeight(kind, x, d, r, relief);
@@ -104,6 +113,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   const cover = groundCover();
   const natural = settings.shading !== 'illustrated';
   const trees = foliage(road || !!alpine, cover.add, natural, sunDir);
+  const pines = cal || kind === 'wynnum' ? foliage(true, cover.add, natural, sunDir) : undefined;
   const land = new Batch(),
     plants = new Batch(),
     lights = new Batch(),
@@ -135,6 +145,9 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
       let paint = 0x467345,
         brightness = 0.67 + 0.54 * noise(x * 0.7, d * 0.7);
       if (town) paint = 0x6c7946;
+      else if (cafe) paint = d < 3.6 ? 0x5c7c41 : d <= 13.4 || (d > 13.4 && x >= -11.8 && x <= -5.6) ? 0x3f4144 : 0x99958c;
+      else if (cal) paint = h > 16 ? 0xdde3ea : h > 9 ? 0x68727c : h < 1.2 ? 0xa59254 : 0xb59c5c;
+      else if (bay) paint = kind === 'wynnum' && d < 3.6 ? 0x5d7e42 : h < 0.72 ? 0xead8b5 : 0x4b6e3f;
       else if (rural)
         paint = kind === 'stuart' ? 0xd86127 : kind === 'andalusia' ? 0xc59748 : 0x608439;
       else if (shore) paint = h < 0.8 ? 0xffdaa5 : kind === 'algarve' ? 0xc56d31 : 0x556e31;
@@ -236,7 +249,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   for (
     let i = 0;
     i <
-    (town || rural || shore || alpine || coastal || city ? 0 : jungle ? 1550 : road ? 940 : 580);
+    (town || cafe || cal || bay || rural || shore || alpine || coastal || city ? 0 : jungle ? 1550 : road ? 940 : 580);
     i++
   ) {
     const d = random() * 68 - 10,
@@ -358,7 +371,10 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   if (shore) coastProps(kind, plants, trees, height, random, palm);
   if (rural) inland(kind, plants, trees, height, random);
   if (town) oldTown(settings, plants, lights, trees, random);
-  if (!town && !rural && !shore && !alpine && !city && !coastal && !ocean) {
+  if (cafe) linuxcaffe(scene, settings, plants, lights, trees, height, random);
+  if (cal) calgary(scene, settings, plants, buildings, lights, trees, pines!, height, random);
+  if (bay) bayside(scene, settings, plants, lights, trees, pines, height, random);
+  if (!town && !cafe && !cal && !bay && !rural && !shore && !alpine && !city && !coastal && !ocean) {
     // Fine blades on the near banks, coarser scrub where they recede.
     for (let i = 0; i < 3000; i++) {
       const d = random() * 35 - 10;
@@ -406,8 +422,8 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   if (isBrisbane(kind)) brisbane(settings, plants, buildings, lights, trees, height, random);
   if (coastal) noosa(settings, plants, trees, height, random);
 
-  const masonry = town || (rural && kind !== 'stuart');
-  const sealed = road || kind === 'stuart';
+  const masonry = town || cafe || (rural && kind !== 'stuart');
+  const sealed = road || kind === 'stuart' || cal;
   const mat = new THREE.MeshLambertMaterial({
     vertexColors: true,
     side: THREE.DoubleSide,
@@ -464,7 +480,7 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
         sealed
           ? `
       float asphalt=1.-step(.135,diffuseColor.r);
-      float lane=abs(ground.x-${road ? '(-sin(ground.z*.14)*2.95-sin(ground.z*.062)*3.6+2.)' : '0.'});
+      float lane=abs(ground.x-${road ? '(-sin(ground.z*.14)*2.95-sin(ground.z*.062)*3.6+2.)' : cal ? '(-sin(ground.z*.045)*3.8-sin(ground.z*.019)*2.2)' : '0.'});
       float track=cos((lane-1.26)*6.5)*.5+.5;
       float aggregate=sin(ground.x*97.+ground.z*83.)*sin(ground.z*113.-ground.x*61.)*.5+.5;
       float wear=smoothstep(3.12,3.45,lane);
@@ -482,9 +498,10 @@ export function buildLand(scene: THREE.Scene, settings: Settings, phase: { value
   if (kind === 'main-beach') surfaces.push(mainBeachDeck(natural));
   if (natural && !plants.indices.length) mat.dispose();
   surfaces.push(trees.mesh());
+  if (pines) surfaces.push(pines.mesh());
   if (plants.indices.length) surfaces.push(plants.mesh(mat));
-  if (city) surfaces.push(buildings.mesh(facade(settings.light)));
-  if (city || town) {
+  if (city || cal) surfaces.push(buildings.mesh(facade(settings.light)));
+  if (city || town || cafe || cal || bay) {
     if (lights.indices.length)
       surfaces.push(lights.mesh(new THREE.MeshBasicMaterial({ vertexColors: true })));
   }
