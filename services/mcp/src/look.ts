@@ -48,7 +48,7 @@ export { cleanImageRefs } from '@lolly-tools/node-shell/look';
 /** What tools.ts renders for a look: the tool's own SVG when it draws vector,
  *  else its first raster format. */
 export type LookRender = (args: Record<string, unknown>) => Promise<
-  { bytes: Uint8Array; mime: string; format: string; warnings: string[] } | { error: string }
+  { bytes: Uint8Array; mime: string; format: string; warnings: string[]; inputNotices?: import('../../../engine/src/inputs.ts').InputNoticeMap } | { error: string }
 >;
 
 /** The schema fragments tools.ts shares, so these tools take a source exactly

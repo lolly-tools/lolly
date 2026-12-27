@@ -523,21 +523,31 @@ const FOLLOW_ALIGN = /^(?:align (?:it )?)?(?<a>left|center|centre|right)$/;
  * Returns null when the input is not a clear refinement, so normal parsing or docs run.
  */
 export function followUpEdit(command: string, piece: ChatPiece, last: ChatEditContext): ChatPlan | null {
-  if (!last.targetIds.length || !command.trim() || command.length > 120 || isQuestion(command)) return null;
+  if (last.targetIds.length !== 1 || !command.trim() || command.length > 120 || isQuestion(command)) return null;
   const s = say(tokenise(stripCourtesy(command.normalize('NFC')))).replace(/\.$/, '').trim();
   if (!s) return null;
   if (UNDO.test(s)) return { kind: 'actions', actions: [{ type: 'undo' }], direct: true };
   const targetId = last.targetIds[0]!;
 
+  const previous = last.lastAction;
+  const colour = previous?.type === 'set_colour' ? previous : undefined;
+  const part = colour?.part ? { part: colour.part } : {};
+  const compatible = piece.kind === 'design'
+    ? !previous || colour?.layer === targetId
+    : piece.inputs.some(i => i.id === targetId && !i.locked && i.type === 'color')
+      && (!previous || (previous.type === 'set_input' && previous.input === targetId));
   const shade = FOLLOW_SHADE.exec(s);
-  if (shade) {
+  if (shade && compatible) {
     const darker = shade.groups!.d === 'darker';
     if (piece.kind === 'design') {
       const layer = piece.layers.find(l => l.id === targetId && !l.locked && (l.kind === 'text' || l.kind === 'shape'));
       if (!layer) return null;
-      const next = stepPaletteLuminance(layer.fill, piece.palette, darker);
+      const ink = colour?.part === 'text'
+        ? piece.palette.find(p => p.name === colour.colour)?.value ?? cssHexOf(colour.colour)
+        : layer.fill;
+      const next = stepPaletteLuminance(ink ?? undefined, piece.palette, darker);
       if (!next) return { kind: 'refusal', refusal: { code: 'range', subject: layer.name } };
-      const actions: ChatAction[] = [{ type: 'set_colour', layer: layer.id, colour: next.name, ...(last.lastAction?.type === 'set_colour' && last.lastAction.part ? { part: last.lastAction.part } : {}) }];
+      const actions: ChatAction[] = [{ type: 'set_colour', layer: layer.id, colour: next.name, ...part }];
       const refusal = checkChatActions(piece, actions);
       return refusal ? { kind: 'refusal', refusal } : { kind: 'actions', actions, direct: true };
     }
@@ -552,20 +562,20 @@ export function followUpEdit(command: string, piece: ChatPiece, last: ChatEditCo
   }
 
   const align = FOLLOW_ALIGN.exec(s);
-  if (align && piece.kind === 'design') {
+  if (align && piece.kind === 'design' && (!previous || (previous.type === 'set_align' && previous.layer === targetId))) {
     const a = align.groups!.a === 'centre' ? 'center' : align.groups!.a as ChatAlign;
     const actions: ChatAction[] = [{ type: 'set_align', layer: targetId, align: a }];
     return checkChatActions(piece, actions) ? null : { kind: 'actions', actions, direct: true };
   }
 
   const tried = FOLLOW_TRY.exec(s);
-  if (tried) {
+  if (tried && compatible) {
     const words = tried.groups!.v!.split(' ');
     const brandOnly = piece.kind === 'design' ? piece.brandOnly : piece.inputs.find(i => i.id === targetId)?.brandOnly;
     const match = findColour(words, piece.palette, brandOnly);
     if (match?.kind === 'one') {
       const actions: ChatAction[] = piece.kind === 'design'
-        ? [{ type: 'set_colour', layer: targetId, colour: match.colour }]
+        ? [{ type: 'set_colour', layer: targetId, colour: match.colour, ...part }]
         : [{ type: 'set_input', input: targetId, value: match.colour }];
       const refusal = checkChatActions(piece, actions);
       return refusal ? { kind: 'refusal', refusal } : { kind: 'actions', actions, direct: true };
@@ -576,7 +586,7 @@ export function followUpEdit(command: string, piece: ChatPiece, last: ChatEditCo
       if (near) {
         const subject = piece.kind === 'design' ? piece.layers.find(l => l.id === targetId)?.name : piece.inputs.find(i => i.id === targetId)?.label;
         const action: ChatAction = piece.kind === 'design'
-          ? { type: 'set_colour', layer: targetId, colour: near.colour.name }
+          ? { type: 'set_colour', layer: targetId, colour: near.colour.name, ...part }
           : { type: 'set_input', input: targetId, value: near.colour.name };
         return { kind: 'refusal', refusal: { code: 'cannot', ...(subject ? { subject } : {}), translate: [{ label: `Use ${near.colour.name}`, actions: [action], ...(near.far ? { note: 'Far from brand', far: true } : {}) }] } };
       }

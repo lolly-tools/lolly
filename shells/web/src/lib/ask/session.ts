@@ -9,11 +9,11 @@
  */
 import type { AskAnswer } from './answer.ts';
 import type { EditTurn } from '../chat-edits/turn.ts';
-import type { ChatAction } from '../../../../../engine/src/chat-edits.ts';
+import type { EditContinuation } from '../chat-edits/run.ts';
 
 /** Session-only pointer enabling narrow deterministic follow-ups (plan 448). */
 export type AskContext =
-  | { kind: 'edit'; targetIds: string[]; lastAction?: ChatAction }
+  | ({ kind: 'edit' } & EditContinuation)
   | { kind: 'docs'; q: string; tokens: string[] };
 
 /** A question the user asked (raw text, as typed). */

@@ -11,6 +11,7 @@
  * chooses and calls again. It renders by calling `lolly_render` with what comes back.
  * Errors carry a stable code (`INTENT_TOOL_CODES`); the call never throws.
  */
+import { intentRows } from './cards.ts';
 import { readProfileTokenDocument } from '@lolly-tools/node-shell/design-brief';
 import { TOOL_INTENTS_FILE, type IntentToolFactsV1 } from '@lolly-tools/core/intent-v1';
 import { INTENT_RECORD_CODES, IntentInvalidError, intentRecordFor, intentRecordWords, loadIntentTools, resolveIntent } from '@lolly/engine';
@@ -232,7 +233,9 @@ export async function callResolveIntent(
     const sentence = answer.purposeNeeded
       ? `${answer.purposeNeeded.code}: ${answer.purposeNeeded.message}`
       : `Intent ${answer.outcome}: ${answer.surfaces.map((s) => `${s.surface.id} ${s.status}${s.chosen ? ` (${s.chosen.toolId})` : ''}`).join(', ')}.`;
-    return success<IntentToolCodeV1>(sentence, answer as unknown as Record<string, unknown>, [], ctx, 'output.too-large', 'Ask for fewer surfaces.');
+    const { gaps, defaults } = intentRows(answer);
+    const note = answer.purposeNeeded ? '' : (gaps[0] ?? defaults[0])?.message;
+    return success<IntentToolCodeV1>(note ? sentence + ' ' + note : sentence, answer as unknown as Record<string, unknown>, [], ctx, 'output.too-large', 'Ask for fewer surfaces.');
   } catch (err) {
     if (err instanceof ToolCodeError) return failure(err);
     if (err instanceof IntentInvalidError) return failure(new ToolCodeError<IntentToolCodeV1>('intent.invalid', err.message));

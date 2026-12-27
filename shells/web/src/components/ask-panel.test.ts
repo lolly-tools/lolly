@@ -124,3 +124,19 @@ test('the composer accepts a multiline question and Enter sends once', async () 
   assert.equal(input.value, '');
   panel.destroy();
 });
+
+test('Ask fresh uses the recorded question even when an edit explanation precedes the answer', async () => {
+  resetAskSession();
+  pushTurn({ role: 'user', q: 'what about PDF?' });
+  pushTurn({ role: 'edit', edit: { text: 'Nothing changed', buttons: [], live: () => true } });
+  pushTurn({ role: 'answer', answer: {
+    intent: 'docs', related: [], toolHits: [], primary: null,
+    rawQuery: 'what about PDF?', refinedFrom: 'how do I export',
+  } });
+  const el = root();
+  const panel = await mountAskPanel(el, host);
+  el.querySelector<HTMLButtonElement>('[data-ask-fresh]')!.click();
+  await settle();
+  assert.equal(questions.at(-1), 'what about PDF?');
+  panel.destroy();
+});

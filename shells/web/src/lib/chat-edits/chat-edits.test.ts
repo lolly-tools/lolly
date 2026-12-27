@@ -405,3 +405,127 @@ test('Design: only the open page changes, and a question about one page is not a
   active = 'p2';
   assert.equal(await answerEdit(asked, asked.plan.question.slot, 'Honey'), null);
 });
+
+test('Ask scopes refinements and relative undo to the last successful change on the same piece', async () => {
+  const a = quote(), b = quote();
+  publish(a.tview);
+  const root = document.createElement('div');
+  document.body.append(root);
+  const panel = await mountAskPanel(root, {});
+  const say = async (q: string) => { panel.ask(q); await wait(40); };
+  await say('set ink colour to Honey');
+  assert.equal(a.value('ink'), '#ffc145');
+  release!();
+  b.set('ink', '#ffffff');
+  publish(b.tview);
+  await b.raw.history.commitInputs({ name: 'New' }, 'Manual');
+  const before = b.tview.inputHistory.peekUndo();
+  await say('darker');
+  assert.deepEqual([a.value('ink'), b.value('ink')], ['#ffc145', '#ffffff']);
+  await say('undo that');
+  assert.equal(b.tview.inputHistory.peekUndo(), before);
+  await say('set the name to Ada');
+  await say('try Honey');
+  assert.equal(b.value('name'), 'Ada');
+  await say('set ink colour to Honey');
+  await say('darker');
+  assert.deepEqual(b.value('ink'), { ref: '{color.brand.bunyapine}', value: '#008657' });
+  await say('undo that');
+  assert.equal(b.value('ink'), '#ffc145');
+  await say('darker');
+  assert.equal(b.value('ink'), '#ffc145');
+  panel.destroy();
+  root.remove();
+});
+
+test('Ask discards a stale or interrupted edit even with the same input ids', async () => {
+  const { editTurn } = await import('./turn.ts');
+  const m = quote();
+  publish(m.tview);
+  const first = await editTurn('set ink colour to Honey');
+  assert.ok(first?.context);
+  await m.raw.history.commitInputs({ ink: '#ffffff' }, 'Manual');
+  const before = m.tview.inputHistory.peekUndo();
+  await editTurn('darker', first.context);
+  assert.equal(m.tview.inputHistory.peekUndo(), before);
+  await editTurn('undo that', first.context);
+  assert.equal(m.value('ink'), '#ffffff');
+  assert.equal(m.tview.inputHistory.peekUndo(), before);
+  assert.equal((await editTurn('set ink colour to #ffffff'))?.context, undefined);
+  await editTurn('undo');
+  assert.equal(m.value('ink'), '#ffc145');
+});
+
+test('Ask replays the translate-and-refine sequences against mounted controls', async () => {
+  const { readFileSync } = await import('node:fs');
+  const rows = readFileSync(new URL('../../../../../tests/fixtures/chat-edits/translate-and-refine.jsonl', import.meta.url), 'utf8').trim().split('\n');
+  assert.ok(rows.length > 0);
+  for (const row of rows) {
+    const { id, turns } = JSON.parse(row) as { id: string; turns: [string, string, string?][] };
+    assert.ok(turns.length >= 2, id);
+    resetAskSession();
+    const m = quote();
+    publish(m.tview);
+    const root = document.createElement('div');
+    document.body.append(root);
+    const panel = await mountAskPanel(root, {});
+    let previous = ['#111111', 'Maya'];
+    for (const [q, ink, name = 'Maya'] of turns) {
+      const before = m.tview.inputHistory.peekUndo();
+      panel.ask(q);
+      await wait(40);
+      const stored = m.value('ink');
+      const actual = stored && typeof stored === 'object' && 'value' in stored ? stored.value : stored;
+      assert.deepEqual([actual, m.value('name')], [ink, name], id + ' / ' + q);
+      if (ink === previous[0] && name === previous[1]) assert.equal(m.tview.inputHistory.peekUndo(), before, id);
+      previous = [ink, name];
+    }
+    panel.destroy();
+    root.remove();
+    release!();
+  }
+});
+
+test('Design uses resolved pixel sizes for offers and invalidates refinements on selection changes', async () => {
+  const { editTurn } = await import('./turn.ts');
+  const d = document_([
+    { id: 'f1', kind: 'frame', bg: '#ffffff' },
+    { id: 'a', kind: 'text', name: 'Heading', text: 'Spring', fontSize: 20, fg: '#111111', frame: 'f1' },
+    { id: 'b', kind: 'text', name: 'Subhead', text: 'Summer', fontSize: 10, fg: '#111111', frame: 'f1' },
+  ]);
+  Object.assign(d.raw.host.tokens, { get: async () => ({ query: () => [
+    { type: 'typography', value: { fontSize: { value: 64, unit: 'px' } } },
+    { type: 'dimension', value: '128px' }, { type: 'fontSize', value: '90rem' },
+  ] }) });
+  publish(d.tview, d.design);
+  const offer = await editTurn('set heading size to 1000');
+  assert.deepEqual(offer?.buttons.map(b => b.label), ['Use 800', 'Use 64']);
+  assert.equal(d.box('a').fontSize, 20);
+  await offer!.buttons[1]!.press();
+  assert.equal(d.box('a').fontSize, 64);
+  const turn = await editTurn('make the heading Honey');
+  assert.ok(turn?.context);
+  const before = d.tview.inputHistory.peekUndo();
+  d.select(['b']);
+  await editTurn('darker', turn.context);
+  assert.equal(d.tview.inputHistory.peekUndo(), before);
+});
+
+test('Ask honours swatchesOnly from the input model without constraining ordinary palette fields', async () => {
+  const { editTurn } = await import('./turn.ts');
+  const m = quote();
+  const ink = m.raw.runtime.getModel().find(i => i.id === 'ink')!;
+  ink.swatchesOnly = true;
+  publish(m.tview);
+  const offer = await editTurn('set ink colour to #018855');
+  assert.equal(m.value('ink'), '#111111');
+  assert.deepEqual(offer?.buttons.map(b => b.label), ['Use Bunyapine']);
+  await offer!.buttons[0]!.press();
+  assert.deepEqual(m.value('ink'), { ref: '{color.brand.bunyapine}', value: '#008657' });
+  const far = await editTurn('set ink colour to #ff00ff');
+  assert.deepEqual(far?.buttons, []);
+  ink.swatchesOnly = false;
+  ink.palette = 'ordinary';
+  await editTurn('set ink colour to #ff00ff');
+  assert.equal(m.value('ink'), '#ff00ff');
+});

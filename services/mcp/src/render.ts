@@ -183,7 +183,10 @@ export interface RenderRightsResult {
   creditsInFile: boolean;
 }
 
+type RenderNotices = import('../../../engine/src/inputs.ts').InputNoticeMap;
+
 export interface RenderResult {
+  inputNotices?: RenderNotices;
   production?: import('@lolly/engine').ProductionReport;
   productionAttempts?: import('@lolly/engine').ProductionReport[];
   bytes: Uint8Array;
@@ -684,7 +687,7 @@ async function renderTierA(
   size: TierASize = {},
   communication?: string | null,
   member?: string | null,
-): Promise<{ textReport?: ExportTextReport; bytes: Uint8Array; mime: string; ingredients: C2paSourceIngredient[]; drawn: DrawnHere; rights: RightsEvaluationV1; warnings: string[]; productionInputs?: Record<string, string>; meta: ExportMeta | null; svgSized: boolean; resvg?: { facts: ResvgRouteFacts; placement: SvgPlacement } }> {
+): Promise<{ textReport?: ExportTextReport; bytes: Uint8Array; mime: string; ingredients: C2paSourceIngredient[]; drawn: DrawnHere; rights: RightsEvaluationV1; warnings: string[]; inputNotices: RenderNotices; productionInputs?: Record<string, string>; meta: ExportMeta | null; svgSized: boolean; resvg?: { facts: ResvgRouteFacts; placement: SvgPlacement } }> {
   return withHost(profile, async (dom, host, run) => {
     const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member);
     // The PNG route's admission (resvg-admission.ts), read off this DOM before the export
@@ -769,6 +772,7 @@ async function renderTierA(
       warnings,
       // The metadata the export embedded, so the credential stamped below names
       // the same design system and colourway (plans/319).
+      inputNotices: runtime.getNotices(),
       meta: runtime.lastExportMeta,
       svgSized,
       ...(resvg ? { resvg } : {}),
@@ -1317,7 +1321,7 @@ export async function render(toolId: string, query: string, o: RenderOpts = {}):
   const last = run.attempts.at(-1)!;
   try { await requireProduction(last.report, last.bytes, contract); }
   catch (error) { if (error instanceof Error) Object.assign(error, { attempts: run.attempts.map(a => a.report) }); throw error; }
-  return { ...(last.textReport ? { textReport: last.textReport } : {}), bytes: last.bytes, mime: last.mime, format: last.format, tier: last.tier, warnings: last.warnings, ...(last.rights ? { rights: last.rights } : {}), ...(last.designRecord ? { designRecord: last.designRecord } : {}), ...(last.intentRecord ? { intentRecord: last.intentRecord } : {}), ...(last.credential ? { credential: last.credential } : {}), ...(last.lock ? { lock: last.lock } : {}), production: last.report, productionAttempts: run.attempts.map(a => a.report) };
+  return { ...(last.textReport ? { textReport: last.textReport } : {}), bytes: last.bytes, mime: last.mime, format: last.format, tier: last.tier, warnings: last.warnings, ...(last.inputNotices ? { inputNotices: last.inputNotices } : {}), ...(last.rights ? { rights: last.rights } : {}), ...(last.designRecord ? { designRecord: last.designRecord } : {}), ...(last.intentRecord ? { intentRecord: last.intentRecord } : {}), ...(last.credential ? { credential: last.credential } : {}), ...(last.lock ? { lock: last.lock } : {}), production: last.report, productionAttempts: run.attempts.map(a => a.report) };
 }
 
 async function renderCandidate(toolId: string, query: string, o: RenderOpts = {}): Promise<RenderResult> {
@@ -1379,7 +1383,7 @@ async function renderCandidate(toolId: string, query: string, o: RenderOpts = {}
     if (refusal) throw new RenderError(refusal);
   }
   const productionContract = o.production === undefined ? undefined : parseProductionSpec(o.production);
-  let out: { textReport?: ExportTextReport; bytes: Uint8Array; mime: string; tier: string; productionInputs?: Record<string, string> };
+  let out: { inputNotices?: RenderNotices; textReport?: ExportTextReport; bytes: Uint8Array; mime: string; tier: string; productionInputs?: Record<string, string> };
   // The emoji artwork a browser-free render placed. Tier B stamps inside the web
   // shell, which records its own, so this stays empty there.
   let placed: C2paSourceIngredient[] = [];
@@ -1429,7 +1433,7 @@ async function renderCandidate(toolId: string, query: string, o: RenderOpts = {}
       recorded = r.meta;
       warnings.push(...r.warnings);
       failOnMissingFont([r.textReport]);
-      out = { bytes: r.bytes, mime: r.mime, tier: 'A', productionInputs: r.productionInputs, ...(r.textReport ? { textReport: r.textReport } : {}) };
+      out = { bytes: r.bytes, mime: r.mime, tier: 'A', inputNotices: r.inputNotices, productionInputs: r.productionInputs, ...(r.textReport ? { textReport: r.textReport } : {}) };
     } catch (e) {
       if (e instanceof MissingFontCheck) throw e;
       // Same decision the CLI runner and the png fast path below already made:
@@ -1475,7 +1479,7 @@ async function renderCandidate(toolId: string, query: string, o: RenderOpts = {}
       }
       // The chunks the browser's PNG carries: DPI, provenance text, XMP and colour profile.
       const finished = await finishTierAPng(png.png, { ...(merged.unit ? { unit: merged.unit } : {}), ...(merged.dpi ? { dpi: merged.dpi } : {}) }, { meta: svg.meta, colorProfile: merged.colorProfile ?? null });
-      out = { bytes: finished, mime: 'image/png', tier: 'A(resvg)', productionInputs: svg.productionInputs };
+      out = { bytes: finished, mime: 'image/png', tier: 'A(resvg)', inputNotices: svg.inputNotices, productionInputs: svg.productionInputs };
     } catch (e) {
       if (e instanceof MissingFontCheck) throw e;
       if (o.noBrowser) {
@@ -1566,7 +1570,7 @@ async function renderCandidate(toolId: string, query: string, o: RenderOpts = {}
   }
   return {
     ...(production ? { production } : {}),
-    bytes, mime: out.mime, format: deliveredFormat, tier: out.tier, warnings, ...(out.textReport ? { textReport: out.textReport } : {}),
+    bytes, mime: out.mime, format: deliveredFormat, tier: out.tier, warnings, ...(out.inputNotices ? { inputNotices: out.inputNotices } : {}), ...(out.textReport ? { textReport: out.textReport } : {}),
     ...(evaluation ? { rights: await rightsResult(evaluation, bytes) } : {}),
     ...(designRecord ? { designRecord } : {}),
     ...(finished.intentRecord ? { intentRecord: finished.intentRecord } : {}),

@@ -12,7 +12,7 @@ Type into the question field at the foot of the view and press Enter. Anything s
 ![Ask Lolly, open and empty: the question field at the foot of the view, with the note that answers come from the docs](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
 
 ::: note Follow-ups stay local
-Short follow-ups such as `what about PDF?` after an export question, or `darker` after a colour edit, refine the previous turn in place and show **Refining previous turn · Ask fresh** so you can clear it with one tap. Longer questions still stand alone, and nothing is stored past a reload.
+Short follow-ups such as `what about PDF?` after an export question, or `darker` after a colour edit, refine the previous turn in place and show **Refining previous turn · Ask fresh** so you can clear it with one tap. A colour follow-up applies only to the same field on the same piece. Say `undo that` for the previous Ask edit, or `undo` for the latest change on the open piece. Longer questions stand alone. Reloading clears the conversation.
 :::
 
 The first word of your question decides what leads the answer:

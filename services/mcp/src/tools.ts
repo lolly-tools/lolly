@@ -1129,7 +1129,7 @@ const renderForLook: LookRender = async (args) => {
   const opts: RenderOpts = { format, maxRasterPixels: maxRasterPixelsFor(process.env, isHostedServer()) };
   const links = buildLinks(tool.manifest, resolved.inputs, opts);
   const result = await render(toolId, links.query, opts);
-  return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: result.warnings, ...(result.textReport ? { textReport: result.textReport } : {}) };
+  return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: result.warnings, inputNotices: result.inputNotices, ...(result.textReport ? { textReport: result.textReport } : {}) };
 };
 
 const renderForBom: BomStepRenderer = async (step) => {

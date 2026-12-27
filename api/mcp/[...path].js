@@ -221773,6 +221773,7 @@ async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, producti
       warnings,
       // The metadata the export embedded, so the credential stamped below names
       // the same design system and colourway (plans/319).
+      inputNotices: runtime.getNotices(),
       meta: runtime.lastExportMeta,
       svgSized,
       ...resvg ? { resvg } : {}
@@ -222130,7 +222131,7 @@ async function render(toolId, query2, o = {}) {
     if (error2 instanceof Error) Object.assign(error2, { attempts: run4.attempts.map((a) => a.report) });
     throw error2;
   }
-  return { ...last.textReport ? { textReport: last.textReport } : {}, bytes: last.bytes, mime: last.mime, format: last.format, tier: last.tier, warnings: last.warnings, ...last.rights ? { rights: last.rights } : {}, ...last.designRecord ? { designRecord: last.designRecord } : {}, ...last.intentRecord ? { intentRecord: last.intentRecord } : {}, ...last.credential ? { credential: last.credential } : {}, ...last.lock ? { lock: last.lock } : {}, production: last.report, productionAttempts: run4.attempts.map((a) => a.report) };
+  return { ...last.textReport ? { textReport: last.textReport } : {}, bytes: last.bytes, mime: last.mime, format: last.format, tier: last.tier, warnings: last.warnings, ...last.inputNotices ? { inputNotices: last.inputNotices } : {}, ...last.rights ? { rights: last.rights } : {}, ...last.designRecord ? { designRecord: last.designRecord } : {}, ...last.intentRecord ? { intentRecord: last.intentRecord } : {}, ...last.credential ? { credential: last.credential } : {}, ...last.lock ? { lock: last.lock } : {}, production: last.report, productionAttempts: run4.attempts.map((a) => a.report) };
 }
 async function renderCandidate(toolId, query2, o = {}) {
   const tool = await loadToolCached(toolId);
@@ -222218,7 +222219,7 @@ async function renderCandidate(toolId, query2, o = {}) {
       recorded2 = r5.meta;
       warnings.push(...r5.warnings);
       failOnMissingFont([r5.textReport]);
-      out = { bytes: r5.bytes, mime: r5.mime, tier: "A", productionInputs: r5.productionInputs, ...r5.textReport ? { textReport: r5.textReport } : {} };
+      out = { bytes: r5.bytes, mime: r5.mime, tier: "A", inputNotices: r5.inputNotices, productionInputs: r5.productionInputs, ...r5.textReport ? { textReport: r5.textReport } : {} };
     } catch (e) {
       if (e instanceof MissingFontCheck) throw e;
       if (o.noBrowser) throw e;
@@ -222251,7 +222252,7 @@ async function renderCandidate(toolId, query2, o = {}) {
         warnings.push(`PNG reduced to ${png.width} x ${png.height} px to stay within this server's ${o.maxRasterPixels.toLocaleString("en")}-pixel raster limit. Ask for svg for a file that scales to any size.`);
       }
       const finished2 = await finishTierAPng(png.png, { ...merged.unit ? { unit: merged.unit } : {}, ...merged.dpi ? { dpi: merged.dpi } : {} }, { meta: svg.meta, colorProfile: merged.colorProfile ?? null });
-      out = { bytes: finished2, mime: "image/png", tier: "A(resvg)", productionInputs: svg.productionInputs };
+      out = { bytes: finished2, mime: "image/png", tier: "A(resvg)", inputNotices: svg.inputNotices, productionInputs: svg.productionInputs };
     } catch (e) {
       if (e instanceof MissingFontCheck) throw e;
       if (o.noBrowser) {
@@ -222344,6 +222345,7 @@ async function renderCandidate(toolId, query2, o = {}) {
     format: deliveredFormat,
     tier: out.tier,
     warnings,
+    ...out.inputNotices ? { inputNotices: out.inputNotices } : {},
     ...out.textReport ? { textReport: out.textReport } : {},
     ...evaluation ? { rights: await rightsResult(evaluation, bytes2) } : {},
     ...designRecord ? { designRecord } : {},
@@ -224825,6 +224827,31 @@ init_src2();
 init_design_brief2();
 import { randomUUID as randomUUID5 } from "node:crypto";
 
+// services/mcp/src/cards.ts
+function intentRows(data) {
+  const gaps = [];
+  const defaults2 = [];
+  const rows3 = [];
+  if (data.purposeNeeded) gaps.push({ code: data.purposeNeeded.code, severity: "warn", message: data.purposeNeeded.message });
+  for (const { surface, chosen, status, refusal: refusal3 } of data.surfaces) {
+    const id5 = surface.id;
+    rows3.push([id5, chosen?.toolId ?? status]);
+    if (!chosen) {
+      if (refusal3) gaps.push({ code: refusal3.code, severity: "warn", message: id5 + ": " + refusal3.message });
+      continue;
+    }
+    for (const gap2 of chosen.gaps) {
+      const target2 = gap2.input ?? gap2.role;
+      const label6 = target2 && !gap2.message.includes(target2) ? target2 + ": " : "";
+      gaps.push({ code: gap2.code, severity: "warn", message: id5 + ": " + label6 + gap2.message });
+    }
+    for (const input of chosen.defaultsInUse) {
+      defaults2.push({ code: "default", severity: "info", message: id5 + ": default " + input });
+    }
+  }
+  return { rows: rows3, gaps, defaults: defaults2 };
+}
+
 // services/mcp/src/chat-card.ts
 var DEFAULT_DENY_CSP = {
   connectDomains: [],
@@ -224841,35 +224868,38 @@ var UI_META = {
 var STYLE = `
 :root{color-scheme:light dark;--bg:Canvas;--fg:CanvasText;--muted:GrayText;--line:color-mix(in srgb,CanvasText 16%,transparent);--soft:color-mix(in srgb,CanvasText 6%,transparent);--accent:#008657;font:14px/1.4 var(--font-sans,system-ui,-apple-system,sans-serif)}
 *{box-sizing:border-box}
-body{margin:0;padding:12px;background:var(--bg);color:var(--fg);display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;overflow-wrap:anywhere}
 img{width:min(42vw,180px);max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;flex:none}
 main{flex:1 1 190px;min-width:0;display:flex;flex-direction:column;gap:8px}
 form{display:flex;flex-direction:column;gap:8px;margin:0}
-label{display:grid;gap:4px;font-weight:550;font-size:13px}
-input,select,button{font:inherit;min-width:0;min-height:36px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+label,.field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-weight:550;font-size:13px}
+input,textarea,select,button{font:inherit;min-width:0;min-height:36px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 input[type=color]{width:100%;height:38px;padding:2px}
 input[type=checkbox]{min-height:20px;width:20px;justify-self:start}
-button{cursor:pointer;background:var(--soft);font-weight:550}
+button{cursor:pointer;background:var(--soft);font-weight:550;max-width:100%;overflow-wrap:anywhere}
 button:disabled{opacity:.55;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .swatches{display:flex;flex-wrap:wrap;gap:6px}
 .sw{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:3px 8px;font-size:12px;border-radius:999px}
 .sw[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .dot{width:12px;height:12px;border-radius:999px;border:1px solid var(--line);flex:none}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .notices{margin:0;padding-left:16px;font-size:12px}
-.notices li.warn{color:#9a5b00}
-.notices li.error{color:#b42318}
+.notices li.warn{color:light-dark(#935700,#ffc56b)}
+.notices li.error{color:light-dark(#b42318,#ffaaa1)}
 .facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:12px}
 .facts dt{color:var(--muted)}
 .facts dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:280px){.facts{grid-template-columns:minmax(0,1fr)}.facts dd{margin-bottom:5px}}
 .voice{margin:0;font-weight:550}
 .status{margin:0;font-size:12px;color:var(--muted)}
-a{color:var(--accent);font-size:13px;font-weight:550;text-decoration:none}
+a{color:light-dark(var(--accent),#74e0bf);font-size:13px;font-weight:550;text-decoration:none}
 a:hover{text-decoration:underline}
 details{font-size:12px}
 summary{cursor:pointer;color:var(--accent);padding:2px 0}
-@media (pointer:coarse){button,input,select,.sw{min-height:44px}}
+@media (pointer:coarse){button,input,textarea,select,.sw,a,summary{min-width:44px;min-height:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 `;
 var SHARED_HELPERS = `
@@ -224925,7 +224955,29 @@ var CHAT_CARD_HTML = `<!doctype html>
 ${SHARED_HELPERS}
 const form = get('form'), statusLine = get('.status'), preview = get('img'), link = get('a'), button = get('[data-preview]'), notices = get('.notices'), bar = get('[data-bar]');
 let draft, timer, sequence = 0, flight, pending = {}, ready = false, revision = -1, toolId = 'qr-code', lastChanged = [];
-let canOpen = false;
+let canOpen = false, sending, retry = false;
+let newer, conflict = false, reading = false;
+function validDraft(data) {
+  return data && typeof data.draftId === 'string' && data.draftId && Number.isSafeInteger(data.revision)
+    && data.revision >= 0 && Array.isArray(data.controls) && data.controls.length <= 4
+    && data.controls.every(f => f && typeof f.id === 'string' && typeof f.label === 'string'
+      && ['text','longtext','url','color','select','number','boolean'].includes(f.type)
+      && (f.options == null || (Array.isArray(f.options) && f.options.every(o => o && o.value != null)))
+      && (f.palette == null || (Array.isArray(f.palette) && f.palette.every(p => p && typeof p.value === 'string'))))
+    && (data.notices == null || (Array.isArray(data.notices) && data.notices.every(n => n && typeof n.message === 'string')));
+}
+function syncActions() {
+  const busy = !!flight || conflict || Object.keys(pending).length > 0;
+  const undo = bar.querySelector('[data-undo]');
+  if (undo) {
+    undo.disabled = busy;
+    undo.title = busy ? 'Wait for preview before undoing' : '';
+  }
+  const reload = bar.querySelector('[data-reload]');
+  if (reload) reload.disabled = !!flight;
+  button.disabled = !!flight || conflict || !Object.keys(pending).length;
+  link.hidden = busy || !link.hasAttribute('href');
+}
 link.onclick = event => {
   if (!canOpen) return;
   event.preventDefault();
@@ -224935,11 +224987,14 @@ function reportContext(status) {
   send('ui/update-model-context', { content: [{ type: 'text', text: JSON.stringify({ toolId, draftId: draft, revision, status, changedFieldIds: lastChanged }) }] });
 }
 function flush(extra) {
-  if (flight) return;
+  if (flight || conflict || (extra && Object.keys(pending).length)) return;
   const args = extra || (ready && Object.keys(pending).length ? { draftId: draft, patch: pending } : null);
   if (!args) return;
   if (!extra) { lastChanged = Object.keys(pending); pending = {}; ready = false; }
+  sending = args.patch;
   flight = ++sequence;
+  args.revision = revision;
+  syncActions();
   send('tools/call', { name: 'lolly_chat_edit', arguments: args }, flight);
   statusLine.textContent = 'Updating preview';
 }
@@ -224955,13 +225010,49 @@ function scheduleEdit(id, val) {
   ready = false;
   clearTimeout(timer);
   pending[id] = val;
+  syncActions();
+  if (conflict) {
+    if (!reading) showConflict();
+    return;
+  }
   statusLine.textContent = 'Changes pending';
-  if (button.hidden) timer = setTimeout(queue, 300);
+  if (button.hidden || retry) timer = setTimeout(queue, 300);
+}
+function showConflict() {
+  clearTimeout(timer);
+  ready = false;
+  conflict = true;
+  const dirty = Object.keys(pending).length > 0;
+  statusLine.textContent = dirty ? 'Draft changed elsewhere. Your edits are still in the form.' : 'Draft changed elsewhere.';
+  const reload = bar.querySelector('[data-reload]') || mk('button');
+  reload.textContent = dirty ? 'Discard edits and reload' : 'Reload draft';
+  reload.type = 'button';
+  reload.dataset.reload = '';
+  reload.onclick = () => {
+    if (flight) return;
+    if (newer) { acceptLatest(newer); return; }
+    reading = true;
+    flight = ++sequence;
+    syncActions();
+    statusLine.textContent = 'Reloading draft';
+    send('tools/call', { name: 'lolly_chat_edit', arguments: { draftId: draft } }, flight);
+  };
+  if (!reload.isConnected) bar.append(reload);
+  syncActions();
+}
+function acceptLatest(result) {
+  clearTimeout(timer);
+  flight = sending = newer = undefined;
+  pending = {};
+  conflict = reading = ready = false;
+  lastChanged = [];
+  display(result);
 }
 function display(result) {
   const data = result && result.structuredContent;
-  if (!data || result.isError) {
-    statusLine.textContent = preview.hidden ? 'Preview unavailable.' : 'Update failed. Showing the last good preview.';
+  if (!validDraft(data) || result.isError) {
+    const reason = Array.isArray(result?.content) && result.content.find(c => c?.type === 'text')?.text;
+    statusLine.textContent = (preview.hidden ? 'Preview unavailable.' : 'Update failed. Showing the last good preview.') + (reason ? ' ' + reason : '');
     reportContext('failed');
     return;
   }
@@ -224969,76 +225060,94 @@ function display(result) {
   draft = data.draftId;
   revision = data.revision;
   if (typeof data.toolId === 'string') toolId = data.toolId;
-  const image = Array.isArray(result.content) && result.content.find(c => c.type === 'image' && c.mimeType === 'image/png');
+  const image = Array.isArray(result.content) && result.content.find(c => c?.type === 'image' && c.mimeType === 'image/png');
   if (image) {
     preview.src = 'data:image/png;base64,' + image.data;
     preview.hidden = false;
   } else preview.hidden = true;
-  if (typeof data.openUrl === 'string' && safeHttp(data.openUrl)) { link.href = data.openUrl; link.hidden = false; }
+  link.removeAttribute('href');
+  if (typeof data.openUrl === 'string' && safeHttp(data.openUrl)) link.href = data.openUrl;
+  retry = false;
   button.hidden = !data.explicitPreview;
   const active = document.activeElement;
   const focus = active && active.name;
+  const swatch = active?.dataset?.swatch;
+  let restore;
   const selStart = active && typeof active.selectionStart === 'number' ? active.selectionStart : null;
   const selEnd = active && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
   form.replaceChildren();
   for (const f of (data.controls || []).slice(0, 4)) {
-    const label = mk('label', '', f.label);
+    const label = f.type === 'color' ? mk('div', 'field', f.label) : mk('label', '', f.label);
     if (f.type === 'color' && Array.isArray(f.palette) && f.palette.length) {
       const swRow = mk('div', 'swatches');
+      swRow.setAttribute('role', 'group');
+      swRow.setAttribute('aria-label', f.label);
       for (const p of f.palette.slice(0, 8)) {
         const b = mk('button', 'sw');
         b.type = 'button';
+        b.dataset.swatch = f.id + ':' + p.value;
+        if (swatch === b.dataset.swatch) restore = b;
         b.setAttribute('aria-pressed', String(String(f.value || '').toLowerCase() === String(p.value || '').toLowerCase()));
         const dot = mk('span', 'dot');
         if (/^#[0-9a-f]{6}$/i.test(p.value)) dot.style.background = p.value;
         b.append(dot, mk('span', '', p.name));
-        b.onclick = () => { scheduleEdit(f.id, p.value); queue(); };
+        b.onclick = () => {
+          scheduleEdit(f.id, p.value);
+          for (const other of swRow.children) other.setAttribute('aria-pressed', String(other === b));
+          const input = label.querySelector('input');
+          if (input) input.value = p.value;
+          if (button.hidden) queue();
+        };
         swRow.append(b);
       }
       label.append(swRow);
     }
+    if (f.type === 'color' && f.brandOnly && !f.palette?.length) {
+      label.append(mk('span', 'status', 'No approved swatches available.'));
+    }
     if (f.type !== 'color' || !f.brandOnly) {
-      const input = document.createElement(f.type === 'select' ? 'select' : 'input');
+      const input = document.createElement(f.type === 'select' ? 'select' : f.type === 'longtext' ? 'textarea' : 'input');
+      input.setAttribute('aria-label', f.label);
       if (f.type === 'select') for (const o of (f.options || [])) input.add(new Option(o.label, o.value));
-      else input.type = f.type === 'boolean' ? 'checkbox' : f.type;
+      else if (f.type !== 'longtext') input.type = f.type === 'boolean' ? 'checkbox' : f.type;
       input.name = f.id;
+      if (f.type === 'text' || f.type === 'longtext') input.dir = 'auto';
       for (const k of ['required', 'pattern', 'min', 'max', 'step', 'maxLength']) if (f[k] != null) input[k] = f[k];
       if (input.type === 'checkbox') input.checked = !!f.value;
       else input.value = f.value ?? '';
-      input.oninput = () => {
+      input.oncompositionstart = () => { clearTimeout(timer); ready = false; };
+      input.oncompositionend = () => scheduleEdit(f.id, input.value);
+      input.oninput = event => {
         const v = input.type === 'checkbox' ? input.checked : input.type === 'number' ? input.valueAsNumber : input.value;
         scheduleEdit(f.id, v);
+        if (event.isComposing) clearTimeout(timer);
       };
       label.append(input);
-      if (focus === f.id) {
-        input.focus();
-        if (selStart !== null && selEnd !== null && input.setSelectionRange) try { input.setSelectionRange(selStart, selEnd); } catch {}
-      }
+      if (focus === f.id) restore = input;
     }
     form.append(label);
   }
+  if (restore) {
+    restore.focus({ preventScroll: true });
+    if (selStart !== null && selEnd !== null && restore.setSelectionRange) restore.setSelectionRange(selStart, selEnd);
+  } else if (focus || swatch) {
+    form.querySelector('input,select,textarea,button')?.focus();
+  }
   notices.replaceChildren();
-  const list = Array.isArray(data.notices) ? data.notices.slice(0, 3) : [];
+  const list = Array.isArray(data.notices) ? data.notices.slice(0, 5) : [];
   for (const n of list) notices.append(mk('li', n.severity || 'info', n.message));
   notices.hidden = !list.length;
   bar.replaceChildren();
-  if (Array.isArray(data.availableFormats) && data.availableFormats.length > 1) {
-    const cur = data.format || data.availableFormats[0];
-    const next = data.availableFormats.find(x => x !== cur);
-    if (next) {
-      const fb = mk('button', '', String(next).toUpperCase());
-      fb.type = 'button';
-      fb.onclick = () => { lastChanged = []; flush({ draftId: draft, format: next }); };
-      bar.append(fb);
-    }
-  }
   if (data.canUndo) {
     const ub = mk('button', '', 'Undo');
     ub.type = 'button';
+    ub.dataset.undo = '';
     ub.onclick = () => { lastChanged = []; flush({ draftId: draft, undo: true }); };
     bar.append(ub);
   }
-  statusLine.textContent = image ? 'Latest preview ready' : 'Values updated';
+  syncActions();
+  if (list.length) statusLine.textContent = image ? 'Check preview warnings' : 'Check draft warnings';
+  else statusLine.textContent = image ? 'Latest preview ready' : 'Values updated';
   reportContext('complete');
 }
 window.addEventListener('message', event => {
@@ -225052,11 +225161,51 @@ window.addEventListener('message', event => {
   } else if (msg.method === 'ui/notifications/host-context-changed') {
     applyHost(msg.params);
   } else if (msg.method === 'ui/notifications/tool-result') {
-    if (!flight && !Object.keys(pending).length) display(msg.params);
+    const incoming = msg.params?.structuredContent;
+    if (!validDraft(incoming) || msg.params.isError) {
+      if (!flight && !conflict) display(msg.params);
+      return;
+    }
+    if (incoming.draftId !== draft) return acceptLatest(msg.params);
+    if (incoming.revision < revision || (newer && incoming.revision <= newer.structuredContent.revision)) return;
+    if (!flight && !Object.keys(pending).length) return acceptLatest(msg.params);
+    if (incoming.revision === revision) return;
+    newer = msg.params;
+    if (!flight) showConflict();
   } else if (!msg.method && flight && msg.id === flight) {
-    if (flight === sequence) display(msg.result);
     flight = undefined;
-    flush();
+    const ack = msg.result?.structuredContent;
+    const ok = validDraft(ack) && !msg.result.isError && ack.draftId === draft && ack.revision >= revision;
+    if (reading) {
+      reading = false;
+      if (ok && (!newer || newer.structuredContent.revision < ack.revision)) newer = msg.result;
+      if (newer && sequence === msg.id) return acceptLatest(newer);
+      showConflict();
+      if (!newer) statusLine.textContent = 'Reload failed. The form is unchanged.';
+      return;
+    }
+    if (!ok) {
+      pending = { ...sending, ...pending };
+      if (newer || msg.result?._meta?.['lolly.tools/draftChanged']) return showConflict();
+      ready = false;
+      clearTimeout(timer);
+      if (sending) { retry = retry || button.hidden; button.hidden = false; }
+      syncActions();
+      display(msg.result?.isError ? msg.result : null);
+    } else {
+      revision = ack.revision;
+      if (newer && newer.structuredContent.revision > revision) {
+        if (Object.keys(pending).length) return showConflict();
+        return acceptLatest(newer);
+      }
+      newer = undefined;
+      if (!Object.keys(pending).length) display(msg.result);
+      else {
+        statusLine.textContent = 'Changes pending';
+        syncActions();
+        flush();
+      }
+    }
   }
 });
 send('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'Lolly', version: '1.0.0' }, appCapabilities: {} }, 'init');
@@ -225068,6 +225217,8 @@ var RESULT_CARD_HTML = `<!doctype html>
 <main id="root" aria-live="polite"><p class="status">Waiting for result</p></main>
 <script>
 ${SHARED_HELPERS}
+const describeFinding = ${findingLine.toString()};
+const projectIntent = ${intentRows.toString()};
 const root = get('#root');
 function addFacts(target, rows) {
   if (!rows.length) return;
@@ -225091,22 +225242,26 @@ function buildCard(data) {
     return;
   }
   if (data.format === 'lolly-intent-resolution' || Array.isArray(data.surfaces)) {
-    const surfaces = Array.isArray(data.surfaces) ? data.surfaces : [];
-    const gaps = surfaces.flatMap(s => Array.isArray(s.gaps) ? s.gaps.map(g => ({ severity: 'warn', message: s.surface.id + ': missing ' + g })) : []);
-    const defaults = surfaces.flatMap(s => Array.isArray(s.defaultsInUse) ? s.defaultsInUse.map(d => ({ severity: 'info', message: s.surface.id + ': default ' + (d.label || d.input || d) })) : []);
-    root.append(mk('p', 'voice', 'Intent: ' + (data.outcome || 'unknown')));
-    addFacts(root, surfaces.slice(0, 4).map(s => [s.surface.id, (s.chosen ? s.chosen.toolId : s.status)]));
-    addNotices(root, gaps.slice(0, 3));
-    if (defaults.length || gaps.length > 3) {
-      const d = mk('details'); d.append(mk('summary', '', 'Details'));
-      addNotices(d, gaps.slice(3).concat(defaults.slice(0, 12)));
-      root.append(d);
+    try {
+      const { rows, gaps, defaults } = projectIntent(data);
+      root.append(mk('p', 'voice', 'Intent: ' + (data.outcome || 'unknown')));
+      addFacts(root, rows.slice(0, 4));
+      addNotices(root, gaps.slice(0, 3));
+      if (rows.length > 4 || defaults.length || gaps.length > 3) {
+        const d = mk('details'); d.append(mk('summary', '', 'Details'));
+        addFacts(d, rows.slice(4));
+        addNotices(d, gaps.slice(3).concat(defaults));
+        root.append(d);
+      }
+    } catch {
+      root.replaceChildren(mk('p', 'status', 'Check the original intent result for missing fields.'));
     }
     return;
   }
   if (data.format === 'lolly-check' || Array.isArray(data.findings) && typeof data.exitCode === 'number') {
     const findings = Array.isArray(data.findings) ? data.findings : [];
     const fams = data.families && typeof data.families === 'object' ? Object.entries(data.families).map(([k, v]) => [k, v.state || String(v)]) : [];
+    fams.sort((a, b) => Number(b[1] === 'unavailable') - Number(a[1] === 'unavailable'));
     root.append(mk('p', 'voice', 'Check exit ' + data.exitCode + ' (' + findings.length + ' findings)'));
     addFacts(root, fams.slice(0, 4));
     addNotices(root, findings.slice(0, 3).map(f => ({ severity: f.severity === 'error' ? 'error' : f.severity === 'warn' ? 'warn' : 'info', message: (f.layerId ? f.layerId + ': ' : '') + f.message })));
@@ -225124,7 +225279,7 @@ function buildCard(data) {
     if (typeof prompt === 'string' && prompt) rows.push(['Recorded prompt (data)', prompt, true]);
     root.append(mk('p', 'voice', 'Verify: ' + String(data.verdict)));
     addFacts(root, rows);
-    const items = data.findings.map(f => ({ severity: f.tone === 'bad' ? 'error' : f.tone === 'warn' ? 'warn' : 'info', message: (f.label || f.id || 'Check') + ': ' + (f.summary || f.value || f.state || '') }));
+    const items = data.findings.map(f => ({ severity: f.tone === 'bad' ? 'error' : f.tone === 'warn' ? 'warn' : 'info', message: f.word ? describeFinding(f) : (f.label || f.id || 'Check') + ': ' + (f.summary || f.value || f.state || '') }));
     addNotices(root, items.slice(0, 3));
     if (items.length > 3) {
       const d = mk('details'); d.append(mk('summary', '', 'Details'));
@@ -225765,8 +225920,22 @@ var CHAT_EDIT_OUTPUT_SCHEMA = {
     draftId: desc(STR2, "Draft reference to pass on follow-up edits."),
     toolId: desc(STR2, "Active tool id for this draft."),
     revision: desc(INT2, "Monotonic draft revision counter."),
-    format: desc({ type: "string", enum: ["png", "svg"] }, "Active preview format."),
-    availableFormats: desc({ type: "array", items: { type: "string", enum: ["png", "svg"] } }, "Preview formats allowed for this tool."),
+    format: desc({ type: "string", enum: ["png"] }, "Active preview format."),
+    availableFormats: desc({ type: "array", items: { type: "string", enum: ["png"] } }, "Preview formats allowed for this tool."),
+    notices: desc({
+      type: "array",
+      maxItems: 5,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["severity", "message"],
+        properties: {
+          inputId: desc(STR2, "Control that needs attention, when visible."),
+          severity: desc({ type: "string", enum: ["info", "warn", "error"] }, "How urgent the notice is."),
+          message: desc({ type: "string", maxLength: 512 }, "Guidance for this preview.")
+        }
+      }
+    }, "Warnings and checks for this preview revision."),
     canUndo: desc(BOOL2, "True when the draft has a previous snapshot to restore."),
     controls: desc({ type: "array", items: { type: "object", additionalProperties: true } }, "Editable controls exposed for this draft with current values and constraints."),
     applied: desc({ type: "object", additionalProperties: true }, "Map of control id to active value."),
@@ -227912,7 +228081,8 @@ var chatProperties = {
   presetId: { type: "string", description: "Preset of the starting template." },
   draftId: { type: "string", description: "Reference returned by the previous edit on this instance." },
   patch: { type: "object", maxProperties: 4, description: "Only changed controls, keyed by input id." },
-  format: { type: "string", enum: ["png", "svg"], description: "Preview format switch without changing values." },
+  revision: { type: "integer", minimum: 0, description: "Last revision displayed. Pass with edits and Undo to reject stale requests." },
+  format: { type: "string", enum: ["png"], description: "Preview images are PNG. Use lolly_render for SVG files." },
   undo: { type: "boolean", description: "Step back to the previous draft revision." },
   textOnly: { type: "boolean", description: "Omit the PNG for text clients." }
 };
@@ -227927,6 +228097,10 @@ var chatTool = {
 };
 var publicDrafts = /* @__PURE__ */ new Map();
 var chatFailure = (text15) => ({ isError: true, content: [{ type: "text", text: text15 }] });
+var changedDraft = () => ({
+  ...chatFailure("Draft changed. Refresh before editing."),
+  _meta: { "lolly.tools/draftChanged": true }
+});
 var expired = (draft) => !Number.isFinite(draft.expiresAt) || draft.expiresAt <= Date.now();
 function standalone(args) {
   for (const [key2, draft] of publicDrafts) if (expired(draft)) publicDrafts.delete(key2);
@@ -227959,18 +228133,31 @@ function allowedValue(field3, value2) {
   const url = new URL(value2);
   return /^https?:$/.test(url.protocol) && !url.username && !url.password;
 }
+function visibleNotices(input, allowed, qr) {
+  if (!input) return qr ? [{ severity: "warn", message: "Scan checks unavailable. Check this QR code in Lolly." }] : [];
+  const notices = [];
+  let hidden5 = false;
+  for (const [inputId, notice] of Object.entries(input)) {
+    if (!allowed.has(inputId)) {
+      hidden5 = true;
+      continue;
+    }
+    notices.push({ inputId, severity: notice.tone === "warning" ? "warn" : notice.tone, message: notice.text.slice(0, 512) });
+  }
+  if (hidden5) notices.push({ severity: "warn", message: "Another field needs attention. Review the draft in Lolly." });
+  const rank = { error: 0, warn: 1, info: 2 };
+  return notices.sort((a, b) => rank[a.severity] - rank[b.severity]);
+}
 async function editChat(args, render2, base, work) {
   try {
+    if (args.format === "svg") return chatFailure("Previews are PNG. Use lolly_render for an SVG file.");
     const patch = args.patch === void 0 ? {} : args.patch;
-    if (!object(patch) || Object.keys(patch).length > 4 || Object.keys(args).some((key2) => !Object.hasOwn(chatProperties, key2)) || ["toolId", "templateId", "presetId", "draftId"].some((key2) => key2 in args && (typeof args[key2] !== "string" || !args[key2])) || "textOnly" in args && typeof args.textOnly !== "boolean" || "undo" in args && typeof args.undo !== "boolean" || "format" in args && args.format !== "png" && args.format !== "svg" || args.undo === true && Object.keys(patch).length > 0 || (work || args.draftId) && (args.toolId || args.templateId || args.presetId)) return chatFailure("Invalid draft request.");
+    if (!object(patch) || Object.keys(patch).length > 4 || Object.keys(args).some((key2) => !Object.hasOwn(chatProperties, key2)) || ["toolId", "templateId", "presetId", "draftId"].some((key2) => key2 in args && (typeof args[key2] !== "string" || !args[key2])) || "textOnly" in args && typeof args.textOnly !== "boolean" || "undo" in args && typeof args.undo !== "boolean" || "revision" in args && (!Number.isSafeInteger(args.revision) || Number(args.revision) < 0 || !args.draftId && !work) || "format" in args && args.format !== "png" || args.undo === true && Object.keys(patch).length > 0 || (work || args.draftId) && (args.toolId || args.templateId || args.presetId)) return chatFailure("Invalid draft request.");
     const draft = work ?? standalone(args);
     if (!draft || expired(draft) || args.draftId && draft.draftId !== args.draftId) return chatFailure("Invitation or draft unavailable or expired.");
     const { toolId, templateId, presetId, revision, draftId } = draft;
+    if (args.revision !== void 0 && args.revision !== revision) return changedDraft();
     const { manifest } = await loadToolCached(toolId);
-    const availableFormats = ["png", "svg"].filter((fmt6) => manifest.render.formats.includes(fmt6));
-    const currentFormat = draft.format ?? (availableFormats[0] ?? "png");
-    if (args.format !== void 0 && !availableFormats.includes(args.format)) return chatFailure("Preview format unavailable.");
-    let nextFormat = args.format ?? currentFormat;
     const seed = templateId ? await loadTemplateSeed(toolId, templateId, presetId) : void 0;
     const inline = templateId ? manifest.templates?.find((t) => t.id === templateId) : void 0;
     const preset = inline?.presets?.find((p) => p.id === presetId);
@@ -227978,14 +228165,22 @@ async function editChat(args, render2, base, work) {
     const priorValues = { ...seed?.inputs, ...draft.values };
     const restored = args.undo === true ? draft.history?.at(-1) : void 0;
     if (args.undo === true && !restored) return chatFailure("Nothing to undo.");
-    const values = restored ? structuredClone(restored.values) : priorValues;
-    if (restored) nextFormat = restored.format;
+    const changed = restored ? restored.fields : Object.keys(patch);
+    const values = { ...priorValues };
     if (!work && toolId === "qr-code" && (values.payload ?? "url") !== "url") return chatFailure("Choose a URL template.");
     const initial = values;
     let model2 = buildInputModel(manifest, { initial });
-    const fields2 = () => resolveChatInputs(model2, ...layers).filter((f) => f.visible && !f.locked && !f.sharePrivacy && !f.bindToProfile && ["url", "color", "text", "longtext", "select", "boolean", "number"].includes(f.type) && (!work || work.allowedInputs.includes(f.id)));
+    const fields2 = () => resolveChatInputs(model2, ...layers).filter((f) => f.visible && !f.locked && !f.sharePrivacy && !f.bindToProfile && ["url", "color", "text", "longtext", "select", "boolean", "number"].includes(f.type) && !(f.swatchesOnly && f.palette === "colourway-leads") && (!work || work.allowedInputs.includes(f.id)));
     const scope = fields2();
     if (!scope.length) return chatFailure("No editable chat inputs.");
+    if (restored) {
+      if (!changed?.length || changed.some((id5) => !scope.some((f) => f.id === id5))) return chatFailure("Undo unavailable for these fields.");
+      for (const id5 of changed) {
+        if (Object.hasOwn(restored.values, id5)) values[id5] = restored.values[id5];
+        else delete values[id5];
+      }
+      model2 = buildInputModel(manifest, { initial });
+    }
     for (const [id5, value2] of Object.entries(patch)) {
       const field3 = scope.find((f) => f.id === id5);
       if (!field3 || !allowedValue(field3, value2)) return chatFailure("Field unavailable or invalid.");
@@ -227994,12 +228189,21 @@ async function editChat(args, render2, base, work) {
       values[id5] = value2;
     }
     const current = fields2();
-    if (Object.keys(patch).some((id5) => !current.some((f) => f.id === id5))) return chatFailure("Field unavailable.");
+    if (changed.some((id5) => !current.some((f) => f.id === id5))) return chatFailure("Field unavailable.");
     if (toolId === "qr-code" && current.some((f) => f.id === "url" && !f.value)) return chatFailure("Provide a QR destination.");
     const tokens3 = work ? null : readProfileTokenDocument();
     const palette = work?.resolveColor ? { resolve: work.resolveColor.bind(work) } : tokens3 && createTokenSet(tokens3.doc);
-    const publicSwatches = work ? (work.palette ?? []).slice(0, 8) : tokens3 && palette && "colors" in palette ? palette.colors().filter((c) => /^#[0-9a-f]{6}$/i.test(c.value)).slice(0, 8).map((c) => ({ name: c.name, value: c.value.toLowerCase() })) : [];
-    const controls = current.map(({ id: id5, type, label: label6, value: value2, options: options2, required, pattern, min, max, step, maxLength }) => ({
+    const swatches = work ? (work.palette ?? []).filter((p) => /^#[0-9a-f]{6}$/i.test(p.value)) : tokens3 && palette && "colors" in palette ? palette.colors().filter((c) => /^#[0-9a-f]{6}$/i.test(c.value)).map((c) => ({ name: c.name, value: c.value.toLowerCase() })) : [];
+    const publicSwatches = swatches.slice(0, 8);
+    const coloursAllowed = () => current.every((field3) => {
+      if (!work?.brandOnly && !field3.swatchesOnly) return true;
+      if (field3.type !== "color" || !changed.includes(field3.id)) return true;
+      const hex4 = resolveColorValue(palette, field3.value);
+      const approved = work ? work.palette : swatches;
+      return typeof hex4 === "string" && approved?.some((p) => p.value.toLowerCase() === hex4.toLowerCase());
+    });
+    if (!coloursAllowed()) return chatFailure("Choose an approved colour.");
+    const controls = current.map(({ id: id5, type, label: label6, value: value2, options: options2, required, pattern, min, max, step, maxLength, swatchesOnly }) => ({
       id: id5,
       type,
       label: label6,
@@ -228011,6 +228215,7 @@ async function editChat(args, render2, base, work) {
       maxLength,
       options: options2?.map((o) => ({ label: o.label, value: o.value })),
       ...type === "color" && publicSwatches.length ? { palette: publicSwatches } : {},
+      ...type === "color" && (swatchesOnly || work?.brandOnly) ? { brandOnly: true } : {},
       value: type === "color" ? resolveColorValue(palette, value2) ?? "" : typeof value2 === "object" ? "" : value2
     }));
     const applied = Object.fromEntries(controls.map((f) => [f.id, f.value]));
@@ -228023,36 +228228,42 @@ async function editChat(args, render2, base, work) {
       if (presetId) query2.set("preset", presetId);
       openUrl = base + "/#/tool/" + toolId + "?" + query2;
     }
-    const content2 = [{ type: "text", text: `${toolId} draft ready (rev ${draft.revision + 1}). Open in Lolly: ${openUrl}` }];
+    const content2 = [];
+    let inputNotices;
     if (!args.textOnly) {
       if (work) {
-        const png = await work.preview(structuredClone(values), work.designSystem);
+        const rendered = await work.preview(structuredClone(values), work.designSystem);
+        const png = rendered instanceof Uint8Array ? rendered : rendered.png;
+        if (!(rendered instanceof Uint8Array)) inputNotices = rendered.inputNotices;
         if (!Buffer.from(png.subarray(0, 8)).equals(Buffer.from("89504e470d0a1a0a", "hex"))) return chatFailure("Preview unavailable.");
         content2.push({ type: "image", mimeType: "image/png", data: Buffer.from(png).toString("base64") });
       } else {
-        const result = await callLookTool("lolly_look", { toolId, inputs: values, grid: false, maxSide: 320 }, render2);
+        const result = await callLookTool("lolly_look", { toolId, inputs: values, grid: false, maxSide: 320 }, async (request3) => {
+          const rendered = await render2(request3);
+          if ("inputNotices" in rendered) inputNotices = rendered.inputNotices;
+          return rendered;
+        });
         const image = result.content.find((c) => c.type === "image");
         if (!image) return chatFailure("Preview failed. The draft is unchanged.");
         content2.push(image);
       }
     }
     const permitted = new Set(fields2().map((field3) => field3.id));
-    if (expired(draft) || draft.revision !== revision || current.some((f) => !permitted.has(f.id)))
-      return chatFailure("Draft changed or invitation expired. Refresh before editing.");
-    const mutated = args.undo === true || Object.keys(patch).length > 0 || args.format !== void 0;
-    if (args.undo === true) {
-      draft.history = (draft.history ?? []).slice(0, -1);
+    if (expired(draft)) return chatFailure("Invitation or draft unavailable or expired.");
+    if (draft.revision !== revision || !coloursAllowed() || current.some((f) => !permitted.has(f.id))) return changedDraft();
+    const notices = visibleNotices(inputNotices, permitted, toolId === "qr-code");
+    const writes = changed.filter((id5) => values[id5] !== priorValues[id5]);
+    if (restored) draft.history = (draft.history ?? []).slice(0, -1);
+    else if (writes.length && (revision > 0 || work)) {
+      const previous2 = Object.fromEntries(writes.filter((id5) => Object.hasOwn(priorValues, id5)).map((id5) => [id5, priorValues[id5]]));
+      draft.history = [...draft.history ?? [], { values: structuredClone(previous2), fields: writes }].slice(-5);
+    }
+    if (restored || writes.length || !work && !revision) {
       draft.values = values;
-      draft.format = nextFormat;
-      draft.revision++;
-    } else if (!work || mutated) {
-      if (mutated && draft.revision > 0) {
-        draft.history = [...draft.history ?? [], { values: structuredClone(draft.values), format: currentFormat }].slice(-5);
-      }
-      draft.values = values;
-      draft.format = nextFormat;
       draft.revision++;
     }
+    const note = notices.map((n8) => n8.message).join(" ");
+    content2.unshift({ type: "text", text: (note || toolId + " draft ready (rev " + draft.revision + ").") + " Open in Lolly: " + openUrl });
     if (!work) {
       publicDrafts.set(draftId, draft);
       if (publicDrafts.size > 256) publicDrafts.delete(publicDrafts.keys().next().value);
@@ -228063,9 +228274,10 @@ async function editChat(args, render2, base, work) {
         draftId,
         toolId,
         revision: draft.revision,
-        format: nextFormat,
-        availableFormats: [...availableFormats],
-        canUndo: (draft.history?.length ?? 0) > 0,
+        format: "png",
+        availableFormats: ["png"],
+        ...notices.length ? { notices } : {},
+        canUndo: draft.history?.at(-1)?.fields?.every((id5) => permitted.has(id5)) ?? false,
         controls,
         applied,
         openUrl,
@@ -234461,7 +234673,9 @@ async function callResolveIntent(args, env = process.env, limits = structuredLim
     if (args.intent === void 0) throw new ToolCodeError("request.invalid", "intent is required.");
     const answer = await resolveIntent(args.intent, await intentTools(), { tokenDocument: readProfileTokenDocument()?.doc });
     const sentence = answer.purposeNeeded ? `${answer.purposeNeeded.code}: ${answer.purposeNeeded.message}` : `Intent ${answer.outcome}: ${answer.surfaces.map((s) => `${s.surface.id} ${s.status}${s.chosen ? ` (${s.chosen.toolId})` : ""}`).join(", ")}.`;
-    return success2(sentence, answer, [], ctx, "output.too-large", "Ask for fewer surfaces.");
+    const { gaps, defaults: defaults2 } = intentRows(answer);
+    const note = answer.purposeNeeded ? "" : (gaps[0] ?? defaults2[0])?.message;
+    return success2(note ? sentence + " " + note : sentence, answer, [], ctx, "output.too-large", "Ask for fewer surfaces.");
   } catch (err) {
     if (err instanceof ToolCodeError) return failure3(err);
     if (err instanceof IntentInvalidError) return failure3(new ToolCodeError("intent.invalid", err.message));
@@ -236804,7 +237018,7 @@ var renderForLook = async (args) => {
   const opts = { format, maxRasterPixels: maxRasterPixelsFor(process.env, isHostedServer()) };
   const links = buildLinks(tool.manifest, resolved2.inputs, opts);
   const result = await render(toolId, links.query, opts);
-  return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: result.warnings, ...result.textReport ? { textReport: result.textReport } : {} };
+  return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: result.warnings, inputNotices: result.inputNotices, ...result.textReport ? { textReport: result.textReport } : {} };
 };
 var renderForBom = async (step) => {
   if (!TOOL_ID_RE.test(step.toolId)) throw new Error(`Invalid toolId: ${step.toolId}.`);

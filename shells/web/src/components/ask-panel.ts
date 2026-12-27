@@ -31,7 +31,7 @@ import { refineDocsQuery } from '../lib/ask/follow-up.ts';
 import { tokenize } from '../lib/search/match.ts';
 import { chatEditSource } from '../lib/chat-edits/surface.ts';
 import type { EditTurn } from '../lib/chat-edits/turn.ts';
-import type { ChatEditContext } from '../../../../engine/src/chat-edits.ts';
+import type { EditContinuation } from '../lib/chat-edits/run.ts';
 import { answerQuestion, type AskAnswer } from '../lib/ask/answer.ts';
 import { renderResponseCard } from './response-card.ts';
 import { enhanceDocsLightbox, lightboxIcons } from '../lib/docs-lightbox.ts';
@@ -145,7 +145,7 @@ export interface AskPanelOptions {
 export const askPanelSeams = {
   answer: (q: string, opts?: { refinedFrom?: string; rawQuery?: string }): Promise<AskAnswer> => answerQuestion(q, opts),
   /** A change to the open piece, when the words are an instruction for one. */
-  edit: async (q: string, context?: ChatEditContext | null): Promise<EditTurn | null> => (await import('../lib/chat-edits/turn.ts')).editTurn(q, context),
+  edit: async (q: string, context?: EditContinuation | null): Promise<EditTurn | null> => (await import('../lib/chat-edits/turn.ts')).editTurn(q, context),
   /** A connected instance that offers account invitations: the person's agent, with their permissions. */
   accountInvites: (): boolean => orgAccountAgentInvitesEnabled(),
   inviteAccountAgent: async (): Promise<void> => {
@@ -325,7 +325,7 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
         busy = true;
         void press().then((next) => {
           turn.edit = next;
-          if (next.context) setAskContext({ kind: 'edit', ...next.context });
+          setAskContext(next.context ? { kind: 'edit', ...next.context } : null);
           if (next.prefill) inputEl.value = next.prefill;
         }).finally(() => {
           busy = false;
@@ -374,9 +374,9 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
     busy = true;
     try {
       const ctx = opts?.fresh ? null : askContext();
-      if (opts?.fresh) setAskContext(null);
-      const editCtx = ctx?.kind === 'edit' ? { targetIds: ctx.targetIds, lastAction: ctx.lastAction } : null;
-      const edit = chatEditSource() ? await askPanelSeams.edit(q, editCtx).catch(() => null) : null;
+      setAskContext(null);
+      const editCtx = ctx?.kind === 'edit' ? ctx : null;
+      const edit = !opts?.fresh && chatEditSource() ? await askPanelSeams.edit(q, editCtx).catch(() => null) : null;
       if (edit && !edit.docs) {
         pushTurn({ role: 'user', q });
         pushTurn({ role: 'edit', edit });
@@ -425,8 +425,10 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
     if (fresh) {
       if (busy) return;
       const at = [...transcriptEl.querySelectorAll('.ask-turn')].indexOf(fresh.closest('.ask-turn')!);
-      const userTurn = askSession()[at - 1];
-      if (userTurn?.role === 'user') void ask(userTurn.q, { fresh: true });
+      const selected = askSession()[at];
+      setAskContext(null);
+      if (selected?.role === 'answer' && selected.answer.rawQuery) void ask(selected.answer.rawQuery, { fresh: true });
+      else { fresh.closest('.ask-refined')?.remove(); inputEl.focus(); }
       return;
     }
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-edit-press]');
@@ -436,7 +438,7 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
     busy = true;
     void turn.edit.buttons[Number(button!.dataset.editPress)]!.press().then((next) => {
       turn.edit = next;
-      if (next.context) setAskContext({ kind: 'edit', ...next.context });
+      setAskContext(next.context ? { kind: 'edit', ...next.context } : null);
       if (next.prefill) inputEl.value = next.prefill;
     }).finally(() => {
       busy = false;
