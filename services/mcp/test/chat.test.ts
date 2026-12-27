@@ -70,20 +70,28 @@ test('clients with only text can continue a draft and reject stale edits', async
   assert.ok((await edit(args)).isError);
 });
 
-test('public QR clients can correct ink and repeated creation options without changing the draft', async () => {
+test('public QR edits accept equivalent tool ids and ink but reject conflicts and stale handles', async () => {
   const start = await edit({ patch: { url: destination }, textOnly: true });
   const { draftId, revision } = start.structuredContent;
   const args = { draftId, revision, textOnly: true };
+  const invented = await edit({ ...args, draftId: 'invented-id', patch: { color } });
+  assert.ok(invented.isError);
+  assert.match(JSON.stringify(invented.content), /omit draftId and revision/);
+  assert.doesNotMatch(JSON.stringify(invented.content), /invented-id/);
   const wrong = await edit({ ...args, patch: { ink: 'private-value' } });
   assert.ok(wrong.isError);
-  assert.match(JSON.stringify(wrong.content), /patch\.color/);
   assert.doesNotMatch(JSON.stringify(wrong.content), /private-value/);
-  const repeated = await edit({ ...args, toolId: 'qr-code', patch: { color } });
+  const repeated = await edit({ ...args, toolId: 'card', patch: { color } });
   assert.ok(repeated.isError);
   assert.match(JSON.stringify(repeated.content), /Remove toolId/);
-  const next = await edit({ ...args, patch: { color } });
+  assert.ok((await edit({ ...args, patch: { ink: color, color } })).isError);
+  assert.ok((await edit({ ...args, inputs: { ink: color }, patch: {} })).isError);
+  const next = await edit({ ...args, toolId: 'QR Code', inputs: { ink: color } });
   assert.deepEqual(next.structuredContent.applied, { url: destination, color });
   assert.equal(next.structuredContent.revision, revision + 1);
+  assert.ok((await edit({ ...args, patch: { ink: '#123' } })).isError);
+  const undone = await edit({ draftId, revision: revision + 1, undo: true, textOnly: true });
+  assert.deepEqual(undone.structuredContent.applied, start.structuredContent.applied);
 });
 
 test('standalone image and text edits share the draft and reopen with the preset', async () => {

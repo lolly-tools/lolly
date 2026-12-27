@@ -92,6 +92,29 @@ drafts in process for 30 minutes. Route follow-ups to the same process.
 The editor link still works after eviction or restart.
 
 <details>
+<summary>What happens if a model gets a name or value slightly wrong?</summary>
+
+The same input matcher runs before draft edits, validation, link creation,
+compilation and rendering. Exact IDs take priority. For example, a model can
+send `{"toolId":"QR Code","patch":{"destination":"https://example.org","ink":"red"}}`.
+Lolly uses the active palette and reports the swatch name and hex. Show the
+returned colour and any contrast warning before approving the QR.
+
+- A registered tool, template or visible preset can be named by a unique
+  display name. Keep retired preset IDs exact.
+- An editable field accepts a unique label or a change in case or word
+  separators. Selects can use labels and declared aliases. Plain numeric
+  strings and `true` or `false` become typed values only in matching controls.
+- Colour inputs try palette names first, then match CSS names against the
+  palette in OKLab. A distant match needs a choice. Explicit hex stays exact
+  and must still satisfy any brand restriction.
+- If two keys target one field, send one canonical ID. For an expired or
+  changed draft, refresh before editing. Never infer an invitation or draft
+  ID from the most recent call in another conversation.
+
+</details>
+
+<details>
 <summary>Testing a small local model with a public QR draft</summary>
 
 Use the same three requests for each model. Create a QR code, change its

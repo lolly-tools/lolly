@@ -33,6 +33,7 @@ import { lockText, render, transform, isTextFormat, normFormat, emojiSets, emoji
 import { withHost } from './host.ts';
 import type { RenderOpts } from './render.ts';
 import { REBRAND_TOOL_DEF, callRebrand, isHostedServer } from './rebrand.ts';
+import { InputMatchError, matchCatalog, matchInputs, type InputMatch } from './input-matches.ts';
 import { chatTool, editChat, type WorkChat } from './chat.ts';
 import { resultCardResource } from './chat-card.ts';
 import { callLookTool, lookToolDefs, type LookRender } from './look.ts';
@@ -684,9 +685,9 @@ async function resolveInputs(
   toolId: string,
   manifest: ToolManifest,
   args: Record<string, unknown>,
-): Promise<{ inputs: Record<string, unknown>; motion?: ReturnType<typeof compileMotionCues>; template?: { id: string; name: string; preset?: string }; authoring?: { notes: DesignAuthoringNote[] } }> {
+): Promise<{ inputs: Record<string, unknown>; matches: InputMatch[]; motion?: ReturnType<typeof compileMotionCues>; template?: { id: string; name: string; preset?: string }; authoring?: { notes: DesignAuthoringNote[] } }> {
   if (args.fields !== undefined && toolId !== 'design') throw new Error('fields requires Design.');
-  const explicit = inputObject(args.inputs);
+  const { inputs: explicit, matches } = matchInputs(toolId, manifest.inputs, inputObject(args.inputs));
   const templateId = args.templateId;
   const presetId = args.presetId;
   let motion: ReturnType<typeof compileMotionCues> | undefined;
@@ -761,7 +762,7 @@ async function resolveInputs(
   if (templateId === undefined) {
     if (presetId !== undefined) throw new Error('presetId requires templateId.');
     const inputs = await finish(explicit);
-    return { inputs, motion, ...authoring() };
+    return { inputs, matches, motion, ...authoring() };
   }
   if (typeof templateId !== 'string' || !templateId) throw new Error('templateId must be a non-empty string.');
   if (presetId !== undefined && (typeof presetId !== 'string' || !presetId)) throw new Error('presetId must be a non-empty string.');
@@ -769,6 +770,7 @@ async function resolveInputs(
   const inputs = await finish({ ...seed.inputs, ...explicit });
   return {
     inputs,
+    matches,
     motion,
     template: { id: seed.template.id, name: seed.template.name, ...(seed.preset ? { preset: seed.preset.id } : {}) },
     ...authoring(),
@@ -1129,7 +1131,7 @@ const renderForLook: LookRender = async (args) => {
   const opts: RenderOpts = { format, maxRasterPixels: maxRasterPixelsFor(process.env, isHostedServer()) };
   const links = buildLinks(tool.manifest, resolved.inputs, opts);
   const result = await render(toolId, links.query, opts);
-  return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: result.warnings, inputNotices: result.inputNotices, ...(result.textReport ? { textReport: result.textReport } : {}) };
+  return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: [...result.warnings, ...resolved.matches.map(m => m.message)], inputNotices: result.inputNotices, ...(result.textReport ? { textReport: result.textReport } : {}) };
 };
 
 const renderForBom: BomStepRenderer = async (step) => {
@@ -1169,8 +1171,12 @@ const resolveDesignForCheck: CheckDesignResolver = async (args) => {
 };
 
 export async function callTool(name: string, args: Record<string, unknown>, holdResult?: HoldResult, workChat?: WorkChat): Promise<ToolCallResult> {
-  if (name === chatTool.name) return editChat(args, renderForLook, WEB_BASE, workChat);
   try {
+    if (!workChat && (typeof args.toolId === 'string' || typeof args.templateId === 'string') && [
+      'lolly_describe_tool', 'lolly_chat_edit', 'lolly_compile', 'lolly_inspect', 'lolly_measure', 'lolly_validate',
+      'lolly_render', 'lolly_build_url', 'lolly_look', 'lolly_sample_color', 'lolly_trace_edges',
+    ].includes(name)) args = matchCatalog(args, (await loadIndex()).tools, name === chatTool.name);
+    if (name === chatTool.name) return editChat(args, renderForLook, WEB_BASE, workChat);
     if (args.fields !== undefined && args.document !== undefined) {
       const document = inputObject(args.document);
       if (document.toolId !== undefined && document.toolId !== 'design') throw new Error('fields requires Design.');
@@ -1213,6 +1219,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
           const resolved = await resolveInputs(toolId, tool.manifest, args);
           const validation = await validateToolInputs(tool.manifest, resolved.inputs);
           if (!validation.ok) return invalidInputs(validation);
+          validation.info.push(...resolved.matches);
           const compiled = await withHost({}, async (_dom, host) => compileDocument(tool, resolved.inputs as Record<string, never>, { host }));
           if (name === 'lolly_compile') return jsonResult({ ...compiled, validation, ...(resolved.motion ? { motion: { times: resolved.motion.times, changes: resolved.motion.changes, detached: resolved.motion.detached } } : {}), ...(resolved.template ? { template: resolved.template } : {}), ...(resolved.authoring ? { authoring: resolved.authoring } : {}) } as unknown as Record<string, unknown>);
           document = compiled.document;
@@ -1227,6 +1234,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         if (!tool) return errorResult(`Tool not found: ${toolId}.`);
         const resolved = await resolveInputs(toolId, tool.manifest, args);
         const validation = await validateToolInputs(tool.manifest, resolved.inputs);
+        validation.info.push(...resolved.matches);
         return jsonResult({ ...validation, ...(resolved.template ? { template: resolved.template } : {}), ...(resolved.authoring ? { authoring: resolved.authoring } : {}) } as unknown as Record<string, unknown>);
       }
 
@@ -1310,11 +1318,12 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
           ...exportSettings(args),
           ...emoji,
         });
+        const corrections = resolved.matches.map(m => '\n' + m.message).join('');
         const check = validation.design && validation.warnings.length
           ? `\n\nDesign check: ${validation.warnings.length} warning(s). Call lolly_validate for details.`
           : '';
         return {
-          content: [{ type: 'text', text: `Editable link:\n${links.editUrl}\n\nRaw render URL:\n${links.renderUrl ?? '(unavailable)'}${check}` }],
+          content: [{ type: 'text', text: `Editable link:\n${links.editUrl}\n\nRaw render URL:\n${links.renderUrl ?? '(unavailable)'}${check}${corrections}` }],
           structuredContent: {
             editUrl: links.editUrl,
             renderUrl: links.renderUrl,
@@ -1396,6 +1405,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
           ...(result.production ? [`Production checks: ${JSON.stringify({ report: result.production, attempts: result.productionAttempts })}`] : []),
           `Rendered ${toolId} → ${result.format} (${result.bytes.length} bytes, tier ${result.tier}).`,
           args.link === false ? '' : `Edit: ${links.editUrl}`,
+          ...resolved.matches.map(m => m.message),
           `Provenance: ${provenance}${rights}`,
           // The design-system record (plans/319), shown at the moment of export as the
           // approval asks, in the words the delivered file carries.
@@ -1619,6 +1629,9 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         return errorResult(`Unknown tool: ${name}`);
     }
   } catch (e) {
+    if (name === 'lolly_validate' && e instanceof InputMatchError) {
+      return jsonResult({ ok: false, errors: [{ path: '/', message: e.message }], warnings: [], info: [] });
+    }
     if (e instanceof Error && 'report' in e && 'code' in e && e.code === 'PRODUCTION_VERIFICATION_FAILED') {
       const failure = e as Error & { report: unknown; attempts?: unknown };
       return errorResult(JSON.stringify({ code: e.code, message: failure.message, report: failure.report, attempts: failure.attempts }));

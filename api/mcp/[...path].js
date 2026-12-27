@@ -224868,6 +224868,105 @@ async function callRebrand(args, env = process.env, limits = rebrandLimitsFor(en
   }
 }
 
+// services/mcp/src/input-matches.ts
+init_src2();
+init_design_brief2();
+var InputMatchError = class extends Error {
+};
+function toolSlug(value2) {
+  return typeof value2 === "string" && /^[a-z0-9]+(?:[ _-][a-z0-9]+)*$/i.test(value2) ? value2.toLowerCase().replace(/[ _]/g, "-") : value2;
+}
+var inputMatchKey = (text15) => text15.trim().toLowerCase().replace(/colour/g, "color").replace(/([\p{L}\p{N}])[ _-]+(?=[\p{L}\p{N}])/gu, "$1");
+var matchableScalar = (field3) => !field3.bindToProfile && !field3.sharePrivacy && ["text", "longtext", "url", "color", "select", "boolean", "number"].includes(field3.type);
+var opaqueHexPattern = /^#[0-9a-f]{6}$/i;
+function profileSwatches() {
+  const profile2 = readProfileTokenDocument();
+  return profile2 ? createTokenSet(profile2.doc).colors() : [];
+}
+function matchField(toolId, id5, fields2) {
+  const exact = fields2.find((f) => f.id === id5);
+  if (exact) return exact;
+  if (id5.length > 80 || !/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(id5)) return;
+  const name = inputMatchKey(id5);
+  const matches3 = fields2.filter((f) => inputMatchKey(f.id) === name || f.label && inputMatchKey(f.label) === name || toolId === "qr-code" && (f.id === "color" && ["ink", "inkcolor", "foregroundcolor"].includes(name) || f.id === "url" && ["destination", "destinationurl", "link"].includes(name)));
+  if (matches3.length > 1) throw new InputMatchError("Ambiguous input. Use the exact input id.");
+  return matches3[0];
+}
+function namedColour(raw, palette) {
+  const name = inputMatchKey(raw);
+  const swatches = palette.filter((s) => opaqueHexPattern.test(s.value));
+  const own5 = swatches.filter((s) => inputMatchKey(s.name) === name);
+  if (new Set(own5.map((s) => s.value.toLowerCase())).size > 1) throw new InputMatchError("Several swatches share this name. Use the exact hex colour.");
+  if (own5.length) return own5[0];
+  if (!Object.hasOwn(NAMED_COLORS, name) || ["transparent", "text", "link"].includes(name)) return;
+  const source = "#" + NAMED_COLORS[name].toString(16).padStart(6, "0");
+  const near2 = nearestBrandColor(source, swatches.map((s) => ({ name: s.name, hex: s.value })));
+  if (!near2) throw new InputMatchError("No palette match. Use a six-digit hex colour.");
+  if (near2.review) throw new InputMatchError("No close palette match. Confirm the nearest swatch " + near2.hex + " or choose an exact hex colour.");
+  return { name: near2.name ?? "", value: near2.hex };
+}
+function matchInputs(toolId, fields2, raw, palette) {
+  const inputs = { ...raw };
+  const matches3 = [];
+  for (const [id5, value2] of Object.entries(raw)) {
+    const field3 = matchField(toolId, id5, fields2);
+    if (!field3 || !matchableScalar(field3)) continue;
+    if (id5 !== field3.id) {
+      if (Object.hasOwn(inputs, field3.id)) throw new InputMatchError("Two keys target the same input. Send one value per input id.");
+      delete inputs[id5];
+    }
+    let applied = value2;
+    let swatch;
+    if (typeof value2 === "string" && value2.length <= 128 && value2.trim()) {
+      const text15 = value2.trim();
+      if (field3.type === "boolean" && /^(true|false)$/i.test(text15)) applied = text15.toLowerCase() === "true";
+      if (field3.type === "number" && /^-?\d+(\.\d+)?$/.test(text15) && String(Number(text15)) === text15 && Math.abs(Number(text15)) <= Number.MAX_SAFE_INTEGER) applied = Number(text15);
+      if (field3.type === "select" && field3.options && !field3.options.some((o) => o.value === value2)) {
+        const choices2 = field3.options.filter((o) => [o.value, o.label, ...o.aliases ?? []].some((s) => typeof s === "string" && inputMatchKey(s) === inputMatchKey(text15)));
+        if (choices2.length > 1) throw new InputMatchError("Ambiguous option. Use the exact option value.");
+        if (choices2.length) applied = choices2[0].value;
+      }
+      if (field3.type === "color" && /^#?[0-9a-f]{6}$/i.test(text15)) applied = text15.startsWith("#") ? text15 : "#" + text15;
+      else if (field3.type === "color" && /^#[0-9a-f]{3}$/i.test(text15)) applied = "#" + text15.slice(1).replace(/./g, "$&$&");
+      else if (field3.type === "color" && /^[\p{L}][\p{L}\p{N} _-]*$/u.test(text15)) {
+        palette ??= profileSwatches();
+        swatch = namedColour(text15, palette);
+        if (swatch) applied = swatch.value;
+      }
+    }
+    if (field3.id !== id5 || applied !== value2) {
+      const message2 = swatch ? "Used " + swatch.name.slice(0, 80) + " (" + swatch.value + ") for " + field3.id + "." : "Matched " + field3.id + (applied === value2 ? "" : " to " + String(applied).slice(0, 80)) + ".";
+      matches3.push({ path: "/" + field3.id, message: message2 });
+      inputs[field3.id] = applied;
+    }
+  }
+  return { inputs, matches: matches3 };
+}
+function namedItem(items2, raw) {
+  if (typeof raw !== "string" || raw.length > 128 || !/^[\p{L}\p{N}][\p{L}\p{N} _,·()&-]*$/u.test(raw)) return;
+  const exact = items2.find((item2) => item2.id === raw);
+  if (exact) return exact;
+  const slug4 = toolSlug(raw);
+  const names = items2.filter((item2) => item2.id === slug4 || item2.name.toLowerCase() === raw.toLowerCase());
+  if (names.length > 1) throw new InputMatchError("Several catalog items match. Use an exact id.");
+  return names[0];
+}
+function matchCatalog(args, catalog, qrDefault) {
+  const tool = namedItem(catalog, qrDefault && args.toolId === void 0 ? "qr-code" : args.toolId);
+  if (!tool) return args;
+  const result = { ...args };
+  if (args.toolId !== void 0) result.toolId = tool.id;
+  const template = namedItem(tool.templates ?? [], args.templateId);
+  if (template) {
+    result.templateId = template.id;
+    if (typeof args.presetId === "string" && !/^[a-z0-9-]+$/.test(args.presetId)) {
+      const preset = namedItem(template.presets ?? [], args.presetId);
+      if (preset) result.presetId = preset.id;
+    }
+  }
+  return result;
+}
+
 // services/mcp/src/chat.ts
 init_src2();
 init_design_brief2();
@@ -228147,7 +228246,7 @@ var chatProperties = {
   templateId: { type: "string", description: "Built-in template for a new public draft." },
   presetId: { type: "string", description: "Preset of the starting template." },
   draftId: { type: "string", description: "Omit on creation. Copy the exact ID from the last result." },
-  patch: { type: "object", maxProperties: 4, description: "Only changed inputs. QR uses url for the destination and color for the ink (#rrggbb)." },
+  patch: { type: "object", maxProperties: 4, description: "Only changed inputs. QR uses url for the destination and color for the ink (#rrggbb or a palette colour name)." },
   revision: { type: "integer", minimum: 0, description: "Last revision displayed. Pass with edits and Undo to reject stale requests." },
   format: { type: "string", enum: ["png"], description: "Preview images are PNG. Use lolly_render for SVG files." },
   undo: { type: "boolean", description: "Step back to the previous draft revision." },
@@ -228217,19 +228316,30 @@ function visibleNotices(input, allowed, qr) {
 }
 async function editChat(args, render2, base, work) {
   try {
+    if (!work && Object.hasOwn(args, "inputs") && !Object.hasOwn(args, "patch")) {
+      const { inputs, ...rest2 } = args;
+      args = { ...rest2, patch: inputs };
+    }
+    if (args.format === "PNG") args = { ...args, format: "png" };
     if (args.format === "svg") return chatFailure("Previews are PNG. Use lolly_render for an SVG file.");
     const patch = args.patch === void 0 ? {} : args.patch;
     if (Object.keys(args).some((key2) => !Object.hasOwn(chatProperties, key2))) {
       return chatFailure("Unsupported draft option. Use toolId only when starting a public draft. Send changes in patch. PNG is included by default. For edits include draftId and revision.");
     }
-    if (!work && args.draftId && (args.toolId || args.templateId || args.presetId)) {
-      return chatFailure("Keep the draftId and revision. Remove toolId, templateId and presetId when editing an existing draft.");
-    }
     if (!object(patch) || Object.keys(patch).length > 4 || ["toolId", "templateId", "presetId", "draftId"].some((key2) => key2 in args && (typeof args[key2] !== "string" || !args[key2])) || "textOnly" in args && typeof args.textOnly !== "boolean" || "undo" in args && typeof args.undo !== "boolean" || "revision" in args && (!Number.isSafeInteger(args.revision) || Number(args.revision) < 0 || !args.draftId && !work) || "format" in args && args.format !== "png" || args.undo === true && Object.keys(patch).length > 0 || work && (args.toolId || args.templateId || args.presetId)) return chatFailure("Invalid draft request.");
+    if (!work && args.presetId && !args.templateId) {
+      return chatFailure("A presetId requires a templateId. To start a new tool use toolId and patch. Omit presetId.");
+    }
     const draft = work ?? standalone(args);
-    if (!draft || expired(draft) || args.draftId && draft.draftId !== args.draftId) return chatFailure("Invitation or draft unavailable or expired.");
+    if (!draft || expired(draft) || args.draftId && draft.draftId !== args.draftId) {
+      if (!work && args.draftId) return chatFailure("Draft unavailable or expired. For a new public draft omit draftId and revision. For an existing edit use the exact handle on the original server.");
+      return chatFailure("Invitation or draft unavailable or expired.");
+    }
     const { toolId, templateId, presetId, revision, draftId } = draft;
     if (args.revision !== void 0 && args.revision !== revision) return changedDraft();
+    if (!work && args.draftId && (args.toolId && args.toolId !== toolId || args.templateId || args.presetId)) {
+      return chatFailure("Use the existing draftId and revision. Remove toolId, templateId and presetId.");
+    }
     const { manifest } = await loadToolCached(toolId);
     const seed = templateId ? await loadTemplateSeed(toolId, templateId, presetId) : void 0;
     const inline = templateId ? manifest.templates?.find((t) => t.id === templateId) : void 0;
@@ -228238,7 +228348,6 @@ async function editChat(args, render2, base, work) {
     const priorValues = { ...seed?.inputs, ...draft.values };
     const restored = args.undo === true ? draft.history?.at(-1) : void 0;
     if (args.undo === true && !restored) return chatFailure("Nothing to undo.");
-    const changed = restored ? restored.fields : Object.keys(patch);
     const values = { ...priorValues };
     if (!work && toolId === "qr-code" && (values.payload ?? "url") !== "url") return chatFailure("Choose a URL template.");
     const initial = values;
@@ -228246,6 +228355,14 @@ async function editChat(args, render2, base, work) {
     const fields2 = () => resolveChatInputs(model2, ...layers).filter((f) => f.visible && !f.locked && !f.sharePrivacy && !f.bindToProfile && ["url", "color", "text", "longtext", "select", "boolean", "number"].includes(f.type) && !(f.swatchesOnly && f.palette === "colourway-leads") && (!work || work.allowedInputs.includes(f.id)));
     const scope = fields2();
     if (!scope.length) return chatFailure("No editable chat inputs.");
+    const tokens3 = work ? null : readProfileTokenDocument();
+    const palette = work?.resolveColor ? { resolve: work.resolveColor.bind(work) } : tokens3 && createTokenSet(tokens3.doc);
+    const swatches = work ? (work.palette ?? []).filter((p) => /^#[0-9a-f]{6}$/i.test(p.value)) : tokens3 && palette && "colors" in palette ? palette.colors().filter((c) => /^#[0-9a-f]{6}$/i.test(c.value)).map((c) => ({ name: c.name, value: c.value.toLowerCase() })) : [];
+    if (Object.keys(patch).some((key2) => model2.some((item2) => item2.id === key2) && !scope.some((item2) => item2.id === key2))) {
+      return chatFailure("Field unavailable or invalid.");
+    }
+    const matched = matchInputs(toolId, scope, patch, swatches);
+    const changed = restored ? restored.fields : Object.keys(matched.inputs);
     if (restored) {
       if (!changed?.length || changed.some((id5) => !scope.some((f) => f.id === id5))) return chatFailure("Undo unavailable for these fields.");
       for (const id5 of changed) {
@@ -228254,24 +228371,16 @@ async function editChat(args, render2, base, work) {
       }
       model2 = buildInputModel(manifest, { initial });
     }
-    for (const [id5, value2] of Object.entries(patch)) {
+    for (const [id5, value2] of Object.entries(matched.inputs)) {
       const field3 = scope.find((f) => f.id === id5);
-      if (!field3 || !allowedValue(field3, value2)) {
-        if (!work && toolId === "qr-code" && scope.some((f) => f.id === "color") && id5 === "ink") {
-          return chatFailure("Use patch.color for QR ink. Supply a six-digit hex colour starting with #.");
-        }
-        return chatFailure("Field unavailable or invalid.");
-      }
+      if (!field3 || !allowedValue(field3, value2)) return chatFailure("Field unavailable or invalid.");
       model2 = updateInput(model2, id5, value2);
       if (model2.find((f) => f.id === id5)?.value !== value2) return chatFailure("Invalid input.");
       values[id5] = value2;
     }
     const current = fields2();
     if (changed.some((id5) => !current.some((f) => f.id === id5))) return chatFailure("Field unavailable.");
-    if (toolId === "qr-code" && current.some((f) => f.id === "url" && !f.value)) return chatFailure("Provide a QR destination.");
-    const tokens3 = work ? null : readProfileTokenDocument();
-    const palette = work?.resolveColor ? { resolve: work.resolveColor.bind(work) } : tokens3 && createTokenSet(tokens3.doc);
-    const swatches = work ? (work.palette ?? []).filter((p) => /^#[0-9a-f]{6}$/i.test(p.value)) : tokens3 && palette && "colors" in palette ? palette.colors().filter((c) => /^#[0-9a-f]{6}$/i.test(c.value)).map((c) => ({ name: c.name, value: c.value.toLowerCase() })) : [];
+    if (toolId === "qr-code" && current.some((f) => f.id === "url" && !f.value)) return chatFailure("Provide a QR destination in patch.url.");
     const publicSwatches = swatches.slice(0, 8);
     const coloursAllowed = () => current.every((field3) => {
       if (!work?.brandOnly && !field3.swatchesOnly) return true;
@@ -228330,6 +228439,9 @@ async function editChat(args, render2, base, work) {
     if (expired(draft)) return chatFailure("Invitation or draft unavailable or expired.");
     if (draft.revision !== revision || !coloursAllowed() || current.some((f) => !permitted.has(f.id))) return changedDraft();
     const notices = visibleNotices(inputNotices, permitted, toolId === "qr-code");
+    if (matched.matches.length && notices.length < 5) {
+      notices.push({ severity: "info", message: matched.matches.map((m2) => m2.message).join(" ").slice(0, 512) });
+    }
     const writes = changed.filter((id5) => values[id5] !== priorValues[id5]);
     if (restored) draft.history = (draft.history ?? []).slice(0, -1);
     else if (writes.length && (revision > 0 || work)) {
@@ -228363,7 +228475,8 @@ async function editChat(args, render2, base, work) {
         explicitPreview: toolId !== "qr-code"
       }
     };
-  } catch {
+  } catch (e) {
+    if (e instanceof InputMatchError) return chatFailure(e.message);
     return chatFailure("Unable to edit this draft. Check the inputs and invitation.");
   }
 }
@@ -236769,7 +236882,7 @@ function getMcpLayoutEvaluator() {
 }
 async function resolveInputs(toolId, manifest, args) {
   if (args.fields !== void 0 && toolId !== "design") throw new Error("fields requires Design.");
-  const explicit = inputObject(args.inputs);
+  const { inputs: explicit, matches: matches3 } = matchInputs(toolId, manifest.inputs, inputObject(args.inputs));
   const templateId = args.templateId;
   const presetId = args.presetId;
   let motion;
@@ -236838,7 +236951,7 @@ async function resolveInputs(toolId, manifest, args) {
   if (templateId === void 0) {
     if (presetId !== void 0) throw new Error("presetId requires templateId.");
     const inputs2 = await finish3(explicit);
-    return { inputs: inputs2, motion, ...authoring() };
+    return { inputs: inputs2, matches: matches3, motion, ...authoring() };
   }
   if (typeof templateId !== "string" || !templateId) throw new Error("templateId must be a non-empty string.");
   if (presetId !== void 0 && (typeof presetId !== "string" || !presetId)) throw new Error("presetId must be a non-empty string.");
@@ -236846,6 +236959,7 @@ async function resolveInputs(toolId, manifest, args) {
   const inputs = await finish3({ ...seed.inputs, ...explicit });
   return {
     inputs,
+    matches: matches3,
     motion,
     template: { id: seed.template.id, name: seed.template.name, ...seed.preset ? { preset: seed.preset.id } : {} },
     ...authoring()
@@ -237097,7 +237211,7 @@ var renderForLook = async (args) => {
   const opts = { format, maxRasterPixels: maxRasterPixelsFor(process.env, isHostedServer()) };
   const links = buildLinks(tool.manifest, resolved2.inputs, opts);
   const result = await render(toolId, links.query, opts);
-  return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: result.warnings, inputNotices: result.inputNotices, ...result.textReport ? { textReport: result.textReport } : {} };
+  return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: [...result.warnings, ...resolved2.matches.map((m2) => m2.message)], inputNotices: result.inputNotices, ...result.textReport ? { textReport: result.textReport } : {} };
 };
 var renderForBom = async (step) => {
   if (!TOOL_ID_RE.test(step.toolId)) throw new Error(`Invalid toolId: ${step.toolId}.`);
@@ -237129,8 +237243,21 @@ var resolveDesignForCheck = async (args) => {
   return { values: { ...resolved2.inputs, boxes: model2.find((item2) => item2.id === "boxes")?.value ?? [] }, manifest: tool.manifest };
 };
 async function callTool(name, args, holdResult, workChat) {
-  if (name === chatTool.name) return editChat(args, renderForLook, WEB_BASE, workChat);
   try {
+    if (!workChat && (typeof args.toolId === "string" || typeof args.templateId === "string") && [
+      "lolly_describe_tool",
+      "lolly_chat_edit",
+      "lolly_compile",
+      "lolly_inspect",
+      "lolly_measure",
+      "lolly_validate",
+      "lolly_render",
+      "lolly_build_url",
+      "lolly_look",
+      "lolly_sample_color",
+      "lolly_trace_edges"
+    ].includes(name)) args = matchCatalog(args, (await loadIndex()).tools, name === chatTool.name);
+    if (name === chatTool.name) return editChat(args, renderForLook, WEB_BASE, workChat);
     if (args.fields !== void 0 && args.document !== void 0) {
       const document2 = inputObject(args.document);
       if (document2.toolId !== void 0 && document2.toolId !== "design") throw new Error("fields requires Design.");
@@ -237173,6 +237300,7 @@ async function callTool(name, args, holdResult, workChat) {
           const resolved2 = await resolveInputs(toolId, tool.manifest, args);
           const validation = await validateToolInputs(tool.manifest, resolved2.inputs);
           if (!validation.ok) return invalidInputs(validation);
+          validation.info.push(...resolved2.matches);
           const compiled5 = await withHost({}, async (_dom, host) => compileDocument(tool, resolved2.inputs, { host }));
           if (name === "lolly_compile") return jsonResult({ ...compiled5, validation, ...resolved2.motion ? { motion: { times: resolved2.motion.times, changes: resolved2.motion.changes, detached: resolved2.motion.detached } } : {}, ...resolved2.template ? { template: resolved2.template } : {}, ...resolved2.authoring ? { authoring: resolved2.authoring } : {} });
           document2 = compiled5.document;
@@ -237186,6 +237314,7 @@ async function callTool(name, args, holdResult, workChat) {
         if (!tool) return errorResult2(`Tool not found: ${toolId}.`);
         const resolved2 = await resolveInputs(toolId, tool.manifest, args);
         const validation = await validateToolInputs(tool.manifest, resolved2.inputs);
+        validation.info.push(...resolved2.matches);
         return jsonResult({ ...validation, ...resolved2.template ? { template: resolved2.template } : {}, ...resolved2.authoring ? { authoring: resolved2.authoring } : {} });
       }
       case "lolly_diff":
@@ -237269,6 +237398,7 @@ ${lines.join("\n")}`;
           ...exportSettings(args),
           ...emoji
         });
+        const corrections = resolved2.matches.map((m2) => "\n" + m2.message).join("");
         const check2 = validation.design && validation.warnings.length ? `
 
 Design check: ${validation.warnings.length} warning(s). Call lolly_validate for details.` : "";
@@ -237277,7 +237407,7 @@ Design check: ${validation.warnings.length} warning(s). Call lolly_validate for 
 ${links.editUrl}
 
 Raw render URL:
-${links.renderUrl ?? "(unavailable)"}${check2}` }],
+${links.renderUrl ?? "(unavailable)"}${check2}${corrections}` }],
           structuredContent: {
             editUrl: links.editUrl,
             renderUrl: links.renderUrl,
@@ -237345,6 +237475,7 @@ Rights: ${result.rights.status}` + result.rights.issues.map((issue2) => `
           ...result.production ? [`Production checks: ${JSON.stringify({ report: result.production, attempts: result.productionAttempts })}`] : [],
           `Rendered ${toolId} \u2192 ${result.format} (${result.bytes.length} bytes, tier ${result.tier}).`,
           args.link === false ? "" : `Edit: ${links.editUrl}`,
+          ...resolved2.matches.map((m2) => m2.message),
           `Provenance: ${provenance}${rights}`,
           // The design-system record (plans/319), shown at the moment of export as the
           // approval asks, in the words the delivered file carries.
@@ -237530,6 +237661,9 @@ Rights: ${result.rights.status}` + result.rights.issues.map((issue2) => `
         return errorResult2(`Unknown tool: ${name}`);
     }
   } catch (e) {
+    if (name === "lolly_validate" && e instanceof InputMatchError) {
+      return jsonResult({ ok: false, errors: [{ path: "/", message: e.message }], warnings: [], info: [] });
+    }
     if (e instanceof Error && "report" in e && "code" in e && e.code === "PRODUCTION_VERIFICATION_FAILED") {
       const failure5 = e;
       return errorResult2(JSON.stringify({ code: e.code, message: failure5.message, report: failure5.report, attempts: failure5.attempts }));
