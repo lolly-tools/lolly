@@ -27,9 +27,9 @@ export function travel(k: VoiceKit, out: AudioNode, t: number, midi: number, vel
     lp.type = 'lowpass';
     lp.Q.value = 4;
     if (from === undefined) {
-      lp.frequency.setValueAtTime(1700 * (0.7 + vel * 0.5), t);
-      lp.frequency.exponentialRampToValueAtTime(650, t + 0.16);
-    } else lp.frequency.setValueAtTime(800, t);
+      lp.frequency.setValueAtTime(2200 * (0.7 + vel * 0.5), t);
+      lp.frequency.exponentialRampToValueAtTime(720, t + 0.16);
+    } else lp.frequency.setValueAtTime(920, t);
     const amp = ctx.createGain();
     amp.gain.setValueAtTime(EPS, t);
     amp.gain.exponentialRampToValueAtTime(TRAVEL_LEVEL * vel, t + (from === undefined ? 0.006 : 0.02));
@@ -67,8 +67,8 @@ export function stab(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
   const car = osc(k, 'sine', f, t, end);
   const mod = osc(k, 'sine', f, t, end);
   const depth = ctx.createGain();
-  depth.gain.setValueAtTime(f * 3.2 * (0.6 + vel * 0.5), t);
-  depth.gain.exponentialRampToValueAtTime(f * 0.05, t + 0.08);
+  depth.gain.setValueAtTime(f * 1.8 * (0.6 + vel * 0.5), t);
+  depth.gain.exponentialRampToValueAtTime(f * 0.05, t + 0.075);
   mod.connect(depth).connect(car.frequency);
   car.connect(amp);
   const sq = osc(k, 'square', f, t, end);
@@ -86,4 +86,4 @@ export function stab(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
   noiseAt(k, t, 0.006).connect(click).connect(amp);
 }
 /** The percussive bass's level against the main bass. */
-const STAB_LEVEL = 0.95;
+const STAB_LEVEL = 0.78;

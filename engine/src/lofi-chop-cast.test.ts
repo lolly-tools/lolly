@@ -22,7 +22,7 @@ test('every chop lead is a lead a link can name, and none is retired', () => {
     assert.ok(isChopLead(id));
   }
   assert.ok(!isChopLead('flute') && !isChopLead('angel'));
-  assert.deepEqual([...CHOP_VOICES], ['female', 'male', 'baritone', 'child']);
+  assert.deepEqual([...CHOP_VOICES], ['female', 'male', 'baritone', 'child', 'deepMachine']);
 });
 
 test('each voice alone sings at its own octave: a woman and a child on the line, a man an octave under, a baritone one or two', () => {
@@ -31,9 +31,11 @@ test('each voice alone sings at its own octave: a woman and a child on the line,
   assert.deepEqual(chopCast('chopMale', bar()).map(s => [s.voice, s.shift]), [['male', -12]]);
   assert.deepEqual(chopCast('chopBaritone', bar({ barMean: 72 })).map(s => [s.voice, s.shift]), [['baritone', -12]]);
   assert.deepEqual(chopCast('chopBaritone', bar({ barMean: 79 })).map(s => [s.voice, s.shift]), [['baritone', -24]], 'a bar that sits high goes down two octaves');
+  assert.deepEqual(chopCast('chopMachine', bar({ barMean: 72 })).map(s => [s.voice, s.shift]), [['deepMachine', -24]]);
+  assert.deepEqual(chopCast('chopMachine', bar({ barMean: 80 })).map(s => [s.voice, s.shift]), [['deepMachine', -36]]);
   assert.equal(baritoneShift(76), -12);
   assert.equal(baritoneShift(77), -24);
-  for (const lead of ['chopFemale', 'chopMale', 'chopBaritone', 'chopChild'] as const) {
+  for (const lead of ['chopFemale', 'chopMale', 'chopBaritone', 'chopChild', 'chopMachine'] as const) {
     for (const s of chopCast(lead, bar())) assert.equal(s.speed, 1, `${lead}: a voice chosen by name is not sped up`);
   }
 });

@@ -158,8 +158,17 @@ const CHILD_VOICE: ChopVoiceSpec = {
   vibRate: [3.4, 4.2], vibDepth: [18, 34], vibDelay: 0.25, vibShare: 0.4, glide: 0.8, range: [60, 79], level: 0.85,
 };
 
-/** The four voices by name. */
-export const CHOP_VOICE: Readonly<Record<ChopVoice, ChopVoiceSpec>> = { female: FEMALE, male: MALE, baritone: BARITONE, child: CHILD_VOICE };
+/** A deep, flat, pitch-locked machine voice: low dark vocal tract, crisp consonants, near-zero vibrato/jitter, and tight stutter repeats. */
+const DEEP_MACHINE: ChopVoiceSpec = {
+  id: 'deepMachine', vowels: MAN, onset: 0.74, tract: [0.8, 0.86], breathy: [0.02, 0.06], bw: 1.05, trackBw: 0.2, poles: [2950], bypass: 0.72, ring: 0.45, ringHz: 2300, highRing: 0.25,
+  low: { open: 0.42, openVel: -0.06, corner: 1650, cornerVel: 3800, breath: 0.14, breathVel: -0.05, presence: 1.05, presenceVel: 0.5 },
+  high: { open: 0.46, openVel: -0.05, corner: 1450, cornerVel: 3200, breath: 0.18, breathVel: -0.05, presence: 0.9, presenceVel: 0.45 },
+  flip: 60, flipSpan: 3, highLevel: 0.85, highVib: 0.1, jitter: 0.001, shimmer: 0.01, drift: 0,
+  vibRate: [4.2, 4.6], vibDepth: [0, 2], vibDelay: 0.4, vibShare: 0, glide: 0.35, range: [38, 56], level: 1.16,
+};
+
+/** The five voices by name. */
+export const CHOP_VOICE: Readonly<Record<ChopVoice, ChopVoiceSpec>> = { female: FEMALE, male: MALE, baritone: BARITONE, child: CHILD_VOICE, deepMachine: DEEP_MACHINE };
 
 /** How far a note sits in the voice's upper register: 0 below its turn, 1 past it, eased between. */
 export function upperShare(spec: ChopVoiceSpec, midi: number): number {
@@ -178,4 +187,5 @@ export const CHOP_GESTURES: Readonly<Partial<Record<ChopVoice, ChopGestures>>> =
   male: { scoop: 1, slide: 1.1, flip: 0.7, gate: 1, stutter: 1, fall: 1.1, reverse: 1 },
   baritone: { scoop: 1.1, slide: 1.25, flip: 0.35, gate: 0.8, stutter: 0.8, fall: 1.2, reverse: 0.9 },
   child: { scoop: 0.6, slide: 0.6, flip: 0.5, gate: 1.1, stutter: 0.9, fall: 0.4, reverse: 0.6 },
+  deepMachine: { scoop: 0.25, slide: 0.35, flip: 0, gate: 1.6, stutter: 2.2, fall: 0.4, reverse: 0.5 },
 };

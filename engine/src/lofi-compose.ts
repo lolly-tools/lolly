@@ -176,8 +176,8 @@ export const LOFI_BASS_SHOTS = ['bwah', 'yoi', 'throat', 'wub'] as const;
 const GAME = (name: typeof LOFI_GAME_SOUNDS[number]): number => LOFI_GAME_SOUNDS.indexOf(name);
 const SHOUT = (name: typeof LOFI_SHOUTS[number]): number => LOFI_SHOUTS.indexOf(name);
 
-export const LOFI_KEYS = ['rhodes', 'felt', 'wurli', 'pluck', 'pad', 'supersaw', 'nylon', 'crunch', 'wah', 'chiparp', 'steel', 'banjo', 'honky', 'organ', 'brass', 'jazzbox', 'harp', 'choir', 'future', 'tar', 'santur', 'zheng', 'koto', 'shamisen', 'kora', 'balafon', 'heavy', 'buzzsaw', 'clean', 'fuzz', 'wall', 'electric', 'strings', 'grand', 'surf', 'combo', 'houseOrgan', 'horns', 'didgeridoo', 'yidaki'] as const;
-export const LOFI_LEADS = ['vibes', 'flute', 'soft', 'kalimba', 'chip', 'angel', 'pulse', 'guitar', 'overdrive', 'synthwave', 'metal', 'panflute', 'nylon', 'riff', 'twang', 'banjo', 'harmonica', 'sax', 'trumpet', 'clarinet', 'pedal', 'fiddle', 'bells', 'chop', 'bit', 'santur', 'ney', 'kamancheh', 'erhu', 'dizi', 'zheng', 'pipa', 'shakuhachi', 'koto', 'shamisen', 'kora', 'balafon', 'harp', 'steel', 'tar', 'viola', 'cello', 'doublebass', 'surf', 'chorus', 'none', 'flugelhorn', 'tenorhorn', 'yidaki', 'turntable', 'chopFemale', 'chopMale', 'chopBaritone', 'chopChild', 'chopOctave', 'chopChoir', 'chopGroup', 'glockenspiel', 'celesta', 'musicbox', 'pipes', 'bottles', 'pans'] as const;
+export const LOFI_KEYS = ['rhodes', 'felt', 'wurli', 'pluck', 'pad', 'supersaw', 'acidArp', 'nylon', 'crunch', 'wah', 'chiparp', 'steel', 'banjo', 'honky', 'organ', 'brass', 'jazzbox', 'harp', 'choir', 'future', 'tar', 'santur', 'zheng', 'koto', 'shamisen', 'kora', 'balafon', 'heavy', 'buzzsaw', 'clean', 'fuzz', 'wall', 'electric', 'strings', 'grand', 'surf', 'combo', 'houseOrgan', 'horns', 'didgeridoo', 'yidaki'] as const;
+export const LOFI_LEADS = ['vibes', 'flute', 'soft', 'kalimba', 'chip', 'angel', 'pulse', 'glideLead', 'guitar', 'overdrive', 'synthwave', 'metal', 'panflute', 'nylon', 'riff', 'twang', 'banjo', 'harmonica', 'sax', 'trumpet', 'clarinet', 'pedal', 'fiddle', 'bells', 'chop', 'bit', 'santur', 'ney', 'kamancheh', 'erhu', 'dizi', 'zheng', 'pipa', 'shakuhachi', 'koto', 'shamisen', 'kora', 'balafon', 'harp', 'steel', 'tar', 'viola', 'cello', 'doublebass', 'surf', 'chorus', 'none', 'flugelhorn', 'tenorhorn', 'yidaki', 'turntable', 'chopFemale', 'chopMale', 'chopBaritone', 'chopChild', 'chopMachine', 'chopOctave', 'chopChoir', 'chopGroup', 'glockenspiel', 'celesta', 'musicbox', 'pipes', 'bottles', 'pans'] as const;
 /**
  * Leads that no longer play, each with the lead that plays in its place. A retired id stays
  * in LOFI_LEADS, so an old link or saved tune still reads, but no style draws one: a tune,
@@ -196,7 +196,7 @@ export const isRetiredLead = (lead: string): lead is RetiredLead => Object.hasOw
 export function liveLead(lead: typeof LOFI_LEADS[number]): LiveLead {
   return isRetiredLead(lead) ? RETIRED_LEADS[lead] : lead as LiveLead;
 }
-export const LOFI_BASSES = ['round', 'upright', 'synth', 'wobble', 'growl', 'reese', 'slap', 'screech', 'pulse', 'electro', 'picked', 'croak', 'eight', 'acid', 'motown', 'didgeridoo', 'log', 'deep', 'warp', 'tuba', 'fog', 'jump', 'tubes'] as const;
+export const LOFI_BASSES = ['round', 'upright', 'synth', 'wobble', 'growl', 'reese', 'slap', 'screech', 'pulse', 'electro', 'acidSaw', 'picked', 'croak', 'eight', 'acid', 'motown', 'didgeridoo', 'log', 'deep', 'warp', 'tuba', 'fog', 'jump', 'tubes'] as const;
 /**
  * Bass ids an old link or saved tune may still carry, each with the bass that now plays them.
  * The bass `yidaki` was the didgeridoo's deep drone; that drone is now the Didgeridoo
@@ -823,7 +823,10 @@ const QUIET_VERSE = 0.55;
  * The figures are [sixteenth, length in sixteenths, the chord tone sung (0 root, 1 third,
  * 2 fifth, 3 the octave)], two bars each: the phrase's second and fourth bars.
  */
-const VOX_CHANCE: Partial<Record<LofiMood, number>> = { dnb: 0.6, dnbJump: 0.5, dnbDark: 0.25, dnbLiquid: 0.9, dnbDeep: 0.35, dnbRave: 0.9 };
+const VOX_CHANCE: Partial<Record<LofiMood, number>> = {
+  dnb: 0.6, dnbJump: 0.5, dnbDark: 0.25, dnbLiquid: 0.9, dnbDeep: 0.35, dnbRave: 0.9,
+  brostep: 0.85, electro: 0.65, breakbeat: 0.55, funkyHouse: 0.5, ukGarage: 0.6,
+};
 const VOX_FIGURES: ReadonlyArray<readonly [Figure3, Figure3]> = [
   [[[2, 1, 2], [3, 1, 2], [6, 2, 3], [10, 1, 1], [12, 3, 2]], [[2, 1, 2], [3, 1, 2], [6, 2, 3], [11, 1, 2], [12, 1, 3], [14, 2, 1]]],
   [[[0, 2, 3], [3, 1, 2], [6, 1, 2], [7, 1, 1], [12, 4, 0]], [[0, 2, 3], [3, 1, 2], [8, 1, 1], [10, 1, 2], [12, 4, 3]]],
@@ -1512,17 +1515,20 @@ function fitTrack(seed: number, opts: Omit<LofiOptions, 'repeat'>, target: numbe
       while (from > 0 && (tune[from - 1]!.section === 'outro' || tune[from - 1]!.section === 'rest')) from--;
       const outro = tune.slice(from);
       const want = left - outro.length;
-      let cut = Math.min(from, 4);
+      const minCut = out.length > 0 ? FIT_PART : 4;
+      let cut = 0;
       let best = Infinity;
-      for (let i = 4; i <= from; i += 4) {
+      for (let i = minCut; i <= from; i += 4) {
         if (tune[i - 1]!.section === 'build') continue;   // a build must break into its drop
+        if (out.length > 0 && i + outro.length > left + FIT_SLACK) continue;
         const ends = i === from || tune[i]!.section !== tune[i - 1]!.section;
         const miss = Math.abs(i - want) + (ends ? 0 : 2);
         if (miss < best) { best = miss; cut = i; }
       }
-      // A later tune joins only with a real part of itself: an intro run straight into an
-      // outro is a scrap, and the track ends better on the previous song.
+      // A later tune joins only with a real part of itself within slack: an intro run
+      // straight into an outro is a scrap, and the track ends better on the previous song.
       if (out.length > 0 && cut < FIT_PART) break;
+      if (cut === 0) cut = Math.min(from, 4);
       out.push(...tune.slice(0, cut), ...outro);
       break;
     }
@@ -1634,18 +1640,18 @@ const DANCE: Record<DanceMood, DanceLean> = {
   // Drum and bass's flavours (DNB_FLAVOURS). Jump-up: bouncing mid-range stabs over the sub, bright and cheeky.
   dnbJump: {
     bpm: [174, 178], minor: 0.85, groove: 'twoStep', chordBars: 2,
-    keys: [['pluck', 3], ['pad', 2], ['organ', 1]], lead: [['pulse', 3], ['synthwave', 3], ['chop', 2], ['chip', 2], ['riff', 1], ['none', 2]],
+    keys: [['pluck', 3], ['acidArp', 2], ['pad', 2], ['organ', 1]], lead: [['pulse', 3], ['synthwave', 3], ['glideLead', 2], ['chop', 2], ['chip', 2], ['riff', 1], ['none', 2]],
     bass: [['jump', 1]], snare: [['snare', 5], ['clap', 1]], kick: [58, 66], kickLen: [0.14, 0.22], duck: [1.2, 1.5], crunch: 0.25,
     swing: 0.5, intro: 16, build: [8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.75,
-    softKeys: [['pad', 2], ['pluck', 2]], verseBass: [['reese', 1]], switchBass: [['jump', 2], ['reese', 1]],
+    softKeys: [['pad', 2], ['pluck', 2], ['felt', 1]], verseBass: [['reese', 1]], switchBass: [['jump', 2], ['reese', 1]],
   },
   // Dark: a hard-driven reese that tears, minor, few notes above the bass, long tense builds.
   dnbDark: {
     bpm: [172, 176], minor: 1, groove: 'twoStep', chordBars: 2,
-    keys: [['pad', 4], ['choir', 1], ['strings', 1]], lead: [['none', 4], ['angel', 2], ['bells', 1], ['metal', 1], ['cello', 1]],
+    keys: [['pad', 4], ['acidArp', 2], ['choir', 1], ['strings', 1]], lead: [['none', 4], ['angel', 2], ['glideLead', 1], ['bells', 1], ['metal', 1], ['cello', 1]],
     bass: [['reese', 1]], snare: [['snare', 5]], kick: [52, 58], kickLen: [0.22, 0.3], duck: [1.2, 1.5], crunch: 0.3,
     swing: 0.5, intro: 16, build: [8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.4,
-    softKeys: [['pad', 3], ['choir', 1]], verseBass: [['reese', 1]], switchBass: [['reese', 2], ['growl', 1]],
+    softKeys: [['pad', 3], ['felt', 2], ['choir', 1]], verseBass: [['reese', 1]], switchBass: [['reese', 2], ['growl', 1], ['acidSaw', 1]],
   },
   // Liquid: the soaring one. Rhodes, strings and pads on jazz chords, a voice or a flute singing over the drop, a soft reese.
   dnbLiquid: {
@@ -2065,33 +2071,33 @@ const DANCE: Record<DanceMood, DanceLean> = {
   },
   dubstep: {
     bpm: [138, 142], minor: 0.88, groove: 'halfStep', chordBars: 2,
-    keys: [['pad', 3], ['supersaw', 3]], lead: [['synthwave', 3], ['overdrive', 2], ['pulse', 2], ['metal', 2], ['chip', 2], ['angel', 2], ['chop', 2]],
+    keys: [['pad', 3], ['supersaw', 3], ['acidArp', 2]], lead: [['synthwave', 3], ['glideLead', 2], ['overdrive', 2], ['pulse', 2], ['metal', 2], ['chip', 2], ['angel', 2], ['chop', 2]],
     bass: [['wobble', 2], ['growl', 1]], snare: [['snare', 4], ['clap', 1]], kick: [52, 60], kickLen: [0.16, 0.26], duck: [1.3, 1.7], crunch: 0.25,
     swing: 0.5, intro: 8, build: [4, 8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.72,
-    softKeys: [['pad', 2], ['pluck', 1], ['felt', 1]], verseBass: [['wobble', 1]], switchBass: [['wobble', 1], ['growl', 2]],
+    softKeys: [['pad', 2], ['felt', 2], ['pluck', 1]], verseBass: [['wobble', 1]], switchBass: [['wobble', 1], ['growl', 2]],
   },
   brostep: {
     bpm: [145, 150], minor: 0.94, groove: 'halfStep', chordBars: 2,
-    keys: [['pad', 3], ['supersaw', 3]], lead: [['overdrive', 3], ['metal', 3], ['synthwave', 2], ['pulse', 2], ['chip', 2], ['angel', 1]],
+    keys: [['pad', 3], ['supersaw', 3], ['acidArp', 2]], lead: [['overdrive', 3], ['metal', 3], ['glideLead', 2], ['synthwave', 2], ['pulse', 2], ['chip', 2], ['chop', 2], ['angel', 1]],
     bass: [['growl', 2], ['screech', 1]], snare: [['snare', 5], ['clap', 1]], kick: [54, 62], kickLen: [0.15, 0.24], duck: [1.4, 1.8], crunch: 0.55,
     swing: 0.5, intro: 8, build: [4, 8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.78,
-    softKeys: [['pad', 2], ['pluck', 1]], verseBass: [['growl', 1]], switchBass: [['growl', 1], ['screech', 1]],
+    softKeys: [['pad', 2], ['felt', 2], ['pluck', 1]], verseBass: [['growl', 1]], switchBass: [['growl', 1], ['screech', 1]],
   },
   dnb: {
     bpm: [172, 176], minor: 0.78, groove: 'twoStep', chordBars: 2,
-    keys: [['pad', 3], ['rhodes', 2], ['pluck', 2]], lead: [['chop', 7], ['synthwave', 3], ['vibes', 2], ['angel', 2], ['pulse', 2], ['flute', 2], ['riff', 1]],
+    keys: [['pad', 3], ['acidArp', 2], ['rhodes', 2], ['pluck', 2]], lead: [['chop', 7], ['glideLead', 2], ['synthwave', 3], ['vibes', 2], ['angel', 2], ['pulse', 2], ['flute', 2], ['riff', 1]],
     bass: [['reese', 1]], snare: [['snare', 4], ['clap', 1]], kick: [56, 64], kickLen: [0.15, 0.24], duck: [1.1, 1.5], crunch: 0.15,
     swing: 0.5, intro: 16, build: [8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.65,
-    softKeys: [['rhodes', 2], ['pad', 2], ['pluck', 1]], verseBass: [['reese', 1]], switchBass: [['reese', 1]],
+    softKeys: [['rhodes', 2], ['felt', 2], ['pad', 2], ['pluck', 1]], verseBass: [['reese', 1]], switchBass: [['reese', 1]],
   },
-  // Electro: French-house filth. Four on the floor under a hard pump, a distorted bass
-  // riff jumping octaves, big saw chords, grit on the whole mix.
+  // Electro: French-house filth and driving minor-key synth riffs. Four on the floor under
+  // a hard pump, a distorted bass or resonant acid saw, wide saw chords or driving arp.
   electro: {
     bpm: [118, 126], minor: 0.6, groove: 'disco', chordBars: 1,
-    keys: [['supersaw', 3], ['pad', 1]], lead: [['bells', 2], ['pulse', 2], ['chip', 1], ['overdrive', 3], ['synthwave', 2], ['metal', 2], ['panflute', 1]],
-    bass: [['electro', 1]], snare: [['clap', 3], ['snare', 2]], kick: [50, 58], kickLen: [0.3, 0.42], duck: [1.8, 2.2], crunch: 0.7,
+    keys: [['supersaw', 3], ['acidArp', 2], ['pad', 1]], lead: [['bells', 2], ['pulse', 2], ['glideLead', 2], ['chip', 1], ['chop', 2], ['overdrive', 3], ['synthwave', 2], ['metal', 2], ['panflute', 1]],
+    bass: [['electro', 2], ['acidSaw', 2]], snare: [['clap', 3], ['snare', 2]], kick: [50, 58], kickLen: [0.3, 0.42], duck: [1.8, 2.2], crunch: 0.7,
     swing: 0.5, intro: 8, build: [4], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: true, busy: 0.7,
-    softKeys: [['pad', 2], ['pluck', 1]], verseBass: [['electro', 2], ['pulse', 1]], switchBass: [['electro', 3], ['screech', 1]],
+    softKeys: [['pad', 2], ['felt', 2], ['pluck', 1]], verseBass: [['electro', 2], ['acidSaw', 2], ['pulse', 1]], switchBass: [['electro', 3], ['acidSaw', 2], ['screech', 1]],
   },
   // Salsa: the clave under everything, a bright piano's montuno anticipating each chord, the
   // bass's tumbao, congas, bongos, timbales, the bells and a güiro, the brass's mambos and a
@@ -2191,27 +2197,27 @@ const DANCE: Record<DanceMood, DanceLean> = {
   // Breakbeat: a chopped drummer's break, a rolling reese, short stabs, grit on the sampler.
   breakbeat: {
     bpm: [126, 138], minor: 0.75, groove: 'funk', chordBars: 2,
-    keys: [['supersaw', 3], ['brass', 2], ['organ', 1], ['pluck', 1]], lead: [['chop', 3], ['synthwave', 2], ['flute', 2], ['riff', 1], ['overdrive', 1], ['pulse', 1]],
-    bass: [['reese', 3], ['electro', 1]], snare: [['snare', 1]], kick: [52, 60], kickLen: [0.24, 0.34], duck: [0.9, 1.3], crunch: 0.45,
+    keys: [['supersaw', 3], ['acidArp', 2], ['brass', 2], ['organ', 1], ['pluck', 1]], lead: [['chop', 3], ['glideLead', 2], ['synthwave', 2], ['flute', 2], ['riff', 1], ['overdrive', 1], ['pulse', 1]],
+    bass: [['reese', 2], ['acidSaw', 2], ['electro', 1]], snare: [['snare', 1]], kick: [52, 60], kickLen: [0.24, 0.34], duck: [0.9, 1.3], crunch: 0.45,
     swing: 0.5, intro: 16, build: [8], drop: 16, breakdown: 8, harmony: 'pop', singingDrop: false, busy: 0.6,
-    softKeys: [['pad', 3], ['felt', 1]], verseBass: [['reese', 1]], switchBass: [['reese', 2], ['electro', 1]],
+    softKeys: [['pad', 3], ['felt', 2]], verseBass: [['reese', 2], ['acidSaw', 1]], switchBass: [['reese', 2], ['acidSaw', 1], ['electro', 1]],
   },
   // Funky house: a filtered disco loop, Latin percussion, a bouncing bass and vocal chops.
   funkyHouse: {
     bpm: [123, 128], minor: 0.4, groove: 'disco', chordBars: 2,
-    keys: [['brass', 2], ['houseOrgan', 2], ['grand', 2], ['pad', 1], ['rhodes', 1], ['wah', 1]], lead: [['chop', 4], ['flute', 1], ['vibes', 1], ['sax', 1], ['bells', 1]],
+    keys: [['brass', 2], ['houseOrgan', 2], ['grand', 2], ['pad', 1], ['rhodes', 1], ['wah', 1]], lead: [['chop', 4], ['glideLead', 1], ['flute', 1], ['vibes', 1], ['sax', 1], ['bells', 1]],
     bass: [['synth', 3], ['deep', 1]], snare: [['clap', 4], ['snare', 1]], kick: [50, 56], kickLen: [0.3, 0.4], duck: [1.1, 1.5], crunch: 0.15,
     swing: 0.54, intro: 16, build: [8, 4], drop: 16, breakdown: 8, harmony: 'house', singingDrop: false, busy: 0.6, dust: 0.1,
-    softKeys: [['pad', 2], ['rhodes', 1], ['felt', 1]], verseBass: [['synth', 1]], switchBass: [['synth', 2], ['deep', 1]],
+    softKeys: [['pad', 2], ['rhodes', 1], ['felt', 1]], verseBass: [['synth', 1]], switchBass: [['synth', 2], ['acidSaw', 1], ['deep', 1]],
   },
   // UK garage: two-step drums swung hard, house-organ stabs, chopped vocal hooks and a sub,
   // or a warping bass on some tunes.
   ukGarage: {
     bpm: [130, 136], minor: 0.65, groove: 'twoStep', chordBars: 1,
-    keys: [['houseOrgan', 5], ['rhodes', 2], ['pluck', 1]], lead: [['chop', 6], ['bells', 2], ['vibes', 1]],
+    keys: [['houseOrgan', 5], ['acidArp', 1], ['rhodes', 2], ['pluck', 1]], lead: [['chop', 6], ['glideLead', 1], ['bells', 2], ['vibes', 1]],
     bass: [['deep', 3], ['warp', 2]], snare: [['clap', 2], ['snare', 2]], kick: [50, 56], kickLen: [0.3, 0.42], duck: [1, 1.4], crunch: 0.2,
     swing: 0.6, intro: 16, build: [4, 8], drop: 16, breakdown: 8, harmony: 'house', singingDrop: true, busy: 0.7, dust: 0.1,
-    softKeys: [['pad', 2], ['rhodes', 1]], verseBass: [['deep', 1]], switchBass: [['warp', 2], ['deep', 1]],
+    softKeys: [['pad', 2], ['rhodes', 1], ['felt', 1]], verseBass: [['deep', 1]], switchBass: [['warp', 2], ['acidSaw', 1], ['deep', 1]],
   },
   // Private school piano: amapiano at its most mellow. A soft, deep log drum, Rhodes and piano
   // on jazz chords, a saxophone, shakers and soft percussion, long builds.
@@ -2658,13 +2664,17 @@ const PERCUSSION: Partial<Record<DanceMood, { kinds: readonly Percussion[]; in: 
 /** A bass figure: [sixteenth, length in sixteenths, movement (see LofiNote.mod), semitones above the root]. */
 type Figure = ReadonlyArray<readonly [number, number, number, number]>;
 
-/** Dubstep wobbles: dramatic breath pockets before the snare, triplet feels, and shifting rates. */
+/** In a bass figure, these stand for the chord's own third, and for a step into the next chord's root. */
+const THIRD = 99;
+const APPROACH = 98;
+
+/** Dubstep wobbles: long melodic breaths with key-locked intervals and tempo-synced LFO speeds. */
 const WOBBLES: readonly Figure[] = [
-  [[0, 6, 2, 0], [10, 4, 3, 0], [14, 2, 6, 12]],
-  [[0, 4, 1, 0], [4, 3, 2, 0], [10, 3, 4, 12], [13, 3, 6, 0]],
-  [[0, 7, 2, 0], [10, 2, 4, 1], [12, 2, 4, 0], [14, 2, 6, 12]],
-  [[0, 3, 4, 0], [3, 3, 4, 0], [6, 2, 2, 12], [10, 6, 1.5, 0]],
-  [[0, 2, 8, 0], [3, 3, 3, 12], [10, 4, 3, 10], [14, 2, 6, 12]],
+  [[0, 6, 0.5, 0], [10, 4, 1, 7], [14, 2, 1.5, APPROACH]],
+  [[0, 4, 0.5, 0], [4, 4, 1, THIRD], [10, 3, 1.5, 7], [13, 3, 2, 12]],
+  [[0, 7, 0.5, 0], [10, 2, 1, 5], [12, 2, 1.5, THIRD], [14, 2, 2, APPROACH]],
+  [[0, 4, 1, 0], [4, 4, 1.5, 7], [10, 6, 0.5, 12]],
+  [[0, 6, 1, 0], [10, 4, 1.5, 10], [14, 2, 2, 12]],
 ];
 /** Brostep growls: short, fast-moving hits around the kick and the snare, a call and its answer. */
 const GROWLS: readonly Figure[] = [
@@ -2673,38 +2683,40 @@ const GROWLS: readonly Figure[] = [
   [[0, 4, 3, 0], [6, 1, 8, 12], [7, 1, 8, 10], [10, 1, 8, 0], [11, 1, 8, 0], [12, 4, 2, 12]],
   [[0, 1, 8, 0], [1, 1, 8, 12], [2, 2, 4, 0], [6, 2, 6, 7], [10, 3, 3, 0], [14, 1, 8, 12], [15, 1, 8, 1]],
 ];
-/** Dubstep and brostep growls: punchy call-and-response hits with breathing space around the beat-three snare. */
+/** Dubstep and brostep growls: key-locked rhythmic call-and-response hits locked to half-time tempo. */
 const DUB_GROWLS: readonly Figure[] = [
-  [[0, 3, 6, 0], [4, 2, 8, 12], [10, 2, 6, 1], [12, 1, 8, 0], [13, 1, 8, 12], [14, 2, 6, 0]],
-  [[0, 2, 8, 0], [3, 2, 6, 0], [6, 1, 8, 12], [10, 1, 8, 1], [11, 1, 8, 0], [13, 3, 4, 7]],
-  [[0, 4, 3, 0], [6, 1, 8, 12], [10, 1, 8, 0], [11, 1, 8, 1], [12, 4, 2, 12]],
-  [[0, 1, 8, 0], [1, 1, 8, 12], [2, 2, 4, 0], [6, 1, 8, 7], [10, 3, 3, 0], [14, 1, 8, 12], [15, 1, 8, 1]],
-  [[0, 6, 2, 0], [10, 1, 8, 12], [11, 1, 8, 13], [12, 2, 6, 12], [14, 2, 4, 0]],
+  [[0, 3, 1.5, 0], [4, 2, 2, 12], [10, 2, 1.5, THIRD], [12, 1, 2, 7], [13, 1, 2, 12], [14, 2, 1, APPROACH]],
+  [[0, 2, 2, 0], [3, 2, 1.5, 7], [6, 1, 2, 12], [10, 1, 2, THIRD], [11, 1, 2, 0], [13, 3, 1, 7]],
+  [[0, 4, 1, 0], [6, 1, 2, 12], [10, 1, 2, 7], [11, 1, 2, 10], [12, 4, 1, 12]],
+  [[0, 2, 2, 0], [2, 2, 1, THIRD], [6, 1, 2, 7], [10, 3, 1, 0], [14, 2, 1.5, APPROACH]],
+  [[0, 6, 1, 0], [10, 1, 2, 12], [11, 1, 2, 10], [12, 2, 1.5, 7], [14, 2, 1, APPROACH]],
 ];
-/** Drum and bass: a reese held under the break, or a rolling two-step line. */
+/** Drum and bass: long soaring melodic reese lines with slow half-bar and full-bar breathing. */
 const REESES: readonly Figure[] = [
-  [[0, 8, 0, 0], [8, 6, 0, 0], [14, 2, 0, 7]],
-  [[0, 10, 0, 0], [10, 6, 0, 3]],
-  [[0, 6, 0, 0], [6, 4, 0, 7], [10, 6, 0, 0]],
+  [[0, 8, 0.25, 0], [8, 4, 0.375, THIRD], [12, 4, 0.5, 7]],
+  [[0, 6, 0.25, 0], [6, 6, 0.375, 7], [12, 4, 0.5, APPROACH]],
+  [[0, 8, 0.25, 0], [8, 6, 0.5, 12], [14, 2, 0.5, 10]],
+  [[0, 10, 0.25, 0], [10, 6, 0.375, THIRD]],
 ];
 const ROLLERS: readonly Figure[] = [
-  [[0, 3, 0, 0], [3, 1, 0, 0], [6, 4, 0, 7], [10, 2, 0, 0], [14, 2, 0, 12]],
-  [[0, 2, 0, 0], [3, 2, 0, 12], [6, 2, 0, 0], [10, 3, 0, 7], [13, 2, 0, 0]],
+  [[0, 4, 0.25, 0], [4, 4, 0.5, THIRD], [8, 4, 0.375, 7], [12, 4, 0.5, APPROACH]],
+  [[0, 4, 0.25, 0], [4, 2, 0.5, 7], [6, 4, 0.375, 12], [10, 3, 0.5, 10], [13, 3, 0.5, 7]],
+  [[0, 6, 0.25, 0], [6, 4, 0.5, 5], [10, 4, 0.375, THIRD], [14, 2, 0.5, APPROACH]],
 ];
 /** The foghorn: one long, flat note held under the bar and stopped dead, or two (mod is how slowly its vowel drifts, in swings a beat). */
 const FOGS: readonly Figure[] = [
-  [[0, 14, 0.25, 0]],
-  [[0, 8, 0.25, 0], [8, 7, 0.5, 0]],
-  [[0, 6, 0.25, 0], [6, 2, 0.25, 0], [8, 7, 0.5, 3]],
-  [[0, 11, 0.25, 0], [12, 3, 0.5, 3]],
+  [[0, 14, 0.125, 0]],
+  [[0, 8, 0.125, 0], [8, 7, 0.25, 7]],
+  [[0, 6, 0.125, 0], [6, 2, 0.125, 0], [8, 7, 0.25, THIRD]],
+  [[0, 10, 0.125, 0], [10, 5, 0.25, THIRD]],
 ];
-/** Jump-up stabs: bouncy syncopated barks and stutters around the two-step snare. */
+/** Jump-up stabs: bouncy syncopated key-locked barks and tempo-synced stutters around the two-step snare. */
 const JUMPS: readonly Figure[] = [
-  [[0, 2, 0, 0], [3, 1, 0, 0], [6, 2, 0, 12], [10, 1, 0, 0], [11, 1, 0, 0], [14, 2, 0, 7]],
-  [[0, 1, 0, 0], [2, 1, 0, 0], [3, 1, 0, 12], [6, 4, 2, 0], [12, 1, 0, 10], [14, 2, 0, 12]],
-  [[0, 4, 4, 0], [6, 1, 0, 12], [7, 1, 0, 0], [10, 2, 0, 3], [13, 1, 0, 0], [14, 2, 0, 12]],
-  [[0, 2, 0, 0], [4, 1, 0, 12], [6, 1, 0, 0], [8, 6, 3, 0], [14, 1, 0, 7], [15, 1, 0, 12]],
-  [[0, 1, 0, 0], [3, 1, 0, 12], [6, 1, 0, 1], [7, 1, 0, 0], [10, 2, 4, 12], [14, 1, 0, 0], [15, 1, 0, 12]],
+  [[0, 2, 0, 0], [3, 1, 0, THIRD], [6, 2, 0, 12], [10, 1, 0, 7], [11, 1, 0, 0], [14, 2, 0, APPROACH]],
+  [[0, 1, 0, 0], [2, 1, 0, 0], [3, 1, 0, 12], [6, 4, 1.5, THIRD], [12, 1, 0, 10], [14, 2, 0, 12]],
+  [[0, 4, 2, 0], [6, 1, 0, 12], [7, 1, 0, 7], [10, 2, 0, THIRD], [13, 1, 0, 0], [14, 2, 0, 12]],
+  [[0, 2, 0, 0], [4, 1, 0, 12], [6, 1, 0, 7], [8, 6, 1.5, 0], [14, 1, 0, 7], [15, 1, 0, APPROACH]],
+  [[0, 2, 0, 0], [3, 1, 0, 12], [6, 1, 0, THIRD], [7, 1, 0, 0], [10, 2, 2, 12], [14, 2, 0, 7]],
 ];
 /** Slap bass: thumbed roots (0), popped octaves (1), dead notes (a quiet thumb), and a walk into the next chord. */
 const SLAPS: readonly Figure[] = [
@@ -2718,6 +2730,13 @@ const SLAPS: readonly Figure[] = [
   [[0, 1, 0, 0], [1, 1, 0, 0], [2, 1, 1, 12], [4, 1, 0, 0], [5, 1, 0, 0], [6, 1, 1, 12], [8, 1, 2, 7], [10, 1, 0, 7], [11, 1, 1, 19], [12, 1, 0, 5], [14, 2, 3, 12]],
   [[0, 2, 2, 0], [3, 1, 1, 12], [4, 1, 0, 0], [6, 1, 3, 12], [8, 1, 0, 0], [9, 1, 1, 12], [10, 1, 0, 0], [11, 1, 1, 12], [12, 2, 0, 10], [14, 1, 3, 12]],
 ];
+/** Acid saw: driving minor-key analog saw riffs with accents (1) and slides (2). */
+const ACID_SAWS: readonly Figure[] = [
+  [[0, 2, 1, 0], [2, 2, 0, 12], [4, 2, 0, 0], [6, 2, 2, 7], [8, 2, 1, 0], [10, 2, 0, THIRD], [12, 2, 0, 7], [14, 2, 2, APPROACH]],
+  [[0, 2, 1, 0], [3, 1, 0, 0], [4, 2, 0, 12], [6, 2, 0, 10], [8, 2, 1, 0], [10, 2, 2, 7], [12, 2, 0, 12], [14, 2, 0, APPROACH]],
+  [[0, 3, 1, 0], [3, 1, 0, 12], [4, 2, 0, 0], [6, 2, 1, THIRD], [8, 3, 0, 7], [11, 1, 0, 12], [12, 2, 2, 10], [14, 2, 0, APPROACH]],
+  [[0, 2, 1, 0], [2, 1, 0, 12], [3, 1, 0, 0], [6, 2, 1, 7], [8, 2, 0, 0], [10, 2, 2, 12], [12, 2, 0, THIRD], [14, 2, 0, 7]],
+];
 /** Electro: a distorted riff of sixteenths jumping between the root and its octave, with gaps for the pump. */
 const RIFFS: readonly Figure[] = [
   [[0, 1, 0, 0], [1, 1, 0, 12], [2, 1, 0, 0], [4, 1, 0, 12], [6, 1, 0, 0], [7, 1, 0, 12], [8, 1, 0, 0], [10, 1, 0, 12], [12, 2, 0, 10], [14, 2, 0, 12]],
@@ -2729,16 +2748,13 @@ const BLIPS: readonly Figure[] = [
   [[0, 1, 0, 0], [2, 1, 0, 12], [4, 1, 0, 0], [6, 1, 0, 12], [8, 1, 0, 7], [10, 1, 0, 19], [12, 1, 0, 7], [14, 1, 0, 19]],
   [[0, 2, 0, 0], [3, 1, 0, 12], [4, 2, 0, 0], [7, 1, 0, 12], [8, 2, 0, 5], [11, 1, 0, 17], [12, 2, 0, 7], [15, 1, 0, 19]],
 ];
-/** Screeches: long, sliding FM cries between short stabs (mod is how fast the screech moves). */
+/** Screeches: key-locked sliding FM cries with musical LFO rates between punchy stabs. */
 const SCREECHES: readonly Figure[] = [
-  [[0, 4, 6, 12], [6, 2, 12, 13], [10, 6, 3, 12]],
-  [[0, 2, 8, 0], [2, 6, 4, 12], [10, 2, 12, 15], [12, 4, 2, 12]],
-  [[0, 3, 12, 12], [4, 1, 16, 0], [6, 1, 16, 0], [10, 6, 2, 19]],
+  [[0, 4, 1.5, 12], [6, 2, 2, THIRD], [10, 6, 1, 12]],
+  [[0, 2, 2, 0], [2, 6, 1.5, 12], [10, 2, 2, 7], [12, 4, 1, 12]],
+  [[0, 3, 2, 12], [4, 1, 2, 0], [6, 1, 2, 0], [10, 6, 1, 19]],
 ];
 
-/** In a band bass figure, these stand for the chord's own third, and for a step into the next chord's root. */
-const THIRD = 99;
-const APPROACH = 98;
 /** A walking bass: a note on every beat through the chord, stepping into the next chord on four. */
 const WALKS: readonly Figure[] = [
   [[0, 4, 0, 0], [4, 4, 0, 2], [8, 4, 0, THIRD], [12, 4, 0, APPROACH]],
@@ -3154,13 +3170,14 @@ const SHERBERT_SHOUTS: Weights<number> = [[SHOUT('hey'), 3], [SHOUT('yeah'), 4],
 const SHERBERT_GAMES = [GAME('jump'), GAME('bounce'), GAME('blip'), GAME('laser'), GAME('bounce'), GAME('jump')] as const;
 /**
  * The bass talking at the end of a phrase in the bass genres: [sixteenth, length, shot,
- * swings a beat, semitones above the root], from the half bar on, where the line had been.
+ * swings a beat (integer so shot + 4 * swings stays exact), semitones above the root],
+ * from the half bar on, where the line had been.
  */
 const BASS_TALKS: ReadonlyArray<ReadonlyArray<readonly [number, number, number, number, number]>> = [
   [[8, 3, 0, 0, 0], [12, 4, 1, 0, 0]],                      // bwah, yoi
-  [[8, 2, 1, 0, 0], [10, 2, 1, 0, 3], [12, 4, 2, 4, 0]],    // yoi yoi, a throat that growls
-  [[8, 4, 3, 2, 0], [12, 2, 0, 0, 7], [14, 2, 0, 0, 12]],   // a wub, bwah bwah climbing
-  [[8, 6, 2, 3, 0], [14, 2, 1, 0, 12]],                     // a long throat, a yoi to end
+  [[8, 2, 1, 0, 0], [10, 2, 1, 0, 7], [12, 4, 2, 2, 0]],    // yoi yoi, a throat that growls
+  [[8, 4, 3, 1, 0], [12, 2, 0, 0, 7], [14, 2, 0, 0, 12]],   // a wub, bwah bwah climbing
+  [[8, 6, 2, 1, 0], [14, 2, 1, 0, 12]],                     // a long throat, a yoi to end
 ];
 /** Where the bass genres' bleeps sit in a drop bar, in the gaps: [sixteenth, kind]. */
 const BLIP_STEPS: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = [
@@ -3319,14 +3336,22 @@ function arrangeDance(rng: () => number, lean: DanceLean, mood: DanceMood): Danc
     lead: [['lead'], ['lead', 'keys', 'hats', 'fx']],
     full: [['keys', 'bass', 'kick', 'snare', 'hats'], ['keys', 'bass', 'lead', 'kick', 'snare', 'hats', 'fx']],
   };
-  const [first, then] = plan[intro];
+/** Electronic moods that follow a full intro -> verse -> build (with breath) -> evolving drops -> breakdown -> fade arc. */
+const ELECTRO_ARC = new Set<DanceMood>(['dubstep', 'brostep', 'dnb', 'dnbJump', 'dnbDark', 'dnbRave', 'electro']);
+const [first, then] = plan[intro];
   parts.push({ section: 'intro', bars: half, prog: 0, layers: first, open: intro === 'keys' || intro === 'lead' ? [0.35, 0.6] : [0.6, 0.8] });
   parts.push({ section: 'intro', bars: half, prog: 0, layers: then, open: [0.6, 0.9] });
-  if (mood === 'sugar' || mood === 'sherbert' || mood === 'electro' || mood === 'kpop') parts.push({ section: 'verse', bars: 8, prog: 0, layers: ['keys', 'bass', 'lead', 'fx', ...drums] });
+  if (mood === 'sugar' || mood === 'sherbert' || mood === 'kpop' || ELECTRO_ARC.has(mood)) {
+    parts.push({ section: 'verse', bars: 8, prog: 0, layers: ['keys', 'bass', 'lead', 'fx', ...drums], ...(ELECTRO_ARC.has(mood) ? { open: [0.72, 0.9] as const } : {}) });
+  }
   const drop = (alt: boolean): void => {
-    parts.push({ section: 'build', bars: pick(lean.build), prog: 0, layers: ['keys', 'lead', 'snare', 'fx', ...(mood === 'sugar' || mood === 'sherbert' || mood === 'electro' || isDnb(mood) || mood === 'kpop' ? ['kick' as const] : [])], open: [0.55, 1] });
+    parts.push({ section: 'build', bars: pick(lean.build), prog: 0, layers: ['keys', 'lead', 'snare', 'fx', ...(mood === 'sugar' || mood === 'sherbert' || mood === 'electro' || isDnb(mood) || mood === 'kpop' ? ['kick' as const] : [])], open: [ELECTRO_ARC.has(mood) ? 0.5 : 0.55, 1] });
     if (lean.singingDrop) {
       parts.push({ section: 'drop', bars: lean.drop, prog: 1, layers: ['keys', 'bass', 'lead', 'fx', ...drums], alt });
+    } else if (ELECTRO_ARC.has(mood)) {
+      // Drop 1 contrasts tight bass+drums before blossoming with wide chords in half 2; Drop 2 hits wide from bar 1.
+      parts.push({ section: 'drop', bars: lean.drop / 2, prog: 1, layers: alt ? ['keys', 'bass', 'fx', ...drums] : ['bass', 'fx', ...drums], alt });
+      parts.push({ section: 'drop', bars: lean.drop / 2, prog: 1, layers: ['keys', 'bass', 'lead', 'fx', ...drums], alt });
     } else {
       // The drop opens on the bass and the drums; the melody joins halfway.
       parts.push({ section: 'drop', bars: lean.drop / 2, prog: 1, layers: ['bass', 'fx', ...drums], alt });
@@ -3334,10 +3359,10 @@ function arrangeDance(rng: () => number, lean: DanceLean, mood: DanceMood): Danc
     }
   };
   drop(false);
-  parts.push({ section: 'break', bars: lean.breakdown, prog: 0, layers: mood === 'sugar' || mood === 'sherbert' ? ['keys', 'lead', 'fx'] : ['keys', 'lead'], open: [0.8, 0.6] });
+  parts.push({ section: 'break', bars: lean.breakdown, prog: 0, layers: mood === 'sugar' || mood === 'sherbert' || ELECTRO_ARC.has(mood) ? ['keys', 'lead', 'fx'] : ['keys', 'lead'], open: ELECTRO_ARC.has(mood) ? [0.85, 0.45] : [0.8, 0.6] });
   drop(true);
-  parts.push({ section: 'outro', bars: 4, prog: 0, layers: ['keys', 'lead', 'kick', 'hats'], open: [0.9, 0.7] });
-  parts.push({ section: 'outro', bars: 4, prog: 0, layers: ['keys'], open: [0.6, 0.3], fade: true });
+  parts.push({ section: 'outro', bars: 4, prog: 0, layers: ['keys', 'lead', 'kick', 'hats'], open: ELECTRO_ARC.has(mood) ? [0.88, 0.62] : [0.9, 0.7] });
+  parts.push({ section: 'outro', bars: 4, prog: 0, layers: ['keys'], open: ELECTRO_ARC.has(mood) ? [0.55, 0.3] : [0.6, 0.3], fade: true });
   return parts;
 }
 
@@ -3454,7 +3479,7 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
   const verseKeysDrawn = lean.verseKeys ? weightedPick(rng, lean.verseKeys) : undefined;
   const verseKeys = fixed.keys ?? verseKeysDrawn;
   // A reese holds a note under the break, or rolls along with the drums.
-  const figuresOf = (b: LofiStyle['bass']): readonly Figure[] => clubFigures(mood, b, club) ?? jungleFigures(mood, b) ?? (b === 'wobble' ? WOBBLES : b === 'fog' ? FOGS : b === 'jump' ? JUMPS : b === 'growl' ? (mood === 'dubstep' || mood === 'brostep' ? DUB_GROWLS : GROWLS) : b === 'slap' ? SLAPS
+  const figuresOf = (b: LofiStyle['bass']): readonly Figure[] => clubFigures(mood, b, club) ?? jungleFigures(mood, b) ?? (b === 'wobble' ? WOBBLES : b === 'fog' ? FOGS : b === 'jump' ? JUMPS : b === 'acidSaw' ? ACID_SAWS : b === 'growl' ? (mood === 'dubstep' || mood === 'brostep' ? DUB_GROWLS : GROWLS) : b === 'slap' ? SLAPS
     : MOOD_BASS[mood] && b === lean.bass[0]![0] ? MOOD_BASS[mood]!
     : b === 'log' ? LOGS : b === 'deep' ? HOUSE_BASS
     : b === 'didgeridoo' ? DIDGES : b === 'electro' ? RIFFS : b === 'pulse' ? BLIPS : b === 'screech' ? SCREECHES : b === 'picked' ? ROCKBASS : b === 'croak' ? CROAKS : b === 'upright' ? RUMBA : b === 'eight' ? (mood === 'sherbert' ? SUBS : EIGHTS) : b === 'synth' ? OCTAVES : b === 'round' ? RIDDIMS : b === 'motown' ? SOUL : b === 'acid' ? ACIDS
@@ -3544,6 +3569,8 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
   // The bass genres' shots, sweeps and bleeps come from a stream of their own, so the notes
   // they had before these existed are still drawn the same.
   const bassFx = mood === 'dubstep' || mood === 'brostep' || isDnb(mood) ? mulberry32((seed ^ 0xb3a5) >>> 0) : null;
+  // Extra stereo ear candy (lasers, sparkle chirps, formant pings, phaser zips) for brostep and dubstep.
+  const candy = mood === 'brostep' || mood === 'dubstep' ? mulberry32((seed ^ 0xea4c) >>> 0) : null;
   // The console's newer sounds and the shouts' ad-libs (EXTRA_FX) draw from their own
   // stream, so adding them moved no other note of any tune.
   const extra = EXTRA_FX.has(mood) ? mulberry32((seed ^ 0x3e7a) >>> 0) : null;
@@ -3753,6 +3780,18 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
             if (lastOfBuild && st >= 14) return;
             notes.push({ voice: 'keys', midi: up[(n + i * steps.length) % up.length]!, beat: sb(st), dur: keysV === 'chiparp' ? 0.22 : 0.6, vel: st % 8 === 0 ? 0.52 : 0.42 });
           });
+        } else if (keysV === 'acidArp') {
+          // Hypnotic minor-key arp: 8ths in quiet sections, driving 16ths in verse/build/drop, cutting clean for the drop breath.
+          const arp = [...voicing, ...[...voicing].reverse().slice(1, -1)];
+          const quiet = part.section === 'intro' || part.section === 'break' || part.section === 'outro';
+          const stepSize = quiet ? 2 : 1;
+          for (let s = 0; s < 16; s += stepSize) {
+            if (lastOfBuild && s >= 14) break;
+            const lift = part.section === 'drop' && (part.alt || i >= 8) && s % 4 === 2 ? 12 : 0;
+            const raw = arp[(s + i * 2) % arp.length]! + lift;
+            const midi = raw > 76 ? raw - 12 : raw;
+            notes.push({ voice: 'keys', midi, beat: sb(s), dur: quiet ? 0.36 : 0.21, vel: clamp01((quiet ? 0.36 : part.section === 'drop' ? 0.52 : 0.44) + (s % 4 === 0 ? 0.1 : 0)) });
+          }
         } else if ((((mood === 'synthwave' || mood === 'italo') && keysV === 'pluck') || keysV === 'chiparp') && part.section !== 'intro' && part.section !== 'outro') {
           // Synthwave's and chiptune's arpeggio: the chord's tones up and down in sixteenths.
           const arp = [...voicing, ...[...voicing].reverse().slice(1, -1)];
@@ -3851,7 +3890,7 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
       } else if (has('bass')) {
         // A didgeridoo has one note, the key's: it drones under every chord.
         const root = barBass === 'didgeridoo' ? didgeridooPitch(key)
-          : ['slap', 'pulse', 'electro', 'picked', 'croak', 'upright', 'synth', 'round', 'motown', 'acid'].includes(barBass) ? placeIn(chord.root, 33, 44) : placeIn(chord.root, 28, 39);
+          : ['slap', 'pulse', 'electro', 'acidSaw', 'picked', 'croak', 'upright', 'synth', 'round', 'motown', 'acid'].includes(barBass) ? placeIn(chord.root, 33, 44) : placeIn(chord.root, 28, 39);
         let fig = traded?.fig ?? (part.section === 'verse' ? figVerse : part.alt ? figB : figA)[i % 2]!;
         if (house && part.section === 'break') fig = house.breakFig[i % 2]!;
         if (jgl && part.section === 'break') fig = jungleHold(i);
@@ -3871,7 +3910,11 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
           fig = i % 4 === 3 && chance(0.7) ? pick(fills) : pick(pool);
         }
         const third = (((chord.tones[1] ?? chord.root) - chord.root) % 12 + 12) % 12;
-        const nextRoot = placeIn(nextChord.root, 33, 44);
+        const nextRoot = placeIn(
+          nextChord.root,
+          barBass === 'reese' || barBass === 'wobble' || barBass === 'growl' || barBass === 'fog' || barBass === 'jump' ? 28 : 33,
+          barBass === 'reese' || barBass === 'wobble' || barBass === 'growl' || barBass === 'fog' || barBass === 'jump' ? 39 : 44
+        );
         for (let n = 0; n < fig.length; n++) {
           const [step, len, mod, above] = fig[n]!;
           if (house && lastOfBuild && sb(step) >= 3.5) continue;   // the breath before the drop
@@ -3895,12 +3938,18 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
       if (cameo && (part.section === 'drop' || part.section === 'break')) notes.push(...didgeCameo(cameo, { section: part.section, alt: !!part.alt, bar: inSection, root: yidakiPitch(key, false), sb }));
 
       // The bass genres' bass talks at the end of each phrase of a drop: from the half bar,
-      // the line gives way to a bwah, a yoi, a throat or a wub.
+      // the line gives way to a bwah, a yoi, a throat or a wub. Brostep also adds a quick
+      // one-beat talk answer on the second bar of each phrase for tight call-and-response.
       if (shots && part.section === 'drop' && has('bass') && i % 4 === 3) {
         const talk = BASS_TALKS[shots.talk[(i >> 2) % 2]!]!;
         for (let n = notes.length - 1; n >= 0; n--) if (notes[n]!.voice === 'bass' && notes[n]!.beat >= 1.99) notes.splice(n, 1);
         const low = placeIn(chord.root, 36, 47);
         for (const [step, len, shot, swings, above] of talk) notes.push({ voice: 'bwah', midi: low + above, beat: sb(step), dur: len / 4 - 0.02, vel: 0.85, mod: shot + 4 * swings });
+      } else if (shots && mood === 'brostep' && part.section === 'drop' && has('bass') && i % 4 === 1) {
+        for (let n = notes.length - 1; n >= 0; n--) if (notes[n]!.voice === 'bass' && notes[n]!.beat >= 2.99) notes.splice(n, 1);
+        const low = placeIn(chord.root, 36, 47);
+        notes.push({ voice: 'bwah', midi: low, beat: sb(12), dur: 0.48, vel: 0.82, mod: 1 });
+        notes.push({ voice: 'bwah', midi: low + 7, beat: sb(14), dur: 0.46, vel: 0.8, mod: 0 });
       }
 
       // SOAR: the bass genres' wide layer an octave over the bass, held through a drop's
@@ -3923,11 +3972,17 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
         for (const [step, midi] of run) notes.push({ voice: 'tom', midi, beat: sb(step), dur: 0, vel: 0.7 + (step - 10) * 0.03 });
       }
       // The chopped voice answers the bass in a drop's second and fourth bars, where the tune's
-      // own lead is not a chopped voice already (two would talk over each other).
+      // own lead is not a chopped voice already (two would talk over each other). Brostep also
+      // places a quick stutter chop on the turnaround of bar 1 and bar 3 for call-and-response.
       if (voxPlan && part.section === 'drop' && has('fx') && !String(leadV).startsWith('chop') && inSection % 2 === 1) {
         const fig = (part.alt ? voxPlan.alt : voxPlan.figs)[(inSection >> 1) % 2]!;
         const tones = [chord.tones[0] ?? chord.root, chord.tones[1] ?? chord.root, chord.tones[2] ?? chord.root, (chord.tones[0] ?? chord.root) + 12];
         for (const [step, len, tone] of fig) notes.push({ voice: 'vox', midi: placeIn(tones[tone]!, 64, 76), beat: sb(step), dur: len / 4 - 0.02, vel: step % 4 === 0 ? 0.8 : 0.68 });
+      } else if (voxPlan && mood === 'brostep' && part.section === 'drop' && has('fx') && !String(leadV).startsWith('chop') && inSection % 2 === 0) {
+        const tones = [chord.tones[0] ?? chord.root, chord.tones[1] ?? chord.root, chord.tones[2] ?? chord.root];
+        notes.push({ voice: 'vox', midi: placeIn(tones[2]!, 64, 76), beat: sb(13), dur: 0.22, vel: 0.72 });
+        notes.push({ voice: 'vox', midi: placeIn(tones[2]!, 64, 76), beat: sb(14), dur: 0.22, vel: 0.76 });
+        notes.push({ voice: 'vox', midi: placeIn(tones[0]!, 64, 76), beat: sb(15), dur: 0.22, vel: 0.7 });
       }
       // The bass attack (drum and bass, bar its soaring and deep flavours): in a build's last
       // two bars the bass barks in, slowly then twice as fast, climbing the chord, and stops
@@ -4289,6 +4344,28 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
           }
           if (i % 8 === 7 && bassFx() < 0.6) notes.push({ voice: 'phaser', midi: placeIn(chord.root, 48, 59), dur: 1, beat: sb(12), vel: 0.5, mod: 2 });
         }
+        // Stereo ear candy in brostep (every bar) and dubstep (light sparkle on alternate bars):
+        // lasers (3), sparkle triplet chirps (4), formant whistle pings (5), and quick phaser zips.
+        if (candy && has('fx') && part.section === 'drop') {
+          const toneAt = (offset: number): number => placeIn(chord.tones[(i + offset) % chord.tones.length]!, 76, 91);
+          if (mood === 'brostep') {
+            if (i % 2 === 0) {
+              const kind = candy() < 0.5 ? 4 : 5;
+              notes.push({ voice: 'blip', midi: toneAt(1), dur: 0.28, beat: sb(6), vel: 0.62, mod: kind });
+              if (candy() < 0.85) notes.push({ voice: 'blip', midi: toneAt(2), dur: 0.26, beat: sb(14), vel: 0.6, mod: 3 });
+            } else {
+              const kind = candy() < 0.5 ? 3 : 4;
+              notes.push({ voice: 'blip', midi: toneAt(0), dur: 0.26, beat: sb(7), vel: 0.6, mod: 5 });
+              notes.push({ voice: 'blip', midi: toneAt(2), dur: 0.28, beat: sb(14), vel: 0.64, mod: kind });
+            }
+            if (i % 4 === 1 || i % 4 === 3) {
+              notes.push({ voice: 'phaser', midi: placeIn(chord.root, 48, 59), dur: 0.55, beat: sb(14), vel: 0.48, mod: 2 });
+            }
+          } else if (i % 2 === 1 && candy() < 0.7) {
+            notes.push({ voice: 'blip', midi: toneAt(1), dur: 0.28, beat: sb(14), vel: 0.5, mod: candy() < 0.5 ? 4 : 5 });
+            if (i % 4 === 3 && candy() < 0.55) notes.push({ voice: 'phaser', midi: placeIn(chord.root, 48, 59), dur: 0.65, beat: sb(13), vel: 0.42, mod: 2 });
+          }
+        }
         // The shout: a "hey" calling the next phrase in a sugar drop, and on the offbeat in a
         // reggae chorus (always at its top).
         const hey = placeIn(key, 55, 66);
@@ -4308,6 +4385,13 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
         }
       }
 
+      // Dramatic half-beat breath at the end of a build in the electronic arc before the drop hits.
+      if (lastOfBuild && (mood === 'dubstep' || mood === 'brostep' || isDnb(mood) || mood === 'electro')) {
+        for (let n = notes.length - 1; n >= 0; n--) {
+          const v = notes[n]!.voice;
+          if (v !== 'riser' && v !== 'phaser' && v !== 'hey' && notes[n]!.beat >= 3.49) notes.splice(n, 1);
+        }
+      }
       // Drum and bass's kick and snare through a drop: the edited kit in place of the plain two-step.
       if (dnbKit && part.section === 'drop' && has('kick')) {
         for (let n = notes.length - 1; n >= 0; n--) if ((notes[n]!.voice === 'kick' || notes[n]!.voice === 'snare') && !isBreakNote(notes[n]!)) notes.splice(n, 1);
