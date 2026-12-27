@@ -12,11 +12,11 @@ import type { ToolCallResult } from './protocol.ts';
 import type { McpToolDef } from './tools.ts';
 
 const chatProperties = {
-  toolId: { type: 'string', description: 'Public tool to start. Defaults to qr-code.' },
+  toolId: { type: 'string', description: 'New public draft only. Omit for QR codes and all follow-ups.' },
   templateId: { type: 'string', description: 'Built-in template for a new public draft.' },
   presetId: { type: 'string', description: 'Preset of the starting template.' },
-  draftId: { type: 'string', description: 'Reference returned by the previous edit on this instance.' },
-  patch: { type: 'object', maxProperties: 4, description: 'Only changed controls, keyed by input id.' },
+  draftId: { type: 'string', description: 'Omit on creation. Copy the exact ID from the last result.' },
+  patch: { type: 'object', maxProperties: 4, description: 'Only changed inputs. QR uses url for the destination and color for the ink (#rrggbb).' },
   revision: { type: 'integer', minimum: 0, description: 'Last revision displayed. Pass with edits and Undo to reject stale requests.' },
   format: { type: 'string', enum: ['png'], description: 'Preview images are PNG. Use lolly_render for SVG files.' },
   undo: { type: 'boolean', description: 'Step back to the previous draft revision.' },
@@ -24,7 +24,7 @@ const chatProperties = {
 };
 export const chatTool: McpToolDef = {
   name: 'lolly_chat_edit', title: 'Edit a Lolly draft',
-  description: 'Edit a temporary draft without saving the master. Start a QR with {"patch":{"url":"https://example.org"}}. PNG and editor link included by default. For edits send draftId, revision and only changed fields in patch. Never place private data in public links; public drafts expire after 30 minutes (max 256 per process). Do not use to export final print/PNG/SVG files (use lolly_render instead) or to build a stateless link with full export options (use lolly_build_url).',
+  description: 'Create or edit a temporary draft. Start a public QR with {"patch":{"url":"https://example.org","color":"#112233"}}. For the next edit send only draftId, revision and patch. Returns a PNG and editor link. Never put private data in public links. Public drafts expire after 30 minutes (max 256 per process). Use lolly_render for final files or lolly_build_url for a stateless link.',
   inputSchema: { type: 'object', properties: chatProperties, additionalProperties: false },
   outputSchema: CHAT_EDIT_OUTPUT_SCHEMA,
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -122,6 +122,9 @@ export async function editChat(args: Values, render: LookRender, base: string, w
     if (Object.keys(args).some(key => !Object.hasOwn(chatProperties, key))) {
       return chatFailure('Unsupported draft option. Use toolId only when starting a public draft. Send changes in patch. PNG is included by default. For edits include draftId and revision.');
     }
+    if (!work && args.draftId && (args.toolId || args.templateId || args.presetId)) {
+      return chatFailure('Keep the draftId and revision. Remove toolId, templateId and presetId when editing an existing draft.');
+    }
     if (!object(patch) || Object.keys(patch).length > 4
       || ['toolId', 'templateId', 'presetId', 'draftId'].some(key => key in args && (typeof args[key] !== 'string' || !args[key]))
       || ('textOnly' in args && typeof args.textOnly !== 'boolean')
@@ -129,7 +132,7 @@ export async function editChat(args: Values, render: LookRender, base: string, w
       || ('revision' in args && (!Number.isSafeInteger(args.revision) || Number(args.revision) < 0 || (!args.draftId && !work)))
       || ('format' in args && args.format !== 'png')
       || (args.undo === true && Object.keys(patch).length > 0)
-      || ((work || args.draftId) && (args.toolId || args.templateId || args.presetId))) return chatFailure('Invalid draft request.');
+      || (work && (args.toolId || args.templateId || args.presetId))) return chatFailure('Invalid draft request.');
     const draft = work ?? standalone(args);
     if (!draft || expired(draft) || (args.draftId && draft.draftId !== args.draftId)) return chatFailure('Invitation or draft unavailable or expired.');
     const { toolId, templateId, presetId, revision, draftId } = draft;
@@ -164,7 +167,12 @@ export async function editChat(args: Values, render: LookRender, base: string, w
     }
     for (const [id, value] of Object.entries(patch)) {
       const field = scope.find(f => f.id === id);
-      if (!field || !allowedValue(field, value)) return chatFailure('Field unavailable or invalid.');
+      if (!field || !allowedValue(field, value)) {
+        if (!work && toolId === 'qr-code' && scope.some(f => f.id === 'color') && id === 'ink') {
+          return chatFailure('Use patch.color for QR ink. Supply a six-digit hex colour starting with #.');
+        }
+        return chatFailure('Field unavailable or invalid.');
+      }
       model = updateInput(model, id, value);
       if (model.find(f => f.id === id)?.value !== value) return chatFailure('Invalid input.');
       values[id] = value;

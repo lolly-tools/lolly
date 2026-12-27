@@ -66,7 +66,9 @@ async function handleLine(line: string): Promise<void> {
     const info = (req.params as { clientInfo?: { name?: unknown } } | undefined)?.clientInfo;
     if (typeof info?.name === 'string') clientName = info.name.slice(0, 60);
   }
-  const res = await dispatch(req, { fileScope: 'local-stdio', live });
+  const res = await dispatch(req, process.env.LOLLY_MCP_PROFILE === 'draft'
+    ? { toolProfile: 'draft' }
+    : { fileScope: 'local-stdio', live });
   if (res) process.stdout.write(JSON.stringify(res) + '\n');
 }
 

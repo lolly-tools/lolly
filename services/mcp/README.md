@@ -20,6 +20,17 @@ By default, `tools/list` exposes all 30 tools grouped across five workflows:
 
 Set `LOLLY_MCP_PROFILE=core` to expose only the 10-tool core surface without renaming or changing any tool contract.
 
+For a local model with a small context window, set `LOLLY_MCP_PROFILE=draft`
+on the stdio server. This exposes just `lolly_chat_edit` and its preview card.
+It skips the catalog prompts, file tools and live bridge. The model still
+needs to carry the last draft ID and revision between edits. See
+[Editing QR links in chat](#editing-qr-links-in-chat) for a local test and
+an example of client assistance.
+
+```sh
+LOLLY_MCP_PROFILE=draft node services/mcp/bin/lolly-mcp.ts
+```
+
 ## Protocol and transports
 
 The server implements the stateless core of
@@ -69,7 +80,8 @@ with the uncompressed representation.
 
 Call `lolly_chat_edit` with `{"patch":{"url":"https://example.org/tickets"}}`.
 The response includes a PNG, the applied fields, an editor link and a draft ID.
-Send `{"draftId":"…","patch":{"color":"#102030"}}` to change just the ink.
+To change just the ink, use the returned ID and revision, for example
+`{"draftId":"…","revision":1,"patch":{"color":"#102030"}}`.
 Set `textOnly` to omit the PNG. MCP Apps hosts can display the same tool through
 `ui://lolly/chat-edit.html`. The card never saves a master, submits or exports.
 
@@ -78,6 +90,40 @@ A public draft starts from the active profile and optionally a built-in
 `LOLLY_WEB_BASE` to the matching editor. The server keeps up to 256 public
 drafts in process for 30 minutes. Route follow-ups to the same process.
 The editor link still works after eviction or restart.
+
+<details>
+<summary>Testing a small local model with a public QR draft</summary>
+
+Use the same three requests for each model. Create a QR code, change its
+destination, then change the ink. Show the PNG and editor link returned by
+MCP directly. A model can invent a preview link even after a successful call.
+
+Run the web shell locally with the same profile as the probe. Start a local
+OpenAI-compatible server with tool calling enabled. From the repo root, replace
+the model alias and ports with your own.
+
+```sh
+export LOLLY_PROFILE=lolly-demo LOLLY_WEB_BASE=http://127.0.0.1:5173
+node services/mcp/scripts/local-qr-probe.ts qwen35-2b direct 8080
+node services/mcp/scripts/local-qr-probe.ts qwen35-2b typed 8080
+node services/mcp/scripts/local-qr-probe.ts qwen35-2b assisted 8080
+```
+
+- **Direct** offers the advertised draft editor alone.
+- **Typed** narrows the patch to `url` and `color`. The model still returns the
+  draft ID and revision.
+- **Assisted** also keeps the handle and revision in the client for this one
+  conversation. The model sees the applied fields and link. Discard the handle
+  on expiry or a conversation change. Stop on a conflict and refresh with the
+  user before retrying.
+
+Each run expects one tool call per turn. It checks the same draft advances
+through revisions 1 to 3, decodes each PNG and checks the fields and editor
+link. A failed run exits nonzero. This optional probe uses synthetic public
+inputs and never opens a Work invitation. It measures editing after tool
+selection. Record the mode alongside the model and the result.
+
+</details>
 
 For private work, mount a dedicated authenticated `createMcpHttpHandler` with
 a `workChat` resolver. Use the verified bearer principal to look up the same
