@@ -92,14 +92,23 @@ const VOCABLES = [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19];
 
 /** Marks a lead note's `mod` as the chopper's. */
 export const CHOP_MARK = 1 << 14;
+/** Marks a chopped piece with explicit alternating stereo pan (bits 15 and 16). */
+export const CHOP_PAN_BIT = 1 << 15;
+export const CHOP_PAN_RIGHT = 1 << 16;
+/** Read optional stutter stereo pan (-0.65 left, 0.65 right, or 0 center). */
+export function chopPan(mod: number): number {
+  if (!(mod & CHOP_MARK) || !(mod & CHOP_PAN_BIT)) return 0;
+  return mod & CHOP_PAN_RIGHT ? 0.65 : -0.65;
+}
 /** A note only the chop sings (a stutter's piece, a reversed swell): an instrument doubling the lead leaves it out. */
 export const CHOP_ONLY = LEAD_OWN;
 /** How a slice is played. */
 export const CHOP_PLAIN = 0, CHOP_SCOOP = 1, CHOP_SLIDE = 2, CHOP_FLIP = 3, CHOP_GATE = 4, CHOP_REVERSE = 5, CHOP_FALL = 6, CHOP_PIECE = 7;
 
 /** A chopped note's `mod`: the slice (its place in SYLLABLES), how it is played, and by how much (semitones, or the gate's steps a beat). */
-export function chopMod(syllable: number, gesture: number, amount = 0, only = false): number {
-  return CHOP_MARK | (only ? CHOP_ONLY : 0) | (syllable & 31) | ((gesture & 7) << 5) | ((Math.max(-16, Math.min(15, Math.round(amount))) + 16) << 8);
+export function chopMod(syllable: number, gesture: number, amount = 0, only = false, pan: -1 | 0 | 1 = 0): number {
+  const panFlags = pan === 0 ? 0 : CHOP_PAN_BIT | (pan > 0 ? CHOP_PAN_RIGHT : 0);
+  return CHOP_MARK | (only ? CHOP_ONLY : 0) | panFlags | (syllable & 31) | ((gesture & 7) << 5) | ((Math.max(-16, Math.min(15, Math.round(amount))) + 16) << 8);
 }
 /** A chopped note's `mod`, read back; a note the chopper never saw is null. */
 export function readChop(mod: number): { syllable: number; gesture: number; amount: number; only: boolean } | null {
@@ -150,6 +159,8 @@ export interface ChopVocal {
   vibRate: number; vibDepth: number;
   /** The slices, as places in SYLLABLES. */
   slices: readonly number[];
+  /** A repeatable 4-syllable motif sequence locked to the tune for intentional electronic vocal hooks. */
+  phrase: readonly number[];
   /** The slice each pitch class plays: a place in `slices`. */
   byPitch: readonly number[];
 }
@@ -182,7 +193,9 @@ export function chopVocal(seed: number, mood?: string, voice?: ChopVoice, speed 
   const from = mood === 'arnhem' ? VOCABLES : null;
   while (slices.length < 6) { const s = from ? from[Math.floor(r() * from.length)]! : Math.floor(r() * SYLLABLES.length); if (!slices.includes(s)) slices.push(s); }
   const byPitch = Array.from({ length: 12 }, () => Math.floor(r() * slices.length));
-  return { spec, tract, speed, breathy, vibRate, vibDepth, slices, byPitch };
+  // Lock a repeatable 4-syllable motif phrase drawn from the tune's own open and singing slices.
+  const phrase = [slices[0]!, slices[1]!, slices[2 % slices.length]!, slices[Math.floor(r() * 2)]!] as const;
+  return { spec, tract, speed, breathy, vibRate, vibDepth, slices, phrase, byPitch };
 }
 /** Each voice's own stream for its singer. */
 const CHOP_VOICES_SALT: Readonly<Record<ChopVoice, number>> = { female: 0xf1, male: 0x3a1e, baritone: 0xba5, child: 0xc41d, deepMachine: 0xd33b };
@@ -191,7 +204,7 @@ const CHOP_VOICES_SALT: Readonly<Record<ChopVoice, number>> = { female: 0xf1, ma
 
 /** How each style chops: how often each move happens, and its timing (ms: a deviation either way, and a lay-back). */
 interface Chopping { scoop: number; slide: number; flip: number; gate: number; stutter: number; fall: number; reverse: number; loose: number; late: number }
-const CHOPPING: Record<'future' | 'smooth' | 'house' | 'plain' | 'coro' | 'garage', Chopping> = {
+const CHOPPING: Record<'future' | 'smooth' | 'house' | 'plain' | 'coro' | 'garage' | 'electroFlow', Chopping> = {
   // Future bass: a producer's chops, flipped, gated and stuttered, on the grid.
   future: { scoop: 0.15, slide: 0.25, flip: 0.16, gate: 0.3, stutter: 0.15, fall: 0.12, reverse: 0.35, loose: 1.5, late: 0 },
   // R&B: sung, sliding and falling, a little behind the beat.
@@ -204,8 +217,11 @@ const CHOPPING: Record<'future' | 'smooth' | 'house' | 'plain' | 'coro' | 'garag
   coro: { scoop: 0.2, slide: 0.25, flip: 0, gate: 0, stutter: 0, fall: 0.2, reverse: 0, loose: 6, late: 4 },
   // UK garage: hooks cut short and gated on the swung grid, flipped and stuttered, rarely sung through.
   garage: { scoop: 0.12, slide: 0.18, flip: 0.22, gate: 0.38, stutter: 0.2, fall: 0.1, reverse: 0.3, loose: 2, late: 0 },
+  // Smooth electronic vocal phrasing: gliding, expressive, and cohesive with the bass
+  // instead of cutting every syllable into choppy gated stutters.
+  electroFlow: { scoop: 0.34, slide: 0.56, flip: 0.06, gate: 0.06, stutter: 0.04, fall: 0.24, reverse: 0.14, loose: 2.5, late: 2 },
 };
-const CHOPPING_OF: Partial<Record<string, keyof typeof CHOPPING>> = { sherbert: 'future', sugar: 'future', kpop: 'future', dubstep: 'future', brostep: 'future', dnb: 'future', electro: 'future', rnb: 'smooth', soul: 'smooth', triphop: 'smooth', lofiHouse: 'house', salsa: 'coro', botanica: 'house', ukGarage: 'garage', funkyHouse: 'house', breakbeat: 'future' };
+const CHOPPING_OF: Partial<Record<string, keyof typeof CHOPPING>> = { sherbert: 'future', sugar: 'future', kpop: 'future', dubstep: 'electroFlow', brostep: 'electroFlow', dnb: 'electroFlow', electro: 'electroFlow', rnb: 'smooth', soul: 'smooth', triphop: 'smooth', lofiHouse: 'house', salsa: 'coro', botanica: 'house', ukGarage: 'electroFlow', funkyHouse: 'electroFlow', breakbeat: 'electroFlow' };
 
 /** A normally distributed draw (mean 0, deviation 1), cut at 2.5. */
 function gauss(rand: () => number): number {
@@ -237,7 +253,11 @@ export function chopper(notes: LofiNote[], bar: LofiBar, spb: number, rand: () =
   const g = CHOP_GESTURES[voice];
   const how: Chopping = g ? { ...style, scoop: style.scoop * g.scoop, slide: style.slide * g.slide, flip: style.flip * g.flip, gate: style.gate * g.gate, stutter: style.stutter * g.stutter, fall: style.fall * g.fall, reverse: style.reverse * g.reverse } : style;
   const added = new Map<LofiNote, LofiNote[]>();
+  const after = new Map<LofiNote, LofiNote[]>();
   const played = new Map<LofiNote, LofiNote>();
+const ELECTRO_PHRASE_MOODS = new Set<string>(['dubstep', 'brostep', 'dnb', 'dnbJump', 'dnbDark', 'dnbLiquid', 'dnbDeep', 'dnbRave', 'electro', 'breakbeat', 'funkyHouse', 'ukGarage']);
+  const electroPhrase = ELECTRO_PHRASE_MOODS.has(bar.tune.mood);
+  let motifStep = (bar.index % 2) * 2;
   let slice = vocal.byPitch[pitchClass(lead[0]!.midi)]!;
   for (let i = 0; i < lead.length; i++) {
     const n = lead[i]!, prev = lead[i - 1], next = lead[i + 1];
@@ -246,8 +266,13 @@ export function chopper(notes: LofiNote[], bar: LofiBar, spb: number, rand: () =
     // The composer's stutter: short notes on one pitch in a row sing one slice's start, over and over.
     const run = (m?: LofiNote): boolean => !!m && m.midi === n.midi && m.dur <= 0.25 && n.dur <= 0.25;
     const stuttering = run(prev) || run(next);
-    if (!(stuttering && run(prev))) slice = rand() < 0.62 ? vocal.byPitch[pitchClass(n.midi)]! : (slice + 1) % vocal.slices.length;
-    const syllable = vocal.slices[slice]!;
+    if (!(stuttering && run(prev))) {
+      slice = rand() < 0.62 ? vocal.byPitch[pitchClass(n.midi)]! : (slice + 1) % vocal.slices.length;
+    }
+    // Electronic moods repeat a locked 4-syllable phrase across every 2-bar hook cycle.
+    const syllable = electroPhrase
+      ? (stuttering && run(prev) ? vocal.phrase[(motifStep + vocal.phrase.length - 1) % vocal.phrase.length]! : vocal.phrase[motifStep++ % vocal.phrase.length]!)
+      : vocal.slices[slice]!;
     let gesture = CHOP_PLAIN, amount = 0;
     if (stuttering) gesture = CHOP_PIECE;
     else if (n.mod === 1) { gesture = CHOP_SCOOP; amount = -2; }   // the composer asked for a scoop
@@ -274,12 +299,26 @@ export function chopper(notes: LofiNote[], bar: LofiBar, spb: number, rand: () =
       const len = Math.min(restBefore - 0.1, n.beat >= 2 && rand() < 0.5 ? 2 : 1);
       extra.unshift({ ...n, beat: n.beat - len, dur: len, vel: vel * 0.8, mod: chopMod(syllable, CHOP_REVERSE, 0, true) });
     }
+    // Subtle stereo stutter-echo tails only on phrase endings (bar 3 of 4) so melodies breathe smoothly.
+    const tails: LofiNote[] = [];
+    if (electroPhrase && !stuttering && bar.section === 'drop' && restAfter >= 1.0 && n.beat + n.dur <= 3.1 && bar.index % 4 === 3 && i === lead.length - 1) {
+      const tailStep = spb > 0.52 ? 0.25 : 0.125;
+      const tailStart = n.beat + n.dur;
+      for (let e = 0; e < 3; e++) {
+        const atBeat = tailStart + e * tailStep;
+        if (atBeat >= 3.92) break;
+        const panSide: -1 | 1 = e % 2 === 0 ? -1 : 1;
+        tails.push({ ...n, beat: atBeat, dur: tailStep * 0.72, vel: Math.max(0.14, vel * (0.48 * 0.68 ** e)), mod: chopMod(syllable, CHOP_PIECE, 0, true, panSide) });
+      }
+    }
     if (extra.length) added.set(n, extra);
+    if (tails.length) after.set(n, tails);
   }
   const out: LofiNote[] = [];
   for (const n of notes) {
     out.push(...(added.get(n) ?? []));
     out.push(played.get(n) ?? n);
+    out.push(...(after.get(n) ?? []));
   }
   return out;
 }

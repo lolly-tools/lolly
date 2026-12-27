@@ -65,23 +65,23 @@ export interface StackPlan {
  * their records, and Sugar's slap is a played bass guitar.
  */
 export const STACKS: Partial<Record<LofiMood, StackPlan>> = {
-  dubstep: { xover: 110, mono: 200, width: 0.88, cents: 11, late: 0.006, sub: 1.25, take: 1.35, soft: 0.9, top: 0.28 },
-  brostep: { xover: 115, mono: 200, width: 0.9, cents: 12, late: 0.006, sub: 1.15, take: 1.4, soft: 0.88, top: 0.35 },
-  dnb: { xover: 120, mono: 180, width: 0.76, cents: 9, late: 0.005, sub: 1.28, take: 1.18, soft: 0.85, top: 0.22 },
+  dubstep: { xover: 110, mono: 200, width: 0.92, cents: 12, late: 0.006, sub: 1.42, take: 1.35, soft: 0.9, top: 0.28 },
+  brostep: { xover: 115, mono: 200, width: 0.94, cents: 13, late: 0.006, sub: 1.32, take: 1.4, soft: 0.88, top: 0.35 },
+  dnb: { xover: 120, mono: 180, width: 0.82, cents: 10, late: 0.005, sub: 1.44, take: 1.18, soft: 0.85, top: 0.22 },
   // Drum and bass's flavours: jump-up's stabs wide and bright with more top; the dark one
   // wider and dirtier; liquid and deep narrower, their sub in charge, with little top.
-  dnbJump: { xover: 120, mono: 180, width: 0.8, cents: 10, late: 0.005, sub: 1.42, take: 1.12, soft: 0.85, top: 0.25 },
-  dnbDark: { xover: 120, mono: 180, width: 0.84, cents: 11, late: 0.006, sub: 1.28, take: 1.22, soft: 0.85, top: 0.26 },
-  dnbLiquid: { xover: 120, mono: 180, width: 0.58, cents: 6, late: 0.004, sub: 1.25, take: 0.92, soft: 0.75, top: 0.08 },
-  dnbDeep: { xover: 110, mono: 200, width: 0.44, cents: 5, late: 0.004, sub: 1.45, take: 0.8, soft: 0.7, top: 0 },
-  dnbRave: { xover: 120, mono: 180, width: 0.74, cents: 9, late: 0.005, sub: 1.2, take: 1.15, soft: 0.85, top: 0.22 },
-  electro: { xover: 115, mono: 180, width: 0.65, cents: 8, late: 0.004, sub: 1.1, take: 0.85, soft: 0.65, top: 0.16 },
+  dnbJump: { xover: 120, mono: 180, width: 0.84, cents: 11, late: 0.005, sub: 1.54, take: 1.12, soft: 0.85, top: 0.25 },
+  dnbDark: { xover: 120, mono: 180, width: 0.88, cents: 12, late: 0.006, sub: 1.44, take: 1.22, soft: 0.85, top: 0.26 },
+  dnbLiquid: { xover: 120, mono: 180, width: 0.64, cents: 7, late: 0.004, sub: 1.36, take: 0.92, soft: 0.75, top: 0.08 },
+  dnbDeep: { xover: 110, mono: 200, width: 0.48, cents: 6, late: 0.004, sub: 1.55, take: 0.8, soft: 0.7, top: 0 },
+  dnbRave: { xover: 120, mono: 180, width: 0.8, cents: 10, late: 0.005, sub: 1.34, take: 1.15, soft: 0.85, top: 0.22 },
+  electro: { xover: 115, mono: 180, width: 0.74, cents: 9, late: 0.004, sub: 1.28, take: 0.85, soft: 0.65, top: 0.16 },
   lofiHouse: { xover: 130, mono: 190, width: 0.52, cents: 6, late: 0.004, sub: 0.92, take: 0.82, soft: 0.8, top: 0.08 },
   nudisco: { xover: 130, mono: 200, width: 0.35, cents: 6, late: 0.004, sub: 0.45, take: 0.52, soft: 0.5, top: 0 },
   // The club genres (engine/src/lofi-club.ts). Breakbeat's rolling reese is as wide as drum
   // and bass's; funky house and UK garage keep a dead-mono sub under wider stereo mids;
   // private school's log drum crosses over low and barely spreads.
-  breakbeat: { xover: 120, mono: 180, width: 0.7, cents: 8, late: 0.005, sub: 1.25, take: 0.9, soft: 0.8, top: 0.35 },
+  breakbeat: { xover: 120, mono: 180, width: 0.82, cents: 10, late: 0.005, sub: 1.56, take: 0.9, soft: 0.8, top: 0.3 },
   funkyHouse: { xover: 120, mono: 200, width: 0.38, cents: 5, late: 0.004, sub: 1.05, take: 0.6, soft: 0.55, top: 0.05 },
   ukGarage: { xover: 130, mono: 200, width: 0.6, cents: 7, late: 0.004, sub: 1.22, take: 0.7, soft: 0.75, top: 0.15 },
   privateSchool: { xover: 70, mono: 220, width: 0.2, cents: 3, late: 0.003, sub: 0.35, take: 0.85, soft: 0.85, top: 0 },
