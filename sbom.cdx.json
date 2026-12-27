@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:64057f42-830e-44ae-8594-710aa838cd11",
+  "serialNumber": "urn:uuid:dc2bdbe4-1c39-4e31-88a8-d85189d4062e",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-25T07:27:32.252Z",
+    "timestamp": "2026-12-27T20:55:55.691Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -388,31 +388,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/async-broadcast@0.7.2",
-      "name": "async-broadcast",
-      "version": "0.7.2",
-      "purl": "pkg:cargo/async-broadcast@0.7.2",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "435a87a52755b8f27fcf321ac4f04b2802e337c8c4872923137471ec39c37532"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/async-channel@2.5.0",
       "name": "async-channel",
       "version": "2.5.0",
@@ -427,181 +402,6 @@
         {
           "alg": "SHA-256",
           "content": "924ed96dd52d1b75e9c1a3e6275715fd320f5f9439fb5a4a11fa51f4221158d2"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/async-executor@1.14.1",
-      "name": "async-executor",
-      "version": "1.14.1",
-      "purl": "pkg:cargo/async-executor@1.14.1",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "f426a31126c735126297bc5ea7a521263c9faff4f63ca415267ee625651c4f37"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/async-io@2.7.0",
-      "name": "async-io",
-      "version": "2.7.0",
-      "purl": "pkg:cargo/async-io@2.7.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "a2e652d45e3db18e801f4895dee115f87caeffee0b3b991606756c2c8a950087"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/async-lock@3.5.0",
-      "name": "async-lock",
-      "version": "3.5.0",
-      "purl": "pkg:cargo/async-lock@3.5.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "0876700b0d007ad25d5508865a4259c3af9af6d296bf663a0d586d0bc3369f6f"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/async-process@2.6.0",
-      "name": "async-process",
-      "version": "2.6.0",
-      "purl": "pkg:cargo/async-process@2.6.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "9d70bec07044e0c42fcd4189783da1f378c3664e63145570fe43599b76a7dfba"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/async-recursion@1.2.0",
-      "name": "async-recursion",
-      "version": "1.2.0",
-      "purl": "pkg:cargo/async-recursion@1.2.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "4f8abc12baad266b1c8cec146854c195b5864b4221d4b2ca7296a7ae82d9e451"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/async-signal@0.2.15",
-      "name": "async-signal",
-      "version": "0.2.15",
-      "purl": "pkg:cargo/async-signal@0.2.15",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "779776577c3b472c39320a898d999b19e3d31f416bfb5818df71c2f50dc5b17b"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/async-task@4.8.0",
-      "name": "async-task",
-      "version": "4.8.0",
-      "purl": "pkg:cargo/async-task@4.8.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "ba73fde82d895a41b0f864a3657264424d9804474e343edc5ca2a4a804218736"
         }
       ],
       "properties": [
@@ -1214,31 +1014,6 @@
         {
           "alg": "SHA-256",
           "content": "cdeb9d870516001442e364c5220d3574d2da8dc765554b4a617230d33fa58ef5"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/blocking@1.7.0",
-      "name": "blocking",
-      "version": "1.7.0",
-      "purl": "pkg:cargo/blocking@1.7.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "a70e4329df6cb94385eed412ec92375c3cdd8a6e502493d1229b6414e4036dfa"
         }
       ],
       "properties": [
@@ -3856,56 +3631,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/enumflags2@0.7.12",
-      "name": "enumflags2",
-      "version": "0.7.12",
-      "purl": "pkg:cargo/enumflags2@0.7.12",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "1027f7680c853e056ebcec683615fb6fbbc07dbaa13b4d5d9442b146ded4ecef"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/enumflags2_derive@0.7.12",
-      "name": "enumflags2_derive",
-      "version": "0.7.12",
-      "purl": "pkg:cargo/enumflags2_derive@0.7.12",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "67c78a4d8fdf9953a5c9d458f9efe940fd97a0cab0941c075a813ac594733827"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/equivalent@1.0.3",
       "name": "equivalent",
       "version": "1.0.3",
@@ -5828,31 +5553,6 @@
         {
           "alg": "SHA-256",
           "content": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/hermit-abi@0.5.3",
-      "name": "hermit-abi",
-      "version": "0.5.3",
-      "purl": "pkg:cargo/hermit-abi@0.5.3",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
         }
       ],
       "properties": [
@@ -10552,31 +10252,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/piper@0.2.5",
-      "name": "piper",
-      "version": "0.2.5",
-      "purl": "pkg:cargo/piper@0.2.5",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "c835479a4443ded371d6c535cbfd8d31ad92c5d23ae9770a61bc155e4992a3c1"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/pkcs8@0.11.0",
       "name": "pkcs8",
       "version": "0.11.0",
@@ -10668,31 +10343,6 @@
         {
           "alg": "SHA-256",
           "content": "60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/polling@3.12.0",
-      "name": "polling",
-      "version": "3.12.0",
-      "purl": "pkg:cargo/polling@3.12.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "7ef68681b8567f8908e84dbaf3e0ca8d6200671d9c4b6b791b6ced20341465bb"
         }
       ],
       "properties": [
@@ -14085,12 +13735,6 @@
           "expression": "Apache-2.0 OR MIT"
         }
       ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "14a226bfb8189ec4ab2c1936e66330ad06c44d9f6c54a674338208491dee177f"
-        }
-      ],
       "properties": [
         {
           "name": "lolly:source",
@@ -14133,12 +13777,6 @@
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "726b6da0dd5bd1344f84f4108a622c07d01923baacb5c803a605189672c5352f"
         }
       ],
       "properties": [
@@ -16923,31 +16561,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/windows-registry@0.101.0",
-      "name": "windows-registry",
-      "version": "0.101.0",
-      "purl": "pkg:cargo/windows-registry@0.101.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "12fbe4d85e19fcacc2735a3585205c4fb144b6a434db14d4c17919f2caca2ae7"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/windows-registry@0.6.1",
       "name": "windows-registry",
       "version": "0.6.1",
@@ -16973,31 +16586,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/windows-result@0.101.0",
-      "name": "windows-result",
-      "version": "0.101.0",
-      "purl": "pkg:cargo/windows-result@0.101.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "a02baed928b12dbc90e3a37d1504af179d275e13427510f6bcded0607c9251a7"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:cargo/windows-result@0.4.1",
       "name": "windows-result",
       "version": "0.4.1",
@@ -17012,31 +16600,6 @@
         {
           "alg": "SHA-256",
           "content": "7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/windows-strings@0.101.0",
-      "name": "windows-strings",
-      "version": "0.101.0",
-      "purl": "pkg:cargo/windows-strings@0.101.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "3301e29c2a308301e0e84fe4242684b1310864f3e15aba65b4ae41f1a44f7f95"
         }
       ],
       "properties": [
@@ -18091,10 +17654,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zbus@5.19.0",
+      "bom-ref": "pkg:cargo/zbus@6.9.0",
       "name": "zbus",
-      "version": "5.19.0",
-      "purl": "pkg:cargo/zbus@5.19.0",
+      "version": "6.9.0",
+      "purl": "pkg:cargo/zbus@6.9.0",
       "scope": "required",
       "licenses": [
         {
@@ -18106,7 +17669,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5db4be7c075cb421e4b7ee645541604239bd243ba7c357511f4ff3a74b555907"
+          "content": "e4adc72f1c326825fe21d3f56b348c70f0c300910f33154204b9b661f0803142"
         }
       ],
       "properties": [
@@ -18118,37 +17681,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zbus@6.8.0",
-      "name": "zbus",
-      "version": "6.8.0",
-      "purl": "pkg:cargo/zbus@6.8.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "9aefdaeb64fd23280fd64bb0a13426ee68489806517c05b2702156b0c7199882"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/zbus_macros@5.19.0",
+      "bom-ref": "pkg:cargo/zbus_macros@6.9.0",
       "name": "zbus_macros",
-      "version": "5.19.0",
-      "purl": "pkg:cargo/zbus_macros@5.19.0",
+      "version": "6.9.0",
+      "purl": "pkg:cargo/zbus_macros@6.9.0",
       "scope": "required",
       "licenses": [
         {
@@ -18160,61 +17696,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2990635d09ade6df1868f72f8cac69a876a90981e8bd3c40b1be413f8dc88f40"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/zbus_macros@6.8.0",
-      "name": "zbus_macros",
-      "version": "6.8.0",
-      "purl": "pkg:cargo/zbus_macros@6.8.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "1dfa059ddc1df07102fa4990cce0fa04b784ed11da0633e4ef77b0fdf088b9e8"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/zbus_names@4.3.5",
-      "name": "zbus_names",
-      "version": "4.3.5",
-      "purl": "pkg:cargo/zbus_names@4.3.5",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "812a12be4ead7a59e18ea8f047d08add0066b73bc62fc1467066a2472ae088dd"
+          "content": "20a1d9475002d1c9c4384c132dc115c530a26780472885d271202e1c7366e375"
         }
       ],
       "properties": [
@@ -18689,87 +18171,6 @@
         {
           "alg": "SHA-256",
           "content": "6eb1cee40a2340f6da285a47e41ff72a40a3a62b23ded56a1612683014489165"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/zvariant@5.15.1",
-      "name": "zvariant",
-      "version": "5.15.1",
-      "purl": "pkg:cargo/zvariant@5.15.1",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "80bf6d6cd6a4b601acb64cfb8284cdc643fcfa75ef26ae3c46ec8aa4e8a1fbb7"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/zvariant_derive@5.15.1",
-      "name": "zvariant_derive",
-      "version": "5.15.1",
-      "purl": "pkg:cargo/zvariant_derive@5.15.1",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "ef2672456ba1cb54b5eaec136e63135b3c7495fb938e53b28a62e633496d486d"
-        }
-      ],
-      "properties": [
-        {
-          "name": "lolly:source",
-          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/zvariant_utils@4.2.0",
-      "name": "zvariant_utils",
-      "version": "4.2.0",
-      "purl": "pkg:cargo/zvariant_utils@4.2.0",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "bad0294361a320b694a328460dc73add56c306150f5cb6bfafc44446120008a3"
         }
       ],
       "properties": [
