@@ -30,5 +30,6 @@ url = "2"
 
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2-foundation = { version = "0.3.2", features = ["NSString", "NSURL"] }
+objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["UIScene", "UISceneDefinitions", "UISceneSession", "UIWindow", "UIWindowScene"] }
 objc2 = "0.6"
 block2 = "0.6"
