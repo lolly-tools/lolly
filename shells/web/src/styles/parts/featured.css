@@ -771,9 +771,8 @@ html[data-a11y-motion="reduce"] .featured--coverflow .featured-go { transition: 
   }
 }
 
-/* Use the same touch treatment on iPad as on iPhone. Translucency and crisp
-   highlights remain on every glass tile; only the resting selected tile samples
-   a blurred backdrop, keeping a swipe from rerasterising a stack of filters. */
+/* Keep side covers free of edge highlights on touch screens. Only the
+   resting selected tile samples a blurred backdrop. */
 @media (pointer: coarse) {
   .featured--coverflow .ftile {
     -webkit-backdrop-filter: none;
@@ -781,7 +780,6 @@ html[data-a11y-motion="reduce"] .featured--coverflow .featured-go { transition: 
   }
   .featured--coverflow .ftile-link {
     background: linear-gradient(150deg,  var(--ui-color-surface-muted), var(--ui-color-surface-muted));
-    box-shadow: var(--ui-effect-bevel), inset 0 0 0 1px #fff2;
     transition: none;
   }
   .featured--coverflow .ftile-img { filter: none; }
