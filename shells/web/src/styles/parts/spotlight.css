@@ -299,6 +299,20 @@ html[data-a11y-motion="reduce"] .spotlight-scope-pill { transition: none; }
 .spotlight-opt--own .spotlight-opt-icon,
 .spotlight-opt[data-group="ask"] .spotlight-opt-icon { color: hsl(var(--primary-text)); }
 
+.spotlight-opt[data-group="ask"] {
+  background: hsl(var(--primary) / 0.08);
+  color: hsl(var(--primary-text));
+}
+.spotlight-opt[data-group="ask"]:is(:hover, .is-active) {
+  background: hsl(var(--primary) / 0.16);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.spotlight-opt[data-group="ask"] .spotlight-opt-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .spotlight-empty {
   padding: 14px 12px;
   font-size: var(--fs-md);

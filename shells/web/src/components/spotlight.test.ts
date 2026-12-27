@@ -42,6 +42,7 @@ const { registerProvider, resetProviders, GROUP_CAP, OWN_GROUP_CAP } = await imp
 type SearchHit = import('../lib/search/registry.ts').SearchHit;
 type SearchProvider = import('../lib/search/registry.ts').SearchProvider;
 type SearchGroupId = import('../lib/search/registry.ts').SearchGroupId;
+const { createAskProvider } = await import('../lib/search/providers/ask.ts');
 const { SEARCH_DEBOUNCE_MS } = await import('../lib/search/match.ts');
 
 // Seam overrides BEFORE boot - the provider chunk never loads, navigation is
@@ -408,7 +409,9 @@ test('openSpotlight modal works inside tool routes, shows tool guides in zero-qu
   assert.ok(modalInput);
   assert.equal(groupLabels()[0], 'Read the guide');
 
-  // Pressing Enter on the first row (the active tool's guide) opens it in the Docs Reader without leaving the tool!
+  assert.equal(rows()[0]?.dataset.href, '#/ask');
+  assert.equal(rows().filter(row => row.dataset.group === 'ask').length, 1);
+  // Enter still opens the active tool's guide in the reader.
   modalInput.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
   assert.deepEqual(docsOpened, ['#/docs/create/cards?h=print']);
   assert.deepEqual(navigations, [], 'stayed inside #/tool/card-deck');
@@ -518,17 +521,47 @@ test('dismissing modal search preserves a query typed before the debounce fires'
   } finally { release(); clearSearchBar(); }
 });
 
-test('Ask Lolly fallback does not inflate match count when zero content hits match', async () => {
+test('Ask leads the current view, preserves the question and leaves plain Enter on the first match', async () => {
   resetProviders();
-  registerProvider({
-    id: 'ask',
-    search: async () => [{ icon: '', title: 'Ask Lolly: zzzzunmatched', href: '#/ask?q=zzzzunmatched', score: 1 }],
-  });
+  applySearchBarRoute('search', 'gallery');
+  registerProvider(fakeProvider('projects', 1));
+  registerProvider(createAskProvider());
+  registerProvider(fakeProvider('tools', 2));
+  navigations.length = 0;
+  type('qr');
+  await settle();
+  assert.equal(rows()[0]?.dataset.group, 'ask');
+  assert.equal(rows()[1]?.dataset.group, 'tools');
+  assert.equal(document.querySelector('.spotlight-status')?.textContent, '3 results');
+  key('Enter');
+  assert.deepEqual(navigations, ['#/hit/tools/0']);
+
+  const query = 'QR & <Logo>?';
+  const list = panel()!.querySelector<HTMLElement>('.spotlight-list')!;
+  list.scrollTop = 250;
+  type(query);
+  await settle();
+  assert.equal(list.scrollTop, 0);
+  const action = rows()[0]!;
+  assert.equal(action.querySelector('.spotlight-opt-title')?.textContent, 'Ask Lolly: ' + query);
+  assert.equal(action.querySelector('logo'), null);
+  key('ArrowDown');
+  assert.equal(input().getAttribute('aria-activedescendant'), action.id);
+  assert.equal(action.getAttribute('aria-selected'), 'true');
+  key('Enter', { ctrlKey: true });
+  assert.equal(tabs.at(-1), '#/ask?q=' + encodeURIComponent(query));
+  clearSearchBar();
+});
+
+test('Ask leads the empty notice and does not inflate the match count', async () => {
+  resetProviders();
+  registerProvider(createAskProvider());
   type('zzzzunmatched');
   await settle();
   assert.equal(isOpen(), true);
   assert.equal(document.querySelector('.spotlight-status')?.textContent, '0 results');
-  assert.ok(panel()!.querySelector('.spotlight-empty'), 'shows explicit zero-matches notice above fallback action');
+  assert.equal(rows()[0]?.dataset.group, 'ask');
+  assert.ok(rows()[0]?.nextElementSibling?.classList.contains('spotlight-empty'));
   assert.equal(rows().length, 1);
   clearSearchBar();
 });
@@ -536,6 +569,7 @@ test('Ask Lolly fallback does not inflate match count when zero content hits mat
 test('inside a project folder (#/p/<id>), Spotlight scopes to In {Folder} first and switches to Search all projects in 1 click', async () => {
   const { rememberFolderScopeName } = await import('../lib/search/folder-scope.ts');
   resetProviders();
+  registerProvider(createAskProvider());
   rememberFolderScopeName('winter-2026', 'Winter campaign 2026');
   registerProvider({
     id: 'projects',
@@ -555,6 +589,9 @@ test('inside a project folder (#/p/<id>), Spotlight scopes to In {Folder} first 
     assert.equal(scopeBar.hidden, false);
     assert.equal(scopeBar.querySelector('[data-scope-mode="folder"]')?.textContent, 'In Winter campaign 2026');
     assert.deepEqual(groupLabels(), ['In Winter campaign 2026']);
+    assert.equal(rows()[0]?.dataset.group, 'ask');
+    assert.equal(rows()[1]?.dataset.group, 'projects');
+    assert.equal(document.querySelector('.spotlight-status')?.textContent, '1 result');
     const seeAllLocal = panel()!.querySelector<HTMLElement>('.spotlight-see-all:not(.spotlight-scope-switch)')!;
     assert.equal(seeAllLocal.dataset.href, '#/p/winter-2026?q=harbour', 'See all stays inside the open folder');
     const switchRow = panel()!.querySelector<HTMLElement>('[data-spotlight-scope="all"]')!;
@@ -564,6 +601,8 @@ test('inside a project folder (#/p/<id>), Spotlight scopes to In {Folder} first 
     switchRow.click();
     await settle();
     assert.deepEqual(groupLabels(), ['In Winter campaign 2026', 'Other folders', 'Tools']);
+    assert.equal(rows()[0]?.dataset.group, 'ask');
+    assert.equal(rows().filter(row => row.dataset.group === 'ask').length, 1);
     const badges = [...panel()!.querySelectorAll<HTMLElement>('.spotlight-opt-badge')].map((b) => b.textContent);
     assert.deepEqual(badges, ['Summer 2025']);
   } finally {

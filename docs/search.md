@@ -48,7 +48,9 @@ The keyboard shortcut also opens Spotlight inside a tool. Outside the app, the i
 <!--i:eti-grid-->
 ## What it finds
 
-Results are grouped by kind. The current view’s group comes first.
+Choose [Ask Lolly](/info/ask.html) at the top of Spotlight to send your search as a question. Try `show me the logo` to see matching assets.
+
+Below Ask, results are grouped by kind. The current view’s group comes first.
 
 | Group | What it matches | Try typing |
 |---|---|---|
@@ -57,7 +59,6 @@ Results are grouped by kind. The current view’s group comes first.
 | **Assets** | The design system's images, logos, audio and fonts, and your uploads, by name, id, tag, category and format. Not what is in the picture. | `logo`, `svg` |
 | **Settings** | Every settings section, the four accessibility preferences and the feature flags, by name and by the words people search for. | `dark mode`, `calm`, `storage` |
 | **Docs** | Every published page and heading of these guides, with the page you meant ahead of its own sections. | `export` |
-| **Ask Lolly** | Always last: one row that hands what you typed to [Ask Lolly](/info/ask.html), which answers with a quoted section of the guides. | any question |
 
 Matching ignores case and accents, so `cafe` finds "Café". Search does not list the app's own workbenches yet, such as Lolly Verify, Convert, Unpack, the Lolly Colour Lab and the spreadsheet. Open them from the **Utilities** tab, or open Lolly Verify from the bar.
 
@@ -71,7 +72,7 @@ On the Tools gallery, Utilities, Assets and Projects, the grid filters as you ty
 - Matches from that folder and its sub-folders lead under **In *Folder***, and **See all in *Folder*** keeps you inside that folder with the filter applied.
 - Press **Search all projects** in the scope bar (or select the keyboard-reachable **Search all projects** row below the folder matches) to search every folder. When the current folder has no matches, Spotlight notes **No matches in *Folder*** and lists matches from **Other folders** below, each badged with its folder path even on narrow phone screens.
 
-![the search panel open above the bar, with results grouped by kind for a typed query, the tools grid behind it already filtered to match](/t/url-shot?url=%2F%23%2F&width=1440&height=820&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&drive=press%3Ac%7Con%3D.gallery-search%3Bpress%3Ah%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3At%3Bwait%3A900&walker=1&format=svg&dark=1&filename=srch-spotlight-results)
+![Spotlight with Ask Lolly above the matching tools and guides for chart](/t/url-shot?url=%2F%23%2F&width=1440&height=820&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&drive=click%3A%5Bdata-spotlight-open%5D%3Bpress%3Ac%7Con%3D.spotlight-input%3Bpress%3Ah%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3At%3Bwait%3A900&walker=1&format=svg&cropSelector=.spotlight-panel&dark=1&filename=srch-spotlight-results)
 
 Every result is a link you can bookmark or paste. A tool opens at `#/tool/<id>`, and `#/settings?tab=<device|brand|caps|activity>` opens Settings on that tab. A **Projects** result points at a saved slot on this device (`#/tool/<tool>?slot=…`), so that link works only on this device.
 
@@ -80,7 +81,8 @@ Every result is a link you can bookmark or paste. A tool opens at `#/tool/<id>`,
 
 - **Ctrl-Space** jumps to the field. On a wide screen with a mouse or trackpad, a small `⌃␣` chip in the empty field shows the shortcut. Cmd-Space also works where the system allows, but macOS keeps Cmd-Space for Spotlight. Use Ctrl-Space.
 - The **arrow keys** walk every row across every group.
-- **Enter** opens the highlighted row, and **Cmd/Ctrl-Enter** opens it in a new tab.
+- **Enter** opens the first match. If nothing matches, Enter asks Lolly.
+- Press **↓** once to highlight **Ask Lolly**. **Enter** opens the highlighted row. **Cmd/Ctrl-Enter** opens the row in a new tab.
 - **Escape** backs out a step at a time: it closes the panel, then clears what you typed, then leaves the field.
 
 <!--i:eti-gauge-->
