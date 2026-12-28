@@ -4,11 +4,7 @@
  * of the gallery and holds no space, offers one action by audience, settles the welcome on any explicit
  * choice, leaves it alone on a
  * route change, moves rather than repeats when the gallery re-mounts, arrives in the
- * gallery's first paint rather than before or after it, and keeps maintenance waiting
- * only while the mark draws.
- *
- * Run directly (the module imports its stylesheet, so the CSS stub is required):
- *   node --import ./tests/css-stub.mjs --test shells/web/src/components/welcome-hero.test.ts
+ * gallery's first paint rather than before or after it, and lets maintenance start immediately.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -59,15 +55,15 @@ test('the greeting opens in the gallery, one title and one action', async () => 
   assert.equal(hero()!.querySelector('.welcome-hero-link--quiet')!.getAttribute('href'), '#/docs/trust/privacy', 'What we store is one press away');
   assert.equal(hero()!.querySelectorAll('.welcome-hero-go').length, 1, 'one primary action');
   assert.equal(hero()!.querySelector('.welcome-hero-go')!.getAttribute('data-choice'), 'make');
-  assert.equal(hero()!.querySelector('.welcome-hero-go')!.textContent, 'Edit this design');
+  assert.equal(hero()!.querySelector('.welcome-hero-go')!.textContent, 'Open sample poster');
   assert.ok(hero()!.querySelector('.welcome-specimen'), 'shows the mini poster specimen');
-  assert.equal(hero()!.querySelector('.fauna-slot'), null, 'one thing to look at: the mark, no drawing beside the action');
+  assert.equal(hero()!.querySelector('.welcome-hero-mark'), null);
   assert.equal(document.querySelector('dialog'), null, 'no modal');
   closeWelcomeHero();
   await done;
 });
 
-test('a blank install is offered Design System Setup, and Lolly Demo Edit this design', async () => {
+test('a blank install is offered Design System Setup, and Lolly Demo Open sample poster', async () => {
   await fresh();
   const done = showWelcomeHero(gallery(), { audience: 'blank' });
   assert.equal(hero()!.querySelector('.welcome-hero-go')!.getAttribute('data-choice'), 'brand');
@@ -98,12 +94,12 @@ test('a blank install with a host to install through is offered colours in place
   await done;
 });
 
-test('Lolly Demo keeps Edit this design and offers the colours and live specimen above the button', async () => {
+test('Lolly Demo keeps Open sample poster and offers the colours and live specimen above the button', async () => {
   await fresh();
   const brandHost = {} as NonNullable<Parameters<typeof showWelcomeHero>[1]['brandHost']>;
   const done = showWelcomeHero(gallery(), { audience: 'demo', brandHost });
   assert.equal(hero()!.querySelector('.welcome-hero-go')!.getAttribute('data-choice'), 'make');
-  assert.equal(hero()!.querySelector('.welcome-hero-go')!.textContent, 'Edit this design');
+  assert.equal(hero()!.querySelector('.welcome-hero-go')!.textContent, 'Open sample poster');
   assert.equal(hero()!.querySelectorAll('.welcome-hero-swatch[data-colour]').length, 5);
   assert.ok(hero()!.querySelector('.welcome-specimen'));
   const card = hero()!.querySelector<HTMLElement>('.welcome-hero-card')!;
@@ -116,7 +112,7 @@ test('Lolly Demo keeps Edit this design and offers the colours and live specimen
   await done;
 });
 
-test('Edit this design or clicking the mini poster specimen opens Design and settles the welcome', async () => {
+test('Open sample poster or clicking the mini poster specimen opens Design and settles the welcome', async () => {
   await fresh();
   let done = showWelcomeHero(gallery(), { audience: 'demo' });
   click('.welcome-hero-go[data-choice="make"]');
@@ -221,34 +217,12 @@ test('a later visit puts the greeting in the gallery\'s first paint, and the dec
   assert.equal(localStorage.getItem('lolly-privacy-ack'), null, 'nor counted as an answer about privacy');
 });
 
-/** A stand-in IntersectionObserver whose band comes into view when `show()` is called. */
-let show = (): void => {};
-class SeenObserver {
-  readonly cb: (entries: Array<{ isIntersecting: boolean }>) => void;
-  constructor(cb: (entries: Array<{ isIntersecting: boolean }>) => void) { this.cb = cb; }
-  observe(): void { show = () => this.cb([{ isIntersecting: true }]); }
-  disconnect(): void {}
-}
-
-test('the mark waits to be seen, draws once, and maintenance waits only for the drawing', async () => {
+test('the greeting leaves maintenance free to start immediately', async () => {
   await fresh();
-  Object.assign(globalThis, { IntersectionObserver: SeenObserver });
-  try {
-    const done = showWelcomeHero(gallery(), { audience: 'demo' });
-    assert.ok(!hero()!.classList.contains('is-drawing') && !hero()!.classList.contains('is-settled'), 'not drawn before the band is seen');
-    assert.equal(await maintenanceMayStart(), false, 'held while the mark waits and draws');
-    show();
-    assert.ok(hero()!.classList.contains('is-drawing'), 'drawing once in view');
-    // A gallery re-mount mid-drawing shows the mark finished rather than drawing it twice.
-    void showWelcomeHero(gallery(), { audience: 'demo' });
-    assert.ok(hero()!.classList.contains('is-settled'));
-    assert.equal(localStorage.getItem('lolly-welcome-mark-drawn'), '1', 'a later visit shows the finished mark');
-    assert.equal(await maintenanceMayStart(), true, 'released once drawn');
-    closeWelcomeHero();
-    await done;
-  } finally {
-    Reflect.deleteProperty(globalThis, 'IntersectionObserver');
-  }
+  const done = showWelcomeHero(gallery(), { audience: 'demo' });
+  assert.equal(await maintenanceMayStart(), true);
+  closeWelcomeHero();
+  await done;
 });
 
 test('the language chip shows only when the detected language may be wrong', () => {

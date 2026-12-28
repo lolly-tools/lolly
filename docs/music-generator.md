@@ -4,7 +4,7 @@ The music generator makes a track in any of Lolly's genres, from lofi and jazz t
 
 Music you make here comes under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/): free for any use, including commercial use, as long as you credit Lolly with the line **Music made with Lolly (https://lolly.tools), CC BY 4.0**. [Use your music](#use-your-music) explains how to credit a track.
 
-Open **Music generator** from **Utilities**, or go to [the music generator](/#/music). [Free background music](/info/background-music.html) has a short sample of every genre.
+Open **Music generator** from **Tools**, or go to [the music generator](/#/music). [Free background music](/info/background-music.html) has a short sample of every genre.
 
 ![The music generator playing a Sugar track: the bar of controls along the top, the Tune and Mix sections, then the track itself, with the sections along the top and a lane each for Melody, Chords, Bass, Drums and Ear candy, every note drawn](/t/url-shot?url=%2F%23%2Fmusic%3Fstyle%3Dsugar%26seed%3D7%26bars%3D64&width=1440&height=900&dpi=192&waitMs=3200&walker=1&format=svg&dark=1&filename=music-studio)
 
@@ -49,6 +49,15 @@ Each change is saved at once. The note that says what changed has **Undo**. Pres
 
 ![Manage in the genre picker: each genre in a row with a star and an eye, Jazz starred and Metal hidden](/t/url-shot?url=%2F%23%2Fmusic%3Fstyle%3Dsugar%26seed%3D7%26bars%3D64&width=1440&height=900&dpi=192&waitMs=3200&drive=click%3A.ms-genre%3Bwait%3A600%3Bclick%3A%5Bdata-manage-toggle%5D%3Bwait%3A300%3Bclick%3A%5Bdata-genre-pref%3D%22favourite%22%5D%5Bdata-genre%3D%22jazz%22%5D%3Bclick%3A%5Bdata-genre-pref%3D%22hidden%22%5D%5Bdata-genre%3D%22metal%22%5D%3Bwait%3A600&css=.undo-toasts%7Bdisplay%3Anone%21important%7D&cropSelector=.msg&walker=1&format=svg&dark=1&filename=music-genre-manage)
 
+### Make a cat song with MeowCore
+
+**Kitten electro** and **Puppy bounce** both open with **Meowee**. Listen for the kitten's meow turning into the long *ee* of the sung Lolly tag.
+
+- [Open Kitten electro](/#/music?style=meowcore&seed=101&bars=64&lock=genre). Press play and listen for a kitten and a bigger cat taking turns. Try **Solo** on **Melody** to hear the cats on their own.
+- [Open Puppy bounce](/#/music?style=meowBounce&seed=818&bars=64&lock=genre). Press play and listen for three little notes, then bark back on the last beat with the puppy.
+
+Both links open with the padlock closed. Press **Shuffle** to try another of the ten MeowCore styles. To play the same tune as a friend, share the track link.
+
 <!--i:eti-repeat-->
 ## Shuffle, the seed and the padlock
 
@@ -56,7 +65,7 @@ Every tune comes from its genre and a **seed**, a whole number. The same genre a
 
 - **Shuffle**, the round button with the crossing arrows, draws a new genre, seed and sound. Hold Shift as you press Shuffle to change only the sound and keep the genre, the seed and the key.
 - **The seed.** Type a number, step with the arrows, or drag across the number to slide through seeds.
-- **The padlock** between shuffle and the genre button decides whether shuffle may change the genre. Open, shuffle draws any genre. Closed, shuffle stays in the genre you chose and draws a new seed and sound. Your choice is kept with your profile.
+- **The padlock** between shuffle and the genre button decides whether shuffle may change the genre. Open, shuffle draws any genre. Closed, shuffle stays in the genre you chose and draws a new seed and sound. In **MeowCore** and **D&B**, shuffle also picks another flavour of that genre. Your choice is kept with your profile.
 
 A closed padlock travels in a link as `lock=genre`. Whoever opens that link shuffles within the same genre until they open the padlock. The **Make your own** buttons on the [genre pages](/info/background-music.html) use this link to keep you in the genre you came for.
 

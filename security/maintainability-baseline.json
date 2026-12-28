@@ -119,15 +119,15 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1999,
-      "largestFunctionLines": 1501,
+      "lines": 1998,
+      "largestFunctionLines": 1489,
       "importFanIn": 1,
       "importFanOut": 86,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {
-      "lines": 1515,
-      "largestFunctionLines": 1654,
+      "lines": 1513,
+      "largestFunctionLines": 1652,
       "importFanIn": 1,
       "importFanOut": 45,
       "typeEscapes": 0

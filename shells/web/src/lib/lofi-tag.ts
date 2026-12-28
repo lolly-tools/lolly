@@ -47,7 +47,7 @@ export function lollyTag(k: VoiceKit, out: AudioNode, t: number, midi: number, v
   const src = ctx.createBufferSource();
   src.buffer = buf;
   const g = ctx.createGain();
-  g.gain.value = TAG_LEVEL * vel * (delivery === 'whisper' ? 0.65 : 1);
+  g.gain.value = TAG_LEVEL * vel * (delivery === 'whisper' ? 0.65 : delivery === 'meowee' ? 0.41 : 1);
   src.connect(g).connect(out);
   if (echo && (delivery === 'echo' || delivery === 'sung')) {
     const send = ctx.createGain();

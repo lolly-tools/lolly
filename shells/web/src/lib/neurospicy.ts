@@ -939,7 +939,7 @@ export function trackCategory(t: NeuroTrack): string {
  *  Lolly Sings ahead of any other Lolly Sings track), not A to Z. */
 function lofiRank(t: NeuroTrack): number {
   const i = LOFI_STATION_MOODS.findIndex((m) => lofiId(m) === t.id);
-  return i < 0 ? 100 : i;
+  return i < 0 ? LOFI_STATION_MOODS.length : i;
 }
 
 /** The id of a generated station, for callers outside the player (the docs demo). */

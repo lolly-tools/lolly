@@ -87,7 +87,7 @@ import { pillSliderHtml, showPillSlider } from '../components/pill-slider.ts';
 import { mountModal, type ModalHandle } from '../components/modal.ts';
 import { genreTitle, shuffleIconSvg } from '../lib/genre-icons.ts';
 import { openGenrePicker } from './music-studio/genre-picker.ts';
-import { genreHeroHtml, wireGenreHero, wireGenreLock } from './music-studio/genre-hero.ts';
+import { genreHeroHtml, lockLine, wireGenreHero, wireGenreLock } from './music-studio/genre-hero.ts';
 import { lofiFlavoursHtml, wireLofiFlavours } from './music-studio/lofi-flavours.ts';
 import { autoLabel, composedTag, laneHeadName, sentenceCase, styleKitName, trackName as partName } from './music-studio/track-names.ts';
 import { createStudioHistory, historyButtonsHtml, historyKey, paintHistoryButtons, redoneLine, stableJson, undoneLine } from './music-studio/studio-history.ts';
@@ -113,9 +113,9 @@ const TRACKS: readonly Track[] = ['lead', 'keys', 'bass', 'drums', 'fx'];
 /** The kinds of effect a person can turn off, by name. */
 const FX_FAMILY_LABEL: Record<FxFamily, string> = { voices: 'Voices', console: 'Console', sparkles: 'Sparkles', sweeps: 'Sweeps', birds: 'Aussie birds', waves: 'Waves' };
 /** The producer's tag choices, by name. */
-const TAG_LABEL: Record<string, string> = { off: 'No Lolly tag', spoken: 'Lolly, spoken', shout: 'Lolly, shouted', crowd: 'Lolly, a crowd', sung: 'Lolly, sung', whisper: 'Lolly, whispered', high: 'Lolly, pitched up', deep: 'Lolly, pitched down', robot: 'Lolly, robot', stutter: 'Lolly, stuttered', echo: 'Lolly, echoed' };
+const TAG_LABEL: Record<string, string> = { off: 'No Lolly tag', spoken: 'Lolly, spoken', shout: 'Lolly, shouted', crowd: 'Lolly, a crowd', sung: 'Lolly, sung', whisper: 'Lolly, whispered', high: 'Lolly, pitched up', deep: 'Lolly, pitched down', robot: 'Lolly, robot', stutter: 'Lolly, stuttered', echo: 'Lolly, echoed', meowee: 'Meowee, a cat call' };
 /** The same choices in a word or two, for the effects lane's head, where the menu is narrow. */
-const TAG_SHORT: Record<string, string> = { off: 'No tag', spoken: 'Spoken', shout: 'Shouted', crowd: 'A crowd', sung: 'Sung', whisper: 'Whispered', high: 'Pitched up', deep: 'Pitched down', robot: 'Robot', stutter: 'Stuttered', echo: 'Echoed' };
+const TAG_SHORT: Record<string, string> = { off: 'No tag', spoken: 'Spoken', shout: 'Shouted', crowd: 'A crowd', sung: 'Sung', whisper: 'Whispered', high: 'Pitched up', deep: 'Pitched down', robot: 'Robot', stutter: 'Stuttered', echo: 'Echoed', meowee: 'Meowee' };
 /** Which mix level each track's slider moves. */
 const TRACK_MIX: Record<Track, keyof LofiMix> = { lead: 'lead', keys: 'keys', bass: 'bass', drums: 'drums', fx: 'fx' };
 const DRUM_VOICES = new Set<string>(LOFI_DRUM_VOICES);
@@ -568,7 +568,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   const sectionsNow = (): string[] => { if (sectionsOf.bars !== bars) sectionsOf = { bars, list: bars.map(b => b.section) }; return sectionsOf.list; };
 
   /** The effects lane's rows, by what makes the sound: voices, botanica's place and the sea on top, then the console's sounds and the glitches, its sparkles and bleeps, and the sweeps and pads at the bottom. */
-  const fxRow = (voice: string): number => voice === 'hey' || voice === 'vox' || voice === 'tag' || voice === 'magpie' || voice === 'kookaburra' || voice === 'whipbird' || voice === 'lorikeet' || voice === 'nature' || voice === 'wave' ? 0
+  const fxRow = (voice: string): number => voice === 'cat' || voice === 'ruff' || voice === 'hey' || voice === 'vox' || voice === 'tag' || voice === 'magpie' || voice === 'kookaburra' || voice === 'whipbird' || voice === 'lorikeet' || voice === 'nature' || voice === 'wave' ? 0
     : voice === 'game' || voice === 'coin' || voice === 'fm' || voice === 'glitch' ? 1 : voice === 'sparkle' || voice === 'blip' ? 2 : 3;
 
   /**
@@ -1354,9 +1354,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     flavours.paint(state.mood);
     lock.paint();
     const shuffle = q<HTMLElement>('[data-shuffle]');
-    const label = shuffleGenres
-      ? t('Shuffle: a new genre, seed and sound')
-      : tRaw('Shuffle: a new seed and sound in {genre}. The genre is locked.', { genre: genreTitle(state.mood) });
+    const label = shuffleGenres ? t('Shuffle: a new genre, seed and sound') : lockLine(true, state.mood);
     shuffle.setAttribute('aria-label', label);
     shuffle.title = label;
   };
