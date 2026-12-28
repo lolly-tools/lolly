@@ -485,6 +485,14 @@ Set `approvalChain` on a destination to an existing chain id. Creation then retu
 is the delivery id, whose record already binds the destination version, name, format, size and
 digest, and a final approval sends that exact staged record.
 
+The reviewer sees the picture, the words of the post, the destination, the send time and the file's
+name, size and SHA-256, and can download the exact file. The request keeps these fixed: a different
+file, title or destination needs a new delivery.
+
+A script that approves or rejects a delivery reads the approval first and sends its
+`deliveryReview.digest` back as `deliveryDigest`. A missing or old value gets
+`409 DELIVERY_SUBJECT_CHANGED`.
+
 - A rejection becomes the final delivery state `rejected`, and a withdrawal becomes `cancelled`.
   Neither can be relabelled as a transport failure or bypassed through the retry route.
 - A configured chain that does not exist fails closed, before the request body is accepted.

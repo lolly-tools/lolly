@@ -111,13 +111,14 @@ The `export` override opens with `export * from '../../web/src/bridge/export.ts'
 
 ## The Rust side, and the Android project
 
-`src-tauri/Cargo.toml` declares `lolly-mobile`, edition 2021, with `tauri` (`devtools` feature), `tauri-plugin-fs`, bounded native `reqwest` commands, `serde` and `serde_json`. `src-tauri/capabilities/default.json` grants only the filesystem verbs used by state/pack storage and export, with exact scopes for `$APPDATA/saved-state/**`, `$APPDATA/pack-store/**`, and the Lolly subfolder under the platform's Downloads/Files root; it cannot traverse the rest of those base directories. There is no raw HTTP plugin permission: `remote_fetch` accepts only HTTPS, pins public DNS answers, rechecks redirects, strips credentials on cross-origin redirects, and caps headers and bodies while still supporting remote instances and user-chosen providers. The Content Security Policy is a `<meta>` tag in the built `index.html`, written by the shared `../tauri-shared/vite-csp.mjs` plugin, and `tauri.conf.json` keeps `app.security.csp`/`devCsp` null on purpose: with a CSP in the config, Tauri's codegen re-serialises every `.html` asset (the signed tool templates included), so the catalog digests no longer match and no tool loads under the release build's verified-only trust mode (`tests/tauri-csp.test.ts` pins this). `unsafe-eval` remains temporarily because verified built-in tool hooks still use the compatibility executor.
+`src-tauri/Cargo.toml` declares `lolly-mobile`, edition 2021, with `tauri`, `tauri-plugin-fs`, bounded native `reqwest` commands, `serde` and `serde_json`. `src-tauri/capabilities/default.json` grants only the filesystem verbs used by state/pack storage and export, with exact scopes for `$APPDATA/saved-state/**`, `$APPDATA/pack-store/**`, and the Lolly subfolder under the platform's Downloads/Files root; it cannot traverse the rest of those base directories. There is no raw HTTP plugin permission: `remote_fetch` accepts only HTTPS, pins public DNS answers, rechecks redirects, strips credentials on cross-origin redirects, and caps headers and bodies while still supporting remote instances and user-chosen providers. The Content Security Policy is a `<meta>` tag in the built `index.html`, written by the shared `../tauri-shared/vite-csp.mjs` plugin, and `tauri.conf.json` keeps `app.security.csp`/`devCsp` null on purpose: with a CSP in the config, Tauri's codegen re-serialises every `.html` asset (the signed tool templates included), so the catalog digests no longer match and no tool loads under the release build's verified-only trust mode (`tests/tauri-csp.test.ts` pins this). `unsafe-eval` remains temporarily because verified built-in tool hooks still use the compatibility executor.
 
 The interesting native code is Kotlin, and it is **committed**, which is unusual for a `gen/` directory. `src-tauri/gen/android/` is a real Android Studio project carrying hand-maintained source, and this shell's `.gitignore` says so explicitly: it ignores only `src-tauri/gen/schemas/` (pure regenerated ACL output) and lets the nested `gen/android/.gitignore` exclude the Gradle and IDE noise. Blanket-ignoring the parent directory once shadowed that and left the hand edits untracked with no way to survive a fresh clone.
 
 What is hand-maintained in there:
 
-- **`app/src/main/java/tools/lolly/mobile/MainActivity.kt`** extends `TauriActivity` and does three jobs. Inbound: it handles `ACTION_SEND`, `ACTION_SEND_MULTIPLE` and provider-backed `ACTION_VIEW` documents, reads the shared/opened file into a capped in-memory slot and exposes it to the WebView through a `@JavascriptInterface` object registered as **`LollyShare`**, which the web shell's share-target ingest polls. It only ingests on a genuinely fresh launch, because after a process death Android redelivers its own persisted launch Intent and would otherwise resurrect an already-handled file. Outbound: `shareFile()` fires `ACTION_SEND` through a `FileProvider`, which is what the `export` override calls after saving. Zoom: it turns on the WebView's built-in zoom with its on-screen buttons hidden, because Android's WebView cannot be pinch-zoomed without it and the app must allow page zoom (WCAG 1.4.4). The canvas surfaces keep their own pinch with `touch-action`.
+- **`app/src/main/java/tools/lolly/mobile/MainActivity.kt`** extends `TauriActivity` and does three jobs. Inbound: it handles `ACTION_SEND`, `ACTION_SEND_MULTIPLE` and provider-backed `ACTION_VIEW` documents, reads the shared/opened file into a capped in-memory slot and exposes it to the WebView through a `@JavascriptInterface` object the page finds as **`LollyShare`**, which the web shell's share-target ingest polls. It only ingests on a genuinely fresh launch, because after a process death Android redelivers its own persisted launch Intent and would otherwise resurrect an already-handled file. Outbound: `shareFile()` fires `ACTION_SEND` through a `FileProvider`, which is what the `export` override calls after saving. Zoom: it turns on the WebView's built-in zoom with its on-screen buttons hidden, because Android's WebView cannot be pinch-zoomed without it and the app must allow page zoom (WCAG 1.4.4). The canvas surfaces keep their own pinch with `touch-action`.
+- **`app/src/main/java/tools/lolly/mobile/PageBridges.kt`** gives the native bridges (`LollyShare`, `LollySurfaces`, `LollyOsAi`) to the app's own page and not to a web page in a frame. The page still finds each one under its usual name. A new bridge goes into the map in `MainActivity.onWebViewCreate`, never into a second `addJavascriptInterface` call. On iOS the same rule is a main-frame check in each message handler. `tests/tauri-mobile-bridges.test.ts` holds both sides to this.
 - **`AndroidManifest.xml`** carries the `SEND` intent filter and the `FileProvider` declaration, and **`res/xml/file_paths.xml`** the provider paths.
 
 ## Deep links: `lolly://` and App Links
@@ -187,6 +188,17 @@ pnpm run dev:frontend   # just vite, in a desktop browser, with the mobile overr
 ```
 
 `dev:frontend` is the fast loop for anything that is not native: it exercises the override modules with no Android or Xcode toolchain, though `tauri-plugin-fs` calls will fail without an `invoke` host.
+
+### Inspect the web view on a device
+
+`dev:ios`, `dev:android` and any `--debug` build open to the web inspector: Safari's Develop menu for iOS, `chrome://inspect` for Android. A release build does not. To look into a problem that only a release build shows, ask for the inspector by name and keep that build to your own device:
+
+```bash
+pnpm -C shells/tauri-mobile run tauri ios build --features devtools
+pnpm -C shells/tauri-mobile run tauri android build --features devtools
+```
+
+No release workflow passes that feature, and `tests/tauri-security.test.ts` checks this.
 
 ## Build it
 

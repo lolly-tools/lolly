@@ -636,7 +636,7 @@
             "auto": {
               "type": "boolean",
               "default": false,
-              "description": "Generate a preview automatically once the tool finishes loading, so the user lands on a rendered frame rather than the placeholder. Fires once on load only - never on every input change - so deferred renders stay deliberate."
+              "description": "Generate a preview automatically once the tool finishes loading, so the user lands on a rendered frame rather than the placeholder. Fires once on load only - never on every input change - so deferred renders stay deliberate. Waits for a click when the link that opened the tool sets any of its inputs."
             }
           }
         },

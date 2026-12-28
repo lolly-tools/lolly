@@ -72,13 +72,18 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     this.webView = webView
-    // The export bridge override (bridge-overrides/export.js) calls this after saving a
-    // file so the user gets the OS share sheet instead of hunting for the app-private
-    // Downloads dir. Exposed to every script in the WebView, so it only ever shares
-    // files it can prove live under our own export root - nothing else.
-    webView.addJavascriptInterface(ShareBridge(), "LollyShare")
-    webView.addJavascriptInterface(SurfacesBridge(), "LollySurfaces")
-    webView.addJavascriptInterface(LollyOsAiBridge(applicationContext), "LollyOsAi")
+    // The export bridge override (bridge-overrides/export.ts) calls LollyShare after saving
+    // a file so the user gets the OS share sheet instead of hunting for the app-private
+    // Downloads dir. PageBridges gives these to the app's own page only, never to a web
+    // page in a frame. ShareBridge still shares only files it can prove live under our own
+    // export root.
+    PageBridges(
+      mapOf(
+        "LollyShare" to ShareBridge(),
+        "LollySurfaces" to SurfacesBridge(),
+        "LollyOsAi" to LollyOsAiBridge(applicationContext),
+      )
+    ).attach(webView)
     // Pinch zoom for the whole app (WCAG 1.4.4, Resize text). Android's WebView pinches
     // only with its built-in zoom on, which wry leaves off; its on-screen +/- buttons
     // stay hidden. The canvas surfaces that pinch on their own set touch-action, so the

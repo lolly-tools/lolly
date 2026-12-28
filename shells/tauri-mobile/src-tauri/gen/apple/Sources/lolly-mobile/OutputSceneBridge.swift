@@ -6,6 +6,8 @@
 // Security model:
 //   - The output WKWebView carries zero privileged Tauri/IPC grants and uses a
 //     non-persistent website data store.
+//   - Both message handlers answer the app's own page only: a web page shown in a
+//     frame inside the app can see their names, and its messages are ignored.
 //   - Operator -> output state messages cross strictly one-way through the
 //     JSON-escaped `window.__lollyOutputReceive(...)` hook.
 //   - `UISceneAccessory.cameraCapture` is registered only while camera
@@ -387,6 +389,7 @@ private final class LollyOutputMessageProxy: NSObject, WKScriptMessageHandler {
     static let shared = LollyOutputMessageProxy()
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         Task { @MainActor in
+            guard message.frameInfo.isMainFrame else { return }
             LollyOutputCoordinator.shared.forwardFromPrimary(message.body)
         }
     }
@@ -396,6 +399,7 @@ private final class LollyOutputControlProxy: NSObject, WKScriptMessageHandler {
     static let shared = LollyOutputControlProxy()
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         Task { @MainActor in
+            guard message.frameInfo.isMainFrame else { return }
             LollyOutputCoordinator.shared.handleControl(message.body)
         }
     }

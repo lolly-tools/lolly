@@ -38,7 +38,7 @@
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::{Ipv4Addr, TcpStream};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{channel, Sender};
 use std::sync::{Mutex, OnceLock};
@@ -46,6 +46,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use mdns_sd::{ResolvedService, ServiceDaemon, ServiceEvent, ServiceInfo};
 use serde::Serialize;
+
+use crate::lan_listener::LanListener;
 
 /// DNS-SD service type. The trailing dot + `local.` domain is the DNS-SD convention.
 const SERVICE_TYPE: &str = "_lolly._tcp.local.";
@@ -82,6 +84,9 @@ const MAX_PENDING_INVITES: usize = 32;
 /// An invite token is a ceremony blob (a few KB at most). Far below MAX_FRAME_BYTES so a
 /// flood cannot pin 128 KiB per pending invite.
 const MAX_INVITE_TOKEN_BYTES: usize = 16 * 1024;
+/// How long after we answer an invite the peer may still open the native transport, when
+/// this device is hidden in between.
+const PAIRING_GRACE_MS: u64 = 30_000;
 
 fn now_ms() -> u64 {
     SystemTime::now()
@@ -131,7 +136,10 @@ struct NearbyState {
     my_instance: Option<String>, // to skip our own advert in the browse stream
     my_name: String,
     browsing: bool,
-    listener_port: Option<u16>,
+    /// Open while advertising; dropping it closes the port.
+    listener: Option<LanListener>,
+    /// Until when a pairing we agreed to may still need the transport listener (epoch ms).
+    pairing_until_ms: u64,
     peers: HashMap<String, Peer>,
     invites: Vec<PendingInvite>,
     /// Nonces of invites already honoured (single-use anti-replay, bounded ring).
@@ -143,6 +151,19 @@ impl NearbyState {
     /// under the pending-invite cap. The nonce check is separate (`accept_nonce` mutates).
     fn can_admit_invite(&self) -> bool {
         self.advertising && self.invites.len() < MAX_PENDING_INVITES
+    }
+
+    /// Whether the transport listener has a use: we are visible, an invite is waiting for
+    /// its answer, or one was answered moments ago.
+    fn needs_transport(&self, now: u64) -> bool {
+        self.advertising || !self.invites.is_empty() || now < self.pairing_until_ms
+    }
+
+    /// Stop being visible. Returns the invite listener for the caller to drop.
+    fn hide(&mut self) -> Option<LanListener> {
+        self.advertising = false;
+        self.my_instance = None;
+        self.listener.take()
     }
 
     /// Record a nonce as used; returns false if it was already seen (a replay).
@@ -210,14 +231,10 @@ pub fn nearby_set_visible(name: String) -> Result<(), String> {
     let mut st = state().lock().map_err(|_| "nearby state poisoned")?;
 
     // Ensure the invite listener is up and we know its port.
-    let port = match st.listener_port {
-        Some(p) => p,
-        None => {
-            let p = start_listener()?;
-            st.listener_port = Some(p);
-            p
-        }
-    };
+    if st.listener.is_none() {
+        st.listener = Some(start_listener(Ipv4Addr::UNSPECIFIED.into())?);
+    }
+    let port = st.listener.as_ref().map_or(0, LanListener::port);
 
     let daemon = ensure_daemon(&mut st)?;
 
@@ -246,17 +263,40 @@ pub fn nearby_set_visible(name: String) -> Result<(), String> {
     Ok(())
 }
 
-/// Stop advertising. The invite listener stays up only while advertising, so this
-/// also lets it wind down (a new `set_visible` restarts it).
+/// Stop advertising and close both listeners (a new `set_visible` opens them again, on new
+/// ports). Invites already waiting for an answer keep their connection. The transport
+/// listener stays open while one of those is waiting, and for a short time after an answer.
 #[tauri::command]
 pub fn nearby_hide() -> Result<(), String> {
     let mut st = state().lock().map_err(|_| "nearby state poisoned")?;
     if let (Some(daemon), Some(instance)) = (st.daemon.clone(), st.my_instance.clone()) {
         let _ = daemon.unregister(&full_name(&instance));
     }
-    st.advertising = false;
-    st.my_instance = None;
+    let invites = st.hide();
+    let closed = close_idle_transport(&st);
+    drop(st);
+    drop(invites);
+    if !closed {
+        std::thread::spawn(|| loop {
+            std::thread::sleep(Duration::from_secs(1));
+            // Visible again ends the wait too; the next hide starts a new one.
+            match state().lock() {
+                Ok(st) if !st.advertising && !close_idle_transport(&st) => {}
+                _ => break,
+            }
+        });
+    }
     Ok(())
+}
+
+/// Close the transport listener if nothing needs it. The caller holds the state lock, so
+/// `nearby_set_visible` cannot advertise the port in between.
+fn close_idle_transport(st: &NearbyState) -> bool {
+    let idle = !st.needs_transport(now_ms());
+    if idle {
+        crate::native_transport::stop_transport_listener();
+    }
+    idle
 }
 
 /// Start or stop browsing for peers. Browsing is independent of advertising (you can
@@ -362,6 +402,9 @@ fn complete_invite(exchange_id: &str, resp: Response) -> Result<(), String> {
     let mut st = state().lock().map_err(|_| "nearby state poisoned")?;
     if let Some(pos) = st.invites.iter().position(|i| i.exchange_id == exchange_id) {
         let pending = st.invites.remove(pos);
+        if matches!(resp, Response::Reply(_)) {
+            st.pairing_until_ms = now_ms() + PAIRING_GRACE_MS;
+        }
         // The handler thread may already have timed out; a failed send is harmless.
         let _ = pending.respond.send(resp);
         Ok(())
@@ -418,25 +461,12 @@ fn absorb_resolved(info: &ResolvedService) {
 
 // ── the invite listener ──────────────────────────────────────────────────────
 
-/// Bind an ephemeral TCP port and accept invite connections on a background thread.
-/// Each connection is handled on its own short-lived thread so the human's decision
-/// time never blocks the accept loop. Returns the bound port to advertise.
-fn start_listener() -> Result<u16, String> {
-    // Bind all interfaces on an OS-chosen port; mDNS advertises this port with our
-    // auto-detected addresses.
-    let listener = TcpListener::bind(("0.0.0.0", 0))
-        .map_err(|e| format!("Could not open a nearby port: {e}"))?;
-    let port = listener
-        .local_addr()
-        .map_err(|e| format!("Could not read the nearby port: {e}"))?
-        .port();
-    std::thread::spawn(move || {
-        for stream in listener.incoming() {
-            let Ok(stream) = stream else { continue };
-            std::thread::spawn(move || handle_invite_conn(stream));
-        }
-    });
-    Ok(port)
+/// Bind an OS-chosen port on `bind` and accept invite connections until the listener is
+/// dropped. Each connection is handled on its own short-lived thread so the human's
+/// decision time never blocks the accept loop. mDNS advertises the port with our
+/// auto-detected addresses.
+fn start_listener(bind: std::net::IpAddr) -> Result<LanListener, String> {
+    LanListener::start(bind, handle_invite_conn).map_err(|e| format!("Could not open a nearby port: {e}"))
 }
 
 fn handle_invite_conn(mut stream: TcpStream) {
@@ -808,6 +838,35 @@ mod tests {
         assert!(!st.can_admit_invite(), "at the cap ⇒ fail closed");
         assert_eq!(st.invites.len(), MAX_PENDING_INVITES);
         assert!(MAX_INVITE_TOKEN_BYTES < MAX_FRAME_BYTES, "invite token ceiling is well below the frame cap");
+    }
+
+    #[test]
+    fn hiding_closes_the_invite_listener() {
+        let listener = start_listener(Ipv4Addr::LOCALHOST.into()).unwrap();
+        let port = listener.port();
+        let mut st = NearbyState { advertising: true, listener: Some(listener), ..Default::default() };
+        assert!(TcpStream::connect((Ipv4Addr::LOCALHOST, port)).is_ok(), "open while visible");
+        drop(st.hide());
+        assert!(!st.can_admit_invite());
+        assert!(crate::lan_listener::closes(port), "the port refuses connections once hidden");
+    }
+
+    #[test]
+    fn a_pairing_under_way_keeps_the_transport_listener() {
+        let now = now_ms();
+        let mut st = NearbyState::default();
+        assert!(!st.needs_transport(now), "hidden and idle");
+        st.advertising = true;
+        assert!(st.needs_transport(now));
+        let (tx, _rx) = channel::<Response>();
+        st.invites.push(PendingInvite { exchange_id: "x".into(), from_name: "n".into(), token: "t".into(), respond: tx });
+        st.hide();
+        assert!(st.needs_transport(now), "an invite waiting for its answer");
+        st.invites.clear();
+        assert!(!st.needs_transport(now), "declined or timed out");
+        st.pairing_until_ms = now + PAIRING_GRACE_MS;
+        assert!(st.needs_transport(now), "answered moments ago");
+        assert!(!st.needs_transport(now + PAIRING_GRACE_MS), "and no longer than that");
     }
 
     #[test]
