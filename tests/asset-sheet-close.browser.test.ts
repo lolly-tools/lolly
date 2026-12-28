@@ -56,3 +56,44 @@ test('the asset sheet close button is clear of the floating chrome on a phone', 
     await closeBrowser();
   }
 });
+
+test('artwork and swatches keep Close inside the safe area when the phone unfolds', { skip: !origin, timeout: 90_000 }, async () => {
+  const browser = await getBrowser();
+  const phone = { width: 435, height: 640 };
+  const context = await browser.newContext({ viewport: phone, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/#/a`, { waitUntil: 'domcontentloaded' });
+    const group = page.locator('.cat-group[data-group="swatches"]');
+    await group.waitFor({ state: 'attached' });
+    if (await group.evaluate(el => el.classList.contains('is-collapsed'))) await group.locator('[data-cat-toggle]').first().click();
+    for (const tile of [page.locator('.cat-tile[data-id] .cat-tile-open').first(), group.locator('[data-swatch-open]').first()]) {
+      await tile.click();
+      const dialog = page.locator('dialog.cat-details[open]');
+      const close = dialog.locator(':scope > .cat-details-header > .cat-details-close');
+      await close.waitFor();
+      for (const [size, left, right] of [[phone, 0, 84], [{ width: 951, height: 669 }, 0, 84], [phone, 84, 0]] as const) {
+        await page.setViewportSize(size);
+        await page.evaluate(([l, r]) => {
+          const style = document.documentElement.style;
+          style.setProperty('--safe-left-fb', l + 'px');
+          style.setProperty('--safe-right-fb', r + 'px');
+          style.setProperty('--safe-top-fb', '28px');
+        }, [left, right]);
+        await page.waitForFunction(split => document.querySelector('dialog.cat-details')?.classList.contains('is-split-pane') === split, size.width > 640);
+        const box = await close.evaluate(button => {
+          const dialog = button.closest('dialog')!;
+          dialog.scrollTop = dialog.scrollHeight;
+          const b = button.getBoundingClientRect();
+          const header = button.parentElement!.getBoundingClientRect();
+          return { left: b.left, right: b.right, top: b.top, offset: b.left - header.left,
+            hit: button.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)) };
+        });
+        assert.ok(box.hit && box.top >= 28 && box.left >= left && box.right <= size.width - right, JSON.stringify(box));
+        assert.ok(box.offset < left + 20, 'Close stays at the start of the header');
+      }
+      await close.tap();
+      await dialog.waitFor({ state: 'detached' });
+    }
+  } finally { await context.close(); await closeBrowser(); }
+});
