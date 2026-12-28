@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chromium } from 'playwright';
+import { chromiumLaunchOptions } from '../packages/node-shell/src/browsers.ts';
 import { shellSettled } from './helpers/shell-settled.ts';
 import { pollPage } from './helpers/page-poll.ts';
 
@@ -10,7 +11,7 @@ const origin = process.env.LOLLY_GALLERY_TEST_URL;
 test('the greeting\'s Bring a file opens the native import picker before loading import handlers', {
   skip: origin ? false : 'set LOLLY_GALLERY_TEST_URL to a local Vite shell', timeout: 60_000,
 }, async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch(chromiumLaunchOptions());
   const page = await browser.newPage({ serviceWorkers: 'block' });
   try {
     await page.goto(`${origin}/#/`, { waitUntil: 'domcontentloaded' });
@@ -29,15 +30,17 @@ test('the classic welcome dialog (#/?welcome=classic) defers tool previews until
   skip: origin ? false : 'set LOLLY_GALLERY_TEST_URL to a local Vite shell', timeout: 120_000,
 }, async () => {
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch(chromiumLaunchOptions());
   const page = await browser.newPage({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block' });
   const renders: string[] = [];
   let releaseTools!: () => void;
   const toolsReady = new Promise<void>(resolve => { releaseTools = resolve; });
   page.on('request', request => {
-    if (/\/tools\/[^/]+\/(hooks\.js|template\.html)$/.test(request.url())) renders.push(request.url());
+    if (/\/tools\/[^/]+\/(hooks\.js|template\.html)(?:\?.*)?$/.test(request.url())) renders.push(request.url());
   });
   try {
+    // Exercise the live render queue even when the profile ships finished covers.
+    await page.route('**/catalog/previews/covers.json*', route => route.fulfill({ status: 404 }));
     await page.route('**/catalog/tools/index.json', async route => { await toolsReady; await route.continue(); });
     await page.route('**/src/lib/offline-manager.ts', async route => { await toolsReady; await route.continue(); });
     await page.goto(`${origin}/#/?welcome=classic`, { waitUntil: 'domcontentloaded' });
@@ -57,7 +60,7 @@ test('the classic welcome dialog (#/?welcome=classic) defers tool previews until
 test('the greeting in place lets the gallery\'s previews load under it', {
   skip: origin ? false : 'set LOLLY_GALLERY_TEST_URL to a local Vite shell', timeout: 120_000,
 }, async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch(chromiumLaunchOptions());
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' });
   try {
     await page.goto(`${origin}/#/`, { waitUntil: 'domcontentloaded' });
@@ -71,7 +74,7 @@ test('the welcome leaves the full gallery and background maintenance running', {
   skip: origin ? false : 'set LOLLY_GALLERY_TEST_URL to a local Vite shell', timeout: 180_000,
 }, async () => {
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch(chromiumLaunchOptions());
   const context = await browser.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' });
   const probeId = 'welcome-gate-probe', staleId = 'welcome-gate/stale-probe';
   const staleMeta = (id: string) => import('/src/bridge/db.ts' as string)
@@ -83,7 +86,7 @@ test('the welcome leaves the full gallery and background maintenance running', {
     const seed = await context.newPage();
     await seed.goto(`${origin}/#/`, { waitUntil: 'domcontentloaded' });
     await seed.locator('.welcome-hero').waitFor();
-    await seed.waitForFunction(() => !!window.localStorage.getItem('sbt-tool-index'), undefined, { timeout: 60_000 });
+    await seed.waitForFunction(() => !!window.__toolIndex?.tools?.length, undefined, { timeout: 60_000 });
     await seed.evaluate(async ({ probeId, staleId }) => {
       const enc = (text: string) => new TextEncoder().encode(text);
       const manifest = {
@@ -98,7 +101,11 @@ test('the welcome leaves the full gallery and background maintenance running', {
     assert.equal(await seed.evaluate(staleMeta, staleId), true);
     // Clear storage from a same-origin page that runs no app code.
     await seed.goto(`${origin}/catalog/tools/index.slim.json`);
-    await seed.evaluate(() => window.localStorage.clear());
+    await seed.evaluate(async () => {
+      const { clearToolIndexCache } = await import('/src/catalog/tool-index-cache.ts' as string);
+      await clearToolIndexCache();
+      window.localStorage.clear();
+    });
     await seed.close();
 
     // Visit 2: the cold first run under test.
@@ -122,13 +129,18 @@ test('the welcome leaves the full gallery and background maintenance running', {
       return tools.length > 1 && tools.some(tool => tool.id === id);
     }, probeId, { timeout: 60_000 });
     await page.locator(`.gtile[data-tool-id="${probeId}"]`).waitFor({ state: 'attached', timeout: 60_000 });
-    const painted = await page.evaluate(() => ({
-      tiles: document.querySelectorAll('.gtile[data-tool-id]').length,
-      listed: (window.__toolIndex?.tools ?? []).filter(tool => tool.listed !== false).length,
-      slimOnly: !window.__toolIndex,
-    }));
-    assert.equal(painted.slimOnly, false);
-    assert.ok(painted.tiles > 20, `the gallery lists the catalog behind the welcome (${painted.tiles} tiles of ${painted.listed})`);
+    // The default Other folder keeps its tools out of the top-level grid.
+    const painted = await page.evaluate(async () => {
+      const { defaultToolLauncherLayout } = await import('/src/lib/launcher-store.ts' as string);
+      const grouped = new Set(defaultToolLauncherLayout('Other').groups.flatMap((g: { items: string[] }) => g.items));
+      const expected = (window.__toolIndex?.tools ?? [])
+        .filter(tool => tool.listed !== false && tool.category !== 'utility' && !('templateId' in tool) && !grouped.has(tool.id))
+        .map(tool => tool.id);
+      const tiles = new Set([...document.querySelectorAll<HTMLElement>('.gtile[data-tool-id]')].map(el => el.dataset.toolId));
+      return { expected, missing: expected.filter(id => !tiles.has(id)) };
+    });
+    assert.ok(painted.expected.includes(probeId) && painted.expected.includes('design'));
+    assert.deepEqual(painted.missing, [], 'every ungrouped tool is available behind the welcome');
 
     // The greeting can stay up all visit. Maintenance runs while it is visible.
     assert.equal(await greeting.count(), 1, 'the greeting is up');
@@ -153,7 +165,7 @@ test('gallery renders branded templates, preserves their framing, and invalidate
   skip: origin ? false : 'set LOLLY_GALLERY_TEST_URL to a local Vite shell', timeout: 120_000,
 }, async () => {
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
-  const browser = await chromium.launch({ headless: true, channel: process.env.LOLLY_BROWSER_CHANNEL });
+  const browser = await chromium.launch(chromiumLaunchOptions());
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, reducedMotion: 'reduce' });
   const errors: string[] = [], artworkRequests: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -226,7 +238,7 @@ test('every tool near the screen gets a cover before an extra template is drawn;
   skip: origin ? false : 'set LOLLY_GALLERY_TEST_URL to a local Vite shell', timeout: 120_000,
 }, async () => {
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch(chromiumLaunchOptions());
   const page = await browser.newPage({ viewport: { width: 1200, height: 850 }, reducedMotion: 'no-preference' });
   const ids = ['design', 'gradient', 'qr-code'];
   try {
@@ -289,7 +301,7 @@ test('transparent covers switch ink and open targets with the live gallery theme
   skip: origin ? false : 'set LOLLY_GALLERY_TEST_URL to a local Vite shell', timeout: 120_000,
 }, async () => {
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch(chromiumLaunchOptions());
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'reduce' });
   try {
     await page.route('**/catalog/tools/index*.json', async route => {
