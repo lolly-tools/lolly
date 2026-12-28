@@ -10,8 +10,10 @@
  */
 import { EPS, drivenBy, mtof, noiseAt, osc, type Tone, type VoiceKit } from './lofi-voices.ts';
 
+import { chop, chopMod, CHOP_SLIDE, CHOP_PLAIN, CHOP_SCOOP } from './lofi-chop.ts';
+
 export const MODERN_KEYS = new Set<string>(['pumpStack', 'modernPiano']);
-export const MODERN_LEADS = new Set<string>(['crystalPluck', 'vocoderLead', 'smoothVocal']);
+export const MODERN_LEADS = new Set<string>(['crystalPluck', 'vocoderLead', 'smoothVocal', 'airVocal']);
 export const MODERN_BASSES = new Set<string>(['fmPluck', 'dropBass']);
 
 /** Pan helper that safely bypasses stereo panning on minimal mock AudioContexts. */
@@ -444,141 +446,191 @@ const CHEST_VOWELS: ReadonlyArray<readonly [number, number, number, number]> = [
   [480, 1520, 2500, 3580], // smooth eh
 ];
 
-/**
- * Smooth bass-resonant vocal lead (`smoothVocal`):
- * Designed for long connected melodic phrases with chest weight and bass cohesion:
- * - Dead-center resonant baritone chest fundamental (110 to 350 Hz warmth + subtle
- *   octave-down reinforcement so the voice locks into the bass pocket)
- * - Smooth legato pitch glide from the previous note
- * - Gently morphing 4-band formant vowel filters with soft natural vibrato on holds
- * - Subtle stereo air shimmer only above 550 Hz (zero thin nasal choppiness!)
- */
+/** Cache four glottal pulses from a firm closure to a softer head register. */
+const pulses = new WeakMap<BaseAudioContext, Map<number, PeriodicWave>>();
+function glottis(ctx: BaseAudioContext, register: number): PeriodicWave {
+  let bank = pulses.get(ctx);
+  if (!bank) { bank = new Map(); pulses.set(ctx, bank); }
+  const cached = bank.get(register);
+  if (cached) return cached;
+  // Fourier coefficients of a rounded opening followed by a faster closure.
+  const real = new Float32Array(65);
+  const imag = new Float32Array(65);
+  const rise = 0.42 + register * 0.018;
+  const fall = 0.095 + register * 0.032;
+  for (let j = 1; j < 512; j++) {
+    const x = j / 512;
+    if (x >= rise + fall) break;
+    const pulse = x < rise ? Math.sin(Math.PI * x / rise) / rise : -Math.sin(Math.PI * (x - rise) / fall) / fall;
+    for (let n = 1; n < real.length; n++) {
+      const a = 2 * Math.PI * n * x;
+      real[n] = real[n]! + pulse * Math.cos(a) / 256;
+      imag[n] = imag[n]! + pulse * Math.sin(a) / 256;
+    }
+  }
+  const wave = ctx.createPeriodicWave(real, imag);
+  bank.set(register, wave);
+  return wave;
+}
+
+/** The whole melody shares one octave offset, including the start of each glide. */
+export function vocalPitch(midi: number, answer = false): number {
+  return midi - (answer ? 0 : 12);
+}
+
+interface Singing {
+  airy: boolean;
+  answer: boolean;
+  joined: boolean;
+  strength: number;
+  syllable: number;
+  anchored: boolean;
+}
+
+/** A voiced pulse through a moving vocal tract, with the breath added at the lips. */
 export function smoothVocal(
-  k: VoiceKit,
-  out: AudioNode,
-  t: number,
-  midi: number,
-  vel: number,
-  len: number,
-  fromMidi?: number,
-  seed = 0,
-  targetVowel?: number,
+  k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number, len: number,
+  fromMidi?: number, seed = 0, targetVowel?: number, expression: Partial<Singing> = {},
 ): void {
   const { ctx } = k;
-  const f = mtof(midi);
-  const fFrom = fromMidi !== undefined ? mtof(fromMidi) : f * 2 ** (-0.35 / 12);
-  // Drop written high lead octaves down into resonant baritone/alto chest range (MIDI 50..69).
-  const sungMidi = midi > 71 ? midi - 12 : midi;
-  const sungF = mtof(sungMidi);
-  const sungFrom = fromMidi !== undefined ? mtof(fromMidi > 71 ? fromMidi - 12 : fromMidi) : sungF * (fFrom / f);
-  const dur = Math.max(0.14, len);
-  const rel = Math.min(0.16, Math.max(0.055, dur * 0.25));
-  const stopAt = t + dur + rel + 0.05;
-  const vIdx = targetVowel !== undefined ? Math.abs(targetVowel) % CHEST_VOWELS.length : Math.abs(Math.round(sungMidi) + seed) % CHEST_VOWELS.length;
-  const v0 = CHEST_VOWELS[vIdx]!;
-  const v1 = CHEST_VOWELS[(vIdx + 1) % CHEST_VOWELS.length]!;
-  const glideT = fromMidi !== undefined ? Math.min(0.095, dur * 0.4) : 0.032;
+  const { airy, answer, joined, anchored } = expression;
+  const sung = vocalPitch(midi, answer);
+  const f = mtof(sung);
+  const dur = Math.max(0.028, len);
+  const short = dur < 0.105;
+  const release = short ? 0.016 : joined ? 0.042 : 0.085;
+  const stop = t + dur + release + 0.015;
+  const pos = expression.syllable ?? 0;
+  const index = (seed + pos + (pos >> 3) * 3) >>> 0;
+  const stress = Math.min(1, Math.max(0, ((expression.strength ?? vel) - 0.26) * 2.7));
+  const head = Math.min(1, Math.max(0, (sung - 56) / 20 + (airy ? 0.38 : 0) - stress * 0.19));
+  const scale = 0.93 + head * 0.23 + stress * 0.045;
+  const vowel = targetVowel ?? [0, 3, 1, 2, 3, 0, 1, 0][index % 8]!;
+  const start = CHEST_VOWELS[vowel % CHEST_VOWELS.length]!;
+  const end = CHEST_VOWELS[(vowel + (index % 3 === 0 ? 3 : 1)) % CHEST_VOWELS.length]!;
+  const glide = Math.min(dur * 0.38, joined ? 0.066 : 0.042);
+  const onset = Math.min(dur * 0.32, joined ? 0.009 : index % 3 === 0 ? 0.039 : 0.024);
+  const scoop = joined ? 0 : -0.23 - (index % 5) * 0.105;
+  const distance = fromMidi === undefined ? scoop : Math.min(3, Math.max(-3, fromMidi - midi));
+  const from = f * 2 ** (distance / 12);
+  const body = ctx.createGain();
+  // A second, procedural take supplies the consonant and the narrow vowel
+  // peaks. Sustain it through the full note. The pulse below carries the legato.
+  if (!short) {
+    const attack = [10, 1, 8, 15, 13, 19, 9, 16][index % 8]!;
+    const sustain = [0, 1, 2, 3][vowel % 4]!;
+    const mod = chopMod(joined ? sustain : attack, joined ? CHOP_SLIDE : stress > 0.5 ? CHOP_SCOOP : CHOP_PLAIN, Math.round(distance));
+    const take = ctx.createGain();
+    take.gain.value = airy ? 0.76 : 0.86;
+    const soften = ctx.createBiquadFilter();
+    soften.type = 'peaking';
+    soften.frequency.value = 980;
+    soften.Q.value = 0.95;
+    soften.gain.value = -2.5;
+    take.connect(soften).connect(out);
+    chop(k, take, t, sung, Math.min(1.15, vel * 2.4), dur, mod, 0, seed, pos, {
+      voice: airy ? 'female' : 'male', speed: airy ? 1.035 : 0.96, takes: airy ? 2 : 1,
+      shift: 0, pan: 0, late: 0, salt: 0, level: 1,
+    });
+  }
+  const gain = Math.max(EPS, vel * (short ? 0.98 : 0.54 + stress * 0.09));
+  body.gain.setValueAtTime(EPS, t);
+  body.gain.linearRampToValueAtTime(gain, t + onset);
+  body.gain.linearRampToValueAtTime(gain * (0.76 + 0.12 * head), t + dur * 0.74);
+  body.gain.linearRampToValueAtTime(gain * 0.65, t + dur);
+  body.gain.exponentialRampToValueAtTime(EPS, stop - 0.005);
+  body.connect(out);
 
-  const carrier = ctx.createGain();
-  carrier.gain.value = 0.72;
-  const main = osc(k, 'sawtooth', sungFrom, t, stopAt);
-  main.frequency.exponentialRampToValueAtTime(sungF, t + glideT);
-  const warmTri = osc(k, 'triangle', sungFrom, t, stopAt);
-  warmTri.frequency.exponentialRampToValueAtTime(sungF, t + glideT);
-  const mg = ctx.createGain(); mg.gain.value = 0.56;
-  const wg = ctx.createGain(); wg.gain.value = 0.42;
-  main.connect(mg).connect(carrier);
-  warmTri.connect(wg).connect(carrier);
-
-  // Subtle vibrato on sustained notes (> 0.28s) for human expression.
-  if (dur > 0.28) {
-    const vib = osc(k, 'sine', 5.1, t + 0.14, stopAt);
-    const vg = ctx.createGain();
-    vg.gain.setValueAtTime(0, t + 0.14);
-    vg.gain.linearRampToValueAtTime(sungF * 0.009, t + Math.min(0.32, dur * 0.75));
-    vib.connect(vg).connect(main.frequency);
-    vib.connect(vg).connect(warmTri.frequency);
+  const pulse = osc(k, 'sine', from, t, stop);
+  pulse.setPeriodicWave(glottis(ctx, Math.round(3 * head)));
+  pulse.frequency.exponentialRampToValueAtTime(f * (joined ? 1 : 1.004), t + glide);
+  pulse.frequency.exponentialRampToValueAtTime(f, t + dur * 0.52);
+  pulse.frequency.exponentialRampToValueAtTime(f * (dur > 0.32 ? 0.993 : 1), t + dur);
+  if (dur > 0.25) {
+    const vib = osc(k, 'sine', 4.65 + (index % 7) * 0.13, t + 0.12, stop);
+    const depth = ctx.createGain();
+    depth.gain.setValueAtTime(0, t + 0.12);
+    depth.gain.linearRampToValueAtTime(f * (0.005 + 0.006 * head), t + Math.min(0.4, dur * 0.88));
+    vib.connect(depth).connect(pulse.frequency);
   }
 
-  // Soft aspirated breath sheen + gentle consonant onset so phrases feel sung, not organ-like.
-  const breathHp = ctx.createBiquadFilter();
-  breathHp.type = 'highpass';
-  breathHp.frequency.value = 2600;
-  const bg = ctx.createGain();
-  bg.gain.setValueAtTime(EPS, t);
-  bg.gain.linearRampToValueAtTime(0.08 * vel, t + 0.01);
-  bg.gain.exponentialRampToValueAtTime(0.018 * vel, t + Math.min(0.09, dur * 0.4));
-  noiseAt(k, t, dur).connect(breathHp).connect(bg).connect(carrier);
+  // Fricatives release more slowly than stops. Slurred syllables skip the consonant.
+  const lips = ctx.createBiquadFilter();
+  lips.type = 'highpass';
+  lips.frequency.value = index % 3 === 0 ? 4200 : 2250;
+  const breath = ctx.createGain();
+  const hiss = 0.013 + head * 0.026;
+  breath.gain.setValueAtTime(EPS, t);
+  breath.gain.linearRampToValueAtTime(joined || short ? hiss : index % 3 === 0 ? 0.17 : 0.105, t + onset * 0.55);
+  breath.gain.exponentialRampToValueAtTime(hiss, t + Math.min(0.074, dur * 0.57));
+  breath.gain.linearRampToValueAtTime(dur > 0.36 ? hiss * 1.8 : hiss, t + dur);
+  noiseAt(k, t, dur + release).connect(lips).connect(breath).connect(body);
 
-  const bus = ctx.createGain();
-  bus.gain.setValueAtTime(EPS, t);
-  bus.gain.linearRampToValueAtTime(0.28 * vel, t + 0.02);
-  bus.gain.setTargetAtTime(0.22 * vel, t + 0.07, 0.12);
-  bus.gain.setTargetAtTime(EPS, t + dur, rel * 0.42);
-
-  // Subtle warmth and crisp presence; keep 110 to 600 Hz sculpted so the sub stays in charge.
-  const [push, ws] = drivenBy(ctx, 1.18);
-  const chestLift = ctx.createBiquadFilter();
-  chestLift.type = 'peaking';
-  chestLift.frequency.value = 240;
-  chestLift.Q.value = 0.9;
-  chestLift.gain.value = 2.0;
-  const presLift = ctx.createBiquadFilter();
-  presLift.type = 'peaking';
-  presLift.frequency.value = 1850;
-  presLift.Q.value = 0.9;
-  presLift.gain.value = 3.2;
-  const air = ctx.createBiquadFilter();
-  air.type = 'highshelf';
-  air.frequency.value = 8200;
-  air.gain.value = 3.4;
-  const post = ctx.createGain();
-  post.gain.value = 0.72;
-  bus.connect(push);
-  ws.connect(chestLift).connect(presLift).connect(air).connect(post).connect(out);
-
-  // Smooth morphing 4-formant vowel filters; brighter opening on louder notes.
-  const openScale = 0.92 + 0.16 * vel;
-  const bandGains = [0.78, 0.76, 0.56, 0.36] as const;
-  const bandQs = [4.4, 5.4, 6.2, 6.8] as const;
-  for (let b = 0; b < 4; b++) {
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.Q.value = bandQs[b]!;
-    bp.frequency.setValueAtTime(v0[b]! * (b < 2 ? openScale : 1), t);
-    if (dur > 0.26) bp.frequency.exponentialRampToValueAtTime(v1[b]! * (b < 2 ? openScale : 1), t + dur * 0.82);
-    const fg = ctx.createGain();
-    fg.gain.value = bandGains[b]!;
-    carrier.connect(bp).connect(fg).connect(bus);
+  // Start with the lips closed, open onto the vowel and let long notes change shape.
+  // A quiet turbulent source follows the same resonances. Let it take over
+  // from the closing pulse at the end of a long vowel.
+  const aspiration = ctx.createGain();
+  aspiration.gain.setValueAtTime(0.012 + head * 0.035, t);
+  aspiration.gain.linearRampToValueAtTime(0.018, t + dur * 0.68);
+  aspiration.gain.linearRampToValueAtTime(joined || short ? 0.018 : 0.105, t + dur);
+  noiseAt(k, t, dur + release).connect(aspiration);
+  const levels = [0.54, 0.55, 0.62, 0.39];
+  for (let i = 0; i < start.length; i++) {
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = [4.8, 7, 9, 10][i]!;
+    const hz = start[i]! * scale;
+    band.frequency.setValueAtTime(joined || i > 1 ? hz : hz * (i ? 0.84 : 0.59), t);
+    band.frequency.exponentialRampToValueAtTime(hz, t + onset * 1.35);
+    if (dur > 0.24) {
+      band.frequency.setValueAtTime(hz, t + dur * 0.48);
+      band.frequency.exponentialRampToValueAtTime(end[i]! * scale, t + dur * 0.94);
+    }
+    const level = ctx.createGain();
+    level.gain.value = levels[i]! * (i === 0 ? 1 - head * 0.18 : 0.86 + stress * 0.25);
+    aspiration.connect(band);
+    pulse.connect(band).connect(level).connect(body);
   }
+  // Reinforce the sung fundamental on roots and fifths. Leave the sub to the bass player.
+  const chest = ctx.createGain();
+  chest.gain.value = (anchored ? 0.46 : 0.31) * (1 - head * 0.5);
+  const low = ctx.createBiquadFilter();
+  low.type = 'lowpass';
+  low.frequency.value = 540;
+  pulse.connect(low).connect(chest).connect(body);
 
-  // Subtle dead-center chest-resonance sub-octave glue (kept lean so the kick/sub punch cleanly).
-  const chestF = sungF > 180 ? sungF * 0.5 : sungF;
-  const chestFrom = sungF > 180 ? sungFrom * 0.5 : sungFrom;
-  const chest = osc(k, 'sine', chestFrom, t, stopAt);
-  chest.frequency.exponentialRampToValueAtTime(chestF, t + glideT);
-  const cg = ctx.createGain();
-  cg.gain.setValueAtTime(EPS, t);
-  cg.gain.linearRampToValueAtTime(0.085 * vel, t + 0.025);
-  cg.gain.setTargetAtTime(0.062 * vel, t + 0.08, 0.14);
-  cg.gain.setTargetAtTime(EPS, t + dur, rel * 0.45);
-  chest.connect(cg).connect(out);
+  if (short) return;
+  for (const side of [-1, 1]) {
+    const ratio = 2 ** (side * (airy ? 10 : 6) / 1200);
+    const late = side < 0 ? 0.007 : 0.015;
+    const wing = osc(k, 'sine', from * ratio, t + late, stop);
+    wing.setPeriodicWave(glottis(ctx, 2));
+    wing.frequency.exponentialRampToValueAtTime(f * ratio, t + glide + late);
+    const air = ctx.createBiquadFilter();
+    air.type = 'bandpass';
+    air.frequency.value = start[1]! * scale;
+    air.Q.value = 0.92;
+    const level = ctx.createGain();
+    level.gain.value = airy || answer ? 0.31 : 0.145;
+    wing.connect(air).connect(level).connect(maybePan(ctx, body, side * 0.84));
+  }
+}
 
-  // Subtle wide stereo vocal double shifted cleanly above 650 Hz (keeps chest mono!).
-  const wingHp = ctx.createBiquadFilter();
-  wingHp.type = 'highpass';
-  wingHp.frequency.value = 650;
-  wingHp.connect(out);
-  for (const [cents, pan] of [[-8, -0.68], [8, 0.68]] as const) {
-    const w = osc(k, 'triangle', sungFrom * 2 ** (cents / 1200), t, stopAt);
-    w.frequency.exponentialRampToValueAtTime(sungF * 2 ** (cents / 1200), t + glideT);
-    const wlp = ctx.createBiquadFilter();
-    wlp.type = 'lowpass';
-    wlp.frequency.value = 3400;
-    const wg2 = ctx.createGain();
-    wg2.gain.setValueAtTime(EPS, t);
-    wg2.gain.linearRampToValueAtTime(0.1 * vel, t + 0.028);
-    wg2.gain.setTargetAtTime(EPS, t + dur, rel * 0.45);
-    w.connect(wlp).connect(wg2).connect(maybePan(ctx, wingHp, pan));
+/** A noise swell with a slow start and a short reverse cymbal at the crest. */
+export function reverseCrash(k: VoiceKit, out: AudioNode, t: number, vel: number, len: number, dark: boolean): void {
+  const { ctx } = k;
+  const stop = t + len;
+  for (const side of [-1, 1]) {
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(dark ? 340 : 820, t);
+    filter.frequency.exponentialRampToValueAtTime((dark ? 5200 : 9400) + side * 310, stop);
+    filter.Q.value = 0.82;
+    const swell = ctx.createGain();
+    swell.gain.setValueAtTime(EPS, t);
+    swell.gain.exponentialRampToValueAtTime(0.072 * vel, stop - Math.min(0.32, len / 3));
+    swell.gain.linearRampToValueAtTime(0.18 * vel, stop - Math.min(0.018, len / 4));
+    swell.gain.linearRampToValueAtTime(0, stop);
+    noiseAt(k, t, len).connect(filter).connect(swell).connect(maybePan(ctx, out, side * 0.83));
   }
 }

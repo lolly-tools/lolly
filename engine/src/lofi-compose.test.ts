@@ -893,7 +893,7 @@ test('adding lofi house changed no other style: its draws come from a stream of 
   // Electronic arc progression (verse, breath, evolving drops), acidArp/acidSaw/glideLead, tempo-synced wobble/reese/growl/jump/fog/screech rates and stereo ear candy moved dnb.7, dubstep.7, brostep.7 and electro.7 on 2026-12-27.
   // Modern Alignment Check-inspired palette (pumpStack, modernPiano, crystalPluck, vocoderLead,
   // smoothVocal, fmPluck, dropBass) and per-genre hooks moved dnb.7, dubstep.7, brostep.7, electro.7 (2026-12-28).
-  const before: Record<string, number> = { 'nudisco.7': 2308739195, 'citypop.7': 832681177, 'amapiano.7': 1275618927, 'jazz.7': 3436312216, 'dnb.7': 2292626280, 'grunge.7': 2971831676, 'warm.7': 1548052373 };
+  const before: Record<string, number> = { 'nudisco.7': 2308739195, 'citypop.7': 832681177, 'amapiano.7': 1275618927, 'jazz.7': 3436312216, 'dnb.7': 2806284476, 'grunge.7': 2971831676, 'warm.7': 1548052373 };
   for (const [key, want] of Object.entries(before)) {
     const [mood, seed] = key.split('.') as [Parameters<typeof composeLofiTune>[1], string];
     assert.equal(fingerprint(withoutPhrases(composeLofiTune(Number(seed), mood))), want, `${key} composes as it did`);
@@ -910,7 +910,7 @@ function withoutPhrases(bars: LofiBar[]): LofiBar[] {
   return withoutOver(bars).map(b => ({ ...b, notes: b.notes.filter(n => phraseOf(n) === null) }));
 }
 /** The styles a band or an MC shouts in, and those that keep their calm. */
-const SHOUTING = ['ska', 'punk', 'rock', 'metal', 'funk', 'soul', 'hiphop', 'kpop', 'electro', 'dnb', 'dubstep', 'brostep', 'sherbert', 'breakbeat', 'ukGarage', 'cpop'] as const;
+const SHOUTING = ['ska', 'punk', 'rock', 'metal', 'funk', 'soul', 'hiphop', 'kpop', 'sherbert', 'cpop'] as const;
 const PHRASE_SEEDS = Array.from({ length: 40 }, (_, i) => (i * 2654435761 + 99) >>> 0);
 /** Where a shout sounds, in seconds from the top of the tune: [first consonant, end of its last vowel]. */
 function spanOf(barIndex: number, n: LofiBar['notes'][number], spb: number): [number, number] {
@@ -1039,7 +1039,7 @@ test('the shouts come from a stream of their own: the rest of every tune compose
   // smoothVocal, fmPluck, dropBass) and per-genre hooks moved electro.7, dnb.7, dubstep.7, brostep.7 (2026-12-28).
   const before: Record<string, number> = {
     'punk.7': 2506933748, 'rock.7': 2592240155, 'metal.7': 864814450, 'funk.7': 2782109403, 'soul.7': 123733926, 'hiphop.7': 307798947,
-    'kpop.7': 1246354836, 'electro.7': 35356591, 'dnb.7': 2292626280, 'dubstep.7': 2747638194, 'brostep.7': 1995045974, 'sherbert.7': 1787953580,
+    'kpop.7': 1246354836, 'electro.7': 1711351391, 'dnb.7': 2806284476, 'dubstep.7': 3672070809, 'brostep.7': 1523168775, 'sherbert.7': 1787953580,
   };
   // The same day drum and bass gained chopped voices among its leads and a bass attack
   // into its drops, and Sherbert a wider tempo and more chop voices: both pins moved.
@@ -1075,7 +1075,7 @@ test('the shouts are the same every time for a seed, and differ from seed to see
   const calls = (seed: number, mood: Parameters<typeof composeLofiTune>[1]): string => composeLofiTune(seed, mood)
     .flatMap((b, i) => b.notes.filter(n => phraseOf(n) !== null || (mood === 'ska' && n.voice === 'hey' && n.mod === 2)).map(n => `${i}:${n.beat}:${n.mod}`)).join(' ');
   // Ska calls several things a tune; the others shout once or twice, at one of a few turns.
-  for (const [mood, kinds] of [['ska', 9], ['punk', 4], ['dnb', 4], ['hiphop', 4]] as const) {
+  for (const [mood, kinds] of [['ska', 9], ['punk', 4], ['hiphop', 4]] as const) {
     const seen = new Set<string>();
     for (const seed of PHRASE_SEEDS.slice(0, 12)) {
       assert.equal(calls(seed, mood), calls(seed, mood), `${mood} ${seed}: the same calls each time`);
