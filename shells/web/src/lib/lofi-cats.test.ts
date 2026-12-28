@@ -52,3 +52,40 @@ test('a clear kitten sings an octave above the big cat and the dub drop retains 
   assert.ok(energy(adult, 440) > energy(adult, 880));
   assert.ok(energy(dub, 440) > 10 * energy(kitten, 440));
 });
+
+test('a call starts with the low M and tied notes go straight to the sung pitch', () => {
+  const sr = 44100;
+  const crossings = (samples: Float32Array): number => {
+    let count = 0;
+    for (let i = Math.round(sr * 0.04); i < Math.round(sr * 0.11); i++) {
+      if (samples[i - 1]! < 0 && samples[i]! >= 0) count++;
+    }
+    return count;
+  };
+  for (const kind of ['kitten', 'meow', 'meowee'] as const) {
+    const note = kind === 'meowee' ? 61 : 69;
+    const attack = catPcm(kind, sr, note, 0.66, 101);
+    const hum = attack.slice(Math.round(sr * 0.04), Math.round(sr * 0.11));
+    assert.ok(hum.some(v => Math.abs(v) > 0.17), kind);
+    assert.ok(crossings(attack) >= 12 && crossings(attack) <= 26, kind);
+    if (kind !== 'meowee') {
+      const repeat = catPcm(kind, sr, note, 0.66, 101, note);
+      assert.ok(crossings(repeat) > 1.5 * crossings(attack), kind);
+    }
+  }
+});
+
+test('the bark and meows keep headroom and avoid sharp jumps between samples', () => {
+  for (const sr of [44100, 48000]) for (const seed of [101, 138, 175, 212]) {
+    for (const kind of ['ruff', 'kitten', 'meowee', 'meow'] as const) {
+      const x = catPcm(kind, sr, kind === 'meowee' ? 61 : 73, 0.45, seed);
+      let change = 0, power = 0;
+      for (let i = 1; i < x.length; i++) {
+        power += x[i]! ** 2;
+        change += (x[i]! - x[i - 1]!) ** 2;
+      }
+      assert.ok(x.every(v => Math.abs(v) < 0.71), kind);
+      assert.ok(change / power < (kind === 'ruff' ? 0.032 : 0.085), kind + ' ' + change / power);
+    }
+  }
+});

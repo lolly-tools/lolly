@@ -142,7 +142,7 @@ export function sayLolly(sr: number, delivery: TagDelivery, opts: { midi: number
   if (delivery === 'meowee') {
     const duration = Math.max(0.48, Math.min(0.92, opts.beat * 1.48));
     const call = catPcm('meowee', sr, opts.midi, duration, Math.floor(rand() * 65536));
-    return [call, call.slice()];
+    return tagLevel([call, call.slice()]);
   }
   const seconds = delivery === 'stutter' ? opts.beat * 1.5 + 0.8 : delivery === 'deep' ? 1.1 : 0.95;
   const out: [Float32Array, Float32Array] = [new Float32Array(Math.ceil(seconds * sr)), new Float32Array(Math.ceil(seconds * sr))];
@@ -176,7 +176,11 @@ export function sayLolly(sr: number, delivery: TagDelivery, opts: { midi: number
     for (let i = 0; i < 3; i++) say(out, sr, lo, { ...base, pitch: [who.f0 * 1.1, who.f0 * 1.1, who.f0], stretch: [0.8, 1] }, rand, i * sixteenth);
     say(out, sr, WORD, { ...base, pitch: speak(who.f0) }, rand, 3 * sixteenth);
   }
-  // A comfortable peak: the voice's level is set by the player.
+  return tagLevel(out);
+}
+
+/** Give every delivery the same peak. The player sets the listening level. */
+function tagLevel(out: [Float32Array, Float32Array]): [Float32Array, Float32Array] {
   let peak = 0;
   for (const ch of out) for (const v of ch) peak = Math.max(peak, Math.abs(v));
   if (peak > 0) for (const ch of out) for (let i = 0; i < ch.length; i++) ch[i] = (ch[i]! / peak) * 0.8;

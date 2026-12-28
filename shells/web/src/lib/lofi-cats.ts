@@ -10,52 +10,62 @@ function smooth(a: number, b: number, x: number): number {
   return u * u * (3 - 2 * u);
 }
 
-/** A single, unprocessed voice. Keep the fundamental clear while the jaw
- * opens and closes. A kitten sings an octave above the written lead. */
+/** Hold the lips closed for the M, then slide from the nasal hum into the
+ * open vowel. A slur joins vowels directly, even across several pitches. */
 function clearCall(kind: 'meowee' | 'kitten' | 'meow', sr: number, midi: number, seconds: number, seed: number, from?: number, carry = false): Float32Array {
-  const tag = kind === 'meowee', big = kind === 'meow';
+  const tag = kind === 'meowee', big = kind === 'meow', joined = from !== undefined;
   const lift = tag ? 19 : big ? 0 : 12;
   const hz = 440 * 2 ** ((midi + lift - 69) / 12);
-  // Let the lower register shade the very highest notes, where the
-  // second harmonic alone would sound like a whistle.
-  const lower = (big || tag) ? 0 : smooth(1020, 1510, hz);
   const hold = Math.max(0.05, Math.min(8, seconds));
-  const release = carry ? 0.016 : tag ? 0.075 : 0.043;
+  const release = carry ? 0.013 : tag ? 0.064 : 0.039;
   const pcm = new Float32Array(Math.ceil(sr * (hold + release)));
   const colour = (seed >>> 0) % 113 / 112;
-  const tract = (big ? 0.82 : 1.11) * (0.97 + colour * 0.06);
-  const joined = from !== undefined;
-  const start = joined ? Math.max(-9, Math.min(9, from - midi)) : -6.9 + colour;
-  const count = Math.min(22, Math.max(3, Math.ceil(8500 / hz)));
+  const tract = (big ? 0.78 : 1.08) * (0.975 + colour * 0.05);
+  const hum = joined ? 0 : Math.min(tag ? 0.186 : 0.154, hold * 0.262);
+  const vowel = hold - hum;
+  const start = joined ? Math.max(-9, Math.min(9, from - midi)) : 0;
+  const nasal = Math.min(hz * 0.85, big ? 230 : 285 + 31 * colour + 100 * smooth(670, 1420, hz));
+  const lowOctave = smooth(1080, 1770, hz);
+  const block = Math.max(4, Math.round(sr / 1200));
+  const count = 12;
+  // The nose carries the fundamental, with a notch near the third harmonic.
+  const nasalGain = [0.77, 0.21, 0.026, 0.106, 0.067, 0.022, 0.006, 0.014];
+  const tilt = Float64Array.from({ length: count }, (_, j) => (j + 1) ** -1.06);
   const amps = new Float64Array(count), steps = new Float64Array(count);
-  const block = Math.max(4, Math.round(sr / 1000));
-  let phase = 0, delta = 0, peak = 0, noise = seed | 1, air = 0;
+  let phase = 0, delta = 0, glide = 0, peak = 0, noise = seed | 1, air = 0;
   for (let i = 0; i < pcm.length; i++) {
-    const t = i / sr, u = t / hold;
-    const onset = smooth(0, joined ? 0.009 : Math.min(0.052, hold * 0.25), t);
-    const fade = smooth(carry ? hold - 0.009 : hold * 0.81, hold + release, t);
+    const t = i / sr, u = Math.max(0, (t - hum) / vowel);
+    const onset = smooth(0, joined ? 0.008 : Math.min(0.04, hold * 0.18), t);
+    const lip = joined ? 1 : 1 - 0.38 * Math.exp(-(((t / hum - 0.88) / 0.15) ** 2));
+    const fade = smooth(carry ? hold - 0.01 : hold * 0.8, hold + release, t);
+    const mouth = joined ? 1 : smooth(hum * 0.84, hum + Math.min(vowel * 0.16, 0.052), t);
     if (i % block === 0) {
-      const rise = smooth(joined ? 0 : Math.min(0.037, 0.09 * hold), Math.min(hold * 0.37, joined ? 0.063 : 0.158), t);
-      const open = joined ? 1 : smooth(0.095, 0.46, u);
-      const round = carry ? 0 : smooth(0.5, 0.94, u);
-      const ee = tag ? smooth(0.57, 0.78, u) : 0;
-      const pitch = start * (1 - rise) + (joined ? 0 : 2.2 * rise * (1 - open))
-        - (carry ? 0 : tag ? 4.6 * smooth(0.32, 0.595, u) - 5.65 * ee + 1.7 * smooth(0.91, 1.03, u) : 5.8 * smooth(0.56, 1.04, u));
-      const wobble = 0.24 * Math.sin(tau * ((5.4 + colour) * t + 0.41 * t * t))
-        + 0.075 * Math.sin(tau * 11.9 * t) + 0.027 * Math.sin(tau * 23.4 * t);
-      delta = tau * hz * 2 ** ((pitch + wobble) / 12) / sr;
-      const f1 = (395 + 860 * open - 685 * round - 185 * ee) * tract;
-      const f2 = (2450 - 610 * open - 695 * round + 1630 * ee) * tract;
-      const f3 = (3450 - 280 * open + 420 * ee) * tract;
+      const rise = joined ? smooth(0, Math.min(0.05, hold * 0.35), t)
+        : smooth(hum * 0.84, hum + Math.min(vowel * 0.32, 0.121), t);
+      const open = joined ? 1 : smooth(0.06, 0.41, u);
+      const round = carry ? 0 : smooth(0.46, 0.93, u);
+      const ee = tag ? smooth(0.56, 0.79, u) : 0;
+      const fall = carry ? 0 : tag ? 4.3 * smooth(0.26, 0.57, u) - 5.2 * ee + 1.5 * smooth(0.9, 1.04, u) : 5.2 * smooth(0.55, 1.04, u);
+      const wobble = 0.24 * Math.sin(tau * ((5.3 + colour) * t + 0.41 * t * t)) + 0.066 * Math.sin(tau * 11.9 * t) + 0.028 * Math.sin(tau * 26.4 * t);
+      const bend = (joined ? start * (1 - rise) : 1.15 * rise * (1 - open)) - fall + wobble;
+      const humHz = joined ? hz : nasal * (0.96 + 0.04 * smooth(0, hum, t) + 0.013 * Math.sin(35 * t));
+      const targetHz = (humHz + rise * (hz - humHz)) * 2 ** (bend / 12);
+      if (!i) delta = tau * targetHz / sr;
+      glide = (tau * targetHz / sr - delta) / block;
+      const f1 = (340 + 890 * open - 695 * round - 180 * ee) * tract;
+      const f2 = (2510 - 735 * open - 680 * round + 1640 * ee) * tract;
+      const f3 = (3400 - 280 * open + 420 * ee) * tract;
       for (let j = 0; j < count; j++) {
-        const n = j + 1, f = n * delta * sr / tau;
-        const a = (f - f1) / 290, b = (f - f2) / 330, c = (f - f3) / 450;
-        const voice = 1.32 / (1 + a * a) + 1.06 / (1 + b * b) + 0.5 / (1 + c * c);
-        const strength = j ? (0.11 + (0.11 + 1.56 * rise) * voice) / n ** (big ? 0.89 : 0.98) : (big ? 1.15 : 0.68) + 0.23 * voice;
-        const target = strength * (1 - smooth(sr * 0.35, sr * 0.47, f));
+        const n = j + 1, f = n * targetHz;
+        const a = (f - f1) / 310, b = (f - f2) / 330, c = (f - f3) / 490;
+        const voice = 1.15 / (1 + a * a) + 1.03 / (1 + b * b) + 0.32 / (1 + c * c);
+        const sung = j ? (0.08 + 1.31 * voice) * tilt[j]! : (big ? 0.99 : 0.81) + 0.21 * voice;
+        const closed = nasalGain[j] ?? 0;
+        const target = (closed + (sung - closed) * mouth) * (1 - smooth(0.31 * sr, 0.465 * sr, f));
         steps[j] = (target - amps[j]!) / block;
       }
     }
+    delta += glide;
     phase = (phase + delta) % (2 * tau);
     const twice = 2 * Math.cos(phase);
     let sample = 0, prev = 0, cur = Math.sin(phase);
@@ -66,54 +76,59 @@ function clearCall(kind: 'meowee' | 'kitten' | 'meow', sr: number, midi: number,
       prev = cur; cur = next;
     }
     noise = (Math.imul(noise, 1664525) + 1013904223) | 0;
-    air += (noise / 2147483648 - air) * 0.45;
-    if (lower) sample = (1 - lower * 0.55) * sample + lower * (0.9 * Math.sin(phase / 2) + 0.29 * Math.sin(phase * 1.5));
-    const bloom = joined ? 1 : 0.36 + 0.64 * smooth(0.075, 0.27, u);
-    const airPulse = 1 + 0.43 * Math.sin(phase * 2) + 0.32 * Math.cos(phase);
-    const accent = tag ? 1 - 0.52 * Math.exp(-(((u - 0.56) / 0.085) ** 2)) : 1;
-    pcm[i] = (sample + air * airPulse * (0.027 + 0.058 * fade)) * onset * (1 - fade) * accent * bloom;
+    air += (noise / 2147483648 - air) * 0.21;
+    if (lowOctave) {
+      const mix = lowOctave * mouth;
+      sample = sample * (1 - 0.53 * mix) + 0.79 * mix * Math.sin(phase / 2);
+    }
+    const accent = tag ? 1 - 0.48 * Math.exp(-(((u - 0.555) / 0.084) ** 2)) : 1;
+    pcm[i] = (sample + air * mouth * (0.033 + 0.058 * fade)) * onset * lip * (1 - fade) * accent;
     peak = Math.max(peak, Math.abs(pcm[i]!));
   }
-  const gain = 0.78 / Math.max(peak, 0.3);
+  const gain = 0.69 / Math.max(peak, 0.3);
   for (let i = 0; i < pcm.length; i++) pcm[i] = pcm[i]! * gain;
   return pcm;
 }
 
-/** A quiet rolled growl, a sharp upward bark and a breath through the teeth.
- * A few resonances follow the jaw. The vocal pulses arrive slightly unevenly. */
+/** A rolled R, a pitched bark and a breathy F. Use a continuous voice
+ * through the roll and the jump in pitch so the edges stay round. */
 function ruff(sr: number, seconds: number, seed: number): Float32Array {
   const duration = Math.max(0.19, Math.min(0.48, seconds));
   const pcm = new Float32Array(Math.ceil(sr * duration));
-  const size = 0.91 + (seed % 11) * 0.018;
-  const poles = ([[620, 140, 1], [1180, 210, 0.88], [2130, 360, 0.48], [3530, 580, 0.27]] as const)
-    .map(([hz, bw, level]) => ({ hz: hz * size, r: Math.exp(-Math.PI * bw / sr), level, k: 0, x: 0, y: 0 }));
-  let state = seed | 1, phase = 0, last = 0, drift = 0, peak = 0;
+  const size = 0.936 + ((seed >>> 0) % 11) * 0.012;
+  const tilt = Float64Array.from({ length: 14 }, (_, j) => (j + 1) ** -0.62);
+  const breathRate = 1 - Math.exp(-tau * 3600 / sr);
+  let state = seed | 1, phase = 0, air = 0, low = 0, breathBand = 0, peak = 0;
   for (let i = 0; i < pcm.length; i++) {
     const t = i / sr, u = t / duration;
-    const open = smooth(0.31, 0.4, u) * (1 - smooth(0.44, 0.86, u));
-    const growl = smooth(0, 0.105, u) * (1 - smooth(0.26, 0.34, u));
-    const bark = smooth(0.305, 0.355, u) * (1 - smooth(0.45, 0.88, u));
-    const breath = smooth(0.53, 0.79, u) * (1 - smooth(0.8, 1, u));
+    const open = smooth(0.284, 0.398, u) * (1 - smooth(0.444, 0.812, u));
+    const growl = smooth(0, 0.11, u) * (1 - smooth(0.23, 0.365, u));
+    const bark = smooth(0.302, 0.369, u) * (1 - smooth(0.44, 0.804, u));
+    const breath = smooth(0.528, 0.704, u) * (1 - smooth(0.736, 1, u));
     state = (Math.imul(state, 1664525) + 1013904223) | 0;
-    const noise = state / 2147483648;
-    last += (noise - last) * 0.2;
-    drift += (noise - drift) * 0.012;
-    const trill = Math.sin(tau * (28 * t + 16 * t * t));
-    const hz = (104 + 51 * u + 284 * open + 15 * trill + 375 * drift) * size;
-    phase = (phase + Math.max(52, hz) / sr) % 1;
-    const pulse = Math.exp(-phase * 14) - 0.071;
-    const src = (0.31 * growl * (1 + 0.66 * trill) + bark) * (pulse + noise * 0.073 + last * 0.24);
-    let sample = 0;
-    for (const p of poles) {
-      if (i % 24 === 0) p.k = 2 * p.r * Math.cos(tau * p.hz * (0.85 + 0.32 * open) / sr);
-      const next = (1 - p.r) * src + p.k * p.x - p.r * p.r * p.y;
-      sample += (next - p.y) * p.level;
-      p.y = p.x; p.x = next;
+    air += (state / 2147483648 - air) * 0.345;
+    low += (air - low) * 0.11;
+    breathBand += (air - low - breathBand) * breathRate;
+    const roll = Math.sin(tau * (28 * t + 15 * t * t));
+    const hz = (125 + 35 * u + 240 * open + (5 + 4 * growl) * roll + 4 * Math.sin(121 * t) + 35 * low) * size;
+    phase = (phase + tau * hz / sr) % (2 * tau);
+    const twice = 2 * Math.cos(phase);
+    let voice = 0, prev = 0, cur = Math.sin(phase);
+    for (let n = 1; n <= 14; n++) {
+      const f = hz * n;
+      const a = (f - (480 + 185 * open) * size) / 190;
+      const b = (f - (910 + 395 * open) * size) / 255;
+      const c = (f - (1830 + 400 * open) * size) / 380;
+      const throat = 1.1 / (1 + a * a) + 0.87 / (1 + b * b) + 0.55 / (1 + c * c);
+      voice += cur * ((n === 1 ? 0.262 : 0.02) + throat) * tilt[n - 1]! * (1 - smooth(0.36 * sr, 0.46 * sr, f));
+      const next = twice * cur - prev;
+      prev = cur; cur = next;
     }
-    pcm[i] = (sample + (noise - last) * (0.018 * breath + 0.009 * bark)) * (1 - smooth(0.92, 1, u));
+    const amp = 0.216 * growl * (1 + 0.60 * roll) + bark;
+    pcm[i] = amp * (voice + 0.18 * low + 0.105 * Math.sin(phase * 0.5)) + breathBand * (0.20 * breath + 0.066 * bark);
     peak = Math.max(peak, Math.abs(pcm[i]!));
   }
-  const gain = 0.78 / Math.max(peak, 0.01);
+  const gain = 0.66 / Math.max(peak, 0.01);
   for (let i = 0; i < pcm.length; i++) pcm[i] = pcm[i]! * gain;
   return pcm;
 }
@@ -124,6 +139,7 @@ export function catPcm(kind: CatSound, sr: number, midi: number, seconds: number
   if (kind === 'ruff') return ruff(sr, seconds, seed);
   if (kind === 'meowee' || kind === 'kitten' || kind === 'meow') return clearCall(kind, sr, midi, seconds, seed, from, carry);
   const kitten = kind === 'dubKitten';
+  const dub = kitten || kind === 'dubMeow';
   const trill = kind === 'catTrill' || kind === 'mrrp';
   const choir = kind === 'catChoir', pluck = kind === 'catPluck';
   const tom = kind === 'tomcat', low = kind === 'purr' || tom;
@@ -142,7 +158,7 @@ export function catPcm(kind: CatSound, sr: number, midi: number, seconds: number
   const joined = from !== undefined && !low && !pluck && !trill;
   const start = kind === 'mrrp' ? -6 : kind === 'reply' ? 2 : joined ? Math.max(-7, Math.min(7, from - midi)) : low ? 0.8 : choir ? -0.7 : -3.8;
   const attack = Math.min(hold * 0.36, joined || low || pluck ? 0.006 : choir ? 0.073 : 0.021);
-  let delta = 0;
+  let delta = 0, glide = 0;
   for (let i = 0; i < pcm.length; i++) {
     const t = i / sr, u = t / hold;
     if (i % block === 0) {
@@ -156,22 +172,26 @@ export function catPcm(kind: CatSound, sr: number, midi: number, seconds: number
       if (kind === 'reply') bend -= 1.6 * Math.sin(Math.PI * Math.min(u, 1));
       const vibrato = Math.sin(tau * (5.6 * colour * t + 0.12 * t * t));
       bend += low ? 0 : (trill ? 0.53 * Math.sin(tau * 26 * t) : 0.23 * vibrato * smooth(0.04, 0.23, t));
-      delta = tau * hz * 2 ** (bend / 12) / sr;
+      const targetDelta = tau * hz * 2 ** (bend / 12) / sr;
+      if (!i || dub) delta = targetDelta;
+      glide = (targetDelta - delta) / block;
       const f1 = (330 + 280 * m + 540 * open - 560 * round) * tract;
       const f2 = (1550 + 1120 * m - 870 * open - 720 * round) * tract;
       const f3 = (3650 - 595 * open) * tract;
       for (let j = 0; j < count; j++) {
-        const n = j + 1, f = n * delta * sr / tau;
+        const n = j + 1, f = n * targetDelta * sr / tau;
         const r1 = (f - f1) / (choir ? 260 : 187);
         const r2 = (f - f2) / 228, r3 = (f - f3) / 352;
         const formants = 1.4 / (1 + r1 * r1) + 1.05 / (1 + r2 * r2) + 0.51 / (1 + r3 * r3);
         let a = (j ? 0.045 : 0.39) + formants * (0.15 + 0.85 * m);
         if (tom) a = (j ? 0.27 : 1.18) + formants * 0.84;
         if (pluck) a += j === 2 ? 0.56 : 0.1;
-        const target = f > sr * 0.46 ? 0 : a / n ** (choir ? 1.03 : tom ? 0.59 : 0.76);
+        const tilt = dub ? 0.76 : choir ? 1.42 : tom ? 1.06 : 1.26;
+        const target = f > sr * 0.46 ? 0 : (a + (!dub && !j ? 0.29 : 0)) / n ** tilt;
         step[j] = (target - amp[j]!) / block;
       }
     }
+    delta += glide;
     phase += delta;
     if (phase > tau) phase -= tau;
     const sine = Math.sin(phase), twice = 2 * Math.cos(phase);
@@ -196,21 +216,21 @@ export function catPcm(kind: CatSound, sr: number, midi: number, seconds: number
         + (0.04 + 0.19 * roll) * Math.sin(phase * 3) + 0.056 * roll * last;
     } else if (tom) {
       // Keep the fundamental steady under a rough, pulsing throat.
-      sample = sine * 0.54 + (sample - sine * 0.48 + 0.18 * last) * (0.16 + 1.42 * roll);
+      sample = sine * 0.54 + (sample - sine * 0.48 + 0.071 * last) * (0.29 + 0.88 * roll);
       env *= 0.72 + 0.28 * Math.exp(-8 * t);
     } else if (kind === 'hiss') {
       sample = air * (0.6 + 0.4 * Math.sin(tau * 3 * t));
       env *= 1 - smooth(0.2, 1, u);
     } else {
-      sample += (air * 0.012 + last * 0.052) * (1 + 0.6 * Math.sin(phase));
-      if (trill) env *= 0.46 + 0.54 * roll;
+      sample += (air * 0.012 + last * 0.052) * (1 + 0.6 * Math.sin(phase)) * (dub ? 1 : 0.32);
+      if (trill) env *= 0.70 + 0.30 * roll;
       if (chatter) env *= (0.5 + 0.5 * Math.sin(tau * (3 * u + 0.1))) ** 3;
       if (pluck) env *= Math.exp(-8 * t);
     }
-    pcm[i] = (kind === 'purr' ? sample : Math.tanh(sample * (low ? 0.83 : 1.23))) * env;
+    pcm[i] = (dub ? Math.tanh(sample * 1.23) : sample) * env;
     peak = Math.max(peak, Math.abs(pcm[i]!));
   }
-  const normal = 0.78 / Math.max(0.2, peak);
+  const normal = (dub || low ? 0.78 : 0.65) / Math.max(0.2, peak);
   for (let i = 0; i < pcm.length; i++) pcm[i] = pcm[i]! * normal;
   return pcm;
 }

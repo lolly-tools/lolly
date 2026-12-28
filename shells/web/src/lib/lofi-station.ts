@@ -310,7 +310,7 @@ export class LofiStation {
   /** The seed the stream started from, to start it again (a saved generator track repeating). */
   private seed: number;
   /** The last lead note (when it ends, its pitch, its instrument), to tell whether the next one is slurred. */
-  private lastLead = { end: -1, midi: 0, voice: '' };
+  private lastLead = { end: -1, midi: 0, voice: '', carry: false };
   /** The travelling bass's last note, for the next note to glide from. */
   private lastTravel = { end: -1, midi: 0 };
   /** Straya's didgeridoo: one player, carrying on from note to note (lib/lofi-didge-player.ts). */
@@ -700,7 +700,7 @@ export class LofiStation {
     this.seed = seed;
     this.stream = this.open(seed);
     this.lungs = newLungs();
-    this.lastLead = { end: -1, midi: 0, voice: '' };
+    this.lastLead = { end: -1, midi: 0, voice: '', carry: false };
     this.buildBars = 0;
     this.breathGate.gain.cancelScheduledValues(now);
     this.breathGate.gain.setTargetAtTime(1, now, 0.01);
@@ -969,12 +969,12 @@ export class LofiStation {
         const prev = this.lastLead;
         const gap = lt - prev.end;
         const from = prev.voice === leadV && gap > -0.25 && gap < SLUR_GAP && prev.midi !== note.midi ? prev.midi : undefined;
-        this.lastLead = { end: lt + len, midi: note.midi, voice: note.answer ? '' : leadV };
+        this.lastLead = { end: lt + len, midi: note.midi, voice: note.answer ? '' : leadV, carry: !!note.carry };
         const play = (v: string, level: number, shift = 0, late = 0, pan = 0, how?: R.BrassPlay & LG.TakeHow): void => {
           // Every vocal chop sits in the chop's seat, whoever the singer.
           const chops = isChopLead(v);
-          const close = this.settings.mood === 'meowcore' || this.settings.mood === 'meowBounce';
-          const seat = this.leadSeat(close && isCatLead(v) ? lanes.clearLead : lanes.lead, bar.tune.mood, chops ? 'chop' : v, pan);
+          const dub = this.settings.mood === 'meowDub' && bar.section === 'drop';
+          const seat = this.leadSeat(!dub && isCatLead(v) ? lanes.clearLead : lanes.lead, bar.tune.mood, chops ? 'chop' : v, pan);
           const at = lt + late;
           // A flautist's flags are the flute's own: an instrument doubling it reads the composer's articulation.
           const mod = v === leadV ? note.mod ?? 0 : composerMod(note.mod);
@@ -1021,10 +1021,12 @@ export class LofiStation {
           else if (v === 'vocoderLead') MS.vocoderLead(k, seat, at, note.midi + shift, level, len, bar.tune.seed);
           else if (isCatLead(v)) {
             const singer = note.answer ? v === 'kitten' ? 'meow' : 'kitten' : v;
-            const dub = this.settings.mood === 'meowDub' && bar.section === 'drop';
             const voice = dub && singer === 'kitten' ? 'dubKitten' : dub && singer === 'meow' ? 'dubMeow' : singer;
+            // The M starts a call. A tied repeat of the same pitch keeps the vowel.
+            const joined = !note.answer && prev.carry && prev.voice === v && gap > -0.13 && gap < 0.065;
+            const previous = dub ? from : joined ? prev.midi : undefined;
             playCat(this.ctx, seat, at, voice, note.midi + shift, level, len, bar.index + Math.round(note.beat * 4),
-              note.answer || from === undefined ? undefined : from + shift, note.carry);
+              note.answer || previous === undefined ? undefined : previous + shift, note.carry);
           }
           else if (v === 'smoothVocal' || v === 'airVocal') {
             const answer = !!note.answer;
@@ -1164,14 +1166,14 @@ export class LofiStation {
         const side = this.ctx.createStereoPanner();
         side.pan.value = bar.index % 4 === 1 ? 0.24 : -0.21;
         side.connect(lanes.clearFx);
-        playCat(this.ctx, side, t, 'ruff', note.midi, vel * 0.28, len, bar.index);
+        playCat(this.ctx, side, t, 'ruff', note.midi, vel * 0.22, len, bar.index);
         break;
       }
       case 'cat': {
         const kind = CAT_CALLS[note.mod ?? 0] ?? 'mrrp';
         const side = this.ctx.createStereoPanner();
         side.pan.value = bar.index % 8 < 4 ? 0.56 : -0.56;
-        side.connect(this.settings.mood === 'meowcore' || this.settings.mood === 'meowBounce' ? lanes.clearFx : lanes.fx);
+        side.connect(this.settings.mood === 'meowDub' && bar.section === 'drop' ? lanes.fx : lanes.clearFx);
         playCat(this.ctx, side, t, kind, note.midi, vel * (kind === 'hiss' ? 0.16 : 0.27), len, bar.index);
         break;
       }
