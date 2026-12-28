@@ -33,24 +33,24 @@ test('cat instruments and Meowee travel in links and the voices switch leaves th
   }
 });
 
+function energy(x: Float32Array, hz: number, sr: number, start: number): number {
+  let re = 0, im = 0;
+  for (let i = Math.round(start * sr); i < Math.round((start + 0.04) * sr); i++) {
+    const a = 2 * Math.PI * i * hz / sr;
+    re += x[i]! * Math.cos(a);
+    im += x[i]! * Math.sin(a);
+  }
+  return Math.hypot(re, im);
+}
+
 test('a clear kitten sings an octave above the big cat and the dub drop retains its original register', () => {
   const sr = 44100;
-  // Compare the energy in the two registers on the middle of a held A.
-  const energy = (x: Float32Array, hz: number): number => {
-    let re = 0, im = 0;
-    for (let i = 0.46 * sr; i < 0.5 * sr; i++) {
-      const a = 2 * Math.PI * i * hz / sr;
-      re += x[i]! * Math.cos(a);
-      im += x[i]! * Math.sin(a);
-    }
-    return Math.hypot(re, im);
-  };
   const kitten = catPcm('kitten', sr, 69, 1, 101);
   const adult = catPcm('meow', sr, 69, 1, 101);
   const dub = catPcm('dubKitten', sr, 69, 1, 101);
-  assert.ok(energy(kitten, 880) > 10 * energy(kitten, 440));
-  assert.ok(energy(adult, 440) > energy(adult, 880));
-  assert.ok(energy(dub, 440) > 10 * energy(kitten, 440));
+  assert.ok(energy(kitten, 880, sr, 0.46) > 10 * energy(kitten, 440, sr, 0.46));
+  assert.ok(energy(adult, 440, sr, 0.46) > energy(adult, 880, sr, 0.46));
+  assert.ok(energy(dub, 440, sr, 0.46) > 10 * energy(kitten, 440, sr, 0.46));
 });
 
 test('a call starts with the low M and tied notes go straight to the sung pitch', () => {
@@ -86,6 +86,32 @@ test('the bark and meows keep headroom and avoid sharp jumps between samples', (
       }
       assert.ok(x.every(v => Math.abs(v) < 0.71), kind);
       assert.ok(change / power < (kind === 'ruff' ? 0.032 : 0.085), kind + ' ' + change / power);
+    }
+  }
+});
+
+test('the kitten keeps climbing on a slur across the top of its register', () => {
+  for (const sr of [44100, 48000]) {
+    for (let midi = 69; midi <= 74; midi++) {
+      const x = catPcm('kitten', sr, midi, 0.38, 101, midi - 1, true);
+      const hz = 880 * 2 ** ((midi - 69) / 12);
+      assert.ok(energy(x, hz, sr, 0.1) > 2 * energy(x, hz / 2, sr, 0.1), String(midi));
+    }
+  }
+});
+
+test('the growl leads into a much louder bark and a short breath', () => {
+  for (const sr of [44100, 48000]) {
+    for (const seed of [101, 138, 175, 212]) {
+      const x = catPcm('ruff', sr, 65, 0.47, seed);
+      const power = (a: number, b: number): number => {
+        const part = x.subarray(Math.round(a * x.length), Math.round(b * x.length));
+        return part.reduce((sum, y) => sum + y * y, 0) / part.length;
+      };
+      const start = power(0, 0.24), bark = power(0.32, 0.53), breath = power(0.63, 0.76);
+      assert.ok(start > 0.003 * bark && start < 0.07 * bark);
+      assert.ok(breath > 0.005 * bark && breath < 0.4 * bark);
+      assert.ok(power(0.9, 1) < 0.001 * bark);
     }
   }
 });

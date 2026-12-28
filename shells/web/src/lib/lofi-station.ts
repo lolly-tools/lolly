@@ -1166,7 +1166,7 @@ export class LofiStation {
         const side = this.ctx.createStereoPanner();
         side.pan.value = bar.index % 4 === 1 ? 0.24 : -0.21;
         side.connect(lanes.clearFx);
-        playCat(this.ctx, side, t, 'ruff', note.midi, vel * 0.22, len, bar.index);
+        playCat(this.ctx, side, t, 'ruff', note.midi, vel * 0.285, len, bar.index);
         break;
       }
       case 'cat': {
