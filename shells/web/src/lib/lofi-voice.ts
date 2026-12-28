@@ -20,6 +20,7 @@
  * Pure: no DOM, no Web Audio; deterministic for the same delivery, settings and seed.
  */
 
+import { catPcm } from './lofi-cats.ts';
 import { LOFI_TAGS, lofiShoutStep } from '../../../../engine/src/lofi-compose.ts';
 
 /** How the word is said: the composer's tag deliveries (LOFI_TAGS). */
@@ -138,6 +139,11 @@ const mtof = (m: number): number => 440 * 2 ** ((m - 69) / 12);
  * the stutter keeps time with. Returns stereo, the word starting at once.
  */
 export function sayLolly(sr: number, delivery: TagDelivery, opts: { midi: number; beat: number }, rand: () => number): [Float32Array, Float32Array] {
+  if (delivery === 'meowee') {
+    const duration = Math.max(0.48, Math.min(0.92, opts.beat * 1.48));
+    const call = catPcm('meowee', sr, opts.midi, duration, Math.floor(rand() * 65536));
+    return [call, call.slice()];
+  }
   const seconds = delivery === 'stutter' ? opts.beat * 1.5 + 0.8 : delivery === 'deep' ? 1.1 : 0.95;
   const out: [Float32Array, Float32Array] = [new Float32Array(Math.ceil(seconds * sr)), new Float32Array(Math.ceil(seconds * sr))];
   const who = speaker(rand);

@@ -13,7 +13,7 @@
  *
  * A genre the person hid is never drawn (unless every genre is hidden), a genre they
  * starred is drawn three times as often as any other (shuffleGenre), and the genre lock
- * and Shift keep the genre playing whatever its state. A person's instrument preferences
+ * and Shift keep the genre playing whatever its state. Shift also keeps the flavour. A person's instrument preferences
  * (lib/music-prefs.ts) steer the draw: an instrument they blocked is never drawn, and a favourite the style plays is drawn more often, and
  * makes the shuffle choose that part's instrument more often too. A part whose tune
  * would open on a blocked instrument always gets one drawn. With no preferences, the
@@ -178,6 +178,20 @@ function shuffleGenreCard(rand: () => number, opts: { after?: LofiMood | undefin
 }
 
 /**
+ * The lock holds the electronic genre card. Its chips can still take turns,
+ * unless Shift keeps the exact track or the other flavours are all hidden.
+ */
+export function shuffleFamily(mood: LofiMood): ReturnType<typeof genreFamilyOf> {
+  const card = genreCardOf(mood);
+  return card === 'meowcore' || card === 'dnb' ? genreFamilyOf(mood) : undefined;
+}
+
+function lockedMood(rand: () => number, mood: LofiMood, hidden?: ReadonlySet<string>): LofiMood {
+  const pool = shuffleFamily(mood)?.moods.filter(m => m !== mood && !hidden?.has(m));
+  return pool?.length ? choose(rand, pool)! : mood;
+}
+
+/**
  * A shuffled track: any style but `after` (the one playing now), a new seed, and
  * instruments, a mix and a tone to suit them. `bars` is the track's length, which says
  * which kinds of section it reaches. With `keep`, the style and seed stay as given and
@@ -188,7 +202,7 @@ function shuffleGenreCard(rand: () => number, opts: { after?: LofiMood | undefin
  * draws more often (shuffleGenre).
  */
 export function shuffleMusic(rand: () => number, opts: { bars?: number; after?: LofiMood; keep?: { mood: LofiMood; seed: number }; genre?: LofiMood; prefs?: MusicPrefs; hidden?: ReadonlySet<string>; favourites?: ReadonlySet<string> } = {}): MusicShuffle {
-  const mood = opts.keep?.mood ?? opts.genre ?? shuffleGenre(rand, opts);
+  const mood = opts.keep?.mood ?? (opts.genre ? lockedMood(rand, opts.genre, opts.hidden) : shuffleGenre(rand, opts));
   const seed = opts.keep ? opts.keep.seed >>> 0 : seedFrom(rand);
   const own = lofiStream(seed, { mood }).next().tune.style;
   const prefs = opts.prefs;

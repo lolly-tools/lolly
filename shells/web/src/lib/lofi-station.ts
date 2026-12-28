@@ -54,6 +54,8 @@ import * as P from './lofi-piano.ts';
 import * as OB from './lofi-oompa.ts';
 import * as FE from './lofi-festive.ts';
 import * as FO from './lofi-found.ts';
+import { CAT_CALLS, isCatLead } from '../../../../engine/src/lofi-meow.ts';
+import { playCat } from './lofi-cats.ts';
 import { bandBar, lofiBand } from '../../../../engine/src/lofi-jingle.ts';
 import { playConsoleFx, stopsTape, tapeStopCurve } from './lofi-console-fx.ts';
 import { readGlitch } from '../../../../engine/src/lofi-botanica.ts';
@@ -124,6 +126,7 @@ const MOOD_TONE: Record<LofiMood, number> = {
   persian: 11500, guzheng: 11000, koto: 11000, kora: 11500, afrobeat: 9500, amapiano: 10000, lofiHouse: 6000, salsa: 18000, surf: 11500, yacht: 12500, botanica: 12500, oompa: 9000, noosa: 11000, mandopop: 9500, cpop: 11500,
   breakbeat: 14500, funkyHouse: 15000, ukGarage: 15000, privateSchool: 8500, jungle: 15000, trailer: 14000,
   // Jingle Bells: each flavour a little more open than its band's own style, for the bells over it; snowed in stays soft.
+  meowcore: 13000, meowGarage: 12500, meowZoomies: 13000, meowDub: 10500, meowFunk: 12500, meowSwing: 10500, meowPixel: 13500, meowSnow: 11500, meowNap: 7800,
   jingle: 10500, jingleCarol: 9000, jingleFireside: 8500, jingleWall: 10500, jinglePop: 11000, jingleRock: 10500, jingleNutcracker: 10500, jingleMarket: 10000, jingleSnow: 6500,
   // Percussive: struck and shaken things, left open.
   percussive: 14000, percBuckets: 14000, percBody: 13000, percKitchen: 15000, percBrooms: 14000, percPipes: 13000, percWorkshop: 14000, percCourt: 13000, percOffice: 15000,
@@ -186,8 +189,8 @@ const VARIANT: { keys: Record<LofiStyle['keys'], number>; lead: Record<LiveLead,
   // so they take most of the measured difference, not the whole difference. The electric
   // guitars (the keys' electric and the lead guitars) set their own level, as their
   // velocity chooses how hard the string is picked (lib/lofi-lead-guitars.ts).
-  keys: { rhodes: 1, felt: 0.93, wurli: 1.4, pluck: 1.8, pad: 1, supersaw: 1, acidArp: 1.45, pumpStack: 1.35, modernPiano: 1.15, nylon: 1.8, crunch: 1, heavy: 1, buzzsaw: 1, clean: 1, fuzz: 1, wall: 1, wah: 1, chiparp: 1.6, steel: 1, banjo: 2, honky: 1, organ: 2.2, brass: 2, jazzbox: 2, electric: 1, harp: 1.3, choir: 1, future: 1.5, tar: 1, santur: 1, zheng: 1.2, koto: 1, shamisen: 1, kora: 1.2, balafon: 1.1, strings: 1, grand: 1, surf: 1, combo: 2.2, houseOrgan: 1, horns: 1, didgeridoo: 0.7, yidaki: 0.7 },
-  lead: { vibes: 1, flute: 0.82, kalimba: 1.7, chip: 0.8, angel: 0.76, pulse: 2.4, glideLead: 1, crystalPluck: 1.15, vocoderLead: 1.2, smoothVocal: 0.76, airVocal: 0.72, guitar: 1, overdrive: 1, synthwave: 0.86, metal: 1, panflute: 0.56, nylon: 1.9, riff: 1, twang: 1, banjo: 1.5, harmonica: 0.55, sax: 1, trumpet: 1, clarinet: 1, pedal: 0.44, fiddle: 1, bells: 1.6, chop: 1, bit: 1,
+  keys: { catChoir: 0.42, catPluck: 0.68, rhodes: 1, felt: 0.93, wurli: 1.4, pluck: 1.8, pad: 1, supersaw: 1, acidArp: 1.45, pumpStack: 1.35, modernPiano: 1.15, nylon: 1.8, crunch: 1, heavy: 1, buzzsaw: 1, clean: 1, fuzz: 1, wall: 1, wah: 1, chiparp: 1.6, steel: 1, banjo: 2, honky: 1, organ: 2.2, brass: 2, jazzbox: 2, electric: 1, harp: 1.3, choir: 1, future: 1.5, tar: 1, santur: 1, zheng: 1.2, koto: 1, shamisen: 1, kora: 1.2, balafon: 1.1, strings: 1, grand: 1, surf: 1, combo: 2.2, houseOrgan: 1, horns: 1, didgeridoo: 0.7, yidaki: 0.7 },
+  lead: { kitten: 0.29, meow: 0.34, catTrill: 0.37, vibes: 1, flute: 0.82, kalimba: 1.7, chip: 0.8, angel: 0.76, pulse: 2.4, glideLead: 1, crystalPluck: 1.15, vocoderLead: 1.2, smoothVocal: 0.76, airVocal: 0.72, guitar: 1, overdrive: 1, synthwave: 0.86, metal: 1, panflute: 0.56, nylon: 1.9, riff: 1, twang: 1, banjo: 1.5, harmonica: 0.55, sax: 1, trumpet: 1, clarinet: 1, pedal: 0.44, fiddle: 1, bells: 1.6, chop: 1, bit: 1,
     santur: 1, ney: 1, kamancheh: 1, erhu: 1, dizi: 1, zheng: 1, pipa: 1, shakuhachi: 1, koto: 1, shamisen: 1, kora: 1, balafon: 1, harp: 1.3, steel: 1, tar: 1, viola: 1, cello: 1, doublebass: 1, surf: 1, chorus: 1, none: 0, flugelhorn: 1, tenorhorn: 1, yidaki: 1, turntable: 0.5,
     chopFemale: 1, chopMale: 1, chopBaritone: 1, chopChild: 1, chopMachine: 1, chopOctave: 1, chopChoir: 1, chopGroup: 1,
     // The season's struck steel (lib/lofi-festive.ts), each note peaking with the bells' on the same phrase.
@@ -197,7 +200,7 @@ const VARIANT: { keys: Record<LofiStyle['keys'], number>; lead: Record<LiveLead,
   // The reese is drum and bass's whole low end, so it sits about 4 dB up (Andy, 2026-11-08).
   // The tuba had sat 8.8 dB under the round bass (soloed, K-weighted, in nine styles where a
   // bass plays whole: 8.1 to 9.9 dB), so it takes the whole difference (bassVariant says where).
-  bass: { tubes: 1, round: 1, upright: 1.05, synth: 1.2, wobble: 1, growl: 1.8, reese: 1.6, slap: 1.6, screech: 1.7, pulse: 1, electro: 1, acidSaw: 1.15, fmPluck: 1.3, dropBass: 1.2, picked: 1, croak: 1, eight: 1, acid: 1, motown: 1, didgeridoo: 1.1, log: 1, deep: 1, warp: 1, tuba: 2.75, fog: 1, jump: 1 },
+  bass: { purr: 1.55, tomcat: 1.46, tubes: 1, round: 1, upright: 1.05, synth: 1.2, wobble: 1, growl: 1.8, reese: 1.6, slap: 1.6, screech: 1.7, pulse: 1, electro: 1, acidSaw: 1.15, fmPluck: 1.3, dropBass: 1.2, picked: 1, croak: 1, eight: 1, acid: 1, motown: 1, didgeridoo: 1.1, log: 1, deep: 1, warp: 1, tuba: 2.75, fog: 1, jump: 1 },
   snare: { snare: 1, brush: 1.15, rim: 1.8, clap: 2.3, stack: 1, snap: 2 },
   hats: { hat: 1, shaker: 1.15, ride: 0.8, none: 0 },
 };
@@ -871,7 +874,13 @@ export class LofiStation {
         if (DUB.dubbed(bar.tune.mood)) DUB.stab(k, lanes.keys, lanes.fx, bar, note.beat, t, len);
         // The chords given to the Didgeridoo or the Yidaki: a rhythm on its one note (music-state.ts shapeBar).
         if (keysV === 'didgeridoo' || keysV === 'yidaki') { this.didge.play(k, lanes.keys, t, note.midi, note.vel, len, m, bar.tune.seed, bar.level * VARIANT.keys[keysV], 'keys'); break; }
-        if (keysV === 'surf') SF.keys(k, lanes.keys, t, note.midi, vel * VARIANT.keys.surf, len, m);
+        if (keysV === 'catChoir' || keysV === 'catPluck') {
+          const seat = this.ctx.createStereoPanner();
+          seat.pan.value = ((note.midi % 7) - 3) * 0.19;
+          seat.connect(lanes.keys);
+          playCat(this.ctx, seat, t, keysV, note.midi, vel * VARIANT.keys[keysV], len, note.midi + bar.index);
+        }
+        else if (keysV === 'surf') SF.keys(k, lanes.keys, t, note.midi, vel * VARIANT.keys.surf, len, m);
         else if (keysV === 'combo') CO.keys(k, lanes.keys, t, note.midi, vel * VARIANT.keys.combo, len);
         else if (G.GUITAR_KEYS.has(keysV)) G.keys(keysV, k, lanes.keys, t, note.midi, vel * VARIANT.keys[keysV], len, m);
         else if (W.WORLD_KEYS.has(keysV)) W.keys(keysV, k, lanes.keys, t, note.midi, vel * VARIANT.keys[keysV], len);
@@ -915,7 +924,8 @@ export class LofiStation {
         const tone = { bright: st.bright ?? 1, drive: st.drive ?? 1 };
         const take: BS.Take = (kit, out, at, midi, lvl, tn) => {
           // The tuba blows as hard as the note says; its seat is only a level. In the band's own tunes it plays through the band's fader.
-          if (bassV === 'tuba') OB.tuba(kit, OB.bandLane(kit, out, bar), bar.tune.seed, at, midi, vel, len, mod, lvl / Math.max(0.05, vel));
+          if (bassV === 'purr' || bassV === 'tomcat') playCat(kit.ctx, out, at, bassV, midi, lvl, len, bar.index);
+          else if (bassV === 'tuba') OB.tuba(kit, OB.bandLane(kit, out, bar), bar.tune.seed, at, midi, vel, len, mod, lvl / Math.max(0.05, vel));
           else if (bassV === 'log') W.bass(kit, out, at, midi, lvl, len, mod, tn);
           else if (FO.FOUND_BASSES.has(bassV)) FO.bass(kit, out, at, midi, lvl);
           else if (H.HOUSE_BASSES.has(bassV)) H.bass(kit, out, at, midi, lvl, len, tn);
@@ -1000,6 +1010,11 @@ export class LofiStation {
           else if (EL.ELECTRO_LEADS.has(v)) EL.glideLead(k, seat, at, note.midi + shift, level, len, from === undefined ? undefined : from + shift);
           else if (v === 'crystalPluck') MS.crystalPluck(k, seat, at, note.midi + shift, level, len);
           else if (v === 'vocoderLead') MS.vocoderLead(k, seat, at, note.midi + shift, level, len, bar.tune.seed);
+          else if (isCatLead(v)) {
+            const singer = note.answer ? v === 'kitten' ? 'meow' : 'kitten' : v;
+            playCat(this.ctx, seat, at, singer, note.midi + shift, level, len, bar.index + Math.round(note.beat * 4),
+              note.answer || from === undefined ? undefined : from + shift, note.carry);
+          }
           else if (v === 'smoothVocal' || v === 'airVocal') {
             const answer = !!note.answer;
             const root = bar.tones[0] ?? 0;
@@ -1007,8 +1022,14 @@ export class LofiStation {
             const joined = !answer && prev.voice === v && gap > -0.08 && gap < 0.055 && len > 0.1;
             const solo = bar.section === 'intro' && bar.layers.length === 1;
             const front = solo ? 1.55 : bar.section === 'break' ? 1.38 : 1;
-            MS.smoothVocal(k, seat, at, note.midi + shift, level * front, len, joined ? prev.midi + shift : undefined, bar.tune.seed, undefined, {
-              answer, joined, strength: note.vel, airy: answer || v === 'airVocal',
+            const held = usesElectroMixBus(bar.tune.mood) ? MS.heldSyllable(bar.tune.seed, bar.index, bar.section, answer) : undefined;
+            // Join nearby pitches within the phrase, preserving long rests and answers.
+            const next = held && bar.notes.find(n => n.voice === 'lead' && n.beat > note.beat + 0.065);
+            const gapToNext = next ? (next.beat - note.beat) * spb : 0;
+            const duration = next && !next.answer && gapToNext - len < 0.22 ? Math.max(0.025, gapToNext - 0.006) : len;
+            if (v === leadV) this.lastLead.end = lt + duration;
+            MS.smoothVocal(k, seat, at, note.midi + shift, level * front, duration, joined ? prev.midi + shift : undefined, bar.tune.seed, undefined, {
+              held, answer, joined, strength: note.vel, airy: answer || v === 'airVocal',
               syllable: (bar.index % 8) * 3 + bar.notes.filter(n => n.voice === 'lead' && n.beat < note.beat - 0.07).length,
               anchored: interval === 0 || interval === 7,
             });
@@ -1126,6 +1147,14 @@ export class LofiStation {
           break;
         }
         for (const s of C.castOf('chop', bar)) C.chop(k, s.pan ? this.leadSeat(lanes.lead, bar.tune.mood, 'chop', s.pan) : seat, t + s.late, note.midi + s.shift, vel * VOX_LEVEL * s.level, len, 0, spb, (bar.tune.seed ^ s.salt) >>> 0, bar.index * 1000 + Math.round(note.beat * 48), s);
+        break;
+      }
+      case 'cat': {
+        const kind = CAT_CALLS[note.mod ?? 0] ?? 'mrrp';
+        const side = this.ctx.createStereoPanner();
+        side.pan.value = bar.index % 8 < 4 ? 0.56 : -0.56;
+        side.connect(lanes.fx);
+        playCat(this.ctx, side, t, kind, note.midi, vel * (kind === 'hiss' ? 0.16 : 0.27), len, bar.index);
         break;
       }
       case 'hey':
