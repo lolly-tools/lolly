@@ -3,6 +3,14 @@
 const mounted = new WeakMap<Document, { release(): void; users: number }>();
 /** A panel opened from inside an element with a tip, such as a colour field's popover. A tip inside the panel still works. */
 const PANEL = '[data-tip-boundary]';
+const HOLD_ACTION = 'button[data-bulk],.projects-create-btn,.projects-batch-btn';
+
+// Read the current translated action, including compact labels and the clear
+// button. Desktop hover keeps the longer explanation in the native title.
+function holdLabel(element: HTMLElement): string | undefined {
+  if (!element.matches(HOLD_ACTION)) return element.dataset.tip;
+  return element.getAttribute('aria-label') || element.querySelector(':scope > span')?.textContent?.trim();
+}
 export function mountTooltips(doc: Document = document): () => void {
   const existing = mounted.get(doc);
   if (existing) { existing.users++; return () => release(); }
@@ -39,18 +47,20 @@ export function mountTooltips(doc: Document = document): () => void {
     const panel = node instanceof win.Element ? node.closest(PANEL) : null;
     return panel && !panel.contains(element) ? panel : null;
   };
-  const trigger = (node: EventTarget | null): HTMLElement | undefined => {
-    const element = node instanceof win.Element ? node.closest<HTMLElement>('[data-tip]') : null;
-    if (!element?.dataset.tip?.trim() || element.closest('[inert],[data-tooltip="off"]') || panelInside(node, element)) return;
-    return element;
+  const trigger = (node: EventTarget | null, touch = false): HTMLElement | undefined => {
+    const selector = touch ? `[data-tip],${HOLD_ACTION}` : '[data-tip]';
+    const element = node instanceof win.Element ? node.closest<HTMLElement>(selector) : null;
+    if (!element || element.closest('[inert],[data-tooltip="off"]') || panelInside(node, element)) return;
+    return (touch ? holdLabel(element) : element.dataset.tip)?.trim() ? element : undefined;
   };
-  const show = (element: HTMLElement): void => {
+  const show = (element: HTMLElement, text = element.dataset.tip): void => {
     hide();
-    if (!element.isConnected) return;
+    if (!text || !element.isConnected || element.closest('[hidden],[inert]')) return;
     target = element; target.dataset.tooltipManaged = '';
     nativeTitle = element.getAttribute('title'); element.removeAttribute('title');
     bubble = doc.createElement('div'); bubble.className = 'lolly-tooltip'; bubble.id = `lolly-tip-${crypto.randomUUID()}`;
-    bubble.setAttribute('role', 'tooltip'); bubble.textContent = element.dataset.tip!;
+    if (element.matches(HOLD_ACTION)) bubble.classList.add('lolly-tooltip--action');
+    bubble.setAttribute('role', 'tooltip'); bubble.textContent = text;
     bubble.style.left = '-9999px'; bubble.style.top = '-9999px';
     target.setAttribute('aria-describedby', [target.getAttribute('aria-describedby'), bubble.id].filter(Boolean).join(' '));
     doc.body.append(bubble);
@@ -83,10 +93,15 @@ export function mountTooltips(doc: Document = document): () => void {
     }
     if (e.pointerType !== 'touch') return;
     touchUntil = Date.now() + 1000;
-    const element = trigger(e.target);
+    const element = trigger(e.target, true);
     if (wasPending || !e.isPrimary || !element?.matches('button,[role="button"],a[href]') || element.closest('[draggable="true"],[data-reorder-handle],.resize-grip,.tl-handle,[data-tooltip-hold="off"]')) return;
     pending = { target: element, id: e.pointerId, x: e.clientX, y: e.clientY };
-    hold = setTimeout(() => { held = pending?.target; cancelHold(); if (held) show(held); }, 500);
+    hold = setTimeout(() => {
+      cancelHold();
+      if (!element.isConnected || element.closest('[hidden],[inert]')) return;
+      held = element;
+      show(element, holdLabel(element));
+    }, 500);
   }, true);
   listen(doc, 'pointermove', event => {
     const e = event as PointerEvent;
@@ -97,7 +112,11 @@ export function mountTooltips(doc: Document = document): () => void {
     const e = event as PointerEvent; cancelHold();
     // Gesture trackers still need the release to retire this pointer. Activation
     // is consumed by the click handler below.
-    if (held) { e.preventDefault(); touchUntil = Date.now() + 1000; }
+    if (held) {
+      e.preventDefault();
+      touchUntil = Date.now() + 1000;
+      if (held.matches(HOLD_ACTION)) hide();
+    }
   }, true);
   listen(doc, 'pointercancel', () => { dismiss(); held = undefined; }, true);
   listen(doc, 'click', event => {
@@ -110,6 +129,7 @@ export function mountTooltips(doc: Document = document): () => void {
   // Escape takes a tip down and goes no further, unless a panel is open inside the tip's
   // element: that press belongs to the panel as well, or closing it would take two.
   listen(doc, 'keydown', event => {
+    if (held && !target) held = undefined;
     if ((event as KeyboardEvent).key !== 'Escape' || !target) return;
     const panelOpen = !!target.querySelector(`${PANEL}:not([hidden])`);
     dismiss(); held = undefined;
@@ -134,8 +154,11 @@ export function mountTooltips(doc: Document = document): () => void {
 function positionTooltip(bubble: HTMLElement, element: HTMLElement): void {
   const win = element.ownerDocument.defaultView!;
   const viewport = win.visualViewport;
-  const leftEdge = (viewport?.offsetLeft || 0) + 8, topEdge = (viewport?.offsetTop || 0) + 8;
-  const rightEdge = leftEdge + (viewport?.width || win.innerWidth) - 16;
+  const root = element.ownerDocument.documentElement;
+  const rail = (side: string) => root.dataset.nativeViewTabs === 'ios'
+    ? Number.parseFloat(root.style.getPropertyValue(`--safe-${side}-fb`)) || 0 : 0;
+  const leftEdge = (viewport?.offsetLeft || 0) + 8 + rail('left'), topEdge = (viewport?.offsetTop || 0) + 8;
+  const rightEdge = (viewport?.offsetLeft || 0) + (viewport?.width || win.innerWidth) - 8 - rail('right');
   const bottomEdge = topEdge + (viewport?.height || win.innerHeight) - 16;
   bubble.style.maxWidth = `${Math.max(0, Math.min(448, rightEdge - leftEdge))}px`;
   const rect = element.getBoundingClientRect(), size = bubble.getBoundingClientRect();

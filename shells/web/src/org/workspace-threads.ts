@@ -17,6 +17,7 @@ import { interactionKey } from '@lolly-tools/core/canvas-interaction-v1';
 import { getInstanceBase, instanceFetch, instancePath } from '../lib/instance.ts';
 import {
   isDmThread,
+  isLocalOnlyThread,
   localThreadsAdapter,
   type CreateUnifiedThreadInput,
   type MentionCandidate,
@@ -88,10 +89,6 @@ function shapeActivityItem(raw: unknown): WorkspaceActivityItem | null {
     ...(typeof raw.routeHash === 'string' && raw.routeHash.startsWith('#/') ? { routeHash: raw.routeHash } : {}),
     ...(workRef ? { workRef } : {}),
   };
-}
-
-function isLocalOnlyThread(thread: CommentThread): boolean {
-  return thread.id.startsWith('lthr_') || thread.sessionId === 'local';
 }
 
 function threadWriteTarget(thread: CommentThread): { path: string; bodyPrefix: Record<string, unknown> } {

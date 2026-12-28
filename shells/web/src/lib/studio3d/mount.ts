@@ -97,6 +97,8 @@ export interface StudioMountOptions {
    * one-off renders draw no controls.
    */
   chrome?: StageKitPort | null;
+  /** Fit changes the outer box and scales the marker without changing its layout size. */
+  fitBox?: Element | null;
   reviewCollection?: () => void;
   /** Open the library to add several sources at once to the arrangement or collection. */
   addObjects?: () => void;
@@ -525,6 +527,7 @@ export async function mountToolStudio(
   const generation = ++entry.generation;
   marker.appendChild(entry.canvas);
   entry.observer.observe(marker);
+  if (options.fitBox) entry.observer.observe(options.fitBox);
   entry.ready = false;
   syncStudioControls(entry);
   entry.error = null;
