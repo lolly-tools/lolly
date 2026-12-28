@@ -610,3 +610,20 @@ test('inside a project folder (#/p/<id>), Spotlight scopes to In {Folder} first 
     dom.window.location.hash = '';
   }
 });
+
+test('selecting zero-state Ask Lolly keeps the typed short query for openAsk', async () => {
+  const asked: Array<string | undefined> = [];
+  const prevOpenAsk = spotlightSeams.openAsk;
+  spotlightSeams.openAsk = (q) => { asked.push(q); return true; };
+  try {
+    openSpotlight('x');
+    await tick();
+    const askRow = rows().find((r) => r.dataset.href === '#/ask');
+    assert.ok(askRow, 'zero-state Ask Lolly row is present');
+    askRow.click();
+    assert.deepEqual(asked, ['x']);
+  } finally {
+    spotlightSeams.openAsk = prevOpenAsk;
+    closeSpotlight();
+  }
+});

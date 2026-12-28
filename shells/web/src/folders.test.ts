@@ -269,3 +269,13 @@ test('only explicitly filed assets appear at the root, with one placement throug
   assert.deepEqual(await store.prune(), { removed: 1 });
   assert.deepEqual((await store.contents()).looseProjectAssets, []);
 });
+
+test('removing a folder returns its filed assets to looseProjectAssets at root', async () => {
+  const store = createFolderStore(makeHost({ images: ['user/flyer'] }));
+  const folder = await store.create('Event');
+  const flyer = { type: 'image', ref: 'user/flyer' } as const;
+  await store.addItem(folder.id, flyer);
+  assert.deepEqual((await store.contents()).looseProjectAssets, []);
+  await store.remove(folder.id);
+  assert.deepEqual((await store.contents()).looseProjectAssets, [flyer.ref]);
+});

@@ -362,6 +362,8 @@ export class LofiStation {
   /** The echo: a tempo-synced ping-pong fed from the lead, opened for a phrase's last note (a throw). */
   private readonly echoSend: GainNode;
   private readonly echoTimes: DelayNode[];
+  private readonly echoHp: BiquadFilterNode;
+  private readonly echoDarken: BiquadFilterNode;
   /** How many bars of the current build have passed, and the section of the last bar marked. */
   private buildBars = 0;
   private sectionRoom = 1;
@@ -553,27 +555,26 @@ export class LofiStation {
     const right = ctx.createDelay(2);
     const darken = ctx.createBiquadFilter();
     darken.type = 'lowpass';
-    darken.frequency.value = usesElectroMixBus(lofiBand(settings.mood)) ? 5200 : 3200;
+    const electronicStart = usesElectroMixBus(lofiBand(settings.mood));
+    darken.frequency.value = electronicStart ? 5200 : 3200;
     const back = ctx.createGain();
     back.gain.value = 0.38;
     const panL = ctx.createStereoPanner();
     panL.pan.value = -0.7;
     const panR = ctx.createStereoPanner();
     panR.pan.value = 0.7;
-    if (usesElectroMixBus(lofiBand(settings.mood))) {
-      // Keep electronic throws airy and clean with zero muddy low-end repeats.
-      const echoHp = ctx.createBiquadFilter();
-      echoHp.type = 'highpass';
-      echoHp.frequency.value = 420;
-      this.echoSend.connect(echoHp).connect(left);
-    } else {
-      this.echoSend.connect(left);
-    }
+    // Always wired so live mood switches keep electronic throws free of muddy low-end repeats.
+    const echoHp = ctx.createBiquadFilter();
+    echoHp.type = 'highpass';
+    echoHp.frequency.value = electronicStart ? 420 : 20;
+    this.echoSend.connect(echoHp).connect(left);
     left.connect(panL).connect(this.tone);
     left.connect(right);
     right.connect(panR).connect(this.tone);
     right.connect(darken).connect(back).connect(left);
     this.echoTimes = [left, right];
+    this.echoHp = echoHp;
+    this.echoDarken = darken;
 
     this.toneWander.connect(this.tone.frequency);
 
@@ -1346,7 +1347,11 @@ export class LofiStation {
   /** A new tune's colour: wobble, room, tone and grit, from the moment it starts. */
   private applyStyle(style: LofiStyle, at: number, mood?: LofiMood): void {
     this.colour = style;
-    this.electroBus.setMood(mood ?? this.settings.mood, at);
+    const bandMood = lofiBand(mood ?? this.settings.mood);
+    const electronic = usesElectroMixBus(bandMood);
+    this.electroBus.setMood(bandMood, at);
+    this.echoHp.frequency.setTargetAtTime(electronic ? 420 : 20, at, 0.08);
+    this.echoDarken.frequency.setTargetAtTime(electronic ? 5200 : 3200, at, 0.08);
     // Future-bass chords build their sounds while the intro plays (lib/lofi-future.ts).
     if (style.keys === 'future') FB.warm(this.kit);
     // A band plays in its hall; every other tune in the station's own room.

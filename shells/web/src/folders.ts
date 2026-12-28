@@ -411,10 +411,14 @@ export function createFolderStore(host: FolderHost) {
      * without losing anything. To hard-delete a whole subtree, see removeSubtree.
      */
     async remove(folderId: string): Promise<void> {
-      await mutate(folders => {
+      await mutate((folders, loose) => {
         const i = folders.findIndex(f => f.id === folderId);
         if (i < 0) return;
-        const parent = folders[i]!.parentId ?? null;
+        const removed = folders[i]!;
+        const parent = removed.parentId ?? null;
+        for (const item of removed.items) {
+          if (item.type === 'image') loose.add(item.ref);
+        }
         for (const f of folders) if ((f.parentId ?? null) === folderId) f.parentId = parent; // lift children up
         folders.splice(i, 1);
       });

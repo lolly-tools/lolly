@@ -37,6 +37,8 @@ test('blendBars locks key, tempo, and chord tones while switching up Drop 2', ()
     if (isAltDrop) {
       altDrops++;
       if (JSON.stringify(b.notes) !== JSON.stringify(p.notes)) differed++;
+      const downbeatCrashes = b.notes.filter((n) => n.voice === 'crash' && n.beat < 0.5);
+      assert.ok(downbeatCrashes.length <= 1, `Drop 2 bar ${i} must not duplicate downbeat crash (got ${downbeatCrashes.length})`);
       for (const n of b.notes) {
         if (n.voice === 'bass') assert.ok(n.midi >= 28 && n.midi <= 47 && b.tones.includes(n.midi % 12), `blended bass ${n.midi} locked to chord tones`);
         if (n.voice === 'lead') assert.ok(n.midi >= 64 && n.midi <= 84 && b.tones.includes(n.midi % 12), `blended lead ${n.midi} locked to chord tones`);
