@@ -64,7 +64,7 @@ export function SystemTokens({ onBack }: { onBack: () => void }) {
   const issues = useMemo(() => inspection ? tokenIssues(inspection) : null, [inspection]);
   // Lines around the body: the tabs, the frame's border, margin and padding, the title,
   // the header (each line truncates to one) and the spacer under it.
-  const around = compact ? 1 + 2 + 3 : 1 + 1 + 2 + 2 + 1 + 4 + 1;
+  const around = compact ? 1 + 2 + 4 : 1 + 1 + 2 + 2 + 1 + 5 + 1;
   // The list keeps room for a status line so its pages hold still when one appears.
   const pageSize = Math.max(1, rows - around - STATUS_LINES - footerLines(LIST_KEYS, compact ? undefined : LIST_NOTE, cols) - 1);
   const list = useMemo(() => inspection ? listTokenRows(inspection, { query, issuesOnly, offset: page * pageSize, limit: pageSize }) : null, [inspection, query, issuesOnly, page, pageSize]);
@@ -163,7 +163,9 @@ export function SystemTokens({ onBack }: { onBack: () => void }) {
     <Box flexDirection="column" flexShrink={0}>
       <Text wrap="truncate">
         <Text color={theme.accentName}>●</Text> <Text bold>{source.origin.label ?? source.origin.id}</Text>
-        <Text color={theme.dim}>{source.origin.kind === 'terminal' ? `  terminal system ${source.origin.id}` : `  content profile ${source.origin.id}, read-only`}{compact ? '' : `  ·  revision ${context.revision.slice(7, 19)}`}</Text>
+      </Text>
+      <Text color={theme.dim} wrap="truncate">
+        {source.origin.kind === 'terminal' ? `terminal system ${source.origin.id}` : `content profile ${source.origin.id}, read-only`}{compact ? '' : `  ·  revision ${context.revision.slice(7, 19)}`}
       </Text>
       {context.selection.groups.length ? (
         <Text wrap="truncate">

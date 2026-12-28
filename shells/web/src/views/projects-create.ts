@@ -45,11 +45,17 @@ export function projectLearningActionsHtml(folderId: string | null, batchFrom: s
 }
 
 /** The background creation menu shares the toolbar's file and folder actions. */
-export function projectBackgroundMenu(hasTemplates: boolean, canPaste: boolean): string {
+export function projectBackgroundMenu(
+  hasTemplates: boolean,
+  canPaste: boolean,
+  opts: { inFolder?: boolean; isUncat?: boolean } = {},
+): string {
+  const { inFolder = false, isUncat = false } = opts;
   return [
     menuItemHtml('new-folder', FOLDER_PLUS_ICON, t('New folder')),
+    isUncat ? '' : menuItemHtml('add-files', UPLOAD_ICON, t('Add files')),
     menuItemHtml('new-file', FILE_PLUS_ICON, t('New file')),
-    menuItemHtml('new-asset', FILE_PLUS_ICON, t('New asset')),
+    menuItemHtml('new-asset', FILE_PLUS_ICON, inFolder ? t('Add from…') : t('New asset')),
     hasTemplates ? menuItemHtml('new-from-template', TEMPLATE_ICON, t('New project from a blueprint…')) : '',
     canPaste ? menuItemHtml('paste', icon('checklist', { strokeWidth: 1.9 }), t('Paste')) : '',
     menuItemHtml('select-all', icon('circleCheck', { strokeWidth: 1.9 }), t('Select all')),

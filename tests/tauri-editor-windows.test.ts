@@ -236,3 +236,28 @@ test('Undo preserves peer writes and still works for independent inputs and loca
   a.link.dispose();
   assert.equal(collabHistoryStamp(a.runtime), undefined);
 });
+
+test('late join with identical structured values stays clean instead of reapplying', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { scene } = device();
+  const a = open(scene('main').windows);
+  await settle();
+  a.write('photo', { id: 'user/upload/photo', version: 'v1' });
+  t.mock.timers.tick(80);
+  await settle();
+  // Build a fresh scene whose runtime already loaded the same object from disk
+  // (different key order, distinct reference, no local edits).
+  const loaded = scene('loaded').windows;
+  const page = { slot: 'design:123', applied: 0, resolves: 0 };
+  const model = buildInputModel({ inputs: [{ id: 'photo', type: 'asset' }] })
+    .map(item => item.id === 'photo' ? { ...item, value: { version: 'v1', id: 'user/upload/photo' } as InputValue } : item);
+  const runtime: LocalEditor['runtime'] = {
+    getModel: () => model,
+    async applyPatch() { page.applied++; },
+    async resolveRefs() { page.resolves++; },
+  };
+  loaded.mount({ runtime, tool: 'design', version: '1', slot: () => page.slot, writable: () => true, excluded: [], applied: () => { page.applied++; } });
+  await settle();
+  assert.equal(page.applied, 0);
+  assert.equal(page.resolves, 0);
+});

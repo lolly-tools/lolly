@@ -1446,7 +1446,18 @@ export async function buildC2paManifest({
   });
   const openedSteps = ingredientSteps.filter((s) => !s.placed).map((s) => s.step);
   const placedSteps = ingredientSteps.filter((s) => s.placed).map((s) => s.step);
-  const stepList = [...openedSteps, ...baseSteps.slice(0, 1), ...placedSteps, ...baseSteps.slice(1)];
+  // C2PA 2.x forbids more than one c2pa.created/c2pa.opened action and requires it first.
+  // When an opened parentOf ingredient already leads the history, record a created head as an edit.
+  const headBase = openedSteps.length > 0 && baseSteps[0]?.action === 'c2pa.created'
+    ? [{
+        action: 'c2pa.edited',
+        ...(baseSteps[0].description ? { description: baseSteps[0].description } : {}),
+        ...(!openedSteps.some((s) => s.digitalSourceType) && baseSteps[0].digitalSourceType
+          ? { digitalSourceType: baseSteps[0].digitalSourceType }
+          : {}),
+      }]
+    : baseSteps.slice(0, 1);
+  const stepList = [...openedSteps, ...headBase, ...placedSteps, ...baseSteps.slice(1)];
   const actions = {
     actions: stepList.map((s) => ({
       action: s.action,

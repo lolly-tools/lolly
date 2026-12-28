@@ -1395,8 +1395,7 @@ export async function mountProjects(
 
   /** The background menu (WP-13): what a right-click on empty canvas offers. */
   function backgroundMenuHtml(): string {
-    return projectBackgroundMenu(templates.length > 0, !!clipboard?.items.length);
-  }
+    return projectBackgroundMenu(templates.length > 0, !!clipboard?.items.length, { inFolder: !!currentFolderTarget() || !!sharedFolder, isUncat: folderId === UNCAT }); }
   async function onBackgroundAction(act: string): Promise<void> {
     if (act === 'new-folder') {
       if (sharedFolder) { shared.createFolder(); return; }
@@ -1409,6 +1408,7 @@ export async function mountProjects(
       await store.create(name, currentFolderTarget());
       await reload(); render();
     }
+    else if (act === 'add-files') { if (sharedFolder) shared.uploadFiles(); else addProjectFiles(); }
     else if (act === 'new-file') {
       if (sharedFolder) { shared.createFile(); return; }
       closeNewFile?.(); closeNewFile = openNewLocalTextFile(host as ProjectsHost, currentFolderTarget(), () => mounted, armReturn);

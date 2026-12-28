@@ -140,6 +140,7 @@ export function createSharedProjectsView(door: TeamProjectsDoor, view: HTMLEleme
     },
     createFile(): void { view.querySelector('[data-shared-folder]')?.dispatchEvent(new CustomEvent('lolly:team-file-create')); },
     createFolder(): void { view.querySelector('[data-shared-folder]')?.dispatchEvent(new CustomEvent('lolly:team-folder-create')); },
+    uploadFiles(): void { view.querySelector('[data-shared-folder]')?.dispatchEvent(new CustomEvent('lolly:team-file-upload')); },
     folders(items: readonly Folder[]): void { localFolders = items; },
     async shareFolder(id: string): Promise<void> {
       const module = await import('../org/team-folder-share.ts');
