@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Chat edits for a tool's inputs: finding an input by its label or an option by its name, and reading one clause at a time. */
+import { editOption } from './edit-rules.ts';
 import { FILLER, PRONOUNS, canon, compact, findColour, isPartNoun, nameWords, nearest, say, stem, wordsOf } from './chat-edits-words.ts';
 import type { ChatToken } from './chat-edits-words.ts';
 import type { ChatAction, ChatInput, ChatQuestion, ChatTool, ClauseContext, ClauseResult } from './chat-edits.ts';
@@ -22,11 +23,22 @@ const sameSet = (a: readonly string[], b: readonly string[]): boolean => a.lengt
 const isWords = (i: ChatInput): boolean => i.type === 'text' || i.type === 'longtext';
 const picks = (i: ChatInput): i is ChatInput & { options: { value: string; label: string }[] } => i.type === 'select' && !!i.options;
 
-interface Hit { inputs: ChatInput[]; level: number }
+interface Hit { inputs: ChatInput[]; level: number; blocked?: boolean }
 
 /** Inputs whose label answers to these words, best kind of match first. */
-function byLabel(inputs: readonly ChatInput[], phrase: readonly string[]): Hit {
+function byLabel(inputs: readonly ChatInput[], lookup: ClauseContext['findInput'], phrase: readonly string[]): Hit {
   const spoken = phrase.filter(w => !FILLER.has(w));
+  const match = lookup?.(phrase.join(' '));
+  const named = match?.kind === 'unknown' ? lookup?.(spoken.join(' ')) : match;
+  const hit = named?.kind === 'unknown' ? lookup?.(spoken.filter(w => !SWITCH.has(w)).join(' ')) : named;
+  if (hit && hit.kind !== 'unknown') {
+    const names = hit.kind === 'matched' ? [hit.item] : hit.items;
+    const found = inputs.filter(i => names.includes(i));
+    if (found.length !== names.length || (names.length > 1 && found.some(i => i.locked || i.personal))) {
+      return { inputs: [], level: 9, blocked: true };
+    }
+    return { inputs: found, level: hit.kind === 'matched' && hit.rule === 'typo' ? 4 : 0 };
+  }
   const joined = spoken.map(compact).join('');
   const words = spoken.map(stem).filter(w => !SWITCH.has(w));
   if (!joined || !words.length) return { inputs: [], level: 9 };
@@ -94,7 +106,7 @@ class ToolClause {
       const kin = labelWords(last[0]!.label).map(canon);
       return { inputs: this.tool.inputs.filter(i => labelWords(i.label).map(canon).some(w => kin.includes(w))), level: 3 };
     }
-    return byLabel(this.tool.inputs, words);
+    return byLabel(this.tool.inputs, this.ctx.findInput, words);
   }
 
   /** "make it 1920 by 1080" */
@@ -114,7 +126,7 @@ class ToolClause {
     const url = this.ctx.src.slice(links[0]!.start, links[0]!.end);
     const takes = this.tool.inputs.filter(i => i.type === 'url');
     if (!rest.length) return this.one(takes, i => this.set(i, url));
-    const hit = byLabel(this.tool.inputs, rest);
+    const hit = byLabel(this.tool.inputs, this.ctx.findInput, rest);
     return this.one(hit.inputs.filter(i => i.type === 'url' || isWords(i)), i => this.set(i, url));
   }
 
@@ -126,7 +138,7 @@ class ToolClause {
       const on = m.groups!.on !== undefined;
       const hit = this.named(m.groups!.t!);
       const flips = hit.inputs.filter(i => i.type === 'boolean');
-      if (flips.length) return this.one(flips, i => this.set(i, nameWords(i.aliases?.[0] ?? i.label).some(w => OFF_LABEL.has(w)) ? !on : on));
+      if (flips.length) return this.one(flips, i => this.set(i, nameWords(i.label).some(w => OFF_LABEL.has(w)) ? !on : on));
       if (!on) {
         const none = hit.inputs.flatMap(i => (picks(i) ? i.options.filter(o => NONE.has(compact(o.value))).map(o => ({ i, o })) : []));
         if (none.length) return this.one(none.map(x => x.i), i => this.set(i, none.find(x => x.i === i)!.o.value));
@@ -179,7 +191,7 @@ class ToolClause {
     const found: Choice[] = [];
     const stems = words.map(stem);
     if (words[0] === 'no' && words.length > 1) {
-      return byLabel(this.tool.inputs, words.slice(1)).inputs.filter(i => i.type === 'boolean').map(input => ({ input, value: false, named: true }));
+      return byLabel(this.tool.inputs, this.ctx.findInput, words.slice(1)).inputs.filter(i => i.type === 'boolean').map(input => ({ input, value: false, named: true }));
     }
     for (const input of this.tool.inputs) {
       if (!picks(input) || input.locked) continue;
@@ -259,7 +271,9 @@ class ToolClause {
           continue;
         }
         const it = PRONOUNS.has(target.join(' ')) && !this.ctx.last.length;
-        const hit = it ? inks : this.named(target.join(' ')).inputs;
+        const named = it ? undefined : this.named(target.join(' '));
+        if (named?.blocked) continue;
+        const hit = named?.inputs ?? inks;
         const inked = hit.filter(x => x.type === 'color');
         const takes = inked.length || it ? inked : this.kin(target.join(' '), x => x.type === 'color');
         if (!takes.length) {
@@ -336,6 +350,8 @@ class ToolClause {
       if (!seps.test(body[i]!.t) && !(body[i]!.t === 'should' && /^(?:say|read|be)$/.test(body[i + 1]?.t ?? ''))) continue;
       const phrase = body.slice(0, i).map(k => k.t).join(' ').replace(/ (?:text|words)$/, x => (this.named(body.slice(0, i).map(k => k.t).join(' ')).level < 3 ? x : ''));
       const hit = this.named(phrase);
+      // A different reading must never convert a protected name into a write.
+      if (hit.blocked) return { refusal: { code: 'nothing' } };
       if (!hit.inputs.length || (hit.level > 3 && !m.groups!.v)) continue;
       let from = i + 1;
       while (from < body.length - 1 && /^(?:say|read|be|:|to)$/.test(body[from]!.t)) from++;
@@ -381,6 +397,9 @@ class ToolClause {
       }
       case 'boolean': return words.length === 1 && Object.hasOwn(YES, words[0]!) ? YES[words[0]!]! : null;
       case 'select': {
+        const match = editOption(input, text);
+        if (match.kind === 'matched') return match.item.id;
+        if (match.kind === 'ambiguous') return null;
         const want = compact(text);
         const label = labelWords(input.label);
         const bare = value.filter(k => !label.includes(stem(k.t)) && !FILLER.has(k.t)).map(k => compact(k.t)).join('');
@@ -402,7 +421,7 @@ class ToolClause {
     const list = verb ? this.tokens.slice(1) : this.tokens;
     for (let n = Math.min(list.length - 1, 6); n > 0; n--) {
       const head = list.slice(0, n).map(k => k.t);
-      const hit = byLabel(this.tool.inputs, head.filter(w => w !== 'the'));
+      const hit = byLabel(this.tool.inputs, this.ctx.findInput, head.filter(w => w !== 'the'));
       if (hit.level > 2 || hit.inputs.length !== 1) continue;
       const input = hit.inputs[0]!;
       const value = list.slice(n);
@@ -433,7 +452,7 @@ class ToolClause {
     for (let i = 1; i < value.length - 1; i++) {
       for (let n = Math.min(4, value.length - 1 - i); n > 0; n--) {
         const label = value.slice(i, i + n);
-        const hit = byLabel(this.tool.inputs, label.map(k => k.t));
+        const hit = byLabel(this.tool.inputs, this.ctx.findInput, label.map(k => k.t));
         if (hit.level > 1 || hit.inputs.length !== 1 || hit.inputs[0]!.id === own.input) continue;
         if (labelWords(hit.inputs[0]!.label).length !== label.length) continue;
         const next = value[i + n]!.t;
@@ -443,7 +462,7 @@ class ToolClause {
         const rest = new ToolClause(value.slice(i), this.tool, { ...this.ctx, last: [own.input], repeat: null }).read();
         if (!rest || !('actions' in rest)) continue;
         const both: ClauseResult = { actions: [{ ...own, value: wordsOf(this.ctx.src, value.slice(0, i)) }, ...rest.actions], free: true };
-        const startsBare = byLabel(this.tool.inputs, this.tokens.slice(0, this.tokens.length - value.length).map(k => k.t)).level < 2;
+        const startsBare = byLabel(this.tool.inputs, this.ctx.findInput, this.tokens.slice(0, this.tokens.length - value.length).map(k => k.t)).level < 2;
         if (label.length > 1 && startsBare && !joined) return both;
         const chosen = this.ctx.answers[`part-of-text@${this.slot}`];
         if (chosen === 'more') return both;
@@ -468,7 +487,7 @@ class ToolClause {
       const chosen = inks.find(i => i.id === this.answer('which-one'));
       return chosen ? this.pickColour(chosen) : this.ask('which-one', undefined, inks.filter(i => !i.locked).map(i => ({ id: i.id, label: i.label })));
     }
-    const hit = verb ? byLabel(this.tool.inputs, body) : { inputs: [], level: 9 };
+    const hit = verb ? byLabel(this.tool.inputs, this.ctx.findInput, body) : { inputs: [], level: 9 };
     if (hit.inputs.length && hit.level < 4) return this.one(hit.inputs, i => this.askValue(i));
     // "use the highest error correction": the label is there, the option is not known.
     const picksHere = this.tool.inputs.filter(i => picks(i) && namesOf(i).slice(0, -1).some(n => { const l = labelWords(n); return l.length > 0 && l.every(w => body.map(stem).includes(w)); }));

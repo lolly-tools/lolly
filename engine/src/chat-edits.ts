@@ -10,6 +10,7 @@
  * whatever the caller passes, so names in another language match, and a sentence in
  * another language is not understood and changes nothing.
  */
+import { editNames, type EditName, type NameMatch } from './edit-names.ts';
 import { hexToOklch } from './brand-derive.ts';
 import { nearestBrandColor } from './brand-map.ts';
 import { designClause } from './chat-edits-design.ts';
@@ -76,7 +77,14 @@ export interface ChatInput {
   locked?: string | true;
   brandOnly?: boolean;
 }
-export interface ChatTool { kind: 'tool'; inputs: ChatInput[]; palette: ChatColour[] }
+export interface ChatTool {
+  kind: 'tool';
+  inputs: ChatInput[];
+  palette: ChatColour[];
+  /** Names outside the current scope prevent accidental retargeting.
+   * Never include their values or put them in a prompt. */
+  reserved?: EditName[];
+}
 export type ChatPiece = ChatDesign | ChatTool;
 
 export type ChatAction =
@@ -141,6 +149,7 @@ export type ClauseResult =
 
 /** What a clause knows of the one before. */
 export interface ClauseContext {
+  findInput?: (raw: string) => NameMatch<EditName>;
   src: string;
   answers: Readonly<Record<string, string>>;
   /** The layers or inputs the previous clause changed: what "it" means next. */
@@ -191,7 +200,8 @@ export function planChatEdit(command: string, piece: ChatPiece, answers: Readonl
     if (!spend()) return null;
     return piece.kind === 'design' ? designClause(part, piece, ctx) : toolClause(part, piece, ctx);
   };
-  const read = sequence(tokens, 0, { src, answers, last: [], repeat: null, spend }, clause);
+  const findInput = piece.kind === 'tool' ? editNames([...piece.inputs, ...(piece.reserved ?? [])]) : undefined;
+  const read = sequence(tokens, 0, { src, answers, last: [], repeat: null, spend, findInput }, clause);
   if (left <= 0) return { kind: 'none', about };
   if (read && 'actions' in read) {
     // "make the heading red and blue" gives one thing two values.

@@ -1,81 +1,62 @@
 // SPDX-License-Identifier: MPL-2.0
-/** Resolve shorthand in an on-device suggestion, then validate the whole list.
- * Document, layer and asset identities must always be supplied exactly. */
+/** Resolve a whole suggestion, retaining the original action shapes for the
+ * strict validator. Document, layer and asset identities stay exact. */
 import {
-  type ChatAction, type ChatInput, type ChatPiece, MODEL_ACTIONS_MAX,
-  nearestPaletteColour, readChatActions,
+  type ChatAction, type ChatPiece, type ChatTool, MODEL_ACTIONS_MAX, readChatActions,
 } from '../../../../../engine/src/chat-edits.ts';
+import { editScalar, resolveEditPatch } from '../../../../../engine/src/edit-rules.ts';
 
-const key = (text: string) => text.trim().toLowerCase().replace(/colour/g, 'color').replace(/[ _-]+/g, '');
-
-function resolve<T>(raw: string, items: readonly T[], id: (item: T) => string, labels: (item: T) => string[]): T | undefined {
-  const exact = items.find(item => id(item) === raw);
-  if (exact) return exact;
-  if (raw.length > 128 || !/^[\p{L}\p{N}][\p{L}\p{N} _()-]*$/u.test(raw.trim())) return;
-  const name = key(raw);
-  const hits = items.filter(item => [id(item), ...labels(item)].some(label => key(label) === name));
-  return hits.length === 1 ? hits[0] : undefined;
+function colour(piece: ChatPiece, value: unknown, brandOnly?: boolean): string | null {
+  if (typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)) return null;
+  const hex = value.toLowerCase();
+  return brandOnly ? piece.palette.find(p => p.value.toLowerCase() === hex)?.name ?? null : hex;
 }
 
-function colour(piece: ChatPiece, raw: string, brandOnly = false): string | null {
-  const text = raw.trim();
-  const own = resolve(raw, piece.palette, p => p.name, p => p.spoken ? [p.spoken] : []);
-  if (own) return own.name;
-  if (/^#?[0-9a-f]{6}$/i.test(text) || /^#[0-9a-f]{3}$/i.test(text)) {
-    const digits = text.replace(/^#/, '').toLowerCase();
-    const hex = '#' + (digits.length === 3 ? digits.replace(/./g, '$&$&') : digits);
-    return brandOnly ? piece.palette.find(p => p.value.toLowerCase() === hex)?.name ?? null : hex;
+function toolChanges(piece: ChatTool, actions: Record<string, unknown>[]) {
+  const entries: [string, unknown][] = [];
+  for (const a of actions) {
+    if (a.type !== 'set_input' || typeof a.input !== 'string' || !Object.hasOwn(a, 'value')) return null;
+    entries.push([a.input, a.value]);
   }
-  if (!/^[a-z]+(?:[ _-][a-z]+)*$/i.test(text)) return null;
-  // A collision between palette names cannot be resolved by trying CSS instead.
-  if (piece.palette.some(p => key(p.name) === key(text))) return null;
-  const near = nearestPaletteColour(key(text), piece.palette);
-  return near && !near.far ? near.colour.name : null;
+  const fields = [...piece.inputs, ...(piece.reserved ?? []).map(i => ({ ...i, type: 'unavailable' }))];
+  const plan = resolveEditPatch(fields, entries, piece.palette);
+  if (plan.kind !== 'resolved') return null;
+  return plan.edits.map((e, i) => {
+    const field = piece.inputs.find(f => f.id === e.id)!;
+    const value = field.type === 'color' ? e.swatch?.name ?? colour(piece, e.value, field.brandOnly) : e.value;
+    return { ...actions[i], input: e.id, value };
+  });
 }
 
-function scalar(piece: ChatPiece, input: ChatInput, value: unknown): unknown {
-  if (typeof value !== 'string' || value.length > 128) return value;
-  const text = value.trim();
-  switch (input.type) {
-    case 'select':
-      return resolve(value, input.options ?? [], o => o.value, o => [o.label, ...(o.aliases ?? [])])?.value;
-    case 'color': return colour(piece, value, input.brandOnly);
-    case 'boolean': return /^(true|false)$/i.test(text) ? text.toLowerCase() === 'true' : value;
-    case 'number': return numberValue(text);
-    default: return value;
-  }
-}
-
-function numberValue(text: string): string | number {
-  const n = Number(text);
-  return /^-?\d+(\.\d+)?$/.test(text) && String(n) === text && Math.abs(n) <= Number.MAX_SAFE_INTEGER ? n : text;
-}
-
-function matchAction(piece: ChatPiece, action: unknown): unknown {
-  if (!action || typeof action !== 'object' || Array.isArray(action)) return null;
-  const a = { ...action } as Record<string, unknown>;
-  if (piece.kind === 'tool' && a.type === 'set_input' && typeof a.input === 'string' && Object.hasOwn(a, 'value')) {
-    const field = resolve(a.input, piece.inputs, i => i.id, i => [i.label, ...(i.aliases ?? [])]);
-    if (!field || field.personal || field.locked) return null;
-    a.input = field.id;
-    a.value = scalar(piece, field, a.value);
-  } else if (piece.kind === 'design') {
-    if (a.type === 'set_color') a.type = 'set_colour';
-    if (a.type === 'set_colour') {
-      if (Object.hasOwn(a, 'color') && !Object.hasOwn(a, 'colour')) {
-        a.colour = a.color;
-        delete a.color;
-      }
-      if (typeof a.colour === 'string') a.colour = colour(piece, a.colour, piece.brandOnly);
+function designChange(piece: Extract<ChatPiece, { kind: 'design' }>, action: Record<string, unknown>) {
+  const a = { ...action };
+  if (a.type === 'set_color') a.type = 'set_colour';
+  if (a.type === 'set_colour') {
+    if (Object.hasOwn(a, 'color') && !Object.hasOwn(a, 'colour')) {
+      a.colour = a.color;
+      delete a.color;
     }
-    if (a.type === 'set_size' && typeof a.size === 'string') a.size = numberValue(a.size.trim());
-    if (a.type === 'set_align' && a.align === 'centre') a.align = 'center';
-    if (a.type === 'set_visible' && typeof a.visible === 'string' && /^(true|false)$/i.test(a.visible)) a.visible = a.visible.toLowerCase() === 'true';
+    const hit = editScalar({ id: 'colour', type: 'color' }, a.colour, piece.palette);
+    if (hit.kind !== 'matched') return null;
+    a.colour = hit.swatch?.name ?? colour(piece, hit.value, piece.brandOnly);
   }
+  if (a.type === 'set_size' || a.type === 'set_visible') {
+    const key = a.type === 'set_size' ? 'size' : 'visible';
+    const hit = editScalar({ id: key, type: key === 'size' ? 'number' : 'boolean' }, a[key], []);
+    if (hit.kind !== 'matched') return null;
+    a[key] = hit.value;
+  }
+  if (a.type === 'set_align' && a.align === 'centre') a.align = 'center';
   return a;
 }
 
 export function matchSuggestion(piece: ChatPiece, raw: Record<string, unknown> | null): ChatAction[] | null {
   if (!raw || !Array.isArray(raw.actions) || raw.actions.length > MODEL_ACTIONS_MAX) return null;
-  return readChatActions(piece, { ...raw, actions: raw.actions.map(a => matchAction(piece, a)) });
+  const list: Record<string, unknown>[] = [];
+  for (const a of raw.actions) {
+    if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
+    list.push(a);
+  }
+  const actions = piece.kind === 'tool' ? toolChanges(piece, list) : list.map(a => designChange(piece, a));
+  return actions && readChatActions(piece, { ...raw, actions });
 }

@@ -47,9 +47,7 @@ function describeInput(tview: ToolViewCtx, item: InputModelItem, all: Record<str
   const pickerOnly = item.swatchesOnly && item.palette === 'colourway-leads';
   const locked = whole ?? (pickerOnly || policyLocksControl(item.control, policy) ? policy?.note || policy?.reason || true : null);
   const value: unknown = item.value;
-  const aliases = tview.toolId !== 'qr-code' ? undefined
-    : item.id === 'color' ? ['Ink', 'Ink colour', 'Foreground colour']
-      : item.id === 'url' ? ['Destination', 'Destination URL', 'Link'] : undefined;
+  const aliases = item.editAliases;
   return {
     id: item.id, label: item.label || item.id, type,
     ...(aliases ? { aliases } : {}),
@@ -103,7 +101,10 @@ export function toolChatEdits(tview: ToolViewCtx): ChatEditSurface {
     const model = tview.runtime.getModel();
     const values = Object.fromEntries(model.map(i => [i.id, i.value]));
     const whole = lockedPiece(tview);
-    return { kind: 'tool', palette: colours, inputs: model.flatMap(i => describeInput(tview, i, values, whole) ?? []) };
+    const inputs = model.flatMap(i => describeInput(tview, i, values, whole) ?? []);
+    const visible = new Set(inputs.map(i => i.id));
+    const reserved = model.filter(i => !visible.has(i.id)).map(({ id, label, editAliases }) => ({ id, label, editAliases }));
+    return { kind: 'tool', palette: colours, inputs, reserved };
   };
   return {
     capture(actions = []) {

@@ -532,8 +532,8 @@ test('Ask honours swatchesOnly from the input model without constraining ordinar
 
 const qr = () => {
   const m = mounted('qr-code', [
-    { id: 'url', label: 'URL', type: 'url', value: 'https://example.org/event' },
-    { id: 'color', label: 'Module colour', type: 'color', value: '#000000' },
+    { id: 'url', label: 'URL', type: 'url', editAliases: ['Destination', 'Link'], value: 'https://example.org/event' },
+    { id: 'color', label: 'Module colour', type: 'color', editAliases: ['Ink'], value: '#000000' },
     { id: 'eyeColor', label: 'Eye colour', type: 'color', value: '#222222' },
     { id: 'background', label: 'Background', type: 'color', value: '#ffffff' },
     { id: 'person', label: 'Personal', type: 'text', value: 'Profile value', bindToProfile: 'firstname' },
@@ -644,4 +644,32 @@ test('a QR suggestion covers only and all the requested fields and preserves a s
     assert.equal(await suggestEdit(q, piece), null);
   }
   assert.equal(prompts.length, count, 'no model call on ambiguous, private or conflicting targets');
+});
+
+test('Ask reads an unfamiliar manifest and honours collisions outside the visible controls', async () => {
+  const { readEdit } = await import('./run.ts');
+  const { suggestEdit } = await import('./model.ts');
+  const m = mounted('user-poster', [
+    { id: 'action', type: 'text', label: 'Call to action', editAliases: ['Invitation', 'Caption'], value: 'Old' },
+    { id: 'copies', type: 'number', label: 'Quantity', value: 1 },
+    { id: 'secret', type: 'text', label: 'Caption', value: 'Private value', showIf: { copies: 100 } },
+    { id: 'shape', type: 'select', label: 'Frame', value: 's', options: [
+      { value: 's', label: 'Square' }, { value: 'r', label: 'Rounded', aliases: ['smooth'] },
+    ] },
+  ]);
+  publish(m.tview);
+  for (const [command, input, value] of [
+    ['set CTA to "Join us"', 'action', 'Join us'], ['set the qty to 3', 'copies', 3],
+    ['set the invitatoin to "Welcome"', 'action', 'Welcome'], ['set frame to smooth', 'shape', 'r'],
+  ]) {
+    const turn = await readEdit(String(command));
+    assert.ok(turn?.plan.kind === 'actions', String(command));
+    assert.deepEqual(turn.plan.actions, [{ type: 'set_input', input, value }]);
+  }
+  for (const command of ['set caption to "Wrong"', 'set the caption to "Wrong"', 'caption "Wrong"', 'set captoin to "Wrong"']) {
+    assert.notEqual((await readEdit(command))?.plan.kind, 'actions', command);
+  }
+  const piece = await toolChatEdits(m.tview).describe();
+  assert.equal(await suggestEdit('improve the caption', piece), null);
+  assert.doesNotMatch(JSON.stringify(piece), /Private value/);
 });
