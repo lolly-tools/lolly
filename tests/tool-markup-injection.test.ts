@@ -14,12 +14,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import ts from 'typescript';
 import { createCliBridge } from '../shells/cli/src/bridge.ts';
 import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
+import { createTextStory } from '../engine/src/text-story-document.ts';
 
 const COMMUNITY = new URL('../community/', import.meta.url);
 const ids = readdirSync(COMMUNITY).filter((id) => existsSync(new URL(`${id}/tool.json`, COMMUNITY))).sort();
@@ -40,6 +42,16 @@ const ALL = HOSTILE.join(' ');
 const TEXT = new Set(['text', 'longtext', 'url', 'date', 'time', 'datetime-local']);
 const URL_ATTR = /^(?:.*:)?(?:href|src|action|formaction|data|poster|srcdoc)$/;
 
+/** Fields that hold a machine's own format or name another row, and refuse any other text.
+ *  A refusal stops the hook, so each keeps the tool's value here and gets the text on its own. */
+const STRICT: Record<string, string[]> = { design: ['textDocument', 'textStory', 'group', 'frame', 'layoutOwner', 'pageId'], 'text-helper': ['operation', 'settings'] };
+/** Choices a hook refuses beside other values, so it stops on purpose. */
+const REFUSED = new Set(['boxes.kind=group']);
+/** A shorter run of the work these tools do before they draw. The text goes through the same code. */
+const QUICK: Record<string, Values> = { growth: { steps: 20 } };
+/** Hooks that need a page, which this suite does not give them. */
+const NEEDS_PAGE = new Set(['darkroom']);
+
 interface Field { id: string; type?: string; options?: Array<{ value: unknown }>; default?: unknown; fields?: Field[]; columns?: unknown }
 type Values = Record<string, unknown>;
 
@@ -52,11 +64,33 @@ function fill(field: Field, text: string): unknown {
     return { columns, rows: [columns.map(() => text), columns.map(() => text), ...(own?.rows ?? []).slice(0, 2)] };
   }
   if (field.type === 'blocks') {
-    const row = Object.fromEntries((field.fields ?? []).filter((f) => f.type !== 'asset').map((f) => [f.id, fill(f, text) ?? f.default ?? '']));
-    const own = Array.isArray(field.default) ? (field.default as Values[]).slice(0, 2).map((r) => ({ ...r, ...Object.fromEntries((field.fields ?? []).filter((f) => TEXT.has(f.type ?? 'text')).map((f) => [f.id, text])) })) : [];
-    return [row, ...own];
+    const fields = field.fields ?? [];
+    // An id has to be short, and the tool's own rows keep theirs because other rows name them.
+    const texts = Object.fromEntries(fields.filter((f) => TEXT.has(f.type ?? 'text')).map((f) => [f.id, /id$/i.test(f.id) ? text.slice(0, 120) : text]));
+    const rest = Object.fromEntries(fields.filter((f) => !TEXT.has(f.type ?? 'text') && f.type !== 'asset').map((f) => [f.id, f.default ?? '']));
+    const own = Array.isArray(field.default) ? (field.default as Values[]).slice(0, 2) : [];
+    return [{ ...rest, ...texts }, ...own.map((row) => ({ ...row, ...texts, ...Object.fromEntries(Object.entries(row).filter(([key]) => /id$/i.test(key))) }))];
   }
   return undefined;
+}
+
+/** A Design text box whose words come from a story in the text document. */
+function designStory(text: string): Values {
+  const story = createTextStory('story', text, (index) => `p${index}`);
+  story.frameIds = ['box'];
+  story.defaultStyle = 'body';
+  const styles = [{ id: 'body', name: 'Body', kind: 'paragraph', paragraph: { character: { font: 'font', size: 48, weight: 400, color: '#163a42' } } }];
+  const fonts = [{ id: 'font', family: 'SUSE', sha256: createHash('sha256').update(readFileSync(new URL('../shells/web/public/fonts/SUSE[wght].ttf', import.meta.url))).digest('hex'), faceIndex: 0, source: { kind: 'bundled', path: '/fonts/SUSE[wght].ttf' } }];
+  return {
+    textDocument: JSON.stringify({ version: 1, stories: [story], styles, fonts }),
+    boxes: [{ id: 'box', kind: 'text', text: '', textStory: 'story', textFrame: JSON.stringify({ mode: 'auto-height', inset: { top: 8, right: 8, bottom: 8, left: 8 }, columns: { count: 1, gutter: 0, balance: false }, verticalAlign: 'top' }), x: 10, y: 10, w: 700, h: 200, rotate: 0 }],
+  };
+}
+
+/** One strict sub-field holding the text, on the tool's own rows. */
+function inBlocks(inputs: Field[], field: string): Values {
+  const input = inputs.find((i) => i.fields?.some((f) => f.id === field))!;
+  return { [input.id]: ((input.default ?? []) as Values[]).map((row) => ({ ...row, [field]: ALL })) };
 }
 
 function filled(inputs: Field[], text: string): Values {
@@ -97,12 +131,13 @@ const page = new JSDOM('<!doctype html><body></body>').window.document;
 /** What in this markup would run `hostile()`. */
 function live(html: string): string[] {
   const found: string[] = [];
+  if (!html.includes('hostile')) return found;
   const box = page.createElement('div');
-  box.innerHTML = html;
+  box.innerHTML = html.replace(/;base64,[\w+/=]{99,}/g, ';base64,'); // picture bytes hold no text and are slow to parse
   for (const el of box.querySelectorAll('*')) {
     for (const attr of el.attributes) {
       if (/^on/i.test(attr.name) && attr.value.includes('hostile')) found.push(`<${el.localName} ${attr.name}="${attr.value.slice(0, 40)}">`);
-      if (URL_ATTR.test(attr.name) && /^\s*javascript:/i.test(attr.value.replace(/[\u0000-\u0020]+/g, ''))) found.push(`<${el.localName} ${attr.name}="${attr.value.slice(0, 40)}">`);
+      if (URL_ATTR.test(attr.name) && /^\s*javascript:/i.test(attr.value.replace(/[\s\p{Cc}]+/gu, ''))) found.push(`<${el.localName} ${attr.name}="${attr.value.slice(0, 40)}">`);
     }
     if (el.localName === 'script' && !/json/i.test(el.getAttribute('type') ?? '') && runsHostile(el.textContent!)) found.push('script text');
   }
@@ -126,12 +161,18 @@ for (const id of ids.filter((x) => !only || only.split(',').includes(x))) {
     const tool = await loadTool(id, (async (path: string) => readFileSync(new URL(path, COMMUNITY), 'utf8')) as never);
     const problems = new Map<string, string>();
     const refused = new Set<string>();
+    const inputs = (tool.manifest.inputs ?? []) as Field[], strict = STRICT[id] ?? [];
+    const cases = [...variants(inputs.filter((i) => !strict.includes(i.id)).map((i) => (i.fields ? { ...i, fields: i.fields.filter((f) => !strict.includes(f.id)) } : i))), ...strict.map((field): [string, Values] => [`${field} strict`, inputs.some((i) => i.id === field) ? { [field]: ALL } : inBlocks(inputs, field)]),
+      ...(id === 'design' ? HOSTILE.map((text): [string, Values] => ['a text story', designStory(text)]) : [])];
     let mounts = 0;
-    for (const [name, values] of variants((tool.manifest.inputs ?? []) as Field[])) {
+    for (const [name, values] of cases) {
       let runtime: Awaited<ReturnType<typeof createRuntime>> | null = null;
       try {
-        runtime = await createRuntime(tool, host, structuredClone(values) as never);
+        runtime = await createRuntime(tool, host, structuredClone({ ...QUICK[id], ...values }) as never);
         mounts++;
+        // A hook that stopped has drawn nothing from the text, which would pass unseen.
+        const stopped = runtime.hookErrors.map((e) => e.message);
+        if (stopped.length && !name.endsWith(' strict') && !name.endsWith(' hostile') && !REFUSED.has(name) && !NEEDS_PAGE.has(id)) problems.set(`the hook stopped: ${stopped[0]}`, name);
         for (const hit of live(runtime.getHydrated())) if (!problems.has(hit)) problems.set(hit, name);
       } catch (e) {
         // A tool may refuse a value it cannot use. A refusal paints nothing.

@@ -739,6 +739,26 @@ describe('service worker: the offline-download buckets', () => {
   });
 });
 
+describe('service worker: files of an installed tool', () => {
+  test('a page opened at the address of one never gets that file, online or offline', async () => {
+    // Whoever made the tool wrote the file, so shown as a page it would run with the app's
+    // own address and storage. Only the app's own requests may read it.
+    const h = loadServiceWorker();
+    h.server.set('/', 'app shell');
+    const bucket = new FakeCache();
+    h.caches.set('lolly-installed', bucket);
+    for (const file of ['assets/guide.html', 'template.html', 'assets/mark.svg']) {
+      await bucket.put(`/tools/mine/${file}`, makeResponse('from the tool'));
+      const url = `https://lolly.tools/tools/mine/${file}`;
+      for (const offline of [false, true]) {
+        h.offline.value = offline;
+        assert.notEqual(await navigate(h, url), 'from the tool', `${file} offline=${offline}`);
+        assert.equal(await subresource(h, url), 'from the tool');
+      }
+    }
+  });
+});
+
 describe('service worker: the PWA share target', () => {
   const stash = (h: Harness): FakeCache | undefined => h.caches.get('lolly-share-inbox');
 

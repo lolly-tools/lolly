@@ -59,7 +59,7 @@ test('every way to read the markup returns the cleaned form', async () => {
   } as any, clean);
   assert.equal(runtime.getHydrated(), '<p>a</p>');
   let seen: any;
-  runtime.subscribe((state) => { seen = state; });
+  runtime.subscribe((state: any) => { seen = state; });
   emit({ model: [1], notices: { a: null }, hydrated: dirty });
   assert.equal(seen.hydrated, '<p>a</p>');
   assert.deepEqual([seen.model, seen.notices], [[1], { a: null }]);
