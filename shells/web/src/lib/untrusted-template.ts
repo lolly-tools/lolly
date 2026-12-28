@@ -5,7 +5,7 @@
  * Its hooks already run in a strict Worker (mount-runtime.ts). Its template is painted
  * into the app's own document, so a script or an event handler there would reach saved
  * work and, in the desktop app, native commands. This pass takes both out of everything
- * such a tool draws. It wraps the runtime, so each view that paints a tool gets it.
+ * such a tool draws. It wraps the runtime, so each view that paints a tool gets the cleaned form.
  *
  * Kept: HTML, SVG, filters, styles, pictures, data attributes and the comment markers
  * that tie the drawing to its controls. Removed: scripts, event handlers, frames,
@@ -16,7 +16,7 @@ import type { Runtime } from '../../../../engine/src/runtime.ts';
 type Clean = (html: string) => string;
 let cleaner: Promise<Clean> | null = null;
 
-/** The pass itself. DOMPurify is large, so it loads with the first tool that needs it. */
+/** The pass itself. DOMPurify is large, so it loads with the first installed tool. */
 export function untrustedTemplateCleaner(): Promise<Clean> {
   cleaner ??= import('dompurify').then(({ default: createPurify }) => {
     // An instance of its own: a hook added to the shared one would follow every caller.

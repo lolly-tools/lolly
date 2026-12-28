@@ -1584,7 +1584,7 @@ export async function provisionLollyTool(parsed: LollyFileContents, lp: typeof i
     }
   }
   const by = parsed.manifest.creator?.name || parsed.manifest.creator?.org;
-  if (!await confirmToolTrust(manifest, by)) return false;
+  if (!await confirmToolTrust(manifest, by, new TextDecoder().decode(tool.files['template.html'] ?? new Uint8Array()))) return false;
   return installSideloadedTool(manifest, tool.files, tool.trust, {
     ...(tool.version ? { version: tool.version } : {}),
     ...(parsed.manifest.engineVersion ? { engineVersion: parsed.manifest.engineVersion } : {}),
@@ -1597,14 +1597,17 @@ export async function provisionLollyTool(parsed: LollyFileContents, lp: typeof i
  * A dropped tool zip carries no signature and no author block, so it asks with exactly
  * this wording and an empty `by` - one dialog, one sentence, whatever the source.
  */
-async function confirmToolTrust(manifest: ToolManifest, by?: string): Promise<boolean> {
+async function confirmToolTrust(manifest: ToolManifest, by?: string, template = ''): Promise<boolean> {
   const name = (manifest as { name?: string }).name || manifest.id;
   const capabilities = manifest.capabilities?.length
     ? tRaw(' Requested device access: {capabilities}.', { capabilities: manifest.capabilities.join(', ') }) : '';
+  // Said here, before the choice: the drawing leaves its scripts out (untrusted-template.ts).
+  const scripts = /<script\b(?![^>]*application\/json)|\son\w+\s*=/i.test(template)
+    ? tRaw(' Its page scripts will not run, so parts of the tool may stay still or empty.') : '';
   return confirmDialog({
     title: tRaw('Trust this tool?'),
     message: tRaw('Install “{name}” {version}{by}? Opening it runs its packaged code on your device. Saved tool sessions keep their current version. Only install files from a source you trust.',
-      { name, version: manifest.version, by: by ? tRaw(' by {who}', { who: by }) : '' }) + capabilities,
+      { name, version: manifest.version, by: by ? tRaw(' by {who}', { who: by }) : '' }) + capabilities + scripts,
     confirmLabel: tRaw('Trust & install'),
     danger: true,
   });
