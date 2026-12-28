@@ -67,7 +67,7 @@ test('the greeting in place lets the gallery\'s previews load under it', {
   } finally { await browser.close(); }
 });
 
-test('the welcome leaves a complete gallery behind it and holds housekeeping only while the mark draws', {
+test('the welcome leaves the full gallery and background maintenance running', {
   skip: origin ? false : 'set LOLLY_GALLERY_TEST_URL to a local Vite shell', timeout: 180_000,
 }, async () => {
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
@@ -130,8 +130,7 @@ test('the welcome leaves a complete gallery behind it and holds housekeeping onl
     assert.equal(painted.slimOnly, false);
     assert.ok(painted.tiles > 20, `the gallery lists the catalog behind the welcome (${painted.tiles} tiles of ${painted.listed})`);
 
-    // A greeting in place can stay up for the whole visit, so maintenance waits only
-    // for the mark's drawing (at most four seconds), then runs with the greeting still up.
+    // The greeting can stay up all visit. Maintenance runs while it is visible.
     assert.equal(await greeting.count(), 1, 'the greeting is up');
     await pollPage(page, async (id) => {
       const { openDB } = await import('/src/bridge/db.ts' as string);

@@ -2020,7 +2020,7 @@
     },
     {
       "file": "tests/gallery-preview.browser.test.ts",
-      "fullName": "the welcome leaves a complete gallery behind it and holds housekeeping only while the mark draws",
+      "fullName": "the welcome leaves the full gallery and background maintenance running",
       "reason": "set LOLLY_GALLERY_TEST_URL to a local Vite shell",
       "capability": "environment",
       "owner": "tests"
