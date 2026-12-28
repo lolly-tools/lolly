@@ -3,17 +3,17 @@
   "tool": {
     "id": "qr-code",
     "version": "2.12.1",
-    "digest": "97178c826f473e0678cdfec89d3ab11398cfacbd6ba7fcc71b94d5a923e795ba"
+    "digest": "73719ccef86aa621effa2d1d132e459c25fabdeee9cdee23b1bf5399b62daefd"
   },
   "verdict": "resvg",
   "measured": {
-    "date": "2026-12-20",
+    "date": "2026-12-28",
     "profile": "lolly-demo",
-    "webShell": "f2b7c7ec54286701d3c64225350c7e7095f7fe31",
+    "webShell": "1edd11e57f20a0596d066209ed9fcb945c9e04e3",
     "renderers": {
       "resvg": "2.6.2",
-      "engine": "1.409.0",
-      "chromium": "153.0.8010.12"
+      "engine": "1.412.0",
+      "chromium": "159.0.8154.113"
     },
     "bands": {
       "threshold": 24,
