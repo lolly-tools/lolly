@@ -297,7 +297,10 @@ final class LollyOsAiBridge: NSObject, WKScriptMessageHandlerWithReply {
         didReceive message: WKScriptMessage,
         replyHandler: @escaping @MainActor (Any?, String?) -> Void
     ) {
-        guard let body = message.body as? [String: Any],
+        // The handler name is visible in every frame, a web page shown inside the app
+        // included. Only the app's own page may use the bridge.
+        guard message.frameInfo.isMainFrame,
+              let body = message.body as? [String: Any],
               let op = body["op"] as? String else {
             replyHandler(NSNull(), nil)
             return
@@ -465,11 +468,23 @@ final class LollyOsAiBridge: NSObject, WKScriptMessageHandlerWithReply {
 
     // MARK: - Image Decoding Helper
 
+    /// 16384 x 16384, well past a 108 megapixel photo.
+    nonisolated private static let maxImagePixels = 1 << 28
+
     private struct DecodedInputImage {
         let cgImage: CGImage
         let width: Int
         let height: Int
         let rawRgba: Data?
+    }
+
+    /// Bytes in a `width` x `height` RGBA image, or nil for a size that is not positive or is
+    /// larger than any picture the page sends. Every later multiplication of the two is safe.
+    nonisolated private static func rgbaByteCount(width: Int, height: Int) -> Int? {
+        guard width > 0, height > 0 else { return nil }
+        let (pixels, overflow) = width.multipliedReportingOverflow(by: height)
+        guard !overflow, pixels <= maxImagePixels else { return nil }
+        return pixels * 4
     }
 
     nonisolated private static func decodeImage(from body: [String: Any]) -> DecodedInputImage? {
@@ -480,9 +495,7 @@ final class LollyOsAiBridge: NSObject, WKScriptMessageHandlerWithReply {
         }
         if let w = body["width"] as? Int,
            let h = body["height"] as? Int,
-           w > 0,
-           h > 0,
-           bytes.count == w * h * 4 {
+           bytes.count == rgbaByteCount(width: w, height: h) {
             let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
             guard let provider = CGDataProvider(data: bytes as CFData),
                   let cgImage = CGImage(
@@ -504,7 +517,8 @@ final class LollyOsAiBridge: NSObject, WKScriptMessageHandlerWithReply {
         }
 
         guard let source = CGImageSourceCreateWithData(bytes as CFData, nil),
-              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil),
+              rgbaByteCount(width: cgImage.width, height: cgImage.height) != nil else {
             return nil
         }
         return DecodedInputImage(cgImage: cgImage, width: cgImage.width, height: cgImage.height, rawRgba: nil)

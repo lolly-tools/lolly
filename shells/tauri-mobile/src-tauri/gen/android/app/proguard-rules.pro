@@ -29,3 +29,6 @@
 -keepclassmembers class tools.lolly.mobile.LollyOsAiBridge {
     @android.webkit.JavascriptInterface <methods>;
 }
+-keepclassmembers class tools.lolly.mobile.PageBridges {
+    @android.webkit.JavascriptInterface <methods>;
+}
