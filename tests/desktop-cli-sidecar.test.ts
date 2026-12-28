@@ -106,3 +106,13 @@ test('tools and catalog are never duplicated as bundle resources', () => {
     }
   }
 });
+
+test('the launcher loads the CLI through a file on disk, as Node 26 requires', () => {
+  const build = readFileSync(join(REPO, 'scripts/build-cli-sidecar.ts'), 'utf8');
+  const launcher = /const LAUNCHER = `([\s\S]*?)\n`;/.exec(build)?.[1]?.replace(/\/\/[^\n]*/g, '');
+  assert.ok(launcher, 'LAUNCHER is no longer spelled the way this test reads it');
+  // From Node 26, import() in the embedded script finds only built-in modules.
+  assert.doesNotMatch(launcher, /\bimport\s*\(/);
+  assert.match(launcher, /createRequire\(.*'_boot\.cjs'/);
+  assert.match(build, /join\(LIB, 'dist', '_boot\.cjs'\)/);
+});
