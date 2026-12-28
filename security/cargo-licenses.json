@@ -572,8 +572,12 @@
     "tendril@0.5.1": "MIT OR Apache-2.0",
     "thiserror-impl@1.0.69": "MIT OR Apache-2.0",
     "thiserror-impl@2.0.21": "MIT OR Apache-2.0",
+    "thiserror-impl@2.0.24": "MIT OR Apache-2.0",
+    "thiserror-impl@2.0.27": "MIT OR Apache-2.0",
     "thiserror@1.0.69": "MIT OR Apache-2.0",
     "thiserror@2.0.21": "MIT OR Apache-2.0",
+    "thiserror@2.0.24": "MIT OR Apache-2.0",
+    "thiserror@2.0.27": "MIT OR Apache-2.0",
     "tiff@0.11.3": "MIT",
     "time-core@0.1.9": "MIT OR Apache-2.0",
     "time-macros@0.2.32": "MIT OR Apache-2.0",
@@ -730,7 +734,9 @@
     "zocket@0.2.1": "MIT",
     "zruntime@0.2.5": "MIT",
     "zune-core@0.5.5": "MIT OR Apache-2.0 OR Zlib",
-    "zune-jpeg@0.5.17": "MIT OR Apache-2.0 OR Zlib"
+    "zune-core@0.5.6": "MIT OR Apache-2.0 OR Zlib",
+    "zune-jpeg@0.5.17": "MIT OR Apache-2.0 OR Zlib",
+    "zune-jpeg@0.5.19": "MIT OR Apache-2.0 OR Zlib"
   },
   "licenseFileNotes": {
     "auto_generate_cdp@0.4.6": "build-time code generator (headless_chrome build.rs); not linked into the shipped binary"

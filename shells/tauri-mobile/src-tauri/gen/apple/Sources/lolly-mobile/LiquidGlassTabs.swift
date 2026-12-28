@@ -613,6 +613,12 @@ private final class LollyTopTabBarView: UIView {
     private let indicatorView: UIView
     private var tabButtons: [UIButton] = []
     private var tabKeys: [LollyTabKey] = []
+    func projectsFrame(in webView: WKWebView) -> CGRect {
+        guard !isHidden, let index = tabKeys.firstIndex(of: .projects), tabButtons.indices.contains(index) else { return .zero }
+        let button = tabButtons[index]
+        return button.convert(button.bounds, to: webView)
+    }
+
     private let searchEffectView: UIVisualEffectView
     private let searchButton: UIButton
     private var lastActiveKey: LollyTabKey?
@@ -1010,6 +1016,8 @@ private final class LollyLiquidGlassCoordinator: NSObject,
     let overlayView: LollyLiquidGlassOverlayView
     private let tabBarController: LollyTabBarController
     private var sideInsets = UIEdgeInsets.zero
+    private var projectsDropFrame = CGRect.zero
+    private var settledRail: DispatchWorkItem?
     private let searchController: UISearchController
     private let searchNavigationController: UINavigationController
 
@@ -1184,20 +1192,71 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         return vc
     }
 
-    // The inspector and bottom sheets already use max(env(...), --safe-*-fb).
-    // Supply only the space taken by a vertical bar in this web view, so the
-    // system safe area and the glass never add two margins on the same side.
-    private func syncSideInsets(fromWeb: Bool = false) {
+    // The compact glass bar can rotate onto either edge independently of the
+    // web footer. Map the actual Projects control into this scene's web view.
+    private func railProjectsFrame(_ bar: UITabBar, in webView: WKWebView) -> CGRect {
+        guard let index = orderedKeys.firstIndex(of: .projects),
+              let title = browseTabsByKey[.projects]?.title else { return .zero }
+        let rail = bar.convert(bar.bounds, to: webView)
+        func valid(_ box: CGRect) -> Bool {
+            box.width > 0 && box.height > 0 && box.height < rail.height / 2 && rail.contains(CGPoint(x: box.midX, y: box.midY))
+        }
+        func target(_ box: CGRect) -> CGRect {
+            let h = max(44, box.height)
+            return CGRect(x: rail.minX, y: box.midY - h / 2, width: rail.width, height: h)
+        }
+        if let window = webView.window, let items = bar.items, items.indices.contains(index) {
+            let box = webView.convert(items[index].accessibilityFrame, from: window.screen.coordinateSpace)
+            if valid(box) { return target(box) }
+        }
+        // Some system versions expose the button only on the rendered view.
+        var controls: [CGRect] = []
+        var pending = tabBarController.view.subviews
+        while let view = pending.popLast() {
+            guard !view.isHidden, view.alpha > 0.01 else { continue }
+            let box = view.convert(view.bounds, to: webView)
+            if valid(box), view.accessibilityIdentifier == LollyTabKey.projects.rawValue || view.accessibilityLabel == title {
+                return target(box)
+            }
+            if view is UIControl, valid(box), !controls.contains(where: { abs($0.midY - box.midY) < 1 }) {
+                controls.append(box)
+            }
+            pending.append(contentsOf: view.subviews)
+        }
+        // UIKit can leave every item frame empty and draw two copies of each
+        // button for the glass lens. The rail spans the whole screen, while
+        // the buttons cluster at the bottom, followed by a separate Search.
+        controls.sort { $0.midY < $1.midY }
+        guard controls.count == orderedKeys.count || (hasSearchTabMounted && controls.count == orderedKeys.count + 1) else { return .zero }
+        return target(controls[index])
+    }
+
+    private func syncSideInsets(fromWeb: Bool = false, settled: Bool = false) {
         guard let webView else { return }
         let controller = tabBarController
         let bar = controller.tabBar
         var next = UIEdgeInsets.zero
+        var drop = CGRect.zero
+        settledRail?.cancel()
+        settledRail = nil
+        if currentPlacement == .top, !overlayView.isHidden {
+            drop = topTabBarView.projectsFrame(in: webView)
+        }
         if currentPlacement == .bottom, !overlayView.isHidden, !controller.isTabBarHidden,
            bar.bounds.height > bar.bounds.width, bar.bounds.width > 0 {
             let frame = bar.convert(bar.bounds, to: webView)
             let content = controller.view.convert(controller.contentLayoutGuide.layoutFrame, to: webView)
             let bounds = webView.bounds
-            if frame.intersects(bounds), !content.isEmpty {
+            if frame.intersects(bounds) {
+                drop = railProjectsFrame(bar, in: webView)
+                // The floating controls finish their own layout after the
+                // controller, especially when returning from a hidden state.
+                if !settled && orderedKeys.contains(.projects) {
+                    let check = DispatchWorkItem { [weak self] in self?.syncSideInsets(settled: true) }
+                    settledRail = check
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: check)
+                }
+                let content = content.isEmpty ? bounds : content
                 if frame.midX < bounds.midX {
                     next.left = ceil(max(content.minX, frame.maxX) - bounds.minX)
                 } else {
@@ -1207,11 +1266,19 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         }
         // A reload creates a fresh document in the same WKWebView. Reapply the
         // current rail on a web sync even if UIKit kept the same geometry.
-        guard next != sideInsets || (fromWeb && next != .zero) else { return }
+        drop = drop.intersection(webView.bounds).integral
+        if drop.isEmpty { drop = .zero }
+        guard next != sideInsets || drop != projectsDropFrame || fromWeb else { return }
         sideInsets = next
+        projectsDropFrame = drop
+        let rect = drop.isEmpty ? "" : "\(Int(drop.minX)),\(Int(drop.minY)),\(Int(drop.width)),\(Int(drop.height))"
         webView.evaluateJavaScript("""
             (() => {
-                const style = document.documentElement.style;
+                const root = document.documentElement;
+                const rect = '\(rect)';
+                if (rect && root.dataset.projectsDropRect !== rect) root.dataset.projectsDropRect = rect;
+                if (!rect && root.hasAttribute('data-projects-drop-rect')) root.removeAttribute('data-projects-drop-rect');
+                const style = root.style;
                 const setInset = (name, value) => {
                     if (style.getPropertyValue(name) !== value) style.setProperty(name, value);
                 };

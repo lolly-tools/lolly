@@ -18,12 +18,15 @@ import {
   type WorkItemRefV1,
 } from '@lolly-tools/core/canvas-review-v1';
 import { t, tRaw } from '../i18n.ts';
+import { closeButton } from '../lib/close-button.ts';
 import { createDockWindow, type DockWindow } from '../lib/dock-window.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { icon } from '../lib/icons.ts';
 import { relTime } from '../lib/rel-time.ts';
 import {
   activeThreadsAdapter,
+  localThreadsAdapter,
+  isLocalOnlyThread,
   filterUnifiedThreads,
   followWorkspacePeer,
   formatAnchorBadge,
@@ -317,9 +320,23 @@ function buildActivityView(doc: Document, items: readonly WorkspaceActivityItem[
   return box;
 }
 
+const NOTE_GUIDE_KEY = 'lolly:local-notes-guide-v1';
+
+function localNoteGuide(doc: Document): HTMLDetailsElement {
+  const guide = doc.createElement('details');
+  guide.className = 'ws-note-guide';
+  const title = doc.createElement('summary');
+  title.textContent = tRaw('Notes stay on this device');
+  const help = doc.createElement('p');
+  help.textContent = tRaw('Open a shared project in Lolly Work for team chat.');
+  guide.append(title, help);
+  return guide;
+}
+
 class UnifiedThreadsController {
   readonly root: HTMLElement;
   private readonly doc: Document;
+  private readonly guide: HTMLDetailsElement;
   private readonly toolbarEl: HTMLElement;
   private readonly mainEl: HTMLElement;
   private readonly composerWrap: HTMLFormElement;
@@ -401,7 +418,8 @@ class UnifiedThreadsController {
     this.statusEl.setAttribute('role', 'status');
 
     this.composerWrap.append(this.targetRow, this.stagedRow, this.mentionRow, inputRow);
-    this.root.append(this.toolbarEl, this.mainEl, this.composerWrap, this.statusEl);
+    this.guide = localNoteGuide(doc);
+    this.root.append(this.toolbarEl, this.guide, this.mainEl, this.composerWrap, this.statusEl);
 
     this.textarea.addEventListener('input', () => { void this.handleComposerInput(); });
     this.textarea.addEventListener('keydown', (e) => {
@@ -416,8 +434,21 @@ class UnifiedThreadsController {
     });
   }
 
+  private clearTarget(): void {
+    this.state.draftAnchor = null;
+    this.state.draftTitle = '';
+    this.state.draftSubjectKind = undefined;
+    this.state.draftSubjectId = undefined;
+  }
+
   async applyOptions(opts?: OpenThreadsOptions): Promise<void> {
     const scope = detectScopeFromLocation(opts);
+    if (opts?.filter || opts?.threadId || opts?.targetAgentId || opts?.targetUserId
+      || scope.projectId !== this.state.projectId || scope.sessionId !== this.state.sessionId) {
+      this.state.selectedThreadId = null;
+      this.state.showActivity = false;
+      this.clearTarget();
+    }
     this.state.projectId = scope.projectId;
     this.state.sessionId = scope.sessionId;
     if (opts?.filter) this.state.filter = opts.filter;
@@ -426,6 +457,7 @@ class UnifiedThreadsController {
     this.state.stagedRefs = opts?.draftWorkRef ? [opts.draftWorkRef] : [];
 
     if (opts?.draftAnchor) {
+      this.state.showActivity = false;
       this.state.selectedThreadId = null;
       this.state.draftAnchor = opts.draftAnchor;
       this.state.draftSubjectKind = opts.draftSubjectKind;
@@ -444,7 +476,15 @@ class UnifiedThreadsController {
       this.state.draftTitle = opts.targetAgentName || opts.targetUserName || tRaw('Direct message');
     }
 
+    this.guide.open = false;
     await this.refresh();
+    if (!this.guide.hidden) {
+      try {
+        const storage = this.doc.defaultView?.localStorage;
+        this.guide.open = !storage?.getItem(NOTE_GUIDE_KEY);
+        storage?.setItem(NOTE_GUIDE_KEY, '1');
+      } catch { this.guide.open = true; }
+    }
     if (opts?.targetAgentId || opts?.targetUserId) {
       const existingDm = this.state.threads.find(th =>
         th.anchor.kind === 'general'
@@ -454,11 +494,11 @@ class UnifiedThreadsController {
       );
       if (existingDm) {
         this.state.selectedThreadId = existingDm.id;
-        this.state.draftAnchor = null;
+        this.clearTarget();
         this.paint();
       }
     }
-    if (opts?.draftAnchor || opts?.targetAgentId || opts?.targetUserId) {
+    if (!this.guide.open && (opts?.draftAnchor || opts?.targetAgentId || opts?.targetUserId)) {
       this.textarea.focus();
     }
   }
@@ -489,7 +529,7 @@ class UnifiedThreadsController {
       this.paint();
     } catch {
       if (seq !== this.refreshSeq) return;
-      this.state.statusText = tRaw('Offline · showing local threads.');
+      this.state.statusText = tRaw('Could not refresh threads. Try again.');
       this.paint();
     }
   }
@@ -510,7 +550,7 @@ class UnifiedThreadsController {
     const val = this.textarea.value;
     const caret = this.textarea.selectionStart ?? val.length;
     const match = /(?:^|\s)@([A-Za-z0-9_.-]{0,32})$/.exec(val.slice(0, caret));
-    if (!match) {
+    if (!match || this.localNote()) {
       if (this.state.mentionSuggestions.length) {
         this.state.mentionSuggestions = [];
         this.paintComposerMeta();
@@ -541,7 +581,8 @@ class UnifiedThreadsController {
   private async submitMessage(): Promise<void> {
     const body = this.textarea.value.trim();
     if (!body || this.state.busy) return;
-    const adapter = activeThreadsAdapter();
+    // A sign-in while the panel is open must not turn Save note into Send.
+    const adapter = this.guide.hidden ? activeThreadsAdapter() : localThreadsAdapter;
     const mentions: string[] = [];
     for (const [token, id] of this.state.chosenMentions) {
       if (body.toLowerCase().includes(`@${token}`)) mentions.push(id);
@@ -575,7 +616,7 @@ class UnifiedThreadsController {
       this.state.stagedRefs = [];
       this.state.chosenMentions.clear();
       this.state.mentionSuggestions = [];
-      this.state.draftAnchor = null;
+      this.clearTarget();
       this.state.selectedThreadId = saved.id;
       this.state.statusText = '';
       await this.refresh();
@@ -610,6 +651,7 @@ class UnifiedThreadsController {
       btn.textContent = tRaw(f.label);
       btn.addEventListener('click', () => {
         this.state.showActivity = false;
+        if (f.id !== this.state.filter) this.clearTarget();
         this.state.filter = f.id;
         this.state.selectedThreadId = null;
         this.paint();
@@ -649,9 +691,22 @@ class UnifiedThreadsController {
       this.state.showActivity = !this.state.showActivity;
       void this.refresh();
     });
-    end.append(actBtn);
+    if (activeThreadsAdapter() !== localThreadsAdapter) end.append(actBtn);
+    if (isMobileViewport()) {
+      const close = closeButton({ label: tRaw('Close threads') }, this.doc);
+      close.addEventListener('click', () => mobileModal?.close());
+      end.append(close);
+    }
 
     this.toolbarEl.append(group, end);
+  }
+
+  private localNote(): boolean {
+    if (activeThreadsAdapter() === localThreadsAdapter) return true;
+    const thread = this.state.threads.find(th => th.id === this.state.selectedThreadId);
+    if (thread) return isLocalOnlyThread(thread);
+    return !this.state.projectId && (!this.state.sessionId || this.state.sessionId === 'local')
+      && this.state.draftSubjectKind !== 'dm';
   }
 
   private paintComposerMeta(): void {
@@ -674,8 +729,7 @@ class UnifiedThreadsController {
       clearBtn.setAttribute('aria-label', tRaw('Clear target'));
       clearBtn.textContent = '×';
       clearBtn.addEventListener('click', () => {
-        this.state.draftAnchor = null;
-        this.state.draftTitle = '';
+        this.clearTarget();
         this.paint();
       });
       this.targetRow.append(badge, clearBtn);
@@ -685,6 +739,13 @@ class UnifiedThreadsController {
       this.textarea.placeholder = tRaw('Message project… (@ to mention)');
     }
 
+    const local = this.localNote();
+    this.guide.hidden = !local;
+    this.sendBtn.textContent = local ? tRaw('Save note') : tRaw('Send');
+    if (local) {
+      this.textarea.placeholder = this.state.draftAnchor ? tRaw('Write a pinned note…') : tRaw('Write a note…');
+      this.state.mentionSuggestions = [];
+    }
     this.stagedRow.replaceChildren();
     const chips = renderWorkRefChips(this.doc, this.state.stagedRefs, {
       removable: true,
@@ -769,7 +830,9 @@ class UnifiedThreadsController {
     if (!visible.length) {
       const empty = this.doc.createElement('p');
       empty.className = 'ws-threads-status';
-      empty.textContent = this.state.filter === 'anchored' || this.state.filter === 'unresolved'
+      if (this.localNote()) {
+        empty.textContent = this.state.draftAnchor ? tRaw('Find saved notes in Pins.') : tRaw('No notes yet.');
+      } else empty.textContent = this.state.filter === 'anchored' || this.state.filter === 'unresolved'
         ? tRaw('Hover any control or canvas item to pin a comment.')
         : tRaw('Start a conversation below or @mention an agent.');
       this.mainEl.append(empty);
@@ -841,8 +904,8 @@ export function openWorkspaceThreadsPanel(opts?: OpenThreadsOptions): void {
       isMobile: isMobileViewport,
     });
     desktopDockWin.title.textContent = t('Threads');
-    desktopDockWin.body.append(ctl.root);
   }
+  if (ctl.root.parentElement !== desktopDockWin.body) desktopDockWin.body.append(ctl.root);
   desktopDockWin.reveal();
   desktopDockWin.dock();
   void ctl.applyOptions(opts);

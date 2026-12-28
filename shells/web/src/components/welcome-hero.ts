@@ -1,19 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * The first-visit greeting: a small card in a corner of the gallery rather than a
- * dialog over it (Andy approved the design on 2026-11-09). Lolly hands you a
- * lollipop: one short branded gesture, one sentence, one obvious next step, and the
- * gallery itself under it, loading as it would on any visit.
+ * dialog over it (Andy approved the design on 2026-11-09).
  *
- *   The mark       the swirl lollipop draws its line, closes into a shape and fills
- *                  with colour, once (under 1.5 s), the first time the band is in
- *                  view, and never on a later visit. Under Reduce motion it is simply
- *                  the finished mark.
  *   The title      "Make it yours". The card says one thing and the colours under
  *                  the title are how (Andy, 2026-11-27: the card was saying and
  *                  doing too much).
  *   One action     chosen by who is visiting: on a shipped design system (Lolly
- *                  Demo, lolly.tools) "Edit this design" opens Design on the lorikeet
+ *                  Demo, lolly.tools) "Open sample poster" opens Design on the lorikeet
  *                  poster (its brand-starter template), under a row of colours and
  *                  beside a live mini poster specimen; on a blank install the row of
  *                  colours is the whole action, because there the brand is the point.
@@ -32,10 +26,6 @@
  * the two never show in turn.
  * With a workspace connected the strip still shows: its sentence says more.
  *
- * Maintenance waits (lib/welcome-gate.ts) only while the mark draws, and never more
- * than MAX_HOLD_MS: a greeting in place can stay on the page for a whole visit, and
- * background work must not wait that long. The gallery's previews do not wait at all.
- *
  * The greeting is a card fixed over the bottom corner of the gallery (Andy, 2026-12-23:
  * it pushed the screen down). It holds no space, so the gallery is where it would be
  * without the card, whenever the card arrives or goes. Three ways put it away: the
@@ -43,7 +33,7 @@
  *
  * Singleton, like the dialog: the gallery re-mounts after a catalog sync, and a
  * second call while the greeting is up moves the same element into the new gallery
- * and hands back the same promise, so the mark does not draw twice.
+ * and hands back the same promise.
  */
 import '../styles/parts/welcome-hero.css';
 import { currentLang, docsAppHref, langOptions, setActiveLang, t, LANG_ICON_SVG, flagEmoji } from '../i18n.ts';
@@ -54,7 +44,7 @@ import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import type { WebProfileAPI } from '../bridge/profile.ts';
 import type { PickerHost } from '../views/picker.ts';
 import { openDropFilePicker } from '../lib/drop-file-picker.ts';
-import { holdWelcomeGate, markWelcomeDismissed } from '../lib/welcome-gate.ts';
+import { markWelcomeDismissed } from '../lib/welcome-gate.ts';
 import { overlayAbsorbsPopstate } from '../lib/overlay-back.ts';
 import type { OneColourHost, OneColourResult } from '../lib/design-system/one-colour.ts';
 import { previewSpecimenColour, welcomeSpecimenMarkup } from './welcome-specimen.ts';
@@ -65,12 +55,6 @@ export type WelcomeAudience = 'demo' | 'blank';
 /** How the greeting ended. `make` and `brand` have already navigated when the promise settles. */
 export type HeroChoice = 'make' | 'brand' | 'import' | 'explore' | 'dismiss';
 
-/** Set once the mark has drawn, so a later visit shows it finished. */
-const DRAWN_KEY = 'lolly-welcome-mark-drawn';
-/** How long the drawing runs, with a moment after (welcome-hero.css adds up to 1.2 s). */
-const INTRO_MS = 1600;
-/** The longest maintenance waits for the greeting, whether or not the band came into view. */
-const MAX_HOLD_MS = 4000;
 /** The longest a leaving card stays in the page if its animation never reports an end. */
 const LEAVE_MAX_MS = 900;
 /** How far a swipe travels, as a share of the card's width, before letting go dismisses. */
@@ -99,30 +83,8 @@ let openPromise: Promise<HeroChoice> | null = null;
 let holding = false;
 let current: {
   el: HTMLElement; audience: WelcomeAudience;
-  close: (choice: HeroChoice | null) => void; settle: () => void; repaint: (audience: WelcomeAudience) => void;
+  close: (choice: HeroChoice | null) => void; repaint: (audience: WelcomeAudience) => void;
 } | null = null;
-
-/** The lollipop's swirl: an Archimedean spiral from the centre out, about three turns. */
-function swirlPath(cx: number, cy: number, radius: number, turns: number): string {
-  const steps = 96;
-  const parts: string[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const along = i / steps;
-    const angle = along * turns * Math.PI * 2;
-    const r = along * radius;
-    parts.push(`${i ? 'L' : 'M'}${(cx + r * Math.cos(angle)).toFixed(1)} ${(cy + r * Math.sin(angle)).toFixed(1)}`);
-  }
-  return parts.join('');
-}
-
-/** The mark: a stick, a round candy and its swirl, each drawn as one line (see welcome-hero.css). */
-function markSvg(): string {
-  return `<svg class="welcome-hero-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-    <path class="whm-stick" d="M76 76L106 106" pathLength="1"/>
-    <circle class="whm-candy" cx="50" cy="50" r="38" pathLength="1"/>
-    <path class="whm-swirl" d="${swirlPath(50, 50, 31, 3.2)}" pathLength="1"/>
-  </svg>`;
-}
 
 /** Whether the detected language may be wrong: the browser's first language is not the one in use. */
 export function languageMayBeWrong(): boolean {
@@ -172,10 +134,10 @@ function wellMarkup(well: WellState): string {
 }
 
 function heroMarkup(audience: WelcomeAudience, withImport: boolean, langsOpen: boolean, well: WellState | null): string {
-  const start = `<button type="button" class="btn btn--primary btn--labelled welcome-hero-go" data-choice="make"><span class="btn-label">${t('Edit this design')}</span></button>`;
-  // Lolly Demo offers the colours and mini poster specimen above its Edit this design button.
+  const start = `<button type="button" class="btn btn--primary btn--labelled welcome-hero-go" data-choice="make"><span class="btn-label">${t('Open sample poster')}</span></button>`;
+  // Lolly Demo offers the colours and mini poster specimen above its Open sample poster button.
   const primary = audience === 'demo'
-    ? (well ? `${wellMarkup(well)}<span class="welcome-hero-row">${start}` : `${safeSpecimenMarkup(null)}${start}`)
+    ? (well ? `${wellMarkup(well)}<div class="welcome-hero-row">${start}` : `${safeSpecimenMarkup(null)}${start}`)
     : well ? wellMarkup(well)
     : `<button type="button" class="btn btn--primary btn--labelled welcome-hero-go" data-choice="brand"><span class="btn-label">${t('Open Design System Setup →')}</span></button>`;
   // With a colour chosen here, keep Undo and Bring a file available beside the next step.
@@ -194,11 +156,10 @@ function heroMarkup(audience: WelcomeAudience, withImport: boolean, langsOpen: b
   const stored = `<a class="welcome-hero-link welcome-hero-link--quiet" href="${docsAppHref('trust/privacy')}">${t('What we store')}</a>`;
   const links = chosen ? [other, undo, bringFile] : [bringFile, other, stored];
   return `
-    ${markSvg()}
     <h2 class="welcome-hero-title" id="welcome-hero-title">${t('Make it yours')}</h2>
     <div class="welcome-hero-act${well ? ' welcome-hero-act--well' : ''}">
       ${primary}
-      <p class="welcome-hero-more">${links.filter(Boolean).join('<span class="welcome-hero-dot" aria-hidden="true">·</span>')}</p>${audience === 'demo' && well ? '</span>' : ''}
+      <p class="welcome-hero-more">${links.filter(Boolean).join('')}</p>${audience === 'demo' && well ? '</div>' : ''}
     </div>
     ${languageMayBeWrong() || langsOpen ? `<p class="welcome-hero-quiet">${languageRow(langsOpen)}</p>` : ''}
     <button type="button" class="welcome-hero-close" data-choice="dismiss" aria-label="${t('Close the welcome')}">${icon('close', { size: 18 })}</button>`;
@@ -297,8 +258,6 @@ export function showWelcomeHero(
     adoptWelcomeHero(root);
     return openPromise;
   }
-  const releaseGate = holdWelcomeGate();
-  const holdTimer = setTimeout(releaseGate, MAX_HOLD_MS);
   const pending = new Promise<HeroChoice>((resolve) => {
     let langsOpen = false;
     let audience = opts.audience;
@@ -314,21 +273,6 @@ export function showWelcomeHero(
     const card = document.createElement('div');
     card.className = 'welcome-hero-card';
     el.append(card);
-    let drawn = false;
-    try { drawn = localStorage.getItem(DRAWN_KEY) === '1'; } catch { drawn = true; }
-    // The mark draws once, when the band is first in view: a finished mark from the
-    // start on a later visit, under Reduce motion, or where nothing can tell when the
-    // band is seen.
-    let drawTimer: ReturnType<typeof setTimeout> | undefined;
-    let seen: IntersectionObserver | null = null;
-    const settle = (): void => {
-      clearTimeout(drawTimer);
-      seen?.disconnect();
-      el.classList.remove('is-drawing');
-      el.classList.add('is-settled');
-      try { localStorage.setItem(DRAWN_KEY, '1'); } catch { /* storage off: it draws again next time */ }
-      releaseGate();
-    };
     const paint = (focus?: string, paintOpts?: { previewOnFocus?: boolean }): void => {
       previewSpecimenColour(card, well?.picked ?? null);
       card.innerHTML = heroMarkup(audience, !!opts.uploadHost, langsOpen, well);
@@ -339,28 +283,12 @@ export function showWelcomeHero(
     };
     paint();
     root?.prepend(el);
-    if (drawn || prefersReducedMotion() || typeof IntersectionObserver !== 'function') {
-      settle();
-    } else {
-      seen = new IntersectionObserver((entries) => {
-        if (!entries.some(entry => entry.isIntersecting)) return;
-        seen?.disconnect();
-        el.classList.add('is-drawing');
-        drawTimer = setTimeout(settle, INTRO_MS);
-      }, { threshold: 0.5 });
-      seen.observe(el);
-    }
-
     const close = (choice: HeroChoice | null): void => {
       if (!current) return;
       current = null;
       openPromise = null;
       holding = false;
       picker?.close();
-      clearTimeout(holdTimer);
-      clearTimeout(drawTimer);
-      seen?.disconnect();
-      releaseGate();
       for (const ev of NAV_EVENTS) window.removeEventListener(ev, onNav);
       document.removeEventListener('keydown', onKey, true);
       // Every explicit choice settles the welcome. A route change does not.
@@ -375,7 +303,7 @@ export function showWelcomeHero(
       if (current) current.audience = next;
       paint();
     };
-    current = { el, audience, close, settle, repaint };
+    current = { el, audience, close, repaint };
     // A route change takes the card down. An overlay closing on a touch screen pops a
     // history entry of its own at the same address (lib/overlay-back.ts); the card's own
     // colour picker does, and that is not a route change.
@@ -515,13 +443,10 @@ export function showWelcomeHero(
 /**
  * Move an open greeting into a gallery that has just mounted, in the same task as the
  * gallery's markup, so the card is part of the gallery's first paint and nothing under
- * it moves when it arrives. Moving an element restarts its CSS animations, so a drawing
- * caught mid-way is shown finished instead of drawn twice. A no-op when no greeting is
- * open.
+ * it moves when it arrives.
  */
 export function adoptWelcomeHero(root: HTMLElement | null): void {
   if (!root || !current || current.el.parentElement === root) return;
-  if (current.el.classList.contains('is-drawing')) current.settle();
   root.prepend(current.el);
 }
 

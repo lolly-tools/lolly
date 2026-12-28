@@ -219,6 +219,7 @@ window.lifecycle = {
   async mount(values, extra = {}) {
     stageTemplate(values);
     lifecycleOptions = { read: countedRead, shapeText };
+    lifecycleOptions.fitBox = container.closest('.tool-canvas-outer');
     if (extra.interactive) lifecycleOptions.setInput = () => lifecycleEdits++;
     if (extra.frameQuality) lifecycleOptions.frameQuality = extra.frameQuality;
     await mountToolStudio(container, lifecycleOptions);
@@ -642,6 +643,28 @@ describe('3D Studio lifecycle', { skip: studioSkip }, () => {
       await l.end();
       assert.equal(repainted, direct, 'the repaint is the clip frame at 0.2, not a still at the canvas size');
       await saveShot('lifecycle-clip-frame.png', repainted);
+    });
+  });
+
+  it('redraws a fitted preview when the controls collapse without resizing the marker', async () => {
+    await withPage(async (page) => {
+      await page.evaluate(() => {
+        const content = document.getElementById('content')!;
+        const outer = document.createElement('div');
+        outer.className = 'tool-canvas-outer';
+        outer.style.width = '128px';
+        content.before(outer);
+        outer.append(content);
+        content.style.transform = 'scale(0.5)';
+      });
+      assert.equal((await api(page).mount({ source: 'primitive', primitive: 'sphere' })).state, 'ready');
+      const canvas = page.locator('#content canvas').first();
+      assert.equal(await canvas.evaluate(el => (el as HTMLCanvasElement).width), 128);
+      await page.evaluate(() => {
+        document.querySelector<HTMLElement>('.tool-canvas-outer')!.style.width = '256px';
+        document.getElementById('content')!.style.transform = '';
+      });
+      await page.waitForFunction(() => document.querySelector<HTMLCanvasElement>('#content canvas')?.width === 256);
     });
   });
 

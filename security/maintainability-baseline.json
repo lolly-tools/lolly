@@ -119,8 +119,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1999,
-      "largestFunctionLines": 1501,
+      "lines": 1998,
+      "largestFunctionLines": 1489,
       "importFanIn": 1,
       "importFanOut": 86,
       "typeEscapes": 8

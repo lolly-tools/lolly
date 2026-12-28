@@ -9,15 +9,8 @@
  * goes (Andy, 2026-12-23). A phone gives it the width of the screen above the tabs.
  * A sideways swipe follows the finger (welcome-hero.ts).
  *
- * One rhythm: the same padding on every side, the mark, title and close button on one
- * line, then the action rows on one left edge. The action colour glows behind the mark
- * and the brand's second colour pools in the far corner. Every size is a token, so
- * large text scales the card.
- *
- * The mark draws in three strokes and then fills (the timings below add up to
- * 1.2 s), once, when components/welcome-hero.ts marks the band .is-drawing on first
- * sight. Until then the mark waits unseen; .is-settled is the finished mark (a later
- * visit, Reduce motion, or once drawn). Either Reduce motion switch stops the drawing.
+ * The colours sit on a neutral surface. Equal space either side of the title
+ * keeps it centred even with a close button at the end.
  */
 .welcome-hero,
 .welcome-hero-leaving {
@@ -30,85 +23,58 @@
   inline-size: min(27rem, calc(100vw - 2 * var(--sp-7) - var(--safe-left) - var(--safe-right)));
 }
 .welcome-hero-card {
-  /* The rhythm: one padding, one line for the sentence, and the mark sized from them. */
   --wh-pad: var(--sp-7);
-  --wh-line: calc(var(--ui-type-lead) * 1.25);
-  --wh-mark: calc(var(--wh-line) * 1.5);
-  /* The close button's visible disc, and how far it sits inside its touch target. */
-  --wh-disc: var(--ui-size-control);
-  --wh-disc-inset: calc((var(--ui-size-target) - var(--wh-disc)) / 2);
-  /* The two lights: the action colour behind the mark, the brand's second colour opposite. */
-  --wh-key: var(--ui-color-action-primary);
-  --wh-fill: var(--job-candy-b);
-  --wh-key-mix: 34%;
-  --wh-fill-mix: 30%;
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: var(--wh-mark) minmax(0, 1fr) auto;
+  grid-template-columns: var(--ui-size-target) minmax(0, 1fr) var(--ui-size-target);
   grid-template-areas:
-    "mark  title close"
+    ".     title close"
     "act   act   act"
     "quiet quiet quiet";
   align-items: center;
-  column-gap: var(--sp-5);
-  padding: var(--wh-pad);
+  column-gap: var(--sp-2);
+  padding: var(--sp-4) var(--wh-pad);
   border-radius: calc(var(--radius-lg) * 1.5);
   color: var(--ui-color-text-default);
   font-family: var(--ui-type-ui-family);
-  background:
-    radial-gradient(26rem 18rem at calc(var(--wh-pad) + var(--wh-mark) / 2) calc(var(--wh-pad) + var(--wh-mark) / 2), color-mix(in oklab, var(--wh-key) var(--wh-key-mix), transparent), transparent 70%),
-    radial-gradient(40rem 16rem at 100% 130%, color-mix(in oklab, var(--wh-fill) var(--wh-fill-mix), transparent), transparent 70%),
-    var(--ui-color-surface-raised);
-  box-shadow:
-    var(--bevel),
-    var(--ui-edge-faint),
-    var(--ui-elevation-panel),
-    0 36px 80px -32px color-mix(in oklab, var(--wh-key) 60%, transparent);
+  background: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-edge-faint), var(--ui-elevation-panel);
   touch-action: pan-y;
 }
-[data-theme="light"] .welcome-hero-card {
-  /* On a light surface a dark action colour reads as a stain, not a glow: the light
-     there is the brand's pale second colour, with a breath of the action colour opposite. */
-  --wh-key: var(--job-candy-b);
-  --wh-fill: var(--ui-color-action-primary);
-  --wh-key-mix: 90%;
-  --wh-fill-mix: 10%;
-}
 /* A workspace's words: a title, an optional line and a link, stacked. */
+.org-welcome-card .welcome-hero-title { text-align: start; }
 .org-welcome-card .welcome-hero-card { grid-template: "title close" auto / minmax(0, 1fr) auto; row-gap: var(--sp-4); }
 .org-welcome-card :is(.welcome-hero-sub, .welcome-hero-actions) { grid-column: 1 / -1; margin: 0; }
 html[data-ui-depth="flat"] .welcome-hero-card {
-  background: var(--ui-color-surface-raised);
   box-shadow: var(--edge);
 }
 
-.welcome-hero-mark {
-  grid-area: mark;
-  inline-size: var(--wh-mark);
-  block-size: var(--wh-mark);
-  overflow: visible;
-}
 .welcome-hero-title {
   grid-area: title;
+  text-align: center;
   margin: 0;
   font: 600 var(--ui-type-lead) / 1.25 var(--ui-type-ui-family);
   letter-spacing: var(--ui-type-tracking-tight);
   text-wrap: balance;
 }
 
-/* The action row: the button, then the two other ways in, on the button label's baseline. */
-.welcome-hero-act {
-  grid-area: act;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--sp-4) var(--sp-8);
-  margin-block-start: var(--sp-6);
+.welcome-hero-act,
+.welcome-hero-row {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  min-inline-size: 0;
 }
+.welcome-hero-act { grid-area: act; margin-block-start: var(--sp-3); }
+.welcome-hero-row,
+.welcome-hero-go { inline-size: 100%; }
 .welcome-hero-go {
-  padding-block: 0;
+  box-shadow: none;
+  min-block-size: var(--ui-size-target);
+  white-space: normal;
+  padding-block: var(--sp-3);
   padding-inline: var(--sp-8);
   border-radius: var(--radius-pill);
   font-size: var(--fs-lg);
@@ -119,17 +85,30 @@ html[data-ui-depth="flat"] .welcome-hero-card {
    letters about 1px high. Trimmed to cap height and baseline, the pill centres the
    letters themselves (Andy, 2026-11-14). Browsers without text-box keep the old box. */
 .welcome-hero-go > .btn-label { text-box: trim-both cap alphabetic; }
-/* The blank install's button carries a second, smaller line under its label. */
-/* The colour row on a blank install. The swatches are the card's one saturated
-   thing, so they carry the emphasis a filled button would: no dark pill here.
-   Each swatch is a target-sized button drawing a smaller disc, so the discs
-   sit close while a finger still has room. */
-.welcome-hero-act--well { flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
-/* Lolly Demo: Edit this design and the quiet links share the row under the colours. */
-.welcome-hero-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-8); }
-.welcome-hero-well { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-6); }
-.welcome-hero-swatches { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-inline-start: calc(var(--wh-swatch-inset) * -1); }
-.welcome-hero-well { --wh-swatch-size: calc(28px * var(--a11y-fs)); --wh-swatch-inset: calc((var(--ui-size-target) - var(--wh-swatch-size)) / 2); }
+/* Keep each target finger-sized. On a narrow split pane, group the colours
+   into two balanced rows instead of leaving the palette button alone. */
+.welcome-hero-well {
+  --wh-swatch-size: calc(26px * var(--a11y-fs));
+  inline-size: 100%;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-5);
+}
+.welcome-hero-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  justify-items: center;
+  flex: 1;
+  max-inline-size: calc(7 * var(--ui-size-target));
+}
+@container (width < 264px) {
+  .welcome-hero-swatches { grid-template-columns: repeat(3, 1fr); }
+}
+@container (width < 372px) {
+  .welcome-hero-well .welcome-specimen { display: none; }
+}
 
 /* Live mini poster specimen mirroring brand-starter beside the colour swatches. */
 .welcome-specimen {
@@ -228,7 +207,7 @@ html[data-ui-depth="flat"] .welcome-hero-card {
   block-size: var(--wh-swatch-size);
   border-radius: var(--radius-pill);
   background: var(--wh-swatch, var(--ui-color-surface-raised));
-  box-shadow: var(--bevel), var(--ui-elevation-control);
+  box-shadow: var(--ui-edge-faint);
   transition: scale var(--dur-1) ease, box-shadow var(--dur-1) ease;
 }
 .welcome-hero-swatch > svg { grid-area: 1 / 1; position: relative; }
@@ -245,34 +224,27 @@ html[data-ui-depth="flat"] .welcome-hero-card {
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--sp-4);
-  font-size: var(--fs-lg);
+  justify-content: center;
+  align-items: center;
+  gap: 0 var(--sp-8);
+  font-size: var(--fs-md);
   line-height: 1.25;
 }
-.welcome-hero-dot { color: var(--ui-color-text-muted); }
-/* The house text link (base.css), on a button: the action colour, a hairline
-   underline clear of descenders that goes full strength on hover. The block padding
-   gives a finger more to land on without moving the baseline. */
 .welcome-hero-link {
-  padding: var(--sp-3) 0;
+  padding: var(--sp-4) 0;
   border: 0;
   background: none;
-  color: var(--ui-color-text-accent);
+  color: var(--ui-color-text-muted);
   font: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration: none;
   text-underline-offset: .22em;
-  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
-  transition: text-decoration-color var(--dur-1);
   cursor: pointer;
 }
-.welcome-hero-link--quiet { color: var(--ui-color-text-muted); }
-.welcome-hero-link:hover { text-decoration-color: currentColor; }
+.welcome-hero-link:is(:hover, :focus-visible) {
+  color: var(--ui-color-text-default);
+  text-decoration: underline;
+}
 
-/* The quiet line: the privacy promise, set apart from the actions. It flows as one
-   run of text, link included, so a narrow card balances its two lines rather than
-   leaving the link alone on the second. */
 .welcome-hero-quiet {
   grid-area: quiet;
   margin: var(--sp-7) 0 0;
@@ -309,8 +281,6 @@ html[data-ui-depth="flat"] .welcome-hero-card {
   place-items: center;
   inline-size: var(--ui-size-target);
   block-size: var(--ui-size-target);
-  margin-block: calc(var(--wh-disc-inset) * -1);
-  margin-inline-end: calc(var(--wh-disc-inset) * -1);
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
@@ -321,9 +291,9 @@ html[data-ui-depth="flat"] .welcome-hero-card {
 .welcome-hero-close::before {
   content: "";
   position: absolute;
-  inset: var(--wh-disc-inset);
+  inset: var(--sp-3);
   border-radius: inherit;
-  background: color-mix(in oklab, var(--ui-color-text-default) 9%, transparent);
+  background: transparent;
   transition: background-color var(--dur-1) var(--ease-out), scale var(--dur-1) var(--ease-out);
 }
 .welcome-hero-close:hover::before { background: color-mix(in oklab, var(--ui-color-text-default) 16%, transparent); scale: 1.06; }
@@ -338,37 +308,7 @@ html[data-ui-depth="flat"] .welcome-hero-card {
 .welcome-hero-leaving { pointer-events: none; }
 .welcome-hero-leaving > .welcome-hero-card:not(.is-flung) { animation: wh-fade var(--dur-2) var(--ease-out) both; }
 
-/* The mark, finished: the candy filled with the brand's action colour, the swirl
-   over it in the colour that reads on that fill, the stick in ink. */
-.welcome-hero-mark * { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.welcome-hero-mark .whm-candy { fill: var(--ui-color-action-primary); stroke: var(--ui-color-action-primary); }
-.welcome-hero-mark .whm-swirl { stroke: var(--ui-color-action-on-primary); stroke-width: 5; }
-.welcome-hero-mark .whm-stick { stroke: var(--ui-color-text-default); stroke-width: 6; }
-
-/* Waiting to be seen: the mark is drawn from nothing, so nothing shows before. */
-.welcome-hero:not(.is-settled):not(.is-drawing) .welcome-hero-mark { opacity: 0; }
-
-@keyframes whm-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes whm-fill { from { fill-opacity: 0; } to { fill-opacity: 1; } }
-@keyframes whm-ink { from { stroke: var(--ui-color-text-default); } to { stroke: var(--ui-color-action-on-primary); } }
-
-/* The drawing: the swirl from its centre out, the candy's edge closing round it, then
-   the fill and the stick together. The words are there from the first paint. */
-.welcome-hero.is-drawing .whm-swirl {
-  animation: whm-draw calc(var(--dur-3) * 2.5) var(--ease-out) both, whm-ink var(--dur-3) var(--ease-out) calc(var(--dur-3) * 3) both;
-}
-.welcome-hero.is-drawing .whm-candy {
-  animation: whm-draw calc(var(--dur-3) * 2) var(--ease-out) var(--dur-3) both, whm-fill var(--dur-3) var(--ease-out) calc(var(--dur-3) * 3) both;
-}
-.welcome-hero.is-drawing .whm-stick {
-  animation: whm-draw var(--dur-3) var(--ease-out) calc(var(--dur-3) * 3) both;
-}
-/* Reduce motion, by either switch: the finished mark, nothing moving. (The greeting
-   does not start a drawing then either; these hold if a switch changes mid-way.) */
 @media (prefers-reduced-motion: reduce) {
-  .welcome-hero.is-drawing .whm-swirl,
-  .welcome-hero.is-drawing .whm-candy,
-  .welcome-hero.is-drawing .whm-stick { animation: none; }
   .welcome-hero-card.is-settling,
   .welcome-hero-link,
   .welcome-hero-swatch::before,
@@ -376,9 +316,6 @@ html[data-ui-depth="flat"] .welcome-hero-card {
   .welcome-specimen,
   .welcome-specimen-canvas { transition: none; }
 }
-html[data-a11y-motion="reduce"] .welcome-hero.is-drawing .whm-swirl,
-html[data-a11y-motion="reduce"] .welcome-hero.is-drawing .whm-candy,
-html[data-a11y-motion="reduce"] .welcome-hero.is-drawing .whm-stick { animation: none; }
 html[data-a11y-motion="reduce"] .welcome-hero-card.is-settling,
 html[data-a11y-motion="reduce"] .welcome-hero-link,
 html[data-a11y-motion="reduce"] .welcome-hero-swatch::before,
