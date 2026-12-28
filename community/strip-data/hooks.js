@@ -1805,6 +1805,9 @@ function shouldDropElement(name) {
   return DROP_EL_NAME.has(name.toLowerCase()) || DROP_EL_PREFIX.has(prefixOf(name));
 }
 
+// `href` under any namespace prefix: an editor may bind xlink to a name of its own.
+function isHref(name) { return /(?:^|:)href$/i.test(name); }
+
 function shouldDropAttr(name) {
   if (name === 'xml:space') return false;           // rendering-relevant - keep
   if (DROP_EL_PREFIX.has(prefixOf(name))) return true; // inkscape:*, sodipodi:*, i:*, x:*
@@ -1981,7 +1984,7 @@ function clean(toks) {
           if (tk.t === 'open') { dropName = tk.name; dropDepth = 1; }
           break;
         }
-        const attrs = tk.attrs.map(a => (a.name === 'href' || a.name === 'xlink:href') && a.value
+        const attrs = tk.attrs.map(a => isHref(a.name) && a.value
           ? { ...a, value: cleanEmbeddedRaster(a.value, embeddedBudget) } : a);
         const embeddedChanged = attrs.some((a, i) => a.value !== tk.attrs[i].value);
         const hasDroppable = tk.attrs.some(a => shouldDropAttr(a.name));
@@ -2040,12 +2043,12 @@ function analyzeSvg(toks) {
         if (a.name === 'sodipodi:docname' && a.value) docName = a.value;
         if (a.name === 'xmlns:sketch' && !editor) editor = 'Sketch';
         if (a.name === 'xmlns:figma' && !editor) editor = 'Figma';
-        if ((a.name === 'href' || a.name === 'xlink:href') && a.value && /^data:image\//i.test(a.value)) {
+        if (isHref(a.name) && a.value && /^data:image\//i.test(a.value)) {
           embeddedImgs++;
           const comma = a.value.indexOf(',');
           if (comma > -1) embeddedBytes += Math.floor((a.value.length - comma - 1) * 0.75);
         }
-        if ((a.name === 'href' || a.name === 'xlink:href') && a.value) {
+        if (isHref(a.name) && a.value) {
           const image = embeddedRaster(a.value, embeddedBudget);
           if (image) for (const finding of analyzeRaster(image.bytes).findings) findings.push({
             ...finding, label: `Embedded ${finding.label}`, detail: `${image.format.toUpperCase()} image: ${finding.detail}`,
@@ -2167,7 +2170,7 @@ function residualMetadata(bytes, kind) {
       if (tk.t === 'open' || tk.t === 'self') {
         if (shouldDropElement(tk.name)) return `an editor-private <${tk.name}> element`;
         for (const a of tk.attrs) if (shouldDropAttr(a.name)) return `an editor-private ${a.name} attribute`;
-        for (const a of tk.attrs) if ((a.name === 'href' || a.name === 'xlink:href') && a.value) {
+        for (const a of tk.attrs) if (isHref(a.name) && a.value) {
           const image = embeddedRaster(a.value, embeddedBudget);
           if (image) { const residual = residualMetadata(image.bytes, image.format === 'png' ? 'PNG' : 'JPEG'); if (residual) return `embedded ${residual}`; }
         }

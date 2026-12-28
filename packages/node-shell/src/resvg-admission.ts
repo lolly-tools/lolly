@@ -26,6 +26,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { browserFreeStatus, readBrowserFreeRecord, toolSourceDigest } from './browser-free-record.ts';
 import { toolFile } from './content-roots.ts';
+import { SVG_HREF } from './svg-href.ts';
 
 export type ResvgRefusalCode =
   | 'unmeasured' | 'paged' | 'draft-mark' | 'canvas-pixels' | 'fallback-faces' | 'layout' | 'css-variable' | 'css-animation' | 'live-text' | 'html'
@@ -397,8 +398,6 @@ export function placeSvg(svg: string, width: number, height: number, placement: 
 
 // ─── the SVG itself ──────────────────────────────────────────────────────────
 
-const HREF = /(\s(?:xlink:)?href\s*=\s*)("([^"]*)"|'([^']*)')/gi;
-
 function base64(bytes: Uint8Array): string {
   return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
 }
@@ -598,7 +597,7 @@ export async function admitForResvg(svg: string, width: number, height: number, 
 
   // Pictures first: vector pictures are rewritten in place, raster pictures checked.
   const jobs: Promise<void>[] = [];
-  const out = svg.replace(HREF, (whole, lead: string, _q: string, dq: string | undefined, sq: string | undefined) => {
+  const out = svg.replace(SVG_HREF, (whole, lead: string, _q: string, dq: string | undefined, sq: string | undefined) => {
     const href = (dq ?? sq ?? '').trim();
     if (!href || href.startsWith('#')) return whole;
     if (!/^data:/i.test(href)) { add({ code: 'picture-outside', reason: 'a picture that points outside the SVG, which this route does not fetch' }); return whole; }
@@ -736,7 +735,7 @@ async function treeRefusals(svg: string): Promise<ResvgRefusal[]> {
     const mode = /mix-blend-mode:\s*([\w-]+)/.exec(attrs)?.[1];
     if (mode && mode !== 'normal' && filtered) blend = true;
     if (name === 'image') {
-      const href = /\s(?:xlink:)?href="([^"]*)"/.exec(attrs)?.[1]?.replace(/\s+/g, '') ?? '';
+      const href = /\s(?:[^\s:=<>"'/]+:)?href="([^"]*)"/.exec(attrs)?.[1]?.replace(/\s+/g, '') ?? '';
       const data = /^data:(image\/(?:png|jpeg|jpg|gif));base64,(.*)$/i.exec(href);
       if (data) {
         const size = imageDimensions(new Uint8Array(Buffer.from(data[2]!, 'base64')), data[1]!.toLowerCase());

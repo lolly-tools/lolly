@@ -75,12 +75,12 @@ const BADGE = fixture('my-name-badge');
 const swap = (files: FileArg[], path: string, edit: (text: string) => string): FileArg[] =>
   files.map(file => (file.path === path ? { path, text: edit(file.text!) } : file));
 
-test('the three tools are advertised, and only the packager is not read-only', async () => {
+test('the three tools are advertised, and only the starter files are read-only', async () => {
   const listed = (await dispatch({ jsonrpc: '2.0', id: nextId++, method: 'tools/list' })) as JsonRpcResponse;
   const tools = (listed.result as { tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> }).tools;
   const hint = (name: string) => tools.find(t => t.name === name)?.annotations?.readOnlyHint;
   assert.equal(hint('lolly_scaffold_tool'), true);
-  assert.equal(hint('lolly_check_tool'), true);
+  assert.equal(hint('lolly_check_tool'), false, 'the check runs the hooks it is given');
   assert.equal(hint('lolly_make_tool'), false);
 });
 

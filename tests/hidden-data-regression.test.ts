@@ -61,6 +61,19 @@ test('SVG linked PNG and percent-encoded JPEG are cleaned inside artwork by both
   assert.deepEqual(new Uint8Array(Buffer.from(images[1]![2]!, 'base64')), stripMetadata(jpeg, 'jpeg'));
 });
 
+test('a picture named through any xlink prefix is found and cleaned by both paths', async () => {
+  const dirty = addChunk('tEXt', encoder.encode('Author\0Private client'));
+  for (const prefix of ['xlink:', 'a:', 'é:', '']) {
+    const declared = prefix ? ` xmlns:${prefix.slice(0, -1)}="http://www.w3.org/1999/xlink"` : '';
+    const source = encoder.encode(`<svg xmlns="http://www.w3.org/2000/svg"${declared}><image ${prefix}href="data:image/png;base64,${Buffer.from(dirty).toString('base64')}"/></svg>`);
+    assert.match(hasResidualMetadata(source, 'svg') ?? '', /tEXt/, prefix);
+    const clean = stripMetadata(source, 'svg');
+    assert.equal(hasResidualMetadata(clean, 'svg'), null, prefix);
+    assert.ok(new TextDecoder().decode(clean).includes(`${prefix}href="data:image/png;base64,${Buffer.from(png).toString('base64')}"`), prefix);
+    assert.deepEqual((await utility.exportFile(context(source, 'prefixed.svg'))).bytes, clean, prefix);
+  }
+});
+
 test('invalid embedded image and aggregate image budget fail without a clean download', async () => {
   for (const text of ['<svg><image href="data:image/png;base64,AA=="/></svg>', '<svg>' + ('<image href="data:image/png;base64,' + Buffer.from(png).toString('base64') + '"/>').repeat(129) + '</svg>']) {
     const source = encoder.encode(text);

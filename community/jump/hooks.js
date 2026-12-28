@@ -150,12 +150,15 @@ function _scheme(ink, paper, accent) {
   };
 }
 
-// A typed address is often bare ("suse.com"): give it a scheme so the anchor
-// works, but leave anything that already has one (https, mailto, tel) alone.
+// A typed address is often bare ("suse.com" or "localhost:8080"): give it a scheme so
+// the anchor works. A page can arrive in a share link somebody else made, so only an
+// address that opens a page, a message or a call becomes a link.
+var SAFE_SCHEME = /^(https?|mailto|tel|sms):/i;
 function _href(raw) {
   var s = _str(raw);
   if (!s) return '';
-  if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return s;
+  if (SAFE_SCHEME.test(s)) return s;
+  if (/^[a-z][a-z0-9+.-]*:(?!\d+(?:[/?#]|$))/i.test(s)) return '';
   return 'https://' + s;
 }
 

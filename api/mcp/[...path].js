@@ -43553,16 +43553,17 @@ var init_template = __esm({
     Handlebars.registerHelper("markdown", (text15) => {
       if (text15 == null || text15 === "") return new Handlebars.SafeString("");
       const inline = (raw) => {
-        const urls = [];
-        const park = (u) => `\0${urls.push(u) - 1}\0`;
+        const tags3 = [];
+        const park = (tag3) => `\0${tags3.push(tag3) - 1}\0`;
         return raw.replace(/\u0000/g, "").replace(/[&<>]/g, (c) => MD_ESCAPE[c] ?? c).replace(MD_IMAGE, (whole, alt, url) => {
           const safe = mdUrl(url, MD_IMAGE_SCHEMES);
           if (!safe) return alt || whole;
-          return `<img class="md-image" src="${park(safe)}" alt="${alt.replace(/"/g, "&quot;")}">`;
-        }).replace(MD_LINK, (_, label6, url) => {
+          return park(`<img class="md-image" src="${safe}" alt="${alt.replace(/"/g, "&quot;")}">`);
+        }).replace(MD_LINK, (whole, label6, url) => {
+          if (url.includes("\0")) return whole;
           const safe = mdUrl(url, MD_LINK_SCHEMES);
-          return safe ? `<a href="${park(safe)}">${label6}</a>` : label6;
-        }).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/~~(.+?)~~/g, "<del>$1</del>").replace(/\*([^*\n]+?)\*/g, "<em>$1</em>").replace(/\u0000(\d+)\u0000/g, (_, i) => urls[Number(i)] ?? "");
+          return safe ? `${park(`<a href="${safe}">`)}${label6}${park("</a>")}` : label6;
+        }).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/~~(.+?)~~/g, "<del>$1</del>").replace(/\*([^*\n]+?)\*/g, "<em>$1</em>").replace(/\u0000(\d+)\u0000/g, (_, i) => tags3[Number(i)] ?? "");
       };
       const renderTable = (rows3) => {
         const head2 = mdCells(rows3[0]);
@@ -68078,7 +68079,7 @@ function cleanSvgTokens(toks) {
           }
           break;
         }
-        const attrs = tk.attrs.map((a) => (a.name === "href" || a.name === "xlink:href") && a.value ? { ...a, value: cleanEmbeddedRaster(a.value, embeddedBudget) } : a);
+        const attrs = tk.attrs.map((a) => isHref(a.name) && a.value ? { ...a, value: cleanEmbeddedRaster(a.value, embeddedBudget) } : a);
         const embeddedChanged = attrs.some((a, i) => a.value !== tk.attrs[i].value);
         const hasDroppable = tk.attrs.some((a) => shouldDropAttr(a.name));
         out.push(hasDroppable || embeddedChanged ? rebuildTag({ ...tk, attrs }) : tk.raw);
@@ -68135,7 +68136,7 @@ function hasResidualMetadata(bytes2, format) {
     if (tk.t === "open" || tk.t === "self") {
       if (shouldDropElement(tk.name)) return `an editor-private <${tk.name}> element`;
       for (const a of tk.attrs) if (shouldDropAttr(a.name)) return `an editor-private ${a.name} attribute`;
-      for (const a of tk.attrs) if ((a.name === "href" || a.name === "xlink:href") && a.value) {
+      for (const a of tk.attrs) if (isHref(a.name) && a.value) {
         const image = embeddedRaster(a.value, embeddedBudget);
         if (image) {
           const residual = hasResidualMetadata(image.bytes, image.format);
@@ -68157,7 +68158,7 @@ function stripMetadata(bytes2, format) {
   if (residual) throw new Error(`stripMetadata(${format}): clean copy still contains ${residual}`);
   return out;
 }
-var STRIPPABLE, isAudio, PNG_STRIP, DROP_EL_PREFIX, DROP_EL_NAME, SPACE_SENSITIVE, DROP_XMLNS;
+var STRIPPABLE, isAudio, PNG_STRIP, DROP_EL_PREFIX, DROP_EL_NAME, SPACE_SENSITIVE, DROP_XMLNS, isHref;
 var init_strip_metadata = __esm({
   "engine/src/strip-metadata.ts"() {
     "use strict";
@@ -68179,6 +68180,7 @@ var init_strip_metadata = __esm({
       "xmlns:cc",
       "xmlns:rdf"
     ]);
+    isHref = (name) => /(?:^|:)href$/i.test(name);
   }
 });
 
@@ -171396,8 +171398,8 @@ var init_timeline_fcpxml = __esm({
 // engine/src/timeline-import.ts
 function detectTimelineFormat(text15) {
   const head2 = text15.replace(/^\uFEFF/, "").slice(0, 4096);
-  if (/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE\s+xmeml\s*>\s*)?<xmeml[\s>]/i.test(head2)) return "xmeml";
-  if (/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE\s+fcpxml\s*>\s*)?<fcpxml[\s>]/i.test(head2)) return "fcpxml";
+  if (/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*(?:<!DOCTYPE\s+xmeml\s*>\s*)?<xmeml[\s>]/i.test(head2)) return "xmeml";
+  if (/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*(?:<!DOCTYPE\s+fcpxml\s*>\s*)?<fcpxml[\s>]/i.test(head2)) return "fcpxml";
   if (/^\s*\{/.test(head2) && /"OTIO_SCHEMA"\s*:\s*"(?:Timeline|Stack)\.\d+"/.test(text15.slice(0, 65536))) return "otio";
   if (/^\s*(?:TITLE:|FCM:|\d{1,6}\s+\S+\s+\S+\s+\S+\s)/m.test(head2) && /^\s*\d{1,6}\s+\S+\s+\S+\s+\S+.*\d:\d\d:\d\d[:;.,]\d\d/m.test(text15.slice(0, 65536))) return "edl";
   return null;
@@ -173314,7 +173316,7 @@ function pictureMime(bytes2) {
   if (b[0] === 71 && b[1] === 73 && b[2] === 70 && b[3] === 56) return "image/gif";
   if (b.length > 12 && b[0] === 82 && b[1] === 73 && b[2] === 70 && b[3] === 70 && b[8] === 87 && b[9] === 69 && b[10] === 66 && b[11] === 80) return "image/webp";
   const head2 = new TextDecoder().decode(b.subarray(0, 512)).replace(/^\uFEFF/, "").trimStart();
-  if (/^(<\?xml[\s\S]*?\?>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE[^>]*>\s*)?<svg[\s>]/i.test(head2)) return "image/svg+xml";
+  if (/^(<\?xml[\s\S]*?\?>\s*)?(<!--(?:(?!-->)[\s\S])*-->\s*)*(<!DOCTYPE[^>]*>\s*)?<svg[\s>]/i.test(head2)) return "image/svg+xml";
   return null;
 }
 function dataUrl(bytes2, mime2) {
@@ -196660,6 +196662,15 @@ var init_browser_free_record = __esm({
   }
 });
 
+// packages/node-shell/src/svg-href.ts
+var SVG_HREF;
+var init_svg_href = __esm({
+  "packages/node-shell/src/svg-href.ts"() {
+    "use strict";
+    SVG_HREF = /(\s(?:[^\s:=<>"'/]+:)?href\s*=\s*)("([^"]*)"|'([^']*)')/gi;
+  }
+});
+
 // packages/node-shell/src/resvg-admission.ts
 import { readFileSync as readFileSync7 } from "node:fs";
 import { createRequire as createRequire3 } from "node:module";
@@ -196969,7 +196980,7 @@ async function admitForResvg(svg, width, height, facts2 = {}, placement2 = { kin
     if (r5 && !refusals.some((x) => x.code === r5.code && x.reason === r5.reason)) refusals.push(r5);
   };
   const jobs = [];
-  const out = svg.replace(HREF, (whole, lead, _q, dq, sq) => {
+  const out = svg.replace(SVG_HREF, (whole, lead, _q, dq, sq) => {
     const href = (dq ?? sq ?? "").trim();
     if (!href || href.startsWith("#")) return whole;
     if (!/^data:/i.test(href)) {
@@ -197098,7 +197109,7 @@ async function treeRefusals(svg) {
     const mode3 = /mix-blend-mode:\s*([\w-]+)/.exec(attrs)?.[1];
     if (mode3 && mode3 !== "normal" && filtered) blend2 = true;
     if (name === "image") {
-      const href = /\s(?:xlink:)?href="([^"]*)"/.exec(attrs)?.[1]?.replace(/\s+/g, "") ?? "";
+      const href = /\s(?:[^\s:=<>"'/]+:)?href="([^"]*)"/.exec(attrs)?.[1]?.replace(/\s+/g, "") ?? "";
       const data = /^data:(image\/(?:png|jpeg|jpg|gif));base64,(.*)$/i.exec(href);
       if (data) {
         const size = imageDimensions(new Uint8Array(Buffer.from(data[2], "base64")), data[1].toLowerCase());
@@ -197136,7 +197147,7 @@ function readLayout(root3, svg, width, height, styles, renderSize) {
   const styleOf = win?.getComputedStyle ? (el) => win.getComputedStyle(el) : void 0;
   return withStyleSheet(doc, styles, () => layoutAdmission(root3, svg, width, height, styleOf, renderSize));
 }
-var MAX_PICTURE_SHRINK, REFUSAL_EFFECT, resvgVersionCache, BROWSER_FREE_FLAG, ResvgRefusedError, near, HREF, ANIMATED_PICTURE, hasLiveText, hasAnimation, IDENTITY7, multiply, attrOf3;
+var MAX_PICTURE_SHRINK, REFUSAL_EFFECT, resvgVersionCache, BROWSER_FREE_FLAG, ResvgRefusedError, near, ANIMATED_PICTURE, hasLiveText, hasAnimation, IDENTITY7, multiply, attrOf3;
 var init_resvg_admission = __esm({
   "packages/node-shell/src/resvg-admission.ts"() {
     "use strict";
@@ -197144,6 +197155,7 @@ var init_resvg_admission = __esm({
     init_pdf_images();
     init_browser_free_record();
     init_content_roots();
+    init_svg_href();
     MAX_PICTURE_SHRINK = 2;
     REFUSAL_EFFECT = Object.freeze({
       // May differ: measured outside the bands, or not measured at all.
@@ -197194,7 +197206,6 @@ var init_resvg_admission = __esm({
       }
     };
     near = (a, b) => Math.abs(a - b) <= 0.5;
-    HREF = /(\s(?:xlink:)?href\s*=\s*)("([^"]*)"|'([^']*)')/gi;
     ANIMATED_PICTURE = { code: "css-animation", reason: "an animated picture (APNG or GIF), which the browser draws at a moment of its animation and resvg draws at its first frame" };
     hasLiveText = (markup) => {
       for (const m2 of markup.matchAll(/<(?:[\w-]+:)?text\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?text>/gi)) {
@@ -225665,6 +225676,7 @@ var resultCardResource = {
 // packages/node-shell/src/look.ts
 init_src2();
 init_raster_child();
+init_svg_href();
 import { readFile as readFile30 } from "node:fs/promises";
 import { extname as extname2, resolve as resolve6, sep as sep2 } from "node:path";
 import { fileURLToPath as fileURLToPath14 } from "node:url";
@@ -225683,10 +225695,9 @@ function localPath(href) {
   return null;
 }
 async function cleanImageRefs(svg, roots2, depth = 0) {
-  const re = /(\s(?:xlink:)?href\s*=\s*)("([^"]*)"|'([^']*)')/gi;
   const parts = [];
   let last = 0;
-  for (const m2 of svg.matchAll(re)) {
+  for (const m2 of svg.matchAll(SVG_HREF)) {
     parts.push(svg.slice(last, m2.index));
     last = m2.index + m2[0].length;
     const prefix = m2[1], value2 = (m2[3] ?? m2[4] ?? "").trim();
@@ -232317,7 +232328,8 @@ var SCAFFOLD_TOOL_DEF = {
 var CHECK_TOOL_DEF = {
   name: "lolly_check_tool",
   title: "Check a Lolly tool",
-  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  // Outside a hosted server this runs the supplied hooks.js, so a client should ask first.
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description: "Validate a custom Lolly tool file bundle and render default/example SVG previews when error-free. Returns stable finding codes with file/line/fix guidance; hosted servers skip hooks.js (report render.skipped and hooks: not-run), and a passing check does not assess visual quality. Do not use to bundle the final .lolly package (use lolly_make_tool instead) or to check a Design document/export (use lolly_check).",
   inputSchema: {
     type: "object",
@@ -232396,7 +232408,7 @@ function readToolFiles(value2, limits) {
 }
 var LIVE_CAPTURE_CAPS = ["capture", "camera", "microphone", "screen"];
 var REMOTE_VALUE = /^\s*(?:https?:)?\/\//i;
-var LOADING_ATTR = /<(?:img|image|use|feimage|link|script|iframe|object|embed|video|audio|source|track)\b[^>]*?\b(?:src|href|xlink:href|data|poster)\s*=\s*["']?\s*((?:https?:)?\/\/|\{\{)/gi;
+var LOADING_ATTR = /<(?:img|image|use|feimage|link|script|iframe|object|embed|video|audio|source|track)\b[^>]*?\b(?:src|(?:[^\s:=<>"'/]+:)?href|data|poster)\s*=\s*["']?\s*((?:https?:)?\/\/|\{\{)/gi;
 var CSS_REMOTE = /url\(\s*["']?\s*(?:https?:)?\/\/|@import\b/i;
 function strings4(value2, out = []) {
   if (typeof value2 === "string") out.push(value2);

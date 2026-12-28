@@ -136,11 +136,12 @@ Handlebars.registerHelper('markdown', (text: unknown) => {
   // identical to the sequential replaces (the engine doesn't re-scan replacements).
   // Escape FIRST, then introduce the fixed tag set by operating on already-escaped
   // text: no piece of author text (cell, link label, alt) can ever emit a live tag.
-  // URLs are parked in placeholders across the emphasis pass so an asterisk or a
-  // "~~" inside a query string can't be rewritten into a tag mid-attribute.
+  // Each finished tag is parked in a placeholder until every pass has run, so no later
+  // pass can match text inside an attribute. A link inside a picture's alt text, or an
+  // asterisk in a query string, would otherwise close the quote it is written in.
   const inline = (raw: string): string => {
-    const urls: string[] = [];
-    const park = (u: string): string => `\u0000${urls.push(u) - 1}\u0000`;
+    const tags: string[] = [];
+    const park = (tag: string): string => `\u0000${tags.push(tag) - 1}\u0000`;
     return raw
       .replace(/\u0000/g, '')
       .replace(/[&<>]/g, (c) => MD_ESCAPE[c] ?? c)
@@ -149,16 +150,18 @@ Handlebars.registerHelper('markdown', (text: unknown) => {
         // No usable URL → keep the alt text (an empty alt leaves the markup literal,
         // which is the only honest thing to show when there's nothing to render).
         if (!safe) return alt || whole;
-        return `<img class="md-image" src="${park(safe)}" alt="${alt.replace(/"/g, '&quot;')}">`;
+        return park(`<img class="md-image" src="${safe}" alt="${alt.replace(/"/g, '&quot;')}">`);
       })
-      .replace(MD_LINK, (_, label: string, url: string) => {
+      .replace(MD_LINK, (whole, label: string, url: string) => {
+        // An address that holds a parked tag is a picture written where a URL belongs.
+        if (url.includes('\u0000')) return whole;
         const safe = mdUrl(url, MD_LINK_SCHEMES);
-        return safe ? `<a href="${park(safe)}">${label}</a>` : label;
+        return safe ? `${park(`<a href="${safe}">`)}${label}${park('</a>')}` : label;
       })
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/~~(.+?)~~/g, '<del>$1</del>')
       .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>')
-      .replace(/\u0000(\d+)\u0000/g, (_, i: string) => urls[Number(i)] ?? '');
+      .replace(/\u0000(\d+)\u0000/g, (_, i: string) => tags[Number(i)] ?? '');
   };
   // Render a run of consecutive non-heading lines: an unordered list (every line a
   // bullet / direction marker), an ordered list (every line "N."/"N)"), or a

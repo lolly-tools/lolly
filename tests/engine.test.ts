@@ -1114,6 +1114,28 @@ test('template: markdown drops unsafe link/image URLs and can never emit a live 
     '<p><a href="/x&quot;onmouseover=&quot;y">a</a></p>');
 });
 
+test('template: a link inside a picture\'s alt text never opens the attribute it is written in', () => {
+  const html = (t: string) => hydrate('{{{markdown t}}}', { t });
+  assert.equal(html('![ [x](data:,) y](onerror=a//)'),
+    '<p><img class="md-image" src="data:," alt=" [x"> y](onerror=a//)</p>');
+  assert.equal(html('[![alt](/i.png)](/go)'), '<p><a href="/go"><img class="md-image" src="/i.png" alt="alt"></a></p>');
+  const parts = ['[x](/a)', '![p](/b.png)', '[x](data:,)', '**b**', '~~d~~', '*i*', '"', "'", '`', '=', ' ', '(', ')', '[', ']', '!', 'onerror=a', 'onload=a//', 'data:,', '/c', '|', '\u0000', '0'];
+  // A fixed sequence, so every machine tries the same texts.
+  let seed = 7;
+  const next = (n: number) => {
+    seed = (seed * 48271) % 2147483647;
+    return seed % n;
+  };
+  for (let i = 0; i < 20_000; i++) {
+    const text = Array.from({ length: 2 + next(9) }, () => parts[next(parts.length)]).join('');
+    const out = html(text);
+    assert.ok(!out.includes('\u0000'), JSON.stringify(text));
+    // Every tag is one of the fixed shapes, and what is left holds no angle bracket.
+    const rest = out.replace(/<img class="md-image" src="[^"<>]*" alt="[^"<>]*">|<a href="[^"<>]*">|<\/a>|<ol style="list-style:none">|<\/?(?:p|strong|del|em|ul|ol|li|span|br|h[1-6]|table|thead|tbody|tr|th|td)(?: class="[a-z -]+")?>/g, '');
+    assert.doesNotMatch(rest, /[<>]/, `${JSON.stringify(text)} gave ${out}`);
+  }
+});
+
 test('template: data-format helpers (icsStamp, rfcText, csvCell) with raw hydration', () => {
   const raw = (src: string, values: any) => hydrate(src, values, { raw: true });
   // icsStamp: datetime-local / date → iCalendar basic form

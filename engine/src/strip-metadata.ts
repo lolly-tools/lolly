@@ -148,6 +148,9 @@ function shouldDropElement(name: string): boolean {
   return DROP_EL_NAME.has(name.toLowerCase()) || DROP_EL_PREFIX.has(prefixOf(name));
 }
 
+/** `href` under any namespace prefix: an editor may bind xlink to a name of its own. */
+const isHref = (name: string): boolean => /(?:^|:)href$/i.test(name);
+
 function shouldDropAttr(name: string): boolean {
   if (name === 'xml:space') return false; // rendering-relevant, keep
   if (DROP_EL_PREFIX.has(prefixOf(name))) return true;
@@ -321,7 +324,7 @@ function cleanSvgTokens(toks: Tok[]): string {
           if (tk.t === 'open') { dropName = tk.name!; dropDepth = 1; }
           break;
         }
-        const attrs = tk.attrs!.map(a => (a.name === 'href' || a.name === 'xlink:href') && a.value
+        const attrs = tk.attrs!.map(a => isHref(a.name) && a.value
           ? { ...a, value: cleanEmbeddedRaster(a.value, embeddedBudget) } : a);
         const embeddedChanged = attrs.some((a, i) => a.value !== tk.attrs![i]!.value);
         const hasDroppable = tk.attrs!.some((a) => shouldDropAttr(a.name));
@@ -388,7 +391,7 @@ export function hasResidualMetadata(bytes: Uint8Array, format: StripFormat): str
     if (tk.t === 'open' || tk.t === 'self') {
       if (shouldDropElement(tk.name!)) return `an editor-private <${tk.name}> element`;
       for (const a of tk.attrs!) if (shouldDropAttr(a.name)) return `an editor-private ${a.name} attribute`;
-      for (const a of tk.attrs!) if ((a.name === 'href' || a.name === 'xlink:href') && a.value) {
+      for (const a of tk.attrs!) if (isHref(a.name) && a.value) {
         const image = embeddedRaster(a.value, embeddedBudget);
         if (image) { const residual = hasResidualMetadata(image.bytes, image.format); if (residual) return `embedded ${residual}`; }
       }

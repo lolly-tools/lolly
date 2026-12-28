@@ -193,7 +193,8 @@ export const SCAFFOLD_TOOL_DEF = {
 export const CHECK_TOOL_DEF = {
   name: 'lolly_check_tool',
   title: 'Check a Lolly tool',
-  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  // Outside a hosted server this runs the supplied hooks.js, so a client should ask first.
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
     'Validate a custom Lolly tool file bundle and render default/example SVG previews when error-free. ' +
     'Returns stable finding codes with file/line/fix guidance; hosted servers skip hooks.js (report render.skipped and hooks: not-run), and a passing check does not assess visual quality. ' +
@@ -303,7 +304,7 @@ interface ManifestShape {
 const LIVE_CAPTURE_CAPS = ['capture', 'camera', 'microphone', 'screen'];
 const REMOTE_VALUE = /^\s*(?:https?:)?\/\//i;
 /** An element that loads the file at its address, with that address written out or printed from a value. */
-const LOADING_ATTR = /<(?:img|image|use|feimage|link|script|iframe|object|embed|video|audio|source|track)\b[^>]*?\b(?:src|href|xlink:href|data|poster)\s*=\s*["']?\s*((?:https?:)?\/\/|\{\{)/gi;
+const LOADING_ATTR = /<(?:img|image|use|feimage|link|script|iframe|object|embed|video|audio|source|track)\b[^>]*?\b(?:src|(?:[^\s:=<>"'/]+:)?href|data|poster)\s*=\s*["']?\s*((?:https?:)?\/\/|\{\{)/gi;
 const CSS_REMOTE = /url\(\s*["']?\s*(?:https?:)?\/\/|@import\b/i;
 
 function strings(value: unknown, out: string[] = []): string[] {
