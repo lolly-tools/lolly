@@ -2,7 +2,7 @@
 
 This page is for security reviewers. It lists each place where Lolly accepts something it did not make: a tool from a catalog, a link, a file, a message from another program or a request to a server. For each one it gives the code that checks it, the test that proves the check and the risk we accept.
 
-**The short version.** Lolly renders on your device, and the engine makes no network calls. Built-in tools are signed, and a release build refuses any tool file whose bytes do not match the signature. Tools installed from a file or loaded from another site run in a separate Worker with a short list of host functions, and are stopped when they run too long. What they draw is cleaned of scripts before it reaches the page. Optional services, such as the MCP server, the certificate service and Lolly Work, receive only what you send them. Report a problem privately, as described under [Reporting](#reporting).
+**The short version.** Lolly renders on your device, and the engine makes no network calls. Built-in tools are signed, and a release build refuses any tool file whose bytes do not match the signature. Tools installed from a file or loaded from another site run in a separate Worker with a short list of host functions, and are stopped when they run too long. Optional services, such as the MCP server, the certificate service and Lolly Work, receive only what you send them. Report a problem privately, as described under [Reporting](#reporting).
 
 ::: note Not a security reviewer?
 [Privacy Policy](/info/privacy.html) answers "what happens to my files?" in plain words, and [How Lolly Reads Files](/info/reading-files.html) explains what happens when you open a file someone sent you.
@@ -15,7 +15,7 @@ Each boundary cites a function, constant or file rather than a line number, so y
 
 **Rendering happens on the device.** Opening a tool, editing inputs, previewing, exporting and verifying a file all complete locally, and none of them uploads what you made. The shells do download files a feature needs on first use, such as an on-demand emoji set, a font you chose or an on-device model, and those requests carry none of your content.
 
-**Tool code can reach the network in two ways.** A hook can call the allowlisted `host.net` fetch (card 8). A built-in tool's template script or a verified hook can also call `fetch` directly, as Meeting Planner's template does for its city lookup, and the Content Security Policy is the only control on those direct calls (card 15). The URL screenshot tool also loads the address you type.
+**Tool code can reach the network in two ways.** A hook can call the allowlisted `host.net` fetch (card 8). A template script or a verified hook can also call `fetch` directly, as Meeting Planner's template does for its city lookup, and the Content Security Policy is the only control on those direct calls (card 15). The URL screenshot tool also loads the address you type.
 
 **Tools are data, not bundled code.** A tool is a `tool.json` manifest, a Handlebars `template.html`, optional `styles.css` and an optional `hooks.js`, synced to the client from a catalog. New tools ship without an app update. That is the product's central design choice and its central security consequence: catalog provenance and a tool's trust class are security boundaries.
 
@@ -65,8 +65,8 @@ Each card has four lines: what crosses the boundary, what checks it, the test th
 
 ::: details 5. A tool carried in a .lolly file
 - **What crosses:** a shared `.lolly` file whose manifest carries a whole tool under `tool/`.
-- **What checks it:** `provisionLollyTool` asks the recipient before installing a new carried tool and refuses module hooks. Installed tools load as `sideloaded-consented`, which forces strict Worker execution, and the carried `trust` marker cannot promote itself. Their drawing is cleaned too (card 10), and the question says so when the tool has page scripts.
-- **Proof:** `shells/web/src/lib/lolly-pack.test.ts`, `shells/web/src/lib/installed-tools.test.ts`, `shells/web/src/lib/mount-runtime.test.ts`, `shells/web/src/lib/untrusted-template.test.ts`.
+- **What checks it:** `provisionLollyTool` asks the recipient before installing a new carried tool and refuses module hooks. Installed tools load as `sideloaded-consented`, which forces strict Worker execution, and the carried `trust` marker cannot promote itself.
+- **Proof:** `shells/web/src/lib/lolly-pack.test.ts`, `shells/web/src/lib/installed-tools.test.ts`, `shells/web/src/lib/mount-runtime.test.ts`.
 - **What we accept:** consent is a social boundary. The package's SRI map proves the bytes arrived intact, and says nothing about who published them. A carried tool that needs DOM-dependent export hooks is refused rather than moved into the page realm. Only the web shell reads `.lolly` today.
 :::
 
@@ -100,8 +100,8 @@ Each card has four lines: what crosses the boundary, what checks it, the test th
 
 ::: details 10. Template rendering
 - **What crosses:** a tool's `template.html`, filled with input values by `hydrate` in `engine/src/template.ts`.
-- **What checks it:** Handlebars without logic. `{{x}}` escapes HTML, and `{{{x}}}` is the opt-in raw form. A template cannot run arbitrary JavaScript through Handlebars, and helpers treat every argument as `unknown` and narrow it at once. A built-in tool's template may carry a script, which runs in the page. For an installed or remote tool, `untrusted-template.ts` cleans the filled template before every paint and export: scripts, event handlers, frames and addresses that run code are removed.
-- **Proof:** `tests/engine.test.ts` shows a `<script>` value coming out as `&lt;script&gt;` and the `media` helper escaping every attribute. `tests/tool-markup-injection.test.ts` puts hostile text into every input of every community tool and finds no new element or handler. `shells/web/src/lib/untrusted-template.test.ts` covers the cleaning.
+- **What checks it:** Handlebars without logic. `{{x}}` escapes HTML, and `{{{x}}}` is the opt-in raw form. A template cannot run arbitrary JavaScript through Handlebars, and helpers treat every argument as `unknown` and narrow it at once.
+- **Proof:** `tests/engine.test.ts` shows a `<script>` value coming out as `&lt;script&gt;` and the `media` helper escaping every attribute.
 - **What we accept:** `{{{x}}}` and the `markdown` helper emit raw HTML on purpose. An author who sends a user input through triple braces has opted out of escaping, and only tool review catches that.
 :::
 
