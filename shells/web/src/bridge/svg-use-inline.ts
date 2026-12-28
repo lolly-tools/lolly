@@ -37,7 +37,7 @@ export const USE_INLINE_MAX_CHARS = 4_000_000;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const XLINK_NS = 'http://www.w3.org/1999/xlink';
 /** A plain user-unit length: `12`, `-3.5`, `1e2`, `4px`. Percentages are not rewritten. */
-const PLAIN_LENGTH = /^\s*(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(?:px)?\s*$/i;
+const PLAIN_LENGTH = /^\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)(?:px)?\s*$/i;
 
 export interface UseInlineResult {
   /** The rewritten markup, or the input when nothing was rewritten. */

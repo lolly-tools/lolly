@@ -755,6 +755,7 @@ test('redact: vector export removes title/desc, embedded data-URI images and ext
   <title>quarterly figures draft</title>
   <desc>drawn from the payroll extract</desc>
   <image xlink:href="data:image/jpeg;base64,QUFBQUJCQkJDQ0ND" width="50" height="50"/>
+  <image xmlns:é="http://www.w3.org/1999/xlink" é:href="data:image/jpeg;base64,QUFBQUJCQkJDQ0ND" width="50" height="50"/>
   <a href="https://tracker.example/pixel"><text x="10" y="50">Keep me</text></a>
 </svg>`;
   const res = await hooks.exportFile({

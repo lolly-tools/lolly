@@ -135,3 +135,10 @@ test('markup with no <use>, markup that is not XML and a missing DOM all pass th
   const withUse = `<svg ${NS}><rect id="a" width="1" height="1"/><use href="#a"/></svg>`;
   assert.equal(inlineLocalUse(withUse, { DOMParser: undefined, XMLSerializer: undefined }).markup, withUse);
 });
+
+test('a very long number in a position is read in one pass', () => {
+  const src = `<svg ${NS}><rect id="a" width="1" height="1"/><use href="#a" x="${'1'.repeat(200_000)}q"/></svg>`;
+  const started = performance.now();
+  inlineLocalUse(src, tools);
+  assert.ok(performance.now() - started < 5000, 'a long run of digits must not take quadratic time');
+});

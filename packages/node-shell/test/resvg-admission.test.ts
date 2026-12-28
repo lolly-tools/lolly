@@ -79,6 +79,9 @@ test('pictures resvg draws unlike the browser are refused by name', async () => 
   assert.deepEqual(await codes(svgDoc('<style>.m{transform:translateX(5px)}</style><rect class="m" width="4" height="4"/>', 'viewBox="0 0 10 10"')), ['css-transform']);
   assert.deepEqual(await codes(svgDoc('<rect style="transform: none; fill: red" width="4" height="4"/><g transform="translate(2 2)"><rect width="1" height="1"/></g>', 'viewBox="0 0 10 10"')), [], 'none, and the SVG transform attribute, are fine');
   assert.deepEqual(await codes(svgDoc('<image href="https://example.com/a.png" width="10" height="10"/>')), ['picture-outside']);
+  for (const prefix of ['xlink', 'a', 'é']) {
+    assert.deepEqual(await codes(svgDoc(`<image ${prefix}:href="/tmp/a.png" width="10" height="10"/>`, `xmlns:${prefix}="http://www.w3.org/1999/xlink" viewBox="0 0 100 100"`)), ['picture-outside'], prefix);
+  }
   // Snapped edges inside a vector picture: where they land on the output is not read, so refused.
   const crisp = svgDoc('<rect x="0.3" width="3" height="9" shape-rendering="crispEdges"/>', 'viewBox="0 0 10 10"');
   assert.deepEqual(await codes(svgDoc(`<image href="data:image/svg+xml;base64,${b64(crisp)}" width="10" height="10"/>`)), ['crisp-edges']);

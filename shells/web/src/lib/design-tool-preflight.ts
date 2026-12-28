@@ -5,7 +5,7 @@ import type { CompiledDesignTool } from '../../../../engine/src/design-tool/comp
 import { createToolRuntime } from './mount-runtime.ts';
 import { checkTextLayout } from './text-layout-check.ts';
 import { DesignPreparationError } from './design-tool-compile.ts';
-import { scopeCss } from './scope-css.ts';
+import { scopedStyleTag } from './scope-css.ts';
 
 /** Every authored choice combination is measured through the recipient runtime. */
 export async function preflightDesignTool(compiled: CompiledDesignTool, host: HostV1, options: {signal?: AbortSignal; checkInputs?: boolean; progress?(current: number, total: number): void} = {}): Promise<{thumbnail: string; combinations: number}> {
@@ -37,7 +37,7 @@ export async function preflightDesignTool(compiled: CompiledDesignTool, host: Ho
       options.signal?.throwIfAborted();
       options.progress?.(++current, combinations.length);
       await runtime.applyPatch(values);
-      stage.innerHTML = `<style>${scopeCss(tool.styles || '', `#${stage.id}`)}</style>${runtime.getHydrated()}`;
+      stage.innerHTML = `${scopedStyleTag(tool.styles, `#${stage.id}`)}${runtime.getHydrated()}`;
       stage.getBoundingClientRect();
       if (tool.manifest.designTool!.sourceTool) assertSessionDependencies(stage);
       const sourceError=stage.querySelector('[data-source-tool-error]')?.textContent?.trim();if(sourceError)throw new Error(sourceError);
@@ -67,7 +67,7 @@ export async function captureDesignOption(draft: import('@lolly-tools/core/desig
   stage.style.cssText = 'position:fixed;left:-100000px;top:0;pointer-events:none;'; stage.setAttribute('aria-hidden','true');
   document.body.append(stage);
   try {
-    stage.innerHTML = `<style>${scopeCss(tool.styles || '',`#${stage.id}`)}</style>${runtime.getHydrated()}`;
+    stage.innerHTML = `${scopedStyleTag(tool.styles, `#${stage.id}`)}${runtime.getHydrated()}`;
     const check = await checkTextLayout(stage, host.text); if (!check.ok) throw new Error(check.issues.join('\n'));
     const artboard = stage.querySelector<HTMLElement>('.lolly-locked-design')!;
     const ratio = Number(artboard.dataset.designHeight) / Number(artboard.dataset.designWidth);

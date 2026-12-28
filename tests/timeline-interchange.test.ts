@@ -7,6 +7,7 @@ import { readEdl } from '../engine/src/timeline-edl.ts';
 import { readOtio } from '../engine/src/timeline-otio.ts';
 import { readFcpxml, parseRationalSeconds } from '../engine/src/timeline-fcpxml.ts';
 import { detectTimelineFormat, readTimeline } from '../engine/src/timeline-import.ts';
+import { pictureMime } from '../engine/src/design-page-svg.ts';
 import { framesToTimecode, rateFromFps, timecodeToFrames } from '../engine/src/timeline-common.ts';
 import { premiereSequenceValues, framesToSeconds } from '../engine/src/premiere-xml.ts';
 
@@ -121,4 +122,14 @@ test('format detection and the shared entry point', () => {
   assert.throws(() => readTimeline(fixture('df-2997.fcpxml')), /parser is required/);
   assert.equal(readTimeline(fixture('df-2997.fcpxml'), { parse }).format, 'fcpxml');
   assert.equal(readTimeline(fixture('df-5994.edl'), { rate: r5994 }).sequence.clips.length, 2);
+});
+
+test('a run of comments before the root is read once, however long the run is', () => {
+  const started = performance.now();
+  assert.equal(detectTimelineFormat(`${'<!---->'.repeat(500)}x`), null);
+  assert.equal(pictureMime(new TextEncoder().encode(`${'<!---->'.repeat(70)}x`)), null);
+  assert.ok(performance.now() - started < 500, 'the check must not grow with the ways a run can be split');
+  assert.equal(detectTimelineFormat('<?xml version="1.0"?><!-- a --> <!-- b -- c --><!DOCTYPE xmeml><xmeml version="5">'), 'xmeml');
+  assert.equal(detectTimelineFormat('<!-- <xmeml> --><fcpxml version="1.10">'), 'fcpxml');
+  assert.equal(pictureMime(new TextEncoder().encode('<?xml version="1.0"?><!-- a --><!-- b --><svg xmlns="http://www.w3.org/2000/svg"/>')), 'image/svg+xml');
 });
