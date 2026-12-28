@@ -958,7 +958,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // "unavailable" tools, which can't mount here - same gate as pinnableIds).
   const copyableIds = (): string[] => selectedToolIds().filter(id => !unavailableIds.has(id));
   const galleryScope = opts.only === 'utility' ? 'gallery-utilities' : 'gallery-tools';
-  const toProjects = galleryToProjects(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)), {
+  const toProjects = galleryToProjects(host, (ref) => ref === 'view:music' ? viewByRef(ref) : (unavailableIds.has(ref) ? undefined : toolById.get(ref)), {
+    profile,
     scope: galleryScope,
     originHash: opts.only === 'utility' ? '#/u' : '#/tools',
     tileOf: (ref) => viewEl.querySelector<HTMLElement>(`.gtile[data-select-ref="${cssEscape(ref)}"]`) ?? undefined,
