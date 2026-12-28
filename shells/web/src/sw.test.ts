@@ -742,7 +742,7 @@ describe('service worker: the offline-download buckets', () => {
 describe('service worker: files of an installed tool', () => {
   test('a page opened at the address of one never gets that file, online or offline', async () => {
     // Whoever made the tool wrote the file, so shown as a page it would run with the app's
-    // own address and storage. Only the app's own requests may read it.
+    // own address and storage. Only the app's own requests may read such a file.
     const h = loadServiceWorker();
     h.server.set('/', 'app shell');
     const bucket = new FakeCache();
