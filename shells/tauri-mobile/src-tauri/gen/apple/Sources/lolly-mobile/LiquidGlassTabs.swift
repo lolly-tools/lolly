@@ -988,6 +988,17 @@ private final class LollyLiquidGlassOverlayView: UIView {
     }
 }
 
+// UIKit can move a compact bar to either edge when a scene changes size.
+@MainActor
+private final class LollyTabBarController: UITabBarController {
+    var onLayout: (() -> Void)?
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        onLayout?()
+    }
+}
+
 @MainActor
 private final class LollyLiquidGlassCoordinator: NSObject,
     UITabBarControllerDelegate,
@@ -997,7 +1008,8 @@ private final class LollyLiquidGlassCoordinator: NSObject,
 {
     weak var webView: WKWebView?
     let overlayView: LollyLiquidGlassOverlayView
-    private let tabBarController: UITabBarController
+    private let tabBarController: LollyTabBarController
+    private var sideInsets = UIEdgeInsets.zero
     private let searchController: UISearchController
     private let searchNavigationController: UINavigationController
 
@@ -1047,7 +1059,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         nav.navigationBar.isUserInteractionEnabled = false
         self.searchNavigationController = nav
 
-        self.tabBarController = UITabBarController(tabs: [])
+        self.tabBarController = LollyTabBarController(tabs: [])
         self.topTabBarView = LollyTopTabBarView(frame: .zero)
 
         super.init()
@@ -1065,6 +1077,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         searchController.searchBar.autocapitalizationType = .none
         searchController.searchBar.autocorrectionType = .no
 
+        tabBarController.onLayout = { [weak self] in self?.syncSideInsets() }
         tabBarController.mode = .tabBar
         tabBarController.tabBarMinimizeBehavior = .never
         tabBarController.delegate = self
@@ -1171,7 +1184,45 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         return vc
     }
 
+    // The inspector and bottom sheets already use max(env(...), --safe-*-fb).
+    // Supply only the space taken by a vertical bar in this web view, so the
+    // system safe area and the glass never add two margins on the same side.
+    private func syncSideInsets(fromWeb: Bool = false) {
+        guard let webView else { return }
+        let controller = tabBarController
+        let bar = controller.tabBar
+        var next = UIEdgeInsets.zero
+        if currentPlacement == .bottom, !overlayView.isHidden, !controller.isTabBarHidden,
+           bar.bounds.height > bar.bounds.width, bar.bounds.width > 0 {
+            let frame = bar.convert(bar.bounds, to: webView)
+            let content = controller.view.convert(controller.contentLayoutGuide.layoutFrame, to: webView)
+            let bounds = webView.bounds
+            if frame.intersects(bounds), !content.isEmpty {
+                if frame.midX < bounds.midX {
+                    next.left = ceil(max(content.minX, frame.maxX) - bounds.minX)
+                } else {
+                    next.right = ceil(bounds.maxX - min(content.maxX, frame.minX))
+                }
+            }
+        }
+        // A reload creates a fresh document in the same WKWebView. Reapply the
+        // current rail on a web sync even if UIKit kept the same geometry.
+        guard next != sideInsets || (fromWeb && next != .zero) else { return }
+        sideInsets = next
+        webView.evaluateJavaScript("""
+            (() => {
+                const style = document.documentElement.style;
+                const setInset = (name, value) => {
+                    if (style.getPropertyValue(name) !== value) style.setProperty(name, value);
+                };
+                setInset('--safe-left-fb', '\(Int(next.left))px');
+                setInset('--safe-right-fb', '\(Int(next.right))px');
+            })()
+            """, completionHandler: nil)
+    }
+
     func apply(state: LollyNativeViewTabsState) {
+        defer { syncSideInsets(fromWeb: true) }
         currentPlacement = state.placement
         let tabsVisible = state.visible && !state.tabs.isEmpty
         let actions = state.actions ?? []
@@ -1549,8 +1600,10 @@ private final class LollyLiquidGlassCoordinator: NSObject,
     }
 }
 
+// Each editor owns its tabs, search and action targets for the life of its web view.
+// The coordinator points back weakly so closing a scene releases its controls.
 @MainActor
-private var globalCoordinator: LollyLiquidGlassCoordinator?
+private var glassCoordinatorKey: UInt8 = 0
 
 @MainActor
 private func lockViewportZoom(on webView: WKWebView) {
@@ -1566,13 +1619,13 @@ private func ensureCoordinator(for webView: WKWebView) -> LollyLiquidGlassCoordi
     LollyOsAiBridge.shared.attach(to: webView)
     lockViewportZoom(on: webView)
     guard let host = webView.superview else { return nil }
-    if let existing = globalCoordinator {
+    if let existing = objc_getAssociatedObject(webView, &glassCoordinatorKey) as? LollyLiquidGlassCoordinator {
         existing.attachIfNeeded(to: host, above: webView)
         return existing
     }
     let created = LollyLiquidGlassCoordinator(frame: host.bounds)
     created.attachIfNeeded(to: host, above: webView)
-    globalCoordinator = created
+    objc_setAssociatedObject(webView, &glassCoordinatorKey, created, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     return created
 }
 

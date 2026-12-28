@@ -28,3 +28,20 @@ test('only main starts automatically and native editor windows retain the mobile
   assert.deepEqual(JSON.parse(read('capabilities/default.json')).windows, ['main', 'ios-editor-*']);
   assert.match(editor, /WebviewWindowBuilder::from_config\(app, &config\)\?\s*\.on_web_resource_request\(crate::embedded_assets::correct\)/);
 });
+
+test('each iOS editor owns its glass controls and reserves the edge UIKit chooses', () => {
+  const glass = read('gen/apple/Sources/lolly-mobile/LiquidGlassTabs.swift');
+  assert.match(glass, /weak var webView: WKWebView\?/);
+  assert.match(glass, /objc_getAssociatedObject\(webView, &glassCoordinatorKey\)/);
+  assert.match(glass, /objc_setAssociatedObject\(webView, &glassCoordinatorKey, created,/);
+  assert.doesNotMatch(glass, /globalCoordinator/);
+  assert.match(glass, /viewDidLayoutSubviews\(\)[\s\S]*?onLayout\?\(\)/);
+  assert.match(glass, /controller\.contentLayoutGuide\.layoutFrame, to: webView/);
+  const tokens = read('../../web/src/styles/tokens.css');
+  const inspector = read('../../web/src/styles/parts/design-inspector.css');
+  for (const edge of ['left', 'right']) {
+    assert.ok(glass.includes(`'--safe-${edge}-fb'`));
+    assert.ok(tokens.includes(`var(--safe-${edge}-fb, 0px)`));
+    assert.ok(inspector.includes(`padding-${edge}: var(--safe-${edge})`));
+  }
+});
