@@ -396,6 +396,10 @@ export function filterUnifiedThreads(
 
 // ── Offline / Local Device Threads Fallback ──────────────────────────────────
 
+export function isLocalOnlyThread(thread: CommentThread): boolean {
+  return thread.id.startsWith('lthr_') || thread.sessionId === 'local';
+}
+
 const LOCAL_THREADS_KEY = 'local-social-threads-v1';
 let memoryThreads: CommentThread[] = [];
 let localLoaded = false;

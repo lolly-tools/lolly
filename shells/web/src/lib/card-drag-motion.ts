@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { announce } from '../a11y.ts';
-import { visibleViewTab } from '../components/view-toggle.ts';
+import { projectsTabRect, visibleViewTab } from '../components/view-toggle.ts';
 import { writeIconFileDrag, writeProviderFileDrag } from './asset-file-drag.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
 
@@ -311,7 +311,7 @@ function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): bo
     lift.finish(landed ? destination : card);
   }
   const tabEl = visibleViewTab('projects');
-  const projectsTab = { el: tabEl, box: tabEl ? tabEl.getBoundingClientRect() : null };
+  const projectsTab = { el: tabEl, box: tabEl ? projectsTabRect(tabEl) : null };
   let lastButton: Element | null = null;
   let lastButtonRect: DOMRect | undefined;
   function move(next: MouseEvent) {
