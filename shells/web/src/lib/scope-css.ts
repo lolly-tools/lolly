@@ -154,6 +154,12 @@ export function scopeCss(css: string, scope: string): string {
   return transformCss(css, scope, scopeSelectorList);
 }
 
+/** A tool's scoped sheet as a `<style>` tag, for a view that writes the sheet and the
+ *  drawing in one go. A sheet that holds `</style>` cannot end the tag early. */
+export function scopedStyleTag(css: string | null | undefined, scope: string): string {
+  return `<style>${scopeCss(css || '', scope).replace(/<\//g, '<\\/')}</style>`;
+}
+
 /** Reverse scopeCss for the same `scope`. Only selectors the scoping actually added
  *  a prefix to are changed; anything else is copied through untouched. */
 export function unscopeCss(css: string, scope: string): string {
