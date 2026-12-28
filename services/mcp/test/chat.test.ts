@@ -52,6 +52,48 @@ async function scan(bytes: Buffer) {
   assert.equal(hits[0]?.rawValue, destination);
 }
 
+test('clients with only text can continue a draft and reject stale edits', async () => {
+  const bad = await edit({ tool: 'private-value', includeImage: true });
+  assert.ok(bad.isError);
+  assert.match(JSON.stringify(bad.content), /toolId.*patch.*PNG/);
+  assert.doesNotMatch(JSON.stringify(bad.content), /private-value/);
+  const start = await edit({ patch: { url: destination }, textOnly: true });
+  const text = start.content[0];
+  assert.ok(text?.type === 'text');
+  const handle = /draftId ([a-f0-9-]+), revision (\d+)/.exec(text.text);
+  assert.ok(handle);
+  const args = { draftId: handle[1], revision: Number(handle[2]), patch: { color }, textOnly: true };
+  const next = await edit(args);
+  assert.deepEqual(next.structuredContent.applied, { url: destination, color });
+  assert.match(JSON.stringify(next.content), /revision 2/);
+  assert.ok(!next.structuredContent.openUrl.includes(handle[1]!));
+  assert.ok((await edit(args)).isError);
+});
+
+test('public QR edits accept equivalent tool ids and ink but reject conflicts and stale handles', async () => {
+  const start = await edit({ patch: { url: destination }, textOnly: true });
+  const { draftId, revision } = start.structuredContent;
+  const args = { draftId, revision, textOnly: true };
+  const invented = await edit({ ...args, draftId: 'invented-id', patch: { color } });
+  assert.ok(invented.isError);
+  assert.match(JSON.stringify(invented.content), /omit draftId and revision/);
+  assert.doesNotMatch(JSON.stringify(invented.content), /invented-id/);
+  const wrong = await edit({ ...args, patch: { ink: 'private-value' } });
+  assert.ok(wrong.isError);
+  assert.doesNotMatch(JSON.stringify(wrong.content), /private-value/);
+  const repeated = await edit({ ...args, toolId: 'card', patch: { color } });
+  assert.ok(repeated.isError);
+  assert.match(JSON.stringify(repeated.content), /Remove toolId/);
+  assert.ok((await edit({ ...args, patch: { ink: color, color } })).isError);
+  assert.ok((await edit({ ...args, inputs: { ink: color }, patch: {} })).isError);
+  const next = await edit({ ...args, toolId: 'QR Code', inputs: { ink: color } });
+  assert.deepEqual(next.structuredContent.applied, { url: destination, color });
+  assert.equal(next.structuredContent.revision, revision + 1);
+  assert.ok((await edit({ ...args, patch: { ink: '#123' } })).isError);
+  const undone = await edit({ draftId, revision: revision + 1, undo: true, textOnly: true });
+  assert.deepEqual(undone.structuredContent.applied, start.structuredContent.applied);
+});
+
 test('standalone image and text edits share the draft and reopen with the preset', async () => {
   const denied = await edit({ templateId: 'wifi', textOnly: true });
   assert.ok(denied.isError);
@@ -105,7 +147,7 @@ test('only the authenticated Work draft can change, with fresh scope and expiry 
   const master = { url: 'https://example.org/event', wifiKey: 'private-key', logo: 'private-asset', color: '#112233' };
   const original = structuredClone(master);
   const work: WorkChat = {
-    draftId: 'invited', origin: 'https://work.example.org', editorPath: '/draft/invited', toolId: 'qr-code',
+    draftId: 'private-handle', origin: 'https://work.example.org', editorPath: '/draft/invited', toolId: 'qr-code',
     templateId: 'website', presetId: 'ink', designSystem: 'studio', revision: 0, values: master,
     allowedInputs: ['url', 'color'], lockedInputs: ['color'], expiresAt: Date.now() + 60000,
     async preview(values, ds) {
@@ -138,6 +180,7 @@ test('only the authenticated Work draft can change, with fresh scope and expiry 
       return (await response.json() as { result: Awaited<ReturnType<typeof edit>> }).result;
     } finally { server.close(); }
   })();
+  assert.doesNotMatch(JSON.stringify(result.content[0]), /private-handle|draftId/);
   const image = result.content[1];
   assert.ok(image?.type === 'image');
   await scan(Buffer.from(image.data, 'base64'));
@@ -153,6 +196,9 @@ test('only the authenticated Work draft can change, with fresh scope and expiry 
   for (const patch of [{ url: 'https://example.com', color }, { background: color }, { url: 'bad' }]) {
     assert.ok((await edit({ patch, textOnly: true }, work)).isError);
   }
+  const badInk = await edit({ patch: { ink: color }, textOnly: true }, work);
+  assert.ok(badInk.isError);
+  assert.doesNotMatch(JSON.stringify(badInk.content), /patch\.color/);
   work.lockedInputs = [];
   work.allowedInputs = ['url'];
   assert.ok((await edit({ patch: { color } }, work)).isError);
