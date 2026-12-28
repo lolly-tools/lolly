@@ -147,8 +147,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 1933,
-      "largestFunctionLines": 2514,
+      "lines": 1927,
+      "largestFunctionLines": 2510,
       "importFanIn": 1,
       "importFanOut": 71,
       "typeEscapes": 8

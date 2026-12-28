@@ -3,7 +3,6 @@
 import { projectIndex } from './projects-index.ts';
 import { editorWindows } from '../lib/editor-windows.ts';
 import { rowPicture } from '../lib/session-picture.ts';
-import { closeButtonHtml } from '../lib/close-button.ts';
 import { updateRouteParams } from '../lib/url-state.ts';
 import { createProjectScenePreviews, projectRecentExports, recentExportsRailHtml } from './projects-scene-previews.ts';
 import { sceneThumbPatcher } from './projects-scene-patch.ts';
@@ -82,7 +81,7 @@ import type { ModalHandle } from '../components/modal.ts';
 import { startBatchExport } from '../lib/batch-job.ts';
 import { announce } from '../a11y.ts';
 import { mountActionToolbar, actionButtonContent } from '../components/action-button.ts';
-import { listCreateBtns as createButtonsHtml, emptyFolderHtml, projectLearningActionsHtml, projectBackgroundMenu } from './projects-create.ts';
+import { listCreateBtns as createButtonsHtml, emptyFolderHtml, folderDestinationHtml, projectLearningActionsHtml, projectBackgroundMenu } from './projects-create.ts';
 import { applyProjectsLayout, projectLayoutAttrs } from './projects-layout.ts';
 import { liveAnchor, mountProjectsViewOptions, projectsGridAttrs, projectsViewFromUrl, readProjectsViewPrefs, writeProjectsViewPrefs, readFeaturedView, switchFavouritesView, resolveProjectsRootFilter, sessionSpecInfo, sortProjectFolders, sortProjectSessions, type ProjectsRootKindFilter } from './projects-view-options.ts';
 import type { BodyPopoverHandle } from '../components/body-popover.ts';
@@ -98,7 +97,9 @@ import type { TemplateActionHost } from '../lib/template-actions.ts';
 import { getSessionSource } from '../lib/session-source.ts';
 import { openRequestedTeamProject, openTeamProjects, createSharedProjectsView, wrapProjectsSplitHtml, type TeamProjectsDoor } from './projects-team.ts';
 import type { ProjectAssetHost } from './projects-drop-assets.ts';
-import { projectsDropDoor, settleFolder, wireProjectFolderTargets, wireProjectDragSources } from './projects-drop.ts';
+import { chooseFiles } from '../lib/drop-file-picker.ts';
+import { LIBRARY_UPLOAD_ACCEPT } from '../lib/upload-types.ts';
+import { importIntoFolder, type ProjectsDropContext, projectsDropDoor, settleFolder, wireProjectFolderTargets, wireProjectDragSources } from './projects-drop.ts';
 import { buildFolderCoverDataUrl, collectFolderMosaicPreviews, resolveFolderImages, resolveVisualMemberPreview } from './projects-folder-previews.ts';
 import { showDuplicatedSessionToast, showProjectMoveToast, showProjectOutputsToast, snapshotMoveOrigins } from './projects-move-toast.ts';
 import { onTeamMoveClick, promptMoveLocalItemsToTeam, teamMoveButtonHtml, wireLocalTeamDrops, type LocalProjectItem, type TeamTransferDeps } from './projects-team-transfer.ts';
@@ -223,7 +224,6 @@ const MOVE_ICON = icon('move', { strokeWidth: 1.9 });
 const TRASH_ICON = icon('trash', { strokeWidth: 1.9 });
 const PALETTE_ICON = icon('palette', { strokeWidth: 1.9 });
 const INFO_ICON = icon('info', { strokeWidth: 1.9 });
-const CHEVRON_ICON = icon('chevronRight');
 // lucide "link" - the shareable-link glyph (matches the tool view's Share button).
 const SHARE_ICON = icon('share', { strokeWidth: 1.9 });
 // Clipboard verbs (plans/133 WP-7), download-originals (WP-6), project templates (WP-11a).
@@ -1043,7 +1043,9 @@ export async function mountProjects(
       const cbtn = t.closest<HTMLElement>('[data-create-btn]');
       if (cbtn) {
         const kind = cbtn.dataset.createBtn;
-        if (kind === 'folder') {
+        if (kind === 'upload') {
+          if (!sharedFolder) addProjectFiles();
+        } else if (kind === 'folder') {
           if (sharedFolder) { shared.createFolder(); return; }
           const name = await promptFolderName();
           if (name && mounted) { await store.create(name, currentFolderTarget()); await reload(); render(); }
@@ -1149,8 +1151,30 @@ export async function mountProjects(
   // OS drops land here too (plans/133 WP-6, projects-drop.ts): held from this point while the
   // library loads, then routed and filed into the folder on screen. wire() attaches the router
   // after every render, because the in-place ?tools= / ?q= exits tear it down without a remount.
-  const attachDrops = projectsDropDoor(viewEl, { host: host as unknown as PickerHost, folderTarget: () => currentFolderTarget(), mounted: () => mounted,
-    addToFolder: (id, ref) => store.addItem(id, { type: 'image', ref }).catch(() => {}), refresh: async () => { if (mounted) { await reload(); render(); } } });
+  const fileTarget: ProjectsDropContext = { host: host as unknown as PickerHost, folderTarget: () => currentFolderTarget(), mounted: () => mounted,
+    addToFolder: (id, ref) => store.addItem(id, { type: 'image', ref }),
+    refresh: async () => { if (mounted) { await reload(); if (mounted) render(); } },
+  };
+  const attachDrops = projectsDropDoor(viewEl, fileTarget);
+
+  function addProjectFiles(): void {
+    const target = currentFolderTarget();
+    chooseFiles(LIBRARY_UPLOAD_ACCEPT, files => {
+      if (!mounted) return;
+      const fileInto = async (folder: string | null) => {
+        if (!folder || !mounted) return;
+        try {
+          const added = await importIntoFolder(fileTarget, folder, files);
+          if (!mounted) return;
+          if (added && !target) window.location.hash = '#/p/' + encodeURIComponent(folder);
+          else await fileTarget.refresh();
+        } catch (error) { announce(String(error), { assertive: true }); }
+      };
+      // Only real folders can own uploads. Pick one before storing any bytes.
+      if (target) void fileInto(target);
+      else openMovePicker({ title: t('Add files'), adding: true, onPick: fileInto });
+    });
+  }
 
   // (Right-click + long-press → context menu is wired once per mount by the shared
   // wireTileContextMenu above - bound to the persistent viewEl, so it survives the
@@ -1682,41 +1706,13 @@ export async function mountProjects(
     });
   }
 
-  function openMovePicker({ title, blocked = new Set<string>(), items = [], onPick }: { title: string; blocked?: Set<string>; items?: LocalProjectItem[]; onPick: (dest: string | null) => void }): void {
+  function openMovePicker({ title, adding = false, blocked = new Set<string>(), items = [], onPick }: { title: string; adding?: boolean; blocked?: Set<string>; items?: LocalProjectItem[]; onPick: (dest: string | null) => void }): void {
     closeMenu();
     let cursor: string | null = null; // current folder id (null = top level)
 
-    const render = (): string => {
-      const kids = sortFolders(childFolders(folders, cursor));
-      const path = cursor ? folderPath(folders, cursor) : [];
-      const curName = cursor ? (path[path.length - 1]?.name ?? t('Folder')) : t('Top level');
-      const canDropHere = cursor == null || !blocked.has(cursor);
-      return `
-        <div class="movepicker-head">
-          <h2 class="movepicker-title">${escape(title)}</h2>
-          ${closeButtonHtml({ className: 'movepicker-close' })}</div>
-        <nav class="movepicker-crumbs" aria-label="${escape(t('Folder path'))}">
-          <button type="button" class="movepicker-crumb${cursor == null ? ' is-current' : ''}" data-cursor="">${t('Projects')}</button>
-          ${path.map(f => `<span class="projects-crumb-sep" aria-hidden="true">/</span><button type="button" class="movepicker-crumb${f.id === cursor ? ' is-current' : ''}" data-cursor="${escape(f.id)}">${escape(f.name)}</button>`).join('')}
-        </nav>
-        <div class="movepicker-list">
-          ${kids.length ? kids.map(f => {
-            const isBlocked = blocked.has(f.id);
-            const kidCount = childFolders(folders, f.id).length;
-            return `<button type="button" class="movepicker-row${isBlocked ? ' is-blocked' : ''}" data-into="${escape(f.id)}"${isBlocked ? ' disabled' : ''}>
-              <span class="movepicker-row-icon" aria-hidden="true">${FOLDER_ICON}</span>
-              <span class="movepicker-row-name">${escape(f.name)}</span>
-              ${kidCount ? `<span class="movepicker-row-chev" aria-hidden="true">${CHEVRON_ICON}</span>` : ''}
-            </button>`;
-          }).join('') : `<p class="movepicker-empty">${t('No sub-folders here.')}</p>`}
-        </div>
-        <div class="movepicker-foot">
-          <button type="button" class="btn movepicker-newfolder"${canDropHere ? '' : ' disabled'}>${FOLDER_PLUS_ICON}<span>${t('New folder')}</span></button>${teamMoveButtonHtml(items)}
-          <span class="projects-head-spacer"></span>
-          <button type="button" class="btn movepicker-cancel">${t('Cancel')}</button>
-          <button type="button" class="btn projects-render movepicker-confirm"${canDropHere ? '' : ' disabled'}>${t('Move to {name}', { name: curName })}</button>
-        </div>`;
-    };
+    const render = (): string => folderDestinationHtml({
+      title, adding, folders, cursor, blocked, children: sortFolders(childFolders(folders, cursor)), teamAction: teamMoveButtonHtml(items),
+    });
 
     // Focus the first meaningful control so keyboard users don't land on <body> or the ✕:
     // a folder to drill into, else the "Move to …" confirm, else the dialog shell itself

@@ -6,6 +6,8 @@ import { getSessionSource, readSourceProjects, readSourceSessions } from '../lib
 import { folderTile, sessionTile } from '../folder-tiles.ts';
 import { createTeamFolder, listTeamFolders, moveTeamFolderItem, teamFolderHref, teamFolderPath, teamItemFolder, TeamFolderError } from './team-folders.ts';
 import { icon, type IconName } from '../lib/icons.ts';
+import { chooseFiles } from '../lib/drop-file-picker.ts';
+import { uploadProjectFiles } from './team-project-upload.ts';
 import { actionButton, mountActionToolbar } from '../components/action-button.ts';
 import { tRaw } from '../i18n.ts';
 import type { ProjectsViewMode } from '../views/projects-view-options.ts';
@@ -173,6 +175,22 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
     }); }, false, 'link'); actions.append(copy);
     const canWrite = canWriteProject(project.myRole) && orgConfig()?.can?.['session.edit'] !== false;
     const canCreateSession = canWrite && orgConfig()?.can?.['session.create'] !== false && source.write?.projectOptions().canSave !== false;
+    const canUpload = canWrite && opts.tab === 'sessions' && orgConfig()?.sharing?.projectFiles;
+    const addFiles = canUpload ? button(tRaw('Add files'), () => {
+      chooseFiles('', async files => {
+        if (!current() || my !== ticket || !addFiles || addFiles.disabled) return;
+        addFiles.disabled = true;
+        try {
+          await uploadProjectFiles(project.id, opts.folderId || null, files);
+          if (current() && my === ticket) void load();
+        } finally { addFiles.disabled = false; }
+      });
+    }, false, 'upload') : null;
+    if (addFiles) {
+      // A folder must be resolved before its files can be placed.
+      addFiles.disabled = true;
+      actions.append(addFiles);
+    }
     if (source.write && canCreateSession && opts.tab === 'sessions') actions.append(button(tRaw('New file'), () => createFileAction?.(), false, 'filePlus'));
     if (source.write && canCreateSession) actions.append(button(tRaw('New session'), () => showNewSession(), true, 'filePlus'));
     if (canWrite) actions.append(button(tRaw('New folder'), () => createFolderAction?.(), false, 'folderPlus'));
@@ -237,6 +255,7 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
     while (ancestor && !seen.has(ancestor.id)) { seen.add(ancestor.id); chain.unshift(ancestor); ancestor = folders.find(f => f.id === ancestor!.parentId); }
     setBreadcrumbs([{ name: project.name, href: teamFolderHref(project.id), folder: null }, ...chain.map(entry => ({ name: entry.name, href: teamFolderHref(project.id, entry.id), folder: entry.id }))]);
     if (folder) head.querySelector('h2')!.textContent = folder.name;
+    if (addFiles && (!folderId || canOrganize)) addFiles.disabled = false;
     if (canOrganize) createFolderAction = showNewFolder;
     if (source.write && canCreateSession && (!folderId || canOrganize)) createFileAction = () => {
       closeNewFile?.();
