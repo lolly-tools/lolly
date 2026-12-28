@@ -1,0 +1,10 @@
+{
+  "name": "tauri-cli",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MPL-2.0",
+  "description": "The Tauri command line in the portable deb image.",
+  "dependencies": {
+    "@tauri-apps/cli": "2.11.2"
+  }
+}

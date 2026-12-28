@@ -27,13 +27,28 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
       curl \
       xz-utils \
-    && rm -rf /var/lib/apt/lists/* \
-    && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-       | sh -s -- -y --profile minimal --default-toolchain stable \
-    && mkdir -p /opt/tauri-cli /opt/lolly-sidecar-deps \
-    && npm install --prefix /opt/tauri-cli @tauri-apps/cli@2.11.2 \
-    && npm install --prefix /opt/lolly-sidecar-deps \
-       @esbuild/linux-x64@0.28.2 @resvg/resvg-js-linux-x64-gnu@2.6.2 \
+    && rm -rf /var/lib/apt/lists/*
+
+# The installer is one named release, checked before it runs. The toolchain is the one the
+# workflows build with. To move either, change the version and take the checksum from
+# https://static.rust-lang.org/rustup/archive/<version>/x86_64-unknown-linux-gnu/rustup-init.sha256
+# The checksum below was written offline: compare it with that file before the first build.
+# A wrong value stops the build.
+ARG RUSTUP_VERSION=1.28.2
+ARG RUSTUP_SHA256=20a06e644b0d9bd2fbdbfd52d42540bdde820ea7df86e92e533c073da0cdd43c
+ARG RUST_TOOLCHAIN=1.96.0
+RUN curl --proto '=https' --tlsv1.2 -sSf -o /tmp/rustup-init \
+      "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
+    && echo "${RUSTUP_SHA256}  /tmp/rustup-init" | sha256sum -c - \
+    && chmod 0755 /tmp/rustup-init \
+    && /tmp/rustup-init -y --no-modify-path --profile minimal --default-toolchain "${RUST_TOOLCHAIN}" \
+    && rm /tmp/rustup-init
+
+# Each lockfile names every package with its checksum, and no package script runs.
+COPY tauri-cli /opt/tauri-cli
+COPY lolly-sidecar-deps /opt/lolly-sidecar-deps
+RUN npm ci --prefix /opt/tauri-cli --ignore-scripts --no-audit --no-fund \
+    && npm ci --prefix /opt/lolly-sidecar-deps --ignore-scripts --no-audit --no-fund \
     && chmod -R a+rX /usr/local/rustup /usr/local/cargo /opt/tauri-cli /opt/lolly-sidecar-deps
 
 COPY cc-bfd /opt/lolly-linker/cc
