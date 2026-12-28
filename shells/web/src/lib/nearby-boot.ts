@@ -27,7 +27,7 @@
  * authoritatively in Rust (that is where the bytes are; a second TS codec would only
  * drift). Rust surfaces already-clean JSON:
  *   nearby_set_visible({name})     start advertising under a chosen name
- *   nearby_hide()                  stop advertising + the invite listener
+ *   nearby_hide()                  stop advertising, close the invite and transport listeners
  *   nearby_browse({on})            start/stop browsing for peers
  *   nearby_poll() -> {peers, invites}   current peer set + any pending inbound invites
  *   nearby_exchange_invite({peerId, token}) -> replyToken   (blocks until reply/timeout)
