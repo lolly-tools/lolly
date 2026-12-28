@@ -90,7 +90,7 @@ test('two selected tool cards dropped on the Projects tab become two sessions th
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   try {
-    const refs = await page.locator('.tool-masonry > .gtile[data-launcher-ref]:not(.gtile--unavailable)').evaluateAll((els) => els.slice(0, 2).map((el) => (el as HTMLElement).dataset.launcherRef!));
+    const refs = await page.locator('.tool-masonry > .gtile[data-tool-id][data-launcher-ref]:not(.gtile--unavailable)').evaluateAll((els) => els.slice(0, 2).map((el) => (el as HTMLElement).dataset.launcherRef!));
     assert.equal(refs.length, 2);
     await liftToolsToTab(page, refs);
     const ghost = page.locator('.launcher-drag-ghost, [data-drag-status-pill]');
@@ -159,7 +159,7 @@ test('a tool card held on the Projects tab opens Projects, drops into a folder, 
   const page = await openShell();
   try {
     const folder = await seed(page);
-    const ref = await page.locator('.tool-masonry > .gtile[data-launcher-ref]:not(.gtile--unavailable)').first().evaluate((el) => (el as HTMLElement).dataset.launcherRef!);
+    const ref = 'view:music';
     const home = page.url();
 
     await liftToolsToTab(page, [ref]);
@@ -186,6 +186,18 @@ test('a tool card held on the Projects tab opens Projects, drops into a folder, 
     assert.equal(saved.length, 1);
     assert.deepEqual(await folderRefs(page, folder), [saved[0]!.slot]);
     assert.match(page.url(), /#\/p/, 'a drop in Projects stays in Projects');
+    const slot = saved[0]!.slot;
+    assert.match(slot, /^__music__:/);
+    const seedValue = await page.evaluate(async slot => {
+      const { createBridge } = await import('/src/bridge/index.ts' as string);
+      const data = await (await createBridge()).state.load(slot);
+      return new URLSearchParams(data.__musicStudio.params).get('seed');
+    }, slot);
+    assert.ok(seedValue);
+    await page.locator(tile).first().dblclick();
+    await page.locator(`[data-open-session="${slot}"]`).first().click();
+    await page.waitForFunction(seed => document.querySelector<HTMLInputElement>('.ms-seed-input')?.value === seed, seedValue);
+    assert.match(page.url(), /#\/music\?/);
   } finally {
     await page.context().close();
     await closeBrowser();

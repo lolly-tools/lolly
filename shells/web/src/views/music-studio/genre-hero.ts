@@ -23,6 +23,7 @@ import { t, tRaw } from '../../i18n.ts';
 import { escape as escapeHtml } from '../../utils.ts';
 import { icon } from '../../lib/icons.ts';
 import { prefersReducedMotion } from '../../lib/a11y-prefs.ts';
+import { shuffleFamily } from '../../lib/music-shuffle.ts';
 import { fullTitle, genreIconNode, genreTitle } from '../../lib/genre-icons.ts';
 import type { LofiMood } from '../../../../../engine/src/lofi-compose.ts';
 import { genreWashes, type GenreTile } from './genre-colours.ts';
@@ -142,6 +143,8 @@ export interface GenreLock {
 
 /** What the status line says when the lock turns. */
 export function lockLine(locked: boolean, mood: LofiMood): string {
+  const family = shuffleFamily(mood);
+  if (locked && family) return tRaw('Shuffle keeps {genre} and picks another flavour and seed.', { genre: family.title });
   return locked
     ? tRaw('Shuffle keeps {genre} now, and draws a new seed and sound.', { genre: genreTitle(mood) })
     : t('Shuffle picks a new genre now.');

@@ -119,6 +119,26 @@ function buildGalleryDom() {
   };
 }
 
+test('a mixed selection saves a music project and a tool session with one Undo', async () => {
+  flushUndoToasts();
+  const host = fakeHost();
+  const projects = galleryToProjects(host, ref => ({ name: ref }));
+  const { musicStateFromProject, isMusicSlot } = await import('../lib/music-project.ts');
+  const refs = ['view:music', 'qr-code'];
+  assert.equal(projects.canAdd(refs), true);
+  const result = await projects.add(refs);
+  assert.equal(result.ok, true);
+  assert.equal(result.slots.length, 2);
+  const [song, qr] = result.slots;
+  assert.ok(isMusicSlot(song));
+  assert.ok(musicStateFromProject(host.sessions.get(song)));
+  assert.equal(host.sessions.get(qr!)?.__toolId, 'qr-code');
+  document.querySelector<HTMLButtonElement>('.undo-toast .undo-toast-btn')!.click();
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert.equal(host.sessions.size, 0);
+  flushUndoToasts();
+});
+
 test('gallery-to-Projects trip works via keyboard contextual strip with Open and Undo', async () => {
   localStorage.clear();
   sessionStorage.clear();

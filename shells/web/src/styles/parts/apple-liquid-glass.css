@@ -187,7 +187,7 @@ html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view
   .toast,
   .gp-hud,
   .lolly-gamepad-hud,
-  .lolly-tooltip
+  .lolly-tooltip:where(:not(.lolly-tooltip--action))
 ) {
   background: var(--ui-liquid-glass-bg);
   -webkit-backdrop-filter: var(--ui-liquid-glass-blur);

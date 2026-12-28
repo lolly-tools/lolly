@@ -148,7 +148,8 @@ export function projectsDropHooks(o: ProjectsDropContext): DropChooserHooks {
       if (shared && !(await import('../org/index.ts')).orgConfig()?.sharing?.projectFiles) return false;
       if (shared) {
         const { uploadProjectFiles } = await import('../org/team-project-upload.ts');
-        await uploadProjectFiles(shared.projectId, shared.folderId, files);
+        const res = await uploadProjectFiles(shared.projectId, shared.folderId, files);
+        if (res.error) showDropRejectedToast(res.error);
         if (o.mounted()) await o.refresh();
         return true;
       }
@@ -223,7 +224,8 @@ export function wireFolderTileFileDrops(root: HTMLElement, o: ProjectsDropContex
       import('../lib/archive-ingest.ts'),
     ]);
     const files = (await expandArchiveFiles([...rawFiles])).filter(f => !isIgnoredUploadName(f.name));
-    await uploadProjectFiles(projectId, folderId, files);
+    const res = await uploadProjectFiles(projectId, folderId, files);
+    if (res.error) showDropRejectedToast(res.error);
     if (o.mounted()) await o.refresh();
     return true;
   };

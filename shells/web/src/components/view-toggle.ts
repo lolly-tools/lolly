@@ -370,6 +370,20 @@ export function visibleViewTab(key: ViewToggleKey): HTMLElement | null {
   return [...document.querySelectorAll<HTMLElement>(`.view-toggle-opt[data-vt="${key}"]`)].find(link => link.getClientRects().length > 0) ?? null;
 }
 
+// A native tab can sit at the side while its HTML placeholder stays in the footer.
+export function projectsTabRect(tab: HTMLElement): DOMRect {
+  const root = tab.ownerDocument.documentElement;
+  const raw = root.dataset.nativeViewTabs === 'ios' && root.dataset.nativeTabsUncovered !== '1'
+    ? root.dataset.projectsDropRect : undefined;
+  if (raw) {
+    const [x, y, w, h] = raw.split(',').map(Number);
+    if (x != null && y != null && w && h && [x, y, w, h].every(Number.isFinite) && w > 0 && h > 0) {
+      return new DOMRect(x, y, w, h);
+    }
+  }
+  return tab.getBoundingClientRect();
+}
+
 /** Inject now and keep injecting across the component's internal rebuilds. The
  *  shadow root appears in the vendor's connectedCallback, which can land a
  *  frame after our innerHTML assignment - hence the short rAF retry. */

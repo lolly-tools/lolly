@@ -46,6 +46,38 @@ test('a completed touch hold explains before release and consumes its activation
   } finally { f.close(); }
 });
 
+test('selection holds show the current short action, then release without activation', async () => {
+  const f = fixture();
+  let clicks = 0;
+  f.button.addEventListener('click', () => clicks++);
+  f.button.removeAttribute('data-tip');
+  f.button.dataset.bulk = 'favourite';
+  f.button.title = 'Long desktop explanation';
+  f.button.innerHTML = '<svg></svg><span>Favourite</span>';
+  const tip = () => f.doc.querySelector('[role="tooltip"]');
+  try {
+    f.pointer('pointerover', { pointerType: 'mouse' });
+    assert.equal(tip(), null);
+    for (const name of ['Favourite', 'Unfavourite', 'Clear selection']) {
+      if (name === 'Clear selection') {
+        f.button.dataset.bulk = 'clear';
+        f.button.setAttribute('aria-label', name);
+        f.button.querySelector('span')!.remove();
+      } else f.button.querySelector('span')!.textContent = name;
+      f.pointer('pointerdown');
+      await new Promise(resolve => setTimeout(resolve, 530));
+      assert.equal(tip()?.textContent, name);
+      f.pointer('pointerup');
+      assert.equal(tip(), null);
+      assert.equal(f.button.title, 'Long desktop explanation');
+      f.button.click();
+      assert.equal(clicks, 0);
+    }
+    f.pointer('pointerdown'); f.pointer('pointerup'); f.button.click();
+    assert.equal(clicks, 1);
+  } finally { f.close(); }
+});
+
 test('scrolling, moving and cancelling a touch do not show help later', async () => {
   const f = fixture();
   try {

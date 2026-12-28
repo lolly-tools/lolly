@@ -332,6 +332,7 @@ export function paint(tview: ToolViewCtx): void {
             },
             // The controls are drawn by the stage kit, beside the picture (lib/stage-kit.ts).
             chrome: tview.stageKit.get(),
+            fitBox: tview.outerEl,
             reviewCollection: () => {
               void import('../studio3d-collection.ts').then(m => {
                 if (tview.contentEl.isConnected) m.openStudioCollection(tview.runtime, tview.host, () => tview.revisionChanged());

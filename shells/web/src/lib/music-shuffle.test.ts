@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isRetiredLead, LOFI_KEYS, LOFI_LEADS, LOFI_BASSES } from '../../../../engine/src/lofi-compose.ts';
 import { shuffleMusic, SHUFFLE_RANGES } from './music-shuffle.ts';
-import { LOFI_STATION_MOODS } from './neurospicy-lofi.ts';
+import { genreCardOf, LOFI_STATION_MOODS } from './neurospicy-lofi.ts';
 import { parseMusicState, musicStateParams } from '../views/music-studio.ts';
 
 /** A small seeded random source (mulberry32), so a shuffle can be replayed. */
@@ -109,4 +109,22 @@ test('Shift-shuffle keeps the style and the seed, and draws only the sound', () 
   // The sound still changes from one Shift-shuffle to the next.
   const sounds = new Set(Array.from({ length: 12 }, (_, i) => JSON.stringify(shuffleMusic(seeded(7000 + i), { keep: { mood: 'kora', seed: 1 } }).mix)));
   assert.ok(sounds.size > 1);
+});
+
+test('the genre lock rotates through the electronic flavours and Shift keeps the exact one', () => {
+  for (const card of ['meowcore', 'dnb'] as const) {
+    const family = LOFI_STATION_MOODS.filter(m => genreCardOf(m) === card);
+    const seen = new Set<string>();
+    for (let i = 0; i < family.length - 1; i++) {
+      const rand = () => (i + 0.5) / (family.length - 1);
+      seen.add(shuffleMusic(rand, { genre: card, bars: 16 }).mood);
+    }
+    assert.deepEqual(seen, new Set(family.filter(m => m !== card)));
+    const mood = family.find(m => m !== card)!;
+    assert.equal(shuffleMusic(seeded(17), { genre: mood, hidden: new Set(family.filter(m => m !== card)) }).mood, card);
+    assert.equal(shuffleMusic(seeded(19), { genre: mood, hidden: new Set(family) }).mood, mood);
+    const kept = shuffleMusic(seeded(77), { keep: { mood, seed: 808 } });
+    assert.equal(kept.mood, mood);
+    assert.equal(kept.seed, 808);
+  }
 });

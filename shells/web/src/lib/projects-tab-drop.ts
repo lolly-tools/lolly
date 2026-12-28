@@ -8,7 +8,7 @@
  * drag, so the tab answers both here and each grid keeps the drag it has.
  */
 import { announce } from '../a11y.ts';
-import { visibleViewTab } from '../components/view-toggle.ts';
+import { projectsTabRect, visibleViewTab } from '../components/view-toggle.ts';
 import { createFolderStore, type FolderHost } from '../folders.ts';
 import { t, tRaw } from '../i18n.ts';
 import { planCopies } from './plan-copies.ts';
@@ -175,13 +175,14 @@ function readProjectsTab(): { el: HTMLElement; rect: DOMRect } | null {
   if (
     cachedProjectsTab?.el.isConnected &&
     !cachedProjectsTab.el.closest('[hidden], [inert]') &&
+    document.documentElement.dataset.nativeViewTabs !== 'ios' &&
     now - cachedProjectsTab.at < 150
   ) {
     return cachedProjectsTab;
   }
   const el = visibleViewTab('projects');
   if (!el) { cachedProjectsTab = null; return null; }
-  const rect = el.getBoundingClientRect();
+  const rect = projectsTabRect(el);
   if (rect.width <= 0) { cachedProjectsTab = null; return null; }
   cachedProjectsTab = { el, rect, at: now };
   return cachedProjectsTab;

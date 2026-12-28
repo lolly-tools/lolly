@@ -2133,6 +2133,43 @@
         "hiphop",
         "breakbeat"
       ]
+    },
+    {
+      "id": "meowcore",
+      "name": "MeowCore",
+      "title": "Free MeowCore background music generator: make your own, free with credit",
+      "description": "Make MeowCore music in your browser. Put a kitten on the tune, a choir of cats on the chords and a purr on bass. Free with credit under CC BY 4.0.",
+      "lead": "A kitten sings up the chord. A big cat sings back down. Pick a beat for the pair, from two-step garage to a sleepy lullaby.",
+      "sound": [
+        "The first sound is Meowee, a little swoop that ends on a high ee. The kitten can carry a vowel across several notes before the pitch dips at the end of the line. Listen for the two cats taking turns when the drums fall away.",
+        "Kitten electro opens the set. Try Two-step tabby for a skipping beat, Zoomies D&B for a quick break or Dubstep growl for a low, rough bass. Catnip funk and Alley swing put the trills on a looser beat.",
+        "Pixel paws plays with game sounds. Tinsel pop brings out the sleigh bells. In Catnap the drums soften and the cats leave a little more air between phrases. In Puppy bounce a dog answers the kitten with a short bark over a funky house beat."
+      ],
+      "uses": [
+        "Pet videos and family films",
+        "Game soundtracks",
+        "Christmas cards",
+        "Dance clips"
+      ],
+      "faq": [
+        {
+          "q": "Are the cats recorded?",
+          "a": "Your browser makes the sounds. The pitch bends as the cat opens and closes its mouth, and a fast pulse gives the bass its purr."
+        },
+        {
+          "q": "Can the kitten sing over another beat?",
+          "a": "Yes. Pick another genre and choose the kitten on Melody. The cat instruments are available on Chords and Bass too."
+        },
+        {
+          "q": "How do I keep the tune and take out the cat calls?",
+          "a": "Switch off Voices in the effects. The meows on Melody, Chords and Bass keep playing. To take out just the opening Meowee, turn off the producer tag."
+        }
+      ],
+      "related": [
+        "electro",
+        "dnb",
+        "jingle"
+      ]
     }
   ]
 }

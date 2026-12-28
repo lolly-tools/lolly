@@ -13,6 +13,17 @@
   font-size: var(--fs-sm);
 }
 
+.ws-note-guide {
+  background: hsl(var(--muted) / 0.6);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  line-height: 1.45;
+  overflow-y: auto;
+  flex: 0 0 auto;
+  max-height: 40%;
+}
+.ws-note-guide summary { cursor: pointer; font-weight: 600; }
+.ws-note-guide p { margin: 6px 0 0; }
 .ws-threads-toolbar {
   display: flex;
   align-items: center;
@@ -349,6 +360,7 @@
 }
 
 .ws-composer-row textarea {
+  min-width: 0;
   flex: 1 1 auto;
   min-height: 36px;
   resize: vertical;

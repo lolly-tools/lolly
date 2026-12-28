@@ -37,6 +37,19 @@ function newer(next: Field, prior?: Field): boolean {
   return !prior || next.tick > prior.tick || (next.tick === prior.tick && next.author > prior.author);
 }
 
+function sameValue(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((v, i) => sameValue(v, b[i]));
+  }
+  const ak = Object.keys(a as Record<string, unknown>);
+  const bk = Object.keys(b as Record<string, unknown>);
+  if (ak.length !== bk.length) return false;
+  return ak.every(k => Object.hasOwn(b, k) && sameValue((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+}
+
 function linkEditor(port: WindowPort, editor: LocalEditor) {
   const scope = port.scope();
   const author = crypto.randomUUID();
@@ -115,7 +128,7 @@ function linkEditor(port: WindowPort, editor: LocalEditor) {
     // Keep their ordering information without marking a clean document dirty.
     for (const [id, field] of accepted) {
       const prior = baseline.get(id);
-      if (prior && (prior.restoreTokenRef ?? null) === field.ref && Object.is(prior.value, field.value)) {
+      if (prior && (prior.restoreTokenRef ?? null) === field.ref && sameValue(prior.value, field.value)) {
         fields.set(id, field);
         pending.delete(id);
         accepted.delete(id);

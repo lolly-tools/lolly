@@ -212,6 +212,8 @@ const NET_REEXPORT = 'shells/web/src/bridge/net.ts';
 const KNOWN_SHELLS = ['chrome-extension', 'cli', 'linux-browser-app', 'tauri-desktop', 'tauri-mobile', 'tauri-shared', 'tui', 'web'];
 
 const SKIP_DIR = new Set(['node_modules', 'dist', 'target', '.git', 'gen', 'lib', 'vendor']);
+// Generated docs output (e.g. shells/web/public/info/form.<hash>.js), not shell bridge code.
+const SKIP_REL = new Set(['shells/web/public/info']);
 const SCAN_EXT = ['.ts', '.tsx', '.js', '.mjs'];
 
 function* walk(dir: string): Generator<string> {
@@ -220,6 +222,7 @@ function* walk(dir: string): Generator<string> {
   for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
     if (e.name.startsWith('.') || SKIP_DIR.has(e.name)) continue;
     const p = join(dir, e.name);
+    if (SKIP_REL.has(relative(ROOT, p).split('\\').join('/'))) continue;
     if (e.isDirectory()) yield* walk(p);
     else if (SCAN_EXT.some(x => e.name.endsWith(x))) yield p;
   }

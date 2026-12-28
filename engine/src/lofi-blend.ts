@@ -170,11 +170,12 @@ export function blendBars(
     // Drop 2 switch-up: primary harmony + key, secondary palette + drum drive + candy.
     if (isAltDrop) {
       const keepPrimary = bar.notes.filter((n) => n.voice === 'keys' || n.voice === 'soar' || n.voice === 'crash' || n.voice === 'riser' || n.voice === 'tag' || n.voice === 'hey');
+      const hasPrimaryDownbeatCrash = keepPrimary.some((n) => n.voice === 'crash' && n.beat < 0.5);
       const fromSecondary = sec.notes
+        .filter((n) => !(hasPrimaryDownbeatCrash && n.voice === 'crash' && n.beat < 0.5))
         .filter((n) => DRUM_VOICES.has(n.voice) || n.voice === 'bass' || n.voice === 'lead' || CANDY_VOICES.has(n.voice))
         .map((n) => adaptNote(n, bar.tones));
       const merged: LofiNote[] = [...keepPrimary, ...fromSecondary];
-      // Prevent duplicating a downbeat crash already kept from primary.
       merged.sort((a, b) => a.beat - b.beat);
       return {
         ...bar,

@@ -1416,6 +1416,29 @@
         "lowDb": -3.1,
         "stereo": 0.93
       }
+    },
+    {
+      "style": "meowcore",
+      "seed": 101,
+      "bars": 64,
+      "anchorBar": 16,
+      "anchorSection": "drop",
+      "bpm": 125,
+      "key": "D♭ major",
+      "file": "meowcore.m4a",
+      "bytes": 180189,
+      "sha256": "760452a0dddbb6aaeb97dfa8aa13d0c1558a0e8dcde9d563c6b410fc1889b99e",
+      "declaration": "Made with Lolly's music generator (procedural, no AI). Style MeowCore, seed 101.",
+      "licence": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/. Credit: Music made with Lolly (https://lolly.tools), CC BY 4.0.",
+      "measured": {
+        "scratches": 0,
+        "rmsDb": -22,
+        "peakDb": -5.3,
+        "dipDb": -3.1,
+        "liftDb": 3.1,
+        "lowDb": -2.3,
+        "stereo": 1
+      }
     }
   ]
 }

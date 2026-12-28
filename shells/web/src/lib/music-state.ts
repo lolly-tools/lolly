@@ -7,6 +7,7 @@
  * (lib/lofi-tune.ts) and the Neurospicy player all read a track the same way.
  */
 import { isOverNote, isPitchedPerc, liveLead, lofiBarSeconds, lofiTrack, rootPitchClass, transposeChordName, BASS_ALIASES, LOFI_TAGS, LOFI_MOODS, LOFI_KEYS, LOFI_LEADS, LOFI_BASSES, LOFI_SNARES, LOFI_HATS, type LofiBar, type LofiMood, type LofiStyle, type LofiTagChoice, type LofiTuneInfo } from '../../../../engine/src/lofi-compose.ts';
+import { isMeow, SUNG_TAG_SECONDS } from '../../../../engine/src/lofi-meow.ts';
 import { BLENDABLE_MOODS, isBlendableMood } from '../../../../engine/src/lofi-blend.ts';
 import { LOFI_KITS, type LofiKit } from './lofi-drums.ts';
 import { LOFI_MIX, type LofiMix, type LofiSettings } from './lofi-station.ts';
@@ -24,7 +25,7 @@ export const BPM_RANGE = [50, 220] as const;
 /** How far the key can be moved, in semitones each way. */
 export const TRANSPOSE_RANGE = 6;
 /** The voices that carry a pitch, which a change of key moves (the drums and sweeps stay). */
-export const PITCHED_VOICES = new Set<string>(['keys', 'lead', 'bass', 'soar', 'bwah', 'sparkle', 'game', 'hey', 'vox', 'tag', 'layer', 'blip', 'coin', 'phaser', 'didge', 'fm', 'pad', 'siren', 'scratch', 'impact', 'braam', 'subdrop']);
+export const PITCHED_VOICES = new Set<string>(['cat', 'keys', 'lead', 'bass', 'soar', 'bwah', 'sparkle', 'game', 'hey', 'vox', 'tag', 'layer', 'blip', 'coin', 'phaser', 'didge', 'fm', 'pad', 'siren', 'scratch', 'impact', 'braam', 'subdrop']);
 
 /**
  * The kinds of effect a person can turn on or off, and which family each effect voice is in.
@@ -39,7 +40,7 @@ export const PITCHED_VOICES = new Set<string>(['keys', 'lead', 'bass', 'soar', '
  */
 export const FX_FAMILIES = ['voices', 'console', 'sparkles', 'sweeps', 'birds', 'waves'] as const;
 export type FxFamily = typeof FX_FAMILIES[number];
-const FX_FAMILY: Partial<Record<string, FxFamily>> = { hey: 'voices', tag: 'voices', magpie: 'birds', kookaburra: 'birds', game: 'console', coin: 'console', fm: 'console', sparkle: 'sparkles', blip: 'sparkles', riser: 'sweeps', phaser: 'sweeps', wave: 'waves', siren: 'sweeps', whipbird: 'birds', lorikeet: 'birds', scratch: 'sweeps' };
+const FX_FAMILY: Partial<Record<string, FxFamily>> = { cat: 'voices', ruff: 'voices', hey: 'voices', tag: 'voices', magpie: 'birds', kookaburra: 'birds', game: 'console', coin: 'console', fm: 'console', sparkle: 'sparkles', blip: 'sparkles', riser: 'sweeps', phaser: 'sweeps', wave: 'waves', siren: 'sweeps', whipbird: 'birds', lorikeet: 'birds', scratch: 'sweeps' };
 /** Whether a style places its own birds: the Aussie birds' own (lib/aussie-birds.ts), Noosacore, whose composer sings its magpie (engine/src/lofi-noosa.ts), and Arnhem Land, whose composer places its whipbird (engine/src/lofi-arnhem.ts). */
 const ownBirds = (mood: LofiMood): boolean => OWN_BIRDS.has(mood) || mood === 'noosa' || mood === 'arnhem';
 /** The families a style has to be given (`birds`, `waves`) rather than having its own to turn off. */
@@ -257,6 +258,14 @@ export function shapeBar(s: MusicState): (bar: LofiBar) => LofiBar {
     if (sprinkle) out = sprinkleBirds(out, bar.tune);
     if (sea) out = sprinkleWaves(out, bar.tune);
     const tune = changed(bar.tune);
+    if (tune.bpm !== bar.tune.bpm && isMeow(tune.mood)) {
+      const tag = out.notes.find(n => n.voice === 'tag' && n.beat === 0 && LOFI_TAGS[n.mod!] === 'meowee');
+      if (tag) {
+        const dur = SUNG_TAG_SECONDS * tune.bpm / 60;
+        const notes = out.notes.filter(n => n.voice !== 'lead' || n.beat >= dur);
+        out = { ...out, notes: notes.map(n => n === tag ? { ...tag, dur } : n) };
+      }
+    }
     return tune === bar.tune ? out : { ...out, tune };
   };
 }

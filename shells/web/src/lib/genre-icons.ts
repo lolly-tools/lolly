@@ -81,6 +81,7 @@ export const GENRE_ICON: Record<LofiMood, GenreGlyph> = {
   trailer: { own: 'clapperboard' },
   italo: { own: 'mirrorball' }, balearic: { own: 'sunset' },
   dnbJump: { set: 'zap' }, dnbDark: { set: 'moon' }, dnbLiquid: { set: 'waves' }, dnbDeep: { inst: 'audioWaveform' }, dnbRave: { set: 'sparkle' },
+  meowcore: { inst: 'cat' }, meowGarage: { set: 'neuroBeat' }, meowZoomies: { set: 'zap' }, meowDub: { own: 'speaker' }, meowFunk: { inst: 'guitar' }, meowSwing: { inst: 'piano' }, meowPixel: { inst: 'gamepad' }, meowSnow: { own: 'snowflake' }, meowNap: { set: 'moon' }, meowBounce: { inst: 'cat' },
   jingle: { own: 'bell' }, jingleCarol: { own: 'fir' }, jingleFireside: { set: 'flame' }, jingleWall: { set: 'star' }, jinglePop: { own: 'present' }, jingleRock: { inst: 'guitar' }, jingleNutcracker: { set: 'sparkle' }, jingleMarket: { own: 'tuba' }, jingleSnow: { own: 'snowflake' },
   percussive: { own: 'dustbin' }, percBuckets: { own: 'bucket' }, percBody: { own: 'hand' }, percKitchen: { own: 'fryingPan' }, percBrooms: { own: 'broom' }, percPipes: { own: 'tubes' }, percWorkshop: { set: 'hammer' }, percCourt: { own: 'basketball' }, percOffice: { set: 'coffee' },
   lofiFocus: { set: 'timer' }, lofiDrift: { set: 'cloud' }, lofiSoul: { set: 'heart' }, lofiFunk: { set: 'zap' }, lofiJazz: { inst: 'piano' }, lofiZen: { own: 'flower' }, lofiCinema: { own: 'clapperboard' },
@@ -115,7 +116,7 @@ const GROUP_MOODS: Record<GenreCategory, readonly LofiMood[]> = {
   chill: ['warm', 'lateNight', 'rainy', 'lofiHouse', 'balearic', 'triphop', 'dream', 'citypop', 'sings', 'fantasy', 'botanica', 'noosa'],
   rock: ['rock', 'punk', 'grunge', 'stoner', 'metal', 'shoegaze', 'surf', 'country', 'ska'],
   soul: ['blues', 'jazz', 'swing', 'soul', 'funk', 'rnb', 'hiphop', 'yacht', 'reggae'],
-  club: ['italo', 'nudisco', 'funkyHouse', 'ukGarage', 'breakbeat', 'dnb', 'jungle', 'electro', 'privateSchool'],
+  club: ['italo', 'nudisco', 'funkyHouse', 'ukGarage', 'breakbeat', 'dnb', 'jungle', 'electro', 'meowcore', 'privateSchool'],
   bass: ['dubstep', 'brostep', 'sugar', 'sherbert', 'synthwave', 'chiptune', 'acid', 'trailer'],
   world: ['persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'spanish', 'straya', 'arnhem', 'kpop', 'salsa', 'oompa', 'mandopop', 'cpop', 'jingle', 'percussive'],
 };
