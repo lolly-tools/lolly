@@ -285,6 +285,9 @@ Only an owner may create or remove an owner-mapped local group, assign owner mem
 change an owner account's local groups. The same applies to groups that have owner-only
 grants. Admins may manage groups within their own role.
 
+Only an owner can copy or renew the link of an invitation that gives owner access, or issue a
+sign-in link to a person who has an owner-only permission.
+
 <!--i:eti-user-check-->
 ## Guest write authority
 

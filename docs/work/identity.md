@@ -63,7 +63,7 @@ There is no sign-up and no email is sent. A person gets a password like this:
 ::: timeline
 - <!--i:usercheck--> An admin or owner invites the address, or the address is already admitted by the lists or belongs to an account.
 - <!--i:link--> In the console, they press **Copy sign-in link** on the invitation, or **Copy password link** on the person. The console copies a one-time link and shows its expiry.
-- <!--i:mail--> They send the link themselves, by chat or email. It works once, for 7 days. A new link for the same address cancels any unused one.
+- <!--i:mail--> They send the link themselves, by chat or email. It works once, for 7 days. A new link for the same address cancels any unused one. Only an owner can issue one for a person with owner access or an owner-only permission.
 - <!--i:lock--> The person opens the link, sees their address and chooses a password: 12 to 256 characters, and not the address. The same page asks for an optional name (1 to 80 characters), which becomes the account's display name in People lists, presence and notices.
 :::
 

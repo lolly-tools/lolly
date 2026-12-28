@@ -487,8 +487,8 @@ bound principal (`user:<id>` or `svc_<id>`) without handing out a bearer service
 - Callers `POST /api/v1/triggers/:id` with `x-lolly-timestamp` (Unix seconds or milliseconds) and
   `x-lolly-signature: v1=<hex-hmac-sha256>` over `<timestamp>.<rawBody>`.
 - Lolly Work rejects timestamps outside `replayWindowSec` (10 to 3,600 seconds, default 300) and
-  records every `(trigger_id, nonce)` in `inbound_trigger_replays` so a captured payload cannot be
-  replayed inside the window.
+  records every signed message, and every nonce sent with one, in `inbound_trigger_replays`. The same
+  body with the same timestamp counts once, even with a new nonce.
 
 <!--i:eti-sparkles-->
 ## Connect an agent over MCP
