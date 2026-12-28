@@ -63,7 +63,9 @@ export function editScalar(field: EditField, raw: unknown, palette: Palette): Sc
   const literal: Scalar = { kind: 'matched', value: raw, via: 'literal' };
   if (typeof raw !== 'string' || raw.length > 128 || !raw.trim()) return literal;
   const text = raw.trim();
-  if (field.type === 'boolean' && /^(true|false)$/i.test(text)) return { kind: 'matched', value: text.toLowerCase() === 'true', via: 'boolean' };
+  if (field.type === 'boolean' && /^(true|false|yes|no|on|off)$/i.test(text)) {
+    return { kind: 'matched', value: /^(true|yes|on)$/i.test(text), via: 'boolean' };
+  }
   if (field.type === 'number' && /^-?\d+(\.\d+)?$/.test(text) && String(Number(text)) === text && Math.abs(Number(text)) <= Number.MAX_SAFE_INTEGER) {
     return { kind: 'matched', value: Number(text), via: 'number' };
   }
