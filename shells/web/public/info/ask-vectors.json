@@ -3,10 +3,10 @@
   "model": "embed",
   "upstream": "Xenova/all-MiniLM-L6-v2",
   "dim": 384,
-  "count": 2998,
+  "count": 2999,
   "dtype": "q8",
-  "corpusHash": "f3292fe5379eee42e7697bfc4b31460ed27953d3139a3af5d1a936ea4da1ee5c",
-  "recordsHash": "07d6baba1f1963dfde0c993008334b96f0f1a752391b1e3d2de70a2c07537354",
-  "binSha256": "29795aab5e69aec22a01f875f5240390652b5ecb8a27d231982cfa4a6a288787",
-  "builtAt": "2026-12-28T20:35:14.687Z"
+  "corpusHash": "3ca3ad0ddc09a42c7e112a8454fe5307e5ef011b6c0f7f19c26993dc5e82348f",
+  "recordsHash": "b7423c2185c96d92bd05225eeb342b79f3924030367ceeffacba63dbc2389965",
+  "binSha256": "35046cde1c48b0e52ac207955c4f13409b3a6e5882fbf327fc99e6c3a0e86449",
+  "builtAt": "2026-12-28T21:02:34.893Z"
 }
