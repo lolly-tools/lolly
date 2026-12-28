@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /** Stable recipe ids, independent of picker order and translated headings. */
-export const STUDIO_LANDSCAPES = ['beach', 'ocean', 'aerial', 'swell', 'swiss', 'glacier', 'austria', 'noosa', 'main-beach', 'sunshine', 'river', 'everglades', 'city', 'southbank', 'riverside', 'wynnum', 'moreton-bay', 'paddington', 'red-hill', 'stuart', 'mindil', 'nightcliff', 'cradle', 'hong-kong', 'guangzhou', 'linuxcaffe', 'calgary', 'london', 'prague', 'nuremberg', 'algarve', 'andalusia', 'jungle', 'road', 'country'] as const;
+export const STUDIO_LANDSCAPES = ['beach', 'ocean', 'aerial', 'swell', 'swiss', 'glacier', 'austria', 'noosa', 'main-beach', 'sunshine', 'river', 'everglades', 'city', 'southbank', 'riverside', 'wynnum', 'moreton-bay', 'paddington', 'red-hill', 'stuart', 'mindil', 'nightcliff', 'cradle', 'hong-kong', 'guangzhou', 'linuxcaffe', 'calgary', 'london', 'prague', 'nuremberg', 'algarve', 'andalusia', 'jungle', 'road', 'country', 'berlaymont', 'timpanogos', 'data-centre', 'server-room', 'office', 'boardroom'] as const;
 export const STUDIO_DAYLIGHTS = ['day', 'overcast', 'dawn', 'gold', 'blue', 'night'] as const;
 export const STUDIO_PHOTO_STYLES = ['natural', 'editorial', 'cinematic', 'kodachrome', 'pastel', 'monochrome'] as const;
 export const STUDIO_VANTAGES = ['default', 'low', 'eye', 'overlook', 'aerial'] as const;

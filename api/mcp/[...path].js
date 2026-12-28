@@ -1683,6 +1683,13 @@ var init_tool_schema = __esm({
               maxLength: 16,
               description: "Short URL-param alias for compact links (e.g. textColor -> tc). A WIRE CONTRACT once shipped: links carry it forever, so never rename or reuse one. Lowercase alphanumeric; must be unique within the tool across all input ids and urlKeys, must not be a reserved URL param, and must not start with _ (the reserved namespace) - validate-catalog enforces all three."
             },
+            editAliases: {
+              description: "Short alternative names for this control in edit requests. These do not grant access or change stored keys.",
+              type: "array",
+              maxItems: 12,
+              uniqueItems: true,
+              items: { type: "string", maxLength: 64, pattern: "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$" }
+            },
             label: {
               type: "string"
             },
@@ -5146,7 +5153,7 @@ var STUDIO_LANDSCAPES, STUDIO_DAYLIGHTS, STUDIO_PHOTO_STYLES, STUDIO_VANTAGES, S
 var init_studio3d_v1 = __esm({
   "packages/core/src/studio3d-v1.ts"() {
     "use strict";
-    STUDIO_LANDSCAPES = ["beach", "ocean", "aerial", "swell", "swiss", "glacier", "austria", "noosa", "main-beach", "sunshine", "river", "everglades", "city", "southbank", "riverside", "wynnum", "moreton-bay", "paddington", "red-hill", "stuart", "mindil", "nightcliff", "cradle", "hong-kong", "guangzhou", "linuxcaffe", "calgary", "london", "prague", "nuremberg", "algarve", "andalusia", "jungle", "road", "country"];
+    STUDIO_LANDSCAPES = ["beach", "ocean", "aerial", "swell", "swiss", "glacier", "austria", "noosa", "main-beach", "sunshine", "river", "everglades", "city", "southbank", "riverside", "wynnum", "moreton-bay", "paddington", "red-hill", "stuart", "mindil", "nightcliff", "cradle", "hong-kong", "guangzhou", "linuxcaffe", "calgary", "london", "prague", "nuremberg", "algarve", "andalusia", "jungle", "road", "country", "berlaymont", "timpanogos", "data-centre", "server-room", "office", "boardroom"];
     STUDIO_DAYLIGHTS = ["day", "overcast", "dawn", "gold", "blue", "night"];
     STUDIO_PHOTO_STYLES = ["natural", "editorial", "cinematic", "kodachrome", "pastel", "monochrome"];
     STUDIO_VANTAGES = ["default", "low", "eye", "overlook", "aerial"];

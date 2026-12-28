@@ -323,6 +323,8 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `dxf-import.ts` | DXF import: the flat entity list from the shell's tag reader to paths, text and a report. | yes | `tests/dxf-import.test.ts` | – |
 | `dxf.ts` | DXF (AutoCAD Drawing Interchange) emitter - pure, DOM-free, platform-agnostic. | yes | `tests/dxf.test.ts` | yes |
 | `edge-trace.ts` | edge-trace.ts - the edges in a picture as polylines, so whoever draws by hand (an agent placing a path box, a person tracing a subject) knows where the lines really are (plans/289 sections 6 and 10). | yes | indirect | – |
+| `edit-names.ts` | Names are local to one snapshot of one tool. | no | indirect | – |
+| `edit-rules.ts` | Resolve a proposed edit against current control names and choices. | no | `tests/edit-rules.test.ts` | – |
 | `embed.ts` | Embed URL grammar - the portable surface of tool composition. | yes | `tests/embed.test.ts` | – |
 | `emf.ts` | EMF (Enhanced Metafile) emitter - pure, DOM-free, platform-agnostic. | yes | `tests/emf.test.ts` | – |
 | `emoji-author.ts` | Author a versioned set from labelled SVGs. | no | `tests/emoji-author.test.ts` | – |
@@ -451,6 +453,8 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `lockup.ts` | Pure mark placement. | yes | `tests/lockup.test.ts` | – |
 | `lofi-arnhem.test.ts` |  | no | none | – |
 | `lofi-arnhem.ts` | Arnhem Land: the region's band music today, the parts of the Arnhem Land style that lib/lofi-compose.ts's dance path hands to this module. | no | none | – |
+| `lofi-blend.test.ts` |  | no | none | – |
+| `lofi-blend.ts` | Cross-genre blend overlay (following the JINGLE_BASE overlay pattern): keeps the primary track's tempo, key, chord progression, harmony, and song arc locked while weaving a secondary electronic genre into Drop 2… | no | none | – |
 | `lofi-botanica.test.ts` | Botanica's composer (lofi-botanica.ts), through composeLofiTune. | no | none | – |
 | `lofi-botanica.ts` | Botanica, also called petalcore: acoustic instruments and the sounds of a place outdoors under granular pads and digital glitches, organic warmth with a weathered, futuristic edge. | no | none | – |
 | `lofi-break-chop.test.ts` | The chopped breaks (lofi-break-chop.ts) and the jungle genre (lofi-jungle.ts). | no | none | – |
@@ -469,6 +473,8 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `lofi-cpop.ts` | Mandopop and C-Pop: the dance composer's Chinese pop tunes, written here so the composer's own module (lofi-compose.ts) only hands the tune over, as salsa's and oompa's are. | no | none | – |
 | `lofi-future.test.ts` | How a future-bass chord moves, and how a drop's chords vary (lofi-future.ts). | no | none | – |
 | `lofi-future.ts` | How a future-bass chord moves (the keys `future`, Sherbert's chords), and how a drop's chords change from bar to bar. | no | none | – |
+| `lofi-hooks.test.ts` |  | no | none | – |
+| `lofi-hooks.ts` | Locked rhythmic pocket and distinct per-genre 8-bar A-A'-B-A hook composer for modern electronic moods. | no | none | – |
 | `lofi-jingle.test.ts` | Jingle Bells (lofi-jingle.ts): its flavours, the season's parts each is dressed with, and the last chorus's lift. | no | none | – |
 | `lofi-jingle.ts` | Jingle Bells: Christmas music, one genre with nine flavours. | no | none | – |
 | `lofi-jungle.ts` | Jungle: chopped funk breaks at 160 to 175 bpm over a deep dub sub, the way the music was made on samplers in the early nineties. | no | none | – |

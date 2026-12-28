@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { highlandSurface } from './scenery-highlands.ts';
+import { timpanogosSurface } from './scenery-timpanogos.ts';
 import { isCoast, isHighland, type Landscape } from './scenery-views.ts';
 import * as THREE from 'three';
 
@@ -75,7 +76,9 @@ export function terrainMaterial(kind: Landscape, shade: Uint8Array, table: Float
       base*=vec3(.78,.77,.71)+roughness*.46;
       base*=max(.38,.48+.46*grain+.30*dust+.18*grit);
       ${
-        isHighland(kind)
+        kind === 'timpanogos'
+          ? timpanogosSurface
+          : isHighland(kind)
           ? highlandSurface(kind === 'glacier', kind === 'cradle')
           : isCoast(kind) || kind === 'beach' || kind === 'noosa' || kind === 'ocean'
             ? `

@@ -337,6 +337,7 @@ export class StudioRenderer implements StudioSceneHost<HTMLCanvasElement, THREE.
       revision = ++this.revision;
     if (recipe.scenery) {
       const { StudioScenery } = await import('./scenery.ts');
+      const inside = await StudioScenery.furniture(recipe.scenery);
       signal.throwIfAborted();
       while (this.hold) {
         await this.hold.released;
@@ -344,7 +345,7 @@ export class StudioRenderer implements StudioSceneHost<HTMLCanvasElement, THREE.
       }
       const key = StudioScenery.keyFor(recipe.scenery);
       if (this.scenery?.key !== key) {
-        const next = new StudioScenery(recipe.scenery);
+        const next = new StudioScenery(recipe.scenery, inside);
         this.scenery?.dispose();
         this.scenery = next;
       }

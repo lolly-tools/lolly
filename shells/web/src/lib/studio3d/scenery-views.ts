@@ -45,9 +45,17 @@ export const views: Record<Landscape, View> = {
   nuremberg: [2.4, -3, true],
   guangzhou: [3.7, -4, true],
   'hong-kong': [2.6, -4, true],
+  berlaymont: [1.55, -9.5, false, 6],
+  timpanogos: [2.5, -9.5, false, 4],
+  'data-centre': [1.52, 1.5, false, 9],
+  'server-room': [1.58, 5, false, 2.6],
+  office: [1.62, 3.5, false, 6],
+  boardroom: [1.62, 7, false, 1.8],
 };
 export const isHighland = (k: Landscape) =>
-  k === 'swiss' || k === 'glacier' || k === 'austria' || k === 'cradle';
+  k === 'swiss' || k === 'glacier' || k === 'austria' || k === 'cradle' || k === 'timpanogos';
+export const isRoom = (k: Landscape) =>
+  k === 'data-centre' || k === 'server-room' || k === 'office' || k === 'boardroom';
 export const isUnderwater = (k: Landscape) => k === 'reef' || k === 'abyss';
 export const isCoast = (k: Landscape) =>
   k === 'sunshine' || k === 'main-beach' || k === 'mindil' || k === 'nightcliff' || k === 'algarve';

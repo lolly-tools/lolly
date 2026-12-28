@@ -35,6 +35,8 @@ Choose **Scenery** under **Create**, then open **Landscape**. Try **Glacier cres
 
 Explore a place from several angles. In **Noosa**, compare the surf at **Sunshine Beach** with the paperbark reflections in **Noosa Everglades**. In **Brisbane**, move from the river to the rooftops of **Paddington** or **Red Hill**. The landscapes take inspiration from real places. Distances and landmarks are imagined.
 
+Go indoors with **Modern data centre**, **Dated data centre**, **Modern office** or **Boardroom**. The camera stays inside the walls, daylight comes through the windows and the lamps take over at **Night**. Outdoors, try **European Commission** in Brussels or **Mount Timpanogos** above Pleasant Grove, Utah.
+
 Start in **Day** for sunlight. Try **Gold** for warm, low light or **Blue** for dusk. The city lights come on at dusk. Under **Shading**, choose **Natural** for surface detail and reflected light, **Illustrated** for simpler shapes and bolder colour, or **Duotone** to map shadows and highlights to two colours. Pick contrasting colours from your brand palette. Switching shading keeps the camera and layout.
 
 **Variation** changes the layout. Keep the number to return to the same landscape in this version.

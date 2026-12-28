@@ -118,6 +118,8 @@ export interface TableEditorSpec {
 export interface InputSpec {
   id: string;
   type: InputType;
+  /** Alternative names for edit requests. Never keys in links or saved state. */
+  editAliases?: string[];
   label?: string;
   help?: string;
   /** Always-visible fine print above the control (help hides behind an info

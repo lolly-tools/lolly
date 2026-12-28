@@ -10,6 +10,7 @@
  * is already different between the speakers, above `from`, so the low end stays in the
  * middle and the mix still sums to one channel cleanly.
  */
+import { usesElectroMixBus } from './lofi-mix-bus.ts';
 import type { LofiMood } from '../../../../engine/src/lofi-compose.ts';
 
 interface Finish {
@@ -31,20 +32,20 @@ const FINISH: Partial<Record<LofiMood, Finish>> = {
   sherbert: { side: 3, from: 500, air: 4, airFrom: 4800, lift: 3 },
   // The bass styles: warm clean mids, mono sub, and open uncompressed air above 9 kHz
   // (extrapolated beyond the reference AAC brick-wall rolloff).
-  dubstep: { side: 3.8, from: 480, mid: [6.4, 960], air: 2.2, airFrom: 9500, lift: 3.2 },
-  brostep: { side: 4.0, from: 480, mid: [6.6, 980], air: 2.2, airFrom: 9500, lift: 3.4 },
-  electro: { side: 3.4, from: 500, mid: [6.5, 960], air: 2.4, airFrom: 9500, lift: 3.2 },
-  breakbeat: { side: 3.8, from: 480, mid: [6.0, 960], air: 2.2, airFrom: 9500, lift: 3.2 },
-  funkyHouse: { side: 3.0, from: 480, mid: [5.4, 940], air: 2.4, airFrom: 9000, lift: 3.2 },
-  ukGarage: { side: 3.4, from: 480, mid: [5.2, 960], air: 2.2, airFrom: 9200, lift: 3.0 },
+  dubstep: { side: 5.2, from: 380, mid: [5.4, 920], scoop: [-1.4, 3000], air: 2.6, airFrom: 9500, lift: 3.2 },
+  brostep: { side: 5.4, from: 380, mid: [5.6, 940], scoop: [-1.6, 3000], air: 2.6, airFrom: 9500, lift: 3.4 },
+  electro: { side: 5.2, from: 380, mid: [3.3, 880], scoop: [-0.4, 2900], air: 2.6, airFrom: 9500, lift: 3.2 },
+  breakbeat: { side: 5.8, from: 340, mid: [3.4, 880], scoop: [-2.2, 2800], air: 2.4, airFrom: 9500, lift: 3.2 },
+  funkyHouse: { side: 4.8, from: 360, mid: [3.8, 900], scoop: [-1.6, 2900], air: 2.4, airFrom: 9000, lift: 3.2 },
+  ukGarage: { side: 5.6, from: 360, mid: [2.8, 860], scoop: [-2.8, 3000], air: 2.2, airFrom: 9200, lift: 3.0 },
   lofiHouse: { side: 4.8, from: 320, air: 1.6, airFrom: 5800, lift: 2.8 },
   triphop: { side: 5.8, from: 280, air: 1.4, airFrom: 5800, lift: 2.2 },
-  dnb: { side: 5.2, from: 500, mid: [6.8, 980], air: 2.4, airFrom: 9500, lift: 3.2 },
-  dnbJump: { side: 5.2, from: 500, mid: [6.4, 980], air: 2.0, airFrom: 9800, lift: 3.2 },
-  dnbDark: { side: 5.4, from: 480, mid: [7.0, 960], air: 2.2, airFrom: 9500, lift: 3.2 },
-  dnbLiquid: { side: 5.6, from: 460, mid: [4.2, 960], air: 2.8, airFrom: 9000, lift: 2.8 },
-  dnbDeep: { side: 4.2, from: 520, mid: [4.4, 920], air: 2.0, airFrom: 9500, lift: 2.6 },
-  dnbRave: { side: 5.2, from: 500, mid: [6.4, 980], air: 2.4, airFrom: 9500, lift: 3.2 },
+  dnb: { side: 6.2, from: 380, mid: [5.8, 940], scoop: [-1.4, 3000], air: 2.8, airFrom: 9500, lift: 3.2 },
+  dnbJump: { side: 6.0, from: 380, mid: [5.4, 940], scoop: [-1.4, 3000], air: 2.4, airFrom: 9800, lift: 3.2 },
+  dnbDark: { side: 6.4, from: 360, mid: [5.8, 920], scoop: [-1.6, 2900], air: 2.4, airFrom: 9500, lift: 3.2 },
+  dnbLiquid: { side: 6.4, from: 360, mid: [3.8, 920], air: 3.0, airFrom: 9000, lift: 2.8 },
+  dnbDeep: { side: 5.2, from: 420, mid: [4.0, 900], air: 2.2, airFrom: 9500, lift: 2.6 },
+  dnbRave: { side: 6.2, from: 380, mid: [5.4, 940], scoop: [-1.4, 3000], air: 2.6, airFrom: 9500, lift: 3.2 },
   // The chip and retro styles, measured 2026-11-21 against classic chip and console music
   // (measurement only). There the octave from 500 Hz to 1 kHz is the loudest thing in the
   // mix (2 to 7 dB under the whole), the top octave is rolled away (21 to 29 dB under), the
@@ -122,6 +123,27 @@ export function finish(ctx: BaseAudioContext, mood: LofiMood, into: AudioNode): 
   const flip = ctx.createGain();
   flip.gain.value = -1;
   side.connect(hp).connect(more);
+  if (usesElectroMixBus(mood)) {
+    // Short early reflections from the centre, opposite on the two channels.
+    // Their sum cancels in mono. Keep both paths clear of the sub.
+    const middle = ctx.createGain();
+    middle.channelCount = 1;
+    middle.channelCountMode = 'explicit';
+    chain.connect(middle);
+    for (const [hz, q, seconds, amount] of [[410, 1.25, 0.013, 0.29], [8200, 0.78, 0.007, mood === 'electro' ? 0.32 : 0.38]] as const) {
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = hz;
+      band.Q.value = q;
+      const reflection = ctx.createDelay(0.03);
+      reflection.delayTime.value = seconds;
+      const send = ctx.createGain();
+      send.gain.value = amount;
+      middle.connect(band).connect(reflection).connect(send);
+      send.connect(merge, 0, 0);
+      send.connect(flip);
+    }
+  }
   more.connect(merge, 0, 0);
   more.connect(flip).connect(merge, 0, 1);
   if (f.lift === undefined) { merge.connect(into); return input; }

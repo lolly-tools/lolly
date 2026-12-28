@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-27T06:15:14.811Z",
+  "generatedAt": "2026-12-27T20:41:47.928Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -14849,7 +14849,7 @@
       "id": "3d-studio",
       "name": "3D Studio",
       "description": "Build a landscape or stage SVG artwork, type and 3D models. Choose lighting and camera motion for a still or a looping clip.",
-      "version": "0.17.0",
+      "version": "0.18.0",
       "status": "official",
       "category": "designer",
       "tags": [
@@ -14913,6 +14913,20 @@
           "thumb": "/tools/3d-studio/thumbs/austria-golden-lake.webp"
         },
         {
+          "id": "berlaymont-flags",
+          "name": "Berlaymont flags",
+          "category": "Landscapes",
+          "description": "The European Commission headquarters in Brussels behind a line of flags.",
+          "thumb": "/tools/3d-studio/thumbs/berlaymont-flags.webp"
+        },
+        {
+          "id": "boardroom-garden",
+          "name": "Boardroom garden",
+          "category": "Landscapes",
+          "description": "A long table, a planted wall and sun through the windows.",
+          "thumb": "/tools/3d-studio/thumbs/boardroom-garden.webp"
+        },
+        {
           "id": "bouncing-icon",
           "name": "Bouncing icon",
           "category": "Promotion",
@@ -14924,6 +14938,13 @@
           "category": "Landscapes",
           "description": "Blue hour skyline and Story Bridge reflections with a steady looping ferry view.",
           "thumb": "/tools/3d-studio/thumbs/brisbane-dusk-loop.webp"
+        },
+        {
+          "id": "data-centre-night",
+          "name": "Data centre at night",
+          "category": "Landscapes",
+          "description": "Rows of racks, status lights and a polished floor after hours.",
+          "thumb": "/tools/3d-studio/thumbs/data-centre-night.webp"
         },
         {
           "id": "everglades-mirror",
@@ -15000,6 +15021,13 @@
           "thumb": "/tools/3d-studio/thumbs/north-sea-monochrome.webp"
         },
         {
+          "id": "office-morning",
+          "name": "Office morning",
+          "category": "Landscapes",
+          "description": "Desks, planters and a city view under timber fins.",
+          "thumb": "/tools/3d-studio/thumbs/office-morning.webp"
+        },
+        {
           "id": "outback-highway-sunset",
           "name": "Outback highway sunset",
           "category": "Landscapes",
@@ -15032,6 +15060,20 @@
           "category": "Stills",
           "description": "An object with its soft shadow and no background, ready to place on anything.",
           "galleryCover": true
+        },
+        {
+          "id": "tape-room-afternoon",
+          "name": "Tape room afternoon",
+          "category": "Landscapes",
+          "description": "Reel tape, green terminals and a lifted floor tile in low sun.",
+          "thumb": "/tools/3d-studio/thumbs/tape-room-afternoon.webp"
+        },
+        {
+          "id": "timpanogos-evening",
+          "name": "Timpanogos evening",
+          "category": "Landscapes",
+          "description": "Evening light on Mount Timpanogos above Pleasant Grove, Utah.",
+          "thumb": "/tools/3d-studio/thumbs/timpanogos-evening.webp"
         },
         {
           "id": "wordmark-backdrop",

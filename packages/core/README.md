@@ -110,6 +110,30 @@ The optional capabilities (`net`, `tokens`, `text`, `pdf`, `capture`, `compose`,
 feature-detects one (`if (host.pdf) …`) sees it as unavailable. Assign your own
 stub to the returned host to exercise those paths.
 
+## Names for edits
+
+Lolly uses each control's ID, label and type. If people use a different name,
+add short phrases to the input in `tool.json`. A shared `.lolly` carries them too.
+
+```json
+{ "id": "callToAction", "type": "text", "label": "Call to action", "editAliases": ["Invitation", "Button copy"] }
+```
+
+<details>
+<summary>How names resolve and what stays private</summary>
+
+Use up to 12 names of 1 to 64 characters each. Exact IDs win. The resolver
+then checks spelling and separators, common synonyms, initials such as
+CTA, and a single typing slip in longer words. Shared names need a choice.
+An option can keep its existing `aliases`. URLs and text values stay literal.
+
+An edit name never changes saved keys, adds a URL parameter or opens a
+control to an agent. Draft cards use `chatInputs`. A Work invitation can
+restrict the controls and colours further. Files, assets and structured
+inputs still need their normal editors or exact data.
+
+</details>
+
 ## Versioning
 
 The bridge follows the rule in `HostV1`: methods may be **added** in a minor

@@ -14,12 +14,13 @@ export const LOFI_KEYS_NAME: Record<LofiStyle['keys'], string> = {
   grand: 'grand piano',
   surf: 'surf rhythm guitar', combo: 'combo organ',
   houseOrgan: 'house organ',
+  pumpStack: 'pump stack', modernPiano: 'studio piano',
   horns: 'band horns', didgeridoo: 'didgeridoo', yidaki: 'yidaki',
 };
 
 /** The leads that still play (a retired lead plays its replacement, so it needs no name). */
 export const LOFI_LEAD_NAME: Record<LiveLead, string> = {
-  vibes: 'vibes', flute: 'flute', kalimba: 'kalimba', chip: 'chip lead', angel: 'angel lead', pulse: 'pulse lead', glideLead: 'glide lead',
+  vibes: 'vibes', flute: 'flute', kalimba: 'kalimba', chip: 'chip lead', angel: 'angel lead', pulse: 'pulse lead', glideLead: 'glide lead', crystalPluck: 'crystal pluck', vocoderLead: 'vocoder lead', smoothVocal: 'smooth vocal', airVocal: 'air vocal',
   guitar: 'guitar', overdrive: 'lead guitar', synthwave: 'synthwave lead', metal: 'metal guitar', panflute: 'pan flute',
   nylon: 'nylon guitar', riff: 'riff guitar', twang: 'twang guitar', banjo: 'banjo', harmonica: 'harmonica', sax: 'sax',
   trumpet: 'trumpet', clarinet: 'clarinet', pedal: 'pedal steel', fiddle: 'fiddle', bells: 'bells', chop: 'vocal chops', bit: '8-bit lead',
@@ -38,7 +39,7 @@ export const LOFI_HATS_NAME: Record<LofiStyle['hats'], string> = { hat: 'hi-hat'
 
 export const LOFI_BASS_NAME: Record<LofiStyle['bass'], string> = {
   round: 'rolling bass', upright: 'upright bass', synth: 'synth bass', wobble: 'wobble bass', growl: 'growl bass',
-  reese: 'reese bass', slap: 'slap bass', screech: 'screech bass', pulse: 'chip bass', electro: 'electro bass', acidSaw: 'acid saw',
+  reese: 'reese bass', slap: 'slap bass', screech: 'screech bass', pulse: 'chip bass', electro: 'electro bass', acidSaw: 'acid saw', fmPluck: 'FM pluck bass', dropBass: 'drop bass',
   picked: 'bass guitar', croak: 'croak bass', eight: '808', acid: 'acid bass', motown: 'soul bass', didgeridoo: 'didgeridoo', tubes: 'floor tubes', log: 'log drum', deep: 'deep-house bass', warp: 'warp bass', tuba: 'tuba', fog: 'foghorn bass', jump: 'jump-up bass',
 };
 
@@ -58,6 +59,14 @@ export const LOFI_INSTRUMENT_LINE: Readonly<Partial<Record<string, string>>> = {
   acidArp: 'A tight stereo saw-and-triangle pluck arpeggio that pans across the speakers above the mono sub.',
   acidSaw: 'A driving, pitch-locked analog saw bass with accented filter bites and slides.',
   glideLead: 'A smooth pitch-gliding synth hook lead with an octave FM shimmer.',
+  pumpStack: 'Five detuned stereo saws with a beat-synced sidechain swell and bright studio air.',
+  modernPiano: 'An intimate warm felt studio piano with natural stereo key spread.',
+  crystalPluck: 'A shimmering glassy FM pluck lead with sparkling stereo harmonics.',
+  vocoderLead: 'A modern 4-band resonant formant vocoder singing rhythmic chord-locked hooks.',
+  airVocal: 'A breathy lead with a lighter head voice and wide harmony answers.',
+  smoothVocal: 'A warm, bass-resonant legato vocal lead with smooth vowel glides and chest weight.',
+  fmPluck: 'A punchy percussive FM pluck bass over a tight mono sine sub.',
+  dropBass: 'A sculpted modern bass with dual resonant sweeps synced to the beat.',
   chopChild: 'A child\'s voice: higher and lighter, breathier, with almost no vibrato.',
   chopOctave: 'A woman\'s chops with a baritone singing them an octave under her.',
   chopChoir: 'Five children on the line, each with their own take, timing and place across the speakers.',

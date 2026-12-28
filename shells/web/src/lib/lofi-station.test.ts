@@ -263,3 +263,17 @@ test('playing live announces every bar from the very first, which is how the doc
   assert.equal(station.current?.index, 0);
   assert.equal(station.current?.tune.seed, 51);
 });
+
+test('the two electronic singers schedule complete songs with a master pause before each drop', () => {
+  for (const lead of ['airVocal', 'smoothVocal'] as const) {
+    const ctx = play(101, { ...base, mood: 'electro', style: { lead }, bars: 64 }, 140);
+    const gate = ctx.gains.find(g => {
+      const events = g.gain.events;
+      return events.length === 8 && events.every(([, v], i) => v === ([1, 0, 0, 1] as const)[i % 4]);
+    });
+    assert.ok(gate, lead);
+    const events = gate.gain.events;
+    assert.ok(events[2]![2] - events[1]![2] > 0.19);
+    assert.ok(events[6]![2] - events[5]![2] > 0.3);
+  }
+});

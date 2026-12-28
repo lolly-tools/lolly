@@ -7,6 +7,7 @@
  * (lib/lofi-tune.ts) and the Neurospicy player all read a track the same way.
  */
 import { isOverNote, isPitchedPerc, liveLead, lofiBarSeconds, lofiTrack, rootPitchClass, transposeChordName, BASS_ALIASES, LOFI_TAGS, LOFI_MOODS, LOFI_KEYS, LOFI_LEADS, LOFI_BASSES, LOFI_SNARES, LOFI_HATS, type LofiBar, type LofiMood, type LofiStyle, type LofiTagChoice, type LofiTuneInfo } from '../../../../engine/src/lofi-compose.ts';
+import { BLENDABLE_MOODS, isBlendableMood } from '../../../../engine/src/lofi-blend.ts';
 import { LOFI_KITS, type LofiKit } from './lofi-drums.ts';
 import { LOFI_MIX, type LofiMix, type LofiSettings } from './lofi-station.ts';
 import { OWN_BIRDS, sprinkleBirds } from './aussie-birds.ts';
@@ -66,6 +67,8 @@ export const TAG_CHOICES: readonly LofiTagChoice[] = ['off', ...LOFI_TAGS];
 
 export interface MusicState {
   mood: LofiMood;
+  /** Optional secondary electronic mood blended into Drop 2 switch-ups and build teases. */
+  blend?: LofiMood;
   /** Per kind of section, the instruments chosen for it, over whatever the composer chose. */
   sections: Partial<Record<string, SectionVoices>>;
   seed: number;
@@ -129,9 +132,13 @@ export function parseMusicState(params: string): MusicState {
     if (hats) v.hats = hats;
     if (keys || lead || bass || snare || hats) sections[name] = v;
   }
+  const mood = pick(q.get('style'), LOFI_MOODS) ?? DEFAULT_STATE.mood;
+  const rawBlend = pick(q.get('blend'), BLENDABLE_MOODS);
+  const blend = rawBlend && rawBlend !== mood && isBlendableMood(mood) ? rawBlend : undefined;
   return {
     sections,
-    mood: pick(q.get('style'), LOFI_MOODS) ?? DEFAULT_STATE.mood,
+    mood,
+    ...(blend ? { blend } : {}),
     seed: Math.floor(num(q.get('seed'), 0, 4294967295) ?? DEFAULT_STATE.seed),
     bars: Math.round(num(q.get('bars'), 4, 512) ?? DEFAULT_STATE.bars),
     bpm: ((v) => v === undefined ? undefined : Math.round(v))(num(q.get('bpm'), BPM_RANGE[0], BPM_RANGE[1])),
@@ -168,6 +175,7 @@ export const withGenreLock = (params: string, locked: boolean): string => (locke
 export function musicStateParams(s: MusicState): string {
   const q = new URLSearchParams();
   q.set('style', s.mood);
+  if (s.blend && s.blend !== s.mood) q.set('blend', s.blend);
   q.set('seed', String(s.seed >>> 0));
   q.set('bars', String(s.bars));
   if (s.bpm !== undefined) q.set('bpm', String(s.bpm));
@@ -282,7 +290,7 @@ function onDidge(bar: LofiBar, out: LofiBar): LofiBar {
  */
 export function composeTrack(s: MusicState): LofiBar[] {
   const shape = shapeBar(s);
-  return lofiTrack(s.seed, { mood: s.mood, style: fixedStyle(s), tag: s.tag }, s.bars).map(shape);
+  return lofiTrack(s.seed, { mood: s.mood, style: fixedStyle(s), tag: s.tag, blend: s.blend }, s.bars).map(shape);
 }
 
 /** Where each bar starts, in seconds, and the whole track's length. */
@@ -300,5 +308,5 @@ export function trackSeconds(s: MusicState): number {
 
 /** The station settings that play a track exactly as the generator made it (a saved tune, a render). */
 export function trackSettings(s: MusicState, startBar = 0): LofiSettings {
-  return { mood: s.mood, drums: s.drums, texture: s.texture, style: fixedStyle(s), startBar, bars: s.bars, shape: shapeBar(s), kit: s.kit, tag: s.tag };
+  return { mood: s.mood, blend: s.blend, drums: s.drums, texture: s.texture, style: fixedStyle(s), startBar, bars: s.bars, shape: shapeBar(s), kit: s.kit, tag: s.tag };
 }
