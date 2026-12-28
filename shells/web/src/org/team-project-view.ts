@@ -97,8 +97,10 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
   let clearInvite: (() => void) | undefined, invitation: BodyPopoverHandle | undefined;
   let createFileAction: (() => void) | undefined, closeNewFile: (() => void) | undefined, closeNewSession: (() => void) | undefined;
   let createFolderAction: (() => void) | undefined;
+  let uploadFilesAction: (() => void) | undefined;
   container.addEventListener('lolly:team-file-create', () => createFileAction?.(), { signal: abort.signal });
   container.addEventListener('lolly:team-folder-create', () => createFolderAction?.(), { signal: abort.signal });
+  container.addEventListener('lolly:team-file-upload', () => uploadFilesAction?.(), { signal: abort.signal });
   const current = () => !disposed && container.isConnected && opts.isMounted() && source === getSessionSource();
   const node = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] => {
     const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (className) el.className = className; return el;
@@ -142,7 +144,7 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
   async function load(message?: string): Promise<void> {
     if (!source || !current()) return;
     const my = ++ticket;
-    createFolderAction = undefined; createFileAction = undefined; renderLoadedContents = undefined; closeNewFile?.(); closeNewSession?.();
+    createFolderAction = undefined; createFileAction = undefined; uploadFilesAction = undefined; renderLoadedContents = undefined; closeNewFile?.(); closeNewSession?.();
     clearToolbar?.(); clearToolbar = undefined;
     clearPreviews?.(); clearPreviews = undefined;
     clearAssetPreview?.(); clearAssetPreview = undefined;
@@ -182,14 +184,19 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
         if (!current() || my !== ticket || uploadActions.some(btn => btn.disabled)) return;
         for (const btn of uploadActions) btn.disabled = true;
         try {
-          await uploadProjectFiles(project.id, opts.folderId || null, files);
-          if (current() && my === ticket) void load();
+          const result = await uploadProjectFiles(project.id, opts.folderId || null, files, msg => {
+            if (current() && my === ticket) notice.textContent = msg;
+          });
+          if (current() && my === ticket) void load(result.error ?? result.message);
         } finally { for (const btn of uploadActions) btn.disabled = false; }
       };
-      uploadActions.push(button(tRaw('Add files'), () => chooseFiles('', add), false, 'upload'));
+      uploadFilesAction = () => chooseFiles('', add);
+      uploadActions.push(button(tRaw('Add files'), uploadFilesAction, false, 'upload'));
       uploadActions.push(button(tRaw('Add from…'), async () => {
         try {
-          const file = await pickProjectUpload(opts.host, project.name);
+          const file = await pickProjectUpload(opts.host, project.name, msg => {
+            if (current() && my === ticket) notice.textContent = msg;
+          });
           if (file) await add([file]);
         } catch (error) { notice.textContent = teamFileMessage(error, 'upload'); }
       }, false, 'image'));

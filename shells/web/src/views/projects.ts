@@ -1395,7 +1395,10 @@ export async function mountProjects(
 
   /** The background menu (WP-13): what a right-click on empty canvas offers. */
   function backgroundMenuHtml(): string {
-    return projectBackgroundMenu(templates.length > 0, !!clipboard?.items.length);
+    return projectBackgroundMenu(templates.length > 0, !!clipboard?.items.length, {
+      inFolder: !!currentFolderTarget() || !!sharedFolder,
+      isUncat: folderId === UNCAT,
+    });
   }
   async function onBackgroundAction(act: string): Promise<void> {
     if (act === 'new-folder') {
@@ -1408,6 +1411,10 @@ export async function mountProjects(
       if (!name || !mounted) return;
       await store.create(name, currentFolderTarget());
       await reload(); render();
+    }
+    else if (act === 'add-files') {
+      if (sharedFolder) { shared.uploadFiles(); return; }
+      addProjectFiles();
     }
     else if (act === 'new-file') {
       if (sharedFolder) { shared.createFile(); return; }
