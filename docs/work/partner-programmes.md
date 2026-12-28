@@ -791,7 +791,8 @@ Reopen answers `409 REOPEN_CLOSED`.
 Deleting a programme removes its grants, takes its group off every collection and deletes the
 group. Its people keep the `partner` group. Deleting a company removes its grants, its collection
 entries, its details with their history and its receipts, and revokes its logos; files already made
-keep what they record.
+keep what they record. A collection left with no group is seen by nobody until you name a group, or
+`*` for everyone.
 :::
 
 <!--i:eti-badge-check-->

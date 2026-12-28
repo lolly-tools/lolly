@@ -256,9 +256,12 @@ hold at that moment:
 - a `password` entry is still configured;
 - the invitation is pending and has not ended;
 - the address has no password yet;
-- the person who invited them (the project entry's inviter, otherwise the invitation's) could
-  still issue a password link for the address, under the same rules as **Copy sign-in link**
-  (owner-only addresses, a disabled or demoted inviter).
+- the person who copied the link could still issue a password link for the address, under the
+  same rules as **Copy sign-in link** (addresses with owner access, a disabled or demoted account).
+
+Two people who copy the link of one invitation get two different links, and each does no more than
+its own copier may do. A link from a project manager opens the invitation and leaves out **Set a
+password**. So does a link copied before this rule arrived, and copying the link again fixes that.
 
 The server then issues a one-time password link valid for an hour (audited as
 `auth.password.link.issue` with `via: "invitation"`) and shows the set-password form,
