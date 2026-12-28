@@ -66,6 +66,20 @@ function zoomCss(v) {
   return z !== 1 ? 'html{zoom:' + z + '!important}' : '';
 }
 
+// The custom CSS runs inside the captured page, and a link can set it. A rule that loads
+// a file can tell another site what the page says (a selector picks the text, the file's
+// address carries it), so CSS here may only draw. An embedded data: file or a #reference
+// loads nothing. Escapes are read the way a browser reads them: \75rl( is url(.
+function cssLoads(css) {
+  var plain = css
+    .replace(/url\(\s*["']?(?:data:|#)/gi, ' ')
+    .replace(/\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?|([^\r\n\f]))/gi, function (m, hex, ch) {
+      var code = hex ? parseInt(hex, 16) : 0;
+      return hex ? (code <= 0x10ffff ? String.fromCodePoint(code) : ' ') : ch;
+    });
+  return /@import|(?:url|src|image|image-set)\(/i.test(plain);
+}
+
 var clampInset = function (n) {
   var x = Number(n);
   return Number.isFinite(x) ? Math.min(0.9, Math.max(0, x)) : 0;
@@ -94,6 +108,7 @@ function stash(model) {
     url: typeof v.url === 'string' ? v.url.trim() : '',
     scrollDepth: clamp01(v.scrollDepth),
     scrollTo: v.scrollTo == null ? 1 : clamp01(v.scrollTo),
+    cssLoads: cssLoads(userCss),
     waitMs: Number.isFinite(Number(v.waitMs)) ? Math.max(0, Number(v.waitMs)) : 500,
     css: [recolorCss(v), zoomCss(v), userCss].filter(Boolean).join('\n'),
     // A vector capture takes its zoom as a smaller viewport instead (see beforeExport).
@@ -197,6 +212,9 @@ async function beforeExport({ node, format, opts, host }) {
   }
   if (!_params.url) {
     throw new Error('Enter a URL to capture.');
+  }
+  if (_params.cssLoads) {
+    throw new Error('Custom CSS can’t load files. Remove url(…), image-set(…) and @import, then try again.');
   }
 
   // Capture at the requested export dimensions when they're plain pixels; fall

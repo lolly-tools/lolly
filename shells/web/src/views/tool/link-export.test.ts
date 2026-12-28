@@ -102,3 +102,8 @@ test('setup takes the password out of every address it could be rebuilt from', (
   assert.match(block, /if \(!tview\.encLinkQuery\) \{[\s\S]*tview\.launchQuery = address;/, 'a ciphertext link shows no password and stays, in the bar and in the entry left behind');
   assert.match(block, /replaceRouteUrl\(/);
 });
+
+test('an automatic preview waits for a click when the address set the inputs', () => {
+  const render = read('views/tool/render.ts');
+  assert.match(render, /tview\.pendingAutoPreview = Boolean\(previewCfg\?\.auto\) && !autoExport\s+&& !addressSetsInputs\(tview\.urlParams \|\| '', runtime\.getModel\(\)\);/);
+});

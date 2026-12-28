@@ -268,6 +268,41 @@ test('single mode issues exactly one capture, at the export size', { skip: SKIP 
   assert.equal(img.attrs.src, 'page:1280x720');
 });
 
+test('custom CSS that loads a file starts no capture', { skip: SKIP }, async () => {
+  const capture = async (css: string, format = 'png') => {
+    const hooks = compileHooks();
+    hooks.onInit({ model: model({ url: 'https://lolly.tools', css }) });
+    const { host, shots } = fakeHost({ vector: true });
+    await hooks.beforeExport({ node: fakeNode(false).node, format, opts: EXPORT_OPTS, host });
+    return shots;
+  };
+  for (const css of [
+    'a[href^="x"]{background:url(https://example.invalid/x)}',
+    'a{background:URL( "//example.invalid/x")}',
+    'a{background:u\\72l(https://example.invalid/x)}',
+    'a{background:\\000075\nrl(https://example.invalid/x)}',
+    'a{background:\\url("https://example.invalid/x")}',
+    'a{background:image-set("https://example.invalid/x" 1x)}',
+    'a{background:-webkit-image-set("https://example.invalid/x" 1x)}',
+    'a{background:url(data:,ok),url(https://example.invalid/x)}',
+    '@import "https://example.invalid/x.css";',
+    '@\\69mport "https://example.invalid/x.css";',
+  ]) {
+    for (const format of ['png', 'svg', 'webm']) {
+      await assert.rejects(capture(css, format), /Custom CSS can’t load files/, `${format}: ${css}`);
+    }
+  }
+  for (const css of [
+    '.cookie-bar { display: none }',
+    '.md\\:flex::before { content: "\\201C" }',
+    'a{background:url("data:image/png;base64,AAAA");filter:url(#soft)}',
+  ]) {
+    const shots = await capture(css);
+    assert.equal(shots.length, 1, css);
+    assert.ok(shots[0]!.spec.css.includes(css), 'the page gets the CSS unchanged');
+  }
+});
+
 test('a compare mode captures the same page once per viewport', { skip: SKIP }, async () => {
   for (const mode of ['side', 'overlap']) {
     const hooks = compileHooks();

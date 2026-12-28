@@ -14,6 +14,13 @@ export function inputParamIds(query: string, model: readonly InputModelItem[]): 
   return ids;
 }
 
+/** Does this address set any of the tool's own inputs? Then somebody else may have chosen
+ *  the values, so a tool whose preview reaches outside Lolly waits for a click. */
+export function addressSetsInputs(query: string, model: readonly InputModelItem[]): boolean {
+  const ids = inputParamIds(query, model);
+  return model.some(input => ids.has(input.id));
+}
+
 /** Result settings with no live control must survive subsequent edits. */
 export const RESULT_CONTEXT_PARAMS = ['meta', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', 'fps', 'seconds', 'wait', 'codec', 'vq', 'ds', 'designv'] as const;
 

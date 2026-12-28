@@ -21,6 +21,7 @@ import { contentPatchPlan } from '../canvas-content-plan.ts';
 import { patchCanvasContent } from '../canvas-content.ts';
 import { patchTextEditingCanvas } from '../../lib/text-edit-paint.ts';
 import { patchLivePreview } from '../../lib/live-preview.ts';
+import { addressSetsInputs } from '../../lib/tool-url-state.ts';
 import { finishCanvasFeedback } from '../../lib/canvas-feedback.ts';
 import { scopeTemplateStyles } from '../../lib/scope-css.ts';
 import { addFallbackSlots } from '../../lib/fallback-slots.ts';
@@ -637,8 +638,10 @@ export function wirePreview(tview: ToolViewCtx): void {
   // Auto-generate a preview once the tool settles, so the user ends up on a rendered
   // frame rather than the placeholder. Once only (never on every input change - a
   // deferred render must stay deliberate), and skipped when a ?export is already
-  // queued so we don't capture the same page twice on load.
-  tview.pendingAutoPreview = Boolean(previewCfg?.auto) && !autoExport;
+  // queued so we don't capture the same page twice on load. Values that arrived in the
+  // address wait for a click: a link never starts a capture of a page its author chose.
+  tview.pendingAutoPreview = Boolean(previewCfg?.auto) && !autoExport
+    && !addressSetsInputs(tview.urlParams || '', runtime.getModel());
   // The model the sidebar DOM was last built/synced against. syncInputs uses it to
   // skip the full panel rebuild on a keystroke when the edited field already shows
   // the new value (see syncInputs). Null until the first render.
