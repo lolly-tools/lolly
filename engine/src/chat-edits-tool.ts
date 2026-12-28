@@ -247,7 +247,8 @@ class ToolClause {
     let refused: ClauseResult = null;
     for (let i = 1; i < list.length && list.length <= 14; i++) {
       for (const [who, what] of [[list.slice(0, i), list.slice(i)], [list.slice(i), list.slice(0, i)]] as const) {
-        const colourWords = what.filter(w => !['to', 'in', 'into', 'with', 'as', 'is', 'be', 'should', ':', '=', 'colour', 'color'].includes(w));
+        const compare = (what[0] === 'more' && what[1] === 'like') || (what[0] === 'closer' && what[1] === 'to');
+        const colourWords = (compare ? what.slice(2) : what).filter(w => !['to', 'in', 'into', 'with', 'as', 'is', 'be', 'should', ':', '=', 'colour', 'color'].includes(w));
         const c = this.hue(colourWords);
         const target = who.filter(w => !['to', 'in', 'into', 'with', 'as', 'is', 'be', 'should', ':', '='].includes(w));
         if (!target.length) continue;
@@ -268,6 +269,25 @@ class ToolClause {
           continue;
         }
         const paint = (input: ChatInput): ClauseResult => {
+          if (compare && (c.kind !== 'one' || !c.exact || colourWords.some(w => w.startsWith('#')))) return null;
+          // A named CSS colour can have a close brand alternative. Offer both
+          // before writing. Explicit hex and exact palette matches stay direct.
+          if (!input.locked && !input.brandOnly && c.kind === 'one' && c.exact && c.colour.startsWith('#')
+            && !colourWords.some(w => w.startsWith('#')) && !this.tool.palette.some(p => p.name === c.colour)) {
+            const near = nearestPaletteColour(c.colour, this.tool.palette);
+            if (near && !near.far && near.colour.value.toLowerCase() !== c.colour) {
+              const answer = this.answer('which-colour');
+              if (answer === c.colour || answer === near.colour.name) return this.set(input, answer);
+              return this.ask('which-colour', input.label, [
+                { id: near.colour.name, label: near.colour.name, detail: near.colour.value },
+                { id: c.colour, label: c.colour },
+              ]);
+            }
+          }
+          if (compare && c.kind === 'one' && !input.locked && (!input.brandOnly || this.tool.palette.some(p => p.name === c.colour))) {
+            if (this.answer('which-colour') === c.colour) return this.set(input, c.colour);
+            return this.ask('which-colour', input.label, [{ id: c.colour, label: c.colour }]);
+          }
           const chosen = this.tool.palette.find(p => p.name === this.answer('which-colour'))?.name;
           const colour = c.kind === 'one' ? c.colour : chosen;
           return colour ? this.set(input, colour) : this.askColour(input, c.kind === 'many' ? c.colours : undefined);

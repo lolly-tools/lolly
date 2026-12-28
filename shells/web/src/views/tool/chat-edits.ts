@@ -42,13 +42,18 @@ function describeInput(tview: ToolViewCtx, item: InputModelItem, all: Record<str
   if (!type || policy?.mode === 'hidden' || !matchesShowIf(item.showIf, all)) return null;
   const allow = policy?.mode === 'choice' && policy.allow?.length ? new Set(policy.allow.map(String)) : null;
   const options = item.options?.filter(o => matchesShowIf(o.showIf, all) && (!allow || allow.has(String(o.value))))
-    .map(o => ({ value: String(o.value), label: String(o.label ?? o.value) }));
+    .map(o => ({ value: String(o.value), label: String(o.label ?? o.value), ...(o.aliases ? { aliases: o.aliases } : {}) }));
   // Colourway leads use a separate picker. Keep a restricted field there until chat can resolve its exact set.
   const pickerOnly = item.swatchesOnly && item.palette === 'colourway-leads';
   const locked = whole ?? (pickerOnly || policyLocksControl(item.control, policy) ? policy?.note || policy?.reason || true : null);
   const value: unknown = item.value;
+  const aliases = tview.toolId !== 'qr-code' ? undefined
+    : item.id === 'color' ? ['Ink', 'Ink colour', 'Foreground colour']
+      : item.id === 'url' ? ['Destination', 'Destination URL', 'Link'] : undefined;
   return {
     id: item.id, label: item.label || item.id, type,
+    ...(aliases ? { aliases } : {}),
+    ...(item.bindToProfile || item.sharePrivacy ? { personal: true } : {}),
     value: value && typeof value === 'object' && 'value' in value ? value.value : value,
     ...(options ? { options } : {}),
     ...(type === 'color' && item.swatchesOnly ? { brandOnly: true } : {}),

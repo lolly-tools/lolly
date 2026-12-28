@@ -67,7 +67,9 @@ export interface ChatInput {
   aliases?: string[];
   type: ChatInputType;
   value: unknown;
-  options?: { value: string; label: string }[];
+  options?: { value: string; label: string; aliases?: string[] }[];
+  /** Profile and personal controls stay out of model suggestions. */
+  personal?: boolean;
   min?: number;
   max?: number;
   maxLength?: number;
@@ -151,6 +153,7 @@ export interface ClauseContext {
 
 export const CHAT_TEXT_MAX = 4000;
 export const CHAT_ACTIONS_MAX = 24;
+export const MODEL_ACTIONS_MAX = 4;
 const COMMAND_MAX = 2000;
 const READINGS_MAX = 400;
 
@@ -404,7 +407,7 @@ export function chatActionSchema(piece: ChatPiece): Record<string, unknown> {
     if (piece.assets?.length) add(open.filter(l => l.kind === 'image'), 'set_asset', { asset: oneOf(piece.assets.map(x => x.id)) });
   } else {
     for (const i of piece.inputs) {
-      if (i.locked || (i.type === 'color' && !piece.palette.length)) continue;
+      if (i.locked || i.personal || (i.type === 'color' && !piece.palette.length)) continue;
       const value = i.type === 'select' ? oneOf((i.options ?? []).map(o => o.value))
         : i.type === 'boolean' ? { type: 'boolean' }
           : i.type === 'number' ? { type: 'number', ...(i.min === undefined ? {} : { minimum: i.min }), ...(i.max === undefined ? {} : { maximum: i.max }) }
@@ -414,7 +417,7 @@ export function chatActionSchema(piece: ChatPiece): Record<string, unknown> {
   }
   return {
     type: 'object',
-    properties: { actions: { type: 'array', minItems: 0, maxItems: 4, items: { anyOf: kinds } } },
+    properties: { actions: { type: 'array', minItems: 0, maxItems: MODEL_ACTIONS_MAX, items: { anyOf: kinds } } },
     required: ['actions'],
     additionalProperties: false,
   };
@@ -427,15 +430,23 @@ const SHAPES: Record<string, readonly string[]> = {
 
 /** Actions from outside the grammar, or null when any part is not on the closed list. */
 export function readChatActions(piece: ChatPiece, raw: unknown): ChatAction[] | null {
-  const list = raw && typeof raw === 'object' && 'actions' in raw ? raw.actions : null;
-  if (!Array.isArray(list) || !list.length) return null;
+  if (!raw || typeof raw !== 'object' || !('actions' in raw) || Object.keys(raw).length !== 1 || !Object.hasOwn(raw, 'actions')) return null;
+  const list = raw.actions;
+  if (!Array.isArray(list) || !list.length || list.length > MODEL_ACTIONS_MAX) return null;
+  const seen = new Set<string>();
   for (const a of list) {
-    if (!a || typeof a !== 'object') return null;
-    const type = String(a.type);
+    if (!a || typeof a !== 'object' || typeof a.type !== 'string') return null;
+    const type = a.type;
     if (!Object.hasOwn(SHAPES, type)) return null;
     const allowed = ['type', ...SHAPES[type]!];
     const keys = Object.keys(a);
     if (keys.length !== allowed.length || keys.some(k => !allowed.includes(k))) return null;
+    if (type === 'set_input' && piece.kind === 'tool' && piece.inputs.some(i => i.id === a.input && i.personal)) return null;
+    const id = type === 'set_input' ? a.input : a.layer;
+    if (typeof id !== 'string') return null;
+    const target = JSON.stringify([type, id]);
+    if (seen.has(target)) return null;
+    seen.add(target);
   }
   const actions = list as ChatAction[];
   return checkChatActions(piece, actions) ? null : actions;
@@ -448,7 +459,7 @@ function cssHexOf(raw: string): string | null {
   const s = raw.trim().toLowerCase();
   if (/^#[0-9a-f]{6}$/.test(s)) return s;
   if (/^#[0-9a-f]{3}$/.test(s)) return `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}`;
-  const packed = Object.hasOwn(NAMED_COLORS, s) && s !== 'transparent' ? NAMED_COLORS[s] : undefined;
+  const packed = Object.hasOwn(NAMED_COLORS, s) && !['text', 'link', 'transparent'].includes(s) ? NAMED_COLORS[s] : undefined;
   return packed === undefined ? null : `#${packed.toString(16).padStart(6, '0')}`;
 }
 
