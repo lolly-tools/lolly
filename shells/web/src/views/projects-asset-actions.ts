@@ -35,7 +35,7 @@ export async function handleProjectTextAction(
 }
 
 /** Removing a reference offers Undo and preserves the underlying file. */
-export async function removeProjectAsset(store: Pick<ReturnType<typeof createFolderStore>, 'removeItem' | 'addItem'>, folderId: string, ref: string, name: string, current: () => boolean, refresh: () => Promise<void>): Promise<void> {
+export async function removeProjectAsset(store: Pick<ReturnType<typeof createFolderStore>, 'removeItem' | 'addItem'>, folderId: string | null, ref: string, name: string, current: () => boolean, refresh: () => Promise<void>): Promise<void> {
   await store.removeItem(folderId, ref);
   if (!current()) return;
   await refresh();

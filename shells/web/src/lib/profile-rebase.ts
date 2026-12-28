@@ -89,7 +89,7 @@ export function sameValue(a: unknown, b: unknown): boolean {
  *  Keep in step with UNION_LISTS and the hidden lists in profile-merge.ts
  *  (profile-rebase.test.ts checks this). */
 export const ID_LIST_FIELDS: readonly string[] = [
-  'favourites', 'favouriteAssets', 'favouriteProjects', 'hiddenTools', 'hiddenTemplates', 'hiddenAssets',
+  'favourites', 'favouriteAssets', 'favouriteProjects', 'looseProjectAssets', 'hiddenTools', 'hiddenTemplates', 'hiddenAssets',
   'trustedSites',
 ];
 

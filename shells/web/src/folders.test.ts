@@ -246,3 +246,26 @@ test('root upload accepts a session, while dropping on self or into a descendant
   assert.equal(await store.groupOnItem(target, [{ type: 'folder', ref: folder!.id }], 'New folder'), null);
   assert.deepEqual(await store.list(), before);
 });
+
+test('only explicitly filed assets appear at the root, with one placement through moves and removal', async () => {
+  const images = ['user/photo', 'user/unrelated'];
+  const store = createFolderStore(makeHost({ images }));
+  const { id } = await store.create('Event');
+  const photo = { type: 'image', ref: 'user/photo' } as const;
+  await store.addItem(null, photo);
+  await store.addItem(null, photo);
+  assert.deepEqual((await store.contents()).looseProjectAssets, [photo.ref]);
+  await store.moveItem(photo.ref, id);
+  assert.deepEqual((await store.contents()).looseProjectAssets, []);
+  assert.deepEqual((await store.get(id))?.items, [photo]);
+  await store.moveItem(photo.ref, null);
+  assert.deepEqual((await store.get(id))?.items, []);
+  assert.deepEqual((await store.contents()).looseProjectAssets, [photo.ref]);
+  await store.removeItem(null, photo.ref);
+  assert.deepEqual((await store.contents()).looseProjectAssets, []);
+  assert.deepEqual(images, ['user/photo', 'user/unrelated']);
+  await store.addItem(null, photo);
+  images.shift();
+  assert.deepEqual(await store.prune(), { removed: 1 });
+  assert.deepEqual((await store.contents()).looseProjectAssets, []);
+});

@@ -164,6 +164,8 @@ export interface ProjectTemplate {
  * the host's own Profile type satisfies this slice structurally). */
 interface FolderProfile {
   folders?: Folder[];
+  /** Explicit Projects references only. The library owns the file bytes. */
+  looseProjectAssets?: string[];
   trash?: TrashEntry[];
   projectTemplates?: ProjectTemplate[];
   /** Shared with the host's Profile type so it satisfies this weak slice. */
@@ -262,11 +264,14 @@ function detach(folders: Folder[], ref: string): void {
 export function createFolderStore(host: FolderHost) {
   // Read-modify-write helper: always operates on the whole profile object so we
   // never clobber sibling fields (featureFlags, headshot, …).
-  async function mutate<T>(fn: (folders: Folder[]) => T): Promise<T> {
+  async function mutate<T>(fn: (folders: Folder[], loose: Set<string>) => T): Promise<T> {
     const profile = await host.profile.get();
     const folders = (profile.folders ?? []).map(f => ({ ...f, items: [...f.items] }));
-    const result = fn(folders);
-    await host.profile.set({ ...profile, folders });
+    const loose = new Set(profile.looseProjectAssets);
+    const result = fn(folders, loose);
+    // Grouping, moves and restores can all give a loose file a folder.
+    if (loose.size) for (const folder of folders) for (const item of folder.items) loose.delete(item.ref);
+    await host.profile.set({ ...profile, folders, ...(loose.size || profile.looseProjectAssets ? { looseProjectAssets: [...loose] } : {}) });
     return result;
   }
 
@@ -275,6 +280,12 @@ export function createFolderStore(host: FolderHost) {
     async list(): Promise<Folder[]> {
       const profile = await host.profile.get();
       return profile.folders ?? [];
+    },
+
+    /** Read both placements together so a file never paints twice during a move. */
+    async contents() {
+      const { folders = [], looseProjectAssets = [] } = await host.profile.get();
+      return { folders, looseProjectAssets };
     },
 
     async get(folderId: string): Promise<Folder | null> {
@@ -440,19 +451,13 @@ export function createFolderStore(host: FolderHost) {
     // ── Membership ───────────────────────────────────────────────────────────
 
     /** Add an item to a folder, removing it from any other folder first. */
-    async addItem(folderId: string, item: FolderItem): Promise<void> {
-      await mutate(folders => {
-        detach(folders, item.ref);
-        const f = folders.find(x => x.id === folderId);
-        if (f && !f.items.some(it => it.ref === item.ref)) {
-          f.items.push({ type: item.type, ref: item.ref });
-          f.updatedAt = now();
-        }
-      });
+    async addItem(folderId: string | null, item: FolderItem): Promise<void> {
+      await this.moveItem(item.ref, folderId, item.type);
     },
 
-    async removeItem(folderId: string, ref: string): Promise<void> {
-      await mutate(folders => {
+    async removeItem(folderId: string | null, ref: string): Promise<void> {
+      await mutate((folders, loose) => {
+        if (folderId === null) { loose.delete(ref); return; }
         const f = folders.find(x => x.id === folderId);
         if (!f) return;
         const before = f.items.length;
@@ -467,13 +472,14 @@ export function createFolderStore(host: FolderHost) {
      * folder yet, `type` must be supplied.
      */
     async moveItem(ref: string, toFolderId: string | null, type?: FolderItem['type']): Promise<void> {
-      await mutate(folders => {
+      await mutate((folders, loose) => {
         const existing = folders.flatMap(f => f.items).find(it => it.ref === ref);
-        const kind = type ?? existing?.type;
-        detach(folders, ref);
-        if (toFolderId == null) return; // root
+        const kind = type ?? existing?.type ?? (loose.has(ref) ? 'image' : undefined);
         const f = folders.find(x => x.id === toFolderId);
-        if (f && kind) { f.items.push({ type: kind, ref }); f.updatedAt = now(); }
+        if (!kind || (toFolderId !== null && !f)) return;
+        detach(folders, ref);
+        if (f) { f.items.push({ type: kind, ref }); f.updatedAt = now(); }
+        else if (kind === 'image') loose.add(ref);
       });
     },
 
@@ -672,7 +678,11 @@ export function createFolderStore(host: FolderHost) {
         return items.length === f.items.length ? f : { ...f, items, updatedAt: now() };
       });
 
-      if (removed > 0) await host.profile.set({ ...profile, folders });
+      const loose = new Set(profile.looseProjectAssets);
+      for (const folder of folders) for (const item of folder.items) loose.delete(item.ref);
+      const looseProjectAssets = [...loose].filter(id => images.has(id) || catalog.has(catalogBaseId(id)));
+      removed += (profile.looseProjectAssets?.length ?? 0) - looseProjectAssets.length;
+      if (removed > 0) await host.profile.set({ ...profile, folders, ...(profile.looseProjectAssets ? { looseProjectAssets } : {}) });
       return { removed };
     },
   };

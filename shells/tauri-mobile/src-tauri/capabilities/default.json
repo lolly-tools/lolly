@@ -1,7 +1,7 @@
 {
   "identifier": "default",
   "description": "Default permissions for Lolly mobile",
-  "windows": ["main"],
+  "windows": ["main", "ios-editor-*"],
   "permissions": [
     "core:default",
     "lolly-auth:default",

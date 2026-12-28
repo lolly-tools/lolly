@@ -1,12 +1,25 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { CanvasOp } from '@lolly-tools/core/canvas-op-v1';
 
-type Fence = { clock: number; changed: Map<string, number>; floor: number };
+type Fence = { clock: number; changed: Map<string, number>; floor: number; wholeInputs?: boolean };
 const fences = new WeakMap<object, Fence>();
 export function trackCollabUndo(runtime: object): () => void {
   const fence: Fence = { clock: 0, changed: new Map(), floor: 0 };
   fences.set(runtime, fence);
   return () => { if (fences.get(runtime) === fence) fences.delete(runtime); };
+}
+/** Local windows exchange whole inputs, including block lists without row ids.
+ * Only an input touched by the other window since this entry is protected. */
+export function trackWindowUndo(runtime: object) {
+  const fence: Fence = { clock: 0, changed: new Map(), floor: 0, wholeInputs: true };
+  fences.set(runtime, fence);
+  return {
+    received(ids: Iterable<string>) {
+      const stamp = ++fence.clock;
+      for (const id of ids) fence.changed.set(id, stamp);
+    },
+    dispose() { if (fences.get(runtime) === fence) fences.delete(runtime); },
+  };
 }
 export const collabHistoryStamp = (runtime: object): number | undefined => fences.get(runtime)?.clock;
 export function noteRemoteForUndo(runtime: object, ops: readonly CanvasOp[]): void {
@@ -35,6 +48,7 @@ export function collabHistoryValue(runtime: object, input: string, current: unkn
   desired: unknown, stamp: number | undefined, idField = 'id'): unknown {
   const fence = fences.get(runtime);
   if (!fence) return desired;
+  if (fence.wholeInputs) return (fence.changed.get(input) ?? 0) > (stamp ?? 0) ? current : desired;
   if (stamp === undefined || stamp < fence.floor) return current;
   const changed = (key: string): boolean => (fence.changed.get(key) ?? 0) > stamp;
   if (!Array.isArray(current) || !Array.isArray(expected) || !Array.isArray(desired))

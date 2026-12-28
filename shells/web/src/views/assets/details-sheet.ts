@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
 import '../../styles/parts/guide.css';
-import { closeButtonHtml } from '../../lib/close-button.ts';
 import { assetViewerKind } from '../../lib/asset-viewer-source.ts';
 import { mountAssetFormatViewer } from '../../components/asset-format-viewer.ts';
 import { mountAssetViewerDetails } from '../../components/asset-viewer-details.ts';
@@ -64,7 +63,7 @@ import { readTuneRecord, tuneLicence, withTuneLicence } from '../../lib/tune-pro
 import { lollyBadge } from '../../lib/lolly-badge.ts';
 import { projectRefSubject } from '../../org/project-catalog-submit.ts';
 import { openCatalogSubmit, uploadSubject } from '../../lib/catalog-submit.ts';
-import { CHEVRON_LEFT, CHEVRON_RIGHT, PAUSE_ICON, PLAY_ICON, SHIELD_ICON, applyAssetGround, attachZoom, groundSwitchHtml, readAssetGround, writeAssetGround, catalogAddedText, emojiPackMeta, emojiPackPin, iconThemeById, isCanonicalGlyphKey, isThemable, isVector, isVerifiableAsset, setCropModeActive, startableTemplate, svgTextToDataUrl } from './shared.ts';
+import { assetDetailsHeader, CHEVRON_LEFT, CHEVRON_RIGHT, PAUSE_ICON, PLAY_ICON, SHIELD_ICON, applyAssetGround, attachZoom, groundSwitchHtml, readAssetGround, writeAssetGround, catalogAddedText, emojiPackMeta, emojiPackPin, iconThemeById, isCanonicalGlyphKey, isThemable, isVector, isVerifiableAsset, setCropModeActive, startableTemplate, svgTextToDataUrl } from './shared.ts';
 import type { EmojiPackAbsence, EmojiPackTileMeta } from './shared.ts';
 import type { EmojiPrefsHost } from '../../lib/emoji-prefs.ts';
 import { audioCardArt, wireAudioViz } from './details-shared.ts';
@@ -443,10 +442,7 @@ export function buildSheet(dt: DetailsCtx): void {
   cat.detailsOpening = true;
   try { cat.sections.closeDetails(); } finally { cat.detailsOpening = false; }
   const content = `
-      <header class="cat-details-header">
-        ${dt.controls.editingHtml()}
-        ${closeButtonHtml({ className: 'cat-details-close', attrs: { 'data-act': 'close' } })}
-      </header>
+      ${assetDetailsHeader(dt.controls.editingHtml())}
       <div class="cat-details-preview${zoomable ? ' is-zoomable' : ''}">
         <span class="cat-unsaved-pill" data-unsaved hidden>${t('Edits not saved')}</span>
         ${nav.prev ? `<button type="button" class="cat-details-nav cat-details-prev" data-nav="prev" aria-label="${escapeText(t('Previous asset'))}">${CHEVRON_LEFT}</button>` : ''}

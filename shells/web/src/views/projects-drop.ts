@@ -101,7 +101,7 @@ export interface ProjectsDropContext {
   /** The local folder on screen, or null at the top of Projects. */
   folderTarget: () => string | null;
   /** File an upload into a local folder. */
-  addToFolder: (folderId: string, assetId: string) => Promise<void>;
+  addToFolder: (folderId: string | null, assetId: string) => Promise<void>;
   /** Draw the view again after files arrived. */
   refresh: () => Promise<void>;
   mounted: () => boolean;
@@ -119,12 +119,19 @@ export function sharedDropTarget(hash: string): { projectId: string; folderId: s
 
 const isLolly = (file: File): boolean => /\.lolly$/i.test(file.name);
 
-/** Add files to the library and file each one in `folderId`, when there is one. */
-async function importIntoFolder(o: ProjectsDropContext, folderId: string | null, files: readonly File[]): Promise<void> {
+export async function importIntoFolder(o: ProjectsDropContext, folderId: string | null, files: readonly File[]): Promise<void> {
   const [picker, { importToLibrary }] = await Promise.all([import('./picker.ts'), import('../lib/library-import.ts')]);
+  let filed = 0;
   await importToLibrary(o.host, picker, files, {
-    ...(folderId ? { onStored: (id: string) => o.addToFolder(folderId, id) } : {}),
-    announceAdded: sayAdded,
+    async onStored(id) {
+      await o.addToFolder(folderId, id);
+      filed++;
+    },
+    announceAdded() {
+      if (!filed) return;
+      if (folderId) sayAdded(filed);
+      else announce(filed === 1 ? t('Added 1 file to Projects.') : tRaw('Added {n} files to Projects.', { n: filed }));
+    },
   });
 }
 
@@ -140,18 +147,8 @@ export function projectsDropHooks(o: ProjectsDropContext): DropChooserHooks {
       // runs instead and the files go to the person's own library.
       if (shared && !(await import('../org/index.ts')).orgConfig()?.sharing?.projectFiles) return false;
       if (shared) {
-        const [{ uploadTeamFile, teamFileMessage }, { moveTeamFolderItem }] = await Promise.all([import('../org/team-files.ts'), import('../org/team-folders.ts')]);
-        let added = 0;
-        for (const file of files) {
-          try {
-            const stored = await uploadTeamFile(shared.projectId, file, file.name);
-            if (shared.folderId) await moveTeamFolderItem(shared.projectId, shared.folderId, 'file', stored.id);
-            added++;
-          } catch (error) {
-            announce(teamFileMessage(error, 'upload'), { assertive: true });
-          }
-        }
-        if (added) sayAdded(added);
+        const { uploadProjectFiles } = await import('../org/team-project-upload.ts');
+        await uploadProjectFiles(shared.projectId, shared.folderId, files);
         if (o.mounted()) await o.refresh();
         return true;
       }
@@ -189,7 +186,13 @@ export function projectsDropDoor(viewEl: HTMLElement, o: ProjectsDropContext): (
       if (!o.mounted()) return;
       attachDropRouter(viewEl, o.host, { ...projectsDropHooks(o), onStored: (ids) => {
         const target = o.folderTarget();
-        void (async () => { if (target) for (const id of ids) await o.addToFolder(target, id); await o.refresh(); })();
+        void (async () => {
+          if (!sharedDropTarget(window.location.hash)) for (const id of ids) {
+            try { await o.addToFolder(target, id); }
+            catch (error) { announce(String(error), { assertive: true }); }
+          }
+          if (o.mounted()) await o.refresh();
+        })().catch(error => announce(String(error), { assertive: true }));
       } });
     });
   };
@@ -215,23 +218,12 @@ export function wireFolderTileFileDrops(root: HTMLElement, o: ProjectsDropContex
 
   const ingestSharedProjectDrop = async (projectId: string, folderId: string | null, rawFiles: readonly File[]): Promise<boolean> => {
     if (!(await import('../org/index.ts')).orgConfig()?.sharing?.projectFiles) return false;
-    const [{ uploadTeamFile, teamFileMessage }, { moveTeamFolderItem }, { expandArchiveFiles, isIgnoredUploadName }] = await Promise.all([
-      import('../org/team-files.ts'),
-      import('../org/team-folders.ts'),
+    const [{ uploadProjectFiles }, { expandArchiveFiles, isIgnoredUploadName }] = await Promise.all([
+      import('../org/team-project-upload.ts'),
       import('../lib/archive-ingest.ts'),
     ]);
     const files = (await expandArchiveFiles([...rawFiles])).filter(f => !isIgnoredUploadName(f.name));
-    let added = 0;
-    for (const file of files) {
-      try {
-        const stored = await uploadTeamFile(projectId, file, file.name);
-        if (folderId) await moveTeamFolderItem(projectId, folderId, 'file', stored.id);
-        added++;
-      } catch (error) {
-        announce(teamFileMessage(error, 'upload'), { assertive: true });
-      }
-    }
-    if (added) sayAdded(added);
+    await uploadProjectFiles(projectId, folderId, files);
     if (o.mounted()) await o.refresh();
     return true;
   };

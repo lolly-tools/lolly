@@ -80,6 +80,16 @@ test('Open imports a file from the profile menu after a cold-start WebGPU check'
   const browser = await getBrowser();
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
+  // Hold the lazy menu chunk through the first press. The link behind the
+  // trigger would navigate to Settings if the press reached it too early.
+  let releaseMenu!: () => void;
+  const menu = new Promise<void>(resolve => { releaseMenu = resolve; });
+  let menuRequested = false;
+  await page.route('**/components/profile-menu.ts*', async route => {
+    menuRequested = true;
+    await menu;
+    await route.continue();
+  });
   // Every adapter request waits until the test releases it, then goes to the real
   // adapter. Until then the startup check is running, so the Projects view and its
   // profile menu cannot mount. The test releases the adapter when the shell starts waiting.
@@ -107,6 +117,9 @@ test('Open imports a file from the profile menu after a cold-start WebGPU check'
     await page.evaluate(() => (window as unknown as { __releaseAdapter: () => void }).__releaseAdapter());
     await shellSettled(page);
     await page.locator('.profile-link, .profile-fab').filter({ visible: true }).first().click();
+    releaseMenu();
+    assert.ok(menuRequested, 'the first click happened with the profile menu still loading');
+    assert.equal(new URL(page.url()).hash, '#/p');
     const open = page.getByRole('menuitem', { name: 'Open…', exact: true });
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), open.click()]);
     await chooser.setFiles(fileURLToPath(new URL('./fixtures/public-journeys/welcome.svg', import.meta.url)));
@@ -122,5 +135,5 @@ test('Open imports a file from the profile menu after a cold-start WebGPU check'
   } catch (error) {
     ctx.diagnostic(JSON.stringify({ url: page.url(), dialogs: await page.locator('dialog').allTextContents() }));
     throw error;
-  } finally { await context.close(); await closeBrowser(); }
+  } finally { releaseMenu(); await context.close(); await closeBrowser(); }
 });

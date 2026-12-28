@@ -626,7 +626,8 @@ html[data-layout="split"] dialog.cat-details.is-split-pane {
   display: grid;
   grid-template-columns: var(--split-control) var(--split-gutter) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
-  overflow: hidden;
+  /* Drop the old phone sheet's scroll offset on unfolding. Only the inspector scrolls. */
+  overflow: clip;
 }
 html[data-layout="split"][data-hand="left"] dialog.cat-details.is-split-pane {
   grid-template-columns: minmax(0, 1fr) var(--split-gutter) var(--split-control);
@@ -650,7 +651,14 @@ html[data-layout="split"] dialog.cat-details.is-split-pane > .cat-inspector {
 html[data-layout="split"] dialog.cat-details.is-split-pane > .cat-details-header {
   grid-area: 1 / 3;
   justify-content: flex-start;
-  padding-block-start: max(var(--sp-3), var(--safe-top));
+  padding-inline-start: var(--sp-3);
+}
+/* Only the outer edge of the inspector reaches the status column. */
+html[data-layout="split"] dialog.cat-details.is-split-pane .cat-inspector-head {
+  padding-inline-end: max(var(--ui-space-panel), var(--safe-right));
+}
+html[data-layout="split"][dir="rtl"] dialog.cat-details.is-split-pane .cat-inspector-head {
+  padding-inline-end: max(var(--ui-space-panel), var(--safe-left));
 }
 html[data-layout="split"] dialog.cat-details.is-split-pane .cat-details-header .cat-details-close {
   order: -1;

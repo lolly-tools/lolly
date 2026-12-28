@@ -335,3 +335,8 @@ test('toolLauncher and utilityLauncher: single-membership wins across conflictin
   ]);
   assert.deepEqual(out3.groups.map((g) => [g.id, g.items]), [['gA', ['a1', 'a2', 'x']], ['gB', ['b1', 'b2', 'y']]]);
 });
+
+test('concurrent Projects uploads in two windows keep both root references', () => {
+  const result = rebase({}, { looseProjectAssets: ['user/one'] }, { looseProjectAssets: ['user/two'] });
+  assert.deepEqual(result.looseProjectAssets, ['user/two', 'user/one']);
+});

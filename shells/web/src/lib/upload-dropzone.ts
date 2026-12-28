@@ -19,7 +19,8 @@
  * longer on the page can never be answered, and one unanswerable question would hold
  * that module-level lane shut for the rest of the session.
  */
-import { storeUserUpload, isPdfUpload, isPptxUpload, UPLOAD_ACCEPT } from '../views/picker.ts';
+import { storeUserUpload, isPdfUpload, isPptxUpload } from '../views/picker.ts';
+import { LIBRARY_UPLOAD_ACCEPT } from './upload-types.ts';
 import type { PickerHost } from '../views/picker.ts';
 import { announce } from '../a11y.ts';
 import { playSfx } from './sfx.ts';
@@ -59,7 +60,7 @@ const canChooseFolder = (): boolean => typeof HTMLInputElement === 'function' &&
 export function mountUploadDropzone(container: HTMLElement, host: PickerHost, opts: DropzoneOpts = {}): () => void {
   container.innerHTML = `
     <label class="updz${opts.compact ? ' updz--compact' : ''}">
-      <input type="file" class="updz-input visually-hidden" multiple accept="${escape(`${UPLOAD_ACCEPT},.zip,.tar,.tgz,.gz`)}" aria-label="Upload files to your library">
+      <input type="file" class="updz-input visually-hidden" multiple accept="${escape(LIBRARY_UPLOAD_ACCEPT)}" aria-label="Upload files to your library">
       <span class="updz-icon" aria-hidden="true">${UPLOAD_ICON}</span>
       <span class="updz-copy">
         <span class="updz-text">${t('Add files')}</span>

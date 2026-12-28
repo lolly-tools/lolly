@@ -16,20 +16,26 @@ const UNIVERSAL_ACCEPT =
  * navigation passes a promise that settles once the shell does.
  */
 export function openDropFilePicker(host: PickerHost, opts: { ready?: Promise<unknown>; directRoute?: boolean } = {}): void {
+  chooseFiles(UNIVERSAL_ACCEPT, files => {
+    void Promise.resolve(opts.ready)
+      .then(() => import('./drop-router.ts'))
+      .then(router => router.openDropChooser(files, host, opts.directRoute ? { directRoute: true } : {}));
+  });
+}
+
+/** Open during the click so mobile browsers keep the user's activation. */
+export function chooseFiles(accept: string, onFiles: (files: File[]) => void): void {
   const input = document.createElement('input');
   input.type = 'file';
   input.multiple = true;
-  input.accept = UNIVERSAL_ACCEPT;
+  input.accept = accept;
   input.style.display = 'none';
   document.body.appendChild(input);
   const done = (): void => input.remove();
   input.addEventListener('change', () => {
     const files = [...(input.files ?? [])];
     done();
-    if (!files.length) return;
-    void Promise.resolve(opts.ready)
-      .then(() => import('./drop-router.ts'))
-      .then(router => router.openDropChooser(files, host, opts.directRoute ? { directRoute: true } : {}));
+    if (files.length) onFiles(files);
   });
   input.addEventListener('cancel', done);
   input.click();

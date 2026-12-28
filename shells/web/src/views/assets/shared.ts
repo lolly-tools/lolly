@@ -11,6 +11,7 @@ import { mountZoomHud } from '../../components/zoom-hud.ts';
 import { mountPreviewGestures, observePreviewSize } from '../../lib/preview-gestures.ts';
 import type { TextSignalPanel } from '../valid-text.ts';
 import { icon } from '../../lib/icons.ts';
+import { closeButtonHtml } from '../../lib/close-button.ts';
 import { escape as escapeText } from '../../utils.ts';
 import { prefersReducedMotion } from '../../lib/a11y-prefs.ts';
 import { perfUiOn } from '../../feature-flags.ts';
@@ -522,6 +523,14 @@ export function cropSvg(svgText: string, box: [number, number, number, number]):
   const attrs = m[1]!.replace(/\s(viewBox|width|height|preserveAspectRatio)\s*=\s*("[^"]*"|'[^']*')/gi, '');
   const open = `<svg${attrs} viewBox="${x} ${y} ${w} ${h}" width="${Math.round(w)}" height="${Math.round(h)}" preserveAspectRatio="none">`;
   return svgText.replace(m[0], open);
+}
+
+/** Keep Close in the same header when paging between artwork and colour previews. */
+export function assetDetailsHeader(tools: string): string {
+  return `<header class="cat-details-header">
+    ${tools}
+    ${closeButtonHtml({ className: 'cat-details-close', attrs: { 'data-act': 'close' } })}
+  </header>`;
 }
 
 // ── Icons (Lucide house style) ────────────────────────────────────────────────
