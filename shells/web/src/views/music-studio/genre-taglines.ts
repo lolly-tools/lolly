@@ -87,6 +87,7 @@ export function genreTaglines(): Readonly<Record<string, string>> {
     meowSwing: t('Swung whisker plucks and a cat calling back'),
     meowPixel: t('Quick trills over an arcade arpeggio'),
     meowSnow: t('Sleigh bells and a choir of cats'),
+    meowBounce: t('A puppy answers over a house beat'),
     meowNap: t('Slow purrs and sleepy calls'),
     jingle: t('Swinging sleigh bells, hooves and a whip crack'),
     jingleCarol: t('Choir and organ with a tolling bell'),

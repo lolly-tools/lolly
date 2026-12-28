@@ -27,7 +27,7 @@
  * clock a little ahead of time. A hidden tab's timers run slowly, so while the page
  * is hidden the station queues a few seconds ahead instead of a quarter of one.
  */
-import { isOverNote, liveLead, lofiBarBeats, lofiStream, lofiTrack, LOFI_DRUM_VOICES, LOFI_PERCUSSION, ELECTRIC_FRET, SURF_GLISS } from '../../../../engine/src/lofi-compose.ts';
+import { isOverNote, liveLead, lofiBarBeats, lofiStream, lofiTrack, LOFI_TAGS, LOFI_DRUM_VOICES, LOFI_PERCUSSION, ELECTRIC_FRET, SURF_GLISS } from '../../../../engine/src/lofi-compose.ts';
 import type { LiveLead, LofiBar, LofiMood, LofiNote, LofiStream, LofiStyle, LofiTagChoice, LofiTuneInfo } from '../../../../engine/src/lofi-compose.ts';
 import { mulberry32 } from '../../../../engine/src/zzfx-compose.ts';
 import * as V from './lofi-voices.ts';
@@ -126,7 +126,7 @@ const MOOD_TONE: Record<LofiMood, number> = {
   persian: 11500, guzheng: 11000, koto: 11000, kora: 11500, afrobeat: 9500, amapiano: 10000, lofiHouse: 6000, salsa: 18000, surf: 11500, yacht: 12500, botanica: 12500, oompa: 9000, noosa: 11000, mandopop: 9500, cpop: 11500,
   breakbeat: 14500, funkyHouse: 15000, ukGarage: 15000, privateSchool: 8500, jungle: 15000, trailer: 14000,
   // Jingle Bells: each flavour a little more open than its band's own style, for the bells over it; snowed in stays soft.
-  meowcore: 13000, meowGarage: 12500, meowZoomies: 13000, meowDub: 10500, meowFunk: 12500, meowSwing: 10500, meowPixel: 13500, meowSnow: 11500, meowNap: 7800,
+  meowcore: 13000, meowGarage: 12500, meowZoomies: 13000, meowDub: 10500, meowFunk: 12500, meowSwing: 10500, meowPixel: 13500, meowSnow: 11500, meowNap: 7800, meowBounce: 13200,
   jingle: 10500, jingleCarol: 9000, jingleFireside: 8500, jingleWall: 10500, jinglePop: 11000, jingleRock: 10500, jingleNutcracker: 10500, jingleMarket: 10000, jingleSnow: 6500,
   // Percussive: struck and shaken things, left open.
   percussive: 14000, percBuckets: 14000, percBody: 13000, percKitchen: 15000, percBrooms: 14000, percPipes: 13000, percWorkshop: 14000, percCourt: 13000, percOffice: 15000,
@@ -292,7 +292,7 @@ const SHOUT_LEAD = 0.7;
 /** A bar's start: when it sounds, the bar, and its place in the stream (bars from the stream's top). */
 interface Mark { at: number; bar: LofiBar; pos: number }
 /** One tune's inputs to the buses, so skipping can fade out what is still ringing. */
-interface Lanes { keys: GainNode; bass: GainNode; lead: GainNode; drums: GainNode; fx: GainNode; nature: GainNode }
+interface Lanes { clearLead: GainNode; clearFx: GainNode; keys: GainNode; bass: GainNode; lead: GainNode; drums: GainNode; fx: GainNode; nature: GainNode }
 
 export class LofiStation {
   readonly ctx: BaseAudioContext;
@@ -353,6 +353,8 @@ export class LofiStation {
   private readonly electroBus: ElectroMixBus;
   private readonly keysBus: GainNode;
   private readonly bassBus: GainNode;
+  private readonly clearLead: GainNode;
+  private readonly clearFx: GainNode;
   private readonly leadBus: GainNode;
   private readonly fxBus: GainNode;
   private readonly drumBus: GainNode;
@@ -423,6 +425,12 @@ export class LofiStation {
       comp.attack.value = 0.023;
       comp.release.value = 0.17;
     }
+    // Keep the close voices out of the tape, pump, echo and distortion.
+    // They still share the mix faders, compressor and the station fade.
+    this.clearLead = ctx.createGain();
+    this.clearFx = ctx.createGain();
+    this.clearLead.connect(comp);
+    this.clearFx.connect(comp);
     const makeup = ctx.createGain();
     makeup.gain.value = electronic ? 1.23 : 1;
     makeup.connect(this.breathGate);
@@ -965,7 +973,8 @@ export class LofiStation {
         const play = (v: string, level: number, shift = 0, late = 0, pan = 0, how?: R.BrassPlay & LG.TakeHow): void => {
           // Every vocal chop sits in the chop's seat, whoever the singer.
           const chops = isChopLead(v);
-          const seat = this.leadSeat(lanes.lead, bar.tune.mood, chops ? 'chop' : v, pan);
+          const close = this.settings.mood === 'meowcore' || this.settings.mood === 'meowBounce';
+          const seat = this.leadSeat(close && isCatLead(v) ? lanes.clearLead : lanes.lead, bar.tune.mood, chops ? 'chop' : v, pan);
           const at = lt + late;
           // A flautist's flags are the flute's own: an instrument doubling it reads the composer's articulation.
           const mod = v === leadV ? note.mod ?? 0 : composerMod(note.mod);
@@ -1012,7 +1021,9 @@ export class LofiStation {
           else if (v === 'vocoderLead') MS.vocoderLead(k, seat, at, note.midi + shift, level, len, bar.tune.seed);
           else if (isCatLead(v)) {
             const singer = note.answer ? v === 'kitten' ? 'meow' : 'kitten' : v;
-            playCat(this.ctx, seat, at, singer, note.midi + shift, level, len, bar.index + Math.round(note.beat * 4),
+            const dub = this.settings.mood === 'meowDub' && bar.section === 'drop';
+            const voice = dub && singer === 'kitten' ? 'dubKitten' : dub && singer === 'meow' ? 'dubMeow' : singer;
+            playCat(this.ctx, seat, at, voice, note.midi + shift, level, len, bar.index + Math.round(note.beat * 4),
               note.answer || from === undefined ? undefined : from + shift, note.carry);
           }
           else if (v === 'smoothVocal' || v === 'airVocal') {
@@ -1149,11 +1160,18 @@ export class LofiStation {
         for (const s of C.castOf('chop', bar)) C.chop(k, s.pan ? this.leadSeat(lanes.lead, bar.tune.mood, 'chop', s.pan) : seat, t + s.late, note.midi + s.shift, vel * VOX_LEVEL * s.level, len, 0, spb, (bar.tune.seed ^ s.salt) >>> 0, bar.index * 1000 + Math.round(note.beat * 48), s);
         break;
       }
+      case 'ruff': {
+        const side = this.ctx.createStereoPanner();
+        side.pan.value = bar.index % 4 === 1 ? 0.24 : -0.21;
+        side.connect(lanes.clearFx);
+        playCat(this.ctx, side, t, 'ruff', note.midi, vel * 0.28, len, bar.index);
+        break;
+      }
       case 'cat': {
         const kind = CAT_CALLS[note.mod ?? 0] ?? 'mrrp';
         const side = this.ctx.createStereoPanner();
         side.pan.value = bar.index % 8 < 4 ? 0.56 : -0.56;
-        side.connect(lanes.fx);
+        side.connect(this.settings.mood === 'meowcore' || this.settings.mood === 'meowBounce' ? lanes.clearFx : lanes.fx);
         playCat(this.ctx, side, t, kind, note.midi, vel * (kind === 'hiss' ? 0.16 : 0.27), len, bar.index);
         break;
       }
@@ -1182,7 +1200,12 @@ export class LofiStation {
         BL.travel(k, lanes.bass, t, note.midi, vel, len, glide, stack ? BS.travelOuts(k, lanes.bass, bar, t, note.midi, vel, len) ?? undefined : undefined);
         break;
       }
-      case 'tag': lollyTag(k, lanes.fx, t, note.midi, vel, note.mod ?? 0, 60 / bar.tune.bpm, tuneVoice(bar), this.echoTimes[0]); break;
+      case 'tag': {
+        const delivery = note.mod ?? 0;
+        const lane = LOFI_TAGS[delivery] === 'meowee' ? lanes.clearFx : lanes.fx;
+        lollyTag(k, lane, t, note.midi, vel, delivery, 60 / bar.tune.bpm, tuneVoice(bar), this.echoTimes[0]);
+        break;
+      }
       case 'bwah': {
         // A bass shot's `mod` is the shot, plus 4 for each swing a beat (the voice wants Hz).
         const m = note.mod ?? 0;
@@ -1437,6 +1460,8 @@ export class LofiStation {
   private applyMix(): void {
     this.keysBus.gain.value = BUS.keys * this.mix.keys;
     this.bassBus.gain.value = BUS.bass * this.mix.bass;
+    this.clearLead.gain.value = BUS.lead * this.mix.lead;
+    this.clearFx.gain.value = BUS.fx * this.mix.fx;
     this.leadBus.gain.value = BUS.lead * this.mix.lead;
     this.fxBus.gain.value = BUS.fx * this.mix.fx;
     this.natureBus.gain.value = NATURE_BUS * this.mix.fx;
@@ -1448,7 +1473,7 @@ export class LofiStation {
 
   private newLanes(): Lanes {
     const lane = (to: AudioNode): GainNode => { const g = this.ctx.createGain(); g.connect(to); return g; };
-    return { keys: lane(this.keysBus), bass: lane(this.bassBus), lead: lane(this.leadBus), drums: lane(this.drumBus), fx: lane(this.fxBus), nature: lane(this.natureBus) };
+    return { clearLead: lane(this.clearLead), clearFx: lane(this.clearFx), keys: lane(this.keysBus), bass: lane(this.bassBus), lead: lane(this.leadBus), drums: lane(this.drumBus), fx: lane(this.fxBus), nature: lane(this.natureBus) };
   }
 
   /** A sine LFO into `depth`; returns `depth` to connect onward. */

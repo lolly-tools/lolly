@@ -478,7 +478,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `lofi-jingle.test.ts` | Jingle Bells (lofi-jingle.ts): its flavours, the season's parts each is dressed with, and the last chorus's lift. | no | none | – |
 | `lofi-jingle.ts` | Jingle Bells: Christmas music, one genre with nine flavours. | no | none | – |
 | `lofi-jungle.ts` | Jungle: chopped funk breaks at 160 to 175 bpm over a deep dub sub, the way the music was made on samplers in the early nineties. | no | none | – |
-| `lofi-meow.test.ts` | Check the nine cat arrangements, their parts and their instrument choices. | no | none | – |
+| `lofi-meow.test.ts` | Check the cat arrangements, their parts and their instrument choices. | no | none | – |
 | `lofi-meow.ts` | MeowCore borrows the band's groove and gives the notes to a family of cats. | no | none | – |
 | `lofi-noosa.test.ts` | Noosacore's composer (lofi-noosa.ts) and the wave notes it writes (lofi-waves-notes.ts). | no | none | – |
 | `lofi-noosa.ts` | Noosacore: the sound of Noosa today, a coastal town where many cultures meet. | no | none | – |

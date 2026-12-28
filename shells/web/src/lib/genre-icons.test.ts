@@ -33,7 +33,7 @@ test('every genre is in exactly one group, and the groups come in their order', 
   // The newer flavours of Lofi and of drum and bass have no page or card of their own:
   // each genre is one card, and its chips reach them (GENRE_FLAVOURS).
   const newer = LOFI_STATION_MOODS.filter(m => GENRE_FLAVOURS.includes(m));
-  assert.equal(newer.length, 36, 'seven of Lofi, five of drum and bass, eight each of Jingle Bells, Percussive and MeowCore');
+  assert.equal(newer.length, 37, 'seven of Lofi, five of drum and bass, eight each of Jingle Bells and Percussive, nine of MeowCore');
   for (const mood of newer) assert.equal(GENRE_CATEGORY[mood], GENRE_CATEGORY[genreCard(mood)], `${mood} is listed with its genre`);
   const paged = LOFI_STATION_MOODS.filter(m => !newer.includes(m));
   for (const mood of paged) {

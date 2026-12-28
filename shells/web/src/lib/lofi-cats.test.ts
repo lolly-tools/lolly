@@ -6,7 +6,7 @@ import { catPcm } from './lofi-cats.ts';
 import { composeTrack, musicStateParams, parseMusicState } from './music-state.ts';
 
 test('every cat has a distinct, repeatable voice with a soft attack and release', () => {
-  const sounds = [...CAT_LEADS, ...CAT_CALLS, 'meowee', 'catChoir', 'catPluck', 'purr', 'tomcat'] as const;
+  const sounds = [...CAT_LEADS, ...CAT_CALLS, 'meowee', 'catChoir', 'catPluck', 'purr', 'tomcat', 'dubMeow', 'dubKitten', 'ruff'] as const;
   const takes = new Set<string>();
   for (const kind of sounds) {
     const x = catPcm(kind, 44100, 62, 0.29, 41);
@@ -28,7 +28,27 @@ test('cat instruments and Meowee travel in links and the voices switch leaves th
     assert.ok(composeTrack(state).some(b => b.notes.some(n => n.voice === 'tag')));
     state.quiet = ['voices'];
     const notes = composeTrack(state).flatMap(b => b.notes);
-    assert.ok(!notes.some(n => n.voice === 'cat' || n.voice === 'tag'));
+    assert.ok(!notes.some(n => n.voice === 'cat' || n.voice === 'ruff' || n.voice === 'tag'));
     assert.ok(notes.some(n => n.voice === 'lead'));
   }
+});
+
+test('a clear kitten sings an octave above the big cat and the dub drop retains its original register', () => {
+  const sr = 44100;
+  // Compare the energy in the two registers on the middle of a held A.
+  const energy = (x: Float32Array, hz: number): number => {
+    let re = 0, im = 0;
+    for (let i = 0.46 * sr; i < 0.5 * sr; i++) {
+      const a = 2 * Math.PI * i * hz / sr;
+      re += x[i]! * Math.cos(a);
+      im += x[i]! * Math.sin(a);
+    }
+    return Math.hypot(re, im);
+  };
+  const kitten = catPcm('kitten', sr, 69, 1, 101);
+  const adult = catPcm('meow', sr, 69, 1, 101);
+  const dub = catPcm('dubKitten', sr, 69, 1, 101);
+  assert.ok(energy(kitten, 880) > 10 * energy(kitten, 440));
+  assert.ok(energy(adult, 440) > energy(adult, 880));
+  assert.ok(energy(dub, 440) > 10 * energy(kitten, 440));
 });

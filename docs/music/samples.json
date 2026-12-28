@@ -1426,16 +1426,16 @@
       "bpm": 125,
       "key": "D♭ major",
       "file": "meowcore.m4a",
-      "bytes": 181358,
-      "sha256": "c3eb5de543f90401af7022d51313b5765497598288cc81472f51077f3cc2bf44",
+      "bytes": 179329,
+      "sha256": "c95d317d99bf1b03982c6ec65f4ad1de7a391991c3a687513ae4a46cf82cddb2",
       "declaration": "Made with Lolly's music generator (procedural, no AI). Style MeowCore, seed 101.",
       "licence": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/. Credit: Music made with Lolly (https://lolly.tools), CC BY 4.0.",
       "measured": {
         "scratches": 0,
-        "rmsDb": -15.7,
-        "peakDb": -5.9,
-        "dipDb": -2,
-        "liftDb": 2.9,
+        "rmsDb": -21.8,
+        "peakDb": -5.8,
+        "dipDb": -2.8,
+        "liftDb": 2.8,
         "lowDb": -2.6,
         "stereo": 0.99
       }

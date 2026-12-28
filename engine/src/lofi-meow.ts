@@ -2,13 +2,13 @@
 /** MeowCore borrows the band's groove and gives the notes to a family of cats. */
 import type { LofiBar, LofiNote, LofiStyle } from './lofi-compose.ts';
 
-export const MEOW_FLAVOURS = ['meowGarage', 'meowZoomies', 'meowDub', 'meowFunk', 'meowSwing', 'meowPixel', 'meowSnow', 'meowNap'] as const;
+export const MEOW_FLAVOURS = ['meowGarage', 'meowZoomies', 'meowDub', 'meowFunk', 'meowSwing', 'meowPixel', 'meowSnow', 'meowNap', 'meowBounce'] as const;
 export const MEOW_MOODS = ['meowcore', ...MEOW_FLAVOURS] as const;
 export type MeowMood = typeof MEOW_MOODS[number];
 export const isMeow = (mood: string): mood is MeowMood => (MEOW_MOODS as readonly string[]).includes(mood);
 export const MEOW_BASE = {
   meowcore: 'electro', meowGarage: 'ukGarage', meowZoomies: 'dnbLiquid', meowDub: 'dubstep',
-  meowFunk: 'funk', meowSwing: 'swing', meowPixel: 'chiptune', meowSnow: 'citypop', meowNap: 'dream',
+  meowFunk: 'funk', meowSwing: 'swing', meowPixel: 'chiptune', meowSnow: 'citypop', meowNap: 'dream', meowBounce: 'funkyHouse',
 } as const satisfies Record<MeowMood, string>;
 
 export const CAT_LEADS = ['kitten', 'meow', 'catTrill'] as const;
@@ -36,6 +36,7 @@ export const CAST: Record<MeowMood, Cast> = {
   meowSwing: { first: 'meow', second: 'catTrill', keys: 'catPluck', bass: 'purr', calls: ['mrrp', 'reply', 'chatter'], off: 0.67 },
   meowPixel: { first: 'catTrill', second: 'kitten', keys: 'catPluck', bass: 'tomcat', calls: ['chatter', 'mrrp', 'chatter'], off: 0.5 },
   meowSnow: { first: 'kitten', second: 'meow', keys: 'catChoir', bass: 'purr', calls: ['mrrp', 'reply', 'mrrp'], off: 0.5 },
+  meowBounce: { first: 'kitten', second: 'catTrill', keys: 'catPluck', bass: 'purr', calls: ['mrrp', 'chatter', 'reply'], off: 0.5 },
   meowNap: { first: 'meow', second: 'kitten', keys: 'catChoir', bass: 'purr', calls: ['reply', 'mrrp', 'reply'], off: 0.5 },
 };
 
@@ -75,9 +76,17 @@ export function meowScore(bars: LofiBar[], mood: MeowMood, fixed: Partial<LofiSt
     i = bars[index - 1]?.section === s ? i + 1 : 0;
     if (s === 'drop' && !i) drop++;
     const quiet = s === 'break' || s === 'intro' || s === 'outro';
+    // A puppy answers only on the last beat of selected phrases. Give the
+    // kitten two beats to ask, with a little silence between the two voices.
+    const duet = mood === 'meowBounce';
+    const answer = duet && !bar.breath && (index === 1 || (s === 'verse' && i === 3)
+      || (s === 'drop' && i % 8 === 7) || (s === 'break' && i % 4 === 1) || (s === 'outro' && i === 1));
     const trade = s === 'break' && i % 4 < 2;
-    const solo = trade || (s === 'drop' && i % 8 === 0 && !bar.notes.some(n => n.voice === 'lead'));
-    const singer = fixed.lead ?? (trade ? i % 2 ? 'meow' : 'kitten' : drop > 1 ? cast.second : cast.first);
+    const chase = duet && i % 8 === 3 && (s === 'intro' || s === 'drop') && !bar.notes.some(n => n.voice === 'lead');
+    const solo = chase || answer || trade || (s === 'drop' && i % 8 === 0 && !bar.notes.some(n => n.voice === 'lead'));
+    // A trill cues the puppy at the end of the second chorus.
+    const switchLead = drop > 1 && (!duet || (s === 'drop' && i % 8 >= 6));
+    const singer = fixed.lead ?? (trade && !duet ? i % 2 ? 'meow' : 'kitten' : switchLead ? cast.second : cast.first);
     bar.voices = {
       ...bar.voices, double: undefined, over: undefined, lead: singer,
       keys: fixed.keys ?? (s === 'outro' || s === 'break' ? 'catChoir' : quiet ? soft : cast.keys),
@@ -86,8 +95,23 @@ export function meowScore(bars: LofiBar[], mood: MeowMood, fixed: Partial<LofiSt
     bar.notes = bar.notes.filter(n => n.voice !== 'hey' && n.voice !== 'vox' && n.voice !== 'layer' && n.voice !== 'bwah' && n.voice !== 'didge');
     if (solo && isCatLead(singer)) {
       bar.notes = bar.notes.filter(n => n.voice !== 'lead');
-      bar.notes.push(...question(bar, i % 2 === 1, cast.off, quiet));
+      const reply = answer ? (s === 'intro' || s === 'outro' || i % 16 > 7) : i % 2 === 1;
+      const phrase = question(bar, reply, cast.off, quiet);
+      if (chase) for (const n of phrase) {
+        n.beat = 0.5 + 0.71 * n.beat;
+        n.dur *= 0.52;
+      }
+      bar.notes.push(...phrase);
       if (!bar.layers.includes('lead')) bar.layers = [...bar.layers, 'lead'];
+    }
+    if (answer) {
+      if (isCatLead(singer)) {
+        for (const n of bar.notes) if (n.voice === 'lead') {
+          n.beat *= 0.66;
+          n.dur *= 0.66;
+        }
+      }
+      bar.notes.push({ voice: 'ruff', beat: 3, dur: 0.96, midi: above(bar.tones[0] ?? 0, 64), vel: 0.63 });
     }
     // The band gets a turn. A quiet verse has space after each line, and
     // the lullaby settles on the first two notes, then takes a bar to breathe.
@@ -137,7 +161,7 @@ export function meowScore(bars: LofiBar[], mood: MeowMood, fixed: Partial<LofiSt
         bar.notes.push({ voice: 'perc', mod: sleigh, midi: beat % 2 ? 1 : 2, beat, dur: 0.2, vel: beat % 1 ? 0.21 : 0.42 });
       }
     }
-    if (!bar.breath && s !== 'build' && (index === 1 || (i % (sleepy ? 8 : 4) === 3) || (trade && i % 2))) {
+    if (!answer && !bar.breath && s !== 'build' && (index === 1 || (i % (sleepy ? 8 : 4) === 3) || (trade && i % 2))) {
       const kind = index === 1 ? 'mrrp' : trade ? 'reply' : cast.calls[i % 8 === 7 ? 2 : (drop + (bar.tune.seed & 1)) % 2]!;
       const beat = kind === 'hiss' ? 3 : 3 + cast.off;
       if (!bar.notes.some(n => n.voice === 'lead' && n.beat > beat - 0.23)) {

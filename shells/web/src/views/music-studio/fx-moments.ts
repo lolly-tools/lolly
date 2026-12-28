@@ -35,6 +35,7 @@ const SOUNDS: Readonly<Record<string, FxSound>> = {
   magpie: { kind: 'bird', glyph: 'bird', name: () => t('Magpie') },
   kookaburra: { kind: 'bird', glyph: 'bird', name: () => t('Kookaburra') },
   wave: { kind: 'wave', glyph: 'waves', name: () => t('Waves') },
+  ruff: { kind: 'voice', glyph: 'speech', name: () => t('Dog bark') },
   cat: { kind: 'voice', glyph: 'cat', name: () => t('Cat call') },
   hey: { kind: 'voice', glyph: 'megaphone', name: () => t('Shout') },
   tag: { kind: 'voice', glyph: 'speech', name: () => t('Lolly tag') },

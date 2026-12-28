@@ -39,7 +39,7 @@ export const PITCHED_VOICES = new Set<string>(['cat', 'keys', 'lead', 'bass', 's
  */
 export const FX_FAMILIES = ['voices', 'console', 'sparkles', 'sweeps', 'birds', 'waves'] as const;
 export type FxFamily = typeof FX_FAMILIES[number];
-const FX_FAMILY: Partial<Record<string, FxFamily>> = { cat: 'voices', hey: 'voices', tag: 'voices', magpie: 'birds', kookaburra: 'birds', game: 'console', coin: 'console', fm: 'console', sparkle: 'sparkles', blip: 'sparkles', riser: 'sweeps', phaser: 'sweeps', wave: 'waves', siren: 'sweeps', whipbird: 'birds', lorikeet: 'birds', scratch: 'sweeps' };
+const FX_FAMILY: Partial<Record<string, FxFamily>> = { cat: 'voices', ruff: 'voices', hey: 'voices', tag: 'voices', magpie: 'birds', kookaburra: 'birds', game: 'console', coin: 'console', fm: 'console', sparkle: 'sparkles', blip: 'sparkles', riser: 'sweeps', phaser: 'sweeps', wave: 'waves', siren: 'sweeps', whipbird: 'birds', lorikeet: 'birds', scratch: 'sweeps' };
 /** Whether a style places its own birds: the Aussie birds' own (lib/aussie-birds.ts), Noosacore, whose composer sings its magpie (engine/src/lofi-noosa.ts), and Arnhem Land, whose composer places its whipbird (engine/src/lofi-arnhem.ts). */
 const ownBirds = (mood: LofiMood): boolean => OWN_BIRDS.has(mood) || mood === 'noosa' || mood === 'arnhem';
 /** The families a style has to be given (`birds`, `waves`) rather than having its own to turn off. */
