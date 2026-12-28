@@ -390,7 +390,7 @@ export function compareGalleryTools<T extends SortableGalleryTool>(
 
 export function syncUtilityViewCards(
   masonry: ParentNode,
-  views: readonly { id: string; name: string; description: string }[],
+  views: readonly { id: string; name: string; description: string; category?: string }[],
   opts: {
     query: string;
     queryTokens: readonly string[];
@@ -410,7 +410,8 @@ export function syncUtilityViewCards(
     const favKey = opts.viewFavKey(v.id);
     const vHidden = opts.hiddenTools.has(favKey);
     const match = (!q || scoreHaystack([{ text: fold(`${v.name} ${v.description}`), weight: 1 }], [...opts.queryTokens]) > 0)
-      && (opts.activeCat !== opts.favCat || opts.favourites.has(favKey))
+      && (q || opts.activeCat === 'all' || opts.activeCat === v.category
+        || (opts.activeCat === opts.favCat && opts.favourites.has(favKey)))
       && (!vHidden || opts.showHiddenTools);
     el.classList.toggle('is-filtered', !match);
     el.classList.toggle('is-hidden-tool', vHidden);

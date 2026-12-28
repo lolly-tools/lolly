@@ -142,10 +142,27 @@ function detailCells(ref: string, cells: ReadonlyArray<readonly [col: string, va
   }).join('')}</span>`;
 }
 
+function musicCover(): string {
+  // The record and waveform take their colours from the active design system.
+  return `<a href="#/music" class="gtile-tile gtile-music-cover" tabindex="-1" aria-hidden="true">
+    <svg viewBox="0 0 240 180" width="100%" height="100%" fill="currentColor">
+      <circle cx="120" cy="90" r="74"/>
+      <g fill="none" stroke="var(--ui-color-surface-raised)" opacity=".28">
+        <circle cx="120" cy="90" r="64"/><circle cx="120" cy="90" r="59"/>
+        <circle cx="120" cy="90" r="54"/><circle cx="120" cy="90" r="49"/>
+      </g>
+      <circle cx="120" cy="90" r="36" fill="hsl(var(--primary))"/>
+      <path d="M96 86v8m8-16v24m8-20v16m8-29v42m8-33v24m8-18v12m8-9v6"
+        fill="none" stroke="hsl(var(--primary-foreground))" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </a>`;
+}
+
 export function viewCardMarkup(v: UtilityView): string {
   const ref = `view-${v.id}`;
   return `
-    <article class="gtile gtile--utility gtile--view" data-view-card="${escapeHtml(v.id)}" data-select-ref="${escapeHtml(viewFavKey(v.id))}">
+    <article class="gtile${v.category ? '' : ' gtile--utility'} gtile--view" data-view-card="${escapeHtml(v.id)}" data-select-ref="${escapeHtml(viewFavKey(v.id))}">
+      ${v.id === 'music' ? musicCover() : ''}
       <div class="gtile-body gtile-body--link">
         <div class="gtile-cap">
           <span class="tool-card-icon" aria-hidden="true">${utilityViewIcon(v.id, v.icon, { size: 24 })}</span>

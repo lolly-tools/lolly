@@ -4,7 +4,7 @@ The music generator makes a track in any of Lolly's genres, from lofi and jazz t
 
 Music you make here comes under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/): free for any use, including commercial use, as long as you credit Lolly with the line **Music made with Lolly (https://lolly.tools), CC BY 4.0**. [Use your music](#use-your-music) explains how to credit a track.
 
-Open **Music generator** from **Utilities**, or go to [the music generator](/#/music). [Free background music](/info/background-music.html) has a short sample of every genre.
+Open **Music generator** from **Tools**, or go to [the music generator](/#/music). [Free background music](/info/background-music.html) has a short sample of every genre.
 
 ![The music generator playing a Sugar track: the bar of controls along the top, the Tune and Mix sections, then the track itself, with the sections along the top and a lane each for Melody, Chords, Bass, Drums and Ear candy, every note drawn](/t/url-shot?url=%2F%23%2Fmusic%3Fstyle%3Dsugar%26seed%3D7%26bars%3D64&width=1440&height=900&dpi=192&waitMs=3200&walker=1&format=svg&dark=1&filename=music-studio)
 
