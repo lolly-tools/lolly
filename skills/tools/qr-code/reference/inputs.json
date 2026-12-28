@@ -78,6 +78,11 @@
   },
   {
     "id": "url",
+    "editAliases": [
+      "Destination",
+      "Destination URL",
+      "Link"
+    ],
     "label": "URL",
     "type": "url",
     "required": true,
@@ -572,6 +577,11 @@
   },
   {
     "id": "color",
+    "editAliases": [
+      "Ink",
+      "Ink colour",
+      "Foreground colour"
+    ],
     "label": "Module colour",
     "type": "color",
     "default": "{color.semantic.text}",

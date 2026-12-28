@@ -223,6 +223,8 @@ export interface InputSpec {
   type: InputType;
   /** Short URL param alias (compact URL encoding), e.g. "textColor" → "tc". */
   urlKey?: string;
+  /** Alternative names for edit requests. Never keys in links or saved state. */
+  editAliases?: string[];
   label?: string;
   help?: string;
   /** Always-visible fine print rendered above the control (unlike `help`, which
