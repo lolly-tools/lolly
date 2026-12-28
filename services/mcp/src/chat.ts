@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { randomUUID } from 'node:crypto';
-import { buildInputModel, createTokenSet, resolveColorValue, resolveChatInputs, serializeUrlState, updateInput } from '@lolly/engine';
+import { satisfiesRange } from '../../../engine/src/semver-range.ts';
+import { type ToolManifest, validateManifest, ENGINE_VERSION, matchesShowIf, buildInputModel, createTokenSet, resolveColorValue, resolveChatInputs, serializeUrlState, updateInput } from '@lolly/engine';
 import type { InputNoticeMap, InputValue } from '../../../engine/src/inputs.ts';
 import { readProfileTokenDocument } from '@lolly-tools/node-shell/design-brief';
 import { loadTemplateSeed, loadToolCached } from './catalog.ts';
@@ -54,6 +55,9 @@ export interface WorkChat extends Draft {
   origin: string;
   editorPath: string;
   designSystem: string;
+  /** Optional instance-owned definition for a tool outside this server's
+   * catalog. Work supplies the resolved draft and renders the preview. */
+  manifest?: ToolManifest;
   allowedInputs: readonly string[];
   lockedInputs: readonly string[];
   chatInputs?: readonly string[];
@@ -149,7 +153,13 @@ export async function editChat(args: Values, render: LookRender, base: string, w
     if (!work && args.draftId && ((args.toolId && args.toolId !== toolId) || args.templateId || args.presetId)) {
       return chatFailure('Use the existing draftId and revision. Remove toolId, templateId and presetId.');
     }
-    const { manifest } = await loadToolCached(toolId);
+    // A private definition belongs to the authenticated host. Neither the
+    // public catalog nor a model may supply its template, hooks or values.
+    const owned = work?.manifest;
+    const system = work?.designSystem;
+    if (owned && (templateId || presetId || owned.id !== toolId || !validateManifest(owned).valid
+      || !satisfiesRange(ENGINE_VERSION, owned.engineVersion))) return chatFailure('Invalid instance tool definition.');
+    const manifest = owned ?? (await loadToolCached(toolId)).manifest;
     const seed = templateId ? await loadTemplateSeed(toolId, templateId, presetId) : undefined;
     const inline = templateId ? manifest.templates?.find(t => t.id === templateId) : undefined;
     const preset = inline?.presets?.find(p => p.id === presetId);
@@ -175,10 +185,7 @@ export async function editChat(args: Values, render: LookRender, base: string, w
       : tokens && palette && 'colors' in palette
         ? palette.colors().filter((c: { name: string; value: string }) => /^#[0-9a-f]{6}$/i.test(c.value)).map((c: { name: string; value: string }) => ({ name: c.name, value: c.value.toLowerCase() }))
         : [];
-    if (Object.keys(patch).some(key => model.some(item => item.id === key) && !scope.some(item => item.id === key))) {
-      return chatFailure('Field unavailable or invalid.');
-    }
-    const matched = matchInputs(toolId, scope, patch, swatches);
+    const matched = matchInputs(model, patch, swatches, new Set(scope.map(f => f.id)));
     const changed = restored ? restored.fields : Object.keys(matched.inputs);
     if (restored) {
       if (!changed?.length || changed.some(id => !scope.some(f => f.id === id))) return chatFailure('Undo unavailable for these fields.');
@@ -195,10 +202,20 @@ export async function editChat(args: Values, render: LookRender, base: string, w
       if (model.find(f => f.id === id)?.value !== value) return chatFailure('Invalid input.');
       values[id] = value;
     }
-    const current = fields();
+    const after = Object.fromEntries(model.map(f => [f.id, f.value]));
+    const current = fields().map(field => ({
+      ...field, options: field.options?.filter(o => matchesShowIf(o.showIf, after)),
+    }));
+    if (current.some(f => f.type === 'select' && changed.includes(f.id)
+      && !f.options?.some(o => o.value === f.value))) return chatFailure('Option unavailable.');
     if (changed.some(id => !current.some(f => f.id === id))) return chatFailure('Field unavailable.');
     if (toolId === 'qr-code' && current.some(f => f.id === 'url' && !f.value)) return chatFailure('Provide a QR destination in patch.url.');
-    const publicSwatches = swatches.slice(0, 8);
+    const cardPalette = (value: unknown) => {
+      const resolved = resolveColorValue(palette, value);
+      const hex = typeof resolved === 'string' ? resolved.toLowerCase() : undefined;
+      const selected = swatches.findIndex(p => p.value.toLowerCase() === hex);
+      return selected < 8 ? swatches.slice(0, 8) : [...swatches.slice(0, 7), swatches[selected]!];
+    };
     const coloursAllowed = () => current.every(field => {
       if (!work?.brandOnly && !field.swatchesOnly) return true;
       if (field.type !== 'color' || !changed.includes(field.id)) return true;
@@ -210,7 +227,7 @@ export async function editChat(args: Values, render: LookRender, base: string, w
     const controls = current.map(({ id, type, label, value, options, required, pattern, min, max, step, maxLength, swatchesOnly }) => ({
       id, type, label, required, pattern, min, max, step, maxLength,
       options: options?.map(o => ({ label: o.label, value: o.value })),
-      ...(type === 'color' && publicSwatches.length ? { palette: publicSwatches } : {}),
+      ...(type === 'color' && swatches.length ? { palette: cardPalette(value) } : {}),
       ...(type === 'color' && (swatchesOnly || work?.brandOnly) ? { brandOnly: true } : {}),
       value: type === 'color' ? resolveColorValue(palette, value) ?? ''
         : typeof value === 'object' ? '' : value,
@@ -250,7 +267,7 @@ export async function editChat(args: Values, render: LookRender, base: string, w
     }
     const permitted = new Set(fields().map(field => field.id));
     if (expired(draft)) return chatFailure('Invitation or draft unavailable or expired.');
-    if (draft.revision !== revision || !coloursAllowed() || current.some(f => !permitted.has(f.id))) return changedDraft();
+    if (work?.designSystem !== system || work?.manifest !== owned || draft.toolId !== toolId || draft.revision !== revision || !coloursAllowed() || current.some(f => !permitted.has(f.id))) return changedDraft();
     const notices = visibleNotices(inputNotices, permitted, toolId === 'qr-code');
     if (matched.matches.length && notices.length < 5) {
       notices.push({ severity: 'info', message: matched.matches.map(m => m.message).join(' ').slice(0, 512) });

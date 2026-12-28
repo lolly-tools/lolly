@@ -105,8 +105,11 @@ returned colour and any contrast warning before approving the QR.
   which tool accepts all the fields. For example, `Quote` with `discount`
   and `currency` selects Sales Quote. Without distinguishing fields, choose
   `quote` or `quote-card` explicitly. Keep retired preset IDs exact.
-- An editable field accepts a unique label or a change in case or word
-  separators. Selects can use labels and declared aliases. Plain numeric
+- An editable field accepts a unique label, an author's `editAliases`, common
+  synonyms, abbreviations such as `qty`, initials such as `CTA` and a single
+  typing slip in a longer name. Ties require an exact ID. These rules never
+  guess a tool ID, asset identity or URL. Selects can use labels and declared
+  aliases. Plain numeric
   strings and `true` or `false` become typed values only in matching controls.
 - Colour inputs try palette names first, then match CSS names against the
   palette in OKLab. A distant match needs a choice. Explicit hex stays exact
@@ -160,6 +163,14 @@ Use a separate draft for each invitation. Record expiry in Unix milliseconds,
 expire the object on revocation, and increment its revision for outside changes.
 The editor must enforce the invitation independently. The first call may
 use `{}`. No call can choose a different draft or widen its field scope.
+
+For a tool hosted only on the instance, the authenticated resolver can set
+`WorkChat.manifest` to the verified tool definition and supply the prepared
+draft values. Omit template and preset IDs on this path. The host handles
+template selection, approval and preview. The server checks the schema,
+engine version and tool ID, and never executes instance hooks. Replace the
+manifest and advance the revision when the definition changes. A tool call
+cannot supply a manifest.
 
 Tool, template and preset declarations may each supply `chatInputs` in display
 order (two to four declared IDs). The last list wins. All `lockedInputs` lists

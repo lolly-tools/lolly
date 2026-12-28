@@ -687,7 +687,7 @@ async function resolveInputs(
   args: Record<string, unknown>,
 ): Promise<{ inputs: Record<string, unknown>; matches: InputMatch[]; motion?: ReturnType<typeof compileMotionCues>; template?: { id: string; name: string; preset?: string }; authoring?: { notes: DesignAuthoringNote[] } }> {
   if (args.fields !== undefined && toolId !== 'design') throw new Error('fields requires Design.');
-  const { inputs: explicit, matches } = matchInputs(toolId, manifest.inputs, inputObject(args.inputs));
+  const { inputs: explicit, matches } = matchInputs(manifest.inputs, inputObject(args.inputs));
   const templateId = args.templateId;
   const presetId = args.presetId;
   let motion: ReturnType<typeof compileMotionCues> | undefined;

@@ -8,13 +8,13 @@ import type { InputSpec } from '../../../engine/src/inputs.ts';
 
 const url = 'https://example.org/event';
 const fields: InputSpec[] = [
-  { id: 'url', type: 'url' }, { id: 'color', type: 'color', label: 'Module colour' },
+  { id: 'url', type: 'url', editAliases: ['Destination'] }, { id: 'color', type: 'color', label: 'Module colour', editAliases: ['Ink'] },
   { id: 'showLogo', type: 'boolean' }, { id: 'scale', type: 'number' },
   { id: 'heading', type: 'text', label: 'Title' },
   { id: 'style', type: 'select', options: [{ value: 'hi', label: 'High contrast', aliases: ['legacy'] }] },
 ];
 const swatches = [{ name: 'Evergreen', value: '#036450' }, { name: 'Ember', value: '#ff5231' }];
-const resolve = (inputs: Record<string, unknown>) => matchInputs('qr-code', fields, inputs, swatches);
+const resolve = (inputs: Record<string, unknown>) => matchInputs(fields, inputs, swatches);
 
 test('field labels and option labels resolve to typed values without changing authored copy', () => {
   const raw = { destination: url, 'Module Color': 'red', show_logo: 'FALSE', scale: '1.5', title: ' red ', style: 'High Contrast' };
@@ -36,12 +36,12 @@ test('conflicts, distant colours, private fields and non-scalar data cannot be g
     assert.throws(() => resolve(values), /same input/);
   }
   assert.throws(() => resolve({ ink: 'blue' }), /No close palette match/);
-  assert.throws(() => matchInputs('test', fields, { color: 'red' }, []), /No palette/);
-  assert.throws(() => matchInputs('test', fields, { color: 'Sky' }, [
+  assert.throws(() => matchInputs(fields, { color: 'red' }, []), /No palette/);
+  assert.throws(() => matchInputs(fields, { color: 'Sky' }, [
     { name: 'Sky', value: '#334455' }, { name: 'sky', value: '#112233' },
   ]), /Several swatches/);
-  assert.throws(() => matchInputs('test', [...fields, { id: 'second', label: 'Title', type: 'text' }], { title: 'x' }), /Ambiguous input/);
-  assert.throws(() => matchInputs('test', [{ id: 's', type: 'select', options: [
+  assert.throws(() => matchInputs([...fields, { id: 'second', label: 'Title', type: 'text' }], { title: 'x' }), /Ambiguous input/);
+  assert.throws(() => matchInputs([{ id: 's', type: 'select', options: [
     { value: 'a', label: 'Both' }, { value: 'b', label: 'Both' },
   ] }], { s: 'Both' }), /Ambiguous option/);
   const other: InputSpec[] = [
@@ -50,7 +50,7 @@ test('conflicts, distant colours, private fields and non-scalar data cannot be g
     { id: 'upload', type: 'file', label: 'Source' }, { id: 'rows', type: 'blocks' },
   ];
   const raw = { Name: 'A', Notes: 'B', Source: 'photo', rows: [{ ink: 'red' }], scale: '33px', showLogo: 'maybe', color: '{color.brand.ink}' };
-  assert.deepEqual(matchInputs('test', [...fields, ...other], raw).inputs, raw);
+  assert.deepEqual(matchInputs([...fields, ...other], raw).inputs, raw);
 });
 
 test('the invitation palette wins and matching cannot bypass locks, stale revisions or brand-only checks', async () => {
@@ -138,4 +138,49 @@ test('a display name colliding with another tool id needs distinguishing fields'
   assert.equal((card.structuredContent as { ok: boolean }).ok, true);
   const exact = await callTool('lolly_validate', { toolId: 'quote', inputs: { quote: 'Hello' } });
   assert.equal((exact.structuredContent as { ok: boolean }).ok, false);
+});
+
+test('an instance-only draft resolves aliases locally and retains host authority across a preview', async () => {
+  const work: WorkChat = {
+    origin: 'https://example.org', editorPath: '/draft', draftId: 'one', toolId: 'private-poster',
+    designSystem: 'private', revision: 0, values: { action: 'Before', secret: 'Never share' },
+    allowedInputs: ['action', 'surface', 'copies'], lockedInputs: [], brandOnly: true,
+    palette: [...Array.from({ length: 8 }, (_, i) => ({ name: 'Neutral ' + i, value: '#88888' + i })), ...swatches],
+    expiresAt: Date.now() + 60_000, async preview() { throw new Error('Unexpected preview'); },
+    manifest: {
+      id: 'private-poster', name: 'Poster', status: 'experimental', version: '1.0.0', engineVersion: '^1.0.0',
+      render: { width: 320, height: 200, formats: ['svg'] }, chatInputs: ['action', 'surface', 'copies'],
+      inputs: [
+        { id: 'action', type: 'text', label: 'Call to action', editAliases: ['Invitation', 'Caption'] },
+        { id: 'surface', type: 'color', label: 'Background colour' },
+        { id: 'copies', type: 'number', label: 'Quantity', min: 1, max: 12 },
+        { id: 'secret', type: 'text', label: 'Caption', sharePrivacy: 'personal' },
+      ],
+    },
+  };
+  const edit = (patch: Record<string, unknown>, textOnly = true) =>
+    callTool('lolly_chat_edit', { patch, textOnly, revision: work.revision }, undefined, work);
+  for (const patch of [{ caption: 'Wrong' }, { secret: 'Wrong' }, { qty: '40', CTA: 'Wrong' }, { 'bg color': '#ff0000' }]) {
+    const denied = await edit(patch);
+    assert.ok(denied.isError);
+    assert.doesNotMatch(JSON.stringify(denied), /secret|Never share/);
+    assert.equal(work.revision, 0);
+  }
+  const first = await edit({ CTA: 'Join us', bg_color: 'red', qty: '3' });
+  assert.ok(!first.isError, JSON.stringify(first.content));
+  assert.deepEqual(work.values, { secret: 'Never share', action: 'Join us', copies: 3, surface: '#ff5231' });
+  assert.doesNotMatch(JSON.stringify(first), /secret|Never share/);
+  const { controls } = first.structuredContent as { controls: { id: string; palette?: typeof swatches }[] };
+  const choices = controls.find(c => c.id === 'surface')?.palette;
+  assert.equal(choices?.length, 8);
+  assert.deepEqual(choices?.at(-1), swatches[1]);
+  assert.ok(!(await edit({ invitatoin: 'Welcome' })).isError);
+  work.preview = async () => {
+    work.lockedInputs = ['action'];
+    return new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+  };
+  assert.ok((await edit({ invitation: 'Too late' }, false)).isError);
+  assert.equal(work.values.action, 'Welcome');
+  assert.equal(work.revision, 2);
+  assert.ok((await callTool('lolly_chat_edit', { manifest: work.manifest, textOnly: true })).isError);
 });
