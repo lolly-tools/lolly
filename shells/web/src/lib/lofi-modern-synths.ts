@@ -478,7 +478,19 @@ export function vocalPitch(midi: number, answer = false): number {
   return midi - (answer ? 0 : 12);
 }
 
+export type Syllable = 'ooh' | 'ah' | 'wee' | 'laah';
+/** A vowel lasts a bar. Save the cut-up syllables for the build, the
+ * turnaround and the second half of each four-bar call and response. */
+export function heldSyllable(seed: number, bar: number, section: string, answer: boolean): Syllable | undefined {
+  if (section === 'build' || answer) return undefined;
+  if (section === 'drop' && bar % 4 >= 2) return undefined;
+  if (section === 'verse' && bar % 4 === 3) return undefined;
+  const vowels = ['ooh', 'ah', 'wee', 'laah'] as const;
+  return vowels[(seed + bar + Math.floor(bar / 4)) & 3];
+}
+
 interface Singing {
+  held?: Syllable;
   airy: boolean;
   answer: boolean;
   joined: boolean;
@@ -506,7 +518,11 @@ export function smoothVocal(
   const head = Math.min(1, Math.max(0, (sung - 56) / 20 + (airy ? 0.38 : 0) - stress * 0.19));
   const scale = 0.93 + head * 0.23 + stress * 0.045;
   const vowel = targetVowel ?? [0, 3, 1, 2, 3, 0, 1, 0][index % 8]!;
-  const start = CHEST_VOWELS[vowel % CHEST_VOWELS.length]!;
+  const held = expression.held;
+  const start = held === 'wee' ? [315, 2290, 2920, 3630]
+    : held === 'ooh' ? CHEST_VOWELS[2]! : held ? CHEST_VOWELS[0]! : CHEST_VOWELS[vowel % CHEST_VOWELS.length]!;
+  const consonant = !joined && held === 'wee' ? [285, 625, 2250, 3340]
+    : !joined && held === 'laah' ? [345, 1190, 2630, 3420] : undefined;
   const end = CHEST_VOWELS[(vowel + (index % 3 === 0 ? 3 : 1)) % CHEST_VOWELS.length]!;
   const glide = Math.min(dur * 0.38, joined ? 0.066 : 0.042);
   const onset = Math.min(dur * 0.32, joined ? 0.009 : index % 3 === 0 ? 0.039 : 0.024);
@@ -516,7 +532,7 @@ export function smoothVocal(
   const body = ctx.createGain();
   // A second, procedural take supplies the consonant and the narrow vowel
   // peaks. Sustain it through the full note. The pulse below carries the legato.
-  if (!short) {
+  if (!short && !held) {
     const attack = [10, 1, 8, 15, 13, 19, 9, 16][index % 8]!;
     const sustain = [0, 1, 2, 3][vowel % 4]!;
     const mod = chopMod(joined ? sustain : attack, joined ? CHOP_SLIDE : stress > 0.5 ? CHOP_SCOOP : CHOP_PLAIN, Math.round(distance));
@@ -533,7 +549,7 @@ export function smoothVocal(
       shift: 0, pan: 0, late: 0, salt: 0, level: 1,
     });
   }
-  const gain = Math.max(EPS, vel * (short ? 0.98 : 0.54 + stress * 0.09));
+  const gain = Math.max(EPS, vel * (held ? 0.84 : short ? 0.98 : 0.54 + stress * 0.09));
   body.gain.setValueAtTime(EPS, t);
   body.gain.linearRampToValueAtTime(gain, t + onset);
   body.gain.linearRampToValueAtTime(gain * (0.76 + 0.12 * head), t + dur * 0.74);
@@ -561,7 +577,7 @@ export function smoothVocal(
   const breath = ctx.createGain();
   const hiss = 0.013 + head * 0.026;
   breath.gain.setValueAtTime(EPS, t);
-  breath.gain.linearRampToValueAtTime(joined || short ? hiss : index % 3 === 0 ? 0.17 : 0.105, t + onset * 0.55);
+  breath.gain.linearRampToValueAtTime(joined || short || held ? hiss : index % 3 === 0 ? 0.17 : 0.105, t + onset * 0.55);
   breath.gain.exponentialRampToValueAtTime(hiss, t + Math.min(0.074, dur * 0.57));
   breath.gain.linearRampToValueAtTime(dur > 0.36 ? hiss * 1.8 : hiss, t + dur);
   noiseAt(k, t, dur + release).connect(lips).connect(breath).connect(body);
@@ -580,9 +596,10 @@ export function smoothVocal(
     band.type = 'bandpass';
     band.Q.value = [4.8, 7, 9, 10][i]!;
     const hz = start[i]! * scale;
-    band.frequency.setValueAtTime(joined || i > 1 ? hz : hz * (i ? 0.84 : 0.59), t);
-    band.frequency.exponentialRampToValueAtTime(hz, t + onset * 1.35);
-    if (dur > 0.24) {
+    const initial = consonant ? consonant[i]! * scale : joined || i > 1 ? hz : hz * (i ? 0.84 : 0.59);
+    band.frequency.setValueAtTime(initial, t);
+    band.frequency.exponentialRampToValueAtTime(hz, t + (consonant ? Math.min(0.095, dur * 0.42) : onset * 1.35));
+    if (dur > 0.24 && !held) {
       band.frequency.setValueAtTime(hz, t + dur * 0.48);
       band.frequency.exponentialRampToValueAtTime(end[i]! * scale, t + dur * 0.94);
     }

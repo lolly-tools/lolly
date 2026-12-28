@@ -174,3 +174,22 @@ test('Father Christmas laughs "ho ho ho": three falling syllables on the beat, i
   assert.ok(others.some(o => o.some((x, i) => Math.abs(x - (others[0]![i] ?? 0)) > 0.05)));
   assert.deepEqual(sayShout(SR, 'hohoho', { midi: 60, beat: 60 / bpm, crowd: false }, seeded(3), seeded(9)).audio[0], l);
 });
+
+test('Meowee lands on the key and holds the sung Lolly ending at every tempo', () => {
+  for (const midi of [55, 60, 66]) {
+    const [fast] = sayLolly(SR, 'meowee', { midi, beat: 60 / 220 }, seeded(2));
+    const [slow] = sayLolly(SR, 'meowee', { midi, beat: 60 / 50 }, seeded(2));
+    const [sung] = sayLolly(SR, 'sung', { midi, beat: 0.5 }, seeded(2));
+    assert.deepEqual(fast, slow);
+    assert.equal(fast.length, sung.length);
+    assert.notDeepEqual(fast.slice(0, SR * 0.3), sung.slice(0, SR * 0.3));
+    const note = 440 * 2 ** ((midi - 69) / 12);
+    for (const start of [0.48, 0.65, 0.79]) {
+      const hz = strongest(fast, start, start + 0.082, note - 30, note + 30);
+      assert.ok(Math.abs(1200 * Math.log2(hz / note)) < 60);
+      const vowel = fast.slice(Math.round(start * SR), Math.round((start + 0.082) * SR));
+      assert.ok(vowel.reduce((sum, v) => sum + v * v, 0) / vowel.length > 0.002);
+    }
+    assert.ok(fast.slice(-0.015 * SR).every(x => Math.abs(x) < 0.01));
+  }
+});

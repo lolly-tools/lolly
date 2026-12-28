@@ -33,7 +33,7 @@ test('every genre is in exactly one group, and the groups come in their order', 
   // The newer flavours of Lofi and of drum and bass have no page or card of their own:
   // each genre is one card, and its chips reach them (GENRE_FLAVOURS).
   const newer = LOFI_STATION_MOODS.filter(m => GENRE_FLAVOURS.includes(m));
-  assert.equal(newer.length, 28, 'seven of Lofi, five of drum and bass, eight of Jingle Bells and eight of Percussive');
+  assert.equal(newer.length, 37, 'seven of Lofi, five of drum and bass, eight each of Jingle Bells and Percussive, nine of MeowCore');
   for (const mood of newer) assert.equal(GENRE_CATEGORY[mood], GENRE_CATEGORY[genreCard(mood)], `${mood} is listed with its genre`);
   const paged = LOFI_STATION_MOODS.filter(m => !newer.includes(m));
   for (const mood of paged) {
@@ -42,12 +42,12 @@ test('every genre is in exactly one group, and the groups come in their order', 
     assert.equal(GENRE_CATEGORY[mood], homes[0], `${mood}'s group reads the same both ways`);
   }
   const listed = GENRE_GROUPS.flatMap(g => g.moods);
-  assert.equal(listed.length, 63, 'every genre with a page of its own');
+  assert.equal(listed.length, 64, 'every genre with a page of its own');
   assert.deepEqual([...listed].sort(), [...paged].sort(), 'no group lists a genre the generator does not play');
   assert.deepEqual(Object.keys(GENRE_CATEGORY).sort(), [...LOFI_STATION_MOODS].sort());
   for (const lofi of ['warm', 'lateNight', 'rainy'] as const) assert.equal(GENRE_CATEGORY[lofi], 'chill', 'the Lofi stations are chill');
   assert.equal(GENRE_CATEGORY.ska, 'rock', 'ska is with rock and roots (Andy, 2026-11-14)');
-  assert.deepEqual(GENRE_GROUPS.map(g => g.moods.length), [12, 9, 9, 9, 8, 16]);
+  assert.deepEqual(GENRE_GROUPS.map(g => g.moods.length), [12, 9, 9, 10, 8, 16]);
   assert.equal(GENRE_CATEGORY.trailer, 'bass', 'trailer is with the bass-heavy and synth styles: its hits are a sub boom and a synth brass blast');
   assert.equal(GENRE_CATEGORY.noosa, 'chill', 'Noosacore is chill, beside botanica (Andy, 2026-11-14)');
   assert.equal(GENRE_CATEGORY.jungle, 'club', 'jungle is with breakbeat and D&B, the other break-driven club styles');
@@ -73,8 +73,10 @@ test('the shuffle icon is the crossing arrows', () => {
 
 test('Lofi and drum and bass are each one card in the picker, whichever flavour plays', () => {
   const cards = PICKER_GROUPS.flatMap(g => g.moods);
-  assert.equal(cards.length, 61, 'the paged genres, with Warm, Late night and Rainy as one card');
-  assert.deepEqual(cards.filter(isFlavour).sort(), ['dnb', 'jingle', 'percussive', 'warm'], 'one card for each genre with flavours');
+  assert.equal(cards.length, 62, 'the paged genres, with Warm, Late night and Rainy as one card');
+  assert.deepEqual(cards.filter(isFlavour).sort(), ['dnb', 'jingle', 'meowcore', 'percussive', 'warm'], 'one card for each genre with flavours');
+  assert.equal(fullTitle('meowcore'), 'MeowCore · Kitten electro');
+  assert.equal(genreCard('meowNap'), 'meowcore');
   assert.equal(cardTitle('jingle'), 'Jingle Bells');
   assert.equal(genreCard('jingleSnow'), 'jingle');
   assert.equal(fullTitle('jingle'), 'Jingle Bells · Sleigh ride');
