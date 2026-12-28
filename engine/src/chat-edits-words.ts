@@ -3,6 +3,7 @@
  * Words for chat edits: reading a typed instruction into tokens, comparing words with
  * tolerance for spelling, and finding a colour by name in the active design system.
  */
+import { partNames } from './edit-names.ts';
 import { NAMED_COLORS } from './css-color.ts';
 import type { ChatColour } from './chat-edits.ts';
 
@@ -183,21 +184,10 @@ export function findColour(words: readonly string[], palette: readonly ChatColou
 export const FILLER = new Set(['the', 'a', 'an', 'my', 'our', 'your', 'its', 'layer', 'layers', 'please', 'of', 'just']);
 export const PRONOUNS = new Set(['it', 'this', 'that', 'them', 'these', 'those', 'selection', 'selected', 'this one', 'that one', 'selected one', 'selected layer', 'this layer', 'current one', 'current selection']);
 
-const GROUPS: readonly (readonly string[])[] = [
-  ['title', 'heading', 'headline', 'header'],
-  ['subtitle', 'subhead', 'subheading', 'subheader', 'tagline', 'strapline'],
-  ['photo', 'picture', 'image', 'pic', 'photograph'],
-  ['button', 'cta'],
-  ['background'],
-  ['logo', 'logotype'],
-  ['caption'], ['footer'], ['chart', 'graph'], ['video'], ['icon'], ['badge'], ['body', 'paragraph'], ['date'], ['quote'], ['name'],
-];
-const CANON = new Map(GROUPS.flatMap(g => g.map(w => [w, g[0]!] as const)));
-
 /** One word for the names people use for the same part of a piece. */
-export const canon = (word: string): string => CANON.get(stem(word)) ?? stem(word);
+export const canon = (word: string): string => partNames.get(stem(word)) ?? stem(word);
 /** Whether a word is a usual name for a part of a piece, present here or not. */
-export const isPartNoun = (word: string): boolean => CANON.has(stem(word));
+export const isPartNoun = (word: string): boolean => partNames.has(stem(word));
 
 /** Closing and opening courtesies, which say nothing about the change. */
 export function stripCourtesy(src: string): string {
