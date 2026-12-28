@@ -55,6 +55,8 @@ export async function answerEdit(edit: ReadEdit, slot: string, option: string): 
   if (!edit.current()) return null;
   let piece = await edit.surface.describe();
   if (!edit.current() || !samePlace(edit.piece, piece)) return null;
+  if (piece.kind === 'tool' && edit.plan.kind === 'question' && edit.plan.question.code === 'which-colour'
+    && JSON.stringify(piece) !== JSON.stringify(edit.piece)) return null;
   if (piece.kind === 'design' && edit.piece.kind === 'design') piece = { ...piece, selected: edit.piece.selected };
   const answers = { ...edit.answers, [slot]: option };
   return { ...edit, answers, piece, plan: planChatEdit(edit.command, piece, answers) };

@@ -96,15 +96,48 @@ test('real HTTP supports stateless requests, legacy clients and origin refusals'
     assert.equal((await legacy.json()).result.protocolVersion, '2025-06-18');
   } finally { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); }
 });
-test('stdio drains requests at EOF and keeps diagnostics off stdout', async () => {
-  const child = execFile(process.execPath, [fileURLToPath(new URL('../bin/lolly-mcp.ts', import.meta.url))]);
+async function stdio(requests: JsonRpcRequest[], profile: string) {
+  const child = execFile(process.execPath, [fileURLToPath(new URL('../bin/lolly-mcp.ts', import.meta.url))], {
+    env: { ...process.env, LOLLY_MCP_PROFILE: profile }, timeout: 60_000,
+  });
   const output = new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
     let stdout = '', stderr = '';
     child.stdout!.on('data', data => { stdout += data; }); child.stderr!.on('data', data => { stderr += data; });
-    child.on('error', reject); child.on('exit', code => code === 0 ? resolve({ stdout, stderr }) : reject(new Error(stderr)));
+    child.on('error', reject); child.on('close', code => code === 0 ? resolve({ stdout, stderr }) : reject(new Error(stderr)));
   });
-  child.stdin!.end(JSON.stringify(request('server/discover')) + '\n');
+  child.stdin!.end(requests.map((r, id) => JSON.stringify({ ...r, id })).join('\n') + '\n');
   const out = await output;
-  assert.equal(JSON.parse(out.stdout).result.resultType, 'complete');
-  assert.match(out.stderr, /ready/);
+  const replies = out.stdout.trimEnd().split('\n').map(line => JSON.parse(line)).sort((a, b) => a.id - b.id);
+  return { replies, stderr: out.stderr };
+}
+const edit = request('tools/call', { name: 'lolly_chat_edit', arguments: {
+  patch: { url: 'https://example.org/event' }, textOnly: true,
+} });
+test('stdio drains requests at EOF and keeps diagnostics off stdout', async () => {
+  const { replies, stderr } = await stdio([request('server/discover'), edit], 'full');
+  assert.deepEqual(replies.map(reply => reply.id), [0, 1]);
+  assert.equal(replies[0].result.resultType, 'complete');
+  assert.equal(replies[1].result.structuredContent.revision, 1);
+  assert.match(stderr, /ready/);
+  assert.match(stderr, /catalog integrity: unsigned catalog/);
+});
+
+test('local draft profile lists and accepts only the editor and its card', async () => {
+  const card = 'ui://lolly/chat-edit.html';
+  const { replies } = await stdio([
+    request('server/discover'), request('tools/list'), edit, request('resources/list'),
+    request('resources/read', { uri: card }), request('resources/read', { uri: 'lolly://files/other' }),
+    request('prompts/list'), request('tools/call', { name: 'lolly_render' }),
+    request('tools/call', { name: 'files_list' }), request('tools/call', { name: 'lolly_live_context' }),
+  ], 'draft');
+  assert.equal(replies.length, 10);
+  assert.deepEqual(replies[0].result.capabilities, { tools: {}, resources: {} });
+  assert.match(replies[0].result.instructions, /draftId and revision/);
+  assert.deepEqual(replies[1].result.tools.map((t: { name: string }) => t.name), ['lolly_chat_edit']);
+  assert.equal(replies[2].result.structuredContent.revision, 1);
+  assert.deepEqual(replies[3].result.resources.map((r: { uri: string }) => r.uri), [card]);
+  assert.equal(replies[4].result.contents[0].uri, card);
+  assert.equal(replies[5].error.code, -32602);
+  assert.equal(replies[6].error.code, -32601);
+  for (const reply of replies.slice(7)) assert.equal(reply.error.code, -32602);
 });

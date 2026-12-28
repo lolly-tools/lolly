@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { composeHookBar, electronicHookPlan, lockBassToPocket, usesElectroHooks } from './lofi-hooks.ts';
+import { lofiTrack } from './lofi-compose.ts';
+import { composeHookBar, ELECTRO_HOOK_MOODS, electronicHookPlan, electronicOpening, lockBassToPocket, usesElectroHooks } from './lofi-hooks.ts';
 
 test('electronicHookPlan is deterministic and follows 8-bar A-A\'-B-A structure', () => {
   const a = electronicHookPlan(42, 'brostep', 'halfStep');
@@ -74,4 +75,57 @@ test('lockBassToPocket lifts only notes aligned with pocket accents', () => {
   lockBassToPocket(notes, plan.pocket, sb);
   assert.ok(notes[0]!.vel > 0.7, 'pocket-aligned bass hit is accented');
   assert.equal(notes[1]!.vel, 0.7, 'off-pocket hit stays unchanged');
+});
+
+test('the electronic styles keep a single song and two complete drops at different lengths', () => {
+  for (const mood of ELECTRO_HOOK_MOODS) {
+    for (const [seed, bars] of [[101, 56], [404, 64], [707, 80], [202, 96]] as const) {
+      const track = lofiTrack(seed, { mood, style: { lead: 'airVocal' } }, bars);
+      const sections = track.filter((b, i) => b.section !== track[i - 1]?.section);
+      assert.deepEqual(sections.map(b => b.section), [
+        'intro', 'verse', 'build', 'drop', 'break', 'build', 'drop', 'outro', 'rest',
+      ], mood);
+      assert.equal(track.length, bars + 1);
+      const drops = track.filter(b => b.section === 'drop');
+      assert.equal(drops.length, 32);
+      const bass = drops.map(b => b.notes.filter(n => n.voice === 'bass').map(n => [n.beat, n.midi, n.dur]));
+      assert.notDeepEqual(bass.slice(0, 16), bass.slice(16), mood);
+      const replies = drops.filter(b => b.notes.some(n => n.answer));
+      assert.ok(replies.length > 0, mood);
+      for (const b of replies) {
+        const reply = b.notes.find(n => n.answer)!;
+        assert.ok(b.tones.includes(reply.midi % 12));
+        for (const n of b.notes) if (n.voice === 'lead' && !n.answer) assert.ok(n.beat + n.dur <= reply.beat);
+      }
+      const builds = track.filter(b => b.breath !== undefined);
+      assert.deepEqual(builds.map(b => b.breath), [3.5, 3.25]);
+      for (const b of builds) {
+        assert.ok(b.notes.every(n => n.beat + n.dur <= b.breath! + 1e-8));
+        const line = b.notes.filter(n => n.voice === 'lead');
+        assert.ok(line.at(-1)!.dur < line.at(-5)!.dur);
+      }
+      for (const b of track.filter(b => b.section === 'break')) {
+        assert.ok(b.notes.some(n => n.voice === 'keys'));
+        assert.ok(b.notes.every(n => n.voice === 'lead' || n.voice === 'keys'));
+      }
+    }
+  }
+});
+
+test('a seeded solo has material to play, respects fixed instruments and leaves tagging optional', () => {
+  const kinds = new Set<string>();
+  for (let seed = 1; seed <= 24; seed++) {
+    const kind = electronicOpening(seed, 'electro');
+    kinds.add(kind);
+    const style = { keys: 'felt', lead: 'smoothVocal', bass: 'fmPluck' } as const;
+    const track = lofiTrack(seed, { mood: 'electro', style }, 64);
+    const first = track[0]!;
+    assert.ok(first.notes.length > 0, kind);
+    if (kind === 'piano') assert.equal(first.voices?.keys, style.keys);
+    if (kind === 'voice') assert.equal(first.voices?.lead, style.lead);
+    if (kind === 'pulse') assert.equal(first.voices?.bass, style.bass);
+    assert.ok(!track.some(b => b.notes.some(n => n.voice === 'hey' || n.voice === 'tag')));
+    assert.notEqual(electronicOpening(seed, 'electro', 'none'), 'voice');
+  }
+  assert.deepEqual(kinds, new Set(['piano', 'pulse', 'voice', 'kit']));
 });

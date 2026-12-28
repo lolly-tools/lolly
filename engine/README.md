@@ -323,6 +323,8 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `dxf-import.ts` | DXF import: the flat entity list from the shell's tag reader to paths, text and a report. | yes | `tests/dxf-import.test.ts` | – |
 | `dxf.ts` | DXF (AutoCAD Drawing Interchange) emitter - pure, DOM-free, platform-agnostic. | yes | `tests/dxf.test.ts` | yes |
 | `edge-trace.ts` | edge-trace.ts - the edges in a picture as polylines, so whoever draws by hand (an agent placing a path box, a person tracing a subject) knows where the lines really are (plans/289 sections 6 and 10). | yes | indirect | – |
+| `edit-names.ts` | Names are local to one snapshot of one tool. | no | indirect | – |
+| `edit-rules.ts` | Resolve a proposed edit against current control names and choices. | no | `tests/edit-rules.test.ts` | – |
 | `embed.ts` | Embed URL grammar - the portable surface of tool composition. | yes | `tests/embed.test.ts` | – |
 | `emf.ts` | EMF (Enhanced Metafile) emitter - pure, DOM-free, platform-agnostic. | yes | `tests/emf.test.ts` | – |
 | `emoji-author.ts` | Author a versioned set from labelled SVGs. | no | `tests/emoji-author.test.ts` | – |

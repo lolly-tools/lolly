@@ -8,8 +8,8 @@
  * neutral placeholder and no licence was recorded for artwork nobody could get.
  * What this pins, over the real handlers and the real registered pack:
  *
- *   - a chosen set draws the pack's own vector artwork, and a render without one
- *     draws the placeholder, so the two are different bytes
+ *   - a chosen set overrides the design system's emoji, and explicit none
+ *     draws the placeholder
  *   - the result's rights answer carries the pack's credit and its licence
  *   - the browser tier's census, which is the same hydrate-and-draw the
  *     browser-free render does, records one source per distinct glyph, and those
@@ -27,6 +27,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { contentRoots } from '@lolly-tools/node-shell/content-roots';
 import { Resvg } from '@resvg/resvg-js';
 import { render, emojiCensus, emojiSets, resolveEmojiSetName, stampC2pa } from '../src/render.ts';
 import { callTool } from '../src/tools.ts';
@@ -59,13 +60,20 @@ const heading = (text: string): string => `heading=${encodeURIComponent(text)}`;
 /** A literal to match inside a URL, with the regex metacharacters taken out. */
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-test('a chosen set overrides Fluent High Contrast, and explicit none clears the default', { skip: SKIP_NO_PACK }, async () => {
+test('a chosen set overrides the active design system, and explicit none clears the default', { skip: SKIP_NO_PACK }, async () => {
   const drawn = await html(`${heading(GRINNING)}&emoji=${PIN}`);
   const implicit = await html(heading(GRINNING));
   const bare = await html(`${heading(GRINNING)}&emoji=none`);
 
   assert.notEqual(drawn, implicit);
-  assert.match(implicit, /fill="currentColor"/);
+  if (contentRoots().profile === 'lolly-demo') {
+    // Demo snaps Fluent Flat artwork to its Honey and Spearmint tokens.
+    assert.match(implicit, /fill="#fac044"/);
+    assert.match(implicit, /fill="#033633"/);
+    assert.doesNotMatch(implicit, /fill="currentColor"/);
+  } else {
+    assert.match(implicit, /fill="currentColor"/);
+  }
   assert.doesNotMatch(implicit, /lolly-emoji--unset/);
   assert.notEqual(drawn, bare, 'choosing a set has to change the bytes');
   assert.match(drawn, /<span class="lolly-emoji[\s"]/, 'the cluster is placed');

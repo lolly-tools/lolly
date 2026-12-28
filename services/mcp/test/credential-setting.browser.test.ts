@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
+import { contentRoots } from '@lolly-tools/node-shell/content-roots';
 import { PDFDocument } from 'pdf-lib';
 import { verifyC2pa } from '../../../engine/src/index.ts';
 import { callTool } from '../src/tools.ts';
@@ -91,9 +92,15 @@ test('certificate SVG: "off" leaves no credential at all, the inlined logo\'s in
   assert.equal(ninety.state, 'valid');
   assert.equal(ninety.surface, 'mcp');
   assert.equal(ninety.days, 90);
-  // This server's credential in the root's metadata, and the inlined logo's own in the logo.
+  // Starter inlines a signed swirl. Demo uses the unsigned horizontal
+  // wordmark. Both keep the server's credential on the root SVG.
   const text = ninety.bytes.toString();
-  assert.equal(text.match(/<c2pa:manifest/g)?.length, 2);
+  if (contentRoots().profile === 'lolly-demo') {
+    for (const source of [off.bytes.toString(), text]) assert.match(source, /<svg [^>]*viewBox="0 0 44\.725 19\.706"/);
+    assert.equal(text.match(/<c2pa:manifest/g)?.length, 1);
+  } else {
+    assert.equal(text.match(/<c2pa:manifest/g)?.length, 2);
+  }
   assert.ok(text.indexOf('<c2pa:manifest') < text.indexOf('<svg', text.indexOf('<svg') + 4), 'the file\'s comes ahead of the inlined artwork');
 });
 

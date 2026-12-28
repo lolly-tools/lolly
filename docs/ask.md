@@ -59,11 +59,15 @@ Lolly reports the change and offers **Undo** for the whole instruction. In Searc
 | Reverse the previous Ask edit | `undo that` |
 | Reverse the latest change on the open piece | `undo` |
 
-- **Colours** come from your design system first, then the standard colour names. A small misspelling still matches.
+- **Colours** come from your design system first. In QR Code, try `set the ink to red`. If the palette has a close alternative, you can choose between that swatch and the standard red. Use an exact hex value to specify a shade.
 - **Which one?** When your words fit more than one thing, Lolly asks and waits for your choice. In Design, select a layer first, then use *it* in your words.
 - **Limits.** Locked or managed controls stay as set. For an out-of-range size or off-brand colour, choose from up to two valid alternatives. Lolly waits for your choice before applying the instruction in full.
 
 Give instructions in English. Control and layer names can match your language. Unrecognised words change nothing. On devices with an allowed AI model, **AI suggestion** needs your approval. Choose **Apply** to use the suggestion.
+
+::: details How Ask checks a suggestion
+Ask checks the controls and options on the open piece. It can recognise an unambiguous label, a number written as text or a nearby brand colour. Review the proposed values before applying. If the piece changes while you wait, ask again to get a fresh suggestion.
+:::
 
 <!--i:eti-map-pin-->
 ## Where it lives

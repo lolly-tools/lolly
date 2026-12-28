@@ -42,13 +42,16 @@ function describeInput(tview: ToolViewCtx, item: InputModelItem, all: Record<str
   if (!type || policy?.mode === 'hidden' || !matchesShowIf(item.showIf, all)) return null;
   const allow = policy?.mode === 'choice' && policy.allow?.length ? new Set(policy.allow.map(String)) : null;
   const options = item.options?.filter(o => matchesShowIf(o.showIf, all) && (!allow || allow.has(String(o.value))))
-    .map(o => ({ value: String(o.value), label: String(o.label ?? o.value) }));
+    .map(o => ({ value: String(o.value), label: String(o.label ?? o.value), ...(o.aliases ? { aliases: o.aliases } : {}) }));
   // Colourway leads use a separate picker. Keep a restricted field there until chat can resolve its exact set.
   const pickerOnly = item.swatchesOnly && item.palette === 'colourway-leads';
   const locked = whole ?? (pickerOnly || policyLocksControl(item.control, policy) ? policy?.note || policy?.reason || true : null);
   const value: unknown = item.value;
+  const aliases = item.editAliases;
   return {
     id: item.id, label: item.label || item.id, type,
+    ...(aliases ? { aliases } : {}),
+    ...(item.bindToProfile || item.sharePrivacy ? { personal: true } : {}),
     value: value && typeof value === 'object' && 'value' in value ? value.value : value,
     ...(options ? { options } : {}),
     ...(type === 'color' && item.swatchesOnly ? { brandOnly: true } : {}),
@@ -98,7 +101,10 @@ export function toolChatEdits(tview: ToolViewCtx): ChatEditSurface {
     const model = tview.runtime.getModel();
     const values = Object.fromEntries(model.map(i => [i.id, i.value]));
     const whole = lockedPiece(tview);
-    return { kind: 'tool', palette: colours, inputs: model.flatMap(i => describeInput(tview, i, values, whole) ?? []) };
+    const inputs = model.flatMap(i => describeInput(tview, i, values, whole) ?? []);
+    const visible = new Set(inputs.map(i => i.id));
+    const reserved = model.filter(i => !visible.has(i.id)).map(({ id, label, editAliases }) => ({ id, label, editAliases }));
+    return { kind: 'tool', palette: colours, inputs, reserved };
   };
   return {
     capture(actions = []) {

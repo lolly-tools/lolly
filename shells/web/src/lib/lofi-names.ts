@@ -20,7 +20,7 @@ export const LOFI_KEYS_NAME: Record<LofiStyle['keys'], string> = {
 
 /** The leads that still play (a retired lead plays its replacement, so it needs no name). */
 export const LOFI_LEAD_NAME: Record<LiveLead, string> = {
-  vibes: 'vibes', flute: 'flute', kalimba: 'kalimba', chip: 'chip lead', angel: 'angel lead', pulse: 'pulse lead', glideLead: 'glide lead', crystalPluck: 'crystal pluck', vocoderLead: 'vocoder lead', smoothVocal: 'smooth vocal',
+  vibes: 'vibes', flute: 'flute', kalimba: 'kalimba', chip: 'chip lead', angel: 'angel lead', pulse: 'pulse lead', glideLead: 'glide lead', crystalPluck: 'crystal pluck', vocoderLead: 'vocoder lead', smoothVocal: 'smooth vocal', airVocal: 'air vocal',
   guitar: 'guitar', overdrive: 'lead guitar', synthwave: 'synthwave lead', metal: 'metal guitar', panflute: 'pan flute',
   nylon: 'nylon guitar', riff: 'riff guitar', twang: 'twang guitar', banjo: 'banjo', harmonica: 'harmonica', sax: 'sax',
   trumpet: 'trumpet', clarinet: 'clarinet', pedal: 'pedal steel', fiddle: 'fiddle', bells: 'bells', chop: 'vocal chops', bit: '8-bit lead',
@@ -63,6 +63,7 @@ export const LOFI_INSTRUMENT_LINE: Readonly<Partial<Record<string, string>>> = {
   modernPiano: 'An intimate warm felt studio piano with natural stereo key spread.',
   crystalPluck: 'A shimmering glassy FM pluck lead with sparkling stereo harmonics.',
   vocoderLead: 'A modern 4-band resonant formant vocoder singing rhythmic chord-locked hooks.',
+  airVocal: 'A breathy lead with a lighter head voice and wide harmony answers.',
   smoothVocal: 'A warm, bass-resonant legato vocal lead with smooth vowel glides and chest weight.',
   fmPluck: 'A punchy percussive FM pluck bass over a tight mono sine sub.',
   dropBass: 'A sculpted modern bass with dual resonant sweeps synced to the beat.',

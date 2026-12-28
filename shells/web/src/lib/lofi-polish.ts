@@ -10,6 +10,7 @@
  * is already different between the speakers, above `from`, so the low end stays in the
  * middle and the mix still sums to one channel cleanly.
  */
+import { usesElectroMixBus } from './lofi-mix-bus.ts';
 import type { LofiMood } from '../../../../engine/src/lofi-compose.ts';
 
 interface Finish {
@@ -33,7 +34,7 @@ const FINISH: Partial<Record<LofiMood, Finish>> = {
   // (extrapolated beyond the reference AAC brick-wall rolloff).
   dubstep: { side: 5.2, from: 380, mid: [5.4, 920], scoop: [-1.4, 3000], air: 2.6, airFrom: 9500, lift: 3.2 },
   brostep: { side: 5.4, from: 380, mid: [5.6, 940], scoop: [-1.6, 3000], air: 2.6, airFrom: 9500, lift: 3.4 },
-  electro: { side: 5.2, from: 380, mid: [4.2, 880], scoop: [-2.4, 2900], air: 2.6, airFrom: 9500, lift: 3.2 },
+  electro: { side: 5.2, from: 380, mid: [3.3, 880], scoop: [-0.4, 2900], air: 2.6, airFrom: 9500, lift: 3.2 },
   breakbeat: { side: 5.8, from: 340, mid: [3.4, 880], scoop: [-2.2, 2800], air: 2.4, airFrom: 9500, lift: 3.2 },
   funkyHouse: { side: 4.8, from: 360, mid: [3.8, 900], scoop: [-1.6, 2900], air: 2.4, airFrom: 9000, lift: 3.2 },
   ukGarage: { side: 5.6, from: 360, mid: [2.8, 860], scoop: [-2.8, 3000], air: 2.2, airFrom: 9200, lift: 3.0 },
@@ -122,6 +123,27 @@ export function finish(ctx: BaseAudioContext, mood: LofiMood, into: AudioNode): 
   const flip = ctx.createGain();
   flip.gain.value = -1;
   side.connect(hp).connect(more);
+  if (usesElectroMixBus(mood)) {
+    // Short early reflections from the centre, opposite on the two channels.
+    // Their sum cancels in mono. Keep both paths clear of the sub.
+    const middle = ctx.createGain();
+    middle.channelCount = 1;
+    middle.channelCountMode = 'explicit';
+    chain.connect(middle);
+    for (const [hz, q, seconds, amount] of [[410, 1.25, 0.013, 0.29], [8200, 0.78, 0.007, mood === 'electro' ? 0.32 : 0.38]] as const) {
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = hz;
+      band.Q.value = q;
+      const reflection = ctx.createDelay(0.03);
+      reflection.delayTime.value = seconds;
+      const send = ctx.createGain();
+      send.gain.value = amount;
+      middle.connect(band).connect(reflection).connect(send);
+      send.connect(merge, 0, 0);
+      send.connect(flip);
+    }
+  }
   more.connect(merge, 0, 0);
   more.connect(flip).connect(merge, 0, 1);
   if (f.lift === undefined) { merge.connect(into); return input; }

@@ -42,7 +42,7 @@ const LEADS: Record<LiveLead, InstrumentIcon> = {
   vibes: 'bell', bells: 'bell', kalimba: 'bell', balafon: 'bell', glockenspiel: 'bell', celesta: 'bell', musicbox: 'bell', bottles: 'bell', pans: 'bell', pipes: 'wind',
   flute: 'wind', panflute: 'wind', ney: 'wind', shakuhachi: 'wind', dizi: 'wind', clarinet: 'wind', harmonica: 'wind',
   sax: 'horn', trumpet: 'horn', flugelhorn: 'horn', tenorhorn: 'horn',
-  synthwave: 'audioWaveform', glideLead: 'audioWaveform', crystalPluck: 'bell', vocoderLead: 'micVocal', smoothVocal: 'micVocal',
+  synthwave: 'audioWaveform', glideLead: 'audioWaveform', crystalPluck: 'bell', vocoderLead: 'micVocal', smoothVocal: 'micVocal', airVocal: 'micVocal',
   chip: 'gamepad', pulse: 'gamepad', bit: 'gamepad',
   angel: 'micVocal', chop: 'micVocal', chopFemale: 'micVocal', chopMale: 'micVocal', chopBaritone: 'micVocal', chopChild: 'micVocal', chopMachine: 'micVocal', chopOctave: 'micVocal', chopChoir: 'micVocal', chopGroup: 'micVocal',
   guitar: 'guitar', overdrive: 'guitar', metal: 'guitar', riff: 'guitar', twang: 'guitar', nylon: 'guitar', banjo: 'guitar', pedal: 'guitar',
