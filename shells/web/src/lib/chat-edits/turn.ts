@@ -30,6 +30,14 @@ export interface EditTurn {
 
 const isLive = (edit: ReadEdit) => () => chatEditSource() === edit.source;
 
+/** A peer can change a value or selection without a local Undo step. Check
+ * the model's view again after inference and when accepting its proposal. */
+async function stillDescribed(edit: ReadEdit, snapshot: string): Promise<boolean> {
+  if (!edit.current()) return false;
+  const piece = await edit.surface.describe().catch(() => null);
+  return edit.current() && JSON.stringify(piece) === snapshot;
+}
+
 function swatchPair(piece: ChatPiece, actions: readonly ChatAction[]): { from?: string; to: string; label: string } | null {
   const a = actions[0];
   if (!a || actions.length !== 1) return null;
@@ -121,7 +129,7 @@ async function turnOf(edit: ReadEdit): Promise<EditTurn | null> {
           id: `opt-${i}`,
           label: optionText(q, o),
           ...(o.detail ? { detail: o.detail } : {}),
-          ...(q.code === 'which-colour' ? (() => { const hex = piece.palette.find(p => p.name === o.id)?.value; return hex && /^#[0-9a-f]{6}$/i.test(hex) ? { swatch: hex } : {}; })() : {}),
+          ...(q.code === 'which-colour' ? (() => { const hex = piece.palette.find(p => p.name === o.id)?.value ?? o.id; return /^#[0-9a-f]{6}$/i.test(hex) ? { swatch: hex } : {}; })() : {}),
         })),
       }]) : undefined;
       return line(edit, text, buttons, { ...(card ? { card, pressById } : {}), ...(q.prefill ? { prefill: q.prefill } : {}) });
@@ -143,11 +151,25 @@ async function turnOf(edit: ReadEdit): Promise<EditTurn | null> {
     }
     case 'none': {
       if (!plan.about) return null;
+      const snapshot = JSON.stringify(piece);
       const actions = await suggestEdit(edit.command, piece);
       if (!actions) return line(edit, tRaw('Nothing changed'), [], { docs: true });
+      if (!await stillDescribed(edit, snapshot)) return line(edit, tRaw('Changed since'));
       const text = tRaw('AI suggestion. {change}', { change: offerText(piece, actions) });
-      const press = () => applied(edit, actions);
-      const card = makeCard(edit, 'approximate', text, [{ type: 'actions', items: [{ id: 'apply', label: tRaw('Apply'), kind: 'apply', primary: true, enabled: true }] }]);
+      const target = edit.surface.capture(actions);
+      const checked = { ...edit, current: () => edit.current() && target() };
+      let used = false;
+      const press = async () => {
+        if (used) return line(edit, tRaw('Changed since'));
+        used = true;
+        if (!await stillDescribed(checked, snapshot)) return line(edit, tRaw('Changed since'));
+        return applied(checked, actions);
+      };
+      const sw = swatchPair(piece, actions);
+      const blocks: ResponseBlockV1[] = [];
+      if (sw) blocks.push({ type: 'preview', alt: sw.label, image: 'swatch', ...(sw.from ? { swatch: sw.from, swatchTo: sw.to } : { swatch: sw.to }), caption: sw.label });
+      blocks.push({ type: 'actions', items: [{ id: 'apply', label: tRaw('Apply'), kind: 'apply', primary: true, enabled: true }] });
+      const card = text.length <= 160 ? makeCard(edit, 'approximate', text, blocks) : undefined;
       return line(edit, text, [{ label: tRaw('Apply'), press }], { card, pressById: { apply: press } });
     }
   }

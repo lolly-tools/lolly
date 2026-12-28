@@ -529,3 +529,147 @@ test('Ask honours swatchesOnly from the input model without constraining ordinar
   await editTurn('set ink colour to #ff00ff');
   assert.equal(m.value('ink'), '#ff00ff');
 });
+
+const qr = () => {
+  const m = mounted('qr-code', [
+    { id: 'url', label: 'URL', type: 'url', editAliases: ['Destination', 'Link'], value: 'https://example.org/event' },
+    { id: 'color', label: 'Module colour', type: 'color', editAliases: ['Ink'], value: '#000000' },
+    { id: 'eyeColor', label: 'Eye colour', type: 'color', value: '#222222' },
+    { id: 'background', label: 'Background', type: 'color', value: '#ffffff' },
+    { id: 'person', label: 'Personal', type: 'text', value: 'Profile value', bindToProfile: 'firstname' },
+  ]);
+  m.raw.host.tokens.colors = async () => [...colours, { name: 'Ember', value: '#ff562a', ref: '{color.brand.ember}', group: 'Brand', path: 'color.brand.ember' }];
+  publish(m.tview);
+  return m;
+};
+
+test('QR ink offers both swatches and holds the entire change until the choice, with one Undo', async () => {
+  const { editTurn } = await import('./turn.ts');
+  const m = qr();
+  const ask = await editTurn('set ink to red and the destination to https://example.org/tickets');
+  assert.deepEqual(ask?.buttons.map(b => b.label), ['Ember', '#ff0000']);
+  const choices = ask?.card?.blocks[0];
+  assert.ok(choices?.type === 'choices');
+  assert.deepEqual(choices.items.map(o => o.swatch), ['#ff562a', '#ff0000']);
+  assert.equal(m.value('url'), 'https://example.org/event');
+  const changed = await ask!.buttons[0]!.press();
+  assert.deepEqual(m.value('color'), { ref: '{color.brand.ember}', value: '#ff562a' });
+  assert.equal(m.value('url'), 'https://example.org/tickets');
+  await changed.buttons[0]!.press();
+  assert.equal(m.value('url'), 'https://example.org/event');
+  assert.equal(m.value('color'), '#000000');
+  await (await editTurn('set ink to red'))!.buttons[1]!.press();
+  assert.equal(m.value('color'), '#ff0000');
+  await editTurn('set ink to #123');
+  assert.equal(m.value('color'), '#112233');
+  const eye = await editTurn('make the eye colour closer to red');
+  assert.deepEqual(eye?.buttons.map(b => b.label), ['Ember', '#ff0000']);
+  await eye!.buttons[0]!.press();
+  assert.deepEqual(m.value('eyeColor'), { ref: '{color.brand.ember}', value: '#ff562a' });
+  assert.equal(m.value('color'), '#112233');
+  const pending = await editTurn('make the ink more like red');
+  m.set('color', '#765432');
+  await pending!.buttons[0]!.press();
+  assert.equal(m.value('color'), '#765432');
+});
+
+test('a peer edit during inference or before Apply survives without a history step', async t => {
+  const { editTurn } = await import('./turn.ts');
+  const m = qr();
+  const g = globalThis as { __LOLLY_OS_AI__?: unknown };
+  t.after(() => { delete g.__LOLLY_OS_AI__; });
+  const command = 'make the ink feel warmer';
+  let during = true;
+  const requests: string[] = [];
+  g.__LOLLY_OS_AI__ = { routeIntent: async (prompt: string, schema: string) => {
+    requests.push(prompt + schema);
+    if (during) m.set('color', '#333333');
+    return { actions: [{ type: 'set_input', input: 'ink', value: 'red' }] };
+  } };
+  const stale = await editTurn(command);
+  assert.equal(stale?.text, 'Changed since');
+  assert.equal(stale?.buttons.length, 0);
+  assert.doesNotMatch(requests[0]!, /Personal|Profile value|person/);
+  during = false;
+  const offer = await editTurn(command);
+  assert.equal(offer?.card?.status, 'approximate');
+  assert.equal(offer?.card?.blocks[0]?.type, 'preview');
+  assert.equal(m.value('color'), '#333333');
+  m.set('color', '#444444');
+  assert.equal((await offer!.buttons[0]!.press()).text, 'Changed since');
+  assert.equal(m.value('color'), '#444444');
+  assert.equal(m.tview.inputHistory.canUndo(), false);
+  const fresh = await editTurn(command);
+  const press = fresh!.buttons[0]!.press;
+  const [accepted, duplicate] = await Promise.all([press(), press()]);
+  assert.equal(duplicate.text, 'Changed since');
+  assert.deepEqual(m.value('color'), { ref: '{color.brand.ember}', value: '#ff562a' });
+  await accepted.buttons[0]!.press();
+  assert.equal(m.value('color'), '#444444');
+  assert.equal(m.tview.inputHistory.canUndo(), false);
+});
+
+test('a QR suggestion covers only and all the requested fields and preserves a supplied URL byte for byte', async t => {
+  const { suggestEdit } = await import('./model.ts');
+  const m = qr();
+  const piece = await toolChatEdits(m.tview).describe();
+  const g = globalThis as { __LOLLY_OS_AI__?: unknown };
+  t.after(() => { delete g.__LOLLY_OS_AI__; });
+  const ink = { type: 'set_input', input: 'color', value: 'red' };
+  const eye = { ...ink, input: 'eyeColor' };
+  const link = { ...ink, input: 'url', value: 'https://example.org/Tickets?A=1' };
+  let actions = [ink, eye];
+  const prompts: string[] = [];
+  g.__LOLLY_OS_AI__ = { routeIntent: async (prompt: string, schema: string) => {
+    prompts.push(prompt + schema);
+    return { actions };
+  } };
+  const single = 'make the ink more like red';
+  const double = single + ' and point the destination at ' + link.value;
+  assert.equal(await suggestEdit(single, piece), null);
+  assert.doesNotMatch(prompts[0]!, /eyeColor|background|example.org|Profile value/);
+  actions = [eye];
+  assert.equal(await suggestEdit(single, piece), null);
+  assert.deepEqual(await suggestEdit('make the eye colour more like red', piece), [{ ...eye, value: 'Ember' }]);
+  actions = [ink];
+  assert.equal(await suggestEdit(double, piece), null);
+  assert.deepEqual(await suggestEdit(single + ' but leave the background alone', piece), [{ ...ink, value: 'Ember' }]);
+  actions = [ink, { ...link, value: link.value.toLowerCase() }];
+  assert.equal(await suggestEdit(double, piece), null);
+  actions = [ink, link];
+  assert.deepEqual(await suggestEdit(double, piece), [{ ...ink, value: 'Ember' }, link]);
+  const count = prompts.length;
+  for (const q of ['make the personal field brief', 'make it warm', 'make the ink less red',
+    'make the ink more like red but keep the ink unchanged', 'change "ink" to a warmer shade']) {
+    assert.equal(await suggestEdit(q, piece), null);
+  }
+  assert.equal(prompts.length, count, 'no model call on ambiguous, private or conflicting targets');
+});
+
+test('Ask reads an unfamiliar manifest and honours collisions outside the visible controls', async () => {
+  const { readEdit } = await import('./run.ts');
+  const { suggestEdit } = await import('./model.ts');
+  const m = mounted('user-poster', [
+    { id: 'action', type: 'text', label: 'Call to action', editAliases: ['Invitation', 'Caption'], value: 'Old' },
+    { id: 'copies', type: 'number', label: 'Quantity', value: 1 },
+    { id: 'secret', type: 'text', label: 'Caption', value: 'Private value', showIf: { copies: 100 } },
+    { id: 'shape', type: 'select', label: 'Frame', value: 's', options: [
+      { value: 's', label: 'Square' }, { value: 'r', label: 'Rounded', aliases: ['smooth'] },
+    ] },
+  ]);
+  publish(m.tview);
+  for (const [command, input, value] of [
+    ['set CTA to "Join us"', 'action', 'Join us'], ['set the qty to 3', 'copies', 3],
+    ['set the invitatoin to "Welcome"', 'action', 'Welcome'], ['set frame to smooth', 'shape', 'r'],
+  ]) {
+    const turn = await readEdit(String(command));
+    assert.ok(turn?.plan.kind === 'actions', String(command));
+    assert.deepEqual(turn.plan.actions, [{ type: 'set_input', input, value }]);
+  }
+  for (const command of ['set caption to "Wrong"', 'set the caption to "Wrong"', 'caption "Wrong"', 'set captoin to "Wrong"']) {
+    assert.notEqual((await readEdit(command))?.plan.kind, 'actions', command);
+  }
+  const piece = await toolChatEdits(m.tview).describe();
+  assert.equal(await suggestEdit('improve the caption', piece), null);
+  assert.doesNotMatch(JSON.stringify(piece), /Private value/);
+});
