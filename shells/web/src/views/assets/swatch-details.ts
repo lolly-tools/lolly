@@ -16,7 +16,6 @@
  *
  * Every function takes the shared `cat: CatCtx` first (see context.ts).
  */
-import { closeButtonHtml } from '../../lib/close-button.ts';
 import {
   apcaVerdict, contrastRatio, describeColor, formatOklch, oklchToHex, rampOklab, wcagLevel,
   APCA_SRGB_ONLY,
@@ -39,7 +38,7 @@ import { cmykText, paletteInDisplayOrder, swatchFacts, swatchFill as fill, swatc
 import type { SwatchFacts } from '../../lib/swatches.ts';
 import { GAMUT_BLURB, GAMUT_TITLE, gamutVerdict, PLANE_TITLE, PLANE_WHY } from '../../lib/colour-words.ts';
 import { swatchInk } from '../../brand-vars.ts';
-import { CHEVRON_LEFT, CHEVRON_RIGHT, DOWNLOAD_ICON, SHARE_ICON, STAR_ICON } from './shared.ts';
+import { assetDetailsHeader, CHEVRON_LEFT, CHEVRON_RIGHT, DOWNLOAD_ICON, SHARE_ICON, STAR_ICON } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
 import '../../lib/oklch-slice.css';
 import './swatch-details.css';
@@ -213,7 +212,7 @@ export function sheetHtml(cat: CatCtx, f: SwatchFacts, nav: { prev: boolean; nex
   const flag = entry.spot ? 'SPOT' : Array.isArray(entry.cmyk) ? 'CMYK' : '';
   const lab = desc ? `#/lab?c=${encodeURIComponent(f.subject)}` : '';
   return `
-    ${closeButtonHtml({ solid: true, className: 'cat-details-close', attrs: { 'data-act': 'close' } })}
+    ${assetDetailsHeader(lab ? `<a class="btn" href="${escapeText(lab)}">${icon('flask', { size: 16 })}<span>${escapeText(t('Open in Colour Lab'))}</span></a>` : '')}
     <div class="cat-details-preview cat-swatch-preview">
       ${nav.prev ? `<button type="button" class="cat-details-nav cat-details-prev" data-swatch-nav="prev" aria-label="${escapeText(t('Previous swatch'))}">${CHEVRON_LEFT}</button>` : ''}
       ${nav.next ? `<button type="button" class="cat-details-nav cat-details-next" data-swatch-nav="next" aria-label="${escapeText(t('Next swatch'))}">${CHEVRON_RIGHT}</button>` : ''}
@@ -232,7 +231,6 @@ export function sheetHtml(cat: CatCtx, f: SwatchFacts, nav: { prev: boolean; nex
         <button type="button" class="btn btn--primary" data-inspector-primary data-swatch-copy="${escapeText(f.lead)}">${icon('clipboard', { size: 16 })}<span>${escapeText(tRaw('Copy {v}', { v: f.lead }))}</span></button>
         <button type="button" class="btn" data-inspector-primary data-act="download" aria-haspopup="menu">${DOWNLOAD_ICON}<span>${escapeText(t('Download as…'))}</span></button>
         <button type="button" class="btn" data-inspector-primary data-act="share">${SHARE_ICON}<span>${escapeText(t('Copy link'))}</span></button>
-        ${lab ? `<a class="btn" data-inspector-primary href="${escapeText(lab)}">${icon('flask', { size: 16 })}<span>${escapeText(t('Open in Colour Lab'))}</span></a>` : ''}
         <div class="cat-act-row">
           <button type="button" class="btn cat-act-fav${fav ? ' is-fav' : ''}" data-act="fav" data-sfx="twinkle" aria-pressed="${fav}">${STAR_ICON}<span>${escapeText(fav ? t('Favourited') : t('Favourite'))}</span></button>
         </div>

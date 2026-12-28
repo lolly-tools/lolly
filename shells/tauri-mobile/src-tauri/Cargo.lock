@@ -1698,6 +1698,7 @@ dependencies = [
  "block2",
  "objc2",
  "objc2-foundation",
+ "objc2-ui-kit",
  "reqwest 0.12.28",
  "serde",
  "serde_json",

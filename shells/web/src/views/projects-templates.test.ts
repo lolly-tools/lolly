@@ -28,6 +28,7 @@ import {
 } from './projects-templates.ts';
 import type { UserTemplate } from '../lib/user-templates.ts';
 import { actionTile } from '../folder-tiles.ts';
+import { listCreateBtns, emptyFolderHtml } from './projects-create.ts';
 import { templatesRootTile } from './projects-templates-wiring.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -393,9 +394,13 @@ test('the root shows the same create toolbar a folder header does (plans/245)', 
     'the root header row leads with the create buttons, in BOTH view modes');
   assert.match(VIEW, /\$\{nothingSaved \? '' : batchButtonHtml\(\)\}/,
     'Batch still waits for the first project - the create buttons do not');
-  const btns = bodyAfter(readFileSync(new URL('./projects-create.ts', import.meta.url), 'utf8'), 'function listCreateBtns(isUncat = false, hasBlueprints = false): string');
-  assert.match(btns, /btn\('folder', FOLDER_PLUS_ICON, t\('New folder'\)\)/);
-  assert.match(btns, /btn\('tool', FILE_PLUS_ICON, t\('New asset'\)\)/);
+  const root = listCreateBtns(), folder = listCreateBtns(false, false, true);
+  assert.match(root, /New folder/);
+  assert.match(root, /New asset/);
+  assert.match(folder, /Add from…/);
+  for (const html of [root, folder, folder + emptyFolderHtml(false)]) {
+    assert.equal(html.match(/data-create-btn="upload"/g)?.length, 1);
+  }
   assert.match(VIEW, /\$\{searching \? '' : listCreateBtns\(isUncat\)\}/, 'a folder header keeps the same call');
   assert.doesNotMatch(VIEW, /projects-actions/, 'and list mode had its separate actions row removed - one toolbar');
 });

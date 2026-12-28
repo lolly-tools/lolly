@@ -6,6 +6,8 @@ mod embedded_assets;
 mod page_scroll;
 mod photos;
 mod native_view_tabs;
+#[cfg(target_os = "ios")]
+mod editor_scene;
 mod remote_fetch;
 mod site_fetch;
 mod surfaces;
@@ -286,6 +288,12 @@ pub fn run() {
         .build(context)
         .expect("error while building Lolly mobile")
         .run(|app, event| {
+            #[cfg(target_os = "ios")]
+            if let tauri::RunEvent::SceneRequested { scene, .. } = &event {
+                if let Err(error) = editor_scene::connect(app, scene) {
+                    eprintln!("Could not open another editor window: {error}");
+                }
+            }
             // iOS delivers both a lolly:// link and a .lolly document open as
             // RunEvent::Opened. Capture document bytes inside this callback while
             // the security-scoped URL is live, then let the web shell take them

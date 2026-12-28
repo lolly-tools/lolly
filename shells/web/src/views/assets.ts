@@ -1,5 +1,6 @@
 import { readDensity, readLayout } from '../components/browse-layout.ts';
 // SPDX-License-Identifier: MPL-2.0
+import { editorWindows } from '../lib/editor-windows.ts';
 import { selectAssetFile, assetFiles } from '../lib/asset-files.ts';
 import { parseFileAssetId } from '../../../../engine/src/asset-modifiers.ts';
 /**
@@ -519,7 +520,15 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   };
   window.addEventListener('lolly:design-system-changed', onDesignSystemChanged);
 
+  const stopWatching = editorWindows?.watch(async () => {
+    if (!cat.mounted) return;
+    const seq = ++dsReloadSeq;
+    await cat.tiles.reload();
+    if (cat.mounted && seq === dsReloadSeq) cat.sections.rerender();
+  }, 'uploads');
+
   (viewEl as ViewElement)._cleanup = () => {
+    stopWatching?.();
     window.removeEventListener('lolly:design-system-changed', onDesignSystemChanged);
     groundObserver.disconnect(); cat.uploadToolbarDispose?.();
     cat.mounted = false; cat.sourceDispose?.();

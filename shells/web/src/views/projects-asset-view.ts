@@ -11,13 +11,15 @@ export function localProjectAssetHref(folderId: string | null, assetId: string):
   return `#/p${folderId ? '/' + encodeURIComponent(folderId) : ''}?asset=${encodeURIComponent(assetId)}`;
 }
 
-export function mountLocalProjectAsset(view: HTMLElement, host: HostV1, folderId: string | null, assetId: string, folders: readonly Folder[], assets: ReadonlyMap<string, AssetRef>): () => void {
+export function mountLocalProjectAsset(view: HTMLElement, host: HostV1, folderId: string | null, assetId: string, folders: readonly Folder[], assets: ReadonlyMap<string, AssetRef>, loose: readonly string[] = []): () => void {
   const slot = view.querySelector<HTMLElement>('.projects-grid');
   if (!slot) return () => {};
   slot.className = 'projects-asset-view';
-  const asset = assets.get(assetId), belongs = folders.find(folder => folder.id === folderId)?.items.some(item => item.type === 'image' && item.ref === assetId);
-  if (asset && belongs) {
-    const refs = folders.find(folder => folder.id === folderId)!.items.flatMap(item => item.type === 'image' && assets.has(item.ref) ? [assets.get(item.ref)!] : []);
+  const ids = folderId === null ? loose : folders.find(folder => folder.id === folderId)?.items
+    .filter(item => item.type === 'image').map(item => item.ref) ?? [];
+  const asset = assets.get(assetId);
+  if (asset && ids.includes(assetId)) {
+    const refs = ids.flatMap(id => assets.has(id) ? [assets.get(id)!] : []);
     const page = buildLocalProjectAsset(host, folderId, asset, refs);
     slot.replaceChildren(page);
     return () => page.dispose();

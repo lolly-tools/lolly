@@ -15,6 +15,7 @@
   position: fixed;
   inset: 5vh 5vw;
   /* Clear of a side the system holds: its status column can be wider than this margin. */
+  top: max(5vh, calc(var(--safe-top) + 8px));
   left: max(5vw, calc(var(--safe-left) + 8px));
   right: max(5vw, calc(var(--safe-right) + 8px));
   z-index: 1001;
@@ -54,6 +55,9 @@ html[data-a11y-contrast="high"] .asset-picker-panel {
   gap: var(--ui-space-control-inline);
   padding: var(--picker-pad-block) var(--picker-pad-inline);
   border-bottom: none;
+}
+@media (pointer: coarse), (max-width: 859px) {
+  .asset-picker-header .asset-picker-close { order: -1; }
 }
 .asset-picker-header h2 { margin: 0; font-size: calc(15px * var(--a11y-fs)); font-weight: 600; flex-shrink: 0; }
 
@@ -421,6 +425,11 @@ html[data-a11y-contrast="high"] .asset-picker-panel {
    view skip layout and paint until they come near. `auto` keeps each card's measured
    height once drawn; the first guess is the 100px thumb plus name, padding and gap. */
 .asset-picker-grid > .asset-picker-card { content-visibility: auto; contain-intrinsic-size: auto 160px; }
+/* On touch WebKit a tap can skip the nested pick button when the wrapper
+   defers layout. Keep the buttons painted, with lazy paging still in place. */
+@media (any-pointer: coarse) {
+  .asset-picker-grid > :is(.asset-picker-card-user, .asset-picker-card-actionable) { content-visibility: visible; }
+}
 .asset-picker-group-body > .lazy-grid-more { display: flex; margin: 10px auto 0; }
 .asset-picker-thumb {
   width: 100%;

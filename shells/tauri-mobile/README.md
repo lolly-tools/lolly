@@ -131,15 +131,27 @@ The web side is one function, `initDeepLinkIntake` in `shells/web/src/lib/drop-r
 
 ## iOS scene startup
 
-`src-tauri/Info.ios.plist`, selected by `bundle.iOS.infoPlist`, declares a static
-`TaoSceneDelegate` scene configuration. Apps built with the iOS 27 SDK fail at
-launch without scene adoption. The multiple-scenes boolean also enables tao's
-scene path. Keep the manifest and native dependency update together: Tauri 2.12
-uses tao 0.37, which includes the scene configuration ownership fix missing from
-tao 0.35.3. Validate a release build on a real device after changing this path.
+`src-tauri/Info.ios.plist` declares multiple scenes. Tao creates the first
+application scene at startup. On a system request for another window,
+`src-tauri/src/editor_scene.rs` gives that scene a separate editor with its own
+navigation and undo history. Both editors use the same saved projects and
+brand packs. An external display has its own role and stays a clean output.
 
-References: [Apple's migration guide](https://developer.apple.com/documentation/uikit/transitioning-to-the-uikit-scene-based-life-cycle),
-[tao's ownership fix](https://github.com/tauri-apps/tao/pull/1245).
+<details>
+<summary>Check two windows on an iPhone Duo or iPad</summary>
+
+1. On the open Duo in landscape, put Lolly in [Split View](https://support.apple.com/en-au/guide/iphone/iphrj13y9uxz/ios).
+   Tap Lolly again on the Home Screen or in App Library. On iPad, open a second window from the Dock.
+2. Start two new QR codes with different URLs. Change one, then undo. Confirm the other stays unchanged.
+3. Open a different tool in one window. Resize the pair and close one window. Confirm the remaining editor still works.
+4. Reopen Lolly beside the remaining editor. Check that the new window can save and reopen a project.
+   Check a connected presentation display separately.
+
+Test a release build on a physical device after changing scene startup. Apple
+supports creating new windows on the [inner display of iPhone Duo](https://developer.apple.com/videos/play/tech-talks/111464/?time=218).
+Keep the scene declaration and [Tao's delegate ownership fix](https://github.com/tauri-apps/tao/pull/1245) together.
+
+</details>
 
 ## `.lolly` documents
 

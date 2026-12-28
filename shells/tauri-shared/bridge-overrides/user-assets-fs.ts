@@ -225,7 +225,7 @@ type LogFn = (level: 'warn' | 'error' | 'info', message: string, ctx?: Record<st
  * object the web `createAssetsAPI` (and, through it, asset-history) can use exactly
  * like the raw handle - every non-user-store call passes straight through.
  */
-export function createFsMirroredAssetsDb<T extends RealAssetsDb>(realDb: T, fs: UserAssetsFs, log: LogFn = () => {}): T {
+export function createFsMirroredAssetsDb<T extends RealAssetsDb>(realDb: T, fs: UserAssetsFs, log: LogFn = () => {}, onHeadsChanged?: () => void): T {
   const hasVersions = (): boolean => realDb.objectStoreNames.contains(VERSION_STORE);
 
   // ── filesystem mirror primitives ────────────────────────────────────────────
@@ -404,6 +404,7 @@ export function createFsMirroredAssetsDb<T extends RealAssetsDb>(realDb: T, fs: 
       await ready;
       const result = await realDb.put(store, value, key);
       await mirrorWrite(store, value);
+      if (store === HEAD_STORE) onHeadsChanged?.();
       return result;
     },
     async add(store, value, key) {
@@ -411,6 +412,7 @@ export function createFsMirroredAssetsDb<T extends RealAssetsDb>(realDb: T, fs: 
       await ready;
       const result = await realDb.add(store, value, key);
       await mirrorWrite(store, value);
+      if (store === HEAD_STORE) onHeadsChanged?.();
       return result;
     },
     async delete(store, key) {
@@ -418,6 +420,7 @@ export function createFsMirroredAssetsDb<T extends RealAssetsDb>(realDb: T, fs: 
       await ready;
       const result = await realDb.delete(store, key);
       await mirrorDelete(store, key);
+      if (store === HEAD_STORE) onHeadsChanged?.();
       return result;
     },
     transaction(stores, mode) {
@@ -426,6 +429,7 @@ export function createFsMirroredAssetsDb<T extends RealAssetsDb>(realDb: T, fs: 
       // transaction (asset-meta / asset-blob sync + prune) passes straight through.
       if (!list.some(isUserStore)) return realDb.transaction(stores, mode);
       const realTx = realDb.transaction(stores, mode);
+      let deletedHead = false;
       const captured: Array<{ store: string; value: unknown }> = [];
       return {
         get store() { return realTx.store; },
@@ -438,7 +442,7 @@ export function createFsMirroredAssetsDb<T extends RealAssetsDb>(realDb: T, fs: 
           return {
             get: (k) => real.get(k),
             getAll: (q) => real.getAll(q),
-            delete: (k) => real.delete(k),
+            delete: (k) => { if (name === HEAD_STORE) deletedHead = true; return real.delete(k); },
             put: (value, key) => { captured.push({ store: name, value }); return real.put(value, key); },
             add: (value, key) => { captured.push({ store: name, value }); return real.add(value, key); },
           };
@@ -449,6 +453,7 @@ export function createFsMirroredAssetsDb<T extends RealAssetsDb>(realDb: T, fs: 
           // the bytes are already durable in IndexedDB and boot reconcile retries.
           return realTx.done.then(async () => {
             for (const { store, value } of captured) await mirrorWrite(store, value);
+            if (deletedHead || captured.some(item => item.store === HEAD_STORE)) onHeadsChanged?.();
           });
         },
       } as RealTx;

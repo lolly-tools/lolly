@@ -112,7 +112,7 @@ function inLangMenu(node: Node | null): boolean {
 export function attachProfileMenu(
   triggerEl: HTMLElement | null,
   host: ProfileMenuHost,
-  { savedCount = 0, onHistory }: { savedCount?: number; onHistory?: () => void } = {},
+  { savedCount = 0, onHistory, openOnAttach = false }: { savedCount?: number; onHistory?: () => void; openOnAttach?: boolean } = {},
 ): () => void {
   if (!triggerEl) return () => {};
   const trigger = triggerEl; // const so closures see the narrowed (non-null) type
@@ -348,6 +348,7 @@ export function attachProfileMenu(
   };
   trigger.addEventListener('click', onClick);
   const offNotifications = onNotificationsChange(updateNotifications); updateNotifications();
+  if (openOnAttach) popover.open();
 
   let navigationTimer: ReturnType<typeof setTimeout> | undefined;
   const detach = () => {

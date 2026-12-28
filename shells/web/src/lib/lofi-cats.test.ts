@@ -115,3 +115,16 @@ test('the growl leads into a much louder bark and a short breath', () => {
     }
   }
 });
+
+test('the first melody waits for the held vowel in every MeowCore flavour', () => {
+  for (const mood of MEOW_MOODS) {
+    for (const tempo of ['', '&bpm=220', '&bpm=50']) {
+      const state = parseMusicState('style=' + mood + '&bars=32&seed=101' + tempo);
+      const bar = composeTrack(state)[0]!;
+      const tag = bar.notes.find(n => n.voice === 'tag')!;
+      const seconds = tag.dur * 60 / bar.tune.bpm;
+      assert.ok(Math.abs(seconds - catPcm('meowee', 44100, tag.midi, seconds, 101).length / 44100) < 0.001);
+      assert.ok(bar.notes.every(n => n.voice !== 'lead' || n.beat >= tag.dur), mood + tempo);
+    }
+  }
+});

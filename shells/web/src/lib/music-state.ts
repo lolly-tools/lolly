@@ -7,6 +7,7 @@
  * (lib/lofi-tune.ts) and the Neurospicy player all read a track the same way.
  */
 import { isOverNote, isPitchedPerc, liveLead, lofiBarSeconds, lofiTrack, rootPitchClass, transposeChordName, BASS_ALIASES, LOFI_TAGS, LOFI_MOODS, LOFI_KEYS, LOFI_LEADS, LOFI_BASSES, LOFI_SNARES, LOFI_HATS, type LofiBar, type LofiMood, type LofiStyle, type LofiTagChoice, type LofiTuneInfo } from '../../../../engine/src/lofi-compose.ts';
+import { isMeow, SUNG_TAG_SECONDS } from '../../../../engine/src/lofi-meow.ts';
 import { BLENDABLE_MOODS, isBlendableMood } from '../../../../engine/src/lofi-blend.ts';
 import { LOFI_KITS, type LofiKit } from './lofi-drums.ts';
 import { LOFI_MIX, type LofiMix, type LofiSettings } from './lofi-station.ts';
@@ -257,6 +258,14 @@ export function shapeBar(s: MusicState): (bar: LofiBar) => LofiBar {
     if (sprinkle) out = sprinkleBirds(out, bar.tune);
     if (sea) out = sprinkleWaves(out, bar.tune);
     const tune = changed(bar.tune);
+    if (tune.bpm !== bar.tune.bpm && isMeow(tune.mood)) {
+      const tag = out.notes.find(n => n.voice === 'tag' && n.beat === 0 && LOFI_TAGS[n.mod!] === 'meowee');
+      if (tag) {
+        const dur = SUNG_TAG_SECONDS * tune.bpm / 60;
+        const notes = out.notes.filter(n => n.voice !== 'lead' || n.beat >= dur);
+        out = { ...out, notes: notes.map(n => n === tag ? { ...tag, dur } : n) };
+      }
+    }
     return tune === bar.tune ? out : { ...out, tune };
   };
 }

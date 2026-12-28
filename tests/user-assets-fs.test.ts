@@ -238,3 +238,26 @@ test('clearUserAssetsFs removes the whole mirror, so a cleared device does not r
   assert.equal(heads.size, 0);
   await clearUserAssetsFs(fs); // a second clear of an empty mirror is fine
 });
+
+test('notify other windows only after a successful upload transaction or delete', async () => {
+  const { db } = fakeIdb();
+  const { fs } = fakeFs();
+  let notifications = 0;
+  const wrapped = createFsMirroredAssetsDb(db, fs, undefined, () => { notifications++; });
+  const id = 'user/upload/1700000000000-0-sync';
+  const record: VersionedUserAsset = { id, type: 'raster', format: 'png', blob: new Blob(['image']) };
+  await writeVersionedUserAsset(wrapped as unknown as Parameters<typeof writeVersionedUserAsset>[0], record);
+  assert.equal(notifications, 1);
+  const tx = wrapped.transaction('user-assets', 'readwrite');
+  await tx.objectStore('user-assets').delete(id);
+  assert.equal(notifications, 1);
+  await tx.done;
+  assert.equal(notifications, 2);
+  await wrapped.put('user-assets', record);
+  await wrapped.delete('user-assets', id);
+  assert.equal(notifications, 4);
+  const failure = createFsMirroredAssetsDb<RealAssetsDb>({ ...db, put: async () => { throw new Error('quota'); } },
+    fs, undefined, () => { notifications++; });
+  await assert.rejects(failure.put('user-assets', record), /quota/);
+  assert.equal(notifications, 4);
+});

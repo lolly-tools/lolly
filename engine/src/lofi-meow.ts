@@ -2,6 +2,9 @@
 /** MeowCore borrows the band's groove and gives the notes to a family of cats. */
 import type { LofiBar, LofiNote, LofiStyle } from './lofi-compose.ts';
 
+/** The sung Lolly and Meowee tags share the same held vowel and release. */
+export const SUNG_TAG_SECONDS = 0.95;
+
 export const MEOW_FLAVOURS = ['meowGarage', 'meowZoomies', 'meowDub', 'meowFunk', 'meowSwing', 'meowPixel', 'meowSnow', 'meowNap', 'meowBounce'] as const;
 export const MEOW_MOODS = ['meowcore', ...MEOW_FLAVOURS] as const;
 export type MeowMood = typeof MEOW_MOODS[number];
@@ -151,9 +154,10 @@ export function meowScore(bars: LofiBar[], mood: MeowMood, fixed: Partial<LofiSt
       }
     }
     if (index === 0) {
-      // The signature has the opening beat and a half to itself above the band.
-      bar.notes = bar.notes.filter(n => n.voice !== 'lead' || n.beat >= 1.5);
-      bar.notes.push({ voice: 'tag', mod: tag, midi: tonic, beat: 0, dur: 1.5, vel: sleepy ? 0.49 : 0.71 });
+      // Leave the full vowel clear even over a fast breakbeat.
+      const dur = SUNG_TAG_SECONDS * bar.tune.bpm / 60;
+      bar.notes = bar.notes.filter(n => n.voice !== 'lead' || n.beat >= dur);
+      bar.notes.push({ voice: 'tag', mod: tag, midi: tonic, beat: 0, dur, vel: sleepy ? 0.49 : 0.71 });
     }
     if (mood === 'meowSnow' && (s === 'drop' || s === 'verse' || s === 'intro')) {
       const stride = s === 'drop' ? 0.5 : 1;
