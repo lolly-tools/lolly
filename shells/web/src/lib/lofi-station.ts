@@ -187,7 +187,7 @@ const VARIANT: { keys: Record<LofiStyle['keys'], number>; lead: Record<LiveLead,
   // guitars (the keys' electric and the lead guitars) set their own level, as their
   // velocity chooses how hard the string is picked (lib/lofi-lead-guitars.ts).
   keys: { rhodes: 1, felt: 0.93, wurli: 1.4, pluck: 1.8, pad: 1, supersaw: 1, acidArp: 1.45, pumpStack: 1.35, modernPiano: 1.15, nylon: 1.8, crunch: 1, heavy: 1, buzzsaw: 1, clean: 1, fuzz: 1, wall: 1, wah: 1, chiparp: 1.6, steel: 1, banjo: 2, honky: 1, organ: 2.2, brass: 2, jazzbox: 2, electric: 1, harp: 1.3, choir: 1, future: 1.5, tar: 1, santur: 1, zheng: 1.2, koto: 1, shamisen: 1, kora: 1.2, balafon: 1.1, strings: 1, grand: 1, surf: 1, combo: 2.2, houseOrgan: 1, horns: 1, didgeridoo: 0.7, yidaki: 0.7 },
-  lead: { vibes: 1, flute: 0.82, kalimba: 1.7, chip: 0.8, angel: 0.76, pulse: 2.4, glideLead: 1, crystalPluck: 1.15, vocoderLead: 1.2, smoothVocal: 0.62, guitar: 1, overdrive: 1, synthwave: 0.86, metal: 1, panflute: 0.56, nylon: 1.9, riff: 1, twang: 1, banjo: 1.5, harmonica: 0.55, sax: 1, trumpet: 1, clarinet: 1, pedal: 0.44, fiddle: 1, bells: 1.6, chop: 1, bit: 1,
+  lead: { vibes: 1, flute: 0.82, kalimba: 1.7, chip: 0.8, angel: 0.76, pulse: 2.4, glideLead: 1, crystalPluck: 1.15, vocoderLead: 1.2, smoothVocal: 0.76, airVocal: 0.72, guitar: 1, overdrive: 1, synthwave: 0.86, metal: 1, panflute: 0.56, nylon: 1.9, riff: 1, twang: 1, banjo: 1.5, harmonica: 0.55, sax: 1, trumpet: 1, clarinet: 1, pedal: 0.44, fiddle: 1, bells: 1.6, chop: 1, bit: 1,
     santur: 1, ney: 1, kamancheh: 1, erhu: 1, dizi: 1, zheng: 1, pipa: 1, shakuhachi: 1, koto: 1, shamisen: 1, kora: 1, balafon: 1, harp: 1.3, steel: 1, tar: 1, viola: 1, cello: 1, doublebass: 1, surf: 1, chorus: 1, none: 0, flugelhorn: 1, tenorhorn: 1, yidaki: 1, turntable: 0.5,
     chopFemale: 1, chopMale: 1, chopBaritone: 1, chopChild: 1, chopMachine: 1, chopOctave: 1, chopChoir: 1, chopGroup: 1,
     // The season's struck steel (lib/lofi-festive.ts), each note peaking with the bells' on the same phrase.
@@ -221,7 +221,7 @@ export function bassVariant(bass: LofiStyle['bass'], bar: LofiBar): number {
  * trumpet and saxophone on the same phrase in eight styles, where those five sit within
  * a decibel of each other, and take the whole difference.
  */
-const LEAD_TRIM: Partial<Record<LiveLead, number>> = { angel: -0.2, balafon: 2.2, banjo: -1.8, bells: -0.6, bit: 4.0, chip: 4.0, chop: 0.3, clarinet: 1.5, crystalPluck: -1.2, dizi: -1.4, erhu: 1.4, fiddle: 0.2, flute: -2.1, guitar: -2.1, harp: -4.6, kalimba: -3.1, kamancheh: -0.1, kora: 0.1, koto: 2.2, metal: -0.3, ney: -0.6, nylon: -1.9, overdrive: 0.3, panflute: 0.3, pedal: 0.1, pipa: 3.3, pulse: 1.8, riff: -0.1, santur: 3.7, sax: 2.5, shakuhachi: -1.1, shamisen: 4.0, smoothVocal: -1.2, steel: -1.2, tar: 0.5, trumpet: 4.0, twang: -1.5, vibes: -0.7, vocoderLead: -0.5, zheng: 2.1, viola: 0.1, cello: -0.4, doublebass: -0.3, flugelhorn: 13.4, tenorhorn: 11.5 };
+const LEAD_TRIM: Partial<Record<LiveLead, number>> = { angel: -0.2, balafon: 2.2, banjo: -1.8, bells: -0.6, bit: 4.0, chip: 4.0, chop: 0.3, clarinet: 1.5, crystalPluck: -1.2, dizi: -1.4, erhu: 1.4, fiddle: 0.2, flute: -2.1, guitar: -2.1, harp: -4.6, kalimba: -3.1, kamancheh: -0.1, kora: 0.1, koto: 2.2, metal: -0.3, ney: -0.6, nylon: -1.9, overdrive: 0.3, panflute: 0.3, pedal: 0.1, pipa: 3.3, pulse: 1.8, riff: -0.1, santur: 3.7, sax: 2.5, shakuhachi: -1.1, shamisen: 4.0, smoothVocal: -1.2, airVocal: -1.4, steel: -1.2, tar: 0.5, trumpet: 4.0, twang: -1.5, vibes: -0.7, vocoderLead: -0.5, zheng: 2.1, viola: 0.1, cello: -0.4, doublebass: -0.3, flugelhorn: 13.4, tenorhorn: 11.5 };
 /**
  * Each genre's seat for its lead (dB), with the instrument trimmed: the lead's place
  * against the band while the lead plays. Measured from the stems of two tunes a genre, fitted twice, and set
@@ -346,6 +346,7 @@ export class LofiStation {
   private colour = PLAIN;
 
   private readonly out: GainNode;
+  private readonly breathGate: GainNode;
   private readonly electroBus: ElectroMixBus;
   private readonly keysBus: GainNode;
   private readonly bassBus: GainNode;
@@ -406,16 +407,33 @@ export class LofiStation {
     this.out = ctx.createGain();
     this.out.gain.value = MASTER;
     this.out.connect(dest);
+    const electronic = usesElectroMixBus(lofiBand(settings.mood));
+    this.breathGate = ctx.createGain();
+    this.breathGate.connect(this.out);
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 2.5;
     comp.attack.value = 0.015; comp.release.value = 0.3;
     // A style's finish (lib/lofi-polish.ts): width and air after the compressor, for the styles mixed that way.
-    comp.connect(finish(ctx, lofiBand(settings.mood), this.out));
+    if (electronic) {
+      comp.threshold.value = -14;
+      comp.ratio.value = 2;
+      comp.attack.value = 0.023;
+      comp.release.value = 0.17;
+    }
+    const makeup = ctx.createGain();
+    makeup.gain.value = electronic ? 1.23 : 1;
+    makeup.connect(this.breathGate);
+    comp.connect(finish(ctx, lofiBand(settings.mood), makeup));
     this.shaper = ctx.createWaveShaper();
     this.shaper.oversample = settings.quality === 'high' ? '4x' : '2x';
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass'; hp.frequency.value = 28;
-    hp.connect(this.shaper);
+    if (electronic) {
+      // Leave headroom before the nonlinear stages, especially on coincident kicks and subs.
+      const trim = ctx.createGain();
+      trim.gain.value = 0.794;
+      hp.connect(trim).connect(this.shaper);
+    } else hp.connect(this.shaper);
     this.mixed = hp;
     this.tone = ctx.createBiquadFilter();
     this.tone.type = 'lowpass'; this.tone.Q.value = 0.5;
@@ -671,6 +689,10 @@ export class LofiStation {
     this.seed = seed;
     this.stream = this.open(seed);
     this.lungs = newLungs();
+    this.lastLead = { end: -1, midi: 0, voice: '' };
+    this.buildBars = 0;
+    this.breathGate.gain.cancelScheduledValues(now);
+    this.breathGate.gain.setTargetAtTime(1, now, 0.01);
     this.dropCount = 0;
     this.lastSection = '';
     this.queue = [];
@@ -929,7 +951,7 @@ export class LofiStation {
         const prev = this.lastLead;
         const gap = lt - prev.end;
         const from = prev.voice === leadV && gap > -0.25 && gap < SLUR_GAP && prev.midi !== note.midi ? prev.midi : undefined;
-        this.lastLead = { end: lt + len, midi: note.midi, voice: leadV };
+        this.lastLead = { end: lt + len, midi: note.midi, voice: note.answer ? '' : leadV };
         const play = (v: string, level: number, shift = 0, late = 0, pan = 0, how?: R.BrassPlay & LG.TakeHow): void => {
           // Every vocal chop sits in the chop's seat, whoever the singer.
           const chops = isChopLead(v);
@@ -950,9 +972,11 @@ export class LofiStation {
             }
             // Two-voice electronic duet: when a chop lead finishes a call phrase in a drop,
             // answer with a wide pitched-up female harmony in the gap plus subtle stereo repeat.
-            if (usesElectroMixBus(bar.tune.mood) && bar.section === 'drop' && !stutterPan && !ownOnly(mod) && bar.index % 2 === 1 && note.beat + note.dur <= 3.1 && note.dur >= 0.4) {
-              const ansMidi = note.midi + (this.dropCount >= 2 ? 7 : 0);
-              const ansAt = at + Math.min(len + 0.04, spb * 0.75);
+            if (usesElectroMixBus(bar.tune.mood) && bar.section === 'drop' && !stutterPan && !ownOnly(mod) && bar.index % 2 === 1 && note.beat + note.dur <= 3.1 && note.dur >= 0.4
+              && !bar.notes.some(n => n.voice === 'lead' && n.beat > note.beat + 0.07)) {
+              const pc = bar.tones[this.dropCount >= 2 ? 0 : 2] ?? note.midi % 12;
+              const ansMidi = note.midi + (pc - note.midi + 120) % 12;
+              const ansAt = at + len + 0.04;
               const ansDur = Math.max(0.18, Math.min(0.45, spb * 0.55));
               const ansMod = C.chopMod(C.readChop(mod)?.syllable ?? 0, C.CHOP_PLAIN, 0, true);
               const ansL = { voice: 'female' as const, shift: 0, speed: 1.12, level: 0.7, pan: -0.64, late: 0, salt: 0xd0e1, takes: 1 as const };
@@ -976,7 +1000,19 @@ export class LofiStation {
           else if (EL.ELECTRO_LEADS.has(v)) EL.glideLead(k, seat, at, note.midi + shift, level, len, from === undefined ? undefined : from + shift);
           else if (v === 'crystalPluck') MS.crystalPluck(k, seat, at, note.midi + shift, level, len);
           else if (v === 'vocoderLead') MS.vocoderLead(k, seat, at, note.midi + shift, level, len, bar.tune.seed);
-          else if (v === 'smoothVocal') MS.smoothVocal(k, seat, at, note.midi + shift, level, len, from === undefined ? undefined : from + shift, bar.tune.seed);
+          else if (v === 'smoothVocal' || v === 'airVocal') {
+            const answer = !!note.answer;
+            const root = bar.tones[0] ?? 0;
+            const interval = (note.midi + shift - root + 120) % 12;
+            const joined = !answer && prev.voice === v && gap > -0.08 && gap < 0.055 && len > 0.1;
+            const solo = bar.section === 'intro' && bar.layers.length === 1;
+            const front = solo ? 1.55 : bar.section === 'break' ? 1.38 : 1;
+            MS.smoothVocal(k, seat, at, note.midi + shift, level * front, len, joined ? prev.midi + shift : undefined, bar.tune.seed, undefined, {
+              answer, joined, strength: note.vel, airy: answer || v === 'airVocal',
+              syllable: (bar.index % 8) * 3 + bar.notes.filter(n => n.voice === 'lead' && n.beat < note.beat - 0.07).length,
+              anchored: interval === 0 || interval === 7,
+            });
+          }
           else V.lead(v as LofiStyle['lead'], k, seat, at, note.midi + shift, level, len, mod, from === undefined ? undefined : from + shift);
         };
         // A horn section: in the styles built on one, a horn's line is played by the
@@ -1026,7 +1062,12 @@ export class LofiStation {
         break;
       }
       case 'crash': D.crash(k, lanes.drums, t, vel, this.kitOf(bar.tune)); break;
-      case 'riser': V.riser(k, lanes.fx, t, vel * RISER_LEVEL, len); break;
+      case 'riser':
+        if (usesElectroMixBus(bar.tune.mood)) {
+          const dark = ['dnbDeep', 'dnbDark', 'dubstep'].includes(bar.tune.mood);
+          MS.reverseCrash(k, lanes.fx, t, vel * RISER_LEVEL, len, dark);
+        } else V.riser(k, lanes.fx, t, vel * RISER_LEVEL, len);
+        break;
       case 'coin': V.coin(k, lanes.fx, t, note.midi, vel, note.mod ?? 0); break;
       case 'sparkle': V.sparkle(k, lanes.fx, t, note.midi, vel, len, note.mod ?? 4); break;
       case 'game': V.game(k, lanes.fx, t, note.midi, vel, note.mod ?? 0); break;
@@ -1251,7 +1292,16 @@ export class LofiStation {
     if (this.electroBus.isActive()) {
       if (bar.section === 'build') this.buildBars++;
       else this.buildBars = 0;
-      const isLastBuild = bar.section === 'build' && this.buildBars >= 4;
+      const isLastBuild = bar.breath !== undefined;
+      if (bar.breath !== undefined) {
+        // Gate after the room and echo so even long releases leave a real breath.
+        const gate = this.breathGate.gain;
+        const stop = at + bar.breath * spb;
+        gate.setValueAtTime(1, stop - 0.018);
+        gate.linearRampToValueAtTime(0, stop);
+        gate.setValueAtTime(0, at + barSec - 0.004);
+        gate.linearRampToValueAtTime(1, at + barSec);
+      }
       const auto = sectionAutomationFor(bar.section, bar.open, this.buildBars, isLastBuild);
       // Smooth bar-long low-pass filter sweep preserving uncompressed air in drops.
       this.tone.frequency.cancelScheduledValues(at);
@@ -1346,7 +1396,7 @@ export class LofiStation {
     set(this.rain.gain, (this.settings.mood === 'rainy' || this.settings.mood === 'lofiDrift') ? (0.03 + x * 0.016) * tex : 0);
     set(this.tone.frequency, this.cutoff(this.lastOpen));
     set(this.drumTone.frequency, drumCutoff(this.cutoff(this.lastOpen)));
-    const k = 1.05 + x * 1.3;   // gentle: warmth, never crunch
+    const k = this.electroBus.isActive() ? 0.80 + x * 0.6 : 1.05 + x * 1.3;   // gentle: warmth, never crunch
     const curve = new Float32Array(1024);
     for (let i = 0; i < curve.length; i++) {
       const v = (i / (curve.length - 1)) * 2 - 1;

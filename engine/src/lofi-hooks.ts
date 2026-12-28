@@ -13,7 +13,7 @@
  * - breakbeat: funky choppy offbeat riffs
  * - ukGarage: silky skipped 2-step stuttered hook
  */
-import type { LofiMood, LofiNote, LofiSection, LofiStyle } from './lofi-compose.ts';
+import type { DancePart, LofiBar, LofiLayer, LofiMood, LofiNote, LofiSection, LofiStyle } from './lofi-compose.ts';
 import { mulberry32 } from './zzfx-compose.ts';
 
 /** Moods that receive the written pocket and 8-bar A-A'-B-A hook composer. */
@@ -23,6 +23,8 @@ export const ELECTRO_HOOK_MOODS: ReadonlySet<LofiMood> = new Set<LofiMood>([
   'dnb',
   'dnbJump',
   'dnbDark',
+  'dnbLiquid',
+  'dnbDeep',
   'dnbRave',
   'electro',
   'breakbeat',
@@ -72,6 +74,8 @@ export interface HookStep {
 export interface ElectronicHookPlan {
   pocket: GroovePocket;
   homeDeg: number;
+  mood: LofiMood;
+  turn: number;
   bars: readonly [
     readonly HookStep[], readonly HookStep[],
     readonly HookStep[], readonly HookStep[],
@@ -258,7 +262,25 @@ export function electronicHookPlan(
   const pocket = pick(rng, pocketPool);
   const homeDeg = pick(rng, [0, 2, 3] as const);
 
-  const [cellA0, cellA1] = pickGenrePhrase(rng, mood);
+  const [call, response] = pickGenrePhrase(rng, mood);
+  // Leave the backbeat exposed in deep and dark. Liquid sustains notes through the snare.
+  // Jump-up repeats an offbeat pickup, while rave jumps up the scale.
+  const shape = (phrase: readonly HookStep[], reply: boolean): readonly HookStep[] => {
+    const first = phrase[0]!;
+    const last = phrase[phrase.length - 1]!;
+    if (mood === 'dnbDeep') return [{ ...first, step: 2, len: 8 }, { ...last, step: 12, len: 3 }];
+    if (mood === 'dnbDark') return reply ? [{ ...last, step: 6, len: 8 }]
+      : [{ ...first, len: 7 }, { ...last, step: 10, deg: first.deg - 2, len: 3 }];
+    if (mood === 'dnbLiquid') return phrase.map((s, j) => ({ ...s, len: (phrase[j + 1]?.step ?? 16) - s.step }));
+    if (mood === 'dnbJump') return [
+      { ...first, step: 0, len: 2 }, { ...first, step: 3, len: 2, accent: 0.81 },
+      { ...last, step: reply ? 9 : 10, len: 2 }, { ...last, step: 14, len: 2, deg: last.deg - 1 },
+    ];
+    if (mood === 'dnbRave') return phrase.map((s, j) => j === 1 ? { ...s, deg: first.deg + 7 } : s);
+    return phrase;
+  };
+  const cellA0 = shape(call, false);
+  const cellA1 = shape(response, true);
 
   // A' keeps cell A0's exact rhythm and lifts its answer in bar 3 so the phrase feels composed.
   const cellAp0: HookStep[] = cellA0.map((s, idx) => ({
@@ -333,6 +355,8 @@ export function electronicHookPlan(
   return {
     pocket,
     homeDeg,
+    mood,
+    turn: Math.floor(rng() * 4),
     bars: [cellA0, cellA1, cellAp0, cellAp1, cellB0, cellB1, cellC0, cellC1],
     verseBars: [verse0, verse1],
     altLift: rng() < 0.72,
@@ -391,6 +415,7 @@ export function composeHookBar(
     barInPart: number;
     partBars: number;
     lastOfBuild: boolean;
+    vocal?: boolean;
     scalePcs: readonly number[];
     chordTones: readonly number[];
     sb: (step: number) => number;
@@ -444,23 +469,64 @@ export function composeHookBar(
     velScale = alt ? 1.04 : 0.98;
   }
 
+  // Each return changes the answer. Preserve the opening pickup as a landmark.
+  const late = inSection >= 8;
+  const space = plan.mood === 'dnbDeep' || plan.mood === 'dnbDark' || plan.mood === 'dubstep';
+  const rolling = plan.mood === 'dnbLiquid' || plan.mood === 'dnb';
+  const clipped = plan.mood === 'brostep' || plan.mood === 'dnbJump';
+  if (section === 'verse' || section === 'break') {
+    if (barIn8 >= 4) steps = plan.bars[barIn8]!.slice(0, barIn8 % 2 ? 2 : 3);
+    if (barIn8 === 3 || barIn8 === 7) steps = steps.slice(0, 1);
+  }
+  if (section === 'drop' && (late || alt)) {
+    const turn = (plan.turn + barIn8 + Number(alt) + 2 * Number(late)) % 4;
+    steps = steps.filter((_, j) => j !== 1 || turn !== 0 || steps.length < 3).map((s, j, row) => {
+      const last = j === row.length - 1;
+      const push = turn === 1 || plan.mood === 'ukGarage' ? 1 : -1;
+      return {
+        ...s,
+        step: last ? Math.max((row[j - 1]?.step ?? -2) + 1, Math.min(15, s.step + push)) : s.step,
+        deg: last && barIn8 !== 7 ? s.deg + (turn < 2 ? 1 : -2) : s.deg,
+        len: last && !clipped ? s.len + 1 : s.len,
+      };
+    });
+  }
+  if (ctx.vocal && !clipped && steps.length > 3) {
+    steps = steps.filter((s, j) => j === 0 || j === steps.length - 1 || s.anchor || j === 2);
+  }
   const out: LofiNote[] = [];
   for (let i = 0; i < steps.length; i++) {
     const s = steps[i]!;
     if (lastOfBuild && s.step >= 8) continue;
     const isStrong = s.anchor || s.step % 8 === 0 || (section === 'drop' && i === steps.length - 1);
     let midi = degreeToMidi(scalePcs, plan.homeDeg, s.deg, baseOct, lo, hi);
-    if (isStrong) midi = snapToTone(midi, chordTones, lo, hi);
-    if (section === 'drop' && alt && plan.altLift && barIn8 === 6 && s.step === 0 && midi + 12 <= 84) {
+    if (ctx.vocal) {
+      // Choose the octave near the preceding syllable. Keep the strong notes
+      // close to the bass without moving an entire line onto one pitch.
+      const root = chordTones[0]!;
+      const anchors = chordTones.filter(pc => pc === root || pc === (root + 7) % 12);
+      const target = out.at(-1)?.midi ?? (section === 'drop' ? 73 : 70);
+      const pitch = snapToTone(target, [midi % 12], lo, hi);
+      midi = isStrong ? snapToTone(pitch, i === 0 || barIn8 === 7 ? anchors : chordTones, lo, hi) : pitch;
+    } else if (isStrong) midi = snapToTone(midi, chordTones, lo, hi);
+    if (!ctx.vocal && section === 'drop' && alt && plan.altLift && barIn8 === 6 && s.step === 0 && midi + 12 <= 84) {
       midi += 12;
     }
     const pocketLift = plan.pocket.accents.includes(s.step) ? 1.05 : 1.0;
     const vel = Math.min(0.95, Math.max(0.28, 0.56 * s.accent * velScale * pocketLift));
+    const beat = sb(s.step);
+    const next = steps[i + 1];
+    const available = (next ? sb(next.step) : 4) - beat;
+    const gate = clipped ? 0.52 : space ? 0.93 : rolling ? 0.88 : plan.mood === 'funkyHouse' ? 0.61 : 0.77;
+    const connected = ctx.vocal && next && !clipped && available < 1.8;
+    const length = connected ? available - 0.012
+      : ctx.vocal ? Math.min(available * gate, (s.len + 2) / 4)
+      : Math.min(available - 0.02, s.len / 4 * (late && i === 0 ? gate : 0.95));
     out.push({
       voice: 'lead',
       midi,
-      beat: sb(s.step),
-      dur: Math.max(0.18, s.len / 4 - 0.03),
+      beat,
+      dur: Math.max(0.08, length),
       vel,
     });
   }
@@ -475,4 +541,184 @@ export function lockBassToPocket(notes: LofiNote[], pocket: GroovePocket, sb: (s
     const locked = accentBeats.some((ab) => Math.abs(ab - n.beat) < 0.06);
     if (locked) n.vel = Math.min(1, n.vel * 1.08);
   }
+}
+
+// The full arrangement around the eight-bar hook.
+const openings = ['piano', 'pulse', 'voice', 'kit'] as const;
+type Opening = typeof openings[number];
+
+export function electronicOpening(seed: number, mood: LofiMood, lead?: LofiStyle['lead']): Opening {
+  const preferred = mood === 'dnbLiquid' || mood === 'dubstep' ? 'piano'
+    : mood === 'dnbDeep' || mood === 'dnbDark' || mood === 'brostep' ? 'pulse'
+    : mood === 'breakbeat' || mood === 'funkyHouse' || mood === 'dnbJump' ? 'kit' : 'voice';
+  const draw = Math.floor(mulberry32(seed ^ 0x7137)() * 6);
+  const choice = openings[draw] ?? preferred;
+  return choice === 'voice' && lead === 'none' ? 'piano' : choice;
+}
+
+/** Fit the arrangement before writing notes. Protect both drops and their lead-ins. */
+export function electronicParts(parts: DancePart[], seed: number, mood: LofiMood, lead: LofiStyle['lead'], target?: number): DancePart[] {
+  const opening = electronicOpening(seed, mood, lead);
+  const solo: Record<Opening, readonly LofiLayer[]> = {
+    piano: ['keys'], pulse: ['bass'], voice: ['lead'], kit: ['kick', 'snare', 'hats'],
+  };
+  const first = parts[0]!;
+  first.layers = solo[opening];
+  first.open = opening === 'voice' ? [0.23, 0.55] : [0.52, 0.81];
+  const second = parts[1]!;
+  second.layers = opening === 'kit' ? ['kick', 'snare', 'hats', 'bass']
+    : opening === 'voice' ? ['lead', 'keys', 'hats'] : ['bass', 'keys', 'kick', 'hats'];
+  const middle = parts.find(p => p.section === 'break')!;
+  middle.layers = ['keys', 'lead'];
+  middle.open = [0.64, 0.9];
+  const builds = parts.filter(p => p.section === 'build');
+  builds[1]!.alt = true;
+  if (target === undefined || target < 56 || target > 96) return parts;
+
+  // Start with two 16-bar drops and four bars for every other section.
+  // Grow the opening or the verse first, then give the second build time to climb.
+  const extra = Math.round((target - 56) / 4);
+  const longIntro = opening === 'kit' || opening === 'pulse';
+  const introBars = 4 + (extra >= (longIntro ? 1 : 3) ? 4 : 0)
+    + (extra >= 9 ? 4 : 0) + (longIntro && extra >= 10 ? 4 : 0);
+  first.bars = introBars / 2;
+  second.bars = introBars / 2;
+  middle.bars = 4 + (extra >= 2 ? 4 : 0) + (!longIntro && extra >= 10 ? 4 : 0);
+  builds[0]!.bars = extra >= 8 ? 8 : 4;
+  builds[1]!.bars = extra >= 5 ? 8 : 4;
+  const outroBars = extra >= 6 ? 8 : 4;
+  for (const p of parts) if (p.section === 'outro') p.bars = outroBars / 2;
+  const outsideVerse = parts.reduce((sum, p) => sum + (p.section === 'verse' ? 0 : p.bars), 0);
+  parts.find(p => p.section === 'verse')!.bars = 56 + 4 * extra - outsideVerse;
+  return parts;
+}
+
+function pitch(pc: number, low: number): number {
+  return low + ((pc - low) % 12 + 12) % 12;
+}
+
+function piano(bar: LofiBar, i: number): LofiNote[] {
+  const tones = bar.tones;
+  const low = pitch(tones[0]!, 52);
+  const third = pitch(tones[1]!, low + 1);
+  const fifth = pitch(tones[2]!, third + 1);
+  const high = pitch(tones[3] ?? tones[0]!, 65);
+  const keys = (midi: number, beat: number, dur: number, vel: number): LofiNote =>
+    ({ voice: 'keys', midi, beat, dur, vel });
+  const roll = i % 2 === 0;
+  return [
+    keys(low, 0, 3.8, 0.65), keys(third, roll ? 0.48 : 0.04, 2.7, 0.48),
+    keys(fifth, roll ? 1 : 0.08, 2.4, 0.53), keys(high, roll ? 1.53 : 2.46, 1.38, 0.6),
+  ];
+}
+
+/** Write the turn after the drum editors, so a late hat or slice cannot fill the rest. */
+function turnaround(bar: LofiBar, second: boolean): void {
+  const end = second ? 3.25 : 3.5;
+  const start = second ? 1.5 : 2;
+  const voice = bar.notes.find(n => n.voice === 'lead');
+  bar.notes = bar.notes.filter(n => n.beat < (n.voice === 'lead' ? start : end));
+  for (const n of bar.notes) {
+    const stop = n.voice === 'lead' ? start : end;
+    if (n.dur > 0) n.dur = Math.min(n.dur, stop - n.beat);
+  }
+  const midi = voice?.midi ?? pitch(bar.tones[0]!, 66);
+  for (let beat = start; beat < end;) {
+    const len = beat < 2 ? 0.5 : beat < end - 0.5 ? 0.25 : 0.125;
+    bar.notes.push({ voice: 'lead', beat, dur: len * 0.71, midi, vel: 0.38 + (beat - start) * 0.16 });
+    beat += len;
+  }
+  bar.breath = end;
+}
+
+function developDrop(bar: LofiBar, i: number, second: boolean): void {
+  const mood = bar.tune.mood;
+  const sparse = mood === 'dnbDeep' || mood === 'dnbDark' || mood === 'dubstep';
+  const chopped = mood === 'brostep' || mood === 'dnbJump';
+  const chord = bar.tones;
+  const reply = i % 4 === 1 || i % 8 === 6;
+  const lead = bar.voices?.lead ?? bar.tune.style.lead;
+  const singing = lead === 'smoothVocal' || lead === 'airVocal';
+  const room = singing && reply && bar.notes.some(n => n.voice === 'lead' && n.beat < 2);
+  bar.notes = bar.notes.filter(n => {
+    if (n.voice === 'vox') return !room && !singing && i % 4 !== 3 && n.beat >= 1;
+    if (n.voice === 'lead' && room && n.beat >= 2.35) return false;
+    if (n.voice === 'keys' && sparse && chord.length >= 3 && n.midi % 12 === chord[1]) return false;
+    return true;
+  });
+  for (const n of bar.notes) {
+    if (n.voice === 'layer' && singing && i % 4 < 2) n.vel *= 0.52;
+    if (room && n.voice === 'lead') n.dur = Math.min(n.dur, 2.39 - n.beat);
+    if (n.voice === 'keys') {
+      // Open fifths in the dark styles, an upper extension over liquid and garage.
+      if (sparse && n.midi < 60 && n.midi % 12 !== chord[0]) n.midi += 12;
+      if ((mood === 'ukGarage' || mood === 'dnbLiquid' || mood === 'funkyHouse') && chord[3] !== undefined && n.midi % 12 === chord[3]) n.midi = pitch(chord[3], 65);
+      if (mood === 'dnbRave' && i >= 8 && n.midi <= 64) n.midi += 12;
+    }
+    if (n.voice === 'bass' && (second || (i >= 8 && reply))) {
+      const gate = chopped ? 0.56 : sparse ? 0.92 : mood === 'ukGarage' ? 0.67 : 0.79;
+      if (!bar.voices?.over && (i + Math.round(n.beat * 2)) % 2) n.dur *= gate;
+      if (n.beat >= 2 && i % 4 === 2 && n.midi < 44) {
+        n.midi = pitch(chord.includes((chord[0]! + 7) % 12) ? chord[0]! + 7 : chord[0]!, 35);
+      }
+    }
+  }
+  if (room) {
+    const onset = mood === 'ukGarage' ? 2.8 : chopped ? 3 : 2.5;
+    const pc = chord[second ? 0 : 2] ?? chord[0]!;
+    bar.notes.push({ voice: 'lead', answer: true, beat: onset, midi: pitch(pc, 65), dur: 3.88 - onset, vel: second ? 0.56 : 0.47 });
+  }
+  // Keep the chopped break, congas and two-step edits on their own kits.
+  if (i % 8 === 7 && (mood === 'electro' || mood === 'dubstep' || mood === 'brostep')) {
+    const count = i === 7 ? 3 : second ? 6 : 4;
+    for (let j = 0; j < count; j++) {
+      bar.notes.push({ voice: 'tom', beat: 3 + j / count, midi: 50 - 2 * j, dur: 0, vel: 0.35 + j * 0.08 });
+    }
+  }
+}
+
+/** Apply the solo, response and rests to the complete score, including generated fills. */
+export function phraseElectronic(bars: LofiBar[], fixed: Partial<LofiStyle>): LofiBar[] {
+  const { seed, mood } = bars[0]!.tune;
+  const opening = electronicOpening(seed, mood, bars[0]!.tune.style.lead);
+  let second = false;
+  let i = 0;
+  for (const [index, bar] of bars.entries()) {
+    i = bars[index - 1]?.section === bar.section ? i + 1 : 0;
+    const section = bar.section;
+    if (section === 'rest') continue;
+    if (section === 'break') second = true;
+    if (section === 'intro' && (bar.layers.length === 1 || opening === 'kit' && !bar.layers.includes('bass'))) {
+      if (opening === 'piano') {
+        bar.notes = piano(bar, i);
+        bar.voices = { ...bar.voices, keys: fixed.keys ?? 'modernPiano' };
+      } else if (opening === 'pulse') {
+        bar.voices = { ...bar.voices, bass: fixed.bass ?? 'deep' };
+        bar.notes = [0, 1.5, 3].map((beat, j) => ({
+          voice: 'bass', beat, mod: j === 0 ? 1 : 2, midi: pitch(bar.tones[0]!, 32), dur: j === 0 ? 1.1 : 0.42, vel: j === 0 ? 0.83 : 0.56,
+        }));
+      } else if (opening === 'voice') {
+        bar.voices = { ...bar.voices, lead: fixed.lead ?? 'smoothVocal' };
+        bar.notes = bar.notes.filter(n => n.voice === 'lead');
+        const pickup = bar.notes[0];
+        if (pickup && i === 0) {
+          pickup.dur = Math.min(1.6, pickup.dur + pickup.beat);
+          pickup.beat = 0;
+        }
+      } else bar.notes = bar.notes.filter(n => ['kick', 'snare', 'hat', 'openHat', 'perc'].includes(n.voice));
+    }
+    if (section === 'break') {
+      bar.voices = { ...bar.voices, keys: fixed.keys ?? (mood === 'dnbLiquid' ? 'rhodes' : 'modernPiano') };
+      const vocal = bar.notes.filter(n => n.voice === 'lead' && i > 0 && (i % 4 !== 3 || n.beat < 1));
+      bar.notes = [...piano(bar, i), ...vocal];
+      for (const n of bar.notes) {
+        if (n.voice === 'keys') n.vel = Math.min(1, n.vel * 1.37);
+      }
+    }
+    if (section === 'build' && bars[index + 1]?.section === 'drop') turnaround(bar, second);
+    if (section === 'drop') developDrop(bar, i, second);
+    bar.notes = bar.notes.filter(n => n.voice !== 'hey');
+    bar.notes.sort((a, b) => a.beat - b.beat);
+  }
+  return bars;
 }
