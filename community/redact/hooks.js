@@ -467,12 +467,14 @@ function shouldDropAttr(name) {
   return false;
 }
 
+// `href` under any namespace prefix: a file may bind xlink to a name of its own.
+function isHref(name) { return /(?:^|:)href$/i.test(name); }
+
 // A data: href is an embedded payload (a data-URI JPEG carries its own EXIF);
 // an http(s) href phones out when viewed. Neither may survive vector export.
 // Internal '#id' references and relative paths are left alone.
 function isRemoteOrDataHref(a) {
-  const lower = a.name.toLowerCase();
-  if (lower !== 'href' && lower !== 'xlink:href') return false;
+  if (!isHref(a.name)) return false;
   return !!a.value && /^\s*(?:data:|https?:)/i.test(a.value);
 }
 
@@ -693,7 +695,7 @@ function scopeCssRules(rawCss, prefix, depth) {
 
 // Attributes that name a resource the browser fetches as soon as the element is
 // in the document.
-const INLINE_URL_ATTR = new Set(['href', 'xlink:href', 'src', 'xlink:src']);
+const INLINE_URL_ATTR = /(?:^|:)(?:href|src)$/;
 
 function inlineAttrsFor(tk, isRoot, opts) {
   const kept = [];
@@ -702,7 +704,7 @@ function inlineAttrsFor(tk, isRoot, opts) {
     if (/^on[a-z]/.test(lower)) continue;                       // handlers are code
     // javascript: is code; http(s):, protocol-relative and plain relative paths
     // are all requests from the app's own origin the moment this is inlined.
-    if (INLINE_URL_ATTR.has(lower) && !safeInlineUrl(a.value)) continue;
+    if (INLINE_URL_ATTR.test(lower) && !safeInlineUrl(a.value)) continue;
     if (isRoot && (lower === 'width' || lower === 'height')) continue; // replaced below
     if (lower === 'data-rdn') continue;                         // never trust an incoming address
     if (a.value == null) { kept.push(a.name); continue; }
@@ -813,7 +815,7 @@ function analyzeSvg(text) {
         if (a.name === 'sodipodi:docname' && a.value) docName = a.value;
         if (/^on[a-z]/.test(lower)) handlers++;
         if (lower.slice(0, 5) === 'data-') dataAttrs++;
-        if ((lower === 'href' || lower === 'xlink:href') && a.value) {
+        if (isHref(lower) && a.value) {
           if (/^data:image\//i.test(a.value)) {
             embeddedImgs++;
             const comma = a.value.indexOf(',');
