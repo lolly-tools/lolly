@@ -63,7 +63,7 @@ function add<T>(map: Index<T>, key: string, item: T) {
   map.set(key, values);
 }
 
-function result<T>(values: Set<T>, rule: NameRule): NameMatch<T> {
+function nameDecision<T>(values: Set<T>, rule: NameRule): NameMatch<T> {
   const items = [...values];
   if (!items.length) return { kind: 'unknown' };
   return items.length === 1 ? { kind: 'matched', rule, item: items[0]! } : { kind: 'ambiguous', items };
@@ -86,22 +86,22 @@ export function editNames<T extends EditName>(items: readonly T[], options: { in
   }
   return (raw: string): NameMatch<T> => {
     const exact = ids.get(raw);
-    if (exact) return result(exact, 'id');
+    if (exact) return nameDecision(exact, 'id');
     if (raw.length > 128) return { kind: 'unknown' };
     const key = editNameKey(raw);
     const named = names.get(key);
-    if (named) return result(named, 'label');
+    if (named) return nameDecision(named, 'label');
     if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _()&-]*$/u.test(raw.trim())) return { kind: 'unknown' };
     const same = related.get(expanded(words(raw)));
     const acronym = short.get(key);
-    if (same && acronym) return result(new Set([...same, ...acronym]), 'synonym');
-    if (same) return result(same, 'synonym');
-    if (acronym) return result(acronym, 'initials');
+    if (same && acronym) return nameDecision(new Set([...same, ...acronym]), 'synonym');
+    if (same) return nameDecision(same, 'synonym');
+    if (acronym) return nameDecision(acronym, 'initials');
     if (options.typos === false || !typoWord.test(key)) return { kind: 'unknown' };
     const close = new Set<T>();
     for (const [name, hits] of names) {
       if (oneSlip(key, name)) for (const hit of hits) close.add(hit);
     }
-    return result(close, 'typo');
+    return nameDecision(close, 'typo');
   };
 }

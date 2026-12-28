@@ -82,6 +82,15 @@ test('no rewrites for private fields, structured inputs, paths, numeric suffixes
   }
 });
 
+test('switch words are typed only for a declared switch', () => {
+  const fields = [{ id: 'active', type: 'boolean' }, { id: 'copy', type: 'text' }];
+  for (const [word, value] of Object.entries({ ON: true, yes: true, No: false, off: false })) {
+    const plan = resolveEditPatch(fields, [['active', word], ['copy', word]], []);
+    assert.ok(plan.kind === 'resolved');
+    assert.deepEqual(plan.edits.map(e => e.value), [value, word]);
+  }
+});
+
 test('swatch decisions are per request and never silently pick a distant or ambiguous colour', () => {
   const field = { id: 'surface', type: 'color' };
   const decide = (value: string, colors = palette) => resolveEditPatch([field], [['surface', value]], colors);
@@ -104,6 +113,19 @@ test('catalog sweep: every exact id keeps its identity and every scalar label re
       assert.ok(hit.kind === 'matched' && hit.item === input, id + '/' + input.id);
       if (!editableScalar(input)) continue;
       count++;
+      // A likely misspelling must never select an unrelated approximate
+      // target. Exact words still belong to the author who declared them.
+      const word = input.id.toLowerCase();
+      if (/^[a-z]{6,64}$/.test(word)) {
+        for (let i = 1; i < word.length - 1; i++) {
+          if (word[i] === word[i + 1]) continue;
+          const swapped = word.slice(0, i) + word[i + 1]! + word[i]! + word.slice(i + 2);
+          const near = find(swapped);
+          if (near.kind === 'matched' && near.rule !== 'id' && near.rule !== 'label') {
+            assert.equal(near.item, input, id + '/' + swapped);
+          }
+        }
+      }
       for (const label of [input.label, ...(input.editAliases ?? [])]) {
         if (!label || inputs.some(i => i.id === label)) continue;
         const name = find(label);
