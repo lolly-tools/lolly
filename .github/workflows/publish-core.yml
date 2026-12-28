@@ -4,9 +4,13 @@
 # .d.ts + schema JSON) and smoke-tests the tarball from a bare consumer; this
 # workflow just runs it and pushes the result.
 #
+# `pack` installs packages and runs the smoke test, so it holds no publish identity.
+# `publish` holds the identity, installs nothing and checks the tarball first.
+#
 # The checked-in packages/core/package.json is NOT what ships - its exports point
 # at ./src/*.ts for the workspace's no-build dev loop. dist/core-pack/pkg carries
-# the generated, publishable package.json. Publish from THAT directory.
+# the generated, publishable package.json, and the tarball made from THAT directory
+# is what the smoke test installs and what is published.
 #
 # AUTH: npm Trusted Publishing (OIDC), no long-lived token. 1.0.0 was published
 # by hand on 2026-08-30 (scope `@lolly-tools` owned by the lolly-tools org); the
@@ -29,14 +33,16 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm provenance
 
 jobs:
-  publish:
+  pack:
     runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.hash.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           submodules: recursive # only brands/suse, and `update = none` skips it here
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -46,12 +52,17 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^26.15.1'
-          registry-url: 'https://registry.npmjs.org'
       - run: pnpm install --frozen-lockfile
       # Compiles, packs, then installs the tarball into a scratch project and
       # asserts it both runs and type-checks. Fails the job if it doesn't.
       - name: Pack + smoke-test
         run: node scripts/pack-core.ts
+      - name: Record the tarball's checksum
+        id: hash
+        run: |
+          set -euo pipefail
+          tarball=$(jq -er '.core.tarball' dist/core-pack/manifest.json)
+          echo "sha256=$(sha256sum "dist/core-pack/$tarball" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -59,7 +70,43 @@ jobs:
           path: |
             dist/core-pack/*.tgz
             dist/core-pack/manifest.json
+
+  publish:
+    needs: [pack]
+    if: startsWith(github.ref, 'refs/tags/core-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # npm Trusted Publishing and provenance
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '^26.15.1'
+          registry-url: 'https://registry.npmjs.org'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: core-pack
+          path: core-pack
+      - name: Check the tarball
+        id: package
+        env:
+          EXPECTED: ${{ needs.pack.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.core.version' core-pack/manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::not a version: $version"; exit 1; }
+          case "$GITHUB_REF_NAME" in
+            core-v*) [ "$GITHUB_REF_NAME" = "core-v$version" ] || { echo "::error::the tag does not name $version"; exit 1; } ;;
+          esac
+          tarball="core-pack/lolly-tools-core-$version.tgz"
+          [ -f "$tarball" ] && [ ! -L "$tarball" ] || { echo "::error::no $tarball"; exit 1; }
+          echo "$EXPECTED  $tarball" | sha256sum --check
+          tar -xzOf "$tarball" package/package.json \
+            | jq -e --arg v "$version" '.name == "@lolly-tools/core" and .version == $v' > /dev/null \
+            || { echo "::error::the tarball is not @lolly-tools/core $version"; exit 1; }
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
       - name: Publish to npm (trusted publishing via the job's OIDC id-token)
-        if: startsWith(github.ref, 'refs/tags/core-v')
-        run: npm publish --provenance --access public
-        working-directory: dist/core-pack/pkg
+        env:
+          TARBALL: ${{ steps.package.outputs.tarball }}
+        run: npm publish "./$TARBALL" --provenance --access public --ignore-scripts

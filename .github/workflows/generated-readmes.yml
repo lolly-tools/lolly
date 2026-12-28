@@ -31,6 +31,12 @@
 # GitHub App's installation token, as sbom-refresh.yml does (its header says how
 # the App is set up). CI then runs by itself and auto-merge lands the pull
 # request once `qualification` passes; nobody has to close and reopen it.
+#
+# `regenerate` installs packages and runs the generators, so it can only read the
+# repository. `close` and `propose` hold the credentials and install nothing. The files
+# pass between them as an artifact, and scripts/generated-files.ts takes the files named
+# in FILES and nothing else. A new api/ bundle file is added to FILES by hand;
+# tests/workflow-credential-separation.test.ts compares the list with the tree.
 name: Generated READMEs
 
 on:
@@ -69,18 +75,21 @@ concurrency:
   group: generated-readmes
   cancel-in-progress: true
 
+env:
+  BRANCH: chore/regenerate-generated-readmes
+  FILES: >-
+    shells/web/src/README.md engine/README.md
+    api/ca/[...path].js api/mcp/[...path].js api/mcp/_jsdom.js api/mcp/_woff2-worker.js api/penpot/[...path].js
+
 jobs:
-  propose:
-    name: propose regenerated files
+  regenerate:
+    name: regenerate the files
     if: github.repository == 'lolly-tools/lolly' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read         # the App token pushes the bot branch; main is protected and never pushed
-      pull-requests: write   # close a proposal main no longer needs
-    env:
-      BRANCH: chore/regenerate-generated-readmes
-      FILES: shells/web/src/README.md engine/README.md api/
+    outputs:
+      changed: ${{ steps.regen.outputs.changed }}
+      digest: ${{ steps.regen.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -116,22 +125,40 @@ jobs:
         run: |
           set -euo pipefail
           read -r -a files <<<"$FILES"
-          if [ -z "$(git status --porcelain --untracked-files=all -- "${files[@]}")" ]; then
-            echo "The generated files already match main at $GITHUB_SHA."
-            echo 'changed=false' >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           # The generators may only rewrite their own README and the api/ bundles; anything else is a bug to look at, not to propose.
-          unexpected=$(git status --porcelain --untracked-files=all | cut -c4- | grep -vxF -e "${files[0]}" -e "${files[1]}" | grep -v '^api/' || true)
+          unexpected=$(git status --porcelain --untracked-files=all | cut -c4- | grep -vxFf <(printf '%s\n' "${files[@]}") || true)
           if [ -n "$unexpected" ]; then
             echo "::error title=Unexpected generator output::$unexpected"
             exit 1
           fi
-          git --no-pager diff --stat -- "${files[@]}"
+          if [ -z "$(git status --porcelain --untracked-files=all)" ]; then
+            echo "The generated files already match main at $GITHUB_SHA."
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git --no-pager diff --stat
+          digest=$(node scripts/generated-files.ts collect "$RUNNER_TEMP/generated" "${files[@]}")
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo 'changed=true' >> "$GITHUB_OUTPUT"
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.regen.outputs.changed == 'true'
+        with:
+          name: generated
+          path: ${{ runner.temp }}/generated
+          if-no-files-found: error
+          retention-days: 3
+
+  close:
+    name: close a proposal main no longer needs
+    needs: [regenerate]
+    if: needs.regenerate.outputs.changed == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
       - name: Close a proposal main no longer needs
-        if: steps.regen.outputs.changed == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -142,8 +169,16 @@ jobs:
               --comment "main already matches the generated files at $GITHUB_SHA, so this pull request is no longer needed."
           fi
 
+  propose:
+    name: propose regenerated files
+    needs: [regenerate]
+    if: needs.regenerate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # the App token pushes the bot branch
+    steps:
       - name: Require the automation App secrets
-        if: steps.regen.outputs.changed == 'true'
         env:
           CLIENT_ID: ${{ secrets.LOLLY_AUTOMATION_APP_CLIENT_ID }}
           PRIVATE_KEY: ${{ secrets.LOLLY_AUTOMATION_APP_PRIVATE_KEY }}
@@ -156,8 +191,31 @@ jobs:
             exit 1
           fi
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          # The push below sends its own header. Git refuses a request that carries two,
+          # so the checkout must not leave its token behind.
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '^26.15.1'
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: generated
+          path: ${{ runner.temp }}/generated
+
+      - name: Check the generated files and put them in place
+        env:
+          DIGEST: ${{ needs.regenerate.outputs.digest }}
+        run: |
+          set -euo pipefail
+          read -r -a files <<<"$FILES"
+          node scripts/generated-files.ts apply "$RUNNER_TEMP/generated" "$DIGEST" "${files[@]}"
+
       - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
-        if: steps.regen.outputs.changed == 'true'
         id: app
         with:
           client-id: ${{ secrets.LOLLY_AUTOMATION_APP_CLIENT_ID }}
@@ -167,7 +225,6 @@ jobs:
           permission-pull-requests: write
 
       - name: Open or refresh the bot pull request, with auto-merge
-        if: steps.regen.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
@@ -178,7 +235,7 @@ jobs:
           git config user.name "${APP_SLUG}[bot]"
           git config user.email "${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
           git switch --quiet -c "$BRANCH"
-          git add -A -- "${files[@]}"
+          git --literal-pathspecs add -- "${files[@]}"
           git commit --quiet --file=- <<MSG
           chore: regenerate generated files
 

@@ -8,6 +8,7 @@
 # the pinned catalog key: a daily rotation of hashed tool, preview and asset files
 # with their 304s, the legacy names they replace, and a 404 per hashed family.
 # Anonymous only; private-reader samples stay in tracked sample files.
+# `monitor` installs packages and can only read. `report` keeps the issue and installs nothing.
 name: Delivery monitor
 
 on:
@@ -45,9 +46,9 @@ jobs:
   monitor:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    permissions:
-      contents: read
-      issues: write
+    outputs:
+      status: ${{ steps.probe.outputs.status }}
+      scope: ${{ steps.probe.outputs.scope }}
     env:
       ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     steps:
@@ -132,12 +133,30 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  report:
+    needs: [monitor]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '^26.15.1'
+
+      # A run that stopped before the probes has no receipt; the issue then says so.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        continue-on-error: true
+        with:
+          name: delivery-monitor-${{ github.run_id }}
+          path: ${{ runner.temp }}
+
       - name: Summarize and maintain the failure issue
-        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          PROBE_STATUS: ${{ steps.probe.outputs.status || '2' }}
-          PROBE_SCOPE: ${{ steps.probe.outputs.scope || 'public hosts' }}
+          PROBE_STATUS: ${{ needs.monitor.outputs.status || '2' }}
+          PROBE_SCOPE: ${{ needs.monitor.outputs.scope || 'public hosts' }}
         run: |
           node --input-type=module <<'JS'
           import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
