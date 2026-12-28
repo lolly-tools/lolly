@@ -225,8 +225,8 @@ function meowee(sr: number, midi: number, seed: number): Float32Array {
   let top = 0;
   for (let i = Math.round(sr * 0.35); i < out.length; i++) top = Math.max(top, Math.abs(out[i]!));
   const scale = 0.38 / Math.max(top, 1e-6);
-  // Start the blend where the two voices crest together. Both are on
-  // the same pitch by then and the sung "ee" is left alone after it.
+  // Delay the call by up to one period to line up the two waveforms.
+  // Only the sung "ee" remains after the crossfade.
   const hz = 440 * 2 ** ((midi - 69) / 12);
   const period = Math.min(Math.round(sr * 0.01), Math.ceil(sr / hz));
   const stride = Math.max(1, Math.floor(sr / 12000));
