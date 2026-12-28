@@ -814,9 +814,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // #/?q=<text> restores a handed-off search (plans/99 section 2c): raw for the field's
   // display value, lowercased below for `query` (same normalisation as each keystroke).
   const initialQuery = (new URLSearchParams(opts.params || '').get('q') || '').trim();
-  // Whether the on-device speech bridge exists - computed ONCE so every
-  // utilityViews(speechOk) call in this mount sees the same card set.
-  const speechOk = !!host.speech?.isAvailable();
+
   // `window as unknown as …` bypasses the global Window['__toolIndex'] augmentation
   // (typed as the loosely-shaped ToolIndex in catalog/sync); this view reads it as the
   // denormalised GalleryTool slice. Erased cast - no runtime effect.
@@ -917,6 +915,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     ? new Set<string | undefined>([...new Set(index.tools.map(t => t.category ?? 'other'))].filter(c => c !== opts.only))
     : hiddenCategories(profile).add('utility');
 
+  // The same set drives the grid, search, favourites and custom ordering.
+  const galleryViews = opts.only === 'utility' ? utilityViews(!!host.speech?.isAvailable())
+    : !opts.only && !hidden.has('everyone') ? [musicView()] : [];
+
   // The user's starred tools - held in memory for this mount, persisted to the profile
   // on every toggle. Read here (before the featured row) because a favourite is also
   // promoted INTO the featured hero strip - see featuredEntriesNow().
@@ -943,7 +945,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // re-render) so marquee drags and scroll position are preserved.
   const selected = new Set<string>();
   const isViewRef = (ref: string): boolean => ref.startsWith('view:');
-  const viewByRef = (ref: string): UtilityView | undefined => utilityViews(speechOk).find(v => viewFavKey(v.id) === ref);
+  const viewByRef = (ref: string): UtilityView | undefined => galleryViews.find(v => viewFavKey(v.id) === ref);
   // Desktop-only tools: selectable (favourite/hide still apply) but never pinnable.
   const unavailableIds = new Set(index.tools.filter(t => toolSupport(t, host.capabilities, presentApis(host)).status === 'unavailable').map(t => t.id));
   const selectedToolIds = (): string[] => [...selected].filter(r => !isViewRef(r));
@@ -1017,10 +1019,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     void pinnedRenderLayouts().then(layouts => layouts.forEach(warmEditorChunk)).catch(() => {});
   }
   // Favourites visible in the current catalog (not hidden by a flag) - the pill count.
-  // Starred VIEW cards (their `view:`-keyed favourites) count too, but only in the
-  // Utilities grid, the one place those tiles exist.
   const favCount = (): number => index.tools.filter(t => favourites.has(t.id) && !hidden.has(t.category) && !hiddenTools.has(t.id)).length
-    + (opts.only === 'utility' ? utilityViews(speechOk).filter(v => favourites.has(viewFavKey(v.id)) && !hiddenTools.has(viewFavKey(v.id))).length : 0);
+    + galleryViews.filter(v => favourites.has(viewFavKey(v.id)) && !hiddenTools.has(viewFavKey(v.id))).length;
 
   const firstRunSpec = () => (profile?.favourites !== undefined || isProgrammeMember())
     ? null
@@ -1060,17 +1060,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     for (const t of index.tools) {
       if (!seen.has(t.id) && promoted.has(t.id) && !hidden.has(t.category) && !hiddenTools.has(t.id)) { out.push(toFeaturedEntry(t)); seen.add(t.id); }
     }
-    // Starred VIEW cards (Verify, Unpack, Colour Lab) promote into the
-    // hero strip exactly like starred tools - as icon-hero tiles, since a view has
-    // no preview or render path. `href` routes the tile to the view (the same
-    // non-tool-tile mechanism the Projects ribbon uses), and the `view:`-prefixed
-    // id can never collide with a tool's. Utilities grid only - the tiles
-    // themselves exist nowhere else.
-    if (opts.only === 'utility') {
-      for (const v of utilityViews(speechOk)) {
-        if (favourites.has(viewFavKey(v.id)) && !hiddenTools.has(viewFavKey(v.id))) {
-          out.push({ id: viewFavKey(v.id), name: v.name, icon: utilityViewIcon(v.id, v.icon), href: v.href, featured: { blurb: v.description } });
-        }
+    for (const v of galleryViews) {
+      if (favourites.has(viewFavKey(v.id)) && !hiddenTools.has(viewFavKey(v.id))) {
+        out.push({ id: viewFavKey(v.id), name: v.name, icon: utilityViewIcon(v.id, v.icon), href: v.href, featured: { blurb: v.description } });
       }
     }
     return out;
@@ -1596,9 +1588,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   function renderPills(): void {
     if (!pillbar) return;
     const total = index.tools.filter(t => !hidden.has(t.category ?? 'other') && !hiddenTools.has(t.id)).length
-      + (opts.only === 'utility' ? utilityViews(speechOk).filter(v => !hiddenTools.has(viewFavKey(v.id))).length : 0);
+      + galleryViews.filter(v => !hiddenTools.has(viewFavKey(v.id))).length;
     const categories = (opts.only === 'utility' ? [] : visibleCats).map(id => ({
-      id, label: catLabel(id), count: grouped[id]!.filter(t => !hiddenTools.has(t.id)).length,
+      id, label: catLabel(id), count: grouped[id]!.filter(t => !hiddenTools.has(t.id)).length
+        + galleryViews.filter(v => v.category === id && !hiddenTools.has(viewFavKey(v.id))).length,
     }));
     pillbar.innerHTML = galleryPillsHtml({ activeCat, favCat: FAV_CAT, query, total, favCount: favCount(), categories });
   }
@@ -1624,16 +1617,14 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // hidden categories) plus, in the Utilities view, hidden view cards.
   const hiddenInScope = (): number =>
     allTools.filter(t => hiddenTools.has(t.id)).length
-    + (opts.only === 'utility' ? utilityViews(speechOk).filter(v => hiddenTools.has(viewFavKey(v.id))).length : 0);
+    + galleryViews.filter(v => hiddenTools.has(viewFavKey(v.id))).length;
 
   const defaultRecentTools = (): GalleryTool[] =>
     [...allTools]
       .filter(t => opts.only === 'utility' || t.category !== 'utility')
       .sort((a, b) => compareGalleryTools(a, b, { sortKey: 'recent', sortDir: 'desc', leadRank, orderById, categoryRank, primaryFmt, packToolIds }));
   const availableLauncherRefs = (): string[] =>
-    opts.only === 'utility'
-      ? [...utilityViews(speechOk).map(v => viewFavKey(v.id)), ...defaultRecentTools().map(t => t.id)]
-      : defaultRecentTools().map(t => t.id);
+    [...galleryViews.map(v => viewFavKey(v.id)), ...defaultRecentTools().map(t => t.id)];
   const canUseLauncherGrid = (): boolean =>
     browseLayout === 'grid' && !query.trim() && activeCat === 'all' && !showHiddenTools;
   let launcher: GalleryLauncherController | null = null;
@@ -1699,10 +1690,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // / category / sort / direction go through applyView() instead - nodes stay live.
   function render(): void {
     if (!masonry || !authorised()) return;
-    // View-backed tiles lead the utility grid; they carry no data-tool-id, so the
+    // View-backed tiles lead their grid; they carry no data-tool-id, so the
     // sort pass below (which re-appends tool tiles in order) leaves them in place
     // at the front rather than shuffling them among the tools.
-    const viewCards = opts.only === 'utility' ? utilityViews(speechOk).map(v => viewCardMarkup(v)).join('') : '';
+    const viewCards = galleryViews.map(v => viewCardMarkup(v)).join('');
     // Which tiles get eager, high-priority art. Sorted the way applyView() is about to
     // reorder the live nodes - `allTools`' own order is NOT the on-screen order, so
     // taking the first N of it would hand the priority hint to tiles further down the
@@ -1780,9 +1771,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       el.classList.toggle('is-hidden-tool', isHidden);
       if (match) shown++;
     }
-    if (opts.only === 'utility') {
-      shown += syncUtilityViewCards(masonry, utilityViews(speechOk), { query, queryTokens, activeCat, favCat: FAV_CAT, favourites, hiddenTools, showHiddenTools, viewFavKey });
-    }
+    shown += syncUtilityViewCards(masonry, galleryViews, { query, queryTokens, activeCat, favCat: FAV_CAT, favourites, hiddenTools, showHiddenTools, viewFavKey });
 
     if (isLauncherLayoutActive() && launcher) {
       shown = launcher.sync({ availableRefs: availableLauncherRefs(), hiddenRefs: hiddenTools }).length;
@@ -1800,8 +1789,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         tileOrderDirty = true;
       }
       if (tileOrderDirty) {
-        if (opts.only === 'utility') {
-          const views = [...utilityViews(speechOk)];
+        if (galleryViews.length) {
+          const views = [...galleryViews];
           if (sortKey === 'az') views.sort((a, b) => (sortDir === 'asc' ? -1 : 1) * a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
           for (const v of views) { const el = masonry.querySelector<HTMLElement>(`[data-view-card="${v.id}"]`); if (el) masonry.append(el); }
         }
@@ -2310,8 +2299,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 // ── Utility views (their card markup is in views/gallery-tiles.ts) ────────
 
 /**
- * Utility surfaces that are VIEWS rather than tools - pages in the app that
- * belong in the Utilities grid but have no manifest, no render and no session.
+ * Built-in pages can appear in either grid without a tool manifest.
  *
  * They get a real tile, the same shape as a tool's, because to a user they are
  * the same kind of thing: something you open from this grid - including a
@@ -2326,6 +2314,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
  * believe in.
  */
 export interface UtilityView {
+  category?: 'everyone';
   id: string;
   href: string;
   icon: Parameters<typeof icon>[0];
@@ -2333,16 +2322,14 @@ export interface UtilityView {
   description: string;
 }
 
-/**
- * `speechOk` gates the Script-audio card on `host.speech?.isAvailable()` - 
- * every call site inside mountGallery passes the one flag computed at mount, so
- * the grid, the featured strip, search and the fav/info wiring can never
- * disagree about whether the card exists.
- */
-const utilityViews = (speechOk: boolean): UtilityView[] => [{
+const musicView = (): UtilityView => ({
+  category: 'everyone',
   id: 'music', href: '#/music', icon: 'music', name: t('Music generator'),
   description: t('Make a track in any Lolly Sings style: pick a seed, lock the instruments you like, mix it, then download it or save it to your library. A link opens the same track for anyone.'),
-}, {
+});
+
+/** Only offer Script audio with an available speech bridge. */
+const utilityViews = (speechOk: boolean): UtilityView[] => [{
   id: 'compare', href: '#/compare', icon: 'document', name: t('Compare'),
   description: t('Compare text, JSON, YAML, tables, documents, images, PDFs and saved versions locally. See what changed without changing either source.'),
 }, {
@@ -2416,7 +2403,7 @@ function showViewInfoDialog(v: UtilityView): void {
         <span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${utilityViewIcon(v.id, v.icon, { size: 24 })}</span>
         <div>
           <h2 id="tool-info-title">${escape(v.name)}</h2>
-          <p class="meta-dialog-sub">${escape(t('Utility'))} · ${escape(t('Built into the app'))}</p>
+          <p class="meta-dialog-sub">${escape(v.category ? t('Tool') : t('Utility'))} · ${escape(t('Built into the app'))}</p>
         </div>
       </header>
       <p class="meta-dialog-desc">${escape(v.description)}</p>
@@ -2426,7 +2413,7 @@ function showViewInfoDialog(v: UtilityView): void {
       </dl>
       <div class="meta-dialog-actions">
         ${/* nosemgrep: lolly-href-escape-is-not-scheme-validation - same hardcoded utilityViews() table route as the card link */ ''}
-        <a class="btn meta-dialog-open" href="${escape(v.href)}">${t('Open utility')}</a>
+        <a class="btn meta-dialog-open" href="${escape(v.href)}">${v.category ? t('Open tool') : t('Open utility')}</a>
         <button type="button" class="btn meta-dialog-close">${t('Close')}</button>
       </div>
     </div>`;

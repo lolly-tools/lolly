@@ -2426,6 +2426,11 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
    / keep-offline / saved-sessions are all tool-store concepts. The lack of that
    row would otherwise leave the tile short, so it stretches instead. */
 .gtile--view { justify-content: center; }
+.gtile-music-cover {
+  padding: 0;
+  color: var(--ui-color-text-default);
+  background: color-mix(in srgb, hsl(var(--primary)) 30%, var(--ui-color-surface-raised));
+}
 .gtile--view .gtile-body { cursor: pointer; }
 .gtile--view .gtile-name { font-size: inherit; }
 
