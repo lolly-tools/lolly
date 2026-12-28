@@ -61,7 +61,8 @@ function compute(inputs) {
     _showNameInPin: showNameInPin ? 'yes' : 'no',
     _hideCity:      (inputs.hideCity === true || inputs.hideCity === 'true') ? 'yes' : 'no',
     _fontSize:      String(fontSize),
-    peopleJson:     JSON.stringify(active).replace(/<\//g, '<\\/'),
+    // Printed inside a script: no "<" may start a tag or an HTML comment there.
+    peopleJson:     JSON.stringify(active).replace(/</g, '\\u003c'),
   };
 }
 

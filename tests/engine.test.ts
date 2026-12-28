@@ -1120,7 +1120,7 @@ test('template: a link inside a picture\'s alt text never opens the attribute it
     '<p><img class="md-image" src="data:," alt=" [x"> y](onerror=a//)</p>');
   assert.equal(html('[![alt](/i.png)](/go)'), '<p><a href="/go"><img class="md-image" src="/i.png" alt="alt"></a></p>');
   const parts = ['[x](/a)', '![p](/b.png)', '[x](data:,)', '**b**', '~~d~~', '*i*', '"', "'", '`', '=', ' ', '(', ')', '[', ']', '!', 'onerror=a', 'onload=a//', 'data:,', '/c', '|', '\u0000', '0'];
-  // A fixed sequence, so a failure names the same text on every machine.
+  // A fixed sequence, so every machine tries the same texts.
   let seed = 7;
   const next = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
   for (let i = 0; i < 20_000; i++) {

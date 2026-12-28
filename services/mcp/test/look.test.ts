@@ -134,7 +134,7 @@ test('a supplied SVG cannot make the server draw a file from its disk', async ()
     ok(r, 'sample local ref');
     assert.equal(json(r).samples[0].hex, null, `nothing drawn for ${href}`);
   }
-  // resvg reads the attribute by its namespace, so any declared prefix names the same picture.
+  // resvg reads the attribute by its namespace, so any declared prefix points at the same picture.
   for (const prefix of ['a', 'é', 'x-1', 'xlink']) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:${prefix}="http://www.w3.org/1999/xlink" viewBox="0 0 64 64"><image ${prefix}:href="${onDisk}" width="64" height="64"/></svg>`;
     const r = await call('lolly_sample_color', { file: { base64: b64(svg) }, points: [[32, 32]], radius: 20 });
