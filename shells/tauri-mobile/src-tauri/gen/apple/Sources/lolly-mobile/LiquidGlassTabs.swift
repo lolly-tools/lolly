@@ -1017,6 +1017,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
     private let tabBarController: LollyTabBarController
     private var sideInsets = UIEdgeInsets.zero
     private var projectsDropFrame = CGRect.zero
+    private var settledRail: DispatchWorkItem?
     private let searchController: UISearchController
     private let searchNavigationController: UINavigationController
 
@@ -1209,27 +1210,35 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             if valid(box) { return target(box) }
         }
         // Some system versions expose the button only on the rendered view.
-        var pending = bar.subviews
+        var controls: [CGRect] = []
+        var pending = tabBarController.view.subviews
         while let view = pending.popLast() {
             guard !view.isHidden, view.alpha > 0.01 else { continue }
             let box = view.convert(view.bounds, to: webView)
             if valid(box), view.accessibilityIdentifier == LollyTabKey.projects.rawValue || view.accessibilityLabel == title {
                 return target(box)
             }
+            if view is UIControl, valid(box), !controls.contains(where: { abs($0.midY - box.midY) < 1 }) {
+                controls.append(box)
+            }
             pending.append(contentsOf: view.subviews)
         }
-        // Before accessibility frames arrive, reserve Search's own slot.
-        let count = orderedKeys.count + (hasSearchTabMounted ? 1 : 0)
-        let h = rail.height / CGFloat(count)
-        return CGRect(x: rail.minX, y: rail.minY + CGFloat(index) * h, width: rail.width, height: h)
+        // UIKit can leave every item frame empty and draw two copies of each
+        // button for the glass lens. The rail spans the whole screen, while
+        // the buttons cluster at the bottom, followed by a separate Search.
+        controls.sort { $0.midY < $1.midY }
+        guard controls.count == orderedKeys.count || (hasSearchTabMounted && controls.count == orderedKeys.count + 1) else { return .zero }
+        return target(controls[index])
     }
 
-    private func syncSideInsets(fromWeb: Bool = false) {
+    private func syncSideInsets(fromWeb: Bool = false, settled: Bool = false) {
         guard let webView else { return }
         let controller = tabBarController
         let bar = controller.tabBar
         var next = UIEdgeInsets.zero
         var drop = CGRect.zero
+        settledRail?.cancel()
+        settledRail = nil
         if currentPlacement == .top, !overlayView.isHidden {
             drop = topTabBarView.projectsFrame(in: webView)
         }
@@ -1240,6 +1249,13 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             let bounds = webView.bounds
             if frame.intersects(bounds) {
                 drop = railProjectsFrame(bar, in: webView)
+                // The floating controls finish their own layout after the
+                // controller, especially when returning from a hidden state.
+                if !settled && orderedKeys.contains(.projects) {
+                    let check = DispatchWorkItem { [weak self] in self?.syncSideInsets(settled: true) }
+                    settledRail = check
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: check)
+                }
                 let content = content.isEmpty ? bounds : content
                 if frame.midX < bounds.midX {
                     next.left = ceil(max(content.minX, frame.maxX) - bounds.minX)

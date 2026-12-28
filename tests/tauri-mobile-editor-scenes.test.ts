@@ -37,6 +37,8 @@ test('each iOS editor owns its glass controls and reserves the edge UIKit choose
   assert.doesNotMatch(glass, /globalCoordinator/);
   assert.match(glass, /viewDidLayoutSubviews\(\)[\s\S]*?onLayout\?\(\)/);
   assert.match(glass, /webView\.convert\(items\[index\]\.accessibilityFrame, from: window\.screen\.coordinateSpace\)/);
+  assert.ok(glass.includes('return target(controls[index])'));
+  assert.doesNotMatch(glass, /rail\.height \/ CGFloat\(count\)/);
   assert.ok(glass.includes('root.dataset.projectsDropRect = rect'));
   assert.ok(glass.includes("root.removeAttribute('data-projects-drop-rect')"));
   assert.match(glass, /controller\.contentLayoutGuide\.layoutFrame, to: webView/);
