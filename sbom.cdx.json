@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:28f49ae2-0a3b-4cae-83a4-2e2049eacd1f",
+  "serialNumber": "urn:uuid:a96ae780-2fbd-41fa-89f3-4903ce726410",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-28T10:40:04.188Z",
+    "timestamp": "2026-12-28T19:54:43.222Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -14115,6 +14115,56 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/thiserror-impl@2.0.24",
+      "name": "thiserror-impl",
+      "version": "2.0.24",
+      "purl": "pkg:cargo/thiserror-impl@2.0.24",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lolly:source",
+          "value": "packages/node-shell/wasm/xlsx-numfmt/Cargo.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/thiserror-impl@2.0.27",
+      "name": "thiserror-impl",
+      "version": "2.0.27",
+      "purl": "pkg:cargo/thiserror-impl@2.0.27",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8affb847cf9e2042115052c2c7103652ebffd3a83225849e2434b0266e7a0e1f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lolly:source",
+          "value": "packages/node-shell/wasm/pdf-a11y/Cargo.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/thiserror@1.0.69",
       "name": "thiserror",
       "version": "1.0.69",
@@ -14160,6 +14210,56 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/thiserror@2.0.24",
+      "name": "thiserror",
+      "version": "2.0.24",
+      "purl": "pkg:cargo/thiserror@2.0.24",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lolly:source",
+          "value": "packages/node-shell/wasm/xlsx-numfmt/Cargo.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/thiserror@2.0.27",
+      "name": "thiserror",
+      "version": "2.0.27",
+      "purl": "pkg:cargo/thiserror@2.0.27",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ea02127266918ef4da7ab8c4599b7fbd21e7bc6627fc2454b9834b3a17cfb7c6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lolly:source",
+          "value": "packages/node-shell/wasm/pdf-a11y/Cargo.lock"
         }
       ]
     },
@@ -18157,6 +18257,31 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/zune-core@0.5.6",
+      "name": "zune-core",
+      "version": "0.5.6",
+      "purl": "pkg:cargo/zune-core@0.5.6",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0 OR Zlib"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7a0c9618cb48dd637f299644aee840956c4e0a4c758e53740bed4f0a780c595a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lolly:source",
+          "value": "packages/node-shell/wasm/camera-raw/Cargo.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/zune-jpeg@0.5.17",
       "name": "zune-jpeg",
       "version": "0.5.17",
@@ -18177,6 +18302,31 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/zune-jpeg@0.5.19",
+      "name": "zune-jpeg",
+      "version": "0.5.19",
+      "purl": "pkg:cargo/zune-jpeg@0.5.19",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0 OR Zlib"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e39092388c778273591853da532df6a144145767ed5e4f7ab7c909e1bd59ca15"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lolly:source",
+          "value": "packages/node-shell/wasm/camera-raw/Cargo.lock"
         }
       ]
     },
