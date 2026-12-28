@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CAT_CALLS, CAT_LEADS, MEOW_MOODS } from '../../../../engine/src/lofi-meow.ts';
+import { mulberry32 } from '../../../../engine/src/zzfx-compose.ts';
+import { singWord } from './lofi-word.ts';
 import { catPcm } from './lofi-cats.ts';
 import { composeTrack, musicStateParams, parseMusicState } from './music-state.ts';
 
@@ -97,6 +99,40 @@ test('the kitten keeps climbing on a slur across the top of its register', () =>
       const hz = 880 * 2 ** ((midi - 69) / 12);
       assert.ok(energy(x, hz, sr, 0.1) > 2 * energy(x, hz / 2, sr, 0.1), String(midi));
     }
+  }
+});
+
+test('high kitten notes keep their pitch with a quieter pulse an octave below', () => {
+  for (const sr of [44100, 48000]) for (const midi of [78, 79, 80]) {
+    const x = catPcm('kitten', sr, midi, 0.48, 101);
+    const hz = 880 * 2 ** ((midi - 69) / 12);
+    const top = energy(x, hz, sr, 0.24), lower = energy(x, hz / 2, sr, 0.24);
+    assert.ok(lower > 0.3 * top && lower < top, String(midi));
+  }
+});
+
+test('Meowee joins the held Lolly vowel without a dip and preserves its vibrato and release', () => {
+  for (const sr of [44100, 48000]) for (const midi of [55, 61, 64, 65]) {
+    const seed = 138, rand = mulberry32(seed);
+    const x = catPcm('meowee', sr, midi, 0.95, seed);
+    const word: [Float32Array, Float32Array] = [new Float32Array(x.length), new Float32Array(x.length)];
+    singWord(word, sr, midi, 1.14 + 0.064 * rand(), rand);
+    const power = (from: number, to: number): number => {
+      const y = x.subarray(Math.round(sr * from), Math.round(sr * to));
+      return y.reduce((sum, v) => sum + v * v, 0) / y.length;
+    };
+    const vowel = power(0.43, 0.49);
+    for (let ms = 385; ms <= 425; ms += 5) {
+      assert.ok(power(ms / 1000, (ms + 20) / 1000) > 0.45 * vowel, String(ms));
+    }
+    // Compare the waveform up to a single gain change.
+    let xx = 0, yy = 0, xy = 0;
+    for (let i = Math.round(sr * 0.43); i < x.length; i++) {
+      xx += x[i]! ** 2;
+      yy += word[0][i]! ** 2;
+      xy += x[i]! * word[0][i]!;
+    }
+    assert.ok(xy / Math.sqrt(xx * yy) > 0.99999, String(midi));
   }
 });
 
