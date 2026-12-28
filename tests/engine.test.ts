@@ -1122,7 +1122,10 @@ test('template: a link inside a picture\'s alt text never opens the attribute it
   const parts = ['[x](/a)', '![p](/b.png)', '[x](data:,)', '**b**', '~~d~~', '*i*', '"', "'", '`', '=', ' ', '(', ')', '[', ']', '!', 'onerror=a', 'onload=a//', 'data:,', '/c', '|', '\u0000', '0'];
   // A fixed sequence, so every machine tries the same texts.
   let seed = 7;
-  const next = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+  const next = (n: number) => {
+    seed = (seed * 48271) % 2147483647;
+    return seed % n;
+  };
   for (let i = 0; i < 20_000; i++) {
     const text = Array.from({ length: 2 + next(9) }, () => parts[next(parts.length)]).join('');
     const out = html(text);
