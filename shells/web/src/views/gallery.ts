@@ -949,16 +949,14 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // Desktop-only tools: selectable (favourite/hide still apply) but never pinnable.
   const unavailableIds = new Set(index.tools.filter(t => toolSupport(t, host.capabilities, presentApis(host)).status === 'unavailable').map(t => t.id));
   const selectedToolIds = (): string[] => [...selected].filter(r => !isViewRef(r));
-  const pinnableIds = (): string[] => selectedToolIds().filter(id => !unavailableIds.has(id));
-  const allSelectedPinned = (): boolean => { const ids = pinnableIds(); return ids.length > 0 && ids.every(id => pinnedTools.has(id)); };
+  const selectedAvailableToolIds = (): string[] => selectedToolIds().filter(id => !unavailableIds.has(id));
+  const allSelectedPinned = (): boolean => { const ids = selectedAvailableToolIds(); return ids.length > 0 && ids.every(id => pinnedTools.has(id)); };
   const allSelectedFav = (): boolean => selected.size > 0 && [...selected].every(r => favourites.has(r));
   const allSelectedHidden = (): boolean => selected.size > 0 && [...selected].every(r => hiddenTools.has(r));
   const sessionToolIds = (): string[] => selectedToolIds().filter(id => countByTool(id) > 0);
-  // Tools we can spin fresh sessions from + edit in THIS shell (excludes desktop-only
-  // "unavailable" tools, which can't mount here - same gate as pinnableIds).
-  const copyableIds = (): string[] => selectedToolIds().filter(id => !unavailableIds.has(id));
   const galleryScope = opts.only === 'utility' ? 'gallery-utilities' : 'gallery-tools';
-  const toProjects = galleryToProjects(host, (ref) => ref === 'view:music' ? viewByRef(ref) : (unavailableIds.has(ref) ? undefined : toolById.get(ref)), {
+  const projectCard = (ref: string) => ref === 'view:music' ? viewByRef(ref) : (unavailableIds.has(ref) ? undefined : toolById.get(ref));
+  const toProjects = galleryToProjects(host, projectCard, {
     profile,
     scope: galleryScope,
     originHash: opts.only === 'utility' ? '#/u' : '#/tools',
@@ -973,9 +971,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     count: () => selected.size,
     actions: [
       { id: 'group', icon: FOLDER_PLUS_ICON, label: () => t('Group'), title: () => t('Group the selected items into a folder'), hidden: () => selected.size < 2 },
-      { id: 'pin', icon: DOWNLOAD_ICON, label: () => allSelectedPinned() ? t('Remove from offline') : t('Available offline'), disabled: () => pinnableIds().length === 0 },
+      { id: 'pin', icon: DOWNLOAD_ICON, label: () => allSelectedPinned() ? t('Remove from offline') : t('Available offline'), disabled: () => selectedAvailableToolIds().length === 0 },
       { id: 'sessions', icon: HISTORY_ICON, label: () => t('View sessions'), title: () => t('Open Projects filtered to the selected tools’ saved sessions'), disabled: () => sessionToolIds().length === 0 },
-      { id: 'copies', icon: COPIES_ICON, label: () => t('Make copies…'), title: () => t('Make copies of the selected tools and edit them together or as a sheet'), hidden: () => copyableIds().length < 2 },
+      { id: 'copies', icon: COPIES_ICON, label: () => t('Make copies…'), title: () => t('Make copies of the selected tools and edit them together or as a sheet'), hidden: () => selectedAvailableToolIds().length < 2 },
       { id: 'to-projects', icon: icon('folder'), label: () => t('Add to Projects'), title: () => t('Save each selected tool as a session in Projects'), hidden: () => !toProjects.canAdd(selected) },
       { id: 'fav', icon: STAR_ICON, label: () => allSelectedFav() ? t('Unfavourite') : t('Favourite') },
       { id: 'hide', icon: EYE_ICON, label: () => allSelectedHidden() ? t('Unhide') : t('Hide') },
@@ -2057,7 +2055,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
    */
   function pinSelection(): void {
     const unpin = allSelectedPinned();
-    const ids = pinnableIds().filter(id => (unpin ? pinnedTools.has(id) : !pinnedTools.has(id)));
+    const ids = selectedAvailableToolIds().filter(id => (unpin ? pinnedTools.has(id) : !pinnedTools.has(id)));
     runGalleryPinSelection({
       unpin,
       ids,
@@ -2115,7 +2113,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     if (action === 'fav') { favouriteSelection(); return; }
     if (action === 'hide') { await hideSelection(); return; }
     if (action === 'pin') { pinSelection(); return; }
-    if (action === 'copies') { openGalleryCopiesDialog(copyableIds(), (id) => toolById.get(id)?.name ?? id, (slot, data) => host.state.save(slot, data, null)); return; }
+    if (action === 'copies') { openGalleryCopiesDialog(selectedAvailableToolIds(), (id) => toolById.get(id)?.name ?? id, (slot, data) => host.state.save(slot, data, null)); return; }
     if (action === 'to-projects') { await toProjects.add([...selected]); return; }
     if (action === 'sessions') { const ids = sessionToolIds(); if (ids.length) window.location.hash = `#/p?tools=${ids.map(encodeURIComponent).join(',')}`; return; }
     if (action === 'info') {
@@ -2179,8 +2177,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     return `<p class="folder-menu-head">${t('{n} selected', { n: selected.size })}</p>`
       + `<div class="folder-menu-list" role="menu" aria-label="${escape(t('Selection actions'))}">${[
         selected.size >= 2 ? menuItemHtml('group', FOLDER_PLUS_ICON, t('Group')) : '',
-        pinnableIds().length ? menuItemHtml('pin', DOWNLOAD_ICON, allSelectedPinned() ? t('Remove from offline') : t('Available offline')) : '',
-        copyableIds().length >= 2 ? menuItemHtml('copies', COPIES_ICON, t('Make copies…')) : '',
+        selectedAvailableToolIds().length ? menuItemHtml('pin', DOWNLOAD_ICON, allSelectedPinned() ? t('Remove from offline') : t('Available offline')) : '',
+        selectedAvailableToolIds().length >= 2 ? menuItemHtml('copies', COPIES_ICON, t('Make copies…')) : '',
         toProjects.canAdd(selected) ? menuItemHtml('to-projects', icon('folder'), t('Add to Projects')) : '',
         sessionToolIds().length ? menuItemHtml('sessions', HISTORY_ICON, t('View sessions')) : '',
         menuItemHtml('fav', STAR_ICON, allSelectedFav() ? t('Unfavourite') : t('Favourite')),
