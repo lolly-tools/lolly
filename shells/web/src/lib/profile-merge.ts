@@ -43,7 +43,7 @@ import type { Folder, FolderItem, TrashEntry } from '../folders.ts';
 type ProfileRecord = Record<string, unknown>;
 
 /** Lists of plain ids merged as a union. */
-export const UNION_LISTS = ['favourites', 'favouriteAssets', 'favouriteProjects'] as const;
+export const UNION_LISTS = ['favourites', 'favouriteAssets', 'favouriteProjects', 'looseProjectAssets'] as const;
 
 /** Lists of records with an `id`, merged by adding the incoming ids not here. */
 export const RECORD_LISTS = ['userTemplates', 'projectTemplates', 'userTools'] as const;

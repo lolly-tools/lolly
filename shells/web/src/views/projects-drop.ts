@@ -101,7 +101,7 @@ export interface ProjectsDropContext {
   /** The local folder on screen, or null at the top of Projects. */
   folderTarget: () => string | null;
   /** File an upload into a local folder. */
-  addToFolder: (folderId: string, assetId: string) => Promise<void>;
+  addToFolder: (folderId: string | null, assetId: string) => Promise<void>;
   /** Draw the view again after files arrived. */
   refresh: () => Promise<void>;
   mounted: () => boolean;
@@ -119,18 +119,20 @@ export function sharedDropTarget(hash: string): { projectId: string; folderId: s
 
 const isLolly = (file: File): boolean => /\.lolly$/i.test(file.name);
 
-/** Add files to the library and file each one in `folderId`, when there is one. */
-export async function importIntoFolder(o: ProjectsDropContext, folderId: string | null, files: readonly File[]): Promise<number> {
+export async function importIntoFolder(o: ProjectsDropContext, folderId: string | null, files: readonly File[]): Promise<void> {
   const [picker, { importToLibrary }] = await Promise.all([import('./picker.ts'), import('../lib/library-import.ts')]);
   let filed = 0;
   await importToLibrary(o.host, picker, files, {
     async onStored(id) {
-      if (folderId) await o.addToFolder(folderId, id);
+      await o.addToFolder(folderId, id);
       filed++;
     },
-    ...(folderId ? { announceAdded: () => { if (filed) sayAdded(filed); } } : {}),
+    announceAdded() {
+      if (!filed) return;
+      if (folderId) sayAdded(filed);
+      else announce(filed === 1 ? t('Added 1 file to Projects.') : tRaw('Added {n} files to Projects.', { n: filed }));
+    },
   });
-  return filed;
 }
 
 const sayAdded = (n: number): void => announce(n === 1 ? t('Added 1 file to this folder.') : tRaw('Added {n} files to this folder.', { n }));
@@ -185,7 +187,7 @@ export function projectsDropDoor(viewEl: HTMLElement, o: ProjectsDropContext): (
       attachDropRouter(viewEl, o.host, { ...projectsDropHooks(o), onStored: (ids) => {
         const target = o.folderTarget();
         void (async () => {
-          if (target) for (const id of ids) {
+          if (!sharedDropTarget(window.location.hash)) for (const id of ids) {
             try { await o.addToFolder(target, id); }
             catch (error) { announce(String(error), { assertive: true }); }
           }

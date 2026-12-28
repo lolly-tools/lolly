@@ -279,6 +279,7 @@ export async function mountProjects(
   // mosaics can render. Keyed by the item ref: a user upload (`user/…`) or a catalog asset
   // referenced by id. Resolved once per reload() - folders hold few images relative to a
   // whole library, and get() is a local (offline) lookup for both id shapes.
+  let looseProjectAssets: string[] = [];
   let imageRefs = new Map<string, AssetRef>();
   let profile: Profile | null = null;
   let headshotUrl = '';
@@ -382,7 +383,7 @@ export async function mountProjects(
       : '';
     // Self-heal stale refs (a session deleted elsewhere) so counts/mosaics are honest.
     await store.prune().catch(() => {});
-    folders = await store.list();
+    ({ folders, looseProjectAssets } = await store.contents());
     ({ entryMap, ownerByRef, uncatCache, searchIndex } = projectIndex(entries, folders, toolName));
     searchCache = null;
     await resolveImages();
@@ -393,7 +394,7 @@ export async function mountProjects(
   // reconciles the membership on the next pass.
   async function resolveImages(): Promise<void> {
     const refs = [...new Set(folders.flatMap(f => f.items.filter(i => i.type === 'image').map(i => i.ref)))];
-    imageRefs = await resolveFolderImages((host as ProjectsHost).assets, refs);
+    imageRefs = await resolveFolderImages((host as ProjectsHost).assets, [...refs, ...looseProjectAssets]);
   }
 
   const entryBySlot = (): Map<string, Entry> => entryMap;
@@ -535,7 +536,7 @@ export async function mountProjects(
     pruneSelection();     // forget refs that vanished since the last render
     viewEl.innerHTML = sharedFolder ? shell(titleName, 'projects', '<div data-shared-folder></div>', { inFolder: true }) : folderId == null ? rootHtml() : folderId === TEMPLATES ? shell(t('Templates'), 'projects', tpl.html(query), { inFolder: true }) : folderHtml(folderId);
     const assetId = !sharedFolder ? new URLSearchParams(opts.params || '').get('asset') : null;
-    if (assetId) disposeAssetPreview = mountLocalProjectAsset(viewEl, host, folderId, assetId, folders, imageRefs);
+    if (assetId) disposeAssetPreview = mountLocalProjectAsset(viewEl, host, folderId, assetId, folders, imageRefs, looseProjectAssets);
     wire(); applyProjectsLayout(viewEl, viewMode);
     const rootToolbar = viewEl.querySelector<HTMLElement>('.projects-roothead, .projects-head');
     if (rootToolbar) clearRootToolbar = mountActionToolbar(rootToolbar);
@@ -559,11 +560,10 @@ export async function mountProjects(
     // drag-into-folder, select, rename, render, and open all work by delegation
     // (see wire()/wireDrag()). Newest first (the default sort) so a fresh add lands top-left.
     const looseTiles = loose.map(e => sessionTile(e, sessionTileOpts(e))).join('');
-    // First run: no folders AND no loose sessions → lead with a one-line invite explaining
-    // what Projects hold, instead of a grid that's only the two "new" tiles.
-    const nothingSaved = !topFolders.length && !loose.length;
+    const looseFiles = projectImageTiles(looseProjectAssets, null);
+    const nothingSaved = !topFolders.length && !loose.length && !looseFiles;
     const invite = nothingSaved
-      ? `<p class="projects-empty">${t('Your projects appear here - save one from any tool to begin.')}</p>`
+      ? `<p class="projects-empty">${t('Add files or save a creation to see your projects here.')}</p>`
       : '';
     // Folders lead (the file-manager convention - containers first, so the structure
     // reads before the loose items), then loose creations (newest first within their
@@ -581,8 +581,8 @@ export async function mountProjects(
     const localBody = `${rf.active === 'all' && favourites.size ? `<div class="projects-featured" data-fav-strip></div>` : ''}${rf.active === 'all' ? invite : rf.emptyHtml}${rf.showLocalGrid ? `<div class="folder-grid projects-grid${list ? ' projects-list' : ''}"${projectsGridAttrs()}${projectLayoutAttrs(viewMode)}>
         ${listHeadHtml()}
         ${rf.showFolders ? folderTiles : ''}
-        ${rf.active === 'all' && !list && loose.length && topFolders.length ? `<h2 class="projects-sec-label">${t('My library')}</h2>` : ''}
-        ${rf.showSessions ? looseTiles : ''}${rf.active === 'all' ? `${blueprintTile()}${templatesRootTile()}${trashTile}` : ''}
+        ${rf.active === 'all' && !list && (loose.length || looseFiles) && topFolders.length ? `<h2 class="projects-sec-label">${t('My library')}</h2>` : ''}
+        ${rf.active === 'all' ? looseFiles : ''}${rf.showSessions ? looseTiles : ''}${rf.active === 'all' ? `${blueprintTile()}${templatesRootTile()}${trashTile}` : ''}
       </div>` : ''}`;
     const mainBody = hasWorkspace && rf.showShared && rf.showLocalGrid
       ? wrapProjectsSplitHtml(localBody, sharedProjectsHtml())
@@ -637,7 +637,17 @@ export async function mountProjects(
     ? actionTile('template', TEMPLATE_ICON, t('New project from a blueprint'), t('Start from a saved blueprint'))
     : '';
 
-  const listCreateBtns = (isUncat = false): string => createButtonsHtml(isUncat, templates.length > 0);
+  const listCreateBtns = (isUncat = false): string => createButtonsHtml(isUncat, templates.length > 0, !!currentFolderTarget());
+
+  function projectImageTiles(refs: string[], parent: string | null): string {
+    return refs.map(id => {
+      const a = imageRefs.get(id);
+      return a ? imageTile(a, {
+        selectable: true, selected: isSelected(id), href: localProjectAssetHref(parent, id),
+        sub: id.startsWith('user/') ? t('Image') : t('Catalog image'),
+      }) : '';
+    }).join('');
+  }
 
   function folderHtml(id: string): string {
     const isUncat = id === UNCAT;
@@ -687,24 +697,12 @@ export async function mountProjects(
     const ribbon = isUncat && sessions.length ? `<div class="projects-featured" data-uncat-ribbon></div>` : '';
 
     // No create tiles inside a folder (Andy, 2026-08-22): the New folder / New
-    // asset buttons live in the HEADER in both view modes (listCreateBtns below),
-    // and an empty folder shows the blank state instead. The tiles remain a
-    // root-grid affordance only.
-    // Image items in this folder (never in Uncategorised - an image needs a folder to
-    // live in), resolved to AssetRefs so their tiles render. Kept in store order after
-    // the sessions.
-    const images = isUncat ? [] : (folder!.items
-      .filter(i => i.type === 'image')
-      .map(i => imageRefs.get(i.ref))
-      .filter(Boolean) as AssetRef[]);
+    // asset buttons live in the header in both view modes.
+    const images = isUncat ? [] : folder!.items.filter(i => i.type === 'image').map(i => i.ref);
     const tiles = [
       ...subfolders.map(f => shared.folderTile(f, folderTileOpts(f))),
       ...sessions.map(e => sessionTile(e, sessionTileOpts(e))),
-      ...images.map(a => imageTile(a, {
-        selectable: true, selected: isSelected(a.id),
-        href: localProjectAssetHref(id, a.id),
-        sub: a.id.startsWith('user/') ? t('Image') : t('Catalog image'),
-      })),
+      projectImageTiles(images, id),
     ].join('');
 
     // While a search is active the folder's own actions (rename / render whole folder)
@@ -734,7 +732,7 @@ export async function mountProjects(
     // contributes 0 to `count` (tileItemCount ignores folders), so keying off `count`
     // would hide a freshly-created empty sub-folder.
     const hasTiles = subfolders.length > 0 || sessions.length > 0 || images.length > 0;
-    // Empty folder → a blank state inviting the two create actions (no grid at all).
+    // Keep the toolbar in place when a folder has no items.
     const body = hasTiles
       ? `<div class="${gridClass}"${projectsGridAttrs()}${projectLayoutAttrs(viewMode)}>${listHeadHtml()}${tiles}</div>`
       : emptyFolderHtml(isUncat);
@@ -1159,20 +1157,13 @@ export async function mountProjects(
 
   function addProjectFiles(): void {
     const target = currentFolderTarget();
-    chooseFiles(LIBRARY_UPLOAD_ACCEPT, files => {
+    chooseFiles(LIBRARY_UPLOAD_ACCEPT, async files => {
       if (!mounted) return;
-      const fileInto = async (folder: string | null) => {
-        if (!folder || !mounted) return;
-        try {
-          const added = await importIntoFolder(fileTarget, folder, files);
-          if (!mounted) return;
-          if (added && !target) window.location.hash = '#/p/' + encodeURIComponent(folder);
-          else await fileTarget.refresh();
-        } catch (error) { announce(String(error), { assertive: true }); }
-      };
-      // Only real folders can own uploads. Pick one before storing any bytes.
-      if (target) void fileInto(target);
-      else openMovePicker({ title: t('Add files'), adding: true, onPick: fileInto });
+      try {
+        await importIntoFolder(fileTarget, target, files);
+        if (!target) rootKindFilter = 'all';
+        await fileTarget.refresh();
+      } catch (error) { announce(String(error), { assertive: true }); }
     });
   }
 
@@ -1543,9 +1534,9 @@ export async function mountProjects(
   // has its own undo there). No confirm; the undo toast is the way back.
   async function deleteImage(ref: string): Promise<void> {
     const owner = ownerByRef.get(ref);
-    if (!owner) return;
+    if (!owner && !looseProjectAssets.includes(ref)) return;
     const name = String(imageRefs.get(ref)?.meta?.name ?? ref.split('/').pop() ?? ref);
-    await removeProjectAsset(store, owner.id, ref, name, () => mounted, async () => { await reload(); render(); });
+    await removeProjectAsset(store, owner?.id ?? null, ref, name, () => mounted, async () => { await reload(); render(); });
   }
 
   // Asset pages share the folder's route and survive refresh and browser history.
@@ -1706,12 +1697,12 @@ export async function mountProjects(
     });
   }
 
-  function openMovePicker({ title, adding = false, blocked = new Set<string>(), items = [], onPick }: { title: string; adding?: boolean; blocked?: Set<string>; items?: LocalProjectItem[]; onPick: (dest: string | null) => void }): void {
+  function openMovePicker({ title, blocked = new Set<string>(), items = [], onPick }: { title: string; blocked?: Set<string>; items?: LocalProjectItem[]; onPick: (dest: string | null) => void }): void {
     closeMenu();
     let cursor: string | null = null; // current folder id (null = top level)
 
     const render = (): string => folderDestinationHtml({
-      title, adding, folders, cursor, blocked, children: sortFolders(childFolders(folders, cursor)), teamAction: teamMoveButtonHtml(items),
+      title, folders, cursor, blocked, children: sortFolders(childFolders(folders, cursor)), teamAction: teamMoveButtonHtml(items),
     });
 
     // Focus the first meaningful control so keyboard users don't land on <body> or the ✕:
@@ -1811,7 +1802,7 @@ export async function mountProjects(
     const remember = (key: string, value: string): void => { try { localStorage.setItem(key, value); } catch { /* storage off */ } };
     const atRoot = folderId == null && !sharedFolder;
     const hasTop = childFolders(folders, null).length > 0, hasLoose = uncategorised().length > 0;
-    const filterHtml = atRoot && !query && !toolsFilter.length ? resolveProjectsRootFilter({ filter: rootKindFilter, hasWorkspace: !!getSessionSource(), nothingSaved: !hasTop && !hasLoose, hasFolders: hasTop, hasLoose }).barHtml : '';
+    const filterHtml = atRoot && !query && !toolsFilter.length ? resolveProjectsRootFilter({ filter: rootKindFilter, hasWorkspace: !!getSessionSource(), nothingSaved: !hasTop && !hasLoose && !looseProjectAssets.length, hasFolders: hasTop, hasLoose }).barHtml : '';
     viewPopover = mountProjectsViewOptions(liveAnchor(current), {
       view: viewMode, sort: sortBy, reversed: sortRev, atRoot, shared: sharedFolder,
       favView: featuredHandle ? readFeaturedView() : null,
@@ -2016,11 +2007,7 @@ export async function mountProjects(
   async function openAddPicker(): Promise<void> {
     let leaving = false;
     const focusSelector = document.activeElement?.closest('[data-create="tool"]') ? '[data-create="tool"] .tile-primary' : '[data-create-btn="tool"]';
-    // A real folder is the drop target; at the root / the synthetic Uncategorised bucket
-    // there's no folder to hold an image (catalog references especially have nowhere to
-    // live loose), so image adds are declined there with a nudge while tool + saved-
-    // creation adds still work (they file loose = Uncategorised).
-    const target = (folderId && folderId !== UNCAT) ? folderId : null;
+    const target = currentFolderTarget();
     const folderName = target ? (folders.find(f => f.id === target)?.name || t('this folder'))
       : folderId === UNCAT ? t('Uncategorised') : t('Projects');
     // Projects are creations you file, not on-device transforms - offer every non-utility
@@ -2056,13 +2043,12 @@ export async function mountProjects(
     const { openPicker } = await import('./picker.ts');
     await openPicker(host as unknown as PickerHost, {
       allowUpload: true,
+      initialTab: target ? 'library' : 'tools',
       collect: {
         folderName,
         tools,
         onAsset: async (ref) => {
-          // Images (catalog references especially) need a real folder to live in - the
-          // root and the synthetic Uncategorised bucket can't hold one. Decline with a nudge.
-          if (!target) return { ok: false, label: t('Open a folder to add images') };
+          if (folderId === UNCAT) return { ok: false, label: t('Open a folder to add images') };
           // A user upload (user/…) is owned bytes; a catalog id is a reference. Both are
           // stored as the folder's image item by id - reconciliation keeps either kind.
           await store.addItem(target, { type: 'image', ref: ref.id });
@@ -2489,11 +2475,11 @@ export async function mountProjects(
     const folderIds = topLevelSelectedFolders();
     if (!sessionRefs.length && !imageSelRefs.length && !folderIds.length) return;
     dropSelection();
-    const removedImages: Array<{ owner: string; ref: string }> = [];
+    const removedImages: Array<{ owner: string | null; ref: string }> = [];
     for (const ref of imageSelRefs) {
       const owner = ownerByRef.get(ref);
-      if (!owner) continue;
-      try { await store.removeItem(owner.id, ref); removedImages.push({ owner: owner.id, ref }); }
+      if (!owner && !looseProjectAssets.includes(ref)) continue;
+      try { await store.removeItem(owner?.id ?? null, ref); removedImages.push({ owner: owner?.id ?? null, ref }); }
       catch (err) { host.log?.('warn', 'projects: bulk image remove failed', { ref, error: String(err) }); }
     }
     if (removedImages.length) {
@@ -2545,9 +2531,6 @@ export async function mountProjects(
     // A folder can't land inside itself or its own subtree.
     const blocked = new Set(clip.items.filter(i => i.kind === 'folder').flatMap(i => [i.ref, ...descendantFolderIds(folders, i.ref)]));
     if (dest && blocked.has(dest)) { announce(t('A folder cannot be pasted into itself')); return; }
-    // An image needs a folder to live in: refuse up front (clipboard kept) rather
-    // than silently dropping it at the top level.
-    if (!dest && clip.items.some(i => i.kind === 'image')) { announce(t('Open a folder to paste images into it')); return; }
     let n = 0;
     let stayed = 0;   // image references a COPY leaves with the original
     if (clip.mode === 'cut') {
@@ -2555,7 +2538,7 @@ export async function mountProjects(
       for (const it of clip.items) {
         if (it.kind === 'folder' && folders.some(f => f.id === it.ref)) { await store.moveFolder(it.ref, dest); n++; }
         else if (it.kind === 'session' && entryMap.has(it.ref)) { await store.moveItem(it.ref, dest, 'session'); n++; }
-        else if (it.kind === 'image' && dest && ownerByRef.has(it.ref)) { await store.moveItem(it.ref, dest, 'image'); n++; }
+        else if (it.kind === 'image' && imageRefs.has(it.ref)) { await store.moveItem(it.ref, dest, 'image'); n++; }
         else left.push(it);   // gone since it was cut (deleted elsewhere) - nothing to move
       }
       clipboard = null;
