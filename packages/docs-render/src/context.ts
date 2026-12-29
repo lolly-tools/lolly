@@ -108,6 +108,20 @@ export interface ShowcaseResolution {
   height?: number;
 }
 
+/** A finished piece from the example bank (docs/examples): its picture and the link that
+ *  opens the tool with the same values. Words arrive translated. */
+export interface ExampleResolution {
+  title: string;
+  /** The tool the link opens, by the name the app shows. */
+  tool: string;
+  alt: string;
+  src: string;
+  width: number;
+  height: number;
+  /** The app route, e.g. "/#/tool/chart?…". */
+  href: string;
+}
+
 /**
  * The capability bridge for docs rendering. build.ts implements it with thin adapters
  * over its existing filesystem/C2PA helpers; the in-app view implements it over the
@@ -170,6 +184,8 @@ export interface DocsRenderContext {
   sourceLink?(url: string): string | null;
   /** Resolve a `::: showcase` recipe's slug to its animation frame, or null (bail to a plain shot). */
   showcase(slug: string): ShowcaseResolution | null;
+  /** Resolve a `::: try` id to its example, or null. Optional: without a bank the block draws nothing. */
+  example?(id: string): ExampleResolution | null;
   /** Resolve a banked masthead/figure id to its stripped inline HTML + served src, or null. */
   art(bank: 'mastheads' | 'figures', id: string): ArtResolution | null;
 }

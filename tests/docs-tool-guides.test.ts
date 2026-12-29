@@ -30,7 +30,7 @@ const toolExists = (id: string): boolean => PACKS.some((pack) => existsSync(join
 test('the manifest maps tools to pages: QR Code first to its walkthrough, then to print units', () => {
   assert.ok(ENTRIES.length > 0, 'no page lists a tool');
   const qr = ENTRIES.filter((e) => e.tool === 'qr-code');
-  assert.deepEqual(qr.map((e) => `${e.page}#${e.anchor}`), ['start/make-something#', 'create/exporting#size-and-print-units']);
+  assert.deepEqual(qr.map((e) => `${e.page}#${e.anchor}`), ['create/qr-codes#', 'create/exporting#size-and-print-units']);
 });
 
 test('every tool a page lists is a public tool', () => {

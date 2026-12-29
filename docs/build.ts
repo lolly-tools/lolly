@@ -35,7 +35,7 @@ import { scan as scanVernacular, staleAllows as staleVernacularAllows } from '..
 // Where the active profile's catalog is (plan 244): it belongs to a brand pack, not to
 // a repo-root catalog/ directory. Relative import, the way this file already reaches
 // engine/src and scripts/.
-import { catalogFile } from '../packages/node-shell/src/content-roots.ts';
+import { catalogFile, toolFile } from '../packages/node-shell/src/content-roots.ts';
 import { siteUrl } from '../scripts/lib/site-url.ts';
 
 // Deterministic vernacular + fingerprint-unicode gate (owner-mandated, no model
@@ -65,6 +65,8 @@ import { resolveDocsArt, inlineDocsArt, mastheadArtBand } from './docs-art.ts';
 import { pageSealLink, sealPages, type SealTarget } from './page-seal.ts';
 import { type FormCopy, formLanding, guideOpening } from './form.ts';
 import { DOC_LOGOS } from './logos.ts';
+// The example bank behind `::: try`: finished pieces a guide shows and a reader opens.
+import { EXAMPLES, EXAMPLES_DIR, exampleFile, exampleHref, exampleRendered } from './examples.ts';
 // The music genre pages and the background music hub: the pure page model, and the
 // app's own genre list, titles, icons and taglines (all free of the DOM).
 import {
@@ -94,6 +96,7 @@ import {
   stripFrontMatter,
   unwrapFigureFences,
   unwrapComponentFences,
+  unwrapTryFences,
   unwrapProvenanceMarkers,
   stripLogoMarkers,
   commentStandaloneProvenanceLines,
@@ -108,6 +111,7 @@ import {
   type ContentsHeading,
   type DocsRenderContext,
   type CredentialFacts,
+  type ExampleResolution,
 } from '../packages/docs-render/src/index.ts';
 // esbuild bundles the few app modules the static pages share (covers motion, reading
 // enhancer, pathways strip, agent copy). It is already in the tree as vite's
@@ -279,12 +283,13 @@ const stubs: Stub[] = [
 // BEGIN GENERATED DOCS pages
 const pages: Page[] = [
   { slug: 'index', title: 'Lolly: information and documentation', src: 'site.md', canonicalPath: 'index', contentLicense: 'CC-BY-SA-4.0', isLanding: true },
-  { slug: 'quickstart', title: 'Start', src: 'quickstart.md', pathway: 'quickstart', canonicalPath: 'start/quickstart', contentLicense: 'CC-BY-SA-4.0', headingId: 'quickstart', isHub: true },
+  { slug: 'quickstart', title: 'Start', src: 'quickstart.md', pathway: 'quickstart', canonicalPath: 'start/quickstart', contentLicense: 'CC-BY-SA-4.0', description: 'Open a finished piece, change the words and export your own. Then add your brand, bring in your files and make many from one spreadsheet. No account needed.', headingId: 'quickstart', isHub: true },
+  { slug: 'examples', title: 'Examples', src: 'examples.md', pathway: 'quickstart', canonicalPath: 'start/examples', contentLicense: 'CC-BY-SA-4.0', description: 'Posters, tickets, signs, social posts, slides, charts, maps, certificates and QR codes made in Lolly. Open one, change the words and export your own.' },
   { slug: 'what-is-lolly', title: 'What is Lolly?', src: 'what-is-lolly.md', pathway: 'quickstart', canonicalPath: 'start/what-is-lolly', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly saves time, attention and tokens. Keep what works as a tool and make the next graphic, document or video on your device, with or without AI.' },
   { slug: 'content-sovereignty', title: 'What is content sovereignty?', src: 'content-sovereignty.md', pathway: 'quickstart', canonicalPath: 'start/content-sovereignty', contentLicense: 'CC-BY-SA-4.0', description: 'Control how content is created, governed, stored and moved: local production, portable work and connected systems, with the limits of each control.' },
   { slug: 'suse-brandfolder', title: 'How SUSE connected Brandfolder to Lolly', src: 'suse-brandfolder.md', pathway: 'quickstart', canonicalPath: 'start/suse-brandfolder', contentLicense: 'CC-BY-SA-4.0', description: 'How Brandfolder integration at SUSE supported adoption and administrator change management before a planned migration, with the evidence scope recorded.' },
   { slug: 'how-lolly-works', title: 'How Lolly works', src: 'how-lolly-works.md', pathway: 'quickstart', canonicalPath: 'start/how-lolly-works', contentLicense: 'CC-BY-SA-4.0', description: 'Who sets a tool up, the four routes from a tool to a finished file and what runs on your device or on your organisation\'s server.' },
-  { slug: 'make-something', title: 'Make your first file', src: 'make-something.md', pathway: 'quickstart', canonicalPath: 'start/make-something', contentLicense: 'CC-BY-SA-4.0', description: 'Make a QR code for a web address, download it, check that it scans, and save an editable copy you can reopen from Projects. No account needed.', render: renderMakeSomethingPage },
+  { slug: 'make-something', title: 'Make your first file', src: 'make-something.md', pathway: 'quickstart', canonicalPath: 'start/make-something', contentLicense: 'CC-BY-SA-4.0', description: 'Change a quote card, download the picture and keep a copy you can edit later. Three short steps in the browser or the app, with no account.', render: renderMakeSomethingPage },
   { slug: 'lolly-demo', title: 'Meet Lolly Demo', src: 'lolly-demo.md', pathway: 'quickstart', canonicalPath: 'start/lolly-demo', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly Demo is the look lolly.tools opens with. See the Lolly mark, the Opal colours and six colourways, Crossland type, Etiquette icons and the Fauna cast.' },
   { slug: 'lolly-demo-in-use', title: 'Lolly Demo in use', src: 'lolly-demo-in-use.md', pathway: 'quickstart', canonicalPath: 'start/lolly-demo-in-use', contentLicense: 'CC-BY-SA-4.0', description: 'Where Lolly Demo shows up in the app and in the files you export, how to pick a colourway, Clinic\'s do and don\'t, and how to switch to your own design system.' },
   { slug: 'faq', title: 'Questions & answers', src: 'faq.md', pathway: 'quickstart', canonicalPath: 'start/faq', contentLicense: 'CC-BY-SA-4.0', description: 'The things people ask most: why it is free, where your files go, why everything is green, how to get the apps, what to do about WebGPU and who made Lolly.', render: renderFaqPage },
@@ -294,6 +299,7 @@ const pages: Page[] = [
   { slug: 'creators', title: 'Create', src: 'creators.md', pathway: 'creators', canonicalPath: 'create/creators', contentLicense: 'CC-BY-SA-4.0', headingId: 'lolly-for-creators', isHub: true },
   { slug: 'using', title: 'Using Lolly', src: 'using.md', pathway: 'creators', canonicalPath: 'create/using', contentLicense: 'CC-BY-SA-4.0', description: 'Open a tool, change what it lets you change, save the result and share it as a link or a .lolly file, then make the home screen and your library your own.' },
   { slug: 'design', title: 'Lolly Design: the free canvas', src: 'design.md', pathway: 'creators', canonicalPath: 'create/design', contentLicense: 'CC-BY-SA-4.0', description: 'Build layouts, decks and motion on Lolly Design\'s free canvas: shape boxes, draw paths, place 3D scenes and tools, add a timeline and present.' },
+  { slug: 'qr-codes', title: 'Make a QR code with your logo', src: 'qr-codes.md', pathway: 'creators', canonicalPath: 'create/qr-codes', contentLicense: 'CC-BY-SA-4.0', description: 'Make a QR code in your colours with your logo in the centre. Free, with no account, no expiry and no tracking link. Download SVG, PDF or PNG.' },
   { slug: 'builders', title: 'Automate', src: 'builders.md', pathway: 'builders', canonicalPath: 'build/builders', contentLicense: 'CC-BY-SA-4.0', headingId: 'lolly-for-builders', isHub: true },
   { slug: 'operators', title: 'Manage', src: 'operators.md', pathway: 'managers', canonicalPath: 'manage/organisation-management', contentLicense: 'CC-BY-SA-4.0', description: 'Run Lolly for a team with Lolly Work: access, roles and policy, shared assets, approvals and the data each part keeps.', headingId: 'lolly-for-operators', isHub: true },
   { slug: 'use-with-dam', title: 'Use Lolly with your existing DAM', src: 'use-with-dam.md', pathway: 'managers', canonicalPath: 'manage/use-with-dam', contentLicense: 'CC-BY-SA-4.0', description: 'Keep your DAM as the source of record while Lolly makes content from approved assets. Responsibilities, access, review, delivery and optional migration.' },
@@ -729,6 +735,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
   quickstart: { title: 'Start', groups: [
     { label: 'First steps', items: [
       { slug: 'quickstart', label: 'Start' },
+      { slug: 'examples', label: 'Examples' },
       { slug: 'what-is-lolly', label: 'What is Lolly?' },
       { slug: 'how-lolly-works', label: 'How Lolly works' },
       { slug: 'make-something', label: 'Make your first file' },
@@ -754,6 +761,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'creators', label: 'Create' },
       { slug: 'using', label: 'Using Lolly' },
       { slug: 'design', label: 'Lolly Design: the free canvas' },
+      { slug: 'qr-codes', label: 'Make a QR code with your logo' },
       { slug: 'create-a-tool', label: 'Share a design with rules' },
       { slug: 'fauna-mascots', label: 'Keep a design consistent across edits' },
       { slug: 'training-creators', label: 'Build a course' },
@@ -4586,12 +4594,14 @@ html{font-size:calc(100% * var(--docs-zoom))}
    same line. Doubled class for weight over the components' own margin shorthands. */
 :root{--measure:calc(40.8rem * var(--a11y-fs))}
 main.docs-content.docs-content>*{margin-inline:max(0px,calc((100% - var(--measure)) / 2))}
-main.docs-content.docs-content>:is(.table-wrap,.doc-code,pre,figure,.md-cols,.md-pillars,.md-cards,.md-pictures,.md-logos,.md-img,.fl-figure,.fmt-reference,section,article,.doc-details:has(>.doc-details-body>:is(.doc-code,.table-wrap))),
+main.docs-content.docs-content>:is(.table-wrap,.doc-code,pre,figure,.md-cols,.md-pillars,.md-cards,.md-pictures,.md-try,.md-logos,.md-img,.fl-figure,.fmt-reference,section,article,.doc-details:has(>.doc-details-body>.table-wrap)),
 main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-width:none}
 /* The band over the article (the eyebrow, the title, the pathways strip) is as wide as
    the article's own box at every size, so the same margins put its words on the
    same left edge as the text under it. */
 .docs-masthead .docs-mast-inner>*,.docs-strip-band .docs-mast-inner>*{margin-inline:max(0px,calc((100% - var(--measure)) / 2))}
+/* Old section addresses forward by script; the list is for a reader with no script. */
+.doc-section-moves:not(:has(:target)){display:none}
 .docs-content h2{font:560 calc(clamp(1.6rem,2.4vw,2.05rem) * var(--a11y-fs))/1.15 var(--docs-display);letter-spacing:normal;text-transform:none;text-wrap:balance;border:0;padding-top:0;margin-top:4rem;margin-bottom:1.1rem;color:var(--dark)}
 .docs-content h2:first-of-type{border-top:none;padding-top:0;margin-top:0}
 .docs-content h3{font:560 calc(1.3rem * var(--a11y-fs))/1.25 var(--docs-display);margin-top:2.25rem;margin-bottom:.6rem;color:var(--dark)}
@@ -5832,6 +5842,25 @@ function darkShot(file: string): string | null {
   return existsSync(resolve(__dirname, 'shots', name)) ? name : null;
 }
 
+// The example bank (docs/examples.ts), as the strip in a guide needs each piece: its name,
+// the tool's own name, the picture's measured size and the link that opens the same values.
+const TOOL_NAMES = new Map<string, string>(JSON.parse(readFileSync(catalogFile('tools/index.json'), 'utf8'))
+  .tools.map((tool: { id: string; name: string }) => [tool.id, tool.name]));
+/** The tool's name as the app shows it in the page's language, from the tool's own i18n file. */
+function localToolName(id: string): string | null {
+  if (activeLang === 'en') return null;
+  const file = toolFile(id, `i18n/${activeLang}.json`);
+  return file && existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as { name?: string }).name ?? null : null;
+}
+const EXAMPLE_LINKS = new Map<string, ExampleResolution>();
+for (const e of EXAMPLES.filter(exampleRendered)) {
+  const size = shotSize(exampleFile(e), resolve(EXAMPLES_DIR, exampleFile(e)));
+  EXAMPLE_LINKS.set(e.id, {
+    title: e.title, alt: e.alt, tool: TOOL_NAMES.get(e.tool) ?? e.tool,
+    src: `/info/examples/${exampleFile(e)}`, width: size?.w ?? e.w, height: size?.h ?? e.h, href: await exampleHref(e),
+  });
+}
+
 // The build-time DocsRenderContext: the adapter the shared renderer
 // (@lolly-tools/docs-render) calls into. It reads facts from the filesystem + C2PA
 // manifests here; the in-app docs view (M2) will implement the same surface over a
@@ -5900,6 +5929,11 @@ const docCtx: DocsRenderContext = {
       src,
       canCopySource: art,
     };
+  },
+  example: (id) => {
+    const e = EXAMPLE_LINKS.get(id);
+    const tool = EXAMPLES.find(x => x.id === id)?.tool ?? '';
+    return e ? { ...e, title: t(e.title), alt: t(e.alt), tool: localToolName(tool) ?? e.tool } : null;
   },
   showcase: (slug) => {
     const file = `${slug}.svg`;
@@ -6279,9 +6313,9 @@ interface SitemapSection { hub: Pathway; label: string; slugs: string[] }
 // BEGIN GENERATED DOCS FOOTER_SECTIONS
 const FOOTER_SECTIONS: SitemapSection[] = [
   { hub: 'quickstart', label: 'Product, organisation and vocabulary', slugs: ['index', 'content-sovereignty', 'suse-brandfolder', 'faq', 'organisation', 'glossary', 'work-status', 'about'] },
-  { hub: 'quickstart', label: 'First steps', slugs: ['what-is-lolly', 'how-lolly-works', 'make-something', 'install', 'supported-environments'] },
+  { hub: 'quickstart', label: 'First steps', slugs: ['examples', 'what-is-lolly', 'how-lolly-works', 'make-something', 'install', 'supported-environments'] },
   { hub: 'quickstart', label: 'The Lolly Demo brand', slugs: ['lolly-demo', 'lolly-demo-in-use'] },
-  { hub: 'creators', label: 'Design and templates', slugs: ['using', 'design', 'create-a-tool', 'fauna-mascots', 'training-creators', 'training-delivery', 'templates', 'content-factory', 'batch', '3d-studio', 'diagrams', 'chart', 'design-import', 'design-layout', 'darkroom', 'rebrand', 'text-composition', 'utilities', 'email', 'extension'] },
+  { hub: 'creators', label: 'Design and templates', slugs: ['using', 'design', 'qr-codes', 'create-a-tool', 'fauna-mascots', 'training-creators', 'training-delivery', 'templates', 'content-factory', 'batch', '3d-studio', 'diagrams', 'chart', 'design-import', 'design-layout', 'darkroom', 'rebrand', 'text-composition', 'utilities', 'email', 'extension'] },
   { hub: 'creators', label: 'Design systems', slugs: ['brand-studio', 'onboard-a-brand', 'brand-architectures', 'kinds-of-communication', 'colourways', 'partners', 'brand-page'] },
   { hub: 'creators', label: 'Find and keep your work', slugs: ['find-your-work', 'sync', 'search', 'dashboard', 'profile', 'ask', 'favourites'] },
   { hub: 'creators', label: 'Collaborate and export', slugs: ['formats', 'fallback-fonts', 'integrations', 'collaborate', 'collaborating-with-agents', 'project-asset-transfers', 'exporting'] },
@@ -6401,6 +6435,7 @@ const FOOTER = (lang: Lang, page?: Page) => `<footer data-nosnippet>${footerSite
 const SIDEBAR_ICON: Record<string, string> = {
   'index': 'home',
   'quickstart': 'star',
+  'examples': 'photos',
   'what-is-lolly': 'layers',
   'content-sovereignty': 'layers',
   'suse-brandfolder': 'layers',
@@ -6415,6 +6450,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'creators': 'palette',
   'using': 'pentool',
   'design': 'pentool',
+  'qr-codes': 'photos',
   'builders': 'wrench',
   'operators': 'checklist',
   'use-with-dam': 'layers',
@@ -7487,6 +7523,11 @@ async function build() {
     }
   }
 
+  // The example bank's pictures (`::: try`), mirrored for the same reason.
+  rmSync(resolve(outDir, 'examples'), { recursive: true, force: true });
+  mkdirSync(resolve(outDir, 'examples'), { recursive: true });
+  for (const e of EXAMPLES.filter(exampleRendered)) copyFileSync(resolve(EXAMPLES_DIR, exampleFile(e)), resolve(outDir, 'examples', exampleFile(e)));
+
   // The music genre pages (/info/music/<slug>/) and their listening samples, rendered by
   // scripts/build-music-samples.ts into docs/music/samples/ and served from
   // /info/music/samples/. Mirrored, not accumulated: a retired genre or sample must not
@@ -7525,10 +7566,6 @@ async function build() {
     };
     console.log(`✓  /info/diagrams/ (${copyDiagrams(diagramsSrc, resolve(outDir, 'diagrams'))} specification diagrams)`);
   }
-
-  // The landing's worked-example pictures are retired. An older local build can still
-  // hold the folder, so it is removed rather than left to ride into the offline download.
-  rmSync(resolve(outDir, 'examples'), { recursive: true, force: true });
 
   // Banked art - the signed mastheads and figures, served verbatim at
   // /info/mastheads/ and /info/figures/ (the shots precedent). The page inlines a
@@ -7728,7 +7765,7 @@ async function build() {
         const twinSrc = page.slug === 'formats' ? md.replace(FORMATS_TABLE_MARK, formatsMarkdown())
           : page.slug === 'work-status' ? md.replace('{{WORK_DEMO_LINK}}',
             `[Demo access](${publicPageUrl('en', 'work-status')}#try-the-demo)`) : md;
-        const twinBody = stripLogoMarkers(unwrapComponentFences(unwrapFigureFences(unwrapProvenanceMarkers(commentStandaloneProvenanceLines(stripFrontMatter(twinSrc))))));
+        const twinBody = stripLogoMarkers(unwrapComponentFences(unwrapFigureFences(unwrapTryFences(unwrapProvenanceMarkers(commentStandaloneProvenanceLines(stripFrontMatter(twinSrc))), id => EXAMPLE_LINKS.get(id) ?? null))));
         const licence = page.contentLicense === 'MPL-2.0'
           ? `Content ([MPL 2.0](${CODE_LICENSE_URL})) · [Lolly Work source](${DOCS_REGISTRY.workImport.repository}/tree/${DOCS_REGISTRY.workImport.commit}) · [lolly.tools](${SITE_URL})`
           : DOCS_LICENSE_MD;
