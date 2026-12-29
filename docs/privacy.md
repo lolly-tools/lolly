@@ -57,7 +57,7 @@ Lolly's web, desktop and mobile apps run the whole render engine on the device. 
 
 ### Utilities that run on your device
 
-Some tools, such as **Lolly Strip Hidden Data**, **Compress** and others with the **Runs on your device** badge, work on a file you provide. The file is read into memory, transformed on the device and offered back as a download. It is never uploaded, because there is no server in the path. These utilities work offline, and their output carries no watermark or metadata of ours.
+Some tools, such as **Lolly Verify**, **Pages** and others with the **Runs on your device** badge, work on a file you provide. The file is read into memory, transformed on the device and offered back as a download. It is never uploaded, because there is no server in the path. These utilities work offline, and their output carries no watermark or metadata of ours.
 
 The **Music generator** makes new audio. A WAV or M4A you download from it always carries Content Credentials that say Lolly's music generator made the track, and states the licence the music comes under, CC BY 4.0, with the credit *Music made with Lolly (https://lolly.tools), CC BY 4.0*. A tune you save from it records your profile name as its maker, when your profile has a name, the Lolly and engine versions and that licence, all shown in the tune's details in Assets. That name stays in your library: an export that plays the tune adds it only while *Use my details* is on, and the download from the music generator carries no name. [What a track records](/info/generated-music.html#what-a-track-records) lists each record.
 
@@ -72,7 +72,7 @@ The **Music generator** makes new audio. A WAV or M4A you download from it alway
 Prepared copies and finished file operations share the Lolly Compare controls. Removed values start collapsed, and comparison reports leave out source names, paths and values unless you choose to include them. File history saves the copy, so comparing after a reload means selecting the original again, matched by its recorded SHA-256. Selecting it does not save or upload the file.
 :::
 
-Lolly Strip Hidden Data and Prepare for sharing also inspect DOCX, PPTX and XLSX files on the device. Supported DOCX files can have selected properties removed in a new copy; other Office content is inspect-only, and private previews stay behind a reveal control.
+Lolly Verify and Prepare for sharing also inspect DOCX, PPTX and XLSX files on the device. Supported DOCX files can have selected properties removed in a new copy; other Office content is inspect-only, and private previews stay behind a reveal control.
 
 ::: details What the Office inspection reads and removes
 | Office format | Package content inspected | Removal supported |

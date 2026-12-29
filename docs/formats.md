@@ -4,7 +4,7 @@
 
 <!-- the format-last figure renders here -->
 
-The table has three groups: formats Lolly can open, formats it can make and formats that work both ways. Press a format for the details. You can also [find a format by use](/info/formats/) or [convert a file](/info/convert/).
+Press a format for the details. You can also [find a format by use](/info/formats/) or [convert a file](/info/convert/).
 
 <!-- the three-zone formats table renders here -->
 

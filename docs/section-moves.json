@@ -1971,6 +1971,16 @@
       "slug": "using",
       "anchor": "take-your-palette-and-fonts-anywhere",
       "label": "Take your palette and fonts anywhere"
+    },
+    "a-link": {
+      "slug": "using",
+      "anchor": "the-link",
+      "label": "The link"
+    },
+    "a-lolly-file": {
+      "slug": "using",
+      "anchor": "the-lolly-file",
+      "label": "The .lolly file"
     }
   },
   "profile": {
@@ -2437,6 +2447,16 @@
       "slug": "work-team-projects",
       "anchor": "shared-subfolders",
       "label": "Shared subfolders"
+    },
+    "linking-a-catalog-asset": {
+      "slug": "work-sharing",
+      "anchor": "links-to-library-files",
+      "label": "Links to library files"
+    },
+    "related": {
+      "slug": "work-sharing",
+      "anchor": "what-you-can-share",
+      "label": "What you can share"
     }
   },
   "work-permissions": {
@@ -3366,6 +3386,11 @@
       "slug": "sync",
       "anchor": "google-drive",
       "label": "Use your own Google app"
+    },
+    "your-storage-is-the-only-server-involved": {
+      "slug": "sync",
+      "anchor": "privacy",
+      "label": "Privacy"
     }
   },
   "darkroom": {
@@ -3421,6 +3446,11 @@
       "slug": "work-delivery",
       "anchor": "check-a-destination-against-a-live-system",
       "label": "Check a destination against a live system"
+    },
+    "configure-governed-social-media-destinations": {
+      "slug": "work-delivery",
+      "anchor": "publish-to-social-channels",
+      "label": "Publish to social channels"
     }
   },
   "brand-page": {
@@ -3447,6 +3477,23 @@
       "slug": "work-design-system-administration",
       "anchor": "when-to-map-again-and-the-api",
       "label": "When to map again, and the API"
+    }
+  },
+  "work-approvals": {
+    "rules-the-engine-enforces": {
+      "slug": "work-approvals",
+      "anchor": "who-may-act",
+      "label": "Who may act"
+    },
+    "notification": {
+      "slug": "work-approvals",
+      "anchor": "raise-and-act",
+      "label": "Raise and act"
+    },
+    "related": {
+      "slug": "work-approvals",
+      "anchor": "watermarking-preview-output",
+      "label": "Watermarking preview output"
     }
   }
 }

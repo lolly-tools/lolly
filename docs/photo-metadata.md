@@ -18,7 +18,7 @@ A HEIC photo has no cleaned copy yet. [Convert it to JPEG](/info/convert/heic-to
 <!--i:eti-file-->
 ## Other files
 
-Verify cleans JPEG, PNG, SVG and PDF files, and sound files such as MP3 and WAV. For a Word document, open [Strip Hidden Data](/t/strip-data) and choose which properties to remove.
+Verify cleans JPEG, PNG, SVG and PDF files, and sound files such as MP3 and WAV. For a Word document, open [Prepare for sharing](/#/prepare) and choose which properties to remove.
 
 From the [command line](/info/cli-files.html), the same job is one command:
 
@@ -26,4 +26,4 @@ From the [command line](/info/cli-files.html), the same job is one command:
 lolly strip-data --source=./holiday.jpg --output=./holiday-clean.jpg
 ```
 
-Sending a document with names in the text? [Black out the words](/t/redact), or [replace private details](/#/prepare) in a text or data file.
+Sending a document with names in the text? [Black out the words](/t/redact).

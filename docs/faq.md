@@ -101,7 +101,7 @@ Open [Settings → Additional options](/#/settings?focus=feature-flags-section) 
 
 A tool makes something new. A utility does one job on a file you already have, such as compressing a PDF, converting a photo or removing hidden data. Your file stays on your device, so a contract or a family photo does not go to a website you do not know. [See the utilities](/info/utilities.html).
 
-![The Utilities view: Lolly Strip Hidden Data, Compress PDF, Lolly Convert and the other on-device jobs, all in one place](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
+![The Utilities tab, with cards for Lolly Compare, Lolly Convert, Prepare for sharing and Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
 
 ## Can our organisation use SSO, shared projects and approvals?
 

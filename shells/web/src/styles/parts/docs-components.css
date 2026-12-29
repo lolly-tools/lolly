@@ -1113,3 +1113,38 @@ dialog.doc-lightbox[data-dragging] :is(.doc-lightbox-bar, .doc-lightbox-foot, .d
 }
 html[data-a11y-motion="reduce"] dialog.doc-lightbox :is(.doc-lightbox-scrim, .doc-lightbox-bar, .doc-lightbox-foot, .doc-lightbox-nav, .doc-lightbox-btn) { transition: none; }
 }
+
+/* Every format, one group for each family (docs/build.ts formatsSection). */
+.docs-content .fmt-families { display: grid; gap: 40px; margin-block: 32px 48px; }
+.docs-content .fmt-family { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 16px 24px; }
+.docs-content .fmt-cat { display: flex; align-items: center; align-self: start; gap: 10px; min-height: calc(32px * var(--a11y-fs, 1)); font-size: calc(17px * var(--a11y-fs, 1)); }
+.docs-content .fmt-cat b { font-weight: 600; }
+.docs-content .fmt-cat svg { flex: none; width: calc(22px * var(--a11y-fs, 1)); height: calc(22px * var(--a11y-fs, 1)); color: var(--ui-color-text-accent); }
+.docs-content .fmt-lines { display: grid; gap: 12px; }
+.docs-content .fmt-line { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 6px 16px; }
+.docs-content .fmt-label { color: var(--ui-color-text-muted); font-size: calc(14px * var(--a11y-fs, 1)); line-height: calc(32px * var(--a11y-fs, 1)); }
+.docs-content .fmt-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.docs-content .fmt-chip {
+  min-height: calc(32px * var(--a11y-fs, 1));
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-muted);
+  color: var(--ui-color-text-default);
+  font-family: inherit;
+  font-size: calc(14px * var(--a11y-fs, 1));
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--ui-motion-feedback);
+}
+.docs-content .fmt-chip:hover { background: color-mix(in oklab, var(--ui-color-action-primary) 18%, var(--ui-color-surface-muted)); }
+.docs-content .fmt-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring, currentColor); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .docs-content .fmt-family,
+  .docs-content .fmt-line { grid-template-columns: minmax(0, 1fr); }
+  .docs-content .fmt-label { line-height: 1.4; }
+  .docs-content .fmt-chip { min-height: 40px; padding-inline: 14px; }
+}
+@media (forced-colors: active) { .docs-content .fmt-chip { border: 1px solid ButtonText; } }

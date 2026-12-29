@@ -10,7 +10,7 @@ Black out names and faces in a PDF or a picture, and remove hidden metadata, bef
 - **Shrink without sending.** [Lolly Pages](/t/pages?operation=compress) recompresses a PDF's images on the device. A free online compressor would upload the file to someone else's server.
 - **Check what you were sent.** [Lolly Verify](/#/verify) reads a file's Content Credentials on your device: who made it, with what and whether AI was involved. [Verify it yourself](/info/verify-yourself.html) walks through the steps.
 
-![Lolly Strip Hidden Data: the file arrives on the canvas and the badge states plainly that nothing is uploaded](/info/shots/aud-strip-data.svg)
+![Lolly Verify, ready for a file, with the note that the file stays on your device](/info/shots/cc-verify-drop.svg)
 
 Each one is a utility in the app, listed under [Utilities](/#/utilities), and each one works offline.
 

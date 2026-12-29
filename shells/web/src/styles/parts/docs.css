@@ -756,42 +756,10 @@ html[data-a11y-motion="reduce"] .docs-top-ground { transition: none; }
  * token bridge above (--green/--dark/--muted/--pale) so it follows the active
  * brand + theme, with one substitution: the static build's --on-band-dark (a
  * marketing-only token, absent here) becomes --primary-foreground.
- *
- * FLEX rows, not the static build's grid. The grid sized the centre "both" zone
- * to auto = max-content, so it never wrapped and hogged the row, squeezing the
- * import/export zones into needless wrapping. As a flex item the centre zone can
- * shrink and wrap its own chips, sharing width fairly; equal flex on the two side
- * zones keeps "both" centred, so the import-left / both-centre / export-right
- * reading survives. */
+ */
 .docs-content .formats-section { padding: 2.5rem 0 0; margin: 0; border: 0; background: none; }
 .docs-content .formats-inner { max-width: none; margin: 0; }
 .docs-content .formats-head { margin-bottom: 1.25rem; }
-.docs-content .formats-hint { font-size: calc(.9rem * var(--a11y-fs, 1)); margin: .5rem 0 0; color: var(--green); font-weight: 600; }
-.docs-content .fmt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.docs-content .fmt-table { display: flex; flex-direction: column; row-gap: .1rem; min-width: 0; padding-bottom: .5rem; }
-.docs-content .fmt-row { display: flex; align-items: baseline; column-gap: 1.25rem; padding: .2rem 0; }
-.docs-content .fmt-row--head { align-items: flex-end; }
-.docs-content .fmt-cat { flex: 0 0 4.5rem; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
-.docs-content .fmt-cat svg { width: 26px; height: 26px; color: var(--green); opacity: .9; flex: none; }
-.docs-content .fmt-cat-label { font-size: calc(.62rem * var(--a11y-fs, 1)); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
-/* No min-width:0 on the zones: a zone's floor is its widest (nowrap) chip, so a
- * squeezed side zone wraps its chips instead of letting one overflow into the
- * neighbouring zone. A row that still cannot fit scrolls via .fmt-scroll. */
-.docs-content .fmt-zone { display: flex; flex-wrap: wrap; gap: .4rem; align-content: center; }
-.docs-content .fmt-zone--in { flex: 1 1 0; justify-content: flex-start; }
-.docs-content .fmt-zone--both { flex: 0 1 auto; justify-content: center; }
-.docs-content .fmt-zone--out { flex: 1 1 0; justify-content: flex-end; }
-.docs-content .fmt-zonelabel { font-size: calc(.6rem * var(--a11y-fs, 1)); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: inline-flex; align-items: center; gap: .45em; white-space: nowrap; }
-.docs-content .fmt-zonelabel .rt-mark { margin: 0; color: var(--green); }
-.docs-content .fmt-zonelabel b { color: var(--green); background: hsl(var(--primary) / .12); padding: .15em .5em; border-radius: 1em; font-family: 'SUSE Mono', 'SF Mono', monospace; font-size: .92em; font-weight: 700; }
-.docs-content .fmt-divider { height: 0; border-bottom: 2px solid var(--border); margin: .15rem 0 .35rem; }
-.docs-content .fmt-rowsep { height: 0; border-top: 1px solid var(--border); margin: .1rem 0; }
-.docs-content .fmt-chip { display: inline-flex; align-items: center; background: hsl(var(--primary) / .1); color: var(--green); font-size: calc(.74rem * var(--a11y-fs, 1)); font-family: 'SUSE Mono', 'SF Mono', monospace; font-weight: 700; padding: .3em .64em; border-radius: 1em; letter-spacing: .03em; border: 1px solid transparent; cursor: pointer; transition: transform .1s, box-shadow .12s, background .12s, color .12s; white-space: nowrap; -webkit-appearance: none; appearance: none; }
-.docs-content .fmt-chip:hover { transform: translateY(-1px); box-shadow: 0 3px 10px hsl(var(--foreground) / .16); }
-.docs-content .fmt-chip:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.docs-content .fmt-chip--both { background: var(--green); color: hsl(var(--primary-foreground)); }
-.docs-content .fmt-chip .rt-mark { margin-right: .3em; }
-
 .docs-content .fmt-dialog { border: 0; border-radius: 18px; padding: 0; width: min(94vw, 38rem); max-height: 88vh; overflow: auto; margin: auto; color: var(--dark); background: hsl(var(--popover)); box-shadow: 0 30px 80px hsl(var(--foreground) / .34); }
 .docs-content .fmt-dialog::backdrop { background: hsl(220 40% 6% / .5); backdrop-filter: blur(3px); }
 .docs-content .fmt-dialog-inner { padding: 1.75rem 1.75rem 1.6rem; position: relative; }

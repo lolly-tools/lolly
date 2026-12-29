@@ -466,6 +466,11 @@ export function extractSiteKeys(): string[] {
   // through the page's t() with computed arguments this scan cannot read.
   for (const w of RENDER_WORDS) keys.add(w);
 
+  // The families the format list is grouped by: t(cat) in formatsSection.
+  const families = /const FMT_CAT_ICON[^=]*= \{\n([\s\S]*?)\n\};/.exec(src);
+  if (!families) throw new Error('site corpus: docs/build.ts has no FMT_CAT_ICON');
+  for (const [, cat] of families[1]!.matchAll(/^ {2}'?([A-Za-z0-9]+)'?:/gm)) keys.add(cat!);
+
   // The example bank behind `::: try`: each piece's name and what its picture shows.
   for (const e of JSON.parse(readFileSync(join(REPO_ROOT, 'docs', 'examples', 'bank.json'), 'utf8')) as Array<{ title: string; alt: string }>) {
     keys.add(e.title);

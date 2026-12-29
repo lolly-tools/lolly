@@ -2220,40 +2220,29 @@ const FMT_CAT_ICON: Record<string, string> = {
 };
 
 /**
- * The three-zone formats table - a single table, NOT two columns.
+ * Every format, one group for each family: what Lolly opens and makes, what it only opens
+ * and what it only makes. A format is in one line. Each one is a button that opens a dialog
+ * with its full name, a plain description and the properties Lolly supports.
  *
- * Each category is a row; import-only formats sit at the LEFT edge, export-only
- * at the RIGHT edge, and the round-trip formats (read AND written) sit centred
- * between them - so a format Lolly both reads and writes is shown ONCE, in the
- * middle, never duplicated. Every chip is a button: clicking it opens a dialog
- * that names the format in full, describes it in plain language, and lists the
- * properties Lolly supports (alpha, HDR, CMYK, layers, encryption …) - inclusive
- * design, so someone who does not know formats can learn what each one is for.
- *
- * Plan 117 block 9 moved this off the landing onto /info/formats.html, layout
- * intact. `head: false` drops the section's own h2 on the page whose h1 already
- * says it. Wherever this renders, wrapPage must also ship FORMATS_DIALOG_SCRIPT.
+ * `head: false` drops the section's own h2 on the page whose h1 already says it. Wherever
+ * this renders, wrapPage must also ship FORMATS_DIALOG_SCRIPT.
  */
 function formatsSection(lang: Lang, opts: { head?: boolean } = {}): string {
   const formats = loadSiteJson('formats.json', lang) as { heading: string; lead: string };
   const catalog = formatCatalog();
-  const n = formatCounts();
   const fmtChip = (f: FmtEntry) =>
-    `<button type="button" class="fmt-chip fmt-chip--${f.dir}" data-fmt="${esc(f.token)}" aria-haspopup="dialog"${f.dir === 'both' ? ' title="Round-trip - Lolly reads and writes this"' : ''}>${f.dir === 'both' ? '<span class="rt-mark" aria-hidden="true">⇄</span>' : ''}${esc(f.name)}</button>`;
-  const zone = (cls: string, list: FmtEntry[]) => `<div class="fmt-zone fmt-zone--${cls}">${list.map(fmtChip).join('')}</div>`;
+    `<button type="button" class="fmt-chip fmt-chip--${f.dir}" data-fmt="${esc(f.token)}" aria-haspopup="dialog">${esc(f.name)}</button>`;
+  const line = (label: string, list: FmtEntry[]) => list.length
+    ? `<div class="fmt-line" role="group" aria-label="${esc(label)}"><span class="fmt-label" aria-hidden="true">${esc(label)}</span><span class="fmt-chips">${list.map(fmtChip).join('')}</span></div>` : '';
   const catRows = formatFamilies(catalog.formats)
-    .map(({ cat, list: all }) => `<div class="fmt-row">
-        <span class="fmt-cat">${FMT_CAT_ICON[cat] || ''}<span class="fmt-cat-label">${esc(cat)}</span></span>
-        ${zone('in', all.filter(f => f.dir === 'in'))}
-        ${zone('both', all.filter(f => f.dir === 'both'))}
-        ${zone('out', all.filter(f => f.dir === 'out'))}
-      </div>`).join('\n      <div class="fmt-rowsep"></div>\n      ');
-  const zoneHead = `<div class="fmt-row fmt-row--head" aria-hidden="true">
-        <span class="fmt-cat"></span>
-        <div class="fmt-zone fmt-zone--in"><span class="fmt-zonelabel">Import only<b>${n.inOnly}</b></span></div>
-        <div class="fmt-zone fmt-zone--both"><span class="fmt-zonelabel"><span class="rt-mark">⇄</span> Both ways<b>${n.both}</b></span></div>
-        <div class="fmt-zone fmt-zone--out"><span class="fmt-zonelabel">Export only<b>${n.outOnly}</b></span></div>
-      </div>`;
+    .map(({ cat, list: all }) => `<div class="fmt-family">
+        <span class="fmt-cat">${FMT_CAT_ICON[cat] || ''}<b>${esc(t(cat))}</b></span>
+        <div class="fmt-lines">
+        ${line(t('Opens and makes'), all.filter(f => f.dir === 'both'))}
+        ${line(t('Opens'), all.filter(f => f.dir === 'in'))}
+        ${line(t('Makes'), all.filter(f => f.dir === 'out'))}
+        </div>
+      </div>`).join('\n      ');
   // Catalog data for the dialog: names, full names, feature labels and descriptions,
   // serialised into the page so the click handler has everything without a fetch.
   const catalogJson = JSON.stringify({
@@ -2266,18 +2255,10 @@ function formatsSection(lang: Lang, opts: { head?: boolean } = {}): string {
   }).replace(/</g, '\\u003c');
   return `<section class="formats-section" id="formats">
   <div class="formats-inner">
-    <div class="formats-head reveal">
-      ${opts.head === false ? '' : `<h2>${esc(formats.heading)}</h2>`}
-      <p class="formats-hint">${esc(`${n.in} in · ${n.out} out - tap any format to learn what it is and what Lolly supports.`)}</p>
-    </div>
-    <div class="fmt-scroll reveal reveal-1">
-      <div class="fmt-table">
-      ${zoneHead}
-      <div class="fmt-divider"></div>
+    ${opts.head === false ? '' : `<div class="formats-head reveal"><h2>${esc(formats.heading)}</h2></div>`}
+    <div class="fmt-families reveal">
       ${catRows}
-      </div>
     </div>
-    <div class="section-more-row"><a class="section-more" href="${esc(localeHref(lang, 'exporting'))}">${esc(t('Every format in detail'))} <span aria-hidden="true">→</span></a></div>
   </div>
   <dialog class="fmt-dialog" id="fmt-dialog" aria-labelledby="fmt-dlg-name">
     <form method="dialog" class="fmt-dialog-inner">
@@ -7559,7 +7540,7 @@ ${alternates}${seal}
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/SUSE[wght].woff2">
 ${isForm && lang === 'en' && BUILT_LANGS.length > 1 ? `<script src="/info/${LANGUAGE_FILE}" data-locales="${BUILT_LANGS.join(',')}"></script>` : ''}
 ${DOCS_INIT_TAG}
-${DOCS_CSS_LINK}${isLanding || page.immersive ? `\n${DOCS_LANDING_CSS_LINK}` : ''}
+${DOCS_CSS_LINK}${isLanding || page.immersive || page.slug === 'formats' ? `\n${DOCS_LANDING_CSS_LINK}` : ''}
 ${isForm || page.slug === 'tenets' ? `<link rel="stylesheet" href="/info/${FORM_CSS_FILE}">` : ''}
 ${pageJsonLd}
 ${faqJsonLd}

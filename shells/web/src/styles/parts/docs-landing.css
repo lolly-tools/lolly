@@ -819,35 +819,6 @@ html[data-theme="dark"] .formats-section{background:hsl(var(--background));borde
 .formats-head h2{color:var(--dark);font-size:2rem;margin:0 0 .6rem}
 html[data-theme="dark"] .formats-head h2{color:hsl(var(--foreground))}
 .formats-head p{color:var(--muted);font-size:1.05rem;line-height:1.65;margin:0;max-width:44rem}
-.formats-hint{font-size:.9rem;margin-top:.7rem !important;color:var(--green) !important;font-weight:600}
-.fmt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-/* Grid with a FIXED centre and flexible sides: 'both' is an auto track (never wraps,
-   sits at the true row centre); import / export are 1fr and wrap only when full. Given
-   the wide .formats-inner below, that keeps most rows on one line while guaranteeing the
-   round-trip set is never broken across lines. Hard start / centre / end aligned. */
-.fmt-table{display:grid;grid-template-columns:[cat]minmax(3.5rem,auto)[in]1fr[both]auto[out]1fr;align-items:center;column-gap:1.25rem;row-gap:.55rem;min-width:660px;padding-bottom:.5rem}
-.fmt-row{display:contents}
-.fmt-cat{grid-column:cat;display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
-.fmt-cat svg{width:27px;height:27px;color:var(--green);opacity:.9}
-.fmt-cat-label{font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
-.fmt-zone{display:flex;flex-wrap:wrap;gap:.4rem;align-content:center;min-width:0}
-.fmt-zone--in{grid-column:in;justify-content:flex-start}
-.fmt-zone--both{grid-column:both;justify-content:center}
-.fmt-zone--out{grid-column:out;justify-content:flex-end}
-.fmt-zonelabel{font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:inline-flex;align-items:center;gap:.45em;white-space:nowrap}
-.fmt-zonelabel .rt-mark{margin:0;color:var(--green)}
-.fmt-zonelabel b{color:var(--green);background:rgba(80,195,105,.12);padding:.15em .5em;border-radius:1em;font-family:'SUSE Mono','SF Mono',monospace;font-size:.92em;font-weight:700}
-.fmt-divider{grid-column:1/-1;height:0;border-bottom:2px solid var(--border);margin:.15rem 0 .35rem}
-.fmt-rowsep{grid-column:1/-1;height:0;border-top:1px solid var(--border);margin:.15rem 0}
-.fmt-chip{display:inline-flex;align-items:center;background:rgba(80,195,105,.14);color:#033633;font-size:.74rem;font-family:'SUSE Mono','SF Mono',monospace;font-weight:700;padding:.3em .64em;border-radius:1em;letter-spacing:.03em;border:1px solid transparent;cursor:pointer;transition:transform .1s,box-shadow .12s,background .12s,color .12s;white-space:nowrap;-webkit-appearance:none;appearance:none}
-.fmt-chip:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(3,54,51,.16)}
-.fmt-chip:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.fmt-chip--both{background:var(--green);color:hsl(var(--on-band-dark))}
-.fmt-chip .rt-mark{margin-right:.3em}
-html[data-theme="dark"] .fmt-chip,html[data-theme="brand"] .fmt-chip{background:rgba(80,195,105,.14);color:#50c369}
-/* Over Spearmint, Green Apple on its own wash only just clears 4.5:1; Pandanus reads 6.9:1. */
-html[data-theme="brand"] .fmt-chip{color:#ace1ad}
-html[data-theme="dark"] .fmt-chip--both,html[data-theme="brand"] .fmt-chip--both{background:var(--green);color:#09141a}
 /* Educational dialog */
 .fmt-dialog{border:0;border-radius:18px;padding:0;width:min(94vw,38rem);max-height:88vh;overflow:auto;margin:auto;color:var(--dark);background:hsl(var(--popover));box-shadow:0 30px 80px rgba(3,54,51,.34)}
 .fmt-dialog::backdrop{background:rgba(9,20,26,.5);backdrop-filter:blur(3px)}
@@ -888,18 +859,6 @@ html[data-theme="dark"] .fmt-dialog{background:hsl(var(--popover));color:hsl(var
 html[data-theme="dark"] .fmt-dialog-unsup{background:rgb(238 145 56 / .13)}
 @media(max-width:760px){
 .formats-section{padding:4rem 1.25rem}
-.fmt-table{min-width:0;display:block}
-.fmt-row{display:block;padding:.6rem 0;border-bottom:1px solid var(--border)}
-.fmt-row--head{display:none}
-.fmt-divider,.fmt-rowsep{display:none}
-.fmt-cat{flex-direction:row;align-items:center;gap:.5rem;margin-bottom:.5rem}
-.fmt-cat svg{width:20px;height:20px}
-.fmt-zone{justify-content:flex-start!important;margin:.2rem 0}
-.fmt-zone:empty{display:none}
-.fmt-zone:not(:empty)::before{flex-basis:100%;font-size:.56rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:.15rem}
-.fmt-zone--in:not(:empty)::before{content:'Import only'}
-.fmt-zone--both:not(:empty)::before{content:'⇄ Both ways'}
-.fmt-zone--out:not(:empty)::before{content:'Export only'}
 }
 
 /* QoL pair - sound + bulk, side by side */
