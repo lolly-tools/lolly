@@ -1,6 +1,6 @@
 # Lolly on Windows
 
-Open lolly.tools in Edge or Chrome and choose **Install app**. Lolly gets its own window and works offline.
+Open lolly.tools in Edge or Chrome and choose **Install app** in the address bar or the menu. Lolly gets its own window and works offline.
 
 ::: cards
 - <!--i:globe--> **[Open lolly.tools](/)** The newest version, in Edge or Chrome.
@@ -40,7 +40,7 @@ Open lolly.tools in Edge or Chrome and choose **Install app**. Lolly gets its ow
 <!--i:eti-info-->
 ## Good to know
 
-- Lolly has not been checked on a Windows computer yet. The browser needs [WebGPU](/info/supported-environments.html).
+- Lolly has not been checked on a Windows computer yet. The browser needs [WebGPU](/info/supported-environments.html). The installer has an older version that works without WebGPU.
 - Windows SmartScreen warns you before the installer runs. [Check the download](/info/install.html#check-a-download) first.
 - There is also an [MSI installer](https://lolli.li/lolly-latest.msi).
 - The version from the installer does not update itself. The version from your browser updates when you are online.

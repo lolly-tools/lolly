@@ -1,6 +1,6 @@
 # Lolly on Android
 
-Open lolly.tools in Chrome and choose **Install app**. Lolly gets its own icon and works offline.
+Open lolly.tools in Chrome. In the menu, choose **Install app** or **Add to Home screen**. Lolly gets its own icon and works offline.
 
 ::: cards
 - <!--i:globe--> **[Open lolly.tools](/)** The newest version.
@@ -12,7 +12,9 @@ Open lolly.tools in Chrome and choose **Install app**. Lolly gets its own icon a
 - <!--g:phone--> ![A gradient from yellow to blue, under its colour settings](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D4%26color1%3D%2523fac044%26color2%3D%2523ef9275%26color3%3D%2523f39dbd%26color4%3D%25235fcaff%26blend%3Dnormal%26spread%3D95%26blur%3D14%26grain%3D20%26pos1.x%3D12%26pos1.y%3D88%26pos2.x%3D46%26pos2.y%3D62%26pos3.x%3D78%26pos3.y%3D40%26pos4.x%3D88%26pos4.y%3D6%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D&width=412&height=915&dpi=96&waitMs=5000&touch=1&walker=1&format=svg&rasterDpi=144&dark=1&filename=dev-android-gradient) **Gradient**
 
 ::: note Your phone needs WebGPU
-WebGPU is a graphics feature of newer phones. The Android 11 phone we tried could not use WebGPU. We have not checked Android 12 or later on a phone yet.
+WebGPU is a graphics feature of newer phones. The Android 11 phone we tried does not have WebGPU. We have not checked a phone with Android 12 or later yet.
+
+If Lolly does not start in Chrome, install the APK. The APK is an older version that works without WebGPU.
 :::
 
 <!--i:eti-checklist-->
