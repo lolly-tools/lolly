@@ -4255,6 +4255,8 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
    two read together rather than one after the other. Below 900px they stack, which
    keeps the reading order intact because the source order is already correct. */
 .md-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.75rem 3rem;margin:2rem 0 2.5rem}
+/* A long code line scrolls inside its column rather than widening the page. */
+.md-cols>*{min-width:0}
 .md-cols .md-col>h2:first-child{margin-top:0;font-size:1.25rem}
 .md-cols .md-col>ul{margin-bottom:0}
 .md-cols .md-col li{font-size:.9375rem}

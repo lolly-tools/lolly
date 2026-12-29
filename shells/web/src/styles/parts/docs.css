@@ -398,6 +398,7 @@
 
 /* ── Doc primitives: ::: cols, ::: timeline, icon lists, inline logos ────────── */
 .docs-content .md-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 3rem; margin: 2rem 0 2.5rem; }
+.docs-content .md-cols > * { min-width: 0; }
 .docs-content .md-cols .md-col > h2:first-child { margin-top: 0; font-size: calc(1.25rem * var(--a11y-fs, 1)); border-top: none; padding-top: 0; }
 .docs-content .md-cols .md-col > ul { margin-bottom: 0; }
 .docs-content .md-cols .md-col li { font-size: calc(0.9375rem * var(--a11y-fs, 1)); }
