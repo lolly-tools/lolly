@@ -15,9 +15,11 @@ Lolly Demo's six colourways in the light look and the dark look: each has a lead
 <!--i:eti-palette-->
 ## Choose a colourway for one piece
 
-In a tool, the sidebar's **Design system** section shows one dot per colourway, drawn in its lead and partner for the current look, then **Light** and **Dark**, then a list for any other theme group. In Lolly Design, the Inspector's **Canvas** tab shows the same choices, and the two always agree.
+In the **Design system** section, each colourway has two swatches when the design system offers light and dark appearances. Pick either to set both the colourway and the mode. The centre shows the lead colour and the rim shows the surface behind that colour. The name beside **Colourway** confirms your choice. In Lolly Design, the **Canvas** tab offers the same pairs.
 
-Pick a dot and the open tool redraws with no reload. Every colour linked to the design system changes, along with the colours the tool's logic read from the design system and the colour picker's swatches. The choice is saved with the session, and the app around the canvas keeps its own colours.
+Use the left and right arrow keys to step through the swatches. Up and down move between colourways in the same mode. Choose **Compare looks** to see the options on your artwork.
+
+The open tool redraws as you choose. The session and share link keep your choice. The app around the canvas keeps its own colours.
 
 A group appears only when switching it changes what the tool draws. A colourway leaves the text colour alone, so a tool that draws only the text colour shows **Light** and **Dark** and no dots. A tool that reads no design-system colour shows no section. Linking a colour to the design system can make a group appear. A hidden group still keeps its choice in the link and the session.
 

@@ -6,12 +6,12 @@
  * colourways (Main, Persimmon, Waterhole) through the automation global, the
  * way the CLI's browser tier gives a page a system. QR Code is opened with a
  * value in its link, so no template chooser stands in the way. What this pins:
- *   - the section shows itself, open, with the colourway row first: one named
- *     dot per lead, the canonical one chosen, one tab stop;
+ *   - the section shows itself, open, with the colourway row first: two named
+ *     swatches per lead, the canonical one chosen, one tab stop;
  *   - a click and an arrow key each move the canvas `--brand-primary` and the
  *     address `_themes`, while the app's own `--brand-primary` on `:root` stays
  *     on the canonical lead (plans/319 A1);
- *   - the mode switch redraws the dots in the dark leads;
+ *   - a single press can change the colourway and mode together;
  *   - a link that asks for a colourway opens with that dot chosen;
  *   - a tool that draws no design-system colour (Prompt Card) shows no section,
  *     because neither the colourway nor light and dark would change its output
@@ -84,30 +84,33 @@ test('the Design system section offers the colourways as named dots and moves on
     const rows = section.locator('.theme-choice');
     assert.equal(await rows.first().getAttribute('data-theme-kind'), 'swatches', 'the colourway row leads');
     const dots = section.locator('.theme-swatch');
-    assert.deepEqual(await dots.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label'))), ['Main', 'Persimmon', 'Waterhole']);
-    assert.deepEqual(await dots.evaluateAll((els) => els.map((el) => el.getAttribute('aria-checked'))), ['true', 'false', 'false']);
-    assert.deepEqual(await dots.evaluateAll((els) => els.map((el) => (el as HTMLElement).tabIndex)), [0, -1, -1]);
+    assert.deepEqual(await dots.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label'))), ['Main, Light', 'Main, Dark', 'Persimmon, Light', 'Persimmon, Dark', 'Waterhole, Light', 'Waterhole, Dark']);
+    assert.deepEqual(await dots.evaluateAll((els) => els.map((el) => el.getAttribute('aria-checked'))), ['true', 'false', 'false', 'false', 'false', 'false']);
+    assert.deepEqual(await dots.evaluateAll((els) => els.map((el) => (el as HTMLElement).tabIndex)), [0, -1, -1, -1, -1, -1]);
     const canonical = await chromePrimary(page);
     assert.equal(await canvasPrimary(page), canonical, 'the canvas opens on the canonical lead');
 
     // A click.
-    await dots.nth(1).click();
+    await dots.nth(2).click();
     await waitCanvas(page, LEADS.persimmon.light[0]);
-    await page.waitForFunction(() => document.querySelectorAll('.theme-swatch')[1]?.getAttribute('aria-checked') === 'true');
+    await page.waitForFunction(() => document.querySelectorAll('.theme-swatch')[2]?.getAttribute('aria-checked') === 'true');
     assert.equal((await themesInAddress(page))?.colourway, 'persimmon');
     assert.equal(await chromePrimary(page), canonical, 'the app keeps the canonical lead');
 
     // The keyboard: the chosen dot is the tab stop, and an arrow key chooses the next.
-    await dots.nth(1).focus();
-    await page.keyboard.press('ArrowRight');
+    await dots.nth(2).focus();
+    await page.keyboard.press('ArrowDown');
     await waitCanvas(page, LEADS.waterhole.light[0]);
-    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Waterhole', 'focus follows the choice');
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Waterhole, Light', 'focus follows the choice');
     assert.equal((await themesInAddress(page))?.colourway, 'waterhole');
 
-    // The mode: the dots show the leads of the look in force.
-    await section.locator('.badge-select-opt', { hasText: 'Dark' }).click();
+    // The other half picks the reverse appearance in a single press.
+    await dots.nth(3).click();
+    await waitCanvas(page, LEADS.persimmon.dark[0]);
+    assert.deepEqual(await themesInAddress(page), { colourway: 'persimmon', '': 'dark' });
+    await dots.nth(5).click();
     await waitCanvas(page, LEADS.waterhole.dark[0]);
-    await page.waitForFunction((want) => (document.querySelectorAll('.theme-swatch')[1] as HTMLElement | undefined)?.style.getPropertyValue('--theme-swatch-lead') === want, LEADS.persimmon.dark[0]);
+    await page.waitForFunction((want) => (document.querySelectorAll('.theme-swatch')[3] as HTMLElement | undefined)?.style.getPropertyValue('--theme-swatch-lead') === want, LEADS.persimmon.dark[0]);
     assert.deepEqual(await themesInAddress(page), { colourway: 'waterhole', '': 'dark' });
     assert.equal(await chromePrimary(page), canonical);
 
@@ -117,7 +120,7 @@ test('the Design system section offers the colourways as named dots and moves on
     await page.goto(link, { waitUntil: 'load' });
     await section.waitFor({ state: 'visible', timeout: 120_000 });
     await waitCanvas(page, LEADS.persimmon.light[0]);
-    await page.waitForFunction(() => document.querySelectorAll('.theme-swatch')[1]?.getAttribute('aria-checked') === 'true');
+    await page.waitForFunction(() => document.querySelectorAll('.theme-swatch')[2]?.getAttribute('aria-checked') === 'true');
   } catch (error) {
     for (const page of context.pages()) {
       console.error('Colourway section failure state', await page.evaluate(() => ({

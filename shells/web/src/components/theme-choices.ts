@@ -11,9 +11,8 @@
  * inspector can never show two different choices.
  *
  * One control per kind of group, the smallest that says what it is:
- *  - a colourway is a row of swatch dots, each the lead it gives (with its
- *    partner as a corner) in the look in force, and the chosen name beside them;
- *  - the mode (light and dark) is a segmented control;
+ *  - a colourway and two modes share a pair of swatches per colourway.
+ *  - a single axis keeps its dots, segments or select.
  *  - any other group is a select, since its options are words the design system
  *    chose and there may be many.
  *
@@ -26,6 +25,7 @@
  * addressed by index, and labels are escaped.
  */
 import './theme-choices.css';
+import { pairedColourways } from '../lib/paired-colourways.ts';
 import type { DocumentThemeGroup, DocumentThemePort } from '../lib/document-theme.ts';
 import { helpTip, linkHelpDescriptions, unwireHelpTips, wireHelpTips } from './help-tip.ts';
 import { t } from '../i18n.ts';
@@ -67,6 +67,7 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
   const id = `theme-choices-${++seq}`;
   let destroyed = false;
   let drawn: DocumentThemeGroup[] = [];
+  let pairs: ReturnType<typeof pairedColourways> = null;
   el.classList.add('theme-choices');
 
   function radio(gi: number, oi: number, on: boolean, cls: string, inner: string, name: string, tip: boolean): string {
@@ -99,10 +100,19 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
     // is named by the label text alone and described by the tip, so a screen reader
     // reads "Colourway", then the tip, never the tip button's own name.
     const tip = gi === 0 ? helpTip(opts.tip ?? t('Colours linked to the design system follow this choice.')) : null;
-    const label = `<span class="field-label theme-choice-label"><span id="${labelId}">${escapeText(group.label)}</span>${tip ? tip.button : ''}</span>`;
+    const selected = pairs?.group === group ? `<span class="theme-pair-current" aria-hidden="true">${escapeText(name)}</span>` : '';
+    const label = `<span class="field-label theme-choice-label"><span id="${labelId}">${escapeText(group.label)}</span>${tip ? tip.button : ''}${selected}</span>`;
     const names = `aria-labelledby="${labelId}"${tip ? ` aria-describedby="${tip.id}"` : ''}`;
     let control: string;
-    if (kind === 'swatches') {
+    if (pairs && pairs.group === group) {
+      const tiles = pairs.names.map((text, i) => {
+        const dot = (oi: number) => radio(gi, oi, oi === activeIndex, 'theme-swatch',
+          '<span class="theme-swatch-dot" aria-hidden="true"></span>', group.options[oi]!.label, true);
+        return `<div class="theme-pair"><div class="theme-pair-dots">${dot(i * 2)}${dot(i * 2 + 1)}</div>`
+          + `<span class="theme-pair-name" aria-hidden="true">${escapeText(text)}</span></div>`;
+      }).join('');
+      control = `<div class="theme-pairs" role="radiogroup" ${names}>${tiles}</div>`;
+    } else if (kind === 'swatches') {
       const dots = group.options.map((o, oi) => radio(gi, oi, oi === activeIndex, 'theme-swatch',
         '<span class="theme-swatch-dot" aria-hidden="true"></span>', o.label, true)).join('');
       const caption = activeLabel ? '' : `<span class="theme-swatch-name" aria-hidden="true">${escapeText(name)}</span>`;
@@ -134,10 +144,24 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
     // Focus survives a redraw on the same row, on the option now chosen.
     const focused = document.activeElement instanceof HTMLElement && el.contains(document.activeElement) ? document.activeElement : null;
     const focusRow = focused?.dataset.themeRow;
-    drawn = port.groups();
+    const previousScroll = el.querySelector('.theme-pairs')?.scrollTop;
+    const axes = port.groups();
+    pairs = pairedColourways(port, axes);
+    drawn = pairs?.groups ?? axes;
     if (!drawn.length && opts.activeLabel) opts.activeLabel.textContent = '';
     el.innerHTML = drawn.map(rowHtml).join('');
     paintSwatches();
+    const list = el.querySelector<HTMLElement>('.theme-pairs');
+    if (list) {
+      if (previousScroll !== undefined) list.scrollTop = previousScroll;
+      const current = list.querySelector<HTMLElement>('.is-on');
+      if (current && (focusRow !== undefined || previousScroll === undefined)) {
+        const bounds = list.getBoundingClientRect();
+        const tile = current.closest('.theme-pair')!.getBoundingClientRect();
+        if (tile.bottom > bounds.bottom) list.scrollTop += tile.bottom - bounds.bottom;
+        else if (tile.top < bounds.top) list.scrollTop -= bounds.top - tile.top;
+      }
+    }
     if (focusRow !== undefined) {
       const back = el.querySelector<HTMLElement>(`[data-theme-row="${focusRow}"][aria-checked="true"], select[data-theme-row="${focusRow}"]`);
       back?.focus();
@@ -153,6 +177,7 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
     // made before the first switch has finished (straight back, or two quick arrow keys) is
     // the one that counts. The controller applies presses in the order they were made.
     if (!group || !option || option.id === shownOption(group)) return;
+    const pair = pairs?.group === group ? pairs : null;
     const press = ++presses;
     pending.set(group.id, { option: option.id, press });
     // The press shows at once and stays shown while earlier switches land. The last
@@ -164,7 +189,7 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
       pending.delete(group.id);
       draw();
     };
-    void port.choose(group.id, option.id).then(settle, (error: unknown) => {
+    void (pair ? pair.choose(option.id) : port.choose(group.id, option.id)).then(settle, (error: unknown) => {
       console.warn('[theme] the choice could not be applied:', error);
       settle();
     });
@@ -192,8 +217,13 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
     const index = Number(button.dataset.themeOption);
     let next: number;
     switch (event.key) {
-      case 'ArrowRight': case 'ArrowDown': next = (index + 1) % count; break;
-      case 'ArrowLeft': case 'ArrowUp': next = (index - 1 + count) % count; break;
+      case 'ArrowDown': case 'ArrowUp': {
+        const step = pairs?.group === drawn[gi] ? 2 : 1;
+        next = (index + (event.key === 'ArrowDown' ? step : -step) + count) % count;
+        break;
+      }
+      case 'ArrowRight': next = (index + 1) % count; break;
+      case 'ArrowLeft': next = (index - 1 + count) % count; break;
       case 'Home': next = 0; break;
       case 'End': next = count - 1; break;
       default: return;

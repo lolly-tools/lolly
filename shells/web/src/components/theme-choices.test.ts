@@ -239,3 +239,47 @@ test('a second press made before the first switch lands is the press that counts
   assert.equal(keyed.active(), 'light');
   assert.equal(document.activeElement, radios(keys, 0)[0]);
 });
+
+test('paired appearances choose once and keep independent groups for large palettes', async () => {
+  const el = host();
+  const palette = {
+    ...COLOURWAY,
+    active: 'p0',
+    options: Array.from({ length: 24 }, (_, i) => ({ id: 'p' + i, label: 'Shade <' + i + '>', canonical: i === 0 })),
+  };
+  const model = fakeController([palette, MODE, DENSITY]);
+  const called: string[][] = [];
+  const { documentLooks } = await import('../lib/document-looks.ts');
+  const compare = () => documentLooks(model.controller.groups(), changes => ({
+    lead: changes[''] === 'dark' ? '#00ffaa' : '#006655', partner: '#eeeeee',
+  }));
+  const control = mountThemeChoices(el, {
+    ...model.controller,
+    comparison: () => ({
+      groups: () => compare().groups,
+      async choose(group, option) {
+        called.push([group, option]);
+        const changes = compare().choices.get(group)!.get(option)!;
+        model.setFromElsewhere('colourway', changes.colourway!);
+        model.setFromElsewhere('', changes['']!);
+      },
+    }),
+  });
+  assert.equal(el.querySelectorAll('.theme-pair').length, 24);
+  assert.equal(el.querySelectorAll('select').length, 1);
+  assert.equal(radios(el, 0).length, 48);
+  assert.equal(radios(el, 0).filter(b => b.tabIndex === 0).length, 1);
+  assert.equal(radios(el, 0)[1]!.style.getPropertyValue('--theme-swatch-lead'), '#00ffaa');
+  const list = el.querySelector<HTMLElement>('.theme-pairs')!;
+  list.scrollTop = 100;
+  radios(el, 0)[41]!.click();
+  await flush();
+  assert.equal(called.length, 1);
+  assert.equal(el.querySelector('.theme-pair-current')?.textContent, 'Shade <20>, Dark');
+  assert.equal(el.querySelector('.theme-pairs')?.scrollTop, 100);
+  key(radios(el, 0)[41]!, 'ArrowDown');
+  await flush();
+  assert.equal(radios(el, 0)[43]!.getAttribute('aria-checked'), 'true');
+  assert.equal(document.activeElement, radios(el, 0)[43]);
+  control.destroy();
+});
