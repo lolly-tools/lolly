@@ -54,6 +54,16 @@ test('private routes preserve relay ownership and cookie custody', () => {
   assert.doesNotMatch(source, /reverse_proxy https:\/\/lolly\.tools|live-relay:8790|server:8787/);
 });
 
+test('private host blocks indexing and never serves the public sitemap', () => {
+  const source = read('files/private.caddy');
+  assert.match(source, /header X-Robots-Tag "noindex, nofollow"/);
+  const robots = source.match(/@robots path \/robots\.txt\n\s*handle @robots \{([\s\S]*?)\n\t\}/)?.[1];
+  assert.ok(robots, 'private.caddy handles /robots.txt');
+  assert.match(robots, /Allow: \//);
+  assert.doesNotMatch(robots, /Sitemap:/i);
+  assert.match(source, /@sitemaps path \/sitemap\.xml \/info\/sitemap\.xml\n\s*handle @sitemaps \{\n\s*respond "Not found" 404/);
+});
+
 test('public and private live routes have separate process owners', () => {
   const publicSource = read('files/public.caddy');
   const liveBlock = publicSource.match(

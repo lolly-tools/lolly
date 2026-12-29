@@ -3257,6 +3257,7 @@ function sideDoorJsonLd(opts: { name: string; description: string; appDescriptio
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
     description: opts.appDescription ?? SITE_DESCRIPTION,
     url: publicPageUrl('en', 'index'),
+    softwareHelp: publicPageUrl('en', 'index'),
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
     license: CODE_LICENSE_URL,
     isAccessibleForFree: true,
@@ -5991,7 +5992,7 @@ function langPickerHtml(lang: Lang, slug: string, menuOnly = false): string {
     `<button type="button" class="lang-menu-item" data-lang="${l}" data-href="${esc(localeLink(l, slug))}" data-name="${esc(LANG_META[l].nativeName)}" data-speakers="${LANG_META[l].speakers}" data-idx="${i}" role="menuitemradio" aria-checked="${l === lang}" lang="${LANG_META[l].htmlLang}" dir="${LANG_META[l].dir ?? 'ltr'}">${flags(l)}<span class="lang-menu-name">${esc(LANG_META[l].nativeName)}</span></button>`,
   ).join('');
   const sortTabs = `<div class="lang-sort-tabs" role="tablist" aria-label="${esc(t('Sort languages'))}"><button type="button" class="lang-sort-tab" role="tab" data-sort="speakers" aria-selected="true">№ ${esc(t('Speakers'))}</button><button type="button" class="lang-sort-tab" role="tab" data-sort="az" aria-selected="false">A–Z</button></div>`;
-  const menu = `<div class="lang-menu" role="group" aria-label="${esc(t('Language'))}" hidden>${sortTabs}<div class="lang-menu-list" role="menu" aria-label="${esc(t('Language'))}">${options}</div></div>`;
+  const menu = `<div class="lang-menu" role="group" aria-label="${esc(t('Language'))}" data-nosnippet hidden>${sortTabs}<div class="lang-menu-list" role="menu" aria-label="${esc(t('Language'))}">${options}</div></div>`;
   // The reader adopts the landing header and wires its own language menu.
   // Keep the static popover outside the article and its stacking context.
   return menuOnly ? menu : `<div class="lang-fab-wrap">${langButton()}${menu}</div>`;
@@ -6213,7 +6214,7 @@ function buildNav(lang: Lang, slug: string, isLanding: boolean | undefined, shee
   const disclosures = pages || onPage ? `<div class="docs-compact-nav">${pages}${onPage}</div>` : '';
   const menu = `<details class="site-menu"><summary class="site-fab" aria-label="${esc(t('Menu'))}" title="${esc(t('Menu'))}">`
     + `<span class="site-menu-open">${docIcon('chrome-menu')}</span><span class="site-menu-close">${docIcon('chrome-close')}</span></summary>`
-    + `<div class="site-sheet">${sheet.sections}${disclosures}<div class="site-sheet-tools"><hr class="site-sheet-rule">${themeSeg}${langRow}${settingsRow}${githubRow}</div>${launch}</div></details>`;
+    + `<div class="site-sheet" data-nosnippet>${sheet.sections}${disclosures}<div class="site-sheet-tools"><hr class="site-sheet-rule">${themeSeg}${langRow}${settingsRow}${githubRow}</div>${launch}</div></details>`;
   // Search sits first in the cluster of whole-site controls. Docs pages only - there is
   // no index behind the landing page, and a box that returns nothing is worse than no box.
   const tabs = isLanding ? '' : `<div class="site-tabs">${strip}</div>`;
@@ -6344,10 +6345,10 @@ function footerSitemap(lang: Lang): string {
   // The bar has its own class now; the div keeps the same landmark semantics.
   const label = esc(t('Site map'));
   const body = `<details class="sitemap-disclosure"><summary><span>${label}</span>${chevron}</summary><div class="sitemap-expanded">${cols}</div></details>`;
-  return `<div role="navigation" class="footer-sitemap" aria-label="${label}">${body}</div>`;
+  return `<div role="navigation" class="footer-sitemap" aria-label="${label}" data-nosnippet>${body}</div>`;
 }
 
-const FOOTER = (lang: Lang, page?: Page) => `<footer>${footerSitemap(lang)}<p>Lolly - <a href="${REPO_URL}">${esc(t('Open Source'))}</a> · <a href="${localeHref(lang, 'privacy')}">${esc(t('Privacy Policy'))}</a> · <a href="${localeHref(lang, 'inclusive-design')}">${esc(t('Inclusive Design'))}</a> · <a href="${localeHref(lang, 'shoulders-of-giants')}">${esc(t('Provenance'))}</a> · <a href="${localeHref(lang, 'faq')}">${esc(t('FAQ'))}</a></p><p>${esc(t('Questions? Contact Andy Fitzsimon -'))} <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p>${page?.isLanding ? '' : FOUNDED_BY}<p class="docs-license">${esc(t('Code'))} (<a href="${CODE_LICENSE_URL}">MPL 2.0</a>) · ${esc(t('Content'))} (<a rel="license" href="${page?.contentLicense === 'MPL-2.0' ? CODE_LICENSE_URL : CONTENT_LICENSE_URL}">${page?.contentLicense === 'MPL-2.0' ? 'MPL 2.0' : 'CC BY-SA 4.0'}</a>) · <a href="${SITE_URL}">lolly.tools</a></p></footer>`;
+const FOOTER = (lang: Lang, page?: Page) => `<footer data-nosnippet>${footerSitemap(lang)}<p>Lolly - <a href="${REPO_URL}">${esc(t('Open Source'))}</a> · <a href="${localeHref(lang, 'privacy')}">${esc(t('Privacy Policy'))}</a> · <a href="${localeHref(lang, 'inclusive-design')}">${esc(t('Inclusive Design'))}</a> · <a href="${localeHref(lang, 'shoulders-of-giants')}">${esc(t('Provenance'))}</a> · <a href="${localeHref(lang, 'faq')}">${esc(t('FAQ'))}</a></p><p>${esc(t('Questions? Contact Andy Fitzsimon -'))} <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p>${page?.isLanding ? '' : FOUNDED_BY}<p class="docs-license">${esc(t('Code'))} (<a href="${CODE_LICENSE_URL}">MPL 2.0</a>) · ${esc(t('Content'))} (<a rel="license" href="${page?.contentLicense === 'MPL-2.0' ? CODE_LICENSE_URL : CONTENT_LICENSE_URL}">${page?.contentLicense === 'MPL-2.0' ? 'MPL 2.0' : 'CC BY-SA 4.0'}</a>) · <a href="${SITE_URL}">lolly.tools</a></p></footer>`;
 
 // Docs sidebar for a page, driven by its pathway. Falls back to the builders
 // sidebar for any non-landing page without an explicit pathway.
@@ -6749,7 +6750,7 @@ function buildSidebar(lang: Lang, page: Page, activeHref: string) {
       + `<span class="sidebar-chev" aria-hidden="true">${docIcon('adm-chevron')}</span></summary>${links}</details>`;
   }).join('\n    ');
   const current = hubHref === activeHref ? ' aria-current="page"' : '';
-  return `<aside class="docs-sidebar">
+  return `<aside class="docs-sidebar" data-nosnippet>
     <a href="${localeHref(lang, hub)}" class="sidebar-pathway${current ? ' active' : ''}"${current}>${esc(t(sb.title))}</a>
     ${groups}
   </aside>`;
@@ -7046,7 +7047,28 @@ const NAV_ICON_SPRITE = createIconSprite({
   ...Object.fromEntries(Object.entries(DOC_ICONS).map(([key, svg]) => [`doc-${key}`, svg])),
 });
 
-function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>, md = '', images: string[] = []) {
+const MONTH_INDEX: Record<string, string> = {
+  january: '01', february: '02', march: '03', april: '04', may: '05', june: '06',
+  july: '07', august: '08', september: '09', october: '10', november: '11', december: '12',
+};
+
+/** Extract an explicit ISO date from English frontmatter or verification lines. */
+function lastCheckedIso(md: string): string | undefined {
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(md)?.[1] ?? '';
+  const iso = /^(?:lastChecked|dateModified):\s*['"]?(\d{4}-\d{2}-\d{2})['"]?\s*$/m.exec(fm)?.[1];
+  const dmy = /_Last checked:\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\._/.exec(md)
+    ?? /^Checked\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\b/m.exec(md);
+  let candidate = iso;
+  if (!candidate && dmy) {
+    const month = MONTH_INDEX[dmy[2]!.toLowerCase()];
+    if (month) candidate = `${dmy[3]}-${month}-${dmy[1]!.padStart(2, '0')}`;
+  }
+  if (!candidate) return undefined;
+  const dt = new Date(`${candidate}T00:00:00Z`);
+  return !Number.isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === candidate ? candidate : undefined;
+}
+
+function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>, md = '', images: string[] = [], dateModified?: string) {
   const activeHref = page.slug === 'index' ? '/info/index.html' : `/info/${page.slug}.html`; // logical (English) - identity only
   const isLanding  = page.isLanding;
   const isForm = isLanding && hasFormCopy();
@@ -7148,8 +7170,7 @@ ${mast ? mast.band : pathwaysBand('')}
 
   const localeUrl = publicPageUrl(lang, page.slug);
   const shareUrl = PREVIEW_URL + localeUrl.slice(SITE_URL.length);
-  const pageTitle = production ? `Lolly Tools | ${production.compare}`
-    : isLanding ? LANDING_TITLE : `${t(page.title)} - ${TITLE_BRAND}`;
+  const pageTitle = isLanding ? LANDING_TITLE : `${t(page.title)} - ${TITLE_BRAND}`;
   const pageFaqQs = FAQ_JSONLD_SLUGS.has(page.slug) ? hubQuestions(md) : [];
   const pageJsonLd = production
     ? sideDoorJsonLd({
@@ -7164,6 +7185,8 @@ ${mast ? mast.band : pathwaysBand('')}
           ...(images.length ? { image: images } : {}),
           headline: canonicalLang === 'en' ? page.title : t(page.title),
           url: localeUrl, inLanguage: LANG_META[canonicalLang].htmlLang, description,
+          ...(dateModified ? { dateModified } : {}),
+          author: page.author ? { '@type': 'Person', name: page.author } : { '@type': 'Organization', name: 'Lolly Tools', url: SITE_URL },
           publisher: organizationLd(),
           about: page.slug.startsWith('work-') ? workApplicationLd()
             : { '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#software`, name: 'Lolly Tools', url: publicPageUrl('en', 'index') },
@@ -7190,13 +7213,19 @@ ${mast ? mast.band : pathwaysBand('')}
   // (no .c2pa store is minted for them), so they carry no seal link either.
   const seal = (lang === 'en' && !page.generated) ? `\n${pageSealLink(page.slug)}` : '';
 
+  const robots = PREVIEW_URL !== SITE_URL
+    ? 'noindex, nofollow'
+    : lang !== canonicalLang
+      ? 'noindex, follow'
+      : 'max-image-preview:large';
+
   return NAV_ICON_SPRITE.replaceIn(`<!doctype html>
 <html lang="${LANG_META[lang].htmlLang}" data-theme="light"${LANG_META[lang].dir ? ` dir="${LANG_META[lang].dir}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(pageTitle)}</title>
-${PREVIEW_URL === SITE_URL ? '<meta name="robots" content="max-image-preview:large">' : ''}
+<meta name="robots" content="${robots}">
 <meta name="description" content="${esc(description)}">
 ${page.author ? `<meta name="author" content="${esc(page.author)}">` : ''}
 <link rel="canonical" href="${esc(localeUrl)}">
@@ -7234,7 +7263,7 @@ ${NOSCRIPT_NAV}
 <a class="skip-link" href="#docs-main">${esc(t('Skip to content'))}</a>
 ${isForm ? '' : buildNav(lang, page.slug, isLanding, sheet, strip)}
 ${body}
-${isForm ? `${langPickerHtml(lang, page.slug, true)}<div class="form-tools">${THEME_TOGGLE}${footerSitemap(lang)}</div>` : FOOTER(lang, page)}
+${isForm ? `${langPickerHtml(lang, page.slug, true)}<div class="form-tools" data-nosnippet>${THEME_TOGGLE}${footerSitemap(lang)}</div>` : FOOTER(lang, page)}
 ${DOCS_JS_TAG}
 </body>
 </html>`);
@@ -7564,6 +7593,7 @@ async function build() {
   }
   const englishGuideHeadings = new Map<string, PageHeadings>();
   const englishDetails = new Map<string, string[]>();
+  const englishDateModified = new Map<string, string>();
   if (BUILT_LANGS[0] !== 'en') throw new Error('English must be built first: its headings place every locale\'s tool guide rows.');
   for (const lang of BUILT_LANGS) {
     activeCatalog = loadSiteCatalog(lang);
@@ -7609,6 +7639,8 @@ async function build() {
       if (page.headingId && srcPath === resolvePageSrc(page, 'en')) content = content.replace(/(<h1\b[^>]*\bid=")[^"]+(")/, `$1${page.headingId}$2`);
       if (lang === 'en') {
         englishDetails.set(page.slug, detailIds(content));
+        const mod = lastCheckedIso(md);
+        if (mod) englishDateModified.set(page.slug, mod);
       } else {
         if (page.slug === 'what-is-lolly') {
           content = content.replace(`<p>${esc(formKeys.intro)}</p>`, `<p>${esc(t(formKeys.intro))}</p>`);
@@ -7626,7 +7658,7 @@ async function build() {
       const images = discoveryImages(content, src => existsSync(resolve(outDir, src.slice('/info/'.length))))
         .map(src => SITE_URL + src);
       if (images.length && indexedLanguages(page.slug).includes(lang)) pageImages.set(publicPageUrl(lang, page.slug), images);
-      const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md, images));
+      const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md, images, englishDateModified.get(page.slug)));
       auditLinks(localeHref('en', page.slug), lang, html);
       const outFile = page.slug === 'index' ? 'index.html' : `${pathSlug(page.slug)}.html`;
       if (outFile.includes('/')) mkdirSync(dirname(resolve(localeOutDir, outFile)), { recursive: true });

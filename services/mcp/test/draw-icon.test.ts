@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { ICON_DRAW_SCHEMA } from '@lolly/engine';
+import { DRAW_ICON_TOOL_DEF } from '../src/draw-icon.ts';
 import { callTool } from '../src/tools.ts';
 
 const KEY = [
@@ -25,4 +27,9 @@ test('lolly_draw_icon says what to change when a drawing cannot work', async () 
   const res = await callTool('lolly_draw_icon', { shapes: KEY.slice(0, 2) });
   assert.equal(res.isError, true);
   assert.equal((res.structuredContent as { error: { code: string } }).error.code, 'icon.one-part');
+});
+
+test('lolly_draw_icon description matches the stroke-count limits in its schema', () => {
+  const { minItems, maxItems } = ICON_DRAW_SCHEMA.properties.shapes;
+  assert.ok(DRAW_ICON_TOOL_DEF.description.includes(`${minItems} to ${maxItems} strokes`));
 });
