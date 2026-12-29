@@ -678,10 +678,10 @@ async function draw(ctx) {
     const size = (800 - y) / 800;
     art = group('translate(' + (400 - 400 * size) + ' ' + y + ') scale(' + size + ')', art) + bubble.art;
   }
-  const bg = { surface, night: ink, brand, tint: surface }[v.background];
+  const bg = { surface, night: ink, brand, tint: surface }[v.backdropStyle];
   const back =
     (bg ? box(0, 0, 800, 800, 0, bg) : '') +
-    (v.background === 'tint' ? '<g opacity=".16">' + box(0, 0, 800, 800, 0, brand) + '</g>' : '');
+    (v.backdropStyle === 'tint' ? '<g opacity=".16">' + box(0, 0, 800, 800, 0, brand) + '</g>' : '');
   const title = escapeText((q ? 'Spotted quoll' : 'Koala') + ', ' + v.pose + (words ? ' - ' + words : ''));
   duration = v.loop;
   return {

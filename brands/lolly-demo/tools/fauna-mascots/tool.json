@@ -63,7 +63,7 @@
         "values": {
           "prop": "lollipop",
           "accent": "stars",
-          "background": "tint"
+          "backdropStyle": "tint"
         }
       },
       {
@@ -72,7 +72,7 @@
           "animal": "quoll",
           "pose": "tea",
           "expression": "wink",
-          "background": "surface"
+          "backdropStyle": "surface"
         }
       },
       {
@@ -80,7 +80,7 @@
         "values": {
           "pose": "laptop",
           "wear": "glasses",
-          "background": "brand"
+          "backdropStyle": "brand"
         }
       },
       {
@@ -90,7 +90,7 @@
           "pose": "jumping",
           "wear": "sunglasses",
           "motion": "bounce",
-          "background": "tint"
+          "backdropStyle": "tint"
         }
       }
     ]
@@ -443,7 +443,7 @@
       "default": "speech"
     },
     {
-      "id": "background",
+      "id": "backdropStyle",
       "label": "Background",
       "type": "select",
       "section": "Frame",
