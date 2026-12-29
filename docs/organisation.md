@@ -13,23 +13,25 @@ The web address of its Lolly, or a `.lolly` setup file your organisation made. l
 
 Open the address your organisation gave you. If the page asks you to sign in, press **Sign in** and follow the sign-in page it opens. After that, Lolly works as usual, with your organisation's tools and design systems.
 
-You can also start from lolly.tools: open the **Settings** view, and on the **Lolly instance** card press **Open a workspace**, enter the address and press **Open this instance**. The browser goes to your organisation's own address, because a browser cannot load another Lolly's tools from lolly.tools.
+You can also start from lolly.tools: open **Settings → Workspace**, enter the address and press **Connect**. The browser goes to your organisation's own address, because a browser cannot load another Lolly's tools from lolly.tools.
 
-![The Lolly instance card in Settings, where you open your organisation's workspace or change where the app gets its tools](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dinstance-section&width=1440&height=1400&dpi=192&waitMs=2000&format=svg&cropSelector=%23instance-section&walker=1&dark=1&filename=org-instance-card)
+![The Workspace tab in Settings, with the field for your organisation's address](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dinstance-section&width=1440&height=1400&dpi=192&waitMs=2000&format=svg&cropSelector=%23instance-section&walker=1&dark=1&filename=org-instance-card)
 
 <!--i:eti-monitor-->
 ## In the desktop or mobile app
 
-The app starts with its bundled tools. To connect, open the **Settings** view and press **Change** on the **Lolly instance** card. The sheet asks **Where should Lolly get its tools?**
+The app starts with its bundled tools. To connect:
 
-1. Choose **Connect to a Lolly instance**.
-2. Enter your organisation's web address and press **Check & connect**.
-3. Press **Use this instance**. The next screen, **Import your data (optional)**, brings saved work across from a Lolly backup. Press **Skip** if you have none.
-4. Sign in if the app asks.
+1. Open **Settings → Workspace**.
+2. Enter your organisation's web address, such as `lolly.example.com`, and press **Connect**. You can leave out `https://`, or paste an invite link.
+3. The app shows who runs the address. Press **Continue to sign in**, or **Use this instance** where there is no sign-in.
+4. Sign in on the page that opens and approve the code. The app then loads your shared projects, files and design system.
 
 Tools from a connected instance run with the same trust as the app's own, and while you are signed in the instance receives what you save or share there and counts of the tools you use and the files you export. Connect only to one you trust. Your organisation may instead send you a `.lolly` setup file that connects the app for you.
 
-To switch later, use **Change** again, or **Leave** on the same card.
+**On iPhone and iPad,** tools always come from the app itself, so connect with the address rather than a setup file. Your organisation decides which tools you see. A tool that only your organisation has is listed on the Workspace tab and opens in a browser.
+
+To switch later, use **Change** on the same tab, or **Leave**.
 
 ### Signing in with a code
 
@@ -90,7 +92,7 @@ A partner, client or sponsor may send you their brand as a design-system file (`
 <!--i:eti-unlink-->
 ## Leaving
 
-**Leave**, on the **Lolly instance** card in **Settings**, removes your organisation's design system, tools and catalogue. Your own work stays. Anything you made with its tools will not open again until you reconnect. Where your organisation's Lolly offers it, **Sign out everywhere** on the same card ends your sessions on every device, this one included.
+**Leave**, in **Settings → Workspace**, removes your organisation's design system, tools and catalogue. Your own work stays. Anything you made with its tools will not open again until you reconnect. Where your organisation's Lolly offers it, **Sign out everywhere** on the same tab ends your sessions on every device, this one included.
 
 Anything you saved to the organisation stays with the organisation, under its access and retention policies. Leaving or clearing this device does not delete that server copy. In a browser at your organisation's own address there is nothing to leave: open a different address instead.
 
