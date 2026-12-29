@@ -67,7 +67,7 @@ import { DOC_LOGOS } from './logos.ts';
 // The music genre pages and the background music hub: the pure page model, and the
 // app's own genre list, titles, icons and taglines (all free of the DOM).
 import {
-  GENRE_SLUG, MUSIC_BASE, MUSIC_GROUP_TITLE, SAMPLES_DIR, genrePageSlug, isoDuration,
+  GENRE_SLUG, MUSIC_BASE, MUSIC_GROUP_TITLE, SAMPLES_DIR, genrePageSlug, isoDuration, musicFolderToClear,
   makeYourOwnHash, plainText, questionsFromMarkdown, registerProblems,
   type GenreCopy, type MusicQuestion, type MusicRegister, type SampleRecipe, type SampleSet,
 } from './music-pages.ts';
@@ -7460,9 +7460,9 @@ async function build() {
 
   // The music genre pages (/info/music/<slug>/) and their listening samples, rendered by
   // scripts/build-music-samples.ts into docs/music/samples/ and served from
-  // /info/music/samples/. Mirrored, not accumulated: a retired genre or sample must not
-  // stay behind in the (gitignored) output.
-  rmSync(resolve(outDir, MUSIC_BASE), { recursive: true, force: true });
+  // /info/music/samples/. A retired genre or sample must not stay behind in the
+  // (gitignored) output, and a redraw of named pages must not lose the genre pages.
+  rmSync(resolve(outDir, musicFolderToClear(PREVIEW_PAGES.size > 0)), { recursive: true, force: true });
   const musicSamplesSrc = resolve(__dirname, 'music', 'samples');
   if (existsSync(musicSamplesSrc)) {
     const files = readdirSync(musicSamplesSrc).filter(f => f.endsWith('.m4a'));
