@@ -29,8 +29,8 @@ export const MUSIC_BASE = 'music';
 export const SAMPLES_DIR = 'music/samples';
 
 /** What a build clears before it copies the samples. A full build writes every genre page
- *  again, so it clears the whole folder and a retired genre goes with it. A redraw of named
- *  pages (LOLLY_INFO_PAGES) writes no genre page, so it clears the samples alone. */
+ *  again, so it clears the whole folder, retired genres included. A redraw of named pages
+ *  (LOLLY_INFO_PAGES) writes no genre page, so it clears the samples alone. */
 export function musicFolderToClear(redrawsNamedPages: boolean): string {
   return redrawsNamedPages ? SAMPLES_DIR : MUSIC_BASE;
 }

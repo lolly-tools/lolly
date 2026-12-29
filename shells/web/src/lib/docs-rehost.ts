@@ -76,8 +76,8 @@ export function findDocFragment(doc: Document, selector: string = DOC_FRAGMENT_S
   return doc.querySelector(selector);
 }
 
-/** The page's own title, for a tab or a window bar. The heading comes first: the <title> can
- *  be a longer line written for search results, with the site's name after it. */
+/** The page's own title, for a tab or a window bar. The heading comes first, because the
+ *  <title> can be a longer line written for search results, followed by the site's name. */
 export function docPageTitle(doc: Document): string {
   const heading = doc.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim();
   return heading || (doc.querySelector('title')?.textContent ?? '').replace(/\s*[-\u2013\u2014]\s*Lolly(?: Tools)?\s*$/, '').trim();

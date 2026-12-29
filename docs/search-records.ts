@@ -5,8 +5,8 @@
  * One record per SECTION, not per page: a page like Export a file has more than twenty
  * sections, and the paragraph is what a reader wants. The records are built from the
  * RENDERED HTML rather than the Markdown, so the anchors are the ids that exist on the
- * page. docs/build.ts writes one file per language; the /info search, the app's spotlight
- * and Ask Lolly all read it (shells/web/src/lib/search/docs-rank.ts ranks it).
+ * page. docs/build.ts writes one file per language, for the /info search, the app's
+ * spotlight and Ask Lolly. shells/web/src/lib/search/docs-rank.ts ranks the records.
  */
 import type { DocsRecord } from '../shells/web/src/lib/search/docs-rank.ts';
 
