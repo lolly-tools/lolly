@@ -309,7 +309,7 @@ test('a role read by name only really is offered: in a tool colour field and in 
     await page.waitForFunction(() => document.querySelector('.color-trigger .color-trigger-name')?.textContent === 'Supporting');
     await page.waitForFunction(() => document.querySelector('.color-trigger')?.getAttribute('aria-label')?.includes('Supporting'));
     await addressSays(page, /"bg":\{"ref":"\{color\.semantic\.supporting\}","status":"linked","value":"#6c7a89"\}/);
-    await page.getByRole('button', { name: 'Madder', exact: true }).click();
+    await page.getByRole('radio', { name: 'Madder, Light background', exact: true }).click();
     await page.waitForFunction((want) => [...document.querySelectorAll<HTMLElement>('#tool-canvas *')].some(el => getComputedStyle(el).backgroundColor === want), 'rgb(125, 107, 93)');
     await page.waitForFunction(() => document.querySelector('.color-trigger')?.getAttribute('aria-label')?.includes('#7d6b5d'));
     assert.equal(await page.locator('.color-trigger .color-trigger-name').first().textContent(), 'Supporting', 'the link names the colour whatever the colourway');
@@ -336,7 +336,7 @@ test('Design: a role picked for the canvas default is stored as the link, and su
     await page.waitForFunction(() => document.querySelector('[data-color-field="fc-insp-bg"] .color-trigger-name')?.textContent === 'Tertiary');
     const query = await addressSays(page, /background=\{color\.semantic\.tertiary\}/);
     assert.ok(!query.includes('--brand-token-'), 'it reads as the role, not as a hex variable with a stale fallback');
-    await page.getByRole('button', { name: 'Madder', exact: true }).click();
+    await page.getByRole('radio', { name: 'Madder, Light background', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('[data-color-field="fc-insp-bg"] .color-trigger')?.getAttribute('aria-label')?.includes('#e3cfae'));
     assert.equal(await page.locator('[data-color-field="fc-insp-bg"] .color-trigger-name').textContent(), 'Tertiary');
     const address = await page.evaluate(() => location.href);
