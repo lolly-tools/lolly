@@ -30,6 +30,7 @@ import type { ExportBrandSkill, ExportFormat, ExportMeta, ExportOpts, Profile, I
 import type { DesignExportRouteRecord } from '../../../engine/src/design-export-route.ts';
 // Deep relative import, as resources.ts does for the design brief: the engine keeps its
 // table of text formats out of the barrel, and this server reads it rather than a copy.
+import { observeDownloadNotices } from './browser-notices.ts';
 import { DATA_FORMATS } from '../../../engine/src/runtime.ts';
 
 import type { ToolManifest } from '../../../engine/src/loader.ts';
@@ -1097,7 +1098,8 @@ async function renderTierB(
   fmt: string,
   o: RenderOpts,
   warnings: string[],
-): Promise<{ textReport?: ExportTextReport; bytes: Uint8Array; mime: string; productionInputs?: Record<string, string> }> {
+  manifest: ToolManifest,
+): Promise<{ inputNotices?: RenderNotices; textReport?: ExportTextReport; bytes: Uint8Array; mime: string; productionInputs?: Record<string, string> }> {
   return withBrowserJob(async () => {
   const base = await webShellBase();
   const url = exportUrl(base, toolId, query, fmt, o);
@@ -1118,6 +1120,7 @@ async function renderTierB(
     });
     clearPassword = await exposeExportPassword(ctx, o.password);
     const page = await ctx.newPage();
+    const readNotices = await observeDownloadNotices(page, toolId, new Set(manifest.inputs.map(i => i.id)));
     const textReports: ExportTextReport[] = [];
     page.on('console', message => { const report = readTextReportMessage(message.text()); if (report) textReports.push(report); });
     const inputIds = o.production === undefined ? [] : parseProductionSpec(o.production).requirements.filter(r => r.kind === 'input').map(r => r.location);
@@ -1148,7 +1151,7 @@ async function renderTierB(
     const bytes = await readBoundedDownload(path);
     assertRenderOk({ format: fmt, bytes, droppedAssets: waiting.droppedAssets, onDroppedAssets: assets => warnings.push(...assets.map(asset => inputFindingMessage(missingAssetMessage(asset)))) });
     await download.delete().catch(() => {});
-    return { bytes, mime: mimeForFormat(fmt), productionInputs: observeInputs(bytes), ...(textReports.length ? { textReport: textReports.at(-1)! } : {}) };
+    return { bytes, mime: mimeForFormat(fmt), inputNotices: readNotices(bytes), productionInputs: observeInputs(bytes), ...(textReports.length ? { textReport: textReports.at(-1)! } : {}) };
   } finally {
     waiting?.dispose();
     clearPassword();
@@ -1417,7 +1420,7 @@ async function renderCandidate(toolId: string, query: string, o: RenderOpts = {}
       if (probed) fontReports.push(probed);
       failOnMissingFont(fontReports);
     }
-    return renderTierB(toolId, q, exportFmt, merged, warnings);
+    return renderTierB(toolId, q, exportFmt, merged, warnings, tool.manifest);
   };
 
   const floatScene = needsFloatScene(toolId, values.editingRange, exportFmt, merged.hdr);
@@ -1630,8 +1633,9 @@ export { needsBrowserTier };
  * its sentence on the button and downloads nothing, which surfaces here as a failure.
  */
 async function transformTierB(
-  toolId: string, fileInputId: string, file: { name: string; mime: string; bytes: Uint8Array }, query: string,
-): Promise<{ bytes: Uint8Array; filename: string }> {
+  manifest: ToolManifest, fileInputId: string, file: { name: string; mime: string; bytes: Uint8Array }, query: string,
+): Promise<{ bytes: Uint8Array; filename: string; inputNotices?: RenderNotices }> {
+  const toolId = manifest.id;
   return withBrowserJob(async () => {
   const base = await webShellBase();
   const p = new URLSearchParams(query);
@@ -1652,6 +1656,7 @@ async function transformTierB(
       Object.defineProperty(globalThis, '__LOLLY_AI_DISABLED__', { value: true, writable: false, configurable: false });
     });
     const page = await ctx.newPage();
+    const readNotices = await observeDownloadNotices(page, toolId, new Set(manifest.inputs.map(i => i.id)));
     await installBrowserEgressPolicy(page, base);
     await page.goto(url, { waitUntil: 'load', timeout: 30_000 });
     const picker = `.file-picker[data-input-id="${fileInputId}"] input.file-native`;
@@ -1690,7 +1695,7 @@ async function transformTierB(
     const bytes = await readBoundedDownload(path);
     const filename = outcome.d.suggestedFilename() || file.name;
     await outcome.d.delete().catch(() => {});
-    return { bytes, filename };
+    return { bytes, filename, inputNotices: readNotices(bytes) };
   } finally {
     await ctx.close();
   }
@@ -1751,7 +1756,7 @@ export async function transform(
   inputs: Record<string, unknown> = {},
   profile: Profile = {},
   o: { noBrowser?: boolean } = {},
-): Promise<{ bytes: Uint8Array; filename: string; mime: string; tier: string }> {
+): Promise<{ bytes: Uint8Array; filename: string; mime: string; tier: string; inputNotices?: RenderNotices }> {
   const tool = await loadToolCached(toolId);
   if (!tool.manifest.hooks?.exportFile) {
     throw new RenderError(`Tool "${toolId}" is not a transform (file-in/file-out) tool.`);
@@ -1782,17 +1787,17 @@ export async function transform(
   };
   const values: Record<string, unknown> = { ...inputs, [inputId]: fileRef };
 
-  const done = (out: { bytes: Uint8Array; filename?: string }, tier: string) => {
+  const done = (out: { bytes: Uint8Array; filename?: string; inputNotices?: RenderNotices }, tier: string) => {
     const filename = out.filename || `${toolId}-output`;
     const ext = filename.includes('.') ? filename.split('.').pop()! : '';
-    return { bytes: out.bytes, filename, mime: mimeForFormat(ext), tier };
+    return { bytes: out.bytes, filename, mime: mimeForFormat(ext), tier, inputNotices: out.inputNotices };
   };
 
   try {
     return await withHost(profile, async (_dom, host) => {
       const runtime = await createRuntime(tool, host, values as never);
       const res = await (runtime as unknown as { exportFile: () => Promise<{ bytes: Uint8Array; filename?: string }> }).exportFile();
-      return done(res, 'A');
+      return done({ ...res, inputNotices: runtime.getNotices() }, 'A');
     });
   } catch (e) {
     const msg = (e as Error).message;
@@ -1803,7 +1808,7 @@ export async function transform(
     // Everything except the file itself travels as the tool's URL state - the same
     // canonical instruction string a share link and the CLI carry.
     const query = serializeUrlState(buildInputModel(tool.manifest, { initial: inputs as never }));
-    const out = await transformTierB(toolId, inputId, { name: fileRef.name, mime: fileRef.mime, bytes }, query);
+    const out = await transformTierB(tool.manifest, inputId, { name: fileRef.name, mime: fileRef.mime, bytes }, query);
     return done(out, 'B');
   }
 }

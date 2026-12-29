@@ -3,7 +3,7 @@
 import { designOpacityFractionMessage } from '@lolly-tools/core/design-v1';
 import type { TypedPayloadRecordV1 } from '@lolly-tools/core/outcome-v1';
 import type { HostV1 } from './bridge/host-v1.ts';
-import type { InputModelItem, InputSpec, InputValue } from './inputs.ts';
+import type { InputNoticeMap, InputModelItem, InputSpec, InputValue } from './inputs.ts';
 import { modelToValues, resolveSelectOptionValue } from './inputs.ts';
 import { inputSchema } from './input-schema.ts';
 import type { LoadedTool, ToolManifest } from './loader.ts';
@@ -25,7 +25,7 @@ import {
 
 export const DOCUMENT_API_VERSION = '1.0.0';
 export interface CompiledDocument { apiVersion: typeof DOCUMENT_API_VERSION; toolId: string; toolVersion: string; designVersion?: string; manifest: ToolManifest; model: InputModelItem[]; values: Record<string, unknown>; tokens?: Record<string, unknown>; hydrated: string; styles: string | null }
-export interface CompileResult { document: CompiledDocument; model: InputModelItem[]; warnings: string[]; designVersion?: string }
+export interface CompileResult { inputNotices?: InputNoticeMap; document: CompiledDocument; model: InputModelItem[]; warnings: string[]; designVersion?: string }
 
 export async function compileDocument(tool: LoadedTool, inputs: Record<string, InputValue>, opts: { host: HostV1; designVersion?: string }): Promise<CompileResult> {
   const runtime = await createRuntime(tool, opts.host, inputs);
@@ -34,7 +34,8 @@ export async function compileDocument(tool: LoadedTool, inputs: Record<string, I
     const warnings = [...runtime.hookErrors.map((e) => `${e.hook}: ${e.message}`), ...runtime.droppedAssets.map((a) => `asset ${a.id} for ${a.inputId} was not resolved`)];
     const tokens = tokenValuesFromModel(model);
     const document: CompiledDocument = { apiVersion: DOCUMENT_API_VERSION, toolId: tool.manifest.id, toolVersion: tool.manifest.version, ...(opts.designVersion ? { designVersion: opts.designVersion } : {}), manifest: tool.manifest, model, values: modelToValues(model), ...(Object.keys(tokens).length ? { tokens } : {}), hydrated: runtime.getHydrated(), styles: runtime.styles };
-    return { document, model, warnings, ...(opts.designVersion ? { designVersion: opts.designVersion } : {}) };
+    const inputNotices = runtime.getNotices();
+    return { document, model, warnings, ...(Object.keys(inputNotices).length ? { inputNotices } : {}), ...(opts.designVersion ? { designVersion: opts.designVersion } : {}) };
   } finally { runtime.destroy(); }
 }
 

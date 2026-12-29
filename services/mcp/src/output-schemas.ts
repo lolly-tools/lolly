@@ -9,6 +9,17 @@ import { BOOL, INT, STR, type Schema } from './structured.ts';
 
 const desc = (schema: Schema, description: string): Schema => ({ ...schema, description });
 
+const NOTICES = desc({
+  type: 'array', maxItems: 5, items: {
+    type: 'object', additionalProperties: false, required: ['severity', 'message'],
+    properties: {
+      inputId: desc(STR, 'Control that needs attention, when visible.'),
+      severity: desc({ type: 'string', enum: ['info', 'warn', 'error'] }, 'How urgent the notice is.'),
+      message: desc({ type: 'string', maxLength: 512 }, 'Guidance for this result.'),
+    },
+  },
+}, 'Warnings and checks for this result.');
+
 const ISSUE_SCHEMA: Schema = {
   type: 'object',
   description: 'A single validation or Design structure finding.',
@@ -36,6 +47,7 @@ export const COMPILE_OUTPUT_SCHEMA: Schema = {
     document: desc({ type: 'object', additionalProperties: true }, 'Compiled Lolly document payload for lolly_inspect, lolly_measure, lolly_diff or lolly_package.'),
     model: desc({ type: 'array', items: { type: 'object', additionalProperties: true } }, 'Resolved input model items with defaults and values.'),
     warnings: desc({ type: 'array', items: STR }, 'Hook or asset warnings emitted during compilation.'),
+    notices: NOTICES,
     validation: desc({ type: 'object', additionalProperties: true }, 'Validation report produced for the resolved inputs.'),
     designVersion: desc(STR, 'Optional Design schema version.'),
     motion: desc({ type: 'object', additionalProperties: true }, 'Optional compiled motion cue timing summary.'),
@@ -214,6 +226,7 @@ export const RENDER_OUTPUT_SCHEMA: Schema = {
     renderUrl: desc({ type: ['string', 'null'] }, 'Direct render URL when available.'),
     watermarked: desc(BOOL, 'True when the tool applied Lolly experimental watermarking.'),
     warnings: desc({ type: 'array', items: STR }, 'Non-fatal render warnings.'),
+    notices: NOTICES,
     designWarnings: desc(INT, 'Number of Design validation warnings, when present.'),
     delivered: desc({ type: 'string', enum: ['inline', 'resource_link'] }, 'Whether bytes are attached inline or as a private download link.'),
     rights: desc({ type: 'object', additionalProperties: true }, 'Optional creative source attribution and licence notes.'),
@@ -234,6 +247,8 @@ export const TRANSFORM_OUTPUT_SCHEMA: Schema = {
   description: 'Transformed file metadata. Output bytes travel in the attached resource or download link.',
   properties: {
     toolId: desc(STR, 'Transform tool id executed.'),
+    warnings: desc({ type: 'array', items: STR }, 'Input warnings for this file.'),
+    notices: NOTICES,
     filename: desc(STR, 'Output filename.'),
     mime: desc(STR, 'Output MIME type.'),
     bytes: desc(INT, 'Output byte length.'),
@@ -250,6 +265,8 @@ export const REDACT_OUTPUT_SCHEMA: Schema = {
   type: 'object',
   description: 'Redacted copy metadata. Rebuilt file bytes travel in the attached resource or download link.',
   properties: {
+    notices: NOTICES,
+    warnings: desc({ type: 'array', items: STR }, 'Input warnings for this file.'),
     filename: desc(STR, 'Output filename for the redacted copy.'),
     mime: desc(STR, 'Output MIME type.'),
     bytes: desc(INT, 'Byte length of the redacted copy.'),
@@ -290,16 +307,7 @@ export const CHAT_EDIT_OUTPUT_SCHEMA: Schema = {
     revision: desc(INT, 'Monotonic draft revision counter.'),
     format: desc({ type: 'string', enum: ['png'] }, 'Active preview format.'),
     availableFormats: desc({ type: 'array', items: { type: 'string', enum: ['png'] } }, 'Preview formats allowed for this tool.'),
-    notices: desc({
-      type: 'array', maxItems: 5, items: {
-        type: 'object', additionalProperties: false, required: ['severity', 'message'],
-        properties: {
-          inputId: desc(STR, 'Control that needs attention, when visible.'),
-          severity: desc({ type: 'string', enum: ['info', 'warn', 'error'] }, 'How urgent the notice is.'),
-          message: desc({ type: 'string', maxLength: 512 }, 'Guidance for this preview.'),
-        },
-      },
-    }, 'Warnings and checks for this preview revision.'),
+    notices: NOTICES,
     canUndo: desc(BOOL, 'True when the draft has a previous snapshot to restore.'),
     controls: desc({ type: 'array', items: { type: 'object', additionalProperties: true } }, 'Editable controls exposed for this draft with current values and constraints.'),
     applied: desc({ type: 'object', additionalProperties: true }, 'Map of control id to active value.'),
@@ -345,6 +353,7 @@ export const SAMPLE_COLOR_OUTPUT_SCHEMA: Schema = {
   type: 'object',
   description: 'Sampled colours in document units with nearest active design-system colour and OKLab delta-E.',
   properties: {
+    warnings: desc({ type: 'array', items: STR }, 'Warnings from drawing the source.'),
     frame: desc({ type: 'object', additionalProperties: true }, 'Full document coordinate frame.'),
     units: desc(STR, 'Coordinate unit explanation.'),
     radius: desc({ type: 'number' }, 'Averaging disc radius in document units.'),
@@ -358,6 +367,7 @@ export const TRACE_EDGES_OUTPUT_SCHEMA: Schema = {
   type: 'object',
   description: 'Detected edge polylines in document units, longest first.',
   properties: {
+    warnings: desc({ type: 'array', items: STR }, 'Warnings from drawing the source.'),
     frame: desc({ type: 'object', additionalProperties: true }, 'Full document coordinate frame.'),
     region: desc({ type: 'object', additionalProperties: true }, 'Searched region in document units.'),
     units: desc(STR, 'Coordinate unit explanation.'),

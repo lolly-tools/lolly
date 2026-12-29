@@ -120,6 +120,7 @@ describe('services/mcp lolly_bom', () => {
         renderedSteps.push(`${step.toolId}:${step.format}`);
         if (step.toolId === 'qr-code') {
           return {
+            notices: [{ severity: 'warn', message: 'Low contrast in shared QR' }],
             bytes: new TextEncoder().encode(`<svg data-url="${String(step.values.url)}"/>`),
             mime: 'image/svg+xml',
             format: 'svg',
@@ -135,9 +136,13 @@ describe('services/mcp lolly_bom', () => {
     );
     assert.ok(!runRes.isError, JSON.stringify(runRes.content));
     const data = runRes.structuredContent as {
+      warnings: string[];
       ingredientsRendered: number;
       deliverables: Array<{ filename: string; packet: unknown }>;
     };
+    assert.match(JSON.stringify(runRes.content[0]), /Low contrast in shared QR/);
+    assert.deepEqual(data.warnings, ['qr-code: Low contrast in shared QR']);
+    for (const item of data.deliverables) assert.equal(validateReleasePacketV1(item.packet).governance.preflightStatus, 'warn');
     assert.equal(data.ingredientsRendered, 2);
     assert.equal(data.deliverables.length, 2);
     const pkt = validateReleasePacketV1(data.deliverables[0]!.packet);

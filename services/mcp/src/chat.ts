@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { visibleNotices } from './notices.ts';
 import { randomUUID } from 'node:crypto';
 import { satisfiesRange } from '../../../engine/src/semver-range.ts';
 import { type ToolManifest, validateManifest, ENGINE_VERSION, matchesShowIf, buildInputModel, createTokenSet, resolveColorValue, resolveChatInputs, serializeUrlState, updateInput } from '@lolly/engine';
@@ -103,21 +104,6 @@ function allowedValue(field: ReturnType<typeof resolveChatInputs>[number], value
   if (!URL.canParse(value)) return false;
   const url = new URL(value);
   return /^https?:$/.test(url.protocol) && !url.username && !url.password;
-}
-
-type ChatNotice = { inputId?: string; severity: 'info' | 'warn' | 'error'; message: string };
-
-function visibleNotices(input: InputNoticeMap | undefined, allowed: Set<string>, qr: boolean): ChatNotice[] {
-  if (!input) return qr ? [{ severity: 'warn', message: 'Scan checks unavailable. Check this QR code in Lolly.' }] : [];
-  const notices: ChatNotice[] = [];
-  let hidden = false;
-  for (const [inputId, notice] of Object.entries(input)) {
-    if (!allowed.has(inputId)) { hidden = true; continue; }
-    notices.push({ inputId, severity: notice.tone === 'warning' ? 'warn' : notice.tone, message: notice.text.slice(0, 512) });
-  }
-  if (hidden) notices.push({ severity: 'warn', message: 'Another field needs attention. Review the draft in Lolly.' });
-  const rank = { error: 0, warn: 1, info: 2 };
-  return notices.sort((a, b) => rank[a.severity] - rank[b.severity]);
 }
 
 export async function editChat(args: Values, render: LookRender, base: string, work?: WorkChat): Promise<ToolCallResult> {
@@ -268,7 +254,8 @@ export async function editChat(args: Values, render: LookRender, base: string, w
     const permitted = new Set(fields().map(field => field.id));
     if (expired(draft)) return chatFailure('Invitation or draft unavailable or expired.');
     if (work?.designSystem !== system || work?.manifest !== owned || draft.toolId !== toolId || draft.revision !== revision || !coloursAllowed() || current.some(f => !permitted.has(f.id))) return changedDraft();
-    const notices = visibleNotices(inputNotices, permitted, toolId === 'qr-code');
+    const notices = visibleNotices(inputNotices, permitted);
+    if (!inputNotices && toolId === 'qr-code') notices.push({ severity: 'warn', message: 'Scan checks unavailable. Check this QR code in Lolly.' });
     if (matched.matches.length && notices.length < 5) {
       notices.push({ severity: 'info', message: matched.matches.map(m => m.message).join(' ').slice(0, 512) });
     }
