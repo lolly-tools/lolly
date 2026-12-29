@@ -247,6 +247,7 @@ export function setPlayHintsHidden(hidden: boolean, storage?: Storage): void {
 // ── Return-focus memory across views ─────────────────────────────────────────
 
 export interface GridReturnRecord {
+  directTouch?: boolean;
   ref: string;
   at: number;
   state?: 'returned';
@@ -273,6 +274,7 @@ function parseStoredReturn(raw: string | null): GridReturnRecord | null {
       if (typeof parsed.ref === 'string' && parsed.ref) {
         return {
           ref: parsed.ref,
+          ...(parsed.directTouch === true ? { directTouch: true } : {}),
           at: typeof parsed.at === 'number' ? parsed.at : Date.now(),
           state: parsed.state === 'returned' ? 'returned' : undefined,
           reason: typeof parsed.reason === 'string' && parsed.reason ? parsed.reason : undefined,
@@ -289,12 +291,13 @@ function parseStoredReturn(raw: string | null): GridReturnRecord | null {
 export function rememberGridReturn(
   scope: string,
   ref: string,
-  opts: { state?: 'returned'; reason?: string; now?: number } = {},
+  opts: { state?: 'returned'; reason?: string; now?: number; directTouch?: boolean } = {},
 ): void {
   if (!scope || !ref) return;
   const record: GridReturnRecord = {
     ref,
     at: opts.now ?? Date.now(),
+    ...(opts.directTouch ? { directTouch: true } : {}),
     ...(opts.state ? { state: opts.state } : {}),
     ...(opts.reason ? { reason: opts.reason } : {}),
   };
@@ -451,6 +454,10 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
   let rovingCard: HTMLElement | null = null;
   let activeCard: HTMLElement | null = null;
   let pressedCard: HTMLElement | null = null;
+  // WebKit can focus the link between pointerup and click. Keep the hint strip
+  // out of that sequence so the tap reaches the original link.
+  let touchCard: HTMLElement | null = null;
+  const clearTouch = (): void => { touchCard = null; };
   let pressStart: { x: number; y: number; pointerId: number } | null = null;
 
   const setRovingTabIndex = (el: HTMLElement, value: '0' | '-1'): void => {
@@ -530,6 +537,11 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
     pressStart = null;
   };
 
+  const cancelPress = (): void => {
+    clearTouch();
+    clearPressed();
+  };
+
   const onKeyDown = (e: KeyboardEvent): void => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
     const target = e.target as HTMLElement | null;
@@ -594,6 +606,10 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
   const onFocusIn = (e: FocusEvent): void => {
     const target = e.target as HTMLElement | null;
     const card = target?.closest?.<HTMLElement>(opts.items) ?? null;
+    if (card && (card === touchCard || target?.closest('[aria-hidden="true"]'))) {
+      setFocusedCard(null);
+      return;
+    }
     setFocusedCard(card && gridEl.contains(card) ? card : null, null, target);
   };
 
@@ -606,10 +622,15 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
   const onPointerDown = (e: PointerEvent): void => {
     if (e.button !== 0 || e.isPrimary === false) return;
     const target = e.target as Element | null;
+    clearTouch();
     if (!target || target.closest('[data-gallery-menu], .tile-check, .gcar-dot, [data-motion-play], [data-motion-controls], [data-motion-action]')) return;
     const card = target.closest<HTMLElement>(opts.items);
     if (!card || !gridEl.contains(card)) return;
     clearPressed();
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+      touchCard = card;
+      if (activeCard) setFocusedCard(null);
+    }
     pressedCard = card;
     pressStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
     if (getPlayState(card) !== 'carrying' && getPlayState(card) !== 'busy') {
@@ -619,7 +640,7 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
 
   const onPointerMove = (e: PointerEvent): void => {
     if (!pressStart || e.pointerId !== pressStart.pointerId) return;
-    if (Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > PRESS_SLOP_PX) clearPressed();
+    if (Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > PRESS_SLOP_PX) cancelPress();
   };
 
   const onClick = (e: MouseEvent): void => {
@@ -628,7 +649,8 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
     if (!card || !gridEl.contains(card)) return;
     if (target?.closest('[data-gallery-menu], .tile-check, .gcar-dot, [data-motion-play], [data-motion-controls], [data-motion-action]')) return;
     const ref = refOf(card);
-    if (ref) rememberGridReturn(scope, ref);
+    if (ref) rememberGridReturn(scope, ref, { directTouch: card === touchCard && e.detail > 0 });
+    clearTouch();
   };
 
   const MO = (doc.defaultView as (Window & { MutationObserver?: typeof MutationObserver }) | null)?.MutationObserver;
@@ -637,6 +659,7 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
 
   syncRovingTabIndex();
 
+  doc.addEventListener('keydown', clearTouch, true);
   gridEl.addEventListener('keydown', onKeyDown);
   gridEl.addEventListener('focusin', onFocusIn);
   gridEl.addEventListener('focusout', onFocusOut);
@@ -644,8 +667,8 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
   gridEl.addEventListener('click', onClick, true);
   doc.addEventListener('pointermove', onPointerMove, { passive: true });
   doc.addEventListener('pointerup', clearPressed, { passive: true });
-  doc.addEventListener('pointercancel', clearPressed, { passive: true });
-  doc.addEventListener('scroll', clearPressed, { capture: true, passive: true });
+  doc.addEventListener('pointercancel', cancelPress, { passive: true });
+  doc.addEventListener('scroll', cancelPress, { capture: true, passive: true });
 
   const restoreFocus = (explicitRef?: string | null): HTMLElement | null => {
     const record = explicitRef
@@ -655,6 +678,11 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
     const cards = [...gridEl.querySelectorAll<HTMLElement>(opts.items)];
     const match = cards.find((card) => refOf(card) === record.ref && isCardVisible(card)) ?? null;
     if (!match) return null;
+    if (record.directTouch) {
+      syncRovingTabIndex(match);
+      match.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      return null;
+    }
     focusCard(match, { flashReturned: true, reason: record.reason });
     return match;
   };
@@ -679,6 +707,7 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
       }
       managedEls.clear();
       gridEl.removeAttribute('data-play-grid');
+      doc.removeEventListener('keydown', clearTouch, true);
       gridEl.removeEventListener('keydown', onKeyDown);
       gridEl.removeEventListener('focusin', onFocusIn);
       gridEl.removeEventListener('focusout', onFocusOut);
@@ -686,8 +715,8 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
       gridEl.removeEventListener('click', onClick, true);
       doc.removeEventListener('pointermove', onPointerMove);
       doc.removeEventListener('pointerup', clearPressed);
-      doc.removeEventListener('pointercancel', clearPressed);
-      doc.removeEventListener('scroll', clearPressed, true);
+      doc.removeEventListener('pointercancel', cancelPress);
+      doc.removeEventListener('scroll', cancelPress, true);
     },
   };
 }

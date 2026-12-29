@@ -32,7 +32,17 @@
   box-shadow: var(--object-shadow), var(--object-inset);
   transition: background-color var(--ui-motion-card-hover), --object-check-light var(--ui-motion-card-hover),
     box-shadow var(--ui-motion-card-hover), opacity var(--ui-motion-feedback),
-    translate var(--dur-3) var(--ui-motion-spring-gentle);
+    translate var(--dur-3) var(--ui-motion-spring-gentle),
+    transform var(--tile-release-motion, 0s);
+}
+
+/* The pressed state supplies the quick compression. Keep the spring on
+   the resting card so removing that state can ease back from any depth. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-perf-ui]) .gtile {
+    --play-press-scale: .982;
+    --tile-release-motion: var(--dur-3) var(--ui-motion-spring);
+  }
 }
 html[data-theme="light"] :is(.gtile, .folder-tile),
 html[data-theme="light"] :where(.catalog) .cat-tile {
@@ -62,11 +72,13 @@ html[data-ui-depth="flat"] .cat-tile {
   ).is-selected { translate: 0 -.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gtile, .folder-tile, .cat-tile { transition: none; }
+  .gtile, .folder-tile, .cat-tile { --play-press-scale: 1; --tile-release-motion: 0s; transition: none; }
 }
 html[data-a11y-motion="reduce"] .gtile,
 html[data-a11y-motion="reduce"] .folder-tile,
 html[data-a11y-motion="reduce"] .cat-tile {
+  --play-press-scale: 1;
+  --tile-release-motion: 0s;
   translate: none;
   transition: none;
 }

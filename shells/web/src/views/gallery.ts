@@ -1454,7 +1454,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     void openExample(tile.dataset.toolId!, idx, tile);
   });
 
-  // The cover links (.gcar-open carousel covers, .gtile-hero tile previews) are
+  // The cover links (.gcar-open, .gtile-hero and .gtile-tile artwork) are
   // aria-hidden duplicates of the card's real name link, kept clickable for mouse +
   // right-click-open. They must never RECEIVE focus: focus inside an aria-hidden
   // subtree is exactly what trips Chrome's "Blocked aria-hidden ... descendant retained
@@ -1462,7 +1462,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // text-selection) without cancelling the click, so navigation and open-in-new-tab
   // still fire. tabindex="-1" already keeps them out of the tab order.
   gallery?.addEventListener('mousedown', (e) => {
-    if ((e.target as HTMLElement).closest('.gcar-open, .gtile-hero')) e.preventDefault();
+    if ((e.target as HTMLElement).closest('.gcar-open, .gtile-hero, a.gtile-tile[aria-hidden="true"]')) e.preventDefault();
   });
 
   const searchStatus = viewEl.querySelector<HTMLElement>('.gallery-search-status');

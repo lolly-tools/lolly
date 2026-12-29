@@ -547,3 +547,35 @@ test('Utilities view restores return focus to utility view cards without relying
   assert.equal(secondMount.restoreReturnFocus(), null);
   secondMount.destroy();
 });
+
+test('touch and pen focus between release and click never show keyboard hints, even on return', () => {
+  for (const pointerType of ['touch', 'pen']) {
+    const { viewEl, gridEl, posterTile } = buildGalleryDom();
+    const mount = () => mountGalleryPlay({
+      viewEl, gridEl, scope: 'direct-' + pointerType,
+      canAddToProjects: () => true, onAddToProjects: () => {},
+      onOpenOptions: () => assert.fail('a quick tap is not a hold'),
+    });
+    const play = mount();
+    const link = posterTile.querySelector<HTMLElement>('.gtile-name')!;
+    const pointer = { bubbles: true, pointerType, pointerId: 3 };
+    link.dispatchEvent(new FakePointerEvent('pointerdown', pointer));
+    assert.equal(getPlayState(posterTile), 'pressed');
+    link.dispatchEvent(new FakePointerEvent('pointerup', pointer));
+    link.focus();
+    assert.equal(play.strip.el.hidden, true);
+    assert.equal(play.strip.restoreEl.hidden, true);
+    assert.equal(link.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })), true);
+    play.destroy();
+
+    link.blur();
+    const back = mount();
+    back.restoreReturnFocus();
+    assert.equal(back.strip.el.hidden, true);
+    assert.equal(link.tabIndex, 0);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    link.focus();
+    assert.equal(back.strip.el.hidden, false, 'a keyboard still gets the card controls');
+    back.destroy();
+  }
+});
