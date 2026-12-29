@@ -1913,7 +1913,7 @@
   "brand-studio": {
     "the-expert-wings": {
       "slug": "brand-studio",
-      "anchor": "the-expert-sections",
+      "anchor": "shade-curves-contrast-and-print-settings",
       "label": "The expert wings"
     },
     "one-colour-a-whole-palette": {
@@ -1963,7 +1963,7 @@
     },
     "overview": {
       "slug": "brand-studio",
-      "anchor": "board",
+      "anchor": "the-board-the-bar-and-starter-items",
       "label": "Overview"
     },
     "usage-rules": {
@@ -1975,6 +1975,66 @@
       "slug": "brand-studio",
       "anchor": "every-colour-a-tool-reads",
       "label": "Roles: what tools read"
+    },
+    "the-expert-sections": {
+      "slug": "brand-studio",
+      "anchor": "shade-curves-contrast-and-print-settings",
+      "label": "The expert sections"
+    },
+    "the-rooms": {
+      "slug": "brand-studio",
+      "anchor": "links-to-each-room",
+      "label": "The rooms"
+    },
+    "board": {
+      "slug": "brand-studio",
+      "anchor": "the-board-the-bar-and-starter-items",
+      "label": "Board"
+    },
+    "starter-and-yours": {
+      "slug": "brand-studio",
+      "anchor": "the-board-the-bar-and-starter-items",
+      "label": "Starter and yours"
+    },
+    "starter": {
+      "slug": "brand-studio",
+      "anchor": "the-board-the-bar-and-starter-items",
+      "label": "Starter"
+    },
+    "yours": {
+      "slug": "brand-studio",
+      "anchor": "the-board-the-bar-and-starter-items",
+      "label": "Yours"
+    },
+    "as-the-palette-grows": {
+      "slug": "brand-studio",
+      "anchor": "the-first-colour",
+      "label": "As the palette grows"
+    },
+    "explore-shades-harmonies": {
+      "slug": "brand-studio",
+      "anchor": "find-more-colours",
+      "label": "Explore shades & harmonies"
+    },
+    "find-matching-colours": {
+      "slug": "brand-studio",
+      "anchor": "find-more-colours",
+      "label": "Find matching colours"
+    },
+    "committing-a-generated-palette": {
+      "slug": "brand-studio",
+      "anchor": "rebuild-the-whole-palette",
+      "label": "Committing a generated palette"
+    },
+    "the-compare-stage": {
+      "slug": "brand-studio",
+      "anchor": "type",
+      "label": "The compare stage"
+    },
+    "what-a-reference-reads-and-the-design-context-report": {
+      "slug": "brand-studio",
+      "anchor": "review-a-reference",
+      "label": "What a reference reads, and the design context report"
     }
   },
   "search": {
@@ -2557,6 +2617,145 @@
       "slug": "casting",
       "anchor": "iphone-and-ipad",
       "label": "Verification boundaries"
+    }
+  },
+  "collaborating-with-agents": {
+    "what-you-bring-what-the-model-brings-and-what-lolly-holds-steady": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-a-chat-for-a-finished-file",
+      "label": "Ask a chat for a finished file"
+    },
+    "what-you-bring": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-a-chat-for-a-finished-file",
+      "label": "Ask a chat for a finished file"
+    },
+    "what-the-model-brings": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-a-chat-for-a-finished-file",
+      "label": "Ask a chat for a finished file"
+    },
+    "on-your-phone-or-tablet": {
+      "slug": "collaborating-with-agents",
+      "anchor": "siri-cutouts-and-text-reading-on-a-phone",
+      "label": "On your phone or tablet"
+    },
+    "open-a-tool-with-siri-or-apple-shortcuts": {
+      "slug": "collaborating-with-agents",
+      "anchor": "siri-cutouts-and-text-reading-on-a-phone",
+      "label": "Siri and Apple Shortcuts"
+    },
+    "lift-cutouts-read-text-and-caption-voice-clips-on-the-device": {
+      "slug": "collaborating-with-agents",
+      "anchor": "siri-cutouts-and-text-reading-on-a-phone",
+      "label": "Cutouts, text and captions on the device"
+    },
+    "finish-an-agent-drafted-link-on-mobile-with-compare-looks": {
+      "slug": "collaborating-with-agents",
+      "anchor": "siri-cutouts-and-text-reading-on-a-phone",
+      "label": "Finish a link on a phone"
+    },
+    "in-your-browser-with-built-in-and-downloadable-models": {
+      "slug": "collaborating-with-agents",
+      "anchor": "co-edit-an-open-tab-from-your-browser-s-assistant",
+      "label": "In your browser"
+    },
+    "co-edit-an-open-tab-from-your-browser-s-assistant-sidebar-webmcp": {
+      "slug": "collaborating-with-agents",
+      "anchor": "co-edit-an-open-tab-from-your-browser-s-assistant",
+      "label": "Your browser's assistant (WebMCP)"
+    },
+    "check-hardware-readiness-and-cache-offline-packs-before-a-flight": {
+      "slug": "collaborating-with-agents",
+      "anchor": "download-models-before-you-travel",
+      "label": "Download models before you travel"
+    },
+    "on-your-computer-with-local-models-and-desktop-agents": {
+      "slug": "collaborating-with-agents",
+      "anchor": "use-a-local-model-with-no-cloud-account",
+      "label": "Local models on your computer"
+    },
+    "pair-claude-code-codex-gemini-cli-copilot-cursor-or-vs-code": {
+      "slug": "collaborating-with-agents",
+      "anchor": "let-a-desktop-agent-work-in-the-open-document",
+      "label": "Pair a desktop agent"
+    },
+    "why-agent-edits-in-lolly-are-safe-to-try": {
+      "slug": "collaborating-with-agents",
+      "anchor": "edit-an-open-design-with-an-agent",
+      "label": "Undo an agent edit"
+    },
+    "with-any-frontier-chat-model": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-a-chat-for-a-finished-file",
+      "label": "Use a chat model"
+    },
+    "worked-example-a-connected-mcp-chat-that-hands-back-a-file-and-an-editable-link": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-a-chat-for-a-finished-file",
+      "label": "A chat that returns a file and a link"
+    },
+    "worked-example-b-invite-a-chat-assistant-into-a-live-document-you-have-open": {
+      "slug": "collaborating-with-agents",
+      "anchor": "edit-an-open-design-with-an-agent",
+      "label": "Invite an assistant into an open document"
+    },
+    "worked-example-c-zero-plugin-url-handoff-on-a-locked-down-browser-or-mobile-chat": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-for-a-link-when-connectors-are-blocked",
+      "label": "A link from any text chat"
+    },
+    "connected-to-lolly-work-with-your-team": {
+      "slug": "collaborating-with-agents",
+      "anchor": "agents-in-lolly-work",
+      "label": "Agents in Lolly Work"
+    },
+    "pick-the-narrowest-invitation-scope-for-the-job": {
+      "slug": "collaborating-with-agents",
+      "anchor": "agents-in-lolly-work",
+      "label": "What an invitation covers"
+    },
+    "tag-agent-in-canvas-comments-and-batch-matrix-exception-cells": {
+      "slug": "collaborating-with-agents",
+      "anchor": "mention-an-agent-in-a-comment",
+      "label": "Mention an agent in a comment"
+    },
+    "stay-within-organisation-ai-policy-automatically": {
+      "slug": "collaborating-with-agents",
+      "anchor": "organisation-ai-policy",
+      "label": "Organisation AI policy"
+    },
+    "privacy-creative-rights-and-content-credentials": {
+      "slug": "collaborating-with-agents",
+      "anchor": "what-stays-on-your-device",
+      "label": "Privacy"
+    },
+    "what-stays-on-your-device-versus-what-crosses-an-invitation": {
+      "slug": "collaborating-with-agents",
+      "anchor": "what-stays-on-your-device",
+      "label": "What stays on your device"
+    },
+    "creative-rights-and-honest-content-credentials": {
+      "slug": "collaborating-with-agents",
+      "anchor": "content-credentials-for-work-made-with-a-model",
+      "label": "Content Credentials"
+    },
+    "where-to-go-next": {
+      "slug": "collaborating-with-agents",
+      "anchor": "next",
+      "label": "Next"
+    }
+  },
+  "utilities": {
+    "change-a-format-or-a-size": {
+      "slug": "utilities",
+      "anchor": "convert",
+      "label": "Convert"
+    },
+    "strip-hidden-data-and-redact": {
+      "slug": "utilities",
+      "anchor": "hidden-data-and-redact",
+      "label": "Hidden data and Redact"
     }
   }
 }
