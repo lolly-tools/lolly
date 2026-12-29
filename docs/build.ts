@@ -8,7 +8,9 @@ import type { ProductionCopy } from './production-section.ts';
 import { DOCS_FOOTER_MARKER } from '../shells/web/src/lib/ask/chunks.ts';
 import { movedSectionLinks } from './section-moves.ts';
 import { readRegistry } from './navigation.ts';
-import { expandVersionTokens, readVersionFacts } from './version-tokens.ts';
+import { expandVersionTokens, readAppVersion, readVersionFacts } from './version-tokens.ts';
+import { sourceDates } from './page-dates.ts';
+import { HUB_SLUGS, convertHubGroups, formatHubGroups, musicHubGroups, relatedConversions, type HubGroup } from './hub-pages.ts';
 import { syncDocsNavigation } from '../scripts/sync-docs-navigation.ts';
 import { publicWorkMarkdown, workApplicability } from './work-pages.ts';
 import { resolveSourceLink, unpublishedLinks } from './doc-links.ts';
@@ -27,7 +29,7 @@ import { TUNE_CREDIT as MUSIC_CREDIT } from '../engine/src/tune-provenance.ts';
 import { buildAgentDocs, buildAgentInstructions, AGENT_FILES, HELM_SCHEMAS } from './agents-pages.ts';
 // The document model specification (plan 276): its own web document under
 // /info/spec/document-model/, built from docs/spec/document-model/*.md.
-import { buildSpecPages, SPEC_BASE, SPEC_TWIN_FILE } from './spec-pages.ts';
+import { buildSpecPages, readSpecChapters, SPEC_BASE, SPEC_SRC_DIR, SPEC_TWIN_FILE } from './spec-pages.ts';
 import { readShotProvenance } from './shot-provenance.ts';
 import { diagramRecipes } from './diagram-recipes.ts';
 import { scan as scanVernacular, staleAllows as staleVernacularAllows } from '../scripts/check-docs-vernacular.ts';
@@ -133,6 +135,7 @@ import {
   buildFormatPageModel,
   buildConvertPageModel,
   llmsFormatsSection,
+  tokenSlug,
   METADATA_LABEL,
   type FmtMetadata,
   type FmtCatalog as SideDoorCatalog,
@@ -203,6 +206,8 @@ const DOCS_REGISTRY = readRegistry();
 // The versions %work{…} and %download{…} expand to (docs/version-tokens.ts): read once,
 // so a bad value in the manifest or downloads.json stops the build before any page.
 const VERSION_FACTS = readVersionFacts();
+/** The Lolly release this checkout is, for the structured data. */
+const APP_VERSION = readAppVersion();
 syncDocsNavigation(undefined, true);
 
 interface Page {
@@ -238,6 +243,9 @@ interface Page {
   // header, nav, footer and theme every other page wears, without the pathway rail
   // it does not belong to. Built in build()'s per-locale loop, never in pages[].
   generated?: boolean;
+  // The title in search results and share tags, for a generated page. A guide's is in
+  // docs/manifest.json.
+  searchTitle?: string;
   // A page that carries its OWN navigation, which stands in for the pathway rail:
   // the aside, and the same list inside the phone menu under its own heading. The
   // specification chapters (docs/spec-pages.ts) use it. A reader who has entered a
@@ -3183,7 +3191,7 @@ function workApplicationLd() {
   return {
     '@type': 'SoftwareApplication', '@id': url + '#software', name: 'Lolly Work', url,
     sameAs: ['https://github.com/lolly-tools/lolly-work'],
-    applicationCategory: 'BusinessApplication', operatingSystem: 'Linux',
+    applicationCategory: 'BusinessApplication', operatingSystem: 'Linux', softwareVersion: VERSION_FACTS.work.version,
     license: CODE_LICENSE_URL,
     publisher: { '@id': SITE_URL + '/#organization' },
   };
@@ -3200,6 +3208,7 @@ function sideDoorJsonLd(opts: { name: string; description: string; appDescriptio
     isRelatedTo: workApplicationLd(),
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
+    softwareVersion: APP_VERSION,
     description: opts.appDescription ?? SITE_DESCRIPTION,
     url: publicPageUrl('en', 'index'),
     softwareHelp: publicPageUrl('en', 'index'),
@@ -3226,27 +3235,31 @@ function sideDoorJsonLd(opts: { name: string; description: string; appDescriptio
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
 
-/** The shared in-content footer both side-door page kinds carry: the why-free
- *  line, then three onward paths (do it, browse every format, learn the app).
- *  Three real routes because a side-door searcher is the likeliest first-time
- *  visitor, and one competitor link was their only exit before. */
-function sideDoorFoot(lang: Lang, appHash: string): string {
+/** The last lines of a format, conversion or hub page: why Lolly is free, and two pages to
+ *  read next. The person arrived from a search and may not know Lolly. */
+function sideDoorFoot(lang: Lang): string {
   return `<footer class="sidedoor-foot">
     <p class="sidedoor-foot-why"><strong>${esc(t('Why is this free?'))}</strong> ${esc(t('Lolly is open source and made by SUSE, who use it every day.'))}</p>
     <nav class="sidedoor-foot-links">
-      <a class="sidedoor-foot-link" href="${esc(appHref(lang, appHash))}">${esc(t('Do it now'))} <span aria-hidden="true">→</span></a>
-      <a class="sidedoor-foot-link" href="${esc(localeHref(lang, 'formats'))}">${esc(t('Every format Lolly can open and make'))}</a>
+      <a class="sidedoor-foot-link" href="${esc(localeHref(lang, 'what-is-lolly'))}">${esc(t('What is Lolly?'))}</a>
       <a class="sidedoor-foot-link" href="${esc(localeHref(lang, 'quickstart'))}">${esc(t('Start with the quickstart'))}</a>
     </nav>
   </footer>`;
 }
 
-/** The one contrast line every side-door page carries above the fold. The person
- *  arriving here searched a format or a conversion and normally lands on an
- *  upload site; category prose only, no vendor named. */
-function sideDoorContrastLine(): string {
-  return `<p class="sidedoor-contrast">${esc(t('Most tools like this are upload sites: your file goes to their server, and ads pay the bill. Lolly runs on your device, so your file stays with you.'))}</p>`;
+/** The button of a generated page, and the line under it. */
+function sideDoorAction(lang: Lang, appHash: string, label: string): string {
+  return `<a class="sidedoor-cta" href="${esc(appHref(lang, appHash))}">${esc(label)} <span aria-hidden="true">→</span></a>
+    <p class="sidedoor-offline">${esc(t('Free, with no account. Your file stays on your device.'))}</p>`;
 }
+
+/** A row of links to the pages of one group, each with an optional icon. */
+function hubLinks(links: ReadonlyArray<{ href: string; label: string; icon?: string }>): string {
+  return `<ul class="hub-links">${links.map(l => `<li><a href="${esc(l.href)}">${l.icon ?? ''}${esc(l.label)}</a></li>`).join('')}</ul>`;
+}
+
+const convertLabel = (pair: { in: { name: string }; out: { name: string } }): string =>
+  fill(t('{from} to {to}'), { from: pair.in.name, to: pair.out.name });
 
 /** The reads/writes/round-trip line, chosen by direction (fixed labels via t()). */
 function sideDoorDirLine(dir: 'in' | 'out' | 'both'): string {
@@ -3257,91 +3270,156 @@ function sideDoorDirLine(dir: 'in' | 'out' | 'both'): string {
 }
 
 /** /info/formats/<token>/ - one page per register format. */
-function renderFormatSideDoor(model: FormatPageModel, lang: Lang): string {
+function renderFormatSideDoor(model: FormatPageModel, catalog: SideDoorCatalog, lang: Lang): string {
   const url = publicPageUrl(lang, `formats/${model.slug}`);
   const provLine = model.provenance
     ? t('Content Credentials survive this format')
     : t('This format carries no Content Credential');
   const feats = model.featureLabels
     .map((label) => `<li>${esc(label)}</li>`).join('');
+  const pairs = convertPageList(catalog).filter(p => p.inToken === model.token || p.outToken === model.token);
+  const action = model.appHash === '#/convert' ? t('Open the converter') : t('Open Lolly');
   return `<article class="sidedoor page-format">
-    ${crumbsHtml([{ label: t('Formats'), href: localeHref(lang, 'formats') }, { label: model.category }])}
+    ${crumbsHtml([{ label: t('File formats'), href: localeHref(lang, HUB_SLUGS.formats) }])}
     <h1>${esc(model.name)}</h1>
-    <p class="sidedoor-full">${esc(model.full)}</p>
+    ${model.full === model.name ? '' : `<p class="sidedoor-full">${esc(model.full)}</p>`}
     <p class="sidedoor-dir">${sideDoorDirLine(model.dir)}</p>
     <p class="sidedoor-lead">${esc(model.desc)}</p>
-    ${sideDoorContrastLine()}
-    <ul class="sidedoor-promise">
-      <li>${esc(t('Runs on your device'))}</li>
-      <li>${esc(t('Free, no account'))}</li>
-    </ul>
-    <a class="sidedoor-cta" href="${esc(appHref(lang, model.appHash))}">${esc(t('Do it now'))} <span aria-hidden="true">→</span></a>
+    ${sideDoorAction(lang, model.appHash, action)}
     <section class="sidedoor-detail">
-      <h2>${esc(t('What Lolly supports'))}</h2>
+      <h2 id="what-lolly-supports">${esc(t('What Lolly supports'))}</h2>
       ${feats ? `<ul class="sidedoor-feats">${feats}</ul>` : ''}
       <p class="sidedoor-prov">${esc(provLine)}</p>
-      <p class="sidedoor-offline">${esc(t('Everything happens on your device, so it works with the Wi-Fi off.'))}</p>
     </section>
+    ${pairs.length ? `<section class="sidedoor-detail">
+      <h2 id="convert">${esc(t('Convert'))}</h2>
+      ${hubLinks(pairs.map(p => ({ href: localeHref(lang, `convert/${p.slug}`), label: convertLabel(p) })))}
+    </section>` : ''}
     ${sideDoorJsonLd({ name: model.name, description: model.description, url, featureList: model.featureLabels })}
-    ${sideDoorFoot(lang, model.appHash)}
+    ${sideDoorFoot(lang)}
   </article>`;
 }
 
+/** The instruction on a conversion page: what to press, in order, for each place in the app
+ *  that makes a conversion (ConvertRoute in ./formats-pages.ts). */
+function convertSteps(model: ConvertPageModel): string {
+  const names = { from: model.inName, to: model.outName, option: model.option };
+  const step = (icon: string, title: string, text: string): string =>
+    `- <!--i:eti-${icon}--> **${fill(t(title), names)}** ${fill(t(text), names)}`;
+  const steps = model.route === 'convert' ? [
+      step('upload', 'Add your {from} file', 'Open the converter. Drop the file on the page, or press **Choose files**.'),
+      step('file', 'Choose {to}', 'Under **Output format**, pick **{option}**.'),
+      step('download', 'Download the copy', 'Press **Create copy**, then **Download**.'),
+    ]
+    : model.route === 'library' ? [
+      step('upload', 'Add your {from}', 'Open Assets and press **Add files**.'),
+      step('checklist', 'Choose the pages', 'Each page you pick is added to your library as an {to}.'),
+      step('download', 'Download the {to}', 'Open a page in your library, press **Download**, then choose **{to}**.'),
+    ] : [
+      step('image', 'Add your {from}', 'Open Lolly Design and drop the picture on the canvas.'),
+      step('pen-tool', 'Trace the picture', 'Right-click the picture and choose **Trace image…**. Pick **Logo** or **Line art**, then press **Trace**.'),
+      step('download', 'Export the {to}', 'Hide the picture under the new shapes, then export as {to}.'),
+    ];
+  return mdToHtml(`::: steps\n${steps.join('\n')}\n:::`);
+}
+
+/** What a reader has to know about one conversion, where there is something. */
+function convertNote(model: ConvertPageModel, lang: Lang): string {
+  if (model.route === 'trace') return `<p>${esc(t('Logos and line art trace well. A photograph usually has too many shapes to trace.'))}</p>`;
+  if (model.outToken !== 'PDF') return '';
+  return model.inToken === 'SVG'
+    ? `<p>${esc(t('The PDF contains a picture of your SVG. To keep the shapes as vectors, place the SVG in Lolly Design and export a PDF from there.'))}</p>`
+    : `<p>${esc(t('Each picture becomes a PDF with one page.'))} <a href="${esc(appHref(lang, '#/tool/pages'))}">${esc(t('Put several pictures in one PDF'))}</a></p>`;
+}
+
 /** /info/convert/<in>-to-<out>/ - one page per curated conversion pair. */
-function renderConvertSideDoor(model: ConvertPageModel, lang: Lang): string {
+function renderConvertSideDoor(model: ConvertPageModel, catalog: SideDoorCatalog, lang: Lang): string {
   const url = publicPageUrl(lang, `convert/${model.slug}`);
-  const provLine = model.provenance
-    ? t('Content Credentials survive this format')
-    : t('This format carries no Content Credential');
-  // What carries over (plans/144 O1): the static twin of the converter's own
-  // disclosure line. The container names come from the register (the input's
-  // reads intersected with the output's writes); the sentence after them is the
-  // carry story for this KIND of pair, so a page never promises a carry the
-  // pipeline does not perform.
-  const carryTail = model.carryKind === 'converter'
+  // The same line the converter shows for this kind of pair, so the page and the app agree
+  // on what the new file keeps.
+  const carry = model.carryKind === 'converter'
     ? t('The converter moves the description, author, copyright and capture date into the new file. Location stays behind unless you turn it on, and a Content Credential cannot be copied: it is bound to the original bytes.')
     : model.carryKind === 'font'
       ? t('Every table in the font, its name and licence records included, passes through untouched.')
       : t('Nothing embedded carries over: the new file is written fresh with Lolly\'s own details, and your original keeps its own.');
-  const carryNames = model.carryKind === 'converter' && model.carriesLabels.length
-    ? `${model.carriesLabels.join(', ')} - `
-    : '';
-  const carryLine = `${t('What carries over')}: ${carryNames}${carryTail}`;
-  const outFeats = model.outFeatureLabels.map((label) => `<li>${esc(label)}</li>`).join('');
+  const action = model.route === 'convert' ? t('Open the converter') : model.route === 'library' ? t('Open Assets') : t('Open Lolly Design');
+  const pages = [
+    { href: localeHref(lang, `formats/${tokenSlug(model.inToken)}`), label: fill(t('About {format}'), { format: model.inName }) },
+    { href: localeHref(lang, `formats/${tokenSlug(model.outToken)}`), label: fill(t('About {format}'), { format: model.outName }) },
+  ];
   return `<article class="sidedoor page-convert">
-    ${crumbsHtml([{ label: t('Formats'), href: localeHref(lang, 'formats') }])}
+    ${crumbsHtml([{ label: t('Convert a file'), href: localeHref(lang, HUB_SLUGS.convert) }])}
     <h1>${esc(model.title)}</h1>
-    <div class="sidedoor-convert-cols">
-      <div class="sidedoor-col">
-        <span class="sidedoor-col-label">${esc(t('What goes in'))}</span>
-        <strong>${esc(model.inName)}</strong>
-        <p>${esc(model.inDesc)}</p>
-      </div>
-      <span class="sidedoor-convert-arrow" aria-hidden="true">→</span>
-      <div class="sidedoor-col">
-        <span class="sidedoor-col-label">${esc(t('What comes out'))}</span>
-        <strong>${esc(model.outName)}</strong>
-        <p>${esc(model.outDesc)}</p>
-      </div>
-    </div>
-    ${sideDoorContrastLine()}
-    <ul class="sidedoor-promise">
-      <li>${esc(t('Runs on your device'))}</li>
-      <li>${esc(t('Free, no account'))}</li>
-      <li>${esc(t('Nothing is uploaded'))}</li>
-    </ul>
-    <a class="sidedoor-cta" href="${esc(appHref(lang, model.appHash))}">${esc(t('Do it now'))} <span aria-hidden="true">→</span></a>
+    ${convertSteps(model)}
+    ${sideDoorAction(lang, model.appHash, action)}
+    ${convertNote(model, lang)}
     <section class="sidedoor-detail">
-      <h2>${esc(t('What Lolly supports'))}</h2>
-      ${outFeats ? `<ul class="sidedoor-feats">${outFeats}</ul>` : ''}
-      <p class="sidedoor-carry">${esc(carryLine)}</p>
-      <p class="sidedoor-prov">${esc(provLine)}</p>
-      <p class="sidedoor-offline">${esc(t('Everything happens on your device, so it works with the Wi-Fi off.'))}</p>
+      <h2 id="what-carries-over">${esc(t('What carries over'))}</h2>
+      <p>${esc(carry)}</p>
+    </section>
+    <section class="sidedoor-detail">
+      <h2 id="more-conversions">${esc(t('More conversions'))}</h2>
+      ${hubLinks([...relatedConversions(model, catalog).map(p => ({ href: localeHref(lang, `convert/${p.slug}`), label: convertLabel(p) })), ...pages])}
     </section>
     ${sideDoorJsonLd({ name: model.title, description: model.description, url, featureList: model.outFeatureLabels })}
-    ${sideDoorFoot(lang, model.appHash)}
+    ${sideDoorFoot(lang)}
   </article>`;
 }
+
+// ── The hubs over the generated pages ───────────────────────────────────────
+// /info/formats/, /info/convert/ and /info/music/: the pages below each, grouped by what a
+// person wants to do. The groups are pure data in ./hub-pages.ts; the look is
+// shells/web/src/styles/parts/docs-hubs.css.
+
+function hubGroupsHtml<Item>(groups: ReadonlyArray<HubGroup<Item>>, link: (item: Item) => { href: string; label: string; icon?: string }): string {
+  return `<div class="hub-groups">${groups.map(g => `<section class="hub-group">
+      <h2 id="${esc(g.id)}"><span class="hub-icon" aria-hidden="true">${docIcon(g.icon)}</span>${esc(t(g.title))}</h2>
+      ${hubLinks(g.items.map(link))}
+    </section>`).join('\n')}</div>`;
+}
+
+interface HubPage { slug: string; title: string; searchTitle: string; description: string; render: (lang: Lang) => string }
+
+const hubPages = (catalog: SideDoorCatalog): HubPage[] => [
+  {
+    slug: HUB_SLUGS.formats,
+    title: 'File formats',
+    searchTitle: 'File formats, grouped by use',
+    description: 'Find a picture, video, sound, document, design or font format. Each page has what Lolly can do with the file and what it keeps.',
+    render: lang => `<p class="sidedoor-lead">${esc(t('Choose a format to see what it is for and whether Lolly opens it, makes it or does both.'))}</p>
+      ${hubGroupsHtml(formatHubGroups(catalog), f => ({ href: localeHref(lang, `formats/${tokenSlug(f.token)}`), label: f.name }))}
+      <p class="hub-more"><a href="${esc(localeHref(lang, 'formats'))}">${esc(t('Compare every format in one table'))}</a> <a href="${esc(localeHref(lang, HUB_SLUGS.convert))}">${esc(t('Convert a file'))}</a></p>`,
+  },
+  {
+    slug: HUB_SLUGS.convert,
+    title: 'Convert a file',
+    searchTitle: 'Free file converter, on your own device',
+    description: 'Convert HEIC, JPG, PNG, WebP, AVIF, TIFF, SVG, PDF and font files in your browser. Free, with no account and nothing to upload.',
+    render: lang => `<p class="sidedoor-lead">${esc(t('Drop a file, pick the format you need and download the copy. You can add up to 20 pictures at once.'))}</p>
+      ${sideDoorAction(lang, '#/convert', t('Open the converter'))}
+      ${hubGroupsHtml(convertHubGroups(catalog), p => ({ href: localeHref(lang, `convert/${p.slug}`), label: convertLabel(p) }))}
+      <p class="hub-more"><a href="${esc(localeHref(lang, 'utilities'))}#convert">${esc(t('Everything the converter takes'))}</a> <a href="${esc(localeHref(lang, HUB_SLUGS.formats))}">${esc(t('File formats'))}</a></p>`,
+  },
+  {
+    slug: HUB_SLUGS.music,
+    title: 'Background music by use',
+    searchTitle: 'Free background music, by use',
+    description: 'Free background music for videos, podcasts, games, shops and study. Hear a sample of each genre, then make a track of your own.',
+    render: lang => {
+      const shown = MUSIC_REGISTER.genres;
+      const link = (mood: LofiMood): { href: string; label: string; icon: string } =>
+        ({ href: localeHref(lang, genrePageSlug(mood)), label: genreTitle(mood), icon: genreIconSvg(mood, 20) });
+      const all = shown.map(g => g.id).sort((a, b) => genreTitle(a).localeCompare(genreTitle(b), 'en', { sensitivity: 'base' }));
+      return `<p class="sidedoor-lead">${esc(t('Choose a genre to hear a sample and make a track. The music is free, even for commercial work, with a credit to Lolly.'))}</p>
+      ${hubGroupsHtml(musicHubGroups(shown), link)}
+      <section class="hub-all">
+        <h2 id="every-genre">${esc(t('Every genre, A to Z'))}</h2>
+        ${hubLinks(all.map(link))}
+      </section>
+      <p class="hub-more"><a href="${esc(localeHref(lang, MUSIC_HUB))}#free-with-credit">${esc(t('How to credit the music'))}</a> <a href="${esc(localeHref(lang, MUSIC_GUIDE))}">${esc(t('How to use the music generator'))}</a></p>`;
+    },
+  },
+];
 
 // ── Music: the genre pages and the background music hub ─────────────────────
 // One generated page per genre at /info/music/<slug>/ and the hub page
@@ -3549,6 +3627,7 @@ function renderMusicGenrePage(copy: GenreCopy, group: GenreCategory, lang: Lang)
     <section class="sidedoor-detail" id="more-genres">
       <h2>${esc(t('Try another genre'))}</h2>
       <ul class="music-grid">${related.map(r => musicCardHtml(r, lang)).join('')}</ul>
+      <p class="hub-more"><a href="${esc(localeHref(lang, HUB_SLUGS.music))}">${esc(t('Find music by use'))}</a></p>
       <p><a href="${esc(localeHref(lang, MUSIC_HUB))}">${esc(t('Every genre, with a sample of each'))}</a> · <a href="${esc(localeHref(lang, MUSIC_GUIDE))}">${esc(t('How to use the music generator'))}</a></p>
     </section>
     ${jsonLd(ld)}
@@ -3631,6 +3710,8 @@ const INFO_OPAL_TOKENS = `:root,[data-theme="light"]{--background:48 45.5% 95.7%
 // APP_TOKENS above: the web shell imports this same file, and a comment stripped
 // here would be a comment missing there.
 const LANDING_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-landing.css'), 'utf-8');
+// The hub pages and the conversion pages, shared with the in-app reader in the same way.
+const HUBS_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-hubs.css'), 'utf-8');
 // The credential mark on a picture, shared with the in-app reader in the same way.
 const CREDENTIAL_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-credential.css'), 'utf-8');
 // The reading components' stylesheet (plan 277), shared verbatim with the in-app reader
@@ -5867,7 +5948,8 @@ function localeHref(lang: Lang, slug: string): string {
   // convert/heic-to-jpg) and is served from its own folder as .../index.html,
   // so its URL is the directory, not a .html file. No hand-authored page slug
   // has a slash, so this branch only ever fires for the generated pages.
-  if (slug.includes('/')) return lang === 'en' ? `/info/${slug}/` : `/info/${lang}/${slug}/`;
+  // A hub's slug is its folder's index (formats/index), and its URL is the folder.
+  if (slug.includes('/')) return (lang === 'en' ? `/info/${slug}/` : `/info/${lang}/${slug}/`).replace(/\/index\/$/, '/');
   const file = slug === 'index' ? 'index.html' : `${pathSlug(slug)}.html`;
   return lang === 'en' ? `/info/${file}` : `/info/${lang}/${file}`;
 }
@@ -6666,6 +6748,24 @@ function crumbsHtml(steps: ReadonlyArray<{ label: string; href?: string }>, extr
   return `<ol class="docs-crumbs${extraClass ? ` ${extraClass}` : ''}">${items}</ol>`;
 }
 
+/** The page's place in the site, for a search result: the guides, the section or the hub it
+ *  is in, and the page. The genre pages have their own list in their structured data. */
+function breadcrumbLd(lang: Lang, page: Page): string {
+  if (page.isLanding || page.slug.startsWith(`${MUSIC_BASE}/`) && page.slug !== HUB_SLUGS.music) return '';
+  const steps: Array<{ name: string; slug: string }> = [{ name: t('Documentation'), slug: 'index' }];
+  const folder = page.slug.split('/')[0];
+  if (page.slug.startsWith(`${SPEC_BASE}/`)) steps.push({ name: t('Document model'), slug: 'document-model' });
+  else if (folder === 'formats' && page.generated && page.slug !== HUB_SLUGS.formats) steps.push({ name: t('File formats'), slug: HUB_SLUGS.formats });
+  else if (folder === 'convert' && page.slug !== HUB_SLUGS.convert) steps.push({ name: t('Convert a file'), slug: HUB_SLUGS.convert });
+  else if (page.pathway && PATHWAY_HUB[page.pathway] !== page.slug) steps.push({ name: t(SIDEBARS[page.pathway].title), slug: PATHWAY_HUB[page.pathway] });
+  steps.push({ name: t(page.title), slug: page.slug });
+  return jsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: steps.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, item: publicPageUrl(lang, s.slug) })),
+  });
+}
+
 function pageWayfinding(lang: Lang, page: Page): { trail: string; pager: string } {
   const pathway = page.pathway;
   if (!pathway) return { trail: '', pager: '' };
@@ -6976,7 +7076,7 @@ function minifyCss(css: string): string {
     .replace(/\n{2,}/g, '\n')
     .trim();
 }
-const DOCS_CSS = minifyCss(CSS + '\n' + PROSE_CSS + '\n' + EDITION_CSS + '\n' + COMPONENTS_CSS);
+const DOCS_CSS = minifyCss(CSS + '\n' + PROSE_CSS + '\n' + HUBS_CSS + '\n' + EDITION_CSS + '\n' + COMPONENTS_CSS);
 const DOCS_CSS_FILE = `docs.${fingerprint(DOCS_CSS)}.css`;
 const DOCS_LANDING_CSS = minifyCss('@layer base, primitives, chrome, views, overrides, a11y;\n' + LANDING_CSS + '\n@layer views { .hero-wrap{--green:hsl(var(--band-accent));--hero-cta-ink:#09141a} }');
 const FORM_CSS = minifyCss(['info-form', 'info-tenets'].map(name =>
@@ -7043,7 +7143,7 @@ function lastCheckedIso(md: string): string | undefined {
  *  `searchTitle` where it has one. A language without a translation of that line keeps the
  *  translated page title. */
 function searchTitle(page: Page): string {
-  const line = DOCS_REGISTRY.pages.find(p => p.slug === page.slug)?.searchTitle;
+  const line = page.searchTitle ?? DOCS_REGISTRY.pages.find(p => p.slug === page.slug)?.searchTitle;
   return line && (activeLang === 'en' || t(line) !== line) ? t(line) : t(page.title);
 }
 
@@ -7235,6 +7335,7 @@ ${DOCS_CSS_LINK}${isLanding || page.immersive ? `\n${DOCS_LANDING_CSS_LINK}` : '
 ${isForm || page.slug === 'tenets' ? `<link rel="stylesheet" href="/info/${FORM_CSS_FILE}">` : ''}
 ${pageJsonLd}
 ${faqJsonLd}
+${breadcrumbLd(lang, page)}
 ${isForm ? `<script defer src="/info/${FORM_JS_FILE}"></script>` : ''}
 ${NOSCRIPT_NAV}
 </head>
@@ -7325,7 +7426,7 @@ Machine-readable specifications and schemas:
 - Discovery record: ${SITE_URL}/.well-known/lolly.json
 - Format claims: ${SITE_URL}/info/capabilities.json
 - Lolly Tools Helm values schema: ${HELM_SCHEMAS.tools}
-- Lolly Work 1.3.1 Helm values schema: ${HELM_SCHEMAS.work}
+- Lolly Work ${VERSION_FACTS.work.version} Helm values schema: ${HELM_SCHEMAS.work}
 - Sovereign profile values schema: ${HELM_SCHEMAS.sovereign}
 - Policy and contract JSON Schemas: https://github.com/lolly-tools/lolly/tree/main/schemas
 
@@ -7573,7 +7674,18 @@ async function build() {
   }
   const englishGuideHeadings = new Map<string, PageHeadings>();
   const englishDetails = new Map<string, string[]>();
-  const englishDateModified = new Map<string, string>();
+  // The date a page states is the one its own text gives ("Last checked", or front matter),
+  // then the last commit to its source. The sitemap's date is always the commit's, since a
+  // page can change after the day its facts were checked.
+  const committed = sourceDates(repoRoot, ['docs']);
+  const lastCommit = (path: string): string | undefined => committed.get(relative(repoRoot, path).split(sep).join('/'));
+  const checkedOn = new Map<string, string>();
+  const pageDates = new Map<string, string>();
+  const datePage = (url: string, path: string): string | undefined => {
+    const date = lastCommit(path);
+    if (date) pageDates.set(url, date);
+    return date;
+  };
   if (BUILT_LANGS[0] !== 'en') throw new Error('English must be built first: its headings place every locale\'s tool guide rows.');
   for (const lang of BUILT_LANGS) {
     activeCatalog = loadSiteCatalog(lang);
@@ -7620,8 +7732,8 @@ async function build() {
       if (page.headingId && srcPath === resolvePageSrc(page, 'en')) content = content.replace(/(<h1\b[^>]*\bid=")[^"]+(")/, `$1${page.headingId}$2`);
       if (lang === 'en') {
         englishDetails.set(page.slug, detailIds(content));
-        const mod = lastCheckedIso(md);
-        if (mod) englishDateModified.set(page.slug, mod);
+        const checked = lastCheckedIso(md);
+        if (checked) checkedOn.set(page.slug, checked);
       } else {
         if (page.slug === 'what-is-lolly') {
           content = content.replace(`<p>${esc(formKeys.intro)}</p>`, `<p>${esc(t(formKeys.intro))}</p>`);
@@ -7639,7 +7751,8 @@ async function build() {
       const images = discoveryImages(content, src => existsSync(resolve(outDir, src.slice('/info/'.length))))
         .map(src => SITE_URL + src);
       if (images.length && indexedLanguages(page.slug).includes(lang)) pageImages.set(publicPageUrl(lang, page.slug), images);
-      const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md, images, englishDateModified.get(page.slug)));
+      const modified = datePage(publicPageUrl(lang, page.slug), srcPath);
+      const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md, images, checkedOn.get(page.slug) ?? modified));
       auditLinks(localeHref('en', page.slug), lang, html);
       const outFile = page.slug === 'index' ? 'index.html' : `${pathSlug(page.slug)}.html`;
       if (outFile.includes('/')) mkdirSync(dirname(resolve(localeOutDir, outFile)), { recursive: true });
@@ -7711,7 +7824,7 @@ async function build() {
       const model = buildFormatPageModel(entry, sideDoorCatalog);
       const slug = `formats/${model.slug}`;
       const gp: Page = { slug, title: model.title, src: '', description: model.description, pathway: 'creators', generated: true };
-      const content = renderFormatSideDoor(model, lang);
+      const content = renderFormatSideDoor(model, sideDoorCatalog, lang);
       const html = doorizeLinks(wrapPage(lang, gp, content, ogSlugs, ''));
       auditLinks(localeHref('en', slug), lang, html);
       const dir = resolve(localeOutDir, 'formats', model.slug);
@@ -7727,7 +7840,7 @@ async function build() {
       const model = buildConvertPageModel(pair, sideDoorCatalog);
       const slug = `convert/${model.slug}`;
       const gp: Page = { slug, title: model.title, src: '', description: model.description, pathway: 'creators', generated: true };
-      const content = renderConvertSideDoor(model, lang);
+      const content = renderConvertSideDoor(model, sideDoorCatalog, lang);
       const html = doorizeLinks(wrapPage(lang, gp, content, ogSlugs, ''));
       auditLinks(localeHref('en', slug), lang, html);
       const dir = resolve(localeOutDir, 'convert', model.slug);
@@ -7760,6 +7873,22 @@ async function build() {
     }
     console.log(`✓  ${lang === 'en' ? '' : `/${lang}`}/info/${MUSIC_BASE}/ genre pages (${musicCount})`);
 
+    // The three hubs, each the index of a folder written above.
+    for (const { slug, title, searchTitle: line, description, render } of hubPages(sideDoorCatalog)) {
+      const gp: Page = { slug, title, searchTitle: line, src: '', description, pathway: 'creators', generated: true };
+      const content = `<article class="sidedoor page-hub">
+      <h1>${esc(t(title))}</h1>
+      ${render(lang)}
+      ${sideDoorFoot(lang)}
+    </article>`;
+      const html = doorizeLinks(wrapPage(lang, gp, content, ogSlugs, ''));
+      auditLinks(localeHref('en', slug), lang, html);
+      writeFileSync(resolve(localeOutDir, `${slug}.html`), html, 'utf-8');
+      searchRecords.push(...indexSections(content, slug, t(title)));
+      if (lang === 'en') sitemapUrls.push({ slug });
+    }
+    console.log(`✓  ${lang === 'en' ? '' : `/${lang}`}/info/{formats,convert,music}/ hubs`);
+
     // One index per locale, fetched lazily by the sidebar search on first use - 
     // never on page load, so a reader who doesn't search pays nothing for it.
     writeFileSync(resolve(localeOutDir, 'search-index.json'), JSON.stringify(searchRecords), 'utf-8');
@@ -7786,6 +7915,7 @@ async function build() {
   // no `pages` entry, no footer column, no stub and no page seal. docs/spec-pages.ts
   // is handed this build's renderer and page chrome so these pages cannot become a
   // second way to render a docs page.
+  const specChapters = readSpecChapters();
   const specFiles = buildSpecPages({
     render: (md) => mdToHtml(md),
     wrap: (ch, content) => doorizeLinks(wrapPage('en', {
@@ -7799,7 +7929,10 @@ async function build() {
     const published = rel.endsWith('.md') ? `${body.trimEnd()}\n\n---\n\n${DOCS_LICENSE_MD}\n` : body;
     if (rel.endsWith('.html')) {
       auditLinks(`/info/${rel}`, 'en', published);
-      sitemapUrls.push({ slug: rel.slice(0, -'.html'.length) });
+      const slug = rel.slice(0, -'.html'.length);
+      sitemapUrls.push({ slug });
+      const chapter = specChapters.find(c => slug === `${SPEC_BASE}/${c.slug}`);
+      if (chapter) datePage(publicPageUrl('en', slug), resolve(SPEC_SRC_DIR, chapter.file));
     }
     writeFileSync(path, published, 'utf-8');
   }
@@ -7844,7 +7977,8 @@ async function build() {
       const url = publicPageUrl(lang, slug);
       const art = (pageImages.get(url) ?? []).map(src =>
         `    <image:image><image:loc>${esc(src)}</image:loc></image:image>\n`).join('');
-      return `  <url>\n    <loc>${esc(url)}</loc>\n${art}${alternates}\n  </url>`;
+      const date = pageDates.get(url);
+      return `  <url>\n    <loc>${esc(url)}</loc>\n${date ? `    <lastmod>${date}</lastmod>\n` : ''}${art}${alternates}\n  </url>`;
     }).join('\n');
   }).join('\n');
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>${SITE_URL}/</loc></url>\n${urlEntries}\n</urlset>\n`;

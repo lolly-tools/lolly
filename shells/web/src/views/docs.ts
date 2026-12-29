@@ -41,6 +41,7 @@ import { updateRouteParams } from '../lib/url-state.ts';
 import '../styles/parts/docs-chrome.css';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-prose.css';
+import '../styles/parts/docs-hubs.css';
 import '../styles/parts/docs-components.css';
 import '../styles/parts/docs-credential-app.css';
 import { escape, safeHref } from '../utils.ts';

@@ -14,6 +14,7 @@
 import '../styles/parts/docs-chrome.css';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-prose.css';
+import '../styles/parts/docs-hubs.css';
 import '../styles/parts/docs-components.css';
 import '../styles/parts/docs-credential-app.css';
 import { enhanceDocsCredentials } from '../lib/docs-credential.ts';

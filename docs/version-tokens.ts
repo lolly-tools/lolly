@@ -44,6 +44,13 @@ export function readVersionFacts(root = DOCS_ROOT): VersionFacts {
   return checkVersionFacts({ work: { version: workImport.version, chart: workImport.chart }, downloads });
 }
 
+/** The Lolly release this checkout is: the web app's version, which every release sets. */
+export function readAppVersion(root = DOCS_ROOT): string {
+  const { version } = JSON.parse(readFileSync(resolve(root, 'shells/web/package.json'), 'utf8')) as { version?: string };
+  if (!version || !VERSION.test(version)) throw new Error(`shells/web/package.json: ${JSON.stringify(version)} is not a release version`);
+  return version;
+}
+
 /** Refuses a fact that is not a version, so a typo fails here, not on a published page. */
 export function checkVersionFacts(facts: VersionFacts): VersionFacts {
   const bad: string[] = [];
