@@ -2662,5 +2662,17 @@
       "anchor": "show-one-property-or-count-in-frames",
       "label": "Show one property, or count in frames"
     }
+  },
+  "formats": {
+    "why-both-ways-matters": {
+      "slug": "formats",
+      "anchor": "bringing-files-in",
+      "label": "Bringing files in"
+    },
+    "where-to-go-next": {
+      "slug": "formats",
+      "anchor": "bringing-files-in",
+      "label": "Bringing files in"
+    }
   }
 }
