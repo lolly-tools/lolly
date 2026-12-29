@@ -47,6 +47,8 @@ Compose creates for the instance.
 Your computer needs Git, Node 24 and pnpm, as in [Install Lolly Work, section 1](install.md#1-try-it-on-your-computer). Choose the owner's email:
 
 ```bash
+git clone --branch v%work{version} --depth 1 https://github.com/lolly-tools/lolly-work.git
+cd lolly-work
 pnpm install --frozen-lockfile
 node scripts/prepare-marketplace-instance.ts \
   --out ../my-lolly-work \
@@ -56,7 +58,7 @@ node scripts/prepare-marketplace-instance.ts \
 
 The folder has `compose.yaml`, a `Caddyfile`, the release record and an `.env` file with new secrets.
 
-- Copy it to a private folder such as `/srv/lolly-work`, and keep the `.env` permissions. A reboot can clear `/tmp`.
+- Copy it to a private folder on the server and keep the `.env` permissions, for example with `scp -rp ../my-lolly-work you@work.example.com:lolly-work`. A reboot can clear `/tmp`.
 - Keep the folder name and the Compose project name from now on.
 
 ::: warning Never write a new `.env` over an installed instance

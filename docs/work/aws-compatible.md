@@ -93,6 +93,8 @@ aws rds create-db-instance --db-instance-identifier lolly-work \
 Spinifex refuses the flag, because the database endpoint is a private address in the VPC.
 :::
 
+Create an empty database named `lolly` on that instance before the first start, for example with `createdb`.
+
 Lolly Work connects with full certificate verification. Put the Spinifex certificate authority
 where the server container can read the file, and set the connection to verify the host name:
 
@@ -236,7 +238,7 @@ The rate limit was raised for the test. With the default limit, one address gets
    ```
 
    `oras cp -r` copies the signature with the image, so `cosign verify` passes against your
-   registry; `cosign copy` does not copy the current signature format, on AWS ECR either. 
+   registry; `cosign copy` does not copy the current signature format, on AWS ECR either.
 4. **Install the chart.** Follow [Lolly Work on Kubernetes](platform-deployment.md) with an
    external database. Mount the Spinifex certificate authority as described in the chart's
    [PostgreSQL certificate verification](https://github.com/lolly-tools/lolly-work/blob/main/deploy/helm/POSTGRES-TLS.md),
