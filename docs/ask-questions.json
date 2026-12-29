@@ -94,14 +94,14 @@
   },
   "questions": [
     { "q": "What is Lolly?", "open": "start/what-is-lolly", "ask": ["what is lolly tools", "what does lolly do", "who is lolly for", "about lolly", "what can lolly do"], "typed": ["what can i make", "what can i make with lolly", "what can i do with lolly"] },
+    { "q": "What is Lolly Demo?", "open": "start/lolly-demo", "ask": ["how do i use lolly demo"] },
     { "q": "How does Lolly work?", "open": "start/how-lolly-works", "ask": ["how lolly works"] },
     { "q": "Is Lolly free?", "open": "create/positioning#free-forever", "ask": ["how much does lolly cost", "how much is lolly", "what does lolly cost", "do i have to pay", "is there a free version", "is it free to use", "lolly pricing", "is lolly open source", "what licence does lolly use"] },
     { "q": "Is my data private?", "open": "trust/privacy#what-stays-on-your-device", "ask": ["is my work private", "is my data safe", "where does my data go", "does my work stay on my device", "what stays on my device", "is lolly private", "are my files private", "is it safe to upload my files", "is it safe to put client files in here", "who can see my work"], "typed": ["does lolly upload my files", "are my files uploaded", "does lolly see my files"] },
     { "q": "Does Lolly use AI?", "open": "trust/without-ai", "ask": ["is lolly ai", "use lolly without ai", "does lolly need ai", "is ai used in lolly", "is this made with ai"] },
 
-    { "q": "How do I install Lolly?", "open": "start/install", "ask": ["download lolly", "get the lolly app", "install lolly on my phone", "install lolly on a computer", "install lolly on windows", "install lolly on a mac", "install lolly on linux", "lolly for windows", "lolly for mac", "lolly for linux", "is there a desktop app"] },
+    { "q": "How do I install Lolly?", "open": "start/install", "ask": ["download lolly", "get the lolly app", "install lolly on my phone", "is there a phone app", "does lolly work on my phone", "install lolly on a computer", "install lolly on windows", "install lolly on a mac", "install lolly on linux", "lolly for windows", "lolly for mac", "lolly for linux", "is there a desktop app"] },
     { "q": "How do I use Lolly on an iPhone?", "open": "start/iphone", "ask": ["install lolly on an iphone", "lolly for iphone", "is lolly in the app store"] },
-    { "q": "How do I use Lolly on a phone?", "open": "create/using#on-a-phone", "ask": ["does lolly work on my phone", "lolly on mobile", "make something on my phone", "open lolly on my phone", "is there a phone app"] },
     { "q": "How do I use Lolly on an iPad?", "open": "start/ipad", "ask": ["install lolly on an ipad", "lolly for ipad", "does lolly work on an ipad"] },
     { "q": "How do I use Lolly on Android?", "open": "start/android", "ask": ["install lolly on android", "lolly for android", "install lolly on an android phone", "is there an android app"] },
     { "q": "How do I use Lolly on a foldable phone?", "open": "start/iphone-duo", "ask": ["lolly on the iphone duo", "does lolly work on a foldable"] },

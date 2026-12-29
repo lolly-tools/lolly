@@ -127,7 +127,7 @@ const discovery = readFileSync(join(info, 'llms.txt'), 'utf8');
 for (const [lang, examples] of [['en', english], ['fr', french]] as const) {
   const dir = lang === 'en' ? info : join(info, lang);
   if (lang !== 'en' && !existsSync(join(dir, 'search-index.json'))) {
-    console.log(`${lang} skipped: this build has English only`);
+    console.log(`${lang} skipped: this build has no pages in that language`);
     continue;
   }
   const entries = prepareRecords(JSON.parse(readFileSync(join(dir, 'search-index.json'), 'utf8')));

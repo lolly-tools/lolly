@@ -83,7 +83,7 @@ test('Invite agent opens the setup sheet with the host it was given', async () =
 });
 
 /** One answer from a guide section. */
-const answer = (html: string, more: Partial<AskAnswer> & { primary?: Partial<AskPrimary> } = {}): AskAnswer => ({
+const answer = (html: string, more: Partial<Omit<AskAnswer, 'primary'>> & { primary?: Partial<AskPrimary> } = {}): AskAnswer => ({
   intent: 'docs', related: [], toolHits: [], ...more,
   primary: {
     html, citation: { page: 'chart', pageTitle: 'Chart', heading: 'Examples' },

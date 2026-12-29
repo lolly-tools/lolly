@@ -64,7 +64,10 @@ export function rankAskLexical(entries: readonly PreparedRecord[], tokens: reado
   const content = words.filter((t) => !STOPWORDS.has(t) && !local.has(t));
   const use = content.length ? content : words; // never strip a query to nothing
   const subject = use.filter((t) => !isLeadVerb(t));
-  const scored: Array<DocsSectionHit & { matched: number; i: number }> = [];
+  // A whole word, or its plural, counts for more than a longer word with the same start:
+  // "connect" is in "Connect Brandfolder" and not in "SUSE connected Brandfolder".
+  const whole = use.map(wholeWord);
+  const scored: Array<DocsSectionHit & { matched: number; words: number; i: number }> = [];
   for (let i = 0; i < entries.length; i++) {
     const { rec, fields } = entries[i]!;
     let score = 0;
@@ -74,12 +77,21 @@ export function rankAskLexical(entries: readonly PreparedRecord[], tokens: reado
       const s = scoreHaystack(fields, [tok]);
       if (s > 0) { score += s; matched++; about += Number(subject.includes(tok)); }
     }
-    if (matched > 0) scored.push({ rec, score, matched, coverage: subject.length ? about / subject.length : 1, i });
+    const words = whole.filter((re) => fields.some((f) => re.test(f.text))).length;
+    if (matched > 0) scored.push({ rec, score, matched, words, coverage: subject.length ? about / subject.length : 1, i });
   }
   // Coverage first (a section hitting more of the question wins), then a page in the
-  // reader's language ahead of an English one (`e`), then weight.
-  scored.sort((a, b) => b.matched - a.matched || Number(a.rec.e ?? 0) - Number(b.rec.e ?? 0) || b.score - a.score);
+  // reader's language ahead of an English one (`e`), then whole words, then weight. On an
+  // equal score a section comes before its page.
+  scored.sort((a, b) => b.matched - a.matched || Number(a.rec.e ?? 0) - Number(b.rec.e ?? 0)
+    || b.words - a.words || b.score - a.score || Number(!a.rec.h) - Number(!b.rec.h));
   return scored;
+}
+
+/** Finds a word, or its plural, with no letter or digit on either side. */
+function wholeWord(token: string): RegExp {
+  const word = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${word}(?:s|es)?(?:$|[^\\p{L}\\p{N}])`, 'u');
 }
 
 export async function retrieveDocsSections(tokens: readonly string[], limit: number, raw?: string): Promise<DocsSectionHit[]> {
