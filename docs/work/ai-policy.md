@@ -1,7 +1,7 @@
 # Manage organisation AI policy
 
-Managed AI is off by default. It is a service switch for the whole deployment, not a personal
-preference, and it covers the features below.
+Managed AI is off by default. Two settings turn it on for the whole deployment: a list in the instance
+configuration and a switch in the console.
 
 <!--i:eti-sparkles-->
 ## What managed AI covers
@@ -24,7 +24,7 @@ Credentials are separate from neural watermarking and are not governed here.
 <!--i:eti-badge-check-->
 ## Turn it on: two keys
 
-AI runs only when both of these say yes:
+AI runs only when both of these allow a feature:
 
 ::: figure work-ai-two-keys
 The deployment's capability list and the console switch must both allow a feature; the shell then holds a 60-second lease it renews every 30 seconds.

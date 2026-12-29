@@ -1,8 +1,11 @@
 # Sign-in provider recipes
 
-Who gets in and how sessions behave are on [Sign-in and sessions](identity.md).
-The full rollout, with logout and optional assurance, is [Set up enterprise
-identity](enterprise-identity.md).
+Copy the settings for your sign-in provider: [Google](#google),
+[Microsoft Entra ID](#microsoft-entra-id-single-tenant), [Okta](#okta), [Keycloak](#keycloak),
+[Auth0](#auth0), [GitHub](#github) or any OpenID Connect provider.
+
+[Sign-in and sessions](identity.md) covers who gets in and how long a session lasts. [Set up enterprise
+identity](enterprise-identity.md) is the complete rollout, with sign-out and optional assurance.
 
 Every recipe uses one redirect URI: `<instance.baseUrl>/api/auth/callback`. Secrets go in
 environment variables, never in the configuration file: `LW_IDP_CLIENT_SECRET` for the
@@ -11,7 +14,7 @@ primary provider, and the variable that `clientSecretRef` points at for an addit
 <!--i:eti-user-check-->
 ## OpenID Connect sign-in
 
-Nothing in the code knows your provider. Set:
+These keys work for any OpenID Connect provider:
 
 ```json
 "idp": {

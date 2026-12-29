@@ -1,9 +1,10 @@
 # Render jobs and batches
 
-This page is for the automation builder or admin who renders through Lolly Work and needs the
-result to survive a restart: submit a render or a batch, fetch the file, check the result and recover
-work a crash interrupted. A render job uses your instance's tools, inputs and renderer, and each
-job belongs to the person or service token that submitted the job.
+Submit a render or a batch, fetch the files and recover work after a crash. Lolly Work stores each job,
+so the result survives a restart.
+
+A job uses your instance's tools, inputs and renderer. It belongs to the person or service token that
+submitted the job.
 
 For a campaign in progress, [prepare render URLs in advance](/info/create/content-factory.html#plan-before-rendering). Keep the combinations you may need in the plan and request proofs as you go. Submitting a batch starts work on its rows.
 

@@ -1,8 +1,7 @@
 # Telemetry and dashboards
 
-Lolly Work can count what people do in Lolly so admins can see which tools are used and what gets
-exported. It never records what anyone typed or made: each event has a short, fixed list of
-labels, such as a tool id or a file format.
+Count which tools people use and which files they export. Lolly Work never records what anyone typed or
+made: each event has a short, fixed list of labels, such as a tool id or a file format.
 
 ::: note Which apps send counts
 The web, desktop and mobile apps send them from the first Lolly release after 1.3.1, while a member

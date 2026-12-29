@@ -1,6 +1,10 @@
 # Leave a DAM
 
-Leaving is an optional stage of a connected workflow. A DAM can remain the source of record for as long as the organisation chooses. Start with [Use Lolly with your existing DAM](/info/use-with-dam.html) if you are connecting a library; use [Plan a DAM transition](/info/dam-transition.html) to agree responsibilities, acceptance and recovery before running the commands below.
+Copy your library out of a DAM, check the copies and point Lolly Work at the new source. Leaving is
+optional: a DAM can stay the source of record for as long as you choose.
+
+To connect a library, read [Use Lolly with your existing DAM](/info/use-with-dam.html). To agree
+responsibilities, acceptance and recovery first, read [Plan a DAM transition](/info/dam-transition.html).
 
 Choose where the library should live before planning the copy. Prefer open-source services
 your organisation can operate, with control over the hosting location, access, keys and

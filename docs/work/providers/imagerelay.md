@@ -33,7 +33,7 @@ what to look at. Contributors changing the driver follow its
   native availability field, so you map one.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 One sealed OAuth credential, pasted rather than captured:
 

@@ -1,12 +1,12 @@
 # Policy and governance
 
-A typical rule: sales can change the headline, but not the logo.
+Decide which parts of a tool people can change. For example, sales can change the headline, and the logo
+stays locked.
 
-Governance is data, held on the server and exportable as one document. It never
-forks the pack's `tool.json`: the open-source tool definition stays untouched, and Lolly Work lays
-its rules over that definition. Everything here is live-editable in the console (**This Deploy → Tools**,
-**This Deploy → Feature flags**, **Settings → First-use experience** and **Grants**) and reaches connected shells on their next
-poll.
+Set the rules in the console under **This Deploy → Tools**, **This Deploy → Feature flags**,
+**Settings → First-use experience** and **Grants**. They reach each connected app the next time the app
+polls the server. The rules are data on your server, and you can export them as one document. The tool's
+own `tool.json` never changes.
 
 ![Tool policy: lock a preset, restrict choices or hide an input entirely, per group](shots/tool-policy.svg)
 
@@ -97,7 +97,7 @@ and Preview lists every tool a set of groups would not see.
 | `watermark` | `always` | Enforced: every render carries the [PREVIEW watermark](sharing.md#preview-watermarking). |
 | `watermark` | `never` | Enforced: no render carries the watermark. |
 | `watermark` | `until-approved` | Enforced on server renders: each render carries the watermark until a request for the same inputs is approved. See [follow approval](#a-watermark-that-follows-approval). |
-| `defaults` | input values for groups, as `[{ groups, values }]` | Applied when saved in that shape: new work and server renders start from the values for the person's groups, the most specific group winning, below a template's own values and the person's own entry. Stored in the older flat shape, defaults are not applied to a tool's initial inputs by org-config or the render paths. The policy editor marks them, and saving them again as group rules applies them. Locked presets do enforce values. |
+| `defaults` | input values for groups, as `[{ groups, values }]` | Applied when saved in that format: new work and server renders start from the values for the person's groups, the most specific group winning, below a template's own values and the person's own entry. Stored in the older flat format, defaults are not applied to a tool's initial inputs by org-config or the render paths. The policy editor marks them, and saving them again as group rules applies them. Locked presets do enforce values. |
 | `escalation` | a chain id | Enforced for requests: the chain a tool's exports go through, and an export review naming another chain is refused. Pair it with a deny on `export.download` to route a group through review ([review an exported file](approvals.md#review-an-exported-file)). The chain must exist when you save. Otherwise the save answers `400 CHAIN_NOT_BOUND`. |
 | `approvalCovers` | `file` (the default) or `template-variants` | Enforced under `until-approved`: with `template-variants`, one approval of a published template's version covers every partner render from it ([one approval for a template's variants](partner-approvals.md#one-approval-for-a-template-s-variants)). |
 | `c2pa` | `org-identity` or `off` | From the release after %work{version}. With `org-identity`, a server render that cannot carry your organisation's Content Credential is refused with `CREDENTIAL_REQUIRED`. With `off`, this tool's files are not signed. With no rule, files are signed when the instance has a [signing identity](c2pa.md). Release %work{version} refuses this key. |
@@ -118,7 +118,7 @@ A decision takes effect on the next render. An approved match lifts the mark eve
 share links. `always` and `never` keep their meaning.
 
 Set a chain in **Approval chain for exports** as well. Without a chain, nobody can approve the
-tool, so its renders stay marked, and the console says so.
+tool, so its renders stay marked, and the console shows a warning.
 
 Server renders under this rule, share links included, are never stored by a browser or shared
 cache. An `x-lolly-watermark` header says how each one came out: `Marked until approved` or

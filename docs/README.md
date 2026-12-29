@@ -182,7 +182,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Account data controls | [work/account-lifecycle.md](work/account-lifecycle.md) |
 | Invite people and handle requests | [work/invitations.md](work/invitations.md) |
 | Run a partner programme | [work/run-a-partner-programme.md](work/run-a-partner-programme.md) |
-| Co-Branded Partner Portals and Partner MCP Tokens | [partner-portals-mcp.md](partner-portals-mcp.md) |
+| Co-branded partner portals and agent tokens | [partner-portals-mcp.md](partner-portals-mcp.md) |
 | Co-branding and partner kits | [work/partner-co-branding.md](work/partner-co-branding.md) |
 | Partner templates | [work/partner-templates.md](work/partner-templates.md) |
 | Partner approvals | [work/partner-approvals.md](work/partner-approvals.md) |
@@ -227,9 +227,9 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Guide | Source |
 | --- | --- |
 | Deploy | [operate.md](operate.md) |
-| Run on Kubernetes | [build-kubernetes.md](build-kubernetes.md) |
-| Install on Kubernetes | [work/platform-deployment.md](work/platform-deployment.md) |
-| Choose a deployment | [deployment.md](deployment.md) |
+| Lolly web app on Kubernetes | [build-kubernetes.md](build-kubernetes.md) |
+| Lolly Work on Kubernetes | [work/platform-deployment.md](work/platform-deployment.md) |
+| Host the Lolly web app | [deployment.md](deployment.md) |
 | Sovereign creative production | [sovereign-production.md](sovereign-production.md) |
 | Run Lolly Work | [work/self-host.md](work/self-host.md) |
 | Lolly Work architecture | [work/overview.md](work/overview.md) |
