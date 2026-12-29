@@ -1,5 +1,11 @@
 # Lolly-কে জিজ্ঞাসা করুন
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly প্রশ্নের উত্তরে এই গাইডগুলোর মিলে যাওয়া অংশ হুবহু উদ্ধৃত করে, পৃষ্ঠার সূত্র ও সেই অংশে যাওয়ার **Open in docs** লিংকসহ। কিছু তৈরি করা হয় না: উত্তর আপনার ডিভাইসেই খুঁজে উদ্ধৃত করা হয়।
 
 উদ্ধৃত অংশের নিচে অ্যাপে প্রশ্নের সঙ্গে মিলে যাওয়া জায়গাগুলো থাকে: টুল, ইউটিলিটি, সংরক্ষিত প্রজেক্ট, ক্যাটালগের অ্যাসেট, সেটিং বা অ্যাপের পৃষ্ঠা। প্রতিটি সারি শুধু নির্দিষ্ট জায়গায় নিয়ে যায়। উত্তরের কোনো কিছু সেটিং বদলায় না, ফাইল খোলে না বা আপনার হয়ে কাজ করে না, [Lolly Search](/info/search.html)-এর মতোই একই নিয়ম।

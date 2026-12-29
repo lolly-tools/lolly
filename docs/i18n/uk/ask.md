@@ -1,5 +1,11 @@
 # Запитати Lolly
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Запитати Lolly відповідає на запитання відповідним розділом цих посібників, процитованим слово в слово, із зазначенням сторінки та посиланням **Open in docs** на цей розділ. Нічого не генерується: відповідь знаходиться й цитується на вашому пристрої.
 
 Під процитованим розділом розташовані місця в застосунку, що відповідають запитанню: інструмент, утиліта, збережений проєкт, ресурс каталогу, налаштування або сторінка застосунку. Кожен рядок лише переводить до відповідного місця. Ніщо у відповіді не змінює налаштування, не відкриває файл і не діє за вас, за тим самим правилом, що й [Lolly Search](/info/search.html).

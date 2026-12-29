@@ -1,5 +1,11 @@
 # Vraag het Lolly
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly beantwoordt een vraag met de bijpassende sectie uit deze gidsen, woord voor woord geciteerd, met de pagina als bron en een link **Open in docs** naar die sectie. Er wordt niets gegenereerd: het antwoord wordt op je apparaat gevonden en geciteerd.
 
 Onder de geciteerde sectie staan de plekken in de app die bij de vraag passen: een tool, een hulpprogramma, een opgeslagen project, een asset uit de catalogus, een instelling of een pagina van de app. Elke rij navigeert alleen. Niets in een antwoord wijzigt een instelling, opent een bestand of handelt namens jou, dezelfde regel als [Lolly Search](/info/search.html).

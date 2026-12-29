@@ -1,5 +1,11 @@
 # Lolly에게 물어보기
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly는 질문에 맞는 가이드 섹션을 한 글자도 바꾸지 않고 인용해 답해요. 해당 페이지의 출처와 그 섹션으로 가는 **Open in docs** 링크도 있어요. 생성하는 것은 없어요. 기기에서 답을 찾아 인용해요.
 
 인용된 섹션 아래에는 질문과 맞는 앱 안의 위치가 있어요. 도구, 유틸리티, 저장된 프로젝트, 카탈로그 에셋, 설정, 앱의 페이지 등이에요. 각 행은 이동만 해요. 답변의 어떤 부분도 설정을 바꾸거나, 파일을 열거나, 사용자를 대신해 동작하지 않아요. [Lolly Search](/info/search.html)와 같은 규칙이에요.

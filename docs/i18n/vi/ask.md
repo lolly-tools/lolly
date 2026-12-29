@@ -1,5 +1,11 @@
 # Hỏi Lolly
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly trả lời câu hỏi bằng phần phù hợp trong các hướng dẫn này, trích nguyên văn, dẫn nguồn trang và kèm liên kết **Open in docs** tới phần đó. Không có nội dung nào được tạo mới: câu trả lời được tìm và trích trên thiết bị của bạn.
 
 Bên dưới phần được trích là những nơi trong ứng dụng khớp với câu hỏi: công cụ, tiện ích, dự án đã lưu, tài nguyên trong danh mục, cài đặt hoặc trang của ứng dụng. Mỗi hàng chỉ điều hướng. Không có gì trong câu trả lời thay đổi cài đặt, mở tệp hoặc hành động thay bạn, cùng quy tắc với [Lolly Search](/info/search.html).

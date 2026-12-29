@@ -1,5 +1,11 @@
 # Chiedi a Lolly
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly risponde a una domanda con la sezione corrispondente di queste guide, citata parola per parola, con il riferimento alla pagina e un link **Open in docs** a quella sezione. Non viene generato nulla: la risposta viene trovata e citata sul tuo dispositivo.
 
 Sotto la sezione citata ci sono i punti dell'app che corrispondono alla domanda: uno strumento, un'utility, un progetto salvato, una risorsa del catalogo, un'impostazione o una pagina dell'app. Ogni riga serve solo a navigare. Nulla in una risposta cambia un'impostazione, apre un file o agisce per te, la stessa regola di [Lolly Search](/info/search.html).

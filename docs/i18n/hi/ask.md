@@ -1,5 +1,11 @@
 # Lolly से पूछें
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly प्रश्न का उत्तर इन गाइड के मेल खाते खंड से देता है, शब्दशः उद्धरण, उसके पेज के संदर्भ और उस खंड के **Open in docs** लिंक के साथ। कुछ भी जनित नहीं होता: उत्तर आपके डिवाइस पर खोजा और उद्धृत किया जाता है।
 
 उद्धृत खंड के नीचे ऐप में वे जगहें हैं जो प्रश्न से मेल खाती हैं: टूल, यूटिलिटी, सहेजा प्रोजेक्ट, कैटलॉग एसेट, सेटिंग या ऐप का पेज। हर पंक्ति केवल वहाँ ले जाती है। उत्तर में कुछ भी सेटिंग नहीं बदलता, फ़ाइल नहीं खोलता और आपकी ओर से कार्रवाई नहीं करता, [Lolly Search](/info/search.html) वाला ही नियम।

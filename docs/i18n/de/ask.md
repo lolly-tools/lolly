@@ -1,5 +1,11 @@
 # Lolly fragen
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly beantwortet eine Frage mit dem passenden Abschnitt dieser Anleitungen, Wort für Wort zitiert, mit Quellenangabe der Seite und einem Link **Open in docs** zu diesem Abschnitt. Es wird nichts generiert: Die Antwort wird auf Ihrem Gerät gefunden und zitiert.
 
 Unter dem zitierten Abschnitt stehen die Stellen in der App, die zur Frage passen: ein Tool, ein Utility, ein gespeichertes Projekt, ein Katalog-Asset, eine Einstellung oder eine Seite der App. Jede Zeile dient nur der Navigation. Nichts in einer Antwort ändert eine Einstellung, öffnet eine Datei oder handelt für Sie. Es gilt dieselbe Regel wie bei [Lolly Search](/info/search.html).

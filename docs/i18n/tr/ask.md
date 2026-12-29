@@ -1,5 +1,11 @@
 # Lolly'ye Sor
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly, bir soruyu bu kılavuzların eşleşen bölümünü kelimesi kelimesine alıntılayarak yanıtlar; sayfasını kaynak gösterir ve o bölüme bir **Open in docs** bağlantısı verir. Hiçbir şey üretilmez: yanıt cihazında bulunur ve alıntılanır.
 
 Alıntılanan bölümün altında uygulamada soruyla eşleşen yerler vardır: bir araç, yardımcı araç, kayıtlı proje, katalog varlığı, ayar veya uygulamanın bir sayfası. Her satır yalnızca gezinme sağlar. Bir yanıttaki hiçbir şey ayar değiştirmez, dosya açmaz veya senin adına işlem yapmaz; [Lolly Search](/info/search.html) ile aynı kural geçerlidir.

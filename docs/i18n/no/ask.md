@@ -1,5 +1,11 @@
 # Spør Lolly
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly svarer på et spørsmål med den passende delen av disse veiledningene, sitert ord for ord, med kildehenvisning til siden og en **Open in docs**-lenke til den delen. Ingenting genereres: svaret finnes og siteres på enheten din.
 
 Under den siterte delen finner du stedene i appen som passer til spørsmålet: et verktøy, et hjelpeverktøy, et lagret prosjekt, en katalogressurs, en innstilling eller en side i appen. Hver rad brukes bare til navigering. Ingenting i et svar endrer en innstilling, åpner en fil eller handler på dine vegne, samme regel som [Lolly Search](/info/search.html).

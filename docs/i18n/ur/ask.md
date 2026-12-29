@@ -1,5 +1,11 @@
 # Lolly سے پوچھیں
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly سوال کا جواب ان گائیڈز کے متعلقہ سیکشن کو لفظ بہ لفظ نقل کر کے دیتا ہے، اس کے صفحے کے حوالے اور اسی سیکشن کے **Open in docs** لنک کے ساتھ۔ کچھ نیا پیدا نہیں کیا جاتا: جواب آپ کی ڈیوائس پر تلاش اور نقل ہوتا ہے۔
 
 نقل کیے گئے سیکشن کے نیچے ایپ کے وہ مقامات ہیں جو سوال سے مطابقت رکھتے ہیں: ٹول، یوٹیلیٹی، محفوظ پروجیکٹ، کیٹلاگ ایسیٹ، سیٹنگ یا ایپ کا صفحہ۔ ہر قطار صرف متعلقہ جگہ لے جاتی ہے۔ جواب میں کچھ بھی سیٹنگ نہیں بدلتا، فائل نہیں کھولتا یا آپ کے لیے کوئی عمل نہیں کرتا، وہی اصول جو [Lolly Search](/info/search.html) کا ہے۔

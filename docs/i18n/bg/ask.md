@@ -1,5 +1,11 @@
 # Питай Lolly
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly отговаря на въпрос със съответния раздел от тези ръководства, цитиран дума по дума, с посочена страница и връзка **Open in docs** към този раздел. Нищо не се генерира: отговорът се намира и цитира на устройството ти.
 
 Под цитирания раздел са местата в приложението, които съответстват на въпроса: инструмент, помощна програма, запазен проект, ресурс от каталога, настройка или страница от приложението. Всеки ред само навигира. Нищо в отговора не променя настройка, не отваря файл и не действа вместо теб, същото правило като при [Lolly Search](/info/search.html).

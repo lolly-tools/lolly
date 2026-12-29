@@ -1,5 +1,11 @@
 # Întreabă Lolly
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly răspunde la o întrebare cu secțiunea potrivită din aceste ghiduri, citată cuvânt cu cuvânt, cu pagina ei indicată și un link **Open in docs** către acea secțiune. Nu se generează nimic: răspunsul este găsit și citat pe dispozitivul tău.
 
 Sub secțiunea citată sunt locurile din aplicație care corespund întrebării: un instrument, un utilitar, un proiect salvat, o resursă din catalog, o setare sau o pagină a aplicației. Fiecare rând doar navighează. Nimic dintr-un răspuns nu schimbă o setare, nu deschide un fișier și nu acționează pentru tine, aceeași regulă ca în [Lolly Search](/info/search.html).

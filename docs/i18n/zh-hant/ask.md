@@ -1,5 +1,11 @@
 # 詢問 Lolly
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lolly 會逐字引用這些指南中相符的章節來回答問題，註明來源頁面，並附上通往該章節的 **Open in docs** 連結。不會生成任何內容：答案是在你的裝置上找到並引用的。
 
 引用章節下方會列出應用程式中與問題相符的位置：工具、Utility、已儲存的專案、目錄素材、設定或應用程式頁面。每列只會導覽到對應位置。答案中的任何內容都不會變更設定、開啟檔案或替你執行動作，與 [Lolly Search](/info/search.html) 的規則相同。

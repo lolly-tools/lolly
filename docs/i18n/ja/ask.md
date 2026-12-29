@@ -1,5 +1,11 @@
 # Lollyに質問する
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Ask Lollyは、質問に合うガイドの節を一字一句そのまま引用して答え、出典ページと、その節への**Open in docs**リンクを示します。生成は行いません。答えはお使いのデバイス上で検索され、引用されます。
 
 引用された節の下には、質問に合うアプリ内の場所が表示されます。ツール、ユーティリティ、保存したプロジェクト、カタログのアセット、設定、アプリのページなどです。各行は移動するだけです。回答が設定を変更したり、ファイルを開いたり、代わりに操作したりすることはありません。[Lolly Search](/info/search.html)と同じルールです。

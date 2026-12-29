@@ -1,5 +1,11 @@
 # Tanungin si Lolly
 
+![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+
+![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
+
+![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
+
 Sinasagot ng Ask Lolly ang tanong gamit ang katugmang seksyon ng mga gabay na ito, sinisipi nang salita por salita, na may sanggunian sa page nito at **Open in docs** link papunta sa seksyong iyon. Walang binubuong bago: hinahanap at sinisipi ang sagot sa device mo.
 
 Sa ilalim ng siniping seksyon ay ang mga lugar sa app na tumutugma sa tanong: tool, utility, naka-save na project, asset sa catalog, setting o page ng app. Pang-navigate lang ang bawat row. Walang anumang nasa sagot na nagbabago ng setting, nagbubukas ng file o kumikilos para sa iyo, ang parehong patakaran ng [Lolly Search](/info/search.html).
