@@ -4,7 +4,7 @@ Open the phone. The controls are on one half and your work is on the other.
 
 ::: cards
 - <!--i:download--> **[Get the app](https://apps.apple.com/app/id6836763603)** Free on the App Store.
-- <!--i:globe--> **[Open lolly.tools](/)** In Safari, with nothing to install.
+- <!--i:globe--> **[Open lolly.tools](/)** In Safari 26 or later, with nothing to install.
 :::
 
 - <!--g:cover--> ![A festival poster in Lolly Design on the closed phone, with the tools along the bottom](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522p%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1080%252C%2522h%2522%253A1350%252C%2522bg%2522%253A%2522%2523033633%2522%257D%252C%257B%2522id%2522%253A%2522art%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522frame%2522%253A%2522p%2522%252C%2522x%2522%253A90%252C%2522y%2522%253A270%252C%2522w%2522%253A900%252C%2522h%2522%253A900%252C%2522image%2522%253A%2522https%253A%252F%252Flolly.tools%252Ftool%252Ffilter.svg%253Fimage%253Dlolly%25252Fphotos%25252Fstory-bridge-truss%2526ht_gridSize%253D12%2526ht_colorSource%253Dsolid%2526ht_fgColor%253D%25252350c369%2526ht_fit%253Dcover%2522%257D%252C%257B%2522id%2522%253A%2522name%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522frame%2522%253A%2522p%2522%252C%2522x%2522%253A70%252C%2522y%2522%253A40%252C%2522w%2522%253A760%252C%2522h%2522%253A260%252C%2522text%2522%253A%2522Form%2522%252C%2522font%2522%253A%2522display%2522%252C%2522weight%2522%253A%2522600%2522%252C%2522fontSize%2522%253A240%252C%2522lineHeight%2522%253A1%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522top%2522%252C%2522fg%2522%253A%2522%2523ace1ad%2522%252C%2522pad%2522%253A0%257D%252C%257B%2522id%2522%253A%2522year%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522frame%2522%253A%2522p%2522%252C%2522x%2522%253A830%252C%2522y%2522%253A80%252C%2522w%2522%253A180%252C%2522h%2522%253A110%252C%2522text%2522%253A%252227%2522%252C%2522font%2522%253A%2522display%2522%252C%2522weight%2522%253A%2522600%2522%252C%2522fontSize%2522%253A84%252C%2522lineHeight%2522%253A1%252C%2522align%2522%253A%2522right%2522%252C%2522valign%2522%253A%2522top%2522%252C%2522fg%2522%253A%2522%2523fdec9e%2522%252C%2522pad%2522%253A0%257D%252C%257B%2522id%2522%253A%2522city%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522frame%2522%253A%2522p%2522%252C%2522x%2522%253A70%252C%2522y%2522%253A1230%252C%2522w%2522%253A500%252C%2522h%2522%253A60%252C%2522text%2522%253A%2522Brisbane%2522%252C%2522font%2522%253A%2522display%2522%252C%2522weight%2522%253A%2522500%2522%252C%2522fontSize%2522%253A48%252C%2522lineHeight%2522%253A1%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522top%2522%252C%2522fg%2522%253A%2522%2523ace1ad%2522%252C%2522pad%2522%253A0%257D%252C%257B%2522id%2522%253A%2522date%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522frame%2522%253A%2522p%2522%252C%2522x%2522%253A510%252C%2522y%2522%253A1230%252C%2522w%2522%253A500%252C%2522h%2522%253A60%252C%2522text%2522%253A%252217.07.27%2522%252C%2522font%2522%253A%2522display%2522%252C%2522weight%2522%253A%2522500%2522%252C%2522fontSize%2522%253A48%252C%2522lineHeight%2522%253A1%252C%2522align%2522%253A%2522right%2522%252C%2522valign%2522%253A%2522top%2522%252C%2522fg%2522%253A%2522%2523ace1ad%2522%252C%2522pad%2522%253A0%257D%255D&width=435&height=640&dpi=96&waitMs=5000&touch=1&walker=1&chrome=1&format=svg&rasterDpi=144&dark=1&filename=dev-duo-cover) **Closed** Lolly at the size of the outer screen.
@@ -28,8 +28,7 @@ Stand the phone half open. Your work is above the fold and the controls are belo
 |---|---|
 | Change the split | Drag the divider. Stops are at a third, a half and two thirds. |
 | Make both sides equal | Double tap the divider. |
-| Change sides | Press **Swap sides** above the controls. |
-| Keep that side everywhere | Choose **Dominant hand** in **Settings → Accessibility**. |
+| Change sides | Press the two-way arrow above the controls, or set **Dominant hand** in **Settings → Accessibility**. |
 
 You can fold or turn the phone while you work. Your selection and zoom stay the same.
 
@@ -42,9 +41,9 @@ You can fold or turn the phone while you work. Your selection and zoom stay the 
 <!--i:eti-info-->
 ## Good to know
 
-- Lolly is designed for iPhone Duo. [Supported environments](/info/supported-environments.html) lists the devices we have checked.
-- The app needs iOS 26 or later. The table layout needs iOS 27.1 or later.
-- Two Lolly windows side by side come in the next app update.
+- [Supported environments](/info/supported-environments.html) lists the devices we have checked. iPhone Duo is not on the list yet.
+- The app needs iOS 26 or later. The table layout works in the app, on iOS 27.1 or later.
+- Two Lolly windows side by side need version 1.3.2 of the app or later.
 - For files, Siri and sharing, read [Lolly on iPhone](/info/iphone.html).
 
 Details checked on 30 December 2026, for version %download{ios} of the app.
