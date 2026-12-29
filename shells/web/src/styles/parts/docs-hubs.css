@@ -1,0 +1,84 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/*
+ * The pages the docs build generates for file formats, conversions and music genres:
+ * the hub that lists each kind (docs/hub-pages.ts) and the rows of links they share. One
+ * file for the static /info build (docs/build.ts) and the in-app readers.
+ */
+@layer views {
+
+.hub-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 2.5rem 3rem;
+  margin: 2.75rem 0 0;
+}
+.docs-content .hub-group h2 {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  margin: 0 0 1rem;
+  font-size: calc(1.3rem * var(--a11y-fs, 1));
+  line-height: 1.25;
+}
+.hub-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(2.75rem * var(--a11y-fs, 1));
+  height: calc(2.75rem * var(--a11y-fs, 1));
+  border-radius: 50%;
+  background: var(--hub-tint);
+  color: var(--docs-tint-ink, var(--ui-color-text-default));
+  --hub-tint: var(--docs-tint-1, color-mix(in oklab, var(--ui-color-action-primary) 22%, var(--ui-color-surface-raised)));
+  --eti-base: var(--docs-tint-ink, var(--ui-color-text-default));
+  --eti-accent: color-mix(in oklab, var(--docs-tint-ink, var(--ui-color-text-default)) 58%, var(--hub-tint));
+}
+.hub-group:nth-child(4n+2) .hub-icon { --hub-tint: var(--docs-tint-2, color-mix(in oklab, var(--ui-color-action-primary) 30%, var(--ui-color-surface-raised))); }
+.hub-group:nth-child(4n+3) .hub-icon { --hub-tint: var(--docs-tint-3, color-mix(in oklab, var(--ui-color-action-primary) 16%, var(--ui-color-surface-raised))); }
+.hub-group:nth-child(4n+4) .hub-icon { --hub-tint: var(--docs-tint-4, color-mix(in oklab, var(--ui-color-action-primary) 36%, var(--ui-color-surface-raised))); }
+.hub-icon svg { width: calc(1.35rem * var(--a11y-fs, 1)); height: calc(1.35rem * var(--a11y-fs, 1)); }
+
+.docs-content .hub-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-content .hub-links > li { margin: 0; padding: 0; }
+.docs-content .hub-links > li::before { content: none; }
+.docs-content .hub-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: .35rem 1rem;
+  border-radius: 1.4rem;
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  font-size: calc(.9375rem * var(--a11y-fs, 1));
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.docs-content .hub-links a:hover { background: var(--ui-color-surface-muted); text-decoration: none; }
+.docs-content .hub-links a:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+.hub-links svg { flex: none; width: calc(1.25rem * var(--a11y-fs, 1)); height: calc(1.25rem * var(--a11y-fs, 1)); color: var(--ui-color-text-accent, var(--ui-color-action-primary)); }
+/* A pill is told apart from the page by its ground, so high contrast draws its edge. */
+html[data-a11y-contrast="high"] .docs-content .hub-links a { outline: 1px solid var(--ui-color-border-strong, var(--ui-color-text-default)); }
+@media (forced-colors: active) {
+  .docs-content .hub-links a { outline: 1px solid LinkText; }
+}
+
+.docs-content .hub-all { margin-top: 3.5rem; }
+.hub-more { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin: 2.75rem 0 0; font-weight: 600; }
+
+/* A conversion page: three steps in one row where they fit, then the button. */
+.docs-content .page-convert > .md-steps { margin: 1.75rem 0 2.25rem; }
+@container md-steps (min-width: 46rem) {
+  .docs-content .page-convert > .md-steps > ol.icon-list:has(> li:nth-child(2)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+}

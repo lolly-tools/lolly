@@ -62,7 +62,7 @@ They fill in tools that ask for them, such as the name on a badge. They stay on 
 
 ## How do I get the mobile or desktop apps?
 
-[Install Lolly](/info/install.html) has the downloads for macOS, Windows, Linux and Android. On iPhone and iPad, get **Lolly** from the [App Store](https://apps.apple.com/app/id6836763603).
+[Lolly on your device](/info/install.html) has a guide and a download for each phone, tablet and computer.
 
 Your organisation can also build its own copy of the app: see the [Build Guide](/info/build-guide.html).
 

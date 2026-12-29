@@ -1,8 +1,8 @@
 # Lolly and Figma
 
-_Last checked: 28 September 2026._
+Lolly makes the repeat files that follow a design, such as the same post, badge or slide with new words. Figma is the better fit for designing and prototyping an application.
 
-If your designers work in Figma, this page says what Figma does that Lolly does not and where Lolly takes over the repeat work.
+_Last checked: 28 September 2026._
 
 <!--i:eti-award-->
 ## What Figma does better

@@ -691,9 +691,13 @@ html[data-a11y-contrast="high"] .docs-content .md-section-icon::before { opacity
   box-shadow: 0 30px 60px -34px rgb(9 20 26 / .55);
 }
 .docs-content li[class*="md-pic-in-"] > .md-pic :is(.shot, .asset-cred) { position: relative; inset: auto; width: 100%; height: auto; margin: 0; }
-.docs-content li[class*="md-pic-in-"] > .md-pic img { position: static; display: block; width: 100%; height: auto; border-radius: var(--dev-r); }
+.docs-content li[class*="md-pic-in-"] > .md-pic img { position: static; width: 100%; height: auto; border-radius: var(--dev-r); }
 .docs-content li[class*="md-pic-in-"] > .md-pic-cap { text-align: center; max-width: 20rem; }
 [data-theme="dark"] .docs-content li[class*="md-pic-in-"] > .md-pic { background: #2b373d; }
+/* The screenshot gallery rules above are more specific, so the frame repeats its band and corner here. */
+.docs-content ul.md-pictures > li[class*="md-pic-in-"] > .md-pic:has(> .shot) { padding: var(--dev-b); background: #09141a; }
+[data-theme="dark"] .docs-content ul.md-pictures > li[class*="md-pic-in-"] > .md-pic:has(> .shot) { background: #2b373d; }
+.docs-content ul.md-pictures > li[class*="md-pic-in-"] > .md-pic > .shot > img { border-radius: var(--dev-r); }
 
 /* ── The example strip: finished pieces that open in the app (`::: try`) ─────
    The pictures in a row share one height, so a tall poster and a wide chart line up along

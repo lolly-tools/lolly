@@ -1,6 +1,6 @@
 # From brand guidelines to a design system
 
-This page is for whoever sets Lolly up for an organisation that already has an identity: a logo, colours, typefaces and written standards. At the end you have a design system that every tool draws with, checked on a real piece. The steps use the app. To build a brand pack in a source checkout instead, see [Build a brand pack](/info/brand-pack.html).
+Turn your logo, colours, typefaces and written standards into a design system that every Lolly tool uses. The steps use the app and end with a check on a finished piece. To build a brand pack in a source checkout instead, see [Build a brand pack](/info/brand-pack.html).
 
 The examples use Harbour Shire Water, an invented water utility, and values from Lolly Demo, Lolly's own sample design system.
 

@@ -1,6 +1,11 @@
 # Diagrams
 
-Show how a request moves through a system, how a team fits together or what happens next. [Open a three-step process](/#/tool/diagram-builder?source=text&diagramType=process&flowDir=right&look=minimal&dsl=Draft%20-%3E%20Review%20-%3E%20Publish) and replace **Draft**, **Review** and **Publish** with your own steps.
+Show how a team fits together, what happens next or how the parts connect. Open one of these and type your own labels.
+
+::: try crew-chart build-week signal-path
+:::
+
+To start small, [open a three-step process](/#/tool/diagram-builder?source=text&diagramType=process&flowDir=right&look=minimal&dsl=Draft%20-%3E%20Review%20-%3E%20Publish) and replace **Draft**, **Review** and **Publish** with your own steps.
 
 <!--i:eti-pen-->
 ## Start with cards or text

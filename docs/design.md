@@ -2,7 +2,10 @@
 
 <a id="design-the-free-canvas"></a>
 
-Lolly Design is the tool for layouts no template covers: a poster from scratch, a deck of slides or a motion piece with a soundtrack. You drag, resize, rotate and type into boxes on a canvas, and the canvas exports through the same render path as every other tool.
+Draw a poster, a deck or a moving piece on a free canvas. Open one of these and change the words.
+
+::: try festival-poster number-slide doors-post
+:::
 
 [Using Lolly](/info/using.html) covers what every tool shares, such as saving and sharing.
 

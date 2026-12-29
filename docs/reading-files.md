@@ -1,6 +1,6 @@
 # How Lolly Reads Files
 
-Someone sends you a PDF, a slide deck, a photo or a font, and you open it in Lolly. For the full list of parsers and their limits, see [Parser Inventory](/info/parser-inventory.html).
+Lolly reads a PDF, slide deck, photo or font on your device, and checks the file against set limits before it reads any further. For the full list of parsers and their limits, see [Parser Inventory](/info/parser-inventory.html).
 
 <!--i:eti-file-->
 ## What a parser does

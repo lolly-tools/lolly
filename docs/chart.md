@@ -2,9 +2,13 @@
 
 <a id="chart"></a>
 
-Paste a table and get a chart in your design system's colours and fonts: a vector chart, a statistical plot, a lit 3-D scene or a cinematic flight for video. **Lolly Chart** draws one table four ways, starts from 43 templates and exports to 20 formats, from SVG and PowerPoint to MP4.
+Paste a table into **Lolly Chart** and get a chart in your design system's colours and fonts. Open one of these and replace the data.
 
-**A chart**, in four steps:
+::: try attendance-bars busy-hours-heatmap arrival-donut
+:::
+
+<!--i:eti-checklist-->
+## A chart in four steps
 
 ::: steps
 - <!--i:eti-table--> **[Paste your data](#make-a-chart)** Cells from a spreadsheet, or CSV.

@@ -1,6 +1,6 @@
 # Build Guide
 
-Each guide below builds one of Lolly's apps from source, with its toolchain, commands and build output. To host what you build, read [Choose a deployment](/info/deployment.html).
+Each guide below builds one of Lolly's apps from source, with its toolchain, commands and build output. To host what you build, read [Host the Lolly web app](/info/deployment.html).
 
 <!--i:eti-map-pin-->
 ## Choose a guide
@@ -13,7 +13,7 @@ Each guide below builds one of Lolly's apps from source, with its toolchain, com
 | The Android app | [Build the mobile apps](/info/build-mobile.html) |
 | The iPhone and iPad app | [Building for iOS](/info/ios-build.html) |
 | RPM, deb, Flatpak or Arch packages | [Linux packages](/info/build-obs.html) |
-| The web container image and the Helm chart | [Run on Kubernetes](/info/build-kubernetes.html) |
+| The web container image and the Helm chart | [Lolly web app on Kubernetes](/info/build-kubernetes.html) |
 
 <!--i:eti-checklist-->
 ## What every build needs
@@ -38,7 +38,7 @@ pnpm run build:web    # output: shells/web/dist/
 3. renders the share images for every tool and every view;
 4. bundles the web app with Vite.
 
-Set `LOLLY_PROFILE` on the build to choose the brand it carries. [Choose a deployment](/info/deployment.html#host-the-web-app) covers what to serve and how.
+Set `LOLLY_PROFILE` on the build to choose the brand it carries. [Host the Lolly web app](/info/deployment.html) covers what to serve and how.
 
 For an instance's own build, `LOLLY_INFO_LOCALES=en` writes the `/info` guides in English only and links every other language to lolly.tools. [Delivery deployment](/info/deploy-delivery.html#build-and-retain-actual-files) describes that and the smaller release a Lolly Work instance can serve, with `build-delivery --codings br` and `--no-validator-map`.
 

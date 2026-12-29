@@ -1,6 +1,6 @@
 # Design tool contract
 
-A tool made with [Share with rules](/info/create-a-tool.html) is an ordinary tool: a manifest, a template and hooks, compiled from a Lolly Design document. Engineers on that compiler, its package format or the Rules interface learn here which part owns which job, what the compiled tool guarantees and how installed revisions stay fixed.
+A tool made with [Share with rules](/info/create-a-tool.html) is an ordinary tool: a manifest, a template and hooks, compiled from a Lolly Design document. This is the contract for engineers who work on the compiler, its package format or the Rules interface.
 
 The pure compiler is `engine/src/design-tool/compiler.ts`, and the versioned declarations and evaluator live in `packages/core/src/design-tool-v1.ts`.
 
