@@ -3379,7 +3379,7 @@ function convertSteps(model: ConvertPageModel): string {
       step('download', 'Download the {to}', 'Open a page in your library, press **Download**, then choose **{to}**.'),
     ] : [
       step('image', 'Add your {from}', 'Open Lolly Design and drop the picture on the canvas.'),
-      step('pen-tool', 'Trace the picture', 'Right-click the picture and choose **Trace image…**. Pick **Logo** or **Line art**, then press **Trace**.'),
+      step('pen-tool', 'Trace the picture', 'Right-click the picture, choose **Trace image…** and pick **Logo** or **Line art**. Then press **Trace**.'),
       step('download', 'Export the {to}', 'Hide the picture under the new shapes, then export as {to}.'),
     ];
   return mdToHtml(`::: steps\n${steps.join('\n')}\n:::`);
