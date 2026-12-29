@@ -304,7 +304,10 @@ function renderShareSurface(
         ${personal.map((field, index) => `<label><input type="checkbox" class="field-check" data-personal-field="${index}"> Include ${escape(field.label)}</label><textarea readonly aria-label="${escape(field.label)} value" rows="3">${escape(field.value)}</textarea>`).join('')}
       </fieldset>` : ''}
       <p class="share-note" data-device-link-note hidden>${escape(t('This link opens the creation only on this device, from the copy saved here.'))}</p>
-      <p class="share-warning" data-share-warning role="status" hidden></p>
+      <p class="share-warning" data-share-warning role="status" hidden>
+        <span class="share-warning-ico" aria-hidden="true">${icon('alert', { size: 16 })}</span>
+        <span data-share-warning-text></span>
+      </p>
       ${showImageNote ? `<p class="share-note">
         <span class="share-note-ico" aria-hidden="true">${icon('plane', { size: 18 })}</span>
         <span>${escape(t('Images and files added from this device stay here. Share them separately.'))}</span>
@@ -393,6 +396,7 @@ function renderShareSurface(
   const shortestCb  = dialog.querySelector<HTMLInputElement>('[data-shortest]')!;
   const appLinkCb   = dialog.querySelector<HTMLInputElement>('[data-app-link]');
   const warnEl      = dialog.querySelector<HTMLElement>('[data-share-warning]')!;
+  const warnTextEl  = dialog.querySelector<HTMLElement>('[data-share-warning-text]')!;
   // Packed token for the current state - filled in async once we know it helps.
   let packedToken: string | null = null;
   // Encrypted (`zx`) token for the current state + typed password - recomputed as the
@@ -436,7 +440,7 @@ function renderShareSurface(
       const remedy = lolly ? tRaw('To send the whole creation, download the .lolly file below.')
         : canShareOtherwise ? tRaw('To send the whole creation, share it on your network below.')
         : tRaw('To share it as a link, reduce some elements.');
-      warnEl.textContent = `⚠️ ${tRaw('This creation is too large for a link.')} ${deviceLink ? `${tRaw('The link above opens it only on this device.')} ` : ''}${remedy}`;
+      warnTextEl.textContent = `${tRaw('This creation is too large for a link.')} ${deviceLink ? `${tRaw('The link above opens it only on this device.')} ` : ''}${remedy}`;
       return;
     }
     const lost = fidelity && !fidelity.faithful ? fidelity : null;
@@ -454,15 +458,15 @@ function renderShareSurface(
       const remedy = lolly ? 'Download it as a file below to send everything.'
         : canShareOtherwise ? 'To send everything, share it on your network below.'
         : 'To send everything, reduce these elements.';
-      warnEl.textContent = lost
-        ? `⚠️ A link can't include ${describeLoss(lost)}, so it won't be there when someone opens this. ${remedy}`
-        : `⚠️ This link is very large (${bestLen.toLocaleString()} characters) - too long to reliably share. You can keep working, but ${lolly ? 'download the .lolly file below to share it with its files and a contents receipt' : canShareOtherwise ? 'share it on your network below' : 'reduce some elements'}.`;
+      warnTextEl.textContent = lost
+        ? `A link can't include ${describeLoss(lost)}, so it won't be there when someone opens this. ${remedy}`
+        : `This link is very large (${bestLen.toLocaleString()} characters) - too long to reliably share. You can keep working, but ${lolly ? 'download the .lolly file below to share it with its files and a contents receipt' : canShareOtherwise ? 'share it on your network below' : 'reduce some elements'}.`;
     } else if (bestLen >= SHARE_WARN_LEN) {
       warnEl.hidden = false;
       warnEl.classList.add('is-warn');
       warnEl.classList.remove('is-error');
       highlightLolly(false);
-      warnEl.textContent = `This link is long (${bestLen.toLocaleString()} characters). Turn on 'Shortest link' below${lolly ? ", or share the .lolly file for guaranteed fidelity" : ''}.`;
+      warnTextEl.textContent = `This link is long (${bestLen.toLocaleString()} characters). Turn on 'Shortest link' below${lolly ? ", or share the .lolly file for guaranteed fidelity" : ''}.`;
     } else {
       warnEl.hidden = true;
       warnEl.classList.remove('is-error', 'is-warn');
@@ -875,7 +879,7 @@ function offerLicensedChoice(
   // catalog work whose licence was never recorded, which is not the same as a brand
   // asset under known terms. CREDITS.txt inside the file names each one and why.
   licensedEl.innerHTML = `
-    <p class="share-file-warn">⚠️ This design uses ${n} catalog ${n === 1 ? 'work' : 'works'} whose bytes are held back. The file leaves ${it} out and CREDITS.txt says why. Including ${it} shares the actual ${n === 1 ? 'file' : 'files'} with whoever opens the .lolly.</p>
+    <p class="share-file-warn"><span class="share-warning-ico" aria-hidden="true">${icon('alert', { size: 16 })}</span><span>This design uses ${n} catalog ${n === 1 ? 'work' : 'works'} whose bytes are held back. The file leaves ${it} out and CREDITS.txt says why. Including ${it} shares the actual ${n === 1 ? 'file' : 'files'} with whoever opens the .lolly.</span></p>
     <div class="share-file-actions">
       <button type="button" class="btn" data-lolly-without>${verb} without ${it}</button>
       <button type="button" class="btn" data-lolly-include>Include and ${verb.toLowerCase()}</button>

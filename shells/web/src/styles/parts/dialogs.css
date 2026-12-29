@@ -393,6 +393,9 @@ html[data-a11y-motion="reduce"] .share-outcome-pill { transition: none; }
    true delta and stays here. */
 .share-warning {
   margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
   padding: 9px 12px;
   border: 1px solid hsl(38 92% 50% / 0.55);
   background: hsl(38 92% 50% / 0.1);
@@ -401,6 +404,7 @@ html[data-a11y-motion="reduce"] .share-outcome-pill { transition: none; }
   line-height: 1.45;
 }
 .share-warning[hidden] { display: none; }
+.share-warning-ico { flex: 0 0 auto; display: inline-flex; margin-top: 2px; color: hsl(38 92% 40%); }
 /* The content-loss verdict - device-local images, or text/blocks past the link
    caps, that a URL simply cannot carry - is a harder failure than an over-long
    link: packing can rescue length, nothing rescues dropped content. So it reads
@@ -409,6 +413,8 @@ html[data-a11y-motion="reduce"] .share-outcome-pill { transition: none; }
   border-color: hsl(0 72% 51% / 0.6);
   background: hsl(0 72% 51% / 0.12);
 }
+.share-warning.is-error .share-warning-ico,
+.share-file-warn .share-warning-ico { color: hsl(var(--destructive-text)); }
 /* Local-image caveat - persistent (no [hidden] toggle), shown only for tools that
    accept images. Catalog image refs ride in the link, but device-local images
    never leave this browser, so the recipient won't get them. Calm/neutral, so it
@@ -473,6 +479,9 @@ html[data-a11y-motion="reduce"] .share-outcome-pill { transition: none; }
 .share-file-licensed[hidden] { display: none; }
 .share-file-warn {
   margin: 8px 0 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   padding: 8px 10px;
   border: 1px solid hsl(0 72% 51% / 0.5);
   background: hsl(0 72% 51% / 0.1);
