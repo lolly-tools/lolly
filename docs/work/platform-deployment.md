@@ -70,7 +70,7 @@ Install production as a separate release with its own values and secrets. Adding
 - **Tools.** `kubectl` and Helm, pointed at the right cluster and namespace.
 - **PostgreSQL** 17 or 18 and an [identity provider](enterprise-identity.md).
 - **A hostname** with TLS on your ingress.
-- **Image digests.** The server and render worker images are public at `ghcr.io/lolly-tools/lolly-work-server` and `lolly-work-render-worker`, for amd64 and arm64. [Verify the release](official-installations.md#release-verification) and pin its digests.
+- **Image digests.** The server and render worker images are public at `ghcr.io/lolly-tools/lolly-work-server` and `lolly-work-render-worker`, for amd64 and arm64. [Release verification](official-installations.md#release-verification) shows how to check a signature and read the digest to pin.
 - **One replica.** Lolly Work runs one application replica. Only render workers scale out ([why](deployment.md#one-process-owns-live-collaboration)).
 
 ::: details Build the image for your own registry or a disconnected mirror
@@ -88,15 +88,49 @@ The optional render worker needs a second image, built the same way from
 
 ![A production install: people and agents reach the Lolly Work server through your ingress and TLS. The server runs as one writable replica, takes sign-in from your identity provider and keeps records and jobs in PostgreSQL. An S3-compatible object store, render workers and an admission policy for its pods are optional.](/info/diagrams/work-deployment/production-architecture.svg)
 
-**1. Write `instance.json`**, following [Install Lolly Work, section 2](install.md#2-your-first-real-instance),
-with:
+**1. Write `instance.json`** with your address, identity provider and first owner:
 
-- `deployment.mode: production`
-- `dev.enabled: false`
-- a real `idp.issuer`
-- `instance.baseUrl` matching the ingress host
+```json
+{
+  "deployment": { "mode": "production" },
+  "dev": { "enabled": false },
+  "instance": {
+    "name": "Example Lolly Work",
+    "baseUrl": "https://work.example.com",
+    "catalogPublicationGeneration": 1
+  },
+  "idp": {
+    "issuer": "https://login.example.com",
+    "clientId": "lolly-work",
+    "admission": { "emails": ["owner@example.com"], "invitations": true },
+    "bootstrapOwners": ["owner@example.com"]
+  },
+  "rateLimit": { "trustedProxyHops": 1 }
+}
+```
 
-**2. Create the Secret and install the chart:**
+- **`issuer` and `clientId`** come from your [identity provider](identity-providers.md).
+- **`admission`** lists who may sign in. Without it, every account your provider accepts can sign in.
+- **`catalogPublicationGeneration`** is needed in production for the demo pack in the image ([why](configuration.md#instance)).
+
+[Configuration](configuration.md) has every other setting.
+
+**2. Write `production-values.yaml`** with your ingress and TLS:
+
+```yaml
+ingress:
+  enabled: true
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: work.example.com
+      paths: [{ path: /, pathType: Prefix }]
+  tls:
+    - secretName: lolly-work-tls
+      hosts: [work.example.com]
+```
+
+**3. Create the Secret and install the chart:**
 
 ```bash
 helm repo add lolly-work https://github.com/lolly-tools/lolly-work/releases/download/helm-index
@@ -105,7 +139,8 @@ helm repo update lolly-work
 kubectl create secret generic lolly-work-secrets \
   --from-literal=DATABASE_URL=postgres://... \
   --from-literal=LW_SESSION_SECRET="$(openssl rand -hex 32)" \
-  --from-literal=LW_LINK_SECRET="$(openssl rand -hex 32)"
+  --from-literal=LW_LINK_SECRET="$(openssl rand -hex 32)" \
+  --from-literal=LW_IDP_CLIENT_SECRET=...
 
 helm install lolly-work lolly-work/lolly-work --version %work{chart} \
   -f production-values.yaml \
@@ -115,11 +150,11 @@ helm install lolly-work lolly-work/lolly-work --version %work{chart} \
   --set-file config=instance.json
 ```
 
-A Job applies the database migrations before the server starts. The chart serves the console at `/admin` and the API. To serve the Lolly web app at `/`, mount a web app and a pack with the [values to know](deployment.md#helm-values-to-know).
+Leave out `LW_IDP_CLIENT_SECRET` when your provider gave you no client secret. A Job applies the database migrations before the server starts. The chart serves the console at `/admin` and the API. To serve the Lolly web app at `/`, mount a web app and a pack with the [values to know](deployment.md#helm-values-to-know).
 
-::: details What goes in production-values.yaml
-Supply ingress and TLS, image-pull credentials and the pack and web app delivery for a
-full workspace, or leave them out for an instance that serves only the console and API. The
+::: details What else goes in production-values.yaml
+Add image-pull credentials for a private registry, and the pack and web app for a
+full workspace. Without a web app, the instance serves only the console and API. The
 [small SUSE profile](../deploy/helm/SMALL-SUSE.md) sets bounded resource defaults; it
 is not a complete identity, database or content configuration. Provide credentials
 through your platform's Secret provisioning, and keep Secret values out of
