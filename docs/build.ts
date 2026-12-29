@@ -3724,6 +3724,8 @@ const CSS = `
    subset, as shells/web/src/styles/fonts.css splits the family. Only the Lolly Demo figures set type
    in Outfit, so the browser fetches the file on those pages alone. */
 @font-face{font-family:'Outfit';src:url('/fonts/Outfit-latin[wght].woff2') format('woff2-variations');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* The same family's Latin Extended letters, for Czech, Polish, Romanian and Turkish headings. */
+@font-face{font-family:'Outfit';src:url('/fonts/Outfit-latin-ext[wght].woff2') format('woff2-variations');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /* Cinzel (SIL OFL 1.1, see /info/fonts/Cinzel-OFL.txt) - Roman inscriptional capitals,
    the same source Gill drew Perpetua Titling from. Self-hosted, not fetched from
    fonts.gstatic.com: a third-party request on every docs page would contradict what
@@ -4574,6 +4576,19 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
 .docs-content h2:first-of-type{border-top:none;padding-top:0;margin-top:0}
 .docs-content h3{font:560 calc(1.3rem * var(--a11y-fs))/1.25 var(--docs-display);margin-top:2.25rem;margin-bottom:.6rem;color:var(--dark)}
 .docs-content h4{font-size:calc(1rem * var(--a11y-fs));margin-top:1.25rem;margin-bottom:.35rem;color:var(--muted)}
+/* Type for scripts the rules above do not fit. :lang() reads the text's own language, so
+   an English article inside one of these pages keeps the English setting.
+   Vietnamese: Outfit has no letters with two accents, and a heading would mix two faces.
+   SUSE has them all.
+   Urdu: Nastaliq letters step down across a word, so lines need more height.
+   Japanese: a heading breaks between phrases, and Korean text breaks between words. */
+html:lang(vi){--docs-display:var(--font-brand)}
+html:lang(vi) [lang="en"]{--docs-display:'Outfit',var(--font-brand)}
+.guide-opening .guide-copy h1:lang(vi){font-family:var(--docs-display)}
+:is(.docs-content,.docs-masthead) :is(h1,h2,h3,h4):lang(ur),.guide-opening .guide-copy h1:lang(ur){line-height:1.75}
+:is(main.docs-content.docs-content,.docs-masthead) :is(p,li,dd,td,th,summary):lang(ur){line-height:2.1}
+:is(h1,h2,h3,h4):lang(ja){word-break:auto-phrase}
+html:lang(ko) body{word-break:keep-all;overflow-wrap:break-word}
 /* The top bar is fixed, so a heading reached by an #anchor (the page's contents, a
    search result, a shared deep link) would otherwise sit UNDER it. Same idea as
    section[id] on the landing page, with room for the heading's rule. */
