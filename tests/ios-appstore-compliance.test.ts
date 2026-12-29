@@ -71,6 +71,7 @@ for (const key of [
   });
 }
 const dialogProto = dom.window.HTMLDialogElement.prototype as unknown as Record<string, unknown>;
+globalThis.requestAnimationFrame ??= ((run: FrameRequestCallback) => setTimeout(() => run(0), 0)) as unknown as typeof requestAnimationFrame;
 dialogProto.showModal = function showModal(this: { open: boolean }): void { this.open = true; };
 dialogProto.close = function close(this: { open: boolean }): void { this.open = false; };
 
@@ -357,6 +358,22 @@ test('iOS App Store UI: the workspace tab and connect sheet work, workspace poli
   const actionLabels = [...gate.querySelectorAll('.webgpu-gate-actions > *')].map((el) => el.textContent);
   assert.deepEqual(actionLabels, ['Read why', 'Reload']);
   assert.equal(gate.querySelector('a[href*="install.html"]'), null);
+});
+
+test('an organisation\'s setup file opened on iOS leads to the connect step, and installs nothing', async () => {
+  const { strToU8, zipSync } = await import('fflate');
+  const { openLollyFile } = await import('../shells/web/src/lib/drop-router.ts');
+  _setIosAppStoreForTests(true);
+  const manifest = { format: 'lolly-brand', label: 'Studio', counts: { tokens: true }, pack: { kind: 'instance-pack', name: 'Studio', toolCount: 8, assetCount: 42, instance: 'https://studio.example' } };
+  const bytes = zipSync({ 'manifest.json': strToU8(JSON.stringify(manifest)) });
+  const opening = openLollyFile(new File([bytes as BlobPart], 'studio.lolly', { type: 'application/vnd.lolly+zip' }), { log() {} } as unknown as Parameters<typeof openLollyFile>[1]);
+  const sheet = (): Element | null => dom.window.document.querySelector('.instance-sheet');
+  for (let i = 0; i < 200 && !sheet(); i++) await new Promise((done) => setTimeout(done, 5));
+  assert.equal(sheet()?.querySelector<HTMLInputElement>('#instance-url')?.value, 'https://studio.example');
+  assert.equal(getInstanceBase(), '', 'nothing is connected until the person says so');
+  sheet()!.querySelector<HTMLButtonElement>('[data-act="connect-back"]')!.click();
+  await opening;
+  assert.equal((await installedToolIds()).size, 0);
 });
 
 test('iOS embedded dist prunes unlisted tools and binary installer pages while passing release catalog verification', async (t) => {

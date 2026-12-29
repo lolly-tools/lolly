@@ -179,6 +179,20 @@ test('adding a pack-less instance builds the core from its catalog: tokens with 
   assert.ok(log.some(u => u.endsWith('/api/v1/instance')));
 });
 
+test('the iOS app reads a design system from the catalog of an instance that offers a setup pack, never the pack', async () => {
+  const { _setIosAppStoreForTests } = await import('../native-shell.ts');
+  const r = await rig(), log: string[] = [];
+  const offered = manifest({ brand: { ...manifest().brand, packUrl: `${BASE}/connect/pack.lolly` } });
+  stubFetch(routes({ [`${BASE}/api/v1/instance`]: offered }), log);
+  _setIosAppStoreForTests(true);
+  try {
+    const rec = await addHostedDesignSystem(r.host as unknown as Parameters<typeof addHostedDesignSystem>[0], 'brand.example.com');
+    assert.equal(rec.label, 'Acme');
+    assert.ok(await r.assets._getBlob('user/ds/acme/tokens/brand'));
+    assert.ok(!log.some(u => u.endsWith('pack.lolly')), 'the pack holds tool code, so it is not asked for');
+  } finally { _setIosAppStoreForTests(null); }
+});
+
 test('an instance already on the device is refused, and an unreachable one leaves no half record', async () => {
   const r = await rig();
   stubFetch(routes());

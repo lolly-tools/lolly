@@ -47,6 +47,7 @@
 import { t, tRaw, tn } from '../i18n.ts';
 import { fileConnectWarning } from './connect-trust.ts';
 import { isTauriShell } from './instance-choice.ts';
+import { toolsAreBundled } from './instance.ts';
 import { NAV_EVENTS } from '../utils.ts';
 import { navigateTo } from '../nav.ts';
 import { afterOwnBack } from './overlay-back.ts';
@@ -1264,6 +1265,14 @@ export async function openLollyFile(
         routeToConsumer(hash, window.location.hash === hash);
         announce(t('Tool installed. Only the declared inputs can be changed.'));
       }
+      return;
+    }
+    // An organisation's setup file carries its tools. Where tools come only from the app
+    // (iOS), the file is still a way in: its address opens the connect step, which shows
+    // the server and waits for the person's choice.
+    if (preview.kind === 'instance' && preview.instance && toolsAreBundled()) {
+      const { openInstanceSheet } = await import('../components/instance-sheet.ts');
+      await openInstanceSheet(host, { start: 'connect', url: preview.instance, check: true });
       return;
     }
     const storage = await storageFact(preview);
