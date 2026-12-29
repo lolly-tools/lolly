@@ -141,7 +141,7 @@ export function tryStrip(items: readonly ExampleResolution[]): string {
       + `<span class="md-try-pic"><img src="${escAttr(e.src)}" alt="${escAttr(e.alt)}" width="${e.width}" height="${e.height}" loading="lazy" decoding="async"></span>`
       + `<span class="md-try-name">${escAttr(e.title)}</span>${oneTool ? '' : `<span class="md-try-tool">${escAttr(e.tool)}</span>`}</a></li>`;
   });
-  return `<ul class="md-try${items.length > 4 ? ' md-try--many' : ''}">${cards.join('')}</ul>`;
+  return `<ul class="md-try${items.length > 4 ? ' md-try--many' : items.length === 1 ? ' md-try--one' : ''}">${cards.join('')}</ul>`;
 }
 
 /** The large two-tone icon that opens a section (`<!--i:eti-…-->` on a line of its own,

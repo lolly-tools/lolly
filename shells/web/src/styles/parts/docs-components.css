@@ -711,6 +711,7 @@ html[data-a11y-contrast="high"] .docs-content .md-section-icon::before { opacity
   list-style: none;
 }
 .docs-content ul.md-try--many { --try-h: 7.5rem; gap: 24px 16px; }
+.docs-content ul.md-try--one { --try-h: 15rem; margin: 20px 0 28px; }
 .docs-content ul.md-try > li {
   flex: var(--r) 1 calc(var(--r) * var(--try-h));
   max-width: min(100%, calc(var(--r) * 22.5rem));

@@ -22,7 +22,7 @@ Flythrough turns a layered SVG into a short camera flight, or a still from any a
 
 ## Maps of any city
 
-::: try brisbane-map
+::: try brisbane-map prague-map dubai-map
 :::
 
 Search for a city in Street Map, then pick a theme and a frame.

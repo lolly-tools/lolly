@@ -4560,6 +4560,7 @@ ${CREDENTIAL_CSS}/* The "try it" offer under a shot. In the FLOW and OUTSIDE the
    ingredients, Lolly's own on top) that readers are invited to verify, so its
    bytes are exactly what Lolly exported - never re-encode it in a build step.
    Full column width: it is the page's one image and the argument's evidence. */
+.docs-content img[src*="/info/form-media/new-"]{width:100%;max-width:100%;border-radius:var(--ui-radius-card, 1.2em)}
 .docs-content img[src*="the-flood"]{width:100%;max-width:100%;border-radius:1.2em;box-shadow:0 3px 6px #0002, 0 6px 2em #0001}
 .docs-content{font-size:calc(1rem * var(--a11y-fs))}
 html[data-a11y-text="large"]{--a11y-fs:1.2}
@@ -4597,7 +4598,7 @@ html{font-size:calc(100% * var(--docs-zoom))}
    same line. Doubled class for weight over the components' own margin shorthands. */
 :root{--measure:calc(40.8rem * var(--a11y-fs))}
 main.docs-content.docs-content>*{margin-inline:max(0px,calc((100% - var(--measure)) / 2))}
-main.docs-content.docs-content>:is(.table-wrap,.doc-code,pre,figure,.md-cols,.md-pillars,.md-cards,.md-pictures,.md-try,.md-logos,.md-img,.fl-figure,.fmt-reference,section,article,.doc-details:has(>.doc-details-body>.table-wrap)),
+main.docs-content.docs-content>:is(.table-wrap,.doc-code,pre,figure,.md-cols,.md-pillars,.md-cards,.md-pictures,.md-try:not(.md-try--one),.md-logos,.md-img,.fl-figure,.fmt-reference,section,article,.doc-details:has(>.doc-details-body>.table-wrap)),
 main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-width:none}
 /* The band over the article (the eyebrow, the title, the pathways strip) is as wide as
    the article's own box at every size, so the same margins put its words on the
