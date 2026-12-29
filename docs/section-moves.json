@@ -1918,6 +1918,21 @@
       "slug": "profile",
       "anchor": "profile-design-system-and-capabilities",
       "label": "Profile means two other things"
+    },
+    "as-yourself": {
+      "slug": "profile",
+      "anchor": "you-a-team-or-a-role",
+      "label": "As yourself"
+    },
+    "as-a-team": {
+      "slug": "profile",
+      "anchor": "you-a-team-or-a-role",
+      "label": "As a team"
+    },
+    "as-a-role": {
+      "slug": "profile",
+      "anchor": "you-a-team-or-a-role",
+      "label": "As a role"
     }
   },
   "brand-studio": {

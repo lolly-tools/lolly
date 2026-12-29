@@ -8,7 +8,7 @@ Keep your projects, design systems and settings the same on your computer, phone
 ## Turn on sync
 
 ::: steps
-- <!--i:eti-link--> **Connect your storage** Open **Settings > Preferences > Connected services**.
+- <!--i:eti-link--> **Connect your storage** Open **Settings → Preferences → Connected services**.
 - <!--i:eti-folder-shared--> **Choose where** Under **Sync across devices**, choose the storage in **Where to sync**.
 - <!--i:eti-refresh--> **Turn on sync** Select **Sync across my devices**.
 - <!--i:eti-monitor--> **Repeat on each device** Connect the same storage and turn on sync there too.
@@ -117,7 +117,7 @@ Lolly can see only its own app folder in your OneDrive. Personal, work and schoo
 :::
 
 ::: details Nextcloud or WebDAV
-1. In Nextcloud, open **Settings > Security** and create an app password for Lolly. Do not use your account password.
+1. In Nextcloud, open **Settings → Security** and create an app password for Lolly. Do not use your account password.
 2. In Lolly, enter the server address, your user name, the app password and a folder name, then press **Save & test**.
 
 In the apps, the server needs an `https://` address on the public internet. A server that only your home network can reach does not work yet. In a browser, this works only on a Lolly you host, when the admin allows your server and your server allows the site.
@@ -131,7 +131,7 @@ In the apps, the endpoint needs an `https://` address on the public internet. In
 :::
 
 ::: details A file you move yourself
-Open **Settings > Preferences > Storage > Move to another device** and press **Export my data**. Move the file to the other device and press **Import data…** there. This needs no network. [Move your work to another device](/info/find-your-work.html#move-your-work-to-another-device) has the steps.
+Open **Settings → Preferences → Storage → Move to another device** and press **Export my data**. Move the file to the other device and press **Import data…** there. This needs no network. [Move your work to another device](/info/find-your-work.html#move-your-work-to-another-device) has the steps.
 :::
 
 ::: details Why lolly.tools cannot reach your own server
