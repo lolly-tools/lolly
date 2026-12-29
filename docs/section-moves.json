@@ -1906,6 +1906,11 @@
       "slug": "exporting",
       "anchor": "export-a-file",
       "label": "Export a file"
+    },
+    "select-several-colours-or-open-one-colour-s-details": {
+      "slug": "using",
+      "anchor": "take-your-palette-and-fonts-anywhere",
+      "label": "Take your palette and fonts anywhere"
     }
   },
   "profile": {
@@ -2673,6 +2678,28 @@
       "slug": "formats",
       "anchor": "bringing-files-in",
       "label": "Bringing files in"
+    }
+  },
+  "create-a-tool": {
+    "run-a-shared-tool-from-the-command-line": {
+      "slug": "create-a-tool",
+      "anchor": "partner-programmes-and-the-command-line",
+      "label": "Partner programmes, and the command line"
+    },
+    "save-as-a-template": {
+      "slug": "create-a-tool",
+      "anchor": "other-starting-points",
+      "label": "Other starting points"
+    },
+    "share-with-rules": {
+      "slug": "create-a-tool",
+      "anchor": "other-starting-points",
+      "label": "Other starting points"
+    },
+    "export": {
+      "slug": "create-a-tool",
+      "anchor": "other-starting-points",
+      "label": "Other starting points"
     }
   }
 }
