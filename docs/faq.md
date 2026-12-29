@@ -27,7 +27,7 @@ When another company closed its enterprise Linux sources in 2023, SUSE co-founde
 
 ## Why the name "Lolly Tools"?
 
-In Australia, New Zealand and Britain, a lolly is a sweet. A tool waits until you pick it up, and Lolly does not run or watch you when you are not using it.
+In Australia, New Zealand and Britain, a lolly is a sweet. A tool waits until you pick it up, and Lolly does not run or watch you between uses.
 
 ## Why is everything green?
 
@@ -35,7 +35,7 @@ lolly.tools opens in [Lolly Demo](/info/lolly-demo.html), a sample design system
 
 ## Can I use my own brand?
 
-Yes. **Lolly Design System Setup** (`#/start`) builds a design system from one colour, a design tokens file or a finished design, and every tool then uses it. [Put your brand in](/info/quickstart.html#put-your-brand-in) shows the steps.
+Yes. **Lolly Design System Setup** (`#/start`) builds a design system from one colour, a design tokens file or a finished design. Every tool then uses that design system. [Put your brand in](/info/quickstart.html#put-your-brand-in) shows the steps.
 
 A design system from your organisation has a lock and is read-only. Make an editable copy to change one.
 
