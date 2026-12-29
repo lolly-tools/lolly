@@ -11,9 +11,11 @@
 //   ::: details Title       optional depth, closed by default
 //   :::
 // and the layout pieces assembled here for render.ts: the `::: logos` strip, the
-// `::: steps` row, the `::: pillars` cards and the large icon that opens a section.
+// `::: steps` row, the `::: pillars` cards, the `::: try` strip of finished pieces and the
+// large icon that opens a section.
 // Styles: shells/web/src/styles/parts/docs-components.css. Behaviour (Copy, feedback,
 // opening a disclosure from a link): docs/reader/enhance.ts.
+import type { ExampleResolution } from './context.ts';
 import { escAttr } from './esc.ts';
 
 export const NOTE_KINDS = ['note', 'warning', 'check'] as const;
@@ -125,6 +127,21 @@ export function pillarsBlock(cards: PillarParts[], arrow: string): string {
       : '';
     return `<div class="md-pillar">${art}<div class="md-pillar-body">${card.bodyHtml}</div></div>`;
   }).join('')}</div></div>`;
+}
+
+/** `::: try`: finished pieces, each a link that opens the tool with the same values. The
+ *  pictures share one height in a row, so every item states its picture's width to height
+ *  ratio and takes that share of the row. */
+export function tryStrip(items: readonly ExampleResolution[]): string {
+  // One piece shown several ways needs its tool named once, by the page.
+  const oneTool = items.length > 1 && items.every(e => e.tool === items[0]!.tool);
+  const cards = items.map(e => {
+    const ratio = (e.width / e.height).toFixed(4);
+    return `<li style="--r:${ratio}"><a class="md-try-link" href="${escAttr(e.href)}">`
+      + `<span class="md-try-pic"><img src="${escAttr(e.src)}" alt="${escAttr(e.alt)}" width="${e.width}" height="${e.height}" loading="lazy" decoding="async"></span>`
+      + `<span class="md-try-name">${escAttr(e.title)}</span>${oneTool ? '' : `<span class="md-try-tool">${escAttr(e.tool)}</span>`}</a></li>`;
+  });
+  return `<ul class="md-try${items.length > 4 ? ' md-try--many' : ''}">${cards.join('')}</ul>`;
 }
 
 /** The large two-tone icon that opens a section (`<!--i:eti-…-->` on a line of its own,

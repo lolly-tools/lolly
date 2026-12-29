@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  mdToHtml, escAttr, parseComponentFence, parseFenceInfo, detailsBlock, noteBlock, unwrapComponentFences, unwrapFigureFences, mdDescription, hasCopyBlock,
+  mdToHtml, escAttr, parseComponentFence, parseFenceInfo, detailsBlock, noteBlock, unwrapComponentFences, unwrapFigureFences, unwrapTryFences, mdDescription, hasCopyBlock,
   type DocsRenderContext,
 } from '../src/index.ts';
 
@@ -237,4 +237,35 @@ test('a page whose only copyable blocks are shell commands still counts as havin
   assert.equal(hasCopyBlock(mdToHtml('```js\nconst x = 1;\n```', ctx())), true);
   assert.equal(hasCopyBlock(mdToHtml('```text\nplain\n```\n\nNo code.', ctx())), false);
   assert.equal(hasCopyBlock('<button data-copy-src="a">'), false, 'another feature\'s attribute is not the marker');
+});
+
+const PIECES: Record<string, { title: string; tool: string; alt: string; src: string; width: number; height: number; href: string }> = {
+  poster: { title: 'Poster', tool: 'Design', alt: 'A "tall" poster', src: '/info/examples/poster.svg', width: 1080, height: 1350, href: '/#/tool/design?a=1&b=2' },
+  bars: { title: 'Bars', tool: 'Chart', alt: 'Bars', src: '/info/examples/bars.svg', width: 1280, height: 800, href: '/#/tool/chart?z=1' },
+};
+
+test('a try fence draws each example as a link to the tool, sized by its picture', (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const html = mdToHtml('::: try poster bars gone\nPick one.\n:::', ctx({ example: id => PIECES[id] ?? null }));
+  assert.equal(html, '<ul class="md-try">'
+    + '<li style="--r:0.8000"><a class="md-try-link" href="/#/tool/design?a=1&amp;b=2"><span class="md-try-pic"><img src="/info/examples/poster.svg" alt="A &quot;tall&quot; poster" width="1080" height="1350" loading="lazy" decoding="async"></span><span class="md-try-name">Poster</span><span class="md-try-tool">Design</span></a></li>'
+    + '<li style="--r:1.6000"><a class="md-try-link" href="/#/tool/chart?z=1"><span class="md-try-pic"><img src="/info/examples/bars.svg" alt="Bars" width="1280" height="800" loading="lazy" decoding="async"></span><span class="md-try-name">Bars</span><span class="md-try-tool">Chart</span></a></li>'
+    + '</ul><p>Pick one.</p>');
+  assert.equal(warn.mock.callCount(), 1, 'an id with no example is reported');
+});
+
+test('a try strip of one tool leaves the tool name out', () => {
+  const html = mdToHtml('::: try a b\n:::', ctx({ example: id => ({ ...PIECES.poster!, title: id }) }));
+  assert.equal(html.includes('md-try-tool'), false);
+});
+
+test('the twin lists a try strip as links', () => {
+  assert.equal(unwrapTryFences('Before\n\n::: try poster bars\n:::\n\nAfter\n', id => PIECES[id] ?? null),
+    'Before\n\n- [Poster](/#/tool/design?a=1&b=2) (Design)\n- [Bars](/#/tool/chart?z=1) (Chart)\n\nAfter\n');
+});
+
+test('a device before a screenshot names the frame; a ground names the plate', () => {
+  const html = mdToHtml('- <!--g:phone--> ![Home](/info/shots/a.svg) Phone\n- <!--g:dark--> ![Mark](/brand/m.svg) Reverse', ctx());
+  assert.match(html, /<li class="md-pic-in-phone">/);
+  assert.match(html, /<li class="md-pic-on-dark">/);
 });
