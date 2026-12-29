@@ -27,7 +27,7 @@ import type { VerdictFinding } from '@lolly-tools/node-shell/verdict-report';
 import type { ToolManifest } from '../../../engine/src/loader.ts';
 import type { ExportBrandSkill } from '@lolly-tools/core/host-v1';
 import type { ContentBlock, ToolCallResult } from './protocol.ts';
-import { listTools, loadToolCached, loadIndex, listToolTemplates, loadTemplateSeed } from './catalog.ts';
+import { listTools, suggestToolName, type ListFilter, loadToolCached, loadIndex, listToolTemplates, loadTemplateSeed } from './catalog.ts';
 import { toolInputSchema, fileInputId } from './schema.ts';
 import { lockText, render, transform, isTextFormat, normFormat, emojiSets, emojiSetName, resolveEmojiSetName, maxRasterPixelsFor, previewPng, designRecordText, credentialText } from './render.ts';
 import { withHost } from './host.ts';
@@ -456,7 +456,7 @@ export const TOOL_DEFS: McpToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        q: { type: 'string', description: 'Free-text search over id/name/description.' },
+        q: { type: 'string', description: 'Use a short keyword or tool name. An empty result may include a suggested tool to check.' },
         status: { type: 'string', enum: ['official', 'community', 'experimental'], description: 'Only tools with this release status.' },
         category: { type: 'string', description: 'Only tools in this catalog category, such as studio, chart, utility or print.' },
         format: { type: 'string', description: 'Only tools that can output this format.' },
@@ -1251,16 +1251,22 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         });
 
       case 'lolly_list_tools': {
-        const tools = await listTools(args as never);
+        const filter = args as ListFilter;
+        const tools = await listTools(filter);
+        const suggestion = !tools.length && filter.q
+          ? suggestToolName(filter.q, await listTools({ ...filter, q: undefined, limit: undefined }))
+          : undefined;
         const lines = tools.map(t => `• ${t.id} - ${t.name} [${t.status}] · formats: ${(t.formats ?? []).join(', ')} · ${t.width}×${t.height}`);
-        const summary = `${tools.length} tool(s):\n${lines.join('\n')}`;
+        const summary = suggestion
+          ? `No exact match. Did you mean ${suggestion.name} (${suggestion.id})? Check with lolly_describe_tool.`
+          : `${tools.length} tool(s):\n${lines.join('\n')}`;
         const items = tools.map(t => ({ id: t.id, name: t.name, description: t.description, status: t.status, formats: t.formats, width: t.width, height: t.height, exportable: t.exportable }));
         return {
           content: [
             { type: 'text', text: summary },
             { type: 'text', text: JSON.stringify(items, null, 2) },
           ],
-          structuredContent: { count: items.length, tools: items },
+          structuredContent: { count: items.length, tools: items, ...(suggestion ? { suggestion } : {}) },
         };
       }
 

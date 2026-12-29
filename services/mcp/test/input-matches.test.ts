@@ -151,10 +151,10 @@ test('an instance-only draft resolves aliases locally and retains host authority
       id: 'private-poster', name: 'Poster', status: 'experimental', version: '1.0.0', engineVersion: '^1.0.0',
       render: { width: 320, height: 200, formats: ['svg'] }, chatInputs: ['action', 'surface', 'copies'],
       inputs: [
-        { id: 'action', type: 'text', label: 'Call to action', editAliases: ['Invitation', 'Caption'] },
+        { id: 'action', type: 'text', label: 'Call to action', help: 'Keep the invitation short.', editAliases: ['Invitation', 'Caption'] },
         { id: 'surface', type: 'color', label: 'Background colour' },
-        { id: 'copies', type: 'number', label: 'Quantity', min: 1, max: 12 },
-        { id: 'secret', type: 'text', label: 'Caption', sharePrivacy: 'personal' },
+        { id: 'copies', type: 'number', label: 'Quantity', help: 'x'.repeat(281), min: 1, max: 12 },
+        { id: 'secret', type: 'text', label: 'Caption', help: 'Never share this hint.', sharePrivacy: 'personal' },
       ],
     },
   };
@@ -170,7 +170,9 @@ test('an instance-only draft resolves aliases locally and retains host authority
   assert.ok(!first.isError, JSON.stringify(first.content));
   assert.deepEqual(work.values, { secret: 'Never share', action: 'Join us', copies: 3, surface: '#ff5231' });
   assert.doesNotMatch(JSON.stringify(first), /secret|Never share/);
-  const { controls } = first.structuredContent as { controls: { id: string; palette?: typeof swatches }[] };
+  const { controls } = first.structuredContent as { controls: { id: string; help?: string; palette?: typeof swatches }[] };
+  assert.equal(controls.find(c => c.id === 'action')?.help, 'Keep the invitation short.');
+  assert.equal(controls.find(c => c.id === 'copies')?.help, undefined);
   const choices = controls.find(c => c.id === 'surface')?.palette;
   assert.equal(choices?.length, 8);
   assert.deepEqual(choices?.at(-1), swatches[1]);

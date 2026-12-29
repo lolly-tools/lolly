@@ -153,6 +153,12 @@ export const LIST_TOOLS_OUTPUT_SCHEMA: Schema = {
   description: 'Matching tools from the active catalog.',
   properties: {
     count: desc(INT, 'Number of matching tools returned.'),
+    suggestion: desc({
+      type: 'object',
+      properties: { id: desc(STR, 'Tool id to check.'), name: desc(STR, 'Tool display name.') },
+      required: ['id', 'name'],
+      additionalProperties: false,
+    }, 'Possible name match when no tool matched all search words. Check before use.'),
     tools: desc({
       type: 'array',
       items: {
