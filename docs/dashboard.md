@@ -21,7 +21,7 @@ Find a setting with **Search settings**. The sections, in order:
 - <!--i:usercheck--> **Your details** - your name, contact details and headshot. See [Profiles](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - an optional [verified identity](/info/content-credentials-identity.html) for signing exports.
 - <!--i:palette--> **Design systems** - [switch, add, hide or remove one](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Appearance** - the theme and [your colourway](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Appearance** - **Light**, **Dark** or **Brand**, and [your colourway](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - the emoji set for new work. Work you already made keeps its set.
 - <!--i:eyeoff--> **Accessibility** - [comfort switches and sound](#accessibility).
 - <!--i:link--> **Connected services** - Dropbox, Nextcloud and other storage, and [Sync across devices](/info/sync.html).
@@ -93,7 +93,7 @@ It removes everything Lolly keeps in this browser, after you type a word to conf
 <!--i:eti-download-->
 ## Available offline
 
-Lolly caches only the screens you have visited. Press **Download everything** before you lose the connection, to take the app, the catalogue, these guides and all the tools.
+Press **Download everything** before you lose the connection. It takes the app, the catalogue, these guides and all the tools. Without the download, Lolly has only the screens you have visited.
 
 To choose, open a group:
 
