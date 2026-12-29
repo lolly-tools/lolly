@@ -4,8 +4,8 @@ import { textStyleResolver,formatStoryRange,formatStoryParagraphs,scaleTextStory
 import type { TextRangeV1,TextFontInfoV1 } from '@lolly-tools/core';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { textControlNumber, styleTextControls } from '../../lib/text-control-ui.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { t } from '../../i18n.ts';
-import { announce } from '../../a11y.ts';
 import { bindOp,type FcCtx } from './context.ts';
 export async function open(fc:FcCtx,anchor:HTMLElement,id:string,range?:TextRangeV1,scaleMode=false):Promise<void>{
   try{
@@ -38,6 +38,6 @@ export async function open(fc:FcCtx,anchor:HTMLElement,id:string,range?:TextRang
     handle.addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();drag={x:event.clientX,value:draft};moved=false;handle.setPointerCapture(event.pointerId);handle.focus();});handle.addEventListener('pointermove',event=>{if(!drag)return;const delta=event.clientX-drag.x;moved ||= Math.abs(delta)>2;draft=clamp(drag.value+delta/Math.max(1,line.getBoundingClientRect().width)*(axis().max-axis().min));numeric.set(draft);position();void preview();});handle.addEventListener('pointerup',()=>{if(!drag)return;drag=undefined;if(moved)void commit();else{field.focus();field.select();}});handle.addEventListener('pointercancel',()=>{drag=undefined;reset();});
     handle.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();drag=undefined;reset();}else if(event.key==='Enter'){event.preventDefault();void commit();}else if(event.key.startsWith('Arrow')){event.preventDefault();event.stopPropagation();draft=clamp(draft+(['ArrowLeft','ArrowDown'].includes(event.key)?-1:1)*(event.shiftKey?10:1));numeric.set(draft);position();void preview();}});
     const done=document.createElement('button');done.type='button';done.textContent=t('Done');done.addEventListener('click',()=>fc.toolbox.closePopover(true));panel.append(done);panel.addEventListener('pointerdown',event=>event.stopPropagation());panel.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();fc.toolbox.closePopover(true);}});panel.addEventListener('lolly:popover-close',()=>{closed=true;cancelAnimationFrame(raf);restore();handle.remove();line.remove();fc.chromeSync.renderChrome();});styleTextControls(panel);document.body.append(panel);panel.style.left=`${Math.max(8,Math.min(anchorRect.left,innerWidth-panel.offsetWidth-8))}px`;panel.style.top=`${Math.max(8,Math.min(anchorRect.bottom+8,innerHeight-panel.offsetHeight-8))}px`;reset();follow();field.focus();
-  }catch(error){announce(error instanceof Error?error.message:String(error));}
+  }catch(error){showErrorToast(error instanceof Error?error.message:String(error));}
 }
 export function storyTypeOps(fc:FcCtx){return {open:bindOp(fc,open)};}

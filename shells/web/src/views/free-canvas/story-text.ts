@@ -8,8 +8,8 @@ import { mountTextEditor, type TextEditorSnapshot } from '../../lib/text-editor-
 import { mountTextControls } from '../../lib/text-editor-controls.ts';
 import { captureLegacyText } from '../../lib/text-editor-migration.ts';
 import { emojiPickerOptions } from '../../lib/emoji-picker-options.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { t } from '../../i18n.ts';
-import { announce } from '../../a11y.ts';
 import { pinEditorFont } from '../../lib/text-editor-fonts.ts';
 import { nativeTextCaretRect } from '../../lib/text-native-dom.ts';
 import { parseCssColorFull } from '../../bridge/export-css.ts';
@@ -21,7 +21,7 @@ import type { FmtBar } from './shared.ts';
 import { bindOp, type FcCtx } from './context.ts';
 import { claimCanvasText, finishCanvasText } from './collaboration.ts';
 function report(fc: FcCtx, error: unknown): void {
-  const message = error instanceof Error ? error.message : String(error); announce(message);
+  const message = error instanceof Error ? error.message : String(error); showErrorToast(message);
   fc.fmtbar?.setAttribute('data-text-error', message); console.warn('Text edit:', message);
 }
 export function available(fc: FcCtx): boolean { return !!fc.cv.textDocumentInput && !!fc.runtime.layoutText && !!fc.history?.commit; }

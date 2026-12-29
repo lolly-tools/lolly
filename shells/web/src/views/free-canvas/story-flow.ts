@@ -5,11 +5,11 @@ import type { TextLayoutReceipt, TextThreadSnapshot } from '@lolly/engine';
 import type { TextLayoutV1 } from '@lolly-tools/core';
 import { FC_CLIP_PREFIX, type LayoutClipboard } from './shared.ts';
 import type { Box } from '../free-canvas-math.ts';
-import { announce } from '../../a11y.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { t } from '../../i18n.ts';
 import { bindOp, type FcCtx } from './context.ts';
 const fresh = () => `text-${crypto.randomUUID()}`;
-function failure(error: unknown): void { announce(error instanceof Error ? error.message : String(error)); }
+function failure(error: unknown): void { showErrorToast(error instanceof Error ? error.message : String(error)); }
 export async function commit(fc: FcCtx, snapshot: TextThreadSnapshot, boxes: Box[], label: string, patch: Record<string, unknown> = {}, sourceReady = false): Promise<void> {
   const shown = new Map(fc.select.getBoxes().map(box => [String(box[fc.cfg.idField]), box]));
   const frames = new Map(snapshot.frames.map(frame => [frame.id,frame]));

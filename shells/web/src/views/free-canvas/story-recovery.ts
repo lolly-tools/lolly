@@ -4,10 +4,10 @@ import { deleteTextStory, placeTextStory, defaultTextFrameSettings, replaceStory
 import { nativeTextChange } from '../../lib/text-native.ts';
 import type { Box } from '../free-canvas-math.ts';
 import { styleTextControls } from '../../lib/text-control-ui.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { t } from '../../i18n.ts';
-import { announce } from '../../a11y.ts';
 import { bindOp, type FcCtx } from './context.ts';
-const failure=(error:unknown)=>announce(error instanceof Error?error.message:String(error));
+const failure=(error:unknown)=>showErrorToast(error instanceof Error?error.message:String(error));
 function panel(fc: FcCtx, anchor: HTMLElement, label: string): HTMLDivElement {
   if(fc.editing)fc.textEdit.commitTextEdit();fc.toolbox.closePopover();
   const element=document.createElement('div');element.className='fc-text-popover';element.setAttribute('role','dialog');element.setAttribute('aria-label',label);element.setAttribute('data-export-hide','');

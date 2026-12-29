@@ -126,7 +126,7 @@ export async function pickImage(fc: FcCtx, pickOpts?: {
     // A tool placed from the Tools pane opens its settings, which are where it is tuned.
     else if (inlineTool && (ref.meta as { toolUrl?: unknown } | undefined)?.toolUrl) fc.inspectorPort!.reveal('tool');
   } catch (error) {
-    if (error instanceof Error && error.name !== 'AbortError') announce(error.message);
+    if (error instanceof Error && error.name !== 'AbortError') showErrorToast(error.message);
   }
 }
 
@@ -206,7 +206,7 @@ export async function mountToolSettings(fc: FcCtx, slot: HTMLElement, id: string
         ? { ...b, [field]: ref, ...loopTiming(cur, ref as { type?: string; meta?: Record<string, unknown> }, fc.timelinePanel?.time(), prev) }
         : b)));
     },
-    onError: (message) => announce(message),
+    onError: (message) => showErrorToast(message),
   });
 }
 
@@ -368,7 +368,7 @@ export async function editWebTool(fc: FcCtx, ids: readonly string[]): Promise<vo
 
 export function useWebPage(fc: FcCtx, ids: readonly string[]): void {
   if (!ids[0] || !enterWebBox(fc.canvasEl, ids[0], () => mountWebFrames(fc.canvasEl, { mode: 'editor' }))) {
-    announce(t('This page cannot be used here. Review the link and site permission.'));
+    showErrorToast(t('This page cannot be used here. Review the link and site permission.'));
   }
 }
 
