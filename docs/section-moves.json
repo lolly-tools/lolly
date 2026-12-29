@@ -1102,6 +1102,16 @@
       "slug": "deployment",
       "anchor": "build-the-files",
       "label": "Build the files"
+    },
+    "run-it-on-kubernetes": {
+      "slug": "build-kubernetes",
+      "anchor": "install-the-chart",
+      "label": "Install the chart"
+    },
+    "which-brand-ships": {
+      "slug": "deployment",
+      "anchor": "choose-which-design-system-ships",
+      "label": "Choose which design system ships"
     }
   },
   "mcp": {
@@ -2323,9 +2333,9 @@
       "label": "The installations compared"
     },
     "verifying-the-images": {
-      "slug": "work-deployment",
-      "anchor": "the-installations-compared",
-      "label": "The installations compared"
+      "slug": "work-official-installations",
+      "anchor": "release-verification",
+      "label": "Release verification"
     },
     "related": {
       "slug": "work-deployment",
@@ -2448,6 +2458,77 @@
       "slug": "work-provider-o365",
       "anchor": "credential-format",
       "label": "Credential format"
+    }
+  },
+  "operate": {
+    "choose-and-install": {
+      "slug": "operate",
+      "anchor": "pick-what-you-have",
+      "label": "Pick what you have"
+    },
+    "build-and-package": {
+      "slug": "operate",
+      "anchor": "check-and-build",
+      "label": "Check and build"
+    }
+  },
+  "operators": {
+    "set-access-and-policy": {
+      "slug": "operators",
+      "anchor": "people-and-access",
+      "label": "People and access"
+    },
+    "connect-assets-and-review-work": {
+      "slug": "operators",
+      "anchor": "brand-library",
+      "label": "Brand library"
+    },
+    "find-the-next-task": {
+      "slug": "operators",
+      "anchor": "every-guide",
+      "label": "Every guide"
+    }
+  },
+  "partner-portals-mcp": {
+    "standalone-co-branding-vs-governed-partner-portal": {
+      "slug": "partner-portals-mcp",
+      "anchor": "with-and-without-lolly-work",
+      "label": "With and without Lolly Work"
+    },
+    "start-here": {
+      "slug": "partner-portals-mcp",
+      "anchor": "with-and-without-lolly-work",
+      "label": "With and without Lolly Work"
+    },
+    "how-governed-partner-mcp-tokens-work": {
+      "slug": "partner-portals-mcp",
+      "anchor": "give-an-agent-a-token",
+      "label": "Give an agent a token"
+    },
+    "which-scopes-can-a-partner-agent-token-hold": {
+      "slug": "partner-portals-mcp",
+      "anchor": "give-an-agent-a-token",
+      "label": "Give an agent a token"
+    },
+    "what-are-the-default-rate-and-render-limits-on-partner-agent-tokens": {
+      "slug": "partner-portals-mcp",
+      "anchor": "give-an-agent-a-token",
+      "label": "Give an agent a token"
+    },
+    "how-is-a-lolly-work-partner-mcp-token-different-from-a-personal-invitation": {
+      "slug": "partner-portals-mcp",
+      "anchor": "how-is-a-partner-token-different-from-a-personal-invitation",
+      "label": "How is a partner token different from a personal invitation?"
+    },
+    "can-one-partner-s-agent-read-another-partner-company-s-logos-or-templates": {
+      "slug": "partner-portals-mcp",
+      "anchor": "can-one-partner-s-agent-read-another-company-s-logos-or-templates",
+      "label": "Can one partner's agent read another company's logos or templates?"
+    },
+    "what-happens-to-active-partner-agent-tokens-when-a-partnership-ends": {
+      "slug": "partner-portals-mcp",
+      "anchor": "what-happens-to-agent-tokens-when-a-partnership-ends",
+      "label": "What happens to agent tokens when a partnership ends?"
     }
   }
 }
