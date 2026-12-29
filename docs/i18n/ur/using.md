@@ -30,7 +30,7 @@
 
 ہر ٹول دو حصوں میں دکھتا ہے: ایک جانب **کنٹرولز** اور دوسری جانب لائیو **پری ویو**۔ کنٹرول بدلتے ہی پری ویو اپ ڈیٹ ہوتا ہے، اور جو نظر آتا ہے وہی ایکسپورٹ ہوتا ہے۔
 
-![ٹول کا اسپلٹ منظر - بائیں طرف کنٹرولز کا ڈھیر، اور دائیں طرف ان سے ڈرا ہونے والا لائیو گروپڈ بار چارٹ](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3Fct%3Dbar%26t%3DExample%2520data%26st%3DSample%2520values%252C%2520not%2520a%2520real%2520dataset%26d%3DMonth%252CSeries%2520A%252CSeries%2520B%252CSeries%2520C%250AJan%252C12%252C9%252C5%250AFeb%252C18%252C14%252C7%250AMar%252C24%252C17%252C11%250AApr%252C29%252C23%252C15%26lg%3D1&width=1440&height=900&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&filename=vt-tool-split-view)
+![ٹول کا اسپلٹ منظر - بائیں طرف کنٹرولز کا ڈھیر، اور دائیں طرف ان سے ڈرا ہونے والا لائیو گروپڈ بار چارٹ](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
 
 **Lolly Design** ایک استثنا ہے: باکسز کا آزاد کینوس جنہیں آپ گھسیٹتے ہیں، ان کا سائز بدلتے ہیں اور ان میں ٹائپ کرتے ہیں، اس کے اپنے اوپر کے بار، ٹائم لائن اور ڈیک کنٹرولز کے ساتھ۔ اس کی گائیڈ [Lolly Design: آزاد کینوس](/info/design.html) ہے۔
 
@@ -39,7 +39,7 @@
 
 ٹول صرف بدلنے کے لیے رکھے گئے ان پٹس دکھاتا ہے۔ مصنف نے رنگ، لے آؤٹ، ٹائپ اور منطق مقرر کر دی ہے، اس لیے آپ کا کام ان کے قواعد میں رہتا ہے۔ ان پٹس میں متن، سلائیڈرز، کلر پکرز، ڈراپ ڈاؤنز، تاریخیں، تصویر پکرز اور دہرائے جانے والے قطار گروپس ہوتے ہیں۔ کچھ تہہ ہونے والے سیکشنز میں ملتے ہیں۔
 
-![ٹول کے کنٹرولز کا ڈھیر - ٹیکسٹ فیلڈ، رنگوں کے ٹرگرز اور سلائیڈر، اور مصنف کی مقفل کردہ باقی چیزوں میں سے کچھ نہیں](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&filename=use-tool-inputs)
+![ٹول کے کنٹرولز کا ڈھیر - ٹیکسٹ فیلڈ، رنگوں کے ٹرگرز اور سلائیڈر، اور مصنف کی مقفل کردہ باقی چیزوں میں سے کچھ نہیں](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D4%26color1%3D%2523fac044%26color2%3D%2523ef9275%26color3%3D%2523f39dbd%26color4%3D%25235fcaff%26blend%3Dnormal%26spread%3D95%26blur%3D14%26grain%3D20%26pos1.x%3D12%26pos1.y%3D88%26pos2.x%3D46%26pos2.y%3D62%26pos3.x%3D78%26pos3.y%3D40%26pos4.x%3D88%26pos4.y%3D6%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&css=%23tool-inputs%3Edetails%3Anot%28%3Afirst-of-type%29%7Bdisplay%3Anone%21important%7D&filename=use-tool-inputs)
 
 **کنٹرول تلاش کرنے کے لیے ڈیزائن پر کلک کریں۔** پری ویو کے کسی عنصر پر کلک کریں تو اس کا کنٹرول فوکس کے ساتھ سکرول ہو کر نظر میں آ جاتا ہے۔ دہرائے جانے والے قطار گروپ میں کلک کی گئی قطار کھل جاتی ہے۔
 
