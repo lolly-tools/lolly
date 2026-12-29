@@ -447,6 +447,21 @@ export function extractSiteKeys(): string[] {
     keys.add(unescapeQuotes(found[1]!));
   }
 
+  // The line a search result shows in place of the title.
+  const manifest = JSON.parse(readFileSync(join(REPO_ROOT, 'docs', 'manifest.json'), 'utf8')) as { pages: Array<{ searchTitle?: string }> };
+  for (const page of manifest.pages) if (page.searchTitle) keys.add(page.searchTitle);
+
+  // The hub pages over the formats, conversions and music: their group titles, their own
+  // title, search line and description, and the three steps on each conversion page. All
+  // reach t() as computed arguments.
+  const hubs = [...readFileSync(join(REPO_ROOT, 'docs', 'hub-pages.ts'), 'utf8').matchAll(/\btitle: '((?:[^'\\]|\\.)*)'/g)];
+  const hubList = src.slice(src.indexOf('function hubPages('));
+  const hubOwn = [...hubList.slice(0, hubList.indexOf('\n}\n')).matchAll(/\b(?:title|searchTitle|description): '((?:[^'\\]|\\.)*)'/g)];
+  const steps = [...src.matchAll(/\bstep\('[a-z-]+', '((?:[^'\\]|\\.)*)', '((?:[^'\\]|\\.)*)'\)/g)];
+  if (!hubs.length || !hubOwn.length || !steps.length) throw new Error('site corpus: found no hub page titles or conversion steps - the scan is broken, not the file');
+  for (const [, text] of [...hubs, ...hubOwn]) keys.add(unescapeQuotes(text!));
+  for (const [, title, text] of steps) { keys.add(unescapeQuotes(title!)); keys.add(unescapeQuotes(text!)); }
+
   // The reading components' words (note kinds, code labels), which the renderer passes
   // through the page's t() with computed arguments this scan cannot read.
   for (const w of RENDER_WORDS) keys.add(w);

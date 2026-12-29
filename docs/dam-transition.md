@@ -2,7 +2,7 @@
 
 Keep your current library working while you plan where its files go next. Lolly Work can connect to the library first, and you decide later whether to keep the DAM or move the files into your own storage.
 
-[SUSE's Brandfolder experience](/info/suse-brandfolder.html) records this approach in use. A successful integration supported administrator change management, and migration is planned for the end of December 2026.
+[SUSE's Brandfolder experience](/info/suse-brandfolder.html) records this approach in use. SUSE connected the existing library first and planned the migration after that.
 
 **A transition in four stages:**
 

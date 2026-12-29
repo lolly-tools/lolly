@@ -1776,6 +1776,9 @@ const DOC_ICONS: Record<string, string> = {
   // Home - the footer sitemap's `index` row. The one destination no sidebar lists
   // (the landing page has no rail), so it exists for the footer alone.
   home:       `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M10 21v-6h4v6"/></svg>`,
+  mappin:     `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`,
+  bell:       `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>`,
+  copy:       `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>`,
   eyeoff:     '', // aliased below
   sliders: '', lock: '', layers: '', globe: '', people: '', shieldcheck: '', check: '', code: '',
   download: '', database: '', server: '', monitor: '',
