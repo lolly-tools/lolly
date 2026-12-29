@@ -26,6 +26,7 @@ Read `skills/lolly/SKILL.md` (or `~/.codex/skills/lolly/SKILL.md` once installed
 
 ## Non-negotiable rules
 
-1. Never guess an input key; check `lolly describe <id>` or `lolly_describe_tool` first.
+1. Render known simple inputs directly. Find unfamiliar tools with a focused `lolly_list_tools` query and a small `limit`. Check unfamiliar fields with `lolly_describe_tool` or `lolly describe <id>`. Never invent an input ID.
 2. Always validate Chart, Design and Deck Studio documents before rendering bytes.
-3. Hand back an editable `lolly.tools` link alongside files when a person will keep editing the result.
+3. Read notices and warnings before delivery. Explain unresolved issues and only claim checks that ran.
+4. Hand back an editable `lolly.tools` link alongside files when a person will keep editing the result.

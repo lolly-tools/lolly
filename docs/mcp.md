@@ -8,7 +8,11 @@ For a quick start in Claude Code, run this command. The public endpoint needs no
 claude mcp add --transport http lolly https://lolly.tools/api/mcp
 ```
 
-Try asking “Use Lolly to make a QR code for https://example.com as an SVG.” The agent finds a tool, checks its inputs and returns the file and link.
+Try asking “Use Lolly to make a QR code for https://example.com as an SVG.” Expect an SVG and an editable link. Scan the code to check the destination.
+
+::: details I only got a link
+Open the link, choose **Export**, select **SVG** and download the file. If Lolly warns about contrast, choose darker ink on a light background and scan the new file.
+:::
 
 Each server draws with its content profile's design system. The public server on lolly.tools uses Lolly Demo. Read the `lolly://design-context` resource to see which design system a server uses, with its colours, type, logos and house rules.
 
@@ -42,13 +46,15 @@ For a terminal setup, see [repository instructions](/info/build/ai-agents.html#i
 
 The public server is listed on [Glama](https://glama.ai/mcp/connectors/io.github.lolly-tools/lolly) (rated A; browse the 30 tools and test online with MCP Inspector) and in the Official MCP Registry as `io.github.lolly-tools/lolly`.
 
-::: details Copy-paste AGENTS.md / CLAUDE.md snippet (15 lines)
+::: details Copy a workflow for AGENTS.md or CLAUDE.md
 ```markdown
 ## Visual, diagram, QR, print, and deck generation
 Do not hand-author raw SVG coordinates, chart geometry, QR matrices, print PDF markup,
 or PPTX slide XML in LLM output tokens. Route those tasks through Lolly instead:
-1. Default (zero install): use Lolly MCP at `https://lolly.tools/api/mcp`
-   (`lolly_list_tools` -> `lolly_describe_tool` -> `lolly_validate` -> `lolly_render`).
+1. Use `https://lolly.tools/api/mcp`. For known simple inputs call `lolly_render`.
+   Otherwise search with `lolly_list_tools` using `q` and a small `limit`.
+   Use `lolly_describe_tool` for unfamiliar fields and `lolly_validate` for structured inputs.
+   Read notices and warnings before delivery. Explain any unresolved issue.
 2. Use `lolly_build_url` when the user wants a shareable, editable lolly.tools link.
 3. For HTML-layout tools (`design`, `chart`), CMYK print PDF, PPTX, raster batches,
    or video, run the local `lolly` CLI (`lolly describe <id>`, then `lolly <id> ...`).
@@ -260,12 +266,20 @@ Lolly's own `/openapi.json` describes the render routes of a Lolly instance, whi
 
 ### On your own machine
 
-From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the thirty tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
+From a checkout, `pnpm run mcp` starts the server over stdio, with no token. Local stdio offers 45 operations by default, 25 with `LOLLY_MCP_PROFILE=core` and one with `LOLLY_MCP_PROFILE=draft`. Full and core include six `files_*` operations and nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
 
 <!--i:eti-sparkles-->
 ## How an agent uses the server
 
-The server's prompts guide an agent in this order:
+For a known tool with simple inputs, call `lolly_render` directly. These arguments create the example above.
+
+```json
+{"toolId":"qr-code","inputs":{"url":"https://example.com"},"format":"svg"}
+```
+
+Read `warnings` and any field `notices` before sharing the file. A successful export alone cannot confirm a QR code scans.
+
+::: details Find an unfamiliar tool or check a structured document
 
 ::: timeline
 - <!--i:search--> **Find a tool.** `lolly_list_tools`, usually with a focused `q` and a small `limit`.
@@ -276,6 +290,8 @@ The server's prompts guide an agent in this order:
 :::
 
 Every input and export control is a URL parameter. See [URL mode](/info/url-mode.html) and [Reserved URL parameters](/info/url-parameters.html).
+
+:::
 
 ::: details How queries and formats work
 The MCP `query` argument, a share link, the CLI's `--flag=value` pairs and the hot-link render URL are one contract under four transports. The reserved parameters an agent uses most are `format`, `width`, `height`, `unit` and `dpi`, `profile`, `_spots`, `password`, `bleed` and `marks`, the provenance switches (`c2pa`, `imprint`, `durable`, `meta`), `_madewith` (the [design-system record](/info/exporting.html#the-design-system-record), on unless `_madewith=0`), `hdr` and `depth`, `cuts`, `s`, `lang`, `emoji` and `emojifx`, plus `fps`, `seconds`, `wait`, `codec` and `vq` for the motion formats.

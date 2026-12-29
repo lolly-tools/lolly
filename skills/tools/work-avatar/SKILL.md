@@ -9,7 +9,7 @@ Tool ID: `work-avatar`. Tool version: `1.3.0`. Engine range: `^1.214.0`.
 
 A round profile photo with a treatment and a ring of text - the campaign badge for LinkedIn, in your design system's colours and type.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: png, jpg, webp, avif, svg, pdf, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

@@ -53,10 +53,11 @@ Contract (`services/mcp/src/render-get.ts`):
 
 ## MCP server
 
-The agent surface. Workflow the server itself declares:
-**`lolly_list_tools` -> `lolly_describe_tool` -> `lolly_validate` -> `lolly_render`**.
-Its prompts repeat one instruction: validate inputs, correct every error, then
-render.
+Render known simple inputs with `lolly_render`. To find a tool, search with
+`lolly_list_tools` using a focused `q` and a small `limit`. Describe unfamiliar
+inputs with `lolly_describe_tool`. Validate structured inputs with
+`lolly_validate`. Before delivery, read the notices and warnings on the result.
+Explain unresolved issues and only claim checks that ran.
 
 - **Transports.** stdio (JSON-RPC over stdout, logs on stderr) and Streamable-HTTP
   at `POST <base>/api/mcp`.
@@ -73,8 +74,9 @@ render.
 
 ### The 30 tools
 
-These tools are available on every connection. An authenticated file scope adds
-the tools described under **Scoped file tools** below.
+The public endpoint offers the 30 operations below. Check `tools/list` on the
+active connection. Local stdio adds six file and nine live operations to the
+full and core profiles. The local draft profile offers only `lolly_chat_edit`.
 
 | Tool | Required | Does |
 |---|---|---|

@@ -3,7 +3,7 @@
   "toolId": "deck-studio",
   "toolVersion": "1.2.4",
   "toolVersionRange": "1.2.4",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "dc650a02684afe66017cfa464632d5bfc9c31a1f7c56146ee5fea386940ab3c4",
-      "bytes": 1808
+      "sha256": "547d4448084b014059ebc49349e146d60d62026f2d57e31ee885465a85454a89",
+      "bytes": 1842
     },
     "reference/inputs.json": {
       "sha256": "410a11f2dbe9665c7bac2352dc0c072e24015fd5d0443e42acaf95715b07cc9f",

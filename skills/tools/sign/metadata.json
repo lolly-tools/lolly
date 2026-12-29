@@ -3,15 +3,15 @@
   "toolId": "sign",
   "toolVersion": "1.1.3",
   "toolVersionRange": "1.1.3",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "174769cdff7df3d670e5cfbc0e3bcc382d40ac5a559f260d8cbe6cf3f615c67a",
-      "bytes": 1723
+      "sha256": "d4071f78a9ad38d39ee6a0235bd5aba3c12049d303034d6a08673013da1d1dd2",
+      "bytes": 1757
     },
     "reference/inputs.json": {
       "sha256": "166cda2636880688b985db01114281dd8d32bb9bc14c39ecb3929f23ad9240d6",

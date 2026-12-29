@@ -9,7 +9,7 @@ Tool ID: `3d-studio`. Tool version: `0.18.0`. Engine range: `>=1.359.0`.
 
 Build a landscape or stage SVG artwork, type and 3D models. Choose lighting and camera motion for a still or a looping clip.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: png, jpg, webp, avif, tiff, webm, mp4, gif, apng, webp-anim, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

@@ -9,7 +9,7 @@ Tool ID: `card`. Tool version: `1.1.0`. Engine range: `^1.293.0`.
 
 One card tool for social tiles, editorial highlights, links and video titles in your design system, responsive across portrait, square, wide and banner sizes.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: png, jpg, webp, svg, penpot, pdf, avif, tiff, mp4, webm, gif, html, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

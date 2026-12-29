@@ -3,7 +3,7 @@
   "toolId": "frame",
   "toolVersion": "1.2.0",
   "toolVersionRange": "1.2.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "f73292b17228421a494bdde1ca429ad1b465c34b0c4a69e9b36931a046fa61e6",
-      "bytes": 1893
+      "sha256": "d7ad813332814c113e7ec9ec9dee01fc8d1ee534339583937f921acaf7975013",
+      "bytes": 1927
     },
     "reference/inputs.json": {
       "sha256": "d8ac483f2cf4a2643f862938d6d804dccfd77f782b94192ab912637d0f1cea95",

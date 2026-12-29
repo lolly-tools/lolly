@@ -9,7 +9,7 @@ Tool ID: `booth-studio`. Tool version: `0.5.0`. Engine range: `^1.0.0`.
 
 Dress a 3D event booth with sponsor artwork. Pick a booth design and render a still or a turntable for a sponsor pitch.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: png, jpg, webp, webm, mp4, gif, avif, tiff, webp-anim, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

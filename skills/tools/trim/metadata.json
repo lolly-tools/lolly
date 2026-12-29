@@ -3,15 +3,15 @@
   "toolId": "trim",
   "toolVersion": "1.1.1",
   "toolVersionRange": "1.1.1",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "fc39a797b3f7351adb5a689f9defc0b44d24f3970a460022f8afd5e7e56ba39d",
-      "bytes": 1910
+      "sha256": "bc1ca25abdae9f44a2548f31cf93ec6d7ef86f8abce11912bc7953e42080b439",
+      "bytes": 1944
     },
     "reference/inputs.json": {
       "sha256": "012978aeb9f7b6d313f76913fcd193f6d22ae17029553b53a26fc4556bea53a0",

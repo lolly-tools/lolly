@@ -9,7 +9,7 @@ Tool ID: `trim`. Tool version: `1.1.1`. Engine range: `^1.0.0`.
 
 Cut, turn or shrink an audio or video clip, take a poster frame or contact sheet, mute it or extract its audio on your device.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: mp4, webm, gif, m4a, opus, wav, jpg, png, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

@@ -3,15 +3,15 @@
   "toolId": "write",
   "toolVersion": "1.0.0",
   "toolVersionRange": "1.0.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "24e69e705ef062bbd30fc3b07013aff4476d94df3595ee65a43cfda76105d81e",
-      "bytes": 1647
+      "sha256": "df1d7c3731709dae0993d8afb6c92c2c3a4a36bde362ecad1b0490650ac28351",
+      "bytes": 1681
     },
     "reference/inputs.json": {
       "sha256": "895937bff07648d2c6e17164478b03a387473cc827fedb0998bde9e5ee16a025",

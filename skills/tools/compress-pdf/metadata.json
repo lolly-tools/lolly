@@ -3,15 +3,15 @@
   "toolId": "compress-pdf",
   "toolVersion": "1.0.3",
   "toolVersionRange": "1.0.3",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "c876932b11e8fec65f03cb93ef1d90729bf5bfc7b8546d9914e417b716155ab2",
-      "bytes": 1583
+      "sha256": "f126abced53c88036e919ad93e4dc0d239a32e82576da6ae1336c11389f3deb4",
+      "bytes": 1617
     },
     "reference/inputs.json": {
       "sha256": "233bc2a1160842428ac29779af36052652888b4e6136caefece67da423c10498",

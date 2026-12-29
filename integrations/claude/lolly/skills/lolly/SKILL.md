@@ -88,16 +88,17 @@ Read the references needed for the chosen tool and surface:
 
 ## The workflow
 
-1. **Discover.** Find the tool: `lolly_list_tools` (MCP), `lolly list` (CLI), or
-   `reference/tools.md`. Tool ids are permanent contracts.
-2. **Describe.** Read the exact input schema, formats and examples:
-   `lolly_describe_tool` / `lolly describe <id>`. Set inputs by the ids and
-   `urlKey` aliases it declares, and only those.
-3. **Validate.** For anything beyond a couple of fields, and always for a
-   structured document (chart spec, Design boxes, a deck), call `lolly_validate`
-   (or `lolly validate`) and correct every error before rendering.
-4. **Render, or build a link.** `lolly_render` / `lolly run` returns the bytes.
-   `lolly_build_url` / `--share` returns an editable link without rendering.
+1. **Choose.** With a known tool and simple inputs, go straight to step 4.
+   Otherwise use `lolly_list_tools` with a focused `q` and small `limit`,
+   `lolly list` or `reference/tools.md`.
+2. **Describe unfamiliar inputs.** Use `lolly_describe_tool` or
+   `lolly describe <id>`. Keep to the declared IDs and URL aliases.
+3. **Validate structured inputs.** Check chart specs, Design boxes and decks
+   with `lolly_validate` or `lolly validate`. Correct errors before rendering.
+4. **Deliver.** `lolly_render` or `lolly run` checks inputs and returns the file.
+   Read notices and warnings before sharing. Explain unresolved issues and
+   the smallest correction. Only claim checks that ran. For a link alone,
+   use `lolly_build_url` or `--share`.
 5. **Look before you hand over a layout.** `lolly_look` (MCP) or `lolly look`
    (CLI) draws the render with a grid in the document's own coordinates. Read positions off it rather
    than guessing from a small picture, and fix what you see with `layerPatches`.

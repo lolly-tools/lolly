@@ -3,7 +3,7 @@
   "toolId": "backdrop",
   "toolVersion": "1.3.0",
   "toolVersionRange": "1.3.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "258bfbab4a79f3e0caae8d7e7aac5fed9b969572a6cd4df18ed2f9ab17d3ac26",
-      "bytes": 2066
+      "sha256": "a4da96b1793834fd5d6686c1f10e7d19d460c78c8092023f66cbb7cc09b831af",
+      "bytes": 2100
     },
     "reference/inputs.json": {
       "sha256": "22a771151a75b4b5695b6511182b370dc40d209d30a2878bce34465da0202c83",

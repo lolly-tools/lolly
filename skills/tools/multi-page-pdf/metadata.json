@@ -3,7 +3,7 @@
   "toolId": "multi-page-pdf",
   "toolVersion": "1.4.0",
   "toolVersionRange": "1.4.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "f1d82986e3eace2a9fc1e56ff737f72e0a935bd0623114b08cfc2a2e5081e6c6",
-      "bytes": 2393
+      "sha256": "07dbbe010e323aa2231def63467ea778445b6e2687824e927ea55458749d9137",
+      "bytes": 2427
     },
     "reference/inputs.json": {
       "sha256": "34d009fd750cff941dc5be9e310e671241fddcf05261e64551bbe94891df10a7",

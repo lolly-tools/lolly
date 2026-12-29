@@ -3,7 +3,7 @@
   "toolId": "qr-code",
   "toolVersion": "2.12.1",
   "toolVersionRange": "2.12.1",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "198761f6d899b35707b9f8bdc515ad048ee8a23ebc0c09d5de5834d8f75b8237",
-      "bytes": 2954
+      "sha256": "2b9b6072abd61336a7196f749c6d62eb5bf2eeef4f898fcfeafb6ec56f46f236",
+      "bytes": 2988
     },
     "reference/inputs.json": {
       "sha256": "e7f6f308d95c2193dd8162f60f5257ca83a1d64504ffdc764e941fd9d0d38233",

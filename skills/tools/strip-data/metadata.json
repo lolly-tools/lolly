@@ -3,15 +3,15 @@
   "toolId": "strip-data",
   "toolVersion": "1.5.3",
   "toolVersionRange": "1.5.3",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "d7bd89c9234db9119369dffe92967eb85c4b833411e7c847fb85344e7b5d289a",
-      "bytes": 1701
+      "sha256": "1cee03fdee5bca235e0d445fdaa9d5e2c4918c70576319cf8cc089bf60054a91",
+      "bytes": 1735
     },
     "reference/inputs.json": {
       "sha256": "6dfce49afd016b4cc9961f87c9d6d33aed4513408718e57067abaebbe5f96915",

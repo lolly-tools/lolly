@@ -3,15 +3,15 @@
   "toolId": "rebrand-deck",
   "toolVersion": "1.2.2",
   "toolVersionRange": "1.2.2",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "48fec21b0cae1e58e1cc0e36f333210d3f257a6a6f166eb030f3ec3e0fe0ac6e",
-      "bytes": 1683
+      "sha256": "2c0692ac9983d67ae5420520fa79eeb3a9f87aa458a1ce6bd53fb1359d03d610",
+      "bytes": 1717
     },
     "reference/inputs.json": {
       "sha256": "daddbd86f79525ecd5cb016be291479ef303274cc0b8480f0764a4092be4891a",

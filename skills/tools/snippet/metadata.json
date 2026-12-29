@@ -3,7 +3,7 @@
   "toolId": "snippet",
   "toolVersion": "1.7.1",
   "toolVersionRange": "1.7.1",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "f254f211d18cfa78d93296e589c104834bb21493127ca1f14c9a124a71df9caf",
-      "bytes": 2665
+      "sha256": "77281b6d992097656d511d02e97bec18c98533c64747e86e4b032cb32c1088d7",
+      "bytes": 2699
     },
     "reference/inputs.json": {
       "sha256": "569b501aa22e411fe0c77438f2716276c1064c0483696e49e385eb07431c02f0",

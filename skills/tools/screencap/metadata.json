@@ -3,15 +3,15 @@
   "toolId": "screencap",
   "toolVersion": "1.1.3",
   "toolVersionRange": "1.1.3",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "ebb6e672612f194eed753ee7a25df91050faa16ca1344d2937d52294acd83d6d",
-      "bytes": 1656
+      "sha256": "ed818c1c7c60b94ccf445558dbcda87dceaab0823ff15305e109f3ebd1bed27b",
+      "bytes": 1690
     },
     "reference/inputs.json": {
       "sha256": "428c3bcbd23fa85152e9e4300c8f3a77bd8fbd05c518c87fecd2f4c228d5613f",

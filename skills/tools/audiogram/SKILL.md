@@ -9,7 +9,7 @@ Tool ID: `audiogram`. Tool version: `2.10.0`. Engine range: `>=1.261.0 <2.0.0`.
 
 Turn a voice clip or song into a video in your design system's colours that moves with the sound.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: png, webm, mp4, gif, webp-anim, html, wav, mp3, m4a, opus, srt, vtt, apng, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

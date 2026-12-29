@@ -3,15 +3,15 @@
   "toolId": "pages",
   "toolVersion": "1.2.4",
   "toolVersionRange": "1.2.4",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "5c11c4acbc40b3386585f265f941730b913a9b5491dda6d86e4e0cc6ded813b0",
-      "bytes": 2005
+      "sha256": "3bb57e7f85708ec98cf021438d988d54ba598410ff72f4db101817d95afb4b0b",
+      "bytes": 2039
     },
     "reference/inputs.json": {
       "sha256": "a1007e9c0ebe88eb96ac87f191ef8b83bc57782fb49168bd728ac8c996b8c7e9",

@@ -3,7 +3,7 @@
   "toolId": "gradient",
   "toolVersion": "1.5.0",
   "toolVersionRange": "1.5.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "bd39913d1ffaac4a5f9936ea7e19b769fd8a885cad87ef063e5ab2f48eefb5b3",
-      "bytes": 2692
+      "sha256": "6d9dfb009baf5fe37190d0a188d3fae8b8c43c39db5859224440eaf52e859efe",
+      "bytes": 2726
     },
     "reference/inputs.json": {
       "sha256": "e7ad29df53b2d47ad9084700f74ba9d0bd4e4997cf83c2fcd4a532fbc9c9213c",

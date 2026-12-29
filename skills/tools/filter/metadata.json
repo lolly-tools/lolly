@@ -3,7 +3,7 @@
   "toolId": "filter",
   "toolVersion": "1.8.0",
   "toolVersionRange": "1.8.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "5ca82ed0738d1fdf8f11b7e5e473e7ea63069fa0ce2eb1fd0b623b1254d75db6",
-      "bytes": 5235
+      "sha256": "eaadf774893fbfd2e7e4ca188a7f00a89945be9c4b560c44f8b27e12837bbc18",
+      "bytes": 5269
     },
     "reference/inputs.json": {
       "sha256": "2afb5aa2a7952db1399e8ad9bbf077ad90a5f78d32a57c003e23a10c0c62b2a8",

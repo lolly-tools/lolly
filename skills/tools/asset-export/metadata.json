@@ -3,7 +3,7 @@
   "toolId": "asset-export",
   "toolVersion": "1.2.0",
   "toolVersionRange": "1.2.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "b029be0ccde3d15f4b11b2f48587fd9317bf222af7f5bd510cd39436aa7f40ca",
-      "bytes": 1787
+      "sha256": "d8edf502d1b1bb09c1b9c4c7935db10e022f1e4a2eaef01e2d9f014c958ae5d9",
+      "bytes": 1821
     },
     "reference/inputs.json": {
       "sha256": "ae3523684b77b7850b26933e94b4d945854bee2f17e6271e291bdf1e9f42189a",

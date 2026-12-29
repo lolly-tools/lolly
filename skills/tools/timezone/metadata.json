@@ -3,7 +3,7 @@
   "toolId": "timezone",
   "toolVersion": "1.3.1",
   "toolVersionRange": "1.3.1",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "83d52cc4f8ceedacabe19e2f90445c9b32cdee659df2d1a731aef219dbd17cb5",
-      "bytes": 2619
+      "sha256": "319458f64c828001f94b3d6ee30fb865fce9b633a861b836d6d6f5e12379c91e",
+      "bytes": 2653
     },
     "reference/inputs.json": {
       "sha256": "9c71b41f4bc046424ef721ac28d5bb5e37bbf81ba14bbf9d14ce05e0793ee4d5",

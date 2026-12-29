@@ -3,7 +3,7 @@
   "toolId": "scorecard",
   "toolVersion": "1.3.0",
   "toolVersionRange": "1.3.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "216a56b70714a71dc165a1701cbcb05f3be75853980148744d0ef50bbc9baaef",
-      "bytes": 1980
+      "sha256": "e58059af4ae4ed159c8304b844de910d4867c05cb0b8af33512309a71b5a6536",
+      "bytes": 2014
     },
     "reference/inputs.json": {
       "sha256": "1e1f5232df3bf7eec7097f4aa7c576a6dd9c103b746f1fdb3954629f0860db54",

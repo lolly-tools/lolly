@@ -3,15 +3,15 @@
   "toolId": "org-chart",
   "toolVersion": "1.2.2",
   "toolVersionRange": "1.2.2",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "1cf8398046b7c6c22db8f047825f8fe4ec991248d0bf65c3c5fcb0f288743f46",
-      "bytes": 1575
+      "sha256": "297652db2823578558572901fe9c2b2f77a8c3463ff5e3a83dd4c6bd7e494430",
+      "bytes": 1609
     },
     "reference/inputs.json": {
       "sha256": "5cd36d1efa280f65b5d45230e80d5d59120c4ca3973c7a5f40aa6f01674ab8c8",

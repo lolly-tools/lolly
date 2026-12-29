@@ -3,15 +3,15 @@
   "toolId": "3d-studio",
   "toolVersion": "0.18.0",
   "toolVersionRange": "0.18.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "9362e4c216e1a3b25b090927c7fcf40668c5c29f670d41d0d4d9a3d507fd929c",
-      "bytes": 5019
+      "sha256": "4da43f9c475d446416b9d3fdcf9d116a9f76d1c25267a897a053704e3161bb10",
+      "bytes": 5053
     },
     "reference/inputs.json": {
       "sha256": "3d3072d6d0eaea02fd06e4bae6979da49e6b1b35925cd70bd958f93784d684f2",

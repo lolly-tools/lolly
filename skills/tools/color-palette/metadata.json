@@ -3,7 +3,7 @@
   "toolId": "color-palette",
   "toolVersion": "2.3.5",
   "toolVersionRange": "2.3.5",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "923bc7321b5c9d8a2b95b66be2fc764db9c701d60a024938e1ad8e5c1ef639c7",
-      "bytes": 1941
+      "sha256": "b35205f278ce859f1ad45a02fd9ce44e04553811646e29deedc6df5d643211e1",
+      "bytes": 1975
     },
     "reference/inputs.json": {
       "sha256": "a4fff533eb9f7d09095cf4fafecaa07194258a2dcf8f8737f0746dd3bdedd38e",

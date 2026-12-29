@@ -9,7 +9,7 @@ Tool ID: `3d`. Tool version: `1.3.5`. Engine range: `^1.0.0`.
 
 Load a 3D model into a lit scene, orbit and pose the camera, and render a still or a turntable animation.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: png, jpg, webp, webm, mp4, gif, avif, tiff, apng, webp-anim, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

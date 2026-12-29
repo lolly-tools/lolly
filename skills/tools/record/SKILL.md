@@ -9,7 +9,7 @@ Tool ID: `record`. Tool version: `1.5.0`. Engine range: `>=1.261.0 <2.0.0`.
 
 Design your own top and tail cards, then record a clip and Lolly wraps them around it automatically.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: mp4, webm, srt, vtt, gif, webp-anim. The connected surface may support a subset; check its capabilities.
 

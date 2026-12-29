@@ -3,7 +3,7 @@
   "toolId": "quote-card",
   "toolVersion": "1.3.0",
   "toolVersionRange": "1.3.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "2d53a6caf320598e06c646c602ef6b9248074b372c551bc98f0d27f662439263",
-      "bytes": 2072
+      "sha256": "5c851850e9c3dae29e87caa011c24a9fb7469a8d55188a8446df75768f24f374",
+      "bytes": 2106
     },
     "reference/inputs.json": {
       "sha256": "cb50ef7103072f55e100c973d404cdb10767dce39d4b9ce0f1e2bb0b6fed5952",

@@ -218,7 +218,7 @@ test('the MCP arguments the docs describe are in the tools\' input schemas', () 
   for (const arg of ['mode', 'spec', 'inventory', 'source', 'size', 'theme', 'fit']) assert.ok(compose.has(arg), `lolly_compose has no ${arg} argument`);
 });
 
-test('the tool counts distinguish always-on tools from scoped file tools', () => {
+test('the tool counts distinguish public, local, draft and scoped tools', () => {
   const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
     'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five',
     'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty'];
@@ -229,8 +229,11 @@ test('the tool counts distinguish always-on tools from scoped file tools', () =>
   assert.ok(curls.length >= 2, 'docs/mcp.md lost its curl checks');
   for (const word of curls) assert.equal(word, WORDS[n], 'docs/mcp.md curl check counts the wrong number of tools');
   const surfaces = read('skills/lolly/reference/surfaces.md');
-  assert.ok(surfaces.includes(`### The ${n} tools`), `surfaces.md should head its always-on tool table "The ${n} tools"`);
-  assert.ok(surfaces.includes('These tools are available on every connection.'), 'surfaces.md must distinguish always-on tools from scoped tools');
+  assert.ok(surfaces.includes(`### The ${n} tools`), `surfaces.md should head its public tool table "The ${n} tools"`);
+  const overview = surfaces.split(`### The ${n} tools`)[1]?.split('| Tool |')[0]?.replace(/\s+/g, ' ') ?? '';
+  assert.ok(overview.includes(`The public endpoint offers the ${n} operations`), 'scope the table to the public endpoint');
+  assert.ok(overview.includes(`Local stdio adds ${WORDS[PRIVATE_FILE_TOOLS.length]} file and nine live operations to the full and core profiles`));
+  assert.ok(overview.includes('The local draft profile offers only `lolly_chat_edit`'));
   const scoped = surfaces.match(/### Scoped file tools\n([\s\S]*?)\n### Resources/);
   assert.ok(scoped?.[1], 'surfaces.md must describe the scoped file tools');
   assert.ok(scoped[1].includes(`${WORDS[PRIVATE_FILE_TOOLS.length]} more tools appear`), 'surfaces.md must count scoped file tools separately');

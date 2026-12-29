@@ -3,7 +3,7 @@
   "toolId": "card-deck",
   "toolVersion": "1.0.0",
   "toolVersionRange": "1.0.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "427ff4c1aec475f8a3f1ff329a556c45c28956a49ac1dbf66177ab8ed03467b1",
-      "bytes": 2408
+      "sha256": "fd2030bb2a8bd84a378b80087f60cd6f86be4c6d8fd0857ff5d4a72307e1bbbb",
+      "bytes": 2442
     },
     "reference/inputs.json": {
       "sha256": "17691d15ccffce03d530d90e30b72eefb5af0b4ffbf666069c2386f772152124",

@@ -3,7 +3,7 @@
   "toolId": "doc-studio",
   "toolVersion": "1.6.0",
   "toolVersionRange": "1.6.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "d2ef68994a269720b89d1680627945af50f3e4d765aa519d8a23e9558476d76d",
-      "bytes": 1937
+      "sha256": "759398bf735057fe08f016db631fb797e7b95cdbcd213f6ed5a3c0695d226f2d",
+      "bytes": 1971
     },
     "reference/inputs.json": {
       "sha256": "2770a7d43a0e07db2446405906a839ddb4b6368ba7b34669128c0c122e1fc0f5",

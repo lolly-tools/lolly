@@ -3,7 +3,7 @@
   "toolId": "jump",
   "toolVersion": "1.2.2",
   "toolVersionRange": "1.2.2",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "209c0b618389919c81a41431cb1e17081b4a414682eda25907b6080fc47bf344",
-      "bytes": 1824
+      "sha256": "e593c72313eaf25f6646b24180ac31f59b2063f4fee966ee01e3819bc95ad508",
+      "bytes": 1858
     },
     "reference/inputs.json": {
       "sha256": "457476c948dbe329dd744a441094a5cdcdb8c41de160b9a35c98778c8b20b7bd",

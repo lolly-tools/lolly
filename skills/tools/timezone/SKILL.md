@@ -9,7 +9,7 @@ Tool ID: `timezone`. Tool version: `1.3.1`. Engine range: `^1.186.0`.
 
 Turn places and timezones into artwork. Rotate a vector atlas or a WebGL globe, then export artwork, a camera tour or structured schedules.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: svg, png, pdf, webp, jpeg, webm, mp4, gif, apng, webp-anim, json, csv, md, ics, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

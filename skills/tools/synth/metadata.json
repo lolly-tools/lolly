@@ -3,7 +3,7 @@
   "toolId": "synth",
   "toolVersion": "0.2.5",
   "toolVersionRange": "0.2.5",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "b98459dbbbc928d1720bf34ab5406c965eaa9da94d62468efe21f0f5f96e81aa",
-      "bytes": 1946
+      "sha256": "71d0d1a9824ba6096ee851f92eb2f10d95554abc50dbd470c31ba603a93743bb",
+      "bytes": 1980
     },
     "reference/inputs.json": {
       "sha256": "3716604efd72576372e0e638557bfb6c58859e52f4b96f8926de5f2666ede961",
