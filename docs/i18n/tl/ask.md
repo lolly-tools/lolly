@@ -1,4 +1,4 @@
-# Ask Lolly
+# Tanungin si Lolly
 
 Sinasagot ng Ask Lolly ang tanong gamit ang katugmang seksyon ng mga gabay na ito, sinisipi nang salita por salita, na may sanggunian sa page nito at **Open in docs** link papunta sa seksyong iyon. Walang binubuong bago: hinahanap at sinisipi ang sagot sa device mo.
 

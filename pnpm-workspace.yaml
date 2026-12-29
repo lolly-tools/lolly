@@ -40,6 +40,12 @@ allowBuilds:
   # run, and denying it keeps a postinstall that shells out to npm from ever being
   # authorised here if a later release loses one of those guards.
   '@modelcontextprotocol/inspector': false
+# Shared override pins referenced via "catalog:" below (replaces deprecated "$" syntax).
+# Keep playwright-core matched to package.json's playwright pin (tests/browser-tier-install.test.ts).
+catalog:
+  sharp: '^0.35.6'
+  onnxruntime-node: '^1.30.0'
+  playwright-core: '1.66.1'
 overrides:
   'source-map-js': '^1.2.2'
   'proxy-addr': '^2.0.8'
@@ -69,8 +75,8 @@ overrides:
   # sits at the root, so a second React anywhere in the tree renders every frame empty.
   'react': '^19.3.0'
   'react-dom': '^19.3.0'
-  '@huggingface/transformers>sharp': '$sharp'
-  '@huggingface/transformers>onnxruntime-node': '$onnxruntime-node'
+  '@huggingface/transformers>sharp': 'catalog:'
+  '@huggingface/transformers>onnxruntime-node': 'catalog:'
   # One Chromium revision for the whole repo. `playwright` pins its own
   # `playwright-core` to an exact version, and each release expects a different
   # `chromium-<revision>` directory. The browser is downloaded by the CLI installer
@@ -81,4 +87,4 @@ overrides:
   # one. Pinning core to whatever `playwright` asks for keeps the download and the
   # lookup on the same revision, including for the workspace packages that ask for a
   # much older floor (shells/cli, shells/tui, packages/node-shell, services/mcp).
-  'playwright-core': '$playwright'
+  'playwright-core': 'catalog:'

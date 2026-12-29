@@ -1,4 +1,4 @@
-# Ask Lolly
+# Spør Lolly
 
 Ask Lolly svarer på et spørsmål med den passende delen av disse veiledningene, sitert ord for ord, med kildehenvisning til siden og en **Open in docs**-lenke til den delen. Ingenting genereres: svaret finnes og siteres på enheten din.
 

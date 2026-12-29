@@ -1,4 +1,4 @@
-# Ask Lolly
+# Vraag het Lolly
 
 Ask Lolly beantwoordt een vraag met de bijpassende sectie uit deze gidsen, woord voor woord geciteerd, met de pagina als bron en een link **Open in docs** naar die sectie. Er wordt niets gegenereerd: het antwoord wordt op je apparaat gevonden en geciteerd.
 
