@@ -75,7 +75,7 @@ import { LofiStation, renderStation, type LofiMix } from '../lib/lofi-station.ts
 import { LOFI_KEYS_NAME, LOFI_LEAD_NAME, LOFI_BASS_NAME } from '../lib/lofi-names.ts';
 import { encodeWav, encodeM4a, pcmFromAudioBuffer } from '../lib/audio-encode.ts';
 import { attachScrub } from '../lib/scrub.ts';
-import { isAppleMobile, isIosAppStoreShell } from '../lib/native-shell.ts';
+import { isAppleMobile, isIosAppStoreShell, setPlaybackAudioSession } from '../lib/native-shell.ts';
 import { showTooltipToast } from '../lib/tooltips.ts';
 import { icon } from '../lib/icons.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
@@ -246,8 +246,8 @@ function playbackIndicator(q: <T extends Element>(selector: string) => T): (on: 
   let offerSoundHint = isIosAppStoreShell() || isAppleMobile();
   let dismissSoundHint: (() => void) | undefined;
   return (on) => {
-    playIcon.hidden = on;
-    stopIcon.hidden = !on;
+    playIcon.hidden = on; stopIcon.hidden = !on;
+    setPlaybackAudioSession(on);
     playBtn.setAttribute('aria-label', on ? t('Stop') : t('Play'));
     playBtn.setAttribute('aria-pressed', String(on));
     if (!on) {

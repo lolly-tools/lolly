@@ -43,3 +43,31 @@ export function isIosAppStoreShell(): boolean {
   if (iosAppStoreOverride !== null) return iosAppStoreOverride;
   return import.meta.env?.VITE_LOLLY_IOS_APP_STORE === '1';
 }
+
+type AudioSessionLike = { type?: string };
+let priorAudioSessionType: string | null = null;
+
+/**
+ * Ask WebKit (iOS 17+ / Safari 16.4+) for the playback audio session while music
+ * plays so Web Audio is not silenced by the hardware Silent Mode switch.
+ * Restores the previous session type when playback stops.
+ */
+export function setPlaybackAudioSession(active: boolean): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const session = (navigator as { audioSession?: AudioSessionLike }).audioSession;
+  if (!session) return false;
+  try {
+    if (active) {
+      if (priorAudioSessionType === null) priorAudioSessionType = session.type ?? 'auto';
+      session.type = 'playback';
+      return true;
+    }
+    if (priorAudioSessionType !== null) {
+      session.type = priorAudioSessionType;
+      priorAudioSessionType = null;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
