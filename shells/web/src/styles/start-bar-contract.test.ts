@@ -67,9 +67,11 @@ test('the room strip shows a cue where rooms continue, on a desk as on a phone',
   assert.match(bar, /watchScrollCue\(list, start\.railEl\)/, 'bar.ts reuses lib/scroll-cue.ts, with the nav as the cue\'s host');
 });
 
-test('the kicker keeps the bar\'s face while it is the page\'s h1', () => {
-  const kicker = rules('.ds-bar-kicker');
-  assert.ok(kicker.some(r => r.depth === 1 && /font-family:\s*inherit/.test(r.body)), 'base.css would hand the h1 the display face');
+test('the bar shows the system\'s name with no label before it, and the name as a title', () => {
+  const nav = readFileSync(new URL('../views/start/navigation.ts', import.meta.url), 'utf8');
+  assert.match(nav, /<h1 class="visually-hidden">/, 'the heading is for a screen reader');
+  assert.equal(rules('.ds-bar-kicker').length, 0);
+  assert.ok(rules('.ds-bar-name .start-ds-name').some(r => r.depth === 1 && /box-shadow:\s*none/.test(r.body)), 'no box is drawn round the name at rest');
 });
 
 test('the page pads its scroll by the pinned bars, except while focus is in the bar', () => {

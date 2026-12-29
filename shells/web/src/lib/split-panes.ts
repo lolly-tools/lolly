@@ -172,6 +172,20 @@ export interface SplitViewOptions {
   /** The control pane is the edge dock (lib/edge-dock.ts), which Design's
    *  inspector, layers and export already live in as tabs. */
   dock?: boolean;
+  /** The narrowest window this view divides in two on a continuous screen. In a narrower
+   *  one the view stays whole ({@link splitFits}). */
+  minWidth?: number;
+}
+
+/**
+ * Whether a view that needs `minWidth` is in two panes now. A fold or a half-open
+ * posture always divides, because the crease already does. A continuous screen divides
+ * only when each side is left with room to work in: an iPhone Duo held upright is
+ * 626px, and half of that is narrower than any phone.
+ */
+export function splitFits(minWidth = 0): boolean {
+  const { layout, posture, fold } = currentLayout();
+  return layout === 'split' && (!!posture || !!fold || window.innerWidth >= minWidth);
 }
 
 export interface SplitViewHandle {
@@ -281,7 +295,7 @@ export function mountSplitView(opts: SplitViewOptions): SplitViewHandle {
   const refresh = (): void => {
     if (destroyed) return;
     const state = currentLayout();
-    if (state.layout !== 'split') {
+    if (!splitFits(opts.minWidth)) {
       if (geom) {
         geom = null;
         lastGeometry = null;

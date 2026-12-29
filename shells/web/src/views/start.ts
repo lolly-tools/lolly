@@ -78,7 +78,7 @@ import type { StartCtx } from './start/context.ts';
 import { navigationOps } from './start/navigation.ts';
 import { feedbackOps } from './start/feedback.ts';
 import { brandOps } from './start/brand.ts';
-import { roomsOps } from './start/rooms.ts';
+import { STUDIO_SPLIT_MIN, roomsOps, syncPanes } from './start/rooms.ts';
 import { exportingOps } from './start/exporting.ts';
 import { candidatesOps } from './start/candidates.ts';
 import { imagesOps } from './start/images.ts';
@@ -299,6 +299,7 @@ export async function mountStart(viewEl: HTMLElement, host: StartHost, params = 
   }; start.ROOM_LABELS = ROOM_LABELS;
 
   start.navigation.renderShell();
+  syncPanes(viewEl);
 
   start.navigation.wireChrome();
 
@@ -615,8 +616,13 @@ export async function mountStart(viewEl: HTMLElement, host: StartHost, params = 
   // Two panes (lib/split-panes.ts): the Board on the control side and the open
   // room's work beside it, placed by styles/parts/split.css. A fold, an unfold or a
   // rotation re-applies the room so the Board's own button follows the layout.
-  start.split = mountSplitView({ id: 'studio', host: start.host });
-  start.unsubSplit = onLayoutChange(() => start.rooms.selectRoom(start.activeArea));
+  // A turn of the device changes the width without changing the layout's class, so the
+  // window's own resize is followed too.
+  start.split = mountSplitView({ id: 'studio', host: start.host, minWidth: STUDIO_SPLIT_MIN });
+  const offLayout = onLayoutChange(() => { syncPanes(viewEl); start.rooms.selectRoom(start.activeArea); });
+  const onResize = (): void => { if (syncPanes(viewEl)) start.rooms.selectRoom(start.activeArea); };
+  window.addEventListener('resize', onResize);
+  start.unsubSplit = () => { offLayout(); window.removeEventListener('resize', onResize); };
 
   start.lifecycle.wireCleanup();
   importReady();

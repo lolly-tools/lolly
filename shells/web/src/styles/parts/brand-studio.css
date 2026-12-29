@@ -2723,6 +2723,8 @@ button.be-pal-name {
   .be-pal-hex { grid-column: 1 / -1; font-size: var(--fs-2xs); overflow: hidden; text-overflow: ellipsis; }
 
 }
+/* A foldable held upright: the same rows, with more colours in each. */
+@media (min-width: 520px) and (max-width: 640px) { .be-pal-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
 .be-pal-group-head { position: relative; min-height: 44px; }
 .be-pal-group-all, .be-pal .be-add--sm { min-width: 44px; min-height: 44px; }
