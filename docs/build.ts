@@ -6,6 +6,7 @@ import type { ProductionCopy } from './production-section.ts';
 //      node docs/build.ts --watch    rebuild on every change under docs/ (used by dev:web)
 // Output: shells/web/public/info/
 import { DOCS_FOOTER_MARKER } from '../shells/web/src/lib/ask/chunks.ts';
+import type { AskQuestionFile } from '../shells/web/src/lib/ask/question-match.ts';
 import { movedSectionLinks } from './section-moves.ts';
 import { readRegistry } from './navigation.ts';
 import { expandVersionTokens, readVersionFacts } from './version-tokens.ts';
@@ -1598,6 +1599,28 @@ function toolGuides(
     out[tool] = list;
   }
   return out;
+}
+
+/** The everyday questions Ask and the docs search match before ranking. */
+const ASK_QUESTIONS = JSON.parse(readFileSync(resolve(__dirname, 'ask-questions.json'), 'utf8')) as AskQuestionFile;
+
+/**
+ * The questions for one locale. The wordings stay as written; each section is found by its
+ * position among the page's headings, as toolGuides() does, because a translated page has
+ * different heading ids. scripts/check-ask-answers.ts checks that every section exists.
+ */
+function askQuestions(headings: Map<string, PageHeadings>, english: Map<string, PageHeadings>): AskQuestionFile {
+  const questions = ASK_QUESTIONS.questions.map((question) => {
+    const [path, anchor = ''] = question.open.split('#') as [string, string?];
+    if (!anchor) return question;
+    const en = english.get(path) ?? [];
+    const local = headings.get(path) ?? [];
+    const at = en.findIndex(x => x.a === anchor);
+    const a = at >= 0 && local.length === en.length ? local[at]!.a : '';
+    return { ...question, open: a ? `${path}#${a}` : path };
+  });
+  const { version, ignore, same } = ASK_QUESTIONS;
+  return { version, ignore, same, questions };
 }
 
 // CONTENT_TOKEN + stripAuthoringComments now live in @lolly-tools/docs-render (imported above).
@@ -5621,17 +5644,20 @@ var wrap=document.querySelector('.docs-search');if(!wrap)return;
 var input=document.getElementById('docs-search');
 var out=document.getElementById('docs-search-results');
 var base=wrap.getAttribute('data-search-base')||'/info';
-var records=null,pending=null,active=-1,timer;
+var records=null,pending=null,book=null,active=-1,timer;
 
 // Folding and ranking are LollyDocsRank (docsRankScript, the app's own docs-rank.ts):
 // case and diacritics fold, every term must match (adding a word narrows), and a page
-// matched in its title leads its sections.
+// matched in its title leads its sections. An everyday question (ask-questions.json) opens
+// its own section first; without that file the ranking works alone.
+function get(name,none){return fetch(base+'/'+name).then(function(r){return r.ok?r.json():none;}).catch(function(){return none;});}
 function load(){
   if(records)return Promise.resolve(records);
-  if(!pending)pending=fetch(base+'/search-index.json')
-    .then(function(r){return r.ok?r.json():[];})
-    .then(function(j){records=LollyDocsRank.prepareRecords(j);return records;})
-    .catch(function(){records=[];return records;});
+  if(!pending)pending=Promise.all([get('search-index.json',[]),get('ask-questions.json',null)])
+    .then(function(j){
+      try{if(j[1])book=LollyDocsRank.prepareQuestions(j[1]);}catch(e){book=null;}
+      records=LollyDocsRank.prepareRecords(j[0]);return records;
+    });
   return pending;
 }
 
@@ -5705,8 +5731,11 @@ function run(){
   if(!q){close();return;}
   load().then(function(rs){
     if(input.value.trim()!==q)return;   // a later keystroke already won
-    var hits=LollyDocsRank.rankDocs(rs,LollyDocsRank.tokenize(q));
-    render(hits.slice(0,12).map(function(x){return x.rec;}));
+    var hits=LollyDocsRank.rankDocs(rs,LollyDocsRank.tokenize(q)).map(function(x){return x.rec;});
+    var known=book&&LollyDocsRank.matchQuestion(book,q);
+    var first=known&&rs.find(function(x){return x.rec.p+(x.rec.a?'#'+x.rec.a:'')===known.open;});
+    if(first)hits=[first.rec].concat(hits.filter(function(r){return r!==first.rec;}));
+    render(hits.slice(0,12));
   });
 }
 
@@ -7791,6 +7820,7 @@ async function build() {
     const guides = toolGuides(lang, guideHeadings, englishGuideHeadings, guideTitles);
     writeFileSync(resolve(localeOutDir, 'tool-guides.json'), JSON.stringify({ version: 1, tools: guides }), 'utf-8');
     console.log(`✓  ${lang === 'en' ? '' : `/${lang}`}/info/tool-guides.json (${Object.keys(guides).length} tools)`);
+    writeFileSync(resolve(localeOutDir, 'ask-questions.json'), JSON.stringify(askQuestions(guideHeadings, englishGuideHeadings)), 'utf-8');
     if (lang !== 'en' && (fallbackBodyCount || untranslatedTitleCount)) {
       console.warn(`⚠  /${lang}/info locale audit: ${untranslatedTitleCount} untranslated <title>, ${fallbackBodyCount} English body fallback(s)`);
     }
