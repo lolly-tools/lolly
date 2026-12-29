@@ -1,87 +1,99 @@
 # Text in Lolly Design
 
+Set a headline, run a long article across pages or curve text around a badge in Lolly Design. The words stay editable.
+
 <a id="text-in-design"></a>
 
-Set a headline, flow a long article across frames and pages, or curve type around a badge on Lolly Design's canvas. The text bar and the Inspector hold font, size, weight, colour, emoji and paragraph controls, and a scope caption shows whether a change affects the selected text, its paragraphs or whole stories.
+![A heading and one article in two balanced columns](/t/url-shot?url=%2Fdesign%3Ftemplate%3Dpublishing-field-notes%26_sel%3Darticle&width=1200&height=840&dpi=96&waitMs=3000&format=svg&walker=1&chrome=1&filename=publishing-columns&try=1&waitSelector=svg%5Bdata-text-frame%3D%22article%22%5D&drive=press%3A0%3Bwait%3A600&css=.fc-toolbar-dock%7Bvisibility%3Ahidden%21important%7D)
 
-Emoji come from an emoji set, not your computer's font: Twemoji, OpenMoji, Fluent, Noto or Blobmoji. Choose the default under Settings → Preferences → Emoji. An export draws the same picture on every device and credits the glyphs it uses ([Creative rights and credits](/info/creative-rights.html)).
+::: steps
+- <!--i:eti-type--> **Add text** In [Lolly Design](/#/tool/design), press **T** and click, or drag a frame.
+- <!--i:eti-palette--> **Style the text** Use the text bar or the Inspector for font, size, weight and colour.
+- <!--i:eti-link--> **[Continue on another page](#flow-an-article-through-frames)** Link frames for a long article.
+- <!--i:eti-download--> **[Export](#share-and-export)** Fix any text that does not fit first.
+:::
+
+The examples on this page are templates. In the template picker, choose **Publishing**.
 
 <!--i:eti-type-->
 ## Headings and paragraphs
 
-Press **T**, then click for text that grows with its content, or drag to make a fixed frame. Double-click existing text to edit. **Enter** starts a paragraph and **Shift+Enter** inserts a line break. **Done** finishes editing. Escape closes the current popover first, then cancels the text edit.
+Text you add with a click grows as you type. Text in a dragged frame wraps to the frame. Double-click to edit, press **Shift+Enter** for a line break and choose **Done** to finish. **Escape** cancels the edit.
 
-Typing, paste and the emoji picker keep your text as written. Formatting does not replace spaces, change quotes or insert hyphens into the source. **Typography cleanup** previews optional changes before applying them. **Focus text** quietens unrelated artwork while you edit.
+For better line endings, set **Composition** to **Best paragraph** for body text or **Balanced heading** for a headline. **Avoid short last line** prevents a single word on the last line.
 
-Number fields work as everywhere in Lolly Design; see [Layout in Lolly Design](/info/design-layout.html#precise-numbers-and-the-view).
+To try this, open a design and change the words.
 
-Use **Paragraph > Composition** to choose Standard, Best paragraph or Balanced heading. Best paragraph considers line endings across the paragraph. Balanced heading prefers similar line lengths. **Avoid short last line** discourages a lone final word. Explicit line breaks and unbreakable text still take priority. If the constraints cannot fit, the text remains available and the frame shows overflow.
+::: try festival-poster city-guangzhou doors-post
+:::
 
-Try **Field notes** in the template picker's **Publishing** filter. Its article lives in one frame with two balanced columns.
-
-![Field notes combines a large heading with one editable article in two balanced columns.](/t/url-shot?url=%2Fdesign%3Ftemplate%3Dpublishing-field-notes%26_sel%3Darticle&width=1200&height=840&dpi=96&waitMs=3000&format=svg&walker=1&chrome=1&filename=publishing-columns&try=1&waitSelector=svg%5Bdata-text-frame%3D%22article%22%5D&drive=press%3A0%3Bwait%3A600&css=.fc-toolbar-dock%7Bvisibility%3Ahidden%21important%7D)
+::: details Emoji, clean-up and focus
+- **Emoji** come from a set such as Twemoji or Noto, so an export looks the same on every device. Choose the set in **Settings → Preferences → Emoji**. The export credits the emoji it uses. [Creative rights](/info/creative-rights.html)
+- **Typography cleanup** shows changes to quotes and spaces before you apply them. Formatting never changes your words.
+- **Focus text** dims the other artwork while you edit.
+:::
 
 <!--i:eti-link-->
 ## Flow an article through frames
 
-A story is one continuous source with an ordered set of text frames. Select a frame and choose **Continue text**. Create a linked frame by dragging on the canvas, or choose an existing text frame from the target list. Joining two nonempty stories previews their order before you apply the join.
+Select a frame and choose **Continue text**. Drag a new frame or pick one that exists, and the article runs on into the next frame. If you resize a frame, the text moves to fit.
 
-Frame options control size, insets, columns, vertical alignment, baseline grids and optional fitting. Linked frames keep fixed dimensions. Resizing one changes where the article continues. Hidden frames retain their place in the story. A locked frame keeps its geometry.
+![One article in three linked frames across two pages](/t/url-shot?url=%2Fdesign%3Ftemplate%3Dpublishing-long-read%26_sel%3Dopening&width=1200&height=840&dpi=96&waitMs=3000&format=svg&walker=1&chrome=1&filename=publishing-linked-frames&cropSelector=.tool-stage&try=1&waitSelector=svg%5Bdata-text-frame%3D%22closing%22%5D&drive=press%3A0%3Bwait%3A600&css=.fc-toolbar-dock%7Bvisibility%3Ahidden%21important%7D)
 
-Deleting a frame keeps its text. Deleting the last frame offers **Place text**, where you can edit the story or place it again. **Delete story and frames** removes the source. Copying selected frames copies their settled visible text into independent stories. **Copy entire story** includes text beyond the last frame.
-
-At a frame boundary, open **More paragraph settings** to set the minimum lines before and after a break, or to keep the paragraph with the following lines. Overflow findings point to the affected text. Enlarge the frame, continue the story, or relax the conflicting setting.
-
-![The long read continues one article through three linked text frames across two artboards.](/t/url-shot?url=%2Fdesign%3Ftemplate%3Dpublishing-long-read%26_sel%3Dopening&width=1200&height=840&dpi=96&waitMs=3000&format=svg&walker=1&chrome=1&filename=publishing-linked-frames&cropSelector=.tool-stage&try=1&waitSelector=svg%5Bdata-text-frame%3D%22closing%22%5D&drive=press%3A0%3Bwait%3A600&css=.fc-toolbar-dock%7Bvisibility%3Ahidden%21important%7D)
-
-Open **The long read** under **Publishing**. Add a sentence in the opening frame to see the same story reflow into the two frames on the next page.
+::: details Delete, copy or place linked text
+- If you delete a frame, the text stays. After the last frame goes, choose **Place text** to put the article back.
+- **Delete story and frames** deletes the text too.
+- A copy of a frame has only the text you can see. **Copy entire story** copies everything.
+- A hidden frame keeps its part of the article.
+- **More paragraph settings** has the smallest number of lines before and after a break, and can keep a paragraph with the next one.
+:::
 
 <!--i:eti-pen-tool-->
 ## Text on a path
 
-Use **Add > Text on a circle** or **Text on a path**. Draw a guide, or attach a text object to a selected path. The text owns an editable copy of that guide. Edit its points, drag the path handles, or enter start, end and baseline values.
+Choose **Text on a circle** or **Text on a path** from the Add menu. For a path, draw a guide or use one you have selected.
 
-Natural spacing keeps the authored type size. **Fit to path** scales it to the chosen interval. Reverse changes the guide direction, and Flip side changes the side of the baseline. Neither reverses the source text. Detaching returns ordinary text and can keep the guide as a separate shape.
+![Text around a circle and along a curve](/t/url-shot?url=%2Fdesign%3Ftemplate%3Dpublishing-type-in-orbit%26_sel%3Dcircular-type&width=1200&height=840&dpi=96&waitMs=3000&format=svg&walker=1&chrome=1&filename=publishing-text-path&try=1&waitSelector=svg%5Bdata-text-frame%3D%22circular-type%22%5D&drive=press%3A0%3Bwait%3A600&css=.fc-toolbar-dock%7Bvisibility%3Ahidden%21important%7D)
 
-A path accepts one paragraph and one continuous open path or closed contour. A closed path uses at most one traversal. Ambiguous guides and unsupported settings are refused with an explanation. Long text remains editable beyond the endpoint.
-
-![Type in orbit keeps circular lettering and a curved closing line as editable text on separate guides.](/t/url-shot?url=%2Fdesign%3Ftemplate%3Dpublishing-type-in-orbit%26_sel%3Dcircular-type&width=1200&height=840&dpi=96&waitMs=3000&format=svg&walker=1&chrome=1&filename=publishing-text-path&try=1&waitSelector=svg%5Bdata-text-frame%3D%22circular-type%22%5D&drive=press%3A0%3Bwait%3A600&css=.fc-toolbar-dock%7Bvisibility%3Ahidden%21important%7D)
-
-Use **Type in orbit** in **Publishing** to try both closed and open guides. Select the ring of text, open **Path options**, and adjust its start or baseline.
+**Path options** has the start, end and baseline, **Flip side** and **Fit to path**, which scales the text to the length of the path. A path takes one paragraph and one unbroken line.
 
 <!--i:eti-sliders-->
 ## Typography and wrapping
 
-**More character settings** exposes supported font axes, named instances and OpenType alternatives. You can preview an alternative before you choose one. Tracking, baseline shift and display case change appearance and keep the source text. Named paragraph and character styles can inherit from another style. Editing a style updates every use.
+**More character settings** has variable font controls and alternative letters. **More paragraph settings** has indents, tabs, drop capitals and hyphenation, which works offline in English, French, German and Spanish. Save a paragraph or character style to change every use at once.
 
-**More paragraph settings** contains spacing, indents, tabs and leaders, rules, optical margins, drop capitals and language-specific hyphenation. Automatic hyphenation supports English (US and UK), French, German and Spanish. The dictionaries are bundled for offline use.
-
-Select another object and use **Text wrap** to keep text away from its bounding box or an admitted closed contour. Wrapping applies to text frames on the same artboard. Preview the offsets, then apply them. Unsupported clipped or painted contours offer bounding-box wrapping instead.
+To run text around an object, select the object and choose **Text wrap**. The text follows the box or the outline of the object. The text frame must be on the same artboard.
 
 <!--i:eti-shapes-->
 ## Convert text or emoji to editable vectors
 
-Select a range or text object, choose **Convert to paths**, and review the preview. You can convert text, emoji or both. **Keep editable copy** keeps a hidden copy of the source. A whole object becomes paths with editable points. A converted range becomes inline vectors with fixed advances that keep the source meaning. **Ungroup** separates a converted object into paths, and **Group** collects selected parts again. Solid glyphs and emoji pieces have their own selection bounds and ordinary fill controls. Gradients, strokes and clips keep their paint and editable points. Groups whose shared opacity or clipping cannot be separated without changing the picture stay together.
+Select the text and choose **Convert to paths**. Leave **Keep editable copy** ticked to save a hidden copy of the words. Then **Ungroup** to edit single letters.
 
-For a linked frame, **Duplicate appearance** preserves the original flow. **Detach and freeze visible text** removes that settled range from the thread and recomposes the remaining text. Both are undoable. Turn off split-text animation before converting. Unsupported paint or a partially selected shaped cluster must be resolved before conversion.
-
-A hidden source copy does not need its font to export the converted artwork. Showing that copy again checks its pinned font before it can render.
+::: details Before you convert
+- Turn off any animation that splits the text.
+- In a linked frame, **Duplicate appearance** leaves the article as it was. **Detach and freeze visible text** takes the visible words out of the article.
+- Artwork that shares one opacity or clip stays grouped, because the picture would change.
+:::
 
 <!--i:eti-download-->
 ## Share and export
 
-Saved sessions, share links, portable `.lolly` files and generated tools keep the written text and the identity of each font. User fonts follow the portable file's asset rules. Lolly reports a missing or changed font and does not quietly swap in another face. The editor uses the first face in a font file. For another face in a font collection, choose a separate font file. Layout and export can still use a pinned collection face.
+Links and `.lolly` files keep the text and a record of each font. If a font is missing or has changed, Lolly shows a warning and does not use another one. Letters that your fonts do not have use a [fallback font](/info/fallback-fonts.html).
 
-SVG, PDF, raster exports and Sequence frames all use the same letter shapes. Letters your design system's fonts do not have, such as Arabic, Cyrillic or Japanese in a Latin-only brand, are drawn with an open Noto font on the page and in the export. See [Fallback fonts](/info/fallback-fonts.html).
-
-::: note PowerPoint and Penpot get the text as vectors
-In PowerPoint and Penpot, composed text arrives as vector artwork, so keep the Lolly document for wording changes. dotLottie refuses text, audio and converted vectors with independent paint. Use MP4 or WebM for those.
+::: note Text that does not fit
+Make the frame larger, continue the text or choose **Export visible text only**. The hidden words stay in the document.
 :::
 
-Export waits for the current text layout. Overflowing text needs a layout fix or the **Export visible text only** choice. That choice leaves clipped and unplaced text out of the picture and keeps that text in the document.
+::: details PowerPoint, Penpot and dotLottie
+PowerPoint and Penpot files get the text as vector artwork, so keep the Lolly document for changes to the words. dotLottie does not support text or sound, so use MP4 or WebM.
+:::
 
 ::: details Collaboration, recovery and limits
-Collaboration syncs the text document as one piece and does not merge simultaneous edits character by character. An incomplete story or frame update pauses editing and export. **Previous text** keeps a limited number of recovery copies until the document closes. An incoming edit during input-method composition keeps the received text and offers your conflicting draft to copy or download. If a frame is hidden or removed while you compose, editing closes and the unfinished draft stays available for recovery. Copy or download the draft before you close the document.
+- If two people edit the same text at once, their edits are not merged letter by letter. **Previous text** has recent copies until you close the document.
+- If a change arrives while you type, Lolly keeps your draft for you to copy or download. Do that before you close the document.
+- One article holds about 65,000 characters. A document holds 128 articles, 256 styles and 8 MB of text.
+- If a share link gets too long, send a `.lolly` file.
+- A font file with several fonts in one uses the first. For another, add a separate file.
 
-A story holds up to about 65,000 characters (65,536 UTF-16 units), and a document up to 128 stories, 256 named styles and 8 MB of text. Layout, path geometry and caches have further limits. If a share link grows too large, use an editable file instead. The [engine text guide](/info/build/text-composition-engine.html) has the layout contract and its limits.
+[Technical limits](/info/build/text-composition-engine.html)
 :::
