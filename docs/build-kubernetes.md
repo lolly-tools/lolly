@@ -4,9 +4,11 @@ Install the Lolly web app on Kubernetes with one Helm command and a signed image
 
 <!--lb:kubernetes helm rancher k3s-->
 
-From a checkout of the Lolly repository:
+You need `kubectl` and Helm, pointed at your cluster. Get the chart, then install:
 
 ```bash
+git clone --branch v%web{version} --depth 1 https://github.com/lolly-tools/lolly.git
+cd lolly
 helm upgrade --install lolly ./deploy/helm -n lolly --create-namespace
 kubectl -n lolly rollout status deploy/lolly-web
 kubectl port-forward -n lolly svc/lolly-web 8080:80
@@ -36,14 +38,15 @@ The project publishes signed `linux/amd64` images at `ghcr.io/lolly-tools/`, tag
 | `lolly-ca` | The Content Credentials identity service |
 | `lolly-penpot` | The Penpot pass-through |
 
-They include [Lolly Demo](/info/lolly-demo.html), the design system on lolly.tools. Read the digest for your release and check its signature:
+They include [Lolly Demo](/info/lolly-demo.html), the design system on lolly.tools. Check the signature of your release with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/):
 
 ```bash
-crane digest ghcr.io/lolly-tools/lolly-web:%web{version}
-cosign verify ghcr.io/lolly-tools/lolly-web@sha256:<digest> \
+cosign verify ghcr.io/lolly-tools/lolly-web:%web{version} \
   --certificate-identity https://github.com/lolly-tools/lolly/.github/workflows/release-images.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+The answer has the image's digest in `docker-manifest-digest`. Use that digest when you install the chart.
 
 The [published images guide](https://github.com/lolly-tools/lolly/blob/main/deploy/docker/README.md#published-images) covers mirrors and attestations.
 
@@ -61,18 +64,31 @@ helm upgrade --install lolly ./deploy/helm -n lolly --create-namespace \
 
 For an image you built, also set `web.image.repository`. A private registry needs a pull secret in `imagePullSecrets`.
 
-To publish on your own hostname with a TLS certificate from cert-manager:
+To publish on your own hostname with a certificate from [cert-manager](#tls-with-cert-manager), save this as `web-values.yaml`:
 
-```bash
-helm upgrade --install lolly ./deploy/helm -n lolly \
-  --set web.image.digest=sha256:<digest> \
-  --set web.ingress.enabled=true \
-  --set web.ingress.hosts[0].host=lolly.example.com \
-  --set web.ingress.tls[0].secretName=lolly-web-tls \
-  --set web.ingress.tls[0].hosts[0]=lolly.example.com
+```yaml
+web:
+  image:
+    digest: sha256:<digest>
+  ingress:
+    enabled: true
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+    hosts:
+      - host: lolly.example.com
+        paths: [{ path: /, pathType: Prefix }]
+    tls:
+      - secretName: lolly-web-tls
+        hosts: [lolly.example.com]
 ```
 
-`NOTES.txt` prints the addresses, the components that are on and any missing secret.
+Then install with that file:
+
+```bash
+helm upgrade --install lolly ./deploy/helm -n lolly --create-namespace -f web-values.yaml
+```
+
+Helm then prints the addresses, the components that are on and any missing secret.
 
 ### Check the installation
 
@@ -238,7 +254,7 @@ helm registry login dp.apps.rancher.io -u <username-or-sa-username> -p <access-t
 docker login        dp.apps.rancher.io -u <username-or-sa-username> -p <access-token-or-sa-secret>
 ```
 
-For in-cluster pulls, create a pull secret and name it in the chart's `imagePullSecrets` (`--set imagePullSecrets[0].name=application-collection`):
+For in-cluster pulls, create a pull secret and name it in the chart's `imagePullSecrets` (`--set 'imagePullSecrets[0].name=application-collection'`):
 
 ```bash
 kubectl create secret docker-registry application-collection \
@@ -254,25 +270,25 @@ The Collection has charts for stateful services such as redis, postgresql, prome
 <!--i:eti-lock-->
 ## TLS with cert-manager
 
-Let cert-manager issue the Ingress certificate. Install it from wherever your platform takes charts. The Application Collection has it as a real chart, installed with the pull secret from the section above:
+cert-manager issues the certificate for the Ingress. Install it from wherever your platform takes charts. For the Application Collection's chart, first create the namespace `cert-manager` and [the same pull secret](#build-your-own-image) in that namespace:
 
 ```bash
 helm install cert-manager oci://dp.apps.rancher.io/charts/cert-manager \
-  -n cert-manager --create-namespace \
+  -n cert-manager \
   --set crds.enabled=true \
   --set 'global.imagePullSecrets={application-collection}'
 ```
 
-Then add a `ClusterIssuer` (for example Let's Encrypt), point `web.ingress.tls[0]` at a secret name, and annotate the Ingress through `web.ingress.annotations` (`cert-manager.io/cluster-issuer: letsencrypt-prod`). `mcp` and `ca` take the same three keys under their own sections. Every Application Collection chart accepts the same `global.imagePullSecrets` setting.
+Then add a [`ClusterIssuer`](https://cert-manager.io/docs/configuration/acme/) named `letsencrypt-prod`, and use the `annotations` and `tls` values from [`web-values.yaml`](#install-the-chart). `mcp` and `ca` take the same `ingress` keys under their own sections. Every Application Collection chart accepts the same `global.imagePullSecrets` setting.
 
 <!--i:eti-gauge-->
 ## Small clusters: the lean profile
 
-`deploy/helm/profiles/lean.yaml` runs one pod per component with bounded CPU and memory. With all three components on, requests total 100 millicores and 224 MiB of memory. Merge the profile before your own settings:
+`deploy/helm/profiles/lean.yaml` runs one pod per component with bounded CPU and memory. With all three components on, requests total 100 millicores and 224 MiB of memory. Give the profile before your own values file:
 
-```sh
-helm template lolly deploy/helm \
-  -f deploy/helm/profiles/lean.yaml -f instance-values.yaml
+```bash
+helm upgrade --install lolly ./deploy/helm -n lolly \
+  -f deploy/helm/profiles/lean.yaml -f web-values.yaml
 ```
 
 ::: details Limits, storage and shared capacity
