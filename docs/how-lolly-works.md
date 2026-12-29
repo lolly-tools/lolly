@@ -7,7 +7,7 @@ A Lolly tool holds the rules for one kind of file: the layout, the type, the col
 
 The brand rules live in the tool. Set up the tool once and every output gets the same type, colour and spacing, from one card to a spreadsheet of rows in a dozen languages.
 
-![A wordmark tool with one field filled in: type, colour and spacing were settled when the tool was made](/info/shots/aud-rules-in-the-tool.svg)
+![The Wordmark tool with Form typed into the text box and the finished pink wordmark beside the controls](/info/shots/aud-rules-in-the-tool.svg)
 
 The person making the hundredth file only types the words. You decide how the work is checked and who checks the work. Lolly leaves less to check and makes the next file faster.
 

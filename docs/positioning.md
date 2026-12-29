@@ -60,7 +60,7 @@ Lolly puts reusable brand rules in the tool: colours, fonts, bleed margins, spac
 
 Checking a tool once makes repeatable production easier, because each output inherits its layout rules. Copy, uploaded imagery and usage rights can still need checking, and Lolly Work supplies shared catalogues and approval steps for that. For the creative team the tool is a guard-rail: you still bring the data, the copy and the image, and the tool keeps every result on-brand.
 
-![The producer's whole job: type the words. Type, colour and spacing were settled when the tool was made](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![The Wordmark tool with Form typed into the text box and the finished pink wordmark beside the controls](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Three more differences:
 
