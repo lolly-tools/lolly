@@ -1553,8 +1553,15 @@ function translateSectionLinks(content: string, english: PageHeadings, details: 
 }
 
 /** One "Read the guide" row: the page path, the section anchor ('' for the page), the
- *  page title and the section heading ('' for the page), in the locale's own words. */
-export interface ToolGuideRow { p: string; a: string; t: string; h: string }
+ *  page title and the section heading ('' for the page), in the locale's own words. `old`
+ *  marks a translation that still teaches a different tool from the English page, so the
+ *  app does not offer the row. */
+export interface ToolGuideRow { p: string; a: string; t: string; h: string; old?: 1 }
+
+/** The tools a page links to. */
+function linkedTools(content: string): Set<string> {
+  return new Set([...content.matchAll(/(?:#\/tool|"\/t|"\/tool)\/([a-z0-9-]+)/g)].map(m => m[1]!));
+}
 
 /**
  * The tool to docs list (plan 354 D6), from each manifest page's `tools`, for one locale.
@@ -1569,6 +1576,8 @@ function toolGuides(
   headings: Map<string, PageHeadings>,
   english: Map<string, PageHeadings>,
   titles: Map<string, string>,
+  tools: Map<string, Set<string>>,
+  englishTools: Map<string, Set<string>>,
 ): Record<string, ToolGuideRow[]> {
   const entries = DOCS_REGISTRY.pages.flatMap(page => (page.tools ?? []).map(entry => {
     const [tool, anchor = ''] = entry.split('#') as [string, string?];
@@ -1580,6 +1589,7 @@ function toolGuides(
     const title = titles.get(path);
     if (title === undefined) throw new Error(`Tool guide for ${tool} names a page this build did not write: ${path}`);
     let row: ToolGuideRow = { p: path, a: '', t: title, h: '' };
+    if (!anchor && englishTools.get(path)?.has(tool) && !tools.get(path)?.has(tool)) row.old = 1;
     if (anchor) {
       const en = english.get(path) ?? [];
       const at = en.findIndex(x => x.a === anchor);
@@ -7882,6 +7892,7 @@ async function build() {
     if (!PREVIEW_PAGES.size && lang !== 'en' && !BUILT_LANGS.includes(lang)) rmSync(resolve(outDir, lang), { recursive: true, force: true });
   }
   const englishGuideHeadings = new Map<string, PageHeadings>();
+  const englishGuideTools = new Map<string, Set<string>>();
   const englishDetails = new Map<string, string[]>();
   // The date a page states is the one its own text gives ("Last checked", or front matter),
   // then the last commit to its source. The sitemap's date is always the commit's, since a
@@ -7904,6 +7915,7 @@ async function build() {
     const searchRecords: SearchRecord[] = [];
     const guideHeadings = new Map<string, PageHeadings>();
     const guideTitles = new Map<string, string>();
+    const guideTools = new Map<string, Set<string>>();
     let fallbackBodyCount = 0;
     let untranslatedTitleCount = 0;
 
@@ -8004,6 +8016,7 @@ async function build() {
         ...(page.isLanding ? { intro: descriptionOf(html) } : {}),
       }));
       guideHeadings.set(pathSlug(page.slug), guideHeadingList(content));
+      guideTools.set(pathSlug(page.slug), linkedTools(content));
       guideTitles.set(pathSlug(page.slug), t(page.title));
       console.log(`✓  ${localeHref(lang, page.slug)}`);
       if (lang !== 'en' && !page.isLanding) {
@@ -8132,8 +8145,11 @@ async function build() {
 
     // The tool to docs list the app's help button reads (plan 354 D6), fetched once
     // when a tool opens. English is built first, and its headings place the sections.
-    if (lang === 'en') for (const [path, list] of guideHeadings) englishGuideHeadings.set(path, list);
-    const guides = toolGuides(lang, guideHeadings, englishGuideHeadings, guideTitles);
+    if (lang === 'en') {
+      for (const [path, list] of guideHeadings) englishGuideHeadings.set(path, list);
+      for (const [path, ids] of guideTools) englishGuideTools.set(path, ids);
+    }
+    const guides = toolGuides(lang, guideHeadings, englishGuideHeadings, guideTitles, guideTools, englishGuideTools);
     writeFileSync(resolve(localeOutDir, 'tool-guides.json'), JSON.stringify({ version: 1, tools: guides }), 'utf-8');
     console.log(`✓  ${lang === 'en' ? '' : `/${lang}`}/info/tool-guides.json (${Object.keys(guides).length} tools)`);
     writeFileSync(resolve(localeOutDir, 'ask-questions.json'), JSON.stringify(askQuestions(guideHeadings, englishGuideHeadings)), 'utf-8');
