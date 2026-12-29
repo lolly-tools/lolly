@@ -34,7 +34,7 @@ import { scan as scanVernacular, staleAllows as staleVernacularAllows } from '..
 // Where the active profile's catalog is (plan 244): it belongs to a brand pack, not to
 // a repo-root catalog/ directory. Relative import, the way this file already reaches
 // engine/src and scripts/.
-import { catalogFile } from '../packages/node-shell/src/content-roots.ts';
+import { catalogFile, toolFile } from '../packages/node-shell/src/content-roots.ts';
 import { siteUrl } from '../scripts/lib/site-url.ts';
 
 // Deterministic vernacular + fingerprint-unicode gate (owner-mandated, no model
@@ -65,6 +65,8 @@ import { pageSealLink, sealPages, type SealTarget } from './page-seal.ts';
 import { type FormCopy, formLanding, guideOpening } from './form.ts';
 import { DOC_LOGOS } from './logos.ts';
 import { htmlToText, indexSections, type SearchRecord } from './search-records.ts';
+// The example bank behind `::: try`: finished pieces a guide shows and a reader opens.
+import { EXAMPLES, EXAMPLES_DIR, exampleFile, exampleHref, exampleRendered } from './examples.ts';
 // The music genre pages and the background music hub: the pure page model, and the
 // app's own genre list, titles, icons and taglines (all free of the DOM).
 import {
@@ -94,6 +96,7 @@ import {
   stripFrontMatter,
   unwrapFigureFences,
   unwrapComponentFences,
+  unwrapTryFences,
   unwrapProvenanceMarkers,
   stripLogoMarkers,
   commentStandaloneProvenanceLines,
@@ -108,6 +111,7 @@ import {
   type ContentsHeading,
   type DocsRenderContext,
   type CredentialFacts,
+  type ExampleResolution,
 } from '../packages/docs-render/src/index.ts';
 // esbuild bundles the few app modules the static pages share (covers motion, reading
 // enhancer, pathways strip, agent copy). It is already in the tree as vite's
@@ -5737,6 +5741,25 @@ function darkShot(file: string): string | null {
   return existsSync(resolve(__dirname, 'shots', name)) ? name : null;
 }
 
+// The example bank (docs/examples.ts), as the strip in a guide needs each piece: its name,
+// the tool's own name, the picture's measured size and the link that opens the same values.
+const TOOL_NAMES = new Map<string, string>(JSON.parse(readFileSync(catalogFile('tools/index.json'), 'utf8'))
+  .tools.map((tool: { id: string; name: string }) => [tool.id, tool.name]));
+/** The tool's name as the app shows it in the page's language, from the tool's own i18n file. */
+function localToolName(id: string): string | null {
+  if (activeLang === 'en') return null;
+  const file = toolFile(id, `i18n/${activeLang}.json`);
+  return file && existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as { name?: string }).name ?? null : null;
+}
+const EXAMPLE_LINKS = new Map<string, ExampleResolution>();
+for (const e of EXAMPLES.filter(exampleRendered)) {
+  const size = shotSize(exampleFile(e), resolve(EXAMPLES_DIR, exampleFile(e)));
+  EXAMPLE_LINKS.set(e.id, {
+    title: e.title, alt: e.alt, tool: TOOL_NAMES.get(e.tool) ?? e.tool,
+    src: `/info/examples/${exampleFile(e)}`, width: size?.w ?? e.w, height: size?.h ?? e.h, href: await exampleHref(e),
+  });
+}
+
 // The build-time DocsRenderContext: the adapter the shared renderer
 // (@lolly-tools/docs-render) calls into. It reads facts from the filesystem + C2PA
 // manifests here; the in-app docs view (M2) will implement the same surface over a
@@ -5805,6 +5828,11 @@ const docCtx: DocsRenderContext = {
       src,
       canCopySource: art,
     };
+  },
+  example: (id) => {
+    const e = EXAMPLE_LINKS.get(id);
+    const tool = EXAMPLES.find(x => x.id === id)?.tool ?? '';
+    return e ? { ...e, title: t(e.title), alt: t(e.alt), tool: localToolName(tool) ?? e.tool } : null;
   },
   showcase: (slug) => {
     const file = `${slug}.svg`;
@@ -7404,6 +7432,11 @@ async function build() {
     }
   }
 
+  // The example bank's pictures (`::: try`), mirrored for the same reason.
+  rmSync(resolve(outDir, 'examples'), { recursive: true, force: true });
+  mkdirSync(resolve(outDir, 'examples'), { recursive: true });
+  for (const e of EXAMPLES.filter(exampleRendered)) copyFileSync(resolve(EXAMPLES_DIR, exampleFile(e)), resolve(outDir, 'examples', exampleFile(e)));
+
   // The music genre pages (/info/music/<slug>/) and their listening samples, rendered by
   // scripts/build-music-samples.ts into docs/music/samples/ and served from
   // /info/music/samples/. A retired genre or sample must not stay behind in the
@@ -7442,10 +7475,6 @@ async function build() {
     };
     console.log(`✓  /info/diagrams/ (${copyDiagrams(diagramsSrc, resolve(outDir, 'diagrams'))} specification diagrams)`);
   }
-
-  // The landing's worked-example pictures are retired. An older local build can still
-  // hold the folder, so it is removed rather than left to ride into the offline download.
-  rmSync(resolve(outDir, 'examples'), { recursive: true, force: true });
 
   // Banked art - the signed mastheads and figures, served verbatim at
   // /info/mastheads/ and /info/figures/ (the shots precedent). The page inlines a
@@ -7650,7 +7679,7 @@ async function build() {
           : page.slug === 'work-status' ? md.replace('{{WORK_DEMO_LINK}}',
             `[Demo access](${publicPageUrl('en', 'work-status')}#try-the-demo)`)
           : page.slug === 'faq' ? withoutFaqNotes(md) : md;
-        const twinBody = stripLogoMarkers(unwrapComponentFences(unwrapFigureFences(unwrapProvenanceMarkers(commentStandaloneProvenanceLines(stripFrontMatter(twinSrc))))));
+        const twinBody = stripLogoMarkers(unwrapComponentFences(unwrapFigureFences(unwrapTryFences(unwrapProvenanceMarkers(commentStandaloneProvenanceLines(stripFrontMatter(twinSrc))), id => EXAMPLE_LINKS.get(id) ?? null))));
         const licence = page.contentLicense === 'MPL-2.0'
           ? `Content ([MPL 2.0](${CODE_LICENSE_URL})) · [Lolly Work source](${DOCS_REGISTRY.workImport.repository}/tree/${DOCS_REGISTRY.workImport.commit}) · [lolly.tools](${SITE_URL})`
           : DOCS_LICENSE_MD;
