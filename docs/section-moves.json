@@ -2296,5 +2296,34 @@
       "anchor": "what-runs-where",
       "label": "What runs where"
     }
+  },
+  "work-aws-compatible": {
+    "choose-a-shape": {
+      "slug": "work-aws-compatible",
+      "anchor": "pick-an-installation",
+      "label": "Pick an installation"
+    },
+    "render-capacity": {
+      "slug": "work-aws-compatible",
+      "anchor": "measured-render-speed",
+      "label": "Measured render speed"
+    }
+  },
+  "work-deployment": {
+    "the-install-shapes": {
+      "slug": "work-deployment",
+      "anchor": "the-installations-compared",
+      "label": "The installations compared"
+    },
+    "verifying-the-images": {
+      "slug": "work-deployment",
+      "anchor": "the-installations-compared",
+      "label": "The installations compared"
+    },
+    "related": {
+      "slug": "work-deployment",
+      "anchor": "the-installations-compared",
+      "label": "The installations compared"
+    }
   }
 }

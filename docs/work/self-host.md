@@ -63,5 +63,5 @@ Get-FileHash .\lolly-web-%work{package}-ynh1.tar.gz -Algorithm SHA256
 On YunoHost, install `lolly-work_ynh` from the [Lolly Work package](https://github.com/lolly-tools/lolly-work_ynh). It includes the server, the web app, PostgreSQL and sign-in with your YunoHost accounts. [Section 7 of the install guide](install.md#7-yunohost) has the steps.
 
 ::: warning Do not upgrade the static package in place
-The static `lolly_ynh` package served only the web app and gets no further releases. Lolly Work is a different app, so do not point `lolly_ynh` at a `lolly-work_ynh` address. Install Lolly Work beside it, on its own domain.
+The static `lolly_ynh` package served only the web app and gets no further releases. Lolly Work is a different app, so do not point `lolly_ynh` at a `lolly-work_ynh` address. Install Lolly Work on its own domain.
 :::

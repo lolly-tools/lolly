@@ -27,7 +27,7 @@ kubectl port-forward svc/lolly-work 8787:80
 
 Go to `http://localhost:8787/admin` and sign in as `owner@eval.example`. You get the admin console, the API and a small demo pack. The Lolly web app at `/` is not included. To try the app, use the [public demo](/info/start/what-lolly-work-does-today.html#try-the-demo).
 
-The pod asks for 100m of CPU and 192 MiB of memory. `helm uninstall lolly-work` removes it.
+The pod asks for 100m of CPU and 192 MiB of memory. To remove the evaluation, run `helm uninstall lolly-work`.
 
 ::: details Sample people and a check from the terminal
 The four sample people are `owner@eval.example`, `admin@eval.example`, `brand@eval.example` and `marketer@eval.example`. Any other address gets `403`.
@@ -158,7 +158,7 @@ repeat them:
 Backup coverage is in [keep Lolly Work running](operations.md#backup-and-restore).
 :::
 
-**Tested on** K3s 1.35 with Helm 4.3: install, repeated upgrades and a rollback. The render worker's sandbox was also measured on RKE2 1.35.
+**Tested on** K3s 1.35 with Helm 4.3: install, repeated upgrades and a rollback. The render worker's sandbox was also measured on RKE2 1.35. An install from Rancher's app catalogue has not been tested yet.
 
 <!--i:eti-download-->
 ## Install from the chart repository or Rancher

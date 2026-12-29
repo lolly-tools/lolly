@@ -148,7 +148,7 @@ For the people you serve, link to [Use Lolly at your organisation](/info/organis
 On YunoHost, install [Lolly Work](/info/work-install.html#7-yunohost). Its package, `lolly-work_ynh`, includes this web app.
 
 ::: warning Do not upgrade the static package in place
-The static `lolly_ynh` package gets no further releases, and Lolly Work is a different app. Install Lolly Work beside it, on its own domain. Work saved in a browser stays with the old address, so [move saved work](/info/data-transfer.html) before you remove the old app.
+The static `lolly_ynh` package gets no further releases, and Lolly Work is a different app. Install Lolly Work on its own domain. Work saved in a browser stays with the old address, so [move saved work](/info/data-transfer.html) before you remove the old app.
 :::
 
 <!--i:eti-sparkles-->
