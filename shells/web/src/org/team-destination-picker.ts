@@ -2,7 +2,7 @@
 import '../styles/parts/team-projects.css';
 import { getSessionSource, readSourceProjects } from '../lib/session-source.ts';
 import { getInstanceBase } from '../lib/instance.ts';
-import { announce } from '../a11y.ts';
+import { showErrorToast } from '../lib/error-toast.ts';
 import { tRaw } from '../i18n.ts';
 import { actionButton } from '../components/action-button.ts';
 import { mountModal } from '../components/modal.ts';
@@ -11,13 +11,6 @@ import { listTeamFolders, teamFolderPath, TeamFolderError } from './team-folders
 
 const NEW_PROJECT_VALUE = '__new_team_project__';
 
-function showPickerError(message: string): void {
-  announce(message, { assertive: true });
-  void import('../lib/undo-toast.ts')
-    .then(({ showUndoToast }) => { showUndoToast({ message, actionLabel: tRaw('Dismiss'), undo: () => {}, duration: 6000 }); })
-    .catch(() => { /* the announcement stands on its own */ });
-}
-
 /** Ask which shared project, and which folder in it, takes the items (or create a new shared project). */
 export async function chooseTeamDestination(action: 'Move' | 'Copy' = 'Move', suggestedProjectName = ''): Promise<{ project: string; folder: string | null } | undefined> {
   const source = getSessionSource(), base = getInstanceBase();
@@ -25,9 +18,9 @@ export async function chooseTeamDestination(action: 'Move' | 'Copy' = 'Move', su
   const canCreate = source.write.projectOptions().canCreate === true;
   const got = await readSourceProjects(source);
   if (source !== getSessionSource() || base !== getInstanceBase()) return;
-  if (!got.ok) { showPickerError(tRaw('Shared projects could not be loaded. Try again.')); return; }
+  if (!got.ok) { showErrorToast(tRaw('Shared projects could not be loaded. Try again.')); return; }
   const projects = got.items.filter(project => canWriteProject(project.myRole));
-  if (!projects.length && !canCreate) { showPickerError(tRaw('There is no shared project you can save to.')); return; }
+  if (!projects.length && !canCreate) { showErrorToast(tRaw('There is no shared project you can save to.')); return; }
   return new Promise(resolve => {
     let request = 0, ready = false, creating = false;
     const node = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {

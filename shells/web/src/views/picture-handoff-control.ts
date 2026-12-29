@@ -10,7 +10,7 @@ import type { InputValue } from '../../../../engine/src/inputs.ts';
 import { presentApis } from '@lolly-tools/core/host-v1';
 import { toolSupport } from '../capabilities.ts';
 import { getTool } from '../bridge/tool-loader.ts';
-import { announce } from '../a11y.ts';
+import { showErrorToast } from '../lib/error-toast.ts';
 import { t, tRaw } from '../i18n.ts';
 import { openPictureIn, pictureDestinations, type IndexedTool } from '../lib/picture-handoff.ts';
 import { mountSidebarLiveControls } from './live-controls.ts';
@@ -47,7 +47,7 @@ export async function mountPictureHandoff(panel: HTMLElement, runtime: Runtime, 
       button.disabled = true;
       openPictureIn(host, manifest, valuesOf(runtime), inputId, destination.id).catch((error: unknown) => {
         button.disabled = false;
-        announce(error instanceof Error ? error.message : t('Could not open this asset.'), { assertive: true });
+        showErrorToast(error instanceof Error ? error.message : t('Could not open this asset.'));
       });
     });
     actions.append(button);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-import { t } from '../../i18n.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { announce } from '../../a11y.ts';
+import { t } from '../../i18n.ts';
 import { mountBodyPopover } from '../../components/body-popover.ts';
 import { KF_GROUPS, type KfFilter } from '../kf-props.ts';
 import { bindOp, type TpCtx } from './context.ts';
@@ -73,7 +74,7 @@ export function wire(tp: TpCtx): void {
         await tp.opts.addMedia?.();
       } catch (err) {
         tp.host.log?.('warn', `Add media failed: ${String(err)}`);
-        announce(t('Could not add media. Please try again.'), { assertive: true });
+        showErrorToast(t('Could not add media. Please try again.'));
       } finally {
         media.disabled = false;
         if (!tp.disposed && tp.open) media.focus();

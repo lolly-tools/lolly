@@ -18,6 +18,7 @@ import type { InputValue } from '../../../../../engine/src/inputs.ts';
 import { designSceneDecode, designSceneEncode } from '../../../../../engine/src/design-scene.ts';
 import { buildEmbedUrl, parseToolUrl } from '../../../../../engine/src/tool-url.ts';
 import { ensureSceneManifest, setSceneManifest, SCENE_TOOL_ID } from '../../bridge/asset-dependencies.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { announce } from '../../a11y.ts';
 import { t } from '../../i18n.ts';
 import { boolOf } from './shared.ts';
@@ -257,7 +258,7 @@ export async function openStudio(fc: FcCtx, ids: readonly string[]): Promise<voi
     .then((tool) => { setSceneManifest(tool.manifest); return tool.manifest; })
     .catch(() => null));
   if (!manifest) {
-    announce(t('The 3D Studio could not be loaded, so this scene cannot be edited here.'));
+    showErrorToast(t('The 3D Studio could not be loaded, so this scene cannot be edited here.'));
     console.warn(`openStudio: ${STUDIO_TOOL_ID} did not load`);
     return;
   }

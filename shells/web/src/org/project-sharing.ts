@@ -12,19 +12,13 @@ import { mountInviteLinkControl } from '../components/invite-link-control.ts';
 import { confirmDialog, promptDialog } from '../components/confirm-dialog.ts';
 import { copyText } from '../lib/copy-text.ts';
 import { announce } from '../a11y.ts';
+import { showErrorToast } from '../lib/error-toast.ts';
 import { tRaw } from '../i18n.ts';
 import { orgConfig } from './index.ts';
 import { invitePolicy, isManagerPlus } from './team-access.ts';
 import { projectInviteLinks } from './project-invite-links.ts';
 import { archiveTeamProject, renameTeamProject, teamProjectLinkUrl } from './project-members.ts';
 import type { TeamRole } from '../lib/session-source.ts';
-
-function notifyError(message: string): void {
-  announce(message, { assertive: true });
-  void import('../lib/undo-toast.ts')
-    .then(({ showUndoToast }) => { showUndoToast({ message, actionLabel: tRaw('Dismiss'), undo: () => {}, duration: 6000 }); })
-    .catch(() => { /* the announcement stands on its own */ });
-}
 
 /** True when the signed-in user may archive, restore or convert this shared project. */
 export function canManageSharedProject(myRole?: TeamRole): boolean {
@@ -48,7 +42,7 @@ export async function deleteSharedProjectWithConfirm(
   const got = await archiveTeamProject(project.id);
   if (!current()) return false;
   if (!got.ok) {
-    notifyError(tRaw('Could not delete this shared project. Refresh and try again.'));
+    showErrorToast(tRaw('Could not delete this shared project. Refresh and try again.'));
     return false;
   }
   if (app) {
@@ -79,7 +73,7 @@ export async function convertSharedProjectToLocalWithConfirm(
     const result = await convertTeamProjectToLocalOnly(app as Parameters<typeof convertTeamProjectToLocalOnly>[0], project);
     if (!current()) return { ok: false };
     if (!result.ok) {
-      notifyError(
+      showErrorToast(
         result.reason === 'incomplete'
           ? tRaw('Some items in "{name}" could not be copied locally ({failed} failed), so the shared project was kept unchanged.', { name: project.name, failed: result.failed })
           : tRaw('Copied "{name}" locally, but could not remove the shared project from {workspace}. Try again.', { name: project.name, workspace }),
@@ -89,7 +83,7 @@ export async function convertSharedProjectToLocalWithConfirm(
     announce(tRaw('"{name}" is now stored on this device only.', { name: project.name }));
     return { ok: true, folderId: result.folderId };
   } catch {
-    if (current()) notifyError(tRaw('Could not convert this shared project. The shared copy has not changed.'));
+    if (current()) showErrorToast(tRaw('Could not convert this shared project. The shared copy has not changed.'));
     return { ok: false };
   }
 }
@@ -162,7 +156,7 @@ export function mountSharedProjectMenus(host: HTMLElement, projects: readonly Te
       const copied = await copyText(teamProjectLinkUrl(id));
       if (current()) {
         if (copied) announce(tRaw('Link copied'));
-        else notifyError(tRaw('Could not copy. Try again.'));
+        else showErrorToast(tRaw('Could not copy. Try again.'));
       }
       return;
     }
@@ -173,7 +167,7 @@ export function mountSharedProjectMenus(host: HTMLElement, projects: readonly Te
         announce(action === 'mine-add' ? tRaw('{name} is now in your projects.', { name: project.name }) : tRaw('{name} is no longer in your projects.', { name: project.name }));
         refresh();
       } else {
-        notifyError(tRaw('Could not save that change. Try again.'));
+        showErrorToast(tRaw('Could not save that change. Try again.'));
       }
       return;
     }
@@ -200,11 +194,11 @@ export function mountSharedProjectMenus(host: HTMLElement, projects: readonly Te
         const { copyTeamProjectToLocal } = await import('./team-local-copy.ts');
         const result = await copyTeamProjectToLocal(app as Parameters<typeof copyTeamProjectToLocal>[0], project, parent);
         if (!current()) return;
-        if (result.failed) notifyError(tRaw('Copied {n} sessions to your projects. {failed} could not be copied.', { n: result.copied, failed: result.failed }));
+        if (result.failed) showErrorToast(tRaw('Copied {n} sessions to your projects. {failed} could not be copied.', { n: result.copied, failed: result.failed }));
         else announce(tRaw('Copied {n} sessions to your projects.', { n: result.copied }));
         refresh();
       } catch {
-        if (current()) notifyError(tRaw('Could not copy this project. Try again.'));
+        if (current()) showErrorToast(tRaw('Could not copy this project. Try again.'));
       }
       return;
     }
@@ -222,7 +216,7 @@ export function mountSharedProjectMenus(host: HTMLElement, projects: readonly Te
     const name = await promptDialog({ title: tRaw('Rename shared project'), message: tRaw('Project name'), value: project.name, confirmLabel: tRaw('Save') });
     if (!current() || !name?.trim() || name.trim() === project.name) return;
     const result = await renameTeamProject(id, name.trim().slice(0, 200)); if (!current()) return;
-    if (result.ok) refresh(); else notifyError(tRaw('Could not rename this project. Refresh and try again.'));
+    if (result.ok) refresh(); else showErrorToast(tRaw('Could not rename this project. Refresh and try again.'));
   }
   return () => { gone = true; archived?.remove(); host.removeEventListener('click', click); menu.destroy(); invitation?.close(); };
 }
