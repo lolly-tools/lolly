@@ -193,9 +193,10 @@
 .docs-content p { margin-bottom: 1.5rem; }
 .docs-content ul, .docs-content ol { margin-bottom: 1rem; padding-inline-start: 1.25rem; }
 .docs-content li { margin-bottom: 1rem; }
-/* Unordered prose lists use clean typographic disc markers; figures draw their own lists. */
-.docs-content ul > li:not(.docs-figure-art li) { list-style-type: disc; }
-.docs-content ul > li:not(.docs-figure-art li)::marker { color: var(--muted); }
+/* Unordered prose lists use clean typographic disc markers; figures and example strips
+   draw their own lists. */
+.docs-content ul > li:not(.docs-figure-art li, .md-try > li) { list-style-type: disc; }
+.docs-content ul > li:not(.docs-figure-art li, .md-try > li)::marker { color: var(--muted); }
 .docs-content a { color: var(--green); text-decoration: underline; }
 .docs-content a:hover { text-decoration: underline; }
 .docs-content strong { font-weight: 600; }
@@ -234,7 +235,10 @@
  * styles centre it with side margins, which on a wide comparison table just donates
  * space to the gutters and forces more horizontal scrolling than needed. The scroll
  * remains the escape hatch; the column is used first. */
-.docs-content .docs-figure { margin-inline: 0; }
+.docs-content .docs-figure { position: relative; margin-inline: 0; }
+/* The credential mark ends the caption, as it does on /info. */
+.docs-content .docs-figure figcaption > p:last-of-type { display: inline; }
+.docs-content .docs-figure figcaption .shot-cred { position: relative; inset: auto; display: inline-flex; vertical-align: -.4em; margin-inline-start: .45em; margin-block: -.2rem; }
 
 /* ── Images & screenshots ───────────────────────────────────────────────────── */
 .docs-content img { max-width: min(100%, 40em); height: auto; margin: 0 auto; display: block; }
@@ -339,6 +343,11 @@
   opacity: 1;
   transform: none;
   pointer-events: auto;
+}
+
+/* A touch screen has no hover to show the button. */
+@media (hover: none) {
+  .docs-content .shot-tryit { opacity: 1; transform: none; pointer-events: auto; }
 }
 
 .docs-content .shot-tryit-btn {

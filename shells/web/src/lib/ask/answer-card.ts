@@ -24,7 +24,9 @@ export interface AnswerCard {
 /** The most steps an answer shows before Show more. */
 export const STEPS_MAX = 4;
 
-const PICTURE = '.shot, .showcase, .docs-diagram, .docs-figure, .fl-figure, .asset-cred';
+/** One finished piece in an example strip. Its link opens the piece in its tool. */
+const EXAMPLE = '.md-try > li';
+const PICTURE = `.shot, .showcase, .docs-diagram, .docs-figure, .fl-figure, .asset-cred, ${EXAMPLE}`;
 /** Pictures that belong to a set, a row or a disclosure are left where they are. */
 const PICTURE_SET = '.md-pictures, .md-cols, .md-pillars, .md-cards, .md-logos, .doc-logo-block, .doc-details, .doc-note, table, li';
 
@@ -46,6 +48,11 @@ function isPicture(el: Element): boolean {
 export function pagePictures(root: ParentNode): Element[] {
   return [...root.querySelectorAll(PICTURE)]
     .filter((el) => isPicture(el) && !el.parentElement?.closest(`${PICTURE}, ${PICTURE_SET}`));
+}
+
+/** A picture as markup. An example keeps the list it needs. */
+export function pictureMarkup(el: Element): string {
+  return el.matches(EXAMPLE) ? `<ul class="md-try">${el.outerHTML}</ul>` : el.outerHTML;
 }
 
 /** The first of them, or null. */
@@ -80,7 +87,7 @@ function takeText(doc: Document, block: Element, at: number): Element {
 
 /** The list inside a block, when the block is a list or a steps or timeline wrapper. */
 function listIn(block: Element): Element | null {
-  if (block.matches('ol, ul')) return block.matches('.md-pictures, .md-logos') ? null : block;
+  if (block.matches('ol, ul')) return block.matches('.md-pictures, .md-logos, .md-try') ? null : block;
   return block.matches('.md-steps, .md-timeline') ? block.querySelector(':scope > ol, :scope > ul') : null;
 }
 
@@ -129,7 +136,10 @@ function layOut(html: string, lang: string): AnswerCard {
   const own = firstPicture(box);
   const picture = own ?? [...box.querySelectorAll(`.md-pictures :is(${PICTURE})`)].find(isPicture)?.cloneNode(true) as Element | undefined;
   const holder = own?.parentElement?.closest('p') ?? null;
-  const pictureHtml = take(picture);
+  const strip = own?.matches(EXAMPLE) ? own.parentElement : null;
+  const pictureHtml = picture ? pictureMarkup(picture) : '';
+  picture?.remove();
+  if (strip && !strip.children.length) strip.remove();
   if (holder) {
     const link = holder.querySelector('.shot-try');
     if (link && words(holder) === words(link)) {

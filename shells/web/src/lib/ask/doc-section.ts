@@ -5,9 +5,12 @@ import { currentLang } from '../../i18n.ts';
 import { docLanguage, fetchDocHtml, findDocFragment } from '../docs-rehost.ts';
 import { toAppHref, toReaderHref } from '../docs-nav.ts';
 import { docsBase, type DocsRecord } from '../search/docs-index.ts';
-import { firstPicture, pagePictures } from './answer-card.ts';
+import { firstPicture, pagePictures, pictureMarkup } from './answer-card.ts';
 
 const pages = new Map<string, Promise<string | null>>();
+
+/** One icon in the docs' own sprite. */
+const ICON = /^\/info\/docs-icons\.[0-9a-f]+\.svg#[\w-]+$/;
 
 /** Only static documentation files may load inside an answer. */
 function mediaUrl(raw: string): boolean {
@@ -48,11 +51,16 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   const clean = DOMPurify.sanitize(fragment, {
     RETURN_DOM_FRAGMENT: true,
     USE_PROFILES: { html: true, svg: true, svgFilters: true },
-    ADD_TAGS: ['style'],
+    ADD_TAGS: ['style', 'use'],
     FORBID_TAGS: ['iframe', 'object', 'embed', 'form', 'input', 'select', 'textarea', 'link', 'meta', 'foreignObject', 'animate', 'set'],
     FORBID_ATTR: ['srcset', 'autoplay'],
   });
   if (!clean) return null;
+  // An icon is a symbol of the same drawing or of the docs' own sprite, and no other file.
+  for (const use of clean.querySelectorAll('use')) {
+    const href = use.getAttribute('href') ?? '';
+    if (!(ICON.test(href) || /^#[\w:-]+$/.test(href)) || use.hasAttribute('xlink:href')) use.remove();
+  }
   // Only the controls of a signed figure belong in a quoted section.
   for (const button of clean.querySelectorAll('button')) {
     if (!button.matches('.shot-cred > .shot-cred-btn, .shot-cred .shot-cred-copy') ||
@@ -78,7 +86,7 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   for (const node of clean.querySelectorAll('svg [href], svg [xlink\\:href]')) {
     for (const attr of ['href', 'xlink:href']) {
       const value = node.getAttribute(attr);
-      if (value && !value.startsWith('#') && !mediaUrl(value)) node.removeAttribute(attr);
+      if (value && !value.startsWith('#') && !ICON.test(value) && !mediaUrl(value)) node.removeAttribute(attr);
     }
   }
   for (const link of clean.querySelectorAll<HTMLAnchorElement>('a')) {
@@ -100,7 +108,8 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
     img.loading = 'lazy';
     img.decoding = 'async';
     // Plain images get the same viewer affordance as screenshots and diagrams.
-    if (!img.closest('.shot, .showcase, .docs-diagram, .docs-figure, .asset-cred')) {
+    // An example is already a link to its tool.
+    if (!img.closest('.shot, .showcase, .docs-diagram, .docs-figure, .asset-cred, .md-try')) {
       const wrap = doc.createElement('span');
       wrap.className = 'asset-cred';
       img.replaceWith(wrap);
@@ -114,12 +123,13 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
 
 /** One picture for a section that has none: from the same part of the page (its h2 and
  *  everything under that heading), or from the page's introduction. The introduction
- *  itself takes the page's first screenshot. A picture from another part would show
- *  something the answer is not about. Never one from a set, a table or a disclosure. */
+ *  itself takes the page's first screenshot or example. A picture from another part would show
+ *  something the answer is not about. Never one from a set, a table or a disclosure, and
+ *  never a figure made of text, which would be read as the answer. */
 export function renderDocPicture(doc: Document, rec: Pick<DocsRecord, 'p' | 'a'>): string | null {
   const content = findDocFragment(doc);
   if (!content) return null;
-  const pictures = pagePictures(content);
+  const pictures = pagePictures(content).filter((el) => !el.matches('.docs-figure'));
   // The h2 a node belongs to is the last one that starts before the node.
   const parts = [...content.querySelectorAll('h2[id]')];
   const partOf = (node: Element): Element | undefined =>
@@ -128,9 +138,9 @@ export function renderDocPicture(doc: Document, rec: Pick<DocsRecord, 'p' | 'a'>
   const part = heading ? partOf(heading) : undefined;
   const picture = rec.a
     ? pictures.find((el) => partOf(el) === part) ?? pictures.find((el) => !partOf(el))
-    : pictures.find((el) => el.matches('.shot')) ?? pictures[0];
+    : pictures.find((el) => el.matches('.shot, .md-try > li')) ?? pictures[0];
   // Read through the section path, so the picture gets the same cleaning.
-  return picture ? renderDocSection(`<main class="docs-content">${picture.outerHTML}</main>`, { p: rec.p, a: '' }) : null;
+  return picture ? renderDocSection(`<main class="docs-content">${pictureMarkup(picture)}</main>`, { p: rec.p, a: '' }) : null;
 }
 
 /** One section as the answer reads it: its markup, its language and, when the section has

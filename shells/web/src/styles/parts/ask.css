@@ -60,6 +60,7 @@
 
 /* ─── transcript ─────────────────────────────────────────────────────────────── */
 .ask-transcript {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -122,6 +123,8 @@
 
 .ask-panel .ask-extract.ask-picture { max-width: 34rem; }
 .ask-extract.ask-picture > :is(.shot, .docs-diagram, .docs-figure, .asset-cred) { margin: 0; max-width: 100%; }
+.ask-extract.docs-content ul.md-try { margin: 0; max-width: 100%; }
+.ask-extract.ask-picture ul.md-try > li { flex-grow: 0; flex-basis: 100%; max-width: min(100%, calc(var(--r) * 18rem)); }
 /* A tall phone screenshot keeps to a part of the screen, so the steps stay in view. */
 .ask-panel .ask-extract.ask-picture .shot > img:not(.shot-alt),
 .ask-panel .ask-extract.ask-picture .shot > img.shot-alt { max-height: min(26rem, 46dvh); object-fit: contain; object-position: top; }

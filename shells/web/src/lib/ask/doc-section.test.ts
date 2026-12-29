@@ -65,6 +65,12 @@ test('scripts, event handlers, embeds and external media cannot enter an answer'
   assert.ok(out.includes('Words'));
 });
 
+test('icons come from the docs sprite and nowhere else', () => {
+  const use = (href: string): string => `<svg><use href="${href}"/></svg>`;
+  const doc = parse(renderDocSection(page(`<p>Icons ${use('/info/docs-icons.e7804b2ef97b58d6.svg#eti-lock')}${use('https://evil.test/a.svg#x')}${use('/info/shots/a.svg#x')}${use('data:image/svg+xml,x#x')}${use('#paint')}<svg><use xlink:href="//evil.test/a.svg#x"/></svg></p>`), rec)!);
+  assert.deepEqual([...doc.querySelectorAll('use')].map((el) => el.getAttribute('href')), ['/info/docs-icons.e7804b2ef97b58d6.svg#eti-lock', '#paint']);
+});
+
 test('SVG paint references keep local gradients and refuse remote resources', () => {
   const doc = parse(renderDocSection(page('<figure class="docs-figure"><div class="docs-figure-art"><style>.bar { fill: url(#paint) }</style><svg><defs><linearGradient id="paint"><stop offset="0" stop-color="red"/></linearGradient></defs><rect fill="url(#paint)"/><path fill="url(https://evil.test/paint.svg)" style="filter:url(https://evil.test/filter.svg)"/></svg></div></figure>'), rec)!);
   assert.equal(doc.querySelector('rect')?.getAttribute('fill'), 'url(#paint)');

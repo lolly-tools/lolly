@@ -50,6 +50,16 @@ test('the link that captions a picture is the button and not a line of text', ()
   assert.equal(card.rest, '');
 });
 
+test('an example strip gives one example as the picture', () => {
+  const example = (id: string): string => `<li style="--r:0.8"><a class="md-try-link" href="#/tool/${id}?z=1"><span class="md-try-pic"><img src="/info/examples/${id}.svg" alt=""></span><span class="md-try-name">${id}</span></a></li>`;
+  const card = answerCard(`<p>Words.</p><ul class="md-try">${example('chart')}${example('design')}</ul>`);
+  assert.match(card.picture, /^<ul class="md-try"><li style="--r:0\.8">.*chart.*<\/ul>$/);
+  assert.equal(card.tryHref, '', 'the picture is its own link');
+  assert.equal(card.steps, '', 'a strip is not a list of steps');
+  assert.equal(text(card.rest), 'design');
+  assert.equal(answerCard(`<p>Words.</p><ul class="md-try">${example('chart')}</ul>`).rest, '');
+});
+
 test('mascots and pictures in a set are not the answer picture', () => {
   assert.equal(answerCard('<p>Words.</p><figure class="docs-figure"><img src="/info/mascots/koala.svg"></figure>').picture, '');
   assert.match(answerCard(`<p>Words.</p><div class="md-pictures">${SHOT}${SHOT}</div>`).picture, /shots\/a\.svg/);
