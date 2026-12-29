@@ -32,12 +32,14 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   // These are the same boundaries docs/build.ts indexes. Figure headings without
   // an id belong to their figure, rather than starting another answer.
   const headings = [...content.querySelectorAll('h2[id], h3[id], h4[id]')];
+  // A disclosure is a section too, and its body is the text.
+  const fold = rec.a ? [...content.querySelectorAll('.doc-details[id]')].find((el) => el.id === rec.a)?.querySelector('.doc-details-body') : null;
   const index = rec.a ? headings.findIndex((h) => h.id === rec.a) : -1;
-  if (rec.a && index < 0) return null;
+  if (rec.a && index < 0 && !fold) return null;
   const range = doc.createRange();
-  range.selectNodeContents(content);
+  range.selectNodeContents(fold ?? content);
   if (index >= 0) range.setStartAfter(headings[index]!);
-  const next = headings[index + 1];
+  const next = fold ? undefined : headings[index + 1];
   if (next) range.setEndBefore(next);
   const fragment = range.cloneContents();
   // An introductory guide moves its opening paragraph above the article.

@@ -36,6 +36,12 @@ test('nested layout boundaries and intro records match the indexed section', () 
   assert.equal(renderDocSection(html, { ...rec, a: 'missing' }), null);
 });
 
+test('a disclosure is a section of its own', () => {
+  const html = page('<p>Open text.</p><details class="doc-details" id="marks"><summary><span class="doc-details-title">Marks</span></summary><div class="doc-details-body"><p>Set the bleed.</p></div></details><p>After.</p>');
+  assert.equal(parse(renderDocSection(html, { ...rec, a: 'marks' })!).body.textContent, 'Set the bleed.');
+  assert.match(parse(renderDocSection(html, rec)!).body.textContent!, /Open text\..*After\./s);
+});
+
 test('only the guide introduction includes the lead above the article', () => {
   const html = '<div class="guide-copy"><p>Start here</p><a>Open</a></div>' + page('<p>Example</p>');
   assert.equal(parse(renderDocSection(html, { ...rec, a: '' })!).body.textContent, 'Start hereIntro');

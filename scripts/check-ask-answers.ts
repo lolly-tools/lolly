@@ -58,7 +58,7 @@ const english: Example[] = [
     question: 'How do I rotate a provider credential?',
     page: 'manage/catalog',
     anchor: 'rotate-a-provider-credential',
-    facts: ['lw providers credential', 'lw providers health', 'credentialRef'],
+    facts: ['lw providers credential', 'lw providers health', 'instance.json'],
   },
   {
     question: 'How do I restore a Lolly Work backup?',

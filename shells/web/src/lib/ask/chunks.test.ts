@@ -32,6 +32,12 @@ test('parseMdSections splits at h2-h4, intro first, fence-aware', () => {
   assert.ok(secs.find((s) => s.heading === 'Nested')!.body.includes('## not a heading'));
 });
 
+test('the title of a disclosure starts a section, and other bold lines do not', () => {
+  const md = '## Print\nBefore.\n\n**Crop marks**\n\nMarks body.\n\n**A warning**\n\nMore.\n\n## Next\nnext';
+  const aligned = alignPage(md, ['Print', 'Crop marks', 'Next'].map((h) => ({ h, a: h })));
+  assert.deepEqual(aligned, ['Before.', 'Marks body.\n\n**A warning**\n\nMore.', 'next']);
+});
+
 test('a Markdown answer ends before the generated edition and licence footer', () => {
   const md = ['## Last', 'Keep this text.', '```html', DOCS_FOOTER_MARKER, '```', DOCS_FOOTER_MARKER, 'Edition notice and licence.'].join('\n');
   assert.deepEqual(parseMdSections(md)[1]?.body, ['Keep this text.', '```html', DOCS_FOOTER_MARKER, '```'].join('\n'));
@@ -77,6 +83,7 @@ const INFO = fileURLToPath(new URL('../../../public/info/', import.meta.url));
 const NON_MARKDOWN_PAGES = new Set<string>([
   'index', // the landing page (docs/build.ts buildLandingContent) - injected HTML, no twin body
   'create/background-music', // its six genre group headings are drawn by the build from the music catalog, so the twin has none of them
+  'create/formats', // its family groups are drawn from the format catalogue
 ]);
 
 test('drift guard: every markdown page fully aligns; the pinned exceptions do not', (t) => {

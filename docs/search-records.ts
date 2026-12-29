@@ -59,9 +59,10 @@ export interface PageRecordOpts {
   pageOnly?: boolean;
 }
 
-/** A section heading (h2 to h4), or a question on the Questions & answers page. A question
- *  is a <summary>, so without the second form the index had one record for the whole page. */
-const SECTION = /<h([2-4])\s+id="([^"]*)"[^>]*>([\s\S]*?)<\/h\1>|<details class="[^"]*\bfaq-item\b[^"]*" id="([^"]*)"[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>/g;
+/** A section heading (h2 to h4), or a disclosure: a `::: details` block, or a question on the
+ *  Questions & answers page. A disclosure has its own address and its title is a <summary>,
+ *  so without the second form nothing inside one could be found. */
+const SECTION = /<h([2-4])\s+id="([^"]*)"[^>]*>([\s\S]*?)<\/h\1>|<details class="[^"]*\bdoc-details\b[^"]*" id="([^"]*)"[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>/g;
 /** The page's own title and trail. Both repeat what the result already shows. */
 const REPEATED = /<h1\b[^>]*>[\s\S]*?<\/h1>|<ol class="docs-crumbs[^>]*>[\s\S]*?<\/ol>/g;
 
