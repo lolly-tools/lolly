@@ -15,7 +15,7 @@ From lolly.tools, open **Settings → Workspace**, enter the address and press *
 ## In the desktop or mobile app
 
 ::: steps
-- <!--i:gear--> **Open Settings → Workspace.** Enter your organisation's address, such as `lolly.example.com`, or paste an invite link. Press **Connect**.
+- <!--i:sliders--> **Open Settings → Workspace.** Enter your organisation's address, such as `lolly.example.com`, or paste an invite link. Press **Connect**.
 - <!--i:people--> **Check the name.** The app shows who runs the address. Press **Continue to sign in**, or **Use this instance** where there is no sign-in.
 - <!--i:lock--> **Sign in and approve the code.** Your shared projects, files and design system then load.
 :::
