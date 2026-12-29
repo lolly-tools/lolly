@@ -185,6 +185,7 @@ export function accountLinkError(e: unknown): string {
   const code = e instanceof MintError ? e.code : '';
   if (code === 'TOOL_NOT_FOR_NEW_PEOPLE') return t('Only some groups can use this tool, so this link would not work for new people.');
   if (code === 'INVITES_NOT_ALLOWED') return t('You can no longer invite people here.');
+  if (code === 'LINK_TOO_LONG') return t('A link that creates accounts cannot last that long here. Choose an earlier expiry.');
   return t('Could not create the link. Try again.');
 }
 

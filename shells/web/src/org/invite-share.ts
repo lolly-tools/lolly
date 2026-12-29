@@ -13,7 +13,7 @@
  * person chose is kept here; a link made before the edit is not, because the edit
  * changed what the link should open.
  */
-import { t } from '../i18n.ts';
+import { t, tRaw } from '../i18n.ts';
 import { createShareSection } from '../components/share-section.ts';
 import { escape as esc } from '../utils.ts';
 import type { ShareSectionContext } from '../lib/share-sections.ts';
@@ -23,8 +23,8 @@ import {
   readMaxAccounts, targetFromBaseParts,
 } from './share-links.ts';
 
-const DAY = 86_400_000;
-const chosen = { days: 7, max: '' };
+const HOUR = 3_600_000;
+const chosen = { hours: 168, max: '' };
 
 /** `current` answers whether `config` still belongs to the workspace requests go to. */
 export function buildInviteShareSection(ctx: ShareSectionContext, config: OrgConfig | null, current: () => boolean = () => true): HTMLElement | null {
@@ -38,16 +38,20 @@ export function buildInviteShareSection(ctx: ShareSectionContext, config: OrgCon
 
   const row = document.createElement('div');
   row.style.cssText = 'display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:.6rem .9rem;font-size:13px';
-  const lasts: Array<[number, string]> = [[1, t('24 hours')], [7, t('7 days')], [30, t('30 days')], [90, t('90 days')]];
+  // Only the ends this person may set. A limit under a day is itself the one choice.
+  const most = config.invites.linkMaxHours ?? Infinity;
+  const lasts = ([[24, t('24 hours')], [168, t('7 days')], [720, t('30 days')], [2160, t('90 days')]] as Array<[number, string]>).filter(([h]) => h <= most);
+  if (!lasts.length) lasts.push([most, tRaw('{n} hours', { n: String(most) })]);
+  const start = (lasts.findLast(([h]) => h <= chosen.hours) ?? lasts[0]!)[0];
   row.innerHTML =
     `<label style="display:contents">${esc(t('Expires in'))} ` +
-      `<select data-invite-days class="field-select field-select--sm" style="width:8rem">` +
-        lasts.map(([d, label]) => `<option value="${d}"${d === chosen.days ? ' selected' : ''}>${esc(label)}</option>`).join('') +
+      `<select data-invite-hours class="field-select field-select--sm" style="width:8rem">` +
+        lasts.map(([h, label]) => `<option value="${h}"${h === start ? ' selected' : ''}>${esc(label)}</option>`).join('') +
       `</select>` +
     `</label>` +
     maxAccountsHtml('display:contents', '8rem') +
     `<button type="button" class="btn btn--primary btn--sm" data-act="mint-invite" style="grid-column:1/-1;justify-self:start">${esc(t('Create invite link'))}</button>`;
-  const days = row.querySelector<HTMLSelectElement>('[data-invite-days]')!;
+  const hours = row.querySelector<HTMLSelectElement>('[data-invite-hours]')!;
   const max = row.querySelector<HTMLInputElement>('[data-max-accounts]')!;
   const btn = row.querySelector<HTMLButtonElement>('[data-act="mint-invite"]')!;
   max.value = chosen.max;
@@ -60,7 +64,7 @@ export function buildInviteShareSection(ctx: ShareSectionContext, config: OrgCon
   // A link already shown no longer matches a changed choice, so Create comes back.
   const withdraw = (): void => { result.el.hidden = true; manage.show(false); btn.hidden = false; };
   row.addEventListener('input', () => {
-    chosen.days = Number(days.value) || 7;
+    chosen.hours = Number(hours.value);
     chosen.max = max.value;
     withdraw();
   });
@@ -78,7 +82,7 @@ export function buildInviteShareSection(ctx: ShareSectionContext, config: OrgCon
       const made = (await post('/api/v1/invite-links', {
         opens: { toolId, params },
         maxPeople,
-        expiresAt: new Date(Date.now() + chosen.days * DAY).toISOString(),
+        expiresAt: new Date(Date.now() + Number(hours.value) * HOUR).toISOString(),
       })) as { link?: { url?: unknown } } | null;
       if (typeof made?.link?.url !== 'string') throw new Error('bad-response');
       if (asked !== parts) { err.set(partsChanged()); return; }

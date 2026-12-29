@@ -285,7 +285,7 @@ export interface OrgConfig {
    *  (org/team-access.ts invitePolicy). Whether this caller may invite at all is
    *  `can['user.invite']`. */
   /** `links`: this person's links may let new people create an account (org/share-links.ts). */
-  invites?: { domains?: string[]; maxTtlHours?: number; projectRoles?: string[]; links?: boolean };
+  invites?: { domains?: string[]; maxTtlHours?: number; projectRoles?: string[]; links?: boolean; linkMaxHours?: number };
 }
 
 export interface OrgNetworkPolicy {

@@ -144,6 +144,14 @@ test('where guest links are off, Share offers an invite link that opens this too
   });
 });
 
+test('the expiry choices stop at the longest link this person may make', () => {
+  const offered = (linkMaxHours?: number) => [...buildInviteShareSection(ctx, org({ invites: { links: true, linkMaxHours } }))!.querySelectorAll<HTMLOptionElement>('[data-invite-hours] option')];
+  assert.deepEqual(offered().map((o) => o.value), ['24', '168', '720', '2160']);
+  assert.deepEqual(offered(720).map((o) => o.value), ['24', '168', '720']);
+  assert.deepEqual(offered(48).map((o) => [o.value, o.hasAttribute('selected')]), [['24', true]]);
+  assert.deepEqual(offered(12).map((o) => [o.value, o.textContent]), [['12', '12 hours']]);
+});
+
 test('every workspace that lets a person invite has the row, and one that does not has neither the row nor the tick', () => {
   assert.ok(buildInviteShareSection(ctx, org({})), 'also where the person can make guest links');
   assert.equal(buildInviteShareSection(ctx, null), null);

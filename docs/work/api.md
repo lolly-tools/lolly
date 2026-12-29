@@ -310,8 +310,8 @@ else who may invite new people manages only their own.
 | Route | Who | Notes |
 |---|---|---|
 | `GET /api/v1/invite-links` | anyone who may invite new people | `{ available, groups, signIns, links }`: whether this person can make a link here, the groups they can give, the sign-ins the page offers and the links, newest first |
-| `POST /api/v1/invite-links` | the same | body `{ name?, maxPeople?, expiresAt?, groups?, opens? }`; `201 { link }`. `maxPeople` is 1 to 10000, or `null` for no maximum. `expiresAt` is at most 366 days away, and 7 days when left out. `opens` is `{ toolId, params? }`, the tool a new person sees first. `403 INVITES_NOT_ALLOWED`, `403 GROUP_NOT_FOR_LINKS`, `409 TOOL_NOT_FOR_NEW_PEOPLE`, and after 50 new links in a day `429 RATE_LIMITED` |
-| `PATCH /api/v1/invite-links/:id` | the same | body `{ name?, maxPeople?, expiresAt? }`; `200 { link }`. The address does not change |
+| `POST /api/v1/invite-links` | the same | body `{ name?, maxPeople?, expiresAt?, groups?, opens? }`; `201 { link }`. `maxPeople` is 1 to 10000, or `null` for no maximum. `expiresAt` is at most 366 days away, and 7 days when left out. `opens` is `{ toolId, params? }`, the tool a new person sees first. `403 INVITES_NOT_ALLOWED`, `403 GROUP_NOT_FOR_LINKS`, `403 LINK_TOO_LONG` (past `invites.linkMaxHours` in `GET /api/v1/org-config`), `409 TOOL_NOT_FOR_NEW_PEOPLE`, and after 50 new links in a day `429 RATE_LIMITED` |
+| `PATCH /api/v1/invite-links/:id` | the same | body `{ name?, maxPeople?, expiresAt? }`; `200 { link }`. Asks for the same rights as making the link. The address does not change |
 | `DELETE /api/v1/invite-links/:id` | the same | turn the link off; `204` |
 | `GET /l/team/:token` | public | the page. Opening the page writes nothing |
 | `POST /api/auth/join` | public form | the page's form: `token`, `csrf` and `idp`. Starts that sign-in |

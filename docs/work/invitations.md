@@ -109,6 +109,8 @@ place on the link.
 The maximum counts new accounts, from 1 to 10,000. When the last place is taken, the page says
 that the link is full. You can change the maximum or the end date at any time, and the address
 stays the same. **Turn off** stops the link at once, and people who joined keep their accounts.
+Where every member may invite, a link from someone without the `user.invite` permission lasts at
+most `policy.invites.maxTtlHours`.
 
 **Who can make one.** Anyone who may invite new people under the [invite policy](#invite-policy),
 which is admins and owners by default. To let a brand manager make links, give them the
@@ -123,15 +125,16 @@ sign-in does not offer invite links.
 :::
 
 ::: details What an invite link checks each time
-- `policy.invites.domains` applies: with a domain list, a person needs a verified address at one
-  of those domains.
+- `policy.invites.domains` applies: with a domain list, the address a person signs in with must be
+  at one of those domains. A second address on a GitHub account does not count here.
 - A link gives an ordinary account. It cannot give a group with a role above author, a group
   with wider permissions or a partner programme's group. Invite those people by email.
+- Changing a link needs the same rights over its groups as making one.
 - A link pauses while the person who made the link is disabled or may no longer invite people or
   give its groups, and while `idp.admission.invitations` is `false`.
 - Each person who joins gets an ordinary accepted invitation, marked **Invite link** in the
   Invitations table. Revoke the invitation to stop that person signing in. They cannot use the
-  link to come back.
+  link to come back, also not with another address that was on their invitation.
 - [Erasing an account](account-lifecycle.md) also deletes that record. The person can then join
   again while the link works. The place they took stays taken.
 - Opening the page takes no place, so a chat preview does not use up the link.
@@ -381,7 +384,8 @@ defaults are in [instance configuration](configuration.md#policy):
   needs manager on that project, whatever the tier.
 - `domains`: when not empty, a new address must be at one of these domains.
 - `maxTtlHours`: how long an invitation made from a project stays open. Adding a project to an
-  existing invitation keeps its end date, and the console sets its own.
+  existing invitation keeps its end date, and the console sets its own. The limit also covers
+  [invite links](#one-link-for-many-people) from people without the `user.invite` permission.
 - `projectRoles`: which project roles may be given (by default all four: viewer, commenter,
   editor and manager).
 - `passwordDomains`: domains whose addresses usually sign in with a password, so **Can set a
@@ -393,7 +397,7 @@ has an account, or giving their account groups in the console, needs manager on 
 (or the console's own checks) and an allowed role.
 
 Lolly reads `can['user.invite']` and `invites` (`domains`, `maxTtlHours`, `projectRoles`,
-`passwordSetup` and `passwordDomains`) from `GET /api/v1/org-config`, so it offers only what
+`passwordSetup`, `passwordDomains`, `links` and `linkMaxHours`) from `GET /api/v1/org-config`, so it offers only what
 the server accepts. Older servers send neither, and Lolly then hides inviting.
 
 ::: note The invite policy changes with a redeploy
