@@ -4610,8 +4610,8 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
 .docs-content h4{font-size:calc(1rem * var(--a11y-fs));margin-top:1.25rem;margin-bottom:.35rem;color:var(--muted)}
 /* Type for scripts the rules above do not fit. :lang() reads the text's own language, so
    an English article inside one of these pages keeps the English setting.
-   Vietnamese: Outfit has no letters with two accents, and a heading would mix two faces.
-   SUSE has them all.
+   Vietnamese: Outfit lacks most of its letters (ả, ạ, ơ, ư and every one with two
+   accents), so a heading would mix two faces. SUSE has them all.
    Urdu: Nastaliq letters step down across a word, so lines need more height.
    Japanese: a heading breaks between phrases, and Korean text breaks between words. */
 html:lang(vi){--docs-display:var(--font-brand)}
