@@ -49,7 +49,7 @@ QR Code 링크가 담긴 Lolly Design 이미지 박스처럼 디자인이 다른
 
 파일 이름과 형식 메뉴는 **Download** 아래에서 하나의 `name.format` 쌍으로 나란히 놓여 있어요.
 
-![파일 이름 필드와 형식 선택기가 붙어 있어 내보내기가 하나의 name.format 쌍으로 보여요](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
+![파일 이름 필드와 형식 선택기가 붙어 있어 내보내기가 하나의 name.format 쌍으로 보여요](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&css=.filename-extension%7Bpadding%3A14px%2060px%2014px%2018px%21important%3Bbox-sizing%3Aborder-box%7D&filename=exp-format-picker)
 
 파일을 어디에 쓸지부터 정하세요. 각 카드에는 해당 목적지에 맞는 형식이 나와요.
 
@@ -61,7 +61,7 @@ QR Code 링크가 담긴 Lolly Design 이미지 박스처럼 디자인이 다른
 
 다른 언어의 텍스트는 보유한 글꼴에 따라 달라져요. 디자인 시스템의 글꼴에 해당 글자가 있으면 SVG와 PDF는 글자 모양을 잡고 읽는 순서대로 윤곽선을 그려요. 오른쪽에서 왼쪽으로 쓰는 줄도 포함해요. 어느 글꼴에도 없으면 Lolly가 [대체 글꼴](/info/fallback-fonts.html)을 사용하고, 내보내기 카드에 그 글꼴이 표시돼요. 어떤 대체 글꼴도 지원하지 않는 텍스트는 SVG에서 라이브 텍스트로 남아 보는 쪽의 글꼴로 그려져요. PDF, EPS, WMF와 **Outline fonts**를 켠 EMF에서는 그 텍스트가 이미지로 바뀌어요. 해당 글자는 페이지에서처럼 보이지만 선택하거나 검색할 수 없어요. 내보내기 카드는 해당 문자 체계를 나열해요. 그 글자가 있는 글꼴을 추가하면 벡터 텍스트로 유지할 수 있어요.
 
-![아주 가는 선과 넓은 자간으로 Aurora를 쓴 워드마크로, 표의 SVG 행에서 다루는 순수 벡터 아트워크의 예예요](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1440&height=900&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
+![아주 가는 선과 넓은 자간으로 Aurora를 쓴 워드마크로, 표의 SVG 행에서 다루는 순수 벡터 아트워크의 예예요](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1240&height=560&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
 
 ::: details 모든 형식과 용도
 | 원하는 것 | 사용 | 이유 |

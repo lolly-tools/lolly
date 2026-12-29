@@ -49,7 +49,7 @@ QR Codeのリンクを含むLolly Designの画像ボックスなど、別のツ�
 
 **Download**の下に、ファイル名と形式メニューが`name.format`という1組で並びます。
 
-![ファイル名欄と形式ピッカーが一体となり、書き出すファイルが1組のname.formatとして表示される](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
+![ファイル名欄と形式ピッカーが一体となり、書き出すファイルが1組のname.formatとして表示される](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&css=.filename-extension%7Bpadding%3A14px%2060px%2014px%2018px%21important%3Bbox-sizing%3Aborder-box%7D&filename=exp-format-picker)
 
 まずファイルの用途を考えます。各カードには、その用途に合う形式が並んでいます。
 
@@ -61,7 +61,7 @@ QR Codeのリンクを含むLolly Designの画像ボックスなど、別のツ�
 
 別の言語のテキストは、利用できるフォントによって処理が変わります。デザインシステムのフォントに該当する文字がある場合、SVGとPDFは字形を整え、右から左の行も含めて読み順にアウトラインとして描きます。該当する文字を持つフォントがない場合、Lollyは[フォールバックフォント](/info/fallback-fonts.html)を使い、書き出しカードにそのフォントを表示します。どのフォールバックフォントも対応していないテキストは、SVGではライブテキストのまま残り、閲覧者のフォントで描かれます。PDF、EPS、WMF、および**Outline fonts**をオンにしたEMFでは、そのテキストは画像になります。文字の見た目はページ上と同じですが、選択も検索もできません。書き出しカードには、該当する文字体系が表示されます。文字をベクターテキストとして残すには、その文字を含むフォントを追加してください。
 
-![Auroraという極細で字間の広いワードマーク。表のSVGの行で説明する純粋なベクターアートワークの例](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1440&height=900&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
+![Auroraという極細で字間の広いワードマーク。表のSVGの行で説明する純粋なベクターアートワークの例](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1240&height=560&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
 
 ::: details 各形式とその用途
 | 必要なもの | 使用する形式 | 理由 |

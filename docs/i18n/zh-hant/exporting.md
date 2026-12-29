@@ -49,7 +49,7 @@ Lolly Work 也能將檔案交付到已設定的 S3、WebDAV 與 HTTP 目的地�
 
 檔名與格式選單合併為一組 `name.format`，位於 **Download** 下方。
 
-![檔名欄位與格式選擇器合併，讓匯出顯示為一組 name.format](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
+![檔名欄位與格式選擇器合併，讓匯出顯示為一組 name.format](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&css=.filename-extension%7Bpadding%3A14px%2060px%2014px%2018px%21important%3Bbox-sizing%3Aborder-box%7D&filename=exp-format-picker)
 
 先考慮檔案要用在哪裡。每張卡片會列出適合該目的地的格式。
 
@@ -61,7 +61,7 @@ Lolly Work 也能將檔案交付到已設定的 S3、WebDAV 與 HTTP 目的地�
 
 其他語言的文字取決於你擁有的字型。設計系統的字型包含所需字元時，SVG 與 PDF 會將它們繪製為外框，完成字形塑形並依閱讀順序排列，也包含由右至左的行。若都沒有，Lolly 會使用[備用字型](/info/fallback-fonts.html)，匯出卡片會顯示該字型。沒有任何備用字型涵蓋的文字會在 SVG 中保留為即時文字，由檢視器自己的字型繪製。在 PDF、EPS 或 WMF 中，以及開啟 **Outline fonts** 的 EMF 中，這些文字會轉為圖片。這些字看起來與頁面上相同，但無法選取或搜尋。匯出卡片會列出這些文字系統。加入含有所需字元的字型，即可保留為向量文字。
 
-![以細線體和寬字距呈現 Aurora 的字標，正是表格中 SVG 一列所指的純向量圖稿](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1440&height=900&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
+![以細線體和寬字距呈現 Aurora 的字標，正是表格中 SVG 一列所指的純向量圖稿](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1240&height=560&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
 
 ::: details 各種格式及其用途
 | 你需要 | 使用 | 原因 |

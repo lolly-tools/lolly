@@ -49,7 +49,7 @@
 
 يجتمع اسم الملف وقائمة الصيغة في زوج واحد `name.format`، أسفل **Download**.
 
-![حقل اسم الملف متصل بمنتقي الصيغة، ليظهر التصدير كزوج واحد name.format](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
+![حقل اسم الملف متصل بمنتقي الصيغة، ليظهر التصدير كزوج واحد name.format](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&css=.filename-extension%7Bpadding%3A14px%2060px%2014px%2018px%21important%3Bbox-sizing%3Aborder-box%7D&filename=exp-format-picker)
 
 ابدأ بوجهة الملف. تسرد كل بطاقة الصيغ المناسبة لتلك الوجهة.
 
@@ -61,7 +61,7 @@
 
 يعتمد النص بلغة أخرى على الخطوط التي لديك. عندما يحتوي خط في نظام تصميمك على الحروف، يرسمها SVG وPDF كمخططات بأشكالها السياقية وبترتيب القراءة، بما في ذلك الأسطر من اليمين إلى اليسار. حين لا يحتويها أي خط، يستخدم Lolly [خطا احتياطيا](/info/fallback-fonts.html)، وتعرض بطاقة التصدير ذلك الخط. يبقى النص الذي لا يغطيه أي خط احتياطي نصا حيا في SVG، ترسمه خطوط العارض نفسه. في PDF أو EPS أو WMF، وفي EMF مع تشغيل **Outline fonts**، يتحول ذلك النص إلى صور. تبدو تلك الكلمات كما تبدو على الصفحة، لكن لا يمكن تحديدها أو البحث فيها. تسرد بطاقة التصدير أنظمة الكتابة تلك. أضف خطا بتلك الحروف لإبقائها نصا متجها.
 
-![اسم نصي بخط رفيع جدا وتباعد واسع يقرأ Aurora، وهو نوع العمل الفني المتجه الخالص الذي يتناوله صف SVG في الجدول](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1440&height=900&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
+![اسم نصي بخط رفيع جدا وتباعد واسع يقرأ Aurora، وهو نوع العمل الفني المتجه الخالص الذي يتناوله صف SVG في الجدول](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1240&height=560&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
 
 ::: details كل صيغة واستخدامها
 | ما تريده | استخدم | السبب |
