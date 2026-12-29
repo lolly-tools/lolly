@@ -11,6 +11,8 @@
 @layer views {
 .docs-untranslated { display: grid; gap: .6rem; min-width: 0; }
 .docs-untranslated > p { margin: 0; }
+/* In the app the note is inside the article, under the title. */
+.docs-content > .docs-untranslated { margin-block-end: 1.75rem; }
 .docs-untranslated-summary {
   color: var(--text);
   font-size: calc(1.1875rem * var(--a11y-fs, 1));
@@ -44,5 +46,5 @@
    article that is set left to right. */
 [dir="rtl"] :is(.docs-sidebar, .docs-compact-list, .docs-untranslated) [dir="ltr"] { text-align: right; }
 [dir="rtl"] [dir="ltr"] .sidedoor :is(h1, h2, h3, p, li, a, summary) { unicode-bidi: plaintext; text-align: left; }
-[dir="rtl"] [dir="ltr"] .docs-crumbs li + li::before { rotate: 45deg; }
+[dir="rtl"] [dir="ltr"] .docs-crumbs:not([dir="rtl"]) li + li::before { rotate: 45deg; }
 }

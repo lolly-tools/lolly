@@ -31,7 +31,7 @@ import { hasCjk } from './words.ts';
  *  short because the file ships once per locale and is fetched by readers:
  *  p=page slug, t=page title, h=heading ('' for the page intro), a=anchor
  *  ('' for the page intro), x=body snippet, i=page sidebar-icon key (optional -
- *  absent in indices built before plans/103; the consumer falls back), e=1 when the
+ *  absent in older indices, and the consumer falls back), e=1 when the
  *  body is English inside another language's index, k=words people search for that the
  *  page itself does not use (the manifest's `keywords`: optional, on a page's intro record
  *  alone, matched here and never shown). */
