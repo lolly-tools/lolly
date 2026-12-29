@@ -20,7 +20,7 @@ People need [a browser with WebGPU](/info/supported-environments.html).
 <!--i:eti-hammer-->
 ## Build the files
 
-From a checkout, with the design system you want to ship:
+[Get the source](/info/contributing-setup.html), then build with the design system you want to ship:
 
 ```bash
 LOLLY_PROFILE=lolly-demo pnpm run build:web    # output: shells/web/dist/
@@ -64,7 +64,22 @@ Send these six headers on every response. A proxy that ends TLS must keep them.
 - `Cross-Origin-Embedder-Policy: credentialless`
 - `Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=(self)`
 
-With nginx, copy `deploy/docker/security-headers.conf` whole. It has the six lines and the cache headers.
+With nginx, use the project's own configuration for the routes and the headers. Before you copy `dist/`, run this to add compressed copies and `.delivery-etags.conf`:
+
+```bash
+node scripts/build-delivery.ts --root shells/web/dist
+```
+
+Then put each file in its place on the server:
+
+| File | Place |
+|---|---|
+| `shells/web/dist/` | `/usr/share/nginx/html/` |
+| `shells/web/dist/.delivery-etags.conf` | `/etc/nginx/delivery-etags.conf` |
+| `delivery-maps.conf`, `delivery-headers.conf` and `security-headers.conf` in `deploy/docker/` | `/etc/nginx/` |
+| `deploy/docker/public.nginx.conf` | `/etc/nginx/conf.d/lolly.conf` |
+
+nginx then listens on port 8080. Put TLS in front of that port.
 
 ::: warning nginx drops inherited headers
 A location with an `add_header` line of its own loses every inherited one. Repeat the `include` in each such location.

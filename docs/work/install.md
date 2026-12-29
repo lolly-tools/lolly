@@ -459,7 +459,7 @@ restarts in a loop without them.
 
 ```bash
 sudo useradd --system --home /opt/lolly-work --shell /usr/sbin/nologin lolly
-sudo git clone https://github.com/lolly-tools/lolly-work.git /opt/lolly-work
+sudo git clone --branch v%work{version} https://github.com/lolly-tools/lolly-work.git /opt/lolly-work
 sudo chown -R lolly:lolly /opt/lolly-work
 cd /opt/lolly-work && sudo -u lolly -H pnpm install --prod
 sudo -u lolly cp instance.example.json instance.json    # then edit it (section 2)
