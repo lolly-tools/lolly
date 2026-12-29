@@ -1997,6 +1997,16 @@
       "slug": "search",
       "anchor": "limits",
       "label": "What it doesn't do"
+    },
+    "the-bar-shows-on": {
+      "slug": "search",
+      "anchor": "open-search",
+      "label": "Open search"
+    },
+    "the-bar-steps-aside-in": {
+      "slug": "search",
+      "anchor": "open-search",
+      "label": "Open search"
     }
   },
   "ask": {
@@ -2308,6 +2318,16 @@
       "slug": "url-app-links",
       "anchor": "open-a-file-from-a-link",
       "label": "Open a file from a link"
+    },
+    "from-a-one-off-to-a-template": {
+      "slug": "quickstart",
+      "anchor": "make-many-share-and-automate",
+      "label": "Make many, share and automate"
+    },
+    "where-to-go-next": {
+      "slug": "quickstart",
+      "anchor": "make-many-share-and-automate",
+      "label": "Make many, share and automate"
     }
   },
   "work-platform-deployment": {
@@ -2545,6 +2565,26 @@
       "slug": "build-desktop",
       "anchor": "production-build",
       "label": "Building the desktop app"
+    },
+    "iphone-and-ipad": {
+      "slug": "install",
+      "anchor": "pick-your-device",
+      "label": "Pick your device"
+    },
+    "yunohost": {
+      "slug": "install",
+      "anchor": "your-own-server",
+      "label": "Your own server"
+    },
+    "a-container-image": {
+      "slug": "install",
+      "anchor": "your-own-server",
+      "label": "Your own server"
+    },
+    "checking-what-you-downloaded": {
+      "slug": "install",
+      "anchor": "check-a-download",
+      "label": "Check a download"
     }
   },
   "casting": {
@@ -2567,6 +2607,11 @@
       "slug": "casting",
       "anchor": "iphone-and-ipad",
       "label": "Verification boundaries"
+    },
+    "obs-browser-source-lan-cast-and-live-push": {
+      "slug": "casting",
+      "anchor": "obs-and-live-streams",
+      "label": "OBS and live streams"
     }
   },
   "operate": {
@@ -2638,6 +2683,174 @@
       "slug": "partner-portals-mcp",
       "anchor": "what-happens-to-agent-tokens-when-a-partnership-ends",
       "label": "What happens to agent tokens when a partnership ends?"
+    }
+  },
+  "what-is-lolly": {
+    "what-you-can-make-remix-and-automate": {
+      "slug": "what-is-lolly",
+      "anchor": "what-you-can-make",
+      "label": "What you can make"
+    },
+    "a-city-map": {
+      "slug": "what-is-lolly",
+      "anchor": "what-you-can-make",
+      "label": "What you can make"
+    },
+    "a-chart": {
+      "slug": "what-is-lolly",
+      "anchor": "what-you-can-make",
+      "label": "What you can make"
+    },
+    "your-content-stays-yours": {
+      "slug": "what-is-lolly",
+      "anchor": "where-it-runs",
+      "label": "Where it runs"
+    },
+    "find-your-way": {
+      "slug": "what-is-lolly",
+      "anchor": "when-a-team-needs-more",
+      "label": "When a team needs more"
+    }
+  },
+  "make-something": {
+    "make-the-code": {
+      "slug": "make-something",
+      "anchor": "change-the-words",
+      "label": "Change the words"
+    },
+    "next": {
+      "slug": "make-something",
+      "anchor": "other-first-projects",
+      "label": "Other first projects"
+    }
+  },
+  "lolly-demo": {
+    "opal-and-its-colourways": {
+      "slug": "lolly-demo",
+      "anchor": "colours",
+      "label": "Colours"
+    },
+    "crossland-and-etiquette": {
+      "slug": "lolly-demo",
+      "anchor": "type-and-icons",
+      "label": "Type and icons"
+    }
+  },
+  "lolly-demo-in-use": {
+    "clinic-do-and-don-t": {
+      "slug": "lolly-demo-in-use",
+      "anchor": "interface-do-and-don-t",
+      "label": "Interface do and don't"
+    }
+  },
+  "faq": {
+    "what-are-the-feature-flags": {
+      "slug": "faq",
+      "anchor": "how-do-i-turn-a-feature-on-or-off",
+      "label": "How do I turn a feature on or off?"
+    }
+  },
+  "organisation": {
+    "signing-in-with-a-code": {
+      "slug": "organisation",
+      "anchor": "in-a-browser",
+      "label": "In a browser"
+    },
+    "who-to-ask": {
+      "slug": "organisation",
+      "anchor": "leaving",
+      "label": "Leaving"
+    }
+  },
+  "creators": {
+    "make-it-yours": {
+      "slug": "creators",
+      "anchor": "your-design-system",
+      "label": "Your design system"
+    },
+    "find-and-keep-your-work": {
+      "slug": "creators",
+      "anchor": "find-and-share-your-work",
+      "label": "Find and share your work"
+    },
+    "animate": {
+      "slug": "creators",
+      "anchor": "animate-record-and-present",
+      "label": "Animate, record and present"
+    },
+    "record-and-present": {
+      "slug": "creators",
+      "anchor": "animate-record-and-present",
+      "label": "Animate, record and present"
+    },
+    "collaborate": {
+      "slug": "creators",
+      "anchor": "find-and-share-your-work",
+      "label": "Find and share your work"
+    },
+    "post": {
+      "slug": "creators",
+      "anchor": "find-and-share-your-work",
+      "label": "Find and share your work"
+    },
+    "team-playbooks-and-comparisons": {
+      "slug": "creators",
+      "anchor": "for-your-team",
+      "label": "For your team"
+    }
+  },
+  "builders": {
+    "designers": {
+      "slug": "builders",
+      "anchor": "make-your-own-tool",
+      "label": "Make your own tool"
+    },
+    "developers": {
+      "slug": "builders",
+      "anchor": "links-and-agents",
+      "label": "Links and agents"
+    },
+    "lolly-work-automation": {
+      "slug": "builders",
+      "anchor": "lolly-work",
+      "label": "Lolly Work"
+    },
+    "build-and-contribute": {
+      "slug": "builders",
+      "anchor": "how-lolly-is-built",
+      "label": "How Lolly is built"
+    }
+  },
+  "trust": {
+    "at-a-glance-what-lolly-protects-and-how-you-can-check-every-claim": {
+      "slug": "trust",
+      "anchor": "what-you-can-check-today",
+      "label": "What you can check today"
+    },
+    "where-did-this-content-come-from": {
+      "slug": "trust",
+      "anchor": "check-any-file",
+      "label": "Check any file"
+    },
+    "can-i-check-that-for-myself": {
+      "slug": "trust",
+      "anchor": "what-you-can-check-today",
+      "label": "What you can check today"
+    },
+    "what-happens-to-my-data": {
+      "slug": "trust",
+      "anchor": "your-files-and-data",
+      "label": "Your files and data"
+    },
+    "where-we-stand": {
+      "slug": "trust",
+      "anchor": "what-we-believe",
+      "label": "What we believe"
+    },
+    "the-refusal-and-why-it-is-free": {
+      "slug": "trust",
+      "anchor": "what-we-believe",
+      "label": "What we believe"
     }
   }
 }
