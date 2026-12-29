@@ -1724,6 +1724,16 @@
       "slug": "3d-studio",
       "anchor": "expert-controls",
       "label": "Expert controls"
+    },
+    "place-a-scene-in-design": {
+      "slug": "3d-studio",
+      "anchor": "place-a-scene-in-lolly-design",
+      "label": "Place a scene in Lolly Design"
+    },
+    "3d-studio": {
+      "slug": "3d-studio",
+      "anchor": "lolly-3d-studio",
+      "label": "Lolly 3D Studio"
     }
   },
   "using": {
@@ -2783,6 +2793,18 @@
       "slug": "work-catalog",
       "anchor": "large-catalogs",
       "label": "Large catalogs"
+    }
+  },
+  "collaborate": {
+    "if-the-reply-reaches-the-wrong-window": {
+      "slug": "collaborate",
+      "anchor": "get-the-reply-back",
+      "label": "If the reply reaches the wrong window"
+    },
+    "what-each-part-needs": {
+      "slug": "collaborate",
+      "anchor": "with-no-internet",
+      "label": "What each part needs"
     }
   }
 }
