@@ -364,7 +364,13 @@ export function openTeamProjectsModal(deps: TeamProjectsDeps): void {
         },
       }));
       body.querySelector<HTMLElement>('[data-act="people-back"]')?.focus();
-    }).catch(() => announce(t('That could not be opened. Try again.')));
+    }).catch(() => {
+      const message = t('That could not be opened. Try again.');
+      announce(message, { assertive: true });
+      void import('../lib/undo-toast.ts')
+        .then(({ showUndoToast }) => { showUndoToast({ message, actionLabel: tRaw('Dismiss'), undo: () => {}, duration: 6000 }); })
+        .catch(() => { /* the announcement stands on its own */ });
+    });
   };
   const showFiles = (projectId: string, name: string): void => {
     const my = ++screen;
@@ -378,7 +384,13 @@ export function openTeamProjectsModal(deps: TeamProjectsDeps): void {
         onBack: () => { void showSessions(projectId, name, true); },
       }));
       body.querySelector<HTMLElement>('[data-act="files-back"]')?.focus();
-    }).catch(() => announce(t('That could not be opened. Try again.')));
+    }).catch(() => {
+      const message = t('That could not be opened. Try again.');
+      announce(message, { assertive: true });
+      void import('../lib/undo-toast.ts')
+        .then(({ showUndoToast }) => { showUndoToast({ message, actionLabel: tRaw('Dismiss'), undo: () => {}, duration: 6000 }); })
+        .catch(() => { /* the announcement stands on its own */ });
+    });
   };
   const showNewProject = (): void => {
     if (!writer) return;

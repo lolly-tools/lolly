@@ -19,6 +19,13 @@ import { projectInviteLinks } from './project-invite-links.ts';
 import { archiveTeamProject, renameTeamProject, teamProjectLinkUrl } from './project-members.ts';
 import type { TeamRole } from '../lib/session-source.ts';
 
+function notifyError(message: string): void {
+  announce(message, { assertive: true });
+  void import('../lib/undo-toast.ts')
+    .then(({ showUndoToast }) => { showUndoToast({ message, actionLabel: tRaw('Dismiss'), undo: () => {}, duration: 6000 }); })
+    .catch(() => { /* the announcement stands on its own */ });
+}
+
 /** True when the signed-in user may archive, restore or convert this shared project. */
 export function canManageSharedProject(myRole?: TeamRole): boolean {
   return isManagerPlus(myRole) || orgConfig()?.can?.['project.manage'] === true;
@@ -41,7 +48,7 @@ export async function deleteSharedProjectWithConfirm(
   const got = await archiveTeamProject(project.id);
   if (!current()) return false;
   if (!got.ok) {
-    announce(tRaw('Could not delete this shared project. Refresh and try again.'), { assertive: true });
+    notifyError(tRaw('Could not delete this shared project. Refresh and try again.'));
     return false;
   }
   if (app) {
@@ -72,18 +79,17 @@ export async function convertSharedProjectToLocalWithConfirm(
     const result = await convertTeamProjectToLocalOnly(app as Parameters<typeof convertTeamProjectToLocalOnly>[0], project);
     if (!current()) return { ok: false };
     if (!result.ok) {
-      announce(
+      notifyError(
         result.reason === 'incomplete'
           ? tRaw('Some items in "{name}" could not be copied locally ({failed} failed), so the shared project was kept unchanged.', { name: project.name, failed: result.failed })
           : tRaw('Copied "{name}" locally, but could not remove the shared project from {workspace}. Try again.', { name: project.name, workspace }),
-        { assertive: true },
       );
       return { ok: false };
     }
     announce(tRaw('"{name}" is now stored on this device only.', { name: project.name }));
     return { ok: true, folderId: result.folderId };
   } catch {
-    if (current()) announce(tRaw('Could not convert this shared project. The shared copy has not changed.'), { assertive: true });
+    if (current()) notifyError(tRaw('Could not convert this shared project. The shared copy has not changed.'));
     return { ok: false };
   }
 }
@@ -152,13 +158,23 @@ export function mountSharedProjectMenus(host: HTMLElement, projects: readonly Te
     if (action === 'local' && localCopies.has(id)) { window.location.hash = `#/p/${encodeURIComponent(localCopies.get(id)!)}`; return; }
     if (action === 'open' || action === 'share') { window.location.hash = `#/p?team=${encodeURIComponent(id)}${action === 'share' ? '&tab=people' : ''}`; return; }
     if (action === 'invite' && tile && isManagerPlus(project.myRole)) { invitation?.close(); invitation = showProjectInviteLink(tile.querySelector<HTMLElement>('.tile-menu-btn') || tile, id, current); return; }
-    if (action === 'copy') { const copied = await copyText(teamProjectLinkUrl(id)); if (current()) announce(tRaw(copied ? 'Link copied' : 'Could not copy. Try again.')); return; }
+    if (action === 'copy') {
+      const copied = await copyText(teamProjectLinkUrl(id));
+      if (current()) {
+        if (copied) announce(tRaw('Link copied'));
+        else notifyError(tRaw('Could not copy. Try again.'));
+      }
+      return;
+    }
     if (action === 'mine-add' || action === 'mine-remove') {
       const ok = await getSessionSource()?.setProjectListing?.(id, action === 'mine-add' ? 'pinned' : 'hidden');
       if (!current()) return;
-      announce(ok ? (action === 'mine-add' ? tRaw('{name} is now in your projects.', { name: project.name }) : tRaw('{name} is no longer in your projects.', { name: project.name }))
-        : tRaw('Could not save that change. Try again.'));
-      if (ok) refresh();
+      if (ok) {
+        announce(action === 'mine-add' ? tRaw('{name} is now in your projects.', { name: project.name }) : tRaw('{name} is no longer in your projects.', { name: project.name }));
+        refresh();
+      } else {
+        notifyError(tRaw('Could not save that change. Try again.'));
+      }
       return;
     }
     if (action === 'unshortcut' && app && shortcuts.has(id)) {
@@ -184,12 +200,11 @@ export function mountSharedProjectMenus(host: HTMLElement, projects: readonly Te
         const { copyTeamProjectToLocal } = await import('./team-local-copy.ts');
         const result = await copyTeamProjectToLocal(app as Parameters<typeof copyTeamProjectToLocal>[0], project, parent);
         if (!current()) return;
-        announce(result.failed
-          ? tRaw('Copied {n} sessions to your projects. {failed} could not be copied.', { n: result.copied, failed: result.failed })
-          : tRaw('Copied {n} sessions to your projects.', { n: result.copied }));
+        if (result.failed) notifyError(tRaw('Copied {n} sessions to your projects. {failed} could not be copied.', { n: result.copied, failed: result.failed }));
+        else announce(tRaw('Copied {n} sessions to your projects.', { n: result.copied }));
         refresh();
       } catch {
-        if (current()) announce(tRaw('Could not copy this project. Try again.'));
+        if (current()) notifyError(tRaw('Could not copy this project. Try again.'));
       }
       return;
     }
@@ -207,7 +222,7 @@ export function mountSharedProjectMenus(host: HTMLElement, projects: readonly Te
     const name = await promptDialog({ title: tRaw('Rename shared project'), message: tRaw('Project name'), value: project.name, confirmLabel: tRaw('Save') });
     if (!current() || !name?.trim() || name.trim() === project.name) return;
     const result = await renameTeamProject(id, name.trim().slice(0, 200)); if (!current()) return;
-    if (result.ok) refresh(); else announce(tRaw('Could not rename this project. Refresh and try again.'));
+    if (result.ok) refresh(); else notifyError(tRaw('Could not rename this project. Refresh and try again.'));
   }
   return () => { gone = true; archived?.remove(); host.removeEventListener('click', click); menu.destroy(); invitation?.close(); };
 }
