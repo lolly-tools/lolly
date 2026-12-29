@@ -12,12 +12,23 @@
 #
 # Production install (web PWA on your own hostname, TLS via cert-manager):
 #
-#   helm install lolly deploy/helm \
-#     --set web.image.repository=<registry>/lolly-web \
-#     --set web.ingress.enabled=true \
-#     --set web.ingress.hosts[0].host=lolly.example.com \
-#     --set web.ingress.tls[0].secretName=lolly-web-tls \
-#     --set web.ingress.tls[0].hosts[0]=lolly.example.com
+#   helm install lolly deploy/helm -f web-values.yaml
+#
+#   # web-values.yaml
+#   web:
+#     ingress:
+#       enabled: true
+#       annotations:
+#         cert-manager.io/cluster-issuer: letsencrypt-prod
+#       hosts:
+#         - host: lolly.example.com
+#           paths: [{ path: /, pathType: Prefix }]
+#       tls:
+#         - secretName: lolly-web-tls
+#           hosts: [lolly.example.com]
+#
+# Set the hosts in a file: `--set web.ingress.hosts[0].host=...` replaces the
+# default entry and leaves the Ingress with no paths.
 #
 # The two backend services (mcp, ca) are OPT-IN and disabled by default - turn
 # them on only if you need the hosted MCP server or the C2PA credential
@@ -60,8 +71,8 @@ web:
   replicaCount: 2
 
   image:
-    # Lolly releases from 1.1.1 publish the neutral (lolly-start) image here,
-    # signed and attested; set digest from the release's images.json. For another
+    # Lolly releases from 1.1.1 publish a signed and attested image here, with the
+    # Lolly Demo design system from 1.1.2; set digest from the release's images.json. For another
     # profile or signing key, package your own signed frontend instead. The
     # image build receives no private key:
     #   docker buildx build --load --no-cache-filter verify -f deploy/docker/web.Dockerfile \
