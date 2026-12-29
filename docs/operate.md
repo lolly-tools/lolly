@@ -18,7 +18,7 @@ Run Lolly on Kubernetes, one server, a cloud account, YunoHost or a static host.
 - <!--i:eti-file--> **[A static host](/info/deployment.html#build-the-files)** You need any web server or CDN. You get the web app alone, online or behind your firewall.
 :::
 
-For the web app alone on a cluster, use the [web app's own chart](/info/build-kubernetes.html). To hand out the desktop and mobile apps, start with [Install Lolly](/info/install.html).
+For the web app alone on a cluster, use the [web app's own chart](/info/build-kubernetes.html). To hand out the desktop and mobile apps, start with [Lolly on your device](/info/install.html).
 
 ## Try Lolly Work first
 

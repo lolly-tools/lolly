@@ -13,7 +13,7 @@
  *    The `ask` group is skipped (it would recurse into this surface).
  */
 import { GROUP_CAP, searchProviders, type SearchGroupId, type SearchHit } from '../search/registry.ts';
-import { queryWords } from './intent.ts';
+import { isLeadVerb, queryWords } from './intent.ts';
 import { questionWords } from './stop-words.ts';
 import { currentLang, type Lang } from '../../i18n.ts';
 import { scoreHaystack } from '../search/match.ts';
@@ -27,8 +27,10 @@ import { createDebugLogger } from '../ort.ts';
 const bench = createDebugLogger({ tag: 'ask-bench', storageKey: 'lolly:askBench', globalFlag: '__lollyAskBench' });
 let embedWarm = false;
 
-/** One ranked documentation section. */
-export interface DocsSectionHit { rec: DocsRecord; score: number }
+/** One ranked documentation section. `coverage` is the share of the question's subject
+ *  (its words without the leading verbs) that the section contains, set when only the
+ *  words were compared. */
+export interface DocsSectionHit { rec: DocsRecord; score: number; coverage?: number }
 
 /**
  * A small English stopword set. A natural-language question ("how do I export a
@@ -61,16 +63,18 @@ export function rankAskLexical(entries: readonly PreparedRecord[], tokens: reado
   const local = questionWords(lang);
   const content = words.filter((t) => !STOPWORDS.has(t) && !local.has(t));
   const use = content.length ? content : words; // never strip a query to nothing
+  const subject = use.filter((t) => !isLeadVerb(t));
   const scored: Array<DocsSectionHit & { matched: number; i: number }> = [];
   for (let i = 0; i < entries.length; i++) {
     const { rec, fields } = entries[i]!;
     let score = 0;
     let matched = 0;
+    let about = 0;
     for (const tok of use) {
       const s = scoreHaystack(fields, [tok]);
-      if (s > 0) { score += s; matched++; }
+      if (s > 0) { score += s; matched++; about += Number(subject.includes(tok)); }
     }
-    if (matched > 0) scored.push({ rec, score, matched, i });
+    if (matched > 0) scored.push({ rec, score, matched, coverage: subject.length ? about / subject.length : 1, i });
   }
   // Coverage first (a section hitting more of the question wins), then a page in the
   // reader's language ahead of an English one (`e`), then weight.
@@ -88,7 +92,7 @@ export async function retrieveDocsSections(tokens: readonly string[], limit: num
   // failure degrades to the lexical ranking above - never a wrong answer, and
   // never an implicit model download.
   const sem = raw ? await semanticTopK(raw, entries.length) : null;
-  if (!sem) return scored.slice(0, limit).map(({ rec, score }) => ({ rec, score }));
+  if (!sem) return scored.slice(0, limit).map(({ rec, score, coverage }) => ({ rec, score, coverage }));
   return blendHybrid(scored, sem, entries, limit);
 }
 

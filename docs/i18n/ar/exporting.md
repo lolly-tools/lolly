@@ -40,7 +40,7 @@
 
 **Send to**، بطاقة في لوحة التصدير، ترسل الملف إلى خدمة ربطتها. بعد الإرسال إلى Google Drive أو Nextcloud أو حاوية S3 أو Dropbox أو OneDrive، يستطيع **Create a share link** إنشاء رابط هناك دون رفع ثان. يرسل قسم **Share through your cloud** في مربع حوار Share ملف `.lolly` وينشئ رابطه في خطوة واحدة. تبين لوحة الرابط من يستطيع فتحه، وأين يوجد الملف ومتى تنتهي صلاحية الرابط. يتيح لك **Links you've shared**، في مربع حوار Share، إيقاف المشاركة. يمكن أن تتضمن روابط Nextcloud كلمة مرور وتاريخ انتهاء صلاحية. تدوم روابط S3 من 1 إلى 7 أيام ولا يمكن إيقافها مبكرا. لا يحتفظ Lolly بنسخة من الملف ولا برمز تسجيل دخول على خادم. تسرد [الخصوصية](/info/privacy.html#every-network-request-the-app-can-make) ما تتلقاه كل خدمة.
 
-![لوحة التصدير - الصيغة والحجم وإجراءات Copy / Download / Save / Share](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&walker=1&dark=1&filename=export-panel)
+![لوحة التصدير - الصيغة والحجم وإجراءات Copy / Download / Save / Share](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.secondary%257D%26waterColor%3D%257Bcolor.semantic.primary%257D%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D14%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522beach%2522%257D%26filename%3Dform-poster%26options&width=1240&height=800&dpi=192&waitMs=3500&format=svg&walker=1&dark=1&css=%23tool-inputs%7Bdisplay%3Anone%21important%7D%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A.export-protection%20.protection-head%3Bwait%3A400&filename=export-panel)
 
 عندما يضمن تصميم عرض أداة أخرى، مثل صندوق صورة في Lolly Design يحتوي رابط QR Code، يرسم تصدير التصميم الأصل العرض المتداخل. يبقى متجها في SVG وPDF ويتحول إلى نقطية في PNG وJPG وWebP. لا يحصل العرض المضمن على علامة مائية أو بيانات منشأ خاصة به؛ يحصل عليها الملف المنجز وحده. لا تستطيع تصديرات HTML وMarkdown وTXT احتواء عرض مركب.
 
@@ -49,7 +49,7 @@
 
 يجتمع اسم الملف وقائمة الصيغة في زوج واحد `name.format`، أسفل **Download**.
 
-![حقل اسم الملف متصل بمنتقي الصيغة، ليظهر التصدير كزوج واحد name.format](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
+![حقل اسم الملف متصل بمنتقي الصيغة، ليظهر التصدير كزوج واحد name.format](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
 
 ابدأ بوجهة الملف. تسرد كل بطاقة الصيغ المناسبة لتلك الوجهة.
 
@@ -61,7 +61,7 @@
 
 يعتمد النص بلغة أخرى على الخطوط التي لديك. عندما يحتوي خط في نظام تصميمك على الحروف، يرسمها SVG وPDF كمخططات بأشكالها السياقية وبترتيب القراءة، بما في ذلك الأسطر من اليمين إلى اليسار. حين لا يحتويها أي خط، يستخدم Lolly [خطا احتياطيا](/info/fallback-fonts.html)، وتعرض بطاقة التصدير ذلك الخط. يبقى النص الذي لا يغطيه أي خط احتياطي نصا حيا في SVG، ترسمه خطوط العارض نفسه. في PDF أو EPS أو WMF، وفي EMF مع تشغيل **Outline fonts**، يتحول ذلك النص إلى صور. تبدو تلك الكلمات كما تبدو على الصفحة، لكن لا يمكن تحديدها أو البحث فيها. تسرد بطاقة التصدير أنظمة الكتابة تلك. أضف خطا بتلك الحروف لإبقائها نصا متجها.
 
-![اسم نصي بخط رفيع جدا وتباعد واسع يقرأ Aurora، وهو نوع العمل الفني المتجه الخالص الذي يتناوله صف SVG في الجدول](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DAurora%26weight%3D200%26tracking%3D16%26size%3D200%26full&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
+![اسم نصي بخط رفيع جدا وتباعد واسع يقرأ Aurora، وهو نوع العمل الفني المتجه الخالص الذي يتناوله صف SVG في الجدول](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1440&height=900&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
 
 ::: details كل صيغة واستخدامها
 | ما تريده | استخدم | السبب |
@@ -183,7 +183,7 @@ PowerPoint أيضا وسيلة للإدخال: ينقل [تغيير هوية ع�
 
 من Lolly Design، يصبح كل إطار لوحة Penpot. تذهب ألوان نظام التصميم وأنماطه الطباعية إلى لوحة Assets، ومجموعة رموزه الكاملة إلى لوحة Tokens. يحتفظ Penpot بنسخته الخاصة. يعود الرمز المعدل في Penpot عبر الاستيراد في [Lolly Design System Setup](/info/brand-studio.html).
 
-![لوحة التصدير مع اختيار Penpot: ملف .penpot، وSend to Penpot بجانب التنزيل](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-penpot)
+![لوحة التصدير مع اختيار Penpot: ملف .penpot، وSend to Penpot بجانب التنزيل](/t/url-shot?url=%2F%23%2Ftool%2Fcard%3Fkind%3Dmessage%26size%3Dsquare%26heading%3DDoors%2520open%2520at%252016.00%26body%3DForm%252C%2520Brisbane.%252017%2520July%25202027.%26style%3Deditorial%26ground%3Dlead%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26filename%3Ddoors-open%26options&width=1000&height=640&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&walker=1&format=svg&dark=1&css=%23tool-sidebar%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=exp-penpot)
 
 لفتح الملف، شغل Penpot واختر مشروعا ثم اختر **Import**. إذا سجلت الدخول إلى Penpot من لوحة التصدير، يستورد **Send to Penpot** الملف لك.
 

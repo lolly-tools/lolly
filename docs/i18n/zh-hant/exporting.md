@@ -40,7 +40,7 @@ Lolly Work 也能將檔案交付到已設定的 S3、WebDAV 與 HTTP 目的地�
 
 **Send to** 是匯出面板中的卡片，會將檔案傳送到你連接的服務。傳送到 Google Drive、Nextcloud、S3 儲存貯體、Dropbox 或 OneDrive 後，**Create a share link** 可在該處建立連結，無須再次上傳。Share 對話框的 **Share through your cloud** 區段可一步完成 `.lolly` 檔案的傳送與連結建立。連結面板顯示誰能開啟連結、檔案存放位置與連結到期時間。Share 對話框中的 **Links you've shared** 可讓你停止分享。Nextcloud 連結可設定密碼與到期日。S3 連結有效期為 1 到 7 天，無法提前停止。Lolly 不會在伺服器上保留檔案副本或登入 token。[隱私](/info/privacy.html#every-network-request-the-app-can-make)列出各服務收到的資訊。
 
-![匯出面板：格式、尺寸與 Copy / Download / Save / Share 動作](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&walker=1&dark=1&filename=export-panel)
+![匯出面板：格式、尺寸與 Copy / Download / Save / Share 動作](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.secondary%257D%26waterColor%3D%257Bcolor.semantic.primary%257D%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D14%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522beach%2522%257D%26filename%3Dform-poster%26options&width=1240&height=800&dpi=192&waitMs=3500&format=svg&walker=1&dark=1&css=%23tool-inputs%7Bdisplay%3Anone%21important%7D%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A.export-protection%20.protection-head%3Bwait%3A400&filename=export-panel)
 
 設計嵌入另一個工具的渲染結果時，例如 Lolly Design 的圖片方塊中包含 QR Code 連結，父項的匯出會繪製巢狀渲染結果。在 SVG 與 PDF 中仍保留向量，在 PNG、JPG 與 WebP 中則轉為點陣圖。嵌入的渲染結果沒有自己的浮水印或來源證明；只有完成的檔案才有。HTML、Markdown 與 TXT 匯出無法容納組合的渲染結果。
 
@@ -49,7 +49,7 @@ Lolly Work 也能將檔案交付到已設定的 S3、WebDAV 與 HTTP 目的地�
 
 檔名與格式選單合併為一組 `name.format`，位於 **Download** 下方。
 
-![檔名欄位與格式選擇器合併，讓匯出顯示為一組 name.format](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
+![檔名欄位與格式選擇器合併，讓匯出顯示為一組 name.format](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
 
 先考慮檔案要用在哪裡。每張卡片會列出適合該目的地的格式。
 
@@ -61,7 +61,7 @@ Lolly Work 也能將檔案交付到已設定的 S3、WebDAV 與 HTTP 目的地�
 
 其他語言的文字取決於你擁有的字型。設計系統的字型包含所需字元時，SVG 與 PDF 會將它們繪製為外框，完成字形塑形並依閱讀順序排列，也包含由右至左的行。若都沒有，Lolly 會使用[備用字型](/info/fallback-fonts.html)，匯出卡片會顯示該字型。沒有任何備用字型涵蓋的文字會在 SVG 中保留為即時文字，由檢視器自己的字型繪製。在 PDF、EPS 或 WMF 中，以及開啟 **Outline fonts** 的 EMF 中，這些文字會轉為圖片。這些字看起來與頁面上相同，但無法選取或搜尋。匯出卡片會列出這些文字系統。加入含有所需字元的字型，即可保留為向量文字。
 
-![以細線體和寬字距呈現 Aurora 的字標，正是表格中 SVG 一列所指的純向量圖稿](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DAurora%26weight%3D200%26tracking%3D16%26size%3D200%26full&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
+![以細線體和寬字距呈現 Aurora 的字標，正是表格中 SVG 一列所指的純向量圖稿](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1440&height=900&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
 
 ::: details 各種格式及其用途
 | 你需要 | 使用 | 原因 |
@@ -183,7 +183,7 @@ PowerPoint 也可用於匯入：[重塑簡報品牌](/info/rebrand.html)將簡�
 
 從 Lolly Design 匯出時，每個框架會轉成 Penpot 看板。設計系統的色彩與字體排印會進入 Assets 面板，完整的 token 集合則進入 Tokens 面板。Penpot 會保留自己的副本。在 Penpot 編輯的 token 可透過 [Lolly Design System Setup](/info/brand-studio.html) 的匯入帶回。
 
-![匯出面板選擇 Penpot：.penpot 檔案，以及下載旁的 Send to Penpot](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-penpot)
+![匯出面板選擇 Penpot：.penpot 檔案，以及下載旁的 Send to Penpot](/t/url-shot?url=%2F%23%2Ftool%2Fcard%3Fkind%3Dmessage%26size%3Dsquare%26heading%3DDoors%2520open%2520at%252016.00%26body%3DForm%252C%2520Brisbane.%252017%2520July%25202027.%26style%3Deditorial%26ground%3Dlead%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26filename%3Ddoors-open%26options&width=1000&height=640&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&walker=1&format=svg&dark=1&css=%23tool-sidebar%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=exp-penpot)
 
 若要開啟檔案，啟動 Penpot、挑選專案，再選擇 **Import**。若從匯出面板登入 Penpot，**Send to Penpot** 會為你匯入檔案。
 

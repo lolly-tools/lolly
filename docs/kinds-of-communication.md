@@ -1,6 +1,6 @@
 # One brand, several kinds of communication
 
-This page is for a brand manager with one master brand that speaks in several ways: a community campaign one week, an offer the next, a formal notice after that. Each kind keeps some things fixed and leaves others open. The page shows what Lolly holds for each kind today, and what it does not do yet.
+You can give each kind of communication its own colours, lockup and rules in Lolly while the master brand stays the same. Each section below has the steps for one kind, and what Lolly does not do yet.
 
 The examples use Harbour Shire Water, an invented water utility. Your own kinds may differ: start from the job in front of you.
 

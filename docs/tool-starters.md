@@ -35,7 +35,7 @@ The synced catalog index carries only names, categories and descriptions, never 
 
 With at least one template, a blank fresh open of your tool shows the **Start chooser**: search, category chips, live previews and size and pace chips. The tool's gallery card shows the template count, its About dialog lists every template and search finds the tool by template name. In the editor layouts, **New from template** in the Lolly menu reopens the chooser. Shipped templates also appear in the Templates collection in Projects, grouped by tool.
 
-![The Templates collection filtered to QR menu starting points](/t/url-shot?url=%2F%23%2Fp%2F__templates__%3Ftool%3Dqr-code%26q%3Dmenu&width=1440&height=820&dpi=192&waitMs=1600&waitSelector=.tpl-sec%3Anot%28%3Ahas%28img%5Bdata-tpl-preview%5D%3Anot%28%5Bdata-preview-state%3D%22ready%22%5D%29%29%29&walker=1&format=svg&dark=1&filename=templates-collection)
+![The Templates collection filtered to the Certificate tool, with five starting points](/t/url-shot?url=%2F%23%2Fp%2F__templates__%3Ftool%3Dcertificate&width=1240&height=620&dpi=192&waitMs=1600&waitSelector=.tpl-sec%3Anot%28%3Ahas%28img%5Bdata-tpl-preview%5D%3Anot%28%5Bdata-preview-state%3D%22ready%22%5D%29%29%29&walker=1&format=svg&dark=1&rasterDpi=144&css=.gallery-topbar%7Bdisplay%3Anone%21important%7D&filename=templates-collection)
 
 ### The gallery cover
 

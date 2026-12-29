@@ -2,7 +2,10 @@
 
 <a id="batch-and-multi-edit"></a>
 
-**Lolly Batch** makes many versions of one design, such as a card in a dozen languages or every size of a banner. **Lolly Multi-edit** makes one change, such as a new date or headline, across several different saved designs.
+**Lolly Batch** makes many versions of one design, such as a poster for each city. **Lolly Multi-edit** makes one change, such as a new date, across several saved designs.
+
+::: try city-brisbane city-guangzhou city-dubai city-prague
+:::
 
 Both run on your device and export through the same render path as the tools.
 
@@ -32,7 +35,7 @@ If your team is setting up a repeatable content operation across channels, sizes
 
 Open the **Projects** view and press **Batch** in its header. The grid starts with one row. Choose a template to start editing its inputs, or use **Import CSV**. The eye beside the template previews that row. Close the preview to return to the same sheet. Opened from inside a folder, Batch returns you to that folder.
 
-![A new Batch sheet with the template chooser open](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=use-batch-toolbar)
+![A Batch sheet with four certificates, one name on each row](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
 
 **Fill the rows.** Type into a cell or paste a block from Excel, Google Sheets or another spreadsheet. **Import CSV** adds rows or replaces the batch. When you paste into a cell that holds export settings, Lolly asks which input each pasted column fills. For a connected workbook or sheet, choose **More actions** then **Connect sheet**. Open **Columns** below the grid to show more inputs, or per-row width, height, unit and DPI. A number, text or choice column's **Fill** popover also has a **Design token** section that links one token across the column's rows ([Link many documents at once](/info/token-workflows.html#link-many-documents-at-once)).
 

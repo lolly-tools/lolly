@@ -76,6 +76,24 @@ export function findDocFragment(doc: Document, selector: string = DOC_FRAGMENT_S
   return doc.querySelector(selector);
 }
 
+/** The language and direction a page's article is written in. An untranslated guide inside
+ *  another language's site carries its own on the article; otherwise the page's hold. */
+export function docLanguage(doc: Document): { lang: string; dir: 'ltr' | 'rtl' } {
+  const article = findDocFragment(doc);
+  const root = doc.documentElement;
+  return {
+    lang: article?.getAttribute('lang') || root.getAttribute('lang') || 'en',
+    dir: (article?.getAttribute('dir') || root.getAttribute('dir')) === 'rtl' ? 'rtl' : 'ltr',
+  };
+}
+
+/** The page's own title, for a tab or a window bar. The heading comes first, because the
+ *  <title> can be a longer line written for search results, followed by the site's name. */
+export function docPageTitle(doc: Document): string {
+  const heading = doc.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim();
+  return heading || (doc.querySelector('title')?.textContent ?? '').replace(/\s*[-\u2013\u2014]\s*Lolly(?: Tools)?\s*$/, '').trim();
+}
+
 export interface RehostOpts {
   /** A selector whose matches are removed before the rehost. The reader passes
    *  `script, .docs-edition-bar, .listen-bar`: a fetched page's scripts must never run. */

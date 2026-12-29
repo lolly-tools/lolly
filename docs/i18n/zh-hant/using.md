@@ -30,7 +30,7 @@
 
 每個工具都採用分割檢視：一側放置**控制項**，另一側顯示即時**預覽**。調整控制項時，預覽會隨即更新，看到的內容就是匯出的結果。
 
-![工具的分割檢視：左側排列控制項，右側即時繪製分組長條圖](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3Fct%3Dbar%26t%3DExample%2520data%26st%3DSample%2520values%252C%2520not%2520a%2520real%2520dataset%26d%3DMonth%252CSeries%2520A%252CSeries%2520B%252CSeries%2520C%250AJan%252C12%252C9%252C5%250AFeb%252C18%252C14%252C7%250AMar%252C24%252C17%252C11%250AApr%252C29%252C23%252C15%26lg%3D1&width=1440&height=900&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&filename=vt-tool-split-view)
+![工具的分割檢視：左側排列控制項，右側即時繪製分組長條圖](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
 
 **Lolly Design** 則是例外：它提供自由畫布，上面的方塊可以拖曳、調整大小與輸入文字，另有專屬的頂端列、時間軸與簡報控制項。操作方式請見 [Lolly Design：自由畫布](/info/design.html)。
 
@@ -39,7 +39,7 @@
 
 工具只顯示預定可變動的輸入。作者已固定色彩、版面、字型與邏輯，讓作品遵守其規則。輸入包含文字、滑桿、色彩選擇器、下拉選單、日期、圖片選擇器與重複的列群組。其中一些位於可摺疊的區段內。
 
-![工具的控制項堆疊：文字欄位、色彩觸發器與滑桿，作者鎖定的其他項目都不會顯示](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&filename=use-tool-inputs)
+![工具的控制項堆疊：文字欄位、色彩觸發器與滑桿，作者鎖定的其他項目都不會顯示](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D4%26color1%3D%2523fac044%26color2%3D%2523ef9275%26color3%3D%2523f39dbd%26color4%3D%25235fcaff%26blend%3Dnormal%26spread%3D95%26blur%3D14%26grain%3D20%26pos1.x%3D12%26pos1.y%3D88%26pos2.x%3D46%26pos2.y%3D62%26pos3.x%3D78%26pos3.y%3D40%26pos4.x%3D88%26pos4.y%3D6%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&css=%23tool-inputs%3Edetails%3Anot%28%3Afirst-of-type%29%7Bdisplay%3Anone%21important%7D&filename=use-tool-inputs)
 
 **點擊設計，找到對應控制項。** 點擊預覽中的元素，對應控制項就會捲動到可見範圍並取得焦點。若是重複的列群組，點擊的那一列會展開。
 

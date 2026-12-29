@@ -144,13 +144,31 @@ export function chapterTitle(md: string, slug: string): string {
   return h1[1]!.trim();
 }
 
+/** Each chapter's description, for search results and share previews. The chapters open by
+ *  introducing themselves ("This chapter specifies..."), which makes a poor preview. */
+const CHAPTER_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  constitution: 'What a Lolly document is: its four records, the terms the specification uses and the thirteen rules that every chapter follows.',
+  records: 'The four records of the Lolly document model (definition, instance, evaluation and artifact) and the existing contract behind each one.',
+  'source-and-patches': 'The rows a person writes in a Lolly document, the typed payloads those rows point at and the patches that change them.',
+  operations: 'The six kinds of operation a Lolly tool can offer, the result of a run and what happens when a run stops early.',
+  'values-and-time': 'The kinds of value a property can have, when a host may evaluate one, what code may do and which clocks a run may read.',
+  evaluation: 'How a Lolly operation is evaluated in nine steps, and what a run may record about itself in a receipt.',
+  policy: 'How the rules of an organisation, a tool and a person are combined, who can grant an exception and what happens when two rules conflict.',
+  conformance: 'How a conformance suite measures a Lolly document, what the report contains and how an authority accepts the result.',
+  extensions: 'How a Lolly document lists what it needs, how a host answers and what a host must do with a part that it cannot read.',
+  packaging: 'How a Lolly document is saved and packaged, how ids are kept across versions and how a migration is written.',
+  'proof-cases': 'The cases the Lolly document model is tested against, with the five that come first and the results so far.',
+  status: 'What is decided in the draft of the Lolly document model, what is built, what remains and the order of the work.',
+};
+
 /**
- * One sentence about the chapter, for the share preview and the browser's list.
- * The first ordinary paragraph after the H1 and the draft notice: the notice is the
- * same on every chapter, so a preview built from it would say the same thing twelve
- * times and nothing about the chapter.
+ * One sentence about the chapter, for the share preview and the browser's list. A chapter
+ * without an entry above uses its first ordinary paragraph: the draft notice is the same on
+ * every chapter, so it is skipped.
  */
-export function chapterDescription(md: string, title: string): string {
+export function chapterDescription(md: string, title: string, slug = ''): string {
+  const written = Object.hasOwn(CHAPTER_DESCRIPTIONS, slug) ? CHAPTER_DESCRIPTIONS[slug] : undefined;
+  if (written) return written;
   const body = md.replace(/^#\s+.*$/m, '');
   for (const para of body.split(/\n\s*\n/)) {
     const text = para.trim();
@@ -173,7 +191,7 @@ export function readSpecChapters(srcDir: string = SPEC_SRC_DIR): SpecChapter[] {
       const md = readFileSync(resolve(srcDir, file), 'utf-8');
       const slug = chapterSlug(file);
       const title = chapterTitle(md, slug);
-      return { file, slug, title, description: chapterDescription(md, title), md };
+      return { file, slug, title, description: chapterDescription(md, title, slug), md };
     });
 }
 

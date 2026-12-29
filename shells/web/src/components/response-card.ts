@@ -5,6 +5,7 @@
  */
 import type { ChoiceItemV1, CardActionV1, ResponseBlockV1, ResponseCardV1 } from '@lolly-tools/core';
 import { isSafeCardHref } from '@lolly-tools/core';
+import { tRaw } from '../i18n.ts';
 
 export interface RenderCardHandlers {
   live?: boolean;
@@ -123,7 +124,7 @@ export function renderResponseCard(card: ResponseCardV1, handlers: RenderCardHan
   for (const b of main) root.append(renderBlock(b, handlers));
   if (extra.length) {
     const details = el('details', 'rc-details');
-    details.append(el('summary', 'rc-summary', 'Details'));
+    details.append(el('summary', 'rc-summary', tRaw('Details')));
     for (const b of extra) details.append(renderBlock(b, handlers));
     root.append(details);
   }

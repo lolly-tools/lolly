@@ -60,7 +60,7 @@ Lolly 將可重複使用的品牌規則放進工具：色彩、字型、出血�
 
 檢查工具一次，就能讓重複製作更容易，因為每份輸出都會繼承其版面規則。文案、上傳的圖片與使用權仍可能需要檢查，Lolly Work 為此提供共用目錄與核准步驟。對創作團隊來說，工具是一道護欄：資料、文案與圖片仍由你提供，工具則確保每個結果都符合品牌規範。
 
-![製作者的全部工作：輸入文字。字型、色彩與間距在製作工具時就已確定](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![製作者的全部工作：輸入文字。字型、色彩與間距在製作工具時就已確定](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 另外三項差異：
 

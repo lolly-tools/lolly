@@ -1,95 +1,79 @@
 # Ask Lolly
 
-Open Search and choose **Ask Lolly**.
+Type a question to get a short answer, a picture and a button that opens the tool.
 
-- **Find an asset.** Try `show me the logo`. Choose a result to open its details. Ask searches the active design system and your uploads.
-- **Start a new piece.** Try `make a QR code`. Open the matching tool to enter the details and export. To request a finished file in chat, [connect an agent](/info/mcp.html#connect-a-client).
-- **Get help.** Try `how do I export a PNG?`. Choose **Open in docs** to read the full guide.
-
-Questions leave your work unchanged. To [edit the open piece](#changing-what-is-open), give an instruction such as `make the heading blue`.
+- <!--g:phone--> ![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [What is Lolly?](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [How do I make a social post?](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [How do I work with my team?](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## Asking a question
 
-Type at least two characters in the field at the bottom. Press **Enter** to ask or **Shift-Enter** for a new line. The newest answer appears last.
+Open **Search** and choose **Ask Lolly**. Press **Enter** to ask.
 
-![Ask Lolly, open and empty: the question field at the foot of the view, with the note that answers come from the docs](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-After an export question, try `what about PDF?`. **Refining previous turn** shows when Ask uses the previous question. Choose **Ask fresh** to start again. Longer questions stand alone.
-
-::: details How Ask ranks matches
-Ask uses the first request word to order matches. A matching asset name on its own also brings assets to the top.
-
-| You start with | What leads |
+| To do this | Type |
 |---|---|
-| *where*, *find*, *open*, *show*, *get*, *give*, *fetch*, *return*, *go to*, *goto*, *take*, *jump*, *navigate*, *switch* | matching assets and places in the app |
-| *make*, *create*, *generate*, *build*, *design*, *convert*, *resize*, *compress*, *remove*, *strip*, *export*, *render*, *add* | the tools that match |
-| questions such as *how do I* and *what is* | the documentation section, which is the default |
+| Learn how | `how do I export a PNG?` |
+| Find an asset | `show me the logo` |
+| Open a tool | `make a certificate` |
 
-Ask looks for both guides and places in the app. It ignores common words such as *how*, *do* and *I*. Sections that match more words rank higher, with extra weight for headings. Matching ignores case and accents and finds parts of words. Check your spelling if nothing matches.
+For a follow-up, type a few words, such as `what about PDF?`. **Ask fresh** answers those words without the earlier question.
 
-**Better matching** can find a guide that uses different words. After the first answer, Ask can offer an optional download and show its size. You can also get the **Ask matching model** under [Settings → Preferences → Available offline](/info/dashboard.html#available-offline). The model runs on this device and only reorders results. Answers still quote the guides.
-:::
+On a phone, Ask fills the screen. On a computer or an iPad, Ask opens over your work and you can dock the window at the side. Reloading the page clears the conversation.
 
 <!--i:eti-clipboard-->
 ## What comes back
 
-Choose **Show more** to expand a long extract. Use **Open in docs** to jump to the cited heading, or **More in the docs** for up to four related sections. The app links take you straight to the matching place.
+- **The main button** opens the tool or the place in the app.
+- **Read the guide** opens the full page.
+- **Show more** opens the rest of the section.
+- **More in the docs** lists up to three other sections.
 
-Tap an image to enlarge, zoom or pan. On a phone, pinch or double-tap to zoom. Press play to start audio or video. Links to other sites appear as plain text.
+Every word in an answer is copied from the guides.
 
-::: details Where the extract comes from
-Ask reads the published page in the language available for your app. If the page is unavailable, Ask tries the English Markdown copy, then a short extract from the search index. The citation always points to the original section.
+::: details How Ask chooses an answer
+A common question, such as *how do I add my logo?*, opens a section chosen for that question. These questions are in English.
+
+For any other question, Ask compares your words with the guides. Words in a heading count for more. If nothing matches, check your spelling.
+
+Start with *find*, *show* or *open* to see assets and places in the app first. Start with *make* or *create* to see tools first.
+
+**Better matching** finds guides that use different words from yours. Ask offers the download once, and you can also get the **Ask matching model** under [Settings → Preferences → Available offline](/info/dashboard.html#available-offline). The model runs on this device.
 :::
 
 <!--i:eti-pen-->
 ## Changing what is open
 
-With a tool or a Design document open, type what to change, in Ask or in [Lolly Search](/info/search.html):
-
-- `make the heading blue`
-- `bigger title and hide the photo`
-- `set the name to Ada Lovelace`
-
-Lolly reports the change and offers **Undo** for the whole instruction. In Search, preview the change and press Enter to apply.
+With a tool or a Design document open, type the change in Ask or in [Lolly Search](/info/search.html).
 
 | To do this | Type |
 |---|---|
-| Refine a colour on the same field of the same piece | `darker` |
-| Reverse the previous Ask edit | `undo that` |
-| Reverse the latest change on the open piece | `undo` |
+| Change a colour | `make the heading blue` |
+| Change the same colour again | `darker` |
+| Change two things | `bigger title and hide the photo` |
+| Fill in a field | `set the name to Ada Lovelace` |
+| Reverse the last change from Ask | `undo that` |
+| Reverse the last change of any kind | `undo` |
 
-- **Colours** come from your design system first. In QR Code, try `set the ink to red`. If the palette has a close alternative, you can choose between that swatch and the standard red. Use an exact hex value to specify a shade.
-- **Which one?** When your words fit more than one thing, Lolly asks and waits for your choice. In Design, select a layer first, then use *it* in your words.
-- **Limits.** Locked or managed controls stay as set. For an out-of-range size or off-brand colour, choose from up to two valid alternatives. Lolly waits for your choice before applying the instruction in full.
+Type changes in English. In Design, you can select a layer first and type `make it blue`. In Search, you see the change before you press **Enter**.
 
-Give instructions in English. Control and layer names can match your language. Unrecognised words change nothing. On devices with an allowed AI model, **AI suggestion** needs your approval. Choose **Apply** to use the suggestion.
+Colours come from your design system first. Type a hex value for an exact colour. If your words fit two things, Lolly asks which one you mean. Locked controls stay as set.
 
-::: details How Ask checks a suggestion
-Ask checks the controls and options on the open piece. It can recognise an unambiguous label, a number written as text or a nearby brand colour. Review the proposed values before applying. If the piece changes while you wait, ask again to get a fresh suggestion.
+::: details When a model suggests the change
+If Ask cannot read an instruction and your device has an AI model that your settings allow, you may see an **AI suggestion**. Nothing changes until you press **Apply**. If the piece changes while you wait, ask again.
 :::
-
-<!--i:eti-map-pin-->
-## Where it lives
-
-On desktop and iPad, Ask opens over your work. You can dock the window beside your work. On a phone, Ask opens as a full page. In the reader, use **On this page** for headings or **Pages** for another guide. Choose **Back** to return to the question or **Close documentation** to return to your work.
-
-You can leave and come back to the conversation. Reloading clears the conversation.
-
-::: details Open Ask with a link
-Use `#/ask` to open Ask or `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` to start with a question. Later questions stay out of the address.
-:::
-
-<!--i:eti-download-->
-## Offline
-
-Open a guide to cache its files or download **Guides & docs** under [Available offline](/info/dashboard.html#available-offline) for the full set with screenshots. Ask can still find places in the app when guide files are missing.
 
 <!--i:eti-lock-->
-## Privacy
+## What stays on your device
 
-Matching runs on your device. Ask fetches guide files by name and keeps your question out of the request. See the [Privacy Policy](/info/privacy.html).
+Your question stays on your device. Ask downloads the guide page and never sends your question. See the [Privacy Policy](/info/privacy.html).
+
+To read the guides with no connection, download **Guides & docs** under [Available offline](/info/dashboard.html#available-offline).
+
+::: details Open Ask with a link
+Add your question to the address: `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`. Ask answers that question when the link opens. Later questions are not added to the address.
+:::
 
 ---
 
-**Related:** [Lolly Search](/info/search.html) for the bar that hands questions over. [Collaborating with agents](/info/collaborating-with-agents.html) when you want a local or cloud assistant to draft copy, fill a tool or co-edit an open design rather than quote these guides. [Using Lolly](/info/using.html) for the rest of the app. [Lolly Settings](/info/dashboard.html#available-offline) for taking the documentation offline first.
+**Related:** [Lolly Search](/info/search.html), [Collaborating with agents](/info/collaborating-with-agents.html) and [Using Lolly](/info/using.html).

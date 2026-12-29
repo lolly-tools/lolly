@@ -16,7 +16,7 @@ Lolly keeps tools, design systems, and user uploads in separate layers so one te
 
 The `.lolly` extension packages portable Lolly content, not one fixed object type. An exported design holds editable layers; a shared template (**Share with rules**) holds a locked layout plus allowed inputs; and a design-system file holds tokens, fonts, and logos. Importing a design-system file adds a separate design system alongside your existing ones rather than merging two brands together.
 
-For partner workflows, see [Working with partners](/info/create/partners.html) and [Co-Branded Partner Portals and Partner MCP Tokens](/info/manage/partner-portals-mcp.html).
+For partner workflows, see [Working with partners](/info/create/partners.html) and [Co-branded partner portals and agent tokens](/info/manage/partner-portals-mcp.html).
 
 ## `--input.<id>=` prevents CLI flag collisions
 

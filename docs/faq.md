@@ -62,7 +62,7 @@ They fill in tools that ask for them, such as the name on a badge. They stay on 
 
 ## How do I get the mobile or desktop apps?
 
-[Install Lolly](/info/install.html) has the downloads for macOS, Windows, Linux and Android. On iPhone and iPad, get **Lolly** from the [App Store](https://apps.apple.com/app/id6836763603).
+[Lolly on your device](/info/install.html) has a guide and a download for each phone, tablet and computer.
 
 Your organisation can also build its own copy of the app: see the [Build Guide](/info/build-guide.html).
 
@@ -130,7 +130,7 @@ This list does not include models vendored into Lolly.
 
 ## Where did the SUSE-branded tools go?
 
-They are in a private repository, because they carry SUSE's trademarks. A public copy of Lolly has the general tools and a blank design system for you to fill in.
+They are in a private repository, because they contain SUSE's trademarks. A public copy of Lolly has the general tools and a blank design system for you to fill in.
 
 ## What flavour is that Lolly logo?
 

@@ -1,6 +1,6 @@
 # Email that sends
 
-The Email tool makes two families of output from one place: a mail-window **Mock-up** for slides and walkthroughs, and three sendable kinds (**Newsletter**, **Offer** and **Announcement**) that export table-based HTML, plain text and a ZIP bundle ready for an organisation's own sending system.
+The Email tool makes a mail-window **Mock-up** for slides, and three kinds you can send (**Newsletter**, **Offer** and **Announcement**) that export table-based HTML, plain text and a ZIP bundle ready for an organisation's own sending system.
 
 Lolly writes the file on your device. Lolly holds no recipient list and sends no message.
 

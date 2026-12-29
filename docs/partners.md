@@ -1,8 +1,8 @@
 # Working with partners
 
-Many pieces carry two brands, such as a sponsor's logo on an event poster, a reseller's offer under the maker's name, a joint announcement or a case study written with a supplier. This page is for both sides.
+You can make a piece with two brands in Lolly, such as an event poster with a sponsor's logo, a reseller's offer or a joint announcement. Either side can make the piece.
 
-On this page, the **lead brand** is the brand whose design system a piece is made in, and the **partner** is the other brand on the piece. Either side can make the piece. [Brand architectures](/info/brand-architectures.html#co-branding) compares co-branding with other brand arrangements.
+On this page, the **lead brand** is the brand whose design system a piece is made in, and the **partner** is the other brand on the piece. [Brand architectures](/info/brand-architectures.html#co-branding) compares co-branding with other brand arrangements.
 
 <!--i:eti-info-->
 ## How Lolly handles two brands today

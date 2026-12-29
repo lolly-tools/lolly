@@ -82,6 +82,15 @@ test('a label with markup characters stays text', () => {
   assert.match(html, />Q&amp;A &lt;new&gt; \$&amp; \$1<\/a>/);
 });
 
+test('the Vietnamese heading face is set beside the default, outside the cascade layers', () => {
+  // A rule inside a layer loses to the unlayered :root value, whatever its selector.
+  const css = readFileSync(new URL('../docs/build.ts', import.meta.url), 'utf8');
+  const value = css.indexOf("--docs-display:'Outfit',var(--font-brand);");
+  const rule = css.indexOf('\nhtml:lang(vi){--docs-display:var(--font-brand)}');
+  const layer = css.indexOf('\n@layer base {', value);
+  assert.ok(value > 0 && value < rule && rule < layer, 'after the default and before the first layer block');
+});
+
 // The built site, when it is there: docs/build.ts runs these for real.
 const output = new URL('../shells/web/public/info/', import.meta.url);
 const page = new URL('ar/build/mcp.html', output);

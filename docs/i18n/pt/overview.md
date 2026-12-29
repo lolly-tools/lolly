@@ -79,7 +79,7 @@ Na largura de um celular, o painel de controles fica no topo e a prévia preench
 
 O app web também inclui o **Batch** (`#/batch`, `shells/web/src/pro/`), uma grade no estilo de planilha que renderiza muitas linhas de uma vez em uma ou várias ferramentas. Veja [Batch e Lolly Multi-edit](/info/batch.html#make-many-versions-of-one-design). **Settings → Capabilities** lista tudo o que a plataforma declara ser capaz de fazer.
 
-![Batch em uma instalação nova: uma linha vazia esperando uma ferramenta, com a interface de planilha e seu botão Render prontos antes de qualquer dado chegar](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=ov2-batch-grid)
+![Batch em uma instalação nova: uma linha vazia esperando uma ferramenta, com a interface de planilha e seu botão Render prontos antes de qualquer dado chegar](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26options&width=1240&height=540&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AH%3Bpress%3Aa%3Bpress%3Al%3Bpress%3Al%3Bpress%3ASpace%3Bpress%3AB%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AF%3Bpress%3Ao%3Bpress%3Ay%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AT%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3Ar%3Bpress%3Aa%3Bpress%3Ac%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=ov2-batch-grid)
 
 <!--i:eti-lock-->
 ## Compromissos de arquitetura
@@ -125,7 +125,7 @@ Toda entrada pode ser expressa como um parâmetro de URL, então um link é um a
 https://lolly.tools/t/qr-code?url=https://example.com&ecl=H
 ```
 
-![Esse link sozinho, sem mais nada, é o arquivo pronto](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Fexample.com%26ecl%3DH%26full&width=760&height=760&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&filename=aud-url-mode-qr)
+![Esse link sozinho, sem mais nada, é o arquivo pronto](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26full&width=1000&height=760&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&filename=aud-url-mode-qr)
 
 Mude um parâmetro e você terá um arquivo diferente. Esta paleta é uma cor inicial, uma harmonia e um número de etapas:
 
@@ -180,7 +180,7 @@ Alguém abre `https://lolly.tools/t/qr-code?url=https://example.com&ecl=H`:
 7. **Interação.** Digitar chama `runtime.setInput`, que aplica as restrições, chama `onInput`, preenche o template novamente e redesenha.
 8. **Exportação.** **Download** chama `runtime.export(node, format)`, e o `host.export` do shell produz o arquivo: um raster, um vetor gerado pelo percurso do DOM, um PDF, um documento ou um dos outros formatos de `schemas/tool.schema.json`. As unidades físicas são convertidas por formato. Metadados e Content Credentials são incorporados onde o formato consegue contê-los. Ferramentas experimentais recebem a marca d'água do host, não da ferramenta. [Templates e renderização](/info/tool-rendering.html) e [Exportar um arquivo](/info/exporting.html) explicam a etapa de exportação.
 
-![O painel de exportação que ?options abre: o par de nome do arquivo e formato, o tamanho da saída e os controles que gravam o arquivo](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=aud-export-popup)
+![O painel de exportação que ?options abre: o par de nome do arquivo e formato, o tamanho da saída e os controles que gravam o arquivo](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26filename%3Dphase-quote%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-actions&walker=1&format=svg&dark=1&filename=aud-export-popup)
 
 O mesmo ciclo de vida roda no Tauri e na CLI com um DOM sem interface gráfica, onde a saída vai para um arquivo ou para stdout.
 

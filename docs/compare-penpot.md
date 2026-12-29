@@ -1,8 +1,8 @@
 # Lolly and Penpot
 
-_Last checked: 28 September 2026._
+Penpot is for designing interfaces and prototypes, and Lolly is for making finished files from a design. Both are open source and read the same design tokens, so a team can use the two together.
 
-If your team designs in Penpot, Lolly works alongside Penpot. Both are open source and read the same design tokens. This page says which job each one is for.
+_Last checked: 28 September 2026._
 
 <!--i:eti-award-->
 ## What Penpot does better

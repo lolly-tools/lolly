@@ -17,6 +17,8 @@ globalThis.localStorage = dom.window.localStorage;
 
 const { mountAskPanel, askPanelSeams } = await import('./ask-panel.ts');
 const { askSession, resetAskSession, pushTurn } = await import('../lib/ask/session.ts');
+type AskAnswer = import('../lib/ask/answer.ts').AskAnswer;
+type AskPrimary = NonNullable<AskAnswer['primary']>;
 
 const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 15));
 const host = { marker: 'host' };
@@ -80,33 +82,83 @@ test('Invite agent opens the setup sheet with the host it was given', async () =
   assert.equal(el.classList.contains('ask-panel'), false);
 });
 
-test('media that loads later reveals Show more and the viewer is removed on teardown', async () => {
+/** One answer from a guide section. */
+const answer = (html: string, more: Partial<AskAnswer> & { primary?: Partial<AskPrimary> } = {}): AskAnswer => ({
+  intent: 'docs', related: [], toolHits: [], ...more,
+  primary: {
+    html, citation: { page: 'chart', pageTitle: 'Chart', heading: 'Examples' },
+    href: '#/docs/chart?h=examples', fromSnippet: false, ...more.primary,
+  },
+});
+const SECTION = `<p>A chart compares values. Pick one that suits the data.</p>
+  <p><span class="shot"><img src="/info/shots/chart.svg" alt="Chart" width="800" height="600"></span></p>
+  <ol><li>One</li><li>Two</li><li>Three</li><li>Four</li><li>Five</li></ol><div class="doc-code" data-copy="lolly chart"><div class="doc-code-bar" data-label="Shell"></div><pre><code>lolly chart</code></pre></div>`;
+
+test('an answer is a sentence, a picture, four steps and one button, with the rest behind Show more', async () => {
   resetAskSession();
-  pushTurn({ role: 'answer', answer: {
-    intent: 'docs', related: [], toolHits: [], primary: {
-      html: '<p>A chart</p><div class="md-pictures"><span class="shot"><img src="/info/shots/chart.svg" alt="Chart" width="800" height="600"></span></div>',
-      citation: { page: 'chart', pageTitle: 'Chart', heading: 'Examples' },
-      href: '#/docs/chart?h=examples', fromSnippet: false, fromPage: true,
-    },
-  } });
+  pushTurn({ role: 'answer', answer: answer(SECTION, { primary: { action: { href: '#/tool/chart', label: 'Open Chart', tool: 'chart' } } }) });
   const el = root();
   const panel = await mountAskPanel(el, host);
-  assert.ok(el.querySelector('.ask-section-content.docs-content img'));
-  assert.ok(el.querySelector('.doc-lightbox-open'), 'the existing picture viewer is available');
-  const section = el.querySelector<HTMLElement>('[data-section]')!;
+  const text = (selector: string): string => el.querySelector(selector)?.textContent?.trim() ?? '';
+  assert.equal(text('.ask-lead'), 'A chart compares values.');
+  assert.equal(el.querySelectorAll('.ask-steps li').length, 4);
+  assert.ok(el.querySelector('.ask-picture img'));
+  assert.equal(el.querySelectorAll('.ask-acts .btn').length, 1, 'one main button');
+  assert.equal(el.querySelector('.ask-go')?.getAttribute('href'), '#/tool/chart');
+  assert.equal(text('.ask-guide'), 'Read the guide');
+
   const more = el.querySelector<HTMLButtonElement>('[data-more]')!;
-  Object.defineProperties(section, { scrollHeight: { value: 800 }, clientHeight: { value: 320 } });
-  el.querySelector('img')!.dispatchEvent(new dom.window.Event('load'));
-  assert.equal(more.hidden, false, 'late image layout cannot strand clipped content');
+  const rest = el.querySelector<HTMLElement>('.ask-rest')!;
+  assert.equal(more.getAttribute('aria-controls'), rest.id);
+  assert.equal(rest.hidden, true);
+  assert.match(rest.textContent ?? '', /Pick one that suits the data[\s\S]*Five/);
   more.click();
-  el.querySelector('img')!.dispatchEvent(new dom.window.Event('load'));
-  assert.ok(section.classList.contains('is-open'));
-  assert.equal(more.hidden, true, 'an expanded answer stays expanded');
+  assert.deepEqual([rest.hidden, more.getAttribute('aria-expanded'), more.textContent], [false, 'true', 'Show less']);
+  more.click();
+  assert.deepEqual([rest.hidden, more.getAttribute('aria-expanded'), more.textContent], [true, 'false', 'Show more']);
+
+  assert.ok(el.querySelector('.doc-lightbox-open'), 'the picture viewer is available');
+  assert.ok(el.querySelector('.ask-rest .doc-code button'), 'code has a Copy button');
   panel.destroy();
   assert.equal(el.querySelector('.doc-lightbox-open'), null);
   assert.equal(document.querySelector('dialog.doc-lightbox'), null);
 });
 
+test('Show more stays open when the next question draws the transcript again', async () => {
+  resetAskSession();
+  pushTurn({ role: 'answer', answer: answer(SECTION) });
+  const el = root();
+  const panel = await mountAskPanel(el, host);
+  el.querySelector<HTMLButtonElement>('[data-more]')!.click();
+  panel.ask('and the next one');
+  await settle();
+  assert.equal(el.querySelector<HTMLElement>('.ask-rest')!.hidden, false);
+  assert.equal(el.querySelector('[data-more]')?.textContent, 'Show less');
+  panel.destroy();
+});
+
+test('an English extract is marked as English in another app language', async () => {
+  resetAskSession();
+  pushTurn({ role: 'answer', answer: answer('<p>One sentence.</p>', { primary: { lang: 'fr', dir: 'ltr' } }) });
+  const el = root();
+  const panel = await mountAskPanel(el, host);
+  const lead = el.querySelector('.ask-lead')!;
+  assert.deepEqual([lead.getAttribute('lang'), lead.getAttribute('dir')], ['fr', 'ltr']);
+  panel.destroy();
+});
+
+test('no match offers the closest guides, or four places to go', async () => {
+  resetAskSession();
+  const guide = (p: string): AskAnswer['related'][number] => ({ p, t: p, a: '', h: '', x: '', i: '' });
+  pushTurn({ role: 'answer', answer: { intent: 'docs', primary: null, toolHits: [], related: [] } });
+  pushTurn({ role: 'answer', answer: { intent: 'docs', primary: null, toolHits: [], related: ['a', 'b', 'c', 'd'].map(guide) } });
+  const el = root();
+  const panel = await mountAskPanel(el, host);
+  const titles = [...el.querySelectorAll('.ask-answer')].map((a) => [...a.querySelectorAll('.ask-hit-title')].map((x) => x.textContent));
+  assert.deepEqual(titles, [['Create', 'Export', 'Design system', 'Help'], ['a', 'b', 'c']]);
+  assert.equal(el.querySelectorAll('.ask-empty').length, 2);
+  panel.destroy();
+});
 
 test('the composer accepts a multiline question and Enter sends once', async () => {
   resetAskSession();
@@ -166,8 +218,11 @@ test('Ask leads with assets for lookups, tools for creation and cited text for q
     assert.equal(asset.querySelector('img.on-dark')?.getAttribute('src'), '/catalog/logo.svg');
     assert.ok(!el.textContent?.includes('Unsafe'));
     assert.equal(answers[1]!.firstElementChild!.querySelector('.ask-hit-title')?.textContent, 'QR Code');
+    assert.equal(answers[1]!.querySelector('.ask-answer-body'), null, 'the guide is a row under the tool');
+    const rows = [...answers[1]!.querySelectorAll('.ask-hit')].map((a) => a.getAttribute('href'));
+    assert.equal(rows.at(-1), '#/docs/ask');
     assert.ok(answers[2]!.firstElementChild!.classList.contains('ask-answer-body'));
-    for (const answer of answers) assert.equal(answer.querySelectorAll('.ask-cite').length, 1);
+    for (const each of answers) assert.equal(each.querySelectorAll('[href="#/docs/ask"]').length, 1);
   } finally {
     panel.destroy();
     resetAskSession();

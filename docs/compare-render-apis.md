@@ -1,8 +1,8 @@
 # Lolly and rendering APIs
 
-_Last checked: 5 November 2026._
+Lolly makes images from templates on your own computer, in CI or on a server you control. You can use it in place of a hosted API such as Bannerbear or Placid. [Move from a hosted render API](/info/work-move-from-render-api.html) has the steps.
 
-If you generate images from templates through an API, this page says what changes when you run that production on your own device, in CI or on a server you control. [Move from a hosted render API](/info/work-move-from-render-api.html) gives the steps.
+_Last checked: 5 November 2026._
 
 <!--i:eti-award-->
 ## What hosted rendering APIs do better

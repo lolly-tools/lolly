@@ -2,7 +2,7 @@
 
 Lolly's [music generator](/#/music) makes new background music for a video, a podcast, a stream, a game or a presentation, in more than 50 genres from lofi and jazz to synthwave and drum and bass, on your device. Music you make comes under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/): free for any use, including commercial use, as long as you credit Lolly with the line **Music made with Lolly (https://lolly.tools), CC BY 4.0**.
 
-Choose a genre to hear a short sample, read what the genre sounds like and open the music generator in that genre.
+Choose a genre to hear a short sample, read what the genre sounds like and open the music generator in that genre. You can also [find music by use](/info/music/), such as study, podcasts, games or shops.
 
 <!--i:eti-music-->
 ## Choose a genre

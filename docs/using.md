@@ -37,7 +37,7 @@ In **Assets**, a connected library loads thumbnails for the rows on screen first
 
 Each tool is a split view: **controls** on one side and a live **preview** on the other. The preview updates as you change a control, and what you see is what exports.
 
-![A tool's split view - the control stack on the left, and the live grouped bar chart it draws on the right](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3Fct%3Dbar%26t%3DExample%2520data%26st%3DSample%2520values%252C%2520not%2520a%2520real%2520dataset%26d%3DMonth%252CSeries%2520A%252CSeries%2520B%252CSeries%2520C%250AJan%252C12%252C9%252C5%250AFeb%252C18%252C14%252C7%250AMar%252C24%252C17%252C11%250AApr%252C29%252C23%252C15%26lg%3D1&width=1440&height=900&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&filename=vt-tool-split-view)
+![The Chart tool: the data and controls on the left and a bar chart of day and night attendance on the right](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
 
 **Lolly Design** is the exception: a free canvas of boxes you drag, resize and type into, with its own top bar, timeline and deck controls. [Lolly Design: the free canvas](/info/design.html) is its guide.
 
@@ -46,7 +46,7 @@ Each tool is a split view: **controls** on one side and a live **preview** on th
 
 A tool shows only the inputs meant to vary. The author fixed the colours, layout, type and logic, so your work keeps to their rules. Inputs include text, sliders, colour pickers, dropdowns, dates, image pickers and repeating row groups. Some sit in folding sections.
 
-![A tool's control stack - a text field, colour triggers and a slider and nothing else the author chose to lock down](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&filename=use-tool-inputs)
+![The controls of the Gradient tool: a slider for the number of colours and one button for each colour](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D4%26color1%3D%2523fac044%26color2%3D%2523ef9275%26color3%3D%2523f39dbd%26color4%3D%25235fcaff%26blend%3Dnormal%26spread%3D95%26blur%3D14%26grain%3D20%26pos1.x%3D12%26pos1.y%3D88%26pos2.x%3D46%26pos2.y%3D62%26pos3.x%3D78%26pos3.y%3D40%26pos4.x%3D88%26pos4.y%3D6%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&css=%23tool-inputs%3Edetails%3Anot%28%3Afirst-of-type%29%7Bdisplay%3Anone%21important%7D&filename=use-tool-inputs)
 
 **Click the design to find its control.** Click an element in the preview and its control scrolls into view with focus. In a repeating row group, the row you clicked folds open.
 
@@ -251,7 +251,7 @@ The **Fonts** panel lists your brand faces with a **download** for each, to inst
 ## Make the grid yours
 
 - <!--i:star--> **Favourite what you use.** Right-click a card and choose **Add to favourites**. The tool gets a big tile in a strip above the grid. [Your favourites](/info/favourites.html) covers the strip.
-- <!--i:eyeoff--> **Hide a tool you never use.** Right-click a card, or select several, and choose **Hide tool**. It drops out of the grid and out of what typing in the grid finds. The tool leaves the grid and no longer matches when you type in the grid. A grey **Show hidden tools (N)** tile at the end shows hidden tools again, dimmed, each with **Unhide tool** in its menu. Hiding changes only your grid: the tool still opens from a link or a bookmark.
+- <!--i:eyeoff--> **Hide a tool you never use.** Right-click a card, or select several, and choose **Hide tool**. The tool leaves the grid and no longer matches when you type in the grid. A grey **Show hidden tools (N)** tile at the end shows hidden tools again, dimmed, each with **Unhide tool** in its menu. Hiding changes only your grid: the tool still opens from a link or a bookmark.
 - <!--i:sliders--> **Lay it out your way.** **View options** sets the layout (**Grid**, **Card** or **List**), card size and density, the sort order and a category filter.
 
 ![The end of the Tools grid with hidden tools revealed: the dimmed Wordmark card, and beside it the grey tile that toggled it back into view, now reading Hide hidden tools](/t/url-shot?url=%2F%23%2F&width=1440&height=680&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A.gtile--hiddenbox%3Bpress%3AEnd%3Bwait%3A800%3Bhover%3A.gtile--hiddenbox%3Bwait%3A300&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&rasterDpi=96&dark=1&filename=misc-hidden-tools)
@@ -308,26 +308,18 @@ storage-seeding hook.
 <!--i:eti-layers-->
 ## On a phone
 
-On a narrow screen the layout becomes one column:
+The controls are a sheet at the top and your work is below. Drag the grip under the controls to make the sheet taller or shorter. **Export** opens the formats, sizes and downloads.
 
-- The **controls become a sheet** at the top with a drag grip on its lower edge. Drag the grip to snap to **peek**, **half** or **full**, or tap it to collapse and expand. The preview fills the space below and stays in view while you edit.
-- A floating **Export** button opens the export sheet: format, size, copy, save and download. Tap the backdrop to close the sheet.
+[iPhone](/info/iphone.html) and [Android](/info/android.html) have their own guides.
 
 ![A tool on a phone-width screen - controls as a sheet up top, the generated palette filling the preview below and the render pill floating bottom-centre](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3Df97316%26harmony%3Dadjacent-3%26steps%3D9&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-palette)
 
 <!--i:eti-copy-->
 ## Foldables and iPhone Duo
 
-On a foldable, an iPhone Duo or a near-square touch screen, Lolly lays a tool out in two panes:
+On an open foldable, the controls are on one half and your work is on the other. The table layout, the divider and **Swap sides** are in [Lolly on iPhone Duo](/info/iphone-duo.html). [Android foldables](/info/android.html) have the same layout.
 
-- **Controls on one side, the canvas on the other.** The controls sit away from the hand you draw with. Choose **Dominant hand** in **Settings → Accessibility**, or press **Swap sides** at the top of the controls. In a right-to-left language the sides mirror.
-- **The divider is the hinge.** When the device reports its fold, the panes meet at the fold, so no control or artwork lies on the crease. On a continuous screen, drag the divider to a third, a half or two thirds of the width. Lolly remembers your choice for each view on this device.
-- **On the table.** With the device half open and the fold across the screen, the canvas takes the top half and the controls sit below the fold. When you present, the slide is on top, with your notes, the next slide and **Back** and **Next** below. In Sequence, the preview is on top and the timeline below.
-- **Lolly Design, Design System Setup and Assets.** In Lolly Design, the inspector, the layers and the export panel are tabs beside the canvas. The tools stand along the canvas's outer edge, under your drawing hand. When the tools do not fit, the column scrolls and a fade with an arrow shows which way the rest are. On the table, the tools run along the foot of the canvas. Lolly Design System Setup keeps the Board on one side and the room you open on the other. In Assets, an asset's details open beside the library, so the next tap shows the next asset in the same place.
-- **Nothing on the crease.** On a reported fold, a dialog opens on the page that holds the controls. So do the search box at the foot of the home screen and its results. A flat screen keeps them in the middle.
-- **Folding loses nothing.** Folding, unfolding or turning the device keeps your document, your selection, the zoom and the field you were typing in, with the cursor in place.
-
-The outer screen of a foldable keeps the phone layout above, and so does a Lolly window in one half of a split screen.
+To choose the side for the controls, open **Settings → Accessibility** and set **Dominant hand**. In a right-to-left language the sides are mirrored.
 
 <!--i:eti-smile-->
 ## Settings, sound and comfort
