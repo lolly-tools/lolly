@@ -116,7 +116,7 @@ The copy waits for your first click on the page. A browser allows a clipboard wr
 
 `px` follows the CSS convention of 96 pixels to the inch. The canvas takes the physical shape straight away, so the A4 link shows a portrait page before you export anything:
 
-![The Wordmark canvas standing as a portrait A4 page, its shape set by the width, height and unit params before anything is exported](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DPrint%2520me%26size%3D120%26w%3D210%26h%3D297%26unit%3Dmm%26format%3Dpdf&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas-outer&filename=um-units-a4)
+![A foyer direction sign on an upright A4 page](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Ddirection%26size%3Da4%26heading%3DLevel%252003%26eventName%3DForm%26ground%3Dlead%26directions%3D%255B%257B%2522label%2522%253A%2522Hall%2520B%2522%252C%2522arrow%2522%253A%2522up%2522%252C%2522side%2522%253A%2522left%2522%252C%2522color%2522%253A%2522%252350c369%2522%257D%252C%257B%2522label%2522%253A%2522Studio%2520B%2522%252C%2522arrow%2522%253A%2522right%2522%252C%2522side%2522%253A%2522right%2522%252C%2522color%2522%253A%2522%2523fac044%2522%257D%252C%257B%2522label%2522%253A%2522Terrace%2522%252C%2522arrow%2522%253A%2522up-right%2522%252C%2522side%2522%253A%2522right%2522%252C%2522color%2522%253A%2522%25235fcaff%2522%257D%252C%257B%2522label%2522%253A%2522Cloakroom%2522%252C%2522arrow%2522%253A%2522left%2522%252C%2522side%2522%253A%2522left%2522%252C%2522color%2522%253A%2522%2523f39dbd%2522%257D%255D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D%26w%3D210%26h%3D297%26unit%3Dmm%26format%3Dpdf&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&filename=um-units-a4)
 
 ```bash
 lolly wordmark --text="Print me." --size=120 --width=210 --height=297 --unit=mm --export=svg --output=a4.svg
@@ -138,7 +138,7 @@ Four flags change what the person sees when the link opens.
 
 ```
 /t/gradient?full
-/t/qr-code?url=https://example.com&options
+/t/gradient?options
 /t/qr-code?url=https://example.com&format=png&filename=my-qr&export&full
 /t/jump?heading=Our+links&nostage
 ```
@@ -146,11 +146,11 @@ Four flags change what the person sees when the link opens.
 ::: cols
 ## With full
 
-![A tool opened with full - no sidebar and no chrome, just the artwork edge to edge](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Ffull&width=880&height=560&dpi=96&waitMs=2400&walker=1&format=svg&dark=1&filename=exp-url-full)
+![The Gradient tool opened with full: the artwork fills the window](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Ffull&width=1240&height=789&dpi=96&waitMs=2400&walker=1&format=svg&dark=1&css=.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=exp-url-full)
 
 ## With options
 
-![The export panel already expanded at the foot of the sidebar, one click from a download](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.export-popup&dark=1&filename=exp-options-panel)
+![The Gradient tool opened with options: the controls, the artwork and the export panel](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Foptions&width=1240&height=789&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=exp-options-panel)
 :::
 
 If `full` and `options` both appear, `full` wins, because a collapsed sidebar leaves nowhere to show the export panel. Both are web only.

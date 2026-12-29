@@ -14,7 +14,7 @@ Choose Light, Dark or Brand in [Settings → Appearance](/#/settings?focus=appea
 
 Pick a colourway for each piece in the tool's **Design system** section. The export records your choice.
 
-![A QR code in Lolly Demo: the colourway dots in the tool's Design system section, and the export panel recording Lolly Demo and the Spearmint colourway](/info/shots/export-panel.svg)
+![A street map poster in Lolly Demo's Beach colourway, with the colourway dots on the left and the export panel on the right](/info/shots/export-panel.svg)
 
 ::: figure lolly-demo-in-use-colourways
 Choose a card to try that colourway in a link card, with Lolly Demo active.

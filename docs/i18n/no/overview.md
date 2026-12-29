@@ -79,7 +79,7 @@ Ved telefonbredde ligger kontrollpanelet øverst, og forhåndsvisningen fyller s
 
 Nettappen leveres også med **Batch** (`#/batch`, `shells/web/src/pro/`), et regnearklignende rutenett som gjengir mange rader samtidig på tvers av ett eller flere verktøy. Se [Batch og Lolly Multi-edit](/info/batch.html#make-many-versions-of-one-design). **Settings → Capabilities** lister alt plattformen oppgir at den kan gjøre.
 
-![Batch i en ny installasjon: én tom rad venter på et verktøy, med regnearkflaten og Render-knappen på plass før det kommer data](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=ov2-batch-grid)
+![Batch i en ny installasjon: én tom rad venter på et verktøy, med regnearkflaten og Render-knappen på plass før det kommer data](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26options&width=1240&height=540&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AH%3Bpress%3Aa%3Bpress%3Al%3Bpress%3Al%3Bpress%3ASpace%3Bpress%3AB%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AF%3Bpress%3Ao%3Bpress%3Ay%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AT%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3Ar%3Bpress%3Aa%3Bpress%3Ac%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=ov2-batch-grid)
 
 <!--i:eti-lock-->
 ## Arkitektoniske føringer
@@ -125,7 +125,7 @@ Alle inndata kan uttrykkes som URL-parametere, så en lenke er en ferdig fil:
 https://lolly.tools/t/qr-code?url=https://example.com&ecl=H
 ```
 
-![Denne lenken alene, uten noe annet i den, er den ferdige filen](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Fexample.com%26ecl%3DH%26full&width=760&height=760&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&filename=aud-url-mode-qr)
+![Denne lenken alene, uten noe annet i den, er den ferdige filen](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26full&width=1000&height=760&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&filename=aud-url-mode-qr)
 
 Endre en parameter, så får du en annen fil. Denne paletten består av én utgangsfarge, en harmoni og et antall trinn:
 
@@ -180,7 +180,7 @@ Noen åpner `https://lolly.tools/t/qr-code?url=https://example.com&ecl=H`:
 7. **Samhandling.** Skriving kaller `runtime.setInput`, som håndhever begrensninger, kaller `onInput`, fyller ut malen på nytt og tegner på nytt.
 8. **Eksport.** **Download** kaller `runtime.export(node, format)`, og skallets `host.export` lager filen: et rasterbilde, en vektor fra DOM-gjennomgangen, en PDF, et dokument eller et av de andre formatene i `schemas/tool.schema.json`. Fysiske enheter konverteres per format. Metadata og Content Credentials bygges inn der formatet støtter dem. Eksperimentelle verktøy får vannmerket sitt fra verten, ikke fra verktøyet. [Maler og gjengivelse](/info/tool-rendering.html) og [Eksporter en fil](/info/exporting.html) dekker eksporttrinnet.
 
-![Eksportpanelet som ?options åpner: filnavnet og formatet, utdatastørrelsen og kontrollene som skriver filen](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=aud-export-popup)
+![Eksportpanelet som ?options åpner: filnavnet og formatet, utdatastørrelsen og kontrollene som skriver filen](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26filename%3Dphase-quote%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-actions&walker=1&format=svg&dark=1&filename=aud-export-popup)
 
 Den samme livssyklusen kjører i Tauri og i CLI med en DOM uten grafisk grensesnitt, der resultatet går til en fil eller stdout.
 

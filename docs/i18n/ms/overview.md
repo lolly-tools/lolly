@@ -79,7 +79,7 @@ Pada lebar telefon, panel kawalan berada di bahagian atas dan pratonton memenuhi
 
 Apl web juga menyertakan **Batch** (`#/batch`, `shells/web/src/pro/`), grid gaya hamparan yang merender banyak baris serentak merentas satu atau banyak alat. Lihat [Batch dan Lolly Multi-edit](/info/batch.html#make-many-versions-of-one-design). **Settings → Capabilities** menyenaraikan semua yang diisytiharkan oleh platform sebagai keupayaannya.
 
-![Batch pada pemasangan baharu: satu baris kosong menunggu alat, dengan paparan hamparan dan butang Render tersedia sebelum sebarang data tiba](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=ov2-batch-grid)
+![Batch pada pemasangan baharu: satu baris kosong menunggu alat, dengan paparan hamparan dan butang Render tersedia sebelum sebarang data tiba](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26options&width=1240&height=540&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AH%3Bpress%3Aa%3Bpress%3Al%3Bpress%3Al%3Bpress%3ASpace%3Bpress%3AB%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AF%3Bpress%3Ao%3Bpress%3Ay%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AT%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3Ar%3Bpress%3Aa%3Bpress%3Ac%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=ov2-batch-grid)
 
 <!--i:eti-lock-->
 ## Komitmen seni bina
@@ -125,7 +125,7 @@ Setiap input boleh dinyatakan sebagai parameter URL, jadi pautan ialah fail siap
 https://lolly.tools/t/qr-code?url=https://example.com&ecl=H
 ```
 
-![Pautan itu sahaja, tanpa apa-apa lagi di dalamnya, ialah fail siap](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Fexample.com%26ecl%3DH%26full&width=760&height=760&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&filename=aud-url-mode-qr)
+![Pautan itu sahaja, tanpa apa-apa lagi di dalamnya, ialah fail siap](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26full&width=1000&height=760&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&filename=aud-url-mode-qr)
 
 Ubah parameter dan anda mendapat fail yang berbeza. Palet ini terdiri daripada satu warna asas, satu harmoni dan bilangan langkah:
 
@@ -180,7 +180,7 @@ Seseorang membuka `https://lolly.tools/t/qr-code?url=https://example.com&ecl=H`:
 7. **Berinteraksi.** Menaip memanggil `runtime.setInput`, yang mengenakan kekangan, memanggil `onInput`, mengisi templat sekali lagi dan melukis semula.
 8. **Eksport.** **Download** memanggil `runtime.export(node, format)`, dan `host.export` shell menghasilkan fail: raster, vektor daripada penelusur DOM, PDF, dokumen atau salah satu format lain dalam `schemas/tool.schema.json`. Unit fizikal ditukar mengikut format. Metadata dan Content Credentials dibenamkan apabila format dapat memuatkannya. Alat eksperimen mendapat tera air daripada hos, bukan alat. [Templat dan perenderan](/info/tool-rendering.html) dan [Eksport fail](/info/exporting.html) meliputi langkah eksport.
 
-![Panel eksport yang dibuka oleh ?options: pasangan nama fail dan format, saiz output dan kawalan yang menulis fail](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=aud-export-popup)
+![Panel eksport yang dibuka oleh ?options: pasangan nama fail dan format, saiz output dan kawalan yang menulis fail](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26filename%3Dphase-quote%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-actions&walker=1&format=svg&dark=1&filename=aud-export-popup)
 
 Kitar hayat yang sama berjalan dalam Tauri, dan dalam CLI dengan DOM tanpa paparan, tempat output dihantar ke fail atau stdout.
 
