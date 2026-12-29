@@ -16,9 +16,9 @@
  */
 import { fold } from '../search/match.ts';
 
-/** One question, as docs/ask-questions.json writes it. */
+/** One question in docs/ask-questions.json. */
 export interface AskQuestion {
-  /** The question as a person would type it. */
+  /** The question, in the words a person would type. */
   q: string;
   /** The section it opens: `path` or `path#anchor`. */
   open: string;

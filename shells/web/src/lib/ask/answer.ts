@@ -145,8 +145,8 @@ export async function answerQuestion(raw: string, opts?: { refinedFrom?: string;
       ),
     };
   }
-  // The listed section was chosen by a person, so the rest of its guide is nearer to the
-  // question than a page that shares a word with it.
+  // A person chose the listed section, and the other sections of that guide are nearer to
+  // the question than a page that shares one word.
   const near = (rec: DocsRecord): number => Number(!!listed && rec.p !== top?.p);
   const related = found.filter((rec) => rec !== top).sort((a, b) => near(a) - near(b)).slice(0, RELATED_MAX);
 
