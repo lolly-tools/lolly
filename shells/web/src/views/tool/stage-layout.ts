@@ -30,7 +30,7 @@ import { applyBrandVars } from '../../brand-vars.ts';
 import { createDocumentThemeController, syncThemesRoute, themedHost } from '../../lib/document-theme.ts';
 import { createThemeComparePreviewer } from '../../lib/theme-compare-preview.ts';
 import { refreshSwatches, setSwatches } from '../../components/color-field.ts';
-import { mountThemeSection, refreshThemeSwatches, trackToolTokenUsage } from './theme-section.ts';
+import { mountThemeSection, refreshThemeSwatches, trackToolTokenUsage, suggestAppearance, type InitialAppearance } from './theme-section.ts';
 import { currentPiece, partnerKitOffer, setCurrentPiece } from '../../lib/partner-kit-state.ts';
 import { readPartnerKitAttachment } from '../../../../../engine/src/url-mode.ts';
 import { toolTokenUsage } from '../../lib/theme-relevance.ts';
@@ -305,6 +305,13 @@ export function refitStage(tview: ToolViewCtx): void {
   if (tview.stageZoom && !tview.stageZoom.isUserZoomed()) tview.stageZoom.fit({ animate: false });
   else fitCanvas(tview);
 }
+function missingModelField(tview: ToolViewCtx): string | undefined {
+  const [missing] = tview.unresolved;
+  if (!missing || tview.unresolved.length !== 1) return;
+  const input = tview.runtime.getModel().find(item => item.id === missing.inputId);
+  if (input?.assetType === 'model' && input.allowUpload) return missing.label;
+}
+
 /** Sidebar width, dropped lines and inputs. */
 export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
   const { backPillOpts, bareExport, bulkFilesId, canBulk, canSaveSession, canvasRole, captureHint, chromeless, designChrome, documentLayout, dsRegistry, exportUiEmpty, hasInputs, hideSidebar, isFull, madeWith, nativeH, nativeW, noAside, onDevice, pagedDoc, privacyBadge, runtime, showAside, showExportPanel, toolId, transcribeSpec, viewEl, visitorPage, webDoc } = tview;
@@ -326,8 +333,11 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
   const bakedLost = dropped.filter((d) => d.reason === 'baked-bytes-lost'); tview.bakedLost = bakedLost;
   const unresolved = dropped.filter((d) => d.reason !== 'baked-bytes-lost'); tview.unresolved = unresolved;
   const _fieldsWere = (n: number): string => (n > 1 ? t('fields were') : t('field was'));
+  const modelField = missingModelField(tview);
   const droppedLines = [
-    unresolved.length
+    modelField
+      ? t('The 3D model is missing. Choose the original file in <strong>{field}</strong> to restore the scene.', { field: modelField })
+      : unresolved.length
       ? t(
           'An image used in this saved design is no longer available, so the <strong>{fields}</strong> {were} left blank.',
           { fields: unresolved.map((d) => d.label).join(', '), were: tview.history.fieldsWere(unresolved.length) }
@@ -674,6 +684,10 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
     }),
   }); tview.documentTheme = documentTheme;
   const stopUsage = trackToolTokenUsage(documentTheme, tview.tool, runtime);
+  const hint = (tview.tool.manifest.render as { initialAppearance?: InitialAppearance } | undefined)?.initialAppearance;
+  if (hint && tview.allowInitialAppearance) {
+    tview.mountLifecycle.add('initial appearance', suggestAppearance(documentTheme, runtime, hint));
+  }
   // A workspace template that keeps its colourway and mode offers neither, with no
   // note: what cannot change is simply not offered (lib/workspace-templates.ts).
   setCurrentPiece(runtime);
@@ -780,9 +794,12 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
 
   // Removed-image notice: announce it (live region) and let the user dismiss it.
   if (dropped.length) {
+    const modelField = missingModelField(tview);
     announce(
       [
-        unresolved.length
+        modelField
+          ? tRaw('The 3D model is missing. Choose the original file in {field} to restore the scene.', { field: modelField })
+          : unresolved.length
           ? tRaw(
               'An image used in this saved design is no longer available; the {fields} {were} left blank.',
               {

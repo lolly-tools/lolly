@@ -303,7 +303,7 @@ test('createDocumentThemeController wires previewSelection with full resolved Th
   const sections = [...dialog.querySelectorAll('section')];
   assert.deepEqual(sections.map(section => section.querySelector('h3')?.textContent), ['Pine', 'Persimmon']);
   for (const section of sections) {
-    assert.deepEqual([...section.querySelectorAll('.theme-compare-label')].map(el => el.textContent), ['Primary', 'Reverse']);
+    assert.deepEqual([...section.querySelectorAll('.theme-compare-label')].map(el => el.textContent), ['Light BG', 'Dark BG']);
   }
   assert.equal(dialog.querySelectorAll('[aria-pressed="true"]').length, 1);
   assert.equal(sections[0]?.querySelector('[aria-pressed="true"]')?.getAttribute('data-compare-option'), 'dark');

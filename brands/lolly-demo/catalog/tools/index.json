@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-29T19:26:01.424Z",
+  "generatedAt": "2026-12-29T20:19:40.057Z",
   "tools": [
     {
       "id": "3d",
@@ -18063,7 +18063,7 @@
       "id": "fauna-mascots",
       "name": "Fauna Mascots",
       "description": "Pose a koala, spotted quoll or Tako the octopus. Make a vector sticker, a looping animation or a shaded 3D still in your colours.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "status": "official",
       "category": "designer",
       "new": true,
