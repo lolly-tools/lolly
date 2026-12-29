@@ -226,7 +226,7 @@ The rate limit was raised for the test. With the default limit, one address gets
    from the node group's security group. Without that rule the chart's migration Job times
    out.
 3. **Choose where images come from.** Nodes with internet access pull Lolly Work's signed images
-   from GitHub's registry by digest; nothing more is needed. To use your own ECR registry,
+   from GitHub's registry by digest. To use your own ECR registry,
    copy each image together with its signature, then refer to it as
    `<repositoryUri>@<digest>`:
 
