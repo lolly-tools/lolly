@@ -1,6 +1,6 @@
 # Linux packages
 
-The repository has recipes for RPM, deb, Flatpak and Arch packages. The sections below show the recipe and workflow behind each one, and what the Open Build Service (OBS) would add. If you want to install Lolly, read [Install Lolly](/info/install.html).
+The repository has recipes for RPM, deb, Flatpak and Arch packages. The sections below show the recipe and workflow behind each one, and what the Open Build Service (OBS) would add. If you want to install Lolly, read [Lolly on your device](/info/install.html).
 
 <!--i:eti-package-->
 ## What ships today
@@ -41,7 +41,7 @@ The RPM recipe avoids most of that work. `rpm/make-sources.sh` runs the Node bui
 [Open Build Service](https://openbuildservice.org) is SUSE's source-to-package build system. It compiles one source definition into native packages for many distributions in clean, reproducible, network-isolated chroots. It publishes the packages through signed, hosted repositories that people add and update like any other system package.
 
 ::: note OBS is not in use yet
-Today the RPMs are direct downloads (see [Install Lolly](/info/install.html)). A signed OBS repository is planned.
+Today the RPMs are direct downloads (see [Lolly on your device](/info/install.html)). A signed OBS repository is planned.
 :::
 
 OBS would not replace the recipes above. It would add builds for the rest of this matrix and the hosted repositories:

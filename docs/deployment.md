@@ -111,7 +111,7 @@ The MCP service reads tools when a request arrives, so its image needs the packs
 <!--i:eti-download-->
 ## Hand out the app
 
-The desktop and mobile apps use the same engine and web code. Take the published installers from [Install Lolly](/info/install.html), or build and sign your own for [desktop](/info/build-desktop.html), [Android](/info/build-mobile.html) and [iOS](/info/ios-build.html). Device management such as Intune, Jamf or Munki can deliver them.
+The desktop and mobile apps use the same engine and web code. Take the published installers from [Lolly on your device](/info/install.html), or build and sign your own for [desktop](/info/build-desktop.html), [Android](/info/build-mobile.html) and [iOS](/info/ios-build.html). Device management such as Intune, Jamf or Munki can deliver them.
 
 <!--i:eti-layers-->
 ## Add the optional services
