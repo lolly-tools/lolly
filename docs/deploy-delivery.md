@@ -1,8 +1,8 @@
 # Delivery deployment
 
-This page is for an operator who puts a proxy, CDN or object store in front of Lolly. Done right, signatures still verify, caches serve the right bytes to the right people and nothing private ends up in a shared cache. Lolly needs no third-party CDN; a same-origin web server is enough, on premises or on a sovereign or public cloud, and K3s, RKE2 and a standalone server follow the same rules.
+Put a proxy, CDN or object store in front of Lolly without breaking signatures or caching private files. Lolly does not need a CDN. A web server on the same origin is enough, and the rules are the same on K3s, RKE2 and one server.
 
-Read it beside [Choose a deployment](/info/deployment.html), [Run on Kubernetes](/info/build-kubernetes.html) and your instance's privacy policy. For a managed CDN in front of a Lolly Work instance's own public files, [Put a CDN in front of Lolly Work](/info/work-edge-cdn.html) has the provider settings and checks. Source tests and reference configuration do not establish that a particular deployment has passed the checks below.
+Read this page with [Lolly web app on Kubernetes](/info/build-kubernetes.html) or [Host the Lolly web app](/info/deployment.html), and with your instance's privacy policy. For Lolly Work's own public files, [Put a CDN in front of Lolly Work](/info/work-edge-cdn.html) has the provider settings. Run the checks below on your own deployment, because the reference configuration alone does not prove that they pass.
 
 <!--i:eti-shield-check-->
 ## Choose the boundary

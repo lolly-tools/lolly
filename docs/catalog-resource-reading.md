@@ -1,6 +1,6 @@
 # Read verified catalog resources
 
-A signed catalog promises that every tool, preview and card a client shows is the file its publisher signed. This page is for operators and security reviewers checking how a client keeps that promise: what the signature covers, how each resource is read and verified before use and how exact source reads stay fixed in History. [Delivery deployment](/info/deploy-delivery.html) covers publishing the catalog itself.
+Lolly checks that each tool, preview and card from a signed catalog is the file its publisher signed. This page covers the signature, the checks before use and exact source reads in History. To publish a catalog, read [Delivery deployment](/info/deploy-delivery.html).
 
 ## Verify before use
 

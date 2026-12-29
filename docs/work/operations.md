@@ -1,25 +1,25 @@
 # Keep Lolly Work running
 
-Once people rely on your instance, four jobs come round again and again: upgrading to
-a new release, proving that a backup restores, rotating secrets and keeping an eye on
-health and storage. This page takes them in that order, then covers the settings you tune
-less often.
+Upgrade Lolly Work, prove that a backup restores, rotate secrets and watch health and storage. Check
+pending migrations and take a backup before every upgrade.
 
 ::: cards
 - <!--i:eti-refresh--> **[Upgrades](#upgrades)** Pick the release operation, then check, back up, migrate, roll out and check again.
 - <!--i:eti-history--> **[Backup and restore](#backup-and-restore)** What a complete restore needs, and a restore into a separate target.
-- <!--i:eti-lock--> **[Secret rotation](#secret-rotation)** What rotating each secret costs, and the clean break when the old value is gone.
-- <!--i:eti-gauge--> **[Monitoring](#monitoring)** The health routes and the gauges worth an alert.
+- <!--i:eti-lock--> **[Secret rotation](#secret-rotation)** What rotating each secret costs, and the reset when the old value is gone.
+- <!--i:eti-gauge--> **[Monitoring](#monitoring)** The health routes and the gauges to set alerts on.
+- <!--i:eti-database--> **[File storage](#blob-growth-and-version-retention)** How files and saved versions grow, and what removes them.
+- <!--i:eti-clock--> **[Retention and erasure](#retention-and-erasure)** How long each kind of record is kept.
 :::
 
-The short version: check pending migrations and take a backup before every upgrade.
-Keep the session and link secrets the same across restarts. Restore into a separate
-database before you trust a backup. Alert on the audit chain and on source errors.
+Keep the session and link secrets the same across restarts. Set alerts on the audit chain and on source
+errors.
 
 <!--i:eti-refresh-->
 ## Upgrades
 
-Choose the release operation before you change anything:
+Read the instance's own record first: its host or cluster, secrets, volumes and pinned release. Then
+choose the operation:
 
 | Change | Workflow |
 |---|---|
@@ -299,7 +299,7 @@ metrics and logs to an OpenTelemetry Collector or any backend that accepts OTLP.
 Export is off until you set an endpoint. Without one, Lolly Work starts no timer, opens
 no connection and sends nothing.
 
-Lolly Work speaks OTLP over HTTP. Point it at the collector's HTTP port, usually 4318:
+Lolly Work sends OTLP over HTTP. Point it at the collector's HTTP port, usually 4318:
 
 ```bash
 OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.observability.svc:4318
@@ -384,7 +384,7 @@ HTTP method) or follows a naming rule (a tool id, a format).
   `/api/v1/users/:id` and never the id.
 - No header, cookie, session, bearer token, client address or user agent.
 - No request or response body, and no database statement text or parameter.
-- No error message. An error travels as its type, such as `RENDER_BUSY` or
+- No error message. An error is sent as its type, such as `RENDER_BUSY` or
   `TypeError`; the message stays in the stdout log.
 - No incoming `tracestate`.
 - No user id, email address or display name anywhere.
@@ -427,20 +427,15 @@ Three consequences to plan for:
 <!--i:eti-layers-->
 ## Blob growth and version retention
 
-Every version of an instance asset keeps its own bytes, and the default
-(`policy.catalog.versionKeep: 0`) keeps every version for ever. That is the right
-default: an organisation that has just moved its brand history out of a DAM should
-not find the product deleting the originals it moved. It does mean the asset store
-grows with contributions, not with the number of assets.
+Every version of an instance asset keeps its own bytes. The default
+(`policy.catalog.versionKeep: 0`) never deletes a version, so an organisation that moved out of a DAM
+keeps its originals. The asset store grows each time someone replaces a file.
 
-Do the sums before they surprise you. A brand team replacing 200 hero images four
-times a year at 8 MiB each adds roughly 6 GiB a year, on top of the originals. Where
-the bytes live decides the cost. With `blobs.driver: "pg"` the history is in your
-database and in every database backup, which is usually the number that matters
-first. With `"s3"` it goes to object storage, which is cheap but still yours to manage
-over time. See [configuration](configuration.md#blobs).
+A brand team that replaces 200 hero images four times a year at 8 MiB each adds roughly 6 GiB a year,
+on top of the originals. With `blobs.driver: "pg"` the history is in your
+database and in every database backup. With `"s3"` the history is in object storage. See [configuration](configuration.md#blobs).
 
-Two ways to bound the growth, and they combine:
+Limit the growth in two ways:
 
 - **Retention.** Set `policy.catalog.versionKeep` to the number of versions to keep per
   asset, the current one included. Trimming happens when a new version arrives, oldest
@@ -548,11 +543,11 @@ written to the asset store and no record was created.
 - **`http`** posts the bytes and reads any 2xx as clean and any other status as a
   refusal, with the response body as the reason. The request includes
   `x-lolly-submit-sha256` so a gateway can cache its own verdicts. It suits
-  serverless shapes and ICAP gateways.
+  serverless hosts and ICAP gateways.
 
 `onError` covers the third case, neither clean nor infected: the scanner did not answer
 at all, through a timeout, a refused connection or a missing program. The default,
-`reject`, refuses submissions rather than quietly turning the gate off. Set `allow`
+`reject`, refuses submissions and never turns the gate off. Set `allow`
 only if you would rather take the bytes than block contributions during an outage.
 
 The verdict is audited under `catalog.submit` either way. A refusal has the code and
@@ -568,7 +563,7 @@ Tuesday" stays a question you can answer.
 <!--i:eti-mail-->
 ## Notifications
 
-Without a `notify` block the instance sends nothing, ever; approvals and reviews live in
+Without a `notify` block the instance sends nothing; approvals and reviews live in
 the in-product inbox alone. With one, the moments that write an inbox message also reach
 people where they work:
 
@@ -622,7 +617,7 @@ finished render outputs after a set number of days (`retention.renderOutputDays`
 sweep on the long-lived server removes their bytes and keeps each render's record and receipt
 ([output retention](renders.md#hosting-and-recovery)).
 
-**Account erasure is narrow by design.** Run `lw users erase-preview <id>` first: it
+**Account erasure is narrow.** Run `lw users erase-preview <id>` first: it
 reports retained references and affected telemetry without changing data.
 `lw users erase <id>` then removes the account's identity row and de-attributes its
 telemetry in one step, or changes neither if a retained reference or a database error
@@ -673,7 +668,7 @@ administrator's side. Three routes, easiest first:
    - The instance serves it at `/connect/pack.lolly` (public on an `open` instance,
      members only otherwise) and advertises it in the manifest's `connect.packUrl`.
    - Upload refuses any pack whose instance address is not this deployment, so nobody can
-     quietly host a pack that enrols devices somewhere else.
+     host a pack that enrols devices somewhere else.
    - An app built with a pinned key refuses an unsigned or wrongly signed pack.
    - A deployment can also keep the pack in its own mount and host it from startup
      (`instance.connectPack`). The same inspection applies, and an owner's upload wins.

@@ -39,7 +39,7 @@ what to look at. Contributors changing the driver follow its
 - If you keep expiry dates, **the custom field** that has them.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 One sealed OAuth credential, pasted rather than captured. `clientId` and `clientSecret` are the
 App ID and Secret; `refreshToken` is the grant against them.

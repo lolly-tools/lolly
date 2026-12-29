@@ -1,8 +1,8 @@
 # Run Lolly Work on AWS or MulgaDC Spinifex
 
-<a id="run-work-on-aws-or-mulgadc-spinifex"></a>
-
 Run Lolly Work on Kubernetes, on one virtual machine or as a ready-made disk image, on any cloud with the AWS APIs. [MulgaDC Spinifex](https://mulgadc.com) is one of them, a private cloud on your own hardware.
+
+<a id="run-work-on-aws-or-mulgadc-spinifex"></a>
 
 **Tested on** a MulgaDC Spinifex sandbox between 26 and 29 October 2026, with the AWS command line tools 2.38. The one-machine installation used Lolly Work 1.1.3. None has been run on Amazon's own cloud yet.
 

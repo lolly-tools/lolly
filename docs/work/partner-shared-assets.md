@@ -1,10 +1,9 @@
 # Shared assets and licences
 
 ::: intro eti-folder-shared
-Partners start with nothing internal. A programme receives your design system and only the
-assets you share with the programme or its companies. With the licence gate on, a shared file
-reaches partners only when its licence lets it be passed on, your team marked it as its own or
-someone chose to share it anyway.
+Partners see your design system and only the assets you share with their programme or company. With the
+licence gate on, a shared file reaches them when its licence allows sharing, your team marked the file as
+its own or someone chose to share the file anyway.
 :::
 
 This page is part of [Run a partner programme](run-a-partner-programme.md).

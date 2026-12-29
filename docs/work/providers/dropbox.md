@@ -14,7 +14,7 @@ writes to the folder.
 - The app's key and secret are yours; `lw providers auth` captures the refresh token.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 The OAuth credential, captured rather than typed. A public (PKCE) app leaves out
 `clientSecret`.

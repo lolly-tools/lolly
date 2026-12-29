@@ -2743,9 +2743,9 @@
     },
     {
       "slug": "partner-portals-mcp",
-      "title": "Co-Branded Partner Portals and Partner MCP Tokens",
+      "title": "Co-branded partner portals and agent tokens",
       "src": "partner-portals-mcp.md",
-      "description": "Compare standalone co-branding with Lolly Work partner programmes and scoped lwt_... MCP service tokens, limits, resources, and revocation rules.",
+      "description": "Give each partner company a co-branded workspace and its AI agents an MCP token, with scopes, limits and what stops when access ends.",
       "section": "manage",
       "secondarySections": [
         "create",

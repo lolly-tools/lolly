@@ -14,7 +14,7 @@ The pack, connected providers and member submissions pass through exposure, life
 <!--i:eti-package-->
 ## The pack
 
-`instance.pack` points at a directory, a "brand pack". Everything brand-shaped lives there,
+`instance.pack` points at a directory, a "brand pack". Everything that belongs to the brand is there,
 including the design systems the deployment can serve:
 
 ```

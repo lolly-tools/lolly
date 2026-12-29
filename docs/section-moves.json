@@ -2103,8 +2103,8 @@
     },
     "invite-links": {
       "slug": "work-invitations",
-      "anchor": "invite-links",
-      "label": "Invite links"
+      "anchor": "personal-links",
+      "label": "Personal links"
     },
     "setting-a-password-from-the-link": {
       "slug": "work-invitations",
@@ -2324,6 +2324,123 @@
       "slug": "work-deployment",
       "anchor": "the-installations-compared",
       "label": "The installations compared"
+    }
+  },
+  "work-invitations": {
+    "invite-links": {
+      "slug": "work-invitations",
+      "anchor": "personal-links",
+      "label": "Personal links"
+    },
+    "two-ways-to-invite": {
+      "slug": "work-invitations",
+      "anchor": "ways-to-invite",
+      "label": "Ways to invite"
+    }
+  },
+  "work-provider-webdav": {
+    "credential-shape": {
+      "slug": "work-provider-webdav",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-s3": {
+    "credential-shape": {
+      "slug": "work-provider-s3",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-git": {
+    "credential-shape": {
+      "slug": "work-provider-git",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-brandfolder": {
+    "credential-shape": {
+      "slug": "work-provider-brandfolder",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-optimizely-cmp": {
+    "credential-shape": {
+      "slug": "work-provider-optimizely-cmp",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-imagerelay": {
+    "credential-shape": {
+      "slug": "work-provider-imagerelay",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-canto": {
+    "credential-shape": {
+      "slug": "work-provider-canto",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-acquia-dam": {
+    "credential-shape": {
+      "slug": "work-provider-acquia-dam",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-intelligencebank": {
+    "credential-shape": {
+      "slug": "work-provider-intelligencebank",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-cloudinary": {
+    "credential-shape": {
+      "slug": "work-provider-cloudinary",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-orange-logic": {
+    "credential-shape": {
+      "slug": "work-provider-orange-logic",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-penpot": {
+    "credential-shape": {
+      "slug": "work-provider-penpot",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-dropbox": {
+    "credential-shape": {
+      "slug": "work-provider-dropbox",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-gdrive": {
+    "credential-shape": {
+      "slug": "work-provider-gdrive",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-o365": {
+    "credential-shape": {
+      "slug": "work-provider-o365",
+      "anchor": "credential-format",
+      "label": "Credential format"
     }
   }
 }

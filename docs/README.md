@@ -180,7 +180,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Account data controls | [work/account-lifecycle.md](work/account-lifecycle.md) |
 | Invite people and handle requests | [work/invitations.md](work/invitations.md) |
 | Run a partner programme | [work/run-a-partner-programme.md](work/run-a-partner-programme.md) |
-| Co-Branded Partner Portals and Partner MCP Tokens | [partner-portals-mcp.md](partner-portals-mcp.md) |
+| Co-branded partner portals and agent tokens | [partner-portals-mcp.md](partner-portals-mcp.md) |
 | Co-branding and partner kits | [work/partner-co-branding.md](work/partner-co-branding.md) |
 | Partner templates | [work/partner-templates.md](work/partner-templates.md) |
 | Partner approvals | [work/partner-approvals.md](work/partner-approvals.md) |

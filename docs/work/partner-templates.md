@@ -1,10 +1,9 @@
 # Partner templates
 
 ::: intro eti-file-plus
-A template gives partners a ready piece to finish, such as a product data sheet where a reseller
-adds only their price. Partners find templates on their home, under **From** and your workspace's
-name, and in the tool's **Start** chooser. **Use** opens a template. Only what the template leaves
-open is offered, with no note about the rest.
+Give partners a finished layout to complete, such as a data sheet where a reseller adds only their
+price. They find templates on their home page, under **From** and your workspace's name, and in the
+tool's **Start** chooser, and can change only what the template allows.
 :::
 
 ![The Templates card for Resellers, EMEA: the Partner data sheet with its logo and details line taken from the company, a Pricing template and the switch that keeps Pricing to its templates](shots/partner-programme-templates.svg)
@@ -72,7 +71,7 @@ already in place.
 <!--i:eti-lock-->
 ## Keep a tool to its templates
 
-When people in the programme can also open the template's tool on its own, the row says so. They
+When people in the programme can also open the template's tool on its own, the row shows a note. They
 could then make the same piece outside the template's rules. To stop this, turn on the switch under
 the row, for example **Partners use Pricing only through its published templates**. The switch is
 off by default and set per programme and per tool. When the switch is on, the tool leaves their

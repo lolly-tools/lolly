@@ -1,8 +1,7 @@
 # Partner programmes
 
-A partner programme is your own name for one kind of outside partner, such as distributors,
-software partners, resellers or agencies, and it decides what that kind of partner gets. Lolly
-Work has no fixed list of partner types.
+A partner programme decides what one kind of outside partner gets, such as distributors, resellers or
+agencies. You name each programme, because Lolly Work has no fixed list of partner types.
 
 Someone in a programme sees only what their programmes include. Your own people are unaffected.
 
@@ -311,7 +310,7 @@ record, came from a provider or was submitted by a partner, and a programme mana
 and `ownerMark` on the template's `PUT` turns it on or off later. The console has no tick for the
 mark yet.
 
-When people in the programme can also open the template's tool on its own, the row says so. They
+When people in the programme can also open the template's tool on its own, the row shows a note. They
 could then make the same piece outside the template's rules. To keep them inside, turn on the switch under
 the row, for example **Partners use Pricing only through its published templates**. It is off by
 default and set per programme and per tool. When it is on, the tool leaves their gallery and search, its
@@ -391,7 +390,7 @@ company without joining the programme.
 
 **Checks on every logo.** An SVG is cleaned the same way the app cleans one, and stored cleaned.
 An SVG with active content, such as a script, or with a reference to another file is refused
-rather than quietly cleaned. Four things are flagged and never refused: no transparent
+and never cleaned. Four things are flagged and never refused: no transparent
 background, an SVG that only wraps a picture, parts that cleaning removed and ink below a 3:1
 contrast on the surface the logo is for, read from your design system's surfaces. The page shows
 these limits as the server enforces them.
@@ -447,7 +446,7 @@ company:" followed by the inputs.
   made with.
 
 Group defaults in a tool policy seed new work only when they are saved in the current
-`[{ groups, values }]` shape. A policy that still has defaults in the older flat shape applies
+`[{ groups, values }]` format. A policy that still has defaults in the older flat format applies
 none of them, and the policy editor marks that policy, with a choice to apply them when you next save.
 
 For example, to fill a data sheet's partner logo by mode and its details line from the contact:

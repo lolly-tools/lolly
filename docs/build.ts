@@ -479,7 +479,7 @@ const pages: Page[] = [
   { slug: 'work-account-lifecycle', title: 'Account data controls', src: 'work/account-lifecycle.md', pathway: 'managers', canonicalPath: 'manage/account-data-controls', contentLicense: 'MPL-2.0', description: 'Owner metadata exports, scoped offboarding, documented limits and review of shared content.' },
   { slug: 'work-invitations', title: 'Invite people and handle requests', src: 'work/invitations.md', pathway: 'managers', canonicalPath: 'manage/invite-people', contentLicense: 'MPL-2.0', description: 'Invite people to the workspace or a project, send invite links, set passwords from a link, and answer requests to join and for access.' },
   { slug: 'work-run-a-partner-programme', title: 'Run a partner programme', src: 'work/run-a-partner-programme.md', pathway: 'managers', canonicalPath: 'manage/run-a-partner-programme', contentLicense: 'MPL-2.0', description: 'For partner teams: what partners get and see, how a programme fits together and where to start, with a guide for each subject.' },
-  { slug: 'partner-portals-mcp', title: 'Co-Branded Partner Portals and Partner MCP Tokens', src: 'partner-portals-mcp.md', pathway: 'managers', canonicalPath: 'manage/partner-portals-mcp', contentLicense: 'CC-BY-SA-4.0', description: 'Compare standalone co-branding with Lolly Work partner programmes and scoped lwt_... MCP service tokens, limits, resources, and revocation rules.' },
+  { slug: 'partner-portals-mcp', title: 'Co-branded partner portals and agent tokens', src: 'partner-portals-mcp.md', pathway: 'managers', canonicalPath: 'manage/partner-portals-mcp', contentLicense: 'CC-BY-SA-4.0', description: 'Give each partner company a co-branded workspace and its AI agents an MCP token, with scopes, limits and what stops when access ends.' },
   { slug: 'work-partner-co-branding', title: 'Co-branding and partner kits', src: 'work/partner-co-branding.md', pathway: 'managers', canonicalPath: 'manage/partner-co-branding', contentLicense: 'MPL-2.0', description: 'Give each partner company its details, logos for light and dark surfaces and a partner kit, and what a co-branded file records.' },
   { slug: 'work-partner-templates', title: 'Partner templates', src: 'work/partner-templates.md', pathway: 'managers', canonicalPath: 'manage/partner-templates', contentLicense: 'MPL-2.0', description: 'Publish ready pieces to a partner programme, fill inputs from each company\'s details, and bring out new versions or retire a template.' },
   { slug: 'work-partner-approvals', title: 'Partner approvals', src: 'work/partner-approvals.md', pathway: 'managers', canonicalPath: 'manage/partner-approvals', contentLicense: 'MPL-2.0', description: 'The reviews a team can turn on, off by default: contact edits, partner kit changes, requests from partners\' agents and one approval for a template\'s variants.' },
@@ -835,7 +835,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'legal', label: 'Lolly for legal teams' },
     ] },
     { label: 'Also in other sections', items: [
-      { slug: 'partner-portals-mcp', label: 'Co-Branded Partner Portals and Partner MCP Tokens' },
+      { slug: 'partner-portals-mcp', label: 'Co-branded partner portals and agent tokens' },
     ] },
   ] },
   builders: { title: 'Automate', groups: [
@@ -913,7 +913,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'content-factory', label: 'Content Matrix and Campaign Factory' },
       { slug: 'collaborating-with-agents', label: 'Collaborating with agents' },
       { slug: 'compare-ai-design-mcps', label: 'AI Design MCPs Compared' },
-      { slug: 'partner-portals-mcp', label: 'Co-Branded Partner Portals and Partner MCP Tokens' },
+      { slug: 'partner-portals-mcp', label: 'Co-branded partner portals and agent tokens' },
       { slug: 'work-renders', label: 'Render jobs and batches' },
     ] },
   ] },
@@ -960,7 +960,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
     ] },
     { label: 'Partners', items: [
       { slug: 'work-run-a-partner-programme', label: 'Run a partner programme' },
-      { slug: 'partner-portals-mcp', label: 'Co-Branded Partner Portals and Partner MCP Tokens' },
+      { slug: 'partner-portals-mcp', label: 'Co-branded partner portals and agent tokens' },
       { slug: 'work-partner-co-branding', label: 'Co-branding and partner kits' },
       { slug: 'work-partner-templates', label: 'Partner templates' },
       { slug: 'work-partner-approvals', label: 'Partner approvals' },

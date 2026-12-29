@@ -443,8 +443,8 @@ repository.
 Changing the driver later does not copy blobs already in PostgreSQL.
 :::
 
-The image sets `NODE_ENV=production`, so a missing secret stops it rather than
-falling back quietly. The pack and an optional built web app are mounted
+The image sets `NODE_ENV=production`, so the server does not start when a secret is
+missing. The pack and an optional built web app are mounted
 read-only, and migrations apply at startup. Nothing in this stack terminates TLS:
 put nginx or Caddy in front, or end TLS at your load balancer and forward to
 `:8787`, then work through [before exposing the server](#before-exposing-the-server).

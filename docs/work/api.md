@@ -231,7 +231,7 @@ Who may sign in when `idp.admission` is set, one email address at a time. See
   status: 'pending' | 'accepted' | 'expired' | 'revoked',
   projects: [{ projectId, name, role, invitedBy: { name } | null }],
   createdVia: 'console' | 'project' | 'request',
-  link,                      // the workspace invite link; only while pending, else null
+  link,                      // the address's personal link; only while pending, else null
   linkVersion, openedAt,     // openedAt: the first sign-in started from a link, or null
   passwordSetup,             // the link may set a password for the address
   password: 'none' | 'set',  // whether the address already has a password
@@ -264,7 +264,7 @@ carries `created: boolean`, and an address handled without one reads
 - One active (unrevoked) invitation per email. Inviting an address that has one returns
   the existing invitation unchanged with `created: false`. A pending invitation that has
   expired is revoked and replaced.
-- `passwordSetup`: the invite link may also set a password for the address, once, while
+- `passwordSetup`: the personal link may also set a password for the address, once, while
   it has none (see [setting a password from the link](invitations.md#setting-a-password-from-the-link)). Honoured only
   for an admin or owner while a `password` entry is configured.
   Whoever holds such a link can set the password, so send the link privately.
@@ -274,7 +274,7 @@ carries `created: boolean`, and an address handled without one reads
 
 ::: note Nothing is emailed
 Send each person their `link`, which opens the
-[invite page](invitations.md#invite-links) for that invitation.
+[invite page](invitations.md#personal-links) for that invitation.
 :::
 
 `signInUrl` is `instance.baseUrl`. Audit actions: `invite.create` (with `via`: `console`, `project`,
@@ -332,7 +332,7 @@ workspace link) and the invitation's link version. The token is never stored. A 
 identifies an invitation and never admits anyone: the person still signs in with the invited
 address.
 New link raises the version, so every earlier link stops working. See
-[invite links](invitations.md#invite-links) for the pages and the sign-in they start.
+[personal links](invitations.md#personal-links) for the pages and the sign-in they start.
 
 **Pages and forms.** Server-rendered HTML in English, with no script.
 
@@ -580,7 +580,7 @@ message instead of adding a second.
   group gives; see [who can see who has access](team-projects.md#who-can-see-who-has-access).
 - `invitations` lists the pending invitations that carry the project and those that expired in
   the last 30 days: `{ id, email, role, createdAt, expiresAt?, status: pending | expired,
-  openedAt?, invitedByName?, passwordSetup, link? }`, where `link` is the invite link for this
+  openedAt?, invitedByName?, passwordSetup, link? }`, where `link` is the personal link for this
   project's entry, while pending.
 - `requests` lists the open requests for the project:
   `{ id, userId, name, email, role, currentRole, note?, createdAt, viaSession?: { id, name } }`.

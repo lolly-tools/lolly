@@ -1,9 +1,7 @@
 # Set up enterprise identity
 
-This runbook is for the operator connecting Lolly Work to an organisation's identity
-provider, with logout, optional assurance claims and machine credentials. Use it with
-[Install](install.md) and [Operations](operations.md). What the settings mean for the people
-signing in is on [Sign-in and sessions](identity.md).
+Connect Lolly Work to your organisation's identity provider, then add sign-out, optional assurance
+claims and service tokens. [Sign-in and sessions](identity.md) covers what people see.
 
 Lolly Work owns organisation sign-in, admission and revocation. Serve the Lolly web shell and Lolly Work on
 the same HTTPS origin. The optional Lolly Content Credentials CA has its own provider
@@ -303,8 +301,8 @@ assigned to another connector cannot be reassigned by this route. Earlier tokens
 date, and resources without an assignment, stay unavailable to SCIM.
 :::
 
-SAML is not implemented. A broker such as Keycloak bridges a SAML-only provider to the OpenID
-Connect that Lolly Work already speaks ([SAML recipe](identity-providers.md#saml)).
+SAML is not implemented. A broker such as Keycloak connects a SAML-only provider to
+Lolly Work through OpenID Connect ([SAML recipe](identity-providers.md#saml)).
 
 ### Service tokens
 

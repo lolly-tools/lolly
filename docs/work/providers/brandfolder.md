@@ -23,7 +23,7 @@ Use the source’s exposure settings to limit which files each group sees.
 :::
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 A single bearer token string: the API key itself.
 

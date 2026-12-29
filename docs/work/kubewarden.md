@@ -1,9 +1,8 @@
 # How Lolly uses Kubewarden
 
-[Kubewarden](https://www.kubewarden.io/) is a policy engine for Kubernetes. Each time
-something asks the cluster to create or change an object, Kubewarden runs its policies
-and admits or refuses the request. This page says where Lolly uses it, what it checks
-and what an administrator can see. Kubewarden is optional, and every Lolly install works without Kubewarden.
+[Kubewarden](https://www.kubewarden.io/) checks each change to a Kubernetes cluster against your
+policies, and admits or refuses the change. Lolly Work has a ready policy set for its pods. Every
+Lolly install works without Kubewarden.
 
 <!--i:eti-grid-->
 ## Where Kubewarden applies
