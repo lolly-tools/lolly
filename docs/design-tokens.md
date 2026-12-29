@@ -198,7 +198,7 @@ When you pick a token-backed colour, the stored value is a reference plus the he
 
 In the sidebar, a token-backed swatch shows its name instead of a hex code. A value typed in by hand shows the hex code.
 
-![A tool's colour row holding a token-backed value, the trigger showing the swatch circle and its name instead of a hex code](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DLinked%26color%3D%257Bcolor.spectrum.donut%257D&width=1440&height=900&dpi=192&waitMs=2000&css=%23tool-canvas%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.input-row%3Ahas%28%5Bdata-color-field%3D%22color%22%5D%29&dark=1&filename=at2-token-linked-swatch)
+![A colour control that shows a pink swatch and the token name Donut](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DLinked%26color%3D%257Bcolor.spectrum.donut%257D&width=1440&height=900&dpi=192&waitMs=2000&css=%23tool-canvas%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.input-row%3Ahas%28%5Bdata-color-field%3D%22color%22%5D%29&dark=1&drive=click%3A%23tool-inputs%20details%3Ahas%28%5Bdata-color-field%3D%22color%22%5D%29%20%3E%20summary%3Bwait%3A800&filename=at2-token-linked-swatch)
 
 The `ref` ties the value to the token. Editing the token or switching themes resolves the value again everywhere. The cached `value` is the fallback on a device that lacks the token. A plain colour string, from a custom pick or an older tool, passes through untouched.
 

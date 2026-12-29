@@ -40,7 +40,7 @@ Lolly Workでは、設定済みのS3、WebDAV、HTTPの送信先へのファイ�
 
 書き出しパネルの**Send to**カードは、接続したサービスにファイルを送ります。Google Drive、Nextcloud、S3バケット、Dropbox、OneDriveに送った後は、**Create a share link**で再アップロードせずにそのサービス上のリンクを作成できます。Shareダイアログの**Share through your cloud**セクションは、`.lolly`ファイルの送信とリンクの作成を1回の操作で行います。リンクパネルには、リンクを開ける人、ファイルの保存場所、リンクの有効期限が表示されます。Shareダイアログの**Links you've shared**では、共有を停止できます。Nextcloudのリンクには、パスワードと有効期限を設定できます。S3のリンクの有効期間は1〜7日で、途中で停止できません。Lollyはファイルのコピーもサインイントークンもサーバーに保持しません。各サービスが受け取る情報は[プライバシー](/info/privacy.html#every-network-request-the-app-can-make)に記載しています。
 
-![書き出しパネル: 形式、サイズ、Copy / Download / Save / Shareのアクション](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&walker=1&dark=1&filename=export-panel)
+![書き出しパネル: 形式、サイズ、Copy / Download / Save / Shareのアクション](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.secondary%257D%26waterColor%3D%257Bcolor.semantic.primary%257D%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D14%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522beach%2522%257D%26filename%3Dform-poster%26options&width=1240&height=800&dpi=192&waitMs=3500&format=svg&walker=1&dark=1&css=%23tool-inputs%7Bdisplay%3Anone%21important%7D%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A.export-protection%20.protection-head%3Bwait%3A400&filename=export-panel)
 
 QR Codeのリンクを含むLolly Designの画像ボックスなど、別のツールのレンダリングをデザインに埋め込んだ場合、親の書き出しにその入れ子のレンダリングが描かれます。SVGとPDFではベクターを保ち、PNG、JPG、WebPではラスタライズされます。埋め込まれたレンダリング自体には透かしも来歴も付きません。付くのは完成したファイルだけです。HTML、Markdown、TXTの書き出しには、合成したレンダリングを含めることはできません。
 
@@ -49,7 +49,7 @@ QR Codeのリンクを含むLolly Designの画像ボックスなど、別のツ�
 
 **Download**の下に、ファイル名と形式メニューが`name.format`という1組で並びます。
 
-![ファイル名欄と形式ピッカーが一体となり、書き出すファイルが1組のname.formatとして表示される](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
+![ファイル名欄と形式ピッカーが一体となり、書き出すファイルが1組のname.formatとして表示される](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
 
 まずファイルの用途を考えます。各カードには、その用途に合う形式が並んでいます。
 
@@ -61,7 +61,7 @@ QR Codeのリンクを含むLolly Designの画像ボックスなど、別のツ�
 
 別の言語のテキストは、利用できるフォントによって処理が変わります。デザインシステムのフォントに該当する文字がある場合、SVGとPDFは字形を整え、右から左の行も含めて読み順にアウトラインとして描きます。該当する文字を持つフォントがない場合、Lollyは[フォールバックフォント](/info/fallback-fonts.html)を使い、書き出しカードにそのフォントを表示します。どのフォールバックフォントも対応していないテキストは、SVGではライブテキストのまま残り、閲覧者のフォントで描かれます。PDF、EPS、WMF、および**Outline fonts**をオンにしたEMFでは、そのテキストは画像になります。文字の見た目はページ上と同じですが、選択も検索もできません。書き出しカードには、該当する文字体系が表示されます。文字をベクターテキストとして残すには、その文字を含むフォントを追加してください。
 
-![Auroraという極細で字間の広いワードマーク。表のSVGの行で説明する純粋なベクターアートワークの例](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DAurora%26weight%3D200%26tracking%3D16%26size%3D200%26full&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
+![Auroraという極細で字間の広いワードマーク。表のSVGの行で説明する純粋なベクターアートワークの例](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1440&height=900&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
 
 ::: details 各形式とその用途
 | 必要なもの | 使用する形式 | 理由 |
@@ -183,7 +183,7 @@ SVGを書き出せるツールの多くは、**Penpotファイル**(`.penpot`)�
 
 Lolly Designから書き出すと、各フレームはPenpotのボードになります。デザインシステムの色とタイポグラフィはAssetsパネルに、トークン一式はTokensパネルに入ります。Penpotは独自のコピーを保持します。Penpotで編集したトークンは、[Lolly Design System Setup](/info/brand-studio.html)でインポートすると戻せます。
 
-![Penpotを選んだ書き出しパネル: .penpotファイルと、ダウンロードの横のSend to Penpot](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-penpot)
+![Penpotを選んだ書き出しパネル: .penpotファイルと、ダウンロードの横のSend to Penpot](/t/url-shot?url=%2F%23%2Ftool%2Fcard%3Fkind%3Dmessage%26size%3Dsquare%26heading%3DDoors%2520open%2520at%252016.00%26body%3DForm%252C%2520Brisbane.%252017%2520July%25202027.%26style%3Deditorial%26ground%3Dlead%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26filename%3Ddoors-open%26options&width=1000&height=640&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&walker=1&format=svg&dark=1&css=%23tool-sidebar%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=exp-penpot)
 
 ファイルを開くには、Penpotを起動してプロジェクトを選び、**Import**を選びます。書き出しパネルからPenpotにサインインした場合は、**Send to Penpot**でファイルをインポートできます。
 

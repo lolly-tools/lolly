@@ -60,7 +60,7 @@ Lolly পুনর্ব্যবহারযোগ্য ব্র্যান�
 
 টুল একবার যাচাই করলে বারবার উৎপাদন সহজ হয়, কারণ প্রতিটি আউটপুট তার লেআউটের নিয়ম পায়। লেখা, আপলোড করা ছবি ও ব্যবহারের অধিকার এখনও যাচাই করা লাগতে পারে এবং Lolly Work তার জন্য শেয়ার করা ক্যাটালগ ও অনুমোদনের ধাপ দেয়। সৃজনশীল দলের জন্য টুলটি সুরক্ষার সীমারেখা: ডেটা, লেখা ও ছবি এখনও আপনি দেন, আর টুল প্রতিটি ফলাফলকে ব্র্যান্ডের নিয়মে রাখে।
 
-![প্রস্তুতকারীর পুরো কাজ: শব্দ টাইপ করা। টুল তৈরির সময়ই টাইপ, রঙ ও ফাঁক ঠিক করা হয়েছে](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![প্রস্তুতকারীর পুরো কাজ: শব্দ টাইপ করা। টুল তৈরির সময়ই টাইপ, রঙ ও ফাঁক ঠিক করা হয়েছে](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 আরও তিনটি পার্থক্য:
 

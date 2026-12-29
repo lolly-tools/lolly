@@ -79,7 +79,7 @@ shells/tui/         src/main.tsx (the full-screen app), src/bridge.ts
 
 웹 앱에는 **Batch**(`#/batch`, `shells/web/src/pro/`)도 포함돼요. 하나 또는 여러 도구에서 많은 행을 한 번에 렌더링하는 스프레드시트 형태의 격자예요. [Batch와 Lolly Multi-edit](/info/batch.html#make-many-versions-of-one-design)을 참고하세요. **Settings → Capabilities**에는 플랫폼이 할 수 있다고 선언한 모든 기능이 나열돼요.
 
-![새로 설치한 앱의 Batch: 도구를 기다리는 빈 행 하나가 있고, 데이터가 들어오기 전부터 스프레드시트 화면과 Render 버튼이 준비되어 있어요](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=ov2-batch-grid)
+![새로 설치한 앱의 Batch: 도구를 기다리는 빈 행 하나가 있고, 데이터가 들어오기 전부터 스프레드시트 화면과 Render 버튼이 준비되어 있어요](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26options&width=1240&height=540&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AH%3Bpress%3Aa%3Bpress%3Al%3Bpress%3Al%3Bpress%3ASpace%3Bpress%3AB%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AF%3Bpress%3Ao%3Bpress%3Ay%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AT%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3Ar%3Bpress%3Aa%3Bpress%3Ac%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=ov2-batch-grid)
 
 <!--i:eti-lock-->
 ## 아키텍처 원칙
@@ -125,7 +125,7 @@ QR 인코딩이나 차트 구성처럼 값을 계산하는 도구는 훅을 추�
 https://lolly.tools/t/qr-code?url=https://example.com&ecl=H
 ```
 
-![그 링크만 있으면 다른 것은 없어도 완성된 파일이 돼요](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Fexample.com%26ecl%3DH%26full&width=760&height=760&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&filename=aud-url-mode-qr)
+![그 링크만 있으면 다른 것은 없어도 완성된 파일이 돼요](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26full&width=1000&height=760&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&filename=aud-url-mode-qr)
 
 매개변수를 바꾸면 다른 파일이 나와요. 이 팔레트는 기준 색상 하나, 색상 조화, 단계 수로 이뤄져요:
 
@@ -180,7 +180,7 @@ CLI는 인수에서 같은 URL 상태를 만들고 같은 파이프라인을 실
 7. **상호작용.** 글을 입력하면 `runtime.setInput`이 호출되어 제약 조건을 적용하고 `onInput`을 호출한 다음 템플릿을 다시 채우고 그려요.
 8. **내보내기.** **Download**가 `runtime.export(node, format)`을 호출하고 셸의 `host.export`가 파일을 만들어요. 래스터, DOM 워커가 만든 벡터, PDF, 문서 또는 `schemas/tool.schema.json`에 있는 다른 형식 중 하나예요. 물리 단위는 형식별로 변환돼요. 메타데이터와 Content Credentials는 형식이 지원하는 경우 임베드돼요. 실험적 도구의 워터마크는 도구가 아니라 호스트가 넣어요. [템플릿과 렌더링](/info/tool-rendering.html)과 [파일 내보내기](/info/exporting.html)에서 내보내기 단계를 다뤄요.
 
-![?options로 여는 내보내기 패널: 파일 이름과 형식의 쌍, 출력 크기, 파일을 쓰는 컨트롤](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=aud-export-popup)
+![?options로 여는 내보내기 패널: 파일 이름과 형식의 쌍, 출력 크기, 파일을 쓰는 컨트롤](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26filename%3Dphase-quote%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-actions&walker=1&format=svg&dark=1&filename=aud-export-popup)
 
 같은 수명 주기가 Tauri에서도, 헤드리스 DOM을 사용하는 CLI에서도 실행되며 CLI 출력은 파일이나 stdout으로 가요.
 

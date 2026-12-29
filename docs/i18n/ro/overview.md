@@ -79,7 +79,7 @@ La lățimea unui telefon, panoul de controale este sus, iar previzualizarea ump
 
 Aplicația web include și **Batch** (`#/batch`, `shells/web/src/pro/`), o grilă de tip foaie de calcul care randează multe rânduri simultan folosind unul sau mai multe instrumente. Vezi [Batch și Lolly Multi-edit](/info/batch.html#make-many-versions-of-one-design). **Settings → Capabilities** listează tot ce declară platforma că poate face.
 
-![Batch la o instalare nouă: un rând gol care așteaptă un instrument, cu suprafața de tip foaie de calcul și butonul Render deja prezente înainte să sosească date](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=ov2-batch-grid)
+![Batch la o instalare nouă: un rând gol care așteaptă un instrument, cu suprafața de tip foaie de calcul și butonul Render deja prezente înainte să sosească date](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26options&width=1240&height=540&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AH%3Bpress%3Aa%3Bpress%3Al%3Bpress%3Al%3Bpress%3ASpace%3Bpress%3AB%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AF%3Bpress%3Ao%3Bpress%3Ay%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AT%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3Ar%3Bpress%3Aa%3Bpress%3Ac%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=ov2-batch-grid)
 
 <!--i:eti-lock-->
 ## Angajamente arhitecturale
@@ -125,7 +125,7 @@ Fiecare intrare poate fi exprimată ca parametru URL, așa că un link este un f
 https://lolly.tools/t/qr-code?url=https://example.com&ecl=H
 ```
 
-![Acel link singur, fără nimic altceva în el, este fișierul finalizat](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Fexample.com%26ecl%3DH%26full&width=760&height=760&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&filename=aud-url-mode-qr)
+![Acel link singur, fără nimic altceva în el, este fișierul finalizat](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26full&width=1000&height=760&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&filename=aud-url-mode-qr)
 
 Schimbă un parametru și obții un fișier diferit. Această paletă înseamnă o culoare de pornire, o armonie și un număr de trepte:
 
@@ -180,7 +180,7 @@ Cineva deschide `https://lolly.tools/t/qr-code?url=https://example.com&ecl=H`:
 7. **Interacțiune.** Tastarea apelează `runtime.setInput`, care aplică restricțiile, apelează `onInput`, completează din nou șablonul și redesenează.
 8. **Export.** **Download** apelează `runtime.export(node, format)`, iar `host.export` al shell-ului produce fișierul: un raster, un vector din parcurgerea DOM-ului, un PDF, un document sau unul dintre celelalte formate din `schemas/tool.schema.json`. Unitățile fizice sunt convertite în funcție de format. Metadatele și Content Credentials sunt încorporate acolo unde formatul le poate conține. Instrumentele experimentale primesc filigranul de la gazdă, nu de la instrument. [Șabloane și randare](/info/tool-rendering.html) și [Exportă un fișier](/info/exporting.html) descriu pasul de export.
 
-![Panoul de export pe care îl deschide ?options: perechea nume de fișier și format, dimensiunea de ieșire și controalele care scriu fișierul](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=aud-export-popup)
+![Panoul de export pe care îl deschide ?options: perechea nume de fișier și format, dimensiunea de ieșire și controalele care scriu fișierul](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26filename%3Dphase-quote%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-actions&walker=1&format=svg&dark=1&filename=aud-export-popup)
 
 Același ciclu de viață rulează în Tauri și în CLI cu un DOM fără interfață grafică, unde rezultatul ajunge într-un fișier sau în stdout.
 

@@ -17,13 +17,13 @@ https://lolly.tools/t/qr-code?url=https%3A%2F%2Fexample.com&color=%23033633&form
 
 The `/t/<id>` path is the canonical form. The address bar shows this form once a tool loads, and Share and the embed URLs build on this form. The hash form `/#/tool/<id>?…` also opens the tool. A bare tool id as the path forwards: `/qr-code?url=…` goes to `/t/qr-code?url=…`.
 
-![A QR code rendered straight from the URL, in the dark green passed as ?color](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Fexample.com%26color%3D%25230c322c&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=exp-url-qr-color&try=1)
-
-Parameters combine. This link sets five inputs, makes the canvas 600 by 600, hides the sidebar and downloads `event-qr.png`:
+Parameters combine. This link sets six inputs, makes the canvas 600 by 600, hides the sidebar and downloads `event-qr.png`:
 
 ```
-/t/qr-code?url=https://example.com/event&color=%230c322c&background=%23ffffff&ecl=H&padding=4&format=png&export&filename=event-qr&w=600&h=600&full
+/t/qr-code?url=https://example.com/event&color=%23033633&eyeColor=%23008657&moduleShape=rounded&eyeShape=rounded&ecl=Q&format=png&export&filename=event-qr&w=600&h=600&full
 ```
+
+![A QR code with rounded modules in dark green and corner eyes in a lighter green](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%253A%252F%252Fexample.com%252Fevent%26color%3D%2523033633%26eyeColor%3D%2523008657%26moduleShape%3Drounded%26eyeShape%3Drounded%26ecl%3DQ%26full&width=900&height=600&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&filename=exp-url-qr-color&try=1)
 
 A chart takes its inputs, its short keys, a canvas size and `full` in the same way:
 

@@ -60,7 +60,7 @@ Lolly, yeniden kullanılabilir marka kurallarını aracın içine koyar: renkler
 
 Bir aracı bir kez denetlemek, tekrarlanabilir üretimi kolaylaştırır; çünkü her çıktı, aracın düzen kurallarını devralır. Metinlerin, yüklenen görsellerin ve kullanım haklarının yine de denetlenmesi gerekebilir; Lolly Work bunun için paylaşılan kataloglar ve onay adımları sağlar. Yaratıcı ekip için araç bir korkuluktur: veriyi, metni ve görseli yine sen getirirsin ve araç her sonucu markaya uygun tutar.
 
-![Üreticinin bütün işi: sözcükleri yazmak. Yazı tipi, renk ve aralıklar araç yapılırken belirlenmişti](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Üreticinin bütün işi: sözcükleri yazmak. Yazı tipi, renk ve aralıklar araç yapılırken belirlenmişti](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Üç fark daha:
 

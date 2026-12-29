@@ -5,9 +5,9 @@ Every control in a tool's sidebar comes from one declaration in `tool.json`: you
 <!--i:eti-sliders-->
 ## Input types
 
-The type decides the control. `qr-code` declares 45 inputs, and `showIf` shows only those that apply to the chosen payload. A web address gets this sidebar:
+The type decides the control. `showIf` hides an input that does not apply. Here the Signage tool shows the controls for a room sign:
 
-![The QR tool's sidebar for a web address - a URL field, colour swatches, a select, a slider and a switch, each generated from one declared input](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
+![The Signage tool with a room sign: the controls on the left and the finished door sign on the right](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D&width=1240&height=860&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A%23tool-inputs%20details%3Afirst-of-type%20%3E%20summary%3Bwait%3A500&filename=aud-manifest-controls)
 
 | Type             | What it produces                                          | UI control          |
 |------------------|-----------------------------------------------------------|---------------------|

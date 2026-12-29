@@ -30,7 +30,7 @@
 
 각 도구의 화면은 둘로 나뉘어 한쪽에 **컨트롤**, 다른 쪽에 실시간 **미리보기**가 있어요. 컨트롤을 바꿀 때마다 미리보기가 갱신되고, 화면에서 본 모습 그대로 내보내져요.
 
-![도구의 분할 보기 - 왼쪽의 컨트롤 스택과 오른쪽에서 실시간으로 그려지는 그룹형 막대 차트](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3Fct%3Dbar%26t%3DExample%2520data%26st%3DSample%2520values%252C%2520not%2520a%2520real%2520dataset%26d%3DMonth%252CSeries%2520A%252CSeries%2520B%252CSeries%2520C%250AJan%252C12%252C9%252C5%250AFeb%252C18%252C14%252C7%250AMar%252C24%252C17%252C11%250AApr%252C29%252C23%252C15%26lg%3D1&width=1440&height=900&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&filename=vt-tool-split-view)
+![도구의 분할 보기 - 왼쪽의 컨트롤 스택과 오른쪽에서 실시간으로 그려지는 그룹형 막대 차트](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
 
 **Lolly Design**은 예외로, 박스를 끌고 크기를 바꾸고 글을 입력하는 자유 캔버스예요. 전용 상단 막대, 타임라인, 덱 컨트롤이 있어요. 사용법은 [Lolly Design: 자유 캔버스](/info/design.html)를 참고하세요.
 
@@ -39,7 +39,7 @@
 
 도구에는 변경하도록 정해진 입력만 나와요. 작성자가 색상, 레이아웃, 서체, 로직을 고정해 두어서 작업물이 그 규칙을 따라요. 입력에는 텍스트, 슬라이더, 색상 선택기, 드롭다운, 날짜, 이미지 선택기, 반복 행 그룹이 있어요. 접을 수 있는 섹션 안에 있는 입력도 있어요.
 
-![도구의 컨트롤 스택 - 텍스트 입력란, 색상 버튼, 슬라이더만 있고 작성자가 잠근 나머지 항목은 없어요](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&filename=use-tool-inputs)
+![도구의 컨트롤 스택 - 텍스트 입력란, 색상 버튼, 슬라이더만 있고 작성자가 잠근 나머지 항목은 없어요](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D4%26color1%3D%2523fac044%26color2%3D%2523ef9275%26color3%3D%2523f39dbd%26color4%3D%25235fcaff%26blend%3Dnormal%26spread%3D95%26blur%3D14%26grain%3D20%26pos1.x%3D12%26pos1.y%3D88%26pos2.x%3D46%26pos2.y%3D62%26pos3.x%3D78%26pos3.y%3D40%26pos4.x%3D88%26pos4.y%3D6%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&css=%23tool-inputs%3Edetails%3Anot%28%3Afirst-of-type%29%7Bdisplay%3Anone%21important%7D&filename=use-tool-inputs)
 
 **디자인을 클릭하면 해당 컨트롤을 찾을 수 있어요.** 미리보기의 요소를 클릭하면 그 컨트롤이 보이도록 스크롤되고 포커스가 맞춰져요. 반복 행 그룹에서는 클릭한 행이 펼쳐져요.
 

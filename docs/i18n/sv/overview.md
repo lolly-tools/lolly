@@ -79,7 +79,7 @@ Vid telefonbredd är kontrollpanelen överst och förhandsvisningen fyller skär
 
 Webbappen innehåller också **Batch** (`#/batch`, `shells/web/src/pro/`), ett rutnät som liknar ett kalkylblad och renderar många rader samtidigt med ett eller flera verktyg. Se [Batch och Lolly Multi-edit](/info/batch.html#make-many-versions-of-one-design). **Settings → Capabilities** listar allt plattformen anger att den kan göra.
 
-![Batch i en ny installation: en tom rad som väntar på ett verktyg, med kalkylbladsytan och knappen Render på plats innan några data har kommit in](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=ov2-batch-grid)
+![Batch i en ny installation: en tom rad som väntar på ett verktyg, med kalkylbladsytan och knappen Render på plats innan några data har kommit in](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26options&width=1240&height=540&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AH%3Bpress%3Aa%3Bpress%3Al%3Bpress%3Al%3Bpress%3ASpace%3Bpress%3AB%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AF%3Bpress%3Ao%3Bpress%3Ay%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AT%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3Ar%3Bpress%3Aa%3Bpress%3Ac%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=ov2-batch-grid)
 
 <!--i:eti-lock-->
 ## Arkitekturens åtaganden
@@ -125,7 +125,7 @@ Varje indata kan uttryckas som en URL-parameter, så en länk är en färdig fil
 https://lolly.tools/t/qr-code?url=https://example.com&ecl=H
 ```
 
-![Länken ensam, utan något annat i den, är den färdiga filen](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Fexample.com%26ecl%3DH%26full&width=760&height=760&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&filename=aud-url-mode-qr)
+![Länken ensam, utan något annat i den, är den färdiga filen](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26full&width=1000&height=760&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&filename=aud-url-mode-qr)
 
 Ändra en parameter så får du en annan fil. Den här paletten består av en grundfärg, en harmoni och ett antal steg:
 
@@ -180,7 +180,7 @@ Någon öppnar `https://lolly.tools/t/qr-code?url=https://example.com&ecl=H`:
 7. **Interagera.** När du skriver anropas `runtime.setInput`, som tillämpar begränsningar, anropar `onInput`, fyller i mallen igen och ritar om.
 8. **Exportera.** **Download** anropar `runtime.export(node, format)` och skalets `host.export` skapar filen: ett raster, en vektor från DOM-genomgången, en PDF, ett dokument eller något av de andra formaten i `schemas/tool.schema.json`. Fysiska enheter omvandlas per format. Metadata och Content Credentials bäddas in där formatet kan innehålla dem. Experimentella verktyg får sin vattenstämpel från värden, inte verktyget. [Mallar och rendering](/info/tool-rendering.html) och [Exportera en fil](/info/exporting.html) beskriver exportsteget.
 
-![Exportpanelen som ?options öppnar: paret filnamn och format, utdatastorleken och kontrollerna som skriver filen](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=aud-export-popup)
+![Exportpanelen som ?options öppnar: paret filnamn och format, utdatastorleken och kontrollerna som skriver filen](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26filename%3Dphase-quote%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-actions&walker=1&format=svg&dark=1&filename=aud-export-popup)
 
 Samma livscykel körs i Tauri och i CLI:t med en DOM utan grafiskt gränssnitt, där utdatan går till en fil eller stdout.
 

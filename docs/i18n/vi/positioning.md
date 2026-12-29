@@ -60,7 +60,7 @@ Lolly đặt quy tắc thương hiệu có thể dùng lại vào công cụ: m�
 
 Kiểm tra công cụ một lần giúp việc sản xuất lặp lại dễ hơn, vì mỗi đầu ra kế thừa quy tắc bố cục của nó. Nội dung chữ, hình ảnh tải lên và quyền sử dụng vẫn có thể cần kiểm tra, và Lolly Work cung cấp danh mục dùng chung cùng các bước phê duyệt cho việc đó. Với nhóm sáng tạo, công cụ là hàng rào bảo vệ: bạn vẫn mang đến dữ liệu, nội dung chữ và hình ảnh, và công cụ giữ mọi kết quả đúng chuẩn thương hiệu.
 
-![Toàn bộ công việc của người tạo: gõ các từ. Kiểu chữ, màu sắc và khoảng cách đã được quyết định khi công cụ được tạo](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Toàn bộ công việc của người tạo: gõ các từ. Kiểu chữ, màu sắc và khoảng cách đã được quyết định khi công cụ được tạo](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Ba điểm khác biệt nữa:
 

@@ -60,7 +60,7 @@ Lolly دوبارہ استعمال ہونے والے برانڈ اصول ٹول �
 
 ٹول کو ایک بار جانچنے سے بار بار پیداوار آسان ہوتی ہے، کیونکہ ہر آؤٹ پٹ کو اس کے لے آؤٹ کے اصول ملتے ہیں۔ متن، اپ لوڈ کی گئی تصاویر اور استعمال کے حقوق پھر بھی جانچنے پڑ سکتے ہیں، اور Lolly Work اس کے لیے مشترکہ کیٹلاگ اور منظوری کے مراحل فراہم کرتا ہے۔ تخلیقی ٹیم کے لیے ٹول حفاظتی حد ہے: ڈیٹا، متن اور تصویر اب بھی آپ لاتے ہیں، اور ٹول ہر نتیجے کو برانڈ کے مطابق رکھتا ہے۔
 
-![بنانے والے کا پورا کام: الفاظ ٹائپ کریں۔ ٹائپ، رنگ اور فاصلہ ٹول بناتے وقت ہی طے ہو گئے تھے](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![بنانے والے کا پورا کام: الفاظ ٹائپ کریں۔ ٹائپ، رنگ اور فاصلہ ٹول بناتے وقت ہی طے ہو گئے تھے](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 مزید تین فرق:
 

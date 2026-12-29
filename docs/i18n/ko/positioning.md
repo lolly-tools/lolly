@@ -60,7 +60,7 @@ Lolly는 색상, 글꼴, 도련 여백, 간격, 허용된 입력처럼 재사용
 
 도구를 한 번 확인하면 각 출력이 그 레이아웃 규칙을 물려받으므로 반복 제작이 쉬워져요. 문구, 업로드한 이미지, 사용 권한은 여전히 확인이 필요할 수 있으며, Lolly Work는 이를 위한 공유 카탈로그와 승인 단계를 제공해요. 창작 팀에게 도구는 안전장치예요. 데이터, 문구, 이미지는 여전히 사용자가 가져오고, 도구는 모든 결과가 브랜드에 맞도록 유지해요.
 
-![제작자가 할 일은 단어를 입력하는 것뿐이에요. 서체, 색상, 간격은 도구를 만들 때 정해졌어요](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![제작자가 할 일은 단어를 입력하는 것뿐이에요. 서체, 색상, 간격은 도구를 만들 때 정해졌어요](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 그 밖의 차이 세 가지예요.
 
