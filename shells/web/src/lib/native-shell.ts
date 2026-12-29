@@ -7,6 +7,13 @@ export function isTauriShell(): boolean {
     && typeof (window as { __TAURI_INTERNALS__?: { invoke?: unknown } }).__TAURI_INTERNALS__?.invoke === 'function';
 }
 
+/** iOS and iPadOS in a browser or native web view. An iPad can request a desktop site. */
+export function isAppleMobile(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+
 /**
  * True inside the Tauri MOBILE shell (iOS or Android). The mobile build sets
  * VITE_LOLLY_APP_SHELL; the user-agent test covers a mobile build made before
@@ -18,8 +25,7 @@ export function isTauriMobileShell(): boolean {
   const shell = import.meta.env?.VITE_LOLLY_APP_SHELL;
   if (shell) return shell === 'tauri-mobile';
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
-  return /Android|iPhone|iPad|iPod/.test(ua)
-    || (/Macintosh/.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1);
+  return /Android/.test(ua) || isAppleMobile();
 }
 
 let iosAppStoreOverride: boolean | null = null;

@@ -164,3 +164,31 @@ test('the first tap on Music generator opens the tool without showing the keyboa
     assert.equal(await page.locator('.play-strip:visible').count(), 0);
   } finally { await closeBrowser(); }
 });
+
+test('Music generator offers a sound check only on the first iOS playback', options, async () => {
+  assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin!).hostname));
+  const browser = await getBrowser();
+  try {
+    for (const device of ['iPhone', 'Android']) {
+      const page = await browser.newPage({ ...phone, userAgent: 'Mozilla/5.0 (' + device + ') AppleWebKit/605.1.15' });
+      await page.addInitScript(() => {
+        for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack']) localStorage.setItem(key, '1');
+      });
+      await page.goto(origin + '/#/music?seed=73&bars=16', { waitUntil: 'domcontentloaded' });
+      const play = page.locator('.ms-page [data-play]');
+      const hint = page.locator('.lolly-tooltip-toast').filter({ hasText: 'Silent Mode' });
+      await play.waitFor();
+      assert.equal(await hint.count(), 0);
+      await play.tap();
+      await page.locator('.ms-page.is-playing').waitFor();
+      assert.equal(await hint.count(), device === 'iPhone' ? 1 : 0, device);
+      if (device === 'iPhone') assert.equal(await hint.getAttribute('role'), 'status');
+      await play.tap();
+      assert.equal(await hint.count(), 0);
+      await play.tap();
+      await page.locator('.ms-page.is-playing').waitFor();
+      assert.equal(await hint.count(), 0);
+      await page.close();
+    }
+  } finally { await closeBrowser(); }
+});
