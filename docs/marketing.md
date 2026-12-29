@@ -11,6 +11,6 @@ You need a social card, a certificate and a profile badge today. Lolly makes the
 
 Paste or import a spreadsheet in [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) and get one finished file per row, in the formats and sizes you set. When a campaign spans several social sizes, languages, QR codes and scheduled post dates, follow **[Content Matrix and Campaign Factory](/info/content-factory.html)** to connect Google Sheets or Airtable, pivot thumbnails in **Matrix**, triage **Exceptions** only, and schedule posts on the **Calendar**.
 
-![Lolly Batch export settings: file name, default format, units, DPI and the number of rows to render](/info/shots/use-batch-toolbar.svg)
+![A Batch sheet with four certificates, one name on each row](/info/shots/use-batch-toolbar.svg)
 
 Whoever owns the design system sets the rules once in [Lolly Design System Setup](/info/brand-studio.html). Every file above follows them. If your organisation runs Lolly Work, Lolly Work adds sign-in, shared projects and assets, live work collabs and approvals. See [Use Lolly at your organisation](/info/organisation.html).
