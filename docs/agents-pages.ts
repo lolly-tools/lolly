@@ -228,6 +228,7 @@ and every page there has a markdown twin at the same path with \`.md\` in place 
 | Docs index (llms.txt) | ${u}/llms.txt |
 | Every docs page in one file | ${u}/llms-full.txt |
 | Discovery record (JSON) | ${u}/.well-known/lolly.json |
+| Agent skill (SKILL.md) | ${u}/info/skills/lolly/SKILL.md |
 | HTTP surface (OpenAPI 3.1) | ${u}/openapi.json |
 | Lolly Work overview and evaluation | ${twinUrl(o, 'work-status')} |
 | Lolly Work /api/v1 reference | ${twinUrl(o, 'work-api')} |
@@ -597,6 +598,14 @@ For the full parameter contract, the tool table and worked examples, load the sk
 - In the repository: \`skills/lolly/\`
 - Tool guidance: ${u}/info/skills/tools/<id>/SKILL.md and metadata.json; discover public coverage in ${u}/info/skills/tools/index.json.
 - MCP: \`lolly://skill\` and \`lolly://tool/{id}/skill\` resolve shared and current-profile guidance. A document invitation embeds the actual loaded tool's guidance and supplies access separately.
+
+## 4. Web chats without custom MCP
+
+When a chat client cannot connect to MCP (such as a Gemini Gem on a locked-down account, \`chat.z.ai\`, or a mobile chat app), build editable Lolly links instead of hand-coding SVG:
+
+- Editable link (renders locally in the user's browser): \`${u}/t/{id}?{url-encoded-inputs}\`
+- Direct SVG-native render URL (no auth, no Content Credentials; never put private data in query strings): \`${u}/tool/{id}.svg?{url-encoded-inputs}\`
+- Check tool ids and inputs first in \`${u}/catalog/tools/index.json\` and \`${u}/tools/{id}/tool.json\`.
 `;
 }
 

@@ -8,6 +8,14 @@ notice.
 Builds **within the repository** - depends on sibling workspace packages
 (`@lolly/engine`) / relative paths that only exist in that layout.
 
+## Directory listings
+
+[![Lolly MCP connector rated A on Glama](https://glama.ai/mcp/connectors/io.github.lolly-tools/lolly/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.lolly-tools/lolly)
+
+Browse the 30 tools, check the quality score and test the endpoint online with [MCP Inspector](https://glama.ai/mcp/inspector) on the [Lolly Glama connector listing](https://glama.ai/mcp/connectors/io.github.lolly-tools/lolly).
+
+The server is also published in the Official MCP Registry as `io.github.lolly-tools/lolly` (`streamable-http` remote `https://lolly.tools/api/mcp`, generated from `services/mcp/server.json`).
+
 ## Tool profiles
 
 By default, `tools/list` exposes all 30 tools grouped across five workflows:

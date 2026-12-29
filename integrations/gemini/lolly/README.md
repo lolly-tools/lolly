@@ -23,6 +23,10 @@ Then ask Gemini CLI:
 Use Lolly to make a QR code for https://example.com as an SVG and give me the editable link.
 ```
 
+## Using Lolly in the Gemini web app (`gemini.google.com`)
+
+You can also connect Lolly to Gemini in a browser without installing Gemini CLI. Open [gemini.google.com/customize/connectors](https://gemini.google.com/customize/connectors) (or **Settings > Connected Apps > + Custom**), enter `https://lolly.tools/api/mcp` with no authentication, then mention `@Lolly` in chat. If your Google account blocks custom MCP connectors, create a **Gemini Gem** using the paste-ready prompt in the [Gemini web app section of the MCP guide](https://lolly.tools/info/build/mcp.html#gemini-web-app).
+
 ## Open endpoint, live invitations and Lolly Work
 
 The default `httpUrl` (`https://lolly.tools/api/mcp`) renders vector, data, text and PNG outputs from SVG-native tools with no sign-in. HTML-layout tools such as Design and Chart, print PDFs and video need either a browser-backed server or the local `lolly` CLI.

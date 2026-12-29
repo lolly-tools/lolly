@@ -38,7 +38,9 @@ For a public QR code, use the command above. For an existing file, local browser
 | **Lolly Work org & partner MCP** | Self-hosted `POST /api/v1/mcp` | Scoped service token (`lwt_...`, 1 to 365 days) | Headless CI, org automation, and governed [partner portals](/info/manage/partner-portals-mcp.html) (default 120 calls/min, 2,000 renders/day). Personal invitations stay on `/api/workspace/mcp`. |
 :::
 
-For a terminal setup, see [repository instructions](/info/build/ai-agents.html#instructions-for-a-repository-agent). For chat, see [Install Lolly in ChatGPT](#install-lolly-in-chatgpt).
+For a terminal setup, see [repository instructions](/info/build/ai-agents.html#instructions-for-a-repository-agent). For chat, see [Gemini web app](#gemini-web-app), [Z.ai and GLM](#z-ai-glm), [Install Lolly in ChatGPT](#install-lolly-in-chatgpt) and [any web chat without custom MCP](#any-web-chat).
+
+The public server is listed on [Glama](https://glama.ai/mcp/connectors/io.github.lolly-tools/lolly) (rated A; browse the 30 tools and test online with MCP Inspector) and in the Official MCP Registry as `io.github.lolly-tools/lolly`.
 
 ::: details Copy-paste AGENTS.md / CLAUDE.md snippet (15 lines)
 ```markdown
@@ -174,6 +176,66 @@ The connector uses the public gateway's durable request limits and usage budget,
 Lolly's software uses the [Mozilla Public License 2.0](https://www.mozilla.org/en-US/MPL/2.0/), including its permissions, conditions, warranty disclaimer and limits of liability. Documentation uses [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Assets have their own licences. Using the plugin does not change your rights in your content or grant rights in somebody else's assets. Check agent edits before sharing them. Your agent provider and a private instance's operator may have their own terms.
 
 Installing the plugin grants no account-wide access. Keep invitations private. Document data passes through the connector and invitation relay to your agent provider; see the [privacy policy](/info/privacy.html). Report setup problems through [Lolly's issue tracker](https://github.com/lolly-tools/lolly/issues), and leave private invitations and document content out of public reports.
+:::
+
+<a id="gemini-web-app"></a>
+### Gemini web app (`gemini.google.com`)
+
+Gemini's web app accepts remote Streamable HTTP MCP servers as custom apps (legacy SSE is not supported). No browser extension or Lolly account is needed for the open endpoint.
+
+1. Open [gemini.google.com/customize/connectors](https://gemini.google.com/customize/connectors) (or **Settings > Connected Apps**), then choose **+ Custom** or **Add a custom app**.
+2. Enter `https://lolly.tools/api/mcp` as the MCP server URL with no authentication and save.
+3. In any chat, type `@` and select your Lolly app, then ask for a QR code, badge, card or SVG export.
+
+Personal Google accounts require **Keep Activity** turned on for custom apps, and Workspace, school or regional policies can hide custom MCP settings. For the full browser-backed endpoint (`https://mcp.lolly.tools/mcp`), use OAuth 2.1 with PKCE (`S256`); the server accepts standard HTTPS redirect URLs including `https://vertexaisearch.cloud.google.com/oauth-redirect` and `https://oauth-redirect.googleusercontent.com/...`. If dynamic client registration stalls on the consumer web client, open **Advanced** in the connector dialog and supply the client fields manually.
+
+For terminal workflows, install the Gemini CLI extension at `integrations/gemini/lolly`. On a Gemini account without custom MCP access, create a **Gemini Gem** and paste the [web chat prompt](#any-web-chat) below (optionally attaching `/info/skills/lolly/SKILL.md`).
+
+<a id="z-ai-glm"></a>
+### Z.ai and GLM
+
+Z.ai supports remote MCP servers over Streamable HTTP in its chat completions API (**MCP Server Calling**). Point `server_url` at the open endpoint with no API key required:
+
+```json
+{
+  "model": "glm-4.6",
+  "messages": [
+    { "role": "user", "content": "Make an SVG QR code for https://example.com and share the editable Lolly link." }
+  ],
+  "tools": [
+    {
+      "type": "mcp",
+      "mcp": {
+        "server_label": "lolly",
+        "server_url": "https://lolly.tools/api/mcp",
+        "transport_type": "streamable-http"
+      }
+    }
+  ],
+  "tool_choice": "auto"
+}
+```
+
+Coding clients running on Z.ai's coding plan (such as Claude Code, Cline or Cursor) use the standard [open endpoint configuration](#the-open-endpoint-no-token). In `chat.z.ai` without a custom MCP connector, paste the [web chat prompt](#any-web-chat) below.
+
+<a id="any-web-chat"></a>
+### Any web chat without custom MCP
+
+When a chat client blocks custom MCP servers (a Workspace Gemini account, `chat.z.ai`, free web tiers or a mobile chat app), paste this block into a Gemini Gem, custom instructions or the first message. Every Lolly tool reads its inputs from URL query parameters, so the assistant hands back clickable links that render locally in your browser:
+
+```text
+When the user asks for a graphic, QR code, chart, card, diagram or badge, do not hand-code SVG or fake image markup. Build Lolly URLs instead:
+1. Check https://lolly.tools/agents.md, https://lolly.tools/catalog/tools/index.json and https://lolly.tools/tools/{id}/tool.json (or https://lolly.tools/info/skills/lolly/SKILL.md) before naming tool ids or inputs. Never guess parameter names or asset ids.
+2. Always return an editable link: https://lolly.tools/t/{id}?{url-encoded-inputs}
+   Opening this link renders locally in the user's browser using their active design system.
+3. For browser-free SVG-native tools (such as qr-code), you may also return a direct render URL:
+   https://lolly.tools/tool/{id}.svg?{url-encoded-inputs}
+   (HTML-layout tools like design and chart, print PDFs and video render in the editable link, not /tool/{id}.ext.)
+4. Never place secrets, passwords or private personal data in URL query parameters.
+```
+
+::: warning Query strings are public on hot-link URLs
+`/tool/{id}.{ext}` requests reach the host's access logs and disable Content Credentials. Use `/t/{id}?...` when you want local on-device rendering in the browser.
 :::
 
 ### Open WebUI
