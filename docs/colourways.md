@@ -1,14 +1,13 @@
 # Colourways
 
-A colourway is a lead colour, the colour that sits on the lead and a partner colour, kept in your design system. You choose a colourway for each piece, so one poster can lead with green and the next with coral, and the design system stays as it is.
+A colourway is a set of colours in your design system: a lead colour, a colour for text on the lead and a partner. You choose a colourway for each piece.
 
-A department or a product often has its own colourway. Each person can choose one in **Settings → Appearance**, and the app and each new piece they start then use that colourway ([Make a colourway your own](#make-a-colourway-your-own)).
-
-Lolly Demo, the design system lolly.tools opens with, has six: Spearmint, Morning, Spring, Beach, Afternoon and Midnight. Each holds colours for the light look and the dark look. You make and edit colourways in the **Colours** room of Lolly Design System Setup ([Add colourways to a design system](#add-colourways-to-a-design-system)).
-
-::: figure colourways-looks
-Lolly Demo's six colourways in the light look and the dark look: each has a lead, the colour on the lead and a partner.
+::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
 :::
+
+Lolly Demo has these six, each with a light look and a dark look. You add and edit colourways in the **Colours** room of Lolly Design System Setup ([Add colourways to a design system](#add-colourways-to-a-design-system)).
+
+A department or a product often has its own colourway. Each person can choose one in **Settings → Appearance** for the app and for the new pieces they start ([Make a colourway your own](#make-a-colourway-your-own)).
 
 [Brand architectures](/info/brand-architectures.html#rotating-lead-colour) compares a rotating lead with other brand arrangements. [Lolly Demo in use](/info/lolly-demo-in-use.html) shows the six colourways in use.
 

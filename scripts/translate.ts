@@ -451,6 +451,12 @@ export function extractSiteKeys(): string[] {
   // through the page's t() with computed arguments this scan cannot read.
   for (const w of RENDER_WORDS) keys.add(w);
 
+  // The example bank behind `::: try`: each piece's name and what its picture shows.
+  for (const e of JSON.parse(readFileSync(join(REPO_ROOT, 'docs', 'examples', 'bank.json'), 'utf8')) as Array<{ title: string; alt: string }>) {
+    keys.add(e.title);
+    keys.add(e.alt);
+  }
+
   // The landing content files (see LANDING_SITE_JSON above).
   for (const name of LANDING_SITE_JSON) {
     const p = join(REPO_ROOT, 'docs', 'site', name);

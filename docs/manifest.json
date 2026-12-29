@@ -70,7 +70,20 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "First steps",
-      "headingId": "quickstart"
+      "headingId": "quickstart",
+      "description": "Open a finished piece, change the words and export your own. Then add your brand, bring in your files and make many from one spreadsheet. No account needed."
+    },
+    {
+      "slug": "examples",
+      "title": "Examples",
+      "src": "examples.md",
+      "description": "Posters, tickets, signs, social posts, slides, charts, maps, certificates and QR codes made in Lolly. Open one, change the words and export your own.",
+      "section": "start",
+      "path": "start/examples",
+      "icon": "photos",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "First steps"
     },
     {
       "slug": "what-is-lolly",
@@ -124,13 +137,13 @@
       "slug": "make-something",
       "title": "Make your first file",
       "src": "make-something.md",
-      "description": "Make a QR code for a web address, download it, check that it scans, and save an editable copy you can reopen from Projects. No account needed.",
+      "description": "Change a quote card, download the picture and keep a copy you can edit later. Three short steps in the browser or the app, with no account.",
       "section": "start",
       "path": "start/make-something",
       "icon": "pentool",
       "aliases": [],
       "tools": [
-        "qr-code"
+        "quote-card"
       ],
       "contentLicense": "CC-BY-SA-4.0",
       "renderer": "renderMakeSomethingPage",
@@ -248,6 +261,21 @@
       "aliases": [],
       "tools": [
         "design"
+      ],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Design and templates"
+    },
+    {
+      "slug": "qr-codes",
+      "title": "Make a QR code with your logo",
+      "src": "qr-codes.md",
+      "description": "Make a QR code in your colours with your logo in the centre. Free, with no account, no expiry and no tracking link. Download SVG, PDF or PNG.",
+      "section": "create",
+      "path": "create/qr-codes",
+      "icon": "photos",
+      "aliases": [],
+      "tools": [
+        "qr-code"
       ],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Design and templates"

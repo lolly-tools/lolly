@@ -2272,5 +2272,12 @@
       "anchor": "8-end-the-partnership-on-a-date",
       "label": "8. End the partnership on a date"
     }
+  },
+  "quickstart": {
+    "open-a-file-from-a-link": {
+      "slug": "url-app-links",
+      "anchor": "open-a-file-from-a-link",
+      "label": "Open a file from a link"
+    }
   }
 }
