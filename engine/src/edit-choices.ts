@@ -20,10 +20,10 @@ type Result =
   | { kind: 'review'; patch: Record<string, Scalar> }
   | { kind: 'stale' | 'unavailable' | 'invalid' };
 
-const identifier = (key: string) => /^[a-zA-Z0-9_-]{1,64}$/.test(key)
+const editChoiceId = (key: string) => /^[a-zA-Z0-9_-]{1,64}$/.test(key)
   && !Object.hasOwn(Object.prototype, key) && key !== 'prototype';
 
-function fits(field: Field, value: Scalar): boolean {
+function fitsEditChoice(field: Field, value: Scalar): boolean {
   switch (field.type) {
     case 'number': return Number.isFinite(value);
     case 'boolean': return typeof value === 'boolean';
@@ -32,7 +32,7 @@ function fits(field: Field, value: Scalar): boolean {
   }
 }
 
-function boundary(text: string, offset: number) {
+function editChoiceBoundary(text: string, offset: number) {
   return Number.isSafeInteger(offset) && offset >= 0 && offset <= text.length
     && !(offset && (text.codePointAt(offset - 1) ?? 0) > 0xffff);
 }
@@ -57,16 +57,16 @@ export function proposeEditChoices(
   const patch = new Map<string, Scalar>();
   const spans = new Map<string, { start: number; end: number; value: string }[]>();
   for (const { id, input, before, range, options } of offer.choices) {
-    if (!identifier(id) || seen.has(id) || !Object.hasOwn(answer, id)) return { kind: 'invalid' };
+    if (!editChoiceId(id) || seen.has(id) || !Object.hasOwn(answer, id)) return { kind: 'invalid' };
     seen.add(id);
     const selected = (answer as Record<string, unknown>)[id];
-    if (typeof selected !== 'string' || !identifier(selected) || !Object.hasOwn(options, selected)) return { kind: 'invalid' };
+    if (typeof selected !== 'string' || !editChoiceId(selected) || !Object.hasOwn(options, selected)) return { kind: 'invalid' };
     const matches = current.fields.filter(f => f.id === input);
     const field = matches[0];
-    if (!field || matches.length !== 1 || !identifier(input) || !editableScalar(field)) return { kind: 'unavailable' };
+    if (!field || matches.length !== 1 || !editChoiceId(input) || !editableScalar(field)) return { kind: 'unavailable' };
     if (field.value !== before) return { kind: 'stale' };
     const value = options[selected]!;
-    if (!fits(field, value) || patch.has(input)) return { kind: 'invalid' };
+    if (!fitsEditChoice(field, value) || patch.has(input)) return { kind: 'invalid' };
     if (!range) {
       if (spans.has(input)) return { kind: 'invalid' };
       patch.set(input, value);
@@ -74,7 +74,7 @@ export function proposeEditChoices(
     }
     const [start, end] = range;
     if ((field.type !== 'text' && field.type !== 'longtext') || typeof before !== 'string' || typeof value !== 'string'
-      || !boundary(before, start) || !boundary(before, end) || start > end) return { kind: 'invalid' };
+      || !editChoiceBoundary(before, start) || !editChoiceBoundary(before, end) || start > end) return { kind: 'invalid' };
     const list = spans.get(input) ?? [];
     list.push({ start, end, value });
     spans.set(input, list);
