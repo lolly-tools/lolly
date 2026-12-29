@@ -54,15 +54,22 @@ test('Ask keeps its own field ladder: a page record\'s fields are the record alo
   assert.equal(page.fields[1]!.weight, TITLE_WEIGHT);
 });
 
-test('a page in the reader\'s language leads an English page that matches as well', () => {
+test('pages in the reader\'s language lead, and an English page comes after them by its title', () => {
   const records: DocsRecord[] = [
     { p: 'operate/deployment', t: 'Kubernetes', h: '', a: '', x: 'Run Lolly on Kubernetes.', e: 1 },
-    { p: 'operate/platform-deployment', t: 'Kubernetes', h: '', a: '', x: 'Lolly sur Kubernetes.' },
+    { p: 'operate/deployment', t: 'Kubernetes', h: 'Kubernetes and Rancher', a: 'rancher', x: 'Install the chart.', e: 1 },
+    { p: 'operate/platform-deployment', t: 'Déployer', h: 'Avec des kubernetes privés', a: 'prives', x: 'Un cluster.' },
     { p: 'start/quickstart', t: 'Démarrer', h: '', a: '', x: 'Un cluster kubernetes convient aussi.' },
   ];
-  const order = rankDocs(prepareRecords(records), tokenize('kubernetes')).map((r) => r.rec.p);
-  assert.deepEqual(order, ['operate/platform-deployment', 'operate/deployment', 'start/quickstart'],
-    'a passing mention does not outrank the page named by the query');
+  const hits = rankDocs(prepareRecords(records), tokenize('kubernetes'));
+  assert.deepEqual(hits.map((r) => [r.rec.p, r.rec.h]), [
+    ['operate/platform-deployment', 'Avec des kubernetes privés'],
+    ['operate/deployment', ''],
+    ['start/quickstart', ''],
+    ['operate/deployment', 'Kubernetes and Rancher'],
+  ]);
+  const scores = hits.map((r) => r.score);
+  assert.deepEqual([...scores].sort((a, b) => b - a), scores, 'the app sorts by score again and gets the same order');
 });
 
 test('a Japanese question finds the page that has most of its words', () => {

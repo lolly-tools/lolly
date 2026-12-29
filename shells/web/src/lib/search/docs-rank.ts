@@ -16,8 +16,7 @@
  *    found no page at all: the Export page's intro never says SVG.
  *
  * A locale's index also holds the pages with no translation yet, in English and marked
- * `e`. Their score is halved, so a page in the reader's language leads an English page
- * that matches as well, and a page named by the query still beats a passing mention.
+ * `e`. Pages in the reader's language come first (`ownLanguageFirst`).
  *
  * Ask (lib/ask/retrieve.ts) ranks the same records differently on purpose: it wants
  * the section that answers a question, not the page. It reads `fields`, which this
@@ -51,8 +50,6 @@ export const PAGE_TITLE_WEIGHT = 10;
 /** A page's own record matched somewhere in its contents: below any section's own
  *  text, so a section that uses the term still outranks a page that only contains the term. */
 export const PAGE_CONTENTS_WEIGHT = 0.5;
-/** The share of its score that an English page keeps in another language's index. */
-export const ENGLISH_BODY_FACTOR = 0.5;
 
 /** Fold a raw record list into the prebuilt-haystack shape once. */
 export function prepareRecords(records: unknown): PreparedRecord[] {
@@ -109,13 +106,37 @@ export function rankDocs(records: readonly PreparedRecord[], tokens: readonly st
   });
 }
 
-function rankWith(records: readonly PreparedRecord[], scoreOf: (fields: readonly SearchField[]) => number): RankedDocsRecord[] {
-  const hits: Array<RankedDocsRecord & { i: number }> = [];
+type ScoreOf = (fields: readonly SearchField[]) => number;
+
+function rankWith(records: readonly PreparedRecord[], scoreOf: ScoreOf): RankedDocsRecord[] {
+  const hits: Hit[] = [];
   for (let i = 0; i < records.length; i++) {
     const { rec, search } = records[i]!;
-    const score = scoreOf(search) * (rec.e ? ENGLISH_BODY_FACTOR : 1);
-    if (score > 0) hits.push({ rec, score, i });
+    const score = scoreOf(search);
+    if (score > 0) hits.push({ rec, score, search, i });
   }
   hits.sort((a, b) => b.score - a.score || Number(!!a.rec.h) - Number(!!b.rec.h) || a.i - b.i);
-  return hits.map(({ rec, score }) => ({ rec, score }));
+  return ownLanguageFirst(hits, scoreOf).map(({ rec, score }) => ({ rec, score }));
+}
+
+type Hit = RankedDocsRecord & { search: readonly SearchField[]; i: number };
+
+/** Put the pages in the reader's language ahead of the ones still in English. One
+ *  exception: an English page matched in its title comes before the pages that only
+ *  mention the term, so a search for MCP on the Arabic site finds the MCP page. The
+ *  scores are lowered to follow this order, because the app sorts by score again. */
+function ownLanguageFirst(hits: Hit[], scoreOf: ScoreOf): Hit[] {
+  const own = hits.filter((hit) => !hit.rec.e);
+  const english = hits.filter((hit) => hit.rec.e);
+  if (!own.length || !english.length) return hits;
+  const inTitle = (hit: Hit): boolean => scoreOf(hit.search.filter((field) => field.weight >= TITLE_WEIGHT)) > 0;
+  let named = own.length;
+  while (named && !inTitle(own[named - 1]!)) named--;
+  const titled = english.filter((hit) => !hit.rec.h && inTitle(hit));
+  const order = [...own.slice(0, named), ...titled, ...own.slice(named), ...english.filter((hit) => !titled.includes(hit))];
+  let limit = Infinity;
+  return order.map((hit) => {
+    limit = Math.min(limit, hit.score);
+    return { ...hit, score: limit };
+  });
 }
