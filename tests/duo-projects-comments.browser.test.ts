@@ -141,3 +141,26 @@ test('Projects and both galleries clear the rail, with Music generator only in T
     }
   } finally { await closeBrowser(); }
 });
+
+test('the first tap on Music generator opens the tool without showing the keyboard strip', options, async () => {
+  assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin!).hostname));
+  const browser = await getBrowser();
+  try {
+    const page = await browser.newPage(phone);
+    await page.addInitScript(() => {
+      for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack']) localStorage.setItem(key, '1');
+      document.addEventListener('click', e => {
+        if (!(e.target instanceof Element) || !e.target.closest('.gtile-music-cover')) return;
+        const visible = document.querySelector('.play-strip:not([hidden]), .play-strip-restore:not([hidden])');
+        sessionStorage.setItem('test-music-tap', visible ? 'hints' : 'direct');
+      }, true);
+    });
+    await page.goto(origin + '/#/tools', { waitUntil: 'domcontentloaded' });
+    await page.locator('.gtile-music-cover').tap();
+    await page.waitForURL(/#\/music(?:\?|$)/);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('test-music-tap')), 'direct');
+    await page.goBack();
+    await page.locator('.gtile-music-cover').waitFor();
+    assert.equal(await page.locator('.play-strip:visible').count(), 0);
+  } finally { await closeBrowser(); }
+});
