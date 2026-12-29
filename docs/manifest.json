@@ -203,15 +203,111 @@
     },
     {
       "slug": "install",
-      "title": "Install Lolly",
+      "title": "Lolly on your device",
       "src": "install.md",
-      "description": "Every way to get Lolly: the Mac and Windows apps, the App Store, the Android APK, Linux packages, YunoHost and the container image, and how to check a download.",
+      "description": "Use Lolly on an iPhone, iPhone Duo, iPad, Android phone, Mac, Windows or Linux computer, or open it in any browser. Get the app or start with no download.",
       "section": "start",
       "path": "start/install",
-      "icon": "download",
+      "icon": "phone",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "First steps"
+      "group": "On your device"
+    },
+    {
+      "slug": "iphone",
+      "title": "Lolly on iPhone",
+      "src": "iphone.md",
+      "description": "Make posters, charts, quote cards and maps on an iPhone with a free app and no account. Gestures, Siri, Files and three designs you can open and edit.",
+      "section": "start",
+      "path": "start/iphone",
+      "icon": "phone",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "iphone-duo",
+      "title": "Lolly on iPhone Duo",
+      "src": "iphone-duo.md",
+      "description": "A design app for the folding iPhone Duo: controls on one half and your work on the other, a table layout and slides with your notes below the fold.",
+      "section": "start",
+      "path": "start/iphone-duo",
+      "icon": "foldable",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "ipad",
+      "title": "Lolly on iPad",
+      "src": "ipad.md",
+      "description": "A free design app for iPad with touch, pencil drawing and keyboard shortcuts. Make posters, charts, certificates and slides in your own colours.",
+      "section": "start",
+      "path": "start/ipad",
+      "icon": "tablet",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "android",
+      "title": "Lolly on Android",
+      "src": "android.md",
+      "description": "Make posters, charts, maps and QR codes on an Android phone or a foldable. Install Lolly from Chrome or download the APK. Free, with no account.",
+      "section": "start",
+      "path": "start/android",
+      "icon": "phone",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "mac",
+      "title": "Lolly on Mac",
+      "src": "mac.md",
+      "description": "Download Lolly for a Mac with Apple silicon, or open it in Safari or Chrome. Quick Look, Spotlight, the menu bar icon and keyboard shortcuts.",
+      "section": "start",
+      "path": "start/mac",
+      "icon": "laptop",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "windows",
+      "title": "Lolly on Windows",
+      "src": "windows.md",
+      "description": "Install Lolly on Windows from Edge or Chrome, or download the installer. Open design files from Explorer, record the screen and work offline.",
+      "section": "start",
+      "path": "start/windows",
+      "icon": "laptop",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "linux",
+      "title": "Lolly on Linux",
+      "src": "linux.md",
+      "description": "Install Lolly on Linux from your browser, or get a package for openSUSE, Debian, Ubuntu or Arch, a Flatpak or an AppImage. With the commands to run.",
+      "section": "start",
+      "path": "start/linux",
+      "icon": "terminal",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "browser",
+      "title": "Lolly in a browser",
+      "src": "browser.md",
+      "description": "Make graphics, charts and slides in Chrome, Edge, Firefox or Safari with nothing to install and no account. Share a piece by copying its link.",
+      "section": "start",
+      "path": "start/browser",
+      "icon": "globe",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
     },
     {
       "slug": "supported-environments",
@@ -223,7 +319,7 @@
       "icon": "check",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "First steps"
+      "group": "On your device"
     },
     {
       "slug": "creators",
@@ -936,9 +1032,9 @@
     },
     {
       "slug": "casting",
-      "title": "Casting, streaming and dual-display output",
+      "title": "Show your work on a screen",
       "src": "casting.md",
-      "description": "Keep audience output clean across external displays, iPhone Duo, OBS browser sources, speaker routing, WHIP live push and opt-in Cast.",
+      "description": "Put slides, a line-up or a sign on a projector, TV or live stream, with your notes on your own screen. From a computer, iPhone, iPhone Duo or iPad.",
       "section": "create",
       "path": "create/casting",
       "icon": "monitor",

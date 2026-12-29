@@ -70,14 +70,14 @@ test('every file download states its version on its tile', () => {
   }
 });
 
-test('install.md reads the Mac versions from the downloads source', () => {
-  const install = read('docs/install.md');
-  for (const id of ['macos', 'macos-intel']) assert.ok(install.includes(`%download{${id}}`), `install.md should state the ${id} version as %download{${id}}`);
-  const expanded = expandVersionTokens(install, facts, 'docs/install.md');
-  assert.ok(expanded.includes(`The current download is version ${facts.downloads.macos}.`));
+test('mac.md reads the Mac versions from the downloads source', () => {
+  const mac = read('docs/mac.md');
+  for (const id of ['macos', 'macos-intel']) assert.ok(mac.includes(`%download{${id}}`), `mac.md should state the ${id} version as %download{${id}}`);
+  const expanded = expandVersionTokens(mac, facts, 'docs/mac.md');
+  assert.ok(expanded.includes(`Version ${facts.downloads.macos}, for Apple silicon`));
   // 1.1.0 is the last Intel build (Andy, 2026-10-29): its tile stays pinned there.
   assert.equal(facts.downloads['macos-intel'], '1.1.0');
-  assert.ok(expanded.includes('version 1.1.0. Intel Macs are not supported after 1.1.0'));
+  assert.match(expanded, /version 1\.1\.0\]\([^)]+_x64\.dmg\), the last Intel build/);
 });
 
 test('every version token in the docs sources resolves', () => {

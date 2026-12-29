@@ -24,7 +24,15 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Lolly Demo in use | [lolly-demo-in-use.md](lolly-demo-in-use.md) |
 | Questions & answers | [faq.md](faq.md) |
 | Use Lolly at your organisation | [organisation.md](organisation.md) |
-| Install Lolly | [install.md](install.md) |
+| Lolly on your device | [install.md](install.md) |
+| Lolly on iPhone | [iphone.md](iphone.md) |
+| Lolly on iPhone Duo | [iphone-duo.md](iphone-duo.md) |
+| Lolly on iPad | [ipad.md](ipad.md) |
+| Lolly on Android | [android.md](android.md) |
+| Lolly on Mac | [mac.md](mac.md) |
+| Lolly on Windows | [windows.md](windows.md) |
+| Lolly on Linux | [linux.md](linux.md) |
+| Lolly in a browser | [browser.md](browser.md) |
 | Supported environments | [supported-environments.md](supported-environments.md) |
 | Glossary | [glossary.md](glossary.md) |
 | What Lolly Work does today | [work/status.md](work/status.md) |
@@ -73,7 +81,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | The sequence editor | [sequence-editor.md](sequence-editor.md) |
 | Presenting with camera | [presenting.md](presenting.md) |
 | Integrations | [integrations.md](integrations.md) |
-| Casting, streaming and dual-display output | [casting.md](casting.md) |
+| Show your work on a screen | [casting.md](casting.md) |
 | Live pages that take the clicker | [interactive-pages.md](interactive-pages.md) |
 | Agenda screens and programmes | [agenda.md](agenda.md) |
 | Animating: keyframes, depth and a camera | [animating.md](animating.md) |

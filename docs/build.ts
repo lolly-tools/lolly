@@ -293,7 +293,15 @@ const pages: Page[] = [
   { slug: 'lolly-demo-in-use', title: 'Lolly Demo in use', src: 'lolly-demo-in-use.md', pathway: 'quickstart', canonicalPath: 'start/lolly-demo-in-use', contentLicense: 'CC-BY-SA-4.0', description: 'Where Lolly Demo shows up in the app and in the files you export, how to pick a colourway, Clinic\'s do and don\'t, and how to switch to your own design system.' },
   { slug: 'faq', title: 'Questions & answers', src: 'faq.md', pathway: 'quickstart', canonicalPath: 'start/faq', contentLicense: 'CC-BY-SA-4.0', description: 'The things people ask most: why it is free, where your files go, why everything is green, how to get the apps, what to do about WebGPU and who made Lolly.', render: renderFaqPage },
   { slug: 'organisation', title: 'Use Lolly at your organisation', src: 'organisation.md', pathway: 'quickstart', canonicalPath: 'start/organisation', contentLicense: 'CC-BY-SA-4.0', description: 'Reach your organisation\'s Lolly, sign in and see what changes with Lolly Work. What stays on your device, and how to leave.' },
-  { slug: 'install', title: 'Install Lolly', src: 'install.md', pathway: 'quickstart', canonicalPath: 'start/install', contentLicense: 'CC-BY-SA-4.0', description: 'Every way to get Lolly: the Mac and Windows apps, the App Store, the Android APK, Linux packages, YunoHost and the container image, and how to check a download.' },
+  { slug: 'install', title: 'Lolly on your device', src: 'install.md', pathway: 'quickstart', canonicalPath: 'start/install', contentLicense: 'CC-BY-SA-4.0', description: 'Use Lolly on an iPhone, iPhone Duo, iPad, Android phone, Mac, Windows or Linux computer, or open it in any browser. Get the app or start with no download.' },
+  { slug: 'iphone', title: 'Lolly on iPhone', src: 'iphone.md', pathway: 'quickstart', canonicalPath: 'start/iphone', contentLicense: 'CC-BY-SA-4.0', description: 'Make posters, charts, quote cards and maps on an iPhone with a free app and no account. Gestures, Siri, Files and three designs you can open and edit.' },
+  { slug: 'iphone-duo', title: 'Lolly on iPhone Duo', src: 'iphone-duo.md', pathway: 'quickstart', canonicalPath: 'start/iphone-duo', contentLicense: 'CC-BY-SA-4.0', description: 'A design app for the folding iPhone Duo: controls on one half and your work on the other, a table layout and slides with your notes below the fold.' },
+  { slug: 'ipad', title: 'Lolly on iPad', src: 'ipad.md', pathway: 'quickstart', canonicalPath: 'start/ipad', contentLicense: 'CC-BY-SA-4.0', description: 'A free design app for iPad with touch, pencil drawing and keyboard shortcuts. Make posters, charts, certificates and slides in your own colours.' },
+  { slug: 'android', title: 'Lolly on Android', src: 'android.md', pathway: 'quickstart', canonicalPath: 'start/android', contentLicense: 'CC-BY-SA-4.0', description: 'Make posters, charts, maps and QR codes on an Android phone or a foldable. Install Lolly from Chrome or download the APK. Free, with no account.' },
+  { slug: 'mac', title: 'Lolly on Mac', src: 'mac.md', pathway: 'quickstart', canonicalPath: 'start/mac', contentLicense: 'CC-BY-SA-4.0', description: 'Download Lolly for a Mac with Apple silicon, or open it in Safari or Chrome. Quick Look, Spotlight, the menu bar icon and keyboard shortcuts.' },
+  { slug: 'windows', title: 'Lolly on Windows', src: 'windows.md', pathway: 'quickstart', canonicalPath: 'start/windows', contentLicense: 'CC-BY-SA-4.0', description: 'Install Lolly on Windows from Edge or Chrome, or download the installer. Open design files from Explorer, record the screen and work offline.' },
+  { slug: 'linux', title: 'Lolly on Linux', src: 'linux.md', pathway: 'quickstart', canonicalPath: 'start/linux', contentLicense: 'CC-BY-SA-4.0', description: 'Install Lolly on Linux from your browser, or get a package for openSUSE, Debian, Ubuntu or Arch, a Flatpak or an AppImage. With the commands to run.' },
+  { slug: 'browser', title: 'Lolly in a browser', src: 'browser.md', pathway: 'quickstart', canonicalPath: 'start/browser', contentLicense: 'CC-BY-SA-4.0', description: 'Make graphics, charts and slides in Chrome, Edge, Firefox or Safari with nothing to install and no account. Share a piece by copying its link.' },
   { slug: 'supported-environments', title: 'Supported environments', src: 'supported-environments.md', pathway: 'quickstart', canonicalPath: 'start/supported-environments', contentLicense: 'CC-BY-SA-4.0', description: 'Where the web app\'s WebGPU check has been tested, what to try when your browser is refused and the qualification evidence behind each result.' },
   { slug: 'creators', title: 'Create', src: 'creators.md', pathway: 'creators', canonicalPath: 'create/creators', contentLicense: 'CC-BY-SA-4.0', headingId: 'lolly-for-creators', isHub: true },
   { slug: 'using', title: 'Using Lolly', src: 'using.md', pathway: 'creators', canonicalPath: 'create/using', contentLicense: 'CC-BY-SA-4.0', description: 'Open a tool, change what it lets you change, save the result and share it as a link or a .lolly file, then make the home screen and your library your own.' },
@@ -349,7 +357,7 @@ const pages: Page[] = [
   { slug: 'sequence-editor', title: 'The sequence editor', src: 'sequence-editor.md', pathway: 'creators', canonicalPath: 'create/sequence-editor', contentLicense: 'CC-BY-SA-4.0', description: 'Cut a video in Lolly Design\'s timeline: split, trim, cross-fade, mix sound, mark a range, edit Lottie animations and hand off to Premiere.' },
   { slug: 'presenting', title: 'Presenting with camera', src: 'presenting.md', pathway: 'creators', canonicalPath: 'create/presenting', contentLicense: 'CC-BY-SA-4.0', description: 'Prepare camera framing, a logo and captions over slides or Countdown, with private controls, saved scenes and local recording.' },
   { slug: 'integrations', title: 'Integrations', src: 'integrations.md', pathway: 'creators', canonicalPath: 'create/integrations', contentLicense: 'CC-BY-SA-4.0', description: 'The open source projects, design apps, libraries, channels and agents Lolly works with, each with a link to its guide.' },
-  { slug: 'casting', title: 'Casting, streaming and dual-display output', src: 'casting.md', pathway: 'creators', canonicalPath: 'create/casting', contentLicense: 'CC-BY-SA-4.0', description: 'Keep audience output clean across external displays, iPhone Duo, OBS browser sources, speaker routing, WHIP live push and opt-in Cast.' },
+  { slug: 'casting', title: 'Show your work on a screen', src: 'casting.md', pathway: 'creators', canonicalPath: 'create/casting', contentLicense: 'CC-BY-SA-4.0', description: 'Put slides, a line-up or a sign on a projector, TV or live stream, with your notes on your own screen. From a computer, iPhone, iPhone Duo or iPad.' },
   { slug: 'interactive-pages', title: 'Live pages that take the clicker', src: 'interactive-pages.md', pathway: 'creators', canonicalPath: 'create/interactive-pages', contentLicense: 'CC-BY-SA-4.0', description: 'Give web pages a focus step, scroll stops and automatic movement while the presenter keeps control of the deck.' },
   { slug: 'agenda', title: 'Agenda screens and programmes', src: 'agenda.md', pathway: 'creators', canonicalPath: 'create/agenda', contentLicense: 'CC-BY-SA-4.0', description: 'Turn an event programme into branded screens, an interactive page, video, calendars and PowerPoint slides.' },
   { slug: 'animating', title: 'Animating: keyframes, depth and a camera', src: 'animating.md', pathway: 'creators', canonicalPath: 'create/animating', contentLicense: 'CC-BY-SA-4.0', description: 'Pose a box at one moment, lift it off the page, and fly a camera over the result - keyframes, depth, the scene camera and Lift layers, all on your device.' },
@@ -738,8 +746,6 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'what-is-lolly', label: 'What is Lolly?' },
       { slug: 'how-lolly-works', label: 'How Lolly works' },
       { slug: 'make-something', label: 'Make your first file' },
-      { slug: 'install', label: 'Install Lolly' },
-      { slug: 'supported-environments', label: 'Supported environments' },
     ] },
     { label: 'Product, organisation and vocabulary', items: [
       { slug: 'content-sovereignty', label: 'What is content sovereignty?' },
@@ -753,6 +759,18 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
     { label: 'The Lolly Demo brand', items: [
       { slug: 'lolly-demo', label: 'Meet Lolly Demo' },
       { slug: 'lolly-demo-in-use', label: 'Lolly Demo in use' },
+    ] },
+    { label: 'On your device', items: [
+      { slug: 'install', label: 'Lolly on your device' },
+      { slug: 'iphone', label: 'Lolly on iPhone' },
+      { slug: 'iphone-duo', label: 'Lolly on iPhone Duo' },
+      { slug: 'ipad', label: 'Lolly on iPad' },
+      { slug: 'android', label: 'Lolly on Android' },
+      { slug: 'mac', label: 'Lolly on Mac' },
+      { slug: 'windows', label: 'Lolly on Windows' },
+      { slug: 'linux', label: 'Lolly on Linux' },
+      { slug: 'browser', label: 'Lolly in a browser' },
+      { slug: 'supported-environments', label: 'Supported environments' },
     ] },
   ] },
   creators: { title: 'Create', groups: [
@@ -811,7 +829,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'hdr-editing', label: 'Wide colour and HDR editing' },
       { slug: 'sequence-editor', label: 'The sequence editor' },
       { slug: 'presenting', label: 'Presenting with camera' },
-      { slug: 'casting', label: 'Casting, streaming and dual-display output' },
+      { slug: 'casting', label: 'Show your work on a screen' },
       { slug: 'interactive-pages', label: 'Live pages that take the clicker' },
       { slug: 'agenda', label: 'Agenda screens and programmes' },
       { slug: 'animating', label: 'Animating: keyframes, depth and a camera' },
@@ -1813,6 +1831,12 @@ DOC_ICONS.book = `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><path d="M12 7v14"/><pa
 // 24px stroke style.
 DOC_ICONS.terminal = `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m7 9.5 3 2.5-3 2.5"/><path d="M12.5 15H17"/></svg>`;
 DOC_ICONS.keyboard = appIcon('keyboard');
+// The device guides (docs/install.md and the pages it opens): the four device outlines, in
+// the same stroke. The app registry has none of them.
+DOC_ICONS.phone = `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><rect x="6.5" y="2" width="11" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>`;
+DOC_ICONS.foldable = `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg>`;
+DOC_ICONS.tablet = `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>`;
+DOC_ICONS.laptop = `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><rect x="4" y="4.5" width="16" height="11" rx="2"/><path d="M2 19.5h20"/></svg>`;
 DOC_ICONS.puzzle = `<svg viewBox="0 0 24 24" ${DOC_ICON_S}><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg>`;
 // The AI mark. Mirrors the spark the web shell's /verify view uses for
 // AI-generated content, so the same idea wears the same glyph in both places.
@@ -6284,8 +6308,9 @@ interface SitemapSection { hub: Pathway; label: string; slugs: string[] }
 // BEGIN GENERATED DOCS FOOTER_SECTIONS
 const FOOTER_SECTIONS: SitemapSection[] = [
   { hub: 'quickstart', label: 'Product, organisation and vocabulary', slugs: ['index', 'content-sovereignty', 'suse-brandfolder', 'faq', 'organisation', 'glossary', 'work-status', 'about'] },
-  { hub: 'quickstart', label: 'First steps', slugs: ['examples', 'what-is-lolly', 'how-lolly-works', 'make-something', 'install', 'supported-environments'] },
+  { hub: 'quickstart', label: 'First steps', slugs: ['examples', 'what-is-lolly', 'how-lolly-works', 'make-something'] },
   { hub: 'quickstart', label: 'The Lolly Demo brand', slugs: ['lolly-demo', 'lolly-demo-in-use'] },
+  { hub: 'quickstart', label: 'On your device', slugs: ['install', 'iphone', 'iphone-duo', 'ipad', 'android', 'mac', 'windows', 'linux', 'browser', 'supported-environments'] },
   { hub: 'creators', label: 'Design and templates', slugs: ['using', 'design', 'qr-codes', 'create-a-tool', 'fauna-mascots', 'training-creators', 'training-delivery', 'templates', 'content-factory', 'batch', '3d-studio', 'diagrams', 'chart', 'design-import', 'design-layout', 'darkroom', 'rebrand', 'text-composition', 'utilities', 'email', 'extension'] },
   { hub: 'creators', label: 'Design systems', slugs: ['brand-studio', 'onboard-a-brand', 'brand-architectures', 'kinds-of-communication', 'colourways', 'partners', 'brand-page'] },
   { hub: 'creators', label: 'Find and keep your work', slugs: ['find-your-work', 'sync', 'search', 'dashboard', 'profile', 'ask', 'favourites'] },
@@ -6416,7 +6441,15 @@ const SIDEBAR_ICON: Record<string, string> = {
   'lolly-demo-in-use': 'photos',
   'faq': 'document',
   'organisation': 'people',
-  'install': 'download',
+  'install': 'phone',
+  'iphone': 'phone',
+  'iphone-duo': 'foldable',
+  'ipad': 'tablet',
+  'android': 'phone',
+  'mac': 'laptop',
+  'windows': 'laptop',
+  'linux': 'terminal',
+  'browser': 'globe',
   'supported-environments': 'check',
   'creators': 'palette',
   'using': 'pentool',
