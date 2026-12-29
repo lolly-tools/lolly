@@ -1555,6 +1555,46 @@
       "slug": "formats",
       "anchor": "bringing-files-in",
       "label": "Bringing files in"
+    },
+    "replace-the-board": {
+      "slug": "design-import",
+      "anchor": "choose-how-the-file-comes-in",
+      "label": "Choose how the file comes in"
+    },
+    "as-artboards": {
+      "slug": "design-import",
+      "anchor": "choose-how-the-file-comes-in",
+      "label": "Choose how the file comes in"
+    },
+    "as-timed-scenes": {
+      "slug": "design-import",
+      "anchor": "choose-how-the-file-comes-in",
+      "label": "Choose how the file comes in"
+    },
+    "indesign-limits-and-the-command-line": {
+      "slug": "design-import",
+      "anchor": "indesign-files",
+      "label": "InDesign files"
+    },
+    "what-an-idml-import-carries": {
+      "slug": "design-import",
+      "anchor": "indesign-files",
+      "label": "InDesign files"
+    },
+    "what-idml-approximates-or-leaves-out": {
+      "slug": "design-import",
+      "anchor": "indesign-files",
+      "label": "InDesign files"
+    },
+    "dxf-limits-and-the-command-line": {
+      "slug": "design-import",
+      "anchor": "dxf-drawings-and-floor-plans",
+      "label": "DXF drawings and floor plans"
+    },
+    "affinity-limits-and-the-command-line": {
+      "slug": "design-import",
+      "anchor": "affinity-files",
+      "label": "Affinity files"
     }
   },
   "sequence-editor": {
@@ -2707,6 +2747,18 @@
       "slug": "music-generator",
       "anchor": "the-tracks",
       "label": "The tracks"
+    }
+  },
+  "generated-music": {
+    "where-the-newer-instruments-sounds-come-from": {
+      "slug": "generated-music",
+      "anchor": "how-the-instruments-are-modelled",
+      "label": "How the instruments are modelled"
+    },
+    "what-you-hear-in-each-genre": {
+      "slug": "generated-music",
+      "anchor": "the-genres-instruments",
+      "label": "The genres’ instruments"
     }
   }
 }
