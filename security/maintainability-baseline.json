@@ -126,10 +126,10 @@
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {
-      "lines": 1509,
-      "largestFunctionLines": 1647,
+      "lines": 1530,
+      "largestFunctionLines": 1644,
       "importFanIn": 1,
-      "importFanOut": 45,
+      "importFanOut": 47,
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {

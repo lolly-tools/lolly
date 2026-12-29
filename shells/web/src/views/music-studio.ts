@@ -75,6 +75,8 @@ import { LofiStation, renderStation, type LofiMix } from '../lib/lofi-station.ts
 import { LOFI_KEYS_NAME, LOFI_LEAD_NAME, LOFI_BASS_NAME } from '../lib/lofi-names.ts';
 import { encodeWav, encodeM4a, pcmFromAudioBuffer } from '../lib/audio-encode.ts';
 import { attachScrub } from '../lib/scrub.ts';
+import { isAppleMobile, isIosAppStoreShell, setPlaybackAudioSession } from '../lib/native-shell.ts';
+import { showTooltipToast } from '../lib/tooltips.ts';
 import { icon } from '../lib/icons.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { instrumentIcon, iconPath, musicIconNode, musicIconBody, strokeSvg } from '../lib/instrument-icons.ts';
@@ -233,6 +235,31 @@ function canUpload(assets: unknown): assets is UploadingAssets {
 interface ProfileWriter { set(p: Profile): Promise<unknown> }
 function canWriteProfile(p: unknown): p is ProfileWriter {
   return typeof p === 'object' && p !== null && 'set' in p && typeof p.set === 'function';
+}
+
+function playbackIndicator(q: <T extends Element>(selector: string) => T): (on: boolean) => void {
+  const transport = q<HTMLElement>('.ms-transport');
+  const playBtn = q<HTMLButtonElement>('[data-play]');
+  const playIcon = q<HTMLElement>('[data-play-icon]');
+  const stopIcon = q<HTMLElement>('[data-stop-icon]');
+  // Web Audio cannot read the Silent Mode switch. Offer a check once per visit.
+  let offerSoundHint = isIosAppStoreShell() || isAppleMobile();
+  let dismissSoundHint: (() => void) | undefined;
+  return (on) => {
+    playIcon.hidden = on; stopIcon.hidden = !on;
+    setPlaybackAudioSession(on);
+    playBtn.setAttribute('aria-label', on ? t('Stop') : t('Play'));
+    playBtn.setAttribute('aria-pressed', String(on));
+    if (!on) {
+      dismissSoundHint?.();
+      dismissSoundHint = undefined;
+    } else if (offerSoundHint && transport.isConnected) {
+      offerSoundHint = false;
+      // Centre above the whole toolbar on tablets to leave Home clear.
+      const anchor = getComputedStyle(transport).position === 'fixed' ? transport : q<HTMLElement>('.ms-bar');
+      dismissSoundHint = showTooltipToast(anchor, t('No sound? Check Silent Mode and volume.'), 5000);
+    }
+  };
 }
 
 export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, host: HostV1, params = ''): void {
@@ -420,7 +447,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   const scroll = q<HTMLElement>('[data-scroll]');
   const spacer = q<HTMLElement>('[data-spacer]');
   const hint = q<HTMLElement>('[data-hint]');
-  const playBtn = q<HTMLButtonElement>('[data-play]');
+  const updateTransport = playbackIndicator(q);
   const pos = q<HTMLElement>('[data-pos]');
   /** Render: its choices are render and play, or a download as M4A or WAV; a download's progress shows on the button. */
   const renderBtn = wireRenderButton(q<HTMLButtonElement>('[data-render]'), (choice) => {
@@ -917,12 +944,9 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     return m;
   }
   const showPlaying = (on: boolean): void => {
-    q<HTMLElement>('[data-play-icon]').hidden = on;
-    q<HTMLElement>('[data-stop-icon]').hidden = !on;
-    playBtn.setAttribute('aria-label', on ? t('Stop') : t('Play'));
-    playBtn.setAttribute('aria-pressed', String(on));
     page.classList.toggle('is-playing', on);
     paintStage();
+    updateTransport(on);
   };
   /**
    * The visualiser's band takes room only while there is sound to show: while a track
