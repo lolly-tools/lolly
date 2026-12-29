@@ -55,7 +55,7 @@ With a tool or a Design document open, type the change in Ask or in [Lolly Searc
 | Reverse the last change from Ask | `undo that` |
 | Reverse the last change of any kind | `undo` |
 
-Type changes in English. In Design, select a layer first and call it *it*. In Search, you see the change before you press **Enter**.
+Type changes in English. In Design, select a layer first, then type *it* for that layer. In Search, you see the change before you press **Enter**.
 
 Colours come from your design system first. Type a hex value for an exact colour. If your words fit two things, Lolly asks which one you mean. Locked controls stay as set.
 
