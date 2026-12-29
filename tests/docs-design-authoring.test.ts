@@ -230,8 +230,8 @@ test('the tool counts distinguish public, local, draft and scoped tools', () => 
   for (const word of curls) assert.equal(word, WORDS[n], 'docs/mcp.md curl check counts the wrong number of tools');
   const surfaces = read('skills/lolly/reference/surfaces.md');
   assert.ok(surfaces.includes(`### The ${n} tools`), `surfaces.md should head its public tool table "The ${n} tools"`);
-  const overview = surfaces.split(`### The ${n} tools`)[1]?.split('| Tool |')[0]?.replace(/\s+/g, ' ');
-  assert.ok(overview && overview.includes(`The public endpoint offers the ${n} operations`), 'scope the table to the public endpoint');
+  const overview = surfaces.split(`### The ${n} tools`)[1]?.split('| Tool |')[0]?.replace(/\s+/g, ' ') ?? '';
+  assert.ok(overview.includes(`The public endpoint offers the ${n} operations`), 'scope the table to the public endpoint');
   assert.ok(overview.includes(`Local stdio adds ${WORDS[PRIVATE_FILE_TOOLS.length]} file and nine live operations to the full and core profiles`));
   assert.ok(overview.includes('The local draft profile offers only `lolly_chat_edit`'));
   const scoped = surfaces.match(/### Scoped file tools\n([\s\S]*?)\n### Resources/);
