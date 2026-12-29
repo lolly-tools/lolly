@@ -50,6 +50,14 @@ A design system from your organisation has a lock and is read-only. Make an edit
 
 Saved work is in **Projects**. Some tools [save as you work](/info/find-your-work.html#which-tools-save-as-you-work), and their unsaved work is in **Projects** too. In the other tools, unsaved work is lost when you close the tab, so press **Save as** first.
 
+## How do I change the language?
+
+Open the menu in the top corner of the home screen and choose **Language**. Lolly has 27. These guides have their own language button beside the search box.
+
+## How do I remove a photo's background?
+
+Add the photo to **Assets**, open the photo and choose **Remove background…**. Lolly saves a cut-out copy, and the photo stays on your device. For a plain backdrop, choose **Colour key**. That method needs no download.
+
 ## Can I share my work as a file instead of a link?
 
 Yes. Choose a **.lolly** file in the Share dialog when the piece has your own photos or a lot of text. One file holds the design, its images and, if you choose, the tool.
