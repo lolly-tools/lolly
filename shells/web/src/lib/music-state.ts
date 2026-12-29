@@ -139,7 +139,7 @@ export function parseMusicState(params: string): MusicState {
   return {
     sections,
     mood,
-    ...(blend ? { blend } : {}),
+    blend,
     seed: Math.floor(num(q.get('seed'), 0, 4294967295) ?? DEFAULT_STATE.seed),
     bars: Math.round(num(q.get('bars'), 4, 512) ?? DEFAULT_STATE.bars),
     bpm: ((v) => v === undefined ? undefined : Math.round(v))(num(q.get('bpm'), BPM_RANGE[0], BPM_RANGE[1])),
@@ -224,6 +224,15 @@ export function fixedStyle(s: MusicState): Partial<LofiStyle> {
  */
 export function shapeBar(s: MusicState): (bar: LofiBar) => LofiBar {
   const retimed = new WeakMap<LofiTuneInfo, LofiTuneInfo>();
+  // The second style can bring its own instruments into the drop. Keep
+  // the person's choices, including replacements for blocked instruments.
+  const fixed: SectionVoices = {};
+  if (s.blend) {
+    if (s.lead) fixed.lead = s.lead;
+    if (s.keys) fixed.keys = s.keys;
+    if (s.bass) fixed.bass = s.bass;
+  }
+  const drop = Object.keys(fixed).length ? { ...fixed, ...s.sections.drop } : s.sections.drop;
   const shift = s.transpose ?? 0;
   const quiet = new Set<string>(s.quiet ?? []);
   // The Aussie birds sprinkled into a style without its own, and the sea laid under one, when a person turned them on.
@@ -240,7 +249,7 @@ export function shapeBar(s: MusicState): (bar: LofiBar) => LofiBar {
     return at;
   };
   return (bar) => {
-    const chosen = s.sections[bar.section];
+    const chosen = bar.section === 'drop' ? drop : s.sections[bar.section];
     // A lead chosen for a kind of section drops a drop's doubling; a bass chosen for one
     // plays alone there (in its stack), with no other bass answering and no croak laid over.
     let out = chosen ? { ...bar, voices: { ...bar.voices, ...chosen, ...(chosen.lead ? { double: undefined } : {}), ...(chosen.bass ? { over: undefined } : {}) } } : bar;

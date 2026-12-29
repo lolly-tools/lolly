@@ -137,9 +137,10 @@ export const genreCard = (mood: LofiMood): LofiMood => genreCardOf(mood);
 /** A card's title: the family's for a family's card ("Lofi", "D&B"), otherwise the genre's. */
 export const cardTitle = (card: LofiMood): string => (genreFamilyOf(card)?.moods[0] === card ? genreFamilyOf(card)!.title : genreTitle(card));
 /** A genre's full title where a flavour should read as its genre first: "Lofi · Late night", "D&B · Dark". */
-export function fullTitle(mood: LofiMood): string {
+export function fullTitle(mood: LofiMood, blend?: LofiMood): string {
   const family = genreFamilyOf(mood);
-  return family ? `${family.title} · ${flavourLabel(mood)}` : genreTitle(mood);
+  const title = family ? `${family.title} · ${flavourLabel(mood)}` : genreTitle(mood);
+  return blend ? `${title} × ${fullTitle(blend)}` : title;
 }
 
 /** Which group each genre is listed under (a flavour with its genre's first flavour). */

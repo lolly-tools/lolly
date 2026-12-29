@@ -71,7 +71,7 @@ import {
   type LofiBar,
 } from '../../../../engine/src/lofi-compose.ts';
 import { foundRow, FOUND_PERCUSSION, type FoundKind } from '../../../../engine/src/lofi-percussive.ts';
-import { LofiStation, renderStation, type LofiMix, type LofiSettings } from '../lib/lofi-station.ts';
+import { LofiStation, renderStation, type LofiMix } from '../lib/lofi-station.ts';
 import { LOFI_KEYS_NAME, LOFI_LEAD_NAME, LOFI_BASS_NAME } from '../lib/lofi-names.ts';
 import { encodeWav, encodeM4a, pcmFromAudioBuffer } from '../lib/audio-encode.ts';
 import { attachScrub } from '../lib/scrub.ts';
@@ -80,12 +80,12 @@ import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { instrumentIcon, iconPath, musicIconNode, musicIconBody, strokeSvg } from '../lib/instrument-icons.ts';
 import { DIDGE_LEAD, readDidge } from '../../../../engine/src/lofi-straya.ts';
 import { TUNE_CREDIT } from '../../../../engine/src/tune-provenance.ts';
-import { MIX_KEYS, BPM_RANGE, TRANSPOSE_RANGE, FX_FAMILIES, TAG_CHOICES, linkLocksGenre, withGenreLock, parseMusicState, musicStateParams, fixedStyle, shapeBar, composeTrack, barTimes, fxOn, toggleFx, type FxFamily, type MusicState, type SectionVoices } from '../lib/music-state.ts';
+import { MIX_KEYS, BPM_RANGE, TRANSPOSE_RANGE, FX_FAMILIES, TAG_CHOICES, linkLocksGenre, withGenreLock, parseMusicState, musicStateParams, trackSettings, composeTrack, barTimes, fxOn, toggleFx, type FxFamily, type MusicState, type SectionVoices } from '../lib/music-state.ts';
 import { LOFI_KITS, LOFI_KIT_NAME } from '../lib/lofi-drums.ts';
 import { shuffleMusic } from '../lib/music-shuffle.ts';
 import { pillSliderHtml, showPillSlider } from '../components/pill-slider.ts';
 import { mountModal, type ModalHandle } from '../components/modal.ts';
-import { genreTitle, shuffleIconSvg } from '../lib/genre-icons.ts';
+import { fullTitle, genreTitle, shuffleIconSvg } from '../lib/genre-icons.ts';
 import { openGenrePicker } from './music-studio/genre-picker.ts';
 import { genreHeroHtml, lockLine, wireGenreHero, wireGenreLock } from './music-studio/genre-hero.ts';
 import { lofiFlavoursHtml, wireLofiFlavours } from './music-studio/lofi-flavours.ts';
@@ -916,9 +916,6 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     for (const tr of ['lead', 'keys', 'bass', 'drums', 'fx'] as const) if (silent(tr)) m[TRACK_MIX[tr]] = 0;
     return m;
   }
-  function settings(startBar: number): LofiSettings {
-    return { mood: state.mood, drums: state.drums, texture: state.texture, style: fixedStyle(state), startBar, bars: state.bars, shape: shapeBar(state), kit: state.kit, tag: state.tag };
-  }
   const showPlaying = (on: boolean): void => {
     q<HTMLElement>('[data-play-icon]').hidden = on;
     q<HTMLElement>('[data-stop-icon]').hidden = !on;
@@ -969,7 +966,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     station?.stop(0.08);
     if (renderedSrc) stopPlayback();
     const c = ensureAudio();
-    station = new LofiStation(c, master ?? c.destination, state.seed, settings(fromBar), effectiveMix());
+    station = new LofiStation(c, master ?? c.destination, state.seed, trackSettings(state, fromBar), effectiveMix());
     station.setVolume(1);
     station.start();
     follow(fromBar, 0.1);
@@ -1052,7 +1049,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     const job = ++rendering;
     const seconds = times.total + 2.5;
     const octx = new OfflineAudioContext(2, Math.ceil(seconds * 44100), 44100);
-    const offline = new LofiStation(octx, octx.destination, state.seed, { ...settings(0), quality: 'high' }, effectiveMix());
+    const offline = new LofiStation(octx, octx.destination, state.seed, { ...trackSettings(state), quality: 'high' }, effectiveMix());
     offline.fadeOutAt(Math.max(0, seconds - 2.5), 2.5);
     say(t('Rendering…'));
     const buffer = await renderStation(octx, offline, seconds, (done) => {
@@ -1349,8 +1346,8 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   /** A new tune from a change of style, seed or length: checked for blocked instruments, then composed. */
   const newTune = (): void => { const note = renew(); recompose(); if (note) say(note); };
   /** The genre button (its icon and name) and the shuffle button's words, in step with the state. */
-  const paintGenre = (): void => {
-    hero.paint(state.mood);
+  const paintGenre = (lit = false): void => {
+    hero.paint(state.mood, { lit, blend: state.blend });
     flavours.paint(state.mood);
     lock.paint();
     const shuffle = q<HTMLElement>('[data-shuffle]');
@@ -1360,6 +1357,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   };
   const setStyle = (value: string | undefined): void => {
     state.mood = parseMusicState(`style=${value ?? ''}`).mood;
+    delete state.blend;
     paintGenre(); fillOptions(); newTune(); fit();
     step(t('Genre'));
   };
@@ -1439,11 +1437,11 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   listen('[data-shuffle]', 'click', (e, el) => {
     popAgain(el);
     const shift = e instanceof MouseEvent && e.shiftKey;
-    const fixed = shift ? { keep: { mood: state.mood, seed: state.seed } } : shuffleGenres ? {} : { genre: state.mood };
+    const fixed = shift ? { keep: state } : shuffleGenres ? {} : { genre: state.mood };
     const drawn = shuffleMusic(Math.random, { bars: state.bars, after: state.mood, prefs, hidden: genrePrefs.hidden, favourites: genrePrefs.favourites, ...fixed });
     const note = restate({ ...drawn, bars: state.bars, ...(shift && state.transpose ? { transpose: state.transpose } : {}) });
     step(t('Shuffle'));
-    say(`${t('Shuffled')}: ${genreTitle(state.mood)} · ${t('seed')} ${state.seed}${note ? ` ${note}` : ''}`);
+    say(`${t('Shuffled')}: ${fullTitle(state.mood, state.blend)} · ${t('seed')} ${state.seed}${note ? ` ${note}` : ''}`);
   });
   listen('[data-reset]', 'click', () => {
     muted.clear(); solo.clear();
@@ -1834,10 +1832,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   }, () => { projectSlot = null; writeLink(); }, { editing: soundEditing });
   if (openSlot) soundProfile.pending();
   say(HINT);
-  writeLink(); meta(); paintSummaries(); paintGenre(); paintSilent(); sizeSeed(); fitHeight(); fit(); viz.frame();
-  // The genre lights up as the page opens, so a shared link says at once what it plays.
-  hero.paint(state.mood, { lit: true });
-  flavours.paint(state.mood);
+  writeLink(); meta(); paintSummaries(); paintGenre(true); paintSilent(); sizeSeed(); fitHeight(); fit(); viz.frame();
   paintHistoryButtons(page, studioHistory);
   void loadPrefs();
   if (!openSlot) exportOnOpen(page, params, download, say);

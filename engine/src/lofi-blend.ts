@@ -147,6 +147,14 @@ export function blendBars(
   const taggedSecondary = tagDropRuns(secondaryBars);
   const secondaryDrops = secondaryBars.filter((b) => b.section === 'drop');
   const altFlags = taggedPrimary.map((x) => x.alt);
+  // Some arrangements fit one long drop. Let the second style answer
+  // after the first eight bars when there is room for a full phrase.
+  if (!altFlags.includes(true)) {
+    const firstDrop = primaryBars.findIndex(b => b.section === 'drop');
+    let end = firstDrop;
+    while (primaryBars[end]?.section === 'drop') end++;
+    if (end - firstDrop >= 16) altFlags.fill(true, firstDrop + 8, end);
+  }
   let sectionRun = 0;
 
   return primaryBars.map((bar, idx) => {
