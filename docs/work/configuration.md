@@ -233,9 +233,9 @@ replace the offboarding integration.
 | `guestLinks.enabled` | `true` | whether guest-edit links may be minted at all |
 | `guestLinks.maxTtlHours` | `168` | hard cap on any guest link's lifetime |
 | `guestLinks.defaultTtlHours` | `72` | the default offered when minting |
-| `invites.allow` | `admins` | who may invite **new** people by email, from inside Lolly or from the console and `lw invite add`: `owners` (instance owners), `admins` (holders of `user.invite`: admins and owners by default) or `members` (any member not denied `user.invite`). Inviting through a project also needs manager on that project |
-| `invites.domains` | `[]` | when not empty, a new address must be at one of these domains (a leading `@` is dropped, matching is case-insensitive) |
-| `invites.maxTtlHours` | `720` | how long an invitation made from a project stays open; at most 8784 (366 days) |
+| `invites.allow` | `admins` | who may invite **new** people, by email or with an [invite link](invitations.md#one-link-for-many-people), from inside Lolly or from the console and `lw invite`: `owners` (instance owners), `admins` (holders of `user.invite`: admins and owners by default) or `members` (any member not denied `user.invite`). Inviting through a project also needs manager on that project |
+| `invites.domains` | `[]` | when not empty, a new address must be at one of these domains, also through an invite link (a leading `@` is dropped, matching is case-insensitive) |
+| `invites.maxTtlHours` | `720` | how long an invitation made from a project stays open, and the longest an invite link lasts from someone without `user.invite`; at most 8784 (366 days) |
 | `invites.projectRoles` | all four | which project roles may be given by invitation, role change or group grant: any of `viewer`, `commenter`, `editor`, `manager`. A commenter reads and comments but never changes artwork |
 | `invites.passwordDomains` | `[]` | domains whose people usually sign in with email and password, the same rule as `domains`. When every address on a console or project invite is at one of them, "Can set a password" starts ticked, so the invite link also sets the password. It only suggests: the tick stays an admin's choice. See [setting a password from the link](invitations.md#setting-a-password-from-the-link) |
 | `requests.project` | `true` | members may ask for access to a project or session link they cannot open, and viewers may ask to edit. See [asking for access](invitations.md#asking-for-access) |
