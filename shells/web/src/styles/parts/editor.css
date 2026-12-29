@@ -895,7 +895,7 @@ html[data-a11y-motion="reduce"] .fc-zone { animation: none; }
    the bottom of the stage, so lift stage flashes above the sheet near the top bar. */
 .tool-stage[data-design-layout="compact"] .fc-flash {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 60px);
+  top: calc(var(--safe-top, 0px) + 60px);
   bottom: auto;
   z-index: 95;
 }
