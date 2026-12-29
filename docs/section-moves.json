@@ -2760,5 +2760,46 @@
       "anchor": "the-genres-instruments",
       "label": "The genres’ instruments"
     }
+  },
+  "rebrand": {
+    "the-review-screen": {
+      "slug": "rebrand",
+      "anchor": "work-through-the-review-list",
+      "label": "Work through the review list"
+    },
+    "suggestions-and-decisions": {
+      "slug": "rebrand",
+      "anchor": "work-through-the-review-list",
+      "label": "Work through the review list"
+    },
+    "words-you-will-see": {
+      "slug": "rebrand",
+      "anchor": "what-the-cards-mean",
+      "label": "What the cards mean"
+    },
+    "good-to-know": {
+      "slug": "rebrand",
+      "anchor": "open-your-own-deck",
+      "label": "Open your own deck"
+    }
+  },
+  "brand-architectures": {
+    "arrangements-at-a-glance": {
+      "slug": "brand-architectures",
+      "anchor": "which-arrangement-are-you",
+      "label": "Which arrangement are you?"
+    }
+  },
+  "partners": {
+    "how-lolly-handles-two-brands-today": {
+      "slug": "partners",
+      "anchor": "share-your-brand-with-a-partner",
+      "label": "Share your brand with a partner"
+    },
+    "hand-your-brand-skills-to-an-agent": {
+      "slug": "partners",
+      "anchor": "give-each-brand-s-skills-to-an-agent",
+      "label": "Give each brand's skills to an agent"
+    }
   }
 }
