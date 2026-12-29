@@ -50,7 +50,7 @@ import { rememberedOfferedTools, workspaceToolUrl } from '../lib/workspace-tools
 import { installedFetchFile, isToolInstalled } from '../lib/installed-tools.ts';
 import { makeFetchFile } from '../bridge/tool-loader.ts';
 import type { designOutcome } from './design-workspace.ts';
-import { escape } from '../utils.ts';
+import { escape, safeHref } from '../utils.ts';
 import { capabilityLabel, toolSupport } from '../capabilities.ts';
 import { currentLang, docsAppHref, t, tRaw } from '../i18n.ts';
 import { loadExportPrefs } from '../lib/export-prefs.ts';
@@ -710,9 +710,10 @@ function mount404(viewEl: HTMLElement, toolId: string): void {
       <div class="not-found-inner">
         <h1 class="not-found-title">${t('{name} opens in a browser', { name })}</h1>
         <p class="not-found-desc">${t('This app does not include this tool yet. Your workspace has it.')}</p>
-        <a href="${escape(href)}" target="_blank" rel="noopener" class="not-found-home">${t('Open in browser')}</a>
+        <a target="_blank" rel="noopener" class="not-found-home">${t('Open in browser')}</a>
       </div>
     </div>`;
+    if (safeHref(href)) viewEl.querySelector<HTMLAnchorElement>('.not-found-home')!.href = href;
     return;
   }
   document.title = t('Not Found - Lolly');

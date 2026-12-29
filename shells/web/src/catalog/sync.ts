@@ -407,8 +407,11 @@ async function syncWorkspaceData(host: SyncHost, toolText: string, onAssetsReady
     workspace = await getWorkspaceCatalogSnapshot();
   } catch (error) {
     if (error instanceof CatalogRefusedError || catalogRefused() || isCatalogTrustFailure(error)) throw error;
-    setOffline(true, error);
-    host.log('warn', 'Workspace catalog not read; using the saved copy', { error: String(error) });
+    // Bytes that do not match their signature are not a lost connection, so the reason
+    // shown is the one that applies. Either way nothing of this answer is used.
+    if (/out of step/.test(String(error))) noteCatalogIntegrityFailure(error);
+    else setOffline(true, error);
+    host.log('warn', 'Workspace catalog not used; keeping the saved copy', { error: String(error) });
     await onAssetsReady?.();
     return;
   }
