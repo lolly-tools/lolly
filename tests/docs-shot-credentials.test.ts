@@ -420,14 +420,18 @@ test('the glyph is anchored to its corner, and the closed card cannot move it or
   assert.ok(cred, 'expected the .shot-cred rule');
   assert.match(cred[1]!, /position:absolute/);
   assert.match(cred[1]!, /inset-block-end:/, 'the glyph must hang off the bottom edge of its artwork');
-  assert.match(cred[1]!, /inset-inline-end:/, 'the glyph must hang off the inline-end corner');
+  assert.match(cred[1]!, /right:\.7rem/, 'the glyph must hang off the corner where a line ends');
   const line = /\n\.shot-cred-line\{([^}]*)\}/.exec(BUILD_TS);
   assert.ok(line, 'expected the .shot-cred-line rule');
   assert.match(line[1]!, /position:absolute/, 'the card must be out of the flow, or a closed mark reserves its box');
-  // Anchored to the inline END only: the card grows toward inline-start, the side a page
-  // never scrolls to, so a card past the window edge never adds a sideways scroll.
-  assert.match(line[1]!, /inset-inline-end:0/);
-  assert.doesNotMatch(line[1]!, /inset-inline-start/);
+  // Anchored to one edge: the card grows toward the side a page never scrolls to, so a
+  // card past the window edge never adds a sideways scroll. That side follows the
+  // document's direction. A logical inset follows the article's own, and an English
+  // article in an Arabic page scrolled 71 of 290 pages sideways on a phone.
+  assert.match(line[1]!, /right:0/);
+  assert.doesNotMatch(`${cred[1]}${line[1]}`, /inset-inline|left:/);
+  assert.match(BUILD_TS, /\n:where\(html\[dir="rtl"\]\) \.shot-cred\{right:auto;left:\.7rem\}/);
+  assert.match(BUILD_TS, /\n:where\(html\[dir="rtl"\]\) \.shot-cred-line\{right:auto;left:0\}/);
   // Closed means gone, not merely transparent: hidden from the tab order and the
   // accessibility tree while the trigger says aria-expanded="false".
   assert.match(line[1]!, /visibility:hidden/);

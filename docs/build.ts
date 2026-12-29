@@ -4398,10 +4398,11 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
 .docs-figure figcaption .shot-cred{position:relative;inset:auto;display:inline-flex;vertical-align:-.4em;margin-inline-start:.45em;margin-block:-.2rem}
 /* A ::: pillars picture keeps its mark in the top right corner, where every drawing
    leaves room, and the card opens downward over the picture it describes. The drawings
-   are not mirrored for a right-to-left page, so the corner is physical, not logical,
-   and the card grows leftward over the picture in either direction. */
+   are not mirrored for a right-to-left page, so the corner is physical, not logical.
+   The card grows to the side the document never scrolls to, as in docs-credential.css. */
 .md-pillar-art .shot-cred{inset:.55rem .7rem auto auto}
 .md-pillar-art .shot-cred .shot-cred-line{inset-block-end:auto;inset-block-start:calc(100% + .4rem);left:auto;right:0;transform:translateY(-.25rem)}
+:where(html[dir="rtl"]) .md-pillar-art .shot-cred .shot-cred-line{left:0;right:auto}
 .md-pillar-art .shot-cred .shot-cred-line::after{inset-block-start:auto;inset-block-end:100%}
 .docs-content img{height:auto;    max-width: min(100%, 40em);    height: auto;   margin: 0 auto; display: block;}
 /* App screenshots (docs/shots.json captures) read at full column width, framed like a window. */
