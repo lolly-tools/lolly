@@ -56,7 +56,7 @@ test('private routes preserve relay ownership and cookie custody', () => {
 
 test('private host blocks indexing and never serves the public sitemap', () => {
   const source = read('files/private.caddy');
-  assert.match(source, /header X-Robots-Tag "noindex, nofollow"/);
+  assert.match(source, /header \{\n\t\tX-Robots-Tag "noindex, nofollow"\n\t\tdefer\n\t\}/);
   const robots = source.match(/@robots path \/robots\.txt\n\s*handle @robots \{([\s\S]*?)\n\t\}/)?.[1];
   assert.ok(robots, 'private.caddy handles /robots.txt');
   assert.match(robots, /Allow: \//);
