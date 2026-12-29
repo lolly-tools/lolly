@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { InputModelItem } from '../../../../engine/src/inputs.ts';
 import { parseUrlState } from '@lolly/engine';
-import { addressPointer, copyWorkspaceParams, deviceLinkParams, inputParamIds, packableContent, pointerParams } from './tool-url-state.ts';
+import { addressPointer, addressSetsInputs, copyWorkspaceParams, deviceLinkParams, inputParamIds, packableContent, pointerParams } from './tool-url-state.ts';
 import { LINK_CONTENT_MAX } from './url-budget.ts';
 import { encodeAddressModelParam, encodeModelParam } from './url-budget.ts';
 
@@ -14,6 +14,12 @@ test('incoming aliases, vector fields, token companions and dimension aliases tr
   const model = [item({ id: 'boxes', urlKey: 'bx', type: 'blocks' }), item({ id: 'position', urlKey: 'p', type: 'vector' }), item({ id: 'title', urlKey: 't' })];
   const ids = inputParamIds('bx=shape&p.x=70&_restore.t=%7Blabel%7D&width=500&height=400', model);
   for (const id of ['boxes', 'position', 'title', 'w', 'h']) assert.ok(ids.has(id), id);
+});
+
+test('an address sets inputs only when it names one of the tool\'s own', () => {
+  const model = [item({ id: 'url', type: 'url' }), item({ id: 'css', urlKey: 'c' })];
+  for (const query of ['url=https%3A%2F%2Fexample.com', 'c=a%7B%7D', 'format=png&css=']) assert.equal(addressSetsInputs(query, model), true, query);
+  for (const query of ['', 'slot=s1', 'format=png&w=800&template=t']) assert.equal(addressSetsInputs(query, model), false, query);
 });
 
 test('address and content links reconstruct false, cleared defaults, empty collections and long values', () => {

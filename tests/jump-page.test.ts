@@ -54,6 +54,22 @@ test('bare domains get a scheme, names fall back to the host, blanks vanish', { 
   assert.ok(!svg.includes('Ignored'), 'a row with no address leaves no trace');
 });
 
+test('an address that would run code never becomes a link', { skip: SKIP }, async () => {
+  const { svg } = await mount({
+    links: links(
+      ['javascript:alert(1)', 'Script'], ['JaVaScRiPt:alert(1)', 'Mixed case'], ['data:text/html,hi', 'Data'],
+      ['vbscript:x', 'VB'], ['file:///etc/hosts', 'File'], ['blob:https://x.test/1', 'Blob'],
+      ['java\tscript:alert(1)', 'Tab'], [' javascript:alert(1)', 'Space'],
+      ['localhost:8080/a', 'Local'], ['sms:+61400000000', 'Text'],
+    ),
+  });
+  const hrefs = [...svg.matchAll(/<a class="jp-link[^>]*? href="([^"]*)"/g)].map((m) => m[1]!);
+  assert.ok(hrefs.length >= 2);
+  for (const href of hrefs) assert.match(href, /^(?:https:\/\/|sms:)/);
+  assert.ok(hrefs.includes('https://localhost:8080/a'), 'a host with a port still works');
+  for (const label of ['Script', 'Mixed case', 'Data', 'VB', 'File', 'Blob', 'Space']) assert.ok(!svg.includes(`>${label}<`), label);
+});
+
 test('the list caps at ten links', { skip: SKIP }, async () => {
   const rows = Array.from({ length: 14 }, (_, i) => [`https://example.com/${i}`, `L${i}`]);
   const { svg } = await mount({ links: links(...rows) });

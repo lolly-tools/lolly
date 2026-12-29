@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Tool cards sent to Projects: by dragging them onto the tab, from the contextual strip, or from the menu. */
+import type { Profile } from '@lolly-tools/core/host-v1';
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 import { addToolSessions, createProjectsTabDrop, type ToolCard } from '../lib/projects-tab-drop.ts';
@@ -7,7 +8,19 @@ import { flashPlayState, playHaptic, rememberGridReturn, setPlayState } from '..
 import { showUndoToast } from '../lib/undo-toast.ts';
 
 /** What the card shows: the tool as it opens, with the inputs a preconfigured card carries. */
-async function cardOf(id: string, tool: { name: string; openQuery?: string }): Promise<ToolCard> {
+async function cardOf(id: string, tool: { name: string; openQuery?: string }, profile?: Profile | null): Promise<ToolCard> {
+  // Music has its own editor and saved record. Only load its settings on a drop.
+  if (id === 'view:music') {
+    const [project, { parseMusicState }, { shuffleMusic }, { loadMusicPrefs, loadGenrePrefs }] = await Promise.all([
+      import('../lib/music-project.ts'), import('../lib/music-state.ts'), import('../lib/music-shuffle.ts'), import('../lib/music-prefs.ts'),
+    ]);
+    const state = parseMusicState('');
+    const { hidden, favourites } = loadGenrePrefs(profile);
+    Object.assign(state, shuffleMusic(Math.random, { bars: state.bars, prefs: loadMusicPrefs(profile), hidden, favourites }));
+    const name = project.musicProjectTitle(state);
+    const { __toolId, __musicStudio } = project.musicProjectRecord(state, name);
+    return { id: __toolId, name, seed: { __musicStudio } };
+  }
   if (!tool.openQuery) return { id, name: tool.name };
   // Loaded here, on the drop: the engine stays off the path the gallery opens on.
   const [{ parseUrlState }, { getTool }] = await Promise.all([import('@lolly/engine'), import('../bridge/tool-loader.ts')]);
@@ -16,6 +29,7 @@ async function cardOf(id: string, tool: { name: string; openQuery?: string }): P
 }
 
 export interface GalleryToProjectsOptions {
+  profile?: Profile | null;
   /** Resolve a card element by ref so drag/menu trips show busy, committed, and returned states. */
   tileOf?(ref: string): HTMLElement | undefined;
   /** Return-focus grid scope (e.g. 'gallery-tools' or 'gallery-utilities') for cross-route recovery. */
@@ -105,7 +119,7 @@ function returnOriginTile(
   }
 }
 
-/** `toolOf` answers only for a tool this shell can open; a view card or a tool that cannot run here has no session to save. */
+/** `toolOf` answers only for a tool this shell can open; only views with an editable project format can be saved. */
 export function galleryToProjects(
   host: object,
   toolOf: (ref: string) => { name: string; openQuery?: string } | undefined,
@@ -135,7 +149,7 @@ export function galleryToProjects(
       const cards: ToolCard[] = [];
       for (const ref of refs) {
         const tool = toolOf(ref);
-        if (tool) cards.push(await cardOf(ref, tool));
+        if (tool) cards.push(await cardOf(ref, tool, opts.profile));
       }
       if (!cards.length) {
         const reason = t('Could not add to Projects: this item has no editable session.');

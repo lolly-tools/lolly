@@ -28,13 +28,15 @@ import { lofiBarSeconds, type LofiBar } from '../../../../../engine/src/lofi-com
 /** What kind of ear candy a sound is, which sets how readily its chip shows when chips crowd. */
 export type FxKind = 'bird' | 'wave' | 'voice' | 'place' | 'console' | 'sweep' | 'sparkle' | 'other';
 
-interface FxSound { kind: FxKind; glyph: IconName | 'gamepad' | 'guitar' | 'disc'; name: () => string }
+interface FxSound { kind: FxKind; glyph: IconName | 'gamepad' | 'guitar' | 'disc' | 'cat'; name: () => string }
 
 /** The sounds the lane knows, by the composer's voice ids. */
 const SOUNDS: Readonly<Record<string, FxSound>> = {
   magpie: { kind: 'bird', glyph: 'bird', name: () => t('Magpie') },
   kookaburra: { kind: 'bird', glyph: 'bird', name: () => t('Kookaburra') },
   wave: { kind: 'wave', glyph: 'waves', name: () => t('Waves') },
+  ruff: { kind: 'voice', glyph: 'speech', name: () => t('Dog bark') },
+  cat: { kind: 'voice', glyph: 'cat', name: () => t('Cat call') },
   hey: { kind: 'voice', glyph: 'megaphone', name: () => t('Shout') },
   tag: { kind: 'voice', glyph: 'speech', name: () => t('Lolly tag') },
   nature: { kind: 'place', glyph: 'leaf', name: () => t('Outdoor sounds') },
@@ -131,7 +133,7 @@ export function placeChips(moments: readonly FxMoment[], xOf: (m: FxMoment) => n
 
 /** A sound's icon markup in the 24-unit stroke style. */
 const glyphMarkup = (sound: FxSound): string => {
-  if (sound.glyph === 'gamepad' || sound.glyph === 'guitar' || sound.glyph === 'disc') return musicIconBody(sound.glyph);
+  if (sound.glyph === 'gamepad' || sound.glyph === 'guitar' || sound.glyph === 'disc' || sound.glyph === 'cat') return musicIconBody(sound.glyph);
   return /^<svg[^>]*>([\s\S]*)<\/svg>$/.exec(icon(sound.glyph))?.[1] ?? '';
 };
 

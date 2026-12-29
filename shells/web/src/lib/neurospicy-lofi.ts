@@ -16,11 +16,12 @@
  * of the tune, so a link carries neither.
  */
 import type { LofiBar, LofiMood, LofiTuneInfo } from '../../../../engine/src/lofi-compose.ts';
+import { MEOW_MOODS } from '../../../../engine/src/lofi-meow.ts';
 import type { LofiStation } from './lofi-station.ts';
 
 export const LOFI_PREFIX = 'lofi:';
 /** The stations, in picker order. Kept here (not imported) so this module never loads the composer. */
-export const LOFI_STATION_MOODS: readonly LofiMood[] = ['sings', 'sugar', 'sherbert', 'kpop', 'straya', 'arnhem', 'persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'chiptune', 'citypop', 'funk', 'soul', 'rnb', 'nudisco', 'lofiHouse', 'hiphop', 'triphop', 'reggae', 'ska', 'spanish', 'rock', 'punk', 'grunge', 'stoner', 'metal', 'country', 'blues', 'jazz', 'swing', 'fantasy', 'dream', 'shoegaze', 'synthwave', 'acid', 'electro', 'dubstep', 'brostep', 'dnb', 'dnbJump', 'dnbDark', 'dnbLiquid', 'dnbDeep', 'dnbRave', 'salsa', 'surf', 'yacht', 'botanica', 'oompa', 'mandopop', 'cpop', 'breakbeat', 'funkyHouse', 'ukGarage', 'privateSchool', 'noosa', 'jungle', 'trailer', 'italo', 'balearic', 'jingle', 'jingleCarol', 'jingleFireside', 'jingleWall', 'jinglePop', 'jingleRock', 'jingleNutcracker', 'jingleMarket', 'jingleSnow', 'percussive', 'percBuckets', 'percBody', 'percKitchen', 'percBrooms', 'percPipes', 'percWorkshop', 'percCourt', 'percOffice', 'warm', 'lateNight', 'rainy', 'lofiFocus', 'lofiDrift', 'lofiSoul', 'lofiFunk', 'lofiJazz', 'lofiZen', 'lofiCinema'];
+export const LOFI_STATION_MOODS: readonly LofiMood[] = ['sings', 'sugar', 'sherbert', 'kpop', 'straya', 'arnhem', 'persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'chiptune', 'citypop', 'funk', 'soul', 'rnb', 'nudisco', 'lofiHouse', 'hiphop', 'triphop', 'reggae', 'ska', 'spanish', 'rock', 'punk', 'grunge', 'stoner', 'metal', 'country', 'blues', 'jazz', 'swing', 'fantasy', 'dream', 'shoegaze', 'synthwave', 'acid', 'electro', 'dubstep', 'brostep', 'dnb', 'dnbJump', 'dnbDark', 'dnbLiquid', 'dnbDeep', 'dnbRave', 'salsa', 'surf', 'yacht', 'botanica', 'oompa', 'mandopop', 'cpop', 'breakbeat', 'funkyHouse', 'ukGarage', 'privateSchool', 'noosa', 'jungle', 'trailer', 'italo', 'balearic', 'jingle', 'jingleCarol', 'jingleFireside', 'jingleWall', 'jinglePop', 'jingleRock', 'jingleNutcracker', 'jingleMarket', 'jingleSnow', 'percussive', 'percBuckets', 'percBody', 'percKitchen', 'percBrooms', 'percPipes', 'percWorkshop', 'percCourt', 'percOffice', ...MEOW_MOODS, 'warm', 'lateNight', 'rainy', 'lofiFocus', 'lofiDrift', 'lofiSoul', 'lofiFunk', 'lofiJazz', 'lofiZen', 'lofiCinema'];
 /** The Lofi moods: the stations the Mood control moves between. */
 export const LOFI_ONLY_MOODS: readonly LofiMood[] = ['warm', 'lateNight', 'rainy', 'lofiFocus', 'lofiDrift', 'lofiSoul', 'lofiFunk', 'lofiJazz', 'lofiZen', 'lofiCinema'];
 /** Drum and bass and its flavours: the rolling one (`dnb`) first. */
@@ -37,6 +38,7 @@ export const PERCUSSIVE_MOODS: readonly LofiMood[] = ['percussive', 'percBuckets
 export const GENRE_FAMILIES: ReadonlyArray<{ title: string; moods: readonly LofiMood[] }> = [
   { title: 'Lofi', moods: LOFI_ONLY_MOODS },
   { title: 'D&B', moods: DNB_MOODS },
+  { title: 'MeowCore', moods: MEOW_MOODS },
   { title: 'Jingle Bells', moods: JINGLE_MOODS },
   { title: 'Percussive', moods: PERCUSSIVE_MOODS },
 ];
@@ -48,6 +50,7 @@ export function genreFamilyOf(mood: LofiMood): { title: string; moods: readonly 
 export const genreCardOf = (mood: LofiMood): LofiMood => genreFamilyOf(mood)?.moods[0] ?? mood;
 /** A flavour's name on its chip: the genre's own first flavour has a name of its own there. */
 export function flavourLabel(mood: LofiMood): string {
+  if (mood === 'meowcore') return 'Kitten electro';
   if (mood === 'jingle') return 'Sleigh ride';
   if (mood === 'percussive') return 'On stage';
   if (mood === 'percPipes') return 'Tubes';
@@ -55,12 +58,13 @@ export function flavourLabel(mood: LofiMood): string {
   return mood === 'dnb' ? 'Rolling' : LOFI_MOOD_LABEL[mood].replace(/ D&B$/, '');
 }
 /** The Lolly Sings family: the melody-first station and its dance genres, which the Style control moves between. */
-export const LOFI_SINGS_MOODS: readonly LofiMood[] = ['sings', 'sugar', 'sherbert', 'kpop', 'straya', 'arnhem', 'persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'chiptune', 'citypop', 'funk', 'soul', 'rnb', 'nudisco', 'lofiHouse', 'hiphop', 'triphop', 'reggae', 'ska', 'spanish', 'rock', 'punk', 'grunge', 'stoner', 'metal', 'country', 'blues', 'jazz', 'swing', 'fantasy', 'dream', 'shoegaze', 'synthwave', 'acid', 'electro', 'dubstep', 'brostep', 'dnb', 'dnbJump', 'dnbDark', 'dnbLiquid', 'dnbDeep', 'dnbRave', 'salsa', 'surf', 'yacht', 'botanica', 'oompa', 'mandopop', 'cpop', 'breakbeat', 'funkyHouse', 'ukGarage', 'privateSchool', 'noosa', 'jungle', 'trailer', 'italo', 'balearic', 'jingle', 'jingleCarol', 'jingleFireside', 'jingleWall', 'jinglePop', 'jingleRock', 'jingleNutcracker', 'jingleMarket', 'jingleSnow', 'percussive', 'percBuckets', 'percBody', 'percKitchen', 'percBrooms', 'percPipes', 'percWorkshop', 'percCourt', 'percOffice'];
+export const LOFI_SINGS_MOODS: readonly LofiMood[] = ['sings', 'sugar', 'sherbert', 'kpop', 'straya', 'arnhem', 'persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'chiptune', 'citypop', 'funk', 'soul', 'rnb', 'nudisco', 'lofiHouse', 'hiphop', 'triphop', 'reggae', 'ska', 'spanish', 'rock', 'punk', 'grunge', 'stoner', 'metal', 'country', 'blues', 'jazz', 'swing', 'fantasy', 'dream', 'shoegaze', 'synthwave', 'acid', 'electro', 'dubstep', 'brostep', 'dnb', 'dnbJump', 'dnbDark', 'dnbLiquid', 'dnbDeep', 'dnbRave', 'salsa', 'surf', 'yacht', 'botanica', 'oompa', 'mandopop', 'cpop', 'breakbeat', 'funkyHouse', 'ukGarage', 'privateSchool', 'noosa', 'jungle', 'trailer', 'italo', 'balearic', 'jingle', 'jingleCarol', 'jingleFireside', 'jingleWall', 'jinglePop', 'jingleRock', 'jingleNutcracker', 'jingleMarket', 'jingleSnow', 'percussive', 'percBuckets', 'percBody', 'percKitchen', 'percBrooms', 'percPipes', 'percWorkshop', 'percCourt', 'percOffice', ...MEOW_MOODS];
 export const LOFI_MOOD_LABEL: Record<LofiMood, string> = {
   warm: 'Warm', lateNight: 'Late night', rainy: 'Rainy', sings: 'Lolly Sings',
   sugar: 'Sugar', sherbert: 'Sherbert', persian: 'Persian', guzheng: 'Guzheng', koto: 'Koto', kora: 'Kora', afrobeat: 'Afrobeat', amapiano: 'Amapiano', chiptune: 'Chiptune', citypop: 'City pop', nudisco: 'Nu-disco', lofiHouse: 'Lofi house', triphop: 'Trip hop', funk: 'Funk', soul: 'Soul', rnb: 'R&B', ska: 'Ska', punk: 'Punk', grunge: 'Grunge', stoner: 'Stoner rock', shoegaze: 'Shoegaze', acid: 'Acid', hiphop: 'Hip hop', reggae: 'Reggae', spanish: 'Spanish guitar', rock: 'Rock', country: 'Country', blues: 'Blues', jazz: 'Jazz', swing: 'Swing', straya: 'Straya', arnhem: 'Arnhem Land', fantasy: 'Fantasy', dream: 'Dreamscape', kpop: 'K-pop', metal: 'Metal', synthwave: 'Synthwave', electro: 'Electro', dubstep: 'Dubstep', brostep: 'Brostep', dnb: 'D&B', salsa: 'Salsa', surf: 'Surf rock', yacht: 'Yacht rock', botanica: 'Botanica', oompa: 'Oompa', mandopop: 'Mandopop', cpop: 'C-Pop',
   breakbeat: 'Breakbeat', funkyHouse: 'Funky house', ukGarage: 'UK garage', privateSchool: 'Private school piano', noosa: 'Noosacore', jungle: 'Jungle', trailer: 'Trailer', italo: 'Italo disco', balearic: 'Balearic',
   dnbJump: 'Bouncy D&B', dnbDark: 'Dark D&B', dnbLiquid: 'Soaring D&B', dnbDeep: 'Deep D&B', dnbRave: 'Rave D&B',
+  meowcore: 'MeowCore', meowGarage: 'Two-step tabby', meowZoomies: 'Zoomies D&B', meowDub: 'Dubstep growl', meowFunk: 'Catnip funk', meowSwing: 'Alley swing', meowPixel: 'Pixel paws', meowSnow: 'Tinsel pop', meowNap: 'Catnap', meowBounce: 'Puppy bounce',
   jingle: 'Jingle Bells', jingleCarol: 'Carols', jingleFireside: 'Fireside jazz', jingleWall: 'Wall of Sound', jinglePop: 'Christmas pop', jingleRock: 'Rockabilly Christmas', jingleNutcracker: 'Nutcracker', jingleMarket: 'Christmas market', jingleSnow: 'Snowed in',
   percussive: 'Percussive', percBuckets: 'Bucket drumming', percBody: 'Body percussion', percKitchen: 'Kitchen percussion', percBrooms: 'Brooms and boots', percPipes: 'Tube percussion', percWorkshop: 'Workshop percussion', percCourt: 'Basketball court', percOffice: 'Office percussion',
   lofiFocus: 'Focus', lofiDrift: 'Drift', lofiSoul: 'Slow jam', lofiFunk: 'Retro bounce', lofiJazz: 'Bookstore', lofiZen: 'Zen', lofiCinema: 'Cinematic',

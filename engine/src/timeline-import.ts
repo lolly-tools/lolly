@@ -11,8 +11,10 @@ export type TimelineFormat = 'xmeml' | 'fcpxml' | 'otio' | 'edl';
 /** Name the format from content, never from the file name. Returns null for anything else. */
 export function detectTimelineFormat(text: string): TimelineFormat | null {
   const head = text.replace(/^\uFEFF/, '').slice(0, 4096);
-  if (/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE\s+xmeml\s*>\s*)?<xmeml[\s>]/i.test(head)) return 'xmeml';
-  if (/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE\s+fcpxml\s*>\s*)?<fcpxml[\s>]/i.test(head)) return 'fcpxml';
+  // A comment ends at its first "-->". Without that rule a run of comments can be split
+  // in so many ways that a small file holds the page for hours.
+  if (/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*(?:<!DOCTYPE\s+xmeml\s*>\s*)?<xmeml[\s>]/i.test(head)) return 'xmeml';
+  if (/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*(?:<!DOCTYPE\s+fcpxml\s*>\s*)?<fcpxml[\s>]/i.test(head)) return 'fcpxml';
   if (/^\s*\{/.test(head) && /"OTIO_SCHEMA"\s*:\s*"(?:Timeline|Stack)\.\d+"/.test(text.slice(0, 65536))) return 'otio';
   if (/^\s*(?:TITLE:|FCM:|\d{1,6}\s+\S+\s+\S+\s+\S+\s)/m.test(head) && /^\s*\d{1,6}\s+\S+\s+\S+\s+\S+.*\d:\d\d:\d\d[:;.,]\d\d/m.test(text.slice(0, 65536))) return 'edl';
   return null;

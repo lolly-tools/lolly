@@ -15,6 +15,14 @@ html[data-tooltips] [data-tip]::after { display: none; }
   text-align: center; box-shadow: var(--ui-elevation-floating); pointer-events: none; z-index: 2147483647;
 }
 
+/* Keep action names legible over the selection count and other rows. */
+.lolly-tooltip--action {
+  border-radius: var(--ui-radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: 8px 14px;
+}
+
 /* Default: ABOVE the element. */
 [data-tip]::after {
   content: attr(data-tip);

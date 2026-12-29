@@ -32,6 +32,37 @@ test('release builder defaults use immutable image references', async () => {
   }
 });
 
+test('release builders check what they download before it runs', async () => {
+  for (const name of ['deb', 'deb-portable', 'rpm']) {
+    const source = await readFile(path.join(release, `containers/Dockerfile.${name}`), 'utf8');
+    const steps = source.replace(/^\s*#.*$/gm, '').replace(/\\\n/g, ' ').split('\n').filter((line) => line.startsWith('RUN '));
+    for (const step of steps) {
+      assert.doesNotMatch(step, /\|\s*(?:ba|da)?sh\b/, `${name}: a download goes straight into a shell`);
+      assert.doesNotMatch(step, /\bnpm (?:i|install|exec)\b|\bnpx\b/, `${name}: npm installs without a lockfile`);
+      if (/\bcurl\b[^&|]*https?:/.test(step)) assert.match(step, /\| sha256sum -c - .*&& chmod/, `${name}: a download is not checked`);
+      for (const install of step.matchAll(/npm ci --prefix \/opt\/([\w-]+)([^&]*)/g)) {
+        assert.match(install[2] ?? '', /--ignore-scripts/, `${name}: package scripts run`);
+        const folder = path.join(release, 'containers', install[1] ?? '');
+        const manifest = JSON.parse(await readFile(path.join(folder, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
+        const lock = JSON.parse(await readFile(path.join(folder, 'package-lock.json'), 'utf8')) as {
+          packages: Record<string, { version: string; integrity?: string; resolved?: string }>;
+        };
+        for (const [dependency, version] of Object.entries(manifest.dependencies)) {
+          assert.match(version, /^\d+\.\d+\.\d+$/, dependency);
+          assert.equal(lock.packages[`node_modules/${dependency}`]?.version, version, dependency);
+        }
+        for (const [where, entry] of Object.entries(lock.packages)) {
+          if (!where) continue;
+          assert.match(entry.integrity ?? '', /^sha512-/, where);
+          assert.match(entry.resolved ?? '', /^https:\/\/registry\.npmjs\.org\//, where);
+        }
+      }
+    }
+  }
+  const portable = await readFile(path.join(release, 'containers/Dockerfile.deb-portable'), 'utf8');
+  assert.match(portable, /^ARG RUST_TOOLCHAIN=\d+\.\d+\.\d+$/m, 'the Rust toolchain is one named release');
+});
+
 test('Flatpak builds share a pinned container matching the GNOME runtime', async () => {
   const images: string[] = [];
   for (const name of ['flatpak', 'flatpak-repackage']) {

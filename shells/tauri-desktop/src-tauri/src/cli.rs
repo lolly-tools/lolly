@@ -537,6 +537,22 @@ fn build_init_script(job: &CliJob) -> String {
     s
 }
 
+/// The file to write when `--output` is absent: the page's own name for the export, in
+/// the current folder. A `lolly://` link can choose that name, so it has to be a plain file
+/// name. Only `--output`, which the person typed, may name a folder.
+fn page_file_name(filename: Option<String>) -> Result<String, String> {
+    let name = filename.unwrap_or_else(|| "lolly-export".to_string());
+    let plain = !name.is_empty()
+        && !name.starts_with('.')
+        && !name.contains(['/', '\\', ':'])
+        && !name.contains(char::is_control);
+    if plain {
+        Ok(name)
+    } else {
+        Err(format!("{name:?} is not a plain file name. Pass --output=<path> to choose where the file goes"))
+    }
+}
+
 /// Receive the finished export bytes from the web shell's export override and
 /// write them where the user asked, then leave the process running for the
 /// `cli_done` that follows.
@@ -549,11 +565,10 @@ fn cli_write(job: tauri::State<'_, CliJob>, bytes: Vec<u8>, filename: Option<Str
         out.flush().map_err(|e| e.to_string())?;
         eprintln!("lolly: wrote {n} bytes to stdout");
     } else {
-        let target = job
-            .output
-            .clone()
-            .or(filename)
-            .unwrap_or_else(|| "lolly-export".to_string());
+        let target = match &job.output {
+            Some(path) => path.clone(),
+            None => page_file_name(filename)?,
+        };
         std::fs::write(&target, &bytes).map_err(|e| format!("could not write {target}: {e}"))?;
         eprintln!("lolly: wrote {n} bytes to {target}");
     }
@@ -584,6 +599,20 @@ fn cli_log(level: String, msg: String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_supplied_name_never_leaves_the_current_folder() {
+        for name in [
+            "../up.svg", "a/b.svg", "/tmp/abs.svg", "..\\up.svg", "C:\\abs.svg", "C:up.svg", "a.svg:stream",
+            "..", ".", ".profile", "", "two\nlines.svg",
+        ] {
+            assert!(page_file_name(Some(name.into())).is_err(), "{name:?} was accepted");
+        }
+        for name in ["qr-code.svg", "my card (1).png", "a..b.svg", "Größe.pdf"] {
+            assert_eq!(page_file_name(Some(name.into())).as_deref(), Ok(name));
+        }
+        assert_eq!(page_file_name(None).as_deref(), Ok("lolly-export"));
+    }
 
     #[test]
     fn internal_search_mode_is_not_treated_as_an_unknown_gui_flag() {

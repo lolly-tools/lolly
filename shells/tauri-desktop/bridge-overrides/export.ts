@@ -234,7 +234,7 @@ const textReports = new WeakMap<Blob, ExportTextReport>();
 async function deliverCli(blob: Blob, filename: string): Promise<void> {
   try {
     const bytes = Array.from(new Uint8Array(await blob.arrayBuffer()));
-    await invoke('cli_write', { bytes, filename, textReport: textReports.get(blob) ?? null });
+    await invoke('cli_write', { bytes, filename: sanitize(filename), textReport: textReports.get(blob) ?? null });
     await invoke('cli_done');
   } catch (err) {
     // cli_write rejected (e.g. unwritable --output). Report and exit non-zero.

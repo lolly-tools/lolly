@@ -33,6 +33,7 @@ import {
   type ColorSwatch, type DesignPathLayer, type PixelImage, type ViewRegion,
 } from '@lolly/engine';
 import { RasterCrash, rasterInChild } from './raster-child.ts';
+import { SVG_HREF } from './svg-href.ts';
 
 // ── cleaning image references ────────────────────────────────────────────────
 
@@ -56,10 +57,9 @@ function localPath(href: string): string | null {
  * directories a local reference may be inlined from; empty for a supplied file.
  */
 export async function cleanImageRefs(svg: string, roots: readonly string[], depth = 0): Promise<string> {
-  const re = /(\s(?:xlink:)?href\s*=\s*)("([^"]*)"|'([^']*)')/gi;
   const parts: (string | Promise<string>)[] = [];
   let last = 0;
-  for (const m of svg.matchAll(re)) {
+  for (const m of svg.matchAll(SVG_HREF)) {
     parts.push(svg.slice(last, m.index));
     last = m.index! + m[0].length;
     const prefix = m[1]!, value = (m[3] ?? m[4] ?? '').trim();

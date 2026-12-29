@@ -11,12 +11,13 @@
  */
 import type { LiveLead, LofiStyle } from '../../../../engine/src/lofi-compose.ts';
 
-export type InstrumentIcon = 'piano' | 'audioWaveform' | 'guitar' | 'bowed' | 'wind' | 'horn' | 'micVocal' | 'bell' | 'gamepad' | 'drum' | 'disc';
+export type InstrumentIcon = 'piano' | 'audioWaveform' | 'guitar' | 'bowed' | 'wind' | 'horn' | 'micVocal' | 'bell' | 'gamepad' | 'drum' | 'disc' | 'cat';
 
 /** The icons' markup, in the 24-unit stroke style of lib/icons.ts. Lucide (ISC): piano,
  *  guitar, drum, mic-vocal, audio-waveform, gamepad-2, bell, wind and disc-3 (a record). Lolly's own:
  *  a bowed string with its bow, and a horn. */
 const MARKUP: Record<InstrumentIcon, string> = {
+  cat: '<path d="M3 12 4 3l5 4q3-1 6 0l5-4 1 9q1 9-9 9Q2 21 3 12Z"/><path d="M8 12v1m8-1v1m-5 2h2l-1 1zM1 15h5m12 0h5M2 19l4-2m12 0 4 2"/>',
   piano: '<path d="M18.5 8c-1.4 0-2.6-.8-3.2-2A6.87 6.87 0 0 0 2 9v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-8.5C22 9.6 20.4 8 18.5 8"/><path d="M2 14h20"/><path d="M6 14v4"/><path d="M10 14v4"/><path d="M14 14v4"/><path d="M18 14v4"/>',
   guitar: '<path d="m11.9 12.1 4.514-4.514"/><path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z"/><path d="m6 16 2 2"/><path d="M8.2 9.9C8.7 8.8 9.8 8 11 8c2.8 0 5 2.2 5 5 0 1.2-.8 2.3-1.9 2.8l-.9.4A2 2 0 0 0 12 18a4 4 0 0 1-4 4c-3.3 0-6-2.7-6-6a4 4 0 0 1 4-4 2 2 0 0 0 1.8-1.2z"/>',
   drum: '<path d="m2 2 8 8"/><path d="m22 2-8 8"/><ellipse cx="12" cy="9" rx="10" ry="5"/><path d="M7 13.4v7.9"/><path d="M12 14v8"/><path d="M17 13.4v7.9"/><path d="M2 9v8a10 5 0 0 0 20 0V9"/>',
@@ -31,7 +32,7 @@ const MARKUP: Record<InstrumentIcon, string> = {
 };
 
 const KEYS: Record<LofiStyle['keys'], InstrumentIcon> = {
-  rhodes: 'piano', felt: 'piano', wurli: 'piano', honky: 'piano', organ: 'piano', houseOrgan: 'piano',
+  catChoir: 'cat', catPluck: 'cat', rhodes: 'piano', felt: 'piano', wurli: 'piano', honky: 'piano', organ: 'piano', houseOrgan: 'piano',
   pluck: 'audioWaveform', pad: 'audioWaveform', supersaw: 'audioWaveform', acidArp: 'audioWaveform', future: 'audioWaveform', pumpStack: 'audioWaveform', modernPiano: 'piano',
   nylon: 'guitar', clean: 'guitar', fuzz: 'guitar', wall: 'guitar', steel: 'guitar', banjo: 'guitar', jazzbox: 'guitar', crunch: 'guitar', heavy: 'guitar', buzzsaw: 'guitar', wah: 'guitar', electric: 'guitar', harp: 'guitar',
   tar: 'guitar', santur: 'guitar', zheng: 'guitar', koto: 'guitar', shamisen: 'guitar', kora: 'guitar',
@@ -39,7 +40,7 @@ const KEYS: Record<LofiStyle['keys'], InstrumentIcon> = {
   surf: 'guitar', combo: 'piano', horns: 'horn', didgeridoo: 'wind', yidaki: 'wind',
 };
 const LEADS: Record<LiveLead, InstrumentIcon> = {
-  vibes: 'bell', bells: 'bell', kalimba: 'bell', balafon: 'bell', glockenspiel: 'bell', celesta: 'bell', musicbox: 'bell', bottles: 'bell', pans: 'bell', pipes: 'wind',
+  kitten: 'cat', meow: 'cat', catTrill: 'cat', vibes: 'bell', bells: 'bell', kalimba: 'bell', balafon: 'bell', glockenspiel: 'bell', celesta: 'bell', musicbox: 'bell', bottles: 'bell', pans: 'bell', pipes: 'wind',
   flute: 'wind', panflute: 'wind', ney: 'wind', shakuhachi: 'wind', dizi: 'wind', clarinet: 'wind', harmonica: 'wind',
   sax: 'horn', trumpet: 'horn', flugelhorn: 'horn', tenorhorn: 'horn',
   synthwave: 'audioWaveform', glideLead: 'audioWaveform', crystalPluck: 'bell', vocoderLead: 'micVocal', smoothVocal: 'micVocal', airVocal: 'micVocal',
@@ -53,7 +54,7 @@ const LEADS: Record<LiveLead, InstrumentIcon> = {
 };
 const BASSES: Record<LofiStyle['bass'], InstrumentIcon> = {
   round: 'audioWaveform', synth: 'audioWaveform', deep: 'audioWaveform', warp: 'audioWaveform', wobble: 'audioWaveform', growl: 'audioWaveform', reese: 'audioWaveform', screech: 'audioWaveform', electro: 'audioWaveform', acidSaw: 'audioWaveform', fmPluck: 'audioWaveform', dropBass: 'audioWaveform', acid: 'audioWaveform', fog: 'audioWaveform', jump: 'audioWaveform',
-  tubes: 'wind',
+  purr: 'cat', tomcat: 'cat', tubes: 'wind',
   upright: 'bowed', slap: 'guitar', picked: 'guitar', croak: 'guitar', motown: 'guitar',
   pulse: 'gamepad', eight: 'drum', log: 'drum', didgeridoo: 'wind', tuba: 'horn',
 };

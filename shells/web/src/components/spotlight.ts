@@ -489,7 +489,13 @@ function activate(row: HTMLElement, newTab: boolean): void {
   if (row.dataset.chatEdit !== undefined) { void takeEdit(row.dataset.chatEdit); return; }
   const href = row.dataset.href;
   if (!href) return;
-  close();
+  const isAsk = href === '#/ask' || href.startsWith('#/ask?');
+  // Capture the fallback query before close() resets modalMode and clears the inputs.
+  const askQuestion = isAsk
+    ? (new URLSearchParams(href.split('?')[1] ?? '').get('q')
+      ?? (modalMode ? modalInputEl?.value : getSearchBarValue()))
+    : '';
+  close({ restoreFocus: isAsk });
   if (modalInputEl) modalInputEl.value = '';
   syncModalClear();
   driveSearchBarFromModal('');
@@ -509,11 +515,8 @@ function activate(row: HTMLElement, newTab: boolean): void {
     return;
   }
   // Ask Lolly answers in that window too, so a question never costs the open piece.
-  if (href === '#/ask' || href.startsWith('#/ask?')) {
-    const question = new URLSearchParams(href.split('?')[1] ?? '').get('q')
-      ?? (modalMode ? modalInputEl?.value : getSearchBarValue());
-    close({ restoreFocus: true });
-    if (!spotlightSeams.openAsk(question)) spotlightSeams.navigate(href);
+  if (isAsk) {
+    if (!spotlightSeams.openAsk(askQuestion)) spotlightSeams.navigate(href);
     return;
   }
   spotlightSeams.navigate(href);

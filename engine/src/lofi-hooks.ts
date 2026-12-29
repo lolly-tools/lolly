@@ -14,6 +14,7 @@
  * - ukGarage: silky skipped 2-step stuttered hook
  */
 import type { DancePart, LofiBar, LofiLayer, LofiMood, LofiNote, LofiSection, LofiStyle } from './lofi-compose.ts';
+import { isCatLead } from './lofi-meow.ts';
 import { mulberry32 } from './zzfx-compose.ts';
 
 /** Moods that receive the written pocket and 8-bar A-A'-B-A hook composer. */
@@ -638,7 +639,7 @@ function developDrop(bar: LofiBar, i: number, second: boolean): void {
   const chord = bar.tones;
   const reply = i % 4 === 1 || i % 8 === 6;
   const lead = bar.voices?.lead ?? bar.tune.style.lead;
-  const singing = lead === 'smoothVocal' || lead === 'airVocal';
+  const singing = isCatLead(lead) || lead === 'smoothVocal' || lead === 'airVocal';
   const room = singing && reply && bar.notes.some(n => n.voice === 'lead' && n.beat < 2);
   bar.notes = bar.notes.filter(n => {
     if (n.voice === 'vox') return !room && !singing && i % 4 !== 3 && n.beat >= 1;

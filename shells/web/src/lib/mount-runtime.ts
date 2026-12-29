@@ -43,8 +43,10 @@ import { holdStillExports } from '../bridge/frame-clock.ts';
 import { getWorkerHookExecutor } from '../bridge/hook-worker.ts';
 import { webGpuChecked } from './webgpu/device.ts';
 import { canvasCostsEnabled, timeHookCalls } from './canvas-feedback.ts';
+import { untrustedTemplateCleaner, withCleanMarkup } from './untrusted-template.ts';
 
 type CreateRuntime = typeof createRuntime;
+type Runtime = Awaited<ReturnType<CreateRuntime>>;
 
 // One shared Worker-isolated executor (a singleton Worker under it), built lazily
 // the first time an opted-in tool mounts. Falls back to in-realm on any failure.
@@ -68,6 +70,11 @@ function withHookPolicy(
     return { ...(opts ?? {}), hookExecutor: workerExecutor };
   }
   return opts;
+}
+
+/** The tools whose hooks are held in the strict Worker may not run code from their markup either. */
+async function withMarkupPolicy(tool: Parameters<CreateRuntime>[0], runtime: Runtime): Promise<Runtime> {
+  return needsStrictIsolation(tool) ? withCleanMarkup(runtime, await untrustedTemplateCleaner()) : runtime;
 }
 
 /**
@@ -101,7 +108,7 @@ export const createToolRuntime: CreateRuntime = async (tool, host, initialState,
   await webGpuChecked();
   await installToolApis(host as Parameters<typeof installToolApis>[0]);
   const runtime = holdStillExports(await createRuntime(tool, host, initialState, withHookPolicy(tool, opts)), tool);
-  return withAssetUseNotices(runtime);
+  return withAssetUseNotices(await withMarkupPolicy(tool, runtime));
 };
 
 /**
@@ -113,7 +120,7 @@ export const createInteractiveToolRuntime: CreateRuntime = async (tool, host, in
   await webGpuChecked();
   await installToolApis(host as Parameters<typeof installToolApis>[0]);
   const runtime = holdStillExports(await createRuntime(tool, host, initialState, withHookTiming(withHookPolicy(tool, opts))), tool);
-  return withAssetUseNotices(runtime);
+  return withAssetUseNotices(await withMarkupPolicy(tool, runtime));
 };
 
 /**

@@ -10,7 +10,7 @@ import { createInteractiveToolRuntime } from '../lib/mount-runtime.ts';
 import { prepareDesignTool } from '../lib/design-tool-compile.ts';
 import { designPreviewValue, DesignPreviewHistory } from '../lib/design-preview-history.ts';
 import { checkTextLayout } from '../lib/text-layout-check.ts';
-import { scopeCss } from '../lib/scope-css.ts';
+import { scopedStyleTag } from '../lib/scope-css.ts';
 import { setupFramingOverlay, hasFramingInputs } from './framing-overlay.ts';
 import { showDesignSamples } from './design-rules-samples.ts';
 import { t } from '../i18n.ts';
@@ -77,7 +77,7 @@ export function mountRulesPreview(opts: {
     let previous = runtime.getModel();
     const render = (): void => {
       previous = syncInputs(controls, currentRuntime.getModel(), previous, currentRuntime, opts.host as WebToolHost, () => {}, tool.manifest.id);
-      canvas.innerHTML = `<style>${scopeCss(tool.styles || '', `#${canvas.id}`)}</style>${currentRuntime.getHydrated()}`;
+      canvas.innerHTML = `${scopedStyleTag(tool.styles, `#${canvas.id}`)}${currentRuntime.getHydrated()}`;
       scale(); const root = canvas.lastElementChild;
       void checkTextLayout(canvas, opts.host.text).then(check => {
         if (root !== canvas.lastElementChild || runtime !== currentRuntime) return;

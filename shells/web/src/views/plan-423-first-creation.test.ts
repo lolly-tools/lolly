@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * Integration coverage for Plan 423 ("A first piece before a lesson"):
- * - First visit live colour try + Undo -> Edit this design -> offline deterministic starter
+ * - First visit live colour try + Undo -> Open sample poster -> offline deterministic starter
  *   (including metadata-only `{}` catalog entries) -> selectable headline -> confirmed Download -> single Make another
  * - Bring a file routing: direct open with original preserved for unambiguous files, asking once
  *   when choice changes result (including ordinary photos: Edit in Design vs Assets library)
@@ -102,7 +102,7 @@ async function resetEnv(): Promise<void> {
   }
 }
 
-test('first visit flow: live colour try + Undo, Edit this design -> offline deterministic starter with {} metadata -> selectable headline -> confirmed Download -> single Make another', async () => {
+test('first visit flow: live colour try + Undo, Open sample poster -> offline deterministic starter with {} metadata -> selectable headline -> confirmed Download -> single Make another', async () => {
   await resetEnv();
   document.body.innerHTML = '<div class="gallery"></div>';
   const root = document.querySelector<HTMLElement>('.gallery')!;
@@ -115,7 +115,7 @@ test('first visit flow: live colour try + Undo, Edit this design -> offline dete
 
   const heroDone = showWelcomeHero(root, { audience: 'demo', brandHost: offlineBrandHost, uploadHost });
   const card = root.querySelector<HTMLElement>('.welcome-hero-card')!;
-  assert.ok(root.querySelector('[data-choice="make"]'), 'shows Edit this design');
+  assert.ok(root.querySelector('[data-choice="make"]'), 'shows Open sample poster');
   assert.ok(root.querySelector('[data-choice="import"]'), 'shows Bring a file');
 
   // 1. Live colour try updates specimen and exposes immediate Undo while keeping Bring a file.
@@ -131,7 +131,7 @@ test('first visit flow: live colour try + Undo, Edit this design -> offline dete
   assert.equal(card.style.getPropertyValue('--wh-specimen'), '');
   assert.equal(root.querySelector('[data-well-undo]'), null);
 
-  // 3. Pick purple and open Edit this design.
+  // 3. Pick purple and open Open sample poster.
   root.querySelector<HTMLButtonElement>('.welcome-hero-swatch[data-colour="#8551C8"]')!.click();
   await new Promise((r) => setTimeout(r, 20));
   root.querySelector<HTMLButtonElement>('[data-choice="make"]')!.click();

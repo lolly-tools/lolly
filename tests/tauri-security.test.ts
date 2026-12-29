@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const ROOT = new URL('../', import.meta.url);
@@ -36,6 +36,23 @@ test('packaged Tauri shells enforce a non-null CSP with IPC and deny-by-default 
     const security = (conf.app as { security: { csp: unknown; devCsp: unknown } }).security;
     assert.equal(security.csp ?? null, null, `${shell} leaves app.security.csp null so codegen serves every asset byte-exact`);
     assert.equal(security.devCsp ?? null, null, `${shell} leaves app.security.devCsp null for the same reason`);
+  }
+});
+
+test('a shipped app has no web inspector unless a build asks for one by name', () => {
+  for (const shell of shells) {
+    const cargo = readFileSync(new URL(`shells/${shell}/src-tauri/Cargo.toml`, ROOT), 'utf8');
+    const tauri = cargo.match(/^tauri = .*$/m)?.[0] ?? '';
+    assert.ok(tauri, `${shell} declares tauri on one line`);
+    assert.doesNotMatch(tauri, /devtools/, `${shell} builds tauri without devtools`);
+    assert.doesNotMatch(cargo, /^default = .*devtools/m, `${shell} keeps devtools out of its default features`);
+    const windows = (json(`shells/${shell}/src-tauri/tauri.conf.json`).app as { windows?: Array<{ devtools?: boolean }> }).windows ?? [];
+    assert.ok(windows.every(window => window.devtools !== true), `${shell} never turns devtools on for a window`);
+  }
+  const workflows = new URL('.github/workflows/', ROOT);
+  for (const name of readdirSync(workflows)) {
+    const source = readFileSync(new URL(name, workflows), 'utf8');
+    assert.doesNotMatch(source, /--features[= ]\S*devtools/, `${name} builds without devtools`);
   }
 });
 

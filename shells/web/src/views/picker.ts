@@ -61,7 +61,7 @@ import { announce } from '../a11y.ts';
 import { choiceDialog } from '../components/confirm-dialog.ts';
 import { openWebcamCapture } from './picker-webcam.ts';
 import type { ModalHandle } from '../components/modal.ts';
-import { embeddedPickerRoot, framePicker } from './picker-frame.ts';
+import { embeddedPickerRoot, focusMoved, framePicker } from './picker-frame.ts';
 import { invalidateNeurospicyTracks } from '../lib/neurospicy.ts';
 import { audioThumbSvg } from '../lib/audio-thumb.ts';
 import { audioThumbPool, audioThumbLeads, type ThumbTheme } from '../lib/audio-thumb-colour.ts';
@@ -2147,14 +2147,14 @@ async function render(
         // An upload takes a look too: fetch the looks for this pane when the Catalogue
         // holds no photo of its own (loadPhotoTreatments redraws this pane with them).
         if (userAssets.some(isTreatableRef)) void loadPhotoTreatments();
-        if (first && collect?.guided && !opts.initialFolder && !userTouched && !userAssets.length && activeTab === 'uploads') setTab(sessions?.length ? 'sessions' : 'library');
+        if (first && collect?.guided && !opts.initialFolder && !userTouched && !focusMoved(root, searchInput) && !userAssets.length && activeTab === 'uploads') setTab(sessions?.length ? 'sessions' : 'library');
         markIncompatibleTiles();
         renderFavourites();
         // "Private assets first and default" (plan 216 item 5), resolved now that we
         // know there ARE some: with no initialTab / remembered tab / collect intent,
         // and only if the user hasn't already moved, open the uploads pane. Empty
         // uploads never reaches here (length 0), so the default stays Catalogue.
-        if (first && autoUploadsDefault && !userTouched && userAssets.length > 0 && activeTab === 'library') setTab('uploads');
+        if (first && autoUploadsDefault && !userTouched && !focusMoved(root, searchInput) && userAssets.length > 0 && activeTab === 'library') setTab('uploads');
         // Images just arrived - refresh Projects so folder item tiles + counts fill in.
         if (activeTab === 'projects') renderProjects(searchInput.value.trim().toLowerCase());
       })
@@ -2226,14 +2226,14 @@ async function render(
     // Bring the current asset into view - but NEVER steal the caret (2026-08-20
     // audit): the search field starts focused and
     // ArrowDown already drops into the grid, so yanking focus onto a card here
-    // lost mid-type keystrokes. Only land focus on a card when the user isn't in
-    // the search field. Library pane only - collect mode landed focus on Tools.
+    // lost mid-type keystrokes, and from a tab the next Enter picked a card nobody
+    // chose. Library pane only - collect mode landed focus on Tools.
     if (activeTab === 'library') {
       const libCards = [...libraryEl.querySelectorAll<HTMLElement>('[data-asset-id]')];
       const target = libCards.find(c => c.dataset.assetId === currentBaseId) || libCards[0];
       if (searchInput && document.activeElement === searchInput) {
         try { target?.scrollIntoView({ block: 'nearest' }); } catch { /* jsdom: scrollIntoView unimplemented */ }
-      } else {
+      } else if (!focusMoved(root, searchInput)) {
         target?.focus({ preventScroll: true });
       }
     }

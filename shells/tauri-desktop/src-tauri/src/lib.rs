@@ -13,6 +13,7 @@ mod cli;
 mod desktop_integration;
 #[path = "../../../tauri-shared/tauri-embedded-assets.rs"]
 mod embedded_assets;
+mod lan_listener;
 mod live_server;
 mod menu;
 mod hid_gamepad;

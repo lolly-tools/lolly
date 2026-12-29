@@ -82,6 +82,7 @@ GET  /api/v1/approvals/approvers    # who is eligible for a step, for nomination
 POST /api/v1/approvals/:id/act      # { action: 'approve' | 'reject', comment? }
 POST /api/v1/approvals/:id/withdraw
 GET  /api/v1/approvals/:id/artifact # the file an export review carries
+GET  /api/v1/approvals/:id/delivery-file # the file a waiting delivery would send
 ```
 
 You can raise approvals with the subjects `asset`, `tool-change`, `config`, `guest-link`,
@@ -315,11 +316,16 @@ POST /api/v1/campaigns/:id/approvals          # alias for the same action
 - Separation of duties and step rules apply unchanged. When the approval settles, the slice record
   moves from `pending` to `approved` or `rejected`.
 - **Carry-forward across editions.** When a new edition reuses cells whose `cellsDigest` is
-  unchanged, an already-approved slice carries forward automatically; if any cell in the slice
-  changed, the slice becomes `stale` and waits for a fresh review before campaign delivery can release
-  those cells.
-- Scheduled campaign deliveries (`POST /api/v1/campaigns/:id/deliveries`) check both slice approval
-  state and each cell's `embargoUntil` and `expiresAt` windows before releasing staged bytes.
+  unchanged, an approved or rejected slice carries forward automatically. If any cell in an approved
+  slice changed, the slice becomes `stale` and waits for a fresh review. A rejection ends once its
+  cells change.
+- **Review is off until you use a slice or a chain.** Once a campaign has an `approvalChain`, or
+  a slice record in any edition, every selected cell needs an approved slice before delivery.
+  Otherwise the delivery answers `409 SLICE_APPROVAL_REQUIRED`.
+- Where a chain applies, the person who made the work or asked for the review cannot sign off alone
+  (`403 SEPARATION_OF_DUTIES`).
+- Campaign deliveries (`POST /api/v1/campaigns/:id/deliveries`) also check each cell's
+  `embargoUntil` and `expiresAt` windows before releasing staged bytes.
 
 <!--i:eti-watermark-->
 ## Watermarking preview output

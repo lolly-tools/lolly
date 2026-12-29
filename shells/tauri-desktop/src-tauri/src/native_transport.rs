@@ -199,8 +199,10 @@ pub fn read_frame(stream: &mut impl Read, tx: &mut TransportState) -> Result<(La
 
 // ── the connection lifecycle: connect / accept + a live framed session ────────────────
 
-use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::time::Duration;
+
+use crate::lan_listener::LanListener;
 
 /// Connect timeout for the transport socket (matches the invite exchange).
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
@@ -369,6 +371,10 @@ const MAX_INBOX_RELIABLE: usize = 1024;
 /// Presence is lossy/unordered; past this the OLDEST presence frame is dropped (never a
 /// reliable one).
 const MAX_INBOX_LOSSY: usize = 256;
+/// Bytes an inbound session may queue before the local JS adopts it. The peer is still
+/// unknown at that point, so the reader stops there and TCP holds the sender back. Any
+/// single frame fits (MAX_FRAME_BYTES is smaller).
+const MAX_UNADOPTED_BYTES: usize = 128 * 1024;
 /// Cap on concurrent live sessions so an attacker completing unauthenticated handshakes on
 /// the transport listener cannot grow the registry + reader threads without bound (#5).
 const MAX_SESSIONS: usize = 64;
@@ -385,6 +391,15 @@ const WRITE_TIMEOUT: Duration = Duration::from_secs(20);
 struct Inbox {
     reliable: VecDeque<(Lane, Vec<u8>)>,
     lossy: VecDeque<Vec<u8>>,
+    /// Payload bytes held in both queues.
+    bytes: usize,
+}
+
+impl Inbox {
+    /// Would `more` bytes pass the limit of a session nobody has adopted yet?
+    fn over_unadopted_limit(&self, adopted: &AtomicBool, more: usize) -> bool {
+        !adopted.load(Ordering::Relaxed) && self.bytes + more > MAX_UNADOPTED_BYTES
+    }
 }
 
 struct SessionEntry {
@@ -397,8 +412,9 @@ struct SessionEntry {
     alive: Arc<AtomicBool>,
     handshake_hash: Vec<u8>,
     /// False for an inbound (listener) session until JS adopts it; true for an outbound
-    /// (native_connect) session from birth. Unadopted + stale ⇒ reaped.
-    adopted: bool,
+    /// (native_connect) session from birth. Unadopted + stale ⇒ reaped. Shared with the
+    /// reader, which limits what an unadopted session may queue.
+    adopted: Arc<AtomicBool>,
     created_ms: u64,
 }
 
@@ -423,6 +439,7 @@ fn new_session_id() -> String {
 /// `adopted` is true for an outbound session (native_connect returns the id straight to JS)
 /// and false for an inbound one (the listener; JS learns it via native_poll_inbound + adopts).
 pub fn register(session: NativeSession, adopted: bool) -> Result<String, String> {
+    reap_unadopted(); // a stale session never holds a place a new pairing needs
     let mut read_half = session.stream.try_clone().map_err(|e| format!("clone stream: {e}"))?;
     read_half.set_read_timeout(None).ok(); // the reader blocks on frames; close unblocks it
     let shutdown_handle = session.stream.try_clone().map_err(|e| format!("clone stream: {e}"))?;
@@ -432,11 +449,13 @@ pub fn register(session: NativeSession, adopted: bool) -> Result<String, String>
     let write = Arc::new(Mutex::new(session.stream));
     let inbox: Arc<(Mutex<Inbox>, Condvar)> = Arc::new((Mutex::new(Inbox::default()), Condvar::new()));
     let alive = Arc::new(AtomicBool::new(true));
+    let adopted = Arc::new(AtomicBool::new(adopted));
 
     {
         let tx = Arc::clone(&tx);
         let inbox = Arc::clone(&inbox);
         let alive = Arc::clone(&alive);
+        let adopted = Arc::clone(&adopted);
         std::thread::spawn(move || {
             let (lock, cvar) = &*inbox;
             while alive.load(Ordering::Relaxed) {
@@ -454,15 +473,24 @@ pub fn register(session: NativeSession, adopted: bool) -> Result<String, String>
                 };
                 let Ok(mut ib) = lock.lock() else { break };
                 if lane == Lane::Presence {
-                    if ib.lossy.len() >= MAX_INBOX_LOSSY {
-                        ib.lossy.pop_front();
+                    while ib.lossy.len() >= MAX_INBOX_LOSSY || ib.over_unadopted_limit(&adopted, payload.len()) {
+                        let Some(old) = ib.lossy.pop_front() else { break };
+                        ib.bytes -= old.len();
                     }
+                    if ib.over_unadopted_limit(&adopted, payload.len()) {
+                        continue; // reliable frames fill the limit, and presence may be dropped
+                    }
+                    ib.bytes += payload.len();
                     ib.lossy.push_back(payload);
                 } else {
                     // Reliable: WAIT for room rather than drop (backpressure → TCP throttles
                     // the sender). The condvar wait releases the lock, so session_recv can
-                    // drain and notify; the timeout lets us re-check `alive` for close.
-                    while ib.reliable.len() >= MAX_INBOX_RELIABLE && alive.load(Ordering::Relaxed) {
+                    // drain and notify; the timeout lets us re-check `alive` for close and
+                    // `adopted` for the smaller limit.
+                    while (ib.reliable.len() >= MAX_INBOX_RELIABLE
+                        || ib.over_unadopted_limit(&adopted, payload.len()))
+                        && alive.load(Ordering::Relaxed)
+                    {
                         ib = match cvar.wait_timeout(ib, Duration::from_millis(250)) {
                             Ok((g, _)) => g,
                             Err(_) => return,
@@ -471,6 +499,7 @@ pub fn register(session: NativeSession, adopted: bool) -> Result<String, String>
                     if !alive.load(Ordering::Relaxed) {
                         break;
                     }
+                    ib.bytes += payload.len();
                     ib.reliable.push_back((lane, payload));
                 }
             }
@@ -535,6 +564,7 @@ pub fn session_recv(id: &str) -> Result<Vec<(Lane, Vec<u8>)>, String> {
         // lossy presence frames.
         let mut out: Vec<(Lane, Vec<u8>)> = ib.reliable.drain(..).collect();
         out.extend(ib.lossy.drain(..).map(|p| (Lane::Presence, p)));
+        ib.bytes = 0;
         out
     };
     // Wake a reader that was blocked because the reliable queue was full.
@@ -572,8 +602,12 @@ pub fn session_close(id: &str) {
 /// Mark an inbound session adopted, so the reaper leaves it alone (JS claims its pairing).
 pub fn adopt_session(id: &str) -> bool {
     match registry().lock() {
-        Ok(mut reg) => match reg.get_mut(id) {
-            Some(e) => { e.adopted = true; true }
+        Ok(reg) => match reg.get(id) {
+            Some(e) => {
+                e.adopted.store(true, Ordering::Relaxed);
+                e.inbox.1.notify_all(); // the reader may be waiting at the unadopted limit
+                true
+            }
             None => false,
         },
         Err(_) => false,
@@ -588,7 +622,7 @@ fn reap_unadopted() {
         let Ok(mut reg) = registry().lock() else { return };
         let ids: Vec<String> = reg
             .iter()
-            .filter(|(_, e)| !e.adopted && now.saturating_sub(e.created_ms) > ADOPT_TIMEOUT_MS)
+            .filter(|(_, e)| !e.adopted.load(Ordering::Relaxed) && now.saturating_sub(e.created_ms) > ADOPT_TIMEOUT_MS)
             .map(|(id, _)| id.clone())
             .collect();
         ids.into_iter().filter_map(|id| reg.remove(&id)).collect()
@@ -604,7 +638,7 @@ fn list_unadopted() -> Vec<(String, Vec<u8>)> {
     reap_unadopted();
     let Ok(reg) = registry().lock() else { return Vec::new() };
     reg.iter()
-        .filter(|(_, e)| !e.adopted)
+        .filter(|(_, e)| !e.adopted.load(Ordering::Relaxed))
         .map(|(id, e)| (id.clone(), e.handshake_hash.clone()))
         .collect()
 }
@@ -612,36 +646,49 @@ fn list_unadopted() -> Vec<(String, Vec<u8>)> {
 // ── the responder listener ────────────────────────────────────────────────────────────
 //
 // Binds its own TCP port (advertised in the nearby TXT as `t`), and registers each
-// inbound pairing as a session. Runs only while nearby advertising is up.
+// inbound pairing as a session. nearby.rs opens the listener when this device becomes
+// visible. It closes the listener when the device is hidden, or once a pairing that was
+// under way at that moment has had its time.
 
-fn transport_listener() -> &'static Mutex<Option<u16>> {
-    static PORT: OnceLock<Mutex<Option<u16>>> = OnceLock::new();
-    PORT.get_or_init(|| Mutex::new(None))
+fn transport_listener() -> &'static Mutex<Option<LanListener>> {
+    static LISTENER: Mutex<Option<LanListener>> = Mutex::new(None);
+    &LISTENER
 }
 
 /// Start the transport listener if it is not already up; returns its port to advertise.
 pub fn ensure_transport_listener() -> Result<u16, String> {
+    open_transport_listener(Ipv4Addr::UNSPECIFIED.into())
+}
+
+fn open_transport_listener(bind: IpAddr) -> Result<u16, String> {
     let mut slot = transport_listener().lock().map_err(|_| "listener state poisoned".to_string())?;
-    if let Some(p) = *slot {
-        return Ok(p);
+    if let Some(listener) = slot.as_ref() {
+        return Ok(listener.port());
     }
-    let listener = TcpListener::bind(("0.0.0.0", 0)).map_err(|e| format!("bind transport port: {e}"))?;
-    let port = listener.local_addr().map_err(|e| format!("{e}"))?.port();
-    std::thread::spawn(move || {
-        for stream in listener.incoming() {
-            let Ok(stream) = stream else { continue };
-            // One short-lived thread per pairing: handshake (responder) then register.
-            std::thread::spawn(move || {
-                if let Ok(session) = accept(stream) {
-                    // Inbound ⇒ unadopted: JS learns of it via native_poll_inbound and
-                    // adopts the one matching the ceremony; unclaimed ones are reaped (#5).
-                    let _ = register(session, false);
-                }
-            });
-        }
-    });
-    *slot = Some(port);
+    let listener = LanListener::start(bind, serve_inbound).map_err(|e| format!("bind transport port: {e}"))?;
+    let port = listener.port();
+    *slot = Some(listener);
     Ok(port)
+}
+
+/// Close the transport listener. Sessions that are already registered carry on.
+pub fn stop_transport_listener() {
+    if let Ok(mut slot) = transport_listener().lock() {
+        *slot = None;
+    }
+}
+
+/// One inbound pairing: the handshake (as responder), then a session the JS learns of via
+/// native_poll_inbound and adopts when it matches the ceremony.
+fn serve_inbound(stream: TcpStream) {
+    let Ok(session) = accept(stream) else { return };
+    if register(session, false).is_err() {
+        return;
+    }
+    // Nothing else is certain to look again, so this thread drops the session itself if
+    // nobody has claimed it by the end of the adopt window (#5).
+    std::thread::sleep(Duration::from_millis(ADOPT_TIMEOUT_MS + 100));
+    reap_unadopted();
 }
 
 // ── base64 for the JS↔Rust command boundary (bytes ride as strings, like site_fetch) ──
@@ -798,7 +845,7 @@ pub fn native_adopt(session_id: String) -> bool {
 mod tests {
     use super::*;
     use std::io::Cursor;
-    use std::net::{Ipv4Addr, Ipv6Addr, TcpListener};
+    use std::net::{Ipv6Addr, TcpListener};
 
     /// Drive a full XX handshake in memory (no socket) and return both transport states,
     /// plus each side's handshake hash.
@@ -1012,6 +1059,84 @@ mod tests {
         assert!(!after.contains(&id_r), "an adopted session no longer awaits adoption");
         session_close(&id_i);
         session_close(&id_r);
+    }
+
+    /// Payload bytes a session holds right now.
+    fn held(id: &str) -> usize {
+        let inbox = Arc::clone(&registry().lock().unwrap().get(id).unwrap().inbox);
+        let ib = inbox.0.lock().unwrap();
+        let sum = ib.reliable.iter().map(|(_, p)| p.len()).sum::<usize>() + ib.lossy.iter().map(Vec::len).sum::<usize>();
+        assert_eq!(ib.bytes, sum, "the running total matches the queues");
+        sum
+    }
+
+    #[test]
+    fn an_unadopted_session_queues_little_and_loses_nothing_once_adopted() {
+        let (id_i, id_r) = paired_ids();
+        let (frames, size) = (24usize, 48 * 1024usize);
+        let sender = {
+            let id = id_i.clone();
+            std::thread::spawn(move || {
+                for i in 0..frames {
+                    session_send(&id, Lane::Presence, &vec![0u8; size]).unwrap();
+                    session_send(&id, Lane::Beam, &vec![i as u8; size]).unwrap();
+                }
+            })
+        };
+        // Longer than the reader needs to take in everything it is willing to hold.
+        std::thread::sleep(Duration::from_millis(600));
+        let before = held(&id_r);
+        assert!(before > 0 && before <= MAX_UNADOPTED_BYTES, "an unadopted session held {before} bytes");
+
+        assert!(adopt_session(&id_r));
+        let mut beam = Vec::new();
+        for _ in 0..400 {
+            beam.extend(session_recv(&id_r).unwrap().into_iter().filter(|(l, _)| *l == Lane::Beam).map(|(_, d)| d[0] as usize));
+            if beam.len() == frames {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        sender.join().unwrap();
+        assert_eq!(beam, (0..frames).collect::<Vec<_>>(), "every reliable frame arrives, in order");
+        session_close(&id_i);
+        session_close(&id_r);
+    }
+
+    #[test]
+    fn registering_a_session_drops_a_stale_unadopted_one() {
+        let (id_i, id_r) = paired_ids();
+        registry().lock().unwrap().get_mut(&id_r).unwrap().created_ms = now_ms() - ADOPT_TIMEOUT_MS - 1;
+        let (id_i2, id_r2) = paired_ids();
+        assert!(session_plate(&id_r).is_none(), "the stale session is gone without a poll");
+        assert!(session_plate(&id_r2).is_some(), "a fresh one is not");
+        for id in [id_i, id_i2, id_r2] {
+            session_close(&id);
+        }
+    }
+
+    #[test]
+    fn a_stopped_transport_listener_refuses_and_keeps_its_sessions() {
+        let port = open_transport_listener(Ipv4Addr::LOCALHOST.into()).unwrap();
+        assert_eq!(open_transport_listener(Ipv4Addr::LOCALHOST.into()), Ok(port), "one listener at a time");
+        let peer = connect(Ipv4Addr::LOCALHOST.into(), port).unwrap();
+        let plate = peer.handshake_hash().to_vec();
+        let inbound = || list_unadopted().into_iter().find(|(_, h)| *h == plate).map(|(id, _)| id);
+        let id = (0..200)
+            .find_map(|_| {
+                std::thread::sleep(Duration::from_millis(5));
+                inbound()
+            })
+            .expect("the pairing is registered");
+        assert!(adopt_session(&id));
+
+        stop_transport_listener();
+        assert!(crate::lan_listener::closes(port), "the port refuses connections");
+        let id_i = register(peer, true).unwrap();
+        session_send(&id_i, Lane::Ops, b"still here").unwrap();
+        assert_eq!(poll_recv(&id), vec![(Lane::Ops, b"still here".to_vec())]);
+        session_close(&id_i);
+        session_close(&id);
     }
 
     #[test]

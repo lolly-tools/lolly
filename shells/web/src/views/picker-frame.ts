@@ -44,3 +44,9 @@ export function framePicker(root: HTMLElement, opts: PickerFrameOpts, onClose: (
   modal.el.addEventListener('click', (e) => { if (e.target === modal.el || e.target === root) onClose(); });
   return modal;
 }
+
+/** Keyboard focus is on a control of the picker other than the search box it opens in. */
+export function focusMoved(root: HTMLElement, search: HTMLElement): boolean {
+  const on = document.activeElement;
+  return on !== root && on !== search && root.contains(on);
+}

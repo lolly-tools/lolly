@@ -10,7 +10,8 @@
 // readOnlyHint promises not to do. The same goes for a five-minute download
 // link, which is a new retrievable object, and for any tool that renders or
 // converts to output bytes. Joining or leaving a session changes who is in the
-// document, so connect and disconnect are writes too.
+// document, so connect and disconnect are writes too. A tool that runs code the caller
+// supplied can do anything that code does, so it is never a read.
 //
 // Every advertised tool must be classified below, so adding a tool forces a
 // decision about its label instead of inheriting one by accident.
@@ -18,7 +19,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dispatch } from '../src/server.ts';
 
-type Effect = 'read' | 'writes-handle' | 'changes-document' | 'writes-output' | 'changes-session';
+type Effect = 'read' | 'writes-handle' | 'changes-document' | 'writes-output' | 'changes-session' | 'runs-code';
 
 const EFFECTS: Readonly<Record<string, Effect>> = {
   // Pure reads of the catalogue, a document, or a status.
@@ -44,7 +45,6 @@ const EFFECTS: Readonly<Record<string, Effect>> = {
   lolly_unpack: 'read',
   lolly_scaffold_tool: 'read',
   lolly_draw_icon: 'read',
-  lolly_check_tool: 'read',
   files_list: 'read',
   files_report: 'read',
   lolly_live_status: 'read',
@@ -53,6 +53,8 @@ const EFFECTS: Readonly<Record<string, Effect>> = {
   lolly_live_context: 'read',
   // Returns an inline picture of the document; nothing is stored or exported.
   lolly_live_look: 'read',
+  // Runs the hooks.js it is given, unless the server is hosted.
+  lolly_check_tool: 'runs-code',
   // Output bytes, and with a result store a retrievable link.
   lolly_render: 'writes-output',
   lolly_transform: 'writes-output',

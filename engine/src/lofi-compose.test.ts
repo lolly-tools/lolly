@@ -401,7 +401,7 @@ test('every note is playable', () => {
         // The dance basses sit lower (a sub register), and a slap bass pops up to a twelfth above.
         // Salsa's montuno is the grand piano's two hands in octaves, up to a B5. Straya's
         // didgeridoo plays its drone's pitch in every role.
-        const [lo, hi] = n.voice === 'bass' || n.voice === 'didge' ? (dance ? [28, 64] : [33, 53]) : n.voice === 'keys' ? (mood === 'salsa' ? [52, 84] : mood === 'chiptune' ? [52, 88] : [52, 76]) : n.voice === 'coin' || n.voice === 'magpie' ? [79, 95] : n.voice === 'hey' || n.voice === 'tag' ? [55, 66] : n.voice === 'soar' ? [40, 60]
+        const [lo, hi] = n.voice === 'bass' || n.voice === 'didge' ? (dance ? [28, 64] : [33, 53]) : n.voice === 'keys' ? (mood === 'salsa' ? [52, 84] : mood === 'chiptune' || mood === 'meowPixel' ? [52, 88] : [52, 76]) : n.voice === 'coin' || n.voice === 'magpie' ? [79, 95] : n.voice === 'hey' || n.voice === 'tag' ? [55, 66] : n.voice === 'soar' ? [40, 60]
           : n.voice === 'bwah' ? [28, 60] : n.voice === 'layer' ? [28, 66] : n.voice === 'phaser' ? [40, 72] : n.voice === 'blip' ? [64, 96]
           // A scratch's record is heard at a chord tone: a bass's low, a voice's or a horn's middle (a break's carries no pitch, 0).
           : n.voice === 'scratch' ? [0, 73]

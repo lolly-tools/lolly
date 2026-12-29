@@ -1,0 +1,11 @@
+{
+  "name": "lolly-sidecar-deps",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MPL-2.0",
+  "description": "The Linux binaries that the CLI sidecar build takes from the portable deb image.",
+  "dependencies": {
+    "@esbuild/linux-x64": "0.28.2",
+    "@resvg/resvg-js-linux-x64-gnu": "2.6.2"
+  }
+}
