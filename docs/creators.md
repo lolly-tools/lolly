@@ -34,6 +34,7 @@ Your design system decides what every tool looks like.
 - **[Import a design](/info/design-import.html)** - a Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint or SVG file opened as an editable layout rather than a flat picture ([every format](/info/design-import.html#what-comes-in-from-each-app)).
 - **[Rebrand a deck](/info/rebrand.html)** - a PowerPoint deck moved onto your design system, charts and animations intact.
 - **[Share a design with rules](/info/create-a-tool.html)** - turn a layout into a tool other people fill in.
+- **[Keep a design consistent across edits](/info/fauna-mascots.html)** - try a handoff and compare the exported SVGs.
 
 <!--i:eti-search-->
 ## Find and keep your work
