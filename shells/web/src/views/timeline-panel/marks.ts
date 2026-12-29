@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { parseSequenceMarks, serialiseSequenceMarks, sequenceRange, chaptersVtt, type MarkerKind, type SequenceMarks } from '../../../../../engine/src/sequence-marks.ts';
-import { announce } from '../../a11y.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { t } from '../../i18n.ts';
 import { mountBodyPopover } from '../../components/body-popover.ts';
 import { mountModal } from '../../components/modal.ts';
@@ -110,7 +110,7 @@ export function wire(tp: TpCtx): void {
     [t('Clear range'), () => { const marks = read(tp); delete marks.inMs; delete marks.outMs; write(tp, marks); }],
     [t('Export chapters'), () => {
       const blob = new Blob([chaptersVtt(read(tp), tp.rows.durationSec() * 1000)], { type: 'text/vtt' });
-      void tp.host.export?.download(blob, 'chapters.vtt').catch(() => announce(t('Export failed'), { assertive: true }));
+      void tp.host.export?.download(blob, 'chapters.vtt').catch(() => showErrorToast(t('Export failed')));
     }],
     [t('Preview mix'), () => { void tp.rangePreview.open(); }],
     [t('Review frames'), () => { void tp.rangePreview.open(true); }],

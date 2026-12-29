@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { AssetRef, HostV1 } from '@lolly-tools/core/host-v1';
+import { showErrorToast } from '../lib/error-toast.ts';
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 import { menuItemHtml } from '../lib/context-menu.ts';
@@ -29,7 +30,7 @@ export async function handleProjectTextAction(
   if (action !== 'open-text' && action !== 'open-write') return false;
   if (asset) {
     try { await openAssetInText(host, asset, folderId ?? undefined, action === 'open-write' ? 'write' : 'text-helper'); }
-    catch (error) { announce(error instanceof Error ? error.message : t('This text could not be read.')); }
+    catch (error) { showErrorToast(error instanceof Error ? error.message : t('This text could not be read.')); }
   }
   return true;
 }

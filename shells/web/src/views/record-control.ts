@@ -4,6 +4,7 @@
 // render.capture. Extracted verbatim from tool.ts: a self-contained, module-level
 // subsystem that closes over only its param object plus these imports.
 import { closeButton } from '../lib/close-button.ts';
+import { showErrorToast } from '../lib/error-toast.ts';
 import { announce } from '../a11y.ts';
 import { mountCoachHud, coachAudio, type CoachHud, type CoachTarget } from '../lib/audio-coaching.ts';
 import { frameLuma, coachVideo } from '../lib/video-coach-core.ts';
@@ -454,7 +455,7 @@ export function setupRecordControl({ stageEl, runtime, host, mode, markSessionDi
     state = 'idle'; render();
     try {
       if (res && res.blob.size > 0) await handleClip(res.blob, res.mimeType, takeMs, res.micActive);
-      else if (res) announce('That recording was too short to save - try again.', { assertive: true });
+      else if (res) showErrorToast('That recording was too short to save - try again.');
       // Rearm only while this control still owns the tool, after processing the take.
       if (!disposed && isAudio && runtime.hasLevelHook) {
         coachPhase = 'check';
@@ -462,7 +463,7 @@ export function setupRecordControl({ stageEl, runtime, host, mode, markSessionDi
         if (!disposed && started) { state = 'armed'; render(); }
       }
     } catch (e) {
-      if (!disposed) { host.log('warn', 'record: finish failed', { error: String(e) }); announce('Couldn’t finish the recording.', { assertive: true }); }
+      if (!disposed) { host.log('warn', 'record: finish failed', { error: String(e) }); showErrorToast('Couldn’t finish the recording.'); }
     } finally { if (!disposed) btn.disabled = false; }
   }
 
@@ -804,7 +805,7 @@ export function setupRecordControl({ stageEl, runtime, host, mode, markSessionDi
         await saveTakeMp3(host, take, name);
       } catch (err) {
         host.log('warn', 'mp3 transcode failed', { error: String(err) });
-        announce('MP3 encoding failed - saving the original instead.', { assertive: true });
+        showErrorToast('MP3 encoding failed - saving the original instead.');
         await saveTakeNative(host, take, name);
       } finally { mp3Btn.disabled = false; mp3Btn.textContent = 'Save MP3'; }
     });

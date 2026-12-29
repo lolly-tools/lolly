@@ -20,6 +20,7 @@ import { sessionOpenHref } from '../lib/search/projects-source.ts';
 import { isBatchSlot } from '../lib/batch-slots.ts';
 import { icon } from '../lib/icons.ts';
 import { SEARCH_DEBOUNCE_MS } from '../lib/search/match.ts';
+import { showErrorToast } from '../lib/error-toast.ts';
 import { announce } from '../a11y.ts';
 import { t, tRaw, tn } from '../i18n.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
@@ -331,7 +332,7 @@ export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }
     try {
       const { removed, bytes } = await history.pruneAutomatic();
       announce(pruneOutcome(removed, bytes));
-    } catch { announce(t('Older checkpoints could not be removed. Try again.'), { assertive: true }); }
+    } catch { showErrorToast(t('Older checkpoints could not be removed. Try again.')); }
     prune.textContent = label; prune.disabled = false;
     if (!disposed) { await load(); void measure(); }
   });
