@@ -18,11 +18,10 @@ import { icon } from '../lib/icons.ts';
 import { getMetrics } from '../metrics.ts';
 import { CATEGORY_FLAGS, COLOURWAY_ASSET_TREATMENTS_FLAG, CONNECTOR_FLAGS, SHARE_LINK_FLAGS, JELLY_FLAG, LEARNING_FLAG, PERFORMANCE_UI_FLAG, PERF_HUD_FLAG, PREFLIGHT_FLAG, PRIVATE_COLLAB_FLAG, STRIP_UPLOAD_META_FLAG, WOBBLY_FLAG, WOBBLY_MESH_FLAG, isFlagOn } from '../feature-flags.ts';
 import { ensureJelly } from '../lib/jelly.ts';
-import { getInstanceBase } from '../lib/instance.ts';
-import { isIosAppStoreShell, isTauriShell } from '../lib/instance-choice.ts';
-import { orgAdminHref, orgMemberSignedIn, orgProfileAccount, signOutEverywhereFromSettings, signOutOfInstance } from '../org/index.ts';
+import { isTauriShell } from '../lib/instance-choice.ts';
 import type { UserFontsHost } from '../user-fonts.ts';
 import { updaterGlobal } from './profile-updates.ts';
+import { isWorkspaceRoute, mountWorkspaceSettings } from './workspace-settings.ts';
 import type { SessionRowContext } from './profile-storage-model.ts';
 import type { ProfileHost } from './profile/shared.ts';
 import type { ProfileViewCtx } from './profile/context.ts';
@@ -63,6 +62,7 @@ export type { ProfileNavSection } from './profile/shared.ts';
  */
 
 export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, params: string = ''): Promise<void> {
+  if (isWorkspaceRoute(params)) return mountWorkspaceSettings(viewEl, host, params);
   const pv = {} as ProfileViewCtx;
   pv.rows = rowsOps(pv);
   pv.prefs = prefsOps(pv);
@@ -100,32 +100,9 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
   // The theme in force right now (applied at boot from the profile; localStorage
   // is only its FOUC mirror) - seeds the Appearance card's active preview.
   const activeTheme = currentTheme(); pv.activeTheme = activeTheme;
-  // '' = bundled with this app (the default everywhere but a Tauri shell that
-  // connected elsewhere) - see components/instance-sheet.ts + lib/instance.ts.
-  const instanceBase = getInstanceBase(); pv.instanceBase = instanceBase;
   // The active design system's label for the card summary (plans/186); '' before
   // the registry answers, which only a shell without one ever is.
   const activeDesignSystemLabel = await (host as unknown as { tokens?: { active?(): Promise<{ label: string } | null> } }).tokens?.active?.().then(a => a?.label ?? '').catch(() => '') ?? ''; pv.activeDesignSystemLabel = activeDesignSystemLabel;
-  const adminHref = orgAdminHref(); pv.adminHref = adminHref;
-  // Sign out - any member of an instance, not only an admin; null on a plain
-  // deployment, so the button never renders there. Handed to the card on pv, so the
-  // card's wiring (profile/chrome.ts) imports nothing from org/.
-  pv.signOut = orgMemberSignedIn() ? signOutOfInstance : null;
-  // Sign out everywhere, which moved here from the account menu (plan 320 J11) so the
-  // action that ends every session is not a slip away from the one that ends this one.
-  pv.signOutEverywhere = orgMemberSignedIn() ? signOutEverywhereFromSettings : null;
-  // The workspace's name, who is signed in and their inbox, for the same card; null
-  // on a plain deployment, so the card reads as it always has there.
-  pv.account = orgProfileAccount();
-  // Changing the instance base is a DESKTOP capability, not a browser one. A
-  // remote base makes every catalogue, tool, asset and org request cross-origin,
-  // and the shell's Content-Security-Policy allows a fixed host list that cannot
-  // contain an origin the user types at runtime - so in a browser those fetches
-  // are refused and the feature fails with a console-only error. Tauri routes
-  // cross-origin traffic through tauri-plugin-http and serves no CSP, so it works
-  // there. Offering a control that cannot work is worse than not offering it, so
-  // the browser shows the current source read-only and says where to go instead.
-  const canChangeInstance = isTauriShell() && !isIosAppStoreShell(); pv.canChangeInstance = canChangeInstance;
   // Does this shell carry a self-updater? Probed, never assumed from isTauriShell
   // (plans/202 principle 5): the desktop shell installs window.__lollyUpdater from
   // bridge-overrides/updater.ts, the mobile shell updates through its app store and
@@ -140,7 +117,9 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
   // 'sync-section' is kept as an alias: Sync across devices moved inside Connected
   // services, and links written before that (share links, docs, the sync-service
   // passphrase nudge, screenshot recipes) still name it.
-  const focusParam = rawFocus === 'sync-section' ? 'connections-section' : rawFocus; pv.focusParam = focusParam;
+  const focusParam = rawFocus === 'sync-section' ? 'connections-section'
+    // The desktop menu's "Check for updates" named the old instance card.
+    : new URLSearchParams(params).get('check') === 'updates' ? 'updates-section' : rawFocus; pv.focusParam = focusParam;
   pv.focusSync = rawFocus === 'sync-section';
   const focusFlags = focusParam === 'feature-flags'; pv.focusFlags = focusFlags;
   const focusUseDetails = focusParam === 'use-details'; pv.focusUseDetails = focusUseDetails;
@@ -284,7 +263,7 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
   pv.colourwayPrefUnsub = null;
   void pv.prefs.wireColourwayPref();
 
-  pv.chrome.wireInstanceCard();
+  pv.chrome.wireDesignSystemsCard();
 
   pv.chrome.wireChrome();
 

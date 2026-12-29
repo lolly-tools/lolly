@@ -50,14 +50,11 @@ test("'jelly' surfaces the Jelly flag by name", async () => {
   assert.equal(flagHit!.subtitle, 'Additional options');
 });
 
-test("'sign out' lands on the instance card, where a member's Sign out is", async () => {
-  const hits = await search('sign out');
-  assert.ok(hits.some((h) => h.href === '#/settings?focus=instance-section'), 'instance-section hit present');
-});
-
-test("'inbox' opens the instance card, where a member's Inbox is", async () => {
-  const hits = await search('inbox');
-  assert.ok(hits.some((h) => h.href === '#/settings?focus=instance-section'), 'instance-section hit present');
+test('the words people try for connecting, signing in and leaving all reach the Workspace tab', async () => {
+  for (const query of ['sign in', 'sign out', 'connect', 'workspace', 'instance', 'server', 'url', 'team', 'sso', 'lolly.ing', 'inbox']) {
+    const hits = await search(query);
+    assert.ok(hits.some((h) => h.href === '#/settings?tab=workspace'), `'${query}' offers the Workspace tab`);
+  }
 });
 
 test("'focus music' surfaces Neurospicy Mode (pill match, AND across tokens)", async () => {
@@ -153,7 +150,7 @@ test('every dashboard hit href takes a deep-link form applyDeepLink understands'
   // Flagged entries deep-link by their OWN unique id (dashFlag plants the id as
   // a flag token, so applyDeepLink resolves it exactly - keyword tokens collide
   // across sections); flagless (tab) entries by ?tab=<key> from a registry tab row.
-  const tabKeys = new Set(DASH_SECTIONS.filter((s) => !s.flag).map((s) => s.tab));
+  const tabKeys = new Set([...DASH_SECTIONS.filter((s) => !s.flag).map((s) => s.tab), 'workspace']);
   const dashHits = (await search('a', 500)).filter((h) => h.subtitle === 'Settings');
   for (const h of dashHits) {
     const m = /^#\/settings\?(tab=)?([a-z-]+)$/.exec(h.href);

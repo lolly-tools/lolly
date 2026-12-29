@@ -30,10 +30,7 @@ import { bindOp, type ProfileViewCtx } from './context.ts';
 
 /** The whole page markup in one write: the nav rail and every settings card. */
 export function renderShell(pv: ProfileViewCtx): void {
-  const { account, activeDesignSystemLabel, activeTheme, adminHref, canChangeInstance, displayName, fields, hasShellUpdater, instanceBase, profile, signOut, viewEl } = pv;
-  // The workspace a control plane names. t() escapes interpolated params, so the
-  // instance-supplied name and address are safe in the markup below.
-  const workspace = account?.workspace ?? '';
+  const { activeDesignSystemLabel, activeTheme, displayName, fields, hasShellUpdater, profile, viewEl } = pv;
   const defaultTheme = document.querySelector('meta[name="lolly-device-appearance"]') && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   viewEl.innerHTML = `
     ${backHomeHtml()}
@@ -52,7 +49,7 @@ export function renderShell(pv: ProfileViewCtx): void {
           <input type="search" id="profile-nav-search" class="field-input profile-nav-search-input" placeholder="${escapeText(t('Search settings'))}" aria-label="${escapeText(t('Search settings'))}" autocomplete="off" spellcheck="false">
         </div>
         <ul class="profile-nav-list" role="list">
-          ${visibleProfileSections(Boolean(workspace)).map(s => `<li><button type="button" class="profile-nav-item" data-nav="${s.id}">${icon(s.icon, { size: 16, className: 'profile-nav-ic' })}<span class="profile-nav-text">${escapeText(t(s.label))}</span></button></li>`).join('')}
+          ${visibleProfileSections().map(s => `<li><button type="button" class="profile-nav-item" data-nav="${s.id}">${icon(s.icon, { size: 16, className: 'profile-nav-ic' })}<span class="profile-nav-text">${escapeText(t(s.label))}</span></button></li>`).join('')}
         </ul>
         <p class="profile-nav-empty" id="profile-nav-empty" hidden>${t('No settings match')}</p>
       </aside>
@@ -268,82 +265,16 @@ export function renderShell(pv: ProfileViewCtx): void {
         </div>
       </details>
 
-      ${!isIosAppStoreShell() ? `
-      <details class="profile-card profile-collapse section-card" id="instance-section"${pv.rows.startOpen('instance-section')}>
-        ${summaryRow('instance-section', workspace ? t('Workspace') : t('Lolly instance'), instanceBase ? escapeText(instanceBase) : workspace ? escapeText(workspace) : t('Bundled'))}
-        <div class="profile-collapse-body section-card-body">
-        <p class="profile-appearance-sub">${t('Where this install gets its tools and catalogue from.')}</p>
-        <div class="store-manage--row">
-          ${/* A workspace served from this same address is not "bundled": it is where the
-                tools, projects and sign-in come from, so the row says which workspace. */ ''}
-          <span class="store-manage-name" id="instance-name">${workspace ? t('Connected to {base}.', { base: workspace }) : escapeText(instanceBase || t('Bundled with this app'))}</span>
-          <span class="profile-instance-actions">
-            ${/* nosemgrep: lolly-href-escape-is-not-scheme-validation - orgAdminHref() joins a fixed route to the validated workspace base */ ''}
-            <button type="button" class="btn" id="instance-design-systems">${t('Design-system source')}</button>
-            ${adminHref ? `<a class="btn" id="instance-console-link" href="${escapeText(adminHref)}">${t('Instance console')}</a>` : ''}
-            ${/* A browser cannot repoint this address at another deployment, but it can
-                  open the workspace's own address. That is the door now that the welcome
-                  no longer offers one (plan 320 D1). Not shown on a workspace: there the
-                  person came to use that workspace. */ ''}
-            ${canChangeInstance ? `<button type="button" class="btn" id="instance-change-btn">${t('Change')}</button>`
-              : workspace ? '' : `<button type="button" class="btn" id="instance-open-btn">${t('Open a workspace')}</button>`}
-            ${/* Leave is never desktop-only: a .lolly share file carrying an instance pack
-                  connects ANY shell to that pack's instance (brand-transfer.ts), and a browser
-                  that got there this way needs the same way back. */ ''}
-            ${instanceBase ? `<button type="button" class="btn-link-danger" id="instance-disconnect-btn">${t('Leave')}</button>` : ''}
-          </span>
-        </div>
-        ${accountRowHtml(account, signOut)}
-        ${/* Sign out on every device, a row of its own below Sign out (plan 320 J11):
-              it ends this account's sessions everywhere, this one included. */ ''}
-        ${pv.signOutEverywhere ? `<div class="store-manage--row profile-instance-row" id="instance-everywhere-row">
-          <span class="store-manage-name profile-instance-note">${t('Signed in somewhere you no longer use? This ends every session on every device, this one included.')}</span>
-          <button type="button" class="btn profile-target-btn" id="instance-signout-everywhere-btn">${t('Sign out everywhere')}</button>
-        </div>` : ''}
-        ${signOut || pv.signOutEverywhere ? `<p class="profile-inline-error" id="instance-signout-error" role="alert" hidden></p>` : ''}
-        ${/* App updates (plans/202 WP4.1) - the row and its wiring live in
-              views/profile-updates.ts. */ ''}
-        ${updatesRowHtml(hasShellUpdater)}
-        </div>
+      ${hasShellUpdater ? `
+      <details class="profile-card profile-collapse section-card" id="updates-section"${pv.rows.startOpen('updates-section')}>
+        ${summaryRow('updates-section', t('App updates'))}
+        <div class="profile-collapse-body section-card-body">${updatesRowHtml(true)}</div>
       </details>` : ''}
 
       ${buildDetailsHtml()}
       </div>
     </div>
   `;
-}
-
-/** "Signed in as Sam (sam@work.com)" in the plain form when the instance knows no name. */
-export function signedInAs(member: { email: string; name: string }): string {
-  if (member.name && member.email) return t('Signed in as {name} ({email})', { name: member.name, email: member.email });
-  return member.email || member.name ? t('Signed in as {email}', { email: member.email || member.name }) : '';
-}
-
-/** The label of the Inbox button: the count when messages wait. */
-export function inboxLabel(count: number): string {
-  return count > 0 ? t('Inbox ({n})', { n: count }) : t('Inbox');
-}
-
-/**
- * The instance card's account row: who is signed in, their Inbox, and Sign out. Every
- * member, not only an admin, gets Sign out: without it, switching people on one device
- * meant clearing the browser's site data. Nothing on a plain deployment. Wired in
- * chrome.ts.
- */
-function accountRowHtml(account: ProfileViewCtx['account'], signOut: ProfileViewCtx['signOut']): string {
-  const who = account?.member ? signedInAs(account.member) : '';
-  const inbox = account?.member ? account.inbox : null;
-  if (!who && !inbox && !signOut) return '';
-  return `
-        <div class="store-manage--row profile-instance-row" id="instance-account-row">
-          <span class="store-manage-name profile-instance-who" id="instance-signed-in">${who}</span>
-          <span class="profile-instance-actions">
-            ${inbox ? `<button type="button" class="btn profile-target-btn" id="instance-inbox-btn">${inboxLabel(inbox.count())}</button>` : ''}
-            ${account?.member && account.securityHref ? `<a class="btn profile-target-btn profile-security-link" id="instance-security-link" href="${escapeText(account.securityHref)}">${icon('lock', { size: 16 })}<span>${t('Account security')}</span></a>` : ''}
-            ${account?.providerLogoutHref ? `<a class="btn" id="instance-provider-signout" href="${escapeText(account.providerLogoutHref)}">${t('Sign out of identity provider')}</a>` : ''}
-            ${signOut ? `<button type="button" class="btn profile-target-btn" id="instance-signout-btn">${t('Sign out')}</button>` : ''}
-          </span>
-        </div>`;
 }
 
 /** The settings nav rail: jump, scroll-spy and the search filter. */

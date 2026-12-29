@@ -44,6 +44,9 @@ import { MountLifecycle } from '../lib/mount-lifecycle.ts';
 import { publishToolReady } from '../lib/tool-ready.ts';
 import { mountDocumentScope } from '../lib/document-scope.ts';
 import { getToolIntegrity } from '../catalog/integrity.ts';
+import { getInstanceBase, toolsAreBundled } from '../lib/instance.ts';
+import { workspaceAppUrl } from '../lib/instance-probe.ts';
+import { rememberedOfferedTools, workspaceToolUrl } from '../lib/workspace-tools.ts';
 import { installedFetchFile, isToolInstalled } from '../lib/installed-tools.ts';
 import { makeFetchFile } from '../bridge/tool-loader.ts';
 import type { designOutcome } from './design-workspace.ts';
@@ -695,6 +698,23 @@ function mountUtilityContextualBar(tview: ToolViewCtx, stageEl: HTMLElement): vo
 // classification, so chart/timezone still would not open in the iOS app (2026-09-09).
 
 function mount404(viewEl: HTMLElement, toolId: string): void {
+  // A workspace can hold work made with a tool this app does not include (iOS). The tool
+  // exists, so say where it opens rather than that there is none.
+  const base = toolsAreBundled() ? getInstanceBase() : '';
+  if (base) {
+    const name = rememberedOfferedTools(base)?.find((tool) => tool.id === toolId)?.name ?? toolId;
+    const href = location.hash.startsWith('#/team/') ? workspaceAppUrl(base, location.hash) : workspaceToolUrl(base, toolId);
+    document.title = tRaw('{name} - Lolly', { name });
+    viewEl.innerHTML = `
+    <div class="not-found">
+      <div class="not-found-inner">
+        <h1 class="not-found-title">${t('{name} opens in a browser', { name })}</h1>
+        <p class="not-found-desc">${t('This app does not include this tool yet. Your workspace has it.')}</p>
+        <a href="${escape(href)}" target="_blank" rel="noopener" class="not-found-home">${t('Open in browser')}</a>
+      </div>
+    </div>`;
+    return;
+  }
   document.title = t('Not Found - Lolly');
   viewEl.innerHTML = `
     <div class="not-found">

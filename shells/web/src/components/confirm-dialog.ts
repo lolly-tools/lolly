@@ -166,6 +166,9 @@ export interface PromptDialogOpts {
   /** Pre-fill the field (and select it) - for editing an existing value, e.g. a rename. */
   value?: string;
   inputType?: 'text' | 'password';
+  /** The field takes a web address: a phone shows its address keyboard and leaves the
+   *  first letter and the spelling alone. */
+  address?: boolean;
   /** Shown in destructive colour above the field (e.g. "Incorrect password"). */
   error?: string;
 }
@@ -175,7 +178,7 @@ export interface PromptDialogOpts {
  * the typed string on OK / Enter, or null on Cancel / Escape / backdrop. Used for
  * the client-side password prompt on an encrypted (`zx`) share link.
  */
-export function promptDialog({ title, message, confirmLabel = 'OK', placeholder = '', value = '', inputType = 'text', error }: PromptDialogOpts): Promise<string | null> {
+export function promptDialog({ title, message, confirmLabel = 'OK', placeholder = '', value = '', inputType = 'text', address = false, error }: PromptDialogOpts): Promise<string | null> {
   return new Promise((resolve) => {
     const errHtml = error ? `<p class="modal-msg" style="color:hsl(var(--destructive-text));font-weight:600">${escape(error)}</p>` : '';
     const content = `
@@ -189,7 +192,7 @@ export function promptDialog({ title, message, confirmLabel = 'OK', placeholder 
              label="${escape(message)}"
              autocomplete="${inputType === 'password' ? 'off' : 'on'}" placeholder="${escape(placeholder)}"
              style="width:100%;margin:.1rem 0 .3rem"></jelly-input>`
-        : `<input type="${inputType === 'password' ? 'password' : 'text'}" class="modal-input"
+        : `<input type="${inputType === 'password' ? 'password' : 'text'}" class="modal-input"${address ? ' inputmode="url" enterkeyhint="go" autocapitalize="off" autocorrect="off"' : ''}
              aria-label="${escape(message)}"
              autocomplete="${inputType === 'password' ? 'off' : 'on'}" spellcheck="false" placeholder="${escape(placeholder)}"
              style="width:100%;box-sizing:border-box;padding:9px 12px;margin:.1rem 0 .3rem;font-size:14px;border:1px solid hsl(var(--input));border-radius:var(--radius);background:hsl(var(--background));color:hsl(var(--foreground))">`}

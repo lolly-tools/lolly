@@ -64,7 +64,6 @@
   "shells/web/src/views/present-production/controls.ts": 1,
   "shells/web/src/views/present-production/prepared-scenes.ts": 2,
   "shells/web/src/views/profile-sync.ts": 1,
-  "shells/web/src/views/profile/chrome.ts": 1,
   "shells/web/src/views/projects.ts": 1,
   "shells/web/src/views/rebrand/compare.ts": 2,
   "shells/web/src/views/rebrand/foot.ts": 1,
@@ -76,11 +75,13 @@
   "shells/web/src/views/timeline-panel/subtitles.ts": 4,
   "shells/web/src/views/tool-actions/markup.ts": 2,
   "shells/web/src/views/tool-actions/notes.ts": 1,
+  "shells/web/src/views/tool.ts": 1,
   "shells/web/src/views/tool/design-system.ts": 1,
   "shells/web/src/views/tool/stage-layout.ts": 1,
   "shells/web/src/views/transcribe-control.ts": 2,
   "shells/web/src/views/transcript-panel.ts": 3,
   "shells/web/src/views/valid-preview.ts": 1,
   "shells/web/src/views/valid-verdict.ts": 2,
-  "shells/web/src/views/valid.ts": 7
+  "shells/web/src/views/valid.ts": 7,
+  "shells/web/src/views/workspace-settings.ts": 1
 }

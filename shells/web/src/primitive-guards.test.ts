@@ -1467,6 +1467,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // lists beside it are - the row is a t() label and an escape()d id, no user data; +1 2026-08-01
   // the offline persistence line (syncPersistLine) - both t() strings escape()d, the button markup
   // is static.
+  'views/workspace-settings.ts': 1,   // the Workspace tab: one page write, values escape()d or t(); the test mounts hostile names
   'views/profile/shell.ts': 1,        // the one page write: every card's markup, values escape()d or t()
   'views/profile/rows.ts': 6,         // the feature-flag, a11y, chrome-follow and render-save lists
   'views/profile/storage.ts': 4,      // the storage meter, session and image lists (6 → 4 on 2026-09-30: the reclaim and quota lines went with the regrouped card)
@@ -1632,7 +1633,9 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // +1 on 2026-09-04 (plans/186): the "Switched to <name>" notice inserted on a
   // design-system switch (the "Made with" one rides the existing sidebar markup). The
   // name is the record's label through escape(); the rest is t() copy and fixed ids.
-  'views/tool.ts': 6, // ratcheted 16->15 2026-09-08: an interpolated sink moved into an escaped renderer
+  // 6 -> 7 on 2026-12-30: "opens in a browser" for a workspace tool the iOS app does not
+  // hold. The tool's name goes through t(), the address through escape().
+  'views/tool.ts': 7, // ratcheted 16->15 2026-09-08: an interpolated sink moved into an escaped renderer
   'views/tool/stage-layout.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/tool/setup.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   // Hydrated engine markup, moved from the tool session into presenter preparation.

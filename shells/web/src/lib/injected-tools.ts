@@ -21,6 +21,8 @@
  * Both forms resolve to a locally-served tool (a url that doesn't is dropped upstream).
  */
 
+import { toolsAreBundled } from './instance.ts';
+
 /** One injected tool, in neutral terms (no control-plane vocabulary leaks here). */
 export interface InjectedTool {
   /** The served tool id - the `/tools/<id>/` the loader fetches (NOT the injectable id). */
@@ -40,8 +42,14 @@ export function setInjectedTools(tools: readonly InjectedTool[]): void {
   current = tools.slice();
 }
 
-/** The injected tools, or `[]` when dormant (no control plane). */
+/** The injected tools, or `[]` when dormant (no control plane). Where tools come only
+ *  from the app itself, a tool the app does not hold is left out: its card would open
+ *  on "Tool not found". */
 export function getInjectedTools(): readonly InjectedTool[] {
+  if (current.length && toolsAreBundled()) {
+    const held = new Set((window.__toolIndex?.tools ?? []).map(tool => tool.id));
+    return current.filter(tool => held.has(tool.id));
+  }
   return current;
 }
 

@@ -210,7 +210,7 @@ test('the menu carries the account actions, and the console only for someone wit
   assert.deepEqual(h.went, ['#/p']);
   click(chip());
   click(act('signins')!);
-  assert.deepEqual(h.went, ['#/p', '#/settings?focus=instance-section']);
+  assert.deepEqual(h.went, ['#/p', '#/settings?tab=workspace']);
   click(chip());
   click(act('inbox')!);
   assert.equal(h.inbox.opened, 1);

@@ -21,7 +21,7 @@
 
 import { AssetChecksumError } from '../bridge/assets.ts';
 import { duringAssetSync } from '../lib/asset-sync.ts';
-import { assertToolIndexIntegrity, catalogVerificationRequired, catalogVerificationAvailable, getCatalogSnapshot, isCatalogTrustFailure, noteCatalogIntegrityFailure, setCatalogTrustRecovery } from './integrity.ts';
+import { assertToolIndexIntegrity, catalogVerificationRequired, catalogVerificationAvailable, getCatalogSnapshot, getWorkspaceCatalogSnapshot, isCatalogTrustFailure, noteCatalogIntegrityFailure, setCatalogTrustRecovery } from './integrity.ts';
 import { currentLang, t } from '../i18n.ts';
 import { pinnedAssetIds, refreshPinnedToolFiles } from '../lib/offline-pins.ts';
 import { setBrandTrustedSites } from '../lib/trusted-sites.ts';
@@ -32,12 +32,13 @@ import { runBackgroundTasks } from '../lib/background-tasks.ts';
 // they are the only two edges to a ~7.9 KB module that also drags the upscale/matte
 // model tables along. Both call sites are async, so the import is invisible.
 const offlineManager = () => import('../lib/offline-manager.ts');
-import { adoptBootFetch, getInstanceBase, initInstanceBase, instanceFetch, instancePath, suspendInstanceBase, usesBrowserCors } from '../lib/instance.ts';
+import { adoptBootFetch, getInstanceBase, initInstanceBase, instanceFetch, instancePath, suspendInstanceBase, toolsAreBundled, usesBrowserCors } from '../lib/instance.ts';
 import { CatalogRefusedError, catalogRefused, catalogRefusedBefore, isAccessRefused, noteCatalogAllowed, noteCatalogRefused } from '../lib/catalog-access.ts';
 import type { RenditionSpec } from '../../../../packages/core/src/delivery-v1.ts';
 import type { CompanionHost } from '../lib/design-system/companions.ts';
 import { readCompanionAssets } from '../lib/design-system/asset-scope.ts';
 import { viewingAs } from '../org/view-as.ts';
+import { keepOffered, offeredTools, rememberedOfferedTools, rememberOfferedTools, type OfferedTool } from '../lib/workspace-tools.ts';
 import { offerSetAsideInstance } from '../lib/instance-set-aside-prompt.ts';
 import { readFullToolIndexJson, writeFullToolIndexJson } from './tool-index-cache.ts';
 
@@ -372,18 +373,54 @@ export async function syncCatalog(
 async function syncVerifiedCatalog(host: SyncHost, onAssetsReady?: () => unknown, maintenanceGate?: () => Promise<unknown>): Promise<void> {
   const snapshot = await getCatalogSnapshot(true);
   if (!snapshot) return;
+  if (toolsAreBundled() && getInstanceBase()) return syncWorkspaceData(host, snapshot.toolText, onAssetsReady, maintenanceGate);
   // Legacy envelopes do not cover asset bytes; their transition path stays visibly unchecked.
   const assets = snapshot.assetText !== undefined ? new Response(snapshot.assetText, { headers: { 'Content-Type': 'application/json' } })
     : await instanceFetch(instancePath(`${CATALOG_BASE}/assets/index.json?paged=1`), { cache: 'no-cache' });
   if (!assets.ok) throw notOk(assets, '/catalog/assets/index.json?paged=1');
   await syncAssets(host, onAssetsReady, maintenanceGate, Promise.resolve({ origin: getInstanceBase() || window.location.origin, response: assets }));
-  const index = JSON.parse(snapshot.toolText) as ToolIndex;
+  await applyVerifiedTools(host, snapshot.toolText, null);
+}
+
+async function applyVerifiedTools(host: SyncHost, toolText: string, offered: OfferedTool[] | null): Promise<void> {
+  const index = JSON.parse(toolText) as ToolIndex;
   if (!Array.isArray(index.tools)) throw new Error('The signed tool index has no tools list.');
+  index.tools = keepOffered(index.tools, offered);
   const json = JSON.stringify(index);
   toolIndexDidChange = await writeFullToolIndexJson(json, index, { writeSlim: false });
   localizeToolIndex(index);
   window.__toolIndex = index;
   host.log('info', `Verified catalog: ${index.tools.length} tools`);
+}
+
+/**
+ * The iOS App Store app connected to a workspace: the app's own verified tools, and the
+ * workspace's verified assets. The tools go in first, so a workspace that is slow, away
+ * or signed out never leaves the app without them. A catalog that does not verify, or
+ * that asks for a sign-in, is reported to syncCatalog as on every other shell.
+ */
+async function syncWorkspaceData(host: SyncHost, toolText: string, onAssetsReady?: () => unknown, maintenanceGate?: () => Promise<unknown>): Promise<void> {
+  const base = getInstanceBase();
+  await applyVerifiedTools(host, toolText, rememberedOfferedTools(base));
+  let workspace: Awaited<ReturnType<typeof getWorkspaceCatalogSnapshot>>;
+  try {
+    workspace = await getWorkspaceCatalogSnapshot();
+  } catch (error) {
+    if (error instanceof CatalogRefusedError || catalogRefused() || isCatalogTrustFailure(error)) throw error;
+    setOffline(true, error);
+    host.log('warn', 'Workspace catalog not read; using the saved copy', { error: String(error) });
+    await onAssetsReady?.();
+    return;
+  }
+  if (!workspace || base !== getInstanceBase()) return;
+  const offered = offeredTools(workspace.toolText);
+  rememberOfferedTools(base, offered);
+  await applyVerifiedTools(host, toolText, offered);
+  const assets = workspace.assetText !== undefined
+    ? new Response(workspace.assetText, { headers: { 'Content-Type': 'application/json' } })
+    : await instanceFetch(instancePath(`${CATALOG_BASE}/assets/index.json?paged=1`), { cache: 'no-cache' });
+  if (!assets.ok) throw notOk(assets, '/catalog/assets/index.json?paged=1');
+  await syncAssets(host, onAssetsReady, maintenanceGate, Promise.resolve({ origin: base, response: assets }));
 }
 
 /** The error for a catalog response that is not OK: a refusal (401/403) is

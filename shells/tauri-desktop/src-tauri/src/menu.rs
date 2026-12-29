@@ -178,14 +178,14 @@ pub fn build_menu(handle: &AppHandle, data: &MenuData) -> tauri::Result<Menu<tau
     help.append(&route_item(handle, "Ask Lolly", "#/ask", None)?)?;
     help.append(&PredefinedMenuItem::separator(handle)?)?;
     // Updates are a route, not a command (plans/202 WP4.1). The row lives in
-    // Profile under "Lolly instance" - the card that already answers "what is
-    // this install" - so this opens that card and asks it to check straight away.
+    // Settings under "App updates", so this opens that card and asks it to check
+    // straight away.
     // `check=updates` is read by mountProfile; a build with no updater global
     // shows no row and the deep link just opens the card.
     help.append(&route_item(
         handle,
         "Check for Updates",
-        "#/profile?focus=instance-section&check=updates",
+        "#/profile?focus=updates-section&check=updates",
         None,
     )?)?;
     // "About Lolly" opens the docs site rather than a version dialog. Tauri's

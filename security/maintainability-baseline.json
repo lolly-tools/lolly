@@ -432,7 +432,7 @@
     "shells/web/src/views/penpot-import.ts": 8,
     "shells/web/src/views/picker.ts": 3,
     "shells/web/src/views/profile.ts": 2,
-    "shells/web/src/views/profile/chrome.ts": 4,
+    "shells/web/src/views/profile/chrome.ts": 2,
     "shells/web/src/views/profile/connections.ts": 1,
     "shells/web/src/views/profile/headshot.ts": 1,
     "shells/web/src/views/profile/offline.ts": 2,
@@ -472,6 +472,7 @@
     "shells/web/src/views/tool/session.ts": 10,
     "shells/web/src/views/tool/stage-layout.ts": 5,
     "shells/web/src/views/valid.ts": 1,
+    "shells/web/src/views/workspace-settings.ts": 2,
     "shells/web/src/views/world-map.ts": 1
   }
 }

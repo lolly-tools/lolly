@@ -20,6 +20,20 @@ test('normalizeInstanceBase: strips trailing slashes', () => {
   assert.equal(normalizeInstanceBase('https://demo.lolly.tools///'), 'https://demo.lolly.tools');
 });
 
+// A tester typed "Lolly.ing" on an iPhone and was told "Not a valid URL" (2026-12-30).
+test('normalizeInstanceBase: a name typed without a scheme reads as https, as a phone leaves it', () => {
+  for (const [typed, base] of [
+    ['lolly.ing', 'https://lolly.ing'], ['Lolly.ing ', 'https://lolly.ing'], [' work.example.com/lolly/ ', 'https://work.example.com/lolly'],
+    ['work.example.com:8443', 'https://work.example.com:8443'],
+  ]) assert.equal(normalizeInstanceBase(typed!), base);
+});
+
+test('normalizeInstanceBase: completing an address never lets one through that was refused', () => {
+  for (const typed of ['', 'lolly', 'http://lolly.ing', 'javascript:alert(1).x', 'user@lolly.ing', 'user:pass@lolly.ing', 'https://user:pass@lolly.ing', '//lolly.ing', 'two words.com']) {
+    assert.throws(() => normalizeInstanceBase(typed), typed);
+  }
+});
+
 test('normalizeInstanceBase: keeps an explicit port', () => {
   assert.equal(normalizeInstanceBase('https://192.168.1.5:8443'), 'https://192.168.1.5:8443');
 });

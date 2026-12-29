@@ -7,6 +7,8 @@ import { DASH_SECTIONS } from '../lib/dashboard-registry.ts';
 
 const sections = [
   { tab: 'preferences', label: 'Preferences' },
+  // Second, so nobody has to open a card to find where to connect (views/workspace-settings.ts).
+  { tab: 'workspace', label: 'Workspace' },
   ...DASH_SECTIONS.filter(section => !section.flag && section.tab),
 ];
 
