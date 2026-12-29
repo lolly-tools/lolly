@@ -2023,6 +2023,21 @@
       "slug": "profile",
       "anchor": "profile-design-system-and-capabilities",
       "label": "Profile means two other things"
+    },
+    "as-yourself": {
+      "slug": "profile",
+      "anchor": "you-a-team-or-a-role",
+      "label": "As yourself"
+    },
+    "as-a-team": {
+      "slug": "profile",
+      "anchor": "you-a-team-or-a-role",
+      "label": "As a team"
+    },
+    "as-a-role": {
+      "slug": "profile",
+      "anchor": "you-a-team-or-a-role",
+      "label": "As a role"
     }
   },
   "brand-studio": {
@@ -3337,11 +3352,6 @@
     }
   },
   "sync": {
-    "what-stays-on-each-device": {
-      "slug": "sync",
-      "anchor": "only-on-this-device",
-      "label": "What stays on each device"
-    },
     "which-storage-works-where": {
       "slug": "sync",
       "anchor": "choose-where-to-sync",
@@ -3404,6 +3414,39 @@
       "slug": "generated-music",
       "anchor": "the-genres-instruments",
       "label": "The genres’ instruments"
+    }
+  },
+  "work-delivery": {
+    "the-opt-in-interoperability-checks": {
+      "slug": "work-delivery",
+      "anchor": "check-a-destination-against-a-live-system",
+      "label": "Check a destination against a live system"
+    }
+  },
+  "brand-page": {
+    "made-with-lolly": {
+      "slug": "brand-page",
+      "anchor": "your-words-on-use",
+      "label": "\"Made with Lolly\""
+    }
+  },
+  "work-operations": {
+    "notes-on-migrations-0075-and-0076": {
+      "slug": "work-operations",
+      "anchor": "who-applies-migrations",
+      "label": "Who applies migrations"
+    }
+  },
+  "work-design-system-administration": {
+    "what-get-api-v1-brand-profiles-returns": {
+      "slug": "work-design-system-administration",
+      "anchor": "use-the-command-line-or-the-api",
+      "label": "Use the command line or the API"
+    },
+    "the-rules-routes-and-the-mapping-format": {
+      "slug": "work-design-system-administration",
+      "anchor": "when-to-map-again-and-the-api",
+      "label": "When to map again, and the API"
     }
   }
 }

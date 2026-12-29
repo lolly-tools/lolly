@@ -31,7 +31,7 @@ Use the AI model you already have to write copy, fill in a chart or edit an open
 <!--i:eti-pen-tool-->
 ## Edit an open design with an agent
 
-Open **Share > Invite an agent**, choose **Can edit** and paste the copied instructions into the agent. Your Lolly site needs an agent relay for this. [The full steps](/info/open-document-agents.html#invite-an-agent-from-share) are in the agent guide.
+Open **Share → Invite an agent**, choose **Can edit** and paste the copied instructions into the agent. Your Lolly site needs an agent relay for this. [The full steps](/info/open-document-agents.html#invite-an-agent-from-share) are in the agent guide.
 
 - The agent appears in **People** with an **AI agent** tag. **Pause agent** and **Disconnect agent** are in the same list.
 - Each edit is one step in your history, with the agent's name. Undo removes the whole edit.
@@ -56,7 +56,7 @@ The request and the document stay on your computer. **Ask an agent** also works 
 
 Every setting of a tool fits in a link, so any text chat can write one.
 
-1. Open **Design System Setup > Skills** and press **Copy as one file**.
+1. Open **Design System Setup → Skills** and press **Copy as one file**.
 2. Paste the text into the chat with your notes or a table, and ask for a Lolly link.
 3. Open the link. Your browser draws the piece.
 
@@ -153,9 +153,9 @@ An invited agent works with your own permissions for 1 hour, 24 hours or 7 days,
 
 | Invite the agent to | Start in | The agent cannot reach |
 |---|---|---|
-| One open document | **Collaboration settings > Invite agent** | Other documents, projects and settings |
+| One open document | **Collaboration settings → Invite agent** | Other documents, projects and settings |
 | One project folder | The project's **Agents** tab | Other projects and member access. It cannot rename or delete project items. |
-| Your account | **Ask Lolly > Invite agent** | Administrator controls, approvals, passwords and live co-editing |
+| Your account | **Ask Lolly → Invite agent** | Administrator controls, approvals, passwords and live co-editing |
 
 An agent has no tool to approve a release. [Approvals](/info/work-approvals.html) are made by people.
 
@@ -175,7 +175,7 @@ The app checks the policy every 30 seconds. The console's **Agents** view and th
 ## More ways to work
 
 ::: details Siri, cutouts and text reading on a phone
-- **Siri and Shortcuts:** the iPhone and iPad app answers phrases such as "Create a Chart in Lolly". Turn on **Share > Link options > Open in the installed app** to copy a `lolly://` link for a Shortcut, such as `lolly://tool/card?heading=...`.
+- **Siri and Shortcuts:** the iPhone and iPad app answers phrases such as "Create a Chart in Lolly". Turn on **Share → Link options → Open in the installed app** to copy a `lolly://` link for a Shortcut, such as `lolly://tool/card?heading=...`.
 - **Cutouts:** use **Background removal** in [Assets](/info/using.html#assets-your-library), or your phone's own subject cutout. The photo stays on the device.
 - **Text from a photo:** use **Read text** in Assets, then paste the words into a card or a chart.
 - **Captions:** record a voice note in the [sequence editor](/info/sequence-editor.html) or Lolly Audiogram and turn the speech into timed captions on the device.
@@ -187,7 +187,7 @@ In a browser that supports site tools (WebMCP), such as Chrome or Edge, open a d
 :::
 
 ::: details Download models before you travel
-**Settings > Preferences > Available offline** lists each optional model with its download size: **Speech voices**, **Upscaling models**, **Background removal**, **Text recognition**, **Rewriter model** and **Ask matching model**. After the download they work with no connection. **Settings > This device** shows what your device already has. [Available offline](/info/dashboard.html#available-offline) has more.
+**Settings → Preferences → Available offline** lists each optional model with its download size: **Speech voices**, **Upscaling models**, **Background removal**, **Text recognition**, **Rewriter model** and **Ask matching model**. After the download they work with no connection. **Settings → This device** shows what your device already has. [Available offline](/info/dashboard.html#available-offline) has more.
 :::
 
 ::: details Let a desktop agent work in the open document

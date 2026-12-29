@@ -56,7 +56,7 @@ If a reply opens in the wrong window, or on a device with several invites waitin
 :::
 
 ::: details Turn private collab off or on
-Private collab is on, with a **beta** label. The switch is in **Settings > Preferences > Additional options**. An invite opened on a device with the feature off offers to turn the feature on.
+Private collab is on, with a **beta** label. The switch is in **Settings → Preferences → Additional options**. An invite opened on a device with the feature off offers to turn the feature on.
 :::
 
 <!--i:eti-shield-check-->
@@ -149,7 +149,7 @@ Across two different networks, a private collab usually does not connect. Use on
 With [Lolly Work](/info/organisation.html) people can edit together from different networks. The session is saved on your organisation's server, and the organisation decides who can open or edit the session.
 
 1. Open your organisation's Lolly address and sign in.
-2. Open **Projects > Team projects** and choose the shared session. The pill shows **Live**.
+2. Open **Projects → Team projects** and choose the shared session. The pill shows **Live**.
 3. To ask a colleague to join now, press **Invite someone** on the pill and type their name.
 4. Wait for **Saved to work** before you leave.
 
