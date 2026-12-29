@@ -1,6 +1,9 @@
 # Lolly for sales teams
 
-Your brand was refreshed last month, the meeting is tomorrow and the deck still has the old look. Lolly fixes the deck tonight on the device you carry, on-brand, without waiting for anyone.
+Your brand was refreshed last month, the meeting is tomorrow and the deck still has the old look. Lolly fixes the deck tonight on the device you carry, on-brand.
+
+::: try number-slide business-card ticket-sales-line
+:::
 
 ## Walk in with exactly what you need
 

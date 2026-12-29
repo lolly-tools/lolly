@@ -1,6 +1,9 @@
 # Agenda screens and programmes
 
-**Agenda** makes foyer screens, room schedules, a searchable attendee page and calendar invites from one programme table, in your design system's typography, colours and logo.
+**Agenda** makes foyer screens, room schedules, a searchable attendee page and calendar invites from one programme table.
+
+::: try lineup-screen
+:::
 
 ::: figure agenda-one-table
 One programme table feeds every screen, page and file.

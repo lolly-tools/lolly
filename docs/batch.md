@@ -2,7 +2,10 @@
 
 <a id="batch-and-multi-edit"></a>
 
-**Lolly Batch** makes many versions of one design, such as a card in a dozen languages or every size of a banner. **Lolly Multi-edit** makes one change, such as a new date or headline, across several different saved designs.
+**Lolly Batch** makes many versions of one design, such as a poster for each city. **Lolly Multi-edit** makes one change, such as a new date, across several saved designs.
+
+::: try city-brisbane city-guangzhou city-dubai city-prague
+:::
 
 Both run on your device and export through the same render path as the tools.
 
