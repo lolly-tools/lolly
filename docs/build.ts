@@ -7,6 +7,7 @@ import type { ProductionCopy } from './production-section.ts';
 // Output: shells/web/public/info/
 import { DOCS_FOOTER_MARKER } from '../shells/web/src/lib/ask/chunks.ts';
 import { movedSectionLinks } from './section-moves.ts';
+import { englishAttrs, localizeLinks, nearestTranslated, untranslatedNote, type LocalePage, type RailRow } from './locale-page.ts';
 import { readRegistry } from './navigation.ts';
 import { expandVersionTokens, readVersionFacts } from './version-tokens.ts';
 import { syncDocsNavigation } from '../scripts/sync-docs-navigation.ts';
@@ -1467,8 +1468,9 @@ function shotSize(file: string, from?: string): { w: number; h: number } | null 
 // headingId() free to drift from the first.
 //
 // Keys are short because this file ships 27 times (once per locale) and is fetched
-// by the reader: p=page slug, t=page title, h=heading, a=anchor, x=text.
-interface SearchRecord { p: string; t: string; h: string; a: string; x: string; i: string }
+// by the reader: p=page slug, t=page title, h=heading, a=anchor, x=text, and e=1 when
+// the text is English inside another language's index.
+interface SearchRecord { p: string; t: string; h: string; a: string; x: string; i: string; e?: 1 }
 
 /** Longest section body kept per record. The lead of a section carries almost all
  *  of its search signal, and an uncapped index is ~4x the size for the tail. */
@@ -1503,7 +1505,7 @@ function htmlToText(html: string): string {
 }
 
 /** Split one rendered page into per-heading search records. */
-function indexSections(html: string, slug: string, title: string): SearchRecord[] {
+function indexSections(html: string, slug: string, title: string, english = false): SearchRecord[] {
   const records: SearchRecord[] = [];
   // The page's sidebar glyph (SIDEBAR_ICON), carried on every record so a
   // consumer can distinguish sections by which page they came from - the app's
@@ -1515,7 +1517,7 @@ function indexSections(html: string, slug: string, title: string): SearchRecord[
     const x = clipSnippet(htmlToText(body));
     // A heading with no prose under it is still worth finding - it is a place in
     // the document. One with neither heading nor body is not.
-    if (h || x) records.push({ p: slug, t: title, h, a, x, i });
+    if (h || x) records.push({ p: slug, t: title, h, a, x, i, ...(english ? { e: 1 as const } : {}) });
   };
 
   const marks: Array<{ h: string; a: string; start: number; end: number }> = [];
@@ -1543,15 +1545,23 @@ function detailIds(content: string): string[] {
   return [...content.matchAll(/<details class="doc-details" id="([^"]+)"/g)].map(m => m[1]!);
 }
 
-/** Translated Markdown keeps English fragment links. Match headings and
- * collapsible sections independently, preserving any existing local ids. */
-function translateSectionLinks(content: string, english: PageHeadings, details: string[]): string {
-  if (!content.includes('href="#')) return content;
+/** The English section ids of a page, and the ids its translation has in the same places.
+ * Headings and collapsible sections match independently, and only when their number is
+ * the same in both. */
+function translatedSections(content: string, english: PageHeadings, details: string[]): Map<string, string> {
   const local = guideHeadingList(content);
   const localDetails = detailIds(content);
   const anchors = new Map<string, string>();
   if (local.length === english.length) english.forEach(({ a }, i) => { anchors.set(a, local[i]!.a); });
   if (localDetails.length === details.length) details.forEach((id, i) => { anchors.set(id, localDetails[i]!); });
+  return anchors;
+}
+
+/** Translated Markdown keeps English fragment links. Point them at the translated
+ * sections, preserving any existing local ids. */
+function translateSectionLinks(content: string, english: PageHeadings, details: string[]): string {
+  if (!content.includes('href="#')) return content;
+  const anchors = translatedSections(content, english, details);
   const ids = new Set([...content.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
   return content.replace(/href="#([\w-]+)"/g, (link, id: string) =>
     !ids.has(id) && anchors.has(id) ? `href="#${anchors.get(id)}"` : link);
@@ -3710,6 +3720,10 @@ const CHROME_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/d
 // Shared prose blocks (cards, intros, showcase, provenance pills, music, side-door pages).
 const PROSE_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-prose.css'), 'utf-8');
 
+// The note and the EN mark on pages that have no translation yet; the in-app reader
+// imports the same file.
+const LANGUAGE_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-language.css'), 'utf-8');
+
 const CSS = `
 @layer base, primitives, chrome, views, overrides, a11y;
 /* Self-hosted SUSE variable fonts - same-origin, no CDN egress; mirrors shells/web/src/styles/fonts.css,
@@ -4121,6 +4135,11 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
 .docs-search-hit .hit-h{font-size:.875rem;font-weight:600;color:var(--dark);line-height:1.35}
 .docs-search-hit .hit-c{font-size:.6875rem;color:var(--green);margin-top:.1rem}
 .docs-search-hit .hit-x{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.8125rem;color:var(--muted);margin-top:.25rem;line-height:1.45}
+/* A page that is still in English has the same small EN as its sidebar row
+   (docs-language.css), at the end of the result's first line. */
+.docs-search-hit[hreflang="en"]{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.75rem}
+.docs-search-hit[hreflang="en"]>span{grid-column:1}
+.docs-search-hit[hreflang="en"]::after{content:"EN";content:"EN" / var(--docs-english,"English");grid-area:1/2;align-self:center;color:var(--muted);font-size:.6875rem}
 .docs-search-hit:hover,.docs-search-hit.is-active{background:var(--pale);text-decoration:none}
 .docs-search-empty{padding:.6rem .55rem;font-size:.8125rem;color:var(--muted)}
 [data-theme="dark"] .docs-search-results{background:hsl(var(--popover));box-shadow:0 10px 34px #0000008c}
@@ -4352,6 +4371,7 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
 .docs-strip-band--flow{padding-block:1.75rem .5rem;background:var(--page)}
 .docs-strip-band--wide .docs-mast-inner{max-width:calc(1120px + 3rem);padding-inline:1.5rem}
 @media(max-width:768px){.docs-strip-band{padding-top:calc(var(--site-bar-h) + 1.25rem)}.docs-strip-band--flow{padding-top:1.25rem}}
+.docs-strip-band--note{padding-block:0 .5rem}
 /* The article under a strip band no longer clears the bar by itself. */
 .docs-strip-band+.docs-wrap .docs-content.no-mast{padding-top:2rem}
 [data-theme="dark"] .docs-masthead h1{color:var(--text)}
@@ -4612,7 +4632,7 @@ main.docs-content>p:first-child,main.docs-content>.docs-crumbs:first-child+p{fon
 @media(max-width:768px){.doc-pagebar+.docs-masthead{padding-top:1rem;min-height:0}}
 @media(max-width:640px){
   .doc-pagebar+.docs-masthead .docs-pathways{display:none}
-  .doc-pagebar+.docs-strip-band:not(:has(.docs-edition-bar)){display:none}
+  .doc-pagebar+.docs-strip-band:not(:has(.docs-edition-bar,.docs-untranslated)){display:none}
   .doc-pagebar+.docs-strip-band .docs-pathways{display:none}
   .doc-pagebar+.docs-masthead{padding-bottom:1rem}
   .doc-pagebar+.docs-masthead .docs-mast-inner{gap:0}
@@ -5707,9 +5727,10 @@ function render(list){
       var a=document.createElement('a');
       a.className='docs-search-hit';a.id='docs-hit-'+n;a.setAttribute('role','option');
       a.href=base+'/'+r.p+'.html'+(r.a?'#'+r.a:'');
-      var h=document.createElement('span');h.className='hit-h';h.textContent=r.h||r.t;a.appendChild(h);
+      if(r.e)a.hreflang='en';                 // the page is English in this language's index
+      var h=document.createElement('span');h.className='hit-h';h.textContent=r.h||r.t;if(r.e&&r.h)h.lang='en';a.appendChild(h);
       if(r.h){var c=document.createElement('span');c.className='hit-c';c.textContent=r.t;a.appendChild(c);}
-      if(r.x){var x=document.createElement('span');x.className='hit-x';x.textContent=r.x;a.appendChild(x);}
+      if(r.x){var x=document.createElement('span');x.className='hit-x';x.textContent=r.x;if(r.e)x.lang='en';a.appendChild(x);}
       out.appendChild(a);
     });
   }
@@ -5946,6 +5967,18 @@ function indexedLanguages(slug: string): readonly Lang[] {
   return languages;
 }
 
+/** True when `slug` has no translation, so its page in `lang` has an English article. */
+function inEnglish(lang: Lang, slug: string): boolean {
+  return lang !== 'en' && !indexedLanguages(slug).includes(lang);
+}
+/** lang and dir for an English label on a page in another language, or ''. */
+const enAttrs = (s: string): string => (activeLang === 'en' ? '' : englishAttrs(s, t));
+/** The word for English in a page's own language. CSS uses it as the spoken name of the
+ *  EN mark beside a link to an English page (docs-language.css). */
+function englishWord(lang: Lang): string {
+  return new Intl.DisplayNames([LANG_META[lang].htmlLang], { type: 'language' }).of('en') ?? 'English';
+}
+
 function publicPageUrl(lang: Lang, slug: string): string {
   // Specification chapters are files. The other generated pages use directories.
   if (slug.startsWith(SPEC_BASE + '/')) return `${SITE_URL}/info/${slug}.html`;
@@ -5957,6 +5990,21 @@ function hrefToSlug(href: string): string {
   const bare = href.replace(/^\/info\//, '').replace(/\.html$/, '');
   const m = bare.match(/^([\w-]+)\/([\w-]+)$/);
   return m && DOOR_DIRS.has(m[1]!) ? m[2]! : bare;
+}
+
+/** Every address a page has under /info/ (its path, its slug and its older names), with
+ *  the section an older name opens at. */
+let addresses: Map<string, { page: Page; anchor?: string }> | undefined;
+function pagesByAddress(): Map<string, { page: Page; anchor?: string }> {
+  if (addresses) return addresses;
+  addresses = new Map();
+  for (const entry of DOCS_REGISTRY.pages) {
+    const page = pages.find((p) => p.slug === entry.slug);
+    if (!page) continue;
+    for (const alias of entry.aliases) addresses.set(alias, { page, ...(entry.aliasAnchors?.[alias] ? { anchor: entry.aliasAnchors[alias]! } : {}) });
+  }
+  for (const page of pages) { addresses.set(page.slug, { page }); addresses.set(pathSlug(page.slug), { page }); }
+  return addresses;
 }
 
 // Rewrite an href authored in the (always-English) landing-page JSON content -
@@ -6167,9 +6215,10 @@ function pathwaysStrip(lang: Lang, activeHref: string, activePathway: Pathway | 
 
 /** The strip in a slim band of its own, for a page with no masthead: at the top of the
  *  page (clearing the bar), or `flow` inside a page whose opening is its own (the
- *  landing's hero). `wide` aligns it to a page without a rail. */
-function pathwaysBand(strip: string, opts: { flow?: boolean; wide?: boolean } = {}): string {
-  const cls = `docs-strip-band${opts.flow ? ' docs-strip-band--flow' : ''}${opts.wide ? ' docs-strip-band--wide' : ''}`;
+ *  landing's hero). `wide` aligns it to a page without a rail. `note` is the line about
+ *  an English article, close under the title it belongs to. */
+function pathwaysBand(strip: string, opts: { flow?: boolean; wide?: boolean; note?: boolean } = {}): string {
+  const cls = `docs-strip-band${opts.flow ? ' docs-strip-band--flow' : ''}${opts.wide ? ' docs-strip-band--wide' : ''}${opts.note ? ' docs-strip-band--note' : ''}`;
   return `<div class="${cls}"><div class="docs-mast-inner">${strip}</div></div>`;
 }
 
@@ -6675,7 +6724,9 @@ function sidebarLinkHtml(lang: Lang, it: SideItem, activeHref: string, icon: boo
     : it.slug === 'inclusive-design' ? ' is-inclusive' : '';
   const glyph = icon ? SIDEBAR_ICON[it.slug] : undefined;
   const ic = glyph ? `<span class="sidebar-ic${hue}" aria-hidden="true">${docIcon(glyph)}</span>` : '';
-  return `<a href="${localeHref(lang, it.slug)}"${href === activeHref ? ' class="active"' : ''}>${ic}<span>${esc(t(it.label))}</span></a>`;
+  // hreflang marks a link to a page that is still in English; CSS shows it as a small EN.
+  const english = inEnglish(lang, it.slug) ? ' hreflang="en"' : '';
+  return `<a href="${localeHref(lang, it.slug)}"${english}${href === activeHref ? ' class="active"' : ''}>${ic}<span${enAttrs(it.label)}>${esc(t(it.label))}</span></a>`;
 }
 
 /**
@@ -6714,37 +6765,61 @@ function repeatsPathwayTitle(groupLabel: string, pathwayTitle: string): boolean 
  */
 /** The one breadcrumb trail: the steps above a page, each a link where the step has a page
  *  of its own and plain text where it does not. Never the page's own name. */
-function crumbsHtml(steps: ReadonlyArray<{ label: string; href?: string }>, extraClass = ''): string {
+function crumbsHtml(steps: ReadonlyArray<{ label: string; href?: string; attrs?: string }>, extraClass = ''): string {
   if (!steps.length) return '';
-  const items = steps.map((s) => `<li>${s.href ? `<a href="${esc(s.href)}">${esc(s.label)}</a>` : esc(s.label)}</li>`).join('');
+  const items = steps.map((s) => `<li>${s.href ? `<a href="${esc(s.href)}"${s.attrs ?? ''}>${esc(s.label)}</a>`
+    : s.attrs ? `<span${s.attrs}>${esc(s.label)}</span>` : esc(s.label)}</li>`).join('');
   return `<ol class="docs-crumbs${extraClass ? ` ${extraClass}` : ''}">${items}</ol>`;
+}
+
+/** A section's own rows in reading order: the hub, then every row of its groups. */
+function railOrder(pathway: Pathway): RailRow[] {
+  const sb = SIDEBARS[pathway];
+  const hub = PATHWAY_HUB[pathway];
+  const order: RailRow[] = [{ slug: hub, label: sb.title, group: '' }];
+  for (const g of sb.groups) {
+    if (g.label === 'Also in other sections') continue;
+    for (const it of g.items) if (it.slug !== hub) order.push({ slug: it.slug, label: it.label, group: g.label });
+  }
+  return order;
+}
+
+/** The note over an article that is still in English, with a link to a translated page.
+ *  '' on every other page. */
+function untranslatedNoteHtml(lang: Lang, page: Page, withSummary = true): string {
+  if (!inEnglish(lang, page.slug)) return '';
+  const pathway = page.pathway ?? 'builders';
+  // A section with no translated page offers the front page, which every language has.
+  const near = nearestTranslated(railOrder(pathway), page.slug, (slug) => !inEnglish(lang, slug)) ?? { slug: 'index', label: 'Documentation' };
+  return untranslatedNote(LANG_META[lang].htmlLang, t, {
+    ...(withSummary && page.description ? { description: page.description } : {}),
+    near: { href: localeHref(lang, near.slug), label: near.label },
+  });
 }
 
 function pageWayfinding(lang: Lang, page: Page): { trail: string; pager: string } {
   const pathway = page.pathway;
   if (!pathway) return { trail: '', pager: '' };
   const sb = SIDEBARS[pathway];
-  const own = sb.groups.filter((g) => g.label !== 'Also in other sections');
   const hub = PATHWAY_HUB[pathway];
-  // Reading order: the hub, then every row of the section's own groups.
-  const order: Array<{ slug: string; label: string }> = [{ slug: hub, label: sb.title }];
-  for (const g of own) for (const it of g.items) if (it.slug !== hub) order.push(it);
+  const order = railOrder(pathway);
   const at = order.findIndex((it) => it.slug === page.slug);
   if (at < 0) return { trail: '', pager: '' };
-  const group = own.find((g) => g.items.some((it) => it.slug === page.slug));
+  const group = order[at]!.group;
   const says = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
   const repeatsPage = (label: string): boolean => says(label, page.title) || says(label, order[at]!.label);
-  const groupLabel = group && !repeatsPathwayTitle(group.label, sb.title) && !repeatsPage(group.label) ? group.label : '';
+  const groupLabel = group && !repeatsPathwayTitle(group, sb.title) && !repeatsPage(group) ? group : '';
   const trail = page.slug === hub || repeatsPage(sb.title)
     ? ''
-    : crumbsHtml([{ label: t(sb.title), href: localeHref(lang, hub) }, ...(groupLabel ? [{ label: t(groupLabel) }] : [])]);
+    : crumbsHtml([{ label: t(sb.title), href: localeHref(lang, hub), attrs: enAttrs(sb.title) }, ...(groupLabel ? [{ label: t(groupLabel), attrs: enAttrs(groupLabel) }] : [])]);
   const link = (it: { slug: string; label: string } | undefined, dir: 'prev' | 'next'): string => it
-    ? `<a class="docs-pager-link docs-pager-${dir}" href="${localeHref(lang, it.slug)}" rel="${dir}"><span class="docs-pager-dir">${esc(t(dir === 'prev' ? 'Previous' : 'Next'))}</span><span class="docs-pager-title">${esc(t(it.label))}</span></a>`
+    ? `<a class="docs-pager-link docs-pager-${dir}" href="${localeHref(lang, it.slug)}" rel="${dir}"${inEnglish(lang, it.slug) ? ' hreflang="en"' : ''}><span class="docs-pager-dir">${esc(t(dir === 'prev' ? 'Previous' : 'Next'))}</span><span class="docs-pager-title"${enAttrs(it.label)}>${esc(t(it.label))}</span></a>`
     : '<span class="docs-pager-link docs-pager-empty" aria-hidden="true"></span>';
   const prev = order[at - 1];
   const next = order[at + 1];
   const pager = prev || next
-    ? `<nav class="docs-pager" aria-label="${esc(t('Previous and next pages'))}">${link(prev, 'prev')}${link(next, 'next')}</nav>`
+    // The pager sits inside <main>, which is marked as English on an English article.
+    ? `<nav class="docs-pager"${inEnglish(lang, page.slug) ? ` lang="${LANG_META[lang].htmlLang}" dir="${LANG_META[lang].dir ?? 'ltr'}"` : ''} aria-label="${esc(t('Previous and next pages'))}">${link(prev, 'prev')}${link(next, 'next')}</nav>`
     : '';
   return { trail, pager };
 }
@@ -6767,7 +6842,7 @@ function buildSidebar(lang: Lang, page: Page, activeHref: string) {
     // reads as a handful of names until a reader opens one.
     if (i === 0 && repeatsPathwayTitle(g.label, sb.title)) return `<div class="sidebar-lead">${links}</div>`;
     const open = holds(g) || (!anyOpen && i === 0);
-    return `<details class="sidebar-group"${open ? ' open' : ''}><summary class="sidebar-label"><span>${esc(t(g.label))}</span>`
+    return `<details class="sidebar-group"${open ? ' open' : ''}><summary class="sidebar-label"><span${enAttrs(g.label)}>${esc(t(g.label))}</span>`
       + `<span class="sidebar-chev" aria-hidden="true">${docIcon('adm-chevron')}</span></summary>${links}</details>`;
   }).join('\n    ');
   const current = hubHref === activeHref ? ' aria-current="page"' : '';
@@ -6795,7 +6870,7 @@ function sheetPagesHtml(lang: Lang, pathway: Pathway, activeHref: string): { tit
     if (!items.length) return '';
     return (i === 0 && repeatsPathwayTitle(g.label, sb.title)
       ? ''
-      : `<div class="sidebar-label">${esc(t(g.label))}</div>`)
+      : `<div class="sidebar-label"${enAttrs(g.label)}>${esc(t(g.label))}</div>`)
       + items.map(it => sidebarLinkHtml(lang, it, activeHref, true)).join('');
   }).join('');
   return { title: t(sb.title), body: `<div class="docs-compact-list">${groups}</div>` };
@@ -6900,12 +6975,13 @@ function pageContents(content: string): ContentsHeading[] {
  *  so it gets the bar and no rail. */
 function pageNavParts(lang: Lang, page: Page, activeHref: string, content: string, pages: { title: string; body: string } | null): { rail: string; bar: string } {
   const headings = pageContents(content);
-  const labels = { title: t('On this page') };
+  const labels = { title: t('On this page'), english: inEnglish(lang, page.slug) };
   const rail = !page.generated && hasContents(headings) ? `<div class="docs-onpage">${contentsRailHtml(headings, labels)}</div>` : '';
   const hub = NAV.flat().find((n) => NAV_PATHWAY[n.href] === page.pathway);
   const bar = pageBarHtml({
     section: hub ? t(hub.label) : t('Docs'),
     page: t(page.title),
+    pageEnglish: enAttrs(page.title) !== '',
     headings,
     labels: { ...labels, sections: t('Documentation sections') },
     sectionsHtml: pathwaysStrip(lang, activeHref, page.pathway, false, 'links'),
@@ -6929,19 +7005,31 @@ function pageNavParts(lang: Lang, page: Page, activeHref: string, content: strin
  * page record, and anything a reader has bookmarked. Rebuilding the heading from
  * page.title instead would have quietly renamed every one of them.
  */
-function docsMasthead(content: string, slug: string, top: { strip: string; edition: string; trail?: string }): { band: string; rest: string; canvas: boolean } | null {
+function docsMasthead(content: string, page: Page, top: { strip: string; edition: string; trail?: string }): { band: string; rest: string; canvas: boolean } | null {
+  const { slug } = page;
   const m = /<h1(\s[^>]*)?>([\s\S]*?)<\/h1>/.exec(content);
   if (!m) return null; // a page with no h1 keeps its plain top
   const rest = content.slice(0, m.index) + content.slice(m.index + m[0].length);
+  // An English article in another language takes the page's translated title, on the same
+  // element and id. With no translated title the heading is marked as English.
+  const english = inEnglish(activeLang, slug);
+  const local = english && t(page.title) !== page.title;
+  const h1 = local ? `<h1${m[1] ?? ''}>${esc(t(page.title))}</h1>`
+    : english ? `<h1${m[1] ?? ''} lang="en" dir="ltr">${m[2]}</h1>` : m[0];
   // The band's two rows (plan 277 step 3c, decisions D15 and D16): the pathways strip,
   // then the title row, where the h1 keeps its element and id and a print edition sits beside the heading.
-  const heading = `${top.strip}${top.trail ?? ''}<div class="mast-title">${m[0]}${top.edition}</div>`;
+  const heading = `${top.strip}${top.trail ?? ''}<div class="mast-title">${h1}${top.edition}</div>`;
   if (slug === 'what-is-lolly' || slug === 'quickstart') {
     const copy = loadLandingJson<FormCopy>('form.json');
     const start = slug === 'quickstart';
     const first = /^\s*<p>[\s\S]*?<\/p>/.exec(rest)?.[0];
-    const lead = first ?? `<p>${esc(copy.intro)}</p>`;
-    const title = heading.replace(m[0], `<h1${m[1] ?? ''}>${esc(start ? copy.start : copy.what)}</h1>`);
+    const introHtml = `<p>${esc(copy.intro)}</p>`;
+    // The title and, on What is Lolly, the first paragraph are strings of form.json, so
+    // they can have a translation when the article has none.
+    const firstEnglish = english && first?.trim() !== (enAttrs(formKeys.intro) ? '' : introHtml);
+    const lead = (first && firstEnglish ? first.replace('<p>', '<p lang="en" dir="ltr">') : first) ?? introHtml;
+    const name = start ? 'start' : 'what';
+    const title = heading.replace(h1, () => `<h1${m[1] ?? ''}${enAttrs(formKeys[name])}>${esc(copy[name])}</h1>`);
     const band = guideOpening(start, title, lead, id => localeHref(activeLang, id), appHref(activeLang, ''), copy);
     return { band, rest: first ? rest.slice(first.length) : rest, canvas: false };
   }
@@ -7030,7 +7118,7 @@ function minifyCss(css: string): string {
     .replace(/\n{2,}/g, '\n')
     .trim();
 }
-const DOCS_CSS = minifyCss(CSS + '\n' + PROSE_CSS + '\n' + EDITION_CSS + '\n' + COMPONENTS_CSS);
+const DOCS_CSS = minifyCss(CSS + '\n' + PROSE_CSS + '\n' + EDITION_CSS + '\n' + COMPONENTS_CSS + '\n' + LANGUAGE_CSS);
 const DOCS_CSS_FILE = `docs.${fingerprint(DOCS_CSS)}.css`;
 const DOCS_LANDING_CSS = minifyCss('@layer base, primitives, chrome, views, overrides, a11y;\n' + LANDING_CSS + '\n@layer views { .hero-wrap{--green:hsl(var(--band-accent));--hero-cta-ink:#09141a} }');
 const FORM_CSS = minifyCss(['info-form', 'info-tenets'].map(name =>
@@ -7103,7 +7191,7 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   const preview = PREVIEW_URL === SITE_URL && Object.hasOwn(SHARE_ART, page.slug);
   const ogImage = preview ? `${SITE_URL}/info/share/${page.slug}.png`
     : (!isLanding && ogSlugs.has(page.slug)) ? `${PREVIEW_URL}/info/og/${page.slug}.png` : OG_IMAGE;
-  const ogImageAlt = isLanding ? LANDING_TITLE : `Lolly - ${t(page.title)}`;
+  const ogImageAlt = isLanding ? t(LANDING_TITLE) : `Lolly - ${t(page.title)}`;
   // What a shared link says about itself. Every page had the same site-wide
   // sentence, so forty links previewed identically and told a reader nothing
   // about where they were going. Order: an explicit description, else the page's
@@ -7132,7 +7220,7 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // or beside the strip on an immersive page, whose own bands begin at once.
   const strip = pathwaysStrip(lang, activeHref, page.pathway, !!isLanding);
   const nav = (isLanding || page.generated || page.immersive) ? { trail: '', pager: '' } : pageWayfinding(lang, page);
-  const mast = (isLanding || page.generated || page.immersive) ? null : docsMasthead(content, page.slug, { strip: '', edition, trail: nav.trail });
+  const mast = (isLanding || page.generated || page.immersive) ? null : docsMasthead(content, page, { strip: '', edition, trail: nav.trail });
   const article = mast ? mast.rest : content;
   const lead = mast ? '' : edition;
   const reading = readingAttr(content) + lightboxAttr(content);
@@ -7157,6 +7245,13 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   const canonicalLang = languages.includes(lang) ? lang : 'en';
   const mainAttrs = ' id="docs-main" tabindex="-1"' + (lang !== canonicalLang ? ' lang="en" dir="ltr"' : '');
 
+  // The note on a page that is still in English: under the masthead, or in the strip band
+  // of a page that has none. It stays outside the masthead, whose art is as tall as its
+  // words, and outside <main>, which is marked as English. What is Lolly has a translated
+  // first paragraph in its opening, and a generated page opens with its own summary.
+  const note = isLanding ? '' : untranslatedNoteHtml(lang, page, !page.generated && page.slug !== 'what-is-lolly');
+  const opening = mast ? mast.band + (note ? pathwaysBand(note, { flow: true, note: true }) : '') : pathwaysBand(note);
+
   // The band is a SIBLING of .docs-wrap, not something inside the content column:
   // full viewport width, with the rail and the article both starting underneath it.
   // A generated page renders as a single column (no rail) under the same nav.
@@ -7165,10 +7260,10 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // to .docs-content sit at (0,1,1) and would out-specify every band rule at (0,1,0),
   // restyling all of the landing headings.
   const body = isLanding ? `<main class="docs-landing page-${slugClass}"${mainAttrs}>${edition}${content}</main>`
-    : page.immersive ? `<main class="docs-landing docs-immersive page-${slugClass}"${mainAttrs}>${pathwaysBand(edition, { wide: true })}${content}</main>`
+    : page.immersive ? `${note ? pathwaysBand(note, { wide: true }) : ''}<main class="docs-landing docs-immersive page-${slugClass}"${mainAttrs}>${pathwaysBand(edition, { wide: true })}${content}</main>`
     : page.generated ? `
 ${contents.bar}
-${pathwaysBand('')}
+${opening}
 <div class="docs-wrap">
   ${page.rail?.aside ?? buildSidebar(lang, page, activeHref)}
   <main class="docs-content no-mast page-${slugClass}"${mainAttrs}${reading}>
@@ -7178,7 +7273,7 @@ ${pathwaysBand('')}
 </div>`
     : `
 ${contents.bar}
-${mast ? mast.band : pathwaysBand('')}
+${opening}
 <div class="${wrapClass}">
   ${page.rail?.aside ?? buildSidebar(lang, page, activeHref)}
   <main class="docs-content${mast ? '' : ' no-mast'} page-${slugClass}"${mainAttrs}${reading}>
@@ -7191,7 +7286,7 @@ ${mast ? mast.band : pathwaysBand('')}
 
   const localeUrl = publicPageUrl(lang, page.slug);
   const shareUrl = PREVIEW_URL + localeUrl.slice(SITE_URL.length);
-  const pageTitle = isLanding ? LANDING_TITLE : `${t(page.title)} - ${TITLE_BRAND}`;
+  const pageTitle = isLanding ? t(LANDING_TITLE) : `${t(page.title)} - ${TITLE_BRAND}`;
   const pageFaqQs = FAQ_JSONLD_SLUGS.has(page.slug) ? hubQuestions(md) : [];
   const pageJsonLd = production
     ? sideDoorJsonLd({
@@ -7241,7 +7336,7 @@ ${mast ? mast.band : pathwaysBand('')}
       : 'max-image-preview:large';
 
   return NAV_ICON_SPRITE.replaceIn(`<!doctype html>
-<html lang="${LANG_META[lang].htmlLang}" data-theme="light"${LANG_META[lang].dir ? ` dir="${LANG_META[lang].dir}"` : ''}>
+<html lang="${LANG_META[lang].htmlLang}" data-theme="light"${LANG_META[lang].dir ? ` dir="${LANG_META[lang].dir}"` : ''}${lang === 'en' ? '' : ` style="--docs-english:'${escAttr(englishWord(lang))}'"`}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7627,6 +7722,34 @@ async function build() {
     let fallbackBodyCount = 0;
     let untranslatedTitleCount = 0;
 
+    // Every language has every page, so a link in an article opens the reader's own
+    // language. A translated page has its own section ids, which are read from the page
+    // the first time a link names one of its sections.
+    const sectionIds = new Map<string, Map<string, string> | undefined>();
+    const sectionsOf = (target: Page): Map<string, string> | undefined => {
+      if (sectionIds.has(target.slug)) return sectionIds.get(target.slug);
+      const english = englishGuideHeadings.get(pathSlug(target.slug));
+      let found: Map<string, string> | undefined;
+      if (english && !target.isLanding && !inEnglish(lang, target.slug)) {
+        const seq = credSeq;
+        const twin = expandVersionTokens(readFileSync(resolvePageSrc(target, lang), 'utf-8'), VERSION_FACTS, target.src);
+        found = translatedSections(target.render ? target.render(twin, lang) : mdToHtml(twin), english, englishDetails.get(target.slug) ?? []);
+        credSeq = seq;
+      }
+      sectionIds.set(target.slug, found);
+      return found;
+    };
+    const findLocalePage = (path: string): LocalePage | null => {
+      if (path === '' || path === 'index.html') return { href: localeHref(lang, 'index') };
+      if (/^(?:formats|convert|music)\/[\w-]+\/(?:index\.html)?$/.test(path)) return { href: `/info/${lang}/${path}` };
+      const name = /^([\w/-]+)\.html$/.exec(path)?.[1];
+      const known = name ? pagesByAddress().get(name) : undefined;
+      if (!known) return null;
+      const sections = sectionsOf(known.page);
+      return { href: localeHref(lang, known.page.slug), ...(known.anchor ? { anchor: known.anchor } : {}), ...(sections ? { sections } : {}) };
+    };
+    const localizeArticle = (html: string): string => (lang === 'en' ? html : localizeLinks(html, findLocalePage));
+
     for (const page of pages) {
       if (PREVIEW_PAGES.size && !PREVIEW_PAGES.has(page.slug)) continue;
       const srcPath = resolvePageSrc(page, lang);
@@ -7671,9 +7794,7 @@ async function build() {
         if (english && srcPath !== resolvePageSrc(page, 'en')) {
           content = translateSectionLinks(content, english, englishDetails.get(page.slug) ?? []);
         }
-        if (page.slug === 'quickstart' || page.slug === 'what-is-lolly' || page.slug === 'diagrams') {
-          content = content.replace(/href="(\/info\/[\w-]+\.html)(?=[#"])/g, (_, url: string) => `href="${localizeHref(lang, url)}`);
-        }
+        content = localizeLinks(content, findLocalePage);
       }
       const moved = srcPath === resolvePageSrc(page, 'en') ? movedSectionLinks(page.slug, slug => localeHref(lang,slug)) : '';
       const scopeNote = scope ? `<div class="docs-work-scope">${mdToHtml(scope)}</div>` : '';
@@ -7690,7 +7811,7 @@ async function build() {
       // it really shows, rather than claiming a translation it doesn't have.
       // The record's `p` is the PATH slug (create/using): the search script builds
       // hrefs as /info/<p>.html, which is exactly the doored file.
-      searchRecords.push(...indexSections(content, pathSlug(page.slug), t(page.title)));
+      searchRecords.push(...indexSections(content, pathSlug(page.slug), t(page.title), inEnglish(lang, page.slug)));
       guideHeadings.set(pathSlug(page.slug), guideHeadingList(content));
       guideTitles.set(pathSlug(page.slug), t(page.title));
       console.log(`✓  ${localeHref(lang, page.slug)}`);
@@ -7747,7 +7868,7 @@ async function build() {
       const model = buildFormatPageModel(entry, sideDoorCatalog);
       const slug = `formats/${model.slug}`;
       const gp: Page = { slug, title: model.title, src: '', description: model.description, pathway: 'creators', generated: true };
-      const content = renderFormatSideDoor(model, lang);
+      const content = localizeArticle(renderFormatSideDoor(model, lang));
       const html = doorizeLinks(wrapPage(lang, gp, content, ogSlugs, ''));
       auditLinks(localeHref('en', slug), lang, html);
       const dir = resolve(localeOutDir, 'formats', model.slug);
@@ -7755,7 +7876,7 @@ async function build() {
       writeFileSync(resolve(dir, 'index.html'), html, 'utf-8');
       // One record per page (no id'd headings inside): the searcher who types a
       // format name must find its page, not only the formats table.
-      searchRecords.push(...indexSections(content, slug, gp.title));
+      searchRecords.push(...indexSections(content, slug, gp.title, inEnglish(lang, slug)));
       if (lang === 'en') sitemapUrls.push({ slug });
       sideDoorCount++;
     }
@@ -7763,13 +7884,13 @@ async function build() {
       const model = buildConvertPageModel(pair, sideDoorCatalog);
       const slug = `convert/${model.slug}`;
       const gp: Page = { slug, title: model.title, src: '', description: model.description, pathway: 'creators', generated: true };
-      const content = renderConvertSideDoor(model, lang);
+      const content = localizeArticle(renderConvertSideDoor(model, lang));
       const html = doorizeLinks(wrapPage(lang, gp, content, ogSlugs, ''));
       auditLinks(localeHref('en', slug), lang, html);
       const dir = resolve(localeOutDir, 'convert', model.slug);
       mkdirSync(dir, { recursive: true });
       writeFileSync(resolve(dir, 'index.html'), html, 'utf-8');
-      searchRecords.push(...indexSections(content, slug, gp.title));
+      searchRecords.push(...indexSections(content, slug, gp.title, inEnglish(lang, slug)));
       if (lang === 'en') sitemapUrls.push({ slug });
       sideDoorCount++;
     }
@@ -7784,13 +7905,13 @@ async function build() {
       if (!copy) continue;
       const slug = genrePageSlug(mood);
       const gp: Page = { slug, title: copy.title, src: '', description: copy.description, pathway: 'creators', generated: true };
-      const content = renderMusicGenrePage(copy, group, lang);
+      const content = localizeArticle(renderMusicGenrePage(copy, group, lang));
       const html = doorizeLinks(wrapPage(lang, gp, content, ogSlugs, ''));
       auditLinks(localeHref('en', slug), lang, html);
       const dir = resolve(localeOutDir, MUSIC_BASE, GENRE_SLUG[mood]);
       mkdirSync(dir, { recursive: true });
       writeFileSync(resolve(dir, 'index.html'), html, 'utf-8');
-      searchRecords.push(...indexSections(content, slug, gp.title));
+      searchRecords.push(...indexSections(content, slug, gp.title, inEnglish(lang, slug)));
       if (lang === 'en') sitemapUrls.push({ slug });
       musicCount++;
     }

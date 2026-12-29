@@ -404,9 +404,12 @@ export function extractSiteKeys(): string[] {
   const src = readFileSync(BUILD_TS_PATH, 'utf8');
   const keys = new Set<string>();
 
-  T_CALL_RE.lastIndex = 0;
-  let m: RegExpExecArray | null;
-  while ((m = T_CALL_RE.exec(src))) keys.add(unescapeQuotes((m[2] !== undefined ? m[2] : m[3])!));
+  // The note on an untranslated page has its strings in a module of its own.
+  for (const text of [src, readFileSync(join(REPO_ROOT, 'docs', 'locale-page.ts'), 'utf8')]) {
+    T_CALL_RE.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = T_CALL_RE.exec(text))) keys.add(unescapeQuotes((m[2] !== undefined ? m[2] : m[3])!));
+  }
   if (!keys.size) throw new Error('site corpus: found no literal t() calls in docs/build.ts - the scan is broken, not the file');
 
   const nav = evalDataLiteral<SiteNavLink[][]>(
