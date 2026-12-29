@@ -150,7 +150,7 @@ export function mountLod(fc: FcCtx): () => void {
   };
   const MO = win?.MutationObserver;
   const mo = MO ? new MO(() => {
-    if (!raf && win) raf = win.requestAnimationFrame(rescan);
+    if (!raf && typeof win?.requestAnimationFrame === 'function') raf = win.requestAnimationFrame(rescan);
     // A Lottie player mounts a moment after its marker is painted.
     if (late !== null) clearTimeout(late);
     late = setTimeout(() => { late = null; gate.scan(); }, 500);
@@ -164,7 +164,7 @@ export function mountLod(fc: FcCtx): () => void {
     stageEl.removeEventListener('lolly:stage-view', onView);
     offHold();
     mo?.disconnect();
-    if (raf && win) win.cancelAnimationFrame(raf);
+    if (raf && typeof win?.cancelAnimationFrame === 'function') win.cancelAnimationFrame(raf);
     if (late !== null) clearTimeout(late);
     setStageView(stageEl, STAGE_LOD_ATTR, null);
     st.sheet?.remove();
