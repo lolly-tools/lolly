@@ -2891,5 +2891,12 @@
       "anchor": "check-a-destination-against-a-live-system",
       "label": "Check a destination against a live system"
     }
+  },
+  "brand-page": {
+    "made-with-lolly": {
+      "slug": "brand-page",
+      "anchor": "your-words-on-use",
+      "label": "\"Made with Lolly\""
+    }
   }
 }
