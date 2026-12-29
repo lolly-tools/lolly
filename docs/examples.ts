@@ -16,7 +16,7 @@ import { PACK_PARAM, packQuery } from '../engine/src/url-pack.ts';
 export interface DocsExample {
   id: string;
   title: string;
-  /** What the picture shows, for a reader who cannot see it. */
+  /** What the picture shows, for a reader who cannot see the picture. */
   alt: string;
   tool: string;
   /** The look: light or dark, then the colourway. Absent for a tool that takes neither. */

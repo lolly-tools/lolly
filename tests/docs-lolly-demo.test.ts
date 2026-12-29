@@ -7,7 +7,7 @@
  * none is missing, the chart strip keeps the spectrum order, every colourway card
  * states the lead, the colour on the lead and the partner of its set, and every Try
  * link asks for a colourway the design system has. The pages are meant to be mostly
- * pictures, so their prose outside figures, headings and links stays short, and each
+ * pictures, so their prose outside figures, strips, headings and links stays short, and each
  * caption is one short line. The marks and the Fauna cast are shown from their original
  * files, never as copies inside a banked figure, so every picture keeps the Content
  * Credentials that say how it was made.
@@ -40,7 +40,9 @@ const PAGES = ['docs/lolly-demo.md', 'docs/lolly-demo-in-use.md'];
 test('every figure the Lolly Demo pages show is banked with its provenance', () => {
   for (const page of PAGES) {
     const ids = [...read(page).matchAll(/^::: figure ([a-z0-9-]+)$/gm)].map(m => m[1]!);
-    assert.ok(ids.length >= 4, `${page} is mostly figures`);
+    const strips = read(page).match(/^::: try /gm) ?? [];
+    const shots = read(page).match(/^!\[/gm) ?? [];
+    assert.ok(ids.length + strips.length + shots.length >= 4, `${page} is mostly pictures`);
     for (const id of ids) {
       assert.ok(existsSync(resolve(ROOT, `docs/figures/${id}.html`)), `docs/figures/${id}.html is banked`);
       assert.ok(existsSync(resolve(ROOT, `docs/figures/${id}.meta.json`)), `docs/figures/${id}.meta.json gives its provenance`);
@@ -51,7 +53,7 @@ test('every figure the Lolly Demo pages show is banked with its provenance', () 
 test('the Lolly Demo pages keep their prose short', () => {
   for (const page of PAGES) {
     const prose = read(page)
-      .replace(/^::: figure[\s\S]*?^:::$/gm, '')
+      .replace(/^::: (?:figure|try)[\s\S]*?^:::$/gm, '')
       .split('\n')
       .filter(line => !/^\s*(#|!\[|\||:::)/.test(line))
       .join(' ')

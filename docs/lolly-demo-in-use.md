@@ -1,37 +1,36 @@
 # Lolly Demo in use
 
-Where Lolly Demo shows up while you work, and what travels inside your files.
-
-::: figure lolly-demo-in-use-map
-The chrome stays Spearmint in every colourway. A PNG carries the record and the credentials.
-:::
-
-Choose Light, Dark or Brand in [Settings → Appearance](/#/settings?focus=appearance-section).
-
-![Three theme cards in Lolly Demo greens, Light, Dark and Brand, with Interface follows the design system switched on](/info/shots/pd-theme-picker.svg)
+Where you see Lolly Demo in your pieces, in the app and in the files you export.
 
 ## Colourways on real work
 
-Pick a colourway for each piece in the tool's **Design system** section. The export records your choice.
+Pick a colourway for each piece in the tool's **Design system** section.
 
 ::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
 :::
 
-## Clinic: do and don't
+## In the app
 
-::: figure lolly-demo-in-use-clinic
-Clinic stays with Lolly whichever design system is active.
-:::
+Choose Light, Dark or Brand in [Settings → Appearance](/#/settings?focus=appearance-section). You can also pick the colourway the app uses.
+
+![Three theme cards in Lolly Demo greens, Light, Dark and Brand, with Interface follows the design system switched on](/info/shots/pd-theme-picker.svg)
+
+## In your file
+
+An exported image can record the design system, the colourway and the tool that made the image. Open the file in [Lolly Verify](/#/verify) to read the record. [What an export records](/info/exporting.html#the-design-system-record)
 
 ## Switch to your own
 
+Your design system replaces the colours, type and logos. The icons, forms and animals stay.
+
 ::: figure lolly-demo-in-use-swap
-Your design system replaces Lolly Demo. The craft stays.
 :::
 
-- <!--i:upload--> [Put your brand in](/info/quickstart.html#put-your-brand-in), from one colour, a tokens file or a finished design.
-- <!--i:box--> Start from a blank: **Lolly Starter**, the neutral system that lolly.tools offers with Lolly Demo in [Settings → Design systems](/#/settings?focus=design-systems-section).
-- <!--i:layers--> Run several design systems, or one with several colourways: [Brand architectures](/info/brand-architectures.html) maps the arrangements.
+- <!--i:upload--> [Put your brand in](/info/quickstart.html#put-your-brand-in) from one colour, a tokens file or a finished design.
+- <!--i:layers--> [Run several design systems](/info/brand-architectures.html), or one with several colourways.
 - <!--i:trash--> [Remove a design system](/info/brand-studio.html#removing-a-design-system).
 
-[The full Lolly brand standards](/brand) · [Meet Lolly Demo](/info/lolly-demo.html)
+::: details Interface do and don't
+::: figure lolly-demo-in-use-clinic
+:::
+:::

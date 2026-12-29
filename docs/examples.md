@@ -12,7 +12,7 @@ Open a finished piece and change the words. Each one opens in Lolly, ready to ed
 
 ## Social posts
 
-::: try doors-post pull-quote
+::: try doors-post pull-quote radio-clip
 :::
 
 ## Slides and charts
@@ -30,7 +30,7 @@ Open a finished piece and change the words. Each one opens in Lolly, ready to ed
 
 ## Cards, signs and codes
 
-::: try business-card studio-door-sign guest-wifi-qr
+::: try business-card studio-door-sign guest-wifi-qr crew-avatar
 :::
 
 ## Your colours

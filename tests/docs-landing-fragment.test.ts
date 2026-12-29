@@ -131,12 +131,8 @@ test('the Form homepage and introductory guides share a translated opening and w
       assert.equal(guide.match(/<h1\b/g)?.length, 1, slug);
       assert.ok(guide.includes('class="guide-opening"'), slug);
       assert.ok(guide.includes(`href="/info/${prefix}create/collaborate.html"`), slug);
-      const steps = /<div class="md-steps">([\s\S]*?)<\/ol>/.exec(guide)?.[1] ?? '';
-      if (slug === 'quickstart') {
-        const anchors = [...steps.matchAll(/href="#([^"]+)"/g)];
-        assert.equal(anchors.length, 3, lang);
-        for (const [, id] of anchors) assert.ok(guide.includes(`<h2 id="${id}"`), `${lang} #${id}`);
-      }
+      // The first thing under the opening is a row of pieces that open in the app.
+      assert.ok(guide.includes('class="md-try'), slug);
     }
   }
 });

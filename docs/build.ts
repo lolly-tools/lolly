@@ -2353,7 +2353,7 @@ function appHref(lang: Lang, hash: string): string {
  * the page entry with a brace-free match.
  */
 function renderFaqPage(_md: string, lang: Lang): string {
-  const FAQ_CHEVRON = `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><polyline points="6 9 12 15 18 9"/></svg>`;
+  const FAQ_CHEVRON = `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><polyline points="9 6 15 12 9 18"/></svg>`;
   const FAQS = loadFaqs(lang);
   // Stable per-question ids built from the ENGLISH question (same rule as markdown
   // headings, prefixed `faq-`), so one #faq-… anchor points at the same item on
@@ -2384,14 +2384,14 @@ function renderFaqPage(_md: string, lang: Lang): string {
   window.addEventListener('hashchange', openFaq);
 })();
 </script>`;
-  return `<section class="faq-section faq-page" id="faq">
+  return `<section class="faq-page" id="faq">
   <div class="faq-inner">
     <h1>${esc(t('Questions & answers'))}</h1>
     <p class="faq-lead">${esc(t('The things people ask most.'))}</p>
     <div class="faq-list">
-      ${FAQS.map((f, i) => `<details class="faq-item" id="${faqSlug(f.q, i)}">
-        <summary class="faq-q"><span>${inline(f.q)}</span><span class="faq-chevron">${FAQ_CHEVRON}</span></summary>
-        <div class="faq-a">${mdToHtml(f.a)}</div>
+      ${FAQS.map((f, i) => `<details class="doc-details faq-item" id="${faqSlug(f.q, i)}">
+        <summary><span class="doc-details-title">${inline(f.q)}</span><span class="doc-details-chev" aria-hidden="true">${FAQ_CHEVRON}</span></summary>
+        <div class="doc-details-body">${mdToHtml(f.a)}</div>
       </details>`).join('\n      ')}
     </div>
   </div>
@@ -2945,7 +2945,8 @@ function buildLandingContent(md: string, lang: Lang) {
   // Every shipped language has Form copy, verified in docs-landing-fragment.
   if (hasFormCopy()) {
     return formLanding(readFileSync(resolve(__dirname, 'integrations.md'), 'utf8'),
-      slug => localeHref(lang, slug), LANG_META[lang], appHref(lang, ''), loadLandingJson<FormCopy>('form.json'), loadLandingJson<ProductionCopy>('production.json'), langButton());
+      slug => localeHref(lang, slug), LANG_META[lang], appHref(lang, ''), loadLandingJson<FormCopy>('form.json'), loadLandingJson<ProductionCopy>('production.json'), langButton(),
+      id => EXAMPLE_LINKS.get(id)?.href ?? null);
   }
 
   const rawSections = md.split(/\n---\n/);
@@ -4577,10 +4578,12 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
    the article's own box at every size, so the same margins put its words on the
    same left edge as the text under it. */
 .docs-masthead .docs-mast-inner>*,.docs-strip-band .docs-mast-inner>*{margin-inline:max(0px,calc((100% - var(--measure)) / 2))}
+.faq-inner{max-width:var(--measure);margin-inline:auto}
 /* Old section addresses forward by script; the list is for a reader with no script. */
 .doc-section-moves:not(:has(:target)){display:none}
 .docs-content h2{font:560 calc(clamp(1.6rem,2.4vw,2.05rem) * var(--a11y-fs))/1.15 var(--docs-display);letter-spacing:normal;text-transform:none;text-wrap:balance;border:0;padding-top:0;margin-top:4rem;margin-bottom:1.1rem;color:var(--dark)}
-.docs-content h2:first-of-type{border-top:none;padding-top:0;margin-top:0}
+.docs-content h2:first-of-type{border-top:none;padding-top:0}
+.docs-content h2:first-of-type:nth-child(-n+2){margin-top:0}
 .docs-content h3{font:560 calc(1.3rem * var(--a11y-fs))/1.25 var(--docs-display);margin-top:2.25rem;margin-bottom:.6rem;color:var(--dark)}
 .docs-content h4{font-size:calc(1rem * var(--a11y-fs));margin-top:1.25rem;margin-bottom:.35rem;color:var(--muted)}
 /* The top bar is fixed, so a heading reached by an #anchor (the page's contents, a
