@@ -171,7 +171,7 @@ The [API reference](api.md#workspace-threads-direct-messages-and-activity) has t
 <!--i:eti-history-->
 ## Who changed what
 
-Each project and session shows when it last changed and who changed it. **Open** goes to the session, and viewers
+Each project and session shows the last change, with its time and author. **Open** goes to the session. Viewers
 and commenters see **View**. **Back to project** returns you to the same folder.
 
 The API fields are `updatedAt` and `updatedByName` ([projects and sessions](api.md#projects-and-sessions)).
