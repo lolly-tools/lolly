@@ -69,6 +69,11 @@ wrong password shows the landing again with the reason and keeps the typed name.
 links are switched off (`policy.guestLinks.enabled: false`), or the link's maker
 can no longer share the link, the page states that refusal and admits nobody.
 
+**Let visitors create an account.** A person who may [invite new people](invitations.md#one-link-for-many-people)
+can also tick **Allow visitors to create an account** when they make a guest link to a tool, with a
+maximum number of accounts if they want one. The landing then shows the workspace's sign-ins above
+the guest form. A link with a password asks for the password first.
+
 An API client that sends no `Accept: text/html` gets the older answer: `GET /l/:id` with an
 optional `&name=` sets the cookie and returns `{ kind, toolId, sessionRef, guest }` as JSON.
 What a guest session can do is on [Sign-in and sessions](identity.md#guest-sessions).

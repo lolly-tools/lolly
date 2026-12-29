@@ -116,7 +116,19 @@ lw invites ls --all           # revoked ones too
 lw invites rm <id>            # revoke (`revoke` is an alias)
 ```
 
-`add` prints each address as one of:
+One link that many people create an account through
+([invite links](invitations.md#one-link-for-many-people)):
+
+```bash
+lw invite link create --name "Design team" --max 25 --days 14 --group design
+lw invite link ls             # links that still work (--all adds ended ones and ones turned off)
+lw invite link set <id> --max 40 --days 30   # --max none removes the maximum; the address stays the same
+lw invite link off <id>       # turn a link off; people who joined keep their accounts
+```
+
+These commands need a person's sign-in (`lw login`). A service token cannot make invite links.
+
+`lw invites add` prints each address as one of:
 
 - `invited`: a new invitation;
 - `existing`: the address keeps its one active invitation, unchanged;
