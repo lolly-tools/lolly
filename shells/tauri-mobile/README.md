@@ -21,6 +21,18 @@ If you are looking for a view, a style or an input control, it is in [`shells/we
 
 Lives at `shells/tauri-mobile/` in the [`lolly`](https://github.com/lolly-tools/lolly) repository. See the [note](#builds-inside-the-repository-it-lives-in) at the bottom. Before 2026-09-11 this was its own repository, `lolly-mobile`, mounted as a git submodule; its history came across intact and is archived at the old URL with a redirect notice.
 
+## iCloud sync
+
+`src/icloud.rs` and `ICloudBridge.swift` keep device sync in the person's own iCloud account: CloudKit's private database, one record for each stored copy. `shells/web/src/lib/icloud-sync.ts` is the page's half. The code is in every iOS build and does nothing until the build has an iCloud container, because CloudKit stops an app that asks without the entitlement. Until then Settings lists iCloud Drive as planned.
+
+To turn iCloud sync on, in this order:
+
+1. In the Apple developer portal, enable **iCloud** (with CloudKit) for the App ID `tools.lolly.mobile` and create the container `iCloud.tools.lolly.mobile`. A container cannot be deleted or renamed. Refresh the App Store provisioning profile.
+2. In `gen/apple/lolly-mobile_iOS/lolly-mobile_iOS.entitlements`, add `com.apple.developer.icloud-container-identifiers` with that container and `com.apple.developer.icloud-services` with `CloudKit`. An App Store export also needs `com.apple.developer.icloud-container-environment` set to `Production`.
+3. In `Info.plist` and `project.yml`, add `LollyICloudContainer` with the container's name. This is what the app reads.
+4. Run a development build on a device and sync once, so CloudKit makes the `SyncObject` record type (`body` asset, `size` integer). Then deploy the schema to production in the CloudKit console. Without that step a TestFlight or App Store build cannot save.
+5. Update `docs/sync.md`, which lists iCloud as planned, and the App Store privacy answers.
+
 ## Entry point
 
 Two of them, in sequence.
