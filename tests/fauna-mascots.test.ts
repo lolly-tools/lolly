@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import sharp from 'sharp';
 import { JSDOM } from 'jsdom';
 import { strFromU8, unzipSync } from 'fflate';
 import { bundledToolFiles, readLollyFile } from '../packages/node-shell/src/lolly-file.ts';
@@ -88,7 +89,7 @@ test('the public exercise links each SVG to its recorded edit and the same porta
   const guide = readFileSync(new URL('../docs/fauna-mascots.md', import.meta.url), 'utf8');
   const examples = [
     ...guide.matchAll(
-      /!\[.+?\]\(\/examples\/fauna-mascots\/([\w-]+\.svg)\) .*?\]\((https:\/\/lolly\.tools\/t\/fauna-mascots\?[^)]+)\)/g,
+      /!\[.+?\]\(\/examples\/fauna-mascots\/((?:koala|quoll)-\d+\.svg)\) .*?\]\((https:\/\/lolly\.tools\/t\/fauna-mascots\?[^)]+)\)/g,
     ),
   ];
   assert.equal(examples.length, 6);
@@ -100,10 +101,97 @@ test('the public exercise links each SVG to its recorded edit and the same porta
     assert.deepEqual(Object.fromEntries(new URL(address!).searchParams), result.inputs);
     assert.ok(readFileSync(new URL(result.file, reader)).equals(archive[result.file]!));
   }
+  const views = [
+    ...guide.matchAll(
+      /!\[.+?\]\(\/examples\/fauna-mascots\/(tako-[\w-]+\.\w+)\) .*?\]\((https:\/\/lolly\.tools\/t\/fauna-mascots\?[^)]+)\)/g,
+    ),
+  ];
+  assert.equal(views.length, 3);
+  for (const [i, [, name, address]] of views.entries()) {
+    assert.ok(readFileSync(new URL(name!, reader)).equals(archive[name!]!));
+    const params = new URL(address!).searchParams;
+    assert.equal(params.get('animal'), 'tako');
+    assert.equal(params.get('pose'), 'phone');
+    assert.equal(params.get('medium'), i === 0 ? 'vector' : 'clay');
+    assert.equal(JSON.parse(params.get('_themes')!).colourway, i === 2 ? 'spring' : 'spearmint');
+  }
   const files = bundledToolFiles(readLollyFile(archive['fauna-mascots.lolly']!, { allowTool: true }));
   assert.ok(files);
   assert.deepEqual([...files.keys()].sort(), ['hooks.js', 'icon.svg', 'template.html', 'tool.json']);
   for (const [name, bytes] of files) {
     assert.ok(readFileSync(new URL('fauna-mascots/' + name, dir)).equals(bytes), name);
   }
+});
+
+test('Tako keeps the phone and both arm controls across colourways and media', async () => {
+  const render = async (colour: string) => {
+    const host = baseHost({
+      tokens: { resolve: async (name: string) => (name === '{color.semantic.primary}' ? colour : undefined) },
+      raster: {
+        async encode(frame: { data: Uint8ClampedArray; width: number; height: number }) {
+          const raw = { width: frame.width, height: frame.height, channels: 4 as const };
+          return { bytes: await sharp(Buffer.from(frame.data), { raw }).png().toBuffer() };
+        },
+      },
+    });
+    const rt = await createRuntime(tool, host, { animal: 'tako', pose: 'phone', expression: 'happy' });
+    const vector = rt.getHydrated();
+    const flat = parse(vector);
+    assert.ok(flat.querySelectorAll('[fill="' + colour + '"],[stroke="' + colour + '"]').length >= 10);
+    assert.equal(flat.querySelectorAll('[data-pose-joint^="arm"]').length, 2);
+    await rt.applyPatch({ medium: 'clay', orbit: -14 });
+    const clay = rt.getHydrated();
+    const still = parse(clay);
+    assert.equal(still.querySelectorAll('[data-pose-joint^="arm"]').length, 2);
+    const image = still.querySelector('image')!.getAttribute('href')!;
+    const { data, info } = await sharp(Buffer.from(image.split(',')[1]!, 'base64'))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [1000, 1000]);
+    await rt.applyPatch({ orbit: 90 });
+    assert.ok(rt.getHydrated() !== clay);
+    await rt.applyPatch({ medium: 'vector' });
+    assert.ok(rt.getHydrated() === vector);
+    return data;
+  };
+  const green = await render('#033633');
+  const pink = await render('#d70982');
+  // Require a visible colour change in the head, torso and lower arms separately.
+  for (const [top, bottom] of [
+    [210, 350],
+    [620, 720],
+    [760, 850],
+  ] as const) {
+    let changed = 0;
+    for (let i = top * 4000; i < bottom * 4000; i += 4) if (pink[i]! - green[i]! > 50) changed++;
+    assert.ok(changed > 5000, String(changed));
+  }
+});
+
+test('3D uses a local encoder under isolation and explains unsupported views', async () => {
+  const rt = await createRuntime(tool, baseHost(), { animal: 'tako', medium: 'clay' });
+  const decode = (svg: string) =>
+    sharp(Buffer.from(parse(svg).querySelector('image')!.getAttribute('href')!.split(',')[1]!, 'base64'))
+      .raw()
+      .toBuffer();
+  const native = await decode(rt.getHydrated());
+  const isolated = await createRuntime(
+    tool,
+    baseHost({
+      raster: {
+        encode: async () => {
+          throw new Error('unavailable');
+        },
+      },
+    }),
+    { animal: 'tako', medium: 'clay' },
+  );
+  assert.ok(native.equals(await decode(isolated.getHydrated())));
+  assert.equal(native.length, 4000000);
+  await rt.applyPatch({ framing: 'portrait' });
+  assert.match(rt.getNotices().medium!.text, /Showing 2D/);
+  assert.equal(parse(rt.getHydrated()).querySelector('image'), null);
+  await rt.applyPatch({ medium: 'vector' });
+  assert.deepEqual(rt.getNotices(), {});
 });
