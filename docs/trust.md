@@ -28,7 +28,7 @@ Drop a file on [Lolly Verify](/#/verify). The check runs on your device.
 <!--i:eti-building-->
 ## When your organisation runs the server
 
-A Lolly Work server keeps an audit log of sign-ins and other governed actions, such as approvals. It also receives which app versions connect, from which devices, and usage counts such as a tool id or a file format. It never receives what you type into a tool through those counts, and your organisation can turn the counts off. The app tells you when you connect. See [Telemetry and dashboards](/info/work-telemetry.html).
+A Lolly Work server keeps an audit log of sign-ins and other governed actions, such as approvals. It also records which app versions connect and, while you are signed in, from which devices. Usage counts list tool ids and file formats, never what you type, and your organisation can turn the counts off. The app tells you when you connect. See [Telemetry and dashboards](/info/work-telemetry.html).
 
 <!--i:eti-search-->
 ## Every guide
