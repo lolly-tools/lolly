@@ -202,12 +202,20 @@ async function toast(message: string, actionLabel: string, action: () => void): 
   } catch { /* the announcement stands on its own */ }
 }
 
+async function toastError(message: string): Promise<void> {
+  announce(message, { assertive: true });
+  try {
+    const { showUndoToast } = await import('../lib/undo-toast.ts');
+    showUndoToast({ message, actionLabel: tRaw('Dismiss'), undo: () => {}, duration: 6000 });
+  } catch { /* the announcement stands on its own */ }
+}
+
 async function copyLink(sessionId: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(teamScopeLink(sessionId));
     announce(tRaw('Link copied'));
   } catch {
-    announce(tRaw('Could not copy link'), { assertive: true });
+    void toastError(tRaw('Could not copy link'));
   }
 }
 
@@ -299,7 +307,7 @@ async function resolveConflict(
   }
   if (choice === 'copy' && writer) {
     const projectId = current.projectId ?? origin.projectId;
-    if (!projectId) { announce(tRaw('Could not tell which project this session is in.'), { assertive: true }); return false; }
+    if (!projectId) { void toastError(tRaw('Could not tell which project this session is in.')); return false; }
     const base = doc.label || origin.label;
     const label = base ? tRaw('{name} (copy)', { name: base }) : undefined;
     const saved = await writer.createSession(projectId, {

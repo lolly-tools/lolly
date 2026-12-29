@@ -8,6 +8,7 @@ import { mountDataGrid } from '../../components/data-grid.ts';
 import { mountModal } from '../../components/modal.ts';
 import { icon } from '../../lib/icons.ts';
 import { escapeHtml as esc } from '../../lib/html.ts';
+import { t } from '../../i18n.ts';
 import { query, type TextContext } from './context.ts';
 export function mountLogResults(ctx: TextContext, container: HTMLElement): void {
   const result = ctx.result!;
@@ -63,7 +64,7 @@ export function mountLogResults(ctx: TextContext, container: HTMLElement): void 
       modal.el.querySelector('[data-close]')!.addEventListener('click', () => modal.close());
       modal.el.querySelector('[data-copy]')!.addEventListener('click', async () => {
         const copied = await copy(group);
-        modal.el.querySelector('[data-copy]')!.textContent = copied ? 'Copied' : 'Copy unavailable';
+        modal.el.querySelector('[data-copy]')!.textContent = t(copied ? 'Copied' : 'Could not copy');
       });
     }
   };
