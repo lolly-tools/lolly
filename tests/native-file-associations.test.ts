@@ -21,6 +21,9 @@ const CANONICAL_UTI = 'tools.lolly.pack';
 const HELPER_EXTENSIONS = [
   'penpot', 'fig', 'idml', 'ai', 'svg', 'pdf', 'xlsx', 'csv', 'tsv',
   'pptx', 'docx', 'psd', 'psb', 'xcf',
+  'gif', 'png', 'apng', 'jpg', 'jpeg', 'webp', 'heic', 'heif', 'avif', 'jxl',
+  'bmp', 'ico', 'svgz', 'mp4', 'm4v', 'mov', 'webm',
+  'mp3', 'wav', 'm4a', 'aac', 'flac', 'ogg', 'oga', 'opus',
 ] as const;
 const HELPER_MIMES = [
   'application/x-penpot',
@@ -36,6 +39,27 @@ const HELPER_MIMES = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'image/vnd.adobe.photoshop',
   'image/x-xcf',
+  'image/gif',
+  'image/png',
+  'image/apng',
+  'image/jpeg',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+  'image/avif',
+  'image/jxl',
+  'image/bmp',
+  'image/x-icon',
+  'video/mp4',
+  'video/quicktime',
+  'video/webm',
+  'audio/mpeg',
+  'audio/wav',
+  'audio/mp4',
+  'audio/aac',
+  'audio/flac',
+  'audio/ogg',
+  'audio/opus',
 ] as const;
 
 interface Association {
@@ -341,6 +365,9 @@ test('Android VIEW documents and iOS opened files reach the universal importer i
   assert.match(rust, /self\.push\("openFileError", name\)/,
     'an unreadable or oversized iOS document must reach visible web-shell feedback');
   assert.match(rust, /fn mobile_take_open_file\(/);
+  assert.match(rust, /fn mime_for_path\(/);
+  assert.match(rust, /"gif"\s*=>\s*"image\/gif"/);
+  assert.match(rust, /"svg"\s*\|\s*"svgz"\s*=>\s*"image\/svg\+xml"/);
   assert.match(rust, /mobile_poll_events,[\s\S]*mobile_take_open_file/);
 
   const webRouter = readFileSync(path.join(ROOT, 'shells/web/src/lib/drop-router.ts'), 'utf8');
@@ -361,6 +388,10 @@ test('Android VIEW documents and iOS opened files reach the universal importer i
   assert.match(appleProject, /CFBundleTypeExtensions: \[lolly\]/);
   assert.match(appleProject, /CFBundleTypeRole: Editor/);
   assert.match(appleProject, /CFBundleTypeExtensions: \[penpot, fig, idml, ai, svg, pdf, xlsx, csv, tsv, pptx, docx, psd, psb, xcf\]/);
+  assert.match(appleProject, /CFBundleTypeExtensions: \[gif, png, apng, jpg, jpeg, webp, heic, heif, avif, jxl, bmp, ico, svgz, mp4, m4v, mov, webm, mp3, wav, m4a, aac, flac, ogg, oga, opus\]/);
+  assert.match(iosPlist, /<string>GIF image<\/string>[\s\S]*?<string>Alternate<\/string>/);
+  assert.match(iosPlist, /<string>MP4 video<\/string>[\s\S]*?<string>Alternate<\/string>/);
+  assert.match(iosPlist, /<string>MP3 audio<\/string>[\s\S]*?<string>Alternate<\/string>/);
 
   for (const desktopFile of [
     path.join(DESKTOP, 'linux/deb/lolly.desktop.hbs'),

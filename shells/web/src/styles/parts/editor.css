@@ -891,6 +891,14 @@ html[data-a11y-motion="reduce"] .fc-zone { animation: none; }
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .fc-flash[hidden] { display: none; }
+/* On mobile compact layouts the Canvas inspector bottom sheet (z-index: 80) covers
+   the bottom of the stage, so lift stage flashes above the sheet near the top bar. */
+.tool-stage[data-design-layout="compact"] .fc-flash {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 60px);
+  bottom: auto;
+  z-index: 95;
+}
 /* Armed-tool hint (see free-canvas.ts's showArmHint). The same frosted pill the
    off-playhead and frames-in-order chips wear, on the frames-in-order chip's TOP-centre
    perch - a drawing gesture happens under the pointer, and a chip at the bottom of the
