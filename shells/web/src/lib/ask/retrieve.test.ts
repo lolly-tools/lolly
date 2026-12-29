@@ -20,7 +20,7 @@ globalThis.localStorage = dom.window.localStorage;
 let indexBody: unknown = [];
 globalThis.fetch = (async () => ({ ok: true, json: async () => indexBody })) as unknown as typeof fetch;
 
-const { retrieveDocsSections, retrieveProviderHits } = await import('./retrieve.ts');
+const { rankAskLexical, retrieveDocsSections, retrieveProviderHits } = await import('./retrieve.ts');
 const { _resetDocsIndexCache } = await import('../search/docs-index.ts');
 const { registerProvider, resetProviders } = await import('../search/registry.ts');
 const { tokenize } = await import('../search/match.ts');
@@ -67,6 +67,18 @@ test('natural-language questions strip stopwords and match content terms (OR, no
   const hits = await retrieveDocsSections(tokenize('how do I export a transparent png'), 5);
   assert.ok(hits.length >= 1, 'a full question must still find its section');
   assert.equal(hits[0]!.rec.h, 'Transparency');
+});
+
+test('each language drops its own question words, and leads with its own pages', async () => {
+  const { prepareRecords } = await import('../search/docs-index.ts');
+  const entries = prepareRecords([
+    { p: 'd', t: 'Ich und einen', h: 'Wie einen', a: 'wie', x: 'wie ich einen' },
+    { p: 'e', t: 'QR code', h: 'QR code', a: 'qr-en', x: 'Make a QR code.', e: 1 },
+    { p: 'f', t: 'Loslegen', h: 'Code', a: 'qr-de', x: 'Der QR-Code entsteht im Browser.' },
+  ]);
+  const ids = (lang: 'de' | 'fr') => rankAskLexical(entries, tokenize('Wie erstelle ich einen QR Code?'), lang).map((h) => h.rec.p);
+  assert.deepEqual(ids('de'), ['f', 'e']);
+  assert.ok(ids('fr').includes('d'), 'another language keeps the words that are not its own');
 });
 
 test('coverage wins: matching more content terms outranks a single strong-field hit', async () => {

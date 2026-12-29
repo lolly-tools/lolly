@@ -42,6 +42,7 @@ import '../styles/parts/docs-chrome.css';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-prose.css';
 import '../styles/parts/docs-components.css';
+import '../styles/parts/docs-language.css';
 import '../styles/parts/docs-credential-app.css';
 import { escape, safeHref } from '../utils.ts';
 import { t, tRaw, currentLang, normalizeLang, docsHref, docsInfoHref, type Lang } from '../i18n.ts';
@@ -69,6 +70,8 @@ import { docsClipboardWriter, docsCopyLabels } from '../lib/docs-clipboard.ts';
 import { enhanceDocsFormats } from '../lib/docs-formats.ts';
 import { ensureLandingStyles, adaptLandingLinks, hydrateLandingCycle, hydrateLandingCovers, hydrateLandingAgentCopy, fitHeroCtaInk } from '../lib/docs-landing.ts';
 import {
+  adoptPageTitle,
+  markPageLanguage,
   rewriteDocLinks,
   extractSidebar,
   extractSitemap,
@@ -315,19 +318,17 @@ export async function mountDocs(
   // found by walking the page for one OUTSIDE the fragment. The landing and immersive
   // pages keep their own designed opening and are skipped.
   if (!isLanding && !isImmersive && !node.querySelector('h1')) {
-    const bandTitle = [...doc.querySelectorAll('h1')].find((h) => !fragment.contains(h));
-    if (bandTitle) {
-      const h1 = document.importNode(bandTitle, true) as HTMLElement;
-      // The band's own decoration (canvas, credential line) stays behind; this is the
-      // heading alone, styled by docs.css like any other h1 in the article.
-      h1.classList.add('docs-page-title');
-      node.prepend(h1);
+    // The band's own decoration (canvas, credential line) stays behind; this is the
+    // heading alone, styled by docs.css like any other h1 in the article, and the note a
+    // page has while it is still in English.
+    if (adoptPageTitle(doc, fragment, node)) {
       // The trail the built band carries over its title (docs/build.ts pageWayfinding),
       // from the same place: the reader shows the page's place as /info does.
       const trail = [...doc.querySelectorAll('.docs-crumbs')].find((e) => !fragment.contains(e));
       if (trail) node.prepend(document.importNode(trail, true));
     }
   }
+  markPageLanguage(doc, node);
 
   // Copy on code blocks and its feedback (lib/docs-enhance.ts), bound before the article
   // is shown and released with the view. The writer confirms only a real clipboard write.
@@ -409,6 +410,10 @@ export async function mountDocs(
   readerEl?.setAttribute('dir', fetchedDir);
   const fetchedLang = doc.documentElement.getAttribute('lang');
   if (fetchedLang) readerEl?.setAttribute('lang', fetchedLang);
+  // The word for English in the page's language, the spoken name of an EN mark
+  // (docs-language.css).
+  const english = doc.documentElement.style.getPropertyValue('--docs-english');
+  if (english) readerEl?.style.setProperty('--docs-english', english);
   // On a phone the strip keeps one line and scrolls, as on /info: fade the edges
   // with tabs beyond them and bring the current section into view (lib/docs-strip.ts).
   const strip = viewEl.querySelector<HTMLElement>('.docs-pathways');
@@ -470,7 +475,7 @@ export async function mountDocs(
     .map((h) => ({ id: h.id, text: (h.textContent || '').replace(/\s+/g, ' ').trim(), level: h.tagName === 'H3' ? 3 as const : 2 as const }))
     .filter((h) => h.text);
   if (!isLanding && !isImmersive) {
-    const labels = { title: t('On this page') };
+    const labels = { title: t('On this page'), english: node.lang === 'en' && fetchedLang !== 'en' };
     if (hasContents(headings)) {
       const tocSlot = viewEl.querySelector<HTMLElement>('[data-toc]');
       // The builder escapes every heading text and id; the label is a t() string.
@@ -485,6 +490,7 @@ export async function mountDocs(
     holder.innerHTML = pageBarHtml({
       section: sectionName,
       page: pageTitle,
+      pageEnglish: node.querySelector('h1')?.lang === 'en',
       headings,
       labels: { ...labels, sections: t('Documentation sections') },
       sectionsHtml: '',
