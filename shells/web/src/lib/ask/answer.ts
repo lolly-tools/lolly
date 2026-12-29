@@ -13,6 +13,7 @@
 import { LANG_META } from '../../../../../engine/src/lang.ts';
 import { currentLang } from '../../i18n.ts';
 import { tokenize } from '../search/match.ts';
+import { hasCjk } from '../search/words.ts';
 import { docsAppHrefFor, docsBase, loadDocsIndex, type DocsRecord } from '../search/docs-index.ts';
 import { askLookup, type AskIntent } from './intent.ts';
 import { alignPage } from './chunks.ts';
@@ -20,7 +21,7 @@ import { renderAnswerMd } from './render-md.ts';
 import { retrieveDocsSections, retrieveProviderHits, type ProviderHitGroup } from './retrieve.ts';
 import { answerAction, exampleHref, type AskAction } from './action.ts';
 import { answerCard } from './answer-card.ts';
-import { knownQuestion, questionFor } from './questions.ts';
+import { closeQuestion, knownQuestion, questionFor } from './questions.ts';
 
 /** How the primary answer's page/section is named under the extracted text. */
 export interface AskCitation { page: string; pageTitle: string; heading: string }
@@ -68,8 +69,8 @@ const RELATED_MAX = 3;
 /** How many ranked sections to choose those from. */
 const CANDIDATES = 40;
 
-/** Below this share of the question's words, a section is a guess and not an answer. */
-const COVERAGE_MIN = 0.5;
+/** A section with no more than this share of the question's words is a guess. */
+const GUESS = 0.5;
 
 // The full-text twins are English-only static files - fetched once each, cached
 // for the session (a missing twin resolves to null, never an error).
@@ -88,20 +89,27 @@ export function _resetTwinCache(): void {
   twinCache.clear();
 }
 
+/** The index cuts a long section, sometimes inside a word. End on a whole one. */
+function wholeWords(text: string): string {
+  if (/[.!?…。！？؟۔।]\s*$/u.test(text)) return text;
+  return `${hasCjk(text) ? text.trimEnd() : text.trimEnd().replace(/\s+\S*$/u, '')}…`;
+}
+
 /** Assemble the answer for one raw question. */
 export async function answerQuestion(raw: string, opts?: { refinedFrom?: string; rawQuery?: string }): Promise<AskAnswer> {
   const tokens = tokenize(raw);
   const { intent, terms } = askLookup(tokens);
-  const [known, ranked, toolHits] = await Promise.all([
+  const [exact, ranked, toolHits] = await Promise.all([
     knownQuestion(raw),
     retrieveDocsSections(tokens, CANDIDATES, raw),
     retrieveProviderHits(tokens, terms),
   ]);
 
+  const guess = !ranked.length || (ranked[0]!.coverage ?? 1) <= GUESS;
+  const known = exact ?? (guess ? await closeQuestion(raw) : null);
   const [path, anchor = ''] = known?.open.split('#') ?? [];
   const listed = known ? (await loadDocsIndex()).find((e) => e.rec.p === path && e.rec.a === anchor)?.rec : undefined;
   const found = ranked.map((hit) => hit.rec);
-  const guess = !listed && (ranked[0]?.coverage ?? 1) < COVERAGE_MIN;
   let top = listed ?? (guess ? undefined : found[0]);
 
   let primary: AskPrimary | null = null;
@@ -125,7 +133,7 @@ export async function answerQuestion(raw: string, opts?: { refinedFrom?: string;
       }
     }
 
-    const html = section?.html ?? renderAnswerMd(sectionMd ?? top.x);
+    const html = section?.html ?? renderAnswerMd(sectionMd ?? wholeWords(top.x));
     const lang = section?.lang ?? (docsBase(currentLang()) === '/info' ? 'en' : currentLang());
     const card = section ? answerCard(html, lang) : null;
     primary = {

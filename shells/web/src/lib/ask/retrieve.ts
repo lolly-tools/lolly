@@ -45,7 +45,11 @@ const STOPWORDS = new Set([
   'when', 'where', 'which', 'who', 'can', 'could', 'should', 'would', 'will', 'to', 'of',
   'in', 'on', 'for', 'and', 'or', 'my', 'i', 'me', 'it', 'this', 'that', 'with', 'as',
   'from', 'at', 'by', 'you', 'your', 'we', 'if', 'so', 'get', 'use', 'using',
+  'need', 'want', 'there', 'have', 'has', 'please', 'some', 'any', 'im', "i'm",
 ]);
+
+/** The guides for people who build, host and run Lolly. */
+const TECHNICAL = /^(?:build|operate|manage|trust)\//;
 
 /**
  * Rank the docs section index against the tokens. Unlike the spotlight docs
@@ -63,7 +67,8 @@ export function rankAskLexical(entries: readonly PreparedRecord[], tokens: reado
   const local = questionWords(lang);
   const content = words.filter((t) => !STOPWORDS.has(t) && !local.has(t));
   const use = content.length ? content : words; // never strip a query to nothing
-  const subject = use.filter((t) => !isLeadVerb(t));
+  // The product's name is on every page, so finding it is no evidence.
+  const subject = use.filter((t) => !isLeadVerb(t) && t !== 'lolly');
   // A whole word, or its plural, counts for more than a longer word with the same start:
   // "connect" is in "Connect Brandfolder" and not in "SUSE connected Brandfolder".
   const whole = use.map(wholeWord);
@@ -81,10 +86,10 @@ export function rankAskLexical(entries: readonly PreparedRecord[], tokens: reado
     if (matched > 0) scored.push({ rec, score, matched, words, coverage: subject.length ? about / subject.length : 1, i });
   }
   // Coverage first (a section hitting more of the question wins), then a page in the
-  // reader's language ahead of an English one (`e`), then whole words, then weight. On an
-  // equal score a section comes before its page.
+  // reader's language ahead of an English one (`e`), then whole words, then a guide for
+  // people who make things, then weight. On an equal score a section comes before its page.
   scored.sort((a, b) => b.matched - a.matched || Number(a.rec.e ?? 0) - Number(b.rec.e ?? 0)
-    || b.words - a.words || b.score - a.score || Number(!a.rec.h) - Number(!b.rec.h));
+    || b.words - a.words || Number(TECHNICAL.test(a.rec.p)) - Number(TECHNICAL.test(b.rec.p)) || b.score - a.score || Number(!a.rec.h) - Number(!b.rec.h));
   return scored;
 }
 

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { matchQuestion, prepareQuestions, type AskQuestionFile } from './question-match.ts';
+import { matchQuestion, nearQuestion, prepareQuestions, type AskQuestionFile } from './question-match.ts';
 
 const file = JSON.parse(readFileSync(new URL('../../../../../docs/ask-questions.json', import.meta.url), 'utf8')) as AskQuestionFile;
 const book = prepareQuestions(file);
@@ -26,6 +26,13 @@ test('one word the list does not have sends the question to the ranking', () => 
     'make a qr code in rust', 'chart accessibility audit', 'poster printing in brisbane', 'export a video over the api',
     'delete my account', 'what is the weather', 'how do I bake bread', 'work', 'files', '', '???',
   ]) assert.equal(ask(text), null, text);
+});
+
+test('a longer question finds the listed one inside, and a tie finds none', () => {
+  const near = (text: string): string | undefined => nearQuestion(book, text)?.q;
+  assert.equal(near('how do i make a flyer for my garage sale'), 'How do I make a poster?');
+  assert.equal(near('a chart and a poster'), undefined);
+  assert.equal(near('what is the weather'), undefined);
 });
 
 test('two questions cannot claim one wording', () => {

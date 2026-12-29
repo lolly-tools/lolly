@@ -16,13 +16,20 @@ const text = (html: string): string => {
 const SHOT = '<span class="shot"><img src="/info/shots/a.svg" alt="A"></span>';
 
 test('every word appears once, in the published order of each part', () => {
-  const card = answerCard(`<p>First sentence. Second <b>sentence</b>.</p><p>${SHOT}</p>
+  const card = answerCard(`<p>The first sentence has the answer. Second <b>sentence</b>.</p><p>${SHOT}</p>
     <ol><li>a</li><li>b</li><li>c</li><li>d</li><li>e</li><li>f</li></ol><p>After the steps.</p>`);
-  assert.equal(text(card.lead), 'First sentence.');
+  assert.equal(text(card.lead), 'The first sentence has the answer.');
   assert.match(card.picture, /shots\/a\.svg/);
   assert.equal(text(card.steps), 'abcd');
   assert.equal(text(card.rest), 'Second sentence. efAfter the steps.');
   assert.match(card.rest, /<ol start="5">/, 'the fifth step keeps its number');
+});
+
+test('a very short first sentence takes the next one along', () => {
+  const lead = (html: string, lang = 'en'): string => text(answerCard(html, lang).lead);
+  assert.equal(lead('<p>Yes. The project is free and has no paid tier. Read on.</p>'), 'Yes. The project is free and has no paid tier.');
+  assert.equal(lead('<p>Open the phone. The controls are on one half. More.</p>'), 'Open the phone. The controls are on one half.');
+  assert.equal(lead('<p>はい。プロジェクト全体が無料で公開されています。続き。</p>', 'ja'), 'はい。プロジェクト全体が無料で公開されています。');
 });
 
 test('a warning stays with the lead', () => {

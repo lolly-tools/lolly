@@ -9,6 +9,7 @@
  * Works on markup that lib/ask/doc-section.ts or render-md.ts already made safe, in a
  * document of its own, so splitting a section never starts loading its pictures.
  */
+import { hasCjk } from '../search/words.ts';
 
 /** The parts, each as markup, or '' when the section has none. */
 export interface AnswerCard {
@@ -23,6 +24,11 @@ export interface AnswerCard {
 
 /** The most steps an answer shows before Show more. */
 export const STEPS_MAX = 4;
+
+/** A first sentence shorter than this ("Yes.", "Open the phone.") takes the next one along,
+ *  because the condition or the next step is in that one. */
+const LEAD_MIN = 32;
+const LEAD_MIN_CJK = 14;
 
 /** One finished piece in an example strip. Its link opens the piece in its tool. */
 const EXAMPLE = '.md-try > li';
@@ -168,8 +174,10 @@ function layOut(html: string, lang: string): AnswerCard {
   const leadBlock = firstText && (!list || blocks.indexOf(firstText) < blocks.indexOf(list)) ? firstText : null;
   let leadEl: Element | null = null;
   if (leadBlock) {
-    const second = sentenceStarts(leadBlock.textContent ?? '', lang)[1];
-    leadEl = second ? takeText(doc, leadBlock, second) : leadBlock;
+    const text = leadBlock.textContent ?? '';
+    const least = hasCjk(text) ? LEAD_MIN_CJK : LEAD_MIN;
+    const end = sentenceStarts(text, lang).find((at) => text.slice(0, at).trim().length >= least);
+    leadEl = end ? takeText(doc, leadBlock, end) : leadBlock;
   }
   const lead = take(leadEl);
 
