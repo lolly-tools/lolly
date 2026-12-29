@@ -7,10 +7,11 @@ import { boxToPath, authoredFromContour } from '../vector-ops.ts';
 import { penFrame, frameToLocal, lowerAuthored, penCommitFromNative, denormNodes, normNodes, encodePathField } from '../free-canvas-pen.ts';
 import { seedBox, type Box } from '../free-canvas-math.ts';
 import { captureLegacyText } from '../../lib/text-editor-migration.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { t } from '../../i18n.ts';
 import { announce } from '../../a11y.ts';
 import { bindOp, type FcCtx } from './context.ts';
-const fail=(error:unknown)=>announce(error instanceof Error?error.message:String(error));
+const fail=(error:unknown)=>showErrorToast(error instanceof Error?error.message:String(error));
 export function frame(fc:FcCtx,id:string){return fc.storyText.read().frames.find(frame=>frame.id===id);}
 export function seed(fc:FcCtx,box:Box,boxes:Box[]):TextFrameV1['path']|undefined{
   const kind=box.__textPath,guideId=box.__textPathAttach,w=Number(box[fc.cfg.wField]),h=Number(box[fc.cfg.hField]);

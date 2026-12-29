@@ -102,7 +102,7 @@
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: var(--fs-sm);
   color: hsl(var(--muted-foreground));
-  text-align: right;
+  text-align: end;
 }
 .brand-space-row { display: flex; align-items: center; gap: var(--sp-6); margin-top: 0.2rem; }
 .brand-space-preview {
@@ -291,7 +291,7 @@ button.be-ramp-cell.is-selected { box-shadow: inset 0 0 0 2px hsl(var(--ring)), 
 .be-slice-range { flex: 1 1 auto; min-width: 4rem; }
 .be-slice-fixed-val {
   font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap;
-  min-width: 2.6rem; text-align: right; color: hsl(var(--foreground));
+  min-width: 2.6rem; text-align: end; color: hsl(var(--foreground));
 }
 
 /* Palette: grouped shape-only swatch tiles - name + hex live in title/aria
@@ -749,7 +749,7 @@ button.be-ramp-cell.is-selected { box-shadow: inset 0 0 0 2px hsl(var(--ring)), 
   grid-column: 1 / -1; display: grid; gap: .35rem;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
 }
-.be-logo-chip-slot { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; text-align: left; }
+.be-logo-chip-slot { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; text-align: start; }
 .be-logo-chip-slot.is-suggested { background: var(--ui-color-selection-surface); }
 .be-logo-chip-taken { font-weight: 500; color: hsl(var(--muted-foreground)); font-size: var(--fs-xs); }
 /* The trim card mounts here; every .trimo* rule rides parts/dropzone.css, which

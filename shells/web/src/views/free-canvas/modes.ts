@@ -10,6 +10,7 @@
 import { boxRect, nextFrameOrder, num, seedFrameOrders } from '../free-canvas-math.ts';
 import type { Box } from '../free-canvas-math.ts';
 import { boxOutlineKind } from '../vector-ops.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { announce } from '../../a11y.ts';
 import { t } from '../../i18n.ts';
 import { applyDesignStyle, captureDesignStyle } from '../design-style-clipboard.ts';
@@ -371,7 +372,7 @@ export function onCopy(fc: FcCtx, e: ClipboardEvent): void {
   if (!idx.length) return; // nothing selected → native copy
   let picked: LayoutClipboard;
   try { picked = fc.storyFlow.capture(copyRows(fc,boxes,idx)); }
-  catch(error) {e.preventDefault();announce(error instanceof Error?error.message:String(error));return;}
+  catch(error) {e.preventDefault();showErrorToast(error instanceof Error?error.message:String(error));return;}
   fc.objectClipboard = picked;
   try {
     e.clipboardData!.setData('text/plain', FC_CLIP_PREFIX + JSON.stringify(picked));
@@ -387,7 +388,7 @@ export function cutSelection(fc: FcCtx, transfer?: DataTransfer | null): void {
   if (!idx.length) return;
   let picked: LayoutClipboard;
   try { picked = fc.storyFlow.capture(copyRows(fc,boxes,idx)); }
-  catch(error) {announce(error instanceof Error?error.message:String(error));return;}
+  catch(error) {showErrorToast(error instanceof Error?error.message:String(error));return;}
   fc.objectClipboard = picked;
   const encoded = FC_CLIP_PREFIX + JSON.stringify(picked);
   try {

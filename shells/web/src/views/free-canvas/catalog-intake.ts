@@ -2,7 +2,7 @@
 /** Place catalog sources through normal canvas commits and timeline intake. */
 import { takeAssetOpening } from '../../lib/asset-open-handoff.ts';
 import { seedBox } from '../free-canvas-math.ts';
-import { announce } from '../../a11y.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { t } from '../../i18n.ts';
 import { bindOp, type FcCtx } from './context.ts';
 
@@ -39,6 +39,6 @@ export async function intake(fc: FcCtx): Promise<void> {
     }
     fc.select.commit(boxes);
     fc.info?.setFilename?.(String(opening.refs[0]?.meta?.name ?? opening.refs[0]?.id.split('/').pop() ?? 'Image'));
-  } catch (error) { announce(error instanceof Error ? error.message : t('Could not open this asset.'), { assertive: true }); }
+  } catch (error) { showErrorToast(error instanceof Error ? error.message : t('Could not open this asset.')); }
 }
 export const catalogIntakeOps = (fc: FcCtx) => ({ intake: bindOp(fc, intake) });

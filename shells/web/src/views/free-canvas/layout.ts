@@ -7,7 +7,7 @@ import {
   validateDesignLayout,
 } from '@lolly/engine';
 import type { Box } from '../free-canvas-math.ts';
-import { announce } from '../../a11y.ts';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { t } from '../../i18n.ts';
 import { bindOp, type FcCtx } from './context.ts';
 import {
@@ -572,7 +572,7 @@ export function duplicate(fc: FcCtx): boolean {
 }
 
 function failure(error: unknown): void {
-  announce(error instanceof Error ? error.message : String(error), { assertive: true });
+  showErrorToast(error instanceof Error ? error.message : String(error));
 }
 function commitGap(fc: FcCtx, id: string, field: string, value: number): void {
   fc.select.commit(

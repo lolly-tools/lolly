@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Files dropped on the editor become ordinary saved canvas objects. */
 import type { AssetRef } from '@lolly-tools/core/host-v1';
+import { showErrorToast } from '../../lib/error-toast.ts';
 import { announce } from '../../a11y.ts';
 import { t } from '../../i18n.ts';
 import { boxRect, seedBox } from '../free-canvas-math.ts';
@@ -146,7 +147,7 @@ export function wire(fc: FcCtx, store?: StoreFile): () => void {
           const ref = await assets.get(assetId).catch(() => null);
           if (!editable()) return;
           if (ref && ['raster', 'vector', 'video', 'audio', 'lottie'].includes(ref.type)) refs.push(ref);
-          else announce(t('This editor cannot place that media.'), { assertive: true });
+          else showErrorToast(t('This editor cannot place that media.'));
         }
         for (const file of files) {
           if (!editable()) return;
@@ -166,9 +167,8 @@ export function wire(fc: FcCtx, store?: StoreFile): () => void {
             else if (ref) throw new Error(t('This editor cannot place that media.'));
           } catch (error) {
             if (editable())
-              announce(
-                `${file.name}: ${error instanceof Error ? error.message : t('Upload failed.')}`,
-                { assertive: true }
+              showErrorToast(
+                `${file.name}: ${error instanceof Error ? error.message : t('Upload failed.')}`
               );
           }
         }
@@ -176,9 +176,7 @@ export function wire(fc: FcCtx, store?: StoreFile): () => void {
       })
       .catch((error: unknown) => {
         if (editable())
-          announce(error instanceof Error ? error.message : t('Upload failed.'), {
-            assertive: true,
-          });
+          showErrorToast(error instanceof Error ? error.message : t('Upload failed.'));
       });
   };
   viewEl.addEventListener('dragenter', enter);
