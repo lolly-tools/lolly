@@ -60,7 +60,7 @@ Every setting of a tool fits in a link, so any text chat can write one.
 2. Paste the text into the chat with your notes or a table, and ask for a Lolly link.
 3. Open the link. Your browser draws the piece.
 
-```text wrap
+```text
 https://lolly.tools/t/chart?chartType=bar&heading=Signups+by+channel&data=Channel%2CSignups%0AWeb%2C420%0AMobile%2C310%0APartners%2C195
 ```
 
