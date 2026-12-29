@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { backgroundLabel } from './theme-option-label.ts';
 import type { DocumentThemeGroup, DocumentThemePort } from './document-theme.ts';
 
 /** One radio group, one switch per press. Reuse the comparison controller's
@@ -15,6 +16,7 @@ export function pairedColourways(port: DocumentThemePort, groups: DocumentThemeG
   if (rows.length !== colour.options.length) return null;
 
   const options: DocumentThemeGroup['options'] = [];
+  const descriptions: string[] = [];
   const choices = new Map<string, () => Promise<void>>();
   let active = '';
   for (const [i, row] of rows.entries()) {
@@ -26,13 +28,16 @@ export function pairedColourways(port: DocumentThemePort, groups: DocumentThemeG
       const id = JSON.stringify([row.id, option.id]);
       if (palette.id === colour.active && appearance.id === mode.active) active = id;
       choices.set(id, () => comparison.choose(row.id, option.id));
-      options.push({ ...option, id, label: palette.label + ', ' + appearance.label });
+      const name = palette.label + ', ';
+      descriptions.push(name + backgroundLabel(appearance.label, true));
+      options.push({ ...option, id, label: name + backgroundLabel(appearance.label) });
     }
   }
   if (!active) return null;
   const combined = { ...colour, active, options };
   return {
     group: combined,
+    descriptions,
     names: colour.options.map(o => o.label),
     groups: groups.filter(g => g !== mode).map(g => g === colour ? combined : g),
     choose: (id: string) => choices.get(id)?.() ?? Promise.resolve(),

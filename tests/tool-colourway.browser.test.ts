@@ -84,7 +84,7 @@ test('the Design system section offers the colourways as named dots and moves on
     const rows = section.locator('.theme-choice');
     assert.equal(await rows.first().getAttribute('data-theme-kind'), 'swatches', 'the colourway row leads');
     const dots = section.locator('.theme-swatch');
-    assert.deepEqual(await dots.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label'))), ['Main, Light', 'Main, Dark', 'Persimmon, Light', 'Persimmon, Dark', 'Waterhole, Light', 'Waterhole, Dark']);
+    assert.deepEqual(await dots.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label'))), ['Main, Light background', 'Main, Dark background', 'Persimmon, Light background', 'Persimmon, Dark background', 'Waterhole, Light background', 'Waterhole, Dark background']);
     assert.deepEqual(await dots.evaluateAll((els) => els.map((el) => el.getAttribute('aria-checked'))), ['true', 'false', 'false', 'false', 'false', 'false']);
     assert.deepEqual(await dots.evaluateAll((els) => els.map((el) => (el as HTMLElement).tabIndex)), [0, -1, -1, -1, -1, -1]);
     const canonical = await chromePrimary(page);
@@ -101,7 +101,7 @@ test('the Design system section offers the colourways as named dots and moves on
     await dots.nth(2).focus();
     await page.keyboard.press('ArrowDown');
     await waitCanvas(page, LEADS.waterhole.light[0]);
-    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Waterhole, Light', 'focus follows the choice');
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Waterhole, Light background', 'focus follows the choice');
     assert.equal((await themesInAddress(page))?.colourway, 'waterhole');
 
     // The other half picks the reverse appearance in a single press.

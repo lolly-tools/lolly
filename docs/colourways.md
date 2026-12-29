@@ -15,7 +15,7 @@ Lolly Demo's six colourways in the light look and the dark look: each has a lead
 <!--i:eti-palette-->
 ## Choose a colourway for one piece
 
-In the **Design system** section, each colourway has two swatches when the design system offers light and dark appearances. Pick either to set both the colourway and the mode. The centre shows the lead colour and the rim shows the surface behind that colour. The name beside **Colourway** confirms your choice. In Lolly Design, the **Canvas** tab offers the same pairs.
+In the **Design system** section, each colourway has two swatches when the design system offers light and dark appearances. Pick either to set both the colourway and the mode. **Light BG** and **Dark BG** describe the background shown on the rim. The centre shows the lead colour, which can be brighter on a dark background. The name beside **Colourway** confirms your choice. In Lolly Design, the **Canvas** tab offers the same pairs.
 
 Use the left and right arrow keys to step through the swatches. Up and down move between colourways in the same mode. Choose **Compare looks** to see the options on your artwork.
 

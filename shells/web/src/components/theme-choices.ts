@@ -70,10 +70,10 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
   let pairs: ReturnType<typeof pairedColourways> = null;
   el.classList.add('theme-choices');
 
-  function radio(gi: number, oi: number, on: boolean, cls: string, inner: string, name: string, tip: boolean): string {
+  function radio(gi: number, oi: number, on: boolean, cls: string, inner: string, name: string, tip: boolean, description = name): string {
     return `<button type="button" role="radio" class="${cls}${on ? ' is-on' : ''}" data-theme-row="${gi}" data-theme-option="${oi}"`
       + ` aria-checked="${on ? 'true' : 'false'}" tabindex="${on ? '0' : '-1'}"`
-      + (tip ? ` aria-label="${escapeText(name)}" data-tip="${escapeText(name)}"` : '')
+      + (tip ? ` aria-label="${escapeText(description)}" data-tip="${escapeText(name)}"` : '')
       + `>${inner}</button>`;
   }
 
@@ -105,9 +105,10 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
     const names = `aria-labelledby="${labelId}"${tip ? ` aria-describedby="${tip.id}"` : ''}`;
     let control: string;
     if (pairs && pairs.group === group) {
+      const descriptions = pairs.descriptions;
       const tiles = pairs.names.map((text, i) => {
         const dot = (oi: number) => radio(gi, oi, oi === activeIndex, 'theme-swatch',
-          '<span class="theme-swatch-dot" aria-hidden="true"></span>', group.options[oi]!.label, true);
+          '<span class="theme-swatch-dot" aria-hidden="true"></span>', group.options[oi]!.label, true, descriptions[oi]);
         return `<div class="theme-pair"><div class="theme-pair-dots">${dot(i * 2)}${dot(i * 2 + 1)}</div>`
           + `<span class="theme-pair-name" aria-hidden="true">${escapeText(text)}</span></div>`;
       }).join('');
