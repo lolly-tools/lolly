@@ -13,13 +13,19 @@ Lolly Work sends no email, so you copy the link and send it yourself.
 <!--i:eti-grid-->
 ## Ways to invite
 
-| | One link for many people | Workspace invitation | Project invite |
-|---|---|---|---|
-| For | a whole team, with no list of addresses | one address at a time | one address at a time |
-| Where | **Invite link** on the console's People page, or **Share** in a tool | **Invite people** on the console's People page, `lw invite add`, or `POST /api/v1/invitations` ([API](api.md#invitations)) | **People with access** in Lolly's Share dialog or Team projects view, or `POST /api/v1/projects/:id/invite` |
-| Who can send one | anyone who may invite new people, within the [invite policy](#invite-policy) | holders of `user.invite` (admins and owners by default) | managers of the project, within the [invite policy](#invite-policy) |
-| Gives | an account, plus optional local groups | admission, plus optional local groups | admission, plus a role on the project |
-| Someone who already has an account | signs in as usual | joins the ticked groups at once (`status: "applied"`) | becomes a project member at once (`added`) |
+::: cards
+- <!--i:eti-users--> **[One link for many people](#one-link-for-many-people)** For a whole team. Each person makes their own account.
+- <!--i:eti-mail--> **[A workspace invitation](#invite-people-to-the-workspace)** For one address, with the groups you choose. Admins and owners can send one.
+- <!--i:eti-folder-shared--> **[A project invite](#invite-people-to-a-project)** For one address, with a role on the project. The project's managers can send one.
+:::
+
+::: details Commands, permissions and existing accounts
+| | Workspace invitation | Project invite |
+|---|---|---|
+| Where | **Invite people** on the console's People page, `lw invite add`, or `POST /api/v1/invitations` ([API](api.md#invitations)) | **People with access** in Lolly's Share dialog or Team projects view, or `POST /api/v1/projects/:id/invite` |
+| Who can send one | holders of `user.invite` (admins and owners by default) | managers of the project, within the [invite policy](#invite-policy) |
+| Someone who already has an account | joins the ticked groups at once (`status: "applied"`) | becomes a project member at once (`added`) |
+:::
 
 A workspace invitation and a project invite each write one invitation per address. An address has at most one active invitation, and
 every project that invites it is added to that same invitation.

@@ -8,7 +8,7 @@ pending migrations and take a backup before every upgrade.
 - <!--i:eti-history--> **[Backup and restore](#backup-and-restore)** What a complete restore needs, and a restore into a separate target.
 - <!--i:eti-lock--> **[Secret rotation](#secret-rotation)** What rotating each secret costs, and the reset when the old value is gone.
 - <!--i:eti-gauge--> **[Monitoring](#monitoring)** The health routes and the gauges to set alerts on.
-- <!--i:eti-database--> **[File storage](#blob-growth-and-version-retention)** How files and saved versions grow, and what removes them.
+- <!--i:eti-file--> **[File storage](#blob-growth-and-version-retention)** How files and saved versions grow, and what removes them.
 - <!--i:eti-clock--> **[Retention and erasure](#retention-and-erasure)** How long each kind of record is kept.
 :::
 

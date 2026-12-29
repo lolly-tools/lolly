@@ -1,7 +1,8 @@
 # Organisation delivery destinations
 
-Send a finished file from Lolly to your organisation's storage, DAM or social channels. The
-destinations include S3-compatible storage (AWS S3, MinIO, Ceph RGW or Garage), WebDAV (Nextcloud and
+Send a finished file from Lolly to your organisation's storage, DAM or social channels.
+
+The destinations include S3-compatible storage (AWS S3, MinIO, Ceph RGW or Garage), WebDAV (Nextcloud and
 ownCloud), a signed HTTPS receiver, Brandfolder, Cloudinary, Instagram, YouTube, Mastodon and PeerTube.
 
 <!--i:eti-external-link-->
