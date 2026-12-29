@@ -64,8 +64,9 @@ export interface ChipAccount {
 /** Everything the chip reads and does, handed in by org/index.ts. */
 export interface AccountChipDeps {
   account(): ChipAccount | null;
-  /** The absolute workspace console address for an admin or owner, else null. */
+  /** The permitted workspace task or console address, else null. */
   consoleUrl(): string | null;
+  consoleLabel?(): string;
   /** Where Sign in goes, for a visitor on an open workspace; null when there is no way in. */
   signInUrl(): string | null;
   signOut(): Promise<boolean>;
@@ -302,7 +303,7 @@ export function mountAccountChip(into: HTMLElement, deps: AccountChipDeps, menu?
     if (inbox && !menu) el.append(item('inbox', tRaw('Inbox'), { count: unread }));
     el.append(item('projects', tRaw('Projects')));
     if (!menu) el.append(item('signins', tRaw('Linked sign-ins')));
-    if (consoleUrl) el.append(item('console', tRaw('Admin'), { href: consoleUrl }));
+    if (consoleUrl) el.append(item('console', deps.consoleLabel?.() ?? tRaw('Admin'), { href: consoleUrl }));
     const viewAsRows = node(doc, 'div', '');
     el.append(viewAsRows);
     if (viewingAs()) viewAsRows.append(item('view-as-stop', tRaw('Stop viewing')));

@@ -185,7 +185,7 @@ export async function renderDesignSystemsCard(body: HTMLElement, host: CardHost,
     host.designSystems.activeId(),
     sizesOf ? sizesOf.call(host.assets).catch(() => ({} as Record<string, number>)) : Promise.resolve({} as Record<string, number>),
   ]);
-  const adminHref = (await import('../../org/index.ts')).orgAdminHref();
+  const adminHref = (await import('../../org/index.ts')).orgAdminHref(true);
   const previews = await readPreviews(host, records, cache);
   const waiting = await waitingChanges(host, records);
   // The shipped row can go while something else stays; a removed one can come back.

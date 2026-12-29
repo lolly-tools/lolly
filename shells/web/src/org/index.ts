@@ -82,6 +82,7 @@ import { isTauriShell } from '../lib/instance-choice.ts';
 import { appPathname } from '../lib/any-site.ts';
 import { getHostRef } from '../lib/host-ref.ts';
 import { t, tRaw } from '../i18n.ts';
+import { consoleEntry, type ConsoleAccess } from './console-entry.ts';
 import { invitePolicy } from './team-access.ts';
 import { escape, safeHref } from '../utils.ts';
 
@@ -114,7 +115,7 @@ export interface OrgUser {
 }
 
 export type Session =
-  | { kind: 'member'; user: OrgUser; providerLogoutPath?: string }
+  | { kind: 'member'; user: OrgUser; console?: ConsoleAccess; providerLogoutPath?: string }
   | { kind: 'guest'; guest: Record<string, unknown> };
 
 /** One field's policy as the control plane declares it (mapped to a generic
@@ -481,26 +482,20 @@ setOrgGovernanceResolver(readFlagGovernance);
  *  already load it; feature-flags.ts imports the registry leaf directly instead. */
 export { orgFlagGovernance } from './governance.ts';
 
-/**
- * The instance-admin console href when the current member's role is admin/owner,
- * else null. A one-function seam a view can consult to show an "Instance console"
- * affordance without importing any of the control-plane machinery above.
- */
-export function orgAdminHref(): string | null {
-  const role = session?.kind === 'member' ? session.user.role : undefined;
-  return role === 'admin' || role === 'owner' ? '/admin' : null;
+function workspaceEntry(designOnly = false) {
+  return session?.kind === 'member' ? consoleEntry(session.user.role, session.console, designOnly) : null;
 }
 
-/**
- * The same console as {@link orgAdminHref}, as an absolute address on the workspace:
- * what the account chip links to. A root-relative '/admin' resolves against the page,
- * which in the apps is the app's own origin, not the workspace; this one opens the
- * workspace's console from anywhere. Null for everyone orgAdminHref gives null.
- */
+/** Keep the workspace path prefix in native shells and a relative link on the web. */
+export function orgAdminHref(designOnly = false): string | null {
+  const entry = workspaceEntry(designOnly);
+  return entry ? instancePath(entry.href) : null;
+}
+
 export function orgConsoleUrl(): string | null {
   const href = orgAdminHref();
   if (!href) return null;
-  if (getInstanceBase()) return instancePath(href);
+  if (getInstanceBase()) return href;
   try { return new URL(href, location.origin).href; } catch { return null; }
 }
 
@@ -1125,6 +1120,7 @@ function showAccountChip(auth: AuthConfig, owner: Session | null, principal: str
     unregisterAccountChip = m.registerAccountChip({
       account: orgProfileAccount,
       consoleUrl: orgConsoleUrl,
+      consoleLabel: () => tRaw(workspaceEntry()?.label ?? 'Admin'),
       signInUrl: () => {
         if (!auth.loginPath) return null;
         const href = loginUrl(auth.loginPath);

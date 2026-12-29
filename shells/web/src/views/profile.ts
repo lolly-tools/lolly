@@ -106,8 +106,6 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
   // The active design system's label for the card summary (plans/186); '' before
   // the registry answers, which only a shell without one ever is.
   const activeDesignSystemLabel = await (host as unknown as { tokens?: { active?(): Promise<{ label: string } | null> } }).tokens?.active?.().then(a => a?.label ?? '').catch(() => '') ?? ''; pv.activeDesignSystemLabel = activeDesignSystemLabel;
-  // Instance-admin affordance - null unless the org session's role is admin/owner
-  // (so it never renders on a plain deployment).
   const adminHref = orgAdminHref(); pv.adminHref = adminHref;
   // Sign out - any member of an instance, not only an admin; null on a plain
   // deployment, so the button never renders there. Handed to the card on pv, so the
