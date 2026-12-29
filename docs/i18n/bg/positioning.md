@@ -60,7 +60,7 @@ Lolly поставя в инструмента правила на маркат�
 
 Еднократната проверка на инструмент улеснява повторяемото производство, защото всеки изход наследява правилата му за оформление. Текстът, качените изображения и правата за използване все още може да се нуждаят от проверка, а Lolly Work осигурява споделени каталози и стъпки за одобрение за това. За творческия екип инструментът е предпазна рамка: ти все така внасяш данните, текста и изображението, а инструментът държи всеки резултат в стила на марката.
 
-![Цялата задача на създателя: въведи думите. Типографията, цветът и разстоянията са определени при създаването на инструмента](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Цялата задача на създателя: въведи думите. Типографията, цветът и разстоянията са определени при създаването на инструмента](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Още три разлики:
 

@@ -1,6 +1,6 @@
 # What's new
 
-New in the web app at [lolly.tools](https://lolly.tools). [Install Lolly](/info/install.html) has the current version of each app, and the [release notes](https://github.com/lolly-tools/lolly/releases) list every change.
+New in the web app at [lolly.tools](https://lolly.tools). The [release notes](https://github.com/lolly-tools/lolly/releases) list every change.
 
 ## Photos to use freely
 

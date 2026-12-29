@@ -26,7 +26,6 @@
 
 :is(.docs-sidebar, .docs-compact-list) a[hreflang="en"]::after {
   content: "EN";
-  content: "EN" / var(--docs-english, "English");
   flex: none;
   margin-inline-start: auto;
   padding-block-start: .2em;
@@ -34,6 +33,9 @@
   font-size: calc(.6875rem * var(--a11y-fs, 1));
   font-weight: 400;
   line-height: 1.4;
+}
+@supports (content: "a" / "b") {
+  :is(.docs-sidebar, .docs-compact-list) a[hreflang="en"]::after { content: "EN" / var(--docs-english, "English"); }
 }
 .docs-compact-list a[hreflang="en"]::after { padding-block-start: 0; }
 

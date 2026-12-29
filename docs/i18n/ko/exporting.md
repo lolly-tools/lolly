@@ -40,7 +40,7 @@ Lolly Work는 승인 단계, 전달 영수증, 감사 기록을 갖춰 설정된
 
 내보내기 패널의 **Send to** 카드는 연결한 서비스로 파일을 보내요. Google Drive, Nextcloud, S3 버킷, Dropbox, OneDrive로 보낸 뒤에는 **Create a share link**로 다시 업로드하지 않고 해당 서비스의 링크를 만들 수 있어요. Share 대화상자의 **Share through your cloud** 섹션은 `.lolly` 파일 전송과 링크 생성을 한 번에 처리해요. 링크 패널에는 링크를 열 수 있는 사람, 파일 위치, 링크 만료 시점이 표시돼요. Share 대화상자의 **Links you've shared**에서 공유를 중지할 수 있어요. Nextcloud 링크에는 비밀번호와 만료일을 설정할 수 있어요. S3 링크는 1~7일 동안 유효하며 일찍 중지할 수 없어요. Lolly는 파일 사본이나 로그인 토큰을 서버에 보관하지 않아요. 각 서비스가 받는 정보는 [개인정보 보호](/info/privacy.html#every-network-request-the-app-can-make)에 나와 있어요.
 
-![내보내기 패널 - 형식, 크기, Copy / Download / Save / Share 동작](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&walker=1&dark=1&filename=export-panel)
+![내보내기 패널 - 형식, 크기, Copy / Download / Save / Share 동작](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.secondary%257D%26waterColor%3D%257Bcolor.semantic.primary%257D%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D14%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522beach%2522%257D%26filename%3Dform-poster%26options&width=1240&height=800&dpi=192&waitMs=3500&format=svg&walker=1&dark=1&css=%23tool-inputs%7Bdisplay%3Anone%21important%7D%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A.export-protection%20.protection-head%3Bwait%3A400&filename=export-panel)
 
 QR Code 링크가 담긴 Lolly Design 이미지 박스처럼 디자인이 다른 도구의 렌더링을 임베드하면, 부모의 내보내기가 중첩된 렌더링을 그려요. SVG와 PDF에서는 벡터로 유지되고 PNG, JPG, WebP에서는 래스터화돼요. 임베드된 렌더링에는 별도의 워터마크나 출처가 붙지 않고 완성된 파일에만 붙어요. HTML, Markdown, TXT 내보내기는 구성된 렌더링을 담지 못해요.
 
@@ -49,7 +49,7 @@ QR Code 링크가 담긴 Lolly Design 이미지 박스처럼 디자인이 다른
 
 파일 이름과 형식 메뉴는 **Download** 아래에서 하나의 `name.format` 쌍으로 나란히 놓여 있어요.
 
-![파일 이름 필드와 형식 선택기가 붙어 있어 내보내기가 하나의 name.format 쌍으로 보여요](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
+![파일 이름 필드와 형식 선택기가 붙어 있어 내보내기가 하나의 name.format 쌍으로 보여요](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
 
 파일을 어디에 쓸지부터 정하세요. 각 카드에는 해당 목적지에 맞는 형식이 나와요.
 
@@ -61,7 +61,7 @@ QR Code 링크가 담긴 Lolly Design 이미지 박스처럼 디자인이 다른
 
 다른 언어의 텍스트는 보유한 글꼴에 따라 달라져요. 디자인 시스템의 글꼴에 해당 글자가 있으면 SVG와 PDF는 글자 모양을 잡고 읽는 순서대로 윤곽선을 그려요. 오른쪽에서 왼쪽으로 쓰는 줄도 포함해요. 어느 글꼴에도 없으면 Lolly가 [대체 글꼴](/info/fallback-fonts.html)을 사용하고, 내보내기 카드에 그 글꼴이 표시돼요. 어떤 대체 글꼴도 지원하지 않는 텍스트는 SVG에서 라이브 텍스트로 남아 보는 쪽의 글꼴로 그려져요. PDF, EPS, WMF와 **Outline fonts**를 켠 EMF에서는 그 텍스트가 이미지로 바뀌어요. 해당 글자는 페이지에서처럼 보이지만 선택하거나 검색할 수 없어요. 내보내기 카드는 해당 문자 체계를 나열해요. 그 글자가 있는 글꼴을 추가하면 벡터 텍스트로 유지할 수 있어요.
 
-![아주 가는 선과 넓은 자간으로 Aurora를 쓴 워드마크로, 표의 SVG 행에서 다루는 순수 벡터 아트워크의 예예요](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DAurora%26weight%3D200%26tracking%3D16%26size%3D200%26full&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
+![아주 가는 선과 넓은 자간으로 Aurora를 쓴 워드마크로, 표의 SVG 행에서 다루는 순수 벡터 아트워크의 예예요](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1440&height=900&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
 
 ::: details 모든 형식과 용도
 | 원하는 것 | 사용 | 이유 |
@@ -183,7 +183,7 @@ SVG를 내보내는 대부분의 도구는 **Penpot 파일**(`.penpot`)도 내�
 
 Lolly Design의 각 프레임은 Penpot 보드가 돼요. 디자인 시스템의 색상과 타이포그래피는 Assets 패널에, 전체 토큰 집합은 Tokens 패널에 들어가요. Penpot은 자체 사본을 보관해요. Penpot에서 편집한 토큰은 [Lolly Design System Setup](/info/brand-studio.html)의 가져오기로 다시 가져올 수 있어요.
 
-![Penpot을 선택한 내보내기 패널: .penpot 파일과 다운로드 옆의 Send to Penpot](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-penpot)
+![Penpot을 선택한 내보내기 패널: .penpot 파일과 다운로드 옆의 Send to Penpot](/t/url-shot?url=%2F%23%2Ftool%2Fcard%3Fkind%3Dmessage%26size%3Dsquare%26heading%3DDoors%2520open%2520at%252016.00%26body%3DForm%252C%2520Brisbane.%252017%2520July%25202027.%26style%3Deditorial%26ground%3Dlead%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26filename%3Ddoors-open%26options&width=1000&height=640&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&walker=1&format=svg&dark=1&css=%23tool-sidebar%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=exp-penpot)
 
 파일을 열려면 Penpot을 실행하고, 프로젝트를 고른 뒤 **Import**를 선택하세요. 내보내기 패널에서 Penpot에 로그인하면 **Send to Penpot**이 파일을 가져와 줘요.
 

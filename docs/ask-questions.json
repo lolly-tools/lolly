@@ -61,7 +61,8 @@
     "many": ["lots", "multiple", "several", "bulk", "batch", "many versions", "hundreds"],
 
     "phone": ["mobile", "mobile phone", "cell phone", "smartphone", "cellphone"],
-    "iphone": ["ios", "ipad"],
+    "iphone": ["ios"],
+    "ipad": ["ipados", "ipad pro", "ipad air"],
     "windows": ["pc", "windows pc", "windows 11"],
     "mac": ["macbook", "macos"],
     "foldable": ["foldable phone", "folding phone", "fold", "iphone duo", "open iphone duo"],
@@ -98,11 +99,12 @@
     { "q": "Is my data private?", "open": "trust/privacy#what-stays-on-your-device", "ask": ["is my work private", "is my data safe", "where does my data go", "does my work stay on my device", "what stays on my device", "is lolly private", "are my files private", "is it safe to upload my files", "is it safe to put client files in here", "who can see my work"], "typed": ["does lolly upload my files", "are my files uploaded", "does lolly see my files"] },
     { "q": "Does Lolly use AI?", "open": "trust/without-ai", "ask": ["is lolly ai", "use lolly without ai", "does lolly need ai", "is ai used in lolly", "is this made with ai"] },
 
-    { "q": "How do I install Lolly?", "open": "start/install", "ask": ["download lolly", "get the lolly app", "install lolly on my phone"] },
-    { "q": "How do I install Lolly on a computer?", "open": "start/install#pick-your-device", "ask": ["install lolly on windows", "install lolly on a mac", "install lolly on linux", "install lolly on android", "lolly for windows", "lolly for mac", "lolly for linux", "lolly for android", "is there a desktop app"] },
-    { "q": "How do I install Lolly on an iPhone?", "open": "start/install#iphone-and-ipad", "ask": ["use lolly on an iphone", "lolly for iphone", "lolly on ipad", "get lolly for ios"] },
+    { "q": "How do I install Lolly?", "open": "start/install", "ask": ["download lolly", "get the lolly app", "install lolly on my phone", "install lolly on a computer", "install lolly on windows", "install lolly on a mac", "install lolly on linux", "lolly for windows", "lolly for mac", "lolly for linux", "is there a desktop app"] },
+    { "q": "How do I use Lolly on an iPhone?", "open": "start/iphone", "ask": ["install lolly on an iphone", "lolly for iphone", "is lolly in the app store"] },
     { "q": "How do I use Lolly on a phone?", "open": "create/using#on-a-phone", "ask": ["does lolly work on my phone", "lolly on mobile", "make something on my phone", "open lolly on my phone", "is there a phone app"] },
-    { "q": "How do I use Lolly on a foldable phone?", "open": "create/using#foldables-and-iphone-duo", "ask": ["lolly on the iphone duo", "does lolly work on a foldable"] },
+    { "q": "How do I use Lolly on an iPad?", "open": "start/ipad", "ask": ["install lolly on an ipad", "lolly for ipad", "does lolly work on an ipad"] },
+    { "q": "How do I use Lolly on Android?", "open": "start/android", "ask": ["install lolly on android", "lolly for android", "install lolly on an android phone", "is there an android app"] },
+    { "q": "How do I use Lolly on a foldable phone?", "open": "start/iphone-duo", "ask": ["lolly on the iphone duo", "does lolly work on a foldable"] },
 
     { "q": "How do I make a QR code?", "open": "create/qr-codes#make-the-code", "tool": "qr-code", "ask": ["qr code", "qr code for a website", "make a qr code for my website", "make a qr code for a link", "make a branded qr code", "add my logo to a qr code"] },
     { "q": "How do I make a poster?", "open": "create/design", "tool": "design", "ask": ["poster", "make a flyer", "make a poster for an event", "make an event poster", "design a festival poster", "start a poster from scratch", "what is lolly design", "use lolly design", "make a poster in my brand colours", "make a poster with my logo", "make a poster with a photo", "add my logo to a poster", "make a banner", "make a poster for my brand", "make an a4 poster", "make an a3 poster"] },
@@ -156,7 +158,6 @@
     { "q": "How do I run Lolly Work on Kubernetes?", "open": "operate/platform-deployment", "ask": ["deploy lolly work on kubernetes", "install lolly work on kubernetes"] },
     { "q": "How do I set up single sign-on?", "open": "operate/enterprise-identity", "ask": ["sso", "turn on sso", "connect our identity provider", "sso for lolly work", "sign in with sso", "connect sso"] },
     { "q": "What is Lolly Work?", "open": "start/organisation#what-lolly-work-adds", "ask": ["what does lolly work do", "do i need lolly work", "what does lolly work add", "what is the difference between lolly and lolly work"] },
-    { "q": "What is Lolly Demo?", "open": "start/lolly-demo", "ask": ["how do i use lolly demo", "why is everything green"] },
     { "q": "How do I connect Claude?", "open": "build/mcp", "ask": ["use lolly with claude", "connect an ai agent", "connect lolly to claude code", "use lolly with an ai assistant", "mcp", "mcp server", "add lolly to claude"] },
     { "q": "How do I connect ChatGPT?", "open": "build/mcp#install-lolly-in-chatgpt", "ask": ["use lolly with chatgpt", "use lolly in chatgpt", "add lolly to chatgpt", "install lolly in chatgpt"] }
   ]

@@ -79,7 +79,7 @@ shells/tui/         src/main.tsx (the full-screen app), src/bridge.ts
 
 ویب ایپ میں **Batch** (`#/batch`، `shells/web/src/pro/`) بھی شامل ہے، جو اسپریڈشیٹ جیسا گرڈ ہے اور ایک یا کئی ٹولز کی بہت سی قطاریں ایک ساتھ رینڈر کرتا ہے۔ [Batch اور Lolly Multi-edit](/info/batch.html#make-many-versions-of-one-design) دیکھیں۔ **Settings → Capabilities** ہر وہ کام درج کرتا ہے جس کی صلاحیت کا پلیٹ فارم اعلان کرتا ہے۔
 
-![نئی انسٹالیشن پر Batch: ایک خالی قطار ٹول کی منتظر ہے، اور ڈیٹا آنے سے پہلے ہی اسپریڈشیٹ اور اس کا Render بٹن موجود ہیں](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=ov2-batch-grid)
+![نئی انسٹالیشن پر Batch: ایک خالی قطار ٹول کی منتظر ہے، اور ڈیٹا آنے سے پہلے ہی اسپریڈشیٹ اور اس کا Render بٹن موجود ہیں](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26options&width=1240&height=540&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AH%3Bpress%3Aa%3Bpress%3Al%3Bpress%3Al%3Bpress%3ASpace%3Bpress%3AB%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AF%3Bpress%3Ao%3Bpress%3Ay%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AT%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3Ar%3Bpress%3Aa%3Bpress%3Ac%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=ov2-batch-grid)
 
 <!--i:eti-lock-->
 ## آرکیٹیکچر کے طے شدہ اصول
@@ -125,7 +125,7 @@ shells/tui/         src/main.tsx (the full-screen app), src/bridge.ts
 https://lolly.tools/t/qr-code?url=https://example.com&ecl=H
 ```
 
-![صرف وہ لنک، جس میں اور کچھ نہیں، مکمل فائل ہے](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Fexample.com%26ecl%3DH%26full&width=760&height=760&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&filename=aud-url-mode-qr)
+![صرف وہ لنک، جس میں اور کچھ نہیں، مکمل فائل ہے](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26full&width=1000&height=760&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&filename=aud-url-mode-qr)
 
 پیرامیٹر بدلیں تو آپ کو دوسری فائل ملتی ہے۔ یہ پیلیٹ ایک ابتدائی رنگ، ایک رنگی ہم آہنگی اور قدموں کی تعداد سے بنتا ہے:
 
@@ -180,7 +180,7 @@ CLI اپنے آرگومنٹس سے وہی URL اسٹیٹ بناتا ہے اور 
 7. **تعامل۔** ٹائپ کرنے سے `runtime.setInput` کال ہوتا ہے، جو پابندیاں لاگو کرتا ہے، `onInput` کال کرتا ہے، ٹیمپلیٹ دوبارہ بھرتا ہے اور پھر ڈرا کرتا ہے۔
 8. **ایکسپورٹ۔** **Download**، `runtime.export(node, format)` کال کرتا ہے اور شیل کا `host.export` فائل بناتا ہے: راسٹر، DOM واکر سے ویکٹر، PDF، دستاویز یا `schemas/tool.schema.json` کے دیگر فارمیٹس میں سے کوئی۔ طبعی اکائیاں فارمیٹ کے مطابق تبدیل ہوتی ہیں۔ جہاں فارمیٹ انہیں رکھ سکتا ہو، وہاں میٹا ڈیٹا اور Content Credentials ایمبیڈ ہوتے ہیں۔ تجرباتی ٹولز کا واٹر مارک ہوسٹ سے آتا ہے، ٹول سے نہیں۔ [ٹیمپلیٹس اور رینڈرنگ](/info/tool-rendering.html) اور [فائل ایکسپورٹ کریں](/info/exporting.html) ایکسپورٹ کے مرحلے کی تفصیل دیتے ہیں۔
 
-![?options سے کھلنے والا ایکسپورٹ پینل: فائل نام اور فارمیٹ کا جوڑا، آؤٹ پٹ کا سائز اور فائل لکھنے والے کنٹرولز](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=aud-export-popup)
+![?options سے کھلنے والا ایکسپورٹ پینل: فائل نام اور فارمیٹ کا جوڑا، آؤٹ پٹ کا سائز اور فائل لکھنے والے کنٹرولز](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26filename%3Dphase-quote%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-actions&walker=1&format=svg&dark=1&filename=aud-export-popup)
 
 یہی لائف سائیکل Tauri میں اور ہیڈلیس DOM کے ساتھ CLI میں چلتا ہے، جہاں آؤٹ پٹ فائل یا stdout میں جاتا ہے۔
 

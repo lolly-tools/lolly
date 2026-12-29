@@ -58,16 +58,15 @@ function cardHtml(primary: AskPrimary, id: string, open: boolean): string {
     </div>`;
 }
 
-interface Row { href: string; title: string; sub: string; icon: string; preview?: SearchHit['preview']; docs?: boolean }
+interface Row { href: string; title: string; sub: string; icon: string; preview?: SearchHit['preview']; english?: boolean }
 
 function rowsHtml(label: string, rows: readonly Row[]): string {
   if (!rows.length) return '';
-  const foreign = docsBase(currentLang()) === '/info' ? spokenIn('en', 'ltr') : '';
   const items = rows.map((row) => {
     const visual = row.preview
       ? `<img class="ask-asset-thumb${row.preview.onDark ? ' on-dark' : ''}" loading="lazy" decoding="async" src="${esc(row.preview.src)}" alt="">`
       : row.icon;
-    const said = row.docs ? foreign : '';
+    const said = row.english ? spokenIn('en', 'ltr') : '';
     // nosemgrep: lolly-href-escape-is-not-scheme-validation - every row passed safeHref() in answerHtml
     return `<li><a href="${esc(row.href)}" class="ask-hit" data-sfx="navigate">
         <span class="ask-hit-icon" aria-hidden="true">${visual}</span>
@@ -79,30 +78,33 @@ function rowsHtml(label: string, rows: readonly Row[]): string {
 
 /**
  * The guide sections worth reading next, from the ranking and the docs search, once each.
- * `carded` is the section the card shows. Without a card, the best section is a row here.
+ * `carded` is the section on the card. With no card, the best section gets the first row.
  */
 function guideRows(answer: AskAnswer, carded: AskPrimary | null, ranked: boolean): Row[] {
   const page = carded?.citation.page ?? null;
   const top = carded ? null : answer.primary;
+  // Every guide is English in a language with no docs of its own.
+  const allEnglish = docsBase(currentLang()) === '/info';
   const rows: Row[] = top ? [{
     href: top.href, title: top.citation.heading || top.citation.pageTitle,
-    sub: top.citation.heading ? top.citation.pageTitle : '', icon: icon('document'), docs: true,
+    sub: top.citation.heading ? top.citation.pageTitle : '', icon: icon('document'), english: top.lang === 'en',
   }] : [];
   rows.push(...(ranked ? answer.related : [])
     // The page the answer came from is one press away already.
     .filter((rec) => !(rec.p === page && rec.h === ''))
     .map((rec) => ({
       href: docsAppHrefFor(rec), title: rec.h || rec.t, sub: rec.h && rec.p !== page ? rec.t : '',
-      icon: icon(docsIconName(rec.i)), docs: true,
+      icon: icon(docsIconName(rec.i)), english: allEnglish || !!rec.e,
     })));
   for (const hit of answer.toolHits.find((group) => group.group === 'docs')?.hits ?? []) {
-    rows.push({ href: hit.href, title: hit.title, sub: hit.subtitle ?? '', icon: hit.icon, docs: true });
+    rows.push({ href: hit.href, title: hit.title, sub: hit.subtitle ?? '', icon: hit.icon, english: allEnglish || !!hit.english });
   }
   const seen = new Set([carded?.href]);
   return rows.filter((row) => safeHref(row.href) && !seen.has(row.href) && !!seen.add(row.href)).slice(0, ROWS_MAX);
 }
 
-/** The answer for one turn. `id` is unique in the transcript; `open` keeps Show more open. */
+/** The markup of one answer. No other answer in the panel may use the same `id`. `open`
+ *  keeps Show more open. */
 export function answerHtml(answer: AskAnswer, id: string, open: boolean): string {
   const { primary, intent } = answer;
   const action = primary?.action ?? null;

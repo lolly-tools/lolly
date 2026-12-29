@@ -30,9 +30,9 @@ Pass the value. URL-encode spaces and special characters.
 ?url=https%3A%2F%2Fexample.com
 ```
 
-The Wordmark tool takes only text params, so one link sets the whole wordmark: `/t/wordmark?text=Ship it&weight=800&tracking=-12&size=200`.
+One link sets the whole wordmark: `/t/wordmark?text=Phase&weight=800&tracking=-12&size=200&color=%23da1889`.
 
-![The word "Ship it" outlined in a heavy weight with the letters pulled tight, both settings carried in by the link alone](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DShip%2520it%26weight%3D800%26tracking%3D-12%26size%3D200&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&filename=um-text-wordmark)
+![The word Phase in heavy pink letters set close together](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DPhase%26weight%3D800%26tracking%3D-12%26size%3D200%26color%3D%2523da1889&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&filename=um-text-wordmark)
 
 ### Select
 
