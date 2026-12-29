@@ -14,6 +14,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | --- | --- |
 | Lolly: information and documentation | [site.md](site.md) |
 | Start | [quickstart.md](quickstart.md) |
+| Examples | [examples.md](examples.md) |
 | What is Lolly? | [what-is-lolly.md](what-is-lolly.md) |
 | What is content sovereignty? | [content-sovereignty.md](content-sovereignty.md) |
 | How SUSE connected Brandfolder to Lolly | [suse-brandfolder.md](suse-brandfolder.md) |
@@ -36,6 +37,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Create | [creators.md](creators.md) |
 | Using Lolly | [using.md](using.md) |
 | Lolly Design: the free canvas | [design.md](design.md) |
+| Make a QR code with your logo | [qr-codes.md](qr-codes.md) |
 | Share a design with rules | [create-a-tool.md](create-a-tool.md) |
 | Keep a design consistent across edits | [fauna-mascots.md](fauna-mascots.md) |
 | Build a course | [training-creators.md](training-creators.md) |
