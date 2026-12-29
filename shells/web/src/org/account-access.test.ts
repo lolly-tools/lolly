@@ -107,13 +107,13 @@ function reset(): void {
   router = () => new Response('', { status: 404 });
 }
 
-function controlPlane(opts: { mode: 'open' | 'gated'; session?: 'member' | 'guest' | 'none'; role?: string; can?: Record<string, boolean>; revoke?: number; logout?: number }): void {
+function controlPlane(opts: { mode: 'open' | 'gated'; session?: 'member' | 'guest' | 'none'; role?: string; console?: { views: Record<string, boolean>; actions: string[] }; can?: Record<string, boolean>; revoke?: number; logout?: number }): void {
   router = (url, init) => {
     if (url.endsWith('/api/v1/me/revoke-sessions') && init?.method === 'POST' && opts.revoke) return new Response(null, { status: opts.revoke });
     if (url.endsWith('/api/auth/logout') && init?.method === 'POST' && opts.logout) return new Response(null, { status: opts.logout });
     if (url.includes('/api/auth/config')) return json({ mode: opts.mode, provider: 'oidc', loginPath: '/login', instanceName: 'Acme' });
     if (url.includes('/api/auth/session')) {
-      if (opts.session === 'member') return json({ kind: 'member', user: { sub: 'u1', email: 'ana@acme.com', name: 'Ana Ruiz', groups: [], role: opts.role ?? 'member' } });
+      if (opts.session === 'member') return json({ kind: 'member', console: opts.console, user: { sub: 'u1', email: 'ana@acme.com', name: 'Ana Ruiz', groups: [], role: opts.role ?? 'member' } });
       if (opts.session === 'guest') return json({ kind: 'guest', guest: {} });
       return new Response('', { status: 401 });
     }
@@ -208,7 +208,7 @@ test('no chip behind the gate, and none for a guest', async () => {
   assert.equal(accountSlotRegistered(), false);
 });
 
-test('the console address is absolute on the workspace, and only for an admin or owner', async () => {
+test('the console address is absolute on the workspace, and falls back to admin or owner on older servers', async () => {
   reset();
   controlPlane({ mode: 'open', session: 'member', role: 'admin' });
   await initOrg();
@@ -443,4 +443,25 @@ test('authenticated Settings backups still carry the saved work and derived prof
   assert.equal(profile.userTemplates[0]!.values.url, 'https://synthetic-private-team.test');
   assert.equal(profile.userTools[0]!.values.url, 'https://synthetic-private-team.test');
   assert.ok(reads.includes('state.list') && reads.includes('profile.get'));
+});
+
+test('account menu links to permitted Work tasks, including delegated roles on a subpath', async () => {
+  const views = { approvals: true, design: true, 'brand-pages': true };
+  for (const [role, actions, destination, label] of [
+    ['member', ['approval.act'], 'approvals', 'Approvals'],
+    ['brand-manager', ['brand.edit', 'brand.page.publish'], 'home', 'Instance console'],
+    ['member', ['brand.switch'], 'design', 'Design system'],
+    ['brand-manager', ['catalog.read'], '', ''],
+    ['approver', [], '', ''],
+    ['member', ['grant.edit'], '', ''],
+  ] as const) {
+    reset();
+    _setBaseForTests('https://work.example/lolly');
+    controlPlane({ mode: 'open', session: 'member', role, console: { views, actions: [...actions] } });
+    await initOrg();
+    await until(accountSlotRegistered, 'the account menu registration');
+    const link = openProfileMenu().querySelector<HTMLAnchorElement>('[data-account-act="console"]');
+    assert.equal(link?.textContent ?? '', label);
+    assert.equal(link?.href ?? '', destination ? 'https://work.example/lolly/admin#/' + destination : '');
+  }
 });

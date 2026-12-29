@@ -278,9 +278,9 @@ export function renderShell(pv: ProfileViewCtx): void {
                 tools, projects and sign-in come from, so the row says which workspace. */ ''}
           <span class="store-manage-name" id="instance-name">${workspace ? t('Connected to {base}.', { base: workspace }) : escapeText(instanceBase || t('Bundled with this app'))}</span>
           <span class="profile-instance-actions">
-            ${/* nosemgrep: lolly-href-escape-is-not-scheme-validation - orgAdminHref() returns the '/admin' literal or null; no control-plane value reaches it */ ''}
+            ${/* nosemgrep: lolly-href-escape-is-not-scheme-validation - orgAdminHref() joins a fixed route to the validated workspace base */ ''}
             <button type="button" class="btn" id="instance-design-systems">${t('Design-system source')}</button>
-            ${adminHref ? `<a class="btn" id="instance-console-link" href="${escapeText(adminHref)}">${workspace ? t('Workspace admin') : t('Instance console')}</a>` : ''}
+            ${adminHref ? `<a class="btn" id="instance-console-link" href="${escapeText(adminHref)}">${t('Instance console')}</a>` : ''}
             ${/* A browser cannot repoint this address at another deployment, but it can
                   open the workspace's own address. That is the door now that the welcome
                   no longer offers one (plan 320 D1). Not shown on a workspace: there the
