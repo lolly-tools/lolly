@@ -3852,6 +3852,11 @@ ${INFO_OPAL_TOKENS}
   --docs-tint-1:#9ef1c2;--docs-tint-2:#ffe196;--docs-tint-3:#a5e0ff;--docs-tint-4:#e3ceff;--docs-tint-ink:#04352f;
   --col-cap:38rem;
 }
+/* Vietnamese headings are set in SUSE. Outfit lacks most of the letters (ả, ạ, ơ, ư and
+   every one with two accents), so a heading would mix two faces. An English article on a
+   Vietnamese page keeps Outfit. Outside the layers, like the value above. */
+html:lang(vi){--docs-display:var(--font-brand)}
+html:lang(vi) [lang="en"]{--docs-display:'Outfit',var(--font-brand)}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 @layer base {
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -4282,6 +4287,8 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
    two read together rather than one after the other. Below 900px they stack, which
    keeps the reading order intact because the source order is already correct. */
 .md-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.75rem 3rem;margin:2rem 0 2.5rem}
+/* A long code line scrolls inside its column rather than widening the page. */
+.md-cols>*{min-width:0}
 .md-cols .md-col>h2:first-child{margin-top:0;font-size:1.25rem}
 .md-cols .md-col>ul{margin-bottom:0}
 .md-cols .md-col li{font-size:.9375rem}
@@ -4638,12 +4645,8 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
 .docs-content h4{font-size:calc(1rem * var(--a11y-fs));margin-top:1.25rem;margin-bottom:.35rem;color:var(--muted)}
 /* Type for scripts the rules above do not fit. :lang() reads the text's own language, so
    an English article inside one of these pages keeps the English setting.
-   Vietnamese: Outfit has no letters with two accents, and a heading would mix two faces.
-   SUSE has them all.
    Urdu: Nastaliq letters step down across a word, so lines need more height.
    Japanese: a heading breaks between phrases, and Korean text breaks between words. */
-html:lang(vi){--docs-display:var(--font-brand)}
-html:lang(vi) [lang="en"]{--docs-display:'Outfit',var(--font-brand)}
 .guide-opening .guide-copy h1:lang(vi){font-family:var(--docs-display)}
 :is(.docs-content,.docs-masthead) :is(h1,h2,h3,h4):lang(ur),.guide-opening .guide-copy h1:lang(ur){line-height:1.75}
 :is(main.docs-content.docs-content,.docs-masthead) :is(p,li,dd,td,th,summary):lang(ur){line-height:2.1}
