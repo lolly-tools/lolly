@@ -1421,12 +1421,15 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
       // actually opens the dialog. The builder self-gates on the caller's `can`
       // bits, so registering for every member is safe - it renders nothing for a
       // member without link permissions.
+      const memberHere = session, baseHere = getInstanceBase();
+      // A later sign-in or another workspace makes this config someone else's.
+      const sameWorkspace = (): boolean => session === memberHere && getInstanceBase() === baseHere;
       unregisterShareSection?.();
       unregisterShareSection = registerShareSection(async (sctx) => {
         const cfg = orgConfig();
         if (!cfg) return null;
         const { buildInstanceShareSection } = await import('./share-links.ts');
-        return buildInstanceShareSection(sctx, cfg);
+        return buildInstanceShareSection(sctx, cfg, undefined, sameWorkspace);
       });
       // Surface the instance's shared team projects in the Projects view, through
       // the generic lib/session-source.ts seam (so the view stays control-plane-
@@ -1472,7 +1475,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
       if (orgConfigState?.invites?.links === true) {
         const load = () => import('./invite-share.ts').then((m) => (inviteShareModule = m));
         unregisterInviteShareSection = registerShareSection(
-          (sctx) => (inviteShareModule ? inviteShareModule.buildInviteShareSection(sctx, orgConfig()) : load().then((m) => m.buildInviteShareSection(sctx, orgConfig()))),
+          (sctx) => (inviteShareModule ? inviteShareModule.buildInviteShareSection(sctx, orgConfig(), sameWorkspace) : load().then((m) => m.buildInviteShareSection(sctx, orgConfig(), sameWorkspace))),
           { order: -5, placement: 'lead' },
         );
         whenIdle(() => { load().catch(() => { /* loaded again when the dialog opens */ }); });

@@ -15,7 +15,7 @@
  *     recipient can edit for a bounded time, optionally password-protected; their
  *     saves land in the inviter's project. With `invites.links` the sharer may also
  *     let visitors create an account, up to a maximum they choose.
- *     Where guest access is off, org/invite-share.ts offers an invite link instead.
+ *     A link that only makes accounts is in org/invite-share.ts.
  *
  * The server draws a rendered link with the instance's own tokens. On a catalog that
  * offers a second design system, the row says so and offers no link while that system is
@@ -71,8 +71,10 @@ export function targetFromBaseParts(baseParts: readonly string[]): { params: Rec
   for (const part of baseParts) {
     const eq = part.indexOf('=');
     if (eq < 0) continue;
-    const key = decodeURIComponent(part.slice(0, eq));
-    const value = decodeURIComponent(part.slice(eq + 1));
+    // Some callers write the parts with URLSearchParams, which spells a space "+".
+    // Every writer spells a real plus "%2B", so a bare one is always a space.
+    const key = decodeURIComponent(part.slice(0, eq).replaceAll('+', ' '));
+    const value = decodeURIComponent(part.slice(eq + 1).replaceAll('+', ' '));
     if (key === 'format') { format = value; continue; }
     params[key] = value;
   }
@@ -158,6 +160,20 @@ export function readMaxAccounts(field: Pick<HTMLInputElement, 'value' | 'validit
 }
 export const maxAccountsRule = (): string => t('Enter a whole number from 1 to 10,000, or leave the maximum empty.');
 
+/** Hold a row's controls still while its link is made, so the link that comes back is
+ *  the one the row describes. Returns the release. */
+export function lockWhileCreating(row: HTMLElement, btn: HTMLButtonElement): () => void {
+  const held = [...row.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>('input,select,button')].filter((c) => !c.disabled);
+  const label = btn.textContent;
+  for (const c of held) c.disabled = true;
+  btn.textContent = t('Creating…');
+  return () => {
+    for (const c of held) c.disabled = false;
+    btn.textContent = label;
+  };
+}
+export const partsChanged = (): string => t('What the link carries has changed. Create the link again.');
+
 /** The "Maximum accounts" field a link that makes accounts offers. */
 export const maxAccountsHtml = (labelStyle: string, width: string): string =>
   `<label style="${labelStyle}">${escape(t('Maximum accounts'))} ` +
@@ -176,7 +192,7 @@ export function accountLinkError(e: unknown): string {
 
 /** A ready-to-copy URL field + copy button, hidden until a link is minted. Reuses
  *  the dialog's own row classes so it reads as native chrome. */
-export function makeResultRow(copy: (text: string) => Promise<void>): { el: HTMLElement; show(url: string): void } {
+export function makeResultRow(copy: (text: string) => Promise<void>, failed: (msg: string) => void): { el: HTMLElement; show(url: string): void } {
   const el = document.createElement('div');
   el.className = 'share-link-row';
   el.hidden = true;
@@ -187,7 +203,13 @@ export function makeResultRow(copy: (text: string) => Promise<void>): { el: HTML
   const field = el.querySelector<HTMLInputElement>('.share-link-field')!;
   const btn = el.querySelector<HTMLButtonElement>('.share-copy-btn')!;
   btn.addEventListener('click', async () => {
-    await copy(field.value);
+    try { await copy(field.value); }
+    catch {
+      field.focus();
+      field.select();
+      failed(t('Could not copy the link. It is selected, so you can copy it by hand.'));
+      return;
+    }
     announce(t('Link copied'));
     const prev = btn.textContent;
     btn.textContent = t('Copied!');
@@ -254,10 +276,10 @@ function holdRenderedLink(row: HTMLElement, own: string, ctx: ShareSectionContex
  * instance links (so the dialog adds nothing - dormant even for a signed-in member
  * without link permissions).
  */
-export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgConfig, readHold: () => Promise<{ own: string } | null> = renderedLinkHold): HTMLElement | null {
+export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgConfig, readHold: () => Promise<{ own: string } | null> = renderedLinkHold, current: () => boolean = () => true): HTMLElement | null {
   const can = (config as OrgConfig & { can?: Record<string, boolean> }).can;
   const rows = instanceShareRows(can);
-  if (!rows.rendered && !rows.guest) return null;
+  if (!current() || (!rows.rendered && !rows.guest)) return null;
   const toolId = ctx.toolId;
   if (!toolId) return null; // no tool to target - nothing to mint
 
@@ -298,8 +320,8 @@ export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgC
           `</div>`
         : '');
     const openBox = row.querySelector<HTMLInputElement>('[data-rendered-open]');
-    const result = makeResultRow(ctx.copy);
     const err = makeErrorLine();
+    const result = makeResultRow(ctx.copy, err.set);
     row.append(result.el, err.el);
     // A link already shown no longer matches a changed choice.
     openBox?.addEventListener('change', () => { result.el.hidden = true; });
@@ -375,8 +397,8 @@ export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgC
       // only the row's own top gap stays local - no view sheet reaches this node.
       `<input type="password" data-guest-pw class="field-input" autocomplete="off" spellcheck="false" placeholder="${escape(t('Password (optional)'))}" aria-label="${escape(t('Password (optional)'))}" ` +
         `style="margin-top:.5rem">`;
-    const result = makeResultRow(ctx.copy);
     const err = makeErrorLine();
+    const result = makeResultRow(ctx.copy, err.set);
     const manage = makeManageLine(can);
     row.append(result.el, manage.el, err.el);
     const btn = row.querySelector<HTMLButtonElement>('[data-act="mint-guest"]')!;
@@ -384,13 +406,14 @@ export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgC
     const pw = row.querySelector<HTMLInputElement>('[data-guest-pw]')!;
     const accountsBox = row.querySelector<HTMLInputElement>('[data-guest-accounts]');
     const max = row.querySelector<HTMLInputElement>('[data-max-accounts]');
-    accountsBox?.addEventListener('change', () => { max!.closest('label')!.style.display = accountsBox.checked ? 'inline-flex' : 'none'; });
-    // A link already shown no longer matches a changed choice.
-    row.addEventListener('input', (e) => {
-      if (result.el.contains(e.target as Node)) return;
-      result.el.hidden = true;
-      manage.show(false);
-    });
+    const withdraw = (): void => { result.el.hidden = true; manage.show(false); };
+    if (accountsBox) {
+      accountsBox.addEventListener('change', () => { max!.closest('label')!.style.display = accountsBox.checked ? 'inline-flex' : 'none'; });
+      // A link already shown must not lend its account rules to a changed choice.
+      row.addEventListener('input', (e) => { if (!result.el.contains(e.target as Node)) withdraw(); });
+    }
+    let parts = 0;
+    ctx.onPartsChange?.(() => { parts += 1; withdraw(); });
     // The row reads as usual straight away, so the section mounts when it always did and a
     // catalog with one design system never changes. The read below can only replace the row.
     const held = async (): Promise<boolean> => {
@@ -406,26 +429,27 @@ export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgC
       const withAccounts = !!accountsBox?.checked;
       const maxPeople = withAccounts ? readMaxAccounts(max!) : null;
       if (maxPeople === undefined) { err.set(maxAccountsRule()); max!.focus(); return; }
-      btn.disabled = true;
-      const label = btn.textContent;
-      btn.textContent = t('Creating…');
+      const unlock = lockWhileCreating(row, btn);
+      const asked = parts;
       try {
+        if (!current()) throw new Error('another workspace');
         const ttlHours = Number(ttlSel.value) || 72;
         const password = pw.value.trim();
         const { url } = await mintLink({
           kind: 'guest-edit',
-          target,
+          // Read now, so a personal field the person ticked since is in the link.
+          target: { ...target, params: targetFromBaseParts(ctx.baseParts).params },
           ttlHours,
           ...(password ? { password } : {}),
           ...(withAccounts ? { accounts: { maxPeople } } : {}),
         });
+        if (asked !== parts) { err.set(partsChanged()); return; }
         result.show(url);
         manage.show(withAccounts);
       } catch (e) {
         err.set(withAccounts ? accountLinkError(e) : t('Could not create the link. Try again.'));
       } finally {
-        btn.disabled = false;
-        btn.textContent = label;
+        unlock();
       }
     });
     section.appendChild(row);

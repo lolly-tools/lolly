@@ -144,8 +144,8 @@ test('where guest links are off, Share offers an invite link that opens this too
   });
 });
 
-test('there is one way to do it: a workspace with guest links has the tick, and one without permission has neither', () => {
-  assert.equal(buildInviteShareSection(ctx, org({})), null);
+test('every workspace that lets a person invite has the row, and one that does not has neither the row nor the tick', () => {
+  assert.ok(buildInviteShareSection(ctx, org({})), 'also where the person can make guest links');
   assert.equal(buildInviteShareSection(ctx, null), null);
   for (const invites of [undefined, {}, { links: false }]) {
     const section = buildInstanceShareSection(ctx, org({ invites }), noHold)!;
@@ -153,6 +153,83 @@ test('there is one way to do it: a workspace with guest links has the tick, and 
     assert.equal(section.querySelector('[data-max-accounts]'), null);
     assert.equal(buildInviteShareSection(ctx, org({ can: {}, invites })), null);
   }
+});
+
+test('a guest link stays on screen when an expiry changes, unless it may make accounts', async () => {
+  await posting({ status: 201, body: { id: 'l1', url: 'https://instance.test/l/l1?s=x' } }, async () => {
+    for (const [invites, hidden] of [[{}, false], [{ links: true }, true]] as const) {
+      const section = buildInstanceShareSection(ctx, org({ invites }), noHold)!;
+      await pressed(section);
+      section.querySelector('[data-guest-ttl]')!.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+      assert.equal(section.querySelector<HTMLElement>('.share-link-row')!.hidden, hidden);
+    }
+  });
+});
+
+test('a personal field cleared after the link was made takes the link away, and a new one leaves the field out', async () => {
+  await posting({ status: 201, body: { id: 'l1', url: 'https://instance.test/l/l1?s=x', link: { url: 'https://instance.test/l/team/jl_1.x' } } }, async (sent) => {
+    for (const build of [(c: any) => buildInviteShareSection(c, org({}))!, (c: any) => buildInstanceShareSection(c, org({}), noHold)!]) {
+      sent.length = 0;
+      const heard: Array<() => void> = [];
+      const live = { ...ctx, baseParts: ['name=Ana', 'phone=5550100'], onPartsChange: (fn: () => void) => { heard.push(fn); } };
+      const section = build(live);
+      const press = section.querySelector<HTMLButtonElement>('[data-act="mint-invite"]') ? pressInvite : pressed;
+      await press(section);
+      const row = section.querySelector<HTMLElement>('.share-link-row')!;
+      assert.equal(row.hidden, false);
+      live.baseParts.splice(1);
+      for (const fn of heard) fn();
+      assert.equal(row.hidden, true);
+      await press(section);
+      const body = sent[1]!.body;
+      assert.deepEqual((body.opens ?? body.target).params, { name: 'Ana' });
+    }
+  });
+});
+
+test('nothing can change while a link is being made, and a changed field drops the answer', async () => {
+  const realFetch = globalThis.fetch;
+  let answer = (_: Response): void => {};
+  globalThis.fetch = (() => new Promise<Response>((r) => { answer = r; })) as typeof fetch;
+  try {
+    let heard = (): void => {};
+    const section = buildInviteShareSection({ ...ctx, onPartsChange: (fn: () => void) => { heard = fn; } }, org({}))!;
+    const max = section.querySelector<HTMLInputElement>('[data-max-accounts]')!;
+    max.value = '';
+    section.querySelector<HTMLButtonElement>('[data-act="mint-invite"]')!.click();
+    await settled();
+    assert.equal(max.disabled, true);
+    heard();
+    answer(new Response(JSON.stringify({ link: { url: 'https://instance.test/l/team/jl_1.x' } }), { status: 201 }));
+    await settled(); await settled();
+    assert.equal(max.disabled, false);
+    assert.equal(section.querySelector<HTMLElement>('.share-link-row')!.hidden, true);
+    assert.match(section.querySelector('.share-instance-error')!.textContent ?? '', /Create the link again/);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('a section built for one workspace sends nothing to another', async () => {
+  await posting({ status: 201, body: {} }, async (sent) => {
+    let here = true;
+    const invite = buildInviteShareSection(ctx, org({}), () => here)!;
+    const guest = buildInstanceShareSection(ctx, org({}), noHold, () => here)!;
+    here = false;
+    await pressInvite(invite);
+    await pressed(guest);
+    assert.equal(sent.length, 0);
+    assert.equal(buildInviteShareSection(ctx, org({}), () => here), null);
+    assert.equal(buildInstanceShareSection(ctx, org({}), noHold, () => here), null);
+  });
+});
+
+test('a refused clipboard says so, and leaves the link selected', async () => {
+  await posting({ status: 201, body: { link: { url: 'https://instance.test/l/team/jl_1.x' } } }, async () => {
+    const section = buildInviteShareSection({ ...ctx, copy: async () => { throw new Error('denied'); } }, org({}))!;
+    await pressInvite(section);
+    section.querySelector<HTMLButtonElement>('.share-copy-btn')!.click();
+    await settled();
+    assert.match(section.querySelector('.share-instance-error')!.textContent ?? '', /Could not copy the link/);
+  });
 });
 
 test('a refusal says what to do, and a maximum that is not a number is caught first', async () => {

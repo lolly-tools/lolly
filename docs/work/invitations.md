@@ -143,10 +143,10 @@ In a tool, open **Share**, then **Invite new people**. This makes an invite link
 tool with your settings after the person has made their account. Choose when the link expires and,
 if you want, the maximum number of accounts.
 
-Where [guest links](sharing.md#guest-links-in-a-browser) are on, tick **Allow visitors to create an
-account** under **Guest access** instead. The same link then lets a visitor work as a guest or make
-an account. The account stays after the guest link ends, and turning off the guest link also stops
-new accounts.
+A [guest link](sharing.md#guest-links-in-a-browser) can do both jobs. When you make one, tick
+**Allow visitors to create an account** under **Guest access**. A visitor then works as a guest or
+makes an account. The account stays after the guest link ends, and turning off the guest link also
+stops new accounts.
 
 A tool that only some groups may use cannot be shared this way, because a new person would not be
 in those groups. These links are in the console's list too, with the tool they open.
