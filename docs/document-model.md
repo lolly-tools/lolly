@@ -1,6 +1,6 @@
 # Document model draft
 
-This draft specification for review, dated 2026-09-24, describes what a complete, portable Lolly tool is made of, so any shell can open one and do the same things with the tool. If you build a shell, write tools at scale or review how Lolly records its work, read the chapter for your work and send what you find.
+A Lolly document is a complete tool that any shell can open and use in the same way. This draft specification, dated 2026-09-24, describes what a document contains. If you build a shell, write tools at scale or review how Lolly records its work, read the chapter for your work and send what you find.
 
 ::: note Not normative yet
 Nothing in this draft is normative until the status chapter records that the review happened.

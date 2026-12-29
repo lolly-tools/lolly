@@ -1,6 +1,6 @@
 # Automate
 
-Build a tool once, and other people fill in the job themselves, correctly, without you. Your work is plain HTML, CSS and JavaScript on an open engine: version-controlled, reviewable and yours.
+Make files with Lolly from a link, a script, the command line or an AI agent. You can also build your own tools in HTML, CSS and JavaScript, for other people to fill in.
 
 **[Start](/info/quickstart.html)** sets up a design system and your first file. [How Lolly works](/info/how-lolly-works.html) shows how a script or an agent uses the same tools as a person. The [Glossary](/info/glossary.html) defines engine, shell, bridge and tool.
 

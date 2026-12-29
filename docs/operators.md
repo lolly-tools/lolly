@@ -1,6 +1,6 @@
 # Manage
 
-Lolly runs on each person's device. These pages are for whoever runs **Lolly Work**, the project's open-source organisation server for sign-in, shared projects, governed assets, reviews and server jobs.
+**Lolly Work** is the open-source server for an organisation that uses Lolly. It adds sign-in, shared projects, governed assets, reviews and server jobs. Lolly still runs on each person's device.
 
 Start with [Use Lolly at your organisation](/info/organisation.html) to see what members get, or [Lolly Work architecture](/info/work-overview.html) for what the server does.
 

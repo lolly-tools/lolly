@@ -1,8 +1,6 @@
 # Adoption & Governance
 
-This page is for whoever is bringing Lolly to a team: a brand lead, an IT owner or a project sponsor. It covers who uses Lolly, what a first rollout looks like, how to tell whether it is working and who decides what the tools allow.
-
-One question decides whether a rollout is working: does a person who is not a designer leave with a finished, on-brand file without asking anyone? Everything else on this page supports that.
+A rollout is working when a person who is not a designer can make a finished, on-brand file without asking anyone. The sections below cover who uses Lolly, a first rollout, how to measure one and who decides what the tools allow.
 
 <!--i:eti-info-->
 ## Status

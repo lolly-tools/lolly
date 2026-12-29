@@ -1,6 +1,6 @@
 # Keep a design consistent across edits
 
-A colleague needs a thank-you sticker. You already have a welcome sticker with the right character, colours and smile. In [Fauna Mascots](https://lolly.tools/t/fauna-mascots), change the gesture and the words. The same tool draws both versions. You can make every edit by hand, without an AI account.
+Change one part of a design in the tool that drew it, and the rest stays the same. In [Fauna Mascots](https://lolly.tools/t/fauna-mascots), a new gesture and new words turn a welcome sticker into a thank-you sticker with the same character, colours and smile. You can make every edit by hand, without an AI account.
 
 ## Try a handoff
 

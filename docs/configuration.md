@@ -1,6 +1,6 @@
 # Profiles, brands and tool configuration
 
-This page is for whoever decides what a Lolly instance is: which brand it wears, which tools it offers, what each tool may do and how people's own switches behave. All of that lives in files you can read and review, not in settings buried in an app.
+Text files set which brand a Lolly instance has, which tools it offers, what each tool may do and how people's own settings behave. You can review a change to those files like any other change.
 
 <!--i:eti-layers-->
 ## Profiles: brand + tool set

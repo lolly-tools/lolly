@@ -1,6 +1,6 @@
 # CLI reference
 
-Scripts and agents look up exit codes, the `--json` envelope, global flags, environment variables, file verification, the document and picture verbs, where local state lives and shell completion here. Start at the [lolly CLI](/info/cli.html) page.
+This is the reference for the `lolly` command: exit codes, the `--json` envelope, global flags, environment variables, file verification, the document and picture verbs, local state and shell completion. If the command is new to you, start at the [lolly CLI](/info/cli.html) page.
 
 For a fixed Lolly Design document, `--width=210 --height=297 --unit=mm` resizes the target artboard to A4 at 96 CSS px per inch. Use `--s=<id or position>` to choose an artboard; without `--s`, all artboards must share one size and all are resized. The flags keep the children at their existing positions. A document with a timeline is the exception: there the flags set the size of the output, and the composition is scaled to fit, so a movie can be drafted at a smaller size. A document with `$responsive` keeps its staging path, including `--size=WIDTHxHEIGHT`. `lolly check` takes the same `--size`, or `--sizes=<size set>`, stages the document at each size and says in every finding which size the finding is for; with neither flag the document is checked at the size the template was drawn at.
 

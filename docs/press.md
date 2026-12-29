@@ -1,6 +1,6 @@
 # Lolly for the newsroom
 
-You publish on a deadline, in a house style readers recognise. Build each graphic format once, then fill it with live data as the story develops.
+Build each graphic format once in your house style, then fill in new data as the story changes.
 
 - **Bring data straight into visuals.** [Lolly Chart](/t/chart) and [Lolly Diagrams](/t/diagram-builder) take structured data. You update the numbers and the layout follows. [Lolly Street Map](/t/street-map) draws any city as vector streets. Whoever owns the style authors new templates. See [Build a tool](/info/authoring-tools.html).
 - **The house style on every graphic.** Type and colour are fixed in the template. Nobody has to remember a guideline at deadline.

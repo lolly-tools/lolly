@@ -1,6 +1,6 @@
 # Casting, streaming and dual-display output
 
-Lolly keeps audience output clean by separating private controls from the display surface. Scoreboards, Design templates, decks and overlays send small validated state updates whenever possible, and composite video plus audio only when pixels are needed (such as MilkDrop with a logo overlay or camera scenes).
+Lolly shows a scoreboard, a deck, a Design template or an overlay on a second screen while the controls stay on your own. It sends small state updates where it can, and full video with audio only where the picture needs them, such as MilkDrop with a logo or a camera scene.
 
 ## Clean output parameters
 
@@ -25,7 +25,7 @@ Reserved URL parameters select a chromeless receiver without colliding with tool
 `shells/tauri-mobile/src-tauri/gen/apple/Sources/lolly-mobile/OutputSceneBridge.swift` adds native iOS support:
 
 - **External display scene**: registers `UISceneAccessory.externalNonInteractive` on iOS 27.0+ with `UIWindowSceneSessionRoleExternalDisplayNonInteractive` in `Info.ios.plist` for HDMI, USB-C and AirPlay displays. The output `WKWebView` carries no privileged IPC grants and uses a non-persistent data store.
-- **Camera-capture accessory**: registers `UISceneAccessory.cameraCapture` on iOS 27.1+, disabled by default and enabled only while camera presentation is active. Apple decides where a scene accessory appears, so outer-screen placement on iPhone Duo requires physical device verification on `FITZYDUO`.
+- **Camera-capture accessory**: registers `UISceneAccessory.cameraCapture` on iOS 27.1+, disabled by default and enabled only while camera presentation is active. Apple decides where a scene accessory appears, so outer-screen placement on iPhone Duo still needs a check on a physical device.
 - **Hinge posture**: registers `UIHingeInteraction` on iOS 27.1+ and emits the same `lolly:fold` payload (`state`, `orientation`, `bounds`, `isSeparating`, `occlusion`, plus `angle`) that `layout-posture.ts` already consumes.
 - **AirPlay audio picker**: exposes `window.__lollyPickAudioRoute()` backed by `AVRoutePickerView`, keeping bare `<audio>` output untouched so iOS background radio keeps playing.
 

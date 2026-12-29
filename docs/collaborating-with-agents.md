@@ -1,8 +1,8 @@
 # Collaborating with agents
 
-You do not need a new subscription, a developer setup or a prompt-engineering habit to use AI models and agents well with Lolly. Whether you work on an iPhone between meetings, in Chrome on a work laptop, offline on a Mac or PC with free local models, inside a chat window you already pay for, or across a shared team workspace on Lolly Work, the partnership works the same way: you direct the piece, a model handles the repetitive drafting or tidy-up, and Lolly draws the finished file in your design system.
+You can use Lolly with the AI model you already have. You direct the piece, the model drafts and tidies, and Lolly draws the finished file in your design system. This works on a phone, in a chat window, offline with a free local model and in a shared workspace on Lolly Work.
 
-No image generator guesses at your typography or redraws your logo from memory. Every output is a real Lolly tool state or Lolly Design document that you can open, inspect, undo and adjust by hand.
+Every result is a Lolly tool or a Lolly Design document that you can open, undo and change by hand.
 
 ::: note Looking for protocol schemas, CLI flags or server setup?
 This guide is for creators, designers, marketers and team leads putting everyday devices and assistants to work. For JSON-RPC endpoints, URL grammar, CLI automation and MCP tool schemas, see **[AI Agents](/info/build/ai-agents.html)** in Automate.

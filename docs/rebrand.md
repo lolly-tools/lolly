@@ -1,6 +1,6 @@
 # Rebrand a deck
 
-Lolly Rebrand reads every object in a slide deck and proposes each slide again on your design system's layouts, colours and typeface. Nothing is final until you decide: every change is a suggestion you can see, compare and answer before anything is written. Every change is a suggestion, and nothing is written until you decide.
+Lolly Rebrand reads every object in a slide deck and proposes each slide again on your design system's layouts, colours and typeface. Every change is a suggestion, and nothing is written until you decide.
 
 Lolly Rebrand works on your device. The deck is not uploaded and the original file is never changed.
 
