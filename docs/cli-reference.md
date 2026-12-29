@@ -67,8 +67,8 @@ Every command uses this envelope, except `ocr`, `detect-ai` and `reword`, which 
   "schemaVersion": 1,
   "command": "validate",
   "ok": true,
-  "engine": "1.115.0",
-  "cli": "0.1.0",
+  "engine": "1.412.0",
+  "cli": "1.2.4",
   "result": { },
   "warnings": [{ "code": "UNKNOWN_FLAG", "message": "…", "kind": "usage" }],
   "error": null

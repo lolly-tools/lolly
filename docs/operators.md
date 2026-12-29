@@ -19,7 +19,7 @@ This partner typed a price. Lolly Work filled in their logo and contact, and the
 ## Day to day
 
 ::: steps
-- <!--i:eti-users--> **[Invite people](/info/work-invitations.html)** Send a personal link or one link for the whole team.
+- <!--i:eti-users--> **[Invite people](/info/work-invitations.html)** Send a link and choose what each person can do.
 - <!--i:eti-images--> **[Connect a library](/info/work-provider-guides.html)** Use the files in your DAM, drive or bucket.
 - <!--i:eti-badge-check--> **[Approve work](/info/work-approvals.html)** Set who signs off, and in which order.
 - <!--i:eti-building--> **[Set up partners](/info/work-run-a-partner-programme.html)** Give each company your templates with its own logo.
