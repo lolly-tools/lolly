@@ -247,7 +247,7 @@ export function createMultiEditPresence(opts: MultiEditPresenceOptions): MultiEd
     roster.set(msg.clientId, {
       clientId: msg.clientId,
       name: String(msg.name || 'Teammate'),
-      color: typeof msg.color === 'string' && msg.color ? msg.color : peerColorFor(msg.clientId),
+      color: typeof msg.color === 'string' && /^#[0-9a-f]{6}$/i.test(msg.color) ? msg.color : peerColorFor(msg.clientId),
       ...(typeof msg.userId === 'string' && msg.userId ? { userId: msg.userId } : {}),
       activeSlot: typeof msg.activeSlot === 'string' ? msg.activeSlot : null,
       activeField: typeof msg.activeField === 'string' ? msg.activeField : null,

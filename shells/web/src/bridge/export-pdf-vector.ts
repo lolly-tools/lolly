@@ -224,7 +224,7 @@ export { brandSwatchPalette } from '@lolly-tools/node-shell/pdf-finishing';
 
 // Parse numeric args from an SVG path data segment string.
 export function parseSvgPathArgs(str: string): number[] {
-  const m = str.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g);
+  const m = str.match(/[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/g);
   return m ? m.map(Number) : [];
 }
 

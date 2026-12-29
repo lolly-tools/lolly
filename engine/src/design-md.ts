@@ -63,7 +63,7 @@ const quoted = (s: string): string => JSON.stringify(s);
 
 /** A dimension the format allows, from a token value, or null. */
 function dimensionOf(value: unknown): string | null {
-  if (typeof value === 'string' && /^-?\d*\.?\d+(px|em|rem)$/.test(value.trim())) return value.trim();
+  if (typeof value === 'string' && /^-?(?:\d+(?:\.\d+)?|\.\d+)(px|em|rem)$/.test(value.trim())) return value.trim();
   if (isRow(value) && typeof value.value === 'number' && Number.isFinite(value.value) && ['px', 'em', 'rem'].includes(String(value.unit))) return `${value.value}${String(value.unit)}`;
   return null;
 }

@@ -94,14 +94,14 @@ function toNum(v: unknown): number | undefined {
   return undefined;
 }
 
-const DIM_RE = /^([+-]?\d*\.?\d+)(px|rem|em|pt|pc|in|cm|mm|q|ch|ex|lh|vw|vh|vmin|vmax|%)$/i;
+const DIM_RE = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(px|rem|em|pt|pc|in|cm|mm|q|ch|ex|lh|vw|vh|vmin|vmax|%)$/i;
 
 /** A CSS length string. Bare numbers (and numeric strings) become `px`. */
 function normDimension(v: unknown): string | undefined {
   if (typeof v === 'number' && Number.isFinite(v)) return `${v}px`;
   if (typeof v !== 'string') return undefined;
   const s = v.trim();
-  if (/^[+-]?\d*\.?\d+$/.test(s)) return `${Number(s)}px`;
+  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)) return `${Number(s)}px`;
   const m = DIM_RE.exec(s);
   return m ? `${Number(m[1])}${m[2]!.toLowerCase()}` : undefined;
 }

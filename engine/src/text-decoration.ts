@@ -159,7 +159,7 @@ export function inkIntercept(d: string, top: number, bottom: number): InkGap | n
     }
     for (const q of p) if (top < q.y && q.y < bottom) expand(q.x);
   };
-  const tokens = d.match(/[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) ?? [];
+  const tokens = d.match(/[A-Za-z]|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/g) ?? [];
   let at: Point = { x: 0, y: 0 }, start: Point = at, i = 0, command = '';
   const num = () => { const v = Number(tokens[i++]); if (!Number.isFinite(v)) throw new Error('number'); return v; };
   const point = (): Point => { const x = num(); return { x, y: num() }; };

@@ -149,7 +149,7 @@ function readAttribute(attrs: string, name: string): string | undefined {
 
 /** Read path data into tokens, marking which numbers are an x and which a y. */
 function readPathData(data: string, into: PathToken[]): void {
-  const re = /([MmLlHhVvCcSsQqTtAaZz])|(-?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
+  const re = /([MmLlHhVvCcSsQqTtAaZz])|(-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?)/g;
   let command = 'M';
   let slot = 0;
   let match = re.exec(data);
@@ -176,7 +176,7 @@ function readPathData(data: string, into: PathToken[]): void {
 
 /** Read a polyline or polygon point list as alternating x and y. */
 function readPoints(points: string, into: PathToken[]): void {
-  const re = /-?\d*\.?\d+(?:[eE][-+]?\d+)?/g;
+  const re = /-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?/g;
   let slot = 0;
   let match = re.exec(points);
   while (match) {

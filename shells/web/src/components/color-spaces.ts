@@ -759,9 +759,9 @@ function bareComponents(spec: SpaceSpec, raw: string): CssColor | null {
   if (!BARE.test(raw)) return null;
   const slash = raw.split('/');
   if (slash.length > 2) return null;
-  const nums = (slash[0]!.match(/[+-]?\d*\.?\d+/g) ?? []).map(Number);
+  const nums = (slash[0]!.match(/[+-]?(?:\d+(?:\.\d+)?|\.\d+)/g) ?? []).map(Number);
   if (nums.length !== spec.channels.length || nums.some(n => !Number.isFinite(n))) return null;
-  const alphaNums = slash.length === 2 ? (slash[1]!.match(/[+-]?\d*\.?\d+/g) ?? []).map(Number) : [];
+  const alphaNums = slash.length === 2 ? (slash[1]!.match(/[+-]?(?:\d+(?:\.\d+)?|\.\d+)/g) ?? []).map(Number) : [];
   const alpha = alphaNums.length === 1
     ? (/%/.test(slash[1]!) ? alphaNums[0]! / 100 : alphaNums[0]!)
     : 1;

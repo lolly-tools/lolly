@@ -94,7 +94,7 @@ const WEIGHT_WORDS: Readonly<Record<string, string>> = {
 function parseDimensionPx(value: unknown, emBase = 16): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value === 'string') {
-    const m = /^\s*(-?(?:\d+\.?\d*|\.\d+))\s*(px|pt|rem|em)?\s*$/i.exec(value);
+    const m = /^\s*(-?(?:\d+(?:\.\d*)?|\.\d+))\s*(px|pt|rem|em)?\s*$/i.exec(value);
     if (!m?.[1]) return null;
     const n = Number(m[1]);
     if (!Number.isFinite(n)) return null;
@@ -133,11 +133,11 @@ function parseLineHeight(value: unknown, fontSizePx: number | undefined): number
   }
   if (typeof value === 'string') {
     const trimmed = value.trim();
-    if (/^(?:\d+\.?\d*|\.\d+)$/.test(trimmed)) {
+    if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed)) {
       const n = Number(trimmed);
       return Number.isFinite(n) && n >= 0.5 && n <= 10 ? Math.round(n * 1000) / 1000 : null;
     }
-    const pct = /^(\d+\.?\d*|\.\d+)%$/.exec(trimmed);
+    const pct = /^(\d+(?:\.\d*)?|\.\d+)%$/.exec(trimmed);
     if (pct?.[1]) {
       const n = Number(pct[1]) / 100;
       return Number.isFinite(n) && n >= 0.5 && n <= 10 ? Math.round(n * 1000) / 1000 : null;

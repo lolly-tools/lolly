@@ -151,7 +151,7 @@ export function isFormulaText(text: string): boolean {
   return typeof text === 'string' && text.length > 1 && text.charCodeAt(0) === 0x3d;
 }
 
-const PLAIN_NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+const PLAIN_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 /** A table cell as a constant: plain numbers count as numbers, everything else is text. */
 function constantOf(text: string): CalcValueV1 {

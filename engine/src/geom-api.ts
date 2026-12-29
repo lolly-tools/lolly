@@ -156,7 +156,7 @@ const ARITY: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4
  *  An arc is up to four (one per ≤90° sweep), everything else is one. */
 const CURVES_PER_GROUP: Record<string, number> = { M: 1, L: 1, H: 1, V: 1, C: 1, S: 1, Q: 1, T: 1, A: 4, Z: 0 };
 
-const NUM_RE = /[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y;
+const NUM_RE = /[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/y;
 const FLAG_RE = /[01]/y;
 const SEP_RE = /[\s,]*/y;
 /** Characters a number token may begin with. Non-sticky and single-char - used only to

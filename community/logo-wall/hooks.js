@@ -2123,7 +2123,7 @@ function onInput(ctx) { return compute(ctx.model, ctx.canvasSize); }
 // positive length.
 var UNIT_PX = { px: 1, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, pt: 96 / 72 };
 function cssPx(v) {
-  var m = /^\s*(\d*\.?\d+)\s*(px|in|cm|mm|pt)?\s*$/i.exec(String(v == null ? '' : v));
+  var m = /^\s*((?:\d+(?:\.\d+)?|\.\d+))\s*(px|in|cm|mm|pt)?\s*$/i.exec(String(v == null ? '' : v));
   if (!m) return null;
   var n = parseFloat(m[1]) * UNIT_PX[(m[2] || 'px').toLowerCase()];
   return n > 0 ? n : null;

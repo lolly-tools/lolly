@@ -1782,7 +1782,7 @@ function parseTransform(s: string | undefined): PenpotMatrix | null {
 }
 function parseLen(v: string | undefined, d = 0, ref = 0): number {
   if (v == null || v === '') return d;
-  const m = /^(-?\d*\.?\d+(?:e[-+]?\d+)?)\s*(px|pt|mm|cm|in|%|em|rem)?$/i.exec(v.trim());
+  const m = /^(-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[-+]?\d+)?)\s*(px|pt|mm|cm|in|%|em|rem)?$/i.exec(v.trim());
   if (!m) return d;
   const n = parseFloat(m[1]!);
   switch ((m[2] ?? 'px').toLowerCase()) {

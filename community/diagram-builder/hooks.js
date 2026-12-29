@@ -2102,7 +2102,7 @@ function pikTokenize(s) {
 }
 function pikScalar(v, U, defInch) {
   // → { inch } or { pct } (percent of a caller-supplied default)
-  var m = /^(-?\d*\.?\d+)(%|px|pt|in|cm|mm)?$/.exec(v);
+  var m = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(%|px|pt|in|cm|mm)?$/.exec(v);
   if (!m) return null;
   var x = parseFloat(m[1]), u = m[2];
   if (u === '%') return { pct: x / 100 };

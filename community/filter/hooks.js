@@ -927,11 +927,11 @@ var _baseRaster = null; // { svg, removed:[{node,next}], image } - for afterExpo
 function _pxDim(v) {
   if (v == null || v === '') return 0;
   if (typeof v === 'number') return v > 0 ? v : 0;
-  var m = /^(-?\d*\.?\d+)\s*(?:px)?$/.exec(String(v).trim());
+  var m = /^(-?(?:\d+(?:\.\d+)?|\.\d+))\s*(?:px)?$/.exec(String(v).trim());
   return m ? Math.max(0, parseFloat(m[1])) : 0;
 }
 function _physPx(v, dpi) {
-  var m = /^(-?\d*\.?\d+)\s*(mm|cm|in|pt)$/.exec(String(v == null ? '' : v).trim());
+  var m = /^(-?(?:\d+(?:\.\d+)?|\.\d+))\s*(mm|cm|in|pt)$/.exec(String(v == null ? '' : v).trim());
   if (!m) return 0;
   var val = parseFloat(m[1]); dpi = dpi > 0 ? dpi : 300;
   var inch = m[2] === 'mm' ? val / 25.4 : m[2] === 'cm' ? val / 2.54 : m[2] === 'pt' ? val / 72 : val;

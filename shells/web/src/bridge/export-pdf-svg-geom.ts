@@ -73,7 +73,7 @@ const UNIT_PX: Record<string, number> = { px: 1, pt: 4 / 3, pc: 16, mm: 96 / 25.
 /** An SVG length in user units. A percentage is of `ref`; an absolute unit converts at 96 per inch. */
 export function len(raw: string | null | undefined, ref: number, fallback = 0): number {
   if (raw == null) return fallback;
-  const m = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(%|px|pt|pc|mm|cm|in)?\s*$/i.exec(raw);
+  const m = /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(%|px|pt|pc|mm|cm|in)?\s*$/i.exec(raw);
   if (!m) return fallback;
   const v = Number(m[1]);
   const unit = (m[2] ?? '').toLowerCase();
@@ -161,7 +161,7 @@ export function shapeSubpaths(el: Element, vp: Viewport): SubPath[] | null {
       return parseSvgPath(`M${n(el, 'x1', vp.w)} ${n(el, 'y1', vp.h)}L${n(el, 'x2', vp.w)} ${n(el, 'y2', vp.h)}`);
     case 'polyline':
     case 'polygon': {
-      const pts = (el.getAttribute('points') ?? '').match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g);
+      const pts = (el.getAttribute('points') ?? '').match(/[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/g);
       if (!pts || pts.length < 4) return null;
       let d = `M${pts[0]} ${pts[1]}`;
       for (let i = 2; i + 1 < pts.length; i += 2) d += `L${pts[i]} ${pts[i + 1]}`;

@@ -602,7 +602,7 @@ function tokenize(src: string, maxTokens: number): { tokens: Tok[]; count: numbe
       s += src[i]; i++;
     }
     if (s === '') return null;
-    if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return { t: 'num', v: parseFloat(s) };
+    if (/^[+-]?(\d+(?:\.\d*)?|\.\d+)$/.test(s)) return { t: 'num', v: parseFloat(s) };
     return { t: 'op', v: s };
   };
 

@@ -322,7 +322,7 @@ export function parseBoxShadow(value: string | null | undefined): BoxShadow[] {
     const colorMatch = findColorToken(body, true);
     const color = colorMatch ?? 'rgb(0,0,0)';
     const rest = colorMatch ? body.replace(colorMatch, ' ') : body;
-    const nums = (rest.match(/-?\d*\.?\d+(?:px)?/g) || [])
+    const nums = (rest.match(/-?(?:\d+(?:\.\d+)?|\.\d+)(?:px)?/g) || [])
       .map((s) => parseFloat(s)).filter(Number.isFinite);
     if (nums.length < 2) continue;
     const [x, y, blur = 0, spread = 0] = nums;
@@ -351,7 +351,7 @@ export function parseTextShadow(value: string | null | undefined): TextShadow[] 
     const colorMatch = findColorToken(part);
     const color = colorMatch ?? 'rgb(0,0,0)';
     const rest = colorMatch ? part.replace(colorMatch, ' ') : part;
-    const nums = (rest.match(/-?\d*\.?\d+(?:px)?/g) || [])
+    const nums = (rest.match(/-?(?:\d+(?:\.\d+)?|\.\d+)(?:px)?/g) || [])
       .map((v) => parseFloat(v)).filter(Number.isFinite);
     if (nums.length < 2) continue;
     const [x, y, blur = 0] = nums;

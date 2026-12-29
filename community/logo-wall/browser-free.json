@@ -3,13 +3,13 @@
   "tool": {
     "id": "logo-wall",
     "version": "1.13.0",
-    "digest": "24f6622a61002f65ee4e992356154469ae65e34f1fb1875523fb1f91de164eed"
+    "digest": "f2812c61c66b7cbc6517283f44c77ce5d48b3c11781f44b0980ecc0f5caab149"
   },
   "verdict": "resvg",
   "measured": {
-    "date": "2026-12-25",
+    "date": "2026-12-29",
     "profile": "lolly-demo",
-    "webShell": "9ffd0b4c8b02b74332f03461b729637260d9ad8d",
+    "webShell": "015e23a4e3bcf76eea184f2da1ecf759bade529a",
     "renderers": {
       "resvg": "2.6.2",
       "engine": "1.412.0",

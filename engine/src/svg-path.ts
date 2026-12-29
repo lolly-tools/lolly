@@ -48,7 +48,7 @@ export const SVG_PATH_MAX_SUBPATHS = 10_000;
 
 function scanSvgPathArgs(str: string): number[] | null {
   if (str.length > SVG_PATH_MAX_CHARS) return null;
-  const re = /[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g;
+  const re = /[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   const out: number[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(str)) !== null) {
@@ -75,7 +75,7 @@ export function parseSvgPathArgs(str: string): number[] {
  */
 function parseArcArgs(str: string): number[] | null {
   if (str.length > SVG_PATH_MAX_CHARS) return null;
-  const numRe  = /[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y;
+  const numRe  = /[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/y;
   const flagRe = /[01]/y;
   const sepRe  = /[\s,]*/y;
   const out: number[] = [];

@@ -154,7 +154,7 @@ export function parseHex(s: string): [number, number, number, number] | null {
  */
 export function parseComponentToken(tok: string): { n: number; pct: boolean; none: boolean } | null {
   if (tok.toLowerCase() === 'none') return { n: 0, pct: false, none: true };
-  const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%)?$/i.exec(tok);
+  const m = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(%)?$/i.exec(tok);
   return m ? { n: parseFloat(m[1]!), pct: m[2] != null, none: false } : null;
 }
 const parseComponent = parseComponentToken;
@@ -162,7 +162,7 @@ const parseComponent = parseComponentToken;
 /** A hue component in deg/rad/grad/turn (bare number = degrees), normalised to [0,360). */
 export function parseHueToken(tok: string): number | null {
   if (tok.toLowerCase() === 'none') return 0;
-  const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?$/i.exec(tok);
+  const m = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?$/i.exec(tok);
   if (!m) return null;
   const n = parseFloat(m[1]!);
   const unit = (m[2] ?? 'deg').toLowerCase();

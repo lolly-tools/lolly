@@ -828,7 +828,7 @@ export function penpotTransformBaked(t: unknown): boolean {
  */
 export function pathDBounds(d: string): { x: number; y: number; w: number; h: number } | null {
   const s = String(d ?? '');
-  const NUM_RE = /-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g;
+  const NUM_RE = /-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   // Strip numbers first so exponent e/E can't read as a command letter.
   const cmds = s.replace(NUM_RE, ' ').match(/[A-Za-z]/g) || [];
   if (!cmds.length || cmds.some((c) => c !== 'M' && c !== 'L' && c !== 'C' && c !== 'Z')) return null;

@@ -51,7 +51,7 @@ function percentageBasis(node: SvgElement, axis: 'x' | 'y'): number {
 function coordinate(value: string | null, em: number, fallback = 0, percent?: number): number {
   if (!value) return fallback;
   if (value.endsWith('%') && percent !== undefined) return coordinate(value.slice(0,-1),em) * percent / 100;
-  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:px|em)?$/.test(value.trim())) throw new Error('SVG text needs scalar pixel or em coordinates.');
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px|em)?$/.test(value.trim())) throw new Error('SVG text needs scalar pixel or em coordinates.');
   return parseFloat(value) * (value.endsWith('em') ? em : 1);
 }
 function textOnly(node: SvgElement): boolean { return !node.children.length; }

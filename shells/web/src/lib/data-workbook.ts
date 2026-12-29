@@ -30,7 +30,7 @@ export interface WorkbookSheetState {
   note?: string;
 }
 
-const PLAIN_NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+const PLAIN_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 function cellConstant(text: string): CalcValueV1 {
   if (PLAIN_NUMBER.test(text)) {
