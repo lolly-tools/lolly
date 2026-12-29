@@ -43,4 +43,4 @@ Australian wildlife, each looking after one part of the work.
 - ![An echidna standing over a large spearmint lolly](/info/mascots/echidna.webp) **Echidna** Legal
 - ![An Australian white ibis holding a lolly in its beak](/info/mascots/bin-chicken.webp) **Ibis** AI
 
-[Lolly Demo in use](/info/lolly-demo-in-use.html) · [The full Lolly brand standards](/brand)
+[Try the Fauna Mascots handoff](/info/fauna-mascots.html) · [Lolly Demo in use](/info/lolly-demo-in-use.html) · [The full Lolly brand standards](/brand)
