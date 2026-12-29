@@ -2822,6 +2822,72 @@
       "slug": "onboard-a-brand",
       "anchor": "where-to-go-next",
       "label": "More than one brand, campaign or look"
+    },
+    "marks": {
+      "slug": "onboard-a-brand",
+      "anchor": "logos",
+      "label": "Marks"
+    },
+    "get-a-mark-out-of-a-pdf": {
+      "slug": "onboard-a-brand",
+      "anchor": "get-a-logo-out-of-a-pdf",
+      "label": "Get a mark out of a PDF"
+    },
+    "clean-a-lifted-mark": {
+      "slug": "onboard-a-brand",
+      "anchor": "clean-a-logo-taken-from-a-pdf",
+      "label": "Clean a lifted mark"
+    }
+  },
+  "work-renders": {
+    "http": {
+      "slug": "work-renders",
+      "anchor": "http-routes",
+      "label": "HTTP routes"
+    },
+    "leases-caching-and-storage-bounds": {
+      "slug": "work-renders",
+      "anchor": "execution-evidence",
+      "label": "Execution evidence"
+    },
+    "an-example-request-with-a-contract-and-a-repair-plan": {
+      "slug": "work-renders",
+      "anchor": "production-still-and-motion-checks-and-permitted-repairs",
+      "label": "Production still and motion checks and permitted repairs"
+    },
+    "what-each-kind-of-requirement-can-check": {
+      "slug": "work-renders",
+      "anchor": "production-still-and-motion-checks-and-permitted-repairs",
+      "label": "Production still and motion checks and permitted repairs"
+    }
+  },
+  "sync": {
+    "what-stays-on-each-device": {
+      "slug": "sync",
+      "anchor": "only-on-this-device",
+      "label": "What stays on each device"
+    },
+    "which-storage-works-where": {
+      "slug": "sync",
+      "anchor": "choose-where-to-sync",
+      "label": "Which storage works where"
+    },
+    "use-your-own-dropbox-app": {
+      "slug": "sync",
+      "anchor": "dropbox",
+      "label": "Use your own Dropbox app"
+    },
+    "use-your-own-google-app": {
+      "slug": "sync",
+      "anchor": "google-drive",
+      "label": "Use your own Google app"
+    }
+  },
+  "darkroom": {
+    "darkroom": {
+      "slug": "darkroom",
+      "anchor": "lolly-darkroom",
+      "label": "Lolly Darkroom"
     }
   }
 }
