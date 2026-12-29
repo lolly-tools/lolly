@@ -340,7 +340,7 @@ test('the build inlines through the shared fn and credits the file it inlined', 
   // strip and the print edition for its first rows (plan 277 step 3c).
   // The trail (plan 354 D3) rides along as a third optional row, and the strip
   // left the band for the site bar (plan 354 D7), so the band's strip slot is empty.
-  assert.match(BUILD_TS, /const mast = \(isLanding \|\| page\.generated \|\| page\.immersive\) \? null : docsMasthead\(content, page\.slug, \{ strip: '', edition, trail: nav\.trail \}\);/,
+  assert.match(BUILD_TS, /const mast = \(isLanding \|\| page\.generated \|\| page\.immersive\) \? null : docsMasthead\(content, page, \{ strip: '', edition, trail: nav\.trail \}\);/,
     'the masthead band no longer knows which page it is building, so MASTHEADS can never apply');
 });
 

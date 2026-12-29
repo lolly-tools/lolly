@@ -21,7 +21,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  ANCHOR_SECTIONS, GENRE_SLUG, MUSIC_GROUP_TITLE, excerptAnchor, genrePageSlug, makeYourOwnHash,
+  ANCHOR_SECTIONS, GENRE_SLUG, MUSIC_GROUP_TITLE, excerptAnchor, genrePageSlug, makeYourOwnHash, musicFolderToClear,
   plainText, questionsFromMarkdown, registerProblems, type MusicRegister, type SampleSet,
 } from '../docs/music-pages.ts';
 import { GENRE_GROUPS } from '../shells/web/src/lib/genre-icons.ts';
@@ -48,6 +48,15 @@ test('every genre has a readable, unique address', () => {
   assert.equal(new Set(slugs).size, slugs.length);
   for (const s of slugs) assert.match(s, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   assert.equal(genrePageSlug('dnb'), 'music/drum-and-bass');
+});
+
+test('a build of the site writes every genre page, and a redraw of named pages keeps them', () => {
+  assert.equal(musicFolderToClear(false), 'music');
+  assert.equal(musicFolderToClear(true), 'music/samples');
+  const built = resolve(ROOT, 'shells/web/public/info');
+  if (!existsSync(resolve(built, 'search-index.json'))) return; // no site built in this checkout
+  const missing = listed.map(genrePageSlug).filter(slug => !existsSync(resolve(built, slug, 'index.html')));
+  assert.deepEqual(missing, []);
 });
 
 test('the group headings are the genre picker\'s', () => {

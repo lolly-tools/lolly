@@ -28,7 +28,7 @@ Templates are Handlebars and **logic-less by design**, so people who are not pro
 
 `wordmark` is about as small as a template gets: one string, one face, one weight. The picture below comes from the link's parameters in `{{ }}` slots.
 
-![The Wordmark canvas rendering the word Handlebars at weight 800, the whole output of a template whose only moving part is one text value](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHandlebars%26weight%3D800%26size%3D150%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=at2-template-wordmark)
+![The word Handlebars in heavy blue letters](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHandlebars%26weight%3D800%26size%3D150%26color%3D%25231a85c4%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&filename=at2-template-wordmark)
 
 **Helpers.** The engine registers these in `engine/src/template.ts`, the authority on the list:
 

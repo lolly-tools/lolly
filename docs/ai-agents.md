@@ -80,25 +80,22 @@ Expect the SVG and a link to the same design. Scan the code to check the destina
 
 [Connect a client](/info/mcp.html#connect-a-client) has the setup for other clients and for the full endpoint.
 
-An agent that can only write text does the same job with a link. This one opens the QR tool with the address filled in:
+An agent that can only write text can send a link instead. This one opens the Chart tool with the numbers filled in:
 
 ```
-https://lolly.tools/t/qr-code?url=https://example.com
+https://lolly.tools/t/chart?chartType=donut&heading=Most+people+came+by+train&data=Arrived+by,Share%0ATrain,46%0ABus,21%0ABike,18%0ACar,15
 ```
 
-![What /t/qr-code?url=https://example.com renders: the bare canvas, no chrome, straight from the parameters in the link](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Fexample.com%26full&width=1440&height=900&dpi=192&waitMs=2200&format=svg&cropSelector=%23tool-canvas&walker=1&filename=auth-url-render&try=1)
+![A donut chart titled Most people came by train, with four slices: train, bus, bike and car](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Ddonut%26heading%3DMost%2520people%2520came%2520by%2520train%26data%3DArrived%2520by%252CShare%250ATrain%252C46%250ABus%252C21%250ABike%252C18%250ACar%252C15%26full&width=1240&height=820&dpi=192&waitMs=2200&format=svg&cropSelector=%23tool-canvas&walker=1&css=%23tool-canvas%7Bbackground%3A%23fff%7D&filename=auth-url-render&try=1)
 
-Add `&format=svg&export` and the file downloads as soon as the page opens:
-
-```
-https://lolly.tools/t/qr-code?url=https://example.com&format=svg&export
-```
+Add `&format=svg&export` to the link and the file downloads as soon as the page opens.
 
 The same inputs work as CLI flags, which write the file instead of opening a page:
 
 ```bash
-pnpm run cli qr-code --url=https://example.com/event --color=0c322c \
-  --export=svg --output=./qr.svg
+pnpm run cli chart --chartType=donut --heading="Most people came by train" \
+  --data=$'Arrived by,Share\nTrain,46\nBus,21\nBike,18\nCar,15' \
+  --export=svg --output=./arrivals.svg
 ```
 
 ::: note Some formats need a paint engine

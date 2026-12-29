@@ -1,6 +1,6 @@
 # Server Surface
 
-Does Lolly upload my work? Not to make something: the apps edit, render, export and verify on your device. A deployment can add optional services for AI agents, verified signing identities, a few integrations and organisation work. This page lists each one: what it receives, what it keeps and what stops working when the service is off.
+Lolly does not upload your work to make a file. The apps edit, render, export and verify on your device. A deployment can add optional services for AI agents, verified signing identities, a few integrations and organisation work, and the tables below list what each one receives, what it keeps and what stops working when the service is off.
 
 ::: figure server-surface-map
 What leaves your device in ordinary use, when you call an optional service and when you work in your organisation's Lolly Work instance.

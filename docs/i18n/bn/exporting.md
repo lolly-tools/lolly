@@ -40,7 +40,7 @@ Lolly Work কনফিগার করা S3, WebDAV ও HTTP গন্তব�
 
 এক্সপোর্ট প্যানেলের **Send to** কার্ড আপনার যুক্ত করা সার্ভিসে ফাইল পাঠায়। Google Drive, Nextcloud, S3 বাকেট, Dropbox বা OneDrive-এ পাঠানোর পরে **Create a share link** আবার আপলোড ছাড়াই সেখানে লিংক বানাতে পারে। Share ডায়ালগের **Share through your cloud** অংশ এক ধাপে `.lolly` ফাইল পাঠায় ও তার লিংক বানায়। লিংক প্যানেল দেখায় কে লিংক খুলতে পারে, ফাইল কোথায় থাকে এবং লিংকের মেয়াদ কখন শেষ হয়। Share ডায়ালগের **Links you've shared** দিয়ে শেয়ার করা বন্ধ করতে পারেন। Nextcloud লিংকে পাসওয়ার্ড ও মেয়াদ শেষের তারিখ রাখা যায়। S3 লিংক 1 থেকে 7 দিন থাকে এবং আগেভাগে বন্ধ করা যায় না। Lolly সার্ভারে ফাইলের কোনো কপি বা সাইন ইনের টোকেন রাখে না। প্রতিটি সার্ভিস কী পায় তার তালিকা [গোপনীয়তা](/info/privacy.html#every-network-request-the-app-can-make)-এ আছে।
 
-![এক্সপোর্ট প্যানেলে ফরম্যাট, মাপ ও Copy / Download / Save / Share অ্যাকশন](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&walker=1&dark=1&filename=export-panel)
+![এক্সপোর্ট প্যানেলে ফরম্যাট, মাপ ও Copy / Download / Save / Share অ্যাকশন](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.secondary%257D%26waterColor%3D%257Bcolor.semantic.primary%257D%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D14%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522beach%2522%257D%26filename%3Dform-poster%26options&width=1240&height=800&dpi=192&waitMs=3500&format=svg&walker=1&dark=1&css=%23tool-inputs%7Bdisplay%3Anone%21important%7D%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A.export-protection%20.protection-head%3Bwait%3A400&filename=export-panel)
 
 ডিজাইনে অন্য টুলের রেন্ডার বসানো থাকলে, যেমন QR Code লিংক রাখা Lolly Design ইমেজ বক্স, মূল ডিজাইনের এক্সপোর্ট ওই ভেতরের রেন্ডার আঁকে। SVG ও PDF-এ এটি ভেক্টর থাকে এবং PNG, JPG ও WebP-তে রাস্টারে বদলায়। বসানো রেন্ডারে আলাদা ওয়াটারমার্ক বা প্রোভেন্যান্স যোগ হয় না; শুধু সম্পন্ন ফাইলে হয়। HTML, Markdown ও TXT এক্সপোর্টে একাধিক রেন্ডার মিলিয়ে তৈরি রেন্ডার রাখা যায় না।
 
@@ -49,7 +49,7 @@ Lolly Work কনফিগার করা S3, WebDAV ও HTTP গন্তব�
 
 **Download**-এর নিচে ফাইলের নাম ও ফরম্যাট মেনু একসঙ্গে একটি `name.format` জোড়ায় থাকে।
 
-![ফরম্যাট পিকারের সঙ্গে যুক্ত ফাইলের নামের ফিল্ড, যাতে এক্সপোর্ট একটিই name.format জোড়া হিসেবে দেখা যায়](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
+![ফরম্যাট পিকারের সঙ্গে যুক্ত ফাইলের নামের ফিল্ড, যাতে এক্সপোর্ট একটিই name.format জোড়া হিসেবে দেখা যায়](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
 
 আগে ঠিক করুন ফাইল কোথায় যাবে। প্রতিটি কার্ডে সেই গন্তব্যের সঙ্গে মানানসই ফরম্যাটের তালিকা আছে।
 
@@ -61,7 +61,7 @@ Lolly Work কনফিগার করা S3, WebDAV ও HTTP গন্তব�
 
 অন্য ভাষার টেক্সট আপনার কাছে থাকা ফন্টের ওপর নির্ভর করে। ডিজাইন সিস্টেমের ফন্টে অক্ষরগুলো থাকলে SVG ও PDF সেগুলো আউটলাইন হিসেবে আঁকে, যথাযথ আকার ও পড়ার ক্রমে, ডান-থেকে-বাঁ লাইনও। কোনো ফন্টেই না থাকলে Lolly একটি [ফলব্যাক ফন্ট](/info/fallback-fonts.html) ব্যবহার করে এবং এক্সপোর্ট কার্ডে সেই ফন্ট দেখায়। কোনো ফলব্যাক ফন্টেও না থাকা টেক্সট SVG-তে লাইভ টেক্সট থাকে, ভিউয়ারের নিজস্ব ফন্ট তা আঁকে। PDF, EPS বা WMF-এ এবং **Outline fonts** চালু থাকা EMF-এ ওই টেক্সট ছবি হয়ে যায়। পৃষ্ঠায় শব্দগুলো যেমন, তেমনই দেখায়, কিন্তু নির্বাচন বা সার্চ করা যায় না। ওই লিপিগুলো এক্সপোর্ট কার্ডের তালিকায় থাকে। ভেক্টর টেক্সট রাখতে ওই অক্ষর আছে এমন ফন্ট যোগ করুন।
 
-![অতি সরু রেখা ও অক্ষরের মাঝে বেশি ফাঁক দিয়ে Aurora লেখা ওয়ার্ডমার্ক, টেবিলের SVG সারিতে বলা বিশুদ্ধ ভেক্টর আর্টওয়ার্কের উদাহরণ](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DAurora%26weight%3D200%26tracking%3D16%26size%3D200%26full&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
+![অতি সরু রেখা ও অক্ষরের মাঝে বেশি ফাঁক দিয়ে Aurora লেখা ওয়ার্ডমার্ক, টেবিলের SVG সারিতে বলা বিশুদ্ধ ভেক্টর আর্টওয়ার্কের উদাহরণ](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1440&height=900&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
 
 ::: details সব ফরম্যাট ও তাদের ব্যবহার
 | যা চান | ব্যবহার করুন | কেন |
@@ -183,7 +183,7 @@ SVG এক্সপোর্ট করা বেশির ভাগ টুল **
 
 Lolly Design থেকে প্রতিটি ফ্রেম Penpot বোর্ড হয়। ডিজাইন সিস্টেমের রঙ ও টাইপোগ্রাফি Assets প্যানেলে যায় এবং তার পুরো টোকেন সেট Tokens প্যানেলে যায়। Penpot নিজস্ব কপি রাখে। Penpot-এ সম্পাদিত টোকেন [Lolly Design System Setup](/info/brand-studio.html)-এর ইমপোর্ট দিয়ে ফিরে আসে।
 
-![Penpot বাছা এক্সপোর্ট প্যানেল: .penpot ফাইল এবং ডাউনলোডের পাশে Send to Penpot](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-penpot)
+![Penpot বাছা এক্সপোর্ট প্যানেল: .penpot ফাইল এবং ডাউনলোডের পাশে Send to Penpot](/t/url-shot?url=%2F%23%2Ftool%2Fcard%3Fkind%3Dmessage%26size%3Dsquare%26heading%3DDoors%2520open%2520at%252016.00%26body%3DForm%252C%2520Brisbane.%252017%2520July%25202027.%26style%3Deditorial%26ground%3Dlead%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26filename%3Ddoors-open%26options&width=1000&height=640&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&walker=1&format=svg&dark=1&css=%23tool-sidebar%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=exp-penpot)
 
 ফাইল খুলতে Penpot চালু করুন, প্রজেক্ট বেছে **Import** বাছুন। এক্সপোর্ট প্যানেল থেকে Penpot-এ সাইন ইন করলে **Send to Penpot** আপনার জন্য ফাইলটি ইমপোর্ট করে।
 

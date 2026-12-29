@@ -14,6 +14,7 @@
 import '../styles/parts/docs-chrome.css';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-prose.css';
+import '../styles/parts/docs-hubs.css';
 import '../styles/parts/docs-components.css';
 import '../styles/parts/docs-language.css';
 import '../styles/parts/docs-credential-app.css';
@@ -39,6 +40,7 @@ import {
   adoptPageTitle, extractPathways, extractSidebar, markPageLanguage, rewriteDocLinks, toAppHref, toReaderHref,
 } from '../lib/docs-nav.ts';
 import {
+  docPageTitle,
   fetchDocHtml,
   findDocFragment,
   rehostFragment,
@@ -392,9 +394,7 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
   const isLanding = target.slug === 'index';
   const isImmersive = fragment.classList.contains('docs-immersive');
   if (isLanding || isImmersive) ensureLandingStyles();
-  const pageTitle = (doc.querySelector('title')?.textContent || '')
-    .replace(/\s*[-\u2013\u2014]\s*Lolly\s*$/, '')
-    .trim();
+  const pageTitle = docPageTitle(doc);
   docWin!.title.textContent = !isLanding && pageTitle ? pageTitle : tRaw('Documentation');
 
   const opening = doc.querySelector('.guide-opening');

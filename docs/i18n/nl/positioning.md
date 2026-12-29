@@ -60,7 +60,7 @@ Lolly legt herbruikbare huisstijlregels vast in de tool: kleuren, lettertypen, a
 
 Een tool één keer controleren maakt herhaalbare productie makkelijker, omdat elke uitvoer de lay-outregels ervan erft. Tekst, geüpload beeldmateriaal en gebruiksrechten kunnen nog steeds controle nodig hebben, en Lolly Work biedt daarvoor gedeelde catalogi en goedkeuringsstappen. Voor het creatieve team is de tool een vangrail: je levert nog steeds de data, de tekst en de afbeelding, en de tool houdt elk resultaat binnen de huisstijl.
 
-![De hele taak van de maker: de woorden typen. Typografie, kleur en tussenruimte zijn vastgelegd toen de tool werd gemaakt](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![De hele taak van de maker: de woorden typen. Typografie, kleur en tussenruimte zijn vastgelegd toen de tool werd gemaakt](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Nog drie verschillen:
 

@@ -30,7 +30,7 @@
 
 各ツールの画面は2つに分かれ、片側に**コントロール**、反対側にライブの**プレビュー**が表示されます。コントロールの変更に合わせてプレビューが更新され、その見た目のまま書き出されます。
 
-![ツールの分割ビュー。左にコントロールが並び、右にライブ描画されるグループ棒グラフが表示されている](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3Fct%3Dbar%26t%3DExample%2520data%26st%3DSample%2520values%252C%2520not%2520a%2520real%2520dataset%26d%3DMonth%252CSeries%2520A%252CSeries%2520B%252CSeries%2520C%250AJan%252C12%252C9%252C5%250AFeb%252C18%252C14%252C7%250AMar%252C24%252C17%252C11%250AApr%252C29%252C23%252C15%26lg%3D1&width=1440&height=900&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&filename=vt-tool-split-view)
+![ツールの分割ビュー。左にコントロールが並び、右にライブ描画されるグループ棒グラフが表示されている](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
 
 **Lolly Design**だけは例外で、ボックスをドラッグ、リサイズしたり、文字を入力したりできる自由なキャンバスです。独自のトップバー、タイムライン、デッキのコントロールを備えています。使い方は[Lolly Design: 自由なキャンバス](/info/design.html)をご覧ください。
 
@@ -39,7 +39,7 @@
 
 ツールには、変更を想定した入力項目だけが現れます。色、レイアウト、書体、ロジックは作者が固定しているため、作品はそのルールを保ちます。入力にはテキスト、スライダー、カラーピッカー、ドロップダウン、日付、画像ピッカー、繰り返しの行グループがあります。一部は折りたたみ可能なセクションに配置されます。
 
-![ツールに並ぶコントロール。テキスト欄、色の呼び出し、スライダーがあり、作者が固定した項目は表示されていない](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&filename=use-tool-inputs)
+![ツールに並ぶコントロール。テキスト欄、色の呼び出し、スライダーがあり、作者が固定した項目は表示されていない](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D4%26color1%3D%2523fac044%26color2%3D%2523ef9275%26color3%3D%2523f39dbd%26color4%3D%25235fcaff%26blend%3Dnormal%26spread%3D95%26blur%3D14%26grain%3D20%26pos1.x%3D12%26pos1.y%3D88%26pos2.x%3D46%26pos2.y%3D62%26pos3.x%3D78%26pos3.y%3D40%26pos4.x%3D88%26pos4.y%3D6%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&css=%23tool-inputs%3Edetails%3Anot%28%3Afirst-of-type%29%7Bdisplay%3Anone%21important%7D&filename=use-tool-inputs)
 
 **デザインをクリックしてコントロールを探す。** プレビューの要素をクリックすると、対応するコントロールまでスクロールしてフォーカスが移ります。繰り返しの行グループでは、クリックした行が展開されます。
 

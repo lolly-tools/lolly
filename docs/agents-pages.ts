@@ -20,6 +20,7 @@
  */
 import { PENPOT_MIME } from '../engine/src/penpot-file.ts';
 import { readLiveRelay } from '../packages/core/src/live-invite-v1.ts';
+import { readVersionFacts } from './version-tokens.ts';
 
 export type { Pathway } from './navigation.ts';
 import type { Pathway } from './navigation.ts';
@@ -72,12 +73,15 @@ const MCP_FULL_DEFAULT = 'https://mcp.lolly.tools/mcp';
 const MCP_OPEN_LIMITS = '60 calls a minute per address; a daily compute and data-transfer budget for the whole endpoint (503 with Retry-After to 00:00 UTC once spent); png up to 1600 x 1600 pixels of area; 4.4 MB per answer; rebrand decks up to 100 slides.';
 const SOURCE_URL = 'https://github.com/lolly-tools/lolly';
 
-// The Work and Tools charts have different settings. Pin the Work example
-// so a client validating that release always gets the same contract.
+/** The Lolly Work release the docs describe (docs/manifest.json, workImport). */
+export const WORK_VERSION = readVersionFacts().work.version;
+
+// The Work and Tools charts have different settings. Pin the Work schema to that release
+// so a client validating against it always gets the same contract.
 export const HELM_SCHEMAS = {
   tools: 'https://raw.githubusercontent.com/lolly-tools/lolly/main/deploy/helm/values.schema.json',
   sovereign: 'https://raw.githubusercontent.com/lolly-tools/lolly/main/deploy/helm/profiles/sovereign/values.schema.json',
-  work: 'https://raw.githubusercontent.com/lolly-tools/lolly-work/v1.3.1/deploy/helm/values.schema.json',
+  work: `https://raw.githubusercontent.com/lolly-tools/lolly-work/v${WORK_VERSION}/deploy/helm/values.schema.json`,
 } as const;
 
 /**
@@ -233,7 +237,7 @@ and every page there has a markdown twin at the same path with \`.md\` in place 
 | Lolly Work overview and evaluation | ${twinUrl(o, 'work-status')} |
 | Lolly Work /api/v1 reference | ${twinUrl(o, 'work-api')} |
 | Fixed token counts and reproduction steps | ${u}/info/mcp-tokens.json |
-| Lolly Work 1.3.1 Helm values schema | ${HELM_SCHEMAS.work} |
+| Lolly Work ${WORK_VERSION} Helm values schema | ${HELM_SCHEMAS.work} |
 | Lolly Tools Helm values schema | ${HELM_SCHEMAS.tools} |
 | Sovereign profile values schema | ${HELM_SCHEMAS.sovereign} |
 | Policy and contract JSON Schemas | ${SOURCE_URL}/tree/main/schemas |
@@ -339,7 +343,8 @@ ${u}/#/tool/{id}?{input}={value}&{input}={value}&format={ext}&export
 - The MCP server: ${twinUrl(o, 'mcp')}
 - URL mode, the whole parameter table: ${twinUrl(o, 'url-mode')}
 - The CLI: ${twinUrl(o, 'cli')}
-- Formats, one page each: ${u}/info/formats/
+- File formats, one page each: ${u}/info/formats/
+- File conversions, one page each: ${u}/info/convert/
 - Author a tool: ${twinUrl(o, 'authoring-tools')}
 - Source: ${SOURCE_URL} (MPL-2.0)
 `;
@@ -596,7 +601,7 @@ Same tools and the same inputs as the MCP server. When a format needs the browse
 
 For the full parameter contract, the tool table and worked examples, load the skill:
 
-- ${u}/info/skills/lolly/SKILL.md, with reference files under ${u}/info/skills/lolly/reference/
+- ${u}/info/skills/lolly/SKILL.md, which lists its reference files, such as ${u}/info/skills/lolly/reference/tools.md
 - In the repository: \`skills/lolly/\`
 - Tool guidance: ${u}/info/skills/tools/<id>/SKILL.md and metadata.json; discover public coverage in ${u}/info/skills/tools/index.json.
 - MCP: \`lolly://skill\` and \`lolly://tool/{id}/skill\` resolve shared and current-profile guidance. A document invitation embeds the actual loaded tool's guidance and supplies access separately.

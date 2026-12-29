@@ -60,7 +60,7 @@ Lolly meletakkan peraturan jenama yang boleh digunakan semula dalam alat: warna,
 
 Menyemak alat sekali memudahkan pengeluaran berulang, kerana setiap output mewarisi peraturan reka letaknya. Teks, imej yang dimuat naik dan hak penggunaan masih boleh memerlukan semakan, dan Lolly Work menyediakan katalog kongsi dan langkah kelulusan untuk itu. Bagi pasukan kreatif, alat ialah pagar keselamatan: anda masih membawa data, teks dan imej, dan alat memastikan setiap hasil mematuhi jenama.
 
-![Seluruh tugas penghasil: taip perkataan. Tipografi, warna dan jarak telah ditetapkan semasa alat dibuat](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Seluruh tugas penghasil: taip perkataan. Tipografi, warna dan jarak telah ditetapkan semasa alat dibuat](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Tiga lagi perbezaan:
 

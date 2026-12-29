@@ -1,6 +1,6 @@
 # Lolly for sales teams
 
-Your brand was refreshed last month, the meeting is tomorrow and the deck still has the old look. Lolly fixes the deck tonight on the device you carry, on-brand.
+Lolly moves an old deck onto your new design system and makes the one-pager to go with the meeting. You can do both on the device you have with you.
 
 ::: try number-slide business-card ticket-sales-line
 :::

@@ -79,7 +79,7 @@ shells/tui/         src/main.tsx (the full-screen app), src/bridge.ts
 
 वेब ऐप में **Batch** (`#/batch`, `shells/web/src/pro/`) भी है, स्प्रेडशीट जैसा ग्रिड जो एक या कई टूल में कई पंक्तियाँ एक साथ रेंडर करता है। देखें [Batch और Lolly Multi-edit](/info/batch.html#make-many-versions-of-one-design)। **Settings → Capabilities** प्लेटफ़ॉर्म की घोषित सभी क्षमताएँ सूचीबद्ध करता है।
 
-![नए इंस्टॉल पर Batch: टूल के इंतज़ार में एक खाली पंक्ति, डेटा आने से पहले ही स्प्रेडशीट इंटरफ़ेस और उसका Render बटन मौजूद हैं](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=ov2-batch-grid)
+![नए इंस्टॉल पर Batch: टूल के इंतज़ार में एक खाली पंक्ति, डेटा आने से पहले ही स्प्रेडशीट इंटरफ़ेस और उसका Render बटन मौजूद हैं](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26options&width=1240&height=540&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AH%3Bpress%3Aa%3Bpress%3Al%3Bpress%3Al%3Bpress%3ASpace%3Bpress%3AB%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AF%3Bpress%3Ao%3Bpress%3Ay%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AT%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3Ar%3Bpress%3Aa%3Bpress%3Ac%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=ov2-batch-grid)
 
 <!--i:eti-lock-->
 ## आर्किटेक्चर की प्रतिबद्धताएँ
@@ -125,7 +125,7 @@ QR एन्कोडिंग या चार्ट का रूप तय �
 https://lolly.tools/t/qr-code?url=https://example.com&ecl=H
 ```
 
-![वह लिंक अपने आप में, बिना किसी और चीज़ के, तैयार फ़ाइल है](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Fexample.com%26ecl%3DH%26full&width=760&height=760&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&filename=aud-url-mode-qr)
+![वह लिंक अपने आप में, बिना किसी और चीज़ के, तैयार फ़ाइल है](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26full&width=1000&height=760&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&filename=aud-url-mode-qr)
 
 पैरामीटर बदलें और अलग फ़ाइल मिलेगी। इस पैलेट में एक शुरुआती रंग, रंगों का सामंजस्य और चरणों की संख्या है:
 
@@ -180,7 +180,7 @@ CLI अपने आर्ग्युमेंट से वही URL स्�
 7. **इंटरैक्ट करना।** टाइप करने से `runtime.setInput` कॉल होता है, जो सीमाएँ लागू करता है, `onInput` कॉल करता है, टेम्पलेट फिर भरता है और दोबारा बनाता है।
 8. **एक्सपोर्ट करना।** **Download**, `runtime.export(node, format)` कॉल करता है और शेल का `host.export` फ़ाइल बनाता है: रैस्टर, DOM वॉकर से वेक्टर, PDF, दस्तावेज़ या `schemas/tool.schema.json` के दूसरे फ़ॉर्मेट में से कोई एक। भौतिक इकाइयाँ हर फ़ॉर्मेट के अनुसार बदली जाती हैं। जहाँ फ़ॉर्मेट रख सकता है, वहाँ मेटाडेटा और Content Credentials एम्बेड होते हैं। प्रयोगात्मक टूल को वॉटरमार्क होस्ट से मिलता है, टूल से नहीं। [टेम्पलेट और रेंडरिंग](/info/tool-rendering.html) और [फ़ाइल एक्सपोर्ट करें](/info/exporting.html) में एक्सपोर्ट चरण का विवरण है।
 
-![?options से खुलने वाला एक्सपोर्ट पैनल: फ़ाइल नाम और फ़ॉर्मेट की जोड़ी, आउटपुट का आकार और फ़ाइल लिखने वाले नियंत्रण](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=aud-export-popup)
+![?options से खुलने वाला एक्सपोर्ट पैनल: फ़ाइल नाम और फ़ॉर्मेट की जोड़ी, आउटपुट का आकार और फ़ाइल लिखने वाले नियंत्रण](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26filename%3Dphase-quote%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-actions&walker=1&format=svg&dark=1&filename=aud-export-popup)
 
 यही जीवनचक्र Tauri में और हेडलेस DOM के साथ CLI में चलता है, जहाँ आउटपुट फ़ाइल या stdout में जाता है।
 

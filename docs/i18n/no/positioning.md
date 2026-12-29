@@ -60,7 +60,7 @@ Lolly legger gjenbrukbare merkevareregler i verktøyet: farger, skrifter, utfall
 
 Å sjekke et verktøy én gang gjør gjentakbar produksjon enklere, fordi hvert resultat arver layoutreglene. Tekst, opplastede bilder og bruksrettigheter kan fortsatt trenge en sjekk, og Lolly Work tilbyr delte kataloger og godkjenningstrinn for det. For det kreative teamet er verktøyet et rekkverk: du bidrar fortsatt med dataene, teksten og bildet, og verktøyet holder hvert resultat innenfor merkevareprofilen.
 
-![Hele jobben til produsenten: skriv ordene. Typografi, farge og avstand ble bestemt da verktøyet ble laget](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Hele jobben til produsenten: skriv ordene. Typografi, farge og avstand ble bestemt da verktøyet ble laget](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Tre forskjeller til:
 

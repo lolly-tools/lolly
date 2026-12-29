@@ -60,7 +60,7 @@ Lolly inserisce nello strumento regole riutilizzabili del brand: colori, font, m
 
 Controllare uno strumento una volta facilita la produzione ripetibile, perché ogni output eredita le sue regole di layout. Testi, immagini caricate e diritti d'uso possono ancora richiedere controlli e Lolly Work fornisce cataloghi condivisi e passaggi di approvazione per questo. Per il team creativo lo strumento è una barriera di protezione: continui a fornire i dati, il testo e l'immagine e lo strumento mantiene ogni risultato coerente con il brand.
 
-![Tutto il lavoro di chi produce: digitare le parole. Caratteri, colore e spaziatura sono stati definiti quando è stato creato lo strumento](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Tutto il lavoro di chi produce: digitare le parole. Caratteri, colore e spaziatura sono stati definiti quando è stato creato lo strumento](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Altre tre differenze:
 

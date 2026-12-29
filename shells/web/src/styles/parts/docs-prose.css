@@ -62,6 +62,8 @@
 /* Card grid (::: cards) */
 .md-cards { margin: 2.25rem 0 3rem; }
 .docs-content .md-cards ul.icon-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: 1rem; margin: 0; }
+/* Four cards make two rows of two, so none is left alone on a row. */
+@media (min-width: 641px) { .docs-content .md-cards ul.icon-list:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .docs-content .md-cards ul.icon-list > li.ic { position: relative; flex-direction: column; gap: .7rem; margin: 0; padding: 1.5rem; border-radius: .875rem; background: hsl(var(--card)); box-shadow: none; color: var(--ui-color-text-muted); font-size: .9375rem; line-height: 1.5; transition: box-shadow var(--dur-2) ease, transform var(--dur-2) ease; }
 .md-cards li.ic .li-icon { width: 2.25rem; height: 2.25rem; margin: 0; }
 .md-cards li.ic > span:not(.li-icon) > strong:first-child { display: block; margin-bottom: .25rem; color: var(--text); font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }

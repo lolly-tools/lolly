@@ -60,7 +60,7 @@ Lolly umieszcza w narzędziu reguły marki do wielokrotnego użycia: kolory, czc
 
 Jednorazowe sprawdzenie narzędzia ułatwia powtarzalną produkcję, ponieważ każdy wynik dziedziczy jego reguły układu. Teksty, przesłane obrazy i prawa do użycia nadal mogą wymagać sprawdzenia, a Lolly Work zapewnia do tego wspólne katalogi i etapy zatwierdzania. Dla zespołu kreatywnego narzędzie jest barierą ochronną: nadal dostarczasz dane, tekst i obraz, a narzędzie utrzymuje każdy wynik w zgodzie z marką.
 
-![Cała praca twórcy: wpisać słowa. Typografię, kolor i odstępy ustalono podczas tworzenia narzędzia](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Cała praca twórcy: wpisać słowa. Typografię, kolor i odstępy ustalono podczas tworzenia narzędzia](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Jeszcze trzy różnice:
 

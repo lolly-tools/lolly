@@ -4,7 +4,7 @@
 
 <!-- the format-last figure renders here -->
 
-The table shows which files Lolly can open and make. Formats Lolly only reads sit at the left, formats it only writes sit at the right and formats it does both ways sit once in the middle. Tap a format to see what it is and what Lolly keeps, such as transparency, colour profiles, layers and credentials.
+The table shows which files Lolly can open and make. Formats Lolly only reads sit at the left, formats it only writes sit at the right and formats it does both ways sit once in the middle. Tap a format to see what it is and what Lolly keeps, such as transparency, colour profiles, layers and credentials. You can also [find a format by use](/info/formats/) or [convert a file](/info/convert/).
 
 The table also covers captions, 3D models and editing timelines. Captions, Audiogram and Lolly Record export SRT and VTT captions, and Captions also exports TTML and SCC. Lolly 3D Studio opens STL and 3MF models, and Lolly Design exports Premiere XML with its media.
 
