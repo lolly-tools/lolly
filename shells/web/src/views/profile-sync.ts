@@ -30,7 +30,7 @@ import { syncChoicesFor, shellFacts, type SyncChoice } from '../lib/sync-choices
 import { mobileSignInKinds } from '../lib/mobile-sign-in.ts';
 import {
   availableSyncProviders, syncProviderKinds, syncNow, checkNewer, applyNewer, existingCopyForFirstJoin,
-  joinBringHere, keepThisDevice, listRestorePoints, restoreFrom, type SyncSlot,
+  joinBringHere, keepThisDevice, listRestorePoints, readICloud, restoreFrom, type SyncSlot,
 } from '../lib/sync-service.ts';
 
 type SyncHost = Parameters<typeof exportBackup>[0]['host'];
@@ -105,10 +105,10 @@ export async function mountSyncBody(body: HTMLElement, host: SyncHost): Promise<
   // availableSyncProviders() reads the in-memory connection cache, which is still
   // empty when /profile is the first page loaded; warm it first, as the export
   // panel does (lib/send-targets-builtin.ts).
-  const connections = await listConnections().catch(() => []);
+  const [connections, icloud] = await Promise.all([listConnections().catch(() => []), readICloud()]);
   const providers = availableSyncProviders();
   const rerender = (): Promise<void> => mountSyncBody(body, host);
-  const choices = syncChoicesFor(shellFacts(connections.map((c) => c.kind), syncProviderKinds(), mobileSignInKinds()));
+  const choices = syncChoicesFor(shellFacts(connections.map((c) => c.kind), syncProviderKinds(), mobileSignInKinds(), icloud));
   const wireGoto = (): void => {
     body.querySelectorAll<HTMLButtonElement>('[data-sync-goto]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -135,8 +135,10 @@ export async function mountSyncBody(body: HTMLElement, host: SyncHost): Promise<
     return;
   }
 
+  // One place to sync is no choice, so that one is already picked.
+  const picked = cfg.providerKind || (providers.length === 1 ? providers[0]!.kind : '');
   const providerOpts = providers.map((p) =>
-    `<option value="${escape(p.kind)}"${p.kind === cfg.providerKind ? ' selected' : ''}>${escape(p.label)}</option>`).join('');
+    `<option value="${escape(p.kind)}"${p.kind === picked ? ' selected' : ''}>${escape(p.label)}</option>`).join('');
 
   // A choice the person must make before automatic sync continues.
   let choicePanel = '';
@@ -173,7 +175,7 @@ export async function mountSyncBody(body: HTMLElement, host: SyncHost): Promise<
     <div class="pconn-form">
       <label class="pconn-field"><span>${t('Where to sync')}</span>
         <select class="field-input" data-sync-provider>
-          <option value=""${cfg.providerKind ? '' : ' selected'}>${t('Choose a provider…')}</option>
+          <option value=""${picked ? '' : ' selected'}>${t('Choose a provider…')}</option>
           ${providerOpts}
         </select>
       </label>

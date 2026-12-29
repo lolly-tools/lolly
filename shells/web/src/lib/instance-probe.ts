@@ -8,7 +8,7 @@
  * two have no such import, so instance-sheet.test.ts can exercise them
  * directly without pulling that in.
  */
-import { instanceFetch, normalizeInstanceBase } from './instance.ts';
+import { completeAddress, instanceFetch, normalizeInstanceBase } from './instance.ts';
 
 /** Why an address was refused, for the sheet to say in the reader's language. */
 export type UrlProblem = 'invalid' | 'not-https' | 'credentials';
@@ -79,9 +79,7 @@ function splitBaseAndResume(parsed: URL): { base: string; resumePathOrHash: stri
  */
 export function extractWorkspaceInviteInput(raw: string): WorkspaceInviteInput {
   const unwrapped = expandDeepLink(stripInviteWrapping(raw));
-  const candidate = /^[^/:\s]+\.[^/:\s]+(?::\d+)?(?:[/?#][^\s]*)?$/.test(unwrapped)
-    ? `https://${unwrapped}`
-    : unwrapped;
+  const candidate = completeAddress(unwrapped);
   try {
     const parsed = new URL(candidate.trim());
     if (parsed.protocol !== 'https:') {
@@ -110,7 +108,7 @@ export function extractWorkspaceInviteInput(raw: string): WorkspaceInviteInput {
  *  strings stay untranslated - the same treatment profile.ts already gives a
  *  thrown backup-import error (err.message passed straight through). */
 export function validateInstanceUrl(input: string): UrlValidation {
-  const candidate = /^[^/:\s]+\.[^/:\s]+(?::\d+)?(?:\/[^\s]*)?$/.test(input.trim()) ? `https://${input.trim()}` : input;
+  const candidate = completeAddress(input);
   try {
     return { ok: true, base: normalizeInstanceBase(candidate) };
   } catch (e) {

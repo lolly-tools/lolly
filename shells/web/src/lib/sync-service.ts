@@ -43,7 +43,7 @@ import type { SyncRemote, SnapshotMeta } from './sync-remote.ts';
 import type { BackupDeps } from './sync-engine.ts';
 import { getSyncConfig, saveSyncConfig, syncStateOf, getSyncBase, saveSyncBase } from './sync-config.ts';
 import { noteLocalChange, onLocalChange, localChangeSeq, withoutLocalChanges } from './sync-changes.ts';
-import { isTauriShell } from './instance-choice.ts';
+import { isTauriMobileShell, isTauriShell } from './instance-choice.ts';
 import { clearSignal } from './clear-signal.ts';
 
 /** The sync engine's module type, for the return/handle types below. `typeof import()`
@@ -76,7 +76,16 @@ const REMOTES: Record<string, (path?: string) => Promise<SyncRemote>> = {
   gdrive: async (path) => (await import('./google-drive.ts')).driveSyncRemote(undefined, path),
   dropbox: async (path) => (await import('./dropbox-send.ts')).dropboxSyncRemote(undefined, path),
   o365: async (path) => (await import('./onedrive-send.ts')).onedriveSyncRemote(undefined, path),
+  icloud: async (path) => (await import('./icloud-sync.ts')).icloudSyncRemote(path),
 };
+
+/** Set by {@link readICloud}: iCloud has no saved connection to look for. */
+let icloud: import('./icloud-sync.ts').ICloudState = 'unsupported';
+/** Ask the app about iCloud, for the sync section. Only the phone apps are asked. */
+export async function readICloud(): Promise<import('./icloud-sync.ts').ICloudState> {
+  if (isTauriMobileShell()) icloud = await (await import('./icloud-sync.ts')).icloudState();
+  return icloud;
+}
 
 /** The native request command in the Tauri apps caps one request body at 256 MiB
  *  (remote_fetch.rs in both Tauri shells, MAX_REQUEST_BYTES). */
@@ -90,6 +99,7 @@ export function syncProviderLabel(kind: string): string {
   if (kind === 'gdrive') return t('Google Drive');
   if (kind === 'dropbox') return t('Dropbox');
   if (kind === 'o365') return t('OneDrive');
+  if (kind === 'icloud') return t('iCloud');
   return kind;
 }
 
@@ -104,7 +114,7 @@ export function syncProviderKinds(): string[] {
  *  /profile provider picker. */
 export function availableSyncProviders(): Array<{ kind: string; label: string }> {
   return Object.keys(REMOTES)
-    .filter((kind) => connectorEnabled(kind) && hasConnection(kind))
+    .filter((kind) => (kind === 'icloud' ? icloud === 'ready' : connectorEnabled(kind) && hasConnection(kind)))
     .map((kind) => ({ kind, label: syncProviderLabel(kind) }));
 }
 

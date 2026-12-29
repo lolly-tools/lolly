@@ -30,6 +30,8 @@ export interface ShellFacts {
   /** In the mobile apps: provider kinds whose sign-in can work there
    *  (lib/mobile-sign-in.ts). Ignored elsewhere. */
   mobileSignIn: ReadonlySet<string>;
+  /** What the app says of iCloud (lib/icloud-sync.ts). Absent: not asked. */
+  icloud?: 'unsupported' | 'signed-out' | 'ready' | 'unavailable';
 }
 
 export type SyncChoiceState = 'ready' | 'setup' | 'planned' | 'unavailable';
@@ -98,18 +100,29 @@ function ownServerChoice(f: ShellFacts, id: 'webdav' | 's3', label: string): Syn
   };
 }
 
+function icloudChoice(ready: boolean): SyncChoice {
+  return ready
+    ? { id: 'icloud', label: t('iCloud'), state: 'ready', note: t('Uses the Apple Account this device is signed in to.') }
+    : { id: 'icloud', label: t('iCloud'), state: 'setup', note: t('Sign in to iCloud in the Settings app of this device, then come back.') };
+}
+
 /**
  * Every sync home, in the order the person should consider them, with its state
  * on the shell `f` describes.
  */
 export function syncChoicesFor(f: ShellFacts): SyncChoice[] {
+  // iCloud needs no account of its own on an iPhone, so iCloud leads the list there.
+  const icloud = f.shell === 'ios' && f.icloud && f.icloud !== 'unsupported';
   const choices: SyncChoice[] = [
+    ...(icloud ? [icloudChoice(f.icloud === 'ready')] : []),
     oauthChoice(f, 'dropbox', t('Dropbox')),
     oauthChoice(f, 'gdrive', t('Google Drive')),
     oauthChoice(f, 'o365', t('OneDrive')),
   ];
 
-  if (f.shell === 'ios' || (f.shell === 'desktop' && f.mac)) {
+  if (icloud) {
+    // Already first in the list.
+  } else if (f.shell === 'ios' || (f.shell === 'desktop' && f.mac)) {
     choices.push({ id: 'icloud', label: t('iCloud Drive'), state: 'planned', note: t('Planned for the Apple apps.') });
   } else if (!isApp(f)) {
     choices.push({ id: 'icloud', label: t('iCloud Drive'), state: 'unavailable', note: t('iCloud Drive cannot be reached from a browser.') });
@@ -127,14 +140,16 @@ export function syncChoicesFor(f: ShellFacts): SyncChoice[] {
     id: 'file', label: t('A file you move yourself'), state: 'ready', action: 'storage',
     note: t('Export your data in Storage, then import it on the other device. Works everywhere.'),
   });
-  return choices;
+  // A phone app lists what it can do. A row for storage that is not built yet read as a
+  // broken promise to a tester, and an app store reads it as an unfinished feature.
+  return isMobile(f) ? choices.filter(choice => choice.state !== 'planned') : choices;
 }
 
 /** Hosts where the shipped content policy applies and cannot list a person's own server. */
 const HOSTED = /(^|\.)lolly\.tools$/i;
 
 /** Read the facts for the running shell. */
-export function shellFacts(connected: Iterable<string>, syncKinds: Iterable<string>, mobileSignIn: Iterable<string> = []): ShellFacts {
+export function shellFacts(connected: Iterable<string>, syncKinds: Iterable<string>, mobileSignIn: Iterable<string> = [], icloud?: ShellFacts['icloud']): ShellFacts {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   let shell: SyncShell;
   if (isTauriMobileShell()) shell = /Android/.test(ua) ? 'android' : 'ios';
@@ -147,5 +162,6 @@ export function shellFacts(connected: Iterable<string>, syncKinds: Iterable<stri
     connected: new Set(connected),
     syncKinds: new Set(syncKinds),
     mobileSignIn: new Set(mobileSignIn),
+    ...(icloud ? { icloud } : {}),
   };
 }

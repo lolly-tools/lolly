@@ -34,12 +34,13 @@ import {
   isToolInstalled,
 } from '../shells/web/src/lib/installed-tools.ts';
 import {
-  _setBaseForTests,
   _setProfileDbForTests,
   getInstanceBase,
   initInstanceBase,
+  instanceFetch,
   instancePath,
   setInstanceBase,
+  toolsAreBundled,
 } from '../shells/web/src/lib/instance.ts';
 import { buildLollyFile, ingestLollyFile, readLollyFile } from '../shells/web/src/lib/lolly-pack.ts';
 import { _setIosAppStoreForTests, isIosAppStoreShell } from '../shells/web/src/lib/native-shell.ts';
@@ -70,6 +71,7 @@ for (const key of [
   });
 }
 const dialogProto = dom.window.HTMLDialogElement.prototype as unknown as Record<string, unknown>;
+globalThis.requestAnimationFrame ??= ((run: FrameRequestCallback) => setTimeout(() => run(0), 0)) as unknown as typeof requestAnimationFrame;
 dialogProto.showModal = function showModal(this: { open: boolean }): void { this.open = true; };
 dialogProto.close = function close(this: { open: boolean }): void { this.open = false; };
 
@@ -117,41 +119,72 @@ test('compile-time and CLI release flags detect iOS App Store builds exclusively
   assert.deepEqual(parseReleaseArgs(['web']), { target: 'web' });
 });
 
-test('iOS App Store shell forces bundled catalog base and blocks remote instance configuration', async () => {
-  const kv = new Map<string, unknown>([['instance-base', 'https://persisted.example.com']]);
-  _setProfileDbForTests(async () => ({
-    get: async (_store, key) => kv.get(String(key)),
-    put: async (_store, val, key) => {
-      const k = String(key ?? '');
-      kv.set(k, val);
-      return k;
-    },
-    delete: async (_store, key) => { kv.delete(String(key)); },
-  }));
+const memoryDb = (kv: Map<string, unknown>) => async () => ({
+  get: async (_store: string, key: unknown) => kv.get(String(key)),
+  put: async (_store: string, val: unknown, key?: unknown) => { const k = String(key ?? ''); kv.set(k, val); return k; },
+  delete: async (_store: string, key: unknown) => { kv.delete(String(key)); },
+}) as never;
 
+// Guideline 2.5.2 is about downloaded code. A workspace's sign-in, projects, assets and
+// design system are data, so the app connects to one; its tool files never come from there.
+test('iOS App Store shell connects to a workspace and keeps every tool path on its own bundle', async () => {
+  const kv = new Map<string, unknown>([['instance-base', 'https://persisted.example.com']]);
+  _setProfileDbForTests(memoryDb(kv));
   _setIosAppStoreForTests(true);
   assert.equal(isIosAppStoreShell(), true);
-
-  await assert.rejects(
-    () => setInstanceBase('https://example.com'),
-    /Remote tool catalogs are disabled on iOS\./,
-  );
-  _setBaseForTests('https://example.com');
-  assert.equal(getInstanceBase(), '');
-  assert.equal(instancePath('/tools/qr-code/tool.json'), '/tools/qr-code/tool.json');
+  assert.equal(toolsAreBundled(), true);
 
   await initInstanceBase();
-  assert.equal(getInstanceBase(), '');
+  assert.equal(getInstanceBase(), 'https://persisted.example.com', 'the workspace chosen before survives a start');
+  await setInstanceBase('Work.example.com/lolly/');
+  assert.equal(getInstanceBase(), 'https://work.example.com/lolly');
 
-  // Clearing null/empty remains safe.
-  await setInstanceBase(null);
-  assert.equal(getInstanceBase(), '');
+  for (const path of ['/tools/qr-code/tool.json', '/tools/qr-code@0123456789abcdef/hooks.js', 'tools/qr-code/hooks.js',
+    '/catalog/tools/index.json', '/catalog/tools/index.sig.json', '/catalog/previews/covers.json']) {
+    assert.equal(instancePath(path), path, `${path} stays on the app`);
+  }
+  for (const path of ['/api/auth/session', '/api/v1/projects', '/catalog/assets/index.json', '/catalog/fonts/a.ttf', '/toolshed/x']) {
+    assert.equal(instancePath(path), `https://work.example.com/lolly${path}`, `${path} is the workspace's`);
+  }
 
-  // Non-iOS builds retain normal remote instance behaviour.
+  // Elsewhere the connected instance supplies the tools too, as before.
   _setIosAppStoreForTests(false);
-  await setInstanceBase('https://example.com/');
-  assert.equal(getInstanceBase(), 'https://example.com');
-  assert.equal(instancePath('/tools/qr-code/tool.json'), 'https://example.com/tools/qr-code/tool.json');
+  assert.equal(instancePath('/tools/qr-code/tool.json'), 'https://work.example.com/lolly/tools/qr-code/tool.json');
+});
+
+test('iOS App Store shell refuses a tool file asked of the workspace by its full address', async () => {
+  _setProfileDbForTests(memoryDb(new Map()));
+  await setInstanceBase('https://work.example.com/lolly');
+  const asked: string[] = [];
+  const priorFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL) => { asked.push(String(input)); return new Response('{}'); }) as typeof fetch;
+  try {
+    _setIosAppStoreForTests(true);
+    await assert.rejects(() => instanceFetch('https://work.example.com/lolly/tools/qr-code/hooks.js'), /Tools come only from this app on iOS/);
+    assert.deepEqual(asked, [], 'the request is never made');
+    await instanceFetch('https://work.example.com/lolly/catalog/assets/index.json');
+    await instanceFetch('https://elsewhere.example.com/tools/photo.png');
+    assert.equal(asked.length, 2, 'assets, and other sites, are untouched');
+    _setIosAppStoreForTests(false);
+    await instanceFetch('https://work.example.com/lolly/tools/qr-code/hooks.js');
+    assert.equal(asked.length, 3);
+  } finally { globalThis.fetch = priorFetch; }
+});
+
+test('a workspace decides which of the app\'s own tools a person gets, and names the rest', async () => {
+  const { keepOffered, notInThisApp, offeredTools, rememberOfferedTools, rememberedOfferedTools } = await import('../shells/web/src/lib/workspace-tools.ts');
+  const held = [{ id: 'qr-code' }, { id: 'design' }, { id: 'chart' }];
+  const offered = offeredTools(JSON.stringify({ tools: [{ id: 'qr-code', name: 'QR Code' }, { id: 'design' }, { id: 'poster', name: 'Poster' }, { id: 'old', listed: false }, { id: 7 }, null] }));
+  assert.deepEqual(offered, [{ id: 'qr-code', name: 'QR Code' }, { id: 'design', name: 'design' }, { id: 'poster', name: 'Poster' }]);
+  assert.deepEqual(keepOffered(held, offered).map((t) => t.id), ['qr-code', 'design']);
+  assert.deepEqual(notInThisApp(held, offered), [{ id: 'poster', name: 'Poster' }]);
+  assert.deepEqual(keepOffered(held, null), held, 'no list keeps every tool');
+  for (const text of ['', 'null', '{}', '{"tools":{}}']) assert.equal(offeredTools(text), null, text);
+  rememberOfferedTools('https://a.example', offered);
+  assert.deepEqual(rememberedOfferedTools('https://a.example'), offered);
+  assert.equal(rememberedOfferedTools('https://b.example'), null, 'never another workspace\'s list');
+  rememberOfferedTools('https://a.example', null);
+  assert.equal(rememberedOfferedTools('https://a.example'), null);
 });
 
 test('iOS App Store shell blocks executable custom tool and remote instance-pack installs', async () => {
@@ -286,38 +319,36 @@ test('iOS App Store shell keeps .lolly saved design sessions and user brand/toke
   assert.ok(dstBrand.store.has('user/tokens/brand'), 'user design tokens import cleanly on iOS');
 });
 
-test('iOS App Store UI and governance hygiene: no remote instance sheet, clean preferences label, no desktop download button', async () => {
+test('iOS App Store UI: the workspace tab and connect sheet work, workspace policy applies, no desktop download button', async () => {
   Object.assign(dom.window, { __TAURI_INTERNALS__: { invoke() {} } });
   setOrgGovernanceResolver((id) => {
     if (id === PRIVATE_COLLAB_FLAG.id) return { default: false, hidden: true };
     if (id === JELLY_FLAG.id) return { default: true, hidden: true };
     return null;
   });
+  // The phone app is not a way round an organisation's policy.
+  for (const ios of [false, true]) {
+    _setIosAppStoreForTests(ios);
+    assert.equal(flagHidden(PRIVATE_COLLAB_FLAG.id), true);
+    assert.equal(flagEnabled(null, PRIVATE_COLLAB_FLAG.id), false);
+    assert.equal(flagEnabledSync(PRIVATE_COLLAB_FLAG.id), false);
+    assert.equal(isFlagOn(null, JELLY_FLAG), true);
+    assert.equal(isFlagOnSync(JELLY_FLAG), true);
+  }
 
-  // Non-iOS honours remote governance and shows Tauri sections.
   _setIosAppStoreForTests(false);
-  assert.equal(flagHidden(PRIVATE_COLLAB_FLAG.id), true);
-  assert.equal(isFlagOn(null, JELLY_FLAG), true);
-  const desktopSections = visibleProfileSections();
-  assert.ok(desktopSections.some((s) => s.id === 'instance-section'));
-  assert.ok(desktopSections.some((s) => s.id === 'hotfolder-section'));
-  assert.equal(desktopSections.find((s) => s.id === 'feature-flags-section')?.label, 'Additional options');
-
-  // iOS ignores remote governance, hides instance + hotfolder sections, renames heading, and suppresses instance sheet.
+  assert.ok(visibleProfileSections().some((s) => s.id === 'hotfolder-section'));
   _setIosAppStoreForTests(true);
-  assert.equal(flagHidden(PRIVATE_COLLAB_FLAG.id), false);
-  assert.equal(flagEnabled(null, PRIVATE_COLLAB_FLAG.id), true);
-  assert.equal(flagEnabledSync(PRIVATE_COLLAB_FLAG.id), true);
-  assert.equal(isFlagOn(null, JELLY_FLAG), false);
-  assert.equal(isFlagOnSync(JELLY_FLAG), false);
+  assert.equal(visibleProfileSections().some((s) => s.id === 'hotfolder-section'), false);
+  const { settingsNavHtml } = await import('../shells/web/src/components/settings-nav.ts');
+  assert.match(settingsNavHtml('workspace'), /href="#\/settings\?tab=workspace" aria-current="page">Workspace</);
 
-  const iosSections = visibleProfileSections();
-  assert.equal(iosSections.some((s) => s.id === 'instance-section'), false);
-  assert.equal(iosSections.some((s) => s.id === 'hotfolder-section'), false);
-  assert.equal(iosSections.find((s) => s.id === 'feature-flags-section')?.label, 'Additional options');
-
-  await openInstanceSheet({ log() {} });
-  assert.equal(dom.window.document.querySelector('.instance-sheet'), null, 'instance sheet never mounts on iOS');
+  void openInstanceSheet({ log() {} }, { start: 'connect' });
+  const sheet = dom.window.document.querySelector('.instance-sheet')!;
+  assert.ok(sheet.querySelector('#instance-url'), 'the address step opens');
+  assert.match(sheet.textContent!, /Tools always come from this app\./);
+  assert.doesNotMatch(sheet.textContent!, /Its tools run with the same trust/, 'that sentence is not true here');
+  sheet.querySelector<HTMLButtonElement>('[data-act="connect-back"]')!.click();
 
   const err = await createWebGpuDeviceService(() => undefined, 1000).check().then(
     () => { throw new Error('expected WebGpuError'); },
@@ -327,6 +358,44 @@ test('iOS App Store UI and governance hygiene: no remote instance sheet, clean p
   const actionLabels = [...gate.querySelectorAll('.webgpu-gate-actions > *')].map((el) => el.textContent);
   assert.deepEqual(actionLabels, ['Read why', 'Reload']);
   assert.equal(gate.querySelector('a[href*="install.html"]'), null);
+});
+
+test('a Sandbox piece shared through a workspace never runs in the app, by any route', async () => {
+  const { keepOffered, leftToBrowser } = await import('../shells/web/src/lib/workspace-tools.ts');
+  const { getTool } = await import('../shells/web/src/bridge/tool-loader.ts');
+  _setProfileDbForTests(memoryDb(new Map()));
+  _setIosAppStoreForTests(true);
+  const tools = [{ id: 'sandbox' }, { id: 'design' }];
+  assert.equal(leftToBrowser('sandbox'), false, 'without a workspace Sandbox is an ordinary tool');
+  assert.equal(keepOffered(tools, null).length, 2);
+  await setInstanceBase('https://work.example.com');
+  assert.equal(leftToBrowser('sandbox'), true);
+  assert.deepEqual(keepOffered(tools, null).map((t) => t.id), ['design']);
+  assert.deepEqual(keepOffered(tools, [{ id: 'sandbox', name: 'Sandbox' }, { id: 'design', name: 'Design' }]).map((t) => t.id), ['design']);
+  // The one loader every view, thumbnail, web box and composed image goes through.
+  await assert.rejects(() => getTool('sandbox'), /tool-not-found/);
+  // A frame inside a shared document starts the app again, before the saved choice is read.
+  _setProfileDbForTests(memoryDb(new Map([['instance-base', 'https://work.example.com']])));
+  assert.equal(getInstanceBase(), '');
+  await assert.rejects(() => getTool('sandbox'), /tool-not-found/);
+  _setIosAppStoreForTests(false);
+  assert.equal(leftToBrowser('sandbox'), false, 'other apps are unchanged');
+});
+
+test('an organisation\'s setup file opened on iOS leads to the connect step, and installs nothing', async () => {
+  const { strToU8, zipSync } = await import('fflate');
+  const { openLollyFile } = await import('../shells/web/src/lib/drop-router.ts');
+  _setIosAppStoreForTests(true);
+  const manifest = { format: 'lolly-brand', label: 'Studio', counts: { tokens: true }, pack: { kind: 'instance-pack', name: 'Studio', toolCount: 8, assetCount: 42, instance: 'https://studio.example' } };
+  const bytes = zipSync({ 'manifest.json': strToU8(JSON.stringify(manifest)) });
+  const opening = openLollyFile(new File([bytes as BlobPart], 'studio.lolly', { type: 'application/vnd.lolly+zip' }), { log() {} } as unknown as Parameters<typeof openLollyFile>[1]);
+  const sheet = (): Element | null => dom.window.document.querySelector('.instance-sheet');
+  for (let i = 0; i < 200 && !sheet(); i++) await new Promise((done) => setTimeout(done, 5));
+  assert.equal(sheet()?.querySelector<HTMLInputElement>('#instance-url')?.value, 'https://studio.example');
+  assert.equal(getInstanceBase(), '', 'nothing is connected until the person says so');
+  sheet()!.querySelector<HTMLButtonElement>('[data-act="connect-back"]')!.click();
+  await opening;
+  assert.equal((await installedToolIds()).size, 0);
 });
 
 test('iOS embedded dist prunes unlisted tools and binary installer pages while passing release catalog verification', async (t) => {
@@ -421,6 +490,22 @@ test('Apple project.yml and Info.plist NSLocalNetworkUsageDescription describe n
   assert.ok(match, 'Info.plist declares NSLocalNetworkUsageDescription');
   assert.equal(match[1], expected);
   assert.doesNotMatch(infoPlist, /development server|development builds/i);
+});
+
+test('no build carries dormant CloudKit code: the condition, the entitlement and the container name go in together', () => {
+  // Guideline 2.3.1 allows no dormant feature.
+  const apple = new URL('../shells/tauri-mobile/src-tauri/gen/apple/', import.meta.url);
+  const read = (rel: string): string => readFileSync(new URL(rel, apple), 'utf8');
+  const bridge = read('Sources/lolly-mobile/ICloudBridge.swift');
+  const without = bridge.slice(0, bridge.indexOf('#if LOLLY_ICLOUD')) + bridge.slice(bridge.indexOf('#else'));
+  assert.ok(bridge.includes('#if LOLLY_ICLOUD'));
+  assert.doesNotMatch(without.replace(/^\s*\/\/.*$/gm, ''), /import CloudKit|CKContainer/);
+  const built = [
+    /SWIFT_ACTIVE_COMPILATION_CONDITIONS[^\n]*LOLLY_ICLOUD/.test(read('lolly-mobile.xcodeproj/project.pbxproj')),
+    read('lolly-mobile_iOS/lolly-mobile_iOS.entitlements').includes('icloud-container-identifiers'),
+    read('lolly-mobile_iOS/Info.plist').includes('LollyICloudContainer'),
+  ];
+  assert.equal(new Set(built).size, 1, `all or none: ${built.join(', ')}`);
 });
 
 test('the Xcode project compiles every source file in the app folder', () => {

@@ -1,0 +1,49 @@
+/* Cascade layer: this sheet sits in the `views` layer (order declared once in
+   styles/app.css). It is imported by views/workspace-settings.ts, so wrapping pins
+   its priority whenever Vite injects the chunk. Do not rely on load order. */
+@layer views {
+/* Settings, Workspace tab. One column of plain page: the address field is the page's
+   subject, so nothing frames it, and rows are told apart by a hairline. */
+.workspace-layout {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 calc(.5rem + var(--safe-right)) 2rem calc(.5rem + var(--safe-left));
+}
+.workspace-panel { max-width: 40rem; }
+.workspace-title {
+  margin: 0;
+  font-size: calc(var(--fs-xl) * 1.375);
+  line-height: 1.25;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+.workspace-lead {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-xl);
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+  overflow-wrap: anywhere;
+}
+.workspace-connect { margin: var(--sp-8) 0 var(--sp-6); }
+.workspace-label { display: block; margin-bottom: var(--sp-3); font-size: var(--fs-lg); font-weight: 600; }
+.workspace-connect-row { display: flex; gap: var(--sp-3); }
+/* 16px and up: below that iOS zooms the page when the field takes focus. */
+.workspace-connect-row .workspace-address { flex: 1 1 auto; min-width: 0; min-height: calc(48px * var(--a11y-fs)); padding-inline: var(--sp-5); font-size: var(--fs-xl); }
+.workspace-connect-row .workspace-go { flex: none; min-height: calc(48px * var(--a11y-fs)); padding-inline: var(--sp-8); font-size: var(--fs-xl); }
+.workspace-help { margin: var(--sp-3) 0 0; font-size: var(--fs-md); line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.workspace-error { margin: var(--sp-3) 0 0; font-size: var(--fs-lg); color: hsl(var(--destructive-text)); }
+.workspace-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-6) 0; }
+.workspace-actions .btn, .workspace-row :is(.btn, .btn-link-danger) { min-height: var(--ui-size-target); display: inline-flex; align-items: center; gap: var(--sp-2); }
+.workspace-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-6);
+  padding: var(--sp-4) 0;
+  border-top: 1px solid var(--ui-color-border-default);
+}
+.workspace-row-text { flex: 1 1 16rem; min-width: 0; font-size: var(--fs-lg); line-height: 1.45; overflow-wrap: anywhere; }
+.workspace-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.workspace-elsewhere { margin: 0 0 var(--sp-6); font-size: var(--fs-lg); }
+.workspace-elsewhere summary { min-height: var(--ui-size-target); display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.workspace-elsewhere ul { margin: var(--sp-3) 0 0; padding: 0; list-style: none; columns: 14rem; }
+.workspace-elsewhere li a { display: inline-block; padding: var(--sp-3) 0; }
+}

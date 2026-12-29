@@ -28,7 +28,7 @@
 // so the import has to be the lazy one. Both public functions below are already
 // async, so the await is invisible to callers.
 import type { ToolIntegrityOpts } from '../../../../engine/src/loader.ts';
-import { getInstanceBase, instanceCatalogKeyId, instanceFetch, instancePath } from '../lib/instance.ts';
+import { getInstanceBase, instanceCatalogKeyId, instanceFetch, instancePath, toolsAreBundled } from '../lib/instance.ts';
 import type { CatalogSnapshot } from './snapshot.ts';
 import { t } from '../i18n.ts';
 import { CatalogRefusedError, isAccessRefused, noteCatalogRefused } from '../lib/catalog-access.ts';
@@ -60,7 +60,8 @@ if (TRUST_MODE === 'unsigned-dev' && PINNED_KEY) {
   throw new Error('catalog integrity: unsigned-dev mode must not carry a catalog public key');
 }
 
-let cached: Promise<{ snapshot: CatalogSnapshot; integrity: ToolIntegrityOpts } | null> | null = null;
+interface LoadedCatalog { snapshot: CatalogSnapshot; integrity: ToolIntegrityOpts }
+let cached: Promise<LoadedCatalog | null> | null = null;
 export const catalogVerificationAvailable = (): boolean => catalogVerificationRequired() && !!globalThis.crypto?.subtle;
 
 /** Whether catalog reads need signature verification, without fetching the envelope. */
@@ -70,7 +71,13 @@ export const catalogVerificationRequired = (): boolean => TRUST_MODE === 'verifi
  *  guard, so an unsigned build never fetches the chunk at all. */
 const crypto = () => import('../../../../engine/src/catalog-integrity.ts');
 
-async function load(): Promise<{ snapshot: CatalogSnapshot; integrity: ToolIntegrityOpts } | null> {
+/**
+ * Load and verify one signed catalog. `tools` is the catalog this app runs tools from:
+ * the connected instance's, or the app's own where tools are bundled (the iOS App Store
+ * app). `workspace` is read only there: the connected instance's catalog, verified with
+ * the key the person accepted, to get its assets and its list of tools.
+ */
+async function load(source: 'tools' | 'workspace' = 'tools'): Promise<LoadedCatalog | null> {
   if (TRUST_MODE === 'unsigned-dev') {
     markUnsignedDevelopmentBuild();
     return null;
@@ -83,19 +90,22 @@ async function load(): Promise<{ snapshot: CatalogSnapshot; integrity: ToolInteg
   const [{ fetchSignedCatalogSnapshot }, store, instanceKeys] = await Promise.all([
     import('./snapshot.ts'), import('./trust-store.ts'), import('./instance-key.ts'),
   ]);
-  const origin = new URL(instancePath('/catalog/tools/index.sig.json'), globalThis.location?.href ?? 'http://localhost/').origin;
+  // A tool index and its asset index are signed together, so both are read from one place.
+  const own = source === 'tools' && toolsAreBundled(), base = getInstanceBase();
+  const at = (path: string): string => (own ? path : source === 'workspace' ? base + path : instancePath(path));
+  const origin = new URL(at('/catalog/tools/index.sig.json'), globalThis.location?.href ?? 'http://localhost/').origin;
   // A fresh selector per load, so each sync reads the instance key again and a
   // rotated key takes effect on the next sync.
   const keyFor = instanceKeys.createCatalogKeySelector({
     pinned: publicKey,
     pinnedKeyId: await instanceKeys.keyIdOf(publicKey),
-    instanceKey: sameOriginInstanceKey(instanceKeys, store),
+    instanceKey: own ? null : sameOriginInstanceKey(instanceKeys, store),
   });
   const snapshot = await fetchSignedCatalogSnapshot({
     publicKey,
     keyFor,
     fetch: async (path, init) => {
-      const resp = await instanceFetch(instancePath(path + (path.includes('?') ? '&' : '?') + 'paged=1'), init);
+      const resp = await instanceFetch(at(path + (path.includes('?') ? '&' : '?') + 'paged=1'), init);
       if (isAccessRefused(resp.status)) {
         noteCatalogRefused();
         throw new CatalogRefusedError(resp.status, path);
@@ -221,7 +231,7 @@ function markUnsignedDevelopmentBuild(): void {
  * or null when no key is pinned (the unsigned/compat path). Cached; a failed
  * fetch clears the cache so the next sync retries instead of pinning failure.
  */
-function catalogLoad(refresh = false): Promise<{ snapshot: CatalogSnapshot; integrity: ToolIntegrityOpts } | null> {
+function catalogLoad(refresh = false): Promise<LoadedCatalog | null> {
   if (refresh) cached = null;
   if (!cached) cached = load().catch((error: unknown) => { cached = null; throw error; });
   return cached;
@@ -234,6 +244,15 @@ export async function getToolIntegrity(): Promise<ToolIntegrityOpts | null> {
 /** Sync refreshes the envelope; a cached tool load can reuse the accepted pair. */
 export async function getCatalogSnapshot(refresh = false): Promise<CatalogSnapshot | null> {
   return (await catalogLoad(refresh))?.snapshot ?? null;
+}
+
+/**
+ * The connected workspace's own signed catalog, where this app runs its bundled tools
+ * and takes only data from the workspace. Null everywhere else: there
+ * {@link getCatalogSnapshot} already is the instance's catalog.
+ */
+export async function getWorkspaceCatalogSnapshot(): Promise<CatalogSnapshot | null> {
+  return toolsAreBundled() && getInstanceBase() ? (await load('workspace'))?.snapshot ?? null : null;
 }
 
 /**
@@ -282,7 +301,9 @@ export function setCatalogTrustRecovery(
 
 /** Clear only the active catalog origin's sequence watermarks, preserving all local work. */
 export async function resetCurrentCatalogTrust(): Promise<void> {
-  const origin = new URL(instancePath('/catalog/tools/index.sig.json'), globalThis.location?.href ?? 'http://localhost/').origin;
+  // Bundled tools never roll back, so this clears the connected workspace's floor there.
+  const signature = toolsAreBundled() ? `${getInstanceBase()}/catalog/tools/index.sig.json` : instancePath('/catalog/tools/index.sig.json');
+  const origin = new URL(signature, globalThis.location?.href ?? 'http://localhost/').origin;
   cached = null;
   if (catalogTrustResetImpl) {
     await catalogTrustResetImpl(origin);

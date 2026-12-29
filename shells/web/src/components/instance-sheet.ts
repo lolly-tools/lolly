@@ -9,7 +9,8 @@
  * (choice cards, field rows, probe/summary lines) gets its own small sheet
  * (styles/parts/instance-sheet.css, imported below like welcome.css).
  *
- * One caller: the Settings row (views/profile/chrome.ts), any time. The Tauri
+ * Opened from Settings, Workspace (views/workspace-settings.ts), any time, and from a
+ * design system that turns out to sit behind a sign-in (design-systems-card.ts). The Tauri
  * shells used to open it on first launch too; plan 320 D2 retired that, so the
  * app boots local and this sheet is where someone connects when they need to.
  *
@@ -25,18 +26,18 @@
  */
 import '../styles/parts/instance-sheet.css';
 import { t, tRaw } from '../i18n.ts';
-import { connectTrustWarning } from '../lib/connect-trust.ts';
+import { addressProblemText, connectTrustWarning } from '../lib/connect-trust.ts';
 import { escape, NAV_EVENTS } from '../utils.ts';
 import { icon } from '../lib/icons.ts';
 import { announce } from '../a11y.ts';
 import { historySettled } from '../lib/overlay-back.ts';
 import { flushAddressWrites } from '../lib/url-state.ts';
 import { mountModal } from './modal.ts';
-import { isIosAppStoreShell, isTauriShell } from '../lib/instance-choice.ts';
-import { getInstanceBase, initInstanceBase, setInstanceBase, setInstanceCatalogKeyId, instanceFetch, suspendedInstanceBase } from '../lib/instance.ts';
+import { isTauriShell } from '../lib/instance-choice.ts';
+import { getInstanceBase, initInstanceBase, setInstanceBase, setInstanceCatalogKeyId, instanceFetch, suspendedInstanceBase, toolsAreBundled } from '../lib/instance.ts';
 import type { CompanionHost } from '../lib/design-system/companions.ts';
 import { askInstanceKeyId, shortKeyId } from '../catalog/instance-key.ts';
-import { extractWorkspaceInviteInput, probeConnection, isAccountInstance, workspaceAppUrl, type ProbeOutcome, type ProbedInstance, type UrlProblem } from '../lib/instance-probe.ts';
+import { extractWorkspaceInviteInput, probeConnection, isAccountInstance, workspaceAppUrl, type ProbeOutcome, type ProbedInstance } from '../lib/instance-probe.ts';
 import { wireDeviceCodeSignIn } from '../org/device-sign-in.ts';
 import { jsonBody, safeFetch } from '../lib/instance-json.ts';
 import { exportBackup, importBackup, MAX_RESTORE_TOTAL_BYTES } from '../data-transfer.ts';
@@ -114,7 +115,6 @@ type Step =
  * is still accepted only by "Use this instance".
  */
 export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'connect'; url?: string; check?: boolean } = {}): Promise<void> {
-  if (isIosAppStoreShell()) return Promise.resolve();
   const startAtConnect = opts.start === 'connect';
   return new Promise((resolve) => {
     let step: Step = startAtConnect ? { kind: 'connect', url: opts.url ?? '', probing: false } : { kind: 'choose' };
@@ -136,7 +136,7 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
 
     const modal = mountModal<void>(renderStep(), {
       className: 'instance-sheet',
-      ariaLabel: t('Lolly instance'),
+      ariaLabel: t('Workspace'),
       initialFocus: (el) => el.querySelector<HTMLElement>('[data-act="choose-bundled"], #instance-url') ?? el.querySelector<HTMLElement>('button, input'),
       onClose: async () => {
         stopSignIn?.();
@@ -165,20 +165,20 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
     function renderChoose(): string {
       const current = getInstanceBase();
       return `
-        <h2 class="modal-title">${t('Where should Lolly get its tools?')}</h2>
+        <h2 class="modal-title">${toolsAreBundled() ? t('Workspace') : t('Where should Lolly get its tools?')}</h2>
         <div class="instance-choices">
           <button type="button" class="instance-choice" data-act="choose-bundled">
             <span class="instance-choice-icon">${icon('package', { size: 20 })}</span>
             <span>
-              <span class="instance-choice-title">${t('Use what is bundled with this app')}</span>
-              <span class="instance-choice-sub">${t('The tools shipped in this install. Works offline, no setup.')}</span>
+              <span class="instance-choice-title">${toolsAreBundled() ? t('Use Lolly without a workspace') : t('Use what is bundled with this app')}</span>
+              <span class="instance-choice-sub">${toolsAreBundled() ? t('Your work stays on this device. Works offline, no account.') : t('The tools shipped in this install. Works offline, no setup.')}</span>
             </span>
           </button>
           <button type="button" class="instance-choice" data-act="choose-connect">
             <span class="instance-choice-icon">${icon('link', { size: 20 })}</span>
             <span>
-              <span class="instance-choice-title">${t('Connect to a Lolly instance')}</span>
-              <span class="instance-choice-sub">${t('Point this app at another Lolly deployment for its catalogue and tools.')}</span>
+              <span class="instance-choice-title">${t('Connect to your workspace')}</span>
+              <span class="instance-choice-sub">${toolsAreBundled() ? t('Sign in to open shared projects, files and your organisation’s design system.') : t('Point this app at another Lolly deployment for its catalogue and tools.')}</span>
             </span>
           </button>
         </div>
@@ -217,17 +217,17 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
           </div>`
         : '';
       return `
-        <h2 class="modal-title">${t('Connect to a Lolly instance')}</h2>
+        <h2 class="modal-title">${t('Connect to your workspace')}</h2>
         <p class="modal-msg">${isTauriShell() ? t('Enter a workspace domain, address, or invite link.') : t('Paste a workspace domain, URL, or invite link. The browser opens that workspace so you can sign in and continue.')}</p>
         <div class="instance-field-row">
-          <input type="text" class="field-input field-input--mono" id="instance-url" placeholder="lolly.ing or https://lolly.ing/l/join/…" value="${escape(s.url)}" inputmode="url" autocomplete="off" spellcheck="false">
+          <input type="text" class="field-input field-input--mono" id="instance-url" aria-label="${escape(t('Workspace address'))}" placeholder="lolly.example.com" value="${escape(s.url)}" inputmode="url" enterkeyhint="go" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false">
         </div>
         ${err}${probe}${exportRow}
         <p class="note note--warning">${escape(connectTrustWarning())}</p>
         <div class="modal-actions">
           <button type="button" class="btn" data-act="connect-back">${startAtConnect ? t('Cancel') : t('Back')}</button>
           ${s.probed
-            ? `<button type="button" class="btn btn--primary" data-act="connect-confirm"${s.probing ? ' disabled' : ''}>${t('Use this instance')}</button>`
+            ? `<button type="button" class="btn btn--primary" data-act="connect-confirm"${s.probing ? ' disabled' : ''}>${isAccountInstance(s.probed.manifest) ? t('Continue to sign in') : t('Use this instance')}</button>`
             : `<button type="button" class="btn btn--primary" data-act="connect-probe"${s.probing ? ' disabled' : ''}>${s.probing ? t('Checking…') : isTauriShell() ? t('Check & connect') : t('Open this instance')}</button>`}
         </div>
       `;
@@ -307,7 +307,7 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
         const currentUrl = modal.el.querySelector<HTMLInputElement>('#instance-url')?.value ?? step.url;
         step = { ...step, url: currentUrl, exporting: true, exportNote: undefined, error: undefined };
         repaint();
-        void exportLocalBackup(own, host).then((note) => {
+        void exportLocalBackup(host).then((note) => {
           if (step.kind === 'connect') { step = { ...step, exporting: false, exportNote: note }; repaint(); }
         }, (err: unknown) => {
           if (step.kind === 'connect') { step = { ...step, exporting: false, error: err instanceof Error ? err.message : String(err) }; repaint(); }
@@ -319,7 +319,7 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
         if (step.kind !== 'connect') return;
         const raw = modal.el.querySelector<HTMLInputElement>('#instance-url')?.value ?? '';
         const valid = extractWorkspaceInviteInput(raw);
-        if (!valid.ok) { step = { ...step, url: raw, error: urlProblemText(valid.reason), probed: undefined }; repaint('#instance-url'); return; }
+        if (!valid.ok) { step = { ...step, url: raw, error: addressProblemText(valid.reason), probed: undefined }; repaint('#instance-url'); return; }
         const resumeTarget = valid.resumePathOrHash || location.hash;
         if (!isTauriShell()) {
           // Navigation works even when CSP or CORS prevents discovery from this origin.
@@ -382,7 +382,8 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
               step = { kind: 'account', name: manifest.name, ...(resumeTarget ? { resumeTarget } : {}) };
               repaint();
               const slot = modal.el.querySelector<HTMLElement>('[data-instance-sign-in]')!;
-              stopSignIn = wireDeviceCodeSignIn(slot, async () => { await useServerBrand(); applyResume(); modal.close(); });
+              // Pressing "Continue to sign in" was the request, so the code and the browser follow at once.
+              stopSignIn = wireDeviceCodeSignIn(slot, async () => { await useServerBrand(); applyResume(); modal.close(); }, { start: true });
               return;
             }
             await useServerBrand();
@@ -418,6 +419,22 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
       if (act === 'import-done') { modal.close(); return; }
     });
 
+    // Go on a phone keyboard, and Enter, do what the step's main button does.
+    modal.el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement) || e.target.id !== 'instance-url') return;
+      e.preventDefault();
+      const main = modal.el.querySelector<HTMLButtonElement>('.modal-actions .btn--primary');
+      if (main && !main.disabled) { e.target.blur(); main.click(); }
+    });
+    // A changed address is a different server: the one already checked no longer applies.
+    modal.el.addEventListener('input', (e) => {
+      if (step.kind !== 'connect' || !step.probed || !(e.target instanceof HTMLInputElement) || e.target.id !== 'instance-url') return;
+      step = { kind: 'connect', url: e.target.value, probing: false };
+      repaint('#instance-url');
+      const field = modal.el.querySelector<HTMLInputElement>('#instance-url');
+      field?.setSelectionRange(field.value.length, field.value.length);
+    });
+
     if (startAtConnect && opts.check && opts.url && isTauriShell()) {
       modal.el.querySelector<HTMLButtonElement>('[data-act="connect-probe"]')?.click();
     }
@@ -436,9 +453,10 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
 }
 
 /** Export local sessions and profile as a backup zip before leaving for a workspace origin. */
-async function exportLocalBackup(own: Partial<CompanionHost>, host: Pick<HostV1, 'log'>): Promise<string> {
+export async function exportLocalBackup(host: Pick<HostV1, 'log'>): Promise<string> {
   type ExportHost = Parameters<typeof exportBackup>[0]['host'];
-  const full = own as Partial<HostV1> & { assets?: ExportHost['assets']; state?: ExportHost['state'] };
+  // The web shell's host carries more than the bridge's own surface.
+  const full = host as Partial<HostV1> & { assets?: ExportHost['assets']; state?: ExportHost['state'] };
   if (!full.profile || !full.state || !full.assets) {
     return tRaw('Open Settings to export a backup from this browser.');
   }
@@ -462,14 +480,6 @@ async function exportLocalBackup(own: Partial<CompanionHost>, host: Pick<HostV1,
   }
   await downloader(blob, filename);
   return tRaw('Saved {file} ({n} sessions). Import that zip after signing in.', { file: filename, n: summary.sessions });
-}
-
-/** A refused address, in the reader's language. lib/instance.ts throws English
- *  on purpose (it has no i18n), so the sheet words the reason itself. */
-function urlProblemText(reason: UrlProblem): string {
-  if (reason === 'not-https') return tRaw('Use an address that starts with https://');
-  if (reason === 'credentials') return tRaw('Leave the user name and password out of the address.');
-  return tRaw('That is not a web address. Check it and try again.');
 }
 
 /* isTauriShell lives in lib/instance-choice.ts, a leaf module the boot path can

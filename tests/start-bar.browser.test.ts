@@ -234,18 +234,28 @@ test('on a phone, an emptied tray hands focus to a control that is drawn', { ski
   });
 });
 
-test('the heading keeps the bar\'s own face when the design system has a display face', { skip, timeout: 120_000 }, async () => {
-  await withPage(DESK, async (page) => {
-    await open(page, '#/start');
-    const faces = await page.evaluate(() => {
-      // A display face of the design system's own, whatever the profile ships.
-      document.documentElement.style.setProperty('--font-display', '"Lolly Test Display", serif');
-      const kicker = document.querySelector('.ds-bar-kicker')!;
-      return { tag: kicker.tagName, kicker: getComputedStyle(kicker).fontFamily, bar: getComputedStyle(kicker.parentElement!).fontFamily };
+test('an upright foldable gets one full-width room, and its bar keeps every control on one row', { skip, timeout: 120_000 }, async () => {
+  await withPage({ width: 626, height: 890 }, async (page) => {
+    await open(page, '#/start?area=color');
+    const seen = await page.evaluate(() => {
+      const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+      const name = box('[data-start-ds]'), exit = box('.ds-bar-exit'), acts = box('.ds-bar-acts');
+      return {
+        layout: document.documentElement.dataset.layout, divider: !!document.querySelector('.split-divider'),
+        board: document.querySelector<HTMLElement>('#start-panel-overview')!.hidden, room: box('.start-editor-wrap').width,
+        oneRow: Math.abs((name.top + name.bottom) - (exit.top + exit.bottom)) < 8, overlap: name.right > acts.left || name.left < exit.right,
+        label: document.querySelector('.ds-bar')!.querySelector('h1')!.getBoundingClientRect().width,
+      };
     });
-    assert.equal(faces.tag, 'H1');
-    assert.doesNotMatch(faces.bar, /Lolly Test Display/, 'the bar itself is chrome, set in the chrome face');
-    assert.equal(faces.kicker, faces.bar, 'the label reads in the bar\'s face, not the display face');
+    assert.equal(seen.layout, 'split', 'the shell still calls this window a two-pane one');
+    assert.equal(seen.divider, false, 'nothing divides the studio');
+    assert.equal(seen.board, true, 'the Board waits behind its own tab');
+    assert.ok(seen.room > 560, `the room takes the width (${seen.room}px)`);
+    assert.ok(seen.oneRow && !seen.overlap, 'the way out, the name and the actions share a row without touching');
+    assert.ok(seen.label <= 1, 'the page heading is for a screen reader');
+    // On its side there is room for two again.
+    await page.setViewportSize({ width: 890, height: 626 });
+    await page.waitForFunction(() => !!document.querySelector('.split-divider') && !document.querySelector<HTMLElement>('#start-panel-overview')!.hidden);
   });
 });
 

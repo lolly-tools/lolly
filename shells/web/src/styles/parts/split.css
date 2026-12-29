@@ -557,8 +557,10 @@ html[data-layout="split"][data-posture="tabletop"] .pr-stage.pr-tabletop-deck .p
    (views/start/rooms.ts keeps the Board in view and opens the last room for its
    button). The bar and the rooms keep the top, across both pages; the room strip
    is never the phone's bar at the bottom edge here. The page does not scroll,
-   each pane does, and the panes run edge to edge so the gutter meets a hinge. */
-html[data-layout="split"] .start.start--studio {
+   each pane does, and the panes run edge to edge so the gutter meets a hinge.
+   A window too narrow for two rooms carries data-one-pane (views/start/rooms.ts) and
+   takes the phone's layout whole. */
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) {
   --ds-roombar-h: 0px;
   height: 100dvh;
   display: flex;
@@ -566,22 +568,23 @@ html[data-layout="split"] .start.start--studio {
   overflow: clip;
   padding-bottom: 0;
 }
-html[data-layout="split"] .start.start--studio > .ds-top { flex: none; margin-bottom: var(--sp-2); }
-html[data-layout="split"] .start.start--studio .ds-room-nav {
-  position: static;
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) > .ds-top { flex: none; margin-bottom: var(--sp-2); }
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) .ds-room-nav {
+  position: relative; /* the strip's scroll cues are placed in it */
+  inset: auto;
   padding: 0;
   background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
-html[data-layout="split"] .start.start--studio .ds-rooms > li:has(> [data-ds-room="overview"]) { display: none; }
-html[data-layout="split"] .start.start--studio > .ds-shell {
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) .ds-rooms > li:has(> [data-ds-room="overview"]) { display: none; }
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) > .ds-shell {
   flex: 1 1 auto;
   min-height: 0;
   margin-inline: calc(-1 * var(--ds-gutter));
 }
-html[data-layout="split"] .start.start--studio .ds-main {
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) .ds-main {
   display: grid;
   height: 100%;
   min-height: 0;
@@ -590,11 +593,11 @@ html[data-layout="split"] .start.start--studio .ds-main {
   grid-template-rows: minmax(0, 1fr);
   grid-template-areas: "control gutter canvas";
 }
-html[data-layout="split"][data-hand="left"] .start.start--studio .ds-main {
+html[data-layout="split"][data-hand="left"] .start.start--studio:not([data-one-pane]) .ds-main {
   grid-template-columns: minmax(0, 1fr) var(--split-gutter, 16px) var(--split-control, calc((100% - var(--split-gutter, 16px)) / 2));
   grid-template-areas: "canvas gutter control";
 }
-html[data-layout="split"] .start.start--studio .ds-main > * {
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) .ds-main > * {
   grid-area: canvas;
   min-height: 0;
   overflow-y: auto;
@@ -602,13 +605,13 @@ html[data-layout="split"] .start.start--studio .ds-main > * {
   padding-inline: var(--ds-gutter);
   padding-bottom: var(--sp-8);
 }
-html[data-layout="split"] .start.start--studio .ds-main > [data-ds-panel="overview"] { grid-area: control; }
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) .ds-main > [data-ds-panel="overview"] { grid-area: control; }
 /* The editor's room and a room of the view's own share the work pane; only the
    one in view takes it, so an empty editor never lies over Rules or Skills. */
-html[data-layout="split"] .start.start--studio .ds-main:has(> .ds-panel:not([data-ds-panel="overview"]):not([hidden])) > .start-editor-wrap { display: none; }
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) .ds-main:has(> .ds-panel:not([data-ds-panel="overview"]):not([hidden])) > .start-editor-wrap { display: none; }
 /* The phone's palette mirror is a bottom sheet; in two panes the palette is in view. */
-html[data-layout="split"] .start.start--studio > .stu-sheet,
-html[data-layout="split"] .start.start--studio > .stu-sheet-grip { display: none; }
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) > .stu-sheet,
+html[data-layout="split"] .start.start--studio:not([data-one-pane]) > .stu-sheet-grip { display: none; }
 
 /* The asset modal spans the open device. The stage uses the full first page,
    while the header and independently scrolling details share the second. */

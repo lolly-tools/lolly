@@ -15,6 +15,7 @@ import { currentLang } from '../i18n.ts';
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import { getToolIntegrity } from '../catalog/integrity.ts';
 import { isToolInstalled, installedFetchFile, getInstalledTool } from '../lib/installed-tools.ts';
+import { leftToBrowserNow } from '../lib/workspace-tools.ts';
 import { looksLikeHtmlDocument } from './tool-file-guard.ts';
 
 // Loaded tools are cached so selecting the same template across many rows - the
@@ -52,6 +53,7 @@ export function makeFetchFile(toolId: string): (path: string) => Promise<string>
  *  language never changes mid-session (switchLang reloads the page), so the cache
  *  doesn't need lang in its key. */
 export async function getTool(toolId: string, artifactDigest?: string): Promise<LoadedTool> {
+  if (await leftToBrowserNow(toolId)) throw new Error('tool-not-found');
   installToolByteVerification();
   installVerifiedToolElements();
   const meta = await getInstalledTool(toolId, artifactDigest);

@@ -48,7 +48,8 @@ test('mobile apps: browser sign-in providers are unavailable unless already conn
   assert.equal(ios.dropbox, 'unavailable');
   assert.equal(ios.o365, 'unavailable');
   assert.equal(ios.gdrive, 'ready');
-  assert.equal(ios.icloud, 'planned');
+  assert.equal(ios.icloud, undefined, 'a phone app does not list what is not built');
+  assert.ok(!Object.values(ios).includes('planned'));
   assert.equal(ios.webdav, 'setup');
   const android = states(syncChoicesFor(facts({ shell: 'android' })));
   assert.equal(android.icloud, undefined);

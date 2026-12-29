@@ -15,8 +15,13 @@ interface DeviceStart {
   expiresIn?: number;
 }
 
-/** Returns teardown; late requests cannot sign in a closed sheet or another instance. */
-export function wireDeviceCodeSignIn(slot: HTMLElement, onSignedIn: () => void | Promise<void> = () => location.reload()): () => void {
+/**
+ * Returns teardown; late requests cannot sign in a closed sheet or another instance.
+ * `start` asks for the code at once, for a caller whose own button was the request. The
+ * phone apps then open the sign-in page too: it comes up over the app, with the code in
+ * its address, so there is nothing to read or copy first.
+ */
+export function wireDeviceCodeSignIn(slot: HTMLElement, onSignedIn: () => void | Promise<void> = () => location.reload(), opts: { start?: boolean } = {}): () => void {
   const signInBase = getInstanceBase();
   let generation = 0;
   let stopped = false;
@@ -33,7 +38,7 @@ export function wireDeviceCodeSignIn(slot: HTMLElement, onSignedIn: () => void |
     slot.append(button);
   };
 
-  async function start(): Promise<void> {
+  async function start(openNow = false): Promise<void> {
     const run = ++generation;
     clearTimeout(timer);
     note(t('Asking this instance for a code…'));
@@ -69,6 +74,7 @@ export function wireDeviceCodeSignIn(slot: HTMLElement, onSignedIn: () => void |
         if (status) status.textContent = t('Could not open the browser. Open the address above on another device.');
       });
     });
+    if (openNow && isTauriMobileShell()) slot.querySelector<HTMLButtonElement>('[data-device-open]')?.click();
     const intervalMs = Math.max(2, Number.isFinite(code.interval) ? code.interval! : 5) * 1000;
     const deadline = Date.now() + Math.min(600, Math.max(1, Number.isFinite(code.expiresIn) ? code.expiresIn! : 600)) * 1000;
     const poll = async (): Promise<void> => {
@@ -93,6 +99,7 @@ export function wireDeviceCodeSignIn(slot: HTMLElement, onSignedIn: () => void |
   }
 
   slot.innerHTML = `<button type="button" class="btn btn--primary" id="org-gate-device-btn" style="min-width:9rem;min-height:var(--ui-size-target)">${t('Sign in with your browser')}</button>`;
-  slot.querySelector('button')?.addEventListener('click', () => { void start(); });
+  slot.querySelector('button')?.addEventListener('click', () => { void start(true); });
+  if (opts.start) void start(true);
   return () => { stopped = true; generation++; clearTimeout(timer); };
 }

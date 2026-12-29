@@ -19,8 +19,22 @@ import { playSfx } from '../../lib/sfx.ts';
 import { mountPaletteSheet } from '../../lib/design-system/palette-sheet.ts';
 import { bindOp, type StartCtx } from './context.ts';
 import { soundWashes } from './shared.ts';
-import { isSplitLayout } from '../../lib/layout-posture.ts';
+import { splitFits } from '../../lib/split-panes.ts';
 import { runViewTransition } from '../../lib/view-transition.ts';
+
+/** Two rooms side by side need about a phone's width each. */
+export const STUDIO_SPLIT_MIN = 720;
+/** Whether the Board and the open room share the window. */
+export const studioTwoPanes = (): boolean => splitFits(STUDIO_SPLIT_MIN);
+/** Tell styles/parts/split.css when a window it would divide is kept whole. Returns
+ *  whether that changed, so the caller can show the right rooms. */
+export const syncPanes = (viewEl: HTMLElement): boolean => {
+  const root = viewEl.querySelector<HTMLElement>('.start--studio');
+  const whole = !studioTwoPanes();
+  if (!root || root.hasAttribute('data-one-pane') === whole) return false;
+  root.toggleAttribute('data-one-pane', whole);
+  return true;
+};
 
 export const syncPaletteSheet = (start: StartCtx): void => {
   const { editorRoot, shell } = start;
@@ -123,7 +137,7 @@ export const selectRoom = (start: StartCtx, asked: StartArea, opts: { focus?: bo
   // room that was last open beside the Board. On a first visit nothing has been, and the
   // other pane is the Board's own live column, the In context specimen (plan 346,
   // change 15): the doors in one pane and the specimen in the other.
-  const split = isSplitLayout();
+  const split = studioTwoPanes();
   const area: StartArea = split && asked === 'overview' ? (start.lastRoom ?? 'overview') : asked;
   const changedArea = start.activeArea !== area;
   if (area !== 'overview') start.lastRoom = area;

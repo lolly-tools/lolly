@@ -27,7 +27,7 @@ import type { connectionsOps } from './connections.ts';
 import type { identityOps } from './identity.ts';
 import type { mountProfile } from '../profile.ts';
 
-/** The instance card's account half, as a deployment's control plane hands it over. */
+/** The Workspace tab's account half (views/workspace-settings.ts), as a deployment's control plane hands it over. */
 export interface ProfileAccount {
   providerLogoutHref?: string;
   /** Present only when this workspace offers passkey management. */
@@ -53,18 +53,7 @@ export interface ProfileViewCtx {
   liveProfile: Profile;
   fields: string[];
   activeTheme: string;
-  instanceBase: string;
   activeDesignSystemLabel: string;
-  adminHref: string | null;
-  /** The instance's sign-out while a member is signed in to one (org/index.ts
-   *  signOutOfInstance), else null: the instance card offers Sign out only when set. */
-  signOut: (() => Promise<boolean>) | null;
-  /** Sign out on every device: 'ok', 'stayed' (kept the recovery copies) or the sentence to show. */
-  signOutEverywhere: (() => Promise<string>) | null;
-  /** The workspace this shell is connected to and who is signed in (org/index.ts
-   *  orgProfileAccount), else null: a plain deployment's card is unchanged. */
-  account: ProfileAccount | null;
-  canChangeInstance: boolean;
   shellUpdater: ShellUpdater | null;
   hasShellUpdater: boolean;
   headshotUrl: string;
@@ -100,8 +89,6 @@ export interface ProfileViewCtx {
   /** Detaches the Trusted sites card from trust and policy changes (plan 288). */
   trustedSitesUnsub: (() => void) | null;
   handUnsub: (() => void) | null;
-  /** Detaches the instance card's Inbox button from the inbox count. */
-  inboxUnsub: (() => void) | null;
   /** Detaches the Design systems card from design-system switches and the page's key and press listeners. */
   designSystemsUnsub: (() => void) | null;
   /** Takes down the Your colourway row and its listeners (plans/331). */

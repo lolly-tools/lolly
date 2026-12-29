@@ -471,7 +471,7 @@ export function mountDesignSystemsCard(body: HTMLElement, host: CardHost): () =>
         announce(body, tRaw('No longer follows {name}. The values stay as they are.', { name }));
       }
       if (act === 'instance') {
-        const url = await promptDialog({ title: t('Add a design system from an instance'), message: t('The address of a Lolly instance, for example https://brand.example.com'), confirmLabel: t('Add'), placeholder: 'https://' });
+        const url = await promptDialog({ title: t('Add a design system from an instance'), message: t('The address of a Lolly instance, for example https://brand.example.com'), confirmLabel: t('Add'), placeholder: 'brand.example.com', address: true });
         if (!url || !url.trim()) return;
         const { addHostedDesignSystem } = await import('./hosted.ts');
         try {
@@ -486,7 +486,7 @@ export function mountDesignSystemsCard(body: HTMLElement, host: CardHost): () =>
           if (e instanceof InstanceSignInNeeded) {
             const { openInstanceSheet } = await import('../../components/instance-sheet.ts');
             // The sheet reads the registry and the asset store from the same object the card holds.
-            await openInstanceSheet({ ...host, log: () => {} }, { start: 'connect', url: e.base });
+            await openInstanceSheet({ ...host, log: () => {} }, { start: 'connect', url: e.base, check: true });
           }
         }
       }

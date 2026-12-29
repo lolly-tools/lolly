@@ -78,6 +78,16 @@ function fieldsOf(titles: readonly string[], keywords: readonly string[]): Searc
 function buildItems(): SettingsItem[] {
   const items: SettingsItem[] = [];
 
+  // The Workspace tab: the words someone tries when they have an address and no idea
+  // where it goes, beside the ones a member looks for.
+  items.push({
+    icon: icon('globe', { size: 16 }),
+    title: t('Workspace'),
+    subtitle: t('Settings'),
+    href: '#/settings?tab=workspace',
+    fields: fieldsOf([t('Workspace'), 'Workspace'], [t('Connect'), 'connect instance server address url domain lolly.ing invite join team organisation organization company managed sso sign in log in login sign out log out logout account switch disconnect leave inbox messages source']),
+  });
+
   // 1. Profile sections - reuse each rail entry's own icon.
   for (const s of visibleProfileSections()) {
     items.push({
