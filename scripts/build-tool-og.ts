@@ -136,6 +136,8 @@ function stubHtml(
 ): string {
   const title = `${name} - Lolly`;
   const url   = `${SITE_URL}/t/${id}`;
+  const canonical = `${DEFAULT_SITE_URL}/t/${id}`;
+  const robots = SITE_URL === DEFAULT_SITE_URL ? '' : '\n<meta name="robots" content="noindex, nofollow" />';
   const desc  = description || FALLBACK_DESC;
   const dims  = sized
     ? `\n<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />`
@@ -147,7 +149,7 @@ function stubHtml(
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
-<link rel="canonical" href="${esc(url)}" />
+<link rel="canonical" href="${esc(canonical)}" />${robots}
 <meta name="theme-color" content="#033633" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Lolly" />

@@ -219,6 +219,8 @@ function stubHtml({ slug, title, description, hash, image }:
   View & { image: string }): string {
   const pageTitle = `${title} - Lolly`;
   const url = `${SITE_URL}/${slug}`;
+  const canonical = `${DEFAULT_SITE_URL}/${slug}`;
+  const robots = SITE_URL === DEFAULT_SITE_URL ? '' : '\n<meta name="robots" content="noindex, nofollow" />';
   // Redirect target is ROOT-anchored ('/#/verify', not the bare fragment '#/verify').
   // The stub is served AT the clean path (e.g. the browser URL stays /v via the Vercel
   // rewrite), so a bare-fragment location.replace('#/verify') resolves to /v#/verify - 
@@ -234,7 +236,7 @@ function stubHtml({ slug, title, description, hash, image }:
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${esc(pageTitle)}</title>
 <meta name="description" content="${esc(description)}" />
-<link rel="canonical" href="${esc(url)}" />
+<link rel="canonical" href="${esc(canonical)}" />${robots}
 <meta name="theme-color" content="#033633" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Lolly" />

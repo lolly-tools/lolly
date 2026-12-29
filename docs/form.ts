@@ -26,7 +26,7 @@ const logo = (app: string) =>
   `<a href="${app}" class="brand" aria-label="Lolly"><img class="swirl" width="40" height="40" alt="" src="/info/form-media/logo-primary.svg"><img class="logotype" alt="Lolly" width="73" src="/info/form-media/logo-horizontal.svg"></a>`;
 function hero(c: FormCopy, href: Canonical, app: string, p: ProductionCopy, picker: string) {
   return `
-<header class="wrap">${logo(app)}<nav aria-label="${c.info}"><a href="#work">Lolly Work</a>
+<header class="wrap">${logo(app)}<nav aria-label="${c.info}" data-nosnippet><a href="#work">Lolly Work</a>
 <details class="guides"><summary>${c.guides} ${icon('m6 9 6 6 6-6', 14)}</summary><div>
 <a href="${href('what-is-lolly')}">${c.what}</a>
 <a href="${href('quickstart')}">${c.start}</a>
@@ -155,7 +155,7 @@ const close = (c: FormCopy, href: Canonical, app: string, production: Production
 <div class="links"><a href="${href('work-status')}#try-the-demo">${c.try.replace('{name}', 'Lolly Work')} ${arrow}</a><a href="${href('work-deployment')}">${c.deployment} ${arrow}</a></div></div>
 <a class="approvals" href="/info/form-media/console.svg"><img loading="lazy" alt="${c.overview} · Lolly Work" src="/info/form-media/console.svg"></a></div>
 ${campaignSection(production, href)}</section>
-<div class="form-footer wrap">${logo(app)}<div><a href="${href('about')}">${c.about}</a><a href="/brand/">${c.brand}</a><a href="${href('tenets')}">${c.tenets}</a><a href="${href('trust')}">${c.trust}</a><a href="${href('install')}">${c.download}</a><a href="https://github.com/lolly-tools/lolly">${c.source} ${up}</a></div>
+<div class="form-footer wrap" data-nosnippet>${logo(app)}<div><a href="${href('about')}">${c.about}</a><a href="/brand/">${c.brand}</a><a href="${href('tenets')}">${c.tenets}</a><a href="${href('trust')}">${c.trust}</a><a href="${href('install')}">${c.download}</a><a href="https://github.com/lolly-tools/lolly">${c.source} ${up}</a></div>
 <p class="contact">${c.contact.replace(/\s+[-\u2013\u2014]$/, '')} <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p></div>
 <dialog class="lens" aria-label="${c.screens}"><div class="lensmenu"><button class="big-screen">${c.desktop}</button><button class="little-screen">${c.phone}</button><button class="close" aria-label="${c.close}">${icon('M5 5l14 14M19 5 5 19')}</button></div><div class="zoom"><img alt=""></div></dialog>`;
 

@@ -63,6 +63,7 @@ test('English fallback pages keep the language menu without claiming a translati
     const localized = read('ja/' + path + 'index.html');
     assert.ok(localized.includes(`rel="canonical" href="https://lolly.tools/info/${path}"`));
     assert.ok(localized.includes(`"url":"https://lolly.tools/info/${path}"`));
+    assert.ok(localized.includes('<meta name="robots" content="noindex, follow">'), path);
     assert.ok(!sitemap.includes(`https://lolly.tools/info/ja/${path}`));
   }
   for (const [slug, path] of [['quickstart', 'start/quickstart.html'], ['mcp', 'build/mcp.html']] as const) {
@@ -71,11 +72,38 @@ test('English fallback pages keep the language menu without claiming a translati
     const ja = 'https://lolly.tools/info/ja/' + path;
     const japanese = read('ja/' + path);
     assert.ok(japanese.includes(`rel="canonical" href="${translated ? ja : en}"`));
+    assert.ok(japanese.includes(`<meta name="robots" content="${translated ? 'max-image-preview:large' : 'noindex, follow'}">`), path);
     assert.equal(sitemap.includes(`<loc>${ja}</loc>`), translated);
     for (const markup of [japanese, read(path), sitemap]) {
       assert.ok(markup.includes(`hreflang="x-default" href="${en}"`));
       assert.equal(markup.includes(`hreflang="ja" href="${ja}"`), translated);
     }
+  }
+  const landing = read('index.html');
+  assert.ok(landing.includes('<title>Lolly Tools | Open-source design and rendering with MCP</title>'));
+  assert.ok(!landing.includes('<title>Lolly Tools | Compare time, cost and AI tokens</title>'));
+  assert.match(landing, /<nav aria-label="Info" data-nosnippet>/);
+  assert.match(landing, /<form class="ed-form"[^>]*data-nosnippet>/);
+  assert.match(landing, /<div class="ed-controls" data-nosnippet>/);
+  assert.match(landing, /<div id="ed-settings" hidden data-nosnippet>/);
+  assert.match(landing, /<div class="lang-menu"[^>]*data-nosnippet/);
+  assert.match(landing, /<div class="form-tools" data-nosnippet>/);
+  assert.match(landing, /class="footer-sitemap"[^>]*data-nosnippet/);
+  assert.match(landing, /<div class="form-footer wrap" data-nosnippet>/);
+  const guide = read('start/quickstart.html');
+  assert.match(guide, /<aside class="docs-sidebar" data-nosnippet>/);
+  assert.match(guide, /<footer data-nosnippet>/);
+  assert.match(guide, /<div class="site-sheet" data-nosnippet>/);
+  for (const [pagePath, expectedDate] of [
+    ['create/compare-adobe.html', '2026-09-28'],
+    ['create/compare-render-apis.html', '2026-11-05'],
+    ['create/compare-ai-design-mcps.html', '2026-12-25'],
+  ] as const) {
+    const html = read(pagePath);
+    const tech = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? '{}');
+    assert.equal(tech['@type'], 'TechArticle', pagePath);
+    assert.equal(tech.dateModified, expectedDate, pagePath);
+    assert.equal(tech.author?.name, 'Lolly Tools', pagePath);
   }
 });
 
@@ -88,6 +116,7 @@ function checkHomepageImages(html: string, sitemap: string) {
   const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? '{}');
   const find = (type: string) => data['@graph'].find((entry: Record<string, unknown>) => entry['@type'] === type);
   const app = find('SoftwareApplication');
+  assert.equal(app.softwareHelp, 'https://lolly.tools/info/');
   const media = 'https://lolly.tools/info/form-media/';
   assert.deepEqual(app.screenshot, [media + 'lab1376.svg', media + 'lab410.svg']);
   assert.equal(app.isRelatedTo.screenshot, media + 'console.svg');

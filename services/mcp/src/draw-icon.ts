@@ -26,7 +26,7 @@ export const DRAW_ICON_TOOL_DEF = {
   title: 'Draw an icon',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
-    'Draw a two-tone brand-matched SVG icon from 2 to 6 strokes on a 24x24 grid (points 2..22, stroke width 2, 2-unit gap, both base and accent parts required). ' +
+    `Draw a two-tone brand-matched SVG icon from ${ICON_DRAW_SCHEMA.properties.shapes.minItems} to ${ICON_DRAW_SCHEMA.properties.shapes.maxItems} strokes on a 24x24 grid (points 2..22, stroke width 2, 2-unit gap, both base and accent parts required). ` +
     'Returns the SVG plus a PNG preview large and at 24/16 px so you can verify legibility and tell the user it was drawn. ' +
     'Check lolly://assets first and reuse an existing icon when present. Do not use for full layouts or general illustrations (use lolly_render instead) or to trace an existing image (use lolly_trace_edges).',
   inputSchema: {
