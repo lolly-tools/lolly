@@ -64,6 +64,7 @@ import { resolveDocsArt, inlineDocsArt, mastheadArtBand } from './docs-art.ts';
 import { pageSealLink, sealPages, type SealTarget } from './page-seal.ts';
 import { type FormCopy, formLanding, guideOpening } from './form.ts';
 import { DOC_LOGOS } from './logos.ts';
+import { htmlToText, indexSections, type SearchRecord } from './search-records.ts';
 // The music genre pages and the background music hub: the pure page model, and the
 // app's own genre list, titles, icons and taglines (all free of the DOM).
 import {
@@ -277,8 +278,8 @@ const stubs: Stub[] = [
 
 // BEGIN GENERATED DOCS pages
 const pages: Page[] = [
-  { slug: 'index', title: 'Lolly: information and documentation', src: 'site.md', canonicalPath: 'index', contentLicense: 'CC-BY-SA-4.0', isLanding: true },
-  { slug: 'quickstart', title: 'Start', src: 'quickstart.md', pathway: 'quickstart', canonicalPath: 'start/quickstart', contentLicense: 'CC-BY-SA-4.0', headingId: 'quickstart', isHub: true },
+  { slug: 'index', title: 'Lolly: information and documentation', src: 'site.md', canonicalPath: 'index', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly is a free, open-source app for graphics, documents, video and print that follow your brand. Read the guides or open the app.', isLanding: true },
+  { slug: 'quickstart', title: 'Start', src: 'quickstart.md', pathway: 'quickstart', canonicalPath: 'start/quickstart', contentLicense: 'CC-BY-SA-4.0', description: 'Open Lolly in a browser, make your first file, then add your logo, colours and fonts. You need no account and nothing to install.', headingId: 'quickstart', isHub: true },
   { slug: 'what-is-lolly', title: 'What is Lolly?', src: 'what-is-lolly.md', pathway: 'quickstart', canonicalPath: 'start/what-is-lolly', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly saves time, attention and tokens. Keep what works as a tool and make the next graphic, document or video on your device, with or without AI.' },
   { slug: 'content-sovereignty', title: 'What is content sovereignty?', src: 'content-sovereignty.md', pathway: 'quickstart', canonicalPath: 'start/content-sovereignty', contentLicense: 'CC-BY-SA-4.0', description: 'Control how content is created, governed, stored and moved: local production, portable work and connected systems, with the limits of each control.' },
   { slug: 'suse-brandfolder', title: 'How SUSE connected Brandfolder to Lolly', src: 'suse-brandfolder.md', pathway: 'quickstart', canonicalPath: 'start/suse-brandfolder', contentLicense: 'CC-BY-SA-4.0', description: 'How Brandfolder integration at SUSE supported adoption and administrator change management before a planned migration, with the evidence scope recorded.' },
@@ -290,10 +291,10 @@ const pages: Page[] = [
   { slug: 'organisation', title: 'Use Lolly at your organisation', src: 'organisation.md', pathway: 'quickstart', canonicalPath: 'start/organisation', contentLicense: 'CC-BY-SA-4.0', description: 'Reach your organisation\'s Lolly, sign in and see what changes with Lolly Work. What stays on your device, and how to leave.' },
   { slug: 'install', title: 'Install Lolly', src: 'install.md', pathway: 'quickstart', canonicalPath: 'start/install', contentLicense: 'CC-BY-SA-4.0', description: 'Every way to get Lolly: the Mac and Windows apps, the App Store, the Android APK, Linux packages, YunoHost and the container image, and how to check a download.' },
   { slug: 'supported-environments', title: 'Supported environments', src: 'supported-environments.md', pathway: 'quickstart', canonicalPath: 'start/supported-environments', contentLicense: 'CC-BY-SA-4.0', description: 'Where the web app\'s WebGPU check has been tested, what to try when your browser is refused and the qualification evidence behind each result.' },
-  { slug: 'creators', title: 'Create', src: 'creators.md', pathway: 'creators', canonicalPath: 'create/creators', contentLicense: 'CC-BY-SA-4.0', headingId: 'lolly-for-creators', isHub: true },
+  { slug: 'creators', title: 'Create', src: 'creators.md', pathway: 'creators', canonicalPath: 'create/creators', contentLicense: 'CC-BY-SA-4.0', description: 'Guides for making graphics, video, print and documents in Lolly: tools, templates, design systems, motion, music and export.', headingId: 'lolly-for-creators', isHub: true },
   { slug: 'using', title: 'Using Lolly', src: 'using.md', pathway: 'creators', canonicalPath: 'create/using', contentLicense: 'CC-BY-SA-4.0', description: 'Open a tool, change what it lets you change, save the result and share it as a link or a .lolly file, then make the home screen and your library your own.' },
   { slug: 'design', title: 'Lolly Design: the free canvas', src: 'design.md', pathway: 'creators', canonicalPath: 'create/design', contentLicense: 'CC-BY-SA-4.0', description: 'Build layouts, decks and motion on Lolly Design\'s free canvas: shape boxes, draw paths, place 3D scenes and tools, add a timeline and present.' },
-  { slug: 'builders', title: 'Automate', src: 'builders.md', pathway: 'builders', canonicalPath: 'build/builders', contentLicense: 'CC-BY-SA-4.0', headingId: 'lolly-for-builders', isHub: true },
+  { slug: 'builders', title: 'Automate', src: 'builders.md', pathway: 'builders', canonicalPath: 'build/builders', contentLicense: 'CC-BY-SA-4.0', description: 'Make files with Lolly from a link, a script, the command line or an AI agent, and build tools and design systems of your own.', headingId: 'lolly-for-builders', isHub: true },
   { slug: 'operators', title: 'Manage', src: 'operators.md', pathway: 'managers', canonicalPath: 'manage/organisation-management', contentLicense: 'CC-BY-SA-4.0', description: 'Run Lolly for a team with Lolly Work: access, roles and policy, shared assets, approvals and the data each part keeps.', headingId: 'lolly-for-operators', isHub: true },
   { slug: 'use-with-dam', title: 'Use Lolly with your existing DAM', src: 'use-with-dam.md', pathway: 'managers', canonicalPath: 'manage/use-with-dam', contentLicense: 'CC-BY-SA-4.0', description: 'Keep your DAM as the source of record while Lolly makes content from approved assets. Responsibilities, access, review, delivery and optional migration.' },
   { slug: 'dam-partners', title: 'Lolly for DAM vendors and implementation partners', src: 'dam-partners.md', pathway: 'managers', canonicalPath: 'manage/dam-partners', contentLicense: 'CC-BY-SA-4.0', description: 'Extend an existing DAM into governed content production: customer workflows, integration responsibilities, evaluation and the freedom to keep or change systems.' },
@@ -417,7 +418,7 @@ const pages: Page[] = [
   { slug: 'build-mobile', title: 'Build the mobile apps', src: 'build-mobile.md', pathway: 'builders', canonicalPath: 'build/build-mobile', contentLicense: 'CC-BY-SA-4.0', description: 'Run the Android app on an emulator or phone and build a signed APK and AAB; iOS has its own page.' },
   { slug: 'build-obs', title: 'Linux packages', src: 'build-obs.md', pathway: 'builders', canonicalPath: 'build/build-obs', contentLicense: 'CC-BY-SA-4.0', description: 'The RPM, deb, Flatpak and Arch recipes in the repository, what each package carries, building with no network, and what the Open Build Service would add.' },
   { slug: 'ios-build', title: 'Building for iOS', src: 'ios-build.md', pathway: 'builders', canonicalPath: 'build/ios-build', contentLicense: 'CC-BY-SA-4.0', description: 'Run Lolly in the iPhone Simulator, sign a build for a device or TestFlight, and release through the protected App Store workflow.' },
-  { slug: 'operate', title: 'Deploy', src: 'operate.md', pathway: 'operators', canonicalPath: 'operate/index', contentLicense: 'CC-BY-SA-4.0', headingId: 'deploy-operate', isHub: true },
+  { slug: 'operate', title: 'Deploy', src: 'operate.md', pathway: 'operators', canonicalPath: 'operate/index', contentLicense: 'CC-BY-SA-4.0', description: 'Run Lolly on Kubernetes, a server of your own or static hosting, then set up sign-in, signing, monitoring and updates.', headingId: 'deploy-operate', isHub: true },
   { slug: 'build-kubernetes', title: 'Run on Kubernetes', src: 'build-kubernetes.md', pathway: 'operators', canonicalPath: 'operate/build-kubernetes', contentLicense: 'CC-BY-SA-4.0', description: 'Install Lolly on your own cluster from the published images and Helm chart, turn on MCP or CA, build your own image, and use the lean and sovereign profiles.' },
   { slug: 'work-platform-deployment', title: 'Install on Kubernetes', src: 'work/platform-deployment.md', pathway: 'operators', canonicalPath: 'operate/platform-deployment', contentLicense: 'MPL-2.0', description: 'Try Lolly Work on a cluster in one command, then install it for production with Helm on K3s, RKE2 or Rancher, and prepare new SLES or openSUSE Leap hosts.' },
   { slug: 'deployment', title: 'Choose a deployment', src: 'deployment.md', pathway: 'operators', canonicalPath: 'operate/deployment', contentLicense: 'CC-BY-SA-4.0', description: 'Pick how Lolly reaches people: hand out the apps, host the web app on Kubernetes or any static server, or add Lolly Work.' },
@@ -445,9 +446,9 @@ const pages: Page[] = [
   { slug: 'without-ai', title: 'Lolly without AI', src: 'without-ai.md', pathway: 'trust', canonicalPath: 'trust/without-ai', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly fills a template with your own words, pictures and data, the same way every time. Where a model can appear and how to keep every one of them out.' },
   { slug: 'ai-stance', title: 'Our AI Stance', src: 'ai-stance.md', pathway: 'trust', canonicalPath: 'trust/ai-stance', contentLicense: 'CC-BY-SA-4.0', description: 'AI is welcome as labour and refused as impersonation. Where Lolly stands on generated content, and the machinery that enforces each commitment.', register: 'stage' },
   { slug: 'ai-features', title: 'Generated once, rendered the same', src: 'ai-features.md', pathway: 'trust', canonicalPath: 'trust/ai-features', contentLicense: 'CC-BY-SA-4.0', description: 'Text-to-speech, upscaling and background removal: generated once, then rendered identically. Why inventing pixels is marked AI and removing them is not.' },
-  { slug: 'eu-ai-act', title: 'AI marking and the EU AI Act', src: 'eu-ai-act.md', pathway: 'trust', canonicalPath: 'trust/eu-ai-act', contentLicense: 'CC-BY-SA-4.0', description: 'Article 50\'s transparency duties and the Commission\'s Code of Practice ask for signed, tamper-evident marks. How Lolly preserves arriving AI marks, declares its own AI operations and verifies files on-device.' },
+  { slug: 'eu-ai-act', title: 'AI marking and the EU AI Act', src: 'eu-ai-act.md', pathway: 'trust', canonicalPath: 'trust/eu-ai-act', contentLicense: 'CC-BY-SA-4.0', description: 'How Lolly keeps the AI marks already in a file, marks its own AI steps and checks files on your device, for Article 50 of the EU AI Act.' },
   { slug: 'beatrice-warde', title: 'Beatrice Warde', src: 'beatrice-warde.md', pathway: 'trust', canonicalPath: 'trust/beatrice-warde', contentLicense: 'CC-BY-SA-4.0', description: 'The typographer whose 1932 lines this project adapted, who proved that the types the whole trade called Garamond had been cut by somebody else entirely.', register: 'stage' },
-  { slug: 'shoulders-of-giants', title: 'Shoulders of giants', src: 'shoulders-of-giants.md', pathway: 'trust', canonicalPath: 'trust/shoulders-of-giants', contentLicense: 'CC-BY-SA-4.0', description: 'The open source projects and people Lolly is built from, and the story of how shared work made it possible: SUSE and three decades of the free desktop, Penpot and Inkscape, WebAssembly, WebGPU and the open models beside them.', pdf: 'shoulders-of-giants.pdf', register: 'stage' },
+  { slug: 'shoulders-of-giants', title: 'Shoulders of giants', src: 'shoulders-of-giants.md', pathway: 'trust', canonicalPath: 'trust/shoulders-of-giants', contentLicense: 'CC-BY-SA-4.0', description: 'The open source projects and people Lolly is built from, including SUSE, Penpot, Inkscape, WebAssembly, WebGPU and the open models.', pdf: 'shoulders-of-giants.pdf', register: 'stage' },
   { slug: 'work-overview', title: 'Lolly Work architecture', src: 'work/overview.md', pathway: 'operators', canonicalPath: 'operate/work-architecture', contentLicense: 'MPL-2.0', description: 'Lolly Work in one page: what stays on the device, what the server holds and serves, the two codebases and the trust model.' },
   { slug: 'work-install', title: 'Install Lolly Work', src: 'work/install.md', pathway: 'operators', canonicalPath: 'operate/install-work', contentLicense: 'MPL-2.0', description: 'From a source checkout to a running instance on one server: try it locally, add PostgreSQL and secrets, then run it with Compose, systemd or YunoHost.' },
   { slug: 'work-ready-made-package', title: 'Install the ready-made package', src: 'work/ready-made-package.md', pathway: 'operators', canonicalPath: 'operate/ready-made-package', contentLicense: 'MPL-2.0', description: 'One Docker Compose folder with Lolly Work, PostgreSQL, the matching web app and automatic HTTPS, with backup, restore and update steps.' },
@@ -1458,80 +1459,8 @@ function shotSize(file: string, from?: string): { w: number; h: number } | null 
 
 // parseCells + headingId now live in @lolly-tools/docs-render (imported above).
 
-// ── Search index ─────────────────────────────────────────────────────────────
-// One record per SECTION, not per page: 41 pages is a list you can read, but the
-// thing a reader actually wants is the paragraph, and a page like authoring-tools
-// is 773 lines across 16 sections. Built from the RENDERED HTML rather than the
-// markdown so the anchors are the ids that exist on the page by construction - 
-// re-deriving them from the source would be a second implementation of
-// headingId() free to drift from the first.
-//
-// Keys are short because this file ships 27 times (once per locale) and is fetched
-// by the reader: p=page slug, t=page title, h=heading, a=anchor, x=text.
-interface SearchRecord { p: string; t: string; h: string; a: string; x: string; i: string }
-
-/** Longest section body kept per record. The lead of a section carries almost all
- *  of its search signal, and an uncapped index is ~4x the size for the tail. */
-const SEARCH_SNIPPET_MAX = 200;
-/** The same budget in UTF-8 bytes. A script that spends three bytes on a
- *  character (Bengali, Hindi, Japanese, Chinese) would otherwise carry an index
- *  three times the size of the English one for the same reading, and the
- *  per-locale ceiling tests/docs-search-index.test.ts holds is in bytes. */
-const SEARCH_SNIPPET_MAX_BYTES = 76;
-const utf8 = new TextEncoder();
-
-/** A section body cut to the character budget, then to the byte budget on a
- *  code-point boundary, so no snippet ends in half a character. */
-function clipSnippet(text: string): string {
-  const chars = Array.from(text.slice(0, SEARCH_SNIPPET_MAX));
-  while (chars.length && utf8.encode(chars.join('')).length > SEARCH_SNIPPET_MAX_BYTES) chars.pop();
-  return chars.join('');
-}
-
-const HTML_ENTITIES: Record<string, string> = {
-  '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ',
-};
-
-/** Rendered HTML → the plain text a human reads, collapsed onto one line. */
-function htmlToText(html: string): string {
-  return html
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&[a-z#0-9]+;/gi, (e) => HTML_ENTITIES[e.toLowerCase()] ?? ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-/** Split one rendered page into per-heading search records. */
-function indexSections(html: string, slug: string, title: string): SearchRecord[] {
-  const records: SearchRecord[] = [];
-  // The page's sidebar glyph (SIDEBAR_ICON), carried on every record so a
-  // consumer can distinguish sections by which page they came from - the app's
-  // spotlight Docs group renders it instead of one generic help icon (plans/103).
-  // '' where a page has no sidebar icon; the consumer falls back.
-  const i = SIDEBAR_ICON[slug] ?? '';
-  const heading = /<h([2-4])\s+id="([^"]*)"[^>]*>([\s\S]*?)<\/h\1>/g;
-  const push = (h: string, a: string, body: string) => {
-    const x = clipSnippet(htmlToText(body));
-    // A heading with no prose under it is still worth finding - it is a place in
-    // the document. One with neither heading nor body is not.
-    if (h || x) records.push({ p: slug, t: title, h, a, x, i });
-  };
-
-  const marks: Array<{ h: string; a: string; start: number; end: number }> = [];
-  for (let m = heading.exec(html); m; m = heading.exec(html)) {
-    marks.push({ h: htmlToText(m[3]!), a: m[2]!, start: m.index, end: heading.lastIndex });
-  }
-
-  // Everything above the first heading belongs to the page itself - on most pages
-  // that intro is the best one-line answer to "what is this page".
-  push('', '', html.slice(0, marks.length ? marks[0]!.start : html.length));
-  marks.forEach((mark, n) => {
-    const next = marks[n + 1];
-    push(mark.h, mark.a, html.slice(mark.end, next ? next.start : html.length));
-  });
-  return records;
-}
+// The search index's records (indexSections) are cut in ./search-records.ts, so a test can
+// read them without running this build.
 
 /** One page's headings in order (h2 to h4), as indexSections reads them. */
 type PageHeadings = Array<{ a: string; h: string }>;
@@ -1632,6 +1561,11 @@ function loadFaqs(lang: Lang = 'en') {
   }
   if (cur) faqs.push({ q: cur.q, a: cur.a.join('\n').trim() });
   return faqs;
+}
+
+/** The questions without the notes to maintainers above the first one, for the Markdown twin. */
+function withoutFaqNotes(md: string): string {
+  return md.replace(/^(# .+\n)[\s\S]*?(?=^## )/m, (_, title: string) => `${title}\nAnswers to common questions about Lolly.\n\n`);
 }
 
 // ── Landing content files (docs/site/*.{json,md}) ────────────────────────────
@@ -2379,7 +2313,7 @@ function renderFaqPage(_md: string, lang: Lang): string {
   return `<section class="faq-section faq-page" id="faq">
   <div class="faq-inner">
     <h1>${esc(t('Questions & answers'))}</h1>
-    <p class="faq-lead">${esc(t('The things people ask most.'))}</p>
+    <p class="faq-lead">${esc(t('Answers to common questions about Lolly.'))}</p>
     <div class="faq-list">
       ${FAQS.map((f, i) => `<details class="faq-item" id="${faqSlug(f.q, i)}">
         <summary class="faq-q"><span>${inline(f.q)}</span><span class="faq-chevron">${FAQ_CHEVRON}</span></summary>
@@ -5690,7 +5624,7 @@ function render(list){
     list.forEach(function(r,n){
       var a=document.createElement('a');
       a.className='docs-search-hit';a.id='docs-hit-'+n;a.setAttribute('role','option');
-      a.href=base+'/'+r.p+'.html'+(r.a?'#'+r.a:'');
+      a.href=base+'/'+LollyDocsRank.docsRecordAddress(r);
       var h=document.createElement('span');h.className='hit-h';h.textContent=r.h||r.t;a.appendChild(h);
       if(r.h){var c=document.createElement('span');c.className='hit-c';c.textContent=r.t;a.appendChild(c);}
       if(r.x){var x=document.createElement('span');x.className='hit-x';x.textContent=r.x;a.appendChild(x);}
@@ -7057,6 +6991,10 @@ const MONTH_INDEX: Record<string, string> = {
   july: '07', august: '08', september: '09', october: '10', november: '11', december: '12',
 };
 
+/** The description in a finished page's head, as a reader sees the text. */
+const descriptionOf = (html: string): string =>
+  htmlToText(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '');
+
 /** Extract an explicit ISO date from English frontmatter or verification lines. */
 function lastCheckedIso(md: string): string | undefined {
   const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(md)?.[1] ?? '';
@@ -7071,6 +7009,14 @@ function lastCheckedIso(md: string): string | undefined {
   if (!candidate) return undefined;
   const dt = new Date(`${candidate}T00:00:00Z`);
   return !Number.isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === candidate ? candidate : undefined;
+}
+
+/** The page's title in a search result, a browser tab and a shared link: the manifest's
+ *  `searchTitle` where it has one. A language without a translation of that line keeps the
+ *  translated page title. */
+function searchTitle(page: Page): string {
+  const line = DOCS_REGISTRY.pages.find(p => p.slug === page.slug)?.searchTitle;
+  return line && (activeLang === 'en' || t(line) !== line) ? t(line) : t(page.title);
 }
 
 function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>, md = '', images: string[] = [], dateModified?: string) {
@@ -7094,7 +7040,7 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // own first sentence, else the site line for the landing page.
   const production = isForm ? loadLandingJson<ProductionCopy>('production.json') : null;
   const description = production
-    ? loadLandingJson<FormCopy>('form.json').intro
+    ? (lang === 'en' && page.description) || loadLandingJson<FormCopy>('form.json').intro
     : (lang !== 'en' && !page.generated && resolvePageSrc(page, lang) !== resolvePageSrc(page, 'en')
       && (!page.description || t(page.description) === page.description) && mdDescription(md))
       || t(page.description || mdDescription(md) || SITE_DESCRIPTION);
@@ -7175,12 +7121,12 @@ ${mast ? mast.band : pathwaysBand('')}
 
   const localeUrl = publicPageUrl(lang, page.slug);
   const shareUrl = PREVIEW_URL + localeUrl.slice(SITE_URL.length);
-  const pageTitle = isLanding ? LANDING_TITLE : `${t(page.title)} - ${TITLE_BRAND}`;
-  const pageFaqQs = FAQ_JSONLD_SLUGS.has(page.slug) ? hubQuestions(md) : [];
+  const pageTitle = isLanding ? LANDING_TITLE : `${searchTitle(page)} - ${TITLE_BRAND}`;
+  const pageFaqQs = page.slug === 'faq' ? loadFaqs(lang) : FAQ_JSONLD_SLUGS.has(page.slug) ? hubQuestions(md) : [];
   const pageJsonLd = production
     ? sideDoorJsonLd({
         name: pageTitle, description, url: localeUrl,
-        appDescription: description + ' ' + production.intro,
+        appDescription: loadLandingJson<FormCopy>('form.json').intro + ' ' + production.intro,
         featureList: [production.title, production.plan, 'MCP'], images,
       })
     : (!page.generated && page.slug !== MUSIC_HUB)
@@ -7674,7 +7620,11 @@ async function build() {
       // it really shows, rather than claiming a translation it doesn't have.
       // The record's `p` is the PATH slug (create/using): the search script builds
       // hrefs as /info/<p>.html, which is exactly the doored file.
-      searchRecords.push(...indexSections(content, pathSlug(page.slug), t(page.title)));
+      searchRecords.push(...indexSections(content, pathSlug(page.slug), t(page.title), {
+        icon: SIDEBAR_ICON[page.slug],
+        keywords: registered?.keywords,
+        ...(page.isLanding ? { intro: descriptionOf(html) } : {}),
+      }));
       guideHeadings.set(pathSlug(page.slug), guideHeadingList(content));
       guideTitles.set(pathSlug(page.slug), t(page.title));
       console.log(`✓  ${localeHref(lang, page.slug)}`);
@@ -7698,7 +7648,8 @@ async function build() {
         // The formats page's table is built at render time; its twin gets the same register as a list.
         const twinSrc = page.slug === 'formats' ? md.replace(FORMATS_TABLE_MARK, formatsMarkdown())
           : page.slug === 'work-status' ? md.replace('{{WORK_DEMO_LINK}}',
-            `[Demo access](${publicPageUrl('en', 'work-status')}#try-the-demo)`) : md;
+            `[Demo access](${publicPageUrl('en', 'work-status')}#try-the-demo)`)
+          : page.slug === 'faq' ? withoutFaqNotes(md) : md;
         const twinBody = stripLogoMarkers(unwrapComponentFences(unwrapFigureFences(unwrapProvenanceMarkers(commentStandaloneProvenanceLines(stripFrontMatter(twinSrc))))));
         const licence = page.contentLicense === 'MPL-2.0'
           ? `Content ([MPL 2.0](${CODE_LICENSE_URL})) · [Lolly Work source](${DOCS_REGISTRY.workImport.repository}/tree/${DOCS_REGISTRY.workImport.commit}) · [lolly.tools](${SITE_URL})`
