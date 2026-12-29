@@ -4,6 +4,7 @@ import DOMPurify from 'dompurify';
 import { currentLang } from '../../i18n.ts';
 import { fetchDocHtml, findDocFragment } from '../docs-rehost.ts';
 import { toAppHref, toReaderHref } from '../docs-nav.ts';
+import { docsPageAddress, docsPageFile } from '../docs-paths.ts';
 import { docsBase, type DocsRecord } from '../search/docs-index.ts';
 
 const pages = new Map<string, Promise<string | null>>();
@@ -83,7 +84,7 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   for (const link of clean.querySelectorAll<HTMLAnchorElement>('a')) {
     const href = link.getAttribute('href') ?? '';
     if (link.hasAttribute('download') && link.closest('.shot-cred') && mediaUrl(href)) continue;
-    const rooted = href.startsWith('#') && !href.startsWith('#/') ? `/info/${rec.p}.html${href}` : href;
+    const rooted = href.startsWith('#') && !href.startsWith('#/') ? `/info/${docsPageAddress(rec.p)}${href}` : href;
     const target = toReaderHref(rooted) ?? toAppHref(rooted)
       ?? (/^(?:#\/|\/t\/|\/info\/)[\w/?#=&%.,:+~@!-]*$/.test(rooted) ? rooted : null);
     if (target) link.setAttribute('href', target);
@@ -114,7 +115,7 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
 /** A missing page keeps the existing Markdown or search-extract fallback. */
 export async function loadDocSection(rec: DocsRecord): Promise<string | null> {
   if (!/^[\w-]+(?:\/[\w-]+)*$/.test(rec.p)) return null;
-  const url = `${docsBase(currentLang())}/${rec.p}.html`;
+  const url = `${docsBase(currentLang())}/${docsPageFile(rec.p)}`;
   let page = pages.get(url);
   if (!page) {
     page = fetchDocHtml({ urls: [url], fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(5000) }) })

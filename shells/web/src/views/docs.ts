@@ -77,7 +77,7 @@ import {
 } from '../lib/docs-nav.ts';
 // The fetch, stub-follow, fragment lookup, rehost and heading scroll are shared
 // with the specification browser (#/document-model) - see lib/docs-rehost.ts.
-import { fetchDocHtml, findDocFragment, rehostFragment, scrollToHeading } from '../lib/docs-rehost.ts';
+import { docPageTitle, fetchDocHtml, findDocFragment, rehostFragment, scrollToHeading } from '../lib/docs-rehost.ts';
 import { analyzeTextSignals } from '../../../../engine/src/text-signals.ts';
 import { extractHtmlText } from './doc-read.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
@@ -269,7 +269,7 @@ export async function mountDocs(
   // The landing keeps the reader's own "Documentation" title: its <title> is the bare
   // site name, which the suffix strip cannot shorten and which says nothing useful
   // in a tab strip.
-  const pageTitle = (doc.querySelector('title')?.textContent || '').replace(/\s*[--]\s*Lolly\s*$/, '').trim();
+  const pageTitle = docPageTitle(doc);
   if (pageTitle && !isLanding) document.title = tRaw('{name} - Lolly', { name: pageTitle });
 
   // The formats page's detail-dialog data rides in an inert `<script type=

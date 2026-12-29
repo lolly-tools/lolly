@@ -19,14 +19,17 @@
  * the section that answers a question, not the page. It reads `fields`, which this
  * module leaves at the original heading > title > body ladder.
  */
+import { docsPageAddress } from '../docs-paths.ts';
 import { fold, scoreHaystack, type SearchField } from './match.ts';
 
 /** One /info page section, as docs/build.ts's indexSections writes the record. Keys are
  *  short because the file ships once per locale and is fetched by readers:
  *  p=page slug, t=page title, h=heading ('' for the page intro), a=anchor
  *  ('' for the page intro), x=body snippet, i=page sidebar-icon key (optional -
- *  absent in indices built before plans/103; the consumer falls back). */
-export interface DocsRecord { p: string; t: string; h: string; a: string; x: string; i?: string }
+ *  absent in indices built before plans/103; the consumer falls back), k=words people
+ *  search for that the page itself does not use (the manifest's `keywords`: optional, on
+ *  a page's intro record alone, matched here and never shown). */
+export interface DocsRecord { p: string; t: string; h: string; a: string; x: string; i?: string; k?: string }
 
 /** A record with its haystacks folded once at load, not per keystroke. `fields` is
  *  the record on its own (Ask reads these); `search` is what the docs search ranks,
@@ -42,6 +45,9 @@ export const TITLE_WEIGHT = 3;
 export const BODY_WEIGHT = 1;
 /** A page's own record matched in its title: above any heading, so pages lead. */
 export const PAGE_TITLE_WEIGHT = 10;
+/** A page's own record matched in its keywords: a page that is about the word, so above any
+ *  heading, but below a page with the word in its title. */
+export const KEYWORDS_WEIGHT = 9;
 /** A page's own record matched somewhere in its contents: below any section's own
  *  text, so a section that uses the term still outranks a page that only contains the term. */
 export const PAGE_CONTENTS_WEIGHT = 0.5;
@@ -66,10 +72,17 @@ export function prepareRecords(records: unknown): PreparedRecord[] {
           heading,
           { text: title, weight: PAGE_TITLE_WEIGHT },
           body,
+          ...(rec.k ? [{ text: fold(rec.k), weight: KEYWORDS_WEIGHT }] : []),
           { text: fold((contents.get(rec.p) ?? []).join(' ')), weight: PAGE_CONTENTS_WEIGHT },
         ];
     return { rec, fields, search };
   });
+}
+
+/** A record's address under its /info base, with its heading: create/using.html#save, or
+ *  formats/svg/ for a generated page. */
+export function docsRecordAddress(rec: Pick<DocsRecord, 'p' | 'a'>): string {
+  return docsPageAddress(rec.p) + (rec.a ? `#${rec.a}` : '');
 }
 
 /** Fold a query and split it into tokens, exactly as the app's search does. */

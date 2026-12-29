@@ -16,6 +16,7 @@
  * than a raw-HTML sink, so the module adds nothing to the primitive-guards R10 ledger.
  */
 import { t } from '../i18n.ts';
+import { DOCS_GENERATED_FOLDERS, isDocsFolder } from './docs-paths.ts';
 
 /**
  * Rewrite an in-fragment `/info/<lang>/<slug>.html` link (± `#anchor`, ± `?query`) to
@@ -36,17 +37,25 @@ import { t } from '../i18n.ts';
  */
 export function toReaderHref(href: string): string | null {
   const m = /^\/info\/((?:[a-z][a-z0-9-]*\/)*)([^/]+?)\.html(?:\?[^#]*)?(?:#(.*))?$/.exec(href);
-  if (!m) return null;
+  if (!m) return generatedReaderHref(href);
   // Prefix segments are a locale (dropped - the reader runs in the app's own),
   // a door directory (kept - since plans/177 it is part of the page's slug:
   // /info/create/using.html ↔ #/docs/create/using), or both, in that order.
-  const DOORS = new Set(['start', 'create', 'build', 'manage', 'operate', 'trust']);
   const segs = m[1] ? m[1].split('/').filter(Boolean) : [];
-  const door = segs.length && DOORS.has(segs[segs.length - 1]!) ? segs[segs.length - 1]! : null;
+  const door = segs.length && isDocsFolder(segs[segs.length - 1]!) ? segs[segs.length - 1]! : null;
   if ((door ? segs.length - 1 : segs.length) > 1) return null; // deeper than lang+door - not a doc page
   const slug = door ? `${door}/${m[2]}` : m[2];
   const anchor = m[3] ? m[3].trim() : '';
   return anchor ? `#/docs/${slug}?h=${encodeURIComponent(anchor)}` : `#/docs/${slug}`;
+}
+
+/** The same for a generated page, whose address is a folder: /info/formats/svg/ and
+ *  /info/de/formats/svg/ open #/docs/formats/svg, and /info/formats/ opens its index. */
+function generatedReaderHref(href: string): string | null {
+  const m = /^\/info\/(?:[a-z]{2}(?:-[a-z]+)?\/)?([a-z]+)\/(?:([a-z0-9-]+)\/)?(?:#(.*))?$/.exec(href);
+  if (!m || !DOCS_GENERATED_FOLDERS.has(m[1]!)) return null;
+  const page = `#/docs/${m[1]}/${m[2] ?? 'index'}`;
+  return m[3] ? `${page}?h=${encodeURIComponent(m[3])}` : page;
 }
 
 /**

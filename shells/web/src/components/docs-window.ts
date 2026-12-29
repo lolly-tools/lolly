@@ -35,6 +35,7 @@ import { enhanceDocsReading } from '../lib/docs-enhance.ts';
 import { ensureLandingStyles } from '../lib/docs-landing.ts';
 import { extractPathways, extractSidebar, rewriteDocLinks, toAppHref, toReaderHref } from '../lib/docs-nav.ts';
 import {
+  docPageTitle,
   fetchDocHtml,
   findDocFragment,
   rehostFragment,
@@ -382,9 +383,7 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
   const isLanding = target.slug === 'index';
   const isImmersive = fragment.classList.contains('docs-immersive');
   if (isLanding || isImmersive) ensureLandingStyles();
-  const pageTitle = (doc.querySelector('title')?.textContent || '')
-    .replace(/\s*[-\u2013\u2014]\s*Lolly\s*$/, '')
-    .trim();
+  const pageTitle = docPageTitle(doc);
   docWin!.title.textContent = !isLanding && pageTitle ? pageTitle : tRaw('Documentation');
 
   const opening = doc.querySelector('.guide-opening');
