@@ -93,15 +93,23 @@ test('the suse pack builds clean: exclusions hold, fonts/tools/envelope complete
         if (!bytes) throw new Error(`Missing packed tool file: ${path}`);
         return Buffer.from(bytes).toString();
       });
-      assert.equal(studio.manifest.inputs.find(input => input.id === 'modelAsset')?.default, 'suse/model/geeko');
+      assert.equal(studio.manifest.inputs.find(input => input.id === 'source')?.default, 'primitive');
+      const model = studio.manifest.inputs.find(input => input.id === 'modelAsset');
+      assert.ok(model);
+      assert.equal(model.default, undefined);
+      assert.equal(model.allowUpload, true);
       for (const file of ['template.html', 'styles.css', 'hooks.js']) {
         assert.deepEqual(Buffer.from(files[`tools/3d-studio/${file}`]!), readFileSync(join(ROOT, 'community/3d-studio', file)));
       }
       assert.ok(!JSON.parse(Buffer.from(files['tools/3d-studio/tool.json']!).toString()).extends);
     }
-    // The SUSE 3D variant offers the OSS sample models, but the configured
-    // community instance already serves the exact same bytes. Do not pay for
-    // duplicate copies in the portable brand pack.
+    // Retired samples must stay out of both tools and the catalog.
+    const retired = JSON.parse(readFileSync(join(ROOT, 'brands/suse/catalog/assets/retired.json'), 'utf8')).retired;
+    const retiredIds = new Set(retired.map((item: { id: string }) => item.id));
+    for (const name of ['geeko', 'geeko-branch', 'geeko-sitting']) {
+      assert.ok(retiredIds.has('suse/model/' + name));
+      assert.ok(!names.some(path => path.endsWith('/' + name + '.glb')));
+    }
     for (const rel of ['assets/cat.glb', 'assets/duck.glb']) {
       assert.ok(!names.includes(`tools/3d/${rel}`), `duplicated community model leaked: ${rel}`);
       assert.ok(!toolsPart.files['3d']?.includes(rel), `tools.json lists omitted community model: ${rel}`);
@@ -113,6 +121,7 @@ test('the suse pack builds clean: exclusions hold, fonts/tools/envelope complete
       { assets: Array<{ id: string; formats?: Array<{ url: string }> }> };
     assert.ok(catalogPart.assets.length > 100);
     for (const a of catalogPart.assets) {
+      assert.ok(!retiredIds.has(a.id), a.id);
       for (const f of a.formats ?? []) {
         if (!f.url.startsWith('/catalog/')) continue;
         assert.ok(files[f.url.slice(1)], `${a.id} references ${f.url} but the bytes are not aboard`);
