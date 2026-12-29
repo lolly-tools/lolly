@@ -2227,7 +2227,7 @@ html[data-a11y-motion="reduce"] .start:has(> .stu-sheet) .be-bulkbar { transitio
 .fonts-status {
   margin: .5rem 0 0;
   font-size: var(--fs-md);
-  color: hsl(var(--destructive));
+  color: hsl(var(--destructive-text));
 }
 
 .fonts-upload-text {
