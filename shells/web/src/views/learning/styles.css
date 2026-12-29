@@ -284,7 +284,8 @@
   }
   .learning-block-selection {
     position: fixed;
-    inset-inline: var(--ui-space-page);
+    left: calc(var(--ui-space-page) + var(--safe-left));
+    right: calc(var(--ui-space-page) + var(--safe-right));
     bottom: var(--ui-space-page);
     z-index: var(--ui-layer-chrome);
     max-width: 850px;
@@ -416,9 +417,9 @@
   }
   .learning-preview {
     position: fixed;
-    inset: var(--sp-7);
+    inset: var(--sp-7) calc(var(--sp-7) + var(--safe-right)) var(--sp-7) calc(var(--sp-7) + var(--safe-left));
     margin: 0;
-    width: calc(100% - 2 * var(--sp-7));
+    width: calc(100% - 2 * var(--sp-7) - var(--safe-left) - var(--safe-right));
     height: calc(100% - 2 * var(--sp-7));
     max-width: none;
     max-height: none;
@@ -549,8 +550,8 @@
       flex-direction: column;
     }
     .learning-preview {
-      inset: var(--sp-4);
-      width: calc(100% - 2 * var(--sp-4));
+      inset: var(--sp-4) calc(var(--sp-4) + var(--safe-right)) var(--sp-4) calc(var(--sp-4) + var(--safe-left));
+      width: calc(100% - 2 * var(--sp-4) - var(--safe-left) - var(--safe-right));
       height: calc(100% - 2 * var(--sp-4));
     }
   }
@@ -835,7 +836,8 @@
       max-width: 100%;
     }
     .learning-block-selection {
-      inset-inline: var(--sp-4);
+      left: calc(var(--sp-4) + var(--safe-left));
+      right: calc(var(--sp-4) + var(--safe-right));
       bottom: var(--sp-4);
     }
     .learning-block-selection .learning-toolbar {

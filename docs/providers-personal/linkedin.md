@@ -80,7 +80,7 @@ their servers as theirs.
 
 ## Verify
 
-Desktop app → /profile → Connected services → LinkedIn → Connect (tick "Stay
+Desktop app → /profile → Connected services → Posting → LinkedIn → Connect (tick "Stay
 connected on this device" to test custody). Your own browser opens, LinkedIn
 asks for consent to the two products' scopes, the tab says you can return, and
 the row shows your name. Then export a PNG → Send to LinkedIn → the status link

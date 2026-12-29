@@ -899,21 +899,21 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view #connections-body > .profile-group:first-of-type { margin-top: var(--sp-7); }
 .profile-view .profile-group-sum,
 .profile-view .profile-row-sum,
-.profile-view .pconn-sync-choices-sum,
+.profile-view .pconn-fold-sum,
 .profile-view .feature-flag-cluster-sum {
   display: flex; align-items: center; cursor: pointer; list-style: none;
 }
 .profile-view .profile-group-sum::after,
 .profile-view .profile-row-sum::after,
-.profile-view .pconn-sync-choices-sum::after,
+.profile-view .pconn-fold-sum::after,
 .profile-view .feature-flag-cluster-sum::after { content: none; }
 .profile-view .profile-group-sum:focus-visible,
 .profile-view .profile-row-sum:focus-visible,
-.profile-view .pconn-sync-choices-sum:focus-visible,
+.profile-view .pconn-fold-sum:focus-visible,
 .profile-view .feature-flag-cluster-sum:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; border-radius: var(--ui-radius-control); }
 .profile-view .profile-group[open] > summary .profile-collapse-chev,
 .profile-view .profile-row[open] > summary .profile-collapse-chev,
-.profile-view .pconn-sync-choices[open] > summary .profile-collapse-chev,
+.profile-view .pconn-fold[open] > summary .profile-collapse-chev,
 .profile-view .feature-flag-cluster[open] > summary .profile-collapse-chev { transform: rotate(90deg); }
 .profile-view .profile-group-sum { gap: var(--sp-6); min-height: 52px; }
 .profile-view .profile-group-title { flex: 1 1 auto; margin: 0; font-size: var(--fs-lg); font-weight: 600; color: var(--ui-color-text-default); }
@@ -958,17 +958,26 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view .profile-rows + [data-creative-apps] .profile-app-list > :first-child { border-top: 1px solid var(--ui-color-border-default); }
 /* A colour key as a row's mark (Storage): the bar's swatch, centred in the mark box. */
 .profile-view .profile-mark > .store-chip-sw { margin: auto; width: calc(12px * var(--a11y-fs)); height: calc(12px * var(--a11y-fs)); }
+/* A row with a raised button at its end keeps the button's shadow whole. */
+.profile-view .profile-rows:has(> .profile-app-row) { overflow: visible; }
 /* Connected services (plans/129): the service rows' own parts. */
 .profile-view .pconn-account { font-weight: 600; font-size: var(--fs-md); }
 .profile-view .pconn-note { display: block; opacity: .75; font-size: var(--fs-sm); margin-top: 2px; }
 .profile-view .pconn-account .pconn-note { font-weight: 400; }
 .profile-view .pconn-persist { display: flex; align-items: center; gap: .4rem; font-size: var(--fs-md); opacity: .9; }
-/* "Make this my export home" (plans/138 A1): the same inline-check idiom as
-   the persist toggle, tinted with the brand accent when it is the live choice. */
-.profile-view .pconn-home { display: flex; align-items: center; gap: .4rem; margin-top: .45rem; font-size: var(--fs-md); opacity: .9; }
-.profile-view .profile-row-body > .pconn-home { margin-top: 0; }
-.profile-view .pconn-home:has(input:checked) { opacity: 1; font-weight: 600; color: hsl(var(--brand-c1, var(--ring))); }
-.profile-view .pconn-cred { border: 1px solid hsl(var(--border) / .6); border-radius: var(--radius-md); padding: .55rem .8rem; margin-top: .6rem; }
+/* What a service does, one line each: a glyph, the name with a line under the name, and a
+   switch where there is a choice. Hairlines tell the lines apart, as in the list above. */
+.profile-view .profile-row-body > .pconn-uses { justify-self: stretch; list-style: none; padding: 0; }
+.profile-view .pconn-uses > li + li { border-top: 1px solid var(--ui-color-border-default); }
+.profile-view .pconn-uses + .pconn-uses { margin-top: calc(-1 * var(--sp-5)); border-top: 1px solid var(--ui-color-border-default); }
+.profile-view .pconn-use { display: flex; align-items: center; gap: var(--sp-6); min-height: 48px; padding: var(--sp-4) 0; }
+.profile-view label.pconn-use { cursor: pointer; }
+.profile-view .pconn-use .profile-mark { color: var(--ui-color-text-muted); }
+.profile-view .pconn-use-text { flex: 1 1 auto; min-width: 0; font-size: var(--fs-md); font-weight: 500; color: var(--ui-color-text-default); }
+.profile-view .pconn-use-text .pconn-note { font-weight: 400; }
+/* Everything about the synced copy, lined up under the entry's name. */
+.profile-view .pconn-use-more { display: grid; gap: var(--sp-5); padding: 0 0 var(--sp-6) calc(var(--profile-mark-size) + var(--sp-6)); }
+.profile-view .pconn-use-more > * { margin: 0; }
 .profile-view .pconn-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem .8rem; }
 .profile-view .pconn-form[hidden] { display: none; }
 .profile-view .pconn-field { display: flex; flex-direction: column; gap: .25rem; font-size: var(--fs-md); }
@@ -976,25 +985,20 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view .pconn-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .profile-view .pconn-status { font-size: var(--fs-md); opacity: .85; }
 .profile-view .pconn-status:empty { display: none; }
-/* Device sync: the choice a conflict or a first join asks for, the list of
-   earlier copies, and where this device can sync (views/profile-sync.ts). */
-.profile-view .pconn-sync-choice { margin-block: .6rem; }
-.profile-view .pconn-sync-choice > p { margin: 0 0 .5rem; }
-.profile-view .pconn-restore { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .4rem; }
+.profile-view .pconn-state:empty { display: none; }
+.profile-view .pconn-state { flex: none; display: inline-flex; }
+/* The choice a conflict or a first join asks for, and the earlier copies. */
+.profile-view .pconn-sync-choice { padding: var(--sp-6); border-radius: var(--radius-md); background: var(--ui-color-selection-surface); display: grid; gap: var(--sp-5); font-size: var(--fs-md); }
+.profile-view .pconn-sync-choice > p { margin: 0; }
+.profile-view .pconn-restore { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: .4rem; }
 .profile-view .pconn-restore > li { justify-content: space-between; font-size: var(--fs-md); }
-/* The sync group's body stacks its parts on one rhythm (they used to rely on the
-   old sub-block's spacing). */
-.profile-view [data-pconn-group="sync"] > .profile-group-body { display: grid; gap: var(--sp-6); }
-.profile-view [data-pconn-group="sync"] > .profile-group-body > * { margin: 0; }
-.profile-view .pconn-sync-choices-sum { gap: var(--sp-4); min-height: var(--ui-size-target); font-size: var(--fs-md); font-weight: 500; color: var(--ui-color-text-default); }
-.profile-view .pconn-sync-choices-sum > span { flex: 1 1 auto; }
-.profile-view .pconn-choices { list-style: none; margin: var(--sp-4) 0 0; padding: 0; border: 1px solid var(--ui-color-border-default); border-radius: var(--radius-md); }
-.profile-view .pconn-choice { display: flex; align-items: center; gap: var(--sp-6); padding: var(--sp-5) var(--sp-7); font-size: var(--fs-md); }
-.profile-view .pconn-choice + .pconn-choice { border-top: 1px solid var(--ui-color-border-default); }
-.profile-view .pconn-choice-text { flex: 1 1 auto; min-width: 0; }
-.profile-view .pconn-choice-name { font-weight: 500; color: var(--ui-color-text-default); }
-.profile-view .pconn-choice-state { flex: none; font-size: var(--fs-sm); color: var(--ui-color-text-muted); }
-.profile-view .pconn-choice[data-state="unavailable"] :is(.pconn-choice-text, .profile-mark) { opacity: .6; }
+/* A setting most people leave alone, folded inside a row. */
+.profile-view .pconn-fold { justify-self: stretch; }
+.profile-view .pconn-fold-sum { gap: var(--sp-4); min-height: var(--ui-size-target); font-size: var(--fs-md); font-weight: 500; color: var(--ui-color-text-default); }
+.profile-view .pconn-fold-sum > span:first-child { flex: 1 1 auto; }
+.profile-view .pconn-fold-body { display: grid; gap: var(--sp-5); justify-items: start; }
+.profile-view .pconn-fold-body > * { margin: 0; }
+.profile-view .pconn-fold-body > .pconn-form { justify-self: stretch; }
 
 
 /* ── Design systems: compact index rows, each led by a cover in the system's

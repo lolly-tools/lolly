@@ -99,7 +99,6 @@ export interface ProfileViewCtx {
   colourwayName: string | null;
   connectionsDetails: HTMLDetailsElement | null;
   connectionsLoaded: boolean;
-  syncLoaded: boolean;
   identityDetails: HTMLDetailsElement | null;
   PROVIDER_LABELS: Record<string, string>;
   identityStatus: IdentityStatus | null;

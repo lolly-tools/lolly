@@ -41,7 +41,7 @@
 @layer views {
   .is-locked-tool #render-pill { display: none; }
   .locked-instructions { margin: 0 0 12px; color: var(--ui-color-text-muted); font-size: var(--fs-sm); }
-  .locked-actions { position: fixed; z-index: 45; inset-inline: 0; bottom: calc(var(--safe-bottom, 0px) + var(--vv-bottom, 0px)); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 10px 12px; background: var(--ui-color-surface-raised); border-top: 1px solid var(--ui-color-border-default); }
+  .locked-actions { position: fixed; z-index: 45; inset-inline: 0; bottom: calc(var(--safe-bottom, 0px) + var(--vv-bottom, 0px)); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 10px calc(12px + var(--safe-right)) 10px calc(12px + var(--safe-left)); background: var(--ui-color-surface-raised); border-top: 1px solid var(--ui-color-border-default); }
   .locked-actions > :is(button,select) { min-height: 44px; }
   .locked-actions > select { width: auto; max-width: 7em; }
   .locked-actions-menu { display: flex; flex-direction: column; min-width: 220px; max-height: min(60dvh, 480px); overflow: auto; }

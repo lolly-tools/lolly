@@ -22,10 +22,10 @@
   position: fixed;
   /* Centered over the bar; the --vv-* offsets keep it on the visible viewport
      while pinch-zoomed, same as the footer it docks to. */
-  left: var(--vv-left, 0px);
-  right: var(--vv-right, 0px);
+  left: calc(var(--vv-left, 0px) + var(--safe-left));
+  right: calc(var(--vv-right, 0px) + var(--safe-right));
   margin-inline: auto;
-  width: min(40rem, calc(100vw - 2rem));
+  width: min(40rem, calc(var(--side-clear-w) - 2rem));
   z-index: 60; /* above the footer (50) - they read as one stacked unit */
   display: flex;
   flex-direction: column;
@@ -42,7 +42,7 @@
   /* A side or top the system holds stays clear, and --vv-top follows the keyboard. */
   top: calc(max(clamp(3.5rem, 13vh, 7.25rem), calc(var(--safe-top, 0px) + var(--sp-4))) + var(--vv-top, 0px));
   bottom: auto;
-  width: min(48rem, calc(100% - 1.5rem));
+  width: min(48rem, calc(100% - 1.5rem - var(--safe-left) - var(--safe-right)));
   z-index: 9600;
   background: color-mix(in oklab, var(--ui-color-surface-raised) 94%, var(--ui-color-surface-overlay));
   -webkit-backdrop-filter: blur(18px);

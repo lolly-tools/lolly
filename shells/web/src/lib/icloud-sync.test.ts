@@ -6,22 +6,24 @@
  */
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { icloudReady, icloudState, icloudSyncRemote, readFrame } from './icloud-sync.ts';
+import { icloudAccount, icloudReady, icloudState, icloudSyncRemote, readFrame } from './icloud-sync.ts';
 import { SyncConflictError } from './sync-remote.ts';
 import { runSyncRemoteConformance } from './sync-remote-conformance.ts';
-import { syncChoicesFor, type ShellFacts } from './sync-choices.ts';
+import { availableSyncProviders, currentSyncConfig, readICloud, resetSyncServiceForTests, startSync } from './sync-service.ts';
+import { resetSyncConfigForTests, saveSyncConfig } from './sync-config.ts';
 
 const page = globalThis as unknown as Record<string, unknown>;
 Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: 'iPhone', maxTouchPoints: 5 } });
 
 interface Row { rev: string; updatedAt: number; bytes: Uint8Array }
-let rows = new Map<string, Row>(), seq = 0, status = 'ready', fault = '';
+let rows = new Map<string, Row>(), seq = 0, status = 'ready', fault = '', account = '_one';
 const metaOf = (row: Row) => ({ rev: row.rev, updatedAt: row.updatedAt, size: row.bytes.length });
 
 function app(): void {
-  rows = new Map(); seq = 0; status = 'ready'; fault = '';
+  rows = new Map(); seq = 0; status = 'ready'; fault = ''; account = '_one';
   const internals = { invoke: async (cmd: string, args: unknown, options?: { headers: Record<string, string> }): Promise<unknown> => {
     if (cmd === 'icloud_status') return status;
+    if (cmd === 'icloud_account') return account;
     // The app rejects with a plain string.
     if (fault) return Promise.reject(fault);
     if (cmd === 'icloud_put') {
@@ -61,6 +63,22 @@ test('a browser, and an app without iCloud, answer unsupported', async () => {
   assert.equal(await icloudSyncRemote().canSyncSilently!(), false, 'no automatic sync while signed out');
 });
 
+test('another Apple Account is another place: what was synced under the first one is no history for it', async () => {
+  resetSyncConfigForTests(); resetSyncServiceForTests();
+  assert.equal(await icloudAccount(), '', 'a browser has none');
+  app();
+  await startSync('icloud');
+  await saveSyncConfig({ lastSyncedRev: 'k1', dirty: false });
+  assert.equal((await currentSyncConfig()).lastSyncedRev, 'k1');
+  account = '';                                          // the app could not say
+  assert.equal((await currentSyncConfig()).lastSyncedRev, 'k1', 'not knowing is not a change');
+  account = '_two';
+  const cfg = await currentSyncConfig();
+  assert.equal(cfg.lastSyncedRev, null);
+  assert.equal(cfg.dirty, true);
+  resetSyncConfigForTests(); resetSyncServiceForTests();
+});
+
 test('each refusal is said in words, and only a changed copy is a conflict', async () => {
   app();
   const remote = icloudSyncRemote();
@@ -74,14 +92,15 @@ test('each refusal is said in words, and only a changed copy is a conflict', asy
 
 test('an empty frame is nothing stored', () => { assert.equal(readFrame(new ArrayBuffer(0)), null); });
 
-test('the choice list: iCloud leads when it works, says what to do when signed out, and is not mentioned without the entitlement', () => {
-  const facts = (icloud?: ShellFacts['icloud']): ShellFacts => ({ shell: 'ios', mac: false, folderPicker: false, connected: new Set(), syncKinds: new Set(['s3']), mobileSignIn: new Set(), icloud });
-  const find = (icloud?: ShellFacts['icloud']) => syncChoicesFor(facts(icloud)).find((c) => c.id === 'icloud');
-  const row = (icloud: ShellFacts['icloud']) => find(icloud)!;
-  assert.equal(syncChoicesFor(facts('ready'))[0]!.id, 'icloud');
-  assert.equal(row('ready').state, 'ready');
-  assert.equal(row('signed-out').state, 'setup');
-  assert.match(row('signed-out').note, /Settings app/);
-  assert.equal(find('unsupported'), undefined);
-  assert.equal(find(), undefined);
+test('sync offers iCloud only while the app says iCloud is ready', async () => {
+  const offered = async () => { const state = await readICloud(); return { state, listed: availableSyncProviders().some((p) => p.kind === 'icloud') }; };
+  assert.deepEqual(await offered(), { state: 'unsupported', listed: false }, 'a browser is not asked');
+  app();
+  assert.deepEqual(await offered(), { state: 'ready', listed: true });
+  for (const answer of ['signed-out', 'unavailable'] as const) {
+    status = answer;
+    assert.deepEqual(await offered(), { state: answer, listed: false });
+  }
+  status = 'an app without the entitlement';
+  assert.deepEqual(await offered(), { state: 'unsupported', listed: false });
 });

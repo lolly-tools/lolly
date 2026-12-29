@@ -25,7 +25,7 @@ import { getFieldPolicy } from '../../lib/field-policy.ts';
 import { updatesRowHtml } from '../profile-updates.ts';
 import { isThemeLockedByOrg } from '../../lib/org-first-experience.ts';
 import { backHomeHtml } from '../../components/back-pill.ts';
-import { DEFAULT_HEADSHOT, FIELD_LABELS, NAV_SECTIONS, groupSummaryRow, infoDot, pulseHighlight, skeletonRow, summaryRow, visibleProfileSections } from './shared.ts';
+import { DEFAULT_HEADSHOT, FIELD_LABELS, NAV_SECTIONS, infoDot, pulseHighlight, skeletonRow, summaryRow, visibleProfileSections } from './shared.ts';
 import { bindOp, type ProfileViewCtx } from './context.ts';
 
 /** The whole page markup in one write: the nav rail and every settings card. */
@@ -196,18 +196,10 @@ export function renderShell(pv: ProfileViewCtx): void {
         </div>
       </details>
 
-      ${/* Sync across devices is the last group of this card, not a card of its own:
-           it syncs THROUGH the storage services grouped right above it, so the two
-           were always one subject. Both bodies mount lazily when the card opens;
-           an old ?focus=sync-section link opens this group too. */''}
       <details class="profile-card profile-collapse section-card" id="connections-section"${pv.rows.startOpen('connections-section')}>
         ${summaryRow('connections-section', t('Connected services'))}
         <div class="profile-collapse-body section-card-body">
           <div id="connections-body">${skeletonRow()}</div>
-          <details class="profile-group" data-pconn-group="sync"${pv.focusSync ? ' open' : ''}>
-            ${groupSummaryRow(t('Sync across devices'))}
-            <div class="profile-group-body" id="sync-body">${skeletonRow()}</div>
-          </details>
         </div>
       </details>
 

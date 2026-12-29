@@ -25,6 +25,13 @@
  *      system bar; an edge offset written with it alone is the defect.
  *   4. ZERO IS FREE. Every reference is a sum or a max() with the inset, so with
  *      no inset (a desktop, a phone in portrait) each value computes as before.
+ *   5. STATED ONCE. base.css holds every page between the bars with one rule on
+ *      the page's own container, and does the same for a modal dialog. A page
+ *      that pads its container itself answers for the bars in that rule, and
+ *      nothing inside a page that already stands clear adds the inset again.
+ *   6. THE MIDDLE MOVES TOO. A box centred on the screen is centred between the
+ *      bars instead: --side-clear-w is the width left and --side-clear-shift is
+ *      how far the middle moves.
  *
  * Structural like mobile-chrome-contract.test.ts: no distance is pinned, only
  * the reference a later edit drops by accident while retuning one.
@@ -131,7 +138,8 @@ function arms(selector: string): string[] {
 function targets(rule: Rule, cls: string): boolean {
   const token = new RegExp(`\\.${cls}(?![-\\w])`);
   return arms(rule.selector).some((arm) => {
-    const last = arm.split(/[\s>+~]+/).pop() ?? '';
+    // Spaces inside :is(.a, .b) belong to the one compound, not between two.
+    const last = arm.replace(/\([^()]*\)/g, (list) => list.replace(/\s+/g, '')).split(/[\s>+~]+/).pop() ?? '';
     return token.test(last) && !last.includes('::');
   });
 }
@@ -158,6 +166,11 @@ test('tokens.css derives each chrome inset from its own side only', () => {
     // The gutter stays the floor, so no inset means the old distance exactly.
     assert.match(chrome, /^max\(\s*var\(\s*--chrome-inset\s*\)/, `--chrome-inset-${side} keeps --chrome-inset as its floor`);
   }
+  // What is left between the bars, and how far its middle sits from the screen's.
+  // The signs matter: a bar on the left moves the middle right, which is a positive translate.
+  const flat = (name: string): string => value(name).replace(/\s+/g, '');
+  assert.equal(flat('--side-clear-w'), 'calc(100vw-var(--safe-left)-var(--safe-right))');
+  assert.equal(flat('--side-clear-shift'), 'calc((var(--safe-left)-var(--safe-right))/2)');
 });
 
 // ── 2 and 3. Every sheet ─────────────────────────────────────────────────────
@@ -203,12 +216,149 @@ test('a left-edge declaration never reads the right inset, nor a right-edge one 
     'The two side insets are unrelated values; each edge reads its own:\n  ' + offenders.join('\n  '));
 });
 
+/** The values of one declaration, split on top-level spaces (`calc()` stays whole). */
+function parts(value: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of value.replace(/\s*!important\s*$/, '')) {
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    if (/\s/.test(ch) && depth === 0) { if (cur) out.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+const ANY_LEFT = /--(?:safe|chrome-inset)-left\b/;
+const ANY_RIGHT = /--(?:safe|chrome-inset)-right\b/;
+
+test('a four-side shorthand holds the right inset second and the left inset fourth', () => {
+  // `padding: top right bottom left`. The two are easy to swap, and swapped they look
+  // right on a screen with a bar on neither side. A shorter form gives both sides one
+  // value, and one side's inset on both sides is wrong on every device that has a bar.
+  const offenders: string[] = [];
+  for (const file of allSheets()) {
+    for (const rule of rules(read(file))) {
+      for (const [prop, value] of decls(rule.body)) {
+        if (!/^(padding|margin|inset)$/.test(prop) || !(ANY_LEFT.test(value) || ANY_RIGHT.test(value))) continue;
+        const p = parts(value);
+        const ok = p.length === 4 && !ANY_LEFT.test(p[0]! + p[1]! + p[2]!) && !ANY_RIGHT.test(p[0]! + p[2]! + p[3]!);
+        if (!ok) offenders.push(`${where(file, rule)} { ${prop}: ${value} }`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], 'Each side of a shorthand reads its own inset:\n  ' + offenders.join('\n  '));
+});
+
+// ── The page container ───────────────────────────────────────────────────────
+
+/** Views that draw to both edges and place their own controls (guarded one by one below). */
+const EDGE_TO_EDGE = ['tool-view', 'gallery-view', 'catalog-view', 'projects-view', 'docs-view'];
+
+test('one rule in base.css holds every page between the side bars', () => {
+  const shared = rules(read('styles/parts/base.css')).filter((r) =>
+    r.selector.startsWith('.app-view') && decls(r.body).some(([p]) => p === 'padding-left' || p === 'padding-right'));
+  assert.equal(shared.length, 1, 'base.css states the allowance once');
+  const rule = shared[0]!;
+  const not = /^\.app-view:not\(([^()]*)\)$/.exec(rule.selector);
+  assert.ok(not, `the shared rule is .app-view:not(...), not "${rule.selector}"`);
+  assert.deepEqual(arms(not[1]!).map((a) => a.slice(1)).sort(), [...EDGE_TO_EDGE].sort(),
+    'a view leaves the shared rule only when it places its own controls; add it here and to SIDE_SURFACES together');
+  assert.ok(!rule.at.some((a) => a.startsWith('@media')), 'the rule holds at every width');
+  assert.deepEqual(Object.fromEntries(decls(rule.body)),
+    { 'padding-left': 'var(--safe-left)', 'padding-right': 'var(--safe-right)' });
+});
+
+/** The classes main.ts puts on the page container, one route at a time. */
+function pageClasses(): string[] {
+  const main = readFileSync(join(SRC_DIR, 'main.ts'), 'utf8');
+  const found = [...main.matchAll(/viewClasses:\s*\[([^\]]*)\]/g)].flatMap((m) => [...m[1]!.matchAll(/'([-\w]+)'/g)].map((c) => c[1]!));
+  assert.ok(found.length > 20, 'main.ts names the page classes in its route table');
+  return [...new Set(found)];
+}
+
+test('a page that pads its own container still answers for the side bars', () => {
+  // The shared rule sits in the first layer, so any side padding on the same element
+  // replaces the allowance. Each page class is checked in every sheet and at every width.
+  // Batch is left out: everything there is in .pro-wrap, which is laid on the screen and
+  // checked in the next test. `.platform-layout` is a column inside the page that some
+  // utilities name after the page.
+  const offenders: string[] = [];
+  const own = pageClasses().filter((c) => !EDGE_TO_EDGE.includes(c) && c !== 'pro-view');
+  for (const file of allSheets()) {
+    const inPage = rules(read(file)).filter((r) => !/\.platform-layout\b/.test(r.selector));
+    for (const cls of own) {
+      for (const rule of inPage.filter((r) => targets(r, cls))) {
+        for (const [prop, value] of decls(rule.body)) {
+          const left = /^padding(-left|-inline|-inline-start|-inline-end)?$/.test(prop);
+          const right = /^padding(-right|-inline|-inline-start|-inline-end)?$/.test(prop);
+          if ((left && !ANY_LEFT.test(value)) || (right && !ANY_RIGHT.test(value))) {
+            offenders.push(`${where(file, rule)} { ${prop}: ${value} }`);
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(offenders, [],
+    'Side padding on the page container replaces the shared allowance, so the rule must carry both insets:\n  ' + offenders.join('\n  '));
+});
+
+test('nothing inside a page that already stands clear adds the inset again', () => {
+  // Batch: base.css pads .pro-wrap with an important rule, and every row is inside.
+  const wrap = rules(read('styles/parts/base.css')).filter((r) => targets(r, 'pro-wrap')).flatMap((r) => decls(r.body)).filter(([p]) => p === 'padding');
+  assert.equal(wrap.length, 1, 'base.css pads .pro-wrap once');
+  assert.match(wrap[0]![1], ANY_LEFT);
+  assert.match(wrap[0]![1], ANY_RIGHT);
+  // What may still read an inset in Batch's sheets is laid on the screen, not in the page.
+  const onScreen = ['pro-blocks-panel', 'fmt-pop'];
+  const offenders = ['pro/pro.css', 'pro/factory-lenses.css'].flatMap((file) => rules(read(file))
+    .filter((r) => (ANY_LEFT.test(r.body) || ANY_RIGHT.test(r.body)) && !onScreen.some((cls) => targets(r, cls)))
+    .map((r) => where(file, r)));
+  // History: the window's own padding carries the insets for its header, toolbar and body.
+  for (const cls of ['app-history-header', 'app-history-toolbar', 'app-history-window-body']) {
+    for (const r of rules(read('views/history.css')).filter((h) => targets(h, cls))) {
+      if (ANY_LEFT.test(r.body) || ANY_RIGHT.test(r.body)) offenders.push(where('views/history.css', r));
+    }
+  }
+  assert.deepEqual(offenders, [], 'These rows stand inside a container that already carries both insets:\n  ' + offenders.join('\n  '));
+});
+
+// ── The middle of the screen ─────────────────────────────────────────────────
+
+test('a modal dialog stands between the side bars unless its own sheet says otherwise', () => {
+  const rule = rules(read('styles/parts/base.css')).find((r) => r.selector === ':where(dialog:modal)');
+  assert.ok(rule, 'base.css places every modal dialog, at no specificity so a dialog can still place itself');
+  const d = Object.fromEntries(decls(rule.body));
+  assert.equal(d.left, 'var(--safe-left)');
+  assert.equal(d.right, 'var(--safe-right)');
+  // The browser's own widest dialog, less the bars.
+  assert.equal(d['max-width'], 'calc(100% - 6px - 2em - var(--safe-left) - var(--safe-right))');
+});
+
+test('a fixed box centred with a translate is centred between the bars', () => {
+  // left: 50% is the middle of the screen, and the bar takes its width from one side only.
+  const centred = /^(?:50%|50% auto)$/;
+  const offenders = allSheets().flatMap((file) => rules(read(file)).filter((r) => {
+    const d = decls(r.body);
+    return d.some(([p, v]) => p === 'position' && v === 'fixed')
+      && d.some(([p, v]) => /^(left|inset-inline|inset-inline-start)$/.test(p) && centred.test(v))
+      && !d.some(([p, v]) => /^(transform|translate)$/.test(p) && /--side-clear-shift\b/.test(v));
+  }).map((r) => where(file, r)))
+    // Settings' store selection bar is still centred on the whole screen.
+    .filter((o) => !/^styles\/parts\/profile\.css:\d+ \.store-selbar$/.test(o));
+  assert.deepEqual(offenders, [], 'Add --side-clear-shift to the translate that centres the box:\n  ' + offenders.join('\n  '));
+});
+
 // ── The surfaces under guard ─────────────────────────────────────────────────
 
 const CHROME_LEFT = /var\(\s*--chrome-inset-left\b/;
 const CHROME_RIGHT = /var\(\s*--chrome-inset-right\b/;
 const SAFE_LEFT = /var\(\s*--safe-left\b/;
 const SAFE_RIGHT = /var\(\s*--safe-right\b/;
+/** The width between the bars. */
+const CLEAR_W = /var\(\s*--side-clear-w\b/;
 
 /**
  * Each surface that is pinned to a side edge, the property that pins or pads
@@ -255,6 +405,35 @@ const SIDE_SURFACES: Array<{ cls: string; file: string; prop: string; need: RegE
   { cls: 'asset-picker-panel', file: 'styles/picker.css', prop: 'padding-right', need: [SAFE_RIGHT], why: 'the asset picker on a phone' },
   { cls: 'tmpl-chooser-panel', file: 'styles/template-chooser.css', prop: 'left',  need: [SAFE_LEFT],  why: 'the template chooser' },
   { cls: 'tmpl-chooser-panel', file: 'styles/template-chooser.css', prop: 'right', need: [SAFE_RIGHT], why: 'the template chooser' },
+  // The views the shared page rule leaves out: each places its own columns.
+  { cls: 'gallery',  file: 'styles/parts/native-view-tabs.css', prop: 'margin-left',  need: [SAFE_LEFT],  why: "the gallery's cards" },
+  { cls: 'gallery',  file: 'styles/parts/native-view-tabs.css', prop: 'margin-right', need: [SAFE_RIGHT], why: "the gallery's cards" },
+  { cls: 'catalog',  file: 'styles/parts/native-view-tabs.css', prop: 'margin-left',  need: [SAFE_LEFT],  why: "the catalog's cards" },
+  { cls: 'catalog',  file: 'styles/parts/native-view-tabs.css', prop: 'margin-right', need: [SAFE_RIGHT], why: "the catalog's cards" },
+  { cls: 'projects', file: 'styles/parts/native-view-tabs.css', prop: 'margin-left',  need: [SAFE_LEFT],  why: 'the Projects cards' },
+  { cls: 'projects', file: 'styles/parts/native-view-tabs.css', prop: 'margin-right', need: [SAFE_RIGHT], why: 'the Projects cards' },
+  { cls: 'docs-reader-grid', file: 'styles/parts/docs.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: 'the documentation page' },
+  { cls: 'docs-reader-grid', file: 'styles/parts/docs.css', prop: 'padding-right', need: [SAFE_RIGHT], why: 'the documentation page' },
+  { cls: 'docs-sitemap-slot', file: 'styles/parts/docs.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: 'the documentation site map' },
+  { cls: 'docs-sitemap-slot', file: 'styles/parts/docs.css', prop: 'padding-right', need: [SAFE_RIGHT], why: 'the documentation site map' },
+  // Sheets that reach both edges and pad their controls in.
+  { cls: 'fmt-pop',        file: 'styles/parts/export-format-picker.css', prop: 'inset', need: [SAFE_LEFT, SAFE_RIGHT], why: 'the export format sheet' },
+  { cls: 'filter-popover', file: 'styles/parts/gallery.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: 'the filter sheet' },
+  { cls: 'filter-popover', file: 'styles/parts/gallery.css', prop: 'padding-right', need: [SAFE_RIGHT], why: 'the filter sheet' },
+  { cls: 'ds-room-nav',    file: 'styles/parts/start-bar.css', prop: 'padding', need: [SAFE_LEFT, SAFE_RIGHT], why: "Design System Setup's room bar" },
+  { cls: 'tl-panel',       file: 'styles/parts/editor.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: "Design's timeline" },
+  { cls: 'tl-panel',       file: 'styles/parts/editor.css', prop: 'padding-right', need: [SAFE_RIGHT], why: "Design's timeline" },
+  { cls: 'ctx-sheet-host', file: 'styles/parts/folders.css', prop: 'padding', need: [SAFE_LEFT, SAFE_RIGHT], why: 'the long-press menu sheet' },
+  { cls: 'tr-panel',         file: 'styles/parts/transcript.css', prop: 'padding-left', need: [SAFE_LEFT], why: 'the transcript panel at full width' },
+  { cls: 'pro-blocks-panel', file: 'pro/pro.css',                 prop: 'padding-left', need: [SAFE_LEFT], why: "Batch's blocks panel at full width" },
+  // Dialogs and corner cards that state a width of their own, so the base rule's cap is not theirs.
+  { cls: 'modal',               file: 'styles/parts/dialogs.css', prop: 'width', need: [CLEAR_W], why: 'the shared dialog' },
+  { cls: 'notification-center', file: 'components/notification-center.css', prop: 'width', need: [CLEAR_W], why: 'the notification list' },
+  { cls: 'learning-entry',      file: 'lib/learning-entry.css', prop: 'width', need: [CLEAR_W], why: 'the course chooser' },
+  { cls: 'pro-preview-dialog',  file: 'pro/pro.css', prop: 'max-width', need: [CLEAR_W], why: "Batch's row preview" },
+  { cls: 'background-delivery', file: 'lib/download-recovery.css', prop: 'width', need: [CLEAR_W], why: 'the background download card' },
+  { cls: 'brand-refresh-note',  file: 'lib/design-system/brand-refresh.css', prop: 'max-width', need: [CLEAR_W], why: 'the design system update card' },
+  { cls: 'toast',               file: 'styles/parts/tool-chrome.css', prop: 'max-width', need: [CLEAR_W], why: 'the toast' },
 ];
 
 test('every side-pinned surface carries its own side inset', () => {
@@ -272,6 +451,31 @@ test('every side-pinned surface carries its own side inset', () => {
   }
 });
 
+test('a dialog states the width between the bars, never a share of the whole screen', () => {
+  // A dialog that caps itself in vw keeps the screen's width where a bar has taken some,
+  // and the browser then lets the overflow run under the bar. These are the shared shell and
+  // the dialogs that lift the base rule's cap with a max-width of their own.
+  const offenders: string[] = [];
+  for (const [file, cls] of [
+    ['styles/parts/dialogs.css', 'modal'], ['styles/parts/dialogs.css', 'save-dialog'], ['styles/parts/dialogs.css', 'tool-guide-dialog'],
+    ['components/compare.css', 'compare-modal'], ['components/history-panel.css', 'revision-history-compare-modal'],
+    ['components/notification-center.css', 'notification-center'], ['components/asset-format-viewer.css', 'cat-details'],
+    ['lib/learning-entry.css', 'learning-entry'], ['lib/learning-entry.css', 'learning-export'],
+    ['pro/pro.css', 'repeat-review'], ['styles/parts/storage.css', 'userimg-lightbox'], ['styles/parts/timeline.css', 'tl-mix-preview'],
+  ] as const) {
+    const hits = rules(read(file)).filter((r) => targets(r, cls));
+    assert.ok(hits.length > 0, `${file} no longer styles .${cls}`);
+    for (const r of hits) {
+      for (const [prop, value] of decls(r.body)) {
+        if (/^(max-)?(width|inline-size)$/.test(prop) && /\d(vw|dvw|svw)\b/.test(value) && !CLEAR_W.test(value)) {
+          offenders.push(`${where(file, r)} { ${prop}: ${value} }`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], 'Write the width with --side-clear-w:\n  ' + offenders.join('\n  '));
+});
+
 test('the phone sheets keep their controls beside the bar on each side', () => {
   const phone = (r: Rule): boolean => r.at.some((a) => /max-width:\s*640px/.test(a));
   const phoneDecls = (file: string, cls: string, prop: RegExp): string =>
@@ -286,6 +490,14 @@ test('the phone sheets keep their controls beside the bar on each side', () => {
   const panel = phoneDecls('styles/template-chooser.css', 'tmpl-chooser-panel', /^inset$/);
   assert.match(panel, SAFE_LEFT, 'the phone .tmpl-chooser-panel is inset by --safe-left');
   assert.match(panel, SAFE_RIGHT, 'the phone .tmpl-chooser-panel is inset by --safe-right');
+  // The export sheet rises from the bottom edge at the full width.
+  const body = phoneDecls('styles/parts/tool.css', 'export-popup-body', /^padding$/);
+  assert.match(body, SAFE_LEFT, 'the phone .export-popup-body pads in by --safe-left');
+  assert.match(body, SAFE_RIGHT, 'the phone .export-popup-body pads in by --safe-right');
+  // The History window fills the phone's screen, so its padding holds the whole page in.
+  const history = phoneDecls('views/history.css', 'app-history--window', /^padding$/);
+  assert.match(history, SAFE_LEFT, 'the phone .app-history--window pads in by --safe-left');
+  assert.match(history, SAFE_RIGHT, 'the phone .app-history--window pads in by --safe-right');
 });
 
 test("Design's upright rail keeps the screen edge", () => {

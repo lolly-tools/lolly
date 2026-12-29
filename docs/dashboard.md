@@ -24,7 +24,7 @@ Preferences is one long page with a **settings rail** down the side. The **Searc
 - <!--i:moon--> **Appearance** - the theme (Light, Dark or Brand, which paints the app in your palette), **Your colourway** when the design system offers more than one ([Make a colourway your own](/info/colourways.html#make-a-colourway-your-own)) and **Interface follows the design system**.
 - <!--i:sparkle--> **Emoji** - the emoji set for new work, with its artwork licence, and how strongly your palette recolours emoji (**Off**, **Subtle**, **Strong**, **Full**, **Mono** or **Duotone**). **Keep skin tones and flags** leaves those in their own colours. Work you already made keeps its set.
 - <!--i:eyeoff--> **Accessibility** - four comfort switches, plus Sound and Neurospicy Mode. See [Accessibility](#accessibility).
-- <!--i:link--> **Connected services** - storage you connect, such as Dropbox, Google Drive, OneDrive, Nextcloud or S3, and **Sync across devices**. See [Sync your devices](/info/sync.html).
+- <!--i:link--> **Connected services** - your own accounts for storage, posting and design apps, one row each. A storage row can also keep your devices in step. See [Sync your devices](/info/sync.html).
 - <!--i:globe--> **Trusted sites** - the sites a Lolly Design web-page box or a Lolly Sandbox demo may contact without asking, and, where the server offers it, **Allow pages from any site**. The [Privacy Policy](/info/privacy.html) lists what each request sends.
 - <!--i:download--> **Your renders** - **Save my renders to my library** keeps a copy of each image, audio clip and video you download in Assets, under a Renders tag.
 - <!--i:database--> **Storage** - what Lolly keeps on this device, and the buttons that clear or carry your data. See [Storage](#storage).

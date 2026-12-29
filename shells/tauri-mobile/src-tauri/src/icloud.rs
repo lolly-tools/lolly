@@ -102,6 +102,23 @@ pub async fn icloud_status() -> String {
     .unwrap_or_else(|| "unavailable".into())
 }
 
+/// Which Apple Account is signed in: iCloud's own id for this app and account, which names
+/// nobody. The page keeps the id beside its sync record, because a copy synced under one
+/// account is no history for another. Empty when iCloud cannot say.
+#[tauri::command]
+pub async fn icloud_account() -> String {
+    settle(
+        ask(Ask {
+            op: "account",
+            ..Default::default()
+        })
+        .await,
+    )
+    .ok()
+    .and_then(|answer| answer.status)
+    .unwrap_or_default()
+}
+
 #[tauri::command]
 pub async fn icloud_head(path: String) -> Result<Option<Meta>, String> {
     let name = Some(record_name(&path)?);

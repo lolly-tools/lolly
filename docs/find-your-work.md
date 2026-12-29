@@ -151,7 +151,7 @@ On iPhone, iPad and Android, a new file replaces an earlier one with the same na
 
 - **During this visit:** **Undo** steps back through your last 100 changes, until you leave the tool or reload. See [Undo and redo](/info/using.html#undo-and-redo).
 - **In [tools that save as you work](#which-tools-save-as-you-work):** earlier versions of each creation are kept.
-- **Everything on the device:** with [Sync](/info/sync.html) on, **Restore an earlier copy**, under **Settings → Connected services**, brings back one of the last seven daily copies or the copy from before your last apply. Everything on this device then matches that copy.
+- **Everything on the device:** with [Sync](/info/sync.html) on, **Restore an earlier copy**, in your storage's row under **Settings → Connected services**, brings back one of the last seven daily copies, or the copy this device saved before its last apply or restore. Everything on this device then matches that copy.
 
 To open an earlier version:
 
@@ -182,7 +182,7 @@ Each creation is a tile with its picture. **Grid** or **List** switches the layo
 
 | To | Use |
 |---|---|
-| Keep your devices in step | **Sync across devices**, under **Settings → Connected services**: see [Sync your devices](/info/sync.html) |
+| Keep your devices in step | **Keep my devices in step**, in your storage's row under **Settings → Connected services**: see [Sync your devices](/info/sync.html) |
 | Move everything once | **Export my data** and **Import data…**, below |
 | Hand over one design or one project | A `.lolly` file: **Export**, then **Share**, then **Download .lolly**; for a whole project, **Download project (.lolly)** in the folder's menu. Press **Open** on the other device. See [The .lolly file](/info/using.html#the-lolly-file) |
 

@@ -1451,12 +1451,11 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   'views/profile-connections.ts': 1,
   // App names from the desktop app and the outcome line, each through escape.
   'views/profile-creative-apps.ts': 3,
-  // Device sync (plans/138 B1, Tier D): four sinks - the no-provider state, the form,
-  // and the restore list with its empty state (2026-09-16). Reviewed - every dynamic
-  // value is escape()d (provider kind + label, the stored passphrase, dates, sizes,
-  // slot names, the last error) or t() output; the rest is static markup. The section
-  // is a sub-block of Connected services since 2026-08-23, but it kept its own module.
-  'views/profile-sync.ts': 4,
+  // Device sync (plans/138 B1, Tier D): two sinks - one service's sync entry, and the list
+  // of earlier copies with its empty state. Reviewed 2026-12-30 - every dynamic value is
+  // escape()d (the stored passphrase, dates, sizes, slot names) or t() output, which escapes
+  // its values; the rest is static markup.
+  'views/profile-sync.ts': 2,
   // The profile view's 19 sinks, unchanged in content but spread over the feature modules by the
   // 2026-09-12 closure split (scripts/split-closure.ts): the same writes, each in the module that
   // owns its card. History of the count, which the split preserved exactly: +1 2026-07-31 the

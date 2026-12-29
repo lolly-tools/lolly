@@ -99,6 +99,8 @@
     height: var(--me-sheet-h); max-height: 92dvh;
     z-index: 40;
     padding-bottom: calc(.9rem + var(--safe-bottom, 0px));
+    padding-left: calc(.9rem + var(--safe-left));
+    padding-right: calc(.9rem + var(--safe-right));
     border-right: 0; border-bottom: 0;
     border-radius: 16px 16px 0 0;
     /* A sheet covers what is under it: without a ground of its own the canvases and their
@@ -118,7 +120,8 @@
      the inputs scroll under it, and full-bleed over the sidebar's own padding. */
   .me-sheet-grip {
     display: block; position: sticky; top: 0; z-index: 2;
-    width: calc(100% + 1.8rem); margin: -.9rem -.9rem .2rem; padding: .7rem 0 .55rem;
+    width: calc(100% + 1.8rem + var(--safe-left) + var(--safe-right));
+    margin: -.9rem calc(-.9rem - var(--safe-right)) .2rem calc(-.9rem - var(--safe-left)); padding: .7rem 0 .55rem;
     border: 0; background: hsl(var(--card));
     border-radius: 16px 16px 0 0;
     touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none;

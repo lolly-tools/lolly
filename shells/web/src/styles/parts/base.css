@@ -20,6 +20,8 @@
   position: fixed;
   top: 0;
   inset-inline-start: 0;
+  margin-left: var(--safe-left);
+  margin-right: var(--safe-right);
   width: auto;
   height: auto;
   clip-path: none;
@@ -292,6 +294,26 @@ html[data-perf-ui][data-browse-swap]::view-transition-new(root) { animation-dura
     margin-inline-end: var(--dock-w, 0px);
   }
 
+  /* A page stands between the bars the system holds on the side edges: the clock and
+     tab column of an iPhone Duo, or a notch in landscape. One rule here, so a page never
+     has to know. The views named draw to both edges and place their own controls inside.
+     Each side reads its own inset, and both are 0 on a screen without a side bar. */
+  .app-view:not(.tool-view, .gallery-view, .catalog-view, .projects-view, .docs-view) {
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+  }
+
+  /* The same for a modal dialog, which the browser centres on the whole screen. These are
+     the browser's own sides and widest width, less the bars, so a dialog that states
+     neither stands clear and keeps its size where there is no bar. :where() and this
+     first layer keep the rule below every dialog's own sheet. A dialog that states its
+     sides or its widest width reads the insets, or --side-clear-w, there. */
+  :where(dialog:modal) {
+    left: var(--safe-left);
+    right: var(--safe-right);
+    max-width: calc(100% - 6px - 2em - var(--safe-left) - var(--safe-right));
+  }
+
   .card-launch-surround {
     position: fixed;
     z-index: 20;
@@ -379,11 +401,12 @@ html[data-perf-ui][data-browse-swap]::view-transition-new(root) { animation-dura
   }
   
   /* Batch is a full-screen layer whose header is its first row, so the layer's own
-     padding takes in the status bar and the home indicator. Both insets are 0 on a
-     screen without them, where this is the 1em it always was. Stated here because
+     padding takes in the status bar, the home indicator and a bar down either side, and no
+     row inside states a side again. The insets are 0 on a screen without them, where this
+     is the 1em it always was. Stated here because
      this important rule is the one that decides the padding (pro/pro.css cannot). */
   .pro-wrap {
-    padding: calc(1em + var(--safe-top)) 0 max(1em, var(--safe-bottom)) !important
+    padding: calc(1em + var(--safe-top)) var(--safe-right) max(1em, var(--safe-bottom)) var(--safe-left) !important
   }
   
   .pro-col-head {
