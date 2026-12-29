@@ -14,6 +14,8 @@
  */
 import { GROUP_CAP, searchProviders, type SearchGroupId, type SearchHit } from '../search/registry.ts';
 import { queryWords } from './intent.ts';
+import { questionWords } from './stop-words.ts';
+import { currentLang, type Lang } from '../../i18n.ts';
 import { scoreHaystack } from '../search/match.ts';
 import { loadDocsIndex, type DocsRecord, type PreparedRecord } from '../search/docs-index.ts';
 import { cachedEmbedModel, embedAvailable, embedQuery } from './embed.ts';
@@ -32,9 +34,9 @@ export interface DocsSectionHit { rec: DocsRecord; score: number }
  * A small English stopword set. A natural-language question ("how do I export a
  * transparent PNG?") is mostly function words that appear in no section, and the
  * spotlight matcher is AND-across-tokens - so scoring the raw question finds
- * nothing. Stripping these focuses the match on the content terms. English-only
- * and English-first by design (plans/103): other locales keep every token, where
- * the additive OR scoring below simply treats the extra words as weak signal.
+ * nothing. Stripping these focuses the match on the content terms. Every language
+ * uses this list, because its index holds the English pages too, and adds its own
+ * from stop-words.ts.
  */
 const STOPWORDS = new Set([
   'a', 'an', 'the', 'is', 'are', 'am', 'be', 'do', 'does', 'did', 'how', 'what', 'why',
@@ -54,9 +56,10 @@ const STOPWORDS = new Set([
  * then by weight. This is the ONE place docs ranking lives; plans/103 M1 blends a
  * semantic score in here and nowhere else.
  */
-export function rankAskLexical(entries: readonly PreparedRecord[], tokens: readonly string[]) {
+export function rankAskLexical(entries: readonly PreparedRecord[], tokens: readonly string[], lang: Lang = currentLang()) {
   const words = queryWords(tokens);
-  const content = words.filter((t) => !STOPWORDS.has(t));
+  const local = questionWords(lang);
+  const content = words.filter((t) => !STOPWORDS.has(t) && !local.has(t));
   const use = content.length ? content : words; // never strip a query to nothing
   const scored: Array<DocsSectionHit & { matched: number; i: number }> = [];
   for (let i = 0; i < entries.length; i++) {
@@ -69,8 +72,9 @@ export function rankAskLexical(entries: readonly PreparedRecord[], tokens: reado
     }
     if (matched > 0) scored.push({ rec, score, matched, i });
   }
-  // Coverage first (a section hitting more of the question wins), then weight.
-  scored.sort((a, b) => b.matched - a.matched || b.score - a.score);
+  // Coverage first (a section hitting more of the question wins), then a page in the
+  // reader's language ahead of an English one (`e`), then weight.
+  scored.sort((a, b) => b.matched - a.matched || Number(a.rec.e ?? 0) - Number(b.rec.e ?? 0) || b.score - a.score);
   return scored;
 }
 
