@@ -3904,6 +3904,8 @@ ${INFO_OPAL_TOKENS}
   --docs-tint-1:#9ef1c2;--docs-tint-2:#ffe196;--docs-tint-3:#a5e0ff;--docs-tint-4:#e3ceff;--docs-tint-ink:#04352f;
   --col-cap:38rem;
 }
+/* Outside the layers, because the value above is: a layered rule loses to it. */
+html[data-a11y-text="large"]{--a11y-fs:1.2}
 /* Vietnamese headings are set in SUSE. Outfit lacks most of the letters (ả, ạ, ơ, ư and
    every one with two accents), so a heading would mix two faces. An English article on a
    Vietnamese page keeps Outfit. Outside the layers, like the value above. */
@@ -4646,7 +4648,6 @@ ${CREDENTIAL_CSS}/* The "try it" offer under a shot. In the FLOW and OUTSIDE the
 .docs-content img[src*="/info/form-media/new-"]{width:100%;max-width:100%;border-radius:var(--ui-radius-card, 1.2em)}
 .docs-content img[src*="the-flood"]{width:100%;max-width:100%;border-radius:1.2em;box-shadow:0 3px 6px #0002, 0 6px 2em #0001}
 .docs-content{font-size:calc(1rem * var(--a11y-fs))}
-html[data-a11y-text="large"]{--a11y-fs:1.2}
 /* ── Reading at every size ──────────────────────────────────────────────────
    A wide screen reads the same page larger rather than as a small island in the
    middle: from 1600px the root size steps up with the window, so the type, the
