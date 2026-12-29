@@ -98,6 +98,10 @@ targets:
             CFBundleTypeExtensions: [penpot, fig, idml, ai, svg, pdf, xlsx, csv, tsv, pptx, docx, psd, psb, xcf]
             CFBundleTypeRole: Editor
             LSHandlerRank: Alternate
+          - CFBundleTypeName: Media Lolly can open
+            CFBundleTypeExtensions: [gif, png, apng, jpg, jpeg, webp, heic, heif, avif, jxl, bmp, ico, svgz, mp4, m4v, mov, webm, mp3, wav, m4a, aac, flac, ogg, oga, opus]
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: tools.lolly.pack
             UTTypeDescription: Lolly bundle (session share or brand pack)

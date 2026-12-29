@@ -80,6 +80,7 @@ import { alignBoxIds, penpotComponentThumb, type DesignTemplate, type DesignTemp
 import { installGoogleFont } from '../user-fonts.ts';
 import type { UserFontsHost } from '../user-fonts.ts';
 import { bustFontRegistry } from '../bridge/font-registry.ts';
+import { inlineLocalUse } from '../bridge/svg-use-inline.ts';
 import { scrubExternalCssUrls } from '../lib/import-fidelity-core.ts';
 
 // A 2-D affine matrix (a,b,c,d,e,f), as read from getCTM / rebuilt for flatten transforms.
@@ -493,19 +494,21 @@ function isIdml(files: Record<string, Uint8Array>): boolean {
  * document) or null if the text isn't parseable SVG.
  */
 export function sanitizeSvg(svgText: string): SVGSVGElement | null {
+  const expanded = inlineLocalUse(svgText).markup;
   let doc: Document;
   try {
-    doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+    doc = new DOMParser().parseFromString(expanded, 'image/svg+xml');
   } catch {
     return null;
   }
+  const rootSvg = (d: Document | null | undefined): SVGSVGElement | null => {
+    if (!d) return null;
+    return d.querySelector('svg')
+      ?? (d.getElementsByTagNameNS('http://www.w3.org/2000/svg', 'svg')[0] as SVGSVGElement | undefined)
+      ?? null;
+  };
   // A parse error surfaces as a <parsererror> element in the result.
-  if (!doc || doc.querySelector('parsererror')) {
-    // Some browsers still yield a usable root alongside a soft parsererror; only bail
-    // if there's no <svg> at all.
-    if (!doc || !doc.querySelector('svg')) return null;
-  }
-  const svg = doc.querySelector('svg');
+  const svg = rootSvg(doc);
   if (!svg) return null;
 
   // 1) Drop executable, escape-hatch, and SVG animation elements entirely.
@@ -608,7 +611,7 @@ async function svgToNodes(
         opacity: inherited.opacity * (opAttr != null && opAttr !== '' ? clamp01(parseFloat(opAttr)) : 1),
       };
 
-      if (tag === 'g' || tag === 'svg' || tag === 'a') {
+      if (tag === 'g' || tag === 'svg' || tag === 'a' || tag === 'switch') {
         // Container: recurse; it draws nothing itself.
         for (const child of Array.from(el.children)) {
           await walk(child, nextInherited);
@@ -794,13 +797,15 @@ async function flattenToImage(el: Element, m: Matrix, ctx: ElementCtx): Promise<
     clone.removeAttribute('opacity');
     if (clone.style) clone.style.removeProperty('opacity');
 
-    const defs = defsHtml ? defsHtml() : '';
+    const cloneMarkup = new XMLSerializer().serializeToString(clone);
+    const needsDefs = /url\s*\(\s*['"]?#|href\s*=\s*['"]#/i.test(cloneMarkup);
+    const defs = needsDefs && defsHtml ? defsHtml() : '';
     const matrix = `matrix(${m.a},${m.b},${m.c},${m.d},${m.e},${m.f})`;
     const svg =
       `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +
       `viewBox="${wb.x} ${wb.y} ${wb.w} ${wb.h}" width="${wb.w}" height="${wb.h}">` +
       (defs ? `<defs>${defs}</defs>` : '') +
-      `<g transform="${matrix}">${new XMLSerializer().serializeToString(clone)}</g>` +
+      `<g transform="${matrix}">${cloneMarkup}</g>` +
       `</svg>`;
 
     // Dedupe identical snippets (e.g. a repeated icon) by their serialized bytes.
@@ -810,7 +815,9 @@ async function flattenToImage(el: Element, m: Matrix, ctx: ElementCtx): Promise<
     const fileName = `import-${Date.now()}-${imageCache.size}.svg`;
     const file = new File([svg], fileName, { type: 'image/svg+xml' });
     // storeUserUpload re-sanitizes the SVG (DOMPurify) on ingest - second line of defence.
-    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file);
+    // batch + skipDupCheck: never open a modal mid-import (its history pop remounts the
+    // tool and orphans the import), and imageCache already dedupes identical snippets.
+    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file, { batch: true, skipDupCheck: true });
     imageCache.set(key, ref);
     return ref;
   } catch (err) {
@@ -842,7 +849,7 @@ async function storeImage(host: HostV1 | undefined, href: string, imageCache: Ma
     const type = blob.type || 'image/png';
     const ext = extFromType(type);
     const file = new File([blob], `import-${Date.now()}-${imageCache.size}.${ext}`, { type });
-    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file);
+    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file, { batch: true });
     imageCache.set(href, ref);
     return ref;
   } catch (err) {
@@ -865,7 +872,7 @@ async function storeZipImage(host: HostV1 | undefined, zipFiles: Record<string, 
     const ext = (path.split('.').pop() || 'png').toLowerCase();
     const type = typeFromExt(ext);
     const file = new File([bytes as BlobPart], `penpot-${imgId}.${ext}`, { type });
-    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file);
+    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file, { batch: true });
     imageCache.set(cacheKey, ref);
     return ref;
   } catch (err) {
@@ -1144,7 +1151,7 @@ async function storePenpotVectorSvg(host: HostV1 | undefined, svg: string, cache
   if (cache.has(key)) return cache.get(key)!;
   try {
     const file = new File([svg], `penpot-vector-${cache.size}.svg`, { type: 'image/svg+xml' });
-    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file);
+    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file, { batch: true, skipDupCheck: true });
     cache.set(key, ref);
     return ref;
   } catch (err) {
@@ -1279,7 +1286,7 @@ async function loadPenpotMedia(host: HostV1 | undefined, files: Record<string, U
         warn('Couldn’t mirror a flipped Penpot image, so it was imported unmirrored.');
       }
     }
-    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file);
+    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file, { batch: true });
     cache.set(key, ref);
     return ref;
   } catch (err) {
@@ -1423,7 +1430,7 @@ async function loadFigImage(host: HostV1 | undefined, files: Record<string, Uint
     const mime = sniffImageMime(bytes);
     const ext = (mime.split('/')[1] || 'png').replace('jpeg', 'jpg');
     const file = new File([bytes as BlobPart], `fig-${String(hash).slice(0, 12)}.${ext}`, { type: mime });
-    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file);
+    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file, { batch: true });
     cache.set(hash, ref);
     return ref;
   } catch (err) {
@@ -1467,7 +1474,7 @@ async function storeFigVector(host: HostV1 | undefined, d: any, fill: any, strok
       `<path d="${String(d).replace(/"/g, '')}" fill="${fillAttr}"${strokeAttr}/></svg>`;
     if (cache.has('figvec:' + svg)) return cache.get('figvec:' + svg)!;
     const file = new File([svg], `fig-vector-${cache.size}.svg`, { type: 'image/svg+xml' });
-    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file);
+    const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file, { batch: true, skipDupCheck: true });
     cache.set('figvec:' + svg, ref);
     return ref;
   } catch (err) {
@@ -1881,7 +1888,7 @@ async function storeSvgAsset(host: HostV1 | undefined, svgEl: SVGSVGElement, nam
   try {
     const text = new XMLSerializer().serializeToString(svgEl);
     const svgFile = new File([text], `${name}.svg`, { type: 'image/svg+xml' });
-    return await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], svgFile);
+    return await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], svgFile, { batch: true });
   } catch (err) {
     warn(`Couldn’t store “${name}” (${String((err as Error) && (err as Error).message || err)}).`);
     return null;
@@ -1931,7 +1938,7 @@ async function bakeSceneAsset(host: HostV1 | undefined, warn: (msg: string) => v
     try {
       const blob = await (await fetch(rendered.url)).blob();
       const svgFile = new File([blob], `${name}.svg`, { type: 'image/svg+xml' });
-      return await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], svgFile);
+      return await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], svgFile, { batch: true });
     } finally {
       try { URL.revokeObjectURL(rendered.url); } catch { /* not a blob URL */ }
     }
@@ -2007,7 +2014,7 @@ async function bakeRasterAsset(
     const ext = format === 'jpeg' ? 'jpg' : 'png';
     const scaleTag = scale !== 1 ? `@${scale}x` : '';
     const file = new File([blob], `${name}${scaleTag}.${ext}`, { type: blob.type || (format === 'jpeg' ? 'image/jpeg' : 'image/png') });
-    return await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file);
+    return await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], file, { batch: true });
   } catch (err) {
     warn(`Couldn’t render “${name}” (${String((err as Error) && (err as Error).message || err)}).`);
     return null;
@@ -2435,7 +2442,7 @@ export async function ingestPenpotExportsAsAssets(
               const hit = imageCache.get(key);
               if (hit) { out.push(hit); continue; }
               const svgFile = new File([pureSvg], `${entryName}.svg`, { type: 'image/svg+xml' });
-              const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], svgFile);
+              const ref = await storeUserUpload(host as Parameters<typeof storeUserUpload>[0], svgFile, { batch: true });
               imageCache.set(key, ref);
               out.push(ref);
             } else {

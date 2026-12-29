@@ -199,18 +199,29 @@ export function startCamHud(fc: FcCtx, tilt: boolean): void {
   if (tilt) showCamTiltHud(fc, 0, 0);
   else showCamPanHud(fc, 0, 0);
 }
-export function flash(fc: FcCtx, message: string): void {
+export function clearFlash(fc: FcCtx): void {
+  const { flashEl } = fc;
+  if (fc.flashTimer) {
+    clearTimeout(fc.flashTimer);
+    fc.flashTimer = 0;
+  }
+  flashEl.hidden = true;
+  flashEl.textContent = '';
+}
+export function flash(fc: FcCtx, message: string, opts?: { sticky?: boolean }): void {
   const { flashEl } = fc;
   if (!message) return;
   flashEl.textContent = message;
   flashEl.hidden = false;
-  if (fc.flashTimer) clearTimeout(fc.flashTimer);
-  fc.flashTimer = setTimeout(() => {
-  const { flashEl } = fc;
-    flashEl.hidden = true;
-    flashEl.textContent = '';
+  if (fc.flashTimer) {
+    clearTimeout(fc.flashTimer);
     fc.flashTimer = 0;
-  }, 5200);
+  }
+  if (!opts?.sticky) {
+    fc.flashTimer = setTimeout(() => {
+      clearFlash(fc);
+    }, 5200);
+  }
   announce(message, { assertive: true });
 }
 /** No cursor to carry a mode, and no hover to reveal one. Read live, because a hybrid
@@ -341,6 +352,7 @@ export function stageOps(fc: FcCtx) {
     hideCamHud: bindOp(fc, hideCamHud),
     startCamHud: bindOp(fc, startCamHud),
     flash: bindOp(fc, flash),
+    clearFlash: bindOp(fc, clearFlash),
     coarsePointer: bindOp(fc, coarsePointer),
     assetArmHint: bindOp(fc, assetArmHint),
     showArmHint: bindOp(fc, showArmHint),

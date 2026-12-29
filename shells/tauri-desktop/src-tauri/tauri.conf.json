@@ -174,6 +174,177 @@
         "name": "GIMP image",
         "role": "Editor",
         "rank": "Alternate"
+      },
+      {
+        "ext": ["gif"],
+        "contentTypes": ["com.compuserve.gif"],
+        "mimeType": "image/gif",
+        "description": "GIF image",
+        "name": "GIF image",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["png", "apng"],
+        "contentTypes": ["public.png"],
+        "mimeType": "image/png",
+        "description": "PNG image",
+        "name": "PNG image",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["jpg", "jpeg"],
+        "contentTypes": ["public.jpeg"],
+        "mimeType": "image/jpeg",
+        "description": "JPEG image",
+        "name": "JPEG image",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["webp"],
+        "contentTypes": ["org.webmproject.webp"],
+        "mimeType": "image/webp",
+        "description": "WebP image",
+        "name": "WebP image",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["heic", "heif"],
+        "contentTypes": ["public.heic", "public.heif"],
+        "mimeType": "image/heic",
+        "description": "HEIC image",
+        "name": "HEIC image",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["avif"],
+        "contentTypes": ["public.avif"],
+        "mimeType": "image/avif",
+        "description": "AVIF image",
+        "name": "AVIF image",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["jxl"],
+        "contentTypes": ["public.jxl"],
+        "mimeType": "image/jxl",
+        "description": "JPEG XL image",
+        "name": "JPEG XL image",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["bmp"],
+        "contentTypes": ["com.microsoft.bmp"],
+        "mimeType": "image/bmp",
+        "description": "BMP image",
+        "name": "BMP image",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["ico"],
+        "contentTypes": ["com.microsoft.ico"],
+        "mimeType": "image/x-icon",
+        "description": "Icon image",
+        "name": "Icon image",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["svgz"],
+        "contentTypes": ["public.svg-image"],
+        "mimeType": "image/svg+xml",
+        "description": "Compressed SVG image",
+        "name": "Compressed SVG image",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["mp4", "m4v"],
+        "contentTypes": ["public.mpeg-4"],
+        "mimeType": "video/mp4",
+        "description": "MP4 video",
+        "name": "MP4 video",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["mov"],
+        "contentTypes": ["com.apple.quicktime-movie"],
+        "mimeType": "video/quicktime",
+        "description": "QuickTime video",
+        "name": "QuickTime video",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["webm"],
+        "contentTypes": ["org.webmproject.webm"],
+        "mimeType": "video/webm",
+        "description": "WebM video",
+        "name": "WebM video",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["mp3"],
+        "contentTypes": ["public.mp3"],
+        "mimeType": "audio/mpeg",
+        "description": "MP3 audio",
+        "name": "MP3 audio",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["wav"],
+        "contentTypes": ["com.microsoft.waveform-audio"],
+        "mimeType": "audio/wav",
+        "description": "WAV audio",
+        "name": "WAV audio",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["m4a"],
+        "contentTypes": ["public.mpeg-4-audio"],
+        "mimeType": "audio/mp4",
+        "description": "M4A audio",
+        "name": "M4A audio",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["aac"],
+        "contentTypes": ["public.aac-audio"],
+        "mimeType": "audio/aac",
+        "description": "AAC audio",
+        "name": "AAC audio",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["flac"],
+        "contentTypes": ["org.xiph.flac"],
+        "mimeType": "audio/flac",
+        "description": "FLAC audio",
+        "name": "FLAC audio",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["ogg", "oga", "opus"],
+        "contentTypes": ["public.audio"],
+        "mimeType": "audio/ogg",
+        "description": "Ogg audio",
+        "name": "Ogg audio",
+        "role": "Editor",
+        "rank": "Alternate"
       }
     ],
     "linux": {
