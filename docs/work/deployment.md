@@ -47,7 +47,7 @@ To use a render worker, set `config.render.worker.url` and `LW_RENDER_WORKER_SEC
 
 A separately scaled Chromium pod (`workers/render/`, Helm `renderWorker.enabled`).
 
-- Renders tools with scripts, as SVG, PNG, JPG and PDF, each with a signed Content Credential.
+- Renders tools with scripts, as SVG, PNG, JPG and PDF. With a [signing identity](c2pa.md), each file gets a signed Content Credential.
 - Has no database connection. Its one secret is the shared HMAC key.
 - Limits renders per pod with `LW_RENDER_MAX_CONCURRENT`. A busy pod answers `503 RENDER_BUSY`, and the autoscaler adds pods.
 :::
