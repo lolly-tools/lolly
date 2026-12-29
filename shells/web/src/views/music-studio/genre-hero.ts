@@ -48,7 +48,7 @@ export function genreHeroHtml(): string {
 
 export interface GenreHero {
   /** Show a genre. `lit` lights the button up; it does by itself when the genre changed since the last paint. */
-  paint(mood: LofiMood, opts?: { lit?: boolean }): void;
+  paint(mood: LofiMood, opts?: { lit?: boolean; blend?: LofiMood }): void;
   destroy(): void;
 }
 
@@ -105,11 +105,11 @@ export function wireGenreHero(button: HTMLElement, host: unknown): GenreHero {
     paint(mood, opts = {}) {
       const changed = shown !== null && shown !== mood;
       // A flavour reads as its genre first: "Lofi · Late night", "D&B · Dark".
-      const title = fullTitle(mood);
+      const title = fullTitle(mood, opts.blend);
       shown = mood;
       iconBox?.replaceChildren(genreIconNode(mood, 20));
-      if (name) name.textContent = title;
-      if (line) line.textContent = genreTagline(mood);
+      if (name) name.textContent = fullTitle(mood);
+      if (line) line.textContent = opts.blend ? `× ${fullTitle(opts.blend)}` : genreTagline(mood);
       button.setAttribute('aria-label', tRaw('Genre: {genre}. Choose a genre', { genre: title }));
       button.title = t('Choose a genre');
       button.dataset.genre = mood;

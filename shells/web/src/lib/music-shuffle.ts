@@ -13,16 +13,20 @@
  *
  * A genre the person hid is never drawn (unless every genre is hidden), a genre they
  * starred is drawn three times as often as any other (shuffleGenre), and the genre lock
- * and Shift keep the genre playing whatever its state. Shift also keeps the flavour. A person's instrument preferences
+ * and Shift keep the genre playing whatever its state. Shift also keeps the flavour and
+ * the second style, if the track has one. A person's instrument preferences
  * (lib/music-prefs.ts) steer the draw: an instrument they blocked is never drawn, and a favourite the style plays is drawn more often, and
  * makes the shuffle choose that part's instrument more often too. A part whose tune
- * would open on a blocked instrument always gets one drawn. With no preferences, the
- * draws are exactly as they were.
+ * would open on a blocked instrument always gets one drawn.
  */
 import { lofiStream, LOFI_KEYS, LOFI_LEADS, LOFI_BASSES, type LofiBar, type LofiMood, type LofiStyle } from '../../../../engine/src/lofi-compose.ts';
+import { BLENDABLE_MOODS, BLEND_PAIRINGS, isBlendableMood } from '../../../../engine/src/lofi-blend.ts';
+import { GENRE_CATEGORY } from './genre-icons.ts';
 import { LOFI_MIX, type LofiMix } from './lofi-station.ts';
 import { LOFI_STATION_MOODS, genreFamilyOf, genreCardOf } from './neurospicy-lofi.ts';
 import { isBlocked, isFavourite, styleInstruments, type MusicPrefs } from './music-prefs.ts';
+
+type GenreChoices = { hidden?: ReadonlySet<string>; favourites?: ReadonlySet<string> };
 
 const PARTS = ['keys', 'lead', 'bass'] as const;
 type Part = typeof PARTS[number];
@@ -34,6 +38,7 @@ type Pool = { [P in Part]: LofiStyle[P][] };
 /** Everything a shuffle sets. The rest of the generator's state stays as it was. */
 export interface MusicShuffle extends Voices {
   mood: LofiMood;
+  blend?: LofiMood;
   seed: number;
   sections: Partial<Record<string, Voices>>;
   drums: boolean;
@@ -146,29 +151,28 @@ function sectionChanges(rand: () => number, track: readonly LofiBar[], pool: Poo
 }
 
 /**
- * The genre a shuffle moves to: any but `after` (the one playing now) and the ones the
- * person hid (unless every other genre is hidden), with each genre they starred
- * FAVOURITE_GENRE_WEIGHT times as likely as any other. One number from `rand` either way,
- * and with no favourite among the genres it may move to, the very draw it always was.
+ * A shuffle moves to another visible card when possible, with each genre the person starred
+ * FAVOURITE_GENRE_WEIGHT times as likely as any other.
  */
-export function shuffleGenre(rand: () => number, opts: { after?: LofiMood; hidden?: ReadonlySet<string>; favourites?: ReadonlySet<string> } = {}): LofiMood {
-  // A genre with flavours (lib/neurospicy-lofi.ts GENRE_FAMILIES: Lofi, drum and bass) is
-  // drawn as one genre, under its first flavour's id (the one its picker card stars and
-  // hides), and the flavour is then drawn from all of them, so ten flavours are not ten
-  // shares of a shuffle.
+export function shuffleGenre(rand: () => number, opts: GenreChoices & { after?: LofiMood } = {}): LofiMood {
+  // Draw one card, then one of its flavours. A genre with ten flavours
+  // has the same chance as a genre with just one.
   const one = shuffleGenreCard(rand, { ...opts, after: opts.after === undefined ? undefined : genreCardOf(opts.after) });
   const family = genreFamilyOf(one);
   if (!family) return one;
   // A flavour the person hid is passed over, unless that leaves none.
   const flavours = family.moods.filter(m => m !== opts.after);
   const shown = opts.hidden?.size ? flavours.filter(m => !opts.hidden!.has(m)) : flavours;
+  if (!shown.length && opts.after && one === genreCardOf(opts.after)) return opts.after;
   return choose(rand, shown.length ? shown : flavours) ?? one;
 }
 
 /** A genre as the picker lists them, a family's flavours as one. */
-function shuffleGenreCard(rand: () => number, opts: { after?: LofiMood | undefined; hidden?: ReadonlySet<string>; favourites?: ReadonlySet<string> }): LofiMood {
+function shuffleGenreCard(rand: () => number, opts: GenreChoices & { after?: LofiMood }): LofiMood {
   const others = LOFI_STATION_MOODS.filter(m => m !== opts.after && genreCardOf(m) === m);
   const shown = opts.hidden?.size ? others.filter(m => !opts.hidden!.has(m)) : others;
+  // With just one visible card, its other flavours can still play.
+  if (!shown.length && opts.after && !opts.hidden?.has(opts.after)) return opts.after;
   const moods = shown.length ? shown : others;
   const fav = opts.favourites;
   const weighted = fav?.size && moods.some(m => fav.has(m))
@@ -182,8 +186,8 @@ function shuffleGenreCard(rand: () => number, opts: { after?: LofiMood | undefin
  * unless Shift keeps the exact track or the other flavours are all hidden.
  */
 export function shuffleFamily(mood: LofiMood): ReturnType<typeof genreFamilyOf> {
-  const card = genreCardOf(mood);
-  return card === 'meowcore' || card === 'dnb' ? genreFamilyOf(mood) : undefined;
+  const category = GENRE_CATEGORY[mood];
+  return category === 'club' || category === 'bass' ? genreFamilyOf(mood) : undefined;
 }
 
 function lockedMood(rand: () => number, mood: LofiMood, hidden?: ReadonlySet<string>): LofiMood {
@@ -192,7 +196,34 @@ function lockedMood(rand: () => number, mood: LofiMood, hidden?: ReadonlySet<str
 }
 
 /**
- * A shuffled track: any style but `after` (the one playing now), a new seed, and
+ * Keep some tracks in a single style. For a switch-up, give each eligible
+ * card one share and favour the composer's suggested pairings. Pick the
+ * flavour separately so adding a D&B flavour cannot crowd out other styles.
+ */
+export function shuffleBlend(rand: () => number, mood: LofiMood, opts: GenreChoices = {}): LofiMood | undefined {
+  if (!isBlendableMood(mood) || rand() >= 0.5) return undefined;
+  const cards = new Map<LofiMood, LofiMood[]>();
+  for (const partner of BLENDABLE_MOODS) {
+    const card = genreCardOf(partner);
+    if (partner === mood || opts.hidden?.has(card) || opts.hidden?.has(partner)) continue;
+    const group = cards.get(card) ?? [];
+    group.push(partner);
+    cards.set(card, group);
+  }
+  const preferred = BLEND_PAIRINGS[mood] ?? [];
+  const pool: LofiMood[][] = [];
+  for (const [card, flavours] of cards) {
+    const weight = opts.favourites?.has(card) ? FAVOURITE_GENRE_WEIGHT : 1;
+    const copies = flavours.some(m => preferred.includes(m)) ? 2 * weight : weight;
+    for (let i = 0; i < copies; i++) pool.push(flavours);
+  }
+  const group = choose(rand, pool);
+  if (!group || group.length === 1) return group?.[0];
+  return choose(rand, group.flatMap(m => preferred.includes(m) ? [m, m] : [m]));
+}
+
+/**
+ * A shuffled track: another visible style when possible, a new seed, and
  * instruments, a mix and a tone to suit them. `bars` is the track's length, which says
  * which kinds of section it reaches. With `keep`, the style and seed stay as given and
  * only the sound is drawn (the generator's Shift-shuffle). With `genre`, the genre stays
@@ -201,7 +232,7 @@ function lockedMood(rand: () => number, mood: LofiMood, hidden?: ReadonlySet<str
  * they hid, which the draw passes over, and `favourites` the genres they starred, which it
  * draws more often (shuffleGenre).
  */
-export function shuffleMusic(rand: () => number, opts: { bars?: number; after?: LofiMood; keep?: { mood: LofiMood; seed: number }; genre?: LofiMood; prefs?: MusicPrefs; hidden?: ReadonlySet<string>; favourites?: ReadonlySet<string> } = {}): MusicShuffle {
+export function shuffleMusic(rand: () => number, opts: { bars?: number; after?: LofiMood; keep?: { mood: LofiMood; seed: number; blend?: LofiMood }; genre?: LofiMood; prefs?: MusicPrefs } & GenreChoices = {}): MusicShuffle {
   const mood = opts.keep?.mood ?? (opts.genre ? lockedMood(rand, opts.genre, opts.hidden) : shuffleGenre(rand, opts));
   const seed = opts.keep ? opts.keep.seed >>> 0 : seedFrom(rand);
   const own = lofiStream(seed, { mood }).next().tune.style;
@@ -215,12 +246,15 @@ export function shuffleMusic(rand: () => number, opts: { bars?: number; after?: 
     const v = choose(rand, pool[part].filter(x => x !== own[part]));
     if (v) Object.assign(picks, voicesFor(part, v));
   }
+  const bars = opts.bars ?? 64;
   const stream = lofiStream(seed, { mood, style: picks });
-  const track = Array.from({ length: opts.bars ?? 64 }, () => stream.next());
+  const track = Array.from({ length: bars }, () => stream.next());
+  // The shortest arrangements can end before the music has room for a switch-up.
+  const blend = opts.keep ? opts.keep.blend : bars >= 64 ? shuffleBlend(rand, mood, opts) : undefined;
   const R = SHUFFLE_RANGES;
   return {
     // A part left to the composer is set to nothing, so an earlier pick does not stay.
-    mood, seed, keys: picks.keys, lead: picks.lead, bass: picks.bass,
+    mood, seed, blend, keys: picks.keys, lead: picks.lead, bass: picks.bass,
     sections: sectionChanges(rand, track, pool),
     drums: true,
     texture: within(rand, R.texture, 20),

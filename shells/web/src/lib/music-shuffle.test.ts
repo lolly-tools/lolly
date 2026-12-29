@@ -8,10 +8,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isRetiredLead, LOFI_KEYS, LOFI_LEADS, LOFI_BASSES } from '../../../../engine/src/lofi-compose.ts';
-import { shuffleMusic, SHUFFLE_RANGES } from './music-shuffle.ts';
-import { genreCardOf, LOFI_STATION_MOODS } from './neurospicy-lofi.ts';
-import { parseMusicState, musicStateParams } from '../views/music-studio.ts';
+import { isRetiredLead, LOFI_KEYS, LOFI_LEADS, LOFI_BASSES, LOFI_MOODS } from '../../../../engine/src/lofi-compose.ts';
+import { BLENDABLE_MOODS } from '../../../../engine/src/lofi-blend.ts';
+import { shuffleBlend, shuffleGenre, shuffleMusic, SHUFFLE_RANGES } from './music-shuffle.ts';
+import { GENRE_FAMILIES, genreCardOf, LOFI_STATION_MOODS } from './neurospicy-lofi.ts';
+import { musicProjectRecord, musicStateFromProject } from './music-project.ts';
+import { fullTitle, GENRE_CATEGORY } from './genre-icons.ts';
+import { composeTrack, parseMusicState, musicStateParams, trackSettings } from './music-state.ts';
 
 /** A small seeded random source (mulberry32), so a shuffle can be replayed. */
 function seeded(seed: number): () => number {
@@ -93,7 +96,7 @@ test('Reset: the defaults make a short link that reads back as the defaults', ()
   assert.equal(musicStateParams(defaults), 'style=sugar&seed=2024&bars=64');
   assert.deepEqual(parseMusicState(musicStateParams(defaults)), defaults);
   // A shuffled state reset is the generator as it opens, whatever was drawn before.
-  const shuffled = { ...defaults, ...SHUFFLES[0]!, bars: 32 };
+  const shuffled = { ...defaults, ...SHUFFLES[0]!, mood: 'electro', blend: 'dnbDark', bars: 32 };
   assert.notDeepEqual(shuffled, defaults);
   assert.deepEqual(Object.assign(shuffled, parseMusicState('')), defaults);
 });
@@ -111,20 +114,109 @@ test('Shift-shuffle keeps the style and the seed, and draws only the sound', () 
   assert.ok(sounds.size > 1);
 });
 
-test('the genre lock rotates through the electronic flavours and Shift keeps the exact one', () => {
-  for (const card of ['meowcore', 'dnb'] as const) {
-    const family = LOFI_STATION_MOODS.filter(m => genreCardOf(m) === card);
-    const seen = new Set<string>();
-    for (let i = 0; i < family.length - 1; i++) {
-      const rand = () => (i + 0.5) / (family.length - 1);
-      seen.add(shuffleMusic(rand, { genre: card, bars: 16 }).mood);
+test('every style in the composer is reachable through the picker cards and their flavours', () => {
+  const cards = LOFI_STATION_MOODS.filter(m => genreCardOf(m) === m);
+  const seen = new Set<string>();
+  for (const [index, card] of cards.entries()) {
+    const flavours = LOFI_STATION_MOODS.filter(m => genreCardOf(m) === card);
+    for (let i = 0; i < flavours.length; i++) {
+      const draws = [(index + 0.5) / cards.length, (i + 0.5) / flavours.length];
+      const mood = shuffleGenre(() => draws.shift()!);
+      assert.equal(genreCardOf(mood), card);
+      seen.add(mood);
     }
-    assert.deepEqual(seen, new Set(family.filter(m => m !== card)));
-    const mood = family.find(m => m !== card)!;
-    assert.equal(shuffleMusic(seeded(17), { genre: mood, hidden: new Set(family.filter(m => m !== card)) }).mood, card);
-    assert.equal(shuffleMusic(seeded(19), { genre: mood, hidden: new Set(family) }).mood, mood);
+  }
+  assert.deepEqual(seen, new Set(LOFI_MOODS));
+});
+
+test('the genre lock reaches every other flavour from every electronic starting point', () => {
+  for (const { moods } of GENRE_FAMILIES) {
+    const card = moods[0]!;
+    if (!['club', 'bass'].includes(GENRE_CATEGORY[card])) continue;
+    for (const genre of moods) {
+      const others = moods.filter(m => m !== genre);
+      const seen = new Set<string>();
+      for (let i = 0; i < others.length; i++) {
+        const rand = () => (i + 0.5) / others.length;
+        seen.add(shuffleMusic(rand, { genre, bars: 16 }).mood);
+      }
+      assert.deepEqual(seen, new Set(others), genre);
+    }
+    const mood = moods[1]!;
+    assert.equal(shuffleMusic(seeded(17), { genre: mood, hidden: new Set(moods.slice(1)) }).mood, card);
+    assert.equal(shuffleMusic(seeded(19), { genre: mood, hidden: new Set(moods) }).mood, mood);
     const kept = shuffleMusic(seeded(77), { keep: { mood, seed: 808 } });
     assert.equal(kept.mood, mood);
     assert.equal(kept.seed, 808);
+  }
+});
+
+test('when D&B is the only visible card, unlocked Shuffle can still change flavour', () => {
+  const hidden = new Set(LOFI_STATION_MOODS.filter(m => genreCardOf(m) !== 'dnb'));
+  for (const m of ['dnbJump', 'dnbDark', 'dnbRave', 'dnbDeep'] as const) hidden.add(m);
+  assert.equal(shuffleGenre(seeded(55), { after: 'dnb', hidden }), 'dnbLiquid');
+  assert.equal(shuffleGenre(seeded(56), { after: 'dnbLiquid', hidden }), 'dnb');
+  hidden.add('dnbLiquid');
+  assert.equal(shuffleGenre(seeded(57), { after: 'dnb', hidden }), 'dnb');
+});
+
+test('each electronic style can draw every other eligible style, or play on its own', () => {
+  const rand = seeded(670);
+  for (const mood of BLENDABLE_MOODS) {
+    const seen = new Set(Array.from({ length: 2500 }, () => shuffleBlend(rand, mood)));
+    assert.deepEqual(seen, new Set([undefined, ...BLENDABLE_MOODS.filter(m => m !== mood)]), mood);
+  }
+  for (const mood of LOFI_MOODS.filter(m => !BLENDABLE_MOODS.includes(m))) {
+    assert.equal(shuffleBlend(() => 0, mood), undefined, mood);
+  }
+});
+
+test('the second style respects hidden cards, hidden flavours and favourites', () => {
+  const hidden = new Set(BLENDABLE_MOODS.filter(m => !['dnb', 'dnbDark', 'jungle', 'acid'].includes(m)));
+  hidden.add('dnb');
+  const rand = seeded(54);
+  let jungle = 0, acid = 0;
+  const favourites = new Set(['jungle', 'dnb']);
+  for (let i = 0; i < 4000; i++) {
+    const second = shuffleBlend(rand, 'electro', { hidden, favourites });
+    if (second === 'jungle') jungle++;
+    else if (second === 'acid') acid++;
+    else assert.equal(second, undefined);
+  }
+  assert.ok(acid > 0 && jungle > 2.5 * acid && jungle < 3.5 * acid);
+  hidden.add('jungle');
+  hidden.add('acid');
+  assert.equal(shuffleBlend(() => 0, 'electro', { hidden }), undefined);
+  hidden.delete('dnb');
+  hidden.add('dnbDark');
+  assert.equal(shuffleBlend(() => 0, 'electro', { hidden }), 'dnb');
+});
+
+test('Shuffle carries the switch-up into the score, link, playback and Shift-shuffle', () => {
+  const draw = shuffleMusic(() => 0, { genre: 'electro', bars: 96 });
+  assert.equal(draw.mood, 'electro');
+  assert.ok(draw.blend && draw.blend !== draw.mood);
+  const state = { ...parseMusicState('bars=96'), ...draw };
+  const fromLink = parseMusicState(musicStateParams(state));
+  assert.deepEqual(fromLink, state);
+  assert.equal(trackSettings(fromLink, 12).blend, draw.blend);
+  assert.deepEqual(musicStateFromProject(musicProjectRecord(state, 'My mix')), state);
+  assert.equal(fullTitle('electro', 'dnbDark'), 'Electro × D&B · Dark');
+  const mixed = composeTrack(fromLink), plain = composeTrack({ ...fromLink, blend: undefined });
+  assert.notDeepEqual(mixed.filter(b => b.section === 'drop'), plain.filter(b => b.section === 'drop'));
+  const kept = shuffleMusic(seeded(101), { keep: fromLink });
+  assert.deepEqual([kept.mood, kept.seed, kept.blend], [draw.mood, draw.seed, draw.blend]);
+  assert.equal(shuffleMusic(() => 0, { genre: 'electro', bars: 16 }).blend, undefined);
+  assert.equal(shuffleMusic(() => 0, { keep: { mood: 'electro', seed: 11 } }).blend, undefined);
+});
+
+test('a second style keeps fixed instruments and section choices on every drop', () => {
+  const state = parseMusicState('style=electro&seed=101&bars=96&blend=dnbLiquid&keys=rhodes&lead=metal&bass=round&drop.lead=flute');
+  const drops = composeTrack(state).filter(b => b.section === 'drop');
+  assert.ok(drops.length);
+  for (const bar of drops) {
+    assert.equal(bar.voices?.keys, 'rhodes');
+    assert.equal(bar.voices?.bass, 'round');
+    assert.equal(bar.voices?.lead, 'flute');
   }
 });
