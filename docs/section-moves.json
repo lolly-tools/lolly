@@ -2558,5 +2558,59 @@
       "anchor": "iphone-and-ipad",
       "label": "Verification boundaries"
     }
+  },
+  "design": {
+    "how-each-format-carries-a-stroke": {
+      "slug": "design",
+      "anchor": "strokes-in-each-file-format",
+      "label": "Strokes in each file format"
+    },
+    "how-each-format-carries-them": {
+      "slug": "design",
+      "anchor": "gradient-text-and-tiles-in-each-file-format",
+      "label": "Gradient text and tiles in each file format"
+    }
+  },
+  "animating": {
+    "a-keyframe-is-a-pose-at-a-moment": {
+      "slug": "animating",
+      "anchor": "move-a-box-in-four-steps",
+      "label": "Move a box in four steps"
+    },
+    "the-playhead-is-the-arm": {
+      "slug": "animating",
+      "anchor": "change-a-keyframe",
+      "label": "Change a keyframe"
+    },
+    "the-keyframes-popup": {
+      "slug": "animating",
+      "anchor": "change-a-keyframe",
+      "label": "Change a keyframe"
+    },
+    "while-on-screen": {
+      "slug": "animating",
+      "anchor": "text-that-arrives-in-pieces",
+      "label": "Text that arrives in pieces"
+    },
+    "reuse-a-curve": {
+      "slug": "animating",
+      "anchor": "curves-and-easing",
+      "label": "Curves and easing"
+    },
+    "which-strokes-can-be-animated": {
+      "slug": "animating",
+      "anchor": "key-one-property-at-a-time",
+      "label": "Key one property at a time"
+    },
+    "see-one-property-s-keyframes": {
+      "slug": "animating",
+      "anchor": "show-one-property-or-count-in-frames",
+      "label": "Show one property, or count in frames"
+    },
+    "times-in-milliseconds-seconds-or-frames": {
+      "slug": "animating",
+      "anchor": "show-one-property-or-count-in-frames",
+      "label": "Show one property, or count in frames"
+    }
   }
 }
