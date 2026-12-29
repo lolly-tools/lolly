@@ -309,6 +309,8 @@ People see invitations, requests and answers in their Lolly inbox. This release 
 `notify.people.email` on ([emailing people notices](configuration.md#emailing-people-notices)).
 
 ::: details Every notice
+<a id="how-lolly-fetches-and-shows-notices"></a>
+
 - `access-request`: the people who may answer see who asks, for what, the note and **Review**.
 - `access-answer`: the person who asked sees the access given with **Open**, or that the request was not
   approved.

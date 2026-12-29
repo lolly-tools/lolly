@@ -110,6 +110,8 @@ Some rules apply:
 :::
 
 ::: details Explicit allow and the role default
+<a id="how-evaluation-works"></a>
+
 A tool is hidden when a `tool.use` deny matches. Otherwise the tool shows when its
 [visibility](governance.md#visibility) includes the person, or when an allow grant covers them. The `member`
 role alone does not show a tool that visibility hides. The catalog, the tool's files, Access preview, server
