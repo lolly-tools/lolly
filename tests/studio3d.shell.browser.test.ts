@@ -336,7 +336,7 @@ test('3D Studio imports, reopens a portable model and exports through editor and
     reader.on('pageerror', (e) => errors.push(e.message));
     await reader.goto(`${origin}/`);
     await reader
-      .locator('[data-choice="import"], [data-open-file]').first()
+      .locator('#view:not([data-route-mounting]) :is(.start, .gallery)').first()
       .waitFor({ state: 'attached' });
     const reopened = await reader.evaluate(async (bytes) => {
       const bridgePath = '/src/bridge/index.ts',
@@ -531,7 +531,7 @@ test('3D Studio imports, reopens a portable model and exports through editor and
     collectionReader.on('pageerror', (e) => errors.push(e.message));
     await collectionReader.goto(`${origin}/`);
     await collectionReader
-      .locator('[data-choice="import"], [data-open-file]').first()
+      .locator('#view:not([data-route-mounting]) :is(.start, .gallery)').first()
       .waitFor({ state: 'attached' });
     const restored = await collectionReader.evaluate(
       async ({ bytes, collectionPath }) => {
