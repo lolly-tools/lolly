@@ -4468,6 +4468,8 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
 .docs-strip-band--wide .docs-mast-inner{max-width:calc(1120px + 3rem);padding-inline:1.5rem}
 @media(max-width:768px){.docs-strip-band{padding-top:calc(var(--site-bar-h) + 1.25rem)}.docs-strip-band--flow{padding-top:1.25rem}}
 .docs-strip-band--note{padding-block:0 .5rem}
+/* A format, conversion or genre page has text as wide as its column. */
+.docs-strip-band--full .docs-mast-inner>.docs-untranslated{margin-inline:0}
 /* The article under a strip band no longer clears the bar by itself. */
 .docs-strip-band+.docs-wrap .docs-content.no-mast{padding-top:2rem}
 [data-theme="dark"] .docs-masthead h1{color:var(--text)}
@@ -6343,9 +6345,10 @@ function pathwaysStrip(lang: Lang, activeHref: string, activePathway: Pathway | 
 /** The strip in a slim band of its own, for a page with no masthead: at the top of the
  *  page (clearing the bar), or `flow` inside a page whose opening is its own (the
  *  landing's hero). `wide` aligns it to a page without a rail. `note` is the line about
- *  an English article, close under the title it belongs to. */
-function pathwaysBand(strip: string, opts: { flow?: boolean; wide?: boolean; note?: boolean } = {}): string {
-  const cls = `docs-strip-band${opts.flow ? ' docs-strip-band--flow' : ''}${opts.wide ? ' docs-strip-band--wide' : ''}${opts.note ? ' docs-strip-band--note' : ''}`;
+ *  an English article, close under the title it belongs to. `full` starts at the edge of
+ *  the column, where a generated page's text does. */
+function pathwaysBand(strip: string, opts: { flow?: boolean; wide?: boolean; note?: boolean; full?: boolean } = {}): string {
+  const cls = `docs-strip-band${opts.flow ? ' docs-strip-band--flow' : ''}${opts.wide ? ' docs-strip-band--wide' : ''}${opts.note ? ' docs-strip-band--note' : ''}${opts.full ? ' docs-strip-band--full' : ''}`;
   return `<div class="${cls}"><div class="docs-mast-inner">${strip}</div></div>`;
 }
 
@@ -7426,7 +7429,7 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // words, and outside <main>, which is marked as English. What is Lolly has a translated
   // first paragraph in its opening, and a generated page opens with its own summary.
   const note = isLanding ? '' : untranslatedNoteHtml(lang, page, !page.generated && page.slug !== 'what-is-lolly');
-  const opening = mast ? mast.band + (note ? pathwaysBand(note, { flow: true, note: true }) : '') : pathwaysBand(note);
+  const opening = mast ? mast.band + (note ? pathwaysBand(note, { flow: true, note: true }) : '') : pathwaysBand(note, { full: !!page.generated });
 
   // The band is a SIBLING of .docs-wrap, not something inside the content column:
   // full viewport width, with the rail and the article both starting underneath it.
