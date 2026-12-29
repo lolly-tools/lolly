@@ -41,6 +41,27 @@ test('docs sections rank heading > title > body, best first, capped', async () =
   assert.equal(capped.length, 2);
 });
 
+test('a whole word leads a longer word, a page is found by its keywords and a section leads its page', async () => {
+  const first = async (question: string, records: unknown[]) => {
+    indexBody = records;
+    _resetDocsIndexCache();
+    const [hit] = await retrieveDocsSections(tokenize(question), 1);
+    return hit && `${hit.rec.p}#${hit.rec.a}`;
+  };
+  assert.equal(await first('how do I connect a library', [
+    { p: 'story', t: 'How a team connected a library', h: '', a: '', x: '' },
+    { p: 'setup', t: 'Library setup', h: 'Onboarding', a: 'onboarding', x: 'Connect a library with a key.' },
+  ]), 'setup#onboarding');
+  assert.equal(await first('make a flyer', [
+    { p: 'other', t: 'Other', h: 'Something', a: 'something', x: 'make' },
+    { p: 'design', t: 'Lolly Design', h: '', a: '', x: 'Make a layout.', k: 'poster, flyer' },
+  ]), 'design#');
+  assert.equal(await first('batch', [
+    { p: 'batch', t: 'Batch', h: '', a: '', x: '' },
+    { p: 'batch', t: 'Batch', h: 'Start', a: 'start', x: '' },
+  ]), 'batch#start');
+});
+
 test('question punctuation preserves technical terms', async () => {
   indexBody = [{ p: 'a', t: 'Commands', h: 'tool.json', a: 'tool-json', x: '' }];
   _resetDocsIndexCache();

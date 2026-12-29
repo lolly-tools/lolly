@@ -20,7 +20,8 @@
  *
  * Ask (lib/ask/retrieve.ts) ranks the same records differently on purpose: it wants
  * the section that answers a question, not the page. It reads `fields`, which this
- * module leaves at the original heading > title > body ladder.
+ * module leaves at the original heading > title > body ladder, with a page's keywords at
+ * the title's weight.
  */
 import { docsPageAddress } from '../docs-paths.ts';
 import { fold, foldIndexText, scoreHaystack, type SearchField } from './match.ts';
@@ -79,14 +80,20 @@ export function prepareRecords(records: unknown): PreparedRecord[] {
     const heading = { text: foldIndexText(String(rec.h ?? '')), weight: HEADING_WEIGHT };
     const title = foldTitle(String(rec.t ?? ''));
     const body = { text: foldIndexText(String(rec.x ?? '')), weight: BODY_WEIGHT };
-    const fields = [heading, { text: title, weight: TITLE_WEIGHT }, body];
+    const keywords = rec.k ? foldIndexText(rec.k) : '';
+    const fields = [
+      heading,
+      { text: title, weight: TITLE_WEIGHT },
+      body,
+      ...(keywords ? [{ text: keywords, weight: TITLE_WEIGHT }] : []),
+    ];
     const search = rec.h
       ? fields
       : [
           heading,
           { text: title, weight: PAGE_TITLE_WEIGHT },
           body,
-          ...(rec.k ? [{ text: fold(rec.k), weight: KEYWORDS_WEIGHT }] : []),
+          ...(keywords ? [{ text: keywords, weight: KEYWORDS_WEIGHT }] : []),
           { text: fold((contents.get(rec.p) ?? []).join(' ')), weight: PAGE_CONTENTS_WEIGHT },
         ];
     return { rec, fields, search };
