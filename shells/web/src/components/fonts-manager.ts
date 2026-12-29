@@ -16,6 +16,9 @@ import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { announce } from '../a11y.ts';
 import { t, tRaw } from '../i18n.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
+import { icon } from '../lib/icons.ts';
+import { escape as escapeHtml } from '../utils.ts';
+import { confirmDialog } from './confirm-dialog.ts';
 
 export interface FontsManagerOptions {
   host: HostV1;
@@ -25,11 +28,9 @@ export interface FontsManagerOptions {
 
 const errText = (e: unknown): string => String((e as { message?: unknown } | null)?.message ?? e);
 
-/** A failure the user needs to know about. This component used to narrate its
- *  whole lifecycle to the console (24 calls, uniquely in the shell) and reported
- *  real failures the same way - i.e. nowhere the user could see. Errors go to the
- *  live region, the way lib/brand-editor.ts reports its own. */
-const fail = (message: string): void => { announce(message, { assertive: true }); };
+/** Report a font upload or removal error to both screen readers and sighted users. */
+let showError: (message: string) => void = (message) => { announce(message, { assertive: true }); };
+const fail = (message: string): void => { showError(message); };
 
 export async function mountFontsManager(container: HTMLElement, opts: FontsManagerOptions): Promise<void> {
   const { host, onFontInstalled } = opts;
@@ -46,7 +47,7 @@ export async function mountFontsManager(container: HTMLElement, opts: FontsManag
           <input type="file" multiple class="fonts-upload-file visually-hidden" accept=".ttf,.otf,.woff,.woff2"
             aria-label="Upload font files (TTF, OTF, WOFF, WOFF2)">
           <span class="fonts-upload-area">
-            <span class="fonts-upload-icon" aria-hidden="true">📤</span>
+            <span class="fonts-upload-icon" aria-hidden="true">${icon('upload', { size: 22 })}</span>
             <span class="fonts-upload-text">
               <strong>Drag and drop font files here</strong>
             </span>
@@ -55,9 +56,10 @@ export async function mountFontsManager(container: HTMLElement, opts: FontsManag
         </label>
         <p class="fonts-upload-alt">or <button type="button" class="fonts-upload-btn">click to browse</button></p>
       </div>
+      <p class="fonts-status" role="alert" data-fonts-status hidden></p>
 
       <div class="fonts-list" data-fonts-list aria-label="Installed fonts">
-        <div class="fonts-loading">Loading fonts…</div>
+        <div class="fonts-loading">${escapeHtml(t('Loading fonts…'))}</div>
       </div>
     </div>
   `;
@@ -66,6 +68,12 @@ export async function mountFontsManager(container: HTMLElement, opts: FontsManag
   const fileInput = container.querySelector<HTMLInputElement>('.fonts-upload-file')!;
   const fontsList = container.querySelector<HTMLElement>('[data-fonts-list]')!;
   const browseBtn = container.querySelector<HTMLButtonElement>('.fonts-upload-btn')!;
+  const statusEl = container.querySelector<HTMLElement>('[data-fonts-status]')!;
+  const clearStatus = (): void => { statusEl.textContent = ''; statusEl.hidden = true; };
+  showError = (message: string): void => {
+    announce(message, { assertive: true });
+    if (statusEl.isConnected) { statusEl.textContent = message; statusEl.hidden = false; }
+  };
 
   // Click to browse button
   browseBtn.addEventListener('click', (e) => {
@@ -111,6 +119,7 @@ export async function mountFontsManager(container: HTMLElement, opts: FontsManag
     }
 
     // Disable input while uploading
+    clearStatus();
     fileInput.disabled = true;
     dropZone.classList.add('is-uploading');
 
@@ -160,7 +169,7 @@ export async function mountFontsManager(container: HTMLElement, opts: FontsManag
     const fonts = await getInstalledFonts(host);
 
     if (!fonts.length) {
-      fontsList.innerHTML = '<div class="fonts-empty">No fonts installed yet</div>';
+      fontsList.innerHTML = `<div class="fonts-empty">${escapeHtml(t('No fonts installed yet'))}</div>`;
       return;
     }
 
@@ -169,17 +178,17 @@ export async function mountFontsManager(container: HTMLElement, opts: FontsManag
         ${fonts
           .map(
             (font) => `
-          <div class="fonts-item" data-font-id="${font.id}">
-            <div class="fonts-item-name">${font.family}</div>
+          <div class="fonts-item" data-font-id="${escapeHtml(font.id)}">
+            <div class="fonts-item-name">${escapeHtml(font.family)}</div>
             <div class="fonts-item-meta">
-              <span class="fonts-item-weight">${font.weight}</span>
-              <span class="fonts-item-style">${font.style}</span>
+              <span class="fonts-item-weight">${escapeHtml(String(font.weight))}</span>
+              <span class="fonts-item-style">${escapeHtml(String(font.style))}</span>
               <span class="fonts-item-size">${(font.fileSize / 1024).toFixed(1)}KB</span>
             </div>
             <div class="fonts-item-actions">
-              <button type="button" class="fonts-item-btn fonts-set-primary" data-set-primary="${font.id}" aria-label="Set as primary font">Primary</button>
-              <button type="button" class="fonts-item-btn fonts-set-mono" data-set-mono="${font.id}" aria-label="Set as mono font">Mono</button>
-              ${closeButtonHtml({ size: 'sm', danger: true, className: 'fonts-item-delete', label: 'Delete font', attrs: { 'data-delete-font': font.id } })}
+              <button type="button" class="fonts-item-btn fonts-set-primary" data-set-primary="${escapeHtml(font.id)}" aria-label="${escapeHtml(t('Set as primary font'))}">${escapeHtml(t('Primary'))}</button>
+              <button type="button" class="fonts-item-btn fonts-set-mono" data-set-mono="${escapeHtml(font.id)}" aria-label="${escapeHtml(t('Set as mono font'))}">${escapeHtml(t('Mono'))}</button>
+              ${closeButtonHtml({ size: 'sm', danger: true, className: 'fonts-item-delete', label: t('Delete font'), attrs: { 'data-delete-font': font.id } })}
             </div>
           </div>
         `
@@ -224,10 +233,20 @@ export async function mountFontsManager(container: HTMLElement, opts: FontsManag
     fontsList.querySelectorAll<HTMLButtonElement>('[data-delete-font]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const fontId = btn.dataset.deleteFont!;
-        if (confirm('Delete this font?')) {
+        const font = fonts.find(f => f.id === fontId);
+        const ok = await confirmDialog({
+          title: t('Delete this font?'),
+          message: font ? tRaw('Remove {family} from your device?', { family: font.family }) : t('Remove this font from your device?'),
+          confirmLabel: t('Delete'),
+        });
+        if (!ok) return;
+        clearStatus();
+        try {
           await removeFontAsset(host, fontId);
           await refreshFontRegistry(host);
           await refreshFontList();
+        } catch (e) {
+          fail(tRaw("Couldn't delete this font: {error}", { error: errText(e) }));
         }
       });
     });

@@ -631,8 +631,8 @@ function renderShareSurface(
       return;
     }
     bumpMetric('linksCopied');
-    announce('Shareable link copied');
-    this.textContent = 'Copied!';
+    announce(t('Shareable link copied'));
+    this.textContent = t('Copied!');
     setTimeout(() => { this.textContent = prev; }, 1500);
   });
 
@@ -670,8 +670,8 @@ function renderShareSurface(
       setTimeout(() => { this.textContent = prev; }, 1500);
       return;
     }
-    announce('Credit caption copied');
-    this.textContent = 'Copied!';
+    announce(t('Credit caption copied'));
+    this.textContent = t('Copied!');
     setTimeout(() => { this.textContent = prev; }, 1500);
   });
 

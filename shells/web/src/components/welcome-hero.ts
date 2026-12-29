@@ -40,6 +40,7 @@ import { currentLang, docsAppHref, langOptions, setActiveLang, t, LANG_ICON_SVG,
 import type { Lang } from '../i18n.ts';
 import { escape as escapeHtml, NAV_EVENTS } from '../utils.ts';
 import { icon } from '../lib/icons.ts';
+import { closeButtonHtml } from '../lib/close-button.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import type { WebProfileAPI } from '../bridge/profile.ts';
 import type { PickerHost } from '../views/picker.ts';
@@ -162,7 +163,7 @@ function heroMarkup(audience: WelcomeAudience, withImport: boolean, langsOpen: b
       <p class="welcome-hero-more">${links.filter(Boolean).join('')}</p>${audience === 'demo' && well ? '</div>' : ''}
     </div>
     ${languageMayBeWrong() || langsOpen ? `<p class="welcome-hero-quiet">${languageRow(langsOpen)}</p>` : ''}
-    <button type="button" class="welcome-hero-close" data-choice="dismiss" aria-label="${t('Close the welcome')}">${icon('close', { size: 18 })}</button>`;
+    ${closeButtonHtml({ inherit: true, className: 'welcome-hero-close', label: t('Close the welcome'), attrs: { 'data-choice': 'dismiss' } })}`;
 }
 
 /**

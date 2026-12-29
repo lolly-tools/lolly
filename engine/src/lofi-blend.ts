@@ -91,22 +91,28 @@ function snapToChord(midi: number, tones: readonly number[], lo: number, hi: num
   return best;
 }
 
-/** Find a secondary bar from the same section kind, stepping into its later drop run for Drop 2. */
-function matchSecondaryBar(
-  bar: LofiBar,
-  secondaryBars: readonly LofiBar[],
-  indexInRun: number,
-  isAltDrop: boolean,
-): LofiBar | null {
-  if (!secondaryBars.length) return null;
+/** Tag contiguous drop runs once so Drop 2 (dropRun >= 2) stays distinct without re-scanning per bar. */
+function tagDropRuns(bars: readonly LofiBar[]): Array<{ bar: LofiBar; alt: boolean }> {
   let dropRun = 0;
-  const tagged = secondaryBars.map((b, i) => {
-    const prev = secondaryBars[i - 1];
+  return bars.map((b, i) => {
+    const prev = bars[i - 1];
     if (b.section === 'drop' && prev?.section !== 'drop') dropRun++;
     return { bar: b, alt: b.section === 'drop' && dropRun >= 2 };
   });
-  const sameSection = tagged.filter((x) => x.bar.section === bar.section && (bar.section !== 'drop' || x.alt === isAltDrop)).map((x) => x.bar);
-  const pool = sameSection.length ? sameSection : secondaryBars.filter((b) => b.section === 'drop');
+}
+
+/** Find a secondary bar from the same section kind, stepping into its later drop run for Drop 2. */
+function matchSecondaryBar(
+  bar: LofiBar,
+  taggedSecondary: readonly { bar: LofiBar; alt: boolean }[],
+  secondaryDrops: readonly LofiBar[],
+  indexInRun: number,
+  isAltDrop: boolean,
+): LofiBar | null {
+  const sameSection = taggedSecondary
+    .filter((x) => x.bar.section === bar.section && (bar.section !== 'drop' || x.alt === isAltDrop))
+    .map((x) => x.bar);
+  const pool = sameSection.length ? sameSection : secondaryDrops;
   if (!pool.length) return null;
   return pool[indexInRun % pool.length]!;
 }
@@ -137,15 +143,10 @@ export function blendBars(
 ): LofiBar[] {
   if (!secondaryBars.length || primaryMood === blendMood) return [...primaryBars];
   const secondaryStyle = secondaryBars[0]!.tune.style;
-  // Pre-tag contiguous drop runs so Drop 2 (dropRun >= 2) triggers the cross-genre switch-up.
-  const altFlags: boolean[] = [];
-  let dropRun = 0;
-  for (let i = 0; i < primaryBars.length; i++) {
-    const cur = primaryBars[i]!;
-    const prev = primaryBars[i - 1];
-    if (cur.section === 'drop' && prev?.section !== 'drop') dropRun++;
-    altFlags.push(cur.section === 'drop' && dropRun >= 2);
-  }
+  const taggedPrimary = tagDropRuns(primaryBars);
+  const taggedSecondary = tagDropRuns(secondaryBars);
+  const secondaryDrops = secondaryBars.filter((b) => b.section === 'drop');
+  const altFlags = taggedPrimary.map((x) => x.alt);
   let sectionRun = 0;
 
   return primaryBars.map((bar, idx) => {
@@ -155,7 +156,7 @@ export function blendBars(
     if (!prev || prev.section !== bar.section || prevAlt !== isAltDrop) sectionRun = 0;
     else sectionRun++;
 
-    const sec = matchSecondaryBar(bar, secondaryBars, sectionRun, isAltDrop);
+    const sec = matchSecondaryBar(bar, taggedSecondary, secondaryDrops, sectionRun, isAltDrop);
     if (!sec) return bar;
     const secVoices = {
       keys: sec.voices?.keys ?? secondaryStyle.keys,

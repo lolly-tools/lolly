@@ -2219,7 +2219,15 @@ html[data-a11y-motion="reduce"] .start:has(> .stu-sheet) .be-bulkbar { transitio
 }
 
 .fonts-upload-icon {
-  font-size: calc(1.5rem * var(--a11y-fs));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: hsl(var(--muted-foreground));
+}
+.fonts-status {
+  margin: .5rem 0 0;
+  font-size: var(--fs-md);
+  color: hsl(var(--destructive));
 }
 
 .fonts-upload-text {

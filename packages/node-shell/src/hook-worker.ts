@@ -37,7 +37,7 @@ import type {
 import type { HostV1, TokensAPI } from '@lolly-tools/core/host-v1';
 import { geometryBackendOf, geometrySelectionIsStrict } from './geometry-host.ts';
 
-const INIT_TIMEOUT_MS = 5000;
+const INIT_TIMEOUT_MS = 15000;
 
 export const NODE_WORKER_HOOK_BUDGET_MS: Readonly<Record<WorkerHookName, number>> = {
   onInit: HOOK_BUDGET_MS.onInit,

@@ -110,7 +110,7 @@ export interface ProjectsDropContext {
 /** The shared project and folder in the address, when a shared project is open. Pure. */
 export function sharedDropTarget(hash: string): { projectId: string; folderId: string | null } | null {
   const query = hash.split('?')[1];
-  if (!hash.startsWith('#/p') || !query) return null;
+  if (!/^#\/p(?:$|\?)/.test(hash) || !query) return null;
   const params = new URLSearchParams(query);
   const projectId = params.get('team');
   if (!projectId || params.get('tab') && params.get('tab') !== 'sessions' && params.get('tab') !== 'files') return null;

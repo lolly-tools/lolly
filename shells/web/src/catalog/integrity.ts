@@ -356,7 +356,7 @@ export function noteCatalogIntegrityFailure(error: unknown): void {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.dataset.catalogTrustReset = 'true';
-  btn.textContent = 'Trust current catalog';
+  btn.textContent = t('Trust current catalog');
   btn.style.cssText = [
     'appearance:none', 'cursor:pointer', 'padding:3px 10px',
     'border-radius:var(--radius-pill, 999px)',
@@ -364,23 +364,33 @@ export function noteCatalogIntegrityFailure(error: unknown): void {
     'font:600 12px/1.3 var(--font-brand, system-ui)',
   ].join(';');
   let busy = false;
+  let confirming = false;
   btn.addEventListener('click', () => {
-    if (busy) return;
-    if (typeof globalThis.confirm === 'function') {
-      const ok = globalThis.confirm(
-        'This server offered a validly signed catalog with a lower sequence number than this browser stored earlier, such as after a server restore or repair. Accept the current signed catalog and keep your local work?',
-      );
-      if (!ok) return;
-    }
-    busy = true;
-    btn.disabled = true;
-    void resetCurrentCatalogTrust().then(() => {
-      if (catalogTrustRecoveryHandler) catalogTrustRecoveryHandler();
-      else globalThis.location?.reload?.();
-    }).catch(() => {
-      busy = false;
-      btn.disabled = false;
-    });
+    if (busy || confirming) return;
+    confirming = true;
+    void (async () => {
+      try {
+        if (typeof document !== 'undefined') {
+          const { confirmDialog } = await import('../components/confirm-dialog.ts');
+          const ok = await confirmDialog({
+            title: t('Trust current catalog?'),
+            message: t('This server offered a validly signed catalog with a lower sequence number than this browser stored earlier, such as after a server restore or repair. Accept the current signed catalog and keep your local work?'),
+            confirmLabel: t('Trust current catalog'),
+          });
+          if (!ok) return;
+        }
+      } finally { confirming = false; }
+      busy = true;
+      btn.disabled = true;
+      try {
+        await resetCurrentCatalogTrust();
+        if (catalogTrustRecoveryHandler) catalogTrustRecoveryHandler();
+        else globalThis.location?.reload?.();
+      } catch {
+        busy = false;
+        btn.disabled = false;
+      }
+    })();
   });
   badge.appendChild(btn);
 }
