@@ -9,7 +9,7 @@ Tool ID: `logo-wall`. Tool version: `1.13.0`. Engine range: `^1.358.0`.
 
 Arrange a pile of logos into a clean, even sponsor grid - the “NASCAR” wall.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: png, svg, penpot, pdf, dxf, jpg, webp, avif, tiff, emf, eps, pdf-cmyk, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

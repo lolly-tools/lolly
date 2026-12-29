@@ -3,7 +3,7 @@
   "toolId": "wordmark",
   "toolVersion": "1.1.0",
   "toolVersionRange": "1.1.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "a61019331372f4aea4c005a82028d9af0e8a3b9ab04911dd445dfa56f8385212",
-      "bytes": 1959
+      "sha256": "6ad5664e41025c5e05215a9d015fa7b0de761e033e2fabd0ea7cbb7395be4ea3",
+      "bytes": 1993
     },
     "reference/inputs.json": {
       "sha256": "4f99754019f23961e3d1eac854310012cd25985b29c28cc7f472164ecf047208",

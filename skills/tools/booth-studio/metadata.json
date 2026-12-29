@@ -3,15 +3,15 @@
   "toolId": "booth-studio",
   "toolVersion": "0.5.0",
   "toolVersionRange": "0.5.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "5303c90a8762a9985551e368c52065c37e7aebeaf807214f1f056134b6c2c704",
-      "bytes": 2779
+      "sha256": "f5c44320ffeec9a378a348535a982b2e3d71734373b07dba60f048633d7b3f99",
+      "bytes": 2813
     },
     "reference/inputs.json": {
       "sha256": "35a73a60ef3169f0f994e8912a313fa4a631f7cd1d474ccd2b003111865c39d8",

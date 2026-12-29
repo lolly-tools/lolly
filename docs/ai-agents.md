@@ -75,7 +75,7 @@ claude mcp add --transport http lolly https://lolly.tools/api/mcp
 Then ask: "Use Lolly to make a QR code for https://example.com as an SVG."
 
 ::: check The agent hands back a file and a link
-The agent lists the tools, reads the QR tool's inputs, renders it and hands back the SVG plus a link that opens the same design in Lolly.
+Expect the SVG and a link to the same design. Scan the code to check the destination. If a contrast warning appears, try darker ink on a light background and scan again.
 :::
 
 [Connect a client](/info/mcp.html#connect-a-client) has the setup for other clients and for the full endpoint.
@@ -120,14 +120,12 @@ Feed that schema to the model so it only writes valid inputs. Anything that is n
 <!--i:eti-checklist-->
 ## Rules that save a round trip
 
-Use the smallest path that answers the task:
+1. For known simple inputs, call `lolly_render` directly. For an unfamiliar tool, use `lolly_list_tools` with a focused `q` and a small `limit`.
+2. Use `lolly_describe_tool` for unfamiliar fields. Check structured inputs with `lolly_validate`.
+3. Read notices and warnings before delivery. Correct issues within the brief and explain any that remain.
+4. Return the file, the editable link and the checks that ran.
 
-1. Read the instance's discovery record, then ask only for the tool or format you need.
-2. Describe the chosen tool or template and fill its declared inputs.
-3. Render. `lolly_render` checks the inputs itself.
-4. Return the file, the editable link, the checks that ran and one next step.
-
-For a known recipe, skip listing the whole catalog. For a revision, send the changed inputs or stable layer patches, not the whole document.
+For a revision, send only the changed inputs or stable layer patches.
 
 A result is complete when its declared checks pass. Ask a person to review only when the task names something this instance cannot measure, such as how a print looks on paper or whether someone approves. Otherwise report the result and carry on.
 

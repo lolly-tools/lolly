@@ -18,7 +18,19 @@ The server is also published in the Official MCP Registry as `io.github.lolly-to
 
 ## Tool profiles
 
-By default, `tools/list` exposes all 30 tools grouped across five workflows:
+Choose the connection for the job. Check `tools/list` on the connection you use.
+
+| Connection | Full | Core | Draft |
+| --- | ---: | ---: | ---: |
+| Public lolly.tools | 30 | | |
+| Local stdio | 45 | 25 | 1 |
+
+The local full and core profiles include six file operations and nine live document operations. An invitation still determines which documents an agent can access.
+
+<details>
+<summary>Base operations by workflow</summary>
+
+The full profile starts with 30 operations in five groups.
 
 - **Core (10 tools):** `lolly_list_tools`, `lolly_describe_tool`, `lolly_validate`, `lolly_build_url`, `lolly_render`, `lolly_transform`, `lolly_check`, `lolly_inspect_tokens`, `lolly_redact`, `lolly_verify`
 - **Design & Document Authoring (7):** `lolly_compile`, `lolly_inspect`, `lolly_measure`, `lolly_diff`, `lolly_measure_text`, `lolly_compose`, `lolly_package`
@@ -26,7 +38,9 @@ By default, `tools/list` exposes all 30 tools grouped across five workflows:
 - **Brand, Decks & Campaigns (6):** `lolly_read`, `lolly_rebrand`, `lolly_unpack`, `lolly_resolve_intent`, `lolly_bom`, `lolly_draw_icon`
 - **Tool Authoring & Draft Chat (4):** `lolly_scaffold_tool`, `lolly_check_tool`, `lolly_make_tool`, `lolly_chat_edit`
 
-Set `LOLLY_MCP_PROFILE=core` to expose only the 10-tool core surface without renaming or changing any tool contract.
+</details>
+
+Set `LOLLY_MCP_PROFILE=core` to limit the base operations to ten. Local stdio still adds the file and live operations.
 
 For a local model with a small context window, set `LOLLY_MCP_PROFILE=draft`
 on the stdio server. This exposes just `lolly_chat_edit` and its preview card.

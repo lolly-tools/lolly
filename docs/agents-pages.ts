@@ -570,7 +570,9 @@ For a product overview, share ${u}/info/. Link readers to the public HTML guides
 - Access: open to anyone. No token, no account, no sign-in.
 - Add it in Claude Code: \`claude mcp add --transport http lolly ${u}/api/mcp\`
 - Any other client: \`{"mcpServers":{"lolly":{"type":"http","url":"${u}/api/mcp"}}}\`
-- Workflow: \`lolly_list_tools\` (pass \`q\` and a small \`limit\`), then \`lolly_describe_tool\` for the exact input schema, then \`lolly_validate\`, then \`lolly_render\`. \`lolly_build_url\` returns an editable link without rendering.
+- For known simple inputs call \`lolly_render\` directly. For a link alone use \`lolly_build_url\`.
+- Find unfamiliar tools with \`lolly_list_tools\` using a focused \`q\` and small \`limit\`. Use \`lolly_describe_tool\` for unfamiliar fields and \`lolly_validate\` for structured inputs.
+- Read notices and warnings before delivery. Explain unresolved issues. Only claim checks that ran.
 - This endpoint has no browser. It renders vector (\`svg\`, \`emf\`, \`eps\`, \`dxf\`), data and text formats, and \`png\` for SVG-native tools. HTML-layout tools such as \`design\` and \`chart\`, and \`pdf\`, \`jpg\`, \`webp\` or video, need the CLI (section 2).
 - Limits: ${MCP_OPEN_LIMITS}
 - Full reference: ${o.mcpDoc}

@@ -49,7 +49,7 @@ export function generateToolSkill(manifest: ToolSkillManifest): ToolSkillV1 {
     `# ${text(manifest.name)}`, '',
     `Tool ID: \`${manifest.id}\`. Tool version: \`${manifest.version}\`. Engine range: \`${manifest.engineVersion}\`.`, '',
     ...(manifest.description ? [text(manifest.description), ''] : []),
-    'Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.', '',
+    'Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.', '',
     `Declared output formats: ${(manifest.render.formats ?? []).map(text).join(', ') || 'none'}. The connected surface may support a subset; check its capabilities.`, '',
     `Required host APIs: ${(manifest.requires ?? []).join(', ') || 'none'}. Device capabilities: ${(manifest.capabilities ?? []).join(', ') || 'none'}.`, '',
     ...(manifest.privacy === 'on-device' ? ['This is an on-device utility. File bytes require a separately permitted file route; a share link does not include local uploads.', ''] : []),
@@ -63,7 +63,7 @@ export function generateToolSkill(manifest: ToolSkillManifest): ToolSkillV1 {
   if (bytes(markdown) > TOOL_SKILL_MAX_BYTES) throw new Error('Generated tool skill exceeds its size limit.');
   return {
     toolId: manifest.id, toolVersion: manifest.version, toolVersionRange: manifest.version,
-    skillRevision: '1', origin: 'generated', markdown, references,
+    skillRevision: '2', origin: 'generated', markdown, references,
     files,
   };
 }

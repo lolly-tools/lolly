@@ -3,15 +3,15 @@
   "toolId": "clean",
   "toolVersion": "1.1.1",
   "toolVersionRange": "1.1.1",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "e99d76c7c951013a0a943507ca5cfa41453ddcb6158f40fd194d6e79ee2f875d",
-      "bytes": 1806
+      "sha256": "b155426d613379c2af5647ecdebd147749dff43fd7684bcff8214439c1f227e0",
+      "bytes": 1840
     },
     "reference/inputs.json": {
       "sha256": "018169e50dac7dae1766963cc124cfdaef11bd9a0322f8b737333d7863abf2ac",

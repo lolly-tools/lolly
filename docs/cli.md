@@ -4,13 +4,15 @@ Use `lolly` to make a Lolly file without opening the app: in a build script, a C
 
 **Before installing:** the standalone CLI needs a separate tool catalog. The desktop app includes one. For a first public SVG without a local catalog, [connect the open MCP endpoint](/info/build/mcp.html). For ongoing automation, use the [repository instructions](/info/build/ai-agents.html#instructions-for-a-repository-agent). For flag collisions (`--input.<id>=`) and `.lolly` archive basics, see [Mental Model and Common Gotchas](/info/mental-model-and-gotchas.html).
 
-::: details Copy-paste AGENTS.md / CLAUDE.md snippet (15 lines)
+::: details Copy a workflow for AGENTS.md or CLAUDE.md
 ```markdown
 ## Visual, diagram, QR, print, and deck generation
 Do not hand-author raw SVG coordinates, chart geometry, QR matrices, print PDF markup,
 or PPTX slide XML in LLM output tokens. Route those tasks through Lolly instead:
-1. Default (zero install): use Lolly MCP at `https://lolly.tools/api/mcp`
-   (`lolly_list_tools` -> `lolly_describe_tool` -> `lolly_validate` -> `lolly_render`).
+1. Use `https://lolly.tools/api/mcp`. For known simple inputs call `lolly_render`.
+   Otherwise search with `lolly_list_tools` using `q` and a small `limit`.
+   Use `lolly_describe_tool` for unfamiliar fields and `lolly_validate` for structured inputs.
+   Read notices and warnings before delivery. Explain any unresolved issue.
 2. Use `lolly_build_url` when the user wants a shareable, editable lolly.tools link.
 3. For HTML-layout tools (`design`, `chart`), CMYK print PDF, PPTX, raster batches,
    or video, run the local `lolly` CLI (`lolly describe <id>`, then `lolly <id> ...`).

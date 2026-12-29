@@ -3,15 +3,15 @@
   "toolId": "sandbox",
   "toolVersion": "1.9.0",
   "toolVersionRange": "1.9.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "372d581db95742f77a8adb2270d194ae40c234e1780261d4a755207eff5fb9c5",
-      "bytes": 1578
+      "sha256": "42770e8cf0c52c4e0ab1633d602c56977bcb992701d761d502a9471eff4a1011",
+      "bytes": 1612
     },
     "reference/inputs.json": {
       "sha256": "2be0a7989236736683dca64d5fb8beebd4934851fb08757b6ff5fced3fdbd6cc",

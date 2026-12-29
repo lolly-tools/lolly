@@ -3,15 +3,15 @@
   "toolId": "convert-image",
   "toolVersion": "1.1.4",
   "toolVersionRange": "1.1.4",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "af07dc1d45f5373c8097ca97476af61dd55cc3bada924d57a61ee1c7966d7988",
-      "bytes": 1700
+      "sha256": "a8ce8d8e2f69de946d83bfd9d17e5b91159fe68d71eaa3bcaf898f71db27d1c1",
+      "bytes": 1734
     },
     "reference/inputs.json": {
       "sha256": "15a9ce613258ad6373e5796de8b537293ec570aa7599e952d3ffa04856fab572",

@@ -9,7 +9,7 @@ Tool ID: `convert-image`. Tool version: `1.1.4`. Engine range: `^1.0.0`.
 
 Turn HEIC, TIFF or any photo into WebP, JPEG or PNG - on your device.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: webp, jpg, png, avif, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

@@ -16,10 +16,11 @@ Load `.github/skills/lolly/SKILL.md` (copied from `integrations/copilot/lolly/sk
 
 ## Workflow rules
 
-1. **Discover and describe first**: call `lolly_list_tools` and `lolly_describe_tool` (or `lolly list` and `lolly describe <id>` on the CLI) before setting inputs. Never invent an input id.
+1. Render known simple inputs directly. Find unfamiliar tools with a focused `lolly_list_tools` query and a small `limit`. Check unfamiliar fields with `lolly_describe_tool` or `lolly describe <id>`. Never invent an input ID.
 2. **Validate before rendering**: run `lolly_validate` on structured inputs (Chart specs, Design `boxes`, Deck Studio decks) and fix every reported error before calling `lolly_render`.
-3. **Look and check**: inspect layouts in document coordinates with `lolly_look`, and run `lolly_check` on Design documents before delivering assets.
-4. **Share editable links**: provide the editable `lolly.tools` link alongside rendered files whenever a person will keep iterating on the design.
+3. Read notices and warnings before delivery. Explain unresolved issues and only claim checks that ran.
+4. **Look and check**: inspect layouts in document coordinates with `lolly_look`, and run `lolly_check` on Design documents before delivering assets.
+5. **Share editable links**: provide the editable `lolly.tools` link alongside rendered files whenever a person will keep iterating on the design.
 
 ## Endpoints
 

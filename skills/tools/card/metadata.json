@@ -3,7 +3,7 @@
   "toolId": "card",
   "toolVersion": "1.1.0",
   "toolVersionRange": "1.1.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "41752b048ec355a5614c9b052a835829ba6be650891c6fb3dd0d0673e64f646d",
-      "bytes": 2246
+      "sha256": "4146cdf54ce9f1a824725d24d3552431e56bfd92a9eb96a0fc1f68b115045c44",
+      "bytes": 2280
     },
     "reference/inputs.json": {
       "sha256": "db4411e749711d42931e757daf22aa1a20a984801946f6aac9ebf787008ab324",

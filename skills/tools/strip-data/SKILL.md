@@ -9,7 +9,7 @@ Tool ID: `strip-data`. Tool version: `1.5.3`. Engine range: `^1.264.0`.
 
 Remove metadata from images, audio and PDFs, and selected DOCX properties, and inspect other Office hidden content, on your device.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: jpg, png, svg, penpot, pdf, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

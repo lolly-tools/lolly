@@ -3,15 +3,15 @@
   "toolId": "redact",
   "toolVersion": "1.8.2",
   "toolVersionRange": "1.8.2",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "bedd27a62d68f9f237abfd25aa372438c1e31b0eb2d35ffcacfeca27a8ef2b46",
-      "bytes": 1869
+      "sha256": "1c62c62d018dea4fbe03f2815f2805872a27f9fea4de9a5077810a19420a8c5d",
+      "bytes": 1903
     },
     "reference/inputs.json": {
       "sha256": "e5b5bbfcf48897a801ad9514ce7f007d0ef773031904c08e0fa0a117638a32cb",

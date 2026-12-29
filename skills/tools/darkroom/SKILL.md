@@ -9,7 +9,7 @@ Tool ID: `darkroom`. Tool version: `2.7.0`. Engine range: `^1.341.0`.
 
 Grade photos and video with film looks, Adobe XMP presets, .cube LUTs and your design system colours. Opens Photoshop and GIMP layers.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: png, jpg, webp, svg, penpot, webm, mp4, gif, apng, exr, hdr, tiff, pdf, avif, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

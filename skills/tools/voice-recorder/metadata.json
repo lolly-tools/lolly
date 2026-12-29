@@ -3,15 +3,15 @@
   "toolId": "voice-recorder",
   "toolVersion": "1.1.4",
   "toolVersionRange": "1.1.4",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "53d7b6ab2f32c7f2c90f81a8281545287fdfffe1932d162243756afea04d6a2b",
-      "bytes": 1617
+      "sha256": "3373ca13ebf0ede989594b1ddae60d17bb7bf92a920fffd84e8f2c1f31f951be",
+      "bytes": 1651
     },
     "reference/inputs.json": {
       "sha256": "1e87e6b9c49963b66a344ceb1af7c053426833cdaf9a8ffc45dfe8e493467660",

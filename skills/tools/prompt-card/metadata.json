@@ -3,7 +3,7 @@
   "toolId": "prompt-card",
   "toolVersion": "1.2.0",
   "toolVersionRange": "1.2.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "efffa1be9d1c86f01eb1268815fff3f55667be0999dc31d61690e069e768fb13",
-      "bytes": 2032
+      "sha256": "a8676a9cf8239d865407c1e59c0f1e06f7f3a56932c2abbc0250e06b6dc466db",
+      "bytes": 2066
     },
     "reference/inputs.json": {
       "sha256": "b60b6ba3a3646d553e56931ca5f1086b78f39bc3d51fc4fa1a5290a0c1749360",

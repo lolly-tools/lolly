@@ -3,7 +3,7 @@
   "toolId": "captions",
   "toolVersion": "1.1.1",
   "toolVersionRange": "1.1.1",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "2524bddd6a7c24a6490a80f43d9128a102c790e4825a2ff612ab12931772990b",
-      "bytes": 1921
+      "sha256": "bebc84da7c99a09d22282d373e8f2de2fff361ca56babbf10c95a255b819137d",
+      "bytes": 1955
     },
     "reference/inputs.json": {
       "sha256": "f7382e5efd4b5553a01f27f27074fe2ba446a4fb47ca7affe8033798c1596627",

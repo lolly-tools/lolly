@@ -3,7 +3,7 @@
   "toolId": "chart",
   "toolVersion": "1.33.0",
   "toolVersionRange": "1.33.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "0c0e5b53185f9a9ea67bb26b67f0b0719d83695ee0863a5895d01ea84e1d09e4",
-      "bytes": 5846
+      "sha256": "722198cf6ecb0ac9d46a563e97413de34398b01ea67e88fea3ef811e8a76d96b",
+      "bytes": 5880
     },
     "reference/inputs.json": {
       "sha256": "f0a83afdbece92f48c6b747501997246b22b9ca6c339a2d7276bb3d9732db90b",

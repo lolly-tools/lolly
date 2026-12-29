@@ -16,10 +16,11 @@ Read `skills/lolly/SKILL.md` first for the workflow and surface selection table,
 
 ## Core rules
 
-1. Discover and describe tools with `lolly_list_tools` and `lolly_describe_tool` before choosing input ids. Never invent an input id.
+1. Render known simple inputs directly. Find unfamiliar tools with a focused `lolly_list_tools` query and a small `limit`. Check unfamiliar fields with `lolly_describe_tool` or `lolly describe <id>`. Never invent an input ID.
 2. Validate structured inputs (Chart specs, Design layers, Deck Studio slides) with `lolly_validate` before calling `lolly_render`.
-3. Inspect visual layouts with `lolly_look` and run `lolly_check` on Design documents before handing over finished files.
-4. Return an editable `lolly.tools` link alongside rendered files whenever a person will keep refining the piece.
+3. Read notices and warnings before delivery. Explain unresolved issues and only claim checks that ran.
+4. Inspect visual layouts with `lolly_look` and run `lolly_check` on Design documents before handing over finished files.
+5. Return an editable `lolly.tools` link alongside rendered files whenever a person will keep refining the piece.
 
 ## MCP endpoints
 

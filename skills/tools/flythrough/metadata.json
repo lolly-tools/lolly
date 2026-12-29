@@ -3,15 +3,15 @@
   "toolId": "flythrough",
   "toolVersion": "0.3.1",
   "toolVersionRange": "0.3.1",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "4fd3f7e35b644432bb19acafb20d2d3428e1c57a61a3676248a494e8815beca8",
-      "bytes": 1928
+      "sha256": "810a86d28b7fca949dbae22e7eb873af12e62bd2161908edb0afe984fbc72f27",
+      "bytes": 1962
     },
     "reference/inputs.json": {
       "sha256": "d898e84f59421cc3c9f27774657c0cb7cbfac50129752856902235ee96c21a5a",

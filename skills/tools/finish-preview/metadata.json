@@ -3,7 +3,7 @@
   "toolId": "finish-preview",
   "toolVersion": "1.2.0",
   "toolVersionRange": "1.2.0",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "b4e784f907397711e16c55a46a23e10087e277a7265f53fcfde556207cf69039",
-      "bytes": 2040
+      "sha256": "0277f3459196a218380739bf7be49259902b205be9cc1331fcb5e6b1c8ccb301",
+      "bytes": 2074
     },
     "reference/inputs.json": {
       "sha256": "3eae5657a888ca1c2211d7c8ededd158f4a0d3326356ace25da09ede614ba19e",

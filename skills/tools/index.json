@@ -6,15 +6,15 @@
       "toolId": "3d",
       "toolVersion": "1.3.5",
       "toolVersionRange": "1.3.5",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "5a2374d12b0c9cd4c127d93c4046d3ac8eff43897abf4473e4c23590b8d7a585",
-          "bytes": 2063
+          "sha256": "d59ecda8a2fc5b5e089130fbaf28ab33d3e75f86e467caad77a3af4aae619f8c",
+          "bytes": 2097
         },
         "reference/inputs.json": {
           "sha256": "257f98c275e2e54909cb5592969a48f004840548e6602e8a3b76c9a7266c6ef5",
@@ -28,15 +28,15 @@
       "toolId": "3d-studio",
       "toolVersion": "0.18.0",
       "toolVersionRange": "0.18.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "9362e4c216e1a3b25b090927c7fcf40668c5c29f670d41d0d4d9a3d507fd929c",
-          "bytes": 5019
+          "sha256": "4da43f9c475d446416b9d3fdcf9d116a9f76d1c25267a897a053704e3161bb10",
+          "bytes": 5053
         },
         "reference/inputs.json": {
           "sha256": "3d3072d6d0eaea02fd06e4bae6979da49e6b1b35925cd70bd958f93784d684f2",
@@ -50,7 +50,7 @@
       "toolId": "agenda",
       "toolVersion": "1.8.0",
       "toolVersionRange": "1.8.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -58,8 +58,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "9e9da49ef8bad321a30790453e90b7d94dbe38c9bfb5646c2ee04cfe771bb90c",
-          "bytes": 2513
+          "sha256": "92bf297a90798df7539f822ebf3b2925f83472af83302f5b12ba1501a57c6dd0",
+          "bytes": 2547
         },
         "reference/inputs.json": {
           "sha256": "eb1cd0bd9a670f39ede5744ef592c0e2cbe807036bcc66b39f4897d39c67e3c9",
@@ -77,7 +77,7 @@
       "toolId": "annotate",
       "toolVersion": "1.1.3",
       "toolVersionRange": "1.1.3",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -85,8 +85,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "cdbb05b2aba96fdb01746aa675975b8e09e58cac97023995e82754906decd24f",
-          "bytes": 1868
+          "sha256": "2522f0ff5b23200c0422351c741133ac0cdacc958a4b1efaf4ff276106903dc5",
+          "bytes": 1902
         },
         "reference/inputs.json": {
           "sha256": "446f60093afbd7b044fbba0bee222ae7fd64b5c3c759f83369392de9e7c256d6",
@@ -104,7 +104,7 @@
       "toolId": "asset-export",
       "toolVersion": "1.2.0",
       "toolVersionRange": "1.2.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -112,8 +112,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "b029be0ccde3d15f4b11b2f48587fd9317bf222af7f5bd510cd39436aa7f40ca",
-          "bytes": 1787
+          "sha256": "d8edf502d1b1bb09c1b9c4c7935db10e022f1e4a2eaef01e2d9f014c958ae5d9",
+          "bytes": 1821
         },
         "reference/inputs.json": {
           "sha256": "ae3523684b77b7850b26933e94b4d945854bee2f17e6271e291bdf1e9f42189a",
@@ -131,7 +131,7 @@
       "toolId": "audiogram",
       "toolVersion": "2.10.0",
       "toolVersionRange": "2.10.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -139,8 +139,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "652c0f4ca6796c03880141c40da1cbf2fbd9ef80e6b08e0b63ec5ab269f1d34b",
-          "bytes": 2104
+          "sha256": "fd4af07d9bcba5c966a45006e5ae973771bfbac976c3377775d8098ffbb6bf85",
+          "bytes": 2138
         },
         "reference/inputs.json": {
           "sha256": "be4ad59d77e8874c63e605cffdf92c12a69d4be227e407d3622cdeecb0528817",
@@ -158,7 +158,7 @@
       "toolId": "backdrop",
       "toolVersion": "1.3.0",
       "toolVersionRange": "1.3.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -166,8 +166,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "258bfbab4a79f3e0caae8d7e7aac5fed9b969572a6cd4df18ed2f9ab17d3ac26",
-          "bytes": 2066
+          "sha256": "a4da96b1793834fd5d6686c1f10e7d19d460c78c8092023f66cbb7cc09b831af",
+          "bytes": 2100
         },
         "reference/inputs.json": {
           "sha256": "22a771151a75b4b5695b6511182b370dc40d209d30a2878bce34465da0202c83",
@@ -185,7 +185,7 @@
       "toolId": "battlecards",
       "toolVersion": "1.7.0",
       "toolVersionRange": "1.7.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -193,8 +193,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "5f4d593740f25ab134f1e6a17b82d8245f89bc9cb6833c378dac9628325fbc3b",
-          "bytes": 2038
+          "sha256": "7f3f5c443db7db66edccce367048e09c343690a2e24e22dbc1b1fd27c9237650",
+          "bytes": 2072
         },
         "reference/inputs.json": {
           "sha256": "405f7db4d80fc1064ca48351707ff79c7944c2596779a4b8671e5b8fb966a68a",
@@ -212,15 +212,15 @@
       "toolId": "booth-studio",
       "toolVersion": "0.5.0",
       "toolVersionRange": "0.5.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "5303c90a8762a9985551e368c52065c37e7aebeaf807214f1f056134b6c2c704",
-          "bytes": 2779
+          "sha256": "f5c44320ffeec9a378a348535a982b2e3d71734373b07dba60f048633d7b3f99",
+          "bytes": 2813
         },
         "reference/inputs.json": {
           "sha256": "35a73a60ef3169f0f994e8912a313fa4a631f7cd1d474ccd2b003111865c39d8",
@@ -234,7 +234,7 @@
       "toolId": "brief",
       "toolVersion": "1.3.0",
       "toolVersionRange": "1.3.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -242,8 +242,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "07030678e6bb7b241ceccf93c2d10af55b494750be237c4414e8c98a0d669cbb",
-          "bytes": 1917
+          "sha256": "52c48cdaf63e93dc265f651044cf543c7cb2b49651cb80a43d63f568ce977d92",
+          "bytes": 1951
         },
         "reference/inputs.json": {
           "sha256": "ff9ceb89b0d0c7cc3a43d9058090699b91d5cfddbf3469c63571ffc74e721b4e",
@@ -261,7 +261,7 @@
       "toolId": "calendar-ics",
       "toolVersion": "1.5.0",
       "toolVersionRange": "1.5.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -269,8 +269,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "48e1e77f020a4f72e7d07c2d360a85a74a2252d3f63f33ec5ead60daf96994fc",
-          "bytes": 1977
+          "sha256": "2ef0b7b344c9a526e62b038c713e323e1220a5e54153bd25bf52c4668f2d7f7b",
+          "bytes": 2011
         },
         "reference/inputs.json": {
           "sha256": "746eb44dd50b676429b889e94e1748190e21c45ab8c3d2ae47d26a2f70bce2ab",
@@ -288,7 +288,7 @@
       "toolId": "captions",
       "toolVersion": "1.1.1",
       "toolVersionRange": "1.1.1",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -296,8 +296,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "2524bddd6a7c24a6490a80f43d9128a102c790e4825a2ff612ab12931772990b",
-          "bytes": 1921
+          "sha256": "bebc84da7c99a09d22282d373e8f2de2fff361ca56babbf10c95a255b819137d",
+          "bytes": 1955
         },
         "reference/inputs.json": {
           "sha256": "f7382e5efd4b5553a01f27f27074fe2ba446a4fb47ca7affe8033798c1596627",
@@ -315,7 +315,7 @@
       "toolId": "card",
       "toolVersion": "1.1.0",
       "toolVersionRange": "1.1.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -323,8 +323,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "41752b048ec355a5614c9b052a835829ba6be650891c6fb3dd0d0673e64f646d",
-          "bytes": 2246
+          "sha256": "4146cdf54ce9f1a824725d24d3552431e56bfd92a9eb96a0fc1f68b115045c44",
+          "bytes": 2280
         },
         "reference/inputs.json": {
           "sha256": "db4411e749711d42931e757daf22aa1a20a984801946f6aac9ebf787008ab324",
@@ -342,7 +342,7 @@
       "toolId": "card-deck",
       "toolVersion": "1.0.0",
       "toolVersionRange": "1.0.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -350,8 +350,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "427ff4c1aec475f8a3f1ff329a556c45c28956a49ac1dbf66177ab8ed03467b1",
-          "bytes": 2408
+          "sha256": "fd2030bb2a8bd84a378b80087f60cd6f86be4c6d8fd0857ff5d4a72307e1bbbb",
+          "bytes": 2442
         },
         "reference/inputs.json": {
           "sha256": "17691d15ccffce03d530d90e30b72eefb5af0b4ffbf666069c2386f772152124",
@@ -369,7 +369,7 @@
       "toolId": "certificate",
       "toolVersion": "1.3.0",
       "toolVersionRange": "1.3.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -377,8 +377,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "985c7b96f6cf57f36efb95ce26b61067b39b51942e5c34f9d5c08e478bc59527",
-          "bytes": 2209
+          "sha256": "58aab73fa68162f7d55c939266f63a514c86ebdb8839f6a62c518b4e92a46d9b",
+          "bytes": 2243
         },
         "reference/inputs.json": {
           "sha256": "f36d2860acdfbe8064cff69fba4a4abce24ba07d461319456827218065b58425",
@@ -396,7 +396,7 @@
       "toolId": "chart",
       "toolVersion": "1.33.0",
       "toolVersionRange": "1.33.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -404,8 +404,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "0c0e5b53185f9a9ea67bb26b67f0b0719d83695ee0863a5895d01ea84e1d09e4",
-          "bytes": 5846
+          "sha256": "722198cf6ecb0ac9d46a563e97413de34398b01ea67e88fea3ef811e8a76d96b",
+          "bytes": 5880
         },
         "reference/inputs.json": {
           "sha256": "f0a83afdbece92f48c6b747501997246b22b9ca6c339a2d7276bb3d9732db90b",
@@ -423,15 +423,15 @@
       "toolId": "claim",
       "toolVersion": "2.0.3",
       "toolVersionRange": "2.0.3",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "80a3652346bab0448912f760ae9c93ccba0dd76b7ae2795850a5409bfa14a175",
-          "bytes": 1702
+          "sha256": "5eefead0664c1c537d34a5db5a5a1cbdee3910b16a0de42675ebc1c371117257",
+          "bytes": 1736
         },
         "reference/inputs.json": {
           "sha256": "6692efc0b03e04b3649fb0546c35d4747ad6c85a453ad21e040688967d9a3749",
@@ -445,15 +445,15 @@
       "toolId": "clean",
       "toolVersion": "1.1.1",
       "toolVersionRange": "1.1.1",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "e99d76c7c951013a0a943507ca5cfa41453ddcb6158f40fd194d6e79ee2f875d",
-          "bytes": 1806
+          "sha256": "b155426d613379c2af5647ecdebd147749dff43fd7684bcff8214439c1f227e0",
+          "bytes": 1840
         },
         "reference/inputs.json": {
           "sha256": "018169e50dac7dae1766963cc124cfdaef11bd9a0322f8b737333d7863abf2ac",
@@ -467,7 +467,7 @@
       "toolId": "color-palette",
       "toolVersion": "2.3.5",
       "toolVersionRange": "2.3.5",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -475,8 +475,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "923bc7321b5c9d8a2b95b66be2fc764db9c701d60a024938e1ad8e5c1ef639c7",
-          "bytes": 1941
+          "sha256": "b35205f278ce859f1ad45a02fd9ce44e04553811646e29deedc6df5d643211e1",
+          "bytes": 1975
         },
         "reference/inputs.json": {
           "sha256": "a4fff533eb9f7d09095cf4fafecaa07194258a2dcf8f8737f0746dd3bdedd38e",
@@ -494,15 +494,15 @@
       "toolId": "compress-pdf",
       "toolVersion": "1.0.3",
       "toolVersionRange": "1.0.3",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "c876932b11e8fec65f03cb93ef1d90729bf5bfc7b8546d9914e417b716155ab2",
-          "bytes": 1583
+          "sha256": "f126abced53c88036e919ad93e4dc0d239a32e82576da6ae1336c11389f3deb4",
+          "bytes": 1617
         },
         "reference/inputs.json": {
           "sha256": "233bc2a1160842428ac29779af36052652888b4e6136caefece67da423c10498",
@@ -516,7 +516,7 @@
       "toolId": "contrast-check",
       "toolVersion": "1.2.1",
       "toolVersionRange": "1.2.1",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -524,8 +524,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "b72ad48c3b6b15c6fa084a12cf3189c59ce79a1de2727fb994097af367d04a92",
-          "bytes": 1795
+          "sha256": "ddd2bed571bc4b32f6c75f3acd6513b626f70dd7f5858f521010c4289e1a0cde",
+          "bytes": 1829
         },
         "reference/inputs.json": {
           "sha256": "419117f2ebab5b58a933b8108024f2de14c52110aa2a59f17f4e958b4771a63c",
@@ -543,15 +543,15 @@
       "toolId": "convert-image",
       "toolVersion": "1.1.4",
       "toolVersionRange": "1.1.4",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "af07dc1d45f5373c8097ca97476af61dd55cc3bada924d57a61ee1c7966d7988",
-          "bytes": 1700
+          "sha256": "a8ce8d8e2f69de946d83bfd9d17e5b91159fe68d71eaa3bcaf898f71db27d1c1",
+          "bytes": 1734
         },
         "reference/inputs.json": {
           "sha256": "15a9ce613258ad6373e5796de8b537293ec570aa7599e952d3ffa04856fab572",
@@ -565,7 +565,7 @@
       "toolId": "countdown-timer",
       "toolVersion": "1.2.0",
       "toolVersionRange": "1.2.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -573,8 +573,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "afec02c29cdc435e34fc4ddc3e414ececdc7e51e72d68810c88c3df906035315",
-          "bytes": 1707
+          "sha256": "d632a2e857f8d1fc0f3cab49556c3480a758936f235ba4e3e80e75e9c574c131",
+          "bytes": 1741
         },
         "reference/inputs.json": {
           "sha256": "021f8c5950fbcd7c4585f34f0e30683dc4592162d13698ba784a2bc29bc5931c",
@@ -592,7 +592,7 @@
       "toolId": "darkroom",
       "toolVersion": "2.7.0",
       "toolVersionRange": "2.7.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -600,8 +600,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "89bd8b0fab8dd8061e0f9ba8f59eb22ff83382ab26b0fc2c6f3909251f62e45a",
-          "bytes": 5067
+          "sha256": "51e580f237bb05a936b7791e01ba88f7b1fbc201e52417819f108bf1a6870e11",
+          "bytes": 5101
         },
         "reference/inputs.json": {
           "sha256": "727ba0a7e23711029710b4e97989ad0e65c7edf2830923114a5f5fbd012be7be",
@@ -619,7 +619,7 @@
       "toolId": "deck-studio",
       "toolVersion": "1.2.4",
       "toolVersionRange": "1.2.4",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -627,8 +627,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "dc650a02684afe66017cfa464632d5bfc9c31a1f7c56146ee5fea386940ab3c4",
-          "bytes": 1808
+          "sha256": "547d4448084b014059ebc49349e146d60d62026f2d57e31ee885465a85454a89",
+          "bytes": 1842
         },
         "reference/inputs.json": {
           "sha256": "410a11f2dbe9665c7bac2352dc0c072e24015fd5d0443e42acaf95715b07cc9f",
@@ -710,7 +710,7 @@
       "toolId": "doc-studio",
       "toolVersion": "1.6.0",
       "toolVersionRange": "1.6.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -718,8 +718,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "d2ef68994a269720b89d1680627945af50f3e4d765aa519d8a23e9558476d76d",
-          "bytes": 1937
+          "sha256": "759398bf735057fe08f016db631fb797e7b95cdbcd213f6ed5a3c0695d226f2d",
+          "bytes": 1971
         },
         "reference/inputs.json": {
           "sha256": "2770a7d43a0e07db2446405906a839ddb4b6368ba7b34669128c0c122e1fc0f5",
@@ -737,7 +737,7 @@
       "toolId": "email",
       "toolVersion": "1.4.0",
       "toolVersionRange": "1.4.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -745,8 +745,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "fda880e004d3aaef97d15b7e9c143bc709238e03b076374b9dc732bd8feb9320",
-          "bytes": 2462
+          "sha256": "181e4cf3e22568046d4652154ae5c16d384e7e34e1fe079703b540a185a38442",
+          "bytes": 2496
         },
         "reference/inputs.json": {
           "sha256": "a4b52bd5963ebfa0e62979239b31410ddbeb29e630a0354a059cec81486397c4",
@@ -764,7 +764,7 @@
       "toolId": "filter",
       "toolVersion": "1.8.0",
       "toolVersionRange": "1.8.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -772,8 +772,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "5ca82ed0738d1fdf8f11b7e5e473e7ea63069fa0ce2eb1fd0b623b1254d75db6",
-          "bytes": 5235
+          "sha256": "eaadf774893fbfd2e7e4ca188a7f00a89945be9c4b560c44f8b27e12837bbc18",
+          "bytes": 5269
         },
         "reference/inputs.json": {
           "sha256": "2afb5aa2a7952db1399e8ad9bbf077ad90a5f78d32a57c003e23a10c0c62b2a8",
@@ -791,7 +791,7 @@
       "toolId": "finish-preview",
       "toolVersion": "1.2.0",
       "toolVersionRange": "1.2.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -799,8 +799,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "b4e784f907397711e16c55a46a23e10087e277a7265f53fcfde556207cf69039",
-          "bytes": 2040
+          "sha256": "0277f3459196a218380739bf7be49259902b205be9cc1331fcb5e6b1c8ccb301",
+          "bytes": 2074
         },
         "reference/inputs.json": {
           "sha256": "3eae5657a888ca1c2211d7c8ededd158f4a0d3326356ace25da09ede614ba19e",
@@ -818,15 +818,15 @@
       "toolId": "flythrough",
       "toolVersion": "0.3.1",
       "toolVersionRange": "0.3.1",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "4fd3f7e35b644432bb19acafb20d2d3428e1c57a61a3676248a494e8815beca8",
-          "bytes": 1928
+          "sha256": "810a86d28b7fca949dbae22e7eb873af12e62bd2161908edb0afe984fbc72f27",
+          "bytes": 1962
         },
         "reference/inputs.json": {
           "sha256": "d898e84f59421cc3c9f27774657c0cb7cbfac50129752856902235ee96c21a5a",
@@ -840,15 +840,15 @@
       "toolId": "font-convert",
       "toolVersion": "1.1.2",
       "toolVersionRange": "1.1.2",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "ae77de1cefed8d3c87746521b59586017caf67232079854419e57e1db32c5ded",
-          "bytes": 1638
+          "sha256": "e9b8434131b7968f44dae70b585960e1e36947e8586f6ed122610499bff3801c",
+          "bytes": 1672
         },
         "reference/inputs.json": {
           "sha256": "9075d4e9aef5bffde81d9b264e61055c5dec582bdb5bb1734d94cb2d1efec2cf",
@@ -862,7 +862,7 @@
       "toolId": "frame",
       "toolVersion": "1.2.0",
       "toolVersionRange": "1.2.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -870,8 +870,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "f73292b17228421a494bdde1ca429ad1b465c34b0c4a69e9b36931a046fa61e6",
-          "bytes": 1893
+          "sha256": "d7ad813332814c113e7ec9ec9dee01fc8d1ee534339583937f921acaf7975013",
+          "bytes": 1927
         },
         "reference/inputs.json": {
           "sha256": "d8ac483f2cf4a2643f862938d6d804dccfd77f782b94192ab912637d0f1cea95",
@@ -889,7 +889,7 @@
       "toolId": "gradient",
       "toolVersion": "1.5.0",
       "toolVersionRange": "1.5.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -897,8 +897,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "bd39913d1ffaac4a5f9936ea7e19b769fd8a885cad87ef063e5ab2f48eefb5b3",
-          "bytes": 2692
+          "sha256": "6d9dfb009baf5fe37190d0a188d3fae8b8c43c39db5859224440eaf52e859efe",
+          "bytes": 2726
         },
         "reference/inputs.json": {
           "sha256": "e7ad29df53b2d47ad9084700f74ba9d0bd4e4997cf83c2fcd4a532fbc9c9213c",
@@ -916,7 +916,7 @@
       "toolId": "growth",
       "toolVersion": "1.1.4",
       "toolVersionRange": "1.1.4",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -924,8 +924,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "1c1ade343bde03b36f0b6693a89d6e1f9801510903c541912268d515b34ffc8b",
-          "bytes": 1992
+          "sha256": "2ca76c7206169adcafbccf8295e0680c153d0d90a2d80db898b7e73f7521d0b2",
+          "bytes": 2026
         },
         "reference/inputs.json": {
           "sha256": "033eab259067c6b9e8e3c9b842248e8af835f87d07f65ee1fcd52cc5a7f162fc",
@@ -943,15 +943,15 @@
       "toolId": "icon",
       "toolVersion": "1.1.4",
       "toolVersionRange": "1.1.4",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "dcc52fe0abdd371db05330c24f2645cd2dfdad5aeca3d3ebb55835bad1462f75",
-          "bytes": 1857
+          "sha256": "fa5ad8c318d266fa46a545474d98a2f843a29fa7d3a2a90a896f0f0723480d1d",
+          "bytes": 1891
         },
         "reference/inputs.json": {
           "sha256": "ccf1d968f8d1c8cde19c83fd814abc5d8007d8c2f47f41f7129a7e683b25ecb3",
@@ -965,7 +965,7 @@
       "toolId": "jump",
       "toolVersion": "1.2.2",
       "toolVersionRange": "1.2.2",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -973,8 +973,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "209c0b618389919c81a41431cb1e17081b4a414682eda25907b6080fc47bf344",
-          "bytes": 1824
+          "sha256": "e593c72313eaf25f6646b24180ac31f59b2063f4fee966ee01e3819bc95ad508",
+          "bytes": 1858
         },
         "reference/inputs.json": {
           "sha256": "457476c948dbe329dd744a441094a5cdcdb8c41de160b9a35c98778c8b20b7bd",
@@ -992,7 +992,7 @@
       "toolId": "link-card",
       "toolVersion": "1.3.0",
       "toolVersionRange": "1.3.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1000,8 +1000,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "6d55f116cdd3b06f910ac018264828624b645812492375bfe3dfc33b202df0ae",
-          "bytes": 2117
+          "sha256": "afddc4cb899adb5dd55b6ee20236309df481f37918ca2c98615116961625890f",
+          "bytes": 2151
         },
         "reference/inputs.json": {
           "sha256": "24d141a49c79ba4fe1ee7023ef8ef802479a3ec502641d8b5a98d4aae13b77fb",
@@ -1019,7 +1019,7 @@
       "toolId": "logo-wall",
       "toolVersion": "1.13.0",
       "toolVersionRange": "1.13.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1027,8 +1027,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "03876b16c75a05fde4d43992444b10e9391015c4a68b549639456c77a7951f2b",
-          "bytes": 2332
+          "sha256": "fe491090dc6b24f43f27eebf257aa0ffdd110b8c8b2f04c64d50d9f100c03bd7",
+          "bytes": 2366
         },
         "reference/inputs.json": {
           "sha256": "efc41bd61bd357841330759466aaa1959bd2e1da88222717934cabc4acaab326",
@@ -1046,15 +1046,15 @@
       "toolId": "lottie-digi-ad",
       "toolVersion": "1.0.4",
       "toolVersionRange": "1.0.4",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "92d7cd6a126b2fc32713a5865ee06d918dcffdd1f71a2e624c62499b7a14cb40",
-          "bytes": 1685
+          "sha256": "28b1a254369a91ed32331554a2e225b1c66ecb333f84b8411916e610f35678bb",
+          "bytes": 1719
         },
         "reference/inputs.json": {
           "sha256": "44e813d1e2910e46c597588f5e4c9cc3ed028b71947c3a627fc95cd0e22043d6",
@@ -1068,15 +1068,15 @@
       "toolId": "meeting-planner",
       "toolVersion": "1.3.3",
       "toolVersionRange": "1.3.3",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "39b0bbe55a414560a48dbda1ad6933fada6f5abab82af31095bab00ad86730e0",
-          "bytes": 2063
+          "sha256": "71c7fcb8e7468238dd5413d254cbcc94948069c5f31d1eb4f5b6b2e4fd5d191b",
+          "bytes": 2097
         },
         "reference/inputs.json": {
           "sha256": "ba8704b1fe631c06d35a7b940d6bef96e7ea2618bf3cd2d4d826ade09f383bec",
@@ -1090,7 +1090,7 @@
       "toolId": "multi-page-pdf",
       "toolVersion": "1.4.0",
       "toolVersionRange": "1.4.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1098,8 +1098,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "f1d82986e3eace2a9fc1e56ff737f72e0a935bd0623114b08cfc2a2e5081e6c6",
-          "bytes": 2393
+          "sha256": "07dbbe010e323aa2231def63467ea778445b6e2687824e927ea55458749d9137",
+          "bytes": 2427
         },
         "reference/inputs.json": {
           "sha256": "34d009fd750cff941dc5be9e310e671241fddcf05261e64551bbe94891df10a7",
@@ -1117,15 +1117,15 @@
       "toolId": "org-chart",
       "toolVersion": "1.2.2",
       "toolVersionRange": "1.2.2",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "1cf8398046b7c6c22db8f047825f8fe4ec991248d0bf65c3c5fcb0f288743f46",
-          "bytes": 1575
+          "sha256": "297652db2823578558572901fe9c2b2f77a8c3463ff5e3a83dd4c6bd7e494430",
+          "bytes": 1609
         },
         "reference/inputs.json": {
           "sha256": "5cd36d1efa280f65b5d45230e80d5d59120c4ca3973c7a5f40aa6f01674ab8c8",
@@ -1139,15 +1139,15 @@
       "toolId": "pages",
       "toolVersion": "1.2.4",
       "toolVersionRange": "1.2.4",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "5c11c4acbc40b3386585f265f941730b913a9b5491dda6d86e4e0cc6ded813b0",
-          "bytes": 2005
+          "sha256": "3bb57e7f85708ec98cf021438d988d54ba598410ff72f4db101817d95afb4b0b",
+          "bytes": 2039
         },
         "reference/inputs.json": {
           "sha256": "a1007e9c0ebe88eb96ac87f191ef8b83bc57782fb49168bd728ac8c996b8c7e9",
@@ -1161,7 +1161,7 @@
       "toolId": "pricing-table",
       "toolVersion": "1.4.0",
       "toolVersionRange": "1.4.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1169,8 +1169,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "03ed1b8a118af2e48bbfd1ab76a5325306135664f0587748fc9f6202230879b4",
-          "bytes": 2020
+          "sha256": "66f6dac3fbed6fc998ec4a4f22178123f5731aa80c5469a2e24cf2edac97d267",
+          "bytes": 2054
         },
         "reference/inputs.json": {
           "sha256": "98eafe10c4c02965033ea90e9050e83568abffc4d010047e7730fea365e878f4",
@@ -1188,7 +1188,7 @@
       "toolId": "print-sheet",
       "toolVersion": "2.2.0",
       "toolVersionRange": "2.2.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1196,8 +1196,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "7c9539d921bcbd07d9635c3e57dc348cc0c54b550675e1c8800ba75160af8295",
-          "bytes": 1919
+          "sha256": "e903bd5b962064a916167063279da70e2eebbeef67bd6ba150906875dcd7a424",
+          "bytes": 1953
         },
         "reference/inputs.json": {
           "sha256": "cdca37bf5d3701f729abf76e99abaa9c30dfe4e1426ebabffd1f966b02983cf9",
@@ -1215,7 +1215,7 @@
       "toolId": "prompt-card",
       "toolVersion": "1.2.0",
       "toolVersionRange": "1.2.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1223,8 +1223,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "efffa1be9d1c86f01eb1268815fff3f55667be0999dc31d61690e069e768fb13",
-          "bytes": 2032
+          "sha256": "a8676a9cf8239d865407c1e59c0f1e06f7f3a56932c2abbc0250e06b6dc466db",
+          "bytes": 2066
         },
         "reference/inputs.json": {
           "sha256": "b60b6ba3a3646d553e56931ca5f1086b78f39bc3d51fc4fa1a5290a0c1749360",
@@ -1242,7 +1242,7 @@
       "toolId": "qr-code",
       "toolVersion": "2.12.1",
       "toolVersionRange": "2.12.1",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1250,8 +1250,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "198761f6d899b35707b9f8bdc515ad048ee8a23ebc0c09d5de5834d8f75b8237",
-          "bytes": 2954
+          "sha256": "2b9b6072abd61336a7196f749c6d62eb5bf2eeef4f898fcfeafb6ec56f46f236",
+          "bytes": 2988
         },
         "reference/inputs.json": {
           "sha256": "e7f6f308d95c2193dd8162f60f5257ca83a1d64504ffdc764e941fd9d0d38233",
@@ -1269,7 +1269,7 @@
       "toolId": "quote",
       "toolVersion": "1.3.0",
       "toolVersionRange": "1.3.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1277,8 +1277,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "0ac3c4a42e586371e1e612d23760c66b28d13dcee3e189e0687c4ae6edb19acf",
-          "bytes": 2072
+          "sha256": "d046adc3f0885bf3108d009cd45a80045334d7e865d351a053609ae12f60159e",
+          "bytes": 2106
         },
         "reference/inputs.json": {
           "sha256": "f025fb9a1e27e86171c1c9a165fae8494586504efcccd08a481bbb67daaaf258",
@@ -1296,7 +1296,7 @@
       "toolId": "quote-card",
       "toolVersion": "1.3.0",
       "toolVersionRange": "1.3.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1304,8 +1304,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "2d53a6caf320598e06c646c602ef6b9248074b372c551bc98f0d27f662439263",
-          "bytes": 2072
+          "sha256": "5c851850e9c3dae29e87caa011c24a9fb7469a8d55188a8446df75768f24f374",
+          "bytes": 2106
         },
         "reference/inputs.json": {
           "sha256": "cb50ef7103072f55e100c973d404cdb10767dce39d4b9ce0f1e2bb0b6fed5952",
@@ -1323,15 +1323,15 @@
       "toolId": "rebrand-deck",
       "toolVersion": "1.2.2",
       "toolVersionRange": "1.2.2",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "48fec21b0cae1e58e1cc0e36f333210d3f257a6a6f166eb030f3ec3e0fe0ac6e",
-          "bytes": 1683
+          "sha256": "2c0692ac9983d67ae5420520fa79eeb3a9f87aa458a1ce6bd53fb1359d03d610",
+          "bytes": 1717
         },
         "reference/inputs.json": {
           "sha256": "daddbd86f79525ecd5cb016be291479ef303274cc0b8480f0764a4092be4891a",
@@ -1345,15 +1345,15 @@
       "toolId": "record",
       "toolVersion": "1.5.0",
       "toolVersionRange": "1.5.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "6e67aaf0a37b823430270e2bacbe3b45674ee720137a79fd7ca62e426ee04b44",
-          "bytes": 1772
+          "sha256": "1f05647b5dd2de3a1d00de28f806432c64fde9c8587330dceb25371f4296bddc",
+          "bytes": 1806
         },
         "reference/inputs.json": {
           "sha256": "7ff8073c7c3941bbfd2cec1abe454022c0f13847f9c9a91b0ddfb99d05f0c8b3",
@@ -1367,15 +1367,15 @@
       "toolId": "redact",
       "toolVersion": "1.8.2",
       "toolVersionRange": "1.8.2",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "bedd27a62d68f9f237abfd25aa372438c1e31b0eb2d35ffcacfeca27a8ef2b46",
-          "bytes": 1869
+          "sha256": "1c62c62d018dea4fbe03f2815f2805872a27f9fea4de9a5077810a19420a8c5d",
+          "bytes": 1903
         },
         "reference/inputs.json": {
           "sha256": "e5b5bbfcf48897a801ad9514ce7f007d0ef773031904c08e0fa0a117638a32cb",
@@ -1389,15 +1389,15 @@
       "toolId": "sandbox",
       "toolVersion": "1.9.0",
       "toolVersionRange": "1.9.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "372d581db95742f77a8adb2270d194ae40c234e1780261d4a755207eff5fb9c5",
-          "bytes": 1578
+          "sha256": "42770e8cf0c52c4e0ab1633d602c56977bcb992701d761d502a9471eff4a1011",
+          "bytes": 1612
         },
         "reference/inputs.json": {
           "sha256": "2be0a7989236736683dca64d5fb8beebd4934851fb08757b6ff5fced3fdbd6cc",
@@ -1411,15 +1411,15 @@
       "toolId": "scan-code",
       "toolVersion": "0.1.4",
       "toolVersionRange": "0.1.4",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "187d215d117d4171a9f0e1a746b84e75fe8c74adcc13956f4a9c5c5cf5e7451c",
-          "bytes": 1527
+          "sha256": "b83436a58d4f8c258d9a6424f7df0cc4b18dac035130815ae6a222dc66b3918b",
+          "bytes": 1561
         },
         "reference/inputs.json": {
           "sha256": "fcc004dd8c4587d4992e35994f53f23aaf726a8986a9ce40dce34d6779aa9f48",
@@ -1433,7 +1433,7 @@
       "toolId": "scorecard",
       "toolVersion": "1.3.0",
       "toolVersionRange": "1.3.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1441,8 +1441,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "216a56b70714a71dc165a1701cbcb05f3be75853980148744d0ef50bbc9baaef",
-          "bytes": 1980
+          "sha256": "e58059af4ae4ed159c8304b844de910d4867c05cb0b8af33512309a71b5a6536",
+          "bytes": 2014
         },
         "reference/inputs.json": {
           "sha256": "1e1f5232df3bf7eec7097f4aa7c576a6dd9c103b746f1fdb3954629f0860db54",
@@ -1460,15 +1460,15 @@
       "toolId": "screencap",
       "toolVersion": "1.1.3",
       "toolVersionRange": "1.1.3",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "ebb6e672612f194eed753ee7a25df91050faa16ca1344d2937d52294acd83d6d",
-          "bytes": 1656
+          "sha256": "ed818c1c7c60b94ccf445558dbcda87dceaab0823ff15305e109f3ebd1bed27b",
+          "bytes": 1690
         },
         "reference/inputs.json": {
           "sha256": "428c3bcbd23fa85152e9e4300c8f3a77bd8fbd05c518c87fecd2f4c228d5613f",
@@ -1482,15 +1482,15 @@
       "toolId": "sign",
       "toolVersion": "1.1.3",
       "toolVersionRange": "1.1.3",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "174769cdff7df3d670e5cfbc0e3bcc382d40ac5a559f260d8cbe6cf3f615c67a",
-          "bytes": 1723
+          "sha256": "d4071f78a9ad38d39ee6a0235bd5aba3c12049d303034d6a08673013da1d1dd2",
+          "bytes": 1757
         },
         "reference/inputs.json": {
           "sha256": "166cda2636880688b985db01114281dd8d32bb9bc14c39ecb3929f23ad9240d6",
@@ -1504,7 +1504,7 @@
       "toolId": "signature",
       "toolVersion": "1.1.0",
       "toolVersionRange": "1.1.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1512,8 +1512,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "1ab7761855469b5f678dd97c52c4862a911853c8c2a42781d09c402c2b0d9c5e",
-          "bytes": 1925
+          "sha256": "0197ca8a01699004b53c41a16400de9e638a098902c6151ec48da7ab9640b4f1",
+          "bytes": 1959
         },
         "reference/inputs.json": {
           "sha256": "412e476c6ac307f80ffb8e23adb8697c23964f2a3ed4974e5ddcd08472d13f88",
@@ -1531,7 +1531,7 @@
       "toolId": "snippet",
       "toolVersion": "1.7.1",
       "toolVersionRange": "1.7.1",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1539,8 +1539,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "f254f211d18cfa78d93296e589c104834bb21493127ca1f14c9a124a71df9caf",
-          "bytes": 2665
+          "sha256": "77281b6d992097656d511d02e97bec18c98533c64747e86e4b032cb32c1088d7",
+          "bytes": 2699
         },
         "reference/inputs.json": {
           "sha256": "569b501aa22e411fe0c77438f2716276c1064c0483696e49e385eb07431c02f0",
@@ -1558,7 +1558,7 @@
       "toolId": "stationery",
       "toolVersion": "1.3.0",
       "toolVersionRange": "1.3.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1566,8 +1566,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "5fb13a8c573714c544595f8cb2bb2f831964de4839a43997365d877b7fa7e30d",
-          "bytes": 2110
+          "sha256": "ceda58536abe7a8263ce6ef799379ffc2719a0f38e27bff80fcf197f7087ebd9",
+          "bytes": 2144
         },
         "reference/inputs.json": {
           "sha256": "3bbae4ca0d5dc57c1786a595d9ac6206940a415f1a0c757c2f2227b225c417fe",
@@ -1585,7 +1585,7 @@
       "toolId": "street-map",
       "toolVersion": "0.8.0",
       "toolVersionRange": "0.8.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1593,8 +1593,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "e5e53e56035cd225e2d8d4575025816c5633f17c3db9b0db28f591d251aeff26",
-          "bytes": 2385
+          "sha256": "222d5f8ed4a3575db6aed05d3ca3b369fbc7151442d3e0cb20eb3ef1e14dbd60",
+          "bytes": 2419
         },
         "reference/inputs.json": {
           "sha256": "0bb47d747a5ed2bb4f111d75cf1cb20d70b0e5994c844f03dd940238beb9dd16",
@@ -1612,15 +1612,15 @@
       "toolId": "strip-data",
       "toolVersion": "1.5.3",
       "toolVersionRange": "1.5.3",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "d7bd89c9234db9119369dffe92967eb85c4b833411e7c847fb85344e7b5d289a",
-          "bytes": 1701
+          "sha256": "1cee03fdee5bca235e0d445fdaa9d5e2c4918c70576319cf8cc089bf60054a91",
+          "bytes": 1735
         },
         "reference/inputs.json": {
           "sha256": "6dfce49afd016b4cc9961f87c9d6d33aed4513408718e57067abaebbe5f96915",
@@ -1634,7 +1634,7 @@
       "toolId": "synth",
       "toolVersion": "0.2.5",
       "toolVersionRange": "0.2.5",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1642,8 +1642,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "b98459dbbbc928d1720bf34ab5406c965eaa9da94d62468efe21f0f5f96e81aa",
-          "bytes": 1946
+          "sha256": "71d0d1a9824ba6096ee851f92eb2f10d95554abc50dbd470c31ba603a93743bb",
+          "bytes": 1980
         },
         "reference/inputs.json": {
           "sha256": "3716604efd72576372e0e638557bfb6c58859e52f4b96f8926de5f2666ede961",
@@ -1661,15 +1661,15 @@
       "toolId": "text-helper",
       "toolVersion": "2.0.0",
       "toolVersionRange": "2.0.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "f3eeccdb4ff7a38cc82f97270d2585df09707de11620a4d7349c0bbc15ed8b06",
-          "bytes": 1766
+          "sha256": "dbb1e618726b4ca5674f1fbed3d1be7fdfdb6c5c13296aef943632c29a34dd42",
+          "bytes": 1800
         },
         "reference/inputs.json": {
           "sha256": "d3ed28298379d80bc89fdaf9682a51493198c5667e4e6e5f8be9f3e256b1efc7",
@@ -1683,7 +1683,7 @@
       "toolId": "timezone",
       "toolVersion": "1.3.1",
       "toolVersionRange": "1.3.1",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1691,8 +1691,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "83d52cc4f8ceedacabe19e2f90445c9b32cdee659df2d1a731aef219dbd17cb5",
-          "bytes": 2619
+          "sha256": "319458f64c828001f94b3d6ee30fb865fce9b633a861b836d6d6f5e12379c91e",
+          "bytes": 2653
         },
         "reference/inputs.json": {
           "sha256": "9c71b41f4bc046424ef721ac28d5bb5e37bbf81ba14bbf9d14ce05e0793ee4d5",
@@ -1710,15 +1710,15 @@
       "toolId": "trim",
       "toolVersion": "1.1.1",
       "toolVersionRange": "1.1.1",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "fc39a797b3f7351adb5a689f9defc0b44d24f3970a460022f8afd5e7e56ba39d",
-          "bytes": 1910
+          "sha256": "bc1ca25abdae9f44a2548f31cf93ec6d7ef86f8abce11912bc7953e42080b439",
+          "bytes": 1944
         },
         "reference/inputs.json": {
           "sha256": "012978aeb9f7b6d313f76913fcd193f6d22ae17029553b53a26fc4556bea53a0",
@@ -1732,15 +1732,15 @@
       "toolId": "url-shot",
       "toolVersion": "0.2.6",
       "toolVersionRange": "0.2.6",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "8365771acb72ca16cbd8a3dee13408efe27559fc959b312a49912f7f4ac336aa",
-          "bytes": 1854
+          "sha256": "d8da50aa9f932eeffe6ab8d3d7f3b2487216720491cc0e19f48f89f04c95151c",
+          "bytes": 1888
         },
         "reference/inputs.json": {
           "sha256": "4ad7ad396a763319daa7b69566e0b2c521dc15e2c82dea225d96f19c11232520",
@@ -1754,15 +1754,15 @@
       "toolId": "voice-recorder",
       "toolVersion": "1.1.4",
       "toolVersionRange": "1.1.4",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "53d7b6ab2f32c7f2c90f81a8281545287fdfffe1932d162243756afea04d6a2b",
-          "bytes": 1617
+          "sha256": "3373ca13ebf0ede989594b1ddae60d17bb7bf92a920fffd84e8f2c1f31f951be",
+          "bytes": 1651
         },
         "reference/inputs.json": {
           "sha256": "1e87e6b9c49963b66a344ceb1af7c053426833cdaf9a8ffc45dfe8e493467660",
@@ -1776,7 +1776,7 @@
       "toolId": "wayfinding-signage",
       "toolVersion": "1.8.0",
       "toolVersionRange": "1.8.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1784,8 +1784,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "d1e2f3c57d52bd0bf9b2d20a11c35bd8c70130250fb2a45b960c2a906206ba88",
-          "bytes": 2752
+          "sha256": "7b7e7e9b1caed13a22747c3a9cb68af64c87dad16e5e6a9ada7b47e53aac661b",
+          "bytes": 2786
         },
         "reference/inputs.json": {
           "sha256": "760722c404546b8b15ca7ba8daddb66e9c0e0c20e7a4b15b585e83afa4394d11",
@@ -1803,7 +1803,7 @@
       "toolId": "week",
       "toolVersion": "1.3.0",
       "toolVersionRange": "1.3.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1811,8 +1811,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "bca7b121b32405c2a51afc7406df8a5683195b2dec93570cd6eb832ff795715b",
-          "bytes": 1986
+          "sha256": "e6504e9234cc3d4fe2abc5672f1de2564c7cdd9b3a17c0ecc63ac2d7eaac07b6",
+          "bytes": 2020
         },
         "reference/inputs.json": {
           "sha256": "d75ad8fb7fbb72364c7cc3e69c2e48b7418111075466af75c2e2e2b0b048ea4b",
@@ -1830,7 +1830,7 @@
       "toolId": "wordmark",
       "toolVersion": "1.1.0",
       "toolVersionRange": "1.1.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1838,8 +1838,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "a61019331372f4aea4c005a82028d9af0e8a3b9ab04911dd445dfa56f8385212",
-          "bytes": 1959
+          "sha256": "6ad5664e41025c5e05215a9d015fa7b0de761e033e2fabd0ea7cbb7395be4ea3",
+          "bytes": 1993
         },
         "reference/inputs.json": {
           "sha256": "4f99754019f23961e3d1eac854310012cd25985b29c28cc7f472164ecf047208",
@@ -1857,7 +1857,7 @@
       "toolId": "work-avatar",
       "toolVersion": "1.3.0",
       "toolVersionRange": "1.3.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json",
@@ -1865,8 +1865,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "03225354fa8a5df2ba6b20fd9c92d2305d5f8847ecdd5bf1b6d592aef7019af4",
-          "bytes": 2499
+          "sha256": "94707e0b0298592b826701df7ddd3163914c538818e70007def4b10e63deb69a",
+          "bytes": 2533
         },
         "reference/inputs.json": {
           "sha256": "60f5a05ff28f290f7524a4506ae8724d3d8d9567956b38fde74c2b931fb98f26",
@@ -1884,15 +1884,15 @@
       "toolId": "write",
       "toolVersion": "1.0.0",
       "toolVersionRange": "1.0.0",
-      "skillRevision": "1",
+      "skillRevision": "2",
       "origin": "generated",
       "references": [
         "reference/inputs.json"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "24e69e705ef062bbd30fc3b07013aff4476d94df3595ee65a43cfda76105d81e",
-          "bytes": 1647
+          "sha256": "df1d7c3731709dae0993d8afb6c92c2c3a4a36bde362ecad1b0490650ac28351",
+          "bytes": 1681
         },
         "reference/inputs.json": {
           "sha256": "895937bff07648d2c6e17164478b03a387473cc827fedb0998bde9e5ee16a025",

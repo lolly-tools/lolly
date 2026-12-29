@@ -9,7 +9,7 @@ Tool ID: `link-card`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
 
 Paste a link, get a social card in your design system - title, description, site chip and a thumbnail, at Open Graph, square or summary size.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: png, jpg, webp, svg, penpot, pdf, avif, tiff, mp4, webm, gif, html, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

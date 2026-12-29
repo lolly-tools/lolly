@@ -9,7 +9,7 @@ Tool ID: `lottie-digi-ad`. Tool version: `1.0.4`. Engine range: `^1.0.0`.
 
 Build animated ads from layered scenes, each carrying a Lottie motion asset, for any standard size.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: mp4, gif, webm, apng, png, svg, penpot, svg-anim, webp, webp-anim, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

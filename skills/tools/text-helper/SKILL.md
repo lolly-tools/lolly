@@ -9,7 +9,7 @@ Tool ID: `text-helper`. Tool version: `2.0.0`. Engine range: `^1.242.0`.
 
 Find, edit, understand and transform text. Browse brand characters and emoji, work with code and logs, or create ASCII lettering.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: html. The connected surface may support a subset; check its capabilities.
 

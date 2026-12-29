@@ -9,7 +9,7 @@ Tool ID: `claim`. Tool version: `2.0.3`. Engine range: `^1.104.0`.
 
 Claim your name on any media - image, PDF, video or audio. Stamp your author, copyright and licence as Content Credentials, on your device.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: png, jpg, webp, avif, tiff, gif, svg, penpot, pdf, mp4, webm, m4a, mp3, wav, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

@@ -23,6 +23,10 @@ const files: Record<string, string> = { 'skill.json': JSON.stringify(source), 'S
 test('baseline preserves exact input IDs, choices, aliases and formats', () => {
   const skill = generateToolSkill(manifest);
   assert.equal(skill.toolVersion, '1.2.0');
+  assert.equal(skill.skillRevision, '2');
+  assert.match(skill.markdown, /Render known simple inputs directly/);
+  assert.match(skill.markdown, /Read warnings before delivery/);
+  assert.doesNotMatch(skill.markdown, /Read the overall Lolly skill first/);
   assert.match(skill.markdown, /\| mode \| select \| m \|/);
   assert.match(skill.markdown, /Declared output formats: svg/);
   assert.deepEqual(JSON.parse(skill.files['reference/inputs.json']!), manifest.inputs);

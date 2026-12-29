@@ -9,7 +9,7 @@ Tool ID: `agenda`. Tool version: `1.8.0`. Engine range: `^1.293.0`.
 
 Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: pdf, pdf-cmyk, svg, penpot, png, jpg, webp, ics, html, mp4, webm, pptx, zip, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

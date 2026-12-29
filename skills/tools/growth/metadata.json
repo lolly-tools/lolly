@@ -3,7 +3,7 @@
   "toolId": "growth",
   "toolVersion": "1.1.4",
   "toolVersionRange": "1.1.4",
-  "skillRevision": "1",
+  "skillRevision": "2",
   "origin": "generated",
   "references": [
     "reference/inputs.json",
@@ -11,8 +11,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "1c1ade343bde03b36f0b6693a89d6e1f9801510903c541912268d515b34ffc8b",
-      "bytes": 1992
+      "sha256": "2ca76c7206169adcafbccf8295e0680c153d0d90a2d80db898b7e73f7521d0b2",
+      "bytes": 2026
     },
     "reference/inputs.json": {
       "sha256": "033eab259067c6b9e8e3c9b842248e8af835f87d07f65ee1fcd52cc5a7f162fc",

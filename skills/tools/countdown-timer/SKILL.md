@@ -9,7 +9,7 @@ Tool ID: `countdown-timer`. Tool version: `1.2.0`. Engine range: `^1.356.0`.
 
 Run a live timer or make a branded countdown video for an event.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: html, png, webm, mp4, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 

@@ -9,7 +9,7 @@ Tool ID: `doc-studio`. Tool version: `1.6.0`. Engine range: `^1.358.0`.
 
 Write a multi-page document on the canvas - rich text, headings, tables and inserted Lolly renders that flow onto pages and export as a PDF.
 
-Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
+Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
 
 Declared output formats: pdf, pptx, svg, penpot, md, docx, odt, html, svgz. The connected surface may support a subset; check its capabilities.
 
