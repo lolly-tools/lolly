@@ -3234,7 +3234,7 @@ function organizationLd(): Record<string, unknown> {
     '@id': `${SITE_URL}/#organization`,
     name: 'Lolly Tools',
     url: publicPageUrl('en', 'index'),
-    logo: OG_LOGO,
+    logo: `${SITE_URL}/icons/icon-512.png`,
     sameAs: ['https://github.com/lolly-tools'],
   };
 }

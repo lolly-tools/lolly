@@ -42,6 +42,13 @@
 		rewrite /llms-full.txt /info/llms-full.txt
 		rewrite /openapi.json /info/openapi.json
 		rewrite /.well-known/lolly.json /info/well-known-lolly.json
+		{{- if eq .Values.public.host "lolly.tools" }}
+		@mcp_registry_auth path /.well-known/mcp-registry-auth
+		handle @mcp_registry_auth {
+			header Content-Type "text/plain; charset=utf-8"
+			respond "v=MCPv1; k=ed25519; p=+iGNwn6mv75GisSB5Z/UR2Wzo8vLSbOr2LULmjNv1jM=" 200
+		}
+		{{- end }}
 		rewrite /robots.txt /robots-lolly-tools.txt
 		@docs_markdown path_regexp docs_markdown ^/info/.*\.md$
 		header @docs_markdown {

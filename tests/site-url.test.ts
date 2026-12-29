@@ -50,6 +50,7 @@ test('every share-tag writer reads the preview origin from the resolver', () => 
     /OG_LOGO = `\$\{PREVIEW_URL\}/,
     /`\$\{PREVIEW_URL\}\/info\/og\/\$\{page\.slug\}\.png`/,
     /<meta property="og:url" content="\$\{esc\(shareUrl\)\}">/,
+    /function organizationLd\(\)[\s\S]*?logo: `\$\{SITE_URL\}\/icons\/icon-512\.png`/,
   ]) {
     assert.match(docs, tag, 'docs/build.ts');
   }

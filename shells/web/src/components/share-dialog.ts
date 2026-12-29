@@ -286,7 +286,7 @@ function renderShareSurface(
     <div class="share-dialog-body">
       <h2>${escape(title)}</h2>
       <div class="share-link-row">
-        <input type="text" class="share-link-field" readonly aria-label="Shareable link">
+        <input type="text" class="share-link-field" data-share-own readonly aria-label="Shareable link">
         ${jellyActive()
           // Keep the class: the copy handler selects by it, and the unlayered
           // jelly bridge reset (lib/jelly.ts) already strips its layered fill so
@@ -599,12 +599,14 @@ function renderShareSurface(
     encDebounce = setTimeout(recomputeEnc, 250);
   });
 
+  const partsListeners: Array<() => void> = [];
   for (const checkbox of dialog.querySelectorAll<HTMLInputElement>('[data-personal-field]')) {
     checkbox.addEventListener('change', () => {
       const selected = [...dialog.querySelectorAll<HTMLInputElement>('[data-personal-field]:checked')]
         .flatMap(input => personal[Number(input.dataset.personalField)]?.parts ?? []);
       baseParts.splice(0, baseParts.length, ...publicParts, ...selected);
       baseQuery = baseParts.join('&');
+      for (const heard of partsListeners) heard();
       encToken = null;
       clearTimeout(encDebounce);
       recomputePack();
@@ -716,7 +718,7 @@ function renderShareSurface(
   if (autofocus) { field.focus(); field.select(); }
   else dialog.querySelector<HTMLElement>('.share-dialog-actions')!.hidden = true;
 
-  mountRegisteredSections(dialog, { toolId, baseParts, currentFormat: currentFmt, copy: copyText, close: () => modal.close(), ...(readDocument ? { document: readDocument } : {}), ...(lolly ? { file: async () => { const built = await lolly.build(); return { blob: built.blob, filename: built.filename }; } } : {}) }, states, landingCue);
+  mountRegisteredSections(dialog, { toolId, baseParts, currentFormat: currentFmt, copy: copyText, onPartsChange: (heard) => { partsListeners.push(heard); }, close: () => modal.close(), ...(readDocument ? { document: readDocument } : {}), ...(lolly ? { file: async () => { const built = await lolly.build(); return { blob: built.blob, filename: built.filename }; } } : {}) }, states, landingCue);
   landingCue.syncOutcomes();
 
   return dialog;

@@ -40,6 +40,10 @@ export interface ShareSectionContext {
   currentFormat?: string;
   /** Copy text to the clipboard via the dialog's own affordance (with a fallback). */
   copy: (text: string) => Promise<void>;
+  /** Hear that the person changed what the link carries: they ticked or cleared a
+   *  personal field, and `baseParts` now reads differently. A section showing a link
+   *  made from the earlier parts must take the link away. */
+  onPartsChange?: (listener: () => void) => void;
   /**
    * Dismiss the Share dialog, exactly as its own Done button does.
    *

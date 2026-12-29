@@ -106,7 +106,8 @@ export function mountShareLandingCue(
         id: 'copy',
         label: t('Send a copy'),
         run: () => {
-          const field = dialog.querySelector<HTMLInputElement>('.share-link-field');
+          // The dialog's own link: a section above it may show a link of another kind.
+          const field = dialog.querySelector<HTMLInputElement>('[data-share-own]') ?? dialog.querySelector<HTMLInputElement>('.share-link-field');
           if (field && !field.disabled && field.value) {
             field.focus({ preventScroll: true });
             field.select();
