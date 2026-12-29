@@ -289,7 +289,6 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   border-radius: var(--ui-radius-panel);
   background: var(--ui-color-surface-canvas);
   color: var(--ui-color-text-default);
-  box-shadow: var(--ui-effect-bevel), var(--ui-elevation-control);
   font: inherit;
   font-size: var(--ui-type-body, calc(13px * var(--a11y-fs, 1)));
   cursor: pointer;
@@ -348,7 +347,6 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   padding: 8px 20px 8px 8px;
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface-raised);
-  box-shadow: var(--ui-edge-faint);
 }
 .docs-content .md-logo {
   display: grid;
@@ -358,7 +356,6 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   height: 3.5rem;
   border-radius: var(--ui-radius-panel);
   background: #ffffff;
-  box-shadow: var(--ui-edge-faint);
 }
 .docs-content .md-logo img {
   display: block;
@@ -500,7 +497,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   border-radius: var(--radius-round);
   color: var(--eti-accent);
   background: var(--ui-color-surface-raised);
-  box-shadow: var(--ui-edge-faint), var(--ui-elevation-control);
+  box-shadow: var(--ui-elevation-control);
 }
 .docs-content .md-pillar-link svg { width: 16px; height: 16px; transform: rotate(90deg); }
 .docs-content .md-pillar-body { padding: 18px 8px 8px; }
@@ -542,9 +539,30 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
    on the page like every other card instead of in a tinted tray. Its small labels are
    set as written: many were drawn as tracked capitals, which read slowly and pull a
    joined script apart. Important, because a figure's own styles come later in the page. */
-.docs-content .docs-figure-art { --secondary: var(--background); overflow: visible; }
-.docs-content .docs-figure-art * { text-transform: none !important; letter-spacing: normal !important; }
+:is(.docs-content .docs-figure-art, .doc-lightbox-art) { --secondary: var(--background); }
+.docs-content .docs-figure-art { overflow: visible; }
+:is(.docs-content .docs-figure-art, .doc-lightbox-art) * { text-transform: none !important; letter-spacing: normal !important; }
 .docs-content .docs-figure-art > div { padding: 0 !important; border-radius: 0 !important; }
+/* The Lolly Demo figures draw white tiles, which stand off the page without a hairline. */
+:is(.docs-content .docs-figure-art, .doc-lightbox-art) > div {
+  --ldp-line: transparent !important; --ldm-line: transparent !important; --ldo-line: transparent !important;
+  --ldt-line: transparent !important; --ldu-line: transparent !important; --ldc-line: transparent !important;
+  --ldk-line: transparent !important; --ldw-line: transparent !important;
+}
+
+/* ── Edges for the modes that need them ───────────────────────────────────
+   Surfaces are told apart by their ground alone. High contrast asks for a line and
+   forced colours drop the ground, so both draw one around each surface. */
+html[data-a11y-contrast="high"] .docs-content :is(.doc-note, .doc-details, .doc-code, .docs-pager-link:not(.docs-pager-empty), .md-cards li.ic, .md-pillar, ul.md-logos > li, .md-pic, blockquote) {
+  outline: 1px solid var(--ui-color-border-strong, var(--ui-color-text-default));
+  outline-offset: -1px;
+}
+@media (forced-colors: active) {
+  .docs-content :is(.doc-note, .doc-details, .doc-code, .docs-pager-link:not(.docs-pager-empty), .md-cards li.ic, .md-pillar, ul.md-logos > li, .md-pic, blockquote) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
 
 /* ── Section icon: <!--i:eti-…--> on a line of its own, before a heading ──────
    A large two-tone icon that opens the section under it, so a long page can be
@@ -558,6 +576,8 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   padding-block-start: 2.25rem;
 }
 .docs-content .md-section-icon svg { width: 3rem; height: 3rem; flex: none; }
+/* On a page whose sections open with icons, a section without one keeps the same centre. */
+.docs-content:has(> .md-section-icon) > h2 { text-align: center; }
 .docs-content .md-section-icon + :is(h2, h3) { margin-block-start: 0; margin-block-end: 1.5rem; padding-block-start: 0; border-block-start: 0; text-align: center; text-wrap: balance; }
 /* A quiet horizon separates the previous section from this icon and heading. */
 .docs-content .md-section-icon::before {

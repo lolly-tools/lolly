@@ -3826,12 +3826,12 @@ code{font-family:'SUSE Mono','SF Mono','Fira Code',monospace;font-size:.875em;ba
    Classed links are left alone: the one in running text is the .shot-try caption link,
    which carries its own quiet rest state and underlines on hover. */
 .docs-content :is(p,li,td,dd)>a:not([class]){text-decoration:underline;text-underline-offset:.15em}
-pre{background:hsl(var(--muted));color:hsl(var(--foreground));padding:1.25rem 1.5rem;border-radius:8px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem;line-height:1.5;margin-bottom:1.25rem; box-shadow: inset 0 .2rem .4rem #0002, 0 1px #fff2}
+pre{background:var(--ui-color-surface-muted);color:hsl(var(--foreground));padding:1.25rem 1.5rem;border-radius:8px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem;line-height:1.5;margin-bottom:1.25rem; box-shadow: inset 0 .2rem .4rem #0002, 0 1px #fff2}
 pre code{background:none;padding:0;color:inherit;font-size:1em}
 h1,h2,h3,h4{line-height:1.25;font-weight:700}
 h2{font-size:2rem;letter-spacing:0;font-weight:900;text-transform:uppercase}
 p{margin-bottom:1.25rem}
-ul{padding-left:1.25rem;margin-bottom:1rem}
+ul{padding-inline-start:1.25rem;margin-bottom:1rem}
 li{margin-bottom:.35rem}
 blockquote{border-left:0;border-radius:1.25rem;padding:1.5rem 2rem;background:var(--pale);margin:2.5rem 0}
 blockquote p{margin:0}
@@ -3943,7 +3943,7 @@ section[id]{scroll-margin-top:calc(var(--site-bar-h) + 2.65rem)}
 /* Language menu: the app's language popover (topbar.css .lang-menu, the same
    role tokens), a raised card with the sort tabs and one column of languages.
    LANG_PICKER_SCRIPT places it under whichever button opened it. */
-.lang-menu{position:fixed;z-index:120;box-sizing:border-box;width:min(272px,calc(100vw - 16px));max-height:70vh;overflow:hidden;padding:6px;display:flex;flex-direction:column;gap:2px;background:var(--ui-color-surface-raised);color:var(--ui-color-text-default);border:1px solid var(--ui-color-border-default);border-radius:var(--ui-radius-card);box-shadow:var(--ui-elevation-floating)}
+.lang-menu{position:fixed;z-index:120;box-sizing:border-box;width:min(272px,calc(100vw - 16px));max-height:70vh;overflow:hidden;padding:6px;display:flex;flex-direction:column;gap:2px;background:var(--ui-color-surface-raised);color:var(--ui-color-text-default);border:1px solid transparent;border-radius:var(--ui-radius-card);box-shadow:var(--ui-elevation-floating)}
 .lang-menu[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){.lang-menu:not([hidden]){animation:site-pop-in var(--ui-motion-overlay) var(--ui-motion-standard) both}}
 html[data-a11y-motion="reduce"] .lang-menu:not([hidden]){animation:none}
@@ -3979,10 +3979,10 @@ html[data-a11y-motion="reduce"] .lang-menu:not([hidden]){animation:none}
 .site-menu[open]>summary .site-menu-open,.site-menu:not([open])>summary .site-menu-close{display:none}
 /* scroll-padding keeps a row that takes focus clear of the sticky Launch App
    (WCAG technique C43), so keyboard focus is never drawn under it. */
-.site-sheet{position:absolute;inset-inline-end:0;top:calc(100% + var(--sp-5));z-index:110;box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - var(--site-bar-h) - 16px);max-height:calc(100dvh - var(--site-bar-h) - 16px);overflow-y:auto;overscroll-behavior:contain;scroll-padding-block-end:calc(var(--chrome-h) + 1.5rem);padding:8px;display:flex;flex-direction:column;gap:4px;background:var(--ui-color-surface-raised);color:var(--ui-color-text-default);border:1px solid var(--ui-color-border-default);border-radius:var(--ui-radius-card);box-shadow:var(--ui-elevation-floating)}
+.site-sheet{position:absolute;inset-inline-end:0;top:calc(100% + var(--sp-5));z-index:110;box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - var(--site-bar-h) - 16px);max-height:calc(100dvh - var(--site-bar-h) - 16px);overflow-y:auto;overscroll-behavior:contain;scroll-padding-block-end:calc(var(--chrome-h) + 1.5rem);padding:8px;display:flex;flex-direction:column;gap:4px;background:var(--ui-color-surface-raised);color:var(--ui-color-text-default);border:1px solid transparent;border-radius:var(--ui-radius-card);box-shadow:var(--ui-elevation-floating)}
 @media(prefers-reduced-motion:no-preference){.site-menu[open] .site-sheet{animation:site-pop-in var(--ui-motion-overlay) var(--ui-motion-standard) both;transform-origin:top right}[dir="rtl"] .site-menu[open] .site-sheet{transform-origin:top left}}
 html[data-a11y-motion="reduce"] .site-menu[open] .site-sheet{animation:none}
-.site-sheet .profile-menu-theme{display:flex;gap:2px;padding:3px;margin-bottom:4px;border:1px solid var(--ui-color-border-default);border-radius:var(--ui-radius-pill);background:color-mix(in srgb,var(--ui-color-surface-muted) 50%,transparent)}
+.site-sheet .profile-menu-theme{display:flex;gap:2px;padding:3px;margin-bottom:4px;border:1px solid transparent;border-radius:var(--ui-radius-pill);background:var(--ui-color-surface-muted)}
 .site-sheet .profile-menu-seg{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 6px;border:0;border-radius:var(--ui-radius-pill);background:transparent;color:var(--ui-color-text-muted);font:inherit;line-height:1.2;cursor:pointer;transition:background var(--ui-motion-feedback),color var(--ui-motion-feedback)}
 .site-sheet .profile-menu-seg svg{width:calc(18px * var(--a11y-fs));height:calc(18px * var(--a11y-fs))}
 .site-sheet .profile-menu-seg:hover{color:var(--ui-color-text-default)}
@@ -4108,7 +4108,7 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
    Width: wide enough for a result to read as three lines of prose rather than a
    column of single words. It is a floating overlay anchored to the field, so it is
    free to be wider than whatever it hangs from. */
-.docs-search-results{position:fixed;z-index:110;inline-size:min(30rem,calc(100vw - 2rem));max-height:min(60vh,28rem);overflow-y:auto;background:hsl(var(--popover));border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 34px #00000026;padding:.25rem}
+.docs-search-results{position:fixed;z-index:110;inline-size:min(30rem,calc(100vw - 2rem));max-height:min(60vh,28rem);overflow-y:auto;background:hsl(var(--popover));border:1px solid transparent;border-radius:10px;box-shadow:0 10px 34px #00000026;padding:.25rem}
 /* A hit is explicitly a flex COLUMN rather than a block. It used to be a block that
    had to out-specify the rail's .docs-sidebar a{display:flex} - and when that
    fight was lost the three spans became flex items in a ROW, so every result was
@@ -4132,9 +4132,9 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
    already settled by the rules above and below. */
 .spec-rail .spec-n{flex:none;width:1.5em;font-size:.75rem;font-variant-numeric:tabular-nums;color:var(--muted);padding-top:.15em}
 .spec-rail a.active .spec-n{color:inherit;opacity:.8}
-.spec-heads{list-style:none;margin:.15rem 0 .6rem 1.25rem;padding-left:.6rem;border-left:1px solid var(--border)}
+.spec-heads{list-style:none;margin-block:.15rem .6rem;margin-inline:1.25rem 0;padding-inline-start:.6rem}
 .spec-heads a{font-size:.8125rem;color:var(--muted);padding:.2rem .5rem}
-.spec-heads a.is-sub{padding-left:1.1rem}
+.spec-heads a.is-sub{padding-inline-start:1.1rem}
 .sidebar-pathway{font:560 1.125rem/1.3 var(--docs-display);color:var(--dark);margin-top:2rem;margin-bottom:.5rem;padding-bottom:.25rem}
 /* The heading is the section's hub page, a link (plan 354); out-specify the rail's row rule. */
 .docs-sidebar a.sidebar-pathway{display:block;margin-top:0;padding:0 .5rem .25rem;border-radius:0;font-size:1.125rem;color:var(--dark)}
@@ -4245,9 +4245,9 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
 /* The rail: drawn from each item down to the next, so it stops cleanly at the last
    one instead of trailing into whitespace. */
 .md-timeline .icon-list>li.ic:not(:last-child)::before{content:'';position:absolute;
-  left:1rem;top:2rem;bottom:-1.35rem;width:1.5px;background:var(--border)}
+  inset-inline-start:1rem;top:2rem;bottom:-1.35rem;width:1.5px;background:var(--border)}
 @media(max-width:640px){.md-timeline .icon-list>li.ic .li-icon{width:1.75rem;height:1.75rem}
-  .md-timeline .icon-list>li.ic:not(:last-child)::before{left:.875rem;top:1.75rem}}
+  .md-timeline .icon-list>li.ic:not(:last-child)::before{inset-inline-start:.875rem;top:1.75rem}}
 .li-icon{flex-shrink:0;width:1.35rem;height:1.35rem;margin-top:.2rem;color:var(--green)}
 .li-icon svg{width:100%;height:100%;display:block}
 /* Etiquette icons (eti-<slug>, docs/etiquette-icons.ts) take their two colours from the
@@ -4353,7 +4353,7 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
 /* The article under a strip band no longer clears the bar by itself. */
 .docs-strip-band+.docs-wrap .docs-content.no-mast{padding-top:2rem}
 [data-theme="dark"] .docs-masthead h1{color:var(--text)}
-@media(max-width:768px){.docs-masthead{padding:calc(var(--site-bar-h) + 1.5rem) 0 1.5rem;min-height:9rem}.docs-mast-inner{padding-inline:1rem}}
+@media(max-width:768px){.docs-masthead{padding:calc(var(--site-bar-h) + 1.5rem) 0 1.5rem;min-height:9rem}.docs-mast-inner{padding-inline:1.5rem}}
 /* ── Banked masthead art (MASTHEADS + docs-art.ts) ────────────────────────────
    A signed artifact inlined in place of the chip canvas. SAME BAND: same padding,
    min-height, scrims and hoisted h1 - the only thing that changes is what is painted
@@ -4458,8 +4458,8 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
      on the site invisible forever. */
   .shots-motion .shot--in{opacity:1;transform:none}
   .shots-motion .shot>img{transition:box-shadow .75s cubic-bezier(.16,.84,.3,1)}
-  .shots-motion .shot:not(.shot--in)>img{box-shadow:inset 0 0 0 1px hsl(var(--border)), 0 28px 60px #00000030}
-  [data-theme="dark"] .shots-motion .shot:not(.shot--in)>img{box-shadow:inset 0 0 0 1px hsl(var(--border)), 0 28px 60px #00000073}
+  .shots-motion .shot:not(.shot--in)>img{box-shadow:0 28px 60px #00000030}
+  [data-theme="dark"] .shots-motion .shot:not(.shot--in)>img{box-shadow:0 28px 60px #00000073}
 }
 
 ${CREDENTIAL_CSS}/* The "try it" offer under a shot. In the FLOW and OUTSIDE the .shot wrapper, not in
@@ -4578,6 +4578,8 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
    section[id] on the landing page, with room for the heading's rule. */
 .docs-content h2[id],.docs-content h3[id],.docs-content h4[id]{scroll-margin-top:calc(var(--site-bar-h) + 1.75rem)}
 .docs-content ul,.docs-content ol{margin-bottom:1rem}
+/* The first paragraph says what the page is for, so it reads a step larger. */
+main.docs-content>p:first-child,main.docs-content>.docs-crumbs:first-child+p{font-size:calc(1.1875rem * var(--a11y-fs));line-height:1.55}
 /* ── The page's contents: where they sit on /info (their look is docs-chrome.css's) ──
    From 1100px the rail is a third column beside the article, sticky under the bar,
    and the wrap and the masthead widen by its width so the article keeps its place
@@ -4653,13 +4655,13 @@ th{font-weight:600}
 .quokka{max-width:320px;}
 @media(max-width:768px){.quokka{max-height:260px;width:auto;max-width:60vw}}
 /* Footer */
-footer{border-top:1px solid var(--border);padding:2rem 1.5rem;text-align:center;color:var(--muted);font-size:.8125rem;background:var(--pale)}
+footer{padding:2.5rem 1.5rem;text-align:center;color:var(--muted);font-size:.8125rem;background:var(--pale)}
 footer a{color:var(--muted);text-decoration:underline}
 footer a:hover{color:var(--dark)}
 footer .founded-badge{margin-top:.5rem}
 .docs-license{margin:.5rem 0 0;font-size:.6875rem;font-weight:300;line-height:1.6}
 /* Shared site map layout and controls live in docs-chrome.css. */
-.footer-sitemap{max-width:73.75rem;margin:0 auto 1.75rem;padding-bottom:1.75rem;border-bottom:1px solid var(--border);text-align:start}
+.footer-sitemap{max-width:73.75rem;margin:0 auto 2rem;text-align:start}
 
 /* Mobile */
 @media(max-width:900px){
@@ -4714,7 +4716,6 @@ footer .founded-badge{margin-top:.5rem}
 [data-theme="dark"] .social-proof{background:hsl(var(--background))}
 [data-theme="dark"] .social-proof h2{color:var(--text)}
 [data-theme="dark"] .social-proof-desc{color:var(--muted)}
-[data-theme="dark"] tr:nth-child(even) td{background:hsl(var(--muted) / 0.4)}
 [data-theme="dark"] footer{border-top-color:var(--border)}
 [data-theme="dark"] .docs-content h1,[data-theme="dark"] .docs-content h2,[data-theme="dark"] .docs-content h3{color:var(--text)}
 [data-theme="dark"] th{color:var(--text)}
@@ -4725,8 +4726,6 @@ footer .founded-badge{margin-top:.5rem}
    text, and the pre block a dark box. The last rule keeps code inside pre
    background-free - [data-theme="dark"] .docs-content code would otherwise
    out-specify the base "pre code background none" reset. */
-[data-theme="dark"] .docs-content code,[data-theme="brand"] .docs-content code{background:hsl(var(--muted));color:var(--text)}
-[data-theme="dark"] .docs-content pre,[data-theme="brand"] .docs-content pre{background:hsl(var(--muted));color:var(--text)}
 /* The Warde page sets its two verse blocks as an inscription rather than as code.
    Scoped to the page so no other fenced block is touched. Centred and letterspaced
    because that is what the 1932 broadside and the 1940 bronze both do - the poem was

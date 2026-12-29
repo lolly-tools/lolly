@@ -21,8 +21,8 @@
    docs.css. */
 
 /* ── Round top-row button ───────────────────────────────────────────────────
-   Language, Theme, GitHub, Search and Menu on /info. A glass circle on the canvas
-   with one hairline, the glyph on the type multiplier. */
+   Language, Theme, GitHub, Search and Menu on /info. A circle on the raised surface,
+   the glyph on the type multiplier. The clear border is what forced colours paint. */
 @layer views {
 .site-fab {
   display: inline-flex;
@@ -33,20 +33,17 @@
   width: var(--chrome-h);
   height: var(--chrome-h);
   padding: 0;
-  border: 1px solid var(--ui-color-border-default);
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--ui-color-surface-canvas) 85%, transparent);
+  background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   font: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--ui-motion-feedback), border-color var(--ui-motion-feedback), transform var(--ui-motion-feedback);
+  transition: background var(--ui-motion-feedback), transform var(--ui-motion-feedback);
 }
 .site-fab:hover {
   background: var(--ui-color-surface-muted);
-  border-color: color-mix(in oklab, var(--ui-color-text-default) 25%, transparent);
   text-decoration: none;
 }
 .site-fab:active { transform: scale(0.94); }
@@ -263,8 +260,9 @@ html[data-a11y-motion="reduce"] .site-fab:active { transform: none; }
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
-  /* The floating level of surfaces.css: the faint ring and the floating drop. */
-  box-shadow: var(--ui-edge-faint), var(--ui-elevation-floating);
+  /* The floating level of surfaces.css. The clear border is what forced colours paint. */
+  border: 1px solid transparent;
+  box-shadow: var(--ui-elevation-floating);
   text-align: start;
 }
 .doc-contents-panel[hidden] { display: none; }
@@ -364,9 +362,9 @@ html[data-a11y-motion="reduce"] .doc-pagebar-chev { transition: none; }
 .footer-sitemap .sitemap-ic { flex: none; width: 1.4em; height: 1.4em; color: var(--ui-color-text-accent); opacity: 0.65; }
 .footer-sitemap .sitemap-ic svg { display: block; width: 100%; height: 100%; }
 .footer-sitemap a:hover .sitemap-ic { opacity: 1; }
-.footer-sitemap a.sitemap-title { align-items: center; min-height: 44px; box-sizing: border-box; margin-bottom: 0.35rem; border-bottom: 1px solid var(--ui-color-border-default); color: var(--ui-color-text-default); font-weight: 700; }
+.footer-sitemap a.sitemap-title { align-items: center; min-height: 44px; box-sizing: border-box; margin-bottom: 0.1rem; color: var(--ui-color-text-default); font-weight: 600; }
 .footer-sitemap .sitemap-title .sitemap-ic { opacity: 1; }
-.footer-sitemap .sitemap-links { margin: 0.25rem 0.5rem 0.75rem; padding-inline-start: 0.5rem; border-inline-start: 1px solid var(--ui-color-border-default); }
+.footer-sitemap .sitemap-links { margin: 0.25rem 0.5rem 0.75rem; padding-inline-start: 0.5rem; }
 @media (prefers-reduced-motion: reduce) {
   .footer-sitemap .sitemap-chevron { transition: none; }
 }
