@@ -1403,6 +1403,41 @@
       "slug": "exporting",
       "anchor": "format-ids-for-links-and-the-cli",
       "label": "Format ids for links and the CLI"
+    },
+    "how-export-works": {
+      "slug": "exporting",
+      "anchor": "copy-share-or-send",
+      "label": "Copy, share or send"
+    },
+    "on-a-phone": {
+      "slug": "exporting",
+      "anchor": "export-in-four-steps",
+      "label": "Export in four steps"
+    },
+    "a-table-becomes-one-document": {
+      "slug": "exporting",
+      "anchor": "tools-with-several-pages",
+      "label": "Tools with several pages"
+    },
+    "a-csv-becomes-one-file-per-row": {
+      "slug": "exporting",
+      "anchor": "many-files-at-once",
+      "label": "Many files at once"
+    },
+    "several-designs-get-one-edit": {
+      "slug": "exporting",
+      "anchor": "many-files-at-once",
+      "label": "Many files at once"
+    },
+    "what-travels-with-your-file": {
+      "slug": "exporting",
+      "anchor": "what-is-recorded-in-the-file",
+      "label": "What is recorded in the file"
+    },
+    "what-is-written-where-and-which-runs-leave-the-record-out": {
+      "slug": "exporting",
+      "anchor": "where-each-format-keeps-the-design-system-record",
+      "label": "Where each format keeps the design-system record"
     }
   },
   "design-import": {
@@ -1552,6 +1587,21 @@
       "slug": "sequence-editor",
       "anchor": "detach-audio",
       "label": "Detach audio"
+    },
+    "through-edits-and-join": {
+      "slug": "sequence-editor",
+      "anchor": "join-clips-after-a-split",
+      "label": "Join clips after a split"
+    },
+    "onion-skin": {
+      "slug": "sequence-editor",
+      "anchor": "preview-and-playback",
+      "label": "Preview and playback"
+    },
+    "mixing-loudness-and-preview-storage": {
+      "slug": "sequence-editor",
+      "anchor": "loudness-limits-and-preview-sound",
+      "label": "Loudness, limits and preview sound"
     }
   },
   "interactive-pages": {
