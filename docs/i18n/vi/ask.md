@@ -1,4 +1,4 @@
-# Ask Lolly
+# Hỏi Lolly
 
 Ask Lolly trả lời câu hỏi bằng phần phù hợp trong các hướng dẫn này, trích nguyên văn, dẫn nguồn trang và kèm liên kết **Open in docs** tới phần đó. Không có nội dung nào được tạo mới: câu trả lời được tìm và trích trên thiết bị của bạn.
 

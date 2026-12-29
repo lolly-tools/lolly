@@ -1,4 +1,4 @@
-# Ask Lolly
+# Chiedi a Lolly
 
 Ask Lolly risponde a una domanda con la sezione corrispondente di queste guide, citata parola per parola, con il riferimento alla pagina e un link **Open in docs** a quella sezione. Non viene generato nulla: la risposta viene trovata e citata sul tuo dispositivo.
 

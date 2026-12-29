@@ -1,4 +1,4 @@
-# Ask Lolly
+# Zapytaj Lolly
 
 Ask Lolly odpowiada na pytanie pasującą sekcją tych przewodników, cytowaną słowo w słowo, ze wskazaniem strony źródłowej i linkiem **Open in docs** do tej sekcji. Nic nie jest generowane: odpowiedź jest znajdowana i cytowana na Twoim urządzeniu.
 

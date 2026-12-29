@@ -1,4 +1,4 @@
-# Ask Lolly
+# Tanya Lolly
 
 Ask Lolly menjawab pertanyaan dengan bagian yang cocok dari panduan ini, dikutip kata demi kata, dengan rujukan halaman dan tautan **Open in docs** ke bagian tersebut. Tidak ada yang dihasilkan: jawaban ditemukan dan dikutip di perangkat Anda.
 

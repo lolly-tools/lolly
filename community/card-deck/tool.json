@@ -449,9 +449,9 @@
       "help": "Follows this piece's design system and colourway. Surface uses your background and text colours.",
       "options": [
         { "value": "tint", "label": "Brand tint" },
-        { "value": "surface", "label": "Surface" },
         { "value": "lead", "label": "Lead colour" },
-        { "value": "ink", "label": "Ink" }
+        { "value": "ink", "label": "Ink" },
+        { "value": "surface", "label": "Surface" }
       ]
     }
   ]

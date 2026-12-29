@@ -1,4 +1,4 @@
-# Ask Lolly
+# Tanya Lolly
 
 Ask Lolly menjawab soalan dengan bahagian panduan ini yang sepadan, dipetik kata demi kata, dengan rujukan halaman dan pautan **Open in docs** ke bahagian itu. Tiada apa yang dijana: jawapan ditemui dan dipetik pada peranti anda.
 

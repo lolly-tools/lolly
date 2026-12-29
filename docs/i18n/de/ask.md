@@ -1,4 +1,4 @@
-# Ask Lolly
+# Lolly fragen
 
 Ask Lolly beantwortet eine Frage mit dem passenden Abschnitt dieser Anleitungen, Wort für Wort zitiert, mit Quellenangabe der Seite und einem Link **Open in docs** zu diesem Abschnitt. Es wird nichts generiert: Die Antwort wird auf Ihrem Gerät gefunden und zitiert.
 

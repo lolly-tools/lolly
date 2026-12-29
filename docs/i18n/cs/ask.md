@@ -1,4 +1,4 @@
-# Ask Lolly
+# Zeptat se Lolly
 
 Ask Lolly odpoví na otázku odpovídající částí těchto průvodců, citovanou slovo od slova, s uvedením stránky a odkazem **Open in docs** na danou část. Nic se negeneruje: odpověď se vyhledá a cituje na tvém zařízení.
 

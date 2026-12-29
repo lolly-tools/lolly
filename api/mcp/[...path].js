@@ -43009,7 +43009,7 @@ var init_canonical_inputs = __esm({
         url: { accepts: ["url", "text"], description: "The link the piece is about or sends a reader to." }
       },
       inputs: {
-        ground: { type: "select", options: [{ value: "tint" }, { value: "surface" }, { value: "lead" }, { value: "ink" }] },
+        ground: { type: "select", options: [{ value: "tint" }, { value: "lead" }, { value: "ink" }, { value: "surface" }] },
         brandLogo: { type: "boolean" },
         logoSize: { type: "select", options: [{ value: "small" }, { value: "standard" }, { value: "large" }] },
         ornament: { type: "select", options: [{ value: "standard" }, { value: "plain" }] },

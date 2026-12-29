@@ -541,16 +541,16 @@
         "label": "Brand tint"
       },
       {
-        "value": "surface",
-        "label": "Surface"
-      },
-      {
         "value": "lead",
         "label": "Lead colour"
       },
       {
         "value": "ink",
         "label": "Ink"
+      },
+      {
+        "value": "surface",
+        "label": "Surface"
       }
     ]
   }

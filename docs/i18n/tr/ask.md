@@ -1,4 +1,4 @@
-# Ask Lolly
+# Lolly'ye Sor
 
 Ask Lolly, bir soruyu bu kılavuzların eşleşen bölümünü kelimesi kelimesine alıntılayarak yanıtlar; sayfasını kaynak gösterir ve o bölüme bir **Open in docs** bağlantısı verir. Hiçbir şey üretilmez: yanıt cihazında bulunur ve alıntılanır.
 
