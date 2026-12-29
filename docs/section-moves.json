@@ -2220,6 +2220,11 @@
       "slug": "work-permissions",
       "anchor": "checking-your-work",
       "label": "Checking your work"
+    },
+    "how-a-sign-in-works": {
+      "slug": "work-identity",
+      "anchor": "one-person-several-sign-ins",
+      "label": "One person, several sign-ins"
     }
   },
   "work-sharing": {
@@ -2756,6 +2761,28 @@
       "slug": "utilities",
       "anchor": "hidden-data-and-redact",
       "label": "Hidden data and Redact"
+    }
+  },
+  "work-catalog": {
+    "the-exit---materialize-a-source-into-your-own-store": {
+      "slug": "work-catalog",
+      "anchor": "leaving-a-dam",
+      "label": "Leaving a DAM"
+    },
+    "the-earlier-extractedtext-path": {
+      "slug": "work-catalog",
+      "anchor": "reviewed-text-from-the-assets-inspector",
+      "label": "Reviewed text from the Assets inspector"
+    },
+    "notes-on-cloudinary-orange-logic-image-relay-canto-and-optimizely-cmp": {
+      "slug": "work-catalog",
+      "anchor": "catalog-providers",
+      "label": "Catalog providers"
+    },
+    "paging-browsing-caching-and-ranges": {
+      "slug": "work-catalog",
+      "anchor": "large-catalogs",
+      "label": "Large catalogs"
     }
   }
 }
