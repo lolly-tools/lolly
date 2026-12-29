@@ -2920,5 +2920,17 @@
       "anchor": "who-applies-migrations",
       "label": "Who applies migrations"
     }
+  },
+  "work-design-system-administration": {
+    "what-get-api-v1-brand-profiles-returns": {
+      "slug": "work-design-system-administration",
+      "anchor": "use-the-command-line-or-the-api",
+      "label": "Use the command line or the API"
+    },
+    "the-rules-routes-and-the-mapping-format": {
+      "slug": "work-design-system-administration",
+      "anchor": "when-to-map-again-and-the-api",
+      "label": "When to map again, and the API"
+    }
   }
 }
