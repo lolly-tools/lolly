@@ -10,7 +10,9 @@ import type { AskQuestionFile } from '../shells/web/src/lib/ask/question-match.t
 import { movedSectionLinks } from './section-moves.ts';
 import { englishAttrs, localizeLinks, nearestTranslated, untranslatedNote, type LocalePage, type RailRow } from './locale-page.ts';
 import { readRegistry } from './navigation.ts';
-import { expandVersionTokens, readVersionFacts } from './version-tokens.ts';
+import { expandVersionTokens, readAppVersion, readVersionFacts } from './version-tokens.ts';
+import { sourceDates } from './page-dates.ts';
+import { HUB_SLUGS, convertHubGroups, formatHubGroups, musicHubGroups, relatedConversions, type HubGroup } from './hub-pages.ts';
 import { syncDocsNavigation } from '../scripts/sync-docs-navigation.ts';
 import { publicWorkMarkdown, workApplicability } from './work-pages.ts';
 import { resolveSourceLink, unpublishedLinks } from './doc-links.ts';
@@ -29,7 +31,7 @@ import { TUNE_CREDIT as MUSIC_CREDIT } from '../engine/src/tune-provenance.ts';
 import { buildAgentDocs, buildAgentInstructions, AGENT_FILES, HELM_SCHEMAS } from './agents-pages.ts';
 // The document model specification (plan 276): its own web document under
 // /info/spec/document-model/, built from docs/spec/document-model/*.md.
-import { buildSpecPages, SPEC_BASE, SPEC_TWIN_FILE } from './spec-pages.ts';
+import { buildSpecPages, readSpecChapters, SPEC_BASE, SPEC_SRC_DIR, SPEC_TWIN_FILE } from './spec-pages.ts';
 import { readShotProvenance } from './shot-provenance.ts';
 import { diagramRecipes } from './diagram-recipes.ts';
 import { scan as scanVernacular, staleAllows as staleVernacularAllows } from '../scripts/check-docs-vernacular.ts';
@@ -66,12 +68,13 @@ import { resolveDocsArt, inlineDocsArt, mastheadArtBand } from './docs-art.ts';
 import { pageSealLink, sealPages, type SealTarget } from './page-seal.ts';
 import { type FormCopy, formLanding, guideOpening } from './form.ts';
 import { DOC_LOGOS } from './logos.ts';
+import { htmlToText, indexSections, type SearchRecord } from './search-records.ts';
 // The example bank behind `::: try`: finished pieces a guide shows and a reader opens.
 import { EXAMPLES, EXAMPLES_DIR, exampleFile, exampleHref, exampleRendered } from './examples.ts';
 // The music genre pages and the background music hub: the pure page model, and the
 // app's own genre list, titles, icons and taglines (all free of the DOM).
 import {
-  GENRE_SLUG, MUSIC_BASE, MUSIC_GROUP_TITLE, SAMPLES_DIR, genrePageSlug, isoDuration,
+  GENRE_SLUG, MUSIC_BASE, MUSIC_GROUP_TITLE, SAMPLES_DIR, genrePageSlug, isoDuration, musicFolderToClear,
   makeYourOwnHash, plainText, questionsFromMarkdown, registerProblems,
   type GenreCopy, type MusicQuestion, type MusicRegister, type SampleRecipe, type SampleSet,
 } from './music-pages.ts';
@@ -134,6 +137,7 @@ import {
   buildFormatPageModel,
   buildConvertPageModel,
   llmsFormatsSection,
+  tokenSlug,
   METADATA_LABEL,
   type FmtMetadata,
   type FmtCatalog as SideDoorCatalog,
@@ -204,6 +208,8 @@ const DOCS_REGISTRY = readRegistry();
 // The versions %work{…} and %download{…} expand to (docs/version-tokens.ts): read once,
 // so a bad value in the manifest or downloads.json stops the build before any page.
 const VERSION_FACTS = readVersionFacts();
+/** The Lolly release this checkout is, for the structured data. */
+const APP_VERSION = readAppVersion();
 syncDocsNavigation(undefined, true);
 
 interface Page {
@@ -239,6 +245,9 @@ interface Page {
   // header, nav, footer and theme every other page wears, without the pathway rail
   // it does not belong to. Built in build()'s per-locale loop, never in pages[].
   generated?: boolean;
+  // The title in search results and share tags, for a generated page. A guide's is in
+  // docs/manifest.json.
+  searchTitle?: string;
   // A page that carries its OWN navigation, which stands in for the pathway rail:
   // the aside, and the same list inside the phone menu under its own heading. The
   // specification chapters (docs/spec-pages.ts) use it. A reader who has entered a
@@ -283,7 +292,7 @@ const stubs: Stub[] = [
 
 // BEGIN GENERATED DOCS pages
 const pages: Page[] = [
-  { slug: 'index', title: 'Lolly: information and documentation', src: 'site.md', canonicalPath: 'index', contentLicense: 'CC-BY-SA-4.0', isLanding: true },
+  { slug: 'index', title: 'Lolly: information and documentation', src: 'site.md', canonicalPath: 'index', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly is a free, open-source app for graphics, documents, video and print that follow your brand. Read the guides or open the app.', isLanding: true },
   { slug: 'quickstart', title: 'Start', src: 'quickstart.md', pathway: 'quickstart', canonicalPath: 'start/quickstart', contentLicense: 'CC-BY-SA-4.0', description: 'Open a finished piece, change the words and export your own. Then add your brand, bring in your files and make many from one spreadsheet. No account needed.', headingId: 'quickstart', isHub: true },
   { slug: 'examples', title: 'Examples', src: 'examples.md', pathway: 'quickstart', canonicalPath: 'start/examples', contentLicense: 'CC-BY-SA-4.0', description: 'Posters, tickets, signs, social posts, slides, charts, maps, certificates and QR codes made in Lolly. Open one, change the words and export your own.' },
   { slug: 'whats-new', title: 'What\'s new', src: 'whats-new.md', pathway: 'quickstart', canonicalPath: 'start/whats-new', contentLicense: 'CC-BY-SA-4.0', description: 'New in Lolly: 98 free photos, 41 landscapes in 3D, camera flights through a drawing, maps of any city, edits by asking and one invite link for a team.' },
@@ -306,11 +315,11 @@ const pages: Page[] = [
   { slug: 'linux', title: 'Lolly on Linux', src: 'linux.md', pathway: 'quickstart', canonicalPath: 'start/linux', contentLicense: 'CC-BY-SA-4.0', description: 'Install Lolly on Linux from your browser, or get a package for openSUSE, Debian, Ubuntu or Arch, a Flatpak or an AppImage. With the commands to run.' },
   { slug: 'browser', title: 'Lolly in a browser', src: 'browser.md', pathway: 'quickstart', canonicalPath: 'start/browser', contentLicense: 'CC-BY-SA-4.0', description: 'Make graphics, charts and slides in Chrome, Edge, Firefox or Safari with nothing to install and no account. Share a piece by copying its link.' },
   { slug: 'supported-environments', title: 'Supported environments', src: 'supported-environments.md', pathway: 'quickstart', canonicalPath: 'start/supported-environments', contentLicense: 'CC-BY-SA-4.0', description: 'Where the web app\'s WebGPU check has been tested, what to try when your browser is refused and the qualification evidence behind each result.' },
-  { slug: 'creators', title: 'Create', src: 'creators.md', pathway: 'creators', canonicalPath: 'create/creators', contentLicense: 'CC-BY-SA-4.0', headingId: 'lolly-for-creators', isHub: true },
+  { slug: 'creators', title: 'Create', src: 'creators.md', pathway: 'creators', canonicalPath: 'create/creators', contentLicense: 'CC-BY-SA-4.0', description: 'Guides for making graphics, video, print and documents in Lolly: tools, templates, design systems, motion, music and export.', headingId: 'lolly-for-creators', isHub: true },
   { slug: 'using', title: 'Using Lolly', src: 'using.md', pathway: 'creators', canonicalPath: 'create/using', contentLicense: 'CC-BY-SA-4.0', description: 'Open a tool, change what it lets you change, save the result and share it as a link or a .lolly file, then make the home screen and your library your own.' },
   { slug: 'design', title: 'Lolly Design: the free canvas', src: 'design.md', pathway: 'creators', canonicalPath: 'create/design', contentLicense: 'CC-BY-SA-4.0', description: 'Build layouts, decks and motion on Lolly Design\'s free canvas: shape boxes, draw paths, place 3D scenes and tools, add a timeline and present.' },
   { slug: 'qr-codes', title: 'Make a QR code with your logo', src: 'qr-codes.md', pathway: 'creators', canonicalPath: 'create/qr-codes', contentLicense: 'CC-BY-SA-4.0', description: 'Make a QR code in your colours with your logo in the centre. Free, with no account, no expiry and no tracking link. Download SVG, PDF or PNG.' },
-  { slug: 'builders', title: 'Automate', src: 'builders.md', pathway: 'builders', canonicalPath: 'build/builders', contentLicense: 'CC-BY-SA-4.0', headingId: 'lolly-for-builders', isHub: true },
+  { slug: 'builders', title: 'Automate', src: 'builders.md', pathway: 'builders', canonicalPath: 'build/builders', contentLicense: 'CC-BY-SA-4.0', description: 'Make files with Lolly from a link, a script, the command line or an AI agent, and build tools and design systems of your own.', headingId: 'lolly-for-builders', isHub: true },
   { slug: 'operators', title: 'Manage', src: 'operators.md', pathway: 'managers', canonicalPath: 'manage/organisation-management', contentLicense: 'CC-BY-SA-4.0', description: 'A tour of Lolly Work for the people who run it: invite a team, connect a library, approve work, set up partners, update and back up.', headingId: 'lolly-for-operators', isHub: true },
   { slug: 'use-with-dam', title: 'Use Lolly with your existing DAM', src: 'use-with-dam.md', pathway: 'managers', canonicalPath: 'manage/use-with-dam', contentLicense: 'CC-BY-SA-4.0', description: 'Keep your DAM as the source of record while Lolly makes content from approved assets. Responsibilities, access, review, delivery and optional migration.' },
   { slug: 'dam-partners', title: 'Lolly for DAM vendors and implementation partners', src: 'dam-partners.md', pathway: 'managers', canonicalPath: 'manage/dam-partners', contentLicense: 'CC-BY-SA-4.0', description: 'Extend an existing DAM into governed content production: customer workflows, integration responsibilities, evaluation and the freedom to keep or change systems.' },
@@ -333,7 +342,7 @@ const pages: Page[] = [
   { slug: 'brand-studio', title: 'Lolly Design System Setup', src: 'brand-studio.md', pathway: 'creators', canonicalPath: 'create/brand-studio', contentLicense: 'CC-BY-SA-4.0', description: 'Make the design system yours at #/start: logo, colours, type, tokens, files and usage rules, then export it, move it between devices.' },
   { slug: 'onboard-a-brand', title: 'From brand guidelines to a design system', src: 'onboard-a-brand.md', pathway: 'creators', canonicalPath: 'create/onboard-a-brand', contentLicense: 'CC-BY-SA-4.0', description: 'Take an organisation\'s marks, colours, typefaces and rules from its standards into a Lolly design system, and check the result on a real piece.' },
   { slug: 'brand-architectures', title: 'Brand architectures', src: 'brand-architectures.md', pathway: 'creators', canonicalPath: 'create/brand-architectures', contentLicense: 'CC-BY-SA-4.0', description: 'How masterbrands, divisions, products, endorsed brands, clients and seasons map onto design systems, colourways and logo identities in Lolly.' },
-  { slug: 'kinds-of-communication', title: 'One brand, several kinds of communication', src: 'kinds-of-communication.md', pathway: 'creators', canonicalPath: 'create/kinds-of-communication', contentLicense: 'CC-BY-SA-4.0', description: 'Campaigns, offers, notices, local and partner pieces under one master brand: what each keeps fixed, what Lolly holds today and what it does not do yet.' },
+  { slug: 'kinds-of-communication', title: 'One brand, several kinds of communication', src: 'kinds-of-communication.md', pathway: 'creators', canonicalPath: 'create/kinds-of-communication', contentLicense: 'CC-BY-SA-4.0', description: 'Give each kind of communication its own look under one master brand: campaigns, offers, notices, local pieces and pieces made with a partner.' },
   { slug: 'colourways', title: 'Colourways', src: 'colourways.md', pathway: 'creators', canonicalPath: 'create/colourways', contentLicense: 'CC-BY-SA-4.0', description: 'Keep several lead colours in one design system, choose one for each piece, and see what follows the canonical one. Lolly Demo ships six.' },
   { slug: 'partners', title: 'Working with partners', src: 'partners.md', pathway: 'creators', canonicalPath: 'create/partners', contentLicense: 'CC-BY-SA-4.0', description: 'Share your brand with a partner, work in a brand you were given, place a partner\'s logo and build a sponsor wall in Lolly, with what it does not do yet.' },
   { slug: 'brand-page', title: 'Brand pages', src: 'brand-page.md', pathway: 'creators', canonicalPath: 'create/brand-page', contentLicense: 'CC-BY-SA-4.0', description: 'Publish one folder that works as a press kit and an agent kit: logos, colours, type, rules and examples, with a list of what the rights on record hold back.' },
@@ -368,10 +377,10 @@ const pages: Page[] = [
   { slug: 'music-generator', title: 'Music generator', src: 'music-generator.md', pathway: 'creators', canonicalPath: 'create/music-generator', contentLicense: 'CC-BY-SA-4.0', description: 'Make a track in any of Lolly\'s genres: shuffle, choose instruments, set the tune and the mix, then download an M4A or WAV file that is free to use with credit.' },
   { slug: 'generated-music', title: 'Generated music', src: 'generated-music.md', pathway: 'creators', canonicalPath: 'create/generated-music', contentLicense: 'CC-BY-SA-4.0', description: 'How a seed becomes a tune, what stays the same on every device, how each genre\'s instruments are made and measured, and what a track records.' },
   { slug: 'collaborate', title: 'Working together', src: 'collaborate.md', pathway: 'creators', canonicalPath: 'create/collaborate', contentLicense: 'CC-BY-SA-4.0', description: 'Edit a tool session with someone else: a private collab between two devices with no account or server, or a work collab through your organisation\'s Lolly Work.' },
-  { slug: 'collaborating-with-agents', title: 'Collaborating with agents', src: 'collaborating-with-agents.md', pathway: 'creators', canonicalPath: 'create/collaborating-with-agents', contentLicense: 'CC-BY-SA-4.0', description: 'Use AI models and agents you already own on your phone, browser or computer to draft copy, fill charts, lift cutouts and co-edit designs while Lolly holds your brand rules steady.' },
+  { slug: 'collaborating-with-agents', title: 'Collaborating with agents', src: 'collaborating-with-agents.md', pathway: 'creators', canonicalPath: 'create/collaborating-with-agents', contentLicense: 'CC-BY-SA-4.0', description: 'Use the AI model you already have, on a phone, in a browser or on a computer, to draft copy, fill charts and edit designs that follow your brand.' },
   { slug: 'project-asset-transfers', title: 'Shared project assets', src: 'project-asset-transfers.md', pathway: 'creators', canonicalPath: 'create/project-asset-transfers', contentLicense: 'CC-BY-SA-4.0', description: 'With Lolly Work, browse shared project folders, copy files between projects, offer originals to the organisation library and send files to connected services.' },
   { slug: 'utilities', title: 'Utilities', src: 'utilities.md', pathway: 'creators', canonicalPath: 'create/utilities', contentLicense: 'CC-BY-SA-4.0', description: 'Fix a file on your device: share it safely, compare two versions, change its format, get the words out or check a colour.' },
-  { slug: 'exporting', title: 'Export a file', src: 'exporting.md', pathway: 'creators', canonicalPath: 'create/exporting', contentLicense: 'CC-BY-SA-4.0', description: 'Pick the right format for a screen, a printer or another app, set its size and print marks, export many files at once, and see what travels with each file.' },
+  { slug: 'exporting', title: 'Export a file', src: 'exporting.md', pathway: 'creators', canonicalPath: 'create/exporting', contentLicense: 'CC-BY-SA-4.0', description: 'Pick the right format for a screen, a printer or another app, set its size and print marks, export many files at once and check what each file includes.' },
   { slug: 'email', title: 'Email that sends', src: 'email.md', pathway: 'creators', canonicalPath: 'create/email', contentLicense: 'CC-BY-SA-4.0', description: 'Build table-based HTML, plain-text and ZIP email exports for newsletters, offers and announcements with sender defaults from your design system.' },
   { slug: 'positioning', title: 'How Lolly compares', src: 'positioning.md', pathway: 'creators', canonicalPath: 'create/positioning', contentLicense: 'CC-BY-SA-4.0', description: 'Where Lolly fits alongside creative apps, DAMs and storage, with content sovereignty, capability comparisons and separate deployment and maturity limits.' },
   { slug: 'compare', title: 'Lolly compared, tool by tool', src: 'compare.md', pathway: 'creators', canonicalPath: 'create/compare', contentLicense: 'CC-BY-SA-4.0', description: 'What runs on your device and what runs on a Lolly Work server, one page per product: Canva, Adobe, Figma, Penpot, brand portals, rendering APIs and converters.' },
@@ -389,12 +398,12 @@ const pages: Page[] = [
   { slug: 'token-workflows', title: 'Token workflows', src: 'token-workflows.md', pathway: 'builders', canonicalPath: 'build/token-workflows', contentLicense: 'CC-BY-SA-4.0', description: 'For whoever looks after a design system: inspect a token, choose themes for one document, link fields, review a change and find what uses a token.' },
   { slug: 'brand-pack', title: 'Build a brand pack', src: 'brand-pack.md', pathway: 'builders', canonicalPath: 'build/brand-pack', contentLicense: 'CC-BY-SA-4.0', description: 'Write the token document, add marks with their terms, then build, validate and serve a brand pack from a source checkout, with what a new pack lacks.' },
   { slug: 'brand-skills', title: 'Brand skills', src: 'brand-skills.md', pathway: 'builders', canonicalPath: 'build/brand-skills', contentLicense: 'CC-BY-SA-4.0', description: 'A brand\'s written standards for each discipline as Agent Skills, carried with the design system and handed to any model through MCP or an exported folder.' },
-  { slug: 'visual-intent', title: 'Start from what the piece has to do', src: 'visual-intent.md', pathway: 'builders', canonicalPath: 'build/visual-intent', contentLicense: 'CC-BY-SA-4.0', description: 'Say what a piece has to do, where it will be seen and what it has to say. Lolly chooses the tool for each surface, says why, with no model in the path.' },
+  { slug: 'visual-intent', title: 'Start from what the piece has to do', src: 'visual-intent.md', pathway: 'builders', canonicalPath: 'build/visual-intent', contentLicense: 'CC-BY-SA-4.0', description: 'Describe what a piece is for and where people will see it. Lolly picks the tool for each size and gives the reason, without an AI model.' },
   { slug: 'glossary', title: 'Glossary', src: 'glossary.md', pathway: 'quickstart', canonicalPath: 'start/glossary', contentLicense: 'CC-BY-SA-4.0', description: 'The words you meet in the app, such as design system, colourway, saved session and Lolly Work, then the builder words and what each is not.' },
   { slug: 'document-model', title: 'Document model draft', src: 'document-model.md', pathway: 'builders', canonicalPath: 'build/document-model', contentLicense: 'CC-BY-SA-4.0', description: 'A draft specification of the Lolly document model: the rules that make a complete tool portable, and what is decided, open and not yet built.' },
   { slug: 'constraints', title: 'Constraints', src: 'constraints.md', pathway: 'builders', canonicalPath: 'build/constraints', contentLicense: 'CC-BY-SA-4.0', description: 'Why output comes out right: inputs declared in the manifest, logic-less templates and brand values resolved from tokens, with the tests that enforce each.' },
   { slug: 'determinism', title: 'Determinism', src: 'determinism.md', pathway: 'builders', canonicalPath: 'build/determinism', contentLicense: 'CC-BY-SA-4.0', description: 'Same inputs, same file: one render path behind every shell, what is byte-reproducible and what is not, and the receipts for both.' },
-  { slug: 'reproducibility', title: 'Reproducibility', src: 'reproducibility.md', pathway: 'builders', canonicalPath: 'build/reproducibility', contentLicense: 'CC-BY-SA-4.0', description: 'The URL is the artifact: every input travels as parameters, so a link re-renders next year, and the limits of what a bare link can carry.' },
+  { slug: 'reproducibility', title: 'Reproducibility', src: 'reproducibility.md', pathway: 'builders', canonicalPath: 'build/reproducibility', contentLicense: 'CC-BY-SA-4.0', description: 'A Lolly link has every input in its address, so you can draw the file again next year. What a link leaves out, and how to keep the rest.' },
   { slug: 'authoring-tools', title: 'Build a tool', src: 'authoring-tools.md', pathway: 'builders', canonicalPath: 'build/authoring-tools', contentLicense: 'CC-BY-SA-4.0', description: 'Write a Lolly tool by hand: a working two-file tool, what each file in the folder does, and which guide covers each part of the manifest, template and hooks.' },
   { slug: 'agents-make-tools', title: 'Agents make tools', src: 'agents-make-tools.md', pathway: 'builders', canonicalPath: 'build/agents-make-tools', contentLicense: 'CC-BY-SA-4.0', description: 'Write a Lolly tool as an agent: the smallest tool in full, the input types, what a hook may return, what is refused, and the check, fix and pack loop.' },
   { slug: 'tool-skills', title: 'Tool skills', src: 'tool-skills.md', pathway: 'builders', canonicalPath: 'build/tool-skills', contentLicense: 'CC-BY-SA-4.0', description: 'Ship guidance with a tool so AI agents use it well: generated and authored skills, their limits, and where agents find them.' },
@@ -409,11 +418,11 @@ const pages: Page[] = [
   { slug: 'tool-publishing', title: 'Publish and localize a tool', src: 'tool-publishing.md', pathway: 'builders', canonicalPath: 'build/tool-publishing', contentLicense: 'CC-BY-SA-4.0', description: 'Get a tool to other people: drop a zip on any Lolly, test hooks with the SDK, share a .lolly, publish to a catalog and translate its labels.' },
   { slug: 'authoring-assets', title: 'Authoring assets', src: 'authoring-assets.md', pathway: 'builders', canonicalPath: 'build/authoring-assets', contentLicense: 'CC-BY-SA-4.0', description: 'Add logos, palettes, tokens and fonts that every tool\'s picker offers, from the app with no Git or as reviewed catalog entries, and record their rights.' },
   { slug: 'host-api', title: 'Host API', src: 'host-api.md', pathway: 'builders', canonicalPath: 'build/host-api', contentLicense: 'CC-BY-SA-4.0', description: 'The host object a tool hook receives: what every shell provides, the optional APIs by job, and the rules for checking them.' },
-  { slug: 'url-mode', title: 'URL Mode', src: 'url-mode.md', pathway: 'builders', canonicalPath: 'build/url-mode', contentLicense: 'CC-BY-SA-4.0', description: 'Every Lolly tool opens from a link that holds your choices: read a link, use it on the command line, share, embed or automate, and pack a long one.' },
+  { slug: 'url-mode', title: 'URL Mode', src: 'url-mode.md', pathway: 'builders', canonicalPath: 'build/url-mode', contentLicense: 'CC-BY-SA-4.0', description: 'Every Lolly tool opens from a link with your choices in the address. Read a link, use it on the command line, share, embed, automate or shorten one.' },
   { slug: 'url-inputs', title: 'Inputs in URLs', src: 'url-inputs.md', pathway: 'builders', canonicalPath: 'build/url-inputs', contentLicense: 'CC-BY-SA-4.0', description: 'Write each kind of input in a link: text, numbers, colours, assets, lists, tables, keyframes and the compact form.' },
-  { slug: 'url-parameters', title: 'Reserved URL parameters', src: 'url-parameters.md', pathway: 'builders', canonicalPath: 'build/url-parameters', contentLicense: 'CC-BY-SA-4.0', description: 'Every reserved word a Lolly link can carry, grouped by job, with where each one works and the page that explains it.' },
+  { slug: 'url-parameters', title: 'Reserved URL parameters', src: 'url-parameters.md', pathway: 'builders', canonicalPath: 'build/url-parameters', contentLicense: 'CC-BY-SA-4.0', description: 'Every reserved word you can put in a Lolly link, grouped by job, with where each one works and the page that explains the setting.' },
   { slug: 'url-export', title: 'Links that do something on open', src: 'url-export.md', pathway: 'builders', canonicalPath: 'build/url-export', contentLicense: 'CC-BY-SA-4.0', description: 'Links that download, copy, set a print size, present a deck, embed a tool or sample a timeline the moment they open.' },
-  { slug: 'url-app-links', title: 'App links and deep links', src: 'url-app-links.md', pathway: 'builders', canonicalPath: 'build/url-app-links', contentLicense: 'CC-BY-SA-4.0', description: 'Open any view of the app from a link, launch the installed app with lolly://, and see what a shared link carries.' },
+  { slug: 'url-app-links', title: 'App links and deep links', src: 'url-app-links.md', pathway: 'builders', canonicalPath: 'build/url-app-links', contentLicense: 'CC-BY-SA-4.0', description: 'Open any view of the app from a link, start the installed app with lolly:// and see what a shared link includes.' },
   { slug: 'cli', title: 'lolly CLI: create and process files', src: 'cli.md', pathway: 'builders', canonicalPath: 'build/cli', contentLicense: 'CC-BY-SA-4.0', description: 'Install the lolly command, make your first file, find tools and inputs, and set up a design system from the terminal.' },
   { slug: 'cli-rendering', title: 'Render with the CLI', src: 'cli-rendering.md', pathway: 'builders', canonicalPath: 'build/cli-rendering', contentLicense: 'CC-BY-SA-4.0', description: 'Which formats render where, print sizes, provenance, video and timelines, share links and every render flag.' },
   { slug: 'cli-files', title: 'CLI file and media utilities', src: 'cli-files.md', pathway: 'builders', canonicalPath: 'build/cli-files', contentLicense: 'CC-BY-SA-4.0', description: 'Clean, convert and redact your own files, and run speech and on-device models, from the terminal.' },
@@ -421,7 +430,7 @@ const pages: Page[] = [
   { slug: 'production-checks', title: 'Production checks', src: 'production-checks.md', pathway: 'builders', canonicalPath: 'build/production-checks', contentLicense: 'CC-BY-SA-4.0', description: 'Check a finished file against agreed requirements in Lolly Verify, the CLI or MCP, compare it with a reference and try permitted repairs.' },
   { slug: 'cli-automation', title: 'CLI batch and automation', src: 'cli-automation.md', pathway: 'builders', canonicalPath: 'build/cli-automation', contentLicense: 'CC-BY-SA-4.0', description: 'Render a spreadsheet of files, gate a catalog in CI, preflight print jobs and measure byte reproducibility, or hand jobs to Lolly Work.' },
   { slug: 'cli-reference', title: 'CLI reference', src: 'cli-reference.md', pathway: 'builders', canonicalPath: 'build/cli-reference', contentLicense: 'CC-BY-SA-4.0', description: 'Exit codes, the --json envelope, global flags, environment variables, file verification and where local state lives.' },
-  { slug: 'cli-signing', title: 'Signing from the terminal', src: 'cli-signing.md', pathway: 'builders', canonicalPath: 'build/cli-signing', contentLicense: 'CC-BY-SA-4.0', description: 'Set up a real signing identity for the CLI, so files made from the terminal carry a verifiable name rather than an anonymous on-device key.' },
+  { slug: 'cli-signing', title: 'Signing from the terminal', src: 'cli-signing.md', pathway: 'builders', canonicalPath: 'build/cli-signing', contentLicense: 'CC-BY-SA-4.0', description: 'Set up a signing identity for the CLI, so a file made from the terminal has a name people can verify and not an anonymous key from the device.' },
   { slug: 'tui', title: 'TUI', src: 'tui.md', pathway: 'builders', canonicalPath: 'build/tui', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly in the terminal: browse tools, edit inputs, save projects and export files from the keyboard, with the same engine as the app.' },
   { slug: 'mcp', title: 'MCP Server', src: 'mcp.md', pathway: 'builders', canonicalPath: 'build/mcp', contentLicense: 'CC-BY-SA-4.0', description: 'Connect an AI assistant to Lolly over MCP: choose an endpoint, connect a client, then render, check and rebuild decks with the tools.' },
   { slug: 'mental-model-and-gotchas', title: 'Mental Model and Common Gotchas', src: 'mental-model-and-gotchas.md', pathway: 'builders', canonicalPath: 'build/mental-model-and-gotchas', contentLicense: 'CC-BY-SA-4.0', description: 'Understand .lolly archives vs. design systems, --input.text= CLI flag scoping, device-wide Assets visibility, SKILL.md coverage, and empty telemetry dashboards.' },
@@ -432,23 +441,23 @@ const pages: Page[] = [
   { slug: 'build-terminal', title: 'Build the CLI and TUI', src: 'build-terminal.md', pathway: 'builders', canonicalPath: 'build/build-terminal', contentLicense: 'CC-BY-SA-4.0', description: 'Run the CLI and TUI from a checkout, see which formats need a browser, and package the CLI for other machines.' },
   { slug: 'build-desktop', title: 'Build the desktop app', src: 'build-desktop.md', pathway: 'builders', canonicalPath: 'build/build-desktop', contentLicense: 'CC-BY-SA-4.0', description: 'Run the desktop app from source and package it for macOS, Windows and Linux, with the brand each build ships.' },
   { slug: 'build-mobile', title: 'Build the mobile apps', src: 'build-mobile.md', pathway: 'builders', canonicalPath: 'build/build-mobile', contentLicense: 'CC-BY-SA-4.0', description: 'Run the Android app on an emulator or phone and build a signed APK and AAB; iOS has its own page.' },
-  { slug: 'build-obs', title: 'Linux packages', src: 'build-obs.md', pathway: 'builders', canonicalPath: 'build/build-obs', contentLicense: 'CC-BY-SA-4.0', description: 'The RPM, deb, Flatpak and Arch recipes in the repository, what each package carries, building with no network, and what the Open Build Service would add.' },
+  { slug: 'build-obs', title: 'Linux packages', src: 'build-obs.md', pathway: 'builders', canonicalPath: 'build/build-obs', contentLicense: 'CC-BY-SA-4.0', description: 'The RPM, deb, Flatpak and Arch recipes in the repository, what is in each package, how to build with no network and what the Open Build Service would add.' },
   { slug: 'ios-build', title: 'Building for iOS', src: 'ios-build.md', pathway: 'builders', canonicalPath: 'build/ios-build', contentLicense: 'CC-BY-SA-4.0', description: 'Run Lolly in the iPhone Simulator, sign a build for a device or TestFlight, and release through the protected App Store workflow.' },
   { slug: 'operate', title: 'Deploy', src: 'operate.md', pathway: 'operators', canonicalPath: 'operate/index', contentLicense: 'CC-BY-SA-4.0', description: 'Choose how to run Lolly: Kubernetes and Rancher, one server, AWS, UpCloud, YunoHost or a static host, and what each one needs.', headingId: 'deploy-operate', isHub: true },
   { slug: 'build-kubernetes', title: 'Lolly web app on Kubernetes', src: 'build-kubernetes.md', pathway: 'operators', canonicalPath: 'operate/build-kubernetes', contentLicense: 'CC-BY-SA-4.0', description: 'Install the Lolly web app on Kubernetes with Helm: pick a signed image, add TLS, turn on MCP or the certificate service and update by digest.' },
   { slug: 'work-platform-deployment', title: 'Lolly Work on Kubernetes', src: 'work/platform-deployment.md', pathway: 'operators', canonicalPath: 'operate/platform-deployment', contentLicense: 'MPL-2.0', description: 'Try Lolly Work on Kubernetes with one Helm command, then install it with PostgreSQL and single sign-on on K3s, RKE2 or Rancher.' },
   { slug: 'deployment', title: 'Host the Lolly web app', src: 'deployment.md', pathway: 'operators', canonicalPath: 'operate/deployment', contentLicense: 'CC-BY-SA-4.0', description: 'Serve the Lolly web app from any static host, online or air-gapped: the routes, the six headers, the design system and the optional services.' },
   { slug: 'sovereign-production', title: 'Sovereign creative production', src: 'sovereign-production.md', pathway: 'operators', canonicalPath: 'operate/sovereign-production', contentLicense: 'CC-BY-SA-4.0', description: 'Make, sign and verify files locally as one part of content sovereignty. Inspect the dependencies, optional network services and limits of the workflow.', register: 'stage' },
-  { slug: 'configuration', title: 'Profiles, brands and tool configuration', src: 'configuration.md', pathway: 'managers', canonicalPath: 'manage/profiles-and-brands', contentLicense: 'CC-BY-SA-4.0', description: 'Everything that shapes a Lolly instance: which brand it wears, which tools it exposes, and what each tool may do on the device it runs on.' },
+  { slug: 'configuration', title: 'Profiles, brands and tool configuration', src: 'configuration.md', pathway: 'managers', canonicalPath: 'manage/profiles-and-brands', contentLicense: 'CC-BY-SA-4.0', description: 'Set an instance\'s brand, its tools, what each tool may do on a device and which features people see, in files you can review.' },
   { slug: 'content-credentials-identity', title: 'Content Credentials', src: 'content-credentials-identity.md', pathway: 'trust', canonicalPath: 'trust/content-credentials-identity', contentLicense: 'CC-BY-SA-4.0', description: 'What a Content Credential tells you, what each Lolly Verify verdict means, and how to put your verified name on the files you export.' },
   { slug: 'what-verify-checks', title: 'What Lolly Verify checks', src: 'what-verify-checks.md', pathway: 'trust', canonicalPath: 'trust/what-verify-checks', contentLicense: 'CC-BY-SA-4.0', description: 'Beyond the credential: the Lolly Imprint, AI declarations, makers\' watermarks, the deep scan, SEAL signatures and hidden data, and where each check runs.' },
   { slug: 'verify-ai-evidence', title: 'AI evidence in Lolly Verify', src: 'verify-ai-evidence.md', pathway: 'trust', canonicalPath: 'trust/verify-ai-evidence', contentLicense: 'CC-BY-SA-4.0', description: 'Located text and visual clues, coverage, review notes and the limits of authorship probability.' },
   { slug: 'content-credentials-engineering', title: 'Content Credentials engineering', src: 'content-credentials-engineering.md', pathway: 'trust', canonicalPath: 'trust/content-credentials-engineering', contentLicense: 'CC-BY-SA-4.0', description: 'How a device key becomes a verified signer: the engine contracts for signing and verifying, the CA service and its protocol and the threat model.' },
-  { slug: 'data-transfer', title: 'Data transfer', src: 'data-transfer.md', pathway: 'builders', canonicalPath: 'build/data-transfer', contentLicense: 'CC-BY-SA-4.0', description: 'The lolly-backup bundle format: what the zip holds, how versions are gated, how an import merges with existing work and what is checked.' },
+  { slug: 'data-transfer', title: 'Data transfer', src: 'data-transfer.md', pathway: 'builders', canonicalPath: 'build/data-transfer', contentLicense: 'CC-BY-SA-4.0', description: 'The lolly-backup bundle format: what is in the zip, how versions are checked, how an import merges with existing work and what is tested.' },
   { slug: 'sales', title: 'Lolly for sales teams', src: 'sales.md', pathway: 'creators', canonicalPath: 'create/sales', contentLicense: 'CC-BY-SA-4.0', description: 'Walk into every meeting with exactly the file you need: move the old deck onto your design system, write a new one fast and make the one-pager on the way there.' },
   { slug: 'press', title: 'Lolly for the newsroom', src: 'press.md', pathway: 'creators', canonicalPath: 'create/press', contentLicense: 'CC-BY-SA-4.0', description: 'Build each graphic format once, then fill charts, diagrams and maps with live data in the house style, for print and screen.' },
   { slug: 'marketing', title: 'Lolly for marketing teams', src: 'marketing.md', pathway: 'creators', canonicalPath: 'create/marketing', contentLicense: 'CC-BY-SA-4.0', description: 'Every size, every language, one source of truth: paste a spreadsheet and get one finished file per row, with routine files made by the people who need them.' },
-  { slug: 'legal', title: 'Lolly for legal teams', src: 'legal.md', pathway: 'creators', canonicalPath: 'create/legal', contentLicense: 'CC-BY-SA-4.0', description: 'Redact, anonymise, strip and compress on the device the file already lives on, check what you were sent and read the licence, creative-rights and AI-marking positions stated plainly.' },
+  { slug: 'legal', title: 'Lolly for legal teams', src: 'legal.md', pathway: 'creators', canonicalPath: 'create/legal', contentLicense: 'CC-BY-SA-4.0', description: 'Redact, anonymise, strip and compress a file on your own device, check a file you were sent and read Lolly\'s licence, rights and AI marking positions.' },
   { slug: 'adoption-governance', title: 'Adoption & Governance', src: 'adoption-governance.md', pathway: 'managers', canonicalPath: 'manage/adoption-governance', contentLicense: 'CC-BY-SA-4.0', description: 'Adopting Lolly across a team: who approves tools, how brand rules become enforceable, and what changes in a creative workflow.' },
   { slug: 'work-self-host', title: 'Run Lolly Work', src: 'work/self-host.md', pathway: 'operators', canonicalPath: 'operate/run-your-own-server', contentLicense: 'MPL-2.0', description: 'Pick the path that matches what you have: Kubernetes, the public demo, a trial on your computer, one Linux server or YunoHost.' },
   { slug: 'security', title: 'Security & Verification', src: 'security-verification.md', pathway: 'trust', canonicalPath: 'trust/security', contentLicense: 'CC-BY-SA-4.0', description: 'The cryptography behind Lolly\'s Content Credentials, verification and encryption, summarised for a security reviewer with the limits stated as clearly as the guarantees.' },
@@ -458,13 +467,13 @@ const pages: Page[] = [
   { slug: 'server-surface', title: 'Server Surface', src: 'server-surface.md', pathway: 'trust', canonicalPath: 'trust/server-surface', contentLicense: 'CC-BY-SA-4.0', description: 'Every server component a Lolly deployment can run: what each one receives, what it keeps and what stops working without it.' },
   { slug: 'verify-yourself', title: 'Verify It Yourself', src: 'verify-yourself.md', pathway: 'trust', canonicalPath: 'trust/verify-yourself', contentLicense: 'CC-BY-SA-4.0', description: 'Check this site\'s claims against a real export, step by step. No account, no trust required, and nothing you cannot run yourself.' },
   { slug: 'privacy', title: 'Privacy Policy', src: 'privacy.md', pathway: 'trust', canonicalPath: 'trust/privacy', contentLicense: 'CC-BY-SA-4.0', description: 'What happens to your files and data: what stays on your device, every request the app can make, what the lolly.tools services keep and whom to ask.' },
-  { slug: 'inclusive-design', title: 'Inclusive Design', src: 'inclusive-design.md', pathway: 'trust', canonicalPath: 'trust/inclusive-design', contentLicense: 'CC-BY-SA-4.0', description: 'Accessibility, language coverage and the ethical commitments Lolly holds itself to, with the tests that fail the build when one is broken.' },
+  { slug: 'inclusive-design', title: 'Inclusive Design', src: 'inclusive-design.md', pathway: 'trust', canonicalPath: 'trust/inclusive-design', contentLicense: 'CC-BY-SA-4.0', description: 'Accessibility settings, more than 25 languages and Lolly\'s ethical commitments, with the tests that fail the build when one is broken.' },
   { slug: 'without-ai', title: 'Lolly without AI', src: 'without-ai.md', pathway: 'trust', canonicalPath: 'trust/without-ai', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly fills a template with your own words, pictures and data, the same way every time. Where a model can appear and how to keep every one of them out.' },
   { slug: 'ai-stance', title: 'Our AI Stance', src: 'ai-stance.md', pathway: 'trust', canonicalPath: 'trust/ai-stance', contentLicense: 'CC-BY-SA-4.0', description: 'AI is welcome as labour and refused as impersonation. Where Lolly stands on generated content, and the machinery that enforces each commitment.', register: 'stage' },
   { slug: 'ai-features', title: 'Generated once, rendered the same', src: 'ai-features.md', pathway: 'trust', canonicalPath: 'trust/ai-features', contentLicense: 'CC-BY-SA-4.0', description: 'Text-to-speech, upscaling and background removal: generated once, then rendered identically. Why inventing pixels is marked AI and removing them is not.' },
-  { slug: 'eu-ai-act', title: 'AI marking and the EU AI Act', src: 'eu-ai-act.md', pathway: 'trust', canonicalPath: 'trust/eu-ai-act', contentLicense: 'CC-BY-SA-4.0', description: 'Article 50\'s transparency duties and the Commission\'s Code of Practice ask for signed, tamper-evident marks. How Lolly preserves arriving AI marks, declares its own AI operations and verifies files on-device.' },
+  { slug: 'eu-ai-act', title: 'AI marking and the EU AI Act', src: 'eu-ai-act.md', pathway: 'trust', canonicalPath: 'trust/eu-ai-act', contentLicense: 'CC-BY-SA-4.0', description: 'How Lolly keeps the AI marks already in a file, marks its own AI steps and checks files on your device, for Article 50 of the EU AI Act.' },
   { slug: 'beatrice-warde', title: 'Beatrice Warde', src: 'beatrice-warde.md', pathway: 'trust', canonicalPath: 'trust/beatrice-warde', contentLicense: 'CC-BY-SA-4.0', description: 'The typographer whose 1932 lines this project adapted, who proved that the types the whole trade called Garamond had been cut by somebody else entirely.', register: 'stage' },
-  { slug: 'shoulders-of-giants', title: 'Shoulders of giants', src: 'shoulders-of-giants.md', pathway: 'trust', canonicalPath: 'trust/shoulders-of-giants', contentLicense: 'CC-BY-SA-4.0', description: 'The open source projects and people Lolly is built from, and the story of how shared work made it possible: SUSE and three decades of the free desktop, Penpot and Inkscape, WebAssembly, WebGPU and the open models beside them.', pdf: 'shoulders-of-giants.pdf', register: 'stage' },
+  { slug: 'shoulders-of-giants', title: 'Shoulders of giants', src: 'shoulders-of-giants.md', pathway: 'trust', canonicalPath: 'trust/shoulders-of-giants', contentLicense: 'CC-BY-SA-4.0', description: 'The open source projects and people Lolly is built from, including SUSE, Penpot, Inkscape, WebAssembly, WebGPU and the open models.', pdf: 'shoulders-of-giants.pdf', register: 'stage' },
   { slug: 'work-overview', title: 'Lolly Work architecture', src: 'work/overview.md', pathway: 'operators', canonicalPath: 'operate/work-architecture', contentLicense: 'MPL-2.0', description: 'Lolly Work in one page: what stays on the device, what the server holds and serves, the two codebases and the trust model.' },
   { slug: 'work-install', title: 'Install Lolly Work', src: 'work/install.md', pathway: 'operators', canonicalPath: 'operate/install-work', contentLicense: 'MPL-2.0', description: 'From a source checkout to a running instance on one server: try it locally, add PostgreSQL and secrets, then run it with Compose, systemd or YunoHost.' },
   { slug: 'work-ready-made-package', title: 'Install the ready-made package', src: 'work/ready-made-package.md', pathway: 'operators', canonicalPath: 'operate/ready-made-package', contentLicense: 'MPL-2.0', description: 'One Docker Compose folder with Lolly Work, PostgreSQL, the matching web app and automatic HTTPS, with backup, restore and update steps.' },
@@ -1487,81 +1496,8 @@ function shotSize(file: string, from?: string): { w: number; h: number } | null 
 
 // parseCells + headingId now live in @lolly-tools/docs-render (imported above).
 
-// ── Search index ─────────────────────────────────────────────────────────────
-// One record per SECTION, not per page: 41 pages is a list you can read, but the
-// thing a reader actually wants is the paragraph, and a page like authoring-tools
-// is 773 lines across 16 sections. Built from the RENDERED HTML rather than the
-// markdown so the anchors are the ids that exist on the page by construction - 
-// re-deriving them from the source would be a second implementation of
-// headingId() free to drift from the first.
-//
-// Keys are short because this file ships 27 times (once per locale) and is fetched
-// by the reader: p=page slug, t=page title, h=heading, a=anchor, x=text, and e=1 when
-// the text is English inside another language's index.
-interface SearchRecord { p: string; t: string; h: string; a: string; x: string; i: string; e?: 1 }
-
-/** Longest section body kept per record. The lead of a section carries almost all
- *  of its search signal, and an uncapped index is ~4x the size for the tail. */
-const SEARCH_SNIPPET_MAX = 200;
-/** The same budget in UTF-8 bytes. A script that spends three bytes on a
- *  character (Bengali, Hindi, Japanese, Chinese) would otherwise carry an index
- *  three times the size of the English one for the same reading, and the
- *  per-locale ceiling tests/docs-search-index.test.ts holds is in bytes. */
-const SEARCH_SNIPPET_MAX_BYTES = 76;
-const utf8 = new TextEncoder();
-
-/** A section body cut to the character budget, then to the byte budget on a
- *  code-point boundary, so no snippet ends in half a character. */
-function clipSnippet(text: string): string {
-  const chars = Array.from(text.slice(0, SEARCH_SNIPPET_MAX));
-  while (chars.length && utf8.encode(chars.join('')).length > SEARCH_SNIPPET_MAX_BYTES) chars.pop();
-  return chars.join('');
-}
-
-const HTML_ENTITIES: Record<string, string> = {
-  '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ',
-};
-
-/** Rendered HTML → the plain text a human reads, collapsed onto one line. */
-function htmlToText(html: string): string {
-  return html
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&[a-z#0-9]+;/gi, (e) => HTML_ENTITIES[e.toLowerCase()] ?? ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-/** Split one rendered page into per-heading search records. */
-function indexSections(html: string, slug: string, title: string, english = false): SearchRecord[] {
-  const records: SearchRecord[] = [];
-  // The page's sidebar glyph (SIDEBAR_ICON), carried on every record so a
-  // consumer can distinguish sections by which page they came from - the app's
-  // spotlight Docs group renders it instead of one generic help icon (plans/103).
-  // '' where a page has no sidebar icon; the consumer falls back.
-  const i = SIDEBAR_ICON[slug] ?? '';
-  const heading = /<h([2-4])\s+id="([^"]*)"[^>]*>([\s\S]*?)<\/h\1>/g;
-  const push = (h: string, a: string, body: string) => {
-    const x = clipSnippet(htmlToText(body));
-    // A heading with no prose under it is still worth finding - it is a place in
-    // the document. One with neither heading nor body is not.
-    if (h || x) records.push({ p: slug, t: title, h, a, x, i, ...(english ? { e: 1 as const } : {}) });
-  };
-
-  const marks: Array<{ h: string; a: string; start: number; end: number }> = [];
-  for (let m = heading.exec(html); m; m = heading.exec(html)) {
-    marks.push({ h: htmlToText(m[3]!), a: m[2]!, start: m.index, end: heading.lastIndex });
-  }
-
-  // Everything above the first heading belongs to the page itself - on most pages
-  // that intro is the best one-line answer to "what is this page".
-  push('', '', html.slice(0, marks.length ? marks[0]!.start : html.length));
-  marks.forEach((mark, n) => {
-    const next = marks[n + 1];
-    push(mark.h, mark.a, html.slice(mark.end, next ? next.start : html.length));
-  });
-  return records;
-}
+// The search index's records (indexSections) are cut in ./search-records.ts, so a test can
+// read them without running this build.
 
 /** One page's headings in order (h2 to h4), as indexSections reads them. */
 type PageHeadings = Array<{ a: string; h: string }>;
@@ -1692,6 +1628,11 @@ function loadFaqs(lang: Lang = 'en') {
   }
   if (cur) faqs.push({ q: cur.q, a: cur.a.join('\n').trim() });
   return faqs;
+}
+
+/** The questions without the notes to maintainers above the first one, for the Markdown twin. */
+function withoutFaqNotes(md: string): string {
+  return md.replace(/^(# .+\n)[\s\S]*?(?=^## )/m, (_, title: string) => `${title}\nAnswers to common questions about Lolly.\n\n`);
 }
 
 // ── Landing content files (docs/site/*.{json,md}) ────────────────────────────
@@ -2445,7 +2386,7 @@ function renderFaqPage(_md: string, lang: Lang): string {
   return `<section class="faq-page" id="faq">
   <div class="faq-inner">
     <h1>${esc(t('Questions & answers'))}</h1>
-    <p class="faq-lead">${esc(t('The things people ask most.'))}</p>
+    <p class="faq-lead">${esc(t('Answers to common questions about Lolly.'))}</p>
     <div class="faq-list">
       ${FAQS.map((f, i) => `<details class="doc-details faq-item" id="${faqSlug(f.q, i)}">
         <summary><span class="doc-details-title">${inline(f.q)}</span><span class="doc-details-chev" aria-hidden="true">${FAQ_CHEVRON}</span></summary>
@@ -3312,7 +3253,7 @@ function workApplicationLd() {
   return {
     '@type': 'SoftwareApplication', '@id': url + '#software', name: 'Lolly Work', url,
     sameAs: ['https://github.com/lolly-tools/lolly-work'],
-    applicationCategory: 'BusinessApplication', operatingSystem: 'Linux',
+    applicationCategory: 'BusinessApplication', operatingSystem: 'Linux', softwareVersion: VERSION_FACTS.work.version,
     license: CODE_LICENSE_URL,
     publisher: { '@id': SITE_URL + '/#organization' },
   };
@@ -3329,6 +3270,7 @@ function sideDoorJsonLd(opts: { name: string; description: string; appDescriptio
     isRelatedTo: workApplicationLd(),
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
+    softwareVersion: APP_VERSION,
     description: opts.appDescription ?? SITE_DESCRIPTION,
     url: publicPageUrl('en', 'index'),
     softwareHelp: publicPageUrl('en', 'index'),
@@ -3355,27 +3297,31 @@ function sideDoorJsonLd(opts: { name: string; description: string; appDescriptio
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
 
-/** The shared in-content footer both side-door page kinds carry: the why-free
- *  line, then three onward paths (do it, browse every format, learn the app).
- *  Three real routes because a side-door searcher is the likeliest first-time
- *  visitor, and one competitor link was their only exit before. */
-function sideDoorFoot(lang: Lang, appHash: string): string {
+/** The last lines of a format, conversion or hub page: why Lolly is free, and two pages to
+ *  read next. The person arrived from a search and may not know Lolly. */
+function sideDoorFoot(lang: Lang): string {
   return `<footer class="sidedoor-foot">
     <p class="sidedoor-foot-why"><strong>${esc(t('Why is this free?'))}</strong> ${esc(t('Lolly is open source and made by SUSE, who use it every day.'))}</p>
     <nav class="sidedoor-foot-links">
-      <a class="sidedoor-foot-link" href="${esc(appHref(lang, appHash))}">${esc(t('Do it now'))} <span aria-hidden="true">→</span></a>
-      <a class="sidedoor-foot-link" href="${esc(localeHref(lang, 'formats'))}">${esc(t('Every format Lolly can open and make'))}</a>
+      <a class="sidedoor-foot-link" href="${esc(localeHref(lang, 'what-is-lolly'))}">${esc(t('What is Lolly?'))}</a>
       <a class="sidedoor-foot-link" href="${esc(localeHref(lang, 'quickstart'))}">${esc(t('Start with the quickstart'))}</a>
     </nav>
   </footer>`;
 }
 
-/** The one contrast line every side-door page carries above the fold. The person
- *  arriving here searched a format or a conversion and normally lands on an
- *  upload site; category prose only, no vendor named. */
-function sideDoorContrastLine(): string {
-  return `<p class="sidedoor-contrast">${esc(t('Most tools like this are upload sites: your file goes to their server, and ads pay the bill. Lolly runs on your device, so your file stays with you.'))}</p>`;
+/** The button of a generated page, and the line below the button. */
+function sideDoorAction(lang: Lang, appHash: string, label: string): string {
+  return `<a class="sidedoor-cta" href="${esc(appHref(lang, appHash))}">${esc(label)} <span aria-hidden="true">→</span></a>
+    <p class="sidedoor-offline">${esc(t('Free, with no account. Your file stays on your device.'))}</p>`;
 }
+
+/** A row of links to the pages of one group, each with an optional icon. */
+function hubLinks(links: ReadonlyArray<{ href: string; label: string; icon?: string }>): string {
+  return `<ul class="hub-links">${links.map(l => `<li><a href="${esc(l.href)}">${l.icon ?? ''}${esc(l.label)}</a></li>`).join('')}</ul>`;
+}
+
+const convertLabel = (pair: { in: { name: string }; out: { name: string } }): string =>
+  fill(t('{from} to {to}'), { from: pair.in.name, to: pair.out.name });
 
 /** The reads/writes/round-trip line, chosen by direction (fixed labels via t()). */
 function sideDoorDirLine(dir: 'in' | 'out' | 'both'): string {
@@ -3386,91 +3332,156 @@ function sideDoorDirLine(dir: 'in' | 'out' | 'both'): string {
 }
 
 /** /info/formats/<token>/ - one page per register format. */
-function renderFormatSideDoor(model: FormatPageModel, lang: Lang): string {
+function renderFormatSideDoor(model: FormatPageModel, catalog: SideDoorCatalog, lang: Lang): string {
   const url = publicPageUrl(lang, `formats/${model.slug}`);
   const provLine = model.provenance
     ? t('Content Credentials survive this format')
     : t('This format carries no Content Credential');
   const feats = model.featureLabels
     .map((label) => `<li>${esc(label)}</li>`).join('');
+  const pairs = convertPageList(catalog).filter(p => p.inToken === model.token || p.outToken === model.token);
+  const action = model.appHash === '#/convert' ? t('Open the converter') : t('Open Lolly');
   return `<article class="sidedoor page-format">
-    ${crumbsHtml([{ label: t('Formats'), href: localeHref(lang, 'formats') }, { label: model.category }])}
+    ${crumbsHtml([{ label: t('File formats'), href: localeHref(lang, HUB_SLUGS.formats) }])}
     <h1>${esc(model.name)}</h1>
-    <p class="sidedoor-full">${esc(model.full)}</p>
+    ${model.full === model.name ? '' : `<p class="sidedoor-full">${esc(model.full)}</p>`}
     <p class="sidedoor-dir">${sideDoorDirLine(model.dir)}</p>
     <p class="sidedoor-lead">${esc(model.desc)}</p>
-    ${sideDoorContrastLine()}
-    <ul class="sidedoor-promise">
-      <li>${esc(t('Runs on your device'))}</li>
-      <li>${esc(t('Free, no account'))}</li>
-    </ul>
-    <a class="sidedoor-cta" href="${esc(appHref(lang, model.appHash))}">${esc(t('Do it now'))} <span aria-hidden="true">→</span></a>
+    ${sideDoorAction(lang, model.appHash, action)}
     <section class="sidedoor-detail">
-      <h2>${esc(t('What Lolly supports'))}</h2>
+      <h2 id="what-lolly-supports">${esc(t('What Lolly supports'))}</h2>
       ${feats ? `<ul class="sidedoor-feats">${feats}</ul>` : ''}
       <p class="sidedoor-prov">${esc(provLine)}</p>
-      <p class="sidedoor-offline">${esc(t('Everything happens on your device, so it works with the Wi-Fi off.'))}</p>
     </section>
+    ${pairs.length ? `<section class="sidedoor-detail">
+      <h2 id="convert">${esc(t('Convert'))}</h2>
+      ${hubLinks(pairs.map(p => ({ href: localeHref(lang, `convert/${p.slug}`), label: convertLabel(p) })))}
+    </section>` : ''}
     ${sideDoorJsonLd({ name: model.name, description: model.description, url, featureList: model.featureLabels })}
-    ${sideDoorFoot(lang, model.appHash)}
+    ${sideDoorFoot(lang)}
   </article>`;
 }
 
+/** The instruction on a conversion page: what to press, in order, for each place in the app
+ *  that makes a conversion (ConvertRoute in ./formats-pages.ts). */
+function convertSteps(model: ConvertPageModel): string {
+  const names = { from: model.inName, to: model.outName, option: model.option };
+  const step = (icon: string, title: string, text: string): string =>
+    `- <!--i:eti-${icon}--> **${fill(t(title), names)}** ${fill(t(text), names)}`;
+  const steps = model.route === 'convert' ? [
+      step('upload', 'Add your {from} file', 'Open the converter. Drop the file on the page, or press **Choose files**.'),
+      step('file', 'Choose {to}', 'Under **Output format**, pick **{option}**.'),
+      step('download', 'Download the copy', 'Press **Create copy**, then **Download**.'),
+    ]
+    : model.route === 'library' ? [
+      step('upload', 'Add your {from}', 'Open Assets and press **Add files**.'),
+      step('checklist', 'Choose the pages', 'Each page you pick is added to your library as an {to}.'),
+      step('download', 'Download the {to}', 'Open a page in your library, press **Download**, then choose **{to}**.'),
+    ] : [
+      step('image', 'Add your {from}', 'Open Lolly Design and drop the picture on the canvas.'),
+      step('pen-tool', 'Trace the picture', 'Right-click the picture and choose **Trace image…**. Pick **Logo** or **Line art**, then press **Trace**.'),
+      step('download', 'Export the {to}', 'Hide the picture under the new shapes, then export as {to}.'),
+    ];
+  return mdToHtml(`::: steps\n${steps.join('\n')}\n:::`);
+}
+
+/** What a reader has to know about one conversion, where there is something. */
+function convertNote(model: ConvertPageModel, lang: Lang): string {
+  if (model.route === 'trace') return `<p>${esc(t('Logos and line art trace well. A photograph usually has too many shapes to trace.'))}</p>`;
+  if (model.outToken !== 'PDF') return '';
+  return model.inToken === 'SVG'
+    ? `<p>${esc(t('The PDF contains a picture of your SVG. To keep the shapes as vectors, place the SVG in Lolly Design and export a PDF from there.'))}</p>`
+    : `<p>${esc(t('Each picture becomes a PDF with one page.'))} <a href="${esc(appHref(lang, '#/tool/pages'))}">${esc(t('Put several pictures in one PDF'))}</a></p>`;
+}
+
 /** /info/convert/<in>-to-<out>/ - one page per curated conversion pair. */
-function renderConvertSideDoor(model: ConvertPageModel, lang: Lang): string {
+function renderConvertSideDoor(model: ConvertPageModel, catalog: SideDoorCatalog, lang: Lang): string {
   const url = publicPageUrl(lang, `convert/${model.slug}`);
-  const provLine = model.provenance
-    ? t('Content Credentials survive this format')
-    : t('This format carries no Content Credential');
-  // What carries over (plans/144 O1): the static twin of the converter's own
-  // disclosure line. The container names come from the register (the input's
-  // reads intersected with the output's writes); the sentence after them is the
-  // carry story for this KIND of pair, so a page never promises a carry the
-  // pipeline does not perform.
-  const carryTail = model.carryKind === 'converter'
+  // The same line the converter shows for this kind of pair, so the page and the app agree
+  // on what the new file keeps.
+  const carry = model.carryKind === 'converter'
     ? t('The converter moves the description, author, copyright and capture date into the new file. Location stays behind unless you turn it on, and a Content Credential cannot be copied: it is bound to the original bytes.')
     : model.carryKind === 'font'
       ? t('Every table in the font, its name and licence records included, passes through untouched.')
       : t('Nothing embedded carries over: the new file is written fresh with Lolly\'s own details, and your original keeps its own.');
-  const carryNames = model.carryKind === 'converter' && model.carriesLabels.length
-    ? `${model.carriesLabels.join(', ')} - `
-    : '';
-  const carryLine = `${t('What carries over')}: ${carryNames}${carryTail}`;
-  const outFeats = model.outFeatureLabels.map((label) => `<li>${esc(label)}</li>`).join('');
+  const action = model.route === 'convert' ? t('Open the converter') : model.route === 'library' ? t('Open Assets') : t('Open Lolly Design');
+  const pages = [
+    { href: localeHref(lang, `formats/${tokenSlug(model.inToken)}`), label: fill(t('About {format}'), { format: model.inName }) },
+    { href: localeHref(lang, `formats/${tokenSlug(model.outToken)}`), label: fill(t('About {format}'), { format: model.outName }) },
+  ];
   return `<article class="sidedoor page-convert">
-    ${crumbsHtml([{ label: t('Formats'), href: localeHref(lang, 'formats') }])}
+    ${crumbsHtml([{ label: t('Convert a file'), href: localeHref(lang, HUB_SLUGS.convert) }])}
     <h1>${esc(model.title)}</h1>
-    <div class="sidedoor-convert-cols">
-      <div class="sidedoor-col">
-        <span class="sidedoor-col-label">${esc(t('What goes in'))}</span>
-        <strong>${esc(model.inName)}</strong>
-        <p>${esc(model.inDesc)}</p>
-      </div>
-      <span class="sidedoor-convert-arrow" aria-hidden="true">→</span>
-      <div class="sidedoor-col">
-        <span class="sidedoor-col-label">${esc(t('What comes out'))}</span>
-        <strong>${esc(model.outName)}</strong>
-        <p>${esc(model.outDesc)}</p>
-      </div>
-    </div>
-    ${sideDoorContrastLine()}
-    <ul class="sidedoor-promise">
-      <li>${esc(t('Runs on your device'))}</li>
-      <li>${esc(t('Free, no account'))}</li>
-      <li>${esc(t('Nothing is uploaded'))}</li>
-    </ul>
-    <a class="sidedoor-cta" href="${esc(appHref(lang, model.appHash))}">${esc(t('Do it now'))} <span aria-hidden="true">→</span></a>
+    ${convertSteps(model)}
+    ${sideDoorAction(lang, model.appHash, action)}
+    ${convertNote(model, lang)}
     <section class="sidedoor-detail">
-      <h2>${esc(t('What Lolly supports'))}</h2>
-      ${outFeats ? `<ul class="sidedoor-feats">${outFeats}</ul>` : ''}
-      <p class="sidedoor-carry">${esc(carryLine)}</p>
-      <p class="sidedoor-prov">${esc(provLine)}</p>
-      <p class="sidedoor-offline">${esc(t('Everything happens on your device, so it works with the Wi-Fi off.'))}</p>
+      <h2 id="what-carries-over">${esc(t('What carries over'))}</h2>
+      <p>${esc(carry)}</p>
+    </section>
+    <section class="sidedoor-detail">
+      <h2 id="more-conversions">${esc(t('More conversions'))}</h2>
+      ${hubLinks([...relatedConversions(model, catalog).map(p => ({ href: localeHref(lang, `convert/${p.slug}`), label: convertLabel(p) })), ...pages])}
     </section>
     ${sideDoorJsonLd({ name: model.title, description: model.description, url, featureList: model.outFeatureLabels })}
-    ${sideDoorFoot(lang, model.appHash)}
+    ${sideDoorFoot(lang)}
   </article>`;
 }
+
+// ── The hubs over the generated pages ───────────────────────────────────────
+// /info/formats/, /info/convert/ and /info/music/: the pages below each, grouped by what a
+// person wants to do. The groups are pure data in ./hub-pages.ts; the look is
+// shells/web/src/styles/parts/docs-hubs.css.
+
+function hubGroupsHtml<Item>(groups: ReadonlyArray<HubGroup<Item>>, link: (item: Item) => { href: string; label: string; icon?: string }): string {
+  return `<div class="hub-groups">${groups.map(g => `<section class="hub-group">
+      <h2 id="${esc(g.id)}"><span class="hub-icon" aria-hidden="true">${docIcon(g.icon)}</span>${esc(t(g.title))}</h2>
+      ${hubLinks(g.items.map(link))}
+    </section>`).join('\n')}</div>`;
+}
+
+interface HubPage { slug: string; title: string; searchTitle: string; description: string; render: (lang: Lang) => string }
+
+const hubPages = (catalog: SideDoorCatalog): HubPage[] => [
+  {
+    slug: HUB_SLUGS.formats,
+    title: 'File formats',
+    searchTitle: 'File formats, grouped by use',
+    description: 'Find a picture, video, sound, document, design or font format. Each page has what Lolly can do with the file and what it keeps.',
+    render: lang => `<p class="sidedoor-lead">${esc(t('Choose a format to see what it is for and whether Lolly opens it, makes it or does both.'))}</p>
+      ${hubGroupsHtml(formatHubGroups(catalog), f => ({ href: localeHref(lang, `formats/${tokenSlug(f.token)}`), label: f.name }))}
+      <p class="hub-more"><a href="${esc(localeHref(lang, 'formats'))}">${esc(t('Compare every format in one table'))}</a> <a href="${esc(localeHref(lang, HUB_SLUGS.convert))}">${esc(t('Convert a file'))}</a></p>`,
+  },
+  {
+    slug: HUB_SLUGS.convert,
+    title: 'Convert a file',
+    searchTitle: 'Free file converter, on your own device',
+    description: 'Convert HEIC, JPG, PNG, WebP, AVIF, TIFF, SVG, PDF and font files in your browser. Free, with no account and nothing to upload.',
+    render: lang => `<p class="sidedoor-lead">${esc(t('Drop a file, pick the format you need and download the copy. You can add up to 20 pictures at once.'))}</p>
+      ${sideDoorAction(lang, '#/convert', t('Open the converter'))}
+      ${hubGroupsHtml(convertHubGroups(catalog), p => ({ href: localeHref(lang, `convert/${p.slug}`), label: convertLabel(p) }))}
+      <p class="hub-more"><a href="${esc(localeHref(lang, 'utilities'))}#convert">${esc(t('Everything the converter takes'))}</a> <a href="${esc(localeHref(lang, HUB_SLUGS.formats))}">${esc(t('File formats'))}</a></p>`,
+  },
+  {
+    slug: HUB_SLUGS.music,
+    title: 'Background music by use',
+    searchTitle: 'Free background music, by use',
+    description: 'Free background music for videos, podcasts, games, shops and study. Hear a sample of each genre, then make a track of your own.',
+    render: lang => {
+      const shown = MUSIC_REGISTER.genres;
+      const link = (mood: LofiMood): { href: string; label: string; icon: string } =>
+        ({ href: localeHref(lang, genrePageSlug(mood)), label: genreTitle(mood), icon: genreIconSvg(mood, 20) });
+      const all = shown.map(g => g.id).sort((a, b) => genreTitle(a).localeCompare(genreTitle(b), 'en', { sensitivity: 'base' }));
+      return `<p class="sidedoor-lead">${esc(t('Choose a genre to hear a sample and make a track. The music is free, even for commercial work, with a credit to Lolly.'))}</p>
+      ${hubGroupsHtml(musicHubGroups(shown), link)}
+      <section class="hub-all">
+        <h2 id="every-genre">${esc(t('Every genre, A to Z'))}</h2>
+        ${hubLinks(all.map(link))}
+      </section>
+      <p class="hub-more"><a href="${esc(localeHref(lang, MUSIC_HUB))}#free-with-credit">${esc(t('How to credit the music'))}</a> <a href="${esc(localeHref(lang, MUSIC_GUIDE))}">${esc(t('How to use the music generator'))}</a></p>`;
+    },
+  },
+];
 
 // ── Music: the genre pages and the background music hub ─────────────────────
 // One generated page per genre at /info/music/<slug>/ and the hub page
@@ -3678,6 +3689,7 @@ function renderMusicGenrePage(copy: GenreCopy, group: GenreCategory, lang: Lang)
     <section class="sidedoor-detail" id="more-genres">
       <h2>${esc(t('Try another genre'))}</h2>
       <ul class="music-grid">${related.map(r => musicCardHtml(r, lang)).join('')}</ul>
+      <p class="hub-more"><a href="${esc(localeHref(lang, HUB_SLUGS.music))}">${esc(t('Find music by use'))}</a></p>
       <p><a href="${esc(localeHref(lang, MUSIC_HUB))}">${esc(t('Every genre, with a sample of each'))}</a> · <a href="${esc(localeHref(lang, MUSIC_GUIDE))}">${esc(t('How to use the music generator'))}</a></p>
     </section>
     ${jsonLd(ld)}
@@ -3760,6 +3772,8 @@ const INFO_OPAL_TOKENS = `:root,[data-theme="light"]{--background:48 45.5% 95.7%
 // APP_TOKENS above: the web shell imports this same file, and a comment stripped
 // here would be a comment missing there.
 const LANDING_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-landing.css'), 'utf-8');
+// The hub pages and the conversion pages, shared with the in-app reader in the same way.
+const HUBS_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-hubs.css'), 'utf-8');
 // The credential mark on a picture, shared with the in-app reader in the same way.
 const CREDENTIAL_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-credential.css'), 'utf-8');
 // The reading components' stylesheet (plan 277), shared verbatim with the in-app reader
@@ -5794,7 +5808,7 @@ function render(list){
     list.forEach(function(r,n){
       var a=document.createElement('a');
       a.className='docs-search-hit';a.id='docs-hit-'+n;a.setAttribute('role','option');
-      a.href=base+'/'+r.p+'.html'+(r.a?'#'+r.a:'');
+      a.href=base+'/'+LollyDocsRank.docsRecordAddress(r);
       if(r.e)a.hreflang='en';                 // the page is English in this language's index
       var h=document.createElement('span');h.className='hit-h';h.textContent=r.h||r.t;if(r.e&&r.h)h.lang='en';a.appendChild(h);
       if(r.h){var c=document.createElement('span');c.className='hit-c';c.textContent=r.t;a.appendChild(c);}
@@ -6037,7 +6051,8 @@ function localeHref(lang: Lang, slug: string): string {
   // convert/heic-to-jpg) and is served from its own folder as .../index.html,
   // so its URL is the directory, not a .html file. No hand-authored page slug
   // has a slash, so this branch only ever fires for the generated pages.
-  if (slug.includes('/')) return lang === 'en' ? `/info/${slug}/` : `/info/${lang}/${slug}/`;
+  // A hub's slug is its folder's index (formats/index), and its URL is the folder.
+  if (slug.includes('/')) return (lang === 'en' ? `/info/${slug}/` : `/info/${lang}/${slug}/`).replace(/\/index\/$/, '/');
   const file = slug === 'index' ? 'index.html' : `${pathSlug(slug)}.html`;
   return lang === 'en' ? `/info/${file}` : `/info/${lang}/${file}`;
 }
@@ -6879,6 +6894,24 @@ function crumbsHtml(steps: ReadonlyArray<{ label: string; href?: string; attrs?:
   return `<ol class="docs-crumbs${extraClass ? ` ${extraClass}` : ''}">${items}</ol>`;
 }
 
+/** The page's place in the site, for a search result: the guides, the section or the hub it
+ *  is in, and the page. The genre pages have their own list in their structured data. */
+function breadcrumbLd(lang: Lang, page: Page): string {
+  if (page.isLanding || page.slug.startsWith(`${MUSIC_BASE}/`) && page.slug !== HUB_SLUGS.music) return '';
+  const steps: Array<{ name: string; slug: string }> = [{ name: t('Documentation'), slug: 'index' }];
+  const folder = page.slug.split('/')[0];
+  if (page.slug.startsWith(`${SPEC_BASE}/`)) steps.push({ name: t('Document model'), slug: 'document-model' });
+  else if (folder === 'formats' && page.generated && page.slug !== HUB_SLUGS.formats) steps.push({ name: t('File formats'), slug: HUB_SLUGS.formats });
+  else if (folder === 'convert' && page.slug !== HUB_SLUGS.convert) steps.push({ name: t('Convert a file'), slug: HUB_SLUGS.convert });
+  else if (page.pathway && PATHWAY_HUB[page.pathway] !== page.slug) steps.push({ name: t(SIDEBARS[page.pathway].title), slug: PATHWAY_HUB[page.pathway] });
+  steps.push({ name: t(page.title), slug: page.slug });
+  return jsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: steps.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, item: publicPageUrl(lang, s.slug) })),
+  });
+}
+
 /** A section's own rows in reading order: the hub, then every row of its groups. */
 function railOrder(pathway: Pathway): RailRow[] {
   const sb = SIDEBARS[pathway];
@@ -7225,7 +7258,7 @@ function minifyCss(css: string): string {
     .replace(/\n{2,}/g, '\n')
     .trim();
 }
-const DOCS_CSS = minifyCss(CSS + '\n' + PROSE_CSS + '\n' + EDITION_CSS + '\n' + COMPONENTS_CSS + '\n' + LANGUAGE_CSS);
+const DOCS_CSS = minifyCss(CSS + '\n' + PROSE_CSS + '\n' + HUBS_CSS + '\n' + EDITION_CSS + '\n' + COMPONENTS_CSS + '\n' + LANGUAGE_CSS);
 const DOCS_CSS_FILE = `docs.${fingerprint(DOCS_CSS)}.css`;
 const DOCS_LANDING_CSS = minifyCss('@layer base, primitives, chrome, views, overrides, a11y;\n' + LANDING_CSS + '\n@layer views { .hero-wrap{--green:hsl(var(--band-accent));--hero-cta-ink:#09141a} }');
 const FORM_CSS = minifyCss(['info-form', 'info-tenets'].map(name =>
@@ -7268,6 +7301,10 @@ const MONTH_INDEX: Record<string, string> = {
   july: '07', august: '08', september: '09', october: '10', november: '11', december: '12',
 };
 
+/** The description in a finished page's head, as a reader sees the text. */
+const descriptionOf = (html: string): string =>
+  htmlToText(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '');
+
 /** Extract an explicit ISO date from English frontmatter or verification lines. */
 function lastCheckedIso(md: string): string | undefined {
   const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(md)?.[1] ?? '';
@@ -7282,6 +7319,14 @@ function lastCheckedIso(md: string): string | undefined {
   if (!candidate) return undefined;
   const dt = new Date(`${candidate}T00:00:00Z`);
   return !Number.isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === candidate ? candidate : undefined;
+}
+
+/** The page's title in a search result, a browser tab and a shared link: the manifest's
+ *  `searchTitle` where it has one. A language without a translation of that line keeps the
+ *  translated page title. */
+function searchTitle(page: Page): string {
+  const line = page.searchTitle ?? DOCS_REGISTRY.pages.find(p => p.slug === page.slug)?.searchTitle;
+  return line && (activeLang === 'en' || t(line) !== line) ? t(line) : t(page.title);
 }
 
 function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>, md = '', images: string[] = [], dateModified?: string) {
@@ -7305,7 +7350,7 @@ function wrapPage(lang: Lang, page: Page, content: string, ogSlugs: Set<string>,
   // own first sentence, else the site line for the landing page.
   const production = isForm ? loadLandingJson<ProductionCopy>('production.json') : null;
   const description = production
-    ? loadLandingJson<FormCopy>('form.json').intro
+    ? (lang === 'en' && page.description) || loadLandingJson<FormCopy>('form.json').intro
     : (lang !== 'en' && !page.generated && resolvePageSrc(page, lang) !== resolvePageSrc(page, 'en')
       && (!page.description || t(page.description) === page.description) && mdDescription(md))
       || t(page.description || mdDescription(md) || SITE_DESCRIPTION);
@@ -7393,12 +7438,12 @@ ${opening}
 
   const localeUrl = publicPageUrl(lang, page.slug);
   const shareUrl = PREVIEW_URL + localeUrl.slice(SITE_URL.length);
-  const pageTitle = isLanding ? t(LANDING_TITLE) : `${t(page.title)} - ${TITLE_BRAND}`;
-  const pageFaqQs = FAQ_JSONLD_SLUGS.has(page.slug) ? hubQuestions(md) : [];
+  const pageTitle = isLanding ? t(LANDING_TITLE) : `${searchTitle(page)} - ${TITLE_BRAND}`;
+  const pageFaqQs = page.slug === 'faq' ? loadFaqs(lang) : FAQ_JSONLD_SLUGS.has(page.slug) ? hubQuestions(md) : [];
   const pageJsonLd = production
     ? sideDoorJsonLd({
         name: pageTitle, description, url: localeUrl,
-        appDescription: description + ' ' + production.intro,
+        appDescription: loadLandingJson<FormCopy>('form.json').intro + ' ' + production.intro,
         featureList: [production.title, production.plan, 'MCP'], images,
       })
     : (!page.generated && page.slug !== MUSIC_HUB)
@@ -7479,6 +7524,7 @@ ${DOCS_CSS_LINK}${isLanding || page.immersive ? `\n${DOCS_LANDING_CSS_LINK}` : '
 ${isForm || page.slug === 'tenets' ? `<link rel="stylesheet" href="/info/${FORM_CSS_FILE}">` : ''}
 ${pageJsonLd}
 ${faqJsonLd}
+${breadcrumbLd(lang, page)}
 ${isForm ? `<script defer src="/info/${FORM_JS_FILE}"></script>` : ''}
 ${NOSCRIPT_NAV}
 </head>
@@ -7569,7 +7615,7 @@ Machine-readable specifications and schemas:
 - Discovery record: ${SITE_URL}/.well-known/lolly.json
 - Format claims: ${SITE_URL}/info/capabilities.json
 - Lolly Tools Helm values schema: ${HELM_SCHEMAS.tools}
-- Lolly Work 1.3.1 Helm values schema: ${HELM_SCHEMAS.work}
+- Lolly Work ${VERSION_FACTS.work.version} Helm values schema: ${HELM_SCHEMAS.work}
 - Sovereign profile values schema: ${HELM_SCHEMAS.sovereign}
 - Policy and contract JSON Schemas: https://github.com/lolly-tools/lolly/tree/main/schemas
 
@@ -7683,9 +7729,9 @@ async function build() {
 
   // The music genre pages (/info/music/<slug>/) and their listening samples, rendered by
   // scripts/build-music-samples.ts into docs/music/samples/ and served from
-  // /info/music/samples/. Mirrored, not accumulated: a retired genre or sample must not
-  // stay behind in the (gitignored) output.
-  rmSync(resolve(outDir, MUSIC_BASE), { recursive: true, force: true });
+  // /info/music/samples/. A retired genre or sample must not stay behind in the
+  // (gitignored) output, and a redraw of named pages must not lose the genre pages.
+  rmSync(resolve(outDir, musicFolderToClear(PREVIEW_PAGES.size > 0)), { recursive: true, force: true });
   const musicSamplesSrc = resolve(__dirname, 'music', 'samples');
   if (existsSync(musicSamplesSrc)) {
     const files = readdirSync(musicSamplesSrc).filter(f => f.endsWith('.m4a'));
@@ -7817,7 +7863,18 @@ async function build() {
   }
   const englishGuideHeadings = new Map<string, PageHeadings>();
   const englishDetails = new Map<string, string[]>();
-  const englishDateModified = new Map<string, string>();
+  // The date a page states is the one its own text gives ("Last checked", or front matter),
+  // then the last commit to its source. The sitemap's date is always the commit's, since a
+  // page can change after the day its facts were checked.
+  const committed = sourceDates(repoRoot, ['docs']);
+  const lastCommit = (path: string): string | undefined => committed.get(relative(repoRoot, path).split(sep).join('/'));
+  const checkedOn = new Map<string, string>();
+  const pageDates = new Map<string, string>();
+  const datePage = (url: string, path: string): string | undefined => {
+    const date = lastCommit(path);
+    if (date) pageDates.set(url, date);
+    return date;
+  };
   if (BUILT_LANGS[0] !== 'en') throw new Error('English must be built first: its headings place every locale\'s tool guide rows.');
   for (const lang of BUILT_LANGS) {
     activeCatalog = loadSiteCatalog(lang);
@@ -7892,8 +7949,8 @@ async function build() {
       if (page.headingId && srcPath === resolvePageSrc(page, 'en')) content = content.replace(/(<h1\b[^>]*\bid=")[^"]+(")/, `$1${page.headingId}$2`);
       if (lang === 'en') {
         englishDetails.set(page.slug, detailIds(content));
-        const mod = lastCheckedIso(md);
-        if (mod) englishDateModified.set(page.slug, mod);
+        const checked = lastCheckedIso(md);
+        if (checked) checkedOn.set(page.slug, checked);
       } else {
         if (page.slug === 'what-is-lolly') {
           content = content.replace(`<p>${esc(formKeys.intro)}</p>`, `<p>${esc(t(formKeys.intro))}</p>`);
@@ -7909,7 +7966,8 @@ async function build() {
       const images = discoveryImages(content, src => existsSync(resolve(outDir, src.slice('/info/'.length))))
         .map(src => SITE_URL + src);
       if (images.length && indexedLanguages(page.slug).includes(lang)) pageImages.set(publicPageUrl(lang, page.slug), images);
-      const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md, images, englishDateModified.get(page.slug)));
+      const modified = datePage(publicPageUrl(lang, page.slug), srcPath);
+      const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md, images, checkedOn.get(page.slug) ?? modified));
       auditLinks(localeHref('en', page.slug), lang, html);
       const outFile = page.slug === 'index' ? 'index.html' : `${pathSlug(page.slug)}.html`;
       if (outFile.includes('/')) mkdirSync(dirname(resolve(localeOutDir, outFile)), { recursive: true });
@@ -7919,7 +7977,12 @@ async function build() {
       // it really shows, rather than claiming a translation it doesn't have.
       // The record's `p` is the PATH slug (create/using): the search script builds
       // hrefs as /info/<p>.html, which is exactly the doored file.
-      searchRecords.push(...indexSections(content, pathSlug(page.slug), t(page.title), inEnglish(lang, page.slug)));
+      searchRecords.push(...indexSections(content, pathSlug(page.slug), t(page.title), {
+        icon: SIDEBAR_ICON[page.slug],
+        keywords: registered?.keywords,
+        english: inEnglish(lang, page.slug),
+        ...(page.isLanding ? { intro: descriptionOf(html) } : {}),
+      }));
       guideHeadings.set(pathSlug(page.slug), guideHeadingList(content));
       guideTitles.set(pathSlug(page.slug), t(page.title));
       console.log(`✓  ${localeHref(lang, page.slug)}`);
@@ -7943,7 +8006,8 @@ async function build() {
         // The formats page's table is built at render time; its twin gets the same register as a list.
         const twinSrc = page.slug === 'formats' ? md.replace(FORMATS_TABLE_MARK, formatsMarkdown())
           : page.slug === 'work-status' ? md.replace('{{WORK_DEMO_LINK}}',
-            `[Demo access](${publicPageUrl('en', 'work-status')}#try-the-demo)`) : md;
+            `[Demo access](${publicPageUrl('en', 'work-status')}#try-the-demo)`)
+          : page.slug === 'faq' ? withoutFaqNotes(md) : md;
         const twinBody = stripLogoMarkers(unwrapComponentFences(unwrapFigureFences(unwrapTryFences(unwrapProvenanceMarkers(commentStandaloneProvenanceLines(stripFrontMatter(twinSrc))), id => EXAMPLE_LINKS.get(id) ?? null))));
         const licence = page.contentLicense === 'MPL-2.0'
           ? `Content ([MPL 2.0](${CODE_LICENSE_URL})) · [Lolly Work source](${DOCS_REGISTRY.workImport.repository}/tree/${DOCS_REGISTRY.workImport.commit}) · [lolly.tools](${SITE_URL})`
@@ -7976,15 +8040,15 @@ async function build() {
       const model = buildFormatPageModel(entry, sideDoorCatalog);
       const slug = `formats/${model.slug}`;
       const gp: Page = { slug, title: model.title, src: '', description: model.description, pathway: 'creators', generated: true };
-      const content = localizeArticle(renderFormatSideDoor(model, lang));
+      const content = localizeArticle(renderFormatSideDoor(model, sideDoorCatalog, lang));
       const html = doorizeLinks(wrapPage(lang, gp, content, ogSlugs, ''));
       auditLinks(localeHref('en', slug), lang, html);
       const dir = resolve(localeOutDir, 'formats', model.slug);
       mkdirSync(dir, { recursive: true });
       writeFileSync(resolve(dir, 'index.html'), html, 'utf-8');
-      // One record per page (no id'd headings inside): the searcher who types a
-      // format name must find its page, not only the formats table.
-      searchRecords.push(...indexSections(content, slug, gp.title, inEnglish(lang, slug)));
+      // One record per page: the searcher who types a format name must find its page,
+      // not only the formats table.
+      searchRecords.push(...indexSections(content, slug, gp.title, { english: inEnglish(lang, slug), pageOnly: true }));
       if (lang === 'en') sitemapUrls.push({ slug });
       sideDoorCount++;
     }
@@ -7992,13 +8056,13 @@ async function build() {
       const model = buildConvertPageModel(pair, sideDoorCatalog);
       const slug = `convert/${model.slug}`;
       const gp: Page = { slug, title: model.title, src: '', description: model.description, pathway: 'creators', generated: true };
-      const content = localizeArticle(renderConvertSideDoor(model, lang));
+      const content = localizeArticle(renderConvertSideDoor(model, sideDoorCatalog, lang));
       const html = doorizeLinks(wrapPage(lang, gp, content, ogSlugs, ''));
       auditLinks(localeHref('en', slug), lang, html);
       const dir = resolve(localeOutDir, 'convert', model.slug);
       mkdirSync(dir, { recursive: true });
       writeFileSync(resolve(dir, 'index.html'), html, 'utf-8');
-      searchRecords.push(...indexSections(content, slug, gp.title, inEnglish(lang, slug)));
+      searchRecords.push(...indexSections(content, slug, gp.title, { english: inEnglish(lang, slug), pageOnly: true }));
       if (lang === 'en') sitemapUrls.push({ slug });
       sideDoorCount++;
     }
@@ -8019,11 +8083,27 @@ async function build() {
       const dir = resolve(localeOutDir, MUSIC_BASE, GENRE_SLUG[mood]);
       mkdirSync(dir, { recursive: true });
       writeFileSync(resolve(dir, 'index.html'), html, 'utf-8');
-      searchRecords.push(...indexSections(content, slug, gp.title, inEnglish(lang, slug)));
+      searchRecords.push(...indexSections(content, slug, gp.title, { english: inEnglish(lang, slug) }));
       if (lang === 'en') sitemapUrls.push({ slug });
       musicCount++;
     }
     console.log(`✓  ${lang === 'en' ? '' : `/${lang}`}/info/${MUSIC_BASE}/ genre pages (${musicCount})`);
+
+    // The three hubs, each the index of a folder written above.
+    for (const { slug, title, searchTitle: line, description, render } of hubPages(sideDoorCatalog)) {
+      const gp: Page = { slug, title, searchTitle: line, src: '', description, pathway: 'creators', generated: true };
+      const content = localizeArticle(`<article class="sidedoor page-hub">
+      <h1>${esc(t(title))}</h1>
+      ${render(lang)}
+      ${sideDoorFoot(lang)}
+    </article>`);
+      const html = doorizeLinks(wrapPage(lang, gp, content, ogSlugs, ''));
+      auditLinks(localeHref('en', slug), lang, html);
+      writeFileSync(resolve(localeOutDir, `${slug}.html`), html, 'utf-8');
+      searchRecords.push(...indexSections(content, slug, t(title), { english: inEnglish(lang, slug), pageOnly: true }));
+      if (lang === 'en') sitemapUrls.push({ slug });
+    }
+    console.log(`✓  ${lang === 'en' ? '' : `/${lang}`}/info/{formats,convert,music}/ hubs`);
 
     // One index per locale, fetched lazily by the sidebar search on first use - 
     // never on page load, so a reader who doesn't search pays nothing for it.
@@ -8052,6 +8132,7 @@ async function build() {
   // no `pages` entry, no footer column, no stub and no page seal. docs/spec-pages.ts
   // is handed this build's renderer and page chrome so these pages cannot become a
   // second way to render a docs page.
+  const specChapters = readSpecChapters();
   const specFiles = buildSpecPages({
     render: (md) => mdToHtml(md),
     wrap: (ch, content) => doorizeLinks(wrapPage('en', {
@@ -8065,7 +8146,10 @@ async function build() {
     const published = rel.endsWith('.md') ? `${body.trimEnd()}\n\n---\n\n${DOCS_LICENSE_MD}\n` : body;
     if (rel.endsWith('.html')) {
       auditLinks(`/info/${rel}`, 'en', published);
-      sitemapUrls.push({ slug: rel.slice(0, -'.html'.length) });
+      const slug = rel.slice(0, -'.html'.length);
+      sitemapUrls.push({ slug });
+      const chapter = specChapters.find(c => slug === `${SPEC_BASE}/${c.slug}`);
+      if (chapter) datePage(publicPageUrl('en', slug), resolve(SPEC_SRC_DIR, chapter.file));
     }
     writeFileSync(path, published, 'utf-8');
   }
@@ -8110,7 +8194,8 @@ async function build() {
       const url = publicPageUrl(lang, slug);
       const art = (pageImages.get(url) ?? []).map(src =>
         `    <image:image><image:loc>${esc(src)}</image:loc></image:image>\n`).join('');
-      return `  <url>\n    <loc>${esc(url)}</loc>\n${art}${alternates}\n  </url>`;
+      const date = pageDates.get(url);
+      return `  <url>\n    <loc>${esc(url)}</loc>\n${date ? `    <lastmod>${date}</lastmod>\n` : ''}${art}${alternates}\n  </url>`;
     }).join('\n');
   }).join('\n');
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>${SITE_URL}/</loc></url>\n${urlEntries}\n</urlset>\n`;

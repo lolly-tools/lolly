@@ -1,6 +1,6 @@
 # Lolly for legal teams
 
-A file about to be shared is often a PDF full of names, a screenshot with a face in it or a document whose hidden metadata says more than its pages do. Lolly cleans the file on the device it is already on, with no upload, no account and no server.
+Black out names and faces in a PDF or a picture, and remove hidden metadata, before you share the file. The file stays on your device, and you need no account.
 
 ## Clean a file without sending it anywhere
 

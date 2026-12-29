@@ -253,7 +253,7 @@ Log analysis takes pasted or opened log text, including JSON lines and journal-s
 <!--i:eti-file-->
 ## PDF pages
 
-**[Lolly Pages](/t/pages)** is the PDF page manager. Give it a 1-based expression such as `1-3,7,10-` to reorder, rotate, extract or delete those pages. It can also append a second PDF or split comma-separated ranges into separate files. The page strip shows the selection before download. Pages keeps the main document's own metadata and adds none of Lolly's. It refuses encrypted PDFs and XFA forms rather than risk a partial document. It refuses encrypted PDFs and XFA forms.
+**[Lolly Pages](/t/pages)** is the PDF page manager. Give it a 1-based expression such as `1-3,7,10-` to reorder, rotate, extract or delete those pages. It can also append a second PDF or split comma-separated ranges into separate files. The page strip shows the selection before download. Pages keeps the main document's own metadata and adds none of Lolly's. It refuses encrypted PDFs and XFA forms rather than risk a partial document.
 
 Pages also turns images into a PDF. Add photos, scans or screenshots, alone or with PDFs, and each image becomes one page in the same draggable sequence. **Image page size** sizes each page from the image's own resolution (**Match each image**, at 96 pixels per inch when the image gives none) or fits the image inside an **A4** or **US Letter** page, with **Image margin (mm)** setting the margin.
 

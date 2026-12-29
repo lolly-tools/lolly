@@ -588,7 +588,13 @@ export function mdToHtml(md: string, ctx: DocsRenderContext): string {
       !/^\d+\. /.test(lines[i]!) && !/^-{3,}$/.test(lines[i]!.trim()) &&
       !(lines[i]!.includes('|') && i + 1 < lines.length && /^\|?[-|: ]+\|/.test(lines[i + 1]!))
     ) { para.push(lines[i]!); i++; }
-    if (para.length) out.push(`<p>${inline(para.join(' '), ctx)}</p>`);
+    if (para.length) {
+      // A paragraph wholly inside underscores, such as a page's "Last checked" date, is
+      // emphasis. An underscore anywhere else is text, since names in these pages use them.
+      const text = para.join(' ');
+      const whole = /^_([^_]+)_$/.exec(text);
+      out.push(whole ? `<p><em>${inline(whole[1]!, ctx)}</em></p>` : `<p>${inline(text, ctx)}</p>`);
+    }
     else i++;
   }
 

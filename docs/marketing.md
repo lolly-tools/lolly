@@ -1,13 +1,13 @@
 # Lolly for marketing teams
 
-You need a social card, a certificate and a profile badge today. Lolly makes them finished and on-brand, even if you have never opened a design tool.
+Make a social card, a certificate, a name badge or a business card by filling in a few fields. You do not need to know a design tool.
 
 ::: try doors-post crew-certificate crew-avatar
 :::
 
 - **Fill in a few fields, get the finished file.** The tool already sets the fonts, the colours and the logo. Start with [Make your first file](/info/make-something.html).
 - **Endless versions, one source.** Localise a link card into a dozen languages, make a certificate for every name on a roster or make every size for every placement, without touching the design.
-- **Routine files, self-serve.** Link cards, countdowns, certificates, work avatars, QR codes and [quote cards](/t/quote-card) with a speaker's picture, name and role.
+- **Routine files, self-serve.** Link cards, countdowns, certificates, work avatars, QR codes, [business cards](/t/stationery) and [quote cards](/t/quote-card) with a speaker's picture, name and role.
 - **Nothing to buy for one picture.** Lolly needs no subscription and no per-seat licence for the person who needs one tile.
 
 ## From one row to a full Content Matrix

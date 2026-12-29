@@ -1,6 +1,6 @@
 # Build a brand pack
 
-This page is for a developer or an agent with a source checkout of Lolly. A brand pack is a folder that holds an organisation's design system and files for every tool, the CLI, the MCP server and a Lolly Work instance. To set up a design system in the app instead, see [From brand guidelines to a design system](/info/onboard-a-brand.html). [Configuration](/info/configuration.html#brand-packs) covers how packs and profiles fit together.
+A brand pack is a folder with an organisation's design system and files, for every tool, the CLI, the MCP server and a Lolly Work instance. You need a source checkout of Lolly to build one. To set up a design system in the app instead, see [From brand guidelines to a design system](/info/onboard-a-brand.html). [Configuration](/info/configuration.html#brand-packs) covers how packs and profiles fit together.
 
 Run the commands from the root of a checkout ([Clone and set up](/info/contributing-setup.html#clone-and-set-up)). In a checkout, `lolly` is `pnpm run cli`. The examples build `harbour`, a pack for Harbour Shire Water, an invented water utility.
 

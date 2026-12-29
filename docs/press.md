@@ -1,6 +1,6 @@
 # Lolly for the newsroom
 
-You publish on a deadline, in a house style readers recognise. Build each graphic once, then fill in new data as the story develops.
+Build each graphic format once in your house style, then fill in new data as the story changes.
 
 ::: try attendance-bars prague-map pull-quote
 :::

@@ -1,6 +1,6 @@
 # Trust
 
-Most software asks for your trust. This section does the opposite: every claim Lolly makes about your content, your data and its own behaviour is written down here with the mechanism that enforces it, so you can check rather than believe.
+These pages list what Lolly does with your content and your data, with the code or test behind each claim so you can check for yourself.
 
 > **The internet is optional with Lolly: use it when it helps, never surrender control.** A font you pick, a place you look up, a link you share: things happen online only because you asked. Nothing you make leaves your device unless you send it or turn on a feature that does, such as Sync. The app asks before it downloads an on-device AI model, and Lolly Design System Setup asks before it fetches a font from Google. Nobody is listening in. Go offline and everything you have keeps working. **Freedom is sweet.**
 >

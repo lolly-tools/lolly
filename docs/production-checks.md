@@ -1,6 +1,6 @@
 # Production checks
 
-You agreed the output before production: a 200 by 100 pixel SVG, one page, with the legal line reading exactly "Legal 125". A production check reads a finished file and answers each requirement agreed before production with **Passed**, **Mismatch** or **Unchecked**. Unchecked means the fact could not be measured, and it never counts as a pass.
+A production check reads a finished file and answers each requirement you agreed before production with **Passed**, **Mismatch** or **Unchecked**. The requirements could be a 200 by 100 pixel SVG with one page and the legal line "Legal 125". Unchecked means the fact could not be measured, and it never counts as a pass.
 
 Write the requirements once as a small JSON file. Then check the file in any of these places:
 

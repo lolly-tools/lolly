@@ -15,7 +15,7 @@ Lolly works with the apps, libraries and channels you already use. Each name ope
 | <!--l:blender-->[Blender](/info/using.html#give-your-other-apps-the-brand) | Brand colours and materials in the sidebar. |
 | <!--l:libreoffice-->[LibreOffice](/info/using.html#give-your-other-apps-the-brand) | Brand colours in its palette list. Documents saved as `.odt`. |
 | [Scribus](/info/using.html#give-your-other-apps-the-brand) | Brand colours as a palette file. |
-| <!--l:obs-->[OBS Studio](/info/casting.html#obs-browser-source-lan-cast-and-live-push) | Live scoreboards and overlays as a browser source. |
+| <!--l:obs-->[OBS Studio](/info/casting.html#obs-browser-source-lan-cast-and-live-push) | Add a Lolly window to a scene. |
 
 ### Files and libraries
 
@@ -65,8 +65,8 @@ Lolly works with the apps, libraries and channels you already use. Each name ope
 | <!--l:keycloak-->[Keycloak](/info/work-identity-providers.html#keycloak) | Sign in with your own identity server. |
 | <!--l:prometheus-->[Prometheus](/info/work-metrics.html) | Metrics and suggested alerts. |
 | <!--l:grafana-->[Grafana](/info/work-metrics.html) | A ready-made dashboard. |
-| <!--l:opensuse-->[openSUSE](/info/install.html#linux) | Desktop packages for Tumbleweed and Leap. |
-| <!--l:flatpak-->[Flatpak](/info/install.html#flatpak) | The desktop app on any Linux. |
+| <!--l:opensuse-->[openSUSE](/info/linux.html#packages) | Desktop packages for Tumbleweed and Leap. |
+| <!--l:flatpak-->[Flatpak](/info/linux.html#flatpak) | The desktop app on any Linux. |
 | <!--l:gnome-->[GNOME](/info/search.html) | Find your files from the desktop search. |
 | <!--l:kde-->[KDE](/info/search.html) | The same, through KRunner. |
 
@@ -141,7 +141,6 @@ These send from [Lolly Work](/info/work-delivery.html#configure-governed-social-
 | Service | With Lolly |
 |---|---|
 | <!--l:airplay-->[AirPlay](/info/casting.html) | Show slides and play sound on a screen. |
-| <!--l:googlecast-->[Google Cast](/info/casting.html) | Show slides on a screen. Off until you turn this on. |
 | [Microsoft Entra ID](/info/work-identity-providers.html#microsoft-entra-id-single-tenant) | Sign in to Lolly Work. |
 | <!--l:okta-->[Okta](/info/work-identity-providers.html#okta) | Sign in to Lolly Work. |
 | <!--l:auth0-->[Auth0](/info/work-identity-providers.html#auth0) | Sign in to Lolly Work. |

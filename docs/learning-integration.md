@@ -1,6 +1,6 @@
 # Learning integration
 
-Developers who host Lolly courses, connect them to another platform or build course packages from a script learn here what a package contains, how website progress is stored and reported, the versioned browser event a host page can listen for and the command-line build.
+You can host a Lolly course on a website, import it into a learning management system or build its packages from a script. The sections below cover what a package contains, how progress is stored, the browser event a host page can listen for and the command-line build.
 
 Course creators start with [Build a course](/info/training-creators.html) and [Deliver and update a course](/info/training-delivery.html). In the app, courses stay hidden until someone turns on the **Training and courses** feature, off by default; [Build a course](/info/training-creators.html) says where.
 

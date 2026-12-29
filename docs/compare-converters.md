@@ -1,8 +1,8 @@
 # Lolly and online file converters
 
-_Last checked: 28 September 2026._
+Lolly converts pictures, PDFs, fonts and video in your browser, so the file stays on your device. It is free and needs no account. [Choose a conversion](/info/convert/) to start.
 
-If you usually search for "HEIC to JPG" or "compress PDF" and upload the file to whichever site comes up, Lolly does the same conversion in your browser, on your own device.
+_Last checked: 28 September 2026._
 
 <!--i:eti-award-->
 ## What a converter site can do better

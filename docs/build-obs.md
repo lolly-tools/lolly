@@ -1,6 +1,6 @@
 # Linux packages
 
-For Linux packagers: the native package formats the repository builds today, the recipe and workflow behind each and what the Open Build Service (OBS) would add. To only install Lolly, read [Install Lolly](/info/install.html).
+The repository has recipes for RPM, deb, Flatpak and Arch packages. The sections below show the recipe and workflow behind each one, and what the Open Build Service (OBS) would add. If you want to install Lolly, read [Install Lolly](/info/install.html).
 
 <!--i:eti-package-->
 ## What ships today
