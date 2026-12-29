@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { suggestToolName } from '../src/catalog.ts';
 import { dispatch, CORE_TOOL_NAMES } from '../src/server.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -70,6 +71,26 @@ test('all default MCP tools meet TDQS structural quality checks and compile outp
     assert.equal(typeof tool.annotations.idempotentHint, 'boolean', tool.name);
     assert.equal(typeof tool.annotations.openWorldHint, 'boolean', tool.name);
   }
+});
+
+test('a missed search can suggest a name without relaxing filters or counting a hit', async () => {
+  const tools = await listTools();
+  const search = (args: Record<string, unknown>) => callAndCheckOutput('lolly_list_tools', args, tools);
+  const q = 'Make a QR Code for Exampletown';
+  const missed = await search({ q, limit: 1, format: 'svg' });
+  assert.deepEqual(missed, { count: 0, tools: [], suggestion: { id: 'qr-code', name: 'QR Code' } });
+  assert.deepEqual(await search({ q, format: 'unsupported-format' }), { count: 0, tools: [] });
+  assert.equal((await search({ q: 'qr-code' })).suggestion, undefined);
+});
+
+test('suggestions require a whole word in exactly one listed tool name or id', () => {
+  const tool = { id: 'draw-otter', name: 'Draw Otter', status: 'official', version: '1', formats: ['svg'] };
+  const both = [tool, { ...tool, id: 'draw-fox', name: 'Draw Fox' }];
+  assert.deepEqual(suggestToolName('Happy OTTER, please', both), { id: tool.id, name: tool.name });
+  assert.equal(suggestToolName('draw a mascot', both), undefined);
+  assert.equal(suggestToolName('pottery', both), undefined);
+  assert.equal(suggestToolName('Otter', [{ ...tool, listed: false }]), undefined);
+  assert.equal(suggestToolName('Otter'.padEnd(513), both), undefined);
 });
 
 test('representative tools return structuredContent conforming to their outputSchema', async () => {

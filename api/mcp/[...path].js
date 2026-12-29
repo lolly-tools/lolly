@@ -214910,6 +214910,16 @@ async function listTools(filter = {}) {
   const limit3 = Math.min(100, Math.max(1, Math.floor(filter.limit)));
   return matches3.slice(0, limit3);
 }
+function suggestToolName(q, tools) {
+  if (!q || q.length > 512) return;
+  const words6 = (text15) => text15.normalize("NFC").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const terms2 = new Set(words6(q).filter((word) => word.length >= 4));
+  if (!terms2.size) return;
+  const matches3 = tools.filter((tool) => tool.listed !== false && words6(tool.id + " " + tool.name).some((word) => terms2.has(word)));
+  if (matches3.length !== 1) return;
+  const { id: id5, name } = matches3[0];
+  return { id: id5, name };
+}
 var TEMPLATE_ID_RE = /^[a-z0-9-]+$/;
 async function listToolTemplates(toolId) {
   const entry2 = (await loadIndex()).tools.find((tool) => tool.id === toolId);
@@ -226201,6 +226211,12 @@ var LIST_TOOLS_OUTPUT_SCHEMA = {
   description: "Matching tools from the active catalog.",
   properties: {
     count: desc(INT2, "Number of matching tools returned."),
+    suggestion: desc({
+      type: "object",
+      properties: { id: desc(STR2, "Tool id to check."), name: desc(STR2, "Tool display name.") },
+      required: ["id", "name"],
+      additionalProperties: false
+    }, "Possible name match when no tool matched all search words. Check before use."),
     tools: desc({
       type: "array",
       items: {
@@ -228504,7 +228520,7 @@ var chatProperties = {
 var chatTool = {
   name: "lolly_chat_edit",
   title: "Edit a Lolly draft",
-  description: 'Create or edit a temporary draft. Start a public QR with {"patch":{"url":"https://example.org","color":"#112233"}}. For the next edit send only draftId, revision and patch. Returns a PNG and editor link. Never put private data in public links. Public drafts expire after 30 minutes (max 256 per process). Use lolly_render for final files or lolly_build_url for a stateless link.',
+  description: 'Create or edit a temporary draft. For unfamiliar public tools start with toolId, patch {} and textOnly true to get editable controls. Change only those fields. Start a public QR with {"patch":{"url":"https://example.org","color":"#112233"}}. For the next edit send only draftId, revision and patch. Returns a PNG and editor link. Never put private data in public links. Public drafts expire after 30 minutes (max 256 per process). Use lolly_render for final files or lolly_build_url for a stateless link.',
   inputSchema: { type: "object", properties: chatProperties, additionalProperties: false },
   outputSchema: CHAT_EDIT_OUTPUT_SCHEMA,
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -228634,7 +228650,7 @@ async function editChat(args, render2, base, work) {
       return typeof hex4 === "string" && approved?.some((p) => p.value.toLowerCase() === hex4.toLowerCase());
     });
     if (!coloursAllowed()) return chatFailure("Choose an approved colour.");
-    const controls = current.map(({ id: id5, type, label: label6, value: value2, options: options2, required, pattern, min, max, step, maxLength, swatchesOnly }) => ({
+    const controls = current.map(({ id: id5, type, label: label6, help, value: value2, options: options2, required, pattern, min, max, step, maxLength, swatchesOnly }) => ({
       id: id5,
       type,
       label: label6,
@@ -228644,6 +228660,7 @@ async function editChat(args, render2, base, work) {
       max,
       step,
       maxLength,
+      ...help && help.length <= 280 ? { help } : {},
       options: options2?.map((o) => ({ label: o.label, value: o.value })),
       ...type === "color" && swatches.length ? { palette: cardPalette(value2) } : {},
       ...type === "color" && (swatchesOnly || work?.brandOnly) ? { brandOnly: true } : {},
@@ -236948,7 +236965,7 @@ var TOOL_DEFS = [
     inputSchema: {
       type: "object",
       properties: {
-        q: { type: "string", description: "Free-text search over id/name/description." },
+        q: { type: "string", description: "Use a short keyword or tool name. An empty result may include a suggested tool to check." },
         status: { type: "string", enum: ["official", "community", "experimental"], description: "Only tools with this release status." },
         category: { type: "string", description: "Only tools in this catalog category, such as studio, chart, utility or print." },
         format: { type: "string", description: "Only tools that can output this format." },
@@ -237594,9 +237611,11 @@ async function callTool(name, args, holdResult, workChat) {
           }
         });
       case "lolly_list_tools": {
-        const tools = await listTools(args);
+        const filter = args;
+        const tools = await listTools(filter);
+        const suggestion = !tools.length && filter.q ? suggestToolName(filter.q, await listTools({ ...filter, q: void 0, limit: void 0 })) : void 0;
         const lines = tools.map((t) => `\u2022 ${t.id} - ${t.name} [${t.status}] \xB7 formats: ${(t.formats ?? []).join(", ")} \xB7 ${t.width}\xD7${t.height}`);
-        const summary = `${tools.length} tool(s):
+        const summary = suggestion ? `No exact match. Did you mean ${suggestion.name} (${suggestion.id})? Check with lolly_describe_tool.` : `${tools.length} tool(s):
 ${lines.join("\n")}`;
         const items2 = tools.map((t) => ({ id: t.id, name: t.name, description: t.description, status: t.status, formats: t.formats, width: t.width, height: t.height, exportable: t.exportable }));
         return {
@@ -237604,7 +237623,7 @@ ${lines.join("\n")}`;
             { type: "text", text: summary },
             { type: "text", text: JSON.stringify(items2, null, 2) }
           ],
-          structuredContent: { count: items2.length, tools: items2 }
+          structuredContent: { count: items2.length, tools: items2, ...suggestion ? { suggestion } : {} }
         };
       }
       case "lolly_describe_tool": {

@@ -50,6 +50,7 @@ export interface CatalogEntry {
   preview?: string;
   personalized?: boolean;
   featured?: unknown;
+  listed?: boolean;
   tags?: string[];
   templates?: CatalogTemplate[];
 }
@@ -115,6 +116,20 @@ export async function listTools(filter: ListFilter = {}): Promise<CatalogEntry[]
   if (filter.limit === undefined) return matches;
   const limit = Math.min(100, Math.max(1, Math.floor(filter.limit)));
   return matches.slice(0, limit);
+}
+
+/** Suggest one name on a missed search, never a substitute for a requested tool.
+ * Ignore prose and fragments. A word shared by several tools cannot identify one. */
+export function suggestToolName(q: string, tools: readonly CatalogEntry[]) {
+  if (!q || q.length > 512) return;
+  const words = (text: string) => text.normalize('NFC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const terms = new Set(words(q).filter(word => word.length >= 4));
+  if (!terms.size) return;
+  const matches = tools.filter(tool => tool.listed !== false
+    && words(tool.id + ' ' + tool.name).some(word => terms.has(word)));
+  if (matches.length !== 1) return;
+  const { id, name } = matches[0]!;
+  return { id, name };
 }
 
 const TEMPLATE_ID_RE = /^[a-z0-9-]+$/;

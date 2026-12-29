@@ -27,7 +27,7 @@ const chatProperties = {
 };
 export const chatTool: McpToolDef = {
   name: 'lolly_chat_edit', title: 'Edit a Lolly draft',
-  description: 'Create or edit a temporary draft. Start a public QR with {"patch":{"url":"https://example.org","color":"#112233"}}. For the next edit send only draftId, revision and patch. Returns a PNG and editor link. Never put private data in public links. Public drafts expire after 30 minutes (max 256 per process). Use lolly_render for final files or lolly_build_url for a stateless link.',
+  description: 'Create or edit a temporary draft. For unfamiliar public tools start with toolId, patch {} and textOnly true to get editable controls. Change only those fields. Start a public QR with {"patch":{"url":"https://example.org","color":"#112233"}}. For the next edit send only draftId, revision and patch. Returns a PNG and editor link. Never put private data in public links. Public drafts expire after 30 minutes (max 256 per process). Use lolly_render for final files or lolly_build_url for a stateless link.',
   inputSchema: { type: 'object', properties: chatProperties, additionalProperties: false },
   outputSchema: CHAT_EDIT_OUTPUT_SCHEMA,
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -210,8 +210,9 @@ export async function editChat(args: Values, render: LookRender, base: string, w
       return typeof hex === 'string' && approved?.some(p => p.value.toLowerCase() === hex.toLowerCase());
     });
     if (!coloursAllowed()) return chatFailure('Choose an approved colour.');
-    const controls = current.map(({ id, type, label, value, options, required, pattern, min, max, step, maxLength, swatchesOnly }) => ({
+    const controls = current.map(({ id, type, label, help, value, options, required, pattern, min, max, step, maxLength, swatchesOnly }) => ({
       id, type, label, required, pattern, min, max, step, maxLength,
+      ...(help && help.length <= 280 ? { help } : {}),
       options: options?.map(o => ({ label: o.label, value: o.value })),
       ...(type === 'color' && swatches.length ? { palette: cardPalette(value) } : {}),
       ...(type === 'color' && (swatchesOnly || work?.brandOnly) ? { brandOnly: true } : {}),
