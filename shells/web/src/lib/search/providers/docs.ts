@@ -69,6 +69,7 @@ export function createDocsProvider(): SearchProvider {
           // the page title leads and needs no subtitle repeating it.
           title: rec.h || rec.t,
           ...(rec.h ? { subtitle: rec.t } : {}),
+          ...(rec.e ? { english: true as const } : {}),
           href: docsAppHrefFor(rec),
           score,
         });
