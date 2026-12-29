@@ -74,7 +74,36 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "First steps",
-      "headingId": "quickstart"
+      "headingId": "quickstart",
+      "description": "Open a finished piece, change the words and export your own. Then add your brand, bring in your files and make many from one spreadsheet. No account needed."
+    },
+    {
+      "slug": "examples",
+      "title": "Examples",
+      "searchTitle": "Examples of posters, slides, charts and signs",
+      "keywords": "gallery, inspiration, ideas, flyer, invitation",
+      "src": "examples.md",
+      "description": "Posters, tickets, signs, social posts, slides, charts, maps, certificates and QR codes made in Lolly. Open one, change the words and export your own.",
+      "section": "start",
+      "path": "start/examples",
+      "icon": "photos",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "First steps"
+    },
+    {
+      "slug": "whats-new",
+      "title": "What's new",
+      "searchTitle": "What's new in Lolly",
+      "keywords": "release notes, changelog, new features, updates",
+      "src": "whats-new.md",
+      "description": "New in Lolly: 98 free photos, 41 landscapes in 3D, camera flights through a drawing, maps of any city, edits by asking and one invite link for a team.",
+      "section": "start",
+      "path": "start/whats-new",
+      "icon": "star",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "First steps"
     },
     {
       "slug": "what-is-lolly",
@@ -127,15 +156,15 @@
     {
       "slug": "make-something",
       "title": "Make your first file",
-      "keywords": "qr code generator, barcode, podcast, audiogram, halftone",
+      "keywords": "first file, beginner, quote card, podcast",
       "src": "make-something.md",
-      "description": "Make a QR code for a web address, download it, check that it scans, and save an editable copy you can reopen from Projects. No account needed.",
+      "description": "Change a quote card, download the picture and keep a copy you can edit later. Three short steps in the browser or the app, with no account.",
       "section": "start",
       "path": "start/make-something",
       "icon": "pentool",
       "aliases": [],
       "tools": [
-        "qr-code"
+        "quote-card"
       ],
       "contentLicense": "CC-BY-SA-4.0",
       "renderer": "renderMakeSomethingPage",
@@ -270,6 +299,23 @@
       "group": "Design and templates"
     },
     {
+      "slug": "qr-codes",
+      "title": "Make a QR code with your logo",
+      "searchTitle": "Free QR code generator with your logo",
+      "keywords": "qr code generator, qr code maker, barcode, wifi qr code",
+      "src": "qr-codes.md",
+      "description": "Make a QR code in your colours with your logo in the centre. Free, with no account, no expiry and no tracking link. Download SVG, PDF or PNG.",
+      "section": "create",
+      "path": "create/qr-codes",
+      "icon": "photos",
+      "aliases": [],
+      "tools": [
+        "qr-code"
+      ],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Design and templates"
+    },
+    {
       "slug": "builders",
       "title": "Automate",
       "searchTitle": "Automate design with links, the CLI and MCP",
@@ -290,7 +336,7 @@
       "searchTitle": "Manage Lolly for your organisation",
       "src": "operators.md",
       "isHub": true,
-      "description": "Run Lolly for a team with Lolly Work: access, roles and policy, shared assets, approvals and the data each part keeps.",
+      "description": "A tour of Lolly Work for the people who run it: invite a team, connect a library, approve work, set up partners, update and back up.",
       "section": "manage",
       "path": "manage/organisation-management",
       "icon": "checklist",
@@ -589,7 +635,7 @@
       "slug": "kinds-of-communication",
       "title": "One brand, several kinds of communication",
       "src": "kinds-of-communication.md",
-      "description": "Campaigns, offers, notices, local and partner pieces under one master brand: what each keeps fixed, what Lolly holds today and what it does not do yet.",
+      "description": "Give each kind of communication its own look under one master brand: campaigns, offers, notices, local pieces and pieces made with a partner.",
       "section": "create",
       "path": "create/kinds-of-communication",
       "icon": "layers",
@@ -1092,7 +1138,7 @@
       "slug": "collaborating-with-agents",
       "title": "Collaborating with agents",
       "src": "collaborating-with-agents.md",
-      "description": "Use AI models and agents you already own on your phone, browser or computer to draft copy, fill charts, lift cutouts and co-edit designs while Lolly holds your brand rules steady.",
+      "description": "Use the AI model you already have, on a phone, in a browser or on a computer, to draft copy, fill charts and edit designs that follow your brand.",
       "section": "create",
       "path": "create/collaborating-with-agents",
       "icon": "sparkle",
@@ -1159,7 +1205,7 @@
       ],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Collaborate and export",
-      "description": "Pick the right format for a screen, a printer or another app, set its size and print marks, export many files at once, and see what travels with each file."
+      "description": "Pick the right format for a screen, a printer or another app, set its size and print marks, export many files at once and check what each file includes."
     },
     {
       "slug": "email",
@@ -1394,7 +1440,7 @@
       "slug": "visual-intent",
       "title": "Start from what the piece has to do",
       "src": "visual-intent.md",
-      "description": "Say what a piece has to do, where it will be seen and what it has to say. Lolly chooses the tool for each surface, says why, with no model in the path.",
+      "description": "Describe what a piece is for and where people will see it. Lolly picks the tool for each size and gives the reason, without an AI model.",
       "section": "build",
       "path": "build/visual-intent",
       "icon": "document",
@@ -1460,7 +1506,7 @@
       "title": "Reproducibility",
       "searchTitle": "Make the same file again from its URL",
       "src": "reproducibility.md",
-      "description": "The URL is the artifact: every input travels as parameters, so a link re-renders next year, and the limits of what a bare link can carry.",
+      "description": "A Lolly link has every input in its address, so you can draw the file again next year. What a link leaves out, and how to keep the rest.",
       "section": "build",
       "path": "build/reproducibility",
       "icon": "link",
@@ -1644,7 +1690,7 @@
       "searchTitle": "Open and fill in any Lolly tool from a URL",
       "keywords": "share link, query string, embed, deep link, image from url",
       "src": "url-mode.md",
-      "description": "Every Lolly tool opens from a link that holds your choices: read a link, use it on the command line, share, embed or automate, and pack a long one.",
+      "description": "Every Lolly tool opens from a link with your choices in the address. Read a link, use it on the command line, share, embed, automate or shorten one.",
       "section": "build",
       "path": "build/url-mode",
       "icon": "link",
@@ -1668,7 +1714,7 @@
       "slug": "url-parameters",
       "title": "Reserved URL parameters",
       "src": "url-parameters.md",
-      "description": "Every reserved word a Lolly link can carry, grouped by job, with where each one works and the page that explains it.",
+      "description": "Every reserved word you can put in a Lolly link, grouped by job, with where each one works and the page that explains the setting.",
       "section": "build",
       "path": "build/url-parameters",
       "icon": "link",
@@ -1693,7 +1739,7 @@
       "slug": "url-app-links",
       "title": "App links and deep links",
       "src": "url-app-links.md",
-      "description": "Open any view of the app from a link, launch the installed app with lolly://, and see what a shared link carries.",
+      "description": "Open any view of the app from a link, start the installed app with lolly:// and see what a shared link includes.",
       "section": "build",
       "path": "build/url-app-links",
       "icon": "link",
@@ -1791,7 +1837,7 @@
       "slug": "cli-signing",
       "title": "Signing from the terminal",
       "src": "cli-signing.md",
-      "description": "Set up a real signing identity for the CLI, so files made from the terminal carry a verifiable name rather than an anonymous on-device key.",
+      "description": "Set up a signing identity for the CLI, so a file made from the terminal has a name people can verify and not an anonymous key from the device.",
       "section": "build",
       "path": "build/cli-signing",
       "icon": "seal",
@@ -1952,7 +1998,7 @@
       "slug": "build-obs",
       "title": "Linux packages",
       "src": "build-obs.md",
-      "description": "The RPM, deb, Flatpak and Arch recipes in the repository, what each package carries, building with no network, and what the Open Build Service would add.",
+      "description": "The RPM, deb, Flatpak and Arch recipes in the repository, what is in each package, how to build with no network and what the Open Build Service would add.",
       "section": "build",
       "path": "build/build-obs",
       "icon": "box",
@@ -1990,15 +2036,16 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "isHub": true,
-      "headingId": "deploy-operate"
+      "headingId": "deploy-operate",
+      "description": "Choose how to run Lolly: Kubernetes and Rancher, one server, AWS, UpCloud, YunoHost or a static host, and what each one needs."
     },
     {
       "slug": "build-kubernetes",
-      "title": "Run on Kubernetes",
+      "title": "Lolly web app on Kubernetes",
       "searchTitle": "Self-host Lolly on Kubernetes",
       "keywords": "docker, container image, self host, azure, aks, eks, gke, rancher, k8s",
       "src": "build-kubernetes.md",
-      "description": "Install Lolly on your own cluster from the published images and Helm chart, turn on MCP or CA, build your own image, and use the lean and sovereign profiles.",
+      "description": "Install the Lolly web app on Kubernetes with Helm: pick a signed image, add TLS, turn on MCP or the certificate service and update by digest.",
       "section": "operate",
       "path": "operate/build-kubernetes",
       "icon": "box",
@@ -2010,7 +2057,7 @@
     },
     {
       "slug": "work-platform-deployment",
-      "title": "Install on Kubernetes",
+      "title": "Lolly Work on Kubernetes",
       "searchTitle": "Install Lolly Work on Kubernetes",
       "keywords": "helm, k8s, rancher, azure, aks, eks, gke",
       "src": "work/platform-deployment.md",
@@ -2020,7 +2067,7 @@
       "icon": "document",
       "aliases": [],
       "contentLicense": "MPL-2.0",
-      "description": "Try Lolly Work on a cluster in one command, then install it for production with Helm on K3s, RKE2 or Rancher, and prepare new SLES or openSUSE Leap hosts.",
+      "description": "Try Lolly Work on Kubernetes with one Helm command, then install it with PostgreSQL and single sign-on on K3s, RKE2 or Rancher.",
       "work": {
         "slug": "platform-deployment",
         "path": "platform-deployment.md",
@@ -2029,8 +2076,8 @@
     },
     {
       "slug": "deployment",
-      "title": "Choose a deployment",
-      "searchTitle": "Self-host Lolly: choose a deployment",
+      "title": "Host the Lolly web app",
+      "searchTitle": "Self-host Lolly on any static host",
       "keywords": "docker, docker compose, self host, hosting, on premises, azure, nginx, container",
       "src": "deployment.md",
       "section": "operate",
@@ -2039,7 +2086,7 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Hosting and installation",
-      "description": "Pick how Lolly reaches people: hand out the apps, host the web app on Kubernetes or any static server, or add Lolly Work."
+      "description": "Serve the Lolly web app from any static host, online or air-gapped: the routes, the six headers, the design system and the optional services."
     },
     {
       "slug": "sovereign-production",
@@ -2058,7 +2105,7 @@
       "slug": "configuration",
       "title": "Profiles, brands and tool configuration",
       "src": "configuration.md",
-      "description": "Everything that shapes a Lolly instance: which brand it wears, which tools it exposes, and what each tool may do on the device it runs on.",
+      "description": "Set an instance's brand, its tools, what each tool may do on a device and which features people see, in files you can review.",
       "section": "manage",
       "path": "manage/profiles-and-brands",
       "icon": "sliders",
@@ -2123,7 +2170,7 @@
       "title": "Data transfer",
       "keywords": "backup, restore, move to a new device",
       "src": "data-transfer.md",
-      "description": "The lolly-backup bundle format: what the zip holds, how versions are gated, how an import merges with existing work and what is checked.",
+      "description": "The lolly-backup bundle format: what is in the zip, how versions are checked, how an import merges with existing work and what is tested.",
       "section": "build",
       "path": "build/data-transfer",
       "icon": "convert",
@@ -2178,7 +2225,7 @@
       "slug": "legal",
       "title": "Lolly for legal teams",
       "src": "legal.md",
-      "description": "Redact, anonymise, strip and compress on the device the file already lives on, check what you were sent and read the licence, creative-rights and AI-marking positions stated plainly.",
+      "description": "Redact, anonymise, strip and compress a file on your own device, check a file you were sent and read Lolly's licence, rights and AI marking positions.",
       "section": "create",
       "path": "create/legal",
       "icon": "lock",
@@ -2313,7 +2360,7 @@
       "title": "Inclusive Design",
       "keywords": "accessibility, a11y, screen reader, large text",
       "src": "inclusive-design.md",
-      "description": "Accessibility, language coverage and the ethical commitments Lolly holds itself to, with the tests that fail the build when one is broken.",
+      "description": "Accessibility settings, more than 25 languages and Lolly's ethical commitments, with the tests that fail the build when one is broken.",
       "section": "trust",
       "path": "trust/inclusive-design",
       "icon": "people",
@@ -2880,9 +2927,9 @@
     },
     {
       "slug": "partner-portals-mcp",
-      "title": "Co-Branded Partner Portals and Partner MCP Tokens",
+      "title": "Co-branded partner portals and agent tokens",
       "src": "partner-portals-mcp.md",
-      "description": "Compare standalone co-branding with Lolly Work partner programmes and scoped lwt_... MCP service tokens, limits, resources, and revocation rules.",
+      "description": "Give each partner company a co-branded workspace and its AI agents an MCP token, with scopes, limits and what stops when access ends.",
       "section": "manage",
       "secondarySections": [
         "create",
@@ -3885,6 +3932,7 @@
     "repository": "https://github.com/lolly-tools/lolly-work",
     "commit": "9c28dd11ff3750b6b9de54fc600718004c9ef239",
     "version": "1.3.1",
-    "chart": "1.3.1"
+    "chart": "1.3.1",
+    "package": "1.3.0"
   }
 }

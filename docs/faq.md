@@ -17,112 +17,103 @@ English order.
 
 **We built Lolly for ourselves.** SUSE needed thousands of on-brand files, made without handing anything to outside services. So we built a tool that does all of it on the device, and released it as open source, like everything else we make. We keep maintaining it because we use it every day. **There is no obligation:** everything here works with or without us.
 
-That line is drawn in the licence, not in a promise: anything that runs locally is free, forever. A released version is licensed so it cannot be taken back. No contributor agreement could relicense anyone's work.
+Every released version keeps its open-source licence, so no one can take back a copy you already use.
 
 ## How much is SUSE keeping private? (aka when is the rug-pull)
 
-The engine, the shells, the schemas and the brand-agnostic tools are open source. SUSE's trademarks and branded tools stay private and are already separated out. The public instance at [lolly.tools](https://lolly.tools) runs [Lolly Demo](/info/lolly-demo.html), Lolly's own design system.
+The engine, the apps, the schemas and the general tools are open source. SUSE keeps its trademarks, its branded tools and the work that connects Lolly to SUSE's own IT systems private.
 
-Nothing here rests on a promise: every released version stays open source. When another company closed its enterprise Linux sources in 2023, SUSE co-founded [OpenELA](https://openela.org) to keep that code open. This project inherits that stance.
-
-SUSE *is* building internal tooling to connect Lolly to its own IT systems. That is SUSE's internal set-up, not a split between public and private development. Lolly also aims to be built through [Open Build Service](https://openbuildservice.org/), with secure supply-chain artifacts delivered by the [SUSE Application Collection](https://apps.rancher.io/applications).
+When another company closed its enterprise Linux sources in 2023, SUSE co-founded [OpenELA](https://openela.org) to keep that code open.
 
 ## Why the name "Lolly Tools"?
 
-**Lolly** because freedom is sweet, and because in Australia, New Zealand and Britain a lolly is a sweet.
-
-**Tools** because a tool sits still until you pick it up. It does not run when you are not using it, and it does not watch you while you are.
+In Australia, New Zealand and Britain, a lolly is a sweet. A tool waits until you pick it up, and Lolly does not run or watch you between uses.
 
 ## Why is everything green?
 
-lolly.tools opens in [Lolly Demo](/info/lolly-demo.html), Lolly's own sample design system, whose lead colour is green. Switch to **Lolly Starter**, a blank design system, or to your own in [Settings → Design systems](/#/settings?focus=design-systems-section).
+lolly.tools opens in [Lolly Demo](/info/lolly-demo.html), a sample design system whose lead colour is green. Pick another [colourway](/info/colourways.html), or switch to your own design system in [Settings → Design systems](/#/settings?focus=design-systems-section).
 
 ## Can I use my own brand?
 
-Yes. **Lolly Design System Setup** (`#/start`) builds a design system from one colour, a design tokens file or a finished design. Every tool then draws with your design system. [Start](/info/quickstart.html#put-your-brand-in) walks through the three routes.
+Yes. **Lolly Design System Setup** (`#/start`) builds a design system from one colour, a design tokens file or a finished design. Every tool then uses that design system. [Put your brand in](/info/quickstart.html#put-your-brand-in) shows the steps.
 
-A design system your organisation or your build supplies is managed. It shows a lock and stays read-only. To change one, make an editable copy.
+A design system from your organisation has a lock and is read-only. Make an editable copy to change one.
 
 ## Where is the thing I made yesterday?
 
-If you pressed **Save as** or **Save**, your work is in **Projects** on the home screen, in the browser or app you saved from. If you only pressed **Download**, the file is in your browser's or system's downloads, and a copy is usually in **Assets**. Tools that [save as you work](/info/find-your-work.html#which-tools-save-as-you-work) also keep unsaved work in **Projects**. [Find and recover your work](/info/find-your-work.html) covers every case.
+- **You pressed Save or Save as:** open **Projects** on the home screen, in the same browser or app.
+- **You only pressed Download:** look in your downloads folder, then in **Assets**.
+
+[Find and recover your work](/info/find-your-work.html) covers every case.
 
 ## I closed the tab. Is my work gone?
 
-Saved work is still in **Projects**. Unsaved work is gone, except in the tools that save as you work, which keep it in **Projects** too. Next time, press **Save as** before you leave. See [If you closed the tab or left the tool](/info/find-your-work.html#if-you-closed-the-tab-or-left-the-tool).
+Saved work is in **Projects**. Some tools [save as you work](/info/find-your-work.html#which-tools-save-as-you-work), and their unsaved work is in **Projects** too. In the other tools, unsaved work is lost when you close the tab, so press **Save as** first.
 
 ## Can I share my work as a file instead of a link?
 
-Yes. When a link cannot carry everything, such as your own photos or long text, the Share dialog says what would go missing and offers a **.lolly** file. That one file has the design, the images it uses and, if you choose, the tool.
+Yes. Choose a **.lolly** file in the Share dialog when the piece has your own photos or a lot of text. One file holds the design, its images and, if you choose, the tool.
 
-You decide how much travels. Your name and details go in only if your profile opts in. Licensed art is held back unless you choose to include the art. Whoever opens a file that carries a tool is asked whether they trust the tool before it can run. See [Sharing your work](/info/using.html#sharing-your-work).
+Your name goes in only if your profile allows that. Licensed art is left out unless you include the art yourself. [Sharing your work](/info/using.html#sharing-your-work) explains each choice.
 
 ## What do my profile details do?
 
-Your details in **Settings** pre-fill the tools that ask for them, such as a name on a badge. They stay on this device. Nothing goes into what you make unless you turn on the opt-in. Then the details you pick are sealed in and name you as the source.
-
-Sharing and Sync send only the content you choose. On an organisation's Lolly Work instance, shared sessions and governed work also go to that server. See [Privacy](/info/privacy.html).
+They fill in tools that ask for them, such as the name on a badge. They stay on your device and are left out of your files unless you turn on that option. [Privacy](/info/privacy.html) lists what Sync and Lolly Work send.
 
 ## How do I get the mobile or desktop apps?
 
-Download them from [Install Lolly](/info/install.html). The page lists every build for macOS, Windows, Linux and Android, and shows how to check the file you downloaded. iPhone and iPad get **Lolly** from the [App Store](https://apps.apple.com/app/id6836763603).
+[Install Lolly](/info/install.html) has the downloads for macOS, Windows, Linux and Android. On iPhone and iPad, get **Lolly** from the [App Store](https://apps.apple.com/app/id6836763603).
 
-Anyone can also build and hand out their own copy of the app, with the tools and settings their audience needs. The [Build Guide](/info/build-guide.html) shows how.
+Your organisation can also build its own copy of the app: see the [Build Guide](/info/build-guide.html).
 
 ## Lolly says it requires WebGPU. What can I do?
 
-The web app draws with WebGPU, a graphics feature of current browsers, and checks for WebGPU before opening a tool. Try these in order:
+Lolly draws with WebGPU, a graphics feature of current browsers. Try these in order:
 
-1. Update your browser to its current version.
+1. Update your browser.
 2. Turn on graphics or hardware acceleration in the browser's settings, then restart the browser.
-3. Try a tested browser: [Supported environments](/info/supported-environments.html) lists them.
-4. On a Mac, iPhone or iPad, [install the app](/info/install.html) instead.
+3. Use a [tested browser](/info/supported-environments.html).
+4. On a Mac, iPhone or iPad, [install the app](/info/install.html).
 
 ## Can Lolly edit and render my Figma, Penpot, Illustrator or InDesign files?
 
-Yes. Open the **Design** tool and click **Import a design**: it accepts a native Figma **.fig** (Save local copy), a Penpot **.penpot** export, an Illustrator **.ai** or **.pdf**, an InDesign **.idml** or **.indd**, an Affinity document, a Photoshop **.psd**, a PowerPoint **.pptx**, a CAD **.dxf** or **any SVG** ([every format it reads](/info/design-import.html#what-comes-in-from-each-app)). You need no account, no plugin and no design app licence.
+Yes. In **Lolly Design**, choose **Import a design** and pick the file: Figma **.fig**, Penpot **.penpot**, Illustrator **.ai**, InDesign **.idml** or **.indd**, Photoshop **.psd**, PowerPoint **.pptx**, **.pdf**, **.dxf**, an Affinity document or **any SVG**. You need no account, plugin or design app licence.
 
-![Lolly Design's open canvas - Import a design sits in the toolbar's Lolly menu](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
-
-Layers arrive as editable boxes. Text stays retypable, shapes stay shapes and images join your library. Once the layout is saved, **Share with rules** can turn it into a tool anyone with Lolly can refill. See [Import a design](/info/design-import.html).
+Text stays editable and images join your library. [Import a design](/info/design-import.html) lists what comes in from each app.
 
 ## Can two people work on the same design without the internet?
 
-Yes. One person shares an invite (a link, a QR code or a short code) and the other accepts. Both devices then hold the same session live, with presence and focus rings. This works on any shared network, including a phone hotspot, because no server is in the middle. See [Working together](/info/collaborate.html). For colleagues on different networks, an organisation's Lolly Work instance provides authenticated work collabs.
+Yes, on the same network, including a phone hotspot. One person shares an invite as a link, a QR code or a short code, and the other accepts. For people on different networks, use Lolly Work. See [Working together](/info/collaborate.html).
 
-## What are the feature flags?
+## How do I turn a feature on or off?
 
-Feature flags turn parts of Lolly on or off. In standalone use, you choose your personal settings. An organisation using Lolly Work can set defaults or hide selected switches under its policy, and managed controls are labelled. See [Use Lolly at your organisation](/info/organisation.html).
-
-![Personal feature flags in the standalone app; organisation policy can govern selected switches](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dfeature-flags&width=1440&height=1800&dpi=192&waitMs=2000&format=svg&cropSelector=%23feature-flags-section&walker=1&dark=1&filename=pd-feature-flags)
+Open [Settings → Additional options](/#/settings?focus=feature-flags-section) and use the switches. Your organisation can set some of them for you, and those are labelled.
 
 ## What makes utilities different from tools?
 
-A utility does one quick job on a file you already have, such as compressing a PDF, converting a photo or stripping hidden data. Many run on your device with nothing uploaded. Utilities keep inside Lolly the jobs people usually hand to a random website. Compressing a contract, converting holiday photos with their location still inside or pasting a token into an online formatter should not mean giving the file to a site with unknown retention, jurisdiction and business model. [Lolly Utilities](/info/utilities.html) lists them, and [The trade we never agreed to](/info/status-quo.html) tells the story behind them.
+A tool makes something new. A utility does one job on a file you already have, such as compressing a PDF, converting a photo or removing hidden data. Your file stays on your device, so a contract or a family photo does not go to a website you do not know. [See the utilities](/info/utilities.html).
 
 ![The Utilities view: Lolly Strip Hidden Data, Compress PDF, Lolly Convert and the other on-device jobs, all in one place](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
 
 ## Can our organisation use SSO, shared projects and approvals?
 
-Yes, with **Lolly Work**, the organisation server of the same open-source project. It runs separately and adds single sign-on through your identity provider, SCIM provisioning, group permissions, shared projects and assets, live work collabs, approvals and audit records. The everyday app still works on its own.
+Yes, with **Lolly Work**, an open-source server your organisation runs. It adds single sign-on, shared projects and assets, approvals and audit records.
 
-[Use Lolly at your organisation](/info/organisation.html) covers signing in and finding shared work. [Deployment](/info/deployment.html#organisation-services-with-lolly-work) covers setting up Lolly Work. Shared content and organisation records follow that instance's privacy and retention policies.
+If your organisation already has Lolly Work, read [Use Lolly at your organisation](/info/organisation.html). To set up a server, start with [Deploy Lolly Work](/info/work-deployment.html).
 
 ## What hurdles could I expect adopting Lolly?
 
-Mostly change in how a team produces work, not technology. A team that wants a governed set of tools needs someone to author its design system and the first templates. Anyone can still make their own tools in Lolly Design on day one, with no git required. Existing processes keep working even when their output is off-brand. Converting one visible output well, with before and after side by side, makes the case faster than a plan.
+Changing how a team works takes longer than the installation. Someone needs to set up the design system and the first templates. Start with one piece your team makes often, and compare the old version with the new one.
 
-[Adoption & Governance](/info/adoption-governance.html) covers onboarding by role, how to measure a pilot and what a governance process can look like.
+[Adoption and governance](/info/adoption-governance.html) covers roles, pilots and what to measure.
 
 ## Was Lolly "vibe coded"?
 
-Lolly was developed with AI-assisted coding, AI-assisted discovery and, in many places, AI-assisted content, using a mix of models and vendors, including those from public-cloud frontier companies. A human created the architecture, curated the code with intention and art directed the experience.
+People and AI models built Lolly together. A person created the architecture, reviewed the code and directed the art. Several models from different companies helped with code, research and, in many places, the content.
 
-A high or critical advisory in Lolly's dependencies blocks CI. An advisory that cannot be fixed yet is held back only as an approved exception with a written reason. [SECURITY.md](https://github.com/lolly-tools/lolly/blob/main/SECURITY.md#dependency-audit-exceptions) lists each exception held today, and the [release notes](https://github.com/lolly-tools/lolly/releases) list the ones each release carries. SECURITY.md also says how to report a vulnerability.
+A high or critical advisory in Lolly's dependencies blocks a release. An exception needs approval and a written reason. [SECURITY.md](https://github.com/lolly-tools/lolly/blob/main/SECURITY.md#dependency-audit-exceptions) lists the current ones and explains how to report a vulnerability.
 
-Checks in the build also reject wording that reads as machine-made in the code comments, the app and these docs, to keep the text plain for every reader. A side effect is that a detector may find it harder to tell which text a model wrote. We did not set out to cause that.
-
-Most importantly, Lolly stands on the shoulders of decades of open source work by experts around the world.
+The build also rejects wording that reads as machine-made in the code comments, the app and these docs, to keep the text plain. A side effect is that a detector may find it harder to tell which text a model wrote. We did not set out to cause that.
 
 **Generative AI disclosure:**
 
@@ -139,15 +130,15 @@ This list does not include models vendored into Lolly.
 
 ## Where did the SUSE-branded tools go?
 
-They live in a separate, private repository. A public clone does not fetch the SUSE brand pack, so a build from it uses the neutral `lolly-start` profile unless you choose another. That profile has the brand-agnostic community tools and a blank brand you fill in with your own. [lolly.tools](https://lolly.tools) is built with the `lolly-demo` profile and opens in [Lolly Demo](/info/lolly-demo.html), Lolly's own design system. SUSE operates its own instance to protect its trademarks.
+They are in a private repository, because they carry SUSE's trademarks. A public copy of Lolly has the general tools and a blank design system for you to fill in.
 
 ## What flavour is that Lolly logo?
 
-Some say Lime, others say Mint and sometimes Apple. Lolly brings the sweetness, and you make the flavour.
+Lime, mint or apple, depending on who you ask.
 
 ## What does Lolly mean by content sovereignty?
 
-Control over how your content is created, governed, stored and moved across the systems you choose. Lolly supports local production, editable work and portable tools. Lolly Work adds organisation-controlled shared services. Source licences, available dependencies and the workflow's data flows still matter. [What is content sovereignty?](/info/content-sovereignty.html) explains each control and its limits.
+You control how your content is made, stored and moved, and which systems it goes through. [Content sovereignty](/info/content-sovereignty.html) explains each control and its limits.
 
 ## Can we keep our existing DAM?
 

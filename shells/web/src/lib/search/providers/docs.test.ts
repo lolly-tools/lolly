@@ -149,6 +149,15 @@ test('locale base path: a non-English session fetches under /info/<lang>/ but li
   }
 });
 
+test('a page that is still in English is marked, and other hits are not', async () => {
+  fetchImpl = async () => ({ ok: true, json: async () => [
+    { p: 'a', t: 'Couleurs', h: 'Contrast', a: 'contrast', x: 'contrast of two colours', e: 1 },
+    { p: 'b', t: 'Contrast', h: '', a: '', x: 'le contraste' },
+  ] });
+  const hits = await createDocsProvider().search(tokenize('contrast'), 10);
+  assert.deepEqual(hits.map((hit) => [hit.href, hit.english]).sort(), [['#/docs/a?h=contrast', true], ['#/docs/b', undefined]]);
+});
+
 test('failure resolves [] forever - one fetch, no retry storm, nothing thrown', async () => {
   fetchImpl = async () => { throw new Error('offline'); };
   fetchCalls.length = 0;

@@ -56,8 +56,9 @@ export interface DocsRegistry {
   sections: DocsSection[];
   pages: DocsPage[];
   /** The Lolly Work release these guides describe: its commit, version and Helm chart version
-   *  (read by the %work{version} and %work{chart} tokens, docs/version-tokens.ts). */
-  workImport: { repository: string; commit: string; version: string; chart: string };
+   *  and the release its ready-made packages install (read by the %work{...} tokens,
+   *  docs/version-tokens.ts). */
+  workImport: { repository: string; commit: string; version: string; chart: string; package: string };
 }
 
 export const DOCS_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -80,6 +81,7 @@ export function validateRegistry(registry: DocsRegistry, root = DOCS_ROOT): void
     || !/^[a-f0-9]{40}$/.test(registry.workImport.commit)
     || !registry.workImport.version
     || !registry.workImport.chart
+    || !registry.workImport.package
   ) {
     throw new Error('The documentation manifest must record the Lolly Work repository, commit, version and chart.');
   }

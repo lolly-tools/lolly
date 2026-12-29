@@ -113,6 +113,7 @@ test('the public exercise links each SVG to its recorded edit and the same porta
     assert.equal(params.get('animal'), 'tako');
     assert.equal(params.get('pose'), 'phone');
     assert.equal(params.get('medium'), i === 0 ? 'vector' : 'clay');
+    assert.equal(JSON.parse(params.get('_themes')!)[''], 'dark');
     assert.equal(JSON.parse(params.get('_themes')!).colourway, i === 2 ? 'spring' : 'spearmint');
   }
   const files = bundledToolFiles(readLollyFile(archive['fauna-mascots.lolly']!, { allowTool: true }));

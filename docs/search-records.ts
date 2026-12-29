@@ -52,11 +52,16 @@ export interface PageRecordOpts {
   /** The text shown under the page's own result, in place of its first words. The /info
    *  entrance opens with a menu, so it uses its description. */
   intro?: string;
+  /** The text is English inside another language's index. */
+  english?: boolean;
+  /** One record for the page and none for its sections. The generated format, conversion
+   *  and hub pages use it: their headings are the same on every page. */
+  pageOnly?: boolean;
 }
 
 /** A section heading (h2 to h4), or a question on the Questions & answers page. A question
  *  is a <summary>, so without the second form the index had one record for the whole page. */
-const SECTION = /<h([2-4])\s+id="([^"]*)"[^>]*>([\s\S]*?)<\/h\1>|<details class="faq-item" id="([^"]*)"[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>/g;
+const SECTION = /<h([2-4])\s+id="([^"]*)"[^>]*>([\s\S]*?)<\/h\1>|<details class="[^"]*\bfaq-item\b[^"]*" id="([^"]*)"[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>/g;
 /** The page's own title and trail. Both repeat what the result already shows. */
 const REPEATED = /<h1\b[^>]*>[\s\S]*?<\/h1>|<ol class="docs-crumbs[^>]*>[\s\S]*?<\/ol>/g;
 
@@ -65,6 +70,7 @@ export function indexSections(html: string, slug: string, title: string, opts: P
   const records: SearchRecord[] = [];
   const i = opts.icon ?? '';
   const k = opts.keywords ?? '';
+  const english = opts.english ? { e: 1 as const } : {};
   const marks = [...html.matchAll(SECTION)].map((m) => ({
     h: htmlToText(m[3] ?? m[5]!), a: m[2] ?? m[4]!, start: m.index, end: m.index + m[0].length,
   }));
@@ -73,13 +79,14 @@ export function indexSections(html: string, slug: string, title: string, opts: P
   // that intro is the best one-line answer to "what is this page".
   const lead = opts.intro?.slice(0, SEARCH_SNIPPET_MAX)
     ?? clipSnippet(htmlToText(html.slice(0, marks.length ? marks[0]!.start : html.length).replace(REPEATED, ' ')));
-  if (lead || k) records.push({ p: slug, t: title, h: '', a: '', x: lead, i, ...(k ? { k } : {}) });
+  if (lead || k) records.push({ p: slug, t: title, h: '', a: '', x: lead, i, ...(k ? { k } : {}), ...english });
 
+  if (opts.pageOnly) return records;
   marks.forEach((mark, n) => {
     const x = clipSnippet(htmlToText(html.slice(mark.end, marks[n + 1]?.start ?? html.length)));
     // A heading with no prose under it is still worth finding - it is a place in
     // the document. One with neither heading nor body is not.
-    if (mark.h || x) records.push({ p: slug, t: title, h: mark.h, a: mark.a, x, i });
+    if (mark.h || x) records.push({ p: slug, t: title, h: mark.h, a: mark.a, x, i, ...english });
   });
   return records;
 }

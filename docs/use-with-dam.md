@@ -1,6 +1,6 @@
 # Use Lolly with your existing DAM
 
-**Your digital asset management system can remain the source of record while Lolly helps people make new content from its approved assets.** Lolly Work connects a selected part of the library to Lolly tools, applies organisation access rules and adds shared review and delivery. Migration is optional.
+Keep your digital asset management system, and let people make new content from its approved assets in Lolly. Lolly Work connects a selected part of the library, applies your access rules and adds shared review and delivery. You do not have to migrate.
 
 This suits teams with a curated library and administrators who own its approval practices. They add production tools and keep those responsibilities visible.
 

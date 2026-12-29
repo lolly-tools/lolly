@@ -1,10 +1,10 @@
 # Automate with the Lolly Work API
 
-<a id="automate-with-the-work-api"></a>
-
 Your Lolly Work server renders on-brand files for a script, a pipeline or an agent, with the same
 tools, design system and policy as the Lolly apps. This page goes from a token to a finished file,
 then covers schemas, the document verbs, background jobs, batches and provider assets.
+
+<a id="automate-with-the-work-api"></a>
 
 Every other route the console, the `lw` CLI and the apps call is in the
 [Lolly Work API reference](api.md).

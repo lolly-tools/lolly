@@ -95,8 +95,9 @@ export interface RehostOpts {
 }
 
 /**
- * Move a parsed page's fragment into this document. The fragment's own class
- * list rides across, so the same stylesheet rules apply to the rehosted copy.
+ * Move a parsed page's fragment into this document. The rehosted copy keeps the
+ * fragment's class list, so the same stylesheet rules apply, and its lang and dir, so
+ * an English article inside a page in another language is still marked as English.
  */
 export function rehostFragment(fragment: Element, opts: RehostOpts = {}): HTMLElement {
   if (opts.strip) for (const el of [...fragment.querySelectorAll(opts.strip)]) el.remove();
@@ -104,6 +105,11 @@ export function rehostFragment(fragment: Element, opts: RehostOpts = {}): HTMLEl
   const imported = document.importNode(fragment, true) as HTMLElement;
   const node = document.createElement(opts.tag ?? 'article');
   node.className = imported.className;
+  // An article with no translation is marked as English on the built page's <main>.
+  for (const name of ['lang', 'dir']) {
+    const value = imported.getAttribute(name);
+    if (value) node.setAttribute(name, value);
+  }
   node.replaceChildren(...Array.from(imported.childNodes));
   return node;
 }

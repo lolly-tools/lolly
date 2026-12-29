@@ -1,9 +1,8 @@
 # Partner approvals
 
 ::: intro eti-stamp
-Every approval for partners is off by default. Turn on only the ones your organisation wants: each
-is a switch or a setting of its own. Partners and their agents can ask for a review, and deciding
-always stays with your own people.
+Approvals for partners are off by default. Turn on only the ones your organisation wants. Partners and
+their agents can ask for a review, and only your own people decide.
 :::
 
 ![Approvals you can turn on: contact edits to a company's details, kit changes by anyone and an agent's request about its own render each go to an approval chain, where your people decide.](/info/diagrams/work-partners/approval-paths.svg)

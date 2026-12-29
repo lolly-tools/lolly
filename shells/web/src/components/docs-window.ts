@@ -16,6 +16,7 @@ import '../styles/parts/docs.css';
 import '../styles/parts/docs-prose.css';
 import '../styles/parts/docs-hubs.css';
 import '../styles/parts/docs-components.css';
+import '../styles/parts/docs-language.css';
 import '../styles/parts/docs-credential-app.css';
 import { enhanceDocsCredentials } from '../lib/docs-credential.ts';
 import '../styles/parts/docs-window.css';
@@ -34,7 +35,9 @@ import { createDockWindow, type DockWindow } from '../lib/dock-window.ts';
 import { docsCopyLabels } from '../lib/docs-clipboard.ts';
 import { enhanceDocsReading } from '../lib/docs-enhance.ts';
 import { ensureLandingStyles } from '../lib/docs-landing.ts';
-import { extractPathways, extractSidebar, rewriteDocLinks, toAppHref, toReaderHref } from '../lib/docs-nav.ts';
+import {
+  adoptPageTitle, extractPathways, extractSidebar, markPageLanguage, rewriteDocLinks, toAppHref, toReaderHref,
+} from '../lib/docs-nav.ts';
 import {
   docPageTitle,
   fetchDocHtml,
@@ -276,6 +279,7 @@ function rebuildToc(doc?: Document, article?: HTMLElement): void {
       item.type = 'button';
       item.className = 'docs-win-toc-item';
       item.dataset.level = h.tagName.slice(1);
+      if (article.lang) { item.lang = article.lang; item.dir = article.dir; }
       item.textContent = h.textContent?.trim() ?? '';
       item.addEventListener('click', () => {
         setContentsOpen(false);
@@ -395,13 +399,9 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
   });
 
   if (!isLanding && !isImmersive && !node.querySelector('h1')) {
-    const bandTitle = [...doc.querySelectorAll('h1')].find((h) => !fragment.contains(h));
-    if (bandTitle) {
-      const h1 = document.importNode(bandTitle, true) as HTMLElement;
-      h1.classList.add('docs-page-title');
-      node.prepend(h1);
-    }
+    adoptPageTitle(doc, fragment, node);
   }
+  markPageLanguage(doc, node);
 
   const writeText = (text: string) => docsWindowSeams.copyText(text);
   const disposeMarks = enhanceDocsCredentials(node, { writeText });
@@ -414,8 +414,9 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
   readingCleanup = () => { disposeMarks(); disposeReading(); };
   bodyEl.replaceChildren(node);
   const langAttr = doc.documentElement.lang || lang;
+  // An English article in another language keeps the language of its own markup.
   for (const el of [node, tocEl]) {
-    if (!el) continue;
+    if (!el || (el === node && node.lang)) continue;
     el.lang = langAttr;
     el.dir = doc.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
   }

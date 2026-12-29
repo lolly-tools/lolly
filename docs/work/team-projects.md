@@ -1,8 +1,13 @@
 # Team projects
 
-A **project** is a folder of saved tool sessions; a **session** is one tool with its inputs,
-saved so colleagues can open the same work. Both live in the instance's store, so a session
-saved on a laptop opens on a phone after sign-in.
+Keep a team's work in a shared folder, so a colleague can open the same poster and carry on. Work saved on
+a laptop opens on a phone after you sign in.
+
+::: try festival-poster ticket lineup-screen
+:::
+
+A **project** is a folder of saved sessions. A **session** is one tool with its inputs. Lolly Work stores
+both, so the poster, the ticket and the screen for one event stay together.
 
 <!--i:eti-eye-->
 ## Who sees a project

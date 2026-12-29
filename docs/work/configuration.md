@@ -1,25 +1,24 @@
 # Lolly Work instance configuration
 
-<a id="work-instance-configuration"></a>
+Lolly Work reads its settings from a file, from environment variables and from the console. A change to
+the file or the environment needs a restart. A change in the console applies at once.
 
-A Lolly Work server takes its settings from three places. Knowing which one has a setting tells you
-whether changing it needs a restart, and whether the value is safe to keep in version control.
+<a id="work-instance-configuration"></a>
 
 ::: figure work-configuration-layers
 The file and the environment are read when the server starts; governance changes while it runs.
 :::
 
-- **`instance.json`** shapes the deployment: who can sign in, storage, limits and the render
+- **`instance.json`** sets who can sign in, storage, limits and the render
   worker. Helm, Compose and the standalone server read `./instance.json`, or the path in
   `LW_CONFIG`, when the server starts. Edit the file and restart; on Helm, update the ConfigMap
-  and roll the pods. The serverless function entrypoint reads the whole configuration from the
-  `LW_CONFIG_JSON` string instead ([environment variables](#serverless-entrypoint)).
+  and roll the pods.
 - **Environment variables** hold every secret: session and link keys, provider credentials,
   mail, webhook and signing keys. Secrets are never in the configuration file, so the file is
   safe to keep in version control.
-- **Governance** holds what changes day to day: grants, tool overlays, approval chains, feature
-  flags and provider exposure. Change it live in the console, or export and apply it as a
-  document; see [governance](governance.md).
+- **The console** has what changes day to day: grants, tool overlays, approval chains, feature
+  flags and provider exposure. You can
+  also export and apply these rules as a document; see [governance](governance.md).
 
 ![Feature-flag governance in the console: each flag's default state and whether people may change it](shots/feature-flags.svg)
 
@@ -96,7 +95,7 @@ Helm defaults to production; the evaluation overlay and example JSON select eval
 | `connectorOrigins` | *unset* | exact HTTPS origins (no paths, wildcards or credentials; at most 32) that the served shell's custom connectors may reach. Added to the shell's `connect-src` only; every other directive and header is unchanged. Use it where the ingress cannot replace response headers, for example a shared cluster with snippet annotations disabled. The shell build's `VITE_CONNECTOR_ORIGINS` must list the same origins, and each provider's CORS must allow the workspace origin |
 | `brandTokens` | *unset* | map source IDs (`mounted` or `profile:<name>`) to explicit tokens asset IDs; required when a source has multiple independent heads |
 | `connectPack` | *unset* | a `.lolly` instance pack to HOST from boot - a path relative to `pack` (or absolute). Seeded only before any durable branding decision, while no download is suppressed or hosted, so an ephemeral deploy offers `/connect/pack.lolly` without an owner ever uploading; an owner's own upload always wins, and a file naming a different instance base is refused loudly at seed time |
-| `inviteNote` | *unset* | one plain-text line shown on the invite page and at the end of copied invite messages, such as which sign-in to use when an organisation blocks one. Trimmed, at most 240 characters, no line breaks; an empty line is the same as unset. See [invite links](invitations.md#invite-links) |
+| `inviteNote` | *unset* | one plain-text line shown on the invite page and at the end of copied invite messages, such as which sign-in to use when an organisation blocks one. Trimmed, at most 240 characters, no line breaks; an empty line is the same as unset. See [invite links](invitations.md#personal-links) |
 | `homeView` | *unset* | the view a signed-in member's Lolly opens on when they arrive at the bare address: `tools` (the tools gallery) or `projects` (their Projects). Unset means tools. A link to a tool, a team project or a view still opens where it points, and choosing Tools later still shows the tools. Sent to members' shells in `GET /api/v1/org-config` as `home`; a shell that predates the setting ignores `home` |
 | `homeUrl` | *unset* | optional destination for the Home button and arrival at the bare address, overriding `homeView`. A root-relative URL such as `/#/p?team=project-id`, or an HTTPS URL for an organisation's own landing page. Credentials, protocol-relative URLs and executable schemes are refused. Explicit document and view links keep their destinations |
 
@@ -286,7 +285,7 @@ default, and suggests the password tick for `example.com` addresses:
 | `comments.enabled` | `true` | durable canvas review; `false` disables reading and writing comment threads without changing session access |
 | `comments.mentions` | `true` | `@` mentions in comments and the `comment-people` list behind them; `false` stores no mentions and refuses that list. See [canvas comments](api.md#canvas-comments) |
 | `comments.notices` | `true` | inbox notices for mentions and replies; `false` writes none and hides the ones already written (they are still removed at 30 days) |
-| `comments.emailTitles` | `false` | name the document in mention email. Off, a private document's title is not sent to a mail provider. Mention email itself is a seam that is off in this release |
+| `comments.emailTitles` | `false` | name the document in mention email. Off, a private document's title is not sent to a mail provider. Mention email is off in this release |
 | `versions.maxBytes` | `1073741824` | bytes of saved-version content all documents together may hold (1 GiB); one document may hold at most 100 MiB. Over it the oldest automatic versions are removed first, then a named save or a restore answers `409 VERSION_SPACE`. See [data lifecycle](data-lifecycle.md#session-versions) |
 
 ### Files and uploads
@@ -754,8 +753,7 @@ mails each recipient's verified address, or the address of an invitee or a perso
 who has no account yet.
 
 ::: note People notices stay in the inbox in this release
-Every page and answer says so: the request page says the instance does not send email yet, and
-the console never shows "Emailed" for a mail that did not go.
+The request page tells people that the instance does not send email yet, and the console never shows "Emailed" for a mail that did not go.
 :::
 
 Email turns on only when all three are true: `people.email` is `true`, `smtp` is set, and the
@@ -858,7 +856,7 @@ software.
 | `auth` | `"bearer"` | how `LW_OFREP_TOKEN` travels: `Authorization: Bearer`, or `X-API-Key` with `"api-key"` |
 
 An unknown key, a flag id Lolly Work does not govern or a value out of range stops the server at
-start, so a typo cannot leave a flag quietly ungoverned.
+start, so a typo cannot leave a flag without a rule.
 
 **What Lolly Work sends.** One `POST` per flag, with this body and nothing else about the person:
 
@@ -867,7 +865,7 @@ start, so a typo cannot leave a flag quietly ungoverned.
 ```
 
 `groups` are the person's groups, sorted and narrowed by `contextGroups`; `role` is their
-Lolly Work role. No email address, name, account id or session travels. Some services refuse an
+Lolly Work role. Lolly Work sends no email address, name, account id or session. Some services refuse an
 evaluation without a `targetingKey`. With `targetingKey: "cohort"`, Lolly Work sends a key made
 from a hash of the same groups and role. Everyone with that combination shares the key, so
 the key identifies no person, and a percentage rollout splits people by combination rather

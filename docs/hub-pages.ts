@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * The three hub pages over the generated pages: /info/formats/, /info/convert/ and
- * /info/music/. Each lists the pages below it, grouped by what a person wants to do.
+ * /info/music/. Each is a list of the pages in its folder, grouped by what a person wants to do.
  *
  * Pure data and pure functions, so a test can hold the groups to the format register, the
  * conversion list and the genre register without building the site. docs/build.ts draws the

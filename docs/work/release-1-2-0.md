@@ -1,8 +1,11 @@
 # Release 1.2.0: Lolly and Lolly Work
 
+This is the record of an earlier release. For the newest one, see the
+[latest Lolly Work release](https://github.com/lolly-tools/lolly-work/releases/latest).
+
 <a id="release-1-2-0-lolly-and-work"></a>
 
-This is the current release. Lolly Work 1.2.0 pairs the Lolly Work server and render worker with
+Lolly Work 1.2.0 pairs the Lolly Work server and render worker with
 [Lolly 1.2.0](https://github.com/lolly-tools/lolly/releases/tag/v1.2.0), built from
 Lolly source `b2128b260525e82cd6d7d29647eef915354ffc8f`. It is published as
 [Lolly Work v1.2.0](https://github.com/lolly-tools/lolly-work/releases/tag/v1.2.0).

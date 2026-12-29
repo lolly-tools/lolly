@@ -130,7 +130,7 @@ export function pillarsBlock(cards: PillarParts[], arrow: string): string {
 }
 
 /** `::: try`: finished pieces, each a link that opens the tool with the same values. The
- *  pictures share one height in a row, so every item states its picture's width to height
+ *  pictures share one height in a row. Each item carries its picture's width to height
  *  ratio and takes that share of the row. */
 export function tryStrip(items: readonly ExampleResolution[]): string {
   // One piece shown several ways needs its tool named once, by the page.

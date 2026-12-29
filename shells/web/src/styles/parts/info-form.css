@@ -2197,6 +2197,9 @@ html[data-a11y-motion="reduce"] .form-page .constellation svg {
 /* Production estimate. Keep the typeset result legible beside an open editor. */
 .form-page .ed-jump {display:inline-flex;align-items:center;gap:.5em;margin-top:24px;color:var(--green);font-size:18px;font-weight:570;border-bottom:1px solid currentColor;padding-bottom:3px}
 .form-page .ed-jump svg {transform:rotate(90deg)}
+.form-page .lead .ed-jump {color:inherit}
+.form-page .lead .ed-jump svg {transform:none}
+.form-page[dir='rtl'] .lead .ed-jump svg {transform:scaleX(-1)}
 .form-page .edition {--forest:#043932;--ink:#083d35;--lime:#c0fa83;--line:#ffffff3b;background:var(--forest);color:#f9f7ef;color-scheme:dark}
 .form-page .edition [hidden] {display:none!important}
 .form-page .edition :is(input,button,select,summary):focus-visible,.form-page .edition label:has(input:is([type=checkbox],[type=radio]):focus-visible) {outline:3px solid #ffb292; outline-offset:4px}

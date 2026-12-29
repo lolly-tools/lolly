@@ -49,9 +49,9 @@ Instead of duplicating a row for every size, keep **one row per story or schedul
 
 | `story` | `headline` | `shortHeadline` | `channel` | `locale` | `colourway` | `publishAt` | `postCopy` | `ctaUrl` |
 |---|---|---|---|---|---|---|---|---|
-| `keynote` | `Announcing Lolly 1.2.5 for Content Teams` | `Lolly 1.2.5 Launch` | `linkedin` | `en` | `spearmint` | `2026-12-10T09:00:00Z` | `One table, every channel and language.` | `https://lolly.tools/launch` |
-| `keynote` | `Lolly 1.2.5 fuer Content-Teams ist da` | `Lolly 1.2.5 Start` | `linkedin` | `de` | `spearmint` | `2026-12-10T09:00:00Z` | `Eine Tabelle fuer alle Kanaele.` | `https://lolly.tools/de/launch` |
-| `workshop` | `Live Workshop: Build Your First Matrix` | `Live Matrix Workshop` | `bluesky` | `en` | `persimmon` | `2026-12-12T15:00:00Z` | `Join our 30-minute walkthrough.` | `https://lolly.tools/workshop` |
+| `opening` | `Form comes to Prague` | `Form in Prague` | `linkedin` | `en` | `spearmint` | `2027-08-02T09:00:00Z` | `Doors at 16.00 on 14 August.` | `https://example.com/form` |
+| `opening` | `Form kommt nach Prag` | `Form in Prag` | `linkedin` | `de` | `spearmint` | `2027-08-02T09:00:00Z` | `Einlass ab 16 Uhr am 14. August.` | `https://example.com/de/form` |
+| `workshop` | `Workshop: make your own poster` | `Poster workshop` | `bluesky` | `en` | `spring` | `2027-08-05T15:00:00Z` | `Thirty minutes, no experience needed.` | `https://example.com/workshop` |
 
 To bring your table into `#/batch`:
 

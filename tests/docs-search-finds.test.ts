@@ -22,9 +22,9 @@ const INFO = resolve(fileURLToPath(new URL('..', import.meta.url)), 'shells/web/
 
 test('a page record matches its keywords and never shows them; each question is a record', () => {
   const html = `<ol class="docs-crumbs"><li>Start</li></ol><h1>Questions</h1><p>The things people ask most.</p>
-    <details class="faq-item" id="faq-why-is-it-free">
-      <summary class="faq-q"><span>Why is it free? What's the catch?</span></summary>
-      <div class="faq-a"><p>We built Lolly for ourselves.</p></div>
+    <details class="doc-details faq-item" id="faq-why-is-it-free">
+      <summary><span class="doc-details-title">Why is it free? What's the catch?</span></summary>
+      <div class="doc-details-body"><p>We built Lolly for ourselves.</p></div>
     </details><h2 id="more">More</h2><p>Read on.</p>`;
   const records = indexSections(html, 'start/faq', 'Questions', { icon: 'help', keywords: 'price, cost' });
   assert.deepEqual(records, [
@@ -32,6 +32,9 @@ test('a page record matches its keywords and never shows them; each question is 
     { p: 'start/faq', t: 'Questions', h: "Why is it free? What's the catch?", a: 'faq-why-is-it-free', x: 'We built Lolly for ourselves.', i: 'help' },
     { p: 'start/faq', t: 'Questions', h: 'More', a: 'more', x: 'Read on.', i: 'help' },
   ]);
+  assert.equal(indexSections(html, 'formats/svg', 'SVG', { pageOnly: true }).length, 1, 'a generated page has one record');
+  const inGerman = indexSections(html, 'start/faq', 'Fragen', { english: true });
+  assert.ok(inGerman.every(r => r.e === 1), 'English text in another language is marked');
   const found = (query: string): string[] => rankDocs(prepareRecords(records), tokenize(query)).map(r => r.rec.a);
   assert.deepEqual(found('price'), ['']);
   assert.equal(found('catch')[0], 'faq-why-is-it-free');
@@ -55,7 +58,10 @@ const SEARCHES: ReadonlyArray<readonly [query: string, answers: readonly string[
   ['merge pdf', ['create/utilities']],
   ['sign pdf', ['create/utilities']],
   ['favicon', ['create/exporting']],
-  ['barcode', ['create/utilities', 'start/make-something']],
+  ['barcode', ['create/utilities', 'create/qr-codes']],
+  ['qr code generator', ['create/qr-codes']],
+  ['changelog', ['start/whats-new']],
+  ['inspiration', ['start/examples']],
   ['canva alternative', ['create/compare-canva']],
   ['open source canva', ['create/compare-canva']],
   ['brand colors', ['create/brand-studio', 'create/colourways', 'build/design-tokens']],
@@ -101,7 +107,7 @@ describe('the built search index', { skip: built ? false : 'run `pnpm run build:
 
   test('each question on the Questions & answers page has a record', () => {
     const page = readFileSync(resolve(INFO, 'start/faq.html'), 'utf8');
-    const questions = [...page.matchAll(/<details class="faq-item" id="([^"]+)"/g)].map(m => m[1]);
+    const questions = [...page.matchAll(/<details class="[^"]*\bfaq-item\b[^"]*" id="([^"]+)"/g)].map(m => m[1]);
     assert.ok(questions.length > 10);
     assert.deepEqual(records.filter(r => r.p === 'start/faq' && r.a).map(r => r.a), questions);
   });

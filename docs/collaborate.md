@@ -40,9 +40,9 @@ Send the invite the way you would send the work itself. A re-sent invite is a re
 A collab sends values, never code. The template and the logic come from the catalog on each device. If the joining device does not have the tool, the join is refused as soon as the invite is read. The refusal gives the tool's id, such as `qr-code`.
 :::
 
-**The feature is on by default.** It carries a **beta** pill in **Settings → Preferences → Feature flags**, where you can turn it off. An invite link opened on a device with the feature off offers to turn the feature on.
+**The feature is on by default.** It carries a **beta** pill in **Settings → Preferences → Additional options**, where you can turn it off. An invite link opened on a device with the feature off offers to turn the feature on.
 
-![The Feature flags section of Settings, with Private collab and its beta pill as the last switch before Connectors](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dfeature-flags&width=1440&height=1800&dpi=192&waitMs=2400&cropSelector=%23feature-flags-section&walker=1&format=svg&dark=1&filename=collab-flag-setting)
+![The Additional options section of Settings, with Private collab and its beta pill as the last switch before Connectors](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dfeature-flags&width=1440&height=1800&dpi=192&waitMs=2400&cropSelector=%23feature-flags-section&walker=1&format=svg&dark=1&filename=collab-flag-setting)
 
 <!--
 SHOT NOTE (collab-flag-setting): geometry copied from adoption-governance.md's

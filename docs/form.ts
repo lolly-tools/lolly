@@ -30,6 +30,7 @@ function hero(c: FormCopy, href: Canonical, app: string, p: ProductionCopy, pick
 <details class="guides"><summary>${c.guides} ${icon('m6 9 6 6 6-6', 14)}</summary><div>
 <a href="${href('what-is-lolly')}">${c.what}</a>
 <a href="${href('quickstart')}">${c.start}</a>
+<a href="${href('examples')}">${c.examples}</a>
 <a href="${href('collaborate')}">${c.project}</a>
 <a href="${href('integrations')}">${c.integrations}</a>
 <a href="${href('brand-studio')}">${c.brand}</a>
@@ -58,24 +59,25 @@ function hero(c: FormCopy, href: Canonical, app: string, p: ProductionCopy, pick
 </div></section>`;
 }
 
+// The last field is the id of the example a tile opens, or empty for a tool with no example.
 const tunes = [
-  ['map', 'street-map', 'City guide', 'N° 01', '#ff8b81', '#630e2b'],
-  ['signage', 'wayfinding-signage', 'Studio B', 'Level 03', '#ffaf5e', '#652501'],
-  ['agenda', 'agenda', 'Lineup', 'Doors 16.00', '#fbd453', '#573000'],
-  ['chart', 'chart', 'In numbers', 'Attendance', '#e0f05c', '#324707'],
-  ['gradient', 'gradient', 'Dawn', 'Light study', '#a8f986', '#034c2b'],
-  ['design', 'design', 'Form', 'Festival of sound', '#5ee898', '#053932'],
-  ['audiogram', 'audiogram', 'Listen', 'Radio 01', '#50e2d2', '#023e4b'],
-  ['diagrams', 'diagram-builder', 'Signal', 'Sound system', '#82d6ff', '#063785'],
-  ['deck', 'deck-studio', 'Impact', 'Year in review', '#8cb6ff', '#182a80'],
-  ['studio', '3d-studio', 'Orbit', 'Sculpture', '#b69aff', '#341668'],
-  ['filter', 'filter', 'Echo', 'Print series', '#dc95fd', '#541c60'],
-  ['motion', 'design', 'Encore', 'Live titles', '#ff91c5', '#61073d'],
+  ['map', 'street-map', 'City guide', 'N° 01', '#ff8b81', '#630e2b', 'brisbane-map'],
+  ['signage', 'wayfinding-signage', 'Studio B', 'Level 03', '#ffaf5e', '#652501', 'studio-door-sign'],
+  ['agenda', 'agenda', 'Lineup', 'Doors 16.00', '#fbd453', '#573000', 'lineup-screen'],
+  ['chart', 'chart', 'In numbers', 'Attendance', '#e0f05c', '#324707', 'attendance-bars'],
+  ['gradient', 'gradient', 'Dawn', 'Light study', '#a8f986', '#034c2b', 'dawn-gradient'],
+  ['design', 'design', 'Form', 'Festival of sound', '#5ee898', '#053932', 'festival-poster'],
+  ['audiogram', 'audiogram', 'Listen', 'Radio 01', '#50e2d2', '#023e4b', 'radio-clip'],
+  ['diagrams', 'diagram-builder', 'Signal', 'Sound system', '#82d6ff', '#063785', 'signal-path'],
+  ['deck', 'deck-studio', 'Impact', 'Year in review', '#8cb6ff', '#182a80', 'year-in-review-deck'],
+  ['studio', '3d-studio', 'Orbit', 'Sculpture', '#b69aff', '#341668', ''],
+  ['filter', 'filter', 'Echo', 'Print series', '#dc95fd', '#541c60', 'halftone-photo'],
+  ['motion', 'design', 'Encore', 'Live titles', '#ff91c5', '#61073d', ''],
 ] as const;
 
-function gallery(c: FormCopy, app: string) {
+function gallery(c: FormCopy, app: string, href: Canonical, filled: (id: string) => string | null) {
   const cards = tunes
-    .map(([name, route, title, tag, paper, ink], i) => {
+    .map(([name, route, title, tag, paper, ink, example], i) => {
       const file =
         i === 0
           ? '/info/shots/ov2-street-map-poster.svg'
@@ -88,13 +90,14 @@ function gallery(c: FormCopy, app: string) {
               .join('') +
             '</div>'
           : `<img src="${file}" alt="" loading="lazy">`;
-      return `<a href="${app}#/tool/${route}" class="tile" aria-label="${c.open.replace('{name}', c[name])}" style="--bg:${paper};--fg:${ink}">
+      const open = filled(example)?.replace(/^\//, app) ?? `${app}#/tool/${route}`;
+      return `<a href="${encodeHtml(open)}" class="tile" aria-label="${c.open.replace('{name}', c[name])}" style="--bg:${paper};--fg:${ink}">
  <div class="cardTop" lang="en" dir="ltr"><span>${mark}<bdi class="form-name">Form</bdi></span><small>27</small></div>
  <div class="figure">${art}</div>
  <div class="cardFoot" lang="en" dir="ltr"><span>${title}</span><small>${tag}</small></div></a>`;
     })
     .join('');
-  return `<section class="rain"><div class="wrap lead"><h2>${c.potential}</h2></div>
+  return `<section class="rain"><div class="wrap lead"><h2>${c.potential}</h2><a class="ed-jump" href="${href('examples')}">${c.examples} ${arrow}</a></div>
  <div role="region" tabindex="0" aria-label="${c.examples}" class="rail"><div class="tiles">${cards}</div></div>
  <div class="fan-nav enhanced"><button aria-label="${c.previous}">${arrow}</button><a class="take" href="${app}#/tool/design"><span aria-live="polite">${c.open.replace('{name}', c.design)}</span>${up}</a><button aria-label="${c.next}">${arrow}</button></div></section>`;
 }
@@ -159,10 +162,10 @@ ${campaignSection(production, href)}</section>
 <p class="contact">${c.contact.replace(/\s+[-\u2013\u2014]$/, '')} <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p></div>
 <dialog class="lens" aria-label="${c.screens}"><div class="lensmenu"><button class="big-screen">${c.desktop}</button><button class="little-screen">${c.phone}</button><button class="close" aria-label="${c.close}">${icon('M5 5l14 14M19 5 5 19')}</button></div><div class="zoom"><img alt=""></div></dialog>`;
 
-export function formLanding(integrations: string, canonical: Canonical, locale: LangMeta, app: string, copy: FormCopy, production: ProductionCopy, picker = ''): string {
+export function formLanding(integrations: string, canonical: Canonical, locale: LangMeta, app: string, copy: FormCopy, production: ProductionCopy, picker = '', filled: (id: string) => string | null = () => null): string {
   const p = Object.fromEntries(Object.entries(production).map(([k,v])=>[k,encodeHtml(v)])) as ProductionCopy;
   const c = Object.fromEntries(Object.entries(copy).map(([k, v]) => [k, encodeHtml(v)])) as FormCopy;
-  return `<div class="form-page" lang="${locale.htmlLang}" dir="${locale.dir ?? 'ltr'}">${hero(c, canonical, app, p, picker)}${productionSection(p, canonical,locale.htmlLang)}${gallery({...c,potential:p.potential}, app)}${studio(c)}${directory(integrations, canonical, c)}${close(c, canonical, app, p)}</div>`;
+  return `<div class="form-page" lang="${locale.htmlLang}" dir="${locale.dir ?? 'ltr'}">${hero(c, canonical, app, p, picker)}${productionSection(p, canonical,locale.htmlLang)}${gallery({...c,potential:p.potential}, app, canonical, filled)}${studio(c)}${directory(integrations, canonical, c)}${close(c, canonical, app, p)}</div>`;
 }
 
 /** An article keeps its published heading and its print link in both readers.

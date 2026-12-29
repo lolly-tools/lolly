@@ -1,10 +1,10 @@
 # WebAssembly and Kubewarden choices
 
-You do not need WebAssembly to run Lolly Work. Every supported install uses ordinary
-OCI containers, and a home or YunoHost server needs neither Kubernetes nor a Wasm
-controller. This page is for two readers who want to go further: a Rancher platform team
-evaluating Kubewarden admission policies, and a developer preparing a host for
-WebAssembly components.
+You do not need WebAssembly to run Lolly Work. Its images are ordinary OCI containers, and a
+single server needs no Kubernetes.
+
+A Rancher platform team can read how to [evaluate Kubewarden](#evaluate-kubewarden). A developer can
+read how to [prepare a host](#prepare-a-component-host) for WebAssembly components.
 
 <!--i:eti-grid-->
 ## What exists today
@@ -119,5 +119,5 @@ limits and tests across runtimes before publication. It would start with no file
 network or environment access, and the current worker would stay as the way back. Node,
 native image codecs, PostgreSQL and Chromium keep their qualified container deployments.
 
-For today's supported installation, see [Install on Kubernetes](platform-deployment.md);
+For today's supported installation, see [Lolly Work on Kubernetes](platform-deployment.md);
 for data recovery, see [Run Lolly Work on UpCloud or Evroc](cloud-deployment.md#move-a-postgresql-database).

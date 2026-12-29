@@ -1,9 +1,7 @@
 # Past releases
 
-These are the records of earlier Lolly and Lolly Work releases: what each paired, what it
-changed, its migrations and its image digests. For the current release, read
-[Release 1.2.0](release-1-2-0.md). Each release's own tagged documentation stays on
-GitHub, linked from its section.
+Records of earlier Lolly and Lolly Work releases, with their changes, migrations and image digests. For the
+newest one, see the [latest Lolly Work release](https://github.com/lolly-tools/lolly-work/releases/latest).
 
 ## 1.1.1
 

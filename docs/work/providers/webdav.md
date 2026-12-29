@@ -85,7 +85,7 @@ Disabling the source from its row stops federation. A config-managed source is r
 here: change your deployment and redeploy.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 One string: the login and the password joined by a colon, or a bearer token for a server behind
 a token-issuing proxy. For Nextcloud the password must be the app password. The driver accepts nothing else and refuses before sending a

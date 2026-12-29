@@ -22,7 +22,7 @@ Every file is read on your device, and nothing is uploaded.
 
 | Kind | What happens when it comes in |
 |---|---|
-| **PNG, JPG and WebP** | Kept byte for byte in **My images**, so a Content Credential on the file still verifies. Only a very large image asks whether to keep the original or resize the copy. To remove EXIF and GPS data on the way in, turn on **Strip metadata from uploads** under Settings → Preferences → Feature flags. |
+| **PNG, JPG and WebP** | Kept byte for byte in **My images**, so a Content Credential on the file still verifies. Only a very large image asks whether to keep the original or resize the copy. To remove EXIF and GPS data on the way in, turn on **Strip metadata from uploads** under Settings → Preferences → Additional options. |
 | **GIF, APNG and animated WebP** | Kept byte for byte with every frame, so they stay animated when placed. |
 | **AVIF** | Read wherever the browser can decode AVIF. |
 | **HEIC and HEIF** | iPhone photos decode even where the browser cannot, through a bundled decoder. |

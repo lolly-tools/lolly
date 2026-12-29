@@ -1,10 +1,10 @@
 # Audit log
 
-Lolly Work keeps a tamper-evident, append-only record of every governed action on this deploy:
-sign-ins, grant and policy edits, approvals, group and lockout changes, link mints and
-revocations, provider changes, catalog changes and configuration applies. Admins read it in the
-console and auditors export a copy. Anyone who holds a copy of the head can later show that nothing
-was edited or cut off the end.
+Lolly Work records every governed action on your server: sign-ins, changes to permissions and policy,
+approvals, links, providers, the catalog and the configuration. Admins read the log in the console, and
+auditors export a copy.
+
+Anyone with a copy of the head can later show that nothing was edited or cut off the end.
 
 Entries are never edited, only added. They are removed only by stated retention:
 `policy.retention.auditDays` trims rows older than the window behind an anchor (seq and hash)
@@ -64,7 +64,7 @@ The console's Audit view shows the same chain with its verification state, and t
 
 Payloads must already be privacy-safe when they are written: digests and field names, never raw
 input values. The chain module does not inspect them; the call sites are responsible, and policy
-edits record before and after *shapes*.
+edits record the policy before and after the change.
 
 ### The keyed MAC
 

@@ -15,21 +15,27 @@
  *    the page), weakly. The intro snippet is short, so without this "export svg"
  *    found no page at all: the Export page's intro never says SVG.
  *
+ * A locale's index also holds the pages with no translation yet, in English and marked
+ * `e`. Their score is halved, so a page in the reader's language leads an English page
+ * that matches as well, and a page named by the query still beats a passing mention.
+ *
  * Ask (lib/ask/retrieve.ts) ranks the same records differently on purpose: it wants
  * the section that answers a question, not the page. It reads `fields`, which this
  * module leaves at the original heading > title > body ladder.
  */
 import { docsPageAddress } from '../docs-paths.ts';
-import { fold, scoreHaystack, type SearchField } from './match.ts';
+import { fold, foldIndexText, scoreHaystack, type SearchField } from './match.ts';
+import { hasCjk } from './words.ts';
 
 /** One /info page section, as docs/build.ts's indexSections writes the record. Keys are
  *  short because the file ships once per locale and is fetched by readers:
  *  p=page slug, t=page title, h=heading ('' for the page intro), a=anchor
  *  ('' for the page intro), x=body snippet, i=page sidebar-icon key (optional -
- *  absent in indices built before plans/103; the consumer falls back), k=words people
- *  search for that the page itself does not use (the manifest's `keywords`: optional, on
- *  a page's intro record alone, matched here and never shown). */
-export interface DocsRecord { p: string; t: string; h: string; a: string; x: string; i?: string; k?: string }
+ *  absent in indices built before plans/103; the consumer falls back), e=1 when the
+ *  body is English inside another language's index, k=words people search for that the
+ *  page itself does not use (the manifest's `keywords`: optional, on a page's intro record
+ *  alone, matched here and never shown). */
+export interface DocsRecord { p: string; t: string; h: string; a: string; x: string; i?: string; e?: 1; k?: string }
 
 /** A record with its haystacks folded once at load, not per keystroke. `fields` is
  *  the record on its own (Ask reads these); `search` is what the docs search ranks,
@@ -51,6 +57,8 @@ export const KEYWORDS_WEIGHT = 9;
 /** A page's own record matched somewhere in its contents: below any section's own
  *  text, so a section that uses the term still outranks a page that only contains the term. */
 export const PAGE_CONTENTS_WEIGHT = 0.5;
+/** The share of its score that an English page keeps in another language's index. */
+export const ENGLISH_BODY_FACTOR = 0.5;
 
 /** Fold a raw record list into the prebuilt-haystack shape once. */
 export function prepareRecords(records: unknown): PreparedRecord[] {
@@ -61,10 +69,19 @@ export function prepareRecords(records: unknown): PreparedRecord[] {
     parts.push(String(rec.h ?? ''), String(rec.x ?? ''));
     contents.set(rec.p, parts);
   }
+  // A page's title is on each of its records, so it is folded once.
+  const titles = new Map<string, string>();
+  const foldTitle = (raw: string): string => {
+    const known = titles.get(raw);
+    if (known !== undefined) return known;
+    const folded = foldIndexText(raw);
+    titles.set(raw, folded);
+    return folded;
+  };
   return list.map((rec): PreparedRecord => {
-    const heading = { text: fold(String(rec.h ?? '')), weight: HEADING_WEIGHT };
-    const title = fold(String(rec.t ?? ''));
-    const body = { text: fold(String(rec.x ?? '')), weight: BODY_WEIGHT };
+    const heading = { text: foldIndexText(String(rec.h ?? '')), weight: HEADING_WEIGHT };
+    const title = foldTitle(String(rec.t ?? ''));
+    const body = { text: foldIndexText(String(rec.x ?? '')), weight: BODY_WEIGHT };
     const fields = [heading, { text: title, weight: TITLE_WEIGHT }, body];
     const search = rec.h
       ? fields
@@ -89,13 +106,27 @@ export function docsRecordAddress(rec: Pick<DocsRecord, 'p' | 'a'>): string {
 export { tokenize } from './match.ts';
 
 /** Every record matching every token, best first. On an equal score a page comes
- *  before a section, and otherwise the index order holds. */
+ *  before a section, and otherwise the index order holds. A question in Japanese or
+ *  Chinese is split into words the reader never separated, so when no record has all of
+ *  them the records with the most of them answer instead (at least half). */
 export function rankDocs(records: readonly PreparedRecord[], tokens: readonly string[]): RankedDocsRecord[] {
   if (!tokens.length) return [];
+  const all = rankWith(records, (fields) => scoreHaystack(fields, tokens));
+  if (all.length || tokens.length < 2 || !tokens.some(hasCjk)) return all;
+  const found = (fields: readonly SearchField[]): number[] => tokens.map((t) => scoreHaystack(fields, [t])).filter((n) => n > 0);
+  const most = records.reduce((n, r) => Math.max(n, found(r.search).length), 0);
+  if (most * 2 < tokens.length) return [];
+  return rankWith(records, (fields) => {
+    const hits = found(fields);
+    return hits.length === most ? hits.reduce((sum, n) => sum + n, 0) : 0;
+  });
+}
+
+function rankWith(records: readonly PreparedRecord[], scoreOf: (fields: readonly SearchField[]) => number): RankedDocsRecord[] {
   const hits: Array<RankedDocsRecord & { i: number }> = [];
   for (let i = 0; i < records.length; i++) {
     const { rec, search } = records[i]!;
-    const score = scoreHaystack(search, tokens);
+    const score = scoreOf(search) * (rec.e ? ENGLISH_BODY_FACTOR : 1);
     if (score > 0) hits.push({ rec, score, i });
   }
   hits.sort((a, b) => b.score - a.score || Number(!!a.rec.h) - Number(!!b.rec.h) || a.i - b.i);

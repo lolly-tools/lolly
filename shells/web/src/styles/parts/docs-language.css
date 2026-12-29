@@ -1,0 +1,46 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* ── English on a page in another language ──────────────────────────────────
+   Shared by /info (docs/build.ts reads this file into the site stylesheet) and the
+   in-app reader (views/docs.ts imports it).
+
+   A documentation page with no translation has an English article inside a page in
+   the reader's language. The note over the article is docs/locale-page.ts. The EN mark
+   is on every link with hreflang="en", so the reader knows before the click;
+   --docs-english is the word for English in the page's language, and a screen reader
+   reads that word in place of the two letters. */
+@layer views {
+.docs-untranslated { display: grid; gap: .6rem; min-width: 0; }
+.docs-untranslated > p { margin: 0; }
+.docs-untranslated-summary {
+  color: var(--text);
+  font-size: calc(1.1875rem * var(--a11y-fs, 1));
+  line-height: 1.55;
+}
+.docs-untranslated-note {
+  color: var(--ui-color-text-muted);
+  font-size: calc(1rem * var(--a11y-fs, 1));
+  line-height: 1.5;
+}
+.docs-untranslated-note a { color: var(--ui-color-text-default); text-decoration: underline; text-underline-offset: .2em; }
+.docs-untranslated-note a:hover { text-decoration-thickness: 2px; }
+
+:is(.docs-sidebar, .docs-compact-list) a[hreflang="en"]::after {
+  content: "EN";
+  content: "EN" / var(--docs-english, "English");
+  flex: none;
+  margin-inline-start: auto;
+  padding-block-start: .2em;
+  color: var(--ui-color-text-muted);
+  font-size: calc(.6875rem * var(--a11y-fs, 1));
+  font-weight: 400;
+  line-height: 1.4;
+}
+.docs-compact-list a[hreflang="en"]::after { padding-block-start: 0; }
+
+/* On a right-to-left page an English label or note starts at the page's own edge, and the
+   strings a format page has in the reader's language read right to left inside an
+   article that is set left to right. */
+[dir="rtl"] :is(.docs-sidebar, .docs-compact-list, .docs-untranslated) [dir="ltr"] { text-align: right; }
+[dir="rtl"] [dir="ltr"] .sidedoor :is(h1, h2, h3, p, li, a, summary) { unicode-bidi: plaintext; text-align: left; }
+[dir="rtl"] [dir="ltr"] .docs-crumbs li + li::before { rotate: 45deg; }
+}

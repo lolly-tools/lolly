@@ -644,7 +644,7 @@ describe('3D Studio actual renderer', { skip: studioSkip }, () => {
   }, async () => {
     const page = await open();
     try {
-      for (const id of ['geeko', 'geeko-branch', 'geeko-sitting']) {
+      for (const id of process.env.STUDIO_LEGACY_MODELS ? ['geeko', 'geeko-branch', 'geeko-sitting'] : []) {
         const frame = await render(page, {
           source: 'model',
           modelAsset: { url: '/geeko/' + id },

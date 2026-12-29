@@ -1,31 +1,69 @@
 # Manage
 
-**Lolly Work** is the open-source server for an organisation that uses Lolly. It adds sign-in, shared projects, governed assets, reviews and server jobs. Lolly still runs on each person's device.
+Run a team on **Lolly Work**, the open-source server that adds sign-in, shared projects, a brand library and approvals to Lolly.
 
-Start with [Use Lolly at your organisation](/info/organisation.html) to see what members get, or [Lolly Work architecture](/info/work-overview.html) for what the server does.
+![A price sheet with a partner's own logo, open in Lolly](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## Set access and policy
+This partner typed a price. Lolly Work filled in their logo and contact, and the rest of the sheet is locked.
 
-- [Adoption & Governance](/info/adoption-governance.html) covers the rollout and the role of brand rules.
-- [Identity and sessions](/info/work-identity.html) covers sign-in and group mapping. [Roles and grants](/info/work-permissions.html) explains roles, grants and the owner guard.
-- [Policy and governance](/info/work-governance.html) covers tool overlays, locked inputs, first-use defaults (`/api/v1/policy/first-experience`) and policy as code. [Manage organisation AI policy](/info/work-ai-policy.html) covers approvals and execution limits.
-- [Account data controls](/info/work-account-lifecycle.html) and [Lolly Work storage and data lifecycle](/info/work-data-lifecycle.html) cover exports, offboarding, retention and their limits.
-- [Profiles, brands and tool configuration](/info/configuration.html) covers which tools and design systems a build of Lolly carries.
+## What an admin does
 
-<!--i:eti-link-->
-## Connect assets and review work
+- ![The People page, with an Invite people button](/info/shots/work/people-directory.svg) **[Invite people](/info/work-invitations.html)** Send a link and choose the person's groups.
+- ![The Links page, with a Revoke button for each link](/info/shots/work/share-links.svg) **[Stop a shared link](/info/work-sharing.html)** Revoke any link in the workspace.
+- ![The Tool policy page, with a rule for each tool](/info/shots/work/tool-policy.svg) **[Lock a tool](/info/work-governance.html)** Fix the logo, a colour or a size.
+- ![The Templates page of a partner programme](/info/shots/work/partner-programme-templates.svg) **[Publish a template](/info/work-partner-templates.html)** Choose which partners can use the template.
 
-- [Use Lolly with your existing DAM](/info/use-with-dam.html) explains source authority and connected production. [The SUSE Brandfolder account](/info/suse-brandfolder.html) records one adoption. [Plan a DAM transition](/info/dam-transition.html) covers an optional later move.
+[Open the public demo](/info/start/what-lolly-work-does-today.html#try-the-demo) and sign in as a sample marketer or admin. [Roles and grants](/info/work-permissions.html) lists what each role can do. To run your own server, start at [Deploy](/info/operate.html).
 
-- [Design-system administration](/info/work-design-system-administration.html) covers source inventory, reviewed changes and rollback.
-- [Catalog and content](/info/work-catalog.html) covers shared assets and exposure rules. [Provider guides](/info/work-provider-guides.html) gives each source platform's setup and verification requirements.
-- [Approvals](/info/work-approvals.html) covers review chains, campaign slice approvals and separation of duties. [Rendering and sharing](/info/work-sharing.html), [Render jobs and batches](/info/work-renders.html) and [Automate with the Lolly Work API](/info/work-automation-api.html) cover server output, multi-edition campaigns (`#/campaigns`, `.ics` calendars), HMAC inbound triggers (`/api/v1/triggers*`) and [organisation delivery destinations](/info/work-delivery.html).
-- [Invite an agent](/info/work-document-agents.html) covers scoped document, project and whole-account (`/api/v1/me/agents`) invitations, expiry and revocation. An invitation never grants deployment or infrastructure access.
+<!--i:eti-checklist-->
+## Day to day
+
+::: steps
+- <!--i:eti-users--> **[Invite people](/info/work-invitations.html)** Send a personal link or one link for the whole team.
+- <!--i:eti-images--> **[Connect a library](/info/work-provider-guides.html)** Use the files in your DAM, drive or bucket.
+- <!--i:eti-badge-check--> **[Approve work](/info/work-approvals.html)** Set who signs off, and in which order.
+- <!--i:eti-building--> **[Set up partners](/info/work-run-a-partner-programme.html)** Give each company your templates with its own logo.
+- <!--i:eti-refresh--> **[Update](/info/work-operations.html)** Read the notice in the console, then upgrade.
+- <!--i:eti-history--> **[Back up](/info/work-operations.html#backup-and-restore)** Restore each backup once to prove the copy works.
+:::
+
+## Files a team makes
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## Find the next task
+## Every guide
 
-- [Create](/info/creators.html) has the creative tasks and team playbooks.
-- [Deploy](/info/operate.html) covers installing and maintaining Lolly and a Lolly Work server. An instance's configuration is separate from a person's content profile.
-- [Trust](/info/trust.html) explains data flows, signatures and security boundaries.
+::: cols
+## People and access
+
+- [Sign-in and sessions](/info/work-identity.html)
+- [Roles and grants](/info/work-permissions.html)
+- [Account data controls](/info/work-account-lifecycle.html)
+- [Invite an agent](/info/work-document-agents.html)
+
+## Rules
+
+- [Adoption and governance](/info/adoption-governance.html)
+- [Policy and governance](/info/work-governance.html)
+- [AI policy](/info/work-ai-policy.html)
+- [What a build includes](/info/configuration.html)
+- [Where data is stored](/info/work-data-lifecycle.html)
+
+## Brand library
+
+- [Use your existing DAM](/info/use-with-dam.html)
+- [Catalog and content](/info/work-catalog.html)
+- [Design systems](/info/work-design-system-administration.html)
+- [Plan a DAM transition](/info/dam-transition.html)
+- [The SUSE Brandfolder account](/info/suse-brandfolder.html)
+
+## Output
+
+- [Share renders and links](/info/work-sharing.html)
+- [Team projects](/info/work-team-projects.html)
+- [Render jobs and batches](/info/work-renders.html)
+- [Delivery destinations](/info/work-delivery.html)
+- [Automation API](/info/work-automation-api.html)
+:::

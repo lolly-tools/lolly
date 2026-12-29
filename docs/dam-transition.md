@@ -1,6 +1,6 @@
 # Plan a DAM transition without disrupting content teams
 
-**Keep the existing library usable while you map its content, responsibilities and approval practices to the next arrangement.** Lolly Work can connect supported sources before an organisation decides to keep the DAM or move content into its own storage. A working connection gives time for adoption but does not complete a migration.
+Keep your current library working while you plan where its files go next. Lolly Work can connect to the library first, and you decide later whether to keep the DAM or move the files into your own storage.
 
 [SUSE's Brandfolder experience](/info/suse-brandfolder.html) records this approach in use. A successful integration supported administrator change management, and migration is planned for the end of December 2026.
 
