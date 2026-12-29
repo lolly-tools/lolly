@@ -14,13 +14,11 @@
 .sidedoor .sidedoor-full { color: var(--ui-color-text-muted); font-size: 1.0625rem; margin: -1rem 0 1.25rem; }
 .sidedoor-dir { font-weight: 600; margin: 0 0 1rem; }
 .sidedoor-lead { font-size: 1.0625rem; line-height: 1.7; margin-bottom: 1.5rem; }
-.sidedoor-contrast { color: var(--ui-color-text-muted); font-size: .9375rem; line-height: 1.65; margin: 0 0 1.5rem; }
 .sidedoor-promise { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem .75rem; margin: 0 0 1.5rem; }
 .sidedoor-promise li { display: inline-flex; align-items: center; gap: .4em; background: hsl(var(--card)); border-radius: var(--radius-pill); padding: .3rem .85rem; font-size: .875rem; font-weight: 600; }
 .sidedoor-promise li::before { content: "\2713"; color: var(--green); font-weight: 700; }
 .sidedoor-cta { display: inline-flex; align-items: center; gap: .4em; background: var(--green); color: hsl(var(--primary-foreground)); text-decoration: none; font-weight: 700; padding: .7rem 1.4rem; border-radius: .6rem; margin-bottom: .5rem; }
 .sidedoor-cta:hover { filter: brightness(1.05); }
-.sidedoor-convert-cols { display: flex; flex-wrap: wrap; align-items: stretch; gap: 1rem; margin: 0 0 1.5rem; }
 .sidedoor-col { flex: 1 1 15rem; background: hsl(var(--card)); border-radius: .75rem; padding: 1rem 1.15rem; }
 .sidedoor-col-label { display: block; font-size: .8125rem; color: var(--ui-color-text-muted); font-weight: 600; margin-bottom: .35rem; }
 .sidedoor-col strong { display: block; font-size: 1.35rem; margin-bottom: .5rem; }
