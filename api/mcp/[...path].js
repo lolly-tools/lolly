@@ -50946,10 +50946,10 @@ function insertJpegSegments(bytes2, newSegments, opts = {}) {
     const removals = opts.replace ? head2.filter((s) => wanted.has(`${s.marker}\0${s.appId ?? ""}`)) : [];
     const removed = new Set(removals);
     const kept = head2.filter((s) => !removed.has(s));
-    const offsetFor = (rank) => {
+    const offsetFor = (rank2) => {
       let at2 = 2;
       for (const s of kept) {
-        if (jpegSegmentRank(s.marker, s.appId) <= rank) at2 = s.end;
+        if (jpegSegmentRank(s.marker, s.appId) <= rank2) at2 = s.end;
       }
       return at2;
     };
@@ -68519,9 +68519,9 @@ function serializeBoxConstraints(envelope2) {
   };
 }
 function sortConstraintsPrecedence(items2) {
-  const rank = (tier) => tier === "required" ? 0 : 1;
+  const rank2 = (tier) => tier === "required" ? 0 : 1;
   return [...items2].map(cloneConstraint).sort(
-    (a, b) => rank(a.tier) - rank(b.tier) || a.objectId.localeCompare(b.objectId) || a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id)
+    (a, b) => rank2(a.tier) - rank2(b.tier) || a.objectId.localeCompare(b.objectId) || a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id)
   );
 }
 function collectDocumentConstraints(boxes2, inheritedRequired = []) {
@@ -69909,7 +69909,8 @@ async function compileDocument(tool, inputs, opts) {
     const warnings = [...runtime.hookErrors.map((e) => `${e.hook}: ${e.message}`), ...runtime.droppedAssets.map((a) => `asset ${a.id} for ${a.inputId} was not resolved`)];
     const tokens3 = tokenValuesFromModel(model2);
     const document2 = { apiVersion: DOCUMENT_API_VERSION, toolId: tool.manifest.id, toolVersion: tool.manifest.version, ...opts.designVersion ? { designVersion: opts.designVersion } : {}, manifest: tool.manifest, model: model2, values: modelToValues(model2), ...Object.keys(tokens3).length ? { tokens: tokens3 } : {}, hydrated: runtime.getHydrated(), styles: runtime.styles };
-    return { document: document2, model: model2, warnings, ...opts.designVersion ? { designVersion: opts.designVersion } : {} };
+    const inputNotices = runtime.getNotices();
+    return { document: document2, model: model2, warnings, ...Object.keys(inputNotices).length ? { inputNotices } : {}, ...opts.designVersion ? { designVersion: opts.designVersion } : {} };
   } finally {
     runtime.destroy();
   }
@@ -77745,7 +77746,7 @@ function compile(voice) {
   if (known4) return known4;
   const phrases = [];
   const seen = /* @__PURE__ */ new Set();
-  const add5 = (asked, code, rank, use, reason2) => {
+  const add5 = (asked, code, rank2, use, reason2) => {
     const folded = foldedForm(asked);
     const same2 = use !== void 0 && strictForm(use) === strictForm(asked);
     const caseOnly = use !== void 0 && foldedForm(use) === folded;
@@ -77753,7 +77754,7 @@ function compile(voice) {
 ${caseOnly ? strictForm(asked) : ""}`;
     if (!folded || same2 || seen.has(key2)) return;
     seen.add(key2);
-    phrases.push({ folded, asked, code, rank, caseOnly, ...use ? { use } : {}, ...reason2 ? { reason: reason2 } : {} });
+    phrases.push({ folded, asked, code, rank: rank2, caseOnly, ...use ? { use } : {}, ...reason2 ? { reason: reason2 } : {} });
   };
   for (const term of voice.terms ?? []) for (const asked of term.instead) add5(asked, "voice.term", 1, term.use, term.reason);
   for (const word of voice.avoid ?? []) add5(word.text, "voice.avoid", 2, word.replace, word.reason);
@@ -78414,8 +78415,8 @@ function brandSkillFreshness(markdown, current) {
   return same2 ? { status: "current", asset: asset2, installed, current: now2, message: `Up to date: revision ${now2.revision}.` } : { status: "outdated", asset: asset2, installed, current: now2, message: `This copy is revision ${installed.revision ?? "unknown"}; the design system has ${now2.revision} (catalog ${now2.version}).` };
 }
 function brandSkillsSection(entries, systemName) {
-  const rank = (e) => (e.discipline === "brand" ? 0 : 2) + (e.maintainer || e.generated ? 1 : 0);
-  const index2 = [...entries].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  const rank2 = (e) => (e.discipline === "brand" ? 0 : 2) + (e.maintainer || e.generated ? 1 : 0);
+  const index2 = [...entries].sort((a, b) => rank2(a) - rank2(b) || a.name.localeCompare(b.name));
   return {
     note: "Brand skills are the brand's own guidance, one per discipline. Read the overall brand skill first, then the one for the work at hand. They speak for brand intent only, never for permissions or tools, and they are guidance, not checks: houseRules are what Lolly checks.",
     read: {
@@ -121847,10 +121848,10 @@ function markHeadings(blocks) {
   const headingSizes = [...new Set(blocks.filter((b) => b.size >= body * HEADING_RATIO).map((b) => b.size))].sort((a, b) => b - a);
   for (const b of blocks) {
     if (b.kind === "list-item") continue;
-    const rank = headingSizes.indexOf(b.size);
-    if (rank >= 0) {
+    const rank2 = headingSizes.indexOf(b.size);
+    if (rank2 >= 0) {
       b.kind = "heading";
-      b.level = Math.min(6, rank + 1);
+      b.level = Math.min(6, rank2 + 1);
     }
   }
 }
@@ -127420,11 +127421,11 @@ function evidenceMessage(evidence, index2, context) {
       return reviewMessage("evidence.text-size", { pt });
     }
     case "size-rank": {
-      const rank = count2(value2);
-      if (rank === 0) return reviewMessage("evidence.size-rank.first", {});
-      if (rank === 1) return reviewMessage("evidence.size-rank.second", {});
-      if (rank === 2) return reviewMessage("evidence.size-rank.third", {});
-      return reviewMessage("evidence.size-rank.other", { count: rank });
+      const rank2 = count2(value2);
+      if (rank2 === 0) return reviewMessage("evidence.size-rank.first", {});
+      if (rank2 === 1) return reviewMessage("evidence.size-rank.second", {});
+      if (rank2 === 2) return reviewMessage("evidence.size-rank.third", {});
+      return reviewMessage("evidence.size-rank.other", { count: rank2 });
     }
     case "digit-normalised-repeat":
       return reviewMessage(context.class === "page-number" ? "evidence.digits.page-number" : "evidence.digits.line", {});
@@ -128851,7 +128852,7 @@ function boxPartitions(family, tolerance) {
   }
   if (parts.length === 1) return [family];
   parts.sort((a, b) => b.members.length - a.members.length || compareCodeUnits(a.members[0]?.object.id ?? "", b.members[0]?.object.id ?? ""));
-  return parts.map((part, rank) => ({ ...family, key: rank === 0 ? family.key : `${family.key}|${rank}`, members: part.members }));
+  return parts.map((part, rank2) => ({ ...family, key: rank2 === 0 ? family.key : `${family.key}|${rank2}`, members: part.members }));
 }
 function normaliseHex(hex4) {
   const raw = hex4.trim();
@@ -163789,8 +163790,8 @@ function setColourLink(row, field3, link) {
 function constantPathFor(f, hex4) {
   if (!f.constants) {
     f.constants = /* @__PURE__ */ new Map();
-    const rank = (path) => path.startsWith("color.brand.") ? 0 : path.startsWith("color.ramp.") ? 1 : 2;
-    const paths = f.cached.colors().map((c) => c.path).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
+    const rank2 = (path) => path.startsWith("color.brand.") ? 0 : path.startsWith("color.ramp.") ? 1 : 2;
+    const paths = f.cached.colors().map((c) => c.path).sort((a, b) => rank2(a) - rank2(b) || (a < b ? -1 : a > b ? 1 : 0));
     for (const path of paths) {
       const values = themeValues(f, path);
       if (values && !varies(values) && !f.constants.has(values[0])) f.constants.set(values[0], path);
@@ -185940,12 +185941,12 @@ function slotLuminance(hex4) {
 }
 function themeSlotFills(filled2, candidates2) {
   const out = {};
-  const rank = (path) => {
+  const rank2 = (path) => {
     const at2 = SLOT_FILL_GROUPS.findIndex((g2) => path.startsWith(g2));
     return at2 < 0 ? SLOT_FILL_GROUPS.length : at2;
   };
   const seen = /* @__PURE__ */ new Set();
-  const ordered = candidates2.map((c, index2) => ({ ...c, hex: c.hex.toUpperCase(), index: index2 })).filter((c) => !c.path.startsWith("color.chrome.")).filter((c) => /^[0-9A-F]{6}$/.test(c.hex)).sort((a, b) => rank(a.path) - rank(b.path) || a.index - b.index).filter((c) => {
+  const ordered = candidates2.map((c, index2) => ({ ...c, hex: c.hex.toUpperCase(), index: index2 })).filter((c) => !c.path.startsWith("color.chrome.")).filter((c) => /^[0-9A-F]{6}$/.test(c.hex)).sort((a, b) => rank2(a.path) - rank2(b.path) || a.index - b.index).filter((c) => {
     if (seen.has(c.hex)) return false;
     seen.add(c.hex);
     return true;
@@ -191702,8 +191703,8 @@ async function readPage2(page3, slideId, store, caps, fontRuns, struct) {
     };
     for (const line2 of pdfTextLines(nodes, artifacts)) {
       const unit2 = { z: line2.firstNode, build: async (id5) => textObject(id5, line2, fontRuns) };
-      const rank = rankOf(line2);
-      if (rank !== void 0) unit2.rank = rank;
+      const rank2 = rankOf(line2);
+      if (rank2 !== void 0) unit2.rank = rank2;
       units2.push(unit2);
     }
     nodes.forEach((n8, i) => {
@@ -196558,10 +196559,10 @@ var init_pdf_images = __esm({
 });
 
 // packages/node-shell/src/browser-free-record.ts
-import { createHash as createHash5 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 import { closeSync, fstatSync, openSync, readFileSync as readFileSync6, readSync } from "node:fs";
 function digestToolSources(read) {
-  const hash = createHash5("sha256");
+  const hash = createHash6("sha256");
   for (const name of ["tool.json", "template.html", "styles.css", "hooks.js"]) {
     const text15 = read(name);
     hash.update(`${name}
@@ -197516,7 +197517,7 @@ __export(canvas_exports, {
   pixelWorkCount: () => pixelWorkCount,
   sniffImageMime: () => sniffImageMime
 });
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 import { createRequire as createRequire4 } from "node:module";
 function registerCatalogFonts(mod) {
   if (fontsRegistered) return;
@@ -197557,7 +197558,7 @@ function hostedDecodeLimits() {
 function refuse3(limits, pic, record70, message2) {
   limits.refusals?.push(message2);
   if (limits.refused) {
-    const key2 = createHash6("sha256").update(pic.bytes).digest("hex");
+    const key2 = createHash7("sha256").update(pic.bytes).digest("hex");
     const seen = limits.refused.find((r5) => r5.key === key2 && r5.limit === record70.limit);
     if (!seen) limits.refused.push({ ...record70, key: key2, ...pic.source ? { source: pic.source } : {} });
     else if (!seen.source && pic.source) seen.source = pic.source;
@@ -198414,7 +198415,7 @@ var init_canvas_launch = __esm({
 });
 
 // packages/node-shell/src/production-browser.ts
-import { createHash as createHash8 } from "node:crypto";
+import { createHash as createHash9 } from "node:crypto";
 async function observeProductionInputs(page3, toolId, ids3) {
   const requested = [...new Set(ids3)];
   const observations = [];
@@ -198439,7 +198440,7 @@ async function observeProductionInputs(page3, toolId, ids3) {
   }
   return (bytes2) => {
     if (overflow) return void 0;
-    const digest2 = createHash8("sha256").update(bytes2).digest("hex");
+    const digest2 = createHash9("sha256").update(bytes2).digest("hex");
     const matches3 = observations.filter((value2) => value2.artifactSha256 === digest2);
     if (!matches3.length || matches3.some((value2) => JSON.stringify(value2.inputs) !== JSON.stringify(matches3[0].inputs))) return void 0;
     return matches3[0].inputs;
@@ -198618,7 +198619,7 @@ var init_export_wait = __esm({
 });
 
 // packages/node-shell/src/export-lock.ts
-import { createHash as createHash9 } from "node:crypto";
+import { createHash as createHash10 } from "node:crypto";
 function standardPdfPasswordIsTypable(password) {
   return /^[\x20-\x7e]+$/.test(password);
 }
@@ -198639,7 +198640,7 @@ function exportPasswordRefusal(format, o = {}) {
   return null;
 }
 function md5(...parts) {
-  const hash = createHash9("md5");
+  const hash = createHash10("md5");
   for (const part of parts) hash.update(part);
   return new Uint8Array(hash.digest());
 }
@@ -199719,7 +199720,7 @@ __export(content_inventory_exports, {
   mediaFileName: () => mediaFileName,
   readContentInventory: () => readContentInventory
 });
-import { createHash as createHash10, randomUUID as randomUUID3 } from "node:crypto";
+import { createHash as createHash11, randomUUID as randomUUID3 } from "node:crypto";
 import { readFile as readFile9, stat as stat2 } from "node:fs/promises";
 import { join as join15 } from "node:path";
 async function inventoryXmlParser() {
@@ -199738,7 +199739,7 @@ function mediaFileName(sha2563, mime2) {
   return `${sha2563}.${MIME_EXT2[mime2.toLowerCase()] ?? "bin"}`;
 }
 function sha256Hex4(bytes2) {
-  return createHash10("sha256").update(bytes2).digest("hex");
+  return createHash11("sha256").update(bytes2).digest("hex");
 }
 function sameBytes3(a, b) {
   if (a.length !== b.length) return false;
@@ -200431,7 +200432,7 @@ __export(design_lolly_exports, {
   packageTime: () => packageTime,
   stampZipTimes: () => stampZipTimes
 });
-import { createHash as createHash11 } from "node:crypto";
+import { createHash as createHash12 } from "node:crypto";
 import { readdir as readdir2, readFile as readFile10 } from "node:fs/promises";
 import { join as join16 } from "node:path";
 function mediaHashPrefixOfKey(key2) {
@@ -200913,7 +200914,7 @@ var init_design_lolly = __esm({
     init_lolly_file();
     init_pipeline();
     record59 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-    sha256Hex5 = (bytes2) => createHash11("sha256").update(bytes2).digest("hex");
+    sha256Hex5 = (bytes2) => createHash12("sha256").update(bytes2).digest("hex");
     plural6 = (n8, one, many = `${one}s`) => `${n8} ${n8 === 1 ? one : many}`;
     MEDIA_REF_RE = /^user\/media\/([0-9a-f]{64})$/;
     HASH_KEY_RE = /^[a-z][a-z0-9+.-]*:([0-9a-f]{8,64})$/i;
@@ -211906,7 +211907,7 @@ __export(check_exports, {
   parseFidelityEdits: () => parseFidelityEdits,
   unwrapContentInventory: () => unwrapContentInventory
 });
-import { createHash as createHash13 } from "node:crypto";
+import { createHash as createHash14 } from "node:crypto";
 function fidelityNote(compared) {
   const excepted = compared.fidelity.excepted?.length ?? 0;
   return (excepted ? ` ${excepted === 1 ? "1 string is recorded as a deliberate edit" : `${excepted} strings are recorded as deliberate edits`} (excepted, not passed).` : "") + (compared.complete ? "" : " The comparison stopped at one of its limits, so the family is partial (see fidelity.coverage.partial).");
@@ -213048,7 +213049,7 @@ var init_check = __esm({
       const n8 = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
       return typeof n8 === "number" && Number.isFinite(n8) ? n8 : fallback;
     };
-    sha2562 = (bytes2) => createHash13("sha256").update(bytes2).digest("hex");
+    sha2562 = (bytes2) => createHash14("sha256").update(bytes2).digest("hex");
     zero = () => ({ error: 0, warn: 0, info: 0 });
     familyState = (state, reason2) => ({
       state,
@@ -214951,6 +214952,25 @@ init_schema();
 // services/mcp/src/render.ts
 init_text_report_transport();
 init_src2();
+
+// services/mcp/src/browser-notices.ts
+init_src2();
+import { createHash as createHash5 } from "node:crypto";
+async function observeDownloadNotices(page3, toolId, ids3) {
+  let observed;
+  await page3.exposeBinding("__lollyDownloadNotices", ({ frame }, tool, digest2, input) => {
+    if (frame !== page3.mainFrame() || tool !== toolId || typeof digest2 !== "string") return;
+    if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).length > ids3.size) return;
+    if (digest2 === "" && Object.keys(input).length === 0) observed = { digest: digest2, notices: {} };
+    else if (/^[a-f0-9]{64}$/.test(digest2)) observed = { digest: digest2, notices: readInputNotices(input, ids3).notices };
+  });
+  return (bytes2) => {
+    if (!observed || observed.digest && createHash5("sha256").update(bytes2).digest("hex") !== observed.digest) return void 0;
+    return observed.notices;
+  };
+}
+
+// services/mcp/src/render.ts
 init_runtime();
 init_render_integrity();
 init_raster3();
@@ -215244,7 +215264,7 @@ var round10 = (n8) => Math.round(n8 * 100) / 100;
 init_src2();
 init_inputs();
 init_export_route();
-import { createHash as createHash7 } from "node:crypto";
+import { createHash as createHash8 } from "node:crypto";
 function buildExportC2paOpts(o) {
   const { surface, manifest, model: model2, format, dims = {}, profile: profile2 = {} } = o;
   const days = o.days ?? 30;
@@ -215254,7 +215274,7 @@ function buildExportC2paOpts(o) {
   const readable2 = summarizeInputs(model2.filter((item2) => eligible.has(item2.id) && CREDENTIAL_READABLE_TYPES.has(item2.type)));
   const inputs = Object.fromEntries(model2.filter((item2) => eligible.has(item2.id)).map((item2) => [
     item2.id,
-    CREDENTIAL_READABLE_TYPES.has(item2.type) && readable2[item2.id] !== void 0 ? readable2[item2.id] : `sha256:${createHash7("sha256").update(JSON.stringify([item2.type, flattenValue(item2.value), item2.unit ?? ""])).digest("hex")}`
+    CREDENTIAL_READABLE_TYPES.has(item2.type) && readable2[item2.id] !== void 0 ? readable2[item2.id] : `sha256:${createHash8("sha256").update(JSON.stringify([item2.type, flattenValue(item2.value), item2.unit ?? ""])).digest("hex")}`
   ]));
   const unit2 = dims.unit || "px";
   const sizeLine = typeof dims.width === "number" && dims.width > 0 && typeof dims.height === "number" && dims.height > 0 ? unit2 !== "px" ? `${dims.width} \xD7 ${dims.height} ${unit2} @ ${dims.dpi || 300} DPI` : `${dims.width} \xD7 ${dims.height} px` : void 0;
@@ -215605,7 +215625,7 @@ import { zipSync as zipSync3 } from "fflate";
 init_src2();
 init_repo_root();
 import { readFile as readFile11 } from "node:fs/promises";
-import { createHash as createHash12 } from "node:crypto";
+import { createHash as createHash13 } from "node:crypto";
 import { join as join18 } from "node:path";
 
 // packages/node-shell/src/press-separation.ts
@@ -215629,7 +215649,7 @@ function bundledPressSeparation() {
     if (error2.code !== "ENOENT") throw error2;
     return readFile11(join18(repoRoot(), "packages/node-shell/icc", BUNDLED_PRESS_PROFILE.file));
   }).then((bytes2) => {
-    if (createHash12("sha256").update(bytes2).digest("hex") !== BUNDLED_PRESS_PROFILE.sha256) return null;
+    if (createHash13("sha256").update(bytes2).digest("hex") !== BUNDLED_PRESS_PROFILE.sha256) return null;
     const profile2 = parseIccProfile(new Uint8Array(bytes2));
     return profile2 ? iccSeparation(profile2) : null;
   }).catch(() => null);
@@ -222028,7 +222048,7 @@ function exportUrl(base, toolId, query2, fmt6, o) {
   const tmpl = process.env.LOLLY_TOOL_URL_TEMPLATE || `${base}/#/tool/{id}?{query}`;
   return tmpl.replace("{id}", encodeURIComponent(toolId)).replace("{query}", q);
 }
-async function renderTierB(toolId, query2, fmt6, o, warnings) {
+async function renderTierB(toolId, query2, fmt6, o, warnings, manifest) {
   return withBrowserJob(async () => {
     const base = await webShellBase();
     const url = exportUrl(base, toolId, query2, fmt6, o);
@@ -222050,6 +222070,7 @@ async function renderTierB(toolId, query2, fmt6, o, warnings) {
       });
       clearPassword = await exposeExportPassword(ctx, o.password);
       const page3 = await ctx.newPage();
+      const readNotices = await observeDownloadNotices(page3, toolId, new Set(manifest.inputs.map((i) => i.id)));
       const textReports = [];
       page3.on("console", (message2) => {
         const report4 = readTextReportMessage(message2.text());
@@ -222080,7 +222101,7 @@ async function renderTierB(toolId, query2, fmt6, o, warnings) {
       assertRenderOk({ format: fmt6, bytes: bytes2, droppedAssets: waiting.droppedAssets, onDroppedAssets: (assets) => warnings.push(...assets.map((asset2) => inputFindingMessage(missingAssetMessage(asset2)))) });
       await download.delete().catch(() => {
       });
-      return { bytes: bytes2, mime: mimeForFormat2(fmt6), productionInputs: observeInputs(bytes2), ...textReports.length ? { textReport: textReports.at(-1) } : {} };
+      return { bytes: bytes2, mime: mimeForFormat2(fmt6), inputNotices: readNotices(bytes2), productionInputs: observeInputs(bytes2), ...textReports.length ? { textReport: textReports.at(-1) } : {} };
     } finally {
       waiting?.dispose();
       clearPassword();
@@ -222273,7 +222294,7 @@ async function renderCandidate(toolId, query2, o = {}) {
       if (probed) fontReports.push(probed);
       failOnMissingFont(fontReports);
     }
-    return renderTierB(toolId, q, exportFmt, merged, warnings);
+    return renderTierB(toolId, q, exportFmt, merged, warnings, tool.manifest);
   };
   const floatScene = needsFloatScene(toolId, values.editingRange, exportFmt, merged.hdr);
   if (floatScene && o.noBrowser) throw new RenderError("HDR Design composition requires the browser render tier.");
@@ -222441,7 +222462,8 @@ async function rightsResult(evaluation, bytes2) {
     creditsInFile
   };
 }
-async function transformTierB(toolId, fileInputId2, file, query2) {
+async function transformTierB(manifest, fileInputId2, file, query2) {
+  const toolId = manifest.id;
   return withBrowserJob(async () => {
     const base = await webShellBase();
     const p = new URLSearchParams(query2);
@@ -222462,6 +222484,7 @@ async function transformTierB(toolId, fileInputId2, file, query2) {
         Object.defineProperty(globalThis, "__LOLLY_AI_DISABLED__", { value: true, writable: false, configurable: false });
       });
       const page3 = await ctx.newPage();
+      const readNotices = await observeDownloadNotices(page3, toolId, new Set(manifest.inputs.map((i) => i.id)));
       await installBrowserEgressPolicy(page3, base);
       await page3.goto(url, { waitUntil: "load", timeout: 3e4 });
       const picker = `.file-picker[data-input-id="${fileInputId2}"] input.file-native`;
@@ -222494,7 +222517,7 @@ async function transformTierB(toolId, fileInputId2, file, query2) {
       const filename = outcome.d.suggestedFilename() || file.name;
       await outcome.d.delete().catch(() => {
       });
-      return { bytes: bytes2, filename };
+      return { bytes: bytes2, filename, inputNotices: readNotices(bytes2) };
     } finally {
       await ctx.close();
     }
@@ -222559,13 +222582,13 @@ async function transform(toolId, file, inputs = {}, profile2 = {}, o = {}) {
   const done = (out, tier) => {
     const filename = out.filename || `${toolId}-output`;
     const ext = filename.includes(".") ? filename.split(".").pop() : "";
-    return { bytes: out.bytes, filename, mime: mimeForFormat2(ext), tier };
+    return { bytes: out.bytes, filename, mime: mimeForFormat2(ext), tier, inputNotices: out.inputNotices };
   };
   try {
     return await withHost(profile2, async (_dom, host) => {
       const runtime = await createRuntime(tool, host, values);
       const res = await runtime.exportFile();
-      return done(res, "A");
+      return done({ ...res, inputNotices: runtime.getNotices() }, "A");
     });
   } catch (e) {
     const msg3 = e.message;
@@ -222574,7 +222597,7 @@ async function transform(toolId, file, inputs = {}, profile2 = {}, o = {}) {
       throw new RenderError(`${msg3} That needs the browser tier, which is not available for this request.`);
     }
     const query2 = serializeUrlState(buildInputModel(tool.manifest, { initial: inputs }));
-    const out = await transformTierB(toolId, inputId, { name: fileRef.name, mime: fileRef.mime, bytes: bytes2 }, query2);
+    const out = await transformTierB(tool.manifest, inputId, { name: fileRef.name, mime: fileRef.mime, bytes: bytes2 }, query2);
     return done(out, "B");
   }
 }
@@ -225155,6 +225178,34 @@ async function matchCatalog(args, catalog, chat) {
   return result;
 }
 
+// services/mcp/src/notices.ts
+var rank = { error: 0, warn: 1, info: 2 };
+function visibleNotices(input, allowed) {
+  const notices = [];
+  let hidden5 = false;
+  for (const [inputId, notice] of Object.entries(input ?? {})) {
+    if (allowed && !allowed.has(inputId)) {
+      hidden5 = true;
+      continue;
+    }
+    notices.push({ inputId, severity: notice.tone === "warning" ? "warn" : notice.tone, message: notice.text.slice(0, 512) });
+  }
+  if (hidden5) notices.push({ severity: "warn", message: "Another field needs attention. Review the draft in Lolly." });
+  notices.sort((a, b) => rank[a.severity] - rank[b.severity]);
+  if (notices.length > 5) {
+    const severity = notices[4].severity;
+    notices.splice(4, notices.length - 4, { severity, message: "Review the remaining input notices in Lolly." });
+  }
+  return notices;
+}
+function renderFeedback(input, existing2 = []) {
+  const notices = visibleNotices(input);
+  const message2 = (n8) => n8.inputId ? n8.inputId + ": " + n8.message : n8.message;
+  const warnings = [.../* @__PURE__ */ new Set([...notices.filter((n8) => n8.severity !== "info").map(message2), ...existing2])];
+  const text15 = notices.map((n8) => (n8.severity === "warn" ? "Warning" : n8.severity === "error" ? "Error" : "Note") + ": " + message2(n8)).join("\n");
+  return { text: text15, metadata: { warnings, ...notices.length ? { notices } : {} } };
+}
+
 // services/mcp/src/chat.ts
 init_semver_range();
 init_src2();
@@ -225218,8 +225269,8 @@ function projectCard(data, deps) {
     const names = { structure: "Structure", render: "Rendering", brand: "Brand", verify: "Layout", fidelity: "Match to source" };
     const families2 = Object.keys(names).map((key2) => ({ key: key2, label: names[key2], ...data.families[key2] }));
     const missed = families2.filter((f) => f.state !== "ran" && !(f.key === "fidelity" && f.state === "skipped"));
-    const rank = { error: 0, warn: 1, info: 2 };
-    const items2 = [...data.findings].sort((a, b) => rank[a.severity] - rank[b.severity]).map((f) => ({ code: clip4(f.code, 96), severity: f.severity, message: clip4(f.message), ...f.layerId ? { targetId: clip4(f.layerId, 128) } : {} }));
+    const rank2 = { error: 0, warn: 1, info: 2 };
+    const items2 = [...data.findings].sort((a, b) => rank2[a.severity] - rank2[b.severity]).map((f) => ({ code: clip4(f.code, 96), severity: f.severity, message: clip4(f.message), ...f.layerId ? { targetId: clip4(f.layerId, 128) } : {} }));
     const visible2 = items2.filter((f) => f.severity !== "info").slice(0, 3);
     notices(visible2);
     facts2(missed.slice(0, 4).map((f) => ({ key: f.key, label: f.label, value: f.state === "skipped" ? "Not checked" : f.state === "failed" ? "Check failed" : "Could not be checked" })));
@@ -226010,6 +226061,20 @@ function plural7(n8, one, many = `${one}s`) {
 
 // services/mcp/src/output-schemas.ts
 var desc = (schema2, description) => ({ ...schema2, description });
+var NOTICES = desc({
+  type: "array",
+  maxItems: 5,
+  items: {
+    type: "object",
+    additionalProperties: false,
+    required: ["severity", "message"],
+    properties: {
+      inputId: desc(STR2, "Control that needs attention, when visible."),
+      severity: desc({ type: "string", enum: ["info", "warn", "error"] }, "How urgent the notice is."),
+      message: desc({ type: "string", maxLength: 512 }, "Guidance for this result.")
+    }
+  }
+}, "Warnings and checks for this result.");
 var ISSUE_SCHEMA = {
   type: "object",
   description: "A single validation or Design structure finding.",
@@ -226035,6 +226100,7 @@ var COMPILE_OUTPUT_SCHEMA = {
     document: desc({ type: "object", additionalProperties: true }, "Compiled Lolly document payload for lolly_inspect, lolly_measure, lolly_diff or lolly_package."),
     model: desc({ type: "array", items: { type: "object", additionalProperties: true } }, "Resolved input model items with defaults and values."),
     warnings: desc({ type: "array", items: STR2 }, "Hook or asset warnings emitted during compilation."),
+    notices: NOTICES,
     validation: desc({ type: "object", additionalProperties: true }, "Validation report produced for the resolved inputs."),
     designVersion: desc(STR2, "Optional Design schema version."),
     motion: desc({ type: "object", additionalProperties: true }, "Optional compiled motion cue timing summary."),
@@ -226205,6 +226271,7 @@ var RENDER_OUTPUT_SCHEMA = {
     renderUrl: desc({ type: ["string", "null"] }, "Direct render URL when available."),
     watermarked: desc(BOOL2, "True when the tool applied Lolly experimental watermarking."),
     warnings: desc({ type: "array", items: STR2 }, "Non-fatal render warnings."),
+    notices: NOTICES,
     designWarnings: desc(INT2, "Number of Design validation warnings, when present."),
     delivered: desc({ type: "string", enum: ["inline", "resource_link"] }, "Whether bytes are attached inline or as a private download link."),
     rights: desc({ type: "object", additionalProperties: true }, "Optional creative source attribution and licence notes."),
@@ -226224,6 +226291,8 @@ var TRANSFORM_OUTPUT_SCHEMA = {
   description: "Transformed file metadata. Output bytes travel in the attached resource or download link.",
   properties: {
     toolId: desc(STR2, "Transform tool id executed."),
+    warnings: desc({ type: "array", items: STR2 }, "Input warnings for this file."),
+    notices: NOTICES,
     filename: desc(STR2, "Output filename."),
     mime: desc(STR2, "Output MIME type."),
     bytes: desc(INT2, "Output byte length."),
@@ -226239,6 +226308,8 @@ var REDACT_OUTPUT_SCHEMA = {
   type: "object",
   description: "Redacted copy metadata. Rebuilt file bytes travel in the attached resource or download link.",
   properties: {
+    notices: NOTICES,
+    warnings: desc({ type: "array", items: STR2 }, "Input warnings for this file."),
     filename: desc(STR2, "Output filename for the redacted copy."),
     mime: desc(STR2, "Output MIME type."),
     bytes: desc(INT2, "Byte length of the redacted copy."),
@@ -226277,20 +226348,7 @@ var CHAT_EDIT_OUTPUT_SCHEMA = {
     revision: desc(INT2, "Monotonic draft revision counter."),
     format: desc({ type: "string", enum: ["png"] }, "Active preview format."),
     availableFormats: desc({ type: "array", items: { type: "string", enum: ["png"] } }, "Preview formats allowed for this tool."),
-    notices: desc({
-      type: "array",
-      maxItems: 5,
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["severity", "message"],
-        properties: {
-          inputId: desc(STR2, "Control that needs attention, when visible."),
-          severity: desc({ type: "string", enum: ["info", "warn", "error"] }, "How urgent the notice is."),
-          message: desc({ type: "string", maxLength: 512 }, "Guidance for this preview.")
-        }
-      }
-    }, "Warnings and checks for this preview revision."),
+    notices: NOTICES,
     canUndo: desc(BOOL2, "True when the draft has a previous snapshot to restore."),
     controls: desc({ type: "array", items: { type: "object", additionalProperties: true } }, "Editable controls exposed for this draft with current values and constraints."),
     applied: desc({ type: "object", additionalProperties: true }, "Map of control id to active value."),
@@ -226334,6 +226392,7 @@ var SAMPLE_COLOR_OUTPUT_SCHEMA = {
   type: "object",
   description: "Sampled colours in document units with nearest active design-system colour and OKLab delta-E.",
   properties: {
+    warnings: desc({ type: "array", items: STR2 }, "Warnings from drawing the source."),
     frame: desc({ type: "object", additionalProperties: true }, "Full document coordinate frame."),
     units: desc(STR2, "Coordinate unit explanation."),
     radius: desc({ type: "number" }, "Averaging disc radius in document units."),
@@ -226346,6 +226405,7 @@ var TRACE_EDGES_OUTPUT_SCHEMA = {
   type: "object",
   description: "Detected edge polylines in document units, longest first.",
   properties: {
+    warnings: desc({ type: "array", items: STR2 }, "Warnings from drawing the source."),
     frame: desc({ type: "object", additionalProperties: true }, "Full document coordinate frame."),
     region: desc({ type: "object", additionalProperties: true }, "Searched region in document units."),
     units: desc(STR2, "Coordinate unit explanation."),
@@ -228301,7 +228361,7 @@ async function lookSource(args, renderFn) {
   if (!args.toolId) return { error: SOURCE_NOTE };
   const rendered = await renderFn(args);
   if ("error" in rendered) return rendered;
-  return sourceFromBytes(rendered.bytes, rendered.mime, contentImageRoots(), `${String(args.toolId)} (${rendered.format})`, rendered.warnings);
+  return sourceFromBytes(rendered.bytes, rendered.mime, contentImageRoots(), `${String(args.toolId)} (${rendered.format})`, renderFeedback(rendered.inputNotices, rendered.warnings).metadata.warnings);
 }
 function lookContext() {
   return { fontDirs: [fontsDir()], areaCap: maxRasterPixelsFor(process.env, isHostedServer()) ?? 16e6 };
@@ -228398,7 +228458,7 @@ Warnings: ${source.warnings.join("; ")}` : "";
     });
     const { radius, samples } = await sampleColors(source, { points, radius: args.radius, swatches }, ctx);
     const header = `Sampled ${samples.length} point${samples.length === 1 ? "" : "s"} of ${source.label}, radius ${radius} units. ${unitsText(source.units)}` + (swatches.length ? ` Compared with ${swatches.length} design-system colour${swatches.length === 1 ? "" : "s"}.` : " No design-system colours to compare with.");
-    const structured = { frame: source.frame, units: source.units, radius, samples };
+    const structured = { ...source.warnings.length ? { warnings: source.warnings } : {}, frame: source.frame, units: source.units, radius, samples };
     return {
       content: [
         { type: "text", text: [header, ...samples.slice(0, 20).map(sampleLine), samples.length > 20 ? `... and ${samples.length - 20} more in the JSON below.` : ""].filter(Boolean).join("\n") + warnings },
@@ -228420,7 +228480,7 @@ Warnings: ${source.warnings.join("; ")}` : "";
     }, ctx);
     const { lines, region } = traced;
     const text15 = `Traced ${lines.length} edge line${lines.length === 1 ? "" : "s"} in ${source.label}, ${traced.whole ? "whole document" : `region ${regionText(region)}`}, found at ${traced.width} x ${traced.height} px. ${lines.filter((l) => l.closed).length} closed. ${unitsText(source.units)}` + (asLayers ? ' Each line carries a Design path layer: add an id and pass it to layerOperations as { op: "add", layer }.' : "") + warnings;
-    const structured = { frame: source.frame, region, units: source.units, lines };
+    const structured = { ...source.warnings.length ? { warnings: source.warnings } : {}, frame: source.frame, region, units: source.units, lines };
     return {
       content: [{ type: "text", text: text15 }, { type: "text", text: JSON.stringify(structured, null, 2) }],
       structuredContent: structured
@@ -228487,21 +228547,6 @@ function allowedValue(field3, value2) {
   if (!URL.canParse(value2)) return false;
   const url = new URL(value2);
   return /^https?:$/.test(url.protocol) && !url.username && !url.password;
-}
-function visibleNotices(input, allowed, qr) {
-  if (!input) return qr ? [{ severity: "warn", message: "Scan checks unavailable. Check this QR code in Lolly." }] : [];
-  const notices = [];
-  let hidden5 = false;
-  for (const [inputId, notice] of Object.entries(input)) {
-    if (!allowed.has(inputId)) {
-      hidden5 = true;
-      continue;
-    }
-    notices.push({ inputId, severity: notice.tone === "warning" ? "warn" : notice.tone, message: notice.text.slice(0, 512) });
-  }
-  if (hidden5) notices.push({ severity: "warn", message: "Another field needs attention. Review the draft in Lolly." });
-  const rank = { error: 0, warn: 1, info: 2 };
-  return notices.sort((a, b) => rank[a.severity] - rank[b.severity]);
 }
 async function editChat(args, render2, base, work) {
   try {
@@ -228637,7 +228682,8 @@ async function editChat(args, render2, base, work) {
     const permitted = new Set(fields2().map((field3) => field3.id));
     if (expired(draft)) return chatFailure("Invitation or draft unavailable or expired.");
     if (work?.designSystem !== system || work?.manifest !== owned || draft.toolId !== toolId || draft.revision !== revision || !coloursAllowed() || current.some((f) => !permitted.has(f.id))) return changedDraft();
-    const notices = visibleNotices(inputNotices, permitted, toolId === "qr-code");
+    const notices = visibleNotices(inputNotices, permitted);
+    if (!inputNotices && toolId === "qr-code") notices.push({ severity: "warn", message: "Scan checks unavailable. Check this QR code in Lolly." });
     if (matched.matches.length && notices.length < 5) {
       notices.push({ severity: "info", message: matched.matches.map((m2) => m2.message).join(" ").slice(0, 512) });
     }
@@ -228683,7 +228729,7 @@ async function editChat(args, render2, base, work) {
 // services/mcp/src/unpack.ts
 init_unpack_report_v1();
 init_pdf_read();
-import { createHash as createHash14 } from "node:crypto";
+import { createHash as createHash15 } from "node:crypto";
 import { JSDOM } from "./_jsdom.js";
 import { PDFDocument as PDFDocument4 } from "pdf-lib";
 
@@ -231479,7 +231525,7 @@ async function callUnpack(args, env = process.env, limits = structuredLimitsFor(
     });
     const bytes2 = file.bytes;
     const name = file.name;
-    const sha2563 = createHash14("sha256").update(bytes2).digest("hex");
+    const sha2563 = createHash15("sha256").update(bytes2).digest("hex");
     if (isEpsBytes(bytes2, name)) {
       throw new ToolCodeError("source.unsupported", "This is an EPS file. Unpack reads PDF and SVG. Save the file as PDF or SVG in the app that made it, then open that file.");
     }
@@ -231683,7 +231729,7 @@ async function callUnpack(args, env = process.env, limits = structuredLimitsFor(
 init_src2();
 init_lolly_file();
 init_render_integrity();
-import { createHash as createHash15 } from "node:crypto";
+import { createHash as createHash16 } from "node:crypto";
 
 // packages/node-shell/src/tool-check.ts
 init_src2();
@@ -232577,7 +232623,7 @@ function asError(error2) {
   if (error2 instanceof ToolCodeError) return error2;
   return new ToolCodeError("internal", error2 instanceof Error ? error2.message : String(error2));
 }
-var sha256Hex7 = (bytes2) => createHash15("sha256").update(bytes2).digest("hex");
+var sha256Hex7 = (bytes2) => createHash16("sha256").update(bytes2).digest("hex");
 function counted(report4) {
   return `${plural7(report4.counts.errors, "error")}, ${plural7(report4.counts.warnings, "warning")}, ${report4.renders.filter((r5) => r5.ok).length} of ${report4.renders.length} drawn`;
 }
@@ -233367,7 +233413,7 @@ init_design_brief2();
 
 // packages/node-shell/src/token-report.ts
 init_src2();
-import { createHash as createHash16 } from "node:crypto";
+import { createHash as createHash17 } from "node:crypto";
 var TOKEN_REPORT_LIMITS = Object.freeze({
   /** Rows a token list returns when the caller gives no limit. */
   listDefault: 50,
@@ -233392,7 +233438,7 @@ var TokenReportError = class extends Error {
 };
 var clampWhole = (value2, fallback, min, max) => typeof value2 === "number" && Number.isFinite(value2) ? Math.min(max, Math.max(min, Math.trunc(value2))) : fallback;
 function tokenRevision(doc) {
-  return `sha256:${createHash16("sha256").update(canonicalJson(doc ?? null)).digest("hex")}`;
+  return `sha256:${createHash17("sha256").update(canonicalJson(doc ?? null)).digest("hex")}`;
 }
 function storedTokenChoices(doc) {
   return resolveTokenSelection(doc, {}).choices;
@@ -235078,7 +235124,7 @@ async function callResolveIntent(args, env = process.env, limits = structuredLim
 // services/mcp/src/bom.ts
 init_src2();
 init_campaign_bom_v1();
-import { createHash as createHash18 } from "node:crypto";
+import { createHash as createHash19 } from "node:crypto";
 
 // packages/node-shell/src/tabular-connector-node.ts
 init_src2();
@@ -235339,7 +235385,7 @@ var campaign_bom_v1_schema_default = {
 // services/mcp/src/result-files.ts
 init_file_v1();
 init_delivery_v1();
-import { createHash as createHash17, createHmac, randomUUID as randomUUID6 } from "node:crypto";
+import { createHash as createHash18, createHmac, randomUUID as randomUUID6 } from "node:crypto";
 import { mkdtemp as mkdtemp4, readFile as readFile35, writeFile as writeFile7, unlink, rm as rm7 } from "node:fs/promises";
 import { tmpdir as tmpdir5 } from "node:os";
 import { join as join39 } from "node:path";
@@ -235351,7 +235397,7 @@ var ENTRY_LIMIT = 200;
 var PATH_PATTERN = /^\/api\/mcp\/files\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function bearerPrincipal(header) {
   const bearer = /^Bearer\s+(.+)$/i.exec(header ?? "")?.[1]?.trim();
-  return bearer ? createHash17("sha256").update(bearer).digest("hex") : null;
+  return bearer ? createHash18("sha256").update(bearer).digest("hex") : null;
 }
 function privateFileScopeEnabled(env) {
   return env.LOLLY_MCP_PRIVATE_FILES === "1" && !!env.LOLLY_MCP_TOKEN?.trim() && !env.VERCEL && (env.LOLLY_MCP_REPLICAS === void 0 || env.LOLLY_MCP_REPLICAS === "1");
@@ -235413,7 +235459,7 @@ var ResultFiles = class {
       this.directory ??= mkdtemp4(join39(tmpdir5(), "lolly-mcp-results-"));
       file = join39(await this.directory, id5);
       await writeFile7(file, bytes2, { flag: "wx", mode: 384 });
-      const digest2 = createHash17("sha256").update(bytes2).digest("hex");
+      const digest2 = createHash18("sha256").update(bytes2).digest("hex");
       const dt = await signDeliveryToken({ v: 1, kid: "mcp1", exp: expires, cls: "person-private" }, path, { canonicalHost: base.host, subject: owner3 }, await this.key(base.host, secret));
       const filename = safeFileName(name);
       this.entries.set(id5, { owner: owner3, path, file, expires, size: bytes2.byteLength, sha256: digest2, mime: /^[\w.+-]+\/[\w.+-]+(?:;[\x20-\x7e]*)?$/.test(mime2) ? mime2 : "application/octet-stream", name: filename });
@@ -235442,7 +235488,7 @@ var ResultFiles = class {
     const status = await verifyDeliveryToken(token2, path, { canonicalHost: host, cls: "person-private", pattern: PATH_PATTERN, subject: owner3, maxSkewSec: 0 }, /* @__PURE__ */ new Map([["mcp1", await this.key(host, secret)]]), Math.floor(this.now() / 1e3));
     if (status !== "ok") return null;
     const bytes2 = await readFile35(entry2.file);
-    if (bytes2.byteLength !== entry2.size || createHash17("sha256").update(bytes2).digest("hex") !== entry2.sha256) throw new Error("Private result integrity check failed.");
+    if (bytes2.byteLength !== entry2.size || createHash18("sha256").update(bytes2).digest("hex") !== entry2.sha256) throw new Error("Private result integrity check failed.");
     if (entry2.expires <= Math.floor(this.now() / 1e3)) return null;
     return { bytes: bytes2, mime: entry2.mime, name: entry2.name, etag: `"${entry2.sha256}"` };
   }
@@ -235501,6 +235547,7 @@ var BOM_OUTPUT_SCHEMA = {
         writeback: { type: "object", additionalProperties: true },
         ics: { type: "string" },
         events: { type: "integer" },
+        warnings: { type: "array", items: { type: "string" } },
         ingredientsRendered: { type: "integer" },
         deliverables: { type: "array", items: { type: "object", additionalProperties: true } }
       },
@@ -235608,7 +235655,7 @@ function isPlainRecord3(v) {
   return Boolean(v && typeof v === "object" && !Array.isArray(v));
 }
 function sha256Hex8(bytes2) {
-  return createHash18("sha256").update(bytes2).digest("hex");
+  return createHash19("sha256").update(bytes2).digest("hex");
 }
 function extensionForFormat(format) {
   if (format === "pdf-cmyk") return "pdf";
@@ -235722,6 +235769,22 @@ function buildMcpWritebackUpdates(snapshot, plan, deliverables) {
 }
 async function renderMcpDeliverables(bom, plan, renderer, holdResult) {
   const dataUrls = /* @__PURE__ */ new Map();
+  const issues = /* @__PURE__ */ new Map();
+  const warnings = /* @__PURE__ */ new Set();
+  function record70(toolId, result, links) {
+    let status;
+    for (const link of links) {
+      const inherited4 = issues.get(link.ingredientKey);
+      if (inherited4 === "error" || !status) status = inherited4;
+    }
+    for (const notice of result.notices ?? []) {
+      if (notice.severity === "info") continue;
+      if (status !== "error") status = notice.severity;
+      if (warnings.size < 10) warnings.add(toolId + ": " + notice.message);
+      else warnings.add("Review the remaining campaign inputs in Lolly.");
+    }
+    return status;
+  }
   const ingDigests = /* @__PURE__ */ new Map();
   const sortedIngs = [...plan.ingredients].sort((a, b) => a.depth - b.depth);
   for (const ing of sortedIngs) {
@@ -235743,6 +235806,8 @@ async function renderMcpDeliverables(bom, plan, renderer, holdResult) {
         `Ingredient "${ing.ingredientKey}" (${ing.toolId}) failed: ${err.message}`
       );
     }
+    const status = record70(ing.toolId, rendered, ing.stepLinks);
+    if (status) issues.set(ing.ingredientKey, status);
     ingDigests.set(ing.ingredientKey, sha256Hex8(rendered.bytes));
     dataUrls.set(ing.ingredientKey, `data:${rendered.mime};base64,${Buffer.from(rendered.bytes).toString("base64")}`);
   }
@@ -235785,7 +235850,8 @@ async function renderMcpDeliverables(bom, plan, renderer, holdResult) {
       const d = ingDigests.get(link.ingredientKey);
       if (d) stepDigests[link.stepId] = d;
     }
-    const preflightStatus = repaired.findings.some((f) => f.tone === "error") ? "error" : repaired.findings.some((f) => f.tone === "warn") ? "warn" : "clean";
+    const status = record70(cell3.toolId, rendered, cell3.stepLinks);
+    const preflightStatus = status === "error" || repaired.findings.some((f) => f.tone === "error") ? "error" : status === "warn" || repaired.findings.some((f) => f.tone === "warn") ? "warn" : "clean";
     const packet = deriveReleasePacket(
       plan,
       { ...cellWithLinks, values: repaired.values },
@@ -235821,7 +235887,7 @@ async function renderMcpDeliverables(bom, plan, renderer, holdResult) {
       });
     }
   }
-  return { ingredientsRendered: sortedIngs.length, deliverables, extraBlocks };
+  return { ingredientsRendered: sortedIngs.length, warnings: [...warnings], deliverables, extraBlocks };
 }
 async function callBom(args, renderer, opts = {}) {
   const env = opts.env ?? process.env;
@@ -235991,12 +236057,13 @@ async function callBom(args, renderer, opts = {}) {
     const icsEntries = buildIcsEntries(plan);
     const ics = icsEntries.length > 0 ? formatCampaignIcs(icsEntries, { calendarName: bom.name }) : void 0;
     return success2(
-      `Rendered ${renderedOut.deliverables.length} deliverable(s) (${renderedOut.ingredientsRendered} shared ingredient(s)) for BOM "${bom.name}".`,
+      [...renderedOut.warnings, `Rendered ${renderedOut.deliverables.length} deliverable(s) (${renderedOut.ingredientsRendered} shared ingredient(s)) for BOM "${bom.name}".`].join("\n"),
       {
         mode: "run",
         bomId: plan.bomId,
         bomVersion: plan.bomVersion,
         editionDigest: plan.editionDigest,
+        ...renderedOut.warnings.length ? { warnings: renderedOut.warnings } : {},
         ingredientsRendered: renderedOut.ingredientsRendered,
         deliverables: renderedOut.deliverables,
         ...sourceSnapshot ? { sourceSnapshot } : {},
@@ -236019,7 +236086,7 @@ init_src2();
 init_src();
 init_file_v1();
 init_design_lolly();
-import { createHash as createHash19 } from "node:crypto";
+import { createHash as createHash20 } from "node:crypto";
 
 // schemas/design-package-v1.schema.json
 var design_package_v1_schema_default = {
@@ -236530,7 +236597,7 @@ async function callPackage(args, resolveDesign, env = process.env, limits = stru
       } catch (err) {
         throw new ToolCodeError("input.unsupported", `The compiled document could not be packaged: ${err instanceof Error ? err.message : String(err)}`);
       }
-      const sha2563 = createHash19("sha256").update(packed2.bytes).digest("hex");
+      const sha2563 = createHash20("sha256").update(packed2.bytes).digest("hex");
       const name2 = "document.lolly";
       const structured = { legacy: true, manifest: packed2.manifest, bytes: packed2.bytes.byteLength, sha256: sha2563 };
       const block2 = { type: "resource", resource: { uri: resourceUri2("package", sha2563, name2), mimeType: LOLLY_MIME3, blob: Buffer.from(packed2.bytes).toString("base64") } };
@@ -236921,7 +236988,7 @@ var TOOL_DEFS = [
     name: "lolly_render",
     title: "Render Lolly asset",
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-    description: 'Render a catalog tool deterministically to an on-brand asset (PNG, SVG, PDF, DXF, video, etc.) with optional editable link and C2PA Content Credentials read back from the file. Experimental tools watermark by default; passing intent and surface records the brief and adds a Content Credential unless c2pa is "off". Do not use for link-only output (use lolly_build_url instead), file-in utilities (use lolly_transform), grid previews (use lolly_look), or multi-step campaigns (use lolly_bom).',
+    description: 'Render a catalog tool deterministically to an on-brand asset (PNG, SVG, PDF, DXF, video, etc.) with optional editable link and C2PA Content Credentials read back from the file. Read notices and warnings before delivery. Experimental tools watermark by default; passing intent and surface records the brief and adds a Content Credential unless c2pa is "off". Do not use for link-only output (use lolly_build_url instead), file-in utilities (use lolly_transform), grid previews (use lolly_look), or multi-step campaigns (use lolly_bom).',
     outputSchema: RENDER_OUTPUT_SCHEMA,
     inputSchema: {
       type: "object",
@@ -237433,7 +237500,7 @@ var renderForBom = async (step) => {
   };
   const links = buildLinks(tool.manifest, resolved2.inputs, opts);
   const result = await render(step.toolId, links.query, opts);
-  return { bytes: result.bytes, mime: result.mime, format: result.format };
+  return { bytes: result.bytes, mime: result.mime, format: result.format, notices: visibleNotices(result.inputNotices) };
 };
 var resolveDesignForCheck = async (args) => {
   const tool = await loadToolCached("design").catch(() => null);
@@ -237501,8 +237568,8 @@ async function callTool(name, args, holdResult, workChat) {
           const validation = await validateToolInputs(tool.manifest, resolved2.inputs);
           if (!validation.ok) return invalidInputs(validation);
           validation.info.push(...resolved2.matches);
-          const compiled5 = await withHost({}, async (_dom, host) => compileDocument(tool, resolved2.inputs, { host }));
-          if (name === "lolly_compile") return jsonResult({ ...compiled5, validation, ...resolved2.motion ? { motion: { times: resolved2.motion.times, changes: resolved2.motion.changes, detached: resolved2.motion.detached } } : {}, ...resolved2.template ? { template: resolved2.template } : {}, ...resolved2.authoring ? { authoring: resolved2.authoring } : {} });
+          const { inputNotices, warnings, ...compiled5 } = await withHost({}, async (_dom, host) => compileDocument(tool, resolved2.inputs, { host }));
+          if (name === "lolly_compile") return jsonResult({ ...renderFeedback(inputNotices, warnings).metadata, ...compiled5, validation, ...resolved2.motion ? { motion: { times: resolved2.motion.times, changes: resolved2.motion.changes, detached: resolved2.motion.detached } } : {}, ...resolved2.template ? { template: resolved2.template } : {}, ...resolved2.authoring ? { authoring: resolved2.authoring } : {} });
           document2 = compiled5.document;
         }
         return jsonResult(name === "lolly_inspect" ? inspectCompiledDocument(document2) : measureDocument(document2));
@@ -237660,6 +237727,7 @@ ${links.renderUrl ?? "(unavailable)"}${check2}${corrections}` }],
         const member = typeof args.member === "string" && args.member.trim() ? args.member.trim() : void 0;
         const links = buildLinks(tool.manifest, inputs, { ...opts, ...emoji, ...member ? { member } : {} });
         const result = await render(toolId, links.query, opts);
+        const feedback = renderFeedback(result.inputNotices, result.warnings);
         const provenance = [
           tool.manifest.status === "experimental" ? "watermarked (experimental tool)" : "not watermarked",
           result.warnings.length ? `warnings: ${result.warnings.join("; ")}` : "",
@@ -237671,6 +237739,7 @@ Rights: ${result.rights.status}` + result.rights.issues.map((issue2) => `
   ${result.rights.creditsInFile ? "Credits included in this file's metadata." : "Credits are NOT in this file; include the text below where it is shared."}
   ${result.rights.credits.split("\n").join("\n  ")}` : "") : "";
         const header = [
+          feedback.text,
           ...result.textReport ? [`Text report: ${JSON.stringify(result.textReport)}`] : [],
           ...result.production ? [`Production checks: ${JSON.stringify({ report: result.production, attempts: result.productionAttempts })}`] : [],
           `Rendered ${toolId} \u2192 ${result.format} (${result.bytes.length} bytes, tier ${result.tier}).`,
@@ -237698,7 +237767,7 @@ Rights: ${result.rights.status}` + result.rights.issues.map((issue2) => `
           ...args.link === false ? {} : { editUrl: links.editUrl },
           renderUrl: links.renderUrl,
           watermarked: tool.manifest.status === "experimental",
-          warnings: result.warnings,
+          ...feedback.metadata,
           ...validation.design && validation.warnings.length ? { designWarnings: validation.warnings.length } : {},
           delivered: linked ? "resource_link" : "inline",
           ...result.rights ? { rights: result.rights } : {},
@@ -237742,14 +237811,16 @@ Rights: ${result.rights.status}` + result.rights.issues.map((issue2) => `
         if (!file?.base64) return errorResult2("file.base64 is required.");
         const inputs = args.inputs ?? {};
         const res = await transform(toolId, { base64: file.base64, name: file.name, mime: file.mime }, inputs);
+        const feedback = renderFeedback(res.inputNotices);
         const linked = !!(holdResult && res.bytes.byteLength > RESULT_LINK_THRESHOLD);
         return {
           content: [
-            { type: "text", text: `Transformed ${file.name ?? "file"} \u2192 ${res.filename} (${res.bytes.length} bytes, tier ${res.tier}). Not watermarked; no provenance added.` },
+            { type: "text", text: (feedback.text ? feedback.text + "\n" : "") + `Transformed ${file.name ?? "file"} \u2192 ${res.filename} (${res.bytes.length} bytes, tier ${res.tier}). Not watermarked; no provenance added.` },
             linked && holdResult ? await holdResult(res.bytes, res.mime, res.filename) : { type: "resource", resource: { uri: `lolly://transform/${res.filename}`, mimeType: res.mime, blob: Buffer.from(res.bytes).toString("base64") } }
           ],
           structuredContent: {
             toolId,
+            ...feedback.text ? feedback.metadata : {},
             filename: res.filename,
             mime: res.mime,
             bytes: res.bytes.length,
@@ -237809,13 +237880,15 @@ Rights: ${result.rights.status}` + result.rights.issues.map((issue2) => `
           inputs.resign === true ? "Signed as a redacted derivative (fresh Content Credential, no ingredients)." : "Not watermarked; no provenance added.",
           "Covered content is destroyed, not hidden. Invisible whole-image watermarks are unaffected, and this tool cannot detect whether one is present."
         ];
+        const feedback = renderFeedback(res.inputNotices);
         const linked = !!(holdResult && res.bytes.byteLength > RESULT_LINK_THRESHOLD);
         return {
           content: [
-            { type: "text", text: notes.join("\n") },
+            { type: "text", text: [feedback.text, ...notes].filter(Boolean).join("\n") },
             linked && holdResult ? await holdResult(res.bytes, res.mime, res.filename) : { type: "resource", resource: { uri: `lolly://redact/${res.filename}`, mimeType: res.mime, blob: Buffer.from(res.bytes).toString("base64") } }
           ],
           structuredContent: {
+            ...feedback.text ? feedback.metadata : {},
             filename: res.filename,
             mime: res.mime,
             bytes: res.bytes.length,
@@ -237879,7 +237952,7 @@ function brandSkillsLine() {
 }
 async function serverInstructions() {
   const { tools } = await loadIndex();
-  return `Lolly MCP server (engine ${ENGINE_VERSION}) - generate structured, on-brand creative assets for this instance. ${tools.length} tools available. Start with a focused lolly_list_tools query and optional limit; then use lolly_describe_tool \u2192 lolly_validate when needed \u2192 lolly_render. For a known recipe, skip redundant discovery and validation when the render call can validate it. A successful render is complete when its requested checks pass; review is only needed for a named requirement this instance cannot measure. Use lolly_build_url for a shareable/editable link without rendering, lolly_transform for on-device file utilities, lolly_rebrand to renovate a .pptx deck into this design system in stages (capabilities, plan, compile, inspect), lolly_read to read what a deck says (text in reading order with roles, speaker notes, pictures, tables), lolly_check to check a Design document, .lolly or export in one findings list (read lolly://design-context first to brief yourself on the brand; its house-rule findings and the writing score of the visible text are creation feedback that informs and never blocks, so revise the layers they name and check again), lolly_inspect_tokens to explain a design token's value, theme choices, issues and references, lolly_redact to destroy regions of an image/SVG/PDF from one reusable instruction string, and lolly_verify to check a file's Content Credentials (C2PA). For Design, rows may carry authoring keys ($in for artboard coordinates, $style for the brand's text styles, $points or $d for paths, $stack, $grid and $table for layouts); lolly_measure_text says where a text box's lines break before you place it, lolly_compose lays slides out from the slide master's archetypes as a Design document, and lolly_package writes a .lolly the app reopens. Brand assets, tokens, and tool docs are available as resources (lolly://catalog, lolly://assets, lolly://tool/{id}, lolly://tool/{id}/preview, lolly://asset/{id}, lolly://tokens, lolly://design-context). lolly://skill holds the shared Lolly workflows. ${brandSkillsLine()} Keep replies brief: one status line (up to 16 words) using complete, partial, approximate, blocked, failed or unknown, plus the next step. When a UI card renders, do not re-type tables, findings or defaults already shown on the card.`;
+  return `Lolly MCP server (engine ${ENGINE_VERSION}) - generate structured, on-brand creative assets for this instance. ${tools.length} catalog tools. For known simple inputs call lolly_render directly. Otherwise use a focused lolly_list_tools query (q and a small limit), use lolly_describe_tool for unfamiliar fields and lolly_validate for structured inputs. Read notices and warnings before delivery. Report unresolved issues and only claim checks that ran. Further review is only needed for unresolved issues or unmeasured requirements. Use lolly_build_url for a shareable/editable link without rendering, lolly_transform for on-device file utilities, lolly_rebrand to renovate a .pptx deck into this design system in stages (capabilities, plan, compile, inspect), lolly_read to read what a deck says (text in reading order with roles, speaker notes, pictures, tables), lolly_check to check a Design document, .lolly or export in one findings list (read lolly://design-context first to brief yourself on the brand; its house-rule findings and the writing score of the visible text are creation feedback that informs and never blocks, so revise the layers they name and check again), lolly_inspect_tokens to explain a design token's value, theme choices, issues and references, lolly_redact to destroy regions of an image/SVG/PDF from one reusable instruction string, and lolly_verify to check a file's Content Credentials (C2PA). For Design, rows may carry authoring keys ($in for artboard coordinates, $style for the brand's text styles, $points or $d for paths, $stack, $grid and $table for layouts); lolly_measure_text says where a text box's lines break before you place it, lolly_compose lays slides out from the slide master's archetypes as a Design document, and lolly_package writes a .lolly the app reopens. Brand assets, tokens, and tool docs are available as resources (lolly://catalog, lolly://assets, lolly://tool/{id}, lolly://tool/{id}/preview, lolly://asset/{id}, lolly://tokens, lolly://design-context). lolly://skill holds the shared Lolly workflows. ${brandSkillsLine()} Keep replies brief: one status line (up to 16 words) using complete, partial, approximate, blocked, failed or unknown, plus the next step. When a UI card renders, do not re-type tables, findings or defaults already shown on the card.`;
 }
 var GENERIC_PROMPT = "create-branded-asset";
 var GENERIC_PROMPT_DEF = {
@@ -237919,8 +237992,6 @@ async function listPrompts() {
 }
 async function getPrompt(name, args = {}) {
   if (name === GENERIC_PROMPT) {
-    const { tools } = await loadIndex();
-    const listing = tools.map((t) => `\u2022 ${t.id} - ${t.name}${t.description ? `: ${t.description}` : ""}`).join("\n");
     const head2 = [
       "You are creating an on-brand asset with Lolly (the brand's constraint-first asset generator).",
       args.brief ? `Brief: ${args.brief}` : "No brief was provided - ask the user what they need first.",
@@ -237930,15 +238001,12 @@ async function getPrompt(name, args = {}) {
     const text16 = `${head2}
 
 Workflow:
-1. Pick the best-fitting tool from the catalog below (or call lolly_list_tools to search).
-2. Call lolly_describe_tool with its toolId for the exact input schema and examples.
-3. Call lolly_validate with the toolId and inputs; correct every error.
+1. Use the known tool ID or search with lolly_list_tools using q and a small limit.
+2. For unfamiliar inputs call lolly_describe_tool with the toolId.
+3. For structured inputs call lolly_validate and correct errors. Simple renders already validate inputs.
 4. Call lolly_render with the toolId, your inputs, and a supported format.
 5. For a Design document, call lolly_check and read the house-rule findings and the writing score (verify.writing-score) as feedback: revise the layers they name and check again. They inform and never block; the writing score is a signal, not a verdict.
-6. Share the returned editable lolly.tools link so the user can fine-tune the result.
-
-Catalog:
-${listing}`;
+6. Read notices and warnings before sharing the file and its editable link. Explain unresolved issues and only claim checks that ran.`;
     return { description: GENERIC_PROMPT_DEF.description, messages: [{ role: "user", content: { type: "text", text: text16 } }] };
   }
   if (!TOOL_ID_RE.test(name)) return null;
@@ -237952,11 +238020,11 @@ ${listing}`;
     ...m2.description ? [m2.description] : [],
     "",
     "Steps:",
-    `1. Call lolly_describe_tool with toolId "${m2.id}" for the exact input JSON Schema.`,
+    `1. For unfamiliar inputs call lolly_describe_tool with toolId "${m2.id}" for the exact input JSON Schema.`,
     `2. Choose inputs${looks.length ? " - example looks that show the tool's range:" : "."}`,
     ...looks.length ? [JSON.stringify(looks, null, 2)] : [],
-    `3. Call lolly_validate with toolId "${m2.id}" and the chosen inputs; correct every error.`,
-    `4. Call lolly_render with toolId "${m2.id}" and a format from: ${m2.render.formats.join(", ")}.`,
+    `3. For structured inputs call lolly_validate with toolId "${m2.id}" and correct errors.`,
+    `4. Call lolly_render with toolId "${m2.id}" and a format from: ${m2.render.formats.join(", ")}. Read notices and warnings before delivery. Explain unresolved issues.`,
     ...m2.id === "design" ? ["5. Call lolly_check with the same toolId and inputs. Read the house-rule findings and the writing score (verify.writing-score) as feedback and revise the layers they name; they inform and never block, and the writing score is a signal, not a verdict."] : [],
     ...given2.length ? ["", "User-provided inputs to honour:", JSON.stringify(Object.fromEntries(given2), null, 2)] : []
   ].join("\n");
@@ -238156,7 +238224,7 @@ init_file_operation_v1();
 init_file_v1();
 import { open as open2 } from "node:fs/promises";
 import { basename as basename4 } from "node:path";
-import { createHash as createHash20 } from "node:crypto";
+import { createHash as createHash21 } from "node:crypto";
 
 // packages/core/src/image-operation-v1.ts
 var DEFAULT_IMAGE_OPTIONS = { maxEdge: 0, quality: 0.92, background: "#ffffff" };
@@ -238300,7 +238368,7 @@ async function describeOperationFile(file, signal) {
   const format = detected === "jpg" ? "jpeg" : detected ?? file.name.split(".").pop()?.toLowerCase() ?? "unknown";
   const jxl = isJxl(bytes2) ? (await runJxl({ operation: "probe", bytes: bytes2 }, signal)).info : void 0;
   const dimensions = jxl ? { w: jxl.width, h: jxl.height } : imageDimensions(bytes2, file.type);
-  return { name: file.name, format, formatSource: detected ? "detected" : "declared", mime: mime[format] ?? (file.type || "application/octet-stream"), size: file.size, sha256: createHash20("sha256").update(bytes2).digest("hex"), ...dimensions ? { width: dimensions.w, height: dimensions.h } : {} };
+  return { name: file.name, format, formatSource: detected ? "detected" : "declared", mime: mime[format] ?? (file.type || "application/octet-stream"), size: file.size, sha256: createHash21("sha256").update(bytes2).digest("hex"), ...dimensions ? { width: dimensions.w, height: dimensions.h } : {} };
 }
 async function runNodeFileOperation(file, request3, signal, execution = "device") {
   return executeFileOperationV1(file, request3, {
@@ -239021,10 +239089,10 @@ async function dispatch(req, context = {}) {
 
 // services/mcp/src/render-get.ts
 init_src2();
-import { createHash as createHash22 } from "node:crypto";
+import { createHash as createHash23 } from "node:crypto";
 
 // services/mcp/src/rate-limit.ts
-import { createHash as createHash21 } from "node:crypto";
+import { createHash as createHash22 } from "node:crypto";
 var RateLimitUnavailableError = class extends Error {
   code = "rate-limit-unavailable";
   constructor(message2 = "Durable rate limiter is unavailable") {
@@ -239157,7 +239225,7 @@ function createRateLimiter(env, namespace3 = "mcp", onWrite) {
   return new MemoryRateLimiter();
 }
 function digestKey(namespace3, scope, subject) {
-  return createHash21("sha256").update(namespace3).update("\0").update(scope).update("\0").update(subject).digest("hex");
+  return createHash22("sha256").update(namespace3).update("\0").update(scope).update("\0").update(subject).digest("hex");
 }
 function normalizeRestUrl(raw) {
   let url;
@@ -239627,10 +239695,10 @@ async function renderGet(path, query2, opts) {
   for (const key2 of dropped) params2.delete(key2);
   const sorted = new URLSearchParams(params2);
   sorted.sort();
-  const etag = `"${createHash22("sha256").update(`${ENGINE_VERSION}|${index2.version}|${index2.generatedAt}|${match.toolId}.${fmt6}?${sorted.toString()}`).digest("hex").slice(0, 32)}"`;
+  const etag = `"${createHash23("sha256").update(`${ENGINE_VERSION}|${index2.version}|${index2.generatedAt}|${match.toolId}.${fmt6}?${sorted.toString()}`).digest("hex").slice(0, 32)}"`;
   const cacheHeaders = {
     ...deliveryHeaders("public-bounded", { tokenBearing: true }),
-    "cache-tag": renderTags([tag("x", "public-bounded"), tag("t", match.toolId), tag("e", ENGINE_VERSION.toLowerCase()), tag("c", createHash22("sha256").update(`${index2.version}|${index2.generatedAt}`).digest("hex").slice(0, 12))], "comma"),
+    "cache-tag": renderTags([tag("x", "public-bounded"), tag("t", match.toolId), tag("e", ENGINE_VERSION.toLowerCase()), tag("c", createHash23("sha256").update(`${index2.version}|${index2.generatedAt}`).digest("hex").slice(0, 12))], "comma"),
     vary: "Accept-Encoding",
     etag,
     "x-robots-tag": "noindex"
@@ -239719,7 +239787,7 @@ function renderFailure(e) {
 }
 
 // services/mcp/src/image-proxy.ts
-import { createHash as createHash23 } from "node:crypto";
+import { createHash as createHash24 } from "node:crypto";
 init_delivery_v1();
 var PATH_RE2 = /\/fetch-(?:image|file)$/;
 function matchImageProxyPath(path) {
@@ -239859,13 +239927,13 @@ async function proxyImage(reqUrl, opts) {
     return errorResponse2(502, "That address could not be reached.");
   }
   if (fileMode && /^(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i.test(new TextDecoder().decode(bytes2.subarray(0, 1024)).trimStart())) return errorResponse2(415, "That address returned a web page instead of a file.");
-  const etag = `"${createHash23("sha256").update(bytes2).digest("hex")}"`;
+  const etag = `"${createHash24("sha256").update(bytes2).digest("hex")}"`;
   const headers = {
     "content-type": rawType,
     ...deliveryHeaders(privateResponse ? "person-private" : "public-bounded", { boundedAgeSec: cacheAge, tokenBearing: true }),
     etag,
     vary: "Accept-Encoding",
-    ...!privateResponse ? { "cache-tag": renderTags([tag("x", "public-bounded"), tag("u", createHash23("sha256").update(parsed.toString()).digest("hex").slice(0, 12))], "comma") } : {},
+    ...!privateResponse ? { "cache-tag": renderTags([tag("x", "public-bounded"), tag("u", createHash24("sha256").update(parsed.toString()).digest("hex").slice(0, 12))], "comma") } : {},
     "content-security-policy": "sandbox",
     "x-content-type-options": "nosniff",
     "content-disposition": fileMode ? "attachment" : "inline",
@@ -240146,7 +240214,7 @@ function errorPage(message2) {
 }
 
 // services/mcp/src/gateway.ts
-import { createHash as createHash24 } from "node:crypto";
+import { createHash as createHash25 } from "node:crypto";
 
 // services/mcp/src/admission-namespace.ts
 function admissionNamespace(env) {
@@ -240514,7 +240582,7 @@ function createGateway(env = process.env, options2 = {}) {
         return;
       }
       const auth = String(req.headers["authorization"] || "anonymous");
-      const principal = open3 ? `ip:${clientIp(req, env)}` : createHash24("sha256").update(auth).digest("hex");
+      const principal = open3 ? `ip:${clientIp(req, env)}` : createHash25("sha256").update(auth).digest("hex");
       const refusal3 = await limited2(limiter, "mcp", principal, positiveInt(env.LOLLY_MCP_RPM, open3 ? 60 : 120));
       if (refusal3) return send(res, refusal3);
       const spent = await overBudget(budget3);

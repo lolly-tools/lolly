@@ -46,6 +46,7 @@ import { MEASURE_TEXT_TOOL_DEF, callMeasureText } from './measure-text.ts';
 import { TOKEN_INSPECT_TOOL_DEF, callInspectTokens } from './token-inspect.ts';
 import { COMPOSE_TOOL_DEF, callCompose } from './compose.ts';
 import { RENDER_INTENT_ARGS, RESOLVE_INTENT_TOOL_DEF, callResolveIntent, intentRecordText, intentRenderSettings } from './intent.ts';
+import { renderFeedback, visibleNotices } from './notices.ts';
 import { BOM_TOOL_DEF, callBom, type BomStepRenderer } from './bom.ts';
 import { callPackage, packageToolDef } from './package.ts';
 import { isFileTransform } from '@lolly-tools/node-shell/transform-tool';
@@ -495,7 +496,7 @@ export const TOOL_DEFS: McpToolDef[] = [
     name: 'lolly_render',
     title: 'Render Lolly asset',
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-    description: 'Render a catalog tool deterministically to an on-brand asset (PNG, SVG, PDF, DXF, video, etc.) with optional editable link and C2PA Content Credentials read back from the file. Experimental tools watermark by default; passing intent and surface records the brief and adds a Content Credential unless c2pa is "off". Do not use for link-only output (use lolly_build_url instead), file-in utilities (use lolly_transform), grid previews (use lolly_look), or multi-step campaigns (use lolly_bom).',
+    description: 'Render a catalog tool deterministically to an on-brand asset (PNG, SVG, PDF, DXF, video, etc.) with optional editable link and C2PA Content Credentials read back from the file. Read notices and warnings before delivery. Experimental tools watermark by default; passing intent and surface records the brief and adds a Content Credential unless c2pa is "off". Do not use for link-only output (use lolly_build_url instead), file-in utilities (use lolly_transform), grid previews (use lolly_look), or multi-step campaigns (use lolly_bom).',
     outputSchema: RENDER_OUTPUT_SCHEMA,
     inputSchema: {
       type: 'object',
@@ -1154,7 +1155,7 @@ const renderForBom: BomStepRenderer = async (step) => {
   };
   const links = buildLinks(tool.manifest, resolved.inputs, opts);
   const result = await render(step.toolId, links.query, opts);
-  return { bytes: result.bytes, mime: result.mime, format: result.format };
+  return { bytes: result.bytes, mime: result.mime, format: result.format, notices: visibleNotices(result.inputNotices) };
 };
 
 /**
@@ -1220,8 +1221,8 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
           const validation = await validateToolInputs(tool.manifest, resolved.inputs);
           if (!validation.ok) return invalidInputs(validation);
           validation.info.push(...resolved.matches);
-          const compiled = await withHost({}, async (_dom, host) => compileDocument(tool, resolved.inputs as Record<string, never>, { host }));
-          if (name === 'lolly_compile') return jsonResult({ ...compiled, validation, ...(resolved.motion ? { motion: { times: resolved.motion.times, changes: resolved.motion.changes, detached: resolved.motion.detached } } : {}), ...(resolved.template ? { template: resolved.template } : {}), ...(resolved.authoring ? { authoring: resolved.authoring } : {}) } as unknown as Record<string, unknown>);
+          const { inputNotices, warnings, ...compiled } = await withHost({}, async (_dom, host) => compileDocument(tool, resolved.inputs as Record<string, never>, { host }));
+          if (name === 'lolly_compile') return jsonResult({ ...renderFeedback(inputNotices, warnings).metadata, ...compiled, validation, ...(resolved.motion ? { motion: { times: resolved.motion.times, changes: resolved.motion.changes, detached: resolved.motion.detached } } : {}), ...(resolved.template ? { template: resolved.template } : {}), ...(resolved.authoring ? { authoring: resolved.authoring } : {}) } as unknown as Record<string, unknown>);
           document = compiled.document;
         }
         return jsonResult((name === 'lolly_inspect' ? inspectCompiledDocument(document) : measureDocument(document as never)) as unknown as Record<string, unknown>);
@@ -1382,6 +1383,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         const links = buildLinks(tool.manifest, inputs, { ...opts, ...emoji, ...(member ? { member } : {}) });
         const result = await render(toolId, links.query, opts);
 
+        const feedback = renderFeedback(result.inputNotices, result.warnings);
         const provenance = [
           tool.manifest.status === 'experimental' ? 'watermarked (experimental tool)' : 'not watermarked',
           result.warnings.length ? `warnings: ${result.warnings.join('; ')}` : '',
@@ -1401,6 +1403,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
           : '';
 
         const header = [
+          feedback.text,
           ...(result.textReport ? [`Text report: ${JSON.stringify(result.textReport)}`] : []),
           ...(result.production ? [`Production checks: ${JSON.stringify({ report: result.production, attempts: result.productionAttempts })}`] : []),
           `Rendered ${toolId} → ${result.format} (${result.bytes.length} bytes, tier ${result.tier}).`,
@@ -1429,7 +1432,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
           ...(args.link === false ? {} : { editUrl: links.editUrl }),
           renderUrl: links.renderUrl,
           watermarked: tool.manifest.status === 'experimental',
-          warnings: result.warnings,
+          ...feedback.metadata,
           ...(validation.design && validation.warnings.length ? { designWarnings: validation.warnings.length } : {}),
           delivered: linked ? 'resource_link' : 'inline',
           ...(result.rights ? { rights: result.rights } : {}),
@@ -1476,15 +1479,17 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         if (!file?.base64) return errorResult('file.base64 is required.');
         const inputs = (args.inputs as Record<string, unknown>) ?? {};
         const res = await transform(toolId, { base64: file.base64, name: file.name, mime: file.mime }, inputs);
+        const feedback = renderFeedback(res.inputNotices);
         const linked = !!(holdResult && res.bytes.byteLength > RESULT_LINK_THRESHOLD);
         return {
           content: [
-            { type: 'text', text: `Transformed ${file.name ?? 'file'} → ${res.filename} (${res.bytes.length} bytes, tier ${res.tier}). Not watermarked; no provenance added.` },
+            { type: 'text', text: (feedback.text ? feedback.text + '\n' : '') + `Transformed ${file.name ?? 'file'} → ${res.filename} (${res.bytes.length} bytes, tier ${res.tier}). Not watermarked; no provenance added.` },
             linked && holdResult ? await holdResult(res.bytes, res.mime, res.filename)
               : { type: 'resource', resource: { uri: `lolly://transform/${res.filename}`, mimeType: res.mime, blob: Buffer.from(res.bytes).toString('base64') } },
           ],
           structuredContent: {
             toolId,
+            ...(feedback.text ? feedback.metadata : {}),
             filename: res.filename,
             mime: res.mime,
             bytes: res.bytes.length,
@@ -1563,14 +1568,16 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
             : 'Not watermarked; no provenance added.',
           'Covered content is destroyed, not hidden. Invisible whole-image watermarks are unaffected, and this tool cannot detect whether one is present.',
         ];
+        const feedback = renderFeedback(res.inputNotices);
         const linked = !!(holdResult && res.bytes.byteLength > RESULT_LINK_THRESHOLD);
         return {
           content: [
-            { type: 'text', text: notes.join('\n') },
+            { type: 'text', text: [feedback.text, ...notes].filter(Boolean).join('\n') },
             linked && holdResult ? await holdResult(res.bytes, res.mime, res.filename)
               : { type: 'resource', resource: { uri: `lolly://redact/${res.filename}`, mimeType: res.mime, blob: Buffer.from(res.bytes).toString('base64') } },
           ],
           structuredContent: {
+            ...(feedback.text ? feedback.metadata : {}),
             filename: res.filename,
             mime: res.mime,
             bytes: res.bytes.length,
@@ -1656,10 +1663,9 @@ export async function serverInstructions(): Promise<string> {
   const { tools } = await loadIndex();
   return (
     `Lolly MCP server (engine ${ENGINE_VERSION}) - generate structured, on-brand creative assets for this instance. ` +
-    `${tools.length} tools available. Start with a focused lolly_list_tools query and optional limit; then use ` +
-    `lolly_describe_tool → lolly_validate when needed → lolly_render. ` +
-    `For a known recipe, skip redundant discovery and validation when the render call can validate it. ` +
-    `A successful render is complete when its requested checks pass; review is only needed for a named requirement this instance cannot measure. ` +
+    `${tools.length} catalog tools. For known simple inputs call lolly_render directly. Otherwise use a focused lolly_list_tools query (q and a small limit), ` +
+    `use lolly_describe_tool for unfamiliar fields and lolly_validate for structured inputs. ` +
+    `Read notices and warnings before delivery. Report unresolved issues and only claim checks that ran. Further review is only needed for unresolved issues or unmeasured requirements. ` +
     `Use lolly_build_url for a shareable/editable link without rendering, lolly_transform for on-device file utilities, ` +
     `lolly_rebrand to renovate a .pptx deck into this design system in stages (capabilities, plan, compile, inspect), ` +
     `lolly_read to read what a deck says (text in reading order with roles, speaker notes, pictures, tables), lolly_check to check a Design document, .lolly or export in one findings list (read lolly://design-context first to brief yourself on the brand; its house-rule findings and the writing score of the visible text are creation feedback that informs and never blocks, so revise the layers they name and check again), ` +
@@ -1731,8 +1737,6 @@ export async function listPrompts(): Promise<McpPromptDef[]> {
 /** Resolve one prompt to its messages. Returns null for an unknown name. */
 export async function getPrompt(name: string, args: Record<string, string> = {}): Promise<McpPromptResult | null> {
   if (name === GENERIC_PROMPT) {
-    const { tools } = await loadIndex();
-    const listing = tools.map(t => `• ${t.id} - ${t.name}${t.description ? `: ${t.description}` : ''}`).join('\n');
     const head = [
       "You are creating an on-brand asset with Lolly (the brand's constraint-first asset generator).",
       args.brief ? `Brief: ${args.brief}` : 'No brief was provided - ask the user what they need first.',
@@ -1741,13 +1745,12 @@ export async function getPrompt(name: string, args: Record<string, string> = {})
     ].join('\n');
     const text =
       `${head}\n\nWorkflow:\n` +
-      '1. Pick the best-fitting tool from the catalog below (or call lolly_list_tools to search).\n' +
-      '2. Call lolly_describe_tool with its toolId for the exact input schema and examples.\n' +
-      '3. Call lolly_validate with the toolId and inputs; correct every error.\n' +
+      '1. Use the known tool ID or search with lolly_list_tools using q and a small limit.\n' +
+      '2. For unfamiliar inputs call lolly_describe_tool with the toolId.\n' +
+      '3. For structured inputs call lolly_validate and correct errors. Simple renders already validate inputs.\n' +
       '4. Call lolly_render with the toolId, your inputs, and a supported format.\n' +
       '5. For a Design document, call lolly_check and read the house-rule findings and the writing score (verify.writing-score) as feedback: revise the layers they name and check again. They inform and never block; the writing score is a signal, not a verdict.\n' +
-      '6. Share the returned editable lolly.tools link so the user can fine-tune the result.\n\n' +
-      `Catalog:\n${listing}`;
+      '6. Read notices and warnings before sharing the file and its editable link. Explain unresolved issues and only claim checks that ran.';
     return { description: GENERIC_PROMPT_DEF.description, messages: [{ role: 'user', content: { type: 'text', text } }] };
   }
 
@@ -1764,11 +1767,11 @@ export async function getPrompt(name: string, args: Record<string, string> = {})
     ...(m.description ? [m.description] : []),
     '',
     'Steps:',
-    `1. Call lolly_describe_tool with toolId "${m.id}" for the exact input JSON Schema.`,
+    `1. For unfamiliar inputs call lolly_describe_tool with toolId "${m.id}" for the exact input JSON Schema.`,
     `2. Choose inputs${looks.length ? " - example looks that show the tool's range:" : '.'}`,
     ...(looks.length ? [JSON.stringify(looks, null, 2)] : []),
-    `3. Call lolly_validate with toolId "${m.id}" and the chosen inputs; correct every error.`,
-    `4. Call lolly_render with toolId "${m.id}" and a format from: ${m.render.formats.join(', ')}.`,
+    `3. For structured inputs call lolly_validate with toolId "${m.id}" and correct errors.`,
+    `4. Call lolly_render with toolId "${m.id}" and a format from: ${m.render.formats.join(', ')}. Read notices and warnings before delivery. Explain unresolved issues.`,
     ...(m.id === 'design' ? ['5. Call lolly_check with the same toolId and inputs. Read the house-rule findings and the writing score (verify.writing-score) as feedback and revise the layers they name; they inform and never block, and the writing score is a signal, not a verdict.'] : []),
     ...(given.length ? ['', 'User-provided inputs to honour:', JSON.stringify(Object.fromEntries(given), null, 2)] : []),
   ].join('\n');

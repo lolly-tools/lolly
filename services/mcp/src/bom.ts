@@ -6,6 +6,7 @@
  * snapshot diffs, schedule/rights findings, RFC-5545 `.ics` feeds, and `ReleasePacketV1` sidecars.
  */
 
+import type { Notice } from './notices.ts';
 import { createHash } from 'node:crypto';
 import {
   TABULAR_SNAPSHOT_FORMAT,
@@ -97,6 +98,7 @@ export interface BomRenderStepInput {
 }
 
 export interface BomRenderStepOutput {
+  notices?: Notice[];
   bytes: Uint8Array;
   mime: string;
   format: string;
@@ -123,6 +125,7 @@ export const BOM_OUTPUT_SCHEMA: Schema = {
         writeback: { type: 'object', additionalProperties: true },
         ics: { type: 'string' },
         events: { type: 'integer' },
+        warnings: { type: 'array', items: { type: 'string' } },
         ingredientsRendered: { type: 'integer' },
         deliverables: { type: 'array', items: { type: 'object', additionalProperties: true } },
       },
@@ -383,10 +386,28 @@ async function renderMcpDeliverables(
   holdResult?: HoldResult,
 ): Promise<{
   ingredientsRendered: number;
+  warnings: string[];
   deliverables: Array<{ cellCoordinate: string; filename: string; packet: ReleasePacketV1 }>;
   extraBlocks: ContentBlock[];
 }> {
   const dataUrls = new Map<string, string>();
+  // Keep the preflight status for each dependency even after the text summary fills up.
+  const issues = new Map<string, 'warn' | 'error'>();
+  const warnings = new Set<string>();
+  function record(toolId: string, result: BomRenderStepOutput, links: readonly { ingredientKey: string }[]) {
+    let status: 'warn' | 'error' | undefined;
+    for (const link of links) {
+      const inherited = issues.get(link.ingredientKey);
+      if (inherited === 'error' || !status) status = inherited;
+    }
+    for (const notice of result.notices ?? []) {
+      if (notice.severity === 'info') continue;
+      if (status !== 'error') status = notice.severity;
+      if (warnings.size < 10) warnings.add(toolId + ': ' + notice.message);
+      else warnings.add('Review the remaining campaign inputs in Lolly.');
+    }
+    return status;
+  }
   const ingDigests = new Map<string, string>();
   const sortedIngs = [...plan.ingredients].sort((a, b) => a.depth - b.depth);
 
@@ -409,6 +430,8 @@ async function renderMcpDeliverables(
         `Ingredient "${ing.ingredientKey}" (${ing.toolId}) failed: ${(err as Error).message}`,
       );
     }
+    const status = record(ing.toolId, rendered, ing.stepLinks);
+    if (status) issues.set(ing.ingredientKey, status);
     ingDigests.set(ing.ingredientKey, sha256Hex(rendered.bytes));
     dataUrls.set(ing.ingredientKey, `data:${rendered.mime};base64,${Buffer.from(rendered.bytes).toString('base64')}`);
   }
@@ -462,9 +485,10 @@ async function renderMcpDeliverables(
       if (d) stepDigests[link.stepId] = d;
     }
 
-    const preflightStatus = repaired.findings.some((f) => f.tone === 'error')
+    const status = record(cell.toolId, rendered, cell.stepLinks);
+    const preflightStatus = status === 'error' || repaired.findings.some((f) => f.tone === 'error')
       ? 'error'
-      : repaired.findings.some((f) => f.tone === 'warn')
+      : status === 'warn' || repaired.findings.some((f) => f.tone === 'warn')
         ? 'warn'
         : 'clean';
 
@@ -504,7 +528,7 @@ async function renderMcpDeliverables(
       });
     }
   }
-  return { ingredientsRendered: sortedIngs.length, deliverables, extraBlocks };
+  return { ingredientsRendered: sortedIngs.length, warnings: [...warnings], deliverables, extraBlocks };
 }
 
 export async function callBom(
@@ -693,12 +717,13 @@ export async function callBom(
     const ics = icsEntries.length > 0 ? formatCampaignIcs(icsEntries, { calendarName: bom.name }) : undefined;
 
     return success<BomToolCodeV1>(
-      `Rendered ${renderedOut.deliverables.length} deliverable(s) (${renderedOut.ingredientsRendered} shared ingredient(s)) for BOM "${bom.name}".`,
+      [...renderedOut.warnings, `Rendered ${renderedOut.deliverables.length} deliverable(s) (${renderedOut.ingredientsRendered} shared ingredient(s)) for BOM "${bom.name}".`].join('\n'),
       {
         mode: 'run',
         bomId: plan.bomId,
         bomVersion: plan.bomVersion,
         editionDigest: plan.editionDigest,
+        ...(renderedOut.warnings.length ? { warnings: renderedOut.warnings } : {}),
         ingredientsRendered: renderedOut.ingredientsRendered,
         deliverables: renderedOut.deliverables,
         ...(sourceSnapshot ? { sourceSnapshot } : {}),

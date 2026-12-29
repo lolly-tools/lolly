@@ -30,6 +30,7 @@
  * where a render's catalog pictures come from.
  */
 
+import { renderFeedback } from './notices.ts';
 import {
   lookAt, regionText, sampleColors, sampleLine, sourceFromBytes, traceSourceEdges, unitsText,
   type LookContext, type LookSource,
@@ -167,7 +168,7 @@ async function lookSource(args: Record<string, unknown>, renderFn: LookRender): 
   if (!args.toolId) return { error: SOURCE_NOTE };
   const rendered = await renderFn(args);
   if ('error' in rendered) return rendered;
-  return sourceFromBytes(rendered.bytes, rendered.mime, contentImageRoots(), `${String(args.toolId)} (${rendered.format})`, rendered.warnings);
+  return sourceFromBytes(rendered.bytes, rendered.mime, contentImageRoots(), `${String(args.toolId)} (${rendered.format})`, renderFeedback(rendered.inputNotices, rendered.warnings).metadata.warnings);
 }
 
 /** The pixel area one look may draw: the hosted raster cap when there is one. */
@@ -268,7 +269,7 @@ export async function callLookTool(name: string, args: Record<string, unknown>, 
     const { radius, samples } = await sampleColors(source, { points, radius: args.radius as number | undefined, swatches }, ctx);
     const header = `Sampled ${samples.length} point${samples.length === 1 ? '' : 's'} of ${source.label}, radius ${radius} units. ${unitsText(source.units)}`
       + (swatches.length ? ` Compared with ${swatches.length} design-system colour${swatches.length === 1 ? '' : 's'}.` : ' No design-system colours to compare with.');
-    const structured = { frame: source.frame, units: source.units, radius, samples };
+    const structured = { ...(source.warnings.length ? { warnings: source.warnings } : {}), frame: source.frame, units: source.units, radius, samples };
     return {
       content: [
         { type: 'text', text: [header, ...samples.slice(0, 20).map(sampleLine), samples.length > 20 ? `... and ${samples.length - 20} more in the JSON below.` : ''].filter(Boolean).join('\n') + warnings },
@@ -289,7 +290,7 @@ export async function callLookTool(name: string, args: Record<string, unknown>, 
       + `found at ${traced.width} x ${traced.height} px. ${lines.filter(l => l.closed).length} closed. ${unitsText(source.units)}`
       + (asLayers ? ' Each line carries a Design path layer: add an id and pass it to layerOperations as { op: "add", layer }.' : '')
       + warnings;
-    const structured = { frame: source.frame, region, units: source.units, lines };
+    const structured = { ...(source.warnings.length ? { warnings: source.warnings } : {}), frame: source.frame, region, units: source.units, lines };
     return {
       content: [{ type: 'text', text }, { type: 'text', text: JSON.stringify(structured, null, 2) }],
       structuredContent: structured,

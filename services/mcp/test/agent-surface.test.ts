@@ -69,14 +69,16 @@ test('prompts/list is catalog-derived: generic + featured tools', async () => {
   assert.ok((qr.arguments ?? []).some(a => a.name === 'url'), 'qr-code prompt should expose its url input');
 });
 
-test('prompts/get create-branded-asset carries the brief + workflow + catalog', async () => {
+test('prompts/get create-branded-asset keeps the brief and requests focused discovery', async () => {
   const r = await rpc('prompts/get', { name: 'create-branded-asset', arguments: { brief: 'a QR poster for the booth' } });
   const messages = r['messages'] as { role: string; content: { type: string; text: string } }[];
   assert.equal(messages[0]!.role, 'user');
   const text = messages[0]!.content.text;
   assert.match(text, /a QR poster for the booth/);
   assert.match(text, /lolly_describe_tool/);
-  assert.match(text, /qr-code/); // the live catalog listing
+  assert.match(text, /lolly_list_tools.*small limit/);
+  assert.match(text, /notices and warnings/);
+  assert.doesNotMatch(text, /Catalog:\n|• qr-code/);
 });
 
 test('prompts/get for a tool prompt guides describe → render', async () => {

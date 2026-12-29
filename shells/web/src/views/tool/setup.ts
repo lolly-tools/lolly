@@ -827,7 +827,7 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
   // document.
   const progressiveInit = !tview.autoExport && !tview.autoCopy && !captureNeutralPinned();
   const { observeProductionExport } = await import('../../bridge/production-observer.ts');
-  observeProductionExport(tview.host, toolId, () => tview.runtime?.getModel() ?? []);
+  observeProductionExport(tview.host, toolId, () => tview.runtime?.getModel() ?? [], () => tview.runtime.getNotices());
   // The canvas size the tool first lays out for (engine 1.293): the link's or the saved
   // session's export size, in the same precedence the export bar seeds from, so a tool
   // that follows the size opens at that shape instead of laying out twice. The bar's
