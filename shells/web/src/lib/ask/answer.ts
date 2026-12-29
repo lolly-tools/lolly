@@ -18,7 +18,7 @@ import { askLookup, type AskIntent } from './intent.ts';
 import { alignPage } from './chunks.ts';
 import { renderAnswerMd } from './render-md.ts';
 import { retrieveDocsSections, retrieveProviderHits, type ProviderHitGroup } from './retrieve.ts';
-import { answerAction, type AskAction } from './action.ts';
+import { answerAction, exampleHref, type AskAction } from './action.ts';
 import { answerCard } from './answer-card.ts';
 import { knownQuestion, questionFor } from './questions.ts';
 
@@ -127,6 +127,7 @@ export async function answerQuestion(raw: string, opts?: { refinedFrom?: string;
 
     const html = section?.html ?? renderAnswerMd(sectionMd ?? top.x);
     const lang = section?.lang ?? (docsBase(currentLang()) === '/info' ? 'en' : currentLang());
+    const card = section ? answerCard(html, lang) : null;
     primary = {
       html,
       fromPage: !!section,
@@ -139,7 +140,8 @@ export async function answerQuestion(raw: string, opts?: { refinedFrom?: string;
       action: await answerAction(
         top,
         known ?? await questionFor(top.a ? `${top.p}#${top.a}` : top.p),
-        section ? answerCard(html, lang).tryHref : '',
+        card?.tryHref ?? '',
+        exampleHref(card?.picture || section?.picture || ''),
       ),
     };
   }
