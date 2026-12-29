@@ -13,7 +13,9 @@
  *     link's inputs: the instance then renders each new set as a new image.
  *   - Guest access (needs can['link.create-guest']) - mints a `guest-edit` link the
  *     recipient can edit for a bounded time, optionally password-protected; their
- *     saves land in the inviter's project.
+ *     saves land in the inviter's project. With `invites.links` the sharer may also
+ *     let visitors create an account, up to a maximum they choose.
+ *     Where guest access is off, org/invite-share.ts offers an invite link instead.
  *
  * The server draws a rendered link with the instance's own tokens. On a catalog that
  * offers a second design system, the row says so and offers no link while that system is
@@ -85,6 +87,8 @@ interface MintBody {
   target: MintTarget;
   ttlHours?: number;
   password?: string;
+  /** Visitors may create an account from this guest link, at most `maxPeople` of them. */
+  accounts?: { maxPeople: number | null };
 }
 interface MintResult { id: string; url: string; expiresAt?: string }
 
@@ -120,23 +124,59 @@ export function renderedLinkHeldText(own: string): string {
     : tRaw("This instance draws rendered links in its own design system. Switch to that one to make one.");
 }
 
-async function mintLink(body: MintBody): Promise<MintResult> {
-  const res = await instanceFetch(instancePath('/api/v1/links'), {
+/** A refusal, with the instance's own code when it gave one. */
+export class MintError extends Error {
+  readonly code: string;
+  constructor(status: number, code: string) { super(`${status} ${code}`); this.code = code; }
+}
+
+export async function post(path: string, body: unknown): Promise<unknown> {
+  const res = await instanceFetch(instancePath(path), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(String(res.status));
-  const data = (await res.json()) as MintResult;
-  if (!data || typeof data.url !== 'string') throw new Error('bad-response');
+  const data = (await res.json().catch(() => null)) as { error?: { code?: unknown } } | null;
+  if (!res.ok) throw new MintError(res.status, typeof data?.error?.code === 'string' ? data.error.code : '');
   return data;
+}
+
+async function mintLink(body: MintBody): Promise<MintResult> {
+  const data = (await post('/api/v1/links', body)) as MintResult | null;
+  if (typeof data?.url !== 'string') throw new Error('bad-response');
+  return data;
+}
+
+/** How many accounts the field allows: null for an empty field, undefined for
+ *  anything the instance would refuse. */
+export function readMaxAccounts(field: Pick<HTMLInputElement, 'value' | 'validity'>): number | null | undefined {
+  if (field.validity?.badInput) return undefined;
+  const typed = field.value.trim();
+  if (!typed) return null;
+  const n = Number(typed);
+  return Number.isInteger(n) && n >= 1 && n <= 10_000 ? n : undefined;
+}
+export const maxAccountsRule = (): string => t('Enter a whole number from 1 to 10,000, or leave the maximum empty.');
+
+/** The "Maximum accounts" field a link that makes accounts offers. */
+export const maxAccountsHtml = (labelStyle: string, width: string): string =>
+  `<label style="${labelStyle}">${escape(t('Maximum accounts'))} ` +
+    `<input type="number" data-max-accounts class="field-input field-input--sm" min="1" max="10000" step="1" inputmode="numeric" placeholder="${escape(t('No limit'))}" style="width:${width}">` +
+  `</label>`;
+
+/** What a person reads when a link that makes accounts was refused. */
+export function accountLinkError(e: unknown): string {
+  const code = e instanceof MintError ? e.code : '';
+  if (code === 'TOOL_NOT_FOR_NEW_PEOPLE') return t('Only some groups can use this tool, so this link would not work for new people.');
+  if (code === 'INVITES_NOT_ALLOWED') return t('You can no longer invite people here.');
+  return t('Could not create the link. Try again.');
 }
 
 // ── DOM ─────────────────────────────────────────────────────────────────────
 
 /** A ready-to-copy URL field + copy button, hidden until a link is minted. Reuses
  *  the dialog's own row classes so it reads as native chrome. */
-function makeResultRow(copy: (text: string) => Promise<void>): { el: HTMLElement; show(url: string): void } {
+export function makeResultRow(copy: (text: string) => Promise<void>): { el: HTMLElement; show(url: string): void } {
   const el = document.createElement('div');
   el.className = 'share-link-row';
   el.hidden = true;
@@ -155,12 +195,12 @@ function makeResultRow(copy: (text: string) => Promise<void>): { el: HTMLElement
   });
   return {
     el,
-    show(url: string) { field.value = url; el.hidden = false; field.focus(); field.select(); },
+    show(url: string) { field.value = url; el.hidden = false; field.focus(); field.select(); field.scrollLeft = 0; },
   };
 }
 
 /** A small inline error line (house style - never alert()). */
-function makeErrorLine(): { el: HTMLElement; set(msg: string): void; clear(): void } {
+export function makeErrorLine(): { el: HTMLElement; set(msg: string): void; clear(): void } {
   const el = document.createElement('p');
   el.className = 'share-instance-error';
   el.setAttribute('role', 'status');
@@ -171,6 +211,20 @@ function makeErrorLine(): { el: HTMLElement; set(msg: string): void; clear(): vo
     set(msg: string) { el.textContent = msg; el.hidden = false; announce(msg, { assertive: true }); },
     clear() { el.hidden = true; el.textContent = ''; },
   };
+}
+
+/** The way to the console's list of invite links, for a person who can open the People view there. */
+export function makeManageLine(can: Record<string, boolean> | undefined): { el: HTMLElement; show(on: boolean): void } {
+  const el = document.createElement('p');
+  el.style.cssText = 'margin:.4rem 0 0;font-size:13px';
+  el.hidden = true;
+  const link = document.createElement('a');
+  link.href = instancePath('/admin#/users?tab=invitations');
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = t('See who joined or turn off the link');
+  el.append(link);
+  return { el, show(on) { el.hidden = !(on && can?.['user.invite']); } };
 }
 
 /** Replace the Rendered link row's offer with why it is not offered. The server renders with
@@ -285,6 +339,9 @@ export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgC
     // Plan 75 J8's copy: a guest's work stays on their device (there is no save-back
     // yet), so the tip never promises that their saves reach the sender.
     const tip = helpTip(t('The recipient can open this tool until the link ends. Their changes stay with them.'));
+    // The instance answers `links` only for someone whose links it lets make accounts.
+    const accountsTip = config.invites?.links === true
+      ? helpTip(tRaw('Visitors sign in with a provider that {name} accepts. They keep the account after the link ends.', { name: instanceName || t('this instance') })) : null;
     const row = document.createElement('div');
     row.className = 'share-instance-row';
     // TTL options (hours); 72h is the default per the contract.
@@ -298,12 +355,20 @@ export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgC
         `<strong style="font-weight:650">${escape(t('Guest access'))}</strong>` +
         tip.button + tip.pop +
       `</div>` +
+      (accountsTip
+        ? `<div class="share-option help-tip-host">` +
+            `<label style="display:inline-flex;align-items:center;gap:.4rem;font-size:13px">` +
+              `<input type="checkbox" data-guest-accounts> ${escape(t('Allow visitors to create an account'))}` +
+            `</label>` + accountsTip.button + accountsTip.pop +
+          `</div>`
+        : '') +
       `<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">` +
         `<label style="display:inline-flex;align-items:center;gap:.35rem;font-size:13px">${escape(t('Expires in'))} ` +
           `<select data-guest-ttl class="field-select field-select--sm field-select--auto">` +
             ttls.map(o => `<option value="${o.h}"${o.h === 72 ? ' selected' : ''}>${escape(o.label)}</option>`).join('') +
           `</select>` +
         `</label>` +
+        (accountsTip ? maxAccountsHtml('display:none;align-items:center;gap:.35rem;font-size:13px', '6.5rem') : '') +
         `<button type="button" class="btn btn--sm" data-act="mint-guest">${escape(t('Create guest link'))}</button>` +
       `</div>` +
       // Box recipe from the shared .field-input primitive (styles/parts/fields.css);
@@ -312,10 +377,20 @@ export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgC
         `style="margin-top:.5rem">`;
     const result = makeResultRow(ctx.copy);
     const err = makeErrorLine();
-    row.append(result.el, err.el);
+    const manage = makeManageLine(can);
+    row.append(result.el, manage.el, err.el);
     const btn = row.querySelector<HTMLButtonElement>('[data-act="mint-guest"]')!;
     const ttlSel = row.querySelector<HTMLSelectElement>('[data-guest-ttl]')!;
     const pw = row.querySelector<HTMLInputElement>('[data-guest-pw]')!;
+    const accountsBox = row.querySelector<HTMLInputElement>('[data-guest-accounts]');
+    const max = row.querySelector<HTMLInputElement>('[data-max-accounts]');
+    accountsBox?.addEventListener('change', () => { max!.closest('label')!.style.display = accountsBox.checked ? 'inline-flex' : 'none'; });
+    // A link already shown no longer matches a changed choice.
+    row.addEventListener('input', (e) => {
+      if (result.el.contains(e.target as Node)) return;
+      result.el.hidden = true;
+      manage.show(false);
+    });
     // The row reads as usual straight away, so the section mounts when it always did and a
     // catalog with one design system never changes. The read below can only replace the row.
     const held = async (): Promise<boolean> => {
@@ -328,6 +403,9 @@ export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgC
       // Asked again here, because the design system may have changed since the row was drawn.
       if (await held()) return;
       err.clear();
+      const withAccounts = !!accountsBox?.checked;
+      const maxPeople = withAccounts ? readMaxAccounts(max!) : null;
+      if (maxPeople === undefined) { err.set(maxAccountsRule()); max!.focus(); return; }
       btn.disabled = true;
       const label = btn.textContent;
       btn.textContent = t('Creating…');
@@ -339,10 +417,12 @@ export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgC
           target,
           ttlHours,
           ...(password ? { password } : {}),
+          ...(withAccounts ? { accounts: { maxPeople } } : {}),
         });
         result.show(url);
-      } catch {
-        err.set(t('Could not create the link. Try again.'));
+        manage.show(withAccounts);
+      } catch (e) {
+        err.set(withAccounts ? accountLinkError(e) : t('Could not create the link. Try again.'));
       } finally {
         btn.disabled = false;
         btn.textContent = label;

@@ -16,8 +16,10 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https
 globalThis.window = dom.window as unknown as typeof globalThis.window;
 globalThis.document = dom.window.document;
 globalThis.location = dom.window.location as unknown as Location;
+globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
 
-const { buildInstanceShareSection, renderedLinkHeldText } = await import('./share-links.ts');
+const { accountLinkError, buildInstanceShareSection, readMaxAccounts, renderedLinkHeldText } = await import('./share-links.ts');
+const { buildInviteShareSection } = await import('./invite-share.ts');
 
 const ctx = { toolId: 'qr-code', baseParts: ['url=https%3A%2F%2Fx.test', 'format=svg'], copy: async () => {} };
 const config = { instance: { name: 'Proof' }, can: { 'link.create': true, 'export.server': true } } as never;
@@ -73,4 +75,99 @@ test('the words still read when the name is not known', () => {
 
 test('a caller who may not create links sees no row either way', () => {
   assert.equal(buildInstanceShareSection(ctx, { can: {} } as never, hold), null);
+});
+
+// ── Links that let visitors create an account ────────────────────────────────
+
+/** Answer every request from `reply`, and keep what was sent. */
+async function posting(reply: { status: number; body: unknown }, run: (sent: Array<{ url: string; body: any }>) => Promise<void>): Promise<void> {
+  const realFetch = globalThis.fetch;
+  const sent: Array<{ url: string; body: any }> = [];
+  globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
+    sent.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+    return new Response(JSON.stringify(reply.body), { status: reply.status });
+  }) as typeof fetch;
+  try { await run(sent); } finally { globalThis.fetch = realFetch; }
+}
+const org = (over: Record<string, unknown>) => ({ instance: { name: 'Proof' }, can: { 'link.create-guest': true, 'user.invite': true }, invites: { links: true }, ...over }) as never;
+const pressed = async (section: HTMLElement) => { section.querySelector<HTMLButtonElement>('[data-act="mint-guest"]')!.click(); await settled(); await settled(); };
+
+test('a guest link lets visitors create an account only when the sharer ticks the box', async () => {
+  await posting({ status: 201, body: { id: 'l1', url: 'https://instance.test/l/l1?s=x' } }, async (sent) => {
+    const section = buildInstanceShareSection(ctx, org({}), noHold)!;
+    const box = section.querySelector<HTMLInputElement>('[data-guest-accounts]')!;
+    const maxRow = section.querySelector<HTMLElement>('[data-max-accounts]')!.closest('label') as HTMLElement;
+    assert.equal(box.checked, false, 'off unless chosen');
+    assert.equal(maxRow.style.display, 'none');
+    await pressed(section);
+    assert.equal('accounts' in sent[0]!.body, false);
+    box.checked = true;
+    box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    box.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    assert.equal(maxRow.style.display, 'inline-flex');
+    assert.equal(section.querySelector<HTMLElement>('.share-link-row')!.hidden, true, 'the link made before no longer matches');
+    section.querySelector<HTMLInputElement>('[data-max-accounts]')!.value = '30';
+    await pressed(section);
+    assert.deepEqual(sent[1]!.body.accounts, { maxPeople: 30 });
+    assert.equal(sent[1]!.body.kind, 'guest-edit');
+    assert.equal(section.querySelector('a')!.getAttribute('href'), '/admin#/users?tab=invitations');
+  });
+});
+
+const pressInvite = async (section: HTMLElement) => { section.querySelector<HTMLButtonElement>('[data-act="mint-invite"]')!.click(); await settled(); await settled(); };
+
+test('where guest links are off, Share offers an invite link that opens this tool', async () => {
+  await posting({ status: 201, body: { link: { id: 'jl_1', url: 'https://instance.test/l/team/jl_1.x' } } }, async (sent) => {
+    const section = buildInviteShareSection(ctx, org({ can: { 'user.invite': true } }))!;
+    assert.match(section.querySelector('summary')!.textContent ?? '', /Invite new people/);
+    await pressInvite(section);
+    assert.equal(new URL(sent[0]!.url, 'https://instance.test').pathname, '/api/v1/invite-links');
+    assert.deepEqual(sent[0]!.body.opens, { toolId: 'qr-code', params: { url: 'https://x.test' } });
+    assert.equal(sent[0]!.body.maxPeople, null);
+    assert.ok(Math.abs(Date.parse(sent[0]!.body.expiresAt) - Date.now() - 7 * 86_400_000) < 60_000);
+    assert.equal(section.querySelector<HTMLInputElement>('.share-link-field')!.value, 'https://instance.test/l/team/jl_1.x');
+    assert.equal(section.querySelector('a')!.getAttribute('href'), '/admin#/users?tab=invitations');
+    assert.equal(section.querySelector('a')!.closest('p')!.hidden, false);
+
+    const create = section.querySelector<HTMLButtonElement>('[data-act="mint-invite"]')!;
+    assert.equal(create.hidden, true, 'Copy is the one button left');
+    const max = section.querySelector<HTMLInputElement>('[data-max-accounts]')!;
+    max.value = '25';
+    max.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    assert.equal(section.querySelector<HTMLElement>('.share-link-row')!.hidden, true, 'the link made before no longer matches');
+    assert.equal(create.hidden, false);
+    const rebuilt = buildInviteShareSection(ctx, org({ can: {} }))!;
+    assert.equal(rebuilt.querySelector<HTMLInputElement>('[data-max-accounts]')!.value, '25', 'the docked panel rebuilds on an edit and keeps the choice');
+    await pressInvite(rebuilt);
+    assert.equal(sent[1]!.body.maxPeople, 25);
+    assert.equal(rebuilt.querySelector('a')!.closest('p')!.hidden, true, 'no way to the console for someone who cannot open it');
+  });
+});
+
+test('there is one way to do it: a workspace with guest links has the tick, and one without permission has neither', () => {
+  assert.equal(buildInviteShareSection(ctx, org({})), null);
+  assert.equal(buildInviteShareSection(ctx, null), null);
+  for (const invites of [undefined, {}, { links: false }]) {
+    const section = buildInstanceShareSection(ctx, org({ invites }), noHold)!;
+    assert.equal(section.querySelector('[data-guest-accounts]'), null);
+    assert.equal(section.querySelector('[data-max-accounts]'), null);
+    assert.equal(buildInviteShareSection(ctx, org({ can: {}, invites })), null);
+  }
+});
+
+test('a refusal says what to do, and a maximum that is not a number is caught first', async () => {
+  await posting({ status: 409, body: { error: { code: 'TOOL_NOT_FOR_NEW_PEOPLE' } } }, async (sent) => {
+    const section = buildInviteShareSection(ctx, org({ can: {} }))!;
+    const max = section.querySelector<HTMLInputElement>('[data-max-accounts]')!;
+    max.value = '0';
+    await pressInvite(section);
+    assert.equal(sent.length, 0);
+    assert.match(section.querySelector('.share-instance-error')!.textContent ?? '', /whole number from 1 to 10,000/);
+    max.value = '';
+    await pressInvite(section);
+    assert.match(section.querySelector('.share-instance-error')!.textContent ?? '', /Only some groups can use this tool/);
+  });
+  const typed = (value: string, badInput = false) => readMaxAccounts({ value, validity: { badInput } as ValidityState });
+  assert.deepEqual([typed(''), typed(' 5 '), typed('0'), typed('1.5'), typed('10001'), typed('', true)], [null, 5, undefined, undefined, undefined, undefined]);
+  assert.match(accountLinkError(new Error('offline')), /Try again/);
 });

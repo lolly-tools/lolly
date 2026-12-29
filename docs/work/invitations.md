@@ -20,6 +20,9 @@ email: it gives you a personal link and a ready-to-send message to send yourself
 | Gives | admission, plus optional local groups | admission, plus a role on the project |
 | An address that already has an account | joins the ticked groups at once (`status: "applied"`) | becomes a project member at once (`added`) |
 
+To bring in a whole team at once, send [one link for many people](#one-link-for-many-people)
+instead of a list of addresses.
+
 Both write one invitation per address. An address has at most one active invitation, and
 every project that invites it is added to that same invitation.
 
@@ -80,6 +83,73 @@ Groups on an invitation have the same controls as editing a person's local group
 
 Erasing an account deletes the invitation it accepted, and any other invitation for that
 address when no other account has the address. Nothing then admits the erased address.
+
+<!--i:eti-users-->
+## One link for many people
+
+An invite link is one address that many people create an account through. Send the link to a
+group chat or put the link in a calendar invite, and each person signs in with their own
+account. You need no list of addresses.
+
+::: steps
+- <!--i:eti-users--> **Open People in the console.** The **Invite link** card is above the email form.
+- <!--i:eti-link--> **Set the limits and create the link.** Choose when the link expires and, if you want, the maximum number of accounts.
+- <!--i:eti-mail--> **Copy and send the link.** One message in the team's chat is enough.
+:::
+
+Under **Name and groups** you can give the link a name, which only admins see, and choose the
+local groups that everyone who joins gets.
+
+**What a person sees.** The page says who invited them and shows one button for each sign-in
+that this workspace accepts, for example Google and GitHub. They sign in, their account is made
+and the workspace opens. Someone who has an account already is signed in as usual and takes no
+place on the link.
+
+**The limits.** Every link ends: after 7 days unless you choose otherwise, and at most 366 days.
+The maximum counts new accounts, from 1 to 10,000. When the last place is taken, the page says
+that the link is full. You can change the maximum or the end date at any time, and the address
+stays the same. **Turn off** stops the link at once, and people who joined keep their accounts.
+
+**Who can make one.** Anyone who may invite new people under the [invite policy](#invite-policy),
+which is admins and owners by default. To let a brand manager make links, give them the
+`user.invite` permission ([roles and grants](permissions.md)). A person with that permission sees
+and changes every link; anyone else sees only their own.
+
+::: warning Email and password sign-in does not work through an invite link
+A link in a chat proves nothing about an address, so an invite link starts only the sign-ins
+that verify an address, such as Google, GitHub or your own OpenID Connect provider. The page tells
+everyone else to ask for an email invitation. A workspace that has only email and password
+sign-in does not offer invite links.
+:::
+
+::: details What an invite link checks each time
+- `policy.invites.domains` applies: with a domain list, a person needs a verified address at one
+  of those domains.
+- A link gives an ordinary account. It cannot give a group with a role above author, a group
+  with wider permissions or a partner programme's group. Invite those people by email.
+- A link pauses while the person who made the link is disabled or may no longer invite people or
+  give its groups, and while `idp.admission.invitations` is `false`.
+- Each person who joins gets an ordinary accepted invitation, marked **Invite link** in the
+  Invitations table. Revoke the invitation to stop that person signing in. They cannot use the
+  link to come back.
+- [Erasing an account](account-lifecycle.md) also deletes that record. The person can then join
+  again while the link works. The place they took stays taken.
+- Opening the page takes no place, so a chat preview does not use up the link.
+:::
+
+### Invite people to a tool
+
+In a tool, open **Share**, then **Invite new people**. This makes an invite link that opens the
+tool with your settings after the person has made their account. Choose when the link expires and,
+if you want, the maximum number of accounts.
+
+Where [guest links](sharing.md#guest-links-in-a-browser) are on, tick **Allow visitors to create an
+account** under **Guest access** instead. The same link then lets a visitor work as a guest or make
+an account. The account stays after the guest link ends, and turning off the guest link also stops
+new accounts.
+
+A tool that only some groups may use cannot be shared this way, because a new person would not be
+in those groups. These links are in the console's list too, with the tool they open.
 
 <!--i:eti-folder-shared-->
 ## Invite people to a project
