@@ -284,7 +284,8 @@ export interface OrgConfig {
    *  invite routes, so the shell offers no "People" panel there
    *  (org/team-access.ts invitePolicy). Whether this caller may invite at all is
    *  `can['user.invite']`. */
-  invites?: { domains?: string[]; maxTtlHours?: number; projectRoles?: string[] };
+  /** `links`: this person's links may let new people create an account (org/share-links.ts). */
+  invites?: { domains?: string[]; maxTtlHours?: number; projectRoles?: string[]; links?: boolean; linkMaxHours?: number };
 }
 
 export interface OrgNetworkPolicy {
@@ -343,6 +344,8 @@ let unregisterSessionSource: (() => void) | null = null;
 let unregisterTeamShareSection: (() => void) | null = null;
 /** org/team-save.ts once loaded, so the Team section can be built in the same task as
  *  the Share surface it belongs to. */
+let unregisterInviteShareSection: (() => void) | null = null;
+let inviteShareModule: typeof import('./invite-share.ts') | null = null;
 let teamSaveModule: typeof import('./team-save.ts') | null = null;
 function loadTeamSave(): Promise<typeof import('./team-save.ts')> {
   return import('./team-save.ts').then((m) => (teamSaveModule = m));
@@ -1418,12 +1421,15 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
       // actually opens the dialog. The builder self-gates on the caller's `can`
       // bits, so registering for every member is safe - it renders nothing for a
       // member without link permissions.
+      const memberHere = session, baseHere = getInstanceBase();
+      // A later sign-in or another workspace makes this config someone else's.
+      const sameWorkspace = (): boolean => session === memberHere && getInstanceBase() === baseHere;
       unregisterShareSection?.();
       unregisterShareSection = registerShareSection(async (sctx) => {
         const cfg = orgConfig();
         if (!cfg) return null;
         const { buildInstanceShareSection } = await import('./share-links.ts');
-        return buildInstanceShareSection(sctx, cfg);
+        return buildInstanceShareSection(sctx, cfg, undefined, sameWorkspace);
       });
       // Surface the instance's shared team projects in the Projects view, through
       // the generic lib/session-source.ts seam (so the view stays control-plane-
@@ -1461,6 +1467,19 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
         return loadTeamSave().then((m) => m.buildTeamShareSection(sctx, orgConfig));
       }, { order: -10, placement: 'lead' });
       if (getSessionWriter()) whenIdle(() => { loadTeamSave().catch(() => { /* loaded again when the dialog opens */ }); });
+      // One link that brings a whole team in and opens this tool, for a person whose
+      // links may create accounts. Next to Team, and loaded early like Team for the
+      // same reason. It replaces nothing: no `invites.links`, no section.
+      unregisterInviteShareSection?.();
+      unregisterInviteShareSection = null;
+      if (orgConfigState?.invites?.links === true) {
+        const load = () => import('./invite-share.ts').then((m) => (inviteShareModule = m));
+        unregisterInviteShareSection = registerShareSection(
+          (sctx) => (inviteShareModule ? inviteShareModule.buildInviteShareSection(sctx, orgConfig(), sameWorkspace) : load().then((m) => m.buildInviteShareSection(sctx, orgConfig(), sameWorkspace))),
+          { order: -5, placement: 'lead' },
+        );
+        whenIdle(() => { load().catch(() => { /* loaded again when the dialog opens */ }); });
+      }
       // Instance-mediated "nearby" (plans/26 section 8): register the `'org'` provider when
       // this instance grants `collab.nearby` (enabled policy ∩ collab.join). Absent
       // ⇒ NO registration, so a plain build or an instance without the bit stays
@@ -1683,6 +1702,8 @@ export function _resetOrgForTests(): void {
   unregisterSessionSource = null;
   unregisterTeamShareSection?.();
   unregisterTeamShareSection = null;
+  unregisterInviteShareSection?.();
+  unregisterInviteShareSection = null;
   unregisterProfileSection?.();
   unregisterProfileSection = null;
   unregisterNearbySource?.();
