@@ -162,6 +162,15 @@
     "file": "/catalog/previews/covers/doc-studio.dark.svg"
    }
   },
+  "fauna-mascots": {
+   "version": "1.0.0",
+   "light": {
+    "file": "/catalog/previews/covers/fauna-mascots.light.svg"
+   },
+   "dark": {
+    "file": "/catalog/previews/covers/fauna-mascots.dark.svg"
+   }
+  },
   "filter": {
    "version": "1.8.0",
    "light": {

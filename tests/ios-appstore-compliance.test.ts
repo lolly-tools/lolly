@@ -360,6 +360,28 @@ test('iOS App Store UI: the workspace tab and connect sheet work, workspace poli
   assert.equal(gate.querySelector('a[href*="install.html"]'), null);
 });
 
+test('a Sandbox piece shared through a workspace never runs in the app, by any route', async () => {
+  const { keepOffered, leftToBrowser } = await import('../shells/web/src/lib/workspace-tools.ts');
+  const { getTool } = await import('../shells/web/src/bridge/tool-loader.ts');
+  _setProfileDbForTests(memoryDb(new Map()));
+  _setIosAppStoreForTests(true);
+  const tools = [{ id: 'sandbox' }, { id: 'design' }];
+  assert.equal(leftToBrowser('sandbox'), false, 'without a workspace Sandbox is an ordinary tool');
+  assert.equal(keepOffered(tools, null).length, 2);
+  await setInstanceBase('https://work.example.com');
+  assert.equal(leftToBrowser('sandbox'), true);
+  assert.deepEqual(keepOffered(tools, null).map((t) => t.id), ['design']);
+  assert.deepEqual(keepOffered(tools, [{ id: 'sandbox', name: 'Sandbox' }, { id: 'design', name: 'Design' }]).map((t) => t.id), ['design']);
+  // The one loader every view, thumbnail, web box and composed image goes through.
+  await assert.rejects(() => getTool('sandbox'), /tool-not-found/);
+  // A frame inside a shared document starts the app again, before the saved choice is read.
+  _setProfileDbForTests(memoryDb(new Map([['instance-base', 'https://work.example.com']])));
+  assert.equal(getInstanceBase(), '');
+  await assert.rejects(() => getTool('sandbox'), /tool-not-found/);
+  _setIosAppStoreForTests(false);
+  assert.equal(leftToBrowser('sandbox'), false, 'other apps are unchanged');
+});
+
 test('an organisation\'s setup file opened on iOS leads to the connect step, and installs nothing', async () => {
   const { strToU8, zipSync } = await import('fflate');
   const { openLollyFile } = await import('../shells/web/src/lib/drop-router.ts');
@@ -468,6 +490,22 @@ test('Apple project.yml and Info.plist NSLocalNetworkUsageDescription describe n
   assert.ok(match, 'Info.plist declares NSLocalNetworkUsageDescription');
   assert.equal(match[1], expected);
   assert.doesNotMatch(infoPlist, /development server|development builds/i);
+});
+
+test('no build carries dormant CloudKit code: the condition, the entitlement and the container name go in together', () => {
+  // Guideline 2.3.1 allows no dormant feature.
+  const apple = new URL('../shells/tauri-mobile/src-tauri/gen/apple/', import.meta.url);
+  const read = (rel: string): string => readFileSync(new URL(rel, apple), 'utf8');
+  const bridge = read('Sources/lolly-mobile/ICloudBridge.swift');
+  const without = bridge.slice(0, bridge.indexOf('#if LOLLY_ICLOUD')) + bridge.slice(bridge.indexOf('#else'));
+  assert.ok(bridge.includes('#if LOLLY_ICLOUD'));
+  assert.doesNotMatch(without.replace(/^\s*\/\/.*$/gm, ''), /import CloudKit|CKContainer/);
+  const built = [
+    /SWIFT_ACTIVE_COMPILATION_CONDITIONS[^\n]*LOLLY_ICLOUD/.test(read('lolly-mobile.xcodeproj/project.pbxproj')),
+    read('lolly-mobile_iOS/lolly-mobile_iOS.entitlements').includes('icloud-container-identifiers'),
+    read('lolly-mobile_iOS/Info.plist').includes('LollyICloudContainer'),
+  ];
+  assert.equal(new Set(built).size, 1, `all or none: ${built.join(', ')}`);
 });
 
 test('the Xcode project compiles every source file in the app folder', () => {

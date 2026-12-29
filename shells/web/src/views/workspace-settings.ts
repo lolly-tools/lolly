@@ -118,7 +118,7 @@ function connectedHtml(state: WorkspacePanelState): string {
       ${elsewhere.length ? `
       <details class="workspace-elsewhere" id="workspace-elsewhere">
         <summary>${t('Workspace tools that open in a browser: {n}', { n: elsewhere.length })}</summary>
-        <p class="workspace-help">${t('Not in this app yet.')}</p>
+        <p class="workspace-help">${t('These do not run in the app while a workspace is connected.')}</p>
         <ul>${elsewhere.map(tool => `<li><a href="${escapeText(workspaceToolUrl(instanceBase, tool.id))}" target="_blank" rel="noopener">${escapeText(tool.name)}</a></li>`).join('')}</ul>
       </details>` : ''}
       <div class="workspace-account" id="instance-account">

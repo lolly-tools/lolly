@@ -140,7 +140,9 @@ export function syncChoicesFor(f: ShellFacts): SyncChoice[] {
     id: 'file', label: t('A file you move yourself'), state: 'ready', action: 'storage',
     note: t('Export your data in Storage, then import it on the other device. Works everywhere.'),
   });
-  return choices;
+  // A phone app lists what it can do. A row for storage that is not built yet read as a
+  // broken promise to a tester, and an app store reads it as an unfinished feature.
+  return isMobile(f) ? choices.filter(choice => choice.state !== 'planned') : choices;
 }
 
 /** Hosts where the shipped content policy applies and cannot list a person's own server. */

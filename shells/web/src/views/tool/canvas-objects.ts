@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 import { matchesShowIf, type InputModelItem, type InputValue, type ShowIf } from '../../../../../engine/src/inputs.ts';
 import { wireTileContextMenu, menuItemHtml, type ContextMenuTarget } from '../../lib/context-menu.ts';
-import { getInputPolicy } from '../../lib/input-policy.ts';
+import { sliderBounds, wirePose } from '../../lib/canvas-pose.ts';
+import { documentReadOnlyNote, getInputPolicy } from '../../lib/input-policy.ts';
 import { t } from '../../i18n.ts';
 import { escape as escapeText } from '../../utils.ts';
 import { focusSidebarBlock, scrollToControl } from '../../lib/sidebar-focus.ts';
@@ -60,6 +61,21 @@ export function wireCanvasObjects(tview: ToolViewCtx): void {
   const { canvasEl, hideSidebar, inputsEl, runtime, mountLifecycle } = tview;
   if (!canvasEl || hideSidebar || !inputsEl) return;
   const resolve = (ref: string) => canvasControl(runtime.getModel(), ref, tview.toolId);
+  mountLifecycle.add('canvas-pose', wirePose(canvasEl, {
+    control(id) {
+      if (tview.urlFlags.has('readonly') || tview.collabHandle?.role === 'observer' || documentReadOnlyNote(tview.toolId)) return null;
+      const item = resolve(id)?.input;
+      if (!item || item.id !== id || item.type !== 'number' || typeof item.value !== 'number'
+        || item.bindToProfile || item.sharePrivacy || tview.tool.manifest.lockedInputs?.includes(id)) return null;
+      const values = Object.fromEntries(runtime.getModel().map(field => [field.id, field.value]));
+      return { value: item.value, ...sliderBounds(item, values) };
+    },
+    commit(patch) {
+      void tview.history.commitInputs(patch, t('Pose')).then(() => {
+        for (const id of Object.keys(patch)) tview.session.markUserDirty(id);
+      }).catch(error => tview.host.log?.('warn', 'Pose edit failed: ' + String(error)));
+    },
+  }));
   const name = (target: ContextMenuTarget) => target.tile?.dataset.canvasName || resolve(target.ref)?.label || t('Settings');
   const menu = wireTileContextMenu({
     host: canvasEl,

@@ -399,6 +399,21 @@
       "group": "Design and templates"
     },
     {
+      "slug": "fauna-mascots",
+      "title": "Keep a design consistent across edits",
+      "src": "fauna-mascots.md",
+      "description": "Try a koala or spotted quoll in Fauna Mascots. Hand off an editable design, compare six SVG exports and estimate when a shared tool pays for itself.",
+      "section": "create",
+      "path": "create/fauna-mascots",
+      "icon": "photos",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Design and templates",
+      "tools": [
+        "fauna-mascots"
+      ]
+    },
+    {
       "slug": "design-tool-contract",
       "title": "Design tool contract",
       "src": "design-tool-contract.md",

@@ -11,6 +11,28 @@
  * offline start shows the same tools as the last connected one. The list holds ids and
  * names, no tool code.
  */
+import { getInstanceBase, initInstanceBase, toolsAreBundled } from './instance.ts';
+
+/**
+ * Whether a tool this app holds is left to the browser while a workspace is connected.
+ *
+ * Sandbox previews HTML and scripts a person wrote. A piece shared through a workspace
+ * would be a program arriving from a server, which the iOS app never runs (App Review
+ * Guideline 2.5.2). The rule covers the tool, not only shared pieces, so no route into a
+ * shared document has to be found and closed one at a time. Without a workspace, Sandbox
+ * works on iOS as everywhere.
+ */
+export function leftToBrowser(toolId: string): boolean {
+  return toolId === 'sandbox' && toolsAreBundled() && !!getInstanceBase();
+}
+
+/** {@link leftToBrowser} for a caller that can run before the saved workspace is read: a
+ *  frame inside a document boots the app afresh and opens its tool at once. */
+export async function leftToBrowserNow(toolId: string): Promise<boolean> {
+  if (toolId === 'sandbox' && toolsAreBundled()) await initInstanceBase();
+  return leftToBrowser(toolId);
+}
+
 export interface OfferedTool { id: string; name: string }
 
 const OFFERED_KEY = 'sbt-catalog:workspace-tools';
@@ -45,9 +67,8 @@ export function rememberedOfferedTools(base: string): OfferedTool[] | null {
 
 /** The app's tools the workspace offers. With no list every tool stays. */
 export function keepOffered<T extends { id: string }>(tools: readonly T[], offered: readonly OfferedTool[] | null): T[] {
-  if (!offered) return [...tools];
-  const ids = new Set(offered.map(tool => tool.id));
-  return tools.filter(tool => ids.has(tool.id));
+  const ids = offered && new Set(offered.map(tool => tool.id));
+  return tools.filter(tool => (!ids || ids.has(tool.id)) && !leftToBrowser(tool.id));
 }
 
 /** The tools the workspace offers and this app does not hold. */

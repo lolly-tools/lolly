@@ -11,9 +11,13 @@
 // Each stored copy is one record, named by its path, with the bytes in a CKAsset. Only
 // this Apple Account can read the private database.
 //
-// CloudKit raises an exception in an app signed without the iCloud entitlement, so
-// nothing here touches CloudKit unless Info.plist has LollyICloudContainer. The key and
-// the entitlement are added together (shells/tauri-mobile/README.md, "iCloud sync").
+// Built only with the LOLLY_ICLOUD condition. Without the condition the app holds no
+// CloudKit code at all, and answers "unsupported": App Review Guideline 2.3.1 allows no
+// dormant feature, and CloudKit raises an exception in an app signed without the iCloud
+// entitlement. The condition, the entitlement and LollyICloudContainer in Info.plist are
+// added together (shells/tauri-mobile/README.md, "iCloud sync").
+
+#if LOLLY_ICLOUD
 
 import CloudKit
 import Foundation
@@ -165,3 +169,18 @@ public func lollyIosICloud(
         bytes.withUnsafeBufferPointer { done(context, $0.baseAddress!, $0.count) }
     }
 }
+
+#else
+
+import Foundation
+
+@_cdecl("lolly_ios_icloud")
+public func lollyIosICloud(
+    _ json: UnsafePointer<UInt8>, _ length: Int, _ context: UnsafeMutableRawPointer,
+    _ done: @escaping @convention(c) (UnsafeMutableRawPointer, UnsafePointer<UInt8>, Int) -> Void
+) {
+    let bytes = Array(#"{"status":"unsupported","error":"unsupported"}"#.utf8)
+    bytes.withUnsafeBufferPointer { done(context, $0.baseAddress!, $0.count) }
+}
+
+#endif

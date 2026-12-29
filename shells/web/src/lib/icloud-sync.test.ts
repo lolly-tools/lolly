@@ -74,13 +74,14 @@ test('each refusal is said in words, and only a changed copy is a conflict', asy
 
 test('an empty frame is nothing stored', () => { assert.equal(readFrame(new ArrayBuffer(0)), null); });
 
-test('the choice list: iCloud leads when it works, says what to do when signed out, and is planned without the entitlement', () => {
+test('the choice list: iCloud leads when it works, says what to do when signed out, and is not mentioned without the entitlement', () => {
   const facts = (icloud?: ShellFacts['icloud']): ShellFacts => ({ shell: 'ios', mac: false, folderPicker: false, connected: new Set(), syncKinds: new Set(['s3']), mobileSignIn: new Set(), icloud });
-  const row = (icloud?: ShellFacts['icloud']) => syncChoicesFor(facts(icloud)).find((c) => c.id === 'icloud')!;
+  const find = (icloud?: ShellFacts['icloud']) => syncChoicesFor(facts(icloud)).find((c) => c.id === 'icloud');
+  const row = (icloud: ShellFacts['icloud']) => find(icloud)!;
   assert.equal(syncChoicesFor(facts('ready'))[0]!.id, 'icloud');
   assert.equal(row('ready').state, 'ready');
   assert.equal(row('signed-out').state, 'setup');
   assert.match(row('signed-out').note, /Settings app/);
-  assert.equal(row('unsupported').state, 'planned');
-  assert.equal(row().state, 'planned');
+  assert.equal(find('unsupported'), undefined);
+  assert.equal(find(), undefined);
 });

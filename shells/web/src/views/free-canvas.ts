@@ -2033,20 +2033,28 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
   // in the stage's flash, which announces it too, as one message.
   const reportImported = (result: string, note: string): void => {
     if (note) fc.stage.flash(`${result} ${note}`);
-    else announce(result);
+    else {
+      fc.stage.clearFlash();
+      announce(result);
+    }
   };
   if (pendingImport) {
     void (async () => {
-      announce(t('Importing…'));
+      fc.stage.flash(t('Importing…'), { sticky: true });
       try {
         if (pendingImport.media) {
           const { storeUserUpload } = await import('./picker.ts');
           const ref = await storeUserUpload(fc.host as Parameters<typeof storeUserUpload>[0], pendingImport.file, { batch: true });
           const size = fc.helpers.canvasWH();
           if (ref && !fc.disposed) fc.fileDrop.placeRefs([ref], { x: size.w / 2, y: size.h / 2 }, 0);
+          if (!fc.disposed) fc.stage.clearFlash();
           return;
         }
-        if (pendingImport.animation) { await fc.timeline.importAnimation(pendingImport.file); return; }
+        if (pendingImport.animation) {
+          await fc.timeline.importAnimation(pendingImport.file);
+          if (!fc.disposed) fc.stage.clearFlash();
+          return;
+        }
         let mode: ImportMode = pendingImport.rules && importArtboardCapable ? 'artboards' : pendingImport.scenes && importSceneCapable ? 'scenes' : 'board';
         if (mode === 'board' && (importArtboardCapable || importSceneCapable)) {
           // The "Edit in Design" door with a document of several pages: ask how they
@@ -2058,12 +2066,14 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
           const n = await countDesignPages(pendingImport.file);
           if (fc.disposed) return;
           if (n !== 1) {
+            fc.stage.clearFlash();
             const pick = await fc.dialogs.askImportPages(n);
             if (fc.disposed) return;
             if (!pick) {
               announce(t('Import cancelled.'));
               return;
             }
+            fc.stage.flash(t('Importing…'), { sticky: true });
             mode = pick;
           }
         }
@@ -2072,6 +2082,7 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
           // become timed scenes on the timeline (plans/104 section 337).
           const n = await fc.menus.importAsScenes(pendingImport.file, (m: string) => announce(m));
           if (fc.disposed) return;
+          fc.stage.clearFlash();
           announce(n === 1 ? t('Added 1 scene.') : t('Added {n} scenes.', { n }));
           return;
         }

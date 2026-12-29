@@ -43,6 +43,31 @@
 				<string>psd</string>
 				<string>psb</string>
 				<string>xcf</string>
+				<string>gif</string>
+				<string>png</string>
+				<string>apng</string>
+				<string>jpg</string>
+				<string>jpeg</string>
+				<string>webp</string>
+				<string>heic</string>
+				<string>heif</string>
+				<string>avif</string>
+				<string>jxl</string>
+				<string>bmp</string>
+				<string>ico</string>
+				<string>svgz</string>
+				<string>mp4</string>
+				<string>m4v</string>
+				<string>mov</string>
+				<string>webm</string>
+				<string>mp3</string>
+				<string>wav</string>
+				<string>m4a</string>
+				<string>aac</string>
+				<string>flac</string>
+				<string>ogg</string>
+				<string>oga</string>
+				<string>opus</string>
 			</array>
 			<key>CFBundleTypeName</key>
 			<string>Document Lolly can open</string>

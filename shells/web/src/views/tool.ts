@@ -46,7 +46,7 @@ import { mountDocumentScope } from '../lib/document-scope.ts';
 import { getToolIntegrity } from '../catalog/integrity.ts';
 import { getInstanceBase, toolsAreBundled } from '../lib/instance.ts';
 import { workspaceAppUrl } from '../lib/instance-probe.ts';
-import { rememberedOfferedTools, workspaceToolUrl } from '../lib/workspace-tools.ts';
+import { leftToBrowserNow, rememberedOfferedTools, workspaceToolUrl } from '../lib/workspace-tools.ts';
 import { installedFetchFile, isToolInstalled } from '../lib/installed-tools.ts';
 import { makeFetchFile } from '../bridge/tool-loader.ts';
 import type { designOutcome } from './design-workspace.ts';
@@ -251,8 +251,8 @@ async function mountToolInto(
 
   // If the catalog is loaded, do a fast existence check before fetching anything.
   const catalog = (window as Window & { __toolIndex?: { tools?: { id: string }[] } }).__toolIndex; tview.catalog = catalog as ToolViewCtx['catalog'];
-  if (!installed && catalog?.tools && !catalog.tools.some((t) => t.id === toolId)) {
-    mount404(viewEl, toolId);
+  if (!installed && (await leftToBrowserNow(toolId) || (catalog?.tools && !catalog.tools.some((t) => t.id === toolId)))) {
+    mount404(viewEl, toolId, teamOrigin?.sessionId);
     releaseTeamSessionOrigin();
     return;
   }
@@ -697,19 +697,19 @@ function mountUtilityContextualBar(tview: ToolViewCtx, stageEl: HTMLElement): vo
 // it kept the Content-Type-header SPA-shell check after the shared one moved to content
 // classification, so chart/timezone still would not open in the iOS app (2026-09-09).
 
-function mount404(viewEl: HTMLElement, toolId: string): void {
+function mount404(viewEl: HTMLElement, toolId: string, teamSession?: string): void {
   // A workspace can hold work made with a tool this app does not include (iOS). The tool
   // exists, so say where it opens rather than that there is none.
   const base = toolsAreBundled() ? getInstanceBase() : '';
   if (base) {
     const name = rememberedOfferedTools(base)?.find((tool) => tool.id === toolId)?.name ?? toolId;
-    const href = location.hash.startsWith('#/team/') ? workspaceAppUrl(base, location.hash) : workspaceToolUrl(base, toolId);
+    const href = teamSession ? workspaceAppUrl(base, `#/team/${encodeURIComponent(teamSession)}`) : workspaceToolUrl(base, toolId);
     document.title = tRaw('{name} - Lolly', { name });
     viewEl.innerHTML = `
     <div class="not-found">
       <div class="not-found-inner">
         <h1 class="not-found-title">${t('{name} opens in a browser', { name })}</h1>
-        <p class="not-found-desc">${t('This app does not include this tool yet. Your workspace has it.')}</p>
+        <p class="not-found-desc">${t('This tool does not run in the app while a workspace is connected. Your workspace has it.')}</p>
         <a target="_blank" rel="noopener" class="not-found-home">${t('Open in browser')}</a>
       </div>
     </div>`;
