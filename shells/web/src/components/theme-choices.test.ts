@@ -165,6 +165,7 @@ async function chromiumOrSkip(): Promise<{ chromium: typeof import('playwright')
   let chromium: typeof import('playwright').chromium;
   try { ({ chromium } = await import('playwright')); } catch { return 'playwright not installed'; }
   try {
+    if (process.env.LOLLY_BROWSER_CHANNEL) return { chromium };
     const path = chromium.executablePath();
     if (!path || !existsSync(path)) return 'no Chromium (pnpm exec playwright install chromium)';
   } catch { return 'no Chromium (pnpm exec playwright install chromium)'; }
@@ -177,7 +178,7 @@ test('a browser names the colourway row "Colourway" and the select "Density", no
   mountThemeChoices(a, fakeController([COLOURWAY, MODE]).controller);
   const b = host();
   mountThemeChoices(b, fakeController([DENSITY, MODE]).controller);
-  const launched = await (browser as { chromium: typeof import('playwright').chromium }).chromium.launch();
+  const launched = await (browser as { chromium: typeof import('playwright').chromium }).chromium.launch({ channel: process.env.LOLLY_BROWSER_CHANNEL });
   try {
     const page = await launched.newPage();
     await page.setContent(`<div id="a">${a.innerHTML}</div><div id="b">${b.innerHTML}</div>`);
@@ -196,23 +197,24 @@ function slowController(initial: typeof MODE[]) {
   const listeners = new Set<() => void>();
   const chosen: string[] = [];
   let queue = Promise.resolve();
+  const switches: Promise<void>[] = [];
   const controller = {
     groups: () => groups,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     choose(group: string, option: string) {
       chosen.push(option);
       const run = queue.then(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await Promise.resolve();
         groups = groups.map((g) => (g.id === group ? { ...g, active: option } : g));
         for (const listener of listeners) listener();
       });
+      switches.push(run);
       queue = run;
       return run;
     },
   };
-  return { controller, chosen, active: () => groups[0]!.active };
+  return { controller, chosen, switches, active: () => groups[0]!.active };
 }
-const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 100));
 
 test('a second press made before the first switch lands is the press that counts', async () => {
   const el = host();
@@ -221,7 +223,7 @@ test('a second press made before the first switch lands is the press that counts
   radios(el, 0)[1]!.click();
   radios(el, 0)[0]!.click();
   assert.equal(radios(el, 0)[0]!.getAttribute('aria-checked'), 'true', 'the row shows the last press at once');
-  await settle();
+  await Promise.all(slow.switches);
   assert.deepEqual(slow.chosen, ['dark', 'light'], 'both presses reach the controller, in order');
   assert.equal(slow.active(), 'light');
   assert.equal(radios(el, 0)[0]!.getAttribute('aria-checked'), 'true');
@@ -232,10 +234,56 @@ test('a second press made before the first switch lands is the press that counts
   radios(keys, 0)[0]!.focus();
   key(radios(keys, 0)[0]!, 'ArrowRight');
   key(document.activeElement!, 'ArrowLeft');
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  await keyed.switches[0];
   assert.equal(document.activeElement, radios(keys, 0)[0], 'the first switch landing leaves focus on the latest press');
-  await settle();
+  await keyed.switches[1];
   assert.deepEqual(keyed.chosen, ['dark', 'light']);
   assert.equal(keyed.active(), 'light');
   assert.equal(document.activeElement, radios(keys, 0)[0]);
+});
+
+test('paired appearances choose once and keep independent groups for large palettes', async () => {
+  const el = host();
+  const palette = {
+    ...COLOURWAY,
+    active: 'p0',
+    options: Array.from({ length: 24 }, (_, i) => ({ id: 'p' + i, label: 'Shade <' + i + '>', canonical: i === 0 })),
+  };
+  const model = fakeController([palette, MODE, DENSITY]);
+  const called: string[][] = [];
+  const { documentLooks } = await import('../lib/document-looks.ts');
+  const compare = () => documentLooks(model.controller.groups(), changes => ({
+    lead: changes[''] === 'dark' ? '#00ffaa' : '#006655', partner: '#eeeeee',
+  }));
+  const control = mountThemeChoices(el, {
+    ...model.controller,
+    comparison: () => ({
+      groups: () => compare().groups,
+      async choose(group, option) {
+        called.push([group, option]);
+        const changes = compare().choices.get(group)!.get(option)!;
+        model.setFromElsewhere('colourway', changes.colourway!);
+        model.setFromElsewhere('', changes['']!);
+      },
+    }),
+  });
+  assert.equal(el.querySelectorAll('.theme-pair').length, 24);
+  assert.equal(el.querySelectorAll('select').length, 1);
+  assert.equal(radios(el, 0).length, 48);
+  assert.equal(radios(el, 0).filter(b => b.tabIndex === 0).length, 1);
+  assert.equal(radios(el, 0)[1]!.style.getPropertyValue('--theme-swatch-lead'), '#00ffaa');
+  const list = el.querySelector<HTMLElement>('.theme-pairs')!;
+  list.scrollTop = 100;
+  radios(el, 0)[41]!.click();
+  await flush();
+  assert.equal(called.length, 1);
+  assert.equal(el.querySelector('.theme-pair-current')?.textContent, 'Shade <20>, Dark BG');
+  assert.equal(radios(el, 0)[41]!.getAttribute('aria-label'), 'Shade <20>, Dark background');
+  assert.equal(radios(el, 0)[40]!.dataset.tip, 'Shade <20>, Light BG');
+  assert.equal(el.querySelector('.theme-pairs')?.scrollTop, 100);
+  key(radios(el, 0)[41]!, 'ArrowDown');
+  await flush();
+  assert.equal(radios(el, 0)[43]!.getAttribute('aria-checked'), 'true');
+  assert.equal(document.activeElement, radios(el, 0)[43]);
+  control.destroy();
 });

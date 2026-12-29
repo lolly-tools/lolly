@@ -11,6 +11,7 @@ import { pollPage } from './helpers/page-poll.ts';
 
 const launchStudioBrowser = () => chromium.launch({
   headless: true,
+  channel: process.env.LOLLY_BROWSER_CHANNEL,
   ...(process.env.STUDIO_NATIVE
     ? { executablePath: chromium.executablePath(), args: ['--use-angle=metal'] }
     : {}),
@@ -41,9 +42,13 @@ test('3D Studio imports, reopens a portable model and exports through editor and
     // watermark (on by default) moves RGB at the silhouette by up to 16 levels by design.
     // With it off, the exported PNG matched the renderer's frame exactly (2026-09-16).
     await page.goto(
-      `${origin}/t/3d-studio?source=model&samples=8&outputMode=object-shadow&camera.azimuth=42&camera.elevation=20&camera.fov=35&camera.zoom=1.4&c2pa=0&imprint=0&width=360&height=360`
+      `${origin}/t/3d-studio?source=model&modelAsset=retired%2Fmissing-model&samples=8&outputMode=object-shadow&camera.azimuth=42&camera.elevation=20&camera.fov=35&camera.zoom=1.4&c2pa=0&imprint=0&width=360&height=360`
     );
     step('studio: page loaded');
+    const missing = page.locator('#dropped-assets-notice');
+    await missing.waitFor({ state: 'visible' });
+    assert.match(await missing.innerText(), /3D model is missing/);
+    await page.locator('#dropped-assets-dismiss').click();
     await page.locator('[data-input-id="modelAsset"]').click();
     step('studio: model choice clicked');
     // The picker's own file input: the page holds a second input that also takes .glb.
@@ -54,8 +59,7 @@ test('3D Studio imports, reopens a portable model and exports through editor and
       mimeType: 'model/gltf-binary',
       buffer: await readFile('tests/fixtures/studio3d/duck.glb'),
     });
-    // The SUSE overlay opens on Geeko, so "ready" alone is satisfied before the upload
-    // arrives; wait for the uploaded model to be the one in the scene.
+    // Wait for the uploaded model to be the one in the scene.
     await page.waitForFunction(() => {
       const marker = document.querySelector<HTMLElement>('[data-lolly-studio]');
       const id = marker && JSON.parse(marker.dataset.lollyStudio!).values.modelAsset?.id;
@@ -332,7 +336,7 @@ test('3D Studio imports, reopens a portable model and exports through editor and
     reader.on('pageerror', (e) => errors.push(e.message));
     await reader.goto(`${origin}/`);
     await reader
-      .locator('[data-choice="import"], [data-open-file]').first()
+      .locator('#view:not([data-route-mounting]) :is(.start, .gallery)').first()
       .waitFor({ state: 'attached' });
     const reopened = await reader.evaluate(async (bytes) => {
       const bridgePath = '/src/bridge/index.ts',
@@ -527,7 +531,7 @@ test('3D Studio imports, reopens a portable model and exports through editor and
     collectionReader.on('pageerror', (e) => errors.push(e.message));
     await collectionReader.goto(`${origin}/`);
     await collectionReader
-      .locator('[data-choice="import"], [data-open-file]').first()
+      .locator('#view:not([data-route-mounting]) :is(.start, .gallery)').first()
       .waitFor({ state: 'attached' });
     const restored = await collectionReader.evaluate(
       async ({ bytes, collectionPath }) => {
