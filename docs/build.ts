@@ -680,9 +680,8 @@ const MASTHEADS: Record<string, string> = {
   // Working together ("confluence"): four colour streams merging into one flow.
   // Artwork by GLM-5.2 (z.ai), Andy-directed.
   'collaborate': 'collaborate',
-  // The four below: AI-directed (Claude Opus 4.8) art by Claude Fable 5 / Sonnet 5.
+  // The three below: AI-directed (Claude Opus 4.8) art by Claude Fable 5 / Sonnet 5.
   'builders': 'builders',       // one module stamping into an aligned grid of copies (Sonnet 5)
-  'operators': 'operators',     // governed deploy-wave across a framed grid (Sonnet 5)
   'url-mode': 'url-mode',        // one encoded line resolving to an exact render (Fable 5)
   'overview': 'overview',        // one core pulsing through many distinct shells (Sonnet 5)
   // Trust pathway + MCP - AI-directed (Claude Opus 4.8) art by Claude Sonnet 5 / Fable 5.
