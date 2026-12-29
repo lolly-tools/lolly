@@ -32,9 +32,11 @@ import {
 import { createDockWindow, type DockWindow } from '../lib/dock-window.ts';
 import { docsCopyLabels } from '../lib/docs-clipboard.ts';
 import { enhanceDocsReading } from '../lib/docs-enhance.ts';
+import { enhanceDocsPictures } from '../lib/docs-pictures.ts';
 import { ensureLandingStyles } from '../lib/docs-landing.ts';
 import { extractPathways, extractSidebar, rewriteDocLinks, toAppHref, toReaderHref } from '../lib/docs-nav.ts';
 import {
+  docLanguage,
   fetchDocHtml,
   findDocFragment,
   rehostFragment,
@@ -138,6 +140,7 @@ let backBtn: HTMLButtonElement | null = null;
 let fwdBtn: HTMLButtonElement | null = null;
 let tocBtn: HTMLButtonElement | null = null;
 let copyBtn: HTMLButtonElement | null = null;
+let newsBtn: HTMLButtonElement | null = null;
 let expandBtn: HTMLButtonElement | null = null;
 
 let loadSeq = 0;
@@ -161,8 +164,10 @@ function syncReaderChrome(): void {
   const label = asking ? t('Ask Lolly') : tRaw('Documentation');
   docWin.el.setAttribute('aria-label', label);
   readerDialog?.el.setAttribute('aria-label', label);
-  // A conversation has no address to share.
+  // A conversation has no address to share, and its header has Invite agent instead of
+  // What's new.
   if (copyBtn) copyBtn.hidden = asking;
+  if (newsBtn) newsBtn.hidden = asking;
   if (backBtn) backBtn.disabled = historyIndex <= 0;
   if (fwdBtn) fwdBtn.disabled = historyIndex >= historyStack.length - 1;
 }
@@ -320,7 +325,9 @@ async function showAsk(seq: number, seed?: string): Promise<void> {
   try {
     const mod = await docsWindowSeams.loadAskPanel();
     if (!isDocsWindowOpen() || seq !== loadSeq) return;
-    mounted = await mod.mountAskPanel(pane, getHostRef(), { seed });
+    mounted = await mod.mountAskPanel(pane, getHostRef(), {
+      seed, agent: { slot: docWin!.tools, className: 'docs-win-btn' },
+    });
   } catch {
     if (isDocsWindowOpen() && seq === loadSeq) renderStatus(tRaw('Could not open this. Please try again.'));
     return;
@@ -411,13 +418,18 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
     copyIcon: icon('clipboard'),
   });
 
-  readingCleanup = () => { disposeMarks(); disposeReading(); };
   bodyEl.replaceChildren(node);
-  const langAttr = doc.documentElement.lang || lang;
-  for (const el of [node, tocEl]) {
-    if (!el) continue;
-    el.lang = langAttr;
-    el.dir = doc.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+  // The picture viewer reads which twin of a picture is on screen, so it comes last.
+  const disposePictures = enhanceDocsPictures(node);
+  readingCleanup = () => { disposeMarks(); disposeReading(); disposePictures(); };
+  // The contents list keeps the page's language. The article may be an English guide
+  // inside another language's page.
+  const article = docLanguage(doc);
+  node.lang = article.lang;
+  node.dir = article.dir;
+  if (tocEl) {
+    tocEl.lang = doc.documentElement.lang || lang;
+    tocEl.dir = doc.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
   }
   rebuildToc(doc, node);
   bodyEl.scrollTop = 0;
@@ -469,6 +481,7 @@ function ensureWindow(): DockWindow {
     const { openWhatsNew } = await import('./whats-new.ts');
     if (news.isConnected) openWhatsNew(news);
   });
+  newsBtn = news;
   frame.tools.append(news, copyBtn, expandBtn);
   tocBtn.append(t('Contents'));
   tocBtn.setAttribute('aria-controls', 'docs-win-contents');

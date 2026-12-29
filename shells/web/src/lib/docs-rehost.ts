@@ -76,6 +76,17 @@ export function findDocFragment(doc: Document, selector: string = DOC_FRAGMENT_S
   return doc.querySelector(selector);
 }
 
+/** The language and direction a page's article is written in. An untranslated guide inside
+ *  another language's site carries its own on the article; otherwise the page's hold. */
+export function docLanguage(doc: Document): { lang: string; dir: 'ltr' | 'rtl' } {
+  const article = findDocFragment(doc);
+  const root = doc.documentElement;
+  return {
+    lang: article?.getAttribute('lang') || root.getAttribute('lang') || 'en',
+    dir: (article?.getAttribute('dir') || root.getAttribute('dir')) === 'rtl' ? 'rtl' : 'ltr',
+  };
+}
+
 export interface RehostOpts {
   /** A selector whose matches are removed before the rehost. The reader passes
    *  `script, .docs-edition-bar, .listen-bar`: a fetched page's scripts must never run. */
@@ -97,6 +108,12 @@ export function rehostFragment(fragment: Element, opts: RehostOpts = {}): HTMLEl
   const imported = document.importNode(fragment, true) as HTMLElement;
   const node = document.createElement(opts.tag ?? 'article');
   node.className = imported.className;
+  // An untranslated guide inside another language's site is marked on its article, so a
+  // screen reader and the text direction keep following the words.
+  for (const attr of ['lang', 'dir']) {
+    const value = imported.getAttribute(attr);
+    if (value) node.setAttribute(attr, value);
+  }
   node.replaceChildren(...Array.from(imported.childNodes));
   return node;
 }

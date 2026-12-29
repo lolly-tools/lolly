@@ -94,11 +94,29 @@ test('page loads follow published redirects, cache successes and retry offline m
   try {
     assert.equal(await loadDocSection(record), null);
     offline = false;
-    assert.ok((await loadDocSection(record))?.includes('Published example'));
+    assert.ok((await loadDocSection(record))?.html.includes('Published example'));
     const count = urls.length;
-    assert.ok((await loadDocSection(record))?.includes('Published example'));
+    assert.ok((await loadDocSection(record))?.html.includes('Published example'));
     assert.equal(urls.length, count);
     assert.deepEqual(urls, ['/info/chart.html', '/info/chart.html', '/info/create/chart.html']);
+  } finally { globalThis.fetch = original; }
+});
+
+test('a section with no picture takes one from its own part of the page, never from another part', async () => {
+  const original = globalThis.fetch;
+  const shot = (name: string): string => `<p><span class="shot"><img src="/info/shots/${name}.svg" alt="${name}" width="800" height="600"></span></p>`;
+  const html = `<html lang="ar" dir="rtl"><main class="docs-content"><p>Intro</p>
+    <h2 id="one">One</h2><p>First</p><h3 id="deep">Deep</h3><p>Words only</p>${'<h3 id="near">Near</h3>'}${shot('near')}
+    <h2 id="two">Two</h2><p>Second</p><h2 id="three">Three</h2>${shot('far')}</main></html>`;
+  globalThis.fetch = async () => new Response(html);
+  const section = (a: string): ReturnType<typeof loadDocSection> => loadDocSection({ p: 'pictures', a, t: 'Pictures', h: a, x: '', i: '' });
+  try {
+    assert.match((await section('deep'))?.picture ?? '', /shots\/near\.svg/);
+    assert.equal((await section('two'))?.picture, '');
+    assert.match((await section(''))?.picture ?? '', /shots\/near\.svg/, 'the introduction takes the first picture of the page');
+    const deep = await section('deep');
+    assert.equal(deep?.lang, 'ar');
+    assert.equal(deep?.dir, 'rtl');
   } finally { globalThis.fetch = original; }
 });
 
