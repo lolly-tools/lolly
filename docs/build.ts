@@ -154,6 +154,11 @@ const PREVIEW_URL = siteUrl();
 // English only); unset, every locale is built, as lolly.tools ships them. English is
 // always built. A locale left out is linked at SITE_URL, which carries every locale.
 const BUILT_LANGS: readonly Lang[] = parseInfoLocales(process.env.LOLLY_INFO_LOCALES) ?? LANGS;
+// LOLLY_INFO_PAGES (comma-separated slugs) redraws only those pages over an earlier full
+// build, in seconds: for work on a page or its styles. The share cards, format pages,
+// indexes, manifests and page seals are left as the full build wrote them, so a preview
+// build is never the one to ship.
+const PREVIEW_PAGES: ReadonlySet<string> = new Set((process.env.LOLLY_INFO_PAGES ?? '').split(',').map(s => s.trim()).filter(Boolean));
 /** The href for `slug` in `lang` from a page of this build: this site's path when the
  *  build writes that locale, otherwise the same page on SITE_URL. */
 function localeLink(lang: Lang, slug: string): string {
@@ -3668,8 +3673,9 @@ const APP_TOKENS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/tokens.
 // straight after APP_TOKENS so it replaces the app's unchosen static themes on /info
 // only; tokens.css and the app's themes are untouched, and the in-app reader keeps
 // following the active brand. Spearmint is the light primary and the band, Green
-// Apple the green for light on dark, Avocado washes the light surfaces, Pandanus draws
-// the light hairlines and Liquorice is the ink and the dark ground. The accent for words
+// Apple the green for light on dark, Avocado washes the light surfaces and Liquorice is
+// the ink and the dark ground. The light ground is the landing's own warm paper, so a
+// guide opens on the page the front door left; cards and controls stay white on top. The accent for words
 // (--primary-text) reads 4.5:1 on each theme's surfaces and on an accent wash over them:
 // the primary in light and dark (Spearmint, Green Apple), and Pandanus on Brand's
 // Spearmint ground, where Green Apple on a green wash falls under. Each block sets
@@ -3677,7 +3683,7 @@ const APP_TOKENS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/tokens.
 // also matches a dark document at equal specificity). --muted and --border are left
 // out because the bridge below shadows both, and the High contrast blocks in
 // APP_TOKENS out-specify all three blocks, so High contrast keeps the app's values.
-const INFO_OPAL_TOKENS = `:root,[data-theme="light"]{--background:0 0% 100%;--foreground:201.2 48.6% 6.9%;--card:0 0% 100%;--card-foreground:201.2 48.6% 6.9%;--popover:0 0% 100%;--popover-foreground:201.2 48.6% 6.9%;--primary:176.5 89.5% 11.2%;--primary-foreground:0 0% 100%;--primary-text:176.5 89.5% 11.2%;--secondary:84.5 55% 92.2%;--secondary-foreground:201.2 48.6% 6.9%;--accent:121.1 46.9% 77.8%;--accent-foreground:201.2 48.6% 6.9%;--muted-foreground:207.7 10.6% 24.1%;--input:121.1 46.9% 77.8%;--ring:176.5 89.5% 11.2%;--warn:#72251c;--lolly-coin-glow:#edf6e0}
+const INFO_OPAL_TOKENS = `:root,[data-theme="light"]{--background:48 45.5% 95.7%;--foreground:201.2 48.6% 6.9%;--card:0 0% 100%;--card-foreground:201.2 48.6% 6.9%;--popover:0 0% 100%;--popover-foreground:201.2 48.6% 6.9%;--primary:176.5 89.5% 11.2%;--primary-foreground:0 0% 100%;--primary-text:176.5 89.5% 11.2%;--secondary:84.5 55% 92.2%;--secondary-foreground:201.2 48.6% 6.9%;--accent:121.1 46.9% 77.8%;--accent-foreground:201.2 48.6% 6.9%;--muted-foreground:207.7 10.6% 24.1%;--input:88 18% 82%;--ring:176.5 89.5% 11.2%;--warn:#72251c;--lolly-coin-glow:#edf6e0}
 [data-theme="dark"]{--background:201.2 48.6% 6.9%;--foreground:0 0% 100%;--card:203.3 33.3% 10.6%;--card-foreground:0 0% 100%;--popover:203.3 33.3% 10.6%;--popover-foreground:0 0% 100%;--primary:133 48.9% 53.9%;--primary-foreground:201.2 48.6% 6.9%;--primary-text:133 48.9% 53.9%;--secondary:202.1 25.3% 14.7%;--secondary-foreground:0 0% 100%;--accent:207.7 10.6% 24.1%;--accent-foreground:0 0% 100%;--muted-foreground:201.8 5.7% 76%;--input:207.7 10.6% 24.1%;--ring:133 48.9% 53.9%;--warn:#ee9138;--lolly-coin-glow:#121d24}
 [data-theme="brand"]{--background:176.5 89.5% 11.2%;--foreground:84.5 55% 92.2%;--card:176.5 70% 15%;--card-foreground:84.5 55% 92.2%;--popover:176.5 70% 15%;--popover-foreground:84.5 55% 92.2%;--primary:133 48.9% 53.9%;--primary-foreground:201.2 48.6% 6.9%;--primary-text:121.1 46.9% 77.8%;--secondary:176.5 60% 18%;--secondary-foreground:84.5 55% 92.2%;--accent:176.5 55% 21%;--accent-foreground:84.5 55% 92.2%;--muted-foreground:121.1 46.9% 77.8%;--input:176.5 35% 30%;--ring:133 48.9% 53.9%;--warn:#fac044;--lolly-coin-glow:#0b413e}`;
 
@@ -3789,6 +3795,10 @@ ${INFO_OPAL_TOKENS}
   /* The brand face. lib/docs-landing.ts reads it in the in-app reader; declared here
      too so the name resolves on both surfaces instead of computing as invalid. */
   --brand-font:var(--font-brand);
+  /* Titles and section headings: Outfit, as on the landing. The in-app reader keeps the
+     active design system's own face. Scripts Outfit does not draw fall to the text face. */
+  --docs-display:'Outfit',var(--font-brand);
+  --docs-tint-1:#9ef1c2;--docs-tint-2:#ffe196;--docs-tint-3:#a5e0ff;--docs-tint-4:#e3ceff;--docs-tint-ink:#04352f;
   --col-cap:38rem;
 }
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
@@ -3803,7 +3813,7 @@ a:hover{text-decoration:underline}
    text-sized square; sized contexts (.icon-*, .assure-card-ic, illustrations, …) override
    this with a more specific selector. Keeps a missing/renamed rule from ever ballooning. */
 svg{width:1em;height:1em;flex:none}
-code{font-family:'SUSE Mono','SF Mono','Fira Code',monospace;font-size:.875em;background:hsl(var(--muted));padding:.15em .35em;border-radius:3px}
+code{font-family:'SUSE Mono','SF Mono','Fira Code',monospace;font-size:.875em;background:color-mix(in srgb,hsl(var(--foreground)) 6%,transparent);padding:.15em .35em;border-radius:4px}
 /* A long token in running text (a URL, a flag list, an env var, a link whose text is
    an address) breaks where it must rather than widening the page. break-word, not
    anywhere: it breaks only a token that would overflow and leaves table columns their
@@ -3820,10 +3830,10 @@ pre{background:hsl(var(--muted));color:hsl(var(--foreground));padding:1.25rem 1.
 pre code{background:none;padding:0;color:inherit;font-size:1em}
 h1,h2,h3,h4{line-height:1.25;font-weight:700}
 h2{font-size:2rem;letter-spacing:0;font-weight:900;text-transform:uppercase}
-p{margin-bottom:2rem}
+p{margin-bottom:1.25rem}
 ul{padding-left:1.25rem;margin-bottom:1rem}
 li{margin-bottom:.35rem}
-blockquote{border-left:0;box-shadow:0 0 0 1px var(--border), inset 0 1px #fff3;border-radius:1.25rem;padding:1.5rem 2rem;background:var(--pale);margin:2.5rem 0}
+blockquote{border-left:0;border-radius:1.25rem;padding:1.5rem 2rem;background:var(--pale);margin:2.5rem 0}
 blockquote p{margin:0}
 hr{border:none;border-top:1px solid var(--border);margin:2rem 0}
 strong{font-weight:600}
@@ -4036,15 +4046,14 @@ html[data-a11y-motion="reduce"] .site-menu[open] .site-sheet{animation:none}
 
 /* Docs layout */
 .docs-wrap{display:grid;grid-template-columns:13.75rem 1fr;max-width:73.75rem;margin:0 auto;min-height:calc(100vh - 3.5rem - 60px)}
-.docs-sidebar{padding:2rem 1.25rem;border-right:1px solid var(--border);position:sticky;top:var(--site-bar-h);height:calc(100vh - var(--site-bar-h));overflow-y:auto}
+.docs-sidebar{padding:2rem 1.25rem;position:sticky;top:var(--site-bar-h);height:calc(100vh - var(--site-bar-h));overflow-y:auto}
 /* The rail has three tiers and they have to be told apart at a glance: the
-   PATHWAY is a name (17px, bold, full ink, on a rule), a GROUP LABEL is an
-   eyebrow over a run of links (11px, uppercase, tracked, muted, one weight step
-   lighter so it never competes with the name), and a LINK is the thing you click
-   (14px, regular). The pathway used to be 15px against 14px links, which is not
-   a tier, and the eyebrow shared the name's 700. See buildSidebar for the other
+   PATHWAY is a name (18px, the display face, full ink), a GROUP LABEL is the words
+   as written over a run of links (13px, semibold, muted), and a LINK is the thing
+   you click (14px, regular). Space and weight tell them apart, with no rules, frames
+   or capitals. See buildSidebar for the other
    half of this: a first group whose label only repeats the pathway is dropped. */
-.sidebar-label{font-size:.6875rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;margin:2rem 0 .5rem}
+.sidebar-label{font-size:.8125rem;color:var(--muted);font-weight:600;line-height:1.35;margin:2rem 0 .5rem}
 .sidebar-label:first-child{margin-top:0}
 /* The rail's folds (buildSidebar): each group is a native disclosure whose summary is
    the group's eyebrow, open where the current page is. The summary keeps the eyebrow's
@@ -4126,14 +4135,14 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
 .spec-heads{list-style:none;margin:.15rem 0 .6rem 1.25rem;padding-left:.6rem;border-left:1px solid var(--border)}
 .spec-heads a{font-size:.8125rem;color:var(--muted);padding:.2rem .5rem}
 .spec-heads a.is-sub{padding-left:1.1rem}
-.sidebar-pathway{font-size:1.0625rem;font-weight:700;color:var(--dark);margin-top:2rem; margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+.sidebar-pathway{font:560 1.125rem/1.3 var(--docs-display);color:var(--dark);margin-top:2rem;margin-bottom:.5rem;padding-bottom:.25rem}
 /* The heading is the section's hub page, a link (plan 354); out-specify the rail's row rule. */
-.docs-sidebar a.sidebar-pathway{display:block;margin-top:0;padding:0 .5rem .75rem;border-radius:0;font-size:1.0625rem;color:var(--dark)}
+.docs-sidebar a.sidebar-pathway{display:block;margin-top:0;padding:0 .5rem .25rem;border-radius:0;font-size:1.125rem;color:var(--dark)}
 .docs-sidebar a.sidebar-pathway:hover{color:var(--green);background:none}
 .docs-sidebar a.sidebar-pathway.active{color:var(--green);background:none}
-.docs-sidebar a{display:flex;align-items:flex-start;gap:.5rem;padding:.3rem .5rem;font-size:.875rem;color:var(--text);border-radius:5px}
+.docs-sidebar a{display:flex;align-items:flex-start;gap:.5rem;padding:.35rem .5rem;font-size:.875rem;color:var(--text);border-radius:var(--radius-md,8px)}
 .docs-sidebar a:hover{color:var(--green);background:var(--pale);text-decoration:none}
-.docs-sidebar a.active{color:var(--green);font-weight:600;background:var(--pale)}
+.docs-sidebar a.active{color:var(--green);font-weight:600;background:hsl(var(--card))}
 /* Sidebar glyphs. Quiet by default so the LABEL still leads and the icon is the
    second cue rather than a competing one; they take the link's colour on hover and
    when active, so the row reads as one object. Fixed 1.05em box + flex-start keeps
@@ -4205,10 +4214,10 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
    makes it an event, not colour. Sized in px rather than em: this row belongs to the
    PAGE's rhythm, not to the type around it, and every block should be the same size
    on every page. */
-.doc-logo-block{display:flex;justify-content:center;align-items:center;gap:1.5rem;margin:2.5rem 0 1.75rem;padding-top:2.5rem;color:var(--muted)}
+.doc-logo-block{display:flex;justify-content:center;align-items:center;gap:1.5rem;margin:3rem 0 1rem;padding-top:1.5rem;color:var(--muted)}
 .doc-logo-block>.doc-logo-mark{opacity:.55}
 /* The row opens its section, with the heading directly beneath it. */
-.docs-content .doc-logo-block+h2{border-top:0;padding-top:0;margin-top:0}
+.docs-content .doc-logo-block+h2{border-top:0;padding-top:0;margin-top:0;text-align:center}
 .doc-logo-mark{display:block;width:44px;height:44px}
 .doc-logo-mark svg{width:100%;height:100%;display:block}
 @media(max-width:600px){.doc-logo-block{gap:1.1rem;margin:2rem 0 1.25rem;padding-top:2rem}.doc-logo-mark{width:36px;height:36px}}
@@ -4231,7 +4240,7 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
 .md-timeline .icon-list>li.ic{position:relative;padding-bottom:.1rem}
 .md-timeline .icon-list>li.ic .li-icon{position:relative;z-index:1;
   width:2rem;height:2rem;flex:none;display:grid;place-items:center;border-radius:999px;
-  background:var(--pale);border:1.5px solid var(--border);color:var(--muted)}
+  background:var(--pale);color:var(--text)}
 .md-timeline .icon-list>li.ic .li-icon svg{width:1rem;height:1rem}
 /* The rail: drawn from each item down to the next, so it stops cleanly at the last
    one instead of trailing into whitespace. */
@@ -4250,7 +4259,7 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
    on the panel) and comments and punctuation a lighter grey (5.1:1). The command keeps
    Spearmint, in bold. Dark and Brand keep their roles, and High contrast keeps the app's. */
 html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast="high"]){--ui-color-syntax-type:color-mix(in oklab,hsl(var(--primary)) 55%,hsl(var(--band-accent)));--ui-color-syntax-number:var(--ui-color-syntax-type);--ui-color-syntax-comment:color-mix(in oklab,var(--muted) 75%,var(--pale));--ui-color-syntax-operator:var(--ui-color-syntax-comment)}
-.docs-content{padding:3.5rem 3.5rem 8rem;min-width:0}
+.docs-content{padding:2rem 3.5rem 7rem;min-width:0;position:relative}
 /* No band (a page with no h1 at all): the column clears the fixed bar by itself. */
 .docs-content.no-mast{padding-top:calc(var(--site-bar-h) + 2.25rem)}
 /* ── Article masthead (docsMasthead) ──────────────────────────────────────────
@@ -4268,11 +4277,11 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
    It holds words only (no chip field since 2026-11-06), so it is as tall as its two
    rows and the article starts right under the title. A banked masthead (MASTHEADS,
    docs-art.ts) brings its own art and height. */
-.docs-masthead{position:relative;isolation:isolate;overflow:hidden;padding:calc(var(--site-bar-h) + 2.25rem) 0 2.25rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,var(--pale) 0%,var(--page) 100%)}
+.docs-masthead{position:relative;isolation:isolate;overflow:hidden;padding:calc(var(--site-bar-h) + 2.75rem) 0 1.5rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(168deg,color-mix(in srgb,var(--page),#efc66d 10%),var(--page) 82%)}
 /* In dark the band is a plate a couple of green steps up from the page; the
    gradient's last stop reaches the page colour, so the band ends where the article
    begins. */
-[data-theme="dark"] .docs-masthead,[data-theme="dark"] .docs-strip-band:not(.docs-strip-band--flow){background:linear-gradient(180deg,#0a4744 0%,#052927 58%,var(--page) 100%)}
+[data-theme="dark"] .docs-masthead,[data-theme="dark"] .docs-strip-band:not(.docs-strip-band--flow){background:linear-gradient(180deg,#052927 0%,var(--page) 100%)}
 /* Same box as .docs-wrap, then indented past the rail: the h1 starts exactly where
    the article's text will. Below 768px the rail is gone and so is the indent. It
    holds two rows (plan 277 step 3c): the pathways strip, then the title row. */
@@ -4306,7 +4315,7 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
    is (0,1,1) and gives every page heading a bottom rule and 2rem of padding. Inside a
    band that rule is a second horizontal line under a heading that already sits on
    one, so it has to be out-specified rather than tied with. */
-.docs-masthead h1{margin:0;padding:0;border-bottom:0;color:var(--dark);font-size:calc(clamp(2.25rem,3.4vw,3rem) * var(--a11y-fs));font-weight:300;line-height:1.15}
+.docs-masthead h1{margin:0;padding:0;border-bottom:0;color:var(--dark);font:560 calc(clamp(2.35rem,4.4vw,3.75rem) * var(--a11y-fs))/1.06 var(--docs-display);text-wrap:balance}
 /* The title row: the page's h1 (the in-app reader's title size and weight) with
    a page's print edition beside it as an app button, on the title's last line
    rather than over the article's first. On a phone the button wraps under the title. */
@@ -4403,14 +4412,11 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
      than filling the column and running metres down the page. object-fit keeps the
      aspect ratio while width/height are auto. */
   object-fit:contain;width:auto;height:auto;max-height:50em;
-  box-shadow: inset 0 0 0 1px hsl(var(--border)), 0 3px 6px #0002, 0 6px 2em #00000014}
-/* The frame ring is INK, so it has to invert: a black hairline is invisible on a
-   near-black page, which is why the shots read as unframed in dark mode. Light
-   ring, slightly stronger (a 1px white line at 6% disappears against a screenshot
-   whose own edges are light), plus a deeper drop so the card still sits ON the
-   page rather than in it. */
-[data-theme="dark"] .docs-content img[src*="/info/shots/"]{
-  box-shadow: inset 0 0 0 1px hsl(var(--border)), 0 3px 8px #00000073, 0 6px 2em #0000004d}
+  box-shadow: 0 2px 5px #0000000f, 0 8px 2em #0000000f}
+[data-theme="dark"] .docs-content img[src*="/info/shots/"]{box-shadow:0 3px 8px #00000073,0 6px 2em #0000004d}
+/* A picture with no dark twin was drawn for a light page, and some have no ground of
+   their own, so on a dark theme it keeps a white sheet and its dark words stay readable. */
+:is([data-theme="dark"],[data-theme="brand"]) .docs-content .shot:not(.shot--dual)>img[src*="/info/shots/"]{background-color:#fff}
 
 /* ── Screenshot settle ──────────────────────────────────────────────────────
    Every shot enters lifted, with a wide diffuse shadow, then lands: the shadow
@@ -4563,9 +4569,9 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
    the article's own box at every size, so the same margins put its words on the
    same left edge as the text under it. */
 .docs-masthead .docs-mast-inner>*,.docs-strip-band .docs-mast-inner>*{margin-inline:max(0px,calc((100% - var(--measure)) / 2))}
-.docs-content h2{font-size:calc(1.75rem * var(--a11y-fs));font-weight:350;letter-spacing:normal;text-transform:none;border:0;padding-top:0;margin-top:4.5rem;margin-bottom:1.5rem;color:var(--dark)}
+.docs-content h2{font:560 calc(clamp(1.6rem,2.4vw,2.05rem) * var(--a11y-fs))/1.15 var(--docs-display);letter-spacing:normal;text-transform:none;text-wrap:balance;border:0;padding-top:0;margin-top:4rem;margin-bottom:1.1rem;color:var(--dark)}
 .docs-content h2:first-of-type{border-top:none;padding-top:0;margin-top:0}
-.docs-content h3{font-size:calc(1.15rem * var(--a11y-fs));margin-top:1.75rem;margin-bottom:.5rem;color:var(--dark)}
+.docs-content h3{font:560 calc(1.3rem * var(--a11y-fs))/1.25 var(--docs-display);margin-top:2.25rem;margin-bottom:.6rem;color:var(--dark)}
 .docs-content h4{font-size:calc(1rem * var(--a11y-fs));margin-top:1.25rem;margin-bottom:.35rem;color:var(--muted)}
 /* The top bar is fixed, so a heading reached by an #anchor (the page's contents, a
    search result, a shared deep link) would otherwise sit UNDER it. Same idea as
@@ -4592,8 +4598,8 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
   .doc-pagebar+.docs-strip-band .docs-pathways{display:none}
   .doc-pagebar+.docs-masthead{padding-bottom:1rem}
   .doc-pagebar+.docs-masthead .docs-mast-inner{gap:0}
-  .doc-pagebar+.docs-masthead h1{font-size:calc(2.1rem * var(--a11y-fs))}
-  .doc-pagebar~.docs-wrap .docs-content{padding-top:2rem}
+  .doc-pagebar+.docs-masthead h1{font-size:calc(2.35rem * var(--a11y-fs))}
+  .doc-pagebar~.docs-wrap .docs-content{padding-top:1rem}
 }
 @media(min-width:1100px){
   .doc-pagebar{display:none}
@@ -4603,24 +4609,21 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
   .page-has-rail .docs-masthead .docs-mast-inner,.page-has-rail .docs-strip-band .docs-mast-inner{max-width:calc(73.75rem + 14rem);padding-inline-end:calc(14rem + 2rem)}
 }
 @media print{.doc-pagebar,.docs-onpage{display:none!important}}
-.docs-content h1{font-size:calc(3rem * var(--a11y-fs));color:var(--dark);line-height:1.15;margin-bottom:2rem;padding-bottom:2rem; font-weight:300;}
+.docs-content h1{font:560 calc(3rem * var(--a11y-fs))/1.08 var(--docs-display);color:var(--dark);margin-bottom:2rem;padding-bottom:2rem}
 
 /* Table */
-.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.5rem 0 2rem;border:1px solid var(--ui-color-border-default);border-radius:var(--ui-radius-card,1rem);background:hsl(var(--card))}
-table{border-collapse:collapse;width:100%;font-size:calc(.90625rem * var(--a11y-fs));line-height:1.55}
-th,td{padding:.75rem 1rem;text-align:start;vertical-align:top;border:0;border-bottom:1px solid var(--ui-color-border-default)}
-tr:last-child td{border-bottom:0}
-th{background:var(--ui-color-surface-muted,var(--pale));font-weight:600;color:var(--ui-color-text-default,var(--dark));border-bottom:1.5px solid var(--ui-color-border-strong,var(--ui-color-border-default))}
-tbody tr:nth-child(even) td{background:color-mix(in oklab,var(--ui-color-surface-muted,var(--pale)) 45%,transparent)}
+.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.5rem 0 2rem}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:calc(.90625rem * var(--a11y-fs));line-height:1.55}
+th,td{padding:.8rem 1rem;text-align:start;vertical-align:top}
+th{font-weight:600}
 /* Ensure layered reading-component spacing beats the unlayered page reset on /info */
 .docs-content .doc-note{margin:1.75rem 0;padding:1.25rem 1.5rem}
 .docs-content .doc-note-body ul{margin:.5rem 0 0;padding-inline-start:1.2rem}
 .docs-content .doc-note-body li+li{margin-top:.3rem}
-.docs-content .md-steps{margin:2rem 0 2.75rem;padding:1rem}
-.docs-content .md-steps>ol.icon-list>li.ic{padding:1.5rem}
-.docs-content .md-cards{margin:2rem 0 2.75rem;padding:1rem}
+.docs-content .md-steps{margin:2.25rem 0 3rem}
+.docs-content .md-cards{margin:2rem 0 2.75rem}
 .docs-content .md-cards ul.icon-list>li.ic{padding:1.5rem}
-@media(max-width:640px){.table-wrap{border-radius:var(--ui-radius-panel,.75rem)}th,td{padding:.625rem .75rem;font-size:calc(.84375rem * var(--a11y-fs))}.docs-content .doc-note{padding:1rem 1.125rem}.docs-content .md-steps,.docs-content .md-cards{padding:.75rem}.docs-content .md-steps>ol.icon-list>li.ic,.docs-content .md-cards ul.icon-list>li.ic{padding:1.25rem}}
+@media(max-width:640px){th,td{padding:.625rem .75rem;font-size:calc(.84375rem * var(--a11y-fs))}.docs-content .doc-note{padding:1rem 1.125rem}.docs-content .md-cards ul.icon-list>li.ic{padding:1.25rem}}
 
 /* Mascots */
 .social-proof-mascot{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:clamp(90px,12vw,180px);pointer-events:none;filter:drop-shadow(0 8px 20px rgba(3,54,51,.18))}
@@ -4723,7 +4726,7 @@ footer .founded-badge{margin-top:.5rem}
    background-free - [data-theme="dark"] .docs-content code would otherwise
    out-specify the base "pre code background none" reset. */
 [data-theme="dark"] .docs-content code,[data-theme="brand"] .docs-content code{background:hsl(var(--muted));color:var(--text)}
-[data-theme="dark"] .docs-content pre,[data-theme="brand"] .docs-content pre{background:hsl(var(--muted));color:var(--text);border:1px solid var(--border)}
+[data-theme="dark"] .docs-content pre,[data-theme="brand"] .docs-content pre{background:hsl(var(--muted));color:var(--text)}
 /* The Warde page sets its two verse blocks as an inscription rather than as code.
    Scoped to the page so no other fenced block is touched. Centred and letterspaced
    because that is what the 1932 broadside and the 1940 bronze both do - the poem was
@@ -7592,7 +7595,7 @@ async function build() {
   // A locale this build leaves out must not ship a tree an earlier full build left in
   // the (gitignored) output directory: the web build copies the directory whole.
   for (const lang of LANGS) {
-    if (lang !== 'en' && !BUILT_LANGS.includes(lang)) rmSync(resolve(outDir, lang), { recursive: true, force: true });
+    if (!PREVIEW_PAGES.size && lang !== 'en' && !BUILT_LANGS.includes(lang)) rmSync(resolve(outDir, lang), { recursive: true, force: true });
   }
   const englishGuideHeadings = new Map<string, PageHeadings>();
   const englishDetails = new Map<string, string[]>();
@@ -7610,6 +7613,7 @@ async function build() {
     let untranslatedTitleCount = 0;
 
     for (const page of pages) {
+      if (PREVIEW_PAGES.size && !PREVIEW_PAGES.has(page.slug)) continue;
       const srcPath = resolvePageSrc(page, lang);
       const registered = DOCS_REGISTRY.pages.find(p => p.slug === page.slug);
       const scope = registered ? workApplicability(registered) : '';
@@ -7716,6 +7720,8 @@ async function build() {
       }
     }
 
+    if (PREVIEW_PAGES.size) continue;
+
     // The format side-door pages (plan 116 workstream A): one per register format
     // at /info/formats/<token>/, one per curated conversion at
     // /info/convert/<in>-to-<out>/. Generated, not in pages[], and reusing the
@@ -7792,6 +7798,7 @@ async function build() {
   }
   activeCatalog = {};
   activeLang = 'en';
+  if (PREVIEW_PAGES.size) return;
 
   // The document model specification (plan 276, stage 1): one page per chapter under
   // /info/spec/document-model/, plus the index.json the in-app browser reads and the
@@ -8061,8 +8068,8 @@ for (const { mood } of MUSIC_GENRES) {
     card: { kicker: `Background music · ${genreTitle(mood)}`, line: copy.lead, url: `${new URL(PREVIEW_URL).host}/info/${slug}/`, iconSvg: genreIconSvg(mood, 24) },
   } as Page & { card: OgCard });
 }
-const ogGenerated = await generateOgImages(ogPages, outDir, repoRoot, (m) => console.log(m));
-const ogExpected = pages.filter((p) => !p.isLanding && p.slug && p.title).length;
+const ogGenerated = PREVIEW_PAGES.size ? new Set<string>() : await generateOgImages(ogPages, outDir, repoRoot, (m) => console.log(m));
+const ogExpected = PREVIEW_PAGES.size ? 0 : pages.filter((p) => !p.isLanding && p.slug && p.title).length;
 if (ogExpected > 0 && ogGenerated.size < ogExpected) {
   const onDisk = pages.filter(
     (p) => !p.isLanding && p.slug && existsSync(resolve(outDir, 'og', `${p.slug}.png`)),

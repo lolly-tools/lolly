@@ -165,13 +165,13 @@
 .docs-content h3,
 .docs-content h4 { line-height: 1.25; font-weight: 700; }
 .docs-content h1 {
-  font-size: calc(3rem * var(--a11y-fs, 1)); color: var(--dark); line-height: 1.15; font-weight: 300;
-  margin-bottom: 2rem; padding-bottom: 2rem; /* closes on the divider: parts/docs-components.css */
+  font-size: calc(3rem * var(--a11y-fs, 1)); color: var(--dark); line-height: 1.08; font-weight: 600; text-wrap: balance;
+  margin-bottom: 1.5rem; padding-bottom: 1.5rem; /* closes on the divider: parts/docs-components.css */
 }
 .docs-content h2 {
-  font-size: calc(1.75rem * var(--a11y-fs, 1)); font-weight: 350; color: var(--dark);
+  font-size: calc(1.9rem * var(--a11y-fs, 1)); font-weight: 600; color: var(--dark); line-height: 1.15; text-wrap: balance;
   border: 0; padding-top: 0;
-  margin-top: 4.5rem; margin-bottom: 1.5rem;
+  margin-top: 4rem; margin-bottom: 1.1rem;
 }
 /* The page title the reader lifts out of the built page's masthead band (see
    views/docs.ts). It opens the article, after the section label when there is one,
@@ -182,7 +182,7 @@
 .docs-content > .docs-page-title:first-child,
 .docs-content > .docs-crumbs:first-child + .docs-page-title { margin-top: 0; }
 .docs-content h2:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
-.docs-content h3 { font-size: calc(1.15rem * var(--a11y-fs, 1)); color: var(--dark); margin-top: 1.75rem; margin-bottom: 0.5rem; }
+.docs-content h3 { font-size: calc(1.25rem * var(--a11y-fs, 1)); font-weight: 600; color: var(--dark); margin-top: 2.25rem; margin-bottom: 0.6rem; }
 .docs-content h4 { font-size: calc(1rem * var(--a11y-fs, 1)); color: var(--muted); margin-top: 1.25rem; margin-bottom: 0.35rem; }
 /* A landed heading clears the fixed top row (its offset plus its height), so its
  * focus ring is not drawn under the back pill or the round buttons. */
@@ -209,7 +209,6 @@
   background: var(--pale); padding: 1.25rem 1.5rem; border-radius: 8px;
   overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere;
   font-size: calc(0.875rem * var(--a11y-fs, 1)); line-height: 1.5; margin-bottom: 1.25rem;
-  box-shadow: inset 0 0.2rem 0.4rem #0002;
 }
 .docs-content pre code { background: none; padding: 0; color: inherit; font-size: 1em; }
 /* A long token in running text (a URL, a flag list, a link whose text is an address)
@@ -221,19 +220,8 @@
 .docs-content blockquote {
   border-left: 0; border-radius: 1.5em; padding: 1.5rem 2.25rem;
   background: var(--pale); margin: 2.5rem 0;
-  box-shadow: 0 0 0 1px var(--ui-color-border-default), inset 0 1px #fff3, 0 0.1rem 2.4rem hsl(var(--primary) / 0.18);
 }
 .docs-content blockquote p { margin: 0; }
-
-/* ── Tables ─────────────────────────────────────────────────────────────────── */
-.docs-content .table-wrap {
-  overflow-x: auto; margin-bottom: 2rem; border-radius: 1em;
-  box-shadow: 0 0 0 1px var(--border), 0 0.2rem 0.4rem #00000018;
-}
-.docs-content table { width: 100%; border-collapse: collapse; font-size: calc(0.8rem * var(--a11y-fs, 1)); }
-.docs-content th, .docs-content td { padding: 0.6rem 0.9rem; text-align: start; border-bottom: 1px solid var(--border); vertical-align: top; }
-.docs-content th { font-weight: 700; color: var(--dark); }
-.docs-content tr:last-child td { border-bottom: none; }
 
 /* The static site's base safety net for inline icon SVGs, scoped: every `<!--i:-->`
  * icon ships only a viewBox, so without this each one balloons to the CSS default
@@ -261,6 +249,10 @@
   box-shadow: 0 6px 24px #0002;
   background-color: color-mix(in oklab, var(--ui-color-surface-muted) 60%, var(--ui-color-surface-canvas));
 }
+
+/* A picture with no dark twin was drawn for a light page: on a dark theme it keeps a
+ * white sheet, so a chart with no ground of its own stays readable (as on /info). */
+:is([data-theme="dark"], [data-theme="brand"]) .docs-content .shot:not(.shot--dual) > img[src*="/info/shots/"] { background-color: #fff; }
 
 /* Dual light/dark screenshots: .shot holds both the light img and a `.shot-alt` dark img;
  * the app's [data-theme] on <html> chooses which one shows (same mechanism as the static site). */

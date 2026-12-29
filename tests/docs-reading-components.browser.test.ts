@@ -4,9 +4,8 @@
  * stylesheet both readers ship (shells/web/src/styles/parts/docs-components.css): what a
  * string test cannot show.
  *
- *  1. FIVE STEPS. A `::: steps` row fits four cards at the reading width, so five used to
- *     wrap four and one. Five lie three and two at the reading width, all five across where
- *     five fit, and in two columns the fifth takes the whole last row. Four keep one row.
+ *  1. STEPS. A `::: steps` block is an open row of icons and words: two to a row at every
+ *     reading width, one to a line on a phone, with no tray, card or frame around a step.
  *  2. ADMONITIONS. Each kind opens with its large two-tone Etiquette icon, and both parts
  *     of every icon are painted from the theme's roles: the base in the ink, the accent in
  *     the colourway's action colour lifted to a mid lightness (a grey one stays grey), a
@@ -91,40 +90,44 @@ const rows = (p: Page) => p.evaluate(() => {
   return [...counts.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
 });
 
-test('five steps lie three and two at the reading width, never four and one', { skip }, async () => {
-  for (const width of [720, 900]) {
-    const p = await open(1440, page(width, steps(5)));
-    assert.deepEqual(await rows(p), [3, 2], `five steps at ${width}px`);
-    const [a, b] = await p.evaluate(() => [...document.querySelectorAll('.md-steps li.ic')].slice(3).map((li) => li.getBoundingClientRect()));
-    const gap = await p.locator('.md-steps > ol').evaluate((ol) => parseFloat(getComputedStyle(ol).columnGap));
-    assert.ok(Math.abs(a!.left + a!.width + gap - b!.left) < 1.5, 'the second row is the two cards side by side, filling it');
-    await p.context().close();
+test('steps lie in pairs at every reading width, and one to a line on a phone', { skip }, async () => {
+  for (const width of [640, 720, 900, 1100]) {
+    for (const [n, want] of [[5, [2, 2, 1]], [4, [2, 2]], [3, [2, 1]], [2, [2]], [1, [1]]] as const) {
+      const p = await open(1440, page(width, steps(n)));
+      assert.deepEqual(await rows(p), want, `${n} steps at ${width}px`);
+      await p.context().close();
+    }
   }
-});
-
-test('five steps go all five across where five fit, and the fifth fills the last row in two columns', { skip }, async () => {
-  let p = await open(1440, page(1100, steps(5)));
-  assert.deepEqual(await rows(p), [5]);
-  await p.context().close();
-  p = await open(1440, page(480, steps(5)));
-  assert.deepEqual(await rows(p), [2, 2, 1]);
-  const [row, last] = await p.evaluate(() => [document.querySelector('.md-steps > ol')!, document.querySelector('.md-steps li.ic:last-child')!].map((n) => n.getBoundingClientRect().width));
-  assert.ok(Math.abs(row! - last!) < 1, 'the fifth card is as wide as the row');
-  await p.context().close();
-});
-
-test('one to four steps keep the row they had', { skip }, async () => {
-  for (const [n, want] of [[4, [4]], [3, [3]], [2, [2]]] as const) {
-    const p = await open(1440, page(900, steps(n)));
-    assert.deepEqual(await rows(p), want, `${n} steps`);
-    await p.context().close();
-  }
-  const paired = await open(1440, page(720, steps(4)));
-  assert.deepEqual(await rows(paired), [2, 2], 'four cards stay paired at the reading width');
-  await paired.context().close();
   const p = await open(390, page(390, steps(5)));
   assert.deepEqual(await rows(p), [1, 1, 1, 1, 1], 'a phone keeps one column');
   await p.context().close();
+});
+
+test('a step is an icon on a round tint beside its words, with no frame around either', { skip }, async () => {
+  for (const theme of ['light', 'dark', 'brand']) {
+    const p = await open(1440, page(720, steps(4), ` data-theme="${theme}"`));
+    const got = await p.evaluate(() => [...document.querySelectorAll('.md-steps li.ic')].map((li) => {
+      const icon = li.querySelector('.li-icon')!;
+      const card = getComputedStyle(li);
+      const i = icon.getBoundingClientRect();
+      const words = li.querySelector('strong')!.getBoundingClientRect();
+      return {
+        border: card.borderTopWidth, shadow: card.boxShadow, ground: card.backgroundColor,
+        round: Math.abs(i.width - i.height) < .5 && /^(50%|999px)$/.test(getComputedStyle(icon).borderRadius), beside: words.left >= i.right,
+        size: [i.width, i.height, getComputedStyle(icon).borderRadius, words.left - i.right],
+        tint: getComputedStyle(icon).backgroundColor, number: getComputedStyle(li.querySelector('strong')!, '::before').content,
+      };
+    }));
+    for (const g of got) {
+      assert.equal(g.border, '0px', theme);
+      assert.equal(g.shadow, 'none', theme);
+      assert.equal(g.ground, 'rgba(0, 0, 0, 0)', theme);
+      assert.ok(g.round && g.beside, `${theme}: the icon is a circle beside the words, got ${JSON.stringify(g.size)}`);
+      assert.match(g.number, /counter\(doc-step\)/, 'the number opens the title');
+    }
+    assert.equal(new Set(got.map((g) => g.tint)).size, 4, `${theme}: four steps, four tints`);
+    await p.context().close();
+  }
 });
 
 /** Each admonition's icon size and its two painted colours, as the browser resolved them,
