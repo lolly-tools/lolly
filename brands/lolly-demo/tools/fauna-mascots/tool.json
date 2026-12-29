@@ -1,0 +1,734 @@
+{
+  "id": "fauna-mascots",
+  "name": "Fauna Mascots",
+  "description": "Pose a koala or a spotted quoll. Give them a gesture, a line and accessories in your colours, then save a vector sticker or a looping animation.",
+  "version": "1.0.0",
+  "engineVersion": "^1.404.0",
+  "status": "official",
+  "category": "designer",
+  "new": true,
+  "tags": [
+    "mascot",
+    "koala",
+    "quoll",
+    "animals",
+    "character",
+    "pose",
+    "sticker",
+    "illustration",
+    "animation",
+    "koality",
+    "koalified",
+    "quoll-tea"
+  ],
+  "hooks": {
+    "onInit": true,
+    "onInput": true,
+    "beforeExport": true
+  },
+  "render": {
+    "width": 800,
+    "height": 800,
+    "formats": [
+      "svg",
+      "png",
+      "webp",
+      "jpg",
+      "pdf",
+      "penpot",
+      "gif",
+      "mp4",
+      "webm"
+    ],
+    "video": {
+      "wait": 0,
+      "duration": 4
+    },
+    "actions": [
+      "download",
+      "copy",
+      "save"
+    ],
+    "followsCanvasSize": true,
+    "sectionIcons": {
+      "Speech bubble": "messageCircle"
+    }
+  },
+  "featured": {
+    "order": 2,
+    "blurb": "A koala and a quoll for stickers, slides and little loops.",
+    "variants": [
+      {
+        "label": "Koality assured",
+        "values": {
+          "prop": "lollipop",
+          "accent": "stars",
+          "background": "tint"
+        }
+      },
+      {
+        "label": "Quoll-tea time",
+        "values": {
+          "animal": "quoll",
+          "pose": "tea",
+          "expression": "wink",
+          "background": "surface"
+        }
+      },
+      {
+        "label": "Fully koalified",
+        "values": {
+          "pose": "laptop",
+          "wear": "glasses",
+          "background": "brand"
+        }
+      },
+      {
+        "label": "Quoll on the go",
+        "values": {
+          "animal": "quoll",
+          "pose": "jumping",
+          "wear": "sunglasses",
+          "motion": "bounce",
+          "background": "tint"
+        }
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "id": "animal",
+      "label": "Animal",
+      "type": "select",
+      "section": "Character",
+      "options": [
+        {
+          "value": "koala",
+          "label": "Koala"
+        },
+        {
+          "value": "quoll",
+          "label": "Spotted quoll"
+        }
+      ],
+      "default": "koala"
+    },
+    {
+      "id": "pose",
+      "label": "Pose",
+      "type": "select",
+      "section": "Character",
+      "options": [
+        {
+          "value": "idle",
+          "label": "Standing"
+        },
+        {
+          "value": "waving",
+          "label": "Waving"
+        },
+        {
+          "value": "thumbs-up",
+          "label": "Thumbs up"
+        },
+        {
+          "value": "welcoming",
+          "label": "Welcoming"
+        },
+        {
+          "value": "pointing",
+          "label": "Pointing"
+        },
+        {
+          "value": "cheering",
+          "label": "Cheering"
+        },
+        {
+          "value": "thinking",
+          "label": "Thinking"
+        },
+        {
+          "value": "shrugging",
+          "label": "Shrugging"
+        },
+        {
+          "value": "proud",
+          "label": "Proud"
+        },
+        {
+          "value": "bowing",
+          "label": "Bowing"
+        },
+        {
+          "value": "listening",
+          "label": "Listening"
+        },
+        {
+          "value": "seated",
+          "label": "Seated"
+        },
+        {
+          "value": "jumping",
+          "label": "Jumping"
+        },
+        {
+          "value": "celebrating",
+          "label": "Celebrating"
+        },
+        {
+          "value": "reading",
+          "label": "Reading"
+        },
+        {
+          "value": "laptop",
+          "label": "Laptop"
+        },
+        {
+          "value": "tea",
+          "label": "Tea"
+        },
+        {
+          "value": "phone",
+          "label": "Phone"
+        }
+      ],
+      "default": "waving",
+      "help": "Drag an eye to look around. Drag the head or an arm to turn it."
+    },
+    {
+      "id": "expression",
+      "label": "Expression",
+      "type": "select",
+      "section": "Character",
+      "options": [
+        {
+          "value": "pose",
+          "label": "Match pose"
+        },
+        {
+          "value": "friendly",
+          "label": "Friendly"
+        },
+        {
+          "value": "happy",
+          "label": "Happy"
+        },
+        {
+          "value": "joyful",
+          "label": "Joyful"
+        },
+        {
+          "value": "laughing",
+          "label": "Laughing"
+        },
+        {
+          "value": "wink",
+          "label": "Wink"
+        },
+        {
+          "value": "loving",
+          "label": "Loving"
+        },
+        {
+          "value": "starstruck",
+          "label": "Starstruck"
+        },
+        {
+          "value": "surprised",
+          "label": "Surprised"
+        },
+        {
+          "value": "curious",
+          "label": "Curious"
+        },
+        {
+          "value": "focused",
+          "label": "Focused"
+        },
+        {
+          "value": "sceptical",
+          "label": "Sceptical"
+        },
+        {
+          "value": "worried",
+          "label": "Worried"
+        },
+        {
+          "value": "sad",
+          "label": "Sad"
+        },
+        {
+          "value": "sleepy",
+          "label": "Sleepy"
+        },
+        {
+          "value": "asleep",
+          "label": "Asleep"
+        }
+      ],
+      "default": "pose"
+    },
+    {
+      "id": "prop",
+      "label": "Hold",
+      "type": "select",
+      "section": "Character",
+      "options": [
+        {
+          "value": "pose",
+          "label": "Match pose"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "lollipop",
+          "label": "Lollipop"
+        },
+        {
+          "value": "tea",
+          "label": "Tea cup"
+        },
+        {
+          "value": "phone",
+          "label": "Phone"
+        },
+        {
+          "value": "laptop",
+          "label": "Laptop"
+        },
+        {
+          "value": "book",
+          "label": "Book"
+        },
+        {
+          "value": "sign",
+          "label": "Sign"
+        }
+      ],
+      "default": "pose"
+    },
+    {
+      "id": "wear",
+      "label": "Wear",
+      "type": "select",
+      "section": "Character",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "sunglasses",
+          "label": "Sunglasses"
+        },
+        {
+          "value": "glasses",
+          "label": "Glasses"
+        },
+        {
+          "value": "scarf",
+          "label": "Scarf"
+        },
+        {
+          "value": "bow-tie",
+          "label": "Bow tie"
+        },
+        {
+          "value": "cap",
+          "label": "Cap"
+        },
+        {
+          "value": "party-hat",
+          "label": "Party hat"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "id": "accent",
+      "label": "Accent",
+      "type": "select",
+      "section": "Character",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "stars",
+          "label": "Stars"
+        },
+        {
+          "value": "hearts",
+          "label": "Hearts"
+        },
+        {
+          "value": "idea",
+          "label": "Idea"
+        },
+        {
+          "value": "confetti",
+          "label": "Confetti"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "id": "pun",
+      "label": "Quick line",
+      "type": "select",
+      "section": "Speech bubble",
+      "options": [
+        {
+          "value": "none",
+          "label": "No preset"
+        },
+        {
+          "value": "koality",
+          "label": "Koality assured!"
+        },
+        {
+          "value": "koalified",
+          "label": "Fully koalified!"
+        },
+        {
+          "value": "quoll-tea",
+          "label": "Quoll-tea time!"
+        },
+        {
+          "value": "quollity",
+          "label": "Top quollity!"
+        },
+        {
+          "value": "welcome",
+          "label": "Welcome aboard!"
+        },
+        {
+          "value": "thanks",
+          "label": "Thank you!"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "id": "say",
+      "type": "text",
+      "section": "Speech bubble",
+      "label": "Your words",
+      "maxLength": 80,
+      "default": "",
+      "help": "Your words replace the quick line."
+    },
+    {
+      "id": "bubble",
+      "label": "Bubble",
+      "type": "select",
+      "section": "Speech bubble",
+      "options": [
+        {
+          "value": "speech",
+          "label": "Speech"
+        },
+        {
+          "value": "thought",
+          "label": "Thought"
+        },
+        {
+          "value": "shout",
+          "label": "Shout"
+        }
+      ],
+      "default": "speech"
+    },
+    {
+      "id": "background",
+      "label": "Background",
+      "type": "select",
+      "section": "Frame",
+      "options": [
+        {
+          "value": "transparent",
+          "label": "Transparent"
+        },
+        {
+          "value": "surface",
+          "label": "Design surface"
+        },
+        {
+          "value": "brand",
+          "label": "Brand colour"
+        },
+        {
+          "value": "tint",
+          "label": "Soft tint"
+        },
+        {
+          "value": "night",
+          "label": "Midnight"
+        }
+      ],
+      "default": "transparent"
+    },
+    {
+      "id": "framing",
+      "label": "Framing",
+      "type": "select",
+      "section": "Frame",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full body"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "peek",
+          "label": "Peeking"
+        }
+      ],
+      "default": "full"
+    },
+    {
+      "id": "flip",
+      "label": "Face the other way",
+      "type": "boolean",
+      "section": "Frame",
+      "default": false
+    },
+    {
+      "id": "shadow",
+      "label": "Ground shadow",
+      "type": "boolean",
+      "section": "Frame",
+      "default": true
+    },
+    {
+      "id": "motion",
+      "label": "Motion",
+      "type": "select",
+      "section": "Motion",
+      "options": [
+        {
+          "value": "still",
+          "label": "Still"
+        },
+        {
+          "value": "act",
+          "label": "Match pose"
+        },
+        {
+          "value": "alive",
+          "label": "Alive"
+        },
+        {
+          "value": "wave",
+          "label": "Wave"
+        },
+        {
+          "value": "nod",
+          "label": "Nod"
+        },
+        {
+          "value": "shake",
+          "label": "Shake"
+        },
+        {
+          "value": "bounce",
+          "label": "Bounce"
+        },
+        {
+          "value": "dance",
+          "label": "Dance"
+        },
+        {
+          "value": "talk",
+          "label": "Talk"
+        },
+        {
+          "value": "laugh",
+          "label": "Laugh"
+        },
+        {
+          "value": "look",
+          "label": "Look"
+        },
+        {
+          "value": "celebrate",
+          "label": "Celebrate"
+        },
+        {
+          "value": "sleep",
+          "label": "Sleep"
+        }
+      ],
+      "default": "still"
+    },
+    {
+      "id": "loop",
+      "label": "Loop (seconds)",
+      "section": "Motion",
+      "type": "number",
+      "display": "slider",
+      "min": 2,
+      "max": 20,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "id": "energy",
+      "label": "Energy",
+      "section": "Motion",
+      "type": "number",
+      "display": "slider",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 60
+    },
+    {
+      "id": "moment",
+      "label": "Starting moment (%)",
+      "section": "Motion",
+      "type": "number",
+      "display": "slider",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "id": "look",
+      "label": "Eyes look",
+      "type": "select",
+      "section": "Fine tuning",
+      "options": [
+        {
+          "value": "pose",
+          "label": "Match pose"
+        },
+        {
+          "value": "ahead",
+          "label": "Ahead"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "up",
+          "label": "Up"
+        },
+        {
+          "value": "down",
+          "label": "Down"
+        }
+      ],
+      "default": "pose"
+    },
+    {
+      "id": "eyeX",
+      "label": "Eyes left or right",
+      "section": "Fine tuning",
+      "type": "number",
+      "display": "slider",
+      "min": -100,
+      "max": 100,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "id": "eyeY",
+      "label": "Eyes up or down",
+      "section": "Fine tuning",
+      "type": "number",
+      "display": "slider",
+      "min": -100,
+      "max": 100,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "id": "blink",
+      "label": "Blink",
+      "section": "Fine tuning",
+      "type": "number",
+      "display": "slider",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "id": "headTilt",
+      "label": "Head tilt",
+      "section": "Fine tuning",
+      "type": "number",
+      "display": "slider",
+      "min": -28,
+      "max": 28,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "id": "lean",
+      "label": "Body lean",
+      "section": "Fine tuning",
+      "type": "number",
+      "display": "slider",
+      "min": -15,
+      "max": 15,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "id": "armNearAngle",
+      "label": "Left arm angle",
+      "section": "Fine tuning",
+      "type": "number",
+      "display": "slider",
+      "min": -75,
+      "max": 75,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "id": "armFarAngle",
+      "label": "Right arm angle",
+      "section": "Fine tuning",
+      "type": "number",
+      "display": "slider",
+      "min": -75,
+      "max": 75,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "id": "tail",
+      "label": "Tail angle",
+      "section": "Fine tuning",
+      "type": "number",
+      "display": "slider",
+      "min": -18,
+      "max": 18,
+      "step": 1,
+      "default": 0,
+      "showIf": {
+        "animal": "quoll"
+      }
+    }
+  ],
+  "chatInputs": [
+    "pose",
+    "expression",
+    "motion",
+    "say"
+  ]
+}

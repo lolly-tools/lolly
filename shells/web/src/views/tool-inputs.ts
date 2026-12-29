@@ -6,6 +6,7 @@ import { keepRebuildPlace } from '../lib/keep-place.ts';
 import { closeOptionPicker, drawsAsButtons, optionPickerHtml, wireOptionPicker } from '../lib/option-picker.ts';
 import { shareUrlState } from '../lib/share-privacy.ts';
 import { prepareInputPanel } from './tool-input-model.ts';
+import { sliderBounds } from '../lib/canvas-pose.ts';
 import { flattenValue } from '../../../../engine/src/inputs.ts';
 import { scrollToControl, focusSidebarBlock, toggleBlock } from '../lib/sidebar-focus.ts';
 /**
@@ -2620,24 +2621,7 @@ function controlHtml(
       // rangeWhen lets a slider's bounds depend on another input (e.g. per-pose
       // limits): the first entry whose `when` matches the current model wins,
       // overriding min/max/step. Mirrors showIf, matched against modelValues.
-      const rangeWhen = (
-        input as {
-          rangeWhen?: {
-            when?: Record<string, InputValue>;
-            min?: number;
-            max?: number;
-            step?: number;
-          }[];
-        }
-      ).rangeWhen;
-      const rw = Array.isArray(rangeWhen)
-        ? rangeWhen.find((r) =>
-            Object.entries(r.when ?? {}).every(([k, v]) => modelValues[k] === v)
-          )
-        : null;
-      const min = rw?.min ?? input.min ?? 0;
-      const max = rw?.max ?? input.max ?? 100;
-      const step = rw?.step ?? input.step ?? 1;
+      const { min, max, step } = sliderBounds(input, modelValues);
       // The value is clamped into the active range by customSliderHtml, so a
       // leftover out-of-range value (e.g. carried from another pose, before the
       // hook snaps it back) can't push the thumb/fill past the track.

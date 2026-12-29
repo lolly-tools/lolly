@@ -1,8 +1,9 @@
-# lolly-demo tools
+# Lolly Demo tools
 
-The demo brand ships no brand-specific tools: every tool it offers comes from
-`community/`. This directory exists so `profiles.json` can mount the pack the
-same way it mounts a brand that does carry tools (the content resolver reads
-each `tools` root a profile names). Template overlays for the demo brand will
-live here when they arrive; an overlay's `tool.json` replaces the community one,
-so keep them few.
+[Fauna Mascots](fauna-mascots/) is the demo pack's example of an editable
+brand character. Pick a koala or a spotted quoll. Drag near an open eye to
+move both pupils, drag a paw or ear to pose the character, or use Fine tuning.
+Accessories follow the active design system. The tool works offline.
+
+Try a happy wave with "Welcome aboard!", change just the pose to Thumbs up,
+then change just the words to "Thank you!". Save each step as SVG to compare.

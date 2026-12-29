@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-27T20:41:48.490Z",
+  "generatedAt": "2026-12-29T17:29:19.781Z",
   "tools": [
     {
       "id": "3d",
@@ -18058,6 +18058,86 @@
           "galleryCover": true
         }
       ]
+    },
+    {
+      "id": "fauna-mascots",
+      "name": "Fauna Mascots",
+      "description": "Pose a koala or a spotted quoll. Give them a gesture, a line and accessories in your colours, then save a vector sticker or a looping animation.",
+      "version": "1.0.0",
+      "status": "official",
+      "category": "designer",
+      "new": true,
+      "tags": [
+        "mascot",
+        "koala",
+        "quoll",
+        "animals",
+        "character",
+        "pose",
+        "sticker",
+        "illustration",
+        "animation",
+        "koality",
+        "koalified",
+        "quoll-tea"
+      ],
+      "formats": [
+        "svg",
+        "png",
+        "webp",
+        "jpg",
+        "pdf",
+        "penpot",
+        "gif",
+        "mp4",
+        "webm"
+      ],
+      "width": 800,
+      "height": 800,
+      "exportable": true,
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 6a4 4 0 1 0-5 6m13-6a4 4 0 1 1 5 6M3 14c0-5 4-9 9-9s9 4 9 9-4 7-9 7-9-2-9-7Z\"/><path d=\"M10 15q0-3 2-3t2 3q0 1-2 1t-2-1Z\" fill=\"currentColor\"/><path d=\"M8 11v.5m8-.5v.5M12 16v2\"/></svg>",
+      "preview": "/catalog/previews/fauna-mascots.svg",
+      "featured": {
+        "order": 2,
+        "blurb": "A koala and a quoll for stickers, slides and little loops.",
+        "variants": [
+          {
+            "label": "Koality assured",
+            "values": {
+              "prop": "lollipop",
+              "accent": "stars",
+              "background": "tint"
+            }
+          },
+          {
+            "label": "Quoll-tea time",
+            "values": {
+              "animal": "quoll",
+              "pose": "tea",
+              "expression": "wink",
+              "background": "surface"
+            }
+          },
+          {
+            "label": "Fully koalified",
+            "values": {
+              "pose": "laptop",
+              "wear": "glasses",
+              "background": "brand"
+            }
+          },
+          {
+            "label": "Quoll on the go",
+            "values": {
+              "animal": "quoll",
+              "pose": "jumping",
+              "wear": "sunglasses",
+              "motion": "bounce",
+              "background": "tint"
+            }
+          }
+        ]
+      }
     }
   ]
 }
