@@ -273,7 +273,7 @@ export function wireFlagRows(pv: ProfileViewCtx): void {
     // and stops its rAF loop, leaving no residue.
     if (flagId === PERF_HUD_FLAG.id) { if (input.checked) mountPerfHud(); else unmountPerfHud(); }
     // A connector kill switch changes what Connected services may offer, so re-mount
-    // that card's two bodies in place (only if they are already mounted - a closed
+    // that card's body in place (only if they are already mounted - a closed
     // card will read the flag when it first opens). Every SEND surface reads
     // connectorEnabled() at call time, so nothing else needs telling.
     if (flagId.startsWith('conn-')) {
@@ -282,8 +282,7 @@ export function wireFlagRows(pv: ProfileViewCtx): void {
     }
     if (flagId.startsWith('conn-') && pv.connectionsLoaded) {
       pv.connectionsLoaded = false;
-      pv.syncLoaded = false;
-      pv.connections.loadConnectionsCard();
+      void pv.connections.loadConnections();
     }
     // Toggling the Neurospicy feature: silence any loop when turning it off (the UI is
     // gone, so leave no invisible audio), and show/hide the bottom-right dock to match.

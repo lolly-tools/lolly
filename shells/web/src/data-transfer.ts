@@ -61,10 +61,10 @@ interface BackupAssetRecord {
 }
 
 /** The slice of the host bridge a backup travels through. */
-interface BackupHost {
+export interface BackupHost {
   fileHistory?: import('./lib/file-history-backup.ts').FileHistoryBackup;
   profile: {
-    get(): Promise<Record<string, unknown>>;
+    get(): Promise<object>;
     set(profile: object): Promise<unknown>;
   };
   state: BackupState;
@@ -364,7 +364,7 @@ export async function exportBackup(
   }
 
   // Profile.
-  const profile = await host.profile.get();
+  const profile: Record<string, unknown> = { ...await host.profile.get() };
   const hasProfile = !!profile && Object.keys(profile).length > 0;
   if (hasProfile) await out.bytes('profile.json', strToU8(JSON.stringify(profile, null, 2)));
 
@@ -517,7 +517,7 @@ export async function importBackup(
   const mergeProfile = options.profile !== 'replace';
   const profile = readJson(files, 'profile.json');
   if (profile && typeof profile === 'object') {
-    await host.profile.set(mergeProfile ? mergeProfileRecords(await host.profile.get(), profile) : profile);
+    await host.profile.set(mergeProfile ? mergeProfileRecords({ ...await host.profile.get() }, profile) : profile);
     summary.profile = true;
   }
 

@@ -114,9 +114,8 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
   const headshotRef = profile.headshot?.id ? await host.assets.get(profile.headshot!.id).catch(() => null) : null;
   pv.headshotUrl = headshotRef?.url || '';
   const rawFocus = new URLSearchParams(params).get('focus');
-  // 'sync-section' is kept as an alias: Sync across devices moved inside Connected
-  // services, and links written before that (share links, docs, the sync-service
-  // passphrase nudge, screenshot recipes) still name it.
+  // 'sync-section' opens Connected services at the service that keeps this device in step:
+  // the sync notices use it, and so do links written when sync was a card of its own.
   const focusParam = rawFocus === 'sync-section' ? 'connections-section'
     // The desktop menu's "Check for updates" named the old instance card.
     : new URLSearchParams(params).get('check') === 'updates' ? 'updates-section' : rawFocus; pv.focusParam = focusParam;
@@ -324,11 +323,6 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
   // its own re-rendering after connect/disconnect/save.
   const connectionsDetails = viewEl.querySelector<HTMLDetailsElement>('#connections-section'); pv.connectionsDetails = connectionsDetails;
   pv.connectionsLoaded = false;
-  // Sync across devices (plans/138 B1) - the sub-block inside the same card, so it
-  // rides the same open: one toggle, two bodies. The module owns its own
-  // re-rendering after each change.
-  pv.syncLoaded = false;
-
   pv.connections.wireConnectionsToggle();
 
   // ── Content Credentials: lazy, like Storage. The identity bridge (host.identity)

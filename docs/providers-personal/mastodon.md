@@ -14,8 +14,10 @@ connect registers a fresh app. Registrations are free; idle ones are inert.
 
 ## What the deploy sets
 
-Nothing. The Mastodon row always exists in /profile → Connected services -
-it needs nobody's app-review queue.
+The server's origin, in `VITE_CONNECTOR_ORIGINS`
+([README](README.md#approved-addresses)). Until the deploy approves an address,
+/profile → Connected services → Posting has no Mastodon row. The mobile apps
+cannot sign in to Mastodon yet, so the row there shows **Through Share**.
 
 ## Custody
 
@@ -26,7 +28,7 @@ Session-only keeps it in memory and it is gone on reload.
 
 ## Verify
 
-/profile → Connected services → Mastodon → enter your server (e.g.
+/profile → Connected services → Posting → Mastodon → enter your server (e.g.
 `mastodon.social`) → Connect → your server's own sign-in page opens (the
 system browser on desktop, a popup on the web) → the `@you@server` handle
 appears. Export a PNG → Send to Mastodon → the post URL opens your toot with

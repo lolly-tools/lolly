@@ -20,15 +20,16 @@
 ## What the deploy sets
 
 `VITE_GOOGLE_CLIENT_ID=<client id>` - dev: `shells/web/.env.local`; prod: the
-deploy env. No id → no Drive UI anywhere.
+deploy env. No id → the web row asks for the person's own Client ID instead.
 
 ## The grant, and why it differs from Dropbox/OneDrive
 
 Google web clients require a secret for authorization-code exchange, so this
 driver uses the implicit token grant: the token lives in memory for the
 session only and there is no refresh token - which is why the /profile row
-says "signs in when you send" instead of offering stay-connected. Re-consent
-after the first grant is a fast auto-closing popup.
+says the sign-in lasts for one visit. "Stay connected" there remembers the
+account, not the token. Re-consent after the first grant is a fast auto-closing
+popup.
 
 ## The DESKTOP apps (plans/129 WP4) - a second, Desktop-type client
 

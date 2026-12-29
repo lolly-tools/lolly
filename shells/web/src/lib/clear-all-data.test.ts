@@ -277,5 +277,6 @@ test('every tab is wired to stop: host writes guarded outside change tracking, a
   assert.match(service, /if \(clearSignal\.writesBlocked\(\)\) return null;/, 'no remote resolves in a stopped tab');
   assert.match(service, /refuseAfterClear\(testLoader/, 'and the upload is checked again, test remotes included');
   const config = src('./sync-config.ts');
-  assert.equal((config.match(/if \(clearSignal\.writesBlocked\(\)\)/g) ?? []).length, 3, 'getSyncConfig, saveSyncConfig and saveSyncBase');
+  assert.equal((config.match(/if \(clearSignal\.writesBlocked\(\)\)/g) ?? []).length, 3, 'update (every change to the config), getSyncConfig and saveSyncBase');
+  assert.equal((config.match(/\.put\(/g) ?? []).length, 3, 'and nothing else writes, except the clear itself');
 });

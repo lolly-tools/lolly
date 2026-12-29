@@ -44,7 +44,8 @@ function asApp<T>(fn: () => T): T {
 
 const { isTauriShell } = await import('./instance-choice.ts');
 const { partRowState } = await import('../views/profile/offline-rows.ts');
-const { syncChoicesFor } = await import('./sync-choices.ts');
+const { mountServiceSync } = await import('../views/profile-sync.ts');
+const { resetSyncConfigForTests, saveSyncConfig } = await import('./sync-config.ts');
 const { showImportDialog } = await import('../views/profile/shared.ts');
 const { promptSyncApply } = await import('./sync-apply-prompt.ts');
 
@@ -60,18 +61,40 @@ test('Available offline: a part already fetched is "In this browser" on the web,
   assert.equal(asApp(() => partRowState(ready)).sub, 'On this device');
 });
 
-test('Sync choices: a connected provider is connected in this browser, or on this device in the apps', () => {
-  const facts = (shell: 'web-hosted' | 'web-self-hosted' | 'desktop' | 'android') => ({
-    shell, mac: false, folderPicker: true,
-    connected: new Set(['dropbox', 'webdav']), syncKinds: new Set(['dropbox', 'gdrive', 'o365', 'webdav', 's3']),
-    mobileSignIn: new Set(['dropbox']),
-  });
-  const note = (shell: Parameters<typeof facts>[0], id: string) => syncChoicesFor(facts(shell)).find((c) => c.id === id)!.note;
-  assert.equal(note('web-hosted', 'dropbox'), 'Connected in this browser.');
-  assert.equal(note('web-self-hosted', 'webdav'), 'Connected in this browser.');
-  assert.equal(note('desktop', 'dropbox'), 'Connected on this device.');
-  assert.equal(note('desktop', 'webdav'), 'Connected on this device.');
-  assert.equal(note('android', 'dropbox'), 'Connected on this device.');
+test('Connected services: the service that syncs speaks of this browser on the web, and of this device in the apps', async () => {
+  const other = { rev: 'r2', updatedAt: '2026-01-02T00:00:00Z', size: 9 };
+  const states = {
+    waiting: { lastSyncedRev: 'r1', lastSyncedAt: '2026-01-01T00:00:00Z', dirty: true },
+    'first join': { conflict: other },
+    conflict: { lastSyncedRev: 'r1', dirty: true, conflict: other },
+  };
+  const read = async (state: keyof typeof states): Promise<string> => {
+    resetSyncConfigForTests();
+    await saveSyncConfig({ enabled: true, providerKind: 'dropbox', ...states[state] });
+    const root = document.createElement('div');
+    root.innerHTML = '<div data-service-sync="dropbox"></div>';
+    await mountServiceSync(root, {} as Parameters<typeof mountServiceSync>[1], () => {});
+    // The passphrase fold is about work done locally, so its sentence is the same in both.
+    root.querySelector('details')?.remove();
+    return root.textContent ?? '';
+  };
+  const said: Record<keyof typeof states, [web: RegExp, app: RegExp]> = {
+    waiting: [/Changes in this browser are waiting to sync\./, /Changes on this device are waiting to sync\./],
+    'first join': [/before this browser starts syncing\.[\s\S]*Bring it to this browser[\s\S]*Replace it with this browser/, /before this device starts syncing\.[\s\S]*Bring it to this device[\s\S]*Replace it with this device/],
+    conflict: [/this browser has changes of its own\.[\s\S]*Keep this browser/, /this device has changes of its own\.[\s\S]*Keep this device/],
+  };
+  for (const state of Object.keys(states) as Array<keyof typeof states>) {
+    const web = await read(state);
+    assert.match(web, said[state][0], state);
+    assert.doesNotMatch(web, /this device/, `${state} on the web`);
+    win.__TAURI_INTERNALS__ = { invoke() {} };
+    try {
+      const app = await read(state);
+      assert.match(app, said[state][1], state);
+      assert.doesNotMatch(app, /this browser/, `${state} in the apps`);
+    } finally { delete win.__TAURI_INTERNALS__; }
+  }
+  resetSyncConfigForTests();
 });
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
@@ -120,7 +143,7 @@ test('the Import dialog says the data comes into this browser on the web, and on
 test('the sync apply prompt updates this browser on the web, and this device in the apps', async () => {
   const read = async (): Promise<string> => {
     let applied = false;
-    const done = promptSyncApply(async () => { applied = true; });
+    const done = promptSyncApply(async () => { applied = true; return { status: 'applied' }; });
     await until(() => !!document.querySelector('.modal-msg'), 'the apply prompt');
     const text = document.querySelector('.modal-msg')!.textContent ?? '';
     document.querySelector<HTMLElement>('[data-act="cancel"]')!.click();
@@ -162,6 +185,7 @@ const PAIRS: Array<[file: string, device: string, browser: string]> = [
   ['views/profile-sync.ts', 'Left this device unchanged.', 'Left this browser unchanged.'],
   ['lib/sync-service.ts', 'Nothing was changed: this device could not be saved to your sync home first. {reason}', 'Nothing was changed: this browser’s data could not be saved to your sync home first. {reason}'],
   ['views/profile-connections.ts', 'Stay connected on this device', 'Stay connected in this browser'],
+  ['views/profile-connections.ts', 'Stays connected on this device', 'Stays connected in this browser'],
   ['views/profile/offline.ts', '{name} is removed from this device. You can download it again any time you are online.', '{name} is removed from this browser. You can download it again any time you are online.'],
   ['views/profile/shell.ts', 'How the app dresses for you - your preference, separate from your brand. Applied instantly and remembered on this device.', 'How the app dresses for you - your preference, separate from your brand. Applied instantly and remembered in this browser.'],
   ['lib/design-system/design-systems-card.ts', 'The design systems on this device. The active one is what every tool renders with.', 'The design systems in this browser. The active one is what every tool renders with.'],
