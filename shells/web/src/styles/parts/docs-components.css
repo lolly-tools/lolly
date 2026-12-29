@@ -25,9 +25,9 @@
    element's own size, so the cap holds under Large text and browser zoom alike. */
 @layer views {
 .docs-content > :is(p, ul, ol, dl, blockquote, .doc-note, .doc-details) { max-width: 68ch; }
-/* A disclosure that holds code or a table is mostly that code or table, so it keeps the
-   full column as they do; the prose inside it still stops at the measure. */
-.docs-content > .doc-details:has(> .doc-details-body > :is(.doc-code, .table-wrap)) { max-width: none; }
+/* A disclosure that holds a table keeps the full column as the table does; the prose
+   inside stops at the measure. */
+.docs-content > .doc-details:has(> .doc-details-body > .table-wrap) { max-width: none; }
 .docs-content .doc-details-body > :is(p, ul, ol, .doc-note) { max-width: 68ch; }
 
 /* Space separates sections; paragraphs retain a comfortable reading measure. */
@@ -659,13 +659,100 @@ html[data-a11y-contrast="high"] .docs-content .md-section-icon::before { opacity
 .docs-content .md-pictures .md-pic > .shot { width: 100%; margin: 0; }
 .docs-content .md-pictures .md-pic > .shot > img { width: 100%; height: auto; border-radius: 0; box-shadow: none; }
 
+/* ── Device frames: a screenshot inside a plain device outline ─────────────────
+   `<!--g:phone|duo|cover|tablet|laptop-->` before a picture-list picture. The outline is
+   one dark band with the device's own corner, so the screen keeps all of the attention.
+   Devices of different widths share a height, and the row centres them. */
+.docs-content ul.md-pictures:has(> [class*="md-pic-in-"]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 32px 28px;
+  max-width: none;
+  margin-block: 32px 40px;
+}
+.docs-content ul.md-pictures > li[class*="md-pic-in-"] { flex: 0 1 auto; width: var(--dev-w); max-width: 100%; justify-items: center; gap: 14px; }
+.docs-content li.md-pic-in-phone { --dev-w: 13.5rem; --dev-r: 30px; --dev-b: 7px; }
+.docs-content li.md-pic-in-cover { --dev-w: 15.5rem; --dev-r: 26px; --dev-b: 7px; }
+.docs-content li.md-pic-in-duo { --dev-w: 31rem; --dev-r: 26px; --dev-b: 8px; }
+.docs-content li.md-pic-in-tablet { --dev-w: 27rem; --dev-r: 24px; --dev-b: 11px; }
+.docs-content li.md-pic-in-laptop { --dev-w: 38rem; --dev-r: 14px; --dev-b: 9px; }
+.docs-content li[class*="md-pic-in-"] > .md-pic {
+  width: 100%;
+  aspect-ratio: auto;
+  overflow: hidden;
+  padding: var(--dev-b);
+  border-radius: calc(var(--dev-r) + var(--dev-b));
+  background: #09141a;
+  box-shadow: 0 30px 60px -34px rgb(9 20 26 / .55);
+}
+.docs-content li[class*="md-pic-in-"] > .md-pic :is(.shot, .asset-cred) { position: relative; inset: auto; width: 100%; height: auto; margin: 0; }
+.docs-content li[class*="md-pic-in-"] > .md-pic img { position: static; display: block; width: 100%; height: auto; border-radius: var(--dev-r); }
+.docs-content li[class*="md-pic-in-"] > .md-pic-cap { text-align: center; max-width: 20rem; }
+[data-theme="dark"] .docs-content li[class*="md-pic-in-"] > .md-pic { background: #2b373d; }
+
+/* ── The example strip: finished pieces that open in the app (`::: try`) ─────
+   The pictures in a row share one height, so a tall poster and a wide chart line up along
+   both edges: each item grows by its own width to height ratio (--r, from the renderer).
+   --try-h is the least height a row may have before the next piece wraps.
+   No frame and no plate. The piece is the card, and the words are its name and its tool. */
+.docs-content ul.md-try {
+  --try-h: 9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 20px;
+  max-width: none;
+  margin: 28px 0 44px;
+  padding: 0;
+  list-style: none;
+}
+.docs-content ul.md-try--many { --try-h: 7.5rem; gap: 24px 16px; }
+.docs-content ul.md-try > li {
+  flex: var(--r) 1 calc(var(--r) * var(--try-h));
+  max-width: min(100%, calc(var(--r) * 22.5rem));
+  min-width: 0;
+  margin: 0;
+}
+.docs-content a.md-try-link { display: grid; gap: 2px; color: inherit; text-decoration: none; }
+.docs-content .md-try-pic {
+  display: block;
+  margin-block-end: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ui-color-surface-raised);
+  box-shadow: 0 22px 40px -30px rgb(9 20 26 / .6);
+  transition: transform var(--ui-motion-feedback), box-shadow var(--ui-motion-feedback);
+}
+.docs-content .md-try-pic > img { display: block; width: 100%; height: auto; max-width: none; margin: 0; border-radius: 0; box-shadow: none; }
+.docs-content .md-try-name { color: var(--ui-color-text-default); font-weight: 600; font-size: calc(15px * var(--a11y-fs, 1)); line-height: 1.3; }
+.docs-content .md-try-tool { color: var(--ui-color-text-muted); font-size: calc(13px * var(--a11y-fs, 1)); line-height: 1.35; }
+/* A dark piece on the dark page needs its edge. */
+[data-theme="dark"] .docs-content .md-try-pic { box-shadow: 0 0 0 1px rgb(255 255 255 / .1); }
+@media (hover: hover) {
+  .docs-content a.md-try-link:hover .md-try-pic { transform: translateY(-4px); box-shadow: 0 30px 48px -28px rgb(9 20 26 / .7); }
+  .docs-content a.md-try-link:hover .md-try-name { text-decoration: underline; text-underline-offset: 3px; }
+}
+.docs-content a.md-try-link:focus-visible { outline: none; }
+.docs-content a.md-try-link:focus-visible .md-try-pic { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 3px; }
+html[data-a11y-contrast="high"] .docs-content .md-try-pic { outline: 1px solid var(--ui-color-border-strong, var(--ui-color-text-default)); }
+@media (forced-colors: active) { .docs-content :is(.md-try-pic, li[class*="md-pic-in-"] > .md-pic) { outline: 1px solid CanvasText; } }
+@media (prefers-reduced-motion: reduce) { .docs-content .md-try-pic { transition: none; } .docs-content a.md-try-link:hover .md-try-pic { transform: none; } }
+html[data-a11y-motion="reduce"] .docs-content .md-try-pic { transition: none; }
+html[data-a11y-motion="reduce"] .docs-content a.md-try-link:hover .md-try-pic { transform: none; }
+@media print { .docs-content .md-try-pic { box-shadow: none; } }
+
 @media (max-width: 600px) {
   .docs-content .md-steps { margin-block: 28px 36px; }
   .docs-content .md-steps > ol.icon-list { gap: 22px; }
   .docs-content .md-section-icon { margin-block-start: 3.5rem; }
   .docs-content .md-section-icon svg { width: 3rem; height: 3rem; }
 }
+@media (max-width: 900px) { .docs-content ul.md-try { --try-h: 7.75rem; } }
 @media (max-width: 520px) {
+  .docs-content ul.md-try { gap: 22px 14px; }
+  .docs-content ul.md-try--many { --try-h: 6.25rem; }
+  .docs-content > ol { padding-inline-start: 1.6em; }
   .docs-content ul.md-pictures:not(:has(> li:nth-child(3):last-child)) { --md-pic-cols: 2; }
   .docs-content ul.md-logos { gap: 8px; }
   .docs-content ul.md-logos > li { gap: 8px; padding: 5px 12px 5px 5px; }

@@ -18,8 +18,7 @@ Links open a tool, a shelf of Assets, a Projects folder, a room of Lolly Design 
 | A Projects folder | `/#/p/<folder-id>` | A folder available on this device or through its connected instance. |
 
 Use **Share** for a portable content link and **Copy link** where the asset or view offers one.
-The [Getting Started examples](/info/quickstart.html#open-a-file-from-a-link) include working
-badges and copyable HTML for **Edit in Lolly**, **Unpack in Lolly** and **Verify with Lolly**.
+[Open a file from a link](#open-a-file-from-a-link) has badges and HTML you can copy.
 
 These links can sit beside a DAM download, in a CMS asset panel, on a review checklist or in a
 partner portal. Use a direct file URL for `open`, rather than a web page that describes the file.
@@ -29,6 +28,74 @@ shares still require sign-in. A public fetch service cannot supply another site'
 The destination stays explicit: `open` does not select a utility from the file's extension or
 turn a bare catalog id into a URL. Multi-file opening, a return-to-source button and a shared
 action menu for DAMs are possible extensions; they are not supported parameters.
+
+<!--i:eti-link-->
+## Open a file from a link
+
+A website, asset library or partner portal can open a file in Lolly. Add `?open=` and the
+encoded HTTPS address of the file to **Design**, **Unpack** or **Verify**.
+
+Try these buttons with a small public sample PDF. **Edit** opens the page in Lolly Design,
+**Unpack** takes the file apart and **Verify** examines the file. The sample has no Content
+Credentials.
+
+[![Edit in Lolly](/brand/badges/edit-in-lolly.svg)](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
+
+[![Unpack in Lolly](/brand/badges/unpack-in-lolly.svg)](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
+
+[![Verify with Lolly](/brand/badges/verify-with-lolly.svg)](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
+
+The badges are ordinary links. Copy one onto a website or an asset detail page:
+
+```html
+<a href="https://lolly.tools/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">
+  <img src="https://lolly.tools/brand/badges/edit-in-lolly.svg"
+       alt="Edit in Lolly" width="232" height="48">
+</a>
+```
+
+```html
+<a href="https://lolly.tools/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">
+  <img src="https://lolly.tools/brand/badges/unpack-in-lolly.svg"
+       alt="Unpack in Lolly" width="232" height="48">
+</a>
+```
+
+```html
+<a href="https://lolly.tools/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">
+  <img src="https://lolly.tools/brand/badges/verify-with-lolly.svg"
+       alt="Verify with Lolly" width="232" height="48">
+</a>
+```
+
+For your own file, build the address with `URLSearchParams`. This keeps the file's own query
+parameters and signature together:
+
+```js
+const fileUrl = 'https://assets.example.com/brochure.pdf';
+const destination = new URL('/design', 'https://lolly.tools');
+destination.search = new URLSearchParams({ open: fileUrl }).toString();
+document.querySelector('#open-in-lolly').href = destination.href;
+```
+
+Use `/unpack` or `/verify` for the other actions. A text link works just as well as a badge.
+The file must be accessible to the recipient; a link does not grant access to a private library.
+On the web, public remote files may pass through Lolly's fetch service, then import and
+inspection run on the device. The installed iPhone, iPad and desktop apps download the file directly. Files over 25 MiB or sources that need a separate login can be downloaded and
+opened with the file picker. A PDF keeps the importer's existing page, text and image choices.
+
+For the installed app, use a `lolly://` link with the same `open` parameter:
+
+```html
+<a href="lolly://design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">Edit in the Lolly app</a>
+<a href="lolly://unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">Unpack in the Lolly app</a>
+<a href="lolly://verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">Verify with the Lolly app</a>
+```
+
+These links need Lolly installed. Offer the corresponding `https://lolly.tools/` link as a
+web option. A native file download uses no website cookies or saved Lolly Work session.
+
+See [File-opening parameters](/info/url-parameters.html#open-a-file-from-another-system) for the details.
 
 <!--i:eti-link-->
 ## The `lolly://` scheme
