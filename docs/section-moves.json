@@ -2806,5 +2806,22 @@
       "anchor": "with-no-internet",
       "label": "What each part needs"
     }
+  },
+  "onboard-a-brand": {
+    "files-unpack-does-not-read": {
+      "slug": "onboard-a-brand",
+      "anchor": "long-pdfs-and-files-unpack-does-not-read",
+      "label": "Files Unpack does not read"
+    },
+    "the-app-s-own-room": {
+      "slug": "onboard-a-brand",
+      "anchor": "how-the-app-s-own-screens-change",
+      "label": "The app's own room"
+    },
+    "more-than-one-brand-campaign-or-look": {
+      "slug": "onboard-a-brand",
+      "anchor": "where-to-go-next",
+      "label": "More than one brand, campaign or look"
+    }
   }
 }
