@@ -1,6 +1,6 @@
 # Lolly on Linux
 
-Open lolly.tools in Chrome, Chromium, Edge or Brave and choose **Install app**. Lolly gets its own window and works offline.
+Open lolly.tools in Chrome, Chromium, Edge or Brave and choose **Install app** in the address bar or the menu. Lolly gets its own window and works offline.
 
 ::: cards
 - <!--i:globe--> **[Open lolly.tools](/)** The newest version.
