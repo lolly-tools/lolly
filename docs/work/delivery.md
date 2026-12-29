@@ -1,38 +1,27 @@
 # Organisation delivery destinations
 
-Your team finishes a poster, and it has to reach the campaign archive or social feed exactly as approved.
-Delivery sends one finished Lolly export to a destination your organisation owns: S3-compatible
-storage (such as AWS S3, MinIO, Ceph RGW or Garage), WebDAV (including Nextcloud and ownCloud),
-an HMAC-signed HTTPS receiver, Brandfolder, Cloudinary, or a social channel your organisation owns, from
-Instagram and YouTube to Mastodon and PeerTube.
+Send a finished file from Lolly to your organisation's storage, DAM or social channels.
+
+The destinations include S3-compatible storage (AWS S3, MinIO, Ceph RGW or Garage), WebDAV (Nextcloud and
+ownCloud), a signed HTTPS receiver, Brandfolder, Cloudinary, Instagram, YouTube, Mastodon and PeerTube.
 
 <!--i:eti-external-link-->
 ## How delivery differs from a source
 
-A catalog provider brings remote assets **into** Lolly, normally read-only. Delivery sends a
-generated output **out**. Reusing one credential for both would silently turn read authority
-into write authority, so the two keep separate contracts, registries and secrets.
+A source brings files **into** Lolly and is normally read-only. Delivery sends a finished file **out**.
+Each has its own configuration and its own secret. A source's read credential is not used to write.
 
-- **Personal targets stay personal.** A person's own send targets stay on their device. Lolly Work
-  cannot see, disable, redirect, credential or choose them, and they never appear in Lolly Work
-  configuration, grants, history or credentials.
-- **Organisation credentials stay on the server.** A shell receives only
+- **Personal destinations stay on the device.** Lolly Work cannot see, change or turn off the places a
+  person sends files from their own app.
+- **Organisation credentials stay on the server.** The app gets only
   `{id, kind, label, formats, maxBytes, visibility, projectFiles?}`, after group and permission
-  filtering.
-- **Side by side, never instead.** The connected shell shows organisation destinations beside
-  personal ones. An organisation S3 destination cannot replace a person's S3 connection or
-  become their automatic export home, and a person's preference cannot withdraw an organisation
-  destination.
-- **Nothing by default.** No destination is configured until you add one, and no destination
-  means no outbound delivery.
-- **Explicit sends.** A manual send is a person's choice. Automation may publish only its own
-  completed, unchangeable render output by reference; it cannot choose a personal file, another
-  principal's job or an arbitrary storage key.
-- **Signed exports only.** An export send needs a Content Credential on the exact bytes sent. DAM
-  destinations may also accept a verified shared-project original with `projectFiles: true`;
-  local and federated catalog assets never gain that authority.
-- **No lock-in.** S3 is an open protocol adapter, not a privileged hosted service. You bring your
-  own endpoint, bucket and key, and can leave without migrating a Lolly-specific format.
+  filtering. It shows organisation destinations next to personal ones.
+- **None are set up at first.** Nothing is sent until you add a destination.
+- **Someone chooses each send.** Automation can publish only its own completed render output. It cannot
+  choose a personal file, another person's job or any other stored file.
+- **Exports are signed.** An export needs a Content Credential on the exact bytes sent. DAM destinations
+  can also accept a verified shared-project original with `projectFiles: true`. Local and federated
+  catalog assets are never sent.
 
 <!--i:eti-grid-->
 ## Pick an adapter

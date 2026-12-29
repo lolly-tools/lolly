@@ -699,6 +699,31 @@ test('the page title comes across from the masthead band, which sits outside .do
   view.remove();
 });
 
+test('an English article in another language keeps its lang and dir, and the note over it is adopted', async () => {
+  stubOkFetch(`<!doctype html><html lang="ar" dir="rtl" style="--docs-english:'الإنجليزية'"><head><title>MCP - Lolly</title></head><body>
+    <div class="docs-masthead"><h1>خادم MCP</h1></div>
+    <div class="docs-strip-band"><div class="docs-untranslated"><p class="docs-untranslated-note" lang="en" dir="ltr">This page is in English for now. <a href="/info/ar/build/builders.html">أتمت</a></p></div></div>
+    <main class="docs-content" lang="en" dir="ltr"><p>Connect an assistant.</p><h2 id="one">One</h2><p>a</p><h2 id="two">Two</h2><p>b</p></main>
+  </body></html>`);
+  const view = freshView();
+  await mountDocs(view, host, 'build/mcp', 'ar', '');
+
+  const reader = view.querySelector<HTMLElement>('[data-reader]')!;
+  assert.equal(reader.lang, 'ar');
+  assert.match(reader.getAttribute('style') ?? '', /--docs-english/, 'the spoken name of the EN mark');
+  const article = view.querySelector<HTMLElement>('[data-content] article.docs-content')!;
+  assert.deepEqual([article.lang, article.dir], ['en', 'ltr']);
+  const h1 = article.querySelector('h1')!;
+  assert.deepEqual([h1.lang, h1.dir], ['ar', 'rtl'], 'the translated title is Arabic inside the English article');
+  const note = h1.nextElementSibling as HTMLElement;
+  assert.ok(note.classList.contains('docs-untranslated'), 'the note is under the title');
+  assert.equal(note.lang, 'ar');
+  assert.match(note.querySelector('a')!.getAttribute('href')!, /^#\/docs\//, 'its link opens in the reader');
+  assert.ok(view.querySelector('.docs-toc-list[lang="en"]'), 'the contents list is marked as English');
+
+  view.remove();
+});
+
 test('a page whose h1 is already inside the fragment is left alone', async () => {
   // PAGE_HTML's h1 lives in `.docs-content`. Prepending a second one would give the
   // reader two titles, so the lift is conditional on the article having none.

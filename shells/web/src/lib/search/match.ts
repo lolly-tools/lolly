@@ -15,9 +15,12 @@
  *  - `scoreHaystack` is AND-across-tokens: every token must hit at least one
  *    field or the whole item scores 0. Each token contributes its best field's
  *    weight, doubled when the token matches at a word boundary (a prefix of a
- *    word). No word segmentation - CJK matches as a plain substring, which is
- *    deliberate (plans/99 principle 6: segmentation is out of scope).
+ *    word).
+ *  - Japanese and Chinese have no spaces, so `tokenize` splits them into words
+ *    (words.ts), and `foldIndexText` gives a haystack the same word starts. A
+ *    haystack folded with `fold` alone still matches as a plain substring.
  */
+import { hasCjk, queryTerms, splitWords } from './words.ts';
 
 /** The one debounce every search field shares (was 120/110/120ms per view). */
 export const SEARCH_DEBOUNCE_MS = 120;
@@ -33,9 +36,18 @@ export function fold(s: string): string {
   return s.toLowerCase().normalize('NFD').replace(/\p{M}+/gu, '').replace(/ß/g, 'ss');
 }
 
-/** Fold a query and split it into non-empty whitespace-delimited tokens. */
+/** Split a query into folded tokens: at whitespace, and between the words of Japanese
+ *  and Chinese text. The split comes first, because folding removes the marks that the
+ *  dictionary reads (デ becomes テ). */
 export function tokenize(query: string): string[] {
-  return fold(query).split(/\s+/).filter(Boolean);
+  return query.split(/\s+/).flatMap((part) => (hasCjk(part) ? queryTerms(part) : [part])).map(fold).filter(Boolean);
+}
+
+/** Fold a haystack for a long-lived index. Japanese and Chinese text is followed by its
+ *  own words with spaces between them, so a word inside a sentence can match at a word
+ *  boundary. Other text folds as `fold` does. */
+export function foldIndexText(s: string): string {
+  return hasCjk(s) ? fold(`${s} ${splitWords(s).join(' ')}`) : fold(s);
 }
 
 // A "word" character for the boundary-prefix bonus: any Unicode letter or digit.

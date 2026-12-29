@@ -28,6 +28,13 @@ export const MUSIC_BASE = 'music';
 /** Where the samples are served from: /info/music/samples/<slug>.m4a. */
 export const SAMPLES_DIR = 'music/samples';
 
+/** What a build clears before it copies the samples. A full build writes every genre page
+ *  again, so it clears the whole folder, retired genres included. A redraw of named pages
+ *  (LOLLY_INFO_PAGES) writes no genre page, so it clears the samples alone. */
+export function musicFolderToClear(redrawsNamedPages: boolean): string {
+  return redrawsNamedPages ? SAMPLES_DIR : MUSIC_BASE;
+}
+
 /** Each group's heading, as the genre picker shows the groups (views/music-studio/
  *  genre-picker.ts CATEGORY_TITLE, which is not exported because it translates at call
  *  time; tests/music-pages.test.ts holds the two to the same words). */

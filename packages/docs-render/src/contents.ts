@@ -22,7 +22,13 @@ export interface ContentsHeading {
 export interface ContentsLabels {
   /** The list's name: "On this page". */
   title: string;
+  /** True on a page in another language whose article is still in English: the headings
+   *  are then marked as English, and the list's name keeps the page's own language. */
+  english?: boolean;
 }
+
+/** The attributes of English text on a page in another language. */
+const ENGLISH = ' lang="en" dir="ltr"';
 
 /** A rail or panel is worth showing from two sections up: one section is not a list. */
 export function hasContents(headings: readonly ContentsHeading[]): boolean {
@@ -39,7 +45,7 @@ function linksHtml(headings: readonly ContentsHeading[]): string {
 export function contentsRailHtml(headings: readonly ContentsHeading[], labels: ContentsLabels): string {
   return `<nav class="docs-toc" aria-label="${escAttr(labels.title)}">`
     + `<p class="docs-toc-head" aria-hidden="true">${esc(labels.title)}</p>`
-    + `<ul class="docs-toc-list">${linksHtml(headings)}</ul></nav>`;
+    + `<ul class="docs-toc-list"${labels.english ? ENGLISH : ''}>${linksHtml(headings)}</ul></nav>`;
 }
 
 export interface PageBarOpts {
@@ -47,6 +53,8 @@ export interface PageBarOpts {
   section: string;
   /** The page's own title, or '' on a section's own hub page. */
   page: string;
+  /** True when that title has no translation yet. */
+  pageEnglish?: boolean;
   /** This page's headings; the sheet lists the sections (level 2). */
   headings: readonly ContentsHeading[];
   labels: ContentsLabels & {
@@ -72,10 +80,10 @@ export interface PageBarOpts {
 export function pageBarHtml(o: PageBarOpts): string {
   const sections = o.headings.filter((h) => h.level === 2);
   const page = o.page && o.page !== o.section
-    ? `<span class="doc-pagebar-page">${esc(o.page)}</span>` : '';
+    ? `<span class="doc-pagebar-page"${o.pageEnglish ? ENGLISH : ''}>${esc(o.page)}</span>` : '';
   const onPage = sections.length >= 2
     ? `<nav class="doc-sheet-group" aria-label="${escAttr(o.labels.title)}"><p class="doc-contents-title" aria-hidden="true">${esc(o.labels.title)}</p>`
-      + `<ul class="docs-toc-list">${linksHtml(sections)}</ul></nav>`
+      + `<ul class="docs-toc-list"${o.labels.english ? ENGLISH : ''}>${linksHtml(sections)}</ul></nav>`
     : '';
   const pages = o.pages
     ? `<nav class="doc-sheet-group" aria-label="${escAttr(o.pages.title)}"><p class="doc-contents-title" aria-hidden="true">${esc(o.pages.title)}</p>${o.pages.html}</nav>`

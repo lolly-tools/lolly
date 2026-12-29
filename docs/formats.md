@@ -4,7 +4,7 @@
 
 <!-- the format-last figure renders here -->
 
-The table shows which files Lolly can open and make. Formats Lolly only reads sit at the left, formats it only writes sit at the right and formats it does both ways sit once in the middle. Tap a format to see what it is and what Lolly keeps, such as transparency, colour profiles, layers and credentials.
+The table shows which files Lolly can open and make. Formats Lolly only reads sit at the left, formats it only writes sit at the right and formats it does both ways sit once in the middle. Tap a format to see what it is and what Lolly keeps, such as transparency, colour profiles, layers and credentials. You can also [find a format by use](/info/formats/) or [convert a file](/info/convert/).
 
 The table also covers captions, 3D models and editing timelines. Captions, Audiogram and Lolly Record export SRT and VTT captions, and Captions also exports TTML and SCC. Lolly 3D Studio opens STL and 3MF models, and Lolly Design exports Premiere XML with its media.
 
@@ -22,7 +22,7 @@ Every file is read on your device, and nothing is uploaded.
 
 | Kind | What happens when it comes in |
 |---|---|
-| **PNG, JPG and WebP** | Kept byte for byte in **My images**, so a Content Credential on the file still verifies. Only a very large image asks whether to keep the original or resize the copy. To remove EXIF and GPS data on the way in, turn on **Strip metadata from uploads** under Settings → Preferences → Feature flags. |
+| **PNG, JPG and WebP** | Kept byte for byte in **My images**, so a Content Credential on the file still verifies. Only a very large image asks whether to keep the original or resize the copy. To remove EXIF and GPS data on the way in, turn on **Strip metadata from uploads** under Settings → Preferences → Additional options. |
 | **GIF, APNG and animated WebP** | Kept byte for byte with every frame, so they stay animated when placed. |
 | **AVIF** | Read wherever the browser can decode AVIF. |
 | **HEIC and HEIF** | iPhone photos decode even where the browser cannot, through a bundled decoder. |

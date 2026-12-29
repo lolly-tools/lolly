@@ -15,6 +15,7 @@ export {
   commentStandaloneProvenanceLines,
   mdDescription,
   unwrapComponentFences,
+  unwrapTryFences,
 } from './twin.ts';
 export type {
   DocsRenderContext,
@@ -24,6 +25,7 @@ export type {
   ShotResolution,
   ArtResolution,
   ShowcaseResolution,
+  ExampleResolution,
 } from './context.ts';
 export {
   PROV_SEAL,

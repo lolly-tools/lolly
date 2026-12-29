@@ -4,7 +4,7 @@ Every file Lolly makes can have a Content Credential: a signed [C2PA](https://c2
 
 You get this without an account. By default Lolly signs each export with a key made for that one file, so the record is intact but anonymous. If you want your files to name you, enrol once in **Settings**.
 
-To check any file, open the **Verify** tool (the shield in the bottom bar) and drop it in. The check runs on your device and nothing is uploaded, not the file and not the result.
+To check any file, open [Lolly Verify](/#/verify) from **Utilities** and drop the file there. The check runs on your device, and neither the file nor the result is uploaded.
 
 <!--i:eti-search-->
 ## Check a file

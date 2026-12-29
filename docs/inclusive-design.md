@@ -1,5 +1,7 @@
 # Inclusive Design
 
+You can reduce motion, raise contrast, enlarge text, hide colourful previews and use Lolly in more than 25 languages. These settings change the app and leave your exports as they are.
+
 *Last updated: 10 November 2026*
 
 > **Our ethos.** An open source community includes all of us. Software that anyone
@@ -86,7 +88,7 @@ Neurodivergent people are not one audience with one need. The same brain that is
 - <!--i:layers--> Languages are distinct, not interchangeable. Indonesian and Malay are separate catalogs, Traditional and Simplified Chinese are separate catalogs, and the language attribute is set before first paint, so Han characters and script fallbacks render correctly for your language, not a lookalike.
 - <!--i:checklist--> The language menu lists every language in its own name and script, and can be ordered by speaker population, so finding yours never requires knowing its English name. When your browser's language differs from Lolly's, the first-visit greeting offers a language choice too.
 
-New text reaches the other languages in the next translation pass. In 1.2.0, text added after 7 November, such as the first-visit greeting and the Sound shape slider, stays in English until that pass.
+New text reaches the other languages in the next translation pass. Text added since the last pass stays in English until then.
 
 ![The appearance settings rendered in Arabic on a phone-width screen: a fully right-to-left layout, not a mirrored afterthought](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dappearance-section%26lang%3Dar&width=430&height=900&dpi=192&waitMs=2200&scrollDepth=950&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--appearance&dark=1&filename=incl-profile-rtl)
 

@@ -502,6 +502,18 @@ export interface ShotDef {
    * token does for a Design document.
    */
   system?: string;
+  /**
+   * Capture as a touch device (`touch=1`): the context has a coarse pointer, so the
+   * shell picks the layout a phone, a tablet or an open foldable gets at that size.
+   * A width alone gives the desktop layout with a mouse.
+   */
+  touch?: boolean;
+  /**
+   * Capture half open (`fold=book|tabletop`), which implies touch. The page starts with
+   * the fold report a native shell sends (`window.__lollyFold`, lib/layout-posture.ts):
+   * a crease down the middle for `book`, across the middle for `tabletop`.
+   */
+  fold?: 'book' | 'tabletop';
   /** The verbatim recipe URL as written in the markdown (identity for dedup). */
   raw: string;
 }
@@ -648,6 +660,8 @@ export function parseShotRecipes(md: string): { recipes: ShotDef[]; problems: st
     if (tolerance !== undefined && !(tolerance >= 0 && tolerance <= 1)) problems.push(`${at}: tolerance must be within 0..1`);
     const system = q.get('system') ?? undefined;
     if (system !== undefined && !SLUG_RE.test(system)) problems.push(`${at}: system= must name a fixture design system in kebab-case`);
+    const fold = q.get('fold') ?? undefined;
+    if (fold !== undefined && fold !== 'book' && fold !== 'tabletop') problems.push(`${at}: fold= must be book or tabletop`);
     const driveRaw = q.get('drive');
     let drive: DriveStep[] | undefined;
     if (driveRaw) {
@@ -669,6 +683,8 @@ export function parseShotRecipes(md: string): { recipes: ShotDef[]; problems: st
       css: q.get('css') ?? undefined,
       drive,
       ...(system !== undefined ? { system } : {}),
+      ...(fold === 'book' || fold === 'tabletop' ? { fold } : {}),
+      ...(fold !== undefined || q.get('touch') === '1' || q.get('touch') === 'true' ? { touch: true } : {}),
       pixelDiffFrac: tolerance,
       localize: q.get('localize') === '1' || q.get('localize') === 'true',
       dark: q.get('dark') === '1' || q.get('dark') === 'true',

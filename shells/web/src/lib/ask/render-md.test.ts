@@ -33,14 +33,14 @@ test('bullet and numbered lists render as ul/ol', () => {
 
 test('fenced code renders verbatim and escaped, no inline processing inside', () => {
   const out = renderAnswerMd('```\n<b>&*not*</b>\n```');
-  assert.ok(out.includes('<pre class="ask-code"><code>'));
+  assert.ok(out.includes('<pre><code>'));
   assert.ok(out.includes('&lt;b&gt;&amp;*not*&lt;/b&gt;'));
   assert.ok(!out.includes('<em>')); // '*not*' inside a fence is not italicised
 });
 
 test('a pipe table renders, dropping the separator row', () => {
   const out = renderAnswerMd('| A | B |\n|---|---|\n| 1 | 2 |');
-  assert.ok(out.includes('<table class="ask-table">'));
+  assert.ok(out.includes('<div class="table-wrap"><table>'));
   assert.ok(out.includes('<th>A</th>'));
   assert.ok(out.includes('<td>1</td>'));
   assert.ok(!out.includes('---'));

@@ -1,12 +1,12 @@
 # Configure Lolly Work export signing
 
-<a id="configure-work-export-signing"></a>
+Give a Lolly Work server a signing identity, and every file it exports gets a signed C2PA Content
+Credential. Anyone can then check whether the file was changed.
 
-Give a Lolly Work deployment a signing identity and **every export the server makes**
-carries a signed C2PA Content Credential: renders, share, embed and download links,
-guest links and the Chromium worker's output. Anyone can check the credential and see if
-the file was changed. Without an identity, exports keep their unsigned provenance
-metadata. Signing only adds to an export and never breaks one.
+This covers renders, share, embed and download links, guest links and the Chromium worker's files.
+Without an identity, exports have unsigned provenance metadata.
+
+<a id="configure-work-export-signing"></a>
 
 **What a signed server render records.** Since 1.2.0, its credential carries the design
 system, its label and the colourway, and for a partner the company, programme and partner kit.
@@ -131,7 +131,7 @@ You can supply the key through `existingSecret` instead, under the key
   Exports made before and after each check against whichever certificate signed them.
 - **A wrong setup fails fast.** Setting only one of `certFile` and `LW_C2PA_SIGNING_KEY`,
   or an unreadable or invalid certificate or key, fails the first render with a clear
-  message, so the server never quietly ships unsigned exports you expected to be signed.
+  message, so the server never sends unsigned exports that you expected to be signed.
 - **Signing at run time is best effort.** If signing itself fails mid-render, the
   unsigned bytes still ship and the failure is logged; a render never fails over a
   signing problem.

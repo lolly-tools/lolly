@@ -45,7 +45,7 @@ Every flag is a URL parameter: `--url=https://example.com` is `?url=https://exam
 <!--i:eti-download-->
 ## Install
 
-There are two routes to the same program.
+There are three routes to the same program.
 
 **The desktop app.** Lolly for macOS, Windows and Linux carries its own tools, catalog and this CLI. On macOS the command is the app's executable, `Lolly.app/Contents/MacOS/lolly-desktop`, with the same arguments. `run` uses the app's native off-screen WebView. The other verbs go to the bundled Node package.
 
@@ -53,9 +53,11 @@ There are two routes to the same program.
 
 Follow [Clone and set up](/info/contributing-setup.html#clone-and-set-up) to install the supported Node and pnpm versions. From the repository root, replace `lolly` in these examples with `pnpm run cli`. Pass arguments directly after the tool id.
 
+**npm.** `npm i -g @lolly-tools/cli` installs `lolly` and `lolly-tui` without any tools, so point them at a content root as the next section shows.
+
 ### A standalone CLI carries no tools and no catalog
 
-Tools and brand assets are content, not code, and the public set alone is hundreds of megabytes. A standalone `lolly` (the packaged CLI, see [Build the CLI and TUI](/info/build-terminal.html#standalone-binary)) carries none of this content. Point the CLI at a root:
+Tools and brand assets are content, not code, and the public set alone is hundreds of megabytes. A standalone `lolly`, from npm or [your own build](/info/build-terminal.html#standalone-binary), carries none of this content. Point the CLI at a root:
 
 ```bash
 LOLLY_ROOT=/path/to/lolly lolly list

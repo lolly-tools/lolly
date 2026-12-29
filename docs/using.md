@@ -16,13 +16,14 @@ Everything runs on your device with no account, and works offline once the tools
 <!--i:eti-home-->
 ## Find your way around
 
-::: figure using-app-map
-The home screen: four tabs along the top and the bar at the foot. An open tool shows its controls beside a live preview.
-:::
+The home screen has four tabs, along the top on a computer and at the foot on a phone:
 
-Four tabs run along the top of the home screen: **Tools**, **Utilities**, **Assets** and **Projects**. Tools are what you make with. Utilities convert, check or clean up a file. Assets is your library. Projects holds what you saved.
+- **Tools** make something new.
+- **Utilities** convert, check or clean up a file.
+- **Assets** is your library of logos, photos and sounds.
+- **Projects** holds what you saved.
 
-The bar at the foot holds **Open**, **Settings**, a search field, a **Verify** shortcut to Lolly Verify and **Docs**, which opens these guides. The bar shows on Tools, Utilities, Assets, Projects, Settings and the in-app guides, and hides once a tool is open. [Lolly Search](/info/search.html) finds your tools, saved work, assets and settings from that field. [Ask Lolly](/info/ask.html) answers a typed question with the matching section of these guides.
+Your avatar menu at the top right has **Open**, **Settings**, **Lolly Verify** and these guides. Beside the menu, [search](/info/search.html) finds tools, saved work, assets and settings, and [Ask Lolly](/info/ask.html) answers a question from the guides.
 
 Click a card to start new work in that tool. Saved work reopens from **Projects**. On a first visit, a small greeting in the corner of the gallery, titled **Make it yours**, offers a row of colour swatches alongside **Open sample poster** and **Bring a file**.
 
@@ -203,7 +204,7 @@ A link and a file both hand over a snapshot. For live editing, [Working together
 
 ![Assets, with the brand's swatches and fonts and your own uploads](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
-- <!--i:upload--> **Bring your files in.** Drop an image, SVG, audio clip, video, Lottie, PDF or PowerPoint deck on the upload area, or click to choose. The file appears at once in Assets and in every tool's asset picker. A multi-page PDF or a `.pptx` asks which pages or slides to keep, and each becomes an SVG asset. An image you add inside a tool is kept unchanged in **My images**, so a Content Credential on it still verifies. Only a very large file asks whether to resize. **Settings → Storage** shows how much **My images** holds. There is no cap beyond your device's storage. To strip EXIF and GPS data on upload, turn on **Strip metadata from uploads** under **Settings → Feature flags**. Content Credentials are kept either way.
+- <!--i:upload--> **Bring your files in.** Drop an image, SVG, audio clip, video, Lottie, PDF or PowerPoint deck on the upload area, or click to choose. The file appears at once in Assets and in every tool's asset picker. A multi-page PDF or a `.pptx` asks which pages or slides to keep, and each becomes an SVG asset. An image you add inside a tool is kept unchanged in **My images**, so a Content Credential on it still verifies. Only a very large file asks whether to resize. **Settings → Storage** shows how much **My images** holds. There is no cap beyond your device's storage. To strip EXIF and GPS data on upload, turn on **Strip metadata from uploads** under **Settings → Additional options**. Content Credentials are kept either way.
 - <!--i:star--> **Favourite what you reach for.** Star an asset or a brand swatch and it pins to the top of every picker.
 - <!--i:folder--> **Tidy up.** Move an asset to another group, hide a shared brand asset you don't use (**Show hidden** brings it back) or delete your own uploads. The same selection bar as Projects acts on a whole selection.
 - <!--i:layers--> **Lift a video off its background.** Open a video's details, or right-click its card in an asset picker, and choose **Remove background…**. An **On-device model** cuts a subject out of a busy scene. A **Colour key** removes an evenly lit backdrop such as a green screen and needs no download. **Tolerance**, **Softness** and **Spill removal** tune its edge. **Resolution** (360, 480, 720 or 1080p, never above the source) trades detail for speed. The cut-out is an animated WebP or PNG with transparency, saved beside the original. The source's Content Credential goes with the cut-out as an ingredient. [Generated once, rendered the same](/info/ai-features.html) explains why this stays a plain edit.
@@ -250,7 +251,7 @@ The **Fonts** panel lists your brand faces with a **download** for each, to inst
 ## Make the grid yours
 
 - <!--i:star--> **Favourite what you use.** Right-click a card and choose **Add to favourites**. The tool gets a big tile in a strip above the grid. [Your favourites](/info/favourites.html) covers the strip.
-- <!--i:eyeoff--> **Hide a tool you never use.** Right-click a card, or select several, and choose **Hide tool**. It drops out of the grid and out of what typing in the grid finds. The tool leaves the grid and no longer matches when you type in the grid. A grey **Show hidden tools (N)** tile at the end shows hidden tools again, dimmed, each with **Unhide tool** in its menu. Hiding changes only your grid: the tool still opens from a link or a bookmark.
+- <!--i:eyeoff--> **Hide a tool you never use.** Right-click a card, or select several, and choose **Hide tool**. The tool leaves the grid and no longer matches when you type in the grid. A grey **Show hidden tools (N)** tile at the end shows hidden tools again, dimmed, each with **Unhide tool** in its menu. Hiding changes only your grid: the tool still opens from a link or a bookmark.
 - <!--i:sliders--> **Lay it out your way.** **View options** sets the layout (**Grid**, **Card** or **List**), card size and density, the sort order and a category filter.
 
 ![The end of the Tools grid with hidden tools revealed: the dimmed Wordmark card, and beside it the grey tile that toggled it back into view, now reading Hide hidden tools](/t/url-shot?url=%2F%23%2F&width=1440&height=680&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A.gtile--hiddenbox%3Bpress%3AEnd%3Bwait%3A800%3Bhover%3A.gtile--hiddenbox%3Bwait%3A300&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&rasterDpi=96&dark=1&filename=misc-hidden-tools)
@@ -307,37 +308,29 @@ storage-seeding hook.
 <!--i:eti-layers-->
 ## On a phone
 
-On a narrow screen the layout becomes one column:
+The controls are a sheet at the top and your work is below. Drag the grip under the controls to make the sheet taller or shorter. **Export** opens the formats, sizes and downloads.
 
-- The **controls become a sheet** at the top with a drag grip on its lower edge. Drag the grip to snap to **peek**, **half** or **full**, or tap it to collapse and expand. The preview fills the space below and stays in view while you edit.
-- A floating **Export** button opens the export sheet: format, size, copy, save and download. Tap the backdrop to close the sheet.
+[iPhone](/info/iphone.html) and [Android](/info/android.html) have their own guides.
 
 ![A tool on a phone-width screen - controls as a sheet up top, the generated palette filling the preview below and the render pill floating bottom-centre](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3Df97316%26harmony%3Dadjacent-3%26steps%3D9&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-palette)
 
 <!--i:eti-copy-->
 ## Foldables and iPhone Duo
 
-On a foldable, an iPhone Duo or a near-square touch screen, Lolly lays a tool out in two panes:
+On an open foldable, the controls are on one half and your work is on the other. The table layout, the divider and **Swap sides** are in [Lolly on iPhone Duo](/info/iphone-duo.html). [Android foldables](/info/android.html) have the same layout.
 
-- **Controls on one side, the canvas on the other.** The controls sit away from the hand you draw with. Choose **Dominant hand** in **Settings → Accessibility**, or press **Swap sides** at the top of the controls. In a right-to-left language the sides mirror.
-- **The divider is the hinge.** When the device reports its fold, the panes meet at the fold, so no control or artwork lies on the crease. On a continuous screen, drag the divider to a third, a half or two thirds of the width. Lolly remembers your choice for each view on this device.
-- **On the table.** With the device half open and the fold across the screen, the canvas takes the top half and the controls sit below the fold. When you present, the slide is on top, with your notes, the next slide and **Back** and **Next** below. In Sequence, the preview is on top and the timeline below.
-- **Lolly Design, Design System Setup and Assets.** In Lolly Design, the inspector, the layers and the export panel are tabs beside the canvas. The tools stand along the canvas's outer edge, under your drawing hand. When the tools do not fit, the column scrolls and a fade with an arrow shows which way the rest are. On the table, the tools run along the foot of the canvas. Lolly Design System Setup keeps the Board on one side and the room you open on the other. In Assets, an asset's details open beside the library, so the next tap shows the next asset in the same place.
-- **Nothing on the crease.** On a reported fold, a dialog opens on the page that holds the controls. So do the search box at the foot of the home screen and its results. A flat screen keeps them in the middle.
-- **Folding loses nothing.** Folding, unfolding or turning the device keeps your document, your selection, the zoom and the field you were typing in, with the cursor in place.
-
-The outer screen of a foldable keeps the phone layout above, and so does a Lolly window in one half of a split screen.
+To choose the side for the controls, open **Settings → Accessibility** and set **Dominant hand**. In a right-to-left language the sides are mirrored.
 
 <!--i:eti-smile-->
 ## Settings, sound and comfort
 
-**Settings**, at the foot of the home screen, holds your details, your design systems, accessibility, storage and offline downloads. [Lolly Settings](/info/dashboard.html) maps every tab.
+**Settings**, in your avatar menu, holds your details, your design systems, accessibility, storage and offline downloads. [Lolly Settings](/info/dashboard.html) maps every tab.
 
 - **Your details and headshot** fill in any tool built to use them, such as an email signature or a badge. [Profiles](/info/profile.html) covers them.
 - **Accessibility** has four comfort switches: **Reduce motion**, **Hide colourful previews**, **High contrast** and **Large text**. They change the app around your work, never a tool canvas or an export. Beside them, **Dominant hand** chooses which side the controls take in two panes.
 - **Sound** plays gentle assistive sounds for your actions, and **Neurospicy Mode** plays a calm focus track. Both are off until you turn them on in **Settings → Accessibility** or the profile menu. The **Sound shape** slider under the Sound switch moves the sounds from soft, round drops (Bouba) to dry ticks and scratches (Kiki), with Lolly's chimes in the middle. Neurospicy's tracks include Lolly's generated stations: **Lolly Sings** and its genres, and three **Lofi stations**. The stations make endless music as they play. Each has controls for drums and texture (and mood, on Lofi), a link to share the tune you are hearing and a button that saves the tune to your assets. [Generated music](/info/generated-music.html) explains how a tune is made. **Music generator** under Tools (`#/music`) lets you shape one.
 - **Available offline** downloads the rest of the app, your tools, the catalogue and the guides before you lose the connection. To install Lolly as a web app, use your browser's install button, or *Add to Home Screen* on a phone. The installed app runs full screen and updates itself when you are back online.
-- **Performance UI**, under **Settings → Feature flags**, gives the app a simpler look that is cheaper to draw. Tool canvases and exports stay the same. On a slow device, Lolly turns the look on by itself and says why, with **Undo** and **Keep** ([Performance UI](/info/configuration.html#curating-what-people-see)).
+- **Performance UI**, under **Settings → Additional options**, gives the app a simpler look that is cheaper to draw. Tool canvases and exports stay the same. On a slow device, Lolly turns the look on by itself and says why, with **Undo** and **Keep** ([Performance UI](/info/configuration.html#curating-what-people-see)).
 - **Storage** shows what Lolly keeps on this device. [If you clear your browser data](/info/find-your-work.html#if-you-clear-your-browser-data) explains what clearing removes, and the [Privacy Policy](/info/privacy.html) lists everything the app fetches or sends.
 
 ::: note If a view fails to load after an update

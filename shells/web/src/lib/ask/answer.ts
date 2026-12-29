@@ -2,20 +2,25 @@
 /**
  * The Ask answer orchestrator (plans/103 M0).
  *
- * One question in, one assembled answer out. Both retrievals always run; the
- * intent only orders the presentation (answer.ts returns the parts, the view
- * lays them out). The best-matching published section keeps its prose and media.
+ * One question in, one assembled answer out. An everyday question opens the section
+ * listed for it (docs/ask-questions.json); any other goes to the ranking. Both
+ * retrievals always run; the intent only orders the presentation (answer.ts returns the
+ * parts, the view lays them out). The best section keeps its prose and media.
  * If unavailable, the English Markdown twin supplies the full text; the index's
  * 240-char snippet is the last fallback. Every answer links to its source.
  * Answers are verbatim docs content, with nothing generated.
  */
+import { LANG_META } from '../../../../../engine/src/lang.ts';
 import { currentLang } from '../../i18n.ts';
 import { tokenize } from '../search/match.ts';
-import { docsAppHrefFor, loadDocsIndex, type DocsRecord } from '../search/docs-index.ts';
+import { docsAppHrefFor, docsBase, loadDocsIndex, type DocsRecord } from '../search/docs-index.ts';
 import { askLookup, type AskIntent } from './intent.ts';
 import { alignPage } from './chunks.ts';
 import { renderAnswerMd } from './render-md.ts';
 import { retrieveDocsSections, retrieveProviderHits, type ProviderHitGroup } from './retrieve.ts';
+import { answerAction, exampleHref, type AskAction } from './action.ts';
+import { answerCard } from './answer-card.ts';
+import { knownQuestion, questionFor } from './questions.ts';
 
 /** How the primary answer's page/section is named under the extracted text. */
 export interface AskCitation { page: string; pageTitle: string; heading: string }
@@ -31,6 +36,13 @@ export interface AskPrimary {
   href: string;
   /** True when only the 240-char index snippet was available (no full section). */
   fromSnippet: boolean;
+  /** The language and direction the text is written in. */
+  lang?: string;
+  dir?: string;
+  /** A picture from the same page, when the section has none of its own. */
+  picture?: string;
+  /** The tool or place that does the job. */
+  action?: AskAction | null;
 }
 
 /** One assembled answer. */
@@ -38,6 +50,8 @@ export interface AskAnswer {
   intent: AskIntent;
   /** The extracted documentation section, or null when nothing matched the docs. */
   primary: AskPrimary | null;
+  /** The question was one of the everyday ones, so the section is the listed answer. */
+  listed?: boolean;
   /** Other matching sections, offered as follow-up links. */
   related: DocsRecord[];
   /** Grouped in-app hits (tools, settings, places…) for navigate/make intents. */
@@ -49,7 +63,13 @@ export interface AskAnswer {
 }
 
 /** How many related sections to offer under the primary answer. */
-const RELATED_MAX = 4;
+const RELATED_MAX = 3;
+
+/** How many ranked sections to choose those from. */
+const CANDIDATES = 40;
+
+/** Below this share of the question's words, a section is a guess and not an answer. */
+const COVERAGE_MIN = 0.5;
 
 // The full-text twins are English-only static files - fetched once each, cached
 // for the session (a missing twin resolves to null, never an error).
@@ -72,46 +92,69 @@ export function _resetTwinCache(): void {
 export async function answerQuestion(raw: string, opts?: { refinedFrom?: string; rawQuery?: string }): Promise<AskAnswer> {
   const tokens = tokenize(raw);
   const { intent, terms } = askLookup(tokens);
-  const [docHits, toolHits] = await Promise.all([
-    retrieveDocsSections(tokens, RELATED_MAX + 1, raw),
+  const [known, ranked, toolHits] = await Promise.all([
+    knownQuestion(raw),
+    retrieveDocsSections(tokens, CANDIDATES, raw),
     retrieveProviderHits(tokens, terms),
   ]);
 
+  const [path, anchor = ''] = known?.open.split('#') ?? [];
+  const listed = known ? (await loadDocsIndex()).find((e) => e.rec.p === path && e.rec.a === anchor)?.rec : undefined;
+  const found = ranked.map((hit) => hit.rec);
+  const guess = !listed && (ranked[0]?.coverage ?? 1) < COVERAGE_MIN;
+  let top = listed ?? (guess ? undefined : found[0]);
+
   let primary: AskPrimary | null = null;
-  const related: DocsRecord[] = [];
-
-  if (docHits.length) {
-    const top = docHits[0]!.rec;
-    const href = docsAppHrefFor(top);
-
+  if (top) {
     const { loadDocSection } = await import('./doc-section.ts');
-    const sectionHtml = await loadDocSection(top);
+    let section = await loadDocSection(top);
+    if (!section && !top.x) {
+      // A heading with no text of its own: its first subsection has the answer.
+      const records = (await loadDocsIndex()).map((e) => e.rec);
+      const next = records[records.indexOf(top) + 1];
+      if (next?.p === top.p) { section = await loadDocSection(next); if (section) top = next; }
+    }
     // Markdown remains available when a published page is missing or offline.
     let sectionMd: string | null = null;
-    if (sectionHtml === null && currentLang() === 'en') {
+    if (!section && currentLang() === 'en') {
       const twin = await loadTwin(top.p);
       if (twin) {
-        const pageRecs = (await loadDocsIndex()).filter((pr) => pr.rec.p === top.p).map((pr) => pr.rec);
-        const idx = pageRecs.findIndex((r) => r.a === top.a && r.h === top.h);
+        const pageRecs = (await loadDocsIndex()).filter((pr) => pr.rec.p === top!.p).map((pr) => pr.rec);
+        const idx = pageRecs.findIndex((r) => r.a === top!.a && r.h === top!.h);
         if (idx >= 0) sectionMd = alignPage(twin, pageRecs)[idx] ?? null;
       }
     }
 
+    const html = section?.html ?? renderAnswerMd(sectionMd ?? top.x);
+    const lang = section?.lang ?? (docsBase(currentLang()) === '/info' ? 'en' : currentLang());
+    const card = section ? answerCard(html, lang) : null;
     primary = {
-      html: sectionHtml ?? renderAnswerMd(sectionMd ?? top.x),
-      fromPage: sectionHtml !== null,
+      html,
+      fromPage: !!section,
       citation: { page: top.p, pageTitle: top.t, heading: top.h },
-      href,
-      fromSnippet: sectionHtml === null && sectionMd === null,
+      href: docsAppHrefFor(top),
+      fromSnippet: !section && sectionMd === null,
+      lang,
+      dir: section?.dir ?? (lang === 'en' ? 'ltr' : LANG_META[currentLang()].dir ?? 'ltr'),
+      picture: section?.picture ?? '',
+      action: await answerAction(
+        top,
+        known ?? await questionFor(top.a ? `${top.p}#${top.a}` : top.p),
+        card?.tryHref ?? '',
+        exampleHref(card?.picture || section?.picture || ''),
+      ),
     };
-    for (const dh of docHits.slice(1, RELATED_MAX + 1)) related.push(dh.rec);
   }
+  // The listed section was chosen by a person, so the rest of its guide is nearer to the
+  // question than a page that shares a word with it.
+  const near = (rec: DocsRecord): number => Number(!!listed && rec.p !== top?.p);
+  const related = found.filter((rec) => rec !== top).sort((a, b) => near(a) - near(b)).slice(0, RELATED_MAX);
 
   return {
     // A bare matching asset name is a lookup too. Keep questions docs-first.
     intent: intent === 'docs' && toolHits.some(g => g.group === 'catalog')
       && !/^(how|why|what|when|which|who|can|could|is|are|do|does)$/.test(terms[0] ?? '') ? 'find' : intent,
-    primary, related, toolHits,
+    primary, related, toolHits, listed: !!listed,
     ...(opts?.refinedFrom ? { refinedFrom: opts.refinedFrom } : {}),
     ...(opts?.rawQuery ? { rawQuery: opts.rawQuery } : {}),
   };

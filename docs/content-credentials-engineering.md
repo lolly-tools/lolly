@@ -1,6 +1,6 @@
 # Content Credentials engineering
 
-For what a reader sees, start with [Content Credentials](/info/content-credentials-identity.html) and [What Lolly Verify checks](/info/what-verify-checks.html). To deploy the CA, the canonical runbook is the [CA README](https://github.com/lolly-tools/lolly/blob/main/services/ca/README.md).
+Lolly signs a file on your device, with the device's own key or with a certificate from a certificate authority. For what a reader sees, start with [Content Credentials](/info/content-credentials-identity.html) and [What Lolly Verify checks](/info/what-verify-checks.html). To deploy the CA, the canonical runbook is the [CA README](https://github.com/lolly-tools/lolly/blob/main/services/ca/README.md).
 
 ::: note Versions and line numbers
 CA-issued signing first shipped at engine 1.11, and the capability bridge only grows, so everything here still holds. The verifier reads C2PA 1.x and 2.x claims, and Lolly writes 2.x by default. Read the live `ENGINE_VERSION` in `engine/src/version.ts` and `engine/CHANGELOG.md` rather than a number pinned here. Source line numbers are left out because they drift: search for the named symbol.

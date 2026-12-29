@@ -280,7 +280,9 @@ export function bundleRepoDirs({ outDirDefault, mode, seedProfile, iosAppStore =
 export function pruneEmbeddedDownloads({ outDirDefault, iosAppStore = isIosAppStoreBuild() }) {
   const RUNTIME_FETCHED = ['models'];
   const NEVER_READ_IN_APP = ['info/og'];
-  const IOS_INSTALLER_DOCS = ['info/install.html', 'info/install.md', 'info/start/install.html', 'info/start/install.md'];
+  // The guides that offer downloads for other platforms, at their short and full addresses.
+  const INSTALLER_PAGES = ['install', 'android', 'mac', 'windows', 'linux'].flatMap(slug => [`${slug}.html`, `${slug}.md`, `start/${slug}.html`, `start/${slug}.md`]);
+  const IOS_INSTALLER_DOCS = INSTALLER_PAGES.map(rel => `info/${rel}`);
   return {
     name: 'prune-embedded-downloads',
     writeBundle(options) {
@@ -296,7 +298,7 @@ export function pruneEmbeddedDownloads({ outDirDefault, iosAppStore = isIosAppSt
         if (existsSync(infoDir)) {
           for (const entry of readdirSync(infoDir, { withFileTypes: true })) {
             if (!entry.isDirectory()) continue;
-            for (const rel of ['install.html', 'install.md', 'start/install.html', 'start/install.md']) {
+            for (const rel of INSTALLER_PAGES) {
               rmSync(join(infoDir, entry.name, rel), { force: true });
             }
           }
@@ -345,8 +347,9 @@ export function assertDistState({ outDirDefault, mode, iosAppStore = isIosAppSto
       mustNot('models', 'runtime-downloaded models must never embed (pruneEmbeddedDownloads)');
       mustNot('info/og', 'the docs link-preview cards must never embed (pruneEmbeddedDownloads)');
       if (iosAppStore) {
-        mustNot('info/install.html', 'external binary installer download page must never embed on iOS');
-        mustNot('info/start/install.html', 'external binary installer download page must never embed on iOS');
+        for (const slug of ['install', 'android', 'mac', 'windows', 'linux']) {
+          for (const rel of [`info/${slug}.html`, `info/start/${slug}.html`]) mustNot(rel, 'external binary installer download page must never embed on iOS');
+        }
         const toolIndex = JSON.parse(readFileSync(join(outDir, 'catalog/tools/index.json'), 'utf8'));
         if (Array.isArray(toolIndex?.tools)) {
           const unlistedInIndex = toolIndex.tools.find((t) => t?.listed === false);

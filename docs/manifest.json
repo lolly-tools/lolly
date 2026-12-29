@@ -50,6 +50,7 @@
     {
       "slug": "index",
       "title": "Lolly: information and documentation",
+      "description": "Lolly is a free, open-source app for graphics, documents, video and print that follow your brand. Read the guides or open the app.",
       "src": "site.md",
       "isLanding": true,
       "section": "start",
@@ -62,6 +63,9 @@
     {
       "slug": "quickstart",
       "title": "Start",
+      "searchTitle": "Get started with Lolly",
+      "keywords": "getting started, tutorial, how to start, help",
+      "description": "Open Lolly in a browser, make your first file, then add your logo, colours and fonts. You need no account and nothing to install.",
       "src": "quickstart.md",
       "isHub": true,
       "section": "start",
@@ -70,7 +74,36 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "First steps",
-      "headingId": "quickstart"
+      "headingId": "quickstart",
+      "description": "Open a finished piece, change the words and export your own. Then add your brand, bring in your files and make many from one spreadsheet. No account needed."
+    },
+    {
+      "slug": "examples",
+      "title": "Examples",
+      "searchTitle": "Examples of posters, slides, charts and signs",
+      "keywords": "gallery, inspiration, ideas, flyer, invitation",
+      "src": "examples.md",
+      "description": "Posters, tickets, signs, social posts, slides, charts, maps, certificates and QR codes made in Lolly. Open one, change the words and export your own.",
+      "section": "start",
+      "path": "start/examples",
+      "icon": "photos",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "First steps"
+    },
+    {
+      "slug": "whats-new",
+      "title": "What's new",
+      "searchTitle": "What's new in Lolly",
+      "keywords": "release notes, changelog, new features, updates",
+      "src": "whats-new.md",
+      "description": "New in Lolly: 98 free photos, 41 landscapes in 3D, camera flights through a drawing, maps of any city, edits by asking and one invite link for a team.",
+      "section": "start",
+      "path": "start/whats-new",
+      "icon": "star",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "First steps"
     },
     {
       "slug": "what-is-lolly",
@@ -123,14 +156,15 @@
     {
       "slug": "make-something",
       "title": "Make your first file",
+      "keywords": "first file, beginner, quote card, podcast",
       "src": "make-something.md",
-      "description": "Make a QR code for a web address, download it, check that it scans, and save an editable copy you can reopen from Projects. No account needed.",
+      "description": "Change a quote card, download the picture and keep a copy you can edit later. Three short steps in the browser or the app, with no account.",
       "section": "start",
       "path": "start/make-something",
       "icon": "pentool",
       "aliases": [],
       "tools": [
-        "qr-code"
+        "quote-card"
       ],
       "contentLicense": "CC-BY-SA-4.0",
       "renderer": "renderMakeSomethingPage",
@@ -163,6 +197,8 @@
     {
       "slug": "faq",
       "title": "Questions & answers",
+      "searchTitle": "Questions and answers about Lolly",
+      "keywords": "price, pricing, cost, free, subscription, trial, license, account",
       "src": "faq.md",
       "description": "The things people ask most: why it is free, where your files go, why everything is green, how to get the apps, what to do about WebGPU and who made Lolly.",
       "section": "start",
@@ -176,6 +212,7 @@
     {
       "slug": "organisation",
       "title": "Use Lolly at your organisation",
+      "keywords": "organization, company, enterprise, team, sign in, login",
       "src": "organisation.md",
       "description": "Reach your organisation's Lolly, sign in and see what changes with Lolly Work. What stays on your device, and how to leave.",
       "section": "start",
@@ -190,19 +227,119 @@
     },
     {
       "slug": "install",
-      "title": "Install Lolly",
+      "title": "Lolly on your device",
+      "searchTitle": "Download Lolly for desktop and phone",
+      "keywords": "download, windows, mac, linux, android, apk, ios, app store, desktop app, phone app",
       "src": "install.md",
-      "description": "Every way to get Lolly: the Mac and Windows apps, the App Store, the Android APK, Linux packages, YunoHost and the container image, and how to check a download.",
+      "description": "Use Lolly on an iPhone, iPhone Duo, iPad, Android phone, Mac, Windows or Linux computer, or open it in any browser. Get the app or start with no download.",
       "section": "start",
       "path": "start/install",
-      "icon": "download",
+      "icon": "phone",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "First steps"
+      "group": "On your device"
+    },
+    {
+      "slug": "iphone",
+      "title": "Lolly on iPhone",
+      "src": "iphone.md",
+      "description": "Make posters, charts, quote cards and maps on an iPhone with a free app and no account. Gestures, Siri, Files and three designs you can open and edit.",
+      "section": "start",
+      "path": "start/iphone",
+      "icon": "phone",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "iphone-duo",
+      "title": "Lolly on iPhone Duo",
+      "src": "iphone-duo.md",
+      "description": "A design app for the folding iPhone Duo: controls on one half and your work on the other, a table layout and slides with your notes below the fold.",
+      "section": "start",
+      "path": "start/iphone-duo",
+      "icon": "foldable",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "ipad",
+      "title": "Lolly on iPad",
+      "src": "ipad.md",
+      "description": "A free design app for iPad with touch, pencil drawing and keyboard shortcuts. Make posters, charts, certificates and slides in your own colours.",
+      "section": "start",
+      "path": "start/ipad",
+      "icon": "tablet",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "android",
+      "title": "Lolly on Android",
+      "src": "android.md",
+      "description": "Make posters, charts, maps and QR codes on an Android phone or a foldable. Install Lolly from Chrome or download the APK. Free, with no account.",
+      "section": "start",
+      "path": "start/android",
+      "icon": "phone",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "mac",
+      "title": "Lolly on Mac",
+      "src": "mac.md",
+      "description": "Download Lolly for a Mac with Apple silicon, or open it in Safari or Chrome. Quick Look, Spotlight, the menu bar icon and keyboard shortcuts.",
+      "section": "start",
+      "path": "start/mac",
+      "icon": "laptop",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "windows",
+      "title": "Lolly on Windows",
+      "src": "windows.md",
+      "description": "Install Lolly on Windows from Edge or Chrome, or download the installer. Open design files from Explorer, record the screen and work offline.",
+      "section": "start",
+      "path": "start/windows",
+      "icon": "laptop",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "linux",
+      "title": "Lolly on Linux",
+      "src": "linux.md",
+      "description": "Install Lolly on Linux from your browser, or get a package for openSUSE, Debian, Ubuntu or Arch, a Flatpak or an AppImage. With the commands to run.",
+      "section": "start",
+      "path": "start/linux",
+      "icon": "terminal",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "browser",
+      "title": "Lolly in a browser",
+      "src": "browser.md",
+      "description": "Make graphics, charts and slides in Chrome, Edge, Firefox or Safari with nothing to install and no account. Share a piece by copying its link.",
+      "section": "start",
+      "path": "start/browser",
+      "icon": "globe",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
     },
     {
       "slug": "supported-environments",
       "title": "Supported environments",
+      "searchTitle": "Browsers and devices that run Lolly",
+      "keywords": "chrome, safari, firefox, edge, webgpu, gpu, requirements",
       "src": "supported-environments.md",
       "description": "Where the web app's WebGPU check has been tested, what to try when your browser is refused and the qualification evidence behind each result.",
       "section": "start",
@@ -210,11 +347,14 @@
       "icon": "check",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "First steps"
+      "group": "On your device"
     },
     {
       "slug": "creators",
       "title": "Create",
+      "searchTitle": "Make graphics, video, print and documents",
+      "keywords": "poster, flyer, leaflet, banner, graphic, picture, infographic, logo, wallpaper",
+      "description": "Guides for making graphics, video, print and documents in Lolly: tools, templates, design systems, motion, music and export.",
       "src": "creators.md",
       "isHub": true,
       "section": "create",
@@ -228,6 +368,7 @@
     {
       "slug": "using",
       "title": "Using Lolly",
+      "keywords": "remove background, projects, folders, upload, share link",
       "src": "using.md",
       "section": "create",
       "path": "create/using",
@@ -240,6 +381,7 @@
     {
       "slug": "design",
       "title": "Lolly Design: the free canvas",
+      "keywords": "poster, flyer, slides, presentation, pitch deck, graphic design, canvas, artboard",
       "src": "design.md",
       "description": "Build layouts, decks and motion on Lolly Design's free canvas: shape boxes, draw paths, place 3D scenes and tools, add a timeline and present.",
       "section": "create",
@@ -253,8 +395,27 @@
       "group": "Design and templates"
     },
     {
+      "slug": "qr-codes",
+      "title": "Make a QR code with your logo",
+      "searchTitle": "Free QR code generator with your logo",
+      "keywords": "qr code generator, qr code maker, barcode, wifi qr code",
+      "src": "qr-codes.md",
+      "description": "Make a QR code in your colours with your logo in the centre. Free, with no account, no expiry and no tracking link. Download SVG, PDF or PNG.",
+      "section": "create",
+      "path": "create/qr-codes",
+      "icon": "photos",
+      "aliases": [],
+      "tools": [
+        "qr-code"
+      ],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Design and templates"
+    },
+    {
       "slug": "builders",
       "title": "Automate",
+      "searchTitle": "Automate design with links, the CLI and MCP",
+      "description": "Make files with Lolly from a link, a script, the command line or an AI agent, and build tools and design systems of your own.",
       "src": "builders.md",
       "isHub": true,
       "section": "build",
@@ -268,9 +429,10 @@
     {
       "slug": "operators",
       "title": "Manage",
+      "searchTitle": "Manage Lolly for your organisation",
       "src": "operators.md",
       "isHub": true,
-      "description": "Run Lolly for a team with Lolly Work: access, roles and policy, shared assets, approvals and the data each part keeps.",
+      "description": "A tour of Lolly Work for the people who run it: invite a team, connect a library, approve work, set up partners, update and back up.",
       "section": "manage",
       "path": "manage/organisation-management",
       "icon": "checklist",
@@ -320,6 +482,7 @@
     {
       "slug": "trust",
       "title": "Trust",
+      "searchTitle": "Privacy, security and Content Credentials",
       "src": "trust.md",
       "isHub": true,
       "description": "Where your content comes from, how to check it yourself, and what happens to your data. The claims on this site with the mechanism that enforces each one.",
@@ -347,6 +510,7 @@
     {
       "slug": "tenets",
       "title": "Tenets",
+      "searchTitle": "Lolly's vision, values and mission",
       "author": "Andy Fitzsimon",
       "src": "tenets.md",
       "register": "stage",
@@ -376,6 +540,7 @@
     {
       "slug": "creative-rights",
       "title": "Creative rights and credits",
+      "keywords": "license, licensing, copyright, attribution, creative commons",
       "src": "creative-rights.md",
       "register": "stage",
       "description": "How Lolly records a source licence, works out what it asks of the use you are making, writes the credit into the file, and tells you the part only you can do.",
@@ -389,6 +554,7 @@
     {
       "slug": "create-a-tool",
       "title": "Share a design with rules",
+      "searchTitle": "Turn a design into a template with rules",
       "src": "create-a-tool.md",
       "description": "Turn a Lolly Design document into a portable tool: choose editable inputs and limits, connect names across assets, offer themes and layouts, then share it.",
       "section": "create",
@@ -428,6 +594,7 @@
     {
       "slug": "training-creators",
       "title": "Build a course",
+      "keywords": "e-learning, lms, course authoring",
       "src": "training-creators.md",
       "description": "Turn project material into a training course: arrange lessons, write text and practice quizzes, add media, preview as a learner and export a ZIP.",
       "section": "create",
@@ -440,6 +607,8 @@
     {
       "slug": "ai-agents",
       "title": "AI Agents",
+      "searchTitle": "Make on-brand files with an AI agent",
+      "keywords": "claude, chatgpt, automation, llm, agent skill",
       "src": "ai-agents.md",
       "description": "Have an AI agent make on-brand files with Lolly: pick a link, the CLI, the MCP server or an open document, then make a first render.",
       "section": "build",
@@ -464,6 +633,7 @@
     {
       "slug": "training-delivery",
       "title": "Deliver and update a course",
+      "keywords": "scorm, xapi, lms, e-learning",
       "src": "training-delivery.md",
       "description": "Choose a course format for each LMS or website, publish and test the package, release new versions and fix the problems people meet most.",
       "section": "create",
@@ -476,6 +646,8 @@
     {
       "slug": "templates",
       "title": "Templates",
+      "searchTitle": "Save and reuse design templates",
+      "keywords": "poster template, social media template, presets",
       "src": "templates.md",
       "description": "Saved starting points for a tool: how to keep one, how to open a tool on it every time, and how yours sit beside the ones a tool ships with.",
       "section": "create",
@@ -488,6 +660,7 @@
     {
       "slug": "content-factory",
       "title": "Content Matrix and Campaign Factory",
+      "searchTitle": "Make a campaign from one table",
       "src": "content-factory.md",
       "description": "A visual first-timer guide for content teams scaling one campaign table across channels, sizes, languages and colourways, reviewing exceptions only, and scheduling signed Release Packets.",
       "section": "create",
@@ -504,6 +677,8 @@
     {
       "slug": "batch",
       "title": "Lolly Batch and Lolly Multi-edit",
+      "searchTitle": "Make many designs from a spreadsheet",
+      "keywords": "certificate, name badge, mail merge, csv, excel, spreadsheet, bulk, translate",
       "src": "batch.md",
       "description": "Make many versions of one design from rows or a spreadsheet with Lolly Batch, or edit up to eight saved designs side by side with Lolly Multi-edit.",
       "section": "create",
@@ -516,6 +691,8 @@
     {
       "slug": "brand-studio",
       "title": "Lolly Design System Setup",
+      "searchTitle": "Set up your brand colours, fonts and logo",
+      "keywords": "brand colors, color palette, brand kit, logo, fonts, typography, upload font, customize",
       "src": "brand-studio.md",
       "section": "create",
       "path": "create/brand-studio",
@@ -528,6 +705,7 @@
     {
       "slug": "onboard-a-brand",
       "title": "From brand guidelines to a design system",
+      "keywords": "brand guidelines, style guide, brand book",
       "src": "onboard-a-brand.md",
       "description": "Take an organisation's marks, colours, typefaces and rules from its standards into a Lolly design system, and check the result on a real piece.",
       "section": "create",
@@ -553,7 +731,7 @@
       "slug": "kinds-of-communication",
       "title": "One brand, several kinds of communication",
       "src": "kinds-of-communication.md",
-      "description": "Campaigns, offers, notices, local and partner pieces under one master brand: what each keeps fixed, what Lolly holds today and what it does not do yet.",
+      "description": "Give each kind of communication its own look under one master brand: campaigns, offers, notices, local pieces and pieces made with a partner.",
       "section": "create",
       "path": "create/kinds-of-communication",
       "icon": "layers",
@@ -567,6 +745,8 @@
     {
       "slug": "colourways",
       "title": "Colourways",
+      "searchTitle": "Colourways: a brand colour for each design",
+      "keywords": "colorways, color, colors, brand colors, color scheme, theme, dark mode",
       "src": "colourways.md",
       "description": "Keep several lead colours in one design system, choose one for each piece, and see what follows the canonical one. Lolly Demo ships six.",
       "section": "create",
@@ -579,6 +759,8 @@
     {
       "slug": "partners",
       "title": "Working with partners",
+      "searchTitle": "Share your brand with partners and sponsors",
+      "keywords": "sponsor logos, logo wall, co-branding, reseller",
       "src": "partners.md",
       "section": "create",
       "path": "create/partners",
@@ -594,6 +776,8 @@
     {
       "slug": "brand-page",
       "title": "Brand pages",
+      "searchTitle": "Publish a brand page and press kit",
+      "keywords": "press kit, media kit, brand guidelines, brand portal",
       "src": "brand-page.md",
       "description": "Publish one folder that works as a press kit and an agent kit: logos, colours, type, rules and examples, with a list of what the rights on record hold back.",
       "section": "create",
@@ -606,6 +790,7 @@
     {
       "slug": "3d-studio",
       "title": "Lolly 3D Studio",
+      "searchTitle": "Make a 3D scene from SVG artwork",
       "src": "3d-studio.md",
       "description": "Stage SVG artwork and meshes with materials, lighting, depth of field and transparent shadows.",
       "section": "create",
@@ -621,6 +806,8 @@
     {
       "slug": "diagrams",
       "title": "Diagrams",
+      "searchTitle": "Make a diagram from cards, text or a table",
+      "keywords": "flowchart, org chart, mind map, mermaid",
       "src": "diagrams.md",
       "description": "Build an editable diagram from cards, text or a table. Style the cards and connections, then export a still or a video.",
       "section": "create",
@@ -636,6 +823,8 @@
     {
       "slug": "chart",
       "title": "Lolly Chart",
+      "searchTitle": "Make a chart in your brand from a table",
+      "keywords": "graph, bar chart, pie chart, line chart, infographic, data visualization",
       "src": "chart.md",
       "description": "Paste a table and draw it in your design system: vector charts, statistical plots, 3-D scenes and flights, from 43 templates to 20 export formats.",
       "section": "create",
@@ -651,6 +840,7 @@
     {
       "slug": "find-your-work",
       "title": "Find and recover your work",
+      "keywords": "lost file, recover, backup, history, undo",
       "src": "find-your-work.md",
       "description": "Where your saved work, downloads and earlier versions are, and how to move everything to another device.",
       "section": "create",
@@ -663,6 +853,8 @@
     {
       "slug": "sync",
       "title": "Sync your devices",
+      "searchTitle": "Sync work with Dropbox, Drive or Nextcloud",
+      "keywords": "backup, dropbox, google drive, onedrive, icloud, nextcloud",
       "src": "sync.md",
       "description": "Keep your work the same on every device through storage you choose - Dropbox, Google Drive, OneDrive, your own Nextcloud or S3 - with no Lolly server.",
       "section": "create",
@@ -687,6 +879,8 @@
     {
       "slug": "dashboard",
       "title": "Settings",
+      "searchTitle": "Where to find each Lolly setting",
+      "keywords": "preferences, dark mode, language, storage, clear data",
       "src": "dashboard.md",
       "section": "create",
       "path": "create/dashboard",
@@ -699,6 +893,8 @@
     {
       "slug": "profile",
       "title": "Profiles",
+      "searchTitle": "Your profile: details Lolly fills in for you",
+      "keywords": "name badge, email signature, business card details, headshot",
       "src": "profile.md",
       "description": "The working identity Lolly creates as - your name, role and contact details, filled into tools automatically and stored on your own device.",
       "section": "create",
@@ -723,6 +919,7 @@
     {
       "slug": "favourites",
       "title": "Your favourites",
+      "keywords": "favorites, starred, bookmarks",
       "src": "favourites.md",
       "section": "create",
       "path": "create/favourites",
@@ -735,6 +932,7 @@
     {
       "slug": "design-import",
       "title": "Import a design",
+      "searchTitle": "Open Figma, Illustrator and Photoshop files",
       "src": "design-import.md",
       "description": "Open a Figma, Penpot, Illustrator, InDesign, Photoshop or SVG file in Lolly Design as editable layers, on your device, on your design system.",
       "section": "create",
@@ -763,6 +961,8 @@
     {
       "slug": "darkroom",
       "title": "Lolly Darkroom",
+      "searchTitle": "Colour grade photos and video in Lolly",
+      "keywords": "color grading, photo editor, photo filter, lut, film look",
       "src": "darkroom.md",
       "description": "Grade photos and video with film looks, LUTs, Adobe presets and your design system colours, then reuse the look.",
       "section": "create",
@@ -778,6 +978,8 @@
     {
       "slug": "rebrand",
       "title": "Rebrand a deck",
+      "searchTitle": "Rebrand a PowerPoint or PDF deck",
+      "keywords": "slides, presentation, powerpoint, pptx, keynote, google slides, corporate deck",
       "src": "rebrand.md",
       "description": "Move a PowerPoint or PDF deck someone else made onto your design system, on your device: review what Lolly Rebrand suggests for each slide, decide.",
       "section": "create",
@@ -790,6 +992,8 @@
     {
       "slug": "formats",
       "title": "Formats",
+      "searchTitle": "Every file format Lolly opens and makes",
+      "keywords": "file types, extensions, supported files, converter",
       "src": "formats.md",
       "description": "Every file format Lolly reads, every format it writes and the ones it does both ways, with a plain-language card behind every chip.",
       "section": "create",
@@ -842,6 +1046,7 @@
     {
       "slug": "colour-engine",
       "title": "Colour in the engine",
+      "keywords": "color engine, color management, icc, cmyk, oklch",
       "src": "colour-engine.md",
       "description": "How Lolly reads every CSS colour, does its maths in OKLab and writes sRGB, CMYK or Rec.2100 PQ.",
       "section": "build",
@@ -854,6 +1059,7 @@
     {
       "slug": "hdr-editing",
       "title": "Wide colour and HDR editing",
+      "keywords": "wide color, color grading, hdr, p3",
       "src": "hdr-editing.md",
       "description": "Keep original image and video precision, use authored P3 brand swatches, and choose HDR or SDR output.",
       "section": "create",
@@ -866,6 +1072,8 @@
     {
       "slug": "sequence-editor",
       "title": "The sequence editor",
+      "searchTitle": "Edit video on a timeline in Lolly Design",
+      "keywords": "video editor, trim video, captions, voiceover",
       "src": "sequence-editor.md",
       "section": "create",
       "path": "create/sequence-editor",
@@ -881,6 +1089,8 @@
     {
       "slug": "presenting",
       "title": "Presenting with camera",
+      "searchTitle": "Record your camera over slides",
+      "keywords": "slides, presentation, webcam",
       "src": "presenting.md",
       "description": "Prepare camera framing, a logo and captions over slides or Countdown, with private controls, saved scenes and local recording.",
       "section": "create",
@@ -896,6 +1106,7 @@
     {
       "slug": "integrations",
       "title": "Integrations",
+      "searchTitle": "Apps, libraries and services Lolly works with",
       "src": "integrations.md",
       "description": "The open source projects, design apps, libraries, channels and agents Lolly works with, each with a link to its guide.",
       "section": "create",
@@ -908,9 +1119,9 @@
     },
     {
       "slug": "casting",
-      "title": "Casting, streaming and dual-display output",
+      "title": "Show your work on a screen",
       "src": "casting.md",
-      "description": "Keep audience output clean across external displays, iPhone Duo, OBS browser sources, speaker routing, WHIP live push and opt-in Cast.",
+      "description": "Put slides, a line-up or a sign on a projector, TV or live stream, with your notes on your own screen. From a computer, iPhone, iPhone Duo or iPad.",
       "section": "create",
       "path": "create/casting",
       "icon": "monitor",
@@ -936,6 +1147,8 @@
     {
       "slug": "agenda",
       "title": "Agenda screens and programmes",
+      "searchTitle": "Event agenda screens and programmes",
+      "keywords": "event schedule, conference program, calendar",
       "src": "agenda.md",
       "description": "Turn an event programme into branded screens, an interactive page, video, calendars and PowerPoint slides.",
       "section": "create",
@@ -951,6 +1164,8 @@
     {
       "slug": "animating",
       "title": "Animating: keyframes, depth and a camera",
+      "searchTitle": "Animate a design with keyframes and a camera",
+      "keywords": "animation, motion graphics, gif, lottie",
       "src": "animating.md",
       "description": "Pose a box at one moment, lift it off the page, and fly a camera over the result - keyframes, depth, the scene camera and Lift layers, all on your device.",
       "section": "create",
@@ -966,6 +1181,7 @@
     {
       "slug": "background-music",
       "title": "Free background music generator",
+      "keywords": "royalty free music, podcast music, video music",
       "src": "background-music.md",
       "description": "Make free background music for videos, podcasts, streams and games in more than 50 genres, on your own device. Free for any use, even commercial, with credit.",
       "section": "create",
@@ -979,6 +1195,7 @@
     {
       "slug": "music-generator",
       "title": "Music generator",
+      "searchTitle": "Make your own music track, free with credit",
       "src": "music-generator.md",
       "description": "Make a track in any of Lolly's genres: shuffle, choose instruments, set the tune and the mix, then download an M4A or WAV file that is free to use with credit.",
       "section": "create",
@@ -1003,6 +1220,7 @@
     {
       "slug": "collaborate",
       "title": "Working together",
+      "searchTitle": "Edit a design live with someone else",
       "src": "collaborate.md",
       "description": "Edit a tool session with someone else: a private collab between two devices with no account or server, or a work collab through your organisation's Lolly Work.",
       "section": "create",
@@ -1016,7 +1234,7 @@
       "slug": "collaborating-with-agents",
       "title": "Collaborating with agents",
       "src": "collaborating-with-agents.md",
-      "description": "Use AI models and agents you already own on your phone, browser or computer to draft copy, fill charts, lift cutouts and co-edit designs while Lolly holds your brand rules steady.",
+      "description": "Use the AI model you already have, on a phone, in a browser or on a computer, to draft copy, fill charts and edit designs that follow your brand.",
       "section": "create",
       "path": "create/collaborating-with-agents",
       "icon": "sparkle",
@@ -1044,6 +1262,8 @@
     {
       "slug": "utilities",
       "title": "Utilities",
+      "searchTitle": "Compress, merge and sign PDFs, convert files",
+      "keywords": "compress pdf, merge pdf, split pdf, sign pdf, combine pdf, pdf editor, resize image, compress image, remove metadata, strip exif, gps location, scan barcode, screenshot, trim video, screen recorder",
       "src": "utilities.md",
       "description": "Fix a file on your device: share it safely, compare two versions, change its format, get the words out or check a colour.",
       "section": "create",
@@ -1069,6 +1289,8 @@
     {
       "slug": "exporting",
       "title": "Export a file",
+      "searchTitle": "Export PNG, SVG, PDF, PowerPoint and video",
+      "keywords": "favicon, app icon, ico, social media image size, print pdf, cmyk, bleed, crop marks, dpi, resolution, email signature",
       "src": "exporting.md",
       "section": "create",
       "path": "create/exporting",
@@ -1079,11 +1301,13 @@
       ],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Collaborate and export",
-      "description": "Pick the right format for a screen, a printer or another app, set its size and print marks, export many files at once, and see what travels with each file."
+      "description": "Pick the right format for a screen, a printer or another app, set its size and print marks, export many files at once and check what each file includes."
     },
     {
       "slug": "email",
       "title": "Email that sends",
+      "searchTitle": "Build HTML email newsletters",
+      "keywords": "newsletter, email template, html email",
       "src": "email.md",
       "section": "create",
       "path": "create/email",
@@ -1111,6 +1335,7 @@
     {
       "slug": "compare",
       "title": "Lolly compared, tool by tool",
+      "searchTitle": "Lolly compared with Canva, Adobe and Figma",
       "src": "compare.md",
       "description": "What runs on your device and what runs on a Lolly Work server, one page per product: Canva, Adobe, Figma, Penpot, brand portals, rendering APIs and converters.",
       "section": "create",
@@ -1123,6 +1348,8 @@
     {
       "slug": "compare-canva",
       "title": "Lolly and Canva",
+      "searchTitle": "Lolly, an open-source Canva alternative",
+      "keywords": "canva alternative, open source canva, free canva, self-hosted canva",
       "src": "compare-canva.md",
       "description": "Making an on-brand graphic without a subscription: where Lolly and Canva overlap, and what Canva does better today.",
       "section": "create",
@@ -1135,6 +1362,8 @@
     {
       "slug": "compare-adobe",
       "title": "Lolly and Adobe",
+      "searchTitle": "Lolly and Adobe apps compared",
+      "keywords": "adobe alternative, photoshop alternative, illustrator alternative, indesign alternative, adobe express, creative cloud",
       "src": "compare-adobe.md",
       "description": "Converting, exporting and signing files without a Creative Cloud account: where Lolly and Adobe overlap.",
       "section": "create",
@@ -1147,6 +1376,8 @@
     {
       "slug": "compare-figma",
       "title": "Lolly and Figma",
+      "searchTitle": "Lolly and Figma compared",
+      "keywords": "figma alternative, figma buzz",
       "src": "compare-figma.md",
       "description": "Laying out a design and turning it into a reusable output: where Lolly and Figma overlap, and what Figma does better.",
       "section": "create",
@@ -1159,6 +1390,8 @@
     {
       "slug": "compare-render-apis",
       "title": "Lolly and rendering APIs",
+      "searchTitle": "Self-hosted Bannerbear or Placid alternative",
+      "keywords": "bannerbear alternative, placid alternative, image generation api, render api",
       "src": "compare-render-apis.md",
       "description": "Running your own image production instead of a hosted rendering API like Bannerbear or Placid: what each does better, how the jobs line up.",
       "section": "create",
@@ -1171,6 +1404,8 @@
     {
       "slug": "compare-converters",
       "title": "Lolly and online file converters",
+      "searchTitle": "Convert files without uploading them",
+      "keywords": "online converter, file converter, image converter, pdf converter",
       "src": "compare-converters.md",
       "description": "Turning one file format into another on your own device, without uploading it to a stranger's server.",
       "section": "create",
@@ -1183,6 +1418,8 @@
     {
       "slug": "compare-penpot",
       "title": "Lolly and Penpot",
+      "searchTitle": "Lolly and Penpot: open-source design apps",
+      "keywords": "penpot alternative",
       "src": "compare-penpot.md",
       "description": "Two open-source answers to design work: where Lolly and Penpot overlap, what Penpot does better today, and how the two projects work together.",
       "section": "create",
@@ -1195,6 +1432,8 @@
     {
       "slug": "compare-brand-portals",
       "title": "Lolly and brand portals",
+      "searchTitle": "Lolly with a brand portal or DAM",
+      "keywords": "bynder, frontify, marq, brandfolder alternative, brand portal alternative",
       "src": "compare-brand-portals.md",
       "description": "Use Lolly alongside a brand portal or DAM: keep the approved library, make controlled outputs and understand where access, review and delivery sit.",
       "section": "create",
@@ -1246,6 +1485,8 @@
     {
       "slug": "design-tokens",
       "title": "Design Tokens",
+      "searchTitle": "DTCG design tokens in Lolly",
+      "keywords": "color tokens, brand colors, dtcg, tokens studio, style dictionary, css variables, theming",
       "src": "design-tokens.md",
       "description": "One named brand value feeds every tool, the colour picker and Penpot: where tokens come from, the DTCG format, how tools use them and how to theme the app.",
       "section": "build",
@@ -1295,7 +1536,7 @@
       "slug": "visual-intent",
       "title": "Start from what the piece has to do",
       "src": "visual-intent.md",
-      "description": "Say what a piece has to do, where it will be seen and what it has to say. Lolly chooses the tool for each surface, says why, with no model in the path.",
+      "description": "Describe what a piece is for and where people will see it. Lolly picks the tool for each size and gives the reason, without an AI model.",
       "section": "build",
       "path": "build/visual-intent",
       "icon": "document",
@@ -1306,6 +1547,7 @@
     {
       "slug": "glossary",
       "title": "Glossary",
+      "searchTitle": "Glossary of Lolly words",
       "src": "glossary.md",
       "description": "The words you meet in the app, such as design system, colourway, saved session and Lolly Work, then the builder words and what each is not.",
       "section": "start",
@@ -1332,6 +1574,7 @@
     {
       "slug": "constraints",
       "title": "Constraints",
+      "searchTitle": "How Lolly keeps every file on brand",
       "src": "constraints.md",
       "description": "Why output comes out right: inputs declared in the manifest, logic-less templates and brand values resolved from tokens, with the tests that enforce each.",
       "section": "build",
@@ -1344,6 +1587,7 @@
     {
       "slug": "determinism",
       "title": "Determinism",
+      "searchTitle": "Deterministic rendering: same inputs, same file",
       "src": "determinism.md",
       "description": "Same inputs, same file: one render path behind every shell, what is byte-reproducible and what is not, and the receipts for both.",
       "section": "build",
@@ -1356,8 +1600,9 @@
     {
       "slug": "reproducibility",
       "title": "Reproducibility",
+      "searchTitle": "Make the same file again from its URL",
       "src": "reproducibility.md",
-      "description": "The URL is the artifact: every input travels as parameters, so a link re-renders next year, and the limits of what a bare link can carry.",
+      "description": "A Lolly link has every input in its address, so you can draw the file again next year. What a link leaves out, and how to keep the rest.",
       "section": "build",
       "path": "build/reproducibility",
       "icon": "link",
@@ -1368,6 +1613,7 @@
     {
       "slug": "authoring-tools",
       "title": "Build a tool",
+      "searchTitle": "Build a Lolly tool: manifest and template",
       "src": "authoring-tools.md",
       "description": "Write a Lolly tool by hand: a working two-file tool, what each file in the folder does, and which guide covers each part of the manifest, template and hooks.",
       "section": "build",
@@ -1524,6 +1770,7 @@
     {
       "slug": "host-api",
       "title": "Host API",
+      "searchTitle": "Host API reference for Lolly tools",
       "src": "host-api.md",
       "description": "The host object a tool hook receives: what every shell provides, the optional APIs by job, and the rules for checking them.",
       "section": "build",
@@ -1536,8 +1783,10 @@
     {
       "slug": "url-mode",
       "title": "URL Mode",
+      "searchTitle": "Open and fill in any Lolly tool from a URL",
+      "keywords": "share link, query string, embed, deep link, image from url",
       "src": "url-mode.md",
-      "description": "Every Lolly tool opens from a link that holds your choices: read a link, use it on the command line, share, embed or automate, and pack a long one.",
+      "description": "Every Lolly tool opens from a link with your choices in the address. Read a link, use it on the command line, share, embed, automate or shorten one.",
       "section": "build",
       "path": "build/url-mode",
       "icon": "link",
@@ -1561,7 +1810,7 @@
       "slug": "url-parameters",
       "title": "Reserved URL parameters",
       "src": "url-parameters.md",
-      "description": "Every reserved word a Lolly link can carry, grouped by job, with where each one works and the page that explains it.",
+      "description": "Every reserved word you can put in a Lolly link, grouped by job, with where each one works and the page that explains the setting.",
       "section": "build",
       "path": "build/url-parameters",
       "icon": "link",
@@ -1572,6 +1821,7 @@
     {
       "slug": "url-export",
       "title": "Links that do something on open",
+      "keywords": "embed, iframe, auto download, print link",
       "src": "url-export.md",
       "description": "Links that download, copy, set a print size, present a deck, embed a tool or sample a timeline the moment they open.",
       "section": "build",
@@ -1585,7 +1835,7 @@
       "slug": "url-app-links",
       "title": "App links and deep links",
       "src": "url-app-links.md",
-      "description": "Open any view of the app from a link, launch the installed app with lolly://, and see what a shared link carries.",
+      "description": "Open any view of the app from a link, start the installed app with lolly:// and see what a shared link includes.",
       "section": "build",
       "path": "build/url-app-links",
       "icon": "link",
@@ -1596,6 +1846,7 @@
     {
       "slug": "cli",
       "title": "lolly CLI: create and process files",
+      "keywords": "command line, terminal, npm, install cli",
       "src": "cli.md",
       "section": "build",
       "path": "build/cli",
@@ -1656,6 +1907,7 @@
     {
       "slug": "cli-automation",
       "title": "CLI batch and automation",
+      "keywords": "github actions, ci, pipeline, csv, bulk",
       "src": "cli-automation.md",
       "description": "Render a spreadsheet of files, gate a catalog in CI, preflight print jobs and measure byte reproducibility, or hand jobs to Lolly Work.",
       "section": "build",
@@ -1681,7 +1933,7 @@
       "slug": "cli-signing",
       "title": "Signing from the terminal",
       "src": "cli-signing.md",
-      "description": "Set up a real signing identity for the CLI, so files made from the terminal carry a verifiable name rather than an anonymous on-device key.",
+      "description": "Set up a signing identity for the CLI, so a file made from the terminal has a name people can verify and not an anonymous key from the device.",
       "section": "build",
       "path": "build/cli-signing",
       "icon": "seal",
@@ -1697,6 +1949,7 @@
     {
       "slug": "tui",
       "title": "TUI",
+      "searchTitle": "Lolly in the terminal (TUI)",
       "src": "tui.md",
       "description": "Lolly in the terminal: browse tools, edit inputs, save projects and export files from the keyboard, with the same engine as the app.",
       "section": "build",
@@ -1709,6 +1962,8 @@
     {
       "slug": "mcp",
       "title": "MCP Server",
+      "searchTitle": "MCP server for design, print and video files",
+      "keywords": "claude, chatgpt, cursor, model context protocol, connector",
       "src": "mcp.md",
       "description": "Connect an AI assistant to Lolly over MCP: choose an endpoint, connect a client, then render, check and rebuild decks with the tools.",
       "section": "build",
@@ -1745,6 +2000,7 @@
     {
       "slug": "extension",
       "title": "Browser extension",
+      "searchTitle": "Browser extension for web page screenshots",
       "src": "extension.md",
       "description": "Screenshot web pages and read a site for Lolly Design System Setup from the Lolly web app in a Chromium-based browser, approving every request in the extension.",
       "section": "create",
@@ -1838,7 +2094,7 @@
       "slug": "build-obs",
       "title": "Linux packages",
       "src": "build-obs.md",
-      "description": "The RPM, deb, Flatpak and Arch recipes in the repository, what each package carries, building with no network, and what the Open Build Service would add.",
+      "description": "The RPM, deb, Flatpak and Arch recipes in the repository, what is in each package, how to build with no network and what the Open Build Service would add.",
       "section": "build",
       "path": "build/build-obs",
       "icon": "box",
@@ -1866,6 +2122,8 @@
     {
       "slug": "operate",
       "title": "Deploy",
+      "searchTitle": "Self-host Lolly on Kubernetes or a server",
+      "description": "Run Lolly on Kubernetes, a server of your own or static hosting, then set up sign-in, signing, monitoring and updates.",
       "src": "operate.md",
       "section": "operate",
       "group": "Hosting and installation",
@@ -1874,13 +2132,16 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "isHub": true,
-      "headingId": "deploy-operate"
+      "headingId": "deploy-operate",
+      "description": "Choose how to run Lolly: Kubernetes and Rancher, one server, AWS, UpCloud, YunoHost or a static host, and what each one needs."
     },
     {
       "slug": "build-kubernetes",
-      "title": "Run on Kubernetes",
+      "title": "Lolly web app on Kubernetes",
+      "searchTitle": "Self-host Lolly on Kubernetes",
+      "keywords": "docker, container image, self host, azure, aks, eks, gke, rancher, k8s",
       "src": "build-kubernetes.md",
-      "description": "Install Lolly on your own cluster from the published images and Helm chart, turn on MCP or CA, build your own image, and use the lean and sovereign profiles.",
+      "description": "Install the Lolly web app on Kubernetes with Helm: pick a signed image, add TLS, turn on MCP or the certificate service and update by digest.",
       "section": "operate",
       "path": "operate/build-kubernetes",
       "icon": "box",
@@ -1892,7 +2153,9 @@
     },
     {
       "slug": "work-platform-deployment",
-      "title": "Install on Kubernetes",
+      "title": "Lolly Work on Kubernetes",
+      "searchTitle": "Install Lolly Work on Kubernetes",
+      "keywords": "helm, k8s, rancher, azure, aks, eks, gke",
       "src": "work/platform-deployment.md",
       "section": "operate",
       "group": "Hosting and installation",
@@ -1900,7 +2163,7 @@
       "icon": "document",
       "aliases": [],
       "contentLicense": "MPL-2.0",
-      "description": "Try Lolly Work on a cluster in one command, then install it for production with Helm on K3s, RKE2 or Rancher, and prepare new SLES or openSUSE Leap hosts.",
+      "description": "Try Lolly Work on Kubernetes with one Helm command, then install it with PostgreSQL and single sign-on on K3s, RKE2 or Rancher.",
       "work": {
         "slug": "platform-deployment",
         "path": "platform-deployment.md",
@@ -1909,7 +2172,9 @@
     },
     {
       "slug": "deployment",
-      "title": "Choose a deployment",
+      "title": "Host the Lolly web app",
+      "searchTitle": "Self-host Lolly on any static host",
+      "keywords": "docker, docker compose, self host, hosting, on premises, azure, nginx, container",
       "src": "deployment.md",
       "section": "operate",
       "path": "operate/deployment",
@@ -1917,7 +2182,7 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Hosting and installation",
-      "description": "Pick how Lolly reaches people: hand out the apps, host the web app on Kubernetes or any static server, or add Lolly Work."
+      "description": "Serve the Lolly web app from any static host, online or air-gapped: the routes, the six headers, the design system and the optional services."
     },
     {
       "slug": "sovereign-production",
@@ -1936,7 +2201,7 @@
       "slug": "configuration",
       "title": "Profiles, brands and tool configuration",
       "src": "configuration.md",
-      "description": "Everything that shapes a Lolly instance: which brand it wears, which tools it exposes, and what each tool may do on the device it runs on.",
+      "description": "Set an instance's brand, its tools, what each tool may do on a device and which features people see, in files you can review.",
       "section": "manage",
       "path": "manage/profiles-and-brands",
       "icon": "sliders",
@@ -1949,6 +2214,8 @@
     {
       "slug": "content-credentials-identity",
       "title": "Content Credentials",
+      "searchTitle": "Content Credentials (C2PA) in Lolly",
+      "keywords": "c2pa, provenance, signing, authenticity",
       "src": "content-credentials-identity.md",
       "description": "What a Content Credential tells you, what each Lolly Verify verdict means, and how to put your verified name on the files you export.",
       "section": "trust",
@@ -1997,8 +2264,9 @@
     {
       "slug": "data-transfer",
       "title": "Data transfer",
+      "keywords": "backup, restore, move to a new device",
       "src": "data-transfer.md",
-      "description": "The lolly-backup bundle format: what the zip holds, how versions are gated, how an import merges with existing work and what is checked.",
+      "description": "The lolly-backup bundle format: what is in the zip, how versions are checked, how an import merges with existing work and what is tested.",
       "section": "build",
       "path": "build/data-transfer",
       "icon": "convert",
@@ -2037,6 +2305,7 @@
     {
       "slug": "marketing",
       "title": "Lolly for marketing teams",
+      "keywords": "business card, name badge, certificate, flyer, leaflet, brochure, letterhead, social media image, social media graphic, instagram post",
       "src": "marketing.md",
       "description": "Every size, every language, one source of truth: paste a spreadsheet and get one finished file per row, with routine files made by the people who need them.",
       "section": "create",
@@ -2052,7 +2321,7 @@
       "slug": "legal",
       "title": "Lolly for legal teams",
       "src": "legal.md",
-      "description": "Redact, anonymise, strip and compress on the device the file already lives on, check what you were sent and read the licence, creative-rights and AI-marking positions stated plainly.",
+      "description": "Redact, anonymise, strip and compress a file on your own device, check a file you were sent and read Lolly's licence, rights and AI marking positions.",
       "section": "create",
       "path": "create/legal",
       "icon": "lock",
@@ -2065,6 +2334,7 @@
     {
       "slug": "adoption-governance",
       "title": "Adoption & Governance",
+      "keywords": "enterprise rollout, governance, brand compliance",
       "src": "adoption-governance.md",
       "description": "Adopting Lolly across a team: who approves tools, how brand rules become enforceable, and what changes in a creative workflow.",
       "section": "manage",
@@ -2079,6 +2349,8 @@
     {
       "slug": "work-self-host",
       "title": "Run Lolly Work",
+      "searchTitle": "Run Lolly Work on your own server",
+      "keywords": "docker, self host, on premises",
       "src": "work/self-host.md",
       "section": "operate",
       "group": "Hosting and installation",
@@ -2096,6 +2368,7 @@
     {
       "slug": "security",
       "title": "Security & Verification",
+      "keywords": "vulnerability, encryption, security review, pentest",
       "src": "security-verification.md",
       "description": "The cryptography behind Lolly's Content Credentials, verification and encryption, summarised for a security reviewer with the limits stated as clearly as the guarantees.",
       "section": "trust",
@@ -2168,6 +2441,7 @@
     {
       "slug": "privacy",
       "title": "Privacy Policy",
+      "keywords": "gdpr, data protection, cookies, telemetry, tracking, personal data",
       "src": "privacy.md",
       "description": "What happens to your files and data: what stays on your device, every request the app can make, what the lolly.tools services keep and whom to ask.",
       "section": "trust",
@@ -2180,8 +2454,9 @@
     {
       "slug": "inclusive-design",
       "title": "Inclusive Design",
+      "keywords": "accessibility, a11y, screen reader, large text",
       "src": "inclusive-design.md",
-      "description": "Accessibility, language coverage and the ethical commitments Lolly holds itself to, with the tests that fail the build when one is broken.",
+      "description": "Accessibility settings, more than 25 languages and Lolly's ethical commitments, with the tests that fail the build when one is broken.",
       "section": "trust",
       "path": "trust/inclusive-design",
       "icon": "people",
@@ -2217,6 +2492,7 @@
     {
       "slug": "ai-features",
       "title": "Generated once, rendered the same",
+      "keywords": "remove background, upscale image, text to speech, speech to text",
       "src": "ai-features.md",
       "description": "Text-to-speech, upscaling and background removal: generated once, then rendered identically. Why inventing pixels is marked AI and removing them is not.",
       "section": "trust",
@@ -2230,7 +2506,7 @@
       "slug": "eu-ai-act",
       "title": "AI marking and the EU AI Act",
       "src": "eu-ai-act.md",
-      "description": "Article 50's transparency duties and the Commission's Code of Practice ask for signed, tamper-evident marks. How Lolly preserves arriving AI marks, declares its own AI operations and verifies files on-device.",
+      "description": "How Lolly keeps the AI marks already in a file, marks its own AI steps and checks files on your device, for Article 50 of the EU AI Act.",
       "section": "trust",
       "path": "trust/eu-ai-act",
       "icon": "document",
@@ -2256,7 +2532,7 @@
       "title": "Shoulders of giants",
       "src": "shoulders-of-giants.md",
       "register": "stage",
-      "description": "The open source projects and people Lolly is built from, and the story of how shared work made it possible: SUSE and three decades of the free desktop, Penpot and Inkscape, WebAssembly, WebGPU and the open models beside them.",
+      "description": "The open source projects and people Lolly is built from, including SUSE, Penpot, Inkscape, WebAssembly, WebGPU and the open models.",
       "pdf": "shoulders-of-giants.pdf",
       "section": "trust",
       "path": "trust/shoulders-of-giants",
@@ -2302,6 +2578,7 @@
     {
       "slug": "work-ready-made-package",
       "title": "Install the ready-made package",
+      "keywords": "docker compose, docker, virtual machine, vm",
       "src": "work/ready-made-package.md",
       "section": "operate",
       "group": "Hosting and installation",
@@ -2467,6 +2744,7 @@
     {
       "slug": "work-enterprise-identity",
       "title": "Set up enterprise identity",
+      "keywords": "sso, single sign-on, saml, oidc, scim",
       "src": "work/enterprise-identity.md",
       "section": "operate",
       "group": "Instance configuration, SSO and signing",
@@ -2484,6 +2762,7 @@
     {
       "slug": "work-identity-providers",
       "title": "Sign-in provider recipes",
+      "keywords": "sso, azure ad, entra id, okta, google workspace, keycloak, oidc",
       "src": "work/identity-providers.md",
       "section": "operate",
       "group": "Instance configuration, SSO and signing",
@@ -2646,6 +2925,7 @@
     {
       "slug": "work-audit",
       "title": "Audit log",
+      "searchTitle": "Audit log in Lolly Work",
       "src": "work/audit.md",
       "section": "operate",
       "group": "Operations, monitoring and recovery",
@@ -2726,6 +3006,7 @@
     {
       "slug": "work-run-a-partner-programme",
       "title": "Run a partner programme",
+      "keywords": "partner program, reseller portal, channel partners",
       "src": "work/run-a-partner-programme.md",
       "section": "manage",
       "group": "Partners",
@@ -2742,9 +3023,9 @@
     },
     {
       "slug": "partner-portals-mcp",
-      "title": "Co-Branded Partner Portals and Partner MCP Tokens",
+      "title": "Co-branded partner portals and agent tokens",
       "src": "partner-portals-mcp.md",
-      "description": "Compare standalone co-branding with Lolly Work partner programmes and scoped lwt_... MCP service tokens, limits, resources, and revocation rules.",
+      "description": "Give each partner company a co-branded workspace and its AI agents an MCP token, with scopes, limits and what stops when access ends.",
       "section": "manage",
       "secondarySections": [
         "create",
@@ -2861,6 +3142,7 @@
     {
       "slug": "work-partner-programmes",
       "title": "Partner programmes",
+      "keywords": "partner program, reseller portal, channel partners",
       "src": "work/partner-programmes.md",
       "section": "manage",
       "group": "Partners",
@@ -2915,6 +3197,8 @@
     {
       "slug": "work-permissions",
       "title": "Roles and grants",
+      "searchTitle": "Roles and permissions in Lolly Work",
+      "keywords": "permissions, rbac, access control, admin",
       "src": "work/permissions.md",
       "section": "manage",
       "group": "People and access",
@@ -2983,6 +3267,7 @@
     {
       "slug": "work-offboarding",
       "title": "Leave a DAM",
+      "searchTitle": "Move from a DAM to storage you run",
       "src": "work/offboarding.md",
       "section": "manage",
       "group": "Shared assets and provider connections",
@@ -3002,6 +3287,8 @@
     {
       "slug": "work-approvals",
       "title": "Approvals",
+      "searchTitle": "Approval chains in Lolly Work",
+      "keywords": "approval workflow, review, sign-off",
       "src": "work/approvals.md",
       "section": "manage",
       "group": "Administration, policy and approvals",
@@ -3055,6 +3342,7 @@
     {
       "slug": "work-move-from-render-api",
       "title": "Move from a hosted render API",
+      "searchTitle": "Move from Bannerbear or Placid to your server",
       "src": "work/move-from-render-api.md",
       "section": "manage",
       "group": "Jobs, sharing and delivery",
@@ -3181,6 +3469,7 @@
     {
       "slug": "work-provider-webdav",
       "title": "WebDAV / Nextcloud",
+      "searchTitle": "Connect Nextcloud or WebDAV to Lolly Work",
       "src": "work/providers/webdav.md",
       "section": "manage",
       "group": "Shared assets and provider connections",
@@ -3198,6 +3487,7 @@
     {
       "slug": "work-provider-s3",
       "title": "S3 / S3-compatible",
+      "searchTitle": "Connect S3, MinIO or Ceph to Lolly Work",
       "src": "work/providers/s3.md",
       "section": "manage",
       "group": "Shared assets and provider connections",
@@ -3215,6 +3505,7 @@
     {
       "slug": "work-provider-git",
       "title": "Git raw manifest",
+      "searchTitle": "Connect a Git repository to Lolly Work",
       "src": "work/providers/git.md",
       "section": "manage",
       "group": "Shared assets and provider connections",
@@ -3368,6 +3659,7 @@
     {
       "slug": "work-provider-penpot",
       "title": "Penpot",
+      "searchTitle": "Connect Penpot to Lolly Work",
       "src": "work/providers/penpot.md",
       "section": "manage",
       "group": "Shared assets and provider connections",
@@ -3385,6 +3677,7 @@
     {
       "slug": "work-provider-dropbox",
       "title": "Dropbox",
+      "searchTitle": "Connect Dropbox to Lolly Work",
       "src": "work/providers/dropbox.md",
       "section": "manage",
       "group": "Shared assets and provider connections",
@@ -3402,6 +3695,7 @@
     {
       "slug": "work-provider-gdrive",
       "title": "Google Drive",
+      "searchTitle": "Connect Google Drive to Lolly Work",
       "src": "work/providers/gdrive.md",
       "section": "manage",
       "group": "Shared assets and provider connections",
@@ -3419,6 +3713,7 @@
     {
       "slug": "work-provider-o365",
       "title": "Microsoft 365 / SharePoint",
+      "searchTitle": "Connect SharePoint or OneDrive to Lolly Work",
       "src": "work/providers/o365.md",
       "section": "manage",
       "group": "Shared assets and provider connections",
@@ -3627,6 +3922,7 @@
     {
       "slug": "work-automation-api",
       "title": "Automate with the Lolly Work API",
+      "keywords": "rest api, webhook, image generation api, render api",
       "src": "work/automation-api.md",
       "section": "build",
       "group": "Agents, APIs and integrations",
@@ -3644,6 +3940,7 @@
     {
       "slug": "work-api",
       "title": "Lolly Work API reference",
+      "keywords": "rest api, endpoints",
       "src": "work/api.md",
       "section": "build",
       "group": "Agents, APIs and integrations",
@@ -3697,6 +3994,7 @@
     {
       "slug": "about",
       "title": "About",
+      "searchTitle": "About Lolly, the open-source design app",
       "src": "../README.md",
       "description": "What Lolly is, who builds it and how the pieces fit together. The project's own README.",
       "section": "start",
@@ -3730,6 +4028,7 @@
     "repository": "https://github.com/lolly-tools/lolly-work",
     "commit": "9c28dd11ff3750b6b9de54fc600718004c9ef239",
     "version": "1.3.1",
-    "chart": "1.3.1"
+    "chart": "1.3.1",
+    "package": "1.3.0"
   }
 }

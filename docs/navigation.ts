@@ -30,6 +30,14 @@ export interface DocsPage {
   tools?: string[];
   secondarySections?: string[];
   description?: string;
+  /** The title in a search result, a browser tab and a shared link, where the page's own title
+   *  is too short to say what the page is for ("Formats"). The build adds " - Lolly Tools".
+   *  The page's heading, the rail and every link keep `title`. */
+  searchTitle?: string;
+  /** Words people search for that the page itself does not use, separated by commas: other
+   *  names for the job and US spellings. The docs search and the app's search match them; no
+   *  page shows them. */
+  keywords?: string;
   headingId?: string;
   author?: string;
   isLanding?: boolean;
@@ -48,8 +56,9 @@ export interface DocsRegistry {
   sections: DocsSection[];
   pages: DocsPage[];
   /** The Lolly Work release these guides describe: its commit, version and Helm chart version
-   *  (read by the %work{version} and %work{chart} tokens, docs/version-tokens.ts). */
-  workImport: { repository: string; commit: string; version: string; chart: string };
+   *  and the release its ready-made packages install (read by the %work{...} tokens,
+   *  docs/version-tokens.ts). */
+  workImport: { repository: string; commit: string; version: string; chart: string; package: string };
 }
 
 export const DOCS_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -57,6 +66,11 @@ const ID = /^[a-z0-9][a-z0-9-]*$/;
 const PATH = /^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/;
 /** A tool guide entry: a tool id, optionally with one heading id of the page. */
 export const TOOL_GUIDE = /^[a-z0-9][a-z0-9-]*(?:#[a-z0-9][a-z0-9-]*)?$/;
+
+/** A search result shows about 60 characters of a title, and " - Lolly Tools" takes 14. */
+export const SEARCH_TITLE_MAX = 48;
+/** The keywords travel in every language's search index, so one page may hold a line of them. */
+export const KEYWORDS_MAX = 200;
 
 export function validateRegistry(registry: DocsRegistry, root = DOCS_ROOT): void {
   if (registry.version !== 1 || registry.sectionSubtitles !== false || registry.canonical !== 'https://lolly.tools/info') {
@@ -67,6 +81,7 @@ export function validateRegistry(registry: DocsRegistry, root = DOCS_ROOT): void
     || !/^[a-f0-9]{40}$/.test(registry.workImport.commit)
     || !registry.workImport.version
     || !registry.workImport.chart
+    || !registry.workImport.package
   ) {
     throw new Error('The documentation manifest must record the Lolly Work repository, commit, version and chart.');
   }
@@ -80,6 +95,14 @@ export function validateRegistry(registry: DocsRegistry, root = DOCS_ROOT): void
   for (const page of registry.pages) {
     if (!ID.test(page.slug) || slugs.has(page.slug) || !PATH.test(page.path) || paths.has(page.path)) throw new Error(`Duplicate or invalid documentation identity: ${page.slug}`);
     if (!sections.has(page.section) || !page.group || !page.title || !ID.test(page.icon)) throw new Error(`Incomplete documentation metadata: ${page.slug}`);
+    if (page.searchTitle !== undefined && (page.searchTitle.trim() !== page.searchTitle || !page.searchTitle || page.searchTitle.length > SEARCH_TITLE_MAX)) {
+      throw new Error(`A search title needs 1 to ${SEARCH_TITLE_MAX} characters: ${page.slug}`);
+    }
+    const keywords = page.keywords?.split(', ');
+    if (keywords && (page.keywords!.length > KEYWORDS_MAX || new Set(keywords).size !== keywords.length
+      || keywords.some(k => !/^[a-z0-9][a-z0-9 .+/'-]*$/.test(k)))) {
+      throw new Error(`Search keywords must be distinct, in lower case, separated by a comma and at most ${KEYWORDS_MAX} characters together: ${page.slug}`);
+    }
     if (page.headingId && !ID.test(page.headingId)) throw new Error(`Invalid stable heading id: ${page.slug}`);
     if (page.renderer && !renderers.has(page.renderer)) throw new Error(`Unknown page renderer: ${page.renderer}`);
     if (!['CC-BY-SA-4.0', 'MPL-2.0'].includes(page.contentLicense)) throw new Error(`Missing content licence: ${page.slug}`);

@@ -2,7 +2,7 @@
 
 ![Lolly Icon - Large green and white lollipop candy](/info/icon.svg)
 
-This page is for people who change Lolly's code: how the engine, the shells and the tool packs fit together, where each lives in the repository and the commitments that constrain every change. To learn what Lolly does and who uses Lolly, read [How Lolly works](/info/how-lolly-works.html) first.
+Lolly has one engine, several shells and packs of tools. The engine draws every file, a shell runs the engine on one platform, and a tool is a folder of data that any shell can load. To learn what Lolly does and who uses Lolly, read [How Lolly works](/info/how-lolly-works.html) first.
 
 [`engine/README.md`](https://github.com/lolly-tools/lolly/blob/main/engine/README.md) maps the engine module by module and is generated from the code. [Threat Model & Trust Boundaries](/info/threat-model.html) reads the same architecture as trust boundaries and says what the engine treats as untrusted.
 

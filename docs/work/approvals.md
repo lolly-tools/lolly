@@ -1,8 +1,7 @@
 # Approvals
 
-An approval chain is an ordered list of steps, and each step gives the groups
-who may approve it and a rule for when it is done. Chains are kept simple: no workflow
-engine, no branching graph and no parallel steps.
+An approval chain is an ordered list of steps. Each step lists the groups who may approve and a rule for
+when the step is done. There are no branches and no parallel steps.
 
 ::: figure work-approvals-chain
 A request moves through each step in order. The submitter can never approve their own request, and a reject ends the request.
@@ -241,7 +240,7 @@ sees the artwork as it will leave.
 shows a file's record as an **Approved** panel, and [Assets](/info/authoring-assets.html#approval-and-intent-in-details)
 shows the same panel from an **Approval** row in Details. `lolly validate`, the terminal app and
 `lolly_verify` report the same facts. If the file changed after the record was written, each of them
-says so and keeps the record visible.
+reports the change and still shows the record.
 
 **Storage.** `policy.approvalArtifacts` sets the largest file, the total stored and how long a
 decided request keeps its file ([configuration](configuration.md#files-and-uploads)). Withdrawing

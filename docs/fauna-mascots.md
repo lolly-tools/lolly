@@ -1,6 +1,6 @@
 # Keep a design consistent across edits
 
-A colleague needs a thank-you sticker. You already have a welcome sticker with the right character, colours and smile. In [Fauna Mascots](https://lolly.tools/t/fauna-mascots), change the gesture and the words. The same tool draws both versions. You can make every edit by hand, without an AI account.
+Change one part of a design in the tool that drew it, and the rest stays the same. In [Fauna Mascots](https://lolly.tools/t/fauna-mascots), a new gesture and new words turn a welcome sticker into a thank-you sticker with the same character, colours and smile. You can make every edit by hand, without an AI account.
 
 ## Try a handoff
 
@@ -26,11 +26,13 @@ Drag near an open eye to move both pupils, or drag a paw to turn the arm. **Undo
 
 ## One pose in two dimensions and three
 
-Tako answers the support line. The team needs a sticker for print and a shaded character for a help page. Open the first example, then change **Medium** to **3D still** and set **Turn** to **-14**. The headset, smile and phone stay in place. Now switch the [colourway](/info/colourways.html) to **Spring**. Tako's head, body and all eight arms change together.
+Tako, a guest mascot from a neighbouring project, answers the support line. The team needs a sticker for print and a shaded character for a help page. Open the first example, then change **Medium** to **3D still** and set **Turn** to **-14**. The headset, smile and phone stay in place. Choose **Spring, Dark BG** from the [colourway](/info/colourways.html) swatches. Tako's head, body and all eight arms change together.
 
-- ![Tako wearing a headset and holding a phone, 2D in Spearmint](/examples/fauna-mascots/tako-phone.svg) **[2D in Spearmint](https://lolly.tools/t/fauna-mascots?animal=tako&pose=phone&expression=happy&medium=vector&_themes=%7B%22%22%3A%22light%22%2C%22colourway%22%3A%22spearmint%22%7D)**
-- ![Tako wearing a headset and holding a phone, 3D in Spearmint](/examples/fauna-mascots/tako-clay-spearmint.png) **[3D in Spearmint](https://lolly.tools/t/fauna-mascots?animal=tako&pose=phone&expression=happy&medium=clay&orbit=-14&_themes=%7B%22%22%3A%22light%22%2C%22colourway%22%3A%22spearmint%22%7D)**
-- ![Tako wearing a headset and holding a phone, 3D in Spring](/examples/fauna-mascots/tako-clay-spring.png) **[3D in Spring](https://lolly.tools/t/fauna-mascots?animal=tako&pose=phone&expression=happy&medium=clay&orbit=-14&_themes=%7B%22%22%3A%22light%22%2C%22colourway%22%3A%22spring%22%7D)**
+The two Spearmint examples use **Spearmint, Dark BG** for a bright green Tako. Choose **Spearmint, Light BG** for deep green.
+
+- ![Tako wearing a headset and holding a phone, 2D in Spearmint](/examples/fauna-mascots/tako-phone.svg) **[2D in Spearmint](https://lolly.tools/t/fauna-mascots?animal=tako&pose=phone&expression=happy&medium=vector&_themes=%7B%22%22%3A%22dark%22%2C%22colourway%22%3A%22spearmint%22%7D)**
+- ![Tako wearing a headset and holding a phone, 3D in Spearmint](/examples/fauna-mascots/tako-clay-spearmint.png) **[3D in Spearmint](https://lolly.tools/t/fauna-mascots?animal=tako&pose=phone&expression=happy&medium=clay&orbit=-14&_themes=%7B%22%22%3A%22dark%22%2C%22colourway%22%3A%22spearmint%22%7D)**
+- ![Tako wearing a headset and holding a phone, 3D in Spring](/examples/fauna-mascots/tako-clay-spring.png) **[3D in Spring](https://lolly.tools/t/fauna-mascots?animal=tako&pose=phone&expression=happy&medium=clay&orbit=-14&_themes=%7B%22%22%3A%22dark%22%2C%22colourway%22%3A%22spring%22%7D)**
 
 Use **2D** for scalable vector paths or a looping animation. In **3D still**, adjust **Turn** and **Camera height** to see the model from another angle. The export contains a 1000 × 1000 pixel image, even in an SVG. If a choice needs 2D, a note under **Medium** explains how to return to 3D. Save the editable design to change the pose later.
 

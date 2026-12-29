@@ -97,3 +97,66 @@ html[data-a11y-motion="reduce"] .theme-swatch { transition: none; }
   }
 }
 }
+
+@layer components {
+  .theme-choice:has(.theme-pairs) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-2);
+    min-inline-size: 0;
+  }
+  .theme-pairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+    max-block-size: 18rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: var(--sp-3) var(--sp-2);
+    padding: var(--sp-1);
+  }
+  .theme-pair {
+    display: grid;
+    gap: var(--sp-1);
+    align-content: start;
+    justify-items: center;
+    min-width: 0;
+  }
+  .theme-pair-current {
+    margin-inline-start: auto;
+    text-transform: none;
+    letter-spacing: normal;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 400;
+    color: var(--ui-color-text-muted);
+  }
+  .theme-pair-dots {
+    display: flex;
+    background: color-mix(in srgb, var(--ui-color-text-default) 5%, transparent);
+    border-radius: var(--ui-radius-choice-round);
+    gap: var(--sp-1);
+  }
+  .theme-pair .theme-swatch {
+    inline-size: var(--ui-size-target);
+    block-size: var(--ui-size-target);
+  }
+  .theme-pair .theme-swatch-dot {
+    inline-size: var(--ui-size-control);
+    block-size: var(--ui-size-control);
+    background: var(--theme-swatch-lead);
+    border: var(--sp-1) solid var(--theme-swatch-partner);
+    outline: 1px solid var(--ui-color-border-default);
+    box-sizing: border-box;
+  }
+  .theme-pair-name {
+    font-size: var(--ui-type-label);
+    color: var(--ui-color-text-muted);
+    text-align: center;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    line-height: 1.2;
+  }
+  .theme-pair:has(.is-on) .theme-pair-name { color: var(--ui-color-text-default); font-weight: 600; }
+}

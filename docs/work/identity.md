@@ -67,7 +67,7 @@ There is no sign-up and no email is sent. A person gets a password like this:
 - <!--i:lock--> The person opens the link, sees their address and chooses a password: 12 to 256 characters, and not the address. The same page asks for an optional name (1 to 80 characters), which becomes the account's display name in People lists, presence and notices.
 :::
 
-When the admin ticks **Can set a password** on an invitation, the invite link itself offers
+When the admin ticks **Can set a password** on an invitation, the personal link itself offers
 **Set a password** ([setting a password from the
 link](invitations.md#setting-a-password-from-the-link)).
 
@@ -275,7 +275,7 @@ Once real owner groups exist, empty the list.
 - `auth.denied`: actor `anonymous`; payload `provider`, `idp`, `reason` and the lowercased
   `email`. Reasons are `not-invited`, `email-unverified`, `hosted-domain`, `tenant` and
   `disabled`. A refused device sign-in has provider `device` and reason `not-admitted`. A
-  refusal that came from an invite link adds `invitationId`.
+  refusal that came from a personal link adds `invitationId`.
 - `auth.login`: carries `admittedVia` (`email`, `domain`, `invitation` or `linked`) whenever a
   policy admitted the person. `provider` is `oidc` for an OpenID Connect provider, or `github`,
   `password`, `passkey`, `proxy`, `device` or `dev`.

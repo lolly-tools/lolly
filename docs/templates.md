@@ -12,7 +12,7 @@ export and sharing routes described below.
 
 # Templates
 
-A template is a saved starting point for a tool. Open a tool on a template and every control arrives filled in. Some templates ship with the tool, such as the 43 that come with [Lolly Chart](/info/chart.html#start-from-a-template); you save the rest yourself from your own designs.
+A template is a saved starting point for a tool, with every control filled in. Some templates ship with the tool, such as the 43 that come with [Lolly Chart](/info/chart.html#start-from-a-template); you save the rest yourself from your own designs.
 
 ::: cols
 ## A saved session

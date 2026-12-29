@@ -1097,6 +1097,11 @@
       "slug": "deployment",
       "anchor": "organisation-services-with-lolly-work",
       "label": "UpCloud and Evroc"
+    },
+    "host-the-web-app": {
+      "slug": "deployment",
+      "anchor": "build-the-files",
+      "label": "Build the files"
     }
   },
   "mcp": {
@@ -1989,6 +1994,21 @@
       "slug": "ask",
       "anchor": "asking-a-question",
       "label": "What it is"
+    },
+    "where-it-lives": {
+      "slug": "ask",
+      "anchor": "asking-a-question",
+      "label": "Where it lives"
+    },
+    "offline": {
+      "slug": "ask",
+      "anchor": "what-stays-on-your-device",
+      "label": "Offline"
+    },
+    "privacy": {
+      "slug": "ask",
+      "anchor": "what-stays-on-your-device",
+      "label": "Privacy"
     }
   },
   "favourites": {
@@ -2098,8 +2118,8 @@
     },
     "invite-links": {
       "slug": "work-invitations",
-      "anchor": "invite-links",
-      "label": "Invite links"
+      "anchor": "personal-links",
+      "label": "Personal links"
     },
     "setting-a-password-from-the-link": {
       "slug": "work-invitations",
@@ -2271,6 +2291,272 @@
       "slug": "work-partner-people",
       "anchor": "8-end-the-partnership-on-a-date",
       "label": "8. End the partnership on a date"
+    }
+  },
+  "quickstart": {
+    "open-a-file-from-a-link": {
+      "slug": "url-app-links",
+      "anchor": "open-a-file-from-a-link",
+      "label": "Open a file from a link"
+    }
+  },
+  "work-platform-deployment": {
+    "evaluate-on-a-cluster": {
+      "slug": "work-platform-deployment",
+      "anchor": "try-it-with-one-command",
+      "label": "Try it with one command"
+    },
+    "move-from-evaluation-to-production": {
+      "slug": "work-platform-deployment",
+      "anchor": "try-it-with-one-command",
+      "label": "Try it with one command"
+    }
+  },
+  "work-self-host": {
+    "the-paths-in-brief": {
+      "slug": "work-self-host",
+      "anchor": "what-runs-where",
+      "label": "What runs where"
+    }
+  },
+  "work-aws-compatible": {
+    "choose-a-shape": {
+      "slug": "work-aws-compatible",
+      "anchor": "pick-an-installation",
+      "label": "Pick an installation"
+    },
+    "render-capacity": {
+      "slug": "work-aws-compatible",
+      "anchor": "measured-render-speed",
+      "label": "Measured render speed"
+    }
+  },
+  "work-deployment": {
+    "the-install-shapes": {
+      "slug": "work-deployment",
+      "anchor": "the-installations-compared",
+      "label": "The installations compared"
+    },
+    "verifying-the-images": {
+      "slug": "work-deployment",
+      "anchor": "the-installations-compared",
+      "label": "The installations compared"
+    },
+    "related": {
+      "slug": "work-deployment",
+      "anchor": "the-installations-compared",
+      "label": "The installations compared"
+    }
+  },
+  "work-invitations": {
+    "invite-links": {
+      "slug": "work-invitations",
+      "anchor": "personal-links",
+      "label": "Personal links"
+    },
+    "two-ways-to-invite": {
+      "slug": "work-invitations",
+      "anchor": "ways-to-invite",
+      "label": "Ways to invite"
+    }
+  },
+  "work-provider-webdav": {
+    "credential-shape": {
+      "slug": "work-provider-webdav",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-s3": {
+    "credential-shape": {
+      "slug": "work-provider-s3",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-git": {
+    "credential-shape": {
+      "slug": "work-provider-git",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-brandfolder": {
+    "credential-shape": {
+      "slug": "work-provider-brandfolder",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-optimizely-cmp": {
+    "credential-shape": {
+      "slug": "work-provider-optimizely-cmp",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-imagerelay": {
+    "credential-shape": {
+      "slug": "work-provider-imagerelay",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-canto": {
+    "credential-shape": {
+      "slug": "work-provider-canto",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-acquia-dam": {
+    "credential-shape": {
+      "slug": "work-provider-acquia-dam",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-intelligencebank": {
+    "credential-shape": {
+      "slug": "work-provider-intelligencebank",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-cloudinary": {
+    "credential-shape": {
+      "slug": "work-provider-cloudinary",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-orange-logic": {
+    "credential-shape": {
+      "slug": "work-provider-orange-logic",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-penpot": {
+    "credential-shape": {
+      "slug": "work-provider-penpot",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-dropbox": {
+    "credential-shape": {
+      "slug": "work-provider-dropbox",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-gdrive": {
+    "credential-shape": {
+      "slug": "work-provider-gdrive",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-o365": {
+    "credential-shape": {
+      "slug": "work-provider-o365",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "install": {
+    "mac": {
+      "slug": "mac",
+      "anchor": "good-to-know",
+      "label": "Mac"
+    },
+    "android": {
+      "slug": "android",
+      "anchor": "good-to-know",
+      "label": "Android"
+    },
+    "windows": {
+      "slug": "windows",
+      "anchor": "good-to-know",
+      "label": "Windows"
+    },
+    "linux": {
+      "slug": "linux",
+      "anchor": "packages",
+      "label": "Linux"
+    },
+    "tumbleweed": {
+      "slug": "linux",
+      "anchor": "tumbleweed",
+      "label": "Tumbleweed"
+    },
+    "leap": {
+      "slug": "linux",
+      "anchor": "leap",
+      "label": "Leap"
+    },
+    "why-leap-15-6-has-no-rpm": {
+      "slug": "linux",
+      "anchor": "leap",
+      "label": "Why Leap 15.6 has no RPM"
+    },
+    "debian-and-ubuntu": {
+      "slug": "linux",
+      "anchor": "debian-and-ubuntu",
+      "label": "Debian and Ubuntu"
+    },
+    "arch": {
+      "slug": "linux",
+      "anchor": "arch",
+      "label": "Arch"
+    },
+    "building-the-arch-package-by-hand-and-hyprland": {
+      "slug": "linux",
+      "anchor": "arch",
+      "label": "Building the Arch package by hand, and Hyprland"
+    },
+    "flatpak": {
+      "slug": "linux",
+      "anchor": "flatpak",
+      "label": "Flatpak"
+    },
+    "appimage": {
+      "slug": "linux",
+      "anchor": "appimage",
+      "label": "AppImage"
+    },
+    "updates": {
+      "slug": "linux",
+      "anchor": "good-to-know",
+      "label": "Updates"
+    },
+    "the-terminal-the-sdk-the-browser-extension-and-building-it-yourself": {
+      "slug": "build-desktop",
+      "anchor": "production-build",
+      "label": "Building the desktop app"
+    }
+  },
+  "casting": {
+    "clean-output-parameters": {
+      "slug": "casting",
+      "anchor": "links-for-a-display-for-developers",
+      "label": "Clean output parameters"
+    },
+    "state-sync-protocol": {
+      "slug": "casting",
+      "anchor": "links-for-a-display-for-developers",
+      "label": "State-sync protocol"
+    },
+    "iphone-duo-and-external-displays": {
+      "slug": "casting",
+      "anchor": "iphone-and-ipad",
+      "label": "iPhone Duo and external displays"
+    },
+    "verification-boundaries": {
+      "slug": "casting",
+      "anchor": "iphone-and-ipad",
+      "label": "Verification boundaries"
     }
   }
 }

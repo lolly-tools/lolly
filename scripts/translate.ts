@@ -394,7 +394,9 @@ export function landingJsonStrings(value: unknown, out: string[] = [], key = '')
   return out;
 }
 
-interface SitePage { slug: string; title: string; isLanding?: boolean }
+interface SitePage { slug: string; title: string; description?: string; isLanding?: boolean }
+/** Named strings docs/build.ts passes to t(): the landing's title and the site's one-sentence definition. */
+const SITE_CONSTANTS = ['LANDING_TITLE', 'SITE_DESCRIPTION'] as const;
 interface SiteNavLink { label: string }
 interface SiteSidebar { title: string; groups: Array<{ label: string; items: Array<{ label: string }> }> }
 
@@ -402,9 +404,12 @@ export function extractSiteKeys(): string[] {
   const src = readFileSync(BUILD_TS_PATH, 'utf8');
   const keys = new Set<string>();
 
-  T_CALL_RE.lastIndex = 0;
-  let m: RegExpExecArray | null;
-  while ((m = T_CALL_RE.exec(src))) keys.add(unescapeQuotes((m[2] !== undefined ? m[2] : m[3])!));
+  // The note on an untranslated page has its strings in a module of its own.
+  for (const text of [src, readFileSync(join(REPO_ROOT, 'docs', 'locale-page.ts'), 'utf8')]) {
+    T_CALL_RE.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = T_CALL_RE.exec(text))) keys.add(unescapeQuotes((m[2] !== undefined ? m[2] : m[3])!));
+  }
   if (!keys.size) throw new Error('site corpus: found no literal t() calls in docs/build.ts - the scan is broken, not the file');
 
   const nav = evalDataLiteral<SiteNavLink[][]>(
@@ -433,10 +438,24 @@ export function extractSiteKeys(): string[] {
   // t(page.title) - but wrapPage uses LANDING_TITLE for the landing page and
   // never calls t() on its title, so `index`'s "Lolly" is deliberately not a key.
   for (const page of pages) if (!page.isLanding) keys.add(page.title);
+  // t(page.description): the summary under the title of a page with no translation yet,
+  // and the description a search engine shows.
+  for (const page of pages) if (page.description) keys.add(page.description);
+  for (const name of SITE_CONSTANTS) {
+    const found = new RegExp(`\\bconst ${name} = '((?:[^'\\\\]|\\\\.)*)';`).exec(src);
+    if (!found) throw new Error(`site corpus: docs/build.ts has no \`${name}\` string`);
+    keys.add(unescapeQuotes(found[1]!));
+  }
 
   // The reading components' words (note kinds, code labels), which the renderer passes
   // through the page's t() with computed arguments this scan cannot read.
   for (const w of RENDER_WORDS) keys.add(w);
+
+  // The example bank behind `::: try`: each piece's name and what its picture shows.
+  for (const e of JSON.parse(readFileSync(join(REPO_ROOT, 'docs', 'examples', 'bank.json'), 'utf8')) as Array<{ title: string; alt: string }>) {
+    keys.add(e.title);
+    keys.add(e.alt);
+  }
 
   // The landing content files (see LANDING_SITE_JSON above).
   for (const name of LANDING_SITE_JSON) {
@@ -488,10 +507,11 @@ const SITE_CORPUS: CorpusDef = {
   context:
     'These are the navigation chrome of a documentation site for a design-asset platform called Lolly: top-nav links, '
     + 'documentation-sidebar group headings and link labels, page titles, and a handful of footer and language-picker '
-    + 'labels. They are extremely short - one to four words, occasionally a page title of a dozen - and they must stay '
+    + 'labels. Most are extremely short - one to four words, occasionally a page title of a dozen - and they must stay '
     + 'that way: a nav bar and a sidebar have a fixed width, and a label that doubles in length wraps or is clipped. '
     + 'Translate each as the label a native reader would expect to click, not as a sentence, and keep any leading or '
-    + 'trailing symbol or arrow exactly where it is. Do not translate product, protocol or format names (Lolly, SUSE, '
+    + 'trailing symbol or arrow exactly where it is. An item of one or two full sentences is the description of a page: '
+    + 'it is the summary under the page title and in search results, so translate it as plain sentences. Do not translate product, protocol or format names (Lolly, SUSE, '
     + 'CLI, TUI, MCP, C2PA, URL, API, PDF, SVG): several of these labels are already left in English on purpose in the '
     + 'shipped catalogs, and that is the right answer where the term is what the reader searches for.',
   outPath: (lang) => join(REPO_ROOT, 'docs', 'i18n', lang, 'site.json'),
@@ -746,11 +766,13 @@ export const DOCS_PAGES: Array<{ slug: string; src: string }> = [
   { slug: 'make-something', src: 'make-something.md' },
   { slug: 'organisation', src: 'organisation.md' },
   { slug: 'creators', src: 'creators.md' },
+  { slug: 'builders', src: 'builders.md' },
   { slug: 'using', src: 'using.md' },
   // Plan 322 split Using Lolly: the free canvas went to Design, the batch grid and
   // Multi-edit to Batch, Ask Lolly to its own page and Offline to Settings. Listing
   // the pages that took the content keeps translated coverage from shrinking.
   { slug: 'design', src: 'design.md' },
+  { slug: 'design-import', src: 'design-import.md' },
   { slug: 'batch', src: 'batch.md' },
   { slug: 'ask', src: 'ask.md' },
   { slug: 'faq', src: 'faq.md' },
@@ -760,6 +782,7 @@ export const DOCS_PAGES: Array<{ slug: string; src: string }> = [
   // Settings (dashboard.md) took Accessibility, the Lolly instance and Available
   // offline from Profiles in plan 322.
   { slug: 'dashboard', src: 'dashboard.md' },
+  { slug: 'inclusive-design', src: 'inclusive-design.md' },
   // Plan 277 step 5: where saved work, downloads and earlier versions are; a reader
   // who has lost something reads it in their own language.
   { slug: 'find-your-work', src: 'find-your-work.md' },
@@ -895,15 +918,51 @@ const DOCS_CONTEXT =
   'link text between the square brackets and leave everything inside the following parentheses byte-for-byte ' +
   'identical, including long query strings. Do not translate format, protocol or product names (PNG, SVG, ' +
   'PDF, CMYK, C2PA, SEAL, MCP, OAuth 2.1, IndexedDB, AES-256, GDPR, DPO), legal citations (Art. 6(1)(f), ' +
-  'RFC 9116, ePrivacy Directive), company or product names (SUSE, Vercel, Resend, Cloudflare, Google Fonts, ' +
-  'GitHub), or the names of on-screen buttons and menu items when the interface itself is not translated - ' +
-  'if a button label appears in bold as **Clear all my data**, keep the English label and, only where it ' +
-  'genuinely aids comprehension, follow it with your translation in parentheses. When a passage uses a ' +
+  'RFC 9116, ePrivacy Directive), or company and product names (SUSE, Vercel, Resend, Cloudflare, Google Fonts, ' +
+  'GitHub). The names of on-screen buttons, menus and settings are the app\'s own words in the target language, ' +
+  'because the reader has to find them on the screen: use the list of on-screen names in this brief exactly as ' +
+  'written, with no English in parentheses. Keep the English for a name in bold that is not on the list. When a passage uses a ' +
   'metaphor or image (water, irrigation, bumper lanes, a relay), carry the MEANING with imagery that reads ' +
   'naturally in the target language rather than translating the image word-for-word - adapt it to a locally ' +
   'resonant equivalent when a literal rendering would land as foreign or odd. An ATTRIBUTED quotation ' +
   '(one naming its speaker, e.g. "Andy Fitzsimon, Architect of Lolly") is the exception: translate it ' +
   'faithfully and literally - it is a person\'s own words, not house copy - and keep the attribution line.';
+
+/** The app's catalog for one language: the words a reader sees on the buttons. */
+const appWords = new Map<Lang, Record<string, unknown>>();
+function appCatalog(lang: Lang): Record<string, unknown> {
+  let words = appWords.get(lang);
+  if (!words) {
+    const p = join(REPO_ROOT, 'shells', 'web', 'src', 'locales', `${lang}.json`);
+    words = existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) as Record<string, unknown> : {};
+    appWords.set(lang, words);
+  }
+  return words;
+}
+
+/** A page writes the name of a button, menu or setting in bold, and a path through menus
+ *  as **File > Export**. The names in `texts` that the app has in `lang`, with its words
+ *  for each: the brief lists them, so a guide and the screen use the same name. */
+export function onScreenNames(texts: readonly string[], lang: Lang, words: Record<string, unknown> = appCatalog(lang)): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const text of texts) {
+    for (const [, bold] of text.matchAll(/\*\*([^*\n]+?)\*\*/g)) {
+      for (const part of [bold!, ...bold!.split(/\s*(?:>|→)\s*/)]) {
+        for (const name of [part, part.replace(/[.:,]$/, '')]) {
+          const translated = Object.hasOwn(words, name) ? words[name] : undefined;
+          if (typeof translated === 'string' && translated) names.set(name, translated);
+        }
+      }
+    }
+  }
+  return names;
+}
+
+/** The brief for one set of docs blocks: the corpus context and its on-screen names. */
+export function docsBrief(texts: readonly string[], lang: Lang): string {
+  const names = [...onScreenNames(texts, lang)].map(([english, local]) => `"${english}" = "${local}"`);
+  return names.length ? `${DOCS_CONTEXT} On-screen names in these blocks: ${names.join(' | ')}.` : DOCS_CONTEXT;
+}
 
 // Blocks are far longer than UI strings, so batch by CHARACTER BUDGET rather
 // than a fixed count: 50 paragraphs would overflow the model's output ceiling,
@@ -990,7 +1049,7 @@ async function runDocsCorpus(
     const batches = batchByChars(toTranslate, DOCS_CHAR_BUDGET);
     console.log(`  [docs/${lang}] translating ${toTranslate.length} new/changed blocks across ${pages.length} page(s) in ${batches.length} batch(es) (${cachedCount} already cached)…`);
     for (const batch of batches) {
-      const got = await translateBatch(client, lang, batch, DOCS_CONTEXT, glossary,
+      const got = await translateBatch(client, lang, batch, docsBrief(batch.map((item) => item.text), lang), glossary,
         { maxTokens: DOCS_MAX_TOKENS, extraValidate: validateDocBlock });
       for (const item of batch) {
         const slot = idToSlot.get(item.id)!;
@@ -1387,7 +1446,7 @@ async function exportPending(corpusIds: string[], langs: Lang[], cache: Cache, g
         if (!pending.length) continue;
         const work: WorkFile & { pages: string[] } = {
           corpus: 'docs', lang, pages: pages.map(p => p.slug),
-          brief: buildSystemPrompt(lang, DOCS_CONTEXT, glossary), items: pending,
+          brief: buildSystemPrompt(lang, docsBrief(pending.map((item) => item.text), lang), glossary), items: pending,
         };
         const out = join(dir, `docs.${lang}.json`);
         writeFileSync(out, JSON.stringify(work, null, 2) + '\n', 'utf8');

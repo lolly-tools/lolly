@@ -1,6 +1,6 @@
 # Profiles, brands and tool configuration
 
-This page is for whoever decides what a Lolly instance is: which brand it wears, which tools it offers, what each tool may do and how people's own switches behave. All of that lives in files you can read and review, not in settings buried in an app.
+Set up an instance of Lolly in files you can read and review. They decide its brand, its tools, what each tool may do and which features people see.
 
 <!--i:eti-layers-->
 ## Profiles: brand + tool set
@@ -21,7 +21,7 @@ A **profile** binds a set of tool packs to a brand catalog. `profiles.json` at t
 
 `lolly-demo` is [Lolly Demo](/info/lolly-demo.html), the brand lolly.tools and the published images ship. `lolly-start` is the blank starter, and the one a public clone and CI use. `suse` needs the private pack, which a public clone does not have. `suse-with-demo` is the SUSE profile with Lolly Demo offered as a second design system next to SUSE's own: its `companions` entry copies only the listed Lolly Demo assets into the served index. The file itself has the full entries.
 
-A profile is chosen per command, not switched globally. Content lives in the packs and nowhere else, so there is no `tools/` or `catalog/` directory at the repository root to switch:
+A profile is chosen per command, not switched globally. All content is in the packs, so there is no `tools/` or `catalog/` directory at the repository root to switch:
 
 ```bash
 pnpm run profile                              # which profile this checkout resolves to, and why
@@ -84,7 +84,7 @@ The lock protects that design system's material. People can still create, select
 
 **Settings → Design systems** labels the deployment's default system **Managed by this instance** when its tokens asset sets `brandLock` (a desktop app with no instance says **Managed by this app**). People can use a managed system but cannot change its colours, type or logos. Without the lock, the system reads **Came with this app**, or **From this instance** in an app connected to the deployment.
 
-Expand **Catalogue source** to see the supplied tokens asset, its namespace, the last-known origin and the known version or checksum. Cached or unavailable material is labelled. **Lolly instance → Design-system source** opens the same explanation.
+Expand **Catalogue source** to see the supplied tokens asset, its namespace, the last-known origin and the known version or checksum. Cached or unavailable material is labelled. **Settings → Workspace** opens the same explanation.
 
 A catalog can offer design systems beside its own. List them as `companionDesignSystems` in its `assets/index.json`, each with a `tokens` asset id and a `label`:
 
@@ -168,7 +168,7 @@ Two mechanisms narrow the catalog without forking the catalog itself.
 
 **A tool set per instance.** Point each instance at a different profile, or at a brand pack with a curated `tools/` root, so marketing, sales and IT each see a different library from one codebase.
 
-**Switches per person.** **Settings → Feature flags** has them, stored on each person's profile so they sync. None of them ever gates an output format or any API.
+**Switches per person.** **Settings → Additional options** has them, stored on each person's profile so they sync. None of them ever gates an output format or any API.
 
 | Switch | Default | An organisation can govern it |
 |---|---|---|
@@ -206,9 +206,9 @@ For a device whose resources are short for now, such as a powerful laptop that i
 
 The look switches back after five minutes of calm without a break: pressure fair or nominal, and the battery charging or above 20%. Calm counts on every screen, since nothing Lolly does makes a busy device read calm. Whatever the readings do, the look changes at most once in ten minutes, and never while someone is scrolling or dragging. Only Chromium-based browsers (Chrome, Edge, Opera) report processor pressure, the battery and Data Saver to a page. Safari and Firefox report none of them, and no browser reports a system low-power mode, so in those browsers the first two rules are the only ones.
 
-A notice says what happened, with **Undo** and **Keep**. For the temporary kind it says so: "Lolly switched to the simpler, faster look while this device is busy. It switches back when things calm down." **Keep** makes a temporary switch last; letting the notice go by leaves the switch temporary. **Undo** turns the look off and stops that kind of automatic switching on that device, each kind separately: an Undo on a temporary switch stops temporary switching, and an Undo on the other kind stops switching for a slow device. While a first-run prompt is on screen, such as "Add your details to what you make?" or the welcome, the notice waits, and it appears once that prompt is answered or dismissed.
+A notice says what happened, with **Undo** and **Keep**. For the temporary kind the notice is: "Lolly switched to the simpler, faster look while this device is busy. It switches back when things calm down." **Keep** makes a temporary switch last; letting the notice go by leaves the switch temporary. **Undo** turns the look off and stops that kind of automatic switching on that device, each kind separately: an Undo on a temporary switch stops temporary switching, and an Undo on the other kind stops switching for a slow device. While a first-run prompt is on screen, such as "Add your details to what you make?" or the welcome, the notice waits, and it appears once that prompt is answered or dismissed.
 
-**Settings → Feature flags** shows under the switch whether the look is on for good or for now and why, and which kind of automatic switching an Undo has turned off, with **Allow again**. Allow again clears every Undo but leaves the look as it is: Lolly checks again from the next time it starts. Lolly never switches the look at all once someone has set the switch by hand. The decisions are a preference on that device only (`lolly:perfUiAuto` in local storage), so they do not travel with the profile to another device. They include what was decided, the reason and when, and never a pressure reading or a battery level.
+**Settings → Additional options** shows under the switch whether the look is on for good or for now and why, and which kind of automatic switching an Undo has turned off, with **Allow again**. Allow again clears every Undo but leaves the look as it is: Lolly checks again from the next time it starts. Lolly never switches the look at all once someone has set the switch by hand. The decisions are a preference on that device only (`lolly:perfUiAuto` in local storage), so they do not travel with the profile to another device. They include what was decided, the reason and when, and never a pressure reading or a battery level.
 :::
 
 An optional organisation control plane, [Lolly Work](/info/work-governance.html), can govern the switches marked Yes. It sets the default used when a person has not chosen, and it can hide the switch entirely; a hidden switch's governed default wins over a stored personal value.
@@ -224,7 +224,7 @@ A tool's `status` controls how much trust it signals, enforced by the engine rat
 - `community`: no watermark, but flagged as community-maintained rather than brand-approved.
 - `official`: brand-approved, no watermark. The most-used value in `community/`.
 
-Promote a tool by changing one field in its manifest. Every surface shows the status, so a reader knows what they are picking up before opening the tool.
+Promote a tool by changing one field in its manifest. Every app shows the status before anyone opens the tool.
 
 ![A gallery tile carrying the Experimental status badge that its manifest sets, the same field that turns the export watermark on by default](/t/url-shot?url=%2F%23%2F&width=1440&height=2400&dpi=192&waitMs=2400&format=svg&walker=1&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&cropSelector=.gtile%5Bdata-tool-id%3D%22diagram-builder%22%5D&tolerance=0.03&dark=1&filename=fq-experimental-badge)
 
@@ -239,7 +239,7 @@ Tool and asset ids are permanent contracts: version in the manifest, never renam
 
 Content profiles and brand packs configure what a build ships. Optional **Lolly Work** adds policy for the running organisation: OIDC identity and SCIM provisioning, group permissions, managed profile fields, tool-input restrictions, selected feature flags and export settings. It also configures shared catalogs, projects, approvals, delivery and usage reporting. Personal preferences do not override controls labelled **Managed by your organisation**.
 
-Keep that service's configuration in its own deployment. See its [configuration](/info/work-configuration.html) and [governance](/info/work-governance.html) guides, and [Choose a deployment](/info/deployment.html#organisation-services-with-lolly-work) for how it works beside this app. Static builds keep using the settings on this page without an organisation service.
+Keep that service's configuration in its own deployment. See its [configuration](/info/work-configuration.html) and [governance](/info/work-governance.html) guides, and [Host the Lolly web app](/info/deployment.html#organisation-services-with-lolly-work) for how the two run together. Static builds keep using the settings on this page without an organisation service.
 
 <!--i:eti-code-->
 ## The services' own config

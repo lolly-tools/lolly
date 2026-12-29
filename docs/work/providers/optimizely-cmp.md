@@ -21,7 +21,7 @@ Content Credentials.
   yours. Nothing ships with Lolly Work.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 One sealed OAuth credential, pasted rather than captured:
 

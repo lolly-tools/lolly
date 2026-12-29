@@ -209,6 +209,13 @@ function directionSentence(name: string, entry: FmtEntry): string {
   return `Lolly makes ${name} files on your device.`;
 }
 
+/** The first sentence of a format page's description, by direction. */
+const FORMAT_ABOUT: Record<FmtEntry['dir'], (name: string) => string> = {
+  both: name => `${name}: what the format is for, what Lolly keeps from a file and how to make one.`,
+  in: name => `${name}: what the format is for and what Lolly keeps when you open a file.`,
+  out: name => `${name}: what the format is for and how to make a file with Lolly.`,
+};
+
 export function buildFormatPageModel(entry: FmtEntry, catalog: FmtCatalog): FormatPageModel {
   const r = reads(entry);
   const w = writes(entry);
@@ -229,9 +236,7 @@ export function buildFormatPageModel(entry: FmtEntry, catalog: FmtCatalog): Form
     featureLabels: labels,
     provenance,
     title: `${entry.name} file format`,
-    description:
-      `What ${entry.name} is, whether Lolly can open it, make it, or both, and how. ` +
-      `Free, on your device, no account.`,
+    description: `${FORMAT_ABOUT[entry.dir](entry.name)} Free, on your own device, with no account.`,
     direction: directionSentence(entry.name, entry),
     appHash: formatAppHash(entry),
   };
@@ -310,26 +315,43 @@ export function convertPageList(catalog: FmtCatalog): ConvertPair[] {
   });
 }
 
-/** The image converter's writable output tokens mapped to its format values. */
-const CONVERT_IMAGE_OUT: Record<string, string> = { PNG: 'png', JPG: 'jpeg', WEBP: 'webp' };
+/** The image converter's output formats that also keep photo details. */
+const CONVERT_IMAGE_OUT = new Set(['PNG', 'JPG', 'WEBP']);
 /** The image converter's readable input tokens. */
 const CONVERT_IMAGE_IN = new Set(['HEIC', 'JPG', 'PNG', 'WEBP', 'AVIF', 'TIFF']);
 /** The font converter's tokens. */
 const FONT_TOKENS = new Set(['TTF', 'OTF', 'WOFF']);
 
 /** True for an image pair the Convert view carries photo details across. */
-const isImagePair = (inToken: string, outToken: string): boolean => CONVERT_IMAGE_IN.has(inToken) && !!CONVERT_IMAGE_OUT[outToken];
+const isImagePair = (inToken: string, outToken: string): boolean => CONVERT_IMAGE_IN.has(inToken) && CONVERT_IMAGE_OUT.has(outToken);
 /** True for a font container pair. */
 const isFontPair = (inToken: string, outToken: string): boolean => FONT_TOKENS.has(inToken) && FONT_TOKENS.has(outToken);
 
 /**
- * The app hash a convert page's "do it now" link opens. The image and font pairs
- * the Convert view handles open the view, where the reader drops the file and picks
- * the output. Everything else opens Assets, because promising a crossing the view
- * does not make would be false.
+ * Where the app makes a conversion. Convert takes every pair but two. A PDF becomes SVGs in
+ * the asset library, which asks for the pages and saves each one as an SVG, and a picture
+ * becomes an SVG with Trace image in Lolly Design.
  */
+export type ConvertRoute = 'convert' | 'library' | 'trace';
+export function convertRoute(inToken: string, outToken: string): ConvertRoute {
+  if (outToken !== 'SVG') return 'convert';
+  return inToken === 'PDF' ? 'library' : 'trace';
+}
+const ROUTE_HASH: Record<ConvertRoute, string> = { convert: '#/convert', library: '#/a', trace: '#/tool/design' };
+
+/** The app hash a convert page's button opens. */
 export function convertAppHash(inToken: string, outToken: string): string {
-  return isImagePair(inToken, outToken) || isFontPair(inToken, outToken) ? '#/convert' : '#/a';
+  return ROUTE_HASH[convertRoute(inToken, outToken)];
+}
+
+/** The name of an output in the converter's Output format list, as
+ *  shells/web/src/lib/convert-codecs.ts has them. */
+export function convertOption(inToken: string, outToken: string): string {
+  if (inToken === 'PDF' && outToken === 'PNG') return 'PNG images for every page (.zip)';
+  const names: Record<string, string> = { PNG: 'PNG (.png)', JPG: 'JPEG (.jpg)', WEBP: 'WebP (.webp)', PDF: 'PDF (.pdf)', WOFF: 'Web font (.woff)', TTF: 'TrueType (.ttf)' };
+  const name = names[outToken];
+  if (!name) throw new Error(`convert pair ${inToken}->${outToken}: no Output format option is recorded for "${outToken}"`);
+  return name;
 }
 
 /** The rendered model for one convert side-door page. */
@@ -346,6 +368,9 @@ export interface ConvertPageModel {
   outFeatureLabels: string[];
   title: string;
   description: string;
+  route: ConvertRoute;
+  /** The Output format to pick in the converter; empty on the other two routes. */
+  option: string;
   appHash: string;
   /**
    * The metadata containers BOTH sides speak: the input's `reads` intersected
@@ -397,8 +422,8 @@ export function llmsFormatsSection(catalog: FmtCatalog, opts: { url?: string } =
 
 Machine-readable capabilities (no scraping): ${url}/info/capabilities.json - a
 static JSON of every format, whether Lolly reads it, writes it, or both, its
-features and its metadata claims. Curated conversion pages live under
-${url}/info/convert/.
+features and its metadata claims. The same formats grouped by use:
+${url}/info/formats/. Conversions, one page each: ${url}/info/convert/.
 
 Each line below ends with what Lolly reads and writes in that format's own
 metadata containers (exif, xmp, iptc, dc, core-props, id3, info, prodid, c2pa),
@@ -409,7 +434,15 @@ so they describe the code rather than an intention.
 ${lines.join('\n')}`;
 }
 
+/** The first sentence of a conversion page's description, by route. */
+const CONVERT_HOW: Record<ConvertRoute, (from: string, to: string) => string> = {
+  convert: (from, to) => `Convert ${from} to ${to} in your browser: add the file, choose ${to} and download the copy.`,
+  library: (from, to) => `Save the pages of a ${from} as ${to} files in your browser.`,
+  trace: (from, to) => `Trace a ${from} into ${to} shapes in your browser with Lolly Design.`,
+};
+
 export function buildConvertPageModel(pair: ConvertPair, catalog: FmtCatalog): ConvertPageModel {
+  const route = convertRoute(pair.inToken, pair.outToken);
   return {
     inToken: pair.inToken,
     outToken: pair.outToken,
@@ -421,9 +454,9 @@ export function buildConvertPageModel(pair: ConvertPair, catalog: FmtCatalog): C
     provenance: pair.out.features.includes('provenance'),
     outFeatureLabels: featureLabels(pair.out, catalog),
     title: `Convert ${pair.in.name} to ${pair.out.name}`,
-    description:
-      `Turn ${pair.in.name} into ${pair.out.name} on your own device. ` +
-      `Free, no account, nothing uploaded.`,
+    description: `${CONVERT_HOW[route](pair.in.name, pair.out.name)} Free, with no account and nothing to upload.`,
+    route,
+    option: route === 'convert' ? convertOption(pair.inToken, pair.outToken) : '',
     appHash: convertAppHash(pair.inToken, pair.outToken),
     carriesLabels: pair.in.metadata.reads
       .filter((r) => pair.out.metadata.writes.includes(r))

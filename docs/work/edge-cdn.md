@@ -1,10 +1,10 @@
 # Put a CDN in front of Lolly Work
 
-<a id="put-a-cdn-in-front-of-work"></a>
-
 A CDN can serve Lolly Work's public files from places near your visitors and take load off the
 server. Lolly Work never needs a CDN: an instance with no edge configured keeps working as before,
 air-gapped included.
+
+<a id="put-a-cdn-in-front-of-work"></a>
 
 A CDN sees more than it stores. It answers every request on the hostname it fronts, so it decrypts
 sign-ins, session cookies, tokens and private files on their way through, even when it caches
