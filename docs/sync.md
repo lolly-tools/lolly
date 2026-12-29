@@ -15,7 +15,7 @@ The place you choose can be a cloud drive (Dropbox, Google Drive or OneDrive), y
 
 The [Privacy](/info/privacy.html) page lists every network request the app makes.
 
-From the export panel, you can also send files to the storage you connect for sync and make share links for them. [Export a file](/info/exporting.html#how-export-works) covers **Send to** and **Links you've shared**.
+From the export panel, you can also send files to the storage you connect for sync and make share links for them. [Export a file](/info/exporting.html#copy-share-or-send) covers **Send to** and **Links you've shared**.
 
 <!--i:eti-refresh-->
 ## Turn on sync

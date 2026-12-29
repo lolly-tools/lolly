@@ -246,3 +246,5 @@ managed profile fields and feature flags, filtered for their groups. The preview
 `GET /api/v1/org-config/preview?groups=…`. A profile field with `mode: locked, source: idp` comes from the
 identity provider and has a padlock in the profile.
 :::
+
+<a id="related"></a>
