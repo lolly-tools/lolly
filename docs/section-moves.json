@@ -2701,5 +2701,12 @@
       "anchor": "other-starting-points",
       "label": "Other starting points"
     }
+  },
+  "music-generator": {
+    "the-studio-at-a-glance": {
+      "slug": "music-generator",
+      "anchor": "the-tracks",
+      "label": "The tracks"
+    }
   }
 }
