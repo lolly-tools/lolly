@@ -57,3 +57,18 @@ test('lofiTrack with blend matches direct blendBars and leaves non-blended track
   assert.equal(mixed.length, plain.length);
   assert.equal(mixed[0]!.tune.bpm, plain[0]!.tune.bpm);
 });
+
+test('a single long drop leaves the first phrase intact and switches styles for the answer', () => {
+  for (const mood of ['lofiHouse', 'sherbert'] as const) {
+    const plain = lofiTrack(101, { mood }, 64);
+    const mixed = lofiTrack(101, { mood, blend: 'electro' }, 64);
+    assert.deepEqual(mixed.map(b => b.section), plain.map(b => b.section));
+    const before = plain.filter(b => b.section === 'drop');
+    const after = mixed.filter(b => b.section === 'drop');
+    assert.equal(before.length, 16);
+    assert.deepEqual(after.slice(0, 8), before.slice(0, 8));
+    assert.notDeepEqual(after.slice(8).map(b => b.notes), before.slice(8).map(b => b.notes));
+    const short = before.slice(0, 12);
+    assert.deepEqual(blendBars(short, mixed, mood, 'electro'), short);
+  }
+});

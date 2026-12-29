@@ -140,11 +140,22 @@ export function blendBars(
   // Pre-tag contiguous drop runs so Drop 2 (dropRun >= 2) triggers the cross-genre switch-up.
   const altFlags: boolean[] = [];
   let dropRun = 0;
+  let firstDrop = -1;
   for (let i = 0; i < primaryBars.length; i++) {
     const cur = primaryBars[i]!;
     const prev = primaryBars[i - 1];
-    if (cur.section === 'drop' && prev?.section !== 'drop') dropRun++;
+    if (cur.section === 'drop' && prev?.section !== 'drop') {
+      if (dropRun === 0) firstDrop = i;
+      dropRun++;
+    }
     altFlags.push(cur.section === 'drop' && dropRun >= 2);
+  }
+  // Some arrangements fit one long drop. Let the second style answer
+  // after the first eight bars when there is room for a full phrase.
+  if (dropRun === 1) {
+    let end = firstDrop;
+    while (primaryBars[end]?.section === 'drop') end++;
+    if (end - firstDrop >= 16) altFlags.fill(true, firstDrop + 8, end);
   }
   let sectionRun = 0;
 
