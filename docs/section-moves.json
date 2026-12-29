@@ -2862,11 +2862,6 @@
     }
   },
   "sync": {
-    "what-stays-on-each-device": {
-      "slug": "sync",
-      "anchor": "only-on-this-device",
-      "label": "What stays on each device"
-    },
     "which-storage-works-where": {
       "slug": "sync",
       "anchor": "choose-where-to-sync",
@@ -2888,6 +2883,13 @@
       "slug": "darkroom",
       "anchor": "lolly-darkroom",
       "label": "Lolly Darkroom"
+    }
+  },
+  "work-delivery": {
+    "the-opt-in-interoperability-checks": {
+      "slug": "work-delivery",
+      "anchor": "check-a-destination-against-a-live-system",
+      "label": "Check a destination against a live system"
     }
   }
 }
