@@ -270,7 +270,7 @@
       "title": "Manage",
       "src": "operators.md",
       "isHub": true,
-      "description": "Run Lolly for a team with Lolly Work: access, roles and policy, shared assets, approvals and the data each part keeps.",
+      "description": "A tour of Lolly Work for the people who run it: invite a team, connect a library, approve work, set up partners, update and back up.",
       "section": "manage",
       "path": "manage/organisation-management",
       "icon": "checklist",
@@ -1874,13 +1874,14 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "isHub": true,
-      "headingId": "deploy-operate"
+      "headingId": "deploy-operate",
+      "description": "Choose how to run Lolly: Kubernetes and Rancher, one server, AWS, UpCloud, YunoHost or a static host, and what each one needs."
     },
     {
       "slug": "build-kubernetes",
-      "title": "Run on Kubernetes",
+      "title": "Lolly web app on Kubernetes",
       "src": "build-kubernetes.md",
-      "description": "Install Lolly on your own cluster from the published images and Helm chart, turn on MCP or CA, build your own image, and use the lean and sovereign profiles.",
+      "description": "Install the Lolly web app on Kubernetes with Helm: pick a signed image, add TLS, turn on MCP or the certificate service and update by digest.",
       "section": "operate",
       "path": "operate/build-kubernetes",
       "icon": "box",
@@ -1892,7 +1893,7 @@
     },
     {
       "slug": "work-platform-deployment",
-      "title": "Install on Kubernetes",
+      "title": "Lolly Work on Kubernetes",
       "src": "work/platform-deployment.md",
       "section": "operate",
       "group": "Hosting and installation",
@@ -1900,7 +1901,7 @@
       "icon": "document",
       "aliases": [],
       "contentLicense": "MPL-2.0",
-      "description": "Try Lolly Work on a cluster in one command, then install it for production with Helm on K3s, RKE2 or Rancher, and prepare new SLES or openSUSE Leap hosts.",
+      "description": "Try Lolly Work on Kubernetes with one Helm command, then install it with PostgreSQL and single sign-on on K3s, RKE2 or Rancher.",
       "work": {
         "slug": "platform-deployment",
         "path": "platform-deployment.md",
@@ -1909,7 +1910,7 @@
     },
     {
       "slug": "deployment",
-      "title": "Choose a deployment",
+      "title": "Host the Lolly web app",
       "src": "deployment.md",
       "section": "operate",
       "path": "operate/deployment",
@@ -1917,7 +1918,7 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Hosting and installation",
-      "description": "Pick how Lolly reaches people: hand out the apps, host the web app on Kubernetes or any static server, or add Lolly Work."
+      "description": "Serve the Lolly web app from any static host, online or air-gapped: the routes, the six headers, the design system and the optional services."
     },
     {
       "slug": "sovereign-production",
@@ -3730,6 +3731,7 @@
     "repository": "https://github.com/lolly-tools/lolly-work",
     "commit": "9c28dd11ff3750b6b9de54fc600718004c9ef239",
     "version": "1.3.1",
-    "chart": "1.3.1"
+    "chart": "1.3.1",
+    "package": "1.3.0"
   }
 }

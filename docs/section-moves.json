@@ -1097,6 +1097,11 @@
       "slug": "deployment",
       "anchor": "organisation-services-with-lolly-work",
       "label": "UpCloud and Evroc"
+    },
+    "host-the-web-app": {
+      "slug": "deployment",
+      "anchor": "build-the-files",
+      "label": "Build the files"
     }
   },
   "mcp": {
@@ -2271,6 +2276,25 @@
       "slug": "work-partner-people",
       "anchor": "8-end-the-partnership-on-a-date",
       "label": "8. End the partnership on a date"
+    }
+  },
+  "work-platform-deployment": {
+    "evaluate-on-a-cluster": {
+      "slug": "work-platform-deployment",
+      "anchor": "try-it-with-one-command",
+      "label": "Try it with one command"
+    },
+    "move-from-evaluation-to-production": {
+      "slug": "work-platform-deployment",
+      "anchor": "try-it-with-one-command",
+      "label": "Try it with one command"
+    }
+  },
+  "work-self-host": {
+    "the-paths-in-brief": {
+      "slug": "work-self-host",
+      "anchor": "what-runs-where",
+      "label": "What runs where"
     }
   }
 }

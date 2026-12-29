@@ -4,6 +4,10 @@
  *
  *   %work{version}     the Lolly Work release the docs describe (manifest.json workImport.version)
  *   %work{chart}       the Helm chart version of that release (manifest.json workImport.chart)
+ *   %work{package}     the release the ready-made package and the YunoHost package install
+ *                      (manifest.json workImport.package), which can lag the main release
+ *   %web{version}      the Lolly release the web image and chart in this repository install
+ *                      (deploy/helm/Chart.yaml appVersion)
  *   %download{<id>}    the version of one packaged download, by its docs/site/downloads.json
  *                      tile id (the `version` field on that tile)
  *
@@ -14,14 +18,15 @@
  *
  * Tokens expand everywhere in a page, code blocks included: a version in a `helm install`
  * line drifts exactly like one in prose. An unknown kind or key throws instead of shipping
- * the token as literal text. Pure apart from readVersionFacts, which reads the two files.
+ * the token as literal text. Pure apart from readVersionFacts, which reads those files.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DOCS_ROOT, readRegistry } from './navigation.ts';
 
 export interface VersionFacts {
-  work: { version: string; chart: string };
+  work: { version: string; chart: string; package: string };
+  web: { version: string };
   /** downloads.json tile id → version, for every tile that states one. */
   downloads: Record<string, string>;
 }
@@ -30,7 +35,7 @@ export interface VersionFacts {
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 /** Every token the docs may carry. Kind and key are kept to plain identifiers. */
-export const VERSION_TOKEN = /%(work|download)\{([a-z0-9][a-z0-9-]*)\}/g;
+export const VERSION_TOKEN = /%(work|web|download)\{([a-z0-9][a-z0-9-]*)\}/g;
 
 interface DownloadsFile { rows: Array<{ items: Array<{ id: string; version?: string }> }> }
 
@@ -41,13 +46,16 @@ export function readVersionFacts(root = DOCS_ROOT): VersionFacts {
   for (const tile of downloadsFile.rows.flatMap(row => row.items)) {
     if (tile.version !== undefined) downloads[tile.id] = tile.version;
   }
-  return checkVersionFacts({ work: { version: workImport.version, chart: workImport.chart }, downloads });
+  const chart = readFileSync(resolve(root, 'deploy/helm/Chart.yaml'), 'utf8');
+  const web = { version: /^appVersion:\s*"?([^"\s]+)"?\s*$/m.exec(chart)?.[1] ?? '' };
+  return checkVersionFacts({ work: { version: workImport.version, chart: workImport.chart, package: workImport.package }, web, downloads });
 }
 
 /** Refuses a fact that is not a version, so a typo fails here, not on a published page. */
 export function checkVersionFacts(facts: VersionFacts): VersionFacts {
   const bad: string[] = [];
   for (const [key, value] of Object.entries(facts.work)) if (!VERSION.test(value ?? '')) bad.push(`workImport.${key} = ${JSON.stringify(value)}`);
+  if (!VERSION.test(facts.web.version)) bad.push(`deploy/helm/Chart.yaml appVersion = ${JSON.stringify(facts.web.version)}`);
   for (const [id, value] of Object.entries(facts.downloads)) if (!VERSION.test(value)) bad.push(`downloads.json ${id}.version = ${JSON.stringify(value)}`);
   if (bad.length) throw new Error(`Not a release version: ${bad.join(', ')}`);
   return facts;
@@ -55,7 +63,8 @@ export function checkVersionFacts(facts: VersionFacts): VersionFacts {
 
 /** The value a token stands for, or undefined when the kind or key is unknown. */
 export function versionTokenValue(kind: string, key: string, facts: VersionFacts): string | undefined {
-  if (kind === 'work') return key === 'version' || key === 'chart' ? facts.work[key] : undefined;
+  if (kind === 'work') return key === 'version' || key === 'chart' || key === 'package' ? facts.work[key] : undefined;
+  if (kind === 'web') return key === 'version' ? facts.web.version : undefined;
   if (kind === 'download') return Object.hasOwn(facts.downloads, key) ? facts.downloads[key] : undefined;
   return undefined;
 }
@@ -73,11 +82,11 @@ export function expandVersionTokens(md: string, facts: VersionFacts, where = 'a 
   });
   // A near miss (`%download{macOS}`, `%work{Version}`) does not match VERSION_TOKEN at all,
   // so look for the kinds with any brace content as well.
-  for (const m of md.matchAll(/%(?:work|download)\{[^}\n]*\}/g)) {
+  for (const m of md.matchAll(/%(?:work|web|download)\{[^}\n]*\}/g)) {
     if (!new RegExp(`^${VERSION_TOKEN.source}$`).test(m[0])) unknown.push(m[0]);
   }
   if (unknown.length) {
-    throw new Error(`${where}: unknown version token ${[...new Set(unknown)].join(', ')}. Known: %work{version}, %work{chart} and %download{<tile id>} for ${Object.keys(facts.downloads).join(', ')}.`);
+    throw new Error(`${where}: unknown version token ${[...new Set(unknown)].join(', ')}. Known: %work{version}, %work{chart}, %work{package}, %web{version} and %download{<tile id>} for ${Object.keys(facts.downloads).join(', ')}.`);
   }
   return out;
 }

@@ -225,9 +225,9 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Guide | Source |
 | --- | --- |
 | Deploy | [operate.md](operate.md) |
-| Run on Kubernetes | [build-kubernetes.md](build-kubernetes.md) |
-| Install on Kubernetes | [work/platform-deployment.md](work/platform-deployment.md) |
-| Choose a deployment | [deployment.md](deployment.md) |
+| Lolly web app on Kubernetes | [build-kubernetes.md](build-kubernetes.md) |
+| Lolly Work on Kubernetes | [work/platform-deployment.md](work/platform-deployment.md) |
+| Host the Lolly web app | [deployment.md](deployment.md) |
 | Sovereign creative production | [sovereign-production.md](sovereign-production.md) |
 | Run Lolly Work | [work/self-host.md](work/self-host.md) |
 | Lolly Work architecture | [work/overview.md](work/overview.md) |
