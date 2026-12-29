@@ -9,6 +9,7 @@
  * the DOCUMENT's: it is saved with the session and never written to the design
  * system, and the inspector the strip opens is read-only.
  */
+import { pairedColourways } from '../lib/paired-colourways.ts';
 import type { DocumentThemePort } from '../lib/document-theme.ts';
 import { tokenContextModel } from '../components/token-context-strip.ts';
 import { helpTip } from '../components/help-tip.ts';
@@ -42,6 +43,7 @@ export function partnerKitRowHtml(): string {
 /** Interactive theme segmented rows (Colourway, Mode) plus any partner-kit bar. */
 export function documentThemeRows(port: DocumentThemePort | undefined): string {
   if (!port) return '';
+  if (pairedColourways(port, port.groups())) return partnerKitRowHtml() + '<div data-document-colourways></div>';
   return partnerKitRowHtml() + port.groups().map((g, gi) => {
     const tip = helpTip(t('Colours linked to the design system follow this choice.'));
     return `<div class="fc-row help-tip-host"><span class="fc-row-help-label"><span>${esc(g.label)}</span>${tip.button}</span>`
@@ -103,6 +105,15 @@ const kitWatch = new WeakMap<HTMLElement, () => void>();
 
 export function wireDocumentContext(root: HTMLElement, port: DocumentThemePort | undefined, refused: () => void): void {
   if (!port) return;
+  const holder = root.querySelector<HTMLElement>('[data-document-colourways]');
+  if (holder && !holder.dataset.mounted) {
+    holder.dataset.mounted = 'true';
+    void import('../components/theme-choices.ts').then(({ mountThemeChoices }) => {
+      if (!holder.isConnected) return;
+      const control = mountThemeChoices(holder, port);
+      whenGone(holder, () => control.destroy());
+    });
+  }
   if (!kitWatch.has(root)) {
     const off = onPieceKitChange(() => { if (root.isConnected) refused(); });
     kitWatch.set(root, off);

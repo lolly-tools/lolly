@@ -384,6 +384,18 @@ var init_tool_schema = __esm({
               minLength: 1,
               description: "A system/light/dark input superseded by the document mode. The web shell maps old values to the shared choice when the design system offers both modes. Otherwise the original input remains available."
             },
+            initialAppearance: {
+              type: "object",
+              additionalProperties: false,
+              description: "Suggest a mode once in a new interactive document when an input first has the given value and the named colourway is active. Explicit choices, existing documents and scripted renders keep their own appearance.",
+              required: ["input", "value", "colourway", "mode"],
+              properties: {
+                input: { type: "string", minLength: 1 },
+                value: { type: "string", minLength: 1 },
+                colourway: { type: "string", minLength: 1 },
+                mode: { type: "string", minLength: 1 }
+              }
+            },
             themeChoicesAfter: {
               type: "string",
               minLength: 1,

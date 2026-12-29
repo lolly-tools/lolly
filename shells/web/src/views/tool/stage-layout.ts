@@ -30,7 +30,7 @@ import { applyBrandVars } from '../../brand-vars.ts';
 import { createDocumentThemeController, syncThemesRoute, themedHost } from '../../lib/document-theme.ts';
 import { createThemeComparePreviewer } from '../../lib/theme-compare-preview.ts';
 import { refreshSwatches, setSwatches } from '../../components/color-field.ts';
-import { mountThemeSection, refreshThemeSwatches, trackToolTokenUsage } from './theme-section.ts';
+import { mountThemeSection, refreshThemeSwatches, trackToolTokenUsage, suggestAppearance, type InitialAppearance } from './theme-section.ts';
 import { currentPiece, partnerKitOffer, setCurrentPiece } from '../../lib/partner-kit-state.ts';
 import { readPartnerKitAttachment } from '../../../../../engine/src/url-mode.ts';
 import { toolTokenUsage } from '../../lib/theme-relevance.ts';
@@ -674,6 +674,10 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
     }),
   }); tview.documentTheme = documentTheme;
   const stopUsage = trackToolTokenUsage(documentTheme, tview.tool, runtime);
+  const hint = (tview.tool.manifest.render as { initialAppearance?: InitialAppearance } | undefined)?.initialAppearance;
+  if (hint && tview.allowInitialAppearance) {
+    tview.mountLifecycle.add('initial appearance', suggestAppearance(documentTheme, runtime, hint));
+  }
   // A workspace template that keeps its colourway and mode offers neither, with no
   // note: what cannot change is simply not offered (lib/workspace-templates.ts).
   setCurrentPiece(runtime);
