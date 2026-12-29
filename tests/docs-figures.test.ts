@@ -407,6 +407,6 @@ test('a figure degrades to its caption in the markdown twin', () => {
   assert.equal(twin.trim(), 'The caption reads as a sentence.',
     'the twin no longer unwraps figure fences to their caption');
   // Applied, not merely defined: the twin pipeline in build.ts still runs the unwrap.
-  assert.match(BUILD_TS, /unwrapFigureFences\(unwrapProvenanceMarkers\(/,
+  assert.match(BUILD_TS, /unwrapFigureFences\(unwrapTryFences\(unwrapProvenanceMarkers\(/,
     'the twin pipeline does not run the figure unwrap');
 });

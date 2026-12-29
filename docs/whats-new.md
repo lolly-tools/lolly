@@ -31,10 +31,10 @@ Search for a city in Street Map, then pick a theme and a frame.
 
 Open Search, choose **Ask Lolly** and type `make the heading blue`. Lolly changes the open piece, and **Undo** takes the change back. [More to ask](/info/ask.html)
 
-## Two pieces side by side
+## Made for your device
 
-On iPad, open a second Lolly window in Split View and edit two pieces at once. [Lolly on iPad](/info/ipad.html) · [Lolly on iPhone Duo](/info/iphone-duo.html)
+On iPhone Duo, the controls are on one half and your work is on the other. Two Lolly windows side by side come in the next app update. [Lolly on iPhone Duo](/info/iphone-duo.html) · [Lolly on iPad](/info/ipad.html) · [Every device](/info/install.html)
 
 ## Invite a whole team
 
-On Lolly Work, one invite link brings in a team. [Invite people](/info/work-invitations.html)
+One invite link brings a team into Lolly Work. The link comes with the release after %work{version}. [Invite people](/info/work-invitations.html)
