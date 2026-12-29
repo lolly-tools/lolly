@@ -12,7 +12,16 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https
 globalThis.window = dom.window as unknown as typeof globalThis.window;
 globalThis.document = dom.window.document;
 globalThis.localStorage = dom.window.localStorage;
+globalThis.Element = dom.window.Element;
+globalThis.HTMLElement = dom.window.HTMLElement;
+globalThis.Node = dom.window.Node;
 Object.defineProperty(globalThis, 'location', { value: dom.window.location, configurable: true });
+const dlgProto = dom.window.HTMLDialogElement.prototype as unknown as {
+  showModal(): void;
+  close(): void;
+};
+dlgProto.showModal = function showModal(this: HTMLDialogElement) { this.open = true; };
+dlgProto.close = function close(this: HTMLDialogElement) { this.open = false; };
 
 const {
   isCatalogRollbackFailure, noteCatalogIntegrityFailure, setCatalogTrustRecovery,
@@ -58,8 +67,6 @@ test('signature failures never offer a trust reset button; rollback refusals con
 
   const clearedOrigins: string[] = [];
   let retried = 0;
-  let confirmResult = false;
-  globalThis.confirm = () => confirmResult;
   setCatalogTrustRecovery(
     () => { retried++; },
     async (origin) => { clearedOrigins.push(origin); },
@@ -71,16 +78,28 @@ test('signature failures never offer a trust reset button; rollback refusals con
   assert.ok(btn, 'rollback refusal exposes Trust current catalog button');
   assert.equal(badge.style.pointerEvents, 'auto');
 
+  const waitForDialog = async (): Promise<HTMLDialogElement> => {
+    for (let i = 0; i < 40; i++) {
+      const dlg = document.querySelector<HTMLDialogElement>('dialog.modal');
+      if (dlg) return dlg;
+      await new Promise(r => setTimeout(r, 10));
+    }
+    throw new Error('confirm dialog did not open');
+  };
+
   // Cancelling the confirmation leaves the watermark untouched.
   btn.click();
+  const cancelDlg = await waitForDialog();
+  cancelDlg.querySelector<HTMLButtonElement>('[data-act="cancel"]')!.click();
   await new Promise(r => setTimeout(r, 10));
   assert.deepEqual(clearedOrigins, []);
   assert.equal(retried, 0);
   assert.ok(document.getElementById('lolly-catalog-refused'));
 
   // Confirming clears only this origin's watermark, removes the refusal badge and triggers sync.
-  confirmResult = true;
   btn.click();
+  const okDlg = await waitForDialog();
+  okDlg.querySelector<HTMLButtonElement>('[data-act="ok"]')!.click();
   await new Promise(r => setTimeout(r, 10));
   assert.deepEqual(clearedOrigins, ['https://lolly.sandlea.nohost.me']);
   assert.equal(retried, 1);

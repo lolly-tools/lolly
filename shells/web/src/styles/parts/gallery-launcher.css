@@ -385,8 +385,7 @@
   flex: none;
 }
 
-.launcher-folder-ungroup,
-.launcher-folder-close {
+.launcher-folder-ungroup {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -402,13 +401,7 @@
   transition: background var(--ui-motion-feedback), border-color var(--ui-motion-feedback);
 }
 
-.launcher-folder-close {
-  width: calc(34px * var(--a11y-fs, 1));
-  padding: 0;
-}
-
-.launcher-folder-ungroup:hover,
-.launcher-folder-close:hover {
+.launcher-folder-ungroup:hover {
   background: var(--ui-color-surface-muted);
 }
 

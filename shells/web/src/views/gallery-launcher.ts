@@ -25,6 +25,7 @@ import {
   updateDragOut, updateDropTarget, type LauncherDragOut, type LauncherDropTarget,
 } from './gallery-launcher-leave.ts';
 import { icon } from '../lib/icons.ts';
+import { closeButton } from '../lib/close-button.ts';
 import { copyUtilityDualToneVars } from '../lib/utility-icons.ts';
 import {
   addItemToLauncherGroup,
@@ -388,14 +389,7 @@ function createFolderDialog(doc: Document, group: LauncherGroupV1, gridEl: HTMLE
   ungroupBtn.dataset.launcherUngroup = '';
   ungroupBtn.textContent = tr('Ungroup');
 
-  const closeBtn = doc.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.className = 'launcher-folder-close';
-  closeBtn.dataset.launcherClose = '';
-  closeBtn.setAttribute('aria-label', tr('Close folder'));
-  const closeSvg = parseSvgNode(doc, icon('close', { size: 16 }));
-  if (closeSvg) closeBtn.append(closeSvg);
-  else closeBtn.textContent = '×';
+  const closeBtn = closeButton({ className: 'launcher-folder-close', label: tr('Close folder'), attrs: { 'data-launcher-close': true } }, doc);
 
   actionsEl.append(ungroupBtn, closeBtn);
   headEl.append(titleInput, actionsEl);

@@ -388,7 +388,7 @@ export function openSwatch(cat: CatCtx, index: number): void {
           const label = b.querySelector('span');
           if (label) label.textContent = on ? t('Favourited') : t('Favourite');
         }
-      });
+      }, () => announce(t('Could not update favourites.'), { assertive: true }));
     }
   });
   // A single-finger horizontal swipe on the colour pages too, as it does on an
