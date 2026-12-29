@@ -78,7 +78,7 @@ test('the sensor capabilities still validate (screen is additive, not a replacem
 
 // ─── version ─────────────────────────────────────────────────────────────────
 
-test('ENGINE_VERSION is 1.412.0', () => {
+test('ENGINE_VERSION is 1.413.0', () => {
   // A literal pin: the screencap surface shipped at 1.54, and tools declare
   // ^1.54.0 to require it. session-record only checks the stamp equals whatever
   // ENGINE_VERSION happens to be (tautological) - this catches an errant bump.
@@ -666,7 +666,8 @@ test('ENGINE_VERSION is 1.412.0', () => {
   // 1.410.0 reads a brand voice from the token document and checks text for differences.
   // 1.411.0 drafts and checks translations with a translator the shell supplies.
   // 1.412.0 reads a described page and draws an icon from strokes.
-  assert.equal(ENGINE_VERSION, '1.412.0');
+  // 1.413.0 resolves host-defined choices into a patch for review.
+  assert.equal(ENGINE_VERSION, '1.413.0');
 });
 
 // ─── loadTool: a ^1.54.0 tool loads against this engine ───────────────────────
