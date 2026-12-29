@@ -22,7 +22,9 @@ export interface AskQuestion {
   q: string;
   /** The section it opens: `path` or `path#anchor`. */
   open: string;
-  /** The tool that does the job. */
+  /** The bold name of one item or paragraph in that section, when the item is the answer. */
+  row?: string;
+  /** The tool that does the job, with settings when it must open in one mode. */
   tool?: string;
   /** A view of the app that does the job, with an existing interface label. */
   place?: { href: string; label: string };

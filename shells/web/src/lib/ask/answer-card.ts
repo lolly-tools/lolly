@@ -112,6 +112,32 @@ function splitList(block: Element): Element | null {
   return copy;
 }
 
+/** The list item or paragraph that starts with this name in bold. */
+export function sectionItem(root: ParentNode, name: string): Element | undefined {
+  return [...root.querySelectorAll('li, p')].find((el) => {
+    const bold = el.querySelector('strong');
+    return !!bold && words(bold) === name && words(el).startsWith(name);
+  });
+}
+
+/** The part of a section that a listed question is about. `row` is the bold name of one
+ *  item or paragraph, which is then the whole answer. An example of `tool` comes first. */
+export function focusSection(html: string, { row, tool }: { row?: string; tool?: string }): string {
+  if (!row && !tool) return html;
+  const box = document.implementation.createHTMLDocument('').createElement('div');
+  box.innerHTML = html; // already sanitised by the caller, and inert in this document
+  const item = row ? sectionItem(box, row) : undefined;
+  if (item) {
+    const p = box.ownerDocument.createElement('p');
+    p.setAttribute('data-whole', '');
+    p.append(...item.childNodes);
+    box.replaceChildren(p, ...box.querySelectorAll('.doc-note--warning'));
+  }
+  const example = tool ? box.querySelector(`.md-try-link[href^="#/tool/${tool.split('?')[0]}?"]`)?.closest(EXAMPLE) : null;
+  if (example) box.querySelector('.md-try')!.prepend(example);
+  return box.innerHTML;
+}
+
 const cache = new Map<string, AnswerCard>();
 
 /** Lay one section out. `lang` is the language the section is written in. */
@@ -177,7 +203,7 @@ function layOut(html: string, lang: string): AnswerCard {
     const text = leadBlock.textContent ?? '';
     const least = hasCjk(text) ? LEAD_MIN_CJK : LEAD_MIN;
     const end = sentenceStarts(text, lang).find((at) => text.slice(0, at).trim().length >= least);
-    leadEl = end ? takeText(doc, leadBlock, end) : leadBlock;
+    leadEl = end && !leadBlock.hasAttribute('data-whole') ? takeText(doc, leadBlock, end) : leadBlock;
   }
   const lead = take(leadEl);
 

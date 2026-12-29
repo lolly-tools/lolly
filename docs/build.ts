@@ -1527,7 +1527,7 @@ function guideHeadingList(html: string): PageHeadings {
 }
 
 function detailIds(content: string): string[] {
-  return [...content.matchAll(/<details class="doc-details" id="([^"]+)"/g)].map(m => m[1]!);
+  return [...content.matchAll(/<details class="doc-details(?: faq-item)?" id="([^"]+)"/g)].map(m => m[1]!);
 }
 
 /** The English section ids of a page, and the ids its translation has in the same places.
@@ -1611,17 +1611,20 @@ const ASK_QUESTIONS = JSON.parse(readFileSync(resolve(__dirname, 'ask-questions.
 /**
  * The questions for one locale. The wordings stay as written; each section is found by its
  * position among the page's headings, as toolGuides() does, because a translated page has
- * different heading ids. scripts/check-ask-answers.ts checks that every section exists.
+ * different heading ids. A disclosure with no match leaves the question to the ranking,
+ * because the introduction of its page is no answer. scripts/check-ask-answers.ts checks
+ * that every section exists.
  */
-function askQuestions(headings: Map<string, PageHeadings>, english: Map<string, PageHeadings>): AskQuestionFile {
-  const questions = ASK_QUESTIONS.questions.map((question) => {
+function askQuestions(headings: Map<string, PageHeadings>, english: Map<string, PageHeadings>, folds: Map<string, string[]>, englishFolds: Map<string, string[]>): AskQuestionFile {
+  const placed = (list: readonly string[], from: readonly string[], anchor: string): string =>
+    list.length === from.length ? list[from.indexOf(anchor)] ?? '' : '';
+  const ids = (page: PageHeadings | undefined): string[] => (page ?? []).map(x => x.a);
+  const questions = ASK_QUESTIONS.questions.flatMap((question) => {
     const [path, anchor = ''] = question.open.split('#') as [string, string?];
-    if (!anchor) return question;
-    const en = english.get(path) ?? [];
-    const local = headings.get(path) ?? [];
-    const at = en.findIndex(x => x.a === anchor);
-    const a = at >= 0 && local.length === en.length ? local[at]!.a : '';
-    return { ...question, open: a ? `${path}#${a}` : path };
+    if (!anchor) return [question];
+    const fold = englishFolds.get(path)?.includes(anchor);
+    const a = fold ? placed(folds.get(path) ?? [], englishFolds.get(path)!, anchor) : placed(ids(headings.get(path)), ids(english.get(path)), anchor);
+    return a || !fold ? [{ ...question, open: a ? `${path}#${a}` : path }] : [];
   });
   const { version, ignore, same } = ASK_QUESTIONS;
   return { version, ignore, same, questions };
@@ -7893,6 +7896,7 @@ async function build() {
   }
   const englishGuideHeadings = new Map<string, PageHeadings>();
   const englishGuideTools = new Map<string, Set<string>>();
+  const englishGuideFolds = new Map<string, string[]>();
   const englishDetails = new Map<string, string[]>();
   // The date a page states is the one its own text gives ("Last checked", or front matter),
   // then the last commit to its source. The sitemap's date is always the commit's, since a
@@ -7916,6 +7920,7 @@ async function build() {
     const guideHeadings = new Map<string, PageHeadings>();
     const guideTitles = new Map<string, string>();
     const guideTools = new Map<string, Set<string>>();
+    const guideFolds = new Map<string, string[]>();
     let fallbackBodyCount = 0;
     let untranslatedTitleCount = 0;
 
@@ -8017,6 +8022,7 @@ async function build() {
       }));
       guideHeadings.set(pathSlug(page.slug), guideHeadingList(content));
       guideTools.set(pathSlug(page.slug), linkedTools(content));
+      guideFolds.set(pathSlug(page.slug), detailIds(content));
       guideTitles.set(pathSlug(page.slug), t(page.title));
       console.log(`✓  ${localeHref(lang, page.slug)}`);
       if (lang !== 'en' && !page.isLanding) {
@@ -8148,11 +8154,12 @@ async function build() {
     if (lang === 'en') {
       for (const [path, list] of guideHeadings) englishGuideHeadings.set(path, list);
       for (const [path, ids] of guideTools) englishGuideTools.set(path, ids);
+      for (const [path, ids] of guideFolds) englishGuideFolds.set(path, ids);
     }
     const guides = toolGuides(lang, guideHeadings, englishGuideHeadings, guideTitles, guideTools, englishGuideTools);
     writeFileSync(resolve(localeOutDir, 'tool-guides.json'), JSON.stringify({ version: 1, tools: guides }), 'utf-8');
     console.log(`✓  ${lang === 'en' ? '' : `/${lang}`}/info/tool-guides.json (${Object.keys(guides).length} tools)`);
-    writeFileSync(resolve(localeOutDir, 'ask-questions.json'), JSON.stringify(askQuestions(guideHeadings, englishGuideHeadings)), 'utf-8');
+    writeFileSync(resolve(localeOutDir, 'ask-questions.json'), JSON.stringify(askQuestions(guideHeadings, englishGuideHeadings, guideFolds, englishGuideFolds)), 'utf-8');
     if (lang !== 'en' && (fallbackBodyCount || untranslatedTitleCount)) {
       console.warn(`⚠  /${lang}/info locale audit: ${untranslatedTitleCount} untranslated <title>, ${fallbackBodyCount} English body fallback(s)`);
     }

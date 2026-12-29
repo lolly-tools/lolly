@@ -66,6 +66,15 @@ export function askLookup(tokens: readonly string[]): { intent: AskIntent; terms
   return { intent, terms: terms.length ? terms : words };
 }
 
+/** What someone asks how to make, for the tools: "certificate" in "How do I make a
+ *  certificate for my class?". Empty for any other question. */
+export function madeThing(tokens: readonly string[]): string[] {
+  const asked = /^(?:how (?:do|can|could|would|should) (?:i|you|we)|can i|i(?: want| need|'d like| would like) to) (?:make|create|design|build|draw|generate) (.+)$/
+    .exec(queryWords(tokens).join(' '))?.[1];
+  return asked?.split(/ (?:of|for|with|from|in|on|to|about|and|that|as) /)[0]!.split(' ')
+    .filter((word) => !/^(?:a|an|the|my|our|some|new)$/.test(word)) ?? [];
+}
+
 export function classifyIntent(raw: string): AskIntent {
   return askLookup(tokenize(raw)).intent;
 }

@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tokenize } from '../search/match.ts';
-import { askLookup, classifyIntent } from './intent.ts';
+import { askLookup, classifyIntent, madeThing } from './intent.ts';
 
 test('question words and the empty query default to docs', () => {
   for (const q of ['how do I export a PNG', 'what is a brand pack', 'why is my logo blurry', '', '   ']) {
@@ -32,6 +32,14 @@ test('make verbs lead with tools', () => {
 test('only the first token decides - "how do I export" is docs, not make', () => {
   assert.equal(classifyIntent('how do I export a transparent png'), 'docs');
   assert.equal(classifyIntent('where do I make a badge'), 'find');
+});
+
+test('a question about making something names the thing for the tools', () => {
+  const thing = (q: string): string => madeThing(tokenize(q)).join(' ');
+  assert.equal(thing('How do I make a certificate for my class?'), 'certificate');
+  assert.equal(thing('i want to make a street map'), 'street map');
+  assert.equal(thing('how do I export a chart'), '');
+  assert.equal(thing('make a chart'), '', 'a request is looked up already');
 });
 
 test('classification folds case and diacritics', () => {

@@ -20,7 +20,7 @@ import { alignPage } from './chunks.ts';
 import { renderAnswerMd } from './render-md.ts';
 import { retrieveDocsSections, retrieveProviderHits, type ProviderHitGroup } from './retrieve.ts';
 import { answerAction, exampleHref, type AskAction } from './action.ts';
-import { answerCard } from './answer-card.ts';
+import { answerCard, focusSection } from './answer-card.ts';
 import { closeQuestion, knownQuestion, questionFor } from './questions.ts';
 
 /** How the primary answer's page/section is named under the extracted text. */
@@ -108,8 +108,11 @@ export async function answerQuestion(raw: string, opts?: { refinedFrom?: string;
   const guess = !ranked.length || (ranked[0]!.coverage ?? 1) <= GUESS;
   const known = exact ?? (guess ? await closeQuestion(raw) : null);
   const [path, anchor = ''] = known?.open.split('#') ?? [];
-  const listed = known ? (await loadDocsIndex()).find((e) => e.rec.p === path && e.rec.a === anchor)?.rec : undefined;
   const found = ranked.map((hit) => hit.rec);
+  // When the ranking found another section of the same guide, that section has more of the
+  // person's own words.
+  const listed = !exact && found[0]?.p === path ? found[0]
+    : known ? (await loadDocsIndex()).find((e) => e.rec.p === path && e.rec.a === anchor)?.rec : undefined;
   let top = listed ?? (guess ? undefined : found[0]);
 
   let primary: AskPrimary | null = null;
@@ -122,6 +125,7 @@ export async function answerQuestion(raw: string, opts?: { refinedFrom?: string;
       const next = records[records.indexOf(top) + 1];
       if (next?.p === top.p) { section = await loadDocSection(next); if (section) top = next; }
     }
+    if (section && listed && known && listed.a === anchor) section = { ...section, html: focusSection(section.html, known) };
     // Markdown remains available when a published page is missing or offline.
     let sectionMd: string | null = null;
     if (!section && currentLang() === 'en') {

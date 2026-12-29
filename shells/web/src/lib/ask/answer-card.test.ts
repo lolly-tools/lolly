@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 const dom = new JSDOM('<!doctype html>', { url: 'https://lolly.tools/' });
 globalThis.window = dom.window as unknown as Window & typeof globalThis;
 globalThis.document = dom.window.document;
-const { answerCard } = await import('./answer-card.ts');
+const { answerCard, focusSection } = await import('./answer-card.ts');
 
 const text = (html: string): string => {
   const el = document.createElement('div');
@@ -30,6 +30,18 @@ test('a very short first sentence takes the next one along', () => {
   assert.equal(lead('<p>Yes. The project is free and has no paid tier. Read on.</p>'), 'Yes. The project is free and has no paid tier.');
   assert.equal(lead('<p>Open the phone. The controls are on one half. More.</p>'), 'Open the phone. The controls are on one half.');
   assert.equal(lead('<p>はい。プロジェクト全体が無料で公開されています。続き。</p>', 'ja'), 'はい。プロジェクト全体が無料で公開されています。');
+});
+
+test('one item of a section is the whole answer, and the example of the listed tool comes first', () => {
+  const section = '<p>Each switch is off.</p><ul><li><strong>Reduce motion</strong> stops slides.</li><li><strong>Large text</strong> makes text larger. Icons grow too.</li></ul><aside class="doc-note doc-note--warning"><p>Take care.</p></aside>';
+  const card = answerCard(focusSection(section, { row: 'Large text' }));
+  assert.equal(text(card.lead), 'Large text makes text larger. Icons grow too.');
+  assert.equal(text(card.warning), 'Take care.');
+  assert.equal(card.rest + card.steps, '');
+  assert.equal(focusSection(section, { row: 'Missing' }), section, 'an unknown name keeps the section');
+  const strip = (id: string): string => `<li><a class="md-try-link" href="#/tool/${id}?x=1"><img src="/info/shots/${id}.svg" alt=""></a></li>`;
+  const events = `<ul class="md-try">${strip('design')}${strip('ticket')}</ul><ul class="md-try">${strip('certificate')}</ul>`;
+  assert.match(answerCard(focusSection(events, { tool: 'certificate' })).picture, /certificate\.svg/);
 });
 
 test('a warning stays with the lead', () => {
