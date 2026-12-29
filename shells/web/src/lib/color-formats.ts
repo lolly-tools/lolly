@@ -40,7 +40,7 @@ export const STORAGE_FORMATS: ReadonlyArray<{ id: StorageFormat; label: string }
 export interface Rgba { r: number; g: number; b: number; a: number }
 const h2 = (n: number): string => clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0');
 /** All the numbers in a string, in order (tolerant of commas/labels/parens/%). */
-const nums = (s: string): number[] => (s.match(/-?\d*\.?\d+/g) ?? []).map(Number).filter(n => !Number.isNaN(n));
+const nums = (s: string): number[] => (s.match(/-?(?:\d+(?:\.\d+)?|\.\d+)/g) ?? []).map(Number).filter(n => !Number.isNaN(n));
 
 /** #rgb / #rgba / #rrggbb / #rrggbbaa (with or without the leading #) → channels. */
 export function hexToRgba(hex: string): Rgba | null {

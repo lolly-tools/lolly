@@ -34,7 +34,7 @@ const firstDir = (...dirs: Vec[]): Vec => dirs.find(d => !isZero(d)) ?? ZERO;
 /** Arc arguments: radii, rotation, two flags that may be written without separators and the end point. */
 function arcArgs(body: string): number[] {
   const out: number[] = [];
-  const num = /^[\s,]*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/;
+  const num = /^[\s,]*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)/;
   const flag = /^[\s,]*([01])/;
   let rest = body;
   for (;;) {
@@ -173,7 +173,7 @@ export function markerVertices(el: Element, vp: Viewport): MarkerVertex[] | null
       break;
     case 'polyline':
     case 'polygon': {
-      const n = (el.getAttribute('points') ?? '').match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g)?.map(Number) ?? [];
+      const n = (el.getAttribute('points') ?? '').match(/[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/g)?.map(Number) ?? [];
       const pts: Vec[] = [];
       for (let i = 0; i + 1 < n.length; i += 2) pts.push([n[i]!, n[i + 1]!]);
       subs = pointSubpaths(pts, el.localName === 'polygon');
@@ -225,7 +225,7 @@ export interface MarkerLayout { matrix: Mat; viewBox: Mat; content: Mat; clip: B
 
 /** An orient angle in degrees: a number with an optional deg, rad, grad or turn unit. */
 function fixedAngle(raw: string): number {
-  const m = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(deg|rad|grad|turn)?\s*$/i.exec(raw);
+  const m = /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(deg|rad|grad|turn)?\s*$/i.exec(raw);
   if (!m) return 0;
   const v = Number(m[1]);
   const unit = (m[2] ?? 'deg').toLowerCase();

@@ -717,7 +717,7 @@ function pathDataBox(d: string, maxLen: number): PdfExtent | null {
   if (/[^MLCQZ0-9eE.,+\s-]/.test(d)) return null;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   let i = 0;
-  for (const m of d.matchAll(/[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g)) {
+  for (const m of d.matchAll(/[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?/g)) {
     const v = +m[0];
     if (!isFinite(v)) return null;
     if ((i++ & 1) === 0) { if (v < minX) minX = v; if (v > maxX) maxX = v; }

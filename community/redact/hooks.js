@@ -564,7 +564,7 @@ const CSS_PX_PER_UNIT = {
 };
 
 function pxLength(v) {
-  const m = /^\s*\+?(\d*\.?\d+)([a-z]*)\s*$/i.exec(v == null ? '' : String(v));
+  const m = /^\s*\+?((?:\d+(?:\.\d+)?|\.\d+))([a-z]*)\s*$/i.exec(v == null ? '' : String(v));
   if (!m) return NaN;
   const unit = m[2].toLowerCase();
   // hasOwnProperty, not a truthiness test: '10constructor' must not resolve

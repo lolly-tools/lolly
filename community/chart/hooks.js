@@ -98,7 +98,7 @@ function parseNum(raw, commaDecimal) {
   if (suf && /\d/.test(s)) { mult = { k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[suf[0].toLowerCase()]; s = s.slice(0, -1); }
   if (commaDecimal) s = s.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.');
   else s = s.replace(/,(?=\d{3}\b)/g, '');
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) return NaN;
+  if (!/^[+-]?(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s)) return NaN;
   return sign * parseFloat(s) * mult;
 }
 

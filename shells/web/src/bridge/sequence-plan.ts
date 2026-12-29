@@ -198,7 +198,7 @@ export function readTiltDeg(raw: string | null | undefined): number {
 export function splitFilterBlur(filter: string): { blur: number; rest: string } {
   const s = (filter || '').trim();
   if (!s || s === 'none') return { blur: 0, rest: '' };
-  const m = /(?:^|\s)blur\(\s*(-?\d*\.?\d+)px\s*\)/.exec(s);
+  const m = /(?:^|\s)blur\(\s*(-?(?:\d+(?:\.\d+)?|\.\d+))px\s*\)/.exec(s);
   if (!m) return { blur: 0, rest: s };
   const v = parseFloat(m[1] as string);
   const rest = `${s.slice(0, m.index)} ${s.slice(m.index + m[0].length)}`.trim().replace(/\s+/g, ' ');

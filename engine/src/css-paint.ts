@@ -456,7 +456,7 @@ export function parseDropShadowFilter(filterStr: string | null | undefined): Dro
     const cm = findColorToken(body);
     const rest = cm ? body.replace(cm, ' ') : body;
     if (cm) color = cm;
-    const nums = (rest.match(/-?\d*\.?\d+(?:px)?/g) || []).map(parseFloat).filter(Number.isFinite);
+    const nums = (rest.match(/-?(?:\d+(?:\.\d+)?|\.\d+)(?:px)?/g) || []).map(parseFloat).filter(Number.isFinite);
     if (nums.length < 2) return null;
     const [dx, dy, blur = 0] = nums;
     shadows.push({ dx: dx!, dy: dy!, blur: Math.max(0, blur), color });

@@ -124,7 +124,7 @@ function blockStyle(attrs) {
   var lh = num(a.lineHeight, 0);
   if (lh >= 0.5 && lh <= 4) s += 'line-height:' + lh + ';';
   var ls = str(a.letterSpacing);
-  if (/^-?\d*\.?\d+em$/.test(ls) && parseFloat(ls) >= -0.5 && parseFloat(ls) <= 2) s += 'letter-spacing:' + ls + ';';
+  if (/^-?(?:\d+(?:\.\d+)?|\.\d+)em$/.test(ls) && parseFloat(ls) >= -0.5 && parseFloat(ls) <= 2) s += 'letter-spacing:' + ls + ';';
   return s;
 }
 

@@ -103,3 +103,18 @@ test('leave frame removes peer immediately', () => {
   assert.equal(tabB.peers().length, 0);
   tabB.destroy();
 });
+
+test('a peer colour that is not a plain hex value falls back to the palette', () => {
+  const makeChannel = makeFakeBus();
+  const mine = createMultiEditPresence({ clientId: 'me', name: 'Me', slots: ['s1'], channel: makeChannel() });
+  const palette = /^#[0-9a-f]{6}$/i;
+  for (const [clientId, color, kept] of [['ok', '#12ab9F', true], ['odd', 'url(https://example.org/x)', false], ['name', 'red', false]] as const) {
+    const peer = createMultiEditPresence({ clientId, name: clientId, slots: ['s1'], color, channel: makeChannel() });
+    peer.announce();
+    const seen = mine.peers().find(entry => entry.clientId === clientId)!;
+    assert.match(seen.color, palette);
+    assert.equal(seen.color === color, kept);
+    peer.destroy();
+  }
+  mine.destroy();
+});

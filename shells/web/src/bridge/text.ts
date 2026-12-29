@@ -157,7 +157,7 @@ function fmt(n: number): number {
 function transformPath(pathStr: string, offsetX: number, offsetY: number, scale: number): string {
   return pathStr.replace(/([MLCQZ])([^MLCQZ]*)/g, (_: string, cmd: string, args: string) => {
     if (cmd === 'Z') return 'Z';
-    const nums = args.match(/-?\d*\.?\d+(?:[eE][+-]?\d+)?/g);
+    const nums = args.match(/-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g);
     if (!nums) return cmd;
     const out: string[] = [];
     for (let i = 0; i + 1 < nums.length; i += 2) {

@@ -124,7 +124,7 @@ export function portableSvgPaint(root: Element): void {
 // ─── Path data ────────────────────────────────────────────────────────────────
 
 const ARGC: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, z: 0 };
-const PATH_TOKEN = /([MmLlHhVvCcSsQqTtZz])|([+-]?(?:\d+\.?\d*|\.\d+))|([\s,]+)|(.)/g;
+const PATH_TOKEN = /([MmLlHhVvCcSsQqTtZz])|([+-]?(?:\d+(?:\.\d*)?|\.\d+))|([\s,]+)|(.)/g;
 
 /**
  * `d` with relative commands, implicit repeats, H/V for axis-aligned lines and no

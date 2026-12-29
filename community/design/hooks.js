@@ -1286,7 +1286,7 @@ function parseDashArrayText(v) {
   var parts = text.split(/[\s,]+/), out = [], i, n;
   if (!parts.length || parts.length > DASH_MAX) return null;
   for (i = 0; i < parts.length; i++) {
-    if (!/^\d*\.?\d+$/.test(parts[i])) return null;
+    if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(parts[i])) return null;
     n = Number(parts[i]);
     if (!isFinite(n) || n < 0) return null;
     out.push(n);

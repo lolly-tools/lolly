@@ -360,7 +360,7 @@ const SHAPE_LENGTHS: Record<string, readonly string[]> = {
 };
 
 /** A shape length the scan reads exactly: a plain number, or px, which is the same user unit. */
-const USER_LENGTH = /^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(?:px)?\s*$/i;
+const USER_LENGTH = /^\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?(?:px)?\s*$/i;
 
 /** Transform functions {@link parseTransform} reads, with the argument counts it accepts. */
 const TRANSFORM_ARGS: Record<string, readonly number[]> = { matrix: [6], translate: [1, 2], scale: [1, 2], rotate: [1, 3], skewX: [1], skewY: [1] };
@@ -373,13 +373,13 @@ const PX_PER: Record<string, number> = { '': 1, px: 1, pt: 96 / 72, pc: 16, mm: 
 
 /** A stroke width in user units: a plain number or an absolute length. A relative or computed value is null. */
 function strokeUserWidth(value: string): number | null {
-  const m = /^\+?((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(px|pt|pc|mm|cm|in)?$/i.exec(value.trim());
+  const m = /^\+?((?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(px|pt|pc|mm|cm|in)?$/i.exec(value.trim());
   return m ? parseFloat(m[1]!) * PX_PER[(m[2] ?? '').toLowerCase()]! : null;
 }
 
 /** A stroke miter limit: a plain number of at least 1, else null. */
 function miterLimit(value: string): number | null {
-  const n = /^\+?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim()) ? parseFloat(value) : NaN;
+  const n = /^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim()) ? parseFloat(value) : NaN;
   return n >= 1 ? n : null;
 }
 

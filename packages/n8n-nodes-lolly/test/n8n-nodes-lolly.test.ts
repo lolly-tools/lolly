@@ -30,6 +30,7 @@ import {
   type IExecuteFunctions,
   type INodeExecutionData,
   type IWebhookFunctions,
+  downloadVerifiedWebhookOutput,
 } from '../src/index.ts';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
@@ -1123,4 +1124,20 @@ test('pack-n8n-nodes.ts bundles self-contained dist modules and gitignores dist/
     }),
   );
   assert.equal(bundledItems?.[0]?.json.bomId, 'susecon-launch');
+});
+
+test('a callback output on another host is fetched without the Work API token', async () => {
+  const seen: Array<{ url: string; authorization: string | null }> = [];
+  const fetchImpl = (async (url: string, init?: RequestInit) => {
+    seen.push({ url, authorization: new Headers(init?.headers).get('authorization') });
+    return new Response('bytes', { headers: { 'content-type': 'image/png' } });
+  }) as unknown as typeof fetch;
+  const opts = { fetchImpl, workBaseUrl: 'https://work.lolly.example/base', workApiToken: 'work-token' };
+  for (const outputUrl of [
+    '/api/v1/renders/a/output/default', 'https://work.lolly.example/api/v1/renders/a/output/default',
+    'https://bucket.example/a.png', 'http://work.lolly.example/a.png', 'https://work.lolly.example.evil.example/a.png',
+  ]) await downloadVerifiedWebhookOutput({ outputUrl }, opts);
+  assert.deepEqual(seen.map(call => call.authorization), ['Bearer work-token', 'Bearer work-token', null, null, null]);
+  await downloadVerifiedWebhookOutput({ outputUrl: 'https://work.lolly.example/a.png' }, { fetchImpl, workApiToken: 'work-token' });
+  assert.equal(seen.at(-1)!.authorization, null, 'without a Work address there is no host to trust');
 });

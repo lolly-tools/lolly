@@ -237,7 +237,7 @@ export function parseCssColorToRgb01(raw: string | null | undefined): Rgb01Tuple
     return null;
   }
 
-  const rgbMatch = s.match(/^rgba?\(\s*([+-]?\d*\.?\d+)[\s,]+([+-]?\d*\.?\d+)[\s,]+([+-]?\d*\.?\d+)/i);
+  const rgbMatch = s.match(/^rgba?\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+))[\s,]+([+-]?(?:\d+(?:\.\d+)?|\.\d+))[\s,]+([+-]?(?:\d+(?:\.\d+)?|\.\d+))/i);
   if (rgbMatch) {
     const r = Number.parseFloat(rgbMatch[1]!);
     const g = Number.parseFloat(rgbMatch[2]!);
@@ -251,7 +251,7 @@ export function parseCssColorToRgb01(raw: string | null | undefined): Rgb01Tuple
     ? s.replace(/^hsla?\(|\)$/gi, '').split('/')[0]?.trim() ?? ''
     : s.split('/')[0]?.trim() ?? '';
   const hslMatch = hslInner.match(
-    /^([+-]?\d*\.?\d+)(?:deg)?[\s,]+([+-]?\d*\.?\d+)%[\s,]+([+-]?\d*\.?\d+)%$/i,
+    /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(?:deg)?[\s,]+([+-]?(?:\d+(?:\.\d+)?|\.\d+))%[\s,]+([+-]?(?:\d+(?:\.\d+)?|\.\d+))%$/i,
   );
   if (hslMatch) {
     const h = Number.parseFloat(hslMatch[1]!);

@@ -74,7 +74,7 @@ function reach(style: TextPictureRun['style']): number {
   const shadow = readStyle(style, 'text-shadow');
   let extra = 0;
   // Offsets and blur of each shadow. The colour may hold numbers too, which only adds room.
-  for (const m of shadow.matchAll(/-?\d*\.?\d+px/g)) extra = Math.max(extra, Math.abs(parseFloat(m[0])));
+  for (const m of shadow.matchAll(/-?(?:\d+(?:\.\d+)?|\.\d+)px/g)) extra = Math.max(extra, Math.abs(parseFloat(m[0])));
   return Math.ceil(size * 0.75 + extra * 3);
 }
 

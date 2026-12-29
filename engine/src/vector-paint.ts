@@ -21,7 +21,7 @@ export function inverseVectorMatrix(m:VectorMatrix):VectorMatrix{
 export function vectorMatrix(value=''):VectorMatrix{
   if(!value)return [...identity];svgTransform(value);let result:VectorMatrix=[...identity];
   for(const match of value.matchAll(/([A-Za-z]+)\s*\(([^)]*)\)/g)){
-    const a=(match[2]!.match(/[+-]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][+-]?\d+)?/g)??[]).map(Number);let next:VectorMatrix;
+    const a=(match[2]!.match(/[+-]?(?:\d*\.\d+|\d+(?:\.\d*)?)(?:[eE][+-]?\d+)?/g)??[]).map(Number);let next:VectorMatrix;
     switch(match[1]){
       case 'matrix':next=a as VectorMatrix;break;
       case 'translate':next=[1,0,0,1,a[0]!,a[1]??0];break;

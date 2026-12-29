@@ -1055,8 +1055,13 @@ export async function downloadVerifiedWebhookOutput(
   if (!rawUrl) return null;
 
   let resolvedUrl: string;
+  // The Work API token goes to the Work server alone. An address on another host, such as
+  // a storage bucket, is fetched without the token.
+  let onWork = true;
   if (/^https?:\/\//i.test(rawUrl)) {
     resolvedUrl = rawUrl;
+    const work = opts.workBaseUrl?.trim();
+    onWork = Boolean(work) && new URL(normalizeBaseUrl(work!, 'workBaseUrl')).origin === new URL(rawUrl).origin;
   } else {
     const base = normalizeBaseUrl(opts.workBaseUrl ?? '', 'workBaseUrl');
     resolvedUrl = `${base}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
@@ -1067,7 +1072,7 @@ export async function downloadVerifiedWebhookOutput(
     headers['x-lw-render-token'] = payload.outputToken.trim();
   } else if (typeof payload.resultToken === 'string' && payload.resultToken.trim()) {
     headers['x-lw-job-token'] = payload.resultToken.trim();
-  } else if (opts.workApiToken?.trim()) {
+  } else if (onWork && opts.workApiToken?.trim()) {
     headers.authorization = `Bearer ${opts.workApiToken.trim()}`;
   }
 

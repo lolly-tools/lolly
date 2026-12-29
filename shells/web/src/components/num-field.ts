@@ -131,7 +131,7 @@ function decimalsOf(step: number): number {
  * caller reverts.
  */
 function evalArith(src: string): number | null {
-  const raw = src.match(/\d*\.?\d+|[()+\-*/]|\s+/g);
+  const raw = src.match(/(?:\d+(?:\.\d+)?|\.\d+)|[()+\-*/]|\s+/g);
   if (!raw) return null;
   const tok = raw.filter((x) => x.trim() !== '');
   // Every character had to be consumed by a token; a stray one means junk, not maths.
@@ -152,7 +152,7 @@ function evalArith(src: string): number | null {
       i++;
       return v;
     }
-    if (cur != null && /^\d*\.?\d+$/.test(cur)) { i++; return parseFloat(cur); }
+    if (cur != null && /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(cur)) { i++; return parseFloat(cur); }
     return null;
   };
   const term = (): number | null => {
@@ -210,11 +210,11 @@ export function parseNumExpr(raw: string, current: number, unit?: string): numbe
   // had, so evalArith's junk guard can see it and the caller reverts. Deleting each
   // unreadable character wherever it sat is what silently made '12,5' into 125, '1e3'
   // into 13 and '12px34' into 1234.
-  cleaned = cleaned.replace(/(\d*\.?\d+)\s*(\p{L}+)(?=$|[\s+\-*/)])/gu, (_m, num: string, suffix: string) => {
+  cleaned = cleaned.replace(/((?:\d+(?:\.\d+)?|\.\d+))\s*(\p{L}+)(?=$|[\s+\-*/)])/gu, (_m, num: string, suffix: string) => {
     const v = convertSuffix(parseFloat(num), suffix, unit);
     return v == null ? num : String(v);
   }).trim();
-  const pct = /^([+-]?)\s*(\d*\.?\d+)\s*%$/.exec(cleaned);
+  const pct = /^([+-]?)\s*((?:\d+(?:\.\d+)?|\.\d+))\s*%$/.exec(cleaned);
   if (pct) {
     const part = current * (parseFloat(pct[2]!) / 100);
     if (!Number.isFinite(part)) return null;
@@ -222,7 +222,7 @@ export function parseNumExpr(raw: string, current: number, unit?: string): numbe
     if (pct[1] === '-') return current - part;
     return part;
   }
-  const rel = /^([+-])\s*(\d*\.?\d+)$/.exec(cleaned);
+  const rel = /^([+-])\s*((?:\d+(?:\.\d+)?|\.\d+))$/.exec(cleaned);
   if (rel) {
     const n = parseFloat(rel[2]!);
     return rel[1] === '+' ? current + n : current - n;

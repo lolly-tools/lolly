@@ -1616,7 +1616,7 @@ export function parseDashArray(text: string | null | undefined): number[] | null
   const out: number[] = [];
   for (const p of parts) {
     // Number() would take '0x10', '1e3', 'Infinity' and ''. Pin the grammar instead.
-    if (!/^\d*\.?\d+$/.test(p)) return null;
+    if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(p)) return null;
     const n = Number(p);
     if (!Number.isFinite(n) || n < 0) return null;
     out.push(n);

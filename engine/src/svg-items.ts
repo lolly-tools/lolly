@@ -373,7 +373,7 @@ function prop(el: Element, style: Map<string, string>, name: string): string | u
 /** A length in user units: a bare number, px, pt, pc, mm, cm, in or em. */
 function lengthOf(value: string | undefined, fontSize: number): number | undefined {
   if (value === undefined) return undefined;
-  const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(px|pt|pc|mm|cm|in|em|ex|%)?$/.exec(value.trim());
+  const m = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(px|pt|pc|mm|cm|in|em|ex|%)?$/.exec(value.trim());
   if (!m) return undefined;
   const n = Number(m[1]);
   if (!Number.isFinite(n)) return undefined;
@@ -404,7 +404,7 @@ interface Viewport {
  */
 function lengthIn(value: string | undefined, at: Viewport, axis: 'x' | 'y' | 'd'): number | undefined {
   if (value === undefined) return undefined;
-  const pct = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*%$/.exec(value.trim());
+  const pct = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*%$/.exec(value.trim());
   if (!pct) return lengthOf(value, at.fontSize);
   const base = axis === 'x' ? at.vw : axis === 'y' ? at.vh : Math.sqrt((at.vw * at.vw + at.vh * at.vh) / 2);
   const n = (Number(pct[1]) / 100) * base;
@@ -482,7 +482,7 @@ function outlineOf(el: Element, tag: string, at: Viewport): string | null {
 /** A 0 to 1 number, or a percentage. */
 function unitOf(value: string | undefined): number | undefined {
   if (value === undefined) return undefined;
-  const m = /^([+-]?(?:\d+\.?\d*|\.\d+))\s*(%)?$/.exec(value.trim());
+  const m = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(%)?$/.exec(value.trim());
   if (!m) return undefined;
   const n = Number(m[1]) / (m[2] ? 100 : 1);
   return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : undefined;

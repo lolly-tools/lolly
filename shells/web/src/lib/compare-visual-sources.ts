@@ -23,7 +23,7 @@ async function svgPage(svg: string, page: number, unit: 'px' | 'pt', signal?: Ab
   // Browser measurement resolves CSS units. A viewBox also supplies dimensions for percentage-sized SVGs.
   const length = (name: string, fallback: number): number => {
     const value = root.getAttribute(name) ?? '';
-    const match = /^(\d*\.?\d+)(px|pt|mm|cm|in)?$/.exec(value);
+    const match = /^((?:\d+(?:\.\d+)?|\.\d+))(px|pt|mm|cm|in)?$/.exec(value);
     const factors: Record<string, number> = { px: 1, pt: 96 / 72, mm: 96 / 25.4, cm: 96 / 2.54, in: 96 };
     return match ? Number(match[1]) * factors[match[2] ?? 'px']! : fallback;
   };

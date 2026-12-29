@@ -83,7 +83,7 @@ const DUR_ATTR_RE = /\bdur\s*=\s*["']([^"']+)["']/i;
 const FOREVER_RE = /\brepeat(?:Count|Dur)\s*=\s*["']\s*indefinite\s*["']/i;
 // A CSS animation declaration's value, up to the end of the declaration.
 const CSS_ANIM_DECL_RE = /\banimation\s*:\s*([^;}"]+)/gi;
-const CSS_TIME_RE = /(?:^|[\s,])(\d*\.?\d+)(ms|s)\b/i;
+const CSS_TIME_RE = /(?:^|[\s,])((?:\d+(?:\.\d+)?|\.\d+))(ms|s)\b/i;
 /** The longest loop worth reporting; past it the parts never realign in a useful clip. */
 const MAX_LOOP_MS = 120_000;
 
@@ -91,13 +91,13 @@ const MAX_LOOP_MS = 120_000;
  *  `hh:mm:ss`. 0 for anything else (including `indefinite` and `media`). */
 function smilClockMs(raw: string): number {
   const v = raw.trim();
-  const unit = /^(\d*\.?\d+)\s*(h|min|s|ms)?$/i.exec(v);
+  const unit = /^((?:\d+(?:\.\d+)?|\.\d+))\s*(h|min|s|ms)?$/i.exec(v);
   if (unit) {
     const n = Number(unit[1]);
     const scale = { h: 3_600_000, min: 60_000, s: 1000, ms: 1 }[(unit[2] ?? 's').toLowerCase() as 'h' | 'min' | 's' | 'ms'];
     return n * scale;
   }
-  const clock = /^(?:(\d+):)?(\d+):(\d*\.?\d+)$/.exec(v);
+  const clock = /^(?:(\d+):)?(\d+):((?:\d+(?:\.\d+)?|\.\d+))$/.exec(v);
   if (clock) return ((Number(clock[1] ?? 0) * 60 + Number(clock[2])) * 60 + Number(clock[3])) * 1000;
   return 0;
 }
