@@ -759,6 +759,26 @@ export const DOCS_PAGES: Array<{ slug: string; src: string }> = [
   // protected by the {"---": "---"} entry in overrides/docs.<lang>.json: a twin
   // that drops a separator silently shifts every audience tab's icon and slug.
   { slug: 'index', src: 'site.md' },
+  // The first pages, the device guides and the section pages: a reader in any language
+  // sees these before anything else.
+  { slug: 'examples', src: 'examples.md' },
+  { slug: 'whats-new', src: 'whats-new.md' },
+  { slug: 'what-is-lolly', src: 'what-is-lolly.md' },
+  { slug: 'qr-codes', src: 'qr-codes.md' },
+  { slug: 'lolly-demo', src: 'lolly-demo.md' },
+  { slug: 'lolly-demo-in-use', src: 'lolly-demo-in-use.md' },
+  { slug: 'install', src: 'install.md' },
+  { slug: 'iphone', src: 'iphone.md' },
+  { slug: 'iphone-duo', src: 'iphone-duo.md' },
+  { slug: 'ipad', src: 'ipad.md' },
+  { slug: 'android', src: 'android.md' },
+  { slug: 'mac', src: 'mac.md' },
+  { slug: 'windows', src: 'windows.md' },
+  { slug: 'linux', src: 'linux.md' },
+  { slug: 'browser', src: 'browser.md' },
+  { slug: 'casting', src: 'casting.md' },
+  { slug: 'operate', src: 'operate.md' },
+  { slug: 'trust', src: 'trust.md' },
   { slug: 'quickstart', src: 'quickstart.md' },
   // Plan 322: the story half of the old overview, and the second page of Start.
   { slug: 'how-lolly-works', src: 'how-lolly-works.md' },

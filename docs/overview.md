@@ -146,7 +146,7 @@ Every tool declares `status: official | community | experimental`. The gallery s
 An input declares a `type`: `text`, `longtext`, `number`, `boolean`, `color`, `select`, `asset`, `date`, `time`, `datetime-local`, `url`, `blocks`, `vector`, `table` or `file`. The host renders a control for each type, so tools write no control code. Any input can carry `bindToProfile`. Three types matter most:
 
 - **`asset`**, with `filter` and `allowUpload`, is the bridge to the asset system. `allowUpload: false` limits a slot to library assets. User uploads share the library's `AssetRef` shape.
-- **`blocks`** is a repeating field group edited in a side panel, used by Meeting Planner, Wayfinding, Diagrams and others. Clicking a rendered block focuses its row.
+- **`blocks`** is a repeating field group edited in a side panel, used by Agenda, Wayfinding, Diagrams and others. Clicking a rendered block focuses its row.
 - **`file`** holds the user's own file in memory for on-device utilities such as Lolly Strip Hidden Data and Compress, and **`vector`** groups a fixed set of numbers into one control.
 
 ### 9. Templates are logic-less

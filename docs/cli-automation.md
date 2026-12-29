@@ -51,10 +51,6 @@ The app's **Batch** view (`#/batch`) does the same in an interactive grid.
 <!--i:eti-clipboard-->
 ## Plan, resume and watch production batches
 
-::: note Needs Lolly 1.2.0
-A standalone CLI from an earlier release does not have these production controls.
-:::
-
 ```bash
 lolly batch rows.csv --dry-run --json --out-dir=./out
 lolly batch rows.csv --preflight --jobs=2 --json --out-dir=./out
@@ -254,8 +250,8 @@ Even bare, only some formats repeat byte for byte. Measured by hashing two conse
 | **Video** (`gif`, `apng`, `webm`, `mp4`) and **PPTX** | **No**, for the same reason plus a frame-timed capture. They render here ([Video and timelines](/info/cli-rendering.html#video-and-timelines)); it is their byte identity that does not hold. | `design --export=mp4`, `design --export=webm`, `deck-studio --export=pptx` |
 | Anything with `--c2pa`, `--durable` or `--imprint`, **which is the default** | **No.** Each credential has a fresh timestamp, and the Imprint moves the pixels. | `qr-code --export=svg` (defaults) |
 
-::: note Lolly 1.2.0 draws headless canvases on the CPU
-From Lolly 1.2.0, the browser that the CLI and the terminal app launch, and the MCP renderer, draw export canvases on the CPU, so the same render draws the same pixels. A running desktop app, which `LOLLY_RENDERER=auto` tries first, is not covered. The table above was measured before that change; its paint-tier rows have not been measured again.
+::: note Headless canvases are drawn on the CPU
+The browser that the CLI and the terminal app launch, and the MCP renderer, draw export canvases on the CPU, so the same render draws the same pixels. A running desktop app, which `LOLLY_RENDERER=auto` tries first, is not covered. The table above was measured before that change; its paint-tier rows have not been measured again.
 :::
 
 The table does not show two limits. A tool that draws the current time or the weather gives different bytes in any format. And these runs were on one machine, back to back; a different OS, font set or engine version changes the bytes of anything that shapes text.

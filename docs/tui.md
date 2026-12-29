@@ -109,10 +109,6 @@ The tool view has an **Inputs** panel, an **Export** panel and a preview. Every 
 
 ### Saving, sharing and actions
 
-::: note Needs Lolly 1.2.0
-These actions arrived in Lolly 1.2.0. A packaged TUI from an earlier release does not have them.
-:::
-
 **Saving.** In an opened project, `s` updates its saved slot and `S` makes a copy. Leaving with changed
 inputs or export settings asks you to save or discard. If another app changed the record,
 reopen that record or use Save as. Export passwords stay out of saved and share queries.

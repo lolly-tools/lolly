@@ -11,7 +11,7 @@ There are five ways in:
 | Way in | Where it works | What the agent needs |
 |---|---|---|
 | [An invitation from Share](#invite-an-agent-from-share) | Any tool, on an instance with an agent relay | The Lolly plugin in ChatGPT, a remote MCP client or Lolly's local MCP server |
-| [Ask an agent](#ask-an-agent-in-the-desktop-app) | Lolly Design, in the next build of the Lolly desktop app | Claude Code or Codex installed and signed in on the same computer; no MCP setup |
+| [Ask an agent](#ask-an-agent-in-the-desktop-app) | Lolly Design, in the Lolly app for Mac | Claude Code or Codex installed and signed in on the same computer; no MCP setup |
 | [The desktop app](#in-the-desktop-app) | Lolly Design, in the Lolly desktop app on the same computer | Lolly's local MCP server |
 | [A pairing code](#in-a-browser-with-a-pairing-code) | Lolly Design, in a development build or a self-hosted build that allows it | Lolly's local MCP server |
 | [Site tools in the browser](#site-tools-in-the-browser-webmcp) | The page itself, in a browser that supports site tools | The browser's own agent |
@@ -41,11 +41,7 @@ On an instance with no relay, Share offers **Agent instructions** instead: the L
 <!--i:eti-chat-->
 ## Ask an agent in the desktop app
 
-::: note Arrives with the next desktop build
-Lolly 1.2.0 has no new desktop build. The desktop app you can download today does not offer **Ask an agent** yet.
-:::
-
-The desktop app can send one request to an agent tool you already use in a terminal, with no setup. Open Lolly Design and choose **Ask an agent** in the Lolly menu.
+The Mac app can send one request to an agent tool you already use in a terminal, with no setup. Open Lolly Design and choose **Ask an agent** in the Lolly menu.
 
 ::: timeline
 - <!--i:search--> **Lolly looks on this computer.** The search starts only when you open the panel. Lolly can ask Claude Code and Codex. Lolly lists Gemini CLI, GitHub Copilot CLI, agent apps and local model servers, but does not ask them yet.
