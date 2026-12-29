@@ -247,7 +247,7 @@ Run `lw apply governance.json --dry-run --prune` first and read the deletes. A c
 while it is turned off.
 :::
 
-::: details What the document has, and what it refuses
+::: details What the document contains
 - The document has grants, tool policies, approval chains, feature flags with their group rules, first-use settings,
   catalog field definitions (`catalogFields`), hidden tags (`tagRules`) and catalog provider settings.
 - It never has credentials, a provider's on switch or the values filed under catalog fields.

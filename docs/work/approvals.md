@@ -160,7 +160,7 @@ When the record is not written, the approved file is the reviewed file, and the 
   with other attachments.
 :::
 
-::: details What the record holds
+::: details What the record contains
 - The file's SHA-256, size, name, format and media type.
 - The tool and its version on this instance.
 - A digest of the input values. The values themselves are not stored. The digest is empty when the tool is not on
