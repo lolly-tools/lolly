@@ -1,8 +1,8 @@
 # Lolly and brand portals
 
-_Positioning updated: 31 October 2026. Vendor capability example checked: 28 September 2026._
+You can use Lolly with the brand portal your organisation already has, such as Bynder, Frontify, Marq or Brandfolder. The portal keeps the approved assets, and people make new files in Lolly. Lolly Work adds sign-in, review and rules on your own server.
 
-If your organisation keeps its approved assets in Bynder, Frontify, Marq or Brandfolder, this page compares that portal with Lolly plus Lolly Work. It covers how people find brand assets and how they make new files from them.
+_Positioning updated: 31 October 2026. Vendor capability example checked: 28 September 2026._
 
 <!--i:eti-folder-shared-->
 ## Keeping your existing portal

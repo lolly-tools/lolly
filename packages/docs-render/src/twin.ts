@@ -139,7 +139,7 @@ export function mdDescription(md: string): string {
     const line = block.trim().split('\n').map(l => l.trim()).join(' ');
     if (!line || /^#{1,6} /.test(line) || line.startsWith('>') || line.startsWith('<') || line.startsWith(':::')) continue;
     if (/^-{3,}$/.test(line) || /^\s*[-*] /.test(line) || line.startsWith('|')) continue;
-    if (/^\*[^*]+\*$/.test(line) || /^!\[[^\]]*\]\([^)]+\)$/.test(line)) continue;
+    if (/^\*[^*]+\*$/.test(line) || /^_[^_]+_$/.test(line) || /^!\[[^\]]*\]\([^)]+\)$/.test(line)) continue;
     const plain = line
       .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
       .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')

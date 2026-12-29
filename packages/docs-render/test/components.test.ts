@@ -269,3 +269,11 @@ test('a device before a screenshot names the frame; a ground names the plate', (
   assert.match(html, /<li class="md-pic-in-phone">/);
   assert.match(html, /<li class="md-pic-on-dark">/);
 });
+
+test('a paragraph wholly inside underscores is emphasis, and an underscore elsewhere is text', () => {
+  const render = (md: string): string => mdToHtml(md, ctx()).trim();
+  assert.equal(render('_Last checked: 28 September 2026._'), '<p><em>Last checked: 28 September 2026.</em></p>');
+  assert.equal(render('Set _v and LOLLY_INFO_PAGES to redraw one page.'), '<p>Set _v and LOLLY_INFO_PAGES to redraw one page.</p>');
+  assert.equal(render('_one_ and _two_'), '<p>_one_ and _two_</p>');
+  assert.equal(mdDescription('# T\n\n_Last checked: 28 September 2026._\n\nThe answer.'), 'The answer.');
+});
