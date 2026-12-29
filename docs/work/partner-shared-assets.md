@@ -30,7 +30,7 @@ Open **Choose what they get** and tick the tools and the collections. Share the 
 your templates use, for example as a logos collection. Without them, a template is incomplete for partners, and, with the
 licence gate on, a render that uses a missing file is refused.
 
-- **Tools.** Each tick is a `tool.use` allow grant for the programme's group, listed in **Grants**
+- **Tools.** Each tick is a `tool.use` allow grant for the programme's group, listed in **Settings → Permissions**
   and in the governance document like any other grant.
 - **Collections.** A ticked collection gives its assets to the programme's people even when your
   own people need a group to see them. Each tick adds the programme's group to the collection's

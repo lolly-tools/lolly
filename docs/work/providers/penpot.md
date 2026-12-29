@@ -10,7 +10,7 @@ ones worth keeping. Penpot remains the source of truth, and Lolly Work never wri
   JSON). The console's **Design system** tab lists them as token sets that the design system
   inherits read-only, `$themes` included.
 - **Boards arrive only when chosen.** They appear in the **Search & import** panel on the
-  console's **Providers** page; a search matches file names and returns those files' boards.
+  console's **Asset sources** page; a search matches file names and returns those files' boards.
   Importing one saves the board, rendered by Penpot's exporter, as an instance-owned catalog
   asset.
 

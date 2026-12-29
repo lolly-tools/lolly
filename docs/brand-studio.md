@@ -323,7 +323,7 @@ Play **Calm**, **Steady** and **Bright**, press **Choose** on one, then **Save s
 - **Uses.** A use is where the sound plays. The first three are **Explain**, **Demonstrate** and **Play**. **Add a use** makes another. **Make main** sets the default.
 - **Music or With narration** plays a use with or without a voice.
 - **Another tune** makes a new tune with the same settings.
-- **Edit in the music generator** opens [the generator](/info/generated-music.html#the-music-generator). **Save to this use** brings the settings back. If someone saves the sound in another tab first, their version stays and your edit is left out.
+- **Edit in the music generator** opens [the generator](/info/music-generator.html). **Save to this use** brings the settings back. If someone saves the sound in another tab first, their version stays and your edit is left out.
 - **Voice** sets the voice, its speed and the music level under the voice. **Hear the voice with the music** plays both. **More** has pronunciation notes and the dip while the voice speaks.
 - **Notes and signature** has a fixed opening or ending as its own audio file. Place the file in your sequence, because generated music never includes the signature.
 - **Details** has the character of the sound. **Record a listening review** saves a name, a date and notes for this version. Any change makes the sound a draft again. A review does not cover tunes made later.

@@ -10,7 +10,7 @@ Lolly keeps tools, design systems, and user uploads in separate layers so one te
 | CLI flag scoping (`--input.<id>=`) | Every tool input always uses `--<id>=` safely | Reserved flags (`--output`, `--format`, `--width`, `--lang`) win over a bare input flag with the same name | Prefix colliding tool inputs with `--input.`, such as `--input.text=Hello` or `--input.format=square` |
 | Device-wide Assets visibility | Uploading an image scopes that file to one design system | Uploads in **Assets** live on the device and appear across every design system | Use **Logos > Custom marks** in Lolly Design System Setup when a logo belongs to one design system |
 | `SKILL.md` coverage boundaries | `SKILL.md` alone supplies every hex colour and font file | `SKILL.md` carries written brand rules and workflow guidance; font binaries and live token resolution live in the design system | Pair `SKILL.md` with `lolly://design-context` (MCP) or `lolly system status` / `lolly system inspect` (CLI) |
-| Empty Lolly Work telemetry dashboard | Charts populate automatically as web, desktop, or CLI apps run | Lolly's own apps never post to `/api/v1/telemetry`, so usage charts start empty until a client of your own sends events | Use the **Audit log** and **Fleet** view out of the box, or emit allowlisted events to `POST /api/v1/telemetry` |
+| Empty Lolly Work usage charts | Charts fill as soon as people use an app | Lolly 1.3.1 and older apps send no usage counts. Newer web, desktop and mobile apps send them while a member is signed in. The command line and terminal apps send none | Use the **Audit log** and **Connected apps** pages, or send your own events to `POST /api/v1/telemetry` |
 
 ## `.lolly` archives are not all design systems
 
@@ -38,7 +38,7 @@ A brand's `SKILL.md` documents tone, layout rules, logo usage guidance, and allo
 
 ## Why Lolly Work's telemetry dashboard starts empty
 
-Lolly's web, desktop, mobile, CLI, and TUI apps do not send usage telemetry to `/api/v1/telemetry`. The **Audit log** and **Fleet** views populate from server actions and the `X-Lolly-Client` header, while usage charts stay empty unless an operator's own client posts allowlisted events. See [Telemetry and dashboards](/info/operate/telemetry.html) for the full event list and consent rules.
+Lolly 1.3.1 and older apps send no usage counts to `/api/v1/telemetry`. Newer web, desktop and mobile apps send them while a member is signed in. The command line and terminal apps send none. The **Audit log** and **Connected apps** pages do not need these events. [Telemetry and dashboards](/info/operate/telemetry.html) has the event list and the consent rules.
 
 ```js
 // Emit one allowlisted usage event from an operator-owned client
@@ -53,7 +53,7 @@ await fetch('https://work.example.com/api/v1/telemetry', {
 
 ### Why does my Lolly Work telemetry dashboard show no usage charts?
 
-Lolly's built-in apps never post to `/api/v1/telemetry`, so usage charts stay empty until an operator-owned client sends allowlisted events such as `tool.open` or `render.export`. The Audit log and Fleet view do not depend on those events and populate automatically from normal server activity.
+Lolly 1.3.1 and older apps send no usage counts. Update the apps, or send allowlisted events such as `tool.open` or `render.export` from a client of your own. The Audit log and Connected apps pages fill without these events.
 
 ### When should I use `--input.text=` instead of `--text=` on the CLI?
 

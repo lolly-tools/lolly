@@ -32,7 +32,7 @@ The deployment's capability list and the console switch must both allow a featur
 
 1. **The deployment's approval ceiling**, in the instance configuration: `policy.ai.enabled`
    and the list of reviewed `capabilities`.
-2. **The console switch**: an operator sets **Managed AI** to **On** on **This Deploy → Feature
+2. **The console switch**: an operator sets **Managed AI** to **On** in **Settings → Feature
    flags**. `policy.edit` authorizes the change (admin and owner by default, or a delegated
    grant), and the `policy.flag.edit` audit event records the old and new setting.
 

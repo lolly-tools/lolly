@@ -3495,5 +3495,22 @@
       "anchor": "watermarking-preview-output",
       "label": "Watermarking preview output"
     }
+  },
+  "work-governance": {
+    "tool-overlays": {
+      "slug": "work-governance",
+      "anchor": "per-input-access",
+      "label": "Per-input access"
+    },
+    "group-rules": {
+      "slug": "work-governance",
+      "anchor": "feature-flags",
+      "label": "Feature flags"
+    },
+    "related": {
+      "slug": "work-governance",
+      "anchor": "policy-as-code",
+      "label": "Policy as code"
+    }
   }
 }

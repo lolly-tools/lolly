@@ -27,7 +27,7 @@
 .docs-content > :is(p, ul, ol, dl, blockquote, .doc-note, .doc-details) { max-width: 68ch; }
 /* A disclosure that holds a table keeps the full column as the table does; the prose
    inside stops at the measure. */
-.docs-content > .doc-details:has(> .doc-details-body > .table-wrap) { max-width: none; }
+.docs-content > .doc-details[open]:has(> .doc-details-body > .table-wrap) { max-width: none; }
 .docs-content .doc-details-body > :is(p, ul, ol, .doc-note) { max-width: 68ch; }
 
 /* Space separates sections; paragraphs retain a comfortable reading measure. */
