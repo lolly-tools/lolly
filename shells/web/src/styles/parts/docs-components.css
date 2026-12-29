@@ -145,7 +145,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
 
 /* ── Disclosure: ::: details ─────────────────────────────────────────────── */
 :is(.docs-content, .docs-compact-nav) .doc-details {
-  margin: 12px 0;
+  margin-block: 12px;
   border-radius: var(--ui-radius-panel);
   background: color-mix(in oklab, var(--ui-color-surface-muted) 55%, transparent);
 }
@@ -814,7 +814,7 @@ html[data-a11y-motion="reduce"] :is(.docs-content, .docs-compact-nav) .doc-detai
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-1) var(--sp-2);
-  margin: 0;
+  margin-block: 0;
   padding: 0;
   list-style: none;
   font-size: var(--fs-md);
@@ -839,7 +839,7 @@ html[data-a11y-motion="reduce"] :is(.docs-content, .docs-compact-nav) .doc-detai
 .docs-crumbs a { color: inherit; text-decoration: none; border-radius: var(--radius-xs); }
 .docs-crumbs a:hover,
 .docs-crumbs a:focus-visible { color: var(--ui-color-text-default); text-decoration: underline; text-underline-offset: .2em; }
-.docs-content > .docs-crumbs { margin-bottom: var(--sp-4); padding-left:0;}
+.docs-content > .docs-crumbs { margin-block-end: var(--sp-4); }
 /* Below 1100 px the page bar above the article already gives the section and the page,
    and its sheet lists the groups, so the trail would only repeat the bar and push the
    first paragraph down (plan 354's phone layout). */

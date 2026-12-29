@@ -48,11 +48,14 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Lolly Design: the free canvas | [design.md](design.md) |
 | Templates | [templates.md](templates.md) |
 | Make a QR code with your logo | [qr-codes.md](qr-codes.md) |
+| Make a business card | [business-cards.md](business-cards.md) |
 | Lolly Chart | [chart.md](chart.md) |
 | Diagrams | [diagrams.md](diagrams.md) |
 | Lolly 3D Studio | [3d-studio.md](3d-studio.md) |
 | Lolly Darkroom | [darkroom.md](darkroom.md) |
 | Utilities | [utilities.md](utilities.md) |
+| Compress, merge or sign a PDF | [pdf-tools.md](pdf-tools.md) |
+| Remove the location from a photo | [photo-metadata.md](photo-metadata.md) |
 | Lolly Batch and Lolly Multi-edit | [batch.md](batch.md) |
 | Content Matrix and Campaign Factory | [content-factory.md](content-factory.md) |
 | Email that sends | [email.md](email.md) |
@@ -126,6 +129,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Tool skills | [tool-skills.md](tool-skills.md) |
 | Start from what the piece has to do | [visual-intent.md](visual-intent.md) |
 | URL Mode | [url-mode.md](url-mode.md) |
+| Draw a picture from a web address | [render-from-url.md](render-from-url.md) |
 | Links that do something on open | [url-export.md](url-export.md) |
 | App links and deep links | [url-app-links.md](url-app-links.md) |
 | lolly CLI: create and process files | [cli.md](cli.md) |

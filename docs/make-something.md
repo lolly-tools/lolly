@@ -38,6 +38,7 @@ Saved work stays on this device unless you turn on [Sync](/info/sync.html). [Fin
 ## Other first projects
 
 - <!--i:photos--> [A QR code with your logo](/info/qr-codes.html).
+- <!--i:document--> [A business card](/info/business-cards.html).
 - <!--i:pentool--> [An audiogram](/#/tool/audiogram) from a voice note: a video with a moving waveform and a title.
 - <!--i:palette--> [A photo filter](/#/tool/filter) for a poster: halftone dots, two flat colours or blocks of tone.
 - <!--i:music--> [A piece of music](/#/music) in any genre, free to use with the credit **Music made with Lolly (https://lolly.tools), CC BY 4.0**. [Free background music](/info/background-music.html) has a sample of each genre and the [music generator guide](/info/music-generator.html) explains the controls.

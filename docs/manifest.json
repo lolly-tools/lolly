@@ -490,6 +490,23 @@
       "group": "Make something"
     },
     {
+      "slug": "business-cards",
+      "title": "Make a business card",
+      "searchTitle": "Free business card maker with print-ready PDF",
+      "keywords": "business card, visiting card, name card, stationery, letterhead, name badge, email signature, print sheet",
+      "src": "business-cards.md",
+      "description": "Make a business card with your logo and colours. Export a CMYK PDF with bleed for a print shop, or a sheet to cut at home. Free, with no account.",
+      "section": "create",
+      "path": "create/business-cards",
+      "icon": "document",
+      "aliases": [],
+      "tools": [
+        "stationery"
+      ],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Make something"
+    },
+    {
       "slug": "chart",
       "title": "Lolly Chart",
       "searchTitle": "Make a chart in your brand from a table",
@@ -559,8 +576,8 @@
     {
       "slug": "utilities",
       "title": "Utilities",
-      "searchTitle": "Compress, merge and sign PDFs, convert files",
-      "keywords": "compress pdf, merge pdf, split pdf, sign pdf, combine pdf, pdf editor, resize image, compress image, remove metadata, strip exif, gps location, scan barcode, screenshot, trim video, screen recorder",
+      "searchTitle": "Convert files, clean photos and trim clips free",
+      "keywords": "resize image, compress image, convert image, scan barcode, screenshot, trim video, screen recorder, unpack, compare files",
       "src": "utilities.md",
       "description": "Fix a file on your device: share it safely, compare two versions, change its format, get the words out or check a colour.",
       "section": "create",
@@ -580,6 +597,34 @@
         "clean#audio-and-video",
         "voice-recorder#audio-and-video"
       ],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Make something"
+    },
+    {
+      "slug": "pdf-tools",
+      "title": "Compress, merge or sign a PDF",
+      "searchTitle": "Compress, merge and sign a PDF, with no upload",
+      "keywords": "compress pdf, merge pdf, split pdf, sign pdf, combine pdf, rotate pdf, reorder pdf, delete pdf pages, pdf editor, reduce pdf size",
+      "src": "pdf-tools.md",
+      "description": "Compress, merge, split, reorder or sign a PDF on your own device. Free, with no account and nothing uploaded.",
+      "section": "create",
+      "path": "create/pdf-tools",
+      "icon": "document",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Make something"
+    },
+    {
+      "slug": "photo-metadata",
+      "title": "Remove the location from a photo",
+      "searchTitle": "Remove location and metadata from a photo",
+      "keywords": "remove metadata, strip exif, exif remover, gps location, remove location, hidden data, clean photo, photo privacy",
+      "src": "photo-metadata.md",
+      "description": "See the place, time and device a photo holds, then save a copy without them. The photo stays on your device.",
+      "section": "create",
+      "path": "create/photo-metadata",
+      "icon": "photos",
+      "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Make something"
     },
@@ -1533,6 +1578,20 @@
       "description": "Every Lolly tool opens from a link with your choices in the address. Read a link, use it on the command line, share, embed, automate or shorten one.",
       "section": "build",
       "path": "build/url-mode",
+      "icon": "link",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Links and command line"
+    },
+    {
+      "slug": "render-from-url",
+      "title": "Draw a picture from a web address",
+      "searchTitle": "Render an SVG or PNG from a URL, with no key",
+      "keywords": "image api, svg api, render url, image from url, dynamic image, hot link, qr code api, readme image",
+      "src": "render-from-url.md",
+      "description": "Put a tool's settings in an address and lolly.tools answers with an SVG or PNG. For a README, a wiki or a web page, with no account and no key.",
+      "section": "build",
+      "path": "build/render-from-url",
       "icon": "link",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",

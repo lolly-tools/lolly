@@ -40,6 +40,7 @@ A tool is a folder with a list of inputs, a template and some CSS. Lolly draws t
 ::: cols
 ## Links and agents
 
+- [Draw a picture from a web address](/info/render-from-url.html)
 - [Links that do something on open](/info/url-export.html)
 - [Links to places in the app](/info/url-app-links.html)
 - [AI agents](/info/ai-agents.html)

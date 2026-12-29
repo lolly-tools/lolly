@@ -2547,6 +2547,8 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
   hyphens: auto;
   overflow-wrap: anywhere;
 }
+/* Outfit lacks most of the Vietnamese letters, so one heading would mix two faces. */
+.form-page:lang(vi) :is(h1, h2, h3, .ed-kicker, .ed-list strong):not([lang]) { font-family: SUSE, sans-serif; }
 .form-page:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) :is(.split.form-hero .copy h1, h2) {
   line-height: 1.32;
 }

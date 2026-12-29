@@ -53,10 +53,10 @@ test('a result links to the address its page is served from', () => {
 
 /** A search somebody makes, and the pages that answer the search. One must be in the first three. */
 const SEARCHES: ReadonlyArray<readonly [query: string, answers: readonly string[]]> = [
-  ['business card', ['create/marketing', 'create/profile']],
-  ['compress pdf', ['create/utilities']],
-  ['merge pdf', ['create/utilities']],
-  ['sign pdf', ['create/utilities']],
+  ['business card', ['create/business-cards']],
+  ['compress pdf', ['create/pdf-tools']],
+  ['merge pdf', ['create/pdf-tools']],
+  ['sign pdf', ['create/pdf-tools']],
   ['favicon', ['create/exporting']],
   ['barcode', ['create/utilities', 'create/qr-codes']],
   ['qr code generator', ['create/qr-codes']],
@@ -67,7 +67,8 @@ const SEARCHES: ReadonlyArray<readonly [query: string, answers: readonly string[
   ['brand colors', ['create/brand-studio', 'create/colourways', 'build/design-tokens']],
   ['gdpr', ['trust/privacy']],
   ['azure', ['operate/deployment', 'operate/build-kubernetes']],
-  ['remove metadata', ['create/utilities']],
+  ['remove metadata', ['create/photo-metadata']],
+  ['image from url', ['build/render-from-url']],
   ['docker', ['operate/deployment', 'operate/build-kubernetes', 'operate/run-your-own-server']],
   ['poster', ['create/creators', 'create/design', 'create/templates']],
   ['certificate', ['create/batch', 'create/marketing']],
