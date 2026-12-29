@@ -1,193 +1,176 @@
 # Share renders and links
 
-Lolly Work can render a tool on the server, then wrap the result, a library asset or a whole
-collection in a signed link that expires and that you can turn off at any time. Your
-organisation's input locks apply before anything renders, so a locked logo stays locked in
-every shared file.
+Share a finished picture, a library file or a collection with a link that has an end date. You can turn the
+link off at any time. Inputs that your organisation locked stay locked in the shared file.
 
-![Signed, expiring, revocable links: share, embed and download, revoked at once](shots/share-links.svg)
+![The Share links page: each link with its status and end date](shots/share-links.svg)
 
-Sharing a team project with colleagues, rather than a file, is on [Team
-projects](team-projects.md). A file sent from the Lolly app to a connected storage service can
-also be shared through that service: after **Send**, the Share dialog can make the service's own
-link, and **Links you've shared** stops sharing where the service allows that. Lolly keeps no copy
-of that file on a server.
+::: steps
+- <!--i:eti-external-link--> **Open Share.** In Lolly, open a piece and choose **Share**.
+- <!--i:eti-link--> **Make the link.** Under your workspace's heading, press **Get link** beside **Rendered link**.
+- <!--i:eti-copy--> **Send the link.** The picture opens in the browser, with no sign-in.
+:::
+
+::: try afternoon-poster prague-map code-card
+:::
+
+To share a project with colleagues, see [Team projects](team-projects.md).
 
 <!--i:eti-folder-shared-->
 ## What you can share
 
-| Link | The person who opens it gets | Who can make it |
+| Link | What opens | Who can make one |
 |---|---|---|
-| `share` | the file, shown in the browser; for a collection, a listing page | every member (`link.create`) |
-| `download` | the file as a download; for a collection, a zip | every member |
-| `embed` | the file, for a web page's image tag | every member |
-| `guest-edit` | a seat in the tool or session, with no account | admins (`link.create-guest`) |
+| `share` | the file in the browser, or a collection's listing page | every member |
+| `download` | a download, or a zip of a collection | every member |
+| `embed` | the file, for an image tag on a web page | every member |
+| `guest-edit` | the tool or session, with no account | admins |
 
-A link points at one target: a tool render (a `toolId` with its inputs), a saved session (a
-`sessionId`), a catalog asset (an `assetId`) or a [collection](catalog.md#collection-links)
-(a `collectionId`).
+A link can point at a tool render, a saved session, a library asset or a collection.
+
+::: details Permissions and targets
+`share`, `download` and `embed` need `link.create`. `guest-edit` needs `link.create-guest`. The target is a
+`toolId` with its inputs, a `sessionId`, an `assetId` or a `collectionId`.
+
+Without `ttlHours`, a `share` link lasts 7 days, `download` 24 hours, `embed` 90 days and `guest-edit` 72
+hours. The longest is a year, and guest links have their own limit.
+:::
+
+::: details Links from a connected storage service
+After **Send** puts a file in a connected storage service, the Share dialog can make that service's own link.
+**Links you've shared** stops the sharing where the service allows this. Lolly keeps no copy of the file on a
+server.
+:::
+
+<a id="linking-a-catalog-asset"></a>
+
+<!--i:eti-images-->
+## Links to library files
 
 ::: figure work-sharing-two-checks
-A link to library content is checked twice: once when it is made, and again on every visit.
+Library files are checked twice
 :::
 
-<!--i:eti-lock-->
-## Signed links
+You can only make a link to a file that you can see (`403`). An expired or revoked file stops opening, even when the
+link is still live (`410 ASSET_EXPIRED`). A file on hold keeps opening.
 
-```
-POST /api/v1/links      { kind, target, ttlHours?, password?, projectId? }
-GET  /l/:id?s=<sig>
-POST /l/:id?s=<sig>     { password } or, on a guest link's landing, { name, password? }
-POST /api/v1/links/:id/revoke
-GET  /api/v1/links[?all=1]
-```
-
-The signature covers the link id, kind, expiry and a digest of the resolved target. Nobody can
-change what a link points at, or when it ends, by editing the address, and the parameters
-fixed when the link was made are what gets rendered: the caller's query on `/l/:id` is
-ignored. An [open link](api.md#share-links) to a tool is the exception: its recipients may set
-the tool's own inputs, and the tool's policy still refuses a locked, hidden or disallowed one.
-
-Failures are distinct: `403 BAD_SIGNATURE`, `410 LINK_EXPIRED`, `410 LINK_REVOKED`,
-`401 PASSWORD_REQUIRED`, `401 PASSWORD_INCORRECT` and `429 PASSWORD_LOCKED`. An API client gets
-them as JSON. A browser (a request that accepts `text/html`) gets a short page that says what
-happened in words: the link does not work, has ended, was turned off by the person who shared
-the link, or has had too many wrong passwords.
-
-### Guest links in a browser
-
-A browser that opens a `guest-edit` link gets a landing page, not JSON. It says who invited
-them, to which tool and when the link ends (in UTC, since the page runs no script). It asks
-for their name, and for the password when the link has one. When you mint a guest or partner field-edit link, the console and Share dialog show a preview of that guest landing card together with a **Copy invite message** button so the recipient receives context, expiry and instructions alongside the URL. Opening the page admits nobody, so
-a chat preview or a mail scanner that fetches the link is not counted as a guest.
-
-**Join as a guest** posts the form to the link's own address. The server checks the password,
-sets the `lw_guest` cookie, records one `guest.admit` audit entry and answers `303` into the
-app at the link's tool, with the inputs the link was made with (`/#/tool/<toolId>?…`, under
-`instance.appUrl` on a split deployment). The app lets a guest past its sign-in screen. When a partner or guest submits field changes for review, Lolly Work returns and displays a durable submission receipt recording the response id, submitted field summary and timestamp so the guest has a clear record that their review submission arrived. A
-wrong password shows the landing again with the reason and keeps the typed name. When guest
-links are switched off (`policy.guestLinks.enabled: false`), or the link's maker
-can no longer share the link, the page states that refusal and admits nobody.
-
-**Let visitors create an account.** A person who may [invite new people](invitations.md#one-link-for-many-people)
-can also tick **Allow visitors to create an account** when they make a guest link to a tool, with a
-maximum number of accounts if they want one. The landing then shows the workspace's sign-ins above
-the guest form. A link with a password asks for the password first.
-
-An API client that sends no `Accept: text/html` gets the older answer: `GET /l/:id` with an
-optional `&name=` sets the cookie and returns `{ kind, toolId, sessionRef, guest }` as JSON.
-What a guest session can do is on [Sign-in and sessions](identity.md#guest-sessions).
-
-### Password links
-
-A link made with a `password` asks for the password, which never has to be in the link's
-address:
-
-- A browser that opens the link gets a short page with a password field, which posts to the
-  link's own address.
-- `POST /l/:id?s=<sig>` takes the password as the form field `password` or as JSON
-  `{"password": "…"}`. The right password sets an HttpOnly cookie, `lw_link_<id>`, scoped to
-  that link's path (`Path=/l/<id>`), for 12 hours at most and never past the link's expiry. A
-  form gets a `303` back to the link; JSON gets `200 {"ok": true}`.
-- The cookie stands in for the password and nothing else. The signature, the expiry and
-  revocation are still checked on every request, and one link's cookie never opens another.
-- A collection link's item and **Download all** addresses have no password: the cookie opens
-  them.
-- A password link answers `private, no-store`, because the cookie, not the address, decides
-  who reads the file.
-- The server keeps only an scrypt hash of a link's password.
-- Ten wrong passwords from one address within 15 minutes lock the link for that address
-  (`429 PASSWORD_LOCKED`, with `Retry-After`).
-
-::: warning Keep a link's password out of its address
-Adding `&pw=<password>` to the link is deprecated. A password in an address stays in browser
-history and in server, proxy and CDN logs. It still opens the link for one more release: the
-answer has a `Deprecation` header and sets the same cookie, and the server logs one warning
-per link. Move anything that builds `&pw=` links to the form or the `POST`.
-:::
-
-### Linking a catalog asset
-
-`share`, `embed` and `download` also take a catalog asset as their target: an instance asset
-(`inst/…`), a federated one (`ext/<provider>/<remoteId>`) or a pack asset id, with an optional
-`format` choosing which of the asset's formats to serve (the first, otherwise):
-
+::: details Asset ids and headers
 ```
 POST /api/v1/links   { "kind": "download", "target": { "assetId": "inst/hero", "format": "png" } }
 ```
 
-Two checks, at two times:
+- The target is an instance asset (`inst/…`), a federated asset (`ext/<provider>/<remoteId>`) or a pack asset
+  id. Without `format`, the link serves the asset's first format.
+- The file has private cache headers, and no script can run in a shared SVG.
+- An old federated id keeps working after you [leave a DAM](offboarding.md).
+:::
 
-- **Exposure, when the link is made.** The person making it must be able to see the asset:
-  instance-asset groups, provider group visibility and the provider's exposure slice, exactly
-  as the catalog routes apply them. Nobody can make a link to a file they could not fetch
-  themselves (`403`).
-- **Lifecycle, on every visit.** The link asks the same question the feed and the file routes
-  ask, so an expired, not-yet-published or revoked asset stops serving on a link that is still
-  live (`410 ASSET_EXPIRED`). A hold is not a refusal: it only ever keeps an asset available,
-  so a held asset keeps serving.
-
-`download` sets `Content-Disposition: attachment`; `share` and `embed` serve inline. Either way
-the file has the same private, no-CDN cache headers as `/catalog/*`, plus a
-content-security policy that sandboxes it and allows no script, so a shared SVG cannot run as
-the person who opens the link. An old federated id keeps resolving after [leaving a
-DAM](offboarding.md) through its alias. Expiry, passwords, revocation, audit and `link.visit`
-telemetry work as for any link, and the console's Links view lists it like any other.
-
-### Linking a collection
-
-`share` and `download` also take a [collection](catalog.md#collections) as their target:
+::: details Linking a collection
+`share` opens a listing page with **Download all**, `download` sends the zip, and `embed` is refused (`400`).
+Both checks apply to each file ([collection links](catalog.md#collection-links)).
 
 ```
 POST /api/v1/links   { "kind": "share", "target": { "collectionId": "launch-kit" } }
 ```
 
-`share` opens a listing page with a download per asset and **Download all**, `download` serves
-the zip, and `embed` is refused (`400`). The same two checks apply to every member of the set.
-What the page shows and how members drop out are on [collection
-links](catalog.md#collection-links).
+With the [licence gate](partner-programmes.md#licences) on, a partner's link has only the files in their own
+feed. A link from your own people leaves held files out, unless its maker includes them with a note ([links,
+ZIPs and credits](partner-programmes.md#links-zips-and-credits)).
+:::
 
-With the [licence gate](partner-programmes.md#licences) on, a link a partner makes includes only
-what their gated feed has. A link your own people make leaves held files out unless its maker
-chooses to include them, with a note ([links, ZIPs and
-credits](partner-programmes.md#links-zips-and-credits)).
+<!--i:eti-user-check-->
+## Guest links in a browser
 
-### Turning a link off
+A guest link lets someone without an account use one tool or session. In the Share dialog, choose when the
+link ends and press **Create guest link**. **Contractors** in the console also makes guest links, with a
+message to send.
 
-- **Expiry is enforced from the signature alone**, so a link outlives a lost database row only
-  until its own expiry.
-- **Revocation is immediate** and ends live guest sessions that use the link. A member can
-  always revoke their own link; revoking someone else's needs `link.revoke`.
-- **A link stops while the person who made it is disabled.** It answers `410
-  LINK_MAKER_DISABLED`, and a browser reads "This link stopped working". Re-enabling the
-  account restores the link. A link made by a service token has no person behind the link and is not
-  affected.
-- Guest links are also capped by `policy.guestLinks.maxTtlHours`, and can be switched off
-  outright (`403 GUEST_LINKS_DISABLED`).
+The guest sees who invited them, enters a name and presses **Join as a guest**. Opening the page does not
+let anyone in, so a chat preview is not counted as a guest.
 
-The console's **Links** view lists every link the deployment has made, with its full signed
-address, a one-click copy, its status and its expiry.
+Tick **Allow visitors to create an account** to show the workspace's sign-ins too. You need the right to
+[invite new people](invitations.md#one-link-for-many-people).
 
-<!--i:eti-link-->
+::: details What a guest link does
+- A guest link lasts 72 hours unless you choose another time, and at most `policy.guestLinks.maxTtlHours`
+  (168 by default).
+- The page shows the end time in UTC. **Join as a guest** sets the `lw_guest` cookie, records `guest.admit` in
+  the audit log and opens the tool with the link's inputs.
+- When a guest or partner sends field changes for review, they see a receipt with the response id, the fields
+  and the time.
+- With `policy.guestLinks.enabled: false`, or when the link's maker may no longer share, the page refuses and
+  lets nobody in.
+- An API client gets JSON: `GET /l/:id`, with an optional `&name=`, sets the cookie and returns
+  `{ kind, toolId, sessionRef, guest }`.
+
+[Sign-in and sessions](identity.md#guest-sessions) covers what a guest can do.
+:::
+
+<!--i:eti-lock-->
+## Password links
+
+A link with a password asks for the password before anything opens. Ten wrong passwords from one address in 15
+minutes lock the link for that address.
+
+::: warning Keep a link's password out of its address
+Adding `&pw=<password>` to a link is deprecated, because the password stays in browser history and in server
+logs. Move anything that builds these links to the form or the `POST`.
+:::
+
+::: details How a password link works
+- A browser gets a page with a password field. An API client sends `POST /l/:id?s=<sig>` with the form field
+  `password`, or JSON `{"password": "…"}`.
+- The right password sets an HttpOnly cookie, `lw_link_<id>`, for that link only. The cookie lasts 12 hours at
+  most and never past the link's end. A form gets a `303` back to the link, and JSON gets `200 {"ok": true}`.
+- The end date and revocation are still checked on every request.
+- The cookie also opens a collection link's files and **Download all**.
+- A password link answers `private, no-store`. The server keeps only an scrypt hash of the password.
+- Too many wrong passwords answer `429 PASSWORD_LOCKED` with `Retry-After`.
+- `&pw=` still opens a link for one more release. The answer has a `Deprecation` header and sets the same
+  cookie, and the server logs one warning for each link.
+:::
+
+<!--i:eti-unlink-->
+## Turning a link off
+
+**Share links** in the console lists every link from the workspace, with its address, status and end date.
+Choose **Revoke** to turn one off. The link stops at once, and any guest using it loses access.
+
+- You can always revoke your own link. Revoking someone else's needs `link.revoke`.
+- A link stops while its maker's account is disabled (`410 LINK_MAKER_DISABLED`), and works again when the
+  account is enabled. This does not affect links from a service token.
+- `policy.guestLinks.enabled: false` turns every guest link off (`403 GUEST_LINKS_DISABLED`).
+
+<!--i:eti-pin-->
 ## Placements
 
-A placement is one public address for a picture in your library. Put its embed on a website once.
-The address then always shows the current approved version, and you can show a different piece
-there without editing the site.
+A placement is one public address for a picture in your library. Put its embed on a website once, and the
+address always shows the current approved version.
 
-In the console, open **Placements** and choose **New placement**. Give a name and a piece, then
-**Copy embed**. The embed is an `<img>` tag with the alt text and the size.
+In the console, open **Placements** and choose **New placement**. Give a name and a piece, then press **Copy
+embed**.
 
 | Change | What the address shows |
 |---|---|
-| A new version of the piece is approved | the new version |
+| A new version is approved | the new version, within a minute |
 | You choose another piece | the other piece |
-| The end date passes | the replacement, or a plain "No longer available" picture |
-| You withdraw the placement | the same |
+| The end date passes, or you withdraw the placement | the replacement, or a plain "No longer available" picture |
 | The piece expires, is revoked or is held by its licence | the same |
 
-A change can take a minute to show, because a browser may reuse a picture for 60 seconds. A
-withdrawn placement can be restored, and an address is never reused.
+::: details Placement rules and API
+- **Who can place.** `placement.manage`: admins, and any group you grant. Partners cannot. A placement belongs
+  to the organisation and stays up when its maker leaves.
+- **What can be placed.** A picture of at most 32 MB that you can see and that is approved for a public
+  audience. Pin a [federated](catalog.md) file first. Video and PDF files are not supported.
+- **Alt text.** The API requires `alt`. An empty value marks the picture as decoration.
+- **Edits.** Send the `revision` you read. A newer change answers `409 PLACEMENT_CHANGED`.
+- **Restore.** A withdrawn placement can be restored, and an address is never reused.
+- **Loads.** The console shows how often an address was loaded and by which sites. Only the host name and a
+  total are kept, for up to 50 sites. A picture that a browser reuses is not counted.
+- **oEmbed.** `/api/oembed` answers an oEmbed 1.0 `photo` for a live placement. Each address gives the
+  endpoint in its `Link` header.
+- **Audit.** `placement.create`, `placement.move`, `placement.edit`, `placement.withdraw` and
+  `placement.restore`.
 
 ```
 GET   /api/v1/placements
@@ -196,89 +179,66 @@ PATCH /api/v1/placements/:id   { revision, ...the fields to change, withdrawn? }
 GET   /p/:id
 GET   /api/oembed?url=<address>
 ```
-
-- **Who can place.** `placement.manage`, held by admins and grantable to a group. Partner
-  programme members cannot hold the permission. A placement belongs to the organisation, so it
-  stays up when the person who made it leaves.
-- **What can be placed.** A picture of at most 32 MB that the person can see and that is approved
-  for a public audience. Pin a [federated](catalog.md) file first. Video and PDF files are not
-  supported.
-- **Alt text.** The API requires `alt`; an empty value marks the picture as decoration.
-- **Edits.** Send the `revision` you read. A change made since then answers
-  `409 PLACEMENT_CHANGED`.
-- **Loads.** The console shows how often each address was loaded and by which sites. Only the
-  site's host name and a total are kept, for up to 50 sites per
-  placement. A browser that reuses a picture is not counted, and a restart can lose the last ten seconds.
-- **oEmbed.** `/api/oembed` answers an oEmbed 1.0 `photo` for a live placement, and each
-  address gives the endpoint in its `Link` header.
-
-Each change is in the [audit log](audit.md) as `placement.create`, `placement.move`,
-`placement.edit`, `placement.withdraw` or `placement.restore`.
+:::
 
 <!--i:eti-cpu-->
 ## Server renders
+
+Lolly Work can draw a file from an address, with no app open:
 
 ```
 GET /render/<toolId>.<format>?<tool inputs>
 ```
 
-Formats are `svg` and `png` (rasterised with resvg) always, and `jpg` and `pdf` too when a
-Chromium render worker is configured ([deployment](deployment.md)). Each render loads the tool
-through the real engine, resolves overlays for the caller's groups, refuses or fixes locked
-inputs, renders, optionally watermarks, optionally embeds provenance or signs, then caches.
+The formats are `svg` and `png`, and `jpg` and `pdf` with a [render worker](deployment.md). To keep, retry or
+batch renders, use [Render jobs and batches](renders.md).
 
-- **Who may render.** A signed-in caller needs `export.server` (admin by default, grantable). A
-  guest admitted to *that tool* may render that tool. Under any access mode other than `open`
-  (`gated` or `per-tool`), a request with no principal at all gets `401`.
-- **Policy first.** A caller-supplied value for a `locked` input is a `422 INPUT_LOCKED`, and
-  the locked value is used whatever the query says. `hidden` inputs are absent from the schema
-  the shell ever saw.
-- **Caching.** An in-process LRU keyed by the render cache-key contract, plus an `ETag` with
-  `Cache-Control: private, no-cache, no-transform`, so a client revalidates before reusing a
-  copy. A render that ran brand rules answers `private, no-store` and is never answered from
-  the `ETag`. The key includes the pack version, the overlay state, provider fragment hashes
-  and a fingerprint of the instance's own assets, so a policy edit, a catalog refresh or a
-  [new asset version](catalog.md#versions) invalidates exactly the affected renders.
-- **Hooked tools.** A tool with `hooks.js` does not run in the in-process jsdom fast path
-  unless `render.allowHooksInFastPath` is on. With a Chromium worker configured it goes there;
-  without one it is refused with `501 HOOKED_TOOL_NEEDS_CHROMIUM`. Policy stays in Lolly Work either
-  way: the worker returns SVG, and watermarking, provenance and rasterisation happen in Lolly Work.
-- The engine, jsdom and resvg load only when needed, so a deployment that never renders never
-  loads them.
+::: details Who may render, caching and tools with hooks
+- **Who.** A signed-in person needs `export.server` (admins by default). A guest may render the tool their
+  link opens. With any access mode except `open`, a request without a sign-in gets `401`.
+- **Locked inputs.** Sending a value for a `locked` input answers `422 INPUT_LOCKED`.
+- **Caching.** The answer has an `ETag` and `Cache-Control: private, no-cache, no-transform`. A policy edit, a
+  catalog refresh or a [new asset version](catalog.md#versions) draws the affected files again. A render that
+  ran brand rules is never cached (`private, no-store`).
+- **Tools with `hooks.js`** need the Chromium worker, or `render.allowHooksInFastPath`. Without them the answer
+  is `501 HOOKED_TOOL_NEEDS_CHROMIUM`.
+:::
 
-Renders you want to keep, retry or run in batches are on [Render jobs and
-batches](renders.md).
+::: details Preview watermarking
+With `enforce.watermark` on a tool, server renders have a diagonal **PREVIEW** pattern that shows on light and
+dark artwork. See [the enforce block](governance.md#the-enforce-block). `until-approved`
+removes the pattern, on share links too, once [a matching request is
+approved](governance.md#a-watermark-that-follows-approval).
+:::
 
-<!--i:eti-watermark-->
-## Preview watermarking
+::: details Provenance
+A server render that used catalog assets has a list of those assets inside the file: a `<metadata>` element in
+SVG, an `iTXt` chunk (`lolly:provenance`) in PNG and an `x-lolly-provenance` response header. Each entry has the source's own C2PA record in `c2pa`, or `null` when the
+source had none.
 
-`enforce.watermark` on a tool overlay adds a diagonal, tiling **PREVIEW** brick pattern to the
-SVG root before any rasterisation, so both `svg` and `png` have the pattern. Alternating brick rows
-use `#0002` and `#fff2`, so the watermark reads on light and dark artwork alike. Each setting is in
-[the enforce block](governance.md#the-enforce-block). `until-approved` lifts the pattern everywhere,
-share links included, once [a matching request is approved](governance.md#a-watermark-that-follows-approval).
+With a [signing identity](c2pa.md), the file has a signed C2PA Content Credential in place of this list.
+:::
 
-<!--i:eti-badge-check-->
-## Provenance
+<!--i:eti-stamp-->
+## Signed links
 
-Every server render that used catalog assets has a machine-readable ingredients list in
-the C2PA shape, embedded with no extra dependencies:
+Every link has a signature that covers its target and its end date. Nobody can change what a link opens by
+editing the address.
 
-- SVG: a `<metadata>` JSON island.
-- PNG: an `iTXt` chunk (keyword `lolly:provenance`) placed after `IHDR`.
-- HTTP: an `x-lolly-provenance` response header.
+::: details Link API and error codes
+```
+POST /api/v1/links      { kind, target, ttlHours?, password?, projectId? }
+GET  /l/:id?s=<sig>
+POST /l/:id?s=<sig>     { password } or, for a guest link, { name, password? }
+POST /api/v1/links/:id/revoke
+GET  /api/v1/links[?all=1]
+```
 
-Both survive ordinary copying and can be read with `exiftool` or `pngcheck`. Each ingredient's
-`c2pa` field is the upstream manifest when the source supplied one, and `null` when it did not,
-so "«filename» from «provider» was used" still travels with the export, labelled as unsigned.
+- The inputs set when the link was made are used, and other values in the address are ignored. An [open
+  link](api.md#share-links) lets people change the tool's inputs, and locked inputs still stay as set.
+- Errors: `403 BAD_SIGNATURE`, `410 LINK_EXPIRED`, `410 LINK_REVOKED`, `401 PASSWORD_REQUIRED`,
+  `401 PASSWORD_INCORRECT` and `429 PASSWORD_LOCKED`. An API client gets JSON, and a browser gets a short page
+  with the reason.
+:::
 
-With a signing identity configured, exports have a real, signed C2PA Content Credential
-instead of the unsigned island. Setting one up is one command: [Configure Lolly Work export
-signing](c2pa.md).
-
-<!--i:eti-link-->
-## Related
-
-- Restricting formats and inputs: [governance](governance.md)
-- What renders are recorded as: [telemetry](telemetry.md), [audit](audit.md)
-- Worker deployment: [deployment](deployment.md)
+<a id="related"></a>
