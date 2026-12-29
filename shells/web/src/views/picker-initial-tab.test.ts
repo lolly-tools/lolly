@@ -522,3 +522,44 @@ test('editor media collection keeps adding compatible assets without offering se
     assert.deepEqual(added, ['video/one', 'audio/one']);
   } finally { await p.close(); }
 });
+
+/** A pick whose Catalogue (or upload list) answers only when the test says so. */
+function openSlow(opts: Record<string, unknown>, slow: 'query' | '_listUserAssets', answer: AssetRef[]) {
+  const host = makeHost([asset('a/one')]);
+  let release = (): void => {};
+  const gate = new Promise<void>(r => { release = r; });
+  (host.assets as Record<string, unknown>)[slow] = async () => { await gate; return answer; };
+  const done = openPicker(host as never, opts as never);
+  return { done, release: async () => { release(); await settle(); } };
+}
+
+test('a Catalogue that arrives late leaves focus on the tab the user moved to', async () => {
+  setToolIndex(TOOLS);
+  const { done, release } = openSlow({ allowToolUrl: true }, 'query', [asset('a/one'), asset('a/two')]);
+  await settle();
+  const panel = dom.window.document.querySelector<HTMLElement>('.asset-picker-panel')!;
+  const tools = panel.querySelector<HTMLButtonElement>('.asset-picker-tab[data-tab="tools"]')!;
+  tools.focus();
+  await release();
+  assert.ok(panel.querySelector('[data-asset-id="a/one"]'), 'the Catalogue painted');
+  assert.equal(dom.window.document.activeElement, tools, 'Enter still presses the tab, not an asset');
+  tools.click();
+  assert.equal(panel.querySelector<HTMLElement>('.asset-picker-pane:not([hidden])')?.dataset.pane, 'tools');
+  panel.querySelector<HTMLButtonElement>('.asset-picker-close')!.click();
+  await done; await settle();
+});
+
+test('uploads that arrive late do not take over from a tab the user moved to', async () => {
+  setToolIndex(TOOLS);
+  dom.window.localStorage.clear();
+  const { done, release } = openSlow({ allowToolUrl: true, allowUpload: true }, '_listUserAssets', [asset('user/mine')]);
+  await settle();
+  const panel = dom.window.document.querySelector<HTMLElement>('.asset-picker-panel')!;
+  const tools = panel.querySelector<HTMLButtonElement>('.asset-picker-tab[data-tab="tools"]')!;
+  tools.focus();
+  await release();
+  assert.equal(dom.window.document.activeElement, tools);
+  assert.equal(panel.querySelector<HTMLElement>('.asset-picker-pane:not([hidden])')?.dataset.pane, 'library');
+  panel.querySelector<HTMLButtonElement>('.asset-picker-close')!.click();
+  await done; await settle();
+});
