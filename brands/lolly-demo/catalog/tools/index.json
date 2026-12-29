@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-29T17:39:58.853Z",
+  "generatedAt": "2026-12-29T19:26:01.424Z",
   "tools": [
     {
       "id": "3d",
@@ -18062,8 +18062,8 @@
     {
       "id": "fauna-mascots",
       "name": "Fauna Mascots",
-      "description": "Pose a koala or a spotted quoll. Give them a gesture, a line and accessories in your colours, then save a vector sticker or a looping animation.",
-      "version": "1.0.0",
+      "description": "Pose a koala, spotted quoll or Tako the octopus. Make a vector sticker, a looping animation or a shaded 3D still in your colours.",
+      "version": "1.1.0",
       "status": "official",
       "category": "designer",
       "new": true,
@@ -18079,7 +18079,10 @@
         "animation",
         "koality",
         "koalified",
-        "quoll-tea"
+        "quoll-tea",
+        "octopus",
+        "tako",
+        "3d"
       ],
       "formats": [
         "svg",
@@ -18099,7 +18102,7 @@
       "preview": "/catalog/previews/fauna-mascots.svg",
       "featured": {
         "order": 2,
-        "blurb": "A koala and a quoll for stickers, slides and little loops.",
+        "blurb": "Pose a koala, a quoll or Tako the octopus in 2D or 3D.",
         "variants": [
           {
             "label": "Koality assured",
@@ -18134,6 +18137,15 @@
               "wear": "sunglasses",
               "motion": "bounce",
               "backdropStyle": "tint"
+            }
+          },
+          {
+            "label": "Tako on support duty",
+            "values": {
+              "animal": "tako",
+              "pose": "phone",
+              "expression": "happy",
+              "backdropStyle": "surface"
             }
           }
         ]

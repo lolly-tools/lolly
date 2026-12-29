@@ -26,6 +26,23 @@
 	# Vercel sends HSTS with every answer; keep that on this host. `?` leaves
 	# a value the upstream already set alone.
 	header ?Strict-Transport-Security "max-age=63072000"
+	# Private and test hosts must never be indexed or dilute the public site.
+	header X-Robots-Tag "noindex, nofollow"
+
+	# Serve an allow-all robots file with no public Sitemap line so crawlers can
+	# read the X-Robots-Tag header and drop any indexed URL without pointing at
+	# another host's sitemap.
+	@robots path /robots.txt
+	handle @robots {
+		header Content-Type "text/plain; charset=utf-8"
+		respond `User-agent: *
+Allow: /
+` 200
+	}
+	@sitemaps path /sitemap.xml /info/sitemap.xml
+	handle @sitemaps {
+		respond "Not found" 404
+	}
 
 	# Request bodies. The server enforces exact limits; these stop an oversized
 	# body here. 64 MiB is the most the server accepts (a pack or a catalog

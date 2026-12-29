@@ -60,6 +60,19 @@ test('every share-tag writer reads the preview origin from the resolver', () => 
   assert.match(read('docs/og-image.ts'), /const FOOTER_HOST = new URL\(siteUrl\(\)\)\.host;/);
 });
 
+test('non-canonical builds keep canonical on lolly.tools and add noindex, nofollow', () => {
+  for (const rel of ['scripts/build-tool-og.ts', 'scripts/build-view-og.ts']) {
+    const src = read(rel);
+    assert.match(src, /const canonical = `\$\{DEFAULT_SITE_URL\}\//, rel);
+    assert.match(src, /<link rel="canonical" href="\$\{esc\(canonical\)\}" \/>\$\{robots\}/, rel);
+    assert.match(src, /content="noindex, nofollow"/, rel);
+  }
+  const vite = readFileSync(join(ROOT, 'shells/web/vite.config.js'), 'latin1');
+  assert.match(vite, /<link rel="canonical" href="https:\/\/lolly\.tools\/" \/>\\n {2}<meta name="robots" content="noindex, nofollow" \/>/);
+  const docs = read('docs/build.ts');
+  assert.match(docs, /PREVIEW_URL !== SITE_URL\s*\?\s*'noindex, nofollow'/);
+});
+
 test('index.html still carries the exact share tags sitePreview rewrites', () => {
   const html = read('shells/web/index.html');
   for (const tag of [

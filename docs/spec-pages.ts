@@ -261,7 +261,7 @@ export function specRailHtml(rendered: RenderedChapter[], currentSlug: string): 
       .join('\n      ');
     return heads ? `${link}\n    <ol class="spec-heads">\n      ${heads}\n    </ol>` : link;
   }).join('\n    ');
-  return `<aside class="docs-sidebar spec-rail">
+  return `<aside class="docs-sidebar spec-rail" data-nosnippet>
     <a href="${SPEC_HOME_HREF}" class="sidebar-home">\u2190 ${SPEC_HOME_LABEL}</a>
     <div class="sidebar-pathway">Chapters</div>
     ${rows}

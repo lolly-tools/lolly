@@ -86,8 +86,8 @@ export function productionSection(c: ProductionCopy, href: Route, lang: string) 
 <details class="ed-fold" id="savings">
 ${foldTitle('edition-title', c.title, rosette)}
 <div class="ed-calculator">
-<form class="ed-form" hidden autocomplete="off" data-locale="${lang}" data-words="${JSON.stringify(c).replaceAll('"', '&quot;')}">
-<div class="ed-controls">
+<form class="ed-form" hidden autocomplete="off" data-locale="${lang}" data-words="${JSON.stringify(c).replaceAll('"', '&quot;')}" data-nosnippet>
+<div class="ed-controls" data-nosnippet>
 <div class="ed-switch ed-kind" role="radiogroup" aria-label="${c.title}">${choose('kind', [c.cases, c.videos])}</div>
 <div class="ed-switch" role="radiogroup" aria-label="${c.people}">${choose('audience', [solo + c.solo, team + c.team, work + 'Lolly Work'])}</div>
 <div class="ed-switch ed-work" role="radiogroup" aria-label="Lolly Work" hidden>${choose('instance', [c.existing, c.fresh])}</div>
@@ -131,7 +131,7 @@ ${formats
 <div>${tune}<b data-result="setup"></b><span>${c.setup}</span></div>
 <div>${check}<b data-result="quality"></b><span>${c.accepted}</span></div></div>
 <p class="ed-money" data-result="money" hidden></p></div>
-<div id="ed-settings" hidden>
+<div id="ed-settings" hidden data-nosnippet>
 <div class="ed-tweak"><h3>${c.tokens} · ${c.review}</h3>
 <table><thead><tr><th scope="col">${c.production}</th><th scope="col">${c.today}</th><th scope="col">Lolly</th></tr></thead>
 <tbody><tr data-kind="story"><th scope="row">${c.draft} /</th>${['A', 'B'].map((id, i) => `<td><select name="unit${id}" aria-label="${i ? 'Lolly' : c.today} · ${c.draft}"><option value="file">${c.file}</option><option value="localized" ${i ? 'selected' : ''}>${c.story}</option></select></td>`).join('')}</tr>
@@ -200,7 +200,7 @@ export function campaignSection(c: ProductionCopy, href: Route) {
   return `<details class="ed-fold ed-campaign wrap" id="on-demand">
 ${foldTitle('ed-plan-title', c.plan, matrix)}
 <noscript><p>${c.onNote} <a href="${href('content-factory')}">${c.method} ↗</a></p></noscript>
-<div class="ed-plan" hidden>
+<div class="ed-plan" hidden data-nosnippet>
 <div class="ed-illustration">
 <div class="ed-grid" aria-hidden="true"></div>
 <div role="status">${[c.planned, c.requested, c.deferred].map(label => `<span><b></b>${label}</span>`).join('')}</div>
