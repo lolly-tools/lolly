@@ -11,10 +11,10 @@
  * (CSS animations run in an <img>-referenced SVG), is GPU-composited, pauses when
  * off-screen, and is a few KB instead of hundreds.
  *
- * This renders the tool's template at its REAL DEFAULTS (the engine's real Handlebars
- * `hydrate`, so the output is byte-faithful to what the tool shows), lifts the resolved
- * <svg> + <style>, and re-wraps them as a standalone animated SVG (the <style> moves
- * INSIDE the root svg so its keyframes ship with it). It writes tools/<id>/card.svg from
+ * This renders the tool at its REAL DEFAULTS through the engine's own runtime, hooks
+ * included, so the output is what the tool shows. It lifts the resolved <svg> + <style>
+ * and re-wraps them as a standalone animated SVG (the <style> moves INSIDE the root svg so
+ * its keyframes ship with it; a drawing that uses no class travels without one). It writes tools/<id>/card.svg from
  * the DEFAULT inputs, the gallery card. Run `pnpm run build:catalog` afterwards.
  *
  * AUTHENTICITY RULE (2026-07-31). A card is the tool's own render or it does not exist.
@@ -30,8 +30,10 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { hydrate, buildInputModel } from '../engine/src/index.ts';
+import { JSDOM } from 'jsdom';
+import { createRuntime, loadTool } from '../engine/src/index.ts';
 import { toolDirs } from '@lolly-tools/node-shell/content-roots';
+import { createCliBridge } from '../shells/cli/src/bridge.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const TOOL_DIRS = toolDirs();
@@ -40,28 +42,24 @@ const TOOL_DIRS = toolDirs();
 // input-override slot; see the authenticity rule above. Anything a card needs beyond
 // "render the tool at its defaults" belongs in the tool.
 //
-// ONLY for tools whose canvas is a self-contained animated inline <svg> with no JS/hooks/
-// assets. pose-geeko qualifies. digi-ad does NOT - it's HTML/CSS <div> scenes + hooks.js,
-// so it has no <svg> to lift; it ships its real `html` export instead (build-html-card.ts).
+// ONLY for tools whose canvas is a self-contained animated inline <svg> with no assets.
+// digi-ad does NOT qualify - it's HTML/CSS <div> scenes + hooks.js, so it has no <svg> to
+// lift; it ships its real `html` export instead (build-html-card.ts).
 const CARDS = new Set([
-  // Pose Geeko: the default pose composites on the tile and gently breathes (its `idle`
-  // default is on). Its example carousel renders its manual-pose looks live.
+  // Pose Geeko: the default pose, composited on the tile.
   'pose-geeko',
 ]);
 
 /**
- * Hydrate the template with `values` and lift its <svg> + <style> into ONE standalone
+ * Lift the rendered tool's <svg> + <style> into ONE standalone
  * animated SVG string. The <style> moves inside the root <svg> so its @keyframes travel
  * with the file and animate natively in an <img>. Nothing is painted that the tool did
  * not paint - the card is transparent wherever the tool's own canvas is.
  */
 function liftStandaloneSvg(
-  manifest: Record<string, unknown>,
-  template: string,
-  values: Record<string, unknown>,
+  html: string,
   toolId: string,
 ): string {
-  const html = hydrate(template, values, { raw: true });
   if (html.includes('{{')) throw new Error(`${toolId}: unresolved Handlebars remain`);
 
   // Pull the <style> block, then REMOVE it from the html before locating the <svg>. A CSS
@@ -77,6 +75,10 @@ function liftStandaloneSvg(
   const svgMatch = body.match(/<svg[\s\S]*<\/svg>/);           // outermost real svg span
   if (!svgMatch) throw new Error(`${toolId}: no <svg> in rendered template`);
   let svg = svgMatch[0];
+  // A drawing whose parts carry no class and no inline var() paints itself, so the page's
+  // stylesheet would only add weight. Its root's sizing (100% of the canvas) goes too.
+  const withStyle = /\sclass=|var\(/.test(svg.slice(svg.indexOf('>')));
+  if (!withStyle) svg = svg.replace(/^<svg[^>]*>/, (tag) => tag.replace(/\s(?:class|width|height)="[^"]*"/g, ''));
 
   // Standalone requirements: an explicit namespace, and a viewBox so the art has an intrinsic
   // coordinate box - an <img>/tile with no matching width/height STRETCHES a viewBox-less SVG.
@@ -104,24 +106,24 @@ function liftStandaloneSvg(
   // PCDATA in EVERY context - XML img/object AND an innerHTML inline - where CDATA would break
   // the latter (HTML parsers treat `<![CDATA[` as a bogus comment and drop the CSS). The XML/
   // HTML parser un-escapes before the CSS parser runs, so the stylesheet is byte-identical.
+  if (!withStyle) return `<?xml version="1.0" encoding="UTF-8"?>\n${svg}\n`;
   const styleXml = style.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const inner = `\n<style>${styleXml}</style>\n`;
   svg = svg.replace(/>/, '>' + inner);   // after the opening tag
   return `<?xml version="1.0" encoding="UTF-8"?>\n${svg}\n`;
 }
 
-function buildCard(toolId: string): void {
+async function buildCard(toolId: string): Promise<void> {
   if (!CARDS.has(toolId)) throw new Error(`no card config for ${toolId}`);
   const dir = TOOL_DIRS.get(toolId)?.dir;
   if (!dir) throw new Error(`no such tool: ${toolId}`);
-  const manifest = JSON.parse(readFileSync(join(dir, 'tool.json'), 'utf8'));
-  const template = readFileSync(join(dir, 'template.html'), 'utf8');
 
-  // Default input values, exactly as the tool opens with - via the engine's own model
-  // builder so vector/synthetic defaults resolve identically to the live tool.
-  const defaults = Object.fromEntries(buildInputModel(manifest, {}).map((m) => [m.id, m.value]));
+  // Through the real runtime, hooks included, so the card is what the tool draws.
+  const host = await createCliBridge({ dom: new JSDOM('<!doctype html><html><body></body></html>') } as Parameters<typeof createCliBridge>[0]);
+  const tool = await loadTool(toolId, async (path: string) => readFileSync(join(dir, path.slice(toolId.length + 1)), 'utf8'));
+  const runtime = await createRuntime(tool, host, {} as never);
 
-  const out = liftStandaloneSvg(manifest, template, defaults, toolId);
+  const out = liftStandaloneSvg(runtime.getHydrated(), toolId);
   const file = join(dir, 'card.svg');
   writeFileSync(file, out);
   console.log(`✓ ${toolId}: wrote ${file.replace(ROOT, '')} (${(out.length / 1024).toFixed(1)} KB)`);
@@ -131,5 +133,5 @@ const ids = process.argv.slice(2);
 if (!ids.length) { console.error('usage: node scripts/build-svg-card.ts <toolId> [...]'); process.exit(1); }
 for (const id of ids) {
   if (!TOOL_DIRS.has(id)) { console.error(`✗ ${id}: no such tool`); continue; }
-  try { buildCard(id); } catch (e) { console.error(`✗ ${id}: ${(e as Error).message}`); }
+  try { await buildCard(id); } catch (e) { console.error(`✗ ${id}: ${(e as Error).message}`); }
 }

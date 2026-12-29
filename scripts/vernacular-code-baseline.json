@@ -288,7 +288,7 @@
   "scripts/build-release-web.ts": 1,
   "scripts/build-sbom.ts": 2,
   "scripts/build-slide-masters.ts": 2,
-  "scripts/build-svg-card.ts": 2,
+  "scripts/build-svg-card.ts": 1,
   "scripts/build-three-bundle.ts": 1,
   "scripts/build-thumbnails.ts": 1,
   "scripts/build-tool-og.ts": 4,
