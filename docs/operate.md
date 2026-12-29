@@ -1,37 +1,56 @@
 # Deploy
 
-Hosting the Lolly web app, handing out the packaged app and running a Lolly Work server are separate jobs. Start with the one you have, and read only the pages it needs. [Choose a deployment](/info/deployment.html) compares the routes for the web app and the packaged apps.
+Run Lolly on Kubernetes, one server, a cloud account, YunoHost or a static host. The app at [lolly.tools](https://lolly.tools/) needs no setup, so deploy when you want your own address, design system or shared workspace.
 
-## Choose and install
+## Two things you can run
 
-- [Install on Kubernetes](/info/work-platform-deployment.html): the Helm chart on Rancher, RKE2 or K3s, with your own PostgreSQL and identity provider.
-- [Run Lolly Work](/info/work-self-host.html): the path that matches what you have, from Kubernetes to the public demo, with downloads and checksums.
-- [Install Lolly Work](/info/work-install.html): from a source checkout to one server with Compose, systemd or YunoHost.
-- [Install the ready-made package](/info/work-ready-made-package.html): a finished Compose directory with HTTPS and password sign-in.
-- [How a Lolly Work deployment fits together](/info/work-deployment.html): the parts every Lolly Work deployment runs and the ones you can leave out.
-- [Official installation routes](/info/work-official-installations.html): which packages exist, what each has passed and how to check a download.
+- ![The Design tool in the Lolly gallery](/info/shots/gallery.svg) **[The Lolly web app](/info/deployment.html)** Static files on any web server. Work stays in each person's browser.
+- ![The Overview page of the Lolly Work console](/info/shots/work/overview-dashboard.svg) **[Lolly Work](/info/work-overview.html)** The same app with a server: sign-in, shared projects, a brand library, approvals and server exports.
 
+## Pick what you have
+
+::: cards
+- <!--i:eti-hexagon--> **[Kubernetes and Rancher](/info/work-platform-deployment.html)** You need a cluster, PostgreSQL and an identity provider. You get Lolly Work from a signed Helm chart.
+- <!--i:eti-monitor--> **[One server](/info/work-ready-made-package.html)** You need a Linux machine with Docker and a domain. You get Lolly Work with HTTPS and password sign-in.
+- <!--i:eti-layers--> **[AWS or MulgaDC Spinifex](/info/work-aws-compatible.html)** You need an account that can create servers. You get Lolly Work on a cluster or on one virtual machine.
+- <!--i:eti-globe--> **[UpCloud or Evroc](/info/work-cloud-deployment.html)** You need an account and OpenTofu or Terraform. You get a new server and firewall, ready for Lolly Work.
+- <!--i:eti-home--> **[YunoHost](/info/work-install.html#7-yunohost)** You need a YunoHost server and a whole domain. You get Lolly Work with sign-in from your YunoHost accounts.
+- <!--i:eti-file--> **[A static host](/info/deployment.html#build-the-files)** You need any web server or CDN. You get the web app alone, online or behind your firewall.
+:::
+
+For the web app alone on a cluster, use the [web app's own chart](/info/build-kubernetes.html). To hand out the desktop and mobile apps, start with [Install Lolly](/info/install.html).
+
+## Try Lolly Work first
+
+::: cards
+- <!--i:eti-eye--> **[The public demo](/info/start/what-lolly-work-does-today.html#try-the-demo)** Sign in as a sample marketer or admin in your browser.
+- <!--i:eti-hexagon--> **[One Helm command](/info/work-platform-deployment.html#try-it-with-one-command)** The admin console on your cluster, with sample people and no database.
+- <!--i:eti-cpu--> **[Your own computer](/info/work-install.html#1-try-it-on-your-computer)** A local copy from source, with Node.
+:::
+
+## After the install
+
+::: cols
 ## Configure the instance
 
-- [Lolly Work instance configuration](/info/work-configuration.html): every setting a Lolly Work instance reads.
-- [Configure your first Lolly Work instance](/info/work-customer-setup.html): the first settings after install.
-- [Set up enterprise identity](/info/work-enterprise-identity.html): single sign-on, SCIM and sign-out.
-- [Configure Lolly Work export signing](/info/work-c2pa.html): Content Credentials signed with your organisation's identity.
-- [Configure connector origins](/info/connector-origins.html): which outside services the app may reach.
+- [First settings](/info/work-customer-setup.html)
+- [Every setting](/info/work-configuration.html)
+- [Single sign-on and SCIM](/info/work-enterprise-identity.html)
+- [Signed exports](/info/work-c2pa.html)
+- [Outside services the app may reach](/info/connector-origins.html)
 
 ## Keep it running
 
-- [Operations runbook](/info/work-operations.html): backups, restores, upgrades and recovery.
-- [Telemetry and dashboards](/info/work-telemetry.html): what the server measures and where you see the numbers.
-- [Metrics and alerts](/info/work-metrics.html): Prometheus scraping, suggested alerts and a dashboard.
-- [Put a CDN in front of Lolly Work](/info/work-edge-cdn.html): which public files an edge may cache, and the checks before you turn one on.
-- [Audit log](/info/work-audit.html): the record of governed actions.
+- [Upgrades, backups and recovery](/info/work-operations.html)
+- [Metrics and alerts](/info/work-metrics.html)
+- [Usage dashboards](/info/work-telemetry.html)
+- [A CDN in front](/info/work-edge-cdn.html)
+- [The audit log](/info/work-audit.html)
 
-## Build and package
+## Check and build
 
-- [Build Guide](/info/build-guide.html): build the web app, the desktop and mobile apps and the terminal tools yourself.
-- [Build the web container and Helm chart](/info/build-kubernetes.html): run Lolly on Kubernetes.
-
-::: warning A recipe is not your server
-An installation recipe describes a supported way to deploy. Before you update an instance that is already running, check the record of how that instance was deployed: its host, cluster, secrets, volumes and pinned release. A generic recipe cannot tell which server is your production one.
+- [What each package has passed](/info/work-official-installations.html)
+- [How the parts fit together](/info/work-deployment.html)
+- [Check before production](/info/work-production-readiness.html)
+- [Build the apps yourself](/info/build-guide.html)
 :::

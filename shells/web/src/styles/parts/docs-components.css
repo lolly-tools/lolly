@@ -181,6 +181,9 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
 :is(.docs-content, .docs-compact-nav) .doc-details:dir(rtl) > summary .doc-details-glyph svg { transform: scaleX(-1); }
 :is(.docs-content, .docs-compact-nav) .doc-details:dir(rtl)[open] > summary .doc-details-chev { transform: rotate(90deg); }
 :is(.docs-content, .docs-compact-nav) .doc-details > summary:hover .doc-details-chev { color: var(--ui-color-text-default); }
+/* A question on the FAQ page has no glyph of its own, so its row is two columns. */
+.docs-content .faq-item > summary { grid-template-columns: minmax(0, 1fr) calc(20px * var(--a11y-fs, 1)); }
+.docs-content .faq-item .doc-details-body { padding-inline: 16px calc(20px * var(--a11y-fs, 1) + 32px); }
 :is(.docs-content, .docs-compact-nav) .doc-details > summary:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 /* The body starts under the title, past the icon column and its gap. */
 :is(.docs-content, .docs-compact-nav) .doc-details-body { padding-block: 0 14px; padding-inline: calc(16px + 20px * var(--a11y-fs, 1) + 16px) 16px; }

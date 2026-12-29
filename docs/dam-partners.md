@@ -1,6 +1,6 @@
 # Lolly for DAM vendors and implementation partners
 
-**Lolly can extend a digital asset management system into governed content production.** Customers keep the DAM as their source of record and make permitted variants of its exposed assets in Lolly tools. Lolly Work adds organisation-controlled access, shared projects, review and delivery.
+Your customers keep their DAM as the source of record and make permitted variants of its assets in Lolly. Lolly Work adds access the organisation controls, shared projects, review and delivery.
 
 A partner can help customers use their approved library in more everyday production. [Content sovereignty](/info/content-sovereignty.html) describes the customer's control over that arrangement, including the choice to keep or change systems.
 

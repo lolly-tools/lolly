@@ -1,10 +1,10 @@
 # Admission policy with Kubewarden
 
-Lolly Work publishes what its pods need as data and a ready policy set built from
-published [Kubewarden](https://www.kubewarden.io/) policies. Nothing
-is installed with the Helm chart: a cluster without Kubewarden runs Lolly Work unchanged, and
-the set applies only to namespaces you label. For running Kubewarden itself, and for
-rehearsing in audit mode first, see
+Apply 13 ready [Kubewarden](https://www.kubewarden.io/) policies that admit Lolly Work's pods and
+refuse the rest in the namespaces you label. The Helm chart does not install them, and Lolly Work runs
+the same in a cluster without Kubewarden.
+
+To run Kubewarden itself and rehearse in audit mode first, read
 [WebAssembly and Kubewarden choices](wasm-deployment.md#evaluate-kubewarden).
 
 Three files in the lolly-work repository make up the set:
@@ -217,7 +217,7 @@ ServiceAccount token.
 <!--i:eti-info-->
 ## Behaviour of the published policies
 
-Qualifying the set turned up four things about the published policies that shaped the set:
+Four facts about the published policies decided how the set is built:
 
 - `verify-image-signatures` reads its prefix setting as `url_prefix`, although its
   README shows `urlPrefix`, and it appends `/` to the prefix. A prefix ending in

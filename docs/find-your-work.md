@@ -29,7 +29,7 @@ In a [work collab](/info/collaborate.html#collabs-through-lolly-work-optional), 
 2. Open the **Projects** tab at the top of the home screen (the folder icon on a phone).
 3. Everything you saved to **My library** is on the first screen. Each project is a folder: folders containing artwork show a live mosaic preview (drawing from sub-folders when the top level holds only folders), while empty folders show a clean folder icon. To search, type in the search bar at the foot of the screen; when you are inside a folder, Spotlight starts scoped to **In *Folder*** with a one-click **Search all projects** switch.
 
-If a recent project is missing from **Resume**, check the account and workspace you have open. Search inside a folder includes its subfolders. Choose **Search all projects** to look outside that folder.
+If a recent project is missing from **Projects**, check the account and workspace you have open. Search inside a folder includes its subfolders. Choose **Search all projects** to look outside that folder.
 
 An item takes the file name you typed in the export panel. With no file name, it takes its tool's name, such as **QR Code**. Opening the item brings back every setting. To save new work, see [Saving & continuing](/info/using.html#saving-continuing).
 
@@ -135,7 +135,7 @@ If no file appeared, look in the export panel while you are still in the tool. U
 
 Lolly also keeps two things after each download:
 
-- **A copy of the file**, in **Assets** under **Your uploads**, while **Save my renders to my library** is on under **Settings → Your renders** (**Settings** is at the foot of the home screen). The setting starts on. A video, or a file over 50 MB, asks first, and a zip is not copied.
+- **A copy of the file**, in **Assets** under **Your uploads**, while **Save my renders to my library** is on under **Settings → Your renders** (in your avatar menu). The setting starts on. A video, or a file over 50 MB, asks first, and a zip is not copied.
 - **The settings you used**, for your last 24 downloads. **Recent exports**, below your saved work in **Projects**, reopens the tool with those settings. Pictures and files you added from your device are not included. The same list is under **Settings → Activity & stats → Latest exports** and on the **Changes** tab of **History**.
 
 ::: details In the desktop and mobile apps

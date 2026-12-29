@@ -1,8 +1,8 @@
 # Design-system administration
 
-Members' apps and server renders all use the one design system you select here.
+Choose the design system that everyone's Lolly app and every server render use.
 
-Two words matter on this page:
+This page uses two terms:
 
 - A **source** is one installed design system: a mounted catalog, a content profile in a mounted
   checkout, a connect download or a provider.
@@ -132,7 +132,7 @@ page address. A document that changes anything else is refused, and the answer s
 Type, logos, tools and anything else still go through the source: edit the mounted source, build
 and validate the catalogue, build the signed release and pack, redeploy every replica, upload a new
 signed connect pack, review rule mappings again and republish the brand page. Changes in the copy
-that an edit cannot include stay on your device, and the sheet says so.
+that an edit cannot include stay on your device, with a note in the sheet.
 
 Each send is an immutable revision with a digest, who sent the revision and when. **This Deploy →
 Design system** shows whether the instance is serving an edit, the history, what each revision
@@ -158,20 +158,20 @@ does it, stays yours.
   an edit goes live when it is sent.
 - **After a new image, ask someone to look at this instance's edits.** The edit stays live meanwhile.
   People who have `brand.edit` get a message and can keep the edit or roll it back. With this off, the
-  console shows a quiet note and nobody is asked.
+  console shows a note and nobody is asked.
 
 ### After a new image
 
 An edit records the tokens the image had when the edit was made. A new image with the same tokens changes nothing.
 When the tokens differ, the edit's changes apply to the new document:
 
-- **The edit stays on top.** The new image's other changes come through, and the console shows a quiet
+- **The edit stays on top.** The new image's other changes come through, and the console shows a
   note. If the image and the edit changed the same thing, the note lists that, and the edit wins.
 - **An edit that can no longer apply is not half applied.** If something it changes has gone, such as a
   colour, a colour role or an alias target, Lolly Work serves the new image's own tokens, whole. The console
   lists what has gone, and people who have `brand.edit` get a message whichever way the switch is set.
   The revision stays in the history. Send a new edit, or choose **Clear this edit**.
-- **A stored edit that cannot be read** serves the image's own colours, and the console says so. The edit
+- **A stored edit that cannot be read** serves the image's own colours, with a notice in the console. The edit
   comes back when storage can be read.
 
 ### Rolling back

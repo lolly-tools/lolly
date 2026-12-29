@@ -1,10 +1,7 @@
 # Check a deployment before production
 
-Before people rely on an instance, run the read-only readiness checker against its
-configuration, or against the Kubernetes manifests you are about to apply. It reports
-what it can prove from those files and a staging address, and lists what it cannot see,
-so you know which evidence is still yours to gather. It changes nothing and approves
-nothing.
+Check an instance with one read-only command before people rely on the instance. The report lists what
+passed and what you still need to check yourself.
 
 Readiness is specific to the deployment and workflow. [SUSE's Brandfolder experience](/info/suse-brandfolder.html) is evidence of a working integration and adoption process; it does not establish every source mapping, destination adapter or operational control for another instance.
 

@@ -1,11 +1,12 @@
 # Build a verified instance pack
 
-You need this page when your instance serves your own tools or design system and you
-are releasing a new version of them. Lolly Work mounts a plain folder of tools and catalogue
-data, the raw pack. It is not Lolly's distributable `.lolly` archive. Build it from the
-exact signed web app release whenever tools, asset addresses or generated renditions
-change, so the server serves the same bytes the web app verifies. Rebuilding it from the
-source resolver instead can produce different indexes and tool bytes.
+Build a new pack when you release a new version of your own tools or design system. The pack is a folder
+of tools and catalogue data that Lolly Work mounts, built from the exact signed web app release so that
+the server serves the bytes the web app verifies.
+
+This raw pack is different from a `.lolly` file. Build it again whenever tools, asset addresses or
+generated renditions change. A rebuild from the source resolver can produce different indexes and tool
+bytes.
 
 ::: timeline
 - <!--i:seal--> **Start from a signed release.** An extracted final web app release and its reviewed custody file.

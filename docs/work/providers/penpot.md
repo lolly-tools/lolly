@@ -30,7 +30,7 @@ how token sources combine with the active design system.
 - Optionally, a **team**, a **project** or explicit **file ids** to limit which files are read.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 A single sealed string: the Penpot personal access token, sent as `Authorization: Token …`.
 

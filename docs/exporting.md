@@ -202,7 +202,7 @@ From Lolly Design's timeline, **dotLottie** writes an animation that stays edita
 
 ### SCORM (course packages)
 
-Course export is off until you turn on **Training and courses** under Settings → Preferences → Feature flags.
+Course export is off until you turn on **Training and courses** under Settings → Preferences → Additional options.
 
 Then choose **Export course** from a supported tool, a project folder or a selection. In Lolly Design, choosing **SCORM (LMS)** and **Download** opens the same course workflow. Lolly saves the work, shows the course content and order for review, then opens the module and its export dialog.
 
@@ -248,7 +248,7 @@ Scroll, and the camera pulls back through the geometry: seven paths and no pixel
 
 Some tools, such as *Booklet*, build a **multi-page PDF**: a cover, content that flows onto as many pages as it needs and a back page. Each page is a true portrait PDF page in A4, US Letter or A5. You can force any block onto a new page. These are RGB documents without crop or bleed marks; those marks belong to the single-page Print PDF. A Lolly Design PDF can also be a **Notes handout**: a portrait page for each slide with its speaker notes underneath.
 
-**Before you export.** A **Before you export** card at the foot of the panel shows what a print shop will see: format, size and bleed, trim and bleed areas, ink coverage, plate counts and page count, with a verdict beside its heading. The card never blocks an export. Lolly Design always shows the card with its own checks, including the design system's house rules layer by layer and the writing signal for the document's text ([Before you export](/info/design.html#before-you-export)). Lolly Design adds these print checks when **Print preflight** is on. In other tools, turn on **Print preflight** under Settings → Preferences → Feature flags. It is off by default, and a Lolly Work deployment can turn it on for its members.
+**Before you export.** A **Before you export** card at the foot of the panel shows what a print shop will see: format, size and bleed, trim and bleed areas, ink coverage, plate counts and page count, with a verdict beside its heading. The card never blocks an export. Lolly Design always shows the card with its own checks, including the design system's house rules layer by layer and the writing signal for the document's text ([Before you export](/info/design.html#before-you-export)). Lolly Design adds these print checks when **Print preflight** is on. In other tools, turn on **Print preflight** under Settings → Preferences → Additional options. It is off by default, and a Lolly Work deployment can turn it on for its members.
 
 **After you export.** Lolly reads the finished file back and compares it with what you chose: format, pixel or page size, clip length, a transparent background, CMYK colour, HDR, Content Credentials and a PDF or ZIP password. Anything that differs is written on the export card. Each measurement comes from the file, never from the setting. A property the file cannot answer is not counted as a match. The command line writes the full comparison with `--export-report` (see [Render with the CLI](/info/cli-rendering.html)).
 

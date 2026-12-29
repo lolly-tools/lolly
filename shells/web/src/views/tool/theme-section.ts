@@ -224,3 +224,44 @@ export async function refreshThemeSwatches(host: HostV1, scope: HTMLElement | nu
   colorField.setSwatches(await colourFieldOptions(host, swatches, { wide: true }));
   if (scope) colorField.refreshSwatches(scope);
 }
+
+export interface InitialAppearance {
+  input: string;
+  value: string;
+  colourway: string;
+  mode: string;
+}
+
+/** Apply a tool's starting look once, only while a new piece still follows
+ * the default mode. Choosing any swatch makes the mode explicit. */
+export function suggestAppearance(
+  controller: DocumentThemeController,
+  runtime: {
+    readonly tokenSelection?: Record<string, string>;
+    getModel(): ReadonlyArray<{ id: string; value?: unknown }>;
+    subscribe(listener: () => void): () => void;
+  },
+  hint: InitialAppearance,
+): () => void {
+  let stopped = false;
+  let off: (() => void) | undefined;
+  const stop = () => { stopped = true; off?.(); off = undefined; };
+  const check = () => {
+    if (stopped || runtime.getModel().find(i => i.id === hint.input)?.value !== hint.value) return;
+    stop();
+    const groups = controller.groups();
+    const modes = groups.filter(g => g.kind === 'mode');
+    const palettes = groups.filter(g => g.kind === 'colourway');
+    const mode = modes[0];
+    if (!mode || modes.length !== 1 || palettes.length !== 1 || palettes[0]?.active !== hint.colourway
+      || runtime.tokenSelection?.[mode.id] !== undefined || mode.active === hint.mode
+      || !mode.options.some(o => o.id === hint.mode)) return;
+    void controller.choose(mode.id, hint.mode).catch(() => { /* keep the design system's look */ });
+  };
+  void controller.ready.then(() => {
+    if (stopped) return;
+    check();
+    if (!stopped) off = runtime.subscribe(check);
+  }).catch(stop);
+  return stop;
+}

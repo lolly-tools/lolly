@@ -1,29 +1,33 @@
 # Invite people and handle requests
 
-Invite people to Lolly Work, and answer requests to join or for access. Lolly Work sends no
-email: it gives you a personal link and a ready-to-send message to send yourself by chat or email.
+Invite people to Lolly Work with one link for the whole team, or with a personal link for each person.
+Lolly Work sends no email, so you copy the link and send it yourself.
 
-::: timeline
-- <!--i:usercheck--> **Invite an address.** From the console's People view for the whole workspace, or from a project's People panel in Lolly.
-- <!--i:link--> **Send the link.** Copy the invite link or the ready-to-send message, and send it yourself.
-- <!--i:globe--> **They open the link.** The page says who invited them and to what, and shows the address to sign in with.
-- <!--i:check--> **They sign in with that address.** Lolly Work accepts the invitation and opens the project, or the workspace.
+::: steps
+- <!--i:eti-user-check--> **Create the link.** Use the People page in the console, or a project's People panel in Lolly.
+- <!--i:eti-link--> **Send the link.** Use chat or email. Lolly Work writes a message you can copy.
+- <!--i:eti-globe--> **They open the page.** It shows who invited them and how to sign in.
+- <!--i:eti-badge-check--> **They sign in.** The workspace or the project opens.
 :::
 
 <!--i:eti-grid-->
-## Two ways to invite
+## Ways to invite
 
+::: cards
+- <!--i:eti-users--> **[One link for many people](#one-link-for-many-people)** For a whole team. Each person makes their own account.
+- <!--i:eti-mail--> **[A workspace invitation](#invite-people-to-the-workspace)** For one address, with the groups you choose. Admins and owners can send one.
+- <!--i:eti-folder-shared--> **[A project invite](#invite-people-to-a-project)** For one address, with a role on the project. The project's managers can send one.
+:::
+
+::: details Commands, permissions and existing accounts
 | | Workspace invitation | Project invite |
 |---|---|---|
-| Where | **Invite people** on the console's People view, `lw invite add`, or `POST /api/v1/invitations` ([API](api.md#invitations)) | **People with access** in Lolly's Share dialog or Team projects view, or `POST /api/v1/projects/:id/invite` |
-| Who | holders of `user.invite` (admins and owners by default) | managers of the project, within the [invite policy](#invite-policy) |
-| Gives | admission, plus optional local groups | admission, plus a role on the project |
-| An address that already has an account | joins the ticked groups at once (`status: "applied"`) | becomes a project member at once (`added`) |
+| Where | **Invite people** on the console's People page, `lw invite add`, or `POST /api/v1/invitations` ([API](api.md#invitations)) | **People with access** in Lolly's Share dialog or Team projects view, or `POST /api/v1/projects/:id/invite` |
+| Who can send one | holders of `user.invite` (admins and owners by default) | managers of the project, within the [invite policy](#invite-policy) |
+| Someone who already has an account | joins the ticked groups at once (`status: "applied"`) | becomes a project member at once (`added`) |
+:::
 
-To bring in a whole team at once, send [one link for many people](#one-link-for-many-people)
-instead of a list of addresses.
-
-Both write one invitation per address. An address has at most one active invitation, and
+A workspace invitation and a project invite each write one invitation per address. An address has at most one active invitation, and
 every project that invites it is added to that same invitation.
 
 **People from a partner company** join through a partner programme instead. Its **Add people**
@@ -31,12 +35,14 @@ takes a pasted list or a CSV, and **Domains** admits people with a verified addr
 partner's proved domain, with no invitation each
 ([Partner programmes](partner-programmes.md#add-people)).
 
-**Which account holds an address.** An address belongs to an account only when the account has
+::: details Which account an address belongs to
+An address belongs to an account only when the account has
 proved it holds the address: by a sign-in whose provider verified the address, by a source the
 operator vouches for (the reverse proxy, or a provider set to `emailVerification: "trusted"`) or by
 an accepted invitation for that address. A project invite also counts an account provisioned with no
 sign-in yet. When a sign-in only claimed the address, the address is treated as having no account.
 It gets an invitation, which a verified sign-in must accept.
+:::
 
 <!--i:eti-building-->
 ## Invite people to the workspace
@@ -87,9 +93,8 @@ address when no other account has the address. Nothing then admits the erased ad
 <!--i:eti-users-->
 ## One link for many people
 
-An invite link is one address that many people create an account through. Send the link to a
-group chat or put the link in a calendar invite, and each person signs in with their own
-account. You need no list of addresses.
+Send one invite link to a group chat or a calendar event, and each person makes their own account. This
+comes with the release after %work{version}.
 
 ::: steps
 - <!--i:eti-users--> **Open People in the console.** The **Invite link** card is above the email form.
@@ -165,7 +170,7 @@ project. Each address gets one result:
 | Result | Meaning |
 |---|---|
 | `added` | The address belongs to an account, which becomes a member now and finds "*name* shared *project* with you" in their inbox. |
-| `invited` | The address has no account yet. An invitation with the project is created, or the address's open invitation gains the project. The result includes `invitationId`, the address's own invite link for this project (`link`) and the end date (`expiresAt`). |
+| `invited` | The address has no account yet. An invitation with the project is created, or the address's open invitation gains the project. The result includes `invitationId`, the address's personal link for this project (`link`) and the end date (`expiresAt`). |
 | `already` | The person already has this role or a higher one, or owns the project. |
 | `refused` | With a `reason`, listed below. |
 
@@ -206,7 +211,7 @@ audit row records the message as held.
 (`<baseUrl>/#/team/project/<projectId>`, or `<appUrl>/...` when `instance.appUrl` is set), and
 `message`: the workspace name, the inviter's name, the sign-ins on offer and
 `instance.inviteNote`. Before you send the link, the invite sheet previews what the recipient sees first on the landing screen alongside a ready-to-copy message. Each invited address gets **Copy invite message** in the People panel:
-the inviter, the project and the role, the invite link on its own line, which sign-ins to use
+the inviter, the project and the role, the personal link on its own line, which sign-ins to use
 ("Sign in as … with Google or GitHub."), "Open the link to set your password." when the link
 may set one, the end date and the invite note. Someone who is already a member can use the
 plain project `link`.
@@ -240,14 +245,14 @@ A manager who does not want that withdraws the invitation.
 :::
 
 <!--i:eti-link-->
-## Invite links
+## Personal links
 
-Every pending invitation has a personal link, `<baseUrl>/l/invite/<token>`, and each project
+Every pending invitation has a personal link for its address, `<baseUrl>/l/invite/<token>`, and each project
 on the invitation has a link of its own. Admins copy the workspace link from the console's
 Invitations table (**Copy link**, or **Copy message**). Managers copy a project's link from
 that project's People panel in Lolly.
 
-The link identifies the invitation and never admits anyone by itself. The person still signs
+A personal link does not admit anyone by itself. The person still signs
 in with the invited address. The token is signed, not stored ([the
 API](api.md#invite-links-and-access-requests)), so every inviter who added a project to an
 invitation can copy a working link at any time.
@@ -317,7 +322,7 @@ the provider, the sign-in finishes as a plain one and opens `/`.
 ### Setting a password from the link
 
 For people who sign in with [email and password](identity.md#email-and-password), an admin or
-owner can let the invite link set the password. One link then replaces an invitation and a
+owner can let the personal link set the password. One link then replaces an invitation and a
 password link. The tick is **Can set a password** on **Invite people** in the console and on
 Lolly's invite form. It is offered only to an admin or owner while a `password` entry is
 configured, and it starts ticked when every address on the invite is at a domain in
@@ -413,7 +418,7 @@ The person asking learns nothing about the workspace or project until someone ap
 | Request | Who can file one | Who answers | Switch |
 |---|---|---|---|
 | [Ask to join](#asking-to-join) | someone who signed in but is not invited | everyone who may invite new people | `policy.requests.join` (off by default) |
-| [Use another account](#using-another-account) | someone who opened an invite link with a different account | everyone who may invite new people, and the link project's managers when the person already has an account | follows the invitation, so always on |
+| [Use another account](#using-another-account) | someone who opened a personal link with a different account | everyone who may invite new people, and the link project's managers when the person already has an account | follows the invitation, so always on |
 | [Ask for access](#asking-for-access) | a member who opened a project or session they cannot see, or a viewer who wants to edit | the project's owner and managers | `policy.requests.project` (on by default) |
 
 Requests expire after `policy.requests.ttlDays` (14 days by default), and so do their notices.
@@ -438,7 +443,7 @@ never offer the request.
   sign in as … with GitHub."). An address that already has an account needs nothing more.
 - **While it is open**, signing in again shows "You asked to join 3 hours ago. An admin of
   Example Studio has not answered yet." with **Withdraw request**.
-- **Declined**, the page says so for 7 days, with the date, and hides the form until then.
+- **Declined**, the page shows the answer for 7 days, with the date, and hides the form until then.
 - **Limits.** One open request per address, 3 per address in 30 days and at most
   `policy.requests.joinOpenMax` open requests to join and to use another account across the
   instance. Past a limit the same "Request sent" page shows and nothing is stored
@@ -451,7 +456,7 @@ yet. Sign in again later: once an admin approves, you are in."
 
 ### Using another account
 
-An invitation is for the invited address only. When someone opens an invite link and signs in
+An invitation is for the invited address only. When someone opens a personal link and signs in
 with another account, the wrong-account page lets them ask: "Ana decides whether
 sam.k@example.net can use this invitation." The signed-in page asks "Use this account
 instead?", shown when the reader is not the inviter and has less than the invitation gives.

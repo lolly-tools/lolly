@@ -61,7 +61,7 @@ export function unwrapFigureFences(md: string): string {
     .replace(/^::: pillars[ \t]+[a-z0-9 \t-]*$/gm, '::: pillars');
 }
 
-/** A `::: try` strip as a list: the name of each piece, its tool and the link that opens it.
+/** A `::: try` strip as a list: the name of each piece, its tool and its link.
  *  A body stays as the prose under the list. */
 export function unwrapTryFences(md: string, example: (id: string) => { title: string; tool: string; href: string } | null): string {
   return md.replace(/^::: try[ \t]+([a-z0-9 \t-]+)\r?\n([\s\S]*?)^:::[ \t]*\r?\n?/gm, (_m, ids: string, body: string) => {

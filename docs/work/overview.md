@@ -1,13 +1,16 @@
 # Lolly Work architecture
 
-Lolly Work is for an organisation that wants its people to share one sign-in, one governed
-library and one set of rules, while each person keeps making things on their own device.
-Lolly still renders on the device. Every service that has to be hosted lives in Lolly Work:
-identity, provisioning, governance, the shared catalog, server renders and links, telemetry
-and audit. Lolly Work serves the Lolly web shell, the governed catalog and the admin console from
-one origin.
+Lolly Work gives an organisation one sign-in, one brand library and one set of rules for Lolly.
+People still make things on their own devices.
 
-Lolly Work supports [content sovereignty](/info/content-sovereignty.html): the organisation chooses how content is produced, governed, stored and moved. An existing DAM can remain the source of record while Lolly Work connects its selected assets to Lolly tools. Read [Use Lolly with your existing DAM](/info/use-with-dam.html) for that arrangement.
+![The admin console overview: 14-day activity, what needs attention, top tools and fleet](shots/overview-dashboard.svg)
+
+The server at your address has the Lolly web app, the governed catalog and the admin console. It also
+runs identity, provisioning, server renders and links, telemetry and audit.
+
+Your organisation chooses where content is made, stored and moved
+([content sovereignty](/info/content-sovereignty.html)). An existing DAM can stay the source of record
+([use Lolly with your existing DAM](/info/use-with-dam.html)).
 
 <!--i:eti-folder-move-->
 ## Source, production and delivery responsibilities
@@ -26,11 +29,6 @@ A read credential does not grant write authority. Source approval does not appro
 ::: figure work-overview-two-halves
 What stays on a person's device, what Lolly Work holds and what crosses the network between them.
 :::
-
-The idea behind the split: open source gives an individual freedom, and open source with a
-control plane gives an organisation the same freedom.
-
-![The admin console overview: 14-day activity, what needs attention, top tools and fleet](shots/overview-dashboard.svg)
 
 Each screenshot in these docs is a signed Lolly export: the console rendered to a
 vector SVG and signed with a C2PA Content Credential by the deployment's own signing

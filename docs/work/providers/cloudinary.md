@@ -43,7 +43,7 @@ Use the advanced **Providers > Cloudinary** form or `lw`. Lolly Work exposure de
 because a shared service credential does not include each member's own folder permissions.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 JSON with `apiKey` and `apiSecret`, stored through the write-only credential control or
 `lw providers credential cloud-media`. Never put either value in options, on the command line or

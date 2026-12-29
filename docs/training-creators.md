@@ -5,7 +5,7 @@ Turn the designs, slides, videos and handouts in a project folder into a trainin
 You build the course on your device, and the draft and every saved package version stay there. You need no Lolly Work account, and your learners need no Lolly account.
 
 ::: note Turn on Training and courses
-Courses are off by default. Open **Settings > Feature flags** and turn on **Training and courses** to show learning modules and course exports. Turning the feature off later keeps your saved modules and course versions.
+Courses are off by default. Open **Settings → Additional options** and turn on **Training and courses** to show learning modules and course exports. Turning the feature off later keeps your saved modules and course versions.
 :::
 
 A course holds ordered lessons, formatted text, images, slides, video, audio, downloadable resources and practice quizzes. Practice questions give feedback and can be retried. A learner completes the course by acknowledging each required lesson and choosing **Finish**. Scored assessments, pass marks, branching and certificates are not part of this version.

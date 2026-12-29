@@ -24,7 +24,7 @@ for (const k of ['window', 'document', 'HTMLElement', 'HTMLButtonElement', 'HTML
 }
 
 const themeChoices = await import('../../components/theme-choices.ts');
-const { mountThemeSection, opensByDefault, refreshThemeSwatches, trackToolTokenUsage } = await import('./theme-section.ts');
+const { mountThemeSection, opensByDefault, refreshThemeSwatches, trackToolTokenUsage, suggestAppearance } = await import('./theme-section.ts');
 const { COLOURWAY, MODE, fakeThemeController } = await import('../__fixtures__/theme-groups.ts');
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
@@ -212,4 +212,28 @@ test('a local mode becomes the document choice without discarding the colourway'
   assert.equal(sharedModeChoice([COLOURWAY], 'light'), null);
   assert.equal(sharedModeChoice([{ ...MODE, options: MODE.options.slice(1) }], 'light'), null);
   assert.equal(sharedModeChoice([MODE, { ...MODE, id: 'alternate' }], 'dark'), null);
+});
+
+test('a starting appearance is offered once and yields to an explicit choice or another palette', async () => {
+  const hint = { input: 'character', value: 'guest', colourway: 'pine', mode: 'dark' };
+  for (const scenario of ['fresh', 'chosen', 'other', 'disposed', 'no mode']) {
+    const f = fakeThemeController(scenario === 'no mode' ? [COLOURWAY] : [COLOURWAY, MODE]);
+    if (scenario === 'other') f.setFromElsewhere('colourway', 'waterhole');
+    let character = 'host';
+    let edit = () => {};
+    const stop = suggestAppearance(f.controller, {
+      tokenSelection: scenario === 'chosen' ? { '': 'light' } : undefined,
+      getModel: () => [{ id: 'character', value: character }],
+      subscribe(fn) { edit = fn; return () => { edit = () => {}; }; },
+    }, hint);
+    if (scenario === 'disposed') stop();
+    await flush();
+    assert.deepEqual(f.chosen, []);
+    character = 'guest';
+    edit();
+    f.setFromElsewhere('', 'light');
+    edit();
+    assert.deepEqual(f.chosen, scenario === 'fresh' ? [['', 'dark']] : [], scenario);
+    stop();
+  }
 });

@@ -451,12 +451,11 @@ test('Calendar event cards follow document colourways and modes even with a diff
     const page = await context.newPage();
     await open(page, 'tool/calendar-ics?eventName=Sample&meetingTime=2026-11-04T10%3A00&_themes=%7B%22%22%3A%22light%22%7D');
     for (const mode of ['light', 'dark']) {
-      if (mode === 'dark') await page.locator('#theme-section .badge-select-opt').filter({ hasText: /^Dark$/ }).click();
       for (const colourway of ['spearmint', 'morning', 'spring', 'beach', 'afternoon', 'midnight']) {
         const colours = createTokenSet(designSystem, { selection: { '': mode, colourway } }).colors();
         const token = (path: string): string => String(colours.find(c => c.path === path)!.value).slice(0, 7).toLowerCase();
         const primary = token('color.semantic.primary'), surface = token('color.semantic.surface');
-        await page.getByRole('radio', { name: new RegExp(`^${colourway}$`, 'i') }).click();
+        await page.getByRole('radio', { name: new RegExp(`^${colourway}, ${mode} background$`, 'i') }).click();
         // Wait until the treatment is the one this colourway gives, not merely a
         // redraw: the hooks work it out after the colourway is applied, so the first
         // frames after the click still show the previous colourway's treatment.

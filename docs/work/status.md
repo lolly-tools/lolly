@@ -1,12 +1,10 @@
 # What Lolly Work does today
 
-Lolly Work is the server an organisation runs beside Lolly; people still make things on
-their own devices. Lolly Work adds the parts a team shares: one sign-in, shared projects, a
-governed library of brand assets, server renders, links you can turn off, approvals and an
-audit trail.
+Lolly Work is a server your organisation runs for its Lolly users. It adds one sign-in, shared projects,
+a library of brand assets, server renders, links you can turn off, approvals and an audit log.
 
-Use [standalone Lolly](/info/) for individual editing and batches. Choose Work when
-people need shared templates, managed access or [on-demand rendering](/info/#on-demand).
+One person making files on one device needs only [Lolly](/info/). Add Lolly Work when people share
+templates, need managed access or want [on-demand rendering](/info/#on-demand).
 
 ## Try the demo
 
@@ -15,7 +13,7 @@ locked fields. Use sample data only. The sandbox resets and its address can chan
 
 {{WORK_DEMO_LINK}}
 
-For a lasting workspace, [choose an installation](/info/operate/official-installations.html).
+To run your own server, start at [Deploy](/info/operate.html).
 Check the [release notes](https://github.com/lolly-tools/lolly-work/releases) for the version you deploy.
 
 ::: figure work-status-capabilities
@@ -48,8 +46,8 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
   with a render worker, including video Content Credentials when a signing identity is configured.
   Durable render jobs and batches that recover after a restart, with signed callbacks, live
   `google-sheets` and `airtable` data sources, and delivery by reference. Multi-edition campaigns
-  (`#/campaigns`, `/api/v1/campaigns*`) with cell reuse, slice approvals, embargo and expiry
-  windows, `.ics` social calendar feeds and HMAC inbound webhook triggers (`/api/v1/triggers*`).
+  (`#/campaigns`, `/api/v1/campaigns`) with cell reuse, slice approvals, embargo and expiry
+  windows, `.ics` social calendar feeds and HMAC inbound webhook triggers (`/api/v1/triggers`).
   Signed links that expire and that you can turn off, including guest links. See
   [Share renders and links](sharing.md) and [Render jobs and batches](renders.md).
 - **Delivery.** Send finished exports to 19 destination kinds: S3-compatible storage, WebDAV, a

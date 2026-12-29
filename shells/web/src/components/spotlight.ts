@@ -13,7 +13,7 @@
  *     `footer.gallery-footer` remains at the bottom of the screen, typing in `.gallery-search`
  *     anchors the grouped listbox directly above the bottom bar.
  */
-import { t, tn } from '../i18n.ts';
+import { currentLang, t, tn } from '../i18n.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { closeButton } from '../lib/close-button.ts';
 import { icon } from '../lib/icons.ts';
@@ -542,6 +542,13 @@ async function takeEdit(choice: string): Promise<void> {
   driveSearchBarFromModal('');
 }
 
+/** The mark on a documentation page that is still in English. A screen reader reads the
+ *  word for English in the app's language. */
+function englishMarkHtml(): string {
+  const word = new Intl.DisplayNames([currentLang()], { type: 'language' }).of('en') ?? 'English';
+  return `<span class="spotlight-opt-lang"><span aria-hidden="true">EN</span><span class="visually-hidden">${escape(word)}</span></span>`;
+}
+
 function rowHtml(hit: SearchHit, n: number, gid: SearchGroupId, own: boolean, showFolderBadge = false): string {
   const badge = showFolderBadge && hit.folderBadge
     ? `<span class="spotlight-opt-badge">${escape(hit.folderBadge)}</span>`
@@ -550,9 +557,9 @@ function rowHtml(hit: SearchHit, n: number, gid: SearchGroupId, own: boolean, sh
   return `<div class="spotlight-opt${own ? ' spotlight-opt--own' : ''}" role="option" id="spotlight-opt-${n}" aria-selected="false" data-group="${gid}" data-href="${escape(hit.href)}" data-sfx="navigate">
     <span class="spotlight-opt-icon" aria-hidden="true">${hit.icon}</span>
     <span class="spotlight-opt-text">
-      <span class="spotlight-opt-title">${escape(hit.title)}</span>${hit.subtitle ? `
+      <span class="spotlight-opt-title"${hit.english && hit.subtitle ? ' lang="en"' : ''}>${escape(hit.title)}</span>${hit.subtitle ? `
       <span class="spotlight-opt-sub">${escape(hit.subtitle)}</span>` : ''}
-    </span>${badge}${gid === 'ask' ? '<span class="spotlight-see-all-arrow" aria-hidden="true">→</span>' : ''}
+    </span>${badge}${hit.english ? englishMarkHtml() : ''}${gid === 'ask' ? '<span class="spotlight-see-all-arrow" aria-hidden="true">→</span>' : ''}
   </div>`;
 }
 

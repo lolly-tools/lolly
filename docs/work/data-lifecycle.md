@@ -1,8 +1,8 @@
 # Lolly Work storage and data lifecycle
 
-<a id="work-storage-and-data-lifecycle"></a>
-
 Lolly Work keeps shared work, uploaded files, comments, saved versions, audit records and optional usage events in its database and file storage. Each kind has its own retention rule, listed below. One command, `lw users erase`, removes a person's account and the records linked to the account. It never deletes shared work to make that possible, and it cannot reach copies on people's devices, in downloads or in backups, so plan for those separately.
+
+<a id="work-storage-and-data-lifecycle"></a>
 
 Start with [Account data controls](account-lifecycle.md) for the export, offboard and erase commands, then use the inventory below to check each store your deployment turns on.
 

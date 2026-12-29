@@ -32,7 +32,7 @@ lists what to look at. Contributors changing the driver follow its
   not with the token.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 A single bearer token string: the Widen API token.
 

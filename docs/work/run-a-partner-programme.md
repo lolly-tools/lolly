@@ -1,11 +1,8 @@
 # Run a partner programme
 
 ::: intro
-This page is for the team that runs partner programmes: resellers, distributors, software
-partners, service providers or however your organisation groups the companies it works with.
-Lolly Work gives each partner company your brand, ready to use: the tools, files and templates you
-choose, filled in with the company's own logos and details. Every file they make records the
-company it was made for.
+Give each partner company your brand, ready to use. You choose the tools, files and templates, and Lolly
+Work fills in the company's logos and details. Each file has a record of the company it was made for.
 :::
 
 **Start here:** [Set up a programme](#set-up-a-programme) · [What partners see](#what-partners-see)
@@ -34,7 +31,7 @@ unaffected, and admins and owners are never narrowed.
 | **Tools** | Only the tools their programme includes: in the gallery, in search, in server renders and for their agents. | **Choose what they get** |
 | **Files** | Only the files shared with their programme or their company: a collection, a folder of a connected source or a file submitted to the programme. A file shared with everyone does not reach them. | **Choose what they get** and **Provider folders** |
 | **Licences** | When the licence gate is on, only the shared files whose licence lets them be passed on, that your team marked as its own or that someone chose to share anyway. | An administrator's setting, and the programme's **Licences** card |
-| **Templates** | The templates published to them, on their home and in the tool's **Start** chooser. They change only what you left open; everything else is simply not there, with no note about why. | The programme's **Templates** card |
+| **Templates** | The templates published to them, on their home and in the tool's **Start** chooser. They see only the inputs you left open. | The programme's **Templates** card |
 | **Templates only** | Optional, per tool: the tool leaves their gallery, and they make pieces from your templates only. Off by default. | A switch under each template |
 | **Their company** | A card for their company at the top of their home, with its logos and details. A template that takes company details fills them in, and partners cannot change the ones the template fixes. Named contacts may edit the details. | The company's page |
 | **What they can do** | Open tools and files, make, save and export pieces, comment, work in projects and make links to what they can see. Admin actions are refused for partners whatever a grant says: editing grants, policy, programmes or the catalog, inviting people, sending messages, making groups and deciding approvals. | Fixed |

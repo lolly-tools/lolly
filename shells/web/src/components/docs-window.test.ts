@@ -193,6 +193,24 @@ test('docks into edge-dock like Neurospicy and undocks/closes cleanly', async ()
   assert.deepEqual(navigated, ['#/docs/create/design']);
 });
 
+test('an English article opened in Arabic keeps its own language, with an Arabic title over it', async () => {
+  mobile = false;
+  closeDocsWindow();
+  PAGES['/info/ar/build/mcp.html'] = `<!doctype html><html lang="ar" dir="rtl"><head><title>MCP - Lolly</title></head><body>
+    <div class="docs-masthead"><h1>خادم MCP</h1></div>
+    <div class="docs-strip-band"><div class="docs-untranslated"><p class="docs-untranslated-note" lang="en" dir="ltr">This page is in English for now.</p></div></div>
+    <main class="docs-content" lang="en" dir="ltr"><h2 id="one">One</h2><p>a</p></main></body></html>`;
+  openDocsWindow('#/docs/ar/build/mcp');
+  await tick();
+  const article = document.querySelector<HTMLElement>('.docs-win article.docs-content, .docs-win .docs-content')!;
+  assert.deepEqual([article.lang, article.dir], ['en', 'ltr']);
+  assert.equal(article.querySelector('h1')!.lang, 'ar');
+  assert.ok(article.querySelector('h1 + .docs-untranslated'), 'the note is under the title');
+  const item = document.querySelector<HTMLElement>('.docs-win-toc-item')!;
+  assert.equal(item.lang, 'en');
+  closeDocsWindow();
+});
+
 test('returns false on mobile viewports so callers use standard #/docs navigation', () => {
   mobile = true;
   assert.equal(openDocsWindow('#/docs/create/design'), false);

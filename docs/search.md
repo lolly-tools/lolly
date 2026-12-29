@@ -18,32 +18,9 @@ Press **Ctrl-Space** and type two letters. Lolly shows the tools, saved work, as
 <!--i:eti-search-->
 ## Open search
 
-On desktop or iPad, choose **Search** or press **Ctrl-K** (**Cmd-K** on Mac). On a phone, tap the search field at the foot of a browse screen. Type at least two characters for matches.
+On a computer or iPad, choose the search icon at the top right or press **Ctrl-K** (**Cmd-K** on Mac). On a phone, tap the search field at the foot of the screen. Type at least two characters.
 
-<!--
-SHOT NOTE (srch-footer-closed): the bar `footerNav()` writes is
-`[Open] [Settings] <search> [Verify] [Docs]` (components/footer-nav.ts).
-Batch moved out of this bar to the Projects top bar.
--->
-
-![the persistent search bar at rest: Open and Settings on the left, the search field with its magnifier icon and a Ctrl-Space hint chip, the Verify shortcut to Lolly Verify and Docs on the right](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&cropSelector=.gallery-footer&dark=1&filename=srch-footer-closed)
-
-::: cols
-## The bar shows on
-
-- The Tools gallery, Utilities, Assets and Projects
-- Settings
-- The guides you read inside the app
-
-## The bar steps aside in
-
-- A tool's own canvas, and Lolly Multi-edit
-- Batch, Lolly Verify, Convert, Lolly Compare, Prepare for sharing, Lolly Rebrand and History
-- The spreadsheet, Lolly Colour Lab, Unpack, Read and extract, Lolly Script audio and the component library
-- Lolly Design System Setup and Ask Lolly, which has its own question field
-:::
-
-The keyboard shortcut also opens Spotlight inside a tool. Outside the app, the installed apps answer `lolly://` links from a launcher, a Shortcut or a terminal. On Linux, the GNOME Shell search provider and KRunner list Lolly's tools by name. See [The lolly:// scheme](/info/url-app-links.html#the-lolly-scheme).
+The keyboard shortcut also works inside an open tool. Outside the app, the installed apps answer `lolly://` links from a launcher, a Shortcut or a terminal. On Linux, the GNOME Shell search provider and KRunner list Lolly's tools by name. See [The lolly:// scheme](/info/url-app-links.html#the-lolly-scheme).
 
 <!--i:eti-grid-->
 ## What it finds
@@ -57,10 +34,10 @@ Below Ask, results are grouped by kind. The current view’s group comes first.
 | **Tools** and **Utilities** | Tool names, descriptions and tags. A name stays findable by its English word even when the app is in another language. | `qr`, `chart`, `pdf` |
 | **Projects** | Your saved sessions, by name, file name and the tool that made them, and your folders by name. Not the text inside a session. | a file name you used |
 | **Assets** | The design system's images, logos, audio and fonts, and your uploads, by name, id, tag, category and format. Not what is in the picture. | `logo`, `svg` |
-| **Settings** | Every settings section, the four accessibility preferences and the feature flags, by name and by the words people search for. | `dark mode`, `calm`, `storage` |
+| **Settings** | Every settings section, the four accessibility preferences and the **Additional options**, by name and by the words people search for. | `dark mode`, `calm`, `storage` |
 | **Docs** | Every published page and heading of these guides, with the page you meant ahead of its own sections. | `export` |
 
-Matching ignores case and accents, so `cafe` finds "Café". Search does not list the app's own workbenches yet, such as Lolly Verify, Convert, Unpack, the Lolly Colour Lab and the spreadsheet. Open them from the **Utilities** tab, or open Lolly Verify from the bar.
+Matching ignores case and accents, so `cafe` finds "Café". Search does not list the app's own workbenches yet, such as Lolly Verify, Convert, Unpack, the Lolly Colour Lab and the spreadsheet. Open them from the **Utilities** tab.
 
 <!--i:eti-link-->
 ## What happens when you pick a result

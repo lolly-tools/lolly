@@ -1,6 +1,6 @@
 # Settings
 
-Settings has your details, your design system, accessibility, storage on this device and offline downloads. Open **Settings** from the bar at the foot of the home screen or from your avatar menu, and it opens on **Preferences**.
+Settings has your details, your design system, accessibility, storage on this device and offline downloads. Open your avatar menu at the top right and choose **Settings**.
 
 | Tab | Address | What it holds |
 |---|---|---|
@@ -31,7 +31,7 @@ Preferences is one long page with a **settings rail** down the side. The **Searc
 - <!--i:cpu--> **Available offline** - download what you need before you lose the connection. See [Available offline](#available-offline).
 - <!--i:folder--> **Hot folder** - in the desktop app, Lolly watches one folder and brings in anything dropped there, through the same chooser as drag and drop.
 - <!--i:clock--> **Your activity** - what you have made on this device, counted locally.
-- <!--i:sliders--> **Feature flags** - turn parts of the app on or off, such as **Print preflight** or **Strip metadata from uploads**. **Performance UI** gives the app a simpler look that is cheaper to draw. Lolly can turn Performance UI on by itself on a slow device. The line under the switch then says when and why, with **Allow again** ([how it decides](/info/configuration.html#curating-what-people-see)).
+- <!--i:sliders--> **Additional options** - turn parts of the app on or off, such as **Print preflight** or **Strip metadata from uploads**. **Performance UI** gives the app a simpler look that is cheaper to draw. Lolly can turn Performance UI on by itself on a slow device. The line under the switch then says when and why, with **Allow again** ([how it decides](/info/configuration.html#curating-what-people-see)).
 - <!--i:download--> **App updates** - in the desktop app, how updates arrive, and **Check for updates**.
 
 The theme cards are live previews. A theme applies as soon as you pick one, on this device only.
