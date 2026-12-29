@@ -42,9 +42,9 @@ You can fold or turn the phone while you work. Your selection and zoom stay the 
 <!--i:eti-info-->
 ## Good to know
 
-- Lolly is designed for iPhone Duo.
+- Lolly is designed for iPhone Duo. [Supported environments](/info/supported-environments.html) lists the devices we have checked.
 - The app needs iOS 26 or later. The table layout needs iOS 27.1 or later.
 - Two Lolly windows side by side come in the next app update.
-- Everything on [Lolly on iPhone](/info/iphone.html) works here too.
+- For files, Siri and sharing, read [Lolly on iPhone](/info/iphone.html).
 
 Details checked on 30 December 2026, for version %download{ios} of the app.
