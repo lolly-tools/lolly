@@ -41,7 +41,7 @@ lolly system publish --out=./brand-page --origin=https://example.com/brand/acme
 ::: details Which design system the command publishes
 The command uses `--file=<tokens>` first, then `--profile=<name>`, then the active design system in the terminal.
 
-The same design system and options give the same bytes. The folder has no dates or random ids, so version control shows only what you changed. You can open `index.html` from disk to check the page before you host the folder.
+The same design system and options give the same bytes. Version control then shows only what you changed. Open `index.html` from disk to check the page first.
 :::
 
 <!--i:eti-eye-->
@@ -77,7 +77,7 @@ Your logos do not need an open licence. Record your ownership and your terms in 
 }
 ```
 
-Your terms appear under "Using this brand". If the owner, terms or declaration is missing, the logo stays out and the reason shows what to add. A reviewed licence in the same entry is used first. A brand lock always keeps the file out.
+Your terms appear under "Using this brand". If the owner, terms or declaration is missing, the logo stays out. A reviewed licence in the same entry is used first, and a brand lock always keeps the file out.
 
 **Use this record only for your own logos.** Lolly does not check that you own a logo. A partner's logo needs its own licence, or your choice with `--include`. [The Lolly Demo page](https://lolly.tools/brand/lolly-demo/) publishes Lolly's logos this way.
 :::
@@ -140,7 +140,7 @@ To record your own page on a copy, turn the switch on and type your address.
 :::
 
 ::: details The addresses Lolly refuses
-Only a plain `https` address on a named host works. Lolly refuses `http` and other schemes, a user name or password, a query or fragment, an IP address, `localhost`, a host with no dot, spaces, hidden characters and anything over 512 characters. A page on an instance with an IP address or a one-word host cannot be recorded.
+Only a plain `https` address on a named host works. Lolly refuses `http` and other schemes, a user name or password, a query or fragment, an IP address, `localhost`, a host with no dot, spaces, hidden characters and anything over 512 characters.
 :::
 
 <!--i:eti-pen-->
@@ -166,7 +166,7 @@ A plain text file works as the statement. `fonts` gives a place to get each font
 :::
 
 ::: details What the checks say
-**What was checked** and `checks.json` show the contrast of colour pairs in every colourway and mode, and the house rules on example documents. With [colour roles](/info/colourways.html), each role has its own pair. These checks measure tokens and examples. A person still judges the finished piece.
+**What was checked** and `checks.json` show the contrast of colour pairs in every colourway and mode, and the house rules on example documents. With [colour roles](/info/colourways.html), each role has its own pair. A person still judges the finished piece.
 :::
 
 <!--i:eti-download-->
@@ -186,7 +186,7 @@ Lolly picks the logo for that background and prints the page's words on use. Not
 
 ::: details How Lolly checks a page before reading
 - The address must use `https`, and file sizes have limits.
-- The manifest must match its digest, and each file must match its entry in the manifest. A digest shows that a file is the one listed. It does not show who made the page.
+- The manifest must match its digest, and each file must match its entry in the manifest. A digest does not show who made the page.
 - Lolly reads only that site or folder. A redirect to another site is refused.
 - An SVG logo must have no scripts and no links to outside files.
 - Only the command line can open a page. A link from someone cannot make your computer read an address or a folder.
@@ -223,7 +223,7 @@ Start with `llms.txt`, then `brand.json`. Copy `AGENTS.md` into your project, be
 :::
 
 ::: details What is not built yet
-- A signed page, so nothing yet proves who published a page.
+- A signed page.
 - Clear space, minimum size and allowed treatments as fields. [Working with partners](/info/partners.html) covers what to do today.
 - Rendering from a page over public MCP, and a directory of pages.
 :::
