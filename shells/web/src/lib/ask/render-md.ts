@@ -56,7 +56,7 @@ function renderTable(rows: string[]): string {
   const [head, ...rest] = body;
   const th = cells(head!).map((c) => `<th>${inline(c)}</th>`).join('');
   const trs = rest.map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('');
-  return `<div class="ask-table-wrap"><table class="ask-table"><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table></div>`;
+  return `<div class="table-wrap"><table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table></div>`;
 }
 
 /** Render a verbatim markdown section to safe HTML. */
@@ -77,13 +77,13 @@ export function renderAnswerMd(md: string): string {
       const code: string[] = [];
       while (i < lines.length && !lines[i]!.trim().startsWith(fence)) { code.push(lines[i]!); i++; }
       i++; // closing fence (or EOF)
-      out.push(`<pre class="ask-code"><code>${escape(code.join('\n'))}</code></pre>`);
+      out.push(`<pre><code>${escape(code.join('\n'))}</code></pre>`);
       continue;
     }
 
     // A leftover heading (h5/h6, or a deeper one inside a section) → strong line.
     const h = /^#{1,6}\s+(.*)$/.exec(t);
-    if (h) { out.push(`<p class="ask-h"><strong>${inline(h[1]!.trim())}</strong></p>`); i++; continue; }
+    if (h) { out.push(`<p><strong>${inline(h[1]!.trim())}</strong></p>`); i++; continue; }
 
     // Pipe table.
     if (t.startsWith('|')) {

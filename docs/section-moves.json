@@ -1994,6 +1994,21 @@
       "slug": "ask",
       "anchor": "asking-a-question",
       "label": "What it is"
+    },
+    "where-it-lives": {
+      "slug": "ask",
+      "anchor": "asking-a-question",
+      "label": "Where it lives"
+    },
+    "offline": {
+      "slug": "ask",
+      "anchor": "what-stays-on-your-device",
+      "label": "Offline"
+    },
+    "privacy": {
+      "slug": "ask",
+      "anchor": "what-stays-on-your-device",
+      "label": "Privacy"
     }
   },
   "favourites": {

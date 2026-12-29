@@ -39,12 +39,25 @@ async function fetchGuides(lang: Lang): Promise<Record<string, ToolGuideRow[]>> 
   }
 }
 
-/** The "Read the guide" rows for one tool, in order; [] when there are none. */
-export async function toolGuideRows(toolId: string): Promise<ToolGuideRow[]> {
+function loadGuides(): Promise<Record<string, ToolGuideRow[]>> {
   const lang = currentLang();
   let p = cache.get(lang);
   if (!p) { p = fetchGuides(lang); cache.set(lang, p); }
-  return Object.hasOwn(await p, toolId) ? (await p)[toolId]! : [];
+  return p;
+}
+
+/** The "Read the guide" rows for one tool, in order; [] when there are none. */
+export async function toolGuideRows(toolId: string): Promise<ToolGuideRow[]> {
+  const guides = await loadGuides();
+  return Object.hasOwn(guides, toolId) ? guides[toolId]! : [];
+}
+
+/** The tools a guide section is about: the ones whose guide is this section or the whole
+ *  page. A row for another section of the page does not count. */
+export async function toolsForGuide(page: string, anchor: string): Promise<string[]> {
+  return Object.entries(await loadGuides())
+    .filter(([, rows]) => rows.some((row) => row.p === page && (row.a === '' || row.a === anchor)))
+    .map(([id]) => id);
 }
 
 /** The in-app reader route for a row, at its section when it has one (the reader reads

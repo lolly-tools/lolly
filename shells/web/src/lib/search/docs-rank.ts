@@ -89,6 +89,10 @@ export function prepareRecords(records: unknown): PreparedRecord[] {
 /** Fold a query and split it into tokens, exactly as the app's search does. */
 export { tokenize } from './match.ts';
 
+/** The everyday questions, matched before any ranking (lib/ask/question-match.ts). Exported
+ *  here so the /info search gets them in the same bundle. */
+export { matchQuestion, prepareQuestions } from '../ask/question-match.ts';
+
 /** Every record matching every token, best first. On an equal score a page comes
  *  before a section, and otherwise the index order holds. A question in Japanese or
  *  Chinese is split into words the reader never separated, so when no record has all of
