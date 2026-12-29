@@ -161,6 +161,6 @@ test('an init timeout terminates the worker so the owning process can exit', asy
       console.log(error.message);
     }
   `;
-  const { stdout } = await promisify(execFile)(process.execPath, ['--input-type=module', '--eval', script], { timeout: 20_000 });
+  const { stdout } = await promisify(execFile)(process.execPath, ['--input-type=module', '--eval', script], { timeout: 30_000 });
   assert.match(stdout, /hook thread init timed out/);
 });

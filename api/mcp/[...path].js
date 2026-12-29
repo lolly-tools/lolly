@@ -213277,7 +213277,7 @@ var init_hook_worker = __esm({
     init_src2();
     init_src2();
     init_geometry_host();
-    INIT_TIMEOUT_MS = 5e3;
+    INIT_TIMEOUT_MS = 15e3;
     NODE_WORKER_HOOK_BUDGET_MS = {
       onInit: HOOK_BUDGET_MS.onInit,
       onInput: HOOK_BUDGET_MS.onInput,

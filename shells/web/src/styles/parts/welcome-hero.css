@@ -274,31 +274,7 @@ html[data-ui-depth="flat"] .welcome-hero-card {
 
 /* The close button: a full touch target centred on the sentence's first line, with
    its visible disc's edge on the padding line. */
-.welcome-hero-close {
-  grid-area: close;
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: var(--ui-size-target);
-  block-size: var(--ui-size-target);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--ui-color-text-default);
-  cursor: pointer;
-}
-.welcome-hero-close::before {
-  content: "";
-  position: absolute;
-  inset: var(--sp-3);
-  border-radius: inherit;
-  background: transparent;
-  transition: background-color var(--dur-1) var(--ease-out), scale var(--dur-1) var(--ease-out);
-}
-.welcome-hero-close:hover::before { background: color-mix(in oklab, var(--ui-color-text-default) 16%, transparent); scale: 1.06; }
-.welcome-hero-close:active::before { scale: .94; }
-.welcome-hero-close svg { position: relative; inline-size: var(--ui-size-icon-md); block-size: var(--ui-size-icon-md); }
+.welcome-hero-close { grid-area: close; }
 
 /* A swipe let go: the card settles back, or carries on out. */
 .welcome-hero-card.is-settling { transition: translate var(--dur-3) var(--ease-out), opacity var(--dur-3) var(--ease-out); }
@@ -312,14 +288,12 @@ html[data-ui-depth="flat"] .welcome-hero-card {
   .welcome-hero-card.is-settling,
   .welcome-hero-link,
   .welcome-hero-swatch::before,
-  .welcome-hero-close::before,
   .welcome-specimen,
   .welcome-specimen-canvas { transition: none; }
 }
 html[data-a11y-motion="reduce"] .welcome-hero-card.is-settling,
 html[data-a11y-motion="reduce"] .welcome-hero-link,
 html[data-a11y-motion="reduce"] .welcome-hero-swatch::before,
-html[data-a11y-motion="reduce"] .welcome-hero-close::before,
 html[data-a11y-motion="reduce"] .welcome-specimen,
 html[data-a11y-motion="reduce"] .welcome-specimen-canvas { transition: none; }
 
