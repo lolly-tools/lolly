@@ -21,6 +21,7 @@ globalThis.history = dom.window.history as unknown as typeof globalThis.history;
 globalThis.location = dom.window.location as unknown as typeof globalThis.location;
 globalThis.localStorage = dom.window.localStorage;
 globalThis.Element = dom.window.Element;
+globalThis.HTMLInputElement = dom.window.HTMLInputElement;
 
 const dialogProto = dom.window.HTMLDialogElement.prototype as unknown as Record<string, unknown>;
 dialogProto.showModal = function showModal(this: { open: boolean }): void { this.open = true; };
@@ -69,6 +70,30 @@ test('a refused address is explained in the sheet, not in the parser\'s English'
   assert.doesNotMatch(error, /Instance URL/);
   el.querySelector<HTMLButtonElement>('[data-act="connect-back"]')!.click();
   await closed;
+});
+
+test('in an app, a checked address offers sign-in, and editing the address asks for a new check', async () => {
+  const w = dom.window as unknown as Record<string, unknown>;
+  w.__TAURI_INTERNALS__ = { invoke: async (_cmd: string, args: { request: { url: string } }) => ({
+    status: 200, statusText: 'OK', url: args.request.url, headers: [['content-type', 'application/json']],
+    body: [...new TextEncoder().encode(JSON.stringify({ name: 'Acme', accessMode: 'gated' }))],
+  }) };
+  try {
+    const closed = openInstanceSheet({} as Host, { start: 'connect', url: 'Work.example.com', check: true });
+    const el = sheet();
+    const confirm = (): HTMLButtonElement | null => el.querySelector('[data-act="connect-confirm"]:not([disabled])');
+    for (let i = 0; i < 100 && !confirm(); i++) await new Promise(r => setTimeout(r, 5));
+    assert.equal(confirm()?.textContent, 'Continue to sign in');
+    assert.match(el.textContent!, /Acme/);
+    const field = el.querySelector<HTMLInputElement>('#instance-url')!;
+    field.value = 'other.example.com';
+    field.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    assert.equal(confirm(), null, 'the server checked before is not the one in the field');
+    assert.equal(el.querySelector<HTMLInputElement>('#instance-url')!.value, 'other.example.com');
+    assert.doesNotMatch(el.textContent!, /Acme/);
+    el.querySelector<HTMLButtonElement>('[data-act="connect-back"]')!.click();
+    await closed;
+  } finally { delete w.__TAURI_INTERNALS__; }
 });
 
 test('choosing the bundled tools forgets an instance that was set aside for this page load', async () => {

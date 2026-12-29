@@ -1881,7 +1881,7 @@
     },
     "your-lolly-instance": {
       "slug": "dashboard",
-      "anchor": "lolly-instance",
+      "anchor": "workspace",
       "label": "Your Lolly instance"
     },
     "available-offline": {

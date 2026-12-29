@@ -323,7 +323,7 @@ export function mountAccountChip(into: HTMLElement, deps: AccountChipDeps, menu?
       if (act === 'console') { pop.close(); return; }
       if (act === 'inbox') { pop.close(true); inbox?.open(); return; }
       if (act === 'projects') { pop.close(); go('#/p'); return; }
-      if (act === 'signins') { pop.close(); go('#/settings?focus=instance-section'); return; }
+      if (act === 'signins') { pop.close(); go('#/settings?tab=workspace'); return; }
       if (act === 'view-as-stop') { pop.close(); void stopViewAs(instanceFetch); return; }
       if (act === 'view-as') {
         pop.close();

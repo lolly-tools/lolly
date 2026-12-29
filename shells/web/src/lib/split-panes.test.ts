@@ -199,3 +199,26 @@ test('a fold arriving mid-session locks the divider to the hinge; the left hand 
     assert.equal(view.swapButton().hidden, true, 'no sides to swap on a tabletop');
   } finally { applyHand('right'); view.destroy(); stop(); }
 });
+
+test('a view can ask for a least width: a continuous screen under it stays whole', async () => {
+  const { splitFits } = await import('./split-panes.ts');
+  size(626, 890);
+  coarse = true;
+  delete (win as unknown as Record<string, unknown>).__lollyFold; // an earlier case's fold
+  const stop = startLayoutPosture(win);
+  assert.equal(splitFits(), true); assert.equal(splitFits(720), false);
+  const view = mountSplitView({ id: 'least', minWidth: 720 });
+  try {
+    assert.equal(view.geometry(), null);
+    assert.equal(document.querySelector('.split-divider'), null);
+    size(890, 626); win.dispatchEvent(new win.Event('resize'));
+    await new Promise((done) => setTimeout(done, 20));
+    assert.equal(splitFits(720), true);
+    assert.ok(view.geometry(), 'on its side the same view divides');
+    // Half open like a book, the crease divides the window whatever its width.
+    size(626, 890);
+    win.dispatchEvent(Object.assign(new win.Event(NATIVE_FOLD_EVENT), { detail: { state: 'half-opened', orientation: 'vertical', bounds: { x: 305, y: 0, width: 16, height: 890 }, isSeparating: true, occlusion: 'full' } }));
+    await new Promise((done) => setTimeout(done, 20));
+    assert.equal(splitFits(720), true);
+  } finally { view.destroy(); stop(); }
+});

@@ -110,7 +110,7 @@ test('Sync across devices is a sub-block of Connected services, not a card of it
 
 test('old ?focus=sync-section links resolve to the merged card', () => {
   assert.ok(
-    SRC.includes("rawFocus === 'sync-section' ? 'connections-section' : rawFocus"),
+    /rawFocus === 'sync-section' \? 'connections-section'\s/.test(SRC),
     'the alias is normalised before anything reads it',
   );
 });

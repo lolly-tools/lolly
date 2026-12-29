@@ -85,6 +85,21 @@ const INSTANCE_SESSION_KEY = 'instance-session';
  *  the instance's catalog beside the key this build pins. */
 const INSTANCE_CATALOG_KEY = 'instance-catalog-key';
 
+/**
+ * The iOS App Store app takes tool code from its own signed bundle and from nowhere
+ * else (App Review Guideline 2.5.2). A connected workspace still gives the app its
+ * sign-in, projects, assets and design system: those are data. The rule sits here, in
+ * the two functions all instance traffic passes through, so no caller can forget it:
+ * {@link instancePath} keeps these paths on the app, and {@link instanceFetch} refuses a
+ * tool file asked of the instance by its full address.
+ */
+const BUNDLED_TOOL_PATH = /^\/?(?:tools|catalog\/tools|catalog\/previews)(?:\/|$)/;
+
+/** True when tools come only from this app, whatever instance is connected. */
+export function toolsAreBundled(): boolean {
+  return isIosAppStoreShell();
+}
+
 let base = '';
 /** The 'profile' store opener. Replaced only by {@link _setProfileDbForTests}. */
 type ProfileDb = Pick<Awaited<ReturnType<typeof openDB>>, 'get' | 'put' | 'delete'>;
@@ -128,23 +143,37 @@ export function suspendInstanceBase(): string {
 
 /** The instance set aside for this page load, or '' when none was. */
 export function suspendedInstanceBase(): string {
-  return isIosAppStoreShell() ? '' : suspended;
+  return suspended;
 }
 
 /** The active instance base URL ('' = bundled same-origin content). */
 export function getInstanceBase(): string {
-  return isIosAppStoreShell() ? '' : base;
+  return base;
+}
+
+/** A host name typed without a scheme: `lolly.ing`, `Work.Example.com:8443/path`. */
+const BARE_ADDRESS = /^[^/:\s@?#]+\.[^/:\s@?#]+(?::\d+)?(?:[/?#]\S*)?$/;
+
+/**
+ * An address as a person types one, completed: the space a phone keyboard leaves
+ * around a suggestion goes, and a name with no scheme reads as https. Every field that
+ * takes a workspace address goes through here, so `Lolly.ing` works in all of them.
+ */
+export function completeAddress(input: string): string {
+  const typed = input.trim();
+  return BARE_ADDRESS.test(typed) ? `https://${typed}` : typed;
 }
 
 /**
- * Validate + normalize a user-entered instance URL: https only, no embedded
- * credentials, query/hash dropped (a base is a prefix, not a page), trailing
- * slashes stripped. Throws with a plain message on anything unusable.
+ * Validate + normalize a user-entered instance URL: https only (assumed when no
+ * scheme was typed), no embedded credentials, query/hash dropped (a base is a prefix,
+ * not a page), trailing slashes stripped. Throws with a plain message on anything
+ * unusable.
  */
 export function normalizeInstanceBase(url: string): string {
   let u: URL;
   try {
-    u = new URL(url.trim());
+    u = new URL(completeAddress(url));
   } catch {
     throw new Error(`Not a valid URL: ${url}`);
   }
@@ -160,9 +189,6 @@ export function normalizeInstanceBase(url: string): string {
  * reload so already-fetched catalog data is replaced.
  */
 export async function setInstanceBase(url: string | null): Promise<void> {
-  if (url?.trim() && isIosAppStoreShell()) {
-    throw new Error('Remote tool catalogs are disabled on iOS.');
-  }
   const next = url ? normalizeInstanceBase(url) : '';
   setPreviewWorkspace(next);
   // The new choice is compared with the SAVED one. An instance set aside for this page
@@ -220,13 +246,6 @@ function storedSession(sess: unknown): InstanceSession | null {
  *  this before its first fetch, so the pack overlay below is ready without any
  *  main.ts wiring - the same trick the base itself uses. */
 export function initInstanceBase(): Promise<void> {
-  if (isIosAppStoreShell()) {
-    base = '';
-    suspended = '';
-    instanceSession = null;
-    instanceCatalogKey = null;
-    return Promise.resolve();
-  }
   initPromise ??= (async () => {
     try {
       const db = await openProfileDb();
@@ -378,6 +397,7 @@ export function instancePath(p: string): string {
   const activeBase = getInstanceBase();
   if (!activeBase) return p;
   if (/^https?:/i.test(p)) return p;
+  if (toolsAreBundled() && BUNDLED_TOOL_PATH.test(p)) return p;
   return p.startsWith('/') ? activeBase + p : `${activeBase}/${p}`;
 }
 
@@ -462,6 +482,9 @@ export function instanceFetch(input: string | URL, init?: RequestInit, limits?: 
 
 async function transportFetch(url: string, init?: RequestInit, limits?: InstanceFetchLimits): Promise<Response> {
   const crossOrigin = isCrossOrigin(url);
+  if (crossOrigin && toolsAreBundled() && isInstanceOrigin(url) && /^\/tools\//.test(pathOf(url))) {
+    throw new Error('Tools come only from this app on iOS.');
+  }
   const response = await (hasTauriInternals() && crossOrigin
     ? tauriRemoteFetch(url, withClientHeader(init, false), undefined, limits)
     : (limits?.fallbackFetch ?? fetch)(url, crossOrigin ? init : withClientHeader(init)));

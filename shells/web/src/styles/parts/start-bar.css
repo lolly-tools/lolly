@@ -88,21 +88,6 @@ html:has(.start.start--studio > .ds-top:focus-within) { scroll-padding-block: 0;
   align-items: center;
   gap: var(--sp-4);
 }
-/* The kicker is the page's h1 for a screen reader, and stays a chrome label on
-   screen: base.css hands every h1 the design system's display face, so the
-   label takes the bar's own face back. */
-.ds-bar-kicker {
-  flex: none;
-  margin: 0;
-  font-family: inherit;
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: var(--ui-type-tracking-label);
-  text-transform: uppercase;
-  color: var(--ui-color-text-muted);
-}
-/* The name the heading carries for a screen reader, read as typed. */
-.ds-bar-heading-name { text-transform: none; }
 .ds-bar-name { min-width: 0; display: flex; align-items: center; gap: var(--sp-3); }
 .ds-bar-name[hidden] { display: none; }
 .ds-bar-name .start-ds-name {
@@ -113,6 +98,7 @@ html:has(.start.start--studio > .ds-top:focus-within) { scroll-padding-block: 0;
   padding: var(--sp-2) var(--sp-4);
   border-color: transparent;
   background: transparent;
+  box-shadow: none;
   font-size: var(--fs-xl);
   font-weight: 750;
   letter-spacing: var(--ui-type-tracking-tight);
@@ -341,11 +327,9 @@ html[data-a11y-motion="reduce"] .ds-room-nav { transition: none; }
   .ds-bar-name .start-ds-name { font-size: var(--fs-lg); padding-inline: var(--sp-3); }
   .ds-bar-name-text { font-size: var(--fs-lg); }
   /* The back pill and Export become squares: the label stays the accessible
-     name, it is only clipped from view. The kicker goes the same way, so the
-     page keeps its heading. */
+     name, it is only clipped from view. */
   .ds-bar .back-pill-label,
-  .ds-bar-btn-label,
-  .ds-bar-kicker {
+  .ds-bar-btn-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -375,6 +359,8 @@ html[data-a11y-motion="reduce"] .ds-room-nav { transition: none; }
     box-shadow: var(--ui-effect-liquid-glass);
     transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), visibility 0s linear 0s;
   }
+  /* Centred on the rooms, not on the rooms plus the home-indicator strip. */
+  .ds-room-nav > .scroll-cue { inset-block-end: var(--safe-bottom); }
   .ds-rooms > .ds-room-ink {
     background: var(--ui-liquid-glass-lens);
     box-shadow: var(--ui-effect-liquid-glass-lens);
@@ -386,6 +372,13 @@ html[data-a11y-motion="reduce"] .ds-room-nav { transition: none; }
   .ds-rooms { padding: 0 var(--sp-2); }
   .ds-room { min-height: var(--ds-room-h); padding: 0 var(--sp-6); }
   .ds-bar-note { top: calc(100% + var(--sp-2)); }
+}
+
+/* A large phone or a foldable held upright has room for the name beside the way out,
+   so the bar keeps one row and the page starts higher. */
+@media (min-width: 520px) and (max-width: 640px) {
+  .ds-bar { flex-wrap: nowrap; column-gap: var(--sp-4); }
+  .ds-bar-id { order: 0; flex: 1 1 auto; padding-bottom: 0; }
 }
 
 /* While text is being typed on a phone the soft keyboard owns the bottom edge,

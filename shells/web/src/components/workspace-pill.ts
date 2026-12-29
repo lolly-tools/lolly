@@ -433,7 +433,7 @@ export function renderTeamAgentsBody(doc: Document, host: Pick<HostV1, 'log'> | 
   head.append(headMeta);
 
   const settingsBtn = doc.createElement('a');
-  settingsBtn.href = '#/settings?focus=instance-section';
+  settingsBtn.href = '#/settings?tab=workspace';
   settingsBtn.className = 'btn btn--sm btn--ghost workspace-team-gear';
   settingsBtn.dataset.act = 'workspace-settings';
   settingsBtn.title = tRaw('Workspace settings');

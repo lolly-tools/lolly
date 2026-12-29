@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * /profile's "Sign out" (tester audit, 2026-10): members of an instance had no way to
- * switch people in the app. The instance card offers it to every signed-in member, not
+ * The Workspace tab's "Sign out" (tester audit, 2026-10): members of an instance had no way to
+ * switch people in the app. The tab offers it to every signed-in member, not
  * only an admin, and to nobody on a plain deployment.
  *
- * Renders the real card markup (views/profile/shell.ts renderShell) and wires the real
- * handler (views/profile/chrome.ts wireInstanceCard) over a real initOrg() pass, with the
- * other cards' operations stubbed to empty strings - they are not what is under test. A
- * success navigates to the app root. A browser loads the page afresh there (the target has
+ * Renders the real panel and wires the real handlers (views/workspace-settings.ts) over
+ * a real initOrg() pass. A success navigates to the app root. A browser loads the page afresh there (the target has
  * no fragment, so it is not an in-page jump); jsdom only moves the address, and the
  * address is what these cases read.
  *
@@ -58,9 +56,8 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 const json = (body: unknown): Response => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
 
 const { initOrg, orgAdminHref, orgMemberSignedIn, orgProfileAccount, signOutEverywhereFromSettings, signOutOfInstance, _resetOrgForTests } = await import('../org/index.ts');
-const { renderShell, wireInstanceCard } = { ...(await import('./profile/shell.ts')), ...(await import('./profile/chrome.ts')) };
-const { getMetrics } = await import('../metrics.ts');
-type ProfileViewCtx = import('./profile/context.ts').ProfileViewCtx;
+const { workspacePanelHtml, wireWorkspacePanel } = await import('./workspace-settings.ts');
+type WorkspacePanelState = import('./workspace-settings.ts').WorkspacePanelState;
 
 const ORG_CONFIG_KEY = 'lolly:org-config:same-origin';
 
@@ -88,27 +85,17 @@ async function boot(who: 'member' | 'admin' | 'guest' | 'none' | 'no-instance', 
   requests.length = 0;
 }
 
-/** Every other card's operations, as empty markup: only the instance card is under test. */
-const blank = new Proxy({}, { get: () => () => '' });
-
 function mountCard(): HTMLElement {
-  const viewEl = document.getElementById('view')!;
-  const pv = {
-    viewEl, host: {}, params: '', profile: {}, jellyOn: false, fields: [], activeTheme: 'light',
-    instanceBase: '', activeDesignSystemLabel: '', adminHref: orgAdminHref(),
-    // Exactly what views/profile.ts puts on the context.
-    signOut: orgMemberSignedIn() ? signOutOfInstance : null,
-    signOutEverywhere: orgMemberSignedIn() ? signOutEverywhereFromSettings : null,
-    account: orgProfileAccount(),
-    canChangeInstance: false, shellUpdater: null, hasShellUpdater: false, headshotUrl: '', focusSync: false,
-    displayName: '', metrics: getMetrics(),
-    rows: blank, prefs: blank, summaries: blank,
-  } as unknown as ProfileViewCtx;
-  renderShell(pv);
-  // The design-systems card mounts from its own lazy module and is not this test's business.
-  viewEl.querySelector('#design-systems-body')?.remove();
-  wireInstanceCard(pv);
-  return viewEl;
+  const view = document.getElementById('view')!;
+  const member = orgMemberSignedIn();
+  // Exactly what views/workspace-settings.ts reads.
+  const state: WorkspacePanelState = {
+    account: orgProfileAccount(), adminHref: orgAdminHref(), instanceBase: '', canChangeInstance: false,
+    signOut: member ? signOutOfInstance : null, signOutEverywhere: member ? signOutEverywhereFromSettings : null, address: '', elsewhere: [],
+  };
+  view.innerHTML = workspacePanelHtml(state);
+  wireWorkspacePanel(view, {} as Parameters<typeof wireWorkspacePanel>[1], state);
+  return view;
 }
 
 const settle = (): Promise<void> => new Promise((res) => setTimeout(res, 10));

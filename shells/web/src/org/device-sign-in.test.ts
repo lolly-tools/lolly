@@ -52,6 +52,17 @@ test('iOS sign-in opens the system browser and attaches the approved session to 
   assert.equal(new Map(requests.at(-1)!.headers).get('cookie'), 'lw_session=approved-session');
 });
 
+test('a caller whose button was the request goes straight to the sign-in page', async ctx => {
+  ctx.mock.timers.enable({ apis: ['setTimeout'] });
+  let signedIn = false;
+  stop = wireDeviceCodeSignIn(document.getElementById('sign-in')!, () => { signedIn = true; }, { start: true });
+  await flush();
+  assert.equal(commands.find(c => c.cmd === 'plugin:lolly-auth|authenticate')?.args.url, 'https://work.example/activate?code=ABCD-EFGH');
+  assert.ok(document.querySelector('[data-device-open]'), 'the page can be opened again after it is closed');
+  ctx.mock.timers.tick(2000); await flush();
+  assert.equal(signedIn, true);
+});
+
 test('a closed sign-in cannot install a late approved session', async ctx => {
   ctx.mock.timers.enable({ apis: ['setTimeout'] });
   let approve!: (body: unknown) => void;

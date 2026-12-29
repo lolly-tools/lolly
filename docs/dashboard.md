@@ -5,6 +5,7 @@ Settings has your details, your design system, accessibility, storage on this de
 | Tab | Address | What it holds |
 |---|---|---|
 | **Preferences** | `#/settings` | Your details, design systems, appearance, emoji, accessibility, connections, storage and offline downloads |
+| **Workspace** | `#/settings?tab=workspace` | Your organisation's address, who is signed in and how to leave |
 | **This device** | `#/settings?tab=device` | A live readout of this browser and machine, plus sound and a read-only storage view |
 | **Design system** | `#/settings?tab=brand` | The active design system as a cover and pages, with a strip of covers to switch systems |
 | **Capabilities** | `#/settings?tab=caps` | Everything Lolly can do, as searchable cards |
@@ -31,7 +32,7 @@ Preferences is one long page with a **settings rail** down the side. The **Searc
 - <!--i:folder--> **Hot folder** - in the desktop app, Lolly watches one folder and brings in anything dropped there, through the same chooser as drag and drop.
 - <!--i:clock--> **Your activity** - what you have made on this device, counted locally.
 - <!--i:sliders--> **Feature flags** - turn parts of the app on or off, such as **Print preflight** or **Strip metadata from uploads**. **Performance UI** gives the app a simpler look that is cheaper to draw. Lolly can turn Performance UI on by itself on a slow device. The line under the switch then says when and why, with **Allow again** ([how it decides](/info/configuration.html#curating-what-people-see)).
-- <!--i:server--> **Lolly instance** - where this install gets its tools and catalogue. See [Lolly instance](#lolly-instance).
+- <!--i:download--> **App updates** - in the desktop app, how updates arrive, and **Check for updates**.
 
 The theme cards are live previews. A theme applies as soon as you pick one, on this device only.
 
@@ -99,14 +100,18 @@ Lolly caches only the screens you have visited. **Available offline** downloads 
 
 Downloads resume where they stopped if you cancel or lose the connection. Back online, they refresh and fetch only what a release changed. If the browser has not granted persistent storage, **Protect downloads** asks for that permission. Without the permission, the browser may delete downloads when it wants the space back.
 
-### Lolly instance
+<!--i:eti-globe-->
+## Workspace
 
-**Lolly instance** says where this install gets its tools and catalogue: an instance's address, or *Bundled with this app* when everything ships inside the build.
+Connect to the Lolly your organisation runs. Enter its address, such as `lolly.example.com`, and press **Connect**. In the apps you then sign in and stay in the app. In a browser the workspace opens at its own address, because a browser cannot load tools and assets across origins.
 
+Once connected, the tab shows the workspace and who is signed in:
+
+- **Shared projects** and **Inbox** open what others share with you.
 - **Design-system source** shows where the supplied design system comes from.
 - **Instance console** opens a deployment's admin pages, where it offers them.
-- **Change** points the desktop app at another instance. A browser cannot load tools and assets across origins, so on the web the section offers **Open a workspace** instead.
-- **Leave** removes the instance's design system, tools and catalogue. Your own work stays. See [Use Lolly at your organisation](/info/organisation.html#leaving).
+- **Change** points the app at another workspace.
+- **Leave** removes the workspace's design system, tools and catalogue. Your own work stays. See [Use Lolly at your organisation](/info/organisation.html#leaving).
 - When you are signed in to an organisation, **Sign out** ends this session and **Sign out everywhere** ends your sessions on every device, this one included.
 
 <!--i:eti-monitor-->

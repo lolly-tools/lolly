@@ -5,6 +5,7 @@ mod atomic_write;
 mod embedded_assets;
 mod page_scroll;
 mod photos;
+mod icloud;
 mod native_view_tabs;
 #[cfg(target_os = "ios")]
 mod editor_scene;
@@ -296,6 +297,11 @@ pub fn run() {
             remote_fetch::remote_fetch,
             page_scroll::page_scroll_settle,
             photos::save_export_to_photos,
+            icloud::icloud_status,
+            icloud::icloud_head,
+            icloud::icloud_get,
+            icloud::icloud_put,
+            icloud::icloud_remove,
             native_view_tabs::mobile_sync_view_tabs,
             native_view_tabs::mobile_set_full_screen,
             mobile_poll_events,

@@ -24,7 +24,7 @@
  * from a file - the pack carries its instance, so the record is hosted all the
  * same). The desktop and mobile shells fetch through their CORS-free transport.
  */
-import { instanceFetch, normalizeInstanceBase } from '../instance.ts';
+import { instanceFetch, normalizeInstanceBase, toolsAreBundled } from '../instance.ts';
 import { pickHeadAssetId } from '../../../../../engine/src/design-version.ts';
 import { withDesignSystemIdentity } from '../../../../../engine/src/design-system.ts';
 import { installUserTokens } from '../../bridge/tokens.ts';
@@ -279,7 +279,9 @@ async function syncInto(host: HostedHost, record: DesignSystemRecord, manifest: 
   let signature: PackSignature = record.source.signature;
   let theme: 'light' | 'dark' | 'brand' | undefined;
   let fontAssets: unknown[] | undefined;
-  if (manifest.packUrl) {
+  // A setup pack carries tools, which the iOS app takes from nowhere but itself. The
+  // design system is in the instance's catalog as well.
+  if (manifest.packUrl && !toolsAreBundled()) {
     const r = await importPack(host, record, manifest.packUrl);
     signature = r.signature;
     theme = r.theme;
