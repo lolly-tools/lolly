@@ -3,7 +3,7 @@
 The app works offline and opens files from Finder.
 
 ::: cards
-- <!--i:download--> **[Download for Mac](https://lolli.li/lolly-latest.dmg)** Version %download{macos}, for Apple silicon and macOS 13.5 or later.
+- <!--i:download--> **[Download for Mac](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** Version 1.3.1, for Apple silicon and macOS 13.5 or later.
 - <!--i:globe--> **[Open lolly.tools](/)** The newest version, in Chrome, Edge, Firefox or Safari.
 :::
 
@@ -17,8 +17,8 @@ The app works offline and opens files from Finder.
 - <!--i:eti-clipboard--> **Menu bar icon** Make a QR code from the text you copied.
 - <!--i:eti-folder-shared--> **Exports** Files are saved in Downloads, in the Lolly folder.
 - <!--i:eti-camera--> **URL Screenshot** Capture a web page. You need Chrome on the Mac.
-- <!--i:eti-search--> **Spotlight** Find your tools and projects. From version 1.3.1.
-- <!--i:eti-palette--> **Design apps** Use your colours in GIMP, Inkscape, Krita, LibreOffice and Blender. From version 1.3.1.
+- <!--i:eti-search--> **Spotlight** Find your tools and projects.
+- <!--i:eti-palette--> **Design apps** Use your colours in GIMP, Inkscape, Krita, LibreOffice and Blender.
 :::
 
 <!--i:eti-sparkles-->
@@ -42,9 +42,9 @@ The app works offline and opens files from Finder.
 <!--i:eti-info-->
 ## Good to know
 
-- Version 1.3.1 for Mac is on [GitHub](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1).
 - Intel Macs can use [version %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg), the last Intel build. It gets no updates.
 - Screen Capture works at lolly.tools and not in the app.
-- You can [check a download](/info/install.html#check-a-download) before you open the file.
+- The checksum of the file is on its [release page](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1).
+- [Version %download{macos}, for Apple silicon](https://lolli.li/lolly-latest.dmg) is also on lolli.li.
 
 Details checked on 30 December 2026.
