@@ -130,7 +130,7 @@ This list does not include models vendored into Lolly.
 
 ## Where did the SUSE-branded tools go?
 
-They are in a private repository, because they carry SUSE's trademarks. A public copy of Lolly has the general tools and a blank design system for you to fill in.
+They are in a private repository, because they contain SUSE's trademarks. A public copy of Lolly has the general tools and a blank design system for you to fill in.
 
 ## What flavour is that Lolly logo?
 
