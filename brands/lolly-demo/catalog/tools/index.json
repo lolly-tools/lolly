@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2027-01-02T03:00:49.626Z",
+  "generatedAt": "2027-01-02T06:06:52.683Z",
   "tools": [
     {
       "id": "3d-studio",
@@ -1986,7 +1986,7 @@
       "id": "chart",
       "name": "Chart",
       "description": "Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from the design system.",
-      "version": "1.33.0",
+      "version": "1.33.1",
       "status": "official",
       "category": "designer",
       "tags": [
