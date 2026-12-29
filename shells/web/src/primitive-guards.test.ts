@@ -1188,6 +1188,8 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // params. The code display escapes userCode with escape(); t() escapes the
   // server's verificationUri param. Browser navigation checks the instance origin.
   'org/device-sign-in.ts': 3,
+  // The expiry and maximum fields: escaped translated labels and fixed numbers only.
+  'org/invite-share.ts': 1,
   'org/share-links.ts': 4,
   'pro/blocks-editor.ts': 4,
   'pro/folder-export.ts': 2,

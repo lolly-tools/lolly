@@ -27,7 +27,11 @@
 	# a value the upstream already set alone.
 	header ?Strict-Transport-Security "max-age=63072000"
 	# Private and test hosts must never be indexed or dilute the public site.
-	header X-Robots-Tag "noindex, nofollow"
+	# Defer so upstream responses cannot drop or overwrite the header.
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		defer
+	}
 
 	# Serve an allow-all robots file with no public Sitemap line so crawlers can
 	# read the X-Robots-Tag header and drop any indexed URL without pointing at

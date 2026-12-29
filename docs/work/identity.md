@@ -554,6 +554,9 @@ the link's lifetime. Guests carry the `guest` role, which grants nothing by defa
 access comes only from the link. `policy.guestLinks.maxTtlHours` caps the lifetime, and
 `guestLinks.enabled: false` refuses new guest links.
 
+A guest link can also offer the workspace's own sign-ins, so that a visitor makes an account
+instead ([one link for many people](invitations.md#one-link-for-many-people)).
+
 How a guest joins is in [Share renders and links](sharing.md#guest-links-in-a-browser), and
 what a guest can do in a live room is in [Roles and grants](permissions.md#guest-write-authority).
 

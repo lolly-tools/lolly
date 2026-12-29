@@ -135,8 +135,14 @@ test('targetFromBaseParts lifts format out and decodes the rest into params', ()
   assert.deepEqual(params, { url: 'https://suse.com', color: '#0c322c' });
 });
 
+test('targetFromBaseParts reads a space and a plus as both kinds of writer spell them', () => {
+  const written = new URLSearchParams({ jobTitle: 'Head of Design', phone: '+61 7' }).toString().split('&');
+  const expected = { jobTitle: 'Head of Design', phone: '+61 7' };
+  assert.deepEqual(targetFromBaseParts(written).params, expected);
+  assert.deepEqual(targetFromBaseParts([`jobTitle=${encodeURIComponent('Head of Design')}`, `phone=${encodeURIComponent('+61 7')}`]).params, expected);
+});
+
 test('targetFromBaseParts tolerates no format and skips malformed parts', () => {
-  // decodeURIComponent leaves '+' as-is (it is not form-decoding) - assert the actual behaviour.
   const { params, format } = targetFromBaseParts(['title=Ship%20day', 'garbage', 'x=1']);
   assert.equal(format, undefined);
   assert.deepEqual(params, { title: 'Ship day', x: '1' });
