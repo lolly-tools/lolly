@@ -251,7 +251,7 @@ The **Fonts** panel lists your brand faces with a **download** for each, to inst
 ## Make the grid yours
 
 - <!--i:star--> **Favourite what you use.** Right-click a card and choose **Add to favourites**. The tool gets a big tile in a strip above the grid. [Your favourites](/info/favourites.html) covers the strip.
-- <!--i:eyeoff--> **Hide a tool you never use.** Right-click a card, or select several, and choose **Hide tool**. It drops out of the grid and out of what typing in the grid finds. The tool leaves the grid and no longer matches when you type in the grid. A grey **Show hidden tools (N)** tile at the end shows hidden tools again, dimmed, each with **Unhide tool** in its menu. Hiding changes only your grid: the tool still opens from a link or a bookmark.
+- <!--i:eyeoff--> **Hide a tool you never use.** Right-click a card, or select several, and choose **Hide tool**. The tool leaves the grid and no longer matches when you type in the grid. A grey **Show hidden tools (N)** tile at the end shows hidden tools again, dimmed, each with **Unhide tool** in its menu. Hiding changes only your grid: the tool still opens from a link or a bookmark.
 - <!--i:sliders--> **Lay it out your way.** **View options** sets the layout (**Grid**, **Card** or **List**), card size and density, the sort order and a category filter.
 
 ![The end of the Tools grid with hidden tools revealed: the dimmed Wordmark card, and beside it the grey tile that toggled it back into view, now reading Hide hidden tools](/t/url-shot?url=%2F%23%2F&width=1440&height=680&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A.gtile--hiddenbox%3Bpress%3AEnd%3Bwait%3A800%3Bhover%3A.gtile--hiddenbox%3Bwait%3A300&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&rasterDpi=96&dark=1&filename=misc-hidden-tools)
@@ -308,26 +308,18 @@ storage-seeding hook.
 <!--i:eti-layers-->
 ## On a phone
 
-On a narrow screen the layout becomes one column:
+The controls are a sheet at the top and your work is below. Drag the grip under the controls to make the sheet taller or shorter. **Export** opens the formats, sizes and downloads.
 
-- The **controls become a sheet** at the top with a drag grip on its lower edge. Drag the grip to snap to **peek**, **half** or **full**, or tap it to collapse and expand. The preview fills the space below and stays in view while you edit.
-- A floating **Export** button opens the export sheet: format, size, copy, save and download. Tap the backdrop to close the sheet.
+[iPhone](/info/iphone.html) and [Android](/info/android.html) have their own guides.
 
 ![A tool on a phone-width screen - controls as a sheet up top, the generated palette filling the preview below and the render pill floating bottom-centre](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3Df97316%26harmony%3Dadjacent-3%26steps%3D9&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-palette)
 
 <!--i:eti-copy-->
 ## Foldables and iPhone Duo
 
-On a foldable, an iPhone Duo or a near-square touch screen, Lolly lays a tool out in two panes:
+On an open foldable, the controls are on one half and your work is on the other. The table layout, the divider and **Swap sides** are in [Lolly on iPhone Duo](/info/iphone-duo.html). [Android foldables](/info/android.html) have the same layout.
 
-- **Controls on one side, the canvas on the other.** The controls sit away from the hand you draw with. Choose **Dominant hand** in **Settings → Accessibility**, or press **Swap sides** at the top of the controls. In a right-to-left language the sides mirror.
-- **The divider is the hinge.** When the device reports its fold, the panes meet at the fold, so no control or artwork lies on the crease. On a continuous screen, drag the divider to a third, a half or two thirds of the width. Lolly remembers your choice for each view on this device.
-- **On the table.** With the device half open and the fold across the screen, the canvas takes the top half and the controls sit below the fold. When you present, the slide is on top, with your notes, the next slide and **Back** and **Next** below. In Sequence, the preview is on top and the timeline below.
-- **Lolly Design, Design System Setup and Assets.** In Lolly Design, the inspector, the layers and the export panel are tabs beside the canvas. The tools stand along the canvas's outer edge, under your drawing hand. When the tools do not fit, the column scrolls and a fade with an arrow shows which way the rest are. On the table, the tools run along the foot of the canvas. Lolly Design System Setup keeps the Board on one side and the room you open on the other. In Assets, an asset's details open beside the library, so the next tap shows the next asset in the same place.
-- **Nothing on the crease.** On a reported fold, a dialog opens on the page that holds the controls. So do the search box at the foot of the home screen and its results. A flat screen keeps them in the middle.
-- **Folding loses nothing.** Folding, unfolding or turning the device keeps your document, your selection, the zoom and the field you were typing in, with the cursor in place.
-
-The outer screen of a foldable keeps the phone layout above, and so does a Lolly window in one half of a split screen.
+To choose the side for the controls, open **Settings → Accessibility** and set **Dominant hand**. In a right-to-left language the sides are mirrored.
 
 <!--i:eti-smile-->
 ## Settings, sound and comfort

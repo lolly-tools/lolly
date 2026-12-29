@@ -13,7 +13,7 @@ In a browser with no WebGPU, the card reads "Lolly can't draw in this browser ye
 4. On a Mac, iPhone or iPad, [install the app](/info/install.html) instead.
 
 ::: note Serve the page over HTTPS
-Browsers only offer WebGPU to secure pages, so the page must be served over HTTPS, or from a local development server on `localhost`. Lolly says so when an instance is served over plain HTTP.
+Browsers only offer WebGPU to secure pages, so the page must be served over HTTPS, or from a local development server on `localhost`. On a page served over plain HTTP, Lolly shows a message about this.
 :::
 
 <!--i:eti-checklist-->
@@ -34,6 +34,7 @@ Browsers only offer WebGPU to secure pages, so the page must be served over HTTP
 ## Not checked yet
 
 - The Windows and Android apps on real hardware
+- iPhone Duo, which the two-pane layout is designed for
 - The same browsers on Windows, Linux, Android, iOS, Intel Macs or other graphics hardware
 :::
 
@@ -61,7 +62,7 @@ The macOS app row speaks for Apple silicon only.
 It means the check has not yet passed on real hardware.
 :::
 
-A packaged app is released only once its own row says supported, which is why the Windows, Linux and Android builds on the [install page](/info/install.html) stay at 1.1.0. The Linux app stays there until a WebKitGTK release carries WebGPU.
+A packaged app is released only once its own row says supported, which is why the [Windows](/info/windows.html), [Linux](/info/linux.html) and [Android](/info/android.html) builds stay at 1.1.0. The Linux app stays there until a WebKitGTK release carries WebGPU.
 
 ::: details How the checks work
 The browser corpus checks numerical results on the main thread and in a worker, photo baking, cancellation, device recovery and operation chains. Its browser startup measurement covers the device service and tool mount fence, rather than the complete gallery.

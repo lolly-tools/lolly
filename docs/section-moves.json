@@ -2449,5 +2449,99 @@
       "anchor": "credential-format",
       "label": "Credential format"
     }
+  },
+  "install": {
+    "mac": {
+      "slug": "mac",
+      "anchor": "good-to-know",
+      "label": "Mac"
+    },
+    "android": {
+      "slug": "android",
+      "anchor": "good-to-know",
+      "label": "Android"
+    },
+    "windows": {
+      "slug": "windows",
+      "anchor": "good-to-know",
+      "label": "Windows"
+    },
+    "linux": {
+      "slug": "linux",
+      "anchor": "packages",
+      "label": "Linux"
+    },
+    "tumbleweed": {
+      "slug": "linux",
+      "anchor": "tumbleweed",
+      "label": "Tumbleweed"
+    },
+    "leap": {
+      "slug": "linux",
+      "anchor": "leap",
+      "label": "Leap"
+    },
+    "why-leap-15-6-has-no-rpm": {
+      "slug": "linux",
+      "anchor": "leap",
+      "label": "Why Leap 15.6 has no RPM"
+    },
+    "debian-and-ubuntu": {
+      "slug": "linux",
+      "anchor": "debian-and-ubuntu",
+      "label": "Debian and Ubuntu"
+    },
+    "arch": {
+      "slug": "linux",
+      "anchor": "arch",
+      "label": "Arch"
+    },
+    "building-the-arch-package-by-hand-and-hyprland": {
+      "slug": "linux",
+      "anchor": "arch",
+      "label": "Building the Arch package by hand, and Hyprland"
+    },
+    "flatpak": {
+      "slug": "linux",
+      "anchor": "flatpak",
+      "label": "Flatpak"
+    },
+    "appimage": {
+      "slug": "linux",
+      "anchor": "appimage",
+      "label": "AppImage"
+    },
+    "updates": {
+      "slug": "linux",
+      "anchor": "good-to-know",
+      "label": "Updates"
+    },
+    "the-terminal-the-sdk-the-browser-extension-and-building-it-yourself": {
+      "slug": "build-desktop",
+      "anchor": "production-build",
+      "label": "Building the desktop app"
+    }
+  },
+  "casting": {
+    "clean-output-parameters": {
+      "slug": "casting",
+      "anchor": "links-for-a-display-for-developers",
+      "label": "Clean output parameters"
+    },
+    "state-sync-protocol": {
+      "slug": "casting",
+      "anchor": "links-for-a-display-for-developers",
+      "label": "State-sync protocol"
+    },
+    "iphone-duo-and-external-displays": {
+      "slug": "casting",
+      "anchor": "iphone-and-ipad",
+      "label": "iPhone Duo and external displays"
+    },
+    "verification-boundaries": {
+      "slug": "casting",
+      "anchor": "iphone-and-ipad",
+      "label": "Verification boundaries"
+    }
   }
 }
