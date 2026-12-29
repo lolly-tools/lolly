@@ -33,7 +33,7 @@ test('a very short first sentence takes the next one along', () => {
 });
 
 test('one item of a section is the whole answer, and the example of the listed tool comes first', () => {
-  const section = '<p>Each switch is off.</p><ul><li><strong>Reduce motion</strong> stops slides.</li><li><strong>Large text</strong> makes text larger. Icons grow too.</li></ul><aside class="doc-note doc-note--warning"><p>Take care.</p></aside>';
+  const section = '<p>Each switch is off.</p><ul><li><strong>Reduce motion</strong> stops slides.</li><li><svg></svg><strong>Large text</strong> makes text larger. Icons grow too.</li></ul><aside class="doc-note doc-note--warning"><p>Take care.</p></aside>';
   const card = answerCard(focusSection(section, { row: 'Large text' }));
   assert.equal(text(card.lead), 'Large text makes text larger. Icons grow too.');
   assert.equal(text(card.warning), 'Take care.');
@@ -61,6 +61,8 @@ test('a section that is only a table shows the table', () => {
   assert.equal(card.lead, '');
   assert.equal(text(card.steps), 'PNG');
   assert.equal(card.rest, '');
+  const drawn = answerCard(`<div class="table-wrap"><table><tr><td>PNG</td></tr></table></div><p>${SHOT}</p>`);
+  assert.equal(text(drawn.steps), 'PNG', 'also beside a picture');
 });
 
 test('the link that captions a picture is the button and not a line of text', () => {

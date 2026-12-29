@@ -2,7 +2,7 @@
 
 <a id="what-verify-checks"></a>
 
-Drop a file on [Lolly Verify](/#/verify) and the [Content Credential](/info/content-credentials-identity.html) is only the first thing it reads. It also looks for an AI declaration, Lolly's own invisible Imprint, other makers' watermarks, signatures from outside C2PA and hidden data. Each finding shows as a pip in the row under the verdict, "Verification checks at a glance".
+Drop a file on [Lolly Verify](/#/verify) to read its [Content Credential](/info/content-credentials-identity.html), a signed record of what made the file. Lolly Verify also looks for an AI declaration, Lolly's own invisible Imprint, other makers' watermarks, signatures from outside C2PA and hidden data. Each finding shows as a pip in the row under the verdict, "Verification checks at a glance".
 
 Every check runs on your device. Two network touches can happen, and neither sends the file:
 

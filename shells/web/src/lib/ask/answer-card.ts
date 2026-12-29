@@ -131,6 +131,7 @@ export function focusSection(html: string, { row, tool }: { row?: string; tool?:
     const p = box.ownerDocument.createElement('p');
     p.setAttribute('data-whole', '');
     p.append(...item.childNodes);
+    for (const icon of p.querySelectorAll('svg')) icon.remove();
     box.replaceChildren(p, ...box.querySelectorAll('.doc-note--warning'));
   }
   const example = tool ? box.querySelector(`.md-try-link[href^="#/tool/${tool.split('?')[0]}?"]`)?.closest(EXAMPLE) : null;
@@ -220,7 +221,7 @@ function layOut(html: string, lang: string): AnswerCard {
     const more = splitList(list);
     if (more) list.after(more);
     steps = intro + take(list);
-  } else if ((leadEl ? /[:：]\s*$/.test(words(leadEl)) : !pictureHtml) && box.firstElementChild) {
+  } else if (box.firstElementChild && (leadEl ? /[:：]\s*$/.test(words(leadEl)) : !pictureHtml || box.firstElementChild.matches('.table-wrap'))) {
     // A sentence that ends in a colon needs the block it introduces, and a section that is
     // only a table or a set of cards shows its first block.
     steps = take(box.firstElementChild);

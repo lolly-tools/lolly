@@ -48,7 +48,7 @@ function cardHtml(primary: AskPrimary, id: string, open: boolean): string {
     ? `<button type="button" class="ask-more" data-more aria-expanded="${open}" aria-controls="${id}">${open ? t('Show less') : t('Show more')}</button>`
     : '';
   return `<div class="ask-answer-body">
-      <div class="ask-card${picture ? ' has-picture' : ''}">
+      <div class="ask-card${picture && (card.lead || card.warning || card.steps) ? ' has-picture' : ''}">
         ${extract(primary, 'ask-lead', card.lead + card.warning)}
         ${extract(primary, 'ask-picture', picture)}
         ${extract(primary, 'ask-steps', card.steps)}

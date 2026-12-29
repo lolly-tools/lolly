@@ -90,7 +90,7 @@ const answer = (html: string, more: Partial<Omit<AskAnswer, 'primary'>> & { prim
     href: '#/docs/chart?h=examples', fromSnippet: false, ...more.primary,
   },
 });
-const SECTION = `<p>A chart compares values. Pick one that suits the data.</p>
+const SECTION = `<p>A chart compares the values in a table. Pick one that suits the data.</p>
   <p><span class="shot"><img src="/info/shots/chart.svg" alt="Chart" width="800" height="600"></span></p>
   <ol><li>One</li><li>Two</li><li>Three</li><li>Four</li><li>Five</li></ol><div class="doc-code" data-copy="lolly chart"><div class="doc-code-bar" data-label="Shell"></div><pre><code>lolly chart</code></pre></div>`;
 
@@ -100,7 +100,7 @@ test('an answer is a sentence, a picture, four steps and one button, with the re
   const el = root();
   const panel = await mountAskPanel(el, host);
   const text = (selector: string): string => el.querySelector(selector)?.textContent?.trim() ?? '';
-  assert.equal(text('.ask-lead'), 'A chart compares values.');
+  assert.equal(text('.ask-lead'), 'A chart compares the values in a table.');
   assert.equal(el.querySelectorAll('.ask-steps li').length, 4);
   assert.ok(el.querySelector('.ask-picture img'));
   assert.equal(el.querySelectorAll('.ask-acts .btn').length, 1, 'one main button');

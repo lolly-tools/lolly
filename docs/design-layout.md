@@ -26,7 +26,7 @@ Native Penpot imports keep their supported flex and grid rules, including nested
 <!--i:eti-layers-->
 ## Groups and pages
 
-A Lolly Design session can hold named pages, each with its own artboards and nested groups. Use **Pages** above the layer tree to add, rename, reorder, duplicate or remove a page. Switching pages restores your selection and view without changing the saved document or another collaborator's page. Projects and their folders organise whole sessions.
+Use **Pages** above the layer tree to add, rename, reorder, duplicate or remove a page. Each page has its own artboards and nested groups. Switching pages restores your selection and view without changing the saved document or another collaborator's page. Projects and their folders organise whole sessions.
 
 Groups appear as named containers in the layer tree:
 

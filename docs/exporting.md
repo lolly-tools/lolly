@@ -277,7 +277,7 @@ Lolly does not write roll-up or paint-on captions. SCC has not been checked in a
 
 ### Animated images
 
-**GIF** plays everywhere and suits chat and email, but has few colours. **APNG** and **Animated WebP** have full colour and transparency. None of them has sound.
+Choose **GIF** for chat and email. It plays everywhere, but has few colours. **APNG** and **Animated WebP** have full colour and transparency. None of them has sound.
 
 ### Audio
 
