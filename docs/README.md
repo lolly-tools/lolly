@@ -15,6 +15,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Lolly: information and documentation | [site.md](site.md) |
 | Start | [quickstart.md](quickstart.md) |
 | Examples | [examples.md](examples.md) |
+| What's new | [whats-new.md](whats-new.md) |
 | What is Lolly? | [what-is-lolly.md](what-is-lolly.md) |
 | What is content sovereignty? | [content-sovereignty.md](content-sovereignty.md) |
 | How SUSE connected Brandfolder to Lolly | [suse-brandfolder.md](suse-brandfolder.md) |

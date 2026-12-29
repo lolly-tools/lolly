@@ -84,7 +84,7 @@ The lock protects that design system's material. People can still create, select
 
 **Settings → Design systems** labels the deployment's default system **Managed by this instance** when its tokens asset sets `brandLock` (a desktop app with no instance says **Managed by this app**). People can use a managed system but cannot change its colours, type or logos. Without the lock, the system reads **Came with this app**, or **From this instance** in an app connected to the deployment.
 
-Expand **Catalogue source** to see the supplied tokens asset, its namespace, the last-known origin and the known version or checksum. Cached or unavailable material is labelled. **Lolly instance → Design-system source** opens the same explanation.
+Expand **Catalogue source** to see the supplied tokens asset, its namespace, the last-known origin and the known version or checksum. Cached or unavailable material is labelled. **Settings → Workspace** opens the same explanation.
 
 A catalog can offer design systems beside its own. List them as `companionDesignSystems` in its `assets/index.json`, each with a `tokens` asset id and a `label`:
 
@@ -168,7 +168,7 @@ Two mechanisms narrow the catalog without forking the catalog itself.
 
 **A tool set per instance.** Point each instance at a different profile, or at a brand pack with a curated `tools/` root, so marketing, sales and IT each see a different library from one codebase.
 
-**Switches per person.** **Settings → Feature flags** has them, stored on each person's profile so they sync. None of them ever gates an output format or any API.
+**Switches per person.** **Settings → Additional options** has them, stored on each person's profile so they sync. None of them ever gates an output format or any API.
 
 | Switch | Default | An organisation can govern it |
 |---|---|---|
@@ -208,7 +208,7 @@ The look switches back after five minutes of calm without a break: pressure fair
 
 A notice says what happened, with **Undo** and **Keep**. For the temporary kind the notice is: "Lolly switched to the simpler, faster look while this device is busy. It switches back when things calm down." **Keep** makes a temporary switch last; letting the notice go by leaves the switch temporary. **Undo** turns the look off and stops that kind of automatic switching on that device, each kind separately: an Undo on a temporary switch stops temporary switching, and an Undo on the other kind stops switching for a slow device. While a first-run prompt is on screen, such as "Add your details to what you make?" or the welcome, the notice waits, and it appears once that prompt is answered or dismissed.
 
-**Settings → Feature flags** shows under the switch whether the look is on for good or for now and why, and which kind of automatic switching an Undo has turned off, with **Allow again**. Allow again clears every Undo but leaves the look as it is: Lolly checks again from the next time it starts. Lolly never switches the look at all once someone has set the switch by hand. The decisions are a preference on that device only (`lolly:perfUiAuto` in local storage), so they do not travel with the profile to another device. They include what was decided, the reason and when, and never a pressure reading or a battery level.
+**Settings → Additional options** shows under the switch whether the look is on for good or for now and why, and which kind of automatic switching an Undo has turned off, with **Allow again**. Allow again clears every Undo but leaves the look as it is: Lolly checks again from the next time it starts. Lolly never switches the look at all once someone has set the switch by hand. The decisions are a preference on that device only (`lolly:perfUiAuto` in local storage), so they do not travel with the profile to another device. They include what was decided, the reason and when, and never a pressure reading or a battery level.
 :::
 
 An optional organisation control plane, [Lolly Work](/info/work-governance.html), can govern the switches marked Yes. It sets the default used when a person has not chosen, and it can hide the switch entirely; a hidden switch's governed default wins over a stored personal value.

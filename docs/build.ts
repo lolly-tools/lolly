@@ -285,6 +285,7 @@ const pages: Page[] = [
   { slug: 'index', title: 'Lolly: information and documentation', src: 'site.md', canonicalPath: 'index', contentLicense: 'CC-BY-SA-4.0', isLanding: true },
   { slug: 'quickstart', title: 'Start', src: 'quickstart.md', pathway: 'quickstart', canonicalPath: 'start/quickstart', contentLicense: 'CC-BY-SA-4.0', description: 'Open a finished piece, change the words and export your own. Then add your brand, bring in your files and make many from one spreadsheet. No account needed.', headingId: 'quickstart', isHub: true },
   { slug: 'examples', title: 'Examples', src: 'examples.md', pathway: 'quickstart', canonicalPath: 'start/examples', contentLicense: 'CC-BY-SA-4.0', description: 'Posters, tickets, signs, social posts, slides, charts, maps, certificates and QR codes made in Lolly. Open one, change the words and export your own.' },
+  { slug: 'whats-new', title: 'What\'s new', src: 'whats-new.md', pathway: 'quickstart', canonicalPath: 'start/whats-new', contentLicense: 'CC-BY-SA-4.0', description: 'New in Lolly: 98 free photos, 41 landscapes in 3D, camera flights through a drawing, maps of any city, edits by asking and one invite link for a team.' },
   { slug: 'what-is-lolly', title: 'What is Lolly?', src: 'what-is-lolly.md', pathway: 'quickstart', canonicalPath: 'start/what-is-lolly', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly saves time, attention and tokens. Keep what works as a tool and make the next graphic, document or video on your device, with or without AI.' },
   { slug: 'content-sovereignty', title: 'What is content sovereignty?', src: 'content-sovereignty.md', pathway: 'quickstart', canonicalPath: 'start/content-sovereignty', contentLicense: 'CC-BY-SA-4.0', description: 'Control how content is created, governed, stored and moved: local production, portable work and connected systems, with the limits of each control.' },
   { slug: 'suse-brandfolder', title: 'How SUSE connected Brandfolder to Lolly', src: 'suse-brandfolder.md', pathway: 'quickstart', canonicalPath: 'start/suse-brandfolder', contentLicense: 'CC-BY-SA-4.0', description: 'How Brandfolder integration at SUSE supported adoption and administrator change management before a planned migration, with the evidence scope recorded.' },
@@ -736,6 +737,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
     { label: 'First steps', items: [
       { slug: 'quickstart', label: 'Start' },
       { slug: 'examples', label: 'Examples' },
+      { slug: 'whats-new', label: 'What\'s new' },
       { slug: 'what-is-lolly', label: 'What is Lolly?' },
       { slug: 'how-lolly-works', label: 'How Lolly works' },
       { slug: 'make-something', label: 'Make your first file' },
@@ -6352,7 +6354,7 @@ interface SitemapSection { hub: Pathway; label: string; slugs: string[] }
 // BEGIN GENERATED DOCS FOOTER_SECTIONS
 const FOOTER_SECTIONS: SitemapSection[] = [
   { hub: 'quickstart', label: 'Product, organisation and vocabulary', slugs: ['index', 'content-sovereignty', 'suse-brandfolder', 'faq', 'organisation', 'glossary', 'work-status', 'about'] },
-  { hub: 'quickstart', label: 'First steps', slugs: ['examples', 'what-is-lolly', 'how-lolly-works', 'make-something', 'install', 'supported-environments'] },
+  { hub: 'quickstart', label: 'First steps', slugs: ['examples', 'whats-new', 'what-is-lolly', 'how-lolly-works', 'make-something', 'install', 'supported-environments'] },
   { hub: 'quickstart', label: 'The Lolly Demo brand', slugs: ['lolly-demo', 'lolly-demo-in-use'] },
   { hub: 'creators', label: 'Design and templates', slugs: ['using', 'design', 'qr-codes', 'create-a-tool', 'fauna-mascots', 'training-creators', 'training-delivery', 'templates', 'content-factory', 'batch', '3d-studio', 'diagrams', 'chart', 'design-import', 'design-layout', 'darkroom', 'rebrand', 'text-composition', 'utilities', 'email', 'extension'] },
   { hub: 'creators', label: 'Design systems', slugs: ['brand-studio', 'onboard-a-brand', 'brand-architectures', 'kinds-of-communication', 'colourways', 'partners', 'brand-page'] },
@@ -6475,6 +6477,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'index': 'home',
   'quickstart': 'star',
   'examples': 'photos',
+  'whats-new': 'star',
   'what-is-lolly': 'layers',
   'content-sovereignty': 'layers',
   'suse-brandfolder': 'layers',
