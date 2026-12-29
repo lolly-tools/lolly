@@ -2898,5 +2898,12 @@
       "anchor": "your-words-on-use",
       "label": "\"Made with Lolly\""
     }
+  },
+  "work-operations": {
+    "notes-on-migrations-0075-and-0076": {
+      "slug": "work-operations",
+      "anchor": "who-applies-migrations",
+      "label": "Who applies migrations"
+    }
   }
 }
