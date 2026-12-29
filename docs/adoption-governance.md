@@ -7,7 +7,7 @@ Lolly is working for a team when a person who is not a designer makes a finished
 <!--i:eti-info-->
 ## Status
 
-- **Released.** Lolly has been public under MPL-2.0 since 30 August 2026, with a web app and installers for macOS, Windows, Linux and Android. SUSE runs the same code internally and shares no usage data. Features, defaults and tools still change between releases.
+- **Released.** Lolly has been public under MPL-2.0 since 30 August 2026, with a web app, an App Store app for iPhone and iPad and installers for macOS, Windows, Linux and Android. SUSE runs the same code internally and shares no usage data. Features, defaults and tools still change between releases.
 - **Not independently audited.** Content Credentials, certificates and the encryption of PDFs, ZIP files and links use standard algorithms, with fuzz tests and a written [threat model](/info/threat-model.html). No independent party has audited or certified them.
 - **Little public evidence of adoption.** We see only the stories people choose to share. [Send us yours](#we-need-your-story).
 

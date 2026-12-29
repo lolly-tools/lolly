@@ -9,7 +9,7 @@ Create a server for Lolly Work on UpCloud or Evroc with OpenTofu or Terraform, t
 - <!--i:eti-badge-check--> **[Check before production](production-readiness.md)** Sign-in, a reboot, capacity and a restore.
 :::
 
-**Tested on** UpCloud with Ubuntu 24.04 (amd64) and Lolly Work 1.1.1, on 16 October 2026. That machine was made through UpCloud's API, so the infrastructure module has not created a tested server yet. **Evroc:** recipes exist and have not been run yet.
+**Tested on** UpCloud with Ubuntu 24.04 (amd64) and Lolly Work 1.1.1, on 16 October 2026. That machine was made through UpCloud's API, so the infrastructure module has not created a tested server yet. **Evroc:** the module passes its configuration tests and has not created a machine yet.
 
 <!--i:eti-clipboard-->
 ## Check the plan
