@@ -2305,6 +2305,11 @@
       "slug": "work-identity",
       "anchor": "one-person-several-sign-ins",
       "label": "One person, several sign-ins"
+    },
+    "groups-role": {
+      "slug": "work-identity",
+      "anchor": "groups-and-roles",
+      "label": "Groups and roles"
     }
   },
   "work-sharing": {
@@ -2389,6 +2394,16 @@
       "slug": "work-delivery",
       "anchor": "who-may-send",
       "label": "Who may send"
+    },
+    "which-permissions-narrow": {
+      "slug": "work-permissions",
+      "anchor": "which-permissions-narrow-to-one-resource",
+      "label": "Which permissions narrow to one resource"
+    },
+    "related": {
+      "slug": "work-permissions",
+      "anchor": "checking-your-work",
+      "label": "Checking your work"
     }
   },
   "work-run-a-partner-programme": {
@@ -3169,6 +3184,11 @@
       "slug": "collaborating-with-agents",
       "anchor": "next",
       "label": "Next"
+    },
+    "zero-cloud-co-editing-with-ollama-or-lm-studio": {
+      "slug": "collaborating-with-agents",
+      "anchor": "use-a-local-model-with-no-cloud-account",
+      "label": "Use a local model, with no cloud account"
     }
   },
   "utilities": {
