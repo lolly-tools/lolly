@@ -14,7 +14,7 @@ Your profile also holds saved sessions, uploaded images and your local activity 
 | **Location** | City and country. |
 | **Headshot** | An optional photo, cropped to a square and kept as a local image, for tools such as email signatures, quote cards and org charts. |
 | **Use my details to create** | An opt-in switch that reads **Using my details** once on. It decides whether your details travel as the author credit in exported files and on Lolly Batch runs; see [How tools use your profile](#how-tools-use-your-profile). |
-| **Preferences** | Your theme, your colourway in each design system, your accessibility settings and which parts of the app you turned on in **Feature flags**. |
+| **Preferences** | Your theme, your colourway in each design system, your accessibility settings and which parts of the app you turned on in **Additional options**. |
 | **Your work** | Saved sessions with their thumbnails, organised in [Lolly Projects](/info/find-your-work.html), your uploaded images and your local activity stats. |
 
 None of it is required, and a blank profile works.

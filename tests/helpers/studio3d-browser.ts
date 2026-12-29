@@ -49,7 +49,8 @@
  * Default routes: /bundle.js, /fixture.svg, /duck.glb (tests/fixtures/studio3d), /bad.glb,
  * /tetra.stl, /binary.stl, /light.hdr, /light.exr, /icons/<file> (the twelve public icon
  * fixtures, see studio3d-icons.ts) and /favicon.ico (204). With STUDIO_SUSE set,
- * /geeko/<id> and /suse/<id> serve the private SUSE models and icons.
+ * /suse/<id> serves private icons. STUDIO_LEGACY_MODELS points to an optional
+ * local directory of archived GLB fixtures for /geeko/<id>.
  *
  * Page API, window.studioTest:
  *   render(values)   mounts the template with studioDefaults under `values`, waits two
@@ -90,7 +91,7 @@ const MOUNT_MODULE = 'shells/web/src/lib/studio3d/mount.ts';
 
 /** Why the studio browser suites cannot run here, or false when they can. */
 export const studioSkip: false | string =
-  !existsSync(chromium.executablePath()) && 'Install Playwright Chromium for 3D Studio coverage';
+  !process.env.LOLLY_BROWSER_CHANNEL && !existsSync(chromium.executablePath()) && 'Install Playwright Chromium for 3D Studio coverage';
 
 export type StudioValues = Record<string, unknown>;
 
@@ -491,10 +492,8 @@ function defaultRoutes(): Record<string, StudioRoute> {
     '/favicon.ico': null,
   };
   if (process.env.STUDIO_SUSE) {
-    routes['/geeko/*'] = (path) =>
-      readFile(
-        join(root, 'brands/suse/catalog/assets/suse/models', segment(path, '/geeko/') + '.glb')
-      );
+    const models = process.env.STUDIO_LEGACY_MODELS;
+    if (models) routes['/geeko/*'] = (path) => readFile(join(models, segment(path, '/geeko/') + '.glb'));
     routes['/suse/*'] = (path) =>
       readFile(
         join(
@@ -611,6 +610,7 @@ export async function startStudioHarness(
     const origin = `http://127.0.0.1:${(listening.address() as { port: number }).port}`;
     const launched = await chromium.launch({
       headless: true,
+      channel: process.env.LOLLY_BROWSER_CHANNEL,
       ...(process.env.STUDIO_NATIVE
         ? { executablePath: chromium.executablePath(), args: ['--use-angle=metal'] }
         : {}),

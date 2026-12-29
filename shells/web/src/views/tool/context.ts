@@ -152,6 +152,7 @@ export interface ToolViewCtx {
   templateNow: import('../../lib/workspace-templates.ts').WorkspaceTemplate | null;
   /** The template keeps its colourway and mode, so the Design system section is not offered. */
   templateFixedTheme: boolean;
+  allowInitialAppearance?: boolean;
   /** The workspace set this tool to templates only for this person (the index entry's
    *  `templatesOnly`): a fresh open offers only its published templates. */
   templatesOnly: boolean;

@@ -130,7 +130,7 @@ export function pillarsBlock(cards: PillarParts[], arrow: string): string {
 }
 
 /** `::: try`: finished pieces, each a link that opens the tool with the same values. The
- *  pictures share one height in a row, so every item states its picture's width to height
+ *  pictures share one height in a row. Each item carries its picture's width to height
  *  ratio and takes that share of the row. */
 export function tryStrip(items: readonly ExampleResolution[]): string {
   // One piece shown several ways needs its tool named once, by the page.
@@ -141,7 +141,7 @@ export function tryStrip(items: readonly ExampleResolution[]): string {
       + `<span class="md-try-pic"><img src="${escAttr(e.src)}" alt="${escAttr(e.alt)}" width="${e.width}" height="${e.height}" loading="lazy" decoding="async"></span>`
       + `<span class="md-try-name">${escAttr(e.title)}</span>${oneTool ? '' : `<span class="md-try-tool">${escAttr(e.tool)}</span>`}</a></li>`;
   });
-  return `<ul class="md-try${items.length > 4 ? ' md-try--many' : ''}">${cards.join('')}</ul>`;
+  return `<ul class="md-try${items.length > 4 ? ' md-try--many' : items.length === 1 ? ' md-try--one' : ''}">${cards.join('')}</ul>`;
 }
 
 /** The large two-tone icon that opens a section (`<!--i:eti-…-->` on a line of its own,

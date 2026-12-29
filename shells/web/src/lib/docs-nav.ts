@@ -91,6 +91,37 @@ function adopt(src: Element | null): HTMLElement | null {
 }
 
 /**
+ * The page's title, over the rehosted article. docs/build.ts lifts each <h1> into a band
+ * outside `.docs-content`, and on a page with no translation the band also has the note
+ * about the language, with a link to a translated page (docs/locale-page.ts). Returns the
+ * heading, or null when the page has none outside its article.
+ */
+export function adoptPageTitle(doc: Document, fragment: Element, article: HTMLElement): HTMLElement | null {
+  const outside = (sel: string): HTMLElement | null =>
+    adopt([...doc.querySelectorAll(sel)].find((el) => !fragment.contains(el)) ?? null);
+  const h1 = outside('h1');
+  if (!h1) return null;
+  h1.classList.add('docs-page-title');
+  article.prepend(h1);
+  const note = outside('.docs-untranslated');
+  if (note) h1.after(note);
+  return h1;
+}
+
+/** An article with no translation is marked as English (docs-rehost.ts). The pieces the
+ *  reader adds to it from the rest of the page are in the page's own language, so each one
+ *  that has no language of its own gets the page's. */
+export function markPageLanguage(doc: Document, article: HTMLElement): void {
+  if (!article.lang) return;
+  const page = doc.documentElement;
+  for (const el of article.querySelectorAll<HTMLElement>('.docs-page-title, .docs-untranslated, .docs-crumbs, .guide-opening')) {
+    if (el.lang) continue;
+    el.lang = page.lang;
+    el.dir = page.dir || 'ltr';
+  }
+}
+
+/**
  * The docs SIDEBAR rail (cross-doc nav) - the fetched page's own `.docs-sidebar`,
  * which already marks the CURRENT page `.active` (we fetched that page's build, so its
  * rail is contextually correct for free) and carries the AI / inclusive-design landmark

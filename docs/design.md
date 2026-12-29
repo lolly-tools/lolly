@@ -280,8 +280,8 @@ The same card shows the writing signal for the text the document draws: its band
 
 Findings against required house rules and a strong writing signal count toward the card's "to fix" total. Advisory findings count as things to know. Findings never block: Download stays available, and there is nothing to dismiss or record as an exception. An agent working in the open document gets the same report through its site tools ([Agents in an open document](/info/open-document-agents.html)).
 
-::: note Print checks need a feature flag
-The print checks (bleed, resolution, ink coverage and plate counts) join the same card when you turn on **Settings → Feature flags → Print preflight**. In other tools, the card appears only with that flag on. [Export a file](/info/exporting.html) describes the print checks.
+::: note Turn on print checks first
+The print checks (bleed, resolution, ink coverage and plate counts) join the same card when you turn on **Settings → Additional options → Print preflight**. In other tools, the card appears only with that flag on. [Export a file](/info/exporting.html) describes the print checks.
 :::
 
 <!--i:eti-monitor-->

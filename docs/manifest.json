@@ -86,6 +86,18 @@
       "group": "First steps"
     },
     {
+      "slug": "whats-new",
+      "title": "What's new",
+      "src": "whats-new.md",
+      "description": "New in Lolly: 98 free photos, 41 landscapes in 3D, camera flights through a drawing, maps of any city, edits by asking and one invite link for a team.",
+      "section": "start",
+      "path": "start/whats-new",
+      "icon": "star",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "First steps"
+    },
+    {
       "slug": "what-is-lolly",
       "title": "What is Lolly?",
       "src": "what-is-lolly.md",
@@ -203,15 +215,111 @@
     },
     {
       "slug": "install",
-      "title": "Install Lolly",
+      "title": "Lolly on your device",
       "src": "install.md",
-      "description": "Every way to get Lolly: the Mac and Windows apps, the App Store, the Android APK, Linux packages, YunoHost and the container image, and how to check a download.",
+      "description": "Use Lolly on an iPhone, iPhone Duo, iPad, Android phone, Mac, Windows or Linux computer, or open it in any browser. Get the app or start with no download.",
       "section": "start",
       "path": "start/install",
-      "icon": "download",
+      "icon": "phone",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "First steps"
+      "group": "On your device"
+    },
+    {
+      "slug": "iphone",
+      "title": "Lolly on iPhone",
+      "src": "iphone.md",
+      "description": "Make posters, charts, quote cards and maps on an iPhone with a free app and no account. Gestures, Siri, Files and three designs you can open and edit.",
+      "section": "start",
+      "path": "start/iphone",
+      "icon": "phone",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "iphone-duo",
+      "title": "Lolly on iPhone Duo",
+      "src": "iphone-duo.md",
+      "description": "A design app for the folding iPhone Duo: controls on one half and your work on the other, a table layout and slides with your notes below the fold.",
+      "section": "start",
+      "path": "start/iphone-duo",
+      "icon": "foldable",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "ipad",
+      "title": "Lolly on iPad",
+      "src": "ipad.md",
+      "description": "A free design app for iPad with touch, pencil drawing and keyboard shortcuts. Make posters, charts, certificates and slides in your own colours.",
+      "section": "start",
+      "path": "start/ipad",
+      "icon": "tablet",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "android",
+      "title": "Lolly on Android",
+      "src": "android.md",
+      "description": "Make posters, charts, maps and QR codes on an Android phone or a foldable. Install Lolly from Chrome or download the APK. Free, with no account.",
+      "section": "start",
+      "path": "start/android",
+      "icon": "phone",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "mac",
+      "title": "Lolly on Mac",
+      "src": "mac.md",
+      "description": "Download Lolly for a Mac with Apple silicon, or open it in Safari or Chrome. Quick Look, Spotlight, the menu bar icon and keyboard shortcuts.",
+      "section": "start",
+      "path": "start/mac",
+      "icon": "laptop",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "windows",
+      "title": "Lolly on Windows",
+      "src": "windows.md",
+      "description": "Install Lolly on Windows from Edge or Chrome, or download the installer. Open design files from Explorer, record the screen and work offline.",
+      "section": "start",
+      "path": "start/windows",
+      "icon": "laptop",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "linux",
+      "title": "Lolly on Linux",
+      "src": "linux.md",
+      "description": "Install Lolly on Linux from your browser, or get a package for openSUSE, Debian, Ubuntu or Arch, a Flatpak or an AppImage. With the commands to run.",
+      "section": "start",
+      "path": "start/linux",
+      "icon": "terminal",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
+    },
+    {
+      "slug": "browser",
+      "title": "Lolly in a browser",
+      "src": "browser.md",
+      "description": "Make graphics, charts and slides in Chrome, Edge, Firefox or Safari with nothing to install and no account. Share a piece by copying its link.",
+      "section": "start",
+      "path": "start/browser",
+      "icon": "globe",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "On your device"
     },
     {
       "slug": "supported-environments",
@@ -223,7 +331,7 @@
       "icon": "check",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "First steps"
+      "group": "On your device"
     },
     {
       "slug": "creators",
@@ -298,7 +406,7 @@
       "title": "Manage",
       "src": "operators.md",
       "isHub": true,
-      "description": "Run Lolly for a team with Lolly Work: access, roles and policy, shared assets, approvals and the data each part keeps.",
+      "description": "A tour of Lolly Work for the people who run it: invite a team, connect a library, approve work, set up partners, update and back up.",
       "section": "manage",
       "path": "manage/organisation-management",
       "icon": "checklist",
@@ -936,9 +1044,9 @@
     },
     {
       "slug": "casting",
-      "title": "Casting, streaming and dual-display output",
+      "title": "Show your work on a screen",
       "src": "casting.md",
-      "description": "Keep audience output clean across external displays, iPhone Duo, OBS browser sources, speaker routing, WHIP live push and opt-in Cast.",
+      "description": "Put slides, a line-up or a sign on a projector, TV or live stream, with your notes on your own screen. From a computer, iPhone, iPhone Duo or iPad.",
       "section": "create",
       "path": "create/casting",
       "icon": "monitor",
@@ -1902,13 +2010,14 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "isHub": true,
-      "headingId": "deploy-operate"
+      "headingId": "deploy-operate",
+      "description": "Choose how to run Lolly: Kubernetes and Rancher, one server, AWS, UpCloud, YunoHost or a static host, and what each one needs."
     },
     {
       "slug": "build-kubernetes",
-      "title": "Run on Kubernetes",
+      "title": "Lolly web app on Kubernetes",
       "src": "build-kubernetes.md",
-      "description": "Install Lolly on your own cluster from the published images and Helm chart, turn on MCP or CA, build your own image, and use the lean and sovereign profiles.",
+      "description": "Install the Lolly web app on Kubernetes with Helm: pick a signed image, add TLS, turn on MCP or the certificate service and update by digest.",
       "section": "operate",
       "path": "operate/build-kubernetes",
       "icon": "box",
@@ -1920,7 +2029,7 @@
     },
     {
       "slug": "work-platform-deployment",
-      "title": "Install on Kubernetes",
+      "title": "Lolly Work on Kubernetes",
       "src": "work/platform-deployment.md",
       "section": "operate",
       "group": "Hosting and installation",
@@ -1928,7 +2037,7 @@
       "icon": "document",
       "aliases": [],
       "contentLicense": "MPL-2.0",
-      "description": "Try Lolly Work on a cluster in one command, then install it for production with Helm on K3s, RKE2 or Rancher, and prepare new SLES or openSUSE Leap hosts.",
+      "description": "Try Lolly Work on Kubernetes with one Helm command, then install it with PostgreSQL and single sign-on on K3s, RKE2 or Rancher.",
       "work": {
         "slug": "platform-deployment",
         "path": "platform-deployment.md",
@@ -1937,7 +2046,7 @@
     },
     {
       "slug": "deployment",
-      "title": "Choose a deployment",
+      "title": "Host the Lolly web app",
       "src": "deployment.md",
       "section": "operate",
       "path": "operate/deployment",
@@ -1945,7 +2054,7 @@
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Hosting and installation",
-      "description": "Pick how Lolly reaches people: hand out the apps, host the web app on Kubernetes or any static server, or add Lolly Work."
+      "description": "Serve the Lolly web app from any static host, online or air-gapped: the routes, the six headers, the design system and the optional services."
     },
     {
       "slug": "sovereign-production",
@@ -2770,9 +2879,9 @@
     },
     {
       "slug": "partner-portals-mcp",
-      "title": "Co-Branded Partner Portals and Partner MCP Tokens",
+      "title": "Co-branded partner portals and agent tokens",
       "src": "partner-portals-mcp.md",
-      "description": "Compare standalone co-branding with Lolly Work partner programmes and scoped lwt_... MCP service tokens, limits, resources, and revocation rules.",
+      "description": "Give each partner company a co-branded workspace and its AI agents an MCP token, with scopes, limits and what stops when access ends.",
       "section": "manage",
       "secondarySections": [
         "create",
@@ -3758,6 +3867,7 @@
     "repository": "https://github.com/lolly-tools/lolly-work",
     "commit": "9c28dd11ff3750b6b9de54fc600718004c9ef239",
     "version": "1.3.1",
-    "chart": "1.3.1"
+    "chart": "1.3.1",
+    "package": "1.3.0"
   }
 }

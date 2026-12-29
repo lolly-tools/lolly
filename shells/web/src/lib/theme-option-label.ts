@@ -14,3 +14,10 @@ export function themeOptionLabel(name: string): string {
   if (key === 'dark') return t('Dark');
   return name;
 }
+
+/** Light and dark name the background behind the lead colour. */
+export function backgroundLabel(label: string, spoken = false): string {
+  if (label === t('Light')) return spoken ? t('Light background') : t('Light BG');
+  if (label === t('Dark')) return spoken ? t('Dark background') : t('Dark BG');
+  return label;
+}

@@ -12,7 +12,7 @@ Make a QR code in your colours, with your logo in the centre. The code opens you
 2. Replace the address in **URL** with yours, starting with `https://`.
 3. Set **Module colour** and **Background**. Use a dark colour on a light one, so phones can read the code.
 4. Under **Logo**, choose your logo in **Centre logo**.
-5. Under **Modules**, set **Error correction** to **High (30%)**. The code still scans with a logo over part of it.
+5. Under **Modules**, set **Error correction** to **High (30%)**. The code still scans with a logo on top.
 
 Under **Modules**, **Quiet zone** is the plain margin around the code. Keep the margin at 4 or more. **Encodes**, under **Setup**, makes codes for a Wi-Fi network, a contact card or a calendar event.
 

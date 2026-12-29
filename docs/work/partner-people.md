@@ -1,8 +1,8 @@
 # People and the partnership
 
 ::: intro eti-users
-A partnership runs from the programme you create to the day access ends, and an end can be undone
-for 30 days.
+Invite a partner's people, set the day their access ends and reopen the partnership within 30 days if you
+need to.
 :::
 
 ![From invitation to reopening: invite by list or by domain, work in your brand, a notice 14 days and 1 day before the end, the end, when access and links stop, and Reopen within 30 days.](/info/diagrams/work-partners/partnership-lifecycle.svg)

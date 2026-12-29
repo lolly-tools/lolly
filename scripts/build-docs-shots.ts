@@ -12,7 +12,9 @@
  * url-shot's own input vocabulary (url, waitMs, css, scrollDepth, zoom, crop*) plus
  * the reserved params width/height/dpi/format/filename and the pipeline-only
  * `tolerance`. A pipeline-only `system=<name>` installs a fixture design system from
- * scripts/data/shot-systems.json before the route loads (installShotSystem). This
+ * scripts/data/shot-systems.json before the route loads (installShotSystem). A
+ * pipeline-only `touch=1` captures as a touch device and `fold=book|tabletop` as a
+ * half-open foldable, so a recipe can show the phone and two-pane layouts. This
  * script scans docs/*.md, renders each recipe through the exact
  * primitive url-shot's CLI export uses (packages/node-shell/src/url-capture.ts →
  * the scoped Chromium), and commits baselines at docs/shots/<filename>.<format>;
@@ -695,6 +697,22 @@ const captureContext = (theme?: string) => ({
   forcedColors: 'none',
 }) as const;
 
+// `touch=1` and `fold=` (ShotDef): the pointer and the fold report that the shell's
+// layout reads (shells/web/src/lib/layout-posture.ts). Both are on the context or the
+// init script, so the first frame already has the layout.
+const touchContext = (shot: ShotDef) => (shot.touch ? { hasTouch: true, isMobile: true } : {});
+const FOLD_CREASE_PX = 16;
+function shotInit(shot: ShotDef): string {
+  const init = captureInit(shot.theme);
+  if (!shot.fold) return init;
+  const width = shot.width ?? VIEWPORT_DEFAULTS.width, height = shot.height ?? VIEWPORT_DEFAULTS.height;
+  const book = shot.fold === 'book';
+  const half = Math.round((book ? width : height) / 2) - FOLD_CREASE_PX / 2;
+  const bounds = book ? { x: half, y: 0, width: FOLD_CREASE_PX, height } : { x: 0, y: half, width, height: FOLD_CREASE_PX };
+  const report = { state: 'half-opened', orientation: book ? 'vertical' : 'horizontal', bounds, isSeparating: true, occlusion: 'none' };
+  return `${init}window.__lollyFold=${JSON.stringify(report)};`;
+}
+
 /**
  * In-page assertion that the pinned neutral state actually TOOK. Evaluated once
  * per run against the gallery and the first tool route among the shots; returns a
@@ -799,10 +817,10 @@ async function resolveSelectorCrop(baseUrl: string, shot: ShotDef): Promise<Part
   const browser = await getBrowser({ graphics: 'auto' });
   const ctx = await browser.newContext({
     viewport: { width: dims.width, height: dims.height }, deviceScaleFactor: 1,
-    serviceWorkers: 'block', ...captureContext(shot.theme),
+    serviceWorkers: 'block', ...captureContext(shot.theme), ...touchContext(shot),
   });
   try {
-    await ctx.addInitScript({ content: captureInit(shot.theme) });
+    await ctx.addInitScript({ content: shotInit(shot) });
     const page = await ctx.newPage();
     await installShotSystem(page, baseUrl, shot);
     await page.goto(baseUrl + shot.route, { waitUntil: 'load', timeout: 45_000 });
@@ -865,7 +883,7 @@ async function captureOneRaster(sharp: Sharp, baseUrl: string, shot: ShotDef): P
   try {
     ({ bytes } = await captureUrl(
       {
-        ...params, url: baseUrl + shot.route, initScript: captureInit(shot.theme), contextPrefs: captureContext(shot.theme), readyFunction: ROUTE_READY_PROBE,
+        ...params, url: baseUrl + shot.route, initScript: shotInit(shot), contextPrefs: { ...captureContext(shot.theme), ...touchContext(shot) }, readyFunction: ROUTE_READY_PROBE,
         ...(shot.system ? { beforeLoad: (page) => installShotSystem(page, baseUrl, shot) } : {}),
       },
       shot.format, dims,
@@ -971,9 +989,10 @@ async function captureVector(baseUrl: string, shot: ShotDef): Promise<VectorCapt
     viewport: { width: dims.width, height: dims.height },
     serviceWorkers: 'block',
     ...captureContext(shot.theme),
+    ...touchContext(shot),
   });
   try {
-    await ctx.addInitScript({ content: captureInit(shot.theme) });
+    await ctx.addInitScript({ content: shotInit(shot) });
     const page = await ctx.newPage();
     await installShotSystem(page, baseUrl, shot);
     await page.goto(baseUrl + shot.route, { waitUntil: 'load', timeout: 45_000 });

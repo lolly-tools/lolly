@@ -64,3 +64,16 @@ test('an id or label cannot break out of its attribute', () => {
   assert.ok(!/"onmouseover=/.test(html));
   assert.match(html, /aria-label="On &quot;this&quot; page"/);
 });
+
+test('an English article in another language marks its headings, and the list keeps its own language', () => {
+  const english = { title: 'Sur cette page', english: true };
+  const rail = contentsRailHtml(heads, english);
+  assert.match(rail, /<ul class="docs-toc-list" lang="en" dir="ltr">/);
+  assert.match(rail, /<p class="docs-toc-head" aria-hidden="true">Sur cette page<\/p>/);
+  assert.doesNotMatch(contentsRailHtml(heads, labels), / lang=/);
+
+  const sheet = bar({ labels: { ...english, sections: 'Documentation' } });
+  assert.match(sheet, /<ul class="docs-toc-list" lang="en" dir="ltr">/);
+  assert.match(sheet, /<span class="doc-pagebar-page">Export a file</, 'the title has a translation');
+  assert.match(bar({ pageEnglish: true }), /<span class="doc-pagebar-page" lang="en" dir="ltr">Export a file</);
+});

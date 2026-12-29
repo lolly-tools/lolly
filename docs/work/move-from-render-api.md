@@ -1,6 +1,6 @@
 # Move from a hosted render API
 
-This page is for the developer or admin who renders images through Bannerbear or Placid and wants to run that production on a server of their own. A hosted service can stay in place while you test the move, you can move one template at a time, and leaving stays open in both directions.
+Move image rendering from Bannerbear or Placid to your own server, one template at a time. The hosted service can stay in place while you test.
 
 ::: note Built from public documentation, never run against a live account
 Every adapter on this page comes from each vendor's public documentation and from fixtures built from those docs. None has been run against a real Bannerbear or Placid account. If you hold an account, the [check list](#check-it-on-your-own-account) takes under an hour, and it is the check that counts for your move.
@@ -151,7 +151,7 @@ The migration API is off by default, and every `/compat/` route then answers `40
 }
 ```
 
-Set `LW_RENDER_API_URL_SECRET` as well, for result URLs. Then change the base URL and the token in your client. The request and response shapes stay the same.
+Set `LW_RENDER_API_URL_SECRET` as well, for result URLs. Then change the base URL and the token in your client. The request and response formats stay the same.
 
 | Your client calls | Change the base to |
 |---|---|
@@ -248,7 +248,7 @@ If you hold an account, this confirms the adapter for your templates. Use a temp
 1. Run `inventory`. Read `coverage.md`: does every layer you use appear, with the type you expect?
 2. Run `sample` on one template, then send the same body to `/compat/`. Do the responses have the same fields?
 3. For Bannerbear V5, run `lolly import` and open the result. Do positions and sizes match the preview? The docs give no units or paint order, so these are the first things to check.
-4. Send a request with a webhook to a receiver you control. Is the body the same shape as the vendor's?
+4. Send a request with a webhook to a receiver you control. Does the body have the same fields as the vendor's?
 5. For Placid, sign a URL the way your code does, and request it from `/compat/placid/u/`. Does it verify?
 
 Tell us what you find with [an issue](https://github.com/lolly-tools/lolly-work/issues). Please leave out your key, and any customer data in the requests.

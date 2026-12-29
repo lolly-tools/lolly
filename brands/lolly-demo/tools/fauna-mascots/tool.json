@@ -2,7 +2,7 @@
   "id": "fauna-mascots",
   "name": "Fauna Mascots",
   "description": "Pose a koala, spotted quoll or Tako the octopus. Make a vector sticker, a looping animation or a shaded 3D still in your colours.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "engineVersion": "^1.404.0",
   "status": "official",
   "category": "designer",
@@ -53,6 +53,13 @@
       "save"
     ],
     "followsCanvasSize": true,
+    "themeChoicesAfter": "animal",
+    "initialAppearance": {
+      "input": "animal",
+      "value": "tako",
+      "colourway": "spearmint",
+      "mode": "dark"
+    },
     "sectionIcons": {
       "Speech bubble": "messageCircle"
     }

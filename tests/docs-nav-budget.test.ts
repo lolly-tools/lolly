@@ -67,7 +67,7 @@ const built = existsSync(join(BUILT, 'build/build-guide.html')) ? false : 'no bu
 test('a long section rail shows a handful of rows until a reader opens a group', { skip: built }, () => {
   // Automate is the longest rail. Rows outside a closed fold are what a reader scans.
   const html = readFileSync(join(BUILT, 'build/build-guide.html'), 'utf-8');
-  const rail = /<aside class="docs-sidebar">([\s\S]*?)<\/aside>/.exec(html)?.[1] ?? '';
+  const rail = /<aside class="docs-sidebar"[^>]*>([\s\S]*?)<\/aside>/.exec(html)?.[1] ?? '';
   assert.ok(rail, 'no rail on the page');
   assert.match(rail, /^\s*<a href="[^"]+" class="sidebar-pathway">/, 'the rail does not open with its hub as the heading');
   assert.ok(!/sidebar-home/.test(rail), 'the "<- Docs" link came back');

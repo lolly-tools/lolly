@@ -208,7 +208,7 @@ test('the build guide ships the Kubernetes block, decorative and unannounced', {
   const block = /<div class="doc-logo-block" aria-hidden="true">([\s\S]*?)<\/div>/.exec(body);
   assert.ok(block, 'the <!--lb:kubernetes helm--> block did not render (or lost aria-hidden)');
   const keys = [...block[1]!.matchAll(/class="doc-logo-mark" data-logo="([a-z0-9-]+)"/g)].map(m => m[1]);
-  assert.deepEqual(keys, ['kubernetes', 'helm'], 'the block does not carry the two marks its section is about');
+  assert.deepEqual(keys, ['kubernetes', 'helm', 'rancher', 'k3s'], 'the block does not carry the four marks its page is about');
   // The heading it introduces still owns its own line - and its own anchor.
   assert.match(body, /<h2 id="use-the-published-images">Use the published images<\/h2>/);
   assert.ok(!/<!--lb:/.test(body), 'an unrendered block marker ships as an HTML comment');

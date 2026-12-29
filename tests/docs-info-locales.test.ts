@@ -29,8 +29,9 @@ test('pages, search indexes and redirect stubs are written for built locales onl
   assert.match(build, /for \(const lang of BUILT_LANGS\) \{\n\s+activeCatalog = loadSiteCatalog\(lang\);/);
   assert.match(build, /for \(const lang of BUILT_LANGS\) for \(const original of stubs\) \{/);
   assert.doesNotMatch(build, /for \(const lang of LANGS\) \{\n\s+activeCatalog/);
-  // A tree an earlier full build left in the output directory does not ship.
-  assert.match(build, /if \(lang !== 'en' && !BUILT_LANGS\.includes\(lang\)\) rmSync\(resolve\(outDir, lang\), \{ recursive: true, force: true \}\);/);
+  // A tree an earlier full build left in the output directory does not ship. A preview of
+  // a few pages leaves the rest of the output alone.
+  assert.match(build, /if \(!PREVIEW_PAGES\.size && lang !== 'en' && !BUILT_LANGS\.includes\(lang\)\) rmSync\(resolve\(outDir, lang\), \{ recursive: true, force: true \}\);/);
 });
 
 test('the language switcher links a locale this build leaves out at lolly.tools', () => {

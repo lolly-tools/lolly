@@ -1,10 +1,7 @@
 # Shell deployment workflow
 
-An operator who serves the Lolly web app from a private Lolly Work instance can
-publish a newer, qualified build of it without rebuilding the Lolly Work image.
-The accepted image, engine pin, pack and public key stay as they are; only the web app
-moves forward. The deployment is resumable, so an interrupted run picks up where it
-stopped without repeating a change it already made.
+Publish a newer build of the Lolly web app without rebuilding the Lolly Work image. An interrupted run
+continues where it stopped and does not repeat a change it already made.
 
 **What you'll do**, in four steps:
 

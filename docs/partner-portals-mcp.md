@@ -1,53 +1,46 @@
-# Co-Branded Partner Portals and Partner MCP Tokens
+# Co-branded partner portals and agent tokens
 
-A Lolly Work partner programme turns one brand system into a governed co-branded portal where each reseller or distributor sees only approved tools, assets, templates, and its own company logos. Partners work in the browser or through scoped `lwt_...` service tokens on `/api/v1/mcp`, with default limits of 120 calls per minute and 2,000 renders per day.
+Give each partner company its own co-branded workspace, and give its AI agents a token with the same limits. A token can make 120 calls a minute and 2,000 renders a day until you change the limits.
 
-## Standalone co-branding vs. governed partner portal
+![A price sheet with a partner's own logo, open in Lolly](/info/shots/work/partner-template-tool.svg)
 
-| Need | Standalone Lolly (`partners`) | Lolly Work Partner Programme (`run-a-partner-programme`) |
+## With and without Lolly Work
+
+| Need | Lolly | Lolly Work partner programme |
 | --- | --- | --- |
-| Primary artifact | `.lolly` design-system file, reusable template (**Share with rules**), or brand page | Hosted portal scoped per programme and per partner company |
-| Partner logos and details | Placed manually from Assets or custom marks | Stored per company with light/dark logos and auto-filled into templates |
-| Partner mark rule checks | Lead brand rules checked; partner clear space checked manually | Partner kit stores partner mark rules checked by Lolly Design |
-| Access revocation | File copies do not update after export | Ending a company or programme ends sign-in, links, and agent tokens immediately |
-| AI agent access | Manual brand skills and open/local MCP | Scoped `lwt_...` service token on `POST /api/v1/mcp` locked to one programme and company |
-| Audit and usage counts | Local device only | Per-token usage CSV, calls, renders, refusals, and approval requests with zero input values stored |
+| What you send | A `.lolly` design system file, a template (**Share with rules**) or a brand page | A workspace for each programme and company |
+| Partner logos and details | Placed by hand from Assets | Stored for each company and filled into templates |
+| Partner logo rules | Checked by hand | Checked by Lolly Design from the partner kit |
+| Ending access | Files already sent do not change | Sign-in, links and agent tokens stop at once |
+| AI agents | Brand skills, with the open or local MCP server | A token for one programme and one company |
+| Usage counts | On the device | Calls, renders, refusals and approval requests for each token, with no input values |
 
-## How governed partner MCP tokens work
+[Working with partners](/info/create/partners.html) covers co-branding without Lolly Work. [Run a partner programme](/info/manage/run-a-partner-programme.html) covers Lolly Work.
 
-In a Lolly Work partner programme, an administrator holding `programme.manage` mints a service token (`lwt_...`) on the programme or company page under **Agent tokens**. The server pins the `automation` role plus the programme, company, and `partner` groups automatically, and prints the secret once.
+## Give an agent a token
 
-- **Allowed scopes:** `render` and `catalog.read` by default; `documents`, `files`, and `approvals.request` are opt-in. `delivery` and `audit.read` are refused for programme tokens so partner agents cannot reach internal destinations or staff names.
-- **Default limits:** 120 calls per minute and 2,000 renders per UTC day, customizable per token or per programme.
-- **Scoped MCP resources:** `lolly-work://me`, `lolly-work://brand` (public brand skills only), `lolly-work://partner/company`, `lolly-work://partner/kit`, and `lolly-work://partner/templates` (also available under `GET /api/v1/context/*`).
-- **Intent lookup:** Calling `resolve_intent` matches published templates by purpose and treats company-supplied logos and details as already provided.
+An admin opens the programme's or company's page and creates the token under **Agent tokens**. The secret starts with `lwt_` and is shown once. The agent connects to `/api/v1/mcp` on your server.
 
-## Start here
+- **Scopes.** `render` and `catalog.read` are on. You can add `documents`, `files` and `approvals.request`. A programme token cannot have `delivery` or `audit.read`.
+- **What the agent can read.** `lolly-work://me`, `lolly-work://brand` (public brand skills only), `lolly-work://partner/company`, `lolly-work://partner/kit` and `lolly-work://partner/templates`. The same reads are at `GET /api/v1/context/*`.
+- **Finding a template.** `resolve_intent` matches published templates by purpose, and counts the company's stored logos and details as already supplied.
 
-- [Run a partner programme](/info/manage/run-a-partner-programme.html) - overview of programmes, companies, templates, and what partners see.
-- [Partners' agents](/info/manage/partner-agents.html) - minting `lwt_...` tokens, scopes, limits, usage CSVs, and MCP resources.
-- [Working with partners](/info/create/partners.html) - standalone co-branding without Lolly Work using `.lolly` files, brand pages, and Logo Wall.
-- [Co-branding and partner kits](/info/manage/partner-co-branding.html) - light/dark logos, clear space, minimum sizes, and partner export records.
-- [MCP Server](/info/build/mcp.html) - full comparison of `lolly.tools/api/mcp`, `/live/mcp`, local `stdio`, and Lolly Work `/api/v1/mcp`.
+[Partners' agents](/info/manage/partner-agents.html) has every scope, limit and usage report.
 
 ## Questions
 
-### How is a Lolly Work partner MCP token different from a personal invitation?
+### How is a partner token different from a personal invitation?
 
-A partner MCP token is a scoped `lwt_...` service token used on `POST /api/v1/mcp`, pinned to one programme and optionally one partner company. Personal document, project, or account invitations use `/api/workspace/mcp` instead and follow one signed-in person's access.
+A partner token is for one programme and, if you choose, one company. A [personal invitation](/info/work-document-agents.html) to a document, project or account uses `/api/workspace/mcp` and has one signed-in person's access.
 
-### Which scopes can a partner agent token hold?
+### Can one partner's agent read another company's logos or templates?
 
-Partner tokens default to `render` and `catalog.read`, with `documents`, `files`, and `approvals.request` optional. `delivery` and `audit.read` are always refused on programme tokens.
+No. The agent gets only the company and programme on its token. Its files record the company and programme, without the agent's name or contact details.
 
-### Can one partner's agent read another partner company's logos or templates?
+### What happens to agent tokens when a partnership ends?
 
-No. `lolly-work://partner/company`, `lolly-work://partner/kit`, and `lolly-work://partner/templates` return only the company and programme bound to the token, and exports record the company and programme rather than the agent or contact details.
+They stop at once, and so do the links they made.
 
-### What happens to active partner agent tokens when a partnership ends?
+### Is there a monthly limit?
 
-Ending the programme or the company revokes its tokens immediately and stops previously created links from working.
-
-### What are the default rate and render limits on partner agent tokens?
-
-By default, every programme token allows 120 calls per minute and 2,000 renders per UTC day, with no monthly cap unless an administrator configures one per token or per programme.
+Only when an admin sets one, for a token or for the programme.

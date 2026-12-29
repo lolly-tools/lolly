@@ -15,6 +15,7 @@ import '../styles/parts/docs-chrome.css';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-prose.css';
 import '../styles/parts/docs-components.css';
+import '../styles/parts/docs-language.css';
 import '../styles/parts/docs-credential-app.css';
 import { enhanceDocsCredentials } from '../lib/docs-credential.ts';
 import '../styles/parts/docs-window.css';
@@ -34,9 +35,10 @@ import { docsCopyLabels } from '../lib/docs-clipboard.ts';
 import { enhanceDocsReading } from '../lib/docs-enhance.ts';
 import { enhanceDocsPictures } from '../lib/docs-pictures.ts';
 import { ensureLandingStyles } from '../lib/docs-landing.ts';
-import { extractPathways, extractSidebar, rewriteDocLinks, toAppHref, toReaderHref } from '../lib/docs-nav.ts';
 import {
-  docLanguage,
+  adoptPageTitle, extractPathways, extractSidebar, markPageLanguage, rewriteDocLinks, toAppHref, toReaderHref,
+} from '../lib/docs-nav.ts';
+import {
   fetchDocHtml,
   findDocFragment,
   rehostFragment,
@@ -279,6 +281,7 @@ function rebuildToc(doc?: Document, article?: HTMLElement): void {
       item.type = 'button';
       item.className = 'docs-win-toc-item';
       item.dataset.level = h.tagName.slice(1);
+      if (article.lang) { item.lang = article.lang; item.dir = article.dir; }
       item.textContent = h.textContent?.trim() ?? '';
       item.addEventListener('click', () => {
         setContentsOpen(false);
@@ -402,13 +405,9 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
   });
 
   if (!isLanding && !isImmersive && !node.querySelector('h1')) {
-    const bandTitle = [...doc.querySelectorAll('h1')].find((h) => !fragment.contains(h));
-    if (bandTitle) {
-      const h1 = document.importNode(bandTitle, true) as HTMLElement;
-      h1.classList.add('docs-page-title');
-      node.prepend(h1);
-    }
+    adoptPageTitle(doc, fragment, node);
   }
+  markPageLanguage(doc, node);
 
   const writeText = (text: string) => docsWindowSeams.copyText(text);
   const disposeMarks = enhanceDocsCredentials(node, { writeText });
@@ -422,14 +421,12 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
   // The picture viewer reads which twin of a picture is on screen, so it comes last.
   const disposePictures = enhanceDocsPictures(node);
   readingCleanup = () => { disposeMarks(); disposeReading(); disposePictures(); };
-  // The contents list keeps the page's language. The article may be an English guide
-  // inside another language's page.
-  const article = docLanguage(doc);
-  node.lang = article.lang;
-  node.dir = article.dir;
-  if (tocEl) {
-    tocEl.lang = doc.documentElement.lang || lang;
-    tocEl.dir = doc.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+  const langAttr = doc.documentElement.lang || lang;
+  // An English article in another language keeps the language of its own markup.
+  for (const el of [node, tocEl]) {
+    if (!el || (el === node && node.lang)) continue;
+    el.lang = langAttr;
+    el.dir = doc.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
   }
   rebuildToc(doc, node);
   bodyEl.scrollTop = 0;

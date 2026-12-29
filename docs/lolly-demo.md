@@ -1,40 +1,45 @@
 # Meet Lolly Demo
 
-Lolly Demo is Lolly's own design system. lolly.tools opens with Lolly Demo, so everything starts out green. Your brand is the show. Lolly is the Studio.
+lolly.tools opens with Lolly Demo, a sample design system with its own colours, type, logos and icons. Open a piece and change the words.
 
-Lolly Demo is a sample. Switch to **Lolly Starter**, a blank design system, or to your own in [Settings → Design systems](/#/settings?focus=design-systems-section). [Start](/info/quickstart.html#put-your-brand-in) shows how to make your own.
+::: try beach-poster beach-slide beach-ticket
+:::
 
-::: figure lolly-demo-parts
-Choose a part to open its standards.
+When you are ready, [put your own brand in](/info/quickstart.html#put-your-brand-in) or switch to **Lolly Starter**, a blank design system, in [Settings → Design systems](/#/settings?focus=design-systems-section).
+
+## Colours
+
+The palette is called Opal. It has 31 named colours and six [colourways](/info/colourways.html). These are the same three pieces in the Afternoon colourway.
+
+::: try afternoon-poster afternoon-slide afternoon-ticket
+:::
+
+::: details All 31 colours
+::: figure lolly-demo-opal
+:::
+:::
+
+## Type and icons
+
+::: figure lolly-demo-type
+Outfit for headings, SUSE for text, SUSE Mono for code.
 :::
 
 ## The mark
 
 - <!--g:light--> ![The Lolly mark, primary version, on Sugar](/icon-primary.svg) Primary
 - <!--g:dark--> ![The reverse mark on Liquorice](/icon-reverse.svg) Reverse
-- <!--g:light--> ![The mono mark in one ink on Sugar](/brand/mono.svg) Mono
-- <!--g:brand--> ![The mono reverse mark in Sugar on Spearmint](/brand/mono-reverse.svg) Mono reverse
+- <!--g:brand--> ![The mono reverse mark in Sugar on Spearmint](/brand/mono-reverse.svg) Mono
 - <!--g:light--> ![The Lolly wordmark in Liquorice on Sugar](/brand/horizontal.svg) Wordmark
-- <!--g:dark--> ![The Lolly wordmark in Daylight on Liquorice](/brand/horizontal-reverse.svg) Wordmark reverse
 
+::: details The rings, clear space and what to avoid
 ::: figure lolly-demo-mark
-Three rings: you, Lolly and Lolly at scale.
 :::
-
-## Opal and its colourways
-
-::: figure lolly-demo-opal
-A name for every colour, never a number. Green leads.
-:::
-
-## Crossland and Etiquette
-
-::: figure lolly-demo-type
 :::
 
 ## Fauna
 
-Australian wildlife, each looking after one part of the work.
+Australian animals, one for each kind of work.
 
 - ![A koala holding a spearmint lolly](/info/mascots/koala.webp) **Koala** Builders
 - ![A smiling quokka sitting up with a spearmint lolly](/info/mascots/quokka.webp) **Quokka** Creators
@@ -43,4 +48,10 @@ Australian wildlife, each looking after one part of the work.
 - ![An echidna standing over a large spearmint lolly](/info/mascots/echidna.webp) **Echidna** Legal
 - ![An Australian white ibis holding a lolly in its beak](/info/mascots/bin-chicken.webp) **Ibis** AI
 
-[Try the Fauna Mascots handoff](/info/fauna-mascots.html) · [Lolly Demo in use](/info/lolly-demo-in-use.html) · [The full Lolly brand standards](/brand)
+[Make a sticker with a Fauna mascot](/info/fauna-mascots.html)
+
+## Brand standards
+
+::: figure lolly-demo-parts
+Choose a part to open its standards.
+:::

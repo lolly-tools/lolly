@@ -2,8 +2,8 @@
 /**
  * The docs example bank (docs/examples/bank.json) against the tools it opens: each piece
  * uses inputs its tool has and a colourway Lolly Demo has, its picture is a signed export,
- * and its link opens with the same values. Every `::: try` in the guides names a piece
- * from the bank.
+ * and its link opens with the same values. Every `::: try` in the guides uses
+ * ids from the bank.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

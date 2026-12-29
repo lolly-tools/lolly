@@ -810,6 +810,9 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
     tview.initialValues = openingKit(tview.initialValues as Record<string, unknown>, tview.openedSession.url.partnerKit, newWork).values as Record<string, InputValue>;
   }
 
+  tview.allowInitialAppearance = newWork && !tview.templateFixedTheme && !tview.initialValues.__partnerKit
+    && !tview.templateNow && !tview.openedSession.url.tokenSelection;
+
   // The document's emoji style (link, saved session or brand, preference) goes in at
   // creation, before onInit: the tool's first text composition then uses the right
   // glyphs, input pickers that open before the Emoji section see the right set, and

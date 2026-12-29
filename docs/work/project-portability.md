@@ -1,8 +1,7 @@
 # Preview a project transfer
 
-See everything a move to another Lolly Work instance would involve, without changing anything,
-then copy the project there. The preview lists the project's folders, current sessions, ready shared files and explicit
-memberships.
+Preview a move to another Lolly Work instance, then copy the project there. The preview changes nothing.
+It lists the project's folders, sessions, shared files and members.
 
 ::: note A saved preview is not a copy
 A preview cannot restore a project or grant access on another instance. To carry the work itself,

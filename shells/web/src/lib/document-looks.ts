@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { DocumentThemeGroup, ThemeOptionSwatch, ThemeSelection } from './document-theme.ts';
-import { t } from '../i18n.ts';
+import { backgroundLabel } from './theme-option-label.ts';
 
 /** Pair a colourway with its two appearances in the comparison sheet. Group and
  * option ids here belong to the sheet. The choices map holds the authored ids
@@ -25,7 +25,7 @@ export function documentLooks(
       const change: ThemeSelection = { [axis.id]: option.id };
       if (pairing) change[pairing.axis.id] = pairing.id;
       changes.set(option.id, change);
-      const label = axis === mode ? (option.canonical ? t('Primary') : t('Reverse')) : option.label;
+      const label = axis === mode ? backgroundLabel(option.label) : option.label;
       const swatch = axis === mode ? swatchFor(change) : option.swatch;
       return { ...option, label, swatch };
     });

@@ -32,6 +32,8 @@ function render(e: DocsExample): Promise<boolean> {
     'shells/cli/bin/lolly.ts', e.tool,
     ...Object.entries(e.values).map(([key, value]) => `--input.${key}=${exampleValue(value)}`),
     ...(e.look ? [`--_themes=${JSON.stringify({ '': e.look[0], colourway: e.look[1] })}`] : []),
+    // A raster picture is saved at the size the page needs. The tool's own size is in the link.
+    ...(e.format === 'svg' ? [] : [`--width=${e.w}`, `--height=${e.h}`]),
     `--export=${e.format}`, `--output=${out}`,
   ], { cwd: ROOT, env: { ...process.env, LOLLY_PROFILE: 'lolly-demo' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
@@ -40,7 +42,8 @@ function render(e: DocsExample): Promise<boolean> {
   return new Promise(done => child.on('close', code => {
     let bytes = 0;
     try { const s = statSync(out); if (s.mtimeMs >= started - 1000) bytes = s.size; } catch { /* no file */ }
-    const ok = code === 0 && bytes > 0;
+    // The CLI leaves a nested picture out and still succeeds, so read its warning too.
+    const ok = code === 0 && bytes > 0 && !/could not be found/i.test(log);
     console.log(`${ok ? '✓' : '✖'}  ${e.id} ${Math.round(bytes / 1024)} KB, ${Math.round((Date.now() - started) / 1000)} s`);
     if (!ok) console.log(log.trim().split('\n').slice(-6).join('\n'));
     done(ok);
