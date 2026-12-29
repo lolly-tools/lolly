@@ -1,6 +1,6 @@
 # WebAssembly and Kubewarden choices
 
-You do not need WebAssembly to run Lolly Work. Every install uses ordinary OCI containers, and a
+You do not need WebAssembly to run Lolly Work. Its images are ordinary OCI containers, and a
 single server needs no Kubernetes.
 
 A Rancher platform team can read how to [evaluate Kubewarden](#evaluate-kubewarden). A developer can
