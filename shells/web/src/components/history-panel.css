@@ -986,7 +986,7 @@
 }
 
 .revision-history-compare-modal {
-  width: min(920px, 94vw);
+  width: min(920px, var(--side-clear-w) * .94);
   max-width: none;
   display: flex;
   flex-direction: column;
@@ -1099,7 +1099,7 @@
 .revision-history-mobile {
   position: fixed;
   inset: 0 0 0 auto;
-  width: min(100%, calc(380px + var(--safe-right)));
+  width: min(100% - var(--safe-left), 380px + var(--safe-right));
   padding-right: max(var(--ui-space-control-inline), var(--safe-right));
   z-index: var(--ui-layer-overlay);
   box-shadow: var(--ui-elevation-sheet);

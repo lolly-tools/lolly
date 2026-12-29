@@ -1,5 +1,5 @@
 @layer components {
-.notification-center { width: min(36rem, calc(100vw - 1.5rem)); max-width: none; max-height: calc(100dvh - 1.5rem); flex-direction: column; padding: 0; overflow: hidden; }
+.notification-center { width: min(36rem, var(--side-clear-w) - 1.5rem); max-width: none; max-height: calc(100dvh - 1.5rem); flex-direction: column; padding: 0; overflow: hidden; }
 .notification-center[open] { display: flex; }
 .notification-center > header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: clamp(.5rem, 3dvh, 1rem) 1rem; flex-shrink: 0; }
 .notification-center .modal-title { margin: 0; min-width: 0; overflow-wrap: anywhere; }

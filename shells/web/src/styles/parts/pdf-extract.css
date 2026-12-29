@@ -437,7 +437,7 @@
 /* ─── thumbnail strip (quick nav, docked right-centre) ──────────────────────── */
 
 .pdfx-thumbs {
-  position: fixed; inset-inline-end: 0.75rem; top: 50%; transform: translateY(-50%);
+  position: fixed; inset-inline-end: 0.75rem; margin-left: var(--safe-left); margin-right: var(--safe-right); top: 50%; transform: translateY(-50%);
   z-index: 3;
   display: flex; flex-direction: column; gap: 0.3rem;
   max-height: min(70vh, 36rem); overflow-y: auto;

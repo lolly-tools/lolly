@@ -57,7 +57,7 @@
   }
   @media (max-width: 639px) {
     .valid-actions [data-actions-primary] .valid-actions-desktop { display: none; }
-    .valid-actions { width: calc(100% - var(--ui-space-control-inline) * 2); padding: var(--ui-space-control-inline); gap: var(--ui-space-control-inline); }
+    .valid-actions { width: calc(100% - var(--ui-space-control-inline) * 2 - var(--safe-left) - var(--safe-right)); padding: var(--ui-space-control-inline); gap: var(--ui-space-control-inline); }
     .valid-actions-file { flex-basis: 100%; }
     .valid-actions-buttons { width: 100%; }
     .valid-actions [data-actions-primary] { flex: 1; }

@@ -381,6 +381,9 @@ html[data-layout="split"] .fc-insp-scroll { container: insp / inline-size; }
 .fc-insp.is-compact-sheet {
   background: var(--ui-color-surface-raised);
   position: fixed;
+  /* The float gives it the screen's width; its fields stand between the side bars. */
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
   z-index: 80;
   border: 0;
   border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;

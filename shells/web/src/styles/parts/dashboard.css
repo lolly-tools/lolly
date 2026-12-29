@@ -528,7 +528,7 @@
 .dash-cap-modal {
   padding: 0;
   width: min(600px, 94vw);
-  max-width: 94vw;
+  max-width: calc(var(--side-clear-w) * .94);
   border: none;
   border-radius: calc(var(--radius) * 1.25);
   background: hsl(var(--card));

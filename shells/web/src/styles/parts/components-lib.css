@@ -2,7 +2,7 @@
 /* Library chrome consumes the same semantic tokens exported to Penpot.
    Specimens retain their production part styles; scaffolding stays scoped. */
 @layer views {
-.cl-view { margin: 0 auto; padding: 80px clamp(20px, 3vw, 56px) var(--ui-space-section); max-width: 1600px; color: var(--ui-color-text-default); }
+.cl-view { margin: 0 auto; padding: 80px calc(clamp(20px, 3vw, 56px) + var(--safe-right)) var(--ui-space-section) calc(clamp(20px, 3vw, 56px) + var(--safe-left)); max-width: 1600px; color: var(--ui-color-text-default); }
 .cl-view [hidden] { display: none !important; }
 .cl-view a, .cl-view button, .cl-view input, .cl-view select { -webkit-tap-highlight-color: transparent; }
 .cl-view :is(a, button, input, select, summary):focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 4px; }
@@ -259,15 +259,15 @@
 .cl-fixture-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: var(--ui-type-caption); }.cl-fixture-kv dd { margin: 0; }.cl-fixture-kv dt { color: var(--ui-color-text-muted); }
 .cl-fixture-checks { font-size: var(--ui-type-caption); color: var(--ui-color-text-accent); }
 .cl-fixture-grip { width: 40px; height: 4px; border-radius: var(--ui-radius-pill); background: var(--ui-color-border-default); margin: 0 auto 16px; }
-@media (min-width: 1600px) { .cl-view { padding-inline: 56px; } }
+@media (min-width: 1600px) { .cl-view { padding-left: calc(56px + var(--safe-left)); padding-right: calc(56px + var(--safe-right)); } }
 @media (max-width: 1100px) {
-  .cl-view { padding-inline: 28px; }.cl-layout { grid-template-columns: 170px minmax(0, 1fr); gap: 28px; }
+  .cl-view { padding-left: calc(28px + var(--safe-left)); padding-right: calc(28px + var(--safe-right)); }.cl-layout { grid-template-columns: 170px minmax(0, 1fr); gap: 28px; }
   .cl-head { gap: 32px; }.cl-cover { padding: 22px; }
   .cl-stats > div { flex-direction: column; gap: 2px; }.cl-foundation-grid { grid-template-columns: 1fr; }.cl-foundation:last-child { grid-column: auto; }
   .cl-grid { grid-template-columns: 1fr; }.cl-card--wide { grid-column: auto; }
 }
 @media (max-width: 760px) {
-  .cl-view { padding: 80px 20px 24px; }.cl-head { grid-template-columns: 1fr; gap: 28px; padding: 12px 0 28px; }
+  .cl-view { padding: 80px calc(20px + var(--safe-right)) 24px calc(20px + var(--safe-left)); }.cl-head { grid-template-columns: 1fr; gap: 28px; padding: 12px 0 28px; }
   .cl-cover { display: none; }.cl-title { font-size: clamp(calc(var(--ui-type-display) * .625), 9vw, var(--ui-type-display)); }.cl-sub { font-size: var(--ui-type-body); }
   .cl-layout { grid-template-columns: minmax(0, 1fr); }.cl-sidebar { position: static; max-height: none; padding: 0; }.cl-sidebar nav { flex-direction: row; overflow-x: auto; padding-bottom: 8px; }.cl-sidebar nav a { flex-shrink: 0; min-height: var(--ui-size-target); border: 1px solid var(--ui-color-border-default); max-width: 240px; }.cl-sidebar-note, .cl-nav-divider, .cl-sidebar > .cl-eyebrow { display: none; }
   .cl-stats { gap: 20px 0; grid-template-columns: repeat(2, 1fr); margin-bottom: 28px; }.cl-stats > div { padding-inline: 16px; }.cl-stats > div:nth-child(odd) { padding-inline-start: 0; }.cl-stats > div:nth-child(even) { border: 0; }

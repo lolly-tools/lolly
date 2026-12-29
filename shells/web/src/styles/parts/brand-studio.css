@@ -2010,6 +2010,8 @@ code.tk-row-value { font-family: var(--ui-type-mono-family); }
     max-height: min(86dvh, calc(100dvh - var(--vv-bottom, 0px) - 12px));
     border-radius: var(--radius) var(--radius) 0 0;
     padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
   }
   .be-editor.is-picksheet .be-editor-card::before {
     content: "";
@@ -2063,6 +2065,8 @@ code.tk-row-value { font-family: var(--ui-type-mono-family); }
     border-radius: 18px 18px 0 0;
     box-shadow: 0 -10px 34px hsl(var(--foreground) / .18);
     padding-bottom: var(--ds-sheet-inset, var(--safe-bottom));
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
     /* Clip the body to the rounded edge; the grip is a SIBLING, never cropped. */
     overflow: hidden;
     transition: height .34s var(--ease-out); /* the tool sheet's settle */
@@ -2607,14 +2611,14 @@ html[data-a11y-motion="reduce"] .be-ramp-curve { transition: none; }
    cannot be tinted into the swatches it sits over. */
 .be-bulkbar {
   position: fixed; left: 50%; bottom: calc(4.2rem + var(--safe-bottom) + var(--vv-bottom, 0px));
-  transform: translateX(-50%); z-index: 40;
+  transform: translateX(calc(-50% + var(--side-clear-shift))); z-index: 40;
   display: flex; align-items: center; gap: var(--sp-3);
   padding: 8px 8px 8px 16px; border-radius: var(--radius-pill);
   background: hsl(var(--foreground)); color: hsl(var(--background));
   border: 1px solid hsl(var(--border)); box-shadow: 0 .6rem 2rem #0006;
   font-size: var(--fs-md);
   white-space: nowrap;
-  max-width: calc(100vw - 24px);
+  max-width: calc(var(--side-clear-w) - 24px);
 }
 /* ≥1100px the palette pane is viewport-anchored, so the bar takes its bottom
    edge (brand-editor.ts measures it - CSS cannot know the split's width, which

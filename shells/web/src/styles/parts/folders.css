@@ -1,6 +1,6 @@
 /* ─── Folder overlay (file-manager for saved sessions / images) ──────────── */
 /* A wider <dialog> than the meta modal; reuses .tool-meta-dialog chrome. */
-.folder-overlay { max-width: 94vw; width: 94vw; }
+.folder-overlay { max-width: calc(var(--side-clear-w) * .94); width: calc(var(--side-clear-w) * .94); }
 .folder-overlay-body { padding: 18px 20px 22px; position: relative; }
 .folder-overlay-loading { padding: 40px; text-align: center; color: var(--ui-color-text-muted); }
 .folder-overlay-head {
@@ -53,7 +53,7 @@ html[data-a11y-motion="reduce"] .projects .folder-tile.is-touch-held { scale: no
    Padding lives here: the host .tool-meta-dialog chrome is padding: 0 and expects
    the content block to bring its own (cf. .meta-dialog-body), otherwise the title
    clips at the rounded corner on phones. */
-.recents-dialog { display: flex; flex-direction: column; gap: 14px; min-width: min(480px, 82vw); padding: 16px 20px 20px; }
+.recents-dialog { display: flex; flex-direction: column; gap: 14px; min-width: min(480px, var(--side-clear-w) * .82); padding: 16px 20px 20px; }
 .recents-dialog-head { display: flex; align-items: center; gap: 10px; }
 .recents-dialog-title { margin: 0; flex: 1 1 auto; font-size: calc(1.05rem * var(--a11y-fs)); }
 .recents-dialog-empty { margin: 0; color: var(--ui-color-text-muted); font-size: calc(.85rem * var(--a11y-fs)); }
@@ -223,7 +223,8 @@ a.tile-primary[data-open-team-session] > .tile-cover { pointer-events: none; }
    tablet, with a head (the tile's picture and name), rows at 48 px and a Cancel row.
    The row recipe is the .folder-menu-item one above, only taller and flush. */
 .ctx-sheet-host {
-  position: fixed; inset: 0; z-index: calc(var(--z-top) + 5);
+  /* The scrim covers the screen; the padding keeps the sheet between the side bars. */
+  position: fixed; inset: 0; padding: 0 var(--safe-right) 0 var(--safe-left); z-index: calc(var(--z-top) + 5);
   display: flex; flex-direction: column; justify-content: flex-end;
 }
 .ctx-sheet-host:focus { outline: none; }

@@ -20,7 +20,7 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 0.55rem calc(1rem + var(--safe-right)) 1rem calc(1rem + var(--safe-left));
+    padding: 0.55rem 1rem 1rem;
   }
 
   .pro-lens-host[hidden] {
@@ -655,7 +655,7 @@
   }
 
   .pro-source-host {
-    padding: 0.5rem calc(1rem + var(--safe-right)) 0.5rem calc(1rem + var(--safe-left));
+    padding: 0.5rem 1rem;
   }
 
   .pro-source-host[hidden] {

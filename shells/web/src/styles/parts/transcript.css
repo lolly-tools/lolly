@@ -27,7 +27,7 @@
   animation: tr-slide .18s ease;
 }
 @keyframes tr-slide { from { transform: translateX(100%); } to { transform: translateX(0); } }
-@media (max-width: 640px) { .tr-panel { width: 100%; } }
+@media (max-width: 640px) { .tr-panel { width: 100%; padding-left: var(--safe-left); } }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-motion) { .tr-panel { animation: none; } }
 html[data-a11y-motion="reduce"] .tr-panel { animation: none; }
 

@@ -6,6 +6,10 @@
   background: transparent; overflow: visible;
 }
 .modal-overlay::backdrop { background: transparent; }
+/* Holds a plain card rather than a panel that places itself, so the card stands between
+   the side bars here. */
+.modal-overlay.lottie-choice { padding-left: var(--safe-left); padding-right: var(--safe-right); }
+.lottie-choice > .confirm-dialog { max-width: 100%; }
 .asset-picker-dialog::backdrop,
 .asset-workflow-dialog::backdrop,
 .webcam-capture-dialog::backdrop,
@@ -23,7 +27,7 @@
    - it long ago outgrew being Projects-only (component audit rec 4), so it moved
    here out of parts/projects.css rather than staying under that view's sheet. */
 .modal {
-  border: 0; padding: 22px; width: min(420px, 92vw);
+  border: 0; padding: 22px; width: min(420px, var(--side-clear-w) * .92);
   /* Centring is normally the UA's `dialog:modal { margin: auto }` - but a mounted
      tool's template <style> is injected unscoped and may carry a universal
      `* { margin: 0 }` reset (e.g. event-name-badge), which pins the modal to the
@@ -54,7 +58,7 @@
    choice stays inside the dialog and remains reachable by pointer. */
 .modal-actions--choices { flex-wrap: wrap; }
 @media (min-width: 641px) {
-  .modal:has(.modal-actions--choices) { width: auto; max-width: min(760px, 92vw); }
+  .modal:has(.modal-actions--choices) { width: auto; max-width: min(760px, var(--side-clear-w) * .92); }
 }
 
 /* View loading lives in shared chrome so lazy downloads cannot delay feedback. */
@@ -171,7 +175,7 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
 .share-dialog,
 .save-dialog {
   position: fixed;
-  inset: 0;
+  inset: 0 var(--safe-right) 0 var(--safe-left);
   margin: auto;
   border: 1px solid transparent;
   border-radius: calc(var(--radius) * 2);
@@ -179,7 +183,7 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
   color: hsl(var(--foreground));
   padding: 0;
   max-width: 380px;
-  width: 90vw;
+  width: calc(var(--side-clear-w) * .9);
   box-shadow: 0 8px 32px hsl(0 0% 0% / 0.2);
 }
 
@@ -740,7 +744,7 @@ html[data-a11y-motion="reduce"] .share-outcome-pill { transition: none; }
    only the step list and its tabs are new here. */
 .tool-guide-dialog {
   position: fixed;
-  inset: 0;
+  inset: 0 var(--safe-right) 0 var(--safe-left);
   margin: auto;
   border: 1px solid hsl(var(--border));
   border-radius: calc(var(--radius) * 2);
@@ -748,7 +752,7 @@ html[data-a11y-motion="reduce"] .share-outcome-pill { transition: none; }
   color: hsl(var(--foreground));
   padding: 0;
   max-width: 440px;
-  width: 90vw;
+  width: calc(var(--side-clear-w) * .9);
   box-shadow: 0 8px 32px hsl(0 0% 0% / 0.2);
 }
 .tool-guide-dialog::backdrop {
@@ -870,13 +874,14 @@ html[data-a11y-motion="reduce"] .share-outcome-pill { transition: none; }
 .devpick-item.is-current { background: hsl(var(--primary) / 0.16); font-weight: 600; }
 /* The notice a tab shows when another tab's "Clear all my data" stops it
    (lib/clear-elsewhere.ts): nothing sits below the message, so no gap for actions. */
-.clear-elsewhere .modal-msg { margin-bottom: 0; }
+.clear-elsewhere .modal-msg,
+.sync-applying .modal-msg { margin-bottom: 0; }
 
 /* ─── The Neurospicy player's share card (components/neuro-share-card.ts) ────
    The plain .modal card: the track, a choice between this tune and this moment
    (a choice that cannot travel is greyed with its reason), the link it will
    share, and Copy (plus the device's share sheet where there is one). */
-.neuro-share { width: min(420px, 92vw); }
+.neuro-share { width: min(420px, var(--side-clear-w) * .92); }
 .neuro-share .modal-title:focus { outline: none; }
 .neuro-share-track { margin: 0 0 var(--sp-4); font-size: var(--fs-md); color: var(--ui-color-text-muted); overflow-wrap: anywhere; }
 .neuro-share-choices { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-4); padding: 0; border: 0; }

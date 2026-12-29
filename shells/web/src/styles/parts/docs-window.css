@@ -5,9 +5,9 @@
   .ask-reader-dialog {
     box-sizing: border-box;
     position: fixed;
-    inset: var(--vv-top, 0px) var(--vv-right, 0px) var(--vv-bottom, 0px) var(--vv-left, 0px);
+    inset: var(--vv-top, 0px) calc(var(--vv-right, 0px) + var(--safe-right)) var(--vv-bottom, 0px) calc(var(--vv-left, 0px) + var(--safe-left));
     margin: auto;
-    width: min(48rem, calc(100% - 2rem));
+    width: min(48rem, calc(100% - 2rem - var(--safe-left) - var(--safe-right)));
     height: min(46rem, calc(100dvh - var(--vv-bottom, 0px) - var(--vv-top, 0px) - 2rem));
     max-width: none;
     max-height: none;

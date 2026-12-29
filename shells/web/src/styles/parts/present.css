@@ -331,7 +331,7 @@
   /* Lifts clear of the soft keyboard (e.g. a notes/search field elsewhere in
      the deck leaves it focused); a no-op while --vv-bottom is 0px. */
   bottom: calc(max(18px, var(--safe-bottom, 0px)) + var(--vv-bottom, 0px));
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--side-clear-shift, 0px)));
   z-index: 3;
   display: flex;
   align-items: center;
@@ -401,9 +401,9 @@
 .pr-stage.pr-idle { cursor: none; }
 .pr-stage.pr-idle .pr-hud {
   opacity: 0;
-  transform: translateX(-50%) translateY(8px);
+  transform: translateX(calc(-50% + var(--side-clear-shift, 0px))) translateY(8px);
 }
-.pr-stage.pr-idle .pr-hud:hover { opacity: 1; transform: translateX(-50%); }
+.pr-stage.pr-idle .pr-hud:hover { opacity: 1; transform: translateX(calc(-50% + var(--side-clear-shift, 0px))); }
 
 /* ---- Stage note (plan 179 P4) ------------------------------------------------------ */
 /* A transient message, mounted INSIDE the stage on purpose: the presenter normally owns
@@ -414,9 +414,9 @@
   position: absolute;
   left: 50%;
   bottom: calc(max(18px, var(--safe-bottom)) + var(--vv-bottom, 0px) + 62px);
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--side-clear-shift, 0px)));
   z-index: 6; /* above the speaker overlay - it may be reporting on that very panel */
-  max-width: min(560px, calc(100vw - 32px));
+  max-width: min(560px, calc(var(--side-clear-w, 100vw) - 32px));
   padding: 9px 14px;
   border-radius: var(--radius-pill);
   background: rgba(12, 16, 24, 0.86);
@@ -430,8 +430,8 @@
   animation: pr-note-in 0.22s ease both;
 }
 @keyframes pr-note-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
-  to { opacity: 1; transform: translateX(-50%); }
+  from { opacity: 0; transform: translateX(calc(-50% + var(--side-clear-shift, 0px))) translateY(6px); }
+  to { opacity: 1; transform: translateX(calc(-50% + var(--side-clear-shift, 0px))); }
 }
 
 /* ---- Builds / fragments (M3) ------------------------------------------------------- */
@@ -574,7 +574,7 @@
   position: absolute;
   left: 50%;
   top: calc(max(16px, var(--safe-top, 0px)));
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--side-clear-shift, 0px)));
   z-index: 4;
   display: none;
   padding: 8px 16px;

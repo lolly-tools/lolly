@@ -10,7 +10,7 @@
 .cat-details:is(.has-format-viewer, .has-emoji-browser) .cat-details-nav { display:none; }
 /* clip, not hidden: a sheet with hidden overflow is still a scroller, and an open inspector
    section gives this one overflow to scroll, which slides the header and Close out of view. */
-.cat-details:is(.has-format-viewer, .has-emoji-browser) { width:min(96vw,100rem); overflow:clip; }
+.cat-details:is(.has-format-viewer, .has-emoji-browser) { width:min(var(--side-clear-w) * .96, 100rem); overflow:clip; }
 .cat-details.has-format-viewer .cat-stage-bar { pointer-events:none; justify-content:flex-end; background:none; padding:var(--sp-3); }
 .cat-details.has-format-viewer .cat-zoom-hud { pointer-events:auto; margin-inline:0; }
 .asset-viewer-details-toggle { display:none; }
@@ -92,7 +92,7 @@
   /* The viewer fills the screen under the dialog's header, and the whole inspector (name,
      Download, Details and the rest) takes the same space when the header's Details button
      is pressed. Both sit in the one grid row under the header, so the header covers neither. */
-  .cat-details:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser) { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border-radius:0; overflow:clip; }
+  .cat-details:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser) { width:var(--side-clear-w); max-width:var(--side-clear-w); height:100dvh; max-height:100dvh; margin:0; border-radius:0; overflow:clip; }
   .cat-details[open]:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser) { display:grid; grid-template:auto minmax(0, 1fr) / minmax(0, 1fr); }
   .cat-details:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser) > :is(.cat-details-preview, .cat-inspector) { grid-area:2 / 1; }
   .cat-details:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser) .cat-details-preview { height:auto; max-height:none; min-height:0; padding:0 0 var(--safe-bottom); border-radius:0; }

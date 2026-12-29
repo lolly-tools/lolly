@@ -182,7 +182,7 @@ html[data-a11y-motion="reduce"] .hero-verify:focus-visible{transform:translate(-
 .agent-pill-icon:hover::after,.agent-pill-icon:focus-visible::after{opacity:1;transform:translate(-50%,0)}
 /* The modal the eye opens: the markdown as it will be pasted, on the page's own surface. */
 /* Centred by hand: the page's reset zeroes the margin a modal dialog centres with. */
-.agent-dialog{position:fixed;inset:0;margin:auto;width:min(760px,calc(100vw - 32px));height:fit-content;max-height:min(82vh,860px);padding:0;border:0;border-radius:14px;
+.agent-dialog{position:fixed;inset:0 var(--safe-right,0px) 0 var(--safe-left,0px);margin:auto;width:min(760px,calc(var(--side-clear-w,100vw) - 32px));height:fit-content;max-height:min(82vh,860px);padding:0;border:0;border-radius:14px;
   background:var(--ui-color-surface-canvas,#fff);color:var(--ui-color-text-default,#10231f);box-shadow:0 1.2em 3em #0006;text-align:start}
 .agent-dialog[open]{display:flex;flex-direction:column}
 .agent-dialog::backdrop{background:rgba(4,12,9,.62)}
