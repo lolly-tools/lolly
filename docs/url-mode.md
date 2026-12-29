@@ -23,7 +23,7 @@ Parameters combine. This link sets six inputs, makes the canvas 600 by 600, hide
 /t/qr-code?url=https://example.com/event&color=%23033633&eyeColor=%23008657&moduleShape=rounded&eyeShape=rounded&ecl=Q&format=png&export&filename=event-qr&w=600&h=600&full
 ```
 
-![A QR code with rounded modules in dark green and corner eyes in a lighter green](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%253A%252F%252Fexample.com%252Fevent%26color%3D%2523033633%26eyeColor%3D%2523008657%26moduleShape%3Drounded%26eyeShape%3Drounded%26ecl%3DQ%26full&width=900&height=600&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&filename=exp-url-qr-color&try=1)
+![A QR code with rounded modules in dark green and corner eyes in a lighter green](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%253A%252F%252Fexample.com%252Fevent%26color%3D%2523033633%26eyeColor%3D%2523008657%26moduleShape%3Drounded%26eyeShape%3Drounded%26ecl%3DQ%26full&width=900&height=440&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&filename=exp-url-qr-color&try=1)
 
 A chart takes its inputs, its short keys, a canvas size and `full` in the same way:
 
