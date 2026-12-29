@@ -77,6 +77,7 @@ html[data-a11y-contrast="high"] .docs-content .hub-links a { outline: 1px solid 
 
 /* A conversion page: three steps in one row where they fit, then the button. */
 .docs-content .page-convert > .md-steps { margin: 1.75rem 0 2.25rem; }
+.docs-content .page-convert > .sidedoor-offline + p { margin-top: 1.25rem; }
 @container md-steps (min-width: 46rem) {
   .docs-content .page-convert > .md-steps > ol.icon-list:has(> li:nth-child(2)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
