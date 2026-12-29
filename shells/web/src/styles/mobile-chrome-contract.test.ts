@@ -475,6 +475,10 @@ const BOTTOM_ANCHOR_ALLOW: Array<{ file: string; selector: string; why: string }
     why: '`bottom: auto` is a RESET undoing the docked panel\'s bottom: 0 when the popup is torn off; the floating position is written from JS as inline top/left. There is no bottom anchor left to clear.',
   },
   {
+    file: 'styles/parts/editor.css', selector: '.tool-stage[data-design-layout="compact"] .fc-flash',
+    why: 'a top-anchored, pointer-events: none status flash lifted above the mobile Canvas inspector bottom sheet; `bottom: auto` resets the desktop bottom anchor and `top` clears `var(--safe-top, 0px)`.',
+  },
+  {
     file: 'pro/pro.css', selector: '.pro-blocks-panel',
     why: 'a right-docked full-height rail: top: 0 + bottom: 0 is a vertical STRETCH, not a bottom anchor, and its own head/foot rows hold the controls away from the edge.',
   },

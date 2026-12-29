@@ -13,7 +13,7 @@ Keywords=brand;design;qr;svg;pdf;chart;template;
 # Lolly owns its canonical bundle MIME. The remaining document MIME types are
 # alternate Open With routes into real on-device importers; installing this entry
 # does not change a person's default application. The final handler is lolly://.
-MimeType=application/vnd.lolly+zip;application/x-penpot;application/x-figma;application/vnd.adobe.indesign-idml-package;application/illustrator;image/svg+xml;application/pdf;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;text/csv;text/tab-separated-values;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.openxmlformats-officedocument.wordprocessingml.document;image/vnd.adobe.photoshop;image/x-xcf;x-scheme-handler/lolly;
+MimeType=application/vnd.lolly+zip;application/x-penpot;application/x-figma;application/vnd.adobe.indesign-idml-package;application/illustrator;image/svg+xml;application/pdf;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;text/csv;text/tab-separated-values;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.openxmlformats-officedocument.wordprocessingml.document;image/vnd.adobe.photoshop;image/x-xcf;image/gif;image/png;image/apng;image/jpeg;image/webp;image/heic;image/heif;image/avif;image/jxl;image/bmp;image/x-icon;video/mp4;video/quicktime;video/webm;audio/mpeg;audio/wav;audio/mp4;audio/aac;audio/flac;audio/ogg;audio/opus;x-scheme-handler/lolly;
 Actions=new-qr;colour-lab;strip-data;
 
 # Desktop actions ride the same deep-link route as x-scheme-handler/lolly above - the

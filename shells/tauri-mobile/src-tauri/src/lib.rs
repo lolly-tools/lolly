@@ -26,6 +26,49 @@ const LOLLY_MIME: &str = "application/vnd.lolly+zip";
 const MAX_OPEN_FILE_BYTES: u64 = 48 * 1024 * 1024;
 const MAX_PENDING_FILES: usize = 4;
 
+fn mime_for_path(path: &std::path::Path) -> &'static str {
+    let Some(ext) = path.extension().and_then(|e| e.to_str()) else {
+        return "application/octet-stream";
+    };
+    match ext.to_ascii_lowercase().as_str() {
+        "lolly" => LOLLY_MIME,
+        "penpot" => "application/x-penpot",
+        "fig" => "application/x-figma",
+        "idml" => "application/vnd.adobe.indesign-idml-package",
+        "ai" => "application/illustrator",
+        "svg" | "svgz" => "image/svg+xml",
+        "pdf" => "application/pdf",
+        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "csv" => "text/csv",
+        "tsv" => "text/tab-separated-values",
+        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "psd" | "psb" => "image/vnd.adobe.photoshop",
+        "xcf" => "image/x-xcf",
+        "gif" => "image/gif",
+        "png" | "apng" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "webp" => "image/webp",
+        "heic" => "image/heic",
+        "heif" => "image/heif",
+        "avif" => "image/avif",
+        "jxl" => "image/jxl",
+        "bmp" => "image/bmp",
+        "ico" => "image/x-icon",
+        "mp4" | "m4v" => "video/mp4",
+        "mov" => "video/quicktime",
+        "webm" => "video/webm",
+        "mp3" => "audio/mpeg",
+        "wav" => "audio/wav",
+        "m4a" => "audio/mp4",
+        "aac" => "audio/aac",
+        "flac" => "audio/flac",
+        "ogg" | "oga" => "audio/ogg",
+        "opus" => "audio/opus",
+        _ => "application/octet-stream",
+    }
+}
+
 fn read_file_capped(path: &std::path::Path) -> std::io::Result<Vec<u8>> {
     use std::io::{Error, ErrorKind, Read};
 
@@ -167,14 +210,7 @@ impl MobileEvents {
         } else {
             name
         };
-        let mime = if path
-            .extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("lolly"))
-        {
-            LOLLY_MIME
-        } else {
-            "application/octet-stream"
-        };
+        let mime = mime_for_path(&path);
         let token = self.next_file.fetch_add(1, Ordering::Relaxed);
         if let Ok(mut files) = self.files.lock() {
             while files.len() >= MAX_PENDING_FILES {

@@ -37,6 +37,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Using Lolly | [using.md](using.md) |
 | Lolly Design: the free canvas | [design.md](design.md) |
 | Share a design with rules | [create-a-tool.md](create-a-tool.md) |
+| Keep a design consistent across edits | [fauna-mascots.md](fauna-mascots.md) |
 | Build a course | [training-creators.md](training-creators.md) |
 | Deliver and update a course | [training-delivery.md](training-delivery.md) |
 | Templates | [templates.md](templates.md) |
