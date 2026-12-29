@@ -1,52 +1,24 @@
 # Install the ready-made package
 
-The ready-made package is the shortest route to a shared Lolly Work instance on one
-Linux server. One command on your workstation writes a private installation
-folder. Copy it to the server and run `docker compose up`. You then have Lolly Work,
-PostgreSQL, the matching Lolly web app and automatic HTTPS, with email and password
-sign-in for the first owner.
+Install Lolly Work on one Linux server with Docker Compose. The package has the server, PostgreSQL, the matching web app and automatic HTTPS, and people sign in with an email and password.
 
-It suits a fresh VM, an UpCloud server, a private server or a Dokploy host. It
-includes no private brand pack and no production-instance configuration.
-
-The ready-made package's `deploy/marketplaces/release.json` currently pins the qualified
-Lolly Work 1.1.3 cohort and its matching Lolly 1.1.3 web app; to run the current Lolly Work
-%work{version} release today, use the Helm chart, container images or source Compose route in
-[official installation routes](official-installations.md). The web app has the
-publisher's catalogue key built in, while Lolly Work signs each person's catalogue with a key
-this installation creates. On first start, setup gives the installed web app the
-installation's key instead, so a signed-in browser lists the tools. Before this step
-the web app refused the catalogue and showed no tools.
-
-Which upstream sources the package uses, which release it pins today and which
-architectures have passed is in [official installation routes](official-installations.md).
-
-**What you'll do**, in five steps:
+You need a Linux server with 6 GB of free disk, and a domain that points to the server.
 
 ::: steps
-- <!--i:eti-checklist--> **[Prepare the server](#prepare-the-server)** A Linux host with Docker Compose, and a domain that points to the host.
-- <!--i:eti-folder-plus--> **[Write the folder](#write-the-installation-folder)** One command on your workstation, then copy the folder across.
-- <!--i:eti-package--> **[Start the instance](#start-the-instance)** `docker compose up`, with HTTPS once DNS works.
-- <!--i:eti-user-check--> **[Sign in](#sign-in-as-the-first-owner)** The first owner, through a one-time setup link.
-- <!--i:eti-badge-check--> **[Accept the instance](#accept-the-instance)** Owner, members, privacy and a restart, before anyone stores work.
+- <!--i:eti-checklist--> **[Prepare the server](#prepare-the-server)** Install Docker and open the web ports.
+- <!--i:eti-folder-plus--> **[Write the folder](#write-the-installation-folder)** One command on your computer, then copy the folder across.
+- <!--i:eti-package--> **[Start the instance](#start-the-instance)** `docker compose up`, then check the address.
+- <!--i:eti-user-check--> **[Sign in](#sign-in-as-the-first-owner)** The owner opens a one-time link and sets a password.
 :::
+
+The package installs Lolly Work %work{package}. On [Dokploy](#dokploy) or [Coolify](#coolify), import a recipe instead.
 
 <!--i:eti-checklist-->
 ## Prepare the server
 
-You need a Linux host that runs Docker Compose and a domain that points to it, with
-TCP 80 and TCP and UDP 443 open. Keep the Lolly Work, PostgreSQL and worker ports private.
-No existing Lolly production instance is a qualification target.
+Open TCP 80 and TCP and UDP 443. Keep every other port private, and SSH open to your administrators only.
 
-For UpCloud, use the [infrastructure module](../deploy/upcloud/README.md) with your
-reviewed image, region, administrator keys, address ranges and measured network
-settings. Check the plan before applying it through your own infrastructure process.
-On an openSUSE host, follow the [openSUSE host preparation](../deploy/vm/README.md)
-for Docker and host security.
-
-The [reference qualification](../deploy/marketplaces/QUALIFICATION.md) also covers
-UpCloud's public Ubuntu 24.04 amd64 image. On that image, install and start
-Docker:
+On Ubuntu 24.04, install and start Docker:
 
 ```bash
 sudo apt-get update
@@ -55,18 +27,10 @@ sudo systemctl enable --now docker
 sudo docker compose version
 ```
 
-Use an account allowed to run Docker, or prefix later Docker commands with `sudo`.
-Configure a stateful host firewall as well as UpCloud's stateless one, and keep SSH
-limited to your actual administrator networks.
+Use an account allowed to run Docker, or add `sudo` to later Docker commands. On openSUSE, follow the [openSUSE host preparation](../deploy/vm/README.md). UpCloud has an [infrastructure module](cloud-deployment.md).
 
-**Check the host's MTU first.** Some clouds run their machines on an overlay network whose
-interface MTU is below 1500. Docker's bridges default to 1500, so large TLS downloads from
-inside a container stall while the same download from the host works, and the first
-start's archive download hangs. Check the MTU of the host's main interface with `ip link`.
-
-::: details When the MTU is below 1500
-Give Docker the same value before the first start, in `/etc/docker/daemon.json`, merged
-into any settings already there:
+::: details If the first download hangs, check the MTU
+Some clouds run machines on a network with an MTU below 1500. Docker's bridges default to 1500, so a large download inside a container stalls. Check the main interface with `ip link`. When its MTU is lower, give Docker the same value before the first start, in `/etc/docker/daemon.json`:
 
 ```json
 { "mtu": 1450, "default-network-opts": { "bridge": { "com.docker.network.driver.mtu": "1450" } } }
@@ -80,14 +44,7 @@ Compose creates for the instance.
 <!--i:eti-folder-plus-->
 ## Write the installation folder
 
-Choose the owner's email. By default the package uses built-in email and password
-sign-in with a setup link the host issues, so you need no external identity account
-or mail service. The first policy admits that address and invitations, with explicit
-privileged-role mapping; change admission and role rules later through a reviewed
-configuration.
-
-From a checkout of the Lolly Work release on your workstation, with Git, Node 24 and pnpm
-as in [Install Lolly Work, section 1](install.md#1-try-it-on-your-computer):
+Your computer needs Git, Node 24 and pnpm, as in [Install Lolly Work, section 1](install.md#1-try-it-on-your-computer). Choose the owner's email:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -97,24 +54,20 @@ node scripts/prepare-marketplace-instance.ts \
   --owner owner@example.com
 ```
 
-For organisation single sign-on instead, register an OIDC client with the callback
-`https://YOUR_DOMAIN/api/auth/callback` and add
-`--auth oidc --issuer HTTPS_ISSUER --client REGISTERED_CLIENT_ID` to that command.
-The provider must verify the owner's email. If the client needs a secret, provide
-`LW_IDP_CLIENT_SECRET` through your workstation's secret environment, never as a
-command argument.
+The folder has `compose.yaml`, a `Caddyfile`, the release record and an `.env` file with new secrets.
 
-The folder has `compose.yaml`, a `Caddyfile`, the exact release record and a
-mode-0600 `.env` with fresh database, session, link and credential secrets.
-
-- Copy it securely to a dedicated private folder on the server, keeping the `.env`
-  permissions.
-- Use a durable location such as `/srv/lolly-work`. Temporary folders such as `/tmp`
-  can be cleared on reboot and break the mounts.
-- Keep the folder name and Compose project name the same from now on.
+- Copy it to a private folder such as `/srv/lolly-work`, and keep the `.env` permissions. A reboot can clear `/tmp`.
+- Keep the folder name and the Compose project name from now on.
 
 ::: warning Never write a new `.env` over an installed instance
-It holds the secrets the instance already uses. Keep the one you installed with.
+The installed `.env` has the secrets your instance uses. Keep that file.
+:::
+
+::: details Use single sign-on from the start
+Register an OIDC client with the callback `https://YOUR_DOMAIN/api/auth/callback`, then add
+`--auth oidc --issuer HTTPS_ISSUER --client REGISTERED_CLIENT_ID` to the command.
+The provider must verify the owner's email. If the client needs a secret, put
+`LW_IDP_CLIENT_SECRET` in your environment, never in the command.
 :::
 
 <!--i:eti-package-->
@@ -128,39 +81,30 @@ docker compose --project-name lolly-work ps
 curl --fail https://work.example.com/healthz
 ```
 
-The first start downloads a 752 MB archive, checks its full checksum, extracts the
-matching web app and neutral pack to disk, creates a persistent catalogue-signing
-key and gives the web app that key. The download streams to disk rather than into container
-memory, and a slow one can take several minutes. Allow at least 6 GB free for
-extraction, copied content and container layers, plus room for database growth,
-backups and kept releases. Caddy gets its HTTPS certificate once DNS and the
-challenge route work.
+The server works when `/healthz` answers `"ok":true`. The first start downloads a web app archive of about 800 MB, checks its checksum and unpacks it, which can take several minutes. Caddy gets the HTTPS certificate once DNS points to the server.
 
 <!--i:eti-user-check-->
 ## Sign in as the first owner
 
-For built-in sign-in, issue the owner's one-time setup link from the same folder:
+From the same folder, make the owner's setup link:
 
 ```bash
 docker compose --project-name lolly-work exec server \
   node scripts/password-link.ts --email owner@example.com
 ```
 
-Give the link to the owner privately. They set their password before signing in.
-The link works once, expires after seven days and sends no email.
+Send the link to the owner privately. It works once and expires after seven days. The owner sets a password, then signs in at `https://work.example.com/admin`.
 
-::: note The link does not prove the mailbox
-It is an operator-authorised account, not a check that the owner controls that mailbox.
-:::
- Other members get invitations and password links through **People**. See
-[identity](identity.md) for setup, recovery and optional single sign-on.
+Invite everyone else from **People** ([how to invite](invitations.md)).
+
+**Tested on** Ubuntu 24.04 (amd64) at UpCloud with 1.1.1 on 16 October 2026, and Debian 13 on MulgaDC Spinifex with 1.1.3 on 29 October 2026. For 1.3.0, automated tests install the package and restore its database on amd64 and arm64.
 
 <!--i:eti-badge-check-->
 ## Accept the instance
 
-A healthy API alone does not finish the job. Before anyone stores work:
+Check these before anyone stores work.
 
-::: timeline
+::: details The seven checks
 - <!--i:usercheck--> **Owner.** Open `/admin`, sign in and confirm the owner role in **Customer setup**.
 - <!--i:monitor--> **The web app.** Sign in at the instance's address and check that the gallery lists the tools.
 - <!--i:folder--> **A project.** Create and save a project, then reload the page and open the project again.
@@ -173,15 +117,10 @@ A healthy API alone does not finish the job. Before anyone stores work:
 <!--i:eti-sliders-->
 ## What the defaults are
 
-- No Chromium render worker, and no promise to render tools with scripts on the
-  server.
+- The server renders SVG and PNG. There is no Chromium worker, so tools with scripts do not render on the server.
 - Telemetry, guest links and nearby discovery are off.
-- Models load from `lolli.li` when someone uses a model feature, so this package is
-  not a disconnected bundle.
-- After the first start, configuration lives in the private `state` volume, and
-  console changes survive restarts. The domain and identity environment values only
-  seed that first configuration: on an existing instance, change the stored
-  configuration rather than expecting new environment defaults to replace the stored settings.
+- Models load from `lolli.li` when someone uses a model feature, so the package needs internet access.
+- The domain and identity values in `.env` set up the first start only. After that, change settings in the console.
 
 <!--i:eti-grid-->
 ## Dokploy
@@ -195,10 +134,7 @@ Before deploying, set the real domain and owner in the imported environment.
   its secret if it needs one.
 - Keep the generated database, session, link and credential secrets.
 
-Dokploy supplies HTTPS and routing; the template opens no host ports and adds no
-Caddy container. Run the same owner, member, privacy, persistence, upgrade and
-restore checks as for a VM. Admission to Dokploy's catalogue stays pending until a
-tested submission is accepted.
+Dokploy supplies HTTPS and routing. The template is not in Dokploy's catalogue yet, and it has not been run on a live Dokploy. Do the [seven checks](#accept-the-instance) before you rely on the instance.
 
 <!--i:eti-layers-->
 ## Coolify
@@ -214,23 +150,14 @@ Use the [project-owned Compose recipe](../deploy/coolify/README.md): in Coolify,
 - Coolify generates the database, session, link and credential secrets and keeps them
   across deployments. Keep them.
 
-Coolify's proxy supplies HTTPS, routing and WebSockets; the recipe opens no host ports
-and adds no Caddy container. A Coolify service is a copy of the pasted file, so a new
-release reaches it only when you copy the changed image pins and release values into
-its Source Compose and redeploy; never create a second service in its place.
+Coolify's proxy supplies HTTPS, routing and WebSockets. To update, copy the new image pins and release values into the service's Source Compose and redeploy. Do not create a second service.
 
-::: note Not yet run on a live Coolify
-This route has not been imported into a running Coolify, and it is not in Coolify's
-one-click catalogue, which this project does not qualify for yet.
-:::
+This recipe has not been run on a live Coolify, and it is not in Coolify's one-click catalogue.
 
 <!--i:eti-history-->
 ## Back up, restore and update
 
-Keep an encrypted independent copy of `.env`, the configuration, the catalogue key
-volume and the release record, plus verified PostgreSQL backups. From the
-installation folder, this writes new private backup files, so pick new file names
-each time:
+From the installation folder, back up the database, the settings and the signing keys. Use new file names for each backup:
 
 ```bash
 umask 077
@@ -243,31 +170,23 @@ sha256sum work-backup.dump work-state.tar.gz > work-backup.sha256
 sha256sum work-backup.dump | cut -d ' ' -f1 > work-backup.dump.sha256
 ```
 
-Copy those files, both checksum files and `.env` to independent protected storage.
-To prove the backup, check the hashes and restore the dump into a new, empty database
-on an isolated recovery target with PostgreSQL 17 client tools. The maintained
-[`postgres-backup.sh`](../deploy/vm/postgres-backup.sh) refuses existing objects and
-asks you to confirm the exact database. Check application records, signing-key
-continuity and owner and member access on the restored target before you count the
-backup as good. A readable archive does not prove recovery.
+Copy those files, the checksums and `.env` to encrypted storage away from the server.
 
-**To update**, take a backup and pass the independent restore first. Then:
+**Prove the backup.** Restore the dump into a new, empty database on another machine with PostgreSQL 17 client tools. [`postgres-backup.sh`](../deploy/vm/postgres-backup.sh) does this and refuses a database that already has data. Then sign in there as an owner and as a member.
 
-1. Compare the newly generated Compose and release files with the installed ones.
+**Update**, after a backup that you have restored once:
+
+1. Write a new folder from the new release, and compare its Compose and release files with the installed ones.
 2. Keep the existing `.env`, Compose project name and the `pgdata`, `state` and `keys`
    volumes, and keep the previous content.
-3. Replace only the reviewed package files, pull the pinned images and run `up -d`
-   with the same project name. Compose reruns changed content setup before it starts
-   the new server.
-4. Check migrations, owner and member sign-in, saved projects, the privacy refusal
-   and output. Keep the previous release's image, content and configuration
-   references.
+3. Replace the package files, pull the pinned images and run `up -d` with the same
+   project name.
+4. Repeat the [seven checks](#accept-the-instance). Keep the previous release's files.
 
 A PostgreSQL major version change needs its own migration.
 
 ::: warning Never run `down --volumes` on an installed instance
-It deletes the `pgdata`, `state` and `keys` volumes. Do not count on an image downgrade to reverse
-database changes either.
+It deletes the database, the settings and the keys. An older image does not reverse database changes.
 :::
 
 General backup coverage is in
