@@ -120,7 +120,7 @@ Each tool directory holds required `tool.json` (validated against `schemas/tool.
 Full root directory map: [`CONTRIBUTING.md`](CONTRIBUTING.md#5-where-does-this-code-live). Key notes for daily work:
 
 - `engine/README.md` holds the generated engine module table (`node scripts/gen-engine-modules.ts`); `shells/web/src/README.md` lists web source files of 2,500+ lines (`pnpm run build:web-src-readme`). Commit updates only when CI or pre-push flags a row.
-- `api/` holds **generated** Vercel esbuild bundles (`scripts/build-mcp-fn.ts`, `scripts/build-ca-fn.ts`); never hand-edit them.
+- `api/` holds **generated** esbuild bundles for the optional Vercel deployment target (`scripts/build-mcp-fn.ts`, `scripts/build-ca-fn.ts`); never hand-edit them. Production hosting runs from `deploy/` (Helm, Docker, and Caddy on UpCloud).
 - `brands/lolly-demo/` ships on `lolly.tools` and in every mobile/desktop app build and release workflow (never ship blank `lolly-start`).
 - `plans/` is **gitignored, local to the maintainer**. Treat `plans/NN-...` comments as citations you cannot follow. Never `git add -f` anything there (`scripts/check-pushed-plans.ts` and `tests/no-tracked-plans.test.ts` enforce this). Store local validation exports, corpora, and scratch reports under `plans/`.
 

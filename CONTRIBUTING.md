@@ -173,14 +173,14 @@ The repo root holds **24 tracked directories** across the core engine, host shel
 | `brands/` | Brand packs: [`lolly-start/`](brands/lolly-start/README.md) (blank starter), `lolly-demo/` (public demo shipped on `lolly.tools` and apps), and [`suse/`](brands/suse/README.md) (private submodule). |
 | `schemas/` | JSON Schemas for `tool.json`, assets, asset refs, tokens, emoji packs, and canonical inputs. |
 | `services/` | Optional hosted components: the [MCP server](services/mcp/README.md) and the [device-credential CA](services/ca/README.md). |
-| `api/` | **Generated** Vercel serverless esbuild bundles (`mcp/`, `ca/`, `penpot/`). Never hand-edit; rebuild with `scripts/build-*-fn.ts`. |
+| `api/` | **Generated** esbuild bundles (`mcp/`, `ca/`, `penpot/`) for the optional Vercel deployment target (not our primary host; UpCloud runs from `deploy/`). Never hand-edit; rebuild with `scripts/build-*-fn.ts`. |
 | `crates/` | Rust rendering crates (`lolly-render`, `lolly-render-node`) for native/WASM rasterisation. |
 | `action/` | Composite GitHub Action (`action.yml` + `run.mjs`) for rendering Lolly assets in CI. |
 | `integrations/` | Packaged agent/assistant integrations (`chatgpt`, `claude`, `codex`, `copilot`, `gemini`). |
 | `skills/` | Reusable agent skill definitions (`lolly`, `tools`). |
 | `ecosystem-pack/` | Standalone companion examples (`brand-check-action`, `dtcg-gitlab-pajamas-demo`). |
 | `examples/` | End-user example projects (`open-media`). |
-| `deploy/` | Docker, Caddy edge, Helm charts, models host, and YunoHost deployment manifests. |
+| `deploy/` | Production hosting and optional self-host targets: Helm (UpCloud), Docker, Caddy edge, YunoHost, and the optional `models-host` target. |
 | `scripts/` | Catalog build/validation, brand ingest, docs build, hygiene, and deploy scripts. See [`scripts/README.md`](scripts/README.md). |
 | `tests/` | Engine/contract tests and the fuzz harness under `tests/fuzz/`. See [`tests/README.md`](tests/README.md). |
 | `benchmarks/` | MCP token and rendering benchmarks plus fixtures. |
