@@ -276,3 +276,116 @@ test('doc-studio brandLogo and docDate render page-1 header only and warn when l
     rtMissing.destroy();
   }
 });
+
+test('doc-studio workhorse layouts, bullet icons, callouts, task lists, placeholders and page breaks render cleanly', async () => {
+  const tool: any = await loadTool('doc-studio', fetchTool);
+  const assetHost = baseHost({
+    color: makeColorApi(),
+    assets: {
+      get: async (id: string) => {
+        if (id === 'brand/icons/check') return { id, url: 'https://cdn.example/check.svg' };
+        if (id === 'brand/bg/strip') return { id, url: 'https://cdn.example/strip.svg' };
+        if (id === 'brand/hero/shot') return { id, url: 'https://cdn.example/hero.png' };
+        return null;
+      },
+      query: async () => [],
+    },
+    tokens: {
+      get: async (opts: Record<string, unknown> = {}) => createTokenSet(colourwayDoc, opts),
+      resolve: async (path: string, opts: Record<string, unknown> = {}) => createTokenSet(colourwayDoc, opts).resolve(path),
+      snapshot: async () => ({ document: colourwayDoc, system: null, version: null, selection: { choices: {} } }),
+    },
+  });
+
+  const md = [
+    '# Service Blueprint',
+    '',
+    '> [!WARNING]',
+    '> Rotate credentials before production rollout.',
+    '',
+    '- Standard item',
+    '- Second item',
+    '',
+    '- [x] Check registry health',
+    '- [ ] Push signed image',
+    '',
+    '![Cluster topology](placeholder:16x9)',
+    '',
+    '<!-- pagebreak -->',
+    '',
+    '## Rollout notes',
+    '',
+    'Verified across staging clusters.',
+  ].join('\n');
+
+  const rt = await createRuntime(tool, assetHost, {
+    markdown: md,
+    pageLayout: 'cover-page',
+    headerKicker: 'OPERATIONAL RUNBOOK',
+    heroSubtitle: 'Deterministic branded documentation.',
+    docDate: '2026-12-30',
+    docMeta: 'v1.7 · Platform',
+    runningHeader: 'Service Blueprint · Internal',
+    showPlaceholders: true,
+    coverBackdrop: 'brand/bg/strip',
+    heroImage: 'brand/hero/shot',
+    heroCaption: 'Control plane overview',
+    bulletStyle: 'icon',
+    bulletIcon: 'brand/icons/check',
+    theme: 'technical',
+  });
+  try {
+    assert.deepEqual(rt.hookErrors, []);
+    const html = rt.getHydrated();
+    assert.ok(html.includes('doc-page-cover'), 'renders dedicated cover page');
+    assert.ok(html.includes('OPERATIONAL RUNBOOK'), 'renders eyebrow kicker');
+    assert.ok(html.includes('https://cdn.example/strip.svg'), 'renders decorative band');
+    assert.ok(html.includes('https://cdn.example/hero.png'), 'renders hero image');
+    assert.ok(html.includes('doc-running-header'), 'renders running header on content pages');
+    assert.ok(html.includes('doc-li-icon') && html.includes('https://cdn.example/check.svg'), 'renders brand icon bullets');
+    assert.ok(html.includes('doc-callout-warning'), 'renders callout block');
+    assert.ok(html.includes('doc-task-checked'), 'renders task list checkboxes');
+    assert.ok(html.includes('doc-slot') && html.includes('Cluster topology') && html.includes('16:9 placeholder'), 'renders image placeholder slot');
+    // Cover page (1) + content before pagebreak (2) + rollout notes after pagebreak (3)
+    assert.ok(Number(rt.getHydratedString('{{pageCount}}')) >= 3, 'cover page and pagebreak split cleanly');
+    const mdOut = rt.getHydratedString('{{{mdSource}}}');
+    assert.ok(mdOut.includes('> [!WARNING]'), 'round-trips callout in markdown');
+    assert.ok(mdOut.includes('- [x] Check registry health'), 'round-trips task list in markdown');
+    assert.ok(mdOut.includes('![Cluster topology](placeholder:16x9)'), 'round-trips placeholder in markdown');
+    assert.ok(mdOut.includes('<!-- pagebreak -->'), 'round-trips pagebreak in markdown');
+  } finally {
+    rt.destroy();
+  }
+
+  // Hero-split with showPlaceholders and missing bulletIcon notice
+  const rtSplit = await createRuntime(tool, assetHost, {
+    markdown: '# Split Layout\n\n- Alpha\n- Beta',
+    pageLayout: 'hero-split',
+    showPlaceholders: true,
+    bulletStyle: 'icon',
+    bulletIcon: 'brand/icons/missing',
+    theme: 'dark',
+  });
+  try {
+    assert.deepEqual(rtSplit.hookErrors, []);
+    const html = rtSplit.getHydrated();
+    assert.ok(html.includes('doc-hero-split'), 'renders hero-split layout');
+    assert.ok(html.includes('Hero image slot'), 'renders dashed hero placeholder when showPlaceholders is true');
+    assert.equal(rtSplit.getNotices().bulletIcon?.tone, 'warning', 'warns when bullet icon is missing');
+    assert.ok(rtSplit.getHydratedString('{{docStyle}}').includes('--callout-warn:#fbbf24'), 'uses light-contrast warning hue on dark paper');
+  } finally {
+    rtSplit.destroy();
+  }
+
+  // Geometric bullet shape mode
+  const rtCheck = await createRuntime(tool, assetHost, {
+    markdown: '- Item one\n- Item two',
+    bulletStyle: 'diamond',
+  });
+  try {
+    assert.deepEqual(rtCheck.hookErrors, []);
+    assert.ok(rtCheck.getHydrated().includes('data-lolly-anno-bullet="diamond"'), 'sets custom bullet style attribute');
+  } finally {
+    rtCheck.destroy();
+  }
+});

@@ -27,13 +27,26 @@ theme presets and verification checks. Read
 
 - Pass source text in `markdown` (CLI `--markdown=...` or MCP `inputs.markdown`).
   When `markdown` is non-empty, it replaces `content` and populates headings,
-  paragraphs, inline formatting, nested lists, fenced code blocks, blockquotes,
-  horizontal rules, pipe tables and safe links or images.
+  paragraphs, inline formatting, nested lists, task lists (`- [x]` / `- [ ]`),
+  fenced code blocks, blockquotes, callouts (`> [!NOTE]`, `> [!WARNING]`,
+  `> [!CAUTION]`, `> [!TIP]`, `> [!IMPORTANT]`), horizontal rules, pipe tables,
+  image placeholders (`![Label](placeholder:16x9)` or `![Label]()`), explicit
+  page breaks (`<!-- pagebreak -->`) and safe links or images.
+- Choose `pageLayout` (`standard`, `header-band`, `hero-split`, `cover-page`)
+  with optional `headerKicker`, `heroSubtitle`, `docMeta`, `runningHeader`,
+  `heroImage`, `heroImageFit`, `heroCaption`, `coverBackdrop` (decorative brand
+  pattern strip) and `showPlaceholders` (dashed wireframe slots when artwork is
+  not supplied yet).
+- Choose `bulletStyle` (`default`, `dot`, `square`, `dash`, `diamond`,
+  `chevron`, `arrow`, `check`, or `icon`). With `bulletStyle: "icon"`, pass any
+  active design system icon id in `bulletIcon` (never invent ids; read
+  `lolly://assets` first).
 - Leave `docTitle` empty (or at the default) to infer the running footer title
   from the first `# Heading`, or pass `docTitle` explicitly to override.
-- Set `brandLogo: true` to show the active design system's declared logo on
-  page 1. Never invent placeholder pills or hardcode hex colours when a brand
-  token exists. Read `lolly://design-system/skills` for brand standards.
+- Set `brandLogo: true` (plus optional `logoSize` and `logoPosition`) to show
+  the active design system's declared logo on page 1. Never invent placeholder
+  pills or hardcode hex colours when a brand token exists. Read
+  `lolly://design-system/skills` for brand standards.
 - Set `docDate` (for example `2026-12-30`) to add a tabular date line in the
   page-1 header.
 - Pick `theme: "technical"` and `font: "SUSE Mono"` (or the brand's mono face)

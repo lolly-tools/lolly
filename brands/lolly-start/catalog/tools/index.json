@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-30T20:41:30.364Z",
+  "generatedAt": "2026-12-30T20:49:49.479Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -5150,7 +5150,7 @@
     {
       "id": "doc-studio",
       "name": "Doc Studio",
-      "description": "Write a multi-page document from rich text or Markdown - headings, lists, code, tables and inserted Lolly renders that flow onto pages and export as PDF, DOCX or Markdown.",
+      "description": "Write a multi-page document from rich text or Markdown - layouts, cover pages, brand icons for bullets, image placeholders, tables, code and Lolly renders exported as PDF, DOCX or Markdown.",
       "version": "1.7.0",
       "status": "official",
       "category": "designer",

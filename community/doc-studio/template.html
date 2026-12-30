@@ -174,13 +174,70 @@
   .doc-header + .doc-h { margin-top: 0; }{{#if isStyledTheme}}
   .doc[data-lolly-anno-theme="technical"] .doc-header { border-bottom-style: dashed; border-bottom-color: color-mix(in srgb, var(--ink) 26%, var(--paper)); }
   .doc[data-lolly-anno-theme="swiss"] .doc-header { border-bottom-color: var(--ink); }
-  .doc[data-lolly-anno-theme="editorial"] .doc-header { border-bottom-color: var(--accent); }{{/if}}{{/if}}
+  .doc[data-lolly-anno-theme="editorial"] .doc-header { border-bottom-color: var(--accent); }{{/if}}{{/if}}{{#if hasEnhancedLayout}}
+  .doc-header-logo-row { display: flex; width: 100%; }
+  .doc-header-kicker { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: calc(var(--body-size) * .76); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--content-accent-text, var(--accent)); }
+  .doc-header-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45em; font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: calc(var(--body-size) * .8); font-variant-numeric: tabular-nums; color: var(--muted); }
+  .doc-meta-sep { opacity: .5; }
+  .doc-hero-title { font-family: var(--font-display, var(--doc-font, var(--font-brand, system-ui, sans-serif))); font-size: calc(var(--h1) * 1.08); font-weight: 700; line-height: 1.08; letter-spacing: -.022em; color: var(--ink); margin: 0; overflow-wrap: break-word; }
+  .doc-hero-sub { font-size: calc(var(--body-size) * 1.04); line-height: 1.48; color: var(--muted); margin: 0; max-width: 62ch; }
+  .doc-hero-band { column-span: all; -webkit-column-span: all; break-inside: avoid; background: color-mix(in srgb, var(--accent) 9%, var(--paper)); border-top: 4px solid var(--accent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 28%, var(--paper)); margin: 0 0 1.25em; overflow: hidden; }
+  .doc-hero-band-inner { display: flex; flex-direction: column; gap: .6em; padding: 1.35em 1.45em; }
+  .doc-hero-banner-media { column-span: all; -webkit-column-span: all; margin: 0 0 1.25em; }
+  .doc-hero-split { column-span: all; -webkit-column-span: all; break-inside: avoid; display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 1.4em; align-items: center; padding-bottom: 1.2em; margin: 0 0 1.25em; border-bottom: 1px solid var(--table-line); }
+  .doc-hero-split.doc-hero-no-media { grid-template-columns: 1fr; }
+  .doc-hero-copy { display: flex; flex-direction: column; gap: .55em; min-width: 0; }
+  .doc-hero-aside { min-width: 0; }
+  .doc-hero-media { margin: 0; }
+  .doc-hero-media img { width: 100%; max-height: 290px; display: block; border-radius: 4px; border: 1px solid var(--table-line); background: var(--head-bg); }
+  .doc-hero-caption { font-size: calc(var(--body-size) * .78); color: var(--muted); margin-top: .35em; }
+  .doc-backdrop-strip { column-span: all; -webkit-column-span: all; width: 100%; height: 64px; overflow: hidden; opacity: .72; border-radius: 2px; }
+  .doc-backdrop-strip img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+  .doc-header-inline-media { width: 100%; margin-top: .4em; }
+  .doc-cover { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; box-sizing: border-box; gap: 1.5em; padding: 0; }
+  .doc-cover .doc-backdrop-strip { height: 108px; opacity: .88; border-radius: 3px; }
+  .doc-cover-main { display: flex; flex-direction: column; gap: .9em; margin: auto 0; }
+  .doc-cover .doc-hero-title { font-size: calc(var(--h1) * 1.48); line-height: 1.04; }
+  .doc-cover .doc-hero-sub { font-size: calc(var(--body-size) * 1.18); max-width: 52ch; }
+  .doc-cover-media .doc-hero-media img { max-height: 360px; }
+  .doc-cover-foot { border-top: 1px solid var(--table-line); padding-top: .9em; }
+  .doc-page-cover .doc-body { column-count: 1; top: var(--margin-y); bottom: var(--margin-y); }
+  .doc-hero + .doc-h, .doc-hero-banner-media + .doc-h { margin-top: 0; }
+  .doc-slot { column-span: all; -webkit-column-span: all; break-inside: avoid; width: 100%; margin: .7em 0; border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, var(--paper)); background: color-mix(in srgb, var(--ink) 3%, var(--paper)); border-radius: 4px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .doc-slot-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .38em; padding: 1em; text-align: center; color: var(--muted); }
+  .doc-slot-icon { width: 26px; height: 26px; opacity: .7; }
+  .doc-slot-label { font-size: calc(var(--body-size) * .88); font-weight: 600; color: var(--ink); }
+  .doc-slot-meta { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: calc(var(--body-size) * .72); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .doc-ul-tasks { padding-left: 0; }
+  .doc-ul-tasks > li.doc-task::before { content: none; display: none; }
+  .doc-task { display: flex; align-items: flex-start; gap: .55em; list-style: none; }
+  .doc-task-box { flex: 0 0 auto; width: .92em; height: .92em; margin-top: .28em; border: 1.5px solid color-mix(in srgb, var(--ink) 40%, var(--paper)); border-radius: 2px; position: relative; box-sizing: border-box; background: var(--paper); }
+  .doc-task-checked .doc-task-box { background: var(--accent); border-color: var(--accent); }
+  .doc-task-checked .doc-task-box::after { content: ""; position: absolute; left: 26%; top: 8%; width: 32%; height: 60%; border: solid var(--paper); border-width: 0 2px 2px 0; transform: rotate(40deg); }
+  .doc-task-body { flex: 1 1 auto; min-width: 0; }
+  .doc-callout { padding: .65em .95em; border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--paper)); border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--paper)); border-radius: 3px; color: var(--ink); }
+  .doc-callout-label { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: calc(var(--body-size) * .74); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--content-accent-text, var(--accent)); margin-bottom: .25em; }
+  .doc-callout-warning { border-left-color: var(--callout-warn, #b45309); background: color-mix(in srgb, var(--callout-warn, #b45309) 8%, var(--paper)); border-color: color-mix(in srgb, var(--callout-warn, #b45309) 28%, var(--paper)); }
+  .doc-callout-warning .doc-callout-label { color: var(--callout-warn, #b45309); }
+  .doc-callout-caution { border-left-color: var(--callout-caution, #b91c1c); background: color-mix(in srgb, var(--callout-caution, #b91c1c) 8%, var(--paper)); border-color: color-mix(in srgb, var(--callout-caution, #b91c1c) 28%, var(--paper)); }
+  .doc-callout-caution .doc-callout-label { color: var(--callout-caution, #b91c1c); }{{/if}}{{#if bulletStyleAttr}}
+  .doc[data-lolly-anno-bullet="square"] .doc-ul > li::before { border-radius: 0; width: .32em; height: .32em; top: .64em; }
+  .doc[data-lolly-anno-bullet="dash"] .doc-ul > li::before { border-radius: 0; width: .52em; height: .12em; top: .74em; left: -1.05em; }
+  .doc[data-lolly-anno-bullet="diamond"] .doc-ul > li::before { border-radius: 0; width: .34em; height: .34em; top: .64em; transform: rotate(45deg); }
+  .doc[data-lolly-anno-bullet="chevron"] .doc-ul > li::before { content: ""; background: transparent; width: .36em; height: .36em; top: .58em; left: -1em; border-radius: 0; border-right: 1.8px solid var(--accent); border-top: 1.8px solid var(--accent); transform: rotate(45deg); }
+  .doc[data-lolly-anno-bullet="arrow"] .doc-ul > li::before { content: "→"; background: transparent; width: auto; height: auto; top: 0; left: -1.12em; color: var(--content-accent-text, var(--accent)); font-weight: 700; }
+  .doc[data-lolly-anno-bullet="check"] .doc-ul > li::before { content: ""; background: transparent; width: .28em; height: .52em; top: .44em; left: -1em; border-radius: 0; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(42deg); }
+  .doc-ul-icon { padding-left: 1.65em; }
+  .doc-ul-icon > li.doc-li-has-icon::before { content: none; display: none; }
+  .doc-li-has-icon { position: relative; }
+  .doc-li-icon { position: absolute; left: -1.48em; top: .22em; width: 1.05em; height: 1.05em; object-fit: contain; display: block; }{{/if}}{{#if hasRunningHeader}}
+  .doc-running-header { position: absolute; left: var(--margin-x); right: var(--margin-x); top: calc(var(--margin-y) * .42); font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: calc(var(--footer-size) * .94); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, var(--paper)); padding-bottom: .3em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }{{/if}}
 </style>
 
-<div class="doc" data-lolly-anno-font="{{font}}" data-lolly-anno-accent="{{accent}}" data-lolly-anno-theme="{{theme}}"{{#if sourceAuthor}} data-source-author="{{sourceAuthor}}"{{/if}} style="{{{docStyle}}}">
+<div class="doc" data-lolly-anno-font="{{font}}" data-lolly-anno-accent="{{accent}}" data-lolly-anno-theme="{{theme}}"{{#if bulletStyleAttr}} data-lolly-anno-bullet="{{bulletStyleAttr}}"{{/if}}{{#if sourceAuthor}} data-source-author="{{sourceAuthor}}"{{/if}} style="{{{docStyle}}}">
   {{#each pages}}
-  <div class="doc-page" data-pdf-page data-lolly-anno="{{pageSize}}">
-    <div class="doc-body" data-lolly-anno="{{columns}}">{{#if pageHeader}}<div class="doc-header">{{#if logoUrl}}<img class="doc-header-logo" src="{{logoUrl}}" alt="">{{/if}}{{#if docDate}}<div class="doc-header-date">{{docDate}}</div>{{/if}}</div>{{/if}}{{{html}}}</div>
+  <div class="doc-page{{#if isCoverPage}} doc-page-cover{{/if}}" data-pdf-page data-lolly-anno="{{pageSize}}">
+    {{#if runningHeader}}<div class="doc-running-header">{{runningHeader}}</div>{{/if}}<div class="doc-body" data-lolly-anno="{{columns}}">{{#if pageHeader}}<div class="doc-header">{{#if logoUrl}}<img class="doc-header-logo" src="{{logoUrl}}" alt="">{{/if}}{{#if docDate}}<div class="doc-header-date">{{docDate}}</div>{{/if}}</div>{{/if}}{{{pageHeroHtml}}}{{{html}}}</div>
     {{#if hasFooter}}
     <div class="doc-footer">
       <span class="doc-footer-title">{{docTitle}}</span>

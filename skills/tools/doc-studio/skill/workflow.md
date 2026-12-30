@@ -64,7 +64,19 @@ lolly run doc-studio \
 Use `--input.theme=` on the CLI because bare `--theme=` selects a design-system
 colourway (for example `--theme=dark`).
 
-## 4. Theme and typography options
+## 4. Layout, brand icons and placeholders
+
+| Input | Purpose |
+| --- | --- |
+| `pageLayout` | `standard`, `header-band` (tinted top strip), `hero-split` (title beside hero image/slot), or `cover-page` (dedicated page 1 cover; body starts on page 2) |
+| `bulletStyle` + `bulletIcon` | Marker shape (`square`, `dash`, `diamond`, `chevron`, `arrow`, `check`) or `icon` with any asset id tagged `icon` from the active design system (for example via `lolly://assets`) |
+| `heroImage` / `heroImageFit` / `heroCaption` | Banner, diagram or cover image in the page-1 layout slot (library asset, upload, or Lolly render link) |
+| `coverBackdrop` | Decorative brand pattern strip (assets tagged `background`) along `header-band` or `cover-page` |
+| `showPlaceholders` | Dashed wireframe slots when a hero slot or Markdown `![Label](placeholder:16x9)` / `![Label]()` has no image yet |
+| `logoSize` / `logoPosition` | `small` / `standard` / `large` and `left` / `center` / `right` for `brandLogo: true` |
+| `headerKicker` / `heroSubtitle` / `docMeta` / `runningHeader` | Eyebrow label, intro summary, compact metadata line and subtle running header on content pages |
+
+## 5. Theme and typography options
 
 | Theme | Best for |
 | --- | --- |
@@ -79,12 +91,15 @@ Font values resolve dynamically against the active design system's `--font-brand
 and `--font-mono` variables (`"SUSE"` picks the brand sans face, `"SUSE Mono"`
 picks the brand mono face under any brand pack).
 
-## 5. Markdown coverage and safety
+## 6. Markdown coverage and safety
 
 - Supported blocks: ATX headings (`#` to `######`, mapped onto levels 1 to 4),
   paragraphs, fenced code blocks (`` ``` `` or `~~~`), pipe tables,
-  blockquotes, nested bullet and ordered lists, horizontal rules and standalone
-  images.
+  blockquotes, callouts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`,
+  `> [!WARNING]`, `> [!CAUTION]`), nested bullet and ordered lists, GFM task
+  lists (`- [x]` / `- [ ]`), horizontal rules, explicit page breaks
+  (`<!-- pagebreak -->`, `\pagebreak`, `---page---`), standalone images and
+  image layout placeholders (`![Label](placeholder:16x9)` or `![Label]()`).
 - Supported inline marks: inline code, bold, italic, strikethrough, explicit
   double-space line breaks, backslash escapes and links.
 - Unsafe link schemes (`javascript:`, `vbscript:`, `file:`) are stripped to
@@ -94,7 +109,7 @@ picks the brand mono face under any brand pack).
 - Setting `markdown` leaves `content` untouched; when `markdown` is empty, Doc
   Studio renders the ProseMirror JSON in `content` as before.
 
-## 6. Verification checklist
+## 7. Verification checklist
 
 1. Read `warnings` and `inputNotices` from the tool response. If `brandLogo`
    reports a missing logo warning, either pick a matching colourway or set

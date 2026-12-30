@@ -1,7 +1,7 @@
 {
   "id": "doc-studio",
   "name": "Doc Studio",
-  "description": "Write a multi-page document from rich text or Markdown - headings, lists, code, tables and inserted Lolly renders that flow onto pages and export as PDF, DOCX or Markdown.",
+  "description": "Write a multi-page document from rich text or Markdown - layouts, cover pages, brand icons for bullets, image placeholders, tables, code and Lolly renders exported as PDF, DOCX or Markdown.",
   "a11yLabel": "{{default docTitle \"Untitled\"}} - multi-page document",
   "version": "1.7.0",
   "engineVersion": "^1.358.0",
@@ -27,6 +27,9 @@
   "render": {
     "sectionIcons": {
       "Sheet": "document",
+      "Layout": "grid",
+      "Logo": "stamp",
+      "Image": "image",
       "Typography": "font",
       "Treatment": "palette",
       "Optional details": "sliders"
@@ -127,6 +130,36 @@
       "help": "Used for headings, rules and table headers."
     },
     {
+      "id": "bulletStyle",
+      "label": "Bullet style",
+      "type": "select",
+      "default": "default",
+      "section": "Typography",
+      "help": "Choose a marker shape for bullet lists, or pick Brand icon to use any icon from the active design system.",
+      "options": [
+        { "value": "default", "label": "Theme default" },
+        { "value": "dot", "label": "Circle dot" },
+        { "value": "square", "label": "Square" },
+        { "value": "dash", "label": "Dash" },
+        { "value": "diamond", "label": "Diamond" },
+        { "value": "chevron", "label": "Chevron" },
+        { "value": "arrow", "label": "Arrow" },
+        { "value": "check", "label": "Checkmark" },
+        { "value": "icon", "label": "Brand icon" }
+      ]
+    },
+    {
+      "id": "bulletIcon",
+      "label": "Bullet icon",
+      "type": "asset",
+      "assetType": "image",
+      "filter": { "tags": ["icon"] },
+      "allowUpload": true,
+      "showIf": { "bulletStyle": "icon" },
+      "section": "Typography",
+      "help": "Pick an icon from the active design system or upload a custom SVG/PNG to use as the bullet marker."
+    },
+    {
       "id": "theme",
       "label": "Paper",
       "type": "select",
@@ -174,12 +207,129 @@
       ]
     },
     {
+      "id": "pageLayout",
+      "label": "Page 1 layout",
+      "type": "select",
+      "default": "standard",
+      "section": "Layout",
+      "help": "Standard flows straight into the document. Brand band adds a tinted header strip, Split intro pairs the title with a hero image or placeholder, and Cover page dedicates page 1 to a cover.",
+      "options": [
+        { "value": "standard", "label": "Standard flow" },
+        { "value": "header-band", "label": "Brand band" },
+        { "value": "hero-split", "label": "Split intro" },
+        { "value": "cover-page", "label": "Cover page" }
+      ]
+    },
+    {
+      "id": "headerKicker",
+      "label": "Eyebrow label",
+      "type": "text",
+      "default": "",
+      "maxLength": 60,
+      "section": "Layout",
+      "help": "Short uppercase label shown above the page-1 title (for example OPERATIONAL RUNBOOK)."
+    },
+    {
+      "id": "heroSubtitle",
+      "label": "Intro summary",
+      "type": "text",
+      "default": "",
+      "maxLength": 180,
+      "section": "Layout",
+      "help": "Optional short summary displayed below the title on Brand band, Split intro and Cover page layouts."
+    },
+    {
+      "id": "runningHeader",
+      "label": "Running header",
+      "type": "text",
+      "default": "",
+      "maxLength": 100,
+      "section": "Layout",
+      "help": "Optional subtle header shown at the top of content pages (pages 2 onward when page 1 has a header or cover)."
+    },
+    {
+      "id": "showPlaceholders",
+      "label": "Layout placeholders",
+      "type": "boolean",
+      "default": false,
+      "section": "Layout",
+      "help": "Render dashed wireframe slots when a hero image or Markdown image slot has no artwork yet, ready for screenshots or diagrams."
+    },
+    {
       "id": "brandLogo",
       "label": "Brand logo",
       "type": "boolean",
       "default": false,
-      "section": "Sheet",
-      "help": "Show the active design system logo at the top of page 1. Picks a light or dark mark to match the paper."
+      "section": "Logo",
+      "help": "Show the active design system logo on page 1. Picks a light or dark mark to match the paper."
+    },
+    {
+      "id": "logoSize",
+      "label": "Logo size",
+      "type": "select",
+      "default": "standard",
+      "showIf": { "brandLogo": true },
+      "section": "Logo",
+      "help": "Controls the height of the page-1 brand logo.",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "standard", "label": "Standard" },
+        { "value": "large", "label": "Large" }
+      ]
+    },
+    {
+      "id": "logoPosition",
+      "label": "Logo alignment",
+      "type": "select",
+      "default": "left",
+      "showIf": { "brandLogo": true },
+      "section": "Logo",
+      "help": "Aligns the page-1 logo across the header or cover.",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Centre" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "id": "heroImage",
+      "label": "Hero image",
+      "type": "asset",
+      "assetType": "image",
+      "allowUpload": true,
+      "section": "Image",
+      "help": "Optional banner, diagram or cover picture placed in the page-1 layout slot. Accepts library assets, uploads or Lolly render links."
+    },
+    {
+      "id": "heroImageFit",
+      "label": "Image framing",
+      "type": "select",
+      "default": "cover",
+      "section": "Image",
+      "help": "Fill crops tightly to the slot; Fit keeps the entire image or diagram visible.",
+      "options": [
+        { "value": "cover", "label": "Fill slot" },
+        { "value": "contain", "label": "Fit whole image" }
+      ]
+    },
+    {
+      "id": "heroCaption",
+      "label": "Image caption",
+      "type": "text",
+      "default": "",
+      "maxLength": 140,
+      "section": "Image",
+      "help": "Optional caption displayed beneath the hero image."
+    },
+    {
+      "id": "coverBackdrop",
+      "label": "Decorative band",
+      "type": "asset",
+      "assetType": "vector",
+      "filter": { "tags": ["background"] },
+      "allowUpload": true,
+      "section": "Image",
+      "help": "Optional decorative brand pattern strip placed along the Brand band or Cover page layout."
     },
     {
       "id": "docDate",
@@ -188,7 +338,16 @@
       "default": "",
       "maxLength": 40,
       "section": "Optional details",
-      "help": "Optional date line shown at the top of page 1 beneath the logo, or on its own when the logo is off."
+      "help": "Optional date line shown on page 1 beneath the logo or in the cover metadata bar."
+    },
+    {
+      "id": "docMeta",
+      "label": "Metadata line",
+      "type": "text",
+      "default": "",
+      "maxLength": 80,
+      "section": "Optional details",
+      "help": "Optional compact line beside the date (for example v1.4 · Platform team · Internal)."
     },
     {
       "id": "markdown",
