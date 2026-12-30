@@ -1,8 +1,8 @@
 {
   "id": "stickers",
-  "name": "Sticker sheet",
+  "name": "Jar labels",
   "category": "Print",
-  "description": "Rounded die lines around every cell, for cut-out stickers and labels.",
+  "description": "Rounded labels for a small jam maker, ready to cut.",
   "values": {
     "sheet": "a4",
     "rows": 3,
@@ -16,7 +16,35 @@
       {
         "art": {
           "source": "remote",
-          "id": "https://lolly.tools/tool/icon.svg?text=Hi&shape=circle",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A580%2C%22h%22%3A870%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-primary)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A63.79999999999999%2C%22y%22%3A388.59999999999997%2C%22w%22%3A568.4%2C%22h%22%3A568.4%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A46.4%2C%22y%22%3A43.5%2C%22w%22%3A290%2C%22h%22%3A46.4%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A290%2C%22y%22%3A43.5%2C%22w%22%3A243.6%2C%22h%22%3A46.4%2C%22text%22%3A%22Jam+340+g%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A37.7%2C%22y%22%3A87%2C%22w%22%3A812%2C%22h%22%3A245.63000000000002%2C%22text%22%3A%22Plum%22%2C%22fontSize%22%3A223.3%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-8.932%7D%5D&width=580&height=870",
+          "_unresolved": true
+        }
+      },
+      {
+        "art": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A580%2C%22h%22%3A870%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-surface)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A46.4%2C%22y%22%3A43.5%2C%22w%22%3A290%2C%22h%22%3A46.4%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A290%2C%22y%22%3A43.5%2C%22w%22%3A243.6%2C%22h%22%3A46.4%2C%22text%22%3A%22Jam+340+g%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A34.8%2C%22y%22%3A87%2C%22w%22%3A812%2C%22h%22%3A382.8%2C%22text%22%3A%22Fig%22%2C%22fontSize%22%3A348%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-13.92%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A163.56000000000006%2C%22y%22%3A406%2C%22w%22%3A428.03999999999996%2C%22h%22%3A494.62399999999997%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22source%22%3A%22library%22%2C%22id%22%3A%22lolly%2Fdemo%2Fsample-character%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=580&height=870",
+          "_unresolved": true
+        }
+      },
+      {
+        "art": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A580%2C%22h%22%3A870%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-text)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A324.8%2C%22y%22%3A208.79999999999998%2C%22w%22%3A487.2%2C%22h%22%3A539.4%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A46.4%2C%22y%22%3A43.5%2C%22w%22%3A290%2C%22h%22%3A46.4%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A290%2C%22y%22%3A43.5%2C%22w%22%3A243.6%2C%22h%22%3A46.4%2C%22text%22%3A%22Cheese+200+g%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A-217.49999999999997%2C%22y%22%3A356.70000000000005%2C%22w%22%3A817.8%2C%22h%22%3A208.79999999999998%2C%22text%22%3A%22Damson%22%2C%22fontSize%22%3A184.44%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-6.96%2C%22rot%22%3A-90%7D%5D&width=580&height=870",
+          "_unresolved": true
+        }
+      },
+      {
+        "art": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A580%2C%22h%22%3A870%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-surface)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A-87.00000000000001%2C%22y%22%3A400.20000000000005%2C%22w%22%3A754%2C%22h%22%3A754%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-primary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A46.4%2C%22y%22%3A43.5%2C%22w%22%3A290%2C%22h%22%3A46.4%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A290%2C%22y%22%3A43.5%2C%22w%22%3A243.6%2C%22h%22%3A46.4%2C%22text%22%3A%22Jelly+200+g%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A37.7%2C%22y%22%3A87%2C%22w%22%3A812%2C%22h%22%3A183.744%2C%22text%22%3A%22Quince%22%2C%22fontSize%22%3A167.04%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-6.6815999999999995%7D%5D&width=580&height=870",
+          "_unresolved": true
+        }
+      },
+      {
+        "art": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A580%2C%22h%22%3A870%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-primary)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A11.599999999999978%2C%22y%22%3A464%2C%22w%22%3A464%2C%22h%22%3A464%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A185.60000000000002%2C%22y%22%3A307.4%2C%22w%22%3A266.8%2C%22h%22%3A266.8%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A46.4%2C%22y%22%3A43.5%2C%22w%22%3A290%2C%22h%22%3A46.4%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A290%2C%22y%22%3A43.5%2C%22w%22%3A243.6%2C%22h%22%3A46.4%2C%22text%22%3A%22Chutney+280+g%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l5%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A37.7%2C%22y%22%3A87%2C%22w%22%3A812%2C%22h%22%3A255.20000000000002%2C%22text%22%3A%22Pear%22%2C%22fontSize%22%3A232%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-9.28%7D%5D&width=580&height=870",
           "_unresolved": true
         }
       }
@@ -26,36 +54,147 @@
     {
       "id": "nine-up",
       "name": "9 up",
-      "description": "Three by three - big stickers.",
+      "description": "Three by three, for a full jar.",
       "values": {
         "rows": 3,
         "cols": 3,
-        "gap": 6
+        "gap": 6,
+        "cells": [
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A580%2C%22h%22%3A870%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-primary)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A63.79999999999999%2C%22y%22%3A388.59999999999997%2C%22w%22%3A568.4%2C%22h%22%3A568.4%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A46.4%2C%22y%22%3A43.5%2C%22w%22%3A290%2C%22h%22%3A46.4%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A290%2C%22y%22%3A43.5%2C%22w%22%3A243.6%2C%22h%22%3A46.4%2C%22text%22%3A%22Jam+340+g%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A37.7%2C%22y%22%3A87%2C%22w%22%3A812%2C%22h%22%3A245.63000000000002%2C%22text%22%3A%22Plum%22%2C%22fontSize%22%3A223.3%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-8.932%7D%5D&width=580&height=870",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A580%2C%22h%22%3A870%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-surface)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A46.4%2C%22y%22%3A43.5%2C%22w%22%3A290%2C%22h%22%3A46.4%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A290%2C%22y%22%3A43.5%2C%22w%22%3A243.6%2C%22h%22%3A46.4%2C%22text%22%3A%22Jam+340+g%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A34.8%2C%22y%22%3A87%2C%22w%22%3A812%2C%22h%22%3A382.8%2C%22text%22%3A%22Fig%22%2C%22fontSize%22%3A348%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-13.92%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A163.56000000000006%2C%22y%22%3A406%2C%22w%22%3A428.03999999999996%2C%22h%22%3A494.62399999999997%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22source%22%3A%22library%22%2C%22id%22%3A%22lolly%2Fdemo%2Fsample-character%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=580&height=870",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A580%2C%22h%22%3A870%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-text)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A324.8%2C%22y%22%3A208.79999999999998%2C%22w%22%3A487.2%2C%22h%22%3A539.4%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A46.4%2C%22y%22%3A43.5%2C%22w%22%3A290%2C%22h%22%3A46.4%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A290%2C%22y%22%3A43.5%2C%22w%22%3A243.6%2C%22h%22%3A46.4%2C%22text%22%3A%22Cheese+200+g%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A-217.49999999999997%2C%22y%22%3A356.70000000000005%2C%22w%22%3A817.8%2C%22h%22%3A208.79999999999998%2C%22text%22%3A%22Damson%22%2C%22fontSize%22%3A184.44%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-6.96%2C%22rot%22%3A-90%7D%5D&width=580&height=870",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A580%2C%22h%22%3A870%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-surface)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A-87.00000000000001%2C%22y%22%3A400.20000000000005%2C%22w%22%3A754%2C%22h%22%3A754%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-primary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A46.4%2C%22y%22%3A43.5%2C%22w%22%3A290%2C%22h%22%3A46.4%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A290%2C%22y%22%3A43.5%2C%22w%22%3A243.6%2C%22h%22%3A46.4%2C%22text%22%3A%22Jelly+200+g%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A37.7%2C%22y%22%3A87%2C%22w%22%3A812%2C%22h%22%3A183.744%2C%22text%22%3A%22Quince%22%2C%22fontSize%22%3A167.04%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-6.6815999999999995%7D%5D&width=580&height=870",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A580%2C%22h%22%3A870%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-primary)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A11.599999999999978%2C%22y%22%3A464%2C%22w%22%3A464%2C%22h%22%3A464%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A185.60000000000002%2C%22y%22%3A307.4%2C%22w%22%3A266.8%2C%22h%22%3A266.8%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A46.4%2C%22y%22%3A43.5%2C%22w%22%3A290%2C%22h%22%3A46.4%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A290%2C%22y%22%3A43.5%2C%22w%22%3A243.6%2C%22h%22%3A46.4%2C%22text%22%3A%22Chutney+280+g%22%2C%22fontSize%22%3A32.480000000000004%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l5%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A37.7%2C%22y%22%3A87%2C%22w%22%3A812%2C%22h%22%3A255.20000000000002%2C%22text%22%3A%22Pear%22%2C%22fontSize%22%3A232%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-9.28%7D%5D&width=580&height=870",
+              "_unresolved": true
+            }
+          }
+        ]
       },
       "kind": "size"
     },
     {
       "id": "twenty-up",
       "name": "20 up",
-      "description": "Five rows of four - small round-cornered labels.",
+      "description": "Five rows of four, for a small jar.",
       "values": {
         "rows": 5,
         "cols": 4,
         "gap": 4,
-        "margin": 10
+        "margin": 10,
+        "cells": [
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A445%2C%22h%22%3A522%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-primary)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A96.48000000000002%2C%22y%22%3A233.16000000000003%2C%22w%22%3A341.03999999999996%2C%22h%22%3A341.03999999999996%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A35.6%2C%22y%22%3A33.375%2C%22w%22%3A222.5%2C%22h%22%3A35.6%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A24.92%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A222.5%2C%22y%22%3A33.375%2C%22w%22%3A186.9%2C%22h%22%3A35.6%2C%22text%22%3A%22Jam+340+g%22%2C%22fontSize%22%3A24.92%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A28.925%2C%22y%22%3A66.75%2C%22w%22%3A623%2C%22h%22%3A188.45750000000004%2C%22text%22%3A%22Plum%22%2C%22fontSize%22%3A171.32500000000002%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-6.853000000000001%7D%5D&width=445&height=522",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A445%2C%22h%22%3A522%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-surface)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A35.6%2C%22y%22%3A33.375%2C%22w%22%3A222.5%2C%22h%22%3A35.6%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A24.92%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A222.5%2C%22y%22%3A33.375%2C%22w%22%3A186.9%2C%22h%22%3A35.6%2C%22text%22%3A%22Jam+340+g%22%2C%22fontSize%22%3A24.92%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A26.7%2C%22y%22%3A66.75%2C%22w%22%3A623%2C%22h%22%3A293.70000000000005%2C%22text%22%3A%22Fig%22%2C%22fontSize%22%3A267%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-10.68%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A256.44000000000005%2C%22y%22%3A311.5%2C%22w%22%3A197.45999999999998%2C%22h%22%3A228.176%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22source%22%3A%22library%22%2C%22id%22%3A%22lolly%2Fdemo%2Fsample-character%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=445&height=522",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A445%2C%22h%22%3A522%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-text)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A249.20000000000002%2C%22y%22%3A125.28%2C%22w%22%3A373.8%2C%22h%22%3A323.64%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A35.6%2C%22y%22%3A33.375%2C%22w%22%3A222.5%2C%22h%22%3A35.6%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A24.92%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A222.5%2C%22y%22%3A33.375%2C%22w%22%3A186.9%2C%22h%22%3A35.6%2C%22text%22%3A%22Cheese+200+g%22%2C%22fontSize%22%3A24.92%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A-98.48999999999998%2C%22y%22%3A214.02000000000004%2C%22w%22%3A490.67999999999995%2C%22h%22%3A125.28%2C%22text%22%3A%22Damson%22%2C%22fontSize%22%3A110.664%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-4.176%2C%22rot%22%3A-90%7D%5D&width=445&height=522",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A445%2C%22h%22%3A522%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-surface)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A-3.699999999999997%2C%22y%22%3A240.12%2C%22w%22%3A452.4%2C%22h%22%3A452.4%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-primary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A35.6%2C%22y%22%3A33.375%2C%22w%22%3A222.5%2C%22h%22%3A35.6%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A24.92%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A222.5%2C%22y%22%3A33.375%2C%22w%22%3A186.9%2C%22h%22%3A35.6%2C%22text%22%3A%22Jelly+200+g%22%2C%22fontSize%22%3A24.92%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A28.925%2C%22y%22%3A66.75%2C%22w%22%3A623%2C%22h%22%3A140.976%2C%22text%22%3A%22Quince%22%2C%22fontSize%22%3A128.16%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-5.1264%7D%5D&width=445&height=522",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A445%2C%22h%22%3A522%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-primary)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A47.69999999999999%2C%22y%22%3A278.40000000000003%2C%22w%22%3A278.4%2C%22h%22%3A278.4%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A164.71%2C%22y%22%3A254.04000000000002%2C%22w%22%3A160.08%2C%22h%22%3A160.08%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A35.6%2C%22y%22%3A33.375%2C%22w%22%3A222.5%2C%22h%22%3A35.6%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A24.92%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A222.5%2C%22y%22%3A33.375%2C%22w%22%3A186.9%2C%22h%22%3A35.6%2C%22text%22%3A%22Chutney+280+g%22%2C%22fontSize%22%3A24.92%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l5%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A28.925%2C%22y%22%3A66.75%2C%22w%22%3A623%2C%22h%22%3A195.8%2C%22text%22%3A%22Pear%22%2C%22fontSize%22%3A178%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-7.12%7D%5D&width=445&height=522",
+              "_unresolved": true
+            }
+          }
+        ]
       },
       "kind": "size"
     },
     {
       "id": "a3-thirty-up",
       "name": "30 up on A3",
-      "description": "Six rows of five on A3 - a full print run in one pass.",
+      "description": "Six rows of five on A3, one full print run.",
       "values": {
         "sheet": "a3",
         "rows": 6,
         "cols": 5,
         "gap": 5,
-        "margin": 12
+        "margin": 12,
+        "cells": [
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A506%2C%22h%22%3A618%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-primary)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A101.71999999999998%2C%22y%22%3A276.03999999999996%2C%22w%22%3A403.76%2C%22h%22%3A403.76%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A40.480000000000004%2C%22y%22%3A37.949999999999996%2C%22w%22%3A253%2C%22h%22%3A40.480000000000004%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A28.336000000000002%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A253%2C%22y%22%3A37.949999999999996%2C%22w%22%3A212.51999999999998%2C%22h%22%3A40.480000000000004%2C%22text%22%3A%22Jam+340+g%22%2C%22fontSize%22%3A28.336000000000002%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A32.89%2C%22y%22%3A75.89999999999999%2C%22w%22%3A708.4%2C%22h%22%3A214.29100000000003%2C%22text%22%3A%22Plum%22%2C%22fontSize%22%3A194.81%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-7.792400000000001%7D%5D&width=506&height=618",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A506%2C%22h%22%3A618%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-surface)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A40.480000000000004%2C%22y%22%3A37.949999999999996%2C%22w%22%3A253%2C%22h%22%3A40.480000000000004%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A28.336000000000002%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A253%2C%22y%22%3A37.949999999999996%2C%22w%22%3A212.51999999999998%2C%22h%22%3A40.480000000000004%2C%22text%22%3A%22Jam+340+g%22%2C%22fontSize%22%3A28.336000000000002%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A30.36%2C%22y%22%3A75.89999999999999%2C%22w%22%3A708.4%2C%22h%22%3A333.96%2C%22text%22%3A%22Fig%22%2C%22fontSize%22%3A303.59999999999997%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-12.143999999999998%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A269.59200000000004%2C%22y%22%3A354.2%2C%22w%22%3A246.52799999999996%2C%22h%22%3A284.87679999999995%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22source%22%3A%22library%22%2C%22id%22%3A%22lolly%2Fdemo%2Fsample-character%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=506&height=618",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A506%2C%22h%22%3A618%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-text)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A283.36%2C%22y%22%3A148.32%2C%22w%22%3A425.03999999999996%2C%22h%22%3A383.16%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A40.480000000000004%2C%22y%22%3A37.949999999999996%2C%22w%22%3A253%2C%22h%22%3A40.480000000000004%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A28.336000000000002%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A253%2C%22y%22%3A37.949999999999996%2C%22w%22%3A212.51999999999998%2C%22h%22%3A40.480000000000004%2C%22text%22%3A%22Cheese+200+g%22%2C%22fontSize%22%3A28.336000000000002%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A-123.47999999999996%2C%22y%22%3A253.38000000000002%2C%22w%22%3A580.92%2C%22h%22%3A148.32%2C%22text%22%3A%22Damson%22%2C%22fontSize%22%3A131.016%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-4.944%2C%22rot%22%3A-90%7D%5D&width=506&height=618",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A506%2C%22h%22%3A618%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-surface)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A-14.800000000000027%2C%22y%22%3A284.2799999999999%2C%22w%22%3A535.6%2C%22h%22%3A535.6%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-primary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A40.480000000000004%2C%22y%22%3A37.949999999999996%2C%22w%22%3A253%2C%22h%22%3A40.480000000000004%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A28.336000000000002%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A253%2C%22y%22%3A37.949999999999996%2C%22w%22%3A212.51999999999998%2C%22h%22%3A40.480000000000004%2C%22text%22%3A%22Jelly+200+g%22%2C%22fontSize%22%3A28.336000000000002%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A32.89%2C%22y%22%3A75.89999999999999%2C%22w%22%3A708.4%2C%22h%22%3A160.30079999999998%2C%22text%22%3A%22Quince%22%2C%22fontSize%22%3A145.72799999999998%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-5.82912%7D%5D&width=506&height=618",
+              "_unresolved": true
+            }
+          },
+          {
+            "art": {
+              "source": "remote",
+              "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A506%2C%22h%22%3A618%2C%22shape%22%3A%22rounded%22%2C%22bg%22%3A%22var(--brand-primary)%22%2C%22clipChildren%22%3Atrue%2C%22radius%22%3A50%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A47.71999999999996%2C%22y%22%3A329.5999999999999%2C%22w%22%3A329.6000000000001%2C%22h%22%3A329.6000000000001%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A183.54000000000002%2C%22y%22%3A300.76%2C%22w%22%3A189.52%2C%22h%22%3A189.52%2C%22shape%22%3A%22circle%22%2C%22bg%22%3A%22var(--brand-secondary)%22%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A40.480000000000004%2C%22y%22%3A37.949999999999996%2C%22w%22%3A253%2C%22h%22%3A40.480000000000004%2C%22text%22%3A%22Wattle+Lane%22%2C%22fontSize%22%3A28.336000000000002%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A253%2C%22y%22%3A37.949999999999996%2C%22w%22%3A212.51999999999998%2C%22h%22%3A40.480000000000004%2C%22text%22%3A%22Chutney+280+g%22%2C%22fontSize%22%3A28.336000000000002%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l5%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A32.89%2C%22y%22%3A75.89999999999999%2C%22w%22%3A708.4%2C%22h%22%3A222.64000000000001%2C%22text%22%3A%22Pear%22%2C%22fontSize%22%3A202.4%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-8.096%7D%5D&width=506&height=618",
+              "_unresolved": true
+            }
+          }
+        ]
       },
       "kind": "size"
     }

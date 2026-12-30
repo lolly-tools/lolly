@@ -1,25 +1,45 @@
 {
   "id": "brand-starter",
-  "name": "Directional sign",
+  "name": "Library directory",
   "category": "Wayfinding",
-  "description": "Two clear directions set for across-the-room legibility.",
+  "description": "A library sign with floors, arrows and five places.",
   "galleryCover": true,
   "values": {
     "kind": "direction",
-    "size": "a3land",
+    "size": "a3",
     "ground": "lead",
-    "heading": "",
+    "layout": "list",
+    "signLook": "signal",
+    "heading": "Marsh Lane Library",
     "eventName": "",
     "directions": [
       {
-        "label": "Auditorium",
-        "arrow": "up-right",
-        "side": "right",
+        "label": "3  Reading room",
+        "arrow": "up",
+        "side": "left",
         "color": ""
       },
       {
-        "label": "Exhibition",
-        "arrow": "left",
+        "label": "2  Children",
+        "arrow": "up",
+        "side": "left",
+        "color": ""
+      },
+      {
+        "label": "1  Music, maps",
+        "arrow": "up-right",
+        "side": "left",
+        "color": ""
+      },
+      {
+        "label": "G  Garden cafe",
+        "arrow": "right",
+        "side": "left",
+        "color": ""
+      },
+      {
+        "label": "B  Toilets",
+        "arrow": "down",
         "side": "left",
         "color": ""
       }

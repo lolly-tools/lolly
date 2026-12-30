@@ -1,25 +1,25 @@
 {
   "id": "browser-night",
-  "name": "Dark browser window",
+  "name": "Radio at night",
   "category": "Screenshot",
-  "description": "Dark window on a deep, calm ground.",
+  "description": "A community radio page in a dark browser window.",
   "values": {
     "image": {
       "source": "remote",
-      "id": "https://lolly.tools/tool/gradient.svg?count=4&color1=%2322d3ee&color2=%23a78bfa&color3=%2310b981&color4=%230b1021&blend=screen&spread=110&blur=8&grain=60",
+      "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1600%2C%22h%22%3A1000%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var(--brand-text)%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A64%2C%22y%22%3A48%2C%22w%22%3A700%2C%22h%22%3A50%2C%22text%22%3A%22Millbank+Community+Radio%22%2C%22fontSize%22%3A34%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A836%2C%22y%22%3A48%2C%22w%22%3A700%2C%22h%22%3A50%2C%22text%22%3A%2289.3+FM%22%2C%22fontSize%22%3A34%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22right%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A600%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A34%2C%22y%22%3A120%2C%22w%22%3A1700%2C%22h%22%3A600%2C%22text%22%3A%22On+air%22%2C%22fontSize%22%3A510%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-22%7D%2C%7B%22id%22%3A%22l4%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A330%2C%22y%22%3A410%2C%22w%22%3A1240%2C%22h%22%3A598%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22source%22%3A%22library%22%2C%22id%22%3A%22lolly%2Fdemo%2Fsample-landscape%22%7D%2C%22fit%22%3A%22contain%22%7D%2C%7B%22id%22%3A%22l5%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A64%2C%22y%22%3A770%2C%22w%22%3A400%2C%22h%22%3A180%2C%22text%22%3A%22Late+Soul%5CnTonight%2C+10%5Cnto+midnight%22%2C%22fontSize%22%3A44%2C%22fg%22%3A%22var(--brand-surface)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22bottom%22%2C%22weight%22%3A600%2C%22lineHeight%22%3A1.2%7D%5D&width=1600&height=1000",
       "_unresolved": true
     },
     "frame": "browser",
     "windowStyle": "cupertino",
-    "url": "https://lolly.tools",
     "title": "",
     "backdrop": "solid",
-    "background": "#1b2233",
+    "background": "{color.semantic.secondary}",
     "color2": "{color.semantic.secondary}",
     "padding": 72,
-    "scale": 78,
-    "radius": 16,
+    "scale": 86,
+    "radius": 18,
     "shadow": 55,
-    "dark": true
+    "dark": true,
+    "url": "millbankradio.example"
   }
 }
