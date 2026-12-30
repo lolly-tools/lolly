@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-/** Generate the inline UI mark from the authored primary/reverse artwork.
+/** Generate the inline UI and boot marks from the authored primary/reverse artwork.
  * Keep gradients, highlights and blend modes; strip editor metadata and animation.
  * Run: node scripts/gen-lolly-mark.ts [--check]
  */
@@ -57,10 +57,21 @@ const out = `// SPDX-License-Identifier: MPL-2.0
  * tints the coloured spiral. The three spin classes support interaction-only motion. */
 export const LOLLY_MARK_SVG = ${JSON.stringify(svg)};
 `;
+// Cold boot paints before the shell can import LOLLY_MARK_SVG. Use the same
+// geometry and motion classes, with separate gradient ids during a view fade.
+const indexPath = `${ROOT}shells/web/index.html`;
+const html = readFileSync(indexPath, 'utf8');
+const slot = /(<span class="view-loading-mark loading-icon" aria-hidden="true">)[\s\S]*?(<\/span>)/g;
+if ([...html.matchAll(slot)].length !== 1) throw new Error('Expected one boot mark in index.html');
+const boot = svg.replaceAll('lolly-primary-', 'boot-primary-').replaceAll('lolly-reverse-', 'boot-reverse-');
+const updated = html.replace(slot, (_, start, end) => start + boot + end);
+
 if (process.argv.includes('--check')) {
   if (readFileSync(OUT, 'utf8') !== out) throw new Error('Lolly UI mark is stale; run node scripts/gen-lolly-mark.ts');
-  console.log('Lolly UI mark matches the primary/reverse artwork.');
+  if (html !== updated) throw new Error('Lolly boot mark is stale; run node scripts/gen-lolly-mark.ts');
+  console.log('Lolly UI and boot marks match the primary/reverse artwork.');
 } else {
   writeFileSync(OUT, out, 'utf8');
+  if (html !== updated) writeFileSync(indexPath, updated, 'utf8');
   console.log(`Generated Lolly primary/reverse mark (${svg.length} bytes).`);
 }

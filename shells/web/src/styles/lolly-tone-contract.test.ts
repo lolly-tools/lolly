@@ -27,6 +27,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contrastRatio } from '@lolly/engine';
+import { LOLLY_MARK_SVG } from '../lib/lolly-mark.ts';
 import { LOLLY_TONE_HEX } from '../brand-vars.ts';
 
 const STYLES_DIR = dirname(fileURLToPath(import.meta.url)); // src/styles/
@@ -101,11 +102,12 @@ test('both loaders wear the same mark colour: the boot screen and the view-loadi
   const dialogs = read('styles/parts/dialogs.css');
   assert.ok(ruleBody(dialogs, '.view-loading-mark')?.includes(`--lolly-swirl: ${READ}`), 'the view-loading swirl');
   const boot = readFileSync(join(WEB_DIR, 'index.html'), 'utf8');
-  const fills = [...boot.matchAll(/fill="(var\(--boot-mark,[^"]*)"/g)].map((m) => m[1]!);
-  assert.equal(fills.length, 3, 'the boot mark keeps its three swirl paths');
-  for (const fill of fills) assert.equal(fill, 'var(--boot-mark, var(--lolly-mark, var(--lolly-tone, #008657)))', 'the boot swirl reads the token');
-  // The artwork's own shading keeps its greys; only the spiral's old grey fallback is gone.
-  assert.ok(!/var\(--boot-mark,\s*#6f6f6f\)/i.test(boot), 'no grey boot swirl');
+  const mark = boot.match(/<span class="view-loading-mark loading-icon" aria-hidden="true">([\s\S]*?)<\/span>/)?.[1];
+  assert.equal(mark?.replaceAll('boot-primary-', 'lolly-primary-').replaceAll('boot-reverse-', 'lolly-reverse-'),
+    LOLLY_MARK_SVG, 'cold boot uses the same rings, shading and highlights in both themes');
+  const style = ruleBody(read('styles/parts/components.css'), '.loading .loading-icon');
+  assert.ok(style?.includes('--lolly-swirl: var(--boot-mark, var(--lolly-mark, var(--lolly-tone, #008657)))'),
+    'the boot swirl follows the same token until a deployment overrides the colour');
 });
 
 test('--lolly-accent and the old Lolly greens are gone from the shell', () => {

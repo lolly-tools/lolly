@@ -4189,7 +4189,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   .sheet-notice-chip::after { content: ''; position: absolute; inset: -12px -8px; }
 
   /* End the scrolling controls above the grip's inward half. */
-  .sidebar-body { margin-bottom: var(--sheet-body-foot); }
+  .sidebar-body { margin-bottom: var(--sheet-body-foot); overscroll-behavior-y: contain; }
 
   /* Keep the existing canvas controls below the sheet, including its drag grip. */
   .tool-layout:has(> .sidebar):not(.is-editor) .tool-stage > :is(.stage-nav:not([data-docked]), .canvas-record-help, .canvas-record-coach) {

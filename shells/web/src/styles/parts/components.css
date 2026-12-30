@@ -35,13 +35,13 @@
   gap: 14px;
 }
 
-/* The boot screen's animated mark - icon.svg INLINED in index.html (an SVG
-   loaded via <img> never runs its CSS animations in Chromium). Inline, its
-   spin is ordinary page CSS, so base.css's two reduce-motion blocks (OS media
-   query and data-a11y-motion) freeze it with no extra rules here. */
-.loading-icon {
+/* Share the view loader's ring motion, fixed reflections and motion preferences.
+   The pre-paint theme supplies the colour unless the deployment overrides it. */
+.loading .loading-icon {
+  --lolly-swirl: var(--boot-mark, var(--lolly-mark, var(--lolly-tone, #008657)));
   width: 76px;
   height: 76px;
+  margin: 0;
 }
 
 /* ── Note / callout primitive (component audit rec 13) - the shared "bordered
