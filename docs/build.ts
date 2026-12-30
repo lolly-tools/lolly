@@ -1664,6 +1664,18 @@ function loadFaqs(lang: Lang = 'en') {
   return faqs;
 }
 
+/** English questions the translated FAQs do not have yet. Ids come from the English question
+ *  in the same position, so a question put in the middle moves every id after it. Take an
+ *  entry out when the translations have it. */
+const FAQ_ENGLISH_ONLY = new Set(['How do I change the language?', "How do I remove a photo's background?"]);
+
+/** The English question each of `count` translated questions stands for, or none on a mismatch. */
+function faqSources(count: number): string[] {
+  const all = loadFaqs('en').map(f => f.q);
+  const shared = all.filter(q => !FAQ_ENGLISH_ONLY.has(q));
+  return count === all.length ? all : count === shared.length ? shared : [];
+}
+
 /** The questions without the notes to maintainers above the first one, for the Markdown twin. */
 function withoutFaqNotes(md: string): string {
   return md.replace(/^(# .+\n)[\s\S]*?(?=^## )/m, (_, title: string) => `${title}\nAnswers to common questions about Lolly.\n\n`);
@@ -2376,11 +2388,11 @@ function renderFaqPage(_md: string, lang: Lang): string {
   // headings, prefixed `faq-`), so one #faq-… anchor points at the same item on
   // every locale page. An empty slug (non-Latin question) becomes its 1-based
   // position; a repeat gets a document-order suffix.
-  const enFaqs = lang === 'en' ? FAQS : loadFaqs('en');
+  const sources = faqSources(FAQS.length);
   const slugSeen = new Map<string, number>();
   const faqSlug = (q: string, i: number) => {
     const base =
-      (enFaqs[i]?.q ?? q).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') ||
+      (sources[i] ?? q).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') ||
       String(i + 1);
     const n = (slugSeen.get(base) ?? 0) + 1;
     slugSeen.set(base, n);
