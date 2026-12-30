@@ -46,8 +46,6 @@ interface Allowed {
   reason: string;
 }
 
-const WAITING = 'Waiting on Andy:';
-
 /**
  * Selector parts allowed to keep an accent outline at rest, each with its reason.
  * The selector is one comma part of the rule's selector list, compared with its
