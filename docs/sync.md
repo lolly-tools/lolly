@@ -33,7 +33,7 @@ In a browser, the buttons have "this browser" in place of "this device".
 | [S3-compatible bucket](#s3-compatible-bucket) | If your bucket is approved. Not on lolly.tools | If your bucket is approved | If your bucket is approved |
 | [A file you move yourself](#a-file-you-move-yourself) | Yes | Yes | Yes |
 
-**If registered** means that the site or app is registered with the provider. **Approved** means that the server's address is on a list. The person who runs a website sets its list, and an app's list is fixed when the app is built. **Connected services** shows what your copy of Lolly can use, and names the services it cannot reach.
+**If registered** means that the site or app is registered with the provider. **Approved** means that the server's address is on a list. The person who runs a website sets its list, and an app's list is fixed when the app is built. **Connected services** shows what your copy of Lolly can use, and lists the services it cannot reach.
 
 One service syncs at a time. If you turn the switch on in a second service, Lolly asks first. The copy in the first service stays and is no longer updated.
 
