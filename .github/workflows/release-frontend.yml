@@ -305,7 +305,11 @@ jobs:
         run: node scripts/verify-release-catalog.ts --root release-frontend
       - name: Prepare web delivery files
         if: inputs.target == 'web'
-        run: node scripts/build-delivery.ts --root release-frontend
+        run: |
+          models_sha=$(sha256sum shells/web/models-manifest.json | cut -d' ' -f1)
+          node scripts/build-delivery.ts --root release-frontend \
+            --models-manifest shells/web/models-manifest.json \
+            --models-manifest-sha256 "$models_sha"
       - name: Sign frontend receipt (release key)
         if: inputs.signing_environment == 'release-catalog-signing'
         env:

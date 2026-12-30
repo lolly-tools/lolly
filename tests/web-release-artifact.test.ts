@@ -127,6 +127,8 @@ test('web compilation and signing have separate jobs and complete artifact trans
   const delivery = final.findIndex((step: any) => step.run?.includes('build-delivery.ts'));
   const receipt = final.findIndex((step: any) => step.run?.includes('release-frontend-receipt.ts') && step.env?.LOLLY_CATALOG_SIGNING_KEY);
   assert.ok(delivery >= 0 && receipt > delivery);
+  assert.match(final[delivery].run, /--models-manifest shells\/web\/models-manifest\.json/);
+  assert.match(final[delivery].run, /--models-manifest-sha256/);
   assert.equal(final[delivery].env?.LOLLY_CATALOG_SIGNING_KEY, undefined);
   const deployment = parse(readFileSync(join(repo, '.github/workflows/deployment-suse.yml'), 'utf8'));
   assert.ok(deployment.jobs['web-frontend'].needs.includes('source-qualification'));
