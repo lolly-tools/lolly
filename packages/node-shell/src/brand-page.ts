@@ -18,6 +18,7 @@ import type {
 
 import { contentRoots, contentUrlFile, toolFile, type ContentRoots } from './content-roots.ts';
 import { exportProfileBrandSkill, listProfileBrandSkills } from './brand-skills.ts';
+import { BRAND_PAGE_LAYOUTS } from './brand-page-layouts.ts';
 import { readProfileBriefCatalog, readProfileTokenDocument } from './design-brief.ts';
 import { activeNodeDesignSystem } from './design-systems.ts';
 import { assetsOf } from './rebrand/design-system.ts';
@@ -148,11 +149,11 @@ const EXAMPLE_TEXT = {
   dense: 'A clear starting point\nBring your colours, type and artwork together.\n\nSpace to explore\nMake useful variations without losing what makes the work yours.',
 };
 
-/** The examples a page shows: one frame of a Design template, painted from the system's own tokens. */
+/** The examples a page shows: a plain layout each, painted from the system's own tokens. */
 export const BRAND_PAGE_EXAMPLES = [
-  { id: 'poster', name: 'Poster', template: 'poster', frame: 'frame', prefix: '' },
-  { id: 'slide-title', name: 'Title slide', template: 'slide-deck', frame: 'slide1', prefix: 's1' },
-  { id: 'slide-content', name: 'Content slide', template: 'slide-deck', frame: 'slide2', prefix: 's2' },
+  { id: 'poster', name: 'Poster', frame: 'frame', prefix: '' },
+  { id: 'slide-title', name: 'Title slide', frame: 'slide1', prefix: 's1' },
+  { id: 'slide-content', name: 'Content slide', frame: 'slide2', prefix: 's2' },
 ] as const;
 
 /**
@@ -254,15 +255,9 @@ export function brandPageExampleValues(
   doc: unknown,
   selection: Record<string, string>,
   example: (typeof BRAND_PAGE_EXAMPLES)[number],
-  opts: { logo?: string | null; logos?: { onLight?: string | null; onDark?: string | null }; root?: string } = {},
+  opts: { logo?: string | null; logos?: { onLight?: string | null; onDark?: string | null } } = {},
 ): { boxes: Array<Record<string, unknown>> } | null {
-  let roots: ContentRoots;
-  try { roots = contentRoots(opts.root ? { root: opts.root } : {}); } catch { return null; }
-  const path = toolFile('design', `templates/${example.template}.json`, roots);
-  if (!path) return null;
-  let seed: unknown;
-  try { seed = (JSON.parse(readFileSync(path, 'utf8')) as { values?: { boxes?: unknown } }).values?.boxes; } catch { return null; }
-  if (!Array.isArray(seed)) return null;
+  const seed = BRAND_PAGE_LAYOUTS[example.id];
   const tokens = createTokenSet(doc, { selection });
   const slot = (name: string): string | null => {
     const hit = tokens.colors().find(c => c.path === `color.semantic.${name}`);
@@ -281,11 +276,11 @@ export function brandPageExampleValues(
   const titleInk = poster ? ink : slot('primary') ?? ink;
   const titleId = example.prefix ? `${example.prefix}title` : 'title';
   const bodyId = `${example.prefix}body`, accentId = `${example.prefix}accent`;
-  const frameRow = seed.find((b): b is Record<string, unknown> => !!b && typeof b === 'object' && (b as Record<string, unknown>).id === example.frame);
+  const frameRow = seed.find(b => b.id === example.frame);
   if (!frameRow) return null;
   const ox = Number(frameRow.x) || 0, oy = Number(frameRow.y) || 0;
   const boxes: Array<Record<string, unknown>> = [];
-  for (const raw of seed as Array<Record<string, unknown>>) {
+  for (const raw of seed) {
     if (raw.id !== example.frame && raw.frame !== example.frame) continue;
     const box: Record<string, unknown> = { ...raw, x: (Number(raw.x) || 0) - ox, y: (Number(raw.y) || 0) - oy };
     if (raw.id === example.frame) box.bg = ground;

@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-30T03:30:03.997Z",
+  "generatedAt": "2026-12-30T08:21:24.959Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -4169,7 +4169,7 @@
           "id": "event-kit",
           "name": "Event kit",
           "category": "Events",
-          "description": "A poster, square post and story for a jazz season."
+          "description": "A poster, square post and story for a jazz season. In Batch, Event kit links the details and adds a QR code."
         },
         {
           "id": "feature-tour",
