@@ -24,7 +24,8 @@ test('every moved section bookmark has a real destination heading and a no-scrip
         const fold = /^::: details (.+)$/.exec(line);
         if (fold) folds.push(headingId(fold[1]!,0));
         const heading = /^#{1,4} (.*)$/.exec(line);
-        if (heading) headings.push(headingId(heading[1]!,headings.length));
+        // The build writes each FAQ question as a fold whose id starts with faq-.
+        if (heading) headings.push(`${target.slug === 'faq' ? 'faq-' : ''}${headingId(heading[1]!,headings.length)}`);
       }
       assert.ok(headings.includes(target.anchor) || aliases.includes(target.anchor) || folds.includes(target.anchor),`${source}#${anchor} points to a missing section in ${target.slug}`);
       assert.ok(html.includes(`id="${anchor}"`),`${source}#${anchor} has no fallback anchor`);

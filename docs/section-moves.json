@@ -2470,11 +2470,6 @@
       "slug": "work-identity",
       "anchor": "one-person-several-sign-ins",
       "label": "One person, several sign-ins"
-    },
-    "groups-role": {
-      "slug": "work-identity",
-      "anchor": "groups-and-roles",
-      "label": "Groups and roles"
     }
   },
   "work-sharing": {
@@ -2542,16 +2537,6 @@
       "slug": "work-team-projects",
       "anchor": "shared-subfolders",
       "label": "Shared subfolders"
-    },
-    "linking-a-catalog-asset": {
-      "slug": "work-sharing",
-      "anchor": "links-to-library-files",
-      "label": "Links to library files"
-    },
-    "related": {
-      "slug": "work-sharing",
-      "anchor": "what-you-can-share",
-      "label": "What you can share"
     }
   },
   "work-permissions": {
@@ -2569,16 +2554,6 @@
       "slug": "work-delivery",
       "anchor": "who-may-send",
       "label": "Who may send"
-    },
-    "which-permissions-narrow": {
-      "slug": "work-permissions",
-      "anchor": "which-permissions-narrow-to-one-resource",
-      "label": "Which permissions narrow to one resource"
-    },
-    "related": {
-      "slug": "work-permissions",
-      "anchor": "checking-your-work",
-      "label": "Checking your work"
     }
   },
   "work-run-a-partner-programme": {
@@ -2880,26 +2855,6 @@
       "slug": "build-desktop",
       "anchor": "production-build",
       "label": "Building the desktop app"
-    },
-    "iphone-and-ipad": {
-      "slug": "install",
-      "anchor": "pick-your-device",
-      "label": "Pick your device"
-    },
-    "yunohost": {
-      "slug": "install",
-      "anchor": "your-own-server",
-      "label": "Your own server"
-    },
-    "a-container-image": {
-      "slug": "install",
-      "anchor": "your-own-server",
-      "label": "Your own server"
-    },
-    "checking-what-you-downloaded": {
-      "slug": "install",
-      "anchor": "check-a-download",
-      "label": "Check a download"
     }
   },
   "casting": {
@@ -2922,11 +2877,6 @@
       "slug": "casting",
       "anchor": "iphone-and-ipad",
       "label": "Verification boundaries"
-    },
-    "obs-browser-source-lan-cast-and-live-push": {
-      "slug": "casting",
-      "anchor": "obs-and-live-streams",
-      "label": "OBS and live streams"
     }
   },
   "operate": {
@@ -3061,7 +3011,7 @@
   "faq": {
     "what-are-the-feature-flags": {
       "slug": "faq",
-      "anchor": "how-do-i-turn-a-feature-on-or-off",
+      "anchor": "faq-how-do-i-turn-a-feature-on-or-off",
       "label": "How do I turn a feature on or off?"
     }
   },
@@ -3359,11 +3309,6 @@
       "slug": "collaborating-with-agents",
       "anchor": "next",
       "label": "Next"
-    },
-    "zero-cloud-co-editing-with-ollama-or-lm-studio": {
-      "slug": "collaborating-with-agents",
-      "anchor": "use-a-local-model-with-no-cloud-account",
-      "label": "Use a local model, with no cloud account"
     }
   },
   "utilities": {
@@ -3481,11 +3426,6 @@
       "slug": "sync",
       "anchor": "google-drive",
       "label": "Use your own Google app"
-    },
-    "your-storage-is-the-only-server-involved": {
-      "slug": "sync",
-      "anchor": "privacy",
-      "label": "Privacy"
     }
   },
   "darkroom": {
@@ -3541,11 +3481,6 @@
       "slug": "work-delivery",
       "anchor": "check-a-destination-against-a-live-system",
       "label": "Check a destination against a live system"
-    },
-    "configure-governed-social-media-destinations": {
-      "slug": "work-delivery",
-      "anchor": "publish-to-social-channels",
-      "label": "Publish to social channels"
     }
   },
   "brand-page": {
@@ -3572,40 +3507,6 @@
       "slug": "work-design-system-administration",
       "anchor": "when-to-map-again-and-the-api",
       "label": "When to map again, and the API"
-    }
-  },
-  "work-approvals": {
-    "rules-the-engine-enforces": {
-      "slug": "work-approvals",
-      "anchor": "who-may-act",
-      "label": "Who may act"
-    },
-    "notification": {
-      "slug": "work-approvals",
-      "anchor": "raise-and-act",
-      "label": "Raise and act"
-    },
-    "related": {
-      "slug": "work-approvals",
-      "anchor": "watermarking-preview-output",
-      "label": "Watermarking preview output"
-    }
-  },
-  "work-governance": {
-    "tool-overlays": {
-      "slug": "work-governance",
-      "anchor": "per-input-access",
-      "label": "Per-input access"
-    },
-    "group-rules": {
-      "slug": "work-governance",
-      "anchor": "feature-flags",
-      "label": "Feature flags"
-    },
-    "related": {
-      "slug": "work-governance",
-      "anchor": "policy-as-code",
-      "label": "Policy as code"
     }
   },
   "rebrand": {
@@ -3647,23 +3548,6 @@
       "slug": "partners",
       "anchor": "give-each-brand-s-skills-to-an-agent",
       "label": "Give each brand's skills to an agent"
-    },
-    "choose-what-to-send": {
-      "slug": "partners",
-      "anchor": "share-your-brand-with-a-partner",
-      "label": "Share your brand with a partner"
-    }
-  },
-  "batch": {
-    "batch": {
-      "slug": "batch",
-      "anchor": "make-many-versions-of-one-design",
-      "label": "Make many versions of one design"
-    },
-    "lolly-multi-edit": {
-      "slug": "batch",
-      "anchor": "edit-several-saved-designs-together",
-      "label": "Edit several saved designs together"
     }
   }
 }
