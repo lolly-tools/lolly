@@ -348,17 +348,17 @@ html[data-theme='dark'] .page-tenets .tn-band {
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-seed {
+    html .page-tenets .tn-seed {
       animation: tn-settle linear both;
       animation-timeline: view();
       animation-range: exit -20% exit 100%;
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-mantra {
+    html .page-tenets .tn-mantra {
       height: 420svh;
       overflow: visible;
       view-timeline: --tn-mantra block;
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-stage {
+    html .page-tenets .tn-stage {
       position: sticky;
       top: 0;
       flex-direction: row;
@@ -366,7 +366,7 @@ html[data-theme='dark'] .page-tenets .tn-band {
       height: 100svh;
       overflow: clip;
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-mantra blockquote {
+    html .page-tenets .tn-mantra blockquote {
       position: relative;
       z-index: 1;
       width: 50%;
@@ -375,10 +375,10 @@ html[data-theme='dark'] .page-tenets .tn-band {
       color: #09141a;
       font-size: clamp(2.6rem, 6vw, 7rem);
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-flavours {
+    html .page-tenets .tn-flavours {
       display: block;
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-flavour {
+    html .page-tenets .tn-flavour {
       --d: min(38vw, 60svh);
       --x: 74%;
       --y: 46%;
@@ -386,21 +386,21 @@ html[data-theme='dark'] .page-tenets .tn-band {
       inset: 0;
       aspect-ratio: auto;
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-candy {
+    html .page-tenets .tn-candy {
       top: calc(var(--y) - var(--d) / 2);
       left: calc(var(--x) - var(--d) / 2);
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-flavour::after {
+    html .page-tenets .tn-flavour::after {
       top: var(--y);
       left: calc(var(--x) - var(--d) * 0.035);
       width: calc(var(--d) * 0.07);
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-flavour + .tn-flavour {
+    html .page-tenets .tn-flavour + .tn-flavour {
       animation: tn-pour linear both;
       animation-timeline: --tn-mantra;
       animation-range: contain calc(var(--i) * 20% - 17%) contain calc(var(--i) * 20% - 3%);
     }
-    html[dir='rtl']:not([data-a11y-motion='reduce']) .page-tenets .tn-flavour {
+    html[dir='rtl'] .page-tenets .tn-flavour {
       --x: 26%;
     }
     .page-tenets .tn-flavour:nth-child(2) { --i: 1; }
@@ -410,26 +410,64 @@ html[data-theme='dark'] .page-tenets .tn-band {
     .page-tenets .tn-flavour:nth-child(6) { --i: 5; }
   }
   @media (prefers-reduced-motion: no-preference) and ((max-width: 760px) or (max-aspect-ratio: 1/1)) {
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-mantra {
+    html .page-tenets .tn-mantra {
       height: 360svh;
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-stage {
+    html .page-tenets .tn-stage {
       align-items: flex-start;
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-mantra blockquote {
+    html .page-tenets .tn-mantra blockquote {
       width: 100%;
       padding-block-start: 6.5rem;
       font-size: clamp(2.4rem, 11.4vw, 7.5rem);
     }
-    html:not([data-a11y-motion='reduce']) .page-tenets .tn-flavour {
+    html .page-tenets .tn-flavour {
       --d: min(76vw, 44svh);
       --x: 50%;
       --y: 64%;
     }
-    html[dir='rtl']:not([data-a11y-motion='reduce']) .page-tenets .tn-flavour {
+    html[dir='rtl'] .page-tenets .tn-flavour {
       --x: 50%;
     }
   }
+}
+/* The app's own Reduce motion setting returns the six lollies to their row. */
+html[data-a11y-motion="reduce"] .page-tenets .tn-seed,
+html[data-a11y-motion="reduce"] .page-tenets .tn-flavour {
+  animation: none;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-mantra {
+  height: auto;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-stage {
+  position: static;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  height: auto;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-mantra blockquote {
+  width: auto;
+  max-width: 15ch;
+  padding-block: clamp(3rem, 7vw, 6rem);
+  color: inherit;
+  font-size: clamp(2.6rem, 5.6vw, 6rem);
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-flavours {
+  display: grid;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-flavour {
+  --d: 76%;
+  position: relative;
+  aspect-ratio: 5 / 9;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-candy {
+  top: 14%;
+  left: 12%;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-flavour::after {
+  top: 40%;
+  left: 47%;
+  width: 6%;
 }
 @keyframes tn-pour {
   from { clip-path: inset(100% 0 0 0); }
