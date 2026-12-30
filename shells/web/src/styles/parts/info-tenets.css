@@ -20,7 +20,8 @@
   color: var(--ink);
   font-family: SUSE, sans-serif;
 }
-html[data-theme='dark'] .page-tenets .tn-band {
+html[data-theme='dark'] .page-tenets .tn-band,
+html[data-theme='brand'] .page-tenets .tn-band {
   --paper: #0a2421;
   --ink: #f5fff7;
   --soft: #c1ddd3;

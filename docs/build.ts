@@ -38,7 +38,7 @@ import { scan as scanVernacular, staleAllows as staleVernacularAllows } from '..
 // Where the active profile's catalog is (plan 244): it belongs to a brand pack, not to
 // a repo-root catalog/ directory. Relative import, the way this file already reaches
 // engine/src and scripts/.
-import { catalogFile, toolFile } from '../packages/node-shell/src/content-roots.ts';
+import { catalogFile, contentRoots, toolFile } from '../packages/node-shell/src/content-roots.ts';
 import { siteUrl } from '../scripts/lib/site-url.ts';
 
 // Deterministic vernacular + fingerprint-unicode gate (owner-mandated, no model
@@ -5690,12 +5690,15 @@ function darkShot(file: string): string | null {
 
 // The example bank (docs/examples.ts), as the strip in a guide needs each piece: its name,
 // the tool's own name, the picture's measured size and the link that opens the same values.
-const TOOL_NAMES = new Map<string, string>(JSON.parse(readFileSync(catalogFile('tools/index.json'), 'utf8'))
+// The examples are Lolly Demo's own, so their tools are read from that profile. Another active
+// profile can leave one of them out.
+const EXAMPLE_ROOTS = contentRoots({ profile: 'lolly-demo' });
+const TOOL_NAMES = new Map<string, string>(JSON.parse(readFileSync(catalogFile('tools/index.json', EXAMPLE_ROOTS), 'utf8'))
   .tools.map((tool: { id: string; name: string }) => [tool.id, tool.name]));
 /** The tool's name as the app shows it in the page's language, from the tool's own i18n file. */
 function localToolName(id: string): string | null {
   if (activeLang === 'en') return null;
-  const file = toolFile(id, `i18n/${activeLang}.json`);
+  const file = toolFile(id, `i18n/${activeLang}.json`, EXAMPLE_ROOTS);
   return file && existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as { name?: string }).name ?? null : null;
 }
 const EXAMPLE_LINKS = new Map<string, ExampleResolution>();
