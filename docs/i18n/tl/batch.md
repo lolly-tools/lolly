@@ -2,105 +2,149 @@
 
 <a id="batch-and-multi-edit"></a>
 
-**Lolly Batch** ang gumagawa ng maraming bersyon ng isang design, tulad ng card sa isang dosenang wika o bawat laki ng banner. Gumagawa ang **Lolly Multi-edit** ng isang pagbabago, tulad ng bagong petsa o headline, sa ilang magkakaibang naka-save na design.
+Gumagawa ang **Lolly Batch** ng maraming bersyon ng isang design, tulad ng poster para sa bawat lungsod. Gumagawa ang **Lolly Multi-edit** ng isang pagbabago, tulad ng bagong petsa, sa ilang na-save na design.
 
-Parehong tumatakbo sa device mo at nag-e-export sa parehong render path ng mga tool.
-
-::: cols
-## Batch
-
-- Isang template, maraming row. Bawat row ay isang set ng mga input at gumagawa ng isang file.
-- Punan ang mga row sa pamamagitan ng pag-type, pag-paste mula sa spreadsheet o pag-import ng CSV.
-- Walang limitasyon sa mga row; 50 ang ipinapakita sa bawat page.
-- Bumubukas mula sa **Lolly Batch** sa header ng Projects (`#/batch`).
-
-<a id="multi-edit"></a>
-## Lolly Multi-edit
-
-- Dalawa hanggang walong magkakaibang naka-save na design, magkakatabi bilang mga live na card.
-- Isang sidebar ang nag-e-edit sa mga pinagsasaluhan nilang input, saka sa sariling input ng bawat card.
-- Bawat design ay sine-save pabalik sa pinanggalingan nito.
-- Bumubukas mula sa **Edit together** sa selection bar ng Projects.
+::: try city-guangzhou city-dubai city-prague
 :::
+
+<a id="batch"></a>
 
 <!--i:eti-table-->
-<a id="make-many-versions-of-one-design"></a>
-
 ## Gumawa ng maraming bersyon ng isang design
 
-Buksan ang **Projects** view at pindutin ang **Batch** sa header nito. Nagsisimula ang grid sa isang row. Pumili ng template sa row na iyon, saka i-duplicate ang row o mag-paste ng data mula sa spreadsheet. Kapag binuksan mula sa loob ng folder, ibinabalik ka ng Batch sa folder na iyon.
-
-![Batch sa bagong grid: ang pangalan ng file at mga row tool sa itaas, at ang listahan ng template ng unang row na nakabukas sa mga tool na mapagpipilian mo](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=use-batch-toolbar)
-
-**Punan ang mga row.** Mag-type sa cell o mag-paste ng block mula sa Excel, Google Sheets o ibang spreadsheet. Nagdaragdag ng mga row o pinapalitan ng **Import CSV** ang batch. Kapag nag-paste ka sa cell na may mga export setting, tinatanong ng Lolly kung aling input ang pupunan ng bawat na-paste na column. Isinusulat ng **Export CSV** ang grid sa file. Buksan ang **Columns** sa ilalim ng grid para magpakita ng higit pang input, o lapad, taas, unit at DPI sa bawat row. May **Design token** section din ang **Fill** popover ng column na may numero, text o pagpipilian na nagli-link ng isang token sa lahat ng row ng column ([Mag-link ng maraming dokumento nang sabay-sabay](/info/token-workflows.html#link-many-documents-at-once)).
-
-**Itakda ang output.** Itinatakda ng toolbar ang pangalan ng zip file, ang **Default format**, mga unit at DPI para sa bawat row. Ang format menu ang nakagrupong listahan ng export panel ng mga format na inaalok ng catalog at sinusuportahan ng browser mo. Pinapanatili ng row na may sariling format, laki o pangalan ng file ang sarili nitong setting.
-
-**Mag-render.** Ine-export ng **Render all** ang bawat row sa isang `.zip`. Kapag may mga napiling row, sa mga row lang na iyon gumagana ang **Render selected**, **Export selected CSV** at **Print selected rows**. Alisin ang seleksyon para bumalik sa paggawa sa buong batch. Inilalatag ng **Print sheet** ang mga row sa sheet na puwedeng i-print. Iniuulat ng **Batch activity** ang bawat import at render, at puwede itong itiklop.
-
-**Itago ang batch.** Sine-save ng **Sessions** ang bawat row ng grid bilang pinangalanang batch session, anuman ang napili. Muling bumubukas ang session mula sa Projects. Binubuksan ng **Folders…** sa parehong menu ang folder ng Projects bilang mga row, isa sa bawat naka-save na session; dala ng bawat pangalan ng file ang path ng folder nito.
-
-::: details Pagpili ng mga row at cell
-Pumili ng mga row gamit ang mga checkbox nito, o mag-Shift-click sa checkbox para sa isang saklaw. Pinipili ng checkbox sa header ang kasalukuyang page, at kinukuha rin ng **Select all *N* rows** ang mga row sa ibang page. Nananatili ang mga seleksyon habang lumilipat ka ng page. Gumagana ang **Edit input**, **Duplicate** at **Remove** sa mga napiling row, at ibinabalik ng **Undo remove** ang mga huling inalis na row. Mula sa naka-focus na cell, pinipili ng Shift+Space ang row na iyon at inaalis ng Escape ang seleksyon.
-
-Mag-drag sa mga cell, mag-Shift-click sa cell o gumamit ng Shift+Arrow key para pumili ng parihaba. Kinokopya ng **Copy cells**, o Ctrl+C / Command+C, ang mga value para sa spreadsheet. Pinipili ng Ctrl+A / Command+A mula sa naka-focus na cell ang bawat nakikitang column sa bawat page; mula sa checkbox ng row, pinipili ng parehong shortcut ang bawat row. Pinapanatili ng pagpili ng mga cell ang tsek ng mga row na may tsek. I-double-click ang cell o pindutin ang Enter para i-edit ang text nito. Mag-paste ng parihaba mula sa clipboard, o mag-paste ng isang value para punan ang bawat napiling cell; pinapanatili ng mga blangkong cell at text na maraming linya ang mga posisyon nila.
+::: steps
+- <!--i:eti-image--> **Pumili ng design.** Sa Export panel ng tool, pindutin ang **Make many versions**, o buksan ang [Lolly Batch](/#/batch) at pumili ng template.
+- <!--i:eti-table--> **Punan ang mga row.** Mag-type, mag-paste ng mga cell mula sa spreadsheet o pindutin ang **Mag-import ng CSV**.
+- <!--i:eti-eye--> **Tingnan ang isang row.** Pindutin ang mata sa tabi ng template nito.
+- <!--i:eti-download--> **Pindutin ang I-render.** Dina-download ang lahat ng row sa isang `.zip`.
 :::
 
-### Start from a recording
+![Isang Batch sheet na may apat na certificate, tig-isang pangalan sa bawat row](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
 
-Pumili ng mga bahagi ng audio o video na ni-record sa device mo.
+Para sa campaign sa iba't ibang channel, laki at wika, gamitin ang [Content Matrix at Campaign Factory](/info/content-factory.html).
 
-**More actions → Start from a recording**
+::: details Punan ang mga row mula sa Excel, Google Sheets o Airtable
+- **I-paste** ang isang bloke ng mga cell, o mag-import ng `.csv` o `.xlsx` file. Nagdaragdag ng mga row ang import o pinapalitan nito ang batch.
+- **Magkonekta ng sheet** gamit ang **Higit pang aksyon**, pagkatapos ay **Connect sheet**, para sa Google Sheets, Airtable o workbook.
+- Nagpapakita ng iba pang input ang **Mga column**, sa ilalim ng grid. Pinupunan ng button na **Fill** ng isang column ang buong column, at iniuugnay ng **Design token** doon ang isang kulay o laki sa token ([Mag-ugnay ng maraming dokumento nang sabay](/info/token-workflows.html#link-many-documents-at-once)).
+- Kapag nag-paste ka sa cell na may mga export setting, itatanong ng Lolly kung aling input ang pupunan ng bawat column.
+:::
+
+::: details Itakda ang mga pangalan, format at laki ng file
+Nasa **Export settings**, sa tabi ng **I-render**, ang pangalan ng ZIP file, ang default na format, ang mga yunit at ang DPI. Puwede mo ring i-export doon ang mga row bilang CSV, o ipadala ang mga ito sa print sheet.
+
+Buksan ang **Mga column** para bigyan ang bawat row ng sariling lapad, taas, yunit at DPI. Hindi ginagamit ng row na may sariling format, laki o pangalan ng file ang mga default.
+:::
+
+::: details Pagpili ng mga row at cell
+- **Mga row.** I-check ang row, o mag-Shift-click ng pangalawang checkbox para sa sunod-sunod na row. Pinipili ng checkbox sa itaas ang pahina, at idinaragdag ng **Select all *N* rows** ang iba pang pahina. Pagkatapos ay gamitin ang **Apply to selected**, **Edit input**, **I-duplicate**, **Alisin**, **I-export ang napiling CSV** o **I-print ang napiling rows**. Ibinabalik ng **Undo remove** ang huling mga row na inalis.
+- **Mga cell.** Mag-drag, mag-Shift-click o gamitin ang Shift at mga arrow key. Kinokopya ng **Kopyahin ang cells** (Ctrl+C o Command+C) ang mga ito para sa spreadsheet. Pinupunan ng isang na-paste na value ang bawat napiling cell.
+- **Mga key.** Nag-e-edit ng cell ang Enter. Pinipili ng Shift+Space ang row nito. Pinipili ng Ctrl+A o Command+A ang bawat cell sa bawat pahina, o ang bawat row kung nasa checkbox ka. Inaalis ng Escape ang pagpili.
+:::
+
+::: details Mag-save ng batch, o buksan ang folder bilang mga row
+Sine-save ng **Mga Session** ang bawat row ng grid bilang isang batch sa Mga Project. Binubuksan ng **Folders…**, sa parehong menu, ang isang folder ng Mga Project na may isang row para sa bawat na-save na gawa.
+:::
+
+::: details Gamitin ulit ang parehong mga setting
+Pagkatapos ng download, may dalawang pagpipilian ang **Make another** sa Export panel. Pinapanatili ng **Same settings with a different file** ang mga setting ng output. Binubuksan ng **A different use for this piece** ang design sa Batch para baguhin ang laki o format nito.
+
+Para mag-save ng setup sa Batch, pumili ng mga row at buksan ang **Higit pang aksyon → Saved setups**, o pindutin ang **Alt+Shift+R**. Nasa setup ang bersyon ng template, format, laki, yunit, DPI at ang mga setting na na-check mo, nang wala ang content. Hanggang sampung setup ang napapanatili ng **Pin** sa tabi ng sampung pinakabago.
+
+Ipinapakita ng **Apply to selected** ang mga pangalan ng file, laki at sample bago ka mag-render. Kung pumalya ang isang row, nire-render ulit ng **Subukan ulit** ang orihinal. Para gumamit ng pagtatama, i-edit ang row at piliin ang **Review corrected row**.
+:::
+
+::: details Batch, o I-render ang folder
+Para i-render ulit ang mga na-save na gawa nang walang grid, piliin ang mga ito sa Mga Project at piliin ang **I-render ang selection**, o piliin ang **I-render ang folder** ([Hanapin ang na-save mo](/info/find-your-work.html#find-something-you-saved)).
+:::
+
+### Magsimula sa isang recording
+
+Gawing mga quote card at audiogram ang isang talk o panayam.
+
+1. Piliin ang **Higit pang aksyon**, pagkatapos ay **Start from a recording**, at pumili ng audio o video file.
+2. **I-play** ang bawat bahagi at i-check ang mga gusto mong itago.
+3. Piliin ang **Quotes**, **Audiograms** o pareho, pagkatapos ay **Idagdag**. Nagiging row ang bawat bahagi.
+
+I-check ang mga pangalan at numero, dahil puwedeng magkamali ng dinig ang speech recognition.
+
+::: details Laki ng file, speech model at Content Credentials
+Sa device mo hinahanap ng Lolly ang mga bahagi. Dina-download ang speech model sa unang gamit. Puwede ang mga file na hanggang 250 MB. Inuusog ng mga arrow sa bawat bahagi ang simula at dulo nito nang tig-isang salita.
+
+Blangko sa Quote row ang pangalan ng nagsasalita para ikaw ang magpuno. May mga caption ang Audiogram row at nire-render bilang MP4, at naka-save sa mga asset mo ang sound clip nito.
+
+Habang naka-check ang **Content Credentials**, [itinatala ng bawat clip at audiogram ang recording na pinanggalingan nito](/info/exporting.html#content-credentials-c2pa). Sa terminal, gamitin ang [`lolly moments`](/info/cli-files.html#find-the-moments-in-a-recording).
+:::
 
 ### Mga colourway at theme sa bawat row
 
-Pinapanatili ng bawat row ang sarili nitong mga theme choice: light o dark, at colourway kapag mayroon ang design system. Ang row na binuksan mula sa Projects, folder o naka-save na batch ay nagre-render at nagpe-preview gamit ang mga pagpipiliang kasama noong na-save ang session nito. Pinapanatili ang mga ito ng print sheet, na-duplicate na row at napunang row.
+Bigyan ang bawat row ng sariling colourway, o ng maliwanag at madilim, sa `_themes` column ng CSV. Halimbawa, `{"":"dark","colourway":"beach"}`. Wala pang control para dito ang grid. Pinapanatili ng row na galing sa na-save na gawa ang mga pinili noong na-save ito.
 
-Dala ng CSV ang mga pagpipilian sa `_themes` column pagkatapos ng mga column ng laki. Pareho ang JSON ng column at ng `_themes` link parameter, halimbawa `{"":"dark","colourway":"beach"}`. Ang blangkong cell, o `{}`, ay nangangahulugang mga default ng design system. Isinusulat lang ang column kapag may row na may mga pagpipilian. Sa pag-import, inililista bilang isyu ang cell na hindi valid na mga theme choice at nagre-render ang row nito gamit ang mga default.
+::: details Mga blangkong cell, error at ang terminal
+Ginagamit ng blangkong cell o ng `{}` ang mga default ng design system. Nakalista bilang isyu ang cell na hindi mabasa ng Lolly, at mga default ang gamit ng row nito.
 
-::: note Itakda ang mga pagpipilian ng row sa CSV
-Wala pang kontrol ang grid para baguhin ang mga pagpipilian ng row, kaya itakda ang mga ito sa CSV o sa naka-save na session.
+Sa terminal, binabasa ng `lolly batch rows.csv --document=card.json` ang parehong column.
+
+- Isang pangalan ang laman ng `theme` column, tulad ng `beach` o `dark`. Kapag wala sa design system ang pangalan, humihinto ang batch bago pa maisulat ang anumang file.
+- Para sa bawat row ang `--theme=<name>` o `--_themes=<json>`. Mas nauuna ang sariling cell ng row.
+- Itinatakda ng `--export=<format>` o `--format=<format>` ang format ng bawat row. Mas nauuna ang sariling `format` cell ng row.
+- Hindi gumagana sa batch ang `--themes`, dahil nagsusulat ito ng isang file para sa bawat theme.
 :::
 
 ### Wika para sa bawat row
 
-Ang tool na nagpi-print ng sarili nitong mga salita, tulad ng Certificate, ay puwedeng gumamit ng `language` column na may maikling language code tulad ng `de`, `ja` o `ar`. Ipi-print ng bawat row ang mga salita at petsa nito sa wikang iyon. Mula kanan pakaliwa ang layout ng mga Arabic at Urdu na row. Sumusunod sa wika ng app ang blangkong cell. Ang wikang wala pang salin sa Lolly ay nagpi-print sa English, kasama ang petsa, kaya hindi kailanman kalahati lang ang salin ng sertipiko.
+Ang tool na may sariling mga salita, tulad ng Certificate, ay puwedeng magkaroon ng `language` column na may code tulad ng `de`, `ja` o `ar`. Nasa wikang iyon ang mga salita at petsa. Kanan pakaliwa ang basa ng Arabic at Urdu. Ginagamit ng blangkong cell ang wika ng app, at English ang lumalabas para sa wikang wala pang salin.
 
-### Translate
+### Isalin ang mga row
 
-Lagyan ng tsek ang mga hilera at pumili ng mga wika. Suriin ang bawat kopya bago tanggapin.
+1. I-check ang mga row at pindutin ang **Translate**.
+2. Piliin ang mga wika. Nagkakaroon ang bawat row ng kopya para sa bawat wika.
+3. Buksan ang **Exceptions**. Itama ang draft sa sheet, o pindutin ang **Tanggapin**.
 
-**Translate → Exceptions → Accept**
+Sa device mo isinusulat ng Chrome at Edge sa computer ang mga draft, at hindi ipinapadala kahit saan ang text mo. Sa ibang browser, nasa mga kopya pa rin ang orihinal na text para isalin ng tao.
 
-### Batch, o Render folder
+::: details Ano ang isinasalin, at paano makipagtrabaho sa translator
+Sa unang gamit ng isang wika, dina-download ang wikang iyon sa browser.
 
-Para i-render ulit ang mga session na na-save mo na, piliin ang mga ito sa Projects at gamitin ang **Render selection**, o **Render folder** para sa buong folder. Sinasaklaw ng [Hanapin at bawiin ang gawa mo](/info/find-your-work.html#find-something-you-saved) ang pareho.
+Hindi binabago ang mga link, `{{placeholders}}`, pangalan sa mga name field ng row at mga pangalan sa bahaging **Writing** ng design system mo. Nananatili ang orihinal na text ng mga table sa loob ng row, at ng mga layer ng Design na walang pinangalanang field.
+
+Inililista ng **Exceptions** ang mga draft na wala pang tumatanggap, mga numerong nagbago, at text na naputol o napakaliit. Hindi nito nahahanap ang text na tumatakip sa iba, kaya tingnan mo rin ang preview.
+
+Para sa translator, pindutin ulit ang **Translate** at piliin ang **I-export**. Pupunan niya ang translation column ng CSV, at ilalagay ng **I-import** ang text sa mga katugmang row.
+:::
+
+<a id="multi-edit"></a>
+
+<a id="lolly-multi-edit"></a>
 
 <!--i:eti-layers-->
 ## Mag-edit ng ilang naka-save na design nang sabay-sabay
 
-Lagyan ng tsek ang dalawa hanggang walong naka-save na session sa **Projects** at piliin ang **Edit together** mula sa selection bar. Bumubukas ang mga ito nang magkakatabi bilang mga live na card sa `#/multi?s=<slot>,<slot>…`. Bawat card ay tunay na render ng session nito at nagpapakita ng ie-export.
+1. Sa **Mga Project**, pumili ng dalawa hanggang walong na-save na design at piliin ang **I-edit nang sabay**. Sa Batch, pumili ng mga row at piliin ang **Edit side by side**.
+2. Baguhin ang isang input sa ilalim ng **Ibinahagi**. Nagbabago ang bawat design na may input na iyon.
+3. I-click ang isang card para iyon lang ang baguhin.
+4. Pindutin ang **I-save lahat**, o ang **I-download lahat** para sa isang `.zip`.
 
-Isang sidebar ang kumokontrol sa lahat:
+Pinapanatili ng bawat card ang sarili nitong colourway at sariling maliwanag o madilim na hitsura.
 
-- <!--i:sliders--> Nauuna ang **Shared**: bawat input na idinedeklara sa parehong paraan ng dalawa o higit pang session (parehong id, uri at mga limitasyon, ang patakarang ginagamit ng batch grid para sa mga column nito). Umaabot ang pagbabago sa pinagsasaluhang kontrol sa bawat session na nagdedeklara ng input, live sa bawat card. Pinagsasaluhan ng dalawang session ng parehong tool ang lahat; pinagsasaluhan lang ng dalawang magkaibang tool ang mga input na pareho sa kanila. Nagli-link ang **Input actions** menu ng Shared card ng design token sa bawat session na nagdedeklara ng input.
-- <!--i:document--> Sa ilalim ng Shared card, hawak ng **isang nakatiklop na card sa bawat session** ang lahat ng sariling input ng session na iyon, tulad ng sa sariling sidebar ng tool, na may maliit na export block: **Format**, **W** / **H**, **Unit**, **DPI** at **Download**. Sine-save muna ng Download na iyon ang session, saka nire-render ang file gamit ang parehong pangalan ng file, format at Content Credentials na makukuha nito mula sa tool.
-- <!--i:search--> Sinasala ng **Filter inputs…** sa itaas ang mga kontrol sa bawat card nang sabay-sabay.
+::: details Mga shared na input, iisang design at mga hakbang sa keyboard
+- Nasa **Ibinahagi** ang mga input na pareho sa dalawa o higit pang design. Pareho ang lahat ng input ng dalawang design na galing sa iisang tool.
+- May sariling nakatuping card ang bawat design para sa iba pa nitong input, format, laki at **I-download**.
+- I-click ang text, presyo o logo sa design para pumunta sa input nito. Pumupunta ang **Alt+Click** sa parehong input sa ilalim ng **Ibinahagi**.
+- Lumilipat ang **Alt+ArrowUp** at **Alt+ArrowDown** sa parehong field ng nakaraan o susunod na design.
+- Sabay na sinasala ng **I-filter ang mga input…** ang lahat ng card. Iniuugnay ng **Input actions**, sa ilalim ng **Ibinahagi**, ang isang design token sa bawat design.
+- Isa-isang dinadaanan ng **Page** ang mga design na may ilang pahina. Sabay na pinapatakbo ng **Play / Pause** at ng timeline ang lahat ng video.
+:::
 
-I-click ang anumang card (o pindutin ang Enter sa card) para buksan ang sidebar card ng session na iyon. Isinusulat ng **Save all** ang bawat session pabalik sa sarili nitong slot. Nagse-save muna ang **Download all**, saka nire-render ang set sa isang zip, tulad ng ginagawa ng **Render selection** sa Projects, at iniaalok ang opsyonal na password lock.
-
-Iginuguhit ang bawat card gamit ang mga theme choice ng sarili nitong session, kasama ang tool na inilagay sa loob ng design. Pinapanatili ng app sa paligid ng mga card ang sarili nitong mga kulay. Pinapanatili ng **Save all**, mga download, **Batch grid** at **Send to Print Sheet** ang mga pagpipilian ng bawat session.
-
-### Mga limitasyon
-
-- **Hanggang walo lang.** Nilo-load ng bawat card ang sarili nitong live runtime, at nananatiling responsive ang walong card. Sinasabi ng link na humihingi ng higit pa, o ng session na wala na, ang problema at hindi ito naglo-load nang bahagya lang.
-- **Lokal ang link.** Tinutukoy nito ang sarili mong mga naka-save na slot at muling binubuksan ang set na iyon sa device na ito. Hindi ito share link.
-- **Para sa mas malaki,** piliin ang **Edit as sheet** sa parehong selection bar. Binubuksan nito ang seleksyon bilang mga row sa batch grid (`#/batch?s=…`), nang walang limitasyon sa dami at walang patakarang dapat pareho ang tool. Hindi kasama ang mga folder sa pareho: magbukas ng folder sa grid gamit ang **Sessions → Folders…**, o mag-render ng isa gamit ang **Render folder** sa Projects.
-- **Hindi naaabot ng Search ang Lolly Multi-edit.** Ito lang ang view na hindi saklaw ng search bar.
+::: details Mga limitasyon
+- Hanggang walong design ang binubuksan ng Lolly Multi-edit. Kung mas marami, piliin ang **I-edit bilang sheet** sa Mga Project para buksan ang mga ito bilang mga row sa Batch.
+- Sa sarili mong device lang gumagana ang `#/multi` na link. Hindi mo ito maibabahagi.
+- Hindi bumubukas sa Multi-edit ang mga folder. Hindi rin sakop ng search bar ang Multi-edit.
+:::
 
 <!--i:eti-map-pin-->
 ## Saan susunod
 
-- **[Mag-export ng file](/info/exporting.html)**: mga format, laki at print setting na magagamit ng bawat row.
-- **[Mga template](/info/templates.html)**: mga panimula na magandang gawing unang row.
-- **[Hanapin at bawiin ang gawa mo](/info/find-your-work.html)**: Projects, mga folder at pag-render ng na-save mo.
+- [Mag-export ng file](/info/exporting.html)
+- [Mga template](/info/templates.html)
+- [Hanapin at bawiin ang gawa mo](/info/find-your-work.html)

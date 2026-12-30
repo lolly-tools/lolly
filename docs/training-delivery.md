@@ -38,11 +38,11 @@ Lolly's generated packages have not yet completed acceptance testing in a real L
 You never enter LRS credentials in the authoring screen. The customer's LMS provides the launch authorization for an xAPI package. A standalone xAPI ZIP opened outside that launch creates no learning record. If the connection drops, the learner's browser keeps unsent progress where storage allows. The next LMS launch of the same attempt delivers that progress, unless the LMS already has newer progress. [Learning integration](/info/learning-integration.html#experimental-xapi-recovery) has the recovery rules.
 
 ::: details LMS presets and the Tested label
-Each named LMS in the destination list is a preset: a versioned record that selects one delivery format and holds its import steps, any confirmed limits and its test evidence. A saved package records the preset and version it was built for. Choosing a preset never changes the course content or the files in the package.
+Each named LMS in the destination list is a preset: a versioned record that selects one delivery format and lists its import steps, any confirmed limits and its test evidence. A saved package records the preset and version it was built for. Choosing a preset never changes the course content or the files in the package.
 
-The destination shows **Standard target**, with "This LMS has not been tested", until a preset carries recorded evidence for that exact format and a named LMS version. **Tested** needs a recorded import, learner launch, media check, completion and resume; a successful ZIP import alone is not enough. **Website** and **Other LMS** are standard targets and never show **Tested**. No preset is marked **Tested** yet.
+The destination shows **Standard target**, with "This LMS has not been tested", until a preset has recorded evidence for that exact format and a named LMS version. **Tested** needs a recorded import, learner launch, media check, completion and resume; a successful ZIP import alone is not enough. **Website** and **Other LMS** are standard targets and never show **Tested**. No preset is marked **Tested** yet.
 
-When a preset records a confirmed upload limit, the package check uses it unless you enter your own. Presets never hold credentials, tenant addresses or learner details.
+When a preset records a confirmed upload limit, the package check uses it unless you enter your own. Presets never include credentials, tenant addresses or learner details.
 :::
 
 <!--i:eti-globe-->
@@ -57,7 +57,7 @@ Choose **Website** as the delivery format. Extract the ZIP and upload all its fi
 
 Test the hosted URL: images, media, resources, small screens, completion and reopening. Opening the files straight from disk is not a supported way to launch. Launching the files from disk is not supported. No Lolly server or special runtime is needed. Access control belongs to your hosting platform.
 
-Progress is kept in the learner's browser, per course version, URL path and browser profile. Progress does not follow the learner to another device. Clearing site data removes the progress, and people who share a browser profile share the progress too. If browser storage cannot open, the player says that progress lasts only while the page stays open. Embedding the course on a different origin may restrict browser storage, so test on the real host page.
+Progress is kept in the learner's browser, per course version, URL path and browser profile. Progress does not follow the learner to another device. Clearing site data removes the progress, and people who share a browser profile share the progress too. If browser storage cannot open, the player shows a message that progress lasts only while the page stays open. Embedding the course on a different origin may restrict browser storage, so test on the real host page.
 
 This is local progress, not an authenticated training record.
 

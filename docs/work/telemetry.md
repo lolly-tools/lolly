@@ -1,13 +1,12 @@
 # Telemetry and dashboards
 
-Lolly Work can count what people do in Lolly so admins can see which tools are used and what gets
-exported. It never records what anyone typed or made: each event has a short, fixed list of
-labels, such as a tool id or a file format.
+Count which tools people use and which files they export. Lolly Work never records what anyone typed or
+made: each event has a short, fixed list of labels, such as a tool id or a file format.
 
 ::: note Which apps send counts
 The web, desktop and mobile apps send them from the first Lolly release after 1.3.1, while a member
 is signed in. An older app sends none, and so do the command line and the terminal app. The audit
-log, the activity feed's audit half and the Fleet view do not depend on these events.
+log, the activity feed's audit half and the Connected apps page do not depend on these events.
 :::
 
 Whether an event identifies the person is your choice. With the defaults (`telemetry: "standard"`,
@@ -27,7 +26,7 @@ would already have stored the data:
 
 1. **No input values, ever.** Each event type has a closed allowlist of labels; anything else is
    dropped before storage. A surviving value is coerced to a string, and one longer than 200
-   characters is dropped, so a label cannot carry content.
+   characters is dropped, so a label cannot include content.
 2. **Attribution applies at ingest.** Below `standard`, or at `standard` with
    `telemetryAttribution: "opt-in"` when the person has not agreed, the user id is stripped.
    Those events are anonymous from the first byte.
@@ -49,7 +48,7 @@ would already have stored the data:
 Consent is per person. Lolly's apps ask with **Include my name with my usage counts** in
 **Settings → Workspace**, which starts off. Lolly Work stores the answer and honours it when an event
 arrives. The answer is not in the list of people, but the audit log records each change. With `telemetryAttribution: "default"` the same
-place says that names are included and that the workspace chose this. A client of your own must ask
+place shows that names are included and that the workspace chose this. A client of your own must ask
 the person itself and pass the answer on through `POST /api/v1/telemetry/consent`. Before you
 name everyone, check what your employment and data protection rules require. Both keys are in
 [configuration](configuration.md#telemetry-activity-and-retention).
@@ -86,7 +85,7 @@ clients of your own; the audit log already records links, approvals and live ses
   work done offline can be missing. Use the charts for trends, not as a record.
 
 An unknown event id is dropped. `seconds` is a numeric label for
-seat-utility rollups. No label in the list is free text, so the first rule holds
+seat-utility rollups. No label in the list is free text, so the first rule applies
 without anyone having to review what is sent.
 
 Clients send events to `POST /api/v1/telemetry`, rate-limited per IP (`rateLimit.telemetry`, default
@@ -95,7 +94,7 @@ capacity 120, refill 4 a second).
 <!--i:eti-gauge-->
 ## Dashboards
 
-**Can I measure token savings here?** A render count alone cannot tell you what a model would have done. Compare two runs of the same brief. Use the model provider’s usage records for calls and retries. Count approved files and time spent on setup, corrections and review separately. Enter the totals as per-file averages in the [production calculator](/info/#savings). Leave personal information and project content out of the comparison.
+**Can I measure token savings here?** A render count alone does not show what a model would have done. Compare two runs of the same brief. Use the model provider’s usage records for calls and retries. Count approved files and time spent on setup, corrections and review separately. Enter the totals as per-file averages in the [production calculator](/info/#savings). Leave personal information and project content out of the comparison.
 
 The console turns these events, and the audit log, into four views. The routes behind them are
 in the [API reference](api.md#telemetry-activity-audit-fleet-and-setup).
@@ -119,8 +118,8 @@ nobody has agreed to be named, the feed shows the audit log alone. It offers fac
 
 ![The activity feed: a linear, readable record where every noun links back](shots/activity-timeline.svg)
 
-**Fleet** answers "which Lolly versions are talking to this deploy" from the `X-Lolly-Client`
-header that Lolly's apps add to their requests, not from telemetry events: shell, shell version, engine version, platform, request counts and last seen. Publish
+**Monitoring → Connected apps** lists the Lolly versions that connect to this server. It reads the `X-Lolly-Client`
+header that Lolly's apps add to their requests. For each app it shows the shell, the versions, the platform, the request count and when it was last seen. Publish
 checks and upgrade nudges start there, and message targeting can then pick an audience by
 groups, shell and engine-version range ([messages](api.md#approvals-and-inbox)).
 
@@ -133,9 +132,9 @@ What the deploy shows members about its own measurement is a policy choice, and 
 states its posture in the interface: an internal deploy shows utilisation in full.
 
 Since Lolly 1.2.0, when a Lolly Work workspace is connected, the app's first-run privacy line
-says what the workspace keeps: what a person saves to its projects or shares through it, and a
-log of their sign-ins and what they do there. A workspace that receives usage counts is said to, and
-a person who had closed the line sees it once more. The connect step carries the same facts with a
+lists what the workspace keeps: what a person saves to its projects or shares through it, and a
+log of their sign-ins and what they do there. The line also shows when the workspace receives usage counts, and
+a person who had closed the line sees it once more. The connect step has the same facts with a
 warning to connect only to a server the person trusts. Without a workspace, nothing changes.
 
 Downloads are measured per item: a client sends
@@ -143,7 +142,7 @@ Downloads are measured per item: a client sends
 (`direct`, `link` or `zip`) and no file name. The Overview shows "Most-downloaded catalog items"
 beside "Most-used" (assets opened or placed).
 Downloads follow the same attribution rule as every other event. Transforms and crops count as
-tool activity, not a separate event, and the console says that on the page.
+tool activity, not a separate event.
 
 <!--i:eti-monitor-->
 ## Prometheus

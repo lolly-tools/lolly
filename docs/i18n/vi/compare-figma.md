@@ -1,8 +1,8 @@
 # Lolly và Figma
 
-_Kiểm tra lần cuối: 28 tháng 9 năm 2026._
+Lolly tạo các tệp lặp lại theo một thiết kế, như cùng một bài đăng, thẻ tên hoặc slide với chữ mới. Figma hợp hơn để thiết kế và dựng nguyên mẫu cho ứng dụng.
 
-Nếu các nhà thiết kế của bạn làm việc trong Figma, trang này cho biết những gì Figma làm được mà Lolly không làm được và nơi Lolly đảm nhận công việc lặp lại.
+_Kiểm tra lần cuối: 28 tháng 9 năm 2026._
 
 <!--i:eti-award-->
 ## Figma làm tốt hơn ở điểm nào
@@ -19,7 +19,7 @@ Cả hai đều cho phép bạn sắp xếp kiểu chữ, hình khối và hình
 
 Lolly biến thiết kế thành [công cụ tái sử dụng có quy tắc](/info/create-a-tool.html). Công cụ chạy trong trình duyệt hoặc CLI. Nó nhận đầu vào từ liên kết, tập lệnh hoặc lưới xử lý hàng loạt. Một mẫu phục vụ cả người chỉnh sửa một tệp lẫn nhóm tạo nhiều tệp.
 
-![Canvas mở của Lolly Design, với Import a design trong menu Lolly trên thanh công cụ](/info/shots/design.svg)
+![Poster lễ hội đang mở trong Lolly Design](/info/shots/design.svg)
 
 Một [phiên cộng tác riêng tư](/info/collaborate.html) ghép đôi trực tiếp hai thiết bị, không cần tài khoản hay internet khi dùng chung mạng. Lolly độc lập kết xuất ngoại tuyến. Content Credentials được bật mặc định cho các bản xuất được hỗ trợ, và bạn có thể tắt chúng.
 

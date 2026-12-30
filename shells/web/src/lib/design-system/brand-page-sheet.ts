@@ -10,7 +10,7 @@
  */
 import { closeButtonHtml } from '../close-button.ts';
 import type { BrandPageHeldV1 } from '@lolly-tools/core/brand-page-v1';
-import type { BrandPageBuildV1, BrandPageExampleInputV1, BrandPageOutlineV1 } from '../../../../../engine/src/brand-page.ts';
+import type { BrandPageBuildV1, BrandPageOutlineV1 } from '../../../../../engine/src/brand-page.ts';
 import { mountModal } from '../../components/modal.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { icon } from '../icons.ts';
@@ -22,7 +22,7 @@ import { connectedInstance, type BrandPageHostingV1 } from '../brand-page-hostin
 import { brandPagePreviewHtml } from './brand-page-preview.ts';
 import { readBrandPageSetting, writeBrandPageSetting } from './brand-page-record.ts';
 import {
-  assembleBrandPage, drawBrandPageExamples, drawBrandPageOutlines, EMPTY_CHOICES, includableLogos, readBrandPageSources,
+  assembleBrandPage, drawBrandPageOutlines, EMPTY_CHOICES, includableLogos, readBrandPageSources,
   type BrandPageChoices, type BrandPageHost, type BrandPageSources,
 } from './brand-page-sources.ts';
 import '../../styles/parts/brand-page.css';
@@ -141,7 +141,6 @@ export async function openBrandPageSheet(host: BrandPageHost): Promise<void> {
   let alive = true;
   let settle: () => void = () => {};
   const closed = new Promise<void>(resolve => { settle = resolve; });
-  const controller = new AbortController();
   const modal = mountModal(`
     <header class="bp-head">
       <div>
@@ -213,7 +212,7 @@ export async function openBrandPageSheet(host: BrandPageHost): Promise<void> {
         <button type="button" class="be-cta is-active" data-bp-publish hidden disabled>${icon('globe', { size: 16 })}<span data-bp-publish-label></span></button>
       </div>
     </footer>
-  `, { className: 'modal brand-page-sheet', ariaLabel: t('Publish a brand page'), onClose: () => { alive = false; controller.abort(); settle(); } });
+  `, { className: 'modal brand-page-sheet', ariaLabel: t('Publish a brand page'), onClose: () => { alive = false; settle(); } });
   const el = modal.el;
   const $ = <T extends HTMLElement>(selector: string): T => el.querySelector<T>(selector)!;
   const frame = $<HTMLIFrameElement>('.bp-frame');
@@ -266,11 +265,9 @@ export async function openBrandPageSheet(host: BrandPageHost): Promise<void> {
     $('[data-bp-includes]').append(label);
   }
 
-  let examples: BrandPageExampleInputV1[] = [];
   let outlines: BrandPageOutlineV1[] = [];
-  let exampleHeld: BrandPageHeldV1[] = [];
   let outlineHeld: BrandPageHeldV1[] = [];
-  const drawn = (): Parameters<typeof assembleBrandPage>[2] => ({ examples, outlines, held: [...outlineHeld, ...exampleHeld] });
+  const drawn = (): Parameters<typeof assembleBrandPage>[2] => ({ outlines, held: outlineHeld });
   let latest: BrandPageBuildV1 | null = null;
   let revision = 0;
 
@@ -371,28 +368,16 @@ export async function openBrandPageSheet(host: BrandPageHost): Promise<void> {
     else if (target instanceof HTMLInputElement && target.dataset.bpInclude) {
       const id = target.dataset.bpInclude;
       choices.include = target.checked ? [...new Set([...choices.include, id])] : choices.include.filter(row => row !== id);
-      void drawExamples();
     } else return;
     schedule();
   });
 
-  // Specimens once, examples again if a newly included logo could appear in one.
-  let drawing = 0;
-  let outlineRead: ReturnType<typeof drawBrandPageOutlines> | null = null;
-  const drawExamples = async (): Promise<void> => {
-    const mine = ++drawing;
-    outlineRead ??= drawBrandPageOutlines(host, sources).catch(() => ({ outlines: [], held: [] }));
-    const read = await outlineRead;
-    if (!alive || mine !== drawing) return;
+  // The page shows at once, and again when the type specimens are drawn.
+  const drawOutlines = async (): Promise<void> => {
+    const read = await drawBrandPageOutlines(host, sources).catch(() => ({ outlines: [], held: [] }));
+    if (!alive) return;
     outlines = read.outlines;
     outlineHeld = read.held;
-    await rebuild();
-    stageNote.hidden = false;
-    stageNote.textContent = t('Drawing examples…');
-    const frames = await drawBrandPageExamples(host, sources, choices.include, controller.signal).catch(() => null);
-    if (!alive || mine !== drawing) return;
-    stageNote.hidden = true;
-    if (frames) { examples = frames.examples; exampleHeld = frames.held; }
     await rebuild();
   };
 
@@ -464,6 +449,6 @@ export async function openBrandPageSheet(host: BrandPageHost): Promise<void> {
 
   await rebuild();
   stageNote.hidden = true;
-  void drawExamples();
+  void drawOutlines();
   return closed;
 }

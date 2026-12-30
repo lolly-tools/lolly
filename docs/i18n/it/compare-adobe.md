@@ -1,8 +1,8 @@
 # Lolly e Adobe
 
-_Ultima verifica: 28 settembre 2026._
+Lolly può convertire, esportare e firmare file, e creare la grafica del brand di ogni giorno, senza un account Creative Cloud. Il fotoritocco dettagliato e le illustrazioni complesse restano a Photoshop, Illustrator e InDesign.
 
-Se usi Photoshop, Illustrator o InDesign per i file di tutti i giorni, questa pagina spiega quali lavori può svolgere Lolly e quali restano ad Adobe.
+_Ultima verifica: 28 settembre 2026._
 
 <!--i:eti-award-->
 ## Cosa fa meglio Adobe

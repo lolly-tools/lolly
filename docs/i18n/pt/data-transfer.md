@@ -7,7 +7,7 @@ Esta é a especificação do formato para quem cria shells, ferramentas ou scrip
 ![Os dois botões que transferem uma instalação inteira: Export my data grava um zip, Import data o lê de volta](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=.store-move%3Ediv%3Anth-of-type%282%29%2C.store-move%3Ep%3Alast-of-type%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dmove%5D%3Esummary&walker=1&format=svg&cropSelector=%5Bdata-store-group%3Dmove%5D&dark=1&filename=pd-transfer-controls)
 
 ::: note Escopo
-Um pacote carrega *dados do usuário*, não ferramentas do catálogo. As ferramentas e os recursos do catálogo são sincronizados separadamente e pressupõe-se que estejam presentes no destino, no pior caso em uma versão superior. Ferramentas criadas por um usuário viajam dentro de `profile.json`. A importação nunca instala nem atualiza uma ferramenta do catálogo.
+Um pacote contém *dados do usuário*, não ferramentas do catálogo. As ferramentas e os ativos do catálogo são sincronizados à parte, e supõe-se que estejam presentes no destino, no máximo em uma versão mais alta. As ferramentas criadas por um usuário ficam em `profile.json`. Uma importação nunca instala nem atualiza uma ferramenta do catálogo.
 :::
 
 <!--i:eti-badge-check-->
@@ -27,19 +27,19 @@ O download recebe o nome de seu proprietário: `LollyTools-<First>-<Last>-<YYYY-
 
 | Caminho | Obrigatório | Conteúdo |
 |---|---|---|
-| `manifest.json` | sim | Id do formato, versões, contagens e integridade por parte. Um leitor lê este arquivo primeiro. |
-| `profile.json` | quando definido | O registro `me` do usuário: nome, contato, referência à foto de perfil e flags, mais pastas, Trash, planos de projeto, templates do usuário e ferramentas criadas pelo usuário, favoritos, ferramentas ocultas, idioma e escolha de emojis. Lido via `host.profile`. |
-| `sessions.json` | sim | Todas as sessões salvas: slot, id e versão da ferramenta, rótulo, miniatura (URL de dados) e dados de entrada completos. Lido via `host.state`. |
-| `assets.json` | sim | Metadados de cada recurso enviado (imagens, fontes, tokens de marca, logotipos, cópias salvas de downloads), cada um apontando para seus bytes em `assets/blobs/`. |
-| `assets/blobs/<n>.<ext>` | por recurso | Os bytes brutos do recurso, armazenados sem compressão porque a maioria já está em formatos comprimidos. A extensão é cosmética; o tipo MIME em `assets.json` é o que vale. |
-| `assets/blobs/<n>.c2pa` | quando presente | Content Credentials extraídas como bytes binários exatos, referenciadas por `_credentialFile` no registro do recurso. Não são chaves de assinatura do dispositivo. |
+| `manifest.json` | sim | Id do formato, versões, contagens e integridade de cada parte. Um leitor lê este arquivo primeiro. |
+| `profile.json` | quando definido | O registro `me` do usuário: nome, contato, referência da foto de perfil e opções, além de pastas, Lixeira, projetos-base, modelos do usuário e ferramentas criadas por ele, favoritos, ferramentas ocultas, idioma e escolha de emoji. Lido por `host.profile`. |
+| `sessions.json` | sim | Todas as sessões salvas: slot, id e versão da ferramenta, rótulo, miniatura (data URL) e dados completos dos campos. Lido por `host.state`. No dispositivo, cada imagem é armazenada uma única vez, pelo hash dos seus bytes, e o backup grava a mesma data URL que uma versão antiga gravava, então uma versão antiga a restaura sem alteração. |
+| `assets.json` | sim | Metadados de cada ativo enviado (imagens, fontes, tokens da marca, logotipos, cópias salvas de downloads), cada um apontando para seus bytes em `assets/blobs/`. |
+| `assets/blobs/<n>.<ext>` | por ativo | Os bytes brutos do ativo, armazenados sem compressão porque a maioria já está em formatos comprimidos. A extensão é só informativa; o que vale é o tipo MIME em `assets.json`. |
+| `assets/blobs/<n>.c2pa` | quando presente | Content Credentials extraídas como bytes binários exatos, referenciadas por `_credentialFile` no registro do ativo. Não são chaves de assinatura do dispositivo. |
 | `design-systems.json` | quando presente | Os sistemas de design criados ou adicionados nesta instalação, como `{ active, records }`. Veja [Regras de importação](#import-rules). |
-| `file-history.json` | opcional | Instantâneos versionados de recursos, relatórios de operações de arquivo concluídas e manifestos de lote completos, com uma versão própria. Fornecido pelo adaptador interno de backup `fileHistory` do shell. |
-| `revision-history.json` | opcional, backups manuais | IDs estáveis de criação, pontos de controle mantidos, miniaturas e rascunhos de recuperação atualizados continuamente. Fornecido por `host.state.history.backup` onde há suporte. |
-| `file-history/versions/` | por instantâneo | Bytes anteriores dos recursos e credenciais extraídas, exista ou não o recurso atual. |
-| `file-history/results/` | por operação concluída | Bytes exatos de saída. Nenhum arquivo original selecionado para conversão é mantido ou incluído. |
-| `prefs.json` | sim | Preferências locais do usuário: `theme`, `sidebarWidth` e a contagem de atividades `ct-metrics`. |
-| `lolly.txt` | sim | Um resumo legível do pacote (contagens, perfil, nome do arquivo) para quem abre o zip sem o Lolly. Gerado novamente em cada exportação e reconhecido na importação, então nunca conta como uma parte ignorada. É gravado depois do mapa de integridade, então o mapa não cobre este arquivo. |
+| `file-history.json` | opcional | Snapshots de ativos com versão, relatórios de operações de arquivo concluídas e manifestos completos de lotes, com uma versão própria. Fornecido pelo adaptador de backup interno `fileHistory` do shell. |
+| `revision-history.json` | opcional, backups manuais | IDs de criação estáveis, pontos de verificação mantidos, miniaturas e rascunhos contínuos de recuperação. Fornecido por `host.state.history.backup` onde houver suporte. |
+| `file-history/versions/` | por snapshot | Bytes anteriores dos ativos e credenciais extraídas, exista ou não o ativo atual. |
+| `file-history/results/` | por operação concluída | Bytes de saída exatos. Nenhum arquivo original selecionado para conversão é mantido ou incluído. |
+| `prefs.json` | sim | Preferências locais do usuário: `theme`, `sidebarWidth` e a contagem de atividade `ct-metrics`. |
+| `lolly.txt` | sim | Um resumo legível do pacote (contagens, perfil, nome do arquivo) para quem abrir o zip sem o Lolly. Gerado de novo a cada exportação e reconhecido na importação, então nunca conta como parte ignorada. É gravado depois do mapa de integridade, portanto o mapa não cobre este arquivo. |
 
 ::: details Como a exportação grava o zip
 A exportação grava o zip uma parte por vez (`shells/web/src/lib/zip-stream.ts`). Uploads, resultados salvos e versões salvas de recursos são lidos em fatias de 4 MiB, nunca por inteiro. Os resultados e as versões salvos são primeiro conferidos com seu SHA-256 registrado. Depois, cada arquivo é lido para obter sua soma de verificação e seu resumo de integridade, e o zip referencia o arquivo onde ele está.
@@ -90,10 +90,10 @@ Dois números de versão permitem que o formato cresça sem deixar instalações
 
 ![Uma mudança no formato do pacote é aditiva, que leitores antigos podem ignorar, ou quebra a compatibilidade, quando uma importação incorreta corrompe dados. Uma mudança aditiva incrementa formatVersion e mantém minReader; uma mudança que quebra a compatibilidade incrementa formatVersion e aumenta minReader. Um leitor importa quando minReader é no máximo igual à sua própria versão.](/info/diagrams/concepts/backup-version-gate.svg)
 
-- Um leitor importa um pacote quando `manifest.minReader` é no máximo igual à sua própria versão de leitor. Ele recusa, com "precisa de uma versão mais nova do app", apenas quando o pacote exige um leitor mais novo.
-- Uma mudança **aditiva**, como uma nova parte opcional ou um novo campo opcional no manifesto, incrementa `formatVersion` e mantém `minReader`. Apps mais antigos ainda importam todas as partes que reconhecem, e as partes que não reconhecem são informadas como ignoradas, sem serem descartadas silenciosamente.
-- Uma mudança **que quebra a compatibilidade**, em que a importação incorreta de uma parte corrompe dados ou uma parte opcional se torna obrigatória, aumenta `minReader`. Apps mais antigos então recusam sem problemas em vez de importar algo que não conseguem processar. Apps mais antigos então recusam o pacote sem problemas.
-- Se um pacote futuro define `formatVersion`, mas deixa `minReader` de fora, os leitores passam a usar `formatVersion` para decidir se podem importar e tratam a mudança como uma quebra de compatibilidade.
+- Um leitor importa um pacote quando `manifest.minReader` é no máximo a versão de leitor dele. Ele só recusa, com “needs a newer version of the app”, quando o pacote exige um leitor mais novo.
+- Uma mudança **aditiva**, como uma nova parte opcional ou um novo campo opcional do manifesto, aumenta `formatVersion` e não mexe em `minReader`. Apps mais antigos ainda importam todas as partes que reconhecem, e as que não reconhecem são informadas como ignoradas, não descartadas em silêncio.
+- Uma mudança **incompatível**, em que a importação errada de uma parte corrompe dados ou uma parte opcional passa a ser obrigatória, aumenta `minReader`. Os apps mais antigos então recusam o pacote em vez de importar algo que não conseguem tratar.
+- Se um pacote futuro definir `formatVersion` mas deixar `minReader` de fora, os leitores passam a decidir por `formatVersion` e tratam a mudança como incompatível.
 
 ::: note Regra prática para autores
 Se todos os leitores existentes ainda funcionariam corretamente ao ignorar seu acréscimo, a mudança é aditiva: incremente `formatVersion` e mantenha `minReader`. Caso contrário, aumente `minReader`.
@@ -113,8 +113,8 @@ O manifesto não lista a si próprio nem o `lolly.txt` gerado novamente.
 
 Uma importação roda em um de dois modos.
 
-- **Merge** é o que **Import data…** e a primeira adesão à sincronização, **Bring it to this device**, fazem. Os dados no destino permanecem, e nada fora do pacote é alterado.
-- **Replace** é o que a sincronização de dispositivos usa para mantê-los alinhados. Ela usa o registro de perfil, as preferências, as sessões, as imagens e a escolha do sistema de design ativo da cópia sincronizada. Remove apenas itens que outro dispositivo excluiu desde a última sincronização. Restaurar uma cópia anterior primeiro salva o dispositivo, depois faz o dispositivo corresponder a essa cópia e remove tudo o que a cópia não contém. [Sincronize seus dispositivos](/info/sync.html) cobre o que uma pessoa vê.
+- **Mesclar** é o que fazem **Importar dados…** e a primeira entrada no Sync, **Trazer para este dispositivo**. Os dados do destino ficam, e nada fora do pacote é tocado.
+- **Substituir** é o que o Sync usa para manter os dispositivos iguais. Ele pega da cópia sincronizada o registro de perfil, as preferências, as sessões, as imagens e a escolha do sistema de design ativo. Só remove itens que outro dispositivo excluiu desde a última sincronização. Restaurar uma cópia anterior primeiro salva o dispositivo, depois o deixa igual àquela cópia e remove tudo o que não está nela. [Sincronizar seus dispositivos](/info/sync.html) mostra o que a pessoa vê.
 
 Uma mesclagem trata cada tipo de dado assim:
 
@@ -132,28 +132,28 @@ Uma mesclagem trata cada tipo de dado assim:
 
 **As sessões salvas se vinculam novamente às suas imagens de forma automática.** As referências aos recursos são mantidas por id. A ponte as resolve novamente depois que as imagens são restauradas, porque URLs `blob:` não sobrevivem a um recarregamento.
 
-**Os registros de histórico nunca mudam depois de gravados.** Uma importação repetida de versões de recursos e IDs de operações não acrescenta nada, e um ID que já identifica bytes ou histórico diferentes é recusado, não sobrescrito. Reimportar um recurso atual idêntico mantém sua versão, e um recurso atual alterado deve carregar uma versão diferente.
+**Os registros do histórico nunca mudam depois de gravados.** Uma importação repetida de versões de ativos e ids de operações não adiciona nada, e um id já usado para outros bytes ou outro histórico é recusado, não sobrescrito. Reimportar um ativo atual idêntico mantém a versão dele, e um ativo atual alterado precisa ter uma versão diferente.
 
-**O histórico de criação tem mais algumas regras.** Uma criação cujo slot o destino usa para uma criação diferente é adicionada como uma criação separada, e uma criação em Trash no destino permanece ali. Um id de ponto de controle que identifica conteúdo diferente no destino mantém o do destino. Um arquivo compactado que falha em suas próprias verificações interrompe a importação antes de qualquer mudança em perfil, sessão, recurso ou preferência, e uma importação repetida idêntica não usa armazenamento adicional.
+**O histórico de criação tem mais algumas regras.** Uma criação cujo slot o destino usa para outra criação é adicionada como uma criação separada, e uma criação que está na Lixeira do destino continua lá. Quando o id de um checkpoint é usado para outro conteúdo no destino, fica o do destino. Um arquivo que falha nas próprias verificações interrompe a importação antes que mude qualquer perfil, sessão, ativo ou preferência, e uma importação repetida e idêntica não ocupa mais espaço.
 
 **O resumo informa o que aconteceu.** Toda importação retorna `profile`, `sessions`, `userAssets`, `prefs`, `skipped` e `failedAssets`.
 
-- `failedAssets` conta recursos enviados que não puderam ser restaurados, por exemplo porque o armazenamento do dispositivo está cheio.
-- `skipped` conta partes de um gravador mais novo que esta compilação não reconheceu. O app mostra a contagem ("… · N itens mais novos ignorados").
-- Com histórico de arquivos, o resumo acrescenta `assetVersions`, `fileOperations`, `fileBatches` e `failedHistory`. A falta de espaço de armazenamento ou um conflito de ID imutável pode causar uma restauração parcial, e o app então orienta a pessoa a manter o backup de origem.
-- Com histórico de criação, acrescenta `revisions` e `recoveryDrafts`, contando apenas o que esta importação adicionou, e `added`, `kept`, `replaced`, `copies` e `hidden` para indicar como cada criação foi mesclada. `skippedCheckpoints` conta pontos de controle cujo id identifica conteúdo diferente no destino, e `historyLeftOut` conta pontos de controle e rascunhos mais antigos que não couberam no espaço de histórico do dispositivo.
-- Uma importação por substituição acrescenta `removed` e `failedRemovals`.
+- `failedAssets` conta os ativos enviados que não puderam ser restaurados, por exemplo porque o armazenamento do dispositivo está cheio.
+- `skipped` conta as partes de um gravador mais novo que esta versão não reconheceu. O app mostra a contagem (“… · N newer items skipped”).
+- Com o histórico de arquivos, o resumo adiciona `assetVersions`, `fileOperations`, `fileBatches` e `failedHistory`. A falta de espaço ou um conflito de id imutável pode causar uma restauração parcial, e o app então pede que a pessoa guarde o backup de origem.
+- Com o histórico de criação, ele adiciona `revisions` e `recoveryDrafts`, que contam só o que esta importação adicionou, e `added`, `kept`, `replaced`, `copies` e `hidden`, que dizem como cada criação foi mesclada. `skippedCheckpoints` conta os checkpoints cujo id é usado para outro conteúdo no destino, e `historyLeftOut` conta os checkpoints e rascunhos mais antigos que não couberam no espaço de histórico do dispositivo.
+- Uma importação que substitui adiciona `removed` e `failedRemovals`.
 
 A restauração não é uma única transação entre os armazenamentos de perfil, sessões, recursos e histórico. A sincronização na nuvem **não** avança sua revisão aplicada após uma restauração parcial ou não suportada, então a cópia continua disponível para tentar de novo.
 
 <!--i:eti-unlink-->
 ## O que não é transferido
 
-- **Caches do catálogo** (metadados e blobs de recursos baixados, o índice de ferramentas), que o destino sincroniza de novo.
-- **Ferramentas e recursos do catálogo**, que se supõe já estarem no destino. Tokens de marca, fontes e logotipos que o usuário adicionou são recursos do usuário e são transferidos.
-- **URLs `blob:` e de objetos**, que a ponte recria ao carregar.
-- **Originais de conversão, concessões de execução ativas e segredos de acesso ou assinatura locais da máquina.** Isso não é histórico portátil. Um resultado salvo é uma cópia. Isso não significa que houve backup da fonte original.
-- **O contador de sequência de exportação**, o contador diário para nomear downloads em `localStorage` (`lolly-export-seq`). Ele fica fora de `PREF_KEYS`, então nunca é transferido em um pacote.
+- **Caches do catálogo** (metadados e blobs de ativos baixados, o índice de ferramentas), que o destino sincroniza de novo.
+- **Ferramentas e ativos do catálogo**, que se supõe estarem no destino. Os tokens de marca, as fontes e os logotipos que o usuário adicionou são ativos dele e são incluídos.
+- **URLs `blob:` e de objetos**, que a ponte gera de novo ao carregar.
+- **Originais de conversões, concessões de execução ativas e segredos de acesso ou assinatura locais da máquina.** Isso não é histórico portátil. Um resultado salvo é uma cópia. Não quer dizer que a origem tem backup.
+- **O contador de sequência de exportação**, o contador diário que nomeia os downloads em `localStorage` (`lolly-export-seq`). Ele fica fora de `PREF_KEYS`, então nunca está em um pacote.
 
 O medidor de armazenamento mostra a mesma divisão. Saved sessions, My images e File results & versions entram em um pacote. O cache de recursos, as prévias de ferramentas e os itens fixados para uso offline podem ser recriados e ficam de fora.
 
@@ -162,7 +162,7 @@ O medidor de armazenamento mostra a mesma divisão. Saved sessions, My images e 
 <!--i:eti-building-->
 ## Dados da organização com o Lolly Work
 
-Este pacote faz backup da biblioteca pessoal do dispositivo. Um pacote não é um backup de uma instância do **Lolly Work**. Contas da organização, políticas de acesso, projetos compartilhados, versões do catálogo, aprovações, trabalhos de renderização e registros de auditoria ficam nesse serviço. Reconecte-se e entre para recuperar o acesso ao trabalho compartilhado. Importar um pacote pessoal não concede esse acesso.
+Este pacote faz backup da biblioteca pessoal do dispositivo. Um pacote não é um backup de uma instância do **Lolly Work**. Contas da organização, políticas de acesso, projetos compartilhados, versões do catálogo, aprovações, tarefas de renderização e registros de auditoria são guardados por esse serviço. Conecte-se de novo e faça login para voltar a ter acesso ao trabalho compartilhado. Importar um pacote pessoal não concede esse acesso.
 
 Os operadores fazem backup, retêm e apagam dados do servidor com os guias do próprio Lolly Work: [Backup e restauração](/info/work-operations.html#backup-and-restore) e [Armazenamento e ciclo de vida dos dados do Lolly Work](/info/work-data-lifecycle.html). Limpar ou exportar um dispositivo não executa nenhuma dessas operações no servidor.
 
@@ -173,18 +173,18 @@ Os operadores fazem backup, retêm e apagam dados do servidor com os guias do pr
 
 Dois shells ficam fora dessa garantia:
 
-- A **CLI de execução única** não tem nada para levar: seu estado fica na memória e dura uma invocação.
-- A **TUI** mantém o estado em `~/.lolly` (sessões, pastas, perfil). Sua visualização Profile grava um arquivo de backup próprio, mais simples: `saved-state/<slot>.json` por sessão mais `profile.json` e `folders.json`, sem manifesto, sem `formatVersion` nem `minReader` e sem mapa de integridade. Um leitor deste formato rejeita esse arquivo como "não é um backup do Lolly", embora os nomes sejam parecidos (`lolly-backup-<stamp>.zip`). Unificar os dois é uma lacuna conhecida.
+- A **CLI de execução única** não tem nada para exportar: o estado dela fica na memória e dura uma invocação.
+- A **TUI** guarda o estado em `~/.lolly` (sessões, pastas, perfil). A tela Profile grava um backup próprio, mais simples: `saved-state/<slot>.json` por sessão, mais `profile.json` e `folders.json`, sem manifesto, sem `formatVersion` nem `minReader` e sem mapa de integridade. Um leitor deste formato rejeita esse arquivo como “not a Lolly backup”, embora os nomes sejam parecidos (`lolly-backup-<stamp>.zip`). Unificar os dois é uma lacuna conhecida.
 
 <!--i:eti-clock-->
 ## Ainda não portáteis
 
-Novos tipos de dados portáteis podem entrar depois como partes adicionais (um novo `formatVersion`, o mesmo `minReader`). Os sistemas de design já são transferidos assim, como `design-systems.json` mais seus recursos do usuário.
+Novos tipos de dados portáteis podem entrar depois como partes aditivas (um novo `formatVersion`, o mesmo `minReader`). Os sistemas de design já são incluídos assim, como `design-systems.json` mais os ativos de usuário deles.
 
-Dois nomes estão reservados para dados que ainda não são transferidos:
+Dois nomes estão reservados para dados que ainda não fazem parte de um pacote:
 
-- **`tokens.json`** levaria um documento de tokens de design [W3C DTCG](https://tr.designtokens.org/format/) com seus grupos, conjuntos e temas, o formato que o [Penpot importa e exporta](https://help.penpot.app/user-guide/design-systems/design-tokens/). Os tokens de marca do próprio usuário já são transferidos como o recurso `user/tokens/brand` em `assets.json`, e os tokens de um sistema de design são transferidos com seu registro.
-- **`penpot/`** está reservado para um arquivo Penpot ingerido, ou seu subconjunto relevante para o Lolly, disponibilizado como ferramenta.
+- **`tokens.json`** teria um documento de tokens de design [W3C DTCG](https://tr.designtokens.org/format/) com os grupos, conjuntos e temas dele, o formato que o [Penpot importa e exporta](https://help.penpot.app/user-guide/design-systems/design-tokens/). Os tokens de marca do próprio usuário já estão em `assets.json` como o ativo `user/tokens/brand`, e os tokens de um sistema de design estão no registro dele.
+- **`penpot/`** está reservado para um arquivo do Penpot importado, ou a parte dele que interessa ao Lolly, apresentado como uma ferramenta.
 
 <!--i:eti-history-->
 ## Partes de histórico
@@ -192,23 +192,23 @@ Dois nomes estão reservados para dados que ainda não são transferidos:
 As duas partes de histórico são opcionais e têm versões próprias.
 
 ::: details Histórico de criação (v3)
-Backups manuais de uma instalação web com histórico de criação incluem `revision-history.json`, com seu próprio esquema `{ version: 1, documents, revisions, recoveries }`. Ele leva os IDs mantidos, snapshots canônicos das entradas, marcadores de versão, prévias raster e rascunhos separados por gravador. O adaptador de histórico captura as sessões atuais e suas revisões mais recentes em uma única transação de leitura, e `sessions.json` usa os mesmos snapshots atuais para leitores mais antigos.
+Os backups manuais de uma instalação web com histórico de criação incluem `revision-history.json`, com um esquema próprio, `{ version: 1, documents, revisions, recoveries }`. Ele tem os ids mantidos, instantâneos canônicos dos campos, carimbos de versão, prévias raster e os rascunhos separados de cada gravador. O histórico também guarda prévias em SVG no dispositivo; elas ficam fora do arquivo, para que todos os leitores do formato o aceitem. Quando o arquivo não inclui a imagem atual de uma sessão, a imagem vai na linha da sessão em `sessions.json`, como a data URL em `thumb`, e uma restauração devolve a imagem ao estado dessa sessão. Versões anteriores à 1.2.2 ignoram essa linha, como ignoram todas as linhas que o arquivo inclui, e restauram a sessão sem a imagem. O adaptador de histórico captura as sessões atuais e a versão mais recente de cada uma em uma única transação de leitura, e `sessions.json` usa os mesmos instantâneos para leitores mais antigos.
 
 A restauração verifica SHA-256 e contagens de bytes da carga útil, identidades únicas, relações entre documentos e revisões mais recentes, ancestralidade, carimbos de data e hora, tipos de prévia e limites antes de gravar o arquivo em uma única transação. Referências a revisões ancestrais compactadas podem estar ausentes. O trabalho atual existente nunca é substituído silenciosamente: quando uma criação está nos dois lados, o lado que não é mantido como atual vira um rascunho protegido.
 
-O arquivo tem um limite de transferência de 384 MiB. Os limites de armazenamento são aplicados sem truncar os pontos de verificação mantidos. A exportação grava `revision-history.json` e `sessions.json` em blocos, com os mesmos bytes que uma única chamada de `JSON.stringify` produz, então o texto do arquivo nunca é mantido inteiro em memória. Um arquivo de histórico que ultrapassaria o limite é descartado no momento em que o ultrapassa e, daí em diante, apenas contabilizado. O arquivo é então gerado de novo sem seus pontos de verificação automáticos mais antigos, e o resumo da exportação os contabiliza como `checkpointsLeftOut`, ou o arquivo é recusado.
+O arquivo tem um limite de transferência de 384 MiB. Os limites de armazenamento são aplicados sem truncar os checkpoints mantidos. A exportação grava `revision-history.json` e `sessions.json` em blocos, com os mesmos bytes que um único `JSON.stringify` produz, então o texto completo do arquivo nunca fica na memória. Um arquivo de histórico que passaria do limite é descartado nesse momento e, dali em diante, só é contado. O arquivo é então gerado de novo sem os checkpoints automáticos mais antigos, e o resumo da exportação os conta como `checkpointsLeftOut`, ou o arquivo é recusado.
 
 Um shell sem essa capacidade restaura as sessões comuns e informa que a parte de histórico foi ignorada. O histórico nativo no sistema de arquivos continua sem suporte até que seu adaptador forneça transações duráveis de histórico. Convidados em uma colaboração privada não têm histórico durável nem arquivo de recuperação.
 
 A sincronização de snapshots pessoais deixa o histórico de criação de fora. Aplicar um snapshot a um documento local com histórico mantém seu estado de trabalho anterior como um rascunho de recuperação separado e invalida o token de gravação de qualquer editor aberto. Seus pontos de verificação imutáveis ficam no dispositivo. Isso protege o histórico local durante a substituição por um snapshot. Não mescla históricos simultâneos de dispositivos.
 
-As referências históricas a recursos são mantidas, mas a renderização ainda resolve os recursos pela biblioteca existente no destino. Este arquivo ainda não garante os bytes exatos dos recursos antigos nem as renderizações antigas das ferramentas. Os bytes das versões de recursos e dos resultados de arquivos são transferidos em sua própria parte do backup.
+As referências históricas a ativos são mantidas, mas a renderização ainda busca os ativos na biblioteca que existe no destino. Este arquivo ainda não garante os bytes exatos dos ativos antigos nem as renderizações antigas das ferramentas. Os bytes das versões de ativos e dos resultados de arquivos ficam em uma parte própria do backup.
 :::
 
 ::: details Versões salvas e resultados de arquivos (v2)
-A parte opcional de histórico contém `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, e os leitores também aceitam a estrutura anterior history-v1, sem lotes. Cada snapshot informa o ID estável do recurso e a versão exata, a hora em que foi salvo, o tamanho em bytes e o SHA-256 hexadecimal, além de um registro de recurso cujos `_file` e `_credentialFile` opcional apontam para partes binárias. As operações levam os dados do arquivo original, a solicitação, o relatório, os carimbos de data e hora e o resultado opcional `_file`. Nomes de backends de armazenamento, identificadores OPFS e concessões de execução não são transferidos. Leitores que conhecem apenas o histórico v1 recusam a nova versão do histórico antes de importar, então a associação a lotes nunca é descartada silenciosamente.
+A parte opcional de histórico contém `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, e os leitores também aceitam o formato anterior history-v1, sem lotes. Cada instantâneo dá o id estável do ativo e a versão exata, a hora em que foi salvo, o tamanho em bytes e o SHA-256 em hexadecimal, além de um registro do ativo cujos `_file` e `_credentialFile`, este opcional, apontam para partes binárias. As operações incluem os dados do arquivo original, a solicitação, o relatório, as datas e horas e o `_file` opcional do resultado. Nomes de backends de armazenamento, identificadores OPFS e concessões de execução não são incluídos. Leitores que só aceitam o histórico v1 recusam a nova versão antes de importar, então a associação a um lote nunca é descartada em silêncio.
 
-Os manifestos de lote registram cada fonte selecionada antes do processamento, incluindo arquivos nunca lidos, membros cancelados, falhas ao reservar espaço para resultados e trabalho interrompido. Cada membro tem um ID de operação estável, referência e dados da fonte, nome de saída solicitado e relatório final. Uma fonte não lida tem dados declarados, não um resumo criptográfico inventado. A importação valida a identidade do membro e a consistência com qualquer relatório de operação incluído. Os relatórios do Lolly Batch continuam disponíveis quando resultados individuais foram removidos, mas um recibo não significa que seus bytes de saída ainda estão armazenados.
+Os manifestos de lote registram todas as origens selecionadas antes do processamento, inclusive arquivos nunca lidos, membros cancelados, falhas ao reservar espaço para resultados e trabalho interrompido. Cada membro tem um id de operação estável, a referência e os dados da origem, o nome de saída pedido e o relatório final. Uma origem não lida tem dados declarados, não um hash inventado. A importação valida a identidade dos membros e a coerência com qualquer relatório de operação incluído. Os relatórios do Lolly Batch continuam disponíveis quando resultados individuais já foram removidos, mas um recibo não significa que os bytes do resultado ainda estão guardados.
 
 - **Validação primeiro.** Cada registro de histórico, relatório e arquivo referenciado conhecido é validado antes de qualquer gravação de importação de perfil ou recurso. Bytes ausentes e divergências de SHA-256 causam falha mesmo quando o envelope não tem mapa de integridade. As credenciais extraídas continuam como arrays de bytes, incluindo importações de gravadores antigos que as serializavam como objetos com chaves numéricas.
 - **Trabalho em execução.** Operações em execução viram registros interrompidos no backup, com um relatório de falha e sem resultado. A restauração nunca reinicia trabalho em segundo plano nem importa uma concessão ativa. Tentar de novo exige selecionar o arquivo original outra vez, verificado contra seu SHA-256 registrado quando disponível.
@@ -220,7 +220,7 @@ Os manifestos de lote registram cada fonte selecionada antes do processamento, i
 - **Onde as pessoas veem isso.** **Convert → Recent file operations** mostra o uso do histórico, relatórios, downloads e o gerenciador de versões, que também encontra versões anteriores de recursos excluídos da biblioteca. Restaurar um snapshot cria uma nova versão atual e mantém o snapshot selecionado. **Settings → Preferences → Storage** contabiliza resultados e versões separadamente dos caches descartáveis.
 - **Limpeza.** A limpeza explícita de arquivos temporários remove apenas bytes que pertencem a operações e não têm referências. Os registros atuais protegem seus arquivos, e arquivos OPFS recentes têm um período de tolerância de uma hora. Resultados salvos e snapshots de recursos não são apagados automaticamente.
 
-Leitores mais antigos ainda aceitam o envelope v2 (`minReader: 1`) e restauram as partes que conhecem, contabilizando as partes de histórico não suportadas como ignoradas. A recuperação completa do histórico exige um shell com o adaptador `fileHistory`, um ponto de integração dentro do shell, não uma capacidade `HostV1` voltada às ferramentas. A restauração real entre dois dispositivos é coberta pela verificação local em Chromium. A recuperação em apps instalados para desktop, iOS e Android ainda precisa passar por aceitação separada.
+Leitores mais antigos ainda aceitam o envelope v2 (`minReader: 1`) e restauram as partes que reconhecem, contando as partes de histórico sem suporte como ignoradas. A recuperação completa do histórico precisa de um shell com o adaptador `fileHistory`, que é interno ao shell, não um recurso do `HostV1` voltado às ferramentas. A restauração real entre dois dispositivos é coberta pela verificação local no Chromium. A recuperação nos apps instalados em computador, iOS e Android ainda precisa ser aceita à parte.
 :::
 
 <!--i:eti-code-->

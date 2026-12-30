@@ -1,63 +1,55 @@
 # Ihre Arbeit finden und wiederherstellen
 
-Finden Sie ein nie gespeichertes Design, eine heruntergeladene Datei, die Version von letzter Woche oder Ihre Arbeit nach dem Löschen der Browserdaten. Beginnen Sie mit der Tabelle.
-
-Persönliche Arbeit bleibt in dem Browser oder der App, in dem oder der Sie sie erstellt haben, auf diesem Gerät, sofern Sie [Sync](/info/sync.html) nicht aktivieren. Eine Organisation, die das optionale Lolly Work nutzt, hält außerdem **Team projects** auf ihrem Server vor.
+Lolly behält Ihre Arbeit in dem Browser oder der App, die Sie verwendet haben. Suchen Sie Ihren Fall in der Tabelle:
 
 | Was Sie getan haben | Wo Sie suchen |
 |---|---|
-| **Save as** oder **Save** gedrückt | **Projects** |
-| **Download** gedrückt | Die Downloads Ihres Browsers und eine Kopie in **Assets** |
-| Keines von beiden, in einem [Tool, das während der Arbeit speichert](#which-tools-save-as-you-work) | **Projects** und **History** |
-| Keines von beiden, in einem Tool, das dies nicht tut | Nur der Tab, in dem Sie gearbeitet haben, bis Sie ihn schließen |
-| In der App gelöscht | **Trash**, in **Projects**, **Assets** oder **Settings → Storage**, für 30 Tage |
+| **Speichern unter** oder **Speichern** gedrückt | [**Projekte**](#find-something-you-saved) |
+| **Herunterladen** gedrückt | Ihr [Download-Ordner](#find-a-file-you-downloaded) und **Assets** |
+| Nicht gespeichert, in einem [Tool, das während der Arbeit speichert](#which-tools-save-as-you-work) | **Projekte** und [**Verlauf**](#go-back-to-an-earlier-version) |
+| Nicht gespeichert, in einem anderen Tool | Der Tab, in dem Sie gearbeitet haben, bis Sie ihn schließen |
+| In der App gelöscht | [**Papierkorb**](#get-back-something-you-deleted), 30 Tage lang |
 
 ::: figure find-your-work-places
-Wo Ihre Arbeit liegt: Der Speicher des Browsers enthält Projects, History und Trash; Downloads landen in den Ordnern Ihres Geräts; Sync und eine Sicherungsdatei sind die Kopien außerhalb des Browsers.
+Wo Lolly Ihre Arbeit aufbewahrt
 :::
 
-::: details Geteilte Arbeit in Lolly Work finden (optional)
-Öffnen Sie das Lolly Ihrer Organisation, melden Sie sich an und sehen Sie unter **Projects → Team projects** nach. Diese Instanz enthält geteilte Sitzungen und zeigt diejenigen, auf die Sie Zugriff haben. Die Anmeldung auf einem anderen Gerät kann den Zugriff auf diese Sitzungen wiederherstellen. Sie stellt weder Ihre persönliche Bibliothek noch Ihre Gerätesicherung wieder her.
+Wenn [Sync](/info/sync.html) eingeschaltet ist, haben auch Ihre anderen Geräte Ihre Arbeit.
 
-Warten Sie bei einer [Zusammenarbeit über Lolly Work](/info/collaborate.html#collabs-through-lolly-work-optional) vor dem Verlassen auf **Saved to work**. Wenn ein geteiltes Projekt fehlt, prüfen Sie, ob Sie mit der richtigen Instanz verbunden sind, und fragen Sie deren Betreiber nach Zugriff oder Aufbewahrung. Das Löschen der Browserdaten entfernt lokale Kopien, nicht die Serverkopie der Organisation. Siehe [Lolly in Ihrer Organisation verwenden](/info/organisation.html).
+::: details Geteilte Arbeit in Lolly Work finden (optional)
+Melden Sie sich beim Lolly Ihrer Organisation an und sehen Sie unter **Projekte → Teamprojekte** nach. Sie sehen die Sitzungen, auf die Sie Zugriff haben, auf jedem Gerät. Ihre persönliche Arbeit kommt durch die Anmeldung nicht zurück.
+
+Warten Sie bei einer [Zusammenarbeit über Lolly Work](/info/collaborate.html#collabs-through-lolly-work-optional) auf **Saved to work**, bevor Sie gehen. Wenn ein geteiltes Projekt fehlt, prüfen Sie, ob Sie im richtigen Arbeitsbereich sind, und fragen Sie dann den Betreiber nach dem Zugriff. Das Löschen der Browserdaten entfernt die Kopie auf dem Server der Organisation nicht.
 :::
 
 <!--i:eti-search-->
 ## Etwas Gespeichertes finden
 
-1. Drücken Sie oben links im Tool auf **Home**.
-2. Öffnen Sie den Tab **Projects** oben auf dem Startbildschirm (auf einem Smartphone das Ordnersymbol).
-3. Alles, was Sie in **My library** gespeichert haben, liegt auf dem ersten Bildschirm. Jedes Projekt ist ein Ordner. Um alle Ordner zu durchsuchen, geben Sie unten auf dem Bildschirm etwas in **Search all projects…** ein.
+1. Drücken Sie oben links im Tool auf **Start**.
+2. Öffnen Sie den Tab **Projekte**, auf einem Smartphone das Ordnersymbol.
+3. Öffnen Sie den Ordner des Projekts, oder tippen Sie in die Suchleiste am unteren Bildschirmrand.
 
-Ein Element erhält den Dateinamen, den Sie im Export-Panel eingegeben haben. Ohne Dateinamen erhält es den Namen seines Tools, etwa **QR Code**. Wenn Sie das Element öffnen, werden alle Einstellungen wiederhergestellt. Zum Speichern neuer Arbeit siehe [Speichern & Fortsetzen](/info/using.html#saving-continuing).
+Ein Element trägt den Dateinamen, den Sie eingegeben haben, oder sonst den Namen seines Tools. Wenn Sie es öffnen, sind alle Einstellungen wieder da.
 
-::: note Nicht in Projects?
-- Vielleicht liegt es in **Trash**: siehe [Etwas Gelöschtes zurückholen](#get-back-something-you-deleted).
-- Ein anderer Browser, ein privates Fenster oder ein anderes Gerät beginnt leer, sofern Sie nicht [Sync](/info/sync.html) verwenden oder [Ihre Arbeit übertragen](#move-your-work-to-another-device).
-- Wenn Sie nur **Download** gedrückt haben, siehe [Eine heruntergeladene Datei finden](#find-a-file-you-downloaded).
-:::
+Wenn Sie ein Element nicht finden:
 
-::: details Mit Projects arbeiten
-Sie können die Ansicht **Projects** auch über **Settings → Storage → Saved sessions → Organise in Projects** öffnen. Sie funktioniert wie ein Dateimanager:
+- Sehen Sie im [Papierkorb](#get-back-something-you-deleted) nach.
+- Die Suche in einem Ordner umfasst diesen Ordner und seine Unterordner. Wählen Sie **Alle Projekte durchsuchen …**, um auch im Rest zu suchen.
+- Ein anderer Browser, ein privates Fenster oder ein anderes Gerät beginnt leer. Verwenden Sie [Sync](/info/sync.html), oder [übertragen Sie Ihre Arbeit](#move-your-work-to-another-device).
+- Prüfen Sie, welches Konto und welcher Arbeitsbereich geöffnet sind.
 
-![Projects, bevor etwas gespeichert wurde: die Kacheln New folder, New asset und Templates, die History-Uhr oben rechts und die Leiste Search all projects am unteren Rand](/t/url-shot?url=%2F%23%2Fp&width=1440&height=900&dpi=192&waitMs=1200&walker=1&format=svg&localize=1&dark=1&filename=projects)
-<!--
-SHOT NOTE (projects): build-docs-shots.ts gives every shot a fresh browser
-context with no storage seeding, so this frame is always the empty Projects
-root. The alt says so. Revisit (and re-caption) if the pipeline gains a
-storage-seeding hook.
--->
+::: details Mit Projekten arbeiten
 
-- <!--i:folder--> **Verschachtelte Ordner.** Legen Sie gespeicherte Sitzungen in Ordnern ab und Ordner in weiteren Ordnern, beliebig tief. Erstellen Sie einen Ordner, benennen Sie ihn um oder ziehen Sie eine Kachel auf einen Ordner, um sie zu verschieben. Eine Pfadnavigation führt Sie wieder nach oben. Ohne Ordner gespeicherte Sitzungen liegen auf der obersten Ebene von **Projects**.
-- <!--i:clock--> **Nach Ihren Wünschen sortieren.** **View options**, die Schaltfläche mit den Schiebereglern oben rechts, bietet **Grid** oder **List** und sortiert nach **Name**, **Date added**, **Last modified** (Standard), **Size** und innerhalb eines Ordners nach **By tool**. Ordner stehen immer zuerst. Sitzungen und Ordner werden jeweils innerhalb ihrer eigenen Gruppe sortiert.
-- <!--i:document--> **Neue Arbeit direkt ablegen.** **New asset** öffnet die gemeinsame Auswahl. Wählen Sie **Templates**, um mit einer gespeicherten Vorlage zu beginnen. Öffnen Sie die Vorlage zum Bearbeiten oder drücken Sie **+ Add**, um ein neues Werk sofort zu speichern.
-- <!--i:checklist--> **Mehrfachauswahl (Desktop).** Aktivieren Sie das Kontrollkästchen einer Kachel, ziehen Sie einen Auswahlrahmen über eine freie Fläche oder verwenden Sie **Umschalt/Cmd-Klick**. Öffnen Sie das Kontextmenü einer Kachel mit einem **Rechtsklick** darauf. Die Auswahlleiste bietet **Render selection**, **Move to…**, **New folder** und **Delete** (in Trash). Ihr **Edit together** öffnet zwei bis acht Sitzungen mit jeweils einem Tool nebeneinander unter einer gemeinsamen Seitenleiste. **Edit as sheet** öffnet eine beliebig große oder gemischte Auswahl als Zeilen im Raster für die Stapelverarbeitung.
-- <!--i:download--> **Einen ganzen Ordner oder eine Auswahl rendern.** **Render folder** exportiert jede gespeicherte Sitzung in einem Ordner und seinen Unterordnern als eine verschachtelte `.zip`. **Render selection** tut dasselbe für eine Mehrfachauswahl. Eine einzelne Sitzung wird als eigene Datei gerendert.
-- <!--i:link--> **Direkt zur gespeicherten Arbeit eines Tools springen.** Wählen Sie in der Tools-Galerie ein oder mehrere Tools aus und dann **View sessions** in der Auswahlleiste. Projects zeigt daraufhin nur die Sitzungen, die mit diesen Tools erstellt wurden. **Clear** stellt die vollständige Ansicht wieder her.
-- <!--i:link--> **Eine gespeicherte Sitzung teilen.** Klicken Sie mit der rechten Maustaste auf eine Sitzung (auf einem Smartphone drücken Sie **•••** auf ihrer Kachel) und wählen Sie **Share link**. Der Link öffnet die Sitzung wieder mit denselben Einstellungen. Bilder von Ihrem Gerät werden mit einem Link nicht mitgegeben. Zum vollständigen Share-Dialog siehe [Ihre Arbeit teilen](/info/using.html#sharing-your-work).
-- <!--i:pentool--> **Umbenennen oder kopieren.** Dasselbe Menü enthält **Rename**, **Duplicate** (eine Kopie im selben Ordner) und **Move to…**.
+- **Ordner.** Legen Sie Sitzungen in Ordner und Ordner in Ordner. Ziehen Sie eine Kachel auf einen Ordner, oder wählen Sie **Verschieben nach…**. Eine Meldung bietet dann **Rückgängig** an.
+- **Ansichtsoptionen**, die Schaltfläche mit den Reglern oben rechts, enthält **Raster**, **Karte** und **Liste**. Sortieren Sie nach Name, Hinzufügedatum, letzter Änderung, Größe oder, in einem Ordner, nach Tool.
+- **Neues Asset** öffnet die Auswahl. Mit **Vorlagen** beginnen Sie mit einer gespeicherten Vorlage.
+- **Mehrere auswählen …** am Computer: Haken Sie Kacheln an, ziehen Sie einen Rahmen darum oder klicken Sie bei gedrückter Umschalttaste. Wählen Sie dann **Auswahl rendern**, **Verschieben nach…**, **Neuer Ordner** oder **Löschen**.
+- **Gemeinsam bearbeiten** öffnet zwei bis acht Sitzungen nebeneinander. **Als Tabelle bearbeiten** öffnet jede Auswahl als Zeilen im Batch-Raster.
+- **Ordner rendern** exportiert jede Sitzung in einem Ordner und seinen Unterordnern als eine `.zip`.
+- **Das Menü einer Kachel** enthält **Link teilen**, **Umbenennen**, **Duplizieren** und **Verschieben nach…**. Klicken Sie mit der rechten Maustaste auf die Kachel, oder drücken Sie auf dem Smartphone **•••**. Ein Link enthält keine Bilder von Ihrem Gerät. Siehe [Ihre Arbeit teilen](/info/using.html#sharing-your-work).
+- **Sitzungen anzeigen** zeigt nur Arbeiten aus bestimmten Tools. Haken Sie die Tools vorher in der Galerie an.
 
-![Das Popover View options in Projects: Layout mit Grid und List sowie Sort by mit der Einstellung Last modified neben einer Schaltfläche zum Umkehren der Reihenfolge](/t/url-shot?url=%2F%23%2Fp&width=900&height=700&dpi=192&waitMs=1400&drive=click%3A.projects-viewopts&cropSelector=.projects-viewmenu&walker=1&format=svg&dark=1&filename=misc-projects-sort)
+![Ansichtsoptionen in „Projekte“](/t/url-shot?url=%2F%23%2Fp&width=900&height=700&dpi=192&waitMs=1400&drive=click%3A.projects-viewopts&cropSelector=.projects-viewmenu&walker=1&format=svg&dark=1&filename=misc-projects-sort)
 <!--
 SHOT NOTE (misc-projects-sort): trigger button confirmed as
 `.filter-fab.projects-viewopts` in views/projects.ts (openViewOpts() is bound
@@ -83,62 +75,60 @@ not visible in the closed menu, so the alt does not list them.
 <!--i:eti-refresh-->
 ## Wenn Sie den Tab geschlossen oder das Tool verlassen haben
 
-Was wiederhergestellt wird, hängt davon ab, wie Sie das Tool verlassen haben und welches Tool es ist:
-
-- **Sie haben den Tab geschlossen oder sind später zurückgekehrt.** Ungespeicherte Arbeit ist verloren, außer in den [Tools, die während der Arbeit speichern](#which-tools-save-as-you-work). Öffnen Sie diese Arbeit über **Projects**.
-- **Sie haben die Seite im selben Tab neu geladen.** Ihre Einstellungen werden aus der Seitenadresse wiederhergestellt. Bei Tools, die nicht während der Arbeit speichern, enthält die Adresse keine Bilder und Dateien von Ihrem Gerät und keinen einzeiligen Text mit mehr als 150 Zeichen; diese werden daher nicht wiederhergestellt.
-- **Sie haben Home oder die Zurück-Schaltfläche oben links gedrückt.** Wenn Sie seit dem letzten Speichern, Herunterladen oder Kopieren etwas geändert haben, fragt der Dialog **Unsaved edits**, ob Sie zuerst speichern möchten. **Save & leave** speichert die Arbeit und bringt Sie zu **Projects** oder zurück zum Projektordner, aus dem Sie die Arbeit geöffnet haben. **Leave anyway** verwirft Ihre Änderungen. Ein gespeichertes Element kehrt zum letzten gespeicherten Stand zurück, und ein nie gespeichertes Werk wird aus **Projects** entfernt. **Cancel** lässt Sie im Tool bleiben.
+- **Sie haben den Tab geschlossen.** Nicht gespeicherte Arbeit ist weg, außer in [Tools, die während der Arbeit speichern](#which-tools-save-as-you-work). Diese Arbeit öffnen Sie über **Projekte**.
+- **Sie haben die Seite neu geladen.** Ihre Einstellungen kommen zurück. In einem Tool, das nicht während der Arbeit speichert, gehen Bilder und Dateien von Ihrem Gerät verloren, ebenso einzeiliger Text mit mehr als 150 Zeichen.
+- **Sie haben in der App „Start“ oder die Zurück-Schaltfläche gedrückt.** Lolly fragt nach nicht gespeicherten Änderungen. **Save & leave** speichert sie, und **Trotzdem verlassen** verwirft sie.
 
 ::: warning Beim Schließen des Tabs wird nicht nachgefragt
-Das Schließen des Tabs, das Neuladen und die Zurück-Schaltfläche Ihres Browsers fragen nie nach. Drücken Sie zur Sicherheit **Save as** oder **Save** im Export-Panel, bevor Sie ein Tool verlassen.
+Wenn Sie den Tab schließen, neu laden oder die Zurück-Schaltfläche des Browsers drücken, wird nie nachgefragt. Drücken Sie **Speichern unter** oder **Speichern** im Export-Panel, bevor Sie ein Tool verlassen.
 :::
 
-Wenn die automatische Wiederherstellung nicht verfügbar ist, steht neben den Steuerelementen zum Bearbeiten, was Sie aufbewahren sollten:
-
-- Speichern Sie in einem Tool, das eine von Ihnen mitgebrachte Datei bearbeitet, Ihre Einstellungen und behalten Sie auch die Originaldateien.
-- Speichern oder laden Sie in einem Aufnahme-Tool oder einem Utility ohne Save-Aktion das Ergebnis herunter, bevor Sie es verlassen.
-- Die Desktop- und Mobil-Apps zeigen an, wann Sie von Hand speichern müssen.
-- Bei einer privaten Zusammenarbeit behält die einladende Person das Dokument und seinen Verlauf, einschließlich der Änderungen der anderen Person. Die beigetretene Person arbeitet an einer temporären Kopie und sollte vor dem Ende der Sitzung eine separate Kopie speichern.
-
-::: note Versehentlich ohne Speichern verlassen?
-In Tools, die während der Arbeit speichern, behält History 30 Tage lang eine Kopie der verworfenen Änderungen. Öffnen Sie die Seite **History**, suchen Sie sie unter **Changes** und drücken Sie **Open as a copy**. In anderen Tools sind die Änderungen verloren.
-:::
+**Wenn Sie aus Versehen „Trotzdem verlassen“ gewählt haben**, öffnen Sie die Seite **Verlauf**, suchen Sie die Bearbeitung unter **Änderungen** und drücken Sie **Als Kopie öffnen**. Der Verlauf behält verworfene Änderungen 30 Tage lang, nur in Tools, die während der Arbeit speichern.
 
 ::: details Welche Tools während der Arbeit speichern
-In der Web-App speichert jedes Tool, das ein Dokument erstellt, während der Arbeit, etwa Lolly Design, Lolly Chart, QR Code, Text und Lolly Sandbox. Diese Tools tun es nicht:
+In der Web-App speichert jedes Tool, das ein Dokument erstellt, während der Arbeit, etwa Lolly Design, Lolly Chart, Text und QR Code. Mit Ihrer ersten Änderung kommt die Arbeit in **Projekte**.
 
-- Tools, die eine von Ihnen mitgebrachte Datei bearbeiten, etwa Redact, Sign oder Convert Image, weil Lolly nie eine Kopie dieser Datei behält;
-- Tools, die von Ihrer Kamera, Ihrem Mikrofon oder Ihrem Bildschirm aufnehmen, etwa Record, Lolly Screen Capture und Lolly Voice Recorder;
-- ein Tool, bei dem sich nichts ändern lässt, etwa Countdown.
+Diese speichern nicht während der Arbeit:
 
-In den anderen Tools legt Ihre erste Änderung die Arbeit in **Projects** ab, als hätten Sie sie gespeichert. Spätere Änderungen werden behalten, sobald das Tool fertig gezeichnet hat. Ein ungespeichertes Werk bleibt nach dem Schließen des Tabs in Projects und wird mit seinen als ungespeichert markierten Änderungen wieder geöffnet.
+- Tools, die eine von Ihnen mitgebrachte Datei bearbeiten, etwa Redact oder Sign. Lolly behält nie eine Kopie dieser Datei.
+- Tools, die aufnehmen, etwa Record und Lolly Screen Capture
+- ein Tool, bei dem es nichts zu ändern gibt, etwa Countdown
+- die Desktop- und Mobil-Apps
+- jedes Tool, solange Sie live mit jemandem zusammenarbeiten
 
-**Leave anyway** verwirft diese Änderungen weiterhin. Wenn Sie das Tool erneut vom Startbildschirm aus öffnen, beginnen Sie ein neues Werk; öffnen Sie das frühere über Projects.
+Wenn Sie das Tool erneut vom Startbildschirm aus öffnen, beginnen Sie eine neue Arbeit. Die frühere öffnen Sie über **Projekte**.
 
-3D und Lolly Darkroom speichern während der Arbeit, behalten aber keine Datei, die Sie darin laden, etwa ein 3D-Modell oder eine LUT. History und **Save** behalten Namen, Typ und Größe der Datei, nicht die Datei selbst. Wenn Sie die Arbeit wieder öffnen, nennt ein Hinweis die Datei, und das Tool arbeitet ohne sie, bis Sie sie erneut laden. Bewahren Sie Ihre Originaldateien auf.
+**3D und Lolly Darkroom** behalten keine Datei, die Sie darin laden, etwa ein 3D-Modell oder eine LUT. Bewahren Sie das Original auf, denn das Tool fragt wieder nach dieser Datei.
 
-Wenn [Sync](/info/sync.html) aktiviert ist, wird ein so abgelegtes Werk auf Ihre anderen Geräte übertragen. Seine Versionen bleiben auf dem Gerät, auf dem sie erstellt wurden.
+**Mit eingeschaltetem Sync** kommt die Arbeit auf Ihre anderen Geräte. Ihre früheren Versionen bleiben auf dem Gerät, auf dem sie entstanden sind.
 
-Wenn ein Werk in zwei Tabs geöffnet ist und Sie in beiden speichern, bleibt der zuletzt gespeicherte Stand erhalten. Die ersetzte Arbeit liegt unter **Protected drafts** in der History des Werks, mit **Open draft as a copy**.
+**In zwei Tabs** gilt der zuletzt gespeicherte Stand. Die andere Arbeit liegt im Verlauf unter **Geschützte Entwürfe**, mit **Entwurf als Kopie öffnen**.
+:::
 
-Das funktioniert nur in der Web-App, nicht in den Desktop- oder Mobil-Apps und nicht, während Sie live mit jemand anderem zusammenarbeiten.
+::: details Wann Sie von Hand speichern müssen
+Ein Hinweis neben den Bearbeitungselementen zeigt, was Sie aufbewahren sollten.
+
+- **Ein Tool, das Ihre Datei bearbeitet:** Speichern Sie Ihre Einstellungen und behalten Sie die Originaldatei.
+- **Ein Aufnahme-Tool oder ein Utility ohne Speichern:** Speichern oder laden Sie das Ergebnis herunter, bevor Sie gehen.
+- **Eine private Zusammenarbeit, der Sie beigetreten sind:** Sie haben eine vorübergehende Kopie. Speichern Sie Ihre eigene, bevor die Sitzung endet. Das Dokument und seinen Verlauf behält die Person, die Sie eingeladen hat.
 :::
 
 <!--i:eti-download-->
 ## Eine heruntergeladene Datei finden
 
-In einem Browser übergibt **Download** die Datei an Ihren Browser. Der Browser speichert sie in seinem Download-Ordner (meist **Downloads**) oder fragt Sie nach dem Ort. Lolly erfährt nicht, wo die Datei abgelegt wurde; sehen Sie daher in der Download-Liste Ihres Browsers nach.
+Sehen Sie in der Download-Liste Ihres Browsers nach. Lolly erfährt nicht, wohin der Browser die Datei gelegt hat.
 
-Wenn keine Datei erschienen ist, sehen Sie im Export-Panel nach, solange Sie noch im Tool sind. Unter **Download** nennt eine Zeile den Dateinamen und die Uhrzeit, zusammen mit **Retry download**. In Chrome, Edge und anderen Chromium-Browsern bietet die Zeile außerdem **Save file…**, um einen Ordner auszuwählen. Die Zeile und ihre Datei bleiben erhalten, bis Sie das Tool verlassen, neu laden oder erneut exportieren.
+Wenn keine Datei erschienen ist, drücken Sie unter **Herunterladen** auf **Download wiederholen**, bevor Sie das Tool verlassen. In Chrome, Edge und anderen Chromium-Browsern können Sie mit **Datei speichern …** einen Ordner wählen.
 
-Lolly behält nach jedem Download außerdem zwei Dinge:
+Lolly behält außerdem:
 
-- **Eine Kopie der Datei**, in **Assets** unter **Your uploads**, solange **Save my renders to my library** unter **Settings → Your renders** aktiviert ist (**Settings** liegt unten auf dem Startbildschirm). Die Einstellung ist anfangs aktiviert. Bei einem Video oder einer Datei über 50 MB wird zuerst nachgefragt; eine ZIP-Datei wird nicht kopiert.
-- **Die verwendeten Einstellungen**, für Ihre letzten 24 Downloads. **Recent exports**, unter Ihrer gespeicherten Arbeit in **Projects**, öffnet das Tool wieder mit diesen Einstellungen. Bilder und Dateien, die Sie von Ihrem Gerät hinzugefügt haben, sind nicht enthalten. Dieselbe Liste finden Sie unter **Settings → Activity & stats → Latest exports** und auf dem Tab **Changes** in **History**.
+- **Eine Kopie der Datei**, in **Assets** unter **Ihre Uploads**. Bei einem Video oder einer Datei über 50 MB wird vorher gefragt, und eine ZIP wird nicht kopiert. Um die Kopien abzustellen, schalten Sie **Meine Renderings in meiner Bibliothek speichern** unter **Einstellungen → Präferenzen → Ihre Renderings** aus.
+- **Die Einstellungen Ihrer letzten 24 Downloads**, in **Projekte** unter **Letzte Exporte**. Bilder und Dateien von Ihrem Gerät sind nicht enthalten.
 
 ::: details In den Desktop- und Mobil-Apps
-- **Desktop-App:** **Download** speichert ohne Dialog in einem Ordner **Lolly** innerhalb Ihres Ordners **Downloads**. Die Zeile unter **Download** zeigt den Speicherort, etwa „Saved to Downloads/Lolly“, mit **Show in folder**. **Open Exports Folder** im Menü **Window** oder **Exports** öffnet den Ordner jederzeit. Eine Datei mit demselben Namen wie eine frühere wird als „name (1)“ gespeichert.
-- **iPhone und iPad:** Die Datei wird in der App **Files** unter **Lolly** gespeichert, und das Teilen-Menü öffnet sich. Die Zeile unter **Download** lautet „Saved to Files → Lolly“.
+
+- **Desktop:** Dateien landen in einem Ordner **Lolly** in Ihrem Ordner **Downloads**. Drücken Sie unter **Herunterladen** auf **Im Ordner anzeigen**, oder wählen Sie **Open Exports Folder** im Menü **Window** oder **Exports**. Eine zweite Datei mit demselben Namen wird als „name (1)“ gespeichert.
+- **iPhone und iPad:** Bilder und Videos kommen in **Fotos**. Jede Datei liegt außerdem in der App **Dateien** unter **Lolly**. Lolly kann zu Fotos hinzufügen, Ihre Mediathek aber nicht lesen. Bei anderen Dateien oder ohne Berechtigung öffnet sich das Teilen-Menü. Die Berechtigung ändern Sie auf Ihrem Gerät unter **Einstellungen → Apps → Lolly → Fotos**.
 - **Android:** Das Teilen-Menü öffnet sich. Wählen Sie, wohin die Datei geht.
 
 Auf iPhone, iPad und Android ersetzt eine neue Datei eine frühere mit demselben Namen.
@@ -147,32 +137,35 @@ Auf iPhone, iPad und Android ersetzt eine neue Datei eine frühere mit demselben
 <!--i:eti-history-->
 ## Zu einer früheren Version zurückgehen
 
-- **Während dieses Besuchs:** **Undo** geht Ihre letzten 100 Änderungen rückwärts durch, bis Sie das Tool verlassen oder neu laden. Siehe [Rückgängig und Wiederholen](/info/using.html#undo-and-redo).
-- **In [Tools, die während der Arbeit speichern](#which-tools-save-as-you-work):** Frühere Versionen jedes Werks werden behalten.
-- **Alles auf dem Gerät:** Wenn [Sync](/info/sync.html) aktiviert ist, stellt **Restore an earlier copy** unter **Settings → Connected services** eine der letzten sieben täglichen Kopien oder die Kopie vor Ihrer letzten Übernahme wieder her. Alles auf diesem Gerät entspricht dann dieser Kopie.
+In [Tools, die während der Arbeit speichern](#which-tools-save-as-you-work):
 
-So öffnen Sie eine frühere Version:
+1. Drücken Sie **Verlauf**, die Uhr neben **Rückgängig** und **Wiederholen**. Auf einem Smartphone drücken Sie zuerst **•••**.
+2. Suchen Sie die Version nach Datum und Uhrzeit.
+3. Drücken Sie **Als Kopie öffnen**. Die Kopie liegt in **Projekte**, und die geöffnete Arbeit bleibt, wie sie ist.
 
-1. Drücken Sie **History**, die Uhr-Schaltfläche neben **Undo** und **Redo**. In Lolly Design liegt **History** in der oberen Leiste. Auf einem Smartphone drücken Sie **•••** und dann **History**. In Tools ohne **Undo**, etwa Text und Lolly Sandbox, liegt **History** oben links neben **Home**.
-2. Finden Sie die Version anhand von Datum und Uhrzeit. Zeilen mit **Automatic checkpoint** entstehen während der Arbeit; Zeilen mit **Saved version** entsprechen den Zeitpunkten, zu denen Sie gespeichert haben.
-3. Drücken Sie **Open as a copy**. Die Version öffnet sich als neues Werk, und das zuvor geöffnete bleibt unverändert. Die Kopie liegt in **Projects**, mit „(copy)“ hinter ihrem Namen.
+Um eine Version zu behalten, drücken Sie **Name version**, geben einen Namen ein und drücken **Keep milestone**.
 
-Um eine Version mit einem Namen aufzubewahren, drücken Sie **Name version**, geben einen Namen ein und drücken **Keep milestone**. Benannte Versionen sind auf der Seite **History** unter **Milestones** aufgeführt.
+In jedem Tool geht **Rückgängig** durch Ihre letzten 100 Änderungen zurück, bis Sie das Tool verlassen oder neu laden. Mit eingeschaltetem Sync setzt [**Eine frühere Kopie wiederherstellen**](/info/sync.html#how-sync-keeps-your-work-safe) alles auf dem Gerät auf einen früheren Tag zurück.
 
-::: details Das History-Panel und die History-Seite
-Das Panel **History** listet auch Zeilen mit **Recovered work** auf, und **Protected drafts** enthält Ihre letzten Änderungen zwischen Prüfpunkten, mit **Open draft as a copy**. **Lolly Compare** und **Check assets** helfen Ihnen bei der Auswahl, bevor Sie eine Kopie öffnen. Wechseln Sie von **This creation** zu **All history on this device**, um jedes Werk zu sehen.
+::: details Das Panel „Verlauf“ und die Seite „Verlauf“
+**Das Panel.** In Lolly Design steht **Verlauf** in der oberen Leiste. In Tools ohne **Rückgängig** steht er neben **Start**.
 
-Automatische Prüfpunkte werden mit zunehmendem Alter ausgedünnt: einer pro Minute für die letzte Stunde, einer pro Stunde für den letzten Tag, einer pro Tag für 30 Tage, danach einer pro Woche. Alle gespeicherten und benannten Versionen bleiben erhalten. Wenn Sie ein Werk löschen, werden auch seine Versionen nach **Trash** verschoben; **Delete forever** entfernt sie.
+- Zeilen mit **Automatischer Checkpoint** entstehen, während Sie arbeiten. Zeilen mit **Gespeicherte Version** sind die Zeitpunkte, zu denen Sie gespeichert haben.
+- **Geschützte Entwürfe** enthält Ihre letzten Änderungen zwischen Checkpoints.
+- **Lolly Compare** und **Assets prüfen** helfen Ihnen bei der Wahl einer Version.
+- **Gesamter Verlauf auf diesem Gerät** zeigt jede Arbeit.
 
-Wenn der Speicher für History voll wird, werden zuerst die ältesten automatischen Prüfpunkte von Werken entfernt, die Sie seit 30 Tagen nicht geöffnet haben. Auch dann bleibt ein gespeicherter Stand immer erhalten. Er wird als aktuelle Arbeit geschrieben, und History zeigt an, dass dieser Stand nicht als Version behalten wird. **Settings → Storage** zeigt, wie viel Speicher History belegt.
+**Die Seite.** In der Web-App drücken Sie die Uhr oben rechts auf dem Startbildschirm oder öffnen `#/history`.
 
-Die Seite **History** (`#/history`) umfasst jedes Werk in diesem Browser. Um die Seite zu öffnen, drücken Sie die Uhr-Schaltfläche oben rechts auf dem Startbildschirm oder in **Projects**, wählen **Saved sessions** im Profilmenü (auf einem Smartphone die runde Logo-Schaltfläche oben rechts) oder drücken **Open app history** im History-Panel eines Tools. Die Desktop- und Mobil-Apps haben keine History-Seite. Dort öffnen die Uhr-Schaltfläche des Startbildschirms und **Saved sessions** die Ansicht **Your recent work**: Ihre zuletzt gespeicherten Sitzungen und Exporte mit einem Link zu Projects.
+- **Zuletzt verwendet** enthält Ihre Arbeiten, mit **Fortsetzen**.
+- **Änderungen** enthält Checkpoints, Downloads und Ergebnisse aus Convert. Ein Download hat **Reopen settings**.
+- **Milestones** enthält benannte Versionen.
 
-- **Recent** listet Ihre Werke auf, die neuesten zuerst, mit **Resume**.
-- **Changes** stellt Prüfpunkte, Downloads und Convert-Ergebnisse auf einer Zeitleiste dar. Ein Download bietet **Reopen settings**.
-- **Milestones** listet benannte Versionen auf.
+In den Desktop- und Mobil-Apps öffnet die Uhr **Ihre letzten Arbeiten** mit den zuletzt gespeicherten Sitzungen und Exporten.
 
-Jedes Werk erscheint als Kachel mit seinem Bild. **Grid** oder **List** wechselt das Layout. Filtern Sie nach Projekt, Tool und Datum (auf einem Smartphone unter **Filters**). Das Menü einer Kachel (Rechtsklick oder langes Drücken) bietet **Resume**, **Versions**, **Show in Projects** und **Move to Trash**. Um mehrere zu entfernen, wählen Sie sie aus und dann **Move to Trash**, das Undo anbietet.
+**Wie lange Versionen bleiben.** Lolly behält einen automatischen Checkpoint pro Minute für die letzte Stunde, einen pro Stunde für den letzten Tag, einen pro Tag für 30 Tage und danach einen pro Woche. Gespeicherte und benannte Versionen bleiben alle. Wenn Sie eine Arbeit löschen, kommen ihre Versionen in den **Papierkorb**.
+
+Wenn der Verlauf voll ist, entfernt Lolly zuerst die ältesten automatischen Checkpoints von Arbeiten, die Sie 30 Tage nicht geöffnet haben. Ein gespeicherter Stand bleibt trotzdem als aktuelle Arbeit erhalten, und der Verlauf zeigt einen Hinweis, wenn er diesen Stand nicht als Version behalten konnte.
 :::
 
 <!--i:eti-folder-move-->
@@ -180,74 +173,68 @@ Jedes Werk erscheint als Kachel mit seinem Bild. **Grid** oder **List** wechselt
 
 | Ziel | Verwenden Sie |
 |---|---|
-| Ihre Geräte auf demselben Stand halten | **Sync across devices** unter **Settings → Connected services**: siehe [Ihre Geräte synchronisieren](/info/sync.html) |
-| Alles einmalig übertragen | **Export my data** und **Import data…**, weiter unten |
-| Ein Design oder ein Projekt weitergeben | Eine `.lolly`-Datei: **Export**, dann **Share**, dann **Download .lolly**; für ein ganzes Projekt **Download project (.lolly)** im Ordnermenü. Drücken Sie auf dem anderen Gerät **Open**. Siehe [Die .lolly-Datei](/info/using.html#the-lolly-file) |
+| Ihre Geräte auf demselben Stand halten | [Sync](/info/sync.html) |
+| Alles einmal übertragen | **Meine Daten exportieren**, siehe unten |
+| Ein Design oder Projekt senden | [Eine .lolly-Datei](/info/using.html#the-lolly-file) |
 
-Ein Freigabelink überträgt Ihre Einstellungen, aber keine Bilder oder Dateien, die Sie von Ihrem Gerät hinzugefügt haben.
+1. Öffnen Sie auf dem alten Gerät **Einstellungen → Präferenzen → Speicher** und drücken Sie unter **Auf ein anderes Gerät verschieben** auf **Meine Daten exportieren**. Sie erhalten eine `.zip`-Datei.
+2. Kopieren Sie die Datei auf das neue Gerät.
+3. Drücken Sie auf dem neuen Gerät an derselben Stelle **Daten importieren…**, wählen Sie die Datei und drücken Sie **Importieren**.
 
-::: note Beim Import wird ergänzt und nichts gelöscht
-Ordner, Favoriten und Vorlagen aus der Datei werden zu den bereits auf dem anderen Gerät vorhandenen hinzugefügt. Wenn ein gespeichertes Element auf beiden vorhanden ist, bleibt die zuletzt gespeicherte Kopie erhalten. Ihre Angaben und Einstellungen auf diesem Gerät bleiben unverändert. Leere werden aus der Datei ergänzt. **Bring it to this device** in Sync funktioniert genauso.
-:::
+Beim Importieren wird nichts gelöscht. Wo beide Geräte dasselbe Element haben, bleibt der spätere Stand. Ihre Angaben auf dem neuen Gerät bleiben, und leere werden ausgefüllt.
 
-So übertragen Sie alles einmalig:
+::: details Was in der Sicherungsdatei steckt
 
-1. Öffnen Sie auf dem alten Gerät **Settings → Storage** und drücken Sie unter **Move to another device** auf **Export my data**. Lolly lädt eine `.zip`-Datei herunter, deren Name mit `LollyTools-` beginnt.
-2. Übertragen Sie die Datei per USB, E-Mail an sich selbst, AirDrop oder über einen gemeinsamen Ordner.
-3. Öffnen Sie auf dem neuen Gerät **Settings → Storage**, drücken Sie **Import data…**, wählen Sie die Datei und drücken Sie **Import**.
+- **In der Datei:** Ihr Profil, Ordner, Papierkorb, Vorlagen und Favoriten; gespeicherte Sitzungen; hochgeladene Bilder, Schriften und Logos; Kopien Ihrer Downloads; Designsysteme; Einstellungen; Ergebnisse aus Convert; und der Versionsverlauf aus der Web-App.
+- **Nicht in der Datei:** Anmeldungen, Schlüssel, die Sync-Passphrase, die Liste der letzten Downloads, Offline-Downloads und KI-Modelle.
+- **Der Versionsverlauf** steckt nur in dieser Datei, nicht in Sync oder einer `.lolly`-Datei. Ist er zu groß, bleiben die ältesten automatischen Checkpoints draußen, und der Export zeigt, wie viele.
+- **Eine Sync-Kopie** lässt sich ebenfalls mit **Daten importieren…** öffnen. Eine verschlüsselte Kopie braucht Ihre Passphrase.
+- **Export my data & render everything** fügt eine zweite ZIP hinzu, mit jeder gespeicherten Sitzung als fertiger Datei.
+- **Die Terminal-App** hat ein eigenes Sicherungsformat, das die anderen Apps nicht lesen können.
 
-::: note Was zurückbleibt
-Anmeldungen, Schlüssel und die Sync-Passphrase bleiben auf dem jeweiligen Gerät. Die Liste der letzten Downloads, Offline-Downloads und KI-Modelle werden auf keinem Weg übertragen. Der Versionsverlauf wird nur in einer Datei aus **Export my data** übertragen, nicht über Sync oder eine `.lolly`. Wenn der Verlauf für eine Datei zu groß ist, werden die ältesten automatischen Prüfpunkte ausgelassen, und die Exportzeile nennt ihre Anzahl. Sie können eine Kopie herunterladen und öffnen, die Sync in Ihrem Speicher aufbewahrt, oder sie in **Import data…** wie eine Sicherungsdatei auswählen. Eine verschlüsselte Kopie fragt nach Ihrer Passphrase.
-:::
-
-::: details Was die Sicherungsdatei enthält
-Die Datei heißt `LollyTools-<First>-<Last>-<YYYY-MM-DD>-<n>.zip`. Die Namensbestandteile stammen aus Ihrem Profil und entfallen, wenn sie nicht gesetzt sind. `<n>` zählt die Exporte am selben Tag. Sie enthält Ihr Profil mit Ihren Ordnern, Trash, Vorlagen und Favoriten; jede gespeicherte Sitzung mit ihrem Vorschaubild; Ihre hochgeladenen Bilder, Schriften, Logos und die Kopien Ihrer Downloads; Ihre Designsysteme; Ihre Einstellungen (Design, Breite der Seitenleiste, lokale Aktivitätsstatistiken); gespeicherte Versionen und Ergebnisse aus Convert sowie aus der Web-App den Versionsverlauf Ihrer Werke.
-
-Der Katalog-Cache ist nicht enthalten. Das neue Gerät lädt den Cache erneut herunter. Jeder Teil hat eine Prüfsumme, sodass der Import eine bei der Übertragung beschädigte Datei erkennt. Gespeicherte Sitzungen werden wieder mit Ihren importierten Bildern verknüpft. Die Web-, Desktop- und Mobil-Apps lesen dieselbe Datei. Die Terminal-App schreibt eine eigene, einfachere Sicherung, die dieses Format nicht lesen kann. **Export my data & render everything** erstellt dieselbe Datei sowie eine zweite ZIP-Datei, in der jede gespeicherte Sitzung als Ausgabe gerendert ist. Das vollständige Format steht unter [Datenübertragung](/info/data-transfer.html).
+[Datenübertragung](/info/data-transfer.html) beschreibt das vollständige Format.
 :::
 
 <!--i:eti-globe-->
 ## Wenn Sie Ihre Browserdaten löschen
 
-In der Web-App hält Lolly alles im Speicher Ihres Browsers für diese Website: gespeicherte Arbeit, Bilder, Schriften, Designsysteme, Versionsverlauf und Offline-Downloads. Wenn Sie die Daten dieser Website in Ihrem Browser löschen, wird all das entfernt, und Lolly kann nichts davon zurückholen. Übrig bleibt, was den Browser bereits verlassen hat: heruntergeladene Dateien, eine Datei aus **Export my data**, eine [Sync](/info/sync.html)-Kopie und geteilte Links.
-
-::: warning Bevor Sie Browserdaten löschen
-Drücken Sie unter **Settings → Storage** auf **Export my data** und bewahren Sie die Datei an einem anderen Ort auf.
+::: warning Das Löschen der Websitedaten entfernt Ihre Arbeit
+Lolly kann Ihre Arbeit nicht zurückholen. Drücken Sie zuerst **Meine Daten exportieren** unter **Einstellungen → Präferenzen → Speicher** und bewahren Sie die Datei an einem anderen Ort auf.
 :::
 
-Beim Start bittet Lolly den Browser, seinen Speicher nicht zu leeren, wenn der Platz auf dem Gerät knapp wird; der Browser entscheidet. Unter **Settings → Available offline** bedeutet eine Zeile, die mit **Protected** beginnt, dass der Browser zugestimmt hat. „The browser may clear downloads if the device runs low on space“ bedeutet, dass er nicht zugestimmt hat, und **Protect downloads** fragt erneut an.
+Sie verlieren gespeicherte Arbeit, Bilder, Schriften, Designsysteme, den Versionsverlauf und Offline-Downloads. Behalten werden Sie heruntergeladene Dateien, eine Datei aus **Meine Daten exportieren**, eine [Sync](/info/sync.html)-Kopie und geteilte Links.
 
-Wenn der Browser nicht zugestimmt hat, kann er bei Platzmangel sowohl gespeicherte Arbeit als auch Downloads löschen. Bewahren Sie daher eine aktuelle Datei aus **Export my data** auf.
+![„Speicher“ in den Einstellungen, auf einem Smartphone](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dstorage-section&width=430&height=1600&dpi=192&waitMs=2400&css=.welcome-dialog%2C.personalize-nudge%2C.store-selbar%2C.profile-row-value%2C.profile-group-value%2C%23store-hero-num%2C%23store-headroom%7Bdisplay%3Anone%7D&format=svg&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&cropSelector=%23storage-section&dark=1&filename=pv-storage-clear)
 
-**Settings → Storage** zeigt, wie viel Platz jede Datenart belegt. Die Zeile **History** zählt automatische Prüfpunkte, ihre Vorschaubilder und Wiederherstellungsentwürfe. **Remove automatic checkpoints older than 30 days** gibt diesen Platz frei und behält gespeicherte und benannte Versionen. **Clear cache** entfernt heruntergeladene Katalogdateien, die bei Bedarf erneut heruntergeladen werden. **Clear all my data** fordert Sie auf, ein Wort einzugeben, deaktiviert Sync und entfernt dann alles, was Lolly in diesem Browser hält: Ihr Profil und Ihre Einstellungen, gespeicherte Sitzungen samt Verlauf und Trash, Uploads, Schriften und Designsysteme, das Download-Protokoll, Convert-Ergebnisse, heruntergeladene KI-Modelle und Offline-Kopien. Heruntergeladene Dateien bleiben dort, wo Sie sie gespeichert haben. Die App startet danach wie bei einem ersten Besuch.
+**Alle meine Daten löschen** am Ende von „Speicher“ bittet Sie, ein Wort einzugeben, und schaltet Sync aus. Dann wird dasselbe aus dem Browser entfernt, dazu Ihr Profil, Ihre Einstellungen, der Papierkorb, die Ergebnisse aus Convert und die KI-Modelle.
 
-![Die Speicherkarte auf einem Bildschirm in Smartphone-Breite: jede Kategorie der Daten auf dem Gerät benannt, mit der Schaltfläche Clear all my data am unteren Rand](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dstorage-section&width=430&height=1600&dpi=192&waitMs=2400&css=.welcome-dialog%2C.personalize-nudge%2C.store-selbar%2C.profile-row-value%2C.profile-group-value%2C%23store-hero-num%2C%23store-headroom%7Bdisplay%3Anone%7D&format=svg&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&cropSelector=%23storage-section&dark=1&filename=pv-storage-clear)
+**Wenn der Platz knapp ist**, kann der Browser Lollys Speicher von selbst leeren. Damit er Ihre Arbeit behält, öffnen Sie **Einstellungen → Präferenzen → Offline verfügbar** und drücken **Downloads schützen**. Steht dort **Protected**, hat der Browser zugestimmt. Wenn nicht, bewahren Sie einen aktuellen Export auf.
 
-In den Desktop- und Mobil-Apps sind gespeicherte Sitzungen Dateien im eigenen Datenordner der App; alles andere liegt im eigenen Speicher der App. Das Löschen der Daten eines Webbrowsers berührt diese nicht.
+Wenn Sie einen Webbrowser leeren, bleiben die Desktop- und Mobil-Apps davon unberührt. Unter [Einstellungen](/info/dashboard.html#storage) finden Sie die Schaltflächen, die Platz schaffen.
 
 ::: details Wo die Desktop- und Mobil-Apps gespeicherte Sitzungen aufbewahren
-Eine Datei pro gespeicherter Sitzung in einem Ordner `saved-state`:
+Für jede gespeicherte Sitzung gibt es eine Datei in einem Ordner `saved-state`:
 
 - macOS: `~/Library/Application Support/tools.lolly.Desktop/saved-state/`
 - Windows: `%APPDATA%\tools.lolly.Desktop\saved-state\`
 - Linux: `~/.local/share/tools.lolly.Desktop/saved-state/` oder derselbe Pfad unter `$XDG_DATA_HOME`
-- iPhone, iPad und Android: im eigenen Speicher der App, den die Files-App nicht anzeigt
+- iPhone, iPad und Android: der eigene Speicher der App, den die App „Dateien“ nicht anzeigt
 
-Bilder, Designsysteme und die Liste der letzten Downloads bleiben im internen Speicher der App, nicht in diesen Ordnern. Die Terminal-App und die Befehlszeile lesen denselben Ordner `saved-state`: siehe [Wo gespeicherte Sitzungen liegen](/info/cli-reference.html#where-saved-sessions-live).
+Bilder der Sitzungen liegen in `saved-state/previews/`. Hochgeladene Bilder und Designsysteme liegen im internen Speicher der App. Die Terminal-App und die Befehlszeile [lesen denselben Ordner](/info/cli-reference.html#where-saved-sessions-live).
 :::
 
 <!--i:eti-trash-->
 ## Etwas Gelöschtes zurückholen
 
-Wenn Sie eine gespeicherte Sitzung, einen Ordner, einen Ihrer Uploads oder eine Ihrer Schriften in der App löschen, wird das Element für 30 Tage nach **Trash** verschoben, unabhängig davon, wo Sie es löschen: in **Projects**, **Assets**, **Settings → Storage** oder der Liste gespeicherter Sitzungen eines Tools. Ein Ordner und sein gesamter Inhalt gelangen als ein Eintrag nach Trash. Eine Sitzung behält ihren Versionsverlauf in Trash. Direkt nach dem Löschen bietet eine Meldung **Undo** an. Später:
+Drücken Sie **Rückgängig** in der Meldung nach dem Löschen. Später, innerhalb von 30 Tagen:
 
-1. Öffnen Sie **Trash**: die Kachel **Trash** in **Projects**, die Schaltfläche **Trash** in **Assets → Your uploads** oder die Zeile **Trash** in **Settings → Storage**. Alle drei öffnen dieselbe Liste.
-2. Drücken Sie neben dem Element auf **Restore**. Es kehrt in seinen Ordner zurück, und eine Schrift erhält die Rollen zurück, die sie in ihrem Designsystem hatte.
+1. Öffnen Sie den **Papierkorb** in **Projekte**, unter **Assets → Ihre Uploads** oder unter **Einstellungen → Präferenzen → Speicher**.
+2. Drücken Sie neben dem Element **Wiederherstellen**. Es kehrt in seinen Ordner zurück.
 
-**Delete forever** entfernt ein Element endgültig. **Empty Trash** fragt zuerst nach und entfernt dann jedes Element in Trash. Elemente, die älter als 30 Tage sind, werden endgültig entfernt.
+Gespeicherte Sitzungen, Ordner, Uploads und Schriften kommen in den Papierkorb, und eine Sitzung behält dort ihren Versionsverlauf. **Endgültig löschen** und **Papierkorb leeren** entfernen Elemente für immer.
 
-::: warning Manche Löschungen erfolgen sofort
-Beim Löschen eines Designsystems, eines Logos oder Ihres Profilfotos wird nichts nach Trash verschoben. Auch die Befehlszeile und die Terminal-App löschen sofort.
+::: warning Manches wird sofort gelöscht
+Ein Designsystem, ein Logo oder Ihr Profilfoto kommt nicht in den Papierkorb. Auch die Befehlszeile und die Terminal-App löschen sofort.
 :::
 
-Wenn [Sync](/info/sync.html) aktiviert ist, kann **Restore an earlier copy** den Zustand des gesamten Geräts von einem früheren Tag zurückholen; eine Datei aus **Export my data** stellt das wieder her, was sie enthält.
+Was nicht im Papierkorb liegt, kann eine Datei aus **Meine Daten exportieren** oder **Eine frühere Kopie wiederherstellen** in Sync zurückholen.

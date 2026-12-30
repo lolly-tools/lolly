@@ -25,15 +25,15 @@
    element's own size, so the cap holds under Large text and browser zoom alike. */
 @layer views {
 .docs-content > :is(p, ul, ol, dl, blockquote, .doc-note, .doc-details) { max-width: 68ch; }
-/* A disclosure that holds code or a table is mostly that code or table, so it keeps the
-   full column as they do; the prose inside it still stops at the measure. */
-.docs-content > .doc-details:has(> .doc-details-body > :is(.doc-code, .table-wrap)) { max-width: none; }
+/* A disclosure that holds a table keeps the full column as the table does; the prose
+   inside stops at the measure. */
+.docs-content > .doc-details[open]:has(> .doc-details-body > .table-wrap) { max-width: none; }
 .docs-content .doc-details-body > :is(p, ul, ol, .doc-note) { max-width: 68ch; }
 
 /* Space separates sections; paragraphs retain a comfortable reading measure. */
-.docs-content.docs-content > :is(p, ul, ol, dl) { margin-block-end: 2rem; }
-.docs-content > h2 { margin-block: 4.5rem 1.5rem; padding-block-start: 0; border: 0; }
-.docs-content.docs-content > h3 { margin-block: 2.75rem 1rem; }
+.docs-content.docs-content > :is(p, ul, ol, dl) { margin-block-end: 1.5rem; }
+.docs-content > h2 { margin-block: 4rem 1.1rem; padding-block-start: 0; border: 0; }
+.docs-content.docs-content > h3 { margin-block: 2.25rem .6rem; }
 .docs-content.docs-content > h4 { margin-block: 2rem .75rem; }
 
 .docs-content .doc-visually-hidden {
@@ -145,7 +145,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
 
 /* ── Disclosure: ::: details ─────────────────────────────────────────────── */
 :is(.docs-content, .docs-compact-nav) .doc-details {
-  margin: 12px 0;
+  margin-block: 12px;
   border-radius: var(--ui-radius-panel);
   background: color-mix(in oklab, var(--ui-color-surface-muted) 55%, transparent);
 }
@@ -181,6 +181,9 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
 :is(.docs-content, .docs-compact-nav) .doc-details:dir(rtl) > summary .doc-details-glyph svg { transform: scaleX(-1); }
 :is(.docs-content, .docs-compact-nav) .doc-details:dir(rtl)[open] > summary .doc-details-chev { transform: rotate(90deg); }
 :is(.docs-content, .docs-compact-nav) .doc-details > summary:hover .doc-details-chev { color: var(--ui-color-text-default); }
+/* A question on the FAQ page has no glyph of its own, so its row is two columns. */
+.docs-content .faq-item > summary { grid-template-columns: minmax(0, 1fr) calc(20px * var(--a11y-fs, 1)); }
+.docs-content .faq-item .doc-details-body { padding-inline: 16px calc(20px * var(--a11y-fs, 1) + 32px); }
 :is(.docs-content, .docs-compact-nav) .doc-details > summary:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 /* The body starts under the title, past the icon column and its gap. */
 :is(.docs-content, .docs-compact-nav) .doc-details-body { padding-block: 0 14px; padding-inline: calc(16px + 20px * var(--a11y-fs, 1) + 16px) 16px; }
@@ -213,8 +216,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   justify-content: space-between;
   gap: 12px;
   min-height: 52px;
-  padding: 4px 4px 4px 16px;
-  border-block-end: 1px solid var(--ui-color-border-default);
+  padding: 4px 4px 0 16px;
   color: var(--ui-color-text-muted);
   font-size: calc(13px * var(--a11y-fs, 1));
 }
@@ -223,7 +225,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
 .docs-content .doc-code:not([data-copy]) .doc-code-bar { min-height: 36px; }
 .docs-content .doc-code pre {
   margin: 0;
-  padding: 14px 16px;
+  padding: 6px 16px 16px;
   overflow-x: auto;
   max-width: 100%;
   background: none;
@@ -290,7 +292,6 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   border-radius: var(--ui-radius-panel);
   background: var(--ui-color-surface-canvas);
   color: var(--ui-color-text-default);
-  box-shadow: var(--ui-effect-bevel), var(--ui-elevation-control);
   font: inherit;
   font-size: var(--ui-type-body, calc(13px * var(--a11y-fs, 1)));
   cursor: pointer;
@@ -321,8 +322,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
 .docs-content .doc-copy-toast[data-above] { inset-block-start: auto; inset-block-end: calc(100% + 8px); }
 .docs-content .doc-copy-help {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
-  padding: 10px 16px 12px;
-  border-block-start: 1px solid var(--ui-color-border-default);
+  padding: 0 16px 14px;
   color: var(--ui-color-text-muted);
   font-size: calc(13px * var(--a11y-fs, 1));
 }
@@ -350,7 +350,6 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   padding: 8px 20px 8px 8px;
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface-raised);
-  box-shadow: var(--ui-edge-faint);
 }
 .docs-content .md-logo {
   display: grid;
@@ -360,7 +359,6 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   height: 3.5rem;
   border-radius: var(--ui-radius-panel);
   background: #ffffff;
-  box-shadow: var(--ui-edge-faint);
 }
 .docs-content .md-logo img {
   display: block;
@@ -381,74 +379,73 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
 }
 
 /* ── Steps: ::: steps ────────────────────────────────────────────────────
-   Cards keep their reading order in the list, with each icon above its words
-   at every size. A bold opening link makes the whole card a target. */
+   The order of a job, or the ways into a page, as an open row: an icon on a round
+   tint beside its words, with no tray, frame or card. The number opens the title. A
+   bold opening link makes the whole step a target. The tints are the site's four
+   (--docs-tint-1 to 4); in the app they are washes of the active colourway's accent. */
 .docs-content .md-steps {
   container: md-steps / inline-size;
   margin: 36px 0 48px;
-  padding: 16px;
-  border-radius: calc(var(--ui-radius-card) * 2);
-  background: var(--ui-color-surface-muted);
 }
 .docs-content .md-steps > ol.icon-list {
+  counter-reset: doc-step;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px 36px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .docs-content .md-steps > ol.icon-list > li.ic {
+  counter-increment: doc-step;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
   margin: 0;
-  padding: 24px;
+  padding: 0;
   border-radius: var(--ui-radius-card);
-  background: var(--ui-color-surface-raised);
-  box-shadow: none;
   color: var(--ui-color-text-muted);
-  font-size: calc(15px * var(--a11y-fs, 1));
+  font-size: calc(16px * var(--a11y-fs, 1));
   line-height: 1.5;
-  transition: box-shadow var(--ui-motion-feedback, 150ms);
 }
-.docs-content .md-steps .li-icon { width: 3rem; height: 3rem; margin: 0; }
-.docs-content .md-steps li.ic > span:not(.li-icon) { min-width: 0; }
+.docs-content .md-steps .li-icon {
+  --doc-tint: var(--docs-tint-1, color-mix(in oklab, var(--ui-color-action-primary) 22%, var(--ui-color-surface-raised)));
+  display: block;
+  box-sizing: border-box;
+  width: calc(3rem * var(--a11y-fs, 1));
+  height: calc(3rem * var(--a11y-fs, 1));
+  margin: 0;
+  padding: calc(.62rem * var(--a11y-fs, 1));
+  border-radius: var(--radius-round, 50%);
+  background: var(--doc-tint);
+  color: var(--docs-tint-ink, var(--ui-color-text-default));
+  --eti-base: var(--docs-tint-ink, var(--ui-color-text-default));
+  --eti-accent: color-mix(in oklab, var(--docs-tint-ink, var(--ui-color-text-default)) 58%, var(--doc-tint));
+}
+.docs-content .md-steps li.ic:nth-child(4n+2) .li-icon { --doc-tint: var(--docs-tint-2, color-mix(in oklab, var(--ui-color-action-primary) 30%, var(--ui-color-surface-raised))); }
+.docs-content .md-steps li.ic:nth-child(4n+3) .li-icon { --doc-tint: var(--docs-tint-3, color-mix(in oklab, var(--ui-color-action-primary) 16%, var(--ui-color-surface-raised))); }
+.docs-content .md-steps li.ic:nth-child(4n+4) .li-icon { --doc-tint: var(--docs-tint-4, color-mix(in oklab, var(--ui-color-action-primary) 36%, var(--ui-color-surface-raised))); }
+.docs-content .md-steps li.ic > span:not(.li-icon) { min-width: 0; padding-block-start: 2px; }
 .docs-content .md-steps li.ic > span:not(.li-icon) > strong:first-child {
   display: block;
-  margin-block-end: 4px;
+  margin-block-end: 2px;
   color: var(--ui-color-text-default);
-  font-size: calc(17px * var(--a11y-fs, 1));
+  font-size: calc(18px * var(--a11y-fs, 1));
   font-weight: 600;
   line-height: 1.3;
 }
+.docs-content .md-steps li.ic > span:not(.li-icon) > strong:first-child::before { content: counter(doc-step) ". "; }
 .docs-content .md-steps li.ic > span:not(.li-icon) > strong:first-child > a { color: inherit; text-decoration: none; }
-.docs-content .md-steps li.ic > span:not(.li-icon) > strong:first-child > a::after { content: ''; position: absolute; inset: 0; border-radius: var(--ui-radius-card); }
+.docs-content .md-steps li.ic > span:not(.li-icon) > strong:first-child > a::after { content: ''; position: absolute; inset: -8px; border-radius: var(--ui-radius-card); }
 .docs-content .md-steps li.ic > span:not(.li-icon) > strong:first-child > a:focus-visible { outline: none; }
-.docs-content .md-steps > ol.icon-list > li.ic:has(> span > strong:first-child > a:focus-visible) { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
-.docs-content .md-steps > ol.icon-list > li.ic:has(> span > strong:first-child > a):hover { box-shadow: var(--ui-elevation-control); }
-
-/* Four cards stay in pairs until all four fit across. */
-@container md-steps (min-width: 24rem) and (max-width: 48.99rem) {
-  .docs-content .md-steps > ol.icon-list:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-/* Five steps never leave one card alone on a row. The row fits four cards at the
-   reading width, so five would wrap four and one: they lie three and two instead,
-   the two sharing the second row, or all five across where five fit. In two columns
-   the fifth takes the whole last row. One to four steps keep the row above. */
-@container md-steps (min-width: 24rem) and (max-width: 36.49rem) {
-  .docs-content .md-steps > ol.icon-list > li.ic:nth-child(5):last-child { grid-column: 1 / -1; }
-}
-@container md-steps (min-width: 36.5rem) {
-  .docs-content .md-steps > ol.icon-list:has(> li:nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .docs-content .md-steps > ol.icon-list:has(> li:nth-child(5):last-child) > li.ic { grid-column: span 2; }
-  .docs-content .md-steps > ol.icon-list:has(> li:nth-child(5):last-child) > li.ic:nth-child(n+4) { grid-column: span 3; }
-}
-@container md-steps (min-width: 60rem) {
-  .docs-content .md-steps > ol.icon-list:has(> li:nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .docs-content .md-steps > ol.icon-list:has(> li:nth-child(5):last-child) > li.ic:nth-child(n) { grid-column: auto; }
+.docs-content .md-steps > ol.icon-list > li.ic:has(> span > strong:first-child > a:focus-visible) { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 8px; }
+.docs-content .md-steps > ol.icon-list > li.ic:has(> span > strong:first-child > a):hover strong:first-child > a { text-decoration: underline; text-underline-offset: .24em; }
+/* The row measures its own column, which the in-app reader makes narrower than the
+   window: one step a line on a phone, two where both keep a readable width. */
+@container md-steps (min-width: 34rem) {
+  .docs-content .md-steps > ol.icon-list:has(> li:nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ── Pillars: ::: pillars <figure-id> … ──────────────────────────────────
@@ -464,9 +461,6 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   container: md-pillars / inline-size;
   --eti-paper: var(--ui-color-surface-raised);
   margin: 32px 0 40px;
-  padding: 12px;
-  border-radius: calc(var(--ui-radius-card) * 2);
-  background: var(--ui-color-surface-muted);
 }
 .docs-content .md-pillars-row {
   --md-pillar-pad: 10px;
@@ -506,7 +500,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   border-radius: var(--radius-round);
   color: var(--eti-accent);
   background: var(--ui-color-surface-raised);
-  box-shadow: var(--ui-edge-faint), var(--ui-elevation-control);
+  box-shadow: var(--ui-elevation-control);
 }
 .docs-content .md-pillar-link svg { width: 16px; height: 16px; transform: rotate(90deg); }
 .docs-content .md-pillar-body { padding: 18px 8px 8px; }
@@ -541,8 +535,36 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   .docs-content .md-pillar-link svg { transform: none; }
   .docs-content .md-pillar-link:dir(rtl) svg { transform: scaleX(-1); }
 }
-@media (max-width: 600px) {
-  .docs-content .md-pillars { padding: 8px; }
+
+/* ── Figures sit on the page ─────────────────────────────────────────────
+   A banked figure (docs/figures) is a signed file that carries its own styles and
+   reads the page's tokens. Its ground token is the page's own here, so its tiles lie
+   on the page like every other card instead of in a tinted tray. Its small labels are
+   set as written: many were drawn as tracked capitals, which read slowly and pull a
+   joined script apart. Important, because a figure's own styles come later in the page. */
+:is(.docs-content .docs-figure-art, .doc-lightbox-art) { --secondary: var(--background); }
+.docs-content .docs-figure-art { overflow: visible; }
+:is(.docs-content .docs-figure-art, .doc-lightbox-art) * { text-transform: none !important; letter-spacing: normal !important; }
+.docs-content .docs-figure-art > div { padding: 0 !important; border-radius: 0 !important; }
+/* The Lolly Demo figures draw white tiles, which stand off the page without a hairline. */
+:is(.docs-content .docs-figure-art, .doc-lightbox-art) > div {
+  --ldp-line: transparent !important; --ldm-line: transparent !important; --ldo-line: transparent !important;
+  --ldt-line: transparent !important; --ldu-line: transparent !important; --ldc-line: transparent !important;
+  --ldk-line: transparent !important; --ldw-line: transparent !important;
+}
+
+/* ── Edges for the modes that need them ───────────────────────────────────
+   Surfaces are told apart by their ground alone. High contrast asks for a line and
+   forced colours drop the ground, so both draw one around each surface. */
+html[data-a11y-contrast="high"] .docs-content :is(.doc-note, .doc-details, .doc-code, .docs-pager-link:not(.docs-pager-empty), .md-cards li.ic, .md-pillar, ul.md-logos > li, .md-pic, blockquote) {
+  outline: 1px solid var(--ui-color-border-strong, var(--ui-color-text-default));
+  outline-offset: -1px;
+}
+@media (forced-colors: active) {
+  .docs-content :is(.doc-note, .doc-details, .doc-code, .docs-pager-link:not(.docs-pager-empty), .md-cards li.ic, .md-pillar, ul.md-logos > li, .md-pic, blockquote) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
 }
 
 /* ── Section icon: <!--i:eti-…--> on a line of its own, before a heading ──────
@@ -553,11 +575,13 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   position: relative;
   display: flex;
   justify-content: center;
-  margin: 7rem 0 1.25rem;
-  padding-block-start: 2.5rem;
+  margin: 4.75rem 0 .9rem;
+  padding-block-start: 2.25rem;
 }
-.docs-content .md-section-icon svg { width: 3.5rem; height: 3.5rem; flex: none; }
-.docs-content .md-section-icon + :is(h2, h3) { margin-block-start: 0; margin-block-end: 2rem; padding-block-start: 0; border-block-start: 0; text-align: center; text-wrap: balance; }
+.docs-content .md-section-icon svg { width: 3rem; height: 3rem; flex: none; }
+/* On a page whose sections open with icons, a section without one keeps the same centre. */
+.docs-content:has(> .md-section-icon) > h2 { text-align: center; }
+.docs-content .md-section-icon + :is(h2, h3) { margin-block-start: 0; margin-block-end: 1.5rem; padding-block-start: 0; border-block-start: 0; text-align: center; text-wrap: balance; }
 /* A quiet horizon separates the previous section from this icon and heading. */
 .docs-content .md-section-icon::before {
   content: "";
@@ -603,13 +627,12 @@ html[data-a11y-contrast="high"] .docs-content .md-section-icon::before { opacity
   aspect-ratio: 1;
   min-height: 0;
   border-radius: var(--ui-radius-card);
-  background: radial-gradient(130% 95% at 50% 6%, var(--ui-color-surface-raised), var(--ui-color-surface-muted));
-  box-shadow: var(--ui-edge-faint);
+  background: var(--ui-color-surface-raised);
 }
 .docs-content .md-pic-on-light > .md-pic { background: #ffffff; }
 .docs-content .md-pic-on-dark > .md-pic { background: #09141a; }
 .docs-content .md-pic-on-brand > .md-pic { background: #033633; }
-/* A fixed dark plate can match a dark page, so its hairline is a step stronger. */
+/* A fixed dark plate can match a dark page, so that plate alone keeps an edge. */
 .docs-content :is(.md-pic-on-dark, .md-pic-on-brand) > .md-pic { box-shadow: var(--ui-edge-strong); }
 .docs-content .md-pic > img,
 .docs-content .md-pic > .asset-cred { position: absolute; inset: 12%; width: 76%; height: 76%; max-width: none; margin: 0; }
@@ -635,19 +658,109 @@ html[data-a11y-contrast="high"] .docs-content .md-section-icon::before { opacity
    the plate. The gallery takes the whole column rather than the 68ch reading measure. Declared
    after the count rules above so the column count wins at any length. */
 .docs-content ul.md-pictures:has(> li > .md-pic > .shot) { --md-pic-cols: 2; max-width: none; }
-.docs-content .md-pictures .md-pic:has(> .shot) { aspect-ratio: auto; overflow: hidden; padding-block-end: 8px; }
+.docs-content .md-pictures .md-pic:has(> .shot) { aspect-ratio: auto; overflow: hidden; padding-block-end: 8px; background: var(--ui-color-surface-raised); }
 .docs-content .md-pictures .md-pic > .shot { width: 100%; margin: 0; }
-.docs-content .md-pictures .md-pic > .shot > img { width: 100%; height: auto; }
+.docs-content .md-pictures .md-pic > .shot > img { width: 100%; height: auto; border-radius: 0; box-shadow: none; }
+
+/* ── Device frames: a screenshot inside a plain device outline ─────────────────
+   `<!--g:phone|duo|cover|tablet|laptop-->` before a picture-list picture. The outline is
+   one dark band with the device's own corner, so the screen keeps all of the attention.
+   Devices of different widths share a height, and the row centres them. */
+.docs-content ul.md-pictures:has(> [class*="md-pic-in-"]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 32px 28px;
+  max-width: none;
+  margin-block: 32px 40px;
+}
+.docs-content ul.md-pictures > li[class*="md-pic-in-"] { flex: 0 1 auto; width: var(--dev-w); max-width: 100%; justify-items: center; gap: 14px; }
+.docs-content li.md-pic-in-phone { --dev-w: 13.5rem; --dev-r: 30px; --dev-b: 7px; }
+.docs-content li.md-pic-in-cover { --dev-w: 15.5rem; --dev-r: 26px; --dev-b: 7px; }
+.docs-content li.md-pic-in-duo { --dev-w: 31rem; --dev-r: 26px; --dev-b: 8px; }
+.docs-content li.md-pic-in-tablet { --dev-w: 27rem; --dev-r: 24px; --dev-b: 11px; }
+.docs-content li.md-pic-in-laptop { --dev-w: 38rem; --dev-r: 14px; --dev-b: 9px; }
+.docs-content li[class*="md-pic-in-"] > .md-pic {
+  width: 100%;
+  aspect-ratio: auto;
+  overflow: hidden;
+  padding: var(--dev-b);
+  border-radius: calc(var(--dev-r) + var(--dev-b));
+  background: #09141a;
+  box-shadow: var(--ui-elevation-floating);
+}
+.docs-content li[class*="md-pic-in-"] > .md-pic :is(.shot, .asset-cred) { position: relative; inset: auto; width: 100%; height: auto; margin: 0; }
+.docs-content li[class*="md-pic-in-"] > .md-pic img { position: static; width: 100%; height: auto; border-radius: var(--dev-r); }
+.docs-content li[class*="md-pic-in-"] > .md-pic-cap { text-align: center; max-width: 20rem; }
+:is([data-theme="dark"], [data-theme="brand"]) .docs-content li[class*="md-pic-in-"] > .md-pic { background: #2b373d; }
+/* The screenshot gallery rules above are more specific, so the frame repeats its band and corner here. */
+.docs-content ul.md-pictures > li[class*="md-pic-in-"] > .md-pic:has(> .shot) { padding: var(--dev-b); background: #09141a; }
+:is([data-theme="dark"], [data-theme="brand"]) .docs-content ul.md-pictures > li[class*="md-pic-in-"] > .md-pic:has(> .shot) { background: #2b373d; }
+.docs-content ul.md-pictures > li[class*="md-pic-in-"] > .md-pic > .shot > img { border-radius: var(--dev-r); }
+
+/* ── The example strip: finished pieces that open in the app (`::: try`) ─────
+   The pictures in a row share one height, so a tall poster and a wide chart line up along
+   both edges: each item grows by its own width to height ratio (--r, from the renderer).
+   --try-h is the least height a row may have before the next piece wraps.
+   No frame and no plate. The piece is the card, and the words are its name and its tool. */
+.docs-content ul.md-try {
+  --try-h: 9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 20px;
+  max-width: none;
+  margin: 28px 0 44px;
+  padding: 0;
+  list-style: none;
+}
+.docs-content ul.md-try--many { --try-h: 7.5rem; gap: 24px 16px; }
+.docs-content ul.md-try--one { --try-h: 15rem; margin: 20px 0 28px; }
+.docs-content ul.md-try > li {
+  flex: var(--r) 1 calc(var(--r) * var(--try-h));
+  max-width: min(100%, calc(var(--r) * 22.5rem));
+  min-width: 0;
+  margin: 0;
+}
+.docs-content a.md-try-link { display: grid; gap: 2px; color: inherit; text-decoration: none; }
+.docs-content .md-try-pic {
+  display: block;
+  margin-block-end: 10px;
+  border-radius: var(--ui-radius-card);
+  overflow: hidden;
+  background: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-elevation-panel);
+  transition: transform var(--ui-motion-feedback), box-shadow var(--ui-motion-feedback);
+}
+.docs-content .md-try-pic > img { display: block; width: 100%; height: auto; max-width: none; margin: 0; border-radius: 0; box-shadow: none; }
+.docs-content .md-try-name { color: var(--ui-color-text-default); font-weight: 600; font-size: calc(15px * var(--a11y-fs, 1)); line-height: 1.3; }
+.docs-content .md-try-tool { color: var(--ui-color-text-muted); font-size: calc(13px * var(--a11y-fs, 1)); line-height: 1.35; }
+/* A dark piece on the dark page needs its edge. */
+:is([data-theme="dark"], [data-theme="brand"]) .docs-content .md-try-pic { outline: 1px solid rgb(255 255 255 / .1); outline-offset: -1px; }
+@media (hover: hover) {
+  .docs-content a.md-try-link:hover .md-try-pic { transform: translateY(-4px); box-shadow: var(--ui-elevation-floating); }
+  .docs-content a.md-try-link:hover .md-try-name { text-decoration: underline; text-underline-offset: 3px; }
+}
+.docs-content a.md-try-link:focus-visible { outline: none; }
+.docs-content a.md-try-link:focus-visible .md-try-pic { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 3px; }
+html[data-a11y-contrast="high"] .docs-content .md-try-pic { outline: 1px solid var(--ui-color-border-strong, var(--ui-color-text-default)); }
+@media (forced-colors: active) { .docs-content :is(.md-try-pic, li[class*="md-pic-in-"] > .md-pic) { outline: 1px solid CanvasText; } }
+@media (prefers-reduced-motion: reduce) { .docs-content .md-try-pic { transition: none; } .docs-content a.md-try-link:hover .md-try-pic { transform: none; } }
+html[data-a11y-motion="reduce"] .docs-content .md-try-pic { transition: none; }
+html[data-a11y-motion="reduce"] .docs-content a.md-try-link:hover .md-try-pic { transform: none; }
+@media print { .docs-content .md-try-pic { box-shadow: none; } }
 
 @media (max-width: 600px) {
-  .docs-content .md-steps { padding: 12px; }
-  .docs-content .md-steps > ol.icon-list { gap: 12px; }
-  .docs-content .md-steps > ol.icon-list > li.ic { gap: 18px; padding: 24px; }
-  .docs-content .md-steps .li-icon { width: 2.75rem; height: 2.75rem; }
+  .docs-content .md-steps { margin-block: 28px 36px; }
+  .docs-content .md-steps > ol.icon-list { gap: 22px; }
   .docs-content .md-section-icon { margin-block-start: 3.5rem; }
   .docs-content .md-section-icon svg { width: 3rem; height: 3rem; }
 }
+@media (max-width: 900px) { .docs-content ul.md-try { --try-h: 7.75rem; } }
 @media (max-width: 520px) {
+  .docs-content ul.md-try { gap: 22px 14px; }
+  .docs-content ul.md-try--many { --try-h: 6.25rem; }
+  .docs-content > ol { padding-inline-start: 1.6em; }
   .docs-content ul.md-pictures:not(:has(> li:nth-child(3):last-child)) { --md-pic-cols: 2; }
   .docs-content ul.md-logos { gap: 8px; }
   .docs-content ul.md-logos > li { gap: 8px; padding: 5px 12px 5px 5px; }
@@ -669,10 +782,8 @@ html[data-a11y-contrast="high"] .docs-content .md-section-icon::before { opacity
 }
 @media (prefers-reduced-motion: reduce) {
   :is(.docs-content, .docs-compact-nav) .doc-details-chev { transition: none; }
-  .docs-content .md-steps > ol.icon-list > li.ic { transition: none; }
 }
 html[data-a11y-motion="reduce"] :is(.docs-content, .docs-compact-nav) .doc-details-chev { transition: none; }
-html[data-a11y-motion="reduce"] .docs-content .md-steps > ol.icon-list > li.ic { transition: none; }
 @media print {
   .docs-content .doc-copy-slot, .docs-content .doc-copy-help, .docs-content .doc-details-chev { display: none !important; }
   .docs-content .doc-details > .doc-details-body { display: block !important; }
@@ -683,8 +794,9 @@ html[data-a11y-motion="reduce"] .docs-content .md-steps > ol.icon-list > li.ic {
   .docs-content .doc-code pre { white-space: pre-wrap; overflow: visible; }
   /* Paper keeps the terminal's words and drops its bands: output stays upright. */
   .docs-content .doc-code .sh-out { display: inline; margin: 0; padding: 0; background: none; }
-  .docs-content .md-steps, .docs-content .md-steps > ol.icon-list > li.ic, .docs-content ul.md-logos > li { break-inside: avoid; background: none; box-shadow: none; outline: 1px solid #888; outline-offset: -1px; }
-  .docs-content .md-pillars, .docs-content .md-pillar { break-inside: avoid; background: none; box-shadow: none; outline: 1px solid #888; outline-offset: -1px; }
+  .docs-content .md-steps > ol.icon-list > li.ic { break-inside: avoid; }
+  .docs-content ul.md-logos > li { break-inside: avoid; background: none; box-shadow: none; outline: 1px solid #888; outline-offset: -1px; }
+  .docs-content .md-pillar { break-inside: avoid; background: none; box-shadow: none; outline: 1px solid #888; outline-offset: -1px; }
   .docs-content .md-pillar-art { background: none; }
   .docs-content .md-pillar-link { display: none; }
 }
@@ -702,7 +814,7 @@ html[data-a11y-motion="reduce"] .docs-content .md-steps > ol.icon-list > li.ic {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-1) var(--sp-2);
-  margin: 0;
+  margin-block: 0;
   padding: 0;
   list-style: none;
   font-size: var(--fs-md);
@@ -727,7 +839,7 @@ html[data-a11y-motion="reduce"] .docs-content .md-steps > ol.icon-list > li.ic {
 .docs-crumbs a { color: inherit; text-decoration: none; border-radius: var(--radius-xs); }
 .docs-crumbs a:hover,
 .docs-crumbs a:focus-visible { color: var(--ui-color-text-default); text-decoration: underline; text-underline-offset: .2em; }
-.docs-content > .docs-crumbs { margin-bottom: var(--sp-4); padding-left:0;}
+.docs-content > .docs-crumbs { margin-block-end: var(--sp-4); }
 /* Below 1100 px the page bar above the article already gives the section and the page,
    and its sheet lists the groups, so the trail would only repeat the bar and push the
    first paragraph down (plan 354's phone layout). */
@@ -746,13 +858,13 @@ html[data-a11y-motion="reduce"] .docs-content .md-steps > ol.icon-list > li.ic {
   min-height: var(--ui-size-target);
   padding: var(--sp-5) var(--sp-6);
   border-radius: var(--ui-radius-card);
-  box-shadow: var(--ui-edge-faint);
+  background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
   text-decoration: none;
 }
 .docs-content a.docs-pager-link:hover { background: var(--ui-color-surface-muted); text-decoration: none; }
 .docs-content a.docs-pager-link:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
-.docs-content .docs-pager-empty { box-shadow: none; }
+.docs-content .docs-pager-empty { background: none; }
 .docs-content .docs-pager-next { text-align: end; }
 .docs-content .docs-pager-dir { font-size: var(--fs-sm); color: var(--ui-color-text-muted); }
 .docs-content .docs-pager-title { font-weight: 600; line-height: 1.3; }
@@ -791,7 +903,7 @@ html[data-a11y-motion="reduce"] .docs-content .md-steps > ol.icon-list > li.ic {
   border-radius: var(--radius-pill, 999px);
   background: color-mix(in oklab, var(--ui-color-surface-canvas) 88%, transparent);
   color: var(--ui-color-text-muted);
-  box-shadow: 0 1px 3px #00000024, var(--ui-edge-faint, 0 0 0 0 transparent);
+  box-shadow: var(--ui-elevation-control), var(--ui-edge-faint, 0 0 0 0 transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   cursor: zoom-in;
@@ -1004,4 +1116,39 @@ dialog.doc-lightbox[data-dragging] :is(.doc-lightbox-bar, .doc-lightbox-foot, .d
   dialog.doc-lightbox :is(.doc-lightbox-scrim, .doc-lightbox-bar, .doc-lightbox-foot, .doc-lightbox-nav, .doc-lightbox-btn) { transition: none; }
 }
 html[data-a11y-motion="reduce"] dialog.doc-lightbox :is(.doc-lightbox-scrim, .doc-lightbox-bar, .doc-lightbox-foot, .doc-lightbox-nav, .doc-lightbox-btn) { transition: none; }
+
+/* Every format, one group for each family (docs/build.ts formatsSection). */
+.docs-content .fmt-families { display: grid; gap: 40px; margin-block: 32px 48px; }
+.docs-content .fmt-family { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 16px 24px; }
+.docs-content .fmt-cat { display: flex; align-items: center; align-self: start; gap: 10px; min-height: calc(32px * var(--a11y-fs, 1)); font-size: calc(17px * var(--a11y-fs, 1)); }
+.docs-content .fmt-cat b { font-weight: 600; }
+.docs-content .fmt-cat svg { flex: none; width: calc(22px * var(--a11y-fs, 1)); height: calc(22px * var(--a11y-fs, 1)); color: var(--ui-color-text-accent); }
+.docs-content .fmt-lines { display: grid; gap: 12px; }
+.docs-content .fmt-line { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 6px 16px; }
+.docs-content .fmt-label { color: var(--ui-color-text-muted); font-size: calc(14px * var(--a11y-fs, 1)); line-height: calc(32px * var(--a11y-fs, 1)); }
+.docs-content .fmt-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.docs-content .fmt-chip {
+  min-height: calc(32px * var(--a11y-fs, 1));
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-muted);
+  color: var(--ui-color-text-default);
+  font-family: inherit;
+  font-size: calc(14px * var(--a11y-fs, 1));
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--ui-motion-feedback);
+}
+.docs-content .fmt-chip:hover { background: color-mix(in oklab, var(--ui-color-action-primary) 18%, var(--ui-color-surface-muted)); }
+.docs-content .fmt-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring, currentColor); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .docs-content .fmt-family,
+  .docs-content .fmt-line { grid-template-columns: minmax(0, 1fr); }
+  .docs-content .fmt-label { line-height: 1.4; }
+  .docs-content .fmt-chip { min-height: 40px; padding-inline: 14px; }
+}
+@media (forced-colors: active) { .docs-content .fmt-chip { border: 1px solid ButtonText; } }
 }

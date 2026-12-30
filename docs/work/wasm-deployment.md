@@ -1,10 +1,10 @@
 # WebAssembly and Kubewarden choices
 
-You do not need WebAssembly to run Lolly Work. Every supported install uses ordinary
-OCI containers, and a home or YunoHost server needs neither Kubernetes nor a Wasm
-controller. This page is for two readers who want to go further: a Rancher platform team
-evaluating Kubewarden admission policies, and a developer preparing a host for
-WebAssembly components.
+You do not need WebAssembly to run Lolly Work. Its images are ordinary OCI containers, and a
+single server needs no Kubernetes.
+
+A Rancher platform team can read how to [evaluate Kubewarden](#evaluate-kubewarden). A developer can
+read how to [prepare a host](#prepare-a-component-host) for WebAssembly components.
 
 <!--i:eti-grid-->
 ## What exists today
@@ -20,7 +20,7 @@ Kubewarden evaluates Kubernetes admission requests. It does not run the Lolly Wo
 PostgreSQL or the browser render worker, so keep the policy decision separate from the
 application runtime decision.
 
-[How Lolly uses Kubewarden](kubewarden.md) says what the policies check and what an
+[How Lolly uses Kubewarden](kubewarden.md) covers what the policies check and what an
 administrator sees.
 
 <!--i:eti-shield-check-->
@@ -89,7 +89,7 @@ assume SQL, key-value, TLS or telemetry interfaces exist on every component host
 
 Record the runtime inside the shim you choose, too. The released
 [runwasi Wasmtime shim 0.6.1](https://github.com/containerd/runwasi/blob/containerd-shim-wasmtime/v0.6.1/Cargo.toml)
-uses Wasmtime 36.0.10, while the current WASI guidance names Wasmtime 46 or newer for
+uses Wasmtime 36.0.10, while the current WASI guidance asks for Wasmtime 46 or newer for
 final 0.3 support, and upgrading a standalone Wasmtime binary does not upgrade the shim.
 SpinKube has its own
 [compatibility matrix](https://www.spinkube.dev/docs/install/compatibility-matrices/).
@@ -119,5 +119,5 @@ limits and tests across runtimes before publication. It would start with no file
 network or environment access, and the current worker would stay as the way back. Node,
 native image codecs, PostgreSQL and Chromium keep their qualified container deployments.
 
-For today's supported installation, see [Install on Kubernetes](platform-deployment.md);
+For today's supported installation, see [Lolly Work on Kubernetes](platform-deployment.md);
 for data recovery, see [Run Lolly Work on UpCloud or Evroc](cloud-deployment.md#move-a-postgresql-database).

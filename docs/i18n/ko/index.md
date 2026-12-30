@@ -1,3 +1,3 @@
-# Lolly - 랜딩 페이지 문구
+# Lolly Tools | 디자인과 제작
 
-나만의 색상과 서체로 완성된 그래픽, 문서, 동영상, 인쇄물을 만드세요. 비공개로 작업하고, 오픈 소스이며, 계정이 필요 없어요.
+Lolly는 디자인과 렌더링을 위한 오픈 소스 앱이에요. 레이아웃 하나를 그래픽, 덱, 인쇄물, 동영상에 다시 쓸 수 있어요. [제작 비용 계산기](/info/#savings)는 채택된 파일 하나당 AI 토큰, 작업량, 비용을 비교해요. [교육 동영상 현지화](/info/create/collaborating-with-agents.html#how-much-does-it-cost-to-localise-a-training-video)에서는 레이아웃과 배경음이 그대로여도 번역, 내레이션, 검토 비용을 잡아 두세요. [카드 열 장 예시](/info/create/collaborating-with-agents.html#how-many-tokens-can-you-save)는 샘플의 출력 텍스트만 세요. [샘플 마크업과 도구 입력을 비교](/info/create/compare-ai-design-mcps.html#how-many-tokens-does-a-design-take)하고 [측정한 텍스트 양을 확인](/info/mcp-tokens.json)할 수 있어요. 계속 바뀌는 캠페인이라면 [Lolly Work로 변형을 계획하고 필요할 때 애셋을 요청](/info/#on-demand)하세요. [에이전트를 연결](/info/build/mcp.html)하거나, [브랜드 페이지를 게시](/info/create/brand-page.html)하거나, 접근 관리와 승인이 필요하면 [Lolly Work를 검토](/info/start/what-lolly-work-does-today.html)해 보세요.

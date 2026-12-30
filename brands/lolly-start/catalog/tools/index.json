@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-27T20:41:47.928Z",
+  "generatedAt": "2026-12-30T08:21:24.959Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -2050,7 +2050,7 @@
           "id": "quarterly-review",
           "name": "Quarterly review",
           "category": "Slides",
-          "description": "A title, a list, a real table and a closing slide. Every part stays editable in PowerPoint.",
+          "description": "One season at a small cinema in eight slides, with a chart.",
           "galleryCover": true
         }
       ],
@@ -4156,48 +4156,61 @@
           "id": "brand-starter",
           "name": "Launch poster",
           "category": "Posters",
-          "description": "A bold headline beside a full-height picture, all in the active design system.",
+          "description": "A headline across the whole sheet with a large photograph above.",
           "galleryCover": true
         },
         {
           "id": "carousel",
           "name": "Carousel",
           "category": "Social",
-          "description": "Three portrait frames as a swipe-through carousel. Exports one image per page."
+          "description": "Three portrait cards with one picture that runs across them."
         },
         {
           "id": "event-kit",
           "name": "Event kit",
           "category": "Events",
-          "description": "A poster and square invitation. In Batch, Event kit links the details and adds a QR code."
+          "description": "A poster, square post and story for a jazz season. In Batch, Event kit links the details and adds a QR code."
         },
         {
           "id": "feature-tour",
           "name": "Feature tour",
           "category": "Video",
-          "description": "A five-beat feature tour: a title, three timed highlights, and a sign-off."
+          "description": "A ferry app tour on a harbour map, with three timed features.",
+          "motion": {
+            "collection": "Motion",
+            "recipe": "tour",
+            "durationMs": 12000,
+            "posterMs": 4300,
+            "beats": [
+              "The map and title",
+              "A boat crosses to the island",
+              "Three departures",
+              "A ticket",
+              "App name and date"
+            ]
+          }
         },
         {
           "id": "flow-chart",
           "name": "Flow chart",
           "category": "Diagrams",
-          "description": "Cards joined by connectors that stay attached. Drag a card and its lines follow."
+          "description": "A Saturday pitch check. Drag a card and its lines follow."
         },
         {
           "id": "launch-cascade",
-          "name": "Launch · Feature stack",
+          "name": "Launch · Price steps",
           "category": "Launch",
-          "description": "An editorial title opens the scene; three feature cards arrive as complete, coordinated units.",
+          "description": "Three bike repair prices rise like stairs before a rolling wheel.",
           "motion": {
             "collection": "Launch",
             "recipe": "feature-cascade",
             "durationMs": 6000,
             "posterMs": 3300,
             "beats": [
-              "Title announces the launch",
-              "First feature arrives",
-              "Cards cascade as units",
-              "All three stay readable"
+              "The wheel rolls in and stops",
+              "Three prices rise as a staircase",
+              "Name, address and hours follow",
+              "The prices hold"
             ]
           },
           "presets": [
@@ -4211,25 +4224,25 @@
               "id": "brisk",
               "name": "Brisk",
               "kind": "pace",
-              "description": "A crisp four-second delivery."
+              "description": "The same cards in four seconds."
             }
           ]
         },
         {
           "id": "launch-editorial",
-          "name": "Launch · Editorial",
+          "name": "Launch · Book",
           "category": "Launch",
-          "description": "Oversized type rises in sequence; a geometric mark unfolds beside it. A quiet, confident introduction.",
+          "description": "A picture book title rises line by line behind a seated animal.",
           "motion": {
             "collection": "Launch",
             "recipe": "editorial-reveal",
             "durationMs": 6000,
             "posterMs": 3300,
             "beats": [
-              "Rule establishes the stage",
-              "Headline lifts and settles",
-              "Mark unfolds",
-              "Message holds"
+              "The animal sits down",
+              "The title rises line by line",
+              "Author, date and shop follow",
+              "The page holds"
             ]
           },
           "presets": [
@@ -4243,7 +4256,7 @@
               "id": "brisk",
               "name": "Brisk",
               "kind": "pace",
-              "description": "A crisp four-second delivery."
+              "description": "The same launch in four seconds."
             }
           ]
         },
@@ -4251,23 +4264,34 @@
           "id": "launch-kit",
           "name": "Launch kit",
           "category": "Marketing",
-          "description": "Two artboards for shipping a release: a 1280x320 README banner and a square release card with the version and three highlights."
+          "description": "A README banner and a release card with the version and three changes.",
+          "presets": [
+            {
+              "id": "dark",
+              "name": "Brand colour",
+              "description": "The brand colour behind both artboards."
+            },
+            {
+              "id": "light",
+              "name": "Plain ground",
+              "description": "The page colour, with the name and version in the brand colour."
+            }
+          ]
         },
         {
           "id": "launch-loop",
-          "name": "Launch · Assemble loop",
+          "name": "Launch · Swim loop",
           "category": "Launch",
-          "description": "A repeating brand composition: staggered type and ribbon shapes assemble, hold, then unwind cleanly.",
+          "description": "A huge word floats in six rows of waves. Loops without a seam.",
           "motion": {
             "collection": "Launch",
-            "recipe": "assemble-loop",
+            "recipe": "drift-loop",
             "durationMs": 6000,
-            "posterMs": 3300,
+            "posterMs": 3000,
             "beats": [
-              "Assemble in order",
-              "Settle at the authored layout",
-              "Hold the message",
-              "Unwind into the same first frame"
+              "Six waves travel in turn, left and right",
+              "The word floats between them",
+              "The last frame meets the first"
             ]
           },
           "presets": [
@@ -4275,31 +4299,31 @@
               "id": "calm",
               "name": "Calm",
               "kind": "pace",
-              "description": "A longer settle and reading hold."
+              "description": "Slower waves, seven and a half seconds."
             },
             {
               "id": "brisk",
               "name": "Brisk",
               "kind": "pace",
-              "description": "A crisp four-second delivery."
+              "description": "Faster waves, four seconds."
             }
           ]
         },
         {
           "id": "launch-snap",
-          "name": "Launch · Type snap",
+          "name": "Launch · Shoe drop",
           "category": "Launch",
-          "description": "Three bold type beats snap into place with a small overshoot, followed by a crisp call to action.",
+          "description": "Full-width words cut fast, then an animal walks past the name.",
           "motion": {
             "collection": "Launch",
             "recipe": "type-snap",
             "durationMs": 6000,
             "posterMs": 3300,
             "beats": [
-              "Small anticipation",
-              "Three decisive type beats",
-              "Accents answer the type",
-              "CTA lands and holds"
+              "Three words cut in at full width",
+              "The shoe name lands",
+              "The animal walks in and stops",
+              "Date, price and address hold"
             ]
           },
           "presets": [
@@ -4313,7 +4337,7 @@
               "id": "brisk",
               "name": "Brisk",
               "kind": "pace",
-              "description": "A crisp four-second delivery."
+              "description": "The same drop in four seconds."
             }
           ]
         },
@@ -4321,7 +4345,19 @@
           "id": "launch-teaser",
           "name": "Launch teaser",
           "category": "Video",
-          "description": "A timed launch teaser: a kicker, a headline, and a closing call to action.",
+          "description": "A countdown to a tram line opening, with a route that draws itself.",
+          "motion": {
+            "collection": "Launch",
+            "recipe": "countdown",
+            "durationMs": 7000,
+            "posterMs": 5600,
+            "beats": [
+              "Three, two, one",
+              "The route reaches the next stop at each count",
+              "The number of the new line arrives",
+              "Opening day and offer hold"
+            ]
+          },
           "presets": [
             {
               "id": "story",
@@ -4339,29 +4375,41 @@
         },
         {
           "id": "meeting-background-solid",
-          "name": "Light meeting background",
+          "name": "Meeting background, room",
           "category": "Video",
-          "description": "A light ground for bright rooms."
+          "description": "A flat room with a lamp, a window, a plant and your name."
         },
         {
           "id": "meeting-background",
           "name": "Meeting background",
           "category": "Video",
-          "description": "Weight at the edges and the middle kept clear for your head and shoulders, with a name plate."
+          "description": "Layers of cut paper at both sides, with your name and role.",
+          "presets": [
+            {
+              "id": "solid",
+              "name": "Plain ground",
+              "description": "The page colour, with the brand colour at the edges."
+            },
+            {
+              "id": "gradient-look",
+              "name": "Supporting colour",
+              "description": "The page colour, with the supporting colour at the edges."
+            }
+          ]
         },
         {
           "id": "motion-editorial-loop",
-          "name": "Motion · Editorial loop",
+          "name": "Motion · Radio schedule",
           "category": "Motion",
-          "description": "Readable type and a geometric mark with gentle repeating movement. Replace the artwork or apply the same recipe to imported layers.",
+          "description": "An evening of radio shows beside the station frequency. Everything drifts gently.",
           "motion": {
             "collection": "Motion",
             "recipe": "drift-loop",
             "durationMs": 6000,
             "posterMs": 3000,
             "beats": [
-              "Read the message",
-              "Drift gently",
+              "Read the schedule",
+              "Shows and animal drift gently",
               "Return to the opening pose"
             ]
           },
@@ -4380,18 +4428,18 @@
         },
         {
           "id": "motion-feature-loop",
-          "name": "Motion · Feature cards",
+          "name": "Motion · Seed packets",
           "category": "Motion",
-          "description": "Three grouped cards assemble, hold and return. Card surfaces and their text move together.",
+          "description": "Three plants and their sowing notes arrive on colour panels, hold and leave.",
           "motion": {
             "collection": "Motion",
             "recipe": "assemble-loop",
             "durationMs": 6000,
             "posterMs": 3000,
             "beats": [
-              "Assemble the cards",
-              "Hold the details",
-              "Unwind and repeat"
+              "Three colour panels",
+              "Plants and sowing notes arrive in turn",
+              "Hold, then unwind and repeat"
             ]
           },
           "presets": [
@@ -4504,7 +4552,7 @@
           "id": "poster",
           "name": "Poster",
           "category": "Posters",
-          "description": "Type as the image, with one large bleed of colour.",
+          "description": "Two words that fill the sheet, with a gradient behind them.",
           "presets": [
             {
               "id": "square",
@@ -4542,7 +4590,7 @@
           "id": "pull-quote",
           "name": "Pull quote",
           "category": "Slides",
-          "description": "A face, a band of colour and one line worth repeating.",
+          "description": "A quote at poster scale beside a large cut-out portrait.",
           "presets": [
             {
               "id": "square",
@@ -4560,27 +4608,39 @@
         },
         {
           "id": "screencast",
-          "name": "YouTube screencast",
+          "name": "Screencast",
           "category": "Video",
-          "description": "A 16:9 recording workspace. Record your screen, then trim, add captions, and export MP4."
+          "description": "A 16:9 recording area under a title bar, ready for your screen."
         },
         {
           "id": "slide-deck",
           "name": "Slide deck",
           "category": "Slides",
-          "description": "A title, a page of figures and a closing slide. Exports as PowerPoint or PDF."
+          "description": "A title, one large number with a chart, and a closing slide."
         },
         {
           "id": "social-profile-kit",
           "name": "Social profile kit",
           "category": "Social",
-          "description": "Five profile artboards on one canvas: LinkedIn banner, X header, GitHub preview, YouTube banner and a square avatar. Exports one image per artboard."
+          "description": "LinkedIn, X, GitHub and YouTube banners and an avatar for a ceramics studio.",
+          "presets": [
+            {
+              "id": "dark-ground",
+              "name": "Brand colour",
+              "description": "The brand colour behind every artboard, avatar included."
+            },
+            {
+              "id": "minimal",
+              "name": "Minimal",
+              "description": "A plain ground with the name and one pot."
+            }
+          ]
         },
         {
           "id": "title",
           "name": "Title slide",
           "category": "Slides",
-          "description": "A very large title and one bold shape on the lead colour.",
+          "description": "One word across the whole slide with a cut-out animal in front.",
           "presets": [
             {
               "id": "square",
@@ -4598,9 +4658,21 @@
         },
         {
           "id": "video",
-          "name": "Video",
+          "name": "Film title",
           "category": "Video",
-          "description": "A full-frame picture and a timed line on a solid panel, with a licence-free music bed."
+          "description": "A film title with an animal landing on the letters, plus music.",
+          "motion": {
+            "collection": "Motion",
+            "recipe": "title",
+            "durationMs": 7000,
+            "posterMs": 4200,
+            "beats": [
+              "The first word stands alone",
+              "The second line rises",
+              "The animal lands on the letters",
+              "Director and running time follow"
+            ]
+          }
         }
       ],
       "i18n": {
@@ -5159,7 +5231,7 @@
           "id": "field-report",
           "name": "Field report",
           "category": "Reports",
-          "description": "A short report with a clear title, sections and real paragraphs.",
+          "description": "A two-page report on a season of beach bird counts.",
           "galleryCover": true
         }
       ],
@@ -5312,9 +5384,9 @@
       "templates": [
         {
           "id": "brand-starter",
-          "name": "Short ad",
+          "name": "Shoe repair ad",
           "category": "Brand",
-          "description": "A simple brand message ready for your animation.",
+          "description": "Five short scenes for a cobbler: two faults, two prices, one address.",
           "galleryCover": true
         }
       ],
@@ -5635,7 +5707,7 @@
           "id": "annual-report",
           "name": "Annual report",
           "category": "Reports",
-          "description": "A picture-led cover, flowing pages and a back page.",
+          "description": "A toy library report with a large cover picture, tables and accounts.",
           "galleryCover": true
         }
       ],
@@ -7093,21 +7165,21 @@
       "templates": [
         {
           "id": "badges",
-          "name": "Badges and cards",
+          "name": "Choir badges",
           "category": "Print",
-          "description": "Straight-cut sheet for name badges, business cards and place cards.",
+          "description": "Name badges for a choir weekend, one design for each voice.",
           "presets": [
             {
               "id": "four-up",
               "name": "4 up",
               "kind": "size",
-              "description": "Two by two - conference badge size."
+              "description": "Two by two, a tall conference badge."
             },
             {
               "id": "ten-up",
               "name": "10 up",
               "kind": "size",
-              "description": "Five rows of two - business cards."
+              "description": "Five rows of two, business card size."
             },
             {
               "id": "letter-eight-up",
@@ -7121,32 +7193,32 @@
           "id": "brand-starter",
           "name": "Business cards",
           "category": "Brand",
-          "description": "Four brand cards imposed on one sheet, with crop marks ready for trimming.",
+          "description": "Four card faces for a second-hand bookshop, eight up on A4.",
           "galleryCover": true
         },
         {
           "id": "stickers",
-          "name": "Sticker sheet",
+          "name": "Jar labels",
           "category": "Print",
-          "description": "Rounded die lines around every cell, for cut-out stickers and labels.",
+          "description": "Rounded labels for a small jam maker, ready to cut.",
           "presets": [
             {
               "id": "nine-up",
               "name": "9 up",
               "kind": "size",
-              "description": "Three by three - big stickers."
+              "description": "Three by three, for a full jar."
             },
             {
               "id": "twenty-up",
               "name": "20 up",
               "kind": "size",
-              "description": "Five rows of four - small round-cornered labels."
+              "description": "Five rows of four, for a small jar."
             },
             {
               "id": "a3-thirty-up",
               "name": "30 up on A3",
               "kind": "size",
-              "description": "Six rows of five on A3 - a full print run in one pass."
+              "description": "Six rows of five on A3, one full print run."
             }
           ]
         }
@@ -8208,22 +8280,22 @@
       "templates": [
         {
           "id": "og-og-summary",
-          "name": "Summary card",
+          "name": "News summary card",
           "category": "Social",
-          "description": "The shorter 1200 x 600 crop, with the thumbnail across the top."
+          "description": "A local news link at 1200 x 600, with a tight picture crop."
         },
         {
           "id": "og",
-          "name": "Open Graph card",
+          "name": "Article card",
           "category": "Social",
-          "description": "The 1200 x 630 image a link unfurls into on most platforms - title, description, site chip and a thumbnail panel.",
+          "description": "The picture a shared link shows, 1200 x 630, with a large photo.",
           "galleryCover": true
         },
         {
           "id": "square",
-          "name": "Square share card",
+          "name": "Square event card",
           "category": "Social",
-          "description": "A 1080 x 1080 card for the feeds that crop everything else - thumbnail on top, title and description under it."
+          "description": "A 1080 x 1080 link card for a kite day, picture on top."
         }
       ],
       "i18n": {
@@ -8640,17 +8712,17 @@
       "templates": [
         {
           "id": "brand-starter-dark",
-          "name": "Brand contours · dark",
+          "name": "Folded flower, dark",
           "category": "Brand",
-          "description": "Organic linework with space around it and no background.",
+          "description": "Six folded petals grown from one line, edge to edge.",
           "galleryCover": true,
           "galleryTheme": "dark"
         },
         {
           "id": "brand-starter",
-          "name": "Brand contours",
+          "name": "Folded flower",
           "category": "Brand",
-          "description": "Organic linework with space around it and no background.",
+          "description": "Six folded petals grown from one line, edge to edge.",
           "galleryCover": true,
           "galleryTheme": "light"
         }
@@ -9243,45 +9315,45 @@
       "templates": [
         {
           "id": "brand-bars-areas-dark",
-          "name": "Brand layers, dark",
+          "name": "Stacked areas, dark",
           "category": "Brand",
-          "description": "The same layers for a dark ground: the first layer takes a colour that shows on it, and the second takes the surface colour.",
+          "description": "The same three layers on a dark ground.",
           "galleryTheme": "dark"
         },
         {
           "id": "brand-bars-areas",
-          "name": "Brand layers",
+          "name": "Stacked areas",
           "category": "Brand",
-          "description": "Three channels stacked as smooth layers of the design system's colours, on transparency.",
+          "description": "Swimmers a day through one summer, split by time of day.",
           "galleryTheme": "light"
         },
         {
           "id": "brand-bars-dark",
-          "name": "Brand bars, dark",
+          "name": "Bars, dark",
           "category": "Brand",
-          "description": "The same bars for a dark ground, with the first bar in a colour that shows up on dark.",
+          "description": "The same five bars on a dark ground.",
           "galleryCover": true,
           "galleryTheme": "dark"
         },
         {
           "id": "brand-bars-donut-dark",
-          "name": "Brand donut, dark",
+          "name": "Donut, dark",
           "category": "Brand",
-          "description": "The same donut for a dark ground, with the first slices in colours that show up on dark.",
+          "description": "The same four shares on a dark ground, with percentages in the legend.",
           "galleryTheme": "dark"
         },
         {
           "id": "brand-bars-donut",
-          "name": "Brand donut",
+          "name": "Donut",
           "category": "Brand",
-          "description": "A clean palette study: colourful bars on transparency, ready for your data.",
+          "description": "Four shares with a legend: how people reach their allotments.",
           "galleryTheme": "light"
         },
         {
           "id": "brand-bars",
-          "name": "Brand bars",
+          "name": "Bars",
           "category": "Brand",
-          "description": "A clean palette study: colourful bars on transparency, ready for your data.",
+          "description": "Five labelled bars: bowls of soup sold in a month.",
           "galleryCover": true,
           "galleryTheme": "light"
         },
@@ -9307,7 +9379,7 @@
           "id": "candlestick-series",
           "name": "Candlestick series",
           "category": "Financial",
-          "description": "An honest OHLC view with brand-derived up/down colours and exact source values in the accessible table."
+          "description": "Open, high, low and close for twelve weeks of wheat prices."
         },
         {
           "id": "city-of-values",
@@ -9379,7 +9451,7 @@
           "id": "indexed-growth",
           "name": "Indexed growth",
           "category": "Editorial",
-          "description": "Compare differently sized series from a shared starting point of 100."
+          "description": "Prices of three foods, each set to 100 in January."
         },
         {
           "id": "marimekko-mix",
@@ -9487,7 +9559,7 @@
           "id": "trend-line",
           "name": "Trend line",
           "category": "Lines",
-          "description": "A 12 month line comparing this year with last year."
+          "description": "Two years of sea temperature on one line chart."
         },
         {
           "id": "unit-blocks",
@@ -9910,34 +9982,34 @@
       "templates": [
         {
           "id": "brand-starter",
-          "name": "Brand window",
+          "name": "Market page",
           "category": "Brand",
-          "description": "A floating browser window with a page in it, on a brand ground.",
+          "description": "A night market web page in a browser window.",
           "galleryCover": true
         },
         {
           "id": "browser-night",
-          "name": "Dark browser window",
+          "name": "Radio at night",
           "category": "Screenshot",
-          "description": "Dark window on a deep, calm ground."
+          "description": "A community radio page in a dark browser window."
         },
         {
           "id": "browser",
-          "name": "Browser window",
+          "name": "Ferry times",
           "category": "Screenshot",
-          "description": "A web page in a desktop window on a soft brand gradient."
+          "description": "A ferry timetable in a browser window on a gradient."
         },
         {
           "id": "laptop",
-          "name": "Laptop",
+          "name": "Photo prize",
           "category": "Screenshot",
-          "description": "A wide app view on a laptop, for release notes and case studies."
+          "description": "A photo prize page on a laptop."
         },
         {
           "id": "phone",
-          "name": "Phone",
+          "name": "Swim club",
           "category": "Screenshot",
-          "description": "A portrait app screen in a phone bezel, for stores and social posts."
+          "description": "A morning swim reminder on a phone."
         }
       ],
       "i18n": {
@@ -10250,7 +10322,7 @@
           "id": "ocean",
           "name": "Ocean",
           "category": "Background",
-          "description": "Cool blues and sea green for calm, spacious backdrops."
+          "description": "Deep blue water with light breaking through sea green."
         },
         {
           "id": "prismatic-bloom",
@@ -10268,13 +10340,13 @@
           "id": "studio",
           "name": "Studio",
           "category": "Background",
-          "description": "Muted neutral tones that sit quietly behind anything."
+          "description": "One lamp on a warm paper backdrop, for product shots."
         },
         {
           "id": "sunrise",
           "name": "Sunrise",
           "category": "Background",
-          "description": "Warm amber and coral light for hero banners and covers."
+          "description": "Violet sky warming to gold around a low sun."
         },
         {
           "id": "velvet-warp",
@@ -12260,17 +12332,17 @@
       "templates": [
         {
           "id": "brand-starter-dark",
-          "name": "Partner wall, dark",
+          "name": "Supporters wall, dark",
           "category": "Brand",
-          "description": "The same wall for a dark ground. Sample names are fictional.",
+          "description": "The same twelve names in a light ink for a dark ground.",
           "galleryCover": true,
           "galleryTheme": "dark"
         },
         {
           "id": "brand-starter",
-          "name": "Partner wall",
+          "name": "Supporters wall",
           "category": "Brand",
-          "description": "Six logos evened out into one calm row-and-column wall. Sample names are fictional.",
+          "description": "Twelve invented company names evened out across four columns.",
           "galleryCover": true,
           "galleryTheme": "light"
         }
@@ -12685,9 +12757,9 @@
       "templates": [
         {
           "id": "brand-starter",
-          "name": "Directional sign",
+          "name": "Library directory",
           "category": "Wayfinding",
-          "description": "Two clear directions set for across-the-room legibility.",
+          "description": "A library sign with floors, arrows and five places.",
           "galleryCover": true
         }
       ],
@@ -13285,92 +13357,92 @@
           "id": "animated-overview",
           "name": "Animated overview",
           "category": "Present and share",
-          "description": "Colour tickets, a playful heading and a gentle cascade through the complete programme."
+          "description": "A community science night as colour tickets that drop in one by one."
         },
         {
           "id": "conference-day-programme-list",
           "name": "Printed programme",
           "category": "Conference",
-          "description": "The same day with rows sized by their words rather than by the clock."
+          "description": "A craft conference on one A4 page, with a note under each session."
         },
         {
           "id": "conference-day",
           "name": "Conference day",
           "category": "Conference",
-          "description": "One day, three tracks, a keynote to open and drinks to close."
+          "description": "A craft conference as an A4 timetable, with one colour for each track."
         },
         {
           "id": "event-close",
           "name": "Event close",
           "category": "Present and share",
-          "description": "A quiet closing message in the design system's display type."
+          "description": "The last screen of a festival, with a goodnight in very large type."
         },
         {
           "id": "foyer-screen",
           "name": "Foyer screen",
           "category": "Present and share",
-          "description": "A high-contrast station board with prominent times and colour-coded tracks."
+          "description": "A film festival day on a tall screen, with large start times."
         },
         {
           "id": "interactive-programme",
           "name": "Interactive programme",
           "category": "Present and share",
-          "description": "A calm attendee page with search, day headings, session details and calendars."
+          "description": "A web page for a training weekend, with search and calendar files."
         },
         {
           "id": "intermission",
           "name": "Intermission",
           "category": "Present and share",
-          "description": "A spacious break screen that makes the next session easy to find."
+          "description": "A dark break screen with the next film in very large type."
         },
         {
           "id": "keynote-spotlight",
           "name": "Keynote spotlight",
           "category": "Present and share",
-          "description": "One session at a time, with spacious type and room for a speaker image.",
+          "description": "One talk at a time in very large type, for a stage screen.",
           "galleryCover": true
         },
         {
           "id": "meetup-board",
           "name": "Meetup door screen",
           "category": "Meetup",
-          "description": "An illuminated now-and-next board for a small evening event."
+          "description": "What is on now and next at a science night."
         },
         {
           "id": "meetup",
           "name": "Evening meetup",
           "category": "Meetup",
-          "description": "One evening, one room, four things on. No tracks to split."
+          "description": "An A4 handout for one evening of talks and things to make."
         },
         {
           "id": "multi-day",
           "name": "Two-day conference",
           "category": "Present and share",
-          "description": "A time-led attendee programme grouped by day, with search and calendar downloads."
+          "description": "A two-day film festival as a web page, grouped by day."
         },
         {
           "id": "room-screen",
           "name": "Room screen",
           "category": "Present and share",
-          "description": "Bold times, strong rules and a clear destination for each room."
+          "description": "The screen beside one door: the session on now and the next one."
         },
         {
           "id": "starting-soon",
           "name": "Starting soon",
           "category": "Present and share",
-          "description": "A colourful ticket and countdown for the next session."
+          "description": "A countdown to the next session, with a line of instructions."
         },
         {
           "id": "summit",
           "name": "Two-day summit",
           "category": "Conference",
-          "description": "Two days, two tracks, and a plenary opening and closing each day."
+          "description": "A training weekend on one dark A4 page, with two tracks each day."
         },
         {
           "id": "wide-ribbon",
           "name": "Wide ribbon",
           "category": "Present and share",
-          "description": "A horizontal station strip with the event, session and time visible together."
+          "description": "One session at a time on a wide screen above a door."
         }
       ],
       "i18n": {
@@ -17952,9 +18024,9 @@
       "templates": [
         {
           "id": "brand-starter",
-          "name": "Title card",
+          "name": "Season card",
           "category": "Brand",
-          "description": "A clean headline and design system mark on the primary field.",
+          "description": "A square card for a jazz season, with a picture band and dates.",
           "galleryCover": true
         }
       ]

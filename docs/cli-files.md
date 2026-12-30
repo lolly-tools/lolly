@@ -27,7 +27,7 @@ A tool that converts takes the new format through its **own input**. `convert-im
 lolly convert-image --source=./photo.heic --target=png --output=./photo.png
 ```
 
-An `--output` extension that disagrees with the bytes gives a **warning**, not a refusal. The transform cannot change the container, so the file is written under your name and stderr says so. Without `--output` or `--filename`, the bytes go to stdout.
+An `--output` extension that disagrees with the bytes gives a **warning** on stderr, not a refusal. The transform cannot change the container, so the file is written under your name. Without `--output` or `--filename`, the bytes go to stdout.
 
 Lolly Clean repairs a WAV recording here with no model: steady noise, mains hum, harsh s sounds, clicks and room echo. Its speech model runs only in the browser. Other containers go to the browser tier or are refused by name ([Lolly Utilities](/info/utilities.html#audio-and-video)):
 
@@ -43,7 +43,7 @@ A redacted page is a picture of the original. Text, vector shapes and embedded i
 
 A PDF can also be redacted with `--keepText=true`, which removes only what sits under the bars and keeps the rest of each page as text. The CLI checks the result before it writes the file. See [Lolly Utilities](/info/utilities.html#hidden-data-and-redact).
 
-If that canvas is not installed, or a tool needs something only a browser can do, the CLI runs the same export in the headless Chromium ([the paint tier](/info/cli-rendering.html#what-the-cli-can-render)) and prints a note on stderr. If the browser or the built web shell is missing, the CLI stops and says what to install. The CLI never writes a file that was not redacted.
+If that canvas is not installed, or a tool needs something only a browser can do, the CLI runs the same export in the headless Chromium ([the paint tier](/info/cli-rendering.html#what-the-cli-can-render)) and prints a note on stderr. If the browser or the built web shell is missing, the CLI stops and lists what to install. The CLI never writes a file that was not redacted.
 
 ### Prepare and convert without a tool
 
@@ -75,7 +75,7 @@ One redaction then works for every copy of a form, certificate or invoice where 
 
 ::: timeline
 - <!--i:pentool--> **Mark up one copy in the app.** Draw the bars over the fields to remove.
-- <!--i:link--> **Press Share.** The link carries the bars and options, not the document.
+- <!--i:link--> **Press Share.** The link has the bars and options, not the document.
 - <!--i:folder--> **Run the link over the folder.** Each copy is redacted and checked before it is written.
 :::
 
@@ -88,7 +88,7 @@ done
 `--verify` prints a line per file once the tool's own gate has run. The redacted copy is reopened and scanned again before any bytes are written: no metadata, one end-of-file marker, no recoverable covered text and every bar region solid. A failed check exits non-zero with the tool's own error message and writes **no file**, so a shell loop sees the failure.
 
 ::: warning Invisible watermarks are not checked
-`--verify` cannot tell you whether an invisible whole-image watermark was present: nothing here detects or removes one.
+`--verify` cannot show whether an invisible whole-image watermark was present: nothing here detects or removes one.
 :::
 
 <!--i:eti-speak-->
@@ -106,7 +106,7 @@ lolly transcribe ./clip.wav --lang=en --json
 
 **`lolly transcribe <clip.wav>`** reads a clip back as text. The text is the only output on stdout, so `lolly transcribe take.wav > take.txt` saves a transcript. `--lang=<code>` sets the spoken language, and `--json` adds word timings.
 
-Speech to text reads **WAV only**. Node has no MP3, AAC or Opus decoder, and the command does not call an `ffmpeg` it finds on `PATH`. So an `mp3`, `m4a`, `aac`, `ogg`, `oga`, `opus`, `flac`, `weba`, `webm`, `mp4` or `mov` file is refused **by name** rather than read as noise. So is a generated ZzFXM song, which holds no speech:
+Speech to text reads **WAV only**. Node has no MP3, AAC or Opus decoder, and the command does not call an `ffmpeg` it finds on `PATH`. So an `mp3`, `m4a`, `aac`, `ogg`, `oga`, `opus`, `flac`, `weba`, `webm`, `mp4` or `mov` file is refused **by name**, not read as noise. So is a generated ZzFXM song, which has no speech:
 
 ```bash
 $ lolly transcribe ./interview.m4a
@@ -151,12 +151,12 @@ A missing model is refused. Nothing downloads on its own ([Download the models](
 - **`lolly matte <image> [--model=u2netp|modnet] [--max-edge=N] [--edges=refined|as-drawn] [--edge-radius=12] [--edge-shift=0] [--edge-contrast=1] [--clean-edge-colour] [--out=<file.png>] [--models]`.** With `u2netp` the edges follow the photo's own edges by default. This gives a solid subject and brings back hair the coarse model cuts through. `modnet`'s soft matte is kept as drawn unless you pass `--edges=refined`. `--edges=as-drawn` keeps the model's mask, `--edge-shift` moves the edge out or in and `--edge-contrast` hardens the edge. `--clean-edge-colour` replaces the old background's colour in the soft edge with the subject's own, to remove a green or white halo. Without that flag every output RGB pixel is identical to the input's, and only the alpha is computed, which is why the app discloses a matte as an edit and an upscale not.
 - **`lolly ocr <image> [--json] [--single-line] [--min-confidence=<n>] [--models]`.** `lolly ocr shot.png > shot.txt` works; `--json` adds per-line confidence and a box in source pixels.
 - **`lolly detect-ai "<text>" [--json] [--in=<file.txt>]`** (a pipe works too). Prints the estimate with its operating point and the model used. The detector is trained on English and over-scores prose by people writing English as a second language, so short or non-Latin text is not checked, and an absent check is not an answer.
-- **`lolly reword "<sentence>" [--style=plain] [--samples=N] [--json] [--in=<file.txt>]`.** Only `--style=plain` is accepted; anything else is a usage error that says why. A candidate that is longer, off-topic or changes a fact fails the gate.
+- **`lolly reword "<sentence>" [--style=plain] [--samples=N] [--json] [--in=<file.txt>]`.** Only `--style=plain` is accepted; anything else is a usage error with the reason. A candidate that is longer, off-topic or changes a fact fails the gate.
 - **`lolly depth <image> [--max-edge=N] [--out=<file.png>]`.**
 :::
 
 ::: note These commands write plain files
-The two speech commands and the six model commands are not a `lolly run`, so the export pipeline never sees their bytes. No Content Credential or Imprint is added: an upscaled PNG from the terminal carries no credential naming the model, and generated speech does not declare itself. If a file must declare how it was made, you must add that declaration yourself for now.
+The two speech commands and the six model commands are not a `lolly run`, so the export pipeline never sees their bytes. No Content Credential or Imprint is added: an upscaled PNG from the terminal has no credential with the model's name, and generated speech is not marked as generated. If a file must declare how it was made, add that declaration yourself for now.
 :::
 
 The models run on the **CPU by default**, because the app's WASM kernels match the CPU numerically and every model is verified on the CPU. `LOLLY_ORT_EP=coreml` (or `=cuda`) opts into an accelerated provider. It is faster but can change the numbers on some graphs. `LOLLY_ORT_THREADS=<n>` caps the threads each model session may use (unset means every core); `1` runs on the calling thread with no pool, which is slower but predictable on a shared machine.
@@ -181,7 +181,7 @@ Nothing here fetches anything on its own. Every model is read from a models dire
 
 `lolly models fetch <family>` stages one family from `https://lolli.li/models/` (`$LOLLY_MODELS_BASE` overrides the host). Before downloading, it prints the file count, the total size and the biggest files by name, then asks you to confirm. `upscale` is 410.7 MB because the GFPGAN face model is 324.5 MB of that total. Every size `lolly models` prints counts a megabyte as 1,048,576 bytes.
 
-When a family is not staged, the command that needs the family refuses to run and lists the files, the size and the fetch command. The exit code is `3` with `error.kind` `MODEL_NOT_STAGED`: the run may work on another runner. The missing files are listed biggest first:
+When a family is not staged, the command that needs the family does not run and lists the files, the size and the fetch command. The exit code is `3` with `error.kind` `MODEL_NOT_STAGED`: the run may work on another runner. The missing files are listed biggest first:
 
 ```bash
 $ lolly speak "hello there"
@@ -191,7 +191,7 @@ voices/bf_lily.bin, tokenizer.json, and 2 more under …/models/kokoro. It is a 
 ```
 
 ::: details How a fetch protects your disk
-- `--yes` answers the question in advance. On a runner with no terminal and no `--yes`, the fetch downloads nothing, says how to proceed and exits `0`.
+- `--yes` answers the question in advance. On a runner with no terminal and no `--yes`, the fetch downloads nothing, explains how to proceed and exits `0`.
 - Every file is checked against a pinned SHA-256 **before** it is written. A mismatch writes nothing and exits `4`.
 - Each file is written as `.part` and renamed on success, so an interrupted fetch cannot leave a half-file that looks whole.
 - A model command's own refusal gives the size of the one model it needs. `lolly upscale`, for example, asks for the 4.0 MB fast model, while `lolly models fetch upscale` stages the whole 410.7 MB family and reports that size first.

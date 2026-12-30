@@ -1,3 +1,3 @@
-# Lolly - نص الصفحة المقصودة
+# Lolly Tools | التصميم والإنتاج
 
-اصنع رسومات ومستندات وفيديو ومطبوعات منجزة بألوانك وخطوطك. بخصوصية، ومفتوح المصدر، ودون حاجة إلى حساب.
+Lolly تطبيق مفتوح المصدر للتصميم والتصيير. أعد استخدام تخطيط واحد للرسومات والعروض والمطبوعات والفيديو. تقارن [حاسبة الإنتاج](/info/#savings) رموز الذكاء الاصطناعي والجهد والتكلفة لكل ملف مقبول. عند [توطين فيديو تدريبي](/info/create/collaborating-with-agents.html#how-much-does-it-cost-to-localise-a-training-video)، خصص ميزانية للترجمة والتعليق الصوتي والمراجعة حتى لو بقي التخطيط والخلفية الصوتية كما هما. يحسب [مثال البطاقات العشر](/info/create/collaborating-with-agents.html#how-many-tokens-can-you-save) نص الناتج النموذجي فقط. [قارن نموذجا من الترميز بمدخلات الأداة](/info/create/compare-ai-design-mcps.html#how-many-tokens-does-a-design-take) و[راجع أعداد النص المقاسة](/info/mcp-tokens.json). للحملات المتغيرة، [خطط الإصدارات واطلب الأصول عند الحاجة مع Lolly Work](/info/#on-demand). [اربط وكيلا](/info/build/mcp.html) أو [انشر صفحة علامة تجارية](/info/create/brand-page.html) أو [تعرف على Lolly Work](/info/start/what-lolly-work-does-today.html) لإدارة الوصول والموافقات.

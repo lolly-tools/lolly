@@ -1,6 +1,6 @@
 # Brand skills
 
-A brand skill is a brand's standards for one discipline, carried with the design system as a Markdown file, with optional text references, in the open [Agent Skills](https://agentskills.io) format. Lolly keeps the brand's text as written and hands the skill to an agent through Lolly's MCP server or as a folder for an agent tool on your own machine.
+A brand skill is a brand's standards for one discipline, stored with the design system as a Markdown file, with optional text references, in the open [Agent Skills](https://agentskills.io) format. Lolly keeps the brand's text as written and hands the skill to an agent through Lolly's MCP server or as a folder for an agent tool on your own machine.
 
 A brand skill guides and never gives a pass or a fail. Lolly checks work against the design system's house rules.
 
@@ -9,20 +9,20 @@ A brand skill guides and never gives a pass or a fail. Lolly checks work against
 <!--i:eti-layers-->
 ## Three layers of guidance
 
-| Layer | Says | Written by | Where an agent reads the layer |
+| Layer | What it covers | Written by | Where an agent reads the layer |
 | --- | --- | --- | --- |
 | Lolly skill | How to operate Lolly | Lolly | `lolly://skill`, or `/info/skills/lolly/SKILL.md` |
 | Tool skill | How to operate one tool | The tool's author, over a baseline Lolly generates from the manifest | `lolly://tool/{id}/skill`; see [Tool Skills](/info/tool-skills.html) |
 | Brand skill | What the brand wants, one discipline at a time | The brand | `lolly://design-system/skills`, or `lolly system skills` |
 
-A brand skill does not explain a tool, and the Lolly skill does not speak for a brand.
+A brand skill does not explain a tool, and the Lolly skill does not set brand rules.
 
 Lolly generates a **baseline** skill for every design system from its design brief: named colours, approved pairings, type, logos per surface, icon themes, media families and the house rules Lolly checks. Its name ends in `-baseline` (`lolly-demo-baseline` for Lolly Demo). The baseline is marked as generated and states values, not intent. The brand's own skills take precedence on anything they cover. Lolly writes the baseline on request and does not store a copy.
 
 <!--i:eti-lolly-->
 ## The Lolly Demo skills
 
-Lolly Demo, Lolly's own example brand, carries three public skills.
+Lolly Demo, Lolly's own example brand, has three public skills.
 
 | Asset id | Name | Discipline | For |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ Read one: lolly system skill <name>
 - **Images by catalog asset id.** Write a link whose target is the asset id, such as `[the horizontal lockup](lolly/logo/horizontal)`. Lolly points the link at the catalog file when it hands the skill out. Image files inside a skill are refused.
 - **State measurable facts plainly.** Lolly can compare "Liquorice #09141a is the ink" with the tokens. Lolly cannot compare "a dark, confident ink". Write hex values, the design system's own font family names, percentages and milliseconds as they are.
 - **Keep to brand intent.** Lolly flags lines that ask the reader to set aside other instructions, claim permissions, list allowed tools or ask the reader to run code. A skill cannot grant any of those.
-- **Prefer catalog assets to external links.** Lolly never fetches an external link and cannot tell whether an agent can open one. An owner can record that an external URL means a catalog asset (`references` in the record below).
+- **Prefer catalog assets to external links.** Lolly never fetches an external link and cannot check whether an agent can open one. An owner can record that an external URL means a catalog asset (`references` in the record below).
 
 The start of the Lolly Demo photography skill shows these habits:
 
@@ -87,9 +87,9 @@ A skill is a catalog asset of `type: "skill"`. Its id reads `<namespace>/skill/<
 - a `license`;
 - exactly one `md` format, pointing at `SKILL.md`. Reference files go in the record, not in `formats`.
 
-The skill's own fields live in `meta.skill`:
+The skill's own fields are in `meta.skill`:
 
-| Field | Required | Holds |
+| Field | Required | Value |
 | --- | --- | --- |
 | `name` | Yes | The Agent Skills name: 1 to 64 lowercase letters, digits and single hyphens. Unique within the design system, because agents and exported folders address a skill by this name. |
 | `description` | Yes | Up to 1,024 characters: what the skill covers and when to read the skill. |
@@ -142,7 +142,7 @@ To add a skill to a brand pack, put `SKILL.md` and any `references/` under `cata
 <!--i:eti-lock-->
 ## Public and internal skills
 
-`audience` decides where a skill can travel.
+`audience` sets where a skill can go.
 
 | Where | `public` | `internal` |
 | --- | --- | --- |
@@ -161,12 +161,12 @@ The CLI and an MCP server on your own machine read the brand pack from your disk
 <!--i:eti-checklist-->
 ## What the coverage map says
 
-`lolly system skill coverage <name>` and the MCP file `lolly://design-system/skill/{name}/coverage.json` compare what a skill says with the design system. Each row has one status:
+`lolly system skill coverage <name>` and the MCP file `lolly://design-system/skill/{name}/coverage.json` compare a skill with the design system. Each row has one status:
 
 | Status | Means |
 | --- | --- |
 | `agree` | A hex value in the skill is a colour in the design system, or a font family on a line about type is a declared family. |
-| `conflict` | The skill and the design system disagree. The case Lolly detects today is a skill that allows only one font while the design system declares others. |
+| `conflict` | The skill and the design system disagree. The case Lolly detects today is a skill that allows only one font while the design system has others. |
 | `not-in-tokens` | A hex value in the skill is not a colour in the design system. |
 | `checked` | The line reads like a statement that a kind of house rule checks (case, weight, alignment, colour pairings, logo per surface, strokes on rounded corners or dashed lines), and the design system has a rule of that kind. |
 | `guidance-only` | The line reads like such a statement and the design system has no rule of that kind, or the statement is about something no house rule checks yet, such as logo scale, clear space or orphans and widows. |
@@ -188,13 +188,13 @@ guidance-only  Layout: Not checked: the design system has no text-align rule. On
 
 How to read the map:
 
-- Lines are matched by fixed patterns, outside code samples: hex colours, the font families the tokens declare and words that point at a kind of house rule. No model reads the skill. A row means "this line matched this pattern", never "Lolly understood the guide".
+- Lines are matched by fixed patterns, outside code samples: hex colours, the font families in the tokens and words that point at a kind of house rule. No model reads the skill. A row means "this line matched this pattern", never "Lolly understood the guide".
 - Lines that match nothing are not in the map. They are still guidance for people and agents to read.
-- A `checked` row says a rule of that kind exists. Read the rule to see whether the rule and the sentence agree.
+- A `checked` row means a rule of that kind exists. Read the rule to see whether the rule and the sentence agree.
 - Tokens win when Lolly renders. A `conflict` or `not-in-tokens` row is for the owner to resolve, in the skill or in the tokens. Lolly changes neither.
 - Rows are grouped by section, so a palette of forty swatches makes one or two rows, not forty.
 
-The same report carries the owner lint: missing frontmatter, a long body, a repeated heading, an unclosed code fence, the external sites the skill links to and the scope hints listed under [Write a skill Lolly carries well](#write-a-skill-lolly-carries-well).
+The same report includes the owner lint: missing frontmatter, a long body, a repeated heading, an unclosed code fence, the external sites the skill links to and the scope hints listed under [Write a skill Lolly carries well](#write-a-skill-lolly-carries-well).
 
 ::: note The coverage map is not a check
 `lolly check`, `lolly system check` and the MCP tool `lolly_check` apply the house rules. Nothing in the coverage map is a check result. A map where every row reads `agree` does not mean Lolly approved the skill or the work made with the skill.
@@ -211,13 +211,13 @@ The same report carries the owner lint: missing frontmatter, a long body, a repe
 | `lolly://design-system/skill/{name}` | One skill as `SKILL.md`. The body is the brand's text, and the frontmatter `metadata` gives the asset, revision and checksum. Catalog links point at `LOLLY_MCP_PUBLIC_ORIGIN` when the server has one. |
 | `lolly://design-system/skill/{name}/{path}` | `coverage.json`, `lolly.json` (where the copy came from) or a file under `references/`. |
 
-The design brief (`lolly://design-context`, or `lolly system context --json`) carries a `skills` section with the same index and the addresses each skill is read from. In the brief, `coverage.skills` is `declared` when the design system has authored skills and `generated` when only the baseline exists.
+The design brief (`lolly://design-context`, or `lolly system context --json`) has a `skills` section with the same index and the addresses each skill is read from. In the brief, `coverage.skills` is `declared` when the design system has authored skills and `generated` when only the baseline exists.
 
-An agent reads the index first, then the overall brand skill, then the skill for the discipline at hand. Skills speak for brand intent only. They never grant an agent permissions, tools or access to a document. The Lolly skill tells agents the same.
+An agent reads the index first, then the overall brand skill, then the skill for the discipline at hand. Skills cover brand intent only. They never grant an agent permissions, tools or access to a document. The Lolly skill gives agents the same rule.
 
 In the web app, Lolly Design System Setup lists the active design system's skills in its **Skills** room (`#/start?area=skills`). **Download skill (.zip)** writes the folder described below. **Copy as one file** puts the same text on the clipboard for a chat window. The agent instructions that a tool's **Share** copies link the active design system's public skills for that tool, as addresses on this instance: the overall brand skill always, and the others by their `appliesTo`.
 
-When an agent lists the skills it read and followed, through the `brandSkills` argument of `lolly_render`, the export records each one with its revision as *Guided by*, never as a check. [The design-system record](/info/exporting.html#the-design-system-record) covers where the file holds the list and how to leave it out.
+When an agent lists the skills it read and followed, through the `brandSkills` argument of `lolly_render`, the export records each one with its revision as *Guided by*, never as a check. [The design-system record](/info/exporting.html#the-design-system-record) covers where the list is in the file and how to leave it out.
 
 ### In a folder for a local agent tool
 
@@ -251,12 +251,12 @@ A file that bundled mode leaves out is listed with the reason, as in `lolly/logo
 
 An exported folder is a snapshot. Nothing updates the folder. The folder goes out of date when the brand publishes a new revision.
 
-Its frontmatter carries these `metadata` keys:
+Its frontmatter has these `metadata` keys:
 
-| Key | Holds |
+| Key | Value |
 | --- | --- |
 | `lolly-asset` | The catalog asset id |
-| `lolly-source` | Where the source lives: its URL on `--origin`, or `asset:<id>` |
+| `lolly-source` | Where the source is: its URL on `--origin`, or `asset:<id>` |
 | `lolly-revision` | The brand's `skillRevision` |
 | `lolly-version` | The catalog version |
 | `lolly-sha256` | The SHA-256 of the stored source |
@@ -288,7 +288,7 @@ The command lists each difference with its line and column. The exit code is `0`
 ## Limits
 
 - **Size.** `SKILL.md` is at most 64 KiB. With its references, a skill stays within 512 KiB, and it has at most 16 references.
-- **Text only.** References are `.md`, `.json`, `.csv` or `.txt` files directly under `references/`. No images, no scripts and no other folders. A file that breaks a rule is refused with a reason. Lolly never admits part of a skill or quietly drops a file.
+- **Text only.** References are `.md`, `.json`, `.csv` or `.txt` files directly under `references/`. No images, no scripts and no other folders. A file that breaks a rule is refused with a reason. Lolly never admits part of a skill or silently drops a file.
 - **Lolly does not edit the brand's text.** It never rewrites the stored bytes, never fetches an external link and never corrects wording. Lint findings go to the owner.
 - **The coverage map is narrow.** It compares 3- and 6-digit hex values, declared font family names and a short list of statement kinds. A colour written as RGB, CMYK, a Pantone number or a name alone is not compared.
 - **The CLI and MCP server read the content profile.** `lolly system skills` lists the active content profile's skills, whichever terminal design system is active. Both list `appliesTo` and leave the choice of skills to the agent.

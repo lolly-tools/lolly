@@ -1,6 +1,10 @@
 # Leave a DAM
 
-Leaving is an optional stage of a connected workflow. A DAM can remain the source of record for as long as the organisation chooses. Start with [Use Lolly with your existing DAM](/info/use-with-dam.html) if you are connecting a library; use [Plan a DAM transition](/info/dam-transition.html) to agree responsibilities, acceptance and recovery before running the commands below.
+Copy your library out of a DAM, check the copies and point Lolly Work at the new source. Leaving is
+optional: a DAM can stay the source of record for as long as you choose.
+
+To connect a library, read [Use Lolly with your existing DAM](/info/use-with-dam.html). To agree
+responsibilities, acceptance and recovery first, read [Plan a DAM transition](/info/dam-transition.html).
 
 Choose where the library should live before planning the copy. Prefer open-source services
 your organisation can operate, with control over the hosting location, access, keys and
@@ -32,7 +36,7 @@ For a supported exit into Lolly Work, the sequence is:
 ::: timeline
 - <!--i:link--> **Federate.** Connect the DAM as a read-only provider and confirm that `lw providers sync` returns what you expect.
 - <!--i:download--> **Pin.** Copy the files into your own store with `lw providers materialize`. Assets keep their `ext/*` identity; only where the bytes come from changes.
-- <!--i:clock--> **Re-run on a cadence.** `lw providers drift` shows which copies the upstream has changed since. Re-run the copy until the upstream goes quiet.
+- <!--i:clock--> **Re-run on a cadence.** `lw providers drift` shows which copies the upstream has changed since. Re-run the copy until the upstream stops changing.
 - <!--i:lock--> **Cut over.** `lw providers cutover` moves identities from `ext/*` to `inst/*`, writes aliases for every old address and turns the provider off.
 :::
 
@@ -87,15 +91,15 @@ Three S3 connections serve different purposes:
 Keep the DAM connected while you rehearse a small, permitted copy into that store. Check
 original checksums, every required attachment, mapped approval and availability, and member
 access. Inventory unmapped metadata, taxonomy, rights evidence, history and publishing links;
-obtain separate exports or replacement processes for the records the connector does not carry.
-The [per-DAM readiness table](#exit-readiness-by-kind) says whether cutover is supported.
+obtain separate exports or replacement processes for the records the connector does not import.
+The [per-DAM readiness table](#exit-readiness-by-kind) shows whether cutover is supported.
 
 Back up PostgreSQL, the object store, configuration and the secrets needed for recovery together,
 then rehearse a restore with the [backup and restore guide](operations.md#backup-and-restore).
 A bucket alone cannot reconstruct the catalog, grants or old-address aliases.
 
 Agree a final source freeze, re-run materialize and inspect drift alongside direct file checks.
-Drift is limited by the source timestamps it receives, so a quiet report alone is insufficient.
+Drift is limited by the source timestamps it receives, so a report with no drift is not enough.
 Run the supported cutover only after acceptance, then test old references and everyday review
 and delivery work. [Plan a DAM transition](/info/dam-transition.html) covers ownership and team adoption.
 
@@ -165,13 +169,13 @@ Lolly Work cutover's old-address aliases do not apply to this separate transfer.
   the hold still applies and the lifecycle row reads `pinned: false`
   ([holds](catalog.md#holds)).
 - **Re-run the copy on a cadence.** It is idempotent per provider and remote id: the instance id
-  is deterministic and blobs overwrite, so a re-run resumes rather than duplicates. An asset
+  is deterministic and blobs overwrite, so a re-run resumes without duplicates. An asset
   that failed once (an upstream hiccup, a format served by redirect) is reported on its own
   without stopping the batch.
 - **Use `lw providers drift <id>` as the signal.** It compares each copy's stored
   `sourceUpdatedAt` with today's upstream `updatedAt` and suggests the remedy without running
-  that remedy. Drifted copies are worth a re-run. A provider whose assets have stopped drifting has gone
-  quiet within those timestamp limits. Confirm the final copy and acceptance checks before
+  that remedy. Drifted copies are worth a re-run. A provider whose assets have stopped drifting has no
+  changes within those timestamp limits. Confirm the final copy and acceptance checks before
   cutover. Weekly suits an active exit.
 - **If `lw providers health` starts failing for the whole tenant, copy everything at once.**
   That is the deadline arriving, not the moment to start planning.
@@ -186,7 +190,7 @@ logo.
 | Where the tenant lives today | Exit driver | Notes |
 |---|---|---|
 | **Image Relay** (api.imagerelay.com still serves the tenant) | `imagerelay` | Exit before a move to Canto adds a second hop |
-| **Moved to Canto** (the tenant is `<name>.canto.com`) | `canto` | The same motion with a new driver. Folders arrive as Canto albums, and a custom expiry field carried into a Canto custom field just renames the `mapping.availabilityFields` entry |
+| **Moved to Canto** (the tenant is `<name>.canto.com`) | `canto` | The same steps with a new driver. Folders arrive as Canto albums, and a custom expiry field moved to a Canto custom field just renames the `mapping.availabilityFields` entry |
 | **Part-way through a move** (both alive) | both, `imagerelay` first | Inventory both and use `canto` for assets created after the move. Copying is idempotent per provider and remote id, but does not deduplicate overlapping assets across providers |
 | **Native Canto customer** (never Image Relay) | `canto` | The ordinary exit, at contract end |
 
@@ -204,14 +208,14 @@ windows](catalog.md#imported-availability-windows)) and how approval maps. Every
 Every driver here is built from public documentation and tested against recorded fixtures.
 "Live confirmation open" means the field names have not been checked against a real tenant,
 which happens on your own tenant under your own contract. [Check a source on your own
-tenant](providers/tenant-check.md) says how to run that check; do it before you commit to an
+tenant](providers/tenant-check.md) explains how to run that check; do it before you commit to an
 exit schedule.
 
 **The verdicts in short:** `brandfolder`, `imagerelay`, `canto`, `acquia-dam` and
 `intelligencebank` are exit targets, and `cloudinary` is a conditional one.
 
 ::: warning Optimizely CMP and Orange Logic are not exits
-The CMS owns `optimizely-cmp` assets, so do not run `cutover` against that provider. `orange-logic` refuses cutover, because copied renditions do not preserve originals.
+`optimizely-cmp` assets belong to the CMS, so do not run `cutover` against that provider. `orange-logic` refuses cutover, because copied renditions do not preserve originals.
 :::
 
 | Kind | Driver | What imports | Original bytes out | Exit verdict |
@@ -221,7 +225,7 @@ The CMS owns `optimizely-cmp` assets, so do not run `cutover` against that provi
 | `canto` | REST v1, OAuth2 (bring your own token; App ID and Secret issued by Canto to the tenant owner) | Availability from `mapping.availabilityFields`, read off the record's custom fields; approval states map to approved through `options.approvedStates` (default `["approved"]`); albums and folders become sections | Expected yes: `api_binary` streams the original per scheme, limited to the Canto family of hosts. Whether it returns the true original rather than a rendition has not been confirmed on a real tenant | **Exit target.** Nothing in this driver has been confirmed against a Canto tenant yet, so run the tenant check before committing to a schedule |
 | `acquia-dam` | Widen v2 API, bearer token | Native window (`release_date` gives available from, `expiration_date` gives available until); asset `status` maps to approved through `options.approvedStatuses` (default `["active"]`); categories become sections | Yes. The `embeds.original` URL, or the download link, is fetched again per request, limited to `widencollective.com` and `widencdn.net` | **Exit target**, and the least mapping work of the set: governance arrives native, so no custom-field wiring. Live confirmation of the field names open |
 | `intelligencebank` | v3 Graph API only; login handshake, single sealed credential | Native window (`publish_date` gives available from, `expiry_date` or `review_date` gives available until); workflow state maps to approved through `options.approvedStates` (absent leaves approval unfiltered); folders and categories become sections | Yes. The resource `download_url` is fetched again per request, limited to the `intelligencebank.com` family (a tenant on a custom domain needs its host added) | **Exit target.** Governance-rich, so an exit keeps most of what the DAM knew. Live confirmation of the login response and field names open |
-| `optimizely-cmp` | CMP DAM API v3, OAuth2 (bring your own token); the only kind with publish-out, opt-in per provider (`options.publish`) | `expires_at` gives available until (CMP models expiry but no release date); `is_public` and not `is_archived` give approved; folders and labels become sections | The signed `download_url` streams per request, so the copy would run | **Not an exit target.** The CMS owns these assets: read-only federation in, plus publishing Lolly exports out. Do not run `cutover` against it |
+| `optimizely-cmp` | CMP DAM API v3, OAuth2 (bring your own token); the only kind with publish-out, opt-in per provider (`options.publish`) | `expires_at` gives available until (CMP models expiry but no release date); `is_public` and not `is_archived` give approved; folders and labels become sections | The signed `download_url` streams per request, so the copy would run | **Not an exit target.** These assets belong to the CMS: read-only federation in, plus publishing Lolly exports out. Do not run `cutover` against it |
 | `cloudinary` | Search and Admin APIs and signed download by asset ID; sealed API key and secret | An optional configured approval tag and metadata dates; dynamic asset folders | Original download by asset ID, with a check of the selected version first and no transformation | **Conditional exit target.** Prove original checksums, and export any rights, proof or history data you need separately, before scheduling a move |
 | `orange-logic` | Search v4; client credentials or bearer token | Configured approval and dates, folders and tags; explicit rendition file roles | **Unsupported.** Public renditions only; the protected original contract is unavailable | **Cutover refused.** Copied renditions do not make an exit that preserves originals |
 

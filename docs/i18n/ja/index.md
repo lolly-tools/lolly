@@ -1,3 +1,3 @@
-# Lolly - ランディングページの文面
+# Lolly Tools | デザインと制作
 
-ご自身の色と書体で、完成したグラフィック、ドキュメント、動画、印刷物を作れます。プライバシーを守り、オープンソースで、アカウントは不要です。
+Lollyは、デザインとレンダリングのためのオープンソースアプリです。1つのレイアウトを、グラフィック、デッキ、印刷物、動画に使い回せます。[制作コスト計算](/info/#savings)では、採用したファイル1点あたりのAIトークン、作業量、費用を比べられます。[研修動画のローカライズ](/info/create/collaborating-with-agents.html#how-much-does-it-cost-to-localise-a-training-video)では、レイアウトと背景音が同じでも、翻訳、ナレーション、確認の費用を見込んでください。[10枚のカードの例](/info/create/collaborating-with-agents.html#how-many-tokens-can-you-save)が数えているのは、サンプルの出力テキストだけです。[サンプルのマークアップとツールの入力を比較](/info/create/compare-ai-design-mcps.html#how-many-tokens-does-a-design-take)し、[測定したテキスト量を確認](/info/mcp-tokens.json)できます。内容が変わり続けるキャンペーンでは、[Lolly Workでバリエーションを計画し、必要なときにアセットをリクエスト](/info/#on-demand)できます。[エージェントを接続](/info/build/mcp.html)する、[ブランドページを公開](/info/create/brand-page.html)する、アクセス管理と承認のために[Lolly Workを検討](/info/start/what-lolly-work-does-today.html)することもできます。

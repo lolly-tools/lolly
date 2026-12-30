@@ -1,8 +1,8 @@
 # Lolly ومحولات الملفات عبر الإنترنت
 
-_آخر تحقق: 28 سبتمبر 2026._
+يحول Lolly الصور وملفات PDF والخطوط والفيديو داخل متصفحك، فيبقى الملف على جهازك. وهو مجاني ولا يحتاج إلى حساب. [اختر تحويلا](/info/convert/) للبدء.
 
-إذا كنت تبحث عادة عن "HEIC إلى JPG" أو "ضغط PDF" وترفع الملف إلى أي موقع يظهر، فإن Lolly يجري التحويل نفسه في متصفحك على جهازك.
+_آخر تحقق: 28 سبتمبر 2026._
 
 <!--i:eti-award-->
 ## ما قد يتفوق فيه موقع تحويل
@@ -14,7 +14,7 @@ _آخر تحقق: 28 سبتمبر 2026._
 
 قد يرفع محول يعمل في المتصفح ملفا لمعالجته أو يحوله محليا. تعالج أدوات التحويل المساعدة في Lolly الملف محليا، دون حساب أو إعلانات أو متعقبات. ولا تضيف علامة Lolly مائية ولا Content Credentials. تعمل الأدوات المساعدة دون اتصال بمجرد حفظ الأصول التي يحتاجها التحويل. ويحد حجم الملف ذاكرة الجهاز وقارئ الصيغة.
 
-![عرض Utilities: Lolly Strip Hidden Data وCompress PDF وConvert Image والمهام الأخرى التي تنفذ على الجهاز في مكان واحد](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![تبويب الأدوات المساعدة، وفيه بطاقات Lolly Compare وLolly Convert وPrepare for sharing وLolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 تسرد صفحة [كل صيغة يستطيع Lolly فتحها وصنعها](/info/formats.html) التحويلات المدعومة وحدودها، بما فيها HEIC إلى JPG وPNG إلى SVG وPDF إلى صور.
 

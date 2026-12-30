@@ -1,31 +1,69 @@
 # 관리
 
-Lolly는 각자의 기기에서 실행돼요. 이 페이지들은 로그인, 공유 프로젝트, 관리되는 에셋, 검토, 서버 작업을 위한 이 프로젝트의 오픈 소스 조직 서버인 **Lolly Work**를 운영하는 사람을 위한 것이에요.
+**Lolly Work**로 팀을 운영하세요. Lolly에 로그인, 공유 프로젝트, 브랜드 라이브러리, 승인을 더하는 오픈 소스 서버예요.
 
-구성원이 무엇을 이용할 수 있는지 보려면 [조직에서 Lolly 사용하기](/info/organisation.html)부터, 서버가 무엇을 하는지 보려면 [Lolly Work 아키텍처](/info/work-overview.html)부터 시작하세요.
+![파트너의 로고가 들어간 가격표를 Lolly에서 연 모습](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## 접근과 정책 설정하기
+이 파트너는 가격만 입력했어요. 로고와 연락처는 Lolly Work가 채웠고, 가격표의 나머지는 잠겨 있어요.
 
-- [도입 & 거버넌스](/info/adoption-governance.html)에서는 배포와 브랜드 규칙의 역할을 다뤄요.
-- [ID와 세션](/info/work-identity.html)에서는 로그인과 그룹 매핑을 다뤄요. [역할과 권한 부여](/info/work-permissions.html)에서는 역할, 권한 부여, 소유자 보호 장치를 설명해요.
-- [정책과 거버넌스](/info/work-governance.html)에서는 도구 오버레이, 잠긴 입력, 정책을 다뤄요. [조직 AI 정책 관리하기](/info/work-ai-policy.html)에서는 승인과 실행 제한을 다뤄요.
-- [계정 데이터 제어](/info/work-account-lifecycle.html)와 [Lolly Work 저장소와 데이터 수명 주기](/info/work-data-lifecycle.html)에서는 내보내기, 퇴사자 처리, 보관과 그 한계를 다뤄요.
-- [프로필, 브랜드, 도구 구성](/info/configuration.html)에서는 Lolly 빌드에 어떤 도구와 디자인 시스템이 포함되는지 다뤄요.
+## 관리자가 하는 일
 
-<!--i:eti-link-->
-## 에셋 연결하고 작업물 검토하기
+- ![‘Invite people’ 버튼이 있는 구성원 페이지](/info/shots/work/people-directory.svg) **[구성원 초대하기](/info/work-invitations.html)** 링크를 보내고 그 사람의 그룹을 선택하세요.
+- ![링크마다 ‘Revoke’ 버튼이 있는 링크 페이지](/info/shots/work/share-links.svg) **[공유 링크 중지하기](/info/work-sharing.html)** 워크스페이스의 어떤 링크든 취소하세요.
+- ![도구마다 규칙이 있는 도구 정책 페이지](/info/shots/work/tool-policy.svg) **[도구 잠그기](/info/work-governance.html)** 로고, 색상, 크기를 고정하세요.
+- ![파트너 프로그램의 템플릿 페이지](/info/shots/work/partner-programme-templates.svg) **[템플릿 게시하기](/info/work-partner-templates.html)** 어느 파트너가 템플릿을 쓸 수 있는지 선택하세요.
 
-- [기존 DAM과 함께 Lolly 사용하기](/info/use-with-dam.html)에서는 원본의 권한과 연계 제작을 설명해요. [SUSE의 Brandfolder 사용기](/info/suse-brandfolder.html)는 한 도입 사례를 기록해요. [DAM 전환 계획하기](/info/dam-transition.html)에서는 나중에 선택적으로 이전하는 일을 다뤄요.
+[공개 데모를 열고](/info/start/what-lolly-work-does-today.html#try-the-demo) 샘플 마케터나 관리자로 로그인해 보세요. 역할마다 할 수 있는 일은 [역할과 권한](/info/work-permissions.html)에 나열돼 있어요. 직접 서버를 운영하려면 [배포](/info/operate.html)부터 보세요.
 
-- [디자인 시스템 관리](/info/work-design-system-administration.html)에서는 원본 목록, 검토를 거친 변경, 롤백을 다뤄요.
-- [카탈로그와 콘텐츠](/info/work-catalog.html)에서는 공유 에셋과 노출 규칙을 다뤄요. [제공업체 가이드](/info/work-provider-guides.html)에서는 각 원본 플랫폼의 설정 및 검증 요건을 안내해요.
-- [승인](/info/work-approvals.html)에서는 검토 단계와 직무 분리를 다뤄요. [렌더링과 공유](/info/work-sharing.html)에서는 링크와 서버 출력을 다뤄요.
-- [문서에 에이전트 초대하기](/info/work-document-agents.html)에서는 범위가 제한된 문서 접근, 만료, 철회를 다뤄요. 초대는 배포나 인프라 접근 권한을 부여하지 않아요.
+<!--i:eti-checklist-->
+## 일상적인 운영
+
+::: steps
+- <!--i:eti-users--> **[사람 초대하기](/info/work-invitations.html)** 링크를 보내고 각자 할 수 있는 일을 정하세요.
+- <!--i:eti-images--> **[라이브러리 연결하기](/info/work-provider-guides.html)** DAM, 드라이브, 버킷에 있는 파일을 쓰세요.
+- <!--i:eti-badge-check--> **[작업물 승인하기](/info/work-approvals.html)** 누가 어떤 순서로 승인할지 정하세요.
+- <!--i:eti-building--> **[파트너 설정하기](/info/work-run-a-partner-programme.html)** 회사마다 자기 로고가 들어간 템플릿을 주세요.
+- <!--i:eti-refresh--> **[업데이트하기](/info/work-operations.html)** 콘솔의 안내를 읽은 다음 업그레이드하세요.
+- <!--i:eti-history--> **[백업하기](/info/work-operations.html#backup-and-restore)** 백업마다 한 번씩 복원해서 사본이 작동하는지 확인하세요.
+:::
+
+## 팀이 만드는 파일
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## 다음 작업 찾기
+## 모든 가이드
 
-- [만들기](/info/creators.html)에는 창작 작업과 팀별 작업 지침이 있어요.
-- [배포](/info/operate.html)에서는 Lolly와 Lolly Work 서버의 설치 및 유지 관리를 다뤄요. 인스턴스 구성은 개인의 콘텐츠 프로필과 별개예요.
-- [신뢰](/info/trust.html)에서는 데이터 흐름, 서명, 보안 경계를 설명해요.
+::: cols
+## 구성원과 접근 권한
+
+- [로그인과 세션](/info/work-identity.html)
+- [역할과 권한](/info/work-permissions.html)
+- [계정 데이터 관리](/info/work-account-lifecycle.html)
+- [에이전트 초대하기](/info/work-document-agents.html)
+
+## Rules
+
+- [도입과 거버넌스](/info/adoption-governance.html)
+- [정책과 거버넌스](/info/work-governance.html)
+- [AI 정책](/info/work-ai-policy.html)
+- [빌드에 포함되는 것](/info/configuration.html)
+- [데이터가 저장되는 곳](/info/work-data-lifecycle.html)
+
+## 브랜드 라이브러리
+
+- [기존 DAM 사용하기](/info/use-with-dam.html)
+- [카탈로그와 콘텐츠](/info/work-catalog.html)
+- [디자인 시스템](/info/work-design-system-administration.html)
+- [DAM 전환 계획하기](/info/dam-transition.html)
+- [SUSE의 Brandfolder 사례](/info/suse-brandfolder.html)
+
+## 출력
+
+- [렌더와 링크 공유](/info/work-sharing.html)
+- [팀 프로젝트](/info/work-team-projects.html)
+- [렌더 작업과 배치](/info/work-renders.html)
+- [전달 대상](/info/work-delivery.html)
+- [자동화 API](/info/work-automation-api.html)
+:::

@@ -27,7 +27,7 @@ Quinze polices, toutes issues de Google Fonts à un commit fixé. Chaque fichier
 Chaque police garde toutes les graisses de son axe de graisse, donc un titre chinois, japonais ou coréen en gras est bien en gras. L'axe de chasse des polices Noto Sans est fixé à la valeur normale, ce qui divise la taille de chaque fichier par deux. Les polices chinoises, japonaises et coréennes n'ont pas d'axe de chasse. Noto Sans est découpé par écriture, donc un mot cyrillique ne télécharge que les lettres cyrilliques. Les contours restent identiques à ceux de la source amont.
 
 ::: details Où se trouvent les polices et comment elles sont construites
-Les polices se trouvent dans un dossier partagé, `community/fallback-fonts`, servi à chaque design system depuis `/catalog/packs/fallback-fonts/`, comme les jeux d'emoji. `scripts/import-fallback-fonts.ts` construit les fichiers à partir des polices amont fixées dans `scripts/data/fallback-fonts.json`, vérifie chaque fichier amont par rapport à son SHA-256 consigné et écrit les textes de licence à côté des polices.
+Les polices sont dans un seul dossier partagé, `community/fallback-fonts`, servi à tous les design systems depuis `/catalog/packs/fallback-fonts/`, comme les jeux d'emoji. `scripts/import-fallback-fonts.ts` construit les fichiers à partir des polices amont fixées dans `scripts/data/fallback-fonts.json`, vérifie chaque fichier amont par rapport à son SHA-256 consigné et écrit les textes de licence à côté des polices.
 :::
 
 <!--i:eti-globe-->
@@ -44,14 +44,14 @@ Ces quatre polices omettent les lettres latines, grecques et cyrilliques, que de
 
 Le chinois, le japonais et le coréen partagent la plupart de leurs caractères mais en dessinent beaucoup différemment. 直, par exemple, s'écrit d'une façon en chinois et d'une autre en japonais. Un segment de texte prend tous ses caractères partagés dans une seule de ces polices, jamais deux. Lolly choisit cette police dans cet ordre :
 
-1. La langue du segment, d'après le `lang` de son élément ou de l'élément qui l'entoure le plus proche dans le document. Le réglage de langue d'un outil, comme Language dans le certificat, la définit. La langue de l'interface de Lolly et celle du design system ne comptent pas, donc un document s'exporte de la même façon pour tout le monde.
-2. L'écriture du segment : les kana indiquent le japonais et le hangul indique le coréen. Si le segment ne contient ni l'un ni l'autre, Lolly lit le document, donc un titre composé uniquement de kanji dans un document japonais est dessiné en japonais. Un document contenant à la fois des kana et du hangul ne permet pas de trancher à cette étape.
-3. Un caractère utilisé uniquement en chinois traditionnel, comme 體 ou 說, dans le segment ou, à défaut, dans le document, indique le chinois traditionnel, sauf si le même texte contient aussi un caractère utilisé uniquement en chinois simplifié.
+1. La langue du segment, d'après le `lang` de son élément ou de l'élément le plus proche qui l'entoure dans le document. Le réglage de langue d'un outil, comme Language dans le certificat, définit cette valeur. La langue de l'interface de Lolly et celle du design system ne comptent pas, donc un document s'exporte de la même façon pour tout le monde.
+2. L'écriture du segment : les kana indiquent le japonais et le hangul indique le coréen. Si le segment ne contient ni l'un ni l'autre, Lolly lit le document, donc un titre composé uniquement de kanji dans un document japonais est dessiné en japonais. Un document qui contient à la fois des kana et du hangul ne permet pas de trancher à cette étape.
+3. Un caractère que seul le chinois traditionnel utilise, comme 體 ou 說, dans le segment ou à défaut dans le document, indique le chinois traditionnel, sauf si le même texte contient aussi un caractère que seul le chinois simplifié utilise.
 4. Sinon, le chinois simplifié.
 
 Un caractère absent de la police choisie n'est jamais pris dans l'une des trois autres. Il reste une image. Des kana ou du hangul absents de la police choisie, comme des mots coréens dans une ligne marquée comme japonaise, peuvent tout de même provenir de la police japonaise ou coréenne, mais seulement si cette police ne dessinerait aucun caractère partagé de la ligne.
 
-Sur la page, un canevas contenant deux de ces langues liste les deux polices, et le navigateur dessine les caractères partagés avec la première. L'export dessine chaque segment avec sa propre police.
+Sur la page, un canevas avec deux de ces langues liste les deux polices, et le navigateur dessine les caractères partagés avec la première. L'export dessine chaque segment avec sa propre police.
 
 <!--i:eti-download-->
 ## Quand une police se télécharge
@@ -65,11 +65,11 @@ La ligne de commande, l'application de terminal et le serveur MCP lisent les mê
 <!--i:eti-eye-->
 ## Sur la page et dans l'export
 
-La page utilise la même police de repli que l'export, donc une ligne contenant ces lettres a la même largeur dans les deux. Sur ce seul canevas, Lolly ajoute la police de repli après les polices du design system et avant toute police système. Un outil qui définit sa propre liste de polices, dans ses styles ou sur ses éléments, reçoit la police de repli au même endroit. Un canevas couvert par le design system garde sa liste de polices inchangée.
+La page utilise la même police de repli que l'export, donc une ligne avec ces lettres a la même largeur dans les deux. Sur ce canevas seulement, Lolly ajoute la police de repli après les polices du design system et avant toute police du système. Un outil qui définit sa propre liste de polices, dans ses styles ou sur ses éléments, reçoit la police de repli au même endroit. Un canevas que le design system couvre garde sa liste de polices telle quelle.
 
 La page laisse une liste de polices intacte quand elle commence par une police système, comme `system-ui` ou Helvetica, car l'export dessine ce texte avec les polices du design system alors que la page ne le fait pas.
 
-Dans un PDF, les mots deviennent des contours dans la police de repli quel que soit le réglage du texte, car le texte actif PDF ne peut pas contenir une écriture absente de la police incorporée. Dans SVG, EMF, EPS, DXF et WMF, ils deviennent des contours chaque fois que le texte est converti en contours. Si le texte reste actif, les polices du lecteur le dessinent. Quand une police de repli a dessiné une partie d'un export, le panneau d'export affiche une note comme :
+Dans un PDF, les mots deviennent des contours dans la police de repli quel que soit le réglage du texte, car le texte actif d'un PDF ne peut pas montrer une écriture absente de la police incorporée. Dans les fichiers SVG, EMF, EPS, DXF et WMF, ils deviennent des contours chaque fois que le texte est converti en contours. Si le texte reste actif, les polices de la personne qui le lit le dessinent. Quand une police de repli a dessiné une partie d'un export, le panneau d'export affiche une note comme :
 
 > Le texte japonais est dessiné avec Noto Sans JP, car les polices de ce design system n'ont pas ces lettres.
 
@@ -78,12 +78,12 @@ La ligne de commande affiche la même phrase comme note.
 <!--i:eti-image-->
 ## Ce qui reste une image
 
-Un caractère en dehors des quatre jeux nationaux, comme 𠮷 ou un caractère supplémentaire de Hong Kong, n'a pas de police de repli. Les caractères rares comme 𠮷, ceux ajoutés pour Hong Kong par son jeu supplémentaire et les écritures sans police de repli, comme le tamoul, l'éthiopien ou le syriaque, sont tous traités de la même façon. Une écriture comme le tamoul, l'éthiopien ou le syriaque n'en a pas non plus. Dans un PDF, la ligne contenant ce texte est intégrée comme une image à 300 dpi, et le panneau d'export liste les écritures. Dans un SVG, le segment reste du texte actif, que dessinent les polices du lecteur.
+Un caractère absent des quatre jeux nationaux, comme 𠮷 ou un caractère supplémentaire de Hong Kong, n'a pas de police de repli. Dans un PDF, la ligne qui contient ce texte est incluse sous forme d'image à 300 dpi, et le panneau d'export liste les écritures. Dans un SVG, le segment reste du texte actif, dessiné par les polices de la personne qui le lit.
 
 ::: details Dans les exports EPS, WMF et EMF
 Un EPS, un WMF ou un EMF avec **Outline fonts** activé n'a pas de texte actif vers lequel se replier, donc le segment est lui aussi intégré comme une image à 300 dpi. L'image ne peint la couleur du texte qu'à l'emplacement des lettres, ce qui laisse voir l'arrière-plan. Le panneau d'export liste les écritures. Une image ne se dessine que droite, donc un segment tourné ou incliné arrête l'export avec un message qui cite le segment. Dans un WMF ou EMF, l'image est une paire d'opérations bitmap, un masque et une peinture. Microsoft Office et LibreOffice les dessinent comme prévu. Une application qui les ignore, comme Inkscape, affiche les mots sur un rectangle blanc.
 
-Un EMF avec **Outline fonts** désactivé garde ce segment comme texte actif, que dessinent les polices du lecteur. L'exception est un segment que le texte actif EMF ne peut pas contenir, comme du texte avec un espacement entre les lettres. Lolly convertit ce segment en contours, donc un segment qu'aucune police ne peut dessiner y est aussi intégré comme une image.
+Un EMF avec **Polices en contours** désactivé garde ce segment en texte actif, dessiné par les polices de la personne qui le lit. L'exception est un segment que le texte actif d'un EMF ne peut pas reproduire, comme un texte avec un espacement entre les lettres. Lolly convertit ce segment en contours, donc un segment qu'aucune police ne peut dessiner y est aussi inclus sous forme d'image.
 :::
 
 ::: warning Un export DXF s'arrête sur du texte qu'aucune police ne peut dessiner
@@ -98,6 +98,6 @@ La carte **Before you export** de Lolly Design et les vérifications `render` de
 <!--i:eti-stamp-->
 ## Licences et crédits
 
-Chaque police de repli est sous SIL Open Font License 1.1. Chaque entrée du catalogue consigne cette licence avec une empreinte de son texte, donc les règles de droits décrites dans [Droits de création et crédits](/info/creative-rights.html) lisent la licence comme celle de toute autre police. Les textes de licence se trouvent à côté des polices. Les fichiers Noto Sans ne déclarent aucun nom de police réservé. Les polices chinoises, japonaises et coréennes appartiennent à Adobe et réservent le nom Source. Les fichiers réduits gardent leurs noms Noto, qui n'utilisent pas ce nom.
+Chaque police de repli est sous SIL Open Font License 1.1. Chaque entrée du catalogue consigne cette licence avec une empreinte de son texte, donc les règles de [Droits créatifs et crédits](/info/creative-rights.html) la lisent comme celle de toute autre police. Les textes de licence sont à côté des polices. Les fichiers Noto Sans n'ont pas de nom de police réservé. Les polices chinoises, japonaises et coréennes appartiennent à Adobe et réservent le nom Source. Les fichiers réduits gardent leurs noms Noto, qui n'utilisent pas ce nom.
 
-La licence indique que ses conditions ne s'appliquent pas aux documents créés avec les polices. Un export ne contient que les contours des lettres qu'il utilise, comme avec les polices du design system. Lolly n'ajoute aucun programme de police, aucune mention de crédit et aucune nouvelle entrée dans les Content Credentials pour une police de repli.
+Les conditions de la licence ne s'appliquent pas aux documents créés avec les polices. Un export ne contient que les contours des lettres qu'il utilise, comme avec les polices du design system. Pour une police de repli, Lolly n'ajoute ni programme de police, ni ligne de crédit, ni nouvelle entrée dans la Content Credential.

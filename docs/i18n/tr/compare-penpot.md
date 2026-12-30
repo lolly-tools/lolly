@@ -1,8 +1,8 @@
 # Lolly ve Penpot
 
-_Son denetim: 28 Eylül 2026._
+Penpot arayüz ve prototip tasarlamak içindir, Lolly ise bir tasarımdan hazır dosyalar üretmek için. İkisi de açık kaynaktır ve aynı tasarım belirteçlerini okur; bir ekip ikisini birlikte kullanabilir.
 
-Ekibin Penpot'ta tasarım yapıyorsa Lolly, Penpot ile birlikte çalışır. İkisi de açık kaynaklıdır ve aynı tasarım token'larını okur. Bu sayfa her birinin hangi iş için olduğunu anlatır.
+_Son denetim: 28 Eylül 2026._
 
 <!--i:eti-award-->
 ## Penpot neyi daha iyi yapar

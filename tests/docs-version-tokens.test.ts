@@ -26,8 +26,8 @@ type Tile = { id: string; file?: string; version?: string };
 const tiles = (JSON.parse(read('docs/site/downloads.json')) as { rows: Array<{ items: Tile[] }> }).rows.flatMap(r => r.items);
 
 test('a token expands to its version, in prose and in code alike', () => {
-  const f: VersionFacts = { work: { version: '2.0.0', chart: '0.9.0' }, downloads: { windows: '1.9.0' } };
-  assert.equal(expandVersionTokens('Work %work{version}, chart %work{chart}.', f), 'Work 2.0.0, chart 0.9.0.');
+  const f: VersionFacts = { work: { version: '2.0.0', chart: '0.9.0', package: '1.9.0' }, web: { version: '1.9.1' }, downloads: { windows: '1.9.0' } };
+  assert.equal(expandVersionTokens('Work %work{version}, chart %work{chart}, package %work{package}, web %web{version}.', f), 'Work 2.0.0, chart 0.9.0, package 1.9.0, web 1.9.1.');
   assert.equal(expandVersionTokens('```sh\ncurl -O https://lolli.li/Lolly_%download{windows}_x64-setup.exe\n```', f),
     '```sh\ncurl -O https://lolli.li/Lolly_1.9.0_x64-setup.exe\n```');
   // Other percent-brace text is left alone: curl's write-out and the provenance pills.
@@ -35,7 +35,7 @@ test('a token expands to its version, in prose and in code alike', () => {
 });
 
 test('an unknown or misspelt token stops the build and names the file', () => {
-  const f: VersionFacts = { work: { version: '2.0.0', chart: '0.9.0' }, downloads: { windows: '1.9.0' } };
+  const f: VersionFacts = { work: { version: '2.0.0', chart: '0.9.0', package: '1.9.0' }, web: { version: '1.9.1' }, downloads: { windows: '1.9.0' } };
   assert.throws(() => expandVersionTokens('%work{app}', f, 'docs/x.md'), /docs\/x\.md: unknown version token %work\{app\}/);
   assert.throws(() => expandVersionTokens('%download{ios}', f), /%download\{ios\}/);
   assert.throws(() => expandVersionTokens('%download{Windows}', f), /%download\{Windows\}/);
@@ -43,9 +43,9 @@ test('an unknown or misspelt token stops the build and names the file', () => {
 });
 
 test('a fact that is not a release version is refused', () => {
-  assert.throws(() => checkVersionFacts({ work: { version: '1.1', chart: '0.3.3' }, downloads: {} }), /workImport\.version/);
-  assert.throws(() => checkVersionFacts({ work: { version: '1.1.2', chart: '0.3.3' }, downloads: { macos: 'latest' } }), /macos\.version/);
-  assert.doesNotThrow(() => checkVersionFacts({ work: { version: '1.2.0-rc.1', chart: '0.4.0' }, downloads: {} }));
+  assert.throws(() => checkVersionFacts({ work: { version: '1.1', chart: '0.3.3', package: '1.1.2' }, web: { version: '1.9.1' }, downloads: {} }), /workImport\.version/);
+  assert.throws(() => checkVersionFacts({ work: { version: '1.1.2', chart: '0.3.3', package: '1.1.2' }, web: { version: '1.9.1' }, downloads: { macos: 'latest' } }), /macos\.version/);
+  assert.doesNotThrow(() => checkVersionFacts({ work: { version: '1.2.0-rc.1', chart: '0.4.0', package: '1.1.3' }, web: { version: '1.9.1' }, downloads: {} }));
 });
 
 test('workImport is at least as new as the newest Work release notes page', () => {
@@ -61,6 +61,11 @@ test('workImport is at least as new as the newest Work release notes page', () =
   assert.match(registry.workImport.commit, /^[a-f0-9]{40}$/);
   assert.equal(facts.work.version, registry.workImport.version);
   assert.equal(facts.work.chart, registry.workImport.chart);
+  assert.equal(facts.work.package, registry.workImport.package);
+});
+
+test('the web image version is the release the chart in this repository installs', () => {
+  assert.match(read('deploy/helm/Chart.yaml'), new RegExp(`^appVersion: "?${facts.web.version.replaceAll('.', '\\.')}"?$`, 'm'));
 });
 
 test('every file download states its version on its tile', () => {
@@ -70,14 +75,14 @@ test('every file download states its version on its tile', () => {
   }
 });
 
-test('install.md reads the Mac versions from the downloads source', () => {
-  const install = read('docs/install.md');
-  for (const id of ['macos', 'macos-intel']) assert.ok(install.includes(`%download{${id}}`), `install.md should state the ${id} version as %download{${id}}`);
-  const expanded = expandVersionTokens(install, facts, 'docs/install.md');
-  assert.ok(expanded.includes(`The current download is version ${facts.downloads.macos}.`));
+test('mac.md reads the Mac versions from the downloads source', () => {
+  const mac = read('docs/mac.md');
+  for (const id of ['macos', 'macos-intel']) assert.ok(mac.includes(`%download{${id}}`), `mac.md should state the ${id} version as %download{${id}}`);
+  const expanded = expandVersionTokens(mac, facts, 'docs/mac.md');
+  assert.ok(expanded.includes(`Version ${facts.downloads.macos}, for Apple silicon`));
   // 1.1.0 is the last Intel build (Andy, 2026-10-29): its tile stays pinned there.
   assert.equal(facts.downloads['macos-intel'], '1.1.0');
-  assert.ok(expanded.includes('version 1.1.0. Intel Macs are not supported after 1.1.0'));
+  assert.match(expanded, /version 1\.1\.0\]\([^)]+_x64\.dmg\), the last Intel build/);
 });
 
 test('every version token in the docs sources resolves', () => {
@@ -94,7 +99,7 @@ test('every version token in the docs sources resolves', () => {
   let tokens = 0;
   for (const src of sources) {
     const md = read(src);
-    tokens += (md.match(/%(?:work|download)\{/g) ?? []).length;
+    tokens += (md.match(/%(?:work|web|download)\{/g) ?? []).length;
     assert.doesNotThrow(() => expandVersionTokens(md, facts, src));
   }
   assert.ok(tokens > 0, 'no version token found anywhere; the scan is not reading the pages');

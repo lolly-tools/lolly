@@ -23,7 +23,7 @@ Reach the web app:
   No ingress yet. Try it with a port-forward:
     kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "lolly.componentFullname" (dict "root" . "name" "web") }} 8080:{{ .Values.web.service.port }}
   then open http://localhost:8080/
-  To publish it, set web.ingress.enabled=true and web.ingress.hosts[0].host.
+  To publish it, set web.ingress.enabled=true and a web.ingress.hosts entry with its paths.
 {{- end }}
 
   The brand/catalog is baked into the web image at build time - there is nothing

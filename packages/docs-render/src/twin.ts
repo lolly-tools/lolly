@@ -61,6 +61,18 @@ export function unwrapFigureFences(md: string): string {
     .replace(/^::: pillars[ \t]+[a-z0-9 \t-]*$/gm, '::: pillars');
 }
 
+/** A `::: try` strip as a list: the name of each piece, its tool and its link.
+ *  A body stays as the prose under the list. */
+export function unwrapTryFences(md: string, example: (id: string) => { title: string; tool: string; href: string } | null): string {
+  return md.replace(/^::: try[ \t]+([a-z0-9 \t-]+)\r?\n([\s\S]*?)^:::[ \t]*\r?\n?/gm, (_m, ids: string, body: string) => {
+    const items = ids.trim().split(/\s+/).flatMap(id => {
+      const e = example(id);
+      return e ? [`- [${e.title}](${e.href}) (${e.tool})`] : [];
+    });
+    return `${items.join('\n')}\n${body.trim() ? `\n${body}` : ''}`;
+  });
+}
+
 // The twin is markdown, so it carries no CSS to turn a provenance marker into a
 // pill. Without unwrapping, an agent reading it would get `%file{the-flood.webp}`
 // as literal noise around the very words that matter. Unwrap to the plain text;
@@ -127,7 +139,7 @@ export function mdDescription(md: string): string {
     const line = block.trim().split('\n').map(l => l.trim()).join(' ');
     if (!line || /^#{1,6} /.test(line) || line.startsWith('>') || line.startsWith('<') || line.startsWith(':::')) continue;
     if (/^-{3,}$/.test(line) || /^\s*[-*] /.test(line) || line.startsWith('|')) continue;
-    if (/^\*[^*]+\*$/.test(line) || /^!\[[^\]]*\]\([^)]+\)$/.test(line)) continue;
+    if (/^\*[^*]+\*$/.test(line) || /^_[^_]+_$/.test(line) || /^!\[[^\]]*\]\([^)]+\)$/.test(line)) continue;
     const plain = line
       .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
       .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')

@@ -1,8 +1,6 @@
 # Colour in the engine
 
-Tool authors, and anyone checking an exported colour, learn here which colours Lolly reads, where its colour maths happens and which colour spaces it writes. To choose an export format and its colour profile, see [Export a file](/info/exporting.html#colour-profiles).
-
-One module, `engine/src/css-color.ts`, parses, converts, gamut-maps and writes colour for the platform, so the browser preview and every export walker agree on what a colour string means.
+One module, `engine/src/css-color.ts`, parses, converts, gamut-maps and writes every colour, so the browser preview and the exported file agree. To choose an export format and its colour profile, see [Export a file](/info/exporting.html#colour-profiles).
 
 <!--i:eti-eye-->
 ## Reading

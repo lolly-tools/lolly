@@ -1,28 +1,22 @@
 # Working together
 
-Two people can edit the same tool session at the same time, each on their own device. There are two ways, and the right one depends on where you both are.
-
-- **A private collab** connects two devices directly, with no account. Use it at the same table or on the same network, even with no internet.
-- **A work collab** runs through your organisation's Lolly Work instance. Use it when your organisation offers one and you are on different networks. See [Collabs through Lolly Work](#work-collabs-with-lolly-work-optional).
+Two people can edit the same piece at the same time, each on their own device. In a **private collab** the two devices connect directly, with no account. A **work collab** goes through your organisation's Lolly Work.
 
 ![Two people, one session. On the same network, a private collab. With the same cloud storage connected, a private collab over shared cloud. In an organisation that runs Lolly Work, a work collab.](/info/diagrams/concepts/collab-ways.svg)
 
 <!--i:eti-users-->
 ## Start a private collab
 
-One person invites. The other replies, and the two devices connect. From then on, a change on one device appears on the other.
+Both devices need the same tool, and the same network or hotspot.
 
-![The starting device makes an invite, the joining device makes a reply, and the starting device accepts the reply. Once connected, both devices compare their matching plates.](/info/diagrams/concepts/private-collab-handshake.svg)
-
-::: timeline
-- <!--i:people--> **Open the collab.** In the tool, press **Share** in the export controls, pick **Work live together** from the quick-jump pills (or open **Private collab**) and press **Start a collab**. Below the Share link row, a live recipient preview states what screen opens first for a link recipient and reminds you that plain link edits stay with the recipient unless you use a team review link or a live collab. A tool tile's menu in the gallery offers **Start a collab** too.
-- <!--i:pentool--> **[Name yourself](#name-yourself)** for this collab and press **Create the invite**.
-- <!--i:link--> **[Send the invite](#send-the-invite)** to the other device as a link, a QR code or a code.
-- <!--i:convert--> **[Get the reply back](#get-the-reply-back).** The other device makes a reply. Nothing connects until the reply reaches your waiting screen.
-- <!--i:hash--> **[Compare the plates](#check-the-plates).** Both screens show the same six characters. Read them out loud.
+::: steps
+- <!--i:eti-users--> **Start** In the tool, press **Share**, open **Private collab** and press **Start a collab**.
+- <!--i:eti-mail--> **[Send the invite](#send-the-invite)** Type a name, press **Create the invite** and send the link, the QR code or the code.
+- <!--i:eti-chat--> **[Get the reply back](#get-the-reply-back)** The other device makes a reply. Open the reply link, or paste the code and press **Connect**.
+- <!--i:eti-shield-check--> **[Compare the plates](#check-the-plates)** Read the six characters out loud. They must match.
 :::
 
-![The Share dialog's Private collab section, opened - Start a collab, Join with a code and an info button that says what a private collab is](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1100&height=900&dpi=192&waitMs=2600&drive=click%3A%23render-fab%3Bclick%3A%5Bdata-action%3D%22copy-url%22%5D%3Bclick%3Adetails%5Bdata-share-section%3D%22registry%3Ashare-private-collab%22%5D%3Esummary&cropSelector=details%5Bdata-share-section%3D%22registry%3Ashare-private-collab%22%5D&walker=1&format=svg&dark=1&filename=collab-share-section)
+![The Share dialog's Private collab section, opened - Start a collab, Join with a code and an info button that says what a private collab is](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1100&height=900&dpi=192&waitMs=2600&drive=click%3A%23render-fab%3Bclick%3A%5Bdata-action%3D%22copy-url%22%5D%3Bclick%3Adetails%5Bdata-share-section%3D%22registry%3Ashare-private-collab%22%5D%3Esummary%3Bwait%3A900&css=details%5Bdata-share-section%5D%7Bbackground%3Ahsl%28var%28--card%29%29%21important%7D&cropSelector=details%5Bdata-share-section%3D%22registry%3Ashare-private-collab%22%5D&walker=1&format=svg&dark=1&filename=collab-share-section)
 
 <!--
 SHOT NOTE (collab-share-section): three clicks. #render-fab opens the export panel (the Share
@@ -30,91 +24,45 @@ button sits in it, off screen until the panel opens), then Share, then the Priva
 fold, which starts closed. Widening the frame does not help; the panel is the cause.
 -->
 
-::: warning Anyone holding the invite can join and edit
-Send the invite the way you would send the work itself. A re-sent invite is a re-shared document.
+::: warning Anyone with the invite can join and edit
+Send an invite only to the person you want in the piece.
 :::
 
-**The person who invites owns the session.** The saved session lives on the inviting device. Its History records the other person's changes too. The joining device gets a working copy to edit and export. That copy is not filed in its Projects and ends with the collab. While the collab lasts, the copy's **History** holds checkpoints in memory. **Open as a copy** on a checkpoint files a separate copy on the joining device.
+The session is saved on the device that sent the invite, and its History has the changes of both people. The other device has a working copy that ends with the collab. To keep a copy there, open **History** and choose **Open as a copy**.
 
-::: note Both devices need the same tool
-A collab sends values, never code. The template and the logic come from the catalog on each device. If the joining device does not have the tool, the join is refused as soon as the invite is read. The refusal gives the tool's id, such as `qr-code`.
+Pieces to try with someone:
+
+::: try photo-poster build-week number-slide
 :::
 
-**The feature is on by default.** It carries a **beta** pill in **Settings → Preferences → Feature flags**, where you can turn it off. An invite link opened on a device with the feature off offers to turn the feature on.
-
-![The Feature flags section of Settings, with Private collab and its beta pill as the last switch before Connectors](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dfeature-flags&width=1440&height=1800&dpi=192&waitMs=2400&cropSelector=%23feature-flags-section&walker=1&format=svg&dark=1&filename=collab-flag-setting)
-
-<!--
-SHOT NOTE (collab-flag-setting): geometry copied from adoption-governance.md's
-aud-feature-switches (1440x1800). Do not shrink it: the Private collab row is the last flag
-row before the Connectors fold, and a walker crop is windowed to the recipe frame. Never
-drive the switch itself, which would turn the feature off.
--->
-
-### Name yourself
-
-The name you type here is the only thing about you that crosses the link. On the joining device the field starts with the first name from your details, which you can change or clear. Leave it empty and you appear as **Host**, or **Invitee** on the joining side.
-
-![Step 1 of 3 - naming yourself for this collab, with the note that the other person sees this name while you work together](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1100&height=900&dpi=192&waitMs=3000&drive=click%3A%23render-fab%3Bclick%3A%5Bdata-action%3D%22copy-url%22%5D%3Bclick%3Adetails%5Bdata-share-section%3D%22registry%3Ashare-private-collab%22%5D%3Esummary%3Bclick%3A%5Bdata-act%3D%22start-private-collab%22%5D&cropSelector=.collab-ceremony&walker=1&format=svg&dark=1&filename=collab-invite-name)
-
-Each screen on both devices is headed **Step 1 of 3** to **Step 3 of 3**. The two devices show different screens. Use the step numbers to tell each other where you are.
-
-<!--i:eti-mail-->
-## Send the invite
-
-Your screen shows the invite in three forms. Each carries the same invite, so use whichever suits you both.
-
-| Form | How the other person uses it | When it fits |
-|---|---|---|
-| **Link** | A `#/join?inv=...` address. Opening it shows the join screen with the invite read, ready for their name. | You have any messaging channel between the devices, and the joining device can reach the address you are using. |
-| **QR code** | They press **Scan a code** on their join screen, or point a phone's camera app at the QR on the **Invite link** tab. | You are in the same room with no channel between the devices, such as a phone and a laptop on one desk. |
-| **Code** | They open `#/join`, which **Join with a code** in the Share dialog also opens, and paste the code there. | The channel mangles links, or someone is typing or reading the invite out. |
-
-**Scan a code** appears only where the browser can decode a QR code. Where it cannot, there is no button rather than one that never finds anything. Today that means Chromium-family browsers. Other browsers show no button.
-
-![The bare join screen - one field, one button and the note that a code or a link both work here](/t/url-shot?url=%2F%23%2Fjoin&width=1100&height=760&dpi=192&waitMs=2400&cropSelector=%5Bdata-collab-join%5D&walker=1&format=svg&dark=1&filename=collab-join-code-door)
-
-<!--
-SHOTS DROPPED (collab-invite-minted, collab-answer-minted). Both captured cleanly and were
-withdrawn. The invite and reply screens show a one-time secret as a real URL on the capture
-server's origin (linkBase has no URL seam, so a recipe cannot pin it), and every run mints a
-new payload, so an exact vector baseline would change on every run. Lolly's docs do not
-photograph a one-time secret, and inventing a token and an origin would make the picture a
-drawing of the product. Re-open only if the ceremony can render a specimen invite against a
-real origin.
--->
-
-Two more ways skip the copying.
-
-- **Over shared cloud.** If you both have the same storage connected in Lolly (an S3 bucket, a WebDAV server, Google Drive or Dropbox), the Private collab section also offers **Over shared cloud**. You both enter the same **Session code**, then one of you presses **Host** and the other **Join**. The invite and the reply pass through that storage. Your edits still go straight between the two devices.
-- **Nearby devices, in the desktop app.** The invite screen lists **Nearby devices**: other desktop apps on the same network that have pressed **Make this device visible**. Tap one to send it the invite. Its reply comes back the same way. You still compare plates.
-
-::: note The invite runs out after ten minutes
-While you wait, the screen counts down the time left on the current invite. After ten minutes a fresh invite is made and the screen tells you. Send the new one. This happens twice. Then the wait stops and tells you nothing came back in time. **Make a new invite** restarts the clock at any time.
+::: details Name yourself
+The name you type is the only thing about you that the other person gets. The joining device suggests the first name in its own details, which you can change or clear. An empty name appears as **Host** or **Invitee**.
 :::
 
-<!--i:eti-chat-->
-## Get the reply back
+::: details Send the invite
+- **Link.** Send it in any message. The joining device must be able to open the address.
+- **QR code.** Point the phone's camera app at the code on the **Invite link** tab, or press **Scan a code** on the join screen. **Scan a code** is in browsers that can read a QR code, which today means Chrome, Edge and other Chromium browsers.
+- **Code.** On the other device, choose **Join with a code** and paste the code. Use this when a message changes the link.
+- **Over shared cloud.** When both of you have the same S3 bucket, WebDAV server, Google Drive or Dropbox connected, choose **Over shared cloud** and enter the same **Session code**. One person presses **Host** and the other **Join**. The invite and the reply go through the storage. Your edits go straight between the devices.
+- **Nearby devices.** The desktop app lists other desktop apps on the network that pressed **Make this device visible**. Choose one to send the invite.
 
-**An invite on its own connects nothing.** The reply from the joining device has to reach your waiting screen. The joining device shows the reply as a link and a code, each with a copy button. Send either one back through any channel you both use: a messaging app, email or a direct share between the two devices. The reply has no QR code, because your waiting screen has no camera.
+An invite works for ten minutes. The screen then makes a new one, twice, and stops. **Make a new invite** starts again.
+:::
 
-- **As a link.** The reply is a `#/join-reply?ans=...` address. Opened on the inviting device, the link hands the reply to the waiting window, which moves on by itself. The tab that opened it says so and can be closed.
-- **As a code.** Paste it into **Paste the reply code here** on the waiting screen and press **Connect**.
+::: details Get the reply back
+Nothing connects until the reply reaches the device that sent the invite. The joining device shows the reply as a link and a code. Open the link on the inviting device, or paste the code into **Paste the reply code here** and press **Connect**.
 
-**You can test with two tabs on one device.** If you open your own invite in another tab, the join screen shows a one-line message you can dismiss. The pairing is real and joins two windows of one browser.
+If a reply opens in the wrong window, or on a device with several invites waiting, the screen explains where to paste the code.
+:::
 
-::: details If the reply reaches the wrong window
-A reply pasted into the invite door is recognised, and you are told which window it belongs in. A reply link opened on a device with no waiting window says so and leaves the code on screen to copy. A device with more than one invite waiting says so too. It leaves the code for you to paste into the right window.
+::: details Turn private collab off or on
+Private collab is on, with a **beta** label. The switch is in **Settings → Preferences → Additional options**. An invite opened on a device with the feature off offers to turn the feature on.
 :::
 
 <!--i:eti-shield-check-->
 ## Check the plates
 
-When the devices connect, both screens show the same six characters in two groups of three, with one sentence under them:
-
-> Both screens show the same plate when the connection is private.
-
-Read the plate out loud and check it against the other screen. If the plates match, your devices are talking to each other and to nobody in between. Pairing again after a drop gives a new plate. Compare again.
+When the devices connect, both screens show the same six characters. If they match, nobody is between your devices.
 
 ![The Connected screen with the six-character plate across it, and the line saying both screens show the same plate when the connection is private](/info/shots/collab-plate.svg)
 
@@ -122,192 +70,125 @@ Read the plate out loud and check it against the other screen. If the plates mat
 DRILL-ASSISTED SHOT (collab-plate): written by tests/collab-private.browser.test.ts under
 LOLLY_BROWSER_DRILLS=1 LOLLY_DRILL_DOCS=1, at the connected step, through the shell's walker.
 One screen, not two: the acceptor's Connected screen is torn down by its own live mount in the
-task that painted it, so no moment shows both. Needs a code check: if the acceptor's screen
-never survives a frame, no person on that side sees the plate.
+task that painted it, so no moment shows both.
 -->
 
 ::: details How the plate check protects you
-The invite carries a fingerprint of the inviting device, and the reply carries one back. The plate is worked out from both fingerprints, in an order that gives each device the same answer without being told which side it is. Anyone who wants to sit in the middle has to end the connection on both sides with certificates of their own. Neither of your devices ever saw the fingerprints of those certificates. No change to the invite or the reply can make two matching plates appear on your screens.
+The invite has a fingerprint of the inviting device, and the reply has one of the joining device. Each device works out the plate from both. Someone between the devices would need certificates of their own, and those give different plates.
 
-This is the same idea as the short authentication string in ZRTP (RFC 6189, section 7): the people are the part of the channel that cannot be forged. Comparing plates turns "the invite reached them" into "the invite reached them and nothing changed it on the way".
-
-- **The alphabet has no look-alike characters.** No 0 or O, no 1 or I or L, no B against 8, because "oh" against "zero" is the confusion an out-loud check must not absorb.
-- **A screen reader reads it character by character**, spaced, with a pause between the groups. Read as a word, a mismatch could sound like a match.
+Compare again after each new pairing. The plate leaves out 0, O, 1, I, L, B and U, and a screen reader reads it one character at a time.
 :::
 
 <!--i:eti-pen-->
 ## Editing together
 
-Once you are connected, the tool opens the session on both devices.
-
-**The collab pill** sits over the canvas: the people in the collab as a stack of initials, and a dot for the state of the link (Connecting, Live, Reconnecting, Away or Disconnected). Open it for the roster, which lists everyone and tags **You**, **Host**, **Away**, **Observer** and any **AI agent**.
-
-![The collab pill: a status dot and two stacked initials over the canvas](/info/shots/collab-pill.svg)
+The people in the collab are in a pill over the canvas, with a dot for the connection. Press the pill for the list.
 
 ![The roster open under the pill - Ada tagged You and Host, and Grace below her](/info/shots/collab-pill-roster.svg)
 
 <!--
-DRILL-ASSISTED SHOTS (collab-pill, collab-pill-roster): two live participants, milestone
-15-A-pill in tests/collab-private.browser.test.ts. The roster opens with an in-page
-stack.click(), because Playwright refuses the real press on the fixed pill as outside the
-viewport (see DriveOpts.clickFallback in packages/node-shell/src/url-capture.ts).
+DRILL-ASSISTED SHOT (collab-pill-roster): two live participants, milestone 15-A-pill in
+tests/collab-private.browser.test.ts. The roster opens with an in-page stack.click(),
+because Playwright refuses the real press on the fixed pill as outside the viewport.
 -->
 
-**You can see where the other person is working.** The control they are in gets a coloured ring with their name on a chip, and the part of the render that control draws gets a matching outline. Colour is never the only signal: the ring always carries the name, the outline has a hairline that reads as a shape, and each handover is announced to screen readers.
+- The control that the other person is using has a coloured ring with their name.
+- Undo changes only your own edits.
+- When two people type in the same field at the same moment, the last edit stays. The two are not merged.
+- Rings and pointers are never in an exported file.
 
-![The whole editing window on one device while the other person works: the Quiet zone row in the sidebar carries a coloured ring and a name chip reading Grace](/info/shots/collab-focus-ring.svg)
+::: details Pointers, dropped connections and different versions
+**Pointers.** In Lolly Design and other tools with a freeform canvas you see the other person's pointer. Clear **Show pointers** in **Collaboration settings** to hide pointers on your canvas. Others still see yours.
 
-<!--
-DRILL-ASSISTED SHOT (collab-focus-ring): milestone 17-A-focus-ring, framed on .tool-layout so
-the sidebar ring and the canvas outline fit one frame. The captured peer was in Quiet zone,
-which draws no canvas region of its own, so only the sidebar half shows.
--->
+**Dropped connections.** The pill shows **Reconnecting**, and a short drop recovers without help. After a longer one, make a new invite.
 
-**Pointers appear on canvas tools.** In a tool with a freeform canvas, such as Lolly Design, you see the other person's pointer. **Show pointers** in **Collaboration settings** on the pill turns pointers off for you. In a form tool the canvas is a rendered preview, and the focus rings show where the other person is working. Presence is never written into the render. Rings, outlines and pointers are painted on a layer over the render and cannot change a byte of what you export.
-
-**Your undo is yours.** A change from the other device never goes onto your undo stack. When you undo, the old value goes back and travels to the other device like any other edit.
-
-**The last write wins, per field.** There is no locking and no queue, and you both end up with the same value. Two people typing into the same text field at the same moment get one of the two versions, not a merge, as in other design tools. Use the focus rings to avoid that.
-
-**If the connection wobbles**, the dot says Reconnecting and nothing is torn down. A brief drop heals on its own. A drop that does not heal needs a fresh invite, because the session lives only on the two devices (see [If it does not connect](#if-it-does-not-connect)).
-
-**If the two devices run different versions**, you are told. A small difference in the tool says some fields may not match. A larger difference in the collab format makes both devices observers, and the pill says **Observing**. Each keeps seeing the session, and edits from either device are not sent.
+**Different versions.** A small difference in the tool gives a message that some fields may not match. With a larger difference the pill shows **Observing** and edits are not sent.
+:::
 
 <!--i:eti-package-->
 ## Send a session
 
-The collab connection can also carry things too big to be edits. Lolly calls this a **beam**.
-
-Press **Send this session** on the collab pill. The other device gets a card saying what is offered, how many items it holds and how large it is, with **Accept** and **Decline**. Nothing moves until they accept. You both watch the same progress card, and either of you can cancel. The transfer runs on its own channel, so editing stays responsive.
+Press **Send this session** on the pill to give the other person their own copy. Nothing is sent until they press **Accept**, and either of you can cancel.
 
 ![Both devices at the same moment: on the left the sender waiting to be let in, on the right the card naming what is offered, who it is from and Decline beside Accept](/info/shots/collab-beam-consent.svg)
 
 <!--
 DRILL-ASSISTED SHOT (collab-beam-consent): the drill's BEAM milestone offers, shows the card
-and declines, so nothing transfers and the pair is left as the later drills expect. Sender's
-card on the left, receiver's on the right, both walked live. "Send this session" renders only
-while the bulk channel is open, so the drill returns quietly when the control is absent.
+and declines, so nothing transfers. Sender's card on the left, receiver's on the right, both
+walked live. "Send this session" renders only while the bulk channel is open.
 -->
 
-- **What travels:** the session, plus the files you brought to it, such as uploads, recordings and captures. Those files exist on one device only, so they travel with the session.
-- **What stays behind:** anything already in the catalog on both devices. Those items travel as references and resolve on the other side, so the transfer is the size of your own work. If a reference cannot be resolved there, the transfer lists which ones.
-- **On arrival:** a received session is always filed as a **new** session labelled with the sender's name. It never overwrites anything. Files are stored byte for byte, with no re-encoding, and checked against their declared size and digest. Content Credentials stay intact. A file the device already has is recognised by its checksum and not stored twice.
-
-**Send this session** is the only beam control today. It appears only while the transfer channel is open. The format can also carry a hand-picked set of files, a project or everything under a tag. The app does not offer those yet.
+The copy arrives as a new session with the sender's name and replaces nothing. Your uploads, recordings and captures go with it, with their Content Credentials intact. Catalog items are not sent. The other device uses its own, and the transfer lists any that are missing.
 
 <!--i:eti-unlink-->
 ## With no internet
 
-Private collab is built for this case.
+A private collab works with no internet. Two devices on one Wi-Fi network, router or wired switch are enough. With no network, turn on a phone's hotspot and connect the other device to the phone.
 
-**The same network is enough.** Devices on one Wi-Fi network, one router or one wired switch find each other on the local network. Editing together never touches the internet.
+To open an invite link offline, the joining device needs Lolly installed or already open. A code needs only the app.
 
-**No network? Make one.** Turn on a phone's personal hotspot and connect the other device to that hotspot. That network has two devices and no route anywhere. That is enough on a plane, in a basement or on a site with no coverage. A hotspot also works when a venue's Wi-Fi stops its own guests from talking to each other.
-
-::: details What each part needs
-| The part | What it needs |
-|---|---|
-| Editing together | The two devices can reach each other on the same network. Nothing else. |
-| Opening an invite link | The joining device can load Lolly at the address in the link. An installed app, or Lolly already open on that device, loads offline. A first-ever visit has to reach the address. |
-| A code | Only the app, open on both devices. No network is needed until the devices connect. |
-| Scanning the invite's QR | On the joining device, a camera and a browser that can decode QR codes (Chromium-family today), or a phone's camera app on the **Invite link** tab. The reply goes back as a link or a code. |
-| A beam | Both people in the tool. A transfer offered before the other side has the tool open is not queued. |
-:::
-
-**Across different networks**, private pairing is limited. Each device offers only the addresses it can see on its own network, and Lolly configures no external address-discovery server. Use one shared network or a hotspot, or a [work collab](#work-collabs-with-lolly-work-optional) if your organisation offers one.
+Across two different networks, a private collab usually does not connect. Use one shared network, a hotspot or a [work collab](#collabs-through-lolly-work-optional).
 
 <!--i:eti-help-->
 ## If it does not connect
 
-Each failure screen says what happened and offers the next step.
-
-| The screen says | What to do |
+| The screen shows | What to do |
 |---|---|
-| **This network blocks direct connections** | The network stops its own clients talking to each other, as guest, hotel, office and conference Wi-Fi often do. Use a personal hotspot with both devices on it, a wired network or another network. A work collab does not need a direct connection. |
-| **Nothing came back in time** | The reply never arrived. It is usually still on the other person's screen. Make a new invite and send it again. |
-| **The connection dropped** | The other device stopped answering. Make a new invite to carry on. No server holds the session, so there is nothing to resume. Your work is untouched on your device. |
-| **This device does not have that tool** | Add the tool to the joining device, then ask for a fresh invite. |
-| **The two versions of that tool do not match** | One device cannot read the other's version of the tool. Update both. |
-| **This device could not open the connection** | The browser refused to make a direct connection. Reload and try again. |
-| **This link carries no invite** or **This invite could not be read** | The invite arrived incomplete or was changed on the way. Ask for a fresh one. If the channel wraps lines, the code pastes more reliably than the link. |
-
-<!--
-DRILL-ASSISTED SHOT (collab-isolation-fail), not captured: the drill's loopback pair always
-connects, so the isolation screen needs a client-isolating network or the 45 s connect
-watchdog. If a hand-driven run is impractical, leave the shot out rather than stage one; the
-table quotes the screen.
--->
+| **This network blocks direct connections** | Guest, hotel and office Wi-Fi often do this. Use a hotspot or another network. |
+| **Nothing came back in time** | The reply is usually still on the other screen. Make a new invite. |
+| **The connection dropped** | Make a new invite. Your work is safe on your device. |
+| **This device does not have that tool** | Add the tool to the joining device, then make a new invite. |
+| **The two versions of that tool do not match** | Update both devices. |
+| **This device could not open the connection** | Reload the page and try again. |
+| **This link carries no invite** or **This invite could not be read** | Ask for a new invite. Use the code when a message breaks the link. |
 
 <a id="work-collabs-with-lolly-work-optional"></a>
 <!--i:eti-building-->
 ## Collabs through Lolly Work (optional)
 
-[Lolly Work](/info/organisation.html) is the Lolly project's organisation service. An instance your organisation runs adds shared projects, sign-in and access policies around the same tools. You can use Lolly and private collabs without Lolly Work.
+With [Lolly Work](/info/organisation.html) people can edit together from different networks. The session is saved on your organisation's server, and the organisation decides who can open or edit the session.
 
-In a **work collab**, everyone edits a session held by the organisation's instance, with live edits and cursors. The organisation decides who can join and who can edit. People can be on different networks, as long as each can reach the instance.
+1. Open your organisation's Lolly address and sign in.
+2. Open **Projects → Team projects** and choose the shared session. The pill shows **Live**.
+3. To ask a colleague to join now, press **Invite someone** on the pill and type their name.
+4. Wait for **Saved to work** before you leave.
 
-**To start one:**
+To accept an invitation, press **Open the collab** in your inbox. **View only** means you can watch and not edit. If **Team projects** or the pill is missing, ask the person who runs Lolly Work at your organisation.
 
-1. Open your organisation's Lolly address and sign in. [Use Lolly at your organisation](/info/organisation.html) covers connecting a browser, desktop or mobile app.
-2. Open **Projects → Team projects** and choose the shared session.
-3. The session joins its live collab as it opens. The collab pill shows **Connecting**, then **Live**. Open the pill for the roster.
-4. To ask someone on the project to edit with you now, press **Invite someone** on the pill and type their name in **Invite to edit now**. The button is there when you may invite people to the project.
-
-**To join an invitation**, press **Open the collab** in the invite in your inbox. Joining uses your organisation access, so there is no reply code to exchange.
-
-**Your edits go to the organisation's server** and are saved to its shared session. Wait for **Saved to work** before you leave. **View only** means you can follow the session but not change anything. Your organisation manages access to the shared copy and how long it is kept.
-
-**An AI agent can join too**, when you are a member and your organisation's instance offers agent invitations. **Invite agent** in **Collaboration settings** on the pill adds one. The agent appears in the roster tagged **AI agent**, with **Pause agent** (then **Resume agent**) and **Disconnect agent**. [Collaborating with agents](/info/collaborating-with-agents.html) walks through creator and team workflows, and [Invite an agent to a document](/info/work-document-agents.html) explains each invitation scope and permission rule.
-
-If **Team projects** is missing, or a shared session opens without the collab pill, ask whoever runs your organisation's Lolly whether the feature and your access are turned on. Operators set up an instance from [Run your own server](/info/work-self-host.html).
+**Invite agent** in **Collaboration settings** adds an [AI agent](/info/collaborating-with-agents.html) where your organisation allows agents.
 
 ::: details Comments, mentions and links
-A work collab can hold a review: comments pinned to the canvas, mentions that tell a colleague and links that open one thread. All of this stays inside your organisation's instance. None of it changes who can open the document.
+**Comments.** Open **Collaboration settings** on the pill and choose **Comments**. **Pin a comment** marks an object or a point. Anyone who can open the document can read and reply. **Resolve thread** closes a thread and **Reopen thread** opens it again.
 
-**Comments.** Open **Collaboration settings** on the collab pill and choose **Comments**. **Pin a comment** and then choose an object or a point, or use **Comment on selection** or **Comment at canvas center**. Each comment starts a thread that anyone who can open the document can read and reply to. **Resolve thread** moves it out of the open list; **Reopen thread** brings it back.
+**Find feedback.** Filter by **Open threads**, **Resolved threads**, **Unread** or **Involving me**. **Show comment location** moves the canvas to the pin. Alt+Up and Alt+Down step through the threads. **Hide pins** clears the pins from your canvas only. A dot marks unread replies, and **Mark all as read** clears the dots.
 
-**Finding feedback.** The four filters at the top of the panel are **Open threads**, **Resolved threads**, **Unread** and **Involving me** (threads you started, replied to or were mentioned in). Each shows how many threads it holds.
+**Mentions.** Type @ to choose a colleague who can already open the document. A mention does not give access. The person gets a notice in their inbox with an **Open thread** button. Your organisation can turn mentions or notices off.
 
-- **Show comment location** moves the canvas to the pin, switching artboard if the thread is on another one. If the object was deleted, the canvas shows where it was.
-- **Previous thread** and **Next thread**, or Alt+Up and Alt+Down, step through the threads in the current filter.
-- **Hide pins** clears the pins from your canvas only. The choice is kept on this device.
+**Links to a thread.** **Copy link to thread** gives an address for people with access. Anyone else sees **Ask for access**, and the thread opens after a manager approves.
 
-**Unread.** **Comments** counts the threads with replies you have not seen, and each of those threads carries a dot. While any are unread, the **Collaboration settings** button carries a dot too. Opening a thread marks it read, and **Mark all as read** clears the rest. Read state is yours alone.
-
-**Mentions.** Type @ in a comment to choose a colleague. Only people who can already open the document are offered, by name and never by email address. A mention never gives anyone access. The people you mention and everyone already in the thread get a notice in their inbox. Its **Open thread** button opens the document and the thread. If you lose access to the document, or it is deleted, its notices leave your inbox. Your organisation can turn mentions or notices off.
-
-**Links to a thread.** **Copy link to thread** copies an address that ends in `?thread=` and the thread's id. For anyone who can open the document, the link opens that thread, after signing in if needed. The link gives no access by itself. Someone without access sees **Ask for access**. Once a manager approves, the same tab opens the thread.
-
-**Live updates.** While you are connected, a new comment or reply shows for everyone in the document within about a second. Without a live connection the panel still checks for changes every few seconds.
-
-**Interrupted edits.** If the connection drops during an edit, the unsent edit is saved as a separate copy on this device, with a notice that stays until you dismiss the notice. Changes the server had already accepted are in the shared document. **Open recovery copy** opens the copy; **Download recovery copy** saves it as a file. A copy is listed only for the account and organisation that made it, and the device removes it after 30 days.
+**Interrupted edits.** If the connection drops during an edit, the unsent part is saved as a copy on this device for 30 days. **Open recovery copy** opens the copy and **Download recovery copy** saves a file.
 :::
 
 ::: details Following, presenting and versions
-**What everyone in the document can see.** While you are connected, your device shares where you are: the artboard you are on, the part of the canvas in view and your zoom, what you have selected, your pointer, whether you are presenting and whom you are following. Everyone in the document sees this, not only the person you follow. Closing the document stops the sharing.
+**What others can see.** While you are connected, everyone in the document can see your artboard, your view and zoom, your selection, your pointer, whether you are presenting and whom you follow. Closing the document stops this.
 
-**Following someone.** Press a person's picture in the bar at the top of the canvas to follow them, or press their name in the list of people (your own picture opens the list). Your view then moves with theirs: their artboard, where they are looking and their zoom. Their selection stays theirs. If they open a comment thread, your Comments panel opens the same thread. The bar shows **Following** and their name, and an outline in their colour frames your canvas.
+**Follow someone.** Press a person's picture in the bar to see their view as they move. **Stop following**, or Escape, returns you to your own view. Moving the canvas or choosing something also stops following. The bar shows who follows you under **Followers**.
 
-- **Stop following** or Escape stops following and takes you back to the view you had before.
-- Moving the canvas yourself (scrolling, dragging, pinching or zooming) or choosing something also stops following, and keeps the view you are on.
-- If the person leaves the document or steps away, following stops and the bar tells you.
+**Present.** When someone presents, **Follow presentation** shows you each slide. If two people present, the one who joined first is shown. Guests cannot present.
 
-**Who is following you.** The bar shows **Followers:** with a count. Their names are in the list of people under **Following you**, and a screen reader announces each new follower.
+**Versions.** **History** lists the versions kept with the document, with the date, the reason and the editors.
 
-**Presenting.** When someone presents the document, everyone else sees that they are presenting, with **Follow presentation**. Following a presentation shows each slide they show, and ends when they stop. If two people present at once, only the one who joined the document first is shown. Guests cannot present.
+- **Save version** (editors) keeps the document as it is now.
+- **Preview** shows a version, and **Open as a copy** makes your own document from one.
+- **Restore this version** (editors) changes the document for everyone, after a question. **Undo restore** is available for 30 seconds. Locked settings, and settings in use at that moment, stay as they are.
+- **Delete version** (managers) removes a version for everyone.
 
-**Show pointers.** **Show pointers** in **Collaboration settings** is a checkbox. Clear it to hide other people's pointers on your canvas. Select it again to show them. It changes only what you see. Others still see your pointer, and the pictures, pins and follow outline stay. The choice is kept on this device.
-
-**Versions.** Open **History** to see the document's versions, newest first. Your organisation's instance keeps them with the document. Each version says when it was made, why (**Automatic version**, **Saved version**, **Restored version** or **Recovered work**) and who edited since the previous version. Names never include email addresses, and guests are shown as "Guest".
-
-- **Save version** (editors) keeps the document as it is now. Give it a name, or leave the name empty to name it after the time.
-- **Preview** shows a version larger, with when it was made and who edited the document. **Open as a copy** opens it as a separate document of your own.
-- **Restore this version** (editors) asks first, then changes the document for everyone who has it open, with the same checks as anyone's edits. **Undo restore** is offered for 30 seconds and puts back the document as it was just before. Locked settings and settings others are using at that moment stay as they are, and the message tells you. If the document cannot take every change, nothing is restored.
-- **Delete version** (managers) asks first, then removes the version from History for everyone.
-
-Deleting the document deletes all its versions. An older instance without saved versions shows its recent checkpoints in History instead, which you can open as a copy but not restore.
+Deleting the document deletes all its versions. An older instance shows recent checkpoints, which you can open as a copy but not restore.
 :::
 
----
+<!--i:eti-link-->
+## Next
 
-**Related:** [Collaborating with agents](/info/collaborating-with-agents.html) for working alongside AI models and assistants across phones, browsers, desktop tools and Lolly Work. [Using Lolly](/info/using.html) for the tool, the canvas and saving sessions. [Sync your devices](/info/sync.html) for keeping one person's devices in step. [Privacy](/info/privacy.html) for what is stored and where.
+- [Collaborating with agents](/info/collaborating-with-agents.html): work with an AI model in an open design.
+- [Sync your devices](/info/sync.html): keep your own devices the same.
+- [Privacy](/info/privacy.html): what is stored, and where.

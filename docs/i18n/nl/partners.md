@@ -1,152 +1,157 @@
 # Werken met partners
 
-Veel stukken dragen twee merken, zoals een sponsorlogo op een evenementenposter, een aanbieding van een wederverkoper onder de naam van de maker, een gezamenlijke aankondiging of een casestudy die samen met een leverancier is geschreven. Deze pagina is voor beide partijen.
+Maak met Lolly een ontwerp met twee merken, zoals een evenementposter met het logo van een sponsor of een aanbieding van een wederverkoper. Het **hoofdmerk** is het merk waarvan het design system het ontwerp tekent. De **partner** is het andere merk, en het logo daarvan komt erin als beeld.
 
-Op deze pagina is het **leidende merk** het merk in het design system waarvan een stuk wordt gemaakt, en de **partner** is het andere merk op het stuk. Beide partijen kunnen het stuk maken. [Merkarchitecturen](/info/brand-architectures.html#co-branding) vergelijkt co-branding met andere merkconstructies.
+![Een sponsorwand met drie niveaus op donkergroen, elk logo in wit getekend: twee Gold-partners, drie Silver-partners en vijf Community-partners, elk niveau onder een eigen kop en elk lager niveau een stap kleiner](/t/url-shot?url=%2F%23%2Ftool%2Flogo-wall%3Flogos%3D%255B%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fyour-logo.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Flogo-here.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fcompany.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsponsor.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fbrand-name.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsample-co.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fexample.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Florem-ipsum.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fplaceholder.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fpartner-name.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%255D%26columns%3D3%26gap%3D64%26padding%3D96%26background%3D033633%26headingColor%3Dffffff%26vectorizeAll%3Dtrue%26inkColor%3Dffffff%26transparentBg%3Dfalse&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&format=svg&walker=1&filename=partners-logo-wall&try=1)
 
-<!--i:eti-info-->
-## Hoe Lolly nu met twee merken omgaat
-
-- **Eén design system tekent elk stuk.** De kleuren, typografie en huisstijlregels van het leidende merk gelden. Het beeldmerk van de partner wordt als artwork toegevoegd: een afbeelding uit Assets, of een eigen beeldmerk dat in een design system is bewaard.
-- **Een merk reist als bestand.** Een bestand met een design system (`.lolly`) bevat tokens, lettertypen en logo's. Een herbruikbare tool die met **Share with rules** is gemaakt, bevat één afgeronde lay-out met de invoer die je toestaat. Merkskills reizen als eigen bestanden mee.
-- **Een merk kan ook een adres hebben.** Een [merkpagina](/info/brand-page.html) publiceert logo's, kleuren, typografie en regels die een partner kan lezen, met tokens en skills voor diens tools.
-- **Lolly controleert alleen de regels van het leidende merk.** Lolly kent de regels van de partner niet, zoals vrije ruimte of minimumformaat, dus controleer die aan de hand van de richtlijnen van de partner. In een Lolly Work-partnerprogramma bevat de partnerkit van een bedrijf zijn regels, en Lolly Design controleert de beeldmerken van het bedrijf aan de hand van de kit.
-- **Een heel partnerprogramma draait op Lolly Work.** Wanneer wederverkopers, distributeurs of andere partners stukken in jouw merk maken op jouw Lolly Work, geeft een partnerprogramma elk partnerbedrijf alleen de tools, bestanden en sjablonen die je kiest. Het programma bewaart de logo's en gegevens van het bedrijf, vult ze in je sjablonen in en legt het bedrijf in elk bestand vast. [Een partnerprogramma beheren](/info/manage/run-a-partner-programme.html) is de gids voor het team dat er een beheert.
-
-<!--i:eti-folder-shared-->
-## Je merk delen met een partner
-
-### Kiezen wat je verstuurt
-
-| Verstuur | Hoe | De partner krijgt | Geschikt voor |
-| --- | --- | --- | --- |
-| Een bestand met een design system | **Export** in de balk bovenaan [Lolly Design System Setup](/info/brand-studio.html#move-a-brand-between-devices) | Je tokens, lettertypen, logo's en themavoorkeur, als een design system waarnaar de partner kan overschakelen | Een partner die veel stukken in jouw merk maakt |
-| Een herbruikbare tool | In Lolly Design, **Share with rules** ([Een ontwerp met regels delen](/info/create-a-tool.html)) | Eén afgeronde lay-out met de invoer die je toestaat, zoals de naam en het logo van de partner. Het bestand bevat de bepaalde kleuren, lettertypen en afbeeldingen, zodat het eigen design system de stijl van het vaste artwork niet kan veranderen | Een flyer, badge of banner met beide merken die elke partner invult |
-| Merkskills | De ruimte **Skills**: **Download skill (.zip)** of **Copy as one file** | Je geschreven normen, voor hun mensen en hun agents | Beide bovenstaande opties, wanneer een agent een deel van het werk doet |
-| Een merkpagina | **Publish a brand page** in Lolly Design System Setup, of `lolly system publish`, schrijft een map die je host ([Merkpagina's](/info/brand-page.html)) | Je huidige logo's, kleuren, typografie en regels op één adres, met tokens en skills voor hun tools. Logo's en lettertypebestanden verschijnen wanneer de bijbehorende rechten dat toestaan, en de pagina vermeldt wat is weggelaten | Delen met mensen aan wie je geen bestanden stuurt |
-| Tokens | **Tokens (.json)** in het menu **More** van de studio | Het gewone document met design tokens, zonder lettertypen of logo's | De eigen ontwerptools of build van een partner |
-
-![Lolly Design System Setup met Lolly Demo, geopend in de ruimte Skills: Export in de balk, het menu More geopend op Tokens (.json) en Download skill (.zip) en Copy as one file naast de gekozen skill](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dskills&width=1200&height=900&dpi=192&waitMs=1800&waitSelector=.skills-reader-actions&drive=click%3A%5Bdata-ds-more%5D%3Bwait%3A500&format=svg&walker=1&dark=1&filename=partners-send)
-
-::: warning Je lettertypen gaan mee in het bestand
-Lettertypen die je hebt toegevoegd, worden in een design-systembestand opgenomen. Controleer dus of hun licenties toestaan dat je de bestanden doorgeeft.
+::: cards
+- <!--i:eti-image--> **[Het logo van een partner plaatsen](#place-a-partner-s-mark)** Op je eigen poster, dia of flyer.
+- <!--i:eti-grid--> **[Een sponsorwand maken](#sponsor-and-event-logo-walls)** Eén rij per sponsorniveau.
+- <!--i:eti-folder-shared--> **[Je merk delen](#share-your-brand-with-a-partner)** Als bestand, sjabloon of pagina.
+- <!--i:eti-download--> **[In hun merk werken](#work-in-a-brand-you-were-given)** Open het bestand dat je van hen kreeg.
 :::
-
-Een herbruikbare tool vraagt je om bevestiging voordat hij een afbeelding opneemt waarvan de licentie dat beperkt ([Bekijken en delen](/info/create-a-tool.html#preview-and-share)).
-
-### Maak een sjabloon met twee merken
-
-Een herbruikbare tool houdt de onderdelen van elke partner in je lay-out. Een partner verandert alleen wat je toestaat.
-
-1. Maak in Lolly Design het ontwerp in je design system. Teken een afbeeldingsvak waar het logo van de partner komt en laat rond het vak de ruimte die de lay-out nodig heeft.
-2. Kies **Share with rules** in het File menu. Selecteer het afbeeldingsvak en kies **Make editable**. Sta in de bijbehorende **Rules** vervangende uploads toe, stel een minimumformaat in pixels in en kies de uploadformaten die je accepteert (waar mogelijk SVG). Stel **Image fit** van het vak in op **Contain (fit inside)** om een breed of hoog logo binnen het vak te houden.
-3. Maak ook de naam of aanbieding van de partner bewerkbaar, met een tekenlimiet.
-4. Druk op **Preview** en probeer een heel breed logo, een heel hoog logo en een lange naam.
-5. Kies **Share .lolly** en schrijf instructies voor de partner: welke versie van het logo moet worden geüpload, zoals het horizontale logo in kleur voor een lichte achtergrond.
-
-![Share with rules op een evenementkaart met twee merken: het logovak van de partner is geselecteerd en bewerkbaar, en de Rules staan uploads van afbeeldingen van minstens 480 bij 110 pixels toe, in PNG of SVG](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1280&height=1000&dpi=192&waitMs=3000&drive=click%3Abutton%5Baria-label%3D%22File%20menu%22%5D%3Bwait%3A500%3Bclick%3Atext%3DShare%20with%20rules%3Bwait%3A2500%3Bclick%3A%23tool-canvas%20%5Bdata-box-id%3D%22partner%22%5D%3Bclick%3Abutton%3Ahas-text%28%22Make%20editable%22%29%3Bwait%3A1200%3Bclick%3A.dr-input%20.dr-advanced%20%3E%20summary%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminWidth%22%5D%3Bpress%3A4%3Bpress%3A8%3Bpress%3A0%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminHeight%22%5D%3Bpress%3A1%3Bpress%3A1%3Bpress%3A0%3Bclick%3A%5Bdata-rule%3D%22image-format%3Ajpeg%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Awebp%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Aavif%22%5D&format=svg&walker=1&dark=1&filename=partners-template-rules)
-
-De partner sleept het bestand naar Lolly, bekijkt de vraag of het bestand vertrouwd wordt, vult de invoer in en downloadt de formaten die je hebt toegestaan ([De voltooide tool gebruiken](/info/create-a-tool.html#use-the-finished-tool)). Lolly houdt het logo binnen het vak dat je hebt getekend. Lolly leest de regel van de partner voor vrije ruimte niet, dus het logo krijgt alleen de ruimte die je rond het vak laat.
-
-### Geef je merkskills aan een agent
-
-Skills geven mensen en agents richting. Lolly controleert de huisstijlregels.
-
-- Open in Lolly Design System Setup de ruimte **Skills** (`#/start?area=skills`), kies een skill en druk op **Download skill (.zip)**. De cataloguslinks in de map verwijzen naar jouw Lolly en in `lolly.json` staat waar de kopie vandaan komt. **Copy as one file** zet dezelfde tekst op het klembord voor een chatvenster.
-- Vanuit een terminal schrijft `lolly system skill <name> --into=<dir>` dezelfde map ([In een map voor een lokale agenttool](/info/brand-skills.html#in-a-folder-for-a-local-agent-tool)).
-- Je eigen apparaat toont skills met de markering `internal` en met de markering `public`, dus kies welke je verstuurt ([Openbare en interne skills](/info/brand-skills.html#public-and-internal-skills)).
-- Voor een design system zonder eigen skills schrijft Lolly een basisversie op basis van de tokens en huisstijlregels, en de ruimte toont die basisversie.
-- Een kopie werkt zichzelf niet bij. Stuur de map opnieuw wanneer je een nieuwe versie van een skill publiceert.
-
-<!--i:eti-download-->
-## Werk met een merk dat je hebt ontvangen
-
-Voor de partner die een design-systembestand ontvangt. Wanneer het hoofdmerk een partnerprogramma op zijn eigen Lolly Work heeft, meld je je daar aan: je startscherm opent met je bedrijfskaart en de sjablonen die voor jou zijn gepubliceerd ([Wat partners zien](/info/manage/run-a-partner-programme.html#what-partners-see)).
-
-1. **Open het bestand.** Sleep het bestand naar Lolly of druk op **Open**; **Add from…** in Lolly Design System Setup accepteert het bestand ook. Het voorbeeld toont wat het bestand bevat voordat er iets wordt geschreven. Een design-systembestand voegt een apart design system toe onder de naam van het hoofdmerk en maakt het actief. Je eigen design system blijft op het apparaat. Een bestand dat de app in plaats daarvan met de eigen Lolly van het hoofdmerk verbindt, toont eerst de gevolgen voor je hele apparaat; [Lolly bij je organisatie gebruiken](/info/organisation.html) behandelt dat soort bestand.
-2. **Verken het merk.** In Lolly Design System Setup toont het **Board** wat het design system bevat, bevat **Logos** de merkbeelden en vermeldt **Rules** de huisstijlregels die Lolly controleert. **Skills** toont de basisversie die Lolly uit de tokens en regels schrijft; de eigen skills van het hoofdmerk komen als aparte bestanden, als het die verstuurt.
-3. **Wissel tussen merken.** **Settings → Preferences → Design systems** wisselt het design system voor het hele apparaat, en **Settings → Design system** heeft een strook met omslagen om tussen te wisselen. Maak het ontwerp voor het ene merk af voordat je wisselt.
-4. **Plaats je eigen merkbeeld.** Upload je logo naar **Assets**, waar het in elk design system wordt aangeboden, of voeg het toe als een **aangepast merkbeeld** in het design system van het hoofdmerk (ruimte **Logos**, **Custom marks**), waar het meegaat in het bestand van dat design system. Een design system met een slot is alleen-lezen, dus gebruik daar Assets. [Het merkbeeld van een partner plaatsen](#place-a-partner-s-mark) bevat de controles.
-5. **Controleer voordat je exporteert.** In Lolly Design toont de kaart **Before you export** in het exportpaneel bevindingen over de huisstijlregels van het hoofdmerk, laag voor laag ([Voordat je exporteert](/info/design.html#before-you-export)). De kaart **Design system** toont het design system dat het bestand vastlegt.
-6. **Stuur het werk terug.** Verstuur het geëxporteerde bestand of het bewerkbare ontwerp als een `.lolly` ([Je werk delen](/info/using.html#sharing-your-work)). Een ontwerp opent in het design system dat actief is, dus het hoofdmerk opent jouw ontwerp met het eigen design system actief.
-
-::: note Een design-systembestand wordt niet bijgewerkt
-Een design-systembestand is een kopie van het merk op de dag van export. Niets werkt de kopie bij.
-:::
-
-Wanneer het hoofdmerk een nieuwer bestand stuurt, open je het bestand op dezelfde manier. Controleer vervolgens welk design system actief is in **Settings → Preferences → Design systems** en verwijder daar de oudere kopie wanneer je die niet meer nodig hebt.
-
-![Design systems in Settings: Lolly Demo is actief, Lolly Starter heeft een knop Use die het hele apparaat omschakelt en Open or import a file accepteert een design-systembestand](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Ddesign-systems-section&width=1440&height=1200&dpi=192&waitMs=2400&cropSelector=%23design-systems-section&format=svg&walker=1&dark=1&filename=partners-design-systems)
 
 <!--i:eti-image-->
 ## Het merkbeeld van een partner plaatsen
 
-| Manier | Stappen | Geschikt voor |
-| --- | --- | --- |
-| Een afbeelding in Assets | Sleep het bestand naar het uploadgebied in **Assets** en kies het vervolgens in het afbeeldingsveld van een tool, of in Lolly Design met **Image** uit het toevoegmenu van de toolbalk | Eenmalige ontwerpen. Een upload hoort bij het apparaat en wordt dus aangeboden ongeacht welk design system actief is |
-| Een aangepast merkbeeld | Ruimte **Logos**, **Custom marks**: typ een naam voor het merkbeeld en kies dan **Choose file…** | Een partner met wie je vaak werkt. Het merkbeeld hoort bij het design system en gaat mee in het bestand ervan |
-| Een voltooide logocombinatie | Maak de combinatie van beide merkbeelden in je tekentool en voeg die vervolgens toe als aangepast merkbeeld | Een logocombinatie met "met" of "in samenwerking met" die steeds opnieuw wordt gebruikt |
-
-::: check Controleer het merkbeeld voordat je exporteert
-- **Het juiste bestand.** Gebruik het bestand dat de partner heeft aangeleverd, een SVG als die er is. Een logo dat van een webpagina of dia is gekopieerd, wordt onscherp bij het afdrukken.
-- **De juiste versie voor de achtergrond.** Gebruik op een donkere of drukke achtergrond een diapositieve of eenkleurige versie, als de richtlijnen van de partner die bieden.
-- **Verhoudingen.** Stel **Image fit** van het afbeeldingsvak in op **Contain (fit inside)**, zodat het merkbeeld nooit wordt uitgerekt.
-- **Vrije ruimte en grootte.** Laat rond het merkbeeld de ruimte die de richtlijnen van de partner voorschrijven en houd het merkbeeld boven hun minimumformaat. Lolly meet geen van beide.
-- **Welk merk vooropstaat.** Stem de grootte van de twee merkbeelden af op de richtlijnen van beide merken over welk merk vooropstaat.
-- **Rechten.** Lolly toont de licentie die voor een catalogusasset is vastgelegd. Een bestand dat je zelf uploadt, heeft geen vastgelegde licentie en de details vermelden *Licence not recorded*. Bewaar de toestemming van de partner om het merkbeeld te gebruiken dus in je eigen administratie ([Creatieve rechten en naamsvermelding](/info/creative-rights.html)).
+::: steps
+- <!--i:eti-upload--> **Voeg het logo toe.** Zet het bestand dat je van de partner kreeg neer op **Assets**. Een SVG is het best.
+- <!--i:eti-image--> **Plaats het logo.** Kies het in het afbeeldingsveld van een tool, of met **Afbeelding** in Lolly Design.
+- <!--i:eti-crop--> **Houd de verhoudingen.** Zet **Afbeelding passend maken** van het vak op **Passend (binnen kader)**.
+- <!--i:eti-circle-check--> **Controleer het ontwerp.** Open **Voordat je exporteert** in het exportpaneel.
 :::
 
 ![Before you export op een kaart met twee merken: het design system is Lolly Demo, het logo van de partner wordt vermeld als afbeelding buiten de assets van het design system en de vier huisstijlregels leveren geen opmerkingen op](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1440&height=1000&dpi=192&waitMs=3000&drive=click%3A.edge-dock-tab%3Ahas-text%28%22Export%22%29%3Bwait%3A2500%3Bclick%3A%5Bdata-action%3D%22preflight-open%22%5D%3Bwait%3A1200&cropSelector=.preflight-modal&format=svg&walker=1&dark=1&filename=partners-before-export)
 
-De [design-systemregistratie](/info/exporting.html#the-design-system-record) van een export vermeldt het design system en de colourway van het hoofdmerk. Het merk van de partner wordt niet vastgelegd, behalve in een Lolly Work-partnerprogramma, waar ook het partnerbedrijf en het programma waarvoor het ontwerp is gemaakt worden vermeld.
+::: check Leg dit naast de richtlijnen van de partner
+- De versie van het logo voor een donkere of drukke achtergrond.
+- De vrije ruimte rond het logo en de minimumgrootte. Lolly meet geen van beide.
+- Welk van de twee merken het hoofdmerk is.
+- Toestemming om het logo te gebruiken. Bij een geüpload bestand staat *Licence not recorded* ([Creatieve rechten en vermeldingen](/info/creative-rights.html)).
+:::
 
-### Geef de skills van elk merk aan een agent
+::: details Een logo of lockup bewaren die je vaak gebruikt
+Werk je vaak met een partner, open dan de ruimte **Logo's** in [Lolly Design System Setup](/info/brand-studio.html). Typ onder **Aangepaste merktekens** een naam en druk op **Kies bestand…**. Een eigen merkteken hoort bij dat design system en gaat mee in het bestand ervan. Een upload in **Assets** hoort bij je apparaat en is in elk design system beschikbaar.
 
-Wanneer een agent het werk doet, geef je de agent de ongewijzigde skills van beide merken en vertel je welk merk vooropstaat. De skills van elk merk behouden hun eigen namen en ids. Lolly voegt de skills van twee merken niet samen en beslist niet welk merk voorrang krijgt.
+Voor een lockup met ‘met’ of ‘in samenwerking met’ teken je beide logo's samen in je tekenprogramma en voeg je de afgewerkte lockup toe als eigen merkteken. Lolly maakt de lockup niet voor je.
+:::
+
+::: details Wat een bestand over een partner vastlegt
+De [gegevens over het design system](/info/exporting.html#the-design-system-record) in een export bevatten het design system en de kleurvariant van het hoofdmerk. Over de partner staat er niets in, behalve in een partnerprogramma van Lolly Work. Daar staan ook het partnerbedrijf en het programma erbij.
+:::
 
 <!--i:eti-grid-->
 ## Logowanden voor sponsors en evenementen
 
-De tool [Lolly Logo Wall](/#/tool/logo-wall) plaatst logo's in een gelijkmatig raster voor een sponsorbord, een partnerdia of een persachtergrond. Bij een evenement is de organisator meestal het hoofdmerk: de wand wordt gemaakt in het design system van de organisator en het logo van elke sponsor staat als artwork op de wand.
+[Lolly Logo Wall](/#/tool/logo-wall) zet logo's in een gelijkmatig raster voor een sponsorbord, een dia of een perswand.
 
-![Een sponsorwand met drie niveaus op donkergroen, elk logo in wit getekend: twee Gold-partners, drie Silver-partners en vijf Community-partners, elk niveau onder een eigen kop en elk lager niveau een stap kleiner](/t/url-shot?url=%2F%23%2Ftool%2Flogo-wall%3Flogos%3D%255B%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fyour-logo.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Flogo-here.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fcompany.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsponsor.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fbrand-name.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsample-co.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fexample.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Florem-ipsum.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fplaceholder.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fpartner-name.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%255D%26columns%3D3%26gap%3D64%26padding%3D96%26background%3D033633%26headingColor%3Dffffff%26vectorizeAll%3Dtrue%26inkColor%3Dffffff%26transparentBg%3Dfalse&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&format=svg&walker=1&filename=partners-logo-wall&try=1)
+1. Zet de logo's neer op **Logo's**.
+2. Geef elk logo een **Niveau**, zoals ‘Gouden partners’. Elk niveau heeft een eigen kop en eigen rijen, en hogere niveaus zijn groter.
+3. Kies een **Achtergrond** en stel onder **Layout** de **Kolommen** en de tussenruimte in.
+4. Exporteer als PNG, SVG, PDF of CMYK-PDF voor drukwerk. Kies je een ander formaat, dan wordt de wand opnieuw ingedeeld om de pagina te vullen.
 
-1. Open Lolly Logo Wall en sleep de logo's naar **Logos**. Elk logo krijgt eigen bedieningselementen.
-2. Geef elk logo een **Tier**, zoals "Gold-partners". Elk niveau krijgt eigen rijen, in de volgorde waarin de niveaus voor het eerst verschijnen, onder een eigen kop; **Tier headings** zet de koppen uit. Met **Tier sizes** op **Step down** past op elk lager niveau één logo meer per rij, zodat hogere niveaus groter ogen. **Presence** en **Size %** passen één logo binnen zijn niveau aan.
-3. Laat **Balance sizes** aan staan. Lolly Logo Wall bepaalt de grootte van elk logo op basis van het optische gewicht, zodat een zwaar logo kleiner wordt en een licht logo groter, en elk niveau evenwichtig oogt.
-4. **Trim margins** snijdt elk logo bij tot het artwork. Zet de optie uit wanneer het logobestand al de vrije ruimte bevat die de eigenaar vraagt.
-5. **Remove white backgrounds** verwijdert het witte vak dat vaak om een logo zit dat van een dia is gekopieerd.
-6. Stel **Columns**, tussenruimte en opvulling in onder **Layout**. De **Background** begint met de oppervlaktekleur van je design system.
-7. Zet voor een eenkleurige wand **Render all as vector** aan en kies de **Ink colour**, of stel **Filter** voor één logo in op **Greyscale**. Gebruik een eenkleurige versie alleen waar de richtlijnen van elke sponsor dat toestaan.
-8. Kies voor een persachtergrond **Grid**, **Brick** of **Checker** onder **Step & repeat** en stel het aantal **Rows** in.
+Lolly kent de regels van een sponsor niet. Leg de wand die klaar is dus naast de richtlijnen van elke sponsor.
 
-Exporteer de wand als PNG, SVG, PDF of een CMYK-PDF voor drukwerk. Stel in het exportpaneel een ander formaat en een andere vorm in, zoals een staande story van 1080 x 1920 of een A4-pagina. Het canvas deelt de wand opnieuw in om die vorm te vullen, met minder of meer logo's per rij. De export komt overeen met het canvas. Om de wand op een poster te zetten, kies je **Image** uit het toevoegmenu van de toolbalk in Lolly Design, teken je een kader en kies je Lolly Logo Wall op het tabblad **Tools** van de kiezer ([Tools in een ontwerp](/info/design.html#tools-inside-a-design)). Voor bijschriften tussen de logo's biedt een **Dynamic layout** op **grid** in Lolly Design één afbeeldingsvak per logo ([Lay-out in Lolly Design](/info/design-layout.html#dynamic-layouts)).
+::: details Logogroottes, wanden in één kleur en perswanden
+- **Groottes balanceren** maakt zware logo's kleiner en lichte groter, zodat elk niveau er gelijkmatig uitziet. **Presentatie** en **Grootte %** passen één logo aan.
+- **Marges bijsnijden** snijdt elk logo bij tot op het beeld. Zet dit uit als een bestand al de vrije ruimte bevat die de eigenaar vraagt.
+- **Witte achtergronden verwijderen** haalt het witte vlak weg rond een logo dat van een dia is gekopieerd.
+- **Niveaukoppen** verbergt of toont de koppen. Met **Niveaugroottes** op **Aflopend** is elk lager niveau kleiner.
+- **Alles als vector renderen** met een **Inktkleur** maakt een wand in één kleur. **Filter** van een logo kan **Grijswaarden** zijn. Gebruik dit alleen als elke sponsor een versie in één kleur toestaat.
+- **Herhaling** heeft **Raster**, **Baksteen** en **Dambord** voor een perswand.
+:::
 
-In een terminal maakt `lolly run logo-wall logos/*.png --output=wall.svg` de wand uit een map met afbeeldingen, en een CSV met de kolommen `logo` en `tier` maakt een wand met niveaus. SVG en PNG hebben geen browser nodig ([Een sponsorwand met niveaus](/info/cli-rendering.html#a-sponsor-wall-with-tiers)).
+::: details Twee logo's naast elkaar, of een strook onder aan een pagina
+**Opstelling**, onder **Layout**, heeft nog twee keuzes.
 
-Wanneer een sponsor een [merkpagina](/info/brand-page.html) publiceert, haalt `lolly run logo-wall --logos-from=<address or folder>` het huidige logo voor de achtergrond op en toont het wat de pagina over het gebruik zegt. Herhaal de vlag voor elke sponsor.
+- **Pair** zet twee logo's naast elkaar, of boven elkaar op een vierkant of hoog canvas. **Joiner** zet er een lijn (**Regel**), een kruis (**Cross**) of niets (**Geen**) tussen. **Backing plate** legt een vlak achter een logo dat niet op de achtergrondkleur mag staan. **Bijschrift** voegt een regel toe, zoals ‘In samenwerking’.
+- **Strip** zet alle logo's op één hoogte op een rij, voor onder aan een poster. Een lange strook loopt over twee of meer regels, en **Divider** toont of verbergt de lijnen tussen logo's.
 
-Lolly Logo Wall kent de regels van sponsors niet. Tiers en Presence stellen de grootte van logo's ten opzichte van elkaar in, niet het minimumformaat van een sponsor, en niets controleert de vrije ruimte tussen aangrenzende logo's. Controleer de voltooide wand aan de hand van de richtlijnen van elke sponsor op het formaat waarop hij wordt gedrukt of getoond.
+Onder **Opstelling** verschijnt een melding als een logo te klein zou zijn om te lezen. Een export vanuit een terminal stopt dan en noemt de hoogte.
+:::
 
-<!--i:eti-hammer-->
-## Wat Lolly nog niet doet
+::: details Logowanden in een poster, op textiel of vanuit een terminal
+- **In een poster.** Kies **Afbeelding** in Lolly Design, teken een kader en kies Lolly Logo Wall op het tabblad **Tools** ([Tools in een ontwerp](/info/design.html#tools-inside-a-design)). Voor bijschriften tussen logo's gebruik je een **Dynamische layout** op **Raster** ([Lay-out in Lolly Design](/info/design-layout.html#dynamic-layouts)).
+- **Op textiel en voorwerpen.** De sjablonen **Garment placement sheet** en **Object placement sheet** in Lolly Design tonen drukzones in exacte millimeters op A4 en A3, met plekken voor logo's van partners.
+- **Vanuit een terminal.** `lolly run logo-wall logos/*.png --output=wall.svg` maakt een wand van een map. Een CSV met de kolommen `logo` en `tier` maakt een wand met niveaus ([Een sponsorwand met niveaus](/info/cli-rendering.html#a-sponsor-wall-with-tiers)).
+- **Vanaf de merkpagina's van sponsors.** `lolly run logo-wall --logos-from=<address or folder>` haalt het actuele logo van een [merkpagina](/info/brand-page.html) en toont de gebruiksregels van die pagina. Herhaal de optie voor elke sponsor.
+:::
 
-- Een ontwerp wordt in één design system getekend. De kleuren, typografie en regels van de partner vormen geen design system binnen het ontwerp, en het merkbeeld van de partner is een afbeelding.
-- Buiten een Lolly Work-partnerprogramma worden partnerregels niet in de app opgeslagen of gecontroleerd: vrije ruimte, minimumformaat en toegestane bewerkingen zoals eenkleurig of diapositief.
-- Een partnerkit, een compact pakket met de logo's, kleuren en regels van een partner voor gebruik in het werk van een ander merk, bereikt de app alleen via een Lolly Work-partnerprogramma. Elders wordt de kit vanuit een terminal gecontroleerd: `lolly check --kit=<file>` meet de merkbeelden van partners in een Lolly Design-document ([De reconstructie controleren](/info/cli-decks.html#check-the-recreation)).
-- Lolly maakt geen logocombinatie van twee merkbeelden voor een opstelling met "met", "in samenwerking met" of "door". Voeg een voltooide logocombinatie toe als aangepast merkbeeld.
-- Eén design system is actief voor het hele apparaat, dus twee merken kunnen niet naast elkaar openstaan.
-- Een design-systembestand dat vanuit de app is geëxporteerd, bevat geen merkskills. Verstuur die dus als aparte bestanden.
-- Een logo dat van een merkpagina is opgehaald, is een afbeelding in zijn rij, en de rij onthoudt de pagina niet. Niets toont wie een pagina heeft gepubliceerd, dus controleer het adres zelf.
-- De gehoste webapp kan de pagina van een ander merk niet ophalen, omdat zijn Content Security Policy alleen opgegeven hosts toestaat. Haal het logo op in een terminal of sla het bestand op en voeg het toe in **Assets**.
+<a id="choose-what-to-send"></a>
+
+<!--i:eti-folder-shared-->
+## Je merk delen met een partner
+
+| Wat een partner moet kunnen | Stuur | Vanuit |
+| --- | --- | --- |
+| Veel ontwerpen in jouw merk maken | Een bestand met het design system | **Exporteren** in [Lolly Design System Setup](/info/brand-studio.html#move-a-brand-between-devices) |
+| Eén co-branded flyer, badge of banner invullen | Een herbruikbare tool | **Delen met regels** in Lolly Design |
+| Je actuele logo's, kleuren en regels op één adres zien | Een [merkpagina](/info/brand-page.html) | **Een merkpagina publiceren** in Lolly Design System Setup |
+| Je geschreven standaarden volgen | Je merkvaardigheden | **Skill downloaden (.zip)** in de ruimte **Vaardigheden** |
+| Je kleuren in andere software gebruiken | Je tokens | **Tokens (.json)** in het menu **Meer** |
+
+::: warning Je lettertypen zitten in het bestand
+Een bestand met een design system bevat de lettertypen die je hebt toegevoegd. Controleer of je ze volgens hun licentie mag doorgeven.
+:::
+
+Maken partners ontwerpen op jouw eigen Lolly Work, dan geeft een [partnerprogramma](/info/manage/run-a-partner-programme.html) elk bedrijf alleen de tools, bestanden en sjablonen die jij kiest. [Partnerportalen en MCP-tokens voor partners](/info/manage/partner-portals-mcp.html) is een korte vergelijking.
+
+### Maak een sjabloon met twee merken
+
+![Share with rules op een evenementkaart met twee merken: het logovak van de partner is geselecteerd en bewerkbaar, en de Rules staan uploads van afbeeldingen van minstens 480 bij 110 pixels toe, in PNG of SVG](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1280&height=1000&dpi=192&waitMs=3000&drive=click%3Abutton%5Baria-label%3D%22File%20menu%22%5D%3Bwait%3A500%3Bclick%3Atext%3DShare%20with%20rules%3Bwait%3A2500%3Bclick%3A%23tool-canvas%20%5Bdata-box-id%3D%22partner%22%5D%3Bclick%3Abutton%3Ahas-text%28%22Make%20editable%22%29%3Bwait%3A1200%3Bclick%3A.dr-input%20.dr-advanced%20%3E%20summary%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminWidth%22%5D%3Bpress%3A4%3Bpress%3A8%3Bpress%3A0%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminHeight%22%5D%3Bpress%3A1%3Bpress%3A1%3Bpress%3A0%3Bclick%3A%5Bdata-rule%3D%22image-format%3Ajpeg%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Awebp%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Aavif%22%5D&format=svg&walker=1&dark=1&filename=partners-template-rules)
+
+1. Maak het ontwerp in Lolly Design en teken een afbeeldingsvak voor het logo van de partner, met vrije ruimte eromheen.
+2. Kies **Delen met regels** in het bestandsmenu. Selecteer het vak en druk op **Bewerkbaar maken**.
+3. Sta onder **Regels** het uploaden van afbeeldingen toe en stel een minimumgrootte en de formaten in. Zet **Afbeelding passend maken** op **Passend (binnen kader)**.
+4. Maak de naam of de aanbieding van de partner bewerkbaar, met een maximumaantal tekens.
+5. Druk op **Voorvertoning** en probeer een breed logo, een hoog logo en een lange naam. Druk daarna op **.lolly delen**.
+
+De partner opent het bestand in Lolly, vult de velden in en downloadt het ontwerp. Hun eigen design system verandert jouw lay-out niet ([Een ontwerp delen met regels](/info/create-a-tool.html)).
+
+::: details Een agent de vaardigheden van beide merken geven
+Maakt een agent het ontwerp, geef hem dan de vaardigheden van beide merken en schrijf erbij welk merk voorgaat. Lolly voegt de vaardigheden van twee merken niet samen en kiest er ook niet tussen.
+
+Wil je die van jou sturen, open dan de ruimte **Vaardigheden** en druk op **Skill downloaden (.zip)** voor een map, of op **Als één bestand kopiëren** voor een chatvenster. In een terminal schrijft `lolly system skill <name> --into=<dir>` dezelfde map ([Een vaardigheid gebruiken met een lokale agent](/info/brand-skills.html#in-a-folder-for-a-local-agent-tool)).
+
+- De ruimte toont zowel `internal` als `public` vaardigheden, dus kies welke je stuurt ([Openbare en interne vaardigheden](/info/brand-skills.html#public-and-internal-skills)).
+- Een kopie wordt niet bijgewerkt. Stuur de map opnieuw nadat je een wijziging hebt gepubliceerd.
+- Een bestand met een design system uit de app bevat geen vaardigheden. Stuur ze als aparte bestanden.
+:::
+
+<!--i:eti-download-->
+## Werk met een merk dat je hebt ontvangen
+
+1. **Open het bestand.** Sleep het `.lolly`-bestand naar Lolly of druk op **Openen**. Het merk wordt een apart design system en meteen het actieve. Je eigen design system blijft op het apparaat.
+2. **Bekijk het merk.** In [Lolly Design System Setup](/info/brand-studio.html) toont **Bord** het hele design system, bevat **Logo's** de merktekens en noemt **Regels** de controles.
+3. **Voeg je logo toe.** Upload het naar **Assets** en [plaats het op het ontwerp](#place-a-partner-s-mark).
+4. **Controleer voordat je exporteert.** **Voordat je exporteert** noemt wat tegen de regels van het hoofdmerk ingaat ([Voordat je exporteert](/info/design.html#before-you-export)).
+5. **Stuur het bestand terug**, of stuur het bewerkbare ontwerp als `.lolly` ([Je werk delen](/info/using.html#sharing-your-work)).
+
+Terug naar je eigen merk ga je via **Instellingen → Voorkeuren → Design systems**.
+
+::: note Een bestand met een design system werkt zichzelf niet bij
+Stuurt het hoofdmerk een nieuwer bestand, open dat dan op dezelfde manier. Controleer daarna welk design system actief is en verwijder de oude kopie.
+:::
+
+::: details Een partnerprogramma, een verbindingsbestand of een vergrendeld design system
+- **Partnerprogramma.** Je meldt je aan bij de Lolly Work van het hoofdmerk. Op de eerste pagina staan je bedrijfskaart en de sjablonen voor jou ([Wat partners zien](/info/manage/run-a-partner-programme.html#what-partners-see)).
+- **Verbindingsbestand.** Sommige bestanden verbinden de app met de eigen Lolly van het hoofdmerk. Voordat je akkoord gaat, toont Lolly wat dat op je apparaat verandert ([Lolly gebruiken bij je organisatie](/info/organisation.html)).
+- **Vergrendeld design system.** Een slotje betekent alleen-lezen. Bewaar je logo in **Assets**, want een eigen merkteken kun je niet toevoegen.
+- **Twee merken tegelijk.** In een browser open je een tweede tabblad en vink je in het menu van het design system **Alleen in dit tabblad** aan.
+- **Het ontwerp dat je terugstuurt** opent in het design system dat bij het hoofdmerk actief is.
+:::
+
+::: details Wat Lolly nog niet doet
+- Een ontwerp gebruikt één design system. Het logo van de partner is een afbeelding, en de kleuren, lettertypen en regels van de partner horen niet bij het ontwerp.
+- Lolly controleert alleen de regels van het hoofdmerk. Een partnerkit met de regels van een partner komt via een partnerprogramma van Lolly Work in de app. Daarbuiten voert `lolly check --kit=<file>` dezelfde controle uit in een terminal ([Het nagemaakte ontwerp controleren](/info/cli-decks.html#check-the-recreation)).
+- Een logo van een merkpagina is een afbeelding zonder koppeling met de pagina. Lolly toont niet wie een pagina heeft gepubliceerd, dus controleer het adres zelf.
+- De gehoste webapp kan de pagina van een ander merk niet openen, omdat het beveiligingsbeleid alleen vaste hosts toestaat. Haal het logo op in een terminal, of bewaar het bestand en voeg het toe aan **Assets**.
+:::
 
 <!--i:eti-map-pin-->
 ## Waar je verder kunt
 
-- **[Merkarchitecturen](/info/brand-architectures.html)**: co-branding, white label en de andere samenwerkingsvormen, met wat je voor elk daarvan in Lolly doet.
-- **[Een partnerprogramma beheren](/info/manage/run-a-partner-programme.html)**: wat partners op jouw Lolly Work krijgen en hoe je een programma opzet en beheert.
-- **[Een ontwerp met regels delen](/info/create-a-tool.html)**: herbruikbare tools met een vaste lay-out en de invoer die je kiest.
-- **[Merkskills](/info/brand-skills.html)**: hoe skills worden geschreven, gelezen en aan een agent overgedragen.
-- **[Lolly Design System Setup](/info/brand-studio.html)**: logo's, aangepaste merkbeelden en een design system tussen apparaten verplaatsen.
-- **[Merkpagina's](/info/brand-page.html)**: publiceer je merk op één adres en haal het logo van een partner van diens pagina op.
-- **[Creatieve rechten en naamsvermelding](/info/creative-rights.html)**: wat Lolly vastlegt over de werken die het tekent.
+- [Merkarchitecturen](/info/brand-architectures.html)
+- [Een partnerprogramma beheren](/info/manage/run-a-partner-programme.html)
+- [Een ontwerp delen met regels](/info/create-a-tool.html)
+- [Merkpagina's](/info/brand-page.html)

@@ -1,51 +1,97 @@
 # बिल्डर्स के लिए Lolly
 
-तकनीकी दस्तावेज़ीकरण - हर उस व्यक्ति के लिए जो टूल बनाता है, Lolly को किसी पाइपलाइन में इंटीग्रेट करता है, उसे सेल्फ़-होस्ट करता है, या प्लैटफ़ॉर्म को विस्तार देता है।
+लिंक, स्क्रिप्ट, कमांड लाइन या AI एजेंट से Lolly फ़ाइलें बनाएँ।
 
-**इसमें आपके लिए क्या है।** टूल एक बार बनाइए और वह अनुरोध आपके पास दोबारा नहीं आएगा। बार-बार का "क्या आप बस मेरे लिए एक… बना देंगे" जो आपकी दोपहरें खा जाता है, एक ऐसा टेम्पलेट बन जाता है जिसे दूसरे लोग खुद भरते हैं - सही ढंग से, आपको बीच में लाए बिना। आपका काम सादा HTML/CSS/JS है: वर्ज़न-नियंत्रित, diff करने योग्य, समीक्षा योग्य, और बिना किसी वेंडर लॉक-इन वाले ओपन इंजन पर चलने वाला - इसलिए वह आपका ही रहता है। प्रोडक्शन रन को ऑटोमेट कीजिए और आपका समय दिलचस्प समस्या पर लगेगा, दस-हज़ारवें एक्सपोर्ट पर नहीं।
+::: try attendance-bars
+:::
 
-Lolly एक प्लैटफ़ॉर्म-अज्ञेय **इंजन** है जो कई **शेल्स** (वेब PWA, Tauri डेस्कटॉप/मोबाइल, CLI, TUI) में एक ही रेंडर पाथ चलाता है। टूल **डेटा हैं, बंडल किया गया कोड नहीं** - एक मैनिफ़ेस्ट, एक टेम्पलेट और वैकल्पिक हुक्स - इसलिए नए टूल बिना ऐप अपडेट के शिप होते हैं। आर्किटेक्चर के लिए [ओवरव्यू](/info/overview.html) से शुरुआत कीजिए, फिर वह ट्रैक अपनाइए जो आपके बनाए जा रहे काम से मेल खाता हो।
+यह लिंक चार्ट को आपकी अपनी संख्याओं के साथ खोलता है:
 
-प्लैटफ़ॉर्म पर नए हैं? **[क्विकस्टार्ट](/info/quickstart.html)** गहराई में जाने से पहले एक ब्रांड और आपका पहला रेंडर तैयार करवा देता है।
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## आर्किटेक्चर समझें
+<!--i:eti-train-->
+## शुरू करने के चार तरीके
 
+::: cards
+- <!--i:eti-link--> **[लिंक](/info/url-mode.html)** टूल का हर फ़ील्ड पते में रखा जा सकता है। न इंस्टॉल, न खाता।
+- <!--i:eti-keyboard--> **[कमांड लाइन](/info/cli.html)** स्क्रिप्ट या बिल्ड में एक फ़ाइल या फ़ाइलों का पूरा फ़ोल्डर रेंडर करें।
+- <!--i:eti-chat--> **[AI एजेंट](/info/mcp.html)** असिस्टेंट कनेक्ट करें और चार्ट, बैज या डेक माँगें।
+- <!--i:eti-building--> **[आपके संगठन का सर्वर](/info/work-automation-api.html)** Lolly Work API को जॉब भेजें और फ़ाइलें लें।
+:::
 
+हर तरीका वही टूल इस्तेमाल करता है, इसलिए स्क्रिप्ट और इंसान को एक जैसी फ़ाइल मिलती है।
 
-- **[ओवरव्यू](/info/overview.html)** - Lolly क्यों मौजूद है, इंजन/शेल/टूल्स का अलगाव, कैपेबिलिटी ब्रिज, और तय हो चुकी आर्किटेक्चरल प्रतिबद्धताएँ।
-- **[डिज़ाइन टोकन](/info/design-tokens.html)** - DTCG टोकन मॉडल जिसमें ब्रांड व्यक्त किए जाते हैं, और टूल उन्हें कैसे उपयोग करते हैं।
+<!--i:eti-hammer-->
+## अपना टूल बनाएँ
 
-## टूल ऑथर करें
+टूल एक फ़ोल्डर है जिसमें इनपुट की सूची, एक टेम्पलेट और थोड़ा CSS होता है। Lolly फ़ॉर्म, प्रीव्यू और एक्सपोर्ट मेनू खुद बनाता है।
 
-नीचे दिखने वाला हर कंट्रोल `tool.json` में घोषित किसी इनपुट से जनरेट हुआ है। आप मैनिफ़ेस्ट की पंक्ति लिखते हैं, होस्ट विजेट बनाता है, और वही मॉडल CLI और URL को भी चलाता है।
+::: steps
+- <!--i:eti-pen-tool--> **[टूल बनाएँ](/info/authoring-tools.html)** काम करते उदाहरण के साथ गाइड का पालन करें।
+- <!--i:eti-chat--> **[या एजेंट से कहें](/info/agents-make-tools.html)** एजेंट टूल लिखता है, फ़ाइलें जाँचता है और आपके खोलने के लिए पैक करता है।
+- <!--i:eti-file-plus--> **[टेम्पलेट जोड़ें](/info/tool-starters.html)** लोगों को शुरू करने के लिए तैयार उदाहरण दें।
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## सभी गाइड
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## लिंक और एजेंट
 
-- **[टूल ऑथरिंग](/info/authoring-tools.html)** - पूरी गाइड: मैनिफ़ेस्ट, टेम्पलेट, स्टाइल्स, हुक्स, कंपोज़िशन और प्रकाशन।
-- **[एसेट ऑथरिंग](/info/authoring-assets.html)** - कैटलॉग एसेट, टियर, लोकेल, पैलेट, थीम-योग्य आइकन और फ़ॉन्ट।
-- **[Host API](/info/host-api.html)** - `HostV1` कैपेबिलिटी ब्रिज जिसके आधार पर हर टूल लिखा जाता है (टूल्स को दिखने वाला एकमात्र API)।
-- **[URL मोड](/info/url-mode.html)** - हर इनपुट एक URL पैरामीटर के रूप में; रिज़र्व्ड पैरामीटर, कॉम्पैक्ट एन्कोडिंग, पैक्ड लिंक।
+- [वेब पते से तस्वीर बनाएँ](/info/render-from-url.html)
+- [खुलते ही कुछ करने वाले लिंक](/info/url-export.html)
+- [ऐप की जगहों के लिंक](/info/url-app-links.html)
+- [AI एजेंट](/info/ai-agents.html)
+- [खुले दस्तावेज़ को एजेंट से संपादित करें](/info/open-document-agents.html)
+- [एजेंट को साझा दस्तावेज़ में आमंत्रित करें](/info/work-document-agents.html)
+- [पहले तय करें कि डिज़ाइन को क्या करना है](/info/visual-intent.html)
+- [ब्रांड स्किल](/info/brand-skills.html)
 
-## चलाएँ और इंटीग्रेट करें
+## कमांड लाइन
 
-- **[CLI](/info/cli.html)** - हेडलेस रेंडरिंग; GUI जैसा ही रेंडर पाथ, `--foo=bar` argv से संचालित।
-- **[TUI](/info/tui.html)** - इंटरैक्टिव टर्मिनल शेल।
-- **[MCP सर्वर](/info/mcp.html)** - वह नेटिव एंडपॉइंट जिसके ज़रिए कोई AI एजेंट टूल खोजकर चला सकता है।
-- **[AI एजेंट](/info/ai-agents.html)** - किसी मॉडल से Lolly चलाना: URL ही API है।
-- **[Chrome एक्सटेंशन](/info/extension.html)** - किसी लाइव URL को पुन: उपयोग योग्य एसेट के रूप में कैप्चर करें।
+- [CLI से रेंडर करें](/info/cli-rendering.html)
+- [फ़ाइलें](/info/cli-files.html)
+- [डेक](/info/cli-decks.html)
+- [बैच और जॉब](/info/cli-automation.html)
+- [प्रकाशित करने से पहले जाँचें](/info/production-checks.html)
+- [टर्मिनल से साइन करें](/info/cli-signing.html)
+- [टर्मिनल ऐप](/info/tui.html)
 
-## शिप करें और ऑपरेट करें
+## डिज़ाइन सिस्टम की फ़ाइलें
 
-- **[बिल्ड गाइड](/info/build-guide.html)** - हर टारगेट बिल्ड करें: CLI, TUI, डेस्कटॉप, मोबाइल।
-- **[डिप्लॉयमेंट](/info/deployment.html)** - वेब ऐप, ऐप्स और बैकएंड सेवाएँ; हर हिस्सा कहाँ चलता है।
-- **[कॉन्फ़िगरेशन](/info/configuration.html)** - प्रोफ़ाइल, ब्रांड पैक, कैपेबिलिटी गेटिंग, फ़ीचर फ़्लैग और कैटलॉग वैलिडेशन।
+- [डिज़ाइन टोकन](/info/design-tokens.html)
+- [टोकन वर्कफ़्लो](/info/token-workflows.html)
+- [ब्रांड पैक](/info/brand-pack.html)
+- [एसेट](/info/authoring-assets.html)
+- [डिज़ाइन इंपोर्ट करें](/info/design-import.html)
+- [डिज़ाइन सिस्टम सेट करें](/info/brand-studio.html)
 
-## भरोसा और डेटा
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [API](/info/work-api.html)
+- [lw कमांड लाइन](/info/work-cli.html)
+- [लर्निंग सिस्टम](/info/learning-integration.html)
+- [रुककर जारी रहने वाले अपलोड](/info/work-resumable-uploads.html)
 
-- **[Content Credentials पहचान](/info/content-credentials-identity.html)** - ऑन-डिवाइस C2PA के लिए CA-जारी साइनिंग; इंजन कॉन्ट्रैक्ट और ऑपरेटर रनबुक।
-- **[डेटा ट्रांसफ़र](/info/data-transfer.html)** - `lolly-backup` बंडल: एनवलप, इंटीग्रिटी और क्रॉस-शेल गारंटियाँ।
-- **[परिचय](/info/about.html)** - यह प्रोजेक्ट, इसकी लाइसेंस सीमा, और रिपॉज़िटरी।
+## Lolly कैसे बना है
+
+- [आर्किटेक्चर](/info/overview.html)
+- [बंदिशें](/info/constraints.html)
+- [डिटरमिनिज़्म](/info/determinism.html)
+- [पुनरुत्पादनीयता](/info/reproducibility.html)
+- [सोर्स पाएँ](/info/contributing-setup.html)
+- [बिल्ड गाइड](/info/build-guide.html)
+- [प्रोफ़ाइल और कॉन्फ़िगरेशन](/info/configuration.html)
+- [खतरा मॉडल](/info/threat-model.html)
+
+## संदर्भ
+
+- [होस्ट API](/info/host-api.html)
+- [टूल मैनिफ़ेस्ट](/info/tool-manifest.html)
+- [आरक्षित URL पैरामीटर](/info/url-parameters.html)
+- [CLI संदर्भ](/info/cli-reference.html)
+- [डेटा ट्रांसफ़र](/info/data-transfer.html)
+- [शब्दावली](/info/glossary.html)
+:::

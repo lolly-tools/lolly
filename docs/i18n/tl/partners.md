@@ -1,152 +1,157 @@
 # Pakikipagtulungan sa mga partner
 
-Maraming piraso ang may dalawang brand, tulad ng logo ng sponsor sa event poster, alok ng reseller sa ilalim ng pangalan ng gumawa, pinagsamang anunsyo o case study na isinulat kasama ang supplier. Para sa magkabilang panig ang pahinang ito.
+Gumawa sa Lolly ng gawang may dalawang brand, tulad ng event poster na may logo ng sponsor o alok ng reseller. Ang **lead brand** ang brand na ang design system ang gumuguhit ng gawa. Ang **partner** ang isa pang brand, at inilalagay ang logo nito bilang artwork.
 
-Sa pahinang ito, ang **pangunahing brand** ay ang brand na ginagamit ang design system sa paggawa ng piraso, at ang **partner** ang isa pang brand sa piraso. Puwedeng gumawa ng piraso ang alinmang panig. Inihahambing ng [Mga arkitektura ng brand](/info/brand-architectures.html#co-branding) ang co-branding sa ibang mga kaayusan ng brand.
+![Sponsor wall na may tatlong tier sa madilim na berde, puti ang bawat logo: dalawang Gold partner, tatlong Silver partner at limang Community partner, may sariling heading ang bawat tier at mas maliit nang isang antas ang bawat mas mababang tier](/t/url-shot?url=%2F%23%2Ftool%2Flogo-wall%3Flogos%3D%255B%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fyour-logo.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Flogo-here.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fcompany.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsponsor.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fbrand-name.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsample-co.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fexample.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Florem-ipsum.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fplaceholder.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fpartner-name.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%255D%26columns%3D3%26gap%3D64%26padding%3D96%26background%3D033633%26headingColor%3Dffffff%26vectorizeAll%3Dtrue%26inkColor%3Dffffff%26transparentBg%3Dfalse&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&format=svg&walker=1&filename=partners-logo-wall&try=1)
 
-<!--i:eti-info-->
-## Paano pinangangasiwaan ng Lolly ang dalawang brand ngayon
-
-- **Isang design system ang gumuguhit ng bawat piraso.** Umiiral ang mga kulay, type at patakaran ng pangunahing brand. Ipinapasok ang mark ng partner bilang artwork: isang larawan mula sa Assets, o custom na mark na iniingatan sa design system.
-- **Naipapasa ang brand bilang file.** May dalang mga token, font at logo ang design-system file (`.lolly`). May dalang isang tapos na layout kasama ang mga input na pinapayagan mo ang reusable na tool na ginawa gamit ang **Share with rules**. Naipapasa ang mga brand skill bilang sarili nilang mga file.
-- **Puwede ring magkaroon ng address ang brand.** Naglalathala ang [brand page](/info/brand-page.html) ng mga logo, kulay, type at patakaran para basahin ng partner, kasama ang mga token at skill para sa mga tool nila.
-- **Mga patakaran lang ng pangunahing brand ang chine-check ng Lolly.** Hindi alam ng Lolly ang mga patakaran ng partner, tulad ng clear space o minimum na laki, kaya i-check ang mga iyon laban sa mga gabay ng partner. Sa Lolly Work partner programme, hawak ng partner kit ng kumpanya ang mga patakaran nito, at chine-check ng Lolly Design ang mga mark ng kumpanya laban sa kit.
-- **Tumatakbo sa Lolly Work ang buong programa ng mga partner.** Kapag gumagawa ang mga reseller, distributor o ibang partner ng mga piraso sa brand mo sa iyong Lolly Work, ibinibigay lang ng partner programme sa bawat partner na kumpanya ang mga tool, file at template na pinili mo. Iniingatan ng programa ang mga logo at detalye ng kumpanya, ipinapasok ang mga ito sa mga template mo at itinatala ang kumpanya sa bawat file. Ang [Magpatakbo ng partner programme](/info/manage/run-a-partner-programme.html) ang gabay para sa team na nagpapatakbo nito.
-
-<!--i:eti-folder-shared-->
-## Ibahagi ang brand mo sa partner
-
-### Piliin kung ano ang ipapadala
-
-| Ipadala | Paano | Makukuha ng partner | Bagay sa |
-| --- | --- | --- | --- |
-| Design-system file | **Export** sa bar sa itaas ng [Lolly Design System Setup](/info/brand-studio.html#move-a-brand-between-devices) | Ang mga token, font, logo at theme preference mo, bilang design system na puwede nilang lipatan | Partner na gumagawa ng maraming piraso sa brand mo |
-| Reusable na tool | Sa Lolly Design, **Share with rules** ([Magbahagi ng design na may mga patakaran](/info/create-a-tool.html)) | Isang tapos na layout kasama ang mga input na pinapayagan mo, tulad ng pangalan at logo nila. Dala ng file ang mga na-resolve na kulay, font at larawan, kaya hindi mababago ng sarili nilang design system ang estilo ng nakapirming artwork | Co-branded na flyer, badge o banner na pinupunan ng bawat partner |
-| Mga brand skill | Ang **Skills** room: **Download skill (.zip)** o **Copy as one file** | Ang mga nakasulat mong pamantayan, para sa mga tao at agent nila | Alinman sa nasa itaas, kapag agent ang gumagawa ng ilang bahagi ng trabaho |
-| Brand page | Nagsusulat ang **Publish a brand page** sa Lolly Design System Setup, o `lolly system publish`, ng folder na iho-host mo ([Mga brand page](/info/brand-page.html)) | Ang mga kasalukuyang logo, kulay, type at patakaran mo sa iisang address, kasama ang mga token at skill para sa mga tool nila. Lumalabas ang mga logo at font file kapag pinapayagan ng mga karapatan sa mga ito, at inililista ng page kung ano ang hindi nito isinama | Pagbabahagi sa mga taong hindi mo pinapadalhan ng mga file |
-| Mga token | **Tokens (.json)** sa **More** menu ng studio | Ang simpleng design-tokens document, nang walang mga font o logo | Sariling mga design tool o build ng partner |
-
-![Lolly Design System Setup sa Lolly Demo, bukas sa Skills room: Export sa bar, nakabukas ang More menu sa Tokens (.json), at Download skill (.zip) at Copy as one file sa tabi ng napiling skill](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dskills&width=1200&height=900&dpi=192&waitMs=1800&waitSelector=.skills-reader-actions&drive=click%3A%5Bdata-ds-more%5D%3Bwait%3A500&format=svg&walker=1&dark=1&filename=partners-send)
-
-::: warning Kasama ang mga font mo sa file
-Kasama sa design-system file ang mga font na idinagdag mo, kaya tingnan kung pinapayagan ng mga lisensya nito na ipasa mo ang mga file.
+::: cards
+- <!--i:eti-image--> **[Ilagay ang logo ng partner](#place-a-partner-s-mark)** Sa sarili mong poster, slide o flyer.
+- <!--i:eti-grid--> **[Gumawa ng sponsor wall](#sponsor-and-event-logo-walls)** Isang tier para sa bawat antas ng sponsor.
+- <!--i:eti-folder-shared--> **[Ibahagi ang brand mo](#share-your-brand-with-a-partner)** Isang file, template o pahina.
+- <!--i:eti-download--> **[Gumawa sa brand nila](#work-in-a-brand-you-were-given)** Buksan ang file na ipinadala nila sa iyo.
 :::
-
-Hinihingi ng reusable na tool ang kumpirmasyon mo bago nito isama ang larawang nililimitahan ng lisensya ([I-preview at ibahagi](/info/create-a-tool.html#preview-and-share)).
-
-### Gumawa ng template na may parehong brand
-
-Pinapanatili ng reusable na tool ang mga bahagi ng bawat partner sa layout mo. Ang pinapayagan mo lang ang mababago ng partner.
-
-1. Sa Lolly Design, gawin ang piraso sa design system mo. Gumuhit ng image box para sa logo ng partner, at mag-iwan ng espasyo sa paligid ng kahon ayon sa kailangan ng layout.
-2. Piliin ang **Share with rules** sa File menu. Piliin ang image box at piliin ang **Make editable**. Sa **Rules** nito, payagan ang mga upload na pamalit, itakda ang minimum na laki sa pixel at ang mga format ng upload na tinatanggap mo (SVG kung puwede). Itakda ang **Image fit** ng kahon sa **Contain (fit inside)** para manatili sa loob ng kahon ang malapad o matangkad na logo.
-3. Gawing mae-edit din ang pangalan o alok ng partner, na may limitasyon sa bilang ng character.
-4. Pindutin ang **Preview** at subukan ang napakalapad na logo, napakatangkad na logo at mahabang pangalan.
-5. Piliin ang **Share .lolly**, at magsulat ng tagubilin para sa partner: aling bersyon ng logo nila ang ia-upload, tulad ng full-colour na horizontal na logo para sa light na background.
-
-![Share with rules sa event card na may parehong brand: napili at mae-edit ang kahon ng logo ng partner, at pinapayagan ng Rules nito ang mga upload na larawan na hindi bababa sa 480 by 110 pixel, sa PNG o SVG](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1280&height=1000&dpi=192&waitMs=3000&drive=click%3Abutton%5Baria-label%3D%22File%20menu%22%5D%3Bwait%3A500%3Bclick%3Atext%3DShare%20with%20rules%3Bwait%3A2500%3Bclick%3A%23tool-canvas%20%5Bdata-box-id%3D%22partner%22%5D%3Bclick%3Abutton%3Ahas-text%28%22Make%20editable%22%29%3Bwait%3A1200%3Bclick%3A.dr-input%20.dr-advanced%20%3E%20summary%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminWidth%22%5D%3Bpress%3A4%3Bpress%3A8%3Bpress%3A0%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminHeight%22%5D%3Bpress%3A1%3Bpress%3A1%3Bpress%3A0%3Bclick%3A%5Bdata-rule%3D%22image-format%3Ajpeg%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Awebp%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Aavif%22%5D&format=svg&walker=1&dark=1&filename=partners-template-rules)
-
-Idina-drop ng partner ang file sa Lolly, sinusuri ang trust prompt, pinupunan ang mga input at dina-download ang mga format na pinayagan mo ([Gamitin ang tapos na tool](/info/create-a-tool.html#use-the-finished-tool)). Pinapanatili ng Lolly ang logo sa loob ng kahong iginuhit mo. Hindi binabasa ng Lolly ang patakaran ng partner sa clear space, kaya ang espasyong iniwan mo sa paligid ng kahon lang ang makukuha ng logo.
-
-### Ibigay sa agent ang mga brand skill mo
-
-Ginagabayan ng mga skill ang mga tao at agent. Chine-check ng Lolly ang mga patakaran ng organisasyon.
-
-- Sa Lolly Design System Setup, buksan ang **Skills** room (`#/start?area=skills`), pumili ng skill at pindutin ang **Download skill (.zip)**. Nakaturo sa Lolly mo ang mga catalog link ng folder, at itinatala ng `lolly.json` nito kung saan galing ang kopya. Inilalagay ng **Copy as one file** ang parehong text sa clipboard para sa chat window.
-- Mula sa terminal, isinusulat ng `lolly system skill <name> --into=<dir>` ang parehong folder ([Sa folder para sa lokal na agent tool](/info/brand-skills.html#in-a-folder-for-a-local-agent-tool)).
-- Inililista ng sarili mong machine ang mga skill na may markang `internal` pati ang mga `public`, kaya piliin kung alin ang ipapadala ([Mga public at internal na skill](/info/brand-skills.html#public-and-internal-skills)).
-- Para sa design system na walang sariling skill, gumagawa ang Lolly ng baseline mula sa mga token at patakaran ng organisasyon nito, at inililista ng room ang baseline.
-- Hindi kusang nag-a-update ang kopya. Kapag nag-publish ka ng bagong rebisyon ng skill, ipadala ulit ang folder.
-
-<!--i:eti-download-->
-## Gumawa gamit ang brand na ibinigay sa iyo
-
-Para sa partner na tumatanggap ng design-system file. Kapag may partner programme ang nangungunang brand sa sarili nitong Lolly Work, doon ka mag-sign in: bumubukas ang home mo sa card ng kompanya mo at sa mga template na inilathala para sa iyo ([Ang nakikita ng mga partner](/info/manage/run-a-partner-programme.html#what-partners-see)).
-
-1. **Buksan ang file.** I-drop ang file sa Lolly o pindutin ang **Open**; tinatanggap din ng **Add from…** sa Lolly Design System Setup ang file. Inililista ng preview ang laman ng file bago may maisulat. Nagdaragdag ang design-system file ng hiwalay na design system sa pangalan ng nangungunang brand at ginagawa itong aktibo. Nananatili sa device ang sarili mong design system. Ang file na kumokonekta sa app sa sariling Lolly ng nangungunang brand ay naglilista muna ng mga epekto sa buong device mo; sakop ng [Gamitin ang Lolly sa organisasyon mo](/info/organisation.html) ang ganoong uri ng file.
-2. **Kilalanin ang brand.** Sa Lolly Design System Setup, ipinapakita ng **Board** ang laman ng design system, nasa **Logos** ang mga marka nito at inililista ng **Rules** ang mga patakaran ng organisasyon na chine-check ng Lolly. Ipinapakita ng **Skills** ang baseline na ginagawa ng Lolly mula sa mga token at patakaran; dumarating bilang hiwalay na mga file ang sariling mga skill ng nangungunang brand, kung ipapadala nila ang mga ito.
-3. **Magpalipat-lipat ng brand.** Pinapalitan ng **Settings → Preferences → Design systems** ang design system para sa buong device, at may strip ng mga cover sa **Settings → Design system** na mapagpipilian. Tapusin ang gawa para sa isang brand bago ka lumipat.
-4. **Ilagay ang sarili mong marka.** I-upload ang logo mo sa **Assets**, kung saan iniaalok ito sa bawat design system, o idagdag ito bilang **custom mark** sa design system ng nangungunang brand (**Logos** room, **Custom marks**), kung saan sumasama ito sa file ng design system na iyon. Read-only ang design system na may lock, kaya gamitin ang Assets doon. Nasa [Ilagay ang marka ng partner](#place-a-partner-s-mark) ang mga dapat i-check.
-5. **Mag-check bago mag-export.** Sa Lolly Design, inililista ng **Before you export** card ng export panel ang mga natuklasan kaugnay ng mga patakaran ng nangungunang brand, sa bawat layer ([Bago ka mag-export](/info/design.html#before-you-export)). Ipinapakita ng **Design system** card ang design system na itinatala ng file.
-6. **Ibalik ang gawa.** Ipadala ang na-export na file, o ang mae-edit na design bilang `.lolly` ([Pagbabahagi ng gawa mo](/info/using.html#sharing-your-work)). Bumubukas ang design sa alinmang design system na aktibo, kaya binubuksan ng nangungunang brand ang gawa mo habang aktibo ang sarili nilang design system.
-
-::: note Hindi nag-a-update ang design-system file
-Ang design-system file ay kopya ng brand sa araw ng pag-export. Walang nag-a-update sa kopya.
-:::
-
-Kapag nagpadala ang nangungunang brand ng mas bagong file, buksan ito sa parehong paraan. Pagkatapos, tingnan kung aling design system ang aktibo sa **Settings → Preferences → Design systems**, at alisin doon ang mas lumang kopya kapag hindi mo na ito kailangan.
-
-![Design systems sa Settings: aktibo ang Lolly Demo, may Use button ang Lolly Starter na nagpapalit para sa buong device, at tumatanggap ang Open or import a file ng design-system file](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Ddesign-systems-section&width=1440&height=1200&dpi=192&waitMs=2400&cropSelector=%23design-systems-section&format=svg&walker=1&dark=1&filename=partners-design-systems)
 
 <!--i:eti-image-->
 ## Ilagay ang marka ng partner
 
-| Paraan | Mga hakbang | Pinakabagay sa |
-| --- | --- | --- |
-| Larawan sa Assets | I-drop ang file sa upload area ng **Assets**, saka piliin ito sa image field ng tool, o sa Lolly Design gamit ang **Image** mula sa add menu ng rail | Mga minsanang gawa. Sa device nakalaan ang upload, kaya iniaalok ito alinman ang aktibong design system |
-| Custom na marka | **Logos** room, **Custom marks**: mag-type ng pangalan para sa marka, saka **Choose file…** | Partner na madalas mong katrabaho. Sa design system nakalaan ang marka at sumasama ito sa file nito |
-| Tapos na lockup | Gawin ang lockup mula sa parehong marka sa drawing tool mo, saka idagdag ito bilang custom na marka | Lockup na may "kasama ang" o "sa pakikipagtulungan sa" na paulit-ulit ginagamit |
-
-::: check Bago ka mag-export, i-check ang marka
-- **Ang tamang file.** Gamitin ang file na ibinigay ng partner, SVG kung mayroon. Lumalabo kapag na-print ang logo na kinopya mula sa web page o slide.
-- **Ang tamang bersyon para sa background.** Gumamit ng reverse o iisang kulay na bersyon sa madilim o maraming detalye na background, kapag may ganoon sa mga gabay ng partner.
-- **Mga proporsyon.** Itakda ang **Image fit** ng image box sa **Contain (fit inside)**, at hinding-hindi mababanat ang marka.
-- **Clear space at laki.** Mag-iwan ng espasyo sa paligid ng marka ayon sa mga gabay ng partner, at panatilihing mas malaki ang marka sa minimum na laki nila. Wala sa dalawa ang sinusukat ng Lolly.
-- **Aling brand ang nangunguna.** Itakda ang laki ng dalawang marka ayon sa mga gabay ng parehong brand kung alin ang nangunguna.
-- **Mga karapatan.** Ipinapakita ng Lolly ang lisensyang nakatala para sa catalog asset. Walang tala ng lisensya ang file na ikaw mismo ang nag-upload, at *Licence not recorded* ang nakasulat sa mga detalye nito, kaya itago kasama ng sarili mong mga tala ang pahintulot ng partner na gamitin ang marka nila ([Mga karapatan at credit sa malikhaing gawa](/info/creative-rights.html)).
+::: steps
+- <!--i:eti-upload--> **Idagdag ang logo.** I-drop sa **Mga asset** ang file na ipinadala ng partner. Pinakamaganda ang SVG.
+- <!--i:eti-image--> **Ilagay ang logo.** Piliin ito sa image field ng tool, o gamit ang **Larawan** sa Lolly Design.
+- <!--i:eti-crop--> **Panatilihin ang proporsyon.** Itakda ang **Image fit** ng box sa **Contain (magkasya sa loob)**.
+- <!--i:eti-circle-check--> **I-check ang gawa.** Buksan ang **Bago ka mag-export** sa export panel.
 :::
 
 ![Before you export sa card na may parehong brand: Lolly Demo ang design system, nakatala ang logo ng partner bilang larawang wala sa mga asset ng design system, at walang dapat itala para sa apat na patakaran ng organisasyon](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1440&height=1000&dpi=192&waitMs=3000&drive=click%3A.edge-dock-tab%3Ahas-text%28%22Export%22%29%3Bwait%3A2500%3Bclick%3A%5Bdata-action%3D%22preflight-open%22%5D%3Bwait%3A1200&cropSelector=.preflight-modal&format=svg&walker=1&dark=1&filename=partners-before-export)
 
-Ibinibigay ng [tala ng design system](/info/exporting.html#the-design-system-record) sa export ang design system at colourway ng nangungunang brand. Hindi nito itinatala ang brand ng partner, maliban sa Lolly Work partner programme, kung saan ibinibigay rin nito ang kompanya ng partner at programme na pinaglaanan ng gawa.
+::: check I-check ang mga ito laban sa mga guideline ng partner
+- Ang bersyon ng logo para sa madilim o magulong background.
+- Ang bakanteng espasyo sa paligid ng logo at ang pinakamaliit na laki nito. Hindi sinusukat ng Lolly ang mga ito.
+- Alin sa dalawang brand ang nangunguna.
+- Pahintulot na gamitin ang logo. *Licence not recorded* ang nakasulat sa na-upload na file ([Mga karapatan sa likha at credit](/info/creative-rights.html)).
+:::
 
-### Ibigay sa agent ang mga skill ng bawat brand
+::: details I-save ang logo o lockup na madalas mong gamitin
+Para sa partner na madalas mong katrabaho, buksan ang bahaging **Mga Logo** sa [Lolly Design System Setup](/info/brand-studio.html). Sa ilalim ng **Mga custom mark**, mag-type ng pangalan at pindutin ang **Pumili ng file…**. Nasa design system na iyon ang custom mark at kasama ito ng file. Nasa device mo ang upload sa **Mga asset** at iniaalok sa bawat design system.
 
-Kapag agent ang gumagawa, ibigay sa agent ang mga skill ng parehong brand nang walang pagbabago, at sabihin kung aling brand ang nangunguna. Pinapanatili ng mga skill ng bawat brand ang sarili nilang mga pangalan at id. Hindi pinagsasama ng Lolly ang mga skill ng dalawang brand o nagpapasya kung aling brand ang mananaig.
+Para sa lockup na “with” o “in partnership with”, iguhit nang magkasama ang dalawang marka sa drawing tool mo at idagdag ang tapos na lockup bilang custom mark. Hindi ginagawa ng Lolly ang lockup para sa iyo.
+:::
+
+::: details Ano ang itinatala ng file tungkol sa partner
+Nasa [tala ng design system](/info/exporting.html#the-design-system-record) ng export ang design system at colourway ng lead brand. Wala itong tala tungkol sa partner, maliban sa partner program ng Lolly Work, kung saan nakatala rin ang kumpanya ng partner at ang program.
+:::
 
 <!--i:eti-grid-->
 ## Mga logo wall para sa sponsor at event
 
-Inaayos ng [Lolly Logo Wall](/#/tool/logo-wall) tool ang mga logo sa pantay na grid para sa sponsor board, partner slide o press backdrop. Sa event, karaniwang ang host ang nangungunang brand: ginagawa ang wall sa design system ng host, at nakalagay bilang artwork sa wall ang logo ng bawat sponsor.
+Inaayos ng [Lolly Logo Wall](/#/tool/logo-wall) ang mga logo sa pantay na grid para sa sponsor board, slide o press backdrop.
 
-![Sponsor wall na may tatlong tier sa madilim na berde, puti ang bawat logo: dalawang Gold partner, tatlong Silver partner at limang Community partner, may sariling heading ang bawat tier at mas maliit nang isang antas ang bawat mas mababang tier](/t/url-shot?url=%2F%23%2Ftool%2Flogo-wall%3Flogos%3D%255B%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fyour-logo.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Flogo-here.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fcompany.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsponsor.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fbrand-name.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsample-co.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fexample.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Florem-ipsum.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fplaceholder.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fpartner-name.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%255D%26columns%3D3%26gap%3D64%26padding%3D96%26background%3D033633%26headingColor%3Dffffff%26vectorizeAll%3Dtrue%26inkColor%3Dffffff%26transparentBg%3Dfalse&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&format=svg&walker=1&filename=partners-logo-wall&try=1)
+1. I-drop ang mga logo sa **Logos**.
+2. Bigyan ang bawat logo ng **Tier**, tulad ng “Gold partners”. May sariling heading at mga row ang bawat tier, at mas malaki ang mas mataas na tier.
+3. Pumili ng **Background**, at itakda ang **Mga column** at spacing sa ilalim ng **Layout**.
+4. I-export bilang PNG, SVG, PDF o CMYK PDF para sa print. Sa ibang laki, muling inaayos ang wall para mapuno ang pahina.
 
-1. Buksan ang Lolly Logo Wall at i-drop ang mga logo sa **Logos**. May sariling set ng mga kontrol ang bawat logo.
-2. Bigyan ang bawat logo ng **Tier**, tulad ng "Gold partners". May sariling mga row ang bawat tier, ayon sa pagkakasunod ng unang paglitaw ng mga tier, sa ilalim ng sariling heading; ino-off ng **Tier headings** ang mga heading. Kapag nakatakda ang **Tier sizes** sa **Step down**, may isang dagdag na logo sa bawat row ng bawat mas mababang tier, kaya mas malaki ang tingin sa mas matataas na tier. Ina-adjust ng **Presence** at **Size %** ang isang logo sa loob ng tier nito.
-3. Panatilihing naka-on ang **Balance sizes**. Itinatakda ng Lolly Logo Wall ang laki ng bawat logo ayon sa optical weight nito, kaya lumiliit ang mabigat na logo at lumalaki ang magaan, at pantay ang tingin sa bawat tier.
-4. Kino-crop ng **Trim margins** ang bawat logo hanggang sa artwork nito. I-off ang opsyon kapag kasama na sa file ng logo ang clear space na hinihingi ng may-ari nito.
-5. Inaalis ng **Remove white backgrounds** ang puting kahon na madalas kasama ng logo na kinopya mula sa slide.
-6. Itakda ang **Columns**, spacing at padding sa ilalim ng **Layout**. Nagsisimula ang **Background** sa surface colour ng design system mo.
-7. Para sa wall na iisang kulay, i-on ang **Render all as vector** at piliin ang **Ink colour**, o itakda ang **Filter** ng isang logo sa **Greyscale**. Gumamit lang ng bersyong iisang kulay kung pinapayagan ito ng mga gabay ng bawat sponsor.
-8. Para sa press backdrop, piliin ang **Grid**, **Brick** o **Checker** sa ilalim ng **Step & repeat**, at itakda ang bilang ng **Rows**.
+Hindi alam ng Lolly ang mga panuntunan ng bawat sponsor, kaya i-check ang tapos na wall laban sa mga guideline nila.
 
-I-export ang wall bilang PNG, SVG, PDF o CMYK PDF para sa print. Magtakda ng ibang laki at hugis sa export panel, tulad ng patayong 1080 x 1920 na story o A4 na page, at muling inaayos ng canvas ang wall para punuin ang hugis na iyon, na may mas kaunti o mas maraming logo sa bawat row. Tugma ang export sa canvas. Para ilagay ang wall sa poster, piliin ang **Image** mula sa add menu ng rail sa Lolly Design, gumuhit ng frame at piliin ang Lolly Logo Wall sa **Tools** tab ng picker ([Mga tool sa loob ng design](/info/design.html#tools-inside-a-design)). Para sa mga caption sa pagitan ng mga logo, ang **Dynamic layout** na nakatakda sa **grid** sa Lolly Design ay may isang image box bawat logo ([Layout sa Lolly Design](/info/design-layout.html#dynamic-layouts)).
+::: details Laki ng mga logo, one-colour na wall at press backdrop
+- Pinapaliit ng **I-balance ang mga sukat** ang mabibigat na logo at pinapalaki ang magagaan, kaya pantay tingnan ang bawat tier. Inaayos ng **Presence** at **Sukat %** ang isang logo.
+- Kina-crop ng **I-trim ang margins** ang bawat logo hanggang sa artwork nito. I-off ito kapag nasa file na ang bakanteng espasyong hinihingi ng may-ari.
+- Inaalis ng **Alisin ang puting background** ang puting kahon sa paligid ng logo na kinopya mula sa slide.
+- Itinatago o ipinapakita ng **Mga heading ng tier** ang mga heading. Kapag **Paliit nang paunti-unti** ang **Mga sukat ng tier**, mas maliit ang bawat mas mababang tier.
+- Gumagawa ng one-colour na wall ang **I-render lahat bilang vector** kasama ang **Kulay ng ink**. Puwedeng **Grayscale** ang **Filter** ng isang logo. Gamitin lang ang mga ito kung pumapayag ang sponsor sa bersyong isang kulay.
+- May **Grid**, **Brick** at **Checker** ang **Pag-uulit** para sa press backdrop.
+:::
 
-Sa terminal, binubuo ng `lolly run logo-wall logos/*.png --output=wall.svg` ang wall mula sa folder ng mga larawan, at binubuo ng CSV na may mga column na `logo` at `tier` ang wall na may mga tier. Hindi kailangan ng SVG at PNG ng browser ([Sponsor wall na may mga tier](/info/cli-rendering.html#a-sponsor-wall-with-tiers)).
+::: details Dalawang logo na magkatabi, o strip sa ibaba ng pahina
+May dalawa pang pagpipilian ang **Pagkakaayos**, sa ilalim ng **Layout**.
 
-Kapag nag-publish ang sponsor ng [brand page](/info/brand-page.html), kinukuha ng `lolly run logo-wall --logos-from=<address or folder>` ang kasalukuyan nilang logo para sa surface at inilalabas ang sinasabi ng page nila tungkol sa paggamit. Ulitin ang flag para sa bawat sponsor.
+- Pinagtatabi ng **Pair** ang dalawang logo, o ipinapatong ang isa sa isa kapag parisukat o mataas ang canvas. Naglalagay ang **Joiner** ng **Rule**, ng **Cross** o ng **Wala** sa pagitan ng mga ito. Naglalagay ang **Backing plate** ng plate sa likod ng logo na hindi puwede sa kulay ng background. Nagdaragdag ang **Caption** ng linya tulad ng “In partnership”.
+- Pinapantay ng **Strip** ang taas ng lahat ng logo sa isang linya, para sa ibaba ng poster. Nagiging dalawa o higit pang linya ang mahabang strip, at ipinapakita o itinatago ng **Divider** ang mga guhit sa pagitan ng mga logo.
 
-Hindi alam ng Lolly Logo Wall ang mga patakaran ng sinumang sponsor. Itinatakda ng Tiers at Presence ang mga laki kaugnay ng isa't isa, hindi ang minimum na laki ng sponsor, at walang nagche-check ng clear space sa pagitan ng magkakatabi. I-check ang tapos na wall ayon sa mga gabay ng bawat sponsor sa laki na ipi-print o ipapakita ito.
+Lumalabas ang abiso sa ilalim ng **Pagkakaayos** kapag masyadong maliit ang logo para mabasa. Humihinto kung gayon ang export mula sa terminal at ibinibigay ang taas.
+:::
 
-<!--i:eti-hammer-->
-## Ang hindi pa nagagawa ng Lolly
+::: details Mga logo wall sa poster, sa tela o mula sa terminal
+- **Sa poster.** Piliin ang **Larawan** sa Lolly Design, gumuhit ng frame at piliin ang Lolly Logo Wall sa tab na **Mga Tool** ([Mga tool sa loob ng design](/info/design.html#tools-inside-a-design)). Para sa mga caption sa pagitan ng mga logo, gumamit ng **Dynamic layout** na nakatakda sa **grid** ([Layout sa Lolly Design](/info/design-layout.html#dynamic-layouts)).
+- **Sa tela at mga bagay.** Ipinapakita ng mga template ng Lolly Design na **Garment placement sheet** at **Object placement sheet** ang mga print zone sa eksaktong millimetre sa A4 at A3, na may mga lugar para sa marka ng partner.
+- **Mula sa terminal.** Gumagawa ang `lolly run logo-wall logos/*.png --output=wall.svg` ng wall mula sa isang folder. Gumagawa ng wall na may mga tier ang CSV na may mga column na `logo` at `tier` ([Sponsor wall na may mga tier](/info/cli-rendering.html#a-sponsor-wall-with-tiers)).
+- **Mula sa mga brand page ng sponsor.** Kinukuha ng `lolly run logo-wall --logos-from=<address or folder>` ang kasalukuyang logo mula sa isang [brand page](/info/brand-page.html) at inilalabas ang mga panuntunan ng pahina sa paggamit. Ulitin ang flag para sa bawat sponsor.
+:::
 
-- Iginuguhit ang isang gawa sa iisang design system. Ang mga kulay, type at patakaran ng partner ay hindi design system sa loob ng gawa, at larawan ang marka ng partner.
-- Sa labas ng Lolly Work partner programme, hindi iniimbak o chine-check sa app ang mga patakaran ng partner: clear space, minimum na laki at pinapayagang treatment tulad ng iisang kulay o reverse.
-- Ang partner kit, isang maliit na pack ng mga logo, kulay at patakaran ng partner para gamitin sa gawa ng ibang brand, ay dumarating lang sa app sa pamamagitan ng Lolly Work partner programme. Sa ibang sitwasyon, tumatakbo mula sa terminal ang check ng kit: sinusukat ng `lolly check --kit=<file>` ang mga marka ng partner sa dokumento ng Lolly Design ([I-check ang muling ginawa](/info/cli-decks.html#check-the-recreation)).
-- Hindi gumagawa ang Lolly ng lockup mula sa dalawang marka para sa ayos na "kasama ang", "sa pakikipagtulungan sa" o "ng". Magdagdag ng tapos na lockup bilang custom na marka.
-- Iisang design system ang aktibo para sa buong device, kaya hindi puwedeng magkatabing bukas ang dalawang brand.
-- Walang kasamang brand skill ang design-system file na na-export mula sa app, kaya ipadala ang mga iyon bilang hiwalay na mga file.
-- Larawan sa row nito ang logo na kinuha mula sa brand page, at hindi naaalala ng row ang page. Walang nagpapakita kung sino ang nag-publish ng page, kaya ikaw mismo ang mag-check ng address.
-- Hindi makuha ng hosted na web app ang page ng ibang brand, dahil mga nakapangalan na host lang ang pinapayagan ng Content Security Policy nito. Kunin ang logo sa terminal, o i-save ang file at idagdag ito sa **Assets**.
+<a id="choose-what-to-send"></a>
+
+<!--i:eti-folder-shared-->
+## Ibahagi ang brand mo sa partner
+
+| Para makagawa ang partner nito | Ipadala | Mula sa |
+| --- | --- | --- |
+| Gumawa ng maraming gawa sa brand mo | Isang design-system file | **I-export** sa [Lolly Design System Setup](/info/brand-studio.html#move-a-brand-between-devices) |
+| Punan ang isang co-branded na flyer, badge o banner | Isang reusable na tool | **Ibahagi na may mga rules** sa Lolly Design |
+| Tingnan ang mga kasalukuyan mong logo, kulay at panuntunan sa isang address | Isang [brand page](/info/brand-page.html) | **Mag-publish ng brand page** sa Lolly Design System Setup |
+| Sundin ang mga nakasulat mong pamantayan | Ang mga brand skill mo | **I-download ang skill (.zip)** sa bahaging **Skills** |
+| Gamitin ang mga kulay mo sa ibang software | Ang mga token mo | **Tokens (.json)** sa menu na **Higit pa** |
+
+::: warning Nasa file ang mga font mo
+Nasa design-system file ang mga font na idinagdag mo. I-check kung pinapayagan ka ng mga lisensya na ipasa ang mga iyon.
+:::
+
+Kapag sa sarili mong Lolly Work gumagawa ang mga partner, ang mga tool, file at template lang na pinili mo ang ibinibigay ng [partner program](/info/manage/run-a-partner-programme.html) sa bawat kumpanya. Maikling paghahambing ang [Mga partner portal at partner MCP token](/info/manage/partner-portals-mcp.html).
+
+### Gumawa ng template na may parehong brand
+
+![Share with rules sa event card na may parehong brand: napili at mae-edit ang kahon ng logo ng partner, at pinapayagan ng Rules nito ang mga upload na larawan na hindi bababa sa 480 by 110 pixel, sa PNG o SVG](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1280&height=1000&dpi=192&waitMs=3000&drive=click%3Abutton%5Baria-label%3D%22File%20menu%22%5D%3Bwait%3A500%3Bclick%3Atext%3DShare%20with%20rules%3Bwait%3A2500%3Bclick%3A%23tool-canvas%20%5Bdata-box-id%3D%22partner%22%5D%3Bclick%3Abutton%3Ahas-text%28%22Make%20editable%22%29%3Bwait%3A1200%3Bclick%3A.dr-input%20.dr-advanced%20%3E%20summary%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminWidth%22%5D%3Bpress%3A4%3Bpress%3A8%3Bpress%3A0%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminHeight%22%5D%3Bpress%3A1%3Bpress%3A1%3Bpress%3A0%3Bclick%3A%5Bdata-rule%3D%22image-format%3Ajpeg%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Awebp%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Aavif%22%5D&format=svg&walker=1&dark=1&filename=partners-template-rules)
+
+1. Sa Lolly Design, ihanda ang gawa at gumuhit ng image box para sa logo ng partner, na may bakanteng espasyo sa paligid.
+2. Piliin ang **Ibahagi na may mga rules** sa File menu. Piliin ang box at pindutin ang **Gawing na-eedit**.
+3. Sa **Rules**, payagan ang pag-upload ng larawan at itakda ang pinakamaliit na laki at mga format. Itakda ang **Image fit** sa **Contain (magkasya sa loob)**.
+4. Gawing nae-edit ang pangalan o alok ng partner, na may limitasyon sa bilang ng character.
+5. Pindutin ang **Preview** at subukan ang malapad na logo, mataas na logo at mahabang pangalan. Pagkatapos ay pindutin ang **I-share ang .lolly**.
+
+Bubuksan ng partner ang file sa Lolly, pupunan ang mga field at ida-download ang gawa. Hindi binabago ng sarili nilang design system ang layout mo ([Magbahagi ng design na may mga panuntunan](/info/create-a-tool.html)).
+
+::: details Ibigay sa agent ang mga skill ng bawat brand
+Kapag agent ang gumagawa, ibigay rito ang mga skill ng dalawang brand at isulat kung alin ang nangunguna. Hindi pinagsasama ng Lolly ang mga skill ng dalawang brand at hindi ito ang nagpapasya sa pagitan nila.
+
+Para ipadala ang sa iyo, buksan ang bahaging **Skills** at pindutin ang **I-download ang skill (.zip)** para sa folder, o ang **Kopyahin bilang isang file** para sa chat window. Sa terminal, isinusulat ng `lolly system skill <name> --into=<dir>` ang parehong folder ([Gumamit ng skill kasama ang lokal na agent](/info/brand-skills.html#in-a-folder-for-a-local-agent-tool)).
+
+- Nakalista roon ang mga skill na `internal` at `public`, kaya piliin kung alin ang ipapadala ([Mga pampubliko at internal na skill](/info/brand-skills.html#public-and-internal-skills)).
+- Hindi nag-a-update ang kopya. Ipadala ulit ang folder pagkatapos mong mag-publish ng pagbabago.
+- Hindi kasama ang mga skill sa design-system file mula sa app. Ipadala ang mga ito bilang hiwalay na file.
+:::
+
+<!--i:eti-download-->
+## Gumawa gamit ang brand na ibinigay sa iyo
+
+1. **Buksan ang file.** I-drop ang `.lolly` file sa Lolly, o pindutin ang **Buksan**. Nagiging hiwalay na design system ang brand at ito ang magiging aktibo. Nananatili sa device ang sarili mong design system.
+2. **Tingnan ang brand.** Sa [Lolly Design System Setup](/info/brand-studio.html), ipinapakita ng **Board** ang buong design system, nasa **Mga Logo** ang mga marka at inililista ng **Rules** ang mga tsine-check.
+3. **Idagdag ang logo mo.** I-upload ito sa **Mga asset**, pagkatapos ay [ilagay ito sa gawa](#place-a-partner-s-mark).
+4. **Mag-check bago ka mag-export.** Inililista ng **Bago ka mag-export** ang lumalabag sa mga panuntunan ng lead brand ([Bago ka mag-export](/info/design.html#before-you-export)).
+5. **Ibalik ang file**, o ipadala ang nae-edit na design bilang `.lolly` ([Pagbabahagi ng gawa mo](/info/using.html#sharing-your-work)).
+
+Para bumalik sa sarili mong brand, gamitin ang **Mga Setting → Mga preference → Mga design system**.
+
+::: note Hindi nag-a-update ang design-system file
+Kapag nagpadala ang lead brand ng mas bagong file, buksan iyon sa parehong paraan. Pagkatapos ay tingnan kung aling design system ang aktibo at alisin ang lumang kopya.
+:::
+
+::: details Partner program, connection file o naka-lock na design system
+- **Partner program.** Nagsa-sign in ka sa Lolly Work ng lead brand. Nasa unang pahina nito ang card ng kumpanya mo at ang mga template para sa iyo ([Ano ang nakikita ng mga partner](/info/manage/run-a-partner-programme.html#what-partners-see)).
+- **Connection file.** Ikinokonekta ng ilang file ang app sa sariling Lolly ng lead brand. Inililista ng Lolly ang magiging epekto sa device mo bago ka pumayag ([Gamitin ang Lolly sa organisasyon mo](/info/organisation.html)).
+- **Naka-lock na design system.** Pang-tingin lang kapag may lock. Itabi ang logo mo sa **Mga asset**, dahil hindi ka makakapagdagdag ng custom mark.
+- **Dalawang brand nang sabay.** Sa browser, magbukas ng pangalawang tab at i-check ang **Sa tab na ito lang** sa menu ng design system.
+- **Ang design na ibinabalik mo** ay bumubukas sa design system na aktibo sa lead brand.
+:::
+
+::: details Ano ang hindi pa nagagawa ng Lolly
+- Iisang design system ang gamit ng isang gawa. Larawan ang marka ng partner, at hindi bahagi ng gawa ang mga kulay, typography at panuntunan nila.
+- Mga panuntunan lang ng lead brand ang tsine-check ng Lolly. Nakakarating sa app ang partner kit na may mga panuntunan ng partner sa pamamagitan ng partner program ng Lolly Work. Sa ibang lugar, ginagawa ng `lolly check --kit=<file>` ang parehong pag-check sa terminal ([I-check ang ginawa ulit](/info/cli-decks.html#check-the-recreation)).
+- Larawan na walang link sa pahina ang logo mula sa brand page. Hindi ipinapakita ng Lolly kung sino ang nag-publish ng pahina, kaya ikaw mismo ang mag-check ng address.
+- Hindi mabuksan ng naka-host na web app ang brand page ng ibang brand, dahil mga pinangalanang host lang ang pinapayagan ng security policy nito. Kunin ang logo sa terminal, o i-save ang file at idagdag ito sa **Mga asset**.
+:::
 
 <!--i:eti-map-pin-->
 ## Saan susunod
 
-- **[Mga arkitektura ng brand](/info/brand-architectures.html)**: co-branding, white label at iba pang ayos, kasama ang gagawin sa Lolly para sa bawat isa.
-- **[Magpatakbo ng partner programme](/info/manage/run-a-partner-programme.html)**: ang nakukuha ng mga partner sa Lolly Work mo, at kung paano mag-set up at magpatakbo ng programme.
-- **[Magbahagi ng design na may mga patakaran](/info/create-a-tool.html)**: mga reusable na tool na may nakapirming layout at mga input na pinili mo.
-- **[Mga brand skill](/info/brand-skills.html)**: kung paano isinusulat, binabasa at ibinibigay sa agent ang mga skill.
-- **[Lolly Design System Setup](/info/brand-studio.html)**: mga logo, custom na marka at paglipat ng design system sa ibang device.
-- **[Mga brand page](/info/brand-page.html)**: i-publish ang brand mo sa iisang address, at kunin ang logo ng partner mula sa kanila.
-- **[Mga karapatan at credit sa malikhaing gawa](/info/creative-rights.html)**: ang itinatala ng Lolly tungkol sa mga gawang iginuguhit nito.
+- [Mga brand architecture](/info/brand-architectures.html)
+- [Magpatakbo ng partner program](/info/manage/run-a-partner-programme.html)
+- [Magbahagi ng design na may mga panuntunan](/info/create-a-tool.html)
+- [Mga brand page](/info/brand-page.html)

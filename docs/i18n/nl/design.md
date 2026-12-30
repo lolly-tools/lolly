@@ -2,292 +2,348 @@
 
 <a id="design-the-free-canvas"></a>
 
-Lolly Design is de tool voor lay-outs waarvoor geen sjabloon bestaat: een poster vanaf nul, een diadeck of een bewegend ontwerp met soundtrack. Op een canvas sleep je vakken, verander je hun formaat, draai je ze en typ je erin, en het canvas exporteert via hetzelfde renderpad als elke andere tool.
+Maak een poster, een presentatie of een korte video op een vrij canvas. Open er een en pas de tekst aan.
 
-[Lolly gebruiken](/info/using.html) behandelt de functies die alle tools delen, zoals opslaan en delen.
+::: try photo-poster number-slide doors-post
+:::
 
-![Het vrije canvas van Lolly Design - het tekenbord met het plakbord eromheen](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
+<!--i:eti-checklist-->
+## Je eerste ontwerp maken
+
+::: steps
+- <!--i:eti-grid--> **Beginnen** [Open Lolly Design](/#/tool/design) en kies een sjabloon of een leeg canvas.
+- <!--i:eti-file-plus--> **Toevoegen** Druk op de gereedschapsbalk op **Vak toevoegen** en kies tekst, een afbeelding, een cirkel of een 3D-scène.
+- <!--i:eti-palette--> **Vormgeven** Selecteer een vak. De kleur, het lettertype en de grootte staan in de **Inspecteur**.
+- <!--i:eti-download--> **Exporteren** Druk op **Exporteren** voor een afbeelding, een PDF, een presentatie of een video.
+:::
+
+![Lolly Design met een festivalposter op het canvas en de gereedschappen in een balk aan de linkerkant](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D1zZXLcoMgFIafhuya0UO8ZJFFE8fpPg_QIYrKlIgD5GKfvoPX4CSdNnXRlZzzy-Hn84AHcaVqg7wtCrYIgKUIAOFXBFCZEewQwAcrx3QmyZEO0rXNO21UW9GljVwn7BJFl8BelzjkQ1kE2MHYx9iMg8joU0NE6vuW2JHko6XB4GQXndW17RUC2-3asc0O8bBIU7bQulLNMEYQc8F5vdRCcIUgNk8Ecca4pnKpzjnCcTsbR82bCDyIq0JooZqh0kLWLwfJ0py-aHlSCoFf6PdcsnTPPs08F9pUIriQe3GSickqwQ0fI2T5zkgIR6Yk9pwE--tOYhrhKBFnKh_DLW-_qkVX06v-KdzAhruy2Qa-zRb6uF-iKRoLeRzXE-WopExVnNSDeKEsL0bZN5_qZl6Drl2oN8JZSd9uZrltmnCWl0MdTrNxw2db02Lcc2Z1L0moS9JBrEjaH4b7wGtK5N-Bh9gmHk7O3vToufeIQzAz73D1C9yy13_HO0tpsqY_550wXc_e4C5gG7g3uT7udvhWMnUgJX2KuveQ-ir8d02eEj3DreK5c1B3g6UTLJ_s9ZmoP9nr32L3osVlY36yi2Jjfq1f&width=1000&height=680&dpi=192&waitMs=6000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
 
 <!--i:eti-grid-->
 ## Het Design-venster
 
-De **bovenbalk** begint met **Home**, het **File menu** en de documentnaam (klik erop om het document een andere naam te geven). In het midden staan **Undo**, **Redo**, **History**, de zoombediening (met **Fit all** en **Fit artboard**) en schakelaars voor de **Timeline**, de **Navigator** en de **Inspector**. Rechts vind je **Share**, **Present** en **Export**. Op een telefoon komen de minder gebruikte knoppen onder **More actions** te staan.
+| Onderdeel | Wat je er vindt |
+|---|---|
+| **Bovenbalk** | Het bestandsmenu, de naam van het document, ongedaan maken, geschiedenis, zoomen, **Delen**, **Presenteren** en **Exporteren** |
+| **Gereedschapsbalk** | Aanwijzer, Vak toevoegen, Pen, Punten bewerken, Lijn, Camera, Tijdlijn en Artboards |
+| **Navigator** | Je artboards, of de dia's van een presentatie, met de lagen van elk |
+| **Inspecteur** | Instellingen voor het geselecteerde vak of voor het hele document |
 
-De **toolbalk** langs de zijkant bevat het Lolly-menu en de tekentools: **Pointer**, **Add a box**, **Pen** (met **Pencil** op dezelfde knop), **Edit points**, **Line** en daarna de knoppen Timeline, Artboards en Auto-arrange.
+![Lolly Design met elk paneel open: links de Navigator, in het midden het artboard, rechts de Inspecteur en daaronder de Tijdlijn](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.fc-toolbar%7Bopacity%3A1!important%7D&format=svg&walker=1&chrome=1&dark=1&filename=seq-studio-stage)
 
-![De toolbalk van het vrije canvas: een sleepgreep, het Lolly-menu, daarna Pointer, Add a box, Pen, Edit points, Line, Timeline, Artboards en Auto-arrange](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3D__blank__&width=1440&height=900&dpi=192&waitMs=2600&css=.fc-toolbar%7Bopacity%3A1!important%7D&cropSelector=.fc-toolbar&walker=1&format=svg&dark=1&filename=pen-editor-rail)
+Alleen het artboard wordt geëxporteerd. Tijdens het werk kun je losse vakken naast het artboard laten staan.
 
-Het canvas dient als het plakbord van een ontwerper rond het tekenbord:
+::: details De Navigator en de Inspecteur
+- Selecteer de naam van een artboard om ernaartoe te gaan. Klap het artboard uit om lagen te selecteren of van volgorde te wisselen. Met de pijltoetsen loop je door de lijst, en Links brengt je terug naar de kop van het artboard.
+- **Pagina's** groepeert artboards in pagina's met een naam. De pagina die je kiest, bepaalt alleen welke artboards de editor toont.
+- **Geavanceerd** in de Inspecteur bevat de minder gebruikte opmaakinstellingen.
+- Op een telefoon delen de Inspecteur en de lagen één paneel onder de bovenbalk. Open het paneel met **Inspecteren** of **Laag/Pagina** in de onderste balk en sleep de onderrand om het hoger of lager te maken. Escape klapt het paneel in en houdt je selectie vast. De minder gebruikte knoppen van de bovenbalk staan in **Meer acties**.
+:::
 
-- **Parkeer vakken buiten het tekenbord.** Een vak dat je voorbij de kaderrand sleept blijft zichtbaar en selecteerbaar. Alles buiten het kader is vervaagd, en de schaduw van het kader geeft aan waar het bestand begint.
-- **Alleen het tekenbord wordt geëxporteerd.** Alles buiten het kader, ook het deel van een vak dat over de rand steekt, wordt uit raster- en vectoruitvoer gesneden.
-- **Zoom verder uit dan Fit** om alles te zien wat je hebt geparkeerd.
-- **Pas het formaat van het tekenbord aan** door het exportformaat te veranderen. Vakken blijven op hun plek, zodat je een lay-out opnieuw rond bestaande inhoud kunt kaderen. Vakken blijven op hun plek.
+::: details Drukformaat, artboardformaat en dekking
+- **Voor drukwerk** zet je **Eenheden** op `mm` op het tabblad **Canvas** van de Inspecteur en stel je daarna het formaat in. De PDF-pagina krijgt dat formaat. [Formaat en drukeenheden](/info/exporting.html#size-and-print-units)
+- **In pixels** is een PDF-pagina 0,75 pt per pixel, dus 96 pixels per inch. Een artboard wordt in hele pixels getekend, dus een A4 is 595,5 bij 842,25 pt, minder dan een halve punt verschil met A4.
+- PNG, JPEG en WebP gebruiken de DPI van het document als de eenheid een fysieke maat is. Een document in pixels houdt zijn pixelformaat.
+- **Het formaat van een artboard wijzigen** doe je met het exportformaat. Vakken houden hun positie.
+- Ook een link of een opdracht kan het formaat instellen. De regels staan in [Formaatopties voor een ontwerp](/info/cli-reference.html) en [Eén sjabloon op elk formaat](/info/cli-decks.html#one-template-any-size).
+- Dekking loopt van 0 tot 100. In een bestand dat je zelf schrijft, is `opacity: 0.45` minder dan 1 procent. Dat tekent bijna niets, dus `lolly validate` en `lolly check` melden `design.layer.opacity-fraction`.
+:::
 
-![Het bewerkingswerkvlak: het tekenbord vooraan in het midden, de toolbalk links en de zoom-HUD in de hoek](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.fc-toolbar%7Bopacity%3A1!important%7D&format=svg&walker=1&chrome=1&dark=1&filename=seq-studio-stage)
-
-### De Navigator en de Inspector
-
-De **Navigator** toont elk tekenbord (onder **Artboards**, of **Slides** in een deck) als een inklapbare groep met de bijbehorende **Layers**. Selecteer de naam van een tekenbord om ernaartoe te springen, of klap het tekenbord uit om de lagen te selecteren of te herordenen. Met de pijltjestoetsen ga je door de lijst en met Left keer je terug naar de kop van het tekenbord. **Pages** groepeert tekenborden in pagina's met een naam. Een pagina kiezen verandert alleen welke tekenborden de editor laat zien.
-
-De **Inspector** toont eerst de tekst- of afbeeldingsbediening voor het geselecteerde object. Optiechips bieden de snelle keuzes, en **Advanced** bevat de opmaakdetails. Op een telefoon delen de Inspector en de lagenlijst één paneel dat onder de bovenbalk uitklapt, net als in elke andere tool. **Inspect** en **Layer/Page** in de onderste balk openen het paneel op het bijbehorende tabblad. Sleep of tik op de greep aan de onderrand van het paneel om te wisselen tussen een strook met de twee tabbladen, een half scherm en bijna het hele scherm. Op halve hoogte toont het canvas onder het paneel je selectie. Escape klapt het paneel terug tot de strook en laat je selectie intact.
-
-![De sectie Document van de Inspector: de tabbladen Selection en Canvas, daarna Dimensions en Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
-
+<!--i:eti-sparkles-->
 ## Een dia beschrijven
 
-Klik met rechts op het canvas, kies **New slide from layout** en typ een Engelse zin. Druk op Enter voor de eerste indeling met je eigen tekst.
+Klik met rechts op het canvas en kies **Nieuwe dia uit layout…**. Typ de dia als een zin, bijvoorbeeld:
+
+- Three reasons to join: fair prices, local growers, no waste
+- 40% of our energy now comes from the roof
+
+Kies een van de lay-outs in de lijst, of druk op `Enter` voor de eerste. Je woorden komen in de lay-out en de lettertypen van je design system te staan.
+
+::: details Meer zinnen om te proberen, en lay-outs met AI
+- Compare the bus routes. Old: 42 minutes, 2 changes. New: 25 minutes, no changes
+- Our history: opened 1968, moved to Leith 1990, went online 2012
+
+Je kunt ook de naam van een lay-out typen. Dit werkt in het Engels en heeft geen AI-model nodig.
+
+Vraag je om iets te schrijven, zoals ‘explain what a heat pump does’, dan is een model nodig dat je computer of browser al heeft. Die lay-outs zijn gemarkeerd met **AI**. Een antwoord met een getal of adres dat je niet hebt getypt, wordt geweigerd. Lolly downloadt hier niets voor.
+:::
 
 <!--i:eti-crop-->
 ## Formaat wijzigen, schalen en roteren
 
-Selecteer een object en sleep een greep om het formaat te veranderen, of sleep de ronde greep onder de selectie om het object te draaien. Het slepen om de grootte te veranderen werkt in een van twee modi:
+Sleep een greep om het formaat van een object te wijzigen. Sleep de ronde greep onder het object om het te draaien.
 
-- **Resize**, de standaard, verandert alleen het vak. Tekst loopt opnieuw om op het nieuwe formaat, en lettergrootte, lijndikte, hoekradius en effecten blijven ongewijzigd.
-- **Scale** vergroot of verkleint het object samen met de inhoud: lettergrootte, lijn, hoekradius, schaduw, vervaging, opvulling en tussenruimte veranderen allemaal in dezelfde mate.
+| Modus | Wat verandert als je aan de grootte sleept |
+|---|---|
+| **Formaat wijzigen** (standaard) | Het vak. De tekst loopt opnieuw om, en de lettergrootte en lijnen blijven gelijk. |
+| **Schaal**, druk op `K` | Het vak en de inhoud: lettergrootte, lijn, hoeken, schaduw, vervaging en tussenruimte. |
 
-Met `K` zet je Scale aan of uit. Zonder toetsenbord kies je **Scale mode** in het Lolly-menu, of houd je de knop **Pointer** op de toolbalk ingedrukt (of klik je er met rechts op) en kies je **Scale**. Op een aanraakscherm staat ook een Scale-schakelaar op de objectbalk. Als Scale aan staat, toont de Pointer-knop het Scale-pictogram en staat midden in elke greep een stip. `V` of **Escape** schakelt terug naar Resize en behoudt je selectie. Elk document opent met Scale uit, zodat niemand onbedoeld lijnen schaalt. Elk document opent met Scale uit.
+Druk op `V` of Escape om terug te gaan naar Formaat wijzigen. Druk op `Shift+H` of `Shift+V` om het object te spiegelen.
 
-**Schalen op een getal.** Klik met Scale aan, of met meerdere geselecteerde objecten, op de uitlezing in de objectbalk om de popover **Scale** te openen. Voer een percentage, breedte of hoogte in, kies op het 3 x 3-raster welk punt op zijn plek blijft en kies **Apply**. Elke schaalbewerking vormt één undo-stap.
-
-**Meerdere objecten.** Een selectie met meerdere objecten heeft zowel rand- als hoekgrepen. Als elk object rechtop staat of in hele kwartslagen is gedraaid, en de selectie geen groep of cirkel bevat, kun je met een hoekgreep de breedte en hoogte vrij veranderen. In andere gevallen blijft de selectie in verhouding en verschijnt **Proportional** bij de uitlezing. Tijdens het slepen geeft een klein label de grootte aan, of het percentage in Scale-modus.
-
-**Een selectie spiegelen.** Kies na een rechtsklik **Flip horizontal** of **Flip vertical**, of gebruik `Shift+H` of `Shift+V`. De spiegeling blijft behouden in geëxporteerde SVG-, PDF- en PNG-bestanden.
-
-**Toetsen die je tijdens het slepen vasthoudt** werken zodra je ze indrukt of loslaat. Je vindt ze ook in het sneltoetsenoverzicht (`?`).
-
-| Ingedrukt | Formaat wijzigen of schalen | Roteren | Verplaatsen |
+::: details Toetsen die je tijdens het slepen ingedrukt houdt
+| Ingedrukt | Formaat wijzigen of schalen | Draaien | Verplaatsen |
 |---|---|---|---|
-| **Shift** | Houdt de verhoudingen vast (Scale doet dit altijd) | Draait met stappen van 15 graden | Geen wijziging |
-| **Alt** (Option) | Werkt vanuit het middelpunt | Draait zonder stappen | Schakelt uitlijnen en het raster uit |
-| **Cmd/Ctrl** | Schakelt uitlijnen en het raster uit | Draait zonder stappen | Schakelt uitlijnen en het raster uit |
+| **Shift** | Houdt de verhoudingen vast (bij schalen altijd) | Draait in stappen van 15 graden | Geen wijziging |
+| **Alt** (Option) | Werkt vanuit het midden | Draait vrij | Schakelt uitlijnen en het raster uit |
+| **Cmd/Ctrl** | Schakelt uitlijnen en het raster uit | Draait vrij | Schakelt uitlijnen en het raster uit |
 
-Zonder ingedrukte toets klikt een draai vast op het dichtstbijzijnde veelvoud van 15 graden zodra hij binnen 4 graden daarvan komt. Tekenborden kunnen niet draaien en hebben geen draaigreep.
+Zonder ingedrukte toets klikt een draai vast op het dichtstbijzijnde veelvoud van 15 graden zodra je er minder dan 4 graden vandaan bent. Artboards kun je niet draaien. Druk op `?` voor alle sneltoetsen.
+:::
 
-::: details Grepen, grijpzones en aanraking
-**Pak een rand op een willekeurige plek vast.** Elke zijde van een selectie is een strook om het formaat te wijzigen. Met een muis of pen is er ook een draaizone net buiten elke hoek. De aanwijzer laat zien wat slepen zal doen. Een druk op een strook of zone wordt pas een formaatwijziging of draai zodra je begint te slepen, zodat een gewone klik nog steeds selecteert. Een vergrendeld object heeft geen grepen, stroken of zones.
+::: details Schalen met een getal, of meerdere objecten schalen
+**Zonder toetsenbord** kies je **Schaalmodus** in het Lolly-menu, of houd je de knop **Pointer** ingedrukt en kies je **Schaal**. Op een aanraakscherm heeft de objectbalk een knop Schaal. Een nieuw document opent altijd met Schaal uit.
 
-**Kleine objecten blijven verplaatsbaar.** Bij een object van 25 schermpixels of kleiner verdwijnen de middelste grepen en schuiven de andere een stukje buiten de omtrek, zodat drukken op het object het object verplaatst. Bij 10 pixels of kleiner verdwijnen ook de hoekgrepen, en een dunne lijn houdt aan elk uiteinde een greep. Drukken vlak naast een dunne lijn of een heel klein object, buiten de grepen, verplaatst het object.
+**Met een getal.** Staat Schaal aan of heb je meerdere objecten geselecteerd, klik dan op de grootte in de objectbalk. Typ een percentage, een breedte of een hoogte, kies het punt dat op zijn plek blijft en kies **Toepassen**.
 
-**Grote grijpzones.** Op een aanraakscherm is elke hoekzone een kwart van de breedte en hoogte van de selectie op het scherm, tussen 24 en 44 pixels, en beslaat elke zijzone de ruimte tussen twee hoeken. Als de selectie te klein is, schuiven de zones buiten de omtrek. De zone onder je aanwijzer of vinger is gearceerd. Zet **Large grab areas** aan in het Lolly-menu om dezelfde zones met een muis of pen te krijgen. De instelling blijft op dit apparaat.
+**Meerdere objecten.** Sleep je aan een hoek, dan veranderen breedte en hoogte vrij als elk object rechtop staat of een of meer hele kwartslagen is gedraaid en de selectie geen groep of cirkel bevat. Anders blijven de verhoudingen gelijk en staat er **Proportioneel** bij de grootte.
+:::
 
-**Twee vingers op een selectie.** Leg op een aanraakscherm twee vingers op een geselecteerd object: knijp om te schalen, draai om te roteren of verplaats beide vingers om de selectie te verplaatsen. Elk gebaar is één undo-stap. Met Scale aan schaalt een knijpgebaar ook de inhoud; met Scale uit wijzigt het de grootte in verhouding. Een draai klikt dicht bij het dichtstbijzijnde veelvoud van 15 graden vast, en een verplaatsing met twee vingers lijnt nooit uit. De eerste vinger moet op de selectie landen en de tweede moet snel volgen, op de selectie of net buiten de rand. Met twee vingers elders zoom en verschuif je de weergave. Dat geldt ook voor twee vingers op een selectie die een tekenbord of vergrendeld object bevat, het grootste deel van de weergave beslaat of over de rand ervan loopt.
+::: details Grepen, grijpzones en aanraken
+- **Randen en hoeken.** Sleep ergens aan een rand om het formaat te wijzigen. Met een muis of pen sleep je net buiten een hoek om te draaien. Een vergrendeld object heeft geen grepen.
+- **Kleine objecten.** Grepen gaan buiten de omtrek staan of verdwijnen, zodat je het object kunt vastpakken en verplaatsen.
+- **Grote grijpzones** in het Lolly-menu geeft een muis of pen de brede zones van een aanraakscherm. De instelling blijft op dit apparaat.
+- **Twee vingers op een geselecteerd object**: knijp om te schalen, draai om het te draaien of verplaats het. Staat Schaal uit, dan wijzigt knijpen het formaat in verhouding. Zet de eerste vinger op het object en de tweede er snel bij.
+- **Twee vingers op een andere plek** zoomen en verschuiven de weergave. Dat gebeurt ook bij een selectie met een artboard of een vergrendeld object, en bij een selectie die het grootste deel van de weergave vult.
 :::
 
 <!--i:eti-pen-tool-->
 ## Teken je eigen vormen
 
-Vakken, cirkels en afgeronde kaders volstaan voor de meeste lay-outs. Voor andere vormen start de knop **Pen** op de toolbalk (of `P`) de tekenmodus. Vier toetsen wisselen van modus: `V` voor de Pointer, `P` voor de Pen, `Shift C` voor de **Pencil** en `N` voor **Edit points**. De Pointer verlaat altijd de tekenmodus.
+| Gereedschap | Toets | Zo teken je |
+|---|---|---|
+| **Pen** | `P` | Klik om punten te plaatsen. Klik en sleep voor een bocht. |
+| **Potlood** | `Shift C` | Sleep om uit de vrije hand te tekenen. Lolly maakt de lijn vloeiend. |
+| **Punten bewerken** | `N` | Sleep een punt of een handvat. Klik op de lijn om een punt toe te voegen. |
+| **Pointer** | `V` | Stop met tekenen. |
 
-- **Klik** om een punt te plaatsen. Bij het standaardcurvetype trekt **klikken en slepen** de grepen van het punt naar buiten om een curve te maken; houd **Alt** ingedrukt terwijl je klikt voor een scherpe hoek. Bij de andere curvetypen is elk punt een hoek en doet slepen niets.
-- Houd **Shift** ingedrukt terwijl je klikt om het nieuwe segment onder een veelvoud van 15 graden ten opzichte van het vorige punt te plaatsen, voor horizontale, verticale en 45-gradenlijnen. Shift laat ook een greep die je uittrekt in stappen bewegen.
-- Tijdens het plaatsen lijnen punten uit op het tekenbord, je andere vakken en de andere punten van het pad. Alt schakelt het raster uit terwijl je tekent, en schakelt het raster en de randen uit wanneer je later een punt versleept.
-- **Klik op je eerste punt** om de vorm te sluiten. Druk op **Enter**, dubbelklik of wissel van tool om een open tekening te behouden.
-- **Escape** breekt eerst de tekening af en verlaat daarna de pen.
-- **Delete**, of Undo (`⌘ Z` of `Ctrl Z`), verwijdert tijdens het tekenen het laatste punt.
+Klik op je eerste punt om de vorm te sluiten. Druk op `Enter` om een lijn open te laten. Een getekende vorm kun je verplaatsen, vullen, groeperen en uitlijnen zoals elk ander vak.
 
-**Ga verder met een open pad.** Druk met de Pen aan op een van de uiteinden van een open pad om dat pad verder te tekenen. Elke klik voegt een punt toe na dat uiteinde, of vóór het eerste punt als je aan het begin bent gestart. Enter behoudt het resultaat en Escape laat het pad zoals het was. Het pad blijft hetzelfde vak met zijn vulling, lijn en pijlpunten, en één undo draait de wijziging terug. Delete verwijdert alleen de punten die je hebt toegevoegd. Een gesloten vorm, een lijn die aan een vak is gekoppeld en een pad met meerdere delen hebben geen vrij uiteinde.
+::: details Sneltoetsen voor de pen, uitlijnen en open paden
+- **Alt** tijdens het klikken maakt een scherpe hoek. **Shift** zet het nieuwe segment op een veelvoud van 15 graden.
+- Punten klikken vast aan het artboard, aan andere vakken en aan de punten van het pad zelf. Alt schakelt het raster uit terwijl je tekent. Als je later een punt sleept, zet je het met Alt vrij neer.
+- **Delete** of Ongedaan maken haalt het laatste punt weg. **Escape** breekt de tekening af en verlaat daarna de pen.
+- **Wil je een open pad voortzetten**, druk dan met de Pen op een van de uiteinden. Enter bewaart de nieuwe punten en Escape laat het pad zoals het was. Een gesloten vorm, een lijn die aan een vak vastzit en een pad met meerdere delen hebben geen vrij uiteinde.
+- **Het Potlood zonder toetsenbord vinden:** houd de knop **Pen** ingedrukt. Een potloodlijn die bij het begin eindigt, sluit zich.
+- **Wil je punten bewerken**, dubbelklik dan op de vorm. Sleep een kader om meerdere punten om ze te selecteren. Een pad houdt minstens twee punten. Selecteer een handvat en druk op Delete om die kant van het punt een hoek te maken.
+- Het eerste pad krijgt de vulling en lijn die je merk voor paden gebruikt. Latere paden krijgen wat je het laatst hebt gebruikt.
+:::
 
-**Teken uit de vrije hand met de Pencil.** Druk op `Shift C`, of houd de knop **Pen** op de toolbalk ingedrukt (of klik er met rechts op) en kies **Pencil**. De knop toont de Pencil totdat je weer de Pen kiest. De Pencil legt je streek vast terwijl je sleept. Als je loslaat, maakt Lolly er een vloeiende streek van met enkele punten met Béziergrepen. Scherpe bochten blijven hoeken, en de curve blijft binnen een paar schermpixels van je streek. Een streek die dicht bij zijn begin eindigt sluit zich.
-
-Een Pen- of Pencil-pad is een gewoon vak: je kunt het net als elk ander verplaatsen, in formaat wijzigen, roteren, groeperen, uitlijnen, in de stapel verplaatsen, vullen, van schaduw voorzien of vervagen. Het eerste pad neemt de vulling en lijn voor paden van je merk over, en elk volgend pad gebruikt wat je het laatst gebruikte. Als het merk niets voor paden instelt, krijgt een nieuw pad een lijn in de kleur waarmee je tekende, zodat de vorm nooit onzichtbaar is.
-
-**Bewerk de punten opnieuw.** Dubbelklik op de vorm of gebruik **Edit points** op de objectbalk. Sleep een punt om het te verplaatsen, sleep een greep om de richting van de curve te wijzigen, klik op de curve om een punt in te voegen of sleep een kader rond meerdere punten en druk op Delete. Een pad behoudt altijd minstens twee punten.
-
-- Houd **Shift** ingedrukt terwijl je een punt versleept om de hoek in stappen van 15 graden te veranderen, gemeten vanaf het volgende punt langs het pad dat niet meebeweegt. Shift tijdens het slepen van een greep beweegt de greep in stappen rond zijn eigen punt. Een Shift-klik voegt nog steeds een punt of greep toe aan de selectie; de stappen beginnen pas zodra je sleept.
-- Een versleept punt lijnt uit op het tekenbord, andere vakken en de andere punten van het pad. Houd Alt ingedrukt om het punt vrij te plaatsen.
-- Klik op een greep en druk dan op **Delete** om de greep terug naar zijn punt te trekken. Die kant van het punt wordt een hoek. Met geselecteerde punten verwijdert Delete de punten.
-
-**Spline type** bepaalt wat voor curve door je punten loopt:
+::: details Splinetypes en hoeken
+**Splinetype** bepaalt welke kromme er door je punten loopt.
 
 | Type | Wat het doet |
 |---|---|
-| **Smooth (auto)** | De standaard. Bepaalt zelf de greeplengtes, zodat gewone klikken een vloeiende curve geven. Een greep die je instelt legt de richting vast; de curve bepaalt nog steeds de lengte. |
-| **Bezier handles** | Je bestuurt elke greep, en een punt invoegen verplaatst de curve nooit. |
-| **Through the points** | Loopt door elk punt, zonder grepen. |
-| **B-spline** | Loopt langs de punten in plaats van erdoorheen, voor een zachtere lijn. |
-| **Straight lines** | Een polylijn. |
+| **Vloeiend (auto)** | De standaard. Met gewone klikken krijg je een vloeiende kromme. Een handvat dat je instelt, legt de richting vast en de kromme bepaalt de lengte. |
+| **Bezier-handvatten** | Je bestuurt elk handvat. Een nieuw punt verplaatst de kromme nooit. |
+| **Door de punten** | Loopt door elk punt, zonder handvatten. |
+| **B-spline** | Loopt vlak langs de punten, voor een zachtere lijn. |
+| **Rechte lijnen** | Verbindt de punten met rechte lijnen. |
 
-Een bestaand pad omschakelen naar een type dat zijn eigen grepen instelt vraagt eerst om bevestiging, omdat de door jou ingestelde greeplengtes verloren gaan. Tijdens het tekenen wordt de omschakeling meteen toegepast en vervallen alle grepen die je had uitgetrokken. Omschakelen naar **Bezier handles** verliest niets. Tijdens het tekenen wordt de omschakeling direct toegepast en vervallen alle grepen die je hebt uitgetrokken.
+Kies je een type dat zijn handvatten zelf instelt, dan verdwijnen de lengtes die jij had ingesteld. Bij een voltooid pad vraagt Lolly dat daarom eerst. Terwijl je tekent, geldt de wijziging meteen.
 
-Elk punt heeft ook een continuïteitsregel, herkenbaar aan zijn vorm: vierkant voor **Corner** (grepen bewegen onafhankelijk), rond voor **Smooth** (grepen blijven op één lijn) en rond met een ring voor **Symmetric** (op één lijn en even lang). Stel de regel voor geselecteerde punten in en de curve wordt meteen bijgewerkt.
-
-![Twee penpaden rechtstreeks vanuit een link gerenderd: een S-curve met een lijn en een gesloten, gevulde vlek](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%5B%7B%22id%22%3A%22paper%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1080%2C%22h%22%3A1080%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23ffffff%22%7D%2C%7B%22id%22%3A%22curve%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A140%2C%22y%22%3A180%2C%22w%22%3A800%2C%22h%22%3A420%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%22%2C%22stroke%22%3A%22%234f84ba%22%2C%22strokeW%22%3A14%2C%22path%22%3A%221!cubic!0_.02!.85!!!.25!-.45!s_.5!.5!-.22!.32!.22!-.32!y_.98!.12!-.25!.45!!!s%22%7D%2C%7B%22id%22%3A%22blob%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A340%2C%22y%22%3A620%2C%22w%22%3A400%2C%22h%22%3A320%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23d1e7ff%22%2C%22stroke%22%3A%22%234f84ba%22%2C%22strokeW%22%3A6%2C%22fillRule%22%3A%22nonzero%22%2C%22path%22%3A%221!catmull-rom!1_.5!0_1!.42_.78!1_.22!1_0!.42%22%7D%5D&width=1440&height=900&dpi=192&waitMs=2600&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=pen-path-geometry)
-
-Een getekend pad gaat net als elk ander vak mee in een deellink en rendert hetzelfde vanaf de opdrachtregel.
+Elk punt heeft een regel voor zijn handvatten. Een vierkant punt is een **Corner**: de handvatten bewegen los van elkaar. Een rond punt is **Vloeiend**: de handvatten liggen op één lijn. Een rond punt met een ring is **Symmetric**: de handvatten liggen op één lijn en zijn even lang.
+:::
 
 <!--i:eti-blend-->
 ## Vormen combineren
 
-Selecteer twee of meer vormen, klik met rechts op het canvas (tik met twee vingers op een aanraakscherm) en kies:
+Selecteer twee of meer vormen, klik met rechts op het canvas en kies een van deze:
 
-- **Union** voegt ze samen tot één vorm met de opmaak van de bovenste.
-- **Subtract** snijdt alles erboven uit de onderste vorm.
-- **Intersect** behoudt alleen de overlap.
-- **Exclude** behoudt alles behalve de overlap.
+| Keuze | Resultaat |
+|---|---|
+| **Union** | Eén vorm, in de kleuren van de bovenste |
+| **Subtract** | De onderste vorm, waar alles erboven uit is gesneden |
+| **Intersect** | De overlap |
+| **Exclude** | Alles behalve de overlap |
 
-Nog drie bewerkingen werken op één vorm. **Outline stroke…** verandert een lijn in een gevulde omtrek met dezelfde dikte. **Offset path…** vergroot de omtrek naar buiten of verkleint hem met een negatief getal naar binnen. **Simplify** bouwt een pad opnieuw op met minder segmenten en dezelfde omtrek.
+::: details Lijn omzetten, pad offsetten, vereenvoudigen en vulregel
+- **Lijn omzetten in omtrek…** maakt van een lijn een gevulde vorm met dezelfde dikte.
+- **Pad offsetten…** maakt de omtrek groter, of kleiner met een negatief getal.
+- **Vereenvoudigen** bouwt een pad opnieuw op met minder segmenten.
+- **Vulregel** in het lijnpaneel bepaalt of overlappende omtrekken worden gevuld (*non-zero*) of gaten maken (*even-odd*).
 
-![Een maansikkel en een ring met een echt gat, beide gemaakt met Subtract](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%5B%7B%22id%22%3A%22paper%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1080%2C%22h%22%3A1080%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23ffffff%22%7D%2C%7B%22id%22%3A%22crescent%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A120%2C%22y%22%3A330%2C%22w%22%3A374%2C%22h%22%3A400%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%234f84ba%22%2C%22path%22%3A%221!cubic!1_.750491!.957645!-.128211!-.062578!-.065985!.027232!c_.534759!1!.076762!!-.295339!!c_0!.5!!.276142!!-.276142!c_.534759!0!-.295339!!.200102!!c_1.000984!.254923!-.09169!-.152161!-.021205!-.003239!c_.935829!.25!.022185!!-.221505!!c_.534759!.625!!-.207107!!.14459!c%22%7D%2C%7B%22id%22%3A%22ring%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A580%2C%22y%22%3A330%2C%22w%22%3A400%2C%22h%22%3A400%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%234f84ba%22%2C%22fillRule%22%3A%22nonzero%22%2C%22path%22%3A%221!cubic!1_1!.5!!-.276142!!.276142!c_.5!1!.276142!!-.276142!!c_0!.5!!.276142!!-.276142!c_.5!0!-.276142!!.276142!!c*1!cubic!1_.5!.7!-.110457!!.110457!!c_.7!.5!!.110457!!-.110457!c_.5!.3!.110457!!-.110457!!c_.3!.5!!-.110457!!.110457!c%22%7D%5D%26w%3D1080%26h%3D1080&width=1440&height=900&dpi=192&waitMs=2600&cropSelector=%23tool-canvas&walker=1&format=svg&filename=path-ops-boolean-result)
-
-Het resultaat is een nieuw pad van gewone Béziercurves dat je met de pen kunt bewerken. Het oorspronkelijke splinetype wordt niet overgenomen. De instelling **Fill rule** op het lijnpaneel bepaalt of overlappende contouren worden gevuld (*niet-nul*) of gaten vormen (*even-oneven*). De bewerkingen weigeren in plaats van te vernietigen: vraag om de doorsnede van twee vormen die niet overlappen en er verandert niets. De bewerkingen vernietigen nooit vormen: de doorsnede nemen van twee vormen die niet overlappen verandert niets. Tekst- en afbeeldingsvakken hebben geen omtrek, dus de bewerkingen slaan ze over.
+Het resultaat is een pad van bezierkrommen dat je met de pen kunt bewerken. Het oorspronkelijke splinetype is weg. Twee vormen die elkaar niet overlappen, hebben geen doorsnede, dus dan verandert er niets. Tekst- en afbeeldingsvakken hebben geen omtrek en worden overgeslagen.
+:::
 
 <!--i:eti-image-->
 ## Een afbeelding overtrekken
 
-Selecteer één afbeelding, klik erop met rechts en kies **Trace image…** om de afbeelding om te zetten in bewerkbare vormen. Kies een voorinstelling en druk op **Trace**:
+Klik met rechts op een afbeelding, kies **Afbeelding tracen…** en kies een voorinstelling. De vormen komen als groep boven de afbeelding, en de afbeelding blijft staan.
 
-- **Logo** vindt enkele effen kleuren en behoudt scherpe randen en zuivere cirkels en lijnen. Logo weigert een afbeelding met kleurverlopen of fototinten en vertelt waarom.
-- **Illustration** trekt meerdere kleuren over als gevulde vormen, vlakke illustraties of een geposteriseerde afbeelding.
-- **Line art** trekt donkere lijnen op een lichte pagina over als zwarte vormen.
-- **Centreline** trekt donkere lijnen over als afzonderlijke lijnen waarvan je de dikte kunt wijzigen.
+| Voorinstelling | Het best voor |
+|---|---|
+| **Logo** | Een paar effen kleuren met scherpe randen |
+| **Illustratie** | Vlakke illustraties in meerdere kleuren |
+| **Line art** | Donkere lijnen op een lichte pagina, als zwarte vormen |
+| **Centreline** | Donkere lijnen, als lijnen waarvan je de dikte kunt wijzigen |
 
-De vormen worden als groep boven de afbeelding toegevoegd en de afbeelding blijft staan. Verberg of verwijder de afbeelding om alleen de paden te zien. Het overtrekken draait op je apparaat als achtergrondtaak met een Cancel-knop, en er wordt niets geüpload. Een afbeelding van 1500 pixels duurt meestal één tot enkele seconden; een drukke foto duurt langer.
-
-Het overtrekken volgt wat het vak laat zien, dus bij een bijgesneden afbeelding (Cover) wordt alleen het zichtbare deel overgetrokken. Deze beperkingen gelden:
-
-- Afbeeldingen worden vóór het overtrekken verkleind tot maximaal 1500 pixels aan de lange zijde, dus randen worden tot op een fractie van die grootte geplaatst, niet van het origineel.
-- Eén overtrekbewerking maakt maximaal 1.500 vormen en 60.000 punten. Een foto overschrijdt die limiet meestal; Lolly Design meldt dat dan en verandert niets. Probeer Logo of Line art, of een eenvoudiger afbeelding.
-- Kleurverlopen worden banden met effen kleur en zachte schaduwen worden vormen met harde randen.
-- Hoekradius, een vormmasker en een effect op het afbeeldingsvak worden niet op de paden toegepast.
-- Dezelfde afbeelding en voorinstelling geven altijd dezelfde vormen.
-
-<!--i:eti-hexagon-->
-## Lijnen
-
-Een vak, een afbeelding, een tekenbord en een penpad kunnen elk een lijn hebben: een kleur, een breedte en een stijl (doorgetrokken, gestreept of gestippeld). De lijnrijen staan onder **Fill** in de Inspector, en de knop **Stroke** op de objectbalk opent ze.
-
-**Position** plaatst de lijn op de omtrek: **Inside**, **Centre** of **Outside**. Een vak krijgt standaard een lijn aan de binnenkant, zodat het de buitenrand behoudt die je tekende. Een penpad krijgt een lijn gecentreerd op zijn curve. Bij een gecentreerde lijn of een lijn aan de buitenkant blijven de vulling, afbeelding en tekst binnen de binnenrand van de lijn, en blijft de selectieomtrek op de rand van het vak. Een open pad heeft geen binnenkant, dus zijn lijn is altijd gecentreerd. De lijn van een tekenbord blijft altijd binnen de pagina, omdat de paginarand de exportrand is.
-
-**Lijn per zijde.** Op een rechthoek, een afgerond vak, een pilvorm of een tekenbord toont de schakelaar naast de breedte vier breedtes: **Top**, **Right**, **Bottom** en **Left**. Zet één zijde op 0 om die te verbergen, voor een scheidingslijn of onderstreping zonder tweede vorm. De schakelaar toont of verbergt alleen de vier cellen en verandert nooit een waarde. Zolang de zijden verschillen, toont de breedte **Mixed**; typ daar een breedte om alle vier de zijden in te stellen. Alle zijden delen de kleur, positie en stijl. Afgeronde hoeken buigen mee met de breedtes ernaast, zoals een CSS-rand dat doet. Ellipsen, cirkels en penpaden hebben overal dezelfde lijndikte.
-
-::: details Hoe elk formaat een lijn meeneemt
-| Formaat | Positie | Per zijde |
-|---|---|---|
-| SVG, PDF, PNG en de andere afbeeldingen | Exact. Een lijn aan de binnen- of buitenkant van een penpad wordt tweemaal zo breed getekend en aan één kant van de omtrek afgeknipt. | Een doorgetrokken lijn is exact, als één vorm tussen de buiten- en binnenrand van de lijn. Een gestreepte of gestippelde lijn wordt als streepjes langs elke zijde getekend in SVG en als doorgetrokken lijn in PDF. |
-| Penpot | Binnen, midden en buiten gaan mee als lijnuitlijning van Penpot. Een tekenbord is altijd `inner`. | Penpot 2.19 of nieuwer leest de vier breedtes rechtstreeks. Penpot 2.18 tekent de bovenste breedte rondom, en Penpot 2.17 of ouder weigert een bestand met breedtes per zijde. |
-| PowerPoint | PowerPoint tekent een lijn gecentreerd op de rand van de vorm. Midden is exact. Buiten verplaatst de vorm met de helft van de breedte naar buiten, zodat de lijn van PowerPoint buiten het vak ligt. Binnen behoudt de gecentreerde lijn die oudere exports schreven. | De lijn wordt een afzonderlijke vorm (de ring tussen de buiten- en binnenrand), boven een vorm zonder lijn. |
-| dotLottie | Lottie-lijnen zijn gecentreerd, dus een vak met een lijn aan de buitenkant of een penpad met een lijn aan de binnen- of buitenkant wordt met een melding geweigerd. | Geweigerd met een melding. |
+::: details Grenzen van tracen
+- Het tracen gebeurt op je apparaat en je kunt het afbreken. Een afbeelding van 1500 pixels duurt meestal een tot enkele seconden. Een drukke foto duurt langer.
+- Afbeeldingen worden vooraf verkleind tot maximaal 1500 pixels aan de lange zijde.
+- Je krijgt maximaal 1.500 vormen en 60.000 punten. Een foto gaat daar meestal overheen, en dan verandert er niets. **Logo** weigert ook een afbeelding met verlopen of fototonen. Probeer dan Line art of een eenvoudigere afbeelding.
+- Van een bijgesneden afbeelding wordt alleen het zichtbare deel getraceerd.
+- Verlopen worden banen in effen kleuren, en zachte schaduwen worden vormen met een harde rand.
+- De hoekradius, een vormmasker en een effect op het afbeeldingsvak tellen niet mee.
 :::
 
-Een halftransparante gecentreerde lijn laat door zijn binnenste helft de pagina zien, niet de vulling, op het canvas en in elke export. Een geïmporteerd Penpot-bestand behoudt de uitlijning en breedtes per zijde van elke lijn. De `strokeAlign` en afzonderlijke lijndiktes van een Figma-bestand worden ook overgenomen.
+<!--i:eti-hexagon-->
+## Lijnen, tekst met verloop en getegelde afbeeldingen
 
-## Verlopen, contouren en tegels
+Deze bediening staat in de Inspecteur als er een vak is geselecteerd.
 
-Kies voor tekst **Gradient** of **Outline** in het infovenster. Kies **Tile** bij **Image fit** om een afbeelding te herhalen.
+::: details Lijnen
+Een vak, een afbeelding, een artboard en een penpad kunnen elk een lijn hebben met een kleur, een breedte en een stijl: doorgetrokken, gestreept of gestippeld. De bediening staat onder **Vulling**, en de knop **Lijn** in de objectbalk opent die.
+
+**Positie** is **Binnen**, **Midden** of **Buiten**. Een vak begint met een lijn aan de binnenkant en een penpad met een lijn in het midden. Bij een open pad ligt de lijn altijd in het midden, en bij een artboard altijd aan de binnenkant.
+
+**Vier breedtes.** Bij een rechthoek, een afgerond vak, een pil of een artboard toont de knop naast de breedte **Boven**, **Rechts**, **Onderkant** en **Links**. Zet een zijde op 0 om die te verbergen. Zolang de zijden verschillen, staat er **Gemengd** bij de breedte. Typ je daar een getal, dan geldt het voor alle vier. Ellipsen, cirkels en penpaden hebben één breedte.
+
+Bij een doorschijnende lijn in het midden zie je de pagina door de binnenste helft. Lijnen in bestanden van Penpot en Figma houden bij het importeren hun positie en hun vier breedtes.
+:::
+
+::: details Tekst met verloop, tekstomtrek en getegelde afbeeldingen
+**Tekst met verloop.** Selecteer een tekstlaag en druk in het onderdeel **Tekst** op **Verloop** naast **Kleur**. Sleep de kleurpunten op het canvas of stel ze in het paneel in. **Geen verloop** zet de effen kleur terug. Het verloop loopt over het hele tekstblok.
+
+**Tekstomtrek.** **Omtrek** in hetzelfde onderdeel heeft een kleur en een breedte. **Outline position** is **Buiten** of **Midden**. Tekst met verloop heeft altijd een omtrek aan de buitenkant, behalve als de woorden op de tijdlijn één voor één verschijnen. Dan ligt de omtrek in het midden.
+
+**Getegelde afbeeldingen.** Zet **Afbeelding passend maken** op **Tile** en de afbeelding herhaalt zich in het vak. **Tile width** is de breedte van één herhaling in px. Bij 0 geldt de eigen grootte van de afbeelding. **Tile direction** herhaalt in beide richtingen, horizontaal of verticaal. **Afbeeldingspositie** plaatst de eerste herhaling. Een video, een Lottie-animatie of een geanimeerde SVG kun je niet tegelen.
+
+Staat **Schaal** aan, dan veranderen de omtrek en de tegelbreedte mee met het object.
+:::
+
+::: details Lijnen per bestandsformaat
+| Formaat | Positie | Vier breedtes |
+|---|---|---|
+| SVG, PDF, PNG en andere afbeeldingen | Exact. | Een doorgetrokken lijn is exact. Een gestreepte of gestippelde lijn heeft in SVG streepjes langs elke zijde en is in PDF doorgetrokken. |
+| Penpot | Exact. De lijn van een artboard ligt altijd aan de binnenkant. | Penpot 2.19 of nieuwer leest de vier breedtes. Penpot 2.18 tekent rondom de bovenste breedte. Penpot 2.17 of ouder weigert het bestand. |
+| PowerPoint | Midden en buiten zijn exact. Een lijn aan de binnenkant wordt in het midden getekend. | De lijn wordt een aparte vorm. |
+| dotLottie | Een vak met een lijn aan de buitenkant of een penpad met een lijn aan de binnen- of buitenkant wordt met een melding geweigerd. | Geweigerd met een melding. |
+:::
+
+::: details Tekst met verloop en tegels per bestandsformaat
+| Formaat | Tekst met verloop en omtrek | Getegelde afbeelding |
+|---|---|---|
+| PNG en andere afbeeldingen | Zoals op het canvas. | Zoals op het canvas. |
+| SVG | Een verloop op de letters als omtrek. Met **Convert paths** uit blijft de tekst bewerkbaar. Een kegelvormig verloop wordt de effen kleur van de laag. | Een patroon, met de afbeelding één keer in het bestand. Een vectorafbeelding blijft vector. |
+| PDF | Een vectorverloop en een vectoromtrek. | Elke herhaling staat als afbeelding op de pagina. |
+| PowerPoint | Geen bewerkbaar onderdeel van de presentatie. | Geen bewerkbaar onderdeel van de presentatie. |
+:::
 
 <!--i:eti-box-->
 ## 3D-scènes en tools in een ontwerp
 
-Een vak kan meer dan een afbeelding bevatten. Een 3D-scène of tool bewaart een recept, geen gerenderde afbeelding, zodat het vak opnieuw wordt getekend op elke grootte en elk moment waar het document om vraagt. Een update van de bron bereikt elk ontwerp dat de bron gebruikt.
+Een vak kan een tool bevatten. De brug in de poster bovenaan deze pagina is een foto in de tool Filter. Je kunt de rasterpunten wijzigen zonder de poster te verlaten.
 
 ### 3D-scènes
 
-Kies **3D scene** in het toevoegmenu van de toolbalk en sleep een kader. Lolly 3D Studio opent op het nieuwe vak en je instellingen daar keren terug naar het canvas. **Edit in 3D Studio** in de sectie **3D scene** van de Inspector opent de studio opnieuw. [Een scène in Lolly Design plaatsen](/info/3d-studio.html#place-a-scene-in-lolly-design) behandelt posters, de tijdlijn, exporteren en delen.
+Druk op **Vak toevoegen**, kies **3D-scène** en sleep een kader. Lolly 3D Studio opent in het nieuwe vak. Met **Bewerken in 3D Studio** in de Inspecteur open je de studio opnieuw. [Een scène in Lolly Design plaatsen](/info/3d-studio.html#place-a-scene-in-lolly-design)
 
 ### Tools in een ontwerp
 
-Kies **Image** in het toevoegmenu van de toolbalk, sleep een kader en kies een tool op het tabblad **Tools** van de kiezer. De tool vult het kader met zijn standaardinstellingen, en de Inspector opent op een sectie **Tool** met de bediening van de tool. Verander een veld en het vak wordt even later bijgewerkt, als één undo-stap. **Image fit** en **Image position** werken zoals bij elke afbeelding, en **Replace with another tool or image** vervangt de inhoud van het vak.
+Druk op **Vak toevoegen**, kies **Afbeelding** en sleep een kader. Kies in de kiezer een tool op het tabblad **Tools**. De bediening van de tool staat in het onderdeel **Tool** van de Inspecteur.
 
-**Tools die bewegen** spelen af binnen het vak. Een illustratie met een lus herhaalt zich op het canvas, volgt de afspeelkop zodra de tijdlijn open is en exporteert beeld voor beeld naar GIF, MP4 of WebM. Wanneer de tool zijn luslengte opgeeft, krijgt het vak een clip van die lengte, zodat een video hele lussen bevat. Een clip waarvan je de timing hebt aangepast behoudt je timing. De beweging van de tool uitzetten maakt van het vak een stilstaande afbeelding.
+::: details Tools die bewegen
+Een tool met een loop herhaalt zich op het canvas, volgt de afspeelkop als de tijdlijn open is en wordt beeld voor beeld geëxporteerd.
+
+- Heeft de tool een looplengte, dan krijgt het vak een clip van die lengte. Een clip waarvan je de timing hebt aangepast, houdt jouw timing.
+- Een tool die één keer speelt, zoals Quote, krijgt een clip die even lang is als de binnenkomst en de tijd dat het beeld blijft staan.
+- Zet de beweging van de tool uit voor een stilstaand beeld.
+- Met **Snelheid**, **Intrimmen** en **Lengte** pas je de timing van de tool aan, zoals bij elke andere clip.
+- Een video, GIF, APNG, geanimeerde WebP en SVG behouden de beweging. PNG, JPG, PDF en HTML tonen het voltooide beeld. Heb je de afspeelkop verplaatst, dan toont een stilstaand beeld dat moment.
+- Een Lottie-export weigert het vak en noemt de naam ervan.
+:::
 
 <!--i:eti-film-->
 ## Tijdlijn (Sequence)
 
-**Sequence** is de tijdlijn van Lolly Design, vastgezet onder het tekenbord. Elk vak kan op een bepaald moment starten, een bepaalde duur hebben en met een animatie verschijnen en verdwijnen.
-
-Het sjabloon **Video** van Lolly Design begint met een korte sequentie: twee tekstkaarten met timing op de sequentierij en daaronder een procedureel gegenereerde muzieklaag.
+Druk op de gereedschapsbalk op **Tijdlijn**. Elk vak kan op een bepaald moment beginnen, een tijd duren en met een animatie verschijnen en verdwijnen. Het sjabloon **Video** bevat een korte sequence met muziek die je kunt bewerken.
 
 ![De Sequence-tijdlijn: de afspeelbediening, de liniaal, een overlaybaan, de magnetische sequentierij met zijn clips en chips op de overgangen en de strook Always on](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.tl-panel%7Bheight%3A252px!important%7D&cropSelector=.tl-panel&format=svg&walker=1&tolerance=0.03&dark=1&filename=seq-studio-timeline)
 
-Er zijn twee soorten rijen:
+- **De sequence-rij** houdt clips aaneengesloten. Sleep een clip om de volgorde te wijzigen.
+- **Overlaysporen** bevatten een logo, een ondertitel of een titel op een eigen moment.
+- **Altijd aan** toont de vakken zonder timing.
 
-- De **sequentierij** is magnetisch. Clips sluiten op elkaar aan, slepen verandert hun volgorde en verwijderen sluit het gat. Dit is de basis.
-- **Overlaybanen** zijn vrij. Een naambalk, logo of bijschrift zweeft op zijn eigen moment boven de basis, elk in zijn eigen baan.
-- Daaronder bevat **Always on** vakken zonder timing, die de hele tijd zichtbaar zijn. De `+` op een chip verplaatst er een naar een baan; **Make always on** stuurt het terug.
+Sleep een van de uiteinden van een clip om die bij te snijden. Druk op `S` om een clip bij de afspeelkop te splitsen. [De sequence-editor](/info/sequence-editor.html) gaat over monteren en geluid, en [Animeren](/info/animating.html) over keyframes, veren en de camera.
 
-Terwijl de tijdlijn open is, besturen Space en de pijltjestoetsen de afspeelkop. Een compositie die al timing heeft opent de tijdlijn automatisch.
+::: details Overgangen, voice-overs en video exporteren
+- **Overgangen.** **Animate in** en **Animate out** hebben voorinstellingen zoals Fade, Pop, Rise, de vier Slides, Zoom, Tilt en Spin. Tussen twee clips op de sequence-rij druk je op de ronde knop bij de overgang en kies je **Knip** of **Crossfade**.
+- **Lengte, Intrimmen en Snelheid** (×0,25 tot ×4) staan in de Inspecteur. Een clip op de sequence-rij heeft geen veld **Start**, omdat de rij de volgorde bepaalt.
+- **Splitsen** heeft een clip met een ingestelde **Lengte** nodig. De achtergrondmuziek van het sjabloon Video kun je dus niet splitsen.
+- **Uitlijnen op randen** staat standaard aan. Houd Alt ingedrukt om vrij te slepen.
+- **Opnemen.** De tijdlijn kan een voice-over of een video opnemen. De opname wordt als je eigen asset bewaard en begint bij de afspeelkop.
+- **Exporteren.** Lolly tekent elk frame op het exacte moment, dus een trage computer slaat geen frames over. Een sequence kan maximaal één uur duren. GIF en geanimeerde PNG houden elk frame in het geheugen, dus gebruik ze voor korte clips. Een export als stilstaand beeld neemt [het frame bij de afspeelkop](/info/exporting.html#stills-from-a-timed-composition).
+- Het **audiospoor** in het exportpaneel is aparte achtergrondmuziek onder de hele clip.
+:::
 
-**Bewerken.** Sleep het midden van een clip om hem te verplaatsen, sleep bij een van de uiteinden om hem bij te snijden en druk op **Split at playhead** (of `S`) om hem in tweeën te knippen. Splitsen vereist een clip met een ingestelde **Length** en de afspeelkop een stukje binnen de clip, dus een clip zonder vast einde, zoals de achtergrondmuziek, kan niet worden gesplitst. **Snap to edges** staat standaard aan en lijnt uit op clipranden, de afspeelkop en hele seconden. Houd Alt ingedrukt om zonder uitlijnen te slepen. Elke sleepbeweging is één undo-stap en het voorbeeld tijdens het slepen komt overeen met het resultaat.
-
-Selecteer een clip en de Inspector biedt dezelfde bewerkingen als getallen: **Length**, **Trim in** (hoe ver in de bron de clip begint), **Speed** van ×0.25 tot ×4, **Animate in** en **Animate out** met hun duur en **Mute clip**. Een clip op de magnetische rij heeft geen veld **Start**, omdat de rij de volgorde bepaalt.
-
-**Transitions** zijn voorinstellingen: Fade, Pop, Grow, Rise, Drop, de vier Slides, Zoom in en out, Tilt, Swoop, Spin, Drift of **Cut (no animation)**. Afstanden schalen mee met het object, zodat één voorinstelling werkt op een beeldvullende kaart en op een kleine badge. Tussen twee clips op de sequentierij kies je met een **chip op de overgang** **Cut** of **Crossfade**. Open de chip opnieuw om de **Length (ms)** in te stellen en druk dan op **Done**. Bij een crossfade speelt de eerste clip voorbij het knippunt door en vervaagt hij terwijl de volgende verschijnt, in het voorbeeld en in het bestand.
-
-**Geluid.** Een **Audio**-clip staat op de tijdlijn met een golfvorm, bijsnijden en dempen. De gegenereerde achtergrondmuziek van het Video-sjabloon wordt tijdens het exporteren gesynthetiseerd, dus de balk blijft vlak en stil totdat je rendert. Druk op de microfoon om **een voice-over op te nemen** op de tijdlijn, met een aftelling en een niveaumeter. De opname wordt als je eigen asset opgeslagen bij de afspeelkop. De cameraknop naast de microfoon **neemt op dezelfde manier een video op**, bijgesneden tot het tekenbord, zodat een collega via een gedeelde link een clip kan toevoegen. Selecteer een clip met geluid om de strip onder de tijdlijn te openen voor volume, pan, EQ, toonhoogte, normaliseren en effecten zoals **Voice cleanup**. [Geluid](/info/sequence-editor.html#sound) in de gids voor de sequentie-editor behandelt de strip. De **Audio track** van het exportpaneel staat hier los van: één achtergrondtrack onder de hele clip, met fade en ducking.
-
-![De tijdlijn met de muziekclip geselecteerd: de strip loopt langs de onderkant met Speed, Fades, Volume, Pan, EQ, Pitch, Normalize volume en het Effect-slot](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fbx%3Dt1%252Ctext%252C200%252C140%252C1500%252C220%252C0%252Crect%252C16%252C%252C100%252C%252Ccontain%252Cnormal%252CVoiceover%252520session%252C%25257Bcolor.semantic.text%25257D%252C48%252Ccenter%252Cmiddle%252C500%252Csans%252C1.12%252C0%252Ctrue%252Cfalse%252C%252C%252C8%252Cnone%252C00000055%252C0%252C0%252C10%252Ccenter%252Cfalse%252C%252C%252C0%252Cnonzero%252C0%252C3.3%252C0%252C1%252Cnone%252Cnone%252C400%252C400%252Cfalse%252Cseq%252C%252Cround%252Cround%252C%252C0%252C0%252C0%252C0%252C%252C%252C%252C0%252Ctrue%252Cnone%252Cnone%252C%252Cfalse%252C%252C%252C%252C0%252C%252C%252Cfalse%252C%252C%252C%252C%252Cfalse%252Cfalse%252C%252C1%252C%252Cfalse%252C%252C60%252C%252C%252C1%257Ea1%252Caudio%252C200%252C500%252C400%252C80%252C0%252Crect%252C16%252C%252C100%252Czzfxm%25253A7%25253Alofi%252Ccontain%252Cnormal%252C%252C%25257Bcolor.semantic.text%25257D%252C48%252Ccenter%252Cmiddle%252C500%252Csans%252C1.12%252C0%252Ctrue%252Cfalse%252C%252C%252C8%252Cnone%252C00000055%252C0%252C0%252C10%252Ccenter%252Cfalse%252C%252C%252C0%252Cnonzero%252C0%252C3.3%252C0%252C1%252Cnone%252Cnone%252C400%252C400%252Cfalse%252C%252C%252Cround%252Cround%252C%252C0%252C0%252C0%252C0%252C%252C%252C%252C0%252Ctrue%252Cnone%252Cnone%252C%252Cfalse%252C%252C%252C%252C0%252C%252C%252Cfalse%252C%252C%252C%252C%252Cfalse%252Cfalse%252C%252C1.3%252C%252Cfalse%252C%252C60%252C%252C%252C1%26_sel%3Da1&width=1440&height=900&dpi=192&waitMs=5000&waitSelector=.tl-clip&css=.tl-panel%7Bheight%3A300px%21important%7D&cropSelector=.tl-panel&walker=1&format=svg&dark=1&filename=tl-audio-strip&drive=click%3Abutton%3Ahas-text%28%22Inspector%22%29)
-
-**Renderen.** Een bewegingsexport tekent, decodeert en codeert elk beeld op een exact tijdstip, zodat het bestand niet afhangt van de snelheid van je apparaat. MP4 en WebM hebben in de praktijk geen limiet op het aantal beelden. De lengte van de tijdlijn bepaalt de duur, tenzij je er zelf een invoert. Content Credentials worden toegevoegd zoals bij elke andere export. Een stilstaande export geeft het beeld bij de afspeelkop, of een contactblad via het veld **Frames**; zie [Stilstaande beelden uit een getimede compositie](/info/exporting.html#stills-from-a-timed-composition). Een sequentie is beperkt tot één uur. GIF en geanimeerde PNG houden elk beeld in het geheugen en zijn dus geschikt voor korte clips. **Record live** is hier verborgen ten gunste van beeld voor beeld renderen.
-
-**Keyframes, diepte en een camera.** Een overgang animeert een clip wanneer die verschijnt en verdwijnt. Om een vak binnen een clip een pose te geven (laten drijven, vervagen, onscherp maken, van de pagina optillen en weer neerzetten), selecteer je de clip en druk je op **+Keyframe**: de ruit bij de tools van de tijdlijn, de ruit op de objectbalk van het canvas of **Shift+K** met de focus op de tijdlijn. De positie van de afspeelkop bepaalt welke pose je volgende bewerking vastlegt. Dezelfde keyframes geven een getimede compositie een camera die dichterbij komt, pant en de scherpstelling verlegt. Een easing kan een [veer](/info/animating.html#springs) zijn of een curve die je design system definieert, en door de grepen van een positiekeyframe te slepen buig je het [bewegingspad](/info/animating.html#edit-the-motion-path) op het canvas. [Animeren](/info/animating.html) is de volledige gids en [De sequentie-editor](/info/sequence-editor.html) behandelt selectie, onion skin, splitsen, bijsnijden en markeringen.
-
-<!--i:eti-checklist-->
+<!--i:eti-circle-check-->
 ## Voordat je exporteert
 
-De kaart **Before you export** controleert je document voordat je het bestand verstuurt. De kaart verschijnt in de sectie **Document** van de Inspector en in het exportpaneel.
+De kaart **Voordat je exporteert** noemt afgekapte tekst, zwak contrast, lettertypen die niet in het bestand kunnen en kleuren buiten je design system. De kaart staat in het onderdeel **Document** van de Inspecteur en in het exportpaneel. Geen enkele melding blokkeert **Downloaden**.
 
-De kaart leest de opgeslagen laagstructuur en controleert daarna het volledig gerenderde canvas op afgekapte tekst en contrast tussen effen kleuren. De kaart vraagt het lettertyperegister dat voor SVG- en PDF-contouren wordt gebruikt of elk tekstsegment lettertypebytes heeft die kunnen worden ingesloten. Tekst die een [reservelettertype](/info/fallback-fonts.html) in de export tekent, telt als gedekt. Een schrift zonder reservelettertype, of een Chinees, Japans of Koreaans teken buiten de tekensets van die lettertypen, wordt nog steeds gemeld. Afbeeldingsachtergronden en kleurverlopen worden vermeld als visuele controles, zonder verzonnen contrastscore.
+::: details Een compositie vergelijken met het design system
+In het exportpaneel vergelijkt de kaart kleuren, lettertypen en beeldassets met je design system. Een afwijkende waarde kan bewust gekozen zijn. Een afbeelding van buiten het design system is iets om na te kijken.
 
-### Een compositie toetsen aan het design system
+Is er een voorstel voor een kleur of lettertype, dan past de knop alleen die ene laag aan. Met **Ongedaan maken** krijg je de laag terug zoals hij was. Een vergrendelde laag, of een laag die je daarna hebt gewijzigd, houdt zijn waarde. Verlopen, effecten, de inhoud van geneste tools en rechten worden niet vergeleken.
+:::
 
-De kaart in het exportpaneel vergelijkt de compositie ook met je design system, met dezelfde versie van het design system die de render gebruikt. Ze controleert ingestelde kleuren, tokenaliassen, lettertypekeuzes en afbeeldingsasset-id's. Een aangepaste waarde kan opzettelijk zijn en een afbeelding buiten de opgegeven merkassets is een punt ter beoordeling, geen verboden afbeelding.
+::: details Eigen regels en het schrijfsignaal
+**Eigen regels.** De kaart in het exportpaneel toetst elke laag aan de regels in je design system, zoals tekstdikte, kleurcombinaties of het logo voor een achtergrond. Een verplichte regel geeft een waarschuwing en een adviesregel een opmerking. Een regel die deze build niet kan controleren, staat er als niet gecontroleerd. In [Regels](/info/brand-studio.html#rules) staan ze allemaal, en `lolly check` past dezelfde regels toe op een opgeslagen document. In een partnerprogramma van Lolly Work toetst de kaart ook de logo's van een partner aan de [partnerkit](/info/manage/partner-programmes.html#partner-kits).
 
-Waar een kleur- of lettertypesuggestie bestaat, wijzigt de bijbehorende knop die ene laag en herstelt **Undo** het origineel. Een oude suggestie overschrijft nooit een vergrendelde of inmiddels gewijzigde laag. De vergelijking laat kleurverlopen, effecten, inhoud van geneste tools, rechten en subjectieve kwaliteit buiten beschouwing. Geen enkele controle blokkeert Download.
+**Schrijfsignaal.** De kaart geeft een niveau (geen, zwak, opvallend of sterk), een score tot 100 en maximaal drie gemarkeerde zinsdelen. De score telt patronen die vaak voorkomen in gegenereerde tekst. Het is een signaal en zegt niet wie de woorden heeft geschreven. **De tekst openen in Verify** geeft de volledige uitslag. [AI-bewijs in Lolly Verify](/info/verify-ai-evidence.html)
 
-### Werkafspraken en het schrijfsignaal
+Verborgen lagen doen bij geen van beide controles mee. Een agent in het open document krijgt hetzelfde rapport ([Agents in een open document](/info/open-document-agents.html)).
+:::
 
-De kaart in het exportpaneel controleert ook, laag voor laag, de werkafspraken in je design system, zoals tekstgewicht en uitlijning, goedgekeurde kleurencombinaties of een logo per oppervlak. Elke bevinding toont de naam van de laag boven de regel. Een bevinding bij een verplichte regel is een waarschuwing en een bevinding bij een adviesregel is een opmerking. Een logobevinding vermeldt de naam van elk logo uit de catalogus. Een regel waarvoor deze build geen controle heeft, wordt vermeld als niet gecontroleerd, nooit als nageleefd. [Regels](/info/brand-studio.html#rules) somt de regels op en `lolly check` past dezelfde regels toe op een opgeslagen document. In een partnerprogramma van Lolly Work toetst de kaart de merktekens van een partnerbedrijf ook aan de [partnerkit](/info/manage/partner-programmes.html#partner-kits) en vermeldt ze wat ze niet kon meten.
-
-Dezelfde kaart toont het schrijfsignaal voor de tekst die het document tekent: de categorie (geen, zwak, opvallend of sterk), dan de zin van Lolly Verify met de score op 100 en maximaal drie gemarkeerde formuleringen, elk met de laag waarin ze staan. **Open the text in Verify** brengt die tekst naar [Lolly Verify](/#/verify) voor de volledige analyse. [AI-aanwijzingen in Lolly Verify](/info/verify-ai-evidence.html) legt uit wat de score meeweegt. De score is een signaal, geen oordeel. De score telt patronen die vaak voorkomen in gegenereerde tekst en kan niet bepalen wie de woorden schreef. Verborgen lagen blijven bij beide controles buiten beschouwing en de kaart vermeldt hoeveel dat er zijn.
-
-Bevindingen bij verplichte werkafspraken en een sterk schrijfsignaal tellen mee voor het totaal "te herstellen" op de kaart. Adviesbevindingen tellen als aandachtspunten. Bevindingen blokkeren nooit: Download blijft beschikbaar en er is niets om te negeren of als uitzondering vast te leggen. Een agent die in het geopende document werkt, krijgt hetzelfde rapport via zijn sitetools ([Agents in een geopend document](/info/open-document-agents.html)).
-
-::: note Drukwerkcontroles vereisen een feature flag
-De drukwerkcontroles (afloop, resolutie, inktdekking en aantal platen) komen op dezelfde kaart wanneer je **Settings → Feature flags → Print preflight** aanzet. In andere tools verschijnt de kaart alleen als die vlag aanstaat. [Een bestand exporteren](/info/exporting.html) beschrijft de drukwerkcontroles.
+::: details Lettertypen, grote letters en drukcontroles
+- **Lettertypen.** Tekst die met een [reservelettertype](/info/fallback-fonts.html) wordt getekend, telt als gedekt. Een schrift zonder reservelettertype wordt gemeld. Tekst op een afbeelding of verloop staat in de lijst, zodat je die op het oog kunt controleren.
+- **Grote letters.** Bij koppen vanaf 48 px meldt de kaart in het exportpaneel letters die langs een gedeelde rand niet uitlijnen, ongelijke ruimte tussen letters en een kop die als miniatuur slecht leesbaar is. Deze drie zijn een advies.
+- **Drukcontroles** (afloop, resolutie, inktdekking en aantal drukplaten) komen erbij als je in **Instellingen**, onder **Extra opties**, **Print-preflight** aanzet. In andere tools verschijnt de kaart alleen als die instelling aanstaat. [Een bestand exporteren](/info/exporting.html) beschrijft de controles.
 :::
 
 <!--i:eti-monitor-->
 ## Presenteren
 
-Een Lolly Design-document dat uit tekenborden bestaat, is een deck. Druk op **Present** in de bovenbalk en elk tekenbord wordt een schermvullende dia, in de volgorde waarin de tekenborden op het canvas staan.
+Zet het menu naast de naam van het document op **Dia's** en druk op **Presenteren**. Elk artboard wordt een dia op volledig scherm. Open deze dia, voeg een artboard toe en presenteer.
 
-Op de knop staat **Preview** totdat de **Design outcome** van het document **Slides** is. Het deck draait op een kopie van de gerenderde tekenborden, dus wanneer je het verlaat keer je terug naar waar je was.
+::: try afternoon-slide
+:::
 
-De pijl naast **Present** opent **Present from this slide**, **Speaker view**, **Present with camera**, **Narrate**, **Auto-advance slides**, **Loop the deck (kiosk)** en **Export slides as video**.
-
-| Toets | Wat hij doet |
+| Toets | Wat er gebeurt |
 |---|---|
-| **Space**, `→`, **Page Down** | Volgende stap of dia (of klik op de strook aan de rechterrand) |
-| `←`, **Page Up** | Terug (of klik op de strook aan de linkerrand) |
-| **Home**, **End** | Eerste of laatste dia |
-| `O` | Overzicht: elk tekenbord in je canvasindeling; klik op een tekenbord om het te openen |
-| `S` | Sprekersweergave: huidige dia, volgende dia, notities en een klok in een tweede venster |
-| `B` | Zwart scherm; elke toets brengt de dia terug |
-| `F` | Terug naar volledig scherm |
-| `K` | Een kioskdeck pauzeren of herstarten |
-| **Escape** | Eén niveau terug: van overzicht naar deck, van deck naar editor |
+| **Spatie** of `→` | Volgende stap of dia |
+| `←` | Terug |
+| `S` | Sprekersweergave met de volgende dia, je notities en een klok |
+| `O` | Overzicht van alle dia's |
+| `B` | Zwart scherm |
+| **Escape** | Terug naar de editor |
 
-Een kleine bedieningsbalk verschijnt wanneer je de aanwijzer beweegt en verdwijnt wanneer je stopt. Als de browser de sprekerspop-up blokkeert, opent de sprekersweergave als een paneel over het deck. Notities horen bij elk tekenbord en verschijnen nooit op de dia.
+::: details Meer toetsen, en vegen op een aanraakscherm
+De pijl naast **Presenteren** opent de sprekersweergave, voice-over, automatisch doorgaan, een lus voor kiosken en export als video.
 
-Veeg op een aanraakscherm naar links voor de volgende stap of dia en naar rechts om terug te gaan. Een overgang **Slide** of **Fade** volgt je vinger en wordt voltooid wanneer je loslaat. Een overgang **Cut**, **Morph** of **Fly between artboards** wordt volledig afgespeeld wanneer je loslaat. Een korte, langzame veeg verandert niets. Webpaginavakken, videobediening, vakken waarin je kunt scrollen en geselecteerde tekst houden hun eigen gebaren, dus een veeg begint daar nooit. Verticaal scrollen en knijpzoomen werken zoals gewoonlijk. Bij verminderde beweging verandert de dia nog steeds, maar volgt hij je vinger niet.
+Ook met **Page Down** en **Page Up** ga je vooruit en terug, en met **Home** en **End** ga je naar de eerste en de laatste dia. `F` keert terug naar volledig scherm en `K` pauzeert een kioskpresentatie. Blokkeert de browser het pop-upvenster voor de spreker, dan opent de sprekersweergave over de presentatie. Notities verschijnen nooit op de dia.
 
-- **Verschijnstappen.** Klik met rechts op een vak en kies **Reveal at step 1**, **2** of **3** in plaats van **Always visible**. Het vak verschijnt wanneer je naar die stap gaat. Vakken met hetzelfde nummer verschijnen samen.
-- **Kiosk.** Geef een tekenbord een **Length** en het deck blijft daar zo lang staan en gaat dan verder, met een dunne voortgangsbalk. Voeg `kiosk` toe aan de link om het deck aan het einde te herhalen, voor informatie- of reclameschermen.
-- **Stapels subdia's.** Klik met rechts op een tekenbord en kies **Stack under the previous slide** om er een stap van die dia van te maken. Het overzicht toont één kaart en de rij **Stack** in de Inspector vermeldt bij welke dia het tekenbord hoort.
-- **Morph.** Wanneer opeenvolgende dia's allebei een vak met dezelfde **Morph match**-naam bevatten (zoals `hero`), verplaatst de overgang dat vak, wijzigt het formaat en kleurt het opnieuw in plaats van direct te wisselen. Een **Morph**-overgang voor het hele deck doet hetzelfde voor elk overeenkomend paar.
-- **Vertelling.** De **Speaker notes** van elk tekenbord kunnen worden voorgelezen. Kies in de sectie **Document** van de Inspector een **Voice**, eventueel een tweede stem bij **Blend with**, de **Speed** en een **Lead-in** en **Tail** in milliseconden. **Show captions when presenting** toont de woorden terwijl ze worden uitgesproken. De stem draait op je apparaat. Dezelfde notities worden de soundtrack van een video-export, dia-audio in een PowerPoint-export en de film met vertelling in een [SCORM-pakket](/info/create/exporting.html#scorm-course-packages).
+Veeg naar links voor de volgende stap en naar rechts om terug te gaan. Vakken met een webpagina, videobediening, vakken die scrollen en geselecteerde tekst houden hun eigen gebaren. Staat minder beweging aan, dan wisselt de dia zonder je vinger te volgen.
+:::
 
-Het deck is ook een link. `?present` opent het deck en `s=` kiest de dia: een positie, een tekenbord-id of `id.step` voor een opbouwstap. Het adres volgt de huidige dia, dus de link die je verstuurt opent op die dia. [Gereserveerde URL-parameters](/info/url-parameters.html#what-happens-on-open) documenteert beide.
+::: details Onthullen in stappen, morph, kioskpresentaties en voice-over
+- **Onthullen in stappen.** Klik met rechts op een vak en kies **Onthullen bij stap** 1, 2 of 3. Vakken met hetzelfde nummer verschijnen samen.
+- **Kiosk.** Geef een artboard een **Lengte** en de presentatie gaat na die tijd verder. **Herhaal de presentatie (kiosk)**, of `kiosk` in de link, begint aan het einde opnieuw.
+- **Stapels.** Klik met rechts op een artboard en kies **Stapel onder de vorige dia** om van het artboard een stap van die dia te maken.
+- **Morph.** Geef een vak op twee dia's dezelfde naam bij **Morphing-match**. Tussen die dia's verandert het vak van plaats, grootte en kleur.
+- **Voice-over.** Lolly leest de **Sprekersnotities** van elk artboard op je apparaat voor. In het onderdeel **Document** van de Inspecteur stel je de **Stem** in, een tweede stem bij **Mengen met**, de **Snelheid**, de **Inleiding** en de **Staart**. **Ondertitels tonen tijdens presenteren** toont de woorden. Dezelfde notities worden het geluid van een video, het geluid bij de dia's in een PowerPoint-bestand en de film in een [SCORM-pakket](/info/exporting.html#scorm-course-packages).
+:::
 
-**Present with camera** plaatst je camera, een logo en een naambijschrift over de dia's, met privébediening en opgeslagen scènes; zie [Presenteren met camera](/info/presenting.html). Een **Web page**-vak kan tijdens een presentatie de bediening van de klikker overnemen wanneer je **Make interactive** in de Inspector van het vak aanzet. Bij de stap **Focus on click** bedienen Up en Down de pagina terwijl Next verdergaat met het deck. [Live pagina's die de klikker overnemen](/info/interactive-pages.html) behandelt focusstijlen, scrollstops en goedkeuring van sites.
+::: details Links naar een dia, je camera en live webpagina's
+- Voeg `?present` toe aan een link om de presentatie te openen, en `s=` om de dia te kiezen op positie, artboard-id of `id.step`. Het adres volgt de dia waar je bent. [Gereserveerde URL-parameters](/info/url-parameters.html#what-happens-on-open)
+- **Presenteren met camera** zet je camera, een logo en je naam over de dia's. [Presenteren met camera](/info/presenting.html)
+- Een vak met een **Webpagina** kan op de clicker reageren als **Interactief maken** aanstaat. [Live pagina's die de clicker overnemen](/info/interactive-pages.html)
+:::
 
 <!--i:eti-map-pin-->
 ## Waar je verder kunt
 
-- **[Tekst in Lolly Design](/info/text-composition.html)**: tekst op het canvas bewerken, artikelen door kaders laten doorlopen en typografie.
-- **[Animeren](/info/animating.html)**: keyframes, diepte, de scènecamera en Lift-lagen.
-- **[Lolly Chart](/info/chart.html)**: een tabel getekend als vector-, statistisch, 3D- of filmisch diagram, dat een vak net als elke andere tool bevat.
-- **[Een ontwerp importeren](/info/design-import.html)**: open Figma-, Penpot-, Illustrator-, InDesign-, Affinity- en DXF-bestanden als bewerkbare vakken en montagetijdlijnen als een sequentie.
-- **[Een ontwerp delen met regels](/info/create-a-tool.html)**: maak van een Lolly Design-document een tool met alleen de invoer die je kiest.
-- **[Een bestand exporteren](/info/exporting.html)**: formaten, afmetingen, drukeenheden en video.
+- [Tekst in Lolly Design](/info/text-composition.html): tekstkaders, kolommen en typografie.
+- [Een ontwerp importeren](/info/design-import.html): open bestanden van Figma, Penpot, Illustrator, InDesign en Photoshop.
+- [Een ontwerp delen met regels](/info/create-a-tool.html): maak van een ontwerp een tool voor je team.
+- [Een bestand exporteren](/info/exporting.html): formaten, afmetingen en drukwerk.

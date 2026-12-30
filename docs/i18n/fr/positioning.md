@@ -60,7 +60,7 @@ Lolly place les règles de marque réutilisables dans l'outil : couleurs, police
 
 Vérifier un outil une fois facilite la production reproductible, car chaque sortie hérite de ses règles de mise en page. Le texte, les images importées et les droits d'utilisation peuvent encore demander une vérification, et Lolly Work fournit des catalogues partagés et des étapes d'approbation pour cela. Pour l'équipe créative, l'outil est un garde-fou : tu apportes toujours les données, le texte et l'image, et l'outil garde chaque résultat conforme à la marque.
 
-![Tout le travail de la personne qui produit : saisir les mots. La typographie, la couleur et l'espacement ont été fixés lors de la création de l'outil](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![L'outil Wordmark avec Form saisi dans la zone de texte et le logotype rose terminé à côté des commandes](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Trois autres différences :
 
@@ -75,7 +75,9 @@ Un design audacieux reste possible avec des garde-fous. Cette carte urbaine de q
 <!--i:eti-stamp-->
 ## Innover de façon probabiliste, passer à l'échelle de façon déterministe
 
-La plupart des discours sur la « création par IA » placent le modèle du mauvais côté d'une frontière ancienne. Les scribes et les enlumineurs en ont fixé le tracé. Tu travailles librement sur l'esquisse, où tout peut être essayé et rien n'est définitif. Puis tu passes à la presse à imprimer, qui fixe le résultat. L'art se trouvait dans les esquisses, et la presse permettait de le diffuser, et l'œuvre imprimée était digne de confiance parce que la presse tenait sa promesse à chaque tirage.
+**Lolly te fait économiser du temps, de l'attention et des tokens.** Un modèle d'IA peut aider pour le premier fichier, et un outil crée les autres sans lui.
+
+La plupart des discours sur la « création par IA » placent le modèle du mauvais côté d'une frontière ancienne. Les scribes et les enlumineurs l'ont tracée depuis longtemps. Tu travailles librement sur l'esquisse, où tout peut s'essayer et rien n'est définitif. Puis tu passes à la presse à imprimer, qui fixe le résultat. L'art était dans les esquisses, la presse servait à le diffuser, et l'on pouvait se fier à l'imprimé parce que chaque tirage était identique.
 
 Lolly est la presse. Apporte ce que tu veux aux idées, un modèle, un designer ou un croquis, mais dès qu'une idée doit devenir de nombreux fichiers, elle passe par un système qui produit le même rendu à chaque fois, à partir d'entrées que chacun peut relire. La comparaison ci-dessus porte en réalité sur qui rend cette étape définitive reproductible.
 
@@ -84,12 +86,12 @@ Lolly est la presse. Apporte ce que tu veux aux idées, un modèle, un designer 
 <!--i:eti-tag-->
 ## Gratuit pour toujours
 
-**Si le rendu se fait sur ton appareil, c'est gratuit pour toujours.** Le moteur, les interfaces hôtes, les outils et les formats sont open source, et une version publiée ne peut pas être reprise. Lolly Work est aussi open source. Une organisation paie l'infrastructure et l'exploitation qu'elle choisit, sans frais de licence logicielle par utilisateur ou par rendu en auto-hébergement. [Questions & réponses](/info/faq.html) raconte l'histoire derrière cette promesse.
+**Si le rendu se fait sur ton appareil, c'est gratuit pour toujours.** Le moteur, les shells, les outils et les formats sont open source, et une version publiée ne peut pas être reprise. Lolly Work est aussi open source. Une organisation paie l'infrastructure et l'exploitation qu'elle choisit, sans licence logicielle par utilisateur ou par rendu quand elle s'auto-héberge. [Questions & réponses](/info/faq.html) donne le contexte.
 
 <!--i:eti-map-pin-->
 ## Où réside ton contenu
 
-Le travail créatif de Lolly peut s'exécuter sur du matériel qui t'appartient, et ses design tokens, polices, logos et outils sont des fichiers que tu peux conserver. Avec Lolly Work, les projets partagés, les ressources, les politiques et les enregistrements d'audit résident dans un stockage configuré par ton organisation. [Confiance](/info/trust.html) explique pourquoi cela compte, et la [Politique de confidentialité](/info/privacy.html) et [Vérifie par toi-même](/info/verify-yourself.html) te permettent de vérifier cette affirmation plutôt que de nous croire sur parole.
+Le travail créatif de Lolly peut tourner sur du matériel qui t'appartient, et ses tokens de design, polices, logos et outils sont des fichiers que tu peux garder. Avec Lolly Work, les projets partagés, les ressources, les politiques et les enregistrements d'audit sont dans un stockage que ton organisation configure. [Confiance](/info/trust.html) explique pourquoi c'est important, et la [Politique de confidentialité](/info/privacy.html) et [Vérifie par toi-même](/info/verify-yourself.html) te permettent de contrôler cette affirmation.
 
 <!--i:eti-grid-->
 ## Outil par outil

@@ -1,10 +1,10 @@
 # Audit log
 
-Lolly Work keeps a tamper-evident, append-only record of every governed action on this deploy:
-sign-ins, grant and policy edits, approvals, group and lockout changes, link mints and
-revocations, provider changes, catalog changes and configuration applies. Admins read it in the
-console and auditors export a copy. Anyone who holds a copy of the head can later show that nothing
-was edited or cut off the end.
+Lolly Work records every governed action on your server: sign-ins, changes to permissions and policy,
+approvals, links, providers, the catalog and the configuration. Admins read the log in the console, and
+auditors export a copy.
+
+Anyone with a copy of the head can later show that nothing was edited or cut off the end.
 
 Entries are never edited, only added. They are removed only by stated retention:
 `policy.retention.auditDays` trims rows older than the window behind an anchor (seq and hash)
@@ -64,13 +64,13 @@ The console's Audit view shows the same chain with its verification state, and t
 
 Payloads must already be privacy-safe when they are written: digests and field names, never raw
 input values. The chain module does not inspect them; the call sites are responsible, and policy
-edits record before and after *shapes*.
+edits record the policy before and after the change.
 
 ### The keyed MAC
 
 The hash links alone could be recomputed by someone who edits the database. So every row also
 has a **keyed MAC**: an HMAC of its hash under a key derived at boot from
-`LW_SESSION_SECRET`, which the database never holds. A database holder who edits a row and
+`LW_SESSION_SECRET`, which is never in the database. A database holder who edits a row and
 recomputes the public chain from there on still cannot produce MACs that verify, and every
 verification path (`/api/v1/audit`, the head, the Prometheus gauge, `lw audit verify`) checks
 them.
@@ -109,7 +109,7 @@ log service with controlled deletion access, and check receipt and retention the
 Local journald, a local file or `kubectl logs` alone can disappear with the host or deployment.
 :::
 
-The timer is unref'd, so it never holds the process open. The defaults are
+The timer is unref'd, so it never keeps the process open. The defaults are
 
 ```json
 "audit": { "headLog": { "onBoot": true, "intervalMinutes": 60 } }
@@ -131,11 +131,11 @@ lw audit head --json > audit-head-$(date +%F).json      # commit it, ticket it, 
 
 The MAC key is derived from `LW_SESSION_SECRET`, so a new value means a new key. Every row
 written before the rotation stops verifying, and the chain reads as broken at the first of them.
-`lw audit retire-key` records a boundary that tells verification those rows were signed with a
+`lw audit retire-key` records a boundary that marks those rows as signed with a
 retired key. The way through depends on whether you still have the old value:
 
 - **The old value is known.** Deploy the new value with `LW_SESSION_SECRET_PREVIOUS` set to the
-  old one ([operations](operations.md#secret-rotation)), so sign-ins carry over. The audit MAC
+  old one ([operations](operations.md#secret-rotation)), so existing sign-ins keep working. The audit MAC
   uses the current key only, so also run `retire-key` while PREVIOUS is still set: it first
   checks every row it is about to retire against the previous value, and refuses if a row
   verifies under neither.
@@ -207,7 +207,7 @@ change and nothing else. Otherwise it refuses, writes nothing and exits `2`:
   with the wrong `LW_SESSION_SECRET`, whose boundary the server would ignore. `--no-witness`
   skips the witness check.
 - `previous-mismatch`: with `LW_SESSION_SECRET_PREVIOUS` set, a row verifies under neither
-  value. If PREVIOUS holds an older value that this rotation did not replace, run without it (in
+  value. If PREVIOUS is an older value that this rotation did not replace, run without it (in
   a container: `docker compose exec -e LW_SESSION_SECRET_PREVIOUS= server …`).
 
 The two overrides are recorded on the boundary (`allowInterleaved`, `noWitness`).

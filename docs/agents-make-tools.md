@@ -5,14 +5,14 @@ An agent that can run the Lolly command line, or call a Lolly MCP server, can wr
 This page is written for the agent doing the work. [Build a tool](/info/authoring-tools.html) is the same subject for a person, with more detail on each part.
 
 ::: note The agent writes the files
-Lolly has no command or MCP tool that turns a request into a tool. The agent writes the files below, and the check says what to fix.
+Lolly has no command or MCP tool that turns a request into a tool. The agent writes the files below, and the check lists what to fix.
 :::
 
 <!--i:eti-refresh-->
 ## The loop
 
 ::: steps
-- <!--i:eti-file-plus--> **Write** a folder named for the tool's id, holding `tool.json` and `template.html`.
+- <!--i:eti-file-plus--> **Write** a folder named for the tool's id, with `tool.json` and `template.html`.
 - <!--i:eti-search--> **Check** it with `lolly tool check <folder> --json` and read the findings.
 - <!--i:eti-hammer--> **Fix** each finding at the file and line given, then check again until `ok` is `true`.
 - <!--i:eti-package--> **Pack** it with `lolly tool pack <folder>` and hand the `.lolly` to the person.
@@ -29,7 +29,7 @@ The last line draws the packed file once, the way the person's copy of Lolly wil
 <!--i:eti-file-plus-->
 ## The smallest tool
 
-Two files make a working tool. `tool.json` declares what a person may change and `template.html` draws the result.
+Two files make a working tool. `tool.json` lists what a person may change and `template.html` draws the result.
 
 `my-hello-card/tool.json`:
 
@@ -58,13 +58,13 @@ Two files make a working tool. `tool.json` declares what a person may change and
 </svg>
 ```
 
-The rules that hold for every tool:
+The rules for every tool:
 
 - **The seven fields above are required**: `id`, `name`, `version`, `engineVersion`, `status`, `render` and `inputs`. [Tool manifests](/info/tool-manifest.html) lists the optional ones.
-- **The id starts `my-`**, in lower case with hyphens. Lolly keeps that prefix for tools a person makes for themselves, so no catalogue tool can take the same id later. The folder carries the same name. An id is permanent: a changed tool keeps its id and raises its `version`.
+- **The id starts `my-`**, in lower case with hyphens. Lolly keeps that prefix for tools a person makes for themselves, so no catalogue tool can take the same id later. The folder has the same name. An id is permanent: a changed tool keeps its id and raises its `version`.
 - **Use `community` for `status`** in a tool outside a catalogue.
 - **Each input needs an `id` and a `type`.** Give it a `label` too, and a `default` that draws a finished piece, because the tool opens on its defaults.
-- **The template prints an input as `{{id}}`**, escaped. A name that no input declares draws nothing.
+- **The template prints an input as `{{id}}`**, escaped. A name that matches no input draws nothing.
 - **Give the template an `<svg>` root** when the piece is a graphic. The command line then draws SVG with no browser, which is what `lolly tool check` renders.
 
 <!--i:eti-sliders-->
@@ -90,7 +90,7 @@ Each declared input becomes a control in the sidebar, a link parameter and a com
 | `file` | the person's own file: `name`, `mime`, `size` and `bytes` |
 | `table` | `columns` and `rows`, both chosen by the person |
 
-Any input may carry `showIf` to appear only while other inputs hold given values. [Tool inputs](/info/tool-inputs.html) covers every property.
+Any input may have a `showIf`, so that it appears only while other inputs have given values. [Tool inputs](/info/tool-inputs.html) covers every property.
 
 <!--i:eti-flask-->
 ## A worked example with a hook
@@ -162,7 +162,7 @@ function onInput({ model }) {
 }
 ```
 
-`examples` holds value sets that show the tool's range. `lolly tool check` draws each one, so an example is also a test.
+`examples` lists value sets that show the tool's range. `lolly tool check` draws each one, so an example is also a test.
 
 <!--i:eti-code-->
 ## What a hook may return
@@ -227,7 +227,7 @@ Branch on `code`, never on `message`. A code keeps its meaning; new codes may be
 | Code | Severity | What was found |
 | --- | --- | --- |
 | `files.missing` | error | `tool.json` or `template.html` is absent |
-| `files.name` | error | a file name holds a character a tool file cannot carry |
+| `files.name` | error | a file name has a character a tool file cannot use |
 | `files.size` | error | the folder is past 512 files or 64 MiB |
 | `manifest.json` | error | `tool.json` is not JSON |
 | `manifest.schema` | error | a field is missing, unknown or of the wrong type |
@@ -235,7 +235,7 @@ Branch on `code`, never on `message`. A code keeps its meaning; new codes may be
 | `id.namespace` | warning | the id does not start `my-` |
 | `input.unused` | warning | no template or hook reads a declared input |
 | `input.reserved` | warning | an input id is a reserved link parameter, so a link cannot set that input |
-| `template.undeclared` | warning | the template prints a name no input declares, in a tool with no hooks |
+| `template.undeclared` | warning | the template prints a name that matches no input, in a tool with no hooks |
 | `hooks.missing` | error | the manifest flags hooks and there is no `hooks.js` |
 | `hooks.undeclared` | warning | there is a `hooks.js` the manifest does not flag |
 | `hooks.module` | error | the manifest asks for module hooks |
@@ -251,7 +251,7 @@ Branch on `code`, never on `message`. A code keeps its meaning; new codes may be
 <!--i:eti-package-->
 ## Pack and hand over
 
-`lolly tool pack <folder>` writes `<id>.lolly` in the working folder, or the file named by `--output`. `--made-by=<name>` records who the file says made the tool, which the trust prompt shows. The command refuses while the text checks find an error and never replaces a file without `--force`. The file has the layout Lolly writes when a person shares a tool, so the app opens it the same way.
+`lolly tool pack <folder>` writes `<id>.lolly` in the working folder, or the file named by `--output`. `--made-by=<name>` records who made the tool, which the trust prompt shows. The command refuses while the text checks find an error and never replaces a file without `--force`. The file has the layout Lolly writes when a person shares a tool, so the app opens it the same way.
 
 Tell the person three things with the file:
 
@@ -264,7 +264,7 @@ Tell the person three things with the file:
 <!--i:eti-link-->
 ## With the MCP server
 
-An agent with no terminal does the same loop through three tools of the [MCP server](/info/mcp.html). The files travel in the call as text, so no folder is needed.
+An agent with no terminal does the same loop through three tools of the [MCP server](/info/mcp.html). The files go in the call as text, so no folder is needed.
 
 | Tool | What it returns |
 | --- | --- |
@@ -298,5 +298,5 @@ The scaffolds are places to start. Nothing here judges whether the finished piec
 
 - **The command line draws a packed hand-written tool as SVG and the data formats.** PNG and PDF come from the app, where the person opens the file.
 - **The check draws with no browser.** A tool whose template is an HTML layout is checked as HTML: the template and hooks run, and the layout itself is not looked at.
-- **Files under `assets/` travel in the pack and are not opened by the check.** Try the packed file in Lolly when the tool depends on them.
+- **Files under `assets/` are included in the pack but not opened by the check.** Try the packed file in Lolly when the tool depends on them.
 - **A passing check is not a review.** It finds what stops a tool working. Whether the piece looks right is for `--out-dir` and your own eyes.

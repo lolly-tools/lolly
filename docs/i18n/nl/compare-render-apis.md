@@ -1,8 +1,8 @@
 # Lolly en render-API's
 
-_Laatst gecontroleerd: 5 november 2026._
+Lolly maakt afbeeldingen van sjablonen op je eigen computer, in CI of op een server die je zelf beheert. Je kunt het gebruiken in plaats van een gehoste API zoals Bannerbear of Placid. In [Overstappen van een gehoste render-API](/info/work-move-from-render-api.html) staan de stappen.
 
-Als je via een API afbeeldingen uit sjablonen genereert, vertelt deze pagina wat er verandert als je die productie op je eigen apparaat, in CI of op een server onder jouw beheer uitvoert. [Overstappen van een gehoste render-API](/info/work-move-from-render-api.html) geeft de stappen.
+_Laatst gecontroleerd: 5 november 2026._
 
 <!--i:eti-award-->
 ## Wat gehoste render-API's beter doen
@@ -20,10 +20,10 @@ Als dat de opzet is die je wilt, zijn die diensten een goede keuze.
 ## Wat zelf hosten je oplevert
 
 - **Je inhoud blijft op je eigen systemen.** Invoer, assets en uitvoer staan op infrastructuur die jij hebt gekozen. Renderen op een apparaat of in CI heeft geen dienst nodig.
-- **De regels zitten in de tool.** Kleuren, typografie, logo's en vergrendelde invoer komen uit je [design system](/info/brand-studio.html), dus wie de tool aanroept kan alleen wijzigen wat jij toestaat. [Lolly Work](/info/compare.html#what-runs-where) past bij elk verzoek de zichtbaarheid van tools en het invoerbeleid toe.
-- **Overal dezelfde tool.** Een tool rendert met dezelfde invoer op een laptop, in een CI-taak of op een server. Mensen kunnen dezelfde tool in de app bewerken.
-- **Registraties in jouw beheer.** [Renderbewijzen](/info/work-renders.html#evidence-and-identity), een auditspoor en Content Credentials waar je een ondertekeningsidentiteit configureert.
-- **Opensource en geen verbruikskosten.** Je draait de code en betaalt alleen voor je eigen infrastructuur.
+- **De regels zitten in de tool.** Kleuren, lettertypen, logo's en vergrendelde invoer komen uit je [design system](/info/brand-studio.html), dus een aanroeper kan alleen wijzigen wat jij toestaat. [Lolly Work](/info/compare.html#what-runs-where) past op elk verzoek toe welke tools zichtbaar zijn en welke invoer mag.
+- **Overal dezelfde tool.** Een tool rendert met dezelfde invoer op een laptop, in een CI-taak of op een server. In de app kun je dezelfde tool bewerken.
+- **Gegevens die je zelf bewaart.** [Renderbewijzen](/info/work-renders.html#evidence-and-identity), een auditlog en Content Credentials als je een ondertekeningsidentiteit instelt.
+- **Open source en geen teller.** Je draait de code zelf en betaalt alleen voor je eigen infrastructuur.
 
 Je neemt het werk over dat die diensten voor je doen. Een blijvende server heeft een persistente database en opslag voor de uitvoer nodig. Tools die een browser nodig hebben, hebben de Chromium-worker nodig. [Lolly Work installeren](/info/work-install.html) beschrijft beide.
 

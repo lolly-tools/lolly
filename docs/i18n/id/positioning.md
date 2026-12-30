@@ -60,7 +60,7 @@ Lolly menempatkan aturan merek yang dapat digunakan ulang di dalam alat: warna, 
 
 Memeriksa alat sekali memudahkan produksi berulang, karena setiap keluaran mewarisi aturan tata letaknya. Teks, gambar yang diunggah dan hak penggunaan mungkin masih perlu diperiksa, dan Lolly Work menyediakan katalog bersama dan langkah persetujuan untuk itu. Bagi tim kreatif, alat menjadi pagar pengaman: Anda tetap menyediakan data, teks dan gambar, dan alat menjaga setiap hasil tetap sesuai merek.
 
-![Seluruh tugas pembuat: mengetik kata-katanya. Jenis huruf, warna dan jarak sudah ditetapkan saat alat dibuat](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Alat Wordmark dengan kata Form diketik di kotak teks dan wordmark merah muda yang sudah jadi di samping kontrol](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Tiga perbedaan lainnya:
 
@@ -75,7 +75,9 @@ Desain yang berani tetap bisa berkembang di dalam pagar pengaman. Peta kota berk
 <!--i:eti-stamp-->
 ## Berinovasi secara probabilistik, tingkatkan skala secara deterministik
 
-Sebagian besar tawaran "kreativitas AI" menempatkan model di sisi yang salah dari batas yang sudah lama ada. Para juru tulis dan pelukis iluminasi telah menetapkan letak batas itu. Anda bekerja bebas pada sketsa, tempat apa pun dapat dicoba dan belum ada yang ditetapkan. Lalu Anda beralih ke mesin cetak, yang menetapkan hasilnya. Sketsa adalah tempat seni diciptakan, dan mesin cetak adalah sarana penyebarannya, dan karya cetak dapat dipercaya karena mesin cetak menepati janjinya pada setiap tarikan.
+**Lolly menghemat waktu, perhatian dan token.** Model bisa membantu file pertama, dan alat membuat sisanya tanpa model.
+
+Sebagian besar tawaran “kreativitas AI” menempatkan model di sisi yang salah dari sebuah batas lama. Para juru tulis dan pelukis naskah sudah menentukan letak batas itu. Anda bekerja bebas pada sketsa, tempat apa pun bisa dicoba dan belum ada yang pasti. Lalu Anda pergi ke mesin cetak, yang memastikan hasilnya. Sketsa adalah tempat seninya, mesin cetak adalah cara seni itu menyebar, dan karya cetaknya bisa dipercaya karena setiap tarikan sama.
 
 Lolly adalah mesin cetaknya. Gunakan apa pun yang Anda suka untuk mengembangkan ide, model, desainer atau gambar kasar, tetapi saat sebuah ide harus menjadi banyak file, ide itu melewati sesuatu yang merender dengan cara yang sama setiap kali, dari input yang dapat dibaca kembali oleh siapa pun. Perbandingan di atas sebenarnya membahas siapa yang membuat langkah penetapan hasil itu dapat diulangi.
 
@@ -84,12 +86,12 @@ Lolly adalah mesin cetaknya. Gunakan apa pun yang Anda suka untuk mengembangkan 
 <!--i:eti-tag-->
 ## Gratis selamanya
 
-**Jika dirender di perangkat Anda, gratis selamanya.** Engine, shell, alat dan formatnya bersumber terbuka, dan versi yang telah dirilis tidak dapat ditarik kembali. Lolly Work juga bersumber terbuka. Organisasi membayar infrastruktur dan operasional yang dipilihnya, tanpa biaya lisensi perangkat lunak per pengguna atau per render untuk hosting mandiri. [Pertanyaan & jawaban](/info/faq.html) menceritakan kisah di balik janji tersebut.
+**Jika dirender di perangkat Anda, gratis selamanya.** Engine, shell, alat dan formatnya bersumber terbuka, dan versi yang sudah dirilis tidak dapat ditarik kembali. Lolly Work juga bersumber terbuka. Organisasi membayar infrastruktur dan operasional yang dipilihnya, tanpa biaya lisensi perangkat lunak per pengguna atau per render untuk hosting sendiri. [Tanya jawab](/info/faq.html) memuat latar belakangnya.
 
 <!--i:eti-map-pin-->
 ## Tempat konten Anda berada
 
-Pekerjaan kreatif Lolly dapat berjalan di perangkat keras milik Anda, dan token desain, font, logo serta alatnya adalah file yang dapat Anda simpan. Dengan Lolly Work, proyek bersama, aset, kebijakan dan catatan audit berada di penyimpanan yang dikonfigurasi organisasi Anda. [Kepercayaan](/info/trust.html) menjelaskan mengapa hal itu penting, dan [Kebijakan Privasi](/info/privacy.html) serta [Verifikasi Sendiri](/info/verify-yourself.html) memungkinkan Anda memeriksa klaim tersebut alih-alih sekadar mempercayai kami.
+Pekerjaan kreatif Lolly dapat berjalan di perangkat keras milik Anda, dan token desain, font, logo serta alatnya adalah file yang bisa Anda simpan. Dengan Lolly Work, proyek bersama, aset, kebijakan dan catatan audit berada di penyimpanan yang diatur organisasi Anda. [Kepercayaan](/info/trust.html) menjelaskan mengapa hal itu penting, dan dengan [Kebijakan Privasi](/info/privacy.html) serta [Verifikasi Sendiri](/info/verify-yourself.html) Anda bisa memeriksa klaimnya.
 
 <!--i:eti-grid-->
 ## Alat per alat

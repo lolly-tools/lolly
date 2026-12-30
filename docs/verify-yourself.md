@@ -7,22 +7,22 @@ These checks cover Lolly on its own. If your organisation runs Lolly Work, it ad
 <!--i:eti-clock-->
 ## See it work, in ten seconds
 
-Open [`/verify`](/#/verify) and drop a file on the page. There is no upload, no account and no wait for a server. Here it checks the [generated Queensland storm](/info/ai-stance.html) from Our AI Stance: an image Gemini generated, which Lolly opened, marked and converted. Every badge was worked out on the device, from the file's own bytes.
+Open [`/verify`](/#/verify) and drop a file on the page. There is no upload, no account and no wait for a server. Here it checks the [generated Queensland storm](/info/ai-stance.html) from Our AI Stance: an image Gemini generated, which Lolly opened, marked and converted. Everything in the result was worked out on the device, from the file's own bytes.
 
-![Lolly Verify on a phone-width screen - the storm image, a green Made with Lolly verdict and the credential-intact and bytes-unchanged badges stacked beneath it](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![Lolly Verify on a phone. The storm picture is made with Lolly, signed and unchanged, and declared as made by AI](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-The verdict is a small pile of badges, each an independent fact:
+Six answers come first, and each one is checked on its own:
 
-- <!--i:lock--> **Made with Lolly**: the credential is intact *and* records a Lolly export.
-- <!--i:seal--> **The credential is intact**: the signed C2PA manifest parses and its own claim signature verifies.
-- <!--i:hash--> **The bytes have not changed**: the file's hash still matches what was signed. Alter one pixel and this badge flips.
-- <!--i:sparkle--> **GEN AI**: a machine made these pixels, and the file says so. Lolly reads that declaration back out rather than hiding the fact.
+- <!--i:seal--> **Credential**: the signature is valid and the bytes have not changed since the file was signed. Alter one pixel and this answer changes.
+- <!--i:sliders--> **Made with**: the software recorded in the file. Here, Google's generator and Lolly.
+- <!--i:sparkle--> **AI**: the file declares that a machine made the picture.
+- <!--i:document--> **Licence**, **Personal data** and **Hidden content**: nothing was found in this file.
 
-The whole history travels with the file. Nine steps survive here: five Google recorded as it generated and watermarked the image, then four Lolly recorded as it opened, marked and converted the copy on this page. Lolly Verify reads them straight out of the bytes and draws them as a timeline.
+The whole history is in the file. There are nine steps here: five Google recorded as it generated and watermarked the image, then four Lolly recorded as it opened, marked and converted the copy on this page. Open **Credential journey** to see them as a timeline.
 
-![The change history Lolly Verify reads back out of the storm image - five steps recorded by Google, then four by Lolly, ending in the WebP on this page](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![The change history Lolly Verify reads back out of the storm image - five steps recorded by Google, then four by Lolly, ending in the WebP on this page](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-The checks below are the guarantees under that demo, and each one is reproducible. [Content Credentials](/info/content-credentials-identity.html) explains every verdict.
+The checks below are the guarantees under that demo, and each one is reproducible. [Content Credentials](/info/content-credentials-identity.html) explains every result.
 
 <!--i:eti-globe-->
 ## In your browser, no tools required
@@ -38,11 +38,11 @@ The checks below are the guarantees under that demo, and each one is reproducibl
 ::: details What else you may see in the Network tab
 Some features reach the network only when you use them, and each is visible in the same tab:
 
-- adding a **Google Font** in Lolly Design System Setup fetches that one family from Google, after a consent dialog that says so, once, before the first fetch;
+- adding a **Google Font** in Lolly Design System Setup fetches that one family from Google, after a consent dialog, shown once, before the first fetch;
 - clicking an **ICC press-profile preset** fetches that profile from the ICC's public registry at color.org;
 - playing the optional built-in **radio** streams from the station;
-- entering a location in **Meeting Planner** looks that place up at open-meteo's geocoding service for its coordinates and time zone, once per city (answers are saved on your device), and the field says so where you type;
-- viewing a place in **Lolly Street Map** that is not one of its twelve bundled city centres downloads that part of the map from openfreemap.org, once per area (it is saved on your device), and the City field says so;
+- entering a location in **Meeting Planner** looks that place up at open-meteo's geocoding service for its coordinates and time zone, once per city (answers are saved on your device), with a note at the field where you type;
+- viewing a place in **Lolly Street Map** that is not one of its twelve bundled city centres downloads that part of the map from openfreemap.org, once per area (it is saved on your device), with a note at the City field;
 - **Lolly URL Screenshot** loads the address you typed, and you watch it happen.
 
 A tool that declares a network capability may fetch only from the hosts its manifest allowlists, and that check fails closed. No tool shipped today declares one, so the browser-enforced Content-Security-Policy limits the list above to its hosts. The [privacy policy](/info/privacy.html) has the canonical table of all of these, including managed-instance traffic such as policy refreshes and enabled reporting.
@@ -51,7 +51,7 @@ A tool that declares a network capability may fetch only from the hosts its mani
 <!--i:eti-code-->
 ## From a terminal
 
-**6. The render endpoint answers with public data only.** The one server feature that puts typed inputs into a URL, hot-link renders, is live here. The [privacy policy](/info/privacy.html) says what that means for the inputs you put in a link.
+**6. The render endpoint answers with public data only.** The one server feature that puts typed inputs into a URL, hot-link renders, is live here. The [privacy policy](/info/privacy.html) explains what that means for the inputs you put in a link.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -112,14 +112,14 @@ The CA does keep short-lived working state: rate-limit buckets store hashed IP a
 <!--i:eti-flask-->
 ## Enforced by tests
 
-The source checks above are not a one-time audit: they are pinned in the test suite, so they cannot quietly rot. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) checks a longer list of tracker names than the scan above and fails the build if:
+The source checks above are also in the test suite. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) checks a longer list of tracker names than the scan above and fails the build if:
 
 - any analytics or tracking SDK appears anywhere in the shipped source it scans, across app, engine, server, extension and tool-pack code;
 - any third-party DNS-over-HTTPS resolver appears in that source;
 - the CA issuance log comes back, in the source **or** the generated server bundle;
 - the privacy policy loses its legally required statements (named controller, legal basis, right to complain).
 
-Run them yourself in the clone (Node 22.18 or later; this file needs no `pnpm install`):
+Run them yourself in the clone (Node 22, 24 or 26; this file needs no `pnpm install`):
 
 ```bash
 node --test tests/no-trackers.test.ts

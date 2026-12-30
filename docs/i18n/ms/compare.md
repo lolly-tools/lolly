@@ -1,19 +1,20 @@
 # Perbandingan Lolly, alat demi alat
 
-Halaman ini menyatakan sama ada Lolly menggantikan produk lain, berfungsi bersama produk itu atau tidak sesuai untuk kerja anda. Setiap halaman bermula dengan apa yang produk lain lakukan dengan lebih baik.
+Lolly membuat fail siap yang mengikut jenama anda, pada peranti anda sendiri. Lolly boleh menggantikan sesetengah aplikasi reka bentuk dan bekerja di sebelah yang lain. Setiap halaman di bawah bermula dengan perkara yang dilakukan lebih baik oleh produk lain itu.
 
 _Semakan terakhir: 28 September 2026._
 
 <!--i:eti-grid-->
 ## Bandingkan mengikut produk
 
-- [Lolly dan Canva](/info/compare-canva.html) - templat, reka bentuk harian dan penghasilan kandungan jenama bersama.
+- [Lolly dan Canva](/info/compare-canva.html) - templat, reka bentuk harian dan pengeluaran jenama bersama.
 - [Lolly dan Adobe](/info/compare-adobe.html) - penyuntingan, penukaran, output profesional dan Content Credentials.
-- [Lolly dan Figma](/info/compare-figma.html) - reka bentuk, kolaborasi langsung dan penghasilan aset yang boleh digunakan semula.
-- [Lolly dan Penpot](/info/compare-penpot.html) - reka bentuk sumber terbuka, token bersama dan kerja organisasi.
-- [Lolly dan portal jenama](/info/compare-brand-portals.html) - pustaka yang diluluskan, templat terkunci, identiti, semakan dan pelaporan.
-- [Lolly dan API render](/info/compare-render-apis.html) - penjanaan automatik pada peranti anda, dalam CI atau pada pelayan anda sendiri, dan [cara beralih](/info/work-move-from-render-api.html) daripada Bannerbear atau Placid.
+- [Lolly dan Figma](/info/compare-figma.html) - reka bentuk, kolaborasi langsung dan pengeluaran aset yang boleh diguna semula.
+- [Lolly dan Penpot](/info/compare-penpot.html) - reka bentuk sumber terbuka, token kongsi dan kerja organisasi.
+- [Lolly dan portal jenama](/info/compare-brand-portals.html) - pustaka yang diluluskan, templat berkunci, identiti, semakan dan pelaporan.
+- [Lolly dan API render](/info/compare-render-apis.html) - penjanaan automatik pada peranti anda, dalam CI atau pada pelayan anda sendiri, dan [cara berpindah](/info/work-move-from-render-api.html) daripada Bannerbear atau Placid.
 - [Lolly dan penukar fail dalam talian](/info/compare-converters.html) - penukaran format pada peranti anda sendiri.
+- [Perbandingan MCP Reka Bentuk AI](/info/create/compare-ai-design-mcps.html) - format fail, pengehosan, akses ejen dan pelesenan untuk Lolly Tools dan IMG.LY CoDesign.
 
 [Bagaimana Lolly dibandingkan](/info/positioning.html) menyediakan paparan mengikut keupayaan. Setiap perbandingan bertarikh. Dakwaan yang tidak lagi sepadan dengan mana-mana produk perlu dibetulkan.
 
@@ -47,7 +48,7 @@ Penggunaan kendiri mengekalkan fail pada peranti. Memilih projek bersama, kolabo
 
 Had ini terpakai pada setiap halaman dalam set ini:
 
-- **Kolaborasi Lolly Work berjalan pada satu nod pelayan buat masa ini.** Skala dan sejarah operasinya berbeza daripada produk dihoskan yang sudah lama bertapak. [Status dan pelan hala tuju Lolly Work](/info/work-status.html) merekodkan had semasa.
-- **Laman di [lolly.work](https://lolly.work) ialah persekitaran ujian demo.** Pelaksanaan organisasi yang berkekalan memerlukan storan berterusan dan pengendali. [Pasang Lolly Work](/info/work-install.html) meliputi kedua-duanya.
-- **Tiada caj lesen perisian bagi setiap pengguna** untuk Lolly atau Lolly Work yang dihoskan sendiri. Pengehosan, storan dan operasi masih memerlukan wang.
-- **Tandatangan tidak bermakna penandatangannya dipercayai.** Pengesah menunjukkan penandatangan sebagai dipercayai hanya apabila pengesah mempercayai sijil yang menandatangani fail. [Identiti Content Credentials](/info/content-credentials-identity.html) menerangkan caranya.
+- **Kolaborasi Lolly Work kini berjalan pada satu nod pelayan.** Skala dan sejarah operasinya berbeza daripada produk dihoskan yang sudah lama bertapak. [Status dan hala tuju Lolly Work](/info/work-status.html) merekodkan had semasa.
+- **[Demo awam](/info/start/what-lolly-work-does-today.html#try-the-demo) adalah sementara.** Deployment organisasi yang tahan lama memerlukan storan kekal dan pengendali. [Pasang Lolly Work](/info/work-install.html) merangkumi kedua-duanya.
+- **Tiada bayaran lesen perisian bagi setiap pengguna** untuk Lolly atau Lolly Work yang dihoskan sendiri. Pengehosan, storan dan operasi tetap memerlukan wang.
+- **Tandatangan tidak bermaksud penandatangan dipercayai.** Pengesah menunjukkan penandatangan sebagai dipercayai hanya apabila pengesah itu mempercayai sijil yang menandatangani fail. [Identiti Content Credentials](/info/content-credentials-identity.html) menerangkan caranya.

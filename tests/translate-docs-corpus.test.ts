@@ -26,7 +26,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { splitDocBlocks, validateDocBlock, DOCS_PAGES } from '../scripts/translate.ts';
+import {
+  splitDocBlocks, validateDocBlock, docsBrief, extractSiteKeys, onScreenNames, DOCS_PAGES,
+} from '../scripts/translate.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -176,4 +178,25 @@ test('a translated directive keyword or figure id is rejected; a component title
   const fig = '::: figure trust-chain\nThe chain of trust.\n:::';
   assert.match(validateDocBlock(fig, '::: figure vertrauenskette\nDie Vertrauenskette.\n:::') ?? '', /directive line changed/);
   assert.equal(validateDocBlock(fig, '::: figure trust-chain\nDie Vertrauenskette.\n:::'), null);
+});
+
+test('the brief lists the app\'s own words for the buttons and menus a page names', () => {
+  const words = { Export: 'Exportieren', File: 'Datei', 'Clear all my data': 'Alle Daten löschen', '{n} files': { one: 'x' } };
+  const names = onScreenNames(['Choose **File > Export**, then **Clear all my data.** Not **Exportable** or Export.'], 'de', words);
+  assert.deepEqual([...names], [['File', 'Datei'], ['Export', 'Exportieren'], ['Clear all my data', 'Alle Daten löschen']]);
+
+  const german = JSON.parse(readFileSync(join(ROOT, 'shells/web/src/locales/de.json'), 'utf8')) as Record<string, string>;
+  const brief = docsBrief(['Open **Settings**.'], 'de');
+  assert.ok(brief.endsWith(`On-screen names in these blocks: "Settings" = "${german.Settings}".`), brief.slice(-120));
+  assert.doesNotMatch(brief, /keep the English label/);
+  assert.doesNotMatch(docsBrief(['No names here.'], 'de'), /On-screen names in these blocks/);
+});
+
+test('the site corpus has the landing title, the site description and every page description', () => {
+  const keys = new Set(extractSiteKeys());
+  const manifest = JSON.parse(readFileSync(join(ROOT, 'docs/manifest.json'), 'utf8')) as { pages: Array<{ slug: string; description?: string }> };
+  const missing = manifest.pages.filter((p) => p.description && !keys.has(p.description)).map((p) => p.slug);
+  assert.deepEqual(missing, []);
+  assert.ok([...keys].some((k) => k.startsWith('Lolly Tools |')), 'the landing title');
+  assert.ok([...keys].some((k) => k.startsWith('Lolly Tools is ')), 'the site description');
 });

@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const SHEETS = ['info-form', 'info-tenets', 'docs-landing', 'docs-prose', 'docs-credential'];
+const SHEETS = ['docs', 'docs-components', 'info-form', 'info-tenets', 'docs-landing', 'docs-prose', 'docs-credential'];
 
 for (const name of SHEETS) test(`${name}.css: each dark-theme selector answers to the brand theme too`, () => {
   const css = readFileSync(new URL(`./parts/${name}.css`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

@@ -39,11 +39,14 @@ type Downloads = { label: string; lead: string; rows: { id: string; label: strin
 const downloads = JSON.parse(read('docs/site/downloads.json')) as Downloads;
 const tiles = downloads.rows.flatMap((r) => r.items);
 
-/** The heading ids a docs page carries, slugged the way the built pages are. */
-function headingIds(slug: string): Set<string> {
+/** The ids a docs page carries for its sections: headings, `<a id>` lines that keep an old
+ *  address, and `::: details` titles, slugged the way the built pages are. */
+function sectionIds(slug: string): Set<string> {
   const src = read(`docs/${slug}.md`);
-  return new Set([...src.matchAll(/^#{2,4} (.+)$/gm)].map((m) =>
-    m[1]!.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')));
+  const titled = [...src.matchAll(/^(?:#{2,4}|::: details) (.+)$/gm)].map((m) =>
+    m[1]!.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+  const kept = [...src.matchAll(/^<a id="([a-z0-9-]+)"><\/a>$/gm)].map((m) => m[1]!);
+  return new Set([...titled, ...kept]);
 }
 
 test('the rail is three labelled rows of six tiles', () => {
@@ -65,7 +68,7 @@ test('every tile has a mark the build can draw', () => {
   }
 });
 
-test('a file tile points at a stable lolli.li alias, a guide tile at a real heading', () => {
+test('a file tile points at a stable lolli.li alias, a guide tile at a real section', () => {
   for (const t of tiles) {
     if (t.file) {
       assert.match(t.file, /^lolly-latest(-[a-z0-9]+)?\.[A-Za-z]+$/, `${t.id}: "${t.file}" is not a lolly-latest alias`);
@@ -75,7 +78,7 @@ test('a file tile points at a stable lolli.li alias, a guide tile at a real head
     const slug = t.slug ?? 'install';
     assert.ok(t.hash, `${t.id}: has neither a file nor an anchor`);
     assert.ok(existsSync(resolve(repoRoot, `docs/${slug}.md`)), `${t.id}: docs/${slug}.md does not exist`);
-    assert.ok(headingIds(slug).has(t.hash!), `${t.id}: docs/${slug}.md has no heading with id "${t.hash}"`);
+    assert.ok(sectionIds(slug).has(t.hash!), `${t.id}: docs/${slug}.md has no section with id "${t.hash}"`);
   }
 });
 

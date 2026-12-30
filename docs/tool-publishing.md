@@ -5,11 +5,11 @@ Once a tool works on your machine, you can try it on any Lolly from a zip, test 
 ::: cols
 ## A tool with your rules
 
-[Share with rules](/info/create-a-tool.html) turns a Lolly Design document into a portable `.lolly` tool. Recipients change only the inputs you approved. The tool is compiled for you. Its fonts and images travel inside the file.
+[Share with rules](/info/create-a-tool.html) turns a Lolly Design document into a portable `.lolly` tool. Recipients change only the inputs you approved. The tool is compiled for you. The file includes its fonts and images.
 
 ## An editable starting point
 
-In a [Lolly Design](/info/using.html) document, choose **Save**, then **Save as a template**. The template joins that tool's **New from template** chooser on your device, with no `tool.json`, catalog build or Git. A template holds starting values for a tool people already have. Recipients can edit the whole design. Share the template as a `.lolly` file, or ship it with the tool as [Templates people save](/info/tool-starters.html#templates-people-save) describes.
+In a [Lolly Design](/info/using.html) document, choose **Save**, then **Save as a template**. The template joins that tool's **New from template** chooser on your device, with no `tool.json`, catalog build or Git. A template has starting values for a tool people already have. Recipients can edit the whole design. Share the template as a `.lolly` file, or ship it with the tool as [Templates people save](/info/tool-starters.html#templates-people-save) describes.
 
 ## Your own tool, as a file
 
@@ -23,7 +23,7 @@ Add the folder to a catalog that many people sync, such as this repository's `co
 <!--i:eti-upload-->
 ## Try it without the monorepo
 
-To run a tool you wrote without the full clone, zip the tool folder and drop the zip on [lolly.tools](https://lolly.tools) or any Lolly instance. Choose **Install this tool** in the drop sheet. The tool installs on that device and opens. You can zip the folder or its contents: a single top-level folder is stripped. Nothing is uploaded. The zip is read in the page, and the files go to the same device-local store a `.lolly`'s carried tool uses.
+To run a tool you wrote without the full clone, zip the tool folder and drop the zip on [lolly.tools](https://lolly.tools) or any Lolly instance. Choose **Install this tool** in the drop sheet. The tool installs on that device and opens. You can zip the folder or its contents: a single top-level folder is stripped. Nothing is uploaded. The zip is read in the page, and the files go to the same device-local store as a tool from a `.lolly`.
 
 ::: warning Read a stranger's tool before you trust it
 Your `hooks.js` is executable code, so the install asks the same **Trust this tool?** question a `.lolly` asks.
@@ -42,16 +42,16 @@ Install the tool-author SDK from npm:
 npm i -D @lolly-tools/core
 ```
 
-It exports `createMockHost`, an in-memory host bridge a plain node test can drive; `validateTool`, the same manifest check the catalog CI runs; and the `HostV1` types for your editor. It depends only on `ajv`, so nothing else from the platform comes along. It depends only on `ajv`. The package's [README on npm](https://www.npmjs.com/package/@lolly-tools/core) walks a four-file tool through a test.
+It exports `createMockHost`, an in-memory host bridge a plain node test can drive; `validateTool`, the same manifest check the catalog CI runs; and the `HostV1` types for your editor. It depends only on `ajv`. The package's [README on npm](https://www.npmjs.com/package/@lolly-tools/core) walks a four-file tool through a test.
 
 <!--i:eti-file-->
 ## Sharing a tool without a catalog (`.lolly`)
 
-Open the tool, choose **Share → Download .lolly** and tick **Include the tool**. The file then carries `tool.json`, `template.html`, `styles.css`, `hooks.js`, `icon.svg`, the sibling text templates its formats need and the translation file for the active language, beside the design, so it opens on a device that has never seen the tool. The box arrives ticked for any tool the deployment's signed catalog does not list. That covers anything you just wrote and every tool on a build that signs nothing.
+Open the tool, choose **Share → Download .lolly** and tick **Include the tool**. The file then includes `tool.json`, `template.html`, `styles.css`, `hooks.js`, `icon.svg`, the sibling text templates its formats need and the translation file for the active language, beside the design, so it opens on a device that has never seen the tool. The box is ticked for any tool the deployment's signed catalog does not list. That covers anything you just wrote and every tool on a build that signs nothing.
 
 A tool made with [Share with rules](/info/create-a-tool.html) packages its checked fonts and images automatically. For a hand-written tool, review the share dialog's file list and dependency warnings before you send the file.
 
-**The recipient's consent is what stands between your `hooks.js` and their device.** On import Lolly asks **Trust this tool?** The prompt shows the tool, shows you as its author when the file has your details and says that opening the file runs the tool's own code on their device. **Trust & install** accepts. For a file that carries a saved design, declining leaves that design in Projects until they have the tool. A standalone rules tool is installed only after consent. Two things to write for:
+**Your `hooks.js` runs only after the recipient agrees.** On import Lolly asks **Trust this tool?** The prompt shows the tool, shows you as its author when the file has your details and warns that opening the file runs the tool's own code on their device. **Trust & install** accepts. For a file with a saved design, declining leaves that design in Projects until they have the tool. A standalone rules tool is installed only after consent. Two things to write for:
 
 - **Classic `hooks.js` only.** Write hooks as a classic script, not an ES module. The manifest cannot declare module hooks, and install refuses them.
 - **Integrity is not authorship.** Package checksums prove the bytes arrived intact, not who wrote them. The recipient decides on trust, the loader validates the manifest and sideloaded hooks run in the strict isolated executor. Keep shared hooks small enough to review.
@@ -83,7 +83,7 @@ Coordinate pack publication with the instance operator. [Configuration](/info/co
 <!--i:eti-globe-->
 ## Localizing a tool
 
-A tool's words live in the manifest, in English by default. To translate them, add an `i18n/<lang>.json` file: a sparse, flat overlay of only the strings a translator touched, keyed by dotted paths.
+A tool's words are in the manifest, in English by default. To translate them, add an `i18n/<lang>.json` file: a sparse, flat overlay of only the strings a translator touched, keyed by dotted paths.
 
 ```jsonc
 // community/your-tool-id/i18n/de.json
@@ -98,7 +98,7 @@ A tool's words live in the manifest, in English by default. To translate them, a
 
 With `?lang=de`, the sidebar's labels, help text and select options come from the file. The tool's code is unchanged.
 
-![The QR tool's sidebar in German - every label, hint and dropdown option translated by the i18n sidecar](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Flang%3Dde%26url%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-inputs&dark=1&filename=auth-tool-localized&waitSelector=%23tool-inputs%20.input-row)
+![The Certificate tool in German: the labels and help on the left and a finished certificate on the right](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3Flang%3Dde%26language%3Dde%26certKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DB%25C3%25BChnenteam%252C%2520Form%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestivalleitung%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=800&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&waitSelector=%23tool-inputs%20.input-row&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=auth-tool-localized)
 
 A language can come from the reserved `lang` URL or CLI parameter or the person's profile language. The engine then fetches the matching `i18n/<lang>.json`, if there is one, and merges the file onto the manifest **before any shell or the input model reads the manifest**. One overlay point serves every shell: web, CLI and TUI. A missing file, key or valid JSON falls back to the manifest's English, so a translation gap never stops a tool loading. `validate:catalog` checks the keys, catching typos at build time.
 

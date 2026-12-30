@@ -1,31 +1,69 @@
 # 管理
 
-Lollyは各ユーザーのデバイス上で動作します。これらのページは、**Lolly Work**を運用する人に向けたものです。Lolly Workは、このプロジェクトのオープンソースの組織向けサーバーで、サインイン、共有プロジェクト、管理されたアセット、レビュー、サーバージョブを提供します。
+**Lolly Work**でチームを運用できます。Lollyに、サインイン、共有プロジェクト、ブランドライブラリ、承認を加えるオープンソースのサーバーです。
 
-メンバーが使えるものを知るには[組織でLollyを使う](/info/organisation.html)、サーバーの機能を知るには[Lolly Workのアーキテクチャ](/info/work-overview.html)からお読みください。
+![パートナー自身のロゴが入った価格表をLollyで開いたところ](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## アクセスとポリシーを設定する
+このパートナーが入力したのは価格だけです。ロゴと連絡先はLolly Workが入れ、残りの部分はロックされています。
 
-- [導入 & ガバナンス](/info/adoption-governance.html)では、展開とブランドルールの役割を扱います。
-- [IDとセッション](/info/work-identity.html)では、サインインとグループのマッピングを扱います。[ロールと権限付与](/info/work-permissions.html)では、ロール、権限付与、所有者の保護を説明します。
-- [ポリシーとガバナンス](/info/work-governance.html)では、ツールのオーバーレイ、ロックされた入力、ポリシーを扱います。[組織のAIポリシーを管理する](/info/work-ai-policy.html)では、承認と実行制限を扱います。
-- [アカウントデータの管理](/info/work-account-lifecycle.html)と[Lolly Workのストレージとデータのライフサイクル](/info/work-data-lifecycle.html)では、書き出し、退会処理、保持、およびそれぞれの制限を扱います。
-- [プロファイル、ブランド、ツールの設定](/info/configuration.html)では、Lollyのビルドにどのツールとデザインシステムを含めるかを扱います。
+## 管理者の仕事
 
-<!--i:eti-link-->
-## アセットを接続し、作品をレビューする
+- ![「Invite people」ボタンのあるメンバーのページ](/info/shots/work/people-directory.svg) **[メンバーを招待する](/info/work-invitations.html)** リンクを送り、その人のグループを選びます。
+- ![リンクごとに「Revoke」ボタンがあるリンクのページ](/info/shots/work/share-links.svg) **[共有リンクを止める](/info/work-sharing.html)** ワークスペース内のどのリンクも取り消せます。
+- ![ツールごとのルールが並ぶツールポリシーのページ](/info/shots/work/tool-policy.svg) **[ツールをロックする](/info/work-governance.html)** ロゴ、色、サイズを固定します。
+- ![パートナープログラムのテンプレートのページ](/info/shots/work/partner-programme-templates.svg) **[テンプレートを公開する](/info/work-partner-templates.html)** どのパートナーがテンプレートを使えるかを選びます。
 
-- [既存のDAMとLollyを使う](/info/use-with-dam.html)では、ソース側の管理権限と、接続して行う制作を説明します。[SUSEのBrandfolder導入記録](/info/suse-brandfolder.html)では、1つの導入事例を記録しています。[DAMの移行を計画する](/info/dam-transition.html)では、任意で後から行う移行を扱います。
+[公開デモを開き](/info/start/what-lolly-work-does-today.html#try-the-demo)、サンプルのマーケティング担当者か管理者としてサインインしてください。各ロールでできることは[ロールと権限](/info/work-permissions.html)に一覧があります。自分のサーバーを動かすには、[デプロイ](/info/operate.html)から始めます。
 
-- [デザインシステムの管理](/info/work-design-system-administration.html)では、ソースの一覧管理、レビューを経た変更、ロールバックを扱います。
-- [カタログとコンテンツ](/info/work-catalog.html)では、共有アセットと公開範囲のルールを扱います。[プロバイダーガイド](/info/work-provider-guides.html)では、各ソースプラットフォームの設定と検証の要件を示します。
-- [承認](/info/work-approvals.html)では、レビューの承認経路と職務分離を扱います。[レンダリングと共有](/info/work-sharing.html)では、リンクとサーバー出力を扱います。
-- [エージェントをドキュメントに招待する](/info/work-document-agents.html)では、範囲を限定したドキュメントへのアクセス、有効期限、取り消しを扱います。招待で、デプロイやインフラへのアクセスが付与されることはありません。
+<!--i:eti-checklist-->
+## 日々の運用
+
+::: steps
+- <!--i:eti-users--> **[メンバーを招待する](/info/work-invitations.html)** リンクを送り、それぞれができることを選びます。
+- <!--i:eti-images--> **[ライブラリを接続する](/info/work-provider-guides.html)** DAM、ドライブ、バケットのファイルを使います。
+- <!--i:eti-badge-check--> **[作品を承認する](/info/work-approvals.html)** 誰がどの順番で承認するかを決めます。
+- <!--i:eti-building--> **[パートナーを設定する](/info/work-run-a-partner-programme.html)** 各社に、自社のロゴが入るテンプレートを提供します。
+- <!--i:eti-refresh--> **[更新する](/info/work-operations.html)** コンソールのお知らせを読んでからアップグレードします。
+- <!--i:eti-history--> **[バックアップする](/info/work-operations.html#backup-and-restore)** 各バックアップを一度復元して、使えることを確かめます。
+:::
+
+## チームが作るファイル
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## 次の作業を探す
+## すべてのガイド
 
-- [作成](/info/creators.html)には、制作作業とチーム向けの手順があります。
-- [デプロイ](/info/operate.html)では、LollyとLolly Workサーバーのインストールと保守を扱います。インスタンスの設定は、個人のコンテンツプロファイルとは別のものです。
-- [信頼](/info/trust.html)では、データの流れ、署名、セキュリティ境界を説明します。
+::: cols
+## メンバーとアクセス
+
+- [サインインとセッション](/info/work-identity.html)
+- [ロールと権限](/info/work-permissions.html)
+- [アカウントデータの管理](/info/work-account-lifecycle.html)
+- [エージェントを招待](/info/work-document-agents.html)
+
+## Rules
+
+- [導入とガバナンス](/info/adoption-governance.html)
+- [ポリシーとガバナンス](/info/work-governance.html)
+- [AIポリシー](/info/work-ai-policy.html)
+- [ビルドに含まれるもの](/info/configuration.html)
+- [データの保存場所](/info/work-data-lifecycle.html)
+
+## ブランドライブラリ
+
+- [既存のDAMを使う](/info/use-with-dam.html)
+- [カタログとコンテンツ](/info/work-catalog.html)
+- [デザインシステム](/info/work-design-system-administration.html)
+- [DAMの移行を計画する](/info/dam-transition.html)
+- [SUSEのBrandfolder活用](/info/suse-brandfolder.html)
+
+## 出力
+
+- [レンダリングとリンクの共有](/info/work-sharing.html)
+- [チームプロジェクト](/info/work-team-projects.html)
+- [レンダリングジョブとバッチ](/info/work-renders.html)
+- [配信先](/info/work-delivery.html)
+- [自動化API](/info/work-automation-api.html)
+:::

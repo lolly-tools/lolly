@@ -32,7 +32,7 @@ const BUILT = join(REPO, 'shells/web/public/info');
 const KINDS = ['entity', 'sig', 'act', 'file', 'detail'];
 /** Not pills: version tokens, expanded before rendering (docs/version-tokens.ts,
  *  tests/docs-version-tokens.test.ts). */
-const VERSION_TOKEN_KINDS = ['work', 'download'];
+const VERSION_TOKEN_KINDS = ['work', 'web', 'download'];
 
 const mdFiles = readdirSync(DOCS).filter((f) => f.endsWith('.md'));
 

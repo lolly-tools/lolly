@@ -1,8 +1,8 @@
 # Lolly at Canva
 
-_Huling sinuri: 28 Setyembre 2026._
+Ang Lolly ay open-source na alternatibo sa Canva para sa mga social post, slide, flyer at iba pang file na sumusunod sa brand. Libre ito, hindi kailangan ng account at tumatakbo sa sarili mong device. Mas bagay ang Canva kapag gusto mo ng malaking library ng mga handa nang template at stock na larawan.
 
-Kung gumagawa ang team mo ng mga social post, slide at flyer sa Canva, sinasabi ng pahinang ito kung saan ginagawa ng Lolly ang parehong gawain at kung saan mas bagay ang Canva.
+_Huling sinuri: 28 Setyembre 2026._
 
 <!--i:eti-award-->
 ## Ang mas mahusay na ginagawa ng Canva

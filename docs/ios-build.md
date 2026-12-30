@@ -100,19 +100,20 @@ Cancelling or navigating away discards the result; the native request ends at it
 The project is `shells/tauri-mobile/src-tauri/gen/apple/lolly-mobile.xcodeproj`.
 
 ::: warning Do not run tauri ios init on a checkout
-The committed project carries settings such as the usage strings and the privacy manifest (`lolly-mobile_iOS/PrivacyInfo.xcprivacy`), and a regenerated project may not keep them.
+The committed project has settings such as the usage strings and the privacy manifest (`lolly-mobile_iOS/PrivacyInfo.xcprivacy`), and a regenerated project may not keep them.
 :::
 
 `src-tauri/tauri.conf.json` sets `productName: "Lolly"`, `identifier: "tools.lolly.mobile"` and `bundle.iOS.minimumSystemVersion: "26.0"`, the same deployment target as the Xcode project. The floor is iOS 26 because the web app needs WebGPU from startup, and WKWebView offers WebGPU from iOS 26.
 
-iOS grants the camera, the microphone and similar features only to an app whose `Info.plist` carries a usage string for each. Without one, iOS denies access and may end the app. The committed project carries four, written into `lolly-mobile_iOS/Info.plist` by xcodegen from the `info.properties` block of `src-tauri/gen/apple/project.yml`:
+iOS grants the camera, the microphone and similar features only to an app whose `Info.plist` has a usage string for each. Without one, iOS denies access and may end the app. The committed project has five, written into `lolly-mobile_iOS/Info.plist` by xcodegen from the `info.properties` block of `src-tauri/gen/apple/project.yml`:
 
 - `NSCameraUsageDescription`, for the photo, filter and recording tools;
 - `NSMicrophoneUsageDescription`, for the voice and video recording tools;
+- `NSSpeechRecognitionUsageDescription`, for captions and voice tools, recognised on the device;
 - `NSPhotoLibraryAddUsageDescription`, for saving exports to the photo library;
-- `NSLocalNetworkUsageDescription`, used only by development builds to load the interface from the local dev server.
+- `NSLocalNetworkUsageDescription`, for working with a nearby Lolly device on the same Wi-Fi. Development builds also use it to reach the local dev server.
 
-A change that gives a tool a new permission adds its usage string to `project.yml` in the same commit. A key typed into `Info.plist` directly is lost at the next regeneration. `bundle.iOS.infoPlist` points at the tracked `src-tauri/Info.ios.plist`, which Tauri merges in. That file holds the scene manifest and the `lolly:` URL scheme.
+A change that gives a tool a new permission adds its usage string to `project.yml` in the same commit. A key typed into `Info.plist` directly is lost at the next regeneration. `bundle.iOS.infoPlist` points at the tracked `src-tauri/Info.ios.plist`, which Tauri merges in. That file has the scene manifest and the `lolly:` URL scheme.
 
 Icons are committed under `src-tauri/icons/` (including the `ios/` set) and in the project's `Assets.xcassets`. To regenerate them from one source image, run `npx @tauri-apps/cli icon path/to/icon-1024.png` in `shells/tauri-mobile`.
 

@@ -11,7 +11,7 @@ Apruebas cada solicitud, y la aplicación de escritorio hace los mismos trabajos
 <!--i:eti-checklist-->
 ## Antes de instalar
 
-Sin la extensión, **Lolly URL Screenshot** sigue abriéndose y puedes componer una captura. Una nota sobre los controles de la herramienta indica qué falta.
+Sin la extensión, **Lolly URL Screenshot** sigue abriéndose y puedes componer una captura. Una nota encima de los controles de la herramienta explica qué falta.
 
 ![La nota de la herramienta URL Screenshot que ofrece la extensión, mostrada cuando la captura a archivo no tiene un host donde ejecutarse](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
 
@@ -22,7 +22,7 @@ Todos los controles funcionan sin la extensión: la URL de destino, la profundid
 <!--i:eti-download-->
 ## Instalar
 
-**Cárgala tú mismo (desarrolladores).** El código fuente de la extensión está en el repositorio, en `shells/chrome-extension/`. El paso de empaquetado crea el paquete de producción a partir de esa carpeta. Ese paquete solo funciona con Lolly en `https://lolly.tools`.
+**Cárgala tú (desarrolladores).** El código fuente de la extensión está en el repositorio, en `shells/chrome-extension/`. El paso de empaquetado crea el paquete de producción a partir de esa carpeta. Ese paquete funciona con Lolly en `https://lolly.tools` y en cualquier [dirección de espacio de trabajo que añadas](#use-the-extension-with-your-own-lolly).
 
 1. Ejecuta `pnpm run pack:chrome-extension`. Crea el paquete en `dist/chrome-extension/`.
 2. Abre `chrome://extensions`.
@@ -33,21 +33,35 @@ Todos los controles funcionan sin la extensión: la URL de destino, la profundid
 ::: details Para un servidor de desarrollo local o la carpeta de código fuente
 Para un servidor de desarrollo local, ejecuta `pnpm run pack:chrome-extension:dev` y carga `dist/chrome-extension-dev` en su lugar. Ese paquete también acepta `http://localhost:5173` y lleva **Development** en su nombre.
 
-Cargar la propia carpeta `shells/chrome-extension/` también funciona para capturas PNG. Esa carpeta no incluye el recorrido de la página, que se incorpora en el paso de empaquetado. Un SVG de esa carpeta contiene una captura, no formas.
+Cargar la propia carpeta `shells/chrome-extension/` también funciona para capturas PNG. Esa carpeta no tiene el recorrido de la página, que se incorpora en el paso de empaquetado. Un SVG de esa carpeta contiene una captura, no formas.
 :::
+
+<!--i:eti-link-->
+## Usa la extensión con tu propio Lolly
+
+Si tu organización tiene su propio Lolly, como `https://brand.example.com`, añade esa dirección una vez. Necesitas la versión 0.6.0 o posterior de la extensión.
+
+1. Abre el Lolly de tu organización en una pestaña.
+2. Haz clic en el botón **Lolly URL Screenshot** de la barra de herramientas del navegador. La página **Lolly workspaces** se abre con la dirección ya rellenada.
+3. Pulsa **Add workspace**. Chrome pregunta si la extensión puede acceder a ese sitio. Elige **Allow**.
+4. Recarga la pestaña de Lolly.
+
+Una dirección es exacta: `https://brand.example.com` no incluye un subdominio ni otro puerto. Usa una dirección `https://`. Una dirección `http://` solo funciona con un servidor en tu propio ordenador, como `http://localhost:8787`.
+
+Añadir una dirección permite que ese sitio haga solicitudes. Cada solicitud sigue abriendo la ventana de aprobación y necesita su propio **Approve once**. Pulsa **Quitar** en la misma página para que una dirección deje de poder hacerlas. Al mismo tiempo se retira el acceso de Chrome a ese sitio.
 
 <!--i:eti-user-check-->
 ## Qué ocurre cuando Lolly hace una solicitud
 
 ![La pestaña de Lolly solicita una página y pulsas Approve once en la ventana de aprobación de la extensión. Se abre una pestaña en segundo plano, lee la página y se cierra. Después, la pestaña de Lolly recibe el resultado.](/info/diagrams/concepts/extension-request.svg)
 
-1. **Lolly lo solicita.** Un pequeño script informa a Lolly de que la extensión está presente, así que puede iniciarse una captura o una lectura de página sin más configuración.
-2. **Tú lo apruebas.** La extensión abre su propia ventana **Approve page request**. Muestra el sitio solicitante, si quiere una captura o el contenido de la página y la dirección de la página. No se lee nada hasta que pulses **Approve once**. **Cancel**, o cerrar la ventana, finaliza la solicitud.
-3. **Chrome pregunta una vez por sitio.** La primera vez que apruebas una solicitud para un sitio, Chrome también pregunta si la extensión puede acceder a ese sitio. Chrome conserva ese acceso cuando lo permites, pero cada solicitud posterior sigue necesitando su propio **Approve once**.
-4. **La página se lee en una pestaña en segundo plano.** La extensión abre la página de destino en una pestaña en segundo plano, la captura mediante DevTools Protocol (el mismo `Page.captureScreenshot` que usa la aplicación de escritorio), cierra la pestaña y devuelve el resultado a la pestaña de Lolly que lo solicitó.
+1. **Lolly lo pide.** Un pequeño script permite a Lolly detectar la extensión, así que una captura o la lectura de una página puede empezar sin más configuración.
+2. **Tú lo apruebas.** La extensión abre su propia ventana **Approve page request**. Muestra el sitio que lo pide, si quiere una captura o el contenido de la página y la dirección de la página. No se lee nada hasta que pulsas **Approve once**. **Cancelar**, o cerrar la ventana, termina la petición.
+3. **Chrome pregunta una vez por sitio.** La primera vez que apruebas una petición para un sitio, Chrome también pregunta si la extensión puede acceder a ese sitio. Chrome conserva ese acceso cuando lo permites, pero cada petición posterior necesita su propio **Approve once**.
+4. **La página se lee en una pestaña en segundo plano.** La extensión abre la página en una pestaña en segundo plano, la captura con el DevTools Protocol (el mismo `Page.captureScreenshot` que usa la aplicación de escritorio), cierra la pestaña y devuelve el resultado a la pestaña de Lolly que lo pidió.
 
 ::: details Cómo funciona una captura SVG
-Para un **SVG**, la extensión recorre la página en lugar de tomar una imagen de la pantalla. Un script incluido en la extensión lee el diseño de la página en la pestaña en segundo plano y convierte la página en formas y texto contorneado. El archivo sigue nítido a cualquier tamaño y cada parte sigue siendo editable. Las imágenes de la página siguen siendo imágenes. Todo lo que la página dibuje con un lienzo, un vídeo o un efecto que SVG no pueda expresar se copia de una captura del mismo momento. Lolly comprueba el resultado frente a esa captura. Cuando los dos difieren demasiado, el SVG contiene la captura en su lugar.
+Para un **SVG**, la extensión recorre la página en vez de hacer una foto de la pantalla. Un script incluido en la extensión lee la disposición de la página en la pestaña en segundo plano y la convierte en formas y texto en contornos. El archivo sigue nítido a cualquier tamaño y todas las partes siguen siendo editables. Las imágenes de la página siguen siendo imágenes. Lo que la página dibuja con un lienzo, un vídeo o un efecto que SVG no puede expresar se copia de una captura del mismo momento. Lolly compara el resultado con esa captura. Cuando los dos difieren demasiado, el SVG contiene la captura.
 
 Para contornear el texto con la tipografía de la propia página, la extensión entrega a Lolly los archivos de fuentes que cargó la página. Chrome no guarda los bytes de una fuente donde una extensión pueda leerlos, así que la extensión vuelve a solicitar cada fuente a la página. Tu navegador suele responder desde su caché, y la política de seguridad de la propia página sigue aplicándose a esa solicitud.
 :::
@@ -78,21 +92,21 @@ Pegar una dirección solo rellena el campo. No se lee nada hasta que inicies la 
 <!--i:eti-lock-->
 ## Permisos
 
-El `manifest.json` de la extensión declara cuatro permisos, además del acceso a sitios que solicita de uno en uno. Establece `minimum_chrome_version: 111`, y la versión actual es 0.5.0.
+El `manifest.json` de la extensión enumera cuatro permisos, además del acceso a los sitios, que pide de uno en uno. Define `minimum_chrome_version: 111`, y la versión actual es la 0.6.0.
 
 | Permiso | Para qué sirve | Cuándo se concede |
 |---|---|---|
-| `debugger` | Controla la pestaña en segundo plano mediante DevTools Protocol, que toma la captura y, para un SVG, ejecuta el recorrido de la página. | Al instalar |
-| `tabs` | Abre la pestaña temporal en segundo plano y la cierra después, y comprueba que ni la página de Lolly ni la página de destino hayan cambiado de ubicación desde tu aprobación. | Al instalar |
-| `scripting` | Ejecuta el lector de una página dentro del sitio que indicaste, para el origen Website. | Al instalar |
-| `storage` | Anota el ID de una pestaña que abrió, solo en el almacenamiento de sesión, para que la pestaña se cierre aunque el navegador suspenda la extensión durante la lectura. Se borra en el siguiente inicio; no se almacena nada sobre ti. | Al instalar |
-| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Acceso a sitios, que no se concede al instalar. Cuando pulsas **Approve once**, la extensión pide a Chrome acceso al único sitio de esa solicitud. | La primera vez que apruebas una solicitud para ese sitio, después de que Chrome te pregunte |
+| `debugger` | Controla la pestaña en segundo plano mediante el DevTools Protocol, que hace la captura y, para un SVG, recorre la página. | Al instalar |
+| `tabs` | Abre la pestaña temporal en segundo plano y la cierra después, y comprueba que ni la página de Lolly ni la página de destino hayan cambiado de dirección desde que diste tu aprobación. | Al instalar |
+| `scripting` | Ejecuta el lector de una sola página dentro del sitio que indicaste, para la fuente Website, y permite que la extensión responda a Lolly en las direcciones de espacio de trabajo que añades. | Al instalar |
+| `storage` | Anota el ID de una pestaña que abrió, solo en el almacenamiento de sesión, para que la pestaña se cierre aunque el navegador suspenda la extensión a mitad de lectura. Se borra en el siguiente arranque. También guarda las direcciones de espacio de trabajo que añades, solo en este dispositivo. | Al instalar |
+| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Acceso a sitios, que no se concede al instalar. Cuando pulsas **Approve once**, la extensión pide a Chrome acceso al único sitio de esa solicitud. Al añadir un espacio de trabajo se pide acceso a esa dirección. | La primera vez que apruebas una solicitud para ese sitio o añades ese espacio de trabajo, después de que Chrome te pregunte |
 
 La extensión solo lee la página que apruebas. No lee ni envía tus datos de navegación.
 
 <!--i:eti-help-->
 ## Resolución de problemas
 
-- **¿Sigues viendo "Get the extension"?** Recarga la pestaña de Lolly.
-- **¿No ocurre nada en este sitio?** La extensión solo funciona en `https://lolly.tools`, además de `http://localhost:5173` en el paquete de desarrollo. Otro origen, como una copia de Lolly alojada por ti, necesita su propia compilación de la extensión que incluya ese origen tanto en `manifest.json` como en `policy.js`. Editar solo el manifiesto no funciona.
-- **¿Falla una captura?** Comprueba que se pueda acceder a la URL y que empiece por `http://` o `https://`. Algunas páginas bloquean la captura automatizada. Si pulsaste **Cancel**, cerraste la ventana de aprobación o esperaste más de 30 segundos, inicia la captura de nuevo.
+- **¿Sigues viendo «Get the extension»?** Recarga la pestaña de Lolly.
+- **¿No ocurre nada en este sitio?** La extensión funciona en `https://lolly.tools` y en las direcciones de espacio de trabajo que añadiste. Con un Lolly autoalojado, [añade su dirección](#use-the-extension-with-your-own-lolly) y recarga la pestaña. El paquete de desarrollo también acepta `http://localhost:5173`.
+- **¿Falla una captura?** Comprueba que se puede acceder a la URL y que empieza por `http://` o `https://`. Algunas páginas bloquean la captura automática. Si pulsaste **Cancelar**, cerraste la ventana de aprobación o esperaste más de 30 segundos, inicia la captura de nuevo.

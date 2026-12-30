@@ -2,72 +2,39 @@
 
 Lolly turns your colours, type and logos into reusable tools. Change a name or a date and the design stays on brand.
 
-A festival adds a second city. Open the poster, change the venue and date, then export. The type, colours and spacing are already set. A teammate can use the same tool for the next city.
-
-For a whole tour, give each city a row in a spreadsheet. [Lolly Batch](/info/batch.html) makes a poster for every stop on your device, without another AI prompt.
-
-<!--i:eti-images-->
-## What you can make, remix and automate
-
-Try [a street map](/#/tool/street-map) for the venue or [a chart](/#/tool/chart) for attendance. Use [Diagrams](/info/diagrams.html) to show the route from registration to the stage. Fill in the fields yourself or ask an [AI agent](/info/collaborating-with-agents.html) for a link you can edit.
-
-::: cols
-## A city map
-
-![Amsterdam's canal rings and road network as clean vector streets, from a city name and two colour fields](/info/shots/ov2-street-map-poster.svg)
-
-## A chart
-
-![A bar chart of monthly signups by channel in the design system's colours, whose every value arrived in the link](/info/shots/vt-d3-url-chart.svg)
+::: try city-brisbane city-guangzhou city-dubai city-prague
 :::
 
-Every category works both interactively in the app and programmatically through links, the CLI or MCP:
+A festival adds a second city. Open the poster, change the city and the date, then export. For a whole tour, put each city in a spreadsheet row and [Lolly Batch](/info/batch.html) makes every poster on your device, without another AI prompt.
 
-| Area | Hands-on crafting | Automated and batch runs |
-|---|---|---|
-| Visuals and print | Posters, social cards, badges, QR codes, certificates, diagrams, city maps and print-ready PDFs | Generate variants from CSV rows, shareable URLs, CLI flags or MCP tool calls |
-| Documents and decks | Multi-slide decks, structured documents, charts and imported Figma, Penpot, SVG or PowerPoint designs | Update data, apply a design system and export consistent PPTX, PDF or image sets |
-| Audio and video | Audiograms, motion graphics, screen recordings, voiceovers and generated background music | Render captions, timed animations and social clips from scripts or repeatable presets |
-| Trust and cleanup | Inspect Content Credentials in [Lolly Verify](/#/verify), strip hidden metadata and convert formats on-device | Clean personal details, convert formats and check house rules or provenance in pipelines |
+<!--i:eti-images-->
+## What you can make
 
-The gallery holds many more tools and utilities. [Make your first file](/info/make-something.html) walks you through a QR code.
+Fill in a few fields, or ask an [AI assistant](/info/collaborating-with-agents.html) for a link you can edit.
 
-![Every tool in the library as a card, grouped by category, so you pick one and start](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&cropSelector=.tool-masonry&rasterDpi=96&walker=1&format=svg&dark=1&filename=aud-gallery-landscape)
+::: try number-slide brisbane-map crew-certificate
+:::
+
+- <!--i:photos--> **Images and print:** posters, social posts, signs, badges, certificates, maps and print-ready PDFs.
+- <!--i:document--> **Documents and decks:** slides, charts, diagrams and imported Figma, Penpot or PowerPoint files.
+- <!--i:monitor--> **Video and sound:** animated posts, audiograms, screen recordings and background music.
+- <!--i:shieldcheck--> **File jobs:** compress a PDF, convert a photo, remove hidden data and check where a file came from.
+
+[See the examples](/info/examples.html) or [make your first file](/info/make-something.html).
 
 <!--i:eti-palette-->
 ## Where the look comes from
 
-Colours, fonts and logos come from a **design system**, set once. lolly.tools starts in **Lolly Demo**, Lolly's own sample design system, so everything is green at first. [Meet Lolly Demo](/info/lolly-demo.html) shows what it contains. Make your own in **Lolly Design System Setup** (`#/start`). [Start](/info/quickstart.html) walks you through the choices.
-
-The rules live in the tool, so the tenth file matches the first, and so does a colleague's file from the same tool.
+Colours, fonts and logos come from a **design system** that you set up once. Every tool uses the same one, so a colleague's file matches yours. lolly.tools starts with [Lolly Demo](/info/lolly-demo.html), a sample design system. [Put your own brand in](/info/quickstart.html#put-your-brand-in) when you are ready.
 
 <!--i:eti-monitor-->
 ## Where it runs
 
-Lolly makes the file on your device. You need no account. Once the tools and fonts you use are saved under [Available offline](/#/settings?focus=offline-section), Lolly works with no network. Apart from fetching its own tool list, Lolly connects only when you use a feature that needs the network, such as sending a file to Google Drive or turning on Sync. [Privacy](/info/privacy.html) lists every such feature.
+Lolly makes the file on your device, in a browser at [lolly.tools](/) or in [the app](/info/install.html). You need no account. Save your tools under [Available offline](/#/settings?focus=offline-section) and Lolly works with no network. [Privacy](/info/privacy.html) lists the features that connect to a service.
 
-Use Lolly in a browser at [lolly.tools](/) or [install the app](/info/install.html) on your computer or phone. You can also use the [command line](/info/cli.html) or the [MCP server](/info/mcp.html).
-
-<!--i:eti-lock-->
-## Your content stays yours
-
-You decide how your content is made, stored and moved, and which systems it touches. Lolly calls this **content sovereignty**, and [What is content sovereignty?](/info/content-sovereignty.html) explains the idea and its practical limits.
+You choose where your work is stored and which systems it goes through. Lolly calls this [content sovereignty](/info/content-sovereignty.html).
 
 <!--i:eti-users-->
 ## When a team needs more
 
-An organisation can add **Lolly Work**, an open-source server it runs itself, for sign-in, shared projects, approvals and server jobs. [Use Lolly at your organisation](/info/organisation.html) explains what changes for you. Everyday use never needs Lolly Work.
-
-Your existing digital asset management system can stay the source of record for approved assets. Lolly Work connects a selected part of that library to Lolly tools, with access rules and supported source constraints. [Use Lolly with your existing DAM](/info/use-with-dam.html) explains how the two work together.
-
-<!--i:eti-map-pin-->
-## Find your way
-
-::: cards
-- <!--i:eti-palette--> **[Creators](/info/creators.html)** Making, animating, recording, importing designs, sharing and exporting on your device.
-- <!--i:eti-code--> **[Automation and agent builders](/info/builders.html)** The command line, shareable links, [AI agents](/info/ai-agents.html), MCP and authoring your own tools.
-- <!--i:eti-users--> **[Teams and admins](/info/operators.html)** Running Lolly for an organisation, connecting a DAM and [deploying Lolly Work](/info/operate.html).
-- <!--i:eti-shield-check--> **[Trust and verification](/info/trust.html)** Privacy, creative rights, Content Credentials and checking a file yourself.
-:::
-
-New here? [Start](/info/quickstart.html) puts your own brand in and brings in work you already have, and [How Lolly works](/info/how-lolly-works.html) shows who does what.
+**Lolly Work** is an open-source server your organisation can run for sign-in, shared projects, approvals and server jobs. You never need it for everyday use. [Use Lolly at your organisation](/info/organisation.html) explains what changes for you, and [Use Lolly with your existing DAM](/info/use-with-dam.html) connects your asset library.

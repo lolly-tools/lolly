@@ -1,8 +1,8 @@
 # Lolly dan portal merek
 
-_Pemosisian diperbarui: 31 Oktober 2026. Contoh kemampuan vendor diperiksa: 28 September 2026._
+Anda bisa memakai Lolly dengan portal merek yang sudah dimiliki organisasi Anda, seperti Bynder, Frontify, Marq atau Brandfolder. Portal menyimpan aset yang disetujui, dan orang membuat file baru di Lolly. Lolly Work menambahkan proses masuk, peninjauan dan aturan di server Anda sendiri.
 
-Jika organisasi Anda menyimpan aset yang disetujui di Bynder, Frontify, Marq atau Brandfolder, halaman ini membandingkan portal tersebut dengan Lolly ditambah Lolly Work. Halaman ini membahas cara orang menemukan aset merek dan membuat file baru dari aset tersebut.
+_Pemosisian diperbarui: 31 Oktober 2026. Contoh kemampuan vendor diperiksa: 28 September 2026._
 
 <!--i:eti-folder-shared-->
 ## Mempertahankan portal yang ada

@@ -430,6 +430,8 @@ test('iOS embedded dist prunes unlisted tools and binary installer pages while p
   writeFileSync(join(dir, 'viz-presets/geiss-collide.json'), '{}');
   writeFileSync(join(dir, 'info/install.html'), '<a href="Lolly.dmg">dmg</a>');
   writeFileSync(join(dir, 'info/start/install.html'), '<a href="Lolly.apk">apk</a>');
+  for (const slug of ['android', 'mac', 'windows', 'linux']) writeFileSync(join(dir, `info/start/${slug}.html`), '<a href="Lolly.exe">download</a>');
+  writeFileSync(join(dir, 'info/start/iphone.html'), '<p>Lolly on iPhone</p>');
   writeFileSync(join(dir, 'info/about.html'), '<p>About Lolly</p>');
 
   pruneIosUnlistedTools(dir);
@@ -441,6 +443,8 @@ test('iOS embedded dist prunes unlisted tools and binary installer pages while p
   assert.equal(existsSync(join(dir, 'tools/profile-unlisted')), false);
   assert.equal(existsSync(join(dir, 'info/install.html')), false);
   assert.equal(existsSync(join(dir, 'info/start/install.html')), false);
+  for (const slug of ['android', 'mac', 'windows', 'linux']) assert.equal(existsSync(join(dir, `info/start/${slug}.html`)), false, `${slug} offers a download for another platform`);
+  assert.equal(existsSync(join(dir, 'info/start/iphone.html')), true);
   assert.equal(existsSync(join(dir, 'info/about.html')), true);
 
   const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);

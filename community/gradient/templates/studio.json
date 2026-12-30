@@ -2,49 +2,141 @@
   "id": "studio",
   "name": "Studio",
   "category": "Background",
-  "description": "Muted neutral tones that sit quietly behind anything.",
+  "description": "One lamp on a warm paper backdrop, for product shots.",
   "values": {
-    "count": 2,
-    "color1": "#e7e5e4",
-    "color2": "#cbd5e1",
+    "mode": "blend",
     "blend": "normal",
-    "spread": 140,
-    "blur": 20,
-    "grain": 35,
-    "grainBlend": "soft-light"
+    "spread": 105,
+    "blur": 0,
+    "grain": 8,
+    "grainBlend": "soft-light",
+    "color1": "#4a2f24",
+    "color2": "#f6dfbf",
+    "color3": "#d3a27c",
+    "color4": "#a86a48",
+    "color5": "#fff6e2",
+    "pos1": {
+      "x": 96,
+      "y": 104
+    },
+    "pos2": {
+      "x": 30,
+      "y": 26
+    },
+    "pos3": {
+      "x": 58,
+      "y": 44
+    },
+    "pos4": {
+      "x": 4,
+      "y": 92
+    },
+    "pos5": {
+      "x": 40,
+      "y": 8
+    },
+    "count": 5
   },
   "presets": [
     {
       "id": "paper",
       "name": "Paper",
-      "description": "Warm off-white with a heavy toothy grain.",
+      "description": "Cream paper with a pale lamp.",
       "values": {
-        "color1": "#f5efe6",
-        "color2": "#e2e8f0",
-        "grain": 100,
-        "grainBlend": "overlay"
+        "color1": "#a98f70",
+        "color2": "#fff8ea",
+        "color3": "#eedcc0",
+        "color4": "#d2b999",
+        "color5": "#ffffff",
+        "pos1": {
+          "x": 96,
+          "y": 104
+        },
+        "pos2": {
+          "x": 30,
+          "y": 26
+        },
+        "pos3": {
+          "x": 58,
+          "y": 44
+        },
+        "pos4": {
+          "x": 4,
+          "y": 92
+        },
+        "pos5": {
+          "x": 40,
+          "y": 8
+        },
+        "count": 5
       },
       "kind": "retired"
     },
     {
       "id": "slate",
       "name": "Slate",
-      "description": "The same calm surface in dark charcoal.",
+      "description": "Blue grey stone falling to near black.",
       "values": {
-        "color1": "#334155",
-        "color2": "#1e293b",
-        "grain": 40
+        "color1": "#0d151d",
+        "color2": "#b9c9d3",
+        "color3": "#566b7c",
+        "color4": "#1d2a36",
+        "color5": "#e3ecf0",
+        "pos1": {
+          "x": 96,
+          "y": 104
+        },
+        "pos2": {
+          "x": 30,
+          "y": 26
+        },
+        "pos3": {
+          "x": 58,
+          "y": 44
+        },
+        "pos4": {
+          "x": 4,
+          "y": 92
+        },
+        "pos5": {
+          "x": 40,
+          "y": 8
+        },
+        "count": 5
       },
       "kind": "retired"
     },
     {
       "id": "linen",
       "name": "Linen",
-      "description": "Soft natural fabric tones with a light weave.",
+      "description": "Sage and flax with soft daylight.",
       "values": {
-        "color1": "#faf7f2",
-        "color2": "#e7e0d5",
-        "grain": 60
+        "color1": "#3f4a37",
+        "color2": "#e9e6c9",
+        "color3": "#a5ad86",
+        "color4": "#6d7a5a",
+        "color5": "#fffbe8",
+        "pos1": {
+          "x": 96,
+          "y": 104
+        },
+        "pos2": {
+          "x": 30,
+          "y": 26
+        },
+        "pos3": {
+          "x": 58,
+          "y": 44
+        },
+        "pos4": {
+          "x": 4,
+          "y": 92
+        },
+        "pos5": {
+          "x": 40,
+          "y": 8
+        },
+        "count": 5
       },
       "kind": "retired"
     }

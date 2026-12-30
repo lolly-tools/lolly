@@ -2089,5 +2089,6 @@
   "Save to Projects": "プロジェクトに保存",
   "Save to Projects…": "プロジェクトに保存…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "一括編集は {min}〜{max} 件の保存済みセッションで動作します。「プロジェクト」でセッションを長押しして選択し、他のセッションをタップしてから「まとめて編集」を選んでください。",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "一括編集は {min}〜{max} 件の保存済みセッションで動作します（現在 {count} 件）。「プロジェクト」でセッションを選択（Cmd/Ctrl+クリック）し、「まとめて編集」を選んでください。"
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "一括編集は {min}〜{max} 件の保存済みセッションで動作します（現在 {count} 件）。「プロジェクト」でセッションを選択（Cmd/Ctrl+クリック）し、「まとめて編集」を選んでください。",
+  "Show less": "表示を減らす"
 }

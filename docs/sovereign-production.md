@@ -50,9 +50,9 @@ Connecting to a Lolly Work instance also turns on its sign-in, policy refresh an
 <!--i:eti-unlink-->
 ## Air-gapped deployment, and how updates arrive
 
-For a cluster, the repository ships signed container images and a Helm chart ([Run on Kubernetes](/info/build-kubernetes.html)). One brand profile is fixed in the web image when it is built, so the running container reads nothing at serve time: no pack to mount, no runtime configuration, no secret. Pods run as non-root with capabilities dropped and a read-only root filesystem by default, and MCP and CA stay off unless you turn them on.
+For a cluster, the repository ships signed container images and a Helm chart ([Lolly web app on Kubernetes](/info/build-kubernetes.html)). One brand profile is fixed in the web image when it is built, so the running container reads nothing at serve time: no pack to mount, no runtime configuration, no secret. Pods run as non-root with capabilities dropped and a read-only root filesystem by default, and MCP and CA stay off unless you turn them on.
 
-The web build is plain static files, so the air-gapped path is the simple one, not a special edition: serve it from an internal host with the six security headers, as [Choose a deployment](/info/deployment.html#any-static-host-including-air-gapped) sets out. Once loaded, **Settings → Available offline** turns best-effort caching into a guarantee, downloading the app, the tools, the catalog and the docs ahead of a disconnection.
+The web build is plain static files, so the air-gapped path is the simple one, not a special edition: serve it from an internal host with the six security headers, as [Host the Lolly web app](/info/deployment.html#any-static-host-including-air-gapped) sets out. Once loaded, **Settings → Available offline** turns best-effort caching into a guarantee, downloading the app, the tools, the catalog and the docs ahead of a disconnection.
 
 Updates arrive the way any other controlled artefact does, in two separate streams:
 
@@ -104,7 +104,7 @@ None of the above asks for trust. [Verify It Yourself](/info/verify-yourself.htm
 | What leaves the device, and when? | The [privacy policy's network table](/info/privacy.html#every-network-request-the-app-can-make) |
 | What is the trust boundary, and what is out of scope? | [Threat model](/info/threat-model.html) |
 | Which cryptography, and how is it tested? | [Security & Verification](/info/security.html) |
-| How do we host it ourselves, or without a network? | [Choose a deployment](/info/deployment.html) |
+| How do we host it ourselves, or without a network? | [Host the Lolly web app](/info/deployment.html) |
 | Which host security policy? | SELinux. The containers set no SELinux or AppArmor profile of their own, so the node's SELinux policy applies, and the browser sandbox profile does not turn it off. AppArmor is an opt-in companion for hosts that still run it ([What the chart deploys](/info/build-kubernetes.html#what-the-chart-deploys)) |
 | Who signs, and can we be our own root? | [Signing from the terminal](/info/cli-signing.html) |
 | What is the project's actual maturity? | [Adoption & Governance](/info/adoption-governance.html#status) |
@@ -131,4 +131,4 @@ Lolly is built inside SUSE, a European infrastructure company with more than thr
 - [Constraints](/info/constraints.html): the brand rules live in the tool rather than in each file.
 - [Determinism](/info/determinism.html): the same render on your own hardware as in anyone else's browser.
 - [Reproducibility](/info/reproducibility.html): the inputs travel as text you keep.
-- [Server surface](/info/server-surface.html), [Choose a deployment](/info/deployment.html) and [Verify It Yourself](/info/verify-yourself.html): the inventory, the deployment guide and the procedures that check each claim.
+- [Server surface](/info/server-surface.html), [Host the Lolly web app](/info/deployment.html) and [Verify It Yourself](/info/verify-yourself.html): the inventory, the deployment guide and the procedures that check each claim.

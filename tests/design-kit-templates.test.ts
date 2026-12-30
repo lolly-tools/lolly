@@ -37,6 +37,7 @@ import { dirname, join } from 'node:path';
 
 import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
+import { makeGeomApi } from '../engine/src/geom-api.ts';
 import { baseHost } from './helpers/host.ts';
 
 // Load from the SOURCE pack, not through the content resolver, so the suite is
@@ -77,10 +78,10 @@ function seeds(id: string): Seed[] {
   return out;
 }
 
-/** Render one seed, collecting anything the hook logged. */
+/** Render one seed, collecting anything the hook logged. The kits draw path boxes, so the host carries `geom`, as every shell does. */
 async function render(boxes: Box[]): Promise<{ html: string; logs: string[] }> {
   const logs: string[] = [];
-  const host = baseHost({ log: (...args: unknown[]) => logs.push(args.map(String).join(' ')) });
+  const host = baseHost({ geom: makeGeomApi(), log: (...args: unknown[]) => logs.push(args.map(String).join(' ')) });
   const rt = await createRuntime(tool, host, { boxes } as Record<string, any>);
   return { html: rt.getHydrated() as string, logs };
 }

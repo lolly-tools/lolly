@@ -1,8 +1,8 @@
 # Lolly și API-urile de randare
 
-_Ultima verificare: 5 noiembrie 2026._
+Lolly creează imagini din șabloane pe computerul tău, în CI sau pe un server controlat de tine. Îl poți folosi în locul unui API găzduit, cum ar fi Bannerbear sau Placid. [Treci de la un API de randare găzduit](/info/work-move-from-render-api.html) are pașii.
 
-Dacă generezi imagini din șabloane printr-un API, această pagină spune ce se schimbă când rulezi acea producție pe propriul dispozitiv, în CI sau pe un server pe care îl controlezi. [Migrează de la un API de randare găzduit](/info/work-move-from-render-api.html) oferă pașii.
+_Ultima verificare: 5 noiembrie 2026._
 
 <!--i:eti-award-->
 ## Ce fac mai bine API-urile de randare găzduite
@@ -19,11 +19,11 @@ Dacă acesta este modul de lucru pe care îl vrei, acele servicii sunt o alegere
 <!--i:eti-home-->
 ## Ce îți oferă găzduirea pe infrastructura proprie
 
-- **Conținutul tău rămâne pe sistemele tale.** Intrările, resursele și rezultatele se află pe infrastructura pe care ai ales-o. Randarea pe un dispozitiv sau în CI nu are nevoie de niciun serviciu.
-- **Regulile se află în instrument.** Culorile, tipografia, logourile și intrările blocate provin din [sistemul tău de design](/info/brand-studio.html), astfel încât cine apelează poate schimba doar ce permiți. [Lolly Work](/info/compare.html#what-runs-where) aplică vizibilitatea instrumentelor și politicile pentru intrări fiecărei cereri.
-- **Același instrument peste tot.** Un instrument randează din aceleași intrări pe un laptop, într-o sarcină CI sau pe un server. Oamenii pot edita același instrument în aplicație.
-- **Înregistrări pe care le deții.** [Confirmări de randare](/info/work-renders.html#evidence-and-identity), un istoric de audit și Content Credentials acolo unde configurezi o identitate de semnare.
-- **Open-source și fără taxare în funcție de utilizare.** Rulezi codul și plătești doar pentru propria infrastructură.
+- **Conținutul tău rămâne pe sistemele tale.** Intrările, resursele și rezultatele stau pe infrastructura aleasă de tine. Randarea pe un dispozitiv sau în CI nu are nevoie de niciun serviciu.
+- **Regulile sunt în instrument.** Culorile, fonturile, logourile și intrările blocate vin din [sistemul tău de design](/info/brand-studio.html), deci cine apelează poate schimba doar ce permiți. [Lolly Work](/info/compare.html#what-runs-where) aplică vizibilitatea instrumentelor și politicile de intrări la fiecare cerere.
+- **Același instrument peste tot.** Un instrument randează din aceleași intrări pe un laptop, într-un job CI sau pe un server. Oamenii pot edita același instrument în aplicație.
+- **Înregistrări pe care le păstrezi.** [Confirmări de randare](/info/work-renders.html#evidence-and-identity), un istoric de audit și Content Credentials unde configurezi o identitate de semnare.
+- **Open source și fără contor.** Rulezi codul și plătești doar pentru propria infrastructură.
 
 Preiei munca pe care acele servicii o fac pentru tine. Un server pentru utilizare de durată are nevoie de o bază de date persistentă și de stocare pentru rezultate. Instrumentele care au nevoie de un browser au nevoie de procesul de lucru Chromium. [Instalează Lolly Work](/info/work-install.html) le descrie pe ambele.
 

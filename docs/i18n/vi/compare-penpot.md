@@ -1,8 +1,8 @@
 # Lolly và Penpot
 
-_Kiểm tra lần cuối: 28 tháng 9 năm 2026._
+Penpot dùng để thiết kế giao diện và nguyên mẫu, còn Lolly dùng để tạo tệp hoàn chỉnh từ một thiết kế. Cả hai đều là nguồn mở và đọc cùng token thiết kế, nên một nhóm có thể dùng cả hai.
 
-Nếu nhóm bạn thiết kế trong Penpot, Lolly hoạt động bên cạnh Penpot. Cả hai đều là nguồn mở và đọc cùng token thiết kế. Trang này cho biết mỗi bên dành cho công việc nào.
+_Kiểm tra lần cuối: 28 tháng 9 năm 2026._
 
 <!--i:eti-award-->
 ## Penpot làm tốt hơn ở điểm nào

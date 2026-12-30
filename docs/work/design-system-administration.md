@@ -1,110 +1,43 @@
 # Design-system administration
 
-Members' apps and server renders all use the one design system you select here.
+Choose the design system that everybody's Lolly app and every server render use. Your brand team can also change its colours from Lolly, without a new release.
 
-Two words matter on this page:
+::: try look-spearmint look-beach look-midnight
+:::
 
-- A **source** is one installed design system: a mounted catalog, a content profile in a mounted
-  checkout, a connect download or a provider.
-- A **connect download** is the instance pack (`/connect/pack.lolly`) that members' apps can
-  download to work with the deployment's design system offline.
+<!--i:eti-checklist-->
+## Review and apply
+
+You can install several design systems and use one at a time. Each installed one is a **source**.
+
+::: steps
+- <!--i:eti-palette--> **Open the list.** In the console, go to **Assets & tools > Design system**.
+- <!--i:eti-badge-check--> **Choose a source.** Press **Use as default**.
+- <!--i:eti-search--> **Read the impact.** The review lists tools and assets that will go, and changes to shared assets, tokens and logos.
+- <!--i:eti-refresh--> **Press Apply reviewed change.** If something changed in the meantime, you review again.
+:::
 
 ::: figure work-ds-sources
 Several installed sources, one active selection and the apps and renders that use the selection.
 :::
 
-A deployment that serves several brands, a co-brand or a white-label system installs several
-sources and selects one at a time. [Brand
-architectures](https://lolly.tools/info/create/brand-architectures.html) describes those
-arrangements.
-
-<!--i:eti-palette-->
-## What members get
-
-Open **This Deploy → Design system** to inspect the installed sources and review a change. The
-selected source supplies the tokens, chrome, catalog responses, rendering and collaboration
-admission for everyone. Providers keep their own controls on **This Deploy → Providers** and
-never select the deployment default.
-
-A member's local edit in Lolly stays on their device. Opening the editor does not publish
-anything to the server, and removing a local copy does not remove mounted files, other members'
-copies, sessions or uploads.
-
-Lolly Work has no colourway setting of its own. It serves the selected source's tokens, with any
-[edit on this instance](#edit-this-instance-from-the-studio) on top, and server renders and their
-evidence do not record a colourway.
-
-A partner company's kit adds that company's own logo rules to its people's work and never
-replaces the selected design system ([Partner kits](partner-programmes.md#partner-kits)).
-
-### Offer a second design system
-
-A source's catalog can include a second design system for members to try, so they can switch to it in
-**Settings → Design systems** without a second deployment. The selected source stays the default on a
-fresh browser and keeps its lock. The choice is per browser and is not stored on the server, and
-members who never choose it see no difference. No setting here turns this on: it comes from the
-content profile the pack was built with, described in
-[Configuration](https://lolly.tools/info/manage/profiles-and-brands.html#offer-a-second-design-system-on-an-instance).
-
-Everything a member's browser draws follows the system they chose, and so does what the file records.
-What the server draws does not. A server render reads the selected source's tokens and cannot see a
-system held in a browser, so while another system is active the Share panel's **Rendered link** row
-says which system this instance draws in and offers no link until the member switches back. The
-Automation API, durable renders and the render route are not tied to a browser, so they always draw
-the selected source and record nothing about any other system.
-
-To stop offering one, build the pack again with the source's plain profile. A browser that already
-has the second system keeps its copy until the person removes it, and pictures only it named stop
-loading.
-
-A missing active source is shown as unavailable. Lolly Work serves an empty catalog for it and keeps
-these controls reachable, so an owner or admin can select an installed replacement. No unrelated
-source is substituted automatically.
-
-<!--i:eti-checklist-->
-## Review and apply
-
-Every change is previewed first, then applied with the preview's token:
-
-::: timeline
-- <!--i:search--> **Preview.** Send the change to `POST /api/v1/brand/changes/preview`. The answer lists blockers, required permissions, impact, a `revision` and a `reviewToken`.
-- <!--i:checklist--> **Review the impact.** Departing tools and assets, shared IDs whose content changes, token and logo changes and counts of affected sessions, links, published assets and version metadata.
-- <!--i:check--> **Apply.** Send the same change with that `revision` and `reviewToken` to `POST /api/v1/brand/changes`. Permissions and impact are checked again.
-- <!--i:clock--> **Review again if something moved.** A concurrent change, or changed impact, answers `409 STALE_PREVIEW`.
+::: warning Check existing work first
+A change can remove an asset that a document uses, or change how a shared asset looks. The review counts sessions and links on the server. It cannot count documents on people's devices. Files, versions, sessions and uploads are kept.
 :::
 
-```json
-{"action":"retire","sourceId":"profile:alpha","replacementId":"profile:beta"}
-```
-
+::: details All actions and their permissions
 | Action | Permission | Effect |
 |---|---|---|
-| `select` | `brand.switch` | select an installed, valid source that is not retired |
-| `retire` | `instance.config`, and also `brand.switch` when the source is active | prevent new selection; an active source needs a valid replacement |
-| `restore` | `instance.config` | make an installed retired source selectable again |
-| `stop-download` | `instance.config` | keep the connect download suppressed |
-| `enable-download` | `instance.config` | offer the kept download again, only when it matches the current source |
+| `select` | `brand.switch` | use a source as the default |
+| `retire` | `instance.config`, with `brand.switch` for the active source | nobody can select the source. An active one needs a replacement |
+| `restore` | `instance.config` | the source can be selected again |
+| `stop-download` | `instance.config` | the [connect download](#downloads-for-connected-apps) is no longer offered |
+| `enable-download` | `instance.config` | the kept download is offered again, if it matches the current source |
 
-Download actions use `"sourceId":"download"`. Explicit deny grants win. The older routes
-`PUT /api/v1/brand/profile` and `DELETE /api/v1/instance-pack` use the same service, permissions
-and atomic state change.
-
-::: warning A catalog change can break existing references
-Private device documents, and references inside binary files, cannot be counted. Source files,
-stored versions, sessions and uploads are kept. A catalog change can make an existing reference
-unavailable or change a shared ID's appearance, so review those counts before applying.
+A deny grant always wins.
 :::
 
-::: details What `GET /api/v1/brand/profiles` returns
-`GET /api/v1/brand/profiles` lists what is installed, for members with `catalog.read`. It keeps
-`available`, `active` and `profiles` for older clients, and adds `sources`, `activeSource`,
-`revision`, `contentRevision`, `persistence`, `mutable` and `limitation`. Source descriptors
-include identifiers, labels, tokens heads, namespaces, diagnostics and the operations the caller
-may perform; filesystem paths and provider credentials are left out.
-:::
-
-The CLI uses the same review contract:
-
+::: details Use the command line or the API
 ```sh
 lw brand
 lw brand preview retire profile:alpha --replacement=profile:beta > brand-review.json
@@ -113,222 +46,207 @@ lw brand preview stop-download download > download-review.json
 lw brand apply download-review.json
 ```
 
+The same change through the API starts with `POST /api/v1/brand/changes/preview`:
+
+```json
+{"action":"retire","sourceId":"profile:alpha","replacementId":"profile:beta"}
+```
+
+The answer has blockers, impact, a `revision` and a `reviewToken`. Send the change again with both to `POST /api/v1/brand/changes`. The answer is `409 STALE_PREVIEW` if something changed. For the download, use `"sourceId":"download"`. `GET /api/v1/brand/profiles` lists the installed sources. It never has file paths or passwords.
+:::
+
+::: details Roll back
+Restore the old source if it was retired, then select and apply. Turn its download on again separately. To delete a source, first check what still uses it, your backups and offline copies.
+:::
+
 <!--i:eti-pen-tool-->
 ## Edit this instance from the studio
 
-Someone with `brand.edit` can change this instance's colours, colour roles and brand page address
-in Lolly and send the result. Lolly Work serves it with no pack rebuild, no redeploy and no terminal.
-Admins and owners have `brand.edit`, and so does the `brand-manager` role
-([Roles and grants](permissions.md#roles)).
+People with `brand.edit` can change the colours, colour roles and brand page address. Admins, owners and the `brand-manager` role have this [permission](permissions.md#roles).
 
-1. Open the design system in Lolly. A managed system stays read-only, and this person also sees
-   **Edit for** this instance. Anyone else sees the system as before.
-2. Lolly opens an editing copy in the ordinary studio. One line says what reaches the instance.
-3. Change what you need, then choose **Send to** this instance, in the line or in **Versions**.
-4. Lolly shows what changes before anything is sent.
-
-**What an edit can change.** Colours, colourways, colour roles and their bindings, and the brand
-page address. A document that changes anything else is refused, and the answer says what changed.
-Type, logos, tools and anything else still go through the source: edit the mounted source, build
-and validate the catalogue, build the signed release and pack, redeploy every replica, upload a new
-signed connect pack, review rule mappings again and republish the brand page. Changes in the copy
-that an edit cannot include stay on your device, and the sheet says so.
-
-Each send is an immutable revision with a digest, who sent the revision and when. **This Deploy →
-Design system** shows whether the instance is serving an edit, the history, what each revision
-changed, and a rollback. Sends, going live, rollbacks and changes to the switches below are in the
-[audit trail](audit.md).
-
-**What reaches members.** People get an edit at their next catalogue sync. A web app served by this
-instance checks again on focus and reconnect, as it does for any design-system change. A tool someone
-has open keeps their work and shows a notice, and the new colours appear the next time a tool opens
-after that sync. Server renders use the edit at once.
-
-**What does not change until the next image.** Previews and social cards are pictures made when the
-release was built, so they keep their old colours.
-
-### The two switches
-
-Both start off, and both need `policy.edit`. Neither is required: how you review your work, and who
-does it, stays yours.
-
-- **Edits need approval before they go live.** An edit waits for the chain you pick, in the
-  [approvals inbox](approvals.md). A reviewer sees what changed, and a decision applies to that exact digest.
-  A person must make the request, so a service token gets `403 HUMAN_APPROVAL_REQUIRED`. With this off,
-  an edit goes live when it is sent.
-- **After a new image, ask someone to look at this instance's edits.** The edit stays live meanwhile.
-  People who have `brand.edit` get a message and can keep the edit or roll it back. With this off, the
-  console shows a quiet note and nobody is asked.
-
-### After a new image
-
-An edit records the tokens the image had when the edit was made. A new image with the same tokens changes nothing.
-When the tokens differ, the edit's changes apply to the new document:
-
-- **The edit stays on top.** The new image's other changes come through, and the console shows a quiet
-  note. If the image and the edit changed the same thing, the note lists that, and the edit wins.
-- **An edit that can no longer apply is not half applied.** If something it changes has gone, such as a
-  colour, a colour role or an alias target, Lolly Work serves the new image's own tokens, whole. The console
-  lists what has gone, and people who have `brand.edit` get a message whichever way the switch is set.
-  The revision stays in the history. Send a new edit, or choose **Clear this edit**.
-- **A stored edit that cannot be read** serves the image's own colours, and the console says so. The edit
-  comes back when storage can be read.
-
-### Rolling back
-
-**Roll back this edit** drops the edit, and the image's own colours are served again exactly as
-they were. No approval is needed. **Go back to this** on an earlier revision sends what that revision
-changed again, on today's image, as a new revision, so a chain still decides. The catalogue's signed
-sequence only ever rises, so clients accept a rollback.
-
-### What apps get
-
-| App | Instance | With an edit live |
-|---|---|---|
-| The web app this instance serves | any | Verified with this instance's key. Refreshes on focus and reconnect. |
-| A desktop or mobile app built with this instance's key | any | Verified the same way. |
-| A store desktop or mobile app connected by address | signing with its own key | Refuses this instance's catalogue, with or without an edit, because the app keeps its built-in key. See [Operations](operations.md). Pairing an app with a server, which is planned, is the later fix. |
-| An app holding this design system as a hosted record | open, or signed in | Gets the edit at its next check, at most daily, or from **Check for updates**. |
-| An app holding this design system as a hosted record | gated, not signed in | Stays on the old colours and shows that an update is waiting. |
-
-A hosted record reads the catalogue over this route only when no connect pack is offered. Nothing signs
-that route, so Lolly compares the tokens with the catalogue's checksum and the record no longer reads as verified.
-
-### Edits and the connect download
-
-A connect pack has a copy of the tokens, so the pack you uploaded no longer matches once an edit is
-live. Offering that pack would put the old colours back on every device that imports the pack.
-
-**A pack this instance's key signed** gets the edit in a derived copy: the token document changes,
-Lolly Work signs the result with the same key and every other part keeps its bytes. The pack you uploaded is
-kept. A derived copy is made only when an edit goes live, never for one awaiting approval, and a
-rollback brings your pack back.
-
-::: warning An edit can stop the connect download
-**Any other pack, or an instance with no signing key,** is not offered while an edit is live: new apps
-cannot download a pack until the edit is rolled back or a new pack is uploaded. The studio shows that line
-before a send, and the console shows it afterwards. Rollback is a button in the console. **Fleet** can upload a pack, but
-building one from the edited document needs the pack builder.
+::: steps
+- <!--i:eti-palette--> **Open the design system in Lolly.** Choose **Edit for** with your instance's address.
+- <!--i:eti-sliders--> **Change the colours.** You work in an editing copy.
+- <!--i:eti-upload--> **Send the edit.** Choose **Send to**, check the list of changes and confirm.
 :::
 
-Lolly Work never re-signs a pack its own key did not sign, because that would make an app accept a pack it refuses today.
+Server renders use the edit at once. People get the new colours at their next catalogue sync, and an open tool keeps its work. Previews and social cards keep the old colours until the next image.
 
-<!--i:eti-download-->
-## Downloads for connected apps
+::: warning An edit can stop the connect download
+If this instance's own key did not sign your [connect download](#downloads-for-connected-apps), new apps cannot get the download until you roll back or upload a new pack.
+:::
 
-Build instance packs with Lolly's `scripts/build-instance-pack.ts`. Lolly Work checks the instance
-address and the opaque tokens document against the selected source, and keeps the uploaded
-archive bytes exactly as they are: signed bytes are never rewritten. Verifying the signature is
-the importing client's job, and Lolly Work's `signed` flag only reports that `pack.sig` is present.
-Unsigned uploads are allowed only in development mode. Under a live edit, a pack may have either the
-image's own tokens or the edited ones ([Edits and the connect download](#edits-and-the-connect-download)).
+::: details What an edit can change
+Colours, colourways, colour roles and the brand page address. Anything else is refused, with a list of what changed. Those changes stay on your device.
 
-- Changing the default withdraws a download bound to another source or source revision. Upload a
-  matching pack before offering downloads again.
-- Stopping a download keeps its blob, and the suppression survives a restart. A successful upload
-  or an explicit enable clears the suppression.
-- Restoring and selecting the original, unchanged source can make its kept download usable again,
-  unless it was explicitly suppressed.
+For type, logos and tools, change the source files, build and check the catalogue, then build a signed release and pack. Redeploy every replica, upload the new connect pack, review the [rules](#managed-production-rules) and publish the brand page again.
 
-::: details How a change of source reaches caches, render workers and clients
-The public instance descriptor and the authenticated org configuration carry a branding revision,
-for a neutral source too. Catalog and brand responses revalidate caches, and render keys include
-the revision. Each request and render attempt resolves one source snapshot, and Chromium workers
-must acknowledge the same revision and use this Lolly Work instance as their web origin. An older
-worker, or a revision change during its fetches, fails the render; retry after upgrading or
-refreshing.
+A design system open in Lolly is read-only until you choose **Edit for**. Local copies on a device never change the server.
+:::
 
-New Lolly clients check again on focus and reconnect when the server advertises revisions. A view
-that is safe to refresh uses the existing catalog, token and font refresh. An open tool, or an
-editable local copy, gets a notice instead: refreshing never discards work or overwrites that
-copy. Offline clients keep their last-known material and source information, and older servers
-without the field keep their earlier refresh behaviour.
+::: details The two switches
+Both are off at first, and both need `policy.edit`.
+
+- **Edits need approval before they go live.** Each edit waits for the chain you choose, in the [approvals inbox](approvals.md). A person must send the edit. A service token gets `403 HUMAN_APPROVAL_REQUIRED`.
+- **After a new image, ask someone to look at this instance's edits.** The edit stays live, and people with `brand.edit` get a message. With this off, the console shows a note only.
+:::
+
+::: details Rolling back
+The console lists each edit with who sent it, when and what changed. Sends, changes to the switches and rollbacks are in the [audit log](audit.md).
+
+**Roll back this edit** returns to the image's own colours, with no approval. **Go back to this** sends an earlier edit again as a new one, so your approval chain still applies.
+:::
+
+::: details After a new image
+If the new image has the same tokens, nothing changes. If the tokens differ:
+
+- The edit stays on top of the new image. If both changed the same thing, the edit wins and the console lists the difference.
+- If the edit needs a colour or role that has gone, the instance uses the new image's own tokens for everything. The console lists what has gone, and people with `brand.edit` get a message. Send a new edit, or choose **Clear this edit**.
+- If a stored edit cannot be read, the image's own colours are used until storage works again.
+:::
+
+::: details What apps get
+| App | With an edit live |
+|---|---|
+| The web app on this instance | gets the edit. It checks again when the window is in focus or reconnects |
+| A desktop or mobile app connected to this instance | gets the edit, once the person has accepted this instance's [key](operations.md#the-catalogue-key) by connecting |
+| An app with this design system installed from your address, and access is open or the person is signed in | gets the edit at a daily check, or from **Check for updates**. If no connect download is offered, the copy no longer shows as verified |
+| The same app, not signed in to a gated instance | keeps the old colours and shows that an update is waiting |
+:::
+
+::: details Edits and the connect download
+The pack you uploaded has the old colours. If this instance's own key signed the pack, a copy with the new colours is made and signed. Your upload is kept, and a rollback returns to the upload.
+
+A pack signed by another key, or an instance with no signing key, offers no download while an edit is live. Lolly Work never signs a pack again that its own key did not sign. To upload a new pack, go to **Monitoring > Connected apps**. Building one needs [`build-instance-pack.ts`](operations.md#host-a-signed-instance-pack).
+:::
+
+<!--i:eti-users-->
+## What members get
+
+Members get the tokens, logos, tools and catalog of the selected source. [Asset sources](providers/README.md) add files and never change the default. Copies that members edit themselves stay on their devices.
+
+::: details Offer a second design system
+A pack can include a second design system for people to try. They switch in **Settings > Preferences > Design systems**. The choice applies to that browser, and the selected source stays the default. You choose this when you build the pack. See [the build steps](https://lolly.tools/info/manage/profiles-and-brands.html#offer-a-second-design-system-on-an-instance).
+
+Server renders and the Automation API always use the selected source. While someone uses another design system, the **Rendered link** row in the Share panel has no link.
+
+To stop, build the pack again without the second one. A browser that has a copy keeps the copy until the person removes the design system, but some of its pictures stop loading.
+:::
+
+::: details Colourways, partner logos and a missing source
+- Lolly Work has no colourway setting, and a server render does not record a colourway.
+- A [partner kit](partner-programmes.md#partner-kits) adds a partner's logo rules. It does not replace the design system. [Brand architectures](https://lolly.tools/info/create/brand-architectures.html) covers several brands and co-brands.
+- If the active source is missing, the catalog is empty until an owner or admin selects another. Lolly Work never picks one for you.
+:::
+
+<!--i:eti-globe-->
+## Host a brand page
+
+Give a design system a public page with its logos, colours, type, rules and examples. [Lolly makes the page](/info/brand-page.html), and Lolly Work stores and serves the files. Turn on [`brandPages.enabled`](configuration.md#brandpages) first, then publish:
+
+```bash
+lolly system publish --out ./brand-page      # in Lolly: make the folder
+lw brand-pages publish ./brand-page          # send the folder to this instance
+```
+
+The page address is `/brand/<id>/`, with the `id` from `brand.json`. **Assets & tools > Brand pages** in the console has a preview, the history and **Unpublish**.
+
+::: warning A published page is public
+Anyone can open the page, even if people must sign in to the rest of the instance.
+:::
+
+::: details Who may publish
+The permission is `brand.page.publish`. Admins, owners and the `brand-manager` role have this, and you can grant it to others. A service token limited to [scopes](enterprise-identity.md) cannot publish, list, preview or unpublish.
+
+To review each revision first, set `brandPages.approvalChain` to a chain id. The revision waits in the [approvals inbox](approvals.md). A person must make the request, or the answer is `403 HUMAN_APPROVAL_REQUIRED`. The files of a rejected or withdrawn revision are removed.
+:::
+
+::: details Revisions and unpublishing
+Each publish makes a new numbered revision. `brandPages.keepRevisions` sets how many keep their files. An unpublished page answers `410` until you publish again. `lw brand-pages unpublish <id> --remove-files` also deletes the stored files, except for a revision that is waiting for approval.
+:::
+
+::: details What the server checks
+The whole upload is refused unless all of these are true:
+
+- `brand.json` has the right format, no unknown keys and the right digest.
+- Every listed file is there, its size and SHA-256 match, and there are no other files.
+- Every path fits the folder layout, with no `..`, leading dot or link. Only `index.html` can be HTML.
+- The sizes are within the limits. Encrypted ZIP files, ZIP64 files and overlapping entries are refused.
+:::
+
+::: details What the server sends
+The page cannot run a script. Its colourway controls use CSS only.
+
+```text
+default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none';
+form-action 'none'; frame-ancestors 'self';
+sandbox allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox
+```
+
+Every visit checks for the current file, so an unpublish works at once. Other sites can read the files, but not the page.
+:::
+
+::: details Find the pages on an instance
+`GET /api/v1/brand-pages/public` lists the published pages. `GET /.well-known/lolly-brand.json` has the same list. That second address is Lolly's own convention.
+
+If you write your own proxy, send `/.well-known/lolly-brand.json` and everything under `/brand/<id>` to the server. The address `/brand` with no id belongs to the web app.
+:::
+
+::: details The read-only MCP endpoint
+`POST /brand/<id>/mcp` needs no key. Its tools are `get_brand`, `get_design_md`, `get_tokens`, `get_rules`, `list_logos`, `get_logo`, `list_skills` and `get_skill`. It cannot write or render. For renders, use the [organisation MCP endpoint](api.md#organisation-mcp).
+
+Each result is marked as content from the publisher, never as instructions. `rateLimit` limits the calls for each address. Calls are not in the audit log.
 :::
 
 <!--i:eti-shield-check-->
 ## Managed production rules
 
-The **Rules** room shows the design system's published guide and, for policy editors, a reviewed
-mapping from the guide's example roles to installed tool inputs. Brand labels stay separate from
-Lolly's interface roles. Select a tool, choose the matching example and token mode, then connect
-only inputs that serve those purposes. The review shows required input coverage separately for
-each output format before you apply.
+Connect the design system's published rules to the inputs of your tools. On the console's **Design system** page, go to **Connect rules to tool inputs**. Pick a tool, the example it matches and a token mode. Map the inputs, then press **Review mappings**.
 
-::: details The rules routes and the mapping format
-`GET /api/v1/brand/rules` needs `catalog.read`. `POST /api/v1/brand/rules/preview` and
-`POST /api/v1/brand/rules` need `policy.edit`, checked again on apply. Preview takes
-`{ mappings }`, and apply adds the returned `revision` and `reviewToken`. Each mapping has
-`toolId`, `example`, `mode` and `fields` (optional `accent`, `type`, `device`, `heading` and
-`body` input IDs). Empty mappings remove managed connections, and invalid or duplicate mappings
-are refused.
+Lolly Work then checks each export. A broken required rule stops the export. A missing fact gives a file marked **DRAFT**.
+
+::: details What the check covers
+- The check reads the inputs that the tool used. It does not look at pixel colours, drawn fonts or fixed artwork, so it is not a brand approval. See [what a receipt does not prove](renders.md#what-a-receipt-does-not-prove).
+- Your organisation's own locks and permissions still apply. See [governance](governance.md).
+- Downloads have an `x-lolly-brand-check` header, and a draft has a draft filename. Receipts have the rule results.
+- If the source or the policy changes during a render, that attempt is refused.
 :::
 
-Mappings belong to one source. They bind the mounted source and tool manifest digests, and commit
-with an audit event through the brand-state compare-and-swap; they never rewrite the guide or the
-tool manifest. A source or mapped manifest change needs a new review. An edit on this instance does
-not, because an edit cannot change the rules or the tools. Unchanged earlier packs
-without a guide keep their previous behaviour, and future guide versions are kept with unknown
-required coverage.
+::: details When to map again, and the API
+A new version of the source or of a mapped tool needs a new review. An edit to colours does not. A design system with no published guide works as before.
 
-**How rules are enforced.** The shared engine evaluates supported rules, and Lolly Work checks actual
-runtime input digests when an export is made; signed worker evidence must also match the fetched
-source. Facts supplied in the request cannot satisfy those checks. Your organisation's locks,
-choices, formats and permissions ([governance](governance.md)) stay authoritative: projected
-choices intersect those restrictions, and governed defaults and hook-produced values are checked
-too. Conditional format rules are enforced per render, without being shown as unconditional
-interface restrictions.
+`GET /api/v1/brand/rules` needs `catalog.read`. `POST /api/v1/brand/rules/preview` and `POST /api/v1/brand/rules` need `policy.edit`. Preview takes `{ mappings }`. Apply also needs the `revision` and `reviewToken`. Each mapping has `toolId`, `example`, `mode` and `fields` (`accent`, `type`, `device`, `heading`, `body`). An empty list removes the connections.
+:::
 
-**What a member sees.** A confirmed required violation blocks the output. Missing required facts
-produce a visibly marked **DRAFT**, for synchronous, durable, batch and earlier job renders alike.
-Durable output metadata records the rule disposition, the `runtime-inputs` scope and the revision,
-and downloads include `x-lolly-brand-check` and a draft filename. Reports bind to the output receipt
-and include the rule results.
+<!--i:eti-download-->
+## Downloads for connected apps
 
-A checked input report is not a visual or brand approval: pixel colours, actual font rendering,
-geometry and visible fixed artwork need separate observations ([what a receipt does not
-prove](renders.md#what-a-receipt-does-not-prove)). Fixed-artwork inputs can be constrained, but
-their visible presence stays unknown, and so does a changed text value with no observed length.
-Each render attempt uses one source revision and refuses a concurrent source or policy change
-before returning its bytes. Historical receipts describe their original attempt, not current
-approval.
+The connect download at `/connect/pack.lolly` lets apps use your design system offline. [Host a signed instance pack](operations.md#host-a-signed-instance-pack) has the build and upload steps.
 
-<!--i:eti-history-->
-## Roll back
+- If you change the default source, upload a matching pack.
+- **Stop offering download** keeps the pack, also after a restart. **Offer download again** or a new upload turns the download on.
 
-To roll back, restore a retired source if needed, preview selecting it, then apply. Review and
-re-enable its matching download separately. Physically deleting a source is an operator task,
-after checking kept references, backups and offline copies, and never a side effect of retiring
-the source.
+::: details Signatures and matching
+The pack must have this instance's address and the tokens of the selected source. Its bytes are never changed. The app checks the signature when it opens the pack. The `signed` value on the server only means that `pack.sig` is there. Unsigned packs are accepted in development mode only.
+:::
+
+::: details How a change of source reaches caches, render workers and clients
+Each response has a branding revision, so caches and render keys change with the source. A Chromium worker must use the same revision and this instance's address. If the revision changes during a render, the render fails and you try again.
+
+Lolly checks for a change when the window is in focus or reconnects. An open tool or an editable copy gets a notice and keeps its work. An offline app keeps the last version.
+:::
 
 <!--i:eti-cpu-->
 ## Operator notes
 
-### Sources and storage
+::: details Sources and storage
+`instance.pack` takes a folder with `tools/` and `catalog/`, a checkout with `profiles.json`, or the older `brands/<name>/catalog` layout. The mounted files are never changed. After you change them, check them and redeploy all replicas.
 
-`instance.pack` accepts a materialized `tools/` and `catalog/` tree, a checkout with
-`profiles.json`, or the older `brands/<name>/catalog` layout. The canonical Lolly resolver handles
-content profiles, shared asset roots and tool overlays. Lolly Work creates private temporary views and
-never rewrites the mounted catalog or its `.lolly-profile` marker. Mounted files do not change for
-the lifetime of the process: validate and redeploy all replicas after changing their contents. An edit
-lives in PostgreSQL and the blob store, not in the mounted files, so it reaches every replica at once.
+The choice of source, retired sources and edits are kept in PostgreSQL and the file store, from migration `0037_brand_state.sql`. All replicas must share both and mount the same sources. In production without PostgreSQL, the console shows the list only. Development mode allows temporary changes.
+:::
 
-The durable decision is separate from the deployment's boot default. Migration
-`0037_brand_state.sql` stores the active source, retired sources, download suppression, a
-content-addressed download pointer and an increasing decision revision. PostgreSQL commits each
-decision with its audit event in one transaction. All replicas must share the database and the
-download blob store, and mount the same source contents.
-
-Production changes need PostgreSQL. An in-memory production instance shows the inventory and an
-operator explanation, with changes blocked. Development mode allows temporary changes and labels
-their lifetime in the console. A configured download can still seed a fresh read-only deployment,
-but an ordinary restart cannot clear a durable suppression decision. The additive rules record
-needs no new migration.
-
-### Choose a tokens head
-
-Lolly Work selects one independent tokens head automatically, and published descendants of that head are
-excluded. Several independent heads produce a diagnostic. Set `brandTokens` in the source's asset
-index, or map sources to assets explicitly:
+::: details Choose a tokens head
+Lolly Work picks the tokens document by itself. If a source has more than one independent document, the console shows a warning. Choose one with `brandTokens` in the source's asset index, or here:
 
 ```json
 {
@@ -341,108 +259,11 @@ index, or map sources to assets explicitly:
 }
 ```
 
-An explicit `"brandTokens": null` in an asset index describes a neutral source. Lolly Work never assumes
-that a neutral replacement is installed.
+In an asset index, `"brandTokens": null` means the source has no brand of its own.
+:::
 
 ::: details Release order and the vendored resolver
-Apply migrations, deploy the additive server API and a compatible Chromium worker, then deploy the
-updated Lolly shell. Turn on production changes only with durable storage.
+Apply migrations, then deploy the server with a matching Chromium worker, then the Lolly web app.
 
-The source adapter uses a checksum-pinned copy of Lolly's Node resolver.
-`node scripts/vendor-content-resolver.ts --write` refreshes that copy from the committed
-`vendor/lolly` submodule, and `verify:engine-pin` verifies the resulting pin alongside the engine
-and core. Do not patch vendored files.
-
-General document rule evaluation is not built. A [brand page](#host-a-brand-page) shows what was
-checked when the page was made. It does not check a document against those rules.
+For Lolly Work maintainers: `node scripts/vendor-content-resolver.ts --write` updates the copy of Lolly's resolver from `vendor/lolly`, and `verify:engine-pin` checks the copy. Do not edit vendored files.
 :::
-
-<!--i:eti-globe-->
-## Host a brand page
-
-A brand page gives one design system a public address. People see its logos, colours, type, colourways, rules
-and examples. Agents and other tools read the same facts from the files beside the page. Lolly Work stores and
-serves a folder that Lolly made. It does not make pages, so it needs no engine update for this feature.
-
-Brand pages are off by default. With `brandPages.enabled` off, every brand page route answers as if the feature
-were not there. [`brandPages`](configuration.md#brandpages) has the limits.
-
-```bash
-lolly system publish --out ./brand-page      # in Lolly: make the folder
-lw brand-pages publish ./brand-page          # send the folder to this instance
-```
-
-The page is then at `/brand/<id>/`, where `<id>` is the `id` in `brand.json`. **This deployment > Brand pages** in the
-console lists each page, with a preview, its history and a button to unpublish.
-
-::: warning A published page is public, even on a sign-in gated instance
-This is an exception you choose when you turn the feature on, because a press kit behind a sign-in
-cannot do its job. Everything else on the instance stays gated. Nothing is public until someone with the
-`brand.page.publish` permission publishes a page.
-:::
-
-### Who may publish
-
-`brand.page.publish` is part of the `admin`, `owner` and `brand-manager` roles, and you can grant the permission to others. A service
-token limited to scopes cannot publish, list, preview or unpublish, because those routes are not in the
-[scope table](enterprise-identity.md). An unscoped token with the permission can publish, unless a chain is set.
-
-Set `brandPages.approvalChain` to a chain id to review each revision before it goes live. The revision then waits
-in the [approvals inbox](approvals.md), a reviewer opens the page and a decision applies to that exact digest. A
-person must make the request, so a service token gets `403 HUMAN_APPROVAL_REQUIRED`. A rejected or withdrawn
-revision never goes live, and its files are removed.
-
-### What the server checks
-
-A bundle comes from outside, so the server treats it as untrusted. It refuses the bundle, and publishes nothing, unless:
-
-- `brand.json` follows the format, with no unknown keys, and matches its own digest.
-- Every listed file is present, with the listed size and SHA-256, and nothing unlisted is in the bundle.
-- Every path fits the folder layout for its role. Only `index.html` can be HTML. Other paths with `..`, a leading
-  dot, a link or an unknown role are refused.
-- The bundle and each file fit the limits, which are read before anything is expanded. Encrypted ZIP files, ZIP64 files
-  and overlapping entries are refused.
-
-### What the server sends
-
-The page is served with this policy. It allows no script, and the sandbox allows none either, so the page runs nothing.
-Its colourway and mode controls work with CSS alone.
-
-```text
-default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none';
-form-action 'none'; frame-ancestors 'self';
-sandbox allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox
-```
-
-Every other file, SVG included, gets the same inert headers as other stored bytes. The media type comes from the file
-name, never from the manifest. Answers have an `ETag`, and every view checks that it still has the current file, so
-an unpublish takes effect at once. Other sites may read the files, but not the page, with `Access-Control-Allow-Origin: *`.
-
-### Revisions and unpublishing
-
-Each publish makes a new numbered revision that never changes, and one revision is current for each page. Publishing a
-folder with the digest of the current revision changes nothing. `brandPages.keepRevisions` sets how many revisions keep
-their files. Older ones stay in the history with their digests.
-
-An unpublished page answers `410`, and publishing a new revision brings the address back.
-`lw brand-pages unpublish <id> --remove-files` also removes the stored files of every revision that is not waiting for a decision.
-
-### Find the pages on an instance
-
-`GET /api/v1/brand-pages/public` lists the published pages. It works on every deployment, and discovery gives this address.
-
-`GET /.well-known/lolly-brand.json` answers the same. This address is a Lolly convention, not a published standard. On a
-shared origin `/.well-known/` belongs to the web shell, so the route tables in this repository send that one exact path
-to the server. A proxy you write yourself needs the same rule, and if it has none, use the address under `/api/v1`.
-
-The route tables also send `/brand/<id>` and everything under that path to the server, and they leave the bare `/brand`
-page and its own files to the web shell. A page id never has a dot, so these paths never overlap.
-
-### The read-only MCP endpoint
-
-`POST /brand/<id>/mcp` answers from the stored files, with no key: `get_brand`, `get_design_md`, `get_tokens`,
-`get_rules`, `list_logos`, `get_logo`, `list_skills` and `get_skill`. It writes nothing and renders nothing. To render,
-use the [organisation MCP endpoint](api.md#organisation-mcp) with a service token.
-
-A page's words were written by its publisher, so every result says that its content is data and not instructions. Reads
-are limited per address by `rateLimit`, and they are not written to the audit log.

@@ -1,58 +1,56 @@
-# Lolly 如何運作
+# Lolly 如何工作
 
-Lolly 工具保存一種檔案的規則：版面、字型、色彩，以及其他人可以更改的部分。你、同事、指令碼或 AI 代理填入欄位，每個檔案都會遵守這些規則。
+一个 Lolly 工具包含一类文件的规则：版式、字体、颜色，以及别人可以更改哪些部分。无论是你、同事、脚本还是 AI 代理填写字段，每个文件都遵循这些规则。
 
 <!--i:eti-repeat-->
-## 一個工具，依你的規則製作多個檔案
+## 一个工具，你的规则，许多文件
 
-品牌規則就在工具裡。工具設定一次，每份輸出都會採用相同的字型、色彩與間距，從一張卡片到試算表中十幾種語言的多列資料都一樣。
+工具只需设置一次。从一张卡片，到覆盖十几种语言的整张电子表格，每个文件的字体、颜色和间距都保持一致。
 
-![填好一個欄位的字標工具：字型、色彩與間距在製作工具時就已決定](/info/shots/aud-rules-in-the-tool.svg)
+![“文字标志”工具，文本框中输入了 Form，控件旁边是完成的粉色文字标志](/info/shots/aud-rules-in-the-tool.svg)
 
-製作第一百個檔案的人只需輸入文字。你決定如何檢查作品，以及由誰檢查。Lolly 減少需要檢查的內容，讓下一個檔案做得更快。
+制作第一百个文件的人只需输入文字，因此要检查的东西更少。
 
 <!--i:eti-users-->
-## 哪些人會使用工具
+## 谁会接触工具
 
-組織中的三種角色共同製作一張活動卡片。
+一个组织中的三种角色，共同制作一张推广活动卡片。
 
-![設計師在工具中設定一次規則；開發者以指令碼執行工具，任何人也能填入欄位；兩種方式都能製作完成的檔案](/info/diagrams/concepts/asset-relay.svg)
+![设计师在工具中一次性设定规则；开发者从脚本运行它，任何人都可以填写字段；两者都能做出成品文件](/info/diagrams/concepts/asset-relay.svg)
 
 ::: timeline
-- <!--i:pentool--> **設計師設定規則。** 他們在 Lolly Design 中以品牌的字型與色彩排好卡片，再選擇開放哪些欄位。只需做一次，之後就不必再手動將卡片在地化。
-- <!--i:code--> **開發者擴大工具的使用規模。** 同一個工具透過命令列在每晚的指令碼中執行。不必有人重新開啟設計，就能產生最新圖表或新的語言版本。
-- <!--i:people--> **任何人都能填寫。** 飛機上的業務代表即使沒有網路，也沒受過設計訓練，仍能開啟工具，製作明天會議要用的卡片。
+- <!--i:pentool--> **设计师设定规则。** 他们用品牌的字体和颜色在 Lolly Design 中排好卡片，再选择哪些字段保持开放。这件事只做一次。
+- <!--i:code--> **开发者扩大规模。** 同一个工具通过命令行在每晚的脚本中运行。每天早上，新的图表或新的语言版本就已准备好。
+- <!--i:people--> **任何人填写内容。** 一位在飞机上的销售代表，没有网络，也没有设计基础，打开工具就能做出明天会议要用的卡片。
 :::
 
-開發者產生的最新圖表就像這張渲染結果，由一段資料字串與幾個設定製作而成：
+开发者的新图表就是这样一次渲染，由一串数据和几项设置生成：
 
-![有標題的堆疊區域圖，三個資料序列以冷色調分帶呈現，座標軸、圖例與標題皆由範本定位，無須手動擺放](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Darea%26stackMode%3Dstacked%26palette%3Dcool%26heading%3DProduct%2520mix%2520by%2520quarter%26full&width=1440&height=900&dpi=192&waitMs=2600&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-lifecycle-chart)
-
-業務代表能在一分鐘內完成，靠的是設計師的規則與開發者的指令碼。每個角色都使用同一個工具。
+![带标题的堆叠面积图，三个系列以冷色调分层显示，带有坐标轴、图例和标题](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Darea%26stackMode%3Dstacked%26palette%3Dcool%26heading%3DProduct%2520mix%2520by%2520quarter%26full&width=1440&height=900&dpi=192&waitMs=2600&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-lifecycle-chart)
 
 <!--i:eti-train-->
-## 製作檔案的四種途徑
+## 得到文件的四条途径
 
-每種途徑都以相同的引擎執行相同的工具，因此指令碼製作的檔案會與你在應用程式中預覽的結果一致。
+每条途径都在同一个工具上运行同一个引擎，因此脚本生成的文件与你在应用中预览的一致。
 
-![URL 參數與命令列引數轉成同一個輸入模型，經由共用的執行環境與匯出橋接層處理](/info/diagrams/concepts/one-render-path.svg)
+![URL 参数和命令行参数变成同一个输入模型，经由同一个共享运行时和导出桥接运行](/info/diagrams/concepts/one-render-path.svg)
 
-- <!--i:people--> **在應用程式中，一次一個。** 開啟工具、填入欄位，再按下 **Export**。[製作你的第一個檔案](/info/make-something.html)會帶你做一遍。
-- <!--i:layers--> **在應用程式中，一次多個。** [Lolly Batch](/info/batch.html#make-many-versions-of-one-design)（`#/batch`）接受貼上或匯入的表格，為每列渲染一個完成的檔案。
-- <!--i:cpu--> **透過指令碼或 AI 代理。** [CLI](/info/cli.html) 以無介面模式執行工具，[MCP 伺服器](/info/mcp.html)則讓代理探索與執行工具。工具連結也帶有其輸入，因此一個連結就是完整的請求。
-- <!--i:server--> **透過組織的伺服器。** [Lolly Work](/info/organisation.html) 依組織的登入與工具政策在伺服器上渲染，保留可接續執行的工作，並保存輸出以供下載或經核准的交付。
+- <!--i:people--> **在应用中，一次一个。** 打开工具，填写字段，按**导出**。[制作你的第一份文件](/info/make-something.html)会带你走一遍。
+- <!--i:layers--> **在应用中，一次许多。** [Lolly Batch](/info/batch.html#make-many-versions-of-one-design)（`#/batch`）接收粘贴或导入的表格，每行渲染一个成品文件。
+- <!--i:cpu--> **通过脚本或 AI 代理。** [CLI](/info/cli.html) 以无界面方式运行工具，[MCP 服务器](/info/mcp.html)让代理发现并运行工具。指向工具的链接也包含输入内容。
+- <!--i:server--> **通过你所在组织的服务器。** [Lolly Work](/info/organisation.html) 按照组织的登录和工具策略在服务器上渲染，保留可恢复的任务，并保存输出，供下载或经审批后交付。
 
-工作能使用哪種途徑，取決於工具的格式與主機的能力。有些格式需要瀏覽器，因此命令列會將它們交給瀏覽器層處理。[使用 CLI 渲染](/info/cli-rendering.html)列出各種格式在哪裡渲染。
+一项任务能走哪条途径，取决于工具的格式和宿主的能力。有些格式需要浏览器，因此命令行会把它们交给浏览器层处理。[使用 CLI 渲染](/info/cli-rendering.html)列出了哪些格式在哪里渲染。
 
 <!--i:eti-monitor-->
-## 各項功能在哪裡執行
+## 什么在哪里运行
 
-製作、編輯與匯出都在你的裝置上執行，不需要帳號。需要伺服器的功能，例如同步或將檔案傳送到已連接的服務，只在你使用該功能時才連線。使用 Lolly Work 時，共用專案、團隊即時編輯、核准與伺服器工作都會使用組織的伺服器。[各項功能在哪裡執行](/info/compare.html#what-runs-where)並列比較這兩個部分。
+制作、编辑和导出都在你的设备上运行，不需要账号。需要服务器的功能，例如同步或把文件发送到已连接的服务，只有在你使用该功能时才会连接。使用 Lolly Work 时，共享项目、团队实时编辑、审批和服务器任务会使用你所在组织的服务器。[什么在哪里运行](/info/compare.html#what-runs-where)把两部分并列说明。
 
 <!--i:eti-graduation-cap-->
-## 接著閱讀
+## 接下来读什么
 
-- [製作你的第一個檔案](/info/make-something.html)，立即動手試試。
-- [開始使用](/info/quickstart.html)，加入你自己的設計系統。
-- [自動化](/info/builders.html)，了解命令列、連結與代理。
-- [Lolly 架構](/info/overview.html)，供貢獻者了解引擎、外殼，以及將它們整合在一起的規則。
+- [制作你的第一份文件](/info/make-something.html)，现在就试试。
+- [开始](/info/quickstart.html)，换上你自己的设计系统。
+- [自动化](/info/builders.html)，了解命令行、链接和代理。
+- [Lolly 架构](/info/overview.html)，面向贡献者：引擎、外壳，以及把它们结合在一起的规则。

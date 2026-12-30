@@ -1,51 +1,97 @@
 # Lolly dla twórców
 
-Dokumentacja techniczna - dla każdego, kto tworzy narzędzia, integruje Lolly z pipeline'em, hostuje go samodzielnie lub rozszerza platformę.
+Twórz pliki Lolly z linku, skryptu, wiersza poleceń lub z agentem AI.
 
-**Co masz z tego ty.** Zbuduj narzędzie raz, a prośba przestanie do ciebie wracać. Powtarzające się „możesz mi po prostu zrobić…", które zjada twoje popołudnia, staje się szablonem, który ludzie wypełniają sami - poprawnie, bez twojego udziału. Twoja praca to zwykły HTML/CSS/JS: wersjonowany, z czytelnym diffem, gotowy do przeglądu i działający na otwartym silniku bez vendor lock-in, więc pozostaje twój. Zautomatyzuj produkcyjny przebieg, a twój czas pójdzie na ciekawy problem, a nie na dziesięciotysięczny eksport.
+::: try attendance-bars
+:::
 
-Lolly to niezależny od platformy **silnik**, który uruchamia tę samą ścieżkę renderowania w kilku **powłokach** (webowa PWA, Tauri na desktop/mobile, CLI, TUI). Narzędzia to **dane, nie zbundlowany kod** - manifest plus szablon plus opcjonalne hooki - więc nowe narzędzia trafiają do użytkowników bez aktualizacji aplikacji. Zacznij od [Przeglądu](/info/overview.html), żeby poznać architekturę, a potem podążaj ścieżką dopasowaną do tego, co budujesz.
+Ten link otwiera wykres z Twoimi liczbami:
 
-Nowość na platformie? **[Szybki start](/info/quickstart.html)** pozwoli ci ustawić markę i pierwszy render, zanim wejdziesz głębiej.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## Poznaj architekturę
+<!--i:eti-train-->
+## Cztery sposoby na start
 
+::: cards
+- <!--i:eti-link--> **[Link](/info/url-mode.html)** W adresie zmieści się każde pole narzędzia. Bez instalacji i bez konta.
+- <!--i:eti-keyboard--> **[Wiersz poleceń](/info/cli.html)** Renderuj jeden plik lub cały folder plików w skrypcie albo w procesie budowania.
+- <!--i:eti-chat--> **[Agent AI](/info/mcp.html)** Podłącz asystenta i poproś o wykres, identyfikator lub prezentację.
+- <!--i:eti-building--> **[Serwer Twojej organizacji](/info/work-automation-api.html)** Wysyłaj zadania do Lolly Work API i odbieraj pliki.
+:::
 
+Każdy sposób korzysta z tych samych narzędzi, więc skrypt i człowiek dostają ten sam plik.
 
-- **[Przegląd](/info/overview.html)** - dlaczego Lolly istnieje, rozdział na silnik/powłokę/narzędzia, most zdolności (capability bridge) oraz utrwalone decyzje architektoniczne.
-- **[Design Tokens](/info/design-tokens.html)** - model tokenów DTCG, w którym wyrażane są marki, i sposób, w jaki korzystają z nich narzędzia.
+<!--i:eti-hammer-->
+## Zrób własne narzędzie
 
-## Twórz narzędzia
+Narzędzie to folder z listą danych wejściowych, szablonem i odrobiną CSS. Formularz, podgląd i menu eksportu rysuje Lolly.
 
-Każda kontrolka poniżej powstała z wejścia zadeklarowanego w `tool.json`. Ty piszesz linię manifestu, host rysuje widżet, a ten sam model napędza CLI i URL.
+::: steps
+- <!--i:eti-pen-tool--> **[Zbuduj narzędzie](/info/authoring-tools.html)** Skorzystaj z przewodnika z działającym przykładem.
+- <!--i:eti-chat--> **[Albo poproś agenta](/info/agents-make-tools.html)** Agent pisze narzędzie, sprawdza pliki i pakuje je, żeby można było je otworzyć.
+- <!--i:eti-file-plus--> **[Dodaj szablony](/info/tool-starters.html)** Daj innym gotowe przykłady na start.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## Wszystkie przewodniki
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## Linki i agenci
 
-- **[Tworzenie narzędzi](/info/authoring-tools.html)** - pełny przewodnik: manifest, szablon, style, hooki, kompozycja i publikowanie.
-- **[Tworzenie zasobów](/info/authoring-assets.html)** - zasoby katalogu, poziomy (tiers), lokalizacje, palety, ikony podatne na motyw i czcionki.
-- **[Host API](/info/host-api.html)** - most zdolności `HostV1`, wobec którego pisane jest każde narzędzie (jedyne API, które widzą narzędzia).
-- **[Tryb URL](/info/url-mode.html)** - każdy input jako parametr URL; parametry zarezerwowane, kompaktowe kodowanie, spakowane linki.
+- [Narysuj obrazek z adresu internetowego](/info/render-from-url.html)
+- [Linki, które coś robią po otwarciu](/info/url-export.html)
+- [Linki do miejsc w aplikacji](/info/url-app-links.html)
+- [Agenci AI](/info/ai-agents.html)
+- [Edytuj otwarty dokument z agentem](/info/open-document-agents.html)
+- [Zaproś agenta do wspólnego dokumentu](/info/work-document-agents.html)
+- [Zacznij od tego, do czego służy praca](/info/visual-intent.html)
+- [Umiejętności marki](/info/brand-skills.html)
 
-## Uruchamiaj i integruj
+## Wiersz poleceń
 
-- **[CLI](/info/cli.html)** - renderowanie headless; ta sama ścieżka renderowania co w GUI, sterowana przez argv `--foo=bar`.
-- **[TUI](/info/tui.html)** - interaktywna powłoka terminalowa.
-- **[Serwer MCP](/info/mcp.html)** - natywny endpoint, który pozwala agentowi AI odkrywać i uruchamiać narzędzia.
-- **[Agenci AI](/info/ai-agents.html)** - sterowanie Lolly z poziomu modelu: URL jest API.
-- **[Rozszerzenie do Chrome](/info/extension.html)** - przechwyć aktywny URL jako zasób wielokrotnego użytku.
+- [Renderuj przez CLI](/info/cli-rendering.html)
+- [Pliki](/info/cli-files.html)
+- [Prezentacje](/info/cli-decks.html)
+- [Wsady i zadania](/info/cli-automation.html)
+- [Sprawdź przed publikacją](/info/production-checks.html)
+- [Podpisuj z terminala](/info/cli-signing.html)
+- [Aplikacja terminalowa](/info/tui.html)
 
-## Wdrażaj i utrzymuj
+## Pliki systemu projektowego
 
-- **[Przewodnik budowania](/info/build-guide.html)** - buduj każdy cel: CLI, TUI, desktop, mobile.
-- **[Wdrożenie](/info/deployment.html)** - aplikacja webowa, aplikacje i usługi backendowe; gdzie działa każdy element.
-- **[Konfiguracja](/info/configuration.html)** - profile, paczki marek, bramkowanie zdolności (capability gating), flagi funkcji i walidacja katalogu.
+- [Tokeny projektowe](/info/design-tokens.html)
+- [Przepływy pracy z tokenami](/info/token-workflows.html)
+- [Pakiety marki](/info/brand-pack.html)
+- [Zasoby](/info/authoring-assets.html)
+- [Importuj projekt](/info/design-import.html)
+- [Skonfiguruj system projektowy](/info/brand-studio.html)
 
-## Zaufanie i dane
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [API](/info/work-api.html)
+- [Wiersz poleceń lw](/info/work-cli.html)
+- [Systemy szkoleniowe](/info/learning-integration.html)
+- [Przesyłanie z możliwością wznowienia](/info/work-resumable-uploads.html)
 
-- **[Tożsamość Content Credentials](/info/content-credentials-identity.html)** - podpisywanie wydawane przez CA dla C2PA na urządzeniu; kontrakty silnika i runbook operatora.
-- **[Transfer danych](/info/data-transfer.html)** - pakiet `lolly-backup`: koperta, integralność i gwarancje między powłokami.
-- **[O projekcie](/info/about.html)** - projekt, jego granice licencyjne i repozytorium.
+## Jak zbudowana jest Lolly
+
+- [Architektura](/info/overview.html)
+- [Ograniczenia](/info/constraints.html)
+- [Determinizm](/info/determinism.html)
+- [Powtarzalność](/info/reproducibility.html)
+- [Pobierz kod źródłowy](/info/contributing-setup.html)
+- [Przewodnik budowania](/info/build-guide.html)
+- [Profile i konfiguracja](/info/configuration.html)
+- [Model zagrożeń](/info/threat-model.html)
+
+## Materiały źródłowe
+
+- [Host API](/info/host-api.html)
+- [Manifest narzędzia](/info/tool-manifest.html)
+- [Zarezerwowane parametry URL](/info/url-parameters.html)
+- [Dokumentacja CLI](/info/cli-reference.html)
+- [Przesyłanie danych](/info/data-transfer.html)
+- [Słowniczek](/info/glossary.html)
+:::

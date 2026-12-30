@@ -1,8 +1,8 @@
 # Lolly ve Adobe
 
-_Son denetim: 28 Eylül 2026._
+Lolly, Creative Cloud hesabı olmadan dosya dönüştürebilir, dışa aktarabilir ve imzalayabilir; gündelik marka grafiklerini de yapabilir. Ayrıntılı fotoğraf düzenleme ve karmaşık çizimler Photoshop, Illustrator ve InDesign'ın işidir.
 
-Günlük dosyalar için Photoshop, Illustrator veya InDesign kullanıyorsan bu sayfa Lolly'nin hangi işleri devralabileceğini ve hangilerinin Adobe'de kalacağını anlatır.
+_Son denetim: 28 Eylül 2026._
 
 <!--i:eti-award-->
 ## Adobe neyi daha iyi yapar

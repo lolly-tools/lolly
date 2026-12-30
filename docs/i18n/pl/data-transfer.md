@@ -7,7 +7,7 @@ To specyfikacja formatu dla osób budujących powłoki, narzędzia lub skrypty d
 ![Dwa przyciski przenoszące całą instalację: Export my data zapisuje jeden plik zip, Import data wczytuje go z powrotem](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=.store-move%3Ediv%3Anth-of-type%282%29%2C.store-move%3Ep%3Alast-of-type%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dmove%5D%3Esummary&walker=1&format=svg&cropSelector=%5Bdata-store-group%3Dmove%5D&dark=1&filename=pd-transfer-controls)
 
 ::: note Zakres
-Pakiet przenosi *dane użytkownika*, nie narzędzia katalogowe. Narzędzia i zasoby katalogowe synchronizują się osobno i zakłada się, że są obecne na urządzeniu docelowym, co najwyżej w nowszej wersji. Narzędzia utworzone przez użytkownika są przekazywane wewnątrz `profile.json`. Import nigdy nie instaluje ani nie aktualizuje narzędzia katalogowego.
+Pakiet zawiera *dane użytkownika*, a nie narzędzia z katalogu. Narzędzia i zasoby z katalogu synchronizują się osobno i zakładamy, że są na urządzeniu docelowym, najwyżej w nowszej wersji. Narzędzia utworzone przez użytkownika są w `profile.json`. Import nigdy nie instaluje ani nie aktualizuje narzędzia z katalogu.
 :::
 
 <!--i:eti-badge-check-->
@@ -27,19 +27,19 @@ Pobierany plik otrzymuje nazwę od właściciela: `LollyTools-<First>-<Last>-<YY
 
 | Ścieżka | Wymagane | Zawartość |
 |---|---|---|
-| `manifest.json` | tak | Identyfikator formatu, wersje, liczby elementów i integralność poszczególnych części. Czytnik odczytuje ten plik jako pierwszy. |
-| `profile.json` | jeśli ustawiono | Rekord `me` użytkownika: imię i nazwisko, kontakt, odwołanie do zdjęcia portretowego i flagi oraz foldery, Trash, schematy projektów, szablony użytkownika i narzędzia utworzone przez użytkownika, ulubione, ukryte narzędzia, język i wybór emoji. Odczytywany przez `host.profile`. |
-| `sessions.json` | tak | Każda zapisana sesja: slot, identyfikator i wersja narzędzia, etykieta, miniatura (data URL) i pełne dane wejściowe. Odczytywane przez `host.state`. |
-| `assets.json` | tak | Metadane każdego przesłanego zasobu (obrazy, czcionki, tokeny marki, logo, zapisane kopie pobranych plików), każde wskazujące jego bajty w `assets/blobs/`. |
-| `assets/blobs/<n>.<ext>` | dla każdego zasobu | Surowe bajty zasobu, przechowywane bez kompresji, ponieważ większość formatów jest już skompresowana. Rozszerzenie jest kosmetyczne; rozstrzyga typ MIME w `assets.json`. |
-| `assets/blobs/<n>.c2pa` | jeśli obecne | Wyodrębnione Content Credentials w postaci dokładnych bajtów binarnych, wskazywane przez `_credentialFile` w rekordzie zasobu. To nie są klucze podpisujące urządzenia. |
-| `design-systems.json` | jeśli obecne | Systemy projektowe utworzone lub dodane w tej instalacji, jako `{ active, records }`. Zobacz [Reguły importu](#import-rules). |
-| `file-history.json` | opcjonalne | Wersjonowane migawki zasobów, raporty zakończonych operacji na plikach i kompletne manifesty partii, z własną wersją. Dostarczane przez wewnętrzny adapter kopii zapasowej `fileHistory` powłoki. |
-| `revision-history.json` | opcjonalne, ręczne kopie zapasowe | Stałe identyfikatory prac, zachowane punkty kontrolne, miniatury i rotacyjne wersje robocze do odzyskiwania. Dostarczane przez `host.state.history.backup`, jeśli jest obsługiwane. |
-| `file-history/versions/` | dla każdej migawki | Poprzednie bajty zasobów i wyodrębnione poświadczenia, niezależnie od tego, czy bieżący zasób nadal istnieje. |
-| `file-history/results/` | dla każdej zakończonej operacji | Dokładne bajty wyjściowe. Żaden oryginalny plik wybrany do konwersji nie jest zachowywany ani dołączany. |
-| `prefs.json` | tak | Lokalne preferencje użytkownika: `theme`, `sidebarWidth` i licznik aktywności `ct-metrics`. |
-| `lolly.txt` | tak | Czytelne podsumowanie pakietu (liczby elementów, profil, nazwa pliku) dla każdego, kto otworzy ZIP bez Lolly. Generowane ponownie przy każdym eksporcie i rozpoznawane przy imporcie, więc nigdy nie jest liczone jako pominięta część. Zapisywane po mapie integralności, więc mapa nie obejmuje tego pliku. |
+| `manifest.json` | tak | Identyfikator formatu, wersje, liczniki i suma integralności każdej części. Czytnik odczytuje ten plik jako pierwszy. |
+| `profile.json` | gdy ustawiony | Rekord użytkownika `me`: nazwa, kontakt, odwołanie do portretu i flagi, a także foldery, Kosz, wzorce projektów, szablony i narzędzia użytkownika, ulubione, ukryte narzędzia, język i wybór emoji. Odczytywany przez `host.profile`. |
+| `sessions.json` | tak | Każda zapisana sesja: slot, identyfikator i wersja narzędzia, etykieta, miniatura (data URL) i pełne dane wejściowe. Odczytywane przez `host.state`. Na urządzeniu każdy obraz jest przechowywany raz, według skrótu swoich bajtów, a kopia zapasowa zapisuje ten sam data URL co starsza wersja, więc starsza wersja odtwarza go bez zmian. |
+| `assets.json` | tak | Metadane każdego przesłanego zasobu (obrazy, czcionki, tokeny marki, logo, zapisane kopie pobranych plików), każdy wskazuje swoje bajty w `assets/blobs/`. |
+| `assets/blobs/<n>.<ext>` | na zasób | Surowe bajty zasobu, przechowywane bez kompresji, bo większość z nich jest już w formatach skompresowanych. Rozszerzenie ma znaczenie tylko kosmetyczne; rozstrzyga typ MIME w `assets.json`. |
+| `assets/blobs/<n>.c2pa` | gdy istnieje | Wyodrębnione Content Credentials jako dokładne bajty binarne, wskazywane przez `_credentialFile` w rekordzie zasobu. To nie są klucze podpisywania urządzenia. |
+| `design-systems.json` | gdy istnieje | Systemy projektowe utworzone lub dodane w tej instalacji, jako `{ active, records }`. Zobacz [Reguły importu](#import-rules). |
+| `file-history.json` | opcjonalne | Wersjonowane migawki zasobów, raporty z ukończonych operacji na plikach i pełne manifesty wsadów, z własną wersją. Dostarcza je wewnętrzny adapter kopii zapasowej powłoki `fileHistory`. |
+| `revision-history.json` | opcjonalne, ręczne kopie zapasowe | Stałe identyfikatory prac, zachowane punkty kontrolne, miniatury i bieżące szkice odzyskiwania. Dostarcza je `host.state.history.backup` tam, gdzie jest obsługiwane. |
+| `file-history/versions/` | na migawkę | Wcześniejsze bajty zasobu i wyodrębnione Content Credentials, niezależnie od tego, czy bieżący zasób nadal istnieje. |
+| `file-history/results/` | na ukończoną operację | Dokładne bajty wyniku. Oryginalny plik wybrany do konwersji nie jest przechowywany ani dołączany. |
+| `prefs.json` | tak | Lokalne preferencje należące do użytkownika: `theme`, `sidebarWidth` i licznik aktywności `ct-metrics`. |
+| `lolly.txt` | tak | Czytelne podsumowanie pakietu (liczniki, profil, nazwa pliku) dla każdego, kto otworzy plik zip bez Lolly. Tworzone od nowa przy każdym eksporcie i rozpoznawane przy imporcie, więc nigdy nie liczy się jako pominięta część. Jest zapisywane po mapie integralności, więc mapa nie obejmuje tego pliku. |
 
 ::: details Jak eksport zapisuje ZIP
 Eksport zapisuje ZIP po jednej części (`shells/web/src/lib/zip-stream.ts`). Przesłane pliki, zapisane wyniki i zapisane wersje zasobów są odczytywane we fragmentach po 4 MiB, nigdy w całości. Zapisane wyniki i wersje są najpierw sprawdzane względem ich zapisanego SHA-256. Następnie każdy plik jest odczytywany w celu obliczenia sumy kontrolnej i skrótu integralności, a ZIP odwołuje się do pliku w jego obecnym miejscu.
@@ -90,10 +90,10 @@ Dwa numery wersji pozwalają rozwijać format bez porzucania starszych instalacj
 
 ![Zmiana formatu pakietu jest albo rozszerzająca, którą starsze czytniki mogą zignorować, albo naruszająca zgodność, przy której błędny import uszkadza dane. Rozszerzająca zwiększa formatVersion i zachowuje minReader; naruszająca zgodność zwiększa formatVersion i podnosi minReader. Czytnik importuje, gdy minReader nie przekracza jego własnej wersji.](/info/diagrams/concepts/backup-version-gate.svg)
 
-- Czytnik importuje pakiet, gdy `manifest.minReader` nie przekracza jego własnej wersji czytnika. Odmawia z komunikatem „wymaga nowszej wersji aplikacji” tylko wtedy, gdy pakiet wymaga nowszego czytnika.
-- Zmiana **rozszerzająca**, taka jak nowa opcjonalna część lub nowe opcjonalne pole manifestu, zwiększa `formatVersion` i pozostawia `minReader` bez zmian. Starsze aplikacje nadal importują każdą część, którą rozpoznają, a części, których nie rozpoznają, są zgłaszane jako pominięte, zamiast znikać bez informacji.
-- Zmiana **naruszająca zgodność**, przy której błędny import części uszkadza dane lub opcjonalna część staje się obowiązkowa, podnosi `minReader`. Starsze aplikacje odmawiają wtedy bez zmian, zamiast importować coś, czego nie potrafią obsłużyć. Starsze aplikacje odrzucają wtedy pakiet bez zmian.
-- Jeśli przyszły pakiet ustawi `formatVersion`, ale pominie `minReader`, czytniki uzależniają import od `formatVersion` i traktują zmianę jako naruszającą zgodność.
+- Czytnik importuje pakiet, gdy `manifest.minReader` nie przekracza jego własnej wersji. Odmawia, z komunikatem „wymaga nowszej wersji aplikacji”, tylko wtedy, gdy pakiet żąda nowszego czytnika.
+- Zmiana **rozszerzająca**, na przykład nowa opcjonalna część lub nowe opcjonalne pole manifestu, podnosi `formatVersion` i nie zmienia `minReader`. Starsze aplikacje nadal importują wszystkie części, które rozpoznają, a nierozpoznane zgłaszają jako pominięte, zamiast gubić je po cichu.
+- Zmiana **łamiąca zgodność**, przy której błędny import części uszkadza dane lub opcjonalna część staje się obowiązkowa, podnosi `minReader`. Starsze aplikacje odrzucają wtedy pakiet, zamiast importować coś, z czym sobie nie poradzą.
+- Jeśli przyszły pakiet ustawi `formatVersion`, ale pominie `minReader`, czytniki kierują się samym `formatVersion` i traktują zmianę jako łamiącą zgodność.
 
 ::: note Praktyczna reguła dla autorów
 Jeśli każdy istniejący czytnik nadal działałby prawidłowo po zignorowaniu Twojego dodatku, zmiana jest rozszerzająca: zwiększ `formatVersion` i pozostaw `minReader`. W przeciwnym razie podnieś `minReader`.
@@ -113,8 +113,8 @@ Manifest nie wymienia ani siebie, ani ponownie wygenerowanego `lolly.txt`.
 
 Import działa w jednym z dwóch trybów.
 
-- **Merge** to działanie **Import data…** i pierwszego dołączenia do synchronizacji, **Bring it to this device**. Dane na urządzeniu docelowym pozostają i nic poza pakietem nie jest zmieniane.
-- **Replace** to tryb, którego synchronizacja urządzeń używa do utrzymywania ich zgodności. Przejmuje rekord profilu, preferencje, sesje, obrazy i wybór aktywnego systemu projektowego z synchronizowanej kopii. Usuwa tylko elementy, które inne urządzenie usunęło od ostatniej synchronizacji. Przywrócenie wcześniejszej kopii najpierw zapisuje stan urządzenia, a potem dopasowuje urządzenie do tej kopii i usuwa wszystko, czego kopia nie zawiera. [Synchronizacja urządzeń](/info/sync.html) opisuje to, co widzi użytkownik.
+- **Merge** wykonują **Importuj dane…** i pierwsze dołączenie do synchronizacji, **Przenieś to na to urządzenie**. Dane na urządzeniu docelowym zostają, a nic poza pakietem się nie zmienia.
+- **Replace** służy synchronizacji do utrzymywania zgodności urządzeń. Przejmuje z synchronizowanej kopii zapis profilu, preferencje, sesje, obrazy i wybór aktywnego systemu projektowego. Usuwa tylko to, co od ostatniej synchronizacji usunęło inne urządzenie. Przywrócenie wcześniejszej kopii najpierw zapisuje stan urządzenia, a potem dopasowuje je do tej kopii i usuwa wszystko, czego w niej nie ma. Co widzi użytkownik, opisuje [Synchronizuj swoje urządzenia](/info/sync.html).
 
 Scalanie traktuje każdy rodzaj danych następująco:
 
@@ -132,16 +132,16 @@ Scalanie traktuje każdy rodzaj danych następująco:
 
 **Zapisane sesje automatycznie odzyskują powiązania z obrazami.** Odwołania do zasobów są zachowywane według identyfikatora. Mostek rozwiązuje je ponownie po przywróceniu obrazów, ponieważ adresy URL `blob:` nie przetrwają przeładowania.
 
-**Rekordy historii nigdy nie zmieniają się po zapisaniu.** Ponowny import wersji zasobów i identyfikatorów operacji niczego nie dodaje, a identyfikator, który już oznacza inne bajty lub historię, jest odrzucany, nie nadpisywany. Ponowny import identycznego bieżącego zasobu zachowuje jego wersję, a zmieniony bieżący zasób musi mieć inną wersję.
+**Zapisy historii nigdy się nie zmieniają po zapisaniu.** Ponowny import wersji zasobów i identyfikatorów operacji niczego nie dodaje, a identyfikator użyty już dla innych bajtów lub innej historii jest odrzucany, a nie nadpisywany. Ponowny import identycznego bieżącego zasobu zachowuje jego wersję, a zmieniony bieżący zasób musi mieć inną.
 
-**Historia prac ma kilka dodatkowych reguł.** Praca, której slot urządzenie docelowe wykorzystuje dla innej pracy, jest dodawana jako osobna praca, a praca w Trash urządzenia docelowego pozostaje tam. Gdy identyfikator punktu kontrolnego oznacza inną treść na urządzeniu docelowym, zachowywana jest treść tego urządzenia. Archiwum, które nie przejdzie własnych kontroli, zatrzymuje import przed jakąkolwiek zmianą profilu, sesji, zasobu lub preferencji, a ponowny identyczny import nie zajmuje dodatkowego miejsca.
+**Historia prac ma kilka dodatkowych reguł.** Praca, której slot na urządzeniu docelowym zajmuje inna praca, jest dodawana jako osobna, a praca, która jest tam w Koszu, w nim zostaje. Gdy identyfikator punktu kontrolnego oznacza na urządzeniu docelowym inną treść, zostaje treść tego urządzenia. Archiwum, które nie przejdzie własnych kontroli, zatrzymuje import przed jakąkolwiek zmianą profilu, sesji, zasobu lub preferencji, a powtórzony identyczny import nie zajmuje dodatkowego miejsca.
 
 **Podsumowanie informuje, co się wydarzyło.** Każdy import zwraca `profile`, `sessions`, `userAssets`, `prefs`, `skipped` i `failedAssets`.
 
-- `failedAssets` zlicza przesłane zasoby, których nie udało się przywrócić, na przykład z powodu zapełnienia pamięci urządzenia.
-- `skipped` zlicza części z nowszego mechanizmu zapisu, których ta kompilacja nie rozpoznała. Aplikacja pokazuje liczbę („… · pominięto N nowszych elementów”).
-- Przy historii plików podsumowanie dodaje `assetVersions`, `fileOperations`, `fileBatches` i `failedHistory`. Brak miejsca lub konflikt niezmiennych identyfikatorów może spowodować częściowe przywrócenie, a aplikacja informuje wtedy użytkownika, by zachował źródłową kopię zapasową.
-- Przy historii prac dodaje `revisions` i `recoveryDrafts`, zliczając tylko to, co dodał ten import, oraz `added`, `kept`, `replaced`, `copies` i `hidden`, określające sposób scalenia każdej pracy. `skippedCheckpoints` zlicza punkty kontrolne, których identyfikator oznacza inną treść na urządzeniu docelowym, a `historyLeftOut` zlicza starsze punkty kontrolne i wersje robocze, które nie zmieściły się w miejscu przeznaczonym na historię urządzenia.
+- `failedAssets` liczy przesłane zasoby, których nie udało się przywrócić, na przykład z powodu pełnej pamięci urządzenia.
+- `skipped` liczy części zapisane przez nowszą wersję, których ta wersja nie rozpoznała. Aplikacja pokazuje ich liczbę („… · pominięto N nowszych elementów”).
+- Przy historii plików podsumowanie ma też `assetVersions`, `fileOperations`, `fileBatches` i `failedHistory`. Brak miejsca lub konflikt niezmiennych identyfikatorów może spowodować częściowe przywrócenie, a aplikacja prosi wtedy o zachowanie źródłowej kopii zapasowej.
+- Przy historii prac dochodzą `revisions` i `recoveryDrafts`, które liczą tylko to, co dodał ten import, oraz `added`, `kept`, `replaced`, `copies` i `hidden`, które mówią, jak scalono każdą pracę. `skippedCheckpoints` liczy punkty kontrolne, których identyfikator oznacza na urządzeniu docelowym inną treść, a `historyLeftOut` starsze punkty kontrolne i wersje robocze, które nie zmieściły się w miejscu na historię.
 - Import zastępujący dodaje `removed` i `failedRemovals`.
 
 Przywracanie nie jest jedną transakcją obejmującą magazyny profilu, sesji, zasobów i historii. Synchronizacja z chmurą **nie** aktualizuje numeru zastosowanej rewizji po częściowym lub nieobsługiwanym przywróceniu, więc kopia pozostaje dostępna do ponownej próby.
@@ -149,11 +149,11 @@ Przywracanie nie jest jedną transakcją obejmującą magazyny profilu, sesji, z
 <!--i:eti-unlink-->
 ## Co nie jest przenoszone
 
-- **Pamięć podręczna katalogu** (pobrane metadane zasobów i bloby, indeks narzędzi), którą urządzenie docelowe synchronizuje ponownie.
-- **Narzędzia i zasoby z katalogu**, które zgodnie z założeniem są obecne na urządzeniu docelowym. Tokeny marki, czcionki i logotypy dodane przez użytkownika są zasobami użytkownika i są przenoszone.
-- **Adresy `blob:` i adresy URL obiektów**, które most generuje ponownie przy wczytywaniu.
-- **Oryginały konwersji, aktywne dzierżawy wykonania i lokalne dla urządzenia sekrety dostępu lub podpisywania.** Nie stanowią one przenośnej historii. Zapisany wynik jest kopią. Nie oznacza to, że utworzono kopię zapasową oryginalnego źródła.
-- **Licznik kolejności eksportu**, dzienny licznik nazw pobrań w `localStorage` (`lolly-export-seq`). Jest wyłączony z `PREF_KEYS`, więc nigdy nie trafia do pakietu.
+- **Pamięć podręczna katalogu** (pobrane metadane i pliki zasobów, indeks narzędzi), którą urządzenie docelowe synchronizuje od nowa.
+- **Narzędzia i zasoby z katalogu**, które z założenia są już na urządzeniu docelowym. Tokeny marki, czcionki i logotypy dodane przez użytkownika są jego zasobami i trafiają do pakietu.
+- **Adresy `blob:` i adresy URL obiektów**, które most tworzy ponownie przy wczytywaniu.
+- **Oryginały konwersji, trwające dzierżawy wykonania oraz lokalne dla urządzenia sekrety dostępu i podpisywania.** Nie są przenośną historią. Zapisany wynik to kopia. Nie oznacza to, że istnieje kopia zapasowa oryginału.
+- **Licznik eksportów**, czyli dzienny licznik do nazw pobieranych plików w `localStorage` (`lolly-export-seq`). Nie ma go w `PREF_KEYS`, więc nigdy nie trafia do pakietu.
 
 Wskaźnik zajętego miejsca pokazuje ten sam podział. Saved sessions, My images i File results & versions trafiają do pakietu. Pamięć podręczną zasobów, podglądy narzędzi i elementy przypięte offline można odbudować, więc pozostają na urządzeniu.
 
@@ -162,7 +162,7 @@ Wskaźnik zajętego miejsca pokazuje ten sam podział. Saved sessions, My images
 <!--i:eti-building-->
 ## Dane organizacji w Lolly Work
 
-Ten pakiet tworzy kopię zapasową osobistej biblioteki urządzenia. Pakiet nie jest kopią zapasową instancji **Lolly Work**. Konta organizacji, polityki dostępu, wspólne projekty, wersje katalogu, zatwierdzenia, zadania renderowania i zapisy audytu są przechowywane przez tę usługę. Połącz się ponownie i zaloguj, aby odzyskać dostęp do wspólnej pracy. Import osobistego pakietu nie przyznaje tego dostępu.
+Ten pakiet to kopia zapasowa osobistej biblioteki urządzenia. Nie jest kopią zapasową instancji **Lolly Work**. Konta organizacji, zasady dostępu, wspólne projekty, wersje katalogu, zatwierdzenia, zadania renderowania i zapisy audytu przechowuje tamta usługa. Aby odzyskać dostęp do wspólnej pracy, połącz się ponownie i zaloguj. Import osobistego pakietu nie daje tego dostępu.
 
 Operatorzy tworzą kopie zapasowe, przechowują i usuwają dane serwera według osobnych przewodników Lolly Work: [Kopie zapasowe i przywracanie](/info/work-operations.html#backup-and-restore) oraz [Przechowywanie i cykl życia danych w Lolly Work](/info/work-data-lifecycle.html). Wyczyszczenie lub eksport danych urządzenia nie wykonuje żadnej z tych operacji na serwerze.
 
@@ -173,42 +173,42 @@ Operatorzy tworzą kopie zapasowe, przechowują i usuwają dane serwera według 
 
 Dwie powłoki nie są objęte tą gwarancją:
 
-- **Jednorazowy CLI** nie ma nic do przeniesienia: jego stan jest w pamięci i trwa przez jedno wywołanie.
-- **TUI** przechowuje stan w `~/.lolly` (sesje, foldery, profil). Jego widok Profile zapisuje własne, prostsze archiwum kopii zapasowej: `saved-state/<slot>.json` dla każdej sesji oraz `profile.json` i `folders.json`, bez manifestu, bez `formatVersion` i `minReader` i bez mapy integralności. Czytnik tego formatu odrzuca to archiwum jako „nie jest kopią zapasową Lolly”, choć nazwy są podobne (`lolly-backup-<stamp>.zip`). Ujednolicenie obu formatów jest znanym brakiem.
+- **Jednorazowe CLI** nie ma czego eksportować: jego stan jest w pamięci i trwa jedno wywołanie.
+- **TUI** trzyma stan w `~/.lolly` (sesje, foldery, profil). Jego widok Profile zapisuje własne, prostsze archiwum: `saved-state/<slot>.json` dla każdej sesji oraz `profile.json` i `folders.json`, bez manifestu, bez `formatVersion` i `minReader` i bez mapy integralności. Czytnik tego formatu odrzuca takie archiwum jako „to nie jest kopia zapasowa Lolly”, choć nazwy są podobne (`lolly-backup-<stamp>.zip`). Brak wspólnego formatu to znana luka.
 
 <!--i:eti-clock-->
 ## Jeszcze nieprzenośne
 
-Nowe rodzaje przenośnych danych mogą zostać dodane później jako kolejne części (nowy `formatVersion`, ten sam `minReader`). Systemy projektowe już są przenoszone w ten sposób, jako `design-systems.json` wraz z ich zasobami użytkownika.
+Nowe rodzaje przenośnych danych mogą dojść później jako dodatkowe części (nowy `formatVersion`, ten sam `minReader`). W ten sposób dołączane są już systemy projektowe, jako `design-systems.json` razem z ich zasobami użytkownika.
 
-Dwie nazwy są zarezerwowane dla danych, które nie są jeszcze przenoszone:
+Dwie nazwy są zarezerwowane dla danych, których jeszcze nie ma w pakiecie:
 
-- **`tokens.json`** przenosiłby dokument tokenów projektowych [W3C DTCG](https://tr.designtokens.org/format/) z jego grupami, zestawami i motywami, w formacie, który [Penpot importuje i eksportuje](https://help.penpot.app/user-guide/design-systems/design-tokens/). Własne tokeny marki użytkownika są już przenoszone jako zasób `user/tokens/brand` w `assets.json`, a tokeny systemu projektowego są przenoszone z jego rekordem.
-- **`penpot/`** jest zarezerwowane dla wczytanego pliku Penpot lub jego podzbioru istotnego dla Lolly, udostępnionego jako narzędzie.
+- **`tokens.json`** zawierałby dokument tokenów projektowych [W3C DTCG](https://tr.designtokens.org/format/) z grupami, zestawami i motywami, czyli format, który [Penpot importuje i eksportuje](https://help.penpot.app/user-guide/design-systems/design-tokens/). Własne tokeny marki użytkownika są już w `assets.json` jako zasób `user/tokens/brand`, a tokeny systemu projektowego w jego zapisie.
+- **`penpot/`** jest zarezerwowane dla wczytanego pliku Penpot lub jego części istotnej dla Lolly, udostępnionej jako narzędzie.
 
 <!--i:eti-history-->
 ## Części historii
 
 Obie części historii są opcjonalne i mają własne wersje.
 
-::: details Historia tworzenia (v3)
-Ręczne kopie zapasowe z instalacji przeglądarkowej z historią tworzenia zawierają `revision-history.json`, z własnym schematem `{ version: 1, documents, revisions, recoveries }`. Przenosi on zachowane identyfikatory, kanoniczne migawki danych wejściowych, znaczniki wersji, podglądy rastrowe i osobne wersje robocze zapisujących. Adapter historii przechwytuje bieżące sesje i ich najnowsze rewizje w jednej transakcji odczytu, a `sessions.json` używa tych samych bieżących migawek dla starszych czytników.
+::: details Historia prac (v3)
+Ręczne kopie zapasowe z instalacji webowej z historią prac zawierają `revision-history.json` z własnym schematem `{ version: 1, documents, revisions, recoveries }`. Są tam zachowane identyfikatory, kanoniczne migawki danych wejściowych, oznaczenia wersji, podglądy rastrowe i osobne wersje robocze każdego autora zapisu. Historia przechowuje na urządzeniu także podglądy SVG. Nie trafiają one do archiwum, więc plik przyjmie każdy czytnik formatu. Gdy archiwum nie zawiera bieżącego obrazu sesji, obraz trafia do jej wiersza w `sessions.json` jako data URL w `thumb`, a przywrócenie oddaje go stanowi tej sesji. Wersje sprzed 1.2.2 pomijają ten wiersz, tak jak każdy wiersz zawarty w archiwum, i przywracają sesję bez obrazu. Adapter historii odczytuje bieżące sesje i ich najnowsze wersje w jednej transakcji, a `sessions.json` używa tych samych migawek dla starszych czytników.
 
 Przywracanie sprawdza SHA-256 i liczbę bajtów danych, unikalność tożsamości, powiązania dokumentów i najnowszych rewizji, łańcuch przodków, znaczniki czasu, typy podglądów i limity, zanim zatwierdzi archiwum w jednej transakcji. Odwołania do rodziców usuniętych przy kompaktowaniu mogą nie istnieć. Istniejąca bieżąca praca nigdy nie jest zastępowana bez powiadomienia: gdy dzieło jest po obu stronach, strona, która nie pozostaje bieżąca, staje się chronioną wersją roboczą.
 
-Archiwum ma limit transferu 384 MiB. Limity przechowywania są egzekwowane bez obcinania zachowanych punktów kontrolnych. Eksport zapisuje `revision-history.json` i `sessions.json` w fragmentach, z tymi samymi bajtami co pojedyncze `JSON.stringify`, więc tekst pliku nigdy nie jest przechowywany w całości. Plik historii, który przekracza limit, jest pomijany w chwili przekroczenia, a od tego momentu jego rozmiar jest tylko zliczany. Archiwum jest następnie tworzone ponownie bez najstarszych automatycznych punktów kontrolnych, a podsumowanie eksportu zlicza je jako `checkpointsLeftOut`, albo utworzenie archiwum zostaje odrzucone.
+Archiwum ma limit 384 MiB. Limity miejsca są egzekwowane bez obcinania zachowanych punktów kontrolnych. Eksport zapisuje `revision-history.json` i `sessions.json` we fragmentach, z tymi samymi bajtami, które dałoby pojedyncze `JSON.stringify`, więc cały tekst pliku nigdy nie jest w pamięci. Plik historii, który przekroczyłby limit, jest w tym momencie porzucany i od tej chwili tylko zliczany. Archiwum powstaje wtedy od nowa bez najstarszych automatycznych punktów kontrolnych, a podsumowanie eksportu liczy je jako `checkpointsLeftOut`, albo archiwum zostaje odrzucone.
 
 Powłoka bez tej funkcji przywraca zwykłe sesje i zgłasza część historii jako pominiętą. Historia w natywnym systemie plików pozostaje nieobsługiwana, dopóki jej adapter nie zapewni trwałych transakcji historii. Goście w prywatnej współpracy nie mają trwałej historii ani archiwum odzyskiwania.
 
 Synchronizacja osobistych migawek pomija historię tworzenia. Zastosowanie migawki do lokalnego dokumentu z historią zachowuje jego poprzedni stan roboczy jako osobną wersję roboczą do odzyskania i unieważnia token zapisu każdego otwartego edytora. Jego niezmienne punkty kontrolne pozostają na urządzeniu. Chroni to lokalną historię podczas zastępowania migawką. Nie scala równoległych historii z różnych urządzeń.
 
-Historyczne odwołania do zasobów są zachowywane, ale renderowanie nadal odnajduje zasoby w istniejącej bibliotece miejsca docelowego. To archiwum nie gwarantuje jeszcze dokładnych bajtów dawnych zasobów ani dawnych renderów narzędzi. Bajty wersji zasobów i wyników plikowych są przenoszone w osobnej części kopii zapasowej.
+Odwołania do dawnych zasobów są zachowywane, ale renderowanie nadal szuka zasobów w istniejącej bibliotece urządzenia docelowego. To archiwum nie gwarantuje jeszcze dokładnych bajtów dawnych zasobów ani dawnych renderów narzędzi. Bajty wersji zasobów i wyników plikowych są w osobnej części kopii zapasowej.
 :::
 
 ::: details Zapisane wersje i wyniki plikowe (v2)
-Opcjonalna część historii zawiera `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, a czytniki akceptują też wcześniejszą strukturę history-v1 bez partii. Każda migawka podaje stały identyfikator zasobu i dokładną wersję, czas jej zapisu, długość w bajtach i SHA-256 w zapisie szesnastkowym oraz rekord zasobu, którego `_file` i opcjonalne `_credentialFile` wskazują części binarne. Operacje przenoszą informacje o oryginalnym pliku, żądanie, raport, znaczniki czasu i opcjonalny wynik `_file`. Nazwy zaplecza przechowywania, uchwyty OPFS i dzierżawy wykonania nie są przenoszone. Czytniki znające tylko historię v1 odrzucają nową wersję historii przed importem, więc przynależność do partii nigdy nie jest pomijana bez powiadomienia.
+Opcjonalna część historii zawiera `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, a czytniki przyjmują też wcześniejszy kształt history-v1 bez wsadów. Każda migawka podaje stały identyfikator zasobu i dokładną wersję, czas zapisu, długość w bajtach i SHA-256 w zapisie szesnastkowym oraz zapis zasobu, którego `_file` i opcjonalne `_credentialFile` wskazują części binarne. Operacje zawierają informacje o oryginalnym pliku, żądanie, raport, znaczniki czasu i opcjonalny wynik `_file`. Nie zawierają nazw magazynów danych, uchwytów OPFS ani dzierżaw wykonania. Czytniki, które znają tylko historię v1, odrzucają nową wersję przed importem, więc przynależność do wsadu nigdy nie ginie po cichu.
 
-Manifesty partii zapisują każde wybrane źródło przed przetwarzaniem, w tym pliki nigdy nieodczytane, anulowane elementy, niepowodzenia rezerwacji miejsca na wynik i przerwaną pracę. Każdy element ma stały identyfikator operacji, odwołanie do źródła i informacje o nim, żądaną nazwę wyjściową i końcowy raport. Nieodczytane źródło ma zadeklarowane informacje, a nie zmyślony skrót. Import weryfikuje tożsamość elementu i spójność z każdym przenoszonym raportem operacji. Raporty Lolly Batch pozostają dostępne po usunięciu poszczególnych wyników, ale potwierdzenie nie oznacza, że bajty wyniku są nadal przechowywane.
+Manifesty wsadów zapisują przed przetwarzaniem każde wybrane źródło, także pliki, których nie odczytano, anulowane pozycje, nieudane rezerwacje miejsca na wynik i przerwaną pracę. Każda pozycja ma stały identyfikator operacji, odwołanie do źródła z jego danymi, żądaną nazwę wyniku i raport końcowy. Nieodczytane źródło ma dane zadeklarowane, a nie zmyślony skrót. Import sprawdza tożsamość pozycji i jej zgodność z dołączonym raportem operacji. Raporty Lolly Batch są dostępne także po usunięciu pojedynczych wyników, ale potwierdzenie nie oznacza, że bajty wyniku nadal istnieją.
 
 - **Najpierw walidacja.** Każdy znany rekord historii, raport i wskazany plik jest sprawdzany przed jakimkolwiek zapisem importowanego profilu lub zasobu. Brakujące bajty i niezgodne SHA-256 powodują błąd nawet wtedy, gdy pakiet nie ma mapy integralności. Wyodrębnione poświadczenia pozostają tablicami bajtów, także przy imporcie ze starszych modułów zapisujących, które serializowały je jako obiekty z kluczami liczbowymi.
 - **Praca w toku.** Trwające operacje stają się w kopii zapasowej rekordami przerwanych operacji, z raportem błędu i bez wyniku. Przywracanie nigdy nie wznawia pracy w tle ani nie importuje aktywnej dzierżawy. Ponowienie wymaga ponownego wybrania oryginalnego pliku, sprawdzanego względem zapisanego SHA-256, jeśli jest dostępny.
@@ -220,7 +220,7 @@ Manifesty partii zapisują każde wybrane źródło przed przetwarzaniem, w tym 
 - **Gdzie to widać.** **Convert → Recent file operations** pokazuje zajętość historii, raporty, pobrania i menedżer wersji, który znajduje też wcześniejsze wersje usuniętych zasobów biblioteki. Przywrócenie migawki tworzy nową bieżącą wersję i zachowuje wybraną migawkę. **Settings → Preferences → Storage** liczy wyniki i wersje osobno od pamięci podręcznych, które można usunąć.
 - **Porządkowanie.** Jawne czyszczenie plików tymczasowych usuwa tylko bajty należące do operacji, do których nic się nie odwołuje. Bieżące rekordy chronią swoje pliki, a nowe pliki OPFS mają godzinny okres ochronny. Zapisane wyniki i migawki zasobów nie są czyszczone automatycznie.
 
-Starsze czytniki nadal akceptują strukturę pakietu v2 (`minReader: 1`) i przywracają znane części, zliczając nieobsługiwane części historii jako pominięte. Pełne odzyskanie historii wymaga powłoki z adapterem `fileHistory`, wewnętrznym punktem integracji powłoki, a nie funkcją `HostV1` dostępną dla narzędzi. Rzeczywiste przywracanie między dwoma urządzeniami jest objęte lokalnymi testami warunkującymi akceptację w Chromium. Odzyskiwanie w zainstalowanych aplikacjach komputerowych, iOS i Android nadal wymaga osobnych testów akceptacyjnych.
+Starsze czytniki nadal przyjmują kopertę v2 (`minReader: 1`) i przywracają części, które rozpoznają, a nieobsługiwane części historii liczą jako pominięte. Pełne odzyskanie historii wymaga powłoki z adapterem `fileHistory`, który jest wewnętrzną częścią powłoki, a nie możliwością `HostV1` dla narzędzi. Prawdziwe przywracanie między dwoma urządzeniami obejmuje lokalny test w Chromium. Odzyskiwanie w zainstalowanych aplikacjach na komputer, iOS i Androida czeka jeszcze na osobny odbiór.
 :::
 
 <!--i:eti-code-->

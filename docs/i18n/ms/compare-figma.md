@@ -1,8 +1,8 @@
 # Lolly dan Figma
 
-_Semakan terakhir: 28 September 2026._
+Lolly membuat fail berulang yang mengikut satu reka bentuk, seperti siaran, lencana atau slaid yang sama dengan perkataan baharu. Figma lebih sesuai untuk mereka bentuk dan membuat prototaip aplikasi.
 
-Jika pereka anda bekerja dalam Figma, halaman ini menyatakan apa yang dilakukan Figma yang tidak dilakukan Lolly dan di mana Lolly mengambil alih kerja berulang.
+_Semakan terakhir: 28 September 2026._
 
 <!--i:eti-award-->
 ## Apa yang Figma lakukan dengan lebih baik
@@ -19,7 +19,7 @@ Kedua-duanya membolehkan anda menyusun tipografi, bentuk dan imej pada kanvas se
 
 Lolly mengubah reka bentuk menjadi [alat boleh guna semula dengan peraturan](/info/create-a-tool.html). Alat itu berjalan dalam pelayar atau CLI. Ia menerima input daripada pautan, skrip atau grid kelompok. Satu templat memenuhi keperluan seseorang yang menyunting satu fail dan pasukan yang membuat banyak fail.
 
-![Kanvas terbuka Lolly Design, dengan Import a design dalam menu Lolly pada bar alat](/info/shots/design.svg)
+![Poster festival terbuka dalam Lolly Design](/info/shots/design.svg)
 
 [Kolaborasi peribadi](/info/collaborate.html) memasangkan dua peranti secara langsung, tanpa akaun dan tanpa memerlukan internet pada rangkaian bersama. Lolly kendiri merender luar talian. Content Credentials dihidupkan secara lalai untuk eksport yang disokong, dan anda boleh mematikannya.
 

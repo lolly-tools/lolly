@@ -32,7 +32,7 @@ Contributors changing the driver follow its
 - **Which workflow states count as approved** in your tenant, for `approvedStates`.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 A single sealed string: the tenant API key used for the login.
 

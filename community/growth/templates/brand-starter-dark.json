@@ -1,17 +1,18 @@
 {
   "id": "brand-starter-dark",
-  "name": "Brand contours \u00b7 dark",
+  "name": "Folded flower, dark",
   "category": "Brand",
-  "description": "Organic linework with space around it and no background.",
+  "description": "Six folded petals grown from one line, edge to edge.",
   "values": {
-    "seedShape": "burst",
-    "background": "transparent",
+    "seedShape": "line",
+    "symmetry": "radial-6",
+    "background": "{color.semantic.text}",
     "color1": "{color.semantic.surface}",
     "color2": "{color.semantic.secondary}",
-    "color3": "{color.semantic.secondary}",
-    "weight": 6,
-    "density": 40,
-    "steps": 250
+    "color3": "{color.semantic.surface}",
+    "weight": 4,
+    "density": 50,
+    "steps": 700
   },
   "galleryCover": true,
   "galleryTheme": "dark"

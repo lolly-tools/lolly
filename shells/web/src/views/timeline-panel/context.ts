@@ -103,6 +103,8 @@ export interface TpCtx {
   cancelIdle: (() => void) | null;
   syncScheduled: boolean;
   syncMissed: boolean;
+  /** The last sync read an empty canvas, so the bars have no words or pictures yet. */
+  syncedUnpainted: boolean;
   moveScheduled: boolean;
   bars: Map<string, HTMLElement>;
   chips: Map<string, HTMLElement>;

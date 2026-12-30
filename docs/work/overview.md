@@ -1,13 +1,16 @@
 # Lolly Work architecture
 
-Lolly Work is for an organisation that wants its people to share one sign-in, one governed
-library and one set of rules, while each person keeps making things on their own device.
-Lolly still renders on the device. Every service that has to be hosted lives in Lolly Work:
-identity, provisioning, governance, the shared catalog, server renders and links, telemetry
-and audit. Lolly Work serves the Lolly web shell, the governed catalog and the admin console from
-one origin.
+Lolly Work gives an organisation one sign-in, one brand library and one set of rules for Lolly.
+People still make things on their own devices.
 
-Lolly Work supports [content sovereignty](/info/content-sovereignty.html): the organisation chooses how content is produced, governed, stored and moved. An existing DAM can remain the source of record while Lolly Work connects its selected assets to Lolly tools. Read [Use Lolly with your existing DAM](/info/use-with-dam.html) for that arrangement.
+![The admin console overview: 14-day activity, what needs attention, top tools and fleet](shots/overview-dashboard.svg)
+
+The server at your address has the Lolly web app, the governed catalog and the admin console. It also
+runs identity, provisioning, server renders and links, telemetry and audit.
+
+Your organisation chooses where content is made, stored and moved
+([content sovereignty](/info/content-sovereignty.html)). An existing DAM can stay the source of record
+([use Lolly with your existing DAM](/info/use-with-dam.html)).
 
 <!--i:eti-folder-move-->
 ## Source, production and delivery responsibilities
@@ -24,13 +27,8 @@ The connected path is **source DAM → governed Lolly Work catalog → Lolly pro
 A read credential does not grant write authority. Source approval does not approve every use or output. Shared provider credentials do not reproduce each member's upstream identity. The [catalog](catalog.md), [approvals](approvals.md) and [delivery](delivery.md) guides describe the exact boundaries.
 
 ::: figure work-overview-two-halves
-What stays on a person's device, what Lolly Work holds and what crosses the network between them.
+What stays on a person's device, what Lolly Work stores and what crosses the network between them.
 :::
-
-The idea behind the split: open source gives an individual freedom, and open source with a
-control plane gives an organisation the same freedom.
-
-![The admin console overview: 14-day activity, what needs attention, top tools and fleet](shots/overview-dashboard.svg)
 
 Each screenshot in these docs is a signed Lolly export: the console rendered to a
 vector SVG and signed with a C2PA Content Credential by the deployment's own signing
@@ -62,7 +60,7 @@ behaves exactly as it does on its own.
 | Admin console | `/admin` | signed-in members; each view needs its own action |
 | Governed catalog | `/catalog/*`, `/api/v1/catalog/*` | per access mode and exposure policy |
 | Server renders | `/render/:spec` | holders of `export.server` |
-| Signed links | `/l/:id` | anyone holding the link, until it expires or is revoked |
+| Signed links | `/l/:id` | anyone with the link, until it expires or is revoked |
 | Org config | `/api/v1/org-config` | connected shells, polled |
 | Health and metrics | `/healthz`, `/metrics` | monitoring (metrics needs a token or a loopback caller) |
 | SCIM provisioning | `/scim/v2/*` | your identity provider, with a SCIM token ([machine credentials](enterprise-identity.md#scim-provisioning)) |
@@ -74,10 +72,10 @@ behaves exactly as it does on its own.
 | Brand pages | `/brand/<id>/` | anyone, once a page is published, even on a gated instance; off by default ([brand pages](design-system-administration.md#host-a-brand-page)) |
 | Render API migration | `/compat/*` | service tokens with the `render` scope; off by default ([move from a hosted render API](move-from-render-api.md)) |
 
-A connected shell polls one document, `/api/v1/org-config`. It says who the person is, which
+A connected shell polls one document, `/api/v1/org-config`. It lists who the person is, which
 tools they see, which inputs are locked, which profile fields are managed and which feature
 flags apply. It is filtered for the caller's groups and has an `ETag` tied to the policy
-version, so a quiet poll answers `304`. [Checking your work](permissions.md#checking-your-work)
+version, so a poll with no change answers `304`. [Checking your work](permissions.md#checking-your-work)
 shows how to preview it for any set of groups.
 
 <a id="the-trust-model-honestly"></a>
@@ -97,8 +95,8 @@ shows how to preview it for any set of groups.
   account, so disabling someone ends their sessions at once. [Offboarding, disable and
   revocation](identity.md#offboarding-disable-and-revocation) covers every way a session
   ends.
-- **Telemetry never carries input values.** Below `standard`, or without consent when
-  attribution is opt-in, it never carries a user id either.
+- **Telemetry never includes input values.** Below `standard`, or without consent when
+  attribution is opt-in, it never includes a user id.
 - **The audit log is hash-chained**, so edits and truncation are detectable, provided you keep
   a copy of the head outside the deployment.
 

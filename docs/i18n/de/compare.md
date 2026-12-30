@@ -1,19 +1,20 @@
 # Lolly im Vergleich, Tool für Tool
 
-Diese Seiten sagen, ob Lolly ein anderes Produkt ersetzt, es ergänzt oder nicht zu Ihrer Arbeit passt. Jede Seite beginnt damit, was das andere Produkt besser macht.
+Lolly erstellt fertige Dateien nach Ihren Markenregeln, auf Ihrem eigenen Gerät. Es kann einige Design-Apps ersetzen und arbeitet neben anderen. Jede Seite unten beginnt mit dem, was das andere Produkt besser kann.
 
 _Zuletzt geprüft: 28. September 2026._
 
 <!--i:eti-grid-->
 ## Nach Produkt vergleichen
 
-- [Lolly und Canva](/info/compare-canva.html) - Vorlagen, alltägliches Design und gemeinsame Produktion von Markeninhalten.
-- [Lolly und Adobe](/info/compare-adobe.html) - Bearbeitung, Umwandlung, professionelle Ausgabe und Content Credentials.
+- [Lolly und Canva](/info/compare-canva.html) - Vorlagen, Alltagsdesign und gemeinsame Markenproduktion.
+- [Lolly und Adobe](/info/compare-adobe.html) - Bearbeitung, Konvertierung, professionelle Ausgabe und Content Credentials.
 - [Lolly und Figma](/info/compare-figma.html) - Design, Live-Zusammenarbeit und wiederverwendbare Asset-Produktion.
 - [Lolly und Penpot](/info/compare-penpot.html) - Open-Source-Design, gemeinsame Tokens und Arbeit in Organisationen.
 - [Lolly und Markenportale](/info/compare-brand-portals.html) - freigegebene Bibliotheken, gesperrte Vorlagen, Identität, Prüfung und Berichte.
-- [Lolly und Rendering-APIs](/info/compare-render-apis.html) - automatisierte Erzeugung auf Ihrem Gerät, in CI oder auf Ihrem eigenen Server und [der Umstieg](/info/work-move-from-render-api.html) von Bannerbear oder Placid.
-- [Lolly und Online-Dateikonverter](/info/compare-converters.html) - Formatumwandlung auf Ihrem eigenen Gerät.
+- [Lolly und Rendering-APIs](/info/compare-render-apis.html) - automatisiertes Erstellen auf Ihrem Gerät, in CI oder auf Ihrem eigenen Server, und [der Umstieg](/info/work-move-from-render-api.html) von Bannerbear oder Placid.
+- [Lolly und Online-Dateikonverter](/info/compare-converters.html) - Formate auf dem eigenen Gerät konvertieren.
+- [KI-Design-MCPs im Vergleich](/info/create/compare-ai-design-mcps.html) - Dateiformate, Hosting, Agentenzugriff und Lizenzen bei Lolly Tools und IMG.LY CoDesign.
 
 [Lolly im Vergleich](/info/positioning.html) bietet den Vergleich einzelner Funktionen. Jeder Vergleich ist datiert. Eine Aussage, die auf eines der Produkte nicht mehr zutrifft, muss korrigiert werden.
 
@@ -47,7 +48,7 @@ Bei eigenständiger Nutzung bleiben Dateien auf dem Gerät. Wenn Sie gemeinsame 
 
 Diese Grenzen gelten für jede Seite dieser Reihe:
 
-- **Die Zusammenarbeit in Lolly Work läuft derzeit auf einem einzelnen Serverknoten.** Ihr Umfang und ihre Betriebserfahrung unterscheiden sich von denen der seit Langem etablierten gehosteten Produkte. [Lolly Work: Status und Roadmap](/info/work-status.html) hält die aktuellen Grenzen fest.
-- **Die Website unter [lolly.work](https://lolly.work) ist eine Demo-Sandbox.** Eine dauerhafte Bereitstellung für eine Organisation braucht persistenten Speicher und einen Betreiber. [Lolly Work installieren](/info/work-install.html) behandelt beides.
-- **Es gibt keine Softwarelizenzgebühr pro Nutzer** für Lolly oder ein selbst gehostetes Lolly Work. Hosting, Speicher und Betrieb kosten weiterhin Geld.
-- **Eine Signatur macht den Unterzeichner nicht vertrauenswürdig.** Ein Prüfprogramm zeigt den Unterzeichner nur dann als vertrauenswürdig an, wenn es dem Zertifikat vertraut, mit dem die Datei signiert wurde. [Identität bei Content Credentials](/info/content-credentials-identity.html) erklärt, wie das funktioniert.
+- **Die Zusammenarbeit in Lolly Work läuft derzeit auf einem einzelnen Serverknoten.** Umfang und Betriebserfahrung unterscheiden sich von denen der seit Langem etablierten gehosteten Produkte. [Lolly Work: Status und Roadmap](/info/work-status.html) hält die aktuellen Grenzen fest.
+- **Die [öffentliche Demo](/info/start/what-lolly-work-does-today.html#try-the-demo) ist vorübergehend.** Eine dauerhafte Bereitstellung für eine Organisation braucht beständigen Speicher und jemanden, der sie betreibt. [Lolly Work installieren](/info/work-install.html) behandelt beides.
+- **Es gibt keine Softwarelizenzgebühr pro Arbeitsplatz** für Lolly oder ein selbst gehostetes Lolly Work. Hosting, Speicher und Betrieb kosten trotzdem Geld.
+- **Eine Signatur ist kein vertrauenswürdiger Unterzeichner.** Ein Prüfprogramm zeigt den Unterzeichner nur dann als vertrauenswürdig an, wenn es dem Zertifikat vertraut, mit dem die Datei signiert wurde. [Content-Credentials-Identität](/info/content-credentials-identity.html) erklärt, wie das geht.

@@ -1,51 +1,97 @@
 # Lolly voor Bouwers
 
-De technische documentatie - voor iedereen die tools schrijft, Lolly in een pipeline integreert, het zelf host, of het platform uitbreidt.
+Maak Lolly-bestanden vanuit een link, een script, de opdrachtregel of een AI-agent.
 
-**Wat levert het jou op.** Bouw een tool één keer en het verzoek komt niet meer bij je terug. Het steeds terugkerende "kun je even een … voor me maken" dat je middagen opslokt, wordt een sjabloon dat andere mensen zelf invullen - correct, zonder dat jij ertussen hoeft te zitten. Je werk is gewoon HTML/CSS/JS: versiebeheerd, diffbaar, review-baar, en draait op een open engine zonder vendor lock-in, dus het blijft van jou. Automatiseer de productierun en je tijd gaat naar het interessante probleem, niet naar de tienduizendste export.
+::: try attendance-bars
+:::
 
-Lolly is een platformonafhankelijke **engine** die hetzelfde renderpad gebruikt op meerdere **shells** (web PWA, Tauri desktop/mobile, CLI, TUI). Tools zijn **data, geen gebundelde code** - een manifest plus een template plus optionele hooks - zodat nieuwe tools verschijnen zonder app-update. Begin met het [Overzicht](/info/overview.html) voor de architectuur, en volg dan het traject dat past bij wat je bouwt.
+Deze link opent de grafiek met je eigen cijfers:
 
-Nieuw bij het platform? De **[Quickstart](/info/quickstart.html)** zet een merk en je eerste render neer voordat je de diepte ingaat.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## De architectuur begrijpen
+<!--i:eti-train-->
+## Vier manieren om te beginnen
 
+::: cards
+- <!--i:eti-link--> **[Een link](/info/url-mode.html)** Elk veld van een tool kan in het adres staan. Geen installatie en geen account.
+- <!--i:eti-keyboard--> **[De opdrachtregel](/info/cli.html)** Render één bestand of een map vol bestanden in een script of een build.
+- <!--i:eti-chat--> **[Een AI-agent](/info/mcp.html)** Verbind een assistent en vraag om een grafiek, een badge of een presentatie.
+- <!--i:eti-building--> **[De server van je organisatie](/info/work-automation-api.html)** Stuur taken naar de Lolly Work-API en haal de bestanden op.
+:::
 
+Elke manier gebruikt dezelfde tools, dus een script en een mens krijgen hetzelfde bestand.
 
-- **[Overzicht](/info/overview.html)** - waarom Lolly bestaat, de scheiding tussen engine/shell/tools, de capability bridge, en de vastgelegde architecturale keuzes.
-- **[Design Tokens](/info/design-tokens.html)** - het DTCG-tokenmodel waarin merken worden uitgedrukt, en hoe tools deze gebruiken.
+<!--i:eti-hammer-->
+## Je eigen tool maken
 
-## Tools schrijven
+Een tool is een map met een lijst invoervelden, een sjabloon en wat CSS. Lolly tekent het formulier, het voorbeeld en het exportmenu.
 
-Elk besturingselement hieronder is gegenereerd uit een gedeclareerde input in `tool.json`. Jij schrijft de manifest-regel, de host tekent de widget, en hetzelfde model stuurt de CLI en de URL.
+::: steps
+- <!--i:eti-pen-tool--> **[Bouw een tool](/info/authoring-tools.html)** Volg de gids met een werkend voorbeeld.
+- <!--i:eti-chat--> **[Of vraag een agent](/info/agents-make-tools.html)** De agent schrijft de tool, controleert de bestanden en pakt ze in zodat je ze kunt openen.
+- <!--i:eti-file-plus--> **[Voeg sjablonen toe](/info/tool-starters.html)** Geef mensen kant-en-klare voorbeelden om mee te beginnen.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## Alle gidsen
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## Links en agents
 
-- **[Tools schrijven](/info/authoring-tools.html)** - de volledige handleiding: manifest, template, styles, hooks, compositie, en publiceren.
-- **[Assets schrijven](/info/authoring-assets.html)** - catalogusassets, tiers, locales, paletten, thema-ondersteunende iconen en lettertypen.
-- **[Host API](/info/host-api.html)** - de `HostV1` capability bridge waartegen elke tool wordt geschreven (de enige API die tools zien).
-- **[URL Mode](/info/url-mode.html)** - elke input als een URL-parameter; gereserveerde params, compacte encoding, packed links.
+- [Een afbeelding maken met een webadres](/info/render-from-url.html)
+- [Links die iets doen bij openen](/info/url-export.html)
+- [Links naar plekken in de app](/info/url-app-links.html)
+- [AI-agents](/info/ai-agents.html)
+- [Een open document bewerken met een agent](/info/open-document-agents.html)
+- [Een agent uitnodigen in een gedeeld document](/info/work-document-agents.html)
+- [Begin bij het doel van het ontwerp](/info/visual-intent.html)
+- [Merkvaardigheden](/info/brand-skills.html)
 
-## Draaien & integreren
+## Opdrachtregel
 
-- **[CLI](/info/cli.html)** - headless rendering; hetzelfde renderpad als de GUI, aangestuurd door `--foo=bar` argv.
-- **[TUI](/info/tui.html)** - de interactieve terminal-shell.
-- **[MCP Server](/info/mcp.html)** - het native endpoint waarmee een AI-agent tools kan ontdekken en uitvoeren.
-- **[AI Agents](/info/ai-agents.html)** - Lolly aansturen vanuit een model: een URL is de API.
-- **[Chrome Extension](/info/extension.html)** - leg een live URL vast als herbruikbare asset.
+- [Renderen met de CLI](/info/cli-rendering.html)
+- [Bestanden](/info/cli-files.html)
+- [Presentaties](/info/cli-decks.html)
+- [Batches en taken](/info/cli-automation.html)
+- [Controleren voor je publiceert](/info/production-checks.html)
+- [Ondertekenen vanaf de terminal](/info/cli-signing.html)
+- [De terminalapp](/info/tui.html)
 
-## Uitrollen & beheren
+## Bestanden van design systems
 
-- **[Build Guide](/info/build-guide.html)** - bouw elk doel: CLI, TUI, desktop, mobile.
-- **[Deployment](/info/deployment.html)** - de webapp, de apps, en de backend-services; waar elk onderdeel draait.
-- **[Configuration](/info/configuration.html)** - profielen, brand packs, capability gating, feature flags, en catalogusvalidatie.
+- [Design tokens](/info/design-tokens.html)
+- [Tokenworkflows](/info/token-workflows.html)
+- [Merkpakketten](/info/brand-pack.html)
+- [Assets](/info/authoring-assets.html)
+- [Een ontwerp importeren](/info/design-import.html)
+- [Een design system instellen](/info/brand-studio.html)
 
-## Vertrouwen & data
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [De API](/info/work-api.html)
+- [De opdrachtregel lw](/info/work-cli.html)
+- [Leersystemen](/info/learning-integration.html)
+- [Hervatbare uploads](/info/work-resumable-uploads.html)
 
-- **[Content Credentials Identity](/info/content-credentials-identity.html)** - door een CA uitgegeven ondertekening voor on-device C2PA; engine-contracten en het operator-runbook.
-- **[Data Transfer](/info/data-transfer.html)** - de `lolly-backup`-bundel: envelope, integriteit, en cross-shell garanties.
-- **[About](/info/about.html)** - het project, de licentiegrens, en de repository.
+## Hoe Lolly is gebouwd
+
+- [Architectuur](/info/overview.html)
+- [Beperkingen](/info/constraints.html)
+- [Determinisme](/info/determinism.html)
+- [Reproduceerbaarheid](/info/reproducibility.html)
+- [De broncode ophalen](/info/contributing-setup.html)
+- [Buildgids](/info/build-guide.html)
+- [Profielen en configuratie](/info/configuration.html)
+- [Dreigingsmodel](/info/threat-model.html)
+
+## Referentie
+
+- [Host-API](/info/host-api.html)
+- [Toolmanifest](/info/tool-manifest.html)
+- [Gereserveerde URL-parameters](/info/url-parameters.html)
+- [CLI-referentie](/info/cli-reference.html)
+- [Gegevensoverdracht](/info/data-transfer.html)
+- [Woordenlijst](/info/glossary.html)
+:::

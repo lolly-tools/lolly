@@ -1,31 +1,31 @@
-# Lolly 與 Canva
+# Lolly 与 Canva
 
-_最後查核：2026 年 9 月 28 日。_
+Lolly 是 Canva 的开源替代品，适合制作社交帖子、幻灯片、传单和其他遵循品牌的文件。它免费，不需要账号，在你自己的设备上运行。如果你想要大量现成的模板和图库图片，Canva 更合适。
 
-如果你的團隊用 Canva 製作社群貼文、投影片與傳單，本頁會說明 Lolly 能完成哪些相同的工作，以及哪些工作更適合 Canva。
+_上次核实：2026 年 9 月 28 日。_
 
 <!--i:eti-award-->
 ## Canva 做得更好的地方
 
-Canva 將龐大的範本與圖庫、應用程式，以及託管的團隊工作流程整合在一項代管服務中。當你今天就需要起點時，現成內容很有幫助。請見 [Canva 的範本](https://www.canva.com/templates/)與[應用程式市集](https://www.canva.com/apps/)。Canva 的即時編輯已有長久的運作歷史，規模也尚非 Lolly 的工作協作所能及。
+Canva 把大型模板库和图库、应用以及托管的团队工作流程整合在一项托管服务中。如果你今天就需要一个起点，现成的内容会很有帮助。请参阅 [Canva 的模板](https://www.canva.com/templates/)和[应用市场](https://www.canva.com/apps/)。Canva 的实时编辑有长期的运行历史，其规模是 Lolly 的团队协作尚未达到的。
 
 <!--i:eti-blend-->
-## 功能重疊之處
+## 两者重叠的部分
 
-兩者都讓非設計師能從範本開始製作完成的圖像。兩者都支援團隊工作與品牌控制。[Canva 將這些功能納入商務方案](https://www.canva.com/canva-business/)。Lolly 則將創作應用程式與組織伺服器分開。
+两者都能让没有设计背景的人从模板开始做出成品图，也都支持团队工作和品牌管控。[Canva 把这些功能放在商业方案中](https://www.canva.com/canva-business/)。Lolly 则把创作应用与组织服务器分开。
 
 <!--i:eti-lolly-->
-## Lolly 如何完成重疊的工作
+## Lolly 如何完成重叠的工作
 
-Lolly 工具會設定使用者可做的變更。同一個工具可在瀏覽器、桌面應用程式或 CLI 中執行。在 Lolly Design 畫布上製作的版面可成為[帶有規則的工具](/info/create-a-tool.html)。一個工具就能根據一張數值表製作多個檔案。
+Lolly 工具规定了别人可以作哪些更改。同一个工具可以在浏览器、桌面应用或 CLI 中运行。在 Lolly Design 画布上做好的版式可以变成[带规则的工具](/info/create-a-tool.html)。一个工具可以根据数据表制作许多文件。
 
-![Lolly Design 的自由畫布，提供的色彩、字型與素材都來自設計系統本身](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3D__blank__&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&dark=1&filename=aud-open-canvas)
+![Lolly Design 的自由画布，可选的颜色、字体和素材都来自设计系统](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3D__blank__&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&dark=1&filename=aud-open-canvas)
 
-獨立使用 Lolly 時，製作與匯出都在裝置上完成，不需要帳號。素材儲存後即可離線運作。兩個人可透過裝置對裝置的[私人協作](/info/collaborate.html)即時編輯。支援的匯出預設開啟 Content Credentials，你也可以將它關閉。
+单独使用的 Lolly 在设备上制作和导出，不需要账号。素材保存后即可离线使用。两个人可以在[私密协作](/info/collaborate.html)中实时编辑，设备之间直接连接。受支持的导出默认带有 Content Credentials，你可以将其关闭。
 
 <!--i:eti-building-->
-## 在組織中使用
+## 在组织中使用
 
-Lolly Work 在你組織自己的伺服器上執行，加入登入、共用專案、即時工作協作、已核准素材與政策。[各部分在哪裡執行](/info/compare.html#what-runs-where)並列說明這兩個部分，以及每份比較共通的限制。
+Lolly Work 在你组织自己的服务器上运行，增加登录、共享项目、实时的团队协作、已批准的素材和策略。[什么在哪里运行](/info/compare.html#what-runs-where)把两部分并列说明，并列出每份对比共有的限制。
 
-Canva 是其擁有者的商標。本頁說明這兩項產品功能重疊之處，與 Canva 無關聯。
+Canva 是其所有者的商标。本页说明两种产品的重叠之处，与 Canva 没有关联。

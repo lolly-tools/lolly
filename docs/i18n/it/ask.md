@@ -1,77 +1,79 @@
-# Chiedi a Lolly
+# Ask Lolly
 
-Ask Lolly risponde a una domanda con la sezione corrispondente di queste guide, citata parola per parola, con il riferimento alla pagina e un link **Open in docs** a quella sezione. Non viene generato nulla: la risposta viene trovata e citata sul tuo dispositivo.
+Scrivi una domanda per avere una risposta breve, un'immagine e un pulsante che apre lo strumento.
 
-Sotto la sezione citata ci sono i punti dell'app che corrispondono alla domanda: uno strumento, un'utility, un progetto salvato, una risorsa del catalogo, un'impostazione o una pagina dell'app. Ogni riga serve solo a navigare. Nulla in una risposta cambia un'impostazione, apre un file o agisce per te, la stessa regola di [Lolly Search](/info/search.html).
+- <!--g:phone--> ![Chiedi a Lolly su un telefono: una frase e un poster di festival](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [Che cos'è Lolly?](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![Chiedi a Lolly su un telefono: un post social finito e un pulsante che apre Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [Come creo un post social?](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![Chiedi a Lolly su un telefono: uno schema di tre modi per lavorare insieme](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [Come lavoro con il mio team?](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## Fare una domanda
 
-Digita nel campo della domanda in fondo alla vista e premi Enter. Tutto ciò che è più breve di due caratteri viene ignorato. Le risposte si impilano sopra il campo, con la più recente in fondo.
+Apri **Cerca** e scegli **Chiedi a Lolly**. Premi **Invio** per fare la domanda.
 
-![Ask Lolly, aperto e vuoto: il campo della domanda in fondo alla vista, con la nota che le risposte provengono dalla documentazione](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-::: note Ogni domanda è indipendente
-Le domande precedenti non trasmettono alcun contesto, quindi "e il PDF?" dopo una domanda sull'esportazione viene letto come una domanda solo sul PDF. Formula ogni volta la domanda completa.
-:::
-
-La prima parola della tua domanda decide cosa compare per primo nella risposta:
-
-| Inizi con | Cosa compare per primo |
+| Per | Scrivi |
 |---|---|
-| *dove*, *trova*, *apri*, *mostra*, *vai a*, *vai*, *porta*, *salta*, *naviga*, *passa* | i punti dell'app che corrispondono |
-| *fai*, *crea*, *genera*, *costruisci*, *progetta*, *converti*, *ridimensiona*, *comprimi*, *rimuovi*, *elimina*, *esporta*, *renderizza*, *aggiungi* | gli strumenti che corrispondono |
-| qualsiasi altra cosa - compresi *come faccio a* e *che cos'è* | la sezione della documentazione, che è l'opzione predefinita |
+| Imparare a fare qualcosa | `how do I export a PNG?` |
+| Trovare una risorsa | `show me the logo` |
+| Aprire uno strumento | `make a certificate` |
 
-Entrambe le parti vengono sempre recuperate, quindi una domanda interpretata male cambia solo l'ordine della risposta.
+Per continuare, scrivi qualche parola, come `what about PDF?`. **Ask fresh** risponde a quelle parole senza tenere conto della domanda precedente.
 
-La ricerca di corrispondenze scarta le parole comuni nelle domande (*come*, *faccio*, *io*, *il*, *mio*). Ordina le sezioni in base a quante delle altre parole coprono, poi in base a dove si trovano le corrispondenze: un titolo conta più del corpo del testo. La corrispondenza avviene per sottostringa, ignorando maiuscole e accenti, quindi un errore di battitura non viene corretto. Quando non trova corrispondenze, Ask lo dice e rimanda all'indice della documentazione.
-
-**Better matching** è facoltativo. Dopo la prima risposta, Ask può proporre un piccolo modello per la ricerca di corrispondenze, indicando la dimensione del download. Il modello associa una domanda a una guida che usa parole diverse per la stessa cosa. Viene scaricato solo quando acconsenti, funziona su questo dispositivo e cambia solo quali sezioni compaiono per prime. La risposta usa comunque le parole della documentazione. Puoi scaricarlo anche come **Ask matching model** in **Settings → Preferences → Available offline** ([Available offline](/info/dashboard.html#available-offline)).
+Su un telefono, la finestra delle domande riempie lo schermo. Su un computer o un iPad si apre sopra il tuo lavoro e puoi agganciarla di lato. Ricaricare la pagina cancella la conversazione.
 
 <!--i:eti-clipboard-->
 ## Cosa ricevi
 
-Una card di risposta ha un ordine fisso:
+- **Il pulsante principale** apre lo strumento o il punto dell'app.
+- **Leggi la guida** apre la pagina completa.
+- **Mostra altro** apre il resto della sezione.
+- **Altro nella documentazione** elenca fino a tre altre sezioni.
 
-1. **La sezione stessa**, renderizzata dalla sorgente della documentazione: paragrafi, elenchi, tabelle, codice e citazioni, con link interni all'app e a `/info` attivi. Una sezione lunga termina con **Show more**, che apre il resto sul posto. Le immagini vengono omesse e un link a un altro sito compare come testo semplice.
-2. **La citazione** - *Pagina › Titolo* - e il link **Open in docs** a quella precisa sezione.
-3. **More in the docs** - fino a quattro altre sezioni corrispondenti, come link.
-4. **Le righe interne all'app**, sotto le stesse intestazioni di gruppo usate da Search.
+Ogni parola di una risposta è copiata dalle guide.
 
-**Apri in docs** · Apri la fonte della risposta e sfoglia la guida nel pannello laterale o nella finestra.
+::: details Come Lolly sceglie una risposta
+Una domanda comune, come *how do I add my logo?*, apre una sezione scelta per quella domanda. Queste domande sono in inglese.
 
-**In questa pagina** · **Pagine** · **Indietro** · **Chiudi documentazione**
+Per qualsiasi altra domanda, Lolly confronta le tue parole con le guide. Le parole in un titolo contano di più. Se non trova nulla, controlla l'ortografia.
+
+Inizia con *find*, *show* o *open* per vedere prima le risorse e i punti dell'app. Inizia con *make* o *create* per vedere prima gli strumenti.
+
+**Better matching** trova guide che usano parole diverse dalle tue. Lolly propone il download una volta, e puoi ottenere **Modello di corrispondenza per Chiedi a Lolly** anche in [Impostazioni → Preferenze → Disponibile offline](/info/dashboard.html#available-offline). Il modello funziona su questo dispositivo.
+:::
 
 <!--i:eti-pen-->
-## Modificare il documento aperto
+## Modificare ciò che è aperto
 
-Prova un comando in inglese nello strumento o in Design. Puoi annullare la modifica.
+Con uno strumento o Lolly Design aperto, scrivi la modifica in Chiedi o in [Lolly Search](/info/search.html).
 
-`make the heading blue` → **Annulla**
+| Per | Scrivi |
+|---|---|
+| Cambiare un colore | `make the heading blue` |
+| Cambiare di nuovo lo stesso colore | `darker` |
+| Cambiare due cose | `bigger title and hide the photo` |
+| Compilare un campo | `set the name to Ada Lovelace` |
+| Annullare l'ultima modifica fatta qui | `undo that` |
+| Annullare l'ultima modifica, qualunque sia | `undo` |
 
-<!--i:eti-map-pin-->
-## Dove si trova
+Scrivi le modifiche in inglese. In Design puoi prima selezionare un livello e scrivere `make it blue`. Nella ricerca vedi la modifica prima di premere **Invio**.
 
-Il percorso è `#/ask`. Non ha una scheda né un riquadro nella griglia Utilities. Raggiungi la vista dalla barra di ricerca o dal suo indirizzo.
+I colori vengono prima di tutto dal tuo design system. Scrivi un valore esadecimale per un colore esatto. Se le tue parole possono indicare due cose, Lolly ti chiede quale intendi. I controlli bloccati non cambiano.
 
-- <!--i:search--> **Cerca → Ask Lolly** · `#/ask`
-- <!--i:link--> **Da un link.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` apre la vista con quella domanda già posta. Il frammento dopo il cancelletto imposta solo la prima domanda. Le domande che digiti in seguito ricevono risposta sul posto e non cambiano mai l'indirizzo.
-
-Le risposte restano per questa sessione: sono ancora lì se esci e torni, e ricaricare le cancella. Non viene scritto nulla nell'archiviazione, quindi non c'è una cronologia da gestire.
-
-<!--i:eti-download-->
-## Offline
-
-La risposta viene dalla pagina pubblicata nella lingua disponibile. Per l’uso offline servono l’indice di ricerca, le pagine e i file multimediali nella cache.
-
-Senza questi file la parte della risposta tratta dalla documentazione non compare e non viene mostrato alcun errore. Le righe interne all'app compaiono comunque, perché cercano corrispondenze nei dati già presenti sul dispositivo.
+::: details Quando un modello suggerisce la modifica
+Se Lolly non capisce un'istruzione e il tuo dispositivo ha un modello di AI consentito dalle tue impostazioni, puoi vedere una **AI suggestion**. Non cambia nulla finché non premi **Applica**. Se la creazione cambia mentre aspetti, chiedi di nuovo.
+:::
 
 <!--i:eti-lock-->
-## Privacy
+## Cosa resta sul tuo dispositivo
 
-La tua domanda non lascia mai il dispositivo. La ricerca di corrispondenze avviene localmente su file recuperati per nome, quindi ciò che hai digitato non fa parte di alcuna richiesta. Nessun server vede la tua domanda, nessun account la conserva e non resta alcuna registrazione dopo che ricarichi. L'[Informativa sulla privacy](/info/privacy.html) elenca tutto ciò che l'app recupera o invia.
+La tua domanda resta sul tuo dispositivo. Lolly scarica la pagina della guida e non invia mai la domanda. Vedi l'[Informativa sulla privacy](/info/privacy.html).
+
+Per leggere le guide senza connessione, scarica **Guide e documentazione** in [Disponibile offline](/info/dashboard.html#available-offline).
+
+::: details Aprire Chiedi a Lolly con un link
+Aggiungi la domanda all'indirizzo: `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`. Lolly risponde a quella domanda quando il link si apre. Le domande successive non vengono aggiunte all'indirizzo.
+:::
 
 ---
 
-**Pagine correlate:** [Lolly Search](/info/search.html) per la barra che inoltra le domande. [Usare Lolly](/info/using.html) per il resto dell'app. [Impostazioni di Lolly](/info/dashboard.html#available-offline) per rendere prima disponibile offline la documentazione.
+**Vedi anche:** [Lolly Search](/info/search.html), [Collaborare con gli agenti](/info/collaborating-with-agents.html) e [Usare Lolly](/info/using.html).

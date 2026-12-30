@@ -1,8 +1,8 @@
 # Lolly at Penpot
 
-_Huling sinuri: 28 Setyembre 2026._
+Para sa pagdisenyo ng mga interface at prototype ang Penpot, at para sa paggawa ng mga tapos na file mula sa design ang Lolly. Parehong open source ang dalawa at parehong design token ang binabasa nila, kaya magagamit ng team ang dalawa nang sabay.
 
-Kung nagdidisenyo ang team mo sa Penpot, gumagana ang Lolly kasabay ng Penpot. Parehong open source at bumabasa ng parehong mga design token ang mga ito. Sinasabi ng pahinang ito kung para saang gawain ang bawat isa.
+_Huling sinuri: 28 Setyembre 2026._
 
 <!--i:eti-award-->
 ## Ang mas mahusay na ginagawa ng Penpot

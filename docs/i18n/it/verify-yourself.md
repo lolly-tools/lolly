@@ -7,22 +7,22 @@ Questi controlli riguardano Lolly da solo. Se la tua organizzazione usa Lolly Wo
 <!--i:eti-clock-->
 ## Guardalo funzionare, in dieci secondi
 
-Apri [`/verify`](/#/verify) e trascina un file sulla pagina. Non c'è caricamento su un server, né account né attesa di un server. Qui verifica la [tempesta generata nel Queensland](/info/ai-stance.html) dalla pagina La nostra posizione sull'AI: un'immagine generata da Gemini, che Lolly ha aperto, contrassegnato e convertito. Ogni badge è stato determinato sul dispositivo, dai byte del file stesso.
+Apri [`/verify`](/#/verify) e trascina un file sulla pagina. Non c'è caricamento su un server, né account né attesa di un server. Qui verifica la [tempesta generata nel Queensland](/info/ai-stance.html) dalla pagina La nostra posizione sull'AI: un'immagine generata da Gemini, che Lolly ha aperto, contrassegnato e convertito. Tutto ciò che compare nel risultato è stato determinato sul dispositivo, dai byte del file stesso.
 
-![Lolly Verify su uno schermo largo quanto un telefono - l'immagine della tempesta, un verdetto verde Made with Lolly e i badge della credenziale intatta e dei byte invariati impilati sotto](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![Lolly Verify su un telefono. L'immagine della tempesta è creata con Lolly, firmata e invariata, e dichiarata come generata dall'AI](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-Il verdetto è un piccolo insieme di badge, ciascuno un fatto indipendente:
+Per prime arrivano sei risposte, ciascuna controllata per conto suo:
 
-- <!--i:lock--> **Made with Lolly**: la credenziale è intatta *e* registra un'esportazione di Lolly.
-- <!--i:seal--> **The credential is intact**: il manifest C2PA firmato viene analizzato correttamente e la firma della sua dichiarazione viene verificata.
-- <!--i:hash--> **The bytes have not changed**: l'hash del file corrisponde ancora a ciò che è stato firmato. Modifica un pixel e questo badge cambia.
-- <!--i:sparkle--> **GEN AI**: una macchina ha creato questi pixel e il file lo dichiara. Lolly legge quella dichiarazione dal file invece di nascondere il fatto.
+- <!--i:seal--> **Credenziale**: la firma è valida e i byte non sono cambiati da quando il file è stato firmato. Basta modificare un pixel e questa risposta cambia.
+- <!--i:sliders--> **Creato con**: il software registrato nel file. Qui, il generatore di Google e Lolly.
+- <!--i:sparkle--> **AI**: il file dichiara che l'immagine è stata creata da una macchina.
+- <!--i:document--> **Licenza**, **Dati personali** e **Contenuto nascosto**: in questo file non è stato trovato nulla.
 
-L'intera cronologia viaggia con il file. Qui restano nove passaggi: cinque registrati da Google mentre generava l'immagine e vi applicava una filigrana, poi quattro registrati da Lolly mentre apriva, contrassegnava e convertiva la copia su questa pagina. Lolly Verify li legge direttamente dai byte e li disegna come una timeline.
+Tutta la cronologia è nel file. Qui ci sono nove passaggi: cinque registrati da Google mentre generava l'immagine e le metteva una filigrana, poi quattro registrati da Lolly mentre apriva, segnava e convertiva la copia su questa pagina. Apri **Credential journey** per vederli come una timeline.
 
-![La cronologia delle modifiche che Lolly Verify legge dall'immagine della tempesta - cinque passaggi registrati da Google, poi quattro da Lolly, fino al WebP su questa pagina](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![La cronologia delle modifiche che Lolly Verify legge dall'immagine della tempesta - cinque passaggi registrati da Google, poi quattro da Lolly, fino al WebP su questa pagina](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-I controlli qui sotto sono le garanzie alla base di quella demo e ciascuno è riproducibile. [Content Credentials](/info/content-credentials-identity.html) spiega ogni verdetto.
+I controlli qui sotto sono le garanzie alla base di quella demo e ciascuno è riproducibile. [Content Credentials](/info/content-credentials-identity.html) spiega ogni risultato.
 
 <!--i:eti-globe-->
 ## Nel tuo browser, senza bisogno di strumenti
@@ -38,11 +38,12 @@ I controlli qui sotto sono le garanzie alla base di quella demo e ciascuno è ri
 ::: details Cos'altro potresti vedere nella scheda Network
 Alcune funzioni accedono alla rete solo quando le usi e ciascuna è visibile nella stessa scheda:
 
-- aggiungere un **Google Font** in Lolly Design System Setup recupera da Google solo quella famiglia, dopo una finestra di consenso che lo dichiara, una sola volta, prima del primo recupero;
-- fare clic su un **preset di profilo ICC per la stampa** recupera quel profilo dal registro pubblico dell'ICC su color.org;
-- ascoltare la **radio** integrata facoltativa riproduce lo streaming dell'emittente;
-- inserire una località in **Meeting Planner** la cerca nel servizio di geocodifica di open-meteo per trovarne coordinate e fuso orario, una volta per città (le risposte vengono salvate sul tuo dispositivo), e il campo lo indica dove digiti;
-- **Lolly URL Screenshot** carica l'indirizzo che hai digitato e puoi osservarlo.
+- aggiungere un **Google Font** in Lolly Design System Setup scarica da Google solo quella famiglia, dopo una finestra di consenso mostrata una volta, prima del primo download;
+- fare clic su un **preset di profilo di stampa ICC** scarica quel profilo dal registro pubblico dell'ICC su color.org;
+- ascoltare la **radio** integrata, facoltativa, riproduce il flusso della stazione;
+- scrivere un luogo in **Meeting Planner** lo cerca nel servizio di geocodifica di open-meteo per trovarne coordinate e fuso orario, una volta per città (le risposte sono salvate sul tuo dispositivo), con una nota nel campo in cui scrivi;
+- vedere in **Lolly Street Map** un luogo che non è tra i dodici centri città inclusi scarica quella parte di mappa da openfreemap.org, una volta per area (è salvata sul tuo dispositivo), con una nota nel campo della città;
+- **Lolly URL Screenshot** carica l'indirizzo che hai scritto, sotto i tuoi occhi.
 
 Uno strumento che dichiara una capacità di rete può recuperare dati solo dagli host consentiti dal suo manifest e quel controllo blocca l'accesso in caso di errore. Nessuno strumento distribuito oggi ne dichiara una, quindi la Content-Security-Policy applicata dal browser limita l'elenco qui sopra ai relativi host. L'[informativa sulla privacy](/info/privacy.html) contiene la tabella canonica di tutti questi elementi, compreso il traffico delle istanze gestite, come gli aggiornamenti delle policy e le segnalazioni abilitate.
 :::
@@ -50,7 +51,7 @@ Uno strumento che dichiara una capacità di rete può recuperare dati solo dagli
 <!--i:eti-code-->
 ## Da un terminale
 
-**6. L'endpoint di rendering risponde solo con dati pubblici.** L'unica funzione del server che inserisce gli input digitati in un URL, i rendering tramite hot-link, è attiva qui. L'[informativa sulla privacy](/info/privacy.html) spiega cosa significa per gli input che inserisci in un link.
+**6. L'endpoint di rendering risponde solo con dati pubblici.** L'unica funzione del server che mette in un URL i dati che scrivi, i rendering tramite link diretto, è attiva qui. L'[informativa sulla privacy](/info/privacy.html) spiega cosa significa per i dati che metti in un link.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ La CA conserva uno stato di lavoro di breve durata: i bucket di limitazione dell
 <!--i:eti-flask-->
 ## Garantito dai test
 
-I controlli sul codice sorgente qui sopra non sono un audit una tantum: sono fissati nella suite di test, così non possono degradarsi senza che si noti. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) controlla un elenco di nomi di tracker più lungo della scansione qui sopra e fa fallire la build se:
+I controlli sul codice qui sopra sono anche nei test automatici. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) controlla un elenco di nomi di tracker più lungo della ricerca qui sopra e fa fallire la build se:
 
 - un qualsiasi SDK di analisi o tracciamento compare in qualunque punto del codice sorgente distribuito che esamina, nel codice dell'app, del motore, del server, dell'estensione e dei pacchetti di strumenti;
 - un qualsiasi resolver DNS-over-HTTPS di terze parti compare in quel codice sorgente;
 - il registro delle emissioni della CA ricompare, nel codice sorgente **o** nel bundle del server generato;
 - l'informativa sulla privacy perde le dichiarazioni richieste per legge (titolare del trattamento identificato, base giuridica, diritto di reclamo).
 
-Eseguili tu stesso nel clone (Node 22.18 o successivo; questo file non richiede `pnpm install`):
+Eseguili tu stesso nel clone (Node 22, 24 o 26; questo file non richiede `pnpm install`):
 
 ```bash
 node --test tests/no-trackers.test.ts

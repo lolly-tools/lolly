@@ -2,292 +2,348 @@
 
 <a id="design-the-free-canvas"></a>
 
-Lolly Design adalah alat untuk tata letak yang belum tercakup templat: poster dari awal, deck slide atau karya gerak dengan soundtrack. Anda menyeret, mengubah ukuran, memutar dan mengetik dalam kotak di kanvas, dan kanvas diekspor melalui jalur render yang sama dengan semua alat lainnya.
+Gambar poster, presentasi atau video pendek di kanvas bebas. Buka salah satu contoh ini dan ganti kata-katanya.
 
-[Menggunakan Lolly](/info/using.html) membahas hal-hal yang berlaku untuk setiap alat, seperti menyimpan dan berbagi.
+::: try photo-poster number-slide doors-post
+:::
 
-![Kanvas bebas Lolly Design - artboard dengan meja kerja di sekelilingnya](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
+<!--i:eti-checklist-->
+## Buat desain pertama Anda
+
+::: steps
+- <!--i:eti-grid--> **Mulai** [Buka Lolly Design](/#/tool/design) dan pilih templat, atau kanvas kosong.
+- <!--i:eti-file-plus--> **Tambahkan** Tekan **Tambah kotak** di bilah alat dan pilih teks, gambar, lingkaran atau scene 3D.
+- <!--i:eti-palette--> **Atur gayanya** Pilih sebuah kotak. Warna, font dan ukurannya ada di **Inspektor**.
+- <!--i:eti-download--> **Ekspor** Tekan **Ekspor** untuk gambar, PDF, presentasi atau video.
+:::
+
+![Lolly Design dengan poster festival di kanvas dan alat-alat dalam bilah di sebelah kiri](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D1zZXLcoMgFIafhuya0UO8ZJFFE8fpPg_QIYrKlIgD5GKfvoPX4CSdNnXRlZzzy-Hn84AHcaVqg7wtCrYIgKUIAOFXBFCZEewQwAcrx3QmyZEO0rXNO21UW9GljVwn7BJFl8BelzjkQ1kE2MHYx9iMg8joU0NE6vuW2JHko6XB4GQXndW17RUC2-3asc0O8bBIU7bQulLNMEYQc8F5vdRCcIUgNk8Ecca4pnKpzjnCcTsbR82bCDyIq0JooZqh0kLWLwfJ0py-aHlSCoFf6PdcsnTPPs08F9pUIriQe3GSickqwQ0fI2T5zkgIR6Yk9pwE--tOYhrhKBFnKh_DLW-_qkVX06v-KdzAhruy2Qa-zRb6uF-iKRoLeRzXE-WopExVnNSDeKEsL0bZN5_qZl6Drl2oN8JZSd9uZrltmnCWl0MdTrNxw2db02Lcc2Z1L0moS9JBrEjaH4b7wGtK5N-Bh9gmHk7O3vToufeIQzAz73D1C9yy13_HO0tpsqY_550wXc_e4C5gG7g3uT7udvhWMnUgJX2KuveQ-ir8d02eEj3DreK5c1B3g6UTLJ_s9ZmoP9nr32L3osVlY36yi2Jjfq1f&width=1000&height=680&dpi=192&waitMs=6000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
 
 <!--i:eti-grid-->
 ## Jendela Design
 
-**Bilah atas** diawali dengan **Home**, **File menu** dan nama dokumen (klik nama untuk mengganti nama dokumen). Di tengah terdapat **Undo**, **Redo**, **History**, kontrol zoom (dengan **Fit all** dan **Fit artboard**) serta sakelar untuk **Timeline**, **Navigator** dan **Inspector**. Di sebelah kanan terdapat **Share**, **Present** dan **Export**. Di ponsel, tombol yang jarang digunakan dipindahkan ke **More actions**.
+| Bagian | Isinya |
+|---|---|
+| **Bilah atas** | Menu file, nama dokumen, urungkan, riwayat, zoom, **Bagikan**, **Presentasikan** dan **Ekspor** |
+| **Bilah alat** | Penunjuk, Tambah kotak, Pena, Edit titik, Garis, Kamera, Linimasa dan Artboard |
+| **Navigator** | Artboard Anda, atau slide dalam presentasi, beserta layer masing-masing |
+| **Inspektor** | Pengaturan untuk kotak yang dipilih, atau untuk seluruh dokumen |
 
-**Rel alat** di sepanjang sisi memuat menu Lolly dan alat untuk menggambar: **Pointer**, **Add a box**, **Pen** (**Pencil** memakai tombol yang sama), **Edit points**, **Line**, lalu tombol Timeline, Artboards dan Auto-arrange.
+![Lolly Design dengan semua panel terbuka: Navigator di kiri, artboard di tengah, Inspektor di kanan dan Linimasa di bawah](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.fc-toolbar%7Bopacity%3A1!important%7D&format=svg&walker=1&chrome=1&dark=1&filename=seq-studio-stage)
 
-![Rel alat kanvas bebas: pegangan seret, menu Lolly, lalu Pointer, Add a box, Pen, Edit points, Line, Timeline, Artboards dan Auto-arrange](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3D__blank__&width=1440&height=900&dpi=192&waitMs=2600&css=.fc-toolbar%7Bopacity%3A1!important%7D&cropSelector=.fc-toolbar&walker=1&format=svg&dark=1&filename=pen-editor-rail)
+Hanya artboard yang diekspor. Selama bekerja, Anda bisa menaruh kotak cadangan di samping artboard.
 
-Kanvas berfungsi seperti meja kerja desainer yang mengelilingi artboard:
+::: details Navigator dan Inspektor
+- Pilih nama sebuah artboard untuk membukanya. Buka daftarnya untuk memilih atau mengurutkan ulang layer. Tombol panah bergerak di dalam daftar, dan panah kiri kembali ke judul artboard.
+- **Halaman** mengelompokkan artboard ke dalam halaman bernama. Halaman yang Anda pilih hanya mengubah artboard mana yang ditampilkan editor.
+- **Lanjutan** di Inspektor memuat kontrol gaya yang lebih jarang dipakai.
+- Di ponsel, Inspektor dan layer berbagi satu panel di bawah bilah atas. Buka panelnya dengan **Periksa** atau **Lapisan/Halaman** di bilah bawah, lalu seret tepi bawahnya untuk meninggikan atau memendekkannya. Escape melipat panel dan mempertahankan pilihan Anda. Tombol bilah atas yang lebih jarang dipakai ada di **Aksi lainnya**.
+:::
 
-- **Letakkan kotak di luar artboard.** Kotak yang diseret melewati tepi bingkai tetap terlihat dan dapat dipilih. Semua di luar bingkai dipudarkan, dan bayangan bingkai menandai awal area file.
-- **Hanya artboard yang diekspor.** Apa pun di luar bingkai, termasuk bagian kotak yang melewati tepi, dipotong dari keluaran raster dan vektor.
-- **Perkecil zoom melewati Fit** untuk melihat semua yang Anda letakkan di luar.
-- **Ubah ukuran artboard** melalui ukuran ekspor. Posisi kotak tidak berubah, sehingga Anda dapat membingkai ulang tata letak di sekeliling konten yang sudah ada. Posisi kotak tidak berubah.
+::: details Ukuran cetak, ukuran artboard dan opasitas
+- **Untuk cetak**, atur **Satuan** ke `mm` di tab **Kanvas** pada Inspektor, lalu atur ukurannya. Halaman PDF akan berukuran sama. [Ukuran dan satuan cetak](/info/exporting.html#size-and-print-units)
+- **Dalam piksel**, halaman PDF berukuran 0,75 pt untuk setiap piksel, yaitu 96 piksel per inci. Artboard digambar dalam piksel utuh, jadi halaman A4 berukuran 595,5 x 842,25 pt, selisihnya kurang dari setengah poin dari A4.
+- PNG, JPEG dan WebP memakai DPI dokumen jika satuannya fisik. Dokumen berbasis piksel mempertahankan ukuran pikselnya.
+- **Untuk mengubah ukuran artboard**, ubah ukuran ekspor. Posisi kotak tidak berubah.
+- Tautan atau perintah juga bisa mengatur ukuran. Aturannya ada di [Flag ukuran untuk desain](/info/cli-reference.html) dan [satu templat dalam ukuran apa pun](/info/cli-decks.html#one-template-any-size).
+- Opasitas berkisar dari 0 sampai 100. Dalam file yang Anda tulis sendiri, `opacity: 0.45` berarti kurang dari 1 persen dan nyaris tidak menggambar apa pun, jadi `lolly validate` dan `lolly check` melaporkan `design.layer.opacity-fraction`.
+:::
 
-![Panggung penyuntingan: artboard di depan dan tengah, rel alat di kiri dan zoom HUD di sudut](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.fc-toolbar%7Bopacity%3A1!important%7D&format=svg&walker=1&chrome=1&dark=1&filename=seq-studio-stage)
+<!--i:eti-sparkles-->
+## Jelaskan sebuah slide
 
-### Navigator dan Inspector
+Klik kanan kanvas dan pilih **New slide from layout**. Ketik slide sebagai kalimat, dalam bahasa Inggris, seperti:
 
-**Navigator** mencantumkan setiap artboard (dengan judul **Artboards**, atau **Slides** dalam deck) sebagai grup **Layers** yang dapat dilipat. Pilih nama artboard untuk langsung menuju ke sana, atau bentangkan artboard untuk memilih atau menyusun ulang lapisannya. Tombol panah menelusuri daftar, dan Left kembali ke judul artboard. **Pages** mengelompokkan artboard ke dalam halaman bernama. Memilih halaman hanya mengubah artboard yang ditampilkan editor.
+- Three reasons to join: fair prices, local growers, no waste
+- 40% of our energy now comes from the roof
 
-**Inspector** menempatkan kontrol teks atau gambar objek terpilih di urutan pertama. Chip opsi menyediakan pilihan cepat, dan **Advanced** memuat detail gaya. Di ponsel, Inspector dan daftar lapisan menggunakan satu panel yang turun dari bawah bilah atas, seperti pada alat lainnya. **Inspect** dan **Layer/Page** di bilah bawah membuka panel pada tab masing-masing. Seret atau ketuk pegangan di tepi bawah panel untuk berpindah antara strip dua tab, setengah layar dan hampir seluruh layar. Pada posisi setengah layar, kanvas di bawah panel menampilkan pilihan Anda. Escape melipat panel menjadi strip kembali dan mempertahankan pilihan Anda.
+Pilih salah satu tata letak dalam daftar, atau tekan `Enter` untuk yang pertama. Kata-kata Anda muncul dalam tata letak dan huruf sistem desain Anda.
 
-![Bagian Document pada Inspector: tab Selection dan Canvas, diikuti Dimensions dan Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
+::: details Kalimat lain untuk dicoba dan tata letak AI
+- Compare the bus routes. Old: 42 minutes, 2 changes. New: 25 minutes, no changes
+- Our history: opened 1968, moved to Leith 1990, went online 2012
 
-## Jelaskan slide
+Anda juga bisa mengetik nama sebuah tata letak. Fitur ini berfungsi dalam bahasa Inggris dan tidak memerlukan model AI.
 
-Klik kanan kanvas, pilih **New slide from layout**, lalu ketik satu kalimat dalam bahasa Inggris. Tekan Enter untuk memakai tata letak pertama dengan teks Anda.
+Permintaan untuk menulis sesuatu, seperti “explain what a heat pump does”, memerlukan model yang sudah ada di komputer atau browser Anda. Tata letak seperti itu ditandai **AI**. Jawaban yang memuat angka atau alamat yang tidak Anda ketik akan ditolak, dan Lolly tidak mengunduh apa pun untuk ini.
+:::
 
 <!--i:eti-crop-->
 ## Ubah ukuran, skala dan putar
 
-Pilih objek, lalu seret handle untuk mengubah ukurannya, atau seret handle bulat di bawah pilihan untuk memutarnya. Seretan untuk mengubah ukuran bekerja dalam salah satu dari dua mode:
+Seret sebuah gagang untuk mengubah ukuran objek. Seret gagang bulat di bawah objek untuk memutarnya.
 
-- **Resize**, mode default, mengubah kotak saja. Teks dibungkus ulang sesuai ukuran baru, sementara ukuran font, lebar garis, radius sudut dan efek tidak berubah.
-- **Scale** memperbesar atau memperkecil objek beserta kontennya: ukuran font, garis, radius sudut, bayangan, blur, padding dan jarak semuanya berubah dengan besaran yang sama.
+| Mode | Yang berubah saat ukurannya diseret |
+|---|---|
+| **Ubah ukuran** (default) | Kotaknya. Teks disusun ulang, sedangkan ukuran font dan stroke tetap sama. |
+| **Skala**, tekan `K` | Kotak dan isinya: ukuran font, stroke, sudut, bayangan, blur dan jarak. |
 
-Tekan `K` untuk mengaktifkan atau menonaktifkan Scale. Tanpa keyboard, pilih **Scale mode** di menu Lolly, atau tekan dan tahan (atau klik kanan) tombol **Pointer** pada rel, lalu pilih **Scale**. Pada layar sentuh, bilah objek juga menyediakan sakelar Scale. Saat Scale aktif, tombol Pointer menampilkan ikon Scale dan setiap handle memiliki titik di tengah. `V` atau **Escape** kembali ke Resize dengan pilihan Anda tetap terjaga. Setiap dokumen dibuka dengan Scale nonaktif, sehingga tidak ada yang mengubah skala garis tanpa sengaja. Setiap dokumen dibuka dengan Scale nonaktif.
+Tekan `V` atau Escape untuk kembali ke Ubah ukuran. Tekan `Shift+H` atau `Shift+V` untuk membalik objek.
 
-**Atur skala dengan angka.** Saat Scale aktif, atau beberapa objek dipilih, klik angka pada bilah objek untuk membuka popover **Scale**. Masukkan persentase, lebar atau tinggi, pilih titik yang tidak bergerak pada grid 3 x 3, lalu pilih **Apply**. Setiap perubahan skala dihitung sebagai satu langkah undo.
-
-**Beberapa objek.** Pilihan beberapa objek memiliki handle pada tepi dan sudutnya. Jika semua objek tegak atau diputar dalam kelipatan seperempat putaran, serta tidak ada grup atau lingkaran dalam pilihan, seretan sudut dapat mengubah lebar dan tinggi secara bebas. Jika tidak, proporsi pilihan dipertahankan dan angka menampilkan **Proportional**. Selama menyeret, label kecil menunjukkan ukuran, atau persentase jika dalam mode Scale.
-
-**Balik pilihan.** Klik kanan, lalu pilih **Flip horizontal** atau **Flip vertical**, atau tekan `Shift+H` atau `Shift+V`. File SVG, PDF dan PNG hasil ekspor tetap mempertahankan pembalikan.
-
-**Tombol yang ditahan saat menyeret** mulai atau berhenti berlaku saat Anda menekan atau melepasnya. Daftar pintasan (`?`) juga mencantumkan tombol-tombol tersebut.
-
+::: details Tombol yang ditahan saat menyeret
 | Tahan | Mengubah ukuran atau skala | Memutar | Memindahkan |
 |---|---|---|---|
-| **Shift** | Menjaga proporsi (Scale selalu menjaganya) | Memutar per 15 derajat | Tidak berubah |
-| **Alt** (Option) | Berpusat di tengah | Memutar secara bebas | Menonaktifkan snapping dan grid |
-| **Cmd/Ctrl** | Menonaktifkan snapping dan grid | Memutar secara bebas | Menonaktifkan snapping dan grid |
+| **Shift** | Menjaga proporsi (Skala selalu menjaganya) | Memutar per 15 derajat | Tidak berubah |
+| **Alt** (Option) | Berpusat di tengah | Memutar bebas | Mematikan penempelan dan grid |
+| **Cmd/Ctrl** | Mematikan penempelan dan grid | Memutar bebas | Mematikan penempelan dan grid |
 
-Jika tidak ada tombol yang ditahan, putaran melekat pada kelipatan 15 derajat terdekat saat selisihnya tidak lebih dari 4 derajat. Artboard tidak dapat diputar dan tidak memiliki handle putar.
+Jika tidak ada tombol yang ditahan, putaran menempel pada kelipatan 15 derajat terdekat saat selisihnya tidak lebih dari 4 derajat. Artboard tidak dapat diputar. Tekan `?` untuk melihat semua pintasan.
+:::
 
-::: details Handle, zona genggam dan sentuh
-**Genggam bagian mana pun di sepanjang tepi.** Setiap sisi pilihan merupakan strip untuk mengubah ukuran. Dengan mouse atau pen, tersedia juga zona putar tepat di luar setiap sudut. Penunjuk memperlihatkan hasil yang akan dilakukan seretan. Menekan strip atau zona baru mengubah ukuran atau memutar setelah Anda mulai menyeret, sehingga klik biasa tetap memilih. Objek terkunci tidak memiliki handle, strip atau zona.
+::: details Skala dengan angka, atau skala beberapa objek
+**Tanpa keyboard**, pilih **Mode Skala** di menu Lolly, atau tekan dan tahan tombol **Pointer** lalu pilih **Skala**. Di layar sentuh, bilah objek memiliki tombol Skala. Dokumen baru selalu terbuka dengan Skala nonaktif.
 
-**Objek kecil tetap dapat dipindahkan.** Pada objek selebar 25 piksel layar atau kurang, handle tengah disembunyikan dan handle lainnya bergeser sedikit ke luar garis tepi, sehingga menekan objek akan memindahkannya. Pada ukuran 10 piksel atau kurang, handle sudut juga disembunyikan, dan garis tipis tetap memiliki handle di setiap ujung. Menekan tepat di sebelah garis tipis atau objek sangat kecil, di luar handle-nya, akan memindahkan objek.
+**Dengan angka.** Saat Skala aktif, atau saat beberapa objek dipilih, klik ukuran di bilah objek. Ketik persentase, lebar atau tinggi, pilih titik yang tidak bergerak, lalu pilih **Terapkan**.
 
-**Area genggam besar.** Pada layar sentuh, setiap zona sudut berukuran seperempat lebar dan tinggi pilihan di layar, antara 24 dan 44 piksel, dan setiap zona sisi mencakup area di antara dua sudut. Jika pilihan terlalu kecil, zona berpindah ke luar garis tepinya. Zona di bawah penunjuk atau jari Anda diberi arsiran. Untuk menggunakan zona yang sama dengan mouse atau pen, aktifkan **Large grab areas** di menu Lolly. Pengaturan ini disimpan di perangkat ini.
+**Beberapa objek.** Seretan pada sudut mengubah lebar dan tinggi secara bebas jika semua objek tegak, atau diputar dalam kelipatan 90 derajat, dan pilihan tidak memuat grup atau lingkaran. Jika tidak, proporsinya dijaga dan ukurannya menampilkan **Proporsional**.
+:::
 
-**Dua jari pada pilihan.** Pada layar sentuh, letakkan dua jari pada objek terpilih: cubit untuk mengubah skala, pilin untuk memutar atau gerakkan kedua jari untuk memindahkan pilihan. Setiap gestur adalah satu langkah undo. Saat Scale aktif, cubitan juga mengubah skala konten; saat Scale nonaktif, cubitan mengubah ukuran secara proporsional. Pilinan melekat pada kelipatan 15 derajat terdekat saat mendekatinya, dan gerakan dua jari tidak pernah menggunakan snapping. Jari pertama harus menyentuh pilihan dan jari kedua harus segera menyusul, pada pilihan atau tepat di luar tepinya. Dua jari di tempat lain melakukan zoom dan menggeser tampilan, begitu pula dua jari pada pilihan yang memuat artboard atau objek terkunci, menutupi sebagian besar tampilan atau melewati tepinya.
+::: details Gagang, area genggam dan sentuhan
+- **Tepi dan sudut.** Seret di mana saja sepanjang tepi untuk mengubah ukuran. Dengan mouse atau pena, seret tepat di luar sudut untuk memutar. Objek yang terkunci tidak memiliki gagang.
+- **Objek kecil.** Gagang bergeser ke luar garis tepi, atau disembunyikan, sehingga tekanan pada objek akan memindahkan objeknya.
+- **Area genggam besar** di menu Lolly memberi mouse atau pena zona ubah ukuran yang lebar seperti di layar sentuh. Pengaturan ini tetap di perangkat ini.
+- **Dua jari pada objek yang dipilih** dapat mencubit untuk mengubah skala, memutar atau memindahkan objek. Saat Skala nonaktif, cubitan mengubah ukuran secara proporsional. Mulai dengan jari pertama pada objek dan segera tambahkan jari kedua.
+- **Dua jari di tempat lain** memperbesar dan menggeser tampilan. Hal yang sama terjadi pada pilihan yang memuat artboard atau objek terkunci, atau yang menutupi sebagian besar tampilan.
 :::
 
 <!--i:eti-pen-tool-->
 ## Gambar bentuk Anda sendiri
 
-Kotak, lingkaran dan bingkai bersudut bulat mencukupi sebagian besar tata letak. Untuk bentuk lain, tombol **Pen** pada rel (atau `P`) memulai mode menggambar. Empat tombol mengganti mode: `V` untuk Pointer, `P` untuk Pen, `Shift C` untuk **Pencil** dan `N` untuk **Edit points**. Pointer selalu keluar dari mode menggambar.
+| Alat | Tombol | Cara menggambar |
+|---|---|---|
+| **Pena** | `P` | Klik untuk menempatkan titik. Klik dan seret untuk membuat kurva. |
+| **Pensil** | `Shift C` | Seret untuk menggambar bebas. Lolly menghaluskan goresannya. |
+| **Edit titik** | `N` | Seret titik atau gagang. Klik kurva untuk menambah titik. |
+| **Pointer** | `V` | Berhenti menggambar. |
 
-- **Klik** untuk menempatkan titik. Pada jenis kurva default, **klik dan seret** menarik handle titik untuk membuat kurva; tahan **Alt** saat mengeklik untuk membuat sudut tajam. Pada jenis kurva lain, setiap titik adalah sudut dan seretan tidak berpengaruh.
-- Tahan **Shift** saat mengeklik untuk mengatur segmen baru pada kelipatan 15 derajat dari titik sebelumnya, untuk garis mendatar, tegak dan 45 derajat. Shift juga membatasi sudut handle yang Anda tarik ke kelipatan tersebut.
-- Saat Anda menempatkannya, titik melekat pada artboard, kotak lain dan titik lain pada path. Alt menonaktifkan grid saat Anda menggambar, serta menonaktifkan grid dan tepi saat Anda menyeret titik kemudian.
-- **Klik titik pertama Anda** untuk menutup bentuk. Untuk mempertahankan gambar terbuka, tekan **Enter**, klik dua kali atau ganti alat.
-- **Escape** pertama-tama membatalkan gambar, lalu keluar dari Pen.
-- **Delete**, atau Undo (`⌘ Z` atau `Ctrl Z`), saat menggambar menghapus titik terakhir.
+Klik titik pertama Anda untuk menutup bentuk. Tekan `Enter` agar garisnya tetap terbuka. Anda bisa memindahkan, mengisi, mengelompokkan dan meratakan bentuk yang digambar seperti kotak lainnya.
 
-**Lanjutkan path terbuka.** Saat Pen aktif, tekan salah satu ujung path terbuka untuk melanjutkan menggambar path tersebut. Setiap klik menambahkan titik setelah ujung itu, atau sebelum titik pertama jika Anda memulai dari awal. Enter mempertahankan hasil dan Escape membiarkan path seperti semula. Path tetap menjadi kotak yang sama dengan isian, garis dan ujung panahnya, dan satu undo membatalkan perubahan. Delete hanya menghapus titik yang Anda tambahkan. Bentuk tertutup, garis yang menempel pada kotak dan path dengan beberapa bagian tidak memiliki ujung bebas.
+::: details Pintasan pena, penempelan dan jalur terbuka
+- **Alt** saat mengklik membuat sudut tajam. **Shift** mengatur segmen baru pada kelipatan 15 derajat.
+- Titik menempel ke artboard, ke kotak lain dan ke titik milik jalur itu sendiri. Alt mematikan grid saat Anda menggambar, dan membuat Anda bebas menempatkan titik saat menyeretnya nanti.
+- **Delete** atau Urungkan membuang titik terakhir. **Escape** membatalkan gambar, lalu keluar dari pena.
+- **Untuk melanjutkan jalur terbuka**, tekan salah satu ujungnya dengan Pena. Enter menyimpan titik baru dan Escape membiarkan jalur seperti semula. Bentuk tertutup, garis yang menempel pada kotak dan jalur dengan beberapa bagian tidak memiliki ujung bebas.
+- **Untuk menemukan Pensil** tanpa keyboard, tekan dan tahan tombol **Pena**. Goresan Pensil yang berakhir di dekat awalnya akan tertutup.
+- **Untuk mengedit titik**, klik dua kali bentuknya. Seret kotak mengelilingi beberapa titik untuk memilihnya. Sebuah jalur menyimpan setidaknya dua titik. Pilih sebuah gagang dan tekan Delete untuk mengubah sisi titik itu menjadi sudut.
+- Jalur pertama memakai isian dan stroke merek Anda untuk jalur. Jalur berikutnya memakai yang terakhir Anda gunakan.
+:::
 
-**Gambar bebas dengan Pencil.** Tekan `Shift C`, atau tekan dan tahan (atau klik kanan) tombol **Pen** pada rel, lalu pilih **Pencil**. Tombol menampilkan Pencil sampai Anda memilih Pen lagi. Pencil merekam goresan saat Anda menyeret. Saat Anda melepasnya, Lolly menghaluskan goresan menjadi beberapa titik dengan handle Bezier. Belokan tajam tetap berupa sudut, dan kurva tetap berada dalam jarak dua piksel layar dari goresan Anda. Goresan yang berakhir dekat titik awalnya akan tertutup.
-
-Path Pen atau Pencil adalah kotak biasa: pindahkan, ubah ukuran, putar, kelompokkan, ratakan, susun ulang tumpukan, beri isian, beri bayangan atau pudarkan path seperti kotak lainnya. Path pertama menggunakan isian dan garis merek Anda untuk path, dan setiap path berikutnya menggunakan pengaturan terakhir Anda. Jika merek tidak menetapkan apa pun untuk path, path baru diberi garis dengan warna yang Anda gunakan untuk menggambar, sehingga bentuk selalu terlihat.
-
-**Sunting titik kembali.** Klik dua kali bentuk, atau gunakan **Edit points** pada bilah objek. Seret titik untuk memindahkannya, seret handle untuk mengubah arah kurva, klik kurva untuk menyisipkan titik atau seret kotak mengelilingi beberapa titik dan tekan Delete. Path selalu mempertahankan setidaknya dua titik.
-
-- Tahan **Shift** saat menyeret titik untuk mengubah sudutnya per 15 derajat, diukur dari titik berikutnya pada path yang tidak bergerak. Shift saat menyeret handle membatasi sudut handle di sekitar titiknya sendiri ke kelipatan tersebut. Klik sambil menahan Shift tetap menambahkan titik atau handle ke pilihan; pembatasan sudut baru berlaku saat Anda menyeret.
-- Titik yang diseret melekat pada artboard, kotak lain dan titik lain pada path. Tahan Alt untuk menempatkan titik secara bebas.
-- Klik handle, lalu tekan **Delete** untuk menariknya kembali ke titiknya. Sisi titik tersebut menjadi sudut. Saat titik dipilih, Delete menghapus titik.
-
-**Spline type** menentukan jenis kurva yang melalui titik-titik Anda:
+::: details Jenis spline dan sudut
+**Jenis spline** menentukan kurva yang melewati titik-titik Anda.
 
 | Jenis | Fungsinya |
 |---|---|
-| **Smooth (auto)** | Default. Mengatur panjang handle sendiri, sehingga klik biasa menghasilkan kurva halus. Handle yang Anda atur menetapkan arah; kurva tetap mengatur panjangnya. |
-| **Bezier handles** | Anda mengendalikan setiap handle, dan menyisipkan titik tidak pernah menggeser kurva. |
-| **Through the points** | Melewati setiap titik, tanpa handle. |
-| **B-spline** | Melewati dekat titik, bukan melaluinya, untuk garis yang lebih lembut. |
-| **Straight lines** | Polyline. |
+| **Halus (otomatis)** | Default. Klik biasa menghasilkan kurva halus. Gagang yang Anda atur menetapkan arahnya, dan kurva mengatur panjangnya. |
+| **Gagang Bezier** | Anda mengendalikan setiap gagang. Titik baru tidak pernah menggeser kurva. |
+| **Melalui titik** | Melewati setiap titik, tanpa gagang. |
+| **B-spline** | Melintas di dekat titik, untuk garis yang lebih lembut. |
+| **Garis lurus** | Menghubungkan titik dengan garis lurus. |
 
-Mengubah path yang sudah ada ke jenis yang mengatur handle sendiri meminta konfirmasi terlebih dahulu, karena panjang handle yang Anda atur akan hilang. Saat sedang menggambar, perubahan langsung berlaku dan handle yang sudah ditarik dihapus. Beralih ke **Bezier handles** tidak menghilangkan apa pun. Saat menggambar, perubahan langsung berlaku dan menghapus handle yang Anda tarik.
+Beralih ke jenis yang mengatur gagangnya sendiri akan menghapus panjang gagang yang sudah Anda atur, jadi Lolly bertanya lebih dulu pada jalur yang sudah selesai. Saat Anda masih menggambar, perubahannya langsung berlaku.
 
-Setiap titik juga memiliki aturan kontinuitas yang ditunjukkan oleh bentuknya: persegi untuk **Corner** (handle bergerak sendiri-sendiri), bulat untuk **Smooth** (handle tetap segaris) dan bulat bercincin untuk **Symmetric** (segaris dan sama panjang). Atur aturan untuk titik terpilih dan kurva langsung diperbarui.
-
-![Dua path Pen yang dirender langsung dari tautan: kurva S bergaris dan bentuk organik tertutup dengan isian](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%5B%7B%22id%22%3A%22paper%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1080%2C%22h%22%3A1080%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23ffffff%22%7D%2C%7B%22id%22%3A%22curve%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A140%2C%22y%22%3A180%2C%22w%22%3A800%2C%22h%22%3A420%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%22%2C%22stroke%22%3A%22%234f84ba%22%2C%22strokeW%22%3A14%2C%22path%22%3A%221!cubic!0_.02!.85!!!.25!-.45!s_.5!.5!-.22!.32!.22!-.32!y_.98!.12!-.25!.45!!!s%22%7D%2C%7B%22id%22%3A%22blob%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A340%2C%22y%22%3A620%2C%22w%22%3A400%2C%22h%22%3A320%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23d1e7ff%22%2C%22stroke%22%3A%22%234f84ba%22%2C%22strokeW%22%3A6%2C%22fillRule%22%3A%22nonzero%22%2C%22path%22%3A%221!catmull-rom!1_.5!0_1!.42_.78!1_.22!1_0!.42%22%7D%5D&width=1440&height=900&dpi=192&waitMs=2600&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=pen-path-geometry)
-
-Path yang digambar ikut dalam tautan berbagi seperti kotak lainnya dan menghasilkan render yang sama dari baris perintah.
+Setiap titik memiliki aturan untuk gagangnya. Titik persegi adalah **Corner**, dan gagangnya bergerak sendiri-sendiri. Titik bulat adalah **Halus**, dengan gagang yang segaris. Titik bulat dengan cincin adalah **Symmetric**, dengan gagang yang segaris dan sama panjang.
+:::
 
 <!--i:eti-blend-->
 ## Gabungkan bentuk
 
-Pilih dua bentuk atau lebih, klik kanan kanvas (ketuk dengan dua jari pada layar sentuh), lalu pilih:
+Pilih dua bentuk atau lebih, klik kanan kanvas dan pilih salah satu:
 
-- **Union** menggabungkannya menjadi satu bentuk dengan pewarnaan bentuk teratas.
-- **Subtract** memotong semua bagian bentuk terbawah yang ditutupi bentuk di atasnya.
-- **Intersect** hanya mempertahankan bagian yang tumpang tindih.
-- **Exclude** mempertahankan semua bagian kecuali yang tumpang tindih.
+| Pilih | Hasil |
+|---|---|
+| **Union** | Satu bentuk, dengan warna bentuk teratas |
+| **Subtract** | Bentuk terbawah, dipotong oleh semua yang ada di atasnya |
+| **Intersect** | Bagian yang tumpang tindih |
+| **Exclude** | Semuanya kecuali bagian yang tumpang tindih |
 
-Tiga operasi lain bekerja pada satu bentuk. **Outline stroke…** mengubah garis menjadi kontur berisi dengan ketebalan yang sama. **Offset path…** memperluas kontur ke luar atau, dengan angka negatif, memperkecilnya ke dalam. **Simplify** membangun ulang path dengan lebih sedikit segmen pada kontur yang sama.
+::: details Outline stroke, offset jalur, sederhanakan dan aturan isian
+- **Outline stroke…** mengubah stroke menjadi bentuk berisi dengan ketebalan yang sama.
+- **Offset jalur…** memperbesar garis tepi, atau mengecilkannya dengan angka negatif.
+- **Sederhanakan** membangun ulang jalur dengan lebih sedikit segmen.
+- **Aturan isian** di panel stroke menentukan apakah garis tepi yang tumpang tindih terisi (*non-zero*) atau menjadi lubang (*even-odd*).
 
-![Bulan sabit dan cincin dengan lubang sungguhan, keduanya dihasilkan oleh Subtract](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%5B%7B%22id%22%3A%22paper%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1080%2C%22h%22%3A1080%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23ffffff%22%7D%2C%7B%22id%22%3A%22crescent%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A120%2C%22y%22%3A330%2C%22w%22%3A374%2C%22h%22%3A400%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%234f84ba%22%2C%22path%22%3A%221!cubic!1_.750491!.957645!-.128211!-.062578!-.065985!.027232!c_.534759!1!.076762!!-.295339!!c_0!.5!!.276142!!-.276142!c_.534759!0!-.295339!!.200102!!c_1.000984!.254923!-.09169!-.152161!-.021205!-.003239!c_.935829!.25!.022185!!-.221505!!c_.534759!.625!!-.207107!!.14459!c%22%7D%2C%7B%22id%22%3A%22ring%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A580%2C%22y%22%3A330%2C%22w%22%3A400%2C%22h%22%3A400%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%234f84ba%22%2C%22fillRule%22%3A%22nonzero%22%2C%22path%22%3A%221!cubic!1_1!.5!!-.276142!!.276142!c_.5!1!.276142!!-.276142!!c_0!.5!!.276142!!-.276142!c_.5!0!-.276142!!.276142!!c*1!cubic!1_.5!.7!-.110457!!.110457!!c_.7!.5!!.110457!!-.110457!c_.5!.3!.110457!!-.110457!!c_.3!.5!!-.110457!!.110457!c%22%7D%5D%26w%3D1080%26h%3D1080&width=1440&height=900&dpi=192&waitMs=2600&cropSelector=%23tool-canvas&walker=1&format=svg&filename=path-ops-boolean-result)
-
-Hasilnya adalah path baru berupa kurva Bezier biasa yang dapat Anda sunting dengan Pen. Jenis spline asli tidak ikut terbawa. Kontrol **Fill rule** pada panel garis menentukan apakah kontur yang tumpang tindih diisi (*non-zero*) atau membentuk lubang (*even-odd*). Operasi menolak tindakan alih-alih merusak: jika diminta mengiriskan dua bentuk yang tidak tumpang tindih, tidak ada yang berubah. Operasi tidak pernah merusak bentuk: mengiriskan dua bentuk yang tidak tumpang tindih tidak mengubah apa pun. Kotak teks dan gambar tidak memiliki kontur, sehingga dilewati operasi tersebut.
+Hasilnya adalah jalur kurva Bezier yang bisa Anda sunting dengan pena. Jenis spline aslinya hilang. Dua bentuk yang tidak tumpang tindih tidak memiliki irisan, jadi tidak ada yang berubah. Kotak teks dan gambar tidak memiliki garis tepi, jadi dilewati.
+:::
 
 <!--i:eti-image-->
 ## Jiplak gambar
 
-Pilih satu gambar, klik kanan, lalu pilih **Trace image…** untuk mengubah gambar menjadi bentuk yang dapat disunting. Pilih preset dan tekan **Trace**:
+Klik kanan sebuah gambar, pilih **Telusuri gambar…** lalu pilih preset. Bentuknya muncul sebagai grup di atas gambar, dan gambarnya tetap di tempat.
 
-- **Logo** menemukan beberapa warna datar dan mempertahankan tepi tajam serta lingkaran dan garis yang presisi. Logo menolak gambar dengan gradasi atau rona foto dan menjelaskan alasannya.
-- **Illustration** menjiplak beberapa warna menjadi bentuk berisi, karya datar atau gambar yang diposterisasi.
-- **Line art** menjiplak garis gelap pada halaman terang menjadi bentuk hitam.
-- **Centreline** menjiplak garis gelap menjadi garis tunggal yang ketebalannya dapat Anda ubah.
+| Preset | Cocok untuk |
+|---|---|
+| **Logo** | Beberapa warna datar dengan tepi tajam |
+| **Ilustrasi** | Karya datar dengan beberapa warna |
+| **Line art** | Garis gelap di halaman terang, sebagai bentuk hitam |
+| **Centreline** | Garis gelap, sebagai stroke yang ketebalannya bisa Anda ubah |
 
-Bentuk ditambahkan sebagai grup di atas gambar, dan gambar tetap di tempatnya. Sembunyikan atau hapus gambar untuk melihat hanya path. Penjiplakan berjalan di perangkat Anda sebagai tugas latar belakang dengan tombol Cancel, dan tidak ada yang diunggah. Gambar 1500 piksel biasanya memerlukan satu hingga beberapa detik; foto yang ramai memerlukan waktu lebih lama.
-
-Penjiplakan mengikuti apa yang ditampilkan kotak, sehingga gambar yang dipotong (Cover) hanya dijiplak pada bagian yang terlihat. Batas berikut berlaku:
-
-- Gambar diperkecil hingga maksimal 1500 piksel pada sisi panjang sebelum dijiplak, sehingga tepi ditempatkan pada pecahan dari ukuran tersebut, bukan ukuran asli.
-- Satu penjiplakan menghasilkan maksimal 1.500 bentuk dan 60.000 titik. Foto biasanya melebihi batas tersebut; Lolly Design kemudian memberi tahu Anda dan tidak mengubah apa pun. Coba Logo atau Line art, atau gambar yang lebih sederhana.
-- Gradasi menjadi pita warna datar, dan bayangan lembut menjadi bentuk dengan tepi tajam.
-- Radius sudut, mask bentuk dan efek pada kotak gambar tidak diterapkan pada path.
-- Gambar dan preset yang sama selalu menghasilkan bentuk yang sama.
-
-<!--i:eti-hexagon-->
-## Garis
-
-Kotak, gambar, artboard dan path Pen masing-masing dapat memiliki garis: warna, lebar dan gaya (utuh, putus-putus atau titik-titik). Baris pengaturan garis berada di bawah **Fill** dalam Inspector, dan tombol **Stroke** pada bilah objek membukanya.
-
-**Position** menempatkan garis pada kontur: **Inside**, **Centre** atau **Outside**. Secara default, garis kotak berada di dalam, sehingga kotak mempertahankan tepi luar yang Anda gambar. Garis path Pen berpusat pada kurvanya. Dengan garis di tengah atau di luar, isian, gambar dan teks tetap berada di dalam tepi bagian dalam garis, dan garis tepi pilihan tetap berada pada tepi kotak. Path terbuka tidak memiliki bagian dalam, sehingga garisnya selalu berpusat pada path. Garis artboard selalu berada di dalam halaman, karena tepi halaman adalah tepi ekspor.
-
-**Garis per sisi.** Pada persegi panjang, kotak bersudut bulat, pil atau artboard, sakelar di sebelah lebar menampilkan empat lebar: **Top**, **Right**, **Bottom** dan **Left**. Atur satu sisi ke 0 untuk menyembunyikannya, agar dapat membuat pemisah atau garis bawah tanpa bentuk kedua. Sakelar hanya menampilkan atau menyembunyikan keempat sel dan tidak pernah mengubah nilai. Saat sisi-sisinya berbeda, lebar menampilkan **Mixed**; ketik lebar di sana untuk mengatur keempat sisi. Setiap sisi menggunakan warna, posisi dan gaya yang sama. Sudut bulat melengkung mengikuti lebar di sebelahnya, seperti border CSS. Elips, lingkaran dan path Pen menggunakan satu lebar di sekelilingnya.
-
-::: details Cara setiap format membawa garis
-| Format | Posisi | Per sisi |
-|---|---|---|
-| SVG, PDF, PNG dan gambar lainnya | Persis. Garis dalam atau luar pada path Pen digambar dengan lebar dua kali lipat dan dipotong ke satu sisi kontur. | Garis utuh sama persis, berupa satu bentuk di antara tepi luar dan dalam garis. Garis putus-putus atau titik-titik digambar sebagai garis putus-putus di sepanjang setiap sisi dalam SVG dan sebagai garis utuh dalam PDF. |
-| Penpot | Posisi dalam, tengah dan luar dibawa sebagai perataan garis Penpot. Artboard selalu `inner`. | Penpot 2.19 atau lebih baru membaca keempat lebar secara native. Penpot 2.18 menggunakan lebar atas di sekelilingnya, dan Penpot 2.17 atau lebih lama menolak file yang membawa lebar per sisi. |
-| PowerPoint | PowerPoint menggambar garis yang berpusat pada tepi bentuk. Posisi tengah sama persis. Posisi luar menggeser bentuk ke luar sebesar setengah lebar, sehingga garis PowerPoint berada di luar kotak. Posisi dalam mempertahankan garis terpusat yang ditulis ekspor versi lama. | Garis menjadi bentuk terpisah (cincin di antara tepi luar dan dalam), di atas bentuk tanpa garis. |
-| dotLottie | Garis Lottie berpusat pada kontur, sehingga garis kotak di luar atau garis path Pen di dalam maupun di luar ditolak dengan pesan. | Ditolak dengan pesan. |
+::: details Batasan penelusuran
+- Penelusuran berjalan di perangkat Anda, dan Anda bisa membatalkannya. Gambar 1500 piksel biasanya memerlukan satu hingga beberapa detik. Foto yang ramai memerlukan waktu lebih lama.
+- Sebelum ditelusuri, gambar diperkecil hingga sisi panjangnya paling besar 1500 piksel.
+- Satu penelusuran menghasilkan paling banyak 1.500 bentuk dan 60.000 titik. Foto biasanya melampaui batas itu, dan tidak ada yang berubah. **Logo** juga menolak gambar dengan gradien atau nada foto. Coba Line art atau gambar yang lebih sederhana.
+- Pada gambar yang dipangkas, hanya bagian yang terlihat yang ditelusuri.
+- Gradien menjadi pita warna datar, dan bayangan lembut menjadi bentuk bertepi tajam.
+- Radius sudut, masker bentuk dan efek pada kotak gambar tidak disertakan.
 :::
 
-Garis semitransparan yang berpusat pada kontur memperlihatkan halaman melalui separuh bagian dalamnya, bukan isian, di kanvas dan setiap ekspor. File Penpot yang diimpor mempertahankan perataan dan lebar per sisi setiap garis. `strokeAlign` dan ketebalan masing-masing garis dari file Figma juga ikut terbawa.
+<!--i:eti-hexagon-->
+## Stroke, teks gradasi dan gambar berulang
 
-## Gradasi, garis tepi, dan pola
+Kontrol ini ada di Inspektor saat sebuah kotak dipilih.
 
-Untuk teks, pilih **Gradient** atau **Outline** di inspektur. Untuk mengulang gambar, pilih **Tile** di **Image fit**.
+::: details Stroke
+Kotak, gambar, artboard dan jalur pena masing-masing dapat memiliki stroke dengan warna, lebar dan gaya: solid, putus-putus atau titik-titik. Kontrolnya ada di bawah **Isi**, dan tombol **Stroke** di bilah objek membukanya.
+
+**Posisi** bisa **Dalam**, **Tengah** atau **Luar**. Kotak dimulai dengan stroke di dalam dan jalur pena dengan stroke di tengah. Jalur terbuka selalu di tengah, dan stroke artboard selalu di dalam.
+
+**Empat lebar.** Pada persegi panjang, kotak bersudut bulat, pil atau artboard, tombol di samping lebar menampilkan **Atas**, **Kanan**, **Bawah** dan **Kiri**. Atur sebuah sisi ke 0 untuk menyembunyikannya. Selama sisinya berbeda, lebarnya menampilkan **Campuran**, dan angka yang diketik di sana mengatur keempatnya. Elips, lingkaran dan jalur pena memiliki satu lebar.
+
+Stroke tengah yang tembus pandang memperlihatkan halaman di separuh bagian dalamnya. Stroke di file Penpot dan Figma mempertahankan posisi dan keempat lebarnya saat Anda mengimpornya.
+:::
+
+::: details Teks gradasi, outline teks dan gambar berulang
+**Teks gradasi.** Pilih layer teks dan tekan **Gradien** di samping **Warna** di bagian **Teks**. Seret titik warnanya di kanvas, atau atur di panel. **Tanpa gradien** mengembalikan warna datar. Gradien mencakup seluruh blok teks.
+
+**Outline teks.** **Outline** di bagian yang sama memiliki warna dan lebar. **Outline position** bisa **Luar** atau **Tengah**. Teks gradasi selalu memiliki outline di luar, kecuali saat kata-katanya muncul satu per satu di linimasa. Dalam hal itu outline berada di tengah.
+
+**Gambar berulang.** Atur **Penyesuaian gambar** ke **Tile** dan gambar berulang memenuhi kotaknya. **Tile width** adalah lebar satu pengulangan dalam px, dan 0 memakai ukuran asli gambar. **Tile direction** mengulang ke dua arah, mendatar atau ke bawah. **Posisi gambar** menempatkan pengulangan pertama. Video, animasi Lottie atau SVG animasi tidak dapat diulang.
+
+Saat **Skala** aktif, outline dan lebar pengulangan berubah mengikuti objek.
+:::
+
+::: details Stroke di setiap format file
+| Format | Posisi | Empat lebar |
+|---|---|---|
+| SVG, PDF, PNG dan gambar lainnya | Persis. | Stroke solid persis. Stroke putus-putus atau titik-titik digambar per sisi di SVG dan menjadi solid di PDF. |
+| Penpot | Persis. Stroke artboard selalu di dalam. | Penpot 2.19 atau yang lebih baru membaca keempat lebar. Penpot 2.18 menggambar lebar sisi atas di semua sisi. Penpot 2.17 atau yang lebih lama menolak file. |
+| PowerPoint | Tengah dan luar persis. Stroke dalam digambar di tengah. | Stroke menjadi bentuk terpisah. |
+| dotLottie | Stroke luar pada kotak, atau stroke dalam maupun luar pada jalur pena, ditolak dengan pesan. | Ditolak dengan pesan. |
+:::
+
+::: details Teks gradasi dan pengulangan di setiap format file
+| Format | Teks gradasi dan outline | Gambar berulang |
+|---|---|---|
+| PNG dan gambar lainnya | Seperti di kanvas. | Seperti di kanvas. |
+| SVG | Gradien pada huruf yang sudah menjadi outline. Jika **Convert paths** nonaktif, kata-katanya tetap berupa teks. Gradien kerucut menjadi warna datar layer. | Pola dengan satu gambar di dalam file. Gambar vektor tetap vektor. |
+| PDF | Gradien vektor dan outline vektor. | Setiap pengulangan ditempatkan di halaman sebagai gambar. |
+| PowerPoint | Bukan elemen presentasi yang dapat disunting. | Bukan elemen presentasi yang dapat disunting. |
+:::
 
 <!--i:eti-box-->
 ## Adegan 3D dan alat di dalam desain
 
-Kotak dapat memuat lebih dari sekadar gambar. Adegan 3D atau alat menyimpan resep, bukan gambar hasil render, sehingga kotak digambar ulang pada ukuran dan waktu apa pun yang diminta dokumen. Pembaruan pada sumber diterapkan ke setiap desain yang menggunakan sumber tersebut.
+Sebuah kotak dapat berisi alat. Jembatan pada poster di bagian atas halaman ini adalah foto di alat Filter, dan Anda bisa mengubah titik-titiknya tanpa meninggalkan poster.
 
 ### Adegan 3D
 
-Pilih **3D scene** dari menu tambah pada rel dan seret untuk membuat bingkai. Lolly 3D Studio terbuka pada kotak baru, dan pengaturan Anda di sana diterapkan kembali ke kanvas. **Edit in 3D Studio** di bagian **3D scene** pada Inspector membuka kembali studio. [Tempatkan adegan di Lolly Design](/info/3d-studio.html#place-a-scene-in-lolly-design) membahas poster, garis waktu, ekspor dan berbagi.
+Tekan **Tambah kotak**, pilih **Scene 3D** dan seret untuk membuat bingkai. Lolly 3D Studio terbuka pada kotak baru itu. **Edit di 3D Studio** di Inspektor membuka studionya lagi. [Tempatkan scene di Lolly Design](/info/3d-studio.html#place-a-scene-in-lolly-design)
 
 ### Alat di dalam desain
 
-Pilih **Image** dari menu tambah pada rel, seret untuk membuat bingkai dan pilih alat pada tab **Tools** di pemilih. Alat mengisi bingkai dengan pengaturan defaultnya, dan Inspector membuka bagian **Tool** yang memuat kontrol alat. Ubah field dan kotak diperbarui sesaat kemudian, sebagai satu langkah undo. **Image fit** dan **Image position** bekerja seperti pada gambar lainnya, dan **Replace with another tool or image** mengganti isi kotak.
+Tekan **Tambah kotak**, pilih **Gambar** dan seret untuk membuat bingkai. Pilih sebuah alat di tab **Alat** pada pemilih. Kontrol alat itu ada di bagian **Alat** pada Inspektor.
 
-**Alat yang bergerak** diputar di dalam kotak. Ilustrasi berulang diputar berulang di kanvas, mengikuti playhead setelah garis waktu dibuka dan diekspor bingkai demi bingkai ke GIF, MP4 atau WebM. Jika alat menyatakan durasi pengulangannya, kotak mendapat klip dengan durasi tersebut, sehingga video memuat pengulangan utuh. Klip yang waktunya Anda ubah mempertahankan pengaturan waktu Anda. Menonaktifkan gerak alat menjadikan kotak sebagai gambar diam.
+::: details Alat yang bergerak
+Alat yang berulang akan berputar terus di kanvas, mengikuti playhead saat linimasa terbuka dan diekspor frame demi frame.
+
+- Jika alat memiliki panjang putaran, kotaknya mendapat klip dengan panjang itu. Klip yang waktunya sudah Anda ubah tetap memakai waktu Anda.
+- Alat yang diputar sekali, seperti Quote, mendapat klip sepanjang animasi masuk dan jedanya.
+- Matikan gerakan alat untuk mendapat gambar diam.
+- **Kecepatan**, **Pangkas masuk** dan **Panjang** mengatur waktu alat seperti klip lainnya.
+- Video, GIF, APNG, WebP animasi dan SVG mempertahankan gerakannya. PNG, JPG, PDF dan HTML menampilkan gambar akhirnya. Jika Anda memindahkan playhead, gambar diam menampilkan momen itu.
+- Ekspor Lottie menolak kotak itu dan menyebutkan namanya.
+:::
 
 <!--i:eti-film-->
 ## Garis waktu (Sequence)
 
-**Sequence** adalah garis waktu Lolly Design yang terpasang di bawah artboard. Setiap kotak dapat dimulai pada waktu tertentu, berjalan selama durasi tertentu dan beranimasi saat masuk maupun keluar.
-
-Templat **Video** di Lolly Design dimulai dengan urutan singkat: dua kartu teks dengan pengaturan waktu pada baris urutan dan musik latar prosedural di bawahnya.
+Tekan **Linimasa** di bilah alat. Setiap kotak dapat mulai pada momen tertentu, berjalan selama durasi tertentu serta beranimasi masuk dan keluar. Templat **Video** memiliki sekuens pendek dengan musik yang bisa Anda sunting.
 
 ![Garis waktu Sequence: kontrol pemutaran, penggaris, jalur overlay, baris urutan magnetis beserta klip dan chip sambungannya serta strip Always on](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.tl-panel%7Bheight%3A252px!important%7D&cropSelector=.tl-panel&format=svg&walker=1&tolerance=0.03&dark=1&filename=seq-studio-timeline)
 
-Ada dua jenis baris:
+- **Baris sekuens** menjaga klip tersambung ujung ke ujung. Seret klip untuk mengubah urutannya.
+- **Jalur overlay** memuat logo, teks keterangan atau judul pada waktunya sendiri.
+- **Selalu aktif** mencantumkan kotak tanpa pengaturan waktu.
 
-- **Baris urutan** bersifat magnetis. Klip tersusun berurutan tanpa celah, menyeret salah satunya mengubah urutan dan menghapus salah satunya menutup celah. Inilah rangkaian utamanya.
-- **Jalur overlay** bersifat bebas. Teks lower-third, logo atau keterangan tampil di atas rangkaian utama pada waktunya sendiri, masing-masing di jalurnya sendiri.
-- Di bawahnya, **Always on** memuat kotak tanpa pengaturan waktu, yang ditampilkan sepanjang durasi. `+` pada chip memindahkan kotak ke jalur; **Make always on** mengembalikannya.
+Seret salah satu ujung klip untuk memangkasnya. Tekan `S` untuk memisahkan klip di playhead. [Editor sekuens](/info/sequence-editor.html) membahas penyuntingan dan suara, dan [Animasi](/info/animating.html) membahas keyframe, pegas dan kamera.
 
-Saat garis waktu terbuka, Space dan tombol panah mengendalikan playhead. Komposisi yang sudah memiliki pengaturan waktu membuka garis waktu secara otomatis.
+::: details Transisi, sulih suara dan ekspor video
+- **Transisi.** **Animate in** dan **Animate out** memiliki preset seperti Fade, Pop, Rise, empat Slide, Zoom, Tilt dan Spin. Di antara dua klip pada baris sekuens, tekan tombol bulat di sambungannya dan pilih **Potong** atau **Crossfade**.
+- **Panjang, Pangkas masuk dan Kecepatan** (×0,25 hingga ×4) ada di Inspektor. Klip di baris sekuens tidak memiliki kolom **Mulai**, karena urutannya diatur oleh baris itu.
+- **Pisahkan** memerlukan klip dengan **Panjang** yang sudah diatur, jadi musik latar di templat Video tidak dapat dipisahkan.
+- **Tempel ke tepi** aktif secara default. Tahan Alt untuk menyeret tanpa menempel.
+- **Rekaman.** Linimasa dapat merekam sulih suara atau video. Hasil rekaman disimpan sebagai aset Anda sendiri dan dimulai di playhead.
+- **Ekspor.** Lolly menggambar setiap frame pada waktunya yang tepat, jadi komputer yang lambat tidak kehilangan frame. Sebuah sekuens dapat berdurasi hingga satu jam. GIF dan PNG animasi menyimpan setiap frame di memori, jadi gunakan untuk klip pendek. Ekspor gambar diam mengambil [frame di playhead](/info/exporting.html#stills-from-a-timed-composition).
+- **Audio track** di panel ekspor adalah musik latar terpisah di bawah seluruh klip.
+:::
 
-**Penyuntingan.** Seret bagian tengah klip untuk memindahkannya, seret di dekat salah satu ujung untuk memangkasnya dan tekan **Split at playhead** (atau `S`) untuk membaginya menjadi dua. Membagi klip memerlukan klip dengan **Length** yang sudah ditetapkan dan playhead yang berada sedikit di dalam klip, jadi klip tanpa batas akhir seperti musik latar tidak dapat dibagi. **Snap to edges** aktif secara default dan menarik klip ke tepi klip, playhead dan detik bulat. Tahan Alt untuk menyeret tanpa snapping. Setiap seretan adalah satu langkah undo, dan pratinjau seretan sesuai dengan hasilnya.
+<!--i:eti-circle-check-->
+## Sebelum Anda mengekspor
 
-Pilih klip dan Inspector menyediakan suntingan yang sama dalam bentuk angka: **Length**, **Trim in** (seberapa jauh dari awal sumber klip dimulai), **Speed** dari ×0.25 hingga ×4, **Animate in** dan **Animate out** beserta durasinya serta **Mute clip**. Klip di baris magnetis tidak memiliki field **Start**, karena baris itu menentukan urutannya.
+Kartu **Sebelum Anda mengekspor** mencantumkan teks yang terpotong, kontras yang lemah, font yang tidak dapat disertakan dalam file dan warna di luar sistem desain Anda. Kartu ini ada di bagian **Dokumen** pada Inspektor dan di panel ekspor. Tidak ada temuan yang menghalangi **Unduh**.
 
-**Transitions** adalah preset: Fade, Pop, Grow, Rise, Drop, keempat Slide, Zoom in dan out, Tilt, Swoop, Spin, Drift atau **Cut (no animation)**. Jarak mengikuti skala objek, jadi satu preset dapat digunakan pada kartu seukuran bingkai penuh dan pada lencana kecil. Di antara dua klip pada baris urutan, **chip sambungan** memilih **Cut** atau **Crossfade**. Buka chip lagi untuk mengatur **Length (ms)**, lalu tekan **Done**. Dalam crossfade, klip pertama diputar melewati titik potong dan memudar keluar sementara klip berikutnya memudar masuk, baik di pratinjau maupun di file.
+::: details Periksa komposisi terhadap sistem desain
+Di panel ekspor, kartu ini membandingkan warna, font dan aset gambar dengan sistem desain Anda. Nilai kustom bisa jadi memang disengaja, dan gambar dari luar sistem desain adalah hal yang perlu ditinjau.
 
-**Suara.** Klip **Audio** berada di garis waktu dengan bentuk gelombang, pemangkasan dan pembisuan. Musik latar yang dihasilkan templat Video disintesis saat ekspor, jadi bilahnya tetap polos dan senyap sampai Anda merender. Tekan mikrofon untuk **merekam sulih suara** ke garis waktu, dengan hitungan awal dan meter level. Rekaman disimpan sebagai aset Anda sendiri pada posisi playhead. Tombol kamera di samping mikrofon **merekam video** dengan cara yang sama, dipotong mengikuti artboard, sehingga rekan dapat menambahkan klip dari tautan bersama. Pilih klip yang memiliki suara untuk membuka stripnya di bawah garis waktu untuk volume, pan, EQ, pitch, normalisasi dan efek seperti **Voice cleanup**. [Suara](/info/sequence-editor.html#sound) dalam panduan editor urutan membahas strip tersebut. **Audio track** di panel ekspor terpisah: satu latar di bawah seluruh klip, dengan fade dan ducking.
+Jika ada warna atau font yang disarankan, tombolnya mengubah satu layer itu saja dan **Urungkan** mengembalikannya. Layer yang terkunci, atau yang sudah Anda ubah setelahnya, mempertahankan nilainya. Gradien, efek, isi alat di dalam kotak dan hak cipta tidak dibandingkan.
+:::
 
-![Garis waktu dengan klip musik terpilih: stripnya membentang di sepanjang bagian bawah dengan Speed, Fades, Volume, Pan, EQ, Pitch, Normalize volume dan slot Effect](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fbx%3Dt1%252Ctext%252C200%252C140%252C1500%252C220%252C0%252Crect%252C16%252C%252C100%252C%252Ccontain%252Cnormal%252CVoiceover%252520session%252C%25257Bcolor.semantic.text%25257D%252C48%252Ccenter%252Cmiddle%252C500%252Csans%252C1.12%252C0%252Ctrue%252Cfalse%252C%252C%252C8%252Cnone%252C00000055%252C0%252C0%252C10%252Ccenter%252Cfalse%252C%252C%252C0%252Cnonzero%252C0%252C3.3%252C0%252C1%252Cnone%252Cnone%252C400%252C400%252Cfalse%252Cseq%252C%252Cround%252Cround%252C%252C0%252C0%252C0%252C0%252C%252C%252C%252C0%252Ctrue%252Cnone%252Cnone%252C%252Cfalse%252C%252C%252C%252C0%252C%252C%252Cfalse%252C%252C%252C%252C%252Cfalse%252Cfalse%252C%252C1%252C%252Cfalse%252C%252C60%252C%252C%252C1%257Ea1%252Caudio%252C200%252C500%252C400%252C80%252C0%252Crect%252C16%252C%252C100%252Czzfxm%25253A7%25253Alofi%252Ccontain%252Cnormal%252C%252C%25257Bcolor.semantic.text%25257D%252C48%252Ccenter%252Cmiddle%252C500%252Csans%252C1.12%252C0%252Ctrue%252Cfalse%252C%252C%252C8%252Cnone%252C00000055%252C0%252C0%252C10%252Ccenter%252Cfalse%252C%252C%252C0%252Cnonzero%252C0%252C3.3%252C0%252C1%252Cnone%252Cnone%252C400%252C400%252Cfalse%252C%252C%252Cround%252Cround%252C%252C0%252C0%252C0%252C0%252C%252C%252C%252C0%252Ctrue%252Cnone%252Cnone%252C%252Cfalse%252C%252C%252C%252C0%252C%252C%252Cfalse%252C%252C%252C%252C%252Cfalse%252Cfalse%252C%252C1.3%252C%252Cfalse%252C%252C60%252C%252C%252C1%26_sel%3Da1&width=1440&height=900&dpi=192&waitMs=5000&waitSelector=.tl-clip&css=.tl-panel%7Bheight%3A300px%21important%7D&cropSelector=.tl-panel&walker=1&format=svg&dark=1&filename=tl-audio-strip&drive=click%3Abutton%3Ahas-text%28%22Inspector%22%29)
+::: details Aturan internal dan sinyal tulisan
+**Aturan internal.** Kartu di panel ekspor memeriksa setiap layer terhadap aturan di sistem desain Anda, seperti ketebalan teks, pasangan warna atau logo untuk latar tertentu. Aturan wajib menghasilkan peringatan dan aturan anjuran menghasilkan catatan. Aturan yang tidak dapat diperiksa oleh build ini dicantumkan sebagai belum diperiksa. [Aturan](/info/brand-studio.html#rules) mencantumkan semuanya, dan `lolly check` menerapkan aturan yang sama pada dokumen tersimpan. Dalam program mitra Lolly Work, kartu ini juga memeriksa logo mitra terhadap [kit mitranya](/info/manage/partner-programmes.html#partner-kits).
 
-**Rendering.** Ekspor gerak menggambar, mendekode dan mengenkode setiap bingkai pada waktu yang tepat, sehingga file tidak bergantung pada kecepatan mesin Anda. MP4 dan WebM tidak memiliki batas jumlah bingkai dalam praktiknya. Panjang garis waktu menentukan durasi kecuali Anda mengetiknya sendiri. Content Credentials dibubuhkan seperti pada ekspor lainnya. Ekspor gambar diam menghasilkan bingkai pada playhead, atau lembar kontak dari field **Frames**; lihat [Gambar diam dari komposisi berdurasi](/info/exporting.html#stills-from-a-timed-composition). Urutan dibatasi hingga satu jam. GIF dan PNG animasi menyimpan setiap bingkai di memori, jadi cocok untuk klip pendek. **Record live** disembunyikan di sini karena menggunakan render bingkai demi bingkai.
+**Sinyal tulisan.** Kartu ini memberi tingkat (none, weak, notable atau strong), skor dari 100 dan hingga tiga frasa yang ditandai. Skornya menghitung pola yang umum dalam tulisan buatan AI. Skor ini hanya sinyal dan tidak dapat memastikan siapa yang menulis kata-katanya. **Buka teks di Verify** memberikan hasil lengkapnya. [Bukti AI di Lolly Verify](/info/verify-ai-evidence.html)
 
-**Keyframe, kedalaman dan kamera.** Transisi menganimasikan klip saat klip masuk dan keluar. Untuk mengatur pose kotak dalam klip (menggeser, memudarkan, memburamkan, mengangkatnya dari halaman dan menurunkannya kembali), pilih klip dan tekan **+Keyframe**: ikon berlian pada alat garis waktu, ikon berlian pada bilah objek kanvas atau **Shift+K** saat garis waktu mendapat fokus. Posisi playhead menentukan pose mana yang ditulis oleh suntingan Anda berikutnya. Keyframe yang sama memberi komposisi berdurasi sebuah kamera yang bergerak mendekat, menggeser pandangan dan mengalihkan fokus. Easing dapat berupa [pegas](/info/animating.html#springs) atau kurva yang ditentukan design system Anda, dan menyeret handle pada keyframe posisi melengkungkan [jalur gerak](/info/animating.html#edit-the-motion-path) di kanvas. [Menganimasikan](/info/animating.html) adalah panduan lengkapnya, dan [Editor urutan](/info/sequence-editor.html) membahas pilihan, onion skin, pembagian, pemangkasan dan penanda.
+Layer tersembunyi tidak disertakan dalam kedua pemeriksaan. Agen di dokumen yang terbuka mendapat laporan yang sama ([Agen dalam dokumen terbuka](/info/open-document-agents.html)).
+:::
 
-<!--i:eti-checklist-->
-## Sebelum mengekspor
-
-Kartu **Before you export** memeriksa dokumen Anda sebelum Anda mengirim file. Kartu ini muncul di bagian **Document** Inspector dan di panel ekspor.
-
-Kartu ini membaca struktur lapisan yang tersimpan, lalu memeriksa kanvas yang selesai dirender untuk mencari teks terpotong dan kontras warna datar. Kartu ini menanyakan kepada registri font yang digunakan untuk pembuatan kontur SVG dan PDF apakah setiap rentang teks memiliki byte font yang dapat disematkan. Teks yang digambar oleh [font cadangan](/info/fallback-fonts.html) dalam ekspor dihitung sebagai tercakup. Aksara tanpa font cadangan, atau karakter Tionghoa, Jepang atau Korea di luar kumpulan yang dimiliki font tersebut, tetap dilaporkan. Latar belakang gambar dan gradien dicantumkan sebagai pemeriksaan visual, tanpa skor kontras yang dibuat-buat.
-
-### Periksa komposisi terhadap design system
-
-Kartu di panel ekspor juga membandingkan komposisi dengan design system Anda, pada versi design system yang sama dengan yang digunakan render. Kartu ini memeriksa warna yang ditetapkan pembuat, alias token, pilihan font dan id aset gambar. Nilai khusus mungkin disengaja, dan gambar di luar aset merek yang dinyatakan adalah item untuk ditinjau, bukan gambar yang dilarang.
-
-Jika ada saran warna atau font, tombolnya mengubah satu lapisan itu, dan **Undo** memulihkan aslinya. Saran lama tidak pernah menimpa lapisan yang terkunci atau sudah berubah sejak saran diberikan. Perbandingan ini tidak mencakup gradien, efek, konten alat bersarang, hak dan kualitas subjektif. Tidak ada pemeriksaan yang memblokir Download.
-
-### Aturan organisasi dan sinyal tulisan
-
-Kartu di panel ekspor juga memeriksa aturan organisasi dalam design system Anda, lapisan demi lapisan, seperti ketebalan dan perataan teks, pasangan warna yang disetujui atau logo di setiap permukaan. Setiap temuan menampilkan nama lapisan di atas aturannya. Temuan yang melanggar aturan wajib merupakan peringatan, dan yang melanggar aturan anjuran merupakan catatan. Temuan logo menampilkan nama setiap logo dari katalog. Aturan yang belum memiliki pemeriksa dalam build ini dicantumkan sebagai belum diperiksa, bukan sebagai dipatuhi. [Aturan](/info/brand-studio.html#rules) mencantumkan aturan tersebut, dan `lolly check` menerapkan aturan yang sama pada dokumen tersimpan. Dalam program mitra Lolly Work, kartu ini juga memeriksa tanda merek perusahaan mitra terhadap [kit mitra](/info/manage/partner-programmes.html#partner-kits) dan menyatakan apa yang tidak dapat diukur.
-
-Kartu yang sama menampilkan sinyal tulisan untuk teks yang digambar dokumen: tingkatnya (tidak ada, lemah, cukup terlihat atau kuat), lalu kalimat Lolly Verify dengan skor dari 100 dan hingga tiga frasa yang ditandai, masing-masing disertai lapisan yang memuatnya. **Open the text in Verify** membawa teks tersebut ke [Lolly Verify](/#/verify) untuk pembacaan lengkap. [Bukti AI di Lolly Verify](/info/verify-ai-evidence.html) menjelaskan apa yang dinilai skor itu. Skor adalah sinyal, bukan vonis. Skor menghitung pola yang umum dalam tulisan yang dihasilkan AI dan tidak dapat menentukan siapa yang menulisnya. Lapisan tersembunyi tidak disertakan dalam kedua pemeriksaan, dan kartu menyebutkan jumlahnya.
-
-Temuan yang melanggar aturan wajib organisasi dan sinyal tulisan yang kuat dihitung dalam total "perlu diperbaiki" di kartu. Temuan anjuran dihitung sebagai hal yang perlu diketahui. Temuan tidak pernah memblokir: Download tetap tersedia, dan tidak ada yang perlu ditutup atau dicatat sebagai pengecualian. Agen yang bekerja dalam dokumen terbuka mendapat laporan yang sama melalui alat situsnya ([Agen dalam dokumen terbuka](/info/open-document-agents.html)).
-
-::: note Pemeriksaan cetak memerlukan feature flag
-Pemeriksaan cetak (bleed, resolusi, cakupan tinta dan jumlah pelat) masuk ke kartu yang sama saat Anda mengaktifkan **Settings → Feature flags → Print preflight**. Di alat lain, kartu hanya muncul jika flag itu aktif. [Ekspor file](/info/exporting.html) menjelaskan pemeriksaan cetak.
+::: details Font, teks besar dan pemeriksaan cetak
+- **Font.** Teks yang digambar oleh [font cadangan](/info/fallback-fonts.html) dihitung sebagai tercakup. Aksara tanpa font cadangan akan dilaporkan. Teks di atas gambar atau gradien dicantumkan agar Anda memeriksanya sendiri.
+- **Teks besar.** Untuk judul 48 px ke atas, kartu di panel ekspor melaporkan huruf yang tidak sejajar pada satu tepi, jarak antarhuruf yang tidak rata dan judul yang sulit dibaca dalam ukuran thumbnail. Ketiganya berupa saran.
+- **Pemeriksaan cetak** (bleed, resolusi, cakupan tinta dan jumlah pelat) muncul di kartu saat Anda mengaktifkan **Preflight cetak** di **Pengaturan**, di bagian **Opsi tambahan**. Di alat lain, kartu ini hanya muncul jika pengaturan itu aktif. [Ekspor file](/info/exporting.html) menjelaskannya.
 :::
 
 <!--i:eti-monitor-->
 ## Mempresentasikan
 
-Dokumen Lolly Design yang terdiri dari artboard adalah deck. Tekan **Present** di bilah atas dan setiap artboard menjadi slide layar penuh, sesuai urutan artboard di kanvas.
+Atur menu di samping nama dokumen ke **Slide**, lalu tekan **Presentasikan**. Setiap artboard menjadi slide layar penuh. Buka slide ini, tambahkan artboard, lalu presentasikan.
 
-Tombol bertuliskan **Preview** sampai **Design outcome** dokumen menjadi **Slides**. Deck berjalan pada salinan artboard yang telah dirender, jadi keluar dari deck mengembalikan Anda ke tempat semula.
-
-Panah di samping **Present** membuka **Present from this slide**, **Speaker view**, **Present with camera**, **Narrate**, **Auto-advance slides**, **Loop the deck (kiosk)** dan **Export slides as video**.
+::: try afternoon-slide
+:::
 
 | Tombol | Fungsinya |
 |---|---|
-| **Space**, `→`, **Page Down** | Langkah atau slide berikutnya (atau klik strip di tepi kanan) |
-| `←`, **Page Up** | Kembali (atau klik strip di tepi kiri) |
-| **Home**, **End** | Slide pertama atau terakhir |
-| `O` | Ikhtisar: setiap artboard dalam susunan kanvas Anda; klik salah satunya untuk membukanya |
-| `S` | Tampilan pembicara: slide saat ini, slide berikutnya, catatan dan jam di jendela kedua |
-| `B` | Layar hitam; tombol apa pun mengembalikan slide |
-| `F` | Kembali ke layar penuh |
-| `K` | Jeda atau mulai ulang deck kios |
-| **Escape** | Kembali satu tingkat: ikhtisar ke deck, deck ke editor |
+| **Spasi** atau `→` | Langkah atau slide berikutnya |
+| `←` | Kembali |
+| `S` | Tampilan pembicara dengan slide berikutnya, catatan Anda dan jam |
+| `O` | Ikhtisar semua slide |
+| `B` | Layar hitam |
+| **Escape** | Kembali ke editor |
 
-Bilah kontrol kecil muncul saat Anda menggerakkan penunjuk dan tersembunyi saat Anda berhenti. Jika browser memblokir pop-up pembicara, tampilan pembicara terbuka sebagai panel di atas deck. Catatan dimiliki setiap artboard dan tidak pernah muncul di slide.
+::: details Tombol lain dan usapan di layar sentuh
+Panah di samping **Presentasikan** membuka tampilan pembicara, narasi, maju otomatis, pengulangan untuk kiosk dan ekspor video.
 
-Di layar sentuh, usap ke kiri untuk langkah atau slide berikutnya dan ke kanan untuk kembali. Transisi **Slide** atau **Fade** mengikuti jari Anda dan selesai saat Anda melepasnya. Transisi **Cut**, **Morph** atau **Fly between artboards** diputar penuh saat Anda melepasnya. Usapan pendek dan lambat tidak mengubah apa pun. Kotak halaman web, kontrol video, kotak yang dapat digulir dan teks terpilih mempertahankan gesturnya sendiri, jadi usapan tidak pernah dimulai pada elemen tersebut. Gulir vertikal dan cubit untuk zoom bekerja seperti biasa. Dengan pengurangan gerakan, slide tetap berubah tetapi tidak mengikuti jari Anda.
+**Page Down** dan **Page Up** juga bergerak maju dan mundur, dan **Home** serta **End** membuka slide pertama dan terakhir. `F` kembali ke layar penuh dan `K` menjeda presentasi kiosk. Jika browser memblokir pop-up pembicara, tampilan pembicara terbuka di atas presentasi. Catatan tidak pernah muncul di slide.
 
-- **Langkah pemunculan.** Klik kanan kotak dan pilih **Reveal at step 1**, **2** atau **3** alih-alih **Always visible**. Kotak muncul saat Anda maju ke langkahnya. Kotak dengan angka yang sama muncul bersama.
-- **Kios.** Beri artboard **Length** dan deck bertahan di sana selama durasi itu, lalu maju, dengan bilah kemajuan tipis. Tambahkan `kiosk` ke tautan untuk mengulang deck setelah selesai, untuk papan informasi.
-- **Tumpukan sub-slide.** Klik kanan artboard dan pilih **Stack under the previous slide** untuk menjadikannya langkah dari slide tersebut. Ikhtisar menampilkan satu kartu, dan baris **Stack** Inspector menyebutkan slide mana yang memiliki artboard itu.
-- **Morph.** Saat dua slide berurutan sama-sama memuat kotak dengan nama **Morph match** yang sama (seperti `hero`), transisi memindahkan, mengubah ukuran dan mewarnai ulang kotak itu alih-alih memotong langsung. Transisi **Morph** untuk seluruh deck melakukan hal yang sama pada setiap pasangan yang cocok.
-- **Narasi.** **Speaker notes** setiap artboard dapat dibacakan. Di bagian **Document** Inspector, pilih **Voice**, jika perlu suara kedua untuk **Blend with**, **Speed** serta **Lead-in** dan **Tail** dalam milidetik. **Show captions when presenting** menampilkan kata-kata saat diucapkan. Suara berjalan di perangkat Anda. Catatan yang sama menjadi soundtrack ekspor video, audio slide dalam ekspor PowerPoint dan film bernarasi dalam [paket SCORM](/info/create/exporting.html#scorm-course-packages).
+Usap ke kiri untuk langkah berikutnya dan ke kanan untuk kembali. Kotak halaman web, kontrol video, kotak yang bisa digulir dan teks yang dipilih mempertahankan gerakannya sendiri. Jika pengurangan gerakan aktif, slide berganti tanpa mengikuti jari Anda.
+:::
 
-Deck juga berupa tautan. `?present` membuka deck dan `s=` memilih slide: posisi, id artboard atau `id.step` untuk langkah pemunculan. Alamat mengikuti slide saat ini, jadi tautan yang Anda kirim terbuka pada slide itu. [Parameter URL yang dicadangkan](/info/url-parameters.html#what-happens-on-open) mendokumentasikan keduanya.
+::: details Langkah bertahap, morf, presentasi kiosk dan narasi
+- **Langkah bertahap.** Klik kanan sebuah kotak dan pilih **Tampilkan pada langkah** 1, 2 atau 3. Kotak dengan nomor yang sama muncul bersamaan.
+- **Kiosk.** Beri artboard nilai **Panjang** dan presentasi akan berlanjut setelah waktu itu. **Ulangi dek (kiosk)**, atau `kiosk` di tautan, memulai lagi presentasi setelah selesai.
+- **Tumpukan.** Klik kanan sebuah artboard dan pilih **Tumpuk di bawah slide sebelumnya** agar artboard itu menjadi langkah dari slide tersebut.
+- **Morf.** Beri sebuah kotak nama **Kecocokan Morf** yang sama di dua slide. Kotak itu bergerak, berubah ukuran dan berganti warna di antara keduanya.
+- **Narasi.** Lolly membacakan **Catatan pembicara** setiap artboard, di perangkat Anda. Atur **Suara**, suara kedua di **Padukan dengan**, **Kecepatan**, **Awalan** dan **Akhiran** di bagian **Dokumen** pada Inspektor. **Tampilkan teks saat presentasi** menampilkan kata-katanya. Catatan yang sama menjadi suara video, audio slide di file PowerPoint dan film di [paket SCORM](/info/exporting.html#scorm-course-packages).
+:::
 
-**Present with camera** menempatkan kamera Anda, logo dan keterangan nama di atas slide, dengan kontrol pribadi dan adegan tersimpan; lihat [Presentasi dengan kamera](/info/presenting.html). Kotak **Web page** dapat mengambil alih kendali clicker selama presentasi saat Anda mengaktifkan **Make interactive** di Inspector-nya. Pada langkah **Focus on click**, Up dan Down mengontrol halaman sementara Next melanjutkan deck. [Halaman langsung yang mengambil alih clicker](/info/interactive-pages.html) membahas gaya fokus, titik henti gulir dan persetujuan situs.
+::: details Tautan ke slide, kamera Anda dan halaman web langsung
+- Tambahkan `?present` ke tautan untuk membuka presentasi, dan `s=` untuk memilih slide berdasarkan posisi, id artboard atau `id.step`. Alamatnya mengikuti slide yang sedang Anda buka. [Parameter URL yang dicadangkan](/info/url-parameters.html#what-happens-on-open)
+- **Presentasi dengan kamera** menampilkan kamera, logo dan nama Anda di atas slide. [Presentasi dengan kamera](/info/presenting.html)
+- Kotak **Halaman web** dapat menerima clicker saat **Jadikan interaktif** aktif. [Halaman langsung yang menerima clicker](/info/interactive-pages.html)
+:::
 
 <!--i:eti-map-pin-->
 ## Ke mana selanjutnya
 
-- **[Teks di Lolly Design](/info/text-composition.html)**: menyunting teks di kanvas, mengalirkan artikel melalui bingkai dan tipografi.
-- **[Menganimasikan](/info/animating.html)**: keyframe, kedalaman, kamera adegan dan lapisan Lift.
-- **[Lolly Chart](/info/chart.html)**: tabel yang digambar sebagai grafik vektor, statistik, 3-D atau sinematik, yang dimuat kotak seperti alat lainnya.
-- **[Impor desain](/info/design-import.html)**: membuka file Figma, Penpot, Illustrator, InDesign, Affinity dan DXF sebagai kotak yang dapat disunting, serta garis waktu penyuntingan sebagai urutan.
-- **[Bagikan desain dengan aturan](/info/create-a-tool.html)**: mengubah dokumen Lolly Design menjadi alat yang hanya memiliki input pilihan Anda.
-- **[Ekspor file](/info/exporting.html)**: format, ukuran, satuan cetak dan video.
+- [Teks di Lolly Design](/info/text-composition.html): bingkai teks, kolom dan tipografi.
+- [Impor desain](/info/design-import.html): buka file Figma, Penpot, Illustrator, InDesign dan Photoshop.
+- [Bagikan desain dengan aturan](/info/create-a-tool.html): ubah desain menjadi alat untuk tim Anda.
+- [Ekspor file](/info/exporting.html): format, ukuran dan cetak.

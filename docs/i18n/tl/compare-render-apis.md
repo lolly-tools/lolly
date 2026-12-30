@@ -1,8 +1,8 @@
 # Lolly at mga rendering API
 
-_Huling sinuri: 5 Nobyembre 2026._
+Gumagawa ang Lolly ng mga larawan mula sa mga template sa sarili mong computer, sa CI o sa server na kontrolado mo. Puwede mo itong gamitin kapalit ng hosted API tulad ng Bannerbear o Placid. Nasa [Lumipat mula sa hosted render API](/info/work-move-from-render-api.html) ang mga hakbang.
 
-Kung bumubuo ka ng mga larawan mula sa mga template sa pamamagitan ng API, sinasabi ng pahinang ito kung ano ang nagbabago kapag pinapatakbo mo ang paggawa sa sarili mong device, sa CI o sa server na kontrolado mo. Ibinibigay ng [Lumipat mula sa hosted na render API](/info/work-move-from-render-api.html) ang mga hakbang.
+_Huling sinuri: 5 Nobyembre 2026._
 
 <!--i:eti-award-->
 ## Ang mas mahusay na ginagawa ng mga hosted na rendering API
@@ -19,11 +19,11 @@ Kung iyon ang kaayusang gusto mo, mabuting piliin ang mga serbisyong iyon.
 <!--i:eti-home-->
 ## Ang ibinibigay sa iyo ng self-hosting
 
-- **Nananatili ang nilalaman mo sa mga system mo.** Nasa imprastrakturang pinili mo ang mga input, asset at output. Hindi kailangan ng serbisyo ang pag-render sa device o sa CI.
-- **Nasa tool ang mga patakaran.** Mula sa [design system](/info/brand-studio.html) mo ang mga kulay, type, logo at nakakandadong input, kaya ang pinapayagan mo lang ang kayang baguhin ng tumatawag. Inilalapat ng [Lolly Work](/info/compare.html#what-runs-where) ang visibility ng tool at mga input policy sa bawat request.
-- **Ang parehong tool saanman.** Nagre-render ang tool mula sa parehong mga input sa laptop, sa CI job o sa server. Puwedeng i-edit ng mga tao ang parehong tool sa app.
-- **Mga record na hawak mo.** [Mga render receipt](/info/work-renders.html#evidence-and-identity), audit trail at Content Credentials kung saan ka nag-configure ng pagkakakilanlan sa pagpirma.
-- **Open source at walang singil ayon sa paggamit.** Ikaw ang nagpapatakbo ng code at sarili mong imprastraktura lang ang binabayaran mo.
+- **Nananatili sa mga system mo ang content mo.** Naka-store ang mga input, asset at output sa imprastrukturang pinili mo. Hindi kailangan ng serbisyo ang pag-render sa device o sa CI.
+- **Nasa tool ang mga panuntunan.** Galing sa [design system](/info/brand-studio.html) mo ang mga kulay, typography, logo at naka-lock na input, kaya ang pinapayagan mo lang ang mababago ng tumatawag. Ipinapatupad ng [Lolly Work](/info/compare.html#what-runs-where) sa bawat request ang visibility ng tool at mga patakaran sa input.
+- **Parehong tool kahit saan.** Mula sa parehong mga input nagre-render ang tool sa laptop, sa CI job o sa server. Puwedeng i-edit ng mga tao ang parehong tool sa app.
+- **Mga talang ikaw ang may hawak.** [Mga render receipt](/info/work-renders.html#evidence-and-identity), audit trail at Content Credentials kung saan ka nagtakda ng pagkakakilanlan sa pag-sign.
+- **Open source at walang metro.** Ikaw ang nagpapatakbo ng code at sariling imprastruktura mo lang ang binabayaran mo.
 
 Inaako mo ang gawaing ginagawa ng mga serbisyong iyon para sa iyo. Kailangan ng pangmatagalang server ang persistent na database at storage ng output. Kailangan ng mga tool na nangangailangan ng browser ang Chromium worker. Inilalarawan ng [I-install ang Lolly Work](/info/work-install.html) ang dalawa.
 

@@ -1,573 +1,338 @@
 # Invite people and handle requests
 
-Invite people to Lolly Work, and answer requests to join or for access. Lolly Work sends no
-email: it gives you a personal link and a ready-to-send message to send yourself by chat or email.
+Send one link to a whole team, or a personal link to each person. Lolly Work sends no email, so you copy
+the link and send it yourself.
 
-::: timeline
-- <!--i:usercheck--> **Invite an address.** From the console's People view for the whole workspace, or from a project's People panel in Lolly.
-- <!--i:link--> **Send the link.** Copy the invite link or the ready-to-send message, and send it yourself.
-- <!--i:globe--> **They open the link.** The page says who invited them and to what, and shows the address to sign in with.
-- <!--i:check--> **They sign in with that address.** Lolly Work accepts the invitation and opens the project, or the workspace.
+![The People page in the console: names, roles and groups](shots/people-directory.svg)
+
+::: steps
+- <!--i:eti-users--> **Open People.** In the console, or on a project in Lolly.
+- <!--i:eti-link--> **Create the link.** Choose the groups or the project role.
+- <!--i:eti-mail--> **Send the link.** **Copy message** gives you text to paste in chat or email.
+- <!--i:eti-badge-check--> **They sign in.** The workspace or the project opens.
 :::
 
 <!--i:eti-grid-->
-## Two ways to invite
+## Ways to invite
 
-| | Workspace invitation | Project invite |
-|---|---|---|
-| Where | **Invite people** on the console's People view, `lw invite add`, or `POST /api/v1/invitations` ([API](api.md#invitations)) | **People with access** in Lolly's Share dialog or Team projects view, or `POST /api/v1/projects/:id/invite` |
-| Who | holders of `user.invite` (admins and owners by default) | managers of the project, within the [invite policy](#invite-policy) |
-| Gives | admission, plus optional local groups | admission, plus a role on the project |
-| An address that already has an account | joins the ticked groups at once (`status: "applied"`) | becomes a project member at once (`added`) |
-
-To bring in a whole team at once, send [one link for many people](#one-link-for-many-people)
-instead of a list of addresses.
-
-Both write one invitation per address. An address has at most one active invitation, and
-every project that invites it is added to that same invitation.
-
-**People from a partner company** join through a partner programme instead. Its **Add people**
-takes a pasted list or a CSV, and **Domains** admits people with a verified address at a
-partner's proved domain, with no invitation each
-([Partner programmes](partner-programmes.md#add-people)).
-
-**Which account holds an address.** An address belongs to an account only when the account has
-proved it holds the address: by a sign-in whose provider verified the address, by a source the
-operator vouches for (the reverse proxy, or a provider set to `emailVerification: "trusted"`) or by
-an accepted invitation for that address. A project invite also counts an account provisioned with no
-sign-in yet. When a sign-in only claimed the address, the address is treated as having no account.
-It gets an invitation, which a verified sign-in must accept.
-
-<!--i:eti-building-->
-## Invite people to the workspace
-
-An invitation is for one address, stored lowercased, with optional local groups and an
-optional end date of at most 366 days. Inviting an address that has an active invitation
-returns that invitation unchanged. To change its groups or end date, revoke the invitation and
-invite again.
-
-At each sign-in, while `idp.admission.invitations` is not `false`, the server looks up the
-active invitation for the email:
-
-- A pending invitation admits a verified email until its end date. An expired or revoked
-  invitation admits nobody: the reason is `not-invited` unless a list admits the person.
-- On the first admitted sign-in the invitation is marked accepted, and its groups are added to
-  the person's local groups. A provider group or role group that an owner named, and that is
-  not yet in the local registry, is created there. This happens once: if an admin later
-  removes the person from a group, the next sign-in does not add the group back.
-- Groups go only to an account created after the invitation. An older account keeps its own
-  groups, and the acceptance records `groupsNotApplied: "existing-account"`.
-- An accepted invitation admits that email until someone revokes the invitation. Revoking blocks
-  the person's next sign-in unless `emails` or `domains` admit them.
-- An unverified email never takes an invitation.
-- With no `idp.admission` block everyone is admitted, and a verified invited email still gets
-  its invitation's groups at the first sign-in.
-
-::: warning Revoking an invitation does not end an open session
-An open session stays open. Disable the person to end the session.
+::: cards
+- <!--i:eti-users--> **[One link for many people](#one-link-for-many-people)** For a whole team. Each person makes their own account.
+- <!--i:eti-mail--> **[A workspace invitation](#invite-people-to-the-workspace)** For one address, with the groups you choose. Admins and owners can send one.
+- <!--i:eti-folder-shared--> **[A project invite](#invite-people-to-a-project)** For one address, with a role on the project. The project's managers can send one.
 :::
 
-Groups on an invitation have the same controls as editing a person's local groups:
+People from a partner company join through a [partner programme](partner-programmes.md#add-people).
 
-- The inviter needs `grant.edit` as well as `user.invite`, and each group must be in the local
-  registry.
-- No group may map to a role above the inviter's own. An owner group is owner-only, and so is
-  a group holding a grant for an owner-only action.
-- An address that belongs to an account joins the groups at once, under the same controls.
-  This is refused for your own account and for a disabled account. An owner's account is
-  refused too, unless an owner is inviting.
-- Only an owner may name a provider group or role group that is not in the registry. This is
-  how a second owner joins an instance whose provider sends no groups: an owner invites them
-  into the owner group, which the console offers to owners.
-- Only an owner may revoke an accepted invitation that belongs to an owner.
+::: details Commands, permissions and existing accounts
+- **Workspace invitation:** `lw invite add`, or `POST /api/v1/invitations` ([API](api.md#invitations)).
+  Holders of `user.invite` can send one: admins and owners by default. Someone with an account joins the
+  ticked groups at once.
+- **Project invite:** `POST /api/v1/projects/:id/invite` ([API](api.md#projects-and-sessions)). Managers of
+  the project can send one, within the [invite policy](#invite-policy). Someone with an account joins the
+  project at once.
+- An address has one active invitation at most. Every project that invites the address is added to that
+  invitation.
+:::
 
-Erasing an account deletes the invitation it accepted, and any other invitation for that
-address when no other account has the address. Nothing then admits the erased address.
+::: details Which account an address belongs to
+An account has an address when one of these is true:
+
+- the sign-in provider verified the address;
+- the address came from a source the operator trusts: the reverse proxy, or a provider set to
+  `emailVerification: "trusted"`;
+- the account accepted an invitation for the address;
+- the account was provisioned and nobody has signed in to it yet.
+
+In every other case the address gets an invitation, and a verified sign-in must accept the invitation.
+:::
 
 <!--i:eti-users-->
 ## One link for many people
 
-An invite link is one address that many people create an account through. Send the link to a
-group chat or put the link in a calendar invite, and each person signs in with their own
-account. You need no list of addresses.
+Send one link to a group chat or a calendar event. Invite links come with the release after %work{version}.
 
 ::: steps
-- <!--i:eti-users--> **Open People in the console.** The **Invite link** card is above the email form.
-- <!--i:eti-link--> **Set the limits and create the link.** Choose when the link expires and, if you want, the maximum number of accounts.
-- <!--i:eti-mail--> **Copy and send the link.** One message in the team's chat is enough.
+- <!--i:eti-users--> **Open People in the console.** Find the **Invite link** card.
+- <!--i:eti-sliders--> **Set the limits.** Choose **Expires in** and, if you want, **Maximum accounts**.
+- <!--i:eti-link--> **Press Create link.** Paste the link in your team's chat.
 :::
 
-Under **Name and groups** you can give the link a name, which only admins see, and choose the
-local groups that everyone who joins gets.
+| Limit | How it works |
+|---|---|
+| End date | 7 days unless you choose another date, and at most 366 days |
+| Maximum | 1 to 10,000 new accounts, or no limit |
+| Changes | A new end date or maximum keeps the same address |
+| **Turn off** | The link stops at once. People who joined keep their accounts |
 
-**What a person sees.** The page says who invited them and shows one button for each sign-in
-that this workspace accepts, for example Google and GitHub. They sign in, their account is made
-and the workspace opens. Someone who has an account already is signed in as usual and takes no
-place on the link.
-
-**The limits.** Every link ends: after 7 days unless you choose otherwise, and at most 366 days.
-The maximum counts new accounts, from 1 to 10,000. When the last place is taken, the page says
-that the link is full. You can change the maximum or the end date at any time, and the address
-stays the same. **Turn off** stops the link at once, and people who joined keep their accounts.
-Where every member may invite, a link from someone without the `user.invite` permission lasts at
-most `policy.invites.maxTtlHours`.
-
-**Who can make one.** Anyone who may invite new people under the [invite policy](#invite-policy),
-which is admins and owners by default. To let a brand manager make links, give them the
-`user.invite` permission ([roles and grants](permissions.md)). A person with that permission sees
-and changes every link; anyone else sees only their own.
+Under **Name and groups**, choose the groups that everyone who joins gets.
 
 ::: warning Email and password sign-in does not work through an invite link
-A link in a chat proves nothing about an address, so an invite link starts only the sign-ins
-that verify an address, such as Google, GitHub or your own OpenID Connect provider. The page tells
-everyone else to ask for an email invitation. A workspace that has only email and password
-sign-in does not offer invite links.
+An invite link needs a sign-in that verifies an address, such as Google, GitHub or your own OpenID Connect
+provider. Invite everyone else by email.
+:::
+
+::: details Who can make an invite link
+Anyone who may invite new people under the [invite policy](#invite-policy): admins and owners by default. To
+let a brand manager make links, give them `user.invite` ([roles and grants](permissions.md)). A person with
+`user.invite` sees and changes every link, and anyone else only their own. Where every member may invite, a
+link from someone without `user.invite` lasts at most `policy.invites.maxTtlHours`.
 :::
 
 ::: details What an invite link checks each time
-- `policy.invites.domains` applies: with a domain list, the address a person signs in with must be
-  at one of those domains. A second address on a GitHub account does not count here.
-- A link gives an ordinary account. It cannot give a group with a role above author, a group
-  with wider permissions or a partner programme's group. Invite those people by email.
+- With a list in `policy.invites.domains`, the sign-in address must be at one of those domains. A second
+  address on a GitHub account does not count here.
+- A link cannot give a group with a role above author, a group with wider permissions or a partner
+  programme's group. Invite those people by email.
 - Changing a link needs the same rights over its groups as making one.
-- A link pauses while the person who made the link is disabled or may no longer invite people or
-  give its groups, and while `idp.admission.invitations` is `false`.
-- Each person who joins gets an ordinary accepted invitation, marked **Invite link** in the
-  Invitations table. Revoke the invitation to stop that person signing in. They cannot use the
-  link to come back, also not with another address that was on their invitation.
-- [Erasing an account](account-lifecycle.md) also deletes that record. The person can then join
-  again while the link works. The place they took stays taken.
-- Opening the page takes no place, so a chat preview does not use up the link.
+- A link pauses while its maker is disabled or may no longer invite people or give its groups, and while
+  `idp.admission.invitations` is `false`.
+- Someone who already has an account is signed in and takes no place. Opening the page takes no place.
+- Each person who joins has an accepted invitation, marked **Invite link** in the Invitations table. Revoke
+  the invitation to stop that person signing in. They cannot come back through the link.
+- [Erasing an account](account-lifecycle.md) deletes that invitation, so the person can join again while the
+  link works. The place they took stays taken.
 :::
 
 ### Invite people to a tool
 
-In a tool, open **Share**, then **Invite new people**. This makes an invite link that opens the
-tool with your settings after the person has made their account. Choose when the link expires and,
-if you want, the maximum number of accounts.
+::: try crew-avatar business-card crew-chart
+:::
 
-A [guest link](sharing.md#guest-links-in-a-browser) can do both jobs. When you make one, tick
-**Allow visitors to create an account** under **Guest access**. A visitor then works as a guest or
-makes an account. The account stays after the guest link ends, and turning off the guest link also
-stops new accounts.
+In Lolly on your workspace, open a piece, choose **Share**, then **Invite new people**. The link opens the
+same tool and settings after the person has made an account. A tool that only some groups may use cannot be
+shared this way.
 
-A tool that only some groups may use cannot be shared this way, because a new person would not be
-in those groups. These links are in the console's list too, with the tool they open.
+To let people try the tool first, make a [guest link](sharing.md#guest-links-in-a-browser) and tick
+**Allow visitors to create an account**. The account stays after the guest link ends.
+
+<!--i:eti-building-->
+## Invite people to the workspace
+
+In the console, open **People** and choose **Invite people**. Enter the addresses, tick the groups each
+person joins and choose when the invitation ends, up to 366 days. Then copy the message for each person.
+
+::: warning Revoking an invitation does not end an open session
+Revoking blocks the next sign-in. To end the session too, disable the person.
+:::
+
+::: details What an invitation does at sign-in
+- A pending invitation admits a verified email until its end date. An expired or revoked invitation admits
+  nobody. An unverified email never uses an invitation.
+- The first sign-in accepts the invitation and adds its groups, once. If an admin later removes a group, the
+  next sign-in does not add the group back.
+- An account older than the invitation keeps its own groups.
+- An accepted invitation admits that email until someone revokes the invitation. Then only a listed address
+  or domain admits the person ([who may sign in](identity.md#who-may-sign-in)).
+- With no `idp.admission` block everyone is admitted, and an invited person still gets the groups.
+- With `idp.admission.invitations` set to `false`, sign-in ignores invitations.
+- To change the groups or the end date, revoke the invitation and invite again.
+- Erasing an account deletes its invitations, so nothing admits the erased address.
+:::
+
+::: details Who may give which groups
+- Adding groups needs `grant.edit` as well as `user.invite`. Each group must be a local group.
+- Nobody can give a group with a role above their own. Only an owner can give an owner group, or a group
+  with an owner-only permission.
+- An address with an account joins the groups at once, except your own account, a disabled account and, for
+  anyone but an owner, an owner's account.
+- Only an owner can add a provider group or role group that is not a local group yet. An owner adds a second
+  owner this way when the provider sends no groups.
+- Only an owner can revoke an accepted invitation that belongs to an owner.
+:::
 
 <!--i:eti-folder-shared-->
 ## Invite people to a project
 
-In Lolly, **People with access** lists the people on a project and **Invite by email** adds
-more. The request is `POST /api/v1/projects/:id/invite` with `{"emails": [...], "role":
-"viewer" | "commenter" | "editor" | "manager", "passwordSetup": false}`, from a manager of the
-project. Each address gets one result:
+In Lolly, open the project's **People** and go to **Invite by email**. Enter the addresses, choose Viewer,
+Commenter, Editor or Manager, then send each new person their link with **Copy invite message**.
 
-| Result | Meaning |
-|---|---|
-| `added` | The address belongs to an account, which becomes a member now and finds "*name* shared *project* with you" in their inbox. |
-| `invited` | The address has no account yet. An invitation with the project is created, or the address's open invitation gains the project. The result includes `invitationId`, the address's own invite link for this project (`link`) and the end date (`expiresAt`). |
-| `already` | The person already has this role or a higher one, or owns the project. |
-| `refused` | With a `reason`, listed below. |
-
-For `invited`, the person joins every project on the invitation at their first sign-in. Each
-entry applies only while the person who added the project is still an enabled account that
-manages that project and may still invite people, and while the policy still gives the role.
-An entry that fails is skipped and audited (`invite.project.skip`), so removing or offboarding
-a manager also stops their pending invitations.
-
-Inviting again with a higher role raises the role. Only the members route lowers a role
+Someone who has an account joins at once and gets a notice in their inbox. Inviting again with a higher role
+raises the role. To lower a role, change the role in the members list
 ([Team projects](team-projects.md#people-and-roles)).
 
 ::: details Refusal reasons
-- `invalid-email`.
-- `account-disabled`, shown only to a caller who holds `user.invite`.
+- `invalid-email`: the address is not an email address.
+- `account-disabled`: the account is disabled. Shown only to people with `user.invite`.
 - `invites-not-allowed`: the invite policy does not let you invite new people.
-- `domain-not-allowed`.
-- `invitations-off`: `idp.admission.invitations` is `false`, so sign-in would never read an
-  invitation.
-- `invitation-accepted`: the address's invitation was already used. Shown only to a caller who
-  holds `user.invite`; everyone else reads `unavailable`.
-- `invitation-changed`: someone else changed the invitation at the same moment; try again.
+- `domain-not-allowed`: the policy does not list the address's domain.
+- `invitations-off`: `idp.admission.invitations` is `false`.
+- `invitation-accepted`: the invitation was already used. People without `user.invite` see `unavailable`.
+- `invitation-changed`: someone changed the invitation at the same moment. Try again.
 :::
 
-Which addresses have an account is directory knowledge that members do not otherwise get.
-A caller without `user.invite` is never told that an account is disabled: that address is
-handled as if it had no account. Such a caller may send at most 100 addresses an hour
-(`429 RATE_LIMITED`), counted per server process. Sharing still shows them who has an account,
-because that person appears on the project. The hourly limit stops anyone running this over a
-list.
-
-The inbox message goes out once, when the person is first added. Raising their role sends
-nothing, and removing and re-adding them never brings back a dismissed message. Each person
-may send at most 200 of these messages a day. Past that, the person is still added and the
-audit row records the message as held.
-
-**The message to send and landing preview.** The response includes `link`, the project's address in Lolly
-(`<baseUrl>/#/team/project/<projectId>`, or `<appUrl>/...` when `instance.appUrl` is set), and
-`message`: the workspace name, the inviter's name, the sign-ins on offer and
-`instance.inviteNote`. Before you send the link, the invite sheet previews what the recipient sees first on the landing screen alongside a ready-to-copy message. Each invited address gets **Copy invite message** in the People panel:
-the inviter, the project and the role, the invite link on its own line, which sign-ins to use
-("Sign in as … with Google or GitHub."), "Open the link to set your password." when the link
-may set one, the end date and the invite note. Someone who is already a member can use the
-plain project `link`.
-
-**Pending invitations.** Managers see the project's pending invitations in the People panel,
-each with its end date, whether it was opened and who invited the person, and the actions
-**Copy link**, **Copy message**, **New link** and **Revoke**. An invitation that expired in
-the last 30 days stays listed as Expired with **Invite again**.
-
-**Withdrawing.** `DELETE /api/v1/projects/:id/invitations/:invitationId` takes the project off
-the invitation. When a project invite created the invitation (`createdVia: "project"`) and no
-project is left on it, the invitation is also revoked and no longer admits the address. An
-invitation made in the console only loses the project. An admin decides in People whether that
-invitation still admits the person. This route never revokes an invitation accepted in the
-meantime.
-
-::: details When a pending invitation leaves a project's list
-**No one is listed twice.** When a person becomes a member or the owner of a project, by an
-invite, by accepting an invitation for another of their addresses or by a transfer, the
-project comes off any pending invitation for an address they hold. A project-made invitation
-left with no projects and no groups is revoked. Both are audited (`invite.project.remove`,
-`invite.revoke`, with `via: "membership"`). Two invitations stay open with the project gone:
-one made in the console, and one for an account that has not signed in yet, which may be how
-that person gets in the first time.
-
-A person can also hold an invited address without accepting anything, for example by adding a
-sign-in for that address from their profile. The members list hides such an invitation only
-while accepting it would change nothing. When it gives a higher role than the person has on
-the project, it stays listed: their next sign-in with that address raises them to that role.
-A manager who does not want that withdraws the invitation.
+::: details Limits and offboarding
+- Without `user.invite`, a person may invite 100 addresses an hour (`429 RATE_LIMITED`) and is never told that
+  an account is disabled.
+- A person may send 200 "shared with you" notices a day. After that, people are added without a notice.
+- A project on an invitation applies only while the person who added the project still has an account, manages
+  the project and may invite people. Offboarding a manager therefore stops their pending invitations
+  (audited as `invite.project.skip`).
 :::
 
 <!--i:eti-link-->
-## Invite links
+## Personal links
 
-Every pending invitation has a personal link, `<baseUrl>/l/invite/<token>`, and each project
-on the invitation has a link of its own. Admins copy the workspace link from the console's
-Invitations table (**Copy link**, or **Copy message**). Managers copy a project's link from
-that project's People panel in Lolly.
+Each pending invitation has a personal link. The link alone admits nobody: the person signs in with the
+invited address. The page shows who invited them, the project and role, part of the address, the end date
+and the sign-in buttons.
 
-The link identifies the invitation and never admits anyone by itself. The person still signs
-in with the invited address. The token is signed, not stored ([the
-API](api.md#invite-links-and-access-requests)), so every inviter who added a project to an
-invitation can copy a working link at any time.
-
-**The invite page.** Opening a link shows a page with no script. It says who invited the
-person, to which project and with which role, which address to use and when the invitation
-ends:
-
-- The heading shows the inviter and the project ("Ana invited you to Brand refresh"), or the
-  workspace for a workspace link ("Ana invited you to Example Studio"). Each link shows its own
-  project only, never the other projects on the invitation. An archived project is shown as a
-  workspace invite.
-- A line explains the role: "On Example Studio, as an Editor. Editors can open and save work
-  in Brand refresh."
-- The address is masked: "Sign in with the address this invitation was sent to:
-  an•••@example.com". A screen reader hears "an address at example.com that starts with an".
-- The end date, as a relative time and a UTC date ("Ends in 30 days (2 Nov, UTC).").
-- One button per sign-in: **Set a password** first when the link may set one, then one button
-  per OpenID Connect or GitHub provider, then **Sign in with email and password** when the
-  address already has a password.
-- When GitHub is configured, a line saying that every verified address on the GitHub account
-  counts.
-- `instance.inviteNote`, when set, for example which sign-ins to use when an organisation
-  blocks Google.
-- Inside an in-app browser (a mail, chat or social app's own web view, where Google sign-in
-  can fail), a hint to open the link in Safari or Chrome, with the link to copy.
-
-The page never contains the full invited address, the inviter's email, the project name in
-the `<title>` (always "Invitation to" and the instance name) or `og:` and `twitter:` preview
-tags, so a link pasted into a chat shows no useful preview. Reading the page changes nothing:
-a link preview or a mail scanner that fetches the page does not mark the invitation opened.
-Pressing a sign-in button marks the invitation opened.
-
-::: details What the invite page shows in each state
-| State | Status | The page |
-|---|---|---|
-| Pending, signed out | 200 | the invite page above |
-| Pending, signed in with the invited address | 200 | "You are signed in as …" and **Join Brand refresh** (**Accept invitation** for a workspace link), which accepts and opens the project |
-| Pending, signed in as another account | 200 | "You are signed in as another account", sign-in buttons that ask for an account, and [Use this account instead?](#using-another-account) |
-| Accepted by the reader | 200 | "You are already in" and **Open Brand refresh** |
-| Accepted by someone else, or signed out | 200 | "This invitation was already used", with **Sign in** |
-| Ended (pending past its end date) | 410 | "This invitation has ended. … Ask Ana for a new link." |
-| Unknown, malformed, revoked or replaced | 410 | "This link no longer works", the same page for every cause |
-:::
-
-**Signing in from the page.** A sign-in button posts to `POST /api/auth/invite`. The server
-records the first opening (`invite.open`), then starts that sign-in with the invitation held
-in the signed `state` the provider hands back. The token itself never goes to the provider.
-An OpenID Connect provider also gets `login_hint` with the invited address, so its account
-picker offers the right account first. GitHub takes no hint. The email and password form says
-which address to use but does not fill the address in. When the sign-in comes back:
-
-- **The address matches.** The sign-in finishes, the invitation is accepted and Lolly opens
-  on the project (`/#/team/project/<id>`), or on `/` for a workspace link.
-- **Another address, not admitted.** The page "This is not the invited account" (403) shows
-  both addresses (the invited one masked) and offers **Use a different account** and [Ask to
-  use this account](#using-another-account). No account is written. The audit log gets
-  `auth.denied` (reason `not-invited`, with `invitationId`) and `invite.wrong-account` with
-  `admitted: false`.
-- **Another address that is admitted anyway** (already a member). The person is signed in and
-  sees the signed-in wrong-account page (200) instead of the app, with `invite.wrong-account`
-  and `admitted: true`.
-
-If the invitation was revoked, replaced or accepted by someone else while the person was at
-the provider, the sign-in finishes as a plain one and opens `/`.
+| Action | Result |
+|---|---|
+| **Copy link**, **Copy message** | the same working link, for as long as the invitation is open |
+| **New link** | every earlier link stops. Use this when a link went to the wrong person |
+| **Invite again** | a new invitation and link for an address whose invitation ended |
+| **Revoke** | the project comes off the invitation, or in the console the whole invitation ends |
 
 ### Setting a password from the link
 
-For people who sign in with [email and password](identity.md#email-and-password), an admin or
-owner can let the invite link set the password. One link then replaces an invitation and a
-password link. The tick is **Can set a password** on **Invite people** in the console and on
-Lolly's invite form. It is offered only to an admin or owner while a `password` entry is
-configured, and it starts ticked when every address on the invite is at a domain in
-`policy.invites.passwordDomains`.
-
-The invite page then shows **Set a password** first. Pressing it works only when all of these
-hold at that moment:
-
-- a `password` entry is still configured;
-- the invitation is pending and has not ended;
-- the address has no password yet;
-- the person who copied the link could still issue a password link for the address, under the
-  same rules as **Copy sign-in link** (addresses with owner access, a disabled or demoted account).
-
-Two people who copy the link of one invitation get two different links, and each does no more than
-its own copier may do. A link from a project manager opens the invitation and leaves out **Set a
-password**. So does a link copied before this rule arrived, and copying the link again fixes that.
-
-The server then issues a one-time password link valid for an hour (audited as
-`auth.password.link.issue` with `via: "invitation"`) and shows the set-password form,
-including the optional name. Setting the password signs the person in and opens the project.
-If any check fails, the invite page shows "This invitation can no longer set a password. Sign
-in another way, or ask Ana for a sign-in link."
+For people who use [email and password](identity.md#email-and-password), an admin or owner can tick
+**Let them set a password from the invite link**. One link is then enough.
 
 ::: warning Send a password-setting link privately
-Until a password is set, whoever holds the link can set a password for the address. Send the
-link to the person directly, not in a shared channel. Once a password exists, the link offers only the
-ordinary sign-ins.
+Until a password is set, anyone with the link can set one. Send the link to the person, never to a shared
+channel.
 :::
 
-### New link and Invite again
+::: details When a link can set a password
+All of these must be true when the person presses **Set a password**:
 
-**New link** (in the console, or on a pending row in a project's People panel) raises the
-invitation's link version. Every earlier link, from any project or the console, then shows
-"This link no longer works", and the invitation's "Opened" mark is cleared. Use **New link**
-when a link went to the wrong place. Each invitation gets at most 10 new links a day. The
-project route is `POST /api/v1/projects/:id/invitations/:invitationId/link`.
+- a `password` entry is configured;
+- the invitation is pending and has not ended;
+- the address has no password yet;
+- the person who copied the link could issue a sign-in link for the address.
 
-**Invite again** is for an expired or revoked invitation. It writes a new invitation for the
-same address, with the same projects (and in the console the same groups) and a new link. The
-console needs `user.invite` and the usual group controls; a project needs a manager who may
-invite new people (`POST /api/v1/projects/:id/invitations/:invitationId/reinvite`).
+A link that a project manager copied works for the invitation and leaves out **Set a password**. The form
+works for one hour. The tick starts on when every address is at a domain in `policy.invites.passwordDomains`.
+:::
 
-### GitHub addresses
+::: details New link and Invite again
+Each invitation gets at most 10 new links a day. **Invite again** in the console keeps the projects and
+groups and needs `user.invite`. On a project it keeps that project, and needs a manager who may invite new
+people. An expired invitation stays in the project's list for 30 days.
+:::
 
-A GitHub account often has several verified addresses, such as a personal primary address and
-a work address. For invitations only, a GitHub sign-in counts every verified address on the
-account (up to 10, never the `users.noreply.github.com` commit address). A person invited at
-their work address can sign in with a personal GitHub account that has the work address
-verified. The console shows "Accepted as" the primary address.
+::: details What the invite page shows in each state
+- **Signed in with the invited address:** a button to join the project, or **Accept invitation** for the
+  workspace.
+- **Signed in as another account:** the sign-in buttons and [Use this account
+  instead?](#using-another-account)
+- **Accepted by the reader:** "You are already in" and a button to open the project.
+- **Accepted by someone else, or signed out:** "This invitation was already used".
+- **Ended:** "This invitation has ended", with who to ask for a new link.
+- **Revoked, replaced or unknown:** "This link no longer works".
 
-Everything else uses only the primary address: the `emails` and `domains` lists, the address
-stored on the account and joining an existing person by email. A secondary address
-at a listed domain does not admit anyone. An account admitted through a secondary address
-stays admitted, device sign-ins included, while the invitation it accepted is not revoked.
+The page has no script and no preview tags, never shows the full address and hides other projects on the
+invitation. A chat preview or mail scanner does not mark the invitation opened. Inside another app's browser,
+where Google sign-in can fail, a hint asks the person to open the link in Safari or Chrome. Add your own line
+to the page with `instance.inviteNote`.
+:::
+
+::: details GitHub addresses
+For invitations, a GitHub sign-in counts every verified address on the account, up to 10. A person invited at
+work can use a personal GitHub account that has the work address. Everything else uses the primary address
+only: the `emails` and `domains` lists, the address on the account and joining an existing person by email.
+:::
+
+::: details When a pending invitation leaves a project's list
+When a person joins or owns a project, the project comes off any pending invitation for an address they have. A
+project-made invitation with nothing left on it is revoked. An invitation made in the console stays open, and
+so does one for an account that has not signed in yet. An invitation with a higher role than the person
+has stays in the list, and their next sign-in with that address raises the role. Revoke it if you do not want
+that.
+:::
 
 <!--i:eti-sliders-->
 ## Invite policy
 
-`policy.invites` decides who may invite **new** people and on what terms. The keys and their
-defaults are in [instance configuration](configuration.md#policy):
+`policy.invites` in the instance configuration sets who may invite **new** people: `owners`, `admins` (the
+default) or `members`. It also sets the allowed email domains, how long a project invitation stays open and
+which project roles people may give. [Every key and default](configuration.md#invitations-requests-and-sharing)
+is in the configuration guide.
 
-- `allow`: `owners`, `admins` (the default) or `members`. Inviting through a project also
-  needs manager on that project, whatever the tier.
-- `domains`: when not empty, a new address must be at one of these domains.
-- `maxTtlHours`: how long an invitation made from a project stays open. Adding a project to an
-  existing invitation keeps its end date, and the console sets its own. The limit also covers
-  [invite links](#one-link-for-many-people) from people without the `user.invite` permission.
-- `projectRoles`: which project roles may be given (by default all four: viewer, commenter,
-  editor and manager).
-- `passwordDomains`: domains whose addresses usually sign in with a password, so **Can set a
-  password** starts ticked. It only suggests; the tick stays an admin's choice.
-
-The tier and the domain list apply to every invitation that lets a new person in: from a
-project, from the console and from `lw invite add`. Sharing a project with someone who already
-has an account, or giving their account groups in the console, needs manager on the project
-(or the console's own checks) and an allowed role.
-
-Lolly reads `can['user.invite']` and `invites` (`domains`, `maxTtlHours`, `projectRoles`,
-`passwordSetup`, `passwordDomains`, `links` and `linkMaxHours`) from `GET /api/v1/org-config`, so it offers only what
-the server accepts. Older servers send neither, and Lolly then hides inviting.
-
-::: note The invite policy changes with a redeploy
-To change the policy, edit the instance configuration and redeploy.
-:::
+The console has no form for this policy. Edit the configuration and redeploy.
 
 <!--i:eti-chat-->
 ## Requests
 
-People can ask for a way in. Each request reaches the people who answer it as an inbox notice.
-The person asking learns nothing about the workspace or project until someone approves.
+People can ask for a way in. Admins answer under **Access requests** on the console's People page. Managers
+answer a project request under **Asking for access** in the project's People panel, or from their inbox.
 
-| Request | Who can file one | Who answers | Switch |
-|---|---|---|---|
-| [Ask to join](#asking-to-join) | someone who signed in but is not invited | everyone who may invite new people | `policy.requests.join` (off by default) |
-| [Use another account](#using-another-account) | someone who opened an invite link with a different account | everyone who may invite new people, and the link project's managers when the person already has an account | follows the invitation, so always on |
-| [Ask for access](#asking-for-access) | a member who opened a project or session they cannot see, or a viewer who wants to edit | the project's owner and managers | `policy.requests.project` (on by default) |
+| Request | Who answers |
+|---|---|
+| [Open or edit a project](#asking-for-access) | the project's owner and managers |
+| [Join the workspace](#asking-to-join) | everyone who may invite new people |
+| [Use another account](#using-another-account) | the same people, and the project's managers when the account exists |
 
-Requests expire after `policy.requests.ttlDays` (14 days by default), and so do their notices.
+Project requests are on by default (`policy.requests.project`). Requests to join are off until you turn on
+`policy.requests.join`. A request expires after 14 days (`policy.requests.ttlDays`).
 
-### Asking to join
+::: details Asking to join
+With `policy.requests.join` on, a person who signed in without an invitation sees **Ask to join** with an optional note of
+up to 280 characters. The request uses the address the sign-in verified. A disabled account, an unverified email and a
+directory mismatch never get the form.
 
-A person who signed in but is not invited sees the refusal page ("Example Studio is invite
-only"). With `policy.requests.join` on, the page also offers **Ask to join**: "Ask the admins
-of Example Studio to let sam.k@example.net in.", with an optional note of up to 280
-characters. The request uses the address the sign-in just verified, never a typed one.
-With the switch off, the page says to ask the person who invited them to invite this address. Other
-refusals (a disabled account, an unverified email, a `hostedDomain` or `tenantId` mismatch)
-never offer the request.
+- **Approve** writes an invitation, so the person gets in at the next sign-in. You get a message to send
+  them. The address must be at an allowed domain.
+- **Decline** shows on the person's page for 7 days, and the form is hidden until then.
+- A person can use **Withdraw request**. Inviting the address closes the request.
+- The limits are one open request for each address, 3 in 30 days, and `policy.requests.joinOpenMax` open
+  requests on the instance. Past a limit the page looks the same and nothing is stored.
+:::
 
-- **Who answers.** Every enabled account that may invite new people (`policy.invites.allow`;
-  by default, admins and owners). They see the request in the Requests card on the console's
-  People view and in their inbox.
-- **Approve.** Needs an approver who may invite new people, and an address at a domain
-  `policy.invites.domains` allows. It writes an invitation for the address (`createdVia:
-  "request"`), so the person is admitted at their next sign-in, and gives the approver a
-  message to send ("You can now sign in to Example Studio. Open https://work.example.com and
-  sign in as … with GitHub."). An address that already has an account needs nothing more.
-- **While it is open**, signing in again shows "You asked to join 3 hours ago. An admin of
-  Example Studio has not answered yet." with **Withdraw request**.
-- **Declined**, the page says so for 7 days, with the date, and hides the form until then.
-- **Limits.** One open request per address, 3 per address in 30 days and at most
-  `policy.requests.joinOpenMax` open requests to join and to use another account across the
-  instance. Past a limit the same "Request sent" page shows and nothing is stored
-  (`access.request.held`).
-- **Closed by an invitation.** Inviting the address, or the person accepting an invitation,
-  closes the open request.
+::: details Using another account
+Only the invited address can accept an invitation. Someone signed in with another account can ask to use that
+account instead. Approve only if you know that the address belongs to the invited person.
 
-While people email is off, the "Request sent" page says "Example Studio does not send email
-yet. Sign in again later: once an admin approves, you are in."
+- **The account exists.** Approving adds the account to the projects you manage on the invitation, and to the
+  groups if you have `grant.edit`.
+- **No account yet.** Approving revokes the old invitation and writes one for the new address with the same
+  projects and end date, and the groups if you may give them.
+- The invitation must still be pending. Each invitation takes 3 of these requests a day.
+:::
 
-### Using another account
+::: details Asking for access
+The refusal page of a project or session has **Ask for access**: **Can view** or **Can edit**, with a note of
+up to 280 characters. A viewer can choose **Ask to edit** in Share or in the People panel. The answer never
+shows whether the project exists.
 
-An invitation is for the invited address only. When someone opens an invite link and signs in
-with another account, the wrong-account page lets them ask: "Ana decides whether
-sam.k@example.net can use this invitation." The signed-in page asks "Use this account
-instead?", shown when the reader is not the inviter and has less than the invitation gives.
-
-This files a request of kind `switch`. It goes to the admins who may invite new people and,
-when the person already has an account, also to the managers of the link's project. Their
-notice carries a warning: "Someone with the invitation for an•••@… signed in as … Approve only
-if you know the address belongs to them."
-
-- **For an existing account** (the signed-in case), approving adds that account to each
-  project on the invitation that the approver manages, and gives it the invitation's groups
-  only when the approver holds `grant.edit`. Those entries come off the invitation, and a
-  project-made invitation left with nothing is revoked.
-- **For an address with no account** (the refused case), approving revokes the old invitation,
-  so its links stop working, and writes a new one for the signed-in address with the same
-  projects, end date and, when the approver may grant them, groups. The person is admitted at
-  their next sign-in. One invitation never admits two people.
-- Approving needs the invitation to be still pending; otherwise the request closes as expired.
-  Each invitation takes at most 3 such requests a day.
-
-### Asking for access
-
-Someone who opens a project or session link they cannot open sees "You do not have access to
-this team project." and can **Ask for access**: they choose **Can view** or **Can edit** and
-may add a note of up to 280 characters. A viewer can **Ask to edit** the same way, from Share,
-Team and from the People panel. Both file a request of kind `project`, with
-`POST /api/v1/projects/:id/access-requests` or, from a session link,
-`POST /api/v1/sessions/:id/access-requests` ([the
-API](api.md#invite-links-and-access-requests)).
-
-Filing always answers with the same `202`, whether the project exists, is archived, the person
-already has that access, a request is already open or requests are switched off.
-
-**Who answers.** The project's owner and its managers, when at least one of them is an enabled
-account. Otherwise, everyone who manages the project through `project.manage` (admins and
-owners). They get an inbox notice, "Sam asks to edit Brand refresh", and see the request under
-**Asking for access** in the project's People panel. The approver is checked again on every
-list and answer, against the project stored on the request.
-
-- **Approve** with a role, by default the one asked for. The role must be one
-  `policy.invites.projectRoles` allows and one the approver could give directly. The person is
-  added to the project and gets a notice, "Andy gave you edit access to Brand refresh", with
-  **Open**. Approving fails when the project was archived (`PROJECT_ARCHIVED`) or the
-  requester's account was disabled (`REQUESTER_UNAVAILABLE`); the request then closes as
-  expired.
-- **Decline.** The requester gets "Your request for Brand refresh was not approved".
-- **Withdraw.** The requester can withdraw an open request.
-- **Already handled.** When two approvers answer at once, one wins. The other sees who
-  answered and how ("Priya already approved this"), and nothing changes.
-- **Access another way.** When the person is added with that role or a higher one, by an
-  invite, a share or an accepted invitation, their open requests for it close as
-  `superseded`, with no second notice.
-- **Limits.** One open request per person and project, and 20 requests a day per requester
-  (`429 RATE_LIMITED` past that).
+- If no owner or manager has an active account, admins and owners answer.
+- **Approve** gives the role asked for, or another role you may give. The person gets a notice with **Open**.
+- When two people answer, the first answer counts and the second person sees who answered.
+- Access from elsewhere, such as an invite, closes the request.
+- The limits are one open request for each person and project, and 20 a day for each person.
+:::
 
 <!--i:eti-megaphone-->
 ## Notices
 
-Every step above reaches people through their inbox. The server writes these notices in one
-place (`server/src/notify/people.ts`), in English, naming people by name and never by email to
-anyone who could not already see the address.
+People see invitations, requests and answers in their Lolly inbox. This release sends no email, even with
+`notify.people.email` on ([emailing people notices](configuration.md#emailing-people-notices)).
 
-| `data.kind` | Goes to | Title |
-|---|---|---|
-| `access-request` | the people who may answer it | "Sam asks to edit Brand refresh", "… asks to view …", "Sam asks to join Example Studio", or "Sam asks to use their own account for an invitation", with the address, the sign-in and the note in the body, and **Review** |
-| `access-answer` | the requester | "Andy gave you edit access to Brand refresh" with **Open**, or "Your request for Brand refresh was not approved" |
-| `invite-accepted` | each person who invited them (at most 5) | "Sam accepted your invitation", with **Open** (the project) or **Open People** (the console) |
-| `invite-skipped` | the invitee | "Your invitation to Brand refresh no longer works", when the person who added the project can no longer add people to it, or the project was archived |
-| `welcome` | the invitee, on accepting | "Welcome to Example Studio", with the inviter and, for a project, its name, the role and **Open** |
-| `comment-mention` | a person mentioned in a comment | "Ana mentioned you in Spring poster", with the start of the newest message and **Open thread** |
-| `comment-reply` | the people in a comment thread when someone replies | "Ana replied in Spring poster", or "New replies in Spring poster: 3", with **Open thread** |
+::: details Every notice
+<a id="how-lolly-fetches-and-shows-notices"></a>
 
-- A request notice has `kind: "request"` and severity `action`; the others have
-  `kind: "notice"`. Each carries `data.at`, the time it happened, and the ids a client needs
-  (`requestId`, `projectId`, `invitationId` and so on).
-- A request notice disappears when the request is answered, withdrawn, superseded or expires.
-  The others stay until dismissed, and an answer or acceptance notice for 30 days at most.
-- The inbox stops showing a share or a collaboration invite once the person can no longer see
-  its project (an invite also once its session is deleted), and a project access request once
-  they no longer manage that project.
+- `access-request`: the people who may answer see who asks, for what, the note and **Review**.
+- `access-answer`: the person who asked sees the access given with **Open**, or that the request was not
+  approved.
+- `invite-accepted`: up to 5 people who invited someone see that the person accepted.
+- `invite-skipped`: the invited person sees that a project invitation no longer works.
+- `welcome`: the invited person sees the inviter, the project and the role.
+- `comment-mention`: the person mentioned sees the start of the message and **Open thread**.
+- `comment-reply`: the people in the thread see the newest reply, or the number of new replies.
 
-**Comment notices** (`kind: "comment"`, id `cn_…`) work differently. There is one per person
-per thread, updated as replies arrive. It stores no text and no names: the inbox writes the
-title, the excerpt and participant labels each time it is read, so an edited or deleted
-message never lingers there. It is shown only while the person can still open the document and
-read its comments. Dismissing it removes it until the next reply, and reading the thread in
-Lolly removes it too. The [API reference](api.md#approvals-and-inbox) has the details.
-
-::: details How Lolly fetches and shows notices
-`GET /api/v1/inbox` answers with an `ETag` and an `unread` count, and
-`304` when nothing changed. Lolly checks it when the tab comes back into view (at most once a
-minute) and every 60 seconds while it is visible. The banner shows one message at a time, and
-the next after a dismiss. **View all** opens the inbox, where project requests have **Approve**
-(with a role) and **Decline**. Requests to join and to use another account are answered in the
-console.
+A request notice goes away when the request is answered, withdrawn or expires. An answer or acceptance stays
+for 30 days at most. A notice is hidden once the person can no longer see its project. Lolly checks for
+notices every 60 seconds while its tab is visible. The [API reference](api.md#approvals-and-inbox) has the
+fields and how comment notices update.
 :::
 
-Notices are not emailed yet. `notify.people.email` is the switch for that, off by default, and
-this release sends no people email even with it on ([emailing people
-notices](configuration.md#emailing-people-notices)).
-
 ::: details Audit actions for invitations and requests
-- `invite.create`: payload `email`, `groups`, `expiresAt`, `via` (`console`, `project`,
-  `request` or `reinvite`) and `passwordSetup`, plus `from` for an invitation made again.
-- `invite.link`: a new link; payload `email` and `version`.
-- `invite.open`: actor `anonymous`, the first sign-in started from a link; payload `provider`
-  and `idp`.
-- `invite.wrong-account`: payload the signed-in `email`, `provider`, `idp` and `admitted`.
-- `invite.revoke`: payload `email` and `was`, the status before revoking.
-- `invite.accept`: actor the new member; payload `provider`, `idp`, `email`, `groups` and `via`
-  (`sign-in`, `join` or `link`). It adds `createdGroups` when the sign-in created local groups,
-  or `groupsNotApplied` when the account came before the invitation or is the inviter's own.
-- `invite.project.skip`, `invite.project.remove`.
-- `access.request`, `access.request.held`, `access.approve`, `access.decline`,
-  `access.withdraw` and `access.supersede`. A request's note is recorded only as its length.
+- `invite.create`, `invite.link`, `invite.open`, `invite.wrong-account`, `invite.revoke`, `invite.accept`,
+  `invite.project.skip` and `invite.project.remove`, with subject `invitation:<id>`.
+- `access.request`, `access.request.held`, `access.approve`, `access.decline`, `access.withdraw` and
+  `access.supersede`. A note is recorded only as its length.
+- `invite.create` and `invite.accept` have a `via` field that shows how. `invite.accept` adds
+  `createdGroups` when the sign-in made local groups, and `groupsNotApplied` when the account kept its own.
 
-Each `invite.*` row has subject `invitation:<id>`. The full list of `access.*` rows is in [the
-API](api.md#invite-links-and-access-requests).
+The [API reference](api.md#invite-links-and-access-requests) has the payloads.
 :::

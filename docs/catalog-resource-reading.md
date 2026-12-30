@@ -1,6 +1,6 @@
 # Read verified catalog resources
 
-A signed catalog promises that every tool, preview and card a client shows is the file its publisher signed. This page is for operators and security reviewers checking how a client keeps that promise: what the signature covers, how each resource is read and verified before use and how exact source reads stay fixed in History. [Delivery deployment](/info/deploy-delivery.html) covers publishing the catalog itself.
+Lolly checks that each tool, preview and card from a signed catalog is the file its publisher signed. This page covers the signature, the checks before use and exact source reads in History. To publish a catalog, read [Delivery deployment](/info/deploy-delivery.html).
 
 ## Verify before use
 
@@ -28,6 +28,6 @@ History's asset check verifies the held bytes without asking the source to renew
 
 ## What stays the same
 
-Continuous brand documents, presentation modifiers and ordinary remote links keep their live behaviour. Cached versions from before observations were recorded do not gain historical attributes from today's catalog. Exact catalog reads are held on this device; they are not a vendor's historical resolver or a promise that the upstream source keeps the file. Source review in Lolly Work currently freezes instance originals it owns directly, for one purpose and one activation target.
+Continuous brand documents, presentation modifiers and ordinary remote links keep their live behaviour. Cached versions from before observations were recorded do not gain historical attributes from today's catalog. Exact catalog reads are held on this device; they are not a vendor's historical resolver or a guarantee that the upstream source keeps the file. Source review in Lolly Work currently freezes instance originals it owns directly, for one purpose and one activation target.
 
-No new portable observation, recipe or review part is written. The existing editable `.lolly` file can include permitted exact file bytes and their pins, while withheld or unavailable dependencies stay references. A portable backup does not include the private store of catalog observations or its held catalog bytes, so use the editable file when those dependencies must travel to another device. A reader without the exact dependency must report it unavailable instead of resolving the latest file.
+No new portable observation, recipe or review part is written. The existing editable `.lolly` file can include permitted exact file bytes and their pins, while withheld or unavailable dependencies stay references. A portable backup does not include the private store of catalog observations or its held catalog bytes, so use the editable file when those dependencies must go to another device. A reader without the exact dependency must report it unavailable instead of resolving the latest file.

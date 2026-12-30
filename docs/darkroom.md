@@ -1,77 +1,92 @@
 # Lolly Darkroom
 
-<a id="darkroom"></a>
+Grade a photo or a video with film looks, LUTs and your design system's colours. The work is done on your device.
 
-Lolly Darkroom grades photos and video on your device. A look can leave as a LUT or travel in a share link.
+![A lorikeet with a lollipop open in Lolly Darkroom, with the Develop, Levels & curves and colour controls beside the photo](/info/shots/covers/darkroom.webp)
 
 <!--i:eti-sun-->
 ## Grade a photo
 
-Open the **Darkroom** tool and choose an image. The controls run from broad to fine:
+::: steps
+- <!--i:eti-image-upload--> **[Open Darkroom](/t/darkroom)** Choose a photo or a camera raw file.
+- <!--i:eti-film--> **Choose a Film look** Chrome slide, Teal & orange or Bleach bypass, for example.
+- <!--i:eti-sliders--> **Adjust the photo** Exposure, contrast and colour are under **Develop**.
+- <!--i:eti-download--> **[Export](#export)** Save a picture, or save the look for another app.
+:::
 
-- **Develop**: Temperature, Tint, Exposure, Contrast, Highlights, Shadows, Saturation, Vibrance and Dehaze.
-- **Levels & curves**, for the whole image or one channel, with **Auto levels**.
-- **Colour mix** for the hue, saturation and lightness of eight colour bands, **Convert to black & white** with per-colour mixing and a tint, and colour balance for shadows, midtones and highlights with **Preserve luminosity**.
-- **Film look**, such as Chrome slide, Teal & orange or Bleach bypass, with **Look strength**.
-- **LUT**: a built-in preset or your own `.cube` or `.3dl` file, with **LUT intensity**.
-- **Treatment**: Colour wash, Duotone, Gradient map or Split tone, in your design system's colours.
-- **Texture**: Film grain, Vignette, Bloom, Halation, Colour fringing, Sharpen and Dust & scratches. **Seed** keeps the grain and dust the same on every render.
+Turn on **Before / after split** to compare. On a phone, tap a value to type a number.
 
-On a phone, each slider is a ruler you drag or flick under a fixed centre mark. The ruler stops on a step. Tap the value above the ruler to type a number.
+::: details All the controls
+- **Levels & curves:** the whole photo or one channel, with **Auto levels**.
+- **HSL / Colour:** hue, saturation and luminance for eight colours.
+- **Black & white:** a mix for each colour, and a tint.
+- **Colour balance:** shadows, midtones and highlights.
+- **LUT:** a preset, or your own `.cube` or `.3dl` file.
+- **Colour treatment:** Colour wash, Duotone, Gradient map or Split tone.
+- **Texture:** grain, vignette, bloom, sharpening and dust. The same **Seed** gives the same grain.
+:::
 
-**Before / after split** and **Histogram** help you judge the result. **Before and after wipe** makes a short clip of the same comparison: the seam crosses once and leaves the graded picture. **Open in Filter**, under the picture, carries the picture and its framing to Lolly Filter, and Filter has the same way back. Lolly Darkroom also opens Photoshop and GIMP layers for positioning, blending and export.
+::: details Layers, Filter and HDR
+Darkroom opens Photoshop and GIMP layers to position, blend and export. **Open in Filter** sends the photo to Lolly Filter. For HDR or wide-gamut originals, set **Editing range** to **HDR** ([HDR editing](/info/hdr-editing.html)).
+:::
 
-To keep HDR or wide-gamut originals at full precision, set **Editing range** to **HDR**; see [Wide colour and HDR editing](/info/hdr-editing.html).
+<!--i:eti-sparkles-->
+## Start from a look
+
+::: cards
+- <!--i:eti-sun--> **[Warm portrait](/t/darkroom?template=warm-portrait)** A warm film look.
+- <!--i:eti-palette--> **[Brand duotone](/t/darkroom?template=brand-starter)** Your photo in your brand colours.
+- <!--i:eti-film--> **[Editorial mono](/t/darkroom?template=motion-mono)** Black and white with open shadows.
+:::
 
 <!--i:eti-camera-->
 ## Open a camera raw photo
 
-Lolly Darkroom opens a raw file from your camera like any other photo: choose it, drop it on the page or pick it from **My images**. Lolly develops the file on your device, applies the camera's white balance, orientation and crop, and stores a normal picture at up to 3840 pixels on the long edge.
+Drop the raw file on Darkroom. Lolly makes a normal picture of up to 3840 pixels and does not keep the raw file.
 
-::: note Lolly keeps the developed picture, not the raw file
-Lolly Darkroom grades the developed picture. It does not re-develop the sensor data, and HDR editing does not apply to raw photos yet.
-:::
+| Your file | What you get |
+|---|---|
+| DNG | Exact colour |
+| CR2, NEF, ARW, ORF, RW2, uncompressed RAF | Colour close to the camera's own JPEG |
+| CR3, sRAW, compressed RAF or PEF | The camera's preview picture only |
 
-- **DNG** files use the colour matrices stored in the file. The import note says "exact colour".
-- **CR2, NEF, ARW, ORF, RW2 and uncompressed RAF** files store no colour matrices. Lolly fits the colour to the JPEG the camera embedded in the same file, and the import note says "approximate colour" and how far the fit is from that JPEG. Pictures with strong local tone mapping, such as Active D-Lighting, can differ most.
-- **Canon CR3 and sRAW, compressed RAF and compressed PEF** cannot be decoded yet. Lolly opens the camera's embedded JPEG preview instead, with a note that it is the preview, not the raw sensor data. A DNG that uses JPEG XL compression is not supported either: export a lossless DNG first.
-
-The note shows the camera, the size and the colour state when the file comes in. Lolly refuses a file larger than 192 MB, or one that needs more than the decoder's 512 MB (about 50 megapixels). The message suggests a smaller DNG or a JPEG from your camera software. The command line develops raw photos the same way and prints the same note:
+::: details Raw file limits and the command line
+A file can be up to 192 MB and about 50 megapixels. For a DNG with JPEG XL compression, export a lossless DNG first. HDR editing does not work on raw photos yet. The colour can differ most in photos with strong tone mapping, such as Active D-Lighting.
 
 ```sh
 lolly run darkroom --image=IMG_4059.CR2 --output=graded.png
 ```
+:::
 
 <!--i:eti-upload-->
 ## Bring in an Adobe photo preset
 
-**Import Adobe photo preset** maps an XMP preset's settings onto Lolly Darkroom's own controls:
+Choose **Import Adobe photo preset** and pick an XMP file. Darkroom sets its own controls to match. The result is approximate, and a report lists what was left out.
 
-- exposure, contrast, highlights, shadows, saturation, vibrance and dehaze;
-- temperature and tint, when the preset gives them as relative changes;
-- the colour mixer's eight bands, and black and white;
-- grain, sharpening and a darkening vignette.
+::: details What a preset can change
+Light, colour, the eight colour bands, black and white, grain, sharpening and a dark vignette. Profiles, masks and a light vignette are left out. So is a white balance in kelvin, unless the preset also has the photo's own white balance. Controls the preset does not include keep their values.
 
-The result is approximate. A report lists profiles, masks, a lightening vignette and settings Lolly Darkroom has no control for. A white balance in kelvin is converted only when the preset also records the photo's own white balance; otherwise it is listed too. Settings the preset does not mention keep their current values. Lua `.lrtemplate` files are refused, so export XMP from Adobe first.
-
-The CLI returns the same controls and a Lolly Darkroom link:
-
-```sh
-lolly adobe preset look.xmp
-```
+An old `.lrtemplate` file is refused, so export XMP from Adobe first. `lolly adobe preset look.xmp` gives the same settings in a terminal.
+:::
 
 <!--i:eti-repeat-->
 ## Reuse a look
 
-- **Download look as .cube** bakes the current grade into a LUT (choose its size under **Baked LUT size**) for use in another app. A built-in LUT preset can be downloaded on its own too.
-- **Grade a video** applies the same colour look to every frame of a clip, at its detected rate from 1 to 60 fps; variable-rate input becomes fixed-rate output. Grading keeps a loop's matching seam but cannot repair a cut in the source. Leave moving grain off when the first and last frames must match exactly.
-- **Save** the session as a user template, a starting point for the next grade.
+- **Download look as .cube** saves the grade as a LUT for another app.
+- **Grade a video** puts the look on every frame of a clip.
+- **Save as a template** keeps the look for your next photo. A share link includes the look too.
 
-The **Motion looks** templates are starting points for looping clips, each with moving grain off: **Warm editorial** (soft highlights and warm colour), **Clean colour** (a small contrast lift for product clips) and **Editorial mono** (black and white with open shadows). Export a still or a LUT, or grade a finished loop.
+::: details Frame rate and loops
+A video keeps its frame rate, from 1 to 60 fps. A variable rate becomes a fixed one. For a loop, leave **Film grain** off so the first and last frames match. The three **Motion** templates have grain off.
 
-A Lolly Darkroom share link also works in Lolly Design: the **Photo title** motion starter takes your upload or an edited Lolly Darkroom link (see [Animating](/info/animating.html#start-from-a-motion-starter)).
+**Before and after wipe** makes a short clip of the comparison. In Lolly Design, the [**Photo title** starter](/info/animating.html#start-from-a-motion-starter) accepts a Darkroom link.
+:::
 
 <!--i:eti-download-->
 ## Export
 
-Lolly Darkroom exports PNG, JPG, WebP, AVIF, TIFF, PDF, SVG and Penpot for stills, MP4 and WebM for video, and OpenEXR and Radiance for high-dynamic-range masters. The export's Content Credentials name the photo you graded as its parent, with what was done to the photo, such as "Adjusted the colours". [Export a file](/info/exporting.html) covers formats, sizes and what travels with each file.
+- **Picture:** PNG, JPG, WebP, AVIF, TIFF, PDF, SVG or Penpot.
+- **Video:** MP4, WebM, GIF or APNG.
+- **HDR:** OpenEXR or Radiance.
+
+The export has a Content Credential that lists the original photo and your changes. See [Export a file](/info/exporting.html).

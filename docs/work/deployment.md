@@ -1,118 +1,64 @@
 # How a Lolly Work deployment fits together
 
-The commands are in the install guides; start at [Run Lolly Work](self-host.md).
-
-Every deployment runs the same server. It answers the console at `/admin`, the API
-and share links, and, when you mount one, the Lolly web app at `/`. PostgreSQL
-keeps everything that must survive a restart.
-
-Two parts are optional. A Chromium render worker adds JPG and PDF exports and tools
-with scripts; without it, the server still renders SVG and PNG itself. A design-system pack and the web app turn
-the console into a full workspace; leave them out for an instance that serves only
-the console and API.
+Lolly Work is one server and one PostgreSQL database. The server answers the admin console at `/admin`, the API and share links, and it can serve the Lolly web app at `/`.
 
 ::: figure work-deployment-parts
-One server and one database, with optional parts around them. Every install shape below arranges the same pieces.
+One server, one database and the optional parts.
 :::
 
+A Chromium render worker is optional. It adds JPG and PDF exports and tools with scripts. Without the worker, the server renders SVG and PNG. For install commands, start at [Deploy](/info/operate.html).
+
 <!--i:eti-layers-->
-## The install shapes
+## The installations compared
 
-The shapes differ in three ways: how configuration and secrets arrive, who applies database migrations and whether the
-pack, web app, collaboration gateway and render worker are present.
-
-| Shape | Use it for | Who applies migrations | Pack and web app |
+| Installation | Good for | Database migrations | Design-system pack and web app |
 |---|---|---|---|
-| Helm (`deploy/helm/`) | Kubernetes or Rancher, one collaboration owner | a pre-install and pre-upgrade Job | volumes you mount |
-| Local (`node server/src/main.ts`) | development, evaluation | the server, at startup | local paths |
-| Compose (`deploy/compose/`) | one VM, a small organisation | the server, at startup | mounted from the checkout |
-| Single VM with Caddy (`deploy/vm/`) | one small team on its own domain, with live co-editing | the server, at startup, over the direct database URL | pack mounted read-only; a signed web app served by Lolly Work when configured, otherwise proxied through Caddy |
-| YunoHost (`deploy/yunohost/`) | a self-hosting box, signing in with its accounts | the server, at startup | copied from the web app into the app's data folder |
+| [Helm](platform-deployment.md) | Kubernetes or Rancher | A Job before each install and upgrade | Volumes you mount |
+| [Ready-made package](ready-made-package.md) | One server with HTTPS and password sign-in | The server, when it starts | Included |
+| [Compose](install.md#5-container-compose) | One server you set up yourself | The server, when it starts | Mounted from the checkout |
+| [Server with Caddy](#single-vm-with-caddy) | A small team on its own domain | The server, when it starts, over the direct database URL | A read-only pack, and a signed web app from the server |
+| [YunoHost](install.md#7-yunohost) | Sign-in with YunoHost accounts | The server, when it starts | Included |
+| [Local](install.md#1-try-it-on-your-computer) | Development and evaluation | The server, when it starts | Local folders |
 
-Two packaged routes build on these shapes. The
-[Lolly appliance](aws-compatible.md#lolly-appliance-preview) is a preview disk image that
-boots into Lolly Work on K3s. The [ready-made package](ready-made-package.md) is a
-finished Compose directory with Caddy and password sign-in.
-
-The Lolly Work repository also has an optional serverless function adapter, qualified in
-CI, for operators who choose that kind of target. It bundles its pack and has no
-live co-editing and no Chromium worker; its runbook is `deploy/vercel/README.md` in
-that repository.
+The [Lolly appliance](aws-compatible.md#lolly-appliance-preview) is a preview disk image with Lolly Work on K3s.
 
 <!--i:eti-users-->
 ## One process owns live collaboration
 
-The server handles HTTP and WebSocket traffic in one process, and that process is
-the one writable owner of every live editing room. Keep one application replica.
-The chart refuses any `replicaCount` other than one until room routing and operation
-ordering are supported.
+Keep one application replica. One process runs every live editing session, and the chart refuses any other `replicaCount`. More nodes or a redundant database do not make the application highly available.
 
-::: warning More replicas do not add high availability
-PostgreSQL persistence, a multi-node cluster, ingress affinity or a different ingress
-controller does not make writable replicas interchangeable or give the application high
-availability. The reserved multi-replica affinity settings do not turn room routing on.
-:::
+An upgrade stops the old pod before it starts the new one, so people in a live session reconnect once. [Keep Lolly Work running](operations.md#collaboration-ownership-and-replacement) covers what happens to their edits.
 
-Rollouts replace the owner rather than overlapping two. The Kubernetes deployment
-uses the `Recreate` strategy with a 60-second grace period, so the old owner drains
-its sockets and releases its room leases first. People see a short reconnect window;
-[keep Lolly Work running](operations.md#collaboration-ownership-and-replacement)
-covers what happens to edits during that window.
-
-Separate render workers can scale once you have tested the workload. Lolly Work keeps
-durable jobs in PostgreSQL, and a saturated render worker answers with a bounded
-`503`.
+Render workers can scale. Lolly Work keeps jobs in PostgreSQL, and a full worker answers `503` until it has room.
 
 <!--i:eti-image-->
 ## Two ways to render
 
-Each deployment picks one of two render setups. The switch is whether the worker
-pair is configured: `config.render.worker.url` plus `LW_RENDER_WORKER_SECRET`.
+To use a render worker, set `config.render.worker.url` and `LW_RENDER_WORKER_SECRET`.
 
 ::: cols
 ## Light (the default)
 
-No Chromium anywhere: not in the server image, and not in Compose, where the worker
-is not even part of the stack.
-
-- SVG renders in process with jsdom, and PNG with resvg.
-- Tools with scripts or heavy HTML answer `501`, and formats beyond this tier answer
-  `400`.
-- Connected apps learn the formats up front from the `render` block in
-  `org_config`, so they never offer an export this deployment cannot make.
-
-Measure memory with your actual pack and traffic.
+- The server renders SVG and PNG itself.
+- Tools with scripts or heavy HTML answer `501`, and other formats answer `400`.
+- Connected apps offer only the formats this instance can make.
 
 ## With a render worker
 
 A separately scaled Chromium pod (`workers/render/`, Helm `renderWorker.enabled`).
 
-- Renders tools with scripts and rasterises through the web app's own export path.
-- Widens the formats to **`svg, png, jpg, pdf`**, advertised through
-  `render.formats`, with a Content Credential signed on the server side in every
-  container format.
-- Holds no database connection and no secret beyond the shared HMAC key.
-- Caps renders per pod with `LW_RENDER_MAX_CONCURRENT`. A busy pod answers each new
-  job with `503 RENDER_BUSY` and `Retry-After` and stays ready, reporting
-  `atCapacity: true`, and the autoscaler adds pods.
+- Renders tools with scripts, as SVG, PNG, JPG and PDF. With a [signing identity](c2pa.md), each file gets a signed Content Credential.
+- Has no database connection. Its one secret is the shared HMAC key.
+- Limits renders per pod with `LW_RENDER_MAX_CONCURRENT`. A busy pod answers `503 RENDER_BUSY`, and the autoscaler adds pods.
 :::
 
-Capacity depends on the pack, how many people edit at once, the database and the
-render workload. Measure CPU, memory, disk growth and latency on your chosen host
-before you raise concurrency or add replicas. Adding replicas still needs room
-affinity, migration ownership and shared-limit checks.
+Measure CPU, memory and disk growth on your own host with your own pack.
 
 <!--i:eti-sliders-->
 ## Helm values to know
 
-`deploy/helm/values.yaml` is the one file you edit. It is heavily commented, and it
-wins if it disagrees with this page. The install commands are in
-[Install on Kubernetes](platform-deployment.md#install-for-production).
-
-Out of the box the chart gives you one application replica; non-root, read-only
-root filesystem pods with dropped capabilities; `/healthz` liveness and `/readyz`
-readiness; an Ingress template; an optional ServiceMonitor and NetworkPolicy; a pack
-volume, a web app volume, an optional Chromium render-worker tier; and a migrate Job.
+Edit `deploy/helm/values.yaml`. Its comments explain every value. The install commands are in
+[Lolly Work on Kubernetes](platform-deployment.md#install-for-production).
 
 - **Official release images are public.** The `lolly-tools` server and worker
   packages need no GHCR credentials. Select qualified immutable digests from the
@@ -124,7 +70,7 @@ volume, a web app volume, an optional Chromium render-worker tier; and a migrate
 - **Secrets are never generated for you.** Every replica must sign and verify with
   the *same* `LW_SESSION_SECRET` and `LW_LINK_SECRET`, and both must survive rollouts.
   Generate them once, store them safely and rotate them only as planned.
-- **The migrate Job owns the schema.** With `migrate.enabled=true` the application
+- **The migrate Job updates the schema.** With `migrate.enabled=true` the application
   runs with `LW_AUTO_MIGRATE=false`. The pre-install and pre-upgrade Job applies
   migrations and must succeed before the application starts; startup refuses a
   pending schema.
@@ -137,12 +83,10 @@ volume, a web app volume, an optional Chromium render-worker tier; and a migrate
   persistent volume. Point `config.instance.pack` at the mounted pack.
 - **`shell.enabled` defaults to `false`**, so only `/admin` and the API answer. Mount
   a built `shells/web/dist` and set `config.instance.shellDir` to serve Lolly at `/`.
-  Under any access mode except `open`, a missing web app, or one too old to apply
-  policy, **stops startup**, because it would quietly drop policy for every
-  employee. `LW_ALLOW_STALE_SHELL=1` overrides that. `shell.image` delivers the web
-  app like `pack.image` does (`COPY shells/web/dist/ /shell/`, then
-  `shell.type: emptyDir`), and since each rollout copies again from the image you
-  pin, the web app cannot quietly age in a volume.
+  Under any access mode except `open`, the server does not start with a missing web app
+  or one too old to apply policy. `LW_ALLOW_STALE_SHELL=1` overrides that check.
+  `shell.image` delivers the web app as `pack.image` does (`COPY shells/web/dist/ /shell/`,
+  then `shell.type: emptyDir`), and each rollout copies the web app from the image again.
 - **`renderWorker.enabled` defaults to `false`**, so tools with scripts answer `501`
   until a worker exists. The details for turning it on are below.
 - **Behind an ingress, set `config.rateLimit.trustedProxyHops: 1`**, or per-address
@@ -150,7 +94,7 @@ volume, a web app volume, an optional Chromium render-worker tier; and a migrate
   preserving `Origin`, `Cookie` and `Sec-WebSocket-Protocol`) for both `/ws/collab/*` (live
   session rooms) and `/ws/workspace` (workspace browse presence, thread events and inbox badges)
   to the single application owner pod, with an idle read timeout above 60 seconds so 30-second
-  keepalive pings hold the socket open.
+  keepalive pings keep the socket open.
 - **Some secrets have no chart value of their own.** Supply them through `extraEnv`, for
   example `LW_RENDER_API_URL_SECRET` for the
   [render API migration](move-from-render-api.md)'s signed result URLs.
@@ -164,8 +108,8 @@ volume, a web app volume, an optional Chromium render-worker tier; and a migrate
 ::: details Turning on the render worker
 When you enable the worker, also set `config.render.worker.url` to the worker Service
 and `renderWorker.webBase` to the canonical HTTPS web app address with trusted TLS.
-Prefer a sandboxed `runtimeClassName` such as gVisor or Kata: that tier renders the
-least-trusted content.
+Prefer a sandboxed `runtimeClassName` such as gVisor or Kata, because the worker renders
+the least trusted content.
 
 The browser inside the worker needs a [secure context](https://www.w3.org/TR/secure-contexts/)
 for Web Crypto. A plain HTTP cluster Service address is fine for the HMAC worker API,
@@ -259,53 +203,38 @@ choices, preferred image sources and Application Collection dependencies.
 ![Rancher](img/rancher-icon.svg) ![K3s](img/k3s-icon-color.svg) ![Helm](img/helm-icon-color.svg)
 :::
 
-The chart uses only core Kubernetes objects (Deployment, Service, Ingress, Job and
-HorizontalPodAutoscaler), so it runs on any conformant cluster and is exercised on
-both Rancher-managed distributions: **RKE2** for the datacenter (etcd, ingress-nginx,
-CIS and FIPS posture) and **K3s** for the edge. An install, Traefik ingress through
-the cluster's default class, the sign-in gate, the catalog and renders were checked
-live on K3s v1.35 in August 2026; the pinned K3s operator path in
-`deploy/suse/k3s.lock.json` (amd64) and `deploy/suse/k3s.arm64.lock.json` (arm64) uses
-v1.34.12+k3s1. The operator path also installs on transactional hosts such as openSUSE
-Leap 16.1 Immutable: its first run stages SUSE's `k3s-selinux` policy in a new snapshot
-and asks for a reboot, and its second run installs K3s. K3s puts no API ceiling on this
-workload. Its limits are operational:
+The chart uses core Kubernetes objects, so it runs on any conformant cluster. **Tested on** K3s 1.35: install, repeated upgrades and a rollback. The render worker's sandbox was also measured on RKE2 1.35.
 
+::: details Notes for K3s, small machines and ARM
+- **Pinned installer.** `deploy/suse/k3s.lock.json` (amd64) and `deploy/suse/k3s.arm64.lock.json` (arm64) use v1.34.12+k3s1. On openSUSE Leap 16.1 Immutable, the first run adds SUSE's `k3s-selinux` policy and asks for a reboot, and the second run installs K3s.
 - **Datastore.** K3s defaults to SQLite, which suits a single server node. A
   multi-server control plane needs K3s's embedded etcd, a choice Rancher makes for
   you when it provisions one, as RKE2 always does.
 - **Ingress.** An empty `ingress.className` uses the cluster's default. Check the
   controller and TLS configuration on your platform.
-- **Small machines.** The light render setup is the edge default, and the evaluation
-  requests 100m of CPU and 192 MiB. The render worker wants about 2 GB per pod: on
-  small machines leave it off, or point `render.worker.url` at a worker on larger
-  hardware.
-- **ARM nodes.** Release images are multi-architecture (amd64 and arm64) from v0.2.0.
+- **Small machines.** The evaluation requests 100m of CPU and 192 MiB. The render worker
+  needs about 2 GB per pod, so on a small machine leave it off or point
+  `render.worker.url` at a worker on larger hardware.
+- **ARM nodes.** Release images are for amd64 and arm64.
+:::
 
 <!--i:eti-globe-->
 ## Hosting and operating-system choices
 
-On a SUSE stack, Lolly Work runs on SLES with Rancher Prime or on openSUSE Leap with
-Rancher Community.
-Helm keeps the application and render worker in your chosen cluster; Compose and
-systemd are the smaller shapes. UpCloud and Evroc are supported foundations for these
-operator-managed releases, and
-[Run Lolly Work on UpCloud or Evroc](cloud-deployment.md) covers their differences, boot,
-capacity and restore checks. The existing host provisioner supports openSUSE; another
-operating system needs equivalent host preparation.
+On a SUSE stack, use SLES with Rancher Prime or openSUSE Leap with Rancher Community.
+[UpCloud and Evroc](cloud-deployment.md) have infrastructure modules, and
+[AWS and MulgaDC Spinifex](aws-compatible.md) have a guide. The host setup scripts support
+openSUSE; another operating system needs its own preparation.
 
-Choose jurisdiction, support lifecycle, images, dependencies and recovery policy for
-your own requirements. A provider's or an operating system's brand does not by itself
-make an instance compliant or reproducible. The engine is bundled and hash-checked.
-Optional DAM, identity, email, model and proxy
-integrations can still reach outside services, so list those paths before you claim
-sovereign or offline operation.
+A provider or an operating system does not make an instance compliant. Optional
+connections to asset libraries, identity, email and AI services still reach outside your network, so list
+them before you claim sovereign or offline operation.
 
 <!--i:eti-box-->
 ## Single server with Compose
 
 The commands are in [Install Lolly Work, section 5](install.md#5-container-compose).
-Two constraints shape them:
+Two details to know:
 
 - The Compose file uses the fail-if-unset form for both `LW_` secrets, so `up` stops
   without `.env`.
@@ -315,8 +244,8 @@ Two constraints shape them:
   [section 2](install.md#2-your-first-real-instance).
 
 `instance.json` and `packs/` are mounted read-only from the repository root.
-`LW_AUTO_MIGRATE` keeps its default (`true`), so this single-node shape applies
-pending migrations at startup. The server waits for the database's `pg_isready`
+`LW_AUTO_MIGRATE` keeps its default (`true`), so the server applies
+pending migrations when it starts. The server waits for the database's `pg_isready`
 health check first, because its migration step retries a refused connection for
 only about 10 seconds and a database's first start can take longer.
 
@@ -344,18 +273,11 @@ external database and the existing public API proxy.
 - Public open-source API functions continue through the public API proxy until a
   standalone replacement is qualified. Control-plane paths, `/ws/collab/<session>` and
   `/ws/workspace` go to the Lolly Work server with WebSocket upgrade headers intact.
-- `node scripts/build-caddyfile.ts` writes `deploy/vm/Caddyfile`, and a repository
-  test checks that the Caddyfile and the serverless adapter's route table agree on
-  every path except the WebSocket.
+- `node scripts/build-caddyfile.ts` writes `deploy/vm/Caddyfile`.
 
-The kit's scripts create the host, harden it, write secrets, push a release and run
-smoke checks; the runbook, `deploy/vm/README.md`, lists them with their history.
+The [VM runbook](../deploy/vm/README.md) lists the scripts that create the host, write secrets, push a release and check the result. Its lolly.ing example is a record of an old deployment, so do not run it against a production domain.
 
-::: warning The lolly.ing example is a record
-The kit's lolly.ing example records a former deployment. Do not use it to update a
-production domain.
-:::
-
+::: details Use a database that scales to zero
 **On a database that scales to zero**, two settings matter. `LW_BACKGROUND_POLL_MS=0`
 stops the render and automation runners checking for work every second; work still
 runs at startup, on submission and after each finished item. With `0`, a pending job
@@ -364,41 +286,15 @@ to about 45 minutes after a job, durable render or batch with a callback settles
 container health check, because every HTTP request reads the database. Migrations run
 over `DATABASE_URL_UNPOOLED` when it is set and take a transaction-level lock, so a
 connection pooler cannot keep the lock after the runner leaves.
-
-<!--i:eti-badge-check-->
-## Verifying the images
-
-Release images (`v*` tags) are signed keylessly in CI and have SBOM and provenance
-attestations. Checking them needs no key from the project: the signature binds to the
-release workflow's own identity.
-
-```bash
-cosign verify ghcr.io/lolly-tools/lolly-work-server:<version> \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp 'github.com/.+/lolly-work/\.github/workflows/release\.yml@.*'
-```
-
-The same check covers `lolly-work-render-worker`. A cluster can enforce it at
-admission with Kyverno or the Sigstore policy controller, so an unsigned or re-tagged
-image never schedules. The source SBOM (`sbom.cdx.json`) is in the repository
-beside the per-image attestations. The exact identity of each release is in
-[official installation routes](official-installations.md#release-verification).
+:::
 
 <!--i:eti-unlink-->
 ## Air-gap
 
-An offline deployment needs every outside path listed and tested: DAMs, OIDC, SMTP,
-public API proxies, model downloads, certificate enrolment and ACME. The console
-serves its own assets and fonts, and packs and the engine can be local. Stage and
-check container images, charts, signed web apps, models and certificates before you
-cut the network. Then test the flows people and agents need with egress denied,
-rather than assuming air-gap support from how the software is packaged. Mirroring
-each project download is described in
-[official installation routes](official-installations.md#external-services-and-mirrors).
+The console has its own assets and fonts, and packs and the engine can be local. Before you cut the network:
 
-<!--i:eti-link-->
-## Related
+1. [Mirror each download](official-installations.md#external-services-and-mirrors): images, charts, web app, models and certificates.
+2. List every outside service you turned on, such as asset libraries, single sign-on, email and certificate renewal.
+3. Test the work people and agents do with outbound access denied.
 
-- Every key you can set: [configuration](configuration.md)
-- Upgrades, backups and monitoring: [keep Lolly Work running](operations.md)
-- What is not production-ready yet: [status](status.md)
+Next: [every setting](configuration.md), [upgrades, backups and monitoring](operations.md) and [what is not production-ready](status.md).

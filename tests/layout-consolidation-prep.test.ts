@@ -501,16 +501,14 @@ function assertComposition(brand: string, where: string, values: Record<string, 
 }
 
 test('the two migrated Video templates ship in both packs, in the Video category', () => {
-  // Counts updated deliberately (plan 179 section 5.6 / the template brand pass):
-  // launch-teaser gained the accent bar that took the colour off the kicker, whose
-  // `var(--brand-accent, …)` was a custom property the runtime never defines, so it
-  // painted the same teal in every brand; feature-tour gained the same bar plus the
-  // THIRD highlight its own description has always promised ("three timed highlights"),
-  // which the file shipped with two of. Both still fit render.video.duration (12s).
-  // Each then gained one shape in the gallery cover pass, so the frame holds a composition. No beat changed.
+  // Counts updated deliberately when both films were redrawn for 2.0. launch-teaser counts
+  // down to a tram line opening: numbers, route line, stops and the closing details.
+  // feature-tour is a harbour map: islands, routes, piers and names, then a boat, three
+  // departures and a ticket. Neither uses a picture, and both still fit
+  // render.video.duration (12s).
   const EXPECTED: Record<string, { name: string; boxes: number }> = {
-    'launch-teaser': { name: 'Launch teaser', boxes: 6 },
-    'feature-tour': { name: 'Feature tour', boxes: 8 },
+    'launch-teaser': { name: 'Launch teaser', boxes: 17 },
+    'feature-tour': { name: 'Feature tour', boxes: 39 },
   };
   for (const brand of BRANDS) {
     for (const [tid, want] of Object.entries(EXPECTED)) {

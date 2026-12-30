@@ -1,32 +1,32 @@
 {
   "id": "phone",
-  "name": "Phone",
+  "name": "Swim club",
   "category": "Screenshot",
-  "description": "A portrait app screen in a phone bezel, for stores and social posts.",
+  "description": "A morning swim reminder on a phone.",
   "values": {
     "image": {
       "source": "remote",
-      "id": "https://lolly.tools/tool/gradient.svg?count=3&color1=%7Bcolor.semantic.primary%7D&color2=%7Bcolor.semantic.secondary%7D&color3=%7Bcolor.semantic.surface%7D&blend=normal&spread=95&blur=10&grain=0",
+      "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A900%2C%22h%22%3A1950%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var(--brand-surface)%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A70%2C%22y%22%3A150%2C%22w%22%3A760%2C%22h%22%3A80%2C%22text%22%3A%22Tuesday+swim%22%2C%22fontSize%22%3A58%2C%22fg%22%3A%22var(--brand-text)%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A30%2C%22y%22%3A220%2C%22w%22%3A900%2C%22h%22%3A1160%2C%22text%22%3A%226%5Cn15%22%2C%22fontSize%22%3A700%2C%22fg%22%3A%22var(--brand-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A0.8%2C%22tracking%22%3A-40%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A60%2C%22y%22%3A1020%2C%22w%22%3A900%2C%22h%22%3A1032%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22source%22%3A%22library%22%2C%22id%22%3A%22lolly%2Fdemo%2Fsample-character%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=900&height=1950",
       "_unresolved": true
     },
     "frame": "phone",
     "windowStyle": "nuremberg",
-    "url": "https://lolly.tools",
     "title": "",
-    "backdrop": "gradient",
+    "backdrop": "solid",
     "background": "{color.semantic.primary}",
     "color2": "{color.semantic.secondary}",
-    "padding": 72,
-    "scale": 90,
-    "radius": 16,
-    "shadow": 65,
-    "dark": false
+    "padding": 20,
+    "scale": 100,
+    "radius": 18,
+    "shadow": 50,
+    "dark": false,
+    "url": "reedpoolswimmers.example"
   },
   "presets": [
     {
       "id": "warm",
-      "name": "Warm gradient",
-      "description": "Sunset wash behind the handset.",
+      "name": "Two colours",
+      "description": "A gradient behind the phone.",
       "values": {
         "backdrop": "gradient",
         "background": "{color.semantic.secondary}",
@@ -36,12 +36,12 @@
     },
     {
       "id": "clean",
-      "name": "Clean ground",
-      "description": "One flat brand colour, more room for a caption.",
+      "name": "Pale ground",
+      "description": "The surface colour, with more room around the phone.",
       "values": {
         "backdrop": "solid",
         "background": "{color.semantic.surface}",
-        "padding": 110,
+        "padding": 60,
         "shadow": 45
       },
       "kind": "retired"

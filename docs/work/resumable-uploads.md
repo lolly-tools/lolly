@@ -50,11 +50,11 @@ Every option is on the [`lw` CLI page](cli.md#resumable-uploads).
 `--scope` takes `catalog-submission`, `automation-input` or `file`. Two more scopes exist for
 other parts of Lolly Work:
 
-- **`approval-artifact`** carries the file of an [export review](approvals.md#review-an-exported-file).
+- **`approval-artifact`** is for the file of an [export review](approvals.md#review-an-exported-file).
   The web app uses this scope. It follows `policy.approvalArtifacts`, not `policy.uploads`. Only
   a signed-in person with `export.request` can use the scope, and the request takes the bytes
   when it is created.
-- **`brand-page`** carries a [brand page](design-system-administration.md#host-a-brand-page)
+- **`brand-page`** is for a [brand page](design-system-administration.md#host-a-brand-page)
   bundle. `lw brand-pages publish` uses this scope, which follows `brandPages.enabled`.
 
 <!--i:eti-code-->
@@ -89,7 +89,7 @@ and a checksum to name it by, for example
 The whole declared size counts toward the budgets as soon as an upload begins: the project and
 instance budgets for project files, the owner and instance budgets for scoped uploads. A file
 reference's `derivedFrom` and report count too, at their size as JSON. A stalled upload never
-holds more than it declared, and an expired one counts for nothing.
+uses more than its declared size, and an expired one counts for nothing.
 
 An hour after an upload expires, the sweep removes its parts and then its record. The sweep runs
 before each new begin, in `POST /api/v1/retention/run` and daily on a long-lived server.
@@ -102,9 +102,9 @@ before each new begin, in `POST /api/v1/retention/run` and daily on a long-lived
 | Project file (and a session's staged images) | an editor of the project with `session.create` | the uploader | the project's file list and downloads, sessions saved in the project, renders through their read ticket, catalog submission by `projectId` and `fileId` |
 | Catalog submission original | a person or a service token with `catalog.submit` | the owner | `POST /api/v1/catalog/submit?uploadId=…&checksum=…`, which removes the upload once the submission is stored |
 | Automation input | a person or a service token with `tool.use` | the owner | `upload: { id, checksum }` in `/api/v1/inspect` and `/api/v1/optimize`, as often as the owner likes |
-| [File reference](api.md#file-references) | a person or a service token with `tool.use` | the owner | `file: { id, checksum }` in the same routes, and reading it back from `/api/v1/files/:id/content` while the owner holds `tool.use` |
+| [File reference](api.md#file-references) | a person or a service token with `tool.use` | the owner | `file: { id, checksum }` in the same routes, and reading it back from `/api/v1/files/:id/content` while the owner has `tool.use` |
 
-A scoped upload is named by reference only, and only by its owner. The reference carries the
+A scoped upload is named by reference only, and only by its owner. The reference includes the
 checksum too, so an id cannot stand in for other bytes. Any reference the owner cannot use
 (another owner's, another scope's, unfinished or expired) gets the same `404`, so ids reveal
 nothing. Nobody downloads a catalog submission original or an automation input. A file
@@ -140,7 +140,7 @@ progress with `HEAD` and appends with `PATCH` at an offset, with extensions for 
 per-request checksums, termination and parallel uploads joined by concatenation. Adopting tus
 would have meant:
 
-- A `PATCH` carries bytes at an offset the client chooses, and a server may keep part of a body
+- A `PATCH` sends bytes at an offset the client chooses, and a server may keep part of a body
   when the connection drops. With whole-object drivers, Lolly Work would have to hold an incomplete
   part until the rest arrived, or refuse every `PATCH` not ending on a part boundary. Either way
   the stored unit would stop being a part checked against its declared checksum.
@@ -175,7 +175,7 @@ What follows from the decision:
   processing, bounded by `policy.submit.maxBytes` and `policy.uploads.maxFileBytes`. Resumable transfer
   does not make them stream.
 - Parts are separate blobs, so the Postgres driver's 500 MiB limit on one blob does not limit a
-  file. The default budgets stay sized for a small hosted Postgres that also holds the bytes.
+  file. The default budgets stay sized for a small hosted Postgres that also stores the bytes.
   Raise them only with the storage to match.
 
 The behaviour is pinned by `tests/upload-parts.test.ts` (the primitive, including a store that

@@ -17,7 +17,7 @@ An `asset` input opens the host's asset picker and stores the chosen `AssetRef`,
 }
 ```
 
-`assetType` decides what the picker offers:
+`assetType` sets what the picker offers:
 
 | `assetType` | The picker offers |
 | --- | --- |
@@ -40,13 +40,13 @@ With `allowUpload: true`, the picker offers the person's **image library** besid
 
 The library has no limit on the number of images. The only limit is the device's storage, checked before each write. Every tool shares the library, and people manage the library in **Settings → Storage → My images**. SVG uploads are cleaned of scripts and event handlers on upload and stay vector.
 
-These images stay on the device. Their `AssetRef.source` is `"user"`, and their `user/…` id means something only on the device that holds the bytes, so they are left out of share links ([URL Mode](/info/url-mode.html)). Tools treat `user` and `library` assets the same, and no tool code takes part in the upload.
+These images stay on the device. Their `AssetRef.source` is `"user"`, and their `user/…` id means something only on the device that has the bytes, so they are left out of share links ([URL Mode](/info/url-mode.html)). Tools treat `user` and `library` assets the same, and no tool code takes part in the upload.
 
 ### A pasted tool link becomes an image
 
 Every `asset` input also accepts a **Lolly tool link** pasted into the picker's search box: a share link copied from another tool (`…/#/tool/qr-code?url=…`) or an embed URL (`…/tool/qr-code.svg?…`). The person picks the render format and size, and the host renders that tool through `host.compose` and places the result in the slot. This is the person's counterpart to an authored [`composes`](/info/tool-composition.html). It needs no manifest declaration and works in every tool's image inputs.
 
-The picker offers SVG and bitmap render formats for any image slot. SVG is the default: it stays crisp, goes into SVG and PDF exports as vector and rasterises cleanly for PNG. A `vector` slot offers SVG only. The asset's identity is the canonical embed URL, so the asset is kept in saved sessions and share links and renders again on load, like a library id. The picker accepts tool links wherever the shell can compose. The `compose` capability gates only authored `composes`.
+The picker offers SVG and bitmap render formats for any image slot. SVG is the default: it goes into SVG and PDF exports as vector and is rasterised for PNG. A `vector` slot offers SVG only. The asset's identity is the canonical embed URL, so the asset is kept in saved sessions and share links and renders again on load, like a library id. The picker accepts tool links wherever the shell can compose. The `compose` capability gates only authored `composes`.
 
 <!--i:eti-file-->
 ## `file` - the user's own file (on-device utilities)
@@ -54,12 +54,12 @@ The picker offers SVG and bitmap render formats for any image slot. SVG is the d
 A `file` input reads a file the person picks into memory and hands its raw bytes to the tool. Use it for content-transform utilities: strip metadata, crop, compress, convert.
 
 ::: note Nothing is stored or uploaded
-A `file` value lives only in memory on the device. It is never written into a link, never saved with a session and never uploaded. The rules below keep that privacy promise of an on-device utility.
+A `file` value is kept only in memory on the device. It is never written into a link, never saved with a session and never uploaded. The rules below keep that privacy promise of an on-device utility.
 :::
 
-With `layout: "canvas"` ([layouts](/info/tool-manifest.html#layout-and-sidebar)), a single `file` input becomes the working area, as in the drop zone `strip-data` opens with.
+With `layout: "canvas"` ([layouts](/info/tool-manifest.html#layout-and-sidebar)), a single `file` input becomes the working area, as in the drop zone `clean` opens with.
 
-![Lolly Strip Hidden Data's canvas - a drag-and-drop file zone with a Choose a file button and the note that nothing is uploaded](/t/url-shot?url=%2F%23%2Ftool%2Fstrip-data&width=1440&height=900&dpi=192&waitMs=1800&walker=1&format=svg&cropSelector=%23tool-content&dark=1&filename=auth-file-input)
+![Lolly Clean before a recording is added: a drop zone with a Choose audio or video button and a note that nothing is uploaded](/t/url-shot?url=%2F%23%2Ftool%2Fclean&width=900&height=560&dpi=192&waitMs=1800&walker=1&format=svg&cropSelector=%23tool-content&dark=1&filename=auth-file-input)
 
 ```json
 {
@@ -99,7 +99,7 @@ Declare the `exportFile` hook and mark the tool as an on-device utility:
 }
 ```
 
-- `privacy: "on-device"` shows the **Runs on your device - nothing is uploaded** badge. The validator refuses an on-device tool marked `experimental`, and at run time its exports carry **no provenance metadata and no watermark**: nothing may be stamped into a person's own file.
+- `privacy: "on-device"` shows the **Runs on your device - nothing is uploaded** badge. The validator refuses an on-device tool marked `experimental`, and at run time its exports have **no provenance metadata and no watermark**: nothing may be stamped into a person's own file.
 - `render.export: false` hides the standard format, size and download bar. `"actions": []` removes the default Save and Share buttons, because saving would keep the person's bytes.
 - The `exportFile` hook reads the picked file and returns the transformed bytes as a plain record:
 
@@ -114,5 +114,5 @@ function exportFile({ model }) {
 
 In the template, a `<button data-export-file>Download…</button>` runs the hook. Use `onInit` and `onInput` to return extras the template shows, such as the metadata that was found. `strip-data` is the reference.
 
-Keep instructions off the working surface. The canvas can carry the shell's own help tip: an element with the class `help-tip-host` that holds a `<button class="help-tip-btn">` and a `<span class="help-tip-pop" hidden>` as its direct child. The shell shows the tip on hover, on focus and on a press, and Escape closes the tip and returns focus to the button. `redact` is the reference.
+Keep instructions off the working surface. The canvas can show the shell's own help tip: an element with the class `help-tip-host` that has a `<button class="help-tip-btn">` and a `<span class="help-tip-pop" hidden>` as its direct child. The shell shows the tip on hover, on focus and on a press, and Escape closes the tip and returns focus to the button. `redact` is the reference.
 

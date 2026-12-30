@@ -7,22 +7,22 @@ Các kiểm tra này bao quát Lolly độc lập. Nếu tổ chức của bạn
 <!--i:eti-clock-->
 ## Xem nó hoạt động trong mười giây
 
-Mở [`/verify`](/#/verify) và thả một tệp lên trang. Không tải lên, không cần tài khoản và không chờ máy chủ. Ở đây, nó kiểm tra [cơn bão Queensland do AI tạo](/info/ai-stance.html) từ trang Quan điểm của chúng tôi về AI: một ảnh do Gemini tạo, được Lolly mở, đánh dấu và chuyển đổi. Mọi huy hiệu đều được xác định trên thiết bị, từ chính các byte của tệp.
+Mở [`/verify`](/#/verify) và thả một tệp lên trang. Không tải lên, không cần tài khoản và không chờ máy chủ. Ở đây, nó kiểm tra [cơn bão Queensland do AI tạo](/info/ai-stance.html) từ trang Quan điểm của chúng tôi về AI: một ảnh do Gemini tạo, được Lolly mở, đánh dấu và chuyển đổi. Mọi thứ trong kết quả đều được xác định trên thiết bị, từ chính các byte của tệp.
 
-![Lolly Verify trên màn hình có chiều rộng điện thoại - ảnh cơn bão, kết luận Made with Lolly màu xanh lá và các huy hiệu chứng thực nguyên vẹn, byte không thay đổi xếp bên dưới](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![Lolly Verify trên điện thoại. Ảnh cơn bão được làm bằng Lolly, đã ký và không bị thay đổi, đồng thời được khai báo là do AI tạo](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-Kết luận là một nhóm nhỏ các huy hiệu, mỗi huy hiệu là một sự thật độc lập:
+Sáu câu trả lời hiện ra trước, mỗi câu được kiểm tra riêng:
 
-- <!--i:lock--> **Made with Lolly**: chứng thực nguyên vẹn *và* ghi nhận một lần xuất từ Lolly.
-- <!--i:seal--> **The credential is intact**: bản kê C2PA đã ký phân tích được và chữ ký khai báo của chính nó được xác minh.
-- <!--i:hash--> **The bytes have not changed**: giá trị băm của tệp vẫn khớp với nội dung đã ký. Đổi một điểm ảnh là huy hiệu này đổi trạng thái.
-- <!--i:sparkle--> **GEN AI**: máy đã tạo ra các điểm ảnh này, và tệp nói rõ điều đó. Lolly đọc lại khai báo đó thay vì giấu đi sự thật.
+- <!--i:seal--> **Chứng thực**: chữ ký hợp lệ và các byte không thay đổi kể từ khi tệp được ký. Chỉ cần sửa một điểm ảnh là câu trả lời này đổi ngay.
+- <!--i:sliders--> **Làm bằng**: phần mềm được ghi trong tệp. Ở đây là trình tạo ảnh của Google và Lolly.
+- <!--i:sparkle--> **AI**: tệp khai báo rằng ảnh do máy tạo ra.
+- <!--i:document--> **Giấy phép**, **Dữ liệu cá nhân** và **Nội dung ẩn**: không tìm thấy gì trong tệp này.
 
-Toàn bộ lịch sử đi cùng tệp. Chín bước được giữ lại ở đây: năm bước Google ghi nhận khi tạo và thêm hình mờ vào ảnh, rồi bốn bước Lolly ghi nhận khi mở, đánh dấu và chuyển đổi bản sao trên trang này. Lolly Verify đọc chúng trực tiếp từ các byte và vẽ thành dòng thời gian.
+Toàn bộ lịch sử nằm trong tệp. Ở đây có chín bước: năm bước Google ghi lại khi tạo ảnh và thêm hình mờ, rồi bốn bước Lolly ghi lại khi mở, đánh dấu và chuyển đổi bản sao trên trang này. Mở **Credential journey** để xem các bước dưới dạng dòng thời gian.
 
-![Lịch sử thay đổi mà Lolly Verify đọc lại từ ảnh cơn bão - năm bước do Google ghi nhận, rồi bốn bước do Lolly ghi nhận, kết thúc bằng WebP trên trang này](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Lịch sử thay đổi mà Lolly Verify đọc lại từ ảnh cơn bão - năm bước do Google ghi nhận, rồi bốn bước do Lolly ghi nhận, kết thúc bằng WebP trên trang này](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-Các kiểm tra bên dưới là những bảo đảm làm cơ sở cho bản minh họa đó, và từng kiểm tra đều có thể lặp lại. [Content Credentials](/info/content-credentials-identity.html) giải thích mọi kết luận.
+Các kiểm tra bên dưới là những bảo đảm làm cơ sở cho bản minh họa đó, và từng kiểm tra đều có thể lặp lại. [Content Credentials](/info/content-credentials-identity.html) giải thích mọi kết quả.
 
 <!--i:eti-globe-->
 ## Trong trình duyệt, không cần công cụ
@@ -38,11 +38,12 @@ Các kiểm tra bên dưới là những bảo đảm làm cơ sở cho bản mi
 ::: details Những gì khác bạn có thể thấy trong thẻ Network
 Một số tính năng chỉ truy cập mạng khi bạn dùng chúng, và mỗi tính năng đều hiển thị trong cùng thẻ đó:
 
-- thêm một **Google Font** trong Lolly Design System Setup sẽ tải đúng họ phông chữ đó từ Google, sau hộp thoại đồng ý nói rõ việc này, hiển thị một lần trước lần tải đầu tiên;
-- nhấp vào một **cấu hình màu máy in ICC đặt sẵn** sẽ tải cấu hình đó từ kho đăng ký công khai của ICC tại color.org;
-- bật **radio** tích hợp tùy chọn sẽ phát luồng từ đài;
-- nhập một địa điểm trong **Meeting Planner** sẽ tra địa điểm đó qua dịch vụ mã hóa địa lý của open-meteo để lấy tọa độ và múi giờ, một lần cho mỗi thành phố (kết quả được lưu trên thiết bị của bạn), và ô nhập nói rõ điều này ngay nơi bạn gõ;
-- **Lolly URL Screenshot** tải địa chỉ bạn nhập, và bạn có thể theo dõi việc đó.
+- thêm một **Google Font** trong Lolly Design System Setup tải đúng họ phông đó từ Google, sau một hộp thoại xin đồng ý, hiện một lần trước lần tải đầu tiên;
+- nhấp vào một **thiết lập sẵn hồ sơ in ICC** tải hồ sơ đó từ sổ đăng ký công khai của ICC tại color.org;
+- phát **radio** tùy chọn có sẵn nhận luồng âm thanh từ đài;
+- nhập một địa điểm trong **Lập lịch họp** tra cứu nơi đó ở dịch vụ mã hóa địa lý của open-meteo để lấy tọa độ và múi giờ, mỗi thành phố một lần (câu trả lời được lưu trên thiết bị của bạn), có ghi chú ngay ở ô bạn gõ;
+- xem một nơi trong **Lolly Street Map** không thuộc mười hai trung tâm thành phố có sẵn sẽ tải phần bản đồ đó từ openfreemap.org, mỗi khu vực một lần (được lưu trên thiết bị của bạn), có ghi chú ở ô Thành phố;
+- **Lolly URL Screenshot** tải địa chỉ bạn đã gõ và bạn thấy việc đó diễn ra.
 
 Công cụ khai báo khả năng truy cập mạng chỉ được tải từ các máy chủ có trong danh sách cho phép của bản kê, và khi kiểm tra không thành công thì quyền truy cập bị chặn. Hiện không có công cụ được phát hành nào khai báo khả năng này, nên Content-Security-Policy do trình duyệt thực thi giới hạn danh sách bên trên ở các máy chủ tương ứng. [Chính sách quyền riêng tư](/info/privacy.html) có bảng chuẩn liệt kê tất cả những trường hợp này, bao gồm lưu lượng của hệ thống được quản lý như làm mới chính sách và báo cáo đã bật.
 :::
@@ -50,7 +51,7 @@ Công cụ khai báo khả năng truy cập mạng chỉ được tải từ cá
 <!--i:eti-code-->
 ## Từ terminal
 
-**6. Điểm cuối kết xuất chỉ trả về dữ liệu công khai.** Tính năng máy chủ duy nhất đưa đầu vào đã nhập vào URL, kết xuất qua liên kết trực tiếp, đang hoạt động ở đây. [Chính sách quyền riêng tư](/info/privacy.html) nêu điều đó có nghĩa gì với đầu vào bạn đặt trong liên kết.
+**6. Điểm cuối kết xuất chỉ trả về dữ liệu công khai.** Kết xuất qua liên kết trực tiếp, tính năng máy chủ duy nhất đưa đầu vào bạn gõ vào URL, đang hoạt động ở đây. [Chính sách quyền riêng tư](/info/privacy.html) giải thích điều đó có nghĩa gì với những đầu vào bạn đặt trong liên kết.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ CA có giữ trạng thái làm việc ngắn hạn: các bộ đếm giới h�
 <!--i:eti-flask-->
 ## Được thực thi bằng kiểm thử
 
-Các kiểm tra mã nguồn bên trên không phải kiểm toán một lần: chúng được cố định trong bộ kiểm thử, nên không thể âm thầm mất tác dụng. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) kiểm tra danh sách tên trình theo dõi dài hơn lần quét bên trên và làm quá trình dựng thất bại nếu:
+Các phép kiểm tra mã nguồn ở trên cũng nằm trong bộ kiểm thử. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) kiểm tra một danh sách tên trình theo dõi dài hơn lần quét ở trên và làm bản dựng thất bại nếu:
 
 - bất kỳ SDK phân tích hoặc theo dõi nào xuất hiện ở bất cứ đâu trong mã nguồn được phát hành mà nó quét, trên mã ứng dụng, bộ máy, máy chủ, tiện ích mở rộng và gói công cụ;
 - bất kỳ trình phân giải DNS-over-HTTPS của bên thứ ba nào xuất hiện trong mã nguồn đó;
 - nhật ký cấp chứng chỉ CA xuất hiện trở lại trong mã nguồn **hoặc** gói máy chủ được tạo;
 - chính sách quyền riêng tư mất các tuyên bố pháp luật yêu cầu (bên kiểm soát được nêu tên, cơ sở pháp lý, quyền khiếu nại).
 
-Tự chạy chúng trong bản sao kho mã (Node 22.18 trở lên; tệp này không cần `pnpm install`):
+Hãy tự chạy trong bản sao kho mã (Node 22, 24 hoặc 26; tệp này không cần `pnpm install`):
 
 ```bash
 node --test tests/no-trackers.test.ts

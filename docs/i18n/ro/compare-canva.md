@@ -1,8 +1,8 @@
 # Lolly și Canva
 
-_Ultima verificare: 28 septembrie 2026._
+Lolly este o alternativă open source la Canva pentru postări, diapozitive, pliante și alte fișiere care respectă un brand. Este gratuit, nu cere cont și rulează pe dispozitivul tău. Canva se potrivește mai bine când vrei o bibliotecă mare de șabloane gata făcute și imagini de stoc.
 
-Dacă echipa ta creează postări pentru rețele sociale, diapozitive și pliante în Canva, această pagină spune unde Lolly face aceeași treabă și unde Canva se potrivește mai bine.
+_Ultima verificare: 28 septembrie 2026._
 
 <!--i:eti-award-->
 ## Ce face Canva mai bine

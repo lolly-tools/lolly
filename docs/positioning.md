@@ -60,7 +60,7 @@ Lolly puts reusable brand rules in the tool: colours, fonts, bleed margins, spac
 
 Checking a tool once makes repeatable production easier, because each output inherits its layout rules. Copy, uploaded imagery and usage rights can still need checking, and Lolly Work supplies shared catalogues and approval steps for that. For the creative team the tool is a guard-rail: you still bring the data, the copy and the image, and the tool keeps every result on-brand.
 
-![The producer's whole job: type the words. Type, colour and spacing were settled when the tool was made](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![The Wordmark tool with Form typed into the text box and the finished pink wordmark beside the controls](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Three more differences:
 
@@ -77,7 +77,7 @@ Adventurous design survives the guard-rails. This poster-grade city map is true 
 
 **Lolly saves time, attention and tokens.** A model can help with the first file, and a tool makes the rest without one.
 
-Most "AI creative" pitches put the model on the wrong side of an old line. Scribes and illuminators settled where it falls. You work loose on the sketch, where anything can be tried and nothing is committed. Then you go to the printing press, which commits. The sketches were where the art was, and the press was how it travelled, and the printed work could be trusted because the press kept its promise on every pull.
+Most "AI creative" pitches put the model on the wrong side of an old line. Scribes and illuminators settled where it falls. You work loose on the sketch, where anything can be tried and nothing is committed. Then you go to the printing press, which commits. The sketches were where the art was, and the press was how it spread, and the printed work could be trusted because every pull was the same.
 
 Lolly is the press. Bring whatever you like to the ideas, a model, a designer or a rough drawing, but the moment an idea has to become many files it goes through something that renders the same way every time, from inputs anyone can read back. The comparison above is really about who makes that committed step repeatable.
 
@@ -86,12 +86,12 @@ Lolly is the press. Bring whatever you like to the ideas, a model, a designer or
 <!--i:eti-tag-->
 ## Free forever
 
-**If it renders on your device, it is free forever.** The engine, the shells, the tools and the formats are open source, and a released version cannot be taken back. Lolly Work is open source too. An organisation pays for the infrastructure and operation it chooses, with no per-seat or per-render software licence charge for self-hosting. [Questions & answers](/info/faq.html) tells the story behind the promise.
+**If it renders on your device, it is free forever.** The engine, the shells, the tools and the formats are open source, and a released version cannot be taken back. Lolly Work is open source too. An organisation pays for the infrastructure and operation it chooses, with no per-seat or per-render software licence charge for self-hosting. [Questions & answers](/info/faq.html) has the background.
 
 <!--i:eti-map-pin-->
 ## Where your content lives
 
-Lolly's creative work can run on hardware you own, and its design tokens, fonts, logos and tools are files you can keep. With Lolly Work, shared projects, assets, policy and audit records live in storage your organisation configures. [Trust](/info/trust.html) explains why that matters, and the [Privacy Policy](/info/privacy.html) and [Verify It Yourself](/info/verify-yourself.html) let you check the claim rather than take our word.
+Lolly's creative work can run on hardware you own, and its design tokens, fonts, logos and tools are files you can keep. With Lolly Work, shared projects, assets, policy and audit records are in storage your organisation configures. [Trust](/info/trust.html) explains why that matters, and the [Privacy Policy](/info/privacy.html) and [Verify It Yourself](/info/verify-yourself.html) let you check the claim.
 
 <!--i:eti-grid-->
 ## Tool by tool

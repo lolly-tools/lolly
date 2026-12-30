@@ -171,8 +171,6 @@ const ALLOWED: Allowed[] = [
   // Needs Andy: listed in the C3 pull request and left unchanged.
   { file: `${PARTS}docs-landing.css`, selector: '.tn-mission',
     reason: `${WAITING} a 2px accent top rule on the mission band is reading typography, not a card or a ring.` },
-  { file: `${PARTS}docs-prose.css`, selector: '.sidedoor-contrast',
-    reason: `${WAITING} a 3px accent quote rail on an unrounded paragraph is reading typography, not a card or a ring.` },
 ];
 
 const FAILURE_HELP =

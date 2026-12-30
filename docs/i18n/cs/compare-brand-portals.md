@@ -1,8 +1,8 @@
 # Lolly a portály značek
 
-_Vymezení aktualizováno: 31. října 2026. Příklad schopností dodavatele ověřen: 28. září 2026._
+Lolly můžeš používat se značkovým portálem, který už tvoje organizace má, například Bynder, Frontify, Marq nebo Brandfolder. Portál uchovává schválené assety a lidé v Lolly vytvářejí nové soubory. Lolly Work přidává přihlašování, kontrolu a pravidla na tvém vlastním serveru.
 
-Pokud tvá organizace uchovává schválené assety v Bynder, Frontify, Marq nebo Brandfolder, tato stránka srovnává daný portál s Lolly a Lolly Work. Zabývá se tím, jak lidé hledají assety značky a jak z nich vytvářejí nové soubory.
+_Vymezení aktualizováno: 31. října 2026. Příklad schopností dodavatele ověřen: 28. září 2026._
 
 <!--i:eti-folder-shared-->
 ## Zachování stávajícího portálu

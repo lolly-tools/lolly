@@ -7,7 +7,7 @@
 
 import { esc } from './esc.ts';
 import { PROV_SEAL, headingId, parseCells, stripAuthoringComments } from './markdown.ts';
-import { COMPONENT_GLYPH, bodyHasHeading, codeBlock, detailsBlock, fenceCopies, fenceCopyMode, fenceLabel, logoStrip, noteBlock, parseComponentFence, parseFenceInfo, pillarsBlock, sectionIcon, stepsBlock } from './components.ts';
+import { COMPONENT_GLYPH, bodyHasHeading, codeBlock, detailsBlock, fenceCopies, fenceCopyMode, fenceLabel, logoStrip, noteBlock, parseComponentFence, parseFenceInfo, pillarsBlock, sectionIcon, stepsBlock, tryStrip } from './components.ts';
 import { renderCredential } from './credential.ts';
 import { codeRunsHtml, isShellLang, shellRuns } from './shell-highlight.ts';
 import { highlightCodeRuns } from './code-highlight.ts';
@@ -22,11 +22,15 @@ function shotTry(file: string, ctx: DocsRenderContext): string {
 }
 
 // A picture-list item: an image first, then its caption. `<!--g:light|dark|brand-->`
-// before the image sets the plate a mark is drawn for (a reverse mark needs a dark one).
-const PICTURE_GROUND = /^<!--g:(light|dark|brand)-->\s*/;
+// before the image sets the plate a mark is drawn for (a reverse mark needs a dark one),
+// and `<!--g:phone|duo|cover|tablet|laptop-->` draws that device around a screenshot.
+const PICTURE_GROUND = /^<!--g:(light|dark|brand|phone|duo|cover|tablet|laptop)-->\s*/;
+const DEVICE = /^(?:phone|duo|cover|tablet|laptop)$/;
 const PICTURE_ITEM = /^(!\[[^\]]*\]\([^)\s]+\))\s*([\s\S]*)$/;
 // `::: intro <icon>`: a subject page's opening paragraph, led by the subject's doc icon.
 const INTRO_FENCE = /^intro(?:\s+([a-z0-9-]+))?$/;
+// `::: try <example-id> …`: finished pieces from docs/examples that open in the app.
+const TRY_FENCE = /^try((?:\s+[a-z0-9][a-z0-9-]*)+)$/;
 // `::: pillars <figure-id> …`: the few things a page stands on, as one row of cards.
 const PILLARS_FENCE = /^pillars((?:\s+[a-z0-9][a-z0-9-]*)*)$/;
 
@@ -226,6 +230,8 @@ function layoutFence(label: string, body: string, ctx: DocsRenderContext): strin
   // The same cards in reading order: a numbered row, for the few steps a page walks through.
   if (label === 'steps') return stepsBlock(mdToHtml(body, ctx));
   if (label === 'logos') return buildLogos(body, ctx);
+  const tryIds = TRY_FENCE.exec(label);
+  if (tryIds) return buildTry(tryIds[1]!.trim().split(/\s+/), body, ctx);
   const pillars = PILLARS_FENCE.exec(label);
   if (pillars) return buildPillars(pillars[1]!.trim().split(/\s+/).filter(Boolean), body, ctx);
   if (INTRO_FENCE.test(label)) {
@@ -236,6 +242,17 @@ function layoutFence(label: string, body: string, ctx: DocsRenderContext): strin
     return `<div class="md-intro">${glyph ? `<span class="md-intro-icon" aria-hidden="true">${glyph}</span>` : ''}<div class="md-intro-body">${mdToHtml(body, ctx)}</div></div>`;
   }
   return null;
+}
+
+/** `::: try <example-id> …` - a strip of finished pieces. A body, when there is one, is
+ *  the line under the strip. */
+function buildTry(ids: string[], body: string, ctx: DocsRenderContext): string {
+  const items = ids.flatMap(id => {
+    const example = ctx.example?.(id) ?? null;
+    if (!example) console.warn(`⚠  ::: try - no example "${id}" in docs/examples/bank.json, or its picture is missing`);
+    return example ? [example] : [];
+  });
+  return (items.length ? tryStrip(items) : '') + (body.trim() ? mdToHtml(body, ctx) : '');
 }
 
 /**
@@ -528,7 +545,8 @@ export function mdToHtml(md: string, ctx: DocsRenderContext): string {
         const items = raw.map((r, n) => {
           const [, img = '', rest = ''] = pictures[n]!;
           const cap = rest.trim() ? `<span class="md-pic-cap">${inline(rest.trim(), ctx)}</span>` : '';
-          return `<li${r.ground ? ` class="md-pic-on-${r.ground}"` : ''}><span class="md-pic">${inline(img, ctx)}</span>${cap}${r.code}</li>`;
+          const cls = r.ground && `md-pic-${DEVICE.test(r.ground) ? 'in' : 'on'}-${r.ground}`;
+          return `<li${cls ? ` class="${cls}"` : ''}><span class="md-pic">${inline(img, ctx)}</span>${cap}${r.code}</li>`;
         });
         out.push('<ul class="md-pictures">', ...items, '</ul>'); continue;
       }
@@ -570,7 +588,13 @@ export function mdToHtml(md: string, ctx: DocsRenderContext): string {
       !/^\d+\. /.test(lines[i]!) && !/^-{3,}$/.test(lines[i]!.trim()) &&
       !(lines[i]!.includes('|') && i + 1 < lines.length && /^\|?[-|: ]+\|/.test(lines[i + 1]!))
     ) { para.push(lines[i]!); i++; }
-    if (para.length) out.push(`<p>${inline(para.join(' '), ctx)}</p>`);
+    if (para.length) {
+      // A paragraph wholly inside underscores, such as a page's "Last checked" date, is
+      // emphasis. An underscore anywhere else is text, since names in these pages use them.
+      const text = para.join(' ');
+      const whole = /^_([^_]+)_$/.exec(text);
+      out.push(whole ? `<p><em>${inline(whole[1]!, ctx)}</em></p>` : `<p>${inline(text, ctx)}</p>`);
+    }
     else i++;
   }
 

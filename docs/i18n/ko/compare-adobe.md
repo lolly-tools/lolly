@@ -1,8 +1,8 @@
 # Lolly와 Adobe
 
-_마지막 확인: 2026년 9월 28일._
+Lolly는 Creative Cloud 계정 없이 파일을 변환하고, 내보내고, 서명하고, 일상적인 브랜드 그래픽을 만들 수 있어요. 세밀한 사진 편집과 복잡한 아트워크에는 Photoshop, Illustrator, InDesign이 더 알맞아요.
 
-일상적인 파일 작업에 Photoshop, Illustrator 또는 InDesign을 사용한다면, 이 페이지에서 어떤 작업을 Lolly로 옮길 수 있고 어떤 작업은 Adobe에 남는지 설명해요.
+_마지막 확인: 2026년 9월 28일._
 
 <!--i:eti-award-->
 ## Adobe가 더 잘하는 것

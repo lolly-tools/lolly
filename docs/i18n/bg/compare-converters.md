@@ -1,8 +1,8 @@
 # Lolly и онлайн конверторите на файлове
 
-_Последна проверка: 28 септември 2026 г._
+Lolly конвертира изображения, PDF файлове, шрифтове и видео в браузъра ти, така че файлът остава на устройството. Безплатен е и не изисква акаунт. [Избери конвертиране](/info/convert/), за да започнеш.
 
-Ако обикновено търсиш „HEIC към JPG“ или „компресиране на PDF“ и качваш файла в който сайт се появи, Lolly прави същото конвертиране в браузъра ти, на собственото ти устройство.
+_Последна проверка: 28 септември 2026 г._
 
 <!--i:eti-award-->
 ## Какво сайтът за конвертиране може да прави по-добре
@@ -14,7 +14,7 @@ _Последна проверка: 28 септември 2026 г._
 
 Конверторът в браузъра може да качва файл за обработка или да конвертира локално. Помощните програми за конвертиране на Lolly обработват файла локално, без акаунт, реклами или проследяващи механизми. Не добавят воден знак на Lolly или Content Credentials. Помощните програми работят офлайн, щом ресурсите, нужни за конвертирането, са запазени. Размерът на файла е ограничен от паметта на устройството и четеца на формата.
 
-![Изгледът Utilities: Lolly Strip Hidden Data, Compress PDF, Convert Image и другите задачи на устройството на едно място](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![Разделът „Помощни инструменти“ с карти за Lolly Compare, Lolly Convert, Prepare for sharing и Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [Всеки формат, който Lolly може да отваря и създава](/info/formats.html) изброява поддържаните конверсии и ограниченията им, включително HEIC към JPG, PNG към SVG и PDF към изображения.
 

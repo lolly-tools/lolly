@@ -54,6 +54,35 @@ test('Ask keeps its own field ladder: a page record\'s fields are the record alo
   assert.equal(page.fields[1]!.weight, TITLE_WEIGHT);
 });
 
+test('pages in the reader\'s language lead, and an English page comes after them by its title', () => {
+  const records: DocsRecord[] = [
+    { p: 'operate/deployment', t: 'Kubernetes', h: '', a: '', x: 'Run Lolly on Kubernetes.', e: 1 },
+    { p: 'operate/deployment', t: 'Kubernetes', h: 'Kubernetes and Rancher', a: 'rancher', x: 'Install the chart.', e: 1 },
+    { p: 'operate/platform-deployment', t: 'Déployer', h: 'Avec des kubernetes privés', a: 'prives', x: 'Un cluster.' },
+    { p: 'start/quickstart', t: 'Démarrer', h: '', a: '', x: 'Un cluster kubernetes convient aussi.' },
+  ];
+  const hits = rankDocs(prepareRecords(records), tokenize('kubernetes'));
+  assert.deepEqual(hits.map((r) => [r.rec.p, r.rec.h]), [
+    ['operate/platform-deployment', 'Avec des kubernetes privés'],
+    ['operate/deployment', ''],
+    ['start/quickstart', ''],
+    ['operate/deployment', 'Kubernetes and Rancher'],
+  ]);
+  const scores = hits.map((r) => r.score);
+  assert.deepEqual([...scores].sort((a, b) => b - a), scores, 'the app sorts by score again and gets the same order');
+});
+
+test('a Japanese question finds the page that has most of its words', () => {
+  const records: DocsRecord[] = [
+    { p: 'start/make-something', t: '最初のファイルを作る', h: 'コードを作る', a: 'code', x: 'QRコードを選びます。' },
+    { p: 'create/exporting', t: 'ファイルを書き出す', h: '', a: '', x: 'PDFや画像を書き出します。' },
+  ];
+  const ask = (q: string) => rankDocs(prepareRecords(records), tokenize(q)).map((r) => r.rec.p);
+  assert.deepEqual(ask('QRコードを作るには？'), ['start/make-something']);
+  assert.deepEqual(ask('PDFを圧縮する方法'), ['create/exporting']);
+  assert.deepEqual(ask('動画を編集'), []);
+});
+
 test('the /info bundle ranks the same, with no DOM, fetch or locale', () => {
   const out = buildSync({
     entryPoints: [resolve(here, 'docs-rank.ts')],
