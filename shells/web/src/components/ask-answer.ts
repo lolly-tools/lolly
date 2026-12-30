@@ -114,6 +114,8 @@ export function answerHtml(answer: AskAnswer, id: string, open: boolean): string
   const following: string[] = [];
   for (const group of answer.toolHits) {
     if (group.group === 'docs') continue; // one guide list, below
+    const isTools = group.group === 'tools' || group.group === 'utilities';
+    if (answer.exact && action?.tool && isTools) continue; // the button is the chosen tool
     const rows = group.hits
       // The card's button already goes there.
       .filter((hit) => safeHref(hit.href) && hit.href.split('?')[0] !== action?.href.split('?')[0])
@@ -121,7 +123,7 @@ export function answerHtml(answer: AskAnswer, id: string, open: boolean): string
       .map((hit): Row => ({ href: hit.href, title: hit.title, sub: hit.subtitle ?? '', icon: hit.icon, preview: hit.preview }));
     const html = rowsHtml(t(GROUP_LABELS[group.group as SearchGroupId]), rows);
     if (!html) continue;
-    const leads = !(answer.listed && action) && (intent === 'find' || (intent === 'make' && (group.group === 'tools' || group.group === 'utilities')));
+    const leads = !(answer.listed && action) && (intent === 'find' || (intent === 'make' && isTools));
     if (!leads) following.push(html);
     else if (group.group === 'catalog') leading.unshift(html);
     else leading.push(html);
