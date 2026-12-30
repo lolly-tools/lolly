@@ -127,3 +127,22 @@ test('every stylesheet is layered and uses only declared layer names', () => {
   assert.deepEqual(unlayered, [], 'every non-exempt stylesheet must sit inside a cascade layer');
   assert.deepEqual(undeclared, [], 'every stylesheet layer must be declared in styles/app.css');
 });
+
+test('no sheet opens a layer inside itself', () => {
+  // `@layer views { ... @layer views { ... } }` makes `views.views`, which loses to every
+  // plain rule in `views`. Wrapping whole sheets did that to the end of timeline.css, and
+  // the timeline's More tools menu lost its row widths and icons.
+  const nested: string[] = [];
+  for (const file of walkCss(SRC_DIR)) {
+    const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const open: string[] = [];
+    for (const m of css.matchAll(/@layer\s+([\w.-]+)\s*\{|\{|\}/g)) {
+      if (m[0] === '}') open.pop();
+      else {
+        if (m[1] && open.includes(m[1])) nested.push(`${relative(WEB_DIR, file)}: ${m[1]}`);
+        open.push(m[1] ?? '');
+      }
+    }
+  }
+  assert.deepEqual(nested, []);
+});
