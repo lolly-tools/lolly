@@ -91,8 +91,8 @@ export function rankAskLexical(entries: readonly PreparedRecord[], tokens: reado
   }
   // Coverage first (a section hitting more of the question wins), then a page in the
   // reader's language ahead of an English one (`e`), then whole words, then a guide for
-  // people who make things, then weight. On an equal score a section comes before its page, and the shortest heading
-  // first: "Logos" is nearer to a question about a logo than a longer heading with the word in it.
+  // people who make things, then weight. On an equal score a section comes before its page,
+  // and a short heading before a long one: "Logos" is nearer to a question about a logo.
   scored.sort((a, b) => b.matched - a.matched || Number(a.rec.e ?? 0) - Number(b.rec.e ?? 0)
     || b.words - a.words || Number(SPECIAL.test(a.rec.p)) - Number(SPECIAL.test(b.rec.p)) || b.score - a.score || Number(!a.rec.h) - Number(!b.rec.h)
     || a.rec.h.length - b.rec.h.length);

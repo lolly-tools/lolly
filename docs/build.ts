@@ -1665,8 +1665,8 @@ function loadFaqs(lang: Lang = 'en') {
 }
 
 /** English questions the translated FAQs do not have yet. Ids come from the English question
- *  in the same position, so a question put in the middle moves every id after it. Take an
- *  entry out when the translations have it. */
+ *  in the same position, so a question put in the middle moves every later id. Remove an
+ *  entry once the translations have that question. */
 const FAQ_ENGLISH_ONLY = new Set(['How do I change the language?', "How do I remove a photo's background?"]);
 
 /** The English question each of `count` translated questions stands for, or none on a mismatch. */

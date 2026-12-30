@@ -70,9 +70,9 @@ export function askLookup(tokens: readonly string[]): { intent: AskIntent; terms
  *  certificate for my class?". Empty for any other question. */
 export function madeThing(tokens: readonly string[]): string[] {
   const asked = /^(?:how (?:do|can|could|would|should) (?:i|you|we)|can i|i(?: want| need|'d like| would like) to) (?:make|create|design|build|draw|generate) (.+)$/
-    .exec(queryWords(tokens).join(' '))?.[1];
-  return asked?.split(/ (?:of|for|with|from|in|on|to|about|and|that|as) /)[0]!.split(' ')
-    .filter((word) => !/^(?:a|an|the|my|our|some|new)$/.test(word)) ?? [];
+    .exec(queryWords(tokens).join(' '))?.[1] ?? '';
+  const [thing = ''] = asked.split(/ (?:of|for|with|from|in|on|to|about|and|that|as) /);
+  return thing.split(' ').filter((word) => word && !/^(?:a|an|the|my|our|some|new)$/.test(word));
 }
 
 export function classifyIntent(raw: string): AskIntent {
