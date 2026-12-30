@@ -53,6 +53,8 @@ export interface AskAnswer {
   primary: AskPrimary | null;
   /** The question was one of the everyday ones, so the section is the listed answer. */
   listed?: boolean;
+  /** The question matched an everyday one word for word, and not only nearly. */
+  exact?: boolean;
   /** Other matching sections, offered as follow-up links. */
   related: DocsRecord[];
   /** Grouped in-app hits (tools, settings, places…) for navigate/make intents. */
@@ -166,7 +168,7 @@ export async function answerQuestion(raw: string, opts?: { refinedFrom?: string;
     // A bare matching asset name is a lookup too. Keep questions docs-first.
     intent: intent === 'docs' && toolHits.some(g => g.group === 'catalog')
       && !/^(how|why|what|when|which|who|can|could|is|are|do|does)$/.test(terms[0] ?? '') ? 'find' : intent,
-    primary, related, toolHits, listed: !!listed,
+    primary, related, toolHits, listed: !!listed, exact: !!exact,
     ...(opts?.refinedFrom ? { refinedFrom: opts.refinedFrom } : {}),
     ...(opts?.rawQuery ? { rawQuery: opts.rawQuery } : {}),
   };

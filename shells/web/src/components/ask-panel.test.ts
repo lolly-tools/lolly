@@ -124,6 +124,30 @@ test('an answer is a sentence, a picture, four steps and one button, with the re
   assert.equal(document.querySelector('dialog.doc-lightbox'), null);
 });
 
+test('a section with no opening sentence starts with its heading', async () => {
+  const list = '<ul><li><strong>In the file:</strong> your work.</li></ul>';
+  for (const [exact, lead] of [[false, 'Examples'], [true, undefined]] as const) {
+    resetAskSession();
+    pushTurn({ role: 'answer', answer: answer(list, { exact }) });
+    const el = root();
+    const panel = await mountAskPanel(el, host);
+    assert.equal(el.querySelector('.ask-lead')?.textContent, lead);
+    panel.destroy();
+  }
+});
+
+test('a picture that does not load leaves the words, and no empty box', async () => {
+  resetAskSession();
+  pushTurn({ role: 'answer', answer: answer(SECTION) });
+  const el = root();
+  const panel = await mountAskPanel(el, host);
+  el.querySelector('.ask-picture img')!.dispatchEvent(new window.Event('error'));
+  assert.equal(el.querySelector('.ask-picture'), null);
+  assert.equal(el.querySelector('.has-picture'), null);
+  assert.equal(el.querySelector('.ask-lead')?.textContent?.trim(), 'A chart compares the values in a table.');
+  panel.destroy();
+});
+
 test('Show more stays open when the next question draws the transcript again', async () => {
   resetAskSession();
   pushTurn({ role: 'answer', answer: answer(SECTION) });

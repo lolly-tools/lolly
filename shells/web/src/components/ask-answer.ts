@@ -28,12 +28,14 @@ function extract(primary: AskPrimary, part: string, html: string): string {
     : '';
 }
 
-/** The card. `id` ties Show more to the part it opens. */
-function cardHtml(primary: AskPrimary, id: string, open: boolean): string {
+/** The card. `id` ties Show more to the part it opens. A section that opens with a list or a
+ *  table takes its heading as the first line, unless the question itself is the heading. */
+function cardHtml(primary: AskPrimary, id: string, open: boolean, exact = false): string {
   const { citation, href, action } = primary;
   const card = primary.fromSnippet
     ? { lead: primary.html, warning: '', picture: '', steps: '', rest: '' }
     : answerCard(primary.html, primary.lang);
+  const lead = card.lead || (exact ? '' : `<p><strong>${esc(citation.heading || citation.pageTitle)}</strong></p>`);
   const picture = card.picture || primary.picture || '';
   const where = citation.heading ? `${citation.pageTitle} › ${citation.heading}` : citation.pageTitle;
   const button = action && safeHref(action.href)
@@ -48,8 +50,8 @@ function cardHtml(primary: AskPrimary, id: string, open: boolean): string {
     ? `<button type="button" class="ask-more" data-more aria-expanded="${open}" aria-controls="${id}">${open ? t('Show less') : t('Show more')}</button>`
     : '';
   return `<div class="ask-answer-body">
-      <div class="ask-card${picture && (card.lead || card.warning || card.steps) ? ' has-picture' : ''}">
-        ${extract(primary, 'ask-lead', card.lead + card.warning)}
+      <div class="ask-card${picture && (lead || card.warning || card.steps) ? ' has-picture' : ''}">
+        ${extract(primary, 'ask-lead', lead + card.warning)}
         ${extract(primary, 'ask-picture', picture)}
         ${extract(primary, 'ask-steps', card.steps)}
       </div>
@@ -128,7 +130,7 @@ export function answerHtml(answer: AskAnswer, id: string, open: boolean): string
   // Someone who asked for a tool or an asset by name has it at the top, so the guide is
   // one row under it and not a second answer.
   const card = leading.length ? null : primary;
-  const parts = [...leading, ...(card ? [cardHtml(card, id, open)] : []), ...following];
+  const parts = [...leading, ...(card ? [cardHtml(card, id, open, answer.exact)] : []), ...following];
   if (parts.length) {
     parts.push(rowsHtml(t('More in the docs'), guideRows(answer, card, !!primary)));
   } else {
