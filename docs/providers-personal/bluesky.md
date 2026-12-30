@@ -4,13 +4,15 @@
 
 Bluesky sends use an APP PASSWORD, not OAuth: the person makes one in their
 own Bluesky settings and enters it in /profile. No app registration, no
-client id, no review queue.
+client id, no review queue. The deploy or app build must approve
+`https://bsky.social`, or the person's own server
+([README](README.md#approved-addresses)); until then there is no row.
 
 ## What the person does
 
 1. Bluesky → Settings → Privacy and security → **App passwords** → Add. Name
    it (e.g. "Lolly") and copy the generated password.
-2. Lolly /profile → Connected services → Bluesky: service URL (default
+2. Lolly /profile → Connected services → Posting → Bluesky: service URL (default
    `https://bsky.social`; self-hosted PDS users enter their own), handle, app
    password → **Save & test** shows `Connected as @handle`.
 

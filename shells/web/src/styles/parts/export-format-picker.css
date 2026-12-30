@@ -127,7 +127,7 @@ html[data-ui-depth="flat"] .fmt-chip-glint { display: none; }
 @media (max-width: 640px), (max-height: 430px) and (pointer: coarse) {
   .export-popup .fmt-pop {
     position: fixed;
-    inset: calc(var(--safe-top, 0px) + 10px) 10px calc(var(--safe-bottom, 0px) + var(--vv-bottom, 0px) + 10px);
+    inset: calc(var(--safe-top, 0px) + 10px) calc(var(--safe-right, 0px) + 10px) calc(var(--safe-bottom, 0px) + var(--vv-bottom, 0px) + 10px) calc(var(--safe-left, 0px) + 10px);
     z-index: 100004;
     min-width: 0;
     max-width: none;

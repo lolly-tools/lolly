@@ -6,7 +6,7 @@ made: each event has a short, fixed list of labels, such as a tool id or a file 
 ::: note Which apps send counts
 The web, desktop and mobile apps send them from the first Lolly release after 1.3.1, while a member
 is signed in. An older app sends none, and so do the command line and the terminal app. The audit
-log, the activity feed's audit half and the Fleet view do not depend on these events.
+log, the activity feed's audit half and the Connected apps page do not depend on these events.
 :::
 
 Whether an event identifies the person is your choice. With the defaults (`telemetry: "standard"`,
@@ -118,8 +118,8 @@ nobody has agreed to be named, the feed shows the audit log alone. It offers fac
 
 ![The activity feed: a linear, readable record where every noun links back](shots/activity-timeline.svg)
 
-**Fleet** answers "which Lolly versions are talking to this deploy" from the `X-Lolly-Client`
-header that Lolly's apps add to their requests, not from telemetry events: shell, shell version, engine version, platform, request counts and last seen. Publish
+**Monitoring → Connected apps** lists the Lolly versions that connect to this server. It reads the `X-Lolly-Client`
+header that Lolly's apps add to their requests. For each app it shows the shell, the versions, the platform, the request count and when it was last seen. Publish
 checks and upgrade nudges start there, and message targeting can then pick an audience by
 groups, shell and engine-version range ([messages](api.md#approvals-and-inbox)).
 

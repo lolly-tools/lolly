@@ -54,7 +54,7 @@ For a forgotten password, send a new link. The old password works until the new 
 ::: details Password links in detail
 - An owner signs in with a password only if an owner made the link. You can make a link for your own account.
 - A link stops working if its maker is disabled or is no longer an administrator. The audit log records `auth.password.link.refused`.
-- With **Can set a password** ticked on an invitation, the personal link itself offers **Set a password**. See [Setting a password from the link](invitations.md#setting-a-password-from-the-link).
+- With **Let them set a password from the invite link** ticked on an invitation, the personal link itself offers **Set a password**. See [Setting a password from the link](invitations.md#setting-a-password-from-the-link).
 - A password sign-in counts as unverified, because no mailbox proved the address. Another sign-in never joins the account by that address. The person can add the other sign-in from their own profile.
 - Removing a person's password sign-in deletes the password. The sign-in an account was created with cannot be removed. Use **Disable access** in that case.
 

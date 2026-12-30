@@ -1,11 +1,19 @@
 # Configure connector origins
 
-Let Lolly reach your organisation's own storage and services, such as a SharePoint tenant, an S3 bucket or a WebDAV server. List the exact origins, rebuild the web app and deploy its new web server header.
+Let Lolly reach your organisation's own storage and services, such as a SharePoint tenant, an S3 bucket or a WebDAV server. List the exact origins, rebuild the web app and deploy its new web server header. If **Settings → Connected services** sent you here, pass this page to the person who runs your Lolly.
 
 <!--i:eti-shield-check-->
 ## What is allowed by default
 
 The default policy permits the fixed public Google, Microsoft Graph, Dropbox and reference APIs listed in `packages/core/src/connector-origins.ts`. Everything else needs configuring: SharePoint and other storage upload and download hosts, S3, WebDAV, Mastodon, Bluesky, Discord and any additional connector endpoint. No tenant endpoints are configured by default.
+
+**Connected services** in Settings follows the list, in the web, desktop and mobile apps:
+
+- **S3 bucket, Nextcloud / WebDAV and Mastodon** are offered once the list holds an origin of your own. In the mobile app, Mastodon goes through the Share menu instead.
+- **Bluesky** needs `https://bsky.social` or your own server's origin.
+- **Discord** needs `https://discord.com`.
+
+A line under the groups gives the services left out and links to this page. A service that is already connected keeps its row.
 
 When a request is denied, existing connections stay on the device, forms and export bytes are not cleared and the app does not reload by itself.
 
@@ -24,7 +32,7 @@ VITE_CONNECTOR_ORIGINS="https://storage.example.com https://tenant.sharepoint.co
 - **No secrets.** Never paste a token or a signed URL into this setting.
 
 ::: note Settings do not approve an origin
-Choosing an endpoint in Settings does not approve its origin; only this list does.
+Typing an address in Settings does not approve its origin; only this list does. One origin of your own is enough to show the forms, so a form can also appear for a server that is not on the list. Lolly then refuses to contact that server.
 :::
 
 <!--i:eti-upload-->

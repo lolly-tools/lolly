@@ -11,10 +11,10 @@
  *  2. A closed card must still be reachable: the nav rail (and the deep-link
  *     handler) opens the target <details> before scrolling, or a jump stops at a
  *     folded heading.
- *  3. Sync across devices is a sub-block INSIDE Connected services, not a card:
- *     one open, two bodies, and the sync search keywords ride the connections
- *     entry so a query for "passphrase" still finds it. The old
- *     ?focus=sync-section links resolve to the merged card.
+ *  3. Sync is part of each storage service's row in Connected services, not a section:
+ *     the card has one body, and the sync search keywords ride the connections entry so
+ *     a query for "passphrase" still lands. ?focus=sync-section opens the card at the
+ *     service that keeps the device in step.
  *
  * Source scans, like profile-nav.test.ts (the view needs a full host bridge to
  * mount); the jsdom preamble is only there because profile.ts's import graph
@@ -88,31 +88,20 @@ test('the folded details card still names its owner (identity in the summary)', 
   assert.ok(SRC.includes("(profile.email ?? '').trim()"), 'email is the fallback');
 });
 
-test('Sync across devices is a sub-block of Connected services, not a card of its own', () => {
-  assert.ok(!NAV_SECTIONS.some((s) => s.id === 'sync-section'), 'the nav entry is gone');
-  assert.ok(!SRC.includes('id="sync-section"'), 'and so is the card');
-  // The sub-block sits inside the connections card's body, between its opening
-  // <details> and the next card.
+test('sync has no section of its own: Connected services is one card with one body', () => {
+  assert.ok(!NAV_SECTIONS.some((s) => s.id === 'sync-section'), 'no nav entry');
+  assert.ok(!SRC.includes('id="sync-section"') && !SRC.includes('id="sync-body"'), 'no card and no second body');
   const card = SRC.slice(SRC.indexOf('id="connections-section"'), SRC.indexOf('id="feature-flags-section"'));
-  assert.ok(card.includes('id="connections-body"'), 'providers first');
-  assert.ok(card.includes('id="sync-body"'), 'then the titled sync sub-block');
-  assert.ok(card.indexOf('id="connections-body"') < card.indexOf('id="sync-body"'), 'in that order');
-  // One toggle, two lazy bodies.
-  assert.ok(
-    SRC.includes('export const loadConnectionsCard = (pv: ProfileViewCtx): void => { void loadConnections(pv); void loadSync(pv); };'),
-    'both bodies mount when the card opens',
-  );
+  assert.ok(card.includes('id="connections-body"'));
   const conn = NAV_SECTIONS.find((s) => s.id === 'connections-section')!;
   for (const word of ['sync', 'passphrase', 'icloud', 'devices']) {
     assert.ok(conn.keywords.includes(word), `profile search still finds "${word}"`);
   }
 });
 
-test('old ?focus=sync-section links resolve to the merged card', () => {
-  assert.ok(
-    /rawFocus === 'sync-section' \? 'connections-section'\s/.test(SRC),
-    'the alias is normalised before anything reads it',
-  );
+test('?focus=sync-section opens Connected services at the service that syncs', () => {
+  assert.match(SRC, /rawFocus === 'sync-section' \? 'connections-section'\s/, 'the alias is normalised before anything reads the focus');
+  assert.ok(SRC.includes('openSync: pv.focusSync'), 'and the card is told to open that row');
 });
 
 test('the Feature flags list renders the connectors as one named cluster', () => {

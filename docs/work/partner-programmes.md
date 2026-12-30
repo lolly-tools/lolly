@@ -87,7 +87,7 @@ lw grants add group:partner-team programme.manage '*' --effect allow
 Open a programme with **Choose what they get**:
 
 - **Tools.** Tick the tools its people may open. Each tick is a `tool.use` allow grant for the
-  programme's group, listed in **Grants** and in the governance document like any other grant.
+  programme's group, listed in **Settings → Permissions** and in the governance document like any other grant.
 - **Collections.** Tick the collections whose assets reach the programme. A ticked collection
   gives its assets to the programme's people even when your own people need a group to see them.
   Each tick adds the programme's group to the collection's groups, so the collection stays

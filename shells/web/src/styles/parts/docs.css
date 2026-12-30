@@ -574,6 +574,8 @@
 
 /* three-column grid: sidebar | content | on-page TOC */
 .docs-reader-grid { display: grid; grid-template-columns: 14rem minmax(0, 1fr) 13rem; gap: 2.75rem; align-items: start; }
+/* The page's ground reaches both edges; its columns stand inside a side the system holds. */
+.docs-reader-grid, .docs-sitemap-slot, .docs-contact-slot { padding-left: var(--safe-left); padding-right: var(--safe-right); }
 .docs-content-col { min-width: 0; }
 
 /* docs sidebar rail (extracted .docs-sidebar) */
@@ -790,21 +792,5 @@ html[data-a11y-motion="reduce"] .docs-top-ground { transition: none; }
 .docs-content .fmt-dialog-unsup-list li::before { content: '-'; color: var(--warn); font-weight: 800; flex: none; }
 @media (max-width: 520px) {
   .docs-content .fmt-dialog-specs, .docs-content .fmt-dialog-unsup-list { grid-template-columns: 1fr; }
-}
-/* Narrow reader: stack each category as its own block with per-zone labels, the
- * same fold the static site makes - the flex row's edge alignment has too little
- * width to read below ~640px. */
-@media (max-width: 640px) {
-  .docs-content .fmt-row { display: block; padding: .6rem 0; border-bottom: 1px solid var(--border); }
-  .docs-content .fmt-row--head { display: none; }
-  .docs-content .fmt-divider, .docs-content .fmt-rowsep { display: none; }
-  .docs-content .fmt-cat { flex-direction: row; align-items: center; gap: .5rem; margin-bottom: .5rem; }
-  .docs-content .fmt-cat svg { width: 20px; height: 20px; }
-  .docs-content .fmt-zone { justify-content: flex-start !important; margin: .2rem 0; }
-  .docs-content .fmt-zone:empty { display: none; }
-  .docs-content .fmt-zone:not(:empty)::before { flex-basis: 100%; font-size: calc(.56rem * var(--a11y-fs, 1)); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: .15rem; }
-  .docs-content .fmt-zone--in:not(:empty)::before { content: 'Import only'; }
-  .docs-content .fmt-zone--both:not(:empty)::before { content: '⇄ Both ways'; }
-  .docs-content .fmt-zone--out:not(:empty)::before { content: 'Export only'; }
 }
 }

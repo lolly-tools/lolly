@@ -189,11 +189,11 @@ export interface ApplyOpts extends SyncOpts {
  *  one given does not decrypt the copy (a wrong passphrase, or damaged bytes: AES-GCM
  *  cannot tell the two apart). */
 export class SnapshotPassphraseError extends Error {
-  readonly reason: 'missing' | 'wrong';
-  constructor(reason: 'missing' | 'wrong') {
-    super(reason === 'missing'
-      ? 'This snapshot is encrypted - enter its passphrase to restore it.'
-      : 'Wrong passphrase for this snapshot.');
+  readonly reason: 'missing' | 'wrong' | 'not-encrypted';
+  constructor(reason: 'missing' | 'wrong' | 'not-encrypted') {
+    super(reason === 'missing' ? 'This snapshot is encrypted - enter its passphrase to restore it.'
+      : reason === 'wrong' ? 'Wrong passphrase for this snapshot.'
+        : 'This copy is not encrypted, but a passphrase is set here. Clear the passphrase, bring the copy, then set the passphrase again.');
     this.name = 'SnapshotPassphraseError';
     this.reason = reason;
   }
@@ -244,7 +244,7 @@ export async function pullAndApply(
   if (!isEncryptedSnapshot(got.bytes) && opts.passphrase) {
     // A plaintext snapshot when a passphrase was expected: don't silently apply -
     // it may be an older unencrypted push, but the mismatch is worth surfacing.
-    throw new Error('This snapshot is not encrypted, but a passphrase was set. Check your sync settings.');
+    throw new SnapshotPassphraseError('not-encrypted');
   }
   const bytes = await openSnapshot(got.bytes, opts.passphrase);
   if (opts.beforeApply) await opts.beforeApply();

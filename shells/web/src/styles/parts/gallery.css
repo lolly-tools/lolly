@@ -76,7 +76,7 @@ body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
   justify-content: center;
   flex-wrap: wrap;
   gap: .5rem 1rem;
-  padding: .45rem 1rem;
+  padding: .45rem calc(1rem + var(--safe-right)) .45rem calc(1rem + var(--safe-left));
   /* Near-solid background instead of a second blur pass: this strip sits directly
      above the already-blurred footer, so a second adjacent full-width backdrop
      blur is wasted GPU work. */
@@ -833,6 +833,8 @@ stroke-width:.81;
     border-radius: 18px 18px 0 0;
     padding: 16px 16px 0;
     padding-bottom: calc(16px + var(--safe-bottom));
+    padding-left: calc(16px + var(--safe-left));
+    padding-right: calc(16px + var(--safe-right));
     box-shadow: 0 -10px 32px hsl(0 0% 0% / 0.32);
     animation: filter-sheet-up var(--dur-2) ease both;
   }
@@ -845,8 +847,9 @@ stroke-width:.81;
     align-items: center;
     justify-content: flex-end;
     min-height: 44px;
-    margin: -16px -16px 0;
-    padding-inline: 16px;
+    /* Over the sheet's own padding on both sides, so its ground is the whole strip. */
+    margin: -16px calc(-16px - var(--safe-right)) 0 calc(-16px - var(--safe-left));
+    padding: 0 calc(16px + var(--safe-right)) 0 calc(16px + var(--safe-left));
     background: var(--ui-color-surface-overlay);
     border: 0;
     color: var(--ui-color-text-default);
@@ -2081,7 +2084,7 @@ svg.util-icon .util-icon-base-fill { fill: var(--util-icon-base); stroke: none; 
 /* Info / history modals - reuse the shared <dialog> chrome (cf. .unsaved-dialog). */
 .tool-meta-dialog {
   position: fixed;
-  inset: 0;
+  inset: 0 var(--safe-right) 0 var(--safe-left);
   margin: auto;
   border: 1px solid hsl(var(--border));
   border-radius: calc(var(--radius) * 2);
@@ -2089,7 +2092,7 @@ svg.util-icon .util-icon-base-fill { fill: var(--util-icon-base); stroke: none; 
   color: hsl(var(--foreground));
   padding: 0;
   max-width: 560px;
-  width: 92vw;
+  width: calc(var(--side-clear-w) * .92);
   max-height: 90vh;
   overflow: auto;
   box-shadow: var(--shadow-3);
@@ -2097,7 +2100,7 @@ svg.util-icon .util-icon-base-fill { fill: var(--util-icon-base); stroke: none; 
 /* A tool with templates / presets gets the wide spec sheet: the facts stay in the
    left column, templates + presets + defaults fill the right. Below 720px the
    columns stack back into the single flow. */
-.tool-meta-dialog--wide { max-width: min(920px, 94vw); }
+.tool-meta-dialog--wide { max-width: min(920px, var(--side-clear-w) * .94); }
 .meta-dialog-cols,
 .meta-dialog-main,
 .meta-dialog-side { display: contents; }
@@ -2403,7 +2406,7 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
   position: fixed;
   left: 50%;
   bottom: 30px;
-  transform: translateX(-50%) translateY(6px);
+  transform: translateX(calc(-50% + var(--side-clear-shift))) translateY(6px);
   padding: 10px 20px;
   border: 1px solid hsl(var(--primary) / 0.5);
   border-radius: var(--radius-pill);
@@ -2417,7 +2420,7 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
   transition: opacity var(--dur-1) ease, transform var(--dur-1) ease;
   z-index: 90;
 }
-.is-file-drag .drop-hint { opacity: 1; transform: translateX(-50%); }
+.is-file-drag .drop-hint { opacity: 1; transform: translateX(calc(-50% + var(--side-clear-shift))); }
 
 
 /* ── View-backed utility tiles (#/u) ────────────────────────────────────────
@@ -2442,12 +2445,12 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
    (each view keeps its own surface + offsets by design). */
 .gallery-bulkbar {
   position: fixed; left: 50%; bottom: calc(4.8rem + var(--safe-bottom));
-  transform: translateX(-50%); z-index: 9000;
+  transform: translateX(calc(-50% + var(--side-clear-shift))); z-index: 9000;
   display: flex; align-items: center; gap: 14px;
   /* max-content, not shrink-to-fit: a fixed element at left:50% sizes against only
      the RIGHT half of the viewport, so shrink-to-fit capped the bar at ~50vw and
      wrapped its actions early. Size to the content; wrap only at the real edge. */
-  width: max-content; max-width: calc(100vw - 24px);
+  width: max-content; max-width: calc(var(--side-clear-w) - 24px);
   padding: 8px 8px 8px 16px; border-radius: var(--radius-pill);
   background: color-mix(in oklab, var(--ui-color-surface-raised), transparent);
   color: hsl(var(--popover-foreground));
@@ -2474,7 +2477,7 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
     align-items: center;
     gap: var(--sp-2);
     box-sizing: border-box;
-    width: min(92vw, 420px);
+    width: min(var(--side-clear-w) * .92, 420px);
     padding: var(--sp-3) var(--sp-4);
     border-radius: var(--radius);
     bottom: calc(7rem + var(--safe-bottom));

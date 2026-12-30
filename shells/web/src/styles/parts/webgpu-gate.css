@@ -12,7 +12,7 @@
   display: grid;
   place-items: center;
   min-height: 100dvh;
-  padding: var(--sp-7) 16px;
+  padding: var(--sp-7) calc(16px + var(--safe-right)) var(--sp-7) calc(16px + var(--safe-left));
 }
 
 .webgpu-gate {

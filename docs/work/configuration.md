@@ -20,8 +20,6 @@ The file and the environment are read when the server starts; governance changes
   flags and provider exposure. You can
   also export and apply these rules as a document; see [governance](governance.md).
 
-![Feature-flag governance in the console: each flag's default state and whether people may change it](shots/feature-flags.svg)
-
 Unset keys take the defaults on this page. `instance.example.json` in the Lolly Work repository is a
 working starting point, and `server/src/config/instance.ts` is the authority. On a running
 instance, the console's **Limits and quotas** tab, and `GET /api/v1/limits` (`policy.edit`), list
@@ -236,7 +234,7 @@ replace the offboarding integration.
 | `invites.domains` | `[]` | when not empty, a new address must be at one of these domains, also through an invite link (a leading `@` is dropped, matching is case-insensitive) |
 | `invites.maxTtlHours` | `720` | how long an invitation made from a project stays open, and the longest an invite link lasts from someone without `user.invite`; at most 8784 (366 days) |
 | `invites.projectRoles` | all four | which project roles may be given by invitation, role change or group grant: any of `viewer`, `commenter`, `editor`, `manager`. A commenter reads and comments but never changes artwork |
-| `invites.passwordDomains` | `[]` | domains whose people usually sign in with email and password, the same rule as `domains`. When every address on a console or project invite is at one of them, "Can set a password" starts ticked, so the invite link also sets the password. It only suggests: the tick stays an admin's choice. See [setting a password from the link](invitations.md#setting-a-password-from-the-link) |
+| `invites.passwordDomains` | `[]` | domains whose people usually sign in with email and password, the same rule as `domains`. When every address on a console or project invite is at one of them, "Let them set a password from the invite link" starts ticked, so the invite link also sets the password. It only suggests: the tick stays an admin's choice. See [setting a password from the link](invitations.md#setting-a-password-from-the-link) |
 | `requests.project` | `true` | members may ask for access to a project or session link they cannot open, and viewers may ask to edit. See [asking for access](invitations.md#asking-for-access) |
 | `requests.join` | `false` | a person who signed in but is not admitted may ask the admins to let them in, from the refusal page. Off by default, because it lets anyone who can sign in somewhere reach the admins. See [asking to join](invitations.md#asking-to-join) |
 | `requests.ttlDays` | `14` | whole days, 1 to 60. How long a request stays open before it expires, with its notice |
@@ -390,7 +388,7 @@ Set a `catalog.versionKeep` ceiling only when you want to bound blob growth - se
 | `retention.renderOutputDays` | `0` | remove durable render output bytes older than this; `0` keeps everything. The record, receipt and identity stay, and an output a delivery points at is kept ([output retention](renders.md#hosting-and-recovery)). Runs daily on the long-lived server |
 | `retention.deliveryFileDays` | `0` | from the release after %work{version}: remove the file a settled delivery kept for a retry, this many days after the delivery settled; `0` keeps everything. The record stays, and a file sent by reference from a render or job is not touched. Runs daily on the long-lived server |
 | `retention.auditDays` | `0` | trim audit rows older than this. The chain stays verifiable (the boundary's seq + hash are anchored before anything is deleted, and the head row is never trimmed), and a trim never passes the SIEM delivery cursor - an unreachable receiver pauses audit retention rather than losing events. See [operations](operations.md#retention-and-erasure) |
-| `fleet.minEngine` | *unset* | advisory engine version floor (dotted, e.g. `"1.140.0"`): below-floor engines are highlighted in the Fleet view with an upgrade nudge; nothing is blocked or force-upgraded |
+| `fleet.minEngine` | *unset* | advisory engine version floor (dotted, e.g. `"1.140.0"`): below-floor engines are highlighted on the Connected apps page with an upgrade nudge; nothing is blocked or force-upgraded |
 
 What each telemetry level stores, and what is never recorded, is in [telemetry](telemetry.md).
 

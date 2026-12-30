@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseConnectorOrigins, configureConnectPolicy, headerApprovesConnector, connectSources } from '../packages/core/src/connector-origins.ts';
-import { ConnectorOriginError, createConnectorGuard } from '../shells/web/src/lib/connector-policy.ts';
+import { approvedExtraOrigins, approveWebConnector, ConnectorOriginError, createConnectorGuard } from '../shells/web/src/lib/connector-policy.ts';
 import { configureDeploymentOrigins } from '../scripts/configure-connector-origins.ts';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -79,6 +79,95 @@ test('native configured connector admission never consults mutable deployment he
   await guard('https://oauth2.googleapis.com/token');
   await assert.rejects(guard('https://other.example.com/upload'), ConnectorOriginError);
   await assert.rejects(guard('https://user:secret@storage.example.com/upload'));
+});
+
+/** Every page policy the hosted site sends. */
+const shippedPolicies = (): string[] => JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+  .headers.flatMap((block: { headers: Array<{ key: string; value: string }> }) => block.headers)
+  .filter((header: { key: string }) => header.key === 'Content-Security-Policy').map((header: { value: string }) => header.value);
+
+test('Settings reads the approved hosts beyond the fixed list from the policy the site sends', async () => {
+  const policies = shippedPolicies();
+  assert.ok(policies.length > 0);
+  for (const policy of policies) {
+    assert.deepEqual(await approvedExtraOrigins(false, async () => policy), [], 'the hosted site approves no other host');
+    const configured = configureDeploymentOrigins(policy, 'https://storage.example.com https://files.example.com:8443');
+    assert.deepEqual(await approvedExtraOrigins(false, async () => configured), ['https://files.example.com:8443', 'https://storage.example.com']);
+  }
+});
+
+test('a host counts as approved only when every enforced policy names it', async () => {
+  const [policy] = shippedPolicies();
+  const open = configureDeploymentOrigins(policy!, 'https://storage.example.com https://files.example.com');
+  const narrower = configureDeploymentOrigins(policy!, 'https://files.example.com');
+  assert.deepEqual(await approvedExtraOrigins(false, async () => `${open}, ${narrower}`), ['https://files.example.com']);
+  assert.deepEqual(await approvedExtraOrigins(false, async () => `${open}, ${policy}`), []);
+  assert.deepEqual(await approvedExtraOrigins(false, async () => `${open}, default-src 'self'`), [], 'a policy without connect-src names no host');
+});
+
+test('a wide source, or a host another directive names, approves no service', async () => {
+  for (const sources of ['https:', '*', 'https://*', 'https://*.example.com', 'http://storage.example.com', 'wss://storage.example.com',
+    'https://storage.example.com/uploads', 'https://127.0.0.1', "'self'"]) {
+    assert.deepEqual(await approvedExtraOrigins(false, async () => `connect-src 'self' ${sources}`), [], sources);
+  }
+  assert.deepEqual(await approvedExtraOrigins(false, async () => "connect-src 'self'; frame-src https://video.example.com; img-src https://pictures.example.com"), []);
+});
+
+test('the hosts Settings lists are the hosts the guard lets through, however the header spells them', async () => {
+  for (const source of ['https://storage.example.com', 'https://Storage.Example.com', 'https://storage.example.com:443', 'https://storage.example.com/', 'HTTPS://storage.example.com']) {
+    const readPolicy = async () => `connect-src 'self' ${source}`;
+    await createConnectorGuard(readPolicy)('https://storage.example.com/upload');
+    assert.deepEqual(await approvedExtraOrigins(false, readPolicy), ['https://storage.example.com'], source);
+  }
+  assert.deepEqual(await approvedExtraOrigins(false, async () => 'connect-src https://storage.example.com https://storage.example.com:443'),
+    ['https://storage.example.com'], 'and each host once');
+});
+
+test('no policy approves nothing, and a policy that could not be read is not known', async () => {
+  assert.deepEqual(await approvedExtraOrigins(false, async () => ''), []);
+  assert.equal(await approvedExtraOrigins(false, async () => null), null);
+  assert.equal(await approvedExtraOrigins(false, async () => { throw new Error('unavailable'); }), null);
+});
+
+test('Settings stops waiting for a policy that does not arrive', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let answer: string[] | null | undefined;
+  void approvedExtraOrigins(false, () => new Promise<string>(() => {})).then(origins => { answer = origins; });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(answer, undefined, 'still waiting');
+  t.mock.timers.tick(2000);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(answer, null, 'two seconds is the most a person waits for the section');
+});
+
+test('an app answers from its build list and never reads a deployment header', async () => {
+  assert.deepEqual(await approvedExtraOrigins(true, async () => { throw new Error('must not read'); }), []);
+});
+
+test('the site policy is read from this site, and a request is refused while the policy is not known', async t => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const page = globalThis as unknown as Record<string, unknown>;
+  const realFetch = globalThis.fetch;
+  const asked: Array<{ url: string; method?: string }> = [];
+  let respond = (): Response => new Response(null, { headers: { 'Content-Security-Policy': "connect-src 'self' https://storage.example.com" } });
+  page.location = { href: 'https://studio.example.com/app#/profile' };
+  globalThis.fetch = (async (url: URL, init?: RequestInit) => { asked.push({ url: String(url), method: init?.method }); return respond(); }) as unknown as typeof fetch;
+  // The answer is kept for 30 seconds, so each case starts after that.
+  const next = (response: () => Response): void => { respond = response; t.mock.timers.tick(31000); };
+  try {
+    assert.deepEqual(await approvedExtraOrigins(false), ['https://storage.example.com']);
+    await approveWebConnector('https://storage.example.com/upload');
+    assert.deepEqual(asked, [{ url: 'https://studio.example.com/index.html', method: 'HEAD' }], 'one read serves both');
+
+    next(() => new Response(null));
+    assert.deepEqual(await approvedExtraOrigins(false), [], 'a site that sends no policy');
+
+    for (const unread of [() => new Response(null, { status: 503 }), (): Response => { throw new TypeError('offline'); }]) {
+      next(unread);
+      assert.equal(await approvedExtraOrigins(false), null);
+      await assert.rejects(approveWebConnector('https://storage.example.com/upload'), ConnectorOriginError);
+    }
+  } finally { globalThis.fetch = realFetch; delete page.location; }
 });
 
 test('denied connector sends no credentials or file bytes and keeps the caller data', async () => {

@@ -355,6 +355,8 @@
   .rb[data-narrow="true"] .rb-decide[data-sheet="open"] {
     position: fixed;
     inset: auto 0 0 0;
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
     max-height: 75dvh;
     z-index: calc(var(--ui-layer-overlay) + 1);
     box-shadow: var(--ui-elevation-sheet);

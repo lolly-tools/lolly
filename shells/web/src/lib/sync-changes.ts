@@ -17,44 +17,40 @@
 type Listener = () => void;
 
 const listeners = new Set<Listener>();
-let seq = 0;
+/** A change was reported before anyone listened. */
+let early = false;
 let quiet = 0;
 
-/** Report one local change. Ignored while `withoutLocalChanges` runs. */
+/** Report one local change. Ignored while an apply writes (`quietLocalChanges`). */
 export function noteLocalChange(): void {
   if (quiet > 0) return;
-  seq++;
+  if (!listeners.size) early = true;
   for (const listener of listeners) {
     try { listener(); } catch { /* a listener never breaks the write that reported it */ }
   }
 }
 
-/** A counter that rises with every reported change. A push compares it before
- *  and after, so an edit made during the upload stays marked as waiting. */
-export function localChangeSeq(): number {
-  return seq;
-}
-
 /** Subscribe to local changes. A change reported before the first subscriber is
  *  delivered once, on subscription, so an edit made during boot is not lost. */
 export function onLocalChange(listener: Listener): () => void {
-  const first = listeners.size === 0;
   listeners.add(listener);
-  if (first && seq > 0) {
+  if (early) {
+    early = false;
     try { listener(); } catch { /* same rule as above */ }
   }
   return () => { listeners.delete(listener); };
 }
 
 /**
- * Run `fn` without reporting its writes: applying a synced copy writes through
- * the same bridge, and those writes are the synced state, not new local work.
- * The page reloads after an apply, so an edit the person makes in that same
- * moment is the only thing this can hide, and the before-apply copy keeps it.
+ * Stop reporting changes until the returned function is called: applying a synced copy
+ * writes through the same bridge, and those writes are the synced state, not new local
+ * work. Call this only once the safety copy of this device is stored, so an edit made
+ * while that copy is on its way still counts as an edit.
  */
-export async function withoutLocalChanges<T>(fn: () => Promise<T>): Promise<T> {
+export function quietLocalChanges(): () => void {
   quiet++;
-  try { return await fn(); } finally { quiet--; }
+  let done = false;
+  return () => { if (!done) { done = true; quiet--; } };
 }
 
 /** Wrap one method so a successful call reports a change. */
@@ -126,6 +122,6 @@ export function trackHostChanges(host: TrackedHost): void {
 /** Test seam. */
 export function resetSyncChangesForTests(): void {
   listeners.clear();
-  seq = 0;
+  early = false;
   quiet = 0;
 }

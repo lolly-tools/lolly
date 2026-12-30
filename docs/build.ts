@@ -4686,7 +4686,7 @@ html{font-size:calc(100% * var(--docs-zoom))}
    same line. Doubled class for weight over the components' own margin shorthands. */
 :root{--measure:calc(40.8rem * var(--a11y-fs))}
 main.docs-content.docs-content>*{margin-inline:max(0px,calc((100% - var(--measure)) / 2))}
-main.docs-content.docs-content>:is(.table-wrap,.doc-code,pre,figure,.md-cols,.md-pillars,.md-cards,.md-pictures,.md-try:not(.md-try--one),.md-logos,.md-img,.fl-figure,.fmt-reference,section,article,.doc-details:has(>.doc-details-body>.table-wrap)),
+main.docs-content.docs-content>:is(.table-wrap,.doc-code,pre,figure,.md-cols,.md-pillars,.md-cards,.md-pictures,.md-try:not(.md-try--one),.md-logos,.md-img,.fl-figure,.fmt-reference,section,article,.doc-details[open]:has(>.doc-details-body>.table-wrap)),
 main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-width:none}
 /* The band over the article (the eyebrow, the title, the pathways strip) is as wide as
    the article's own box at every size, so the same margins put its words on the

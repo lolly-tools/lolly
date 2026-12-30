@@ -131,7 +131,7 @@
   }
   .learning-entry,
   .learning-export {
-    width: min(860px, calc(100vw - 32px));
+    width: min(860px, var(--side-clear-w) - 32px);
     max-width: none;
     max-height: calc(100dvh - 40px);
     padding: 0;
@@ -411,7 +411,7 @@
   @media (max-width: 600px) {
     .learning-entry,
     .learning-export {
-      width: calc(100vw - 16px);
+      width: calc(var(--side-clear-w) - 16px);
       max-height: calc(100dvh - 16px);
     }
     .learning-modal-header,

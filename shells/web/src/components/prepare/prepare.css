@@ -11,8 +11,9 @@
    theme and brand palette follows with no work here. */
 
 /* The top padding clears the floating back row, which sits below the status bar
-   (the inset is 0 on a screen without one). */
-.prepare-view { padding: calc(88px + var(--safe-top)) 28px 48px; }
+   (the inset is 0 on a screen without one). This class is on the page's own container, so
+   it answers for the side bars too: the shared rule in base.css loses to this one. */
+.prepare-view { padding: calc(88px + var(--safe-top)) calc(28px + var(--safe-right)) 48px calc(28px + var(--safe-left)); }
 .prepare-page { max-width: 1180px; margin: 0 auto; }
 /* With the inspection panel docked at the edge the page no longer needs the width the
    aside took, and a shorter measure keeps the text column readable. */
@@ -217,7 +218,7 @@
 
 /* ── the dialog entry ("Prepare this copy for sharing") and the transient offer ── */
 .prepare-dialog {
-  width: min(80rem, 95vw); max-height: 92dvh; overflow: auto; padding: var(--sp-5);
+  width: min(80rem, var(--side-clear-w) * .95); max-height: 92dvh; overflow: auto; padding: var(--sp-5);
   border: 0; border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface-overlay); color: var(--ui-color-text-default);
   box-shadow: var(--ui-edge-faint), var(--ui-elevation-overlay);
@@ -228,9 +229,9 @@
 .prepare-dialog > .prepare-dialog-body { order: 1; flex-basis: 100%; }
 .prepare-dialog .prepare-layout > .prep-side { top: 0; max-height: calc(92dvh - 2 * var(--sp-5)); }
 .prepare-offer {
-  position: fixed; inset-inline-end: var(--sp-4); bottom: calc(5rem + var(--safe-bottom)); z-index: 1200;
+  position: fixed; inset-inline-end: var(--sp-4); margin-left: var(--safe-left); margin-right: var(--safe-right); bottom: calc(5rem + var(--safe-bottom)); z-index: 1200;
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2);
-  max-width: calc(100vw - 2 * var(--sp-4)); padding: var(--sp-3);
+  max-width: calc(var(--side-clear-w) - 2 * var(--sp-4)); padding: var(--sp-3);
   border-radius: var(--ui-radius-panel);
   background: var(--ui-color-surface-overlay); color: var(--ui-color-text-default);
   box-shadow: var(--ui-edge-faint), var(--ui-elevation-floating);
@@ -247,7 +248,7 @@
   .prep-compare-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .prepare-view { padding: calc(82px + var(--safe-top)) 12px 32px; }
+  .prepare-view { padding: calc(82px + var(--safe-top)) calc(12px + var(--safe-right)) 32px calc(12px + var(--safe-left)); }
   .prep-card { padding: var(--sp-4); }
   .prep-file { grid-template-columns: auto minmax(0, 1fr); }
   .prep-file-actions { grid-column: 2; justify-content: flex-start; }

@@ -4,13 +4,13 @@
   position: fixed;
   inset-block-end: calc(var(--sp-5) + var(--safe-bottom));
   inset-inline-start: 50%;
-  translate: -50% 0;
+  translate: calc(-50% + var(--side-clear-shift)) 0;
   z-index: 28;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-3) var(--sp-4);
-  max-inline-size: min(44rem, calc(100vw - var(--sp-6) - var(--safe-left) - var(--safe-right)));
+  max-inline-size: min(44rem, calc(var(--side-clear-w) - var(--sp-6)));
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--radius-lg);
   background: var(--ui-color-surface-raised);

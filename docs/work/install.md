@@ -665,7 +665,7 @@ Remove the rehearsal when you are done. Deleting an enabled source is refused
 lw providers disable rehearsal && lw providers rm rehearsal
 ```
 
-In the console, the same steps live under **This Deploy → Providers**.
+In the console, the same steps are under **Assets & tools → Asset sources**.
 
 ![The Providers page, with each connected library](shots/catalog-providers.svg)
 

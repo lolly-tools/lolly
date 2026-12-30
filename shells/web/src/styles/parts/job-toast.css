@@ -242,14 +242,14 @@ html[data-a11y-motion="reduce"] .job-bar-fill::before { animation: none; transit
    rides calc(Npx * var(--a11y-fs)) like the rest of the shell chrome. */
 .perf-hud {
   position: fixed;
-  left: calc(var(--vv-left, 0px) + 1rem);
+  left: calc(var(--vv-left, 0px) + var(--safe-left) + 1rem);
   /* Above the fixed footer bar (~3.4rem) + its safe-area pad, so it never overlaps
      the search bar. Drag replaces both with inline top/left. */
   bottom: calc(var(--vv-bottom, 0px) + var(--safe-bottom) + 4.5rem);
   z-index: 9490;                 /* above content + the footer (50); just under the job toast (9500) */
   width: max-content;
   min-width: 150px;
-  max-width: min(280px, calc(100vw - 2rem));
+  max-width: min(280px, calc(var(--side-clear-w) - 2rem));
   color: hsl(var(--foreground));
   font-family: inherit;
   border: 1px solid hsl(var(--border));
@@ -312,11 +312,11 @@ html[data-a11y-motion="reduce"] .job-bar-fill::before { animation: none; transit
    and stops entirely under reduced motion (OS query AND the app pref). */
 .undo-toasts {
   position: fixed;
-  left: 50%; transform: translateX(-50%);
+  left: 50%; transform: translateX(calc(-50% + var(--side-clear-shift)));
   bottom: calc(4.5rem + var(--safe-bottom) + var(--vv-bottom, 0px));
   z-index: 9400;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
-  max-width: min(520px, calc(100vw - 2rem));
+  max-width: min(520px, calc(var(--side-clear-w) - 2rem));
 }
 .undo-toast {
   position: relative; overflow: hidden;
@@ -376,11 +376,11 @@ html[data-a11y-motion="reduce"] .undo-toast-bar { animation: none; }
    motion tokens; under reduced motion (OS query AND the app pref) it simply appears. */
 .drop-hold-note {
   position: fixed;
-  left: 50%; transform: translateX(-50%);
+  left: 50%; transform: translateX(calc(-50% + var(--side-clear-shift)));
   bottom: calc(4.5rem + var(--safe-bottom) + var(--vv-bottom, 0px));
   z-index: 9400;
   width: max-content;
-  max-width: min(520px, calc(100vw - 2rem));
+  max-width: min(520px, calc(var(--side-clear-w) - 2rem));
   padding: 10px 16px;
   border-radius: var(--radius-lg);
   background: hsl(var(--card)); color: hsl(var(--foreground));
@@ -390,7 +390,7 @@ html[data-a11y-motion="reduce"] .undo-toast-bar { animation: none; }
   text-align: center;
   animation: drop-hold-note-in var(--ui-motion-overlay) var(--ui-motion-standard) both;
 }
-@keyframes drop-hold-note-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+@keyframes drop-hold-note-in { from { opacity: 0; transform: translate(calc(-50% + var(--side-clear-shift)), 6px); } }
 html[data-a11y-motion="reduce"] .drop-hold-note { animation: none; }
 @media (prefers-reduced-motion: reduce) { .drop-hold-note { animation: none; } }
 }

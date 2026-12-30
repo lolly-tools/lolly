@@ -270,10 +270,11 @@
 .drag-verb-pill {
   position: fixed;
   inset-block-end: calc(var(--chrome-h, 52px) + var(--sp-5));
-  inset-inline: 0;
+  left: var(--safe-left);
+  right: var(--safe-right);
   margin-inline: auto;
   inline-size: fit-content;
-  max-inline-size: calc(100vw - var(--sp-8));
+  max-inline-size: calc(var(--side-clear-w) - var(--sp-8));
   z-index: var(--z-top);
   pointer-events: none;
   padding: var(--sp-3) var(--sp-6);
@@ -425,12 +426,13 @@
 
 .launcher-carry-hud {
   position: fixed;
-  inset-inline: var(--sp-5);
+  left: calc(var(--sp-5) + var(--safe-left));
+  right: calc(var(--sp-5) + var(--safe-right));
   bottom: calc(var(--safe-bottom) + 4.4rem);
   z-index: calc(var(--z-top) - 1);
   margin-inline: auto;
   width: fit-content;
-  max-width: calc(100vw - 2rem);
+  max-width: calc(var(--side-clear-w) - 2rem);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

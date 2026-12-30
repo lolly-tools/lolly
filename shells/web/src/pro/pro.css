@@ -21,8 +21,6 @@
 .pro-header {
   display: flex; align-items: center; gap: .75rem; flex: none;
   min-height: 54px; padding: .5rem 1rem;
-  /* The rows reach the screen edge; their controls stand inside a side the system holds. */
-  padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right));
 }
 
 .pro-header .pro-back { flex: none; position: static; margin: 0; }
@@ -62,7 +60,6 @@
 .pro-toolbar, .pro-table-tools {
   flex: none; display: flex; align-items: center; gap: .6rem;
   padding: .75rem 1rem; min-width: 0;
-  padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right));
 }
 
 .pro-toolbar-group { display: flex; flex: 1; align-items: center; flex-wrap: wrap; gap: .75rem; min-width: 0; }
@@ -85,7 +82,7 @@
 .pro-selection-bar.has-undo:not(.has-selection):not(.has-cell-selection) :is([data-selection-count], [data-selection-hint]) { display: none; }
 .pro-action-slot > :is(.pro-table-tools, .pro-selection-bar) {
   box-sizing: border-box; height: max(3.5rem, calc(3.5rem * var(--a11y-fs))); margin: 0;
-  padding: .25rem calc(1rem + var(--safe-right)) .25rem calc(1rem + var(--safe-left));
+  padding: .25rem 1rem;
   align-items: center; flex-wrap: nowrap; white-space: nowrap; overflow-x: auto;
 }
 .pro-action-slot:has(.pro-selection-bar:not([hidden]):is(.has-selection, .has-cell-selection)) .pro-table-tools,
@@ -98,8 +95,8 @@
 .pro-required-note { display: block; padding: 0 .5rem .25rem; font-size: var(--fs-xs); color: hsl(var(--destructive-text)); }
 .pro-required-note[hidden] { display: none; }
 .pro-preview-dialog {
-  box-sizing: border-box; padding: 0; width: min(72rem, 96vw); height: min(52rem, 90dvh);
-  max-width: 100%; max-height: 100dvh; border: 1px solid hsl(var(--border)); border-radius: var(--ui-radius-panel);
+  box-sizing: border-box; padding: 0; width: min(72rem, var(--side-clear-w) * .96); height: min(52rem, 90dvh);
+  max-width: var(--side-clear-w); max-height: 100dvh; border: 1px solid hsl(var(--border)); border-radius: var(--ui-radius-panel);
   color: hsl(var(--foreground)); background: hsl(var(--background));
 }
 .pro-preview-dialog[open] { display: flex; flex-direction: column; }
@@ -168,11 +165,11 @@
 .pro-toolbar.is-open .pro-toolbar-group { display: flex; }
 .pro-toolbar-group .pro-zip { flex-basis: 100%; }
 @media (max-width: 720px), (max-height: 520px) {
-  .pro-header { min-height: 64px; padding: .6rem calc(.75rem + var(--safe-right)) .6rem calc(.75rem + var(--safe-left)); gap: .5rem; }
+  .pro-header { min-height: 64px; padding: .6rem .75rem; gap: .5rem; }
   .pro-heading p { display: none; }
   .pro-header #pro-sessions { padding: .4rem .5rem; font-size: calc(.75rem * var(--a11y-fs)); }
   .pro-header #pro-sessions svg { display: none; }
-  .pro-table-tools { flex-wrap: nowrap; overflow-x: auto; padding: .6rem calc(.75rem + var(--safe-right)) .6rem calc(.75rem + var(--safe-left)); }
+  .pro-table-tools { flex-wrap: nowrap; overflow-x: auto; padding: .6rem .75rem; }
   .pro-tools-spacer { display: none; }
   .pro-selection-bar { margin: 0 .75rem .5rem; }
   .pro-selection-hint { display: none; }
@@ -797,7 +794,7 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 @keyframes pro-blk-slide { from { transform: translateX(100%); } to { transform: translateX(0); } }
 /* 561-640px windows fall between this and the clamp() floor above, otherwise left
    with a 320px slab pinned over the grid instead of the full width. */
-@media (max-width: 640px) { .pro-blocks-panel { width: 100%; } }
+@media (max-width: 640px) { .pro-blocks-panel { width: 100%; padding-left: var(--safe-left); } }
 @media (prefers-reduced-motion: reduce) { .pro-blocks-panel { animation: none; } }
 
 /* Drag the left edge to resize; the chosen width sticks for the session. */
@@ -982,7 +979,7 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
   align-items: center;
   flex-wrap: wrap;
   gap: .5rem;
-  padding: 0 calc(1rem + var(--safe-right)) .45rem calc(1rem + var(--safe-left));
+  padding: 0 1rem .45rem;
 }
 .pro-filter-bar[hidden] { display: none; }
 .pro-filter-search-wrap {
@@ -1071,7 +1068,7 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 }
 
 @media (max-width: 720px) {
-  .pro-format-picker .fmt-pop { position: fixed; inset: 1rem; width: auto; max-height: none; z-index: 50; }
+  .pro-format-picker .fmt-pop { position: fixed; inset: 1rem calc(1rem + var(--safe-right)) 1rem calc(1rem + var(--safe-left)); width: auto; max-height: none; z-index: 50; }
   .pro-format-picker .fmt-pop-head { display: flex; justify-content: space-between; align-items: center; }
   .pro-cell-hint { display: none; }
   .pro-selection-bar { flex-wrap: nowrap; overflow-x: auto; min-height: calc(3.5rem * var(--a11y-fs)); }
@@ -1093,7 +1090,7 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 
 .pro-sheet-toolbar {
   display: flex; flex: none; align-items: center; flex-wrap: nowrap; gap: .35rem;
-  padding-inline: calc(1rem + var(--safe-left)) calc(1rem + var(--safe-right));
+  padding-inline: 1rem;
 }
 .pro-sheet-toolbar .pro-action-slot { flex: 0 1 auto; min-width: 0; }
 .pro-sheet-toolbar .pro-action-slot > :is(.pro-table-tools, .pro-selection-bar) { padding-inline: 0; }
@@ -1116,7 +1113,7 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
   .pro-header { column-gap: .35rem; }
   .pro-header .pro-toolbar { margin-inline-start: auto; }
   #pro-menu span { display: none; }
-  .pro-sheet-toolbar { flex-wrap: wrap; gap: 0 .25rem; padding-inline: calc(.75rem + var(--safe-left)) calc(.75rem + var(--safe-right)); }
+  .pro-sheet-toolbar { flex-wrap: wrap; gap: 0 .25rem; padding-inline: .75rem; }
   .pro-sheet-toolbar .pro-action-slot { max-width: calc(100% - 7rem); }
   .pro-sheet-toolbar .pro-filter-bar { flex-basis: 100%; padding-bottom: .4rem; }
   .pro-toolbar-group { right: 0; }
@@ -1164,7 +1161,7 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 }
 
 .repeat-review {
-  max-inline-size: min(42rem, 94vw);
+  max-inline-size: min(42rem, var(--side-clear-w) * .94);
   max-block-size: 85dvh;
   overflow: auto;
   overflow-wrap: anywhere;

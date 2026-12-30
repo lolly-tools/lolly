@@ -127,7 +127,7 @@ Brandfolder has successful integration use reported at SUSE, including administr
 
 ![The client fleet view: which shell and engine versions are talking to this deployment](shots/client-fleet.svg)
 
-The console's Fleet view lists the Lolly versions that talk to your server, for matching
+The console's **Monitoring → Connected apps** page lists the Lolly versions that talk to your server, for matching
 clients to a release.
 
 <!--i:eti-calendar-->

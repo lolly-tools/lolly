@@ -42,10 +42,10 @@
       "typeEscapes": 13
     },
     "shells/web/src/lib/drop-router.ts": {
-      "lines": 1605,
+      "lines": 1611,
       "largestFunctionLines": 185,
       "importFanIn": 26,
-      "importFanOut": 45,
+      "importFanOut": 47,
       "typeEscapes": 16
     },
     "shells/web/src/lib/lofi-voices.ts": {
@@ -84,10 +84,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/design-import.ts": {
-      "lines": 1958,
+      "lines": 1965,
       "largestFunctionLines": 145,
       "importFanIn": 5,
-      "importFanOut": 18,
+      "importFanOut": 19,
       "typeEscapes": 68
     },
     "shells/web/src/views/design-inspector.ts": {
@@ -433,7 +433,6 @@
     "shells/web/src/views/picker.ts": 3,
     "shells/web/src/views/profile.ts": 2,
     "shells/web/src/views/profile/chrome.ts": 2,
-    "shells/web/src/views/profile/connections.ts": 1,
     "shells/web/src/views/profile/headshot.ts": 1,
     "shells/web/src/views/profile/offline.ts": 2,
     "shells/web/src/views/profile/prefs.ts": 3,

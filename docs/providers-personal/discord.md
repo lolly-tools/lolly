@@ -4,11 +4,12 @@
 
 A channel WEBHOOK is the whole integration: Server → channel → Edit channel →
 Integrations → Webhooks → New webhook → Copy URL. No OAuth, no app, no
-review queue.
+review queue. The deploy or app build must approve `https://discord.com`
+([README](README.md#approved-addresses)); until then there is no row.
 
 ## What the person does
 
-/profile → Connected services → Discord → paste the webhook URL → **Save &
+/profile → Connected services → Posting → Discord → paste the webhook URL → **Save &
 test** (the test reads the webhook's own name back from Discord). Sends then
 post the export as a real file attachment into that channel.
 

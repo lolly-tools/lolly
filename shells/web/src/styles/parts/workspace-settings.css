@@ -8,7 +8,7 @@
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0 calc(.5rem + var(--safe-right)) 2rem calc(.5rem + var(--safe-left));
+  padding: 0 .5rem 2rem;
 }
 .workspace-panel { max-width: 40rem; }
 .workspace-title {

@@ -23,12 +23,15 @@
 `VITE_MS_CLIENT_ID=<application id>` - dev: `shells/web/.env.local`; prod: the
 deploy env. No id → the OneDrive rows and buttons do not exist.
 
-The deploy CSP must allow the Graph upload-session hosts for files over 4 MB
-(both copies of the policy - the root `vercel.json` and the `$lolly_csp` map in
-`deploy/docker/nginx.conf` - already list `graph.microsoft.com`,
-`login.microsoftonline.com`, `api.onedrive.com`, `*.up.1drv.com`,
-`*.sharepoint.com`); a deploy that trims them keeps small files working and
-large uploads fail with an honest message.
+The fixed list holds `graph.microsoft.com`, `login.microsoftonline.com` and
+`api.onedrive.com`. Files over 4 MB upload through a session on another Microsoft
+host, and every download, device sync included, comes from one too: hosts under
+`*.up.1drv.com`, `*.files.1drv.com` or `my.microsoftpersonalcontent.com` for
+personal accounts, the tenant's SharePoint host for work or school accounts. Add
+the exact origins to `VITE_CONNECTOR_ORIGINS`
+([README](README.md#approved-addresses)), for the web deploy and for the app
+builds. Without them, small files still send, and large uploads and sync stop
+with a message.
 
 ## The DESKTOP apps (plans/129 WP4b) - a second platform on the registration
 
@@ -59,7 +62,7 @@ nothing there, and vice versa). An org can also supply its own at runtime with
 
 ## Verify
 
-/profile → Connected services → OneDrive → Connect → the account appears.
+/profile → Connected services → Storage and sync → OneDrive → Connect → the account appears.
 Export a small file (goes straight to Graph) and a video over 4 MB (goes
 through an upload session in 3.75 MB chunks - the chunk PUTs carry NO
 Authorization header by Graph's contract). Reload and send again: no popup -

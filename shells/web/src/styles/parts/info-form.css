@@ -2097,7 +2097,7 @@ html[data-theme='dark'] .form-page .campaign:before {
 }
 .docs-reader--landing:has(.form-page) .docs-sitemap-slot {
   box-sizing: border-box;
-  padding: 1.5rem 1.5rem calc(6rem + var(--safe-bottom, 0px));
+  padding: 1.5rem calc(1.5rem + var(--safe-right, 0px)) calc(6rem + var(--safe-bottom, 0px)) calc(1.5rem + var(--safe-left, 0px));
 }
 .form-tools .footer-sitemap a.sitemap-title,
 .docs-reader--landing:has(.form-page) .sitemap-title {

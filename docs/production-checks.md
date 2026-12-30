@@ -127,7 +127,7 @@ It compares decoded 8-bit sRGB pixels. It does not compare HDR values, separatio
 <!--i:eti-film-->
 ## Check a video delivery
 
-`lolly/production-motion-v1` checks finished MP4 and WebM files in the CLI and MCP, including their video render paths. Lolly Work's governed renderer accepts only the still profile. Lolly Verify in the app can load a motion contract, and reports that it cannot read the whole video independently.
+`lolly/production-motion-v1` checks finished MP4 and WebM files in the CLI and MCP, including their video render paths. Lolly Work accepts this profile for MP4 and WebM renders with the render worker. Lolly Verify in the app can load a motion contract, and reports that it cannot read the whole video independently.
 
 ```json
 {
@@ -210,7 +210,7 @@ The CLI keeps every attempt's report in `<report>.history.json`; MCP and Lolly W
 | PNG and JPEG decode, dimensions, alpha, native comparison | sharp | Browser decoder and canvas | sharp |
 | PDF pages, uniform size, extracted page text | Optional Poppler | Undetermined | Optional Poppler |
 | One PDF page's pixels at 96 dpi | Optional Poppler and sharp | Undetermined | Optional Poppler and sharp |
-| MP4 and WebM decoded timing, audio and frame samples | Optional FFmpeg and ffprobe | Undetermined | Profile unavailable |
+| MP4 and WebM decoded timing, audio and frame samples | Optional FFmpeg and ffprobe | Undetermined | Needs ffprobe and ffmpeg on the server |
 | SVG pixels and linked resources from file inspection | Undetermined | Undetermined | Undetermined |
 | Protected runtime input identity | In-process and Chromium renders | Undetermined for uploaded files | In-process and signed Chromium observations |
 | Source, context and asset-read identity | Undetermined in file inspection | Undetermined | Observed runtime facts; worker coverage is partial |

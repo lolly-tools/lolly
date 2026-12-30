@@ -1,6 +1,6 @@
 # Find and recover your work
 
-Your work stays in the browser or app where you made it. Find what you did in the table:
+Lolly keeps your work in the browser or app you used. Find your case in the table:
 
 | What you did | Where to look |
 |---|---|
