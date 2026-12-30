@@ -3,6 +3,7 @@
 import type { AssetRef, HostV1, InputFile } from '@lolly-tools/core/host-v1';
 import { assetOpenChoices, type AssetOpenChoiceV1 } from '@lolly-tools/core/asset-open-v1';
 import type { ToolManifest } from '@lolly/engine';
+import { decodeInstanceImage } from './instance-image.ts';
 import { DEFAULT_FILE_MAX_BYTES, matchesShowIf, buildInputModel, type InputValue } from '../../../../engine/src/inputs.ts';
 import { navigateTo } from '../nav.ts';
 
@@ -138,10 +139,10 @@ export async function openAssetsWith(host: HostV1, choice: AssetOpenChoiceV1, re
       if (!selected) return;
       prepared.push(selected);
     } else if (actual.intent.binding.kind === 'canvas' && (!(Number.isFinite(ref.width) && Number.isFinite(ref.height)) || !ref.width || !ref.height || ref.width < 0 || ref.height < 0)) {
-      const image = new Image(); image.src = ref.url;
+      const image = new Image();
       let timer: ReturnType<typeof setTimeout> | undefined;
       try {
-        await Promise.race([image.decode(), new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Could not read the image dimensions.')), 10_000); })]);
+        await Promise.race([decodeInstanceImage(image, ref.url), new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Could not read the image dimensions.')), 10_000); })]);
         if (image.naturalWidth < 1 || image.naturalHeight < 1 || image.naturalWidth * image.naturalHeight > 40_000_000) throw new Error('Choose an image of up to 40 megapixels.');
         prepared.push({ ...ref, width: image.naturalWidth, height: image.naturalHeight });
       } finally { clearTimeout(timer); image.removeAttribute('src'); }

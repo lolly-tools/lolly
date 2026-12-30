@@ -480,9 +480,9 @@
 .docs-content .doc-logo-mark svg { width: 100%; height: 100%; display: block; }
 
 /* Dark-mode heading ink (mirrors the static build's dark override). */
-[data-theme="dark"] .docs-content h1,
-[data-theme="dark"] .docs-content h2,
-[data-theme="dark"] .docs-content h3 { color: var(--text); }
+:is([data-theme="dark"], [data-theme="brand"]) .docs-content h1,
+:is([data-theme="dark"], [data-theme="brand"]) .docs-content h2,
+:is([data-theme="dark"], [data-theme="brand"]) .docs-content h3 { color: var(--text); }
 
 /* ── Narrow viewports ───────────────────────────────────────────────────────── */
 @media (max-width: 640px) {
@@ -565,11 +565,11 @@
 .docs-page-check svg[data-band="weak"] .docs-tsig-fill { stroke: hsl(45 90% 42%); }
 .docs-page-check svg[data-band="notable"] .docs-tsig-fill { stroke: hsl(30 90% 45%); }
 .docs-page-check svg[data-band="strong"] .docs-tsig-fill { stroke: hsl(0 82% 50%); }
-:root[data-theme="dark"] .docs-page-check svg[data-band="weak"] .docs-tsig-fill,
+:root:is([data-theme="dark"], [data-theme="brand"]) .docs-page-check svg[data-band="weak"] .docs-tsig-fill,
 :root:not([data-theme="light"]) .docs-page-check svg[data-band="weak"] .docs-tsig-fill { stroke: hsl(45 90% 55%); }
-:root[data-theme="dark"] .docs-page-check svg[data-band="notable"] .docs-tsig-fill,
+:root:is([data-theme="dark"], [data-theme="brand"]) .docs-page-check svg[data-band="notable"] .docs-tsig-fill,
 :root:not([data-theme="light"]) .docs-page-check svg[data-band="notable"] .docs-tsig-fill { stroke: hsl(30 90% 55%); }
-:root[data-theme="dark"] .docs-page-check svg[data-band="strong"] .docs-tsig-fill,
+:root:is([data-theme="dark"], [data-theme="brand"]) .docs-page-check svg[data-band="strong"] .docs-tsig-fill,
 :root:not([data-theme="light"]) .docs-page-check svg[data-band="strong"] .docs-tsig-fill { stroke: hsl(0 82% 60%); }
 
 /* three-column grid: sidebar | content | on-page TOC */

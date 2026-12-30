@@ -2,6 +2,10 @@
 import { cancelJob, jobPhase, renderTrayActive, startJob, trackDelivery, type JobHandle } from './jobs.ts';
 import type { DeliveryResult } from './delivery-result.ts';
 import { isRaster, permitted } from './render-tray-model.ts';
+import { isTauriShell } from './native-shell.ts';
+
+/** The apps have no second tab to show a file in, so there is no Open to offer. */
+export const canOpenOutput = (): boolean => !isTauriShell();
 
 export function openOutput(result: DeliveryResult): void {
   const file = result.file;

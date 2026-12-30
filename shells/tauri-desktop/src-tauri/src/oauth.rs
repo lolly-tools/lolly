@@ -85,6 +85,37 @@ fn open_system_url(url: &str) -> Result<(), String> {
         .map_err(|e| format!("could not open system browser: {e}"))
 }
 
+/// A link the system may open for the person: a web page, a mail address or a phone
+/// number. Every other scheme is refused, so a page cannot name a file or start
+/// another program through its own scheme.
+fn outside_link(raw: &str) -> Result<url::Url, String> {
+    const REFUSED: &str =
+        "Only an http, https, mailto or tel address can be opened outside the app.";
+    let url = url::Url::parse(raw).map_err(|_| REFUSED)?;
+    let allowed = match url.scheme() {
+        "https" | "http" => {
+            url.host_str().is_some_and(|host| !host.is_empty())
+                && url.username().is_empty()
+                && url.password().is_none()
+        }
+        "mailto" | "tel" => !url.path().is_empty(),
+        _ => false,
+    };
+    if allowed {
+        Ok(url)
+    } else {
+        Err(REFUSED.into())
+    }
+}
+
+/// Open a link in the person's browser, mail or phone app. The web view denies every
+/// new window but the presentation controls, so a `target="_blank"` link needs this
+/// (shells/web/src/lib/web-links.ts calls it).
+#[tauri::command]
+pub fn open_page(url: String) -> Result<(), String> {
+    open_system_url(outside_link(&url)?.as_str())
+}
+
 #[tauri::command]
 pub fn oauth_listen(ports: Option<Vec<u16>>, state: State<OauthListeners>) -> Result<u16, String> {
     let mut map = state.0.lock().map_err(|_| "listener table poisoned")?;
@@ -193,7 +224,7 @@ fn answer(stream: TcpStream) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::authorize_url;
+    use super::{authorize_url, outside_link};
 
     #[test]
     fn authorization_urls_are_https_without_embedded_credentials() {
@@ -202,5 +233,29 @@ mod tests {
         assert!(authorize_url("file:///tmp/secret").is_err());
         assert!(authorize_url("https://user:password@accounts.example.test/oauth").is_err());
         assert!(authorize_url("not a url").is_err());
+    }
+
+    #[test]
+    fn links_open_outside_for_web_mail_and_phone_only() {
+        for raw in [
+            "https://work.example/admin",
+            "http://example.com/",
+            "mailto:someone@example.com",
+            "tel:+61400000000",
+        ] {
+            assert!(outside_link(raw).is_ok(), "{raw} should open");
+        }
+        for raw in [
+            "",
+            "not a url",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "smb://server/share",
+            "tauri://localhost/",
+            "mailto:",
+            "https://user:pass@example.com/",
+        ] {
+            assert!(outside_link(raw).is_err(), "{raw:?} should be refused");
+        }
     }
 }

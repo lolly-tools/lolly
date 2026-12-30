@@ -5,7 +5,7 @@ import { navigateTo } from '../nav.ts';
 import { mountJobToast } from '../lib/job-toast.ts';
 import { registerOverlay, type OverlayEntry } from '../lib/overlay-back.ts';
 import { onPreviewReset } from '../lib/preview-scope.ts';
-import { openOutput } from '../lib/direct-render.ts';
+import { canOpenOutput, openOutput } from '../lib/direct-render.ts';
 import { cancelJob, dismissJob, jobsSnapshot, refreshJob, moveQueuedJob, retryJob, setRenderTrayActive, subscribe, type Job, type JobPhase } from '../lib/jobs.ts';
 import { isRaster, permitted, selectRenderTray, type RenderRow, type TrayGroup } from '../lib/render-tray-model.ts';
 
@@ -114,7 +114,7 @@ function makeRow(report: Report) {
       if (row.revisionPath && phase !== 'failed' && phase !== 'cancelled') items.push([t('Open revision'), () => {
         if (permitted(group.permitted) && permitted(output?.file?.permitted) && !output?.disposed) navigateTo(row.revisionPath!);
       }]);
-      if (output && isRaster(output.file?.blob)) items.push([t('Open'), () => openOutput(output)]);
+      if (output && canOpenOutput() && isRaster(output.file?.blob)) items.push([t('Open'), () => openOutput(output)]);
       if (output && output !== group.output && !output.busy && output.state !== 'saved') {
         items.push([t('Save'), () => output.canSave ? output.save() : output.retry()]);
       }

@@ -37,6 +37,11 @@ class AuthenticateArgs {
 }
 
 @InvokeArg
+class OpenPageArgs {
+  lateinit var url: String
+}
+
+@InvokeArg
 class GoogleAuthorizeArgs {
   var scopes: List<String>? = null
   var interactive: Boolean = false
@@ -255,6 +260,39 @@ class LollyAuthPlugin(private val activity: Activity) : Plugin(activity) {
     val out = JSObject()
     out.put("url", back.toString())
     invoke.resolve(out)
+  }
+
+  // ---- openPage ------------------------------------------------------------
+
+  /**
+   * Hands a link to the system, which opens it in the browser, mail or phone app.
+   * The Rust command allows web, mail and phone addresses only; checked again here.
+   */
+  @Command
+  fun openPage(invoke: Invoke) {
+    val uri = try {
+      Uri.parse(invoke.parseArgs(OpenPageArgs::class.java).url)
+    } catch (e: Exception) {
+      invoke.reject("The link was not understood.")
+      return
+    }
+    val action = when (uri.scheme?.lowercase()) {
+      "https", "http" -> Intent.ACTION_VIEW
+      "mailto" -> Intent.ACTION_SENDTO
+      "tel" -> Intent.ACTION_DIAL
+      else -> {
+        invoke.reject("Only an http, https, mailto or tel address can be opened outside the app.")
+        return
+      }
+    }
+    activity.runOnUiThread {
+      try {
+        activity.startActivity(Intent(action, uri))
+        invoke.resolve()
+      } catch (e: ActivityNotFoundException) {
+        invoke.reject("No app on this device can open that address.")
+      }
+    }
   }
 
   // ---- googleAuthorize -----------------------------------------------------

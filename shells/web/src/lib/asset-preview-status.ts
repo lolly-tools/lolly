@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Loading feedback follows the media currently shown in an asset preview. */
 import { t, tRaw } from '../i18n.ts';
+import { setInstanceImage } from './instance-image.ts';
 
 export interface AssetPreviewStatusOptions {
   /** Called once per failure cycle when an `<img>` cannot decode natively (e.g. HEIC on Chrome). */
@@ -68,6 +69,9 @@ export function mountAssetPreviewStatus(root: HTMLElement, bytes?: number, opts?
     showFailed();
   };
   const inspect = () => {
+    // The apps read an instance's picture themselves (lib/instance-image.ts): until the
+    // bytes arrive the element has no `src`, which is loading, not a failure.
+    if (image?.dataset.instanceSrc && !image.hasAttribute('src')) return;
     if (image?.complete) image.naturalWidth > 0 ? ready() : failed();
     else if (video?.error) failed();
     else if (video && video.readyState >= 2) ready();
@@ -82,6 +86,7 @@ export function mountAssetPreviewStatus(root: HTMLElement, bytes?: number, opts?
     recovering = false;
     loading();
     if (video) video.load();
+    else if (image?.dataset.instanceSrc) setInstanceImage(image, image.dataset.instanceSrc);
     else if (image) {
       const src = image.getAttribute('src') ?? image.src;
       const url = new URL(src, image.ownerDocument.baseURI);

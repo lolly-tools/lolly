@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Shared-shell presentation composition; the existing presenter still owns deck navigation. */
+import { decodeInstanceImage } from '../lib/instance-image.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import type { RecordingSession } from '../bridge/recorder-session.ts';
 import { t } from '../i18n.ts';
@@ -101,7 +102,7 @@ export function mountPresentationProduction(stage: HTMLElement, frames: HTMLElem
     const logo = prepared.logo.asset ? await opts.resolveLogo(prepared.logo.asset) : null;
     if (logo) {
       if (logo.type !== 'vector' && logo.type !== 'raster') throw new Error('Choose an image logo');
-      const image = new Image(); image.src = logo.url; await image.decode();
+      const image = new Image(); await decodeInstanceImage(image, logo.url);
     }
     if (disposed || epoch !== applying) return false;
     scene = readScene({ ...prepared, prepared: scene.prepared }); output.logo(logo?.url ?? null); output.update(scene); output.hold(false); layout();

@@ -985,6 +985,12 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view .pconn-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .profile-view .pconn-status { font-size: var(--fs-md); opacity: .85; }
 .profile-view .pconn-status:empty { display: none; }
+/* While a sync runs its own line says so, with the spin. What was true before it started
+   ("sign in to continue", the last error) steps aside until the row is drawn again. */
+.profile-view .pconn-sync-state { display: grid; gap: var(--sp-1); }
+.profile-view .pconn-sync-state > * { margin: 0; }
+.profile-view [data-sync-busy] .pconn-sync-state { display: none; }
+.profile-view .pconn-status .lolly-spin { --lolly-spin-size: calc(24px * var(--a11y-fs)); color: inherit; font-size: inherit; }
 .profile-view .pconn-state:empty { display: none; }
 .profile-view .pconn-state { flex: none; display: inline-flex; }
 /* The choice a conflict or a first join asks for, and the earlier copies. */

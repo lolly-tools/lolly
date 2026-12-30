@@ -25,6 +25,7 @@ import {
   syncNow, applyNewer, joinBringHere, keepThisDevice, listRestorePoints, restoreFrom, startSync, saveSyncPassphrase,
   currentSyncConfig, syncHealth, syncProviderLabel, type ApplyResult, type SyncHealth, type SyncSlot,
 } from '../lib/sync-service.ts';
+import { hideLollySpin, showLollySpin } from '../components/lolly-spin.ts';
 import { whileApplying } from '../lib/sync-apply-prompt.ts';
 
 export type SyncHost = Parameters<typeof exportBackup>[0]['host'];
@@ -91,9 +92,9 @@ function choiceHtml(cfg: SyncConfig): string {
 /** The state of the copy, in one line, with what keeps sync from running under that line. */
 function stateHtml(cfg: SyncConfig, health: SyncHealth): string {
   const waiting = isTauriShell() ? t('Changes on this device are waiting to sync.') : t('Changes in this browser are waiting to sync.');
-  return `<p class="pconn-note">${t('Last synced: {when}', { when: whenText(cfg.lastSyncedAt) })}${cfg.enabled && cfg.dirty && !cfg.conflict ? ` · ${waiting}` : ''}</p>
-    ${health === 'sign-in' ? `<p class="pconn-note">${t('Sync waits until you sign in to {name}.', { name: syncProviderLabel(cfg.providerKind) })}</p>` : ''}
-    ${cfg.lastError && health !== 'sign-in' ? `<p class="pconn-note" role="alert">${t('The last sync did not finish: {reason}', { reason: cfg.lastError })}</p>` : ''}`;
+  return `<div class="pconn-sync-state"><p class="pconn-note">${t('Last synced: {when}', { when: whenText(cfg.lastSyncedAt) })}${cfg.enabled && cfg.dirty && !cfg.conflict ? ` · ${waiting}` : ''}</p>
+    ${health === 'sign-in' ? `<p class="pconn-note">${t('Sync is paused. Sign in to {name} to continue.', { name: syncProviderLabel(cfg.providerKind) })}</p>` : ''}
+    ${cfg.lastError && health !== 'sign-in' ? `<p class="pconn-note" role="alert">${t('The last sync did not finish: {reason}', { reason: cfg.lastError })}</p>` : ''}</div>`;
 }
 
 /** One service's entry: the switch, then everything about its copy once it syncs. The
@@ -115,7 +116,9 @@ function entryHtml(kind: string, cfg: SyncConfig, health: SyncHealth): string {
       <input type="checkbox" role="switch" class="feature-flag-input" data-sync-enabled${on ? ' checked' : ''}><span class="feature-flag-switch" aria-hidden="true"></span>
     </label>
     <div class="pconn-use-more">
-      ${linked ? `${choiceHtml(cfg)}${stateHtml(cfg, health)}
+      ${linked ? `${choiceHtml(cfg)}${stateHtml(cfg, health)}` : ''}
+      <span class="pconn-status" data-sync-status role="status"></span>
+      ${linked ? `
       <div class="pconn-actions">
         ${cfg.conflict ? '' : `<button type="button" class="btn" data-sync-now>${health === 'sign-in' ? t('Sign in and sync') : t('Sync now')}</button>`}
         <button type="button" class="btn" data-sync-restore>${t('Restore an earlier copy')}</button>
@@ -126,7 +129,6 @@ function entryHtml(kind: string, cfg: SyncConfig, health: SyncHealth): string {
         <input class="field-input" type="password" data-sync-pass value="${escape(cfg.passphrase ?? '')}" autocomplete="off" spellcheck="false" aria-label="${escape(t('Passphrase (optional)'))}" placeholder="${escape(t('Encrypt before upload'))}">
         <p class="pconn-note">${t('Leave this empty unless you do not trust the place you sync to. With a passphrase, your data is encrypted on this device before upload, and every device needs the same passphrase. If it is lost, the synced copies cannot be opened.')}</p>
       </details>`}
-      <span class="pconn-status" data-sync-status role="status"></span>
     </div>`;
 }
 
@@ -142,15 +144,42 @@ export async function mountServiceSync(root: HTMLElement, host: SyncHost, onStat
   root.querySelectorAll<HTMLElement>('[data-service-sync]').forEach((entry) => {
     const kind = entry.dataset.serviceSync!;
     entry.innerHTML = entryHtml(kind, cfg, health);
+    // The element outlives a redraw, and what is drawn now is the settled state.
+    entry.removeAttribute('data-sync-busy');
     wireEntry(entry, kind, cfg, host, redraw);
   });
   onState(cfg, health);
 }
 
+/** The state tag of the service's row this entry sits in ("Sync paused"). */
+const tagOf = (entry: HTMLElement): HTMLElement | null => entry.closest('[data-pconn]')?.querySelector<HTMLElement>('[data-pconn-state] > *') ?? null;
+
 function wireEntry(entry: HTMLElement, kind: string, cfg: SyncConfig, host: SyncHost, redraw: () => Promise<void>): void {
   const deps = depsOf(host);
-  const status = (msg: string): void => { entry.querySelector<HTMLElement>('[data-sync-status]')!.textContent = msg; };
+  const status = (msg: string): void => {
+    const line = entry.querySelector<HTMLElement>('[data-sync-status]')!;
+    hideLollySpin(line);
+    line.textContent = msg;
+  };
+  /** What the row's tag said before the work began. */
+  let settled: string | null = null;
+  /** Say what is running, here with Lolly's spin and in the row's tag. The line about the
+   *  last sync steps aside meanwhile (parts/profile.css), so nothing reads as still to be
+   *  done. */
+  const working = (msg: string): void => {
+    busy(true);
+    const line = entry.querySelector<HTMLElement>('[data-sync-status]')!;
+    line.textContent = '';
+    showLollySpin(line, { label: msg });
+    const tag = tagOf(entry);
+    if (!tag) return;
+    settled ??= tag.textContent;
+    tag.textContent = msg;
+  };
   const busy = (on: boolean): void => {
+    entry.toggleAttribute('data-sync-busy', on);
+    const tag = tagOf(entry);
+    if (!on && tag && settled !== null) { tag.textContent = settled; settled = null; }
     entry.querySelectorAll<HTMLButtonElement | HTMLInputElement>('.btn, [data-sync-enabled]').forEach((b) => { b.disabled = on; });
   };
   // Reads the entry again each time, so this also works right after a redraw.
@@ -171,7 +200,7 @@ function wireEntry(entry: HTMLElement, kind: string, cfg: SyncConfig, host: Sync
   /** Bring a copy here behind the dialog that holds the page still, then reload. A copy
    *  that changed in the meantime changed nothing here: it is a new choice to make. */
   const bring = async (work: () => Promise<ApplyResult>): Promise<void> => {
-    busy(true); status(t('Applying…'));
+    working(t('Applying…'));
     const { status: done } = await whileApplying(work);
     if (done === 'applied') { status(t('Applied. Reloading…')); setTimeout(() => { location.reload(); }, 600); return; }
     await redraw();
@@ -188,7 +217,7 @@ function wireEntry(entry: HTMLElement, kind: string, cfg: SyncConfig, host: Sync
       danger: true,
     });
     if (!ok) return;
-    busy(true); status(t('Syncing…'));
+    working(t('Syncing…'));
     const result = await keepThisDevice(deps);
     await redraw();
     // The synced copy moved on after the question was drawn, so nothing was replaced.
@@ -198,7 +227,7 @@ function wireEntry(entry: HTMLElement, kind: string, cfg: SyncConfig, host: Sync
 
   /** Sync once. A newer copy from another device is offered in the same step. */
   const run = async (): Promise<void> => {
-    busy(true); status(t('Syncing…'));
+    working(t('Syncing…'));
     const result = await syncNow(deps);
     if (result.status !== 'newer') {
       await redraw();
@@ -241,7 +270,7 @@ function wireEntry(entry: HTMLElement, kind: string, cfg: SyncConfig, host: Sync
       if (!ok) { input.checked = false; return; }
     }
     try {
-      busy(true); status(t('Connecting…'));
+      working(t('Connecting…'));
       await savePassphrase();
       await startSync(kind);
       announce(t('Enabled'));
@@ -286,7 +315,7 @@ function wireEntry(entry: HTMLElement, kind: string, cfg: SyncConfig, host: Sync
 
   act('[data-sync-restore]', async () => {
     const list = entry.querySelector<HTMLElement>('[data-sync-restore-list]')!;
-    busy(true); status(t('Checking…'));
+    working(t('Checking…'));
     const points = await listRestorePoints();
     busy(false); status('');
     list.hidden = false;

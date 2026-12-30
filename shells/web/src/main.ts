@@ -29,7 +29,7 @@ import { releaseGone } from './lib/when-gone.ts';
 import { createBridge } from './bridge/index.ts';
 import { noteCatalogSync } from './bridge/fallback-font-source.ts';
 import { setSceneManifestLoader, SCENE_TOOL_ID } from './bridge/scene-manifest.ts';
-import { prepareAssetCatalogFetch, syncCatalog, syncCorePrefetch, defaultFavouriteAssetIds, toolIndexChanged, localizeToolIndex, loadSlimToolIndex, primeFullToolIndexFromCache } from './catalog/sync.ts';
+import { CATALOG_DESIGN_SYSTEM_EVENT, prepareAssetCatalogFetch, syncCatalog, syncCorePrefetch, defaultFavouriteAssetIds, toolIndexChanged, localizeToolIndex, loadSlimToolIndex, primeFullToolIndexFromCache } from './catalog/sync.ts';
 import { primeToolIndexSync } from './catalog/tool-index-cache.ts';
 import { mergeInstalledToolsIntoIndex } from './lib/installed-tools.ts';
 import { saveFavouriteAssets } from './lib/asset-favourites.ts';
@@ -1415,6 +1415,11 @@ function catalogHostOf(host: Awaited<ReturnType<typeof createBridge>>) {
  *  is the control-plane gate, asked only by an instance that refused its catalog
  *  before (catalog/sync.ts), so a signed-out visitor sends no catalog requests. */
 function startBootCatalog(host: Awaited<ReturnType<typeof createBridge>>, coldGallery: boolean, signInRequired: () => Promise<boolean>, preparedAssets?: ReturnType<typeof prepareAssetCatalogFetch>): Promise<void> {
+  // A sync can replace the catalog's own design system while the app is open.
+  window.addEventListener(CATALOG_DESIGN_SYSTEM_EVENT, () => {
+    void import('./lib/design-system/catalog-moved.ts').then(m => m.followCatalogDesignSystem(host, () => parseRoute().name))
+      .catch((e: unknown) => host.log('warn', 'The new design system was not applied', { error: String(e) }));
+  });
   const welcomeRoute = parseRoute().name;
   const catalogHost = catalogHostOf(host);
   const welcomeFirst = coldGallery && welcomeRoute === 'gallery'
@@ -2825,6 +2830,12 @@ if (import.meta.env.PROD) {
   installStaleShellRecovery(window, isTauriShell(), recoverFromStaleShell);
 }
 
+// The apps' web view opens no new tab and holds no instance session: links go to the
+// system browser, and an instance's pictures are read with the person's sign-in.
+if (isTauriShell()) {
+  void import('./lib/web-links.ts').then(m => m.installWebLinks());
+  void import('./lib/instance-image.ts').then(m => m.installInstanceMedia());
+}
 boot().catch(err => {
   console.error('Boot failed:', err);
   viewFailed();

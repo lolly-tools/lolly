@@ -4,6 +4,7 @@
 description = """
 Allows the app to open the system sign-in sheet with `authenticate` and, on
 Android, to ask Google Play services for a Google access token with
-`google_authorize`.
+`google_authorize`. Allows a web, mail or phone link to open outside the app
+with `open_page`.
 """
-permissions = ["allow-authenticate", "allow-google-authorize"]
+permissions = ["allow-authenticate", "allow-google-authorize", "allow-open-page"]
