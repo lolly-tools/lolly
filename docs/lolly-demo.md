@@ -19,6 +19,13 @@ The palette is called Opal. It has 31 named colours and six [colourways](/info/c
 :::
 :::
 
+## Photographs
+
+Lolly Demo has 98 photographs that Andy Fitzsimon took with a camera. They are public domain (CC0), so use them in any work. Open [Assets](/#/a) and choose **Photos**.
+
+::: try wildlife-slide piano-slide
+:::
+
 ## Type and icons
 
 ::: figure lolly-demo-type

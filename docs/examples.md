@@ -10,6 +10,16 @@ Open a finished piece and change the words. Each one opens in Lolly, ready to ed
 ::: try lineup-screen photo-poster crew-certificate
 :::
 
+## With a photograph
+
+The photographs come with Lolly Demo and are free for any use (CC0). Put your own picture in the same place.
+
+::: try sunrise-poster tram-poster donut-post
+:::
+
+::: try wildlife-slide piano-slide
+:::
+
 ## Social posts
 
 ::: try doors-post pull-quote radio-clip
