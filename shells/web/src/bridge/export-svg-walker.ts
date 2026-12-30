@@ -2957,6 +2957,9 @@ export async function rasterizeNodeToDataUrl(el: HTMLElement, pxW: number, pxH: 
         transform: `translate(${pad}px, ${pad}px) scale(${pxW / cssW}, ${pxH / cssH})`,
         transformOrigin: 'top left',
         width: `${cssW}px`, height: `${cssH}px`,
+        // The box is already measured. A <dialog> has the browser's own max-width of
+        // calc(100% - 6px - 2em), which here would be 34px less than its true size.
+        maxWidth: 'none', maxHeight: 'none',
         left: '0', top: '0', margin: '0',
         ...(bg ? { background: bg } : {}),
       },
