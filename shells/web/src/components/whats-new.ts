@@ -36,7 +36,7 @@ export function openWhatsNew(trigger: HTMLElement): void {
   heading.className = 'modal-title';
   heading.textContent = title;
   const version = document.createElement('bdi');
-  version.textContent = '1.3.2';
+  version.textContent = '2.0.0';
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'btn';
