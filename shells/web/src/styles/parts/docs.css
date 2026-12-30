@@ -79,6 +79,9 @@
 
 /* ── View shell ─────────────────────────────────────────────────────────────── */
 .docs-view {
+  /* --chrome-top already includes the status area. Only the gap below the
+     controls repeats, even when a phone moves the status area to one side. */
+  --docs-row-bottom: calc(var(--chrome-top) + var(--chrome-h) + 0.5rem + var(--vv-top, 0px));
   min-height: 100%;
   /* NO overflow-y:auto here (2026-08-17): the view grows and the DOCUMENT scrolls, so
    * an overflow value made this the nearest scroll container for position:sticky - a
@@ -187,7 +190,7 @@
 /* A landed heading clears the fixed top row (its offset plus its height), so its
  * focus ring is not drawn under the back pill or the round buttons. */
 .docs-content h2[id], .docs-content h3[id], .docs-content h4[id] {
-  scroll-margin-top: calc(var(--chrome-top) * 2 + var(--chrome-h) + 4.25rem);
+  scroll-margin-top: calc(var(--docs-row-bottom) + 3.75rem);
 }
 
 .docs-content p { margin-bottom: 1.5rem; }
@@ -522,14 +525,12 @@
    quiet ground, so the way to another section stays one press away (plan 354). */
 .docs-pathways-slot {
   position: sticky;
-  top: calc(var(--chrome-top) * 2 + var(--chrome-h) + var(--vv-top, 0px));
+  top: var(--docs-row-bottom);
   z-index: 45;
   margin: 0 -1.5rem 1.75rem;
   /* The ground reaches the edge; the links stand inside a side the system holds. */
   padding: 0.6rem calc(1.5rem + var(--safe-right)) 0 calc(1.5rem + var(--safe-left));
-  background: color-mix(in oklab, var(--ui-color-surface-canvas) 92%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: var(--ui-color-surface-canvas);
 }
 .docs-pathways-slot .docs-pathways { padding: 0 0 0.75rem; border: 0; }
 
@@ -600,7 +601,7 @@
 @media (pointer: coarse) { .docs-sidebar-slot .sidebar-group > summary { min-height: var(--ui-size-target); } }
 @media (prefers-reduced-motion: reduce) { .docs-sidebar-slot .sidebar-chev { transition: none; } }
 html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: none; }
-.docs-sidebar-slot { position: sticky; top: calc(var(--docs-chrome-clear, 4.75rem) + var(--chrome-top, 0.75rem) + 2.9rem); align-self: start; max-height: calc(100vh - var(--docs-chrome-clear, 4.75rem) - var(--chrome-top, 0.75rem) - 7.4rem); overflow-y: auto; font-size: calc(.9rem * var(--a11y-fs, 1)); }
+.docs-sidebar-slot { position: sticky; top: calc(var(--docs-chrome-clear, 4.75rem) + 3.4rem); align-self: start; max-height: calc(100vh - var(--docs-chrome-clear, 4.75rem) - 7.9rem); overflow-y: auto; font-size: calc(.9rem * var(--a11y-fs, 1)); }
 .docs-sidebar-slot :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
 .docs-sidebar-slot a { display: flex; align-items: center; gap: .55rem; color: hsl(var(--muted-foreground)); text-decoration: none; padding: .6em; border-radius: 7px; line-height: 1.35; }
 .docs-sidebar-slot a:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
@@ -608,7 +609,7 @@ html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: n
 .docs-sidebar-slot :is(.docs-sidebar-group, h2, h3, .sidebar-head) { font: 700 calc(.68rem * var(--a11y-fs, 1))/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin: 1.1rem 0 .4rem .55rem; }
 
 /* on-page table of contents (derived from stamped heading ids) */
-.docs-toc-slot { position: sticky; top: calc(var(--docs-chrome-clear, 4.75rem) + var(--chrome-top, 0.75rem) + 2.9rem); align-self: start; max-height: calc(100vh - var(--docs-chrome-clear, 4.75rem) - var(--chrome-top, 0.75rem) - 7.4rem); overflow-y: auto; }
+.docs-toc-slot { position: sticky; top: calc(var(--docs-chrome-clear, 4.75rem) + 3.4rem); align-self: start; max-height: calc(100vh - var(--docs-chrome-clear, 4.75rem) - 7.9rem); overflow-y: auto; }
 /* The rail's rows and the section being read are docs-chrome.css's, shared with /info. */
 
 /* footer sitemap (extracted .footer-sitemap) */
@@ -650,8 +651,9 @@ html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: n
    docs-chrome.css's, shared with /info): sticky under the app's top row below 1100px,
    above the bottom bar so an open sheet is never under it. The headings it jumps to
    clear the row and the bar. */
+.docs-reader > .doc-pagebar::before { background: var(--ui-color-surface-canvas); }
 .docs-reader > .doc-pagebar {
-  top: calc(var(--chrome-top) * 2 + var(--chrome-h) + 3.4rem + var(--vv-top, 0px));
+  top: calc(var(--docs-row-bottom) + 3.4rem);
   z-index: 51;
   margin-bottom: 0.5rem;
 }
@@ -660,17 +662,17 @@ html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: n
 }
 @media (max-width: 1099px) {
   .docs-content h2[id], .docs-content h3[id], .docs-content h4[id] {
-    scroll-margin-top: calc(var(--chrome-top) * 2 + var(--chrome-h) + 8rem);
+    scroll-margin-top: calc(var(--docs-row-bottom) + 7.5rem);
   }
 }
-/* On a phone the bar's sheet carries the sections, so the strip goes and the page
-   opens on the bar, the title and the first paragraph. */
-@media (max-width: 640px) {
+/* On narrow screens the page menu already carries the sections. Keep one
+   row below the app controls and leave the opening paragraph in view. */
+@media (max-width: 900px) {
   .docs-reader:has(> .doc-pagebar) { padding-top: calc(var(--chrome-top) + var(--chrome-h) + 0.5rem); }
   .docs-reader:has(> .doc-pagebar) > .docs-pathways-slot { display: none; }
-  .docs-reader > .doc-pagebar { top: calc(var(--chrome-top) + var(--chrome-h) + 0.5rem + var(--vv-top, 0px)); }
+  .docs-reader > .doc-pagebar { top: var(--docs-row-bottom); }
   .docs-content h2[id], .docs-content h3[id], .docs-content h4[id] {
-    scroll-margin-top: calc(var(--chrome-top) + var(--chrome-h) + 4.5rem);
+    scroll-margin-top: calc(var(--docs-row-bottom) + 4rem);
   }
   .docs-reader:has(> .doc-pagebar) .docs-content { padding-top: 1rem; }
   .docs-reader:has(> .doc-pagebar) .docs-content h1 {
@@ -680,20 +682,37 @@ html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: n
   }
 }
 
+/* The middle tabs normally reserve room for a wordmark. On a narrow tablet
+   the back pill can be wider, especially after following a link in the docs.
+   Keep its accessible name and leave the middle free for the native tabs. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .docs-view .chrome-topleft .tools-home {
+    width: var(--chrome-h);
+    justify-content: center;
+    padding: 0;
+  }
+  .docs-view .chrome-topleft .back-pill-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .docs-view .gallery-topbar .view-toggle-wrap {
+    --browse-nav-start: calc(var(--chrome-inset-left) + var(--chrome-h) + .75rem);
+  }
+}
+
 /* The ground under the top row (views/docs.ts sets [data-scrolled] once the page has
-   moved): the canvas at most of its strength, blurred, with one hairline, so the text
-   passes under it rather than under the pills. Absent at the top of the page, where
-   the row sits on the page itself. */
+   moved) ends where the next navigation row sticks. Keep scrolling text out of
+   the buttons and status area, including while the page springs back to the top. */
 .docs-top-ground {
   position: fixed;
   inset-inline: 0;
   top: 0;
   z-index: 29;
-  height: calc(var(--chrome-top) * 2 + var(--chrome-h) + var(--vv-top, 0px));
-  background: color-mix(in oklab, var(--ui-color-surface-canvas) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--ui-color-border-default);
+  height: var(--docs-row-bottom);
+  background: var(--ui-color-surface-canvas);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--ui-motion-feedback);

@@ -1162,13 +1162,26 @@ export function wireActionsPanel(tview: ToolViewCtx): void {
   // Drives the sidebar header's shadow: 0 at the top of the inputs, 1 once they have scrolled 24px.
   const sidebarBody = sidebarEl?.querySelector<HTMLElement>('.sidebar-body');
   if (sidebarEl && sidebarBody) {
-    let previousTop = sidebarBody.scrollTop;
+    let reading = false;
+    let turningPoint = 0;
+    const reversal = 12;
     const syncScrolled = (): void => {
-      const top = Math.max(0, sidebarBody.scrollTop);
+      // Hiding Home enlarges the scrollport. WebKit then clamps scrollTop to the
+      // new end and fires another scroll. Compare both positions in that same
+      // range so neither layout nor elastic overscroll counts as a swipe back.
+      const end = Math.max(0, sidebarBody.scrollHeight - sidebarBody.clientHeight);
+      const top = Math.max(0, Math.min(sidebarBody.scrollTop, end));
       sidebarEl.style.setProperty('--sb-scrolled', String(Math.min(1, top / 24)));
-      if (top < 24 || top < previousTop) sidebarEl.removeAttribute('data-reading-inputs');
-      else if (top > 64 && top > previousTop) sidebarEl.setAttribute('data-reading-inputs', '');
-      previousTop = top;
+      // Accumulate slow swipes, ignoring small reversals while a finger settles.
+      turningPoint = reading ? Math.min(end, Math.max(turningPoint, top)) : Math.min(turningPoint, top);
+      const next = reading
+        ? top > 0 && turningPoint - top < reversal
+        : top > 64 && top - turningPoint >= reversal;
+      if (next !== reading) {
+        reading = next;
+        turningPoint = top;
+        sidebarEl.toggleAttribute('data-reading-inputs', reading);
+      }
     };
     sidebarBody.addEventListener('scroll', syncScrolled, { passive: true });
     syncScrolled();
