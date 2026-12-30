@@ -15,6 +15,10 @@
 - <!--i:eti-copy--> **اصنع ظهر البطاقة** اضبط **Piece** على **Business card, back**.
 :::
 
+::: details أنشئ شارة اسم أو توقيع بريد إلكتروني
+في [Stationery](/t/stationery?piece=name-badge)، اضبط **Piece** على **Name badge** أو **Email signature**. قياس الشارة 90 x 60 mm. وقياس التوقيع 600 x 180 بكسل. صدر التوقيع بصيغة PNG وأضف الصورة في إعدادات التوقيع بتطبيق بريدك.
+:::
+
 <!--i:eti-download-->
 ## اطبع البطاقة
 
@@ -28,4 +32,4 @@
 
 ضع شخصا واحدا في كل صف من جدول بيانات، فيصنع [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) بطاقة لكل صف.
 
-لاستخدام شعارك وألوانك وخطك، [أعد نظام تصميمك](/info/brand-studio.html) أولا. يصنع Stationery أيضا أوراقا رسمية وبطاقات مجاملة وشارات أسماء وتوقيعات بريد إلكتروني.
+لاستخدام شعارك وألوانك وخطك، [أعد نظام تصميمك](/info/brand-studio.html) أولا. يصنع Stationery أيضا أوراقا رسمية وبطاقات مجاملة.

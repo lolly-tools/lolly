@@ -15,6 +15,10 @@ Taip nama, jawatan dan butiran hubungan. Kemudian eksport PDF untuk kedai cetak,
 - <!--i:eti-copy--> **Buat bahagian belakang** Tetapkan **Piece** kepada **Business card, back**.
 :::
 
+::: details Buat lencana nama atau tandatangan e-mel
+Dalam [Stationery](/t/stationery?piece=name-badge), tetapkan **Piece** kepada **Name badge** atau **Email signature**. Lencana berukuran 90 kali 60 mm. Tandatangan berukuran 600 kali 180 piksel. Eksport tandatangan sebagai PNG dan tambahkan gambar itu dalam tetapan tandatangan aplikasi e-mel anda.
+:::
+
 <!--i:eti-download-->
 ## Cetak kad
 
@@ -28,4 +32,4 @@ Taip nama, jawatan dan butiran hubungan. Kemudian eksport PDF untuk kedai cetak,
 
 Letakkan seorang dalam setiap baris hamparan, dan [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) membuat satu kad bagi setiap baris.
 
-Untuk menggunakan logo, warna dan fon anda sendiri, [sediakan sistem reka bentuk anda](/info/brand-studio.html) dahulu. Stationery juga membuat kepala surat, slip ucapan, lencana nama dan tandatangan e-mel.
+Untuk menggunakan logo, warna dan fon anda sendiri, [sediakan sistem reka bentuk anda](/info/brand-studio.html) dahulu. Stationery juga membuat kepala surat dan slip ucapan.

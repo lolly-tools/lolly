@@ -1,18 +1,23 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+/* The Tenets page, on the static site and in the app's reader. Five scenes, each told by
+   a Lolly Demo photograph (docs/tenets-photos.ts). The section names stay in the document
+   for the outline and for search, and are not drawn. */
 @layer views {
-/* The samples, signed files and value text stay in the document. */
 .page-tenets .tn-band {
   --paper: #f9f7ef;
   --ink: #0a2520;
   --soft: #415550;
   --leaf: #008058;
-  --text: var(--ink);
-  --muted: var(--soft);
-  --green: var(--leaf);
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  container-type: inline-size;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: var(--paper);
   color: var(--ink);
-  border: 0;
-  padding-block: clamp(4rem, 8vw, 9rem);
   font-family: SUSE, sans-serif;
 }
 html:is([data-theme='dark'], [data-theme='brand']) .page-tenets .tn-band {
@@ -27,227 +32,455 @@ html[data-theme='brand'] .page-tenets .tn-band {
   --soft: hsl(var(--muted-foreground));
   --leaf: hsl(var(--primary));
 }
-.page-tenets .tn-inner {
-  max-width: 82rem;
+.page-tenets .tn-band .tn-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
-.page-tenets .tn-band :is(.tn-vision, .tn-mission-line, blockquote, .md-col h3) {
+.page-tenets .tn-band :where(.tn-vision, .tn-line, blockquote, .md-col h3) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
   font-family: Outfit, SUSE, sans-serif;
-  font-weight: 570;
-  letter-spacing: normal;
-  line-height: 1.05;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: none;
   text-wrap: balance;
 }
-.page-tenets .tn-label {
-  font-family: SUSE, sans-serif;
-  font-size: 1rem;
-  font-weight: 540;
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--soft);
+.page-tenets .tn-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 0;
+  object-fit: cover;
 }
-.page-tenets .tn-label::before,
-.page-tenets .tn-col-icon::after {
-  display: none;
-}
-.page-tenets .tn-hero {
-  background: radial-gradient(ellipse at 84% 47%, #69d49329, transparent 47%), var(--paper);
-  --on-band-dark: 165 32% 18%;
-}
-html:is([data-theme='dark'], [data-theme='brand']) .page-tenets .tn-hero {
-  --on-band-dark: 153 50% 95%;
-}
-.page-tenets .tn-hero-grid {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+
+/* Vision: one photograph seen through a poster, a screen, a ticket, a film, a phone and a record. */
+.page-tenets .tn-vision-band {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 2.5vw, 3rem);
+  align-items: center;
+  min-height: min(calc(100svh - 4rem), 60rem);
+  padding: clamp(2rem, 4vw, 4rem) var(--gutter);
 }
 .page-tenets .tn-band .tn-vision {
-  font-size: clamp(2.3rem, 5.55cqi, 5.2rem);
-  color: var(--ink);
+  font-size: clamp(2.9rem, 6.1vw, 7rem);
 }
 .page-tenets .tn-vision-end {
+  display: block;
   color: var(--leaf);
 }
 .page-tenets .tn-gloss {
+  max-width: 30ch;
+  margin: clamp(1.25rem, 2.4vw, 2.25rem) 0 0;
   color: var(--soft);
-  font-size: clamp(1.05rem, 1.55vw, 1.32rem);
-  max-width: 34ch;
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 .page-tenets .tn-gloss strong {
-  color: var(--ink);
-}
-.page-tenets .tn-sample-tabs {
-  gap: clamp(0.6rem, 1.85vw, 2rem);
-  flex-wrap: wrap;
-}
-.page-tenets .tn-sample-tabs label {
-  border: 0;
-  color: var(--soft);
-  font-size: 0.975rem;
-}
-.page-tenets .tn-samples .tn-sample-tabs label:hover,
-.page-tenets .tn-samples .tn-sample-actions a {
-  color: var(--ink);
-}
-.page-tenets .tn-samples:has(#tenet-motion:checked) label[for='tenet-motion'],
-.page-tenets .tn-samples:has(#tenet-print:checked) label[for='tenet-print'],
-.page-tenets .tn-samples:has(#tenet-vector:checked) label[for='tenet-vector'],
-.page-tenets .tn-samples:has(#tenet-screen:checked) label[for='tenet-screen'] {
-  color: var(--leaf);
-  font-weight: 720;
-}
-.page-tenets .tn-sample-stage {
-  height: clamp(16rem, 24vw, 23rem);
-}
-.page-tenets .tn-sample-stage :is(img, video) {
-  box-shadow: var(--ui-elevation-floating, 0 24px 44px -20px #09292160);
-  border-radius: 0.5rem;
-}
-.page-tenets .tn-sample--print img {
-  rotate: -6deg;
-}
-.page-tenets .tn-sample-actions {
-  margin-top: 2rem;
-}
-.page-tenets :is(.tn-mantra, .tn-mission) {
-  background: #061b19;
-  --ink: #f9fff8;
-  --leaf: #87eeb0;
-  --soft: #d1e8df;
-  color: var(--ink);
-}
-.page-tenets .tn-mantra .tn-inner {
   display: block;
-  text-align: center;
+  color: var(--ink);
+  font-weight: 650;
 }
-.page-tenets :is(.tn-mantra, .tn-values) .tn-label {
-  justify-content: center;
-  margin-bottom: 1.8rem;
-}
-.page-tenets .tn-mantra blockquote {
-  font-size: clamp(2.2rem, 5cqi, 5rem);
-  max-width: 24ch;
-  margin: auto;
-  color: inherit;
-  border: none;
-  padding: 0;
-}
-.page-tenets .tn-mantra blockquote strong {
-  font-weight: 570;
-  color: var(--leaf);
-}
-.page-tenets .tn-values .md-cols {
-  gap: clamp(2rem, 5vw, 6rem);
-}
-.page-tenets .tn-values .md-col,
-.page-tenets .tn-values .md-col:first-child {
-  border: 0;
-  text-align: center;
-  padding: 0;
-}
-.page-tenets .tn-values .md-col p {
+.page-tenets .tn-mediums {
+  width: 100%;
+  max-width: calc((100svh - 9rem) * 1.11);
   margin-inline: auto;
+  aspect-ratio: 10 / 9;
+  overflow: hidden;
+  --mediums: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 900' fill-rule='evenodd'%3E%3Crect width='360' height='509' rx='6'/%3E%3Crect x='388' y='70' width='612' height='360' rx='20'/%3E%3Cpath d='M652 430h84l12 58H640z'/%3E%3Crect x='592' y='486' width='204' height='18' rx='9'/%3E%3Cpath d='M12 537h312a16 16 0 0 0 32 0h102a12 12 0 0 1 12 12v146a12 12 0 0 1-12 12H356a16 16 0 0 0-32 0H12a12 12 0 0 1-12-12V549a12 12 0 0 1 12-12zM337 566h6v18h-6zM337 596h6v18h-6zM337 626h6v18h-6zM337 656h6v18h-6z'/%3E%3Cpath d='M8 735h454a8 8 0 0 1 8 8v149a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V743a8 8 0 0 1 8-8zM16 748h24v15H16zM62 748h24v15H62zM108 748h24v15h-24zM154 748h24v15h-24zM200 748h24v15h-24zM246 748h24v15h-24zM292 748h24v15h-24zM338 748h24v15h-24zM384 748h24v15h-24zM430 748h24v15h-24zM16 872h24v15H16zM62 872h24v15H62zM108 872h24v15h-24zM154 872h24v15h-24zM200 872h24v15h-24zM246 872h24v15h-24zM292 872h24v15h-24zM338 872h24v15h-24zM384 872h24v15h-24zM430 872h24v15h-24z'/%3E%3Cpath d='M534 532h110a34 34 0 0 1 34 34v300a34 34 0 0 1-34 34H534a34 34 0 0 1-34-34V566a34 34 0 0 1 34-34zM565 549a9 9 0 0 0 0 18h48a9 9 0 0 0 0-18z'/%3E%3Cpath d='M708 726a146 146 0 1 0 292 0a146 146 0 1 0-292 0zM840 726a14 14 0 1 0 28 0a14 14 0 1 0-28 0zM798 726a56 56 0 1 0 112 0a56 56 0 1 0-112 0zM802 726a52 52 0 1 0 104 0a52 52 0 1 0-104 0z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--mediums) center / 100% 100% no-repeat;
+  mask: var(--mediums) center / 100% 100% no-repeat;
 }
-.page-tenets .tn-values .tn-col-icon {
+.page-tenets .tn-seed {
   display: block;
-  position: static;
-  background: none;
-  border: 0;
-  width: clamp(8rem, 15vw, 14rem);
-  height: auto;
-  aspect-ratio: 1;
-  margin: 0 auto 1.6rem;
-}
-.page-tenets .tn-col-icon img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 13px 19px #163c2812);
+  max-width: none;
+  border-radius: 0;
+  object-fit: cover;
 }
-.page-tenets .tn-mission .tn-mission-line {
-  max-width: 16ch;
-  color: var(--ink);
+
+/* Mantra: a lolly keeps its place while its flavour changes. Each flavour is a Lolly Demo
+   colourway and a photograph. Without scroll timelines, or with less motion asked for, the
+   six stand side by side. */
+.page-tenets .tn-flavour-spearmint { background: #50c369; }
+.page-tenets .tn-flavour-morning { background: #fac145; }
+.page-tenets .tn-flavour-spring { background: #f29dbc; }
+.page-tenets .tn-flavour-beach { background: #25c2c1; }
+.page-tenets .tn-flavour-afternoon { background: #f09277; }
+.page-tenets .tn-flavour-midnight { background: #7476e0; }
+.page-tenets .tn-stage {
+  display: flex;
+  flex-direction: column-reverse;
 }
-.page-tenets .tn-art--infinity > img {
-  width: 42%;
-  opacity: 0.8;
-  rotate: 18deg;
-  top: 2%;
-  right: 1%;
+.page-tenets .tn-mantra blockquote {
+  max-width: 15ch;
+  padding: clamp(3rem, 7vw, 6rem) var(--gutter);
+  font-size: clamp(2.6rem, 5.6vw, 6rem);
+}
+.page-tenets .tn-mantra blockquote p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.page-tenets .tn-mantra blockquote strong {
+  color: inherit;
+  font-weight: inherit;
+}
+.page-tenets .tn-flavours {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.page-tenets .tn-flavour {
+  --d: 76%;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  aspect-ratio: 5 / 9;
+  overflow: hidden;
+}
+.page-tenets .tn-candy {
+  position: absolute;
+  top: 14%;
+  left: 12%;
+  z-index: 1;
+  display: block;
+  width: var(--d);
+  height: auto;
+  max-width: none;
+  aspect-ratio: 1;
+  border-radius: var(--radius-round);
+  object-fit: cover;
+}
+.page-tenets .tn-flavour::after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  bottom: 0;
+  left: 47%;
+  width: 6%;
+  background: #f9f7ef;
+}
+
+/* Values: three photographs, edge to edge. */
+.page-tenets .tn-values .md-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+}
+.page-tenets .tn-values .md-col {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: clamp(34rem, 100svh, 64rem);
+  padding: clamp(1.5rem, 3vw, 3rem);
+  border: 0;
+  overflow: clip;
+  background: #04120f;
+  color: #fff;
+}
+/* Each photograph ends in the dark the words stand on, so none of the picture is covered. */
+.page-tenets .tn-values .tn-photo {
+  height: 82%;
+}
+.page-tenets .tn-values .md-col::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, #04120f 18%, #04120fb3 30%, transparent 52%);
+}
+.page-tenets .tn-band.tn-values .md-col h3 {
+  font-size: clamp(2.8rem, 5.6cqi, 6rem);
+}
+.page-tenets .tn-values .md-col p {
+  min-height: 3em;
+  max-width: 24ch;
+  margin: 1rem 0 0;
+  color: inherit;
+  font-size: clamp(1.1rem, 1.4vw, 1.35rem);
+  line-height: 1.5;
+}
+.page-tenets .tn-credential {
+  position: absolute;
+  inset-inline-end: clamp(1rem, 2.4vw, 2.5rem);
+  bottom: clamp(1.25rem, 2.6vw, 2.75rem);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-round);
+  background: #ffffff1f;
+  color: #fff;
+}
+.page-tenets .tn-credential:hover {
+  background: #ffffff40;
+}
+.page-tenets .tn-credential:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.page-tenets .tn-credential svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+/* Mission: two small boats on an open sea. Why: old trees. */
+.page-tenets :is(.tn-mission, .tn-why) {
+  --ink: #fff;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: clamp(8.5rem, 18svh, 12rem) var(--gutter) clamp(4rem, 10svh, 8rem);
+  color: #fff;
+}
+.page-tenets .tn-mission::before,
+.page-tenets .tn-why::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.page-tenets .tn-mission::before {
+  background: linear-gradient(to bottom, #032a4ff2, #032a4fb3 45%, #032a4f1a 72%, transparent);
+}
+.page-tenets .tn-mission .tn-line {
+  max-width: 14ch;
+  font-size: clamp(2.9rem, 8vw, 8.5rem);
+}
+.page-tenets .tn-mission p {
+  max-width: 34ch;
+  margin: clamp(1.25rem, 2.4vw, 2.25rem) 0 0;
+  color: inherit;
+  font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+  line-height: 1.5;
 }
 .page-tenets .tn-why {
-  text-align: center;
-  padding-block: 4.5rem;
+  justify-content: flex-end;
 }
-.page-tenets .tn-why .tn-label {
-  justify-content: center;
+.page-tenets .tn-why::before {
+  background: linear-gradient(to top, #04120fd9, #04120f8c 38%, transparent 78%);
 }
-.page-tenets .tn-why p {
-  margin-inline: auto;
+.page-tenets .tn-why .tn-line {
+  max-width: 15ch;
+  font-size: clamp(2.6rem, 6.6vw, 7rem);
 }
+/* The whole scene is the link. */
+.page-tenets .tn-why .tn-line a {
+  color: inherit;
+  text-decoration: none;
+}
+.page-tenets .tn-why .tn-line a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.page-tenets .tn-why .tn-line a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.12em;
+}
+.page-tenets .tn-why .tn-line a:focus-visible {
+  outline: none;
+}
+.page-tenets .tn-why .tn-line a:focus-visible::after {
+  outline: 4px solid #fff;
+  outline-offset: -12px;
+}
+
 @media (max-width: 760px) {
-  .page-tenets .tn-hero-grid {
-    grid-template-columns: 1fr;
-    text-align: center;
+  .page-tenets .tn-flavours {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .page-tenets .tn-hero .tn-label {
-    justify-content: center;
+  .page-tenets .tn-values .md-cols {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .page-tenets .tn-gloss {
-    margin-inline: auto;
+  .page-tenets .tn-values .md-col {
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+  .page-tenets .tn-band.tn-values .md-col h3 {
+    font-size: clamp(3rem, 15vw, 5rem);
+  }
+  .page-tenets .tn-values .md-col p {
+    min-height: 0;
+  }
+}
+/* A tall screen stacks the opening scene and keeps the boats in the picture. */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .page-tenets .tn-vision-band {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-block: 2.5rem 3.5rem;
   }
   .page-tenets .tn-band .tn-vision {
-    font-size: clamp(2rem, 11.4cqi, 3.85rem);
+    font-size: clamp(2.6rem, 13.2vw, 8.5rem);
   }
-  .page-tenets .tn-sample-stage {
-    height: clamp(11rem, 55vw, 15rem);
+  .page-tenets .tn-mediums {
+    max-width: none;
   }
-  .page-tenets .tn-sample-tabs label {
-    font-size: 0.875rem;
-  }
-  .page-tenets .tn-hero {
-    padding-block: 2.5rem;
-  }
-  .page-tenets .tn-mission .tn-inner {
-    display: flex;
-    flex-direction: column;
-  }
-  .page-tenets .tn-art--infinity {
-    position: relative;
-    margin: 1.5rem auto;
-    width: 100%;
-  }
-  .page-tenets .tn-art--infinity > img {
-    position: static;
-    width: 80%;
-    margin: auto;
-    display: block;
+  .page-tenets .tn-mission .tn-photo {
+    object-position: 24% 50%;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .page-tenets .tn-sample-panel {
-    animation: tenet-show calc(var(--dur-4) * 1.24) ease-out;
-  }
-  .page-tenets .tn-col-icon img {
-    transition: transform calc(var(--dur-4) * 1.67) cubic-bezier(0.2, 0.85, 0.22, 1);
-  }
-  .page-tenets .tn-values .md-col:hover img {
-    transform: rotate(16deg) scale(1.045);
+
+/* A phone on its side needs more sea, so the words stay clear of the boats. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .page-tenets .tn-mission {
+    min-height: 165svh;
   }
 }
-html[data-a11y-motion="reduce"] .page-tenets .tn-sample-panel,
-html[data-a11y-motion="reduce"] .page-tenets .tn-values .md-col:hover img,
-html[data-a11y-motion="reduce"] .page-tenets .tn-col-icon img {
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html .page-tenets .tn-seed {
+      animation: tn-settle linear both;
+      animation-timeline: view();
+      animation-range: exit -20% exit 100%;
+    }
+    html .page-tenets .tn-mantra {
+      height: 420svh;
+      overflow: visible;
+      view-timeline: --tn-mantra block;
+    }
+    html .page-tenets .tn-stage {
+      position: sticky;
+      top: 0;
+      flex-direction: row;
+      align-items: center;
+      height: 100svh;
+      overflow: clip;
+    }
+    html .page-tenets .tn-mantra blockquote {
+      position: relative;
+      z-index: 1;
+      width: 50%;
+      max-width: none;
+      padding-block: 0;
+      color: #09141a;
+      font-size: clamp(2.6rem, 6vw, 7rem);
+    }
+    html .page-tenets .tn-flavours {
+      display: block;
+    }
+    html .page-tenets .tn-flavour {
+      --d: min(38vw, 60svh);
+      --x: 74%;
+      --y: 46%;
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
+    }
+    html .page-tenets .tn-candy {
+      top: calc(var(--y) - var(--d) / 2);
+      left: calc(var(--x) - var(--d) / 2);
+    }
+    html .page-tenets .tn-flavour::after {
+      top: var(--y);
+      left: calc(var(--x) - var(--d) * 0.035);
+      width: calc(var(--d) * 0.07);
+    }
+    html .page-tenets .tn-flavour + .tn-flavour {
+      animation: tn-pour linear both;
+      animation-timeline: --tn-mantra;
+      animation-range: contain calc(var(--i) * 20% - 17%) contain calc(var(--i) * 20% - 3%);
+    }
+    html[dir='rtl'] .page-tenets .tn-flavour {
+      --x: 26%;
+    }
+    .page-tenets .tn-flavour:nth-child(2) { --i: 1; }
+    .page-tenets .tn-flavour:nth-child(3) { --i: 2; }
+    .page-tenets .tn-flavour:nth-child(4) { --i: 3; }
+    .page-tenets .tn-flavour:nth-child(5) { --i: 4; }
+    .page-tenets .tn-flavour:nth-child(6) { --i: 5; }
+  }
+  @media (prefers-reduced-motion: no-preference) and ((max-width: 760px) or (max-aspect-ratio: 1/1)) {
+    html .page-tenets .tn-mantra {
+      height: 360svh;
+    }
+    html .page-tenets .tn-stage {
+      align-items: flex-start;
+    }
+    html .page-tenets .tn-mantra blockquote {
+      width: 100%;
+      padding-block-start: 6.5rem;
+      font-size: clamp(2.4rem, 11.4vw, 7.5rem);
+    }
+    html .page-tenets .tn-flavour {
+      --d: min(76vw, 44svh);
+      --x: 50%;
+      --y: 64%;
+    }
+    html[dir='rtl'] .page-tenets .tn-flavour {
+      --x: 50%;
+    }
+  }
+}
+/* The app's own Reduce motion setting returns the six lollies to their row. */
+html[data-a11y-motion="reduce"] .page-tenets .tn-seed,
+html[data-a11y-motion="reduce"] .page-tenets .tn-flavour {
   animation: none;
-  transition: none;
-  transform: none;
 }
-@keyframes tenet-show {
-  from {
-    opacity: 0.3;
-    translate: 0 12px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
+html[data-a11y-motion="reduce"] .page-tenets .tn-mantra {
+  height: auto;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-stage {
+  position: static;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  height: auto;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-mantra blockquote {
+  width: auto;
+  max-width: 15ch;
+  padding-block: clamp(3rem, 7vw, 6rem);
+  color: inherit;
+  font-size: clamp(2.6rem, 5.6vw, 6rem);
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-flavours {
+  display: grid;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-flavour {
+  --d: 76%;
+  position: relative;
+  aspect-ratio: 5 / 9;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-candy {
+  top: 14%;
+  left: 12%;
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-flavour::after {
+  top: 40%;
+  left: 47%;
+  width: 6%;
+}
+@keyframes tn-pour {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes tn-settle {
+  from { scale: 1; }
+  to { scale: 1.18; }
 }
 }

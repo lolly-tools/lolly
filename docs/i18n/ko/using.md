@@ -185,6 +185,10 @@ Lolly는 파일의 모든 부분을 먼저 확인하고, 손상된 파일은 열
 
 ![브랜드의 스와치와 글꼴, 직접 업로드한 파일이 있는 애셋](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details 그림 자르기, 리터치, 확대하기
+**애셋**에서 그림을 열고 **편집**을 누른 다음 **자르기…**, **리터치…**, **업스케일…** 중 하나를 선택하세요. 결과를 애셋에 새 파일로 저장하거나 자른 그림을 다운로드하세요. 원본은 그대로 남아요.
+:::
+
 ::: details 파일 추가, 정리, 보관
 - **추가:** 이미지, SVG, 소리, 동영상, Lottie, PDF, PowerPoint를 넣을 수 있어요. PDF와 PowerPoint는 페이지를 고르면 페이지마다 SVG 이미지가 돼요.
 - **원본:** 이미지는 **내 이미지**에 그대로 보관되고 Content Credential도 계속 검증돼요. 아주 큰 파일은 크기를 줄이기 전에 물어봐요.
@@ -257,6 +261,10 @@ Lolly Work를 쓰는 조직은 [공유 카탈로그](/info/organisation.html)도
 브라우저의 설치 버튼을 쓰거나, 휴대폰에서는 *홈 화면에 추가*를 고르세요. 앱이 전체 화면으로 열리고 온라인일 때 자동으로 업데이트돼요. 연결이 끊기기 전에 [필요한 것을 다운로드](/info/dashboard.html#available-offline)하세요.
 
 Lolly에는 WebGPU를 지원하는 브라우저가 필요해요([지원 환경](/info/supported-environments.html)). 느린 기기에서는 [더 단순한 화면](/info/configuration.html#curating-what-people-see)으로 자동 전환되고 **실행 취소**가 나타나요.
+:::
+
+::: details 앱 업데이트하기
+웹 앱은 온라인 상태일 때 스스로 업데이트돼요. 데스크톱 앱에는 **설정 → 환경설정**에 **앱 업데이트**가 있어요. 각 앱의 최신 버전은 [내 기기의 Lolly](/info/install.html)에 있어요.
 :::
 
 ::: details 소리와 집중 음악

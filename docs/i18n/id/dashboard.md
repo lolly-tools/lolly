@@ -21,7 +21,7 @@ Temukan pengaturan dengan **Cari pengaturan**. Bagian-bagiannya, berurutan:
 - <!--i:usercheck--> **Detail Anda** - nama, detail kontak dan foto wajah Anda. Lihat [Profil](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - [identitas terverifikasi](/info/content-credentials-identity.html) opsional untuk menandatangani ekspor.
 - <!--i:palette--> **Sistem desain** - [ganti, tambahkan, sembunyikan atau hapus](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Tampilan** - tema dan [colourway Anda](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Tampilan** - **Terang**, **Gelap** atau **Brand**, serta [colourway Anda](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - set emoji untuk karya baru. Karya yang sudah Anda buat mempertahankan setnya.
 - <!--i:eyeoff--> **Aksesibilitas** - [sakelar kenyamanan dan suara](#accessibility).
 - <!--i:link--> **Layanan terhubung** - akun Anda sendiri untuk penyimpanan, posting dan aplikasi desain. Baris penyimpanan juga dapat [menjaga perangkat Anda tetap sama](/info/sync.html).
@@ -93,7 +93,7 @@ Tombol ini menghapus semua yang disimpan Lolly di browser ini, setelah Anda meng
 <!--i:eti-download-->
 ## Tersedia offline
 
-Lolly hanya menyimpan layar yang pernah Anda buka di cache. Tekan **Unduh semuanya** sebelum koneksi terputus, untuk membawa aplikasi, katalog, panduan ini dan semua alat.
+Tekan **Unduh semuanya** sebelum koneksi terputus. Tombol ini mengunduh aplikasi, katalog, panduan ini dan semua alat. Tanpa unduhan itu, Lolly hanya memiliki layar yang pernah Anda buka.
 
 Untuk memilih, buka sebuah grup:
 

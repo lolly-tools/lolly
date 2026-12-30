@@ -8,7 +8,7 @@
  */
 import { currentLang, type Lang } from '../../i18n.ts';
 import { docsBase } from '../search/docs-index.ts';
-import { matchQuestion, prepareQuestions, type AskQuestion, type AskQuestionFile, type QuestionBook } from './question-match.ts';
+import { matchQuestion, nearQuestion, prepareQuestions, type AskQuestion, type AskQuestionFile, type QuestionBook } from './question-match.ts';
 
 const cache = new Map<Lang, Promise<QuestionBook | null>>();
 
@@ -34,10 +34,19 @@ export async function knownQuestion(raw: string): Promise<AskQuestion | null> {
   return book ? matchQuestion(book, raw) : null;
 }
 
-/** A listed question that opens exactly this section, for its tool or place. */
+/** The listed question inside a longer one, for words the ranking cannot place. */
+export async function closeQuestion(raw: string): Promise<AskQuestion | null> {
+  const book = await loadBook();
+  return book ? nearQuestion(book, raw) : null;
+}
+
+/** A listed question that opens exactly this section, for its tool or place. Null when two
+ *  questions share the section and open different things. */
 export async function questionFor(open: string): Promise<AskQuestion | null> {
   const book = await loadBook();
-  return book ? [...book.exact.values()].find((q) => q.open === open) ?? null : null;
+  const here = [...new Set(book?.exact.values())].filter((q) => q.open === open);
+  const target = (q: AskQuestion): string | undefined => q.place?.href ?? q.tool;
+  return here.length && here.every((q) => target(q) === target(here[0]!)) ? here[0]! : null;
 }
 
 /** Test seam: forget the fetched lists. */

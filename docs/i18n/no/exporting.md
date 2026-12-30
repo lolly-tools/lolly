@@ -277,7 +277,7 @@ Lolly skriver ikke teksting av typen roll-up eller paint-on. SCC er ikke prøvd 
 
 ### Animerte bilder
 
-**GIF** spilles overalt og passer til chat og e-post, men har få farger. **APNG** og **Animert WebP** har fulle farger og gjennomsiktighet. Ingen av dem har lyd.
+Velg **GIF** for chat og e-post. Det spilles overalt, men har få farger. **APNG** og **Animert WebP** har fulle farger og gjennomsiktighet. Ingen av dem har lyd.
 
 ### Lyd
 

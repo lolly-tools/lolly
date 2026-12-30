@@ -104,9 +104,9 @@ Comments stay with their pages. Pages refuses encrypted PDFs and XFA forms.
 
 ### Hidden data and Redact
 
-Drop a file on [Verify](/#/verify) to see the location, device, author, edit history and tags inside. **Cleaned copy** saves a JPEG, PNG, SVG, PDF, M4A, WAV, MP3, FLAC or Opus file without them.
-
 To black out words or faces, open the file in [Redact](/t/redact) and draw bars over them. Redact rebuilds the file and checks the result before the download.
+
+Drop a file on [Verify](/#/verify) to see the location, device, author, edit history and tags inside. **Cleaned copy** saves a JPEG, PNG, SVG, PDF, M4A, WAV, MP3, FLAC or Opus file without them.
 
 ::: details Two ways to redact a PDF
 **As a picture**, the default. Each page becomes a picture with the bars in the pixels, and nothing under the bars is left. Nobody can select or search the text, and the file is usually larger. Use this when you are unsure.

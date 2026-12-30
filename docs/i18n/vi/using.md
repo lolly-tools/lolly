@@ -185,6 +185,10 @@ Tệp `.lolly` là một tệp ZIP bình thường. Ảnh của bạn nằm tron
 
 ![Tài sản, với mẫu màu và phông chữ của thương hiệu cùng các tệp bạn tải lên](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Cắt, chỉnh sửa hoặc phóng lớn ảnh
+Mở ảnh trong **Tài sản**, nhấn **Chỉnh sửa** rồi chọn **Cắt…**, **Chỉnh sửa…** hoặc **Phóng lớn…**. Lưu kết quả thành tệp mới trong Tài sản, hoặc tải bản cắt xuống. Ảnh gốc vẫn giữ nguyên.
+:::
+
 ::: details Thêm, sắp xếp và lưu trữ tệp
 - **Thêm:** ảnh, SVG, âm thanh, video, Lottie, PDF và PowerPoint. Với PDF hoặc PowerPoint, hãy chọn trang. Mỗi trang trở thành một ảnh SVG.
 - **Bản gốc:** ảnh được giữ nguyên trong **Ảnh của tôi** và Content Credential vẫn xác minh được. Với tệp rất lớn, Lolly hỏi trước khi thu nhỏ.
@@ -257,6 +261,10 @@ Mở **Cài đặt** trong menu ở ảnh đại diện. [Cài đặt Lolly](/in
 Dùng nút cài đặt của trình duyệt, hoặc *Add to Home Screen* trên điện thoại. Khi đó ứng dụng mở toàn màn hình và tự cập nhật khi bạn có mạng. Trước khi mất kết nối, hãy [tải những gì bạn cần](/info/dashboard.html#available-offline).
 
 Lolly cần trình duyệt có WebGPU ([Môi trường được hỗ trợ](/info/supported-environments.html)). Trên thiết bị chậm, ứng dụng chuyển sang [diện mạo đơn giản hơn](/info/configuration.html#curating-what-people-see) và đưa ra **Hoàn tác**.
+:::
+
+::: details Cập nhật ứng dụng
+Ứng dụng web tự cập nhật khi bạn có mạng. Ứng dụng máy tính có mục **Cập nhật ứng dụng** trong **Cài đặt → Tùy chọn**. Trang [Lolly trên thiết bị của bạn](/info/install.html) có phiên bản mới nhất của từng ứng dụng.
 :::
 
 ::: details Âm thanh và nhạc tập trung

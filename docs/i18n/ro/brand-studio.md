@@ -28,6 +28,10 @@ Trage fișierele cu logourile în zona **Logo-uri**. Lolly sugerează un loc pen
 
 Există opt locuri opționale: orizontal și vertical, fiecare în variantă principală, inversă, mono și mono inversă. Când Lolly întreabă **Care este culoarea principală?**, alege una și apasă **Folosește aceste culori**.
 
+::: details Fă un logo dintr-un nume
+Deschide [Wordmark](/t/wordmark) și scrie numele. El așază cuvântul în fontul sistemului tău de design și exportă un SVG cu literele ca contururi. Apoi trage fișierul în zona **Logo-uri**.
+:::
+
 ::: details Fișiere de logo, tăierea marginilor și logouri suplimentare
 - **Tipuri de fișiere.** Un loc acceptă SVG, PNG, JPEG sau WebP. Un SVG dă culorile exacte. Celelalte tipuri dau culorile care acoperă o parte mare din logo.
 - **Alt loc.** Apasă **Schimbă slotul** ca să le vezi pe toate opt. **Înlocuiește** schimbă logoul dintr-un loc ocupat.

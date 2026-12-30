@@ -74,3 +74,13 @@ test('every try strip in the guides names pieces from the bank', () => {
     }
   }
 });
+
+test('the docs build reads example tools from Lolly Demo, whichever profile is active', () => {
+  // The SUSE profiles leave Street Map out, and a build there stopped at its example.
+  const build = readFileSync(resolve(ROOT, 'docs/build.ts'), 'utf8');
+  assert.match(build, /const EXAMPLE_ROOTS = contentRoots\(\{ profile: 'lolly-demo' \}\);/);
+  const reads = [...build.matchAll(/\btoolFile\(id, [^)]*\)/g)].map(m => m[0]);
+  assert.ok(reads.length, 'the build reads the names the tools have in each language');
+  for (const read of reads) assert.match(read, /, EXAMPLE_ROOTS\)$/);
+  assert.match(build, /catalogFile\('tools\/index\.json', EXAMPLE_ROOTS\)/);
+});

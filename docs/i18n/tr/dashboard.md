@@ -21,7 +21,7 @@ Sağ üstteki avatar menünü aç ve **Ayarlar**'ı seç. Bilgilerin, tasarım s
 - <!--i:usercheck--> **Bilgilerin** - adın, iletişim bilgilerin ve portren. Bkz. [Profiller](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - dışa aktarımları imzalamak için isteğe bağlı bir [doğrulanmış kimlik](/info/content-credentials-identity.html).
 - <!--i:palette--> **Tasarım sistemleri** - [birine geç, ekle, gizle veya kaldır](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Görünüm** - tema ve [renk varyantın](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Görünüm** - **Açık**, **Koyu** veya **Marka** ve [renk varyantın](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - yeni işlerin emoji seti. Daha önce yaptığın işler kendi setini korur.
 - <!--i:eyeoff--> **Erişilebilirlik** - [rahatlık ayarları ve ses](#accessibility).
 - <!--i:link--> **Bağlı hizmetler** - depolama, gönderi paylaşma ve tasarım uygulamaları için kendi hesapların. Bir depolama satırı [cihazlarını aynı da tutabilir](/info/sync.html).
@@ -93,7 +93,7 @@ Onaylamak için bir kelime yazmanın ardından Lolly'nin bu tarayıcıda tuttuğ
 <!--i:eti-download-->
 ## Çevrimdışı kullanılabilir
 
-Lolly yalnızca açtığın ekranları önbelleğe alır. Uygulamayı, kataloğu, bu kılavuzları ve bütün araçları yanına almak için bağlantın kesilmeden önce **Her şeyi indir**'e bas.
+Bağlantın kesilmeden önce **Her şeyi indir**'e bas. Uygulamayı, kataloğu, bu kılavuzları ve bütün araçları indirir. Bu indirme olmadan Lolly'de yalnızca açtığın ekranlar bulunur.
 
 Kendin seçmek için bir grup aç:
 

@@ -15,6 +15,10 @@ Digite um nome, um cargo e os contatos. Depois exporte um PDF para a gráfica ou
 - <!--i:eti-copy--> **Crie o verso** Em **Piece**, escolha **Business card, back**.
 :::
 
+::: details Crie um crachá ou uma assinatura de e-mail
+No [Stationery](/t/stationery?piece=name-badge), defina **Piece** como **Name badge** ou **Email signature**. Um crachá mede 90 por 60 mm. Uma assinatura mede 600 por 180 pixels. Exporte a assinatura como PNG e adicione a imagem nas configurações de assinatura do seu app de e-mail.
+:::
+
 <!--i:eti-download-->
 ## Imprima o cartão
 
@@ -28,4 +32,4 @@ Digite um nome, um cargo e os contatos. Depois exporte um PDF para a gráfica ou
 
 Coloque uma pessoa em cada linha de uma planilha, e o [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) cria um cartão para cada linha.
 
-Para usar seu logotipo, suas cores e sua fonte, primeiro [configure o seu sistema de design](/info/brand-studio.html). O Stationery também cria papel timbrado, cartões de cumprimentos, crachás e assinaturas de e-mail.
+Para usar seu logotipo, suas cores e sua fonte, primeiro [configure o seu sistema de design](/info/brand-studio.html). O Stationery também cria papel timbrado e cartões de cumprimentos.

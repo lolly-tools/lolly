@@ -90,6 +90,10 @@ function stripHtmlComments(md: string): string {
   return out.join('\n');
 }
 
+/** A title for comparison. An underscore in one (`_themes`) is part of a name, and the
+ *  Markdown reader above takes it for emphasis. */
+const titleKey = (title: string): string => fold(title).replace(/[_\s]+/g, ' ').trim();
+
 /**
  * Split a markdown twin into sections at every h2-h4 heading (fence-aware, so a
  * `#` inside a code block is not a boundary). The first element is always the
@@ -97,9 +101,11 @@ function stripHtmlComments(md: string): string {
  * includes any h1 title - the index counts that as the page-intro record too).
  * `::: cols` / `::: timeline` fence markers are dropped (they are layout, not
  * content), but the `##` headings inside them ARE boundaries, exactly as the
- * rendered page anchors them.
+ * rendered page anchors them. The twin writes the title of a disclosure as a
+ * bold line of its own, which is a boundary when `titles` has it (titleKey to
+ * the index's text).
  */
-export function parseMdSections(md: string): MdSection[] {
+export function parseMdSections(md: string, titles: ReadonlyMap<string, string> = new Map()): MdSection[] {
   const lines = stripHtmlComments(md).split('\n');
   const sections: MdSection[] = [];
   let heading: string | null = null;
@@ -113,6 +119,9 @@ export function parseMdSections(md: string): MdSection[] {
     if (t.startsWith(':::')) continue; // column/timeline fence markers - not content
     const m = /^(#{2,4})\s+(.+?)\s*#*\s*$/.exec(t);
     if (m) { flush(); heading = stripInlineMd(m[2]!.trim()); continue; }
+    const bold = /^\*\*(.+)\*\*$/.exec(t.trimEnd());
+    const title = bold ? titles.get(titleKey(stripInlineMd(bold[1]!))) : undefined;
+    if (title) { flush(); heading = title; continue; }
     buf.push(line);
   }
   flush();
@@ -130,7 +139,7 @@ export function parseMdSections(md: string): MdSection[] {
  * keeps the 240-char snippet for it.
  */
 export function alignPage(md: string, records: readonly AlignableRecord[]): (string | null)[] {
-  const sections = parseMdSections(md);
+  const sections = parseMdSections(md, new Map(records.map((rec) => [titleKey(rec.h), rec.h])));
   const intro = sections.find((s) => s.heading === null) ?? null;
   const headingSecs = sections.filter((s): s is { heading: string; body: string } => s.heading !== null);
   const out: (string | null)[] = records.map(() => null);

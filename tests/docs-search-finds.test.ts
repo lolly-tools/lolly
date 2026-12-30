@@ -25,12 +25,14 @@ test('a page record matches its keywords and never shows them; each question is 
     <details class="doc-details faq-item" id="faq-why-is-it-free">
       <summary><span class="doc-details-title">Why is it free? What's the catch?</span></summary>
       <div class="doc-details-body"><p>We built Lolly for ourselves.</p></div>
-    </details><h2 id="more">More</h2><p>Read on.</p>`;
+    </details><h2 id="more">More</h2><p>Read on.</p>
+    <details class="doc-details" id="old-files"><summary><span class="doc-details-title">Old files</span></summary><div class="doc-details-body"><p>Open one.</p></div></details>`;
   const records = indexSections(html, 'start/faq', 'Questions', { icon: 'help', keywords: 'price, cost' });
   assert.deepEqual(records, [
     { p: 'start/faq', t: 'Questions', h: '', a: '', x: 'The things people ask most.', i: 'help', k: 'price, cost' },
     { p: 'start/faq', t: 'Questions', h: "Why is it free? What's the catch?", a: 'faq-why-is-it-free', x: 'We built Lolly for ourselves.', i: 'help' },
     { p: 'start/faq', t: 'Questions', h: 'More', a: 'more', x: 'Read on.', i: 'help' },
+    { p: 'start/faq', t: 'Questions', h: 'Old files', a: 'old-files', x: 'Open one.', i: 'help' },
   ]);
   assert.equal(indexSections(html, 'formats/svg', 'SVG', { pageOnly: true }).length, 1, 'a generated page has one record');
   const inGerman = indexSections(html, 'start/faq', 'Fragen', { english: true });

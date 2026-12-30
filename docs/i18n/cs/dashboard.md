@@ -18,18 +18,18 @@ Otevři nabídku pod svým avatarem vpravo nahoře a zvol **Nastavení**. Najde�
 
 Nastavení najdeš přes **Hledat v nastavení**. Sekce jdou za sebou takto:
 
-- <!--i:usercheck--> **Tvoje údaje** – jméno, kontaktní údaje a portrét. Viz [Profily](/info/profile.html).
-- <!--i:seal--> **Content Credentials** – volitelná [ověřená identita](/info/content-credentials-identity.html) pro podepisování exportů.
-- <!--i:palette--> **Designové systémy** – [přepni, přidej, skryj nebo odstraň systém](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Vzhled** – motiv a [tvoje barevná varianta](/info/colourways.html#make-a-colourway-your-own).
-- <!--i:sparkle--> **Emoji** – sada emoji pro novou práci. Hotová práce si svou sadu nechá.
-- <!--i:eyeoff--> **Přístupnost** – [přepínače pro pohodlí a zvuk](#accessibility).
-- <!--i:link--> **Připojené služby** – tvoje vlastní účty pro ukládání, zveřejňování a aplikace pro design. Řádek úložiště také umí [udržovat tvoje zařízení ve shodě](/info/sync.html).
-- <!--i:globe--> **Důvěryhodné weby** – weby, na které se rámeček s webovou stránkou nebo ukázka v Lolly Sandbox může připojit bez dotazu.
-- <!--i:download--> **Tvoje rendery** – kopie každého obrázku, zvuku a videa, které stáhneš.
-- <!--i:database--> **Úložiště** – [co Lolly na tomto zařízení uchovává](#storage).
-- <!--i:cpu--> **Dostupné offline** – [stahování pro chvíle bez připojení](#available-offline).
-- <!--i:sliders--> **Další možnosti** – zapni nebo vypni části aplikace, například **Předtisková kontrola**.
+- <!--i:usercheck--> **Tvoje údaje** - jméno, kontaktní údaje a portrét. Viz [Profily](/info/profile.html).
+- <!--i:seal--> **Content Credentials** - volitelná [ověřená identita](/info/content-credentials-identity.html) pro podepisování exportů.
+- <!--i:palette--> **Designové systémy** - [přepni, přidej, skryj nebo odstraň systém](/info/brand-studio.html#manage-your-design-systems).
+- <!--i:moon--> **Vzhled** - **Světlý**, **Tmavý** nebo **Značka** a [tvoje barevná varianta](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:sparkle--> **Emoji** - sada emoji pro novou práci. Hotová práce si svou sadu nechá.
+- <!--i:eyeoff--> **Přístupnost** - [přepínače pro pohodlí a zvuk](#accessibility).
+- <!--i:link--> **Připojené služby** - tvoje vlastní účty pro ukládání, zveřejňování a aplikace pro design. Řádek úložiště také umí [udržovat tvoje zařízení ve shodě](/info/sync.html).
+- <!--i:globe--> **Důvěryhodné weby** - weby, na které se rámeček s webovou stránkou nebo ukázka v Lolly Sandbox může připojit bez dotazu.
+- <!--i:download--> **Tvoje rendery** - kopie každého obrázku, zvuku a videa, které stáhneš.
+- <!--i:database--> **Úložiště** - [co Lolly na tomto zařízení uchovává](#storage).
+- <!--i:cpu--> **Dostupné offline** - [stahování pro chvíle bez připojení](#available-offline).
+- <!--i:sliders--> **Další možnosti** - zapni nebo vypni části aplikace, například **Předtisková kontrola**.
 
 Desktopová aplikace má navíc **Hot folder** a **Aktualizace aplikace**. Každý soubor, který vložíš do sledované složky, Lolly sama přidá.
 
@@ -93,7 +93,7 @@ Odstraní vše, co Lolly uchovává v tomto prohlížeči, jakmile to potvrdíš
 <!--i:eti-download-->
 ## Dostupné offline
 
-Lolly si ukládá jen obrazovky, které už máš otevřené za sebou. Než ztratíš připojení, stiskni **Stáhnout vše** a vezmi si s sebou aplikaci, katalog, tyto návody a všechny nástroje.
+Než ztratíš připojení, stiskni **Stáhnout vše**. Stáhne se aplikace, katalog, tyto návody a všechny nástroje. Bez stažení má Lolly jen obrazovky, které už máš otevřené za sebou.
 
 Pokud si chceš vybrat, otevři skupinu:
 

@@ -21,7 +21,7 @@ Tìm một cài đặt bằng **Tìm trong cài đặt**. Các mục theo thứ 
 - <!--i:usercheck--> **Thông tin của bạn** - tên, thông tin liên hệ và ảnh chân dung. Xem [Hồ sơ](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - [danh tính đã xác minh](/info/content-credentials-identity.html) tùy chọn để ký bản xuất.
 - <!--i:palette--> **Hệ thống thiết kế** - [chuyển, thêm, ẩn hoặc xóa một hệ thống](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Giao diện** - chủ đề và [bảng phối màu của bạn](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Giao diện** - **Sáng**, **Tối** hoặc **Thương hiệu**, và [bảng phối màu của bạn](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - bộ emoji cho thiết kế mới. Những thiết kế đã làm giữ nguyên bộ cũ.
 - <!--i:eyeoff--> **Trợ năng** - [các công tắc giúp dễ dùng hơn và âm thanh](#accessibility).
 - <!--i:link--> **Dịch vụ đã kết nối** - tài khoản của bạn để lưu trữ, đăng bài và dùng với ứng dụng thiết kế. Hàng của một dịch vụ lưu trữ cũng có thể [giữ các thiết bị giống nhau](/info/sync.html).
@@ -93,7 +93,7 @@ Thao tác này xóa mọi thứ Lolly giữ trong trình duyệt này, sau khi b
 <!--i:eti-download-->
 ## Khả dụng ngoại tuyến
 
-Lolly chỉ lưu đệm những màn hình bạn đã mở. Nhấn **Tải xuống tất cả** trước khi mất kết nối để mang theo ứng dụng, danh mục, các hướng dẫn này và mọi công cụ.
+Nhấn **Tải xuống tất cả** trước khi mất kết nối. Thao tác này tải ứng dụng, danh mục, các hướng dẫn này và mọi công cụ. Nếu không tải xuống, Lolly chỉ có những màn hình bạn đã mở.
 
 Để chọn từng phần, hãy mở một nhóm:
 

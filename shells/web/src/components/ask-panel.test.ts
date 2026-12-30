@@ -90,7 +90,7 @@ const answer = (html: string, more: Partial<Omit<AskAnswer, 'primary'>> & { prim
     href: '#/docs/chart?h=examples', fromSnippet: false, ...more.primary,
   },
 });
-const SECTION = `<p>A chart compares values. Pick one that suits the data.</p>
+const SECTION = `<p>A chart compares the values in a table. Pick one that suits the data.</p>
   <p><span class="shot"><img src="/info/shots/chart.svg" alt="Chart" width="800" height="600"></span></p>
   <ol><li>One</li><li>Two</li><li>Three</li><li>Four</li><li>Five</li></ol><div class="doc-code" data-copy="lolly chart"><div class="doc-code-bar" data-label="Shell"></div><pre><code>lolly chart</code></pre></div>`;
 
@@ -100,7 +100,7 @@ test('an answer is a sentence, a picture, four steps and one button, with the re
   const el = root();
   const panel = await mountAskPanel(el, host);
   const text = (selector: string): string => el.querySelector(selector)?.textContent?.trim() ?? '';
-  assert.equal(text('.ask-lead'), 'A chart compares values.');
+  assert.equal(text('.ask-lead'), 'A chart compares the values in a table.');
   assert.equal(el.querySelectorAll('.ask-steps li').length, 4);
   assert.ok(el.querySelector('.ask-picture img'));
   assert.equal(el.querySelectorAll('.ask-acts .btn').length, 1, 'one main button');
@@ -122,6 +122,30 @@ test('an answer is a sentence, a picture, four steps and one button, with the re
   panel.destroy();
   assert.equal(el.querySelector('.doc-lightbox-open'), null);
   assert.equal(document.querySelector('dialog.doc-lightbox'), null);
+});
+
+test('a section with no opening sentence starts with its heading', async () => {
+  const list = '<ul><li><strong>In the file:</strong> your work.</li></ul>';
+  for (const [exact, lead] of [[false, 'Examples'], [true, undefined]] as const) {
+    resetAskSession();
+    pushTurn({ role: 'answer', answer: answer(list, { exact }) });
+    const el = root();
+    const panel = await mountAskPanel(el, host);
+    assert.equal(el.querySelector('.ask-lead')?.textContent, lead);
+    panel.destroy();
+  }
+});
+
+test('a picture that does not load leaves the words, and no empty box', async () => {
+  resetAskSession();
+  pushTurn({ role: 'answer', answer: answer(SECTION) });
+  const el = root();
+  const panel = await mountAskPanel(el, host);
+  el.querySelector('.ask-picture img')!.dispatchEvent(new window.Event('error'));
+  assert.equal(el.querySelector('.ask-picture'), null);
+  assert.equal(el.querySelector('.has-picture'), null);
+  assert.equal(el.querySelector('.ask-lead')?.textContent?.trim(), 'A chart compares the values in a table.');
+  panel.destroy();
 });
 
 test('Show more stays open when the next question draws the transcript again', async () => {

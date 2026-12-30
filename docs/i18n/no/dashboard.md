@@ -21,7 +21,7 @@ Finn en innstilling med **Søk i innstillinger**. Delene, i rekkefølge:
 - <!--i:usercheck--> **Dine opplysninger** - navnet, kontaktopplysningene og portrettet ditt. Se [Profiler](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - en valgfri [verifisert identitet](/info/content-credentials-identity.html) for å signere eksporter.
 - <!--i:palette--> **Designsystemer** - [bytt, legg til, skjul eller fjern et designsystem](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Utseende** - temaet og [fargevarianten din](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Utseende** - **Lys**, **Mørk** eller **Merkevare** og [fargevarianten din](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - emojisettet for nytt arbeid. Det du allerede har laget, beholder sitt sett.
 - <!--i:eyeoff--> **Tilgjengelighet** - [brytere for komfort og lyd](#accessibility).
 - <!--i:link--> **Tilkoblede tjenester** - dine egne kontoer for lagring, publisering og designapper. En rad for lagring kan også [holde enhetene dine like](/info/sync.html).
@@ -93,7 +93,7 @@ Den fjerner alt Lolly har lagret i denne nettleseren, etter at du har skrevet et
 <!--i:eti-download-->
 ## Tilgjengelig offline
 
-Lolly mellomlagrer bare skjermene du har besøkt. Trykk på **Last ned alt** før du mister tilkoblingen, så får du med appen, katalogen, disse veiledningene og alle verktøyene.
+Trykk på **Last ned alt** før du mister tilkoblingen. Da får du med appen, katalogen, disse veiledningene og alle verktøyene. Uten nedlastingen har Lolly bare skjermene du har besøkt.
 
 Vil du velge selv, åpner du en gruppe:
 

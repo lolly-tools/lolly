@@ -185,6 +185,10 @@ Plik `.lolly` to zwykły ZIP. Twoje obrazy są w `assets/uploads/`, grafika z ka
 
 ![Zasoby z próbkami kolorów i czcionkami marki oraz Twoimi plikami](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Wykadruj, wyretuszuj lub powiększ obraz
+Otwórz obraz w **Zasoby**, naciśnij **Edytuj** i wybierz **Kadruj…**, **Retusz…** lub **Powiększ skalę…**. Zapisz wynik jako nowy plik w Zasobach albo pobierz wykadrowany fragment. Oryginał pozostaje bez zmian.
+:::
+
 ::: details Dodawanie, porządkowanie i przechowywanie plików
 - **Dodawanie:** obrazy, SVG, dźwięk, wideo, Lottie, PDF i PowerPoint. W pliku PDF lub PowerPoint wybierz strony. Każda stanie się obrazem SVG.
 - **Oryginały:** obrazy są przechowywane bez zmian w **Moje obrazy**, a Content Credential nadal się weryfikuje. Przy bardzo dużym pliku Lolly pyta, zanim zmieni jego rozmiar.
@@ -257,6 +261,10 @@ Otwórz **Ustawienia** w menu pod swoim awatarem. Wszystkie opcje wymienia przew
 Użyj przycisku instalacji w przeglądarce albo *Add to Home Screen* na telefonie. Aplikacja otwiera się wtedy na pełnym ekranie i sama się aktualizuje, gdy masz połączenie. Zanim je stracisz, [pobierz to, czego potrzebujesz](/info/dashboard.html#available-offline).
 
 Lolly potrzebuje przeglądarki z WebGPU ([Obsługiwane środowiska](/info/supported-environments.html)). Na wolnym urządzeniu włącza [prostszy wygląd](/info/configuration.html#curating-what-people-see) i pokazuje przycisk **Wycofaj**.
+:::
+
+::: details Zaktualizuj aplikację
+Aplikacja internetowa aktualizuje się sama, gdy masz połączenie z siecią. Aplikacja na komputer ma **Aktualizacje aplikacji** w **Ustawienia → Preferencje**. Na stronie [Lolly na Twoim urządzeniu](/info/install.html) jest najnowsza wersja każdej aplikacji.
 :::
 
 ::: details Dźwięki i muzyka do skupienia

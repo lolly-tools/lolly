@@ -277,7 +277,7 @@ Lolly roll-up veya paint-on altyazı yazmaz. SCC bir yayın aracında veya donan
 
 ### Animasyonlu görseller
 
-**GIF** her yerde oynar, sohbet ve e-posta için uygundur ama az rengi vardır. **APNG** ve **Animasyonlu WebP** tam renkli ve saydamdır. Hiçbirinde ses yoktur.
+Sohbet ve e-posta için **GIF** seç. Her yerde oynar ama az rengi vardır. **APNG** ve **Animasyonlu WebP** tam renkli ve saydamdır. Hiçbirinde ses yoktur.
 
 ### Ses
 

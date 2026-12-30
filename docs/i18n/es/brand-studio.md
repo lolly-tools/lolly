@@ -28,6 +28,10 @@ Suelta tus archivos de logotipo en la sala **Logotipos**. Lolly sugiere un espac
 
 Hay ocho espacios opcionales: horizontal y vertical, cada uno en versión principal, inversa, mono y mono inversa. Cuando Lolly pregunta **¿Cuál es el color principal?**, elige uno y pulsa **Usar estos colores**.
 
+::: details Crea un logotipo a partir de un nombre
+Abre [Wordmark](/t/wordmark) y escribe el nombre. Compone la palabra con la fuente de tu sistema de diseño y exporta un SVG con las letras como contornos. Después suelta el archivo en la sala **Logotipos**.
+:::
+
 ::: details Archivos de logotipo, márgenes y otros logotipos
 - **Tipos de archivo.** Un espacio acepta SVG, PNG, JPEG o WebP. Un SVG da los colores exactos. Los otros tipos dan los colores que cubren una parte grande del logotipo.
 - **Otro espacio.** Pulsa **Cambiar espacio** para ver los ocho. **Reemplazar** cambia el logotipo de un espacio lleno.

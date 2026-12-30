@@ -21,7 +21,7 @@ Găsește o setare cu **Caută în setări**. Secțiunile, în ordine:
 - <!--i:usercheck--> **Datele tale** - numele, datele de contact și fotografia ta. Vezi [Profiluri](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - o [identitate verificată](/info/content-credentials-identity.html) opțională pentru semnarea exporturilor.
 - <!--i:palette--> **Sisteme de design** - [schimbi, adaugi, ascunzi sau elimini unul](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Aspect** - tema și [varianta ta de culoare](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Aspect** - **Luminos**, **Întunecat** sau **Marcă** și [varianta ta de culoare](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - setul de emoji pentru materialele noi. Ce ai făcut deja își păstrează setul.
 - <!--i:eyeoff--> **Accesibilitate** - [comutatoare pentru confort și sunet](#accessibility).
 - <!--i:link--> **Servicii conectate** - conturile tale pentru stocare, postare și aplicații de design. Un rând de stocare poate și să [țină dispozitivele tale la fel](/info/sync.html).
@@ -93,7 +93,7 @@ Elimină tot ce păstrează Lolly în acest browser, după ce scrii un cuvânt d
 <!--i:eti-download-->
 ## Disponibil offline
 
-Lolly pune în cache doar ecranele pe care le-ai vizitat. Apasă **Descarcă tot** înainte să rămâi fără conexiune, ca să iei cu tine aplicația, catalogul, aceste ghiduri și toate instrumentele.
+Apasă **Descarcă tot** înainte să rămâi fără conexiune. Așa iei cu tine aplicația, catalogul, aceste ghiduri și toate instrumentele. Fără descărcare, Lolly are doar ecranele pe care le-ai vizitat.
 
 Ca să alegi, deschide un grup:
 

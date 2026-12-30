@@ -28,6 +28,10 @@ Drop your logo files in the **Logos** room. Lolly suggests a slot for each file.
 
 There are eight optional slots: horizontal and vertical, each in primary, reverse, mono and mono reverse. When Lolly asks **Which is the main colour?**, choose one and press **Use these colours**.
 
+::: details Make a logo from a name
+Open [Wordmark](/t/wordmark) and type the name. It sets the word in your design system's font and exports an SVG with the letters as outlines. Then drop the file in the **Logos** room.
+:::
+
 ::: details Logo files, trims and extra logos
 - **File types.** A slot takes SVG, PNG, JPEG or WebP. An SVG gives exact colours. The other types give the colours that cover a large part of the logo.
 - **A different slot.** Press **Change slot** to see all eight. **Replace** swaps the logo in a filled slot.

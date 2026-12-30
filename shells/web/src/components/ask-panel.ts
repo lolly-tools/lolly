@@ -381,6 +381,16 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
     if (open) opened.add(turn.answer); else opened.delete(turn.answer);
   });
 
+  // A picture that does not load, as offline, leaves the answer to its words. The copy for the
+  // other theme is not on show, so that one failing changes nothing.
+  transcriptEl.addEventListener('error', (e) => {
+    const img = e.target as HTMLElement;
+    const picture = img.closest('.ask-picture');
+    if (!picture || img.checkVisibility?.() === false) return;
+    picture.closest('.ask-card')?.classList.remove('has-picture');
+    picture.remove();
+  }, true);
+
   // The seed is asked once. One already in the transcript (a Back into the view,
   // the window opened again on the same question) never asks twice.
   const seed = opts.seed?.trim() ?? '';

@@ -15,6 +15,10 @@ Scrie un nume, o funcție și datele de contact. Apoi exportă un PDF pentru tip
 - <!--i:eti-copy--> **Fă verso-ul** Setează **Piece** la **Business card, back**.
 :::
 
+::: details Fă un ecuson sau o semnătură de e-mail
+În [Stationery](/t/stationery?piece=name-badge), setează **Piece** la **Name badge** sau **Email signature**. Un ecuson are 90 pe 60 mm. O semnătură are 600 pe 180 pixeli. Exportă semnătura ca PNG și adaugă imaginea în setările de semnătură ale aplicației tale de e-mail.
+:::
+
 <!--i:eti-download-->
 ## Tipărește cartea de vizită
 
@@ -28,4 +32,4 @@ Scrie un nume, o funcție și datele de contact. Apoi exportă un PDF pentru tip
 
 Pune câte o persoană pe fiecare rând al unei foi de calcul, iar [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) face câte o carte de vizită pentru fiecare rând.
 
-Ca să folosești propriul logo, propriile culori și propriul font, [configurează-ți mai întâi sistemul de design](/info/brand-studio.html). Stationery face și antete de scrisoare, cartonașe cu mesaj, ecusoane și semnături de e-mail.
+Ca să folosești propriul logo, propriile culori și propriul font, [configurează-ți mai întâi sistemul de design](/info/brand-studio.html). Stationery face și antete de scrisoare și cartonașe cu mesaj.

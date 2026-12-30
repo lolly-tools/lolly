@@ -28,6 +28,10 @@ I-drop ang mga logo file mo sa bahaging **Mga Logo**. Nagmumungkahi ang Lolly ng
 
 May walong opsyonal na slot: pahalang at patayo, bawat isa sa primary, reverse, mono at mono reverse. Kapag itinanong ng Lolly ang **Alin ang pangunahing kulay?**, pumili ng isa at pindutin ang **Gamitin ang mga kulay na ito**.
 
+::: details Gumawa ng logo mula sa pangalan
+Buksan ang [Wordmark](/t/wordmark) at i-type ang pangalan. Inaayos nito ang salita sa font ng design system mo at nag-e-export ng SVG na naka-outline ang mga titik. Pagkatapos, i-drop ang file sa bahaging **Mga Logo**.
+:::
+
 ::: details Mga logo file, pag-trim at dagdag na logo
 - **Mga uri ng file.** Puwede ang SVG, PNG, JPEG o WebP sa isang slot. Eksaktong mga kulay ang ibinibigay ng SVG. Ang ibang uri ay nagbibigay ng mga kulay na sumasakop sa malaking bahagi ng logo.
 - **Ibang slot.** Pindutin ang **Palitan ang slot** para makita ang walo. Pinapalitan ng **Palitan** ang logo sa slot na may laman.

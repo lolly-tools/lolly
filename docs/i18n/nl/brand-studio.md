@@ -28,6 +28,10 @@ Zet je logobestanden neer in de ruimte **Logo's**. Lolly stelt voor elk bestand 
 
 Er zijn acht optionele slots: horizontaal en verticaal, elk in primair, diapositief, mono en mono diapositief. Vraagt Lolly **Welke kleur is de hoofdkleur?**, kies er dan een en druk op **Gebruik deze kleuren**.
 
+::: details Een logo maken van een naam
+Open [Wordmark](/t/wordmark) en typ de naam. Het zet het woord in het lettertype van je design system en exporteert een SVG met de letters als contouren. Zet het bestand daarna neer in de ruimte **Logo's**.
+:::
+
 ::: details Logobestanden, marges en extra logo's
 - **Bestandstypen.** In een slot past SVG, PNG, JPEG of WebP. Een SVG geeft exacte kleuren. De andere typen geven de kleuren die een groot deel van het logo vullen.
 - **Een ander slot.** Druk op **Slot wijzigen** om alle acht te zien. **Vervangen** wisselt het logo in een gevuld slot.

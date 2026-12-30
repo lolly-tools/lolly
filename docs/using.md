@@ -185,6 +185,10 @@ A `.lolly` file is an ordinary ZIP. Your pictures are in `assets/uploads/`, cata
 
 ![Assets, with the brand's swatches and fonts and your own uploads](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Crop, retouch or enlarge a picture
+Open the picture in **Assets**, press **Edit** and choose **Crop…**, **Retouch…** or **Upscale…**. Save the result as a new file in Assets, or download the crop. The original stays as it was.
+:::
+
 ::: details Add, tidy and store your files
 - **Add:** pictures, SVG, sound, video, Lottie, PDF and PowerPoint. For a PDF or PowerPoint, choose the pages. Each one becomes an SVG picture.
 - **Originals:** pictures are kept unchanged in **My images**, and a Content Credential still verifies. For a very large file, Lolly asks before it resizes.
@@ -257,6 +261,10 @@ Open **Settings** in your avatar menu. [Lolly Settings](/info/dashboard.html) li
 Use your browser's install button, or *Add to Home Screen* on a phone. The app then opens full screen and updates itself when you are online. Before you lose the connection, [download what you need](/info/dashboard.html#available-offline).
 
 Lolly needs a browser with WebGPU ([Supported environments](/info/supported-environments.html)). On a slow device it turns on a [simpler look](/info/configuration.html#curating-what-people-see) and offers **Undo**.
+:::
+
+::: details Update the app
+The web app updates itself when you are online. The desktop app has **App updates** in **Settings → Preferences**. [Lolly on your device](/info/install.html) has the newest version of each app.
 :::
 
 ::: details Sounds and focus music

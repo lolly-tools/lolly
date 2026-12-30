@@ -185,6 +185,10 @@ En `.lolly`-fil är en vanlig ZIP. Dina bilder finns i `assets/uploads/`, verk f
 
 ![Tillgångar med varumärkets färgrutor och typsnitt samt dina egna uppladdningar](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Beskär, retuschera eller förstora en bild
+Öppna bilden i **Tillgångar**, tryck på **Redigera** och välj **Beskär…**, **Retuschera…** eller **Skala upp…**. Spara resultatet som en ny fil i Tillgångar eller ladda ner beskärningen. Originalet förblir som det var.
+:::
+
 ::: details Lägg till, ordna och lagra dina filer
 - **Lägg till:** bilder, SVG, ljud, video, Lottie, PDF och PowerPoint. För en PDF eller PowerPoint väljer du sidorna. Var och en blir en SVG-bild.
 - **Original:** bilder sparas oförändrade i **Mina bilder**, och en Content Credential går fortfarande att verifiera. För en mycket stor fil frågar Lolly innan storleken ändras.
@@ -257,6 +261,10 @@ På en öppen vikbar telefon ligger reglagen på ena halvan och ditt arbete på 
 Använd webbläsarens installationsknapp, eller *Lägg till på startskärmen* på en telefon. Appen öppnas då i helskärm och uppdaterar sig själv när du är online. [Ladda ner det du behöver](/info/dashboard.html#available-offline) innan du blir utan anslutning.
 
 Lolly behöver en webbläsare med WebGPU ([Miljöer som stöds](/info/supported-environments.html)). På en långsam enhet slår appen på ett [enklare utseende](/info/configuration.html#curating-what-people-see) och erbjuder **Ångra**.
+:::
+
+::: details Uppdatera appen
+Webbappen uppdaterar sig själv när du är online. Datorappen har **Appuppdateringar** under **Inställningar → Preferenser**. [Lolly på din enhet](/info/install.html) har den senaste versionen av varje app.
 :::
 
 ::: details Ljud och fokusmusik

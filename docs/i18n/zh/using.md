@@ -185,6 +185,10 @@ Lolly 会先检查文件的每个部分，拒绝打开损坏的文件。超过 1
 
 ![“素材”视图，包含品牌的色板和字体，以及你自己上传的内容](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details 裁剪、修饰或放大图片
+在**素材**中打开图片，按**编辑**，然后选择**裁剪…**、**修饰…**或**放大…**。可以把结果作为新文件保存到素材中，也可以下载裁剪后的图片。原图保持不变。
+:::
+
 ::: details 添加、整理和存储文件
 - **添加：**图片、SVG、声音、视频、Lottie、PDF 和 PowerPoint。对于 PDF 或 PowerPoint，请选择页面，每一页会变成一张 SVG 图片。
 - **原件：**图片在**我的图片**中保持原样，Content Credential 仍可通过验证。对于特别大的文件，Lolly 会先询问再缩小。
@@ -257,6 +261,10 @@ Lolly 会先检查文件的每个部分，拒绝打开损坏的文件。超过 1
 使用浏览器的安装按钮，在手机上则选择*添加到主屏幕*。之后应用会全屏打开，并在联网时自动更新。断网之前，请先[下载你需要的内容](/info/dashboard.html#available-offline)。
 
 Lolly 需要支持 WebGPU 的浏览器（[支持的环境](/info/supported-environments.html)）。在较慢的设备上，它会切换到[更简洁的外观](/info/configuration.html#curating-what-people-see)，并提供**撤销**。
+:::
+
+::: details 更新应用
+网页应用在联网时会自动更新。桌面应用的**设置 → 偏好设置**中有**应用更新**。[在你的设备上使用 Lolly](/info/install.html) 提供每款应用的最新版本。
 :::
 
 ::: details 声音与专注音乐

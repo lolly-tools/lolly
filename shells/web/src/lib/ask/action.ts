@@ -42,8 +42,12 @@ export async function answerAction(
   example = '',
 ): Promise<AskAction | null> {
   if (question?.place) return { href: question.place.href, label: tRaw('Open {name}', { name: t(question.place.label) }) };
+  // A listed question has its tool in the file. One without a tool gets no button, because a "Try it"
+  // link in the section only shows where its picture was taken.
+  if (question && !question.tool) return null;
   const open = (id: string): AskAction | null => toolAction(id, example.startsWith(`#/tool/${id}?`) ? example : undefined);
-  const listed = question?.tool ? open(question.tool) : null;
+  const [id = '', settings] = question?.tool?.split('?') ?? [];
+  const listed = settings ? toolAction(id, `#/tool/${id}?${settings}`) : id ? open(id) : null;
   if (listed) return listed;
   const tried = /^#\/tool\/([\w-]+)/.exec(tryHref)?.[1];
   if (tried) {

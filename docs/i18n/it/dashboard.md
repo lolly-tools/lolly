@@ -21,7 +21,7 @@ Trova un'impostazione con **Cerca impostazioni**. Le sezioni, in ordine:
 - <!--i:usercheck--> **I tuoi dati** - nome, contatti e foto. Leggi [Profili](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - un'[identità verificata](/info/content-credentials-identity.html) facoltativa per firmare le esportazioni.
 - <!--i:palette--> **Sistemi di design** - [passa a un altro, aggiungine, nascondine o rimuovine uno](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Aspetto** - il tema e [il tuo colourway](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Aspetto** - **Chiaro**, **Scuro** o **Brand** e [il tuo colourway](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - il set di emoji per i nuovi lavori. Ciò che hai già creato conserva il suo.
 - <!--i:eyeoff--> **Accessibilità** - [opzioni di comfort e audio](#accessibility).
 - <!--i:link--> **Servizi connessi** - i tuoi account per archiviazione, pubblicazione e app di design. Una riga di archiviazione può anche [tenere allineati i tuoi dispositivi](/info/sync.html).
@@ -93,7 +93,7 @@ Rimuove tutto ciò che Lolly conserva in questo browser, dopo che scrivi una par
 <!--i:eti-download-->
 ## Disponibile offline
 
-Lolly mette in cache solo le schermate che hai visitato. Premi **Scarica tutto** prima di perdere la connessione, per avere con te l'app, il catalogo, queste guide e tutti gli strumenti.
+Premi **Scarica tutto** prima di perdere la connessione. Così porti con te l'app, il catalogo, queste guide e tutti gli strumenti. Senza il download, Lolly ha solo le schermate che hai visitato.
 
 Per scegliere, apri un gruppo:
 

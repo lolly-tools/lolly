@@ -21,7 +21,7 @@ Encontre uma configuração com **Buscar configurações**. As seções, em orde
 - <!--i:usercheck--> **Seus dados** - seu nome, contatos e foto de perfil. Veja [Perfis](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - uma [identidade verificada](/info/content-credentials-identity.html) opcional para assinar exportações.
 - <!--i:palette--> **Sistemas de design** - [troque, adicione, oculte ou remova um](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Aparência** - o tema e a [sua variação de cor](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Aparência** - **Claro**, **Escuro** ou **Marca** e a [sua variação de cor](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - o conjunto de emoji para trabalhos novos. O que você já fez mantém o conjunto que tinha.
 - <!--i:eyeoff--> **Acessibilidade** - [opções de conforto e som](#accessibility).
 - <!--i:link--> **Serviços conectados** - suas próprias contas de armazenamento, publicação e apps de design. Um serviço de armazenamento também pode [manter seus dispositivos iguais](/info/sync.html).
@@ -93,7 +93,7 @@ Isso remove tudo o que o Lolly guarda neste navegador, depois que você digita u
 <!--i:eti-download-->
 ## Disponível offline
 
-O Lolly só guarda em cache as telas que você visitou. Pressione **Baixar tudo** antes de ficar sem conexão, para levar o app, o catálogo, estes guias e todas as ferramentas.
+Pressione **Baixar tudo** antes de ficar sem conexão. Assim você leva o app, o catálogo, estes guias e todas as ferramentas. Sem esse download, o Lolly tem apenas as telas que você visitou.
 
 Para escolher, abra um grupo:
 

@@ -15,6 +15,10 @@ Skriv ett namn, ett yrke och kontaktuppgifter. Exportera sedan en PDF till ett t
 - <!--i:eti-copy--> **Gör baksidan** Ställ in **Piece** på **Business card, back**.
 :::
 
+::: details Gör en namnskylt eller en e-postsignatur
+Ställ in **Piece** på **Name badge** eller **Email signature** i [Stationery](/t/stationery?piece=name-badge). En skylt är 90 gånger 60 mm. En signatur är 600 gånger 180 pixlar. Exportera signaturen som PNG och lägg till bilden i signaturinställningarna i din e-postapp.
+:::
+
 <!--i:eti-download-->
 ## Skriv ut kortet
 
@@ -28,4 +32,4 @@ Skriv ett namn, ett yrke och kontaktuppgifter. Exportera sedan en PDF till ett t
 
 Lägg en person på varje rad i ett kalkylark, så gör [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) ett kort för varje rad.
 
-Vill du använda din egen logotyp, dina färger och ditt typsnitt [konfigurerar du ditt designsystem](/info/brand-studio.html) först. Stationery gör också brevpapper, följekort, namnskyltar och e-postsignaturer.
+Vill du använda din egen logotyp, dina färger och ditt typsnitt [konfigurerar du ditt designsystem](/info/brand-studio.html) först. Stationery gör också brevpapper och följekort.

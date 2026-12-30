@@ -10,7 +10,10 @@ import { shellSettled } from './helpers/shell-settled.ts';
 
 interface NavigationGuard { armed: boolean; stateWrites: number; toolMounted: boolean }
 declare global {
-  interface Window { toolsNavigationGuard: NavigationGuard }
+  interface Window {
+    toolsNavigationGuard: NavigationGuard;
+    heldBar?: { bar: Element | null; since: number };
+  }
 }
 
 test('native and Jelly Tools tabs leave Assets and Projects for the gallery without creating a session', { timeout: 180_000 }, async t => {
@@ -47,6 +50,15 @@ test('native and Jelly Tools tabs leave Assets and Projects for the gallery with
         const png = await page.screenshot({ clip: { x: 48, y: 128, width: 1, height: 1 } });
         return [...await sharp(png).removeAlpha().raw().toBuffer()];
       };
+      // The gallery mounts from a short tool list, then again when the whole catalog arrives.
+      // Between the two there is no bar to measure, so wait for the second one.
+      await page.waitForFunction(() => {
+        const bar = [...document.querySelectorAll('.gallery-topbar .view-toggle')].find(el => el.getClientRects().length) ?? null;
+        const synced = !!window.__toolIndex && !document.querySelector('#view[data-route-mounting]');
+        const held = window.heldBar;
+        if (!synced || !bar || held?.bar !== bar) { window.heldBar = { bar: synced ? bar : null, since: performance.now() }; return false; }
+        return performance.now() - held.since > 500;
+      });
       const bounds = await page.locator('.gallery-topbar .view-toggle:visible').boundingBox();
       assert.ok(bounds);
       const clip = { x: Math.ceil(bounds.x), y: Math.ceil(bounds.y), width: Math.floor(bounds.width) - 1, height: Math.floor(bounds.height) - 1 };

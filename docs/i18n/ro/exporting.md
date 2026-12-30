@@ -277,7 +277,7 @@ Lolly nu scrie subtitrări roll-up sau paint-on. SCC nu a fost verificat într-u
 
 ### Imagini animate
 
-**GIF** rulează peste tot și este potrivit pentru chat și e-mail, dar are puține culori. **APNG** și **WebP animat** au toate culorile și transparență. Niciunul nu are sunet.
+Alege **GIF** pentru chat și e-mail. Rulează peste tot, dar are puține culori. **APNG** și **WebP animat** au toate culorile și transparență. Niciunul nu are sunet.
 
 ### Audio
 

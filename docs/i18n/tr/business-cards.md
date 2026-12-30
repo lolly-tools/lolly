@@ -15,6 +15,10 @@ Ad, görev ve iletişim bilgilerini yaz. Sonra matbaa için bir PDF ya da kendin
 - <!--i:eti-copy--> **Arka yüzü yap** **Piece** ayarını **Business card, back** yap.
 :::
 
+::: details Yaka kartı veya e-posta imzası yap
+[Kırtasiye](/t/stationery?piece=name-badge) içinde **Piece** ayarını **Name badge** veya **Email signature** yap. Yaka kartı 90'a 60 mm'dir. İmza 600'e 180 pikseldir. İmzayı PNG olarak dışa aktar ve görseli e-posta uygulamanın imza ayarlarına ekle.
+:::
+
 <!--i:eti-download-->
 ## Kartı bastır
 
@@ -28,4 +32,4 @@ Ad, görev ve iletişim bilgilerini yaz. Sonra matbaa için bir PDF ya da kendin
 
 Bir e-tablonun her satırına bir kişi yaz, [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) her satır için bir kart hazırlasın.
 
-Kendi logonu, renklerini ve yazı tipini kullanmak için önce [tasarım sistemini kur](/info/brand-studio.html). Kırtasiye aracıyla antetli kağıt, not kartı, yaka kartı ve e-posta imzası da yapabilirsin.
+Kendi logonu, renklerini ve yazı tipini kullanmak için önce [tasarım sistemini kur](/info/brand-studio.html). Kırtasiye aracıyla antetli kağıt ve not kartı da yapabilirsin.

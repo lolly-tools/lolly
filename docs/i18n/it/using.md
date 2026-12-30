@@ -185,6 +185,10 @@ Un file `.lolly` è un normale ZIP. Le tue immagini sono in `assets/uploads/`, l
 
 ![Risorse, con i campioni di colore e i font del brand e i tuoi caricamenti](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Ritaglia, ritocca o ingrandisci un'immagine
+Apri l'immagine in **Risorse**, premi **Modifica** e scegli **Ritaglia…**, **Ritocca…** o **Aumenta risoluzione…**. Salva il risultato come nuovo file in Risorse o scarica il ritaglio. L'originale resta com'era.
+:::
+
 ::: details Aggiungere, riordinare e conservare i file
 - **Aggiungere:** immagini, SVG, audio, video, Lottie, PDF e PowerPoint. Per un PDF o un PowerPoint, scegli le pagine. Ognuna diventa un'immagine SVG.
 - **Originali:** le immagini restano intatte in **Le mie immagini**, e una Content Credential si può ancora verificare. Per un file molto grande, Lolly chiede prima di ridimensionare.
@@ -257,6 +261,10 @@ Apri **Impostazioni** nel menu del tuo avatar. [Impostazioni di Lolly](/info/das
 Usa il pulsante di installazione del browser, o *Aggiungi a schermata Home* su un telefono. L'app si apre poi a schermo intero e si aggiorna da sola quando sei online. Prima di restare senza connessione, [scarica ciò che ti serve](/info/dashboard.html#available-offline).
 
 Lolly ha bisogno di un browser con WebGPU ([Ambienti supportati](/info/supported-environments.html)). Su un dispositivo lento attiva un [aspetto più semplice](/info/configuration.html#curating-what-people-see) e propone **Annulla**.
+:::
+
+::: details Aggiorna l'app
+L'app web si aggiorna da sola quando sei online. L'app desktop ha **Aggiornamenti dell’app** in **Impostazioni → Preferenze**. [Lolly sul tuo dispositivo](/info/install.html) ha la versione più recente di ogni app.
 :::
 
 ::: details Suoni e musica per concentrarti

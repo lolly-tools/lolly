@@ -277,7 +277,7 @@ Lolly skriver inte undertexter av typen roll-up eller paint-on. SCC har inte kon
 
 ### Animerade bilder
 
-**GIF** spelas överallt och passar chatt och e-post men har få färger. **APNG** och **Animerad WebP** har alla färger och genomskinlighet. Ingen av dem har ljud.
+Välj **GIF** för chatt och e-post. Det spelas överallt men har få färger. **APNG** och **Animerad WebP** har alla färger och genomskinlighet. Ingen av dem har ljud.
 
 ### Ljud
 

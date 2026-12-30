@@ -28,6 +28,10 @@ Lepas file logo Anda di ruang **Logo**. Lolly menyarankan slot untuk setiap file
 
 Ada delapan slot opsional: horizontal dan vertikal, masing-masing dalam versi utama, terbalik, mono dan mono terbalik. Saat Lolly bertanya **Mana warna utamanya?**, pilih satu dan tekan **Gunakan warna-warna ini**.
 
+::: details Membuat logo dari sebuah nama
+Buka [Wordmark](/t/wordmark) dan ketik namanya. Alat ini menyusun kata tersebut dengan font sistem desain Anda dan mengekspor SVG dengan huruf berupa outline. Lalu letakkan file itu di ruang **Logo**.
+:::
+
 ::: details File logo, pemangkasan dan logo tambahan
 - **Jenis file.** Sebuah slot menerima SVG, PNG, JPEG atau WebP. SVG memberi warna yang persis. Jenis lainnya memberi warna yang menutupi sebagian besar logo.
 - **Slot lain.** Tekan **Ganti slot** untuk melihat kedelapannya. **Ganti** menukar logo di slot yang sudah terisi.

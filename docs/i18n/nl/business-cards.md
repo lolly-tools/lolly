@@ -15,6 +15,10 @@ Typ een naam, een functie en contactgegevens. Exporteer daarna een PDF voor de d
 - <!--i:eti-copy--> **Maak de achterkant** Zet **Piece** op **Business card, back**.
 :::
 
+::: details Een naambadge of e-mailhandtekening maken
+Zet in [Stationery](/t/stationery?piece=name-badge) **Piece** op **Name badge** of **Email signature**. Een badge is 90 bij 60 mm. Een handtekening is 600 bij 180 pixels. Exporteer de handtekening als PNG en voeg de afbeelding toe in de handtekeninginstellingen van je e-mailapp.
+:::
+
 <!--i:eti-download-->
 ## Het kaartje printen
 
@@ -28,4 +32,4 @@ Typ een naam, een functie en contactgegevens. Exporteer daarna een PDF voor de d
 
 Zet in elke rij van een spreadsheet één persoon, en [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) maakt voor elke rij een kaartje.
 
-Wil je je eigen logo, kleuren en lettertype gebruiken, [stel dan eerst je design system in](/info/brand-studio.html). Stationery maakt ook briefpapier, complimentskaarten, naambadges en e-mailhandtekeningen.
+Wil je je eigen logo, kleuren en lettertype gebruiken, [stel dan eerst je design system in](/info/brand-studio.html). Stationery maakt ook briefpapier en complimentskaarten.

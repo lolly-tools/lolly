@@ -185,6 +185,10 @@ Um arquivo `.lolly` é um ZIP comum. Suas imagens ficam em `assets/uploads/`, a 
 
 ![Ativos, com as amostras de cor e as fontes da marca e os seus próprios uploads](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Corte, retoque ou amplie uma imagem
+Abra a imagem em **Ativos**, pressione **Editar** e escolha **Cortar…**, **Retocar…** ou **Ampliar…**. Salve o resultado como um arquivo novo em Ativos ou baixe o corte. O original continua como estava.
+:::
+
 ::: details Adicionar, organizar e guardar seus arquivos
 - **Adicionar:** imagens, SVG, som, vídeo, Lottie, PDF e PowerPoint. Em um PDF ou PowerPoint, escolha as páginas. Cada uma vira uma imagem SVG.
 - **Originais:** as imagens ficam guardadas sem alteração em **Minhas imagens**, e uma Content Credential continua válida na verificação. Com um arquivo muito grande, o Lolly pergunta antes de redimensionar.
@@ -257,6 +261,10 @@ Abra **Configurações** no menu do seu avatar. [Configurações do Lolly](/info
 Use o botão de instalação do navegador ou *Adicionar à tela inicial* no celular. O app passa a abrir em tela cheia e se atualiza quando você está online. Antes de ficar sem conexão, [baixe o que você precisa](/info/dashboard.html#available-offline).
 
 O Lolly precisa de um navegador com WebGPU ([Ambientes compatíveis](/info/supported-environments.html)). Em um dispositivo lento, ele ativa um [visual mais simples](/info/configuration.html#curating-what-people-see) e oferece **Desfazer**.
+:::
+
+::: details Atualize o app
+O app web se atualiza sozinho quando você está online. O app para computador tem **Atualizações do aplicativo** em **Configurações → Preferências**. [Lolly no seu dispositivo](/info/install.html) tem a versão mais recente de cada app.
 :::
 
 ::: details Sons e música para foco

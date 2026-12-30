@@ -28,6 +28,10 @@ Rilascia i file del tuo logo nell'ambiente **Loghi**. Lolly suggerisce uno slot 
 
 Ci sono otto slot facoltativi: orizzontale e verticale, ognuno in versione primaria, negativa, mono e mono negativa. Quando Lolly chiede **Qual è il colore principale?**, scegline uno e premi **Usa questi colori**.
 
+::: details Crea un logo da un nome
+Apri [Wordmark](/t/wordmark) e scrivi il nome. Compone la parola nel font del tuo design system ed esporta un SVG con le lettere come tracciati. Poi trascina il file nell'ambiente **Loghi**.
+:::
+
 ::: details File del logo, margini e altri loghi
 - **Tipi di file.** Uno slot accetta SVG, PNG, JPEG o WebP. Un SVG dà i colori esatti. Gli altri tipi danno i colori che coprono gran parte del logo.
 - **Un altro slot.** Premi **Cambia slot** per vedere tutti e otto. **Sostituisci** cambia il logo in uno slot pieno.

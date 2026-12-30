@@ -28,6 +28,10 @@ Dépose tes fichiers de logo dans la salle **Logos**. Lolly suggère un emplacem
 
 Il y a huit emplacements facultatifs : horizontal et vertical, chacun en version principale, inversée, mono et mono inversée. Quand Lolly demande **Quelle est la couleur principale ?**, choisis-en une et appuie sur **Utiliser ces couleurs**.
 
+::: details Créer un logo à partir d'un nom
+Ouvre [Wordmark](/t/wordmark) et tape le nom. Il compose le mot dans la police de ton design system et exporte un SVG avec les lettres en contours. Dépose ensuite le fichier dans la salle **Logos**.
+:::
+
 ::: details Fichiers de logo, marges et logos supplémentaires
 - **Types de fichier.** Un emplacement accepte SVG, PNG, JPEG ou WebP. Un SVG donne les couleurs exactes. Les autres types donnent les couleurs qui couvrent une grande partie du logo.
 - **Un autre emplacement.** Appuie sur **Changer d'emplacement** pour voir les huit. **Remplacer** change le logo d'un emplacement rempli.

@@ -277,7 +277,7 @@ O Lolly não grava legendas roll-up nem paint-on. O SCC não foi conferido em um
 
 ### Imagens animadas
 
-**GIF** roda em todo lugar e serve para chat e e-mail, mas tem poucas cores. **APNG** e **WebP animado** têm todas as cores e transparência. Nenhum deles tem som.
+Escolha **GIF** para chat e e-mail. Ele roda em todo lugar, mas tem poucas cores. **APNG** e **WebP animado** têm todas as cores e transparência. Nenhum deles tem som.
 
 ### Áudio
 

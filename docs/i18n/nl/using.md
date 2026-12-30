@@ -185,6 +185,10 @@ Een `.lolly`-bestand is een gewone ZIP. Je afbeeldingen staan in `assets/uploads
 
 ![Assets, met de kleurstalen en lettertypen van het merk en je eigen uploads](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Een afbeelding bijsnijden, retoucheren of vergroten
+Open de afbeelding in **Assets**, druk op **Bewerken** en kies **Bijsnijden…**, **Retoucheren…** of **Upscalen…**. Bewaar het resultaat als een nieuw bestand in Assets of download de uitsnede. Het origineel blijft zoals het was.
+:::
+
 ::: details Je bestanden toevoegen, ordenen en bewaren
 - **Toevoegen:** afbeeldingen, SVG, geluid, video, Lottie, PDF en PowerPoint. Bij een PDF of PowerPoint kies je de pagina's. Elke pagina wordt een SVG-afbeelding.
 - **Originelen:** afbeeldingen blijven ongewijzigd in **Mijn afbeeldingen**, en een Content Credential klopt nog steeds. Bij een heel groot bestand vraagt Lolly het eerst voordat het de afbeelding verkleint.
@@ -257,6 +261,10 @@ Open **Instellingen** in je avatarmenu. In [Lolly Settings](/info/dashboard.html
 Gebruik de installatieknop van je browser, of *Zet op beginscherm* op een telefoon. De app opent dan op volledig scherm en werkt zichzelf bij als je online bent. [Download wat je nodig hebt](/info/dashboard.html#available-offline) voordat je geen verbinding meer hebt.
 
 Lolly heeft een browser met WebGPU nodig ([Ondersteunde omgevingen](/info/supported-environments.html)). Op een traag apparaat schakelt Lolly over op een [eenvoudigere weergave](/info/configuration.html#curating-what-people-see) en biedt **Ongedaan maken** aan.
+:::
+
+::: details De app bijwerken
+De webapp werkt zichzelf bij als je online bent. De desktopapp heeft **App-updates** in **Instellingen → Voorkeuren**. [Lolly op je apparaat](/info/install.html) heeft de nieuwste versie van elke app.
 :::
 
 ::: details Geluiden en focusmuziek

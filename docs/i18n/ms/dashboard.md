@@ -21,7 +21,7 @@ Cari tetapan dengan **Cari tetapan**. Bahagiannya, mengikut turutan:
 - <!--i:usercheck--> **Butiran anda** - nama, butiran hubungan dan foto wajah anda. Lihat [Profil](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - [identiti yang disahkan](/info/content-credentials-identity.html), jika anda mahu, untuk menandatangani eksport.
 - <!--i:palette--> **Sistem reka bentuk** - [tukar, tambah, sembunyikan atau buang](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Penampilan** - tema dan [skema warna anda](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Penampilan** - **Terang**, **Gelap** atau **Jenama**, serta [skema warna anda](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - set emoji untuk kerja baharu. Kerja yang telah anda buat mengekalkan setnya.
 - <!--i:eyeoff--> **Kebolehcapaian** - [suis keselesaan dan bunyi](#accessibility).
 - <!--i:link--> **Perkhidmatan disambungkan** - akaun anda sendiri untuk storan, siaran dan aplikasi reka bentuk. Baris storan juga boleh [memastikan peranti anda sentiasa sama](/info/sync.html).
@@ -93,7 +93,7 @@ Tindakan ini membuang semua yang disimpan oleh Lolly dalam pelayar ini, selepas 
 <!--i:eti-download-->
 ## Tersedia luar talian
 
-Lolly hanya menyimpan skrin yang telah anda lawati dalam cache. Tekan **Muat turun semuanya** sebelum anda kehilangan sambungan, untuk membawa aplikasi, katalog, panduan ini dan semua alat.
+Tekan **Muat turun semuanya** sebelum anda kehilangan sambungan. Butang ini memuat turun aplikasi, katalog, panduan ini dan semua alat. Tanpa muat turun itu, Lolly hanya mempunyai skrin yang telah anda lawati.
 
 Untuk memilih, buka satu kumpulan:
 

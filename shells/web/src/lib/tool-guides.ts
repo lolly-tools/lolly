@@ -31,7 +31,8 @@ async function fetchGuides(lang: Lang): Promise<Record<string, ToolGuideRow[]>> 
     const body = (await res.json()) as { tools?: Record<string, unknown> };
     const out: Record<string, ToolGuideRow[]> = {};
     for (const [id, rows] of Object.entries(body?.tools ?? {})) {
-      if (Array.isArray(rows)) out[id] = rows.filter(isRow);
+      // A translation that still teaches another tool is no guide to this one (`old`).
+      if (Array.isArray(rows)) out[id] = rows.filter((row) => isRow(row) && !('old' in row));
     }
     return out;
   } catch {
