@@ -9,7 +9,7 @@ use tauri::{
     AppHandle, Runtime,
 };
 
-use crate::{AuthenticateRequest, AuthenticateResponse};
+use crate::{AuthenticateRequest, AuthenticateResponse, OpenPageRequest};
 #[cfg(target_os = "android")]
 use crate::{GoogleAuthorization, GoogleAuthorizeRequest};
 
@@ -41,6 +41,18 @@ pub async fn authenticate<R: Runtime>(
     handle
         .run_mobile_plugin_async::<AuthenticateResponse>("authenticate", request)
         .await
+        .map_err(describe)
+}
+
+/// Runs the native `openPage` command: the system opens the link in another app.
+pub async fn open_page<R: Runtime>(
+    handle: &PluginHandle<R>,
+    request: &OpenPageRequest,
+) -> Result<(), String> {
+    handle
+        .run_mobile_plugin_async::<serde::de::IgnoredAny>("openPage", request)
+        .await
+        .map(|_| ())
         .map_err(describe)
 }
 

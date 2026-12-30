@@ -24,7 +24,7 @@
  */
 import './download-recovery.css';
 import { t, tRaw } from '../i18n.ts';
-import { openOutput } from './direct-render.ts';
+import { canOpenOutput, openOutput } from './direct-render.ts';
 import { isRaster } from './render-tray-model.ts';
 import { DeliveryResult } from './delivery-result.ts';
 import type { Deliver, DeliveryReport, PreparedFile, SavedReceipt } from './delivery-result.ts';
@@ -81,7 +81,7 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
   const message = document.createElement('span');
   message.className = 'download-recovery-message';
 
-  const open = isRaster(file.blob) && typeof URL.createObjectURL === 'function'
+  const open = canOpenOutput() && isRaster(file.blob) && typeof URL.createObjectURL === 'function'
     ? control(t('Open'), tRaw('Open {name}', { name: file.filename })) : null;
   const onOpen = () => openOutput(result);
   open?.addEventListener('click', onOpen);

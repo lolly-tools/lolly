@@ -14,6 +14,7 @@
  * rides above this very modal), and `deliver` receives the finished bytes to
  * sign + save. The preview canvas grades a downscaled copy live.
  */
+import { decodeInstanceImage } from '../lib/instance-image.ts';
 import { applyGrainVignette, applyLutFrame, clamp, GRAIN_REF_LONG_EDGE, parseLutText, type GradeLut } from '@lolly/engine';
 import { GRAIN_SEED } from './video-edit-inline.ts';
 import { PRESET_LUT_BASE, PRESET_LUTS } from '../lib/preset-luts.ts';
@@ -61,8 +62,7 @@ export async function mountInlineGrade(env: GradeInlineEnv): Promise<GradeInline
   // Decode first: a source that won't load must fail the entry, not mount a dead mode.
   const img = new Image();
   img.decoding = 'async';
-  img.src = env.rasterSrc;
-  await img.decode();
+  await decodeInstanceImage(img, env.rasterSrc);
 
   const ac = new AbortController();
   const { signal } = ac;

@@ -20,7 +20,7 @@ URL.createObjectURL = () => `blob:https://tauri.localhost/picture-${++made}`;
 URL.revokeObjectURL = () => {};
 
 const { _setBaseForTests, setInstanceSession } = await import('./instance.ts');
-const { hydrateInstanceImages, setInstanceImage } = await import('./instance-image.ts');
+const { decodeInstanceImage, hydrateInstanceImages, installInstanceMedia, pictureAddress, readsForPage, setInstanceImage } = await import('./instance-image.ts');
 
 const WORK = 'https://work.example';
 const FILE = `${WORK}/api/v1/projects/p1/files/f1`;
@@ -106,6 +106,99 @@ test('markup already built: only the instance\'s pictures are taken over', async
   assert.match(document.querySelector<HTMLImageElement>('.a')!.src, /^blob:https:\/\/tauri\.localhost\/picture-/);
   assert.equal(document.querySelector('.b')!.getAttribute('src'), 'https://other.example/x.png');
   assert.equal(document.querySelector('.c')!.getAttribute('src'), 'blob:https://tauri.localhost/y');
+});
+
+test('a picture read once is shown again without another request', async () => {
+  const url = `${WORK}/catalog/assets/again.svg`;
+  answer = () => ({ status: 200, headers: [['content-type', 'image/svg+xml']], body: [60] });
+  const first = picture();
+  setInstanceImage(first, url);
+  await settle();
+  const second = picture();
+  setInstanceImage(second, url);
+  assert.equal(second.src, first.src);
+  assert.equal(requests.length, 1);
+});
+
+test('an element outside the page is read and ready to paint, or says that the picture failed', async () => {
+  answer = () => ({ status: 200, headers: [['content-type', 'image/svg+xml']], body: [60] });
+  const img = document.createElement('img');
+  let decodes = 0;
+  img.decode = async () => { decodes++; };
+  const ready = decodeInstanceImage(img, `${WORK}/catalog/previews/covers/design.light.svg`);
+  await settle();
+  assert.equal(decodes, 0, 'nothing to decode until the bytes are in');
+  assert.match(img.src, /^blob:/);
+  assert.equal(pictureAddress(img), `${WORK}/catalog/previews/covers/design.light.svg`);
+  img.dispatchEvent(new dom.window.Event('load'));
+  await ready;
+  assert.equal(decodes, 1);
+
+  answer = () => ({ status: 404, headers: [], body: [] });
+  await assert.rejects(decodeInstanceImage(document.createElement('img'), `${WORK}/catalog/previews/covers/gone.svg`));
+
+  const plain = document.createElement('img');
+  plain.decode = async () => {};
+  await decodeInstanceImage(plain, 'data:image/gif;base64,R0lGODlhAQABAAAAACw=');
+  assert.match(plain.src, /^data:/);
+});
+
+test('a file the signed catalog checks is left to that check', () => {
+  const url = `${WORK}/catalog/previews/covers/design.light.svg`;
+  assert.equal(readsForPage(url), true);
+  assert.equal(readsForPage(url, () => true), false);
+});
+
+test('a copy of a picture still on its way is read too', async () => {
+  answer = () => ({ status: 200, headers: [['content-type', 'image/svg+xml']], body: [60] });
+  const first = picture();
+  setInstanceImage(first, `${WORK}/catalog/assets/copied.svg`);
+  const copy = first.cloneNode() as HTMLImageElement;
+  assert.equal(copy.getAttribute('src'), null);
+  document.body.append(copy);
+  hydrateInstanceImages(document);
+  await settle();
+  assert.match(copy.src, /^blob:/);
+});
+
+test('the whole page in the apps: a plain src or fetch of a catalog file carries the sign-in', async () => {
+  globalThis.MutationObserver = dom.window.MutationObserver;
+  const plain: string[] = [];
+  window.fetch = (async (input: string) => { plain.push(String(input)); return new Response('plain'); }) as typeof fetch;
+  answer = () => ({ status: 200, headers: [['content-type', 'image/svg+xml']], body: [60] });
+  native(false);
+  installInstanceMedia();
+  await window.fetch(`${WORK}/catalog/a.svg`);
+  assert.deepEqual(plain.splice(0), [`${WORK}/catalog/a.svg`], 'nothing is installed in a browser');
+
+  native(true);
+  installInstanceMedia();
+  // A view writes the address, as markup and as a property.
+  document.body.innerHTML = `<img class="cat-thumb" src="${WORK}/catalog/icons/one.svg" alt="">`;
+  const later = picture();
+  later.src = `${WORK}/catalog/icons/two.svg`;
+  const elsewhere = picture();
+  elsewhere.src = 'https://other.example/x.png';
+  await settle();
+  assert.deepEqual(requests.map(r => r.url), [`${WORK}/catalog/icons/one.svg`, `${WORK}/catalog/icons/two.svg`]);
+  assert.ok(requests.every(r => new Headers(r.headers).get('cookie') === 'lw_session=mine'));
+  assert.match(document.querySelector<HTMLImageElement>('.cat-thumb')!.src, /^blob:/);
+  assert.match(later.src, /^blob:/);
+  assert.equal(elsewhere.getAttribute('src'), 'https://other.example/x.png');
+
+  // The page moves the element on to its own picture: the instance's is forgotten.
+  later.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+  await settle();
+  assert.equal(later.dataset.instanceSrc, undefined);
+
+  requests.length = 0;
+  await window.fetch(`${WORK}/catalog/icons/one.svg`);
+  assert.equal(requests.length, 1, 'a download or a recolour reads the same file');
+  await window.fetch(`${WORK}/api/v1/me`);
+  await window.fetch(`${WORK}/catalog/a.svg`, { method: 'POST' });
+  await window.fetch('https://other.example/catalog/a.svg');
+  assert.equal(requests.length, 1, 'only a read of a catalog file is taken over');
+  assert.equal(plain.length, 3);
 });
 
 test('the surfaces that draw team pictures go through this module', async () => {

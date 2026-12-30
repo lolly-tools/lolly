@@ -11,6 +11,7 @@ import { onPreviewReset } from './preview-scope.ts';
  */
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { instanceFetch, instancePath } from './instance.ts';
+import { decodeInstanceImage } from './instance-image.ts';
 import { previewContextDigest } from './preview-recipe.ts';
 import { newWorkTokenSelection, type ColourwaySeedHost } from './colourway-seed.ts';
 
@@ -63,9 +64,7 @@ function loadManifest(): Promise<BakedCoverManifest | null> {
 /** Decoded before it is offered, so a missing file falls back to a live render. */
 async function decodes(url: string): Promise<boolean> {
   try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
+    await decodeInstanceImage(new Image(), url);
     return true;
   } catch {
     return false;

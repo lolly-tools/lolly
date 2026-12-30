@@ -16,6 +16,10 @@ struct AuthenticateArgs: Decodable {
   var ephemeral: Bool?
 }
 
+struct OpenPageArgs: Decodable {
+  let url: String
+}
+
 /// The web caller matches the word "cancelled", so keep it in this sentence.
 private let cancelledMessage = "Sign-in cancelled."
 
@@ -94,6 +98,27 @@ class LollyAuthPlugin: Plugin, ASWebAuthenticationPresentationContextProviding {
         return
       }
       self.start(invoke: invoke, url: url, scheme: args.callbackScheme, ephemeral: ephemeral)
+    }
+  }
+
+  /// Hands a link to the system, which opens it in Safari, Mail or Phone. The Rust
+  /// command allows web, mail and phone addresses only; checked again here.
+  @objc public func openPage(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(OpenPageArgs.self)
+    guard let url = URL(string: args.url), let scheme = url.scheme?.lowercased(),
+      ["https", "http", "mailto", "tel"].contains(scheme)
+    else {
+      invoke.reject("Only an http, https, mailto or tel address can be opened outside the app.")
+      return
+    }
+    DispatchQueue.main.async {
+      UIApplication.shared.open(url, options: [:]) { opened in
+        if opened {
+          invoke.resolve()
+        } else {
+          invoke.reject("No app on this device can open that address.")
+        }
+      }
     }
   }
 

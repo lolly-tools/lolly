@@ -2038,16 +2038,16 @@ html[data-a11y-motion="reduce"] .form-page *:after {
     height: 46px;
   }
 }
-html[data-theme='dark'] .form-page {
+html:is([data-theme='dark'], [data-theme='brand']) .form-page {
   background: #061b19;
   color: #f6faf6;
   --form-accent: #86f1ab;
   --green: #e3faf2;
 }
-html[data-theme='dark'] .form-page .studio {
+html:is([data-theme='dark'], [data-theme='brand']) .form-page .studio {
   background: #092c27;
 }
-html[data-theme='dark']
+html:is([data-theme='dark'], [data-theme='brand'])
   .form-page
   :is(
     .copy p,
@@ -2060,17 +2060,47 @@ html[data-theme='dark']
   ) {
   color: #c5eadd;
 }
-html[data-theme='dark'] .form-page :is(.filters [aria-pressed='true'], .contact a) {
+html:is([data-theme='dark'], [data-theme='brand']) .form-page :is(.filters [aria-pressed='true'], .contact a) {
   color: #71f5ae;
 }
-html[data-theme='dark'] .form-page :is(.segments, .primary) {
+html:is([data-theme='dark'], [data-theme='brand']) .form-page :is(.segments, .primary) {
   background: #205348;
 }
-html[data-theme='dark'] .form-page .brand .logotype {
+html:is([data-theme='dark'], [data-theme='brand']) .form-page .brand .logotype {
   filter: brightness(0) invert(1);
 }
-html[data-theme='dark'] .form-page .campaign:before {
+html:is([data-theme='dark'], [data-theme='brand']) .form-page .campaign:before {
   opacity: 0.18;
+}
+/* The brand theme is dark in the design system's own hue, so the page takes that ground and
+   its inks instead of Lolly's green. */
+html[data-theme='brand'] .form-page {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  --form-accent: hsl(var(--primary));
+  --green: hsl(var(--foreground));
+}
+html[data-theme='brand'] .form-page .studio {
+  background: hsl(var(--card));
+}
+html[data-theme='brand']
+  .form-page
+  :is(
+    .copy p,
+    .contact,
+    .form-footer,
+    .filters button,
+    .segments button:not([aria-pressed='true']),
+    .constellation a,
+    .constellation .caption
+  ) {
+  color: hsl(var(--muted-foreground));
+}
+html[data-theme='brand'] .form-page :is(.filters [aria-pressed='true'], .contact a) {
+  color: hsl(var(--primary));
+}
+html[data-theme='brand'] .form-page :is(.segments, .primary) {
+  background: hsl(var(--secondary));
 }
 .form-tools {
   max-width: 76.75rem;

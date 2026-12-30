@@ -172,3 +172,32 @@ test('the open carries the role and waits for the scope provider before navigati
   assert.ok(prepared < open.indexOf('rememberTeamSessionOrigin(origin,'), 'before the stash is armed for the mount');
   assert.ok(prepared < open.indexOf('adoptTeamSessionOrigin(origin);'), 'and before a same-address adopt');
 });
+
+// ── A session made with a tool this app does not include (iOS) ───────────────────
+
+test('a session whose tool is not in the app opens the page that says so, with the session kept for its browser link', async () => {
+  const { JSDOM } = await import('jsdom');
+  const { _setBaseForTests } = await import('../lib/instance.ts');
+  const { _setIosAppStoreForTests } = await import('../lib/native-shell.ts');
+  const { consumeTeamSessionOrigin } = await import('./team-session-origin.ts');
+  const dom = new JSDOM('', { url: 'https://tauri.localhost/#/p' });
+  const saved = { window: globalThis.window, location: globalThis.location };
+  globalThis.window = dom.window as never;
+  globalThis.location = dom.window.location as never;
+  Object.assign(dom.window, { __TAURI_INTERNALS__: { invoke: async () => null }, __toolIndex: { tools: [{ id: 'design' }] } });
+  _setIosAppStoreForTests(true);
+  _setBaseForTests('https://work.example');
+  try {
+    let closed = 0;
+    const got = await openTeamSession('sess-9', {
+      host, data: { id: 'sess-9', toolId: 'susecon-background', inputs: {} } as never, beforeNavigate: () => { closed++; },
+    });
+    assert.deepEqual(got, { ok: true, toolId: 'susecon-background', hash: '#/tool/susecon-background' });
+    assert.equal(closed, 1);
+    assert.equal(dom.window.location.hash, '#/tool/susecon-background');
+    assert.equal(consumeTeamSessionOrigin('susecon-background')?.sessionId, 'sess-9');
+  } finally {
+    _setBaseForTests(''); _setIosAppStoreForTests(null);
+    Object.assign(globalThis, saved);
+  }
+});

@@ -319,10 +319,22 @@
           "markdownDescription": "Denies the google_authorize command without any pre-configured scope."
         },
         {
-          "description": "Allows the app to open the system sign-in sheet with `authenticate` and, on\nAndroid, to ask Google Play services for a Google access token with\n`google_authorize`.\n\n#### This default permission set includes:\n\n- `allow-authenticate`\n- `allow-google-authorize`",
+          "description": "Enables the open_page command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-open-page",
+          "markdownDescription": "Enables the open_page command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the open_page command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-open-page",
+          "markdownDescription": "Denies the open_page command without any pre-configured scope."
+        },
+        {
+          "description": "Allows the app to open the system sign-in sheet with `authenticate` and, on\nAndroid, to ask Google Play services for a Google access token with\n`google_authorize`. Allows a web, mail or phone link to open outside the app\nwith `open_page`.\n\n#### This default permission set includes:\n\n- `allow-authenticate`\n- `allow-google-authorize`\n- `allow-open-page`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows the app to open the system sign-in sheet with `authenticate` and, on\nAndroid, to ask Google Play services for a Google access token with\n`google_authorize`.\n\n#### This default permission set includes:\n\n- `allow-authenticate`\n- `allow-google-authorize`"
+          "markdownDescription": "Allows the app to open the system sign-in sheet with `authenticate` and, on\nAndroid, to ask Google Play services for a Google access token with\n`google_authorize`. Allows a web, mail or phone link to open outside the app\nwith `open_page`.\n\n#### This default permission set includes:\n\n- `allow-authenticate`\n- `allow-google-authorize`\n- `allow-open-page`"
         }
       ]
     }

@@ -158,6 +158,8 @@ declare global {
 interface SyncHost {
   log(level: string, msg: string, data?: Record<string, unknown>): void;
   assets: {
+    /** The catalog's own tokens asset as stored now (bridge/assets.ts). */
+    _findMetaByType?(type: 'tokens', opts: { catalogOnly: true }): Promise<{ id: string; brandLock?: boolean; formats?: Array<{ url?: string }> } | null>;
     _syncFromIndex(assets: AssetMetaRecord[], source?: { origin: string; tokensHead?: string | null; companions?: unknown }): Promise<unknown>;
     _pruneStale(assets: AssetMetaRecord[], sessionRefs: Set<string>, keepIds?: Set<string>, deferredProviders?: readonly string[]): Promise<{ blobs: number; meta: number }>;
     /** Whether any catalog asset's metadata is on this device. */
@@ -711,6 +713,18 @@ function absolutizeAssetUrls(index: AssetIndex): AssetIndex {
   return index;
 }
 
+/** Fired on `window` when a sync replaced the catalog's own design system with another. */
+export const CATALOG_DESIGN_SYSTEM_EVENT = 'lolly:catalog-design-system';
+
+/** Which design system the stored catalog holds: its id, where it comes from and its lock.
+ *  A new version of the same system is not another system. '' when none is stored. */
+async function storedDesignSystem(host: SyncHost): Promise<string> {
+  const meta = await host.assets._findMetaByType?.('tokens', { catalogOnly: true }).catch(() => null);
+  if (!meta) return '';
+  const url = meta.formats?.[0]?.url ?? '';
+  return [meta.id, /^https?:\/\/[^/]+/.exec(url)?.[0] ?? '', meta.brandLock === true].join(' ');
+}
+
 // Counts asset syncs that fetched a fresh index. A prune that waited on a gate checks
 // it before starting: when a newer index has arrived since, that sync prunes against
 // it, and pruning against the old one would delete the newer index's metadata.
@@ -759,10 +773,20 @@ async function syncAssets(host: SyncHost, onAssetsReady?: () => unknown, mainten
 
   // Write metadata into IndexedDB so host.assets.get(id) can resolve whatever asset.
   const companionAssets = readCompanionAssets(index.companionDesignSystems);
+  const designSystemBefore = await storedDesignSystem(host);
   await host.assets._syncFromIndex(index.assets, { origin, ...('brandTokens' in index ? { tokensHead: index.brandTokens } : {}), ...(companionAssets.length ? { companions: companionAssets } : {}) });
   // Only now: stored any earlier, a reload in between would leave a validator with no assets.
   storeCatalogValidator(resp, 'assets-index');
   await onAssetsReady?.();
+  // Told once the outgoing catalog's rows are gone: until then its tokens asset is still
+  // stored beside the new one and can still be the answer. A first sync has nothing read
+  // before it to correct, so only a change is told.
+  const settle = async (): Promise<void> => {
+    await pruneStaleAssets(host, index);
+    if (designSystemBefore && designSystemBefore !== await storedDesignSystem(host) && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(CATALOG_DESIGN_SYSTEM_EVENT));
+    }
+  };
   // The companions come from this app's own catalog only: an instance a person
   // connected to gives its own design systems through its pack. They are seeded
   // after the index is in, so a companion held in the catalog can be read, and
@@ -778,10 +802,10 @@ async function syncAssets(host: SyncHost, onAssetsReady?: () => unknown, mainten
     void (async () => {
       await maintenanceGate();
       if (generation !== freshAssetSyncs) return;
-      await pruneStaleAssets(host, index);
+      await settle();
     })().catch((e: unknown) => host.log('warn', 'Stale asset prune failed', { error: String(e) }));
   } else {
-    await pruneStaleAssets(host, index);
+    await settle();
   }
   host.log('info', `Asset catalog synced: ${index.assets.length} assets`);
 }

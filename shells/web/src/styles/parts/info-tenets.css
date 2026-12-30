@@ -20,12 +20,17 @@
   color: var(--ink);
   font-family: SUSE, sans-serif;
 }
-html[data-theme='dark'] .page-tenets .tn-band,
-html[data-theme='brand'] .page-tenets .tn-band {
+html:is([data-theme='dark'], [data-theme='brand']) .page-tenets .tn-band {
   --paper: #0a2421;
   --ink: #f5fff7;
   --soft: #c1ddd3;
   --leaf: #83edb1;
+}
+html[data-theme='brand'] .page-tenets .tn-band {
+  --paper: hsl(var(--background));
+  --ink: hsl(var(--foreground));
+  --soft: hsl(var(--muted-foreground));
+  --leaf: hsl(var(--primary));
 }
 .page-tenets .tn-band .tn-label {
   position: absolute;
