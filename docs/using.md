@@ -186,7 +186,7 @@ A `.lolly` file is an ordinary ZIP. Your pictures are in `assets/uploads/`, cata
 ![Assets, with the brand's swatches and fonts and your own uploads](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
 ::: details Crop, retouch or enlarge a picture
-Open the picture in **Assets**, press **Edit** and choose **Crop…**, **Retouch…** or **Upscale…**. The result is a new file in your uploads. The original stays as it was.
+Open the picture in **Assets**, press **Edit** and choose **Crop…**, **Retouch…** or **Upscale…**. Save the result as a new file in Assets, or download the crop. The original stays as it was.
 :::
 
 ::: details Add, tidy and store your files
