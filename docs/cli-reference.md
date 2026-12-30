@@ -396,7 +396,6 @@ The source is `--file=<tokens>`, then a content profile you name with `--profile
 | `--origin=<url>` | The address the folder will be served from, recorded in `brand.json`. |
 | `--usage-file=<file>` | The publisher's own words. A text file is the usage statement. A JSON file may hold `statement`, `contact`, `url` and `fonts`, where each family gives a `url` and `licence`. |
 | `--include=<id,id>` | Logos to publish although no licence is recorded for them: your stated choice. |
-| `--no-examples` | Leave out the drawn examples. |
 | `--no-made-with-link` | Leave out the "Made with Lolly" link in the page's footer. It is on by default. |
 | `--record-address` | After writing the folder, record `--origin` on the active terminal design system, so its [exports name the page](/info/brand-page.html#lead-back-from-your-files). Needs a plain `https` address on a named host. Off by default. Turn this on once the page is live there. |
 | `--no-record-address` | Remove that setting from the active terminal design system. |

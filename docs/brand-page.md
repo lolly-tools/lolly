@@ -1,6 +1,6 @@
 # Brand pages
 
-A brand page is one folder with your logos, colours, fonts, rules and examples. People use the page as a press kit. AI agents and other tools read the files beside the page.
+A brand page is one folder with your logos, colours, fonts and rules. People use the page as a press kit. AI agents and other tools read the files beside the page.
 
 [See the Lolly Demo brand page](/brand/lolly-demo/). These pieces use the same design system:
 

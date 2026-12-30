@@ -1,20 +1,18 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * What the web shell hands `buildBrandPage`: the active design system's tokens,
- * logos, fonts, public skills, the documents its house rules run on, examples and
+ * logos, fonts, public skills, the documents its house rules run on and
  * outlined specimens. The engine decides what goes public. This file only reads, and
  * says what it could not read, so a file that failed is a held row and not a gap.
  *
- * Bytes come through the asset bridge, the same path a brand package uses. Examples
- * come through the same `brandExample` frames the Usage room proves, drawn as SVG with
- * their text outlined and nothing written into the file. An internal skill's text is
+ * Bytes come through the asset bridge, the same path a brand package uses. An internal skill's text is
  * never read: only its name goes in, so the engine can count the skill.
  */
-import type { AssetRef, TextAPI, TokenResolveOptions } from '@lolly-tools/core/host-v1';
+import type { AssetRef, TextAPI, } from '@lolly-tools/core/host-v1';
 import type { BrandPageHeldV1 } from '@lolly-tools/core/brand-page-v1';
 import {
   brandPageOutlines, buildBrandPage,
-  type BrandPageAssetInputV1, type BrandPageBuildV1, type BrandPageDocumentInputV1, type BrandPageExampleInputV1,
+  type BrandPageAssetInputV1, type BrandPageBuildV1, type BrandPageDocumentInputV1,
   type BrandPageFontInputV1, type BrandPageInputV1, type BrandPageOutlineV1, type BrandPageSkillInputV1,
 } from '../../../../../engine/src/brand-page.ts';
 import { redistribution } from '../../../../../engine/src/asset-rights.ts';
@@ -22,31 +20,19 @@ import { fontFromSharedRoot } from '../../../../../engine/src/font-assets.ts';
 import { baselineBrandSkill } from '../../../../../engine/src/brand-skill.ts';
 import { designBrief, type DesignBriefAssetV1 } from '../../../../../engine/src/design-brief.ts';
 import { DEFAULT_DESIGN_SYSTEM_ID, SHIPPED_DESIGN_SYSTEM_ID } from '../../../../../engine/src/design-system.ts';
-import { axisOfKind, modeAxis, readTokenAxes } from '../../../../../engine/src/token-axes.ts';
-import type { InputValue } from '../../../../../engine/src/inputs.ts';
 import { resolveVectorFont } from '../../bridge/font-registry.ts';
-import { brandFontStack } from '../../brand-vars.ts';
-import { getTool, renderRowToBlob } from '../../pro/render-export.ts';
 import { readFontEmbedding } from '../font-utils.ts';
 import { instanceFetch, instancePath } from '../instance.ts';
 import { fetchTemplateSeed } from '../template-source.ts';
 import { listLogos } from '../brand-logos.ts';
 import { listUserFonts, type UserFontsHost } from '../../user-fonts.ts';
 import { briefSkillAssets, listOfferedBrandSkills, readBrandSkillFiles, skillBelongsTo } from './brand-skills.ts';
-import { brandExample, EXAMPLE_TEXT } from './brand-examples.ts';
-import { createDraftHost } from './draft-host.ts';
-import { usageSystem, type UsageHost } from './usage-model.ts';
-import type { BrandExample } from '../../../../../engine/src/brand-rules.ts';
+import type { UsageHost } from './usage-model.ts';
 
 const VECTOR_FIRST = ['svg', 'png', 'webp', 'jpg', 'jpeg'];
 const FONT_FORMATS = new Set(['woff2', 'woff', 'otf', 'ttf']);
 const RULE_DOCUMENTS = ['poster', 'slide-deck', 'pull-quote'];
 /** The same three frames the terminal draws, with the labels the page uses. */
-const EXAMPLES: ReadonlyArray<{ id: string; name: string; example: BrandExample }> = [
-  { id: 'poster', name: 'Poster', example: 'brand-poster' },
-  { id: 'slide-title', name: 'Title slide', example: 'brand-slide-title' },
-  { id: 'slide-content', name: 'Content slide', example: 'brand-slide-content' },
-];
 
 /** The studio's host: the same one the Usage room and the Logos room read. */
 export type BrandPageHost = UsageHost & UserFontsHost;
@@ -249,65 +235,6 @@ export async function readBrandPageSources(host: BrandPageHost, opts: { allowMan
   };
 }
 
-/** The first mode and the canonical colourway, as the terminal draws them. */
-function exampleSelection(doc: unknown): { mode: string; options: TokenResolveOptions } {
-  const axes = readTokenAxes(doc).axes;
-  const colourAxis = axisOfKind(axes, 'colourway');
-  const mode = modeAxis(axes);
-  const selection: Record<string, string> = {
-    ...(mode?.options[0] ? { [mode.group]: mode.options[0].id } : {}),
-    ...(colourAxis ? { [colourAxis.group]: colourAxis.canonical } : {}),
-  };
-  return { mode: mode?.options[0]?.id ?? 'light', options: { selection } };
-}
-
-/**
- * Draw the page's examples. A logo appears only when the page may publish it: an
- * example must not carry artwork the page holds back. A frame that cannot be drawn is
- * a held row. The file carries no credential, imprint or metadata, because it is a
- * picture on a page and not an export of someone's work.
- */
-export async function drawBrandPageExamples(
-  host: BrandPageHost, sources: BrandPageSources, include: readonly string[], signal: AbortSignal,
-): Promise<{ examples: BrandPageExampleInputV1[]; held: BrandPageHeldV1[] }> {
-  const usable = (id: unknown): boolean => {
-    const logo = sources.logos.find(row => row.id === id);
-    if (!logo || logo.brandLock === true) return false;
-    return include.includes(logo.id) || redistribution({ license: logo.license, rights: logo.rights }).travels;
-  };
-  const examples: BrandPageExampleInputV1[] = [];
-  const held: BrandPageHeldV1[] = [];
-  const { mode, options } = exampleSelection(sources.tokens);
-  const system = usageSystem(sources.tokens, sources.name);
-  for (const row of EXAMPLES) {
-    signal.throwIfAborted();
-    try {
-      const example = await brandExample(row.example, sources.tokens, system, mode, EXAMPLE_TEXT, options);
-      await getTool(example.toolId);
-      const framed = (example.values.boxes ?? []) as Array<Record<string, unknown>>;
-      const values = { ...example.values, boxes: framed.filter(box => box.id !== 'brand-device' || usable(box.image)) } as Record<string, InputValue>;
-      const draft = createDraftHost(host, example.renderDoc, options);
-      const render = draft.export.render;
-      draft.export.render = async (node, format, renderOptions) => {
-        if (node instanceof HTMLElement) {
-          node.style.setProperty('--font-brand', brandFontStack(example.family, 'sans-serif') ?? 'sans-serif');
-          node.style.setProperty('--font-display', 'var(--font-brand)');
-          await document.fonts.ready;
-        }
-        return render(node, format, renderOptions);
-      };
-      const result = await renderRowToBlob({ toolId: example.toolId, values }, draft, {
-        format: 'svg', width: example.width, height: example.height, watermark: false, embedMeta: false, c2pa: false, imprint: false, madeWith: false, signal,
-      });
-      examples.push({ id: row.id, name: row.name, svg: await result.blob.text() });
-    } catch (error) {
-      signal.throwIfAborted();
-      held.push({ item: `${row.name} example`, reason: `Lolly could not draw this example: ${String((error as Error)?.message ?? error).slice(0, 200)}`, kind: 'unknown' });
-    }
-  }
-  return { examples, held };
-}
-
 /** The web shell's fonts through the shape the shared outline drawer reads. */
 function outlineText(text: TextAPI): TextAPI {
   return {
@@ -343,7 +270,7 @@ export async function drawBrandPageOutlines(host: BrandPageHost, sources: BrandP
 export function assembleBrandPage(
   sources: BrandPageSources,
   choices: BrandPageChoices,
-  drawn: { examples?: BrandPageExampleInputV1[]; outlines?: BrandPageOutlineV1[]; held?: BrandPageHeldV1[] } = {},
+  drawn: { outlines?: BrandPageOutlineV1[]; held?: BrandPageHeldV1[] } = {},
 ): Promise<BrandPageBuildV1> {
   const statement = choices.statement.trim(), contact = choices.contact.trim(), origin = choices.origin.trim();
   const input: BrandPageInputV1 = {
@@ -357,7 +284,6 @@ export function assembleBrandPage(
     fonts: sources.fonts,
     skills: sources.skills,
     documents: sources.documents,
-    examples: drawn.examples ?? [],
     outlines: drawn.outlines ?? [],
     include: choices.include,
     held: [...sources.held, ...(drawn.held ?? [])],
