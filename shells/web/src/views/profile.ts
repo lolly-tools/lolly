@@ -244,6 +244,7 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
   pv.prefs.wireHandRow();
 
   pv.prefs.wireAppearanceRows();
+  if (isTauriShell()) void import('../lib/app-icon.ts').then(({ wireAppIcon }) => wireAppIcon(viewEl));
 
   pv.prefs.wireRenderSaveRows();
 
