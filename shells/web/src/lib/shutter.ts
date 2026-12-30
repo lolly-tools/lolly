@@ -417,13 +417,14 @@ export function createShutter(stage: HTMLElement | null): Shutter {
     const dpr = Math.min(window.devicePixelRatio || 1, fullscreen() ? 1.5 : 2);
     const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
     const p = Math.max(0, Math.min(1, prog));
+    const phase = Math.pow(p, GAMMA);
 
     ensureGL();
     if (glReady && gl) {
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       gl.viewport(0, 0, W, H);
       gl.uniform2f(uRes, W, H);
-      gl.uniform1f(uProg, Math.pow(p, GAMMA));
+      gl.uniform1f(uProg, phase);
       gl.uniform3fv(uColor, tone.green);
       gl.uniform3fv(uCream, tone.cream);
       gl.uniform3fv(uAmbLo, tone.ambLo);
@@ -442,7 +443,7 @@ export function createShutter(stage: HTMLElement | null): Shutter {
     const minSide = Math.min(r.width, r.height);
     mark.style.width = (minSide * MARK_FRAC).toFixed(1) + 'px';
     const pop = smoothstep(POP_LO, POP_HI, p);
-    mark.style.setProperty('--exsh-phase', ((Math.pow(p, GAMMA) - 1) * 216) + 'deg');
+    mark.style.setProperty('--exsh-phase', ((phase - 1) * 216) + 'deg');
     if (p === 0) mark.classList.remove('is-seated');
     mark.classList.toggle('is-spinning', p === 1 && !reduced());
     if (p === 1) mark.classList.add('is-seated');

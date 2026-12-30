@@ -1225,7 +1225,6 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .org-settings-status.is-error {
   color: hsl(var(--destructive-text));
 }
-}
 
 .profile-app-icons:not([hidden]) {
   display: flex;
@@ -1252,3 +1251,4 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-app-icons img { border-radius: 22%; }
 .profile-app-icons [aria-pressed="true"] img { outline: 2px solid currentColor; outline-offset: 3px; }
 .profile-app-icons [role="status"]:not(:empty) { flex-basis: 100%; }
+}
