@@ -11,11 +11,13 @@
  * LOLLY_WEB_DIST to a folder that has one.
  */
 import { spawn } from 'node:child_process';
-import { statSync } from 'node:fs';
+import { statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { EXAMPLES, EXAMPLES_DIR, exampleFile, exampleRendered, exampleValue, type DocsExample } from '../docs/examples.ts';
+import { EXAMPLES, EXAMPLES_DIR, exampleFile, exampleParams, exampleRendered, exampleValue, type DocsExample } from '../docs/examples.ts';
+import { closeWebShell, renderViaWebShell } from '../packages/node-shell/src/webshell-render.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
+process.env.LOLLY_PROFILE = 'lolly-demo';
 const args = process.argv.slice(2);
 const only = args.find(a => a.startsWith('--only='))?.slice('--only='.length).split(',').filter(Boolean);
 const unknown = only?.filter(id => !EXAMPLES.some(e => e.id === id)) ?? [];
@@ -25,7 +27,22 @@ if (unknown.length) {
 }
 const queue = EXAMPLES.filter(e => (only ? only.includes(e.id) : args.includes('--all') || !exampleRendered(e)));
 
+/** The CLI does not open templates, so the built web shell exports those pieces. */
+async function renderTemplate(e: DocsExample): Promise<boolean> {
+  const started = Date.now();
+  try {
+    const { bytes } = await renderViaWebShell(e.tool, exampleParams(e).toString(), e.format);
+    writeFileSync(resolve(EXAMPLES_DIR, exampleFile(e)), bytes);
+    console.log(`✓  ${e.id} ${Math.round(bytes.length / 1024)} KB, ${Math.round((Date.now() - started) / 1000)} s`);
+    return true;
+  } catch (err) {
+    console.log(`✖  ${e.id}: ${(err as Error).message}`);
+    return false;
+  }
+}
+
 function render(e: DocsExample): Promise<boolean> {
+  if (e.template) return renderTemplate(e);
   const out = resolve(EXAMPLES_DIR, exampleFile(e));
   const started = Date.now();
   const child = spawn(process.execPath, [
@@ -35,7 +52,7 @@ function render(e: DocsExample): Promise<boolean> {
     // A raster picture is saved at the size the page needs. The tool's own size is in the link.
     ...(e.format === 'svg' ? [] : [`--width=${e.w}`, `--height=${e.h}`]),
     `--export=${e.format}`, `--output=${out}`,
-  ], { cwd: ROOT, env: { ...process.env, LOLLY_PROFILE: 'lolly-demo' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  ], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
   child.stdout.on('data', d => { log += d; });
   child.stderr.on('data', d => { log += d; });
@@ -54,4 +71,5 @@ let failed = 0;
 await Promise.all(Array.from({ length: 3 }, async () => {
   for (let e = queue.shift(); e; e = queue.shift()) if (!await render(e)) failed++;
 }));
+await closeWebShell();
 process.exit(failed ? 1 : 0);

@@ -20,12 +20,10 @@ Each edit is one undo step. Everything runs on your device.
 <!--i:eti-file-plus-->
 ## Start from a video template
 
-::: cards
-- <!--i:eti-film--> **[Video](/#/tool/design?template=video)** A full picture, timed words and music.
-- <!--i:eti-megaphone--> **[Launch teaser](/#/tool/design?template=launch-teaser)** Three timed lines, in wide, story or square.
-- <!--i:eti-checklist--> **[Feature tour](/#/tool/design?template=feature-tour)** A title, three highlights and a sign-off.
-- <!--i:eti-monitor--> **[YouTube screencast](/#/tool/design?template=screencast)** Record your screen, trim, then add captions.
+::: try film-title line-opening ferry-tour
 :::
+
+Open one, press play, then change the words and pictures. To show your screen, start from [Screencast](/#/tool/design?template=screencast).
 
 To record your own clip, press **Add** and choose **Record a video**, **Record screen**, **Record a voiceover** or **Script a voiceover**.
 

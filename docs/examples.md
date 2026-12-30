@@ -23,6 +23,14 @@ Open a finished piece and change the words. Each one opens in Lolly, ready to ed
 ::: try ticket-sales-line busy-hours-heatmap arrival-donut
 :::
 
+## Motion
+
+::: try film-title line-opening ferry-tour
+:::
+
+::: try radio-schedule seed-packets swim-loop
+:::
+
 ## Maps, photos and patterns
 
 ::: try brisbane-map halftone-photo growth-pattern

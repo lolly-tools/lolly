@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * The example bank: finished pieces a guide shows with `::: try <id> …`. Each entry in
- * docs/examples/bank.json gives a tool and its input values. The picture beside the bank
+ * docs/examples/bank.json gives a tool and its input values, or one of its templates. The picture beside the bank
  * (docs/examples/<id>.<format>) is that tool's own export of those values, and the link
  * opens the tool with the same values, so a picture always matches what a reader gets.
  *
@@ -19,6 +19,8 @@ export interface DocsExample {
   /** What the picture shows, for a reader who cannot see the picture. */
   alt: string;
   tool: string;
+  /** The template the piece starts from, when it is one of the tool's own. */
+  template?: string;
   /** The look: light or dark, then the colourway. Absent for a tool that takes neither. */
   look?: ['light' | 'dark', string];
   w: number;
@@ -39,6 +41,7 @@ export function exampleValue(value: unknown): string {
 
 export function exampleParams(e: DocsExample): URLSearchParams {
   const q = new URLSearchParams();
+  if (e.template) q.set('template', e.template);
   for (const [key, value] of Object.entries(e.values)) q.set(key, exampleValue(value));
   if (e.look) q.set('_themes', JSON.stringify({ '': e.look[0], colourway: e.look[1] }));
   return q;
