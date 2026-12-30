@@ -248,7 +248,7 @@ test('agents can reparent a layer with deterministic destination ordering', asyn
   );
   assert.deepEqual(
     report.design.artboards.find((frame: any) => frame.id === 'slide2').childLayerIds,
-    ['s2accent', 's2title', 's1body', 's2body']
+    ['s2accent', 's2chart', 's2title', 's1body', 's2number', 's2body']
   );
   const moved = report.design.layers.find((layer: any) => layer.id === 's1body');
   assert.equal(moved.artboardId, 'slide2');

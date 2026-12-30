@@ -2,7 +2,7 @@
   "id": "poster",
   "name": "Poster",
   "category": "Posters",
-  "description": "Type as the image, with one large bleed of colour.",
+  "description": "Two words that fill the sheet, with a gradient behind them.",
   "$fields": {
     "title": {
       "label": "Headline",
@@ -17,10 +17,16 @@
     }
   },
   "$responsive": {
-    "reference": [1920, 1080],
+    "reference": [
+      1920,
+      1080
+    ],
     "minType": "10pt",
     "serves": {
-      "aspect": [0.5, 2.5],
+      "aspect": [
+        0.5,
+        2.5
+      ],
       "shortSide": 400
     }
   },
@@ -35,129 +41,271 @@
         "h": 1080,
         "rot": 0,
         "shape": "rect",
-        "bg": "var(--brand-surface, #ffffff)",
+        "bg": "var(--brand-primary, #1e293b)",
         "clipChildren": true,
         "name": "Poster",
         "layout": "flex",
         "layoutDirection": "column",
         "layoutJustify": "space-between",
         "layoutAlign": "start",
-        "layoutPadTop": 110,
-        "layoutPadRight": 110,
-        "layoutPadBottom": 90,
-        "layoutPadLeft": 110,
-        "$when": {
-          "square": {
-            "layoutPadTop": 96,
-            "layoutPadRight": 96,
-            "layoutPadBottom": 80,
-            "layoutPadLeft": 96
-          },
-          "portrait": {
-            "layoutPadTop": 140,
-            "layoutPadRight": 80,
-            "layoutPadBottom": 120,
-            "layoutPadLeft": 80
-          }
-        }
+        "layoutPadTop": 44,
+        "layoutPadRight": 44,
+        "layoutPadBottom": 44,
+        "layoutPadLeft": 44
       },
       {
-        "id": "disc",
-        "kind": "box",
-        "x": 1180,
-        "y": 240,
-        "w": 1040,
-        "h": 1040,
-        "rot": 0,
-        "shape": "ellipse",
-        "bg": "var(--brand-primary, #1e293b)",
-        "frame": "frame",
-        "bleed": true,
-        "layoutAbsolute": true,
-        "layoutX": 1180,
-        "layoutY": 240,
-        "$when": {
-          "square": {
-            "layoutX": 540,
-            "layoutY": 440
-          },
-          "portrait": {
-            "layoutX": -180,
-            "layoutY": 1020
-          }
-        }
-      },
-      {
-        "id": "dot",
-        "kind": "box",
-        "x": 1040,
-        "y": 660,
-        "w": 300,
-        "h": 300,
-        "rot": 0,
-        "shape": "ellipse",
-        "bg": "var(--brand-secondary, #94a3b8)",
-        "frame": "frame",
-        "bleed": true,
-        "layoutAbsolute": true,
-        "layoutX": 1040,
-        "layoutY": 660,
-        "$when": {
-          "square": {
-            "layoutX": 400,
-            "layoutY": 720
-          },
-          "portrait": {
-            "layoutX": 680,
-            "layoutY": 820
-          }
-        }
-      },
-      {
-        "id": "title",
-        "kind": "text",
-        "x": 110,
-        "y": 110,
-        "w": 1320,
-        "h": 500,
+        "id": "glow",
+        "kind": "image",
+        "x": -190,
+        "y": -485,
+        "w": 2300,
+        "h": 2050,
         "rot": 0,
         "shape": "rect",
-        "text": "Bright ideas\nneed room.",
+        "image": "https://lolly.tools/tool/gradient.svg?count=5&color1=%7Bcolor.semantic.secondary%7D&pos1.x=50&pos1.y=90&color2=%7Bcolor.semantic.text%7D&pos2.x=50&pos2.y=12&color3=%7Bcolor.semantic.primary%7D&pos3.x=20&pos3.y=48&color4=%7Bcolor.semantic.primary%7D&pos4.x=84&pos4.y=52&color5=%7Bcolor.semantic.secondary%7D&pos5.x=52&pos5.y=84&spread=60&blend=normal&blur=8&grain=22&width=1150&height=1025",
+        "fit": "cover",
+        "frame": "frame",
+        "name": "Glow",
+        "bleed": true,
+        "layoutAbsolute": true
+      },
+      {
+        "id": "body-square",
+        "kind": "text",
+        "x": 288,
+        "y": 48,
+        "w": 1344,
+        "h": 96,
+        "rot": 0,
+        "shape": "rect",
+        "text": "Friday 12 March 2027, 6 pm to 11 pm, Tannery Lane",
         "fg": "var(--brand-text, #0f172a)",
-        "fontSize": 168,
-        "align": "left",
-        "valign": "top",
-        "weight": "500",
-        "font": "display",
-        "lineHeight": 1.04,
+        "fontSize": 56,
+        "align": "center",
+        "valign": "middle",
+        "weight": "700",
+        "font": "sans",
+        "lineHeight": 1.1,
+        "fitText": true,
+        "bg": "var(--brand-surface, #ffffff)",
         "pad": 0,
         "frame": "frame",
-        "layoutW": "fill",
-        "layoutH": "fixed",
+        "name": "Date and place, square",
+        "layoutAbsolute": true,
+        "hidden": true,
+        "$when": {
+          "square": {
+            "hidden": false
+          }
+        },
+        "$field": "body"
+      },
+      {
+        "id": "title-square",
+        "kind": "text",
+        "x": 253.9,
+        "y": -44.5,
+        "w": 1402.5,
+        "h": 764.3,
+        "rot": 0,
+        "shape": "rect",
+        "text": "NIGHT\nFEAST",
+        "fg": "var(--brand-surface, #ffffff)",
+        "fontSize": 419,
+        "align": "left",
+        "valign": "top",
+        "weight": "900",
+        "font": "display",
+        "lineHeight": 0.744,
+        "fitText": true,
+        "pad": 9,
+        "frame": "frame",
+        "name": "Headline, square",
+        "layoutAbsolute": true,
+        "hidden": true,
+        "$when": {
+          "square": {
+            "hidden": false
+          }
+        },
         "$field": "title"
+      },
+      {
+        "id": "title-square-repeat",
+        "kind": "text",
+        "x": 253.9,
+        "y": 352.9,
+        "w": 1402.5,
+        "h": 869.3,
+        "rot": 0,
+        "shape": "rect",
+        "text": "NIGHT\nFEAST",
+        "fg": "var(--brand-surface, #ffffff)",
+        "fontSize": 419,
+        "align": "left",
+        "valign": "bottom",
+        "weight": "900",
+        "font": "display",
+        "lineHeight": 0.744,
+        "fitText": true,
+        "pad": 9,
+        "frame": "frame",
+        "name": "Headline, square, repeat",
+        "layoutAbsolute": true,
+        "hidden": true,
+        "$when": {
+          "square": {
+            "hidden": false
+          }
+        },
+        "$field": "title"
+      },
+      {
+        "id": "body-tall",
+        "kind": "text",
+        "x": -211.4,
+        "y": 478,
+        "w": 1600,
+        "h": 124,
+        "rot": -90,
+        "shape": "rect",
+        "text": "Friday 12 March 2027, 6 pm to 11 pm, Tannery Lane",
+        "fg": "var(--brand-text, #0f172a)",
+        "fontSize": 67,
+        "align": "center",
+        "valign": "middle",
+        "weight": "700",
+        "font": "sans",
+        "lineHeight": 1.1,
+        "fitText": true,
+        "bg": "var(--brand-surface, #ffffff)",
+        "pad": 0,
+        "frame": "frame",
+        "name": "Date and place, tall",
+        "layoutAbsolute": true,
+        "hidden": true,
+        "$when": {
+          "portrait": {
+            "hidden": false
+          }
+        },
+        "$field": "body"
+      },
+      {
+        "id": "title-tall",
+        "kind": "text",
+        "x": 116.9,
+        "y": 91.9,
+        "w": 1667.4,
+        "h": 907.6,
+        "rot": -90,
+        "shape": "rect",
+        "text": "NIGHT\nFEAST",
+        "fg": "var(--brand-surface, #ffffff)",
+        "fontSize": 499,
+        "align": "left",
+        "valign": "bottom",
+        "weight": "900",
+        "font": "display",
+        "lineHeight": 0.744,
+        "fitText": true,
+        "pad": 10,
+        "frame": "frame",
+        "name": "Headline, tall",
+        "layoutAbsolute": true,
+        "hidden": true,
+        "$when": {
+          "portrait": {
+            "hidden": false
+          }
+        },
+        "$field": "title"
+      },
+      {
+        "id": "bar",
+        "kind": "box",
+        "x": 44,
+        "y": 44,
+        "w": 1832,
+        "h": 136.6,
+        "rot": 0,
+        "shape": "rect",
+        "bg": "var(--brand-surface, #ffffff)",
+        "frame": "frame",
+        "name": "Date bar",
+        "layoutAbsolute": true,
+        "$when": {
+          "square": {
+            "hidden": true
+          },
+          "portrait": {
+            "hidden": true
+          }
+        }
       },
       {
         "id": "body",
         "kind": "text",
-        "x": 110,
-        "y": 930,
-        "w": 900,
-        "h": 60,
+        "x": 64,
+        "y": 44,
+        "w": 1792,
+        "h": 136.6,
         "rot": 0,
         "shape": "rect",
-        "text": "Northwind Summit, 14 to 16 October",
+        "text": "Friday 12 March 2027, 6 pm to 11 pm, Tannery Lane",
         "fg": "var(--brand-text, #0f172a)",
-        "fontSize": 44,
-        "align": "left",
-        "valign": "top",
-        "weight": "400",
+        "fontSize": 75,
+        "align": "center",
+        "valign": "middle",
+        "weight": "700",
         "font": "sans",
-        "lineHeight": 1.15,
+        "lineHeight": 1.1,
+        "fitText": true,
         "pad": 0,
         "frame": "frame",
-        "layoutW": "fill",
-        "layoutH": "fixed",
+        "name": "Date and place",
+        "layoutAbsolute": true,
+        "$when": {
+          "square": {
+            "hidden": true
+          },
+          "portrait": {
+            "hidden": true
+          }
+        },
         "$field": "body"
+      },
+      {
+        "id": "title",
+        "kind": "text",
+        "x": -1.7,
+        "y": 13.1,
+        "w": 1910.3,
+        "h": 1034.6,
+        "rot": 0,
+        "shape": "rect",
+        "text": "NIGHT\nFEAST",
+        "fg": "var(--brand-surface, #ffffff)",
+        "fontSize": 572,
+        "align": "left",
+        "valign": "bottom",
+        "weight": "900",
+        "font": "display",
+        "lineHeight": 0.739,
+        "fitText": true,
+        "pad": 12,
+        "frame": "frame",
+        "name": "Headline",
+        "layoutAbsolute": true,
+        "$when": {
+          "square": {
+            "hidden": true
+          },
+          "portrait": {
+            "hidden": true
+          }
+        },
+        "$field": "title"
       }
     ]
   },

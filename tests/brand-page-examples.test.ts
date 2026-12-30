@@ -70,14 +70,14 @@ test('every shape in every example stands 2:1 from its frame, the shapes under i
   }
 });
 
-test('Lolly Demo\'s poster disc no longer takes the colour of the ground', () => {
+test('Lolly Demo\'s poster date bar never takes the colour of the ground', () => {
   const doc = SYSTEMS['Lolly Demo']!();
   const poster = BRAND_PAGE_EXAMPLES.find(e => e.id === 'poster')!;
   for (const selection of selections(doc)) {
     const { boxes } = brandPageExampleValues(doc, selection, poster)!;
     const frame = boxes.find(b => b.id === 'frame')!;
-    const disc = boxes.find(b => b.id === 'disc')!;
-    assert.notEqual(String(disc.bg).toLowerCase(), String(frame.bg).toLowerCase(), JSON.stringify(selection));
+    const bar = boxes.find(b => b.id === 'bar')!;
+    assert.notEqual(String(bar.bg).toLowerCase(), String(frame.bg).toLowerCase(), JSON.stringify(selection));
   }
 });
 
@@ -124,9 +124,9 @@ test('the title slide\'s heading, cut at its third line before, now fits whole',
   const slide = BRAND_PAGE_EXAMPLES.find(e => e.id === 'slide-title')!;
   const values = brandPageExampleValues(doc, {}, slide)!;
   const title = values.boxes.find(b => b.id === 's1title')!;
-  assert.equal(title.fontSize, 196);
+  assert.equal(title.fontSize, 366);
   await fitBrandPageExampleText(values, doc);
-  assert.ok(Number(title.fontSize) < 196, `shrunk to ${title.fontSize}px`);
+  assert.ok(Number(title.fontSize) < 366, `shrunk to ${title.fontSize}px`);
 });
 
 test('the mark is the variant made for what it sits on, and sits where a variant reads, in every colourway and look', () => {
