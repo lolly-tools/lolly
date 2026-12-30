@@ -703,9 +703,9 @@ html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: n
   }
 }
 
-/* The ground under the top row (views/docs.ts sets [data-scrolled] once the page has
-   moved) ends where the next navigation row sticks. Keep scrolling text out of
-   the buttons and status area, including while the page springs back to the top. */
+/* The landing page has its own paper colour. Keep the app's surface under the
+   status icons and glass controls even at scroll zero and during a pull down.
+   End the surface where the next navigation row sticks. */
 .docs-top-ground {
   position: fixed;
   inset-inline: 0;
@@ -713,13 +713,10 @@ html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: n
   z-index: 29;
   height: var(--docs-row-bottom);
   background: var(--ui-color-surface-canvas);
-  opacity: 0;
   pointer-events: none;
-  transition: opacity var(--ui-motion-feedback);
 }
-.docs-view[data-scrolled] > .docs-top-ground { opacity: 1; }
 /* That ground is a canvas surface, so the tabs on it keep the theme's ink. */
-.docs-view[data-scrolled] > .gallery-topbar { --view-tab-adaptive: 0; }
+.docs-view > .gallery-topbar { --view-tab-adaptive: 0; }
 
 /* On a phone the app's bottom bar steps away while the reader reads down
    (html[data-docs-bar="tucked"], views/docs.ts) and returns on a scroll up, at the end
@@ -729,11 +726,9 @@ html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: n
   html[data-docs-bar="tucked"] .gallery-footer:not(:focus-within) { transform: translateY(calc(100% + 1rem)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-docs-reading] .gallery-footer,
-  .docs-top-ground { transition: none; }
+  html[data-docs-reading] .gallery-footer { transition: none; }
 }
-html[data-a11y-motion="reduce"][data-docs-reading] .gallery-footer,
-html[data-a11y-motion="reduce"] .docs-top-ground { transition: none; }
+html[data-a11y-motion="reduce"][data-docs-reading] .gallery-footer { transition: none; }
 
 
 /* ── Landing mode: #/docs/index (plans/123) ───────────────────────────────────

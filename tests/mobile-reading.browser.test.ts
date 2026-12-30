@@ -92,3 +92,40 @@ test('the docs header accounts for the status area once at the top and after scr
     await page.keyboard.press('Escape');
   }
 });
+
+test('Help keeps the status area and back button on the app surface over the light landing page', { skip, timeout: 90_000 }, async t => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const page = await browser.newPage({ viewport: { width: 430, height: 932 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  t.after(() => page.close());
+  await gotoSettled(page, `${origin}/#/docs/index`);
+  await page.locator('.docs-reader--landing .form-page header nav').waitFor();
+  await page.evaluate(() => {
+    const root = document.documentElement;
+    root.dataset.theme = 'brand';
+    root.dataset.appleGlass = '1';
+    root.style.setProperty('--safe-top-fb', '59px');
+  });
+  const samples = [];
+  for (const y of [0, 8, 220, 0]) {
+    const sample = await page.evaluate(async y => {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const ground = document.querySelector<HTMLElement>('.docs-top-ground')!;
+      const style = getComputedStyle(ground);
+      const rect = ground.getBoundingClientRect();
+      const back = document.querySelector('.chrome-topleft')!.getBoundingClientRect();
+      const nav = document.querySelector('.form-page header nav')!.getBoundingClientRect();
+      return {
+        top: rect.top, bottom: rect.bottom, opacity: style.opacity, background: style.backgroundColor,
+        below: rect.bottom - back.bottom, navClear: nav.top >= rect.bottom,
+      };
+    }, y);
+    assert.equal(sample.opacity, '1');
+    assert.notEqual(sample.background, 'rgba(0, 0, 0, 0)');
+    assert.equal(sample.top, 0);
+    assert.ok(sample.below >= 0 && sample.below <= 12);
+    if (y === 0) assert.ok(sample.navClear, 'the page links must stay clear of the back button');
+    samples.push([sample.background, sample.bottom]);
+  }
+  for (const sample of samples) assert.deepEqual(sample, samples[0]);
+});

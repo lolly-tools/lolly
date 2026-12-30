@@ -100,8 +100,8 @@ type DocsHost = HostV1;
  *  The top row is the app's own (plan 354): the four tabs, so Tools is one press away,
  *  and the avatar menu with theme, language, Home and Settings. None of the tabs is
  *  current, because reading the docs is none of them.
- *  The ground is the quiet band the top row sits on once the page has moved, so the
- *  text never runs under the pills (docs.css .docs-top-ground). */
+ *  The top row always sits on the app's surface, including over a landing page
+ *  with a different background (docs.css .docs-top-ground). */
 function shellHtml(inner: string, origin: PrevView | null, firstname?: string): string {
   return `
     ${backHomeHtml(origin ? { href: origin.href, label: origin.label } : {})}
@@ -564,18 +564,14 @@ export async function mountDocs(
   if (deepLink && scrollToHeading(node, deepLink, 'auto')) viewEl.dataset.deepScrolled = '';
 
   // ── Reading posture ──────────────────────────────────────────────────────────
-  // Once the page has moved, the top row sits on a quiet ground so the text never runs
-  // under the pills ([data-scrolled], docs.css). On a phone the app's bottom bar steps
-  // away while the reader reads down and comes back on any scroll up and at the end of
-  // the page (html[data-docs-bar="tucked"]; docs.css gates it to phone widths and holds
-  // it still under Reduce motion). Both attributes leave with the view.
+  // On a phone the bottom bar steps away while reading down. Bring it back
+  // when scrolling up or reaching the end of the page.
   const root = document.documentElement;
   root.setAttribute('data-docs-reading', '');
   scope.add(() => { root.removeAttribute('data-docs-reading'); root.removeAttribute('data-docs-bar'); });
   let lastY = window.scrollY;
   const posture = (): void => {
     const y = window.scrollY;
-    viewEl.toggleAttribute('data-scrolled', y > 4);
     const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 48;
     if (y < 80 || atEnd) root.removeAttribute('data-docs-bar');
     else if (y > lastY + 6) root.setAttribute('data-docs-bar', 'tucked');

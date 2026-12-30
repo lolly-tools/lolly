@@ -115,6 +115,9 @@ html[data-a11y-motion="reduce"] .theme-swatch { transition: none; }
     gap: var(--sp-3) var(--sp-2);
     padding: var(--sp-1);
   }
+  /* A short palette cannot scroll. Pass its swipes and the ends of longer
+     palettes to the surrounding inputs, keeping the gesture inside the sheet. */
+  .sidebar-body .theme-pairs { overscroll-behavior-y: auto; }
   .theme-pair {
     display: grid;
     gap: var(--sp-1);
