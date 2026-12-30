@@ -229,7 +229,7 @@ test('every rule that starts from <html> matches in the reader as it does on /in
 const FRAGMENT = `<div class="docs-reader docs-reader--landing"><article class="docs-landing page-index">
   <section class="hero"><div class="hero-heading">Lolly</div>
     <h1 class="hero-statement hero-statement--cycle"><a id="heroCycle" class="cycle-word" href="#"><span>is free</span></a></h1></section>
-  <section class="formats-section"><span class="fmt-chip">PDF</span></section>
+  <section class="formats-section"><div class="formats-head"><h2>Formats</h2></div></section>
   <section class="faq-section"><div class="faq-item">Is it free?</div></section>
 </article></div>`;
 
@@ -239,12 +239,12 @@ async function readFragment(p: Page, css: string, attrs: Record<string, string>)
     const html = document.documentElement;
     for (const name of ['data-theme', 'data-a11y-motion', 'dir']) html.removeAttribute(name);
     for (const [k, v] of Object.entries(set)) html.setAttribute(k, v);
-    // A new sheet or attribute starts the chip's own colour transition: read where it
-    // ends, not its first frame.
+    // A new sheet or attribute can start a rule's own transition: read where it ends,
+    // not its first frame.
     for (const a of document.getAnimations()) { try { a.finish(); } catch { /* an endless animation */ } }
     const cs = (sel: string) => getComputedStyle(document.querySelector(sel)!);
     return {
-      chip: cs('.fmt-chip').color,
+      heading: cs('.formats-head h2').color,
       faq: cs('.faq-item').backgroundColor,
       entrance: cs('.hero-heading').animationName,
       word: cs('.cycle-word span').transitionProperty,
@@ -255,16 +255,16 @@ async function readFragment(p: Page, css: string, attrs: Record<string, string>)
 test("the reader's landing takes the dark theme and Reduce motion from <html>", { skip }, async () => {
   const p = await page();
   try {
-    await p.setContent(`<!doctype html><html><head><style>:root{--pale:hsl(210 10% 20%)}</style>`
+    await p.setContent(`<!doctype html><html><head><style>:root{--pale:hsl(210 10% 20%);--dark:#033633;--foreground:0 0% 100%}</style>`
       + `<style id="sheet"></style></head><body>${FRAGMENT}</body></html>`);
     const reader = landingStyleText(SOURCE);
     const light = await readFragment(p, reader, {});
-    assert.equal(light.chip, 'rgb(3, 54, 51)', 'the light chip colour changed, so this test no longer reads the rule it means to');
+    assert.equal(light.heading, 'rgb(3, 54, 51)', 'the light heading colour changed, so this test no longer reads the rule it means to');
     assert.equal(light.entrance, 'heroUp');
     assert.equal(light.word, 'transform, opacity');
 
     const dark = await readFragment(p, reader, { 'data-theme': 'dark' });
-    assert.equal(dark.chip, 'rgb(80, 195, 105)', 'the dark-theme chip rule did not apply in the reader');
+    assert.equal(dark.heading, 'rgb(255, 255, 255)', 'the dark-theme heading rule did not apply in the reader');
     assert.equal(dark.faq, 'rgb(46, 51, 56)', 'the dark-theme rule in its bare [data-theme] form did not apply in the reader');
 
     const calm = await readFragment(p, reader, { 'data-a11y-motion': 'reduce' });
@@ -273,7 +273,7 @@ test("the reader's landing takes the dark theme and Reduce motion from <html>", 
 
     // The wrap the reader used before, for the record of what this fixes.
     const before = await readFragment(p, `@scope (.docs-landing) {\n${SOURCE}\n}`, { 'data-theme': 'dark', 'data-a11y-motion': 'reduce' });
-    assert.equal(before.chip, 'rgb(3, 54, 51)');
+    assert.equal(before.heading, 'rgb(3, 54, 51)');
     assert.equal(before.entrance, 'heroUp');
   } finally {
     await p.close();
