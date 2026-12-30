@@ -12,6 +12,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+import type { SwitchHost } from './switch.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://tauri.localhost/' });
 globalThis.window = dom.window as unknown as typeof globalThis.window;
@@ -63,7 +64,7 @@ function rig(first: Meta) {
     legacyHead: async () => null,
   });
   host.tokens = createTokensAPI(host as never);
-  return { host: host as never as Parameters<typeof followCatalogDesignSystem>[0], become: (meta: Meta) => { stored = meta; } };
+  return { host: host as never as SwitchHost, become: (meta: Meta) => { stored = meta; } };
 }
 
 test('a managed design system that arrives with the sync is locked at once, and the page hears of the change', async () => {

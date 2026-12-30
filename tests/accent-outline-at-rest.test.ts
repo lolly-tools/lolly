@@ -165,6 +165,8 @@ const ALLOWED: Allowed[] = [
     reason: 'A docs shot carrying an AI declaration says so at full contrast; the comment above the rule explains why.' },
   { file: 'shells/web/src/styles/parts/docs-credential.css', selector: '[data-theme="dark"] .shot-cred--ai .shot-cred-btn',
     reason: 'The same AI declaration in the dark theme, restated because the dark glyph rule replaces every shadow; with the marks resting closed, the ring is the only sign at rest.' },
+  { file: 'shells/web/src/styles/parts/docs-credential.css', selector: '[data-theme="brand"] .shot-cred--ai .shot-cred-btn',
+    reason: 'The same AI declaration in the brand theme, which is dark too and takes the dark rule.' },
 
   // Needs Andy: listed in the C3 pull request and left unchanged.
   { file: `${PARTS}docs-landing.css`, selector: '.tn-mission',

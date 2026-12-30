@@ -8,13 +8,15 @@
  * instance's. Without this the old answers stood until the next start: SUSE was listed as
  * the design system, still editable and only partly on screen.
  */
+import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { switchDesignSystem, type SwitchHost } from './switch.ts';
 
 let running: Promise<void> | null = null;
 
 /** Read the design system again after a sync replaced the catalog's. `route` is the view on screen. */
-export function followCatalogDesignSystem(host: SwitchHost, route: () => string): Promise<void> {
+export function followCatalogDesignSystem(shell: HostV1, route: () => string): Promise<void> {
   running ??= (async () => {
+    const host = shell as SwitchHost;
     const registry = host.designSystems;
     registry.bust();
     host.tokens?.bust({ lock: true });

@@ -31,8 +31,8 @@ function routeOf(url: URL): string | null {
 }
 
 function handToSystem(url: URL): void {
-  const invoke = (window as unknown as { __TAURI_INTERNALS__: { invoke: Invoke } }).__TAURI_INTERNALS__.invoke;
-  void invoke(isTauriMobileShell() ? 'plugin:lolly-auth|open_page' : 'open_page', { url: url.href })
+  const invoke = (window as { __TAURI_INTERNALS__?: { invoke?: Invoke } }).__TAURI_INTERNALS__?.invoke;
+  void invoke?.(isTauriMobileShell() ? 'plugin:lolly-auth|open_page' : 'open_page', { url: url.href })
     .catch((error: unknown) => { console.warn('[links] the system did not open the link', error); });
 }
 
