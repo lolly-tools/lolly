@@ -78,6 +78,368 @@ function parseDoc(v) {
   return d;
 }
 
+// ── Markdown → ProseMirror JSON (the `markdown` input for CLI / MCP / agents) ──
+function isSafeLinkUrl(v) { return /^(https?:\/\/|mailto:|\/|#)/i.test(str(v).trim()); }
+function isSafeImgUrl(v) { return /^(https?:\/\/|\/|blob:|data:image\/[a-z0-9.+-]+[;,])/i.test(str(v).trim()); }
+function isDarkHex(hex) {
+  var s = str(hex).trim().replace('#', '');
+  if (!/^[0-9a-f]{3}([0-9a-f]{3})?([0-9a-f]{2})?$/i.test(s)) return false;
+  var h = s.length === 3 ? s.replace(/(.)/g, '$1$1') : s.slice(0, 6);
+  function lin(i) { var v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  return 0.2126 * lin(0) + 0.7152 * lin(2) + 0.0722 * lin(4) < 0.5;
+}
+function pushTextNode(out, text, marks) {
+  if (!text) return;
+  var prev = out.length ? out[out.length - 1] : null;
+  var mList = marks && marks.length ? marks : null;
+  if (prev && prev.type === 'text' && !prev.marks && !mList) { prev.text += text; return; }
+  var node = { type: 'text', text: text };
+  if (mList) node.marks = mList.slice();
+  out.push(node);
+}
+function addMarkToNodes(nodes, mark) {
+  var out = [];
+  for (var i = 0; i < nodes.length; i++) {
+    var n = nodes[i];
+    if (n.type !== 'text') { out.push(n); continue; }
+    var marks = Array.isArray(n.marks) ? n.marks.slice() : [];
+    marks.push(mark);
+    out.push({ type: 'text', text: n.text, marks: marks });
+  }
+  return out;
+}
+function parseInlineMd(raw, depth) {
+  var s = str(raw);
+  var out = [];
+  var d = depth || 0;
+  if (d > 16) { pushTextNode(out, s, null); return out; }
+  var i = 0, len = s.length, buf = '';
+  function flush() { if (buf) { pushTextNode(out, buf, null); buf = ''; } }
+  while (i < len) {
+    var ch = s.charAt(i);
+    if (ch === '\\' && i + 1 < len && /[\\`*_[\]{}()#+\-.!~|<>]/.test(s.charAt(i + 1))) {
+      buf += s.charAt(i + 1); i += 2; continue;
+    }
+    if (ch === '\n') {
+      flush(); out.push({ type: 'hardBreak' }); i++; continue;
+    }
+    if (ch === '`') {
+      var ticks = 1;
+      while (i + ticks < len && s.charAt(i + ticks) === '`') ticks++;
+      var closeRe = repeatStr('`', ticks);
+      var closeIdx = s.indexOf(closeRe, i + ticks);
+      while (closeIdx !== -1 && (s.charAt(closeIdx - 1) === '`' || s.charAt(closeIdx + ticks) === '`')) {
+        closeIdx = s.indexOf(closeRe, closeIdx + 1);
+      }
+      if (closeIdx !== -1) {
+        var code = s.slice(i + ticks, closeIdx);
+        if (code.length >= 2 && code.charAt(0) === ' ' && code.charAt(code.length - 1) === ' ' && /[^ ]/.test(code)) {
+          code = code.slice(1, -1);
+        }
+        flush();
+        pushTextNode(out, code, [{ type: 'code' }]);
+        i = closeIdx + ticks;
+        continue;
+      }
+      buf += closeRe; i += ticks; continue;
+    }
+    if (ch === '[' || (ch === '!' && s.charAt(i + 1) === '[')) {
+      var isImg = ch === '!';
+      var startBracket = isImg ? i + 1 : i;
+      var rb = s.indexOf(']', startBracket + 1);
+      if (rb !== -1 && s.charAt(rb + 1) === '(') {
+        var destStart = rb + 2, destEnd = -1, href = '';
+        if (s.charAt(destStart) === '<') {
+          var gt = s.indexOf('>', destStart + 1);
+          if (gt !== -1 && s.charAt(gt + 1) === ')') { href = s.slice(destStart + 1, gt); destEnd = gt + 2; }
+        } else {
+          var paren = 0, p = destStart;
+          while (p < len) {
+            var pc = s.charAt(p);
+            if (pc === '(') paren++;
+            else if (pc === ')') { if (paren === 0) { destEnd = p + 1; break; } paren--; }
+            p++;
+          }
+          if (destEnd !== -1) href = s.slice(destStart, destEnd - 1).trim().replace(/\s+"[^"]*"$/, '');
+        }
+        if (destEnd !== -1) {
+          var label = s.slice(startBracket + 1, rb);
+          flush();
+          if (isImg) {
+            pushTextNode(out, label, null);
+          } else if (isSafeLinkUrl(href)) {
+            var inner = addMarkToNodes(parseInlineMd(label, d + 1), { type: 'link', attrs: { href: href.trim() } });
+            for (var li = 0; li < inner.length; li++) out.push(inner[li]);
+          } else {
+            var plain = parseInlineMd(label, d + 1);
+            for (var pi = 0; pi < plain.length; pi++) out.push(plain[pi]);
+          }
+          i = destEnd;
+          continue;
+        }
+      }
+    }
+    if (s.slice(i, i + 3) === '***' || s.slice(i, i + 3) === '___') {
+      var delim3 = s.slice(i, i + 3);
+      var end3 = s.indexOf(delim3, i + 3);
+      if (end3 > i + 3 && (delim3 === '***' || (!/\w/.test(s.charAt(i - 1)) && !/\w/.test(s.charAt(end3 + 3))))) {
+        flush();
+        var nodes3 = addMarkToNodes(addMarkToNodes(parseInlineMd(s.slice(i + 3, end3), d + 1), { type: 'bold' }), { type: 'italic' });
+        for (var k3 = 0; k3 < nodes3.length; k3++) out.push(nodes3[k3]);
+        i = end3 + 3; continue;
+      }
+    }
+    if (s.slice(i, i + 2) === '**' || s.slice(i, i + 2) === '__' || s.slice(i, i + 2) === '~~') {
+      var delim2 = s.slice(i, i + 2);
+      var end2 = s.indexOf(delim2, i + 2);
+      if (end2 > i + 2 && (delim2 !== '__' || (!/\w/.test(s.charAt(i - 1)) && !/\w/.test(s.charAt(end2 + 2))))) {
+        flush();
+        var mk2 = delim2 === '~~' ? 'strike' : 'bold';
+        var nodes2 = addMarkToNodes(parseInlineMd(s.slice(i + 2, end2), d + 1), { type: mk2 });
+        for (var k2 = 0; k2 < nodes2.length; k2++) out.push(nodes2[k2]);
+        i = end2 + 2; continue;
+      }
+    }
+    if (ch === '*' || ch === '_') {
+      var prevCh = i > 0 ? s.charAt(i - 1) : '';
+      var nextCh = i + 1 < len ? s.charAt(i + 1) : '';
+      if (nextCh && nextCh !== ' ' && (ch === '*' || !/\w/.test(prevCh))) {
+        var end1 = s.indexOf(ch, i + 1);
+        while (end1 !== -1 && (s.charAt(end1 - 1) === ' ' || s.charAt(end1 - 1) === '\\' || (ch === '_' && /\w/.test(s.charAt(end1 + 1))))) {
+          end1 = s.indexOf(ch, end1 + 1);
+        }
+        if (end1 > i + 1) {
+          flush();
+          var nodes1 = addMarkToNodes(parseInlineMd(s.slice(i + 1, end1), d + 1), { type: 'italic' });
+          for (var k1 = 0; k1 < nodes1.length; k1++) out.push(nodes1[k1]);
+          i = end1 + 1; continue;
+        }
+      }
+    }
+    buf += ch;
+    i++;
+  }
+  flush();
+  return out;
+}
+function splitTableCells(line) {
+  var t = str(line).trim();
+  if (t.charAt(0) === '|') t = t.slice(1);
+  if (t.length && t.charAt(t.length - 1) === '|' && t.charAt(t.length - 2) !== '\\') t = t.slice(0, -1);
+  var cells = [], cur = '';
+  for (var i = 0; i < t.length; i++) {
+    if (t.charAt(i) === '\\' && t.charAt(i + 1) === '|') { cur += '|'; i++; }
+    else if (t.charAt(i) === '|') { cells.push(cur.trim()); cur = ''; }
+    else cur += t.charAt(i);
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+function isTableSep(line) {
+  var t = str(line).trim();
+  return /^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?$/.test(t) || /^\|\s*:?-{3,}:?\s*\|$/.test(t);
+}
+function isRuleLine(line) {
+  return /^\s*(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/.test(str(line));
+}
+var LIST_ITEM_RE = /^([ \t]*)([-*+]|\d+[.)])\s+(.*)$/;
+function listIndent(ws) { return str(ws).replace(/\t/g, '  ').length; }
+var TASK_RE = /^\[( |x|X)\]\s+(.*)$/;
+var CALLOUT_RE = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/i;
+var PAGEBREAK_RE = /^\s*(?:<!--\s*pagebreak\s*-->|\\pagebreak|---page---)\s*$/i;
+var SLOT_ASPECTS = { '16x9': '16 / 9', '16:9': '16 / 9', '4x3': '4 / 3', '4:3': '4 / 3', '3x2': '3 / 2', '3:2': '3 / 2', '1x1': '1 / 1', '1:1': '1 / 1', '21x9': '21 / 9', '21:9': '21 / 9', wide: '21 / 9', square: '1 / 1', portrait: '3 / 4' };
+function normAspect(raw) {
+  var k = str(raw).trim().toLowerCase().replace(/^placeholder:/, '');
+  return SLOT_ASPECTS[k] || '16 / 9';
+}
+function aspectLabel(cssAspect) { return str(cssAspect).replace(/\s*\/\s*/, ':'); }
+function aspectRatioNum(cssAspect) {
+  var parts = str(cssAspect).split('/');
+  var a = num(parts[0], 16), b = num(parts[1], 9);
+  return b > 0 ? a / b : 16 / 9;
+}
+function parseListBlock(lines, start, baseIndent, ordered) {
+  var items = [];
+  var i = start;
+  while (i < lines.length) {
+    var m = LIST_ITEM_RE.exec(lines[i]);
+    if (!m) break;
+    var ind = listIndent(m[1]);
+    var isOrd = /\d/.test(m[2]);
+    if (ind < baseIndent || (ind === baseIndent && isOrd !== ordered)) break;
+    if (ind > baseIndent) {
+      if (!items.length) break;
+      var sub = parseListBlock(lines, i, ind, isOrd);
+      items[items.length - 1].content.push(sub.node);
+      i = sub.next;
+      continue;
+    }
+    var itemText = m[3];
+    var taskChecked = null;
+    if (!ordered) {
+      var tm = TASK_RE.exec(itemText);
+      if (tm) { taskChecked = tm[1].toLowerCase() === 'x'; itemText = tm[2]; }
+    }
+    i++;
+    while (i < lines.length && lines[i].trim() !== '' && !LIST_ITEM_RE.test(lines[i]) && !/^ {0,3}(?:#{1,6}\s|```|~~~|>\s?)/.test(lines[i]) && !isRuleLine(lines[i]) && !PAGEBREAK_RE.test(lines[i])) {
+      var contInd = listIndent((/^[ \t]*/.exec(lines[i]) || [''])[0]);
+      if (contInd <= baseIndent) break;
+      itemText += ' ' + lines[i].trim();
+      i++;
+    }
+    var content = [{ type: 'paragraph', content: parseInlineMd(itemText) }];
+    if (i < lines.length) {
+      var nm = LIST_ITEM_RE.exec(lines[i]);
+      if (nm && listIndent(nm[1]) > baseIndent) {
+        var nested = parseListBlock(lines, i, listIndent(nm[1]), /\d/.test(nm[2]));
+        content.push(nested.node);
+        i = nested.next;
+      }
+    }
+    var itemNode = { type: 'listItem', content: content };
+    if (taskChecked !== null) itemNode.attrs = { checked: taskChecked };
+    items.push(itemNode);
+  }
+  return { node: { type: ordered ? 'orderedList' : 'bulletList', content: items }, next: i };
+}
+function parseBlocksMd(lines) {
+  var blocks = [];
+  var i = 0;
+  while (i < lines.length) {
+    var line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    var fence = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      var fChar = fence[1].charAt(0), fLen = fence[1].length;
+      var codeLines = [];
+      i++;
+      while (i < lines.length) {
+        var cl = lines[i];
+        var closeMatch = new RegExp('^ {0,3}' + fChar + '{' + fLen + ',}\\s*$');
+        if (closeMatch.test(cl)) { i++; break; }
+        codeLines.push(cl);
+        i++;
+      }
+      blocks.push({ type: 'codeBlock', content: [{ type: 'text', text: codeLines.join('\n') }] });
+      continue;
+    }
+    var heading = /^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+\s*)?$/.exec(line);
+    if (heading) {
+      blocks.push({ type: 'heading', attrs: { level: clamp(heading[1].length, 1, 4) }, content: parseInlineMd(heading[2]) });
+      i++; continue;
+    }
+    if (PAGEBREAK_RE.test(line)) {
+      blocks.push({ type: 'pageBreak' });
+      i++; continue;
+    }
+    if (isRuleLine(line)) {
+      blocks.push({ type: 'horizontalRule' });
+      i++; continue;
+    }
+    if (line.indexOf('|') !== -1 && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+      var headCells = splitTableCells(line);
+      var rows = [{
+        type: 'tableRow',
+        content: headCells.map(function (c) { return { type: 'tableHeader', content: [{ type: 'paragraph', content: parseInlineMd(c) }] }; }),
+      }];
+      i += 2;
+      while (i < lines.length && lines[i].trim() !== '' && lines[i].indexOf('|') !== -1) {
+        var rowCells = splitTableCells(lines[i]);
+        rows.push({
+          type: 'tableRow',
+          content: rowCells.map(function (c) { return { type: 'tableCell', content: [{ type: 'paragraph', content: parseInlineMd(c) }] }; }),
+        });
+        i++;
+      }
+      blocks.push({ type: 'table', attrs: { border: 'rows', pad: 'normal' }, content: rows });
+      continue;
+    }
+    if (/^ {0,3}>\s?/.test(line)) {
+      var qLines = [];
+      while (i < lines.length && /^ {0,3}>\s?/.test(lines[i])) {
+        qLines.push(lines[i].replace(/^ {0,3}>\s?/, ''));
+        i++;
+      }
+      var cm = qLines.length ? CALLOUT_RE.exec(qLines[0].trim()) : null;
+      if (cm) {
+        var cNode = { type: 'blockquote', attrs: { callout: cm[1].toLowerCase() }, content: parseBlocksMd(qLines.slice(1)) };
+        blocks.push(cNode);
+      } else {
+        blocks.push({ type: 'blockquote', content: parseBlocksMd(qLines) });
+      }
+      continue;
+    }
+    var imgMatch = /^\s*!\[([^\]]*)\]\((.*)\)\s*$/.exec(line);
+    if (imgMatch) {
+      var imgRaw = imgMatch[2].trim().replace(/\s+"[^"]*"$/, '');
+      var imgBracketed = imgRaw.charAt(0) === '<' && imgRaw.charAt(imgRaw.length - 1) === '>';
+      var imgSrc = imgBracketed ? imgRaw.slice(1, -1) : imgRaw;
+      if (imgSrc === '' || /^placeholder(?::|$)/i.test(imgSrc)) {
+        blocks.push({ type: 'imagePlaceholder', attrs: { label: imgMatch[1].trim() || 'Image placeholder', aspect: normAspect(imgSrc) } });
+        i++; continue;
+      }
+      if (imgBracketed || imgSrc.indexOf(' ') === -1) {
+        if (isSafeImgUrl(imgSrc)) {
+          blocks.push({ type: 'image', attrs: { src: imgSrc, alt: imgMatch[1] } });
+        }
+        i++; continue;
+      }
+    }
+    var lm = LIST_ITEM_RE.exec(line);
+    if (lm) {
+      var lst = parseListBlock(lines, i, listIndent(lm[1]), /\d/.test(lm[2]));
+      blocks.push(lst.node);
+      i = lst.next;
+      continue;
+    }
+    var para = [];
+    while (i < lines.length && lines[i].trim() !== '') {
+      var cur = lines[i];
+      if (para.length > 0 && (
+        /^ {0,3}(?:`{3,}|~{3,})/.test(cur) ||
+        /^ {0,3}#{1,6}\s+/.test(cur) ||
+        /^ {0,3}>\s?/.test(cur) ||
+        isRuleLine(cur) ||
+        PAGEBREAK_RE.test(cur) ||
+        /^\s*!\[[^\]]*\]\(.*\)\s*$/.test(cur) ||
+        LIST_ITEM_RE.test(cur) ||
+        (cur.indexOf('|') !== -1 && i + 1 < lines.length && isTableSep(lines[i + 1]))
+      )) break;
+      para.push(cur);
+      i++;
+    }
+    var joined = '';
+    for (var pj = 0; pj < para.length; pj++) {
+      var pl = para[pj];
+      var hasBreak = /  $/.test(pl) && pj < para.length - 1;
+      joined += pl.replace(/\s+$/, '') + (hasBreak ? '\n' : (pj < para.length - 1 ? ' ' : ''));
+    }
+    blocks.push({ type: 'paragraph', content: parseInlineMd(joined) });
+  }
+  return blocks;
+}
+function mdToDoc(raw) {
+  var blocks = parseBlocksMd(str(raw).replace(/\r\n?/g, '\n').split('\n'));
+  return blocks.length ? { type: 'doc', content: blocks } : STARTER;
+}
+function plainText(nodes) {
+  var s = '';
+  if (Array.isArray(nodes)) {
+    for (var i = 0; i < nodes.length; i++) if (nodes[i] && nodes[i].type === 'text') s += str(nodes[i].text);
+  }
+  return s.trim();
+}
+function firstHeadingText(doc) {
+  var content = doc && Array.isArray(doc.content) ? doc.content : [];
+  for (var i = 0; i < content.length; i++) {
+    var b = content[i];
+    if (b && b.type === 'heading' && clamp(Math.round(num(b.attrs && b.attrs.level, 2)), 1, 4) === 1) {
+      return plainText(b.content).slice(0, 120);
+    }
+  }
+  return '';
+}
+
 // ── inline (text + marks) → HTML ─────────────────────────────────────────────
 function inline(nodes) {
   if (!Array.isArray(nodes)) return '';
@@ -157,25 +519,53 @@ function tableHtml(node) {
     '" style="grid-template-columns:repeat(' + cols + ',1fr)">' + cells + '</div>';
 }
 
-function listHtml(node, ordered) {
+var CALLOUT_LABELS = { note: 'NOTE', tip: 'TIP', important: 'IMPORTANT', warning: 'WARNING', caution: 'CAUTION' };
+function slotHtml(label, aspect) {
+  var cssAspect = normAspect(aspect);
+  var safeLabel = esc(label || 'Image placeholder');
+  return '<figure class="doc-slot" style="aspect-ratio:' + cssAspect + '">' +
+    '<div class="doc-slot-inner">' +
+    '<svg class="doc-slot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg>' +
+    '<div class="doc-slot-label">' + safeLabel + '</div>' +
+    '<div class="doc-slot-meta">' + esc(aspectLabel(cssAspect)) + ' placeholder</div>' +
+    '</div></figure>';
+}
+function listHtml(node, ordered, opts) {
+  var o = opts || {};
   var items = Array.isArray(node.content) ? node.content : [];
+  var useIcon = !ordered && o.bulletStyle === 'icon' && Boolean(o.bulletIconUrl);
+  var hasTasks = false;
   var out = '';
   for (var i = 0; i < items.length; i++) {
-    var kids = items[i].content || [];
+    var it = items[i] || {};
+    var isTask = !ordered && it.attrs && typeof it.attrs.checked === 'boolean';
+    if (isTask) hasTasks = true;
+    var kids = it.content || [];
     var inner = '';
     for (var k = 0; k < kids.length; k++) {
       var kn = kids[k];
-      if (kn.type === 'bulletList') inner += listHtml(kn, false);
-      else if (kn.type === 'orderedList') inner += listHtml(kn, true);
+      if (kn.type === 'bulletList') inner += listHtml(kn, false, o);
+      else if (kn.type === 'orderedList') inner += listHtml(kn, true, o);
       else inner += '<div class="doc-li-p">' + inline(kn.content || []) + '</div>';
     }
-    out += '<li>' + inner + '</li>';
+    if (isTask) {
+      var chk = it.attrs.checked;
+      out += '<li class="doc-task' + (chk ? ' doc-task-checked' : '') + '"><span class="doc-task-box" aria-hidden="true"></span><div class="doc-task-body">' + inner + '</div></li>';
+    } else if (useIcon) {
+      out += '<li class="doc-li-has-icon"><img class="doc-li-icon" src="' + esc(o.bulletIconUrl) + '" alt="">' + inner + '</li>';
+    } else {
+      out += '<li>' + inner + '</li>';
+    }
   }
-  return ordered ? '<ol class="doc-ol">' + out + '</ol>' : '<ul class="doc-ul">' + out + '</ul>';
+  if (ordered) return '<ol class="doc-ol">' + out + '</ol>';
+  var cls = 'doc-ul' + (useIcon ? ' doc-ul-icon' : '') + (hasTasks ? ' doc-ul-tasks' : '');
+  return '<ul class="' + cls + '">' + out + '</ul>';
 }
 
-function blockHtml(node) {
+function blockHtml(node, opts) {
   if (!node || !node.type) return '';
+  var o = opts || {};
   switch (node.type) {
     case 'heading': {
       var lvl = clamp(Math.round(num(node.attrs && node.attrs.level, 2)), 1, 4);
@@ -183,12 +573,16 @@ function blockHtml(node) {
     }
     case 'paragraph':
       return '<p class="doc-p" style="' + blockStyle(node.attrs) + '">' + (inline(node.content || []) || '<br>') + '</p>';
-    case 'bulletList': return listHtml(node, false);
-    case 'orderedList': return listHtml(node, true);
+    case 'bulletList': return listHtml(node, false, o);
+    case 'orderedList': return listHtml(node, true, o);
     case 'blockquote': {
       var inner = '';
       var kids = node.content || [];
-      for (var i = 0; i < kids.length; i++) inner += blockHtml(kids[i]);
+      for (var i = 0; i < kids.length; i++) inner += blockHtml(kids[i], o);
+      var ct = node.attrs && CALLOUT_LABELS[str(node.attrs.callout).toLowerCase()] ? str(node.attrs.callout).toLowerCase() : '';
+      if (ct) {
+        return '<blockquote class="doc-quote doc-callout doc-callout-' + ct + '"><div class="doc-callout-label">' + CALLOUT_LABELS[ct] + '</div>' + inner + '</blockquote>';
+      }
       return '<blockquote class="doc-quote">' + inner + '</blockquote>';
     }
     case 'codeBlock': {
@@ -199,10 +593,15 @@ function blockHtml(node) {
     }
     case 'horizontalRule': return '<hr class="doc-hr">';
     case 'table': return tableHtml(node);
+    case 'imagePlaceholder': {
+      var pa = node.attrs || {};
+      return slotHtml(str(pa.label), str(pa.aspect));
+    }
     case 'image': {
       var a = node.attrs || {};
       var src = str(a.src);
-      if (!src) return '';
+      if (!src) return o.showPlaceholders ? slotHtml(str(a.alt), '16x9') : '';
+      if (/^placeholder(?::|$)/i.test(src)) return slotHtml(str(a.alt), src);
       // width is a percentage of the text column (set by the editor's resize handle);
       // apply it to the img so the exported image matches the on-canvas size exactly.
       var wm = str(a.width).match(/^(\d+(?:\.\d+)?)%$/);
@@ -249,8 +648,10 @@ function listMd(node, ordered, depth) {
   var indent = repeatStr('  ', depth);
   var out = '';
   for (var i = 0; i < items.length; i++) {
-    var kids = items[i].content || [];
-    var marker = ordered ? (i + 1) + '. ' : '- ';
+    var it = items[i] || {};
+    var kids = it.content || [];
+    var taskPrefix = !ordered && it.attrs && typeof it.attrs.checked === 'boolean' ? (it.attrs.checked ? '[x] ' : '[ ] ') : '';
+    var marker = ordered ? (i + 1) + '. ' : '- ' + taskPrefix;
     var lead = '', rest = '';
     for (var k = 0; k < kids.length; k++) {
       var kn = kids[k];
@@ -294,7 +695,9 @@ function blockMd(node) {
     case 'blockquote': {
       var inner = '', kids = node.content || [];
       for (var i = 0; i < kids.length; i++) inner += blockMd(kids[i]);
-      return inner.replace(/\n+$/, '').split('\n').map(function (l) { return l ? '> ' + l : '>'; }).join('\n') + '\n\n';
+      var ct = node.attrs && CALLOUT_LABELS[str(node.attrs.callout).toLowerCase()] ? str(node.attrs.callout).toUpperCase() : '';
+      var bodyMd = (ct ? '[!' + ct + ']\n' : '') + inner.replace(/\n+$/, '');
+      return bodyMd.split('\n').map(function (l) { return l ? '> ' + l : '>'; }).join('\n') + '\n\n';
     }
     case 'codeBlock': {
       var code = '', cc = node.content || [];
@@ -309,7 +712,13 @@ function blockMd(node) {
     case 'horizontalRule': return '---\n\n';
     case 'table': return tableMd(node);
     case 'image': { var a = node.attrs || {}; return a.src ? '![' + str(a.alt) + '](' + str(a.src) + ')\n\n' : ''; }
-    default: return '';   // pageBreak etc. have no markdown form
+    case 'imagePlaceholder': {
+      var pa = node.attrs || {};
+      var asp = aspectLabel(normAspect(pa.aspect)).replace(':', 'x');
+      return '![' + str(pa.label || 'Image placeholder') + '](placeholder:' + asp + ')\n\n';
+    }
+    case 'pageBreak': return '<!-- pagebreak -->\n\n';
+    default: return '';
   }
 }
 function docToMarkdown(doc) {
@@ -376,11 +785,202 @@ async function compute(model) {
   var headBg = palette.surfaceTint;
   var docFont = safeFont(inputs.font) || safeFont('brand');
 
+  var rawMarkdown = str(inputs.markdown);
+  var hasMarkdown = rawMarkdown.trim().length > 0;
+  var d = hasMarkdown ? mdToDoc(rawMarkdown) : parseDoc(inputs.content);
+  var top = Array.isArray(d.content) ? d.content : [];
+
   var docTitle = str(inputs.docTitle);
+  if (hasMarkdown && (!docTitle.trim() || docTitle === 'Untitled document')) {
+    var inferred = firstHeadingText(d);
+    if (inferred) docTitle = inferred;
+  }
   var showNums = inputs.pageNumbers !== false;
 
-  var d = parseDoc(inputs.content);
-  var top = Array.isArray(d.content) ? d.content : [];
+async function resolveAssetInput(val) {
+  if (!val) return '';
+  if (typeof val === 'object') {
+    if (typeof val.url === 'string' && isSafeImgUrl(val.url)) return val.url;
+    if (typeof val.id === 'string' && val.id.trim()) val = val.id;
+    else return '';
+  }
+  var s = str(val).trim();
+  if (!s) return '';
+  if (isSafeImgUrl(s)) return s;
+  if (host.assets && typeof host.assets.get === 'function') {
+    try {
+      var asset = await host.assets.get(s);
+      if (asset && typeof asset.url === 'string' && isSafeImgUrl(asset.url)) return asset.url;
+    } catch (_) { /* Unavailable asset surfaces as a notice below. */ }
+  }
+  return '';
+}
+function hasExplicitAsset(val) {
+  if (!val) return false;
+  if (typeof val === 'object') return Boolean((typeof val.url === 'string' && val.url.trim()) || (typeof val.id === 'string' && val.id.trim()));
+  return str(val).trim().length > 0;
+}
+function docHasEnhancedNode(nodes) {
+  if (!Array.isArray(nodes)) return false;
+  for (var i = 0; i < nodes.length; i++) {
+    var n = nodes[i];
+    if (!n) continue;
+    if (n.type === 'imagePlaceholder') return true;
+    if (n.type === 'blockquote' && n.attrs && n.attrs.callout) return true;
+    if (n.type === 'listItem' && n.attrs && typeof n.attrs.checked === 'boolean') return true;
+    if (docHasEnhancedNode(n.content)) return true;
+  }
+  return false;
+}
+var LAYOUT_IDS = { standard: 1, 'header-band': 1, 'hero-split': 1, 'cover-page': 1 };
+var BULLET_STYLES = { default: 1, dot: 1, square: 1, dash: 1, diamond: 1, chevron: 1, arrow: 1, check: 1, icon: 1 };
+var LOGO_SIZES = { small: 0.032, standard: 0.04, large: 0.056 };
+var LOGO_POSITIONS = { left: 'flex-start', center: 'center', right: 'flex-end' };
+function buildHeaderHtml(cfg) {
+  var align = LOGO_POSITIONS[cfg.logoPosition] || 'flex-start';
+  var alignText = cfg.logoPosition === 'center' ? 'center' : (cfg.logoPosition === 'right' ? 'right' : 'left');
+  var logoPart = cfg.logoUrl
+    ? '<div class="doc-header-logo-row" style="justify-content:' + align + '"><img class="doc-header-logo" src="' + esc(cfg.logoUrl) + '" alt=""></div>'
+    : '';
+  var kickerPart = cfg.headerKicker ? '<div class="doc-header-kicker">' + esc(cfg.headerKicker) + '</div>' : '';
+  var titlePart = cfg.heroTitle ? '<h1 class="doc-hero-title">' + esc(cfg.heroTitle) + '</h1>' : '';
+  var subPart = cfg.heroSubtitle ? '<p class="doc-hero-sub">' + esc(cfg.heroSubtitle) + '</p>' : '';
+  var metaItems = [];
+  if (cfg.docDate) metaItems.push('<span class="doc-header-date">' + esc(cfg.docDate) + '</span>');
+  if (cfg.docMeta) metaItems.push('<span class="doc-header-meta">' + esc(cfg.docMeta) + '</span>');
+  var metaPart = metaItems.length ? '<div class="doc-header-meta-row">' + metaItems.join('<span class="doc-meta-sep" aria-hidden="true">/</span>') + '</div>' : '';
+  var fit = cfg.heroImageFit === 'contain' ? 'contain' : 'cover';
+  var mediaPart = '';
+  if (cfg.heroImageUrl) {
+    mediaPart = '<figure class="doc-hero-media"><img src="' + esc(cfg.heroImageUrl) + '" alt="' + esc(cfg.heroCaption || cfg.heroTitle || 'Hero image') + '" style="object-fit:' + fit + '">' +
+      (cfg.heroCaption ? '<figcaption class="doc-hero-caption">' + esc(cfg.heroCaption) + '</figcaption>' : '') + '</figure>';
+  } else if (cfg.showPlaceholders && cfg.pageLayout !== 'standard') {
+    mediaPart = slotHtml(cfg.heroCaption || 'Hero image slot', cfg.pageLayout === 'hero-split' ? '4x3' : '16x9');
+  }
+  var backdropPart = cfg.coverBackdropUrl
+    ? '<div class="doc-backdrop-strip"><img src="' + esc(cfg.coverBackdropUrl) + '" alt=""></div>'
+    : '';
+
+  if (cfg.pageLayout === 'cover-page') {
+    return '<div class="doc-cover">' +
+      backdropPart +
+      '<div class="doc-cover-top">' + logoPart + '</div>' +
+      '<div class="doc-cover-main" style="text-align:' + alignText + '">' + kickerPart + titlePart + subPart + '</div>' +
+      (mediaPart ? '<div class="doc-cover-media">' + mediaPart + '</div>' : '') +
+      (metaPart ? '<div class="doc-cover-foot">' + metaPart + '</div>' : '') +
+      '</div>';
+  }
+  if (cfg.pageLayout === 'hero-split') {
+    return '<div class="doc-hero doc-hero-split' + (mediaPart ? '' : ' doc-hero-no-media') + '">' +
+      '<div class="doc-hero-copy">' + logoPart + kickerPart + titlePart + subPart + metaPart + '</div>' +
+      (mediaPart ? '<div class="doc-hero-aside">' + mediaPart + '</div>' : '') +
+      '</div>' + backdropPart;
+  }
+  if (cfg.pageLayout === 'header-band') {
+    return '<div class="doc-hero doc-hero-band">' +
+      '<div class="doc-hero-band-inner" style="text-align:' + alignText + '">' + logoPart + kickerPart + titlePart + subPart + metaPart + '</div>' +
+      backdropPart +
+      '</div>' + (mediaPart ? '<div class="doc-hero-banner-media">' + mediaPart + '</div>' : '');
+  }
+  return '<div class="doc-header" style="align-items:' + align + ';text-align:' + alignText + '">' +
+    (cfg.logoUrl ? '<img class="doc-header-logo" src="' + esc(cfg.logoUrl) + '" alt="">' : '') +
+    kickerPart + metaPart + (mediaPart ? '<div class="doc-header-inline-media">' + mediaPart + '</div>' : '') + backdropPart +
+    '</div>';
+}
+
+  var notices = Object.assign({}, palette.inputNotices || {});
+  var pageLayout = LAYOUT_IDS[str(inputs.pageLayout)] ? str(inputs.pageLayout) : 'standard';
+  var isHeroLayout = pageLayout !== 'standard';
+  var isCoverPage = pageLayout === 'cover-page';
+  var bulletStyle = BULLET_STYLES[str(inputs.bulletStyle)] ? str(inputs.bulletStyle) : 'default';
+  var showPlaceholders = inputs.showPlaceholders === true;
+  var headerKicker = str(inputs.headerKicker).trim();
+  var heroSubtitle = str(inputs.heroSubtitle).trim();
+  var docMeta = str(inputs.docMeta).trim();
+  var runningHeader = str(inputs.runningHeader).trim();
+  var heroCaption = str(inputs.heroCaption).trim();
+  var heroImageFit = str(inputs.heroImageFit) === 'contain' ? 'contain' : 'cover';
+  var logoSize = LOGO_SIZES[str(inputs.logoSize)] ? str(inputs.logoSize) : 'standard';
+  var logoPosition = LOGO_POSITIONS[str(inputs.logoPosition)] ? str(inputs.logoPosition) : 'left';
+
+  var showLogo = inputs.brandLogo === true;
+  var docDate = str(inputs.docDate).trim();
+  var logoUrl = '';
+  if (showLogo) {
+    var logoAsset = await resolveBrandLogo(isDarkHex(paperBg), false);
+    if (logoAsset && typeof logoAsset.url === 'string' && isSafeImgUrl(logoAsset.url)) logoUrl = logoAsset.url;
+    else notices.brandLogo = { tone: 'warning', text: brandLogoWarning(true) };
+  }
+  var bulletIconInput = model.find(function (m) { return m.id === 'bulletIcon'; });
+  var bulletIconUrl = '';
+  if (bulletStyle === 'icon') {
+    if (hasExplicitAsset(inputs.bulletIcon)) bulletIconUrl = await resolveAssetInput(inputs.bulletIcon);
+    if (!bulletIconUrl && bulletIconInput && bulletIconInput.isDirty) {
+      notices.bulletIcon = { tone: 'warning', text: 'The selected bullet icon is unavailable in the active design system. Pick another icon or switch Bullet style.' };
+    }
+  }
+  var heroImageInput = model.find(function (m) { return m.id === 'heroImage'; });
+  var heroImageUrl = '';
+  if (hasExplicitAsset(inputs.heroImage)) heroImageUrl = await resolveAssetInput(inputs.heroImage);
+  if (!heroImageUrl && heroImageInput && heroImageInput.isDirty) {
+    notices.heroImage = { tone: 'warning', text: 'The selected hero image is unavailable. Pick another asset or clear Hero image.' };
+  }
+  var coverBackdropInput = model.find(function (m) { return m.id === 'coverBackdrop'; });
+  var coverBackdropUrl = '';
+  if (hasExplicitAsset(inputs.coverBackdrop)) coverBackdropUrl = await resolveAssetInput(inputs.coverBackdrop);
+  if (!coverBackdropUrl && coverBackdropInput && coverBackdropInput.isDirty) {
+    notices.coverBackdrop = { tone: 'warning', text: 'The selected decorative band is unavailable. Pick another pattern or clear Decorative band.' };
+  }
+
+  var heroTitle = '';
+  var bodyBlocks = top;
+  if (isHeroLayout) {
+    if (top.length && top[0] && top[0].type === 'heading' && clamp(Math.round(num(top[0].attrs && top[0].attrs.level, 2)), 1, 4) === 1) {
+      heroTitle = plainText(top[0].content).slice(0, 120);
+      bodyBlocks = top.slice(1);
+    } else if (docTitle.trim() && docTitle !== 'Untitled document') {
+      heroTitle = docTitle.trim();
+    } else {
+      heroTitle = firstHeadingText(d);
+    }
+  }
+
+  var hasHeader = Boolean(isHeroLayout || logoUrl || docDate || headerKicker || docMeta || heroSubtitle || heroImageUrl || coverBackdropUrl);
+  var hasEnhancedBlocks = docHasEnhancedNode(top) || showPlaceholders;
+  var hasCustomBullet = bulletStyle !== 'default' && (bulletStyle !== 'icon' || Boolean(bulletIconUrl));
+  var logoH = clamp(Math.round(W * LOGO_SIZES[logoSize]), 20, 62);
+  var hasMedia = Boolean(heroImageUrl || (showPlaceholders && isHeroLayout));
+  var isClassicHeader = hasHeader && !isHeroLayout && !headerKicker && !docMeta && !heroSubtitle && !heroImageUrl && !coverBackdropUrl && logoSize === 'standard' && logoPosition === 'left';
+  var headerH = 0;
+  if (hasHeader && !isCoverPage) {
+    if (pageLayout === 'header-band') {
+      headerH = Math.round(bodySize * 4.8) + (logoUrl ? logoH + Math.round(bodySize * 0.8) : 0) + (heroTitle ? Math.round(bodySize * H_SCALE[1] * 1.4) : 0) + (heroSubtitle ? Math.round(bodySize * 2.4) : 0) + (coverBackdropUrl ? 56 : 0) + (hasMedia ? Math.min(Math.round(contentW * 0.42), 260) : 0);
+    } else if (pageLayout === 'hero-split') {
+      headerH = Math.max(hasMedia ? Math.round(contentW * 0.42 * 0.75) + 32 : 0, (logoUrl ? logoH + 14 : 0) + Math.round(bodySize * 7.5)) + (coverBackdropUrl ? 52 : 0) + Math.round(bodySize * 2);
+    } else {
+      headerH = (logoUrl ? logoH + Math.round(bodySize * 0.55) : 0) + (docDate || docMeta ? Math.round(bodySize * 1.35) : 0) + (headerKicker ? Math.round(bodySize * 1.4) : 0) + (heroImageUrl ? Math.min(Math.round(contentW * 0.42), 260) : 0) + (coverBackdropUrl ? 52 : 0) + Math.round(bodySize * 1.65);
+    }
+  }
+  var renderOpts = {
+    bulletStyle: hasCustomBullet ? bulletStyle : 'default',
+    bulletIconUrl: bulletIconUrl,
+    showPlaceholders: showPlaceholders,
+  };
+  var headerCfg = {
+    pageLayout: pageLayout,
+    logoUrl: logoUrl,
+    logoPosition: logoPosition,
+    headerKicker: headerKicker,
+    heroTitle: heroTitle,
+    heroSubtitle: heroSubtitle,
+    docDate: docDate,
+    docMeta: docMeta,
+    heroImageUrl: heroImageUrl,
+    heroImageFit: heroImageFit,
+    heroCaption: heroCaption,
+    coverBackdropUrl: coverBackdropUrl,
+    showPlaceholders: showPlaceholders,
+  };
 
   function estimateHeight(node) {
     switch (node.type) {
@@ -405,9 +1005,18 @@ async function compute(model) {
         for (var j = 0; j < kk.length; j++) hh += estimateHeight(kk[j]);
         return hh;
       }
-      case 'codeBlock':
-        return (String((node.content && node.content[0] && node.content[0].text) || '').split('\n').length) * bodySize * 1.5 + bodySize;
+      case 'codeBlock': {
+        var cTxt = '', cNodes = node.content || [];
+        for (var ci = 0; ci < cNodes.length; ci++) cTxt += (cNodes[ci] && cNodes[ci].text) || '';
+        var cLines = cTxt.split('\n'), estC = 0;
+        for (var cl = 0; cl < cLines.length; cl++) estC += estLines(cLines[cl].length, Math.max(80, colW - bodySize * 2), bodySize * 0.9);
+        return estC * bodySize * 1.48 + bodySize * 1.4;
+      }
       case 'horizontalRule': return bodySize * 1.5;
+      case 'imagePlaceholder': {
+        var pr = aspectRatioNum(normAspect(node.attrs && node.attrs.aspect));
+        return Math.min(Math.round(colW / pr), Math.round(contentH * 0.55)) + bodySize * 1.4;
+      }
       case 'table': {
         var rows = node.content || []; var cols = 1;
         for (var rr = 0; rr < rows.length; rr++) cols = Math.max(cols, (rows[rr].content || []).length);
@@ -429,33 +1038,60 @@ async function compute(model) {
   }
 
   var pages = [];
-  function newPage() { var p = { html: '' }; pages.push(p); return p; }
-  var pg = newPage();
-  var used = 0;
+  function newPage(isCover) { var p = { html: '', isCover: Boolean(isCover) }; pages.push(p); return p; }
+  var pg = isCoverPage ? newPage(true) : newPage(false);
+  if (isCoverPage) {
+    pg.html = buildHeaderHtml(headerCfg);
+    pg = newPage(false);
+  }
+  var used = (!isCoverPage && hasHeader) ? headerH * cols : 0;
   var rowGap = Math.round(bodySize * 0.5);
   var pageBudget = contentH * cols;   // N columns of height contentH per page
   var pendingBreak = false;           // an explicit break waits for the NEXT content block
-  for (var i = 0; i < top.length; i++) {
-    var node = top[i];
+  for (var i = 0; i < bodyBlocks.length; i++) {
+    var node = bodyBlocks[i];
     // Defer the new page to the next real content block, so a leading / trailing /
     // duplicate page break never leaves a blank page.
     if (node && node.type === 'pageBreak') { pendingBreak = true; continue; }
-    var html = blockHtml(node);
+    var html = blockHtml(node, renderOpts);
     if (!html) continue;
     var need = estimateHeight(node);
-    if (pendingBreak && pg.html) { pg = newPage(); used = 0; }
-    else if (used > 0 && used + need > pageBudget) { pg = newPage(); used = 0; }
+    var orphanPull = 0;
+    if (node && node.type === 'heading' && i + 1 < bodyBlocks.length && bodyBlocks[i + 1] && bodyBlocks[i + 1].type !== 'pageBreak') {
+      orphanPull = Math.min(estimateHeight(bodyBlocks[i + 1]), bodySize * 6);
+    }
+    if (pendingBreak && pg.html) { pg = newPage(false); used = 0; }
+    else if (pg.html && used + need + orphanPull > pageBudget) { pg = newPage(false); used = 0; }
     pendingBreak = false;
     pg.html += html;
     used += need + rowGap;
   }
-  if (!pages.length) newPage();
+  if (!pages.length) newPage(false);
 
+  // Build a valid page object when cover-page has no body blocks yet.
+  if (isCoverPage && !pages[1]) newPage(false);
   var total = pages.length;
   var hasFooter = showNums || !!docTitle;
+  var headerHtmlStr = (!isCoverPage && hasHeader && !isClassicHeader) ? buildHeaderHtml(headerCfg) : '';
   var out = [];
   for (var p = 0; p < pages.length; p++) {
-    out.push({ html: pages[p].html, pageNo: p + 1, pageTotal: total, docTitle: docTitle, showNums: showNums, hasFooter: hasFooter });
+    var pageObj = {
+      html: pages[p].html,
+      pageNo: p + 1,
+      pageTotal: total,
+      docTitle: docTitle,
+      showNums: showNums,
+      hasFooter: pages[p].isCover ? false : hasFooter,
+    };
+    if (pages[p].isCover) pageObj.isCoverPage = true;
+    if (p === 0 && hasHeader && !isCoverPage) {
+      if (isClassicHeader) { pageObj.pageHeader = true; pageObj.logoUrl = logoUrl; pageObj.docDate = docDate; }
+      else { pageObj.pageHeroHtml = headerHtmlStr; }
+    }
+    if (runningHeader && !pages[p].isCover && (p > 0 || !hasHeader)) {
+      pageObj.runningHeader = runningHeader;
+    }
+    out.push(pageObj);
   }
 
   var docStyle = [
@@ -471,8 +1107,20 @@ async function compute(model) {
     '--cols:' + cols, '--col-gap:' + colGap + 'px',
   ].join(';');
   if (palette.surfaceAccentText) docStyle += ';--content-accent-text:' + palette.surfaceAccentText;
+  if (logoUrl) docStyle += ';--logo-h:' + logoH + 'px';
+  if (hasEnhancedBlocks) {
+    var darkPaper = isDarkHex(paperBg);
+    docStyle += ';--callout-warn:' + (darkPaper ? '#fbbf24' : '#b45309') + ';--callout-caution:' + (darkPaper ? '#f87171' : '#b91c1c');
+  }
 
-  return { inputNotices: palette.inputNotices, surfaceAccentText: palette.surfaceAccentText, isStyledTheme: isStyledTheme, pages: out, docStyle: docStyle, pageCount: total, mdSource: docToMarkdown(d) };
+  var patch = { inputNotices: notices, surfaceAccentText: palette.surfaceAccentText, isStyledTheme: isStyledTheme, pages: out, docStyle: docStyle, pageCount: total, mdSource: docToMarkdown(d) };
+  if (hasHeader) patch.hasHeader = true;
+  if (isHeroLayout || hasEnhancedBlocks || Boolean(runningHeader) || headerKicker || docMeta || heroSubtitle || heroImageUrl || coverBackdropUrl || logoSize !== 'standard' || logoPosition !== 'left') {
+    patch.hasEnhancedLayout = true;
+  }
+  if (hasCustomBullet) patch.bulletStyleAttr = bulletStyle;
+  if (runningHeader) patch.hasRunningHeader = true;
+  return patch;
 }
 
 function onInit(ctx) { return compute(ctx.model); }
@@ -637,3 +1285,35 @@ async function toolSurface(values, aliases, model, pageGround) {
   return result;
 }
 // === /lolly:shared tool-surface ===
+
+// === lolly:shared brand-logo - generated from community/_shared/brand-logo.js; edit there and run pnpm run sync:shared ===
+// Resolve only slots declared by the active design system. Catalogue tags describe
+// available artwork; they do not say which identity the person selected.
+async function resolveBrandLogo(dark, mono) {
+  if (!host.tokens || !host.tokens.resolve || !host.assets || !host.assets.get) return null;
+  var suffix = dark ? '-reverse' : '';
+  var treatments = mono ? ['mono', 'primary'] : ['primary', 'mono'];
+  for (var t = 0; t < treatments.length; t++) {
+    for (var o = 0; o < 2; o++) {
+      var variant = (o ? 'vertical-' : 'horizontal-') + treatments[t] + suffix;
+      try {
+        var id = await host.tokens.resolve('{asset.logo.' + variant + '}');
+        if (typeof id !== 'string' || !id.trim() || id.indexOf('{') !== -1) continue;
+        var asset = await host.assets.get(id);
+        if (asset && typeof asset.url === 'string' && asset.url) return asset;
+      } catch { /* Try another declared slot on the same background. */ }
+    }
+  }
+  return null;
+}
+
+var _lastBrandLogoWarning = '';
+function brandLogoWarning(missing) {
+  var message = missing
+    ? 'A logo for this background is unavailable in the active design system. Add a matching mark in Logos, or turn off the logo.'
+    : '';
+  if (message && message !== _lastBrandLogoWarning && host.log) host.log('warn', message);
+  _lastBrandLogoWarning = message;
+  return message;
+}
+// === /lolly:shared brand-logo ===

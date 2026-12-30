@@ -1,44 +1,59 @@
 ---
 name: lolly-doc-studio
-description: "Operate the Lolly Doc Studio tool (doc-studio) using its declared inputs and supported output formats."
+description: Render branded multi-page PDF, DOCX, ODT, HTML and Markdown documents from plain Markdown or ProseMirror JSON using the active design system's fonts, colours and logo.
 ---
 
 # Doc Studio
 
-Tool ID: `doc-studio`. Tool version: `1.6.0`. Engine range: `^1.358.0`.
+Use Doc Studio (`doc-studio`) when another skill or agent needs deterministic,
+on-brand documents instead of hand-authored HTML, CSS, SVG or placeholder brand
+pills. Your skill writes plain Markdown; Doc Studio applies the active design
+system's typography, palette, spacing, page margins, running footer and optional
+page-1 brand logo.
 
-Write a multi-page document on the canvas - rich text, headings, tables and inserted Lolly renders that flow onto pages and export as a PDF.
+Read [the document workflow](skill/workflow.md) for MCP and CLI examples,
+theme presets and verification checks. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right document tool
 
-Declared output formats: pdf, pptx, svg, penpot, md, docx, odt, html, svgz. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Multi-page runbook, spec, report or guide (`pdf`, `docx`, `odt`, `html`, `md`, `pptx`, `svg`) | `doc-studio` |
+| One-page memo or summary sheet (`pdf`, `png`, `svg`, `html`) | `brief` |
+| Slide deck from Markdown (`pptx`, `pdf`, `png`, `html`) | `deck-studio` |
 
-Required host APIs: none. Device capabilities: none.
+## Rules for repeatable output
 
-## Inputs
+- Pass source text in `markdown` (CLI `--markdown=...` or MCP `inputs.markdown`).
+  When `markdown` is non-empty, it replaces `content` and populates headings,
+  paragraphs, inline formatting, nested lists, task lists (`- [x]` / `- [ ]`),
+  fenced code blocks, blockquotes, callouts (`> [!NOTE]`, `> [!WARNING]`,
+  `> [!CAUTION]`, `> [!TIP]`, `> [!IMPORTANT]`), horizontal rules, pipe tables,
+  image placeholders (`![Label](placeholder:16x9)` or `![Label]()`), explicit
+  page breaks (`<!-- pagebreak -->`) and safe links or images.
+- Choose `pageLayout` (`standard`, `header-band`, `hero-split`, `cover-page`)
+  with optional `headerKicker`, `heroSubtitle`, `docMeta`, `runningHeader`,
+  `heroImage`, `heroImageFit`, `heroCaption`, `coverBackdrop` (decorative brand
+  pattern strip) and `showPlaceholders` (dashed wireframe slots when artwork is
+  not supplied yet).
+- Choose `bulletStyle` (`default`, `dot`, `square`, `dash`, `diamond`,
+  `chevron`, `arrow`, `check`, or `icon`). With `bulletStyle: "icon"`, pass any
+  active design system icon id in `bulletIcon` (never invent ids; read
+  `lolly://assets` first).
+- Leave `docTitle` empty (or at the default) to infer the running footer title
+  from the first `# Heading`, or pass `docTitle` explicitly to override.
+- Set `brandLogo: true` (plus optional `logoSize` and `logoPosition`) to show
+  the active design system's declared logo on page 1. Never invent placeholder
+  pills or hardcode hex colours when a brand token exists. Read
+  `lolly://design-system/skills` for brand standards.
+- Set `docDate` (for example `2026-12-30`) to add a tabular date line in the
+  page-1 header.
+- Pick `theme: "technical"` and `font: "SUSE Mono"` (or the brand's mono face)
+  for engineering runbooks and operational guides; `sanctuary`, `editorial` and
+  `swiss` cover reports, features and specifications.
+- Export `pdf` for distribution and `md` for clean, normalised Markdown output.
 
-| ID | Type | URL alias |
-| --- | --- | --- |
-| pageSize | select |  |
-| docTitle | text |  |
-| sourceAuthor | text |  |
-| font | select |  |
-| accent | color |  |
-| theme | select |  |
-| pageNumbers | boolean |  |
-| columns | select | col |
-| content | longtext |  |
-| width | number |  |
-| height | number |  |
-| ground | select |  |
-| density | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+Describe the connected tool with `lolly_describe_tool` before sending inputs.
+Check `warnings` and any `notices` (for example a missing logo for the selected
+paper background), and inspect rendered pages before delivery.
