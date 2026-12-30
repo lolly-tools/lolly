@@ -26,8 +26,8 @@ Cincisprezece fonturi, toate din Google Fonts, la un commit fixat. Fiecare fiși
 
 Fiecare font păstrează toate grosimile de pe axa sa de grosime, deci un titlu aldin în chineză, japoneză sau coreeană este aldin. Fonturile Noto Sans au axa de lățime fixată la normal, ceea ce înjumătățește fiecare fișier. Fonturile chinezești, japoneze și coreene nu au axă de lățime. Noto Sans este împărțit după sistemul de scriere, deci un cuvânt chirilic descarcă doar literele chirilice. Contururile rămân neschimbate față de sursa originală.
 
-::: details Unde se află fonturile și cum sunt construite
-Fonturile se află într-un singur folder comun, `community/fallback-fonts`, servit fiecărui sistem de design din `/catalog/packs/fallback-fonts/`, la fel ca seturile de emoji. `scripts/import-fallback-fonts.ts` construiește fișierele din fonturile originale fixate în `scripts/data/fallback-fonts.json`, verifică fiecare fișier original față de SHA-256 înregistrat și scrie textele licențelor lângă fonturi.
+::: details Unde sunt fonturile și cum sunt construite
+Fonturile sunt într-un singur folder comun, `community/fallback-fonts`, servit fiecărui sistem de design de la `/catalog/packs/fallback-fonts/`, la fel ca seturile de emoji. `scripts/import-fallback-fonts.ts` construiește fișierele din fonturile originale fixate în `scripts/data/fallback-fonts.json`, verifică fiecare fișier original față de SHA-256 înregistrat și scrie textele licențelor lângă fonturi.
 :::
 
 <!--i:eti-globe-->
@@ -44,19 +44,19 @@ Aceste patru fonturi omit literele latine, grecești și chirilice, pe care le d
 
 Chineza, japoneza și coreeana au majoritatea caracterelor în comun, dar desenează multe dintre ele diferit. 直, de exemplu, se scrie într-un fel în chineză și în altul în japoneză. Un segment de text își ia toate caracterele comune dintr-un singur font dintre acestea, niciodată din două. Lolly alege acel font în această ordine:
 
-1. Limba segmentului, din `lang` al elementului său sau al celui mai apropiat element care îl înconjoară în document. O setare de limbă a instrumentului, precum Language din instrumentul de certificate, o stabilește. Limba interfeței Lolly și limba sistemului de design nu contează, deci un document se exportă la fel pentru toți.
-2. Sistemul de scriere al segmentului: kana înseamnă japoneză, iar Hangul înseamnă coreeană. Când segmentul nu are niciuna, Lolly citește documentul, deci un titlu format doar din kanji într-un document japonez este desenat în japoneză. Un document cu kana și Hangul nu stabilește nimic la acest pas.
-3. Un caracter pe care îl folosește doar chineza tradițională, precum 體 sau 說, în segment sau, în lipsa lui, în document, înseamnă chineză tradițională, cu excepția cazului în care același text conține și unul pe care îl folosește doar chineza simplificată.
-4. Altfel, chineză simplificată.
+1. Limba segmentului, din `lang` al elementului lui sau al celui mai apropiat element care îl înconjoară în document. O stabilește setarea de limbă a unui instrument, precum Language din certificat. Limba interfeței Lolly și limba sistemului de design nu contează, deci un document se exportă la fel pentru toți.
+2. Sistemul de scriere al segmentului: kana înseamnă japoneză, iar Hangul înseamnă coreeană. Când segmentul nu are niciunul, Lolly citește documentul, deci un titlu doar cu kanji dintr-un document japonez se desenează în japoneză. Un document cu kana și Hangul nu stabilește nimic la acest pas.
+3. Un caracter pe care îl folosește doar chineza tradițională, precum 體 sau 說, aflat în segment sau, dacă nu, în document, înseamnă chineză tradițională, în afară de cazul în care același text are și unul folosit doar de chineza simplificată.
+4. În rest, chineză simplificată.
 
 Un caracter care lipsește din fontul ales nu este luat niciodată din unul dintre celelalte trei. Rămâne o imagine. Caracterele kana sau Hangul care lipsesc din fontul ales, precum cuvinte coreene într-o linie marcată ca japoneză, pot proveni totuși din fontul japonez sau coreean, dar doar când acel font nu ar desena niciun caracter comun al liniei.
 
-Pe pagină, un canvas care conține două dintre aceste limbi listează ambele fonturi, iar browserul desenează caracterele comune cu primul. Exportul desenează fiecare segment cu fontul său.
+Pe pagină, o pânză cu două dintre aceste limbi are ambele fonturi în listă, iar browserul desenează caracterele comune cu primul. Exportul desenează fiecare segment cu fontul lui.
 
 <!--i:eti-download-->
 ## Când se descarcă un font
 
-Nu se descarcă nimic până când un document nu conține un caracter pe care niciun font al sistemului său de design nu îl poate desena. Un simbol într-o linie în engleză, precum ★ sau ※, nu descarcă niciodată un font chinezesc, japonez sau coreean.
+Nu se descarcă nimic până când un document nu are un caracter pe care niciun font din sistemul lui de design nu îl poate desena. Un simbol dintr-un rând în engleză, precum ★ sau ※, nu descarcă niciodată un font chinezesc, japonez sau coreean.
 
 Prima dată când un document are nevoie de un font de rezervă, Lolly descarcă doar acel font și îl păstrează pe dispozitivul tău. Un document japonez descarcă doar fontul japonez, de 2.2 MB, iar unul în chineză tradițională descarcă fontul tradițional de 3.8 MB. De atunci, sistemul de scriere se desenează offline, iar fontul rămâne când catalogul este curățat. Fontul este păstrat cu fișierele catalogului, niciodată printre fonturile încărcate de tine, și nu apare în lista de fonturi a brandului tău.
 
@@ -65,11 +65,11 @@ Linia de comandă, aplicația de terminal și serverul MCP citesc aceleași fiș
 <!--i:eti-eye-->
 ## Pe pagină și în export
 
-Pagina folosește același font de rezervă ca exportul, deci o linie care conține asemenea litere are aceeași lățime în ambele. Doar pe acel canvas, Lolly adaugă fontul de rezervă după fonturile proprii ale sistemului de design și înaintea oricărui font de sistem. Un instrument care își setează propria listă de fonturi, în stilurile sale sau pe elementele sale, primește fontul de rezervă în același loc. Un canvas acoperit de sistemul de design își păstrează lista de fonturi neschimbată.
+Pagina folosește același font de rezervă ca exportul, deci un rând cu astfel de litere are aceeași lățime în ambele. Doar pe acea pânză, Lolly adaugă fontul de rezervă după fonturile sistemului de design și înaintea oricărui font de sistem. Un instrument care își setează propria listă de fonturi, în stiluri sau pe elemente, primește fontul de rezervă în același loc. O pânză pe care o acoperă sistemul de design își păstrează lista de fonturi neschimbată.
 
 Pagina lasă o listă de fonturi neschimbată când începe cu un font de sistem, precum `system-ui` sau Helvetica, deoarece exportul desenează acel text cu fonturile sistemului de design, iar pagina nu.
 
-Într-un PDF, cuvintele devin contururi în fontul de rezervă indiferent de setarea textului, deoarece textul live din PDF nu poate conține un sistem de scriere care lipsește din fontul încorporat. În SVG, EMF, EPS, DXF și WMF devin contururi ori de câte ori textul este convertit în contururi. Cu textul păstrat live, fonturile proprii ale cititorului le desenează. Când un font de rezervă a desenat o parte dintr-un export, panoul de export arată o notă precum:
+Într-un PDF, cuvintele devin contururi în fontul de rezervă la orice setare de text, pentru că textul editabil din PDF nu poate arăta un sistem de scriere care lipsește din fontul încorporat. În SVG, EMF, EPS, DXF și WMF devin contururi de fiecare dată când textul este transformat în contururi. Când textul rămâne text, îl desenează fonturile cititorului. Când un font de rezervă a desenat o parte din export, panoul de export arată o notă precum:
 
 > Textul japonez este desenat cu Noto Sans JP, deoarece fonturile acestui sistem de design nu au acele litere.
 
@@ -78,12 +78,12 @@ Linia de comandă afișează aceeași propoziție ca notă.
 <!--i:eti-image-->
 ## Ce rămâne o imagine
 
-Un caracter din afara celor patru seturi naționale, precum 𠮷 sau un caracter suplimentar din Hong Kong, nu are font de rezervă. Caracterele rare precum 𠮷, caracterele adăugate pentru Hong Kong prin setul său suplimentar și sistemele de scriere fără font de rezervă, precum tamil, etiopian sau siriac, sunt toate tratate la fel. Nici un sistem de scriere precum tamil, etiopian sau siriac nu are font de rezervă. Într-un PDF, linia care conține un asemenea text intră ca imagine la 300 dpi, iar panoul de export listează sistemele de scriere. Într-un SVG, segmentul rămâne text live, pe care îl desenează fonturile proprii ale cititorului.
+Un caracter din afara celor patru seturi naționale, precum 𠮷 sau un caracter suplimentar pentru Hong Kong, nu are font de rezervă. Într-un PDF, rândul cu un astfel de text intră ca imagine de 300 dpi, iar panoul de export arată sistemele de scriere. Într-un SVG, segmentul rămâne text, pe care îl desenează fonturile cititorului.
 
 ::: details În exporturile EPS, WMF și EMF
 Un EPS, un WMF sau un EMF cu **Outline fonts** activat nu are text live la care să recurgă, deci segmentul intră tot ca imagine la 300 dpi. Imaginea aplică culoarea textului doar acolo unde sunt literele, astfel încât fundalul să se vadă prin ea. Panoul de export listează sistemele de scriere. O imagine este desenată doar drept, deci un segment rotit sau înclinat oprește exportul cu un mesaj care citează segmentul. Într-un WMF sau EMF, imaginea este o pereche de operații bitmap, o mască și o aplicare de culoare. Microsoft Office și LibreOffice le desenează așa cum trebuie. O aplicație care le ignoră, precum Inkscape, arată cuvintele pe o casetă albă.
 
-Un EMF cu **Outline fonts** dezactivat păstrează un asemenea segment ca text live, pe care îl desenează fonturile proprii ale cititorului. Excepția este un segment pe care textul live EMF nu îl poate conține, precum textul cu spațiere între litere. Lolly transformă acel segment în contururi, deci un segment pe care niciun font nu îl poate desena intră și acolo ca imagine.
+Un EMF cu **Fonturi contur** dezactivat păstrează un astfel de segment ca text, pe care îl desenează fonturile cititorului. Excepția este un segment pe care textul EMF nu îl poate reproduce, precum textul cu spațiere între litere. Lolly transformă acel segment în contururi, deci un segment pe care nu îl poate desena niciun font intră și acolo ca imagine.
 :::
 
 ::: warning Un export DXF se oprește la textul pe care niciun font nu îl poate desena
@@ -98,6 +98,6 @@ Cardul **Before you export** din Lolly Design și verificările `render` ale `lo
 <!--i:eti-stamp-->
 ## Licențe și atribuiri
 
-Fiecare font de rezervă este sub SIL Open Font License 1.1. Fiecare intrare din catalog înregistrează acea licență cu un hash al textului licenței, deci regulile privind drepturile din [Drepturi de creație și atribuiri](/info/creative-rights.html) citesc licența ca pe cea a oricărui alt font. Textele licențelor se află lângă fonturi. Fișierele Noto Sans nu declară niciun Reserved Font Name. Fonturile chinezești, japoneze și coreene aparțin Adobe și rezervă numele Source. Fișierele reduse își păstrează numele Noto, care nu folosesc acel nume.
+Toate fonturile de rezervă sunt sub SIL Open Font License 1.1. Fiecare intrare din catalog înregistrează licența cu un hash al textului ei, deci regulile din [Drepturi creative și credite](/info/creative-rights.html) citesc licența ca pe cea a oricărui alt font. Textele licențelor sunt lângă fonturi. Fișierele Noto Sans nu au un Reserved Font Name. Fonturile pentru chineză, japoneză și coreeană sunt ale Adobe și rezervă numele Source. Fișierele reduse își păstrează numele Noto, care nu folosesc acel nume.
 
-Licența spune că termenii ei nu se aplică documentelor realizate cu fonturile. Un export conține doar contururile literelor pe care le folosește, la fel ca în cazul fonturilor proprii ale sistemului de design. Lolly nu adaugă niciun program de font, nicio linie de atribuire și nicio intrare nouă în certificatul de conținut pentru un font de rezervă.
+Termenii licenței nu se aplică documentelor făcute cu aceste fonturi. Un export conține doar contururile literelor pe care le folosește, la fel ca la fonturile sistemului de design. Pentru un font de rezervă, Lolly nu adaugă niciun program de font, nicio linie de credit și nicio intrare nouă în Content Credentials.

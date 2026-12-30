@@ -1,8 +1,8 @@
 # Lolly dan portal jenama
 
-_Kedudukan produk dikemas kini: 31 Oktober 2026. Contoh keupayaan vendor disemak: 28 September 2026._
+Anda boleh menggunakan Lolly dengan portal jenama yang sudah ada di organisasi anda, seperti Bynder, Frontify, Marq atau Brandfolder. Portal menyimpan aset yang diluluskan, dan orang membuat fail baharu dalam Lolly. Lolly Work menambah log masuk, semakan dan peraturan pada pelayan anda sendiri.
 
-Jika organisasi anda menyimpan aset yang diluluskan dalam Bynder, Frontify, Marq atau Brandfolder, halaman ini membandingkan portal itu dengan Lolly bersama Lolly Work. Ia meliputi cara orang mencari aset jenama dan cara mereka membuat fail baharu daripadanya.
+_Kedudukan produk dikemas kini: 31 Oktober 2026. Contoh keupayaan vendor disemak: 28 September 2026._
 
 <!--i:eti-folder-shared-->
 ## Mengekalkan portal sedia ada anda

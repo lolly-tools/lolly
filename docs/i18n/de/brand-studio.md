@@ -2,506 +2,426 @@
 
 <a id="design-system-setup"></a>
 
-**Lolly Design System Setup** unter `#/start` enthält Ihr Logo, Ihre Farben und Ihre Schriften. Jedes Tool, jede Seite und jeder Export zeichnet damit.
+Fügen Sie Ihr Logo, Ihre Farben und Schriften hinzu, und jedes Lolly-Tool verwendet sie. [Design System Setup öffnen](/#/start).
 
-Ziehen Sie ein Logo hinein, und Lolly liest seine Farben aus. Wählen Sie eine Schrift oder ziehen Sie die Schriftdatei hinein, die Ihr Unternehmen lizenziert hat. Jede Änderung erscheint sofort in der gesamten App. Ihr Logo, Ihre Schriften und Tokens bleiben auf diesem Gerät. Nur die Auswahl einer Google Font stellt eine Verbindung nach außen her: Lolly fragt zuerst und lädt die Schriftfamilie dann einmal herunter.
+![Der Bereich „Farben“ mit Lolly Demo: links die Palette, rechts ein Poster in diesen Farben](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&localize=1&dark=1&filename=brand-colours)
 
-Geben Sie dem Designsystem einen Namen und drücken Sie **Export**, um eine `.lolly`-Datei zu erhalten. Bewahren Sie die Datei auf, öffnen Sie sie auf einem anderen Gerät oder geben Sie sie an eine Kollegin oder einen Kollegen weiter. [Lolly Settings](/info/dashboard.html#design-system) zeigt das aktive System schreibgeschützt; sein Deckblatt verlinkt zum Bearbeiten zurück hierher.
+<!--i:eti-checklist-->
+## Mit einem sinnvollen Schritt beginnen
 
-<!--i:eti-clock-->
-## In fünf Minuten an Ihre Wünsche anpassen
-
-::: timeline
-- <!--i:upload--> **Ziehen Sie Ihr Logo** auf die Ablagefläche in **Logos**. Lolly liest seine Form und seine Farben aus.
-- <!--i:palette--> **Use these colours.** Die Hauptfarbe des Logos wird Ihre Primärfarbe, und ein dunkler Neutralton aus dem Logo wird Ihre Textfarbe.
-- <!--i:font--> **Choose a face** in **Type**: eine Google Font oder eine Schriftdatei, die Ihnen gehört.
-- <!--i:pentool--> **Benennen Sie das System.** Ihre erste Änderung erstellt Ihr eigenes Designsystem, und Lolly fragt einmal nach seinem Namen.
-- <!--i:download--> **Export** schreibt das gesamte System als eine Datei `LollyBrand-….lolly`.
+::: steps
+- <!--i:eti-image--> **[Logo hinzufügen](#logos)** Lolly listet seine Farben auf, und Sie wählen die Hauptfarbe.
+- <!--i:eti-palette--> **[Farben hinzufügen](#the-first-colour)** Fügen Sie sie ein, wählen Sie sie aus oder übernehmen Sie sie aus einem Bild.
+- <!--i:eti-type--> **[Schrift wählen](#type)** Verwenden Sie eine Google Font oder Ihre eigene Schriftdatei.
+- <!--i:eti-download--> **[Exportieren](#move-a-brand-between-devices)** Speichern Sie das ganze Designsystem als eine Datei.
 :::
 
-Die Leiste oben im Studio zeigt den Namen des Designsystems als bearbeitbares Feld. **Enter** übernimmt einen neuen Namen, und **Escape** stellt den alten wieder her. Wenn bei Ihrer ersten Änderung **What is this design system called?** erscheint, trägt Lolly die Wörter aus Ihrem Logo ein, sofern es welche enthält. **Save name** behält den Namen; **Not now** behält einen Platzhalter, bis Sie einen Namen in die Leiste eingeben. Der Name bezeichnet das System in Settings und beim Wechseln und ist der Name der Datei, die **Export** schreibt.
+Jeder Schritt ist optional, in beliebiger Reihenfolge. [Probieren Sie eine Karte aus](/#/tool/card), um Ihre Einstellungen in einem Design zu sehen. Wenn Sie Markenrichtlinien haben, beginnen Sie mit [Von Markenrichtlinien zum Designsystem](/info/onboard-a-brand.html).
 
-<!--i:eti-grid-->
-## Die Bereiche
-
-Das Studio besteht aus Bereichen ohne feste Reihenfolge. Kein Bereich setzt einen anderen voraus. Auf einem Desktop-Bildschirm stehen die Bereiche in einer Reihe unter der Leiste. Auf einem Smartphone wandern sie in eine Leiste am unteren Rand; der geöffnete Bereich wird in die Ansicht gescrollt. Das Paletten-Panel und die Ablage öffnen sich über dieser Leiste, und die Leiste weicht während der Eingabe aus. Mit der Tastatur erreichen Sie die Reihe mit einem Tab-Stopp; die Pfeiltasten, Pos1 und Ende wechseln zwischen den Bereichen.
-
-![Die Leiste des Studios und seine Bereiche: Board, Colours, Type, Logos, Tokens, Files, Sound, Rules und Skills](/t/url-shot?url=%2F%23%2Fstart&width=1440&height=900&dpi=192&waitMs=1600&cropSelector=.ds-top&waitSelector=.ds-room-nav&format=svg&walker=1&localize=1&dark=1&filename=brand-studio&try=1)
-
-| Bereich | Was Sie dort tun | Link-Schlüssel |
-|---|---|---|
-| **Board** | Sehen, was das System enthält, mit Zugang zu jedem Bereich | `overview` |
-| **Colours** | Farben hinzufügen, ihnen Rollen zuweisen, Abstufungen und eine Palette erstellen | `color` |
-| **Type** | Die vier Schriften wählen, die die App, die Tools und jeder Export verwenden | `type` |
-| **Logos** | Ihre Zeichen in jeder Ausrichtung und Ausführung platzieren | `logos` |
-| **Tokens** | Ecken, Abstände, Schatten und alle anderen benannten Werte | `tokens` |
-| **Files** | Die Bilder, Audio- und Bewegungsdateien Ihrer Marke | `catalogue` |
-| **Sound** | Klangidentität, Musik für verschiedene Zwecke und den Bezug zur Stimme gestalten | `sound` |
-| **Writing** | Bevorzugte und zu vermeidende Wörter, Namen, Satzlänge und Beispiele für den Tonfall. | `voice` |
-| **Rules** | Die Regeln Ihrer Marke, an echten Beispielen geprüft | `usage` |
-| **Skills** | Die schriftlichen Standards der Marke für Menschen und Agenten, zum Lesen und Herunterladen | `skills` |
-
-Verlinken Sie einen Bereich mit `#/start?area=<key>`. Die Bereichsschlüssel sind dauerhaft, daher behält Files `catalogue`, Board behält `overview` und Rules behält `usage`. `?tab=` funktioniert weiterhin als älterer Alias. Ein unbekannter Schlüssel öffnet Board.
-
-Die **Leiste** enthält Aktionen für das gesamte System. **Add from…** importiert eine Marke ([Eine Marke importieren](#bring-a-brand-in)). **Tray** enthält, was ein Scan gefunden hat und Sie noch nicht hinzugefügt haben. **Export** schreibt das System als eine Datei. **More** enthält **Tokens (.json)**, **Fonts for Linux (.rpm)**, **Versions & publishing**, **Restore brand settings** und **Design systems**, das die Liste in Settings öffnet, in der Sie wechseln ([Ihr Designsystem aufbewahren und übertragen](#keep-and-move-your-design-system)). Jede Aktion erscheint, sobald es etwas gibt, worauf sie sich anwenden lässt. Auf einem Smartphone wandert **Add from…** in **More**, und **Export** erscheint als Symbol.
-
-Solange das Designsystem das mit der App gelieferte ist, beginnt die Leiste mit **Make it yours**, einem Menü mit **Find a look**, **Add from…** und **Pick a colour**. Sobald Sie ein eigenes System haben, nimmt **Export** diesen Platz wieder ein.
-
-<!--i:eti-clipboard-->
-## Board
-
-Solange noch nichts ausgewählt ist, bietet Board vier Einstiegsmöglichkeiten. **Start from a reference** öffnet die Quellenauswahl für ein Logo, einen Screenshot, eine Webseite oder eine Designdatei. **Pick a colour**, **Choose a face** und **Add a logo** öffnen die jeweiligen Steuerelemente. Das Öffnen speichert nichts. Darunter bietet **Find a look** fertige Farben und Schriften zum Ausprobieren, und **Explore the tools** steht von Anfang an bereit.
-
-Sobald Sie etwas Eigenes haben, zeigt Board Ihren Bestand, Ihre eigenen Anzahlen zuerst. Colours nennt die Anzahl der Farben, mit einem dezenten `· N starter` für übernommene Farben. Die Leiste zeigt Ihre Farben, dann eine Haarlinie und anschließend die verblassten Ausgangsfarben. Colourways zeigt jede Farbvariante als kleine Kachel in ihrer Leitfarbe. Type listet jede Rolle auf und setzt jede Familie in ihrer eigenen Schrift (*Inter for headings*, mit *Starter for the rest* in der Zeile darunter). Logos nennt die Anzahl der belegten Plätze (oder **Not set**), Tokens zeigt den Eckenradius und Files meldet **Nothing yet**, solange die Bibliothek leer ist. Jeder Block öffnet seinen Bereich.
-
-Ein bearbeitbares Designsystem, das mit der App geliefert wurde, etwa Lolly Demo, zeigt von Anfang an seine Farben, Farbvarianten, Schriften und Zeichen auf Board, mit einer Kennzeichnung **Came with this app** neben der Überschrift. Darüber bietet **Start here** die Optionen **Find a look**, **Add from…** und **Pick a colour**.
-
-### Ausgangswerte und Ihre Auswahl
-
-In jedem Bereich kennzeichnet **Starter** alles, was mit der App geliefert wurde und niemand ausgewählt hat. Eine neue Installation enthält keine Farbe, nur eine neutrale Abstufung von Druckschwarz bis Papierweiß, damit Hintergründe, Text und Haarlinien schon vor einer Auswahl gerendert werden können.
-
-::: cols
-## Starter
-
-- Mit der App geliefert: die Neutraltöne von Druckschwarz bis Papierweiß, die Ausgangsschriften und der standardmäßige Eckenradius.
-- Dezent, mit einer Kennzeichnung **Starter** und ohne Farbtönung.
-- Zählt nicht zu Ihren Farben. Die Neutraltöne liegen in **Tokens** als **Neutrals · starter · 9**, und **Open** zeigt sie in Colours als eine eingeklappte Gruppe (`#/start?area=color&group=neutral`).
-- Eine Rolle, die eine Ausgangsfarbe verwendet, zeigt *"Starter Paper stands in"*, mit **Choose…** in ihrer Auswahl.
-
-## Ihre Auswahl
-
-- Von Ihnen ausgewählt oder installiert.
-- In voller Intensität und mit einer getönten Karte, wenn Sie eine Schrift installiert haben.
-- Auf Board und in Tokens mitgezählt.
-- Eine Rolle, die einer anderen folgt, zeigt **↳ follows Primary**.
+::: try business-card doors-post studio-door-sign
 :::
-
-Übernommenes Material hat nie einen gestrichelten Rahmen. Ein gestrichelter Rahmen kennzeichnet eine Ablagefläche.
 
 <!--i:eti-shapes-->
 ## Logos
 
-Die Ablagefläche oben, **"Drop marks here, or choose several at once"**, nimmt beliebig viele Dateien auf. Lolly liest aus jeder Datei ihre Form und ihre Farbe aus. Die Datei wartet dann unter **Waiting for a slot** als Chip, der ihr Aussehen beschreibt, etwa *"Looks like the Horizontal primary"*, mit dem verwendeten Messwert und einer Schaltfläche **Place** (**Replace**, wenn der Platz belegt ist). Wenn Lolly unsicher ist, sagt der Chip das und bietet **Change slot** mit allen acht Plätzen an. Nichts wird platziert, bis Sie eine Schaltfläche drücken.
+Legen Sie Ihre Logodateien im Bereich **Logos** ab. Lolly schlägt für jede Datei einen Platz vor. Drücken Sie zum Bestätigen **Platzieren**.
 
-Bei einem Zeichen mit überflüssigem Leerraum wird zuerst ein Zuschnitt angeboten. Beantworten Sie das Angebot oder drücken Sie Escape, um das unveränderte Original zu platzieren. Wenn ein Zeichen einen leeren verwandten Platz belegen kann, bietet der Bereich die abgeleitete **mono**- oder **reverse**-Version als Chip mit der Kennzeichnung *Generated* an.
+Es gibt acht optionale Plätze: horizontal und vertikal, jeweils als Hauptversion, negativ, einfarbig und einfarbig negativ. Wenn Lolly **Welche Farbe ist die Hauptfarbe?** fragt, wählen Sie eine und drücken **Diese Farben verwenden**.
 
-Jedes Zeichen kommt in ein Raster aus acht optionalen Plätzen, je einer pro **Ausrichtung** und **Ausführung**:
-
-- **Ausrichtungen:** Horizontal (Wortmarke und Symbol in einer Reihe) und Vertical (übereinander, für quadratische und hohe Flächen).
-- **Ausführungen:** Primary, Primary reverse (für dunkle Hintergründe), Mono (einfarbig) und Mono reverse.
-
-Eine Gruppe ohne Zeichen klappt auf eine Zeile zusammen; öffnen Sie sie, um ihre Plätze zu sehen. Klicken Sie auf einen Platz, um eine PNG-, SVG-, JPEG- oder WebP-Datei hinzuzufügen, oder auf einen belegten Platz, um das Zeichen zu ersetzen. Ein leerer Platz nimmt auch eine hineingezogene Datei auf. Horizontale Zeichen liegen in breiten Kacheln, vertikale in quadratischen, jeweils auf dem Hintergrund, für den sie erstellt wurden, mit einem Freiraum von einem Viertel ihrer Höhe. Alles bleibt auf diesem Gerät.
-
-![Die Logoplätze mit geöffneten Gruppen Horizontal und Vertical: jede Ausführung hat ihren eigenen Platz, und jeder Platz ist optional](/t/url-shot?url=%2F%23%2Fstart%3Ftab%3Dlogos&system=new-design-system&width=1440&height=1600&dpi=192&waitMs=1600&drive=click%3A.be-logo-identity%3Edetails.be-logo-group--fold%3Anot%28.be-logo-group--custom%29%3Esummary%3Bwait%3A600&cropSelector=.be-logo-grid&format=svg&walker=1&dark=1&filename=bs-logo-slots)
-
-- **Custom marks** sind Zeichen, die Ihre Marke mit einem eigenen Namen bezeichnet, etwa ein Icon, ein Wappen oder ein Favicon.
-- **Weitere Identitäten.** Eine Untermarke, ein Produkt oder eine Veranstaltung kann einen eigenen vollständigen Satz haben: Drücken Sie **+ Add another logo** und geben Sie dem Satz einen Namen. Ihr Hauptsatz heißt „Your logo“. [Markenarchitekturen](/info/brand-architectures.html) zeigt, wann Sie eine Logo-Identität verwenden sollten.
-- **Lolly liest die Farben des Logos aus.** Eine Karte unter der Ablagefläche und oben in Colours listet die Farben des Logos auf und fragt **Which is the main colour?**. Die kräftigste Farbe ist ausgewählt, nie das Weiß, auf dem das Logo exportiert wurde. **Use these colours** fügt sie Ihrer Palette hinzu und macht die Hauptfarbe zu Ihrer Primärfarbe. Wenn das Logo einen dunklen Neutralton enthält, der auf Papier gut lesbar ist, wird dieser zur Textfarbe. **Not now** lässt sie in Tray. Bei einer ganz neuen Installation wendet Lolly die wahrscheinlichste Antwort sofort an, und die Karte bietet **Undo** oder eine andere Hauptfarbe. Eine SVG-Datei liefert genaue Farben; eine PNG-, JPEG- oder WebP-Datei liefert die Farben, die einen wesentlichen Anteil des Zeichens bedecken.
+::: details Logodateien, Ränder und weitere Logos
+- **Dateitypen.** Ein Platz nimmt SVG, PNG, JPEG oder WebP. Ein SVG liefert exakte Farben. Die anderen Typen liefern die Farben, die einen großen Teil des Logos bedecken.
+- **Ein anderer Platz.** Drücken Sie **Slot wechseln**, um alle acht zu sehen. **Ersetzen** tauscht das Logo auf einem belegten Platz aus.
+- **Breite Ränder.** Lolly bietet an, sie zu beschneiden. Mit Escape behalten Sie das Original.
+- **Fehlende Versionen.** Lolly kann für einen leeren Platz eine einfarbige oder negative Version erstellen. Das Angebot ist mit *Generated* gekennzeichnet.
+- **Benutzerdefinierte Marken** sind für ein Symbol, ein Wappen oder ein Favicon.
+- **Ein weiterer Logosatz.** Drücken Sie **+ Weiteres Logo hinzufügen** für eine Untermarke, ein Produkt oder eine Veranstaltung. [Markenarchitekturen](/info/brand-architectures.html) zeigt, wann sich das lohnt.
+- **Farben aus dem Logo.** Die Hauptfarbe wird Ihre Primärfarbe. Eine dunkle neutrale Farbe wird die Textfarbe. **Jetzt nicht** lässt die Farben in der **Ablage**. Bei einer neuen Installation übernimmt Lolly die wahrscheinlichste Farbe sofort und bietet **Rückgängig** an.
+:::
 
 <!--i:eti-palette-->
 ## Farben
 
-Der Bereich wächst mit dem Designsystem. Beim ersten Besuch steht eine Entscheidung an; mit der Palette erscheinen weitere Steuerelemente.
-
 ### Die erste Farbe
 
-Ein System ohne eigene Farben zeigt die Ausgangsneutraltöne in einer eigenen geöffneten Gruppe. Oben im Bereich liegt ein gestrichelt umrandetes Feld zum Einfügen und Ablegen: ein großer Chip und ein Feld. Ziehen Sie ein Bild oder eine Farbliste an eine beliebige Stelle des Feldes, und Lolly liest die Farben aus.
+Verwenden Sie das Feld oben im Bereich **Farben**.
 
-- **Der Chip ist der Farbwähler.** **Pick a colour** öffnet die OKLCH-Karte des Studios mit dem Inhalt des Feldes als Ausgangswert. Die Karte zeigt zuerst den Namen und den Hex-Wert der Farbe. Die Farbräume, das Farbrad, die vier Drehregler und Alpha liegen unter **Fine-tune**, und **Cancel** und **Add colour** stehen unten. Nichts gelangt ins System, bis Sie **Add colour** drücken.
-- **Das Feld nimmt jede Schreibweise an**: `#e0452b`, `rgb(224 69 43)`, `oklch(58% .19 32)` oder einen Farbnamen. Eine eingefügte Liste wird zu einer Reihe von Chips, die Sie einzeln oder mit **Add all** hinzufügen können.
-- **Zwei weitere Wege.** **Pick a colour from the screen** verwendet die Pipette, sofern der Browser eine bietet, und **Take colours from an image** liest einen Screenshot oder ein Foto auf diesem Gerät aus.
-- **Add ist nie deaktiviert.** Wenn das Feld leer ist, öffnet es den Farbwähler; bei Text, den es nicht lesen kann, weist eine Zeile unter dem Feld darauf hin.
+- **Fügen** Sie einen Hex-, `rgb()`- oder `oklch()`-Wert, einen Farbnamen oder eine ganze Liste ein und drücken Sie **Hinzufügen**.
+- **Farbe auswählen** geht über das Farbfeld oder direkt vom Bildschirm, wenn Ihr Browser eine Pipette hat.
+- **Legen Sie ein Bild ab**, um seine Farben zu übernehmen. Das Bild bleibt auf diesem Gerät.
 
-Ihre erste Farbe wird die **Primärfarbe**. Ein Chip bestätigt die Änderung, etwa *"Primary is now Vivid Violet"*, mit **Fine-tune** zum Anpassen der Farbe.
-
-
-### Wenn die Palette wächst
-
-Auf einem breiten Bildschirm stehen Ihre Farben neben einer Vorschau **In context**, auf einem kleineren über ihr. Die Vorschau zeigt ein Poster, ein Diagramm oder eine Karte der Oberfläche in Ihrer Palette. Ausgangsfarben haben eine eigene Gruppe, die sich einklappt, sobald das System eigene Farben hat. Das Feld zum Einfügen und Ablegen wird zu einer kompakten Zeile. Der Kopf des Bereichs enthält keinen Export; verwenden Sie **Export** in der Leiste oder den Bereich Tokens.
-
-![Der Bereich Colours in Lolly Demo: oben die Rollen-Chips und das Feld zum Einfügen und Ablegen, darunter die Palette in einklappbaren Gruppen, jede Farbe mit ihrem Namen und Hex-Wert](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&width=1440&height=740&dpi=192&waitMs=1800&drive=click%3A%5Bdata-be-roles-fold%5D%3Esummary%3Bwait%3A500&format=svg&walker=1&localize=1&dark=1&filename=brand-colours)
-
-![Der Bereich Colours in Lolly Demo nach dem Hinzufügen einer Farbe: die Tabelle Colour roles, darunter der Chip der neuen Farbe mit Use as Lead? und Fine-tune, daneben eine Live-Vorschau der Komposition](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor%26focus%3Dpick&width=1440&height=840&dpi=192&waitMs=1800&drive=click%3A%5Bdata-be-editor-add%5D%3Bwait%3A900&format=svg&walker=1&dark=1&filename=bs-colour-first)
+Ihre erste Farbe wird die **Primärfarbe**.
 
 ### Farbrollen: wie die Farben heißen
 
-Das Designsystem gibt seinen Farben Namen und sagt, wofür jede gedacht ist; Lolly liest beides. **Colour roles** steht oben im Bereich Colours. **In context** zeigt jede Änderung sofort.
+Eine Rolle ist eine Aufgabe für eine Farbe, in Ihren eigenen Worten. Benennen Sie unter **Farbrollen** die Rolle, wählen Sie eine helle und eine dunkle Farbe und dann, wofür Tools die Rolle verwenden.
 
-![Die Tabelle Colour roles von Wefthouse, einer erfundenen Textilmarke, in deren eigenen Worten: die Farbvarianten-Chips Indigo, Madder und Weld, darunter Main, Accent, Supporting und Tertiary, jeweils mit heller und dunkler Farbe, interpretiert als Leitfarbe, Partnerfarbe und nur nach Namen, sowie Background, Text, Quiet text und Hairlines unter der Tabelle als Verwendungen, die keine Rolle erfüllt](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=wefthouse&width=2720&height=2000&dpi=192&waitMs=1800&cropSelector=%5Bdata-be-roles-fold%5D&format=svg&walker=1&dark=1&filename=bs-colour-roles)
+![Die Tabelle „Farbrollen“ für eine erfundene Textilmarke: Main, Accent, Supporting und Tertiary, jeweils mit heller Farbe, dunkler Farbe und Verwendung](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=wefthouse&width=2720&height=2000&dpi=192&waitMs=1800&drive=click%3A%5Bdata-be-roles-fold%5D%20%3E%20summary%3Bwait%3A600&cropSelector=%5Bdata-be-roles-fold%5D&format=svg&walker=1&dark=1&filename=bs-colour-roles)
 
-Die Tabelle hat vier Spalten. Auf einem Smartphone wird jede Zeile zu einer Karte, auf der Hell und Dunkel nebeneinander stehen:
-
-| Spalte | Inhalt |
+| So liest Lolly die Rolle | Verwendet für |
 |---|---|
-| **Role** | Der eigene Begriff des Designsystems, den Sie direkt bearbeiten können, und eine Zeile, die sagt, wofür die Farbe gedacht ist |
-| **Light** und **Dark** | Die Farbe in diesem Look für die gewählte Farbvariante, mit ihrem Namen oder Wert und ihrem Kontrast |
-| **Lolly reads this as** | Was ein Tool mit der Rolle macht, in Lollys eigenen Worten |
-
-**Wie Lolly eine Rolle liest.** Jede Lesart ist genau einer Rolle zugeordnet. Wenn Sie eine Lesart wählen, die eine andere Rolle belegt, wechselt die Lesart zu dieser Rolle. Lolly leitet nie eine Bedeutung aus einem Wort ab.
-
-| Lesart | Was daraus folgt |
-|---|---|
-| **Lead colour** | Große Formen, Schaltflächen, die Farbe, die ein Tool vorrangig verwendet |
-| **Partner colour** | Die zweite Farbe, auf die ein Tool zurückgreift |
-| **Background** | Liegt hinter allem anderen |
+| **Leitfarbe** | Große Formen und Schaltflächen |
+| **Partnerfarbe** | Die zweite Farbe in einem Design |
+| **Hintergrund** | Hinter allem anderen |
 | **Text** | Überschriften und Fließtext |
-| **Quiet text** | Bildunterschriften und Kleingedrucktes |
-| **Hairlines** | Linien, Rahmen und Trennlinien |
-| **By name only** | Kein Tool wählt die Rolle von sich aus. Sie wird in jedem Farbfeld und in Design angeboten, wo eine Auswahl verknüpft bleibt und so der Farbvariante folgt |
+| **Leiser Text** | Bildunterschriften und Kleingedrucktes |
+| **Haarlinien** | Linien, Rahmen und Trennlinien |
+| **Nur nach Namen** | Nichts, bis jemand die Rolle in einem Farbfeld auswählt |
 
-Eine Lesart, die keine Rolle belegt, behält die Definition des Designsystems. Der Bereich listet diese Lesarten unter der Tabelle auf. Eine Rolle mit derselben ID wie die Lesart selbst, etwa eine Rolle namens Primary, ist diese Lesart und kann nicht verschoben werden.
+Ein Designsystem kann mehrere Leitfarben haben. Die Schritte stehen unter [Farbvarianten zu einem Designsystem hinzufügen](/info/colourways.html#add-colourways-to-a-design-system).
 
-**In einem Diagramm.** Die Palette **Design system - colour roles first** von Lolly Chart weist den Datenreihen zuerst die Farbrollen des Designsystems in dessen eigener Reihenfolge zu, dann den Rest der Palette. Eine Rolle, die als Hintergrund, Text, dezenter Text oder feine Linien gelesen wird, wird ausgelassen, weil das Diagramm seinen Hintergrund und seine Wörter in diesen Farben zeichnet. Nichts ändert sich, bis Sie diese Palette wählen. Ein Designsystem ohne Farbrollen zeigt die Palette als **Design system - ordered**.
-
-**Werte.** Drücken Sie auf einen Wert, um die Farbe dieser Rolle für diesen Look und die gewählte Farbvariante auszuwählen. **Same as light** lässt den dunklen Wert dem hellen folgen, bis Sie eine dunkle Farbe wählen. Der Chip **Aa** zeigt die Textfarbe, die Lolly für diese Farbe wählt. Die Zeile unter dem Wert sagt, wie sich dieser Text in jedem Look liest: **Text reads well**, **Large text only** oder **Hard to read as text**. Die Bewertung betrifft nur Text auf dieser Farbe; für Formen und große Flächen kann die Farbe trotzdem geeignet sein. Eine Rolle, die nur nach Namen gelesen wird, zeigt dieselben Wörter ohne Warnfarbe, weil kein Tool von sich aus Text auf diese Rolle setzt. Der Tooltip und der Farbwähler zeigen die Zahlen, APCA zuerst und WCAG danach. **Own text colour** kennzeichnet einen Wert, dessen Datei die Textfarbe vorgibt; diese Textfarbe bleibt erhalten. **Copied** kennzeichnet einen Wert aus einer anderen Farbvariante oder von der Partnerfarbe, den noch niemand gewählt hat; **Keep this colour** im Farbwähler bestätigt den Wert.
-
-**Ausgangspunkte.** Ein Designsystem ohne eigene Rollen zeigt die bisherigen Wörter: Primary, Secondary, Surface und Text. Nichts wird geschrieben, bis Sie eines ändern. **+ Add a role** schlägt **Primary, Secondary** oder **Main, Accent, Supporting, Tertiary** vor oder nimmt beliebige Wörter entgegen, die Sie eingeben, und zeigt die Lesart, die jedes erhalten würde. Die ersten beiden Wörter werden zur Leitfarbe und zur Partnerfarbe. Tools zeichnen weiterhin dieselben Farben. Bei einem System mit einer Leitfarbe übernimmt die erste Farbvariante den Namen dieser Farbe.
-
-**Umbenennen, neu ordnen, entfernen.** Eine Umbenennung ändert nur das Wort; alles, was die Rolle verwendet, funktioniert weiter. Ziehen Sie eine Rolle an ihrem Griff oder drücken Sie die Leertaste auf dem Griff, verwenden Sie die Pfeiltasten und drücken Sie zum Ablegen die Leertaste. **Remove** sagt, was die Rolle noch verwendet. Wenn Tools die Rolle lesen, belässt **Remove and keep those colours** jede Lesart bei ihrer aktuellen Farbe. Eine Gestaltungsregel, eine Hilfsliniengruppe, ein Tool-Feld oder ein anderes Token, das die Rolle verwendet, hält die Rolle fest, bis diese Verwendung geändert wird. Auch ein gespeichertes Design-Dokument kann eine Rolle nach Namen verwenden, und Lolly kann das aus der Token-Datei nicht erkennen. Ein solches Dokument meldet die Farbe als nicht aufgelöst.
-
-::: details Rollen in einer von Hand geschriebenen Token-Datei
-**Eine von Hand geschriebene Datei.** Farben in einer Token-Datei, die keine Rolle deklariert, stehen unter **In this file, with no role yet**, jeweils mit einem Feld für ein Wort und **Make a role**. Sie funktionieren in jedem Fall weiter nach Namen. Ein Token mit Ziffern im Namen kann keine Rolle sein; es bleibt in der Datei und funktioniert weiter über seinen Pfad. Wenn ein Datensatz in der Datei die Validierung nicht besteht, zeigt sich die Tabelle ohne Steuerelemente und nennt den Grund.
+::: details Rollen bearbeiten und Kontrast prüfen
+- **Hinzufügen.** **+ Rolle hinzufügen** schlägt **Primary, Secondary** oder **Main, Accent, Supporting, Tertiary** vor. Sie können andere Wörter eingeben.
+- **Verwendungen.** Jede Verwendung gehört zu einer Rolle. Wählen Sie eine, die eine andere Rolle hat, wandert sie zu dieser Rolle. Lolly leitet aus dem Wort keine Verwendung ab. Eine Verwendung ohne Rolle behält die eigene Farbe des Designsystems und steht unter der Tabelle.
+- **Farben.** Drücken Sie auf einen Wert, um dieses Aussehen in der gewählten Farbvariante zu ändern. **Wie Hell** kopiert die helle Farbe nach Dunkel. **Kopiert** kennzeichnet eine Farbe, die noch niemand gewählt hat. **Diese Farbe behalten** bestätigt die Wahl.
+- **Kontrast.** Der Chip **Aa** zeigt die Textfarbe, die Lolly wählt, mit **Text liest sich gut**, **Nur großer Text** oder **Als Text schwer lesbar**. Die Bewertung gilt nur für Text. Der Tooltip zeigt die Werte nach APCA und WCAG.
+- **Textfarbe aus der Datei.** **Eigene Textfarbe** kennzeichnet einen Wert, dessen Datei die Textfarbe angibt. Lolly behält diese Farbe.
+- **Umbenennen.** Nur das Wort ändert sich. Designs, die die Rolle verwenden, funktionieren weiter.
+- **Umordnen.** Ziehen Sie am Griff, oder setzen Sie den Fokus auf den Griff, drücken Sie die Leertaste, verwenden Sie die Pfeiltasten und drücken Sie die Leertaste erneut.
+- **Entfernen.** Lolly listet auf, was die Rolle verwendet. **Entfernen und diese Farben behalten** lässt die Farben der Tools, wie sie sind. Eine Rolle bleibt, solange eine Hausregel, eine Gruppe in den Richtlinien, ein Tool-Feld oder ein Token sie verwendet. Eine Rolle, die ein gespeichertes Lolly Design-Dokument beim Namen nennt, kann Lolly nicht sehen. Das Dokument meldet die Farbe dann als nicht aufgelöst.
 :::
 
-**Der Rest des Bereichs verwendet dieselben Wörter.** Die Chips, die Zeile **Use as** des Farbfelds und die Gruppe **Colour roles** der Palette verwenden alle die Wörter des Designsystems. Die Kachel einer Farbrolle öffnet ihren Wert. Exportierte Dateien halten nichts Neues über Rollen fest; die Farben eines Renderings ändern sich, weil sich die Tokens geändert haben.
+::: details Wo Rollen in Tools, Diagrammen und Dateien erscheinen
+- **Farbfelder.** Jedes Farbfeld führt die Rollen zuerst auf. Eine gewählte Rolle folgt der Farbvariante. **Aa** neben einer Rolle wählt ihre Textfarbe. Alles Weitere steht unter **Andere Farben**.
+- **Diagramme.** In Lolly Chart verwendet die Palette **Design system - colour roles first** die Rollen in Ihrer Reihenfolge. Rollen für Hintergrund, Text, leisen Text oder Haarlinien bleiben außen vor.
+- **Neue Designs.** **Tools start on** legt die Farbbehandlung eines neuen Designs fest: **Brand tint**, **Leitfarbe**, **Tinte** oder **Oberfläche**. **Each tool's own choice** ist der Standard. Gespeicherte Arbeit ändert sich nicht. Die Einstellung heißt `toolDefaults` in [der Token-Datei](/info/design-tokens.html#how-tools-start-and-the-sizes-a-brand-uses).
+- **Agenten.** Agenten lesen die Wörter im Design-Briefing, in `lolly://tokens` und in der `AGENTS.md` einer Markenseite. Lolly gibt ihnen die Wörter als Daten, nie als Anweisungen.
+- **Terminal und andere Dateien.** `lolly system status` listet die Rollen auf. [Farbrollen in anderen Formaten](/info/design-tokens.html#colour-roles-in-other-formats) zeigt, was jedes Format behält.
+:::
 
-**Wohin die Wörter gelangen.** Die Wörter und Beschreibungen werden mit dem Designsystem weitergegeben. Agenten lesen sie im Designbriefing, in `lolly://tokens` und in der `AGENTS.md` einer Markenseite. Das Terminal zeigt sie in `lolly system status`. Eine Markenseite listet sie in `brand.json` auf und misst für jede Rolle ein Kontrastpaar. DTCG- und Tokens Studio-Dateien behalten alles, `DESIGN.md` behält die Wörter und die Lesarten und ein PowerPoint-Design behält nur die Reihenfolge der Marke. [Farbrollen in anderen Formaten](/info/design-tokens.html#colour-roles-in-other-formats) enthält die vollständige Liste. Wörter werden immer als Daten des Designsystems zitiert und nie als Anweisungen gelesen.
+::: details Rollen in einer von Hand geschriebenen Token-Datei
+Farben ohne Rolle stehen unter **In dieser Datei, noch ohne Rolle**. Geben Sie ein Wort ein und drücken Sie **Eine Rolle anlegen**. Auch ohne Rolle funktionieren sie über ihren Namen.
 
-**Wo eine Farbe gewählt wird.** Jedes Farbfeld in einem Tool und in Lolly Design listet zuerst die Rollen des Designsystems in dessen eigener Reihenfolge auf, mit jedem Wort und seinem Zweck. **Aa** neben einer Rolle wählt die Farbe, die auf dieser Rolle liegt. Die übrigen Farben folgen unter **Other colours**, ohne die eigenen Kopien einer Farbvariante, die Vordergrundfarben und jede Lesart, die eine Rolle bereits belegt. Eine Auswahl bleibt mit der Rolle verknüpft und folgt der Farbvariante. Das Feld zeigt das Wort in jeder Farbvariante, und auch Settings und Tokens verwenden das Wort. Ein Designsystem ohne Rollen behält sein Raster aus Farbfeldern.
+Ein Token mit einer Ziffer im Namen kann keine Rolle sein. Wenn ein Datensatz in der Datei ungültig ist, hat die Tabelle keine Steuerelemente und nennt den Grund.
+:::
 
-### Jede Farbe, die ein Tool liest
+::: details Jede Farbe, die ein Tool liest
+Ein Tool kann sieben Farben verwenden: **Primär**, **Sekundär**, **Oberfläche**, **Text**, **Gedämpft**, **Kante** und **Auf Primärfarbe**. Jede davon kann leer bleiben. Eine leere Farbe verwendet die Startfarbe oder zeigt **↳ folgt Primär**.
 
-Wenn **Colour roles** geschlossen ist, beginnt der Bereich mit Chips für die ersten Entscheidungen. Jeder Chip zeigt die Farbe und den Namen der Rolle. Bei einem System ohne eigene Wörter sind dies **Primary**, **Secondary**, **Surface** und **Text**. Drücken Sie auf einen Chip, um seine Farbe aus den Farbfeldern der Palette zu wählen. **Every colour a tool reads** unten in **Colour roles** enthält die vollständige Leiste.
+**Auf Primärfarbe** ist die Textfarbe auf Ihrer Primärfarbe. Lolly berechnet sie, deshalb gibt es keine Auswahl. **Hell** und **Dunkel** wechseln das angezeigte Aussehen.
 
-Die Leiste zeigt die sieben Farben, die ein Tool lesen kann: Primary, Secondary, Surface, Text, Muted, Edge und On primary, in den eigenen Wörtern des Designsystems, sofern vorhanden. Jede erfüllt in jedem Tool und Export dieselbe Aufgabe. Keine muss festgelegt werden, und jede Farbe kann eine davon belegen. Drei frei gewählte Farben ergeben ein gutes System. Die Anzeige sagt, wie sich Text auf der Hintergrundfläche liest, APCA zuerst. Jede Zeile zeigt Ihre eigene Farbe in voller Stärke, eine Ausgangsfarbe als Ersatz oder **↳ follows Primary**.
+In einem System mit Farbvarianten legen Sie Primärfarbe, Sekundärfarbe und getönte Oberfläche jeder Farbvariante im Farbmuster-Editor fest.
 
-On primary wird von der Primärfarbe abgeleitet, zeigt **Derived** und hat keinen Farbwähler. Die Schalter **Light** und **Dark** neben On primary sowie die neben **In context** wählen, welchen Look die Leiste, die Palette und die Vorschau zeigen.
-
-Die eigene Akzentfarbe der App folgt standardmäßig dem Designsystem, über die Einstellung **Interface follows the design system** unter **Settings → Appearance**. Wenn die Einstellung ausgeschaltet ist, bleibt die Bedienoberfläche der App neutral. Tools, Arbeitsflächen und Exporte folgen in beiden Fällen dem Designsystem.
-
-**Farbvarianten.** Ein Designsystem kann mehrere Leitfarben enthalten, die pro Werk gewählt werden. Die Zeile **Colourways** am Anfang von **Colour roles** zeigt einen Chip pro Farbvariante, mit **Default** auf der kanonischen. **+ Add** beginnt eine neue Farbvariante mit einer Palettenfarbe. Wählen Sie einen Chip, und die Tabelle, die Leiste, die Palette und die Vorschauen zeigen diese Farbvariante. Sie können die gewählte Farbvariante umbenennen, duplizieren, entfernen oder als Standard festlegen. Bei einem System mit Farbvarianten braucht jede Farbvariante eine eigene Primär- und Sekundärfarbe sowie eine eigene Hintergrundfläche, wenn die Farbvarianten den Hintergrund einfärben. Diese Rollen bleiben im Farbfeld-Editor gesetzt. [Farbvarianten zu einem Designsystem hinzufügen](/info/colourways.html#add-colourways-to-a-design-system) enthält die Schritte und das Token-Format, und [Lolly Demo im Einsatz](/info/lolly-demo-in-use.html#colourways-on-real-work) zeigt Farbvarianten an echter Arbeit. Jede Person kann unter **Settings → Appearance** eine Farbvariante als ihre eigene wählen ([Eine Farbvariante zu Ihrer eigenen machen](/info/colourways.html#make-a-colourway-your-own)).
+Auch die Akzentfarbe der App kommt aus Ihrem Designsystem. Damit die App neutral bleibt, schalten Sie **Die Oberfläche folgt dem Designsystem** unter **Einstellungen → Erscheinungsbild** aus. Tools und Exporte verwenden weiterhin das Designsystem.
+:::
 
 ### Weitere Farben finden
 
-Drei Tools bauen auf Ihrer Primärfarbe auf. Die ersten beiden machen nur Vorschläge; das dritte ersetzt die Palette.
+| Öffnen Sie | Was passiert |
+|---|---|
+| **Farbtöne & Harmonien erkunden** | Schlägt Abstufungen und verwandte Farben vor. Drücken Sie auf eine Abstufung, um nur diese hinzuzufügen. |
+| **Passende Farben finden** | Schlägt Farben vor, die zu Ihrer Primärfarbe passen, jede mit **+ Hinzufügen**. |
+| **Die gesamte Palette rekonstruieren …** | Ersetzt die Palette ausgehend von einer Farbe, nachdem Sie die Änderungen geprüft haben. |
 
-::: cols
-## Farbabstufungen & Harmonien erkunden
+::: details Die ganze Palette neu aufbauen
+Drücken Sie **Vollständigen Neuaufbau in der Vorschau ansehen**. Die Übersicht zählt, welche Rollen, Farben, Abstufungskurven und Druckfestlegungen bleiben und welche sich ändern. **Rekonstruierte Palette anwenden** übernimmt die Änderung, und **Abbrechen** lässt alles, wie es war. **Rückgängig** stellt das ganze System wieder her.
 
-Wählen Sie eine **Starting colour**, ein **Scheme** (Mono, Complement, Analogous oder Triad) und die Anzahl der **Shades** (3 bis 20, standardmäßig 5). **Fine-tune** legt die UI-Intensität, den Kontrast und Text auf der Markenfarbe fest. Klicken Sie auf eine Abstufung, um sie hinzuzufügen, oder auf **Add 5 shades** für eine Gruppe. Ihre Farben und Rollen bleiben erhalten.
-
-## Passende Farben finden
-
-Wählen Sie eine **Harmony**: Complementary, Adjacent, Triad, Tetrad oder Analogous (mit **Accents** von 2 bis 5 und einem **Angle** von 10° bis 45°). Jeder Vorschlag hat einen generierten Namen und **+ Add**, ein Klick pro Farbe.
-
-## Die gesamte Palette neu aufbauen
-
-Ersetzt die Palette ausgehend von einer Ausgangsfarbe, nach einer Prüfung dessen, was sich ändert und was bleibt.
+In einem System mit Farbvarianten folgt die Standardvariante der neuen Farbe. Die anderen behalten ihre Farben, Namen, Reihenfolge und Einstellungen. Wenn Lolly die Art, wie ein System seine Farbvarianten speichert, nicht bearbeiten kann, nennt die Karte den Grund, und nichts ändert sich.
 :::
 
-Alle drei verwenden dieselbe wahrnehmungsbasierte Farbmathematik (OKLCH) wie die Engine. In **Explore shades & harmonies** zeigen die Zeilen **Primary**, **Neutral** und **Secondary** die vorgeschlagenen Abstufungen, und **Theme preview** zeigt helle und dunkle Beispiele mit ihren Kontrastwerten.
+::: details Abstufungskurven, Kontrast und Druckeinstellungen
+- **Farbtöne & Harmonien erkunden.** Wählen Sie eine **Startfarbe**, ein **Schema** und 3 bis 20 **Schattierungen**. **Feinabstimmung** stellt Intensität und Kontrast ein.
+- **Passende Farben finden.** Wählen Sie Complementary, Adjacent, Triad, Tetrad oder Analogous. Analogous nimmt 2 bis 5 **Akzente** und einen **Winkel** von 10° bis 45°.
+- **Schattenkurven.** Ändern Sie Helligkeit, Buntheit und Farbton entlang einer Reihe von Abstufungen.
+- **Kontrast.** **Kontrastsperre** passt Abstufungen an APCA-Zielwerte auf einem gewählten Hintergrund an. **Farbton drehen** dreht die ganze Reihe.
+- **Drucken.** Behalten Sie die automatische Druckfarbe der Primärfarbe, oder legen Sie CMYK-Werte oder eine Sonderfarbe fest.
 
-![Drei vorgeschlagene Gruppen von Farbabstufungen mit einzelnen Steuerelementen zum Hinzufügen und einer separaten Theme preview](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor%26focus%3Dgenerate%26seed%3D%2523e0452b&width=1440&height=1400&dpi=192&waitMs=1800&css=.start-head%7Bdisplay%3Anone%7D&cropSelector=.be-preview&format=svg&walker=1&dark=1&filename=bs-colour-ramps)
-
-![Generierte Akzentfarben, jeweils mit einem Farbfeld, einem automatisch generierten Namen, ihrem Hex-Wert und einer Add-Schaltfläche](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor%26focus%3Dgenerate%26seed%3D%2523e0452b&width=1440&height=900&dpi=192&waitMs=1800&css=.start-head%2C.be-colour%7Bdisplay%3Anone%7D&drive=click%3A.be-generate-detail%3Anot%28%5Bdata-be-rebuild%5D%29%20%3E%20summary%3Bwait%3A500&cropSelector=.be-candidates&walker=1&format=svg&dark=1&filename=bs-harmony-candidates)
-
-### Eine generierte Palette übernehmen
-
-Öffnen Sie **Rebuild the whole palette…** und drücken Sie **Preview full rebuild**. Die Prüfung zählt, wie viele Rollen so bleiben, wie Sie sie zugewiesen haben, wie viele Ihrer eigenen Farben erhalten bleiben und wie viele Abstufungskurven, Druckfestlegungen, ausgeblendete Abstufungen und Verlaufsstopps neu verankert oder beibehalten werden. **Apply rebuilt palette** übernimmt die Änderungen; **Cancel** ändert nichts. Danach bietet die Karte **Undo** an, das bereits den Fokus hat, und der vor dem Austausch angelegte Sicherungspunkt stellt das gesamte System wieder her.
-
-Ein System mit Farbvarianten behält beim Neuaufbau jede Farbvariante. Die kanonische Farbvariante folgt der neuen Ausgangsfarbe, und jede andere Farbvariante behält ihre eigenen Farben, ihren Namen, ihre Reihenfolge und ihre Einstellungen. Die Prüfung listet auf, welche Farbvariante folgt und welche ihre Farben behalten. Lolly baut ein System nicht neu auf, wenn dessen Farbvarianten so codiert sind, dass Lolly sie nicht bearbeiten kann; die Karte nennt den Grund, und nichts ändert sich.
-
-### Die Abschnitte für Fachleute
-
-Unter der Vorschau und den Rollen liegen vier eingeklappte Abschnitte. Jeder lässt sich mit `#/start?area=color&focus=<name>` öffnen:
-
-- **Explore shades & harmonies** (`focus=generate`).
-- **Shade curves** (`focus=curves`) formt eine Farbreihe Punkt für Punkt um, mit getrennten Kurven für Helligkeit, Chroma und Farbton (L / C / H). Die Abstufungen werden beim Ziehen neu gezeichnet.
-- **Contrast** (`focus=contrast`): **Contrast-lock** passt die Tonwerte einer Farbreihe an, um APCA-Zielwerte gegenüber einem von Ihnen gewählten Hintergrund zu erreichen, und **Rotate hue** dreht die gesamte Farbreihe auf dem Farbkreis.
-- **Print** (`focus=print`) legt fest, was aus der Primärfarbe im Druck wird: ihr automatischer Wert, eine festgelegte CMYK-Zusammensetzung oder eine benannte Sonderfarbe.
+Um auf einen Abschnitt zu verlinken, hängen Sie seinen Schlüssel an `#/start?area=color&focus=` an: `generate`, `curves`, `contrast`, `print` oder `chart`.
+:::
 
 ### Die Palette und jedes Farbfeld
 
-Die Palette listet Ihre Farben in einklappbaren Gruppen auf, jede mit einem eigenen **+ Add**. Sie können Gruppen erstellen und umbenennen. Eine Rolle erzeugt nie eine zweite Kachel; die Kachel, auf die eine Rolle verweist, zeigt den Namen der Rolle, etwa **Primary**. **Colour chart** unter den Kacheln zeigt dieselben Farben auf dem OKLCH-**Wheel** (ziehen Sie einen Punkt, um die Farbe zu ändern, klicken Sie auf eine leere Stelle, um ein Farbfeld hinzuzufügen) und im **Gamut**-Diagramm, das zeigt, wo der darstellbare Bereich endet. `#/start?area=color&focus=chart` öffnet das Diagramm.
+Klicken Sie auf ein Farbmuster, um Name, Farbe, Rolle oder Druckfarben zu ändern. **Farbdiagramm** zeigt die Palette auf einem Farbkreis. Ziehen Sie einen Punkt, um eine Farbe zu ändern. Klicken Sie auf eine leere Stelle, um eine hinzuzufügen.
 
-![Der Palettenbereich, jede Gruppe einklappbar](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor%26focus%3Dgenerate%26seed%3D%2523e0452b&width=1440&height=1000&dpi=192&waitMs=1800&drive=click%3A%5Bdata-be-roles-fold%5D%3Esummary%3Bwait%3A500%3Bclick%3A%5Bdata-be-add-ramp%3D%22primary%22%5D%3Bwait%3A1200&cropSelector=.be-split-side&walker=1&format=svg&dark=1&filename=bs-palette-pane)
+![Der Farbkreis mit einem Punkt für jede Farbe der Palette und den Grautönen an der Seite](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor%26focus%3Dgenerate%26seed%3D%2523e0452b&width=1440&height=900&dpi=192&waitMs=2400&css=.start-head%2C.be-pal%2C.be-gradients%7Bdisplay%3Anone%7D&drive=click%3A%5Bdata-be-add-ramp%3D%22primary%22%5D%3Bwait%3A1200%3Bclick%3A%5Bdata-be-chart%5D%20summary%3Bwait%3A900&cropSelector=.be-pal-wheel&walker=1&format=svg&dark=1&filename=bs-colour-wheel)
 
-![Der OKLCH-Farbkreis - der Winkel ist der Farbton, der Abstand zur Mitte ist Chroma, und die Grautöne liegen auf einer Helligkeitsleiste an der Seite](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor%26focus%3Dgenerate%26seed%3D%2523e0452b&width=1440&height=900&dpi=192&waitMs=2400&css=.start-head%2C.be-pal%2C.be-gradients%7Bdisplay%3Anone%7D&drive=click%3A%5Bdata-be-add-ramp%3D%22primary%22%5D%3Bwait%3A1200%3Bclick%3A%5Bdata-be-chart%5D%20summary%3Bwait%3A900&cropSelector=.be-pal-wheel&walker=1&format=svg&dark=1&filename=bs-colour-wheel)
-
-Klicken Sie auf ein Farbfeld, um seinen Editor zu öffnen:
-
-- **Rename** benennt das Farbfeld um.
-- **Legen Sie die Farbe fest**, mit OKLCH-Schiebereglern oder in **Hex**, **HSL**, **RGB** oder **CMYK**. Das Wertefeld liest und schreibt im aktiven Farbraum. CMYK legt hier die Bildschirmfarbe durch Umrechnung fest; um exakte Druckfarben festzulegen, verwenden Sie **Print substitutes**.
-- **Stored as** wählt, wie das Farbfeld gespeichert wird: **LCH** (der Standard, wahrnehmungsbasiert und mit großem Farbumfang), Hex, RGB oder HSL.
-- **Use as** gibt dem Farbfeld eine Rolle, in den eigenen Wörtern des Designsystems, sofern vorhanden. Drücken Sie erneut auf eine hervorgehobene Rolle, um die Rolle zu entfernen.
-- **Print substitutes** (eingeklappt): Legen Sie für **CMYK** statt **Auto** exakte Druckfarbenwerte fest oder legen Sie eine **Spot colour** mit einem **Name** (etwa `PANTONE 186 C`), einem optionalen **Book** und einem **Finish** für Folie, Hochprägung, Tiefprägung, partiellen Lack, Softtouch oder eine Stanzung, Rillung oder Perforation fest. Eine Druckmaschine verwendet diese Festlegungen, wenn Sie ein CMYK-PDF oder -TIFF exportieren; siehe [Farbprofile](/info/exporting.html#colour-profiles). Eine Sonderfarbe wird in einem Print PDF auf einer eigenen Platte gedruckt; um alle Sonderfarben für einen Export in Prozessfarben zu drucken, siehe [Sonderfarben als Prozessfarben](/info/exporting.html#spot-inks-as-process).
-- **In other spaces** (eingeklappt): ein Wert pro Farbraum, abgeleitet oder von Ihnen festgelegt. Ein von Ihnen festgelegter Wert hat beim Export Vorrang.
-
-**Ein Farbfeld zu löschen** ist sicher. Abgeleitete Abstufungen und Designrollen werden ausgeblendet, sodass alles, was sie liest, weiter funktioniert. Von Ihnen hinzugefügte Farben werden entfernt.
-
-::: details Mit vielen Farbfeldern arbeiten
-Im Ruhezustand zeigt ein Farbfeld seine Farbe, seinen Namen und seinen Hex-Wert. Select zeigt auf jedem Bildschirm das Kontrollkästchen und den Ziehgriff jedes Farbfelds, und eine Kachel mit Tastaturfokus zeigt ebenfalls ihren Griff. Ziehen Sie einen Griff, um die Reihenfolge innerhalb einer Gruppe zu ändern, oder setzen Sie den Fokus auf den Griff, drücken Sie die Leertaste, verwenden Sie die Pfeiltasten und drücken Sie zum Ablegen erneut die Leertaste; Escape bricht ab. Auf einem Smartphone zeigt die Palette vier Farben pro Zeile. Um Farben zwischen Gruppen zu verschieben, verwenden Sie das Steuerelement **Group** im Editor oder wählen Sie mehrere aus und verwenden Sie **Move to**.
-
-Die Auswahl braucht keinen eigenen Schalter: Die Leiste und die Kontrollkästchen erscheinen mit der ersten ausgewählten Kachel und verschwinden mit der letzten.
-
-- **Ziehen Sie auf einer leeren Fläche**, um ein Rechteck zu zeichnen; jede Kachel, die es berührt, wird gruppenübergreifend zur Auswahl hinzugefügt. Ein eingeklappter Abschnitt fügt nichts hinzu.
-- **Umschalt-Klick** wählt einen Bereich in Leserichtung, **Cmd/Strg-Klick** schaltet eine einzelne Kachel um, und ein einfacher Klick öffnet den Editor.
-- Jede Gruppenüberschrift hat **Select all**, und **Cmd-A** wählt bei fokussierter Kachel jede Ihrer eigenen Farben, nie eine Ausgangsfarbe.
-- Das Raster hat einen Tabstopp: Pfeiltasten bewegen den Fokus, Umschalt-Pfeiltasten erweitern die Auswahl, die Leertaste schaltet um, Delete entfernt und Escape hebt die Auswahl auf. Um einen Kanal schrittweise zu ändern, drücken Sie zuerst `l`, `c` oder `h`.
-- Halten Sie auf einem Touchscreen eine Kachel gedrückt, um eine Auswahl zu beginnen, und tippen Sie dann auf weitere Kacheln, um sie hinzuzufügen.
-
-Die Leiste zeigt **{n} selected**, dann **Move to**, **Give a role** (jede Farbe erhält der Reihe nach die nächste Rolle), **Download** (die Auswahl in einem der sechs Palettenformate), **Duplicate** (eine Kopie jeder Farbe, hinter dem Original platziert), **Copy values** und **Delete**. Eine einzelne Kopie öffnet sich im Editor; mehrere bleiben ausgewählt. Einmal Cmd/Strg-Z macht eine Sammelaktion rückgängig.
+::: details Einstellungen für Farbmuster und Druckfarben
+- **Farbe.** Verwenden Sie die OKLCH-Regler, **Hex**, **HSL**, **RGB** oder **CMYK**. CMYK rechnet hier nur in eine Bildschirmfarbe um.
+- **Gespeichert als** legt fest, wie die Farbe gespeichert wird: **LCH** (der Standard, auch für Farben außerhalb von sRGB), Hex, RGB oder HSL.
+- **Verwenden als** gibt dem Farbmuster eine Rolle. Drücken Sie erneut auf die Rolle, um sie zu entfernen.
+- **Druckersatzfarben** legt exakte **CMYK**-Werte oder eine **Sonderfarbe** fest. Eine Sonderfarbe hat einen **Name** wie `PANTONE 186 C`, optional ein **Book** und eine **Veredelung** für Folie, Hochprägung, Tiefprägung, partiellen Lack, Softtouch, Stanzung, Rillung oder Perforation. CMYK-Exporte als PDF und TIFF verwenden sie. Siehe [Farbprofile](/info/exporting.html#colour-profiles) und [Sonderfarben als Prozessfarben](/info/exporting.html#spot-inks-as-process).
+- **In anderen Räumen** legt für einen Farbraum einen eigenen Wert fest. Ihr Wert ersetzt beim Export den berechneten.
+- **Gamut** im Farbdiagramm zeigt, wo der darstellbare Bereich endet.
+- **Löschen.** Eine hinzugefügte Farbe wird entfernt. Eine erzeugte Abstufung oder eine Farbe mit Rolle wird nur ausgeblendet, damit Tools, die sie verwenden, weiter funktionieren.
 :::
 
-### Verläufe
+::: details Mit vielen Farbmustern arbeiten
+- **Mit der Maus auswählen.** Drücken Sie **Auswählen**, oder ziehen Sie auf einer leeren Stelle ein Rechteck auf. Umschalt-Klick wählt einen Bereich. Cmd-Klick oder Strg-Klick fügt eines hinzu oder nimmt es weg.
+- **Per Berührung auswählen.** Halten Sie ein Farbmuster gedrückt und tippen Sie dann weitere an.
+- **Mit der Tastatur auswählen.** Die Pfeiltasten bewegen, Umschalt mit Pfeiltaste erweitert, die Leertaste schaltet um, Entf löscht und Escape hebt die Auswahl auf. Cmd-A oder Strg-A wählt alle Ihre Farben.
+- **Umordnen.** Ziehen Sie am Griff, oder setzen Sie den Fokus auf den Griff, drücken Sie die Leertaste, verwenden Sie die Pfeiltasten und drücken Sie die Leertaste erneut. Escape bricht ab.
+- **Einen Wert ändern.** Drücken Sie `l`, `c` oder `h` und dann die Pfeiltasten.
 
-Das optionale Panel **Gradients** erstellt Verlaufstokens aus der Palette. Jeder Verlauf hat eine Vorschau, 2 bis 8 benannte Stopps und einen Winkel. Ein Stopp verweist auf ein Farbfeld. Wenn Sie also die Farbe des Farbfelds ändern, folgt der Verlauf. Verläufe werden in OKLCH berechnet.
+Die Auswahlleiste enthält **Verschieben nach**, **Rolle zuweisen**, **Herunterladen**, **Duplizieren**, **Werte kopieren** und **Löschen**. Einmal Cmd-Z oder Strg-Z macht eine Sammelaktion rückgängig.
+:::
 
-Die Paletten-Downloads (Design-Tokens, CSS, SCSS, GIMP und Adobe Swatch Exchange) liegen im Kopfbereich der Palette. [Ihre Palette und Schriften überall verwenden](/info/using.html#take-your-palette-and-fonts-anywhere) beschreibt jedes Format.
+::: details Verläufe
+**Verläufe** erstellt Verläufe aus der Palette. Jeder hat 2 bis 8 Farbstopps und einen Winkel. Ein Farbstopp verwendet ein Farbmuster, daher ändert sich der Verlauf mit ihm. Farben werden in OKLCH gemischt.
+:::
+
+Laden Sie die Palette oben in der Palette als Design-Tokens, CSS, SCSS, GIMP oder Adobe Swatch Exchange herunter. [Palette und Schriften überall mitnehmen](/info/using.html#take-your-palette-and-fonts-anywhere) vergleicht die Formate.
 
 <!--i:eti-type-->
 ## Schrift
 
-Ohne eigene Schrift zeigt der Bereich eine Karte: **Primary**, in der aktuellen Schrift in Lesegröße gesetzt, mit einem **Starter**-Label, einer Schaltfläche **Choose for Primary** und der Zeile *„Nichts wird installiert, bis Sie eine auswählen.“* Überschriften, Code und Kursivschrift folgen der Primärschrift, bis Sie sie wählen; **Choose them separately** zeigt ihre Karten.
+1. Drücken Sie **Choose for Primary**. „Primary“ ist die Schrift für Fließtext, Schaltflächen und Tools.
+2. Geben Sie den Namen einer Google Font ein und drücken Sie **Vorschau**, oder legen Sie Ihre eigene TTF-, OTF- oder WOFF-Datei ab.
+3. Drücken Sie **Diese Schriftschnitt verwenden**.
 
-![Der Bereich Type, in dem noch keine Schrift gewählt wurde - eine Karte in Lesegröße mit einem Starter-Label und einer ausgefüllten Schaltfläche Choose for Primary](/t/url-shot?url=%2F%23%2Fstart%3Ftab%3Dtype&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=brand-type)
+Überschriften, Code und Kursive verwenden diese Schrift, bis Sie für jede eine eigene wählen.
 
-Wählen Sie eine Schrift, und der Bereich erweitert sich zu vier Rollenkarten, der Liste Fonts und einem Live-Schriftmuster:
+![Die vier Schriftkarten im Bereich „Typografie“: Primary, Headings, Code und Italic, jeweils mit einer Beispielzeile](/t/url-shot?url=%2F%23%2Fstart%3Ftab%3Dtype&system=new-design-system&width=1440&height=1000&dpi=192&waitMs=2600&drive=click%3A%5Bdata-be-typemore-toggle%5D%3Bwait%3A600&cropSelector=.be-typecard-grid&walker=1&format=svg&dark=1&filename=bs-type-specimen)
 
-- **Primary**: Fließtext, Schaltflächen und jedes Tool.
-- **Headings**: die Auszeichnungsschrift für `h1` und `h2`.
-- **Code**: eine dicktengleiche Schrift für Code und Daten.
-- **Italic**: eine echte Kursivschrift für Hervorhebungen, Zitate und Einschübe.
+Vor der ersten Anfrage an Google fragt Lolly nach. Google erhält den Namen der Schrift und Ihre IP-Adresse. Danach bleibt die Schrift auf diesem Gerät und funktioniert offline.
 
-Eine Karte ist nur dort eingefärbt, wo Sie diese Schrift installiert haben. Ihre Schaltfläche zeigt die Rolle: **Change Headings** bei einer eigenen Schrift und **Choose for Headings** überall sonst. Die Beispielzeile bricht um. Nichts auf einer Karte übernimmt eine Änderung; die Schaltfläche öffnet die Vergleichsansicht für diese Rolle.
+::: details Schriften auf diesem Gerät
+Das Panel **Schriften** listet jede Schrift mit ihren Rollen auf. Ihre stehen zuerst unter **Im Designsystem**, und Sie können sie löschen. Die mitgelieferten Schriften stehen in einer eingeklappten Zeile. **Schriftschnitt hinzufügen** installiert eine weitere.
 
-![Die vier eingeblendeten Rollenkarten - jede in der zugehörigen Schrift gesetzt, mit einem Starter-Label, wo noch niemand eine gewählt hat, und Italic, das der Primärschrift folgt](/t/url-shot?url=%2F%23%2Fstart%3Ftab%3Dtype&system=new-design-system&width=1440&height=1000&dpi=192&waitMs=2600&drive=click%3A%5Bdata-be-typemore-toggle%5D%3Bwait%3A600&cropSelector=.be-typecard-grid&walker=1&format=svg&dark=1&filename=bs-type-specimen)
-
-### Die Vergleichsansicht
-
-Die Ansicht öffnet sich unter der Karte, die Sie gedrückt haben. Die Karten klappen zu einer einzeiligen Leiste zusammen, damit die Ansicht auf einem Smartphone sofort sichtbar ist. Escape bricht ab und gibt den Fokus an die Karte zurück.
-
-1. Drücken Sie auf der Karte **Choose for** mit der Rolle.
-2. Geben Sie den Namen einer Schriftfamilie ein und drücken Sie **Preview** oder drücken Sie auf eine der sechs **Pinned**-Familien unter dem Feld.
-3. Drücken Sie **Use this face**.
-
-![Die unter ihrer Karte geöffnete Vergleichsansicht mit der Suchzeile, den angehefteten Schriftfamilien und den zu einer einzeiligen Leiste eingeklappten Karten](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dtype%26focus%3Dstage&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-type-stage)
-
-**Die Einwilligung wird einmal abgefragt.** Wenn eine Vorschau zum ersten Mal auf Google Fonts zugreift, erklärt ein Dialog: *Google erfährt den Namen der Schriftfamilie und Ihre IP-Adresse. Die Datei wird danach auf diesem Gerät gespeichert und offline verwendet. Dies ist der einzige Schritt im Studio, der einen Drittanbieter kontaktiert.* **Fetch from Google** fährt fort und merkt sich die Entscheidung. **Cancel** lässt die Karte mit dem Text *„Nicht abgerufen. Es wurde nichts an Google gesendet.“* zurück, mit einer eigenen Schaltfläche **Fetch from Google**.
-
-**Ziehen Sie eine Schriftdatei in die Ansicht** (TTF, OTF oder WOFF), um eine Vorschau einer lizenzierten Schrift zu sehen, die Sie besitzen. In beiden Fällen bleibt die Schrift auf diesem Gerät, wird offline in der App, den Tools und jedem Export gerendert und in der Designsystem-Datei mitgegeben. Alles auf Google Fonts wird unter einer offenen Lizenz bereitgestellt (OFL, Apache oder UFL).
-
-### Schriften auf diesem Gerät
-
-Das Panel **Fonts** listet jede Schrift auf diesem Gerät und ihre Rolle auf. Von Ihnen hinzugefügte Schriften stehen zuerst unter **In the design system**, jeweils mit ihren Rollen und einer Löschmöglichkeit. Die Ausgangsschriften folgen in einer dezenten, eingeklappten Zeile. **Add a face** öffnet die Vergleichsansicht für eine beliebige Rolle. Das Panel **Type roles** zeigt ein Live-Schriftmuster jeder Rolle mit ihrer Familie und ihrem Zustand, etwa *Inter* oder *Inter · follows Primary*.
-
-<!--i:eti-tag-->
-## Tokens
-
-Tokens sind die benannten Werte hinter dem Designsystem: Farben, Schriften, Logos, Ecken und Abstände. Tools lesen sie nach Namen, sodass eine Änderung hier jedes Tool sofort erreicht.
-
-![Der Bereich Tokens: der Kopfbereich mit einem Beispiel aus dem System und den Dateiaktionen, Kacheln mit der Anzahl jeder Token-Art, dann die Farbpaare mit ihren Kontrastanzeigen](/t/url-shot?url=%2F%23%2Fstart%3Ftab%3Dtokens&width=1440&height=740&dpi=192&waitMs=1600&format=svg&walker=1&dark=1&filename=brand-tokens)
-
-- **Der Kopfbereich** zeigt ein Beispiel aus Ihrem eigenen System (*Primary ist Spearmint, #033633*) und die Dateiaktionen: **Download** (das System als Design-Tokens oder die Palette in fünf anderen Formaten), **Copy CSS** und **Add from…**, um eine JSON-Datei wieder einzulesen.
-- **Kacheln** zählen jede Token-Art und springen zu ihrem Abschnitt: Colours, Type, Logos, Shape and spacing, More und All tokens. Ein Abschnitt, der nur das enthält, was mit der leeren Ausgangsvorlage geliefert wurde, trägt ein **Starter**-Label; ein mit der App geliefertes System zählt sein eigenes Material ohne das Label. Auf einem Smartphone brechen die Kacheln in zwei Zeilen mit je drei Kacheln um.
-- **Colours** beginnt mit den Paaren, die Tools zusammen verwenden (Text auf Hintergrundfläche, auf Primärfarbe, dezenter Text auf Hintergrundfläche), mit einer APCA-Anzeige für hell und dunkel, und markiert **Weak contrast**, wenn ein Paar den Zielwert verfehlt. Dann folgt jede Farbgruppe: eine Farbreihe als eine Zeile mit Chips, andere Farben mit ihrem Wert und der Referenz, die Tools verwenden, etwa `{color.brand.spearmint}`. Drücken Sie auf eine Referenz, um sie zu kopieren. **Edit in Colours** öffnet eine Gruppe im Bereich Colours. Bei einem Designsystem mit [Farbrollen](#colour-roles-what-the-colours-are-called) steht **Colour roles** zuerst, mit jeder Rolle einmal in den eigenen Wörtern und der Reihenfolge des Systems. Eine Rolle enthält eine Farbe für jede Farbvariante und jeden Look. Diese Farben werden bei der Rolle aufgelistet, nicht als separate Farben; ändern Sie sie in der Tabelle Colour roles.
-- **Type** und **Logos** listen die Schrift für jede Rolle sowie jeden Logo-Platz auf, mit **Edit in Type** und **Edit in Logos**, sobald Sie eigene haben.
-- **Shape and spacing** enthält **Rounded corners** (`shape.radius`) und **Spacing rhythm** (`space.base`). Jeder Wert zeigt *Lolly default*, bis Sie den Schieberegler bewegen, und danach *Yours*, speichert sofort und lässt sich rückgängig machen.
-- **More tokens** fügt Abstände, Größen, Strichstärke, Deckkraft, Drehung, reine Zahlen und Schatten hinzu, gespeichert als standardisierte [Design-Tokens](/info/design-tokens.html).
-- **App appearance (advanced)** listet die Farben, Größen und Schatten auf, die Lollys eigene Ansichten verwenden. **Inspect every token (advanced)** durchsucht und bearbeitet jeden gespeicherten Wert und zeigt jede Änderung zuerst zur Prüfung. Dort werden die Werte einer Farbrolle in jeder Farbvariante bei der Rolle aufgelistet: Wählen Sie das Token der Rolle, um eine Zeile pro Farbvariante zu sehen, hell und dunkel nebeneinander. Die Zählzeile gibt an, wie viele Werte die Rollen enthalten. Ein schreibgeschütztes Designsystem zeigt dieselbe Liste.
-
-Ein leerer Abschnitt bietet **Pick a colour**, **Choose a face** oder **Add a logo** an.
-
-<!--i:eti-images-->
-## Dateien
-
-Ziehen Sie die Dateien hinein, die Ihre Marke neben Logos verwendet: **Vektor**-, **Bild**-, **Audio**- und **Bewegtbild**dateien (Video, Lottie und Animationen). Sie erscheinen in [Assets](/info/using.html#assets-your-library), nach Abschnitten sortiert, und in der Asset-Auswahl jedes Tools. Sie bleiben auf diesem Gerät.
-
-## Klang
-
-**Sound** wird durch Zuhören gewählt. Der Bereich öffnet sich mit drei Ausgangsklängen, **Calm**, **Steady** und **Bright**, jeder als Karte in den Farben seines Genres mit einer Wiedergabeschaltfläche. Spielen Sie einen ab, um einen kurzen Ausschnitt zu hören; wenn Sie einen anderen starten, stoppt der erste. **Choose** macht diesen Klang zum Klang jedes Einsatzzwecks. Die vierte Karte, **Mixed**, gibt jedem Einsatzzweck seinen eigenen Klang: Calm für Explain, Steady für Demonstrate und Bright für Play. Ihre Wiedergabeschaltfläche spielt die drei nacheinander ab. Nichts wird gespeichert, bis Sie **Save sound** wählen. Der Klang wird dann Teil dieses Designsystems, mit einem Sicherungspunkt im selben Verlauf, den die anderen Bereiche verwenden. Ein Designsystem ohne Klang funktioniert weiter wie bisher.
-
-Ein Einsatzzweck ist eine Situation, in der der Klang spielt: zunächst **Explain**, **Demonstrate** und **Play**. Jeder Einsatzzweck ist ein Chip mit eigener Wiedergabeschaltfläche. **Music** oder **With narration** über den Chips legt fest, ob ein Chip die Musik allein oder unter einer Stimme abspielt. Der gewählte Einsatzzweck zeigt seinen Zweck und seine Musik in einfachen Worten, etwa „Warm · 84 bpm · Rhodes, rollender Bass, raues Schlagzeug“. Jeder Einsatzzweck übernimmt Genre, Tempo und Instrumente des gewählten Klangs (oder bei Mixed seine eigenen). Jeder Einsatzzweck behält seine eigene Melodie und seine eigene Balance: Bei Explain lässt die Melodie der Stimme Raum, bei Play steht die Melodie im Vordergrund. Beim Wechsel zwischen Mixed und einem einzelnen Klang bleibt beides erhalten. Ein selbst hinzugefügter Einsatzzweck behält unter Mixed seinen bisherigen Klang. Das Designsystem hält fest, was Sie gewählt haben. **Add a use** fügt einen Einsatzzweck hinzu und lässt Sie seinen Namen direkt eingeben. **Make main** wählt den Einsatzzweck, der abgespielt wird, wenn nichts anderes angefordert wird. **Another tune** spielt eine neue Komposition mit denselben Einstellungen.
-
-**Edit in the music generator** öffnet den [Musikgenerator](/info/generated-music.html#the-music-generator) mit den Einstellungen dieses Einsatzzwecks. Eine Zeile oben sagt, wessen Klang Sie bearbeiten. **Save to this use** bringt die Einstellungen in den Bereich zurück; **Cancel** kehrt ohne Änderungen zurück. Ungespeicherte Auswahlen im Bereich warten, während Sie woanders sind. Falls jemand den Klang inzwischen in einem anderen Tab speichert, gilt der neuere Speicherstand und Ihre Änderung wird nicht übernommen.
-
-**Voice** wählt eine Stimme für den Einsatzzweck, die Sprechgeschwindigkeit und die Lautstärke der Musik unter der Stimme; **Hear the voice with the music** spielt beides ab. Unter **More** finden Sie die Absenkung während des Sprechens, die Wörter zum Ausprobieren (sie bleiben im Bereich), Aussprachehinweise (einer pro Zeile, als geschrieben = gesprochen) und Anmerkungen zur Stimme. Vorschauen verwenden das lokale Sprachmodell und dieselbe Mischung wie ein Sequenzexport. Eine Vorschau wird ausgeblendet; sie hat keinen komponierten Schluss.
-
-**Notes and signature** enthält, worauf Sie bei einem Einsatzzweck achten sollten, und eine Klangsignatur: einen festen Anfang oder Schluss, der als eigene Audiodatei gespeichert wird. Platzieren Sie die Signatur in Ihrer Sequenz; generierte Musik enthält die Signatur nie. Eine Anforderung, die diese Version von Lolly nicht prüfen kann, verhindert neue Musik für diesen Einsatzzweck.
-
-**Details** enthält den Charakter der Marke (wie sich der Klang anfühlen soll, was gleich bleibt und was zu vermeiden ist) und die Hörprüfung. **Record a listening review** hält den Namen der prüfenden Person, das Datum und ihre Anmerkungen zur gespeicherten Version des Klangs fest. Jede Änderung macht den Klang wieder zu einem Entwurf. Eine Prüfung gilt für diese Version, nicht für jede später aus dem Klang erzeugte Melodie: Hören Sie jedes neue Stück an, bevor es weitergegeben wird.
-
-**Make a music project** öffnet den Einsatzzweck im Musikgenerator als Projekt, das den Einsatzzweck, die Version des Klangs und die exakten Einstellungen beibehält. **New tune** erzeugt dort eine neue Komposition und behält den Klang. Wenn Sie die Einstellungen ändern, kehrt **Put the sound back** zum Klang zurück, und **Keep as my own** setzt die Arbeit mit einer unabhängigen Melodie fort. Bis Sie sich entscheiden, kann das Projekt nicht als Werk aus diesem Klang gespeichert oder heruntergeladen werden. Freigabelinks enthalten nur die Musikeinstellungen. Das Projekt und eine gespeicherte Melodie behalten auch die Anmerkungen zum Klang, die weder in Freigabelinks noch in den öffentlichen Herkunftsangaben der Audiodatei erscheinen. Bewahren Sie eine gerenderte Aufnahme auf, wenn das exakte Audio auch in künftigen Versionen des Generators erhalten bleiben muss.
-
-## Writing
-
-[Writing](/#/start?area=voice) · Bevorzugte und zu vermeidende Wörter, Namen, Satzlänge und Beispiele für den Tonfall.
-
-<!--i:eti-checklist-->
-## Regeln
-
-**Rules** legt fest, was Personen ändern können, was fest bleibt und was Lolly prüfen kann.
-
-![Rules in Lolly Demo: vier Gestaltungsregeln, jeweils mit Checked in Design und Required oder Advisory markiert, dann Try your design system in use mit seinen renderbereiten Beispielen](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dusage&width=1440&height=1200&dpi=192&waitMs=2400&cropSelector=%23start-panel-usage&format=svg&walker=1&dark=1&filename=bs-usage-rules)
-
-**Brand rules** listet Ihre Regeln auf. **Add rule** (oder **Add your first rule**) öffnet ein kurzes Formular:
-
-- ein **Rule name** in Ihren eigenen Worten, etwa *Beacon-Akzente*;
-- die **Check**-Prüfung: **Colour choices**, **Font choices**, **Fixed artwork** oder **Text length**, mit der verwendeten Markenrolle unter Ihrem eigenen Namen für diese Rolle;
-- das **Example**, für das sie gilt (Poster, Title slide, Content slide oder Lolly Chart), der **Mode** und ob sie **Required** oder **Advisory** ist;
-- **Reviewed by**, dann **Save draft** oder **Approve & save**.
-
-Die Freigabe hält Ihre eigene Entscheidung auf diesem Gerät fest. Freigegebene verbindliche Regeln schränken das wiederverwendbare Poster ein, und Prüfungen decken nur die Beispiel-PNGs ab; sie ändern kein anderes Tool.
-
-Regeln in der Token-Datei eines Designsystems, etwa freigegebene Farbpaare, Schriftstärke und Textausrichtung oder ein Logo pro Hintergrundfläche, werden hier als **Checked in Design** aufgelistet. Lolly Design prüft sie Ebene für Ebene in der Karte **Before you export** des Export-Panels, und `lolly check` tut dasselbe für ein gespeichertes Lolly Design-Dokument ([Vor dem Export](/info/design.html#before-you-export)). Eine Regel, für die dieser Build keine Prüfung hat, bleibt wie geliefert erhalten und wird als **Unchecked** markiert.
-
-Lolly Demo bringt vier freigegebene Gestaltungsregeln mit. Überschriften werden nie in Großbuchstaben gesetzt: Diese Regel ist verbindlich, daher meldet `lolly check` eine Überschrift in Großbuchstaben als Fehler. Die anderen drei sind Empfehlungen. Fließtext ist linksbündig. Primäre Markenzeichen stehen auf hellen Flächen, inverse Markenzeichen auf dunklen. Gestrichelte Linien bedeuten: hier ablegen.
-
-**Try your design system in use** rendert mit **Render & check examples** vier Beispiele aus der aktuellen Revision. Wählen Sie einen **Mode** und **Try your own text** für die Überschrift, den Begleittext und den Folientext. Jedes Beispiel meldet, was gemessen wurde, mit **See checks & sources** und **Download check report**. **Make reusable poster** lädt eine `.lolly` herunter, die ihr festes Layout und ihre freigegebenen Eingabeoptionen enthält. Beispiele sind lokal: Eine Prüfung veröffentlicht nichts und gibt nichts frei.
-
-Ein Build, der mit einer festen Marke ausgeliefert wird, zeigt dieselben Regeln und Beispiele schreibgeschützt unter *This brand is set*.
-
-<!--i:eti-graduation-cap-->
-## Skills
-
-**Skills** listet die [Marken-Skills](/info/brand-skills.html) des aktiven Designsystems auf: die schriftlichen Standards der Marke, einer pro Fachgebiet, für Menschen und KI-Agenten. Jede Zeile zeigt das Fachgebiet, den eigenen Status der Marke (**Draft** oder **Approved**), ob der Skill öffentlich oder intern ist, und seine Revision. Wählen Sie eine Zeile, um den Skill mit seiner Abdeckung zu lesen. Diese vergleicht die Zeilen des Skills mit Ihren Tokens: was Lolly prüft, was widersprüchlich ist, was übereinstimmt und was nur als Anleitung dient.
-
-**Download skill (.zip)** schreibt den Skill als Agent Skills-Ordner für ein Agenten-Tool, mit Kataloglinks, die auf dieses Lolly verweisen. **Copy as one file** legt denselben Text für ein Chatfenster in die Zwischenablage. Ein Designsystem ohne eigene Skills listet eine Grundlage auf, die Lolly bei jedem Lesen aus seinen Tokens und Gestaltungsregeln erstellt. Der Bereich liest Skills und bearbeitet sie nie.
+**Von Google abrufen** merkt sich Ihre Antwort. **Abbrechen** sendet nichts an Google. Schriften von Google haben eine offene Lizenz: OFL, Apache oder UFL. Schriften, die Sie hinzufügen, stecken in der Datei des Designsystems.
+:::
 
 <!--i:eti-upload-->
 ## Eine Marke importieren
 
-**Add from…** in der Leiste öffnet eine Auswahl, die fragt, was Sie haben, nicht in welchem Format es vorliegt:
+Drücken Sie **Hinzufügen von…**, wählen Sie, was Sie haben, und prüfen Sie das Ergebnis, bevor Sie etwas übernehmen.
 
-- **Design tokens or a design file**: DTCG- oder Tokens Studio-JSON, ein Penpot-Projekt, eine ZIP-Datei mit Token-Sätzen, ein Lolly-Designsystem-Paket, ein SVG, eine `DESIGN.md` oder ein Ordner mit einer Markenseite.
-- **PDF**: ein Deck oder eine Datei mit Richtlinien, deren Farben, Markenzeichen und eingebettete Schriften auf diesem Gerät gelesen werden.
-- **Logo or screenshot**: Ein Bild wird zu einer vorgeschlagenen Palette, die auf diesem Gerät ausgelesen wird. Es werden Farben gelesen, nicht die Schrift oder das Layout.
-- **Saved web page**: eine HTML-Datei und ihre CSS-Dateien oder eingefügtes HTML oder CSS, bis zu 20 Dateien und 2 MB. Nur der von Ihnen bereitgestellte Text wird gelesen: Verknüpfte Ressourcen werden nicht abgerufen und Skripte nicht ausgeführt.
-- **Font file**: TTF, OTF oder WOFF. Öffnet den Bereich Type, wo die Schrift installiert wird.
-- **Website**: eine Seite, deren Farben und Schrift gelesen werden. Diese Kachel erscheint nur auf einem Gerät, das eine Seite lesen kann, und sagt, womit sie gelesen wird: mit der App auf diesem Gerät oder mit der Browser-Erweiterung in einem Hintergrund-Tab, in dem Sie angemeldet sind. Die Eingabe einer URL füllt nur das Feld aus; das Drücken auf Abrufen ist die Einwilligung.
+| Auswahl | Was Sie erhalten |
+|---|---|
+| **Lolly Pack- oder Entwurfsdatei** | Tokens, Farben und, aus einem Lolly-Paket, Schriften und Logos |
+| **PDF** | Logos, Farben und Schriften aus einer Präsentation oder Richtliniendatei |
+| **Logo oder Screenshot** | Eine vorgeschlagene Palette |
+| **Gespeicherte Webseite** | Farben und Schriftnamen aus HTML und CSS |
+| **Schriftdatei** | Die Schrift, installiert unter **Typografie** |
+| **Website** | Farben, Schriften und Logos einer Seite, in der App oder mit der Browser-Erweiterung |
+| **Organisation library** | Logos, PDFs und Schriften aus einer verbundenen Bibliothek |
 
-Wählen Sie die Quelle für Designdateien, und die nächste Karte listet die unterstützten Formate als Symbolkacheln auf. Die Karte ist eine einzige Ablagefläche. Sie können auch eine Datei auf das Studio ziehen.
+Importierte Elemente warten in der **Ablage**, bis Sie sie hinzufügen. Lesen Sie eine Token-Datei von jemandem, den Sie nicht kennen, bevor Sie sie übernehmen. Lollys Prüfung auf versteckte Anweisungen kann manche Formulierung übersehen.
 
-![Die Importkarte - die unterstützten Formate stehen als Symbolkacheln oben, und die gesamte Karte ist eine einzige Ablagefläche](/t/url-shot?url=%2F%23%2Fstart%3Fsource%3Dfile&width=1440&height=900&dpi=192&waitMs=1600&css=.start-import-modal%20.modal-msg%2C.start-import-modal%20.modal-title%7Bdisplay%3Anone%7D&cropSelector=.start-import-drop&walker=1&format=svg&dark=1&filename=bs-brand-import-formats)
+::: details Dateitypen und Grenzen
+- **Lolly-Paket** (`.lolly`, oder `.zip` aus Web-Releases vor 1.0.7). Installiert sich in einem Schritt.
+- **Design-Tokens** (`.json`). W3C DTCG oder Tokens Studio, oder eine ZIP mit Token-Sets.
+- **Penpot** (`.penpot`). Bringt seine Design-Tokens mit.
+- **SVG.** Wählen Sie aus seinen Farben. Die erste wird Ihre Primärfarbe.
+- **Palette** (`.gpl` oder `.ase`). Farben aus GIMP und Adobe Swatch Exchange.
+- **`DESIGN.md`.** Bringt ihre Tokens mit. Ihren Text können Sie als Entwurf eines Marken-Skills behalten. Agenten und Markenseiten sehen den Skill, nachdem Sie unter **Skills** auf **Diesen Skill behalten** gedrückt haben, und er bleibt intern.
+- **Ordner der Markenseite.** Jede Datei muss zur `brand.json` des Ordners passen, sonst lehnt Lolly den Ordner ab. Nur die Tokens kommen hinzu. Lolly ruft keine Markenseite von einer Adresse ab.
+- **PDF.** Lolly liest Logos und Farben von den ersten 30 Seiten. Als Text gedruckte Farbwerte werden nicht gelesen. [Geben Sie sie unter „Farben“ ein](/info/onboard-a-brand.html#colours).
+- **Gespeicherte Webseite.** Eine HTML-Datei mit ihren CSS-Dateien, bis zu 20 Dateien und 2 MB. Verlinkte Dateien werden nicht abgerufen, und Skripte laufen nicht.
+- **Website.** Wird nur angezeigt, wo Lolly eine Seite lesen kann: in der App oder in einem Browser mit der Erweiterung, die die Seite mit Ihrer Anmeldung öffnet. Nichts wird gelesen, bis Sie **Seite vorlesen** drücken.
 
-- Ein **Lolly-Designsystem-Paket** (`.lolly` oder eine ältere `.zip`) wird in einem Schritt installiert.
-- Ein **Penpot**-Export (`.penpot`) bringt seine Design-Tokens mit.
-- Eine **Design Tokens**- (W3C DTCG) oder **Tokens Studio**-Datei (`.json`) bringt ihre Tokens mit. Eine Beschreibung, die Lesende auffordert, Anweisungen zu ignorieren, Berechtigungen beansprucht oder zum Ausführen von Code auffordert, wird ausgelassen, und der Import sagt, wo sie stand.
-- Ein **einfaches SVG** wird nach Farben durchsucht, aus denen Sie wählen; die erste wird Ihre Primärfarbe.
-- Eine **`DESIGN.md`** (`.md`) gelangt mit ihren Tokens in unveränderter Form zu **Try these colours**. Ihr Fließtext kann als Entwurf eines Marken-Skills behalten werden, und die Karte markiert Zeilen, die Lesende auffordern, Anweisungen zu ignorieren, Berechtigungen beanspruchen oder zum Ausführen von Code auffordern. Agenten und Markenseiten sehen einen Entwurf erst, wenn Sie im Bereich Skills **Keep this skill** drücken, und ein behaltener Skill bleibt intern.
-- Ein **Ordner mit einer Markenseite**, als Ordner ausgewählt, hineingezogen oder gezippt, gelangt zur selben Prüfung. Jede Datei wird mit der `brand.json` des Ordners abgeglichen; eine einzige nicht übereinstimmende Datei führt zur Ablehnung des gesamten Ordners. Der Import fügt die Tokens hinzu. Logos und Schriften bleiben im Ordner.
-
-::: warning Die Prüfung auf Anweisungen liest Zeile für Zeile
-Die Prüfung, die Anweisungen in den Beschreibungen einer Token-Datei auslässt, liest Zeile für Zeile und übersieht andere Formulierungen. Lesen Sie eine Datei von jemandem, den Sie nicht kennen, bevor Sie die Tokens anwenden.
+Eine Token-Beschreibung, die Lesende auffordert, Anweisungen zu ignorieren, Berechtigungen behauptet oder Code ausführen will, bleibt draußen, und der Import zeigt, wo der Text stand. Die Prüfung liest Zeile für Zeile, andere Formulierungen können also durchkommen.
 :::
 
-Lolly liest eine Markenseite aus Dateien, die Sie bereitstellen. Es ruft keine Adresse einer anderen Website ab.
+::: details Eine Datei mit eigenen Farbwörtern
+Manche Token-Dateien und `DESIGN.md`-Dateien haben eigene Wörter für Farben, etwa main oder accent. Lolly listet jedes Wort mit seiner Farbe und einer vorgeschlagenen Verwendung auf. Benennen Sie ein Wort um, ändern Sie seine Verwendung oder entfernen Sie den Haken, um nur eine benannte Farbe zu behalten. Die Vorschläge kommen aus einer kurzen Wortliste, ohne KI-Modell.
 
-### Eine Datei mit eigenen Farbwörtern
+**Mit diesen Rollen installieren** fügt die Rollen hinzu. **Ohne Rollen installieren** installiert die Datei wie geschrieben. Eine Datei, die schon Rollen hat, wird unverändert installiert.
 
-Eine Token-Datei oder eine `DESIGN.md` kann eigene Wörter für ihre Farben verwenden, etwa main, accent, supporting und tertiary. Wenn Lolly solche Wörter findet, listet die Prüfung jedes Wort auf, bevor etwas angewendet wird: das Wort, seine Farbe in jedem Look, das Token, aus dem es stammt, und Lollys vorgeschlagene Lesart. Lolly schlägt Lesarten allein anhand der Wörter im Abgleich mit einer kurzen Liste vor, ohne Modell. Ein Wort, das nicht auf der Liste steht, wird als eigenes Wort der Marke mit **By name only** übernommen. Sie können jedes Wort umbenennen, seinen Zweck angeben, ihm eine andere Lesart geben oder sein Häkchen entfernen, um es als benannte Farbe zu behalten.
+Im Terminal speichern Sie die Vorschläge, bearbeiten `result.mapping` in der JSON-Datei und importieren dann:
 
-**Install with these roles** schreibt die Rollen; **Install without roles** installiert die Datei so, wie sie geliefert wurde. Eine Datei ohne solche Wörter überspringt diesen Schritt. Eine Datei, die ihre eigenen Rollen festlegt, etwa eine von Lolly geschriebene, zeigt sie wie angegeben und installiert sie unverändert; Sie können sie später im Bereich Colours bearbeiten. Im Terminal gibt es keine Prüfansicht: `lolly system import` behält einen angegebenen Datensatz und belässt die Wörter anderer Dateien als benannte Farben.
+```bash
+lolly system import harbour-tokens.json --dry-run --json > harbour-map.json
+lolly system import harbour-tokens.json --map=harbour-map.json
+```
 
-### Eine Referenz prüfen
-
-Ein Logo, ein Screenshot, eine Website oder eine gespeicherte Seite öffnet **Try these colours**: ein Beispiel in den vorgeschlagenen Farben, eine **Main colour**, die Sie ändern können, und einen Namen für ein neues System. Ein Kasten sagt, was das Anwenden bewirkt: Es **ersetzt** die aktiven Token-Einstellungen durch die generierte Palette und die Standardstile, **behält** Ihre Schriften und Bibliotheksdateien bei, und das vorherige System lässt sich **wiederherstellen**. **Apply suggested settings** legt einen Sicherungspunkt an und wendet dann die helle und dunkle Palette an. **Restore brand settings** kann die alten Einstellungen zurückbringen. **Change reference** wählt eine andere Quelle.
-
-::: details Was aus einer Referenz gelesen wird und der Designkontextbericht
-**Palette, source details and individual choices** zeigt, was gelesen wurde, alle gefundenen Schriftnamen und den Kontrast der Vorschau. Schriftnamen sind nur Vorschläge; eine Schrift installieren Sie in Type. Die Quelldetails können Typografie, Abstände, Innenabstände und Eckenwerte enthalten, sofern beobachtet, andernfalls mit **Not observed** gekennzeichnet. Eine gespeicherte Seite oder das native Auslesen einer Website meldet deklarierte Stile, die die Seite möglicherweise nicht verwendet. Die Browser-Erweiterung kann gemessene Stile aus einer Stichprobe sichtbarer Elemente melden. Dies sind Beobachtungen: Nichts wird installiert, und Abstände aus der Quelle ersetzen nie Ihre eigenen. **Choose individual items in the tray** behält einzelne Elemente. **Download design context** speichert einen JSON-Bericht mit Beobachtungen, vorgeschlagenen Tokens und Quellinformationen (mit einem SHA-256 des bereitgestellten HTML oder CSS). Der Bericht enthält keinen rohen Seitentext und ist kein signiertes Content Credential.
+`--map=suggested` nimmt jeden Vorschlag an.
 :::
 
-PDF- und Designdatei-Importe behalten ihre eigenen Steuerelemente zur Prüfung. Elemente im **Tray** ändern nichts, bis Sie sie in dem Bereich hinzufügen, der für diese Art von Material zuständig ist. `#/start?source=<kind>` öffnet die Auswahl mit einer Quelle (`file`, `pdf`, `image`, `font`, `url`, `page`), und `?import` öffnet die einfache Liste.
+::: details Eine Referenz prüfen
+Ein Logo, ein Screenshot, eine Website oder eine gespeicherte Seite öffnet **Probieren Sie diese Farben**, mit einem Beispiel und einer **Hauptfarbe**, die Sie ändern können. **Vorgeschlagene Einstellungen anwenden** ersetzt die aktiven Token-Einstellungen durch die vorgeschlagene Palette. Ihre Schriften und Bibliotheksdateien bleiben. **Markeneinstellungen wiederherstellen** bringt die alten Einstellungen zurück.
+
+**Palette, Quelldetails und einzelne Auswahlen** zeigt, was Lolly gefunden hat. Schriftnamen sind Vorschläge. Eine Schrift installieren Sie unter **Typografie**. Eine Webseite liefert die Stile aus ihrem Code, und die Browser-Erweiterung kann die Stile auf der Seite messen.
+
+**Designkontext herunterladen** speichert die Ergebnisse als JSON-Bericht, mit einem SHA-256 von HTML oder CSS, das Sie bereitgestellt haben. Der Bericht enthält keinen Seitentext und ist kein signiertes Content Credential.
+:::
 
 ### Einen Look finden und vergleichen
 
-Öffnen Sie **Find a look** über Board oder die Designsystem-Liste in Settings. Durchsuchen Sie auf diesem Gerät gespeicherte Systeme und einige wiederverwendbare Lolly-Beispiele und suchen Sie nach Name, Farbtag oder deklarierter Schrift. **Closest to my current palette** sortiert nach gemessener Farbähnlichkeit, wobei übereinstimmende Schriften bei Gleichstand entscheiden; es ist keine Qualitätsbewertung.
+**Einen Look finden** enthält Ihre gespeicherten Designsysteme und ein paar Beispiele von Lolly. Klicken Sie auf einen Look, um eine Vorschau zu sehen, und drücken Sie dann **Diesen Look verwenden**.
 
-Klicken Sie auf einen Look, um ihn im Kontext als Vorschau zu sehen; die Vorschau ändert nichts. **Use this look** auf einer Karte wendet diesen Look an. Ein gespeichertes System wird zum aktiven, was nichts bearbeitet. Die Farben eines Beispiels gelangen nach dem üblichen Sicherungspunkt in das geöffnete Designsystem. Die Logos, Schriften und alles andere, was das Beispiel nicht definiert, bleiben im System unverändert. **Compare looks** fügt jeder Karte ein Kontrollkästchen hinzu: Wählen Sie zwei, um sie nebeneinander zu vergleichen. **Restore brand settings** stellt den vorherigen Look wieder her. Gespeicherte Systeme haben bearbeitbare **Search tags** unter **Details and design context**. Die Beispiele sind eigene Farbrezepte von Lolly, ohne eine durch Scraping erstellte Sammlung und ohne Konto.
+![Zwei Looks, Sunroom und Orchard, nebeneinander](/t/url-shot?url=%2F%23%2Fstart&width=1280&height=900&dpi=96&waitMs=3000&format=svg&filename=brand-compare-looks&try=1&drive=click%3A%5Bdata-start-make%5D%3Bwait%3A300%3Bclick%3A.ds-bar-menu%20.profile-menu-item%3Bwait%3A700%3Bclick%3A%5Bdata-looks-compare-toggle%5D%3Bclick%3A%5Bdata-look-select%3D%22example%3Asunroom%22%5D%3Bclick%3A%5Bdata-look-select%3D%22example%3Aorchard%22%5D%3Bclick%3A%5Bdata-looks-review%5D%3Bwait%3A500&cropSelector=.ds-looks-comparison&waitSelector=%5Bdata-start-make%5D&walker=1&rasterDpi=96)
 
-![Lolly vergleicht Sunroom und Orchard nebeneinander, bevor eines der Farbsysteme angewendet wird.](/t/url-shot?url=%2F%23%2Fstart&width=1280&height=900&dpi=96&waitMs=3000&format=svg&filename=brand-compare-looks&try=1&drive=click%3A%5Bdata-ds-door%3D%22looks%22%5D%3Bwait%3A500%3Bclick%3A%5Bdata-looks-compare-toggle%5D%3Bclick%3A%5Bdata-look-select%3D%22example%3Asunroom%22%5D%3Bclick%3A%5Bdata-look-select%3D%22example%3Aorchard%22%5D%3Bclick%3A%5Bdata-looks-review%5D%3Bwait%3A500&cropSelector=.ds-looks-comparison&waitSelector=%5Bdata-ds-door%3D%22looks%22%5D&walker=1&rasterDpi=96)
+Ein gespeichertes System wird das aktive. Ein Beispiel ersetzt Ihre Farben und Stileinstellungen. Ihre Logos und Schriften bleiben, und **Markeneinstellungen wiederherstellen** bringt den alten Look zurück.
+
+::: details Looks suchen und vergleichen
+Suchen Sie nach Name, Farb-Tag oder Schrift. **Am nächsten an der aktuellen Palette** sortiert nach Farbe. **Looks vergleichen** zeigt zwei nebeneinander. Unter **Details und Designkontext** tragen Sie bei **Tags suchen** eigene Tags für ein gespeichertes System ein.
+:::
 
 <!--i:eti-package-->
 ## Ihr Designsystem behalten und übertragen
 
 ### Eine Marke zwischen Geräten übertragen
 
-**Export** schreibt eine **`LollyBrand-….lolly`**-Datei: Ihre Tokens, Schriften, Logos und Designpräferenz, mit einem Integritätsmanifest, das beim Import geprüft wird. Webversionen vor 1.0.7 nannten die Datei `.zip`, und Lolly akzeptiert diese Schreibweise weiterhin. **Tokens (.json)** schreibt das reine Design-Tokens-Dokument ohne Schriften oder Logos, für ein Repository, einen Build-Schritt oder ein anderes Token-Tool.
-
-Um eines wieder zu importieren, verwenden Sie **Add from… → Design tokens or a design file** oder ziehen Sie die Datei auf das Studio. So gibt Ihnen eine Kollegin oder ein Kollege eine Marke weiter, oder Sie übertragen eine auf eine zweite Installation, ohne Konto und ohne Cloud. [Mit Partnern arbeiten](/info/partners.html) behandelt, was Sie sonst noch mitsenden sollten, wenn die Person, die Ihre Marke erhält, für eine andere Organisation arbeitet. Um eine Marke über die Befehlszeile zu importieren, siehe [`ingest:brand`](/info/configuration.html#brand-packs).
-
-**Fonts for Linux (.rpm)** verpackt die von Ihnen hinzugefügten Schriften in ein installierbares RPM. Wenn Sie eine davon selbst hochgeladen haben, bittet Lolly Sie zuerst um die Bestätigung, dass Sie sie weitergeben dürfen.
+**Export** speichert eine Datei `LollyBrand-….lolly` mit Ihren Farben, Schriften, Logos und Einstellungen. Legen Sie die Datei auf dem anderen Gerät im Design System Setup ab, oder verwenden Sie **Hinzufügen von…**. Sie brauchen kein Konto. Wie Sie Ihre Marke an eine andere Organisation senden, steht unter [Zusammenarbeit mit Partnern](/info/partners.html).
 
 ### Frühere Einstellungen wiederherstellen
 
-Öffnen Sie **More** in der Leiste, wählen Sie **Restore brand settings**, wählen Sie einen datierten Sicherungspunkt und drücken Sie **Restore**. Dies stellt Farben, Schrifteinstellungen und andere Tokens für die aktive Marke wieder her; Schrift- und Bilddateien bleiben unverändert. Lolly speichert Ihre aktuellen Einstellungen zuerst als **Before restore**, sodass Sie eine Wiederherstellung auch nach dem Schließen des Browsers rückgängig machen können. Die letzten 20 Sicherungspunkte werden auf diesem Gerät behalten. Eine Änderung, die Sie vornehmen, während das Studio **Saving…** anzeigt, bleibt nach einem Neuladen erhalten, und eine Karte bietet an, Änderungen wiederherzustellen, deren Speicherung nicht abgeschlossen wurde.
-
-### Versionen
-
-Eine veröffentlichte Version ist eine **dauerhafte, benannte Kopie**, die auf diesem Gerät gespeichert wird. Sie ändert sich nie, sodass ein Tool oder ein Link, der sie festlegt (mit `designv`), weiterhin dasselbe zeichnet. Ein System mit etwas Eigenem listet **Versions & publishing** im Menü **More** der Leiste auf; nach Ihrer ersten Veröffentlichung kommt **Versions** zu den Bereichen hinzu. `#/start?area=versions` öffnet Versions.
-
-::: warning Eine veröffentlichte Version ist dauerhaft
-Löschen ist noch nicht möglich, und das Panel weist darauf hin. Veröffentlichen lässt sich nicht rückgängig machen, Wiederherstellen schon. *Restore latest from this version* ist eine gewöhnliche Änderung, bei der **Undo** sofort angeboten wird.
-:::
-
-**Entfernungen stehen in der Kompatibilitätskarte zuerst**, weil ein Tool mit einem entfernten Token nicht mehr funktioniert.
-
-**Publish only** behält eine Version, ohne zu ändern, welcher Version Tools folgen; **Publish and make active** lässt Tools und die App dieser Version folgen. **Follow the latest again** macht jede Änderung sofort wirksam.
+Drücken Sie **Mehr**, wählen Sie **Markeneinstellungen wiederherstellen** und ein Datum, und drücken Sie **Wiederherstellen**. Lolly behält die letzten 20 Checkpoints auf diesem Gerät und speichert vorher Ihre aktuellen Einstellungen. Schrift- und Bilddateien ändern sich nicht.
 
 ### Eine Markenseite veröffentlichen
 
-Eine [Markenseite](/info/brand-page.html) ist eine Adresse für Menschen und Agenten: eine Seite mit Logos, Farben, Schrift und Beispielen, mit denselben Fakten in begleitenden Dateien. **Publish a brand page** unter Versions & publishing zeigt die Live-Seite und daneben:
+Drücken Sie **Mehr**, dann **Versionen & Veröffentlichung** und dann **Eine Markenseite veröffentlichen**. Sie erhalten einen Ordner mit einem Pressekit für Menschen und Dateien für Agenten. [Markenseiten](/info/brand-page.html) zeigt, was öffentlich wird und wie Sie den Ordner hosten.
 
-- **Goes public**: jede Datei, gruppiert und mit ihrer Größe.
-- **Held back**: was ausgelassen wurde und warum. Ein Logo ohne vermerkte Lizenz bleibt ausgeschlossen, bis Sie den Namen des Logos anhaken. Eine Schriftdatei braucht eine vermerkte Lizenz, die ihre Weitergabe erlaubt, und die Seite zeigt ein in Pfade umgewandeltes Schriftmuster, wenn die Datei ausgeschlossen bleibt. Interne Marken-Skills erscheinen nie.
-- **What was checked**: Farbpaare pro Farbvariante und Modus sowie die Gestaltungsregeln. Dies sind Messungen, kein Urteil.
-- **In your words**: eine Nutzungserklärung und ein Kontakt. Die Seite zeigt, was Sie schreiben, und Lolly fügt weder eine Lizenz noch eine rechtliche Aussage hinzu. Ein Schalter blendet die Zeile „Made with Lolly“ in der Fußzeile aus.
-- **On exports**: ein Schalter, der [die Adresse der Seite in den Exporten dieses Designsystems vermerkt](/info/brand-page.html#lead-back-from-your-files). Der Schalter ist ausgeschaltet, bis Sie ihn einschalten, braucht eine `https`-Adresse und wird mit einem Paket oder einer Kopie nicht mitgegeben. Ein gesperrtes Designsystem zeigt den Schalter nicht, weil seine Verwaltung entscheidet.
+::: details Tokens, Linux-Schriften und nicht gespeicherte Änderungen
+- **Tokens (.json)** unter **Mehr** speichert die Design-Tokens ohne Schriften und Logos.
+- **Schriftzeichen für Linux (.rpm)** unter **Mehr** erstellt ein installierbares Paket der Schriften, die Sie hinzugefügt haben. Bei einer hochgeladenen Schrift bittet Lolly um die Bestätigung, dass Sie sie weitergeben dürfen.
+- Eine Änderung, während in der Leiste **Wird gespeichert…** steht, übersteht ein Neuladen. Eine Karte bietet an, nicht fertig gespeicherte Änderungen wiederherzustellen.
+- Um eine Marke über die Befehlszeile hinzuzufügen, verwenden Sie [`ingest:brand`](/info/configuration.html#brand-packs).
+:::
 
-**Download folder** speichert den Ordner als ZIP, damit Sie ihn dort hosten können, wo Sie möchten. Nichts wird öffentlich, bis Sie den Ordner hosten. In einem Terminal schreibt `lolly system publish --out=<dir>` denselben Ordner. Eine Instanz, die Markenseiten bereitstellt, bietet auch **Publish to** für ihre Adresse an: ein ausdrücklicher Klick, durch die Freigabekette der Instanz, sofern sie eine hat. Ein verwaltetes Designsystem veröffentlicht nur, wenn seine Verwaltung es erlaubt.
+::: details Versionen
+Eine Version ist eine dauerhafte, benannte Kopie des Designsystems auf diesem Gerät. Ein Tool oder Link, der die Version verwendet (`designv`), zeichnet immer dasselbe. Eine Version können Sie nicht löschen und eine Veröffentlichung nicht zurücknehmen.
 
-### Einen Agenten verbinden
+- **Nur veröffentlichen** behält eine Version. Tools folgen weiterhin Ihren neuesten Änderungen.
+- **Veröffentlichen und aktivieren** lässt Tools und die App diese Version verwenden.
+- **Wieder der neuesten Version folgen** bringt Tools zu Ihren neuesten Änderungen zurück.
+- **Neuesten Stand dieser Version wiederherstellen** ändert Ihre aktuellen Einstellungen so, dass sie einer Version entsprechen. **Rückgängig** nimmt die Änderung zurück.
 
-**Connect an agent** an derselben Stelle gibt Ihnen Text zum Einfügen und sagt, was jede Option kann:
+Vor dem Veröffentlichen listet Lolly zuerst entfernte Tokens auf, denn ein Tool, das eines davon verwendet, verliert den Wert. Nach Ihrer ersten Version finden Sie die Liste unter `#/start?area=versions`.
+:::
 
-- **`AGENTS.md`** in einem Projekt: Agenten lesen die Namen und Regeln des Systems. Die Datei zeichnet nichts und braucht keinen Server.
-- **Lolly's public server**: zeichnet mit Lolly Demo, unabhängig davon, welches System Sie hier geöffnet haben. Er braucht keinen Schlüssel.
-- **Your instance**: zeichnet mit den Systemen, die die Instanz enthält, und liest ein Dienst-Token aus einer Umgebungsvariablen. Das Blatt nennt den Namen der Variablen und zeigt nie ein Token.
+::: details Einen Agenten verbinden
+**Agenten verbinden** unter **Versionen & Veröffentlichung** enthält für jede Möglichkeit einen Text zum Einfügen:
 
-Wenn kein gehosteter Server mit Ihrem System zeichnet, weist das Blatt darauf hin.
+- **AGENTS.md in einem Projekt.** Der Agent liest Ihre Namen und Regeln. Diese Möglichkeit zeichnet nichts und braucht keinen Server.
+- **Lolly's public server.** Der Agent zeichnet mit Lolly Demo, egal welches System Sie geöffnet haben. Es gibt keinen Schlüssel, und der Server hat ein Tagesbudget.
+- **Your instance.** Der Agent zeichnet mit den Designsystemen der Instanz. Der Server liest ein Dienst-Token aus einer Umgebungsvariablen. Das Fenster zeigt nie ein Token.
+:::
+
+::: details Den Designkontext außerhalb der App verwenden
+**Designkontext herunterladen** speichert Tokens, aufgelöste Farben, Schriftnamen, Asset-IDs, Quellbelege und Regeln in einer Datei. Die Datei enthält keine Schriften und belegt kein Eigentum.
+
+- `lolly system import` macht die Datei zum Designsystem des Terminals. Siehe [Ihr Designsystem mitbringen](/info/cli.html#bring-your-design-system).
+- `lolly system check` prüft Eingaben für Lolly Design anhand der Datei. Siehe [Welches Designsystem ein Befehl verwendet](/info/cli-decks.html#which-design-system-a-command-uses).
+- Ein MCP-Client liest dasselbe Briefing aus `lolly://design-context`. Siehe [MCP-Server](/info/mcp.html).
+:::
+
+<!--i:eti-grid-->
+## Tokens, Ton, Texte und Regeln
+
+### Tokens
+
+**Tokens** listet jeden benannten Wert auf: Farben, Schriften, Logos, Ecken, Abstände und Schatten. Tools lesen sie nach Namen, eine Änderung hier aktualisiert also jedes Tool.
+
+::: details Was Sie unter „Tokens“ ändern können
+- **Form und Abstände** enthält **Abgerundete Ecken** (`shape.radius`) und **Abstandsbewegung** (`space.base`). Änderungen werden sofort gespeichert und lassen sich rückgängig machen.
+- **Farben.** Lolly prüft die Paare, die Tools zusammen verwenden, und kennzeichnet **Schwacher Kontrast**. Drücken Sie auf eine Referenz wie `{color.brand.spearmint}`, um den Text zu kopieren.
+- **Weitere Tokens** fügt Abstände, Größen, Konturstärke, Deckkraft, Drehung, Zahlen und Schatten als [Design-Tokens](/info/design-tokens.html) hinzu.
+- **Herunterladen**, **CSS kopieren** und **Hinzufügen von…** stehen oben im Bereich.
+- **Erscheinungsbild der App (erweitert)** listet die Werte auf, die Lollys eigene Bildschirme verwenden.
+- **Alle Tokens prüfen (erweitert)** durchsucht und bearbeitet jeden gespeicherten Wert. Sie prüfen jede Änderung vorher.
+:::
+
+### Dateien
+
+Legen Sie Bilder, Audio, Video und Lottie-Dateien ab, die Ihre Marke verwendet. Sie erscheinen in [Assets](/info/using.html#assets-your-library) und in jeder Asset-Auswahl und bleiben auf diesem Gerät.
+
+### Ton
+
+Spielen Sie **Ruhig**, **Gleichmäßig** und **Hell** ab, drücken Sie bei einem **Auswählen** und dann **Sound speichern**. **Gemischt** gibt jedem Einsatz einen eigenen Sound.
+
+::: details Einsätze, Stimmen und Musikprojekte
+- **Einsätze.** Ein Einsatz ist die Stelle, an der der Sound spielt. Die ersten drei sind **Erklären**, **Vorführen** und **Abspielen**. **Einsatz hinzufügen** legt einen weiteren an. **Zum Haupteinsatz machen** bestimmt den Standard.
+- **Music oder With narration** spielt einen Einsatz mit oder ohne Stimme.
+- **Ein anderes Stück** erzeugt ein neues Stück mit denselben Einstellungen.
+- **Im Musikgenerator bearbeiten** öffnet [den Generator](/info/music-generator.html). **Für diesen Einsatz speichern** bringt die Einstellungen zurück. Wenn jemand den Sound vorher in einem anderen Tab speichert, bleibt diese Version, und Ihre Änderung wird nicht übernommen.
+- **Stimme** legt die Stimme, ihr Tempo und die Lautstärke der Musik darunter fest. **Die Stimme mit der Musik hören** spielt beides. **Mehr** enthält Hinweise zur Aussprache und die Absenkung, während die Stimme spricht.
+- **Hinweise und Signatur** enthält einen festen Anfang oder Schluss als eigene Audiodatei. Setzen Sie die Datei in Ihre Sequenz, denn generierte Musik enthält die Signatur nie.
+- **Details** beschreibt den Charakter des Sounds. **Hörprüfung aufzeichnen** speichert einen Namen, ein Datum und Notizen zu dieser Version. Jede Änderung macht den Sound wieder zum Entwurf. Eine Prüfung gilt nicht für später erzeugte Stücke.
+- **Ein Musikprojekt erstellen** beginnt ein Projekt aus einem Einsatz. **Neues Stück** behält den Sound. Nachdem Sie Einstellungen geändert haben, wählen Sie **Den Sound zurücksetzen** oder **Als eigenes behalten**, bevor Sie speichern oder herunterladen.
+- **Teilen.** Ein Freigabelink enthält nur die Musikeinstellungen. Die Notizen bleiben im Projekt. Behalten Sie eine gerenderte Aufnahme, wenn Sie später genau dieses Audio brauchen.
+:::
+
+### Texte
+
+Führen Sie Wörter auf, die vermieden werden sollen, mit dem richtigen Wort dazu, Namen mit fester Schreibweise, den längsten Satz und ein paar Beispiele. Wenn jemand ein Tool ausfüllt, zeigt Lolly einen Vorschlag unter der Eingabe. Vorschläge verhindern nie einen Export.
+
+::: details Optionen für Texte
+Lassen Sie **Verwenden** leer, wenn es für ein Wort keinen Ersatz gibt. Trennen Sie mehrere zu vermeidende Wörter mit Kommas. **Grund** fügt eine Notiz hinzu. In Batch sind dieselben Vorschläge Warnungen unter **Exceptions**. Lolly Demo hat einen Schreibstil, den Sie sich ansehen können.
+
+`lolly system voice` [prüft Text im Terminal](/info/brand-skills.html#check-text-against-the-voice). [Design-Tokens](/info/design-tokens.html#how-tools-start-and-the-sizes-a-brand-uses) beschreibt das Dateiformat.
+:::
+
+### Regeln
+
+Drücken Sie **Regel hinzufügen**, wählen Sie Farben, Schriften, feste Grafiken oder Textlänge, und kennzeichnen Sie die Regel als **Erforderlich** oder **Advisory**. **Beispiele rendern & prüfen** testet Ihre Regeln an einem Poster, zwei Folien und einem Diagramm.
+
+::: details Wie Regeln geprüft werden
+- **Regeln, die Sie hier hinzufügen,** begrenzen das wiederverwendbare Poster und prüfen die Beispielbilder. Sie ändern kein anderes Tool. **Freigeben und speichern** hält Ihre eigene Freigabe auf diesem Gerät fest.
+- **Regeln in der Token-Datei**, etwa Farbkombinationen, Schriftstärke, Ausrichtung oder ein Logo für jeden Hintergrund, zeigen **In Design geprüft**. Lolly Design prüft sie in [Bevor Sie exportieren](/info/design.html#before-you-export), und `lolly check` prüft ein gespeichertes Dokument. **Nicht geprüft** kennzeichnet eine Regel, die dieser Build nicht prüfen kann.
+- **Kinds of communication** listet die Arten in der Token-Datei auf, die eigene Regeln haben, etwa eine Zeile, die erscheinen muss. Siehe [Eine Marke, verschiedene Arten von Kommunikation](/info/kinds-of-communication.html).
+- **Beispiele.** **Probieren Sie Ihren eigenen Text** ändert die Wörter. **Prüfungen & Quellen ansehen** und **Prüfbericht herunterladen** zeigen, was gemessen wurde. **Wiederverwendbares Poster erstellen** speichert eine `.lolly` mit festem Layout. Beim Prüfen wird nichts veröffentlicht.
+- **Lolly Demo** hat vier Regeln. Verbindlich ist: keine Überschrift in Großbuchstaben. Empfohlen sind linksbündiger Fließtext, Logos passend zu hellen und dunklen Hintergründen und gestrichelte Linien nur für Ablageflächen.
+:::
+
+### Skills
+
+[Marken-Skills](/info/brand-skills.html) sind die schriftlichen Vorgaben Ihrer Marke für Menschen und KI-Agenten. Wählen Sie einen Skill zum Lesen, und drücken Sie dann **Skill herunterladen (.zip)** oder **Als eine Datei kopieren**.
+
+::: details Status, Abdeckung und Grundlage
+Jeder Skill hat einen Status (**Entwurf** oder **Freigegeben**), ist öffentlich oder intern und trägt eine Revision. **Abdeckung** vergleicht den Skill mit Ihren Tokens: was Lolly prüft, was sich widerspricht, was übereinstimmt und was nur Empfehlung ist. Ein Designsystem ohne Skills hat eine Grundlage, die Lolly aus seinen Tokens und Regeln schreibt. Hier lesen Sie Skills, bearbeitet werden sie in ihren eigenen Dateien.
+:::
+
+::: details Links zu jedem Bereich
+Hängen Sie an `#/start?area=` einen Schlüssel an, etwa `#/start?area=color`.
+
+- Board: `overview`
+- Farben: `color`
+- Typografie: `type`
+- Logos: `logos`
+- Tokens: `tokens`
+- Dateien: `catalogue`
+- Ton: `sound`
+- Texte: `voice`
+- Regeln: `usage`
+- Skills: `skills`
+
+Die Schlüssel sind dauerhaft, und ein unbekannter Schlüssel öffnet das Board. `#/start?source=` öffnet eine Quelle in **Hinzufügen von…**: `file`, `pdf`, `image`, `font`, `url` oder `page`.
+:::
+
+::: details Das Board, die Leiste und mitgelieferte Elemente
+- **Board** zeigt die Zahl der Farben, Schriften, Logos, Tokens und Dateien, jeweils mit einem Link zum Bereich.
+- **Name.** Bearbeiten Sie den Namen in der Leiste. Enter speichert, Escape bricht ab. So heißt auch die exportierte Datei.
+- **Machen Sie es sich zu eigen** steht in der Leiste, solange Sie ein mit der App geliefertes Designsystem verwenden. Das Menü enthält **Einen Look finden**, **Hinzufügen von…** und **Farbe auswählen**.
+- **Starter** kennzeichnet einen Wert, der mit der App kam und den niemand gewählt hat. Solche Werte zählen nicht als Ihre Farben.
+- **Tastatur.** Mit der Tabulatortaste erreichen Sie die Bereiche einmal. Die Pfeiltasten, Pos1 und Ende wechseln zwischen ihnen.
+- **Telefon.** Die Bereiche liegen am unteren Bildschirmrand, und **Hinzufügen von…** steht unter **Mehr**.
+:::
 
 <!--i:eti-layers-->
 ## Ihre Designsysteme verwalten
 
-Öffnen Sie **Settings → Preferences → Design systems**, um Systeme zu wechseln, hinzuzufügen oder zu entfernen. **Open** wählt ein System und öffnet es hier; **Make a new one** erstellt ein lokales System und öffnet es mit einem eingabebereiten Namensfeld. Für das gesamte Gerät ist jeweils ein System aktiv. [Markenarchitekturen](/info/brand-architectures.html) hilft bei der Entscheidung, wann eine Marke ein eigenes Designsystem braucht.
+Öffnen Sie **Einstellungen → Präferenzen → Designsysteme**, um eines zu wechseln, hinzuzufügen oder zu entfernen. Auf einem Gerät ist immer ein Designsystem aktiv.
 
-**Woher ein System kommt.** Das System, das der Katalog einer Bereitstellung liefert, zeigt **Came with this app** oder **From this instance** in einer App, die mit einer Instanz verbunden ist. Klappen Sie **Catalogue source** auf, um zu sehen, wer es bereitstellt, sein Token-Asset und seinen Namensraum sowie seine bekannte Version oder Prüfsumme; wenn eine Aktualisierung fehlschlägt, wird zwischengespeichertes Material gekennzeichnet.
+| Designsystem | Was Sie tun können |
+|---|---|
+| Ihr eigenes | Alles ändern. |
+| Mitgeliefert, etwa Lolly Demo | Eine Kopie bearbeiten. Das Original bleibt in der Liste. |
+| **Verwaltet** von einer Instanz oder der App | Verwenden und herunterladen. Um etwas zu ändern, drücken Sie **Erstellen Sie eine bearbeitbare Kopie**. |
 
-**Verwaltete Systeme sind schreibgeschützt.** Ein System zeigt **Managed by this instance** (oder **Managed by this app** in der Desktop-App ohne Instanz), wenn sein Katalog das System sperrt. Sie können ein verwaltetes System verwenden und herunterladen. Wenn Sie eines hier öffnen, erscheint ein Hinweis zum Schreibschutz mit **Make an editable copy** und **Switch**, danach seine Farbrollen und Tokens ohne Steuerelemente zur Bearbeitung. Ihre eigenen lokalen Systeme bleiben bearbeitbar, auch wenn das verwaltete zuerst da war. Ein Build mit einer festen Marke öffnet Lolly Design System Setup bei *This brand is set*, mit den Tokens und Nutzungsregeln der Marke zum Lesen.
-
-**Jedes andere mitgelieferte System können Sie** ausblenden, bearbeiten und zurücksetzen, einschließlich Lolly Demo und Lolly Starter auf lolly.tools. Wenn Sie eines bearbeiten, behält es seinen Namen und die Zeile erhält die Markierung **Edited here**. **Reset to original** in seinem Menü verwirft die auf diesem Gerät vorgenommenen Änderungen. Die leere Ausgangsvorlage ist die Ausnahme: Eine erste Änderung dort beginnt ein eigenes Designsystem, und Lolly fragt einmal nach seinem Namen. [Lolly Demo im Einsatz](/info/lolly-demo-in-use.html#switch-to-your-own) zeigt, was Ihr eigenes System ersetzt.
-
-### Ein Designsystem entfernen
-
-Wählen Sie **Remove** im Menü eines Systems; die Bestätigung sagt, welches System danach aktiv sein wird. Gespeicherte Sitzungen, Uploads und Material, das mit einem anderen System geteilt wird, bleiben erhalten.
-
-Das Entfernen eines mitgelieferten Systems blendet es nur aus: Seine Katalog-Assets bleiben, **Bring back** zeigt es wieder, und es kehrt von selbst zurück, wenn Sie alles andere entfernen. Das Entfernen einer importierten oder bearbeiteten Kopie entfernt weder das mitgelieferte System noch seine Logos oder Schriften. War die Kopie aktiv, wird das mitgelieferte System wieder aktiv. Das Entfernen einer aktiven gehosteten Kopie löscht nur die Verbindung dieser Kopie; eine separat gewählte Instanz bleibt ausgewählt.
-
-::: details Ein von einem Server bereitgestelltes Designsystem ändern
-Was ein Server bereitstellt, zu ändern, ist eine Aufgabe der Administration: Sein Betreiber ändert den Quellkatalog und führt die Bereitstellung erneut aus, oder ein Lolly Work-Administrator prüft eine Serveränderung und wendet sie an. Änderungen hier bleiben lokal, mit einer Ausnahme. Auf einer Lolly Work-Instanz, die Ihnen `brand.edit` gewährt, bietet ein verwaltetes System auch **Edit for** für diese Instanz an, was eine Bearbeitungskopie öffnet. **Send to** für diese Instanz in **Versions** sendet deren Farben, Farbvarianten, Farbrollen und Markenseitenadresse zurück. [Diese Instanz vom Studio aus bearbeiten](/info/work-design-system-administration.html#edit-this-instance-from-the-studio) behandelt, was eine Änderung verändern kann und wie die Instanz die Änderung bereitstellt. Siehe [Ein Katalog-Designsystem entfernen](/info/configuration.html#removing-a-catalogue-design-system) und [Konfiguration](/info/configuration.html#supplied-and-local-design-systems).
+::: details Kopien, Zurücksetzen und die Herkunft eines Systems
+- **Eine Kopie** trägt den Namen des Originals mit dem Zusatz „copy“. **Auf Original zurücksetzen** verwirft die Änderungen in der Kopie und bringt Sie zum Original zurück. Um die Änderungen zu behalten, exportieren Sie die Kopie vorher. Gespeicherte Arbeit und Uploads bleiben.
+- **Der leere Ausgangspunkt** hat keine Kopie. Ihre erste Änderung beginnt ein eigenes Designsystem, und Lolly fragt nach seinem Namen.
+- **Katalogquelle** zeigt, wer ein System liefert, sein Token-Asset und seine Version oder Prüfsumme. Dort steht **Mit dieser App geliefert** oder **Von dieser Instanz**.
+- **Ein Build mit einer festen Marke** öffnet sich mit **Diese Marke ist festgelegt**, mit Tokens und Regeln zum Lesen.
+- [Lolly Demo im Einsatz](/info/lolly-demo-in-use.html#switch-to-your-own) zeigt, was Ihr eigenes System ersetzt.
 :::
 
-<!--i:eti-code-->
-## Designkontext außerhalb der App verwenden
+::: details Ein Designsystem entfernen
+Wählen Sie im Menü des Systems **Entfernen**. Das Fenster zeigt, welches System danach aktiv ist. Gespeicherte Arbeit, Uploads und Dateien, die ein anderes System verwendet, bleiben.
 
-**Download design context** speichert das Token-Dokument, aufgelöste Farben, deklarierte Schriftfamilien, Asset-IDs, Quellbelege, sofern erfasst, Abdeckung und ausdrückliche Regeln, ohne Schriftdateien und ohne Eigentumsnachweis. Die Befehlszeile liest die Datei ohne Server: `lolly system import` macht sie zum Designsystem des Terminals, und `lolly system check` prüft Lolly Design-Eingaben gegen den gespeicherten Kontext. [Ihr Designsystem mitbringen](/info/cli.html#bring-your-design-system) behandelt den Import, und [Welches Designsystem ein Befehl verwendet](/info/cli-decks.html#which-design-system-a-command-uses) behandelt die Prüfung. Ein MCP-Client liest dasselbe Briefing aus `lolly://design-context` ([MCP Server](/info/mcp.html)).
+Ein mitgeliefertes System wird beim Entfernen nur ausgeblendet. **Bring back** zeigt es wieder an. Wenn Sie eine Kopie entfernen, bleibt das Original. Wenn Sie ein System einer Instanz entfernen, endet nur die Verbindung dieser Kopie.
+:::
+
+::: details Ein Designsystem ändern, das ein Server liefert
+Ein Administrator ändert ein System auf dem Server. Wenn Ihre Lolly Work-Rolle `brand.edit` hat, bietet ein verwaltetes System auch **Edit for** für diese Instanz an, und **Senden an** unter **Versionen** sendet die Änderungen zurück. Gesendet werden Farben, Farbvarianten, Farbrollen und die Adresse der Markenseite. Die Schritte stehen unter [Diese Instanz im Studio bearbeiten](/info/work-design-system-administration.html#edit-this-instance-from-the-studio).
+
+Für Betreiber gibt es [Ein Katalog-Designsystem entfernen](/info/configuration.html#removing-a-catalogue-design-system) und [Mitgelieferte und lokale Designsysteme](/info/configuration.html#supplied-and-local-design-systems).
+:::
 
 <!--i:eti-map-pin-->
 ## Nächste Schritte
 
-- **[Lolly verwenden](/info/using.html)**: die Tools, Speichern, Teilen und Assets.
-- **[Markenarchitekturen](/info/brand-architectures.html)**: wie Geschäftsbereiche, Produkte, gestützte Marken, Kunden und Saisons Designsystemen, Farbvarianten und Logo-Identitäten zugeordnet werden.
-- **[Mit Partnern arbeiten](/info/partners.html)**: Ihre Marke mit einem Partner teilen und mit einer Marke arbeiten, die Sie erhalten haben.
-- **[Markenseiten](/info/brand-page.html)**: Ihr Designsystem unter einer Adresse als Pressemappe und Agentenpaket veröffentlichen.
-- **[Design-Tokens](/info/design-tokens.html)**: das Token-Modell, in dem Ihre Marke geschrieben ist.
-- **[Eine Datei exportieren](/info/exporting.html)**: Druckeinheiten, CMYK und die Formate, in die Ihre Marke gerendert wird.
+- [Farbvarianten](/info/colourways.html): mehrere Leitfarben in einem Designsystem.
+- [Markenarchitekturen](/info/brand-architectures.html): Sparten, Produkte und Kunden.
+- [Markenseiten](/info/brand-page.html): ein Pressekit unter einer Adresse.
+- [Design-Tokens](/info/design-tokens.html): das Dateiformat.

@@ -7,22 +7,22 @@ Sakop ng mga pagsusuring ito ang Lolly nang mag-isa. Kung nagpapatakbo ang organ
 <!--i:eti-clock-->
 ## Makitang gumagana ito, sa sampung segundo
 
-Buksan ang [`/verify`](/#/verify) at mag-drop ng file sa page. Walang upload, walang account at walang paghihintay sa server. Dito, sinusuri nito ang [nabuong bagyo sa Queensland](/info/ai-stance.html) mula sa Aming Pananaw sa AI: isang larawang binuo ng Gemini, na binuksan, minarkahan at kinonvert ng Lolly. Kinalkula ang bawat badge sa device, mula sa mismong mga byte ng file.
+Buksan ang [`/verify`](/#/verify) at mag-drop ng file sa page. Walang upload, walang account at walang paghihintay sa server. Dito, sinusuri nito ang [nabuong bagyo sa Queensland](/info/ai-stance.html) mula sa Aming Pananaw sa AI: isang larawang binuo ng Gemini, na binuksan, minarkahan at kinonvert ng Lolly. Lahat ng nasa resulta ay kinalkula sa device, mula sa mismong mga byte ng file.
 
-![Ang Lolly Verify sa screen na kasinglapad ng phone - ang larawan ng bagyo, isang berdeng hatol na Made with Lolly at ang mga badge na buo ang credential at hindi nagbago ang mga byte na magkakapatong sa ilalim nito](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![Lolly Verify sa phone. Ang larawan ng bagyo ay gawa gamit ang Lolly, nilagdaan at hindi nabago, at idineklarang gawa ng AI](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-Ang hatol ay isang maliit na pangkat ng mga badge, na bawat isa ay isang hiwalay na katotohanan:
+Anim na sagot ang unang lumalabas, at hiwalay na sinusuri ang bawat isa:
 
-- <!--i:lock--> **Made with Lolly**: buo ang credential *at* may tala ito ng export mula sa Lolly.
-- <!--i:seal--> **The credential is intact**: naipa-parse ang nilagdaang C2PA manifest at nave-verify ang sarili nitong claim signature.
-- <!--i:hash--> **The bytes have not changed**: tugma pa rin ang hash ng file sa nilagdaan. Baguhin ang isang pixel at magbabago ang badge na ito.
-- <!--i:sparkle--> **GEN AI**: machine ang gumawa ng mga pixel na ito, at sinasabi iyon ng file. Binabasa ng Lolly ang deklarasyong iyon mula sa file sa halip na itago ang katotohanan.
+- <!--i:seal--> **Credential**: balido ang lagda at hindi nagbago ang mga byte mula nang lagdaan ang file. Baguhin ang isang pixel at magbabago ang sagot na ito.
+- <!--i:sliders--> **Gawa gamit ang**: ang software na nakatala sa file. Dito, ang generator ng Google at Lolly.
+- <!--i:sparkle--> **AI**: idinedeklara ng file na machine ang gumawa ng larawan.
+- <!--i:document--> **Lisensya**, **Personal na data** at **Nakatagong laman**: walang nakita sa file na ito.
 
-Kasama ng file ang buong history. Siyam na hakbang ang nananatili rito: lima na itinala ng Google habang binubuo at nilalagyan nito ng watermark ang larawan, saka apat na itinala ng Lolly habang binubuksan, minamarkahan at kino-convert nito ang kopya sa page na ito. Direktang binabasa ng Lolly Verify ang mga ito mula sa mga byte at iginuguhit bilang timeline.
+Nasa file ang buong kasaysayan. Siyam na hakbang ang narito: lima ang itinala ng Google noong binuo at nilagyan nito ng watermark ang larawan, at apat ang itinala ng Lolly noong binuksan, minarkahan at kinonvert nito ang kopya sa pahinang ito. Buksan ang **Credential journey** para makita ang mga ito bilang timeline.
 
-![Ang history ng pagbabago na binabasa ng Lolly Verify mula sa larawan ng bagyo - limang hakbang na itinala ng Google, saka apat ng Lolly, na nagtatapos sa WebP sa page na ito](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Ang history ng pagbabago na binabasa ng Lolly Verify mula sa larawan ng bagyo - limang hakbang na itinala ng Google, saka apat ng Lolly, na nagtatapos sa WebP sa page na ito](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-Ang mga pagsusuri sa ibaba ang mga garantiya sa likod ng demo na iyon, at maaaring ulitin ang bawat isa. Ipinapaliwanag ng [Content Credentials](/info/content-credentials-identity.html) ang bawat hatol.
+Ang mga pagsusuri sa ibaba ang mga garantiya sa likod ng demo na iyon, at maaaring ulitin ang bawat isa. Ipinapaliwanag ng [Content Credentials](/info/content-credentials-identity.html) ang bawat resulta.
 
 <!--i:eti-globe-->
 ## Sa browser mo, walang kailangang tool
@@ -38,10 +38,11 @@ Ang mga pagsusuri sa ibaba ang mga garantiya sa likod ng demo na iyon, at maaari
 ::: details Ano pa ang maaari mong makita sa Network tab
 Gumagamit lang ng network ang ilang feature kapag ginagamit mo ang mga ito, at nakikita ang bawat isa sa parehong tab:
 
-- ang pagdagdag ng **Google Font** sa Lolly Design System Setup ay kumukuha ng iisang font family na iyon mula sa Google, pagkatapos ng dialog para sa pahintulot na nagsasabi nito, nang isang beses, bago ang unang pagkuha;
-- ang pag-click sa **ICC press-profile preset** ay kumukuha ng profile na iyon mula sa pampublikong registry ng ICC sa color.org;
-- ang pagpapatugtog ng opsyonal na built-in na **radyo** ay nag-i-stream mula sa istasyon;
-- ang paglagay ng lokasyon sa **Meeting Planner** ay naghahanap ng lugar na iyon sa geocoding service ng open-meteo para sa mga coordinate at time zone nito, nang isang beses bawat lungsod (sine-save ang mga sagot sa device mo), at sinasabi iyon ng field kung saan ka nagta-type;
+- kapag nagdagdag ka ng **Google Font** sa Lolly Design System Setup, kinukuha ang isang pamilyang iyon mula sa Google, pagkatapos ng dialog ng pahintulot na isang beses lang ipinapakita, bago ang unang pagkuha;
+- kapag nag-click ka ng **ICC press-profile preset**, kinukuha ang profile na iyon mula sa pampublikong registry ng ICC sa color.org;
+- kapag pinatugtog mo ang opsyonal na built-in na **radio**, nag-i-stream ito mula sa istasyon;
+- kapag naglagay ka ng lokasyon sa **Meeting Planner**, hinahanap ang lugar na iyon sa geocoding service ng open-meteo para sa mga coordinate at time zone nito, isang beses bawat lungsod (naka-save sa device mo ang mga sagot), na may tala sa field na pinagta-type-an mo;
+- kapag tumingin ka sa **Lolly Street Map** ng lugar na wala sa labindalawang kasamang sentro ng lungsod, dina-download ang bahaging iyon ng mapa mula sa openfreemap.org, isang beses bawat lugar (naka-save ito sa device mo), na may tala sa field na City;
 - nilo-load ng **Lolly URL Screenshot** ang address na tinype mo, at nakikita mo itong nangyayari.
 
 Ang tool na nagdedeklara ng kakayahang gumamit ng network ay maaaring kumuha lang mula sa mga host na nasa allowlist ng manifest nito, at hinaharangan ang access kapag nabigo ang pagsusuring iyon. Walang tool na inilalabas ngayon na nagdedeklara nito, kaya nililimitahan ng Content-Security-Policy na ipinapatupad ng browser ang listahan sa itaas sa mga host nito. Nasa [privacy policy](/info/privacy.html) ang opisyal na talahanayan ng lahat ng ito, kasama ang traffic ng pinamamahalaang instance tulad ng pag-refresh ng policy at naka-enable na pag-uulat.
@@ -50,7 +51,7 @@ Ang tool na nagdedeklara ng kakayahang gumamit ng network ay maaaring kumuha lan
 <!--i:eti-code-->
 ## Mula sa terminal
 
-**6. Pampublikong data lang ang isinasagot ng render endpoint.** Aktibo rito ang iisang feature ng server na naglalagay ng mga tinype na input sa URL, ang mga hot-link render. Sinasabi ng [privacy policy](/info/privacy.html) kung ano ang ibig sabihin nito para sa mga input na inilalagay mo sa isang link.
+**6. Pampublikong data lang ang isinasagot ng render endpoint.** Live dito ang nag-iisang feature ng server na naglalagay ng tinype na mga input sa URL, ang mga hot-link render. Ipinapaliwanag ng [patakaran sa privacy](/info/privacy.html) kung ano ang ibig sabihin niyon para sa mga input na inilalagay mo sa link.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ May iniingatang panandaliang working state ang CA: iniimbak ng mga rate-limit bu
 <!--i:eti-flask-->
 ## Ipinapatupad ng mga test
 
-Hindi minsanang audit ang mga pagsusuri sa source sa itaas: nakapirmi ang mga ito sa test suite, kaya hindi maaaring tahimik na masira. Sinusuri ng [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) ang mas mahabang listahan ng mga pangalan ng tracker kaysa sa scan sa itaas at pinapabigo ang build kung:
+Nasa test suite rin ang mga pag-check sa source sa itaas. Mas mahabang listahan ng pangalan ng tracker ang tsine-check ng [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) kaysa sa scan sa itaas, at pinapabagsak nito ang build kapag:
 
 - may lumabas na anumang analytics o tracking SDK saanman sa inilabas na source na sina-scan nito, sa code ng app, engine, server, extension at tool pack;
 - may lumabas na anumang third-party DNS-over-HTTPS resolver sa source na iyon;
 - bumalik ang issuance log ng CA, sa source **o** sa nabuong server bundle;
 - mawala sa privacy policy ang mga pahayag na hinihingi ng batas (pinangalanang controller, legal na batayan, karapatang magreklamo).
 
-Ikaw mismo ang magpatakbo ng mga ito sa clone (Node 22.18 o mas bago; hindi kailangan ng file na ito ang `pnpm install`):
+Ikaw mismo ang magpatakbo ng mga ito sa clone (Node 22, 24 o 26; hindi kailangan ng file na ito ang `pnpm install`):
 
 ```bash
 node --test tests/no-trackers.test.ts

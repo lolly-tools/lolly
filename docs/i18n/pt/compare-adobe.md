@@ -1,8 +1,8 @@
 # Lolly e Adobe
 
-_Última verificação: 28 de setembro de 2026._
+O Lolly converte, exporta e assina arquivos e cria peças de marca do dia a dia, sem uma conta da Creative Cloud. A edição detalhada de fotos e as artes complexas continuam com o Photoshop, o Illustrator e o InDesign.
 
-Se você usa Photoshop, Illustrator ou InDesign para arquivos do dia a dia, esta página diz quais tarefas o Lolly pode assumir e quais ficam com a Adobe.
+_Última verificação: 28 de setembro de 2026._
 
 <!--i:eti-award-->
 ## O que a Adobe faz melhor

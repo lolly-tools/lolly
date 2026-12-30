@@ -1,19 +1,20 @@
 # Paghahambing ng Lolly, tool por tool
 
-Sinasabi ng mga pahinang ito kung pinapalitan ng Lolly ang ibang produkto, gumagana kasabay ng produktong iyon o hindi bagay sa gawain mo. Nagsisimula ang bawat pahina sa kung ano ang mas mahusay na ginagawa ng ibang produkto.
+Gumagawa ang Lolly ng mga tapos na file na sumusunod sa brand mo, sa sarili mong device. Kaya nitong palitan ang ilang design app at gumagana ito kasabay ng iba. Nagsisimula ang bawat pahina sa ibaba sa kung ano ang mas mahusay na ginagawa ng kabilang produkto.
 
 _Huling sinuri: 28 Setyembre 2026._
 
 <!--i:eti-grid-->
 ## Ihambing ayon sa produkto
 
-- [Lolly at Canva](/info/compare-canva.html) - mga template, pang-araw-araw na design at magkakasamang paggawa para sa brand.
+- [Lolly at Canva](/info/compare-canva.html) - mga template, pang-araw-araw na design at shared na produksyon ng brand.
 - [Lolly at Adobe](/info/compare-adobe.html) - pag-edit, pag-convert, propesyonal na output at Content Credentials.
-- [Lolly at Figma](/info/compare-figma.html) - design, live na collaboration at paggawa ng asset na magagamit muli.
-- [Lolly at Penpot](/info/compare-penpot.html) - open-source na design, mga pinagsasaluhang token at gawain ng organisasyon.
-- [Lolly at mga brand portal](/info/compare-brand-portals.html) - mga aprubadong library, nakakandadong template, pagkakakilanlan, pagsusuri at pag-uulat.
-- [Lolly at mga rendering API](/info/compare-render-apis.html) - awtomatikong pagbuo sa device mo, sa CI o sa sarili mong server, at [paano lumipat](/info/work-move-from-render-api.html) mula sa Bannerbear o Placid.
+- [Lolly at Figma](/info/compare-figma.html) - design, live na pagtutulungan at paggawa ng mga asset na magagamit ulit.
+- [Lolly at Penpot](/info/compare-penpot.html) - open-source na design, mga shared na token at gawain ng organisasyon.
+- [Lolly at mga brand portal](/info/compare-brand-portals.html) - mga aprubadong library, naka-lock na template, identity, review at pag-uulat.
+- [Lolly at mga rendering API](/info/compare-render-apis.html) - awtomatikong paggawa sa device mo, sa CI o sa sarili mong server, at [kung paano lumipat](/info/work-move-from-render-api.html) mula sa Bannerbear o Placid.
 - [Lolly at mga online file converter](/info/compare-converters.html) - pag-convert ng format sa sarili mong device.
+- [Pagkukumpara ng mga AI Design MCP](/info/create/compare-ai-design-mcps.html) - mga format ng file, hosting, access ng agent at lisensya para sa Lolly Tools at IMG.LY CoDesign.
 
 Nasa [Paano maihahambing ang Lolly](/info/positioning.html) ang pagtingin sa bawat kakayahan. May petsa ang bawat paghahambing. Kailangang itama ang pahayag na hindi na tumutugma sa alinmang produkto.
 
@@ -47,7 +48,7 @@ Pinananatili ng standalone na paggamit ang mga file sa device. Kapag pinili mo a
 
 Naaangkop ang mga limitasyong ito sa bawat pahina sa hanay na ito:
 
-- **Tumatakbo ngayon ang mga Lolly Work collab sa iisang server node.** Iba ang laki ng operasyon at kasaysayan ng pagpapatakbo ng mga ito sa matatagal nang hosted na produkto. Itinatala ng [Status at roadmap ng Lolly Work](/info/work-status.html) ang kasalukuyang mga limitasyon.
-- **Ang site sa [lolly.work](https://lolly.work) ay demo sandbox.** Kailangan ng pangmatagalang deployment ng organisasyon ang persistent storage at isang operator. Sinasaklaw ng [I-install ang Lolly Work](/info/work-install.html) ang dalawa.
-- **Walang singil sa lisensya ng software sa bawat user** para sa Lolly o self-hosted na Lolly Work. May gastos pa rin ang hosting, storage at pagpapatakbo.
-- **Hindi katumbas ng pinagkakatiwalaang pumirma ang isang pirma.** Ipinapakita lang ng verifier na pinagkakatiwalaan ang pumirma kapag pinagkakatiwalaan ng verifier ang certificate na ginamit sa pagpirma sa file. Ipinapaliwanag ng [Pagkakakilanlan sa Content Credentials](/info/content-credentials-identity.html) kung paano.
+- **Sa isang server node lang tumatakbo ngayon ang mga collab sa Lolly Work.** Iba ang laki at kasaysayan ng pagpapatakbo nito sa mga matagal nang hosted na produkto. Nakatala sa [Status at roadmap ng Lolly Work](/info/work-status.html) ang mga kasalukuyang limitasyon.
+- **Pansamantala ang [pampublikong demo](/info/start/what-lolly-work-does-today.html#try-the-demo).** Kailangan ng pangmatagalang deployment ng organisasyon ang permanenteng storage at isang operator. Saklaw ng [I-install ang Lolly Work](/info/work-install.html) ang dalawa.
+- **Walang bayad na lisensya ng software bawat user** para sa Lolly o sa self-hosted na Lolly Work. May gastos pa rin ang hosting, storage at pagpapatakbo.
+- **Hindi ibig sabihin ng pirma na pinagkakatiwalaan ang pumirma.** Ipinapakita lang ng verifier na pinagkakatiwalaan ang pumirma kapag nagtitiwala ang verifier sa certificate na pumirma sa file. Ipinapaliwanag ng [Pagkakakilanlan sa Content Credentials](/info/content-credentials-identity.html) kung paano.

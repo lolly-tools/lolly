@@ -7,22 +7,22 @@ Te testy dotyczą samego Lolly. Jeśli Twoja organizacja prowadzi Lolly Work, do
 <!--i:eti-clock-->
 ## Zobacz, jak działa, w dziesięć sekund
 
-Otwórz [`/verify`](/#/verify) i upuść plik na stronę. Nie ma przesyłania, konta ani czekania na serwer. Tutaj sprawdza [wygenerowaną burzę w Queensland](/info/ai-stance.html) z Naszego stanowiska wobec AI: obraz wygenerowany przez Gemini, który Lolly otworzyło, oznaczyło i przekonwertowało. Każda odznaka została ustalona na urządzeniu, na podstawie bajtów samego pliku.
+Otwórz [`/verify`](/#/verify) i upuść plik na stronę. Nie ma przesyłania, konta ani czekania na serwer. Tutaj sprawdza [wygenerowaną burzę w Queensland](/info/ai-stance.html) z Naszego stanowiska wobec AI: obraz wygenerowany przez Gemini, który Lolly otworzyło, oznaczyło i przekonwertowało. Wszystko, co widać w wyniku, zostało ustalone na urządzeniu, na podstawie bajtów samego pliku.
 
-![Lolly Verify na ekranie o szerokości telefonu - obraz burzy, zielony werdykt Made with Lolly, a pod nim odznaki nienaruszonego poświadczenia i niezmienionych bajtów](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![Lolly Verify na telefonie. Obraz burzy jest oznaczony jako zrobiony w Lolly, podpisany i niezmieniony oraz zadeklarowany jako stworzony przez AI](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-Werdykt to niewielki zestaw odznak, z których każda jest niezależnym faktem:
+Najpierw pojawia się sześć odpowiedzi, a każda jest sprawdzana osobno:
 
-- <!--i:lock--> **Made with Lolly**: poświadczenie jest nienaruszone *i* odnotowuje eksport z Lolly.
-- <!--i:seal--> **The credential is intact**: podpisany manifest C2PA daje się sparsować, a podpis jego własnej deklaracji przechodzi weryfikację.
-- <!--i:hash--> **The bytes have not changed**: skrót pliku nadal odpowiada temu, co podpisano. Zmień jeden piksel, a ta odznaka się zmieni.
-- <!--i:sparkle--> **GEN AI**: te piksele stworzyła maszyna i plik o tym mówi. Lolly odczytuje tę deklarację zamiast ukrywać ten fakt.
+- <!--i:seal--> **Credential**: podpis jest ważny, a bajty nie zmieniły się od podpisania pliku. Zmień jeden piksel, a ta odpowiedź będzie inna.
+- <!--i:sliders--> **Made with**: oprogramowanie zapisane w pliku. Tutaj generator Google i Lolly.
+- <!--i:sparkle--> **AI**: plik deklaruje, że obraz stworzyła maszyna.
+- <!--i:document--> **Licence**, **Personal data** i **Hidden content**: w tym pliku niczego nie znaleziono.
 
-Cała historia podróżuje z plikiem. Tutaj zachowało się dziewięć kroków: pięć zarejestrowanych przez Google podczas generowania obrazu i dodawania znaku wodnego, a potem cztery zarejestrowane przez Lolly podczas otwierania, oznaczania i konwersji kopii na tej stronie. Lolly Verify odczytuje je bezpośrednio z bajtów i rysuje jako oś czasu.
+Cała historia jest w pliku. Jest tu dziewięć kroków: pięć zapisało Google podczas generowania obrazu i dodawania znaku wodnego, a potem cztery zapisano w Lolly podczas otwierania, oznaczania i konwersji kopii z tej strony. Otwórz **Credential journey**, aby zobaczyć je na osi czasu.
 
-![Historia zmian, którą Lolly Verify odczytuje z obrazu burzy - pięć kroków zapisanych przez Google, potem cztery przez Lolly, zakończone plikiem WebP na tej stronie](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Historia zmian, którą Lolly Verify odczytuje z obrazu burzy - pięć kroków zapisanych przez Google, potem cztery przez Lolly, zakończone plikiem WebP na tej stronie](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-Poniższe testy sprawdzają gwarancje stojące za tym pokazem, a każdy z nich można powtórzyć. [Content Credentials](/info/content-credentials-identity.html) wyjaśnia każdy werdykt.
+Poniższe testy sprawdzają gwarancje stojące za tym pokazem, a każdy z nich można powtórzyć. [Content Credentials](/info/content-credentials-identity.html) wyjaśnia każdy wynik.
 
 <!--i:eti-globe-->
 ## W przeglądarce, bez dodatkowych narzędzi
@@ -38,11 +38,12 @@ Poniższe testy sprawdzają gwarancje stojące za tym pokazem, a każdy z nich m
 ::: details Co jeszcze możesz zobaczyć na karcie Network
 Niektóre funkcje łączą się z siecią tylko wtedy, gdy ich używasz, a każda jest widoczna na tej samej karcie:
 
-- dodanie **Google Font** w Lolly Design System Setup pobiera tę jedną rodzinę z Google, po oknie zgody, które o tym informuje i pojawia się raz, przed pierwszym pobraniem;
-- kliknięcie **gotowego profilu drukarskiego ICC** pobiera ten profil z publicznego rejestru ICC pod color.org;
-- odtwarzanie opcjonalnego wbudowanego **radia** strumieniuje dźwięk ze stacji;
-- wpisanie lokalizacji w **Meeting Planner** wyszukuje to miejsce w usłudze geokodowania open-meteo, aby poznać współrzędne i strefę czasową, raz na miasto (odpowiedzi są zapisywane na Twoim urządzeniu), a pole informuje o tym w miejscu wpisywania;
-- **Lolly URL Screenshot** wczytuje wpisany adres i możesz to obserwować.
+- dodanie **czcionki Google** w Lolly Design System Setup pobiera od Google tę jedną rodzinę, po jednorazowym pytaniu o zgodę przed pierwszym pobraniem;
+- kliknięcie **gotowego profilu drukarskiego ICC** pobiera ten profil z publicznego rejestru ICC na color.org;
+- odtwarzanie opcjonalnego wbudowanego **radia** przesyła strumień ze stacji;
+- wpisanie miejsca w **Meeting Planner** sprawdza jego współrzędne i strefę czasową w usłudze geokodowania open-meteo, raz na miasto (odpowiedzi są zapisywane na Twoim urządzeniu), z informacją przy polu, w którym piszesz;
+- obejrzenie w **Lolly Street Map** miejsca spoza dwunastu dołączonych centrów miast pobiera ten fragment mapy z openfreemap.org, raz na obszar (zapisuje się na Twoim urządzeniu), z informacją przy polu miasta;
+- **Lolly URL Screenshot** wczytuje wpisany adres, a Ty to widzisz.
 
 Narzędzie deklarujące dostęp do sieci może pobierać tylko z hostów dozwolonych w jego manifeście, a przy niepowodzeniu tej kontroli dostęp jest blokowany. Żadne obecnie dostarczane narzędzie nie deklaruje takiego dostępu, więc egzekwowana przez przeglądarkę Content-Security-Policy ogranicza powyższą listę do swoich hostów. [Polityka prywatności](/info/privacy.html) zawiera wiążącą tabelę wszystkich tych połączeń, w tym ruchu instancji zarządzanych, takiego jak odświeżanie polityk i włączone raportowanie.
 :::
@@ -50,7 +51,7 @@ Narzędzie deklarujące dostęp do sieci może pobierać tylko z hostów dozwolo
 <!--i:eti-code-->
 ## Z terminala
 
-**6. Punkt końcowy renderowania odpowiada wyłącznie danymi publicznymi.** Jedyna funkcja serwera, która umieszcza wpisane dane wejściowe w adresie URL, czyli renderowanie przez bezpośredni link, jest tu aktywna. [Polityka prywatności](/info/privacy.html) mówi, co to oznacza dla danych wejściowych umieszczanych w linku.
+**6. Punkt końcowy renderowania odpowiada tylko danymi publicznymi.** Jedyna funkcja serwera, która umieszcza wpisane dane w adresie URL, czyli bezpośrednie linki do renderowania, jest tu włączona. Co to oznacza dla danych, które umieszczasz w linku, wyjaśnia [Polityka prywatności](/info/privacy.html).
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ CA przechowuje krótkotrwały stan roboczy: koszyki ograniczania liczby żądań
 <!--i:eti-flask-->
 ## Egzekwowane przez testy
 
-Powyższe kontrole kodu źródłowego nie są jednorazowym audytem: są utrwalone w zestawie testów, więc nie mogą po cichu się zdezaktualizować. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) sprawdza dłuższą listę nazw mechanizmów śledzących niż powyższe skanowanie i przerywa kompilację błędem, jeśli:
+Powyższe kontrole kodu źródłowego są też w zestawie testów. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) sprawdza dłuższą listę nazw skryptów śledzących niż skan powyżej i przerywa budowanie, gdy:
 
 - jakikolwiek SDK analityczny lub śledzący pojawi się gdziekolwiek w skanowanym kodzie dostarczanym użytkownikom: aplikacji, silniku, serwerze, rozszerzeniu i pakietach narzędzi;
 - w tym kodzie pojawi się jakikolwiek resolver DNS-over-HTTPS firmy trzeciej;
 - powróci dziennik wystawiania CA, w kodzie źródłowym **lub** wygenerowanym pakiecie serwera;
 - polityka prywatności utraci wymagane prawem zapisy (wskazany administrator, podstawa prawna, prawo do skargi).
 
-Uruchom je samodzielnie w sklonowanym repozytorium (Node 22.18 lub nowszy; ten plik nie wymaga `pnpm install`):
+Uruchom je samodzielnie w sklonowanym repozytorium (Node 22, 24 lub 26; ten plik nie wymaga `pnpm install`):
 
 ```bash
 node --test tests/no-trackers.test.ts

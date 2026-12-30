@@ -1,31 +1,69 @@
 # Gestire
 
-Lolly funziona sul dispositivo di ogni persona. Queste pagine sono per chi gestisce **Lolly Work**, il server open source del progetto per le organizzazioni, dedicato ad accesso, progetti condivisi, risorse governate, revisioni e processi server.
+Gestisci un team con **Lolly Work**, il server open source che aggiunge a Lolly accesso, progetti condivisi, una libreria del brand e approvazioni.
 
-Inizia da [Usare Lolly nella tua organizzazione](/info/organisation.html) per vedere cosa ottengono i membri oppure da [Architettura di Lolly Work](/info/work-overview.html) per sapere cosa fa il server.
+![Un listino prezzi con il logo di un partner, aperto in Lolly](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## Impostare accessi e policy
+Questo partner ha scritto un prezzo. Lolly Work ha inserito il suo logo e il suo contatto, e il resto del foglio è bloccato.
 
-- [Adozione & governance](/info/adoption-governance.html) descrive l'introduzione e il ruolo delle regole del marchio.
-- [Identità e sessioni](/info/work-identity.html) descrive l'accesso e la mappatura dei gruppi. [Ruoli e autorizzazioni](/info/work-permissions.html) spiega ruoli, autorizzazioni e protezione del proprietario.
-- [Policy e governance](/info/work-governance.html) descrive le sovrapposizioni degli strumenti, gli input bloccati e le policy. [Gestire le policy dell'organizzazione sull'IA](/info/work-ai-policy.html) descrive approvazioni e limiti di esecuzione.
-- [Controlli sui dati degli account](/info/work-account-lifecycle.html) e [Archiviazione e ciclo di vita dei dati in Lolly Work](/info/work-data-lifecycle.html) descrivono esportazioni, disattivazione degli account, conservazione e relativi limiti.
-- [Profili, marchi e configurazione degli strumenti](/info/configuration.html) descrive quali strumenti e design system contiene una build di Lolly.
+## Cosa fa un amministratore
 
-<!--i:eti-link-->
-## Collegare risorse e revisionare il lavoro
+- ![La pagina People, con un pulsante Invite people](/info/shots/work/people-directory.svg) **[Invita persone](/info/work-invitations.html)** Invia un link e scegli i gruppi della persona.
+- ![La pagina Links, con un pulsante Revoke per ogni link](/info/shots/work/share-links.svg) **[Blocca un link condiviso](/info/work-sharing.html)** Revoca qualsiasi link dello spazio di lavoro.
+- ![La pagina Tool policy, con una regola per ogni strumento](/info/shots/work/tool-policy.svg) **[Blocca uno strumento](/info/work-governance.html)** Fissa il logo, un colore o una dimensione.
+- ![La pagina Templates di un programma per i partner](/info/shots/work/partner-programme-templates.svg) **[Pubblica un modello](/info/work-partner-templates.html)** Scegli quali partner possono usarlo.
 
-- [Usare Lolly con il DAM che usi già](/info/use-with-dam.html) spiega l'autorità della fonte e la produzione connessa. [Il resoconto di SUSE su Brandfolder](/info/suse-brandfolder.html) documenta un'adozione. [Pianificare una transizione del DAM](/info/dam-transition.html) descrive un eventuale passaggio successivo.
+[Apri la demo pubblica](/info/start/what-lolly-work-does-today.html#try-the-demo) e accedi come marketer o amministratore di esempio. [Ruoli e permessi](/info/work-permissions.html) elenca cosa può fare ogni ruolo. Per gestire un tuo server, inizia da [Distribuisci](/info/operate.html).
 
-- [Amministrazione del design system](/info/work-design-system-administration.html) descrive l'inventario delle fonti, le modifiche revisionate e il ripristino.
-- [Catalogo e contenuti](/info/work-catalog.html) descrive risorse condivise e regole di esposizione. [Guide ai fornitori](/info/work-provider-guides.html) indica i requisiti di configurazione e verifica di ogni piattaforma di origine.
-- [Approvazioni](/info/work-approvals.html) descrive le catene di revisione e la separazione dei compiti. [Rendering e condivisione](/info/work-sharing.html) descrive i link e l'output del server.
-- [Invitare un agente in un documento](/info/work-document-agents.html) descrive l'accesso al documento con ambito limitato, la scadenza e la revoca. Un invito non concede accesso al deployment o all'infrastruttura.
+<!--i:eti-checklist-->
+## Ogni giorno
+
+::: steps
+- <!--i:eti-users--> **[Invita persone](/info/work-invitations.html)** Invia un link e scegli cosa può fare ogni persona.
+- <!--i:eti-images--> **[Collega una libreria](/info/work-provider-guides.html)** Usa i file del tuo DAM, drive o bucket.
+- <!--i:eti-badge-check--> **[Approva il lavoro](/info/work-approvals.html)** Stabilisci chi dà il via libera, e in quale ordine.
+- <!--i:eti-building--> **[Accogli i partner](/info/work-run-a-partner-programme.html)** Dai a ogni azienda i tuoi modelli con il suo logo.
+- <!--i:eti-refresh--> **[Aggiorna](/info/work-operations.html)** Leggi l'avviso nella console, poi aggiorna.
+- <!--i:eti-history--> **[Fai il backup](/info/work-operations.html#backup-and-restore)** Ripristina ogni backup una volta per provare che la copia funziona.
+:::
+
+## File creati da un team
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## Trovare la prossima attività
+## Tutte le guide
 
-- [Creare](/info/creators.html) contiene le attività creative e le guide operative per i team.
-- [Distribuire](/info/operate.html) descrive l'installazione e la manutenzione di Lolly e di un server Lolly Work. La configurazione di un'istanza è separata dal profilo dei contenuti di una persona.
-- [Fiducia](/info/trust.html) spiega flussi di dati, firme e confini di sicurezza.
+::: cols
+## Persone e accesso
+
+- [Accesso e sessioni](/info/work-identity.html)
+- [Ruoli e permessi](/info/work-permissions.html)
+- [Controlli dei dati dell'account](/info/work-account-lifecycle.html)
+- [Invita un agente](/info/work-document-agents.html)
+
+## Rules
+
+- [Adozione e governance](/info/adoption-governance.html)
+- [Policy e governance](/info/work-governance.html)
+- [Policy sull'AI](/info/work-ai-policy.html)
+- [Cosa contiene una build](/info/configuration.html)
+- [Dove sono conservati i dati](/info/work-data-lifecycle.html)
+
+## Libreria del brand
+
+- [Usa il DAM che hai già](/info/use-with-dam.html)
+- [Catalogo e contenuti](/info/work-catalog.html)
+- [Design system](/info/work-design-system-administration.html)
+- [Pianifica la transizione da un DAM](/info/dam-transition.html)
+- [Come SUSE usa Brandfolder](/info/suse-brandfolder.html)
+
+## Produzione
+
+- [Condividi render e link](/info/work-sharing.html)
+- [Progetti di team](/info/work-team-projects.html)
+- [Attività di rendering e batch](/info/work-renders.html)
+- [Destinazioni di consegna](/info/work-delivery.html)
+- [API di automazione](/info/work-automation-api.html)
+:::

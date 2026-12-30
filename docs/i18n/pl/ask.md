@@ -1,83 +1,79 @@
-# Zapytaj Lolly
+# Ask Lolly
 
-![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+Wpisz pytanie, a dostaniesz krótką odpowiedź, obraz i przycisk, który otwiera narzędzie.
 
-![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
-
-![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
-
-Ask Lolly odpowiada na pytanie pasującą sekcją tych przewodników, cytowaną słowo w słowo, ze wskazaniem strony źródłowej i linkiem **Open in docs** do tej sekcji. Nic nie jest generowane: odpowiedź jest znajdowana i cytowana na Twoim urządzeniu.
-
-Pod cytowaną sekcją znajdują się miejsca w aplikacji pasujące do pytania: narzędzie, utility, zapisany projekt, zasób z katalogu, ustawienie lub strona aplikacji. Każdy wiersz służy wyłącznie do nawigacji. Nic w odpowiedzi nie zmienia ustawień, nie otwiera plików ani nie działa za Ciebie, według tej samej zasady co [Lolly Search](/info/search.html).
+- <!--g:phone--> ![Zapytaj Lolly na telefonie: jedno zdanie i plakat festiwalu](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [Czym jest Lolly?](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![Zapytaj Lolly na telefonie: gotowy post i przycisk, który otwiera Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [Jak zrobić post w mediach społecznościowych?](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![Zapytaj Lolly na telefonie: diagram trzech sposobów wspólnej pracy](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [Jak pracować z zespołem?](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## Zadawanie pytania
 
-Wpisz pytanie w polu u dołu widoku i naciśnij Enter. Tekst krótszy niż dwa znaki jest ignorowany. Odpowiedzi układają się nad polem, najnowsze na końcu.
+Otwórz **Szukaj** i wybierz **Zapytaj Lolly**. Naciśnij **Enter**, aby zadać pytanie.
 
-![Ask Lolly, otwarte i puste: pole pytania u dołu widoku z informacją, że odpowiedzi pochodzą z dokumentacji](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-::: note Każde pytanie jest niezależne
-Wcześniejsze pytania nie przekazują kontekstu dalej, więc „a co z PDF?” po pytaniu o eksport jest odczytywane wyłącznie jako pytanie o PDF. Za każdym razem zadawaj pełne pytanie.
-:::
-
-Pierwsze słowo pytania decyduje, co pojawi się na początku odpowiedzi:
-
-| Początek pytania | Co pojawia się najpierw |
+| Aby | Wpisz |
 |---|---|
-| *where*, *find*, *open*, *show*, *go to*, *goto*, *take*, *jump*, *navigate*, *switch* | pasujące miejsca w aplikacji |
-| *make*, *create*, *generate*, *build*, *design*, *convert*, *resize*, *compress*, *remove*, *strip*, *export*, *render*, *add* | pasujące narzędzia |
-| cokolwiek innego - w tym *how do I* i *what is* | sekcja dokumentacji, czyli opcja domyślna |
+| Dowiedzieć się, jak coś zrobić | `how do I export a PNG?` |
+| Znaleźć zasób | `show me the logo` |
+| Otworzyć narzędzie | `make a certificate` |
 
-Obie części są zawsze pobierane, więc błędne odczytanie pytania zmienia tylko kolejność odpowiedzi.
+Aby dopytać, wpisz kilka słów, na przykład `what about PDF?`. **Ask fresh** odpowiada na te słowa bez wcześniejszego pytania.
 
-Dopasowywanie pomija typowe słowa z pytań (*how*, *do*, *I*, *the*, *my*). Szereguje sekcje według liczby pozostałych słów pytania, które zawierają, a potem według miejsca dopasowania: nagłówek liczy się bardziej niż treść. Dopasowywanie działa na fragmentach ciągów znaków, bez rozróżniania wielkości liter i znaków diakrytycznych, więc nie poprawia literówek. Gdy nic nie pasuje, Ask informuje o tym i kieruje do indeksu dokumentacji.
-
-**Better matching** jest opcjonalne. Po pierwszej odpowiedzi Ask może zaproponować mały model dopasowywania, podając rozmiar pobierania. Model dopasowuje pytanie do przewodnika, który opisuje to samo innymi słowami. Pobiera się tylko za Twoją zgodą, działa na tym urządzeniu i zmienia jedynie kolejność sekcji. Odpowiedź nadal składa się z własnych słów dokumentacji. Możesz też pobrać go jako **Ask matching model** w **Settings → Preferences → Available offline** ([Dostępne offline](/info/dashboard.html#available-offline)).
+Na telefonie Ask wypełnia ekran. Na komputerze lub iPadzie otwiera się nad Twoją pracą, a okno możesz zadokować z boku. Odświeżenie strony czyści rozmowę.
 
 <!--i:eti-clipboard-->
 ## Co zawiera odpowiedź
 
-Karta odpowiedzi ma stałą kolejność:
+- **Główny przycisk** otwiera narzędzie lub miejsce w aplikacji.
+- **Przeczytaj przewodnik** otwiera całą stronę.
+- **Pokaż więcej** otwiera resztę sekcji.
+- **Więcej w dokumentacji** podaje maksymalnie trzy inne sekcje.
 
-1. **Sama sekcja**, wyrenderowana ze źródła dokumentacji: akapity, listy, tabele, kod i cytaty, z działającymi linkami wewnątrz aplikacji i do `/info`. Długą sekcję kończy **Show more**, które rozwija resztę w tym samym miejscu. Obrazy są pomijane, a link do innej witryny jest pokazywany jako zwykły tekst.
-2. **Wskazanie źródła** - *Strona › Nagłówek* - i link **Open in docs** do dokładnie tej sekcji.
-3. **More in the docs** - linki do maksymalnie czterech innych pasujących sekcji.
-4. **Wiersze miejsc w aplikacji**, pod tymi samymi nagłówkami grup, których używa Search.
+Każde słowo odpowiedzi jest skopiowane z przewodników.
 
-**Otwórz w dokumentach** · Otwórz źródło odpowiedzi i przeglądaj poradnik w panelu bocznym lub oknie.
+::: details Jak Ask wybiera odpowiedź
+Częste pytanie, na przykład *how do I add my logo?*, otwiera wybraną dla niego sekcję. Te pytania są po angielsku.
 
-**Na tej stronie** · **Strony** · **Wstecz** · **Zamknij dokumentację**
+Przy każdym innym pytaniu Ask porównuje Twoje słowa z przewodnikami. Słowa z nagłówka liczą się bardziej. Jeśli nic nie pasuje, sprawdź pisownię.
+
+Zacznij od *find*, *show* lub *open*, aby zobaczyć najpierw zasoby i miejsca w aplikacji. Zacznij od *make* lub *create*, aby zobaczyć najpierw narzędzia.
+
+**Better matching** znajduje przewodniki, które używają innych słów niż Ty. Ask proponuje pobranie raz, a model **Model dopasowania dla Zapytaj Lolly** pobierzesz też w sekcji [Ustawienia → Preferencje → Dostępne offline](/info/dashboard.html#available-offline). Model działa na tym urządzeniu.
+:::
 
 <!--i:eti-pen-->
-## Zmiana otwartego dokumentu
+## Zmienianie otwartej pracy
 
-Wypróbuj polecenie po angielsku w narzędziu lub w Design. Możesz cofnąć zmianę.
+Gdy masz otwarte narzędzie lub Lolly Design, wpisz zmianę w polu Zapytaj albo w [Lolly Search](/info/search.html).
 
-`make the heading blue` → **Wycofaj**
+| Aby | Wpisz |
+|---|---|
+| Zmienić kolor | `make the heading blue` |
+| Zmienić ten sam kolor jeszcze raz | `darker` |
+| Zmienić dwie rzeczy | `bigger title and hide the photo` |
+| Wypełnić pole | `set the name to Ada Lovelace` |
+| Cofnąć ostatnią zmianę z Ask | `undo that` |
+| Cofnąć ostatnią zmianę dowolnego rodzaju | `undo` |
 
-<!--i:eti-map-pin-->
-## Gdzie się znajduje
+Zmiany wpisuj po angielsku. W Design możesz najpierw zaznaczyć warstwę i wpisać `make it blue`. W wyszukiwaniu widzisz zmianę, zanim naciśniesz **Enter**.
 
-Ścieżka to `#/ask`. Nie ma karty ani kafelka w siatce Utilities. Do widoku trafisz z paska wyszukiwania lub przez jego adres.
+Kolory są brane najpierw z Twojego systemu projektowego. Dokładny kolor podasz wartością hex. Jeśli Twoje słowa pasują do dwóch rzeczy, Lolly zapyta, o którą chodzi. Zablokowane ustawienia się nie zmieniają.
 
-- <!--i:search--> **Szukaj → Ask Lolly** · `#/ask`
-- <!--i:link--> **Z linku.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` otwiera widok z już zadanym pytaniem. Fragment adresu po znaku # ustawia tylko pierwsze pytanie. Pytania wpisane później otrzymują odpowiedzi w tym samym miejscu i nigdy nie zmieniają adresu.
-
-Odpowiedzi pozostają na czas tej sesji: nadal tam są, jeśli wyjdziesz i wrócisz, a przeładowanie je usuwa. Nic nie jest zapisywane w pamięci trwałej, więc nie ma historii do zarządzania.
-
-<!--i:eti-download-->
-## Offline
-
-Odpowiedź pochodzi z opublikowanej strony w dostępnym języku. Do pracy offline potrzebujesz indeksu wyszukiwania, stron i multimediów w pamięci podręcznej.
-
-Bez tych plików część odpowiedzi z dokumentacji nie pojawia się i nie jest wyświetlany błąd. Wiersze miejsc w aplikacji nadal się pojawiają, ponieważ dopasowują się do danych już obecnych na urządzeniu.
+::: details Gdy zmianę proponuje model
+Jeśli Ask nie rozumie polecenia, a Twoje urządzenie ma model AI dozwolony w ustawieniach, możesz zobaczyć **AI suggestion**. Nic się nie zmieni, dopóki nie naciśniesz **Zastosuj**. Jeśli praca zmieni się w międzyczasie, zapytaj ponownie.
+:::
 
 <!--i:eti-lock-->
-## Prywatność
+## Co zostaje na Twoim urządzeniu
 
-Twoje pytanie nigdy nie opuszcza urządzenia. Dopasowywanie działa lokalnie na plikach pobieranych według nazwy, więc wpisany tekst nie jest częścią żadnego żądania. Żaden serwer nie widzi Twojego pytania, żadne konto go nie przechowuje, a po przeładowaniu nie pozostaje żaden zapis. [Polityka prywatności](/info/privacy.html) wymienia wszystko, co aplikacja pobiera lub wysyła.
+Twoje pytanie zostaje na Twoim urządzeniu. Ask pobiera stronę przewodnika i nigdy nie wysyła pytania. Zobacz [Politykę prywatności](/info/privacy.html).
+
+Aby czytać przewodniki bez połączenia, pobierz **Przewodniki i dokumentacja** w sekcji [Dostępne offline](/info/dashboard.html#available-offline).
+
+::: details Otwórz Ask linkiem
+Dodaj pytanie do adresu: `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`. Ask odpowie na nie po otwarciu linku. Kolejne pytania nie trafiają do adresu.
+:::
 
 ---
 
-**Powiązane:** [Lolly Search](/info/search.html) opisuje pasek przekazujący pytania. [Korzystanie z Lolly](/info/using.html) opisuje resztę aplikacji. [Ustawienia Lolly](/info/dashboard.html#available-offline) opisują wcześniejsze pobranie dokumentacji do użytku offline.
+**Zobacz też:** [Lolly Search](/info/search.html), [Współpraca z agentami](/info/collaborating-with-agents.html) i [Korzystanie z Lolly](/info/using.html).

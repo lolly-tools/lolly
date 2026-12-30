@@ -60,7 +60,7 @@ Lolly legt wiederverwendbare Markenregeln im Tool ab: Farben, Schriften, Beschni
 
 Ein Tool einmal zu prüfen erleichtert die wiederholbare Produktion, weil jede Ausgabe seine Layoutregeln übernimmt. Texte, hochgeladene Bilder und Nutzungsrechte können weiterhin eine Prüfung brauchen; dafür bietet Lolly Work gemeinsame Kataloge und Freigabeschritte. Für das Kreativteam ist das Tool eine Leitplanke: Sie liefern weiterhin die Daten, den Text und das Bild, und das Tool hält jedes Ergebnis markenkonform.
 
-![Die ganze Aufgabe bei der Erstellung: die Wörter eingeben. Schrift, Farbe und Abstände wurden beim Erstellen des Tools festgelegt](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
+![Das Tool Wordmark: „Form“ ist im Textfeld eingegeben, neben den Steuerelementen steht die fertige Wortmarke in Pink](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Drei weitere Unterschiede:
 
@@ -75,7 +75,9 @@ Mutiges Design bleibt auch mit Leitplanken möglich. Dieser Stadtplan in Posterq
 <!--i:eti-stamp-->
 ## Probabilistisch Neues schaffen, deterministisch skalieren
 
-Die meisten Angebote für "KI-Kreativität" stellen das Modell auf die falsche Seite einer alten Grenze. Schon Schreiber und Buchmaler legten fest, wo sie verläuft. Beim Entwurf arbeiten Sie frei: Alles lässt sich ausprobieren, nichts ist festgelegt. Dann geht es an die Druckerpresse, die verbindlich festlegt. In den Entwürfen lag die Kunst, und die Presse verbreitete sie. Dem gedruckten Werk konnte man vertrauen, weil die Presse bei jedem Abzug ihr Versprechen hielt.
+**Lolly spart Zeit, Aufmerksamkeit und Token.** Bei der ersten Datei kann ein Modell helfen, den Rest erstellt ein Tool ohne Modell.
+
+Die meisten Angebote für „KI-Kreativität“ setzen das Modell auf die falsche Seite einer alten Grenze. Schreiber und Buchmaler haben festgelegt, wo sie verläuft. In der Skizze arbeiten Sie frei: Alles lässt sich ausprobieren, und nichts ist festgelegt. Dann gehen Sie zur Druckerpresse, und die legt fest. In den Skizzen lag die Kunst, die Presse hat sie verbreitet, und dem gedruckten Werk konnte man vertrauen, weil jeder Abzug gleich war.
 
 Lolly ist die Presse. Bringen Sie in die Ideen ein, was Sie wollen: ein Modell, einen Designer oder eine grobe Zeichnung. Doch sobald aus einer Idee viele Dateien werden sollen, läuft sie durch etwas, das jedes Mal gleich rendert, aus Eingaben, die jeder wieder auslesen kann. Im Vergleich oben geht es eigentlich darum, wer diesen verbindlichen Schritt wiederholbar macht.
 
@@ -84,12 +86,12 @@ Lolly ist die Presse. Bringen Sie in die Ideen ein, was Sie wollen: ein Modell, 
 <!--i:eti-tag-->
 ## Für immer kostenlos
 
-**Wenn es auf Ihrem Gerät rendert, ist es für immer kostenlos.** Die Engine, die Shells, die Tools und die Formate sind Open Source, und eine veröffentlichte Version lässt sich nicht zurücknehmen. Auch Lolly Work ist Open Source. Eine Organisation bezahlt die Infrastruktur und den Betrieb ihrer Wahl, ohne Softwarelizenzgebühren pro Nutzer oder Rendering beim Self-Hosting. [Fragen & Antworten](/info/faq.html) erzählt die Geschichte hinter diesem Versprechen.
+**Wenn es auf Ihrem Gerät rendert, ist es für immer kostenlos.** Die Engine, die Shells, die Tools und die Formate sind Open Source, und eine veröffentlichte Version lässt sich nicht zurücknehmen. Auch Lolly Work ist Open Source. Eine Organisation bezahlt die Infrastruktur und den Betrieb, für die sie sich entscheidet. Beim Selbsthosting fallen keine Lizenzgebühren pro Nutzer oder pro Rendering an. [Fragen & Antworten](/info/faq.html) beschreibt den Hintergrund.
 
 <!--i:eti-map-pin-->
 ## Wo Ihre Inhalte liegen
 
-Die kreative Arbeit mit Lolly kann auf Hardware laufen, die Ihnen gehört, und seine Design-Tokens, Schriften, Logos und Tools sind Dateien, die Sie behalten können. Mit Lolly Work liegen gemeinsame Projekte, Assets, Richtlinien und Audit-Einträge in einem Speicher, den Ihre Organisation konfiguriert. [Vertrauen](/info/trust.html) erklärt, warum das wichtig ist, und mit der [Datenschutzerklärung](/info/privacy.html) und [Prüfen Sie es selbst](/info/verify-yourself.html) können Sie die Aussage überprüfen, statt uns einfach zu glauben.
+Kreative Arbeit mit Lolly kann auf Hardware laufen, die Ihnen gehört, und Design-Tokens, Schriften, Logos und Tools sind Dateien, die Sie behalten können. Mit Lolly Work liegen geteilte Projekte, Assets, Richtlinien und Prüfeinträge in einem Speicher, den Ihre Organisation konfiguriert. [Vertrauen](/info/trust.html) erklärt, warum das wichtig ist, und mit der [Datenschutzerklärung](/info/privacy.html) und [Selbst überprüfen](/info/verify-yourself.html) können Sie die Aussage prüfen.
 
 <!--i:eti-grid-->
 ## Tool für Tool

@@ -7,7 +7,7 @@ Ini ialah spesifikasi format untuk orang yang membina shell, alat atau skrip bag
 ![Dua butang yang memindahkan seluruh pemasangan: Export my data menulis satu zip, Import data membacanya semula](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=.store-move%3Ediv%3Anth-of-type%282%29%2C.store-move%3Ep%3Alast-of-type%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dmove%5D%3Esummary&walker=1&format=svg&cropSelector=%5Bdata-store-group%3Dmove%5D&dark=1&filename=pd-transfer-controls)
 
 ::: note Skop
-Himpunan membawa *data pengguna*, bukan alat katalog. Alat katalog dan aset katalog disegerakkan secara berasingan dan dianggap ada pada sasaran, dalam keadaan paling buruk pada versi lebih tinggi. Alat yang dibuat oleh pengguna dibawa di dalam `profile.json`. Import tidak pernah memasang atau menaik taraf alat katalog.
+Bungkusan mengandungi *data pengguna*, bukan alat katalog. Alat katalog dan aset katalog disegerakkan secara berasingan dan dianggap sudah ada pada peranti sasaran, paling teruk pun pada versi yang lebih tinggi. Alat yang dibuat oleh pengguna ada dalam `profile.json`. Import tidak pernah memasang atau menaik taraf alat katalog.
 :::
 
 <!--i:eti-badge-check-->
@@ -25,21 +25,21 @@ Himpunan ialah `.zip` biasa. Ia kekal utuh melalui apa-apa cara pemindahan, dan 
 
 Muat turun dinamakan mengikut pemiliknya: `LollyTools-<First>-<Last>-<YYYY-MM-DD>-<n>.zip`, contohnya `LollyTools-Ada-Lovelace-2026-06-26-1.zip`. Nama pertama dan nama akhir datang daripada profil dan dikecualikan apabila tidak ditetapkan: tanpa profil menghasilkan `LollyTools-2026-06-26-1.zip`, dan nama pertama sahaja menghasilkan `LollyTools-Ada-2026-06-26-1.zip`. Setiap nama menjadi token yang selamat untuk nama fail (huruf dan digit Unicode dikekalkan, ruang dan tanda baca dibuang, maksimum 32 aksara). `<n>` ialah urutan bagi setiap hari dan setiap peranti, jadi eksport berulang pada satu hari tidak bertembung dan kekal tersusun. `backupFilename()` dalam `data-transfer.ts` membina nama. Nama tidak mengubah kandungan zip.
 
-| Laluan | Diperlukan | Kandungan |
+| Laluan | Wajib | Kandungan |
 |---|---|---|
 | `manifest.json` | ya | Id format, versi, kiraan dan integriti setiap bahagian. Pembaca membaca fail ini dahulu. |
-| `profile.json` | apabila ditetapkan | Rekod `me` pengguna: nama, maklumat hubungan, rujukan foto wajah dan bendera, serta folder, Trash, pelan tindakan projek, templat pengguna dan alat buatan pengguna, kegemaran, alat tersembunyi, bahasa dan pilihan emoji. Dibaca melalui `host.profile`. |
-| `sessions.json` | ya | Setiap sesi tersimpan: slot, id dan versi alat, label, lakaran kenit (URL data) dan data input penuh. Dibaca melalui `host.state`. |
-| `assets.json` | ya | Metadata bagi setiap aset yang dimuat naik (imej, fon, token jenama, logo, salinan muat turun tersimpan), setiap satu menunjuk kepada baitnya di bawah `assets/blobs/`. |
-| `assets/blobs/<n>.<ext>` | bagi setiap aset | Bait aset mentah, disimpan tanpa pemampatan kerana kebanyakannya sudah dalam format termampat. Sambungan hanya untuk rupa; jenis MIME dalam `assets.json` ialah rujukan muktamad. |
-| `assets/blobs/<n>.c2pa` | apabila ada | Content Credentials yang diekstrak sebagai bait binari tepat, dirujuk oleh `_credentialFile` dalam rekod aset. Ini bukan kunci penandatanganan peranti. |
+| `profile.json` | apabila ditetapkan | Rekod `me` pengguna: nama, hubungan, rujukan foto wajah dan bendera, serta folder, Tong Sampah, pelan projek, templat pengguna dan alat buatan pengguna, kegemaran, alat tersembunyi, pilihan bahasa dan emoji. Dibaca melalui `host.profile`. |
+| `sessions.json` | ya | Setiap sesi yang disimpan: slot, id dan versi alat, label, imej kecil (data URL) dan data input penuh. Dibaca melalui `host.state`. Pada peranti, setiap gambar disimpan sekali mengikut cincangan baitnya, dan sandaran menulis data URL yang sama seperti binaan lama, jadi binaan lama memulihkannya tanpa perubahan. |
+| `assets.json` | ya | Metadata bagi setiap aset yang dimuat naik (imej, fon, token jenama, logo, salinan muat turun yang disimpan), masing-masing menunjuk kepada baitnya di bawah `assets/blobs/`. |
+| `assets/blobs/<n>.<ext>` | bagi setiap aset | Bait mentah aset, disimpan tanpa mampatan kerana kebanyakannya sudah dalam format termampat. Sambungan failnya hanya untuk rupa; jenis MIME dalam `assets.json` yang menentukan. |
+| `assets/blobs/<n>.c2pa` | apabila ada | Content Credentials yang diekstrak sebagai bait binari yang tepat, dirujuk oleh `_credentialFile` dalam rekod aset. Ini bukan kunci tandatangan peranti. |
 | `design-systems.json` | apabila ada | Sistem reka bentuk yang dibuat atau ditambah pada pemasangan ini, sebagai `{ active, records }`. Lihat [Peraturan import](#import-rules). |
-| `file-history.json` | pilihan | Petikan keadaan aset berversi, laporan operasi fail yang selesai dan manifes kelompok lengkap, dengan versinya sendiri. Disediakan oleh penyesuai sandaran dalaman `fileHistory` shell. |
-| `revision-history.json` | pilihan, sandaran manual | ID ciptaan yang stabil, titik semak yang disimpan, lakaran kenit dan draf pemulihan bergilir. Disediakan oleh `host.state.history.backup` apabila disokong. |
-| `file-history/versions/` | bagi setiap petikan keadaan | Bait aset terdahulu dan kelayakan yang diekstrak, sama ada aset semasa masih wujud atau tidak. |
-| `file-history/results/` | bagi setiap operasi yang selesai | Bait output tepat. Tiada fail asal yang dipilih untuk penukaran disimpan atau disertakan. |
-| `prefs.json` | ya | Keutamaan setempat milik pengguna: `theme`, `sidebarWidth` dan kiraan aktiviti `ct-metrics`. |
-| `lolly.txt` | ya | Ringkasan himpunan yang boleh dibaca (kiraan, profil, nama fail) untuk sesiapa yang membuka zip tanpa Lolly. Dijana semula pada setiap eksport dan dikenal pasti semasa import, jadi ia tidak pernah dikira sebagai bahagian yang dilangkau. Ia ditulis selepas peta integriti, jadi peta tidak meliputi fail ini. |
+| `file-history.json` | pilihan | Syot kilat aset berversi, laporan operasi fail yang selesai dan manifes kelompok lengkap, dengan versinya sendiri. Disediakan oleh penyesuai sandaran dalaman `fileHistory` milik shell. |
+| `revision-history.json` | pilihan, sandaran manual | ID penciptaan yang stabil, titik semak yang disimpan, imej kecil dan draf pemulihan bergilir. Disediakan oleh `host.state.history.backup` jika disokong. |
+| `file-history/versions/` | bagi setiap syot kilat | Bait aset terdahulu dan kelayakan yang diekstrak, sama ada aset semasa masih wujud atau tidak. |
+| `file-history/results/` | bagi setiap operasi selesai | Bait output yang tepat. Fail asal yang dipilih untuk penukaran tidak disimpan atau disertakan. |
+| `prefs.json` | ya | Pilihan setempat milik pengguna: `theme`, `sidebarWidth` dan kiraan aktiviti `ct-metrics`. |
+| `lolly.txt` | ya | Ringkasan bungkusan yang mudah dibaca (kiraan, profil, nama fail) untuk sesiapa yang membuka zip tanpa Lolly. Dijana semula pada setiap eksport dan dikenali semasa import, jadi tidak pernah dikira sebagai bahagian yang dilangkau. Fail ini ditulis selepas peta integriti, jadi peta itu tidak merangkumi fail ini. |
 
 ::: details Cara eksport menulis zip
 Eksport menulis zip satu bahagian pada satu masa (`shells/web/src/lib/zip-stream.ts`). Muat naik, hasil tersimpan dan versi aset tersimpan dibaca dalam potongan 4 MiB, tidak pernah secara keseluruhan. Hasil dan versi tersimpan disemak dahulu terhadap SHA-256 yang direkodkan. Setiap fail kemudian dibaca untuk hasil tambah semak dan ringkasan cincangan integritinya, dan zip merujuk fail di tempatnya.
@@ -90,10 +90,10 @@ Dua nombor versi membolehkan format berkembang tanpa meninggalkan pemasangan lam
 
 ![Perubahan pada format himpunan sama ada bersifat tambahan, yang boleh diabaikan oleh pembaca lama, atau memutuskan keserasian, apabila import yang salah menyebabkan kerosakan. Perubahan tambahan menaikkan formatVersion dan mengekalkan minReader; perubahan yang memutuskan keserasian menaikkan formatVersion dan minReader. Pembaca mengimport apabila minReader tidak melebihi versinya sendiri.](/info/diagrams/concepts/backup-version-gate.svg)
 
-- Pembaca mengimport himpunan apabila `manifest.minReader` tidak melebihi versi pembacanya sendiri. Ia menolak, dengan "memerlukan versi apl yang lebih baharu", hanya apabila himpunan memerlukan pembaca lebih baharu.
-- Perubahan **tambahan**, seperti bahagian pilihan baharu atau medan manifes pilihan baharu, menaikkan `formatVersion` dan membiarkan `minReader` seperti sedia ada. Apl lama masih mengimport setiap bahagian yang dikenalinya, dan bahagian yang tidak dikenali dilaporkan sebagai dilangkau, bukan digugurkan tanpa pemberitahuan.
-- Perubahan yang **memutuskan keserasian**, apabila import bahagian yang salah merosakkan data atau bahagian pilihan menjadi wajib, menaikkan `minReader`. Apl lama kemudian menolak dengan teratur dan bukannya mengimport sesuatu yang tidak boleh dikendalikannya. Apl lama kemudian menolak himpunan dengan teratur.
-- Jika himpunan masa hadapan menetapkan `formatVersion` tetapi mengecualikan `minReader`, pembaca kembali menggunakan `formatVersion` sebagai syarat penerimaan dan menganggap perubahan itu memutuskan keserasian.
+- Pembaca mengimport bungkusan apabila `manifest.minReader` tidak melebihi versi pembacanya sendiri. Pembaca menolak, dengan mesej “needs a newer version of the app”, hanya apabila bungkusan itu memerlukan pembaca yang lebih baharu.
+- Perubahan **tambahan**, seperti bahagian pilihan baharu atau medan manifes pilihan baharu, menaikkan `formatVersion` dan tidak mengubah `minReader`. Aplikasi lama masih mengimport setiap bahagian yang dikenalinya, dan bahagian yang tidak dikenali dilaporkan sebagai dilangkau, bukan digugurkan secara senyap.
+- Perubahan yang **memutuskan keserasian**, apabila import yang salah merosakkan data atau bahagian pilihan menjadi wajib, menaikkan `minReader`. Aplikasi lama kemudian menolak bungkusan itu dan tidak mengimport sesuatu yang tidak dapat dikendalikannya.
+- Jika bungkusan pada masa hadapan menetapkan `formatVersion` tetapi tidak menyertakan `minReader`, pembaca kembali menggunakan `formatVersion` sebagai syarat dan menganggap perubahan itu memutuskan keserasian.
 
 ::: note Panduan umum untuk pengarang
 Jika setiap pembaca sedia ada masih berfungsi dengan betul apabila mengabaikan tambahan anda, perubahan itu bersifat tambahan: naikkan `formatVersion` dan biarkan `minReader`. Jika tidak, naikkan `minReader`.
@@ -113,8 +113,8 @@ Manifes tidak menyenaraikan dirinya sendiri mahupun `lolly.txt` yang dijana semu
 
 Import berjalan dalam salah satu daripada dua mod.
 
-- **Merge** ialah tindakan **Import data…** dan penyertaan pertama penyegerakan, **Bring it to this device**. Data pada sasaran kekal, dan tiada apa-apa di luar himpunan disentuh.
-- **Replace** digunakan oleh penyegerakan peranti untuk memastikan peranti kekal sepadan. Ia mengambil rekod profil, keutamaan, sesi, imej dan pilihan sistem reka bentuk aktif daripada salinan yang disegerakkan. Ia hanya membuang item yang dipadamkan oleh peranti lain sejak penyegerakan terakhir. Pemulihan salinan terdahulu menyimpan peranti dahulu, kemudian menjadikan peranti sepadan dengan salinan itu dan membuang semua yang tidak disimpan dalam salinan. [Segerakkan peranti anda](/info/sync.html) meliputi apa yang dilihat seseorang.
+- **Gabung** ialah apa yang dilakukan oleh **Mengimport data…** dan penyertaan pertama Sync, **Bawa ke peranti ini**. Data pada peranti sasaran kekal, dan tiada apa-apa di luar bungkusan disentuh.
+- **Ganti** ialah cara Sync memastikan peranti sentiasa sepadan. Cara ini mengambil rekod profil, pilihan, sesi, imej dan pilihan sistem reka bentuk aktif daripada salinan yang disegerakkan. Hanya item yang dipadam oleh peranti lain sejak penyegerakan terakhir dibuang. Memulihkan salinan terdahulu menyimpan peranti dahulu, kemudian menjadikan peranti sama dengan salinan itu dan membuang semua yang tiada dalam salinan. [Segerakkan peranti anda](/info/sync.html) menerangkan apa yang dilihat oleh pengguna.
 
 Penggabungan mengendalikan setiap jenis data seperti ini:
 
@@ -132,28 +132,28 @@ Penggabungan mengendalikan setiap jenis data seperti ini:
 
 **Sesi tersimpan dipautkan semula kepada imejnya secara automatik.** Rujukan aset dikekalkan mengikut id. Jambatan menyelesaikan semula rujukan selepas imej dipulihkan, kerana URL `blob:` tidak bertahan selepas muat semula.
 
-**Rekod sejarah tidak pernah berubah selepas ditulis.** Import berulang versi aset dan ID operasi tidak menambah apa-apa, dan ID yang sudah menamakan bait atau sejarah berbeza ditolak, bukan ditulis ganti. Import semula aset semasa yang serupa mengekalkan versinya, dan aset semasa yang berubah mesti membawa versi berbeza.
+**Rekod sejarah tidak pernah berubah selepas ditulis.** Import berulang bagi versi aset dan ID operasi tidak menambah apa-apa, dan ID yang sudah digunakan untuk bait atau sejarah yang berbeza ditolak, bukan ditulis ganti. Mengimport semula aset semasa yang sama mengekalkan versinya, dan aset semasa yang berubah mesti mempunyai versi yang berbeza.
 
-**Sejarah ciptaan mempunyai beberapa peraturan lagi.** Ciptaan yang slotnya digunakan oleh sasaran untuk ciptaan berbeza ditambah sebagai ciptaan berasingan, dan ciptaan dalam Trash sasaran kekal di situ. Id titik semak yang menamakan kandungan berbeza pada sasaran mengekalkan kandungan sasaran. Arkib yang gagal semakannya sendiri menghentikan import sebelum sebarang perubahan profil, sesi, aset atau keutamaan, dan import berulang yang serupa tidak menambah penggunaan storan.
+**Sejarah penciptaan mempunyai beberapa peraturan lagi.** Ciptaan yang slotnya digunakan oleh peranti sasaran untuk ciptaan lain ditambah sebagai ciptaan berasingan, dan ciptaan dalam Tong Sampah peranti sasaran kekal di situ. Bagi id titik semak yang digunakan untuk kandungan berbeza pada peranti sasaran, kandungan peranti sasaran dikekalkan. Arkib yang gagal semakannya sendiri menghentikan import sebelum sebarang profil, sesi, aset atau pilihan berubah, dan import berulang yang sama tidak menambah storan.
 
 **Ringkasan melaporkan apa yang berlaku.** Setiap import mengembalikan `profile`, `sessions`, `userAssets`, `prefs`, `skipped` dan `failedAssets`.
 
-- `failedAssets` mengira aset dimuat naik yang tidak dapat dipulihkan, contohnya kerana storan peranti penuh.
-- `skipped` mengira bahagian daripada penulis lebih baharu yang tidak dikenali oleh binaan ini. Apl menunjukkan kiraan ("… · N item lebih baharu dilangkau").
-- Dengan sejarah fail, ringkasan menambah `assetVersions`, `fileOperations`, `fileBatches` dan `failedHistory`. Kehabisan storan atau konflik ID yang tidak boleh diubah boleh menyebabkan pemulihan separa, dan apl kemudian memberitahu orang itu supaya menyimpan sandaran sumber.
-- Dengan sejarah ciptaan, ia menambah `revisions` dan `recoveryDrafts`, hanya mengira apa yang ditambah oleh import ini, serta `added`, `kept`, `replaced`, `copies` dan `hidden` untuk cara setiap ciptaan digabungkan. `skippedCheckpoints` mengira titik semak yang idnya menamakan kandungan berbeza pada sasaran, dan `historyLeftOut` mengira titik semak serta draf lama yang tidak muat dalam ruang sejarah peranti.
-- Import penggantian menambah `removed` dan `failedRemovals`.
+- `failedAssets` mengira aset yang dimuat naik yang tidak dapat dipulihkan, contohnya kerana storan peranti penuh.
+- `skipped` mengira bahagian daripada penulis yang lebih baharu yang tidak dikenali oleh binaan ini. Aplikasi menunjukkan kiraannya (“… · N item lebih baharu dilangkau”).
+- Dengan sejarah fail, ringkasan menambah `assetVersions`, `fileOperations`, `fileBatches` dan `failedHistory`. Storan yang habis atau konflik ID kekal boleh menyebabkan pemulihan separa, dan aplikasi kemudian meminta pengguna menyimpan sandaran sumber.
+- Dengan sejarah penciptaan, ringkasan menambah `revisions` dan `recoveryDrafts`, yang hanya mengira apa yang ditambah oleh import ini, serta `added`, `kept`, `replaced`, `copies` dan `hidden` untuk cara setiap ciptaan digabungkan. `skippedCheckpoints` mengira titik semak yang idnya digunakan untuk kandungan berbeza pada peranti sasaran, dan `historyLeftOut` mengira titik semak dan draf lama yang tidak muat dalam ruang sejarah peranti.
+- Import ganti menambah `removed` dan `failedRemovals`.
 
 Pemulihan bukan satu transaksi merentas stor profil, sesi, aset dan sejarah. Penyegerakan awan **tidak** memajukan semakan yang telah diterapkannya selepas pemulihan separa atau yang tidak disokong, jadi salinan itu kekal tersedia untuk dicuba semula.
 
 <!--i:eti-unlink-->
 ## Apa yang tidak dipindahkan
 
-- **Cache katalog** (metadata dan blob aset yang dimuat turun, indeks alat), yang disegerakkan semula oleh sasaran.
-- **Alat katalog dan aset katalog**, yang dianggap sudah ada pada sasaran. Token jenama, fon dan logo yang ditambah pengguna ialah aset pengguna dan turut dipindahkan.
-- **URL `blob:` dan objek**, yang dijana semula oleh jambatan semasa dimuatkan.
-- **Fail asal penukaran, pajakan pelaksanaan aktif dan rahsia akses atau tandatangan setempat mesin.** Ini bukan sejarah mudah alih. Hasil tersimpan ialah salinan. Ia tidak bermakna sumber asal telah disandarkan.
-- **Pembilang urutan eksport**, pembilang penamaan muat turun harian dalam `localStorage` (`lolly-export-seq`). Ia tidak dimasukkan ke dalam `PREF_KEYS`, jadi ia tidak pernah dipindahkan dalam berkas.
+- **Cache katalog** (metadata dan blob aset yang dimuat turun, indeks alat), yang disegerakkan semula oleh peranti sasaran.
+- **Alat katalog dan aset katalog**, yang dianggap sudah ada pada peranti sasaran. Token jenama, fon dan logo yang ditambah oleh pengguna ialah aset pengguna dan turut disertakan.
+- **URL `blob:` dan URL objek**, yang dijana semula oleh jambatan semasa dimuatkan.
+- **Fail asal penukaran, pajakan pelaksanaan yang aktif dan rahsia akses atau tandatangan pada mesin itu.** Semua ini bukan sejarah mudah alih. Hasil yang disimpan ialah salinan, dan tidak bermaksud fail sumber asalnya telah disandarkan.
+- **Pembilang urutan eksport**, iaitu pembilang harian untuk penamaan muat turun dalam `localStorage` (`lolly-export-seq`). Pembilang ini tidak dimasukkan ke dalam `PREF_KEYS`, jadi tidak pernah ada dalam bungkusan.
 
 Meter storan menunjukkan pembahagian yang sama. Saved sessions, My images dan File results & versions dimasukkan ke dalam berkas. Cache aset, pratonton alat dan pin luar talian boleh dibina semula dan tidak dipindahkan.
 
@@ -162,7 +162,7 @@ Meter storan menunjukkan pembahagian yang sama. Saved sessions, My images dan Fi
 <!--i:eti-building-->
 ## Data organisasi dengan Lolly Work
 
-Berkas ini menyandarkan pustaka peribadi peranti. Berkas bukan sandaran instans **Lolly Work**. Akaun organisasi, dasar akses, projek kongsi, versi katalog, kelulusan, tugas render dan rekod audit disimpan oleh perkhidmatan itu. Sambung semula dan daftar masuk untuk mendapatkan semula akses kepada kerja kongsi. Mengimport berkas peribadi tidak memberikan akses itu.
+Bungkusan ini menyandarkan pustaka peribadi peranti. Bungkusan bukan sandaran bagi instans **Lolly Work**. Akaun organisasi, dasar akses, projek kongsi, versi katalog, kelulusan, tugas render dan rekod audit disimpan oleh perkhidmatan itu. Sambung semula dan log masuk untuk mendapatkan semula akses kepada kerja kongsi. Mengimport bungkusan peribadi tidak memberikan akses itu.
 
 Pengendali menyandarkan, menyimpan dan memadamkan data pelayan mengikut panduan Lolly Work sendiri: [Sandaran dan pemulihan](/info/work-operations.html#backup-and-restore) dan [Storan dan kitar hayat data Lolly Work](/info/work-data-lifecycle.html). Mengosongkan atau mengeksport peranti tidak menjalankan mana-mana operasi pelayan itu.
 
@@ -173,18 +173,18 @@ Pengendali menyandarkan, menyimpan dan memadamkan data pelayan mengikut panduan 
 
 Dua cangkerang berada di luar jaminan itu:
 
-- **CLI sekali jalan** tiada apa-apa untuk dibawa: keadaannya berada dalam memori dan bertahan untuk satu panggilan.
-- **TUI** menyimpan keadaan dalam `~/.lolly` (sesi, folder, profil). Paparan Profile menulis arkib sandarannya sendiri yang lebih ringkas: `saved-state/<slot>.json` bagi setiap sesi serta `profile.json` dan `folders.json`, tanpa manifes, tanpa `formatVersion` atau `minReader` dan tanpa peta integriti. Pembaca format ini menolak arkib itu sebagai "bukan sandaran Lolly", walaupun namanya serupa (`lolly-backup-<stamp>.zip`). Penyatuan kedua-duanya ialah jurang yang diketahui.
+- **CLI sekali jalan** tidak mempunyai apa-apa untuk dieksport: keadaannya berada dalam memori dan bertahan untuk satu panggilan sahaja.
+- **TUI** menyimpan keadaan dalam `~/.lolly` (sesi, folder, profil). Paparan Profile menulis arkib sandarannya sendiri yang lebih ringkas: `saved-state/<slot>.json` bagi setiap sesi serta `profile.json` dan `folders.json`, tanpa manifes, tanpa `formatVersion` atau `minReader` dan tanpa peta integriti. Pembaca format ini menolak arkib itu sebagai “not a Lolly backup”, walaupun namanya serupa (`lolly-backup-<stamp>.zip`). Menyatukan kedua-duanya ialah jurang yang diketahui.
 
 <!--i:eti-clock-->
 ## Belum mudah alih
 
-Jenis data mudah alih baharu boleh ditambah kemudian sebagai bahagian tambahan (`formatVersion` baharu, `minReader` yang sama). Sistem reka bentuk sudah dipindahkan dengan cara ini, sebagai `design-systems.json` bersama aset penggunanya.
+Jenis data mudah alih yang baharu boleh disertakan kemudian sebagai bahagian tambahan (`formatVersion` baharu, `minReader` yang sama). Sistem reka bentuk sudah disertakan dengan cara ini, sebagai `design-systems.json` bersama aset penggunanya.
 
-Dua nama dikhaskan untuk data yang belum dipindahkan:
+Dua nama dikhaskan untuk data yang belum ada dalam bungkusan:
 
-- **`tokens.json`** akan membawa dokumen token reka bentuk [W3C DTCG](https://tr.designtokens.org/format/) dengan kumpulan, set dan temanya, iaitu format yang [diimport dan dieksport oleh Penpot](https://help.penpot.app/user-guide/design-systems/design-tokens/). Token jenama milik pengguna sudah dipindahkan sebagai aset `user/tokens/brand` dalam `assets.json`, dan token sistem reka bentuk dipindahkan bersama rekodnya.
-- **`penpot/`** dikhaskan untuk fail Penpot yang diserap masuk, atau subsetnya yang berkaitan dengan Lolly, yang dipaparkan sebagai alat.
+- **`tokens.json`** akan mengandungi dokumen token reka bentuk [W3C DTCG](https://tr.designtokens.org/format/) dengan kumpulan, set dan temanya, iaitu format yang [diimport dan dieksport oleh Penpot](https://help.penpot.app/user-guide/design-systems/design-tokens/). Token jenama milik pengguna sudah ada dalam `assets.json` sebagai aset `user/tokens/brand`, dan token sesebuah sistem reka bentuk ada dalam rekodnya.
+- **`penpot/`** dikhaskan untuk fail Penpot yang dibaca masuk, atau subset yang berkaitan dengan Lolly, yang dipaparkan sebagai alat.
 
 <!--i:eti-history-->
 ## Bahagian sejarah
@@ -192,23 +192,23 @@ Dua nama dikhaskan untuk data yang belum dipindahkan:
 Kedua-dua bahagian sejarah adalah pilihan dan mempunyai versi sendiri.
 
 ::: details Sejarah penciptaan (v3)
-Sandaran manual daripada pemasangan web dengan sejarah penciptaan merangkumi `revision-history.json`, dengan skema `{ version: 1, documents, revisions, recoveries }` sendiri. Ia membawa ID yang disimpan, petikan input kanonik, cap versi, pratonton raster dan draf penulis yang berasingan. Penyesuai sejarah menangkap sesi semasa dan semakan terkininya dalam satu transaksi baca, dan `sessions.json` menggunakan petikan semasa yang sama untuk pembaca lama.
+Sandaran manual daripada pemasangan web yang mempunyai sejarah penciptaan menyertakan `revision-history.json`, dengan skemanya sendiri `{ version: 1, documents, revisions, recoveries }`. Fail ini mengandungi ID yang disimpan, syot kilat input kanonik, cap versi, pratonton raster dan draf penulis yang berasingan. Sejarah juga menyimpan pratonton SVG pada peranti; pratonton itu tidak masuk ke dalam arkib, jadi setiap pembaca format ini menerima fail itu. Apabila arkib tidak menyertakan gambar semasa sesuatu sesi, gambar itu dimasukkan ke dalam baris `sessions.json` sesi tersebut, sebagai data URL dalam `thumb`, dan pemulihan mengembalikan gambar itu kepada keadaan sesi tersebut. Binaan sebelum 1.2.2 melangkau baris itu, sebagaimana binaan itu melangkau setiap baris yang disertakan dalam arkib, dan memulihkan sesi tanpa gambar. Penyesuai sejarah menangkap sesi semasa dan kepalanya dalam satu transaksi baca, dan `sessions.json` menggunakan syot kilat semasa yang sama untuk pembaca lama.
 
 Pemulihan menyemak SHA-256 muatan dan bilangan bait, identiti unik, hubungan dokumen dan semakan terkini, susur galur, cap masa, jenis pratonton dan had sebelum mengkomit arkib dalam satu transaksi. Rujukan induk yang dipadatkan mungkin tiada. Kerja semasa sedia ada tidak pernah diganti secara senyap: apabila sesuatu ciptaan berada di kedua-dua belah, pihak yang tidak dikekalkan sebagai semasa menjadi draf terlindung.
 
-Arkib mempunyai had pemindahan 384 MiB. Had storan dikuatkuasakan tanpa memendekkan titik semak yang disimpan. Eksport menulis `revision-history.json` dan `sessions.json` dalam cebisan, dengan bait yang sama seperti yang dihasilkan oleh satu `JSON.stringify`, jadi teks fail tidak pernah dipegang seluruhnya. Fail sejarah yang akan melepasi had digugurkan sebaik sahaja ia berbuat demikian dan hanya dikira mulai saat itu. Arkib kemudian dibuat semula tanpa titik semak automatiknya yang paling lama, dan ringkasan eksport mengiranya sebagai `checkpointsLeftOut`, atau arkib ditolak.
+Arkib mempunyai had pemindahan 384 MiB. Had storan dikuatkuasakan tanpa memendekkan titik semak yang disimpan. Eksport menulis `revision-history.json` dan `sessions.json` sedikit demi sedikit, dengan bait yang sama seperti yang diberikan oleh satu `JSON.stringify`, jadi keseluruhan teks fail tidak pernah berada dalam memori. Fail sejarah yang melepasi had digugurkan sebaik sahaja had itu dilepasi dan selepas itu hanya dikira. Arkib kemudian dibuat semula tanpa titik semak automatiknya yang paling lama, dan ringkasan eksport mengiranya sebagai `checkpointsLeftOut`, atau arkib itu ditolak.
 
 Cangkerang tanpa keupayaan ini memulihkan sesi biasa dan melaporkan bahagian sejarah sebagai dilangkau. Sejarah sistem fail asli kekal tidak disokong sehingga penyesuainya menyediakan transaksi sejarah yang berkekalan. Tetamu dalam kolaborasi peribadi tidak mempunyai sejarah berkekalan atau arkib pemulihan.
 
 Penyegerakan petikan peribadi tidak menyertakan sejarah penciptaan. Menerapkan petikan pada dokumen setempat yang mempunyai sejarah menyimpan keadaan kerja sebelumnya sebagai draf pemulihan berasingan dan membatalkan token tulis mana-mana penyunting yang terbuka. Titik semaknya yang tidak boleh diubah kekal pada peranti. Ini melindungi sejarah setempat semasa penggantian petikan. Ia tidak menggabungkan sejarah peranti yang serentak.
 
-Rujukan aset dalam sejarah dikekalkan, sementara proses render masih menyelesaikan aset melalui pustaka sedia ada destinasi. Arkib ini belum menjamin bait aset lama yang tepat atau render alat lama. Bait versi aset dan hasil fail dipindahkan dalam bahagian sandarannya sendiri.
+Rujukan aset dalam sejarah dikekalkan, tetapi render masih mengambil aset daripada pustaka yang sedia ada pada peranti destinasi. Arkib ini belum menjamin bait aset lama yang tepat atau render alat lama. Bait versi aset dan hasil fail ada dalam bahagian sandarannya sendiri.
 :::
 
-::: details Versi tersimpan dan hasil fail (v2)
-Bahagian sejarah pilihan menyimpan `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, dan pembaca juga menerima bentuk history-v1 terdahulu tanpa kelompok. Setiap petikan memberikan ID aset stabil dan versi tepat, masa simpanannya, panjang bait dan SHA-256 heksadesimal, serta rekod aset yang `_file` dan `_credentialFile` pilihannya merujuk bahagian binari. Operasi membawa fakta fail asal, permintaan, laporan, cap masa dan `_file` hasil pilihan. Nama backend storan, pemegang OPFS dan pajakan pelaksanaan tidak dipindahkan. Pembaca yang hanya mengenali history v1 menolak versi sejarah baharu sebelum mengimport, jadi keahlian kelompok tidak pernah digugurkan secara senyap.
+::: details Versi yang disimpan dan hasil fail (v2)
+Bahagian sejarah yang bersifat pilihan mengandungi `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, dan pembaca juga menerima bentuk history-v1 terdahulu tanpa kelompok. Setiap syot kilat memberikan ID aset yang stabil dan versi yang tepat, masa simpannya, panjang bait dan SHA-256 heksadesimal, serta rekod aset yang `_file` dan `_credentialFile` pilihannya menunjuk kepada bahagian binari. Operasi mengandungi fakta fail asal, permintaan, laporan, cap masa dan `_file` hasil jika ada. Nama backend storan, pemegang OPFS dan pajakan pelaksanaan tidak disertakan. Pembaca yang hanya menyokong history v1 menolak versi sejarah baharu sebelum mengimport, jadi keahlian kelompok tidak pernah digugurkan secara senyap.
 
-Manifes kelompok merekodkan setiap sumber yang dipilih sebelum pemprosesan, termasuk fail yang tidak pernah dibaca, ahli yang dibatalkan, kegagalan menempah ruang hasil dan kerja yang terganggu. Setiap ahli mempunyai ID operasi stabil, rujukan dan fakta sumber, nama output yang diminta dan laporan akhir. Sumber yang belum dibaca mempunyai fakta yang diisytiharkan, bukan cernaan yang direka-reka. Import mengesahkan identiti ahli dan keselarasan dengan mana-mana laporan operasi yang dibawa. Laporan Lolly Batch kekal tersedia apabila hasil individu telah dibuang, tetapi resit tidak bermakna bait outputnya masih disimpan.
+Manifes kelompok merekodkan setiap sumber yang dipilih sebelum pemprosesan, termasuk fail yang tidak pernah dibaca, ahli yang dibatalkan, kegagalan menempah ruang hasil dan kerja yang terganggu. Setiap ahli mempunyai ID operasi yang stabil, rujukan dan fakta sumber, nama output yang diminta dan laporan akhir. Sumber yang belum dibaca mempunyai fakta yang dinyatakan, bukan cincangan yang direka-reka. Import mengesahkan identiti ahli dan keselarasannya dengan mana-mana laporan operasi yang disertakan. Laporan Lolly Batch kekal tersedia selepas hasil individu dibuang, tetapi resit tidak bermaksud bait outputnya masih disimpan.
 
 - **Pengesahan dahulu.** Setiap rekod sejarah, laporan dan fail rujukan yang diketahui disahkan sebelum sebarang penulisan import profil atau aset. Bait yang tiada dan SHA-256 yang tidak sepadan menyebabkan kegagalan walaupun sampul tiada peta integriti. Bukti kelayakan yang diekstrak kekal sebagai tatasusunan bait, termasuk import daripada penulis lama yang menyerikannya sebagai objek berkunci angka.
 - **Kerja yang sedang berjalan.** Operasi yang sedang berjalan menjadi rekod terganggu dalam sandaran, dengan laporan kegagalan dan tanpa hasil. Pemulihan tidak pernah memulakan semula kerja latar belakang atau mengimport pajakan aktif. Mencuba semula bermakna memilih fail asal sekali lagi, yang disemak dengan SHA-256 yang direkodkan apabila tersedia.
@@ -220,7 +220,7 @@ Manifes kelompok merekodkan setiap sumber yang dipilih sebelum pemprosesan, term
 - **Tempat orang melihatnya.** **Convert → Recent file operations** menunjukkan penggunaan sejarah, laporan, muat turun dan pengurus versi, yang juga mencari versi terdahulu aset pustaka yang dipadamkan. Memulihkan petikan mencipta versi semasa baharu dan mengekalkan petikan yang dipilih. **Settings → Preferences → Storage** mengira hasil dan versi secara berasingan daripada cache yang boleh dibuang.
 - **Pembersihan.** Pembersihan fail sementara yang dilakukan secara jelas hanya membuang bait milik operasi yang tidak dirujuk. Rekod semasa melindungi failnya, dan fail OPFS terbaharu mempunyai tempoh kelonggaran satu jam. Hasil tersimpan dan petikan aset tidak dikosongkan secara automatik.
 
-Pembaca lama masih menerima sampul v2 (`minReader: 1`) dan memulihkan bahagian yang dikenalinya, sambil mengira bahagian sejarah yang tidak disokong sebagai dilangkau. Pemulihan sejarah penuh memerlukan cangkerang dengan penyesuai `fileHistory`, titik sambungan di dalam cangkerang, bukan keupayaan `HostV1` yang tersedia kepada alat. Pemulihan sebenar antara dua peranti diliputi oleh ujian penerimaan Chromium setempat. Pemulihan pada apl desktop, iOS dan Android yang dipasang masih perlu diterima secara berasingan.
+Pembaca lama masih menerima sampul v2 (`minReader: 1`) dan memulihkan bahagian yang dikenalinya, dan mengira bahagian sejarah yang tidak disokong sebagai dilangkau. Pemulihan sejarah penuh memerlukan shell dengan penyesuai `fileHistory`, yang bersifat dalaman kepada shell dan bukan keupayaan `HostV1` yang boleh digunakan oleh alat. Pemulihan sebenar antara dua peranti diuji oleh pagar Chromium setempat. Pemulihan pada aplikasi desktop, iOS dan Android yang dipasang masih menunggu penerimaan berasingan.
 :::
 
 <!--i:eti-code-->

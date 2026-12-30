@@ -1,19 +1,20 @@
 # Lolly ve srovnání, nástroj po nástroji
 
-Tyto stránky říkají, zda Lolly nahrazuje jiný produkt, funguje vedle něj nebo se pro tvou práci nehodí. Každá stránka začíná tím, co druhý produkt zvládá lépe.
+Lolly vytváří hotové soubory, které se drží tvé značky, na tvém vlastním zařízení. Některé aplikace pro design může nahradit a vedle jiných pracuje. Každá stránka níže začíná tím, co druhý produkt dělá lépe.
 
 _Poslední kontrola: 28. září 2026._
 
 <!--i:eti-grid-->
 ## Srovnání podle produktu
 
-- [Lolly a Canva](/info/compare-canva.html) - šablony, každodenní navrhování a společná tvorba pro značku.
-- [Lolly a Adobe](/info/compare-adobe.html) - úpravy, převod, profesionální výstup a Content Credentials.
-- [Lolly a Figma](/info/compare-figma.html) - navrhování, živá spolupráce a opakovatelná tvorba assetů.
-- [Lolly a Penpot](/info/compare-penpot.html) - navrhování v otevřeném softwaru, sdílené tokeny a práce v organizaci.
-- [Lolly a portály značek](/info/compare-brand-portals.html) - schválené knihovny, uzamčené šablony, identita, kontrola a přehledy.
-- [Lolly a vykreslovací API](/info/compare-render-apis.html) - automatické generování na tvém zařízení, v CI nebo na vlastním serveru a [jak přejít](/info/work-move-from-render-api.html) z Bannerbear nebo Placid.
-- [Lolly a online převodníky souborů](/info/compare-converters.html) - převod formátů na tvém vlastním zařízení.
+- [Lolly a Canva](/info/compare-canva.html) – šablony, běžný design a společná produkce pro značku.
+- [Lolly a Adobe](/info/compare-adobe.html) – úpravy, převody, profesionální výstup a Content Credentials.
+- [Lolly a Figma](/info/compare-figma.html) – design, živá spolupráce a opakovaná výroba podkladů.
+- [Lolly a Penpot](/info/compare-penpot.html) – open source design, sdílené tokeny a práce v organizaci.
+- [Lolly a značkové portály](/info/compare-brand-portals.html) – schválené knihovny, zamčené šablony, identita, kontrola a reporty.
+- [Lolly a renderovací API](/info/compare-render-apis.html) – automatické generování na tvém zařízení, v CI nebo na vlastním serveru a [jak přejít](/info/work-move-from-render-api.html) z Bannerbearu nebo Placidu.
+- [Lolly a online převodníky souborů](/info/compare-converters.html) – převod formátů na tvém vlastním zařízení.
+- [Srovnání designových MCP pro AI](/info/create/compare-ai-design-mcps.html) – formáty souborů, hosting, přístup agentů a licence u Lolly Tools a IMG.LY CoDesign.
 
 [Jak si Lolly stojí ve srovnání](/info/positioning.html) nabízí pohled po jednotlivých schopnostech. Každé srovnání má datum. Tvrzení, které už neodpovídá některému z produktů, je potřeba opravit.
 
@@ -47,7 +48,7 @@ Při samostatném použití zůstávají soubory na zařízení. Výběr sdílen
 
 Tato omezení platí pro každou stránku v této sadě:
 
-- **Spolupráce v Lolly Work dnes běží na jediném serverovém uzlu.** Její rozsah a provozní historie se liší od dlouhodobě zavedených hostovaných produktů. [Stav a plán vývoje Lolly Work](/info/work-status.html) uvádí současná omezení.
-- **Web na [lolly.work](https://lolly.work) je ukázkové testovací prostředí.** Trvalé nasazení v organizaci vyžaduje trvalé úložiště a provozovatele. [Instalace Lolly Work](/info/work-install.html) pokrývá obojí.
-- **Za softwarovou licenci se neplatí poplatek za uživatele**, ať jde o Lolly nebo Lolly Work na vlastním serveru. Hosting, úložiště a provoz stále stojí peníze.
-- **Podpis neznamená důvěryhodného podepisujícího.** Ověřovatel ukazuje podepisujícího jako důvěryhodného, jen pokud důvěřuje certifikátu, kterým byl soubor podepsán. [Identita v Content Credentials](/info/content-credentials-identity.html) vysvětluje, jak to funguje.
+- **Pracovní spolupráce v Lolly Work dnes běží na jediném serverovém uzlu.** Rozsahem i délkou provozu se liší od dlouho zavedených hostovaných produktů. Současná omezení uvádí [stav a plán Lolly Work](/info/work-status.html).
+- **[Veřejné demo](/info/start/what-lolly-work-does-today.html#try-the-demo) je dočasné.** Trvalé nasazení v organizaci potřebuje stálé úložiště a provozovatele. Obojí popisuje [Instalace Lolly Work](/info/work-install.html).
+- **Neplatí se licence za uživatele** ani u Lolly, ani u vlastní instalace Lolly Work. Hosting, úložiště a provoz peníze stále stojí.
+- **Podpis ještě neznamená důvěryhodného podepisujícího.** Ověřovací nástroj ukáže podepisujícího jako důvěryhodného, jen když důvěřuje certifikátu, kterým byl soubor podepsán. Jak to funguje, vysvětluje [Identita v Content Credentials](/info/content-credentials-identity.html).

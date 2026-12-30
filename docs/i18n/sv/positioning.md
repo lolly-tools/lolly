@@ -60,7 +60,7 @@ Lolly placerar återanvändbara varumärkesregler i verktyget: färger, typsnitt
 
 Att kontrollera ett verktyg en gång gör upprepningsbar produktion enklare, eftersom varje utdata ärver dess layoutregler. Text, uppladdade bilder och användningsrättigheter kan fortfarande behöva kontrolleras, och Lolly Work tillhandahåller delade kataloger och godkännandesteg för det. För det kreativa teamet är verktyget ett skyddsräcke: du står fortfarande för data, text och bild, och verktyget håller varje resultat inom varumärkets ramar.
 
-![Producentens hela jobb: skriv orden. Typografi, färg och avstånd fastställdes när verktyget skapades](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
+![Verktyget Wordmark med Form skrivet i textrutan och det färdiga rosa ordmärket bredvid reglagen](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Ytterligare tre skillnader:
 
@@ -75,7 +75,9 @@ Djärv design klarar skyddsräckena. Den här stadskartan för affischtryck best
 <!--i:eti-stamp-->
 ## Innovera probabilistiskt, skala deterministiskt
 
-De flesta säljpresentationer om "AI-kreativitet" placerar modellen på fel sida av en gammal gräns. Skrivare och bokmålare fastställde var den går. Du arbetar fritt med skissen, där allt kan prövas och inget är fastlagt. Sedan går du till tryckpressen, som låser resultatet. Konsten fanns i skisserna, pressen var sättet den spreds på och det tryckta verket gick att lita på eftersom pressen höll sitt löfte vid varje tryckning.
+**Lolly sparar tid, uppmärksamhet och tokens.** En modell kan hjälpa till med den första filen, och ett verktyg gör resten utan modell.
+
+De flesta säljtal om ”AI-kreativitet” placerar modellen på fel sida av en gammal gräns. Skrivare och bokmålare avgjorde för länge sedan var den går. Du arbetar fritt med skissen, där allt går att prova och inget är bestämt. Sedan går du till tryckpressen, och där är det bestämt. Konsten fanns i skisserna och pressen spred den, och det tryckta verket gick att lita på eftersom varje avdrag var likadant.
 
 Lolly är pressen. Använd vad du vill för idéerna, en modell, en designer eller en grov skiss, men i samma ögonblick som en idé ska bli många filer går den genom något som renderar på samma sätt varje gång, från indata som vem som helst kan läsa tillbaka. Jämförelsen ovan handlar egentligen om vem som gör det fastlagda steget upprepningsbart.
 
@@ -84,12 +86,12 @@ Lolly är pressen. Använd vad du vill för idéerna, en modell, en designer ell
 <!--i:eti-tag-->
 ## Gratis för alltid
 
-**Om det renderas på din enhet är det gratis för alltid.** Motorn, skalen, verktygen och formaten har öppen källkod, och en släppt version kan inte tas tillbaka. Lolly Work har också öppen källkod. En organisation betalar för den infrastruktur och drift den väljer, utan programlicensavgift per användare eller rendering vid egen drift. [Frågor & svar](/info/faq.html) berättar historien bakom löftet.
+**Om det renderas på din enhet är det gratis för alltid.** Motorn, skalen, verktygen och formaten har öppen källkod, och en släppt version kan inte tas tillbaka. Lolly Work har också öppen källkod. En organisation betalar för den infrastruktur och drift den väljer, utan någon programlicensavgift per användare eller rendering på egen server. [Frågor och svar](/info/faq.html) ger bakgrunden.
 
 <!--i:eti-map-pin-->
 ## Var ditt innehåll finns
 
-Lollys kreativa arbete kan köras på hårdvara du äger, och dess designtokens, typsnitt, logotyper och verktyg är filer du kan behålla. Med Lolly Work finns delade projekt, tillgångar, policy och granskningsposter i lagring som din organisation konfigurerar. [Tillit](/info/trust.html) förklarar varför det spelar roll, och [Integritetspolicyn](/info/privacy.html) och [Verifiera själv](/info/verify-yourself.html) låter dig kontrollera påståendet i stället för att ta oss på orden.
+Lollys kreativa arbete kan köras på hårdvara du äger, och dess designtokens, typsnitt, logotyper och verktyg är filer du kan behålla. Med Lolly Work finns delade projekt, tillgångar, policy och granskningsposter i lagring som din organisation konfigurerar. [Förtroende](/info/trust.html) förklarar varför det spelar roll, och med [integritetspolicyn](/info/privacy.html) och [Verifiera själv](/info/verify-yourself.html) kan du kontrollera påståendet.
 
 <!--i:eti-grid-->
 ## Verktyg för verktyg

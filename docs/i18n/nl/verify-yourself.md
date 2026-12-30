@@ -7,22 +7,22 @@ Deze controles gelden voor Lolly op zichzelf. Als je organisatie Lolly Work draa
 <!--i:eti-clock-->
 ## Zie het werken, in tien seconden
 
-Open [`/verify`](/#/verify) en sleep een bestand op de pagina. Er is geen upload, geen account en geen wachttijd voor een server. Hier controleert het de [gegenereerde storm in Queensland](/info/ai-stance.html) uit Ons standpunt over AI: een afbeelding die Gemini genereerde en die Lolly opende, markeerde en converteerde. Elke badge is op het apparaat bepaald, uit de eigen bytes van het bestand.
+Open [`/verify`](/#/verify) en sleep een bestand op de pagina. Er is geen upload, geen account en geen wachttijd voor een server. Hier controleert het de [gegenereerde storm in Queensland](/info/ai-stance.html) uit Ons standpunt over AI: een afbeelding die Gemini genereerde en die Lolly opende, markeerde en converteerde. Alles in het resultaat is op het apparaat bepaald, uit de eigen bytes van het bestand.
 
-![Lolly Verify op een scherm met telefoonbreedte - de stormafbeelding, een groen oordeel Made with Lolly en daaronder de badges voor intacte credentials en ongewijzigde bytes](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![Lolly Verify op een telefoon. De stormafbeelding is met Lolly gemaakt, ondertekend en ongewijzigd, en aangemerkt als gemaakt door AI](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-Het oordeel is een kleine stapel badges, elk een onafhankelijk feit:
+Eerst komen zes antwoorden, en elk daarvan wordt apart gecontroleerd:
 
-- <!--i:lock--> **Made with Lolly**: de credential is intact *en* legt een Lolly-export vast.
-- <!--i:seal--> **The credential is intact**: het ondertekende C2PA-manifest kan worden geparst en de eigen claimhandtekening is geldig.
-- <!--i:hash--> **The bytes have not changed**: de hash van het bestand komt nog steeds overeen met wat is ondertekend. Verander één pixel en deze badge verandert.
-- <!--i:sparkle--> **GEN AI**: een machine heeft deze pixels gemaakt, en het bestand zegt dat. Lolly leest die verklaring terug in plaats van het feit te verbergen.
+- <!--i:seal--> **Credential**: de handtekening is geldig en de bytes zijn niet veranderd sinds het bestand is ondertekend. Wijzig één pixel en dit antwoord verandert.
+- <!--i:sliders--> **Made with**: de software die in het bestand is vastgelegd. Hier de generator van Google en Lolly.
+- <!--i:sparkle--> **AI**: het bestand verklaart dat een machine de afbeelding heeft gemaakt.
+- <!--i:document--> **Licence**, **Personal data** en **Hidden content**: in dit bestand is niets gevonden.
 
-De hele geschiedenis gaat mee met het bestand. Hier blijven negen stappen bewaard: vijf die Google vastlegde bij het genereren en watermerken van de afbeelding, daarna vier die Lolly vastlegde bij het openen, markeren en converteren van de kopie op deze pagina. Lolly Verify leest ze rechtstreeks uit de bytes en tekent ze als tijdlijn.
+De hele geschiedenis staat in het bestand. Hier zijn dat negen stappen: vijf die Google vastlegde toen het de afbeelding genereerde en van een watermerk voorzag, en daarna vier die Lolly vastlegde bij het openen, markeren en omzetten van de kopie op deze pagina. Open **Credential journey** om ze als tijdlijn te zien.
 
-![De wijzigingsgeschiedenis die Lolly Verify terugleest uit de stormafbeelding - vijf stappen vastgelegd door Google, daarna vier door Lolly, eindigend in de WebP op deze pagina](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![De wijzigingsgeschiedenis die Lolly Verify terugleest uit de stormafbeelding - vijf stappen vastgelegd door Google, daarna vier door Lolly, eindigend in de WebP op deze pagina](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-De controles hieronder zijn de garanties achter die demo, en elk ervan is reproduceerbaar. [Content Credentials](/info/content-credentials-identity.html) legt elk oordeel uit.
+De controles hieronder zijn de garanties achter die demo, en elk ervan is reproduceerbaar. [Content Credentials](/info/content-credentials-identity.html) legt elk resultaat uit.
 
 <!--i:eti-globe-->
 ## In je browser, zonder extra tools
@@ -38,10 +38,11 @@ De controles hieronder zijn de garanties achter die demo, en elk ervan is reprod
 ::: details Wat je verder kunt zien op het tabblad Network
 Sommige functies gebruiken het netwerk alleen wanneer je ze gebruikt, en ze zijn allemaal zichtbaar op hetzelfde tabblad:
 
-- een **Google Font** toevoegen in Lolly Design System Setup haalt die ene familie op bij Google, na een toestemmingsdialoog die dat vermeldt, eenmalig vóór het eerste ophalen;
-- klikken op een **voorkeuze voor een ICC-drukprofiel** haalt dat profiel op uit het openbare register van het ICC op color.org;
-- de optionele ingebouwde **radio** afspelen streamt vanaf de zender;
-- een locatie invoeren in **Meeting Planner** zoekt die plaats op via de geocodingdienst van open-meteo voor de coördinaten en tijdzone, één keer per stad (antwoorden worden op je apparaat opgeslagen), en het veld vermeldt dat waar je typt;
+- voeg je in Lolly Design System Setup een **Google Font** toe, dan wordt die ene lettertypefamilie bij Google opgehaald, na een toestemmingsvenster dat je één keer ziet, vóór de eerste keer ophalen;
+- klik je op een **voorinstelling voor een ICC-drukprofiel**, dan wordt dat profiel opgehaald uit het openbare register van de ICC op color.org;
+- speel je de optionele ingebouwde **radio** af, dan komt de stream van de zender;
+- vul je in **Meeting Planner** een locatie in, dan worden de coördinaten en de tijdzone opgezocht bij de geocodingdienst van open-meteo, één keer per plaats (antwoorden blijven op je apparaat), met een opmerking bij het veld waarin je typt;
+- bekijk je in **Lolly Street Map** een plek buiten de twaalf meegeleverde stadscentra, dan wordt dat deel van de kaart gedownload van openfreemap.org, één keer per gebied (het blijft op je apparaat), met een opmerking bij het veld Plaats;
 - **Lolly URL Screenshot** laadt het adres dat je hebt getypt, en je ziet het gebeuren.
 
 Een tool die een netwerkmogelijkheid declareert mag alleen ophalen van hosts die het manifest toestaat, en die controle blokkeert bij een fout. Geen enkele tool die nu wordt geleverd declareert er een, dus het door de browser afgedwongen Content-Security-Policy beperkt de bovenstaande lijst tot zijn hosts. Het [privacybeleid](/info/privacy.html) bevat de canonieke tabel van al deze verbindingen, inclusief verkeer van beheerde instanties zoals beleidsvernieuwingen en ingeschakelde rapportage.
@@ -50,7 +51,7 @@ Een tool die een netwerkmogelijkheid declareert mag alleen ophalen van hosts die
 <!--i:eti-code-->
 ## Vanuit een terminal
 
-**6. Het renderendpoint antwoordt alleen met openbare gegevens.** De ene serverfunctie die getypte invoer in een URL zet, hotlinkrenders, is hier actief. Het [privacybeleid](/info/privacy.html) legt uit wat dat betekent voor de invoer die je in een link zet.
+**6. Het renderendpoint antwoordt alleen met openbare gegevens.** De enige serverfunctie die getypte invoer in een URL zet, renders via een directe link, is hier actief. Het [privacybeleid](/info/privacy.html) legt uit wat dat betekent voor de invoer die je in een link zet.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ De CA bewaart wel een kortlevende werktoestand: buckets voor verzoeklimieten bew
 <!--i:eti-flask-->
 ## Afgedwongen door tests
 
-De broncodecontroles hierboven zijn geen eenmalige audit: ze zijn vastgelegd in de testsuite, zodat ze niet ongemerkt kunnen verouderen. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) controleert een langere lijst met trackernamen dan de scan hierboven en laat de build mislukken als:
+De controles van de broncode hierboven zitten ook in de testsuite. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) controleert een langere lijst met namen van trackers dan de scan hierboven en laat de build mislukken als:
 
 - er ergens een analyse- of tracking-SDK voorkomt in de meegeleverde broncode die wordt gescand, in code van de app, engine, server, extensie en toolpakketten;
 - er een DNS-over-HTTPS-resolver van derden in die broncode voorkomt;
 - het CA-uitgiftelog terugkomt, in de broncode **of** de gegenereerde serverbundel;
 - het privacybeleid zijn wettelijk verplichte verklaringen verliest (benoemde verwerkingsverantwoordelijke, rechtsgrond, klachtrecht).
 
-Voer ze zelf uit in de kloon (Node 22.18 of later; dit bestand heeft geen `pnpm install` nodig):
+Voer ze zelf uit in je kloon (Node 22, 24 of 26; voor dit bestand is `pnpm install` niet nodig):
 
 ```bash
 node --test tests/no-trackers.test.ts

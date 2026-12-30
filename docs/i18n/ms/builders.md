@@ -1,51 +1,97 @@
 # Lolly untuk Pembina
 
-Dokumentasi teknikal - untuk sesiapa sahaja yang mencipta alat, mengintegrasikan Lolly ke dalam saluran paip, mengehos sendiri platform ini, atau melanjutkan platform ini.
+Buat fail Lolly daripada pautan, skrip, baris perintah atau ejen AI.
 
-**Apa faedahnya untuk anda.** Bina alat sekali sahaja dan permintaan itu tidak lagi kembali kepada anda. Permintaan berulang "boleh tak buatkan saya…" yang menghabiskan masa petang anda bertukar menjadi templat yang orang lain isi sendiri - dengan betul, tanpa anda perlu terlibat. Kerja anda adalah HTML/CSS/JS biasa: terkawal versi, mudah dibandingkan, mudah disemak, dan berjalan atas enjin terbuka tanpa terikat kepada mana-mana vendor, jadi ia kekal milik anda. Automasikan larian pengeluaran dan masa anda tertumpu kepada masalah yang menarik, bukan eksport yang ke sepuluh ribu.
+::: try attendance-bars
+:::
 
-Lolly ialah **enjin** platform-agnostik yang menjalankan laluan render yang sama merentasi beberapa **shell** (web PWA, Tauri desktop/mudah alih, CLI, TUI). Alat adalah **data, bukan kod terbungkus** - satu manifest ditambah satu templat ditambah hook pilihan - jadi alat baharu boleh dilancarkan tanpa kemas kini aplikasi. Mulakan dengan [Gambaran Keseluruhan](/info/overview.html) untuk seni bina, kemudian ikuti laluan yang sesuai dengan apa yang anda bina.
+Pautan ini membuka carta dengan angka anda sendiri:
 
-Baru dengan platform ini? **[Mula Pantas](/info/quickstart.html)** akan menyediakan jenama dan render pertama anda sebelum anda menyelami lebih mendalam.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## Fahami seni bina
+<!--i:eti-train-->
+## Empat cara untuk bermula
 
+::: cards
+- <!--i:eti-link--> **[Pautan](/info/url-mode.html)** Setiap medan dalam alat boleh diletakkan dalam alamat. Tiada pemasangan dan tiada akaun.
+- <!--i:eti-keyboard--> **[Baris perintah](/info/cli.html)** Render satu fail atau satu folder fail dalam skrip atau binaan.
+- <!--i:eti-chat--> **[Ejen AI](/info/mcp.html)** Sambungkan pembantu dan minta carta, lencana atau pembentangan.
+- <!--i:eti-building--> **[Pelayan organisasi anda](/info/work-automation-api.html)** Hantar tugas ke API Lolly Work dan ambil failnya.
+:::
 
+Setiap cara menggunakan alat yang sama, jadi skrip dan manusia mendapat fail yang sama.
 
-- **[Gambaran Keseluruhan](/info/overview.html)** - sebab Lolly wujud, pemisahan engine/shell/tools, jambatan keupayaan, dan komitmen seni bina yang telah ditetapkan.
-- **[Token Reka Bentuk](/info/design-tokens.html)** - model token DTCG yang menjadi asas cara jenama diungkapkan, dan cara alat menggunakannya.
+<!--i:eti-hammer-->
+## Buat alat anda sendiri
 
-## Cipta alat
+Alat ialah folder dengan senarai input, templat dan sedikit CSS. Lolly melukis borang, pratonton dan menu eksport.
 
-Setiap kawalan di bawah dijana daripada input yang diisytiharkan dalam `tool.json`. Anda menulis baris manifest, hos melukis widget, dan model yang sama memacu CLI dan URL.
+::: steps
+- <!--i:eti-pen-tool--> **[Bina alat](/info/authoring-tools.html)** Ikuti panduan dengan contoh yang berfungsi.
+- <!--i:eti-chat--> **[Atau minta ejen](/info/agents-make-tools.html)** Ejen menulis alat, menyemak failnya dan membungkusnya untuk anda buka.
+- <!--i:eti-file-plus--> **[Tambah templat](/info/tool-starters.html)** Beri orang contoh siap sebagai titik permulaan.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D&width=1240&height=860&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A%23tool-inputs%20details%3Afirst-of-type%20%3E%20summary%3Bwait%3A500&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## Semua panduan
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## Pautan dan ejen
 
-- **[Mencipta Alat](/info/authoring-tools.html)** - panduan lengkap: manifest, templat, gaya, hook, komposisi, dan penerbitan.
-- **[Mencipta Aset](/info/authoring-assets.html)** - aset katalog, tingkatan, lokel, palet, ikon boleh ditema, dan fon.
-- **[API Hos](/info/host-api.html)** - jambatan keupayaan `HostV1` yang menjadi asas penulisan setiap alat (satu-satunya API yang dilihat oleh alat).
-- **[Mod URL](/info/url-mode.html)** - setiap input sebagai parameter URL; parameter dikhaskan, pengekodan padat, pautan padat.
+- [Lukis gambar daripada alamat web](/info/render-from-url.html)
+- [Pautan yang bertindak apabila dibuka](/info/url-export.html)
+- [Pautan ke tempat dalam aplikasi](/info/url-app-links.html)
+- [Ejen AI](/info/ai-agents.html)
+- [Sunting dokumen terbuka dengan ejen](/info/open-document-agents.html)
+- [Jemput ejen ke dokumen kongsi](/info/work-document-agents.html)
+- [Mulakan daripada tujuan karya](/info/visual-intent.html)
+- [Kemahiran jenama](/info/brand-skills.html)
 
-## Jalankan & integrasikan
+## Baris perintah
 
-- **[CLI](/info/cli.html)** - pemaparan tanpa kepala (headless); laluan render yang sama seperti GUI, dipacu oleh argv `--foo=bar`.
-- **[TUI](/info/tui.html)** - shell terminal interaktif.
-- **[Pelayan MCP](/info/mcp.html)** - endpoint asli yang membolehkan ejen AI menemui dan menjalankan alat.
-- **[Ejen AI](/info/ai-agents.html)** - menggerakkan Lolly daripada model: URL itu sendiri adalah API.
-- **[Sambungan Chrome](/info/extension.html)** - tangkap URL langsung sebagai aset boleh guna semula.
+- [Render dengan CLI](/info/cli-rendering.html)
+- [Fail](/info/cli-files.html)
+- [Pembentangan](/info/cli-decks.html)
+- [Kelompok dan tugas](/info/cli-automation.html)
+- [Semak sebelum anda menerbitkan](/info/production-checks.html)
+- [Tandatangani dari terminal](/info/cli-signing.html)
+- [Aplikasi terminal](/info/tui.html)
 
-## Lancarkan & operasikan
+## Fail sistem reka bentuk
 
-- **[Panduan Bina](/info/build-guide.html)** - bina setiap sasaran: CLI, TUI, desktop, mudah alih.
-- **[Pelaksanaan](/info/deployment.html)** - aplikasi web, aplikasi-aplikasi, dan perkhidmatan backend; di mana setiap bahagian berjalan.
-- **[Konfigurasi](/info/configuration.html)** - profil, pek jenama, sekatan keupayaan, bendera ciri, dan pengesahan katalog.
+- [Token reka bentuk](/info/design-tokens.html)
+- [Aliran kerja token](/info/token-workflows.html)
+- [Pek jenama](/info/brand-pack.html)
+- [Aset](/info/authoring-assets.html)
+- [Import reka bentuk](/info/design-import.html)
+- [Sediakan sistem reka bentuk](/info/brand-studio.html)
 
-## Kepercayaan & data
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [API](/info/work-api.html)
+- [Baris perintah lw](/info/work-cli.html)
+- [Sistem pembelajaran](/info/learning-integration.html)
+- [Muat naik yang boleh disambung semula](/info/work-resumable-uploads.html)
 
-- **[Identiti Content Credentials](/info/content-credentials-identity.html)** - tandatangan yang dikeluarkan oleh CA untuk C2PA pada peranti; kontrak engine dan runbook operator.
-- **[Pemindahan Data](/info/data-transfer.html)** - bungkusan `lolly-backup`: sampul, integriti, dan jaminan merentasi shell.
-- **[Perihal](/info/about.html)** - projek ini, sempadan lesennya, dan repositori.
+## Cara Lolly dibina
+
+- [Seni bina](/info/overview.html)
+- [Kekangan](/info/constraints.html)
+- [Determinisme](/info/determinism.html)
+- [Kebolehulangan](/info/reproducibility.html)
+- [Dapatkan kod sumber](/info/contributing-setup.html)
+- [Panduan binaan](/info/build-guide.html)
+- [Profil dan konfigurasi](/info/configuration.html)
+- [Model ancaman](/info/threat-model.html)
+
+## Rujukan
+
+- [API hos](/info/host-api.html)
+- [Manifes alat](/info/tool-manifest.html)
+- [Parameter URL terpelihara](/info/url-parameters.html)
+- [Rujukan CLI](/info/cli-reference.html)
+- [Pemindahan data](/info/data-transfer.html)
+- [Glosari](/info/glossary.html)
+:::

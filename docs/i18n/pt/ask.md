@@ -1,83 +1,79 @@
-# Perguntar à Lolly
+# Ask Lolly
 
-![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+Digite uma pergunta e receba uma resposta curta, uma imagem e um botão que abre a ferramenta.
 
-![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
-
-![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
-
-O Ask Lolly responde a uma pergunta com a seção correspondente destes guias, citada palavra por palavra, com a indicação da página e um link **Open in docs** para aquela seção. Nada é gerado: a resposta é encontrada e citada no seu dispositivo.
-
-Abaixo da seção citada ficam os lugares do app que correspondem à pergunta: uma ferramenta, um utilitário, um projeto salvo, um recurso do catálogo, uma configuração ou uma página do app. Cada linha apenas navega. Nada em uma resposta muda uma configuração, abre um arquivo ou age por você, a mesma regra do [Lolly Search](/info/search.html).
+- <!--g:phone--> ![Perguntar à Lolly em um celular: uma frase e um pôster de festival](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [O que é o Lolly?](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![Perguntar à Lolly em um celular: um post pronto e um botão que abre o Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [Como faço um post para redes sociais?](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![Perguntar à Lolly em um celular: um diagrama com três formas de trabalhar em conjunto](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [Como trabalho com a minha equipe?](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## Fazendo uma pergunta
 
-Digite no campo de pergunta no rodapé da visão e pressione Enter. Qualquer texto com menos de dois caracteres é ignorado. As respostas se empilham acima do campo, com a mais recente por último.
+Abra **Buscar** e escolha **Perguntar à Lolly**. Pressione **Enter** para perguntar.
 
-![Ask Lolly, aberto e vazio: o campo de pergunta no rodapé da visão, com a nota de que as respostas vêm da documentação](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-::: note Cada pergunta é independente
-As perguntas anteriores não passam contexto adiante, então "e quanto a PDF?" depois de uma pergunta sobre exportação é lida como uma pergunta apenas sobre PDF. Faça a pergunta completa a cada vez.
-:::
-
-A primeira palavra da sua pergunta determina o que vem primeiro na resposta:
-
-| Você começa com | O que vem primeiro |
+| Para | Digite |
 |---|---|
-| *onde*, *encontrar*, *abrir*, *mostrar*, *ir para*, *irpara*, *levar*, *pular*, *navegar*, *alternar* | os lugares do app que correspondem |
-| *fazer*, *criar*, *gerar*, *construir*, *desenhar*, *converter*, *redimensionar*, *comprimir*, *remover*, *limpar*, *exportar*, *renderizar*, *adicionar* | as ferramentas que correspondem |
-| qualquer outra coisa - incluindo *como faço para* e *o que é* | a seção da documentação, que é o padrão |
+| Aprender como fazer | `how do I export a PNG?` |
+| Encontrar um ativo | `show me the logo` |
+| Abrir uma ferramenta | `make a certificate` |
 
-As duas partes são sempre buscadas, então uma pergunta mal interpretada só muda a ordem da resposta.
+Para continuar o assunto, digite poucas palavras, como `what about PDF?`. **Ask fresh** responde a essas palavras sem levar em conta a pergunta anterior.
 
-A busca por correspondências descarta palavras comuns em perguntas (*como*, *faço*, *eu*, *o*, *meu*). Ela classifica uma seção por quantas das suas outras palavras ela cobre, depois por onde corresponderam: um título conta mais que o corpo do texto. A correspondência é por trecho de texto, ignorando maiúsculas, minúsculas e acentos, então um erro de digitação não é corrigido. Quando nada corresponde, o Ask informa isso e aponta para o índice da documentação.
-
-**Better matching** é opcional. Depois da primeira resposta, o Ask pode oferecer um pequeno modelo de correspondência, com o tamanho do download. O modelo associa uma pergunta a um guia que usa palavras diferentes para a mesma coisa. Ele só é baixado quando você concorda, roda neste dispositivo e muda apenas quais seções ficam no topo da classificação. A resposta continua usando as próprias palavras da documentação. Você também pode baixá-lo como **Ask matching model** em **Settings → Preferences → Available offline** ([Disponível offline](/info/dashboard.html#available-offline)).
+No celular, a conversa ocupa a tela inteira. No computador ou no iPad, ela abre sobre o seu trabalho, e você pode encaixar a janela na lateral. Recarregar a página apaga a conversa.
 
 <!--i:eti-clipboard-->
 ## O que aparece na resposta
 
-Um cartão de resposta tem uma ordem fixa:
+- **O botão principal** abre a ferramenta ou o lugar no app.
+- **Leia o guia** abre a página completa.
+- **Mostrar mais** abre o restante da seção.
+- **Mais na documentação** lista até três outras seções.
 
-1. **A própria seção**, renderizada a partir da fonte da documentação: parágrafos, listas, tabelas, código e citações, com links ativos para o app e `/info`. Uma seção longa termina em **Show more**, que abre o restante no mesmo lugar. As imagens são removidas, e um link para outro site aparece como texto simples.
-2. **A citação** - *Página › Título* - e o link **Open in docs** para aquela seção exata.
-3. **More in the docs** - até quatro outras seções correspondentes, como links.
-4. **As linhas do app**, sob os mesmos títulos de grupo que o Search usa.
+Cada palavra de uma resposta é copiada dos guias.
 
-**Abrir em docs** · Abra a fonte da resposta e navegue pelo guia na barra lateral ou na janela.
+::: details Como a resposta é escolhida
+Uma pergunta comum, como *how do I add my logo?*, abre uma seção escolhida para ela. Essas perguntas são em inglês.
 
-**Nesta página** · **Páginas** · **Voltar** · **Fechar documentação**
+Para qualquer outra pergunta, suas palavras são comparadas com os guias. Palavras em um título contam mais. Se nada corresponder, confira a ortografia.
+
+Comece com *find*, *show* ou *open* para ver primeiro os ativos e os lugares do app. Comece com *make* ou *create* para ver primeiro as ferramentas.
+
+**Better matching** encontra guias que usam palavras diferentes das suas. O download é oferecido uma vez, e você também pode baixar **Modelo de busca para Perguntar à Lolly** em [Configurações → Preferências → Disponível offline](/info/dashboard.html#available-offline). O modelo roda neste dispositivo.
+:::
 
 <!--i:eti-pen-->
-## Editar o documento aberto
+## Mudar o que está aberto
 
-Experimente uma instrução em inglês em uma ferramenta ou no Design. Você pode desfazer a alteração.
+Com uma ferramenta ou o Lolly Design aberto, digite a mudança em Perguntar à Lolly ou no [Lolly Search](/info/search.html).
 
-`make the heading blue` → **Desfazer**
+| Para | Digite |
+|---|---|
+| Mudar uma cor | `make the heading blue` |
+| Mudar a mesma cor de novo | `darker` |
+| Mudar duas coisas | `bigger title and hide the photo` |
+| Preencher um campo | `set the name to Ada Lovelace` |
+| Reverter a última mudança feita pela conversa | `undo that` |
+| Reverter a última mudança de qualquer tipo | `undo` |
 
-<!--i:eti-map-pin-->
-## Onde fica
+Digite as mudanças em inglês. No Design, você pode selecionar uma camada antes e digitar `make it blue`. Na busca, você vê a mudança antes de pressionar **Enter**.
 
-A rota é `#/ask`. Ela não tem aba nem cartão na grade de Utilities. Você chega à visão pela barra de busca ou pelo endereço.
+As cores vêm primeiro do seu sistema de design. Digite um valor hexadecimal para uma cor exata. Se as suas palavras servirem para duas coisas, o Lolly pergunta a qual você se refere. Os controles bloqueados não mudam.
 
-- <!--i:search--> **Buscar → Ask Lolly** · `#/ask`
-- <!--i:link--> **Por um link.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` abre a visão com aquela pergunta já feita. O fragmento do endereço só define a primeira pergunta. Perguntas que você digita depois são respondidas no mesmo lugar e nunca mudam o endereço.
-
-As respostas ficam durante esta sessão: continuam lá se você sair e voltar, e recarregar as apaga. Nada é gravado no armazenamento, então não há histórico para gerenciar.
-
-<!--i:eti-download-->
-## Offline
-
-A resposta vem da página publicada no idioma disponível. Para ler offline, o índice de pesquisa, as páginas e a mídia precisam estar em cache.
-
-Sem esses arquivos, a parte da documentação de uma resposta não aparece, e nenhum erro é exibido. As linhas do app continuam aparecendo, porque buscam correspondências nos dados que já estão no dispositivo.
+::: details Quando um modelo sugere a mudança
+Se a instrução não for entendida e seu dispositivo tiver um modelo de IA permitido nas suas configurações, pode aparecer uma **AI suggestion**. Nada muda até você pressionar **Aplicar**. Se a peça mudar enquanto você espera, peça de novo.
+:::
 
 <!--i:eti-lock-->
-## Privacidade
+## O que fica no seu dispositivo
 
-Sua pergunta nunca sai do dispositivo. A busca por correspondências roda localmente sobre arquivos buscados pelo nome, então o que você digitou não faz parte de nenhuma requisição. Nenhum servidor vê sua pergunta, nenhuma conta a guarda e nenhum registro fica depois que você recarrega. A [Política de Privacidade](/info/privacy.html) lista tudo o que o app busca ou envia.
+Sua pergunta fica no seu dispositivo. O app baixa a página do guia e nunca envia a pergunta. Veja a [Política de privacidade](/info/privacy.html).
+
+Para ler os guias sem conexão, baixe **Guias e documentação** em [Disponível offline](/info/dashboard.html#available-offline).
+
+::: details Abra a conversa por um link
+Adicione a pergunta ao endereço: `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`. Ela é respondida quando o link abre. As perguntas seguintes não são adicionadas ao endereço.
+:::
 
 ---
 
-**Relacionado:** [Lolly Search](/info/search.html) para a barra que encaminha as perguntas. [Usando o Lolly](/info/using.html) para o restante do app. [Configurações do Lolly](/info/dashboard.html#available-offline) para primeiro disponibilizar a documentação offline.
+**Veja também:** [Lolly Search](/info/search.html), [Colaborando com agentes](/info/collaborating-with-agents.html) e [Usando o Lolly](/info/using.html).

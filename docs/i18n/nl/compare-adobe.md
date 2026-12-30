@@ -1,8 +1,8 @@
 # Lolly en Adobe
 
-_Laatst gecontroleerd: 28 september 2026._
+Lolly kan zonder Creative Cloud-account bestanden converteren, exporteren en ondertekenen en alledaagse afbeeldingen in je huisstijl maken. Gedetailleerde fotobewerking en complex beeldwerk blijven bij Photoshop, Illustrator en InDesign.
 
-Als je Photoshop, Illustrator of InDesign gebruikt voor alledaagse bestanden, vertelt deze pagina welke taken Lolly kan overnemen en welke bij Adobe blijven.
+_Laatst gecontroleerd: 28 september 2026._
 
 <!--i:eti-award-->
 ## Wat Adobe beter doet

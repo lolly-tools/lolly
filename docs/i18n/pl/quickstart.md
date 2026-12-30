@@ -1,95 +1,65 @@
 # Start
 
-Ustaw w narzędziach własne kolory i czcionki oraz ponownie wykorzystaj pracę, którą już masz. Nie potrzebujesz konta, a tworzenie i eksport odbywają się na Twoim urządzeniu.
+Otwórz gotową pracę, zmień słowa i wyeksportuj własną wersję. Nie potrzebujesz konta.
 
-::: steps
-- <!--i:eti-sparkles--> **[Utwórz jeden plik](/info/make-something.html)** Kod QR w kilka minut, z pokazanym każdym krokiem.
-- <!--i:eti-palette--> **[Dodaj swoją markę](#put-your-brand-in)** Zacznij od jednego koloru, pliku tokenów lub gotowego projektu.
-- <!--i:eti-folder-move--> **[Wczytaj swoją pracę](#bring-in-what-you-already-have)** Projekty, prezentacje i dane, które już masz, odczytywane na Twoim urządzeniu.
-- <!--i:eti-repeat--> **[Twórz kolejne podobne materiały](#make-many-share-and-automate)** Udostępnij link, wypełnij arkusz kalkulacyjny lub uruchom narzędzie ze skryptu.
+::: try pull-quote festival-poster foyer-sign attendance-bars
 :::
 
-[Czym jest Lolly?](/info/what-is-lolly.html) to pięciominutowe wprowadzenie. [Jak działa Lolly](/info/how-lolly-works.html) pokazuje, kto co robi.
+[Więcej przykładów](/info/examples.html) · [Zrób swój pierwszy plik krok po kroku](/info/make-something.html) · [Czym jest Lolly?](/info/what-is-lolly.html)
 
 <!--i:eti-palette-->
 ## Dodaj swoją markę
 
-lolly.tools otwiera się z **Lolly Demo**, własnym przykładowym systemem projektowym Lolly ([Poznaj Lolly Demo](/info/lolly-demo.html)). Twój system projektowy zastępuje Lolly Demo. To niewielki zestaw tokenów projektowych (kolorów, czcionek i kilku reguł), którymi rysuje każde narzędzie. Ustaw go raz, a wszystko, co tworzysz, od początku będzie zgodne z marką.
-
-Wybierz drogę pasującą do tego, co masz:
-
-- <!--i:palette--> **Jeden kolor.** Otwórz widok **Design System Setup** (`#/start`), nazwij system projektowy i wybierz kolor podstawowy. Lolly wyprowadza z niego paletę spełniającą wymagania dostępności, z jasnymi i ciemnymi powierzchniami, tekstem i akcentami. Wybierz czcionkę i masz gotową identyfikację marki.
-- <!--i:upload--> **Plik tokenów.** **Add from…** u góry Lolly Design System Setup przyjmuje plik tokenów DTCG, Tokens Studio lub Penpot, plik SVG albo pakiet `LollyBrand`. Paleta wypełnia się z pliku. Gdy system projektowy jest pusty, **Start from a reference** na Board otwiera ten sam selektor.
-- <!--i:pentool--> **Gotowy projekt.** W Lolly Design wybierz **Import a design** i upuść plik Figma, Penpot, Illustrator, InDesign, Affinity, Photoshop, PowerPoint lub SVG ([wszystkie formaty](/info/design-import.html#what-comes-in-from-each-app)). Zobacz poniżej [Wczytaj to, co już masz](#bring-in-what-you-already-have).
-
-**Dostosuj do siebie** · Wybierz kolor lub zaimportuj plik. Możesz też zacząć od zaproszenia do projektu.
+lolly.tools otwiera się w [Lolly Demo](/info/lolly-demo.html), przykładowym systemie projektowym. Skonfiguruj własny, a wszystkie narzędzia użyją Twoich kolorów, czcionek i logo.
 
 ![Sekcja Colours w Lolly Design System Setup dla nowego systemu projektowego: jedna aktywna próbka, jedno pole i cała pierwsza decyzja](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
+Otwórz [Lolly Design System Setup](/#/start) i zacznij od tego, co masz:
 
-Czcionki są przechowywane na Twoim urządzeniu. Wybrana czcionka Google Fonts jest zapisywana jako zasób marki, więc Twoja typografia działa offline i nic nie jest pobierane, gdy narzędzie rysuje.
+- <!--i:palette--> **Jeden kolor.** Wybierz główny kolor. Lolly tworzy z niego paletę z jasnym i ciemnym wyglądem.
+- <!--i:upload--> **Plik tokenów.** **Dodaj z…** przyjmuje plik tokenów z Penpota lub Tokens Studio, SVG albo pakiet `LollyBrand`.
+- <!--i:pentool--> **Gotowy projekt.** W Lolly Design wybierz **Zaimportuj projekt** i otwórz [plik Figma, Penpot, Illustrator, InDesign lub PowerPoint](/info/design-import.html#what-comes-in-from-each-app).
+- <!--i:document--> **Księga znaku.** [Od księgi znaku do systemu projektowego](/info/onboard-a-brand.html) obejmuje całą identyfikację.
 
-### Wyświetlanie, przełączanie i udostępnianie systemu projektowego
+Możesz poprzestać na jednym kolorze. Wszystkie części opisuje [Lolly Design System Setup](/info/brand-studio.html).
 
-- **Zobacz aktywny system.** **Settings → Design system** pokazuje aktywny system projektowy jako okładkę i strony, tylko do odczytu.
-- **Przełączaj systemy.** **Settings → Preferences → Design systems** wymienia wszystkie systemy projektowe na tym urządzeniu. Jedna organizacja może prowadzić kilka systemów projektowych lub jeden z kilkoma wariantami kolorystycznymi. [Architektury marek](/info/brand-architectures.html) przedstawiają te układy.
-- **Udostępnij system.** Wyeksportuj system projektowy jako pakiet `LollyBrand`: jeden plik, który współpracownik importuje, aby uzyskać tę samą paletę, czcionki i reguły.
+::: details Zobacz, przełącz i udostępnij system projektowy
+- **Aktywny system zobaczysz** w sekcji **Ustawienia → System projektowy**.
+- **Przełączysz go** w sekcji **Ustawienia → Preferencje → Systemy projektowe**. Organizacja może mieć ich kilka. Możliwe układy porównują [Architektury marek](/info/brand-architectures.html).
+- **Udostępnij** system projektowy jako plik `LollyBrand`. Inna osoba zaimportuje plik i dostanie te same kolory, czcionki i reguły.
+- **Zarządzany system projektowy** pochodzi od Twojej organizacji i ma kłódkę. Aby go edytować, utwórz kopię.
 
-System projektowy dostarczony z Twoją kompilacją lub przez organizację jest **zarządzany**: ma ikonę kłódki i pozostaje tylko do odczytu. Aby go zmienić, utwórz edytowalną kopię w **Settings → Preferences → Design systems**.
-
-![Karta Design system w Settings: aktywny system projektowy jako okładka i strony](/t/url-shot?url=%2F%23%2Fd%3Ftab%3Dbrand&width=1440&height=900&dpi=192&waitMs=1800&format=svg&walker=1&localize=1&dark=1&filename=dashboard-brand&waitSelector=%5Bdata-issue-ready%5D)
-
-Twój system projektowy to tokeny DTCG, format odczytywany i zapisywany przez Penpot oraz przenoszony do Figma przez Tokens Studio. Paleta, z którą projektujesz, i paleta stosowana przez Lolly to jeden dokument. Szczegóły znajdziesz w [Tokenach projektowych](/info/design-tokens.html).
+![Karta System projektowy w Ustawieniach: aktywny system projektowy jako okładka i strony](/t/url-shot?url=%2F%23%2Fd%3Ftab%3Dbrand&width=1440&height=900&dpi=192&waitMs=1800&format=svg&walker=1&localize=1&dark=1&filename=dashboard-brand&waitSelector=%5Bdata-issue-ready%5D)
+:::
 
 ::: details Dla programistów: zbuduj pakiet marki z wiersza poleceń
-`ingest:brand` buduje pakiet marki do wielokrotnego użytku w lokalnej kopii repozytorium. Przyjmuje trzy postacie eksportu z Penpot i Tokens Studio: pojedynczy plik `tokens.json`, katalog z plikami poszczególnych zestawów i plikiem `$metadata.json` lub archiwum `project.penpot`.
+`ingest:brand` czyta plik `tokens.json`, folder zestawów tokenów z `$metadata.json` lub archiwum `project.penpot`.
 
 ```bash
 pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 ```
 
-`--activate` rejestruje markę jako profil oraz buduje i sprawdza jej katalog. Nigdy nie zmienia profilu domyślnego: uruchom z `LOLLY_PROFILE=acme`, aby użyć nowego pakietu. [Konfiguracja](/info/configuration.html) wyjaśnia powiązania między pakietami marki a profilami.
+`--activate` rejestruje markę jako profil i buduje jej katalog. Aby użyć nowego pakietu, uruchom polecenie z `LOLLY_PROFILE=acme`. Zobacz [Konfiguracja](/info/configuration.html) i [Design Tokens](/info/design-tokens.html).
 :::
 
 <!--i:eti-folder-move-->
 ## Wczytaj to, co już masz
 
-**Pliki Lolly Design.** Gotowe prace z Figma, Penpot, Illustrator, InDesign lub dowolnej aplikacji do SVG otwierają się w Lolly Design jako edytowalne układy. Tekst można dalej zmieniać, kształty pozostają kształtami, a obrazy trafiają do Twojej biblioteki. Plik jest odczytywany w przeglądarce i nic nie jest przesyłane. [Import projektu](/info/design-import.html) opisuje każdy format i to, co zostaje zachowane.
+- <!--i:pentool--> **Projekty** otwierają się w Lolly Design z edytowalnym tekstem i warstwami. Wszystkie formaty wymienia [Importuj projekt](/info/design-import.html).
+- <!--i:document--> **Prezentacje.** Upuść plik PowerPoint i użyj jego slajdów albo [przenieś całą prezentację do swojego systemu projektowego](/info/rebrand.html).
+- <!--i:layers--> **Dane.** Wklej tabelę lub upuść plik CSV, aby wypełnić wykres, program lub zestaw biletów.
 
-**Prezentacje.** Upuść plik PowerPoint `.pptx` w Lolly, aby zapisać jego slajdy jako zasoby. Napisz nową prezentację w Markdown w **Lolly Markdown Slides**. [Dostosowanie prezentacji do marki](/info/rebrand.html) przenosi prezentację do Twojego systemu projektowego.
-
-**Dane.** Wklej lub upuść tabelę CSV lub JSON, aby wypełnić powtarzalne pola narzędzia. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) tworzy jeden gotowy plik na wiersz.
-
-### Otwieranie pliku z linku
-
-[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
-
-### Od jednorazowego projektu do szablonu
-
-Zaimportowany układ to zwykła sesja Lolly Design. **Share with rules** zmienia sesję w narzędzie. Wybierasz części, które inni mogą zmieniać, a oni wypełniają tylko je.
-
-![Zachowaj wzorzec Lolly Design, wybierz dane wejściowe i ograniczenia w kopii autorskiej, a następnie udostępnij narzędzie .lolly do wielokrotnego użytku, które odbiorcy wypełniają](/info/diagrams/concepts/share-with-rules.svg)
-
-[Udostępnianie projektu z regułami](/info/create-a-tool.html) prowadzi przez każdy krok.
+Pliki są odczytywane na Twoim urządzeniu. Strona internetowa może też [otworzyć plik w Lolly z linku](/info/url-app-links.html#open-a-file-from-a-link).
 
 <!--i:eti-repeat-->
 ## Twórz wiele plików, udostępniaj i automatyzuj
 
-- <!--i:download--> **Eksportuj.** Narzędzia tworzą SVG, PDF, PNG, JPG, WebP, wideo i inne formaty, w razie potrzeby w rzeczywistych wymiarach do druku. Każde narzędzie oferuje własny zestaw formatów. Zobacz [Eksport pliku](/info/exporting.html).
-- <!--i:link--> **Udostępnij link.** Ustawienia narzędzia są zapisane w linku, więc link otwiera ponownie ten sam plik w dowolnym miejscu.
-- <!--i:layers--> **Utwórz plik dla każdego wiersza.** Zasil narzędzie arkuszem kalkulacyjnym w [Lolly Batch](/info/batch.html#make-many-versions-of-one-design).
-- <!--i:cpu--> **Automatyzuj.** Ten sam render uruchomisz z [CLI](/info/cli.html) i przez [agenta AI](/info/ai-agents.html).
+Jeden plakat i cztery wiersze w arkuszu:
 
-Link to kompletne żądanie. Typ, nagłówek i tabelę danych poniższego wykresu wpisano w pasku adresu.
+::: try city-brisbane city-guangzhou city-dubai city-prague
+:::
 
-![Wykres słupkowy miesięcznych rejestracji według kanału w kolorach systemu projektowego, z każdą wartością przekazaną jako parametr zapytania zamiast kliknięcia](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3Fct%3Dbar%26sty%3Dposter%26pl%3Droles%26transparentBg%3Dfalse%26d%3DMonth%2CWeb%2CApp%2CPartners%250AJan%2C120%2C60%2C25%250AFeb%2C180%2C95%2C40%250AMar%2C265%2C150%2C70%250AApr%2C340%2C210%2C110%250AMay%2C455%2C290%2C160%250AJun%2C560%2C380%2C230%26t%3DSignups%2520this%2520year%26st%3DBy%2520channel%252C%2520January%2520to%2520June%26full&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=vt-d3-url-chart)
-
-<!--i:eti-map-pin-->
-## Co dalej
-
-- <!--i:people--> **[Twórz](/info/creators.html)**: tworzenie, animowanie, nagrywanie, udostępnianie i eksportowanie.
-- <!--i:code--> **[Automatyzuj](/info/builders.html)**: systemy projektowe, tworzenie narzędzi, wiersz poleceń, linki i agenci.
-- <!--i:usercheck--> **[Zarządzaj](/info/operators.html)**: prowadzenie Lolly dla zespołu z Lolly Work.
-- <!--i:server--> **[Wdrażaj](/info/operate.html)**: hosting Lolly i Lolly Work.
-- <!--i:shieldcheck--> **[Zaufaj](/info/trust.html)**: prywatność, bezpieczeństwo i samodzielne sprawdzanie pliku.
+- <!--i:layers--> **Zrób plik dla każdego wiersza** w [Lolly Batch](/info/batch.html#make-many-versions-of-one-design).
+- <!--i:link--> **Udostępnij link**, który otwiera tę samą pracę na innym ekranie, albo [ustal, co mogą zmieniać inni](/info/create-a-tool.html).
+- <!--i:download--> **Eksportuj** do druku, na ekran lub do wideo. Rozmiary i formaty opisuje [Eksport pliku](/info/exporting.html).
+- <!--i:cpu--> **Automatyzuj** z [asystentem AI](/info/collaborating-with-agents.html), [wierszem poleceń](/info/cli.html) lub [MCP](/info/mcp.html).

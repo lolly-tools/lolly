@@ -1,8 +1,8 @@
 # Lolly e le API di rendering
 
-_Ultima verifica: 5 novembre 2026._
+Lolly crea immagini da modelli sul tuo computer, in CI o su un server che controlli tu. Puoi usarlo al posto di un'API ospitata come Bannerbear o Placid. [Passare da un'API di rendering ospitata](/info/work-move-from-render-api.html) spiega i passaggi.
 
-Se generi immagini da template tramite un'API, questa pagina spiega cosa cambia quando esegui quella produzione sul tuo dispositivo, in CI o su un server che controlli. [Passa da un'API di rendering ospitata](/info/work-move-from-render-api.html) indica i passaggi.
+_Ultima verifica: 5 novembre 2026._
 
 <!--i:eti-award-->
 ## Cosa fanno meglio le API di rendering ospitate
@@ -19,11 +19,11 @@ Se è questa la soluzione che cerchi, quei servizi sono una scelta valida.
 <!--i:eti-home-->
 ## Cosa ti offre l'hosting autonomo
 
-- **I tuoi contenuti restano sui tuoi sistemi.** Input, risorse e output risiedono sull'infrastruttura che hai scelto. Il rendering su un dispositivo o in CI non richiede alcun servizio.
-- **Le regole risiedono nello strumento.** Colori, caratteri, loghi e input bloccati provengono dal tuo [design system](/info/brand-studio.html), quindi chi effettua la chiamata può cambiare solo ciò che permetti. [Lolly Work](/info/compare.html#what-runs-where) applica la visibilità degli strumenti e le policy sugli input a ogni richiesta.
-- **Lo stesso strumento ovunque.** Uno strumento renderizza dagli stessi input su un portatile, in un job CI o su un server. Le persone possono modificare lo stesso strumento nell'app.
-- **Record in tuo possesso.** [Ricevute di rendering](/info/work-renders.html#evidence-and-identity), un registro di audit e Content Credentials dove configuri un'identità di firma.
-- **Open source e senza costi a consumo.** Esegui il codice e paghi solo la tua infrastruttura.
+- **I tuoi contenuti restano sui tuoi sistemi.** Dati, risorse e risultati sono conservati sull'infrastruttura che hai scelto. Il rendering su un dispositivo o in CI non richiede nessun servizio.
+- **Le regole sono nello strumento.** Colori, caratteri, loghi e campi bloccati vengono dal tuo [design system](/info/brand-studio.html), quindi chi fa la richiesta può cambiare solo ciò che permetti. [Lolly Work](/info/compare.html#what-runs-where) applica a ogni richiesta la visibilità degli strumenti e le regole sui campi.
+- **Lo stesso strumento ovunque.** Uno strumento renderizza dagli stessi dati su un portatile, in un job di CI o su un server. Le persone possono modificare lo stesso strumento nell'app.
+- **Prove che conservi tu.** [Ricevute di rendering](/info/work-renders.html#evidence-and-identity), un registro di audit e Content Credentials dove configuri un'identità per la firma.
+- **Open source e senza contatore.** Esegui il codice e paghi solo la tua infrastruttura.
 
 Ti assumi il lavoro che quei servizi svolgono per te. Un server duraturo richiede un database persistente e un'archiviazione per gli output. Gli strumenti che richiedono un browser hanno bisogno del worker Chromium. [Installare Lolly Work](/info/work-install.html) descrive entrambi gli aspetti.
 

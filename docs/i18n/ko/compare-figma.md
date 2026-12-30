@@ -1,8 +1,8 @@
 # Lolly와 Figma
 
-_마지막 확인: 2026년 9월 28일._
+Lolly는 같은 게시물, 배지, 슬라이드에 문구만 바꾸는 것처럼 디자인을 따라 반복해서 만드는 파일에 알맞아요. 애플리케이션을 디자인하고 프로토타입을 만드는 일에는 Figma가 더 잘 맞아요.
 
-디자이너가 Figma에서 작업한다면, 이 페이지에서 Figma는 할 수 있지만 Lolly는 못 하는 일과 Lolly가 반복 작업을 맡는 부분을 설명해요.
+_마지막 확인: 2026년 9월 28일._
 
 <!--i:eti-award-->
 ## Figma가 더 잘하는 것
@@ -19,7 +19,7 @@ _마지막 확인: 2026년 9월 28일._
 
 Lolly는 디자인을 [규칙이 있는 재사용 가능한 도구](/info/create-a-tool.html)로 바꿔요. 도구는 브라우저나 CLI에서 실행돼요. 링크, 스크립트, 배치 그리드에서 입력을 받아요. 하나의 템플릿이 파일 하나를 편집하는 개인과 여러 파일을 만드는 팀 모두에게 쓰여요.
 
-![도구 막대의 Lolly 메뉴에 Import a design이 있는 Lolly Design의 자유 캔버스](/info/shots/design.svg)
+![Lolly Design에서 연 페스티벌 포스터](/info/shots/design.svg)
 
 [비공개 collab](/info/collaborate.html)은 두 기기를 직접 연결하며, 계정이 필요 없고 같은 네트워크에서는 인터넷도 필요 없어요. 독립 실행형 Lolly는 오프라인으로 렌더링해요. 지원되는 내보내기에서는 Content Credentials가 기본으로 켜져 있으며, 끌 수 있어요.
 

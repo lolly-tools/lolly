@@ -1,8 +1,8 @@
 # Lolly y los portales de marca
 
-_Posicionamiento actualizado: 31 de octubre de 2026. Ejemplo de capacidad del proveedor comprobado: 28 de septiembre de 2026._
+Puedes usar Lolly con el portal de marca que ya tiene tu organización, como Bynder, Frontify, Marq o Brandfolder. El portal guarda los recursos aprobados y las personas crean los archivos nuevos en Lolly. Lolly Work añade inicio de sesión, revisión y reglas en tu propio servidor.
 
-Si tu organización guarda sus recursos aprobados en Bynder, Frontify, Marq o Brandfolder, esta página compara ese portal con Lolly junto con Lolly Work. Abarca cómo las personas encuentran recursos de marca y cómo crean archivos nuevos a partir de ellos.
+_Posicionamiento actualizado: 31 de octubre de 2026. Ejemplo de capacidad del proveedor comprobado: 28 de septiembre de 2026._
 
 <!--i:eti-folder-shared-->
 ## Mantener tu portal actual

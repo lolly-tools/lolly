@@ -1,8 +1,8 @@
 # Lolly اور آن لائن فائل کنورٹرز
 
-_آخری جانچ: 28 ستمبر 2026۔_
+Lolly تصاویر، PDFs، فونٹس اور ویڈیو کا فارمیٹ آپ کے براؤزر میں بدلتا ہے، اس لیے فائل آپ کی ڈیوائس پر رہتی ہے۔ یہ مفت ہے اور اکاؤنٹ نہیں مانگتا۔ شروع کرنے کے لیے [فارمیٹ کی تبدیلی چنیں](/info/convert/)۔
 
-اگر آپ عموماً "HEIC سے JPG" یا "PDF کمپریس کریں" تلاش کرتے ہیں اور جو سائٹ سامنے آئے اس پر فائل اپ لوڈ کر دیتے ہیں تو Lolly یہی تبدیلی آپ کے براؤزر میں، آپ کی اپنی ڈیوائس پر کرتا ہے۔
+_آخری جانچ: 28 ستمبر 2026۔_
 
 <!--i:eti-award-->
 ## کنورٹر سائٹ کیا بہتر کر سکتی ہے
@@ -14,7 +14,7 @@ _آخری جانچ: 28 ستمبر 2026۔_
 
 براؤزر پر مبنی کنورٹر پروسیسنگ کے لیے فائل اپ لوڈ کر سکتا ہے یا مقامی طور پر تبدیل کر سکتا ہے۔ Lolly کی تبدیلی کی یوٹیلیٹیز فائل مقامی طور پر پروسیس کرتی ہیں، بغیر اکاؤنٹ، اشتہارات یا ٹریکرز۔ یہ Lolly کا کوئی واٹر مارک یا Content Credentials شامل نہیں کرتیں۔ تبدیلی کے لیے درکار ایسیٹس محفوظ ہو جائیں تو یوٹیلیٹیز آف لائن کام کرتی ہیں۔ فائل کے سائز کی حد ڈیوائس کی میموری اور فارمیٹ ریڈر سے طے ہوتی ہے۔
 
-![Utilities منظر: Lolly Strip Hidden Data، Compress PDF، Convert Image اور ڈیوائس پر ہونے والے دوسرے کام ایک جگہ](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![یوٹیلیٹیز ٹیب، جس میں Lolly Compare، Lolly Convert، Prepare for sharing اور Lolly Verify کے کارڈز ہیں](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [ہر فارمیٹ جو Lolly کھول اور بنا سکتا ہے](/info/formats.html) سپورٹ کردہ تبدیلیاں اور ان کی حدود درج کرتا ہے، جن میں HEIC سے JPG، PNG سے SVG اور PDF سے تصاویر شامل ہیں۔
 

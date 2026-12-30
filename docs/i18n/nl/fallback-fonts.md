@@ -26,8 +26,8 @@ Vijftien lettertypen, allemaal uit Google Fonts op een vastgezette commit. Bij e
 
 Elk lettertype behoudt elk gewicht op zijn gewichtsas, zodat een vette Chinese, Japanse of Koreaanse kop vet is. Bij de Noto Sans-lettertypen staat de breedteas vast op normaal, wat elk bestand halveert. De Chinese, Japanse en Koreaanse lettertypen hebben geen breedteas. Noto Sans is opgesplitst per schrift, zodat een Cyrillisch woord alleen de Cyrillische letters downloadt. De contouren zijn ongewijzigd ten opzichte van de bron.
 
-::: details Waar de lettertypen staan en hoe ze worden opgebouwd
-De lettertypen staan in één gedeelde map, `community/fallback-fonts`, die aan elk design system wordt aangeboden vanuit `/catalog/packs/fallback-fonts/`, net als de emojisets. `scripts/import-fallback-fonts.ts` bouwt de bestanden vanuit de bronlettertypen die in `scripts/data/fallback-fonts.json` zijn vastgezet, controleert elk bronbestand tegen zijn vastgelegde SHA-256 en schrijft de licentieteksten naast de lettertypen.
+::: details Waar de lettertypen staan en hoe ze worden gebouwd
+De lettertypen staan in één gedeelde map, `community/fallback-fonts`, die elk design system vanaf `/catalog/packs/fallback-fonts/` krijgt, net als de emojisets. `scripts/import-fallback-fonts.ts` bouwt de bestanden uit de bronlettertypen die in `scripts/data/fallback-fonts.json` vastliggen, controleert elk bronbestand aan de hand van de vastgelegde SHA-256 en schrijft de licentieteksten naast de lettertypen.
 :::
 
 <!--i:eti-globe-->
@@ -44,19 +44,19 @@ Deze vier lettertypen laten Latijnse, Griekse en Cyrillische letters weg, die de
 
 Chinees, Japans en Koreaans delen de meeste tekens, maar tekenen er veel verschillend. 直 wordt bijvoorbeeld in het Chinees op de ene manier geschreven en in het Japans op een andere. Een tekstsegment haalt al zijn gedeelde tekens uit één van deze lettertypen, nooit uit twee. Lolly kiest dat lettertype in deze volgorde:
 
-1. De taal van het segment, uit de `lang` van zijn element of het dichtstbijzijnde omvattende element in het document. De taalinstelling van een tool, zoals Language bij het certificaat, stelt dit in. De taal van de eigen interface van Lolly en de taal van het design system tellen niet mee, zodat een document voor iedereen hetzelfde wordt geëxporteerd.
-2. Het schrift van het segment: kana betekent Japans en Hangul betekent Koreaans. Wanneer het segment geen van beide heeft, leest Lolly het document, zodat een kop met alleen kanji in een Japans document in het Japans wordt getekend. Een document met zowel kana als Hangul geeft in deze stap geen uitsluitsel.
-3. Een teken dat alleen Traditioneel Chinees gebruikt, zoals 體 of 說, in het segment of anders in het document, betekent Traditioneel Chinees, tenzij dezelfde tekst ook een teken bevat dat alleen Vereenvoudigd Chinees gebruikt.
-4. Anders: Vereenvoudigd Chinees.
+1. De taal van het tekstdeel, uit de `lang` van zijn element of het dichtstbijzijnde element eromheen. De taalinstelling van een tool, zoals Language bij het certificaat, stelt die in. De taal van de interface van Lolly en de taal van het design system tellen niet mee, dus een document exporteert voor iedereen hetzelfde.
+2. Het schrift van het tekstdeel: kana betekent Japans en Hangul betekent Koreaans. Heeft het tekstdeel geen van beide, dan leest Lolly het document. Een kop met alleen kanji in een Japans document wordt zo in het Japans getekend. Een document met zowel kana als Hangul geeft in deze stap geen uitsluitsel.
+3. Een teken dat alleen in Traditioneel Chinees voorkomt, zoals 體 of 說, in het tekstdeel of anders in het document, betekent Traditioneel Chinees, tenzij dezelfde tekst ook een teken heeft dat alleen in Vereenvoudigd Chinees voorkomt.
+4. Anders is het Vereenvoudigd Chinees.
 
 Een teken dat het gekozen lettertype mist, wordt nooit uit een van de andere drie gehaald. Het blijft een afbeelding. Kana of Hangul die het gekozen lettertype mist, zoals Koreaanse woorden in een regel die als Japans is gemarkeerd, kunnen nog steeds uit het Japanse of Koreaanse lettertype komen, maar alleen wanneer dat lettertype geen gedeeld teken van de regel zou tekenen.
 
-Op de pagina vermeldt een canvas met twee van deze talen beide lettertypen, en de browser tekent de gedeelde tekens met het eerste. De export tekent elk segment met zijn eigen lettertype.
+Op de pagina noemt een canvas met twee van deze talen beide lettertypen, en de browser tekent de gedeelde tekens met het eerste. De export tekent elk tekstdeel met zijn eigen lettertype.
 
 <!--i:eti-download-->
 ## Wanneer een lettertype wordt gedownload
 
-Er wordt niets gedownload totdat een document een teken bevat dat geen lettertype van zijn design system kan tekenen. Een symbool in een Engelse regel, zoals ★ of ※, downloadt nooit een Chinees, Japans of Koreaans lettertype.
+Er wordt niets gedownload totdat een document een teken heeft dat geen lettertype van het design system kan tekenen. Een symbool in een Engelse regel, zoals ★ of ※, downloadt nooit een Chinees, Japans of Koreaans lettertype.
 
 De eerste keer dat een document een reservelettertype nodig heeft, downloadt Lolly dat ene lettertype en bewaart het op je apparaat. Een Japans document downloadt alleen het Japanse lettertype van 2,2 MB en een Traditioneel Chinees document het traditionele lettertype van 3,8 MB. Vanaf dan wordt het schrift offline getekend, en het lettertype blijft behouden wanneer de catalogus wordt opgeschoond. Het lettertype wordt bij de bestanden van de catalogus bewaard, nooit tussen je geüploade lettertypen, en verschijnt niet in de lettertypelijst van je merk.
 
@@ -65,11 +65,11 @@ De opdrachtregel, de terminalapp en de MCP-server lezen dezelfde bestanden van s
 <!--i:eti-eye-->
 ## Op de pagina en in de export
 
-De pagina gebruikt hetzelfde reservelettertype als de export, zodat een regel met zulke letters in beide even breed is. Alleen op dat canvas voegt Lolly het reservelettertype toe na de eigen lettertypen van het design system en vóór elk systeemlettertype. Een tool die zijn eigen lettertypelijst instelt, in zijn stijlen of op zijn elementen, krijgt het reservelettertype op dezelfde plaats. Een canvas dat door het design system wordt gedekt, behoudt zijn lettertypelijst ongewijzigd.
+De pagina gebruikt hetzelfde reservelettertype als de export, dus een regel met zulke letters is in beide even breed. Alleen op dat canvas voegt Lolly het reservelettertype toe, na de eigen lettertypen van het design system en vóór elk systeemlettertype. Een tool die in zijn stijlen of op zijn elementen een eigen lijst met lettertypen instelt, krijgt het reservelettertype op dezelfde plek. Een canvas dat het design system helemaal dekt, houdt zijn lijst ongewijzigd.
 
 De pagina laat een lettertypelijst ongemoeid wanneer die begint met een systeemlettertype, zoals `system-ui` of Helvetica, omdat de export die tekst met de lettertypen van het design system tekent en de pagina niet.
 
-In een PDF worden de woorden contouren in het reservelettertype, ongeacht de tekstinstelling, omdat live PDF-tekst geen schrift kan bevatten dat het ingesloten lettertype mist. In SVG, EMF, EPS, DXF en WMF worden ze contouren wanneer tekst naar contouren wordt omgezet. Als tekst live blijft, tekenen de eigen lettertypen van de lezer die. Wanneer een reservelettertype een deel van een export heeft getekend, toont het exportpaneel een opmerking zoals:
+In een PDF worden de woorden omtrekken in het reservelettertype, welke tekstinstelling je ook kiest, omdat gewone PDF-tekst geen schrift kan tonen dat in het ingesloten lettertype ontbreekt. In SVG, EMF, EPS, DXF en WMF worden ze omtrekken zodra tekst in omtrekken wordt omgezet. Blijft de tekst gewone tekst, dan tekenen de lettertypen van de lezer ze. Heeft een reservelettertype een deel van een export getekend, dan toont het exportpaneel een opmerking zoals:
 
 > Japanse tekst wordt getekend met Noto Sans JP, omdat de lettertypen van dit design system die letters niet hebben.
 
@@ -78,12 +78,12 @@ De opdrachtregel toont dezelfde zin als opmerking.
 <!--i:eti-image-->
 ## Wat een afbeelding blijft
 
-Een teken buiten de vier nationale sets, zoals 𠮷 of een aanvullend teken uit Hongkong, heeft geen reservelettertype. Zeldzame tekens zoals 𠮷, de tekens die voor Hongkong zijn toegevoegd in de aanvullende set en schriften zonder reservelettertype, zoals Tamil, Ethiopisch of Syrisch, worden allemaal op dezelfde manier behandeld. Ook een schrift zoals Tamil, Ethiopisch of Syrisch heeft er geen. In een PDF wordt de regel met zulke tekst opgenomen als een afbeelding van 300 dpi, en het exportpaneel vermeldt de schriften. In een SVG blijft het segment live tekst, die de eigen lettertypen van de lezer tekenen.
+Een teken buiten de vier nationale sets, zoals 𠮷 of een aanvullend teken uit Hongkong, heeft geen reservelettertype. In een PDF komt de regel met zulke tekst er als afbeelding van 300 dpi in, en het exportpaneel noemt de schriften. In een SVG blijft het tekstdeel gewone tekst, die met de lettertypen van de lezer wordt getekend.
 
 ::: details In EPS-, WMF- en EMF-exports
 Een EPS, WMF of EMF met **Outline fonts** aan heeft geen live tekst om op terug te vallen, dus wordt het segment ook opgenomen als een afbeelding van 300 dpi. De afbeelding tekent de tekstkleur alleen waar de letters staan, zodat de achtergrond zichtbaar blijft. Het exportpaneel vermeldt de schriften. Een afbeelding wordt alleen rechtop getekend, dus een gedraaid of schuin segment stopt de export met een melding die het segment citeert. In een WMF of EMF is de afbeelding een paar bitmapbewerkingen: een masker en een schilderbewerking. Microsoft Office en LibreOffice tekenen ze zoals bedoeld. Een app die ze negeert, zoals Inkscape, toont de woorden op een wit vak.
 
-Een EMF met **Outline fonts** uit behoudt zo'n segment als live tekst, die de eigen lettertypen van de lezer tekenen. De uitzondering is een segment dat live EMF-tekst niet kan bevatten, zoals tekst met letterspatiëring. Lolly zet dat segment om naar contouren, dus wordt een segment dat geen lettertype kan tekenen daar ook als afbeelding opgenomen.
+Een EMF waarin **Lettertypes omlijnen** uitstaat, houdt zo'n tekstdeel als gewone tekst, die met de lettertypen van de lezer wordt getekend. De uitzondering is een tekstdeel dat gewone EMF-tekst niet kan weergeven, zoals tekst met letterspatiëring. Lolly zet dat tekstdeel om in omtrekken, dus tekst die geen lettertype kan tekenen, komt er ook daar als afbeelding in.
 :::
 
 ::: warning Een DXF-export stopt bij tekst die geen lettertype kan tekenen
@@ -98,6 +98,6 @@ De kaart **Before you export** van Lolly Design en de `render`-controles van `lo
 <!--i:eti-stamp-->
 ## Licenties en naamsvermeldingen
 
-Elk reservelettertype valt onder de SIL Open Font License 1.1. Elke catalogusvermelding legt die licentie vast met een hash van de licentietekst, zodat de rechtenregels in [Creatieve rechten en bronvermeldingen](/info/creative-rights.html) de licentie lezen zoals die van elk ander lettertype. De licentieteksten staan naast de lettertypen. De Noto Sans-bestanden geven geen Reserved Font Name op. De Chinese, Japanse en Koreaanse lettertypen zijn van Adobe en reserveren de naam Source. De ingekorte bestanden behouden hun Noto-namen, die die naam niet gebruiken.
+Elk reservelettertype valt onder de SIL Open Font License 1.1. Elke vermelding in de catalogus legt die licentie vast met een hash van de licentietekst, zodat de rechtenregels in [Creatieve rechten en vermeldingen](/info/creative-rights.html) de licentie lezen zoals bij elk ander lettertype. De licentieteksten staan naast de lettertypen. De Noto Sans-bestanden hebben geen Reserved Font Name. De Chinese, Japanse en Koreaanse lettertypen zijn van Adobe en reserveren de naam Source. De ingekorte bestanden houden hun Noto-naam, waarin die naam niet voorkomt.
 
-De licentie zegt dat haar voorwaarden niet gelden voor documenten die met de lettertypen zijn gemaakt. Een export bevat alleen de contouren van de letters die hij gebruikt, net als bij de eigen lettertypen van het design system. Lolly voegt geen lettertypeprogramma, geen naamsvermelding en geen nieuwe vermelding in de content credential toe voor een reservelettertype.
+De voorwaarden van de licentie gelden niet voor documenten die met de lettertypen zijn gemaakt. Een export bevat alleen de omtrekken van de letters die erin staan, net als bij de eigen lettertypen van het design system. Lolly voegt voor een reservelettertype geen lettertypebestand, geen vermelding en niets nieuws in het Content Credential toe.

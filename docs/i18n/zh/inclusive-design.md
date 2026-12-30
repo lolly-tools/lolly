@@ -1,121 +1,122 @@
-# Lolly 包容性设计政策
+# 包容性设计
 
-*最后更新：2026 年 11 月 10 日*
+你可以减弱动态效果、提高对比度、放大文字、隐藏彩色预览，并以超过 25 种语言使用 Lolly。这些设置只改变应用，不会改变你的导出文件。
 
-> **我们的理念。** 开源社区容纳我们每一个人。任何人都能阅读、运行和修改的软件，
-> 只有当任何人都能真正使用它时，才配得上这份开放，无论一个人看到什么、听到什么、
-> 如何处理信息、说什么语言、抱有什么信念。因此，我们把每一项适配都视为一种庆祝，
-> 而绝非妥协：一项让 Lolly 对某个人来说更平静、更响亮、更大或更熟悉的偏好设置，
-> 并不是产品的降级模式。它就是产品本身，在那个人所在的地方，接住了我们中的又一位。
+*最后更新：2026 年 12 月 30 日*
 
-## 本政策涵盖的内容
+> **我们的理念。** 开源社区包括我们所有人。任何人都能阅读、运行和修改的软件，只有在任何人都真正用得上的时候，才配得上“开放”二字，无论他们怎样看、怎样听、怎样思考、怎样表达，又相信什么。因此，我们把照顾不同需要看作一种庆祝，而绝不是妥协：让 Lolly 对某个人来说更平静、更响亮、更大或更熟悉的偏好，并不是产品的降级模式。它就是产品本身，在我们当中又一个人所在的地方与他相遇。
 
-Lolly 是一款创意工具：人们来这里创作代表自己的作品。这一点以一种具体的方式塑造了
-下面的每一项适配：**调整应用，绝不调整你的作品**。无障碍偏好设置只会重新装点
-Lolly 自己的界面：菜单、卡片、导航、字体。它们经过专门设计，绝不触及工具画布或
-导出管线，并且只要某项偏好可能让导出文件移动哪怕一个像素，自动化测试就会让我们的
-构建失败。你永远不必在一个舒适的应用和一次忠实的渲染之间做选择。
+::: cards
+- <!--i:eti-sliders--> **[一张卡片，四个开关](#accessibility-settings)** 减弱动态效果、High contrast、Large text 和隐藏彩色预览。在你开启之前都是关闭的，也都不会影响画布或导出文件。
+- <!--i:eti-volume--> **[更平静，或更丰富](#turning-it-down-turning-it-up)** 可以让界面安静下来，也可以加强声音和音乐。每一层都有自己的开关。
+- <!--i:eti-globe--> **[你的语言](#your-language)** 超过 25 种语言、从右到左的布局，每种语言都以自己的文字列出。
+:::
 
-## 无障碍
+<!--i:eti-pen-tool-->
+## 你的作品始终属于你
 
-![The Accessibility card in Settings: four plain switches - Reduce motion, Hide colourful previews, High contrast and Large text - each with a help tip](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Da11y-section&width=430&height=900&dpi=192&waitMs=2000&scrollDepth=1300&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--a11y&dark=1&filename=incl-a11y-card)
+Lolly 是创作工具：人们来这里制作代表自己的东西。下面的每一项照顾都遵循同一条规则：**调整应用绝不会调整你的作品**。
 
-除了跟随平台自身的信号（系统深色模式、操作系统的减弱动效偏好）之外，Lolly 还在
-[设置中的无障碍选项](/#/settings?focus=a11y-section)中提供明确的、需自行开启的无障碍偏好设置：
+无障碍偏好只改变 Lolly 自身界面的样式：菜单、卡片、导航和字体。它们从设计上就不会进入工具画布或导出阶段；如果某个偏好的样式影响到其中任何一处，自动测试会让构建失败。
 
-- <!--i:pause--> **减弱动效** 关闭应用中的过渡、滑动和动画装饰，并与操作系统的
-  设置叠加生效（绝不覆盖它）。动画导出仍会完全按设计继续运动。
-- <!--i:sunburst--> **高对比度** 加强你作品周围的边框、文字和焦点环。你的品牌
-  颜色和画布保持与你设定的完全一致。
-- <!--i:font--> **大号文字** 放大应用的文字和图标字形，而不会让你的设计重新排版，
-  因此你导出的内容逐字节相同。
-- <!--i:eyeoff--> **隐藏彩色预览** 把图库的预览图换成平静的图标加文字卡片，并
-  柔化项目缩略图，将其颜色和对比度减半，让它们在没有色彩噪音的情况下依然可以辨认。
-  一旦你进入某个工具，完整色彩立即恢复，于是高刺激图像出现的唯一场合，就是你主动
-  选择处理它的场合。
+<!--i:eti-sliders-->
+## 无障碍设置
 
-除这些偏好设置之外：控件带有无障碍名称和按下状态，变化会向屏幕阅读器播报，浮层
-可按 Escape 关闭，键盘焦点清晰可见并在高对比度下进一步加强，而且每一个开关都是
-设置中一张朴素、始终可见的卡片，即使是几乎无法阅读当前页面的人也能找到它，
-而那正是它最重要的时刻。
+Lolly 遵循平台自身的信号，例如系统深色模式和减弱动态效果的偏好。表单字段还遵循系统的增强对比度和强制颜色模式，iPhone 和 iPad 应用遵循系统文字大小。除此之外，Lolly 还有四项自己的偏好，由你选择开启，集中在**设置**的一张简单卡片上：
 
-## 降低与增强刺激
+- <!--i:pause--> **减弱动态效果**会关闭应用中的过渡、滑动和装饰动画。它绝不会覆盖操作系统的减弱动态效果设置：只要其中一个开启，应用就会安静下来；关闭 Lolly 的开关后，由系统设置决定。开启时，在演示模式中滑动仍会切换幻灯片，但幻灯片不跟随手指移动。动画导出仍按设计播放。
+- <!--i:sunburst--> **High contrast** 会加强作品周围的边框、文字和焦点框。以设计系统主色绘制的文字达到 APCA Lc 75，键盘焦点框加粗到 3px，两侧各有一圈页面底色。你的品牌颜色和画布保持你设定的样子。
+- <!--i:font--> **Large text** 会把应用的文字和图标放大五分之一，顶部栏和标准控件也会相应变大。应用内和 lolly.tools/info 上的文档同样遵循这项设置。在系统文字较大的 iPhone 或 iPad 上，采用两者中较大的一个。
+- <!--i:eyeoff--> **隐藏彩色预览**把工具库的预览图换成平静的图标加文字卡片，并把项目缩略图的颜色和对比度减半，既能辨认，又没有色彩干扰。进入工具后会立即恢复全彩，因此高刺激的图像只出现在你选择工作的地方。
 
-![The Neurospicy player docked over the app: track title and transport, separate Music and Effects volumes, and the Atmosphere mixer with Wind, Birdsong and Crickets raised](/t/url-shot?url=%2F%23%2F%3Fneuro%3Dplayer&width=1440&height=1700&dpi=192&waitMs=3200&css=%5Bdata-viz-canvas%5D%7Bdisplay%3Anone%7D&drive=click%3A%5Bdata-sec-head%3D%22atmosphere%22%5D%3Bwait%3A500&format=png&cropSelector=%23neuro-dock&dark=1&filename=incl-neuro-player)
+![“设置”中的“无障碍”卡片：四个简单的开关，即减弱动态效果、隐藏彩色预览、High contrast 和 Large text，各带一条帮助提示；然后是惯用手的右或左选项，以及带有 Sound shape 滑块的“声音”开关](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Da11y-section&width=430&height=900&dpi=192&waitMs=2000&scrollDepth=1300&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--a11y&dark=1&filename=incl-a11y-card)
 
-![The visualiser open over the app, painting the music as a full-motion field, with its own transport and volume controls](/t/url-shot?url=%2F%23%2F%3Fneuro%3Dviz&width=1440&height=900&dpi=96&waitMs=2000&waitSelector=.audio-dock%5Bdata-demo-settled%5D&walker=1&format=svg&cropSelector=.audio-dock&css=.audio-dock%20*%7Bbackdrop-filter%3Anone%21important%7D&dark=1&filename=incl-neuro-viz)
+::: details “减弱动态效果”会让哪些内容静止
+开启减弱动态效果后，无论来自系统还是 Lolly 自己的开关：
 
-![A utility card on a phone-width screen: a calm icon and text tile that keeps its favourite, pin and info actions](/t/url-shot?url=%2F%23%2Fu&width=430&height=900&dpi=192&waitMs=2400&scrollDepth=900&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D.gtile%7Bcontent-visibility%3Avisible%7D&format=svg&walker=1&cropSelector=.gtile--utility%5Bdata-tool-id%5D&dark=1&filename=incl-utility-card)
+- 首次访问的问候直接显示画好的棒棒糖，不再逐笔绘制；
+- Lolly 读取文件或应用外观时，它的标志保持不动，空白页面中的线描动物也保持不动；
+- 带动画的工具库封面停在一帧静态画面上；在手机上，封面经过中央时 Cover Flow 不再有触感反馈；
+- Design 的缩放数字直接变化，不再滚动；
+- Neurospicy 播放器的可视化效果不会启动，电平表保持静止；
+- 音乐生成器的随机按钮不再旋转；
+- 开启 Jelly effects 和 Wobbly windows 时，它们也遵循同一设置；
+- 文档页面读取同一个开关。
+:::
 
-神经多样性人群不是只有一种需求的单一群体。同一个大脑，在艰难的一天会被满墙的
-彩色缩略图压垮，在另一天却可能寻求强烈的感官输入，因此 Lolly 在两个方向上都提供
-适配，并且始终由你自行开启：
+同一张卡片上还有**惯用手**。在折叠屏、iPhone Duo 或接近方形的触摸屏上，Lolly 会把工具分成两栏显示，控件位于你绘制用手的另一侧（[折叠屏和 iPhone Duo](/info/using.html#foldables-and-iphone-duo)）。
 
-- <!--i:moon--> **调低。** 减弱动效和隐藏彩色预览把界面精简为图标、文字和一种
-  强调色。对于 ADHD 人群、自闭谱系人群，以及觉得密集、高变化图像难以浏览的阅读
-  障碍人群，导航保持清爽；在更平静的呈现中，你需要的一切（收藏、置顶、操作）都
-  不会被拿走。
-- <!--i:neurobeat--> **调高。** Neurospicy 模式是一层刻意打造的感官体验：专注
-  循环、带有可逐项调节音量的环境音床的氛围混音台、程序生成的音乐，以及界面音效，
-  为那些在丰富输入下最能专注的人准备。它默认关闭，在你主动要求之前绝不自动播放。
-- <!--i:sliders--> **声音可以单独控制。** 每一层可听内容都有自己的开关，所以
-  “视觉平静、声音丰富”及其反向组合都是真实可用的配置，而不是别人替你打包好的
-  单一无障碍方案。
+你现在就可以设置：[打开无障碍设置](/#/settings?focus=a11y-section)。在“设置”中，无障碍在侧边列表里有单独的入口；应用的搜索也能用人们常用的词找到每个开关，例如动态、对比度或更大的文字。因此，即使几乎看不清页面，也能找到这些开关。
 
-## 语言与本地化优先级
+除了这些偏好，应用本身也支持键盘和屏幕阅读器：
 
-![The appearance settings rendered in Arabic on a phone-width screen: a fully right-to-left layout, not a mirrored afterthought](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dappearance-section%26lang%3Dar&width=430&height=900&dpi=192&waitMs=2200&scrollDepth=950&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D&walker=1&format=svg&cropSelector=.profile-card--appearance&dark=1&filename=incl-profile-rtl)
+- **名称与状态。** 控件有无障碍名称和按下状态，变化会向屏幕阅读器播报。
+- **键盘路径。** **Skip to content** 链接会把焦点移到页面内容。按 Escape 可以关闭浮层，绘图工具响应单个按键，方向键可以微移所选内容。键盘焦点清晰可见，在高对比度下更加明显。
+- **Cover Flow。** 移动工具库的 Cover Flow 时，封面停下后，屏幕阅读器会播报居中的工具及其位置，例如“图表，第 2 个，共 6 个”。
+- **首次访问的问候。** 它是工具库角落里的一张小卡片，而不是对话框，因此不会抢走焦点：键盘按阅读顺序到达它的操作，按 Escape 即可关闭。
+- **打开已保存的文档。** 只有当编辑器可以接收输入时，才会播报工具，因此紧接着输入的内容不会丢失。打开过程中显示的卡片把焦点放在标题上，因此误按空格键或 Enter 不会取消打开。
+- **手机上的刻度盘。** 对辅助技术来说，Lolly Darkroom 在手机上显示的刻度盘是标准滑块，可以用方向键、Page Up、Page Down、Home 和 End 操作。
+- **清晰可读的强调色。** 应用以设计系统主色绘制的文字和图标，会采用在应用界面上对比度不低于 4.5:1 的色调。
 
-- <!--i:globe--> Lolly 的界面和文档被翻译成超过 25 种语言，并且我们**按使用
-  人数排定语言的优先级**，而不是按市场收入：印地语、孟加拉语、乌尔都语和印尼语
-  与法语、德语在同一批次到来。
-- <!--i:convert--> 从右到左的文字是一等公民：阿拉伯语带有完整的 RTL 布局，而
-  不是事后镜像的敷衍处理。
-- <!--i:layers--> 语言各自独立，不可互换：印尼语和马来语是彼此独立的翻译目录，
-  繁体中文和简体中文是彼此独立的翻译目录，并且语言属性在首次绘制之前就已设置，
-  使汉字和文字回退能按你的语言正确渲染，而不是渲染成一个相似的语言。
-- <!--i:checklist--> 语言菜单以每种语言自己的名称和文字列出所有语言，并可按
-  使用人口排序，因此找到你的语言从不需要知道它的英文名。
+<!--i:eti-volume-->
+## 调低，或调高
 
+神经多样性人群并不是只有一种需要的同一群人。同一个人，状态不好时可能被满屏彩色缩略图压得喘不过气，另一天却可能渴望强烈的感官刺激。因此，Lolly 两个方向都照顾，而且始终由你选择开启：
+
+- <!--i:moon--> **调低。** 减弱动态效果和隐藏彩色预览会把界面简化为图标、文字和一种强调色。对于难以浏览密集多变图像的多动症（ADHD）、自闭症和阅读障碍人士，导航会变得平静。需要的功能（收藏、固定、操作）在更平静的界面中一样不少。
+- <!--i:neurobeat--> **调高。** Neurospicy 模式是特意设计的感官层：Lolly 边播放边创作的专注音乐、可以分别调节各种环境声的氛围混音器、可视化效果和界面音效，适合在丰富刺激下更能专注的人。它默认关闭，绝不会不经你同意就播放。
+- <!--i:sliders--> **声音有形状。** 有些人难以忍受湿润的气泡声，有些人难以忍受滴答声和刮擦声。因此，“声音”开关下方的滑块可以让每个界面声音在两者之间移动：Bouba 一端是圆润的水滴声和低音，Kiki 一端是干脆的滴答声和金属声，中间是钟声。每一端都不含另一端的成分，任何界面声音都不使用人声。
+- <!--i:sliders--> **声音各自独立。** 每一层声音都有自己的开关，因此“画面平静、声音丰富”和反过来的组合都可以做到。
+
+![手机宽度屏幕上的实用工具卡片：平静的图标加文字卡片，保留了收藏、固定和信息操作](/t/url-shot?url=%2F%23%2Fu&width=430&height=900&dpi=192&waitMs=2400&scrollDepth=900&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%7D.gtile%7Bcontent-visibility%3Avisible%7D&format=svg&walker=1&cropSelector=.gtile--utility%5Bdata-tool-id%5D&dark=1&filename=incl-utility-card)
+
+![停靠在应用上方的 Neurospicy 播放器：曲目标题、播放控件及音量按钮、单独的音效音量，以及调高了风声、鸟鸣和蟋蟀声的氛围混音器](/t/url-shot?url=%2F%23%2F%3Fneuro%3Dplayer&width=1440&height=1700&dpi=192&waitMs=3200&css=%5Bdata-viz-canvas%5D%7Bdisplay%3Anone%7D&drive=click%3A%5Bdata-sec-head%3D%22atmosphere%22%5D%3Bwait%3A500&format=png&cropSelector=%23neuro-dock&dark=1&filename=incl-neuro-player)
+
+![在应用上方打开的可视化效果，把音乐绘制成一片流动的画面，并带有自己的播放和音量控件](/t/url-shot?url=%2F%23%2F%3Fneuro%3Dviz&width=1440&height=900&dpi=96&waitMs=2000&waitSelector=.audio-dock%5Bdata-demo-settled%5D&walker=1&format=svg&cropSelector=.audio-dock&css=.audio-dock%20*%7Bbackdrop-filter%3Anone%21important%7D&dark=1&filename=incl-neuro-viz)
+
+<!--i:eti-globe-->
+## 你的语言
+
+- <!--i:globe--> Lolly 的界面和文档已翻译成超过 25 种语言。我们**按使用人数而不是市场收入来决定语言的先后顺序**：印地语、孟加拉语、乌尔都语和印尼语与法语、德语同批推出。
+- <!--i:convert--> 阿拉伯语等从右到左书写的文字有完整的从右到左布局。
+- <!--i:layers--> 每种语言各不相同，不能互相代替。印尼语和马来语各有一套译文，繁体中文和简体中文也各有一套。语言属性在首次绘制之前就已设定，因此汉字和备用字体会按你的语言正确显示，而不是用相似的字形代替。
+- <!--i:checklist--> 语言菜单以每种语言自己的名称和文字列出，可以按使用人数排序，因此不必知道某种语言的英文名称也能找到它。如果浏览器的语言与 Lolly 不同，首次访问的问候也会提供语言选择。
+
+新的文字会在下一轮翻译中进入其他语言。在那之前，上一轮翻译之后新增的文字仍为英文。
+
+![手机宽度屏幕上以阿拉伯语显示的外观设置：完整的从右到左布局，而不是事后补上的镜像](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dappearance-section%26lang%3Dar&width=430&height=900&dpi=192&waitMs=2200&scrollDepth=950&css=.welcome-dialog%2C.personalize-nudge%2C.profile-appearance-sub%2C.profile-card--appearance%20.help-tip-host%2C%23default-view-pref%7Bdisplay%3Anone!important%7D&walker=1&format=svg&cropSelector=.profile-card--appearance&dark=1&filename=incl-profile-rtl)
+
+<!--i:eti-users-->
 ## 文化包容
 
-- <!--i:palette--> lolly.tools 打开后进入 [Lolly Demo](/info/lolly-demo.html)，也就是
-  Lolly 自己的演示设计系统，中性的 Lolly Starter 只需一次切换；Lolly 存在的意义，
-  就是让你自己的身份、配色和字体在几分钟内取代我们的。
-- <!--i:pentool--> 字体被当作一种文化表面来对待：上传的字体和 Google 字体在
-  各种文字系统中都经过正确的文本整形，因此姓名、变音符号和非拉丁文字会导出为
-  绘制正确的轮廓，而不是豆腐块或替换字形。
-- <!--i:people--> 文案避免使用难以翻译的习语和依赖特定文化的典故，并且译者拿到
-  的是干净、纯粹的字符串，而不是夹杂标记片段的句子。
+- <!--i:palette--> lolly.tools 打开时使用 [Lolly Demo](/info/lolly-demo.html)，也就是 Lolly 自己的演示设计系统，只需切换一次就能换成中性的 Lolly Starter。Lolly 的目的，是让你自己的形象、调色板和字体在几分钟内取代我们的。
+- <!--i:pentool--> 上传的字体和 Google Fonts 字体会按各种文字的规则正确成形，因此姓名、变音符号和非拉丁文字会导出为绘制正确的轮廓，而不是缺字方框或替代字形。Lolly 目前还没有字体的文字，例如泰米尔文、埃塞俄比亚文或叙利亚文，会以图片形式放入 PDF、EPS 或 WMF；[1.2.0 发行说明](https://github.com/lolly-tools/lolly/releases/tag/v1.2.0)列出了具体情况。
+- <!--i:sparkle--> 文字中的表情符号来自你选择的一套，而不是设备上碰巧有的那一套，每一套都有自己的署名。品牌处理为表情符号重新着色时，肤色、旗帜和自定义符号默认保持原来的颜色。
+- <!--i:people--> 文案避免使用难以翻译的俗语和依赖特定文化的典故，译者拿到的文字不含标记片段。
 
-## 运行条件
+<!--i:eti-monitor-->
+## 运行 Lolly 需要什么
 
-网页版需要通过 HTTPS 连接，并使用支持 WebGPU 且能创建设备的浏览器。
+网页应用需要 WebGPU 才能启动：浏览器要能创建 WebGPU 适配器和设备，并且通过 HTTPS 访问。这会排除一些较旧的设备和浏览器，Lolly 会在打开工具之前说明这项要求。提示中列出了可用的浏览器，[支持的环境](/info/supported-environments.html)列出了已经检查过的环境。
 
-## 伦理承诺
+<!--i:eti-shield-check-->
+## 道德承诺
 
-- <!--i:lock--> **以架构保障隐私。** 你的作品留在你的设备上。代码库中没有任何
-  跟踪器或分析组件，为数不多的网络触点全部列举在[隐私政策](/info/privacy.html)
-  中。无障碍和语言偏好保存在你自己的个人资料里、你自己的设备上：残障或语言永远
-  不会成为遥测数据。Lolly 应用不发送任何遥测数据，也没有人应该被迫交出自己的
-  数据。组织为其成员运行的 Lolly Work 服务器，可以按组织设定的级别存储由工具 id
-  等标签构成的使用事件，而这些事件从不带有无障碍或语言设置；参见
-  [遥测与仪表板](/info/work-telemetry.html)。
-- <!--i:shieldcheck--> **诚实的来源。** 导出内容可以携带 Content Credentials，
-  AI 生成的内容会如实标注。我们相信受众有权知道媒体是如何制作的，创作者也应当
-  拥有能够证明作品归属于自己的工具。
-- <!--i:check--> **不搞诱导性设计。** 偏好设置是言行一致的朴素开关，默认项在你
-  选择之前保持休眠，平台惯例（原生滚动、浏览器快捷键、标准对话框）得到尊重而
-  不是被劫持。
-- <!--i:code--> **开源。** 引擎、各个 shell 和社区工具都是公开的。本文档中的
-  每一项主张都可以在源代码中查证，其中若干项由测试强制执行，一旦被破坏构建就会
-  失败：无障碍属性默认叠加的规则、禁止偏好设置触及导出的规则，以及应用中每项
-  偏好的两份副本保持同步的规则。
+- <!--i:lock--> **从架构上保护隐私。** 你的作品留在你的设备上，代码库中没有跟踪器或分析工具，为数不多的联网环节都列在[隐私政策](/info/privacy.html)中。无障碍和语言偏好存储在你自己的设备上，只会复制到你自己制作的备份或同步副本中：一个人的残障或语言绝不是遥测数据。应用会像获取其他部分一样，从自己的地址获取你所用语言的译文。
+- <!--i:server--> **组织的服务器是分开的。** Lolly Work 服务器由组织为其成员运行，可以按组织设定的级别，存储由组织所连接的客户端发送的使用事件；这些事件由工具 ID 等标签组成。目前 Lolly 自己的应用不会发送任何事件，这些事件也绝不包含无障碍或语言设置。请参阅[遥测与仪表板](/info/work-telemetry.html)。
+- <!--i:shieldcheck--> **来源信息。** 导出文件可以带有 Content Credentials，AI 生成的内容会标明。观众有权知道媒体是如何制作的，创作者也应该有工具来证明作品属于自己。请参阅[我们的 AI 立场](/info/ai-stance.html)。
+- <!--i:check--> **没有暗黑模式。** 偏好就是简单的开关，在你选择之前都是关闭的，并且尊重平台惯例（原生滚动、浏览器快捷键、标准对话框）。
+- <!--i:convert--> **对每个人的工作都有益。** 让工具在状态不好的日子里仍然好用的特性，也会让它在平时更快。约束优先的工具，几乎不会让你把注意力花在本该由模板决定的事情上；在设备上渲染，则让你在网络不佳或受限的设备上也能继续工作。[Lolly 与其他工具的对比](/info/positioning.html)有更完整的说明。
 
-## 我们如何兑现承诺
+<!--i:eti-flask-->
+## 用测试约束自己
 
-在这里，包容性设计是工程意义上的政策：有测试守护的不变量，而不是堆砌形容词的
-愿景。当一项适配与一项功能冲突时，我们重新设计功能（当“隐藏预览”设置连带隐藏
-了实用工具卡片上的操作图标时，修复方式是保留这些操作，而不是为损失找借口）。
-如果 Lolly 中有什么把你排除在外：缺失的语言、令人不堪重负的瞬间、我们无意间
-埋下的假设，那就是一个 bug。请告诉我们：[fitzy@suse.com](mailto:fitzy@suse.com)。
+在这里，包容性设计是一项由测试保障的政策。引擎、外壳和社区工具都是公开的，因此本页的每一条说法都可以在源代码中核对；一旦有一条不再成立，测试就会让构建失败：
+
+- 每个无障碍属性都是附加的，因此什么都不开启时，常规体验不变；
+- 任何偏好的样式都不会影响工具画布或导出阶段；
+- 应用中每个偏好的两份副本保持一致。
+
+当照顾需求与某项功能冲突时，我们会重新设计功能。曾经有一项“隐藏预览”设置把实用工具卡片上的操作也一并隐藏了，修正方法是保留这些操作。
+
+如果 Lolly 中有什么把你排除在外，无论是缺少一种语言、一个让人难以承受的瞬间，还是我们不经意间带入的假设，那就是缺陷。请告诉我们：[fitzy@suse.com](mailto:fitzy@suse.com)。

@@ -1,8 +1,8 @@
 # Lolly ve Figma
 
-_Son denetim: 28 Eylül 2026._
+Lolly, aynı gönderi, yaka kartı veya slaydın yeni metinli hâli gibi bir tasarımı izleyen tekrar dosyalarını üretir. Bir uygulamayı tasarlamak ve prototipini yapmak için Figma daha uygundur.
 
-Tasarımcıların Figma'da çalışıyorsa bu sayfa Figma'nın yapıp Lolly'nin yapmadığı işleri ve Lolly'nin tekrarlanan işleri nerede devraldığını anlatır.
+_Son denetim: 28 Eylül 2026._
 
 <!--i:eti-award-->
 ## Figma neyi daha iyi yapar
@@ -19,7 +19,7 @@ Tasarımcıların Figma'da çalışıyorsa bu sayfa Figma'nın yapıp Lolly'nin 
 
 Lolly bir tasarımı [kuralları olan, yeniden kullanılabilir bir araca](/info/create-a-tool.html) dönüştürür. Araç tarayıcıda veya CLI'da çalışır. Bir bağlantıdan, betikten veya toplu işlem ızgarasından girdi alır. Tek bir şablon, tek dosya düzenleyen bir kişiye de çok sayıda dosya yapan bir ekibe de hizmet eder.
 
-![Araç çubuğunun Lolly menüsünde Import a design bulunan Lolly Design açık tuvali](/info/shots/design.svg)
+![Lolly Design'da açık bir festival afişi](/info/shots/design.svg)
 
 Bir [özel işbirliği](/info/collaborate.html), iki cihazı doğrudan eşler; hesap gerekmez ve ortak bir ağda internet de gerekmez. Bağımsız Lolly çevrimdışı render eder. Content Credentials, desteklenen dışa aktarmalarda varsayılan olarak açıktır ve kapatabilirsin.
 

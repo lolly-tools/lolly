@@ -1,8 +1,8 @@
 # Lolly en Figma
 
-_Laatst gecontroleerd: 28 september 2026._
+Lolly maakt de terugkerende bestanden bij een ontwerp, zoals dezelfde post, badge of dia met nieuwe tekst. Figma past beter bij het ontwerpen en prototypen van een applicatie.
 
-Als je ontwerpers in Figma werken, vertelt deze pagina wat Figma doet dat Lolly niet doet en waar Lolly het herhaalwerk overneemt.
+_Laatst gecontroleerd: 28 september 2026._
 
 <!--i:eti-award-->
 ## Wat Figma beter doet
@@ -19,7 +19,7 @@ Beide laten je typografie, vormen en afbeeldingen op een canvas rangschikken en 
 
 Lolly maakt van een ontwerp een [herbruikbare tool met regels](/info/create-a-tool.html). De tool draait in de browser of de CLI. Hij neemt invoer aan uit een link, een script of een batchraster. Eén sjabloon dient zowel iemand die één bestand bewerkt als een team dat er veel maakt.
 
-![Het open canvas van Lolly Design, met Import a design in het Lolly-menu van de toolbalk](/info/shots/design.svg)
+![Een festivalposter geopend in Lolly Design](/info/shots/design.svg)
 
 Een [privésamenwerking](/info/collaborate.html) koppelt twee apparaten rechtstreeks, zonder account en zonder dat internet nodig is op een gedeeld netwerk. Bij zelfstandig gebruik rendert Lolly offline. Content Credentials staan standaard aan voor ondersteunde exports en je kunt ze uitzetten.
 

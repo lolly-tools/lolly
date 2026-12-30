@@ -1,83 +1,79 @@
-# Lollyに質問する
+# Ask Lolly
 
-![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+質問を入力すると、短い答えと画像、ツールを開くボタンが表示されます。
 
-![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
-
-![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
-
-Ask Lollyは、質問に合うガイドの節を一字一句そのまま引用して答え、出典ページと、その節への**Open in docs**リンクを示します。生成は行いません。答えはお使いのデバイス上で検索され、引用されます。
-
-引用された節の下には、質問に合うアプリ内の場所が表示されます。ツール、ユーティリティ、保存したプロジェクト、カタログのアセット、設定、アプリのページなどです。各行は移動するだけです。回答が設定を変更したり、ファイルを開いたり、代わりに操作したりすることはありません。[Lolly Search](/info/search.html)と同じルールです。
+- <!--g:phone--> ![スマートフォンの「Lollyに質問する」。一文の答えとフェスティバルのポスター](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [Lollyとは何ですか。](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![スマートフォンの「Lollyに質問する」。完成したSNS投稿と、Lolly Designを開くボタン](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [SNS投稿はどう作りますか。](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![スマートフォンの「Lollyに質問する」。一緒に作業する3つの方法の図](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [チームで作業するにはどうしますか。](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## 質問する
 
-ビューの下部にある質問欄に入力し、Enterを押します。2文字未満の入力は無視されます。回答は欄の上に並び、最新のものが最後に表示されます。
+**検索**を開き、**Lollyに質問する**を選びます。**Enter**を押すと質問できます。
 
-![Ask Lollyを開いた空の状態: ビューの下部に質問欄があり、回答はドキュメントから取得するという注記がある](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-::: note 各質問は独立しています
-前の質問の文脈は引き継がれないため、書き出しについて質問した後で「PDFはどうですか」と聞いても、PDFだけについての質問として扱われます。毎回、質問の全体を入力してください。
-:::
-
-質問の最初の単語によって、回答の先頭に来るものが決まります。
-
-| 最初の単語 | 先頭に来るもの |
+| したいこと | 入力例 |
 |---|---|
-| *where*、*find*、*open*、*show*、*go to*、*goto*、*take*、*jump*、*navigate*、*switch* | 一致するアプリ内の場所 |
-| *make*、*create*、*generate*、*build*、*design*、*convert*、*resize*、*compress*、*remove*、*strip*、*export*、*render*、*add* | 一致するツール |
-| *how do I*や*what is*を含む、それ以外の語句 | 既定のドキュメントの節 |
+| やり方を知る | `how do I export a PNG?` |
+| アセットを探す | `show me the logo` |
+| ツールを開く | `make a certificate` |
 
-常に両方を取得するため、質問を読み違えても回答の順序が変わるだけです。
+続けて聞くときは、`what about PDF?`のように数語だけ入力します。**Ask fresh**を選ぶと、前の質問を踏まえずに、その言葉だけに答えます。
 
-照合では、よくある質問の単語(*how*、*do*、*I*、*the*、*my*)を除外します。残った単語をいくつ含むかで節の順位を付け、次にどこで一致したかを見ます。見出しは本文より重視されます。照合は部分文字列で行い、大文字小文字とアクセント記号を区別しないため、入力ミスは修正されません。何も一致しない場合、Askはその旨を伝え、ドキュメントの索引を案内します。
-
-**Better matching**は任意です。最初の回答の後、Askは小さな照合モデルをダウンロードサイズとともに提案することがあります。このモデルは、同じことを別の言葉で表しているガイドと質問を照合します。同意した場合だけダウンロードされ、このデバイス上で動作し、どの節が上位になるかだけを変えます。回答は引き続きドキュメントそのものの言葉です。**Settings → Preferences → Available offline**の**Ask matching model**としてダウンロードすることもできます([オフラインで利用可能](/info/dashboard.html#available-offline))。
+スマートフォンでは全画面で開きます。パソコンやiPadでは作品の上に開き、ウィンドウを横に固定できます。ページを再読み込みすると、会話は消えます。
 
 <!--i:eti-clipboard-->
 ## 返ってくるもの
 
-回答カードの順序は決まっています。
+- **メインのボタン**は、ツールやアプリ内の場所を開きます。
+- **ガイドを読む**は、ページ全体を開きます。
+- **もっと見る**は、その節の残りを開きます。
+- **ドキュメントで詳しく見る**は、ほかの節を最大3つ表示します。
 
-1. **節そのもの**を、ドキュメントのソースから表示します。段落、リスト、表、コード、引用があり、アプリ内と`/info`へのリンクは使えます。長い節の末尾には**Show more**があり、その場で残りを開きます。画像は省かれ、他のサイトへのリンクはプレーンテキストで表示されます。
-2. **出典**である*ページ › 見出し*と、その節を直接開く**Open in docs**リンク。
-3. **More in the docs**には、一致した他の節を最大4つ、リンクで表示します。
-4. **アプリ内の行**は、Searchと同じグループ見出しの下に表示されます。
+答えの文章は、一語一句すべてガイドからの引用です。
 
-**docsで開く** · 回答の出典を開き、サイドバーやウィンドウでガイドをたどれます。
+::: details 答えの選び方
+*how do I add my logo?*のようなよくある質問では、その質問用に選ばれた節が開きます。これらの質問は英語です。
 
-**このページ内** · **ページ** · **戻る** · **ドキュメントを閉じる**
+それ以外の質問では、入力した言葉をガイドと照らし合わせます。見出しにある言葉ほど重視します。何も見つからない場合は、つづりを確認してください。
+
+*find*、*show*、*open*で始めると、アセットとアプリ内の場所が先に表示されます。*make*、*create*で始めると、ツールが先に表示されます。
+
+**Better matching**は、入力した言葉とは別の言い方をしているガイドも見つけます。ダウンロードの案内は一度だけ表示されます。[設定 → 環境設定 → オフラインで利用可能](/info/dashboard.html#available-offline)の**「Lollyに質問する」の照合モデル**からも入手できます。モデルはこのデバイス上で動作します。
+:::
 
 <!--i:eti-pen-->
-## 開いている文書を変更する
+## 開いている作品を変更する
 
-ツールや Design で英語の指示を試せます。変更は取り消せます。
+ツールやLolly Designを開いた状態で、「Lollyに質問する」か[Lolly Search](/info/search.html)に変更内容を入力します。
 
-`make the heading blue` → **元に戻す**
+| したいこと | 入力例 |
+|---|---|
+| 色を変える | `make the heading blue` |
+| 同じ色をもう一度変える | `darker` |
+| 2つのことを変える | `bigger title and hide the photo` |
+| 項目に入力する | `set the name to Ada Lovelace` |
+| ここで行った直前の変更を戻す | `undo that` |
+| 種類を問わず直前の変更を戻す | `undo` |
 
-<!--i:eti-map-pin-->
-## 開く場所
+変更内容は英語で入力します。Lolly Designでは、先にレイヤーを選んでから`make it blue`と入力することもできます。Lolly Searchでは、**Enter**を押す前に変更結果を確認できます。
 
-ルートは`#/ask`です。タブも、Utilitiesのグリッド内のタイルもありません。検索バーまたはアドレスから、このビューを開きます。
+色は、まず自分のデザインシステムから選ばれます。正確な色を指定するには、16進数の値を入力します。言葉が2つのものに当てはまる場合は、どちらのことかをLollyが尋ねます。ロックされたコントロールは変わりません。
 
-- <!--i:search--> **検索 → Ask Lolly** · `#/ask`
-- <!--i:link--> **リンクから。** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`は、その質問への回答がすでにある状態でビューを開きます。ハッシュは最初の質問を設定するだけです。その後に入力する質問は、その場で回答され、アドレスは変わりません。
-
-回答はこのセッションの間だけ残ります。ビューを離れて戻っても残っていますが、再読み込みすると消去されます。ストレージには何も書き込まれないため、管理する履歴はありません。
-
-<!--i:eti-download-->
-## オフライン
-
-回答には公開ページの利用可能な言語版が使われます。オフラインで読むには、検索インデックスとページ、メディアをあらかじめキャッシュしておきます。
-
-これらのファイルがない場合、回答のうちドキュメント部分は表示されず、エラーも表示されません。アプリ内の行は、すでにデバイス上にあるデータと照合するため、引き続き表示されます。
+::: details モデルが変更を提案する場合
+指示を読み取れず、設定で許可したAIモデルがデバイスにある場合、**AI suggestion**が表示されることがあります。**適用**を押すまで何も変わりません。待っている間に作品が変わった場合は、もう一度入力してください。
+:::
 
 <!--i:eti-lock-->
-## プライバシー
+## デバイスに残るもの
 
-質問がデバイスの外に出ることはありません。照合は名前で取得したファイルに対してローカルで実行するため、入力した内容はどのリクエストにも含まれません。どのサーバーも質問を見ることはなく、どのアカウントにも保存されず、再読み込みした後に記録は残りません。[プライバシーポリシー](/info/privacy.html)に、アプリが取得または送信するものをすべて記載しています。
+質問はデバイスから出ません。ガイドのページはダウンロードしますが、質問は決して送信しません。[プライバシーポリシー](/info/privacy.html)をご覧ください。
+
+接続のない場所でガイドを読むには、[オフラインで利用可能](/info/dashboard.html#available-offline)で**ガイドとドキュメント**をダウンロードします。
+
+::: details リンクから質問を開く
+`#/ask?q=how%20do%20I%20export%20a%20transparent%20png`のように、アドレスに質問を加えます。リンクを開くと、その質問への答えが表示されます。その後の質問はアドレスに加わりません。
+:::
 
 ---
 
-**関連:** 質問を引き渡すバーについては[Lolly Search](/info/search.html)。アプリのその他の部分については[Lollyを使う](/info/using.html)。先にドキュメントをオフラインで使えるようにするには[Lolly Settings](/info/dashboard.html#available-offline)。
+**関連:** [Lolly Search](/info/search.html)、[エージェントとの共同作業](/info/collaborating-with-agents.html)、[Lollyを使う](/info/using.html)。

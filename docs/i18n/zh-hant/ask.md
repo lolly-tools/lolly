@@ -1,83 +1,79 @@
-# 詢問 Lolly
+# Ask Lolly
 
-![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+輸入問題，就會得到簡短的答案、一張圖片，以及開啟工具的按鈕。
 
-![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
-
-![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
-
-Ask Lolly 會逐字引用這些指南中相符的章節來回答問題，註明來源頁面，並附上通往該章節的 **Open in docs** 連結。不會生成任何內容：答案是在你的裝置上找到並引用的。
-
-引用章節下方會列出應用程式中與問題相符的位置：工具、Utility、已儲存的專案、目錄素材、設定或應用程式頁面。每列只會導覽到對應位置。答案中的任何內容都不會變更設定、開啟檔案或替你執行動作，與 [Lolly Search](/info/search.html) 的規則相同。
+- <!--g:phone--> ![手機上的「詢問 Lolly」：一句話與一張音樂節海報](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [Lolly 是什麼？](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![手機上的「詢問 Lolly」：完成的社群貼文，以及開啟 Lolly Design 的按鈕](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [如何製作社群貼文？](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![手機上的「詢問 Lolly」：一張說明三種協作方式的示意圖](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [如何與團隊一起工作？](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## 提出問題
 
-在檢視底部的問題欄位中輸入，然後按 Enter。少於兩個字元的內容會被忽略。答案堆疊在欄位上方，最新的排在最後。
+開啟**搜尋**，選擇**詢問 Lolly**。按下 **Enter** 即可提問。
 
-![Ask Lolly 已開啟且尚無內容：問題欄位位於檢視底部，並註明答案來自文件](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-::: note 每個問題都是獨立的
-先前的問題不會傳遞上下文，因此在詢問匯出之後接著問「那 PDF 呢？」，只會被視為關於 PDF 的問題。每次都要問完整的問題。
-:::
-
-問題的第一個詞決定答案先顯示什麼：
-
-| 開頭用詞 | 最先顯示 |
+| 想要 | 輸入 |
 |---|---|
-| *where*、*find*、*open*、*show*、*go to*、*goto*、*take*、*jump*、*navigate*、*switch* | 應用程式中相符的位置 |
-| *make*、*create*、*generate*、*build*、*design*、*convert*、*resize*、*compress*、*remove*、*strip*、*export*、*render*、*add* | 相符的工具 |
-| 其他任何用詞，包括 *how do I* 與 *what is* | 文件章節，這是預設值 |
+| 了解如何操作 | `how do I export a PNG?` |
+| 尋找素材 | `show me the logo` |
+| 開啟工具 | `make a certificate` |
 
-兩部分都一定會取得，因此即使誤解問題，也只會改變答案的順序。
+若要追問，輸入幾個字就可以，例如 `what about PDF?`。**Ask fresh** 會撇開先前的問題，只回答這幾個字。
 
-比對會略過常見的提問用詞（*how*、*do*、*I*、*the*、*my*）。章節先依涵蓋多少其他用詞排序，再依相符的位置排序：標題的權重高於內文。比對採用子字串，忽略大小寫與重音符號，因此不會修正錯字。沒有相符內容時，Ask 會說明並指向文件索引。
-
-**Better matching** 是選用功能。取得第一個答案後，Ask 可提供小型比對模型，並顯示下載大小。模型能將問題與用不同詞語描述同一件事的指南配對。只有在你同意時才會下載，在這部裝置上執行，只改變哪些章節排在最前面。答案仍是文件原文。你也可以在 **Settings → Preferences → Available offline** 下下載 **Ask matching model**（[離線可用](/info/dashboard.html#available-offline)）。
+在手機上，「詢問 Lolly」會佔滿整個螢幕。在電腦或 iPad 上，它會開啟在作品上方，你也可以將視窗停靠在側邊。重新載入頁面會清除對話。
 
 <!--i:eti-clipboard-->
 ## 回傳的內容
 
-答案卡片有固定的順序：
+- **主按鈕**會開啟工具，或應用程式中的對應位置。
+- **閱讀指南**會開啟完整頁面。
+- **顯示更多**會展開該章節的其餘內容。
+- **更多內容請見文件**最多列出三個其他章節。
 
-1. **章節本身**，從文件原始內容渲染：段落、清單、表格、程式碼與引文，其中的應用程式內連結與 `/info` 連結都可使用。較長的章節會以 **Show more** 結尾，可就地展開其餘內容。圖片會略過，而通往其他網站的連結會顯示為純文字。
-2. **出處** - *頁面 › 標題* - 以及直接通往該章節的 **Open in docs** 連結。
-3. **More in the docs** - 最多四個其他相符章節，以連結顯示。
-4. **應用程式內的項目列**，放在與 Search 相同的群組標題下。
+答案中的每個字都是從指南中逐字引用的。
 
-**在文件中開啟** · 開啟回答的來源，在側邊欄或浮動視窗中瀏覽指南。
+::: details 「詢問 Lolly」如何選擇答案
+常見問題（例如 *how do I add my logo?*）會開啟專為該問題選定的章節。這些問題使用英文。
 
-**本頁內容** · **頁數** · **返回** · **關閉說明文件**
+其他問題則會將你的用詞與指南比對，出現在標題中的字詞權重較高。如果沒有任何相符的結果，請檢查拼字。
+
+以 *find*、*show* 或 *open* 開頭，會先顯示應用程式中的素材與位置。以 *make* 或 *create* 開頭，則會先顯示工具。
+
+**更好的比對**能找到與你用詞不同的指南。「詢問 Lolly」會提供一次下載，你也可以在[設定 → 偏好設定 → 可離線使用](/info/dashboard.html#available-offline)中取得**詢問 Lolly 的比對模型**。這個模型在此裝置上執行。
+:::
 
 <!--i:eti-pen-->
-## 修改目前的文件
+## 修改開啟中的作品
 
-在工具或 Design 中試用英文指令。可以復原變更。
+開啟工具或 Lolly Design 後，在「詢問 Lolly」或 [Lolly Search](/info/search.html) 中輸入想要的更改。
 
-`make the heading blue` → **復原**
+| 想要 | 輸入 |
+|---|---|
+| 更改顏色 | `make the heading blue` |
+| 再次更改同一個顏色 | `darker` |
+| 同時更改兩處 | `bigger title and hide the photo` |
+| 填寫欄位 | `set the name to Ada Lovelace` |
+| 復原「詢問 Lolly」所做的上一次更改 | `undo that` |
+| 復原任何類型的上一次更改 | `undo` |
 
-<!--i:eti-map-pin-->
-## 在哪裡開啟
+請用英文輸入更改內容。在 Design 中，你可以先選取圖層，再輸入 `make it blue`。在搜尋中，按下 **Enter** 之前就能看到更改的結果。
 
-路由是 `#/ask`。它沒有分頁，在 Utilities 格線中也沒有圖塊。你可從搜尋欄或透過位址進入這個檢視。
+色彩會優先取自你的設計系統。若要指定確切的顏色，請輸入十六進位色碼。如果你的用詞符合兩個項目，Lolly 會問你指的是哪一個。已鎖定的控制項會維持原設定。
 
-- <!--i:search--> **搜尋 → Ask Lolly** · `#/ask`
-- <!--i:link--> **從連結開啟。** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` 會開啟檢視並已提出該問題。雜湊片段只用於帶入第一個問題。之後輸入的問題會在原處回答，絕不改變位址。
-
-答案會保留在本次工作階段中：離開再回來仍然存在，重新載入則會清除。不會將任何內容寫入儲存空間，因此沒有需要管理的歷史記錄。
-
-<!--i:eti-download-->
-## 離線
-
-回答來自已發佈的可用語言版本。離線閱讀需要先快取搜尋索引、頁面和媒體檔案。
-
-沒有這些檔案時，答案的文件部分不會出現，也不會顯示錯誤。應用程式內的項目列仍會出現，因為它們比對的是裝置上已有的資料。
+::: details 由模型建議更改時
+如果「詢問 Lolly」看不懂指示，而你的裝置上有設定所允許的 AI 模型，你可能會看到 **AI suggestion**。在你按下**套用**之前，不會有任何改變。如果作品在等待期間有所變更，請重新詢問。
+:::
 
 <!--i:eti-lock-->
-## 隱私
+## 哪些內容留在你的裝置上
 
-你的問題絕不會離開裝置。比對在本機執行，使用依名稱取得的檔案，因此你輸入的內容不會出現在任何請求中。沒有伺服器會看到你的問題，沒有帳號會保存它，重新載入後也不會留下記錄。[隱私權政策](/info/privacy.html)列出應用程式取得或傳送的所有內容。
+你的問題會留在裝置上。「詢問 Lolly」只會下載指南頁面，絕不會送出你的問題。請見[隱私權政策](/info/privacy.html)。
+
+若要在沒有連線時閱讀指南，請在[可離線使用](/info/dashboard.html#available-offline)中下載**指南與文件**。
+
+::: details 用連結開啟「詢問 Lolly」
+將問題加進網址：`#/ask?q=how%20do%20I%20export%20a%20transparent%20png`。連結開啟時，就會回答這個問題。之後的提問不會加進網址。
+:::
 
 ---
 
-**相關內容：** [Lolly Search](/info/search.html) 說明將問題轉交過來的搜尋欄。[使用 Lolly](/info/using.html) 涵蓋應用程式的其他部分。[Lolly 設定](/info/dashboard.html#available-offline) 說明如何先下載文件以供離線使用。
+**相關頁面：**[Lolly Search](/info/search.html)、[與代理協作](/info/collaborating-with-agents.html)與[使用 Lolly](/info/using.html)。

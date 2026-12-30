@@ -2,292 +2,348 @@
 
 <a id="design-the-free-canvas"></a>
 
-Lolly Design là công cụ cho những bố cục không mẫu nào đáp ứng được: áp phích làm từ đầu, bộ trang chiếu hoặc tác phẩm chuyển động có nhạc nền. Bạn kéo, đổi kích thước, xoay và gõ vào các hộp trên canvas, và canvas được xuất qua cùng đường kết xuất với mọi công cụ khác.
+Vẽ poster, bản trình chiếu hoặc video ngắn trên một canvas tự do. Mở một trong những thiết kế này và thay chữ.
 
-[Sử dụng Lolly](/info/using.html) trình bày những tính năng chung của mọi công cụ, như lưu và chia sẻ.
+::: try photo-poster number-slide doors-post
+:::
 
-![Canvas tự do của Lolly Design - artboard cùng bàn dán bao quanh](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D1zZXLcoMgFIafhuya0UO8ZJFFE8fpPg_QIYrKlIgD5GKfvoPX4CSdNnXRlZzzy-Hn84AHcaVqg7wtCrYIgKUIAOFXBFCZEewQwAcrx3QmyZEO0rXNO21UW9GljVwn7BJFl8BelzjkQ1kE2MHYx9iMg8joU0NE6vuW2JHko6XB4GQXndW17RUC2-3asc0O8bBIU7bQulLNMEYQc8F5vdRCcIUgNk8Ecca4pnKpzjnCcTsbR82bCDyIq0JooZqh0kLWLwfJ0py-aHlSCoFf6PdcsnTPPs08F9pUIriQe3GSickqwQ0fI2T5zkgIR6Yk9pwE--tOYhrhKBFnKh_DLW-_qkVX06v-KdzAhruy2Qa-zRb6uF-iKRoLeRzXE-WopExVnNSDeKEsL0bZN5_qZl6Drl2oN8JZSd9uZrltmnCWl0MdTrNxw2db02Lcc2Z1L0moS9JBrEjaH4b7wGtK5N-Bh9gmHk7O3vToufeIQzAz73D1C9yy13_HO0tpsqY_550wXc_e4C5gG7g3uT7udvhWMnUgJX2KuveQ-ir8d02eEj3DreK5c1B3g6UTLJ_s9ZmoP9nr32L3osVlY36yi2Jjfq1f&width=1000&height=680&dpi=192&waitMs=6000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
+<!--i:eti-checklist-->
+## Làm thiết kế đầu tiên của bạn
+
+::: steps
+- <!--i:eti-grid--> **Bắt đầu** [Mở Lolly Design](/#/tool/design) và chọn một mẫu, hoặc một canvas trống.
+- <!--i:eti-file-plus--> **Thêm** Nhấn **Thêm hộp** trên thanh công cụ và chọn văn bản, ảnh, hình tròn hoặc cảnh 3D.
+- <!--i:eti-palette--> **Tạo kiểu** Chọn một hộp. Màu, phông chữ và kích thước của hộp nằm trong **Bảng kiểm tra**.
+- <!--i:eti-download--> **Xuất** Nhấn **Xuất** để lấy ảnh, PDF, bản trình chiếu hoặc video.
+:::
+
+![Lolly Design với poster lễ hội trên canvas và các công cụ trong thanh bên trái](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D1zZXLcoMgFIafhuya0UO8ZJFFE8fpPg_QIYrKlIgD5GKfvoPX4CSdNnXRlZzzy-Hn84AHcaVqg7wtCrYIgKUIAOFXBFCZEewQwAcrx3QmyZEO0rXNO21UW9GljVwn7BJFl8BelzjkQ1kE2MHYx9iMg8joU0NE6vuW2JHko6XB4GQXndW17RUC2-3asc0O8bBIU7bQulLNMEYQc8F5vdRCcIUgNk8Ecca4pnKpzjnCcTsbR82bCDyIq0JooZqh0kLWLwfJ0py-aHlSCoFf6PdcsnTPPs08F9pUIriQe3GSickqwQ0fI2T5zkgIR6Yk9pwE--tOYhrhKBFnKh_DLW-_qkVX06v-KdzAhruy2Qa-zRb6uF-iKRoLeRzXE-WopExVnNSDeKEsL0bZN5_qZl6Drl2oN8JZSd9uZrltmnCWl0MdTrNxw2db02Lcc2Z1L0moS9JBrEjaH4b7wGtK5N-Bh9gmHk7O3vToufeIQzAz73D1C9yy13_HO0tpsqY_550wXc_e4C5gG7g3uT7udvhWMnUgJX2KuveQ-ir8d02eEj3DreK5c1B3g6UTLJ_s9ZmoP9nr32L3osVlY36yi2Jjfq1f&width=1000&height=680&dpi=192&waitMs=6000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
 
 <!--i:eti-grid-->
 ## Cửa sổ Design
 
-**Thanh trên** có **Home**, **File menu** và tên tài liệu ở đầu (nhấp vào tên để đổi tên tài liệu). Ở giữa là **Undo**, **Redo**, **History**, các điều khiển thu phóng (có **Fit all** và **Fit artboard**) cùng các công tắc cho **Timeline**, **Navigator** và **Inspector**. Bên phải có **Share**, **Present** và **Export**. Trên điện thoại, các nút ít dùng được chuyển vào **More actions**.
+| Phần | Có gì ở đó |
+|---|---|
+| **Thanh trên cùng** | Menu Tệp, tên tài liệu, hoàn tác, lịch sử, thu phóng, **Chia sẻ**, **Trình chiếu** và **Xuất** |
+| **Thanh công cụ** | Con trỏ, Thêm hộp, Bút, Chỉnh sửa điểm, Đường thẳng, Máy ảnh, Dòng thời gian và Bảng vẽ |
+| **Bộ điều hướng** | Các bảng vẽ, hoặc các slide trong bản trình chiếu, cùng các lớp của từng bảng |
+| **Bảng kiểm tra** | Cài đặt của hộp đã chọn, hoặc của cả tài liệu |
 
-**Thanh công cụ** dọc bên cạnh có menu Lolly và các công cụ dùng để vẽ: **Pointer**, **Add a box**, **Pen** (**Pencil** dùng chung nút này), **Edit points**, **Line**, sau đó là các nút Timeline, Artboards và Auto-arrange.
+![Lolly Design với mọi bảng đang mở: Bộ điều hướng bên trái, bảng vẽ ở giữa, Bảng kiểm tra bên phải và Dòng thời gian bên dưới](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.fc-toolbar%7Bopacity%3A1!important%7D&format=svg&walker=1&chrome=1&dark=1&filename=seq-studio-stage)
 
-![Thanh công cụ của canvas tự do: tay nắm kéo, menu Lolly, sau đó là Pointer, Add a box, Pen, Edit points, Line, Timeline, Artboards và Auto-arrange](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3D__blank__&width=1440&height=900&dpi=192&waitMs=2600&css=.fc-toolbar%7Bopacity%3A1!important%7D&cropSelector=.fc-toolbar&walker=1&format=svg&dark=1&filename=pen-editor-rail)
+Chỉ bảng vẽ được xuất. Bạn có thể để các hộp dự phòng bên cạnh bảng vẽ trong lúc làm việc.
 
-Canvas đóng vai trò như bàn dán của nhà thiết kế bao quanh artboard:
+::: details Bộ điều hướng và Bảng kiểm tra
+- Chọn tên một bảng vẽ để đến bảng vẽ đó. Mở rộng bảng vẽ để chọn hoặc sắp xếp lại các lớp. Các phím mũi tên di chuyển trong danh sách, phím Trái quay về tên bảng vẽ.
+- **Trang** gom các bảng vẽ thành những trang có tên. Trang bạn chọn chỉ thay đổi việc trình biên tập hiện bảng vẽ nào.
+- **Nâng cao** trong Bảng kiểm tra có các điều khiển kiểu ít dùng hơn.
+- Trên điện thoại, Bảng kiểm tra và các lớp dùng chung một bảng dưới thanh trên cùng. Mở bảng bằng **Kiểm tra** hoặc **Lớp/Trang** ở thanh dưới, rồi kéo cạnh dưới để bảng cao hơn hoặc thấp hơn. Escape gập bảng lại và giữ phần đã chọn. Các nút ít dùng của thanh trên cùng nằm trong **Thêm thao tác**.
+:::
 
-- **Đặt hộp ngoài artboard.** Hộp được kéo qua mép khung vẫn hiển thị và chọn được. Mọi thứ bên ngoài khung đều mờ đi, và bóng của khung đánh dấu nơi tệp bắt đầu.
-- **Chỉ xuất artboard.** Mọi thứ bên ngoài khung, kể cả phần hộp vượt quá mép, đều bị cắt khỏi đầu ra điểm ảnh và vector.
-- **Thu nhỏ hơn mức Fit** để thấy mọi thứ bạn đã đặt bên ngoài.
-- **Đổi kích thước artboard** bằng cách thay đổi kích thước xuất. Các hộp giữ nguyên vị trí, để bạn có thể đặt lại khung bố cục quanh nội dung hiện có. Các hộp giữ nguyên vị trí.
+::: details Khổ in, kích thước bảng vẽ và độ mờ
+- **Để in**, đặt **Đơn vị** là `mm` trong thẻ **Khung vẽ** của Bảng kiểm tra, rồi đặt kích thước. Trang PDF có đúng kích thước đó. [Kích thước và đơn vị in](/info/exporting.html#size-and-print-units)
+- **Theo pixel**, trang PDF có 0,75 pt cho mỗi pixel, tức 96 pixel mỗi inch. Bảng vẽ được vẽ theo pixel nguyên, nên một trang A4 là 595,5 x 842,25 pt, lệch chưa đến nửa point so với A4.
+- PNG, JPEG và WebP dùng DPI của tài liệu khi đơn vị là đơn vị đo thật. Tài liệu theo pixel giữ nguyên kích thước pixel.
+- **Để đổi kích thước bảng vẽ**, hãy đổi kích thước xuất. Các hộp giữ nguyên vị trí.
+- Liên kết hoặc lệnh cũng đặt được kích thước. Quy tắc nằm trong [Cờ kích thước cho thiết kế](/info/cli-reference.html) và [một mẫu ở mọi kích thước](/info/cli-decks.html#one-template-any-size).
+- Độ mờ đi từ 0 đến 100. Trong tệp bạn viết tay, `opacity: 0.45` là chưa đến 1 phần trăm và gần như không vẽ gì, nên `lolly validate` và `lolly check` báo `design.layer.opacity-fraction`.
+:::
 
-![Sân khấu chỉnh sửa: artboard nổi bật ở giữa, thanh công cụ bên trái và HUD thu phóng ở góc](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.fc-toolbar%7Bopacity%3A1!important%7D&format=svg&walker=1&chrome=1&dark=1&filename=seq-studio-stage)
+<!--i:eti-sparkles-->
+## Mô tả một slide
 
-### Navigator và Inspector
+Nhấp chuột phải vào canvas và chọn **Slide mới từ bố cục…**. Gõ nội dung slide thành một câu, chẳng hạn:
 
-**Navigator** liệt kê từng artboard (dưới đề mục **Artboards**, hoặc **Slides** trong bộ trang) thành một nhóm **Layers** có thể gập. Chọn tên artboard để chuyển đến đó, hoặc mở rộng artboard để chọn hay đổi thứ tự các lớp. Các phím mũi tên di chuyển qua danh sách, và Left trở về đề mục artboard. **Pages** nhóm các artboard thành những trang có tên. Chọn trang chỉ thay đổi những artboard mà trình soạn thảo hiển thị.
+- Three reasons to join: fair prices, local growers, no waste
+- 40% of our energy now comes from the roof
 
-**Inspector** đưa các điều khiển văn bản hoặc ảnh của đối tượng được chọn lên đầu. Các chip tùy chọn dành cho lựa chọn nhanh, còn **Advanced** chứa chi tiết tạo kiểu. Trên điện thoại, Inspector và danh sách lớp dùng chung một bảng thả xuống từ dưới thanh trên, giống mọi công cụ khác. **Inspect** và **Layer/Page** trong thanh dưới mở bảng ở thẻ tương ứng. Kéo hoặc chạm tay nắm ở mép dưới của bảng để chuyển giữa dải chứa hai thẻ, nửa màn hình và gần toàn màn hình. Ở mức nửa màn hình, canvas bên dưới bảng hiển thị vùng chọn của bạn. Escape gấp bảng lại thành dải và giữ nguyên vùng chọn.
+Chọn một trong các bố cục trong danh sách, hoặc nhấn `Enter` để lấy bố cục đầu tiên. Chữ của bạn hiện ra theo bố cục và kiểu chữ của hệ thống thiết kế.
 
-![Phần Document của Inspector: các thẻ Selection và Canvas, tiếp đến Dimensions và Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
+::: details Thêm câu để thử và bố cục từ AI
+- Compare the bus routes. Old: 42 minutes, 2 changes. New: 25 minutes, no changes
+- Our history: opened 1968, moved to Leith 1990, went online 2012
 
-## Mô tả trang chiếu
+Bạn cũng có thể gõ tên một bố cục. Tính năng này dùng tiếng Anh và không cần mô hình AI.
 
-Nhấp chuột phải vào vùng vẽ, chọn **New slide from layout** rồi nhập một câu tiếng Anh. Nhấn Enter để đặt nội dung của bạn vào bố cục đầu tiên.
+Yêu cầu viết nội dung, như “explain what a heat pump does”, cần một mô hình mà máy tính hoặc trình duyệt của bạn đã có. Các bố cục đó mang dấu **AI**. Câu trả lời có con số hoặc địa chỉ bạn không gõ sẽ bị từ chối và Lolly không tải gì xuống cho việc này.
+:::
 
 <!--i:eti-crop-->
 ## Đổi kích thước, phóng to thu nhỏ và xoay
 
-Chọn đối tượng rồi kéo tay nắm để thay đổi kích thước, hoặc kéo tay nắm tròn bên dưới vùng chọn để xoay. Thao tác kéo kích thước dùng một trong hai chế độ:
+Kéo một tay cầm để đổi kích thước đối tượng. Kéo tay cầm tròn bên dưới để xoay đối tượng.
 
-- **Resize**, chế độ mặc định, chỉ thay đổi hộp. Văn bản xuống dòng lại theo kích thước mới, còn cỡ chữ, độ dày nét, bán kính góc và hiệu ứng không đổi.
-- **Scale** phóng to hoặc thu nhỏ đối tượng cùng nội dung: cỡ chữ, nét, bán kính góc, đổ bóng, làm mờ, đệm và khoảng cách đều thay đổi cùng mức.
+| Chế độ | Kéo kích thước làm thay đổi gì |
+|---|---|
+| **Đổi kích thước** (mặc định) | Cái hộp. Chữ xuống dòng lại, cỡ chữ và nét giữ nguyên. |
+| **Tỷ lệ**, nhấn `K` | Cái hộp và nội dung bên trong: cỡ chữ, nét, góc, bóng đổ, độ nhòe và khoảng cách. |
 
-Nhấn `K` để bật hoặc tắt Scale. Nếu không dùng bàn phím, chọn **Scale mode** trong menu Lolly, hoặc nhấn giữ (hay nhấp chuột phải) nút **Pointer** trên thanh công cụ rồi chọn **Scale**. Trên màn hình cảm ứng, thanh đối tượng cũng có công tắc Scale. Khi Scale bật, nút Pointer mang biểu tượng Scale và mỗi tay nắm có chấm ở giữa. `V` hoặc **Escape** trở về Resize và giữ nguyên vùng chọn. Mỗi tài liệu đều mở với Scale tắt, để không ai vô tình phóng to thu nhỏ nét. Mỗi tài liệu đều mở với Scale tắt.
+Nhấn `V` hoặc Escape để trở về Đổi kích thước. Nhấn `Shift+H` hoặc `Shift+V` để lật đối tượng.
 
-**Phóng to thu nhỏ theo con số.** Khi Scale bật hoặc đang chọn nhiều đối tượng, nhấp số hiển thị trên thanh đối tượng để mở popover **Scale**. Nhập phần trăm, chiều rộng hoặc chiều cao, chọn điểm cố định trên lưới 3 x 3 rồi chọn **Apply**. Mỗi lần phóng to thu nhỏ là một bước hoàn tác.
-
-**Nhiều đối tượng.** Vùng chọn gồm nhiều đối tượng có tay nắm ở cả cạnh và góc. Khi mọi đối tượng đều thẳng hoặc xoay theo bội của một phần tư vòng, và vùng chọn không chứa nhóm hay hình tròn, kéo góc sẽ tự do thay đổi chiều rộng và chiều cao. Trong các trường hợp khác, vùng chọn giữ tỷ lệ và số hiển thị thêm **Proportional**. Khi kéo, một nhãn nhỏ hiển thị kích thước, hoặc phần trăm trong chế độ Scale.
-
-**Lật vùng chọn.** Nhấp chuột phải và chọn **Flip horizontal** hoặc **Flip vertical**, hoặc nhấn `Shift+H` hay `Shift+V`. Các tệp SVG, PDF và PNG được xuất giữ nguyên phép lật.
-
-**Các phím giữ trong khi kéo** có hiệu lực khi bạn nhấn hoặc thả. Bảng phím tắt (`?`) cũng liệt kê các phím này.
-
-| Giữ | Đổi kích thước hoặc phóng to thu nhỏ | Xoay | Di chuyển |
+::: details Phím giữ trong lúc kéo
+| Giữ | Đổi kích thước hoặc tỷ lệ | Xoay | Di chuyển |
 |---|---|---|---|
-| **Shift** | Giữ tỷ lệ (Scale luôn giữ) | Xoay từng bước 15 độ | Không thay đổi |
-| **Alt** (Option) | Thao tác từ tâm | Xoay tự do | Tắt bắt dính và lưới |
+| **Shift** | Giữ tỷ lệ các cạnh (chế độ Tỷ lệ luôn giữ) | Xoay từng bước 15 độ | Không thay đổi |
+| **Alt** (Option) | Tính từ tâm | Xoay tự do | Tắt bắt dính và lưới |
 | **Cmd/Ctrl** | Tắt bắt dính và lưới | Xoay tự do | Tắt bắt dính và lưới |
 
-Khi không giữ phím nào, thao tác xoay bắt dính vào bội số 15 độ gần nhất khi cách mức đó không quá 4 độ. Artboard không xoay được và không có tay nắm xoay.
+Khi không giữ phím nào, góc xoay bắt dính vào mốc 15 độ gần nhất nếu lệch không quá 4 độ. Bảng vẽ không xoay được. Nhấn `?` để xem mọi phím tắt.
+:::
 
-::: details Tay nắm, vùng chộp và cảm ứng
-**Chộp bất cứ đâu trên cạnh.** Mỗi cạnh của vùng chọn là một dải đổi kích thước. Với chuột hoặc bút, còn có vùng xoay ngay bên ngoài mỗi góc. Con trỏ cho biết thao tác kéo sẽ làm gì. Nhấn vào dải hoặc vùng chỉ đổi kích thước hay xoay khi bạn bắt đầu kéo, nên nhấp thông thường vẫn để chọn. Đối tượng đã khóa không có tay nắm, dải hay vùng.
+::: details Đổi tỷ lệ theo con số hoặc nhiều đối tượng cùng lúc
+**Không có bàn phím**, chọn **Chế độ Tỷ lệ** trong menu Lolly, hoặc nhấn giữ nút **Con trỏ** và chọn **Tỷ lệ**. Trên màn hình cảm ứng, thanh đối tượng có nút Tỷ lệ. Tài liệu mới luôn mở ra với chế độ Tỷ lệ tắt.
 
-**Đối tượng nhỏ vẫn di chuyển được.** Với đối tượng có chiều ngang từ 25 điểm ảnh màn hình trở xuống, các tay nắm giữa ẩn đi và những tay nắm còn lại dịch ra ngoài đường viền một chút, nên nhấn vào đối tượng sẽ di chuyển nó. Từ 10 điểm ảnh trở xuống, các tay nắm góc cũng ẩn đi, còn đường mảnh giữ một tay nắm tại mỗi đầu. Nhấn ngay cạnh đường mảnh hoặc đối tượng rất nhỏ, ngoài các tay nắm, sẽ di chuyển đối tượng.
+**Theo con số.** Khi chế độ Tỷ lệ bật hoặc khi đang chọn nhiều đối tượng, nhấp vào kích thước trên thanh đối tượng. Gõ phần trăm, chiều rộng hoặc chiều cao, chọn điểm đứng yên rồi chọn **Áp dụng**.
 
-**Vùng chộp lớn.** Trên màn hình cảm ứng, mỗi vùng góc chiếm một phần tư chiều rộng và chiều cao của vùng chọn trên màn hình, trong khoảng 24 đến 44 điểm ảnh, còn mỗi vùng cạnh phủ phần giữa hai góc. Khi vùng chọn quá nhỏ, các vùng này chuyển ra ngoài đường viền. Vùng dưới con trỏ hoặc ngón tay được tô bóng. Để có cùng các vùng này khi dùng chuột hoặc bút, bật **Large grab areas** trong menu Lolly. Cài đặt được giữ trên thiết bị này.
+**Nhiều đối tượng.** Kéo góc sẽ đổi chiều rộng và chiều cao tự do khi mọi đối tượng đều đứng thẳng hoặc xoay chẵn 90 độ và phần đã chọn không có nhóm hay hình tròn. Trong các trường hợp khác, tỷ lệ được giữ nguyên và kích thước hiện **Theo tỷ lệ**.
+:::
 
-**Hai ngón tay trên vùng chọn.** Trên màn hình cảm ứng, đặt hai ngón tay lên đối tượng được chọn: chụm để phóng to thu nhỏ, vặn để xoay hoặc di chuyển cả hai ngón để di chuyển vùng chọn. Mỗi cử chỉ là một bước hoàn tác. Khi Scale bật, thao tác chụm cũng phóng to thu nhỏ nội dung; khi Scale tắt, thao tác chụm đổi kích thước theo tỷ lệ. Thao tác vặn bắt dính vào bội số 15 độ gần nhất khi ở gần, còn di chuyển bằng hai ngón không bao giờ bắt dính. Ngón đầu tiên phải chạm vùng chọn, ngón thứ hai phải chạm ngay sau đó, trên vùng chọn hoặc sát bên ngoài mép. Hai ngón ở bất kỳ nơi nào khác sẽ thu phóng và kéo chế độ xem, và hai ngón trên vùng chọn chứa artboard hoặc đối tượng đã khóa, phủ phần lớn chế độ xem hoặc vượt mép cũng vậy.
+::: details Tay cầm, vùng nắm và cảm ứng
+- **Cạnh và góc.** Kéo ở bất kỳ đâu dọc theo cạnh để đổi kích thước. Với chuột hoặc bút, kéo ngay bên ngoài góc để xoay. Đối tượng bị khóa không có tay cầm.
+- **Đối tượng nhỏ.** Tay cầm dời ra ngoài đường viền hoặc ẩn đi, nên nhấn vào đối tượng là di chuyển đối tượng.
+- **Vùng nắm lớn** trong menu Lolly cho chuột hoặc bút các vùng đổi kích thước rộng như trên màn hình cảm ứng. Cài đặt này chỉ có trên thiết bị này.
+- **Hai ngón tay trên đối tượng đã chọn**: chụm để đổi tỷ lệ, vặn để xoay hoặc di chuyển đối tượng. Khi chế độ Tỷ lệ tắt, chụm ngón tay đổi kích thước theo tỷ lệ. Đặt ngón đầu tiên lên đối tượng rồi nhanh chóng thêm ngón thứ hai.
+- **Hai ngón tay ở chỗ khác** thu phóng và di chuyển khung nhìn. Điều này cũng đúng với phần đã chọn có bảng vẽ hoặc đối tượng bị khóa, hoặc che gần hết khung nhìn.
 :::
 
 <!--i:eti-pen-tool-->
 ## Vẽ hình khối của riêng bạn
 
-Hộp, hình tròn và khung bo góc đáp ứng hầu hết bố cục. Với hình dạng khác, nút **Pen** trên thanh công cụ (hoặc `P`) bắt đầu chế độ vẽ. Bốn phím chuyển chế độ: `V` cho Pointer, `P` cho Pen, `Shift C` cho **Pencil** và `N` cho **Edit points**. Pointer luôn thoát khỏi chế độ vẽ.
+| Công cụ | Phím | Cách vẽ |
+|---|---|---|
+| **Bút** | `P` | Nhấp để đặt điểm. Nhấp và kéo để vẽ đường cong. |
+| **Bút chì** | `Shift C` | Kéo để vẽ tự do. Lolly làm mượt nét vẽ. |
+| **Chỉnh sửa điểm** | `N` | Kéo một điểm hoặc tay cầm. Nhấp vào đường cong để thêm điểm. |
+| **Con trỏ** | `V` | Ngừng vẽ. |
 
-- **Nhấp** để đặt điểm. Với loại đường cong mặc định, **nhấp và kéo** kéo tay nắm của điểm ra để tạo đường cong; giữ **Alt** khi nhấp để tạo góc gãy. Với các loại đường cong khác, mỗi điểm đều là góc và kéo không có tác dụng.
-- Giữ **Shift** khi nhấp để đặt đoạn mới ở góc là bội số của 15 độ tính từ điểm trước, tạo đường ngang, dọc và 45 độ. Shift cũng chia bước cho tay nắm bạn kéo ra.
-- Khi được đặt, các điểm bắt dính vào artboard, các hộp khác và các điểm khác trên đường dẫn. Alt tắt lưới khi bạn vẽ, và tắt lưới cùng bắt dính cạnh khi bạn kéo điểm về sau.
-- **Nhấp điểm đầu tiên** để khép kín hình. Để giữ hình vẽ mở, nhấn **Enter**, nhấp đúp hoặc đổi công cụ.
-- **Escape** trước tiên hủy hình đang vẽ, rồi thoát bút.
-- **Delete**, hoặc Undo (`⌘ Z` hay `Ctrl Z`), bỏ điểm cuối trong khi vẽ.
+Nhấp vào điểm đầu tiên để khép kín hình. Nhấn `Enter` để giữ đường hở. Bạn có thể di chuyển, tô màu, nhóm và căn chỉnh hình đã vẽ như mọi hộp khác.
 
-**Tiếp tục một đường dẫn mở.** Khi Pen bật, nhấn vào một trong hai đầu của đường dẫn mở để tiếp tục vẽ đường đó. Mỗi lần nhấp thêm một điểm sau đầu đó, hoặc trước điểm đầu tiên nếu bạn bắt đầu từ đầu đường. Enter giữ kết quả, còn Escape giữ đường dẫn như cũ. Đường dẫn vẫn là cùng một hộp với màu tô, nét và đầu mũi tên, và một lần hoàn tác đảo ngược thay đổi. Delete chỉ bỏ các điểm bạn đã thêm. Hình khép kín, đường gắn vào hộp và đường dẫn gồm nhiều phần không có đầu tự do.
+::: details Phím tắt của bút, bắt dính và đường hở
+- **Alt** khi nhấp tạo góc nhọn. **Shift** đặt đoạn mới theo bội số của 15 độ.
+- Điểm bắt dính vào bảng vẽ, các hộp khác và các điểm của chính đường đó. Alt tắt lưới trong lúc vẽ và cho phép đặt điểm tự do khi bạn kéo điểm sau này.
+- **Delete** hoặc Hoàn tác bỏ điểm cuối. **Escape** hủy hình đang vẽ, rồi thoát khỏi bút.
+- **Để vẽ tiếp một đường hở**, nhấn vào một trong hai đầu bằng Bút. Enter giữ các điểm mới, Escape để đường như cũ. Hình khép kín, đường gắn với hộp và đường gồm nhiều phần không có đầu tự do.
+- **Để tìm Bút chì** khi không có bàn phím, nhấn giữ nút **Bút**. Nét Bút chì kết thúc gần điểm bắt đầu sẽ tự khép kín.
+- **Để chỉnh sửa điểm**, nhấp đúp vào hình. Kéo một khung quanh nhiều điểm để chọn chúng. Một đường giữ ít nhất hai điểm. Chọn một tay cầm và nhấn Delete để biến phía đó của điểm thành góc.
+- Đường đầu tiên lấy màu tô và nét mà thương hiệu đặt cho đường vẽ. Các đường sau lấy kiểu bạn dùng gần nhất.
+:::
 
-**Vẽ tự do bằng Pencil.** Nhấn `Shift C`, hoặc nhấn giữ (hay nhấp chuột phải) nút **Pen** trên thanh công cụ rồi chọn **Pencil**. Nút hiện Pencil cho đến khi bạn chọn lại Pen. Pencil ghi nét khi bạn kéo. Khi bạn thả, Lolly làm mượt nét thành một số ít điểm có tay nắm Bezier. Các chỗ ngoặt gấp vẫn là góc, và đường cong cách nét bạn vẽ không quá vài điểm ảnh màn hình. Nét kết thúc gần điểm bắt đầu sẽ khép kín.
+::: details Các kiểu spline và góc
+**Kiểu spline** đặt loại đường cong đi qua các điểm.
 
-Đường dẫn Pen hoặc Pencil là một hộp thông thường: di chuyển, đổi kích thước, xoay, nhóm, căn chỉnh, đổi thứ tự xếp chồng, tô màu, đổ bóng hoặc làm mờ như mọi hộp khác. Đường dẫn đầu tiên dùng màu tô và nét dành cho đường dẫn của thương hiệu, còn mỗi đường sau dùng thiết lập bạn dùng gần nhất. Khi thương hiệu không đặt gì cho đường dẫn, đường mới có nét mang màu bạn đã dùng để vẽ, nên hình không bao giờ vô hình.
-
-**Chỉnh sửa lại các điểm.** Nhấp đúp vào hình, hoặc dùng **Edit points** trên thanh đối tượng. Kéo điểm để di chuyển, kéo tay nắm để đổi hướng đường cong, nhấp vào đường cong để chèn điểm hoặc kéo khung quanh nhiều điểm rồi nhấn Delete. Đường dẫn luôn giữ ít nhất hai điểm.
-
-- Giữ **Shift** khi kéo điểm để thay đổi góc theo từng bước 15 độ, đo từ điểm kế tiếp trên đường dẫn đang đứng yên. Giữ Shift khi kéo tay nắm sẽ xoay tay nắm theo từng bước quanh điểm của nó. Giữ Shift và nhấp vẫn thêm điểm hoặc tay nắm vào vùng chọn; việc chia bước bắt đầu khi bạn kéo.
-- Điểm được kéo bắt dính vào artboard, các hộp khác và các điểm khác của đường dẫn. Giữ Alt để đặt điểm tự do.
-- Nhấp vào tay nắm rồi nhấn **Delete** để kéo tay nắm về điểm của nó. Phía đó của điểm trở thành góc. Khi các điểm được chọn, Delete xóa các điểm.
-
-**Spline type** quyết định loại đường cong đi qua các điểm của bạn:
-
-| Loại | Tác dụng |
+| Kiểu | Tác dụng |
 |---|---|
-| **Smooth (auto)** | Mặc định. Tự đặt độ dài tay nắm, nên chỉ cần nhấp là có đường cong mượt. Tay nắm bạn đặt sẽ cố định hướng; đường cong vẫn tự đặt độ dài. |
-| **Bezier handles** | Bạn điều khiển mọi tay nắm, và chèn điểm không bao giờ làm dịch chuyển đường cong. |
-| **Through the points** | Đi qua mọi điểm, không có tay nắm. |
-| **B-spline** | Đi gần các điểm, không đi xuyên qua, tạo đường mềm hơn. |
-| **Straight lines** | Đường gấp khúc. |
+| **Mượt (tự động)** | Mặc định. Chỉ cần nhấp là có đường cong mượt. Tay cầm bạn đặt cố định hướng, còn đường cong tự đặt độ dài. |
+| **Tay cầm Bezier** | Bạn điều khiển mọi tay cầm. Điểm mới không bao giờ làm đường cong xê dịch. |
+| **Qua các điểm** | Đi qua mọi điểm, không có tay cầm. |
+| **B-spline** | Đi gần các điểm, cho đường mềm hơn. |
+| **Đường thẳng** | Nối các điểm bằng đoạn thẳng. |
 
-Chuyển đường dẫn hiện có sang loại tự đặt tay nắm sẽ hỏi trước, vì độ dài tay nắm bạn đã đặt sẽ mất. Khi đang vẽ, chuyển đổi áp dụng ngay và bỏ các tay nắm bạn đã kéo ra. Chuyển sang **Bezier handles** không làm mất gì. Trong khi vẽ, chuyển đổi có hiệu lực ngay và bỏ mọi tay nắm bạn đã kéo.
+Khi chuyển sang kiểu tự đặt tay cầm, độ dài tay cầm bạn đã đặt sẽ mất, nên Lolly hỏi trước nếu đường đã vẽ xong. Trong lúc vẽ, thay đổi có hiệu lực ngay.
 
-Mỗi điểm cũng mang quy tắc liên tục, thể hiện qua hình dạng: vuông cho **Corner** (các tay nắm di chuyển độc lập), tròn cho **Smooth** (các tay nắm luôn thẳng hàng) và tròn có vòng bao cho **Symmetric** (thẳng hàng và dài bằng nhau). Đặt quy tắc cho các điểm được chọn và đường cong cập nhật ngay.
-
-![Hai đường dẫn bút được kết xuất trực tiếp từ liên kết: đường cong chữ S có nét và một hình tự do khép kín được tô màu](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%5B%7B%22id%22%3A%22paper%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1080%2C%22h%22%3A1080%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23ffffff%22%7D%2C%7B%22id%22%3A%22curve%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A140%2C%22y%22%3A180%2C%22w%22%3A800%2C%22h%22%3A420%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%22%2C%22stroke%22%3A%22%234f84ba%22%2C%22strokeW%22%3A14%2C%22path%22%3A%221!cubic!0_.02!.85!!!.25!-.45!s_.5!.5!-.22!.32!.22!-.32!y_.98!.12!-.25!.45!!!s%22%7D%2C%7B%22id%22%3A%22blob%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A340%2C%22y%22%3A620%2C%22w%22%3A400%2C%22h%22%3A320%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23d1e7ff%22%2C%22stroke%22%3A%22%234f84ba%22%2C%22strokeW%22%3A6%2C%22fillRule%22%3A%22nonzero%22%2C%22path%22%3A%221!catmull-rom!1_.5!0_1!.42_.78!1_.22!1_0!.42%22%7D%5D&width=1440&height=900&dpi=192&waitMs=2600&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=pen-path-geometry)
-
-Đường dẫn đã vẽ được đưa vào liên kết chia sẻ như mọi hộp khác và kết xuất giống hệt từ dòng lệnh.
+Mỗi điểm có một quy tắc cho tay cầm. Điểm vuông là **Góc**, hai tay cầm di chuyển độc lập. Điểm tròn là **Mượt**, hai tay cầm thẳng hàng. Điểm tròn có vòng là **Đối xứng**, hai tay cầm thẳng hàng và dài bằng nhau.
+:::
 
 <!--i:eti-blend-->
 ## Kết hợp hình khối
 
-Chọn từ hai hình trở lên, nhấp chuột phải vào canvas (chạm hai ngón trên màn hình cảm ứng) rồi chọn:
+Chọn hai hình trở lên, nhấp chuột phải vào canvas và chọn một mục sau:
 
-- **Union** hợp nhất chúng thành một hình với màu tô và nét của hình trên cùng.
-- **Subtract** cắt bỏ mọi phần phía trên khỏi hình dưới cùng.
-- **Intersect** chỉ giữ phần giao nhau.
-- **Exclude** giữ mọi phần trừ phần giao nhau.
+| Chọn | Kết quả |
+|---|---|
+| **Hợp** | Một hình, theo màu của hình trên cùng |
+| **Trừ** | Hình dưới cùng, bị cắt bỏ mọi phần nằm trên |
+| **Giao** | Phần chồng lên nhau |
+| **Loại trừ** | Mọi thứ trừ phần chồng lên nhau |
 
-Ba thao tác khác dùng cho một hình. **Outline stroke…** biến nét thành đường viền được tô có cùng độ dày. **Offset path…** mở rộng đường viền ra ngoài hoặc thu vào trong nếu số âm. **Simplify** dựng lại đường dẫn với ít đoạn hơn mà vẫn giữ đường viền.
+::: details Chuyển nét thành đường viền, dịch đường dẫn, đơn giản hóa và quy tắc tô
+- **Chuyển nét thành đường viền…** biến nét thành hình tô kín có cùng độ dày.
+- **Dịch đường dẫn…** nới rộng đường viền, hoặc thu vào nếu nhập số âm.
+- **Đơn giản hóa** dựng lại đường với ít đoạn hơn.
+- **Quy tắc tô** trên bảng nét đặt cho các đường viền chồng nhau được tô kín (*non-zero*) hoặc tạo lỗ (*even-odd*).
 
-![Hình lưỡi liềm và vòng có lỗ thật, cả hai được tạo bằng Subtract](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%5B%7B%22id%22%3A%22paper%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1080%2C%22h%22%3A1080%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23ffffff%22%7D%2C%7B%22id%22%3A%22crescent%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A120%2C%22y%22%3A330%2C%22w%22%3A374%2C%22h%22%3A400%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%234f84ba%22%2C%22path%22%3A%221!cubic!1_.750491!.957645!-.128211!-.062578!-.065985!.027232!c_.534759!1!.076762!!-.295339!!c_0!.5!!.276142!!-.276142!c_.534759!0!-.295339!!.200102!!c_1.000984!.254923!-.09169!-.152161!-.021205!-.003239!c_.935829!.25!.022185!!-.221505!!c_.534759!.625!!-.207107!!.14459!c%22%7D%2C%7B%22id%22%3A%22ring%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A580%2C%22y%22%3A330%2C%22w%22%3A400%2C%22h%22%3A400%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%234f84ba%22%2C%22fillRule%22%3A%22nonzero%22%2C%22path%22%3A%221!cubic!1_1!.5!!-.276142!!.276142!c_.5!1!.276142!!-.276142!!c_0!.5!!.276142!!-.276142!c_.5!0!-.276142!!.276142!!c*1!cubic!1_.5!.7!-.110457!!.110457!!c_.7!.5!!.110457!!-.110457!c_.5!.3!.110457!!-.110457!!c_.3!.5!!-.110457!!.110457!c%22%7D%5D%26w%3D1080%26h%3D1080&width=1440&height=900&dpi=192&waitMs=2600&cropSelector=%23tool-canvas&walker=1&format=svg&filename=path-ops-boolean-result)
-
-Kết quả là đường dẫn mới gồm các đường cong Bezier thông thường mà bạn có thể sửa bằng bút. Loại spline ban đầu không được giữ lại. Điều khiển **Fill rule** trên bảng nét quyết định các đường bao chồng nhau được tô (*non-zero*) hay tạo lỗ (*even-odd*). Các thao tác từ chối thay vì phá hủy: yêu cầu lấy phần giao của hai hình không chồng nhau sẽ không thay đổi gì. Các thao tác không bao giờ phá hủy hình: lấy phần giao của hai hình không chồng nhau không thay đổi gì. Hộp văn bản và ảnh không có đường viền nên các thao tác bỏ qua chúng.
+Kết quả là một đường gồm các đường cong Bezier mà bạn chỉnh sửa được bằng bút. Kiểu spline ban đầu không còn. Hai hình không chồng nhau thì không có phần giao, nên không có gì thay đổi. Hộp văn bản và hộp ảnh không có đường viền nên bị bỏ qua.
+:::
 
 <!--i:eti-image-->
 ## Đồ lại ảnh
 
-Chọn một ảnh, nhấp chuột phải vào ảnh và chọn **Trace image…** để biến ảnh thành các hình khối có thể chỉnh sửa. Chọn thiết lập sẵn rồi nhấn **Trace**:
+Nhấp chuột phải vào ảnh, chọn **Vector hóa ảnh…** và chọn một thiết lập sẵn. Các hình được đưa vào thành một nhóm phía trên ảnh, còn ảnh giữ nguyên chỗ.
 
-- **Logo** tìm một vài màu phẳng và giữ cạnh sắc nét cùng các đường tròn và đường thẳng chuẩn. Logo từ chối ảnh có chuyển sắc hoặc tông màu ảnh chụp và cho biết lý do.
-- **Illustration** đồ lại nhiều màu thành các hình được tô, tranh màu phẳng hoặc ảnh đã giảm bậc màu.
-- **Line art** đồ lại các đường tối trên trang sáng thành hình màu đen.
-- **Centreline** đồ lại các đường tối thành nét đơn mà bạn có thể thay đổi độ dày.
+| Thiết lập sẵn | Phù hợp nhất với |
+|---|---|
+| **Logo** | Vài màu phẳng có cạnh sắc nét |
+| **Minh hoạ** | Tranh phẳng nhiều màu |
+| **Line art** | Nét đậm trên trang sáng, thành các hình màu đen |
+| **Centreline** | Nét đậm, thành nét có độ dày thay đổi được |
 
-Các hình được thêm thành một nhóm phía trên ảnh, còn ảnh giữ nguyên vị trí. Ẩn hoặc xóa ảnh để chỉ thấy các đường dẫn. Việc đồ lại chạy trên thiết bị của bạn dưới dạng tác vụ nền có nút Cancel, và không có gì được tải lên. Ảnh 1500 điểm ảnh thường mất từ một đến vài giây; ảnh chụp nhiều chi tiết mất lâu hơn.
-
-Việc đồ lại theo những gì hộp hiển thị, nên ảnh bị cắt (Cover) chỉ được đồ lại phần nhìn thấy. Các giới hạn sau được áp dụng:
-
-- Ảnh được thu nhỏ xuống tối đa 1500 điểm ảnh ở cạnh dài trước khi đồ lại, nên độ chính xác khi đặt cạnh là một phần nhỏ của kích thước đó, không phải kích thước gốc.
-- Mỗi lần đồ lại tạo tối đa 1,500 hình và 60,000 điểm. Ảnh chụp thường vượt giới hạn đó; khi đó Lolly Design thông báo và không thay đổi gì. Hãy thử Logo hoặc Line art, hoặc ảnh đơn giản hơn.
-- Chuyển sắc trở thành các dải màu phẳng, còn bóng mềm trở thành hình có cạnh sắc.
-- Bán kính góc, mặt nạ hình dạng và hiệu ứng trên hộp ảnh không được áp dụng cho các đường dẫn.
-- Cùng một ảnh và thiết lập sẵn luôn cho ra cùng các hình.
-
-<!--i:eti-hexagon-->
-## Nét
-
-Hộp, ảnh, artboard và đường dẫn bút đều có thể có nét: màu, độ dày và kiểu (liền, đứt hoặc chấm). Các hàng nét nằm dưới **Fill** trong Inspector, và nút **Stroke** trên thanh đối tượng mở chúng.
-
-**Position** đặt nét trên đường viền: **Inside**, **Centre** hoặc **Outside**. Theo mặc định, nét của hộp nằm bên trong để hộp giữ mép ngoài bạn đã vẽ. Nét của đường dẫn bút nằm giữa đường cong. Với nét ở giữa hoặc bên ngoài, màu tô, ảnh và văn bản nằm trong mép trong của nét, còn đường viền vùng chọn vẫn nằm trên mép hộp. Đường dẫn mở không có phía trong, nên nét luôn nằm giữa. Nét của artboard luôn nằm trong trang vì mép trang là mép xuất.
-
-**Nét cho từng cạnh.** Trên hình chữ nhật, hộp bo góc, hình viên thuốc hoặc artboard, công tắc cạnh độ dày hiện bốn độ dày: **Top**, **Right**, **Bottom** và **Left**. Đặt một cạnh thành 0 để ẩn cạnh đó, tạo đường phân cách hoặc gạch chân mà không cần hình thứ hai. Công tắc chỉ hiện hoặc ẩn bốn ô và không bao giờ đổi giá trị. Khi các cạnh khác nhau, độ dày hiển thị **Mixed**; nhập độ dày ở đó để đặt cho cả bốn cạnh. Mọi cạnh dùng chung màu, vị trí và kiểu. Góc bo uốn theo độ dày hai bên, như đường viền CSS. Hình elip, hình tròn và đường dẫn bút dùng một độ dày cho toàn bộ đường bao.
-
-::: details Cách mỗi định dạng lưu nét
-| Định dạng | Vị trí | Từng cạnh |
-|---|---|---|
-| SVG, PDF, PNG và các định dạng ảnh khác | Chính xác. Nét bên trong hoặc bên ngoài của đường dẫn bút được vẽ dày gấp đôi và cắt về một phía của đường viền. | Nét liền chính xác, dưới dạng một hình giữa mép ngoài và mép trong của nét. Nét đứt hoặc chấm được vẽ thành các đoạn dọc từng cạnh trong SVG và thành nét liền trong PDF. |
-| Penpot | Vị trí trong, giữa và ngoài được giữ dưới dạng căn chỉnh nét của Penpot. Artboard luôn là `inner`. | Penpot 2.19 trở lên đọc trực tiếp bốn độ dày. Penpot 2.18 dùng độ dày cạnh trên cho toàn bộ đường bao, còn Penpot 2.17 trở xuống từ chối tệp chứa độ dày cho từng cạnh. |
-| PowerPoint | PowerPoint vẽ đường nằm giữa mép hình. Centre chính xác. Outside đưa hình ra ngoài một khoảng bằng nửa độ dày, nên đường của PowerPoint nằm ngoài hộp. Inside giữ đường ở giữa do các bản xuất cũ ghi. | Nét trở thành hình riêng (vòng giữa mép ngoài và mép trong), nằm trên một hình không có đường viền. |
-| dotLottie | Nét Lottie nằm giữa, nên nét hộp ở ngoài hoặc đường dẫn bút có nét ở trong hay ngoài bị từ chối kèm thông báo. | Bị từ chối kèm thông báo. |
+::: details Giới hạn của việc vector hóa
+- Việc này chạy trên thiết bị của bạn và bạn có thể hủy. Ảnh 1500 pixel thường mất từ một đến vài giây. Ảnh chụp nhiều chi tiết mất lâu hơn.
+- Trước khi vector hóa, ảnh được thu nhỏ để cạnh dài tối đa 1500 pixel.
+- Mỗi lần tạo tối đa 1.500 hình và 60.000 điểm. Ảnh chụp thường vượt giới hạn đó và không có gì thay đổi. **Logo** cũng từ chối ảnh có chuyển màu hoặc tông màu ảnh chụp. Hãy thử Line art hoặc một ảnh đơn giản hơn.
+- Với ảnh đã cắt, chỉ phần nhìn thấy được vector hóa.
+- Chuyển màu trở thành các dải màu phẳng, bóng mềm trở thành hình có cạnh cứng.
+- Bán kính góc, mặt nạ hình và hiệu ứng trên hộp ảnh không được đưa vào.
 :::
 
-Nét bán trong suốt nằm giữa cho thấy trang qua nửa trong của nét, thay vì màu tô, trên canvas và trong mọi bản xuất. Tệp Penpot được nhập giữ căn chỉnh và độ dày từng cạnh của mỗi nét. `strokeAlign` và độ dày nét riêng của tệp Figma cũng được giữ lại.
+<!--i:eti-hexagon-->
+## Nét, chữ chuyển sắc và ảnh lát ô
 
-## Chuyển màu, viền chữ và họa tiết
+Các điều khiển này nằm trong Bảng kiểm tra khi bạn chọn một hộp.
 
-Với văn bản, chọn **Gradient** hoặc **Outline** trong bảng thuộc tính. Để lặp lại ảnh, chọn **Tile** trong **Image fit**.
+::: details Nét
+Hộp, ảnh, bảng vẽ và đường vẽ bằng bút đều có thể có nét với màu, độ dày và kiểu: liền, gạch hoặc chấm. Các điều khiển nằm dưới **Tô màu**, nút **Nét** trên thanh đối tượng mở chúng.
+
+**Vị trí** là **Bên trong**, **Giữa** hoặc **Bên ngoài**. Hộp bắt đầu với nét bên trong, đường vẽ bằng bút bắt đầu với nét ở giữa. Đường hở luôn có nét ở giữa và nét của bảng vẽ luôn ở bên trong.
+
+**Bốn độ dày.** Trên hình chữ nhật, hộp bo góc, hình viên thuốc hoặc bảng vẽ, nút bên cạnh độ dày hiện **Trên**, **Phải**, **Dưới** và **Trái**. Đặt một cạnh thành 0 để ẩn cạnh đó. Khi các cạnh khác nhau, độ dày hiện **Hỗn hợp** và con số gõ vào đó áp dụng cho cả bốn. Hình elip, hình tròn và đường vẽ bằng bút có một độ dày.
+
+Nét ở giữa có màu bán trong suốt để lộ trang qua nửa bên trong. Nét trong tệp Penpot và Figma giữ nguyên vị trí và bốn độ dày khi bạn nhập.
+:::
+
+::: details Chữ chuyển sắc, viền chữ và ảnh lát ô
+**Chữ chuyển sắc.** Chọn một lớp văn bản và nhấn **Gradient** bên cạnh **Màu** trong mục **Văn bản**. Kéo các điểm màu trên canvas, hoặc đặt trong bảng. **Không có gradient** trả lại màu phẳng. Gradient phủ cả khối văn bản.
+
+**Viền chữ.** **Đường viền** trong cùng mục nhận một màu và một độ dày. **Outline position** là **Bên ngoài** hoặc **Giữa**. Chữ chuyển sắc luôn có viền bên ngoài, trừ khi các từ hiện ra lần lượt trên dòng thời gian. Khi đó viền nằm ở giữa.
+
+**Ảnh lát ô.** Đặt **Vừa khít hình ảnh** thành **Tile** thì ảnh lặp lại trong cả hộp. **Tile width** là chiều rộng của một lần lặp tính bằng px, còn 0 dùng kích thước thật của ảnh. **Tile direction** lặp theo cả hai chiều, theo chiều ngang hoặc theo chiều dọc. **Vị trí hình ảnh** đặt chỗ cho ô đầu tiên. Video, hoạt ảnh Lottie và SVG động không lát ô được.
+
+Khi chế độ **Tỷ lệ** bật, đường viền và chiều rộng ô thay đổi theo đối tượng.
+:::
+
+::: details Nét trong từng định dạng tệp
+| Định dạng | Vị trí | Bốn độ dày |
+|---|---|---|
+| SVG, PDF, PNG và các ảnh khác | Chính xác. | Nét liền thì chính xác. Nét gạch hoặc chấm có gạch dọc từng cạnh trong SVG và là nét liền trong PDF. |
+| Penpot | Chính xác. Nét của bảng vẽ luôn ở bên trong. | Penpot 2.19 trở lên đọc được bốn độ dày. Penpot 2.18 vẽ độ dày của cạnh trên cho mọi cạnh. Penpot 2.17 trở về trước từ chối tệp. |
+| PowerPoint | Giữa và bên ngoài thì chính xác. Nét bên trong được vẽ ở giữa. | Nét trở thành một hình riêng. |
+| dotLottie | Nét bên ngoài của hộp, hoặc đường vẽ bằng bút có nét bên trong hay bên ngoài, bị từ chối kèm thông báo. | Bị từ chối kèm thông báo. |
+:::
+
+::: details Chữ chuyển sắc và ảnh lát ô trong từng định dạng tệp
+| Định dạng | Chữ chuyển sắc và viền | Ảnh lát ô |
+|---|---|---|
+| PNG và các ảnh khác | Như trên canvas. | Như trên canvas. |
+| SVG | Gradient trên chữ đã chuyển thành đường. Khi tắt **Convert paths**, chữ vẫn là văn bản. Gradient hình nón trở thành màu phẳng của lớp. | Một họa tiết, ảnh chỉ có một lần trong tệp. Ảnh vector vẫn là vector. |
+| PDF | Gradient vector và viền vector. | Mỗi lần lặp được đặt lên trang thành một ảnh. |
+| PowerPoint | Không phải thành phần chỉnh sửa được trong bản trình chiếu. | Không phải thành phần chỉnh sửa được trong bản trình chiếu. |
+:::
 
 <!--i:eti-box-->
 ## Cảnh 3D và công cụ bên trong thiết kế
 
-Hộp không chỉ chứa ảnh. Cảnh 3D hoặc công cụ giữ công thức thay vì ảnh đã kết xuất, nên hộp vẽ lại ở mọi kích thước và thời điểm mà tài liệu yêu cầu. Cập nhật nguồn sẽ đến mọi thiết kế dùng nguồn đó.
+Một hộp có thể chứa một công cụ. Cây cầu trong poster ở đầu trang này là ảnh trong công cụ Bộ lọc, bạn có thể đổi các chấm mà không cần rời poster.
 
 ### Cảnh 3D
 
-Chọn **3D scene** trong menu thêm của thanh công cụ rồi kéo để tạo khung. Lolly 3D Studio mở trên hộp mới, và các cài đặt của bạn ở đó được đưa về canvas. **Edit in 3D Studio** trong phần **3D scene** của Inspector mở lại studio. [Đặt cảnh trong Lolly Design](/info/3d-studio.html#place-a-scene-in-lolly-design) trình bày về áp phích, dòng thời gian, xuất và chia sẻ.
+Nhấn **Thêm hộp**, chọn **Cảnh 3D** và kéo ra một khung. Lolly 3D Studio mở ra trên hộp mới. **Chỉnh sửa trong 3D Studio** trong Bảng kiểm tra mở lại studio. [Đặt cảnh vào Lolly Design](/info/3d-studio.html#place-a-scene-in-lolly-design)
 
 ### Công cụ bên trong thiết kế
 
-Chọn **Image** trong menu thêm của thanh công cụ, kéo để tạo khung rồi chọn công cụ trên thẻ **Tools** của bộ chọn. Công cụ lấp đầy khung bằng các giá trị mặc định, và Inspector mở phần **Tool** chứa các điều khiển của công cụ. Thay đổi một trường và hộp cập nhật ngay sau đó, thành một bước hoàn tác. **Image fit** và **Image position** hoạt động như với mọi ảnh, còn **Replace with another tool or image** thay nội dung của hộp.
+Nhấn **Thêm hộp**, chọn **Hình ảnh** và kéo ra một khung. Chọn một công cụ trong thẻ **Công cụ** của bộ chọn. Các điều khiển của công cụ nằm trong mục **Công cụ** của Bảng kiểm tra.
 
-**Công cụ có chuyển động** phát bên trong hộp. Hình minh họa lặp sẽ lặp trên canvas, theo đầu phát khi dòng thời gian mở và xuất từng khung hình sang GIF, MP4 hoặc WebM. Khi công cụ khai báo độ dài vòng lặp, hộp nhận clip có độ dài đó, để video chứa các vòng lặp trọn vẹn. Clip bạn đã chỉnh thời gian giữ nguyên thời gian bạn đặt. Tắt chuyển động của công cụ biến hộp thành ảnh tĩnh.
+::: details Công cụ có chuyển động
+Công cụ lặp vòng sẽ lặp trên canvas, chạy theo đầu phát khi dòng thời gian mở và xuất từng khung hình.
+
+- Khi công cụ có độ dài vòng lặp, hộp có một clip dài đúng như vậy. Clip bạn đã chỉnh thời gian giữ nguyên thời gian của bạn.
+- Công cụ chỉ phát một lần, như Trích dẫn, có clip dài bằng phần xuất hiện và phần giữ yên.
+- Tắt chuyển động của công cụ để có ảnh tĩnh.
+- **Tốc độ**, **Cắt đầu vào** và **Độ dài** chỉnh thời gian của công cụ như mọi clip khác.
+- Video, GIF, APNG, WebP động và SVG giữ chuyển động. PNG, JPG, PDF và HTML cho thấy hình hoàn chỉnh. Nếu bạn đã di chuyển đầu phát, ảnh tĩnh lấy đúng thời điểm đó.
+- Bản xuất Lottie từ chối hộp này và nêu tên hộp.
+:::
 
 <!--i:eti-film-->
 ## Dòng thời gian (Sequence)
 
-**Sequence** là dòng thời gian của Lolly Design, gắn dưới artboard. Mỗi hộp có thể bắt đầu ở một thời điểm, chạy trong một khoảng thời gian và có hoạt ảnh khi xuất hiện và biến mất.
-
-Mẫu **Video** của Lolly Design bắt đầu bằng một chuỗi ngắn: hai thẻ văn bản có thời gian trên hàng chuỗi và một nền nhạc tạo bằng thuật toán bên dưới.
+Nhấn **Dòng thời gian** trên thanh công cụ. Mỗi hộp có thể bắt đầu vào một thời điểm, chạy trong một khoảng và có chuyển động lúc vào, lúc ra. Mẫu **Video** có một chuỗi cảnh ngắn kèm nhạc để bạn chỉnh sửa.
 
 ![Dòng thời gian Sequence: các điều khiển phát, thước, một làn phủ, hàng chuỗi có tính hút dính với các clip và chip chỗ nối, cùng dải Always on](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.tl-panel%7Bheight%3A252px!important%7D&cropSelector=.tl-panel&format=svg&walker=1&tolerance=0.03&dark=1&filename=seq-studio-timeline)
 
-Có hai loại hàng:
+- **Hàng chuỗi cảnh** giữ các clip nối liền nhau. Kéo một clip để đổi thứ tự.
+- **Các làn lớp phủ** chứa logo, chú thích hoặc tiêu đề theo thời gian riêng.
+- **Luôn bật** liệt kê các hộp không đặt thời gian.
 
-- **Hàng chuỗi** có tính hút dính. Các clip nối đuôi nhau, kéo một clip sẽ đổi thứ tự chuỗi và xóa một clip sẽ khép khoảng trống. Đây là trục chính.
-- **Các làn phủ** được bố trí tự do. Một dải thông tin ở phần dưới, logo hoặc chú thích nổi trên trục chính theo thời gian riêng, mỗi mục trong một làn riêng.
-- Bên dưới, **Always on** chứa các hộp không đặt thời gian, hiển thị xuyên suốt. Dấu `+` trên chip chuyển hộp vào làn; **Make always on** đưa hộp trở lại.
+Kéo một trong hai đầu clip để cắt ngắn. Nhấn `S` để tách clip tại đầu phát. [Trình biên tập chuỗi cảnh](/info/sequence-editor.html) nói về dựng phim và âm thanh, còn [Tạo chuyển động](/info/animating.html) nói về keyframe, chuyển động lò xo và máy quay.
 
-Khi dòng thời gian mở, Space và các phím mũi tên điều khiển đầu phát. Bố cục đã có thời gian tự động mở dòng thời gian.
+::: details Chuyển cảnh, lời thuyết minh và xuất video
+- **Chuyển cảnh.** **Animate in** và **Animate out** có các thiết lập sẵn như Mờ dần, Bật lên, Tăng, bốn kiểu trượt, thu phóng, nghiêng và xoay. Giữa hai clip trên hàng chuỗi cảnh, nhấn nút tròn ở chỗ nối và chọn **Cắt** hoặc **Chuyển mờ dần**.
+- **Độ dài, Cắt đầu vào và Tốc độ** (×0,25 đến ×4) nằm trong Bảng kiểm tra. Clip trên hàng chuỗi cảnh không có trường **Bắt đầu** vì thứ tự trên hàng đã quyết định điều đó.
+- **Tách** cần một clip đã đặt **Độ dài**, nên không thể tách nhạc nền của mẫu Video.
+- **Bắt dính vào cạnh** bật sẵn. Giữ Alt để kéo mà không bắt dính.
+- **Ghi.** Dòng thời gian ghi được lời thuyết minh hoặc video. Bản ghi được lưu thành tài sản của bạn và bắt đầu tại đầu phát.
+- **Xuất.** Lolly vẽ từng khung hình đúng thời điểm, nên máy chậm cũng không mất khung hình. Một chuỗi cảnh dài tối đa một giờ. GIF và PNG động giữ mọi khung hình trong bộ nhớ, nên chỉ hợp với clip ngắn. Bản xuất tĩnh lấy [khung hình tại đầu phát](/info/exporting.html#stills-from-a-timed-composition).
+- **track âm thanh** trong bảng xuất là một lớp nhạc nền riêng dưới cả clip.
+:::
 
-**Chỉnh sửa.** Kéo phần giữa của clip để di chuyển, kéo gần một trong hai đầu để cắt ngắn và nhấn **Split at playhead** (hoặc `S`) để chia làm hai. Để chia, clip phải có **Length** đã đặt và đầu phát phải nằm cách mép clip một chút, nên không thể chia một clip không có điểm kết thúc như nhạc nền. **Snap to edges** bật theo mặc định và bắt dính vào mép clip, đầu phát và các mốc giây tròn. Giữ Alt để kéo mà không bắt dính. Mỗi lần kéo là một bước hoàn tác, và bản xem trước khi kéo khớp với kết quả.
-
-Chọn một clip và Inspector cho phép chỉnh sửa tương tự bằng số: **Length**, **Trim in** (vị trí clip bắt đầu tính từ đầu nguồn), **Speed** từ ×0.25 đến ×4, **Animate in** và **Animate out** cùng thời lượng của chúng và **Mute clip**. Clip trên hàng từ tính không có trường **Start**, vì hàng quyết định thứ tự.
-
-**Transitions** là các thiết lập sẵn: Fade, Pop, Grow, Rise, Drop, bốn kiểu Slide, Zoom in và out, Tilt, Swoop, Spin, Drift hoặc **Cut (no animation)**. Khoảng cách thay đổi theo tỷ lệ của đối tượng, nên một thiết lập sẵn dùng được cho cả thẻ chiếm toàn khung hình lẫn huy hiệu nhỏ. Giữa hai clip trên hàng chuỗi, một **chip ở điểm nối** cho phép chọn **Cut** hoặc **Crossfade**. Mở lại chip để đặt **Length (ms)**, rồi nhấn **Done**. Với Crossfade, clip đầu phát qua điểm cắt và mờ dần đi trong khi clip tiếp theo hiện dần lên, cả trong bản xem trước lẫn trong tệp.
-
-**Âm thanh.** Clip **Audio** nằm trên dòng thời gian, có dạng sóng, chức năng cắt ngắn và tắt tiếng. Nhạc nền được tạo của mẫu Video được tổng hợp khi xuất, nên thanh của nó vẫn trơn và im lặng cho đến khi bạn kết xuất. Nhấn micro để **thu âm lời thuyết minh** vào dòng thời gian, có đếm nhịp vào và đồng hồ đo mức âm. Bản thu được lưu thành tài nguyên của riêng bạn tại đầu phát. Nút camera bên cạnh micro **ghi video** theo cách tương tự, cắt theo artboard, nên đồng nghiệp có thể thêm clip từ một liên kết được chia sẻ. Chọn clip có âm thanh để mở dải điều khiển của nó dưới dòng thời gian cho âm lượng, cân bằng trái phải, EQ, cao độ, chuẩn hóa và các hiệu ứng như **Voice cleanup**. Phần [Âm thanh](/info/sequence-editor.html#sound) trong hướng dẫn trình biên tập chuỗi trình bày dải này. **Audio track** trong bảng xuất là phần riêng: một lớp nhạc nền dưới toàn bộ clip, có tăng giảm âm dần và tự hạ âm lượng nền.
-
-![Dòng thời gian với clip nhạc được chọn: dải điều khiển của nó chạy dọc phía dưới với Speed, Fades, Volume, Pan, EQ, Pitch, Normalize volume và ô Effect](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fbx%3Dt1%252Ctext%252C200%252C140%252C1500%252C220%252C0%252Crect%252C16%252C%252C100%252C%252Ccontain%252Cnormal%252CVoiceover%252520session%252C%25257Bcolor.semantic.text%25257D%252C48%252Ccenter%252Cmiddle%252C500%252Csans%252C1.12%252C0%252Ctrue%252Cfalse%252C%252C%252C8%252Cnone%252C00000055%252C0%252C0%252C10%252Ccenter%252Cfalse%252C%252C%252C0%252Cnonzero%252C0%252C3.3%252C0%252C1%252Cnone%252Cnone%252C400%252C400%252Cfalse%252Cseq%252C%252Cround%252Cround%252C%252C0%252C0%252C0%252C0%252C%252C%252C%252C0%252Ctrue%252Cnone%252Cnone%252C%252Cfalse%252C%252C%252C%252C0%252C%252C%252Cfalse%252C%252C%252C%252C%252Cfalse%252Cfalse%252C%252C1%252C%252Cfalse%252C%252C60%252C%252C%252C1%257Ea1%252Caudio%252C200%252C500%252C400%252C80%252C0%252Crect%252C16%252C%252C100%252Czzfxm%25253A7%25253Alofi%252Ccontain%252Cnormal%252C%252C%25257Bcolor.semantic.text%25257D%252C48%252Ccenter%252Cmiddle%252C500%252Csans%252C1.12%252C0%252Ctrue%252Cfalse%252C%252C%252C8%252Cnone%252C00000055%252C0%252C0%252C10%252Ccenter%252Cfalse%252C%252C%252C0%252Cnonzero%252C0%252C3.3%252C0%252C1%252Cnone%252Cnone%252C400%252C400%252Cfalse%252C%252C%252Cround%252Cround%252C%252C0%252C0%252C0%252C0%252C%252C%252C%252C0%252Ctrue%252Cnone%252Cnone%252C%252Cfalse%252C%252C%252C%252C0%252C%252C%252Cfalse%252C%252C%252C%252C%252Cfalse%252Cfalse%252C%252C1.3%252C%252Cfalse%252C%252C60%252C%252C%252C1%26_sel%3Da1&width=1440&height=900&dpi=192&waitMs=5000&waitSelector=.tl-clip&css=.tl-panel%7Bheight%3A300px%21important%7D&cropSelector=.tl-panel&walker=1&format=svg&dark=1&filename=tl-audio-strip&drive=click%3Abutton%3Ahas-text%28%22Inspector%22%29)
-
-**Kết xuất.** Bản xuất chuyển động vẽ, giải mã và mã hóa từng khung hình tại thời điểm chính xác, nên tệp không phụ thuộc vào tốc độ máy của bạn. MP4 và WebM không có giới hạn khung hình trong thực tế. Độ dài dòng thời gian quyết định thời lượng trừ khi bạn nhập một giá trị. Content Credentials được đóng dấu như trên mọi bản xuất khác. Bản xuất ảnh tĩnh cho khung hình tại đầu phát, hoặc một bảng ảnh từ trường **Frames**; xem [Ảnh tĩnh từ bố cục có thời gian](/info/exporting.html#stills-from-a-timed-composition). Một chuỗi bị giới hạn ở một giờ. GIF và PNG động giữ mọi khung hình trong bộ nhớ, nên phù hợp với clip ngắn. **Record live** được ẩn ở đây để dùng kết xuất từng khung hình.
-
-**Khung hình chính, chiều sâu và camera.** Chuyển cảnh tạo hoạt ảnh cho clip khi clip xuất hiện và rời đi. Để đặt trạng thái của một hộp trong clip (trôi, mờ dần, làm mờ, nhấc khỏi trang rồi đặt trở lại), chọn clip và nhấn **+Keyframe**: hình thoi trong các công cụ của dòng thời gian, hình thoi trên thanh đối tượng của canvas hoặc **Shift+K** khi dòng thời gian có tiêu điểm. Vị trí đầu phát quyết định trạng thái mà lần chỉnh sửa tiếp theo của bạn ghi vào. Cũng các khung hình chính này tạo cho bố cục có thời gian một camera có thể tiến gần, lia và chuyển tiêu điểm. Hàm chuyển động có thể là một [lò xo](/info/animating.html#springs) hoặc đường cong do hệ thống thiết kế của bạn định nghĩa, và kéo các tay nắm trên khung hình chính về vị trí sẽ uốn cong [đường chuyển động](/info/animating.html#edit-the-motion-path) trên canvas. [Tạo hoạt ảnh](/info/animating.html) là hướng dẫn đầy đủ, còn [Trình biên tập chuỗi](/info/sequence-editor.html) trình bày vùng chọn, bóng mờ khung hình, chia, cắt ngắn và các dấu mốc.
-
-<!--i:eti-checklist-->
+<!--i:eti-circle-check-->
 ## Trước khi xuất
 
-Thẻ **Before you export** kiểm tra tài liệu trước khi bạn gửi tệp. Thẻ xuất hiện trong phần **Document** của Inspector và trong bảng xuất.
+Thẻ **Trước khi xuất** liệt kê chữ bị cắt mất, độ tương phản yếu, phông chữ không thể đưa vào tệp và màu nằm ngoài hệ thống thiết kế. Thẻ này nằm trong mục **Tài liệu** của Bảng kiểm tra và trong bảng xuất. Không phát hiện nào chặn **Tải xuống**.
 
-Thẻ đọc cấu trúc lớp đã lưu, rồi kiểm tra canvas đã ổn định để tìm văn bản bị cắt và độ tương phản của màu phẳng. Thẻ hỏi sổ đăng ký phông chữ dùng để chuyển chữ thành đường viền trong SVG và PDF xem mỗi đoạn chữ có dữ liệu phông chữ có thể nhúng hay không. Văn bản được [phông dự phòng](/info/fallback-fonts.html) vẽ trong bản xuất được tính là đã được hỗ trợ. Hệ chữ không có phông dự phòng, hoặc ký tự tiếng Trung, tiếng Nhật hay tiếng Hàn nằm ngoài các bộ ký tự mà những phông đó chứa, vẫn được báo cáo. Nền ảnh và nền chuyển sắc được liệt kê là những mục cần kiểm tra bằng mắt, không có điểm tương phản bịa ra.
+::: details Kiểm tra bố cục theo hệ thống thiết kế
+Trong bảng xuất, thẻ này so sánh màu, phông chữ và ảnh với hệ thống thiết kế của bạn. Một giá trị riêng có thể là chủ ý, còn ảnh từ ngoài hệ thống thiết kế là mục cần xem lại.
 
-### Kiểm tra bố cục theo hệ thống thiết kế
+Khi có màu hoặc phông chữ được gợi ý, nút tương ứng chỉ đổi đúng lớp đó và **Hoàn tác** đổi lớp trở lại. Lớp bị khóa, hoặc lớp bạn đã sửa sau đó, giữ nguyên giá trị. Gradient, hiệu ứng, nội dung của công cụ lồng bên trong và quyền sử dụng không được so sánh.
+:::
 
-Thẻ trong bảng xuất cũng so sánh bố cục với hệ thống thiết kế của bạn, ở đúng phiên bản hệ thống thiết kế mà bản kết xuất dùng. Nó kiểm tra màu được đặt trong thiết kế, bí danh token, lựa chọn phông chữ và id tài nguyên ảnh. Giá trị tùy chỉnh có thể là chủ ý, và ảnh nằm ngoài các tài nguyên thương hiệu đã khai báo là mục cần xem xét, không phải ảnh bị cấm.
+::: details Quy tắc nội bộ và tín hiệu cách viết
+**Quy tắc nội bộ.** Thẻ trong bảng xuất kiểm tra từng lớp theo các quy tắc trong hệ thống thiết kế, như độ đậm của chữ, cặp màu hoặc logo hợp với nền. Quy tắc bắt buộc cho cảnh báo, quy tắc khuyến nghị cho ghi chú. Quy tắc mà bản dựng này không kiểm tra được sẽ được ghi là chưa kiểm tra. [Quy tắc](/info/brand-studio.html#rules) liệt kê chúng và `lolly check` áp dụng cùng những quy tắc đó cho tài liệu đã lưu. Trong chương trình đối tác của Lolly Work, thẻ này còn kiểm tra logo của đối tác theo [bộ kit đối tác](/info/manage/partner-programmes.html#partner-kits).
 
-Khi có gợi ý màu hoặc phông chữ, nút của gợi ý đó thay đổi đúng lớp đó, và **Undo** khôi phục bản gốc. Gợi ý cũ không bao giờ ghi đè lớp đã khóa hoặc đã thay đổi kể từ lúc có gợi ý. Phép so sánh bỏ qua màu chuyển sắc, hiệu ứng, nội dung công cụ lồng bên trong, quyền sử dụng và chất lượng chủ quan. Không phép kiểm tra nào chặn Download.
+**Tín hiệu cách viết.** Thẻ này cho một mức (không có, yếu, đáng chú ý hoặc mạnh), một điểm trên 100 và tối đa ba cụm từ được đánh dấu. Điểm số đếm những kiểu câu thường gặp trong văn bản được tạo tự động. Đây chỉ là tín hiệu, không cho biết ai đã viết. **Mở văn bản trong Verify** cho kết quả đầy đủ. [Bằng chứng AI trong Lolly Verify](/info/verify-ai-evidence.html)
 
-### Quy tắc của tổ chức và dấu hiệu trong văn bản
+Các lớp ẩn không nằm trong cả hai phép kiểm tra. Agent trong tài liệu đang mở nhận cùng báo cáo này ([Agent trong tài liệu đang mở](/info/open-document-agents.html)).
+:::
 
-Thẻ trong bảng xuất cũng kiểm tra từng lớp theo các quy tắc của tổ chức trong hệ thống thiết kế của bạn, như độ đậm và căn chỉnh văn bản, các cặp màu được phê duyệt hoặc một logo trên mỗi bề mặt. Mỗi phát hiện hiển thị tên lớp phía trên quy tắc. Phát hiện vi phạm quy tắc bắt buộc là cảnh báo, còn phát hiện vi phạm quy tắc khuyến nghị là ghi chú. Phát hiện về logo đưa ra tên từng logo từ danh mục. Quy tắc mà bản dựng này chưa có bộ kiểm tra được liệt kê là chưa kiểm tra, không bao giờ là đã tuân thủ. [Quy tắc](/info/brand-studio.html#rules) liệt kê các quy tắc, và `lolly check` áp dụng cùng các quy tắc đó cho tài liệu đã lưu. Trong chương trình đối tác Lolly Work, thẻ cũng kiểm tra các dấu hiệu thương hiệu của công ty đối tác theo [bộ tài nguyên đối tác](/info/manage/partner-programmes.html#partner-kits) của họ và cho biết những gì không đo được.
-
-Cùng thẻ đó hiển thị dấu hiệu trong văn bản mà tài liệu vẽ: mức độ (không có, yếu, đáng chú ý hoặc mạnh), rồi câu nhận định của Lolly Verify với điểm trên thang 100 và tối đa ba cụm từ được đánh dấu, mỗi cụm kèm lớp chứa nó. **Open the text in Verify** đưa văn bản đó tới [Lolly Verify](/#/verify) để xem phân tích đầy đủ. [Bằng chứng AI trong Lolly Verify](/info/verify-ai-evidence.html) giải thích điểm số đánh giá những gì. Điểm số là dấu hiệu, không phải kết luận. Điểm số đếm các mẫu thường gặp trong văn bản được tạo tự động và không thể cho biết ai đã viết. Các lớp ẩn được bỏ qua trong cả hai phép kiểm tra, và thẻ cho biết có bao nhiêu lớp như vậy.
-
-Các phát hiện vi phạm quy tắc bắt buộc của tổ chức và dấu hiệu mạnh trong văn bản được tính vào tổng số mục "cần sửa" của thẻ. Các phát hiện mang tính khuyến nghị được tính là những điều cần biết. Phát hiện không bao giờ chặn thao tác: Download vẫn dùng được, và không có gì cần bỏ qua hay ghi nhận là ngoại lệ. Một tác nhân đang làm việc trong tài liệu mở nhận cùng báo cáo đó qua các công cụ trang web của nó ([Tác nhân trong tài liệu đang mở](/info/open-document-agents.html)).
-
-::: note Kiểm tra in cần một cờ tính năng
-Các phép kiểm tra in (tràn lề, độ phân giải, độ phủ mực và số bản tách màu) được thêm vào cùng thẻ khi bạn bật **Settings → Feature flags → Print preflight**. Trong các công cụ khác, thẻ chỉ xuất hiện khi bật cờ đó. [Xuất một tệp](/info/exporting.html) mô tả các phép kiểm tra in.
+::: details Phông chữ, chữ lớn và kiểm tra trước khi in
+- **Phông chữ.** Văn bản được vẽ bằng [phông dự phòng](/info/fallback-fonts.html) được tính là đủ phông. Hệ chữ không có phông dự phòng sẽ được báo. Văn bản trên ảnh hoặc gradient được liệt kê để bạn tự xem bằng mắt.
+- **Chữ lớn.** Với tiêu đề từ 48 px trở lên, thẻ trong bảng xuất báo các chữ không thẳng theo cạnh chung, khoảng cách không đều giữa các chữ và tiêu đề khó đọc ở kích thước ảnh thu nhỏ. Cả ba chỉ là lời khuyên.
+- **Kiểm tra cho bản in** (lề xén, độ phân giải, độ phủ mực và số bản in) có thêm trong thẻ khi bạn bật **Kiểm tra trước in** trong **Cài đặt**, dưới **Tùy chọn bổ sung**. Trong các công cụ khác, thẻ chỉ hiện khi cài đặt đó bật. [Xuất tệp](/info/exporting.html) mô tả chúng.
 :::
 
 <!--i:eti-monitor-->
 ## Trình chiếu
 
-Một tài liệu Lolly Design gồm các artboard là một bộ trang chiếu. Nhấn **Present** trên thanh trên và mỗi artboard trở thành một trang chiếu toàn màn hình, theo thứ tự các artboard trên canvas.
+Đặt menu bên cạnh tên tài liệu thành **Trang chiếu**, rồi nhấn **Trình chiếu**. Mỗi bảng vẽ trở thành một slide toàn màn hình. Mở slide này, thêm một bảng vẽ rồi trình chiếu.
 
-Nút hiển thị **Preview** cho đến khi **Design outcome** của tài liệu là **Slides**. Bộ trang chạy trên một bản sao của các artboard đã kết xuất, nên khi thoát bạn trở lại chỗ cũ.
+::: try afternoon-slide
+:::
 
-Mũi tên cạnh **Present** mở **Present from this slide**, **Speaker view**, **Present with camera**, **Narrate**, **Auto-advance slides**, **Loop the deck (kiosk)** và **Export slides as video**.
-
-| Phím | Chức năng |
+| Phím | Tác dụng |
 |---|---|
-| **Space**, `→`, **Page Down** | Bước hoặc trang chiếu tiếp theo (hoặc nhấp dải ở mép phải) |
-| `←`, **Page Up** | Quay lại (hoặc nhấp dải ở mép trái) |
-| **Home**, **End** | Trang chiếu đầu hoặc cuối |
-| `O` | Tổng quan: mọi artboard theo cách bạn sắp xếp trên canvas; nhấp một artboard để mở |
-| `S` | Chế độ xem diễn giả: trang chiếu hiện tại, trang chiếu tiếp theo, ghi chú và đồng hồ trong cửa sổ thứ hai |
-| `B` | Màn hình đen; nhấn phím bất kỳ để hiện lại trang chiếu |
-| `F` | Trở lại toàn màn hình |
-| `K` | Tạm dừng hoặc khởi động lại bộ trang ở chế độ kiosk |
-| **Escape** | Quay lại một cấp: từ tổng quan về bộ trang, từ bộ trang về trình soạn thảo |
+| **Phím cách** hoặc `→` | Bước hoặc slide tiếp theo |
+| `←` | Quay lại |
+| `S` | Chế độ xem người thuyết trình với slide tiếp theo, ghi chú và đồng hồ |
+| `O` | Tổng quan mọi slide |
+| `B` | Màn hình đen |
+| **Escape** | Trở về trình biên tập |
 
-Một thanh điều khiển nhỏ xuất hiện khi bạn di chuyển con trỏ và ẩn đi khi bạn dừng. Nếu trình duyệt chặn cửa sổ bật lên cho diễn giả, chế độ xem diễn giả mở thành một bảng trên bộ trang. Ghi chú thuộc về từng artboard và không bao giờ xuất hiện trên trang chiếu.
+::: details Các phím khác và thao tác vuốt trên màn hình cảm ứng
+Mũi tên bên cạnh **Trình chiếu** mở chế độ xem người thuyết trình, thuyết minh, tự động chuyển slide, vòng lặp cho kiosk và xuất video.
 
-Trên màn hình cảm ứng, vuốt trái để sang bước hoặc trang chiếu tiếp theo và vuốt phải để quay lại. Chuyển cảnh **Slide** hoặc **Fade** đi theo ngón tay và hoàn tất khi bạn thả tay. Chuyển cảnh **Cut**, **Morph** hoặc **Fly between artboards** phát trọn vẹn khi bạn thả tay. Một lần vuốt ngắn và chậm không thay đổi gì. Hộp trang web, điều khiển video, hộp có thể cuộn và văn bản được chọn giữ các cử chỉ riêng, nên thao tác vuốt không bao giờ bắt đầu trên chúng. Cuộn dọc và chụm để thu phóng vẫn hoạt động như thường. Khi giảm chuyển động, trang chiếu vẫn đổi nhưng không đi theo ngón tay.
+**Page Down** và **Page Up** cũng chuyển tới và lui, **Home** và **End** đến slide đầu và slide cuối. `F` trở lại toàn màn hình và `K` tạm dừng bản trình chiếu kiosk. Nếu trình duyệt chặn cửa sổ của người thuyết trình, chế độ xem này mở đè lên bản trình chiếu. Ghi chú không bao giờ hiện trên slide.
 
-- **Các bước hiện nội dung.** Nhấp chuột phải vào hộp và chọn **Reveal at step 1**, **2** hoặc **3** thay cho **Always visible**. Hộp xuất hiện khi bạn chuyển tới bước của nó. Các hộp có cùng số xuất hiện cùng lúc.
-- **Kiosk.** Đặt **Length** cho artboard và bộ trang dừng ở đó trong khoảng thời gian ấy, rồi chuyển tiếp, với một thanh tiến trình mảnh. Thêm `kiosk` vào liên kết để lặp lại bộ trang khi kết thúc, dùng cho màn hình thông tin.
-- **Các chồng trang chiếu phụ.** Nhấp chuột phải vào artboard và chọn **Stack under the previous slide** để biến nó thành một bước của trang chiếu đó. Chế độ tổng quan hiển thị một thẻ, và hàng **Stack** trong Inspector cho biết artboard thuộc trang chiếu nào.
-- **Morph.** Khi các trang chiếu liên tiếp đều chứa hộp có cùng tên **Morph match** (như `hero`), chuyển cảnh di chuyển, đổi kích thước và đổi màu hộp đó thay vì cắt cảnh. Chuyển cảnh **Morph** cho toàn bộ bộ trang làm tương tự với mỗi cặp khớp nhau.
-- **Thuyết minh.** **Speaker notes** của mỗi artboard có thể được đọc thành tiếng. Trong phần **Document** của Inspector, chọn một **Voice**, một giọng thứ hai tùy chọn để **Blend with**, **Speed** cùng **Lead-in** và **Tail** tính bằng mili giây. **Show captions when presenting** hiển thị các từ khi chúng được đọc. Giọng đọc chạy trên thiết bị của bạn. Cũng các ghi chú đó trở thành phần âm thanh của bản xuất video, âm thanh trang chiếu trong bản xuất PowerPoint và phim có thuyết minh trong một [gói SCORM](/info/create/exporting.html#scorm-course-packages).
+Vuốt sang trái để sang bước tiếp theo và sang phải để quay lại. Hộp trang web, điều khiển video, hộp có thể cuộn và văn bản đang chọn giữ thao tác riêng. Khi bật giảm chuyển động, slide đổi mà không trượt theo ngón tay.
+:::
 
-Bộ trang cũng là một liên kết. `?present` mở bộ trang và `s=` chọn trang chiếu: một vị trí, id artboard hoặc `id.step` cho một bước hiện nội dung. Địa chỉ đi theo trang chiếu hiện tại, nên liên kết bạn gửi sẽ mở đúng trang chiếu đó. [Tham số URL dành riêng](/info/url-parameters.html#what-happens-on-open) mô tả cả hai.
+::: details Hiện từng bước, biến hình, kiosk và thuyết minh
+- **Hiện từng bước.** Nhấp chuột phải vào một hộp và chọn **Hiện ra ở bước** 1, 2 hoặc 3. Các hộp cùng số hiện ra cùng lúc.
+- **Kiosk.** Đặt **Độ dài** cho một bảng vẽ thì bản trình chiếu tự chuyển sau khoảng thời gian đó. **Lặp lại bộ trang chiếu (kiosk)**, hoặc `kiosk` trong liên kết, cho bản trình chiếu chạy lại từ đầu khi hết.
+- **Xếp chồng.** Nhấp chuột phải vào một bảng vẽ và chọn **Xếp chồng dưới trang chiếu trước** để biến bảng vẽ đó thành một bước của slide trước.
+- **Biến hình.** Đặt cho một hộp cùng tên **Khớp Biến hình** trên hai slide. Hộp sẽ di chuyển, đổi kích thước và đổi màu giữa hai slide.
+- **Thuyết minh.** Lolly đọc to **Ghi chú người nói** của từng bảng vẽ, ngay trên thiết bị. Đặt **Giọng đọc**, giọng thứ hai để **Pha với**, **Tốc độ**, **Dẫn vào** và **Đuôi** trong mục **Tài liệu** của Bảng kiểm tra. **Hiện phụ đề khi trình chiếu** cho thấy lời đọc. Cùng những ghi chú đó trở thành âm thanh của video, âm thanh slide của tệp PowerPoint và phim trong [gói SCORM](/info/exporting.html#scorm-course-packages).
+:::
 
-**Present with camera** đặt hình camera của bạn, một logo và chú thích tên lên trên các trang chiếu, với điều khiển riêng tư và các cảnh đã lưu; xem [Trình chiếu với camera](/info/presenting.html). Một hộp **Web page** có thể nhận điều khiển từ thiết bị bấm chuyển trang trong buổi nói chuyện khi bạn bật **Make interactive** trong Inspector của nó. Ở bước **Focus on click** của hộp, Up và Down điều khiển trang web còn Next tiếp tục bộ trang. [Trang trực tiếp nhận điều khiển từ thiết bị bấm chuyển trang](/info/interactive-pages.html) trình bày các kiểu tiêu điểm, điểm dừng cuộn và phê duyệt trang web.
+::: details Liên kết tới một slide, máy ảnh của bạn và trang web trực tiếp
+- Thêm `?present` vào liên kết để mở bản trình chiếu và `s=` để chọn slide theo vị trí, id bảng vẽ hoặc `id.step`. Địa chỉ đổi theo slide bạn đang xem. [Tham số URL dành riêng](/info/url-parameters.html#what-happens-on-open)
+- **Thuyết trình với camera** đặt hình từ máy ảnh, logo và tên của bạn lên trên slide. [Thuyết trình với camera](/info/presenting.html)
+- Hộp **Trang web** nhận được nút bấm điều khiển khi **Bật tương tác** đang bật. [Trang trực tiếp nhận nút bấm điều khiển](/info/interactive-pages.html)
+:::
 
 <!--i:eti-map-pin-->
 ## Tiếp theo nên xem gì
 
-- **[Văn bản trong Lolly Design](/info/text-composition.html)**: chỉnh sửa văn bản trên canvas, cho bài viết chảy qua các khung và kiểu chữ.
-- **[Tạo hoạt ảnh](/info/animating.html)**: khung hình chính, chiều sâu, camera cảnh và các lớp Lift.
-- **[Lolly Chart](/info/chart.html)**: một bảng được vẽ thành biểu đồ vector, thống kê, 3-D hoặc điện ảnh, được hộp chứa như mọi công cụ khác.
-- **[Nhập một thiết kế](/info/design-import.html)**: mở tệp Figma, Penpot, Illustrator, InDesign, Affinity và DXF thành các hộp chỉnh sửa được, và dòng thời gian dựng phim thành một chuỗi.
-- **[Chia sẻ thiết kế kèm quy tắc](/info/create-a-tool.html)**: biến tài liệu Lolly Design thành một công cụ chỉ có những đầu vào bạn chọn.
-- **[Xuất một tệp](/info/exporting.html)**: định dạng, kích thước, đơn vị in và video.
+- [Văn bản trong Lolly Design](/info/text-composition.html): khung văn bản, cột và kiểu chữ.
+- [Nhập một thiết kế](/info/design-import.html): mở tệp Figma, Penpot, Illustrator, InDesign và Photoshop.
+- [Chia sẻ thiết kế kèm quy tắc](/info/create-a-tool.html): biến một thiết kế thành công cụ cho nhóm.
+- [Xuất tệp](/info/exporting.html): định dạng, kích thước và in.

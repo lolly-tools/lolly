@@ -2,105 +2,149 @@
 
 <a id="batch-and-multi-edit"></a>
 
-**Lolly Batch** membuat banyak versi satu reka bentuk, seperti kad dalam sedozen bahasa atau setiap saiz sepanduk. **Lolly Multi-edit** membuat satu perubahan, seperti tarikh atau tajuk baharu, pada beberapa reka bentuk tersimpan yang berbeza.
+**Lolly Batch** membuat banyak versi daripada satu reka bentuk, misalnya poster bagi setiap bandar. **Lolly Multi-edit** membuat satu perubahan, misalnya tarikh baharu, pada beberapa reka bentuk yang disimpan.
 
-Kedua-duanya berjalan pada peranti anda dan mengeksport melalui laluan render yang sama seperti alat.
-
-::: cols
-## Batch
-
-- Satu templat, banyak baris. Setiap baris ialah satu set input dan menghasilkan satu fail.
-- Isi baris dengan menaip, menampal daripada hamparan atau mengimport CSV.
-- Tiada had baris; 50 ditunjukkan setiap halaman.
-- Dibuka daripada **Lolly Batch** dalam pengepala Projects (`#/batch`).
-
-<a id="multi-edit"></a>
-## Lolly Multi-edit
-
-- Dua hingga lapan reka bentuk tersimpan yang berbeza, bersebelahan sebagai kad langsung.
-- Satu bar sisi menyunting input yang dikongsi, kemudian input setiap kad sendiri.
-- Setiap reka bentuk disimpan kembali ke tempat asalnya.
-- Dibuka daripada **Edit together** dalam bar pilihan Projects.
+::: try city-guangzhou city-dubai city-prague
 :::
+
+<a id="batch"></a>
 
 <!--i:eti-table-->
-<a id="make-many-versions-of-one-design"></a>
-
 ## Buat banyak versi satu reka bentuk
 
-Buka paparan **Projects** dan tekan **Batch** dalam pengepalanya. Grid bermula dengan satu baris. Pilih templat dalam baris itu, kemudian gandakan baris atau tampal data daripada hamparan. Apabila dibuka dari dalam folder, Batch mengembalikan anda ke folder itu.
-
-![Batch pada grid baharu: nama fail dan alat baris di sepanjang bahagian atas, dan senarai templat baris pertama terbuka pada alat yang boleh anda pilih](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
-
-**Isi baris.** Taip dalam sel atau tampal blok daripada Excel, Google Sheets atau hamparan lain. **Import CSV** menambah baris atau menggantikan kelompok. Apabila anda menampal ke dalam sel yang mengandungi tetapan eksport, Lolly bertanya input mana yang diisi oleh setiap lajur yang ditampal. **Export CSV** menulis keluar grid. Buka **Columns** di bawah grid untuk menunjukkan lebih banyak input, atau lebar, tinggi, unit dan DPI bagi setiap baris. Popover **Fill** lajur nombor, teks atau pilihan juga mempunyai bahagian **Design token** yang memautkan satu token merentas baris lajur itu ([Pautkan banyak dokumen serentak](/info/token-workflows.html#link-many-documents-at-once)).
-
-**Tetapkan output.** Bar alat menetapkan nama fail zip, **Default format**, unit dan DPI bagi setiap baris. Menu format ialah senarai berkumpulan panel eksport bagi format yang ditawarkan katalog dan disokong pelayar anda. Baris dengan format, saiz atau nama failnya sendiri mengekalkan tetapannya sendiri.
-
-**Render.** **Render all** mengeksport setiap baris ke dalam satu `.zip`. Apabila baris dipilih, **Render selected**, **Export selected CSV** dan **Print selected rows** bertindak pada baris itu sahaja. Kosongkan pilihan untuk bekerja pada seluruh kelompok semula. **Print sheet** menyusun baris pada helaian boleh cetak. **Batch activity** melaporkan setiap import dan render, dan boleh dilipat.
-
-**Simpan kelompok.** **Sessions** menyimpan setiap baris grid sebagai sesi kelompok bernama, tanpa mengira apa yang dipilih. Sesi dibuka semula daripada Projects. **Folders…** dalam menu yang sama membuka folder Projects sebagai baris, satu bagi setiap sesi tersimpan; setiap nama fail membawa laluan foldernya.
-
-::: details Memilih baris dan sel
-Pilih baris dengan kotak semaknya, atau Shift-klik kotak semak untuk memilih julat. Kotak semak pengepala memilih halaman semasa, dan **Select all *N* rows** turut mengambil baris pada halaman lain. Pilihan kekal apabila anda bergerak antara halaman. **Edit input**, **Duplicate** dan **Remove** bertindak pada baris terpilih, dan **Undo remove** memulihkan baris yang terakhir dialih keluar. Dari sel yang difokuskan, Shift+Space memilih baris itu dan Escape mengosongkan pilihan.
-
-Seret merentasi sel, Shift-klik sel atau gunakan kekunci Shift+Anak panah untuk memilih segi empat. **Copy cells**, atau Ctrl+C / Command+C, menyalin nilai untuk hamparan. Ctrl+A / Command+A dari sel yang difokuskan memilih setiap lajur yang kelihatan pada setiap halaman; dari kotak semak baris, pintasan yang sama memilih setiap baris. Memilih sel mengekalkan tanda semak pada baris yang ditandai. Klik dua kali sel atau tekan Enter untuk menyunting teksnya. Tampal segi empat daripada papan keratan, atau tampal satu nilai untuk mengisi setiap sel terpilih; sel kosong dan teks berbilang baris mengekalkan kedudukannya.
+::: steps
+- <!--i:eti-image--> **Pilih reka bentuk.** Dalam panel Eksport sesuatu alat, tekan **Make many versions**, atau buka [Lolly Batch](/#/batch) dan pilih templat.
+- <!--i:eti-table--> **Isi barisnya.** Taip, tampal sel daripada hamparan atau tekan **Import CSV**.
+- <!--i:eti-eye--> **Lihat satu baris.** Tekan ikon mata di sebelah templatnya.
+- <!--i:eti-download--> **Tekan Render.** Setiap baris dimuat turun dalam satu `.zip`.
 :::
 
-### Start from a recording
+![Helaian Batch dengan empat sijil, satu nama pada setiap baris](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
 
-Pilih bahagian rakaman audio atau video pada peranti anda.
+Untuk kempen merentas saluran, saiz dan bahasa, gunakan [Content Matrix dan Campaign Factory](/info/content-factory.html).
 
-**More actions → Start from a recording**
+::: details Isi baris daripada Excel, Google Sheets atau Airtable
+- **Tampal** satu blok sel, atau import fail `.csv` atau `.xlsx`. Import itu menambah baris atau menggantikan kelompok.
+- **Sambungkan helaian** dengan **Lagi tindakan**, kemudian **Connect sheet**, untuk Google Sheets, Airtable atau buku kerja.
+- **Lajur**, di bawah grid, menunjukkan lebih banyak input. Butang **Fill** pada lajur mengisi seluruh lajur, dan **Token reka bentuk** di situ menghubungkan warna atau saiz dengan token ([Hubungkan banyak dokumen sekali gus](/info/token-workflows.html#link-many-documents-at-once)).
+- Jika anda menampal ke dalam sel yang mempunyai tetapan eksport, Lolly bertanya input yang diisi oleh setiap lajur.
+:::
+
+::: details Tetapkan nama fail, format dan saiz
+**Tetapan eksport**, di sebelah **Render**, mengandungi nama fail ZIP, format lalai, unit dan DPI. Anda juga boleh mengeksport baris sebagai CSV di situ, atau menghantarnya ke helaian cetak.
+
+Buka **Lajur** untuk memberi setiap baris lebar, tinggi, unit dan DPI sendiri. Baris yang mempunyai format, saiz atau nama fail sendiri tidak menggunakan nilai lalai.
+:::
+
+::: details Memilih baris dan sel
+- **Baris.** Tandakan satu baris, atau Shift-klik kotak semak kedua untuk memilih julat. Kotak semak paling atas memilih halaman itu, dan **Select all *N* rows** menambah halaman lain. Kemudian gunakan **Apply to selected**, **Edit input**, **Pendua**, **Alih keluar**, **Export selected CSV** atau **Print selected rows**. **Undo remove** mengembalikan baris terakhir yang dialih keluar.
+- **Sel.** Seret, Shift-klik atau gunakan kekunci Shift+Anak panah. **Salin sel** (Ctrl+C atau Command+C) menyalinnya untuk hamparan. Satu nilai yang ditampal mengisi setiap sel yang dipilih.
+- **Kekunci.** Enter menyunting sel. Shift+Space memilih barisnya. Ctrl+A atau Command+A memilih setiap sel pada semua halaman, atau setiap baris jika ditekan pada kotak semak. Escape mengosongkan pilihan.
+:::
+
+::: details Simpan kelompok, atau buka folder sebagai baris
+**Sesi** menyimpan setiap baris grid sebagai satu kelompok dalam Projek. **Folders…**, dalam menu yang sama, membuka folder Projek dengan satu baris bagi setiap karya yang disimpan.
+:::
+
+::: details Gunakan tetapan yang sama sekali lagi
+Selepas muat turun, **Make another** dalam panel Eksport memberikan dua pilihan. **Same settings with a different file** mengekalkan tetapan output. **A different use for this piece** membuka reka bentuk dalam Batch untuk mengubah saiz atau formatnya.
+
+Untuk menyimpan persediaan dalam Batch, pilih baris dan buka **Lagi tindakan → Saved setups**, atau tekan **Alt+Shift+R**. Persediaan menyimpan versi templat, format, saiz, unit, DPI dan tetapan yang anda tandakan, tanpa kandungannya. **Pin** menyimpan sehingga sepuluh persediaan di sebelah sepuluh yang terkini.
+
+**Apply to selected** menunjukkan nama fail, saiz dan sampel sebelum anda merender. Jika satu baris gagal, **Cuba lagi** merender semula yang asal. Untuk menggunakan pembetulan, sunting baris itu dan pilih **Review corrected row**.
+:::
+
+::: details Batch, atau Render folder
+Untuk merender semula karya yang disimpan tanpa grid, pilih karya itu dalam Projek dan pilih **Render pilihan**, atau pilih **Render folder** ([Cari sesuatu yang anda simpan](/info/find-your-work.html#find-something-you-saved)).
+:::
+
+### Mulakan daripada rakaman
+
+Jadikan ceramah atau temu bual sebagai kad petikan dan audiogram.
+
+1. Pilih **Lagi tindakan**, kemudian **Start from a recording**, dan pilih fail audio atau video.
+2. **Main** setiap petikan dan tandakan yang hendak disimpan.
+3. Pilih **Quotes**, **Audiograms** atau kedua-duanya, kemudian **Tambah**. Setiap petikan menjadi satu baris.
+
+Semak nama dan nombor, kerana pengecaman pertuturan mungkin tersilap dengar.
+
+::: details Saiz fail, model pertuturan dan Content Credentials
+Lolly mencari petikan pada peranti anda. Kali pertama dijalankan, model pertuturan dimuat turun. Fail sehingga 250 MB boleh digunakan. Anak panah pada petikan menggerakkan permulaan dan penghujungnya satu perkataan setiap kali.
+
+Baris Quote membiarkan nama penutur kosong untuk anda isi. Baris Audiogram mempunyai kapsyen dan dirender sebagai MP4, dan klip bunyinya disimpan ke aset anda.
+
+Selagi **Content Credentials** ditandakan, setiap klip dan audiogram [merekodkan rakaman asalnya](/info/exporting.html#content-credentials-c2pa). Dalam terminal, gunakan [`lolly moments`](/info/cli-files.html#find-the-moments-in-a-recording).
+:::
 
 ### Colourway dan tema bagi setiap baris
 
-Setiap baris mengekalkan pilihan temanya sendiri: cerah atau gelap, dan colourway apabila sistem reka bentuk mempunyainya. Baris yang dibuka daripada Projects, folder atau kelompok tersimpan dirender dan dipratonton dengan pilihan semasa sesinya disimpan. Helaian cetakan, baris yang digandakan dan baris yang diisi mengekalkannya.
+Beri setiap baris skema warnanya sendiri, atau terang dan gelap, dalam lajur `_themes` pada CSV. Contohnya, `{"":"dark","colourway":"beach"}`. Grid belum mempunyai kawalan untuk ini. Baris daripada karya yang disimpan mengekalkan pilihan yang disimpan bersama karya itu.
 
-CSV membawa pilihan dalam lajur `_themes` selepas lajur saiz. Lajur itu mempunyai JSON yang sama seperti parameter pautan `_themes`, contohnya `{"":"dark","colourway":"beach"}`. Sel kosong, atau `{}`, bermaksud lalai sistem reka bentuk. Lajur itu ditulis hanya apabila ada baris yang mempunyai pilihan. Semasa import, sel yang bukan pilihan tema yang sah disenaraikan sebagai isu dan barisnya dirender dengan lalai.
+::: details Sel kosong, ralat dan terminal
+Sel kosong atau `{}` menggunakan tetapan lalai sistem reka bentuk. Sel yang tidak dapat dibaca oleh Lolly disenaraikan sebagai isu, dan barisnya menggunakan tetapan lalai.
 
-::: note Tetapkan pilihan baris dalam CSV
-Grid belum mempunyai kawalan untuk mengubah pilihan baris, jadi tetapkan pilihan itu dalam CSV atau dalam sesi tersimpan.
+Dalam terminal, `lolly batch rows.csv --document=card.json` membaca lajur yang sama.
+
+- Lajur `theme` menerima satu nama, seperti `beach` atau `dark`. Nama yang tiada dalam sistem reka bentuk menghentikan kelompok sebelum sebarang fail ditulis.
+- `--theme=<name>` atau `--_themes=<json>` terpakai pada setiap baris. Sel baris itu sendiri digunakan dahulu.
+- `--export=<format>` atau `--format=<format>` menetapkan format setiap baris. Sel `format` baris itu sendiri digunakan dahulu.
+- `--themes` tidak berfungsi dengan kelompok, kerana flag itu menulis satu fail bagi setiap tema.
 :::
 
 ### Bahasa untuk setiap baris
 
-Alat yang mencetak perkataannya sendiri, seperti Certificate, boleh menerima lajur `language` dengan kod bahasa pendek seperti `de`, `ja` atau `ar`. Setiap baris kemudian mencetak perkataan dan tarikhnya dalam bahasa itu. Baris bahasa Arab dan Urdu disusun dari kanan ke kiri. Sel kosong mengikut bahasa apl. Bahasa yang belum mempunyai terjemahan dalam Lolly dicetak dalam bahasa Inggeris, termasuk tarikh, jadi sijil tidak pernah separuh diterjemahkan.
+Alat yang mempunyai kata-katanya sendiri, seperti Certificate, boleh mempunyai lajur `language` dengan kod seperti `de`, `ja` atau `ar`. Kata-kata dan tarikhnya kemudian ditulis dalam bahasa itu. Bahasa Arab dan Urdu dibaca dari kanan ke kiri. Sel kosong menggunakan bahasa aplikasi, dan bahasa tanpa terjemahan dicetak dalam bahasa Inggeris.
 
-### Translate
+### Terjemahkan baris
 
-Tandakan baris dan pilih bahasa. Semak setiap salinan sebelum menerimanya.
+1. Tandakan baris dan tekan **Translate**.
+2. Pilih bahasa. Setiap baris mendapat satu salinan bagi setiap bahasa.
+3. Buka **Exceptions**. Betulkan draf dalam helaian, atau tekan **Accept**.
 
-**Translate → Exceptions → Accept**
+Chrome dan Edge pada komputer menulis draf pada peranti anda, dan teks anda tidak dihantar ke mana-mana. Dalam pelayar lain, salinan itu mengekalkan teks asal untuk diterjemahkan oleh orang.
 
-### Batch, atau Render folder
+::: details Apa yang diterjemahkan, dan bekerja dengan penterjemah
+Kali pertama sesuatu bahasa digunakan, bahasa itu dimuat turun ke pelayar.
 
-Untuk merender semula sesi yang telah anda simpan, pilih sesi itu dalam Projects dan gunakan **Render selection**, atau **Render folder** untuk seluruh folder. [Cari dan pulihkan kerja anda](/info/find-your-work.html#find-something-you-saved) meliputi kedua-duanya.
+Pautan, `{{placeholders}}`, nama dalam medan nama baris dan nama dalam bilik **Writing** sistem reka bentuk anda kekal seperti asal. Jadual di dalam baris, dan lapisan Design tanpa medan bernama, mengekalkan teks asal.
+
+**Exceptions** menyenaraikan draf yang belum diterima oleh sesiapa, nombor yang berubah dan teks yang terpotong atau terlalu kecil. Senarai ini tidak menemui teks yang menutupi perkara lain, jadi lihat juga pratontonnya.
+
+Untuk penterjemah, tekan **Translate** sekali lagi dan pilih **Eksport**. Penterjemah mengisi lajur terjemahan dalam CSV, dan **Import** memasukkan teks itu ke dalam baris yang sepadan.
+:::
+
+<a id="multi-edit"></a>
+
+<a id="lolly-multi-edit"></a>
 
 <!--i:eti-layers-->
 ## Sunting beberapa reka bentuk tersimpan bersama
 
-Tandai antara dua hingga lapan sesi tersimpan dalam **Projects** dan pilih **Edit together** daripada bar pilihan. Sesi itu dibuka bersebelahan sebagai kad langsung di `#/multi?s=<slot>,<slot>…`. Setiap kad ialah render sebenar sesinya dan menunjukkan apa yang akan dieksport.
+1. Dalam **Projek**, pilih dua hingga lapan reka bentuk yang disimpan dan pilih **Sunting bersama**. Dalam Batch, pilih baris dan pilih **Edit side by side**.
+2. Ubah input di bawah **Dikongsi**. Setiap reka bentuk yang mempunyai input itu berubah.
+3. Klik kad untuk mengubah reka bentuk itu sahaja.
+4. Tekan **Simpan semua**, atau **Muat turun semua** untuk satu `.zip`.
 
-Satu bar sisi mengawal semuanya:
+Setiap kad mengekalkan skema warnanya sendiri dan rupa terang atau gelapnya sendiri.
 
-- <!--i:sliders--> **Shared** muncul dahulu: setiap input yang diisytiharkan dengan cara yang sama oleh dua atau lebih sesi (id, jenis dan kekangan yang sama, peraturan yang digunakan grid kelompok untuk lajurnya). Perubahan pada kawalan bersama mencapai setiap sesi yang mengisytiharkan input itu, secara langsung pada setiap kad. Dua sesi alat yang sama berkongsi semuanya; dua alat berbeza hanya berkongsi input sepunya. Menu **Input actions** pada kad Shared memautkan token reka bentuk dalam setiap sesi yang mengisytiharkan input itu.
-- <!--i:document--> Di bawah kad Shared, **satu kad terlipat bagi setiap sesi** mengandungi semua input sesi itu sendiri, seperti dalam bar sisi alat itu sendiri, dengan blok eksport padat: **Format**, **W** / **H**, **Unit**, **DPI** dan **Download**. Download itu menyimpan sesi dahulu, kemudian merender fail dengan nama fail, format dan Content Credentials yang sama seperti yang dihasilkan oleh alat.
-- <!--i:search--> **Filter inputs…** di bahagian atas mengehadkan kawalan pada setiap kad serentak.
+::: details Input kongsi, satu reka bentuk dan langkah papan kekunci
+- **Dikongsi** mengandungi input yang sama pada dua reka bentuk atau lebih. Dua reka bentuk daripada satu alat berkongsi setiap input.
+- Setiap reka bentuk mempunyai kad berlipat sendiri dengan input lain, format, saiz dan **Muat turun**.
+- Klik teks, harga atau logo pada reka bentuk untuk pergi ke inputnya. **Alt+Klik** pergi ke input yang sama di bawah **Dikongsi**.
+- **Alt+ArrowUp** dan **Alt+ArrowDown** berpindah ke medan yang sama pada reka bentuk sebelumnya atau seterusnya.
+- **Tapis input…** menapis setiap kad sekali gus. **Tindakan input**, di bawah **Dikongsi**, menghubungkan token reka bentuk dalam setiap reka bentuk.
+- **Halaman** menyelak reka bentuk yang mempunyai beberapa halaman. **Play / Pause** dan garis masa menjalankan setiap video bersama-sama.
+:::
 
-Klik mana-mana kad (atau tekan Enter pada kad) untuk membuka kad bar sisi sesi itu. **Save all** menulis setiap sesi kembali ke slotnya sendiri. **Download all** menyimpan dahulu, kemudian merender set itu ke dalam satu zip, seperti **Render selection** dalam Projects, dan menawarkan kunci kata laluan pilihan.
-
-Setiap kad dilukis dengan pilihan tema sesinya sendiri, termasuk alat yang diletakkan dalam reka bentuk. Apl di sekeliling kad mengekalkan warnanya sendiri. **Save all**, muat turun, **Batch grid** dan **Send to Print Sheet** mengekalkan pilihan setiap sesi.
-
-### Had
-
-- **Lapan paling banyak.** Setiap kad memuatkan persekitaran masa jalannya sendiri secara langsung, dan lapan kad kekal responsif. Pautan yang meminta lebih banyak, atau sesi yang tidak lagi wujud, menyatakannya dan tidak memuatkan sebahagian sahaja.
-- **Pautan itu setempat.** Ia menamakan slot tersimpan anda sendiri dan membuka semula set itu pada peranti ini. Ia bukan pautan kongsi.
-- **Untuk jumlah yang lebih besar,** pilih **Edit as sheet** dalam bar pilihan yang sama. Ia membuka pilihan sebagai baris dalam grid kelompok (`#/batch?s=…`), tanpa had saiz dan tanpa peraturan alat yang sama. Folder dikecualikan daripada kedua-duanya: buka folder dalam grid dengan **Sessions → Folders…**, atau render folder dengan **Render folder** dalam Projects.
-- **Search tidak mencapai Lolly Multi-edit.** Ia satu-satunya paparan yang tidak diliputi bar carian.
+::: details Had
+- Lolly Multi-edit membuka sehingga lapan reka bentuk. Untuk lebih banyak, pilih **Sunting sebagai helaian** dalam Projek untuk membukanya sebagai baris dalam Batch.
+- Pautan `#/multi` hanya berfungsi pada peranti anda sendiri. Anda tidak boleh berkongsi pautan itu.
+- Folder tidak dibuka dalam Multi-edit. Bar carian tidak merangkumi Multi-edit.
+:::
 
 <!--i:eti-map-pin-->
 ## Ke mana selepas ini
 
-- **[Eksport fail](/info/exporting.html)**: format, saiz dan tetapan cetakan yang boleh digunakan setiap baris.
-- **[Templat](/info/templates.html)**: titik mula yang menghasilkan baris pertama yang baik.
-- **[Cari dan pulihkan kerja anda](/info/find-your-work.html)**: Projects, folder dan merender apa yang anda simpan.
+- [Eksport fail](/info/exporting.html)
+- [Templat](/info/templates.html)
+- [Cari dan pulihkan kerja anda](/info/find-your-work.html)

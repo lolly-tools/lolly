@@ -1,60 +1,46 @@
 # İlk dosyanı oluştur
 
-Bir web adresi için QR kodu indir ve daha sonra açıp değiştirebileceğin bir kopyasını kaydet. Hesap açman veya önceden bir şey kurman gerekmez.
+Bir alıntı kartını değiştir, görseli indir ve düzenleyebileceğin bir kopya sakla. Hesap açmadan başlayabilirsin.
 
-::: note Başlamadan önce
-Kodun açması gereken, `https://` ile başlayan web adresi elinde olsun.
-:::
-
-::: steps
-- <!--i:eti-pen--> **[Kodu oluştur](#make-the-code)** Adresini Lolly QR Code'a gir ve renklerini ayarla.
-- <!--i:eti-download--> **[Dosyayı indir](#download-the-file)** Ekran için PNG, baskı için SVG veya PDF dışa aktar.
-- <!--i:eti-folder-plus--> **[Düzenlenebilir bir kopya sakla](#keep-an-editable-copy)** Kodu daha sonra değiştirebilmek için işini kaydet.
+::: try pull-quote
 :::
 
 <!--i:eti-pen-->
-## Kodu oluştur
+## Metni değiştir
 
-1. [Lolly QR Code](/#/tool/qr-code?url=https%3A%2F%2Fexample.com) aracını aç. Denetimler önizlemenin yanında, telefonda ise üstünde yer alır. Önizleme, dosyanın nasıl olacağını gösterir.
-2. **URL** alanındaki örnek adresin tamamını kendi adresinle değiştir. Önizleme sen yazdıkça değişir.
-3. Kendi renklerinle eşleşmesi için **Module colour** ve **Background** ayarlarını yap. Aralarındaki kontrastı yüksek tut; yoksa telefonlar kodu okumakta zorlanır.
-4. **Modules** altındaki **Quiet zone**, 4 ile başlar. 4 veya daha yüksek tut. Telefon kamerası bu boş kenar alanını arar.
+1. Yukarıdaki kartı aç. Denetimler görselin yanında, telefonda ise üstünde durur.
+2. **Alıntı** alanındaki metnin yerine kendininkini yaz. Sen yazdıkça kart yeniden çizilir.
+3. **Phrase to emphasise** alanına alıntından birkaç kelime yaz.
+4. **Atıf** bölümünü aç, adı ve görevi değiştir.
+
+<!--i:eti-palette-->
+## Renkleri seç
+
+**Görünüm** bölümünü aç, bir **Stil** ve bir **Ground** seç. **Tasarım sistemi** bölümünde deneyebileceğin altı renk varyantı var. Her araçta kendi renklerini ve yazı tiplerini kullanmak için [kendi markanı ekle](/info/quickstart.html#put-your-brand-in).
 
 <!--i:eti-download-->
 ## Dosyayı indir
 
-1. Bilgisayarda denetimlerin altında, telefonda ekranın altında yüzen **Export | Save as** hapındaki **Export** düğmesine bas.
-2. Dosya adının yanındaki biçim menüsünü aç (başlangıçta **SVG** seçilidir) ve ekran veya mesaj için **PNG** seç. Baskı için aşağıdaki nota bak.
-3. **Download** düğmesine bas. Dosya, tarayıcının indirilenlerine gider. Dosya orada yoksa bkz. [İndirdiğin dosyayı bul](/info/find-your-work.html#find-a-file-you-downloaded).
+1. **Dışa aktar** düğmesine bas.
+2. Ekran veya mesaj için **PNG**, baskı için **PDF** seç.
+3. **Download PNG** düğmesine bas. Dosya indirilenler klasörüne gider.
 
-::: check Dosyayı paylaşmadan önce kodu tara
-İndirdiğin dosyayı bir ekranda aç ve kodu bir telefon kamerasıyla tara. Telefonunda oluşturduysan başka bir telefondan veya bilgisayar ekranından tara. Telefon, web adresini sunmalı.
-:::
-
-::: note Kod basılacaksa veya elle tutulacaksa
-Kodun her boyutta net kalması için **SVG** veya **PDF** seç. Kullanılacağı boyutta bir baskıyı test et. Kod aşınabilir veya ıslanabilirse **Modules** altındaki **Error correction** ayarını **High (30%)** yap; böylece hasarlı kod da okunabilir.
-:::
+Dosya klasörde yoksa [İndirdiğin bir dosyayı bul](/info/find-your-work.html#find-a-file-you-downloaded) bölümüne bak.
 
 <!--i:eti-folder-plus-->
 ## Düzenlenebilir bir kopya sakla
 
-Kodu daha sonra değiştirmek için işini de kaydet:
+**Dışa aktar**'ın yanındaki **Kaydet** düğmesine bas. Kartın artık ana ekrandaki **Projeler**'de. İstediğin zaman aç, metnini değiştir ve yeniden dışa aktar.
 
-1. **Save as**, ardından **Save** düğmesine bas. Export paneli açıkken **Save as** panelin içindedir. Panel kapalıyken **Export** yanındaki tiki kullan. Kod **My library** içine gider ve **Saved** mesajı **Open Projects** seçeneğini sunar.
-2. Bir dahaki sefere **Home** düğmesine bas ve **Projects** görünümünü aç (telefonda klasör simgesi). Kodun oradadır, adı **QR Code** olur. Aç, istediğini değiştir ve yeniden dışa aktar.
-
-[Sync](/info/sync.html) özelliğini açmadığın sürece kayıtlı işin bu cihazda, kullandığın tarayıcı veya uygulamada kalır. [İşini bul ve kurtar](/info/find-your-work.html), klasörleri, önceki sürümleri ve işini başka bir cihaza taşımayı anlatır.
+[Sync](/info/sync.html)'i açmadıkça kaydettiğin işler bu cihazda kalır. Klasörler ve önceki sürümler [İşini bul ve kurtar](/info/find-your-work.html) sayfasında.
 
 <!--i:eti-sparkles-->
 ## Diğer başlangıç projeleri
 
-- [Lolly Audiogram](/#/tool/audiogram), bir sesli notu hareketli dalga biçimi, kapakta sözlerin ve senin renklerinle bir videoya dönüştürür. Kaydı **Audio** alanına bırak, **Title** ekle, ardından **MP4** dışa aktar.
-- [Lolly Filter](/#/tool/filter), bir fotoğrafı poster için işler: basılı yarım ton noktaları, iki düz renk veya birkaç ton bloğu. **Image** altında fotoğrafı seç, bir **Effect** seç, ardından **PNG** ya da *vector* etiketli bir efektte **SVG** dışa aktar.
-- [Müzik üretici](/#/music), bir tür ve bir tohum değerinden parça besteler. Çalan parçayı beğenene kadar yuvarlak karıştırma düğmesine bas, ardından **Render** bölümünü aç ve bir M4A veya WAV dosyası indir. Yaptığın müziği, **Lolly ile yapılmış müzik (https://lolly.tools), CC BY 4.0** atfıyla ticari amaçla bile ücretsiz kullanabilirsin. [Müzik üretici kılavuzu](/info/music-generator.html) her denetimi gösterir ve [Ücretsiz arka plan müziği](/info/background-music.html) her türden bir örnek içerir.
+- <!--i:photos--> [Logonla bir QR kodu](/info/qr-codes.html).
+- <!--i:document--> [Bir kartvizit](/info/business-cards.html).
+- <!--i:pentool--> Bir sesli nottan [audiogram](/#/tool/audiogram): hareketli dalga biçimi ve başlığı olan bir video.
+- <!--i:palette--> Bir afiş için [fotoğraf filtresi](/#/tool/filter): yarı ton noktalar, iki düz renk veya ton blokları.
+- <!--i:music--> İstediğin türde [bir müzik parçası](/#/music); **Music made with Lolly (https://lolly.tools), CC BY 4.0** atfıyla ücretsiz kullanılır. [Ücretsiz arka plan müziği](/info/background-music.html) sayfasında her türden bir örnek var, [müzik üreteci kılavuzu](/info/music-generator.html) denetimleri açıklar.
 
-<!--i:eti-map-pin-->
-## Sırada
-
-- **Dosya yerine bağlantı gönder.** Dokunduğun her denetim sayfa adresindedir. Dışa aktarma panelindeki **Share**, aynı tasarımı başka birinin ekranında yeniden açan bir bağlantı verir. Kendi cihazından yüklediğin fotoğraf bağlantıyla taşınmaz. Bkz. [İşini paylaşma](/info/using.html#sharing-your-work).
-- **Renklerini ve yazı tiplerini bir kez ekle**; böylece her araç bunlarla başlar: [Hızlı başlangıç](/info/quickstart.html).
-- [Lolly'yi kullanma](/info/using.html), uygulamanın tam kılavuzudur. [Üretenler için Lolly](/info/creators.html), Lolly'nin başka neler ürettiğini gösterir.
+[Daha fazla örnek](/info/examples.html) · [İşini bağlantı olarak paylaş](/info/using.html#sharing-your-work) · [Lolly'yi kullanma](/info/using.html)

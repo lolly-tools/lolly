@@ -2,105 +2,149 @@
 
 <a id="batch-and-multi-edit"></a>
 
-**Lolly Batch** cria muitas versões de um design, como um cartão em uma dúzia de idiomas ou todos os tamanhos de um banner. **Lolly Multi-edit** faz uma alteração, como uma nova data ou título, em vários designs salvos diferentes.
+O **Lolly Batch** cria muitas versões de um design, como um pôster para cada cidade. O **Lolly Multi-edit** faz uma mudança, como uma nova data, em vários designs salvos.
 
-Ambos rodam no seu dispositivo e exportam pelo mesmo caminho de renderização das ferramentas.
-
-::: cols
-## Batch
-
-- Um template, muitas linhas. Cada linha é um conjunto de entradas e gera um arquivo.
-- Preencha as linhas digitando, colando de uma planilha ou importando um CSV.
-- Sem limite de linhas; 50 aparecem por página.
-- Abre em **Lolly Batch** no cabeçalho de Projects (`#/batch`).
-
-<a id="multi-edit"></a>
-## Lolly Multi-edit
-
-- De dois a oito designs salvos diferentes, lado a lado como cartões ao vivo.
-- Uma barra lateral edita as entradas que eles compartilham, depois as de cada cartão.
-- Cada design é salvo de volta no lugar de onde veio.
-- Abre em **Edit together** na barra de seleção de Projects.
+::: try city-guangzhou city-dubai city-prague
 :::
+
+<a id="batch"></a>
 
 <!--i:eti-table-->
-<a id="make-many-versions-of-one-design"></a>
-
 ## Crie muitas versões de um design
 
-Abra a visão **Projects** e pressione **Batch** no cabeçalho. A grade começa com uma linha. Escolha um template nessa linha e depois duplique a linha ou cole dados de uma planilha. Quando aberto de dentro de uma pasta, o Batch leva você de volta a essa pasta.
-
-![Batch em uma grade nova: o nome do arquivo e as ferramentas de linha no topo, e a lista de templates da primeira linha aberta nas ferramentas que você pode escolher](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
-
-**Preencha as linhas.** Digite em uma célula ou cole um bloco do Excel, Google Sheets ou outra planilha. **Import CSV** adiciona linhas ou substitui o lote. Quando você cola em uma célula que contém configurações de exportação, o Lolly pergunta qual entrada cada coluna colada preenche. **Export CSV** grava a grade em um arquivo. Abra **Columns** abaixo da grade para mostrar mais entradas, ou largura, altura, unidade e DPI por linha. O popover **Fill** de uma coluna de números, texto ou opções também tem uma seção **Design token** que vincula um token às linhas da coluna ([Vincular muitos documentos de uma vez](/info/token-workflows.html#link-many-documents-at-once)).
-
-**Defina a saída.** A barra de ferramentas define o nome do arquivo zip, o **Default format**, as unidades e o DPI para todas as linhas. O menu de formatos é a lista agrupada do painel de exportação com os formatos que o catálogo oferece e seu navegador suporta. Uma linha com formato, tamanho ou nome de arquivo próprio mantém sua configuração.
-
-**Renderize.** **Render all** exporta todas as linhas para um único `.zip`. Com linhas selecionadas, **Render selected**, **Export selected CSV** e **Print selected rows** agem apenas nessas linhas. Limpe a seleção para voltar a trabalhar no lote inteiro. **Print sheet** organiza as linhas em uma folha para impressão. **Batch activity** informa cada importação e renderização, e pode ser recolhido.
-
-**Guarde o lote.** **Sessions** salva todas as linhas da grade como uma sessão de lote nomeada, seja qual for a seleção. A sessão reabre em Projects. **Folders…** no mesmo menu abre uma pasta de Projects como linhas, uma por sessão salva; cada nome de arquivo inclui o caminho da sua pasta.
-
-::: details Selecionar linhas e células
-Selecione linhas pelas caixas de seleção, ou clique em uma caixa com Shift para selecionar um intervalo. A caixa de seleção do cabeçalho seleciona a página atual, e **Select all *N* rows** inclui também as linhas de outras páginas. As seleções se mantêm quando você muda de página. **Edit input**, **Duplicate** e **Remove** agem nas linhas selecionadas, e **Undo remove** restaura as últimas linhas removidas. Com o foco em uma célula, Shift+Space seleciona aquela linha e Escape limpa a seleção.
-
-Arraste sobre as células, clique em uma célula com Shift ou use Shift+teclas de seta para selecionar um retângulo. **Copy cells**, ou Ctrl+C / Command+C, copia os valores para uma planilha. Ctrl+A / Command+A com o foco em uma célula seleciona todas as colunas visíveis em todas as páginas; com o foco na caixa de seleção de uma linha, o mesmo atalho seleciona todas as linhas. Selecionar células mantém as linhas marcadas. Dê um clique duplo em uma célula ou pressione Enter para editar seu texto. Cole um retângulo da área de transferência, ou cole um valor para preencher todas as células selecionadas; células em branco e texto com várias linhas mantêm suas posições.
+::: steps
+- <!--i:eti-image--> **Escolha um design.** No painel de exportação de uma ferramenta, pressione **Make many versions** ou abra o [Lolly Batch](/#/batch) e escolha um modelo.
+- <!--i:eti-table--> **Preencha as linhas.** Digite, cole células de uma planilha ou pressione **Importar CSV**.
+- <!--i:eti-eye--> **Veja uma linha.** Pressione o olho ao lado do modelo dela.
+- <!--i:eti-download--> **Pressione Renderizar.** Todas as linhas são baixadas em um único `.zip`.
 :::
 
-### Start from a recording
+![Uma planilha do Batch com quatro certificados, um nome em cada linha](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
 
-Escolha trechos de uma gravação de áudio ou vídeo no dispositivo.
+Para uma campanha em vários canais, tamanhos e idiomas, use [Content Matrix e Campaign Factory](/info/content-factory.html).
 
-**More actions → Start from a recording**
+::: details Preencher linhas a partir do Excel, Google Sheets ou Airtable
+- **Cole** um bloco de células ou importe um arquivo `.csv` ou `.xlsx`. A importação adiciona linhas ou substitui o lote.
+- **Conecte uma planilha** com **Mais ações** e depois **Connect sheet**, para Google Sheets, Airtable ou uma pasta de trabalho do Excel.
+- **Colunas**, abaixo da grade, mostra mais campos. O botão **Preenchimento** de uma coluna preenche a coluna inteira, e **Token de design** vincula ali uma cor ou um tamanho a um token ([Vincular muitos documentos de uma vez](/info/token-workflows.html#link-many-documents-at-once)).
+- Se você colar em uma célula com configurações de exportação, o Lolly pergunta qual campo cada coluna preenche.
+:::
+
+::: details Definir nomes de arquivo, formatos e tamanhos
+**Configurações de exportação**, ao lado de **Renderizar**, tem o nome do arquivo ZIP, o formato padrão, as unidades e o DPI. Ali você também pode exportar as linhas como CSV ou enviá-las a uma folha de impressão.
+
+Abra **Colunas** para dar a cada linha largura, altura, unidade e DPI próprios. Uma linha com formato, tamanho ou nome de arquivo próprio não usa os padrões.
+:::
+
+::: details Selecionar linhas e células
+- **Linhas.** Marque uma linha ou use Shift e clique em uma segunda caixa de seleção para marcar um intervalo. A caixa do topo seleciona a página, e **Select all *N* rows** inclui as outras páginas. Depois use **Apply to selected**, **Edit input**, **Duplicar**, **Remover**, **Export selected CSV** ou **Print selected rows**. **Undo remove** traz de volta as últimas linhas.
+- **Células.** Arraste, use Shift e clique ou use Shift e as setas. **Copiar células** (Ctrl+C ou Command+C) as copia para uma planilha. Um único valor colado preenche todas as células selecionadas.
+- **Teclas.** Enter edita uma célula. Shift+Espaço seleciona a linha dela. Ctrl+A ou Command+A seleciona todas as células de todas as páginas ou, a partir de uma caixa de seleção, todas as linhas. Escape limpa a seleção.
+:::
+
+::: details Salvar um lote ou abrir uma pasta como linhas
+**Sessões** salva todas as linhas da grade como um lote em Projetos. **Folders…**, no mesmo menu, abre uma pasta de Projetos com uma linha para cada peça salva.
+:::
+
+::: details Usar as mesmas configurações de novo
+Depois de um download, **Make another** no painel de exportação tem duas opções. **Same settings with a different file** mantém as configurações de saída. **A different use for this piece** abre o design no Batch para mudar o tamanho ou o formato.
+
+Para salvar uma configuração no Batch, selecione linhas e abra **Mais ações → Saved setups** ou pressione **Alt+Shift+R**. Uma configuração guarda a versão do modelo, o formato, o tamanho, a unidade, o DPI e as opções que você marcar, sem o conteúdo. **Pin** mantém até dez configurações ao lado das dez mais recentes.
+
+**Apply to selected** mostra os nomes de arquivo, os tamanhos e amostras antes de renderizar. Se uma linha falhar, **Tentar novamente** renderiza o original de novo. Para usar uma correção, edite a linha e escolha **Review corrected row**.
+:::
+
+::: details Batch ou Renderizar pasta
+Para renderizar de novo peças salvas sem uma grade, selecione-as em Projetos e escolha **Renderizar seleção** ou escolha **Renderizar pasta** ([Encontrar algo que você salvou](/info/find-your-work.html#find-something-you-saved)).
+:::
+
+### Comece por uma gravação
+
+Transforme uma palestra ou entrevista em cartões de citação e audiogramas.
+
+1. Escolha **Mais ações**, depois **Start from a recording** e selecione um arquivo de áudio ou vídeo.
+2. Use **Reproduzir** em cada trecho e marque os que quer manter.
+3. Escolha **Quotes**, **Audiograms** ou os dois e depois **Adicionar**. Cada trecho vira uma linha.
+
+Confira nomes e números, porque o reconhecimento de fala pode se enganar.
+
+::: details Tamanho do arquivo, modelo de fala e Content Credentials
+O Lolly encontra os trechos no seu dispositivo. Na primeira vez, ele baixa o modelo de fala. Funcionam arquivos de até 250 MB. As setas em um trecho movem o início e o fim uma palavra por vez.
+
+Uma linha do Quote deixa em branco o nome de quem fala, para você preencher. Uma linha do Audiogram tem legendas e é renderizada como MP4, e o clipe de som dela é salvo nos seus ativos.
+
+Enquanto **Content Credentials** está marcado, cada clipe e cada audiograma [registra de qual gravação veio](/info/exporting.html#content-credentials-c2pa). Em um terminal, use [`lolly moments`](/info/cli-files.html#find-the-moments-in-a-recording).
+:::
 
 ### Variações de cores e temas por linha
 
-Cada linha mantém suas próprias escolhas de tema: claro ou escuro, e uma variação de cores quando o sistema de design oferece opções. Uma linha aberta de Projects, de uma pasta ou de um lote salvo é renderizada e exibida na prévia com as escolhas usadas ao salvar sua sessão. A folha de impressão, uma linha duplicada e uma linha preenchida mantêm essas escolhas.
+Dê a cada linha uma variação de cor própria, ou claro e escuro, na coluna `_themes` do CSV. Por exemplo, `{"":"dark","colourway":"beach"}`. A grade ainda não tem um controle para isso. Uma linha que vem de uma peça salva mantém as escolhas com que a peça foi salva.
 
-Um CSV leva as escolhas em uma coluna `_themes` depois das colunas de tamanho. A coluna tem o mesmo JSON do parâmetro de link `_themes`, por exemplo `{"":"dark","colourway":"beach"}`. Uma célula em branco, ou `{}`, significa os padrões do sistema de design. A coluna só é gravada quando alguma linha tem escolhas. Na importação, uma célula que não contém escolhas de tema válidas é listada como um problema e sua linha é renderizada com os padrões.
+::: details Células em branco, erros e o terminal
+Uma célula em branco ou `{}` usa os padrões do sistema de design. Uma célula que o Lolly não consegue ler aparece como problema, e a linha dela usa os padrões.
 
-::: note Defina as escolhas de uma linha no CSV
-A grade ainda não tem controle para mudar as escolhas de uma linha, então defina-as no CSV ou na sessão salva.
+Em um terminal, `lolly batch rows.csv --document=card.json` lê a mesma coluna.
+
+- Uma coluna `theme` recebe um nome, como `beach` ou `dark`. Um nome que o sistema de design não tem interrompe o lote antes de gravar qualquer arquivo.
+- `--theme=<name>` ou `--_themes=<json>` vale para todas as linhas. A célula da própria linha é usada primeiro.
+- `--export=<format>` ou `--format=<format>` define o formato de todas as linhas. A célula `format` da própria linha é usada primeiro.
+- `--themes` não funciona com um lote, porque grava um arquivo para cada tema.
 :::
 
 ### Um idioma para cada linha
 
-Uma ferramenta que imprime seu próprio texto, como Certificate, pode receber uma coluna `language` com um código curto de idioma, como `de`, `ja` ou `ar`. Cada linha então imprime seu texto e sua data nesse idioma. Linhas em árabe e urdu são dispostas da direita para a esquerda. Uma célula em branco segue o idioma do app. Um idioma para o qual o Lolly ainda não tem tradução imprime em inglês, inclusive a data, para que um certificado nunca fique traduzido pela metade.
+Uma ferramenta com textos próprios, como Certificate, pode ter uma coluna `language` com um código como `de`, `ja` ou `ar`. Os textos e a data ficam então nesse idioma. Árabe e urdu são lidos da direita para a esquerda. Uma célula em branco usa o idioma do app, e um idioma sem tradução sai em inglês.
 
-### Translate
+### Traduza as linhas
 
-Marque as linhas e escolha os idiomas. Revise cada cópia antes de aceitar.
+1. Marque as linhas e pressione **Translate**.
+2. Escolha os idiomas. Cada linha ganha uma cópia para cada idioma.
+3. Abra **Exceptions**. Corrija um rascunho na planilha ou pressione **Accept**.
 
-**Translate → Exceptions → Accept**
+O Chrome e o Edge no computador escrevem os rascunhos no seu dispositivo, e o seu texto não é enviado a lugar nenhum. Em outros navegadores, as cópias mantêm o texto original para uma pessoa traduzir.
 
-### Batch ou Render folder
+::: details O que é traduzido e como trabalhar com quem traduz
+No primeiro uso de um idioma, o navegador baixa esse idioma.
 
-Para renderizar de novo sessões que você já salvou, selecione-as em Projects e use **Render selection**, ou **Render folder** para uma pasta inteira. [Encontre e recupere seu trabalho](/info/find-your-work.html#find-something-you-saved) cobre ambos.
+Links, `{{placeholders}}`, nomes nos campos de nome de uma linha e os nomes da sala **Writing** do seu sistema de design ficam como estão. Tabelas dentro de uma linha e camadas do Design sem um campo com nome mantêm o texto original.
+
+**Exceptions** lista os rascunhos que ninguém aceitou, os números que mudaram e os textos cortados ou muito pequenos. A lista não encontra texto que cobre outra coisa, então olhe também a prévia.
+
+Para trabalhar com um tradutor, pressione **Translate** de novo e escolha **Exportar**. Ele preenche a coluna de tradução do CSV, e **Importar** coloca o texto nas linhas correspondentes.
+:::
+
+<a id="multi-edit"></a>
+
+<a id="lolly-multi-edit"></a>
 
 <!--i:eti-layers-->
 ## Edite vários designs salvos juntos
 
-Marque de duas a oito sessões salvas em **Projects** e escolha **Edit together** na barra de seleção. Elas abrem lado a lado como cartões ao vivo em `#/multi?s=<slot>,<slot>…`. Cada cartão é uma renderização real da sua sessão e mostra o que será exportado.
+1. Em **Projetos**, selecione de dois a oito designs salvos e escolha **Editar juntos**. No Batch, selecione linhas e escolha **Edit side by side**.
+2. Mude um campo em **Compartilhados**. Todos os designs com esse campo mudam.
+3. Clique em um cartão para mudar só aquele design.
+4. Pressione **Salvar tudo** ou **Baixar tudo** para obter um único `.zip`.
 
-Uma barra lateral controla todos:
+Cada cartão mantém a sua variação de cor e o seu visual claro ou escuro.
 
-- <!--i:sliders--> **Shared** vem primeiro: todas as entradas que duas ou mais sessões declaram da mesma forma (mesmo id, tipo e restrições, a regra que a grade de lotes usa para suas colunas). Uma alteração em um controle compartilhado alcança todas as sessões que declaram a entrada, ao vivo em cada cartão. Duas sessões da mesma ferramenta compartilham tudo; duas ferramentas diferentes compartilham apenas as entradas em comum. O menu **Input actions** do cartão Shared vincula um token de design em cada sessão que declara a entrada.
-- <!--i:document--> Abaixo do cartão Shared, **um cartão recolhido por sessão** contém todas as entradas próprias daquela sessão, como na barra lateral da ferramenta, com um bloco de exportação compacto: **Format**, **W** / **H**, **Unit**, **DPI** e **Download**. Esse Download salva a sessão primeiro e depois renderiza o arquivo com o mesmo nome, formato e Content Credentials que teria na ferramenta.
-- <!--i:search--> **Filter inputs…** no topo filtra os controles de todos os cartões de uma vez.
+::: details Campos compartilhados, designs individuais e uso do teclado
+- **Compartilhados** tem os campos que dois ou mais designs têm em comum. Dois designs da mesma ferramenta compartilham todos os campos.
+- Cada design tem um cartão recolhido próprio, com os outros campos, o formato, o tamanho e **Baixar**.
+- Clique em um texto, preço ou logotipo de um design para ir ao campo dele. **Alt+Click** vai ao mesmo campo em **Compartilhados**.
+- **Alt+ArrowUp** e **Alt+ArrowDown** vão ao mesmo campo no design anterior ou no próximo.
+- **Filtrar campos…** filtra todos os cartões de uma vez. **Ações da entrada**, em **Compartilhados**, vincula um token de design em todos os designs.
+- **Página** percorre designs com várias páginas. **Play / Pause** e a linha do tempo controlam todos os vídeos juntos.
+:::
 
-Clique em qualquer cartão (ou pressione Enter no cartão) para abrir o cartão daquela sessão na barra lateral. **Save all** grava cada sessão de volta no seu próprio espaço. **Download all** salva primeiro, depois renderiza o conjunto em um único zip, como **Render selection** faz em Projects, e oferece o bloqueio opcional por senha.
-
-Cada cartão é desenhado com as escolhas de tema da própria sessão, inclusive uma ferramenta inserida no design. O app ao redor dos cartões mantém suas próprias cores. **Save all**, os downloads, **Batch grid** e **Send to Print Sheet** mantêm as escolhas de cada sessão.
-
-### Limites
-
-- **No máximo oito.** Cada cartão carrega seu próprio ambiente de execução ao vivo, e oito cartões continuam respondendo bem. Um link que pede mais, ou uma sessão que não existe mais, informa isso e não carrega pela metade.
-- **O link é local.** Ele identifica seus próprios espaços salvos e reabre aquele conjunto neste dispositivo. Não é um link de compartilhamento.
-- **Para conjuntos maiores,** escolha **Edit as sheet** na mesma barra de seleção. Isso abre a seleção como linhas na grade de lotes (`#/batch?s=…`), sem limite de tamanho e sem exigir a mesma ferramenta. Pastas ficam fora dos dois: abra uma pasta na grade com **Sessions → Folders…**, ou renderize uma com **Render folder** em Projects.
-- **A busca não alcança o Lolly Multi-edit.** É a única visão que a barra de busca não cobre.
+::: details Limites
+- O Lolly Multi-edit abre até oito designs. Para mais, escolha **Editar como planilha** em Projetos para abri-los como linhas no Batch.
+- Um link `#/multi` só funciona no seu próprio dispositivo. Não dá para compartilhar esse link.
+- Pastas não abrem no Multi-edit. A barra de busca não abrange o Multi-edit.
+:::
 
 <!--i:eti-map-pin-->
 ## Para onde ir agora
 
-- **[Exportar um arquivo](/info/exporting.html)**: os formatos, tamanhos e configurações de impressão que cada linha pode usar.
-- **[Templates](/info/templates.html)**: pontos de partida que dão uma boa primeira linha.
-- **[Encontre e recupere seu trabalho](/info/find-your-work.html)**: Projects, pastas e renderização do que você salvou.
+- [Exportar um arquivo](/info/exporting.html)
+- [Modelos](/info/templates.html)
+- [Encontre e recupere seu trabalho](/info/find-your-work.html)

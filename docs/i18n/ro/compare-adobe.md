@@ -1,8 +1,8 @@
 # Lolly și Adobe
 
-_Ultima verificare: 28 septembrie 2026._
+Lolly poate converti, exporta și semna fișiere și poate face materiale de brand de zi cu zi fără cont Creative Cloud. Editarea foto detaliată și ilustrațiile complexe rămân la Photoshop, Illustrator și InDesign.
 
-Dacă folosești Photoshop, Illustrator sau InDesign pentru fișierele de zi cu zi, această pagină spune ce sarcini poate prelua Lolly și care rămân la Adobe.
+_Ultima verificare: 28 septembrie 2026._
 
 <!--i:eti-award-->
 ## Ce face Adobe mai bine

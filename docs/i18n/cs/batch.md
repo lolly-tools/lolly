@@ -2,105 +2,149 @@
 
 <a id="batch-and-multi-edit"></a>
 
-**Lolly Batch** vytváří mnoho verzí jednoho návrhu, například kartu ve dvanácti jazycích nebo všechny velikosti banneru. **Lolly Multi-edit** provede jednu změnu, například nové datum nebo nadpis, v několika různých uložených návrzích.
+**Lolly Batch** vytváří mnoho verzí jednoho návrhu, například plakát pro každé město. **Lolly Multi-edit** provede jednu změnu, například nové datum, v několika uložených návrzích.
 
-Oba běží na tvém zařízení a exportují stejnou vykreslovací cestou jako nástroje.
-
-::: cols
-## Batch
-
-- Jedna šablona, mnoho řádků. Každý řádek je jedna sada vstupů a vytvoří jeden soubor.
-- Vyplň řádky psaním, vložením z tabulkového procesoru nebo importem CSV.
-- Počet řádků není omezen; na stránce se jich zobrazuje 50.
-- Otevírá se přes **Lolly Batch** v záhlaví Projects (`#/batch`).
-
-<a id="multi-edit"></a>
-## Lolly Multi-edit
-
-- Dva až osm různých uložených návrhů vedle sebe jako živé karty.
-- Jeden postranní panel upravuje společné vstupy a pak vlastní vstupy každé karty.
-- Každý návrh se uloží zpět tam, odkud pochází.
-- Otevírá se přes **Edit together** na liště výběru v Projects.
+::: try city-guangzhou city-dubai city-prague
 :::
+
+<a id="batch"></a>
 
 <!--i:eti-table-->
-<a id="make-many-versions-of-one-design"></a>
-
 ## Vytvoř mnoho verzí jednoho návrhu
 
-Otevři zobrazení **Projects** a v jeho záhlaví stiskni **Batch**. Mřížka začíná jedním řádkem. V tomto řádku vyber šablonu a pak řádek duplikuj nebo vlož data z tabulkového procesoru. Když Batch otevřeš ze složky, vrátí tě do této složky.
-
-![Batch s novou mřížkou: název souboru a nástroje řádků nahoře a otevřený seznam šablon prvního řádku s nástroji, ze kterých můžeš vybírat](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
-
-**Vyplň řádky.** Piš do buňky nebo vlož blok z Excel, Google Sheets či jiného tabulkového procesoru. **Import CSV** přidá řádky nebo nahradí dávku. Když vkládáš do buňky s nastavením exportu, Lolly se zeptá, který vstup má každý vložený sloupec vyplnit. **Export CSV** zapíše mřížku do souboru. Otevři **Columns** pod mřížkou a zobraz další vstupy nebo šířku, výšku, jednotku a DPI pro jednotlivé řádky. Vyskakovací okno **Fill** sloupce s čísly, textem nebo volbami má také sekci **Design token**, která propojí jeden token napříč řádky sloupce ([Propoj mnoho dokumentů najednou](/info/token-workflows.html#link-many-documents-at-once)).
-
-**Nastav výstup.** Lišta nástrojů nastavuje název souboru zip, **Default format**, jednotky a DPI pro každý řádek. Nabídka formátů je seskupený seznam z panelu exportu s formáty, které katalog nabízí a tvůj prohlížeč podporuje. Řádek s vlastním formátem, velikostí nebo názvem souboru si ponechá své nastavení.
-
-**Vykresli.** **Render all** exportuje každý řádek do jednoho `.zip`. Když jsou vybrané řádky, **Render selected**, **Export selected CSV** a **Print selected rows** pracují pouze s nimi. Zruš výběr a budeš opět pracovat s celou dávkou. **Print sheet** rozmístí řádky na tisknutelný arch. **Batch activity** hlásí každý import a vykreslení a dá se sbalit.
-
-**Uchovej dávku.** **Sessions** uloží každý řádek mřížky jako pojmenovanou dávkovou relaci bez ohledu na výběr. Relace se znovu otevírá z Projects. **Folders…** ve stejné nabídce otevře složku z Projects jako řádky, jeden na každou uloženou relaci; každý název souboru obsahuje cestu ke své složce.
-
-::: details Výběr řádků a buněk
-Vyber řádky jejich zaškrtávacími políčky nebo klikni na políčko se Shiftem pro výběr rozsahu. Políčko v záhlaví vybere aktuální stránku a **Select all *N* rows** zahrne i řádky na ostatních stránkách. Výběry zůstávají při přechodu mezi stránkami. **Edit input**, **Duplicate** a **Remove** pracují s vybranými řádky a **Undo remove** obnoví naposledy odstraněné řádky. Když má buňka fokus, Shift+Space vybere její řádek a Escape zruší výběr.
-
-Tažením přes buňky, kliknutím na buňku se Shiftem nebo pomocí Shift+šipek vyber obdélník. **Copy cells** nebo Ctrl+C / Command+C zkopíruje hodnoty pro tabulkový procesor. Ctrl+A / Command+A z buňky s fokusem vybere každý viditelný sloupec na každé stránce; ze zaškrtávacího políčka řádku stejná zkratka vybere každý řádek. Výběr buněk ponechá zaškrtnuté řádky zaškrtnuté. Dvojklikem na buňku nebo stiskem Enter upravíš její text. Vlož obdélník ze schránky nebo vlož jednu hodnotu do všech vybraných buněk; prázdné buňky a víceřádkový text si zachovají pozice.
+::: steps
+- <!--i:eti-image--> **Vyber návrh.** V panelu exportu nástroje stiskni **Make many versions**, nebo otevři [Lolly Batch](/#/batch) a vyber šablonu.
+- <!--i:eti-table--> **Vyplň řádky.** Piš, vlož buňky z tabulky nebo stiskni **Importovat CSV**.
+- <!--i:eti-eye--> **Prohlédni si řádek.** Stiskni oko vedle jeho šablony.
+- <!--i:eti-download--> **Stiskni Vykreslit.** Všechny řádky se stáhnou v jednom souboru `.zip`.
 :::
 
-### Start from a recording
+![Tabulka Batch se čtyřmi certifikáty, na každém řádku jedno jméno](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
 
-Vyberte úseky ze zvukové nebo obrazové nahrávky v zařízení.
+Pro kampaň napříč kanály, velikostmi a jazyky použij [Content Matrix a Campaign Factory](/info/content-factory.html).
 
-**More actions → Start from a recording**
+::: details Vyplň řádky z Excelu, Google Sheets nebo Airtable
+- **Vložit** přijme blok buněk. Můžeš také importovat soubor `.csv` nebo `.xlsx`. Import řádky přidá, nebo jimi dávku nahradí.
+- **Připoj tabulku** přes **Další akce** a **Connect sheet**: Google Sheets, Airtable nebo sešit.
+- **Sloupce** pod mřížkou ukážou další vstupy. Tlačítko **Výplň** vyplní celý sloupec a **Design token** v něm propojí barvu nebo velikost s tokenem ([Propoj mnoho dokumentů najednou](/info/token-workflows.html#link-many-documents-at-once)).
+- Když vložíš data do buňky s nastavením exportu, Lolly se zeptá, který vstup má každý sloupec vyplnit.
+:::
+
+::: details Nastav názvy souborů, formáty a velikosti
+**Nastavení exportu** vedle **Vykreslit** obsahuje název souboru ZIP, výchozí formát, jednotky a DPI. Řádky tam můžeš také exportovat jako CSV nebo poslat na tiskový arch.
+
+V části **Sloupce** můžeš dát každému řádku vlastní šířku, výšku, jednotku a DPI. Řádek s vlastním formátem, velikostí nebo názvem souboru výchozí hodnoty nepoužije.
+:::
+
+::: details Výběr řádků a buněk
+- **Řádky.** Zaškrtni řádek, nebo pro rozsah klikni s klávesou Shift na druhé políčko. Horní políčko vybere stránku a **Select all *N* rows** přidá i ostatní stránky. Pak použij **Apply to selected**, **Upravit vstup…**, **Duplikovat**, **Odstranit**, **Exportovat vybrané CSV** nebo **Tisk vybraných řádků**. **Undo remove** vrátí naposledy odstraněné řádky.
+- **Buňky.** Táhni, klikni s klávesou Shift nebo použij Shift a šipky. **Kopírovat buňky** (Ctrl+C nebo Command+C) je zkopíruje pro tabulkový procesor. Jedna vložená hodnota vyplní všechny vybrané buňky.
+- **Klávesy.** Enter upraví buňku. Shift+mezerník vybere její řádek. Ctrl+A nebo Command+A vybere všechny buňky na všech stránkách, ze zaškrtávacího políčka všechny řádky. Escape výběr zruší.
+:::
+
+::: details Ulož dávku nebo otevři složku jako řádky
+**Relace** uloží všechny řádky mřížky jako jednu dávku do Projektů. **Folders…** ve stejné nabídce otevře složku z Projektů, s jedním řádkem pro každou uloženou práci.
+:::
+
+::: details Použij stejná nastavení znovu
+Po stažení nabízí **Make another** v panelu exportu dvě možnosti. **Same settings with a different file** zachová nastavení výstupu. **A different use for this piece** otevře návrh v Batch, kde změníš jeho velikost nebo formát.
+
+Nastavení si v Batch uložíš tak, že vybereš řádky a otevřeš **Další akce → Saved setups** nebo stiskneš **Alt+Shift+R**. Nastavení obsahuje verzi šablony, formát, velikost, jednotku, DPI a hodnoty, které zaškrtneš, bez obsahu. **Pin** drží až deset nastavení vedle deseti posledních.
+
+**Apply to selected** ukáže před vykreslením názvy souborů, velikosti a ukázky. Když řádek selže, **Zkusit znovu** vykreslí znovu původní verzi. Pokud chceš použít opravu, uprav řádek a zvol **Review corrected row**.
+:::
+
+::: details Batch, nebo Vykreslit složku
+Uloženou práci vykreslíš znovu i bez mřížky: v Projektech ji vyber a zvol **Vykreslit výběr**, nebo zvol **Vykreslit složku** ([Najdi, co máš uložené](/info/find-your-work.html#find-something-you-saved)).
+:::
+
+### Začni z nahrávky
+
+Udělej z přednášky nebo rozhovoru karty s citáty a audiogramy.
+
+1. Zvol **Další akce**, pak **Start from a recording** a vyber zvukový soubor nebo video.
+2. **Přehrát** ti pustí jednotlivé pasáže. Zaškrtni ty, které si chceš nechat.
+3. Zvol **Quotes**, **Audiograms** nebo obojí a pak **Přidat**. Z každé pasáže bude řádek.
+
+Zkontroluj jména a čísla, protože rozpoznávání řeči se v nich může splést.
+
+::: details Velikost souboru, model řeči a Content Credentials
+Lolly hledá pasáže na tvém zařízení. Při prvním spuštění se stáhne model pro rozpoznávání řeči. Soubor může mít až 250 MB. Šipky u pasáže posouvají její začátek a konec po jednom slově.
+
+Řádek Quote nechá jméno mluvčího prázdné, aby šlo doplnit. Řádek Audiogram má titulky, vykreslí se jako MP4 a jeho zvukový klip se uloží do tvých assetů.
+
+Dokud je zaškrtnuté **Content Credentials**, každý klip a audiogram [zaznamená, z které nahrávky pochází](/info/exporting.html#content-credentials-c2pa). V terminálu použij [`lolly moments`](/info/cli-files.html#find-the-moments-in-a-recording).
+:::
 
 ### Colourways a motivy pro každý řádek
 
-Každý řádek si uchovává vlastní volby motivu: světlý nebo tmavý a colourway, pokud je designový systém nabízí. Řádek otevřený z Projects, složky nebo uložené dávky se vykresluje a zobrazuje v náhledu s volbami, se kterými byla jeho relace uložena. Tiskový arch, duplikovaný řádek i vyplněný řádek je zachovávají.
+Každý řádek může mít vlastní barevnou variantu nebo světlý a tmavý vzhled, ve sloupci `_themes` v CSV. Například `{"":"dark","colourway":"beach"}`. V mřížce to zatím nastavit nejde. Řádek z uložené práce si nechá volby, se kterými byla uložená.
 
-CSV přenáší volby ve sloupci `_themes` za sloupci velikosti. Sloupec má stejný JSON jako parametr odkazu `_themes`, například `{"":"dark","colourway":"beach"}`. Prázdná buňka nebo `{}` znamená výchozí nastavení designového systému. Sloupec se zapisuje jen tehdy, když některý řádek obsahuje volby. Při importu se buňka, která neobsahuje platné volby motivu, uvede jako problém a její řádek se vykreslí s výchozím nastavením.
+::: details Prázdné buňky, chyby a terminál
+Prázdná buňka nebo `{}` použije výchozí nastavení designového systému. Buňka, kterou Lolly neumí přečíst, se vypíše jako problém a její řádek použije výchozí nastavení.
 
-::: note Nastav volby řádku v CSV
-Mřížka zatím nemá ovládací prvek pro změnu voleb řádku, takže je nastav v CSV nebo v uložené relaci.
+V terminálu čte stejný sloupec `lolly batch rows.csv --document=card.json`.
+
+- Sloupec `theme` obsahuje jeden název, například `beach` nebo `dark`. Název, který designový systém nemá, dávku zastaví dřív, než se zapíše první soubor.
+- `--theme=<name>` nebo `--_themes=<json>` platí pro všechny řádky. Přednost má vlastní buňka řádku.
+- `--export=<format>` nebo `--format=<format>` nastaví formát všech řádků. Přednost má vlastní buňka `format` v řádku.
+- `--themes` s dávkou nefunguje, protože zapisuje jeden soubor pro každý motiv.
 :::
 
 ### Jazyk pro každý řádek
 
-Nástroj, který tiskne vlastní text, například Certificate, může přijmout sloupec `language` s krátkým kódem jazyka, jako je `de`, `ja` nebo `ar`. Každý řádek pak tiskne svůj text a datum v daném jazyce. Arabské a urdské řádky se rozvrhují zprava doleva. Prázdná buňka se řídí jazykem aplikace. Jazyk, pro který Lolly zatím nemá překlad, se tiskne anglicky včetně data, takže certifikát nikdy není přeložený jen napůl.
+Nástroj s vlastními texty, například Certificate, může mít sloupec `language` s kódem jako `de`, `ja` nebo `ar`. Texty a datum jsou pak v tomto jazyce. Arabština a urdština se čtou zprava doleva. Prázdná buňka použije jazyk aplikace a jazyk bez překladu se vytiskne anglicky.
 
-### Translate
+### Přelož řádky
 
-Označte řádky a vyberte jazyky. Každou kopii před přijetím zkontrolujte.
+1. Zaškrtni řádky a stiskni **Translate**.
+2. Vyber jazyky. Každý řádek dostane kopii pro každý jazyk.
+3. Otevři **Exceptions**. Koncept oprav přímo v tabulce, nebo stiskni **Accept**.
 
-**Translate → Exceptions → Accept**
+Chrome a Edge na počítači píšou koncepty na tvém zařízení a tvůj text se nikam neposílá. V ostatních prohlížečích zůstane v kopiích původní text, aby ho mohl přeložit člověk.
 
-### Batch nebo Render folder
+::: details Co se překládá a jak pracovat s překladatelem
+Při prvním použití se daný jazyk stáhne do prohlížeče.
 
-Chceš-li znovu vykreslit relace, které už máš uložené, vyber je v Projects a použij **Render selection** nebo **Render folder** pro celou složku. [Najdi a obnov svou práci](/info/find-your-work.html#find-something-you-saved) popisuje obě možnosti.
+Odkazy, `{{placeholders}}`, jména v polích pro jména a názvy z části **Writing** tvého designového systému zůstanou beze změny. Tabulky uvnitř řádku a vrstvy Design bez pojmenovaného pole si nechají původní text.
+
+**Exceptions** vypisuje koncepty, které nikdo nepřijal, čísla, která se změnila, a text, který je uříznutý nebo velmi malý. Text, který něco zakrývá, nenajde, proto se podívej i na náhled.
+
+Pro překladatele stiskni znovu **Translate** a zvol **Export**. Překladatel vyplní v CSV sloupec s překladem a **Import** vloží text do odpovídajících řádků.
+:::
+
+<a id="multi-edit"></a>
+
+<a id="lolly-multi-edit"></a>
 
 <!--i:eti-layers-->
 ## Uprav několik uložených návrhů společně
 
-Zaškrtni dvě až osm uložených relací v **Projects** a na liště výběru zvol **Edit together**. Otevřou se vedle sebe jako živé karty na `#/multi?s=<slot>,<slot>…`. Každá karta je skutečným vykreslením své relace a ukazuje, co se exportuje.
+1. V části **Projekty** vyber dva až osm uložených návrhů a zvol **Upravit společně**. V Batch vyber řádky a zvol **Edit side by side**.
+2. Změň vstup v části **Sdílené**. Změní se každý návrh, který tento vstup má.
+3. Jen jeden návrh změníš po kliknutí na jeho kartu.
+4. Stiskni **Uložit vše**, nebo **Stáhnout vše** pro jeden soubor `.zip`.
 
-Jeden postranní panel ovládá všechny:
+Každá karta si nechává vlastní barevnou variantu a vlastní světlý nebo tmavý vzhled.
 
-- <!--i:sliders--> **Shared** je první: každý vstup, který dvě nebo více relací deklarují stejně (stejné ID, typ a omezení, pravidlo, které dávková mřížka používá pro své sloupce). Změna společného ovládacího prvku se dostane do každé relace, která vstup deklaruje, živě na každé kartě. Dvě relace stejného nástroje sdílejí vše; dva různé nástroje sdílejí pouze společné vstupy. Nabídka **Input actions** na kartě Shared propojí designový token v každé relaci, která vstup deklaruje.
-- <!--i:document--> Pod kartou Shared obsahuje **jedna sbalená karta pro každou relaci** všechny vlastní vstupy dané relace jako v postranním panelu nástroje, s kompaktním blokem exportu: **Format**, **W** / **H**, **Unit**, **DPI** a **Download**. Toto Download nejprve uloží relaci a pak vykreslí soubor se stejným názvem, formátem a Content Credentials, jaké by měl z nástroje.
-- <!--i:search--> **Filter inputs…** nahoře zúží ovládací prvky na všech kartách najednou.
+::: details Sdílené vstupy, jednotlivé návrhy a klávesnice
+- **Sdílené** obsahuje vstupy, které mají dva nebo více návrhů společné. Dva návrhy z jednoho nástroje sdílejí všechny vstupy.
+- Každý návrh má vlastní složenou kartu s ostatními vstupy, formátem, velikostí a tlačítkem **Stáhnout**.
+- Klikni v návrhu na text, cenu nebo logo a přejdeš na jeho vstup. **Alt+Click** přejde na stejný vstup v části **Sdílené**.
+- **Alt+ArrowUp** a **Alt+ArrowDown** přejdou na stejné pole předchozího nebo dalšího návrhu.
+- **Filtrovat vstupy…** zúží všechny karty najednou. **Akce vstupu** v části **Sdílené** propojí design token ve všech návrzích.
+- **Stránka** prochází návrhy s několika stránkami. **Play / Pause** a časová osa spouštějí všechna videa společně.
+:::
 
-Klikni na libovolnou kartu (nebo na ní stiskni Enter) a otevře se karta dané relace v postranním panelu. **Save all** zapíše každou relaci zpět do jejího slotu. **Download all** nejprve uloží a pak vykreslí sadu do jednoho souboru zip, stejně jako **Render selection** v Projects, a nabídne volitelné uzamčení heslem.
-
-Každá karta se vykresluje s volbami motivu své relace, včetně nástroje umístěného uvnitř návrhu. Aplikace kolem karet si ponechává vlastní barvy. **Save all**, stahování, **Batch grid** a **Send to Print Sheet** zachovávají volby každé relace.
-
-### Omezení
-
-- **Nejvýše osm.** Každá karta spouští vlastní živé běhové prostředí a osm karet zůstává svižných. Odkaz, který požaduje více karet nebo relaci, která už neexistuje, to oznámí a nenačte se jen částečně.
-- **Odkaz je místní.** Odkazuje na tvé vlastní uložené sloty a znovu otevře tuto sadu na tomto zařízení. Není to odkaz pro sdílení.
-- **Pro cokoli většího** zvol **Edit as sheet** na stejné liště výběru. Otevře výběr jako řádky v dávkové mřížce (`#/batch?s=…`), bez omezení velikosti a bez požadavku na stejný nástroj. Složky jsou z obou možností vyloučené: otevři složku v mřížce přes **Sessions → Folders…** nebo ji vykresli přes **Render folder** v Projects.
-- **Vyhledávání do Lolly Multi-edit nedosáhne.** Je to jediné zobrazení, které vyhledávací pole nepokrývá.
+::: details Limity
+- Lolly Multi-edit otevře až osm návrhů. Pokud jich máš víc, zvol v Projektech **Upravit jako tabulku** a otevřou se jako řádky v Batch.
+- Odkaz `#/multi` funguje jen na tvém zařízení. Sdílet ho nejde.
+- Složky se v Multi-edit neotevřou. Vyhledávací lišta Multi-edit nezahrnuje.
+:::
 
 <!--i:eti-map-pin-->
 ## Kam dál
 
-- **[Export souboru](/info/exporting.html)**: formáty, velikosti a nastavení tisku, které může každý řádek použít.
-- **[Šablony](/info/templates.html)**: výchozí body vhodné pro první řádek.
-- **[Najdi a obnov svou práci](/info/find-your-work.html)**: Projects, složky a vykreslování uložené práce.
+- [Export souboru](/info/exporting.html)
+- [Šablony](/info/templates.html)
+- [Najdi a obnov svou práci](/info/find-your-work.html)

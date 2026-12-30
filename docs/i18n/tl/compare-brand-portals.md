@@ -1,8 +1,8 @@
 # Lolly at mga brand portal
 
-_Na-update ang pagpoposisyon: 31 Oktubre 2026. Sinuri ang halimbawa ng kakayahan ng vendor: 28 Setyembre 2026._
+Magagamit mo ang Lolly kasama ang brand portal na mayroon na ang organisasyon mo, tulad ng Bynder, Frontify, Marq o Brandfolder. Nasa portal ang mga aprubadong asset, at sa Lolly gumagawa ang mga tao ng mga bagong file. Nagdaragdag ang Lolly Work ng sign-in, review at mga panuntunan sa sarili mong server.
 
-Kung itinatago ng organisasyon mo ang mga aprubadong asset nito sa Bynder, Frontify, Marq o Brandfolder, inihahambing ng pahinang ito ang portal na iyon sa Lolly kasama ang Lolly Work. Sinasaklaw nito kung paano hinahanap ng mga tao ang mga brand asset at kung paano sila gumagawa ng mga bagong file mula sa mga ito.
+_Na-update ang pagpoposisyon: 31 Oktubre 2026. Sinuri ang halimbawa ng kakayahan ng vendor: 28 Setyembre 2026._
 
 <!--i:eti-folder-shared-->
 ## Pagpapanatili ng kasalukuyan mong portal

@@ -1,8 +1,8 @@
 # Lolly 與線上檔案轉換器
 
-_最後查核：2026 年 9 月 28 日。_
+Lolly 在瀏覽器中轉換圖片、PDF、字型與影片，因此檔案會留在你的裝置上。它免費，也不需要帳號。[選擇轉換項目](/info/convert/)即可開始。
 
-如果你通常會搜尋「HEIC 轉 JPG」或「壓縮 PDF」，再將檔案上傳到搜尋到的網站，Lolly 可以在你自己的裝置上，透過瀏覽器完成相同的轉換。
+_最後查核：2026 年 9 月 28 日。_
 
 <!--i:eti-award-->
 ## 轉換網站可能做得更好的地方
@@ -14,7 +14,7 @@ _最後查核：2026 年 9 月 28 日。_
 
 瀏覽器中的轉換器可能會上傳檔案進行處理，也可能在本機轉換。Lolly 的轉換工具在本機處理檔案，不需要帳號，也沒有廣告或追蹤器。它們不會加入 Lolly 浮水印或 Content Credentials。轉換所需的素材儲存後，工具即可離線運作。檔案大小受裝置記憶體與格式讀取器限制。
 
-![Utilities 檢視：Lolly Strip Hidden Data、Compress PDF、Convert Image 與其他裝置上的工作集中於一處](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![「工具程式」分頁，顯示 Lolly Compare、Lolly Convert、準備分享與 Lolly Verify 的卡片](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [Lolly 能開啟與製作的所有格式](/info/formats.html)列出支援的轉換及其限制，包括 HEIC 轉 JPG、PNG 轉 SVG 與 PDF 轉圖片。
 

@@ -1,31 +1,69 @@
 # انتظام کریں
 
-Lolly ہر شخص کی ڈیوائس پر چلتا ہے۔ یہ صفحات **Lolly Work** چلانے والوں کے لیے ہیں، جو سائن ان، مشترک پروجیکٹس، ضابطوں کے تحت ایسیٹس، جائزوں اور سرور جابز کے لیے پروجیکٹ کا اوپن سورس تنظیمی سرور ہے۔
+**Lolly Work** پر ٹیم چلائیں، وہ اوپن سورس سرور جو Lolly میں سائن ان، مشترکہ پروجیکٹس، برانڈ لائبریری اور منظوریاں شامل کرتا ہے۔
 
-ممبرز کو کیا ملتا ہے، یہ دیکھنے کے لیے [اپنی تنظیم میں Lolly استعمال کریں](/info/organisation.html) سے شروع کریں، یا سرور کے کام جاننے کے لیے [Lolly Work کا آرکیٹیکچر](/info/work-overview.html) دیکھیں۔
+![پارٹنر کے اپنے لوگو والی قیمتوں کی فہرست، Lolly میں کھلی ہوئی](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## رسائی اور پالیسی مقرر کریں
+اس پارٹنر نے قیمت لکھی۔ Lolly Work نے ان کا لوگو اور رابطہ بھرا، اور فہرست کا باقی حصہ مقفل ہے۔
 
-- [اپنانا & نظم و نسق](/info/adoption-governance.html) متعارف کرانے کے عمل اور برانڈ کے اصولوں کے کردار کا احاطہ کرتا ہے۔
-- [شناخت اور سیشنز](/info/work-identity.html) سائن ان اور گروپ میپنگ کا احاطہ کرتا ہے۔ [کردار اور اجازتیں](/info/work-permissions.html) کرداروں، اجازتوں اور مالک کے تحفظ کی وضاحت کرتا ہے۔
-- [پالیسی اور نظم و نسق](/info/work-governance.html) ٹول اوورلیز، مقفل ان پٹس اور پالیسی کا احاطہ کرتا ہے۔ [تنظیم کی AI پالیسی کا انتظام کریں](/info/work-ai-policy.html) منظوریوں اور عمل درآمد کی حدوں کا احاطہ کرتا ہے۔
-- [اکاؤنٹ ڈیٹا کے کنٹرولز](/info/work-account-lifecycle.html) اور [Lolly Work اسٹوریج اور ڈیٹا کا لائف سائیکل](/info/work-data-lifecycle.html) ایکسپورٹس، رخصتی کے عمل، ڈیٹا رکھنے کی مدت اور ان کی حدود کا احاطہ کرتے ہیں۔
-- [پروفائلز، برانڈز اور ٹول کنفیگریشن](/info/configuration.html) بتاتا ہے کہ Lolly کے بلڈ میں کون سے ٹولز اور ڈیزائن سسٹمز ہوتے ہیں۔
+## منتظم کیا کرتا ہے
 
-<!--i:eti-link-->
-## ایسیٹس جوڑیں اور کام کا جائزہ لیں
+- ![لوگوں کا صفحہ، لوگوں کو مدعو کرنے کے بٹن کے ساتھ](/info/shots/work/people-directory.svg) **[لوگوں کو مدعو کریں](/info/work-invitations.html)** لنک بھیجیں اور اس شخص کے گروپس چنیں۔
+- ![لنکس کا صفحہ، ہر لنک کے لیے منسوخ کرنے کے بٹن کے ساتھ](/info/shots/work/share-links.svg) **[شیئر کیا ہوا لنک روکیں](/info/work-sharing.html)** ورک اسپیس کا کوئی بھی لنک منسوخ کریں۔
+- ![ٹول پالیسی کا صفحہ، ہر ٹول کے لیے ایک اصول کے ساتھ](/info/shots/work/tool-policy.svg) **[ٹول مقفل کریں](/info/work-governance.html)** لوگو، کوئی رنگ یا سائز طے کر دیں۔
+- ![پارٹنر پروگرام کا ٹیمپلیٹس صفحہ](/info/shots/work/partner-programme-templates.svg) **[ٹیمپلیٹ شائع کریں](/info/work-partner-templates.html)** چنیں کہ کون سے پارٹنرز یہ ٹیمپلیٹ استعمال کر سکتے ہیں۔
 
-- [اپنے موجودہ DAM کے ساتھ Lolly استعمال کریں](/info/use-with-dam.html) ماخذ کے اختیار اور منسلک تخلیقی کام کی وضاحت کرتا ہے۔ [SUSE Brandfolder کی روداد](/info/suse-brandfolder.html) اپنانے کی ایک مثال درج کرتی ہے۔ [DAM کی منتقلی کا منصوبہ بنائیں](/info/dam-transition.html) بعد میں ہونے والی اختیاری منتقلی کا احاطہ کرتا ہے۔
+[عوامی ڈیمو کھولیں](/info/start/what-lolly-work-does-today.html#try-the-demo) اور نمونہ مارکیٹر یا منتظم کے طور پر سائن ان کریں۔ ہر کردار کیا کر سکتا ہے، یہ [کردار اور اجازتیں](/info/work-permissions.html) میں درج ہے۔ اپنا سرور چلانے کے لیے [تعیناتی](/info/operate.html) سے شروع کریں۔
 
-- [ڈیزائن سسٹم کا انتظام](/info/work-design-system-administration.html) ماخذوں کی فہرست، جائزہ شدہ تبدیلیوں اور سابقہ حالت پر واپسی کا احاطہ کرتا ہے۔
-- [کیٹلاگ اور مواد](/info/work-catalog.html) مشترک ایسیٹس اور انہیں دستیاب کرنے کے اصولوں کا احاطہ کرتا ہے۔ [فراہم کنندگان کی گائیڈز](/info/work-provider-guides.html) ہر ماخذ پلیٹ فارم کے سیٹ اپ اور تصدیق کے تقاضے دیتی ہیں۔
-- [منظوریاں](/info/work-approvals.html) جائزے کے سلسلوں اور ذمہ داریوں کی علیحدگی کا احاطہ کرتا ہے۔ [رینڈرنگ اور شیئرنگ](/info/work-sharing.html) لنکس اور سرور آؤٹ پٹ کا احاطہ کرتا ہے۔
-- [دستاویز میں ایجنٹ کو مدعو کریں](/info/work-document-agents.html) دستاویز تک محدود رسائی، میعاد ختم ہونے اور رسائی واپس لینے کا احاطہ کرتا ہے۔ دعوت تعیناتی یا انفراسٹرکچر تک رسائی نہیں دیتی۔
+<!--i:eti-checklist-->
+## روزمرہ کے کام
+
+::: steps
+- <!--i:eti-users--> **[لوگوں کو مدعو کریں](/info/work-invitations.html)** لنک بھیجیں اور چنیں کہ ہر شخص کیا کر سکتا ہے۔
+- <!--i:eti-images--> **[لائبریری جوڑیں](/info/work-provider-guides.html)** اپنے DAM، ڈرائیو یا بکٹ کی فائلیں استعمال کریں۔
+- <!--i:eti-badge-check--> **[کام منظور کریں](/info/work-approvals.html)** طے کریں کہ منظوری کون دے گا اور کس ترتیب سے۔
+- <!--i:eti-building--> **[پارٹنرز ترتیب دیں](/info/work-run-a-partner-programme.html)** ہر کمپنی کو اپنے ٹیمپلیٹس اس کے اپنے لوگو کے ساتھ دیں۔
+- <!--i:eti-refresh--> **[اپ ڈیٹ کریں](/info/work-operations.html)** کنسول میں نوٹس پڑھیں، پھر اپ گریڈ کریں۔
+- <!--i:eti-history--> **[بیک اپ لیں](/info/work-operations.html#backup-and-restore)** ہر بیک اپ ایک بار بحال کر کے دیکھیں کہ کاپی کام کرتی ہے۔
+:::
+
+## ٹیم کی بنائی ہوئی فائلیں
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## اگلا کام تلاش کریں
+## تمام گائیڈز
 
-- [تخلیق کریں](/info/creators.html) میں تخلیقی کام اور ٹیموں کے عملی رہنما ہیں۔
-- [تعینات کریں](/info/operate.html) Lolly اور Lolly Work سرور کی انسٹالیشن اور دیکھ بھال کا احاطہ کرتا ہے۔ انسٹینس کی کنفیگریشن کسی شخص کے مواد کے پروفائل سے الگ ہے۔
-- [اعتماد](/info/trust.html) ڈیٹا کی منتقلی، دستخطوں اور سیکیورٹی کی حدود کی وضاحت کرتا ہے۔
+::: cols
+## لوگ اور رسائی
+
+- [سائن ان اور سیشنز](/info/work-identity.html)
+- [کردار اور اجازتیں](/info/work-permissions.html)
+- [اکاؤنٹ ڈیٹا کنٹرولز](/info/work-account-lifecycle.html)
+- [ایجنٹ کو مدعو کریں](/info/work-document-agents.html)
+
+## Rules
+
+- [اپنانا اور گورننس](/info/adoption-governance.html)
+- [پالیسی اور گورننس](/info/work-governance.html)
+- [AI پالیسی](/info/work-ai-policy.html)
+- [بلڈ میں کیا شامل ہے](/info/configuration.html)
+- [ڈیٹا کہاں محفوظ ہوتا ہے](/info/work-data-lifecycle.html)
+
+## برانڈ لائبریری
+
+- [اپنا موجودہ DAM استعمال کریں](/info/use-with-dam.html)
+- [کیٹلاگ اور مواد](/info/work-catalog.html)
+- [ڈیزائن سسٹمز](/info/work-design-system-administration.html)
+- [DAM سے منتقلی کی منصوبہ بندی کریں](/info/dam-transition.html)
+- [SUSE میں Brandfolder کا استعمال](/info/suse-brandfolder.html)
+
+## آؤٹ پٹ
+
+- [رینڈرز اور لنکس شیئر کریں](/info/work-sharing.html)
+- [ٹیم پروجیکٹس](/info/work-team-projects.html)
+- [رینڈر جابز اور بیچز](/info/work-renders.html)
+- [ترسیل کی منزلیں](/info/work-delivery.html)
+- [آٹومیشن API](/info/work-automation-api.html)
+:::

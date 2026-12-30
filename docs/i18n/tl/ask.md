@@ -1,83 +1,79 @@
-# Tanungin si Lolly
+# Ask Lolly
 
-![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+Mag-type ng tanong para makakuha ng maikling sagot, larawan at button na nagbubukas ng tool.
 
-![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
-
-![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
-
-Sinasagot ng Ask Lolly ang tanong gamit ang katugmang seksyon ng mga gabay na ito, sinisipi nang salita por salita, na may sanggunian sa page nito at **Open in docs** link papunta sa seksyong iyon. Walang binubuong bago: hinahanap at sinisipi ang sagot sa device mo.
-
-Sa ilalim ng siniping seksyon ay ang mga lugar sa app na tumutugma sa tanong: tool, utility, naka-save na project, asset sa catalog, setting o page ng app. Pang-navigate lang ang bawat row. Walang anumang nasa sagot na nagbabago ng setting, nagbubukas ng file o kumikilos para sa iyo, ang parehong patakaran ng [Lolly Search](/info/search.html).
+- <!--g:phone--> ![Tanungin si Lolly sa phone: isang pangungusap at poster ng festival](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [Ano ang Lolly?](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![Tanungin si Lolly sa phone: tapos na social post at button na nagbubukas ng Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [Paano ako gagawa ng social post?](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![Tanungin si Lolly sa phone: diagram ng tatlong paraan ng pagtutulungan](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [Paano ako makikipagtulungan sa team ko?](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## Pagtatanong
 
-Mag-type sa question field sa ibaba ng view at pindutin ang Enter. Binabalewala ang anumang mas maikli sa dalawang character. Nagkakapatong ang mga sagot sa itaas ng field, pinakahuli ang pinakabago.
+Buksan ang **Maghanap** at piliin ang **Tanungin si Lolly**. Pindutin ang **Enter** para magtanong.
 
-![Ask Lolly, bukas at walang laman: ang question field sa ibaba ng view, na may talang galing sa docs ang mga sagot](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-::: note Hiwalay ang bawat tanong
-Walang kontekstong ipinapasa ang mga naunang tanong, kaya ang "paano naman ang PDF?" pagkatapos ng tanong tungkol sa pag-export ay binabasa bilang tanong tungkol lang sa PDF. Itanong ang buong tanong sa bawat pagkakataon.
-:::
-
-Ang unang salita ng tanong mo ang nagpapasya kung ano ang mauuna sa sagot:
-
-| Nagsisimula ka sa | Ano ang mauuna |
+| Para gawin ito | I-type |
 |---|---|
-| *where*, *find*, *open*, *show*, *go to*, *goto*, *take*, *jump*, *navigate*, *switch* | mga lugar sa app na tumutugma |
-| *make*, *create*, *generate*, *build*, *design*, *convert*, *resize*, *compress*, *remove*, *strip*, *export*, *render*, *add* | mga tool na tumutugma |
-| anupamang iba - kasama ang *how do I* at *what is* | ang seksyon ng dokumentasyon, na siyang default |
+| Matutunan kung paano | `how do I export a PNG?` |
+| Maghanap ng asset | `show me the logo` |
+| Magbukas ng tool | `make a certificate` |
 
-Laging kinukuha ang parehong bahagi, kaya binabago lang ng maling pagbasa sa tanong ang pagkakasunod ng sagot.
+Para sa kasunod na tanong, mag-type ng ilang salita, tulad ng `what about PDF?`. Sinasagot ng **Ask fresh** ang mga salitang iyon nang hindi isinasama ang naunang tanong.
 
-Inaalis sa pagtutugma ang mga karaniwang salita sa tanong (*how*, *do*, *I*, *the*, *my*). Niraranggo nito ang seksyon ayon sa dami ng iba mo pang salitang saklaw nito, saka ayon sa kung saan tumugma ang mga ito: mas mabigat ang heading kaysa sa text ng katawan. Batay sa substring ang pagtutugma, na binabalewala ang laki ng titik at mga tuldik, kaya hindi itinatama ang typo. Kapag walang tumugma, sinasabi iyon ng Ask at itinuturo ang index ng dokumentasyon.
-
-**Better matching**: opsyonal ito. Pagkatapos ng unang sagot mo, puwedeng mag-alok ang Ask ng maliit na modelo para sa pagtutugma, kasama ang laki ng download nito. Itinutugma ng modelo ang tanong sa gabay na gumagamit ng ibang salita para sa parehong bagay. Nada-download lang ito kapag pumayag ka, tumatakbo sa device na ito at binabago lang kung aling mga seksyon ang unang niraranggo. Mga salita pa rin ng dokumentasyon mismo ang sagot. Puwede mo rin itong i-download bilang **Ask matching model** sa ilalim ng **Settings → Preferences → Available offline** ([Available offline](/info/dashboard.html#available-offline)).
+Sa phone, pinupuno ng Tanungin si Lolly ang screen. Sa computer o iPad, bumubukas ito sa ibabaw ng gawa mo at puwede mong idikit ang window sa gilid. Nabubura ang usapan kapag ni-reload ang pahina.
 
 <!--i:eti-clipboard-->
 ## Ano ang ibinabalik
 
-May nakatakdang pagkakasunod ang answer card:
+- **Ang pangunahing button** ang nagbubukas ng tool o ng lugar sa app.
+- **Basahin ang gabay** ang nagbubukas ng buong pahina.
+- **Ipakita pa** ang nagbubukas ng natitirang bahagi ng seksyon.
+- **Higit pa sa mga dokumento** ang naglilista ng hanggang tatlo pang seksyon.
 
-1. **Ang mismong seksyon**, na ni-render mula sa source ng dokumentasyon: mga talata, listahan, talahanayan, code at sipi, na gumagana ang mga link sa loob ng app at `/info`. Nagtatapos ang mahabang seksyon sa **Show more**, na nagbubukas ng natitira sa parehong lugar. Inaalis ang mga larawan, at ipinapakita bilang plain text ang link sa ibang site.
-2. **Ang sanggunian** - *Page › Heading* - at ang **Open in docs** link sa eksaktong seksyong iyon.
-3. **More in the docs** - hanggang apat pang seksyong tumugma, bilang mga link.
-4. **Ang mga row sa loob ng app**, sa ilalim ng parehong mga heading ng grupo na ginagamit ng Search.
+Kinopya mula sa mga gabay ang bawat salita sa sagot.
 
-**Buksan sa docs** · Buksan ang pinagmulan ng sagot at basahin ang gabay sa sidebar o sa window.
+::: details Paano pumipili ng sagot ang Tanungin si Lolly
+Ang karaniwang tanong, tulad ng *how do I add my logo?*, ay nagbubukas ng seksyong pinili para sa tanong na iyon. Nasa English ang mga tanong na ito.
 
-**Sa pahinang ito** · **Mga Pahina** · **Bumalik** · **Isara ang dokumentasyon**
+Para sa ibang tanong, ikinukumpara nito ang mga salita mo sa mga gabay. Mas mabigat ang mga salitang nasa heading. Kung walang tumugma, i-check ang spelling mo.
+
+Magsimula sa *find*, *show* o *open* para unang makita ang mga asset at lugar sa app. Magsimula sa *make* o *create* para unang makita ang mga tool.
+
+Hinahanap ng **Better matching** ang mga gabay na gumagamit ng ibang salita kaysa sa iyo. Isang beses iniaalok ang download, at makukuha mo rin ang **Magtanong sa matching model** sa ilalim ng [Mga Setting → Mga preference → Magagamit offline](/info/dashboard.html#available-offline). Sa device na ito tumatakbo ang model.
+:::
 
 <!--i:eti-pen-->
-## Baguhin ang nakabukas na dokumento
+## Baguhin ang nakabukas na gawa
 
-Sumubok ng utos sa Ingles sa isang tool o sa Design. Puwede mong bawiin ang pagbabago.
+Habang nakabukas ang isang tool o ang Lolly Design, i-type ang pagbabago sa Ask o sa [Lolly Search](/info/search.html).
 
-`make the heading blue` → **I-undo**
+| Para gawin ito | I-type |
+|---|---|
+| Magpalit ng kulay | `make the heading blue` |
+| Baguhin ulit ang parehong kulay | `darker` |
+| Magbago ng dalawang bagay | `bigger title and hide the photo` |
+| Punan ang isang field | `set the name to Ada Lovelace` |
+| Bawiin ang huling pagbabago mula sa Tanungin si Lolly | `undo that` |
+| Bawiin ang anumang huling pagbabago | `undo` |
 
-<!--i:eti-map-pin-->
-## Saan ito makikita
+I-type ang mga pagbabago sa English. Sa Lolly Design, puwede kang pumili muna ng layer at i-type ang `make it blue`. Sa Maghanap, makikita mo ang pagbabago bago mo pindutin ang **Enter**.
 
-Ang route ay `#/ask`. Wala itong tab at walang tile sa Utilities grid. Naaabot mo ang view mula sa search bar o sa address nito.
+Sa design system mo unang kinukuha ang mga kulay. Mag-type ng hex value para sa eksaktong kulay. Kung dalawang bagay ang tinutukoy ng mga salita mo, tatanungin ka ng Lolly kung alin doon. Hindi nagbabago ang mga naka-lock na control.
 
-- <!--i:search--> **Maghanap → Ask Lolly** · `#/ask`
-- <!--i:link--> **Mula sa link.** Binubuksan ng `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` ang view na naitanong na ang tanong na iyon. Itinatakda lang ng hash ang unang tanong. Sinasagot sa parehong lugar ang mga tanong na tina-type mo pagkatapos at hindi kailanman binabago ang address.
-
-Nananatili ang mga sagot para sa session na ito: naroon pa rin ang mga ito kung umalis ka at bumalik, at inaalis ang mga ito kapag nag-reload. Walang isinusulat sa storage, kaya walang history na kailangang pamahalaan.
-
-<!--i:eti-download-->
-## Offline
-
-Mula sa inilathalang pahina sa magagamit na wika ang sagot. Para magbasa offline, kailangang nasa cache ang search index, mga pahina at media.
-
-Kung wala ang mga file na ito, hindi lumalabas ang bahagi ng sagot mula sa dokumentasyon, at walang ipinapakitang error. Lumalabas pa rin ang mga row sa loob ng app, dahil tumutugma ang mga ito sa data na nasa device na.
+::: details Kapag model ang nagmungkahi ng pagbabago
+Kung hindi maintindihan ang utos at may AI model ang device mo na pinapayagan ng mga setting mo, puwede kang makakita ng **AI suggestion**. Walang magbabago hangga't hindi mo pinipindot ang **I-apply**. Kung nagbago ang gawa habang naghihintay ka, magtanong ulit.
+:::
 
 <!--i:eti-lock-->
-## Privacy
+## Ano ang nananatili sa device mo
 
-Hindi kailanman umaalis sa device ang tanong mo. Lokal na tumatakbo ang pagtutugma gamit ang mga file na kinukuha ayon sa pangalan, kaya hindi bahagi ng anumang request ang tinype mo. Walang server na nakakakita ng tanong mo, walang account na may hawak nito at walang naiiwang tala pagkatapos mong mag-reload. Inililista ng [Patakaran sa Privacy](/info/privacy.html) ang lahat ng kinukuha o ipinapadala ng app.
+Nananatili sa device mo ang tanong mo. Dina-download ng Tanungin si Lolly ang pahina ng gabay at hindi kailanman ipinapadala ang tanong mo. Tingnan ang [Patakaran sa Privacy](/info/privacy.html).
+
+Para mabasa ang mga gabay nang walang koneksyon, i-download ang **Mga gabay at dokumento** sa ilalim ng [Magagamit offline](/info/dashboard.html#available-offline).
+
+::: details Buksan ang Tanungin si Lolly gamit ang link
+Idagdag ang tanong mo sa address: `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`. Sasagutin ang tanong na iyon pagbukas ng link. Hindi idinaragdag sa address ang mga susunod na tanong.
+:::
 
 ---
 
-**Kaugnay:** [Lolly Search](/info/search.html) para sa bar na nagpapasa ng mga tanong. [Paggamit ng Lolly](/info/using.html) para sa ibang bahagi ng app. [Lolly Settings](/info/dashboard.html#available-offline) para gawing available offline muna ang dokumentasyon.
+**Kaugnay:** [Lolly Search](/info/search.html), [Pakikipagtulungan sa mga agent](/info/collaborating-with-agents.html) at [Paggamit ng Lolly](/info/using.html).

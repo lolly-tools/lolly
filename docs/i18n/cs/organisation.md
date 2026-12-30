@@ -1,100 +1,87 @@
 # Používej Lolly ve své organizaci
 
-Tvá organizace může provozovat vlastní Lolly: stejnou aplikaci s nástroji a designovými systémy, které si vybrala. Zjisti, jak se k ní dostat, jak se přihlásit a co se mění.
-
-Při plánování nastavení organizace ti [Používání Lolly se stávajícím DAM](/info/use-with-dam.html) vysvětlí, jak může schválená knihovna zůstat na svém místě, zatímco lidé tvoří obsah v Lolly. [Suverenita obsahu](/info/content-sovereignty.html) popisuje širší kontrolu nad tvorbou, správou, ukládáním a přenositelností.
-
-::: note Co potřebuješ od své organizace
-Webovou adresu její Lolly nebo konfigurační soubor `.lolly`, který organizace vytvořila. Samotná adresa lolly.tools tě k žádné organizaci nepřipojí.
-:::
+Tvoje organizace může provozovat vlastní Lolly s vlastními nástroji, designovými systémy a sdílenými projekty. Požádej toho, kdo ji u vás spravuje, o webovou adresu, odkaz s pozvánkou nebo soubor `.lolly` s nastavením.
 
 <!--i:eti-globe-->
 ## V prohlížeči
 
-Otevři adresu, kterou ti organizace dala. Pokud stránka vyžaduje přihlášení, stiskni **Sign in** a postupuj podle přihlašovací stránky, která se otevře. Pak Lolly funguje jako obvykle, s nástroji a designovými systémy tvé organizace.
+Otevři adresu a stiskni **Přihlásit se**. Lolly se pak otevře s nástroji a designovými systémy tvé organizace.
 
-Můžeš začít i na lolly.tools: otevři zobrazení **Settings**, na kartě **Lolly instance** stiskni **Open a workspace**, zadej adresu a stiskni **Open this instance**. Prohlížeč přejde na vlastní adresu tvé organizace, protože z lolly.tools nemůže načítat nástroje jiné instance Lolly.
+Z lolly.tools otevři **Nastavení → Workspace**, zadej adresu a stiskni **Připojit**. Prohlížeč přejde na vlastní adresu tvé organizace.
 
-![Karta Lolly instance v Settings, kde otevřeš pracovní prostor své organizace nebo změníš, odkud aplikace získává nástroje](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dinstance-section&width=1440&height=1400&dpi=192&waitMs=2000&format=svg&cropSelector=%23instance-section&walker=1&dark=1&filename=org-instance-card)
+![Karta Workspace v části Nastavení s polem pro adresu tvé organizace](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dinstance-section&width=1440&height=1400&dpi=192&waitMs=2000&format=svg&cropSelector=%23instance-section&walker=1&dark=1&filename=org-instance-card)
 
 <!--i:eti-monitor-->
 ## V aplikaci pro počítač nebo mobil
 
-Aplikace začíná s nástroji, které jsou její součástí. Pro připojení otevři zobrazení **Settings** a stiskni **Change** na kartě **Lolly instance**. Panel se zeptá **Where should Lolly get its tools?**
+::: steps
+- <!--i:sliders--> **Otevři Nastavení → Workspace.** Zadej adresu své organizace, například `lolly.example.com`, nebo vlož odkaz s pozvánkou. Stiskni **Připojit**.
+- <!--i:people--> **Zkontroluj název.** Aplikace ukáže, kdo adresu provozuje. Stiskni **Continue to sign in**, nebo **Použít tuto instanci**, pokud se nepřihlašuje.
+- <!--i:lock--> **Přihlas se a schval kód.** Pak se načtou sdílené projekty, soubory a designový systém.
+:::
 
-1. Vyber **Connect to a Lolly instance**.
-2. Zadej webovou adresu své organizace a stiskni **Check & connect**.
-3. Stiskni **Use this instance**. Další obrazovka **Import your data (optional)** přenese uloženou práci ze zálohy Lolly. Pokud žádnou nemáš, stiskni **Skip**.
-4. Přihlas se, pokud tě aplikace vyzve.
+Pokud máš aktivní přihlášení na jiném zařízení, otevři tam adresu z obrazovky a zadej kód. Kód platí asi deset minut.
 
-Nástroje z připojené instance mají při běhu stejnou důvěru jako vlastní nástroje aplikace, proto se připojuj jen k instanci, které důvěřuješ. Organizace ti místo toho může poslat konfigurační soubor `.lolly`, který aplikaci připojí za tebe.
+Připojuj se jen k organizaci, které důvěřuješ, protože její nástroje běží ve tvé aplikaci. Na iPhonu a iPadu se nástroj, který má jen tvoje organizace, otevře v prohlížeči.
 
-Pokud chceš později přepnout jinam, znovu použij **Change** nebo **Leave** na stejné kartě.
-
-### Přihlášení pomocí kódu
-
-V aplikacích pro počítač a mobil nabízí přihlašovací obrazovka také krátký kód, pokud Lolly tvé organizace přihlášení kódem podporuje. Stiskni **Open sign-in in browser**, přihlas se a potvrď tam kód. Nebo otevři adresu zobrazenou na obrazovce na telefonu či počítači, kde už jsi přihlášený, a zadej kód. Kód platí přibližně deset minut.
+Pokud chceš přejít k jiné organizaci, použij na stejné kartě **Změnit**.
 
 <!--i:eti-sliders-->
 ## Co je tam jinak
 
-- **Některé ovládací prvky jsou nastavené za tebe.** Prvek spravovaný tvou organizací zobrazuje **Managed by** a název organizace nebo **Managed by your organisation**. Pevně nastavený prvek nelze změnit a nabídka může obsahovat jen některé možnosti. Některé prvky jsou skryté. Konzole tvé organizace zaznamenává, které pravidlo prvek pevně nastavilo a proč. Zeptej se toho, kdo u vás provozuje Lolly.
-- **Některé designové systémy jsou zamčené.** Designový systém dodaný organizací zobrazuje zámek a zůstává jen pro čtení. Chceš-li vyzkoušet změny, vytvoř upravitelnou kopii v **Settings → Preferences → Design systems**.
-- **V seznamu jsou jen její nástroje.** Nástroj, který tvá organizace nenabízí, se nezobrazuje.
-- **Sdílené projekty.** Pokud s tebou organizace sdílí projekty, zobrazí **Projects** dlaždici **Team projects**. Tyto relace jsou uložené na serveru organizace. Otevři některou a pracuj na ní nebo z **Share** zahaj [pracovní spolupráci](/info/collaborate.html#collabs-through-lolly-work-optional), pokud je dostupná.
-- **Některé exporty mohou vyžadovat schválení.** Tam, kde organizace požaduje schválení, nahradí **Request approval** tlačítko **Download** a nástroj může nabízet méně formátů.
-- **Domovská obrazovka se může otevřít na šablonách.** Pokud ti organizace zpřístupňuje šablony, třeba jako partnerské firmě, otevře se domovská obrazovka s nimi místo úvodního uvítání. Každá šablona má jednu kartu s **Your copy** pro pokračování v práci a **New version**, když se šablona změní. Viz [Partnerské šablony](/info/work-partner-templates.html).
+- **Některé ovládací prvky jsou nastavené za tebe.** Poznáš je podle textu **Spravováno** a názvu organizace.
+- **Některé designové systémy jsou zamčené.** Pokud chceš zkoušet změny, vytvoř si upravitelnou kopii v části **Nastavení → Předvolby → Designové systémy**.
+- **Vidíš nástroje své organizace.** Ostatní nástroje v seznamu nejsou.
+- **V části Projekty je dlaždice Týmové projekty.** Otevři projekt a pracuj na sdílené kopii nebo [upravujte společně živě](/info/collaborate.html#collabs-through-lolly-work-optional).
+- **Některé exporty potřebují schválení.** Tlačítko je pak **Požádat o schválení**, ne **Stáhnout**.
+- **Domovská obrazovka se může otevřít na šablonách.** Začni stisknutím **Tvoje kopie**. **Nová verze** se zobrazí, když se šablona změní. Viz [Partnerské šablony](/info/work-partner-templates.html).
 
 ### Co zůstává kde
 
 ::: cols
 ## Na tomto zařízení
 
-- Tvá vlastní uložená práce, pokud nezapneš [Sync](/info/sync.html)
-- Designové systémy, které jsi sám vytvořil
-- Všechno, co vytvoříš a stáhneš
+- Tvoje vlastní uložená práce, pokud nezapneš [Sync](/info/sync.html)
+- Designové systémy, které si vytvoříš sám
+- Soubory, které stáhneš
 
 ## Na serveru tvé organizace
 
-- Tvá přihlašovací identita a informace o zařízení
-- Týmové projekty, sdílené relace a živé úpravy v pracovní spolupráci
-- Assety, které nahraješ do sdílené knihovny
-- Žádosti o schválení a schválená doručení
-- Záznam tvých přihlášení a činností, které tam provádíš
+- Tvoje přihlášení a název a typ tvého zařízení
+- Týmové projekty a společné úpravy
+- Soubory, které přidáš do sdílené knihovny
+- Žádosti o schválení a schválené soubory
+- Záznam tvých přihlášení a sdílených akcí
+- Počty použitých nástrojů a exportovaných souborů, pokud je tvoje organizace nevypne
 :::
 
-Když je pracovní prostor připojený, řádek o soukromí na první obrazovce aplikace uvádí totéž. Vlastní aplikace Lolly neposílají pracovnímu prostoru žádné události o používání. [Soukromí](/info/privacy.html#organisation-services-with-lolly-work) uvádí, co server ukládá a kdo tato data spravuje.
+Úplný seznam uvádějí [Zásady ochrany osobních údajů](/info/privacy.html#organisation-services-with-lolly-work), které také vysvětlují, kdo ta data spravuje.
 
 <!--i:eti-building-->
 ## Co přidává Lolly Work
 
-Na serveru tvé organizace běží **Lolly Work**, software pro organizace ze stejného open-source projektu. Když aplikaci používáš samostatně, nepotřebuje pracovní účet ani Lolly Work.
+Server tvé organizace používá **Lolly Work**, software pro organizace ze stejného open source projektu. Pro vlastní práci s Lolly pracovní účet nepotřebuješ.
 
 ::: details Co může Lolly Work přidat
-Tvá organizace hostuje [Lolly Work](https://github.com/lolly-tools/lolly-work) vedle Lolly a vybírá funkce, které zapne:
+Tvoje organizace si vybírá, co z toho zapne:
 
-- **Přihlášení a přístup.** Jednotné přihlašování organizace, oprávnění podle skupin a spravovaná pole profilu. Správci mohou zřizovat a deaktivovat účty přes SCIM.
-- **Sdílená práce.** Týmové projekty, sdílené relace a [pracovní spolupráce](/info/collaborate.html#collabs-through-lolly-work-optional) s živými úpravami přes server organizace.
-- **Sdílená knihovna assetů.** Nahrané assety, kolekce a připojené knihovny s pravidly přístupu, verzemi a kontrolou.
-- **Kontrola a doručení.** Schvalovací kroky, spravované odkazy s vypršením platnosti nebo možností odvolání a doručování do cílů povolených organizací.
-- **Správa.** Auditní záznam řízených akcí a přehledy používání podle zásad telemetrie instance pro klienty, kteří posílají události o používání. Vlastní aplikace Lolly dnes žádné neposílají.
+- **Přihlašování a přístup** přes vlastní účty a skupiny organizace.
+- **Sdílená práce:** týmové projekty a živé úpravy.
+- **Sdílená knihovna** souborů a kolekcí, s verzemi a kontrolou.
+- **Kontrola a doručení:** schvalovací kroky a odkazy, které mohou vypršet nebo je lze zrušit.
+- **Správa:** auditní záznam a grafy využití.
 :::
 
-S nastavením služby začni u [Nasazení](/info/deployment.html#organisation-services-with-lolly-work). Veřejné demo na [lolly.work](https://lolly.work) je testovací prostředí. Pro práci, kterou potřebuješ uchovat, používej vlastní adresu své organizace.
+Pokud chceš server zřídit, začni stránkou [Nasazení](/info/operate.html). Pokud se chceš nejdřív porozhlédnout, otevři [veřejné demo](/info/start/what-lolly-work-does-today.html#try-the-demo). Demo se pravidelně resetuje, takže do něj nedávej skutečnou práci.
 
 <!--i:eti-palette-->
 ## Značka jiné organizace
 
-Partner, klient nebo sponzor ti může místo adresy poslat svou značku jako soubor designového systému (`.lolly`). Otevření tohoto souboru aplikaci k ničemu nepřipojí. Soubor na tomto zařízení přidá jejich designový systém vedle tvého. Konfigurační soubor od tvé vlastní organizace připojí aplikaci k její Lolly. Než se cokoli změní, náhled ukáže, co otevření souboru provede. [Práce s partnery](/info/partners.html) popisuje obě strany práce se značkou jiné organizace.
+Partner nebo klient ti může poslat svou značku jako soubor `.lolly`. Otevři ho a jeho designový systém se na tomto zařízení přidá vedle tvého. Náhled ti nejdřív ukáže, co se změní. Viz [Společná práce s partnery](/info/partners.html).
 
 <!--i:eti-unlink-->
 ## Odpojení
 
-**Leave** na kartě **Lolly instance** v **Settings** odstraní designový systém, nástroje a katalog tvé organizace. Tvá vlastní práce zůstane. Cokoli vytvořeného jejími nástroji nepůjde znovu otevřít, dokud se nepřipojíš zpět. Pokud to Lolly tvé organizace nabízí, **Sign out everywhere** na stejné kartě ukončí tvé relace na všech zařízeních včetně tohoto.
+**Opustit** v části **Nastavení → Workspace** odebere designový systém, nástroje a katalog tvé organizace. Tvoje vlastní práce zůstane, ale co vzniklo v nástrojích organizace, se znovu otevře až po opětovném připojení. **Odhlásit se všude** ukončí tvoje relace na všech zařízeních.
 
-Všechno, co jsi uložil do organizace, v ní zůstává podle jejích zásad přístupu a uchovávání. Odpojení ani vymazání tohoto zařízení serverovou kopii nesmaže. V prohlížeči na vlastní adrese organizace se není od čeho odpojovat: místo toho otevři jinou adresu.
-
-<!--i:eti-help-->
-## Koho se zeptat
-
-O tom, co se dostane na server organizace, kdo uvidí její sdílené projekty a která nastavení jsou pevná, rozhoduje tvá organizace. Zeptej se toho, kdo u vás provozuje Lolly. [Soukromí](/info/privacy.html) popisuje, co s tvými daty dělá samotná Lolly.
+Soubory, které uložíš do organizace, zůstávají na jejím serveru. Opuštěním se nesmažou. V prohlížeči na adrese organizace odejdeš tak, že otevřeš jinou adresu.

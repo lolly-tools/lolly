@@ -1,98 +1,112 @@
-# 瀏覽器擴充功能
+# 浏览器扩展
 
-網頁無法讀取其他網站的像素。在 Chromium 系列瀏覽器（Chrome、Edge、Brave、Arc 或 Opera，從 Chrome 111 起）中，免費的 **Lolly URL Screenshot** 擴充功能讓 Lolly 網頁應用程式使用與桌面應用程式相同的擷取方式擷取網頁。安裝擴充功能後：
+网页无法读取其他网站的像素。在基于 Chromium 的浏览器（Chrome、Edge、Brave、Arc 或 Opera，Chrome 111 起）中，免费的 **Lolly URL Screenshot** 扩展程序让 Lolly 网页应用能以桌面应用所用的同一种方式截取页面。安装扩展程序后：
 
-- **[Lolly URL Screenshot](/t/url-shot)** 會將你構圖完成的網頁儲存為檔案；
-- 貼入圖片欄位的網址可透過 **Screenshot this page** 變成該頁面的螢幕擷取畫面；
-- [Lolly Design System Setup](/info/brand-studio.html) 中的 **Website** 來源可讀取一個頁面，用來建立設計系統。
+- **[Lolly URL Screenshot](/t/url-shot)** 会把你排好的页面保存为文件；
+- 粘贴到图片槽位的网址可以变成该页面的截图，方法是选择**为此页面截图**；
+- [Lolly Design System Setup](/info/brand-studio.html) 中的**网站**来源可以读取一个页面，作为设计系统的起点。
 
-每個請求都由你核准，桌面應用程式不需要擴充功能就能執行相同工作。
+每个请求都由你批准。桌面应用不需要扩展程序就能完成同样的工作。
 
 <!--i:eti-checklist-->
-## 安裝之前
+## 安装之前
 
-沒有擴充功能時，**Lolly URL Screenshot** 仍可開啟，你也能安排擷取畫面的構圖。工具控制項頂端的提示會說明缺少什麼。
+没有扩展程序时，**Lolly URL Screenshot** 仍可打开，你也可以排好截图。工具控件顶部的提示会说明缺少什么。
 
-![URL Screenshot 工具提供擴充功能的提示，當沒有可執行擷取為檔案的宿主時顯示](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
+![网页截图工具中推荐扩展程序的提示，在没有宿主可将截图保存为文件时显示](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
 
-沒有擴充功能時，每個控制項都能使用：目標 URL、捲動深度、穩定等待時間、裁切內縮與重新上色。只有擷取需要擴充功能。
+没有扩展程序时，所有控件都能使用：目标网址、滚动深度、稳定等待时间、裁剪边距和重新着色。只有截取这一步需要扩展程序。
 
-![Lolly URL Screenshot 的控制項，包括目標 URL、捲動深度、穩定等待時間與裁切內縮，在尚未安裝擴充功能前就都能使用](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot%3Furl%3Dhttps%3A%2F%2Flolly.tools%26scrollDepth%3D0.3%26waitMs%3D1200&width=1440&height=2200&dpi=192&waitMs=2400&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&walker=1&dark=1&filename=fq-url-shot-controls)
+![Lolly URL Screenshot 的控件，包括目标网址、滚动深度、稳定等待时间和裁剪边距，在安装扩展程序之前都可使用](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot%3Furl%3Dhttps%3A%2F%2Flolly.tools%26scrollDepth%3D0.3%26waitMs%3D1200&width=1440&height=2200&dpi=192&waitMs=2400&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&walker=1&dark=1&filename=fq-url-shot-controls)
 
 <!--i:eti-download-->
-## 安裝
+## 安装
 
-**自行載入（開發者）。** 擴充功能的原始碼位於儲存庫的 `shells/chrome-extension/`。封裝步驟會從該資料夾建置正式套件。該套件僅適用於 `https://lolly.tools` 上的 Lolly。
+**自行加载（开发者）。** 扩展程序的源代码位于仓库的 `shells/chrome-extension/`。打包步骤会用该文件夹构建生产包。该包可用于 `https://lolly.tools` 上的 Lolly，以及[你添加的任何工作区地址](#use-the-extension-with-your-own-lolly)。
 
-1. 執行 `pnpm run pack:chrome-extension`。它會將套件建置到 `dist/chrome-extension/`。
-2. 開啟 `chrome://extensions`。
-3. 開啟 **Developer mode**（右上角）。
-4. 點擊 **Load unpacked**，選擇 `dist/chrome-extension/` 資料夾。
-5. 重新載入 Lolly 分頁。Lolly 會在頁面載入時偵測擴充功能，而「Get the extension」提示會消失。之後 **Lolly URL Screenshot**（位於 Utilities 下）即可將擷取畫面儲存為檔案，也能在 Lolly Batch 模式中運作。
+1. 运行 `pnpm run pack:chrome-extension`。它会把包构建到 `dist/chrome-extension/`。
+2. 打开 `chrome://extensions`。
+3. 开启右上角的**开发者模式**。
+4. 点击**加载已解压的扩展程序**，选择 `dist/chrome-extension/` 文件夹。
+5. 重新加载 Lolly 标签页。Lolly 会在页面加载时检测扩展程序，“获取扩展程序”提示随之消失。此后，**Lolly URL Screenshot**（在“实用工具”下）可以把截图保存为文件，也可以在 Lolly Batch 模式中使用。
 
-::: details 用於本機開發伺服器或原始碼資料夾
-若要用於本機開發伺服器，請執行 `pnpm run pack:chrome-extension:dev`，並改為載入 `dist/chrome-extension-dev`。該套件也接受 `http://localhost:5173`，名稱中帶有 **Development**。
+::: details 用于本地开发服务器或源文件夹
+用于本地开发服务器时，请运行 `pnpm run pack:chrome-extension:dev`，并改为加载 `dist/chrome-extension-dev`。该包还接受 `http://localhost:5173`，名称中带有 **Development**。
 
-直接載入 `shells/chrome-extension/` 資料夾也能擷取 PNG。該資料夾沒有頁面遍歷功能；這項功能會在封裝步驟中建置進去。從該資料夾產生的 SVG 內含螢幕擷取畫面，而非圖形。
+直接加载 `shells/chrome-extension/` 文件夹也可以用于 PNG 截图。该文件夹没有页面遍历功能，这项功能由打包步骤构建进去。用该文件夹得到的 SVG 包含的是截图，而不是图形。
 :::
+
+<!--i:eti-link-->
+## 在你自己的 Lolly 中使用扩展程序
+
+如果你的组织运行自己的 Lolly，例如 `https://brand.example.com`，请添加一次该地址。扩展程序需为 0.6.0 或更高版本。
+
+1. 在标签页中打开你所在组织的 Lolly。
+2. 点击浏览器工具栏中的 **Lolly URL Screenshot** 按钮。**Lolly workspaces** 页面随即打开，地址已填好。
+3. 按下 **Add workspace**。Chrome 会询问扩展程序是否可以访问该网站。选择**允许**。
+4. 重新加载 Lolly 标签页。
+
+地址须完全一致：`https://brand.example.com` 不涵盖子域名或其他端口。请使用 `https://` 地址。普通的 `http://` 只适用于你自己电脑上的服务器，例如 `http://localhost:8787`。
+
+添加地址只是允许该网站提出请求。每个请求仍会打开批准窗口，仍需要单独按下 **Approve once**。在同一页面按下 **Remove**，即可停止某个地址的请求，Chrome 对该网站的访问权限也会同时收回。
 
 <!--i:eti-user-check-->
-## Lolly 提出請求時會發生什麼
+## Lolly 发出请求时会发生什么
 
-![Lolly 分頁請求讀取一個頁面，你在擴充功能的核准視窗中按下 Approve once。背景分頁開啟、讀取頁面後關閉。接著 Lolly 分頁取得結果。](/info/diagrams/concepts/extension-request.svg)
+![Lolly 标签页请求一个页面，你在扩展程序的批准窗口中按下 Approve once。后台标签页打开，读取页面后关闭，然后 Lolly 标签页得到结果。](/info/diagrams/concepts/extension-request.svg)
 
-1. **Lolly 提出請求。** 一個小型指令碼會告知 Lolly 擴充功能已存在，因此擷取或讀取頁面不需進一步設定就能開始。
-2. **你核准。** 擴充功能會開啟自己的 **Approve page request** 視窗，顯示提出請求的網站、要求的是擷取畫面還是頁面內容，以及頁面網址。在你按下 **Approve once** 之前，不會讀取任何內容。**Cancel** 或關閉視窗都會結束請求。
-3. **Chrome 對每個網站詢問一次。** 第一次核准某個網站的請求時，Chrome 也會詢問是否允許擴充功能存取該網站。允許後，Chrome 會保留該存取權，但之後的每個請求仍各自需要按下 **Approve once**。
-4. **在背景分頁中讀取頁面。** 擴充功能在背景分頁開啟目標頁面，透過 DevTools Protocol 擷取它（與桌面應用程式使用的 `Page.captureScreenshot` 相同），關閉分頁，再將結果交回提出請求的 Lolly 分頁。
+1. **Lolly 发出请求。** 一段小脚本让 Lolly 能够检测到扩展程序，因此无需其他设置就能开始截取或读取页面。
+2. **你来批准。** 扩展程序会打开自己的 **Approve page request** 窗口，显示发出请求的网站、它想要的是截图还是页面内容，以及页面地址。在你按下 **Approve once** 之前，不会读取任何内容。按下 **Cancel** 或关闭窗口即可结束请求。
+3. **Chrome 对每个网站询问一次。** 你第一次批准某个网站的请求时，Chrome 还会询问扩展程序是否可以访问该网站。允许后 Chrome 会保留该权限，但之后的每个请求仍需要单独按下 **Approve once**。
+4. **在后台标签页中读取页面。** 扩展程序在后台标签页中打开目标页面，通过 DevTools Protocol 截取（与桌面应用所用的 `Page.captureScreenshot` 相同），关闭标签页，再把结果交还给发出请求的 Lolly 标签页。
 
-::: details SVG 擷取如何運作
-對於 **SVG**，擴充功能會遍歷頁面，而非拍下螢幕畫面。隨擴充功能封裝的指令碼會在背景分頁讀取頁面版面，將頁面轉為圖形與轉外框的文字。檔案在任何尺寸下都保持清晰，每個部分都能繼續編輯。頁面上的圖片仍是圖片。頁面以畫布、影片或 SVG 無法表達的效果繪製的內容，會從同一時刻的螢幕擷取畫面中複製。Lolly 會將結果與該擷取畫面比對。兩者差異過大時，SVG 會改為包含螢幕擷取畫面。
+::: details SVG 截取的工作方式
+如果是 **SVG**，扩展程序会遍历页面，而不是拍下屏幕画面。随扩展程序打包的脚本在后台标签页中读取页面布局，把页面变成图形和轮廓文字。文件在任何尺寸下都清晰，每个部分都可以编辑。页面上的图片仍是图片。凡是页面用画布、视频或 SVG 无法表达的效果绘制的内容，都会从同一时刻的截图中复制。Lolly 会对照该截图检查结果。如果两者差别太大，SVG 会改为包含截图。
 
-為了以頁面自己的字型將文字轉外框，擴充功能會把頁面載入的字型檔交給 Lolly。Chrome 不會將字型位元組保存在擴充功能能讀取的位置，因此擴充功能會再次向頁面請求每個字型。瀏覽器通常會從快取回應，而頁面自己的安全政策仍適用於該請求。
+为了用页面自己的字体生成文字轮廓，扩展程序会把页面加载的字体文件交给 Lolly。Chrome 不会把字体字节存放在扩展程序能读取的地方，因此扩展程序会再次向页面请求每个字体。浏览器通常会从缓存中返回，页面自身的安全策略仍适用于该请求。
 :::
 
-一次核准只涵蓋一個請求，並在 30 秒後到期。同一時間只能有一個請求等待或執行，已核准的請求會在 55 秒後停止。如果 Lolly 頁面關閉或變更，或目標頁面移至另一個網站，請求就會取消。
+一次批准只涵盖一个请求，30 秒后过期。同一时间只能有一个请求在等待或运行，已批准的请求会在 55 秒后停止。如果 Lolly 页面关闭或发生变化，或目标页面跳转到其他网站，请求就会取消。
 
-::: warning 擷取會使用你的瀏覽器工作階段
-頁面會使用你的瀏覽器工作階段載入，因此你已登入的頁面可能在結果中顯示私人資訊。
+::: warning 截取时使用你的浏览器会话
+页面会以你的浏览器会话加载，因此你已登录的页面可能会在结果中显示私人信息。
 :::
 
-擷取在你的瀏覽器與網路上執行，因此 `localhost` 與內部網站都能使用。擷取結果不會上傳。唯一的網路流量是瀏覽器載入你要求的頁面，以及在擷取 SVG 時再次載入該頁面的字型檔。
+截取在你的浏览器中、在你的网络上运行，因此 `localhost` 和内部网站都可以截取。截图不会上传。唯一的网络流量是浏览器加载你请求的页面，以及在截取 SVG 时再次加载该页面的字体文件。
 
-擷取執行時，你可能會在暫時分頁上短暫看到 *「…started debugging this browser」* 橫幅。橫幅來自 DevTools Protocol，擷取完成後就會消失。
+截取过程中，临时标签页上可能会短暂出现*“…已开始调试此浏览器”*的横幅。它来自 DevTools Protocol，截取完成后就会消失。
 
 <a id="reading-a-site-for-design-system-setup"></a>
 <!--i:eti-globe-->
-## 為 Lolly Design System Setup 讀取網站
+## 为 Lolly Design System Setup 读取网站
 
-Lolly Design System Setup 中的 **Website** 來源會從你現有的網站建立設計系統。在 Chromium 瀏覽器中，由擴充功能讀取頁面。在桌面應用程式中，由應用程式自行擷取頁面。在沒有擴充功能的瀏覽器中，不會提供 Website 方塊。
+Lolly Design System Setup 中的**网站**来源可以从你现有的网站开始建立设计系统。在 Chromium 浏览器中，由扩展程序读取页面。在桌面应用中，由应用自己获取页面。在没有扩展程序的浏览器中，不会提供“网站”这一选项。
 
-- **一個網址，一個頁面。** 核准後，擴充功能會在同樣的背景分頁中開啟頁面，讀取渲染後的標記、樣式表文字與少量圖示和標誌圖片，然後關閉分頁。擴充功能不會追蹤連結或爬取網站。
-- **託管在其他地方的樣式表**（CDN 或字型服務）也會被擷取，因為其中包含頁面的色彩與字型。跨來源請求不會附帶你的 cookie。同來源請求會像頁面本身一樣使用你的 cookie。
-- **所有內容都有上限**，樣式表與圖片的數量及位元組數都有限制，因此惡意或部分故障的頁面會傳回部分素材，而不會卡住。
-- **解析在你的裝置上進行。** 位元組會直接傳回提出請求的 Lolly 分頁，由該分頁將它們轉為色彩、字型與標誌。
+- **一个地址，一个页面。** 你批准后，扩展程序在同样的后台标签页中打开页面，读取渲染后的标记、样式表文本以及几张图标和徽标图片，然后关闭标签页。扩展程序不会跟随链接，也不会爬取网站。
+- **托管在别处的样式表**（CDN 或字体服务）也会获取，因为其中包含页面的颜色和字体。跨源请求不带你的 Cookie。同源请求会使用你的 Cookie，与页面本身的行为一致。
+- **一切都有上限**，样式表和图片的数量以及字节数都受限制，因此恶意或残缺的页面只会返回部分素材，而不会卡住。
+- **解析在你的设备上进行。** 字节直接交回发出请求的 Lolly 标签页，由它转换为颜色、字体和徽标。
 
-貼上網址只會填入欄位。在你開始讀取並按下 **Approve once** 之前，不會讀取任何內容。
+粘贴地址只会填入字段。在你开始读取并按下 **Approve once** 之前，不会读取任何内容。
 
 <!--i:eti-lock-->
-## 權限
+## 权限
 
-擴充功能的 `manifest.json` 宣告四項權限，另外還會逐一網站請求存取權。它設定 `minimum_chrome_version: 111`，目前版本為 0.5.0。
+扩展程序的 `manifest.json` 列出四项权限，另有逐个网站申请的网站访问权限。它设置了 `minimum_chrome_version: 111`，当前版本为 0.6.0。
 
-| 權限 | 用途 | 授予時間 |
+| 权限 | 用途 | 何时授予 |
 |---|---|---|
-| `debugger` | 透過 DevTools Protocol 操作背景分頁，以擷取畫面，並在擷取 SVG 時執行頁面遍歷。 | 安裝時 |
-| `tabs` | 開啟暫時的背景分頁並在完成後關閉，同時檢查 Lolly 頁面與目標頁面自你核准後都沒有移至其他網址。 | 安裝時 |
-| `scripting` | 在你指定的網站內執行單頁讀取器，供 Website 來源使用。 | 安裝時 |
-| `storage` | 只在工作階段儲存空間中記下所開分頁的 ID，讓瀏覽器即使在讀取途中暫停擴充功能，該分頁仍能關閉。下次啟動時清除；不儲存任何關於你的資料。 | 安裝時 |
-| `optional_host_permissions: ["http://*/*", "https://*/*"]` | 網站存取權，安裝時不會授予。按下 **Approve once** 時，擴充功能會向 Chrome 請求存取該次請求中的單一網站。 | 你第一次核准該網站的請求，且 Chrome 詢問你之後 |
+| `debugger` | 通过 DevTools Protocol 驱动后台标签页，截取截图，并在截取 SVG 时运行页面遍历。 | 安装时 |
+| `tabs` | 打开临时后台标签页并在之后关闭，同时检查自你批准以来 Lolly 页面和目标页面都没有跳转。 | 安装时 |
+| `scripting` | 为“网站”来源在你指定的网站中运行单页读取器，并让扩展程序能在你添加的工作区地址上回应 Lolly。 | 安装时 |
+| `storage` | 记下它打开的标签页的标识，只存于会话存储，这样即使浏览器在读取途中挂起扩展程序，标签页仍会关闭。下次启动时清除。它还保存你添加的工作区地址，只存于此设备。 | 安装时 |
+| `optional_host_permissions: ["http://*/*", "https://*/*"]` | 网站访问权限，安装时不授予。当你按下 **Approve once** 时，扩展程序会向 Chrome 申请访问该请求中的那一个网站。添加工作区时会申请访问该地址。 | 你第一次批准该网站的请求或添加该工作区时，经 Chrome 询问之后 |
 
-擴充功能只會讀取你核准的頁面，不會讀取或傳送你的瀏覽資料。
+扩展程序只读取你批准的页面，不会读取或发送你的浏览数据。
 
 <!--i:eti-help-->
-## 疑難排解
+## 故障排查
 
-- **仍看到「Get the extension」？** 重新載入 Lolly 分頁。
-- **在這個網站上沒有反應？** 擴充功能只適用於 `https://lolly.tools`，開發套件另支援 `http://localhost:5173`。其他來源，例如自行託管的 Lolly 副本，需要專屬的擴充功能建置版本，在 `manifest.json` 與 `policy.js` 中都列出該來源。只編輯 manifest 並無法運作。
-- **擷取失敗？** 檢查 URL 是否可連線，且以 `http://` 或 `https://` 開頭。有些頁面會封鎖自動擷取。如果你按下了 **Cancel**、關閉了核准視窗，或等待超過 30 秒，請重新開始擷取。
+- **仍然看到“获取扩展程序”？** 重新加载 Lolly 标签页。
+- **在这个网站上没有反应？** 扩展程序可在 `https://lolly.tools` 和你添加的工作区地址上使用。如果是自托管的 Lolly，请[添加它的地址](#use-the-extension-with-your-own-lolly)，再重新加载标签页。开发包还接受 `http://localhost:5173`。
+- **截取失败？** 检查网址是否可以访问，并以 `http://` 或 `https://` 开头。有些页面会阻止自动截取。如果你按了 **Cancel**、关闭了批准窗口，或等待超过 30 秒，请重新开始截取。

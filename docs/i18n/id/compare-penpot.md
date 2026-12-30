@@ -1,8 +1,8 @@
 # Lolly dan Penpot
 
-_Terakhir diperiksa: 28 September 2026._
+Penpot dipakai untuk merancang antarmuka dan prototipe, dan Lolly untuk membuat file jadi dari sebuah desain. Keduanya sumber terbuka dan membaca token desain yang sama, jadi satu tim bisa memakai keduanya bersama.
 
-Jika tim Anda mendesain di Penpot, Lolly bekerja bersama Penpot. Keduanya open source dan membaca token desain yang sama. Halaman ini menjelaskan tugas masing-masing.
+_Terakhir diperiksa: 28 September 2026._
 
 <!--i:eti-award-->
 ## Yang lebih baik dilakukan Penpot

@@ -1,8 +1,8 @@
 # Lolly och Figma
 
-_Senast kontrollerat: 28 september 2026._
+Lolly gör filerna som upprepas efter en design, till exempel samma inlägg, namnbricka eller presentationsbild med ny text. Figma passar bättre för att designa och göra prototyper av en applikation.
 
-Om dina designer arbetar i Figma säger den här sidan vad Figma gör som Lolly inte gör och var Lolly tar över det återkommande arbetet.
+_Senast kontrollerat: 28 september 2026._
 
 <!--i:eti-award-->
 ## Vad Figma gör bättre
@@ -19,7 +19,7 @@ Båda låter dig ordna text, former och bilder på en yta och arbeta med andra. 
 
 Lolly gör en design till ett [återanvändbart verktyg med regler](/info/create-a-tool.html). Verktyget körs i webbläsaren eller CLI. Det tar indata från en länk, ett skript eller ett batchrutnät. En mall fungerar för en person som redigerar en fil och ett team som skapar många.
 
-![Lolly Designs öppna yta, med Import a design i verktygsfältets Lolly-meny](/info/shots/design.svg)
+![En festivalaffisch öppen i Lolly Design](/info/shots/design.svg)
 
 En [privat collab](/info/collaborate.html) kopplar ihop två enheter direkt, utan konto och utan att internet behövs på ett gemensamt nätverk. Fristående Lolly renderar offline. Content Credentials är på som standard för exporter som stöds, och du kan stänga av dem.
 

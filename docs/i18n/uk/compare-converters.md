@@ -1,8 +1,8 @@
 # Lolly і онлайн-конвертери файлів
 
-_Востаннє перевірено: 28 вересня 2026 року._
+Lolly конвертує зображення, PDF, шрифти й відео у вашому браузері, тож файл залишається на вашому пристрої. Він безкоштовний і не потребує облікового запису. Щоб почати, [виберіть конвертацію](/info/convert/).
 
-Якщо ви зазвичай шукаєте «HEIC у JPG» або «стиснути PDF» і завантажуєте файл на перший-ліпший сайт, Lolly виконує ту саму конвертацію у вашому браузері, на вашому пристрої.
+_Востаннє перевірено: 28 вересня 2026 року._
 
 <!--i:eti-award-->
 ## Що сайт-конвертер може робити краще
@@ -14,7 +14,7 @@ _Востаннє перевірено: 28 вересня 2026 року._
 
 Браузерний конвертер може завантажувати файл для обробки на сервер або конвертувати локально. Утиліти конвертації Lolly обробляють файл локально, без облікового запису, реклами чи трекерів. Вони не додають водяного знака Lolly або Content Credentials. Утиліти працюють офлайн після збереження ресурсів, потрібних для конвертації. Розмір файлу обмежено пам'яттю пристрою та засобом читання формату.
 
-![Вигляд Утиліти: Lolly Strip Hidden Data, Compress PDF, Convert Image та інші завдання на пристрої в одному місці](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![Вкладка «Утиліти» з картками Lolly Compare, Lolly Convert, Prepare for sharing і Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [Усі формати, які Lolly може відкривати й створювати](/info/formats.html) перелічує підтримувані конвертації та їхні обмеження, зокрема HEIC у JPG, PNG у SVG та PDF у зображення.
 

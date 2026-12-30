@@ -17,112 +17,111 @@ pagkakasunod sa English.
 
 **Ginawa namin ang Lolly para sa sarili namin.** Kailangan ng SUSE ng libo-libong file na sumusunod sa brand, na ginagawa nang walang ipinapasa sa mga panlabas na serbisyo. Kaya gumawa kami ng tool na ginagawa ang lahat sa device, at inilabas ito bilang open source, tulad ng lahat ng iba pa naming ginagawa. Patuloy namin itong pinapanatili dahil ginagamit namin ito araw-araw. **Walang obligasyon:** gumagana ang lahat ng narito, kasama man kami o wala.
 
-Nasa lisensya ang hangganang iyon, hindi sa pangako: libre magpakailanman ang anumang tumatakbo nang lokal. Lisensyado ang inilabas na bersyon kaya hindi ito mababawi. Walang contributor agreement na puwedeng magpalit ng lisensya ng gawa ng sinuman.
+Pinapanatili ng bawat na-release na bersyon ang open-source na lisensya nito, kaya walang makakabawi ng kopyang ginagamit mo na.
 
 ## Gaano karami ang pinananatiling pribado ng SUSE? (o kailan ang biglaang pagbawi)
 
-Open source ang engine, mga shell, schema at tool na walang partikular na brand. Nananatiling pribado ang mga trademark at branded na tool ng SUSE at nakahiwalay na ang mga ito. Pinapatakbo ng pampublikong instance sa [lolly.tools](https://lolly.tools) ang [Lolly Demo](/info/lolly-demo.html), ang sariling design system ng Lolly.
+Open source ang engine, ang mga app, ang mga schema at ang mga pangkalahatang tool. Pinananatiling pribado ng SUSE ang mga trademark nito, ang mga tool na may brand nito at ang gawaing nagkokonekta sa Lolly sa sariling mga IT system ng SUSE.
 
-Walang nakasalalay sa pangako rito: nananatiling open source ang bawat inilabas na bersyon. Nang isara ng ibang kumpanya ang source ng enterprise Linux nito noong 2023, tumulong ang SUSE na itatag ang [OpenELA](https://openela.org) para panatilihing bukas ang code na iyon. Minamana ng proyektong ito ang paninindigang iyon.
-
-*Gumagawa nga* ang SUSE ng mga panloob na tool para ikonekta ang Lolly sa sarili nitong mga IT system. Panloob na setup iyon ng SUSE, hindi paghihiwalay ng pampubliko at pribadong development. Nilalayon din ng Lolly na ma-build sa pamamagitan ng [Open Build Service](https://openbuildservice.org/), na may mga secure na artifact ng supply chain na inihahatid ng [SUSE Application Collection](https://apps.rancher.io/applications).
+Noong isinara ng ibang kumpanya ang source ng enterprise Linux nito noong 2023, isa ang SUSE sa nagtatag ng [OpenELA](https://openela.org) para manatiling bukas ang code na iyon.
 
 ## Bakit "Lolly Tools" ang pangalan?
 
-**Lolly** dahil matamis ang kalayaan, at dahil sa Australia, New Zealand at Britain, ang lolly ay kendi.
-
-**Tools** dahil hindi kumikilos ang tool hanggang gamitin mo ito. Hindi ito tumatakbo kapag hindi mo ginagamit, at hindi ka nito minamanmanan habang ginagamit mo ito.
+Sa Australia, New Zealand at Britain, kendi ang lolly. Naghihintay ang tool hanggang kunin mo ito, at hindi tumatakbo o nagmamasid sa iyo ang Lolly habang hindi mo ginagamit.
 
 ## Bakit berde ang lahat?
 
-Bumubukas ang lolly.tools sa [Lolly Demo](/info/lolly-demo.html), ang sariling halimbawang design system ng Lolly, na berde ang pangunahing kulay. Lumipat sa **Lolly Starter**, isang blangkong design system, o sa sarili mo sa [Settings → Design systems](/#/settings?focus=design-systems-section).
+Nagbubukas ang lolly.tools sa [Lolly Demo](/info/lolly-demo.html), isang sample na design system na berde ang pangunahing kulay. Pumili ng ibang [colourway](/info/colourways.html), o lumipat sa sarili mong design system sa [Mga Setting → Mga sistema ng disenyo](/#/settings?focus=design-systems-section).
 
 ## Puwede ko bang gamitin ang sarili kong brand?
 
-Oo. Bumubuo ang **Lolly Design System Setup** (`#/start`) ng design system mula sa isang kulay, design tokens file o tapos na design. Gagamit na ng design system mo ang bawat tool sa pagguhit. Dinadaanan ng [Magsimula](/info/quickstart.html#put-your-brand-in) ang tatlong paraan.
+Oo. Gumagawa ang **Lolly Design System Setup** (`#/start`) ng design system mula sa isang kulay, design tokens file o tapos na design. Gagamitin ng bawat tool ang design system na iyon. Nasa [Ilagay ang brand mo](/info/quickstart.html#put-your-brand-in) ang mga hakbang.
 
-Pinamamahalaan ang design system na ibinibigay ng organisasyon o build mo. Nagpapakita ito ng kandado at nananatiling read-only. Para baguhin ito, gumawa ng kopyang nae-edit.
+May lock ang design system na galing sa organisasyon mo at hanggang tingin lang ito. Gumawa ng nae-edit na kopya para mabago ito.
 
 ## Nasaan ang ginawa ko kahapon?
 
-Kung pinindot mo ang **Save as** o **Save**, nasa **Projects** sa home screen ang gawa mo, sa browser o app kung saan ka nag-save. Kung **Download** lang ang pinindot mo, nasa mga download ng browser o system mo ang file, at karaniwang may kopya sa **Assets**. Itinatago rin ng mga tool na [nagse-save habang gumagawa ka](/info/find-your-work.html#which-tools-save-as-you-work) ang hindi pa naka-save na gawa sa **Projects**. Sinasaklaw ng [Hanapin at bawiin ang gawa mo](/info/find-your-work.html) ang bawat kaso.
+- **Pinindot mo ang I-save o I-save bilang:** buksan ang **Mga Project** sa home screen, sa parehong browser o app.
+- **I-download lang ang pinindot mo:** tingnan ang downloads folder mo, pagkatapos ay ang **Mga asset**.
+
+Saklaw ng [Hanapin at bawiin ang gawa mo](/info/find-your-work.html) ang bawat sitwasyon.
 
 ## Isinara ko ang tab. Nawala ba ang gawa ko?
 
-Nasa **Projects** pa rin ang naka-save na gawa. Wala na ang hindi na-save na gawa, maliban sa mga tool na nagse-save habang gumagawa ka, na nagtatago rin nito sa **Projects**. Sa susunod, pindutin ang **Save as** bago ka umalis. Tingnan ang [Kung isinara mo ang tab o umalis sa tool](/info/find-your-work.html#if-you-closed-the-tab-or-left-the-tool).
+Nasa **Mga Project** ang na-save na gawa. May mga tool na [nagse-save habang nagtatrabaho ka](/info/find-your-work.html#which-tools-save-as-you-work), at nasa **Mga Project** din ang hindi pa na-save na gawa sa mga iyon. Sa ibang tool, nawawala ang hindi na-save na gawa kapag isinara mo ang tab, kaya pindutin muna ang **I-save bilang**.
+
+## Paano ko papalitan ang wika?
+
+Buksan ang menu sa sulok sa itaas ng home screen at piliin ang **Wika**. May 27 wika ang Lolly. May sariling button ng wika ang mga gabay na ito sa tabi ng search box.
+
+## Paano ko aalisin ang background ng litrato?
+
+Idagdag ang litrato sa **Mga asset**, buksan ito at piliin ang **Tinatanggal ang background…**. Nagse-save ang Lolly ng kopyang walang background, at nananatili sa device mo ang litrato. Para sa simpleng background, piliin ang **Colour key**. Walang kailangang i-download sa paraang iyon.
 
 ## Puwede ko bang ibahagi ang gawa ko bilang file sa halip na link?
 
-Oo. Kapag hindi kayang dalhin ng link ang lahat, tulad ng sarili mong mga litrato o mahabang text, sinasabi ng Share dialog kung ano ang mawawala at nag-aalok ng **.lolly** file. Nasa iisang file na iyon ang design, mga larawang ginagamit nito at, kung pipiliin mo, ang tool.
+Oo. Piliin ang **.lolly** file sa dialog ng Ibahagi kapag may sarili kang mga litrato o maraming text sa gawa. Nasa isang file ang design, ang mga larawan nito at, kung gusto mo, ang tool.
 
-Ikaw ang nagpapasya kung gaano karami ang isasama. Kasama lang ang pangalan at mga detalye mo kung naka-opt in ang profile mo. Hindi isinasama ang lisensyadong artwork maliban kung piliin mong isama ito. Tinatanong ang sinumang magbukas ng file na may dalang tool kung pinagkakatiwalaan nila ang tool bago ito makatakbo. Tingnan ang [Pagbabahagi ng gawa mo](/info/using.html#sharing-your-work).
+Isinasama lang ang pangalan mo kung pinapayagan ng profile mo. Hindi kasama ang art na may lisensya maliban kung ikaw mismo ang magsama nito. Ipinapaliwanag ng [Pagbabahagi ng gawa mo](/info/using.html#sharing-your-work) ang bawat pagpipilian.
 
 ## Ano ang ginagawa ng mga detalye sa profile ko?
 
-Awtomatikong pinupunan ng mga detalye mo sa **Settings** ang mga tool na humihingi ng mga ito, tulad ng pangalan sa badge. Nananatili ang mga ito sa device na ito. Walang napupunta sa ginagawa mo maliban kung i-on mo ang opt-in. Pagkatapos, isinasama at siniselyuhan ang mga detalyeng pinili mo at tinutukoy ka bilang pinagmulan.
-
-Nilalamang pinili mo lang ang ipinapadala ng Sharing at Sync. Sa Lolly Work instance ng organisasyon, napupunta rin sa server na iyon ang mga ibinahaging session at gawang pinamamahalaan ng mga patakaran. Tingnan ang [Privacy](/info/privacy.html).
+Pinupunan ng mga detalyeng iyon ang mga tool na humihingi sa kanila, tulad ng pangalan sa badge. Nananatili ang mga ito sa device mo at hindi isinasama sa mga file mo maliban kung i-on mo ang opsyong iyon. Inililista ng [Privacy](/info/privacy.html) kung ano ang ipinapadala ng Sync at Lolly Work.
 
 ## Paano ko makukuha ang mga mobile o desktop app?
 
-I-download ang mga ito mula sa [I-install ang Lolly](/info/install.html). Inililista ng page ang bawat build para sa macOS, Windows, Linux at Android, at ipinapakita kung paano suriin ang file na na-download mo. Nakukuha ng iPhone at iPad ang **Lolly Tools** mula sa App Store. Nasa [seksyon para sa iPhone at iPad](/info/install.html#iphone-and-ipad) ang link.
+May gabay at download ang [Lolly sa device mo](/info/install.html) para sa bawat phone, tablet at computer.
 
-Puwede ring mag-build at mamahagi ang sinuman ng sarili nilang kopya ng app, na may mga tool at setting na kailangan ng mga gagamit nito. Ipinapakita ng [Gabay sa Pag-build](/info/build-guide.html) kung paano.
+Puwede ring mag-build ang organisasyon mo ng sarili nitong kopya ng app: tingnan ang [Gabay sa pag-build](/info/build-guide.html).
 
 ## Sinasabi ng Lolly na kailangan nito ng WebGPU. Ano ang puwede kong gawin?
 
-Gumuguhit ang web app gamit ang WebGPU, isang graphics feature ng mga kasalukuyang browser, at sinusuri kung may WebGPU bago magbukas ng tool. Subukan ang mga ito sa ganitong pagkakasunod:
+WebGPU ang gamit ng Lolly sa pagguhit, isang graphics feature ng mga kasalukuyang browser. Subukan ang mga ito ayon sa pagkakasunod:
 
-1. I-update ang browser mo sa kasalukuyang bersyon nito.
-2. I-on ang graphics o hardware acceleration sa mga setting ng browser, saka i-restart ang browser.
-3. Gumamit ng nasubukang browser: inililista ang mga ito sa [Mga sinusuportahang environment](/info/supported-environments.html).
-4. Sa Mac, iPhone o iPad, [i-install ang app](/info/install.html) sa halip.
+1. I-update ang browser mo.
+2. I-on ang graphics o hardware acceleration sa mga setting ng browser, pagkatapos ay i-restart ang browser.
+3. Gumamit ng [browser na nasubukan na](/info/supported-environments.html).
+4. Sa Mac, iPhone o iPad, [i-install ang app](/info/install.html).
 
 ## Puwede bang i-edit at i-render ng Lolly ang mga Figma, Penpot, Illustrator o InDesign file ko?
 
-Oo. Buksan ang **Design** tool at i-click ang **Import a design**: tumatanggap ito ng native na Figma **.fig** (Save local copy), Penpot **.penpot** export, Illustrator **.ai** o **.pdf**, InDesign **.idml** o **.indd**, Affinity document, Photoshop **.psd**, PowerPoint **.pptx**, CAD **.dxf** o **anumang SVG** ([bawat format na nababasa nito](/info/design-import.html#what-comes-in-from-each-app)). Hindi mo kailangan ng account, plugin o lisensya ng design app.
+Oo. Sa **Lolly Design**, piliin ang **Mag-import ng design** at kunin ang file: Figma **.fig**, Penpot **.penpot**, Illustrator **.ai**, InDesign **.idml** o **.indd**, Photoshop **.psd**, PowerPoint **.pptx**, **.pdf**, **.dxf**, dokumento ng Affinity o **kahit anong SVG**. Hindi mo kailangan ng account, plugin o lisensya ng design app.
 
-![Ang bukas na canvas ng Lolly Design - nasa Lolly menu ng toolbar ang Import a design](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D1zZXLcoMgFIafhuya0UO8ZJFFE8fpPg_QIYrKlIgD5GKfvoPX4CSdNnXRlZzzy-Hn84AHcaVqg7wtCrYIgKUIAOFXBFCZEewQwAcrx3QmyZEO0rXNO21UW9GljVwn7BJFl8BelzjkQ1kE2MHYx9iMg8joU0NE6vuW2JHko6XB4GQXndW17RUC2-3asc0O8bBIU7bQulLNMEYQc8F5vdRCcIUgNk8Ecca4pnKpzjnCcTsbR82bCDyIq0JooZqh0kLWLwfJ0py-aHlSCoFf6PdcsnTPPs08F9pUIriQe3GSickqwQ0fI2T5zkgIR6Yk9pwE--tOYhrhKBFnKh_DLW-_qkVX06v-KdzAhruy2Qa-zRb6uF-iKRoLeRzXE-WopExVnNSDeKEsL0bZN5_qZl6Drl2oN8JZSd9uZrltmnCWl0MdTrNxw2db02Lcc2Z1L0moS9JBrEjaH4b7wGtK5N-Bh9gmHk7O3vToufeIQzAz73D1C9yy13_HO0tpsqY_550wXc_e4C5gG7g3uT7udvhWMnUgJX2KuveQ-ir8d02eEj3DreK5c1B3g6UTLJ_s9ZmoP9nr32L3osVlY36yi2Jjfq1f&width=1000&height=680&dpi=192&waitMs=6000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
-
-Dumarating ang mga layer bilang mga nae-edit na kahon. Puwede pa ring palitan ang text, nananatiling hugis ang mga hugis at napupunta sa library mo ang mga larawan. Kapag na-save na ang layout, puwedeng gawin itong tool ng **Share with rules** na mapupunan ulit ng sinumang may Lolly. Tingnan ang [Mag-import ng design](/info/design-import.html).
+Nananatiling nae-edit ang text at napupunta sa library mo ang mga larawan. Inililista ng [Mag-import ng design](/info/design-import.html) kung ano ang pumapasok mula sa bawat app.
 
 ## Puwede bang gumawa ang dalawang tao sa parehong design nang walang internet?
 
-Oo. Nagbabahagi ng imbitasyon ang isang tao (link, QR code o maikling code) at tinatanggap ito ng isa pa. Hawak na ng dalawang device ang iisang live na session, na may mga palatandaan ng presensya at mga focus ring. Gumagana ito sa anumang pinagsasaluhang network, kasama ang hotspot ng phone, dahil walang server sa pagitan. Tingnan ang [Pagtutulungan](/info/collaborate.html). Para sa mga kasamahan sa magkakaibang network, nagbibigay ang Lolly Work instance ng organisasyon ng mga work collab na may authentication.
+Oo, sa parehong network, kasama ang phone hotspot. Nagbabahagi ang isa ng imbitasyon bilang link, QR code o maikling code, at tinatanggap ito ng isa pa. Para sa mga taong nasa magkaibang network, gamitin ang Lolly Work. Tingnan ang [Pagtutulungan](/info/collaborate.html).
 
-## Ano ang mga feature flag?
+## Paano ako mag-o-on o mag-o-off ng feature?
 
-Ino-on o ino-off ng mga feature flag ang mga bahagi ng Lolly. Sa standalone na paggamit, ikaw ang pumipili ng mga personal mong setting. Puwedeng magtakda ng mga default o magtago ng mga piling switch ang organisasyong gumagamit ng Lolly Work ayon sa patakaran nito, at may label ang mga pinamamahalaang kontrol. Tingnan ang [Gamitin ang Lolly sa organisasyon mo](/info/organisation.html).
-
-![Mga personal na feature flag sa standalone na app; puwedeng pamahalaan ng patakaran ng organisasyon ang mga piling switch](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dfeature-flags&width=1440&height=1800&dpi=192&waitMs=2000&format=svg&cropSelector=%23feature-flags-section&walker=1&dark=1&filename=pd-feature-flags)
+Buksan ang [Mga Setting → Karagdagang opsyon](/#/settings?focus=feature-flags-section) at gamitin ang mga switch. Puwedeng itakda ng organisasyon mo ang ilan para sa iyo, at may label ang mga iyon.
 
 ## Ano ang pagkakaiba ng mga utility at mga tool?
 
-Gumagawa ang utility ng isang mabilis na gawain sa file na mayroon ka na, tulad ng pag-compress ng PDF, pag-convert ng litrato o pag-alis ng nakatagong data. Marami ang tumatakbo sa device mo nang walang ina-upload. Pinapanatili ng mga utility sa loob ng Lolly ang mga gawaing karaniwang ipinapasa ng mga tao sa kung anong website lang. Ang pag-compress ng kontrata, pag-convert ng mga litrato sa bakasyon na may lokasyon pa rin sa loob o pag-paste ng token sa online formatter ay hindi dapat mangahulugan ng pagbibigay ng file sa site na hindi alam ang tagal ng pag-iingat ng data, hurisdiksyon at modelo ng negosyo. Inililista ang mga ito ng [Lolly Utilities](/info/utilities.html), at ikinukuwento ng [Ang palitang hindi natin kailanman sinang-ayunan](/info/status-quo.html) ang dahilan sa likod ng mga ito.
+Gumagawa ng bago ang tool. Isang gawain naman ang ginagawa ng utility sa file na mayroon ka na, tulad ng pag-compress ng PDF, pag-convert ng larawan o pag-alis ng nakatagong data. Nananatili sa device mo ang file, kaya hindi napupunta ang kontrata o larawan ng pamilya sa website na hindi mo kilala. [Tingnan ang mga utility](/info/utilities.html).
 
-![Ang Utilities view: Lolly Strip Hidden Data, Compress PDF, Convert Image at iba pang gawaing ginagawa sa device, lahat sa iisang lugar](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
+![Ang tab na Mga Utility, na may mga card para sa Lolly Compare, Lolly Convert, Ihanda para sa pagbabahagi at Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
 
 ## Puwede bang gumamit ang organisasyon namin ng SSO, mga pinagsasaluhang project at approval?
 
-Oo, gamit ang **Lolly Work**, ang server para sa organisasyon ng parehong open-source na proyekto. Hiwalay itong tumatakbo at nagdaragdag ng single sign-on sa pamamagitan ng identity provider mo, SCIM provisioning, mga pahintulot ng grupo, pinagsasaluhang project at asset, live na work collab, mga approval at audit record. Gumagana pa rin nang mag-isa ang pang-araw-araw na app.
+Oo, sa **Lolly Work**, isang open-source na server na pinapatakbo ng organisasyon mo. Nagdaragdag ito ng single sign-on, mga shared project at asset, mga approval at audit record.
 
-Sinasaklaw ng [Gamitin ang Lolly sa organisasyon mo](/info/organisation.html) ang pag-sign in at paghahanap ng pinagsasaluhang gawa. Sinasaklaw ng [Deployment](/info/deployment.html#organisation-services-with-lolly-work) ang pag-set up ng Lolly Work. Sumusunod ang pinagsasaluhang nilalaman at mga tala ng organisasyon sa mga patakaran sa privacy at pag-iingat ng data ng instance na iyon.
+Kung may Lolly Work na ang organisasyon mo, basahin ang [Gamitin ang Lolly sa organisasyon mo](/info/organisation.html). Para mag-set up ng server, magsimula sa [I-deploy ang Lolly Work](/info/work-deployment.html).
 
 ## Anong mga hadlang ang puwede kong asahan sa pag-adopt ng Lolly?
 
-Karamihan ay pagbabago sa paraan ng paggawa ng team, hindi sa teknolohiya. Ang team na gusto ng set ng mga tool na pinamamahalaan ng mga patakaran ay nangangailangan ng taong gagawa ng design system at mga unang template nito. Makakagawa pa rin ang sinuman ng sarili nilang tool sa Lolly Design sa unang araw pa lang, nang hindi kailangan ng git. Patuloy na gumagana ang mga kasalukuyang proseso kahit hindi sumusunod sa brand ang output ng mga ito. Mas mabilis na naipapakita ng mahusay na pag-convert ng isang nakikitang output, na magkatabi ang dati at bago, ang halaga nito kaysa sa isang plano.
+Mas matagal baguhin ang paraan ng pagtatrabaho ng team kaysa mag-install. Kailangang may mag-set up ng design system at ng mga unang template. Magsimula sa isang gawang madalas gawin ng team mo, at ikumpara ang lumang bersyon sa bago.
 
-Sinasaklaw ng [Pag-adopt & Pamamahala](/info/adoption-governance.html) ang onboarding ayon sa tungkulin, kung paano sukatin ang pilot at kung ano ang posibleng proseso ng pamamahala.
+Saklaw ng [Pag-adopt at pamamahala](/info/adoption-governance.html) ang mga papel, mga pilot at kung ano ang susukatin.
 
 ## Ginawa ba ang Lolly gamit ang "vibe coding"?
 
-Binuo ang Lolly gamit ang coding na tinulungan ng AI, pagtuklas na tinulungan ng AI at, sa maraming bahagi, nilalamang tinulungan ng AI, gamit ang halo ng mga modelo at vendor, kasama ang mula sa mga nangungunang kumpanya sa AI sa pampublikong cloud. Tao ang gumawa ng arkitektura, sadyang pumili at nag-ayos ng code at namahala sa direksyong pansining ng karanasan.
+Magkasamang binuo ng mga tao at AI model ang Lolly. Isang tao ang gumawa ng architecture, nag-review ng code at nagdirek ng sining. Ilang model mula sa iba't ibang kumpanya ang tumulong sa code, pananaliksik at, sa maraming bahagi, sa content.
 
-Hinaharang ng advisory na high o critical sa mga dependency ng Lolly ang CI. Isinasantabi lang ang advisory na hindi pa maaayos bilang aprubadong eksepsyon na may nakasulat na dahilan. Inililista ng [SECURITY.md](https://github.com/lolly-tools/lolly/blob/main/SECURITY.md#dependency-audit-exceptions) ang bawat kasalukuyang eksepsyon, at inililista ng [mga release note](https://github.com/lolly-tools/lolly/releases) ang mga dala ng bawat release. Sinasabi rin ng SECURITY.md kung paano mag-ulat ng kahinaan sa seguridad.
+Humaharang sa release ang isang high o critical na advisory sa mga dependency ng Lolly. Kailangan ng approval at nakasulat na dahilan ang isang exception. Inililista ng [SECURITY.md](https://github.com/lolly-tools/lolly/blob/main/SECURITY.md#dependency-audit-exceptions) ang mga kasalukuyan at ipinapaliwanag kung paano mag-ulat ng kahinaan sa seguridad.
 
-Tinatanggihan din ng mga pagsusuri sa build ang pananalitang tila gawa ng makina sa mga komento ng code, sa app at sa mga dokumentong ito, para panatilihing simple ang text para sa bawat mambabasa. Isang epekto nito ang posibleng paghihirap ng detector na matukoy kung aling text ang isinulat ng modelo. Hindi namin nilayong mangyari iyon.
-
-Higit sa lahat, nakasalig ang Lolly sa ilang dekada ng open source na gawa ng mga eksperto sa buong mundo.
+Tinatanggihan din ng build ang mga salitang parang gawa ng makina sa mga komento sa code, sa app at sa mga dokumentong ito, para manatiling simple ang text. Isang side effect nito na puwedeng mas mahirapan ang isang detector na malaman kung aling text ang isinulat ng model. Hindi iyon ang pakay namin.
 
 **Pagsisiwalat tungkol sa generative AI:**
 
@@ -139,15 +138,15 @@ Hindi kasama sa listahang ito ang mga model na isinama sa Lolly.
 
 ## Saan napunta ang mga tool na may SUSE brand?
 
-Nasa hiwalay at pribadong repository ang mga ito. Hindi kinukuha ng pampublikong clone ang SUSE brand pack, kaya gumagamit ng neutral na `lolly-start` profile ang build mula rito maliban kung pumili ka ng iba. May mga community tool na walang partikular na brand ang profile na iyon at blangkong brand na pupunan mo ng sarili mo. Binuo ang [lolly.tools](https://lolly.tools) gamit ang `lolly-demo` profile at bumubukas sa [Lolly Demo](/info/lolly-demo.html), ang sariling design system ng Lolly. Nagpapatakbo ang SUSE ng sarili nitong instance para protektahan ang mga trademark nito.
+Nasa pribadong repository ang mga tool na iyon, dahil may mga trademark ng SUSE ang mga ito. May mga pangkalahatang tool at blangkong design system ang pampublikong kopya ng Lolly na ikaw ang pupuno.
 
 ## Anong lasa ng Lolly logo na iyan?
 
-Sabi ng ilan, dayap, sabi ng iba, mint at kung minsan, mansanas. Ang Lolly ang nagbibigay ng tamis, at ikaw ang gumagawa ng lasa.
+Dayap, mint o mansanas, depende sa tatanungin mo.
 
 ## Ano ang ibig sabihin ng Lolly sa soberanya sa nilalaman?
 
-Kontrol sa kung paano ginagawa, pinamamahalaan, iniimbak at inililipat ang nilalaman mo sa mga sistemang pinili mo. Sinusuportahan ng Lolly ang lokal na paggawa, mae-edit na gawa at mga tool na puwedeng ilipat. Nagdaragdag ang Lolly Work ng mga pinagsasaluhang serbisyong kontrolado ng organisasyon. Mahalaga pa rin ang mga lisensya ng pinagmulan, available na dependency at daloy ng data ng workflow. Ipinapaliwanag ng [Ano ang soberanya sa nilalaman?](/info/content-sovereignty.html) ang bawat kontrol at mga limitasyon nito.
+Ikaw ang may kontrol kung paano ginagawa, iniimbak at inililipat ang content mo, at kung aling mga system ang dinadaanan nito. Ipinapaliwanag ng [Content sovereignty](/info/content-sovereignty.html) ang bawat kontrol at ang mga limitasyon nito.
 
 ## Puwede ba naming panatilihin ang umiiral naming DAM?
 

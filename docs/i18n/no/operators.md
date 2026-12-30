@@ -1,31 +1,69 @@
 # Administrer
 
-Lolly kjører på hver brukers enhet. Disse sidene er for dem som drifter **Lolly Work**, prosjektets organisasjonsserver med åpen kildekode for pålogging, delte prosjekter, styrte ressurser, gjennomganger og serverjobber.
+Samle teamet på **Lolly Work**, serveren med åpen kildekode som gir Lolly innlogging, delte prosjekter, et merkevarebibliotek og godkjenninger.
 
-Begynn med [Bruk Lolly i organisasjonen din](/info/organisation.html) for å se hva medlemmene får, eller [Lolly Works arkitektur](/info/work-overview.html) for å se hva serveren gjør.
+![Et prisark med en partners egen logo, åpent i Lolly](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## Angi tilgang og policy
+Denne partneren skrev inn en pris. Lolly Work fylte ut logoen og kontaktopplysningene, og resten av arket er låst.
 
-- [Innføring & styring](/info/adoption-governance.html) dekker utrullingen og merkevarereglenes rolle.
-- [Identitet og økter](/info/work-identity.html) dekker pålogging og gruppetilknytning. [Roller og tillatelser](/info/work-permissions.html) forklarer roller, tillatelser og eiervernet.
-- [Policy og styring](/info/work-governance.html) dekker verktøyoverlegg, låste inndata og policy. [Administrer organisasjonens KI-policy](/info/work-ai-policy.html) dekker godkjenninger og kjøregrenser.
-- [Kontroll over kontodata](/info/work-account-lifecycle.html) og [Lolly Work-lagring og dataenes livssyklus](/info/work-data-lifecycle.html) dekker eksport, avslutning av tilganger, oppbevaring og grensene for disse.
-- [Profiler, merkevarer og verktøykonfigurasjon](/info/configuration.html) dekker hvilke verktøy og designsystemer en byggversjon av Lolly inneholder.
+## Dette gjør en administrator
 
-<!--i:eti-link-->
-## Koble til ressurser og gjennomgå arbeid
+- ![Siden People, med knappen Invite people](/info/shots/work/people-directory.svg) **[Inviter folk](/info/work-invitations.html)** Send en lenke og velg gruppene til personen.
+- ![Siden Links, med en Revoke-knapp for hver lenke](/info/shots/work/share-links.svg) **[Stopp en delt lenke](/info/work-sharing.html)** Trekk tilbake en hvilken som helst lenke i arbeidsområdet.
+- ![Siden Tool policy, med en regel for hvert verktøy](/info/shots/work/tool-policy.svg) **[Lås et verktøy](/info/work-governance.html)** Lås logoen, en farge eller en størrelse.
+- ![Siden Templates i et partnerprogram](/info/shots/work/partner-programme-templates.svg) **[Publiser en mal](/info/work-partner-templates.html)** Velg hvilke partnere som kan bruke malen.
 
-- [Bruk Lolly med ditt eksisterende DAM](/info/use-with-dam.html) forklarer kildens autoritet og tilkoblet produksjon. [Beretningen om SUSE og Brandfolder](/info/suse-brandfolder.html) dokumenterer én innføring. [Planlegg en DAM-overgang](/info/dam-transition.html) dekker en valgfri senere flytting.
+[Åpne den offentlige demoen](/info/start/what-lolly-work-does-today.html#try-the-demo) og logg inn med en eksempelprofil, som markedsfører eller administrator. [Roller og tilganger](/info/work-permissions.html) lister opp hva hver rolle kan gjøre. Skal du kjøre din egen server, begynner du med [Distribuer](/info/operate.html).
 
-- [Administrasjon av designsystemet](/info/work-design-system-administration.html) dekker kildeoversikt, gjennomgåtte endringer og tilbakerulling.
-- [Katalog og innhold](/info/work-catalog.html) dekker delte ressurser og regler for tilgjengeliggjøring. [Leverandørveiledninger](/info/work-provider-guides.html) gir kravene til oppsett og verifisering for hver kildeplattform.
-- [Godkjenninger](/info/work-approvals.html) dekker gjennomgangskjeder og atskillelse av oppgaver. [Gjengivelse og deling](/info/work-sharing.html) dekker lenker og resultater fra serveren.
-- [Inviter en agent til et dokument](/info/work-document-agents.html) dekker avgrenset dokumenttilgang, utløp og tilbakekalling. En invitasjon gir ikke tilgang til utrulling eller infrastruktur.
+<!--i:eti-checklist-->
+## Til daglig
+
+::: steps
+- <!--i:eti-users--> **[Inviter folk](/info/work-invitations.html)** Send en lenke og velg hva hver person kan gjøre.
+- <!--i:eti-images--> **[Koble til et bibliotek](/info/work-provider-guides.html)** Bruk filene i DAM-en, disken eller bøtten din.
+- <!--i:eti-badge-check--> **[Godkjenn arbeid](/info/work-approvals.html)** Bestem hvem som godkjenner, og i hvilken rekkefølge.
+- <!--i:eti-building--> **[Sett opp partnere](/info/work-run-a-partner-programme.html)** Gi hvert selskap malene dine med sin egen logo.
+- <!--i:eti-refresh--> **[Oppdater](/info/work-operations.html)** Les meldingen i konsollen, og oppgrader så.
+- <!--i:eti-history--> **[Sikkerhetskopier](/info/work-operations.html#backup-and-restore)** Gjenopprett hver sikkerhetskopi én gang for å vite at den virker.
+:::
+
+## Filer et team lager
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## Finn den neste oppgaven
+## Alle veiledninger
 
-- [Skap](/info/creators.html) har de kreative oppgavene og teamveiledningene.
-- [Drift](/info/operate.html) dekker installasjon og vedlikehold av Lolly og en Lolly Work-server. En instans sin konfigurasjon er atskilt fra en persons innholdsprofil.
-- [Tillit](/info/trust.html) forklarer dataflyt, signaturer og sikkerhetsgrenser.
+::: cols
+## Personer og tilgang
+
+- [Innlogging og økter](/info/work-identity.html)
+- [Roller og tilganger](/info/work-permissions.html)
+- [Kontroll over kontodata](/info/work-account-lifecycle.html)
+- [Inviter en agent](/info/work-document-agents.html)
+
+## Rules
+
+- [Innføring og styring](/info/adoption-governance.html)
+- [Policy og styring](/info/work-governance.html)
+- [AI-policy](/info/work-ai-policy.html)
+- [Hva en versjon inneholder](/info/configuration.html)
+- [Hvor dataene lagres](/info/work-data-lifecycle.html)
+
+## Merkevarebibliotek
+
+- [Bruk DAM-en dere har](/info/use-with-dam.html)
+- [Katalog og innhold](/info/work-catalog.html)
+- [Designsystemer](/info/work-design-system-administration.html)
+- [Planlegg en DAM-overgang](/info/dam-transition.html)
+- [Slik bruker SUSE Brandfolder](/info/suse-brandfolder.html)
+
+## Resultater
+
+- [Del gjengivelser og lenker](/info/work-sharing.html)
+- [Teamprosjekter](/info/work-team-projects.html)
+- [Gjengivelsesjobber og batcher](/info/work-renders.html)
+- [Leveringsmål](/info/work-delivery.html)
+- [API for automatisering](/info/work-automation-api.html)
+:::

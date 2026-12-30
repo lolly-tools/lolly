@@ -1,8 +1,8 @@
 # Lolly và các API kết xuất
 
-_Kiểm tra lần cuối: 5 tháng 11 năm 2026._
+Lolly tạo hình ảnh từ mẫu trên máy tính của bạn, trong CI hoặc trên máy chủ bạn kiểm soát. Bạn có thể dùng Lolly thay cho API lưu trữ sẵn như Bannerbear hoặc Placid. [Chuyển khỏi API kết xuất lưu trữ sẵn](/info/work-move-from-render-api.html) có các bước.
 
-Nếu bạn tạo ảnh từ mẫu qua API, trang này cho biết những gì thay đổi khi bạn chạy quy trình sản xuất đó trên thiết bị của mình, trong CI hoặc trên máy chủ bạn kiểm soát. [Chuyển từ API kết xuất được lưu trữ](/info/work-move-from-render-api.html) đưa ra các bước.
+_Kiểm tra lần cuối: 5 tháng 11 năm 2026._
 
 <!--i:eti-award-->
 ## API kết xuất được lưu trữ làm tốt hơn ở điểm nào
@@ -19,10 +19,10 @@ Nếu đó là cách tổ chức bạn muốn, các dịch vụ đó là lựa c
 <!--i:eti-home-->
 ## Tự lưu trữ mang lại cho bạn điều gì
 
-- **Nội dung của bạn ở lại trên hệ thống của bạn.** Đầu vào, tài nguyên và đầu ra nằm trên hạ tầng bạn đã chọn. Kết xuất trên thiết bị hoặc trong CI không cần dịch vụ.
-- **Quy tắc nằm trong công cụ.** Màu sắc, kiểu chữ, logo và đầu vào bị khóa đến từ [hệ thống thiết kế](/info/brand-studio.html) của bạn, nên bên gọi chỉ có thể thay đổi những gì bạn cho phép. [Lolly Work](/info/compare.html#what-runs-where) áp dụng quyền hiển thị công cụ và chính sách đầu vào cho mọi yêu cầu.
+- **Nội dung của bạn ở lại trên hệ thống của bạn.** Đầu vào, tài sản và đầu ra được lưu trên hạ tầng bạn đã chọn. Kết xuất trên thiết bị hoặc trong CI không cần dịch vụ nào.
+- **Quy tắc nằm trong công cụ.** Màu sắc, kiểu chữ, logo và đầu vào bị khóa đến từ [hệ thống thiết kế](/info/brand-studio.html) của bạn, nên bên gọi chỉ thay đổi được những gì bạn cho phép. [Lolly Work](/info/compare.html#what-runs-where) áp dụng quyền hiển thị công cụ và chính sách đầu vào cho mọi yêu cầu.
 - **Cùng một công cụ ở mọi nơi.** Công cụ kết xuất từ cùng đầu vào trên máy tính xách tay, trong tác vụ CI hoặc trên máy chủ. Mọi người có thể chỉnh sửa cùng công cụ đó trong ứng dụng.
-- **Bản ghi do bạn giữ.** [Biên nhận kết xuất](/info/work-renders.html#evidence-and-identity), lịch sử kiểm toán và Content Credentials ở nơi bạn cấu hình danh tính ký.
+- **Bản ghi do bạn giữ.** [Biên nhận kết xuất](/info/work-renders.html#evidence-and-identity), nhật ký kiểm toán và Content Credentials ở nơi bạn cấu hình danh tính ký.
 - **Nguồn mở và không tính phí theo mức dùng.** Bạn chạy mã và chỉ trả tiền cho hạ tầng của mình.
 
 Bạn đảm nhận công việc mà các dịch vụ đó làm thay bạn. Máy chủ vận hành lâu dài cần cơ sở dữ liệu bền vững và nơi lưu đầu ra. Công cụ cần trình duyệt thì cần tiến trình xử lý Chromium. [Cài đặt Lolly Work](/info/work-install.html) mô tả cả hai.

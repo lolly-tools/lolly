@@ -60,7 +60,7 @@ Lolly 將可重複使用的品牌規則放進工具：色彩、字型、出血�
 
 檢查工具一次，就能讓重複製作更容易，因為每份輸出都會繼承其版面規則。文案、上傳的圖片與使用權仍可能需要檢查，Lolly Work 為此提供共用目錄與核准步驟。對創作團隊來說，工具是一道護欄：資料、文案與圖片仍由你提供，工具則確保每個結果都符合品牌規範。
 
-![製作者的全部工作：輸入文字。字型、色彩與間距在製作工具時就已確定](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
+![「字標」工具，文字方塊中輸入了 Form，控制項旁是完成的粉紅色字標](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 另外三項差異：
 
@@ -75,7 +75,9 @@ Lolly 將可重複使用的品牌規則放進工具：色彩、字型、出血�
 <!--i:eti-stamp-->
 ## 用機率探索創新，用確定性擴大製作規模
 
-大多數「AI 創作」提案，把模型放在一條古老分界的錯誤一側。抄寫員與彩飾手稿畫師早已確立這條分界。畫草稿時可以自由發揮，什麼都能試，什麼都還沒定案。接著交給印刷機，將它定稿。藝術在草稿中成形，透過印刷機傳播；印出的作品之所以值得信任，是因為印刷機每次運作都信守承諾。
+**Lolly 為你節省時間、心力與詞元。** 模型可以幫忙製作第一個檔案，其餘的由工具完成，不必再用到模型。
+
+大多數「AI 創作」的主張，都把模型放在一條古老界線的錯誤一側。抄寫員與手抄本畫師早已確立這條界線的位置。畫草稿時可以自由發揮，什麼都能試，什麼都還沒定案。接著交給印刷機，由它定稿。藝術在草稿中成形，靠印刷機傳播；印出的作品值得信任，因為每一次印出來都一樣。
 
 Lolly 就是印刷機。構思時可以帶入任何你喜歡的東西：模型、設計師或粗略的草圖。但當構想必須變成許多檔案時，就要經過每次都以相同方式渲染的系統，輸入內容也必須讓任何人都能讀回。上面的比較，實際上是在看誰能讓這個定稿步驟重複執行。
 
@@ -84,12 +86,12 @@ Lolly 就是印刷機。構思時可以帶入任何你喜歡的東西：模型�
 <!--i:eti-tag-->
 ## 永久免費
 
-**只要在你的裝置上渲染，就永久免費。** 引擎、執行外殼、工具與格式都是開放原始碼，已發布的版本無法收回。Lolly Work 也開放原始碼。組織只需支付自己選擇的基礎設施與營運費用，自行託管不收取按席次或按渲染次數計算的軟體授權費。[問與答](/info/faq.html)說明這項承諾背後的故事。
+**只要在你的裝置上渲染，就永久免費。** 引擎、外殼、工具與格式都是開源的，已發布的版本無法收回。Lolly Work 也是開源的。組織只需要支付自己選擇的基礎設施與營運費用，自行託管不收取按席次或按渲染次數計算的軟體授權費。背景說明請見[問與答](/info/faq.html)。
 
 <!--i:eti-map-pin-->
 ## 你的內容存放在哪裡
 
-Lolly 的創作工作可在你擁有的硬體上執行，其設計 token、字型、標誌與工具都是你能保留的檔案。使用 Lolly Work 時，共用專案、素材、政策與稽核記錄都存放在組織設定的儲存空間中。[信任](/info/trust.html)說明這為何重要，而[隱私政策](/info/privacy.html)與[自行驗證](/info/verify-yourself.html)讓你能檢查這項聲明，無需只憑我們的一面之詞。
+Lolly 的創作工作可以在你擁有的硬體上執行，設計權杖、字型、標誌與工具都是你能保留的檔案。使用 Lolly Work 時，共用專案、素材、政策與稽核記錄都存放在組織設定的儲存空間中。[信任](/info/trust.html)說明這為什麼重要，[隱私權政策](/info/privacy.html)與[自行驗證](/info/verify-yourself.html)則讓你能檢查這項說法。
 
 <!--i:eti-grid-->
 ## 逐一比較工具

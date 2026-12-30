@@ -1,8 +1,8 @@
 # Lolly a online převodníky souborů
 
-_Poslední kontrola: 28. září 2026._
+Lolly převádí obrázky, PDF, písma a video ve tvém prohlížeči, takže soubor zůstává na tvém zařízení. Je zdarma a nepotřebuje účet. Začni tím, že si [vybereš převod](/info/convert/).
 
-Pokud obvykle hledáš „HEIC na JPG“ nebo „komprimovat PDF“ a nahraješ soubor na kterýkoli nalezený web, Lolly provede stejný převod v prohlížeči na tvém vlastním zařízení.
+_Poslední kontrola: 28. září 2026._
 
 <!--i:eti-award-->
 ## Co webový převodník zvládne lépe
@@ -14,7 +14,7 @@ Některé webové převodníky zvládají formáty, které Lolly nepodporuje, a 
 
 Převodník v prohlížeči může soubor nahrát ke zpracování nebo ho převést místně. Převodní utility Lolly zpracovávají soubor místně, bez účtu, reklam a sledovacích prvků. Nepřidávají vodoznak Lolly ani Content Credentials. Utility fungují offline, jakmile jsou uložené assety potřebné pro převod. Velikost souboru omezuje paměť zařízení a čtečka formátu.
 
-![Zobrazení Utilities: Lolly Strip Hidden Data, Compress PDF, Convert Image a další úlohy prováděné na zařízení na jednom místě](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![Karta Utility s nástroji Lolly Compare, Lolly Convert, Prepare for sharing a Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [Všechny formáty, které Lolly umí otevřít a vytvořit](/info/formats.html) uvádí podporované převody a jejich omezení, včetně HEIC na JPG, PNG na SVG a PDF na obrázky.
 

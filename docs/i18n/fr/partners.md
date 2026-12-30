@@ -1,152 +1,157 @@
 # Travailler avec des partenaires
 
-Beaucoup de pièces portent deux marques, comme le logo d'un sponsor sur une affiche d'événement, l'offre d'un revendeur sous le nom du fabricant, une annonce commune ou une étude de cas écrite avec un fournisseur. Cette page s'adresse aux deux parties.
+Réalise dans Lolly une création avec deux marques, comme l'affiche d'un événement avec le logo d'un sponsor ou l'offre d'un revendeur. La **marque principale** est celle dont le design system dessine la création. Le **partenaire** est l'autre marque, et son logo est placé comme une image.
 
-Sur cette page, la **marque principale** est la marque dont le design system sert à créer une pièce, et le **partenaire** est l'autre marque présente sur la pièce. Chaque partie peut créer la pièce. [Architectures de marque](/info/brand-architectures.html#co-branding) compare le co-branding aux autres arrangements entre marques.
+![Un mur de sponsors en trois niveaux sur fond vert foncé, chaque logo dessiné en blanc : deux partenaires Or, trois partenaires Argent et cinq partenaires Communauté, chaque niveau sous son propre titre et chaque niveau inférieur un cran plus petit](/t/url-shot?url=%2F%23%2Ftool%2Flogo-wall%3Flogos%3D%255B%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fyour-logo.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Flogo-here.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fcompany.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsponsor.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fbrand-name.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsample-co.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fexample.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Florem-ipsum.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fplaceholder.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fpartner-name.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%255D%26columns%3D3%26gap%3D64%26padding%3D96%26background%3D033633%26headingColor%3Dffffff%26vectorizeAll%3Dtrue%26inkColor%3Dffffff%26transparentBg%3Dfalse&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&format=svg&walker=1&filename=partners-logo-wall&try=1)
 
-<!--i:eti-info-->
-## Comment Lolly gère deux marques aujourd'hui
-
-- **Un seul design system dessine chaque pièce.** Les couleurs, la typographie et les règles internes de la marque principale s'appliquent. La marque du partenaire est ajoutée comme élément graphique : une image d'Assets ou une marque personnalisée conservée dans un design system.
-- **Une marque voyage sous forme de fichier.** Un fichier de design system (`.lolly`) contient les tokens, les polices et les logos. Un outil réutilisable créé avec **Share with rules** contient une mise en page finie avec les entrées que tu autorises. Les compétences de marque voyagent dans leurs propres fichiers.
-- **Une marque peut aussi avoir une adresse.** Une [page de marque](/info/brand-page.html) publie les logos, les couleurs, la typographie et les règles qu'un partenaire peut lire, avec des tokens et des compétences pour ses outils.
-- **Lolly ne vérifie que les règles de la marque principale.** Lolly ne connaît pas les règles du partenaire, comme la zone de protection ou la taille minimale ; vérifie-les donc dans sa charte. Dans un programme de partenaires Lolly Work, le kit partenaire d'une entreprise contient ses règles, et Lolly Design vérifie les marques de l'entreprise par rapport au kit.
-- **Tout un programme de partenaires fonctionne sur Lolly Work.** Quand des revendeurs, des distributeurs ou d'autres partenaires créent des pièces à ta marque sur ton Lolly Work, un programme de partenaires ne donne à chaque entreprise partenaire que les outils, les fichiers et les modèles que tu choisis. Le programme conserve les logos et les coordonnées de l'entreprise, les insère dans tes modèles et enregistre l'entreprise dans chaque fichier. [Gérer un programme de partenaires](/info/manage/run-a-partner-programme.html) est le guide pour l'équipe qui en gère un.
-
-<!--i:eti-folder-shared-->
-## Partager ta marque avec un partenaire
-
-### Choisir quoi envoyer
-
-| Envoyer | Comment | Ce que le partenaire reçoit | Convient à |
-| --- | --- | --- | --- |
-| Un fichier de design system | **Export** dans la barre en haut de [Lolly Design System Setup](/info/brand-studio.html#move-a-brand-between-devices) | Tes tokens, tes polices, tes logos et ta préférence de thème, comme design system vers lequel il peut basculer | Un partenaire qui crée beaucoup de pièces à ta marque |
-| Un outil réutilisable | Dans Lolly Design, **Share with rules** ([Partager un design avec des règles](/info/create-a-tool.html)) | Une mise en page finie avec les entrées que tu autorises, comme son nom et son logo. Le fichier contient les couleurs résolues, les polices et les images, pour que son propre design system ne puisse pas changer le style des éléments graphiques fixes | Un flyer, un badge ou une bannière à deux marques que chaque partenaire remplit |
-| Des compétences de marque | L'espace **Skills** : **Download skill (.zip)** ou **Copy as one file** | Tes normes écrites, pour ses équipes et ses agents | L'un ou l'autre des cas précédents, quand un agent fait une partie du travail |
-| Une page de marque | **Publish a brand page** dans Lolly Design System Setup, ou `lolly system publish`, écrit un dossier que tu héberges ([Pages de marque](/info/brand-page.html)) | Tes logos, tes couleurs, ta typographie et tes règles actuels à une adresse unique, avec des tokens et des compétences pour ses outils. Les logos et les fichiers de polices apparaissent quand leurs droits le permettent, et la page liste ce qu'elle a écarté | Partager avec des personnes à qui tu n'envoies pas de fichiers |
-| Des tokens | **Tokens (.json)** dans le menu **More** du studio | Le document de design tokens seul, sans polices ni logos | Les outils de design ou la compilation propres à un partenaire |
-
-![Lolly Design System Setup sur Lolly Demo, ouvert dans la salle Skills : Export dans la barre, le menu More ouvert sur Tokens (.json) et Download skill (.zip) et Copy as one file à côté du skill choisi](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dskills&width=1200&height=900&dpi=192&waitMs=1800&waitSelector=.skills-reader-actions&drive=click%3A%5Bdata-ds-more%5D%3Bwait%3A500&format=svg&walker=1&dark=1&filename=partners-send)
-
-::: warning Tes polices voyagent dans le fichier
-Les polices que tu as ajoutées sont incluses dans le fichier du design system, alors vérifie que leurs licences t'autorisent à transmettre les fichiers.
+::: cards
+- <!--i:eti-image--> **[Placer le logo d'un partenaire](#place-a-partner-s-mark)** Sur ton affiche, ta diapositive ou ton flyer.
+- <!--i:eti-grid--> **[Créer un mur de sponsors](#sponsor-and-event-logo-walls)** Un niveau pour chaque catégorie de sponsor.
+- <!--i:eti-folder-shared--> **[Partager ta marque](#share-your-brand-with-a-partner)** Un fichier, un modèle ou une page.
+- <!--i:eti-download--> **[Travailler dans leur marque](#work-in-a-brand-you-were-given)** Ouvre le fichier qu'ils t'ont envoyé.
 :::
-
-Un outil réutilisable te demande de confirmer avant d'inclure une image dont la licence restreint l'usage ([Prévisualiser et partager](/info/create-a-tool.html#preview-and-share)).
-
-### Créer un modèle de co-branding
-
-Un outil réutilisable garde les éléments de chaque partenaire dans ta mise en page. Un partenaire ne change que ce que tu autorises.
-
-1. Dans Lolly Design, crée la pièce dans ton design system. Dessine un bloc image à l'endroit prévu pour le logo du partenaire et laisse autour du bloc l'espace nécessaire à la mise en page.
-2. Choisis **Share with rules** dans le menu File. Sélectionne le bloc image et choisis **Make editable**. Dans ses **Rules**, autorise les imports de remplacement, fixe une taille minimale en pixels et les formats d'import acceptés (SVG si possible). Règle **Image fit** sur **Contain (fit inside)** pour garder un logo large ou haut à l'intérieur du bloc.
-3. Rends aussi le nom ou l'offre du partenaire modifiable, avec une limite de caractères.
-4. Appuie sur **Preview** et essaie un logo très large, un autre très haut et un nom long.
-5. Choisis **Share .lolly** et rédige les instructions pour le partenaire : quelle version de son logo importer, par exemple le logo horizontal en couleur pour un arrière-plan clair.
-
-![Share with rules sur une carte d'événement en co-branding : le bloc du logo du partenaire est sélectionné et modifiable, et ses Rules autorisent l'import d'images d'au moins 480 par 110 pixels, en PNG ou SVG](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1280&height=1000&dpi=192&waitMs=3000&drive=click%3Abutton%5Baria-label%3D%22File%20menu%22%5D%3Bwait%3A500%3Bclick%3Atext%3DShare%20with%20rules%3Bwait%3A2500%3Bclick%3A%23tool-canvas%20%5Bdata-box-id%3D%22partner%22%5D%3Bclick%3Abutton%3Ahas-text%28%22Make%20editable%22%29%3Bwait%3A1200%3Bclick%3A.dr-input%20.dr-advanced%20%3E%20summary%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminWidth%22%5D%3Bpress%3A4%3Bpress%3A8%3Bpress%3A0%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminHeight%22%5D%3Bpress%3A1%3Bpress%3A1%3Bpress%3A0%3Bclick%3A%5Bdata-rule%3D%22image-format%3Ajpeg%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Awebp%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Aavif%22%5D&format=svg&walker=1&dark=1&filename=partners-template-rules)
-
-Le partenaire dépose le fichier dans Lolly, examine la demande de confiance, remplit les entrées et télécharge les formats que tu as autorisés ([Utiliser l'outil terminé](/info/create-a-tool.html#use-the-finished-tool)). Lolly garde le logo dans le bloc que tu as dessiné. Lolly ne lit pas la règle de zone de protection du partenaire, donc le logo ne dispose que de l'espace que tu laisses autour du bloc.
-
-### Transmettre tes skills de marque à un agent
-
-Les skills guident les personnes et les agents. Lolly vérifie les règles internes.
-
-- Dans Lolly Design System Setup, ouvre la salle **Skills** (`#/start?area=skills`), choisis un skill et appuie sur **Download skill (.zip)**. Les liens du catalogue dans le dossier pointent vers ton Lolly, et son `lolly.json` indique d'où vient la copie. **Copy as one file** place le même texte dans le presse-papiers pour une fenêtre de conversation.
-- Depuis un terminal, `lolly system skill <name> --into=<dir>` écrit le même dossier ([Dans un dossier pour un outil d'agent local](/info/brand-skills.html#in-a-folder-for-a-local-agent-tool)).
-- Ta propre machine liste les skills marqués `internal` comme ceux marqués `public`, alors choisis lesquels envoyer ([Skills publics et internes](/info/brand-skills.html#public-and-internal-skills)).
-- Pour un design system sans skills propres, Lolly rédige une base à partir de ses tokens et de ses règles internes, et la salle liste cette base.
-- Une copie ne se met pas à jour toute seule. Quand tu publies une nouvelle révision d'un skill, renvoie le dossier.
-
-<!--i:eti-download-->
-## Travailler avec une marque qu'on t'a transmise
-
-Pour le partenaire qui reçoit un fichier de design system. Quand la marque principale gère un programme de partenaires sur son propre Lolly Work, tu t'y connectes plutôt : ton accueil s'ouvre sur la carte de ton entreprise et les modèles publiés pour toi ([Ce que voient les partenaires](/info/manage/run-a-partner-programme.html#what-partners-see)).
-
-1. **Ouvre le fichier.** Dépose le fichier sur Lolly ou appuie sur **Open** ; **Add from…** dans Lolly Design System Setup accepte aussi le fichier. L'aperçu liste ce que contient le fichier avant toute écriture. Un fichier de design system ajoute un design system distinct au nom de la marque principale et le rend actif. Ton propre design system reste sur l'appareil. Un fichier qui connecte plutôt l'application au Lolly de la marque principale liste d'abord les effets sur tout ton appareil ; [Utiliser Lolly dans ton organisation](/info/organisation.html) couvre ce type de fichier.
-2. **Explore la marque.** Dans Lolly Design System Setup, le **Board** montre ce que contient le design system, **Logos** contient ses logos et **Rules** liste les règles internes que Lolly vérifie. **Skills** montre la base que Lolly rédige à partir des tokens et des règles ; les skills propres à la marque principale arrivent dans des fichiers séparés, si elle les envoie.
-3. **Passe d'une marque à l'autre.** **Settings → Preferences → Design systems** change le design system pour tout l'appareil, et **Settings → Design system** propose une bande de couvertures pour en changer. Termine la pièce d'une marque avant de changer.
-4. **Place ton propre logo.** Importe ton logo dans **Assets**, où il est proposé dans chaque design system, ou ajoute-le comme **logo personnalisé** dans le design system de la marque principale (salle **Logos**, **Custom marks**), où il voyage dans le fichier de ce design system. Un design system qui affiche un cadenas est en lecture seule, alors utilise Assets dans ce cas. [Placer le logo d'un partenaire](#place-a-partner-s-mark) donne les vérifications.
-5. **Vérifie avant d'exporter.** Dans Lolly Design, la carte **Before you export** du panneau d'export liste les constats par rapport aux règles internes de la marque principale, calque par calque ([Avant d'exporter](/info/design.html#before-you-export)). La carte **Design system** montre le design system enregistré dans le fichier.
-6. **Renvoie le travail.** Envoie le fichier exporté, ou le design modifiable sous forme de `.lolly` ([Partager ton travail](/info/using.html#sharing-your-work)). Un design s'ouvre dans le design system actif, donc la marque principale ouvre le tien avec son propre design system actif.
-
-::: note Un fichier de design system ne se met pas à jour
-Un fichier de design system est une copie de la marque au jour de l'export. Rien ne met cette copie à jour.
-:::
-
-Quand la marque principale envoie un fichier plus récent, ouvre-le de la même façon. Vérifie ensuite quel design system est actif dans **Settings → Preferences → Design systems** et supprime l'ancienne copie à cet endroit quand tu n'en as plus besoin.
-
-![Les design systems dans Settings : Lolly Demo est actif, Lolly Starter a un bouton Use qui change le design system de tout l'appareil, et Open or import a file accepte un fichier de design system](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Ddesign-systems-section&width=1440&height=1200&dpi=192&waitMs=2400&cropSelector=%23design-systems-section&format=svg&walker=1&dark=1&filename=partners-design-systems)
 
 <!--i:eti-image-->
 ## Placer le logo d'un partenaire
 
-| Méthode | Étapes | Idéal pour |
-| --- | --- | --- |
-| Une image dans Assets | Dépose le fichier sur la zone d'import dans **Assets**, puis choisis-le dans le champ image d'un outil, ou dans Lolly Design avec **Image** dans le menu d'ajout de la barre d'outils | Les pièces ponctuelles. Un import appartient à l'appareil, donc il est proposé quel que soit le design system actif |
-| Un logo personnalisé | Salle **Logos**, **Custom marks** : saisis un nom pour le logo, puis **Choose file…** | Un partenaire avec lequel tu travailles souvent. Le logo appartient au design system et voyage dans son fichier |
-| Une composition de logos terminée | Crée la composition avec les deux logos dans ton outil de dessin, puis ajoute-la comme logo personnalisé | Une composition « avec » ou « en partenariat avec » utilisée régulièrement |
-
-::: check Avant d'exporter, vérifie le logo
-- **Le bon fichier.** Utilise le fichier fourni par le partenaire, un SVG s'il en existe un. Un logo copié d'une page web ou d'une diapositive devient flou à l'impression.
-- **La bonne version pour l'arrière-plan.** Utilise une version inversée ou monochrome sur un arrière-plan sombre ou chargé, quand la charte du partenaire en propose une.
-- **Proportions.** Règle **Image fit** du bloc image sur **Contain (fit inside)**, et le logo n'est jamais étiré.
-- **Zone de protection et taille.** Laisse autour du logo l'espace demandé par la charte du partenaire et garde le logo au-dessus de sa taille minimale. Lolly ne mesure ni l'un ni l'autre.
-- **La marque qui domine.** Dimensionne les deux logos selon les chartes des deux marques pour respecter celle qui domine.
-- **Droits.** Lolly affiche la licence enregistrée pour une ressource du catalogue. Un fichier que tu importes toi-même n'a pas de licence enregistrée, et ses détails indiquent *Licence not recorded*, alors conserve l'autorisation du partenaire d'utiliser son logo dans tes propres archives ([Droits et crédits des créations](/info/creative-rights.html)).
+::: steps
+- <!--i:eti-upload--> **Ajoute le logo.** Dépose dans **Éléments** le fichier que le partenaire t'a envoyé. Un SVG est préférable.
+- <!--i:eti-image--> **Place le logo.** Choisis-le dans le champ d'image d'un outil, ou avec **Image** dans Lolly Design.
+- <!--i:eti-crop--> **Garde ses proportions.** Règle **Ajustement de l'image** de la zone sur **Contenir (ajuster à l'intérieur)**.
+- <!--i:eti-circle-check--> **Vérifie la création.** Ouvre **Avant d'exporter** dans le panneau d'export.
 :::
 
 ![Before you export sur une carte en co-branding : le design system est Lolly Demo, le logo du partenaire est signalé comme une image hors des ressources du design system, et les quatre règles internes n'ont rien à signaler](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1440&height=1000&dpi=192&waitMs=3000&drive=click%3A.edge-dock-tab%3Ahas-text%28%22Export%22%29%3Bwait%3A2500%3Bclick%3A%5Bdata-action%3D%22preflight-open%22%5D%3Bwait%3A1200&cropSelector=.preflight-modal&format=svg&walker=1&dark=1&filename=partners-before-export)
 
-Les [informations de design system](/info/exporting.html#the-design-system-record) d'un export indiquent le design system et le colourway de la marque principale. Elles n'enregistrent pas la marque du partenaire, sauf dans un programme de partenaires Lolly Work, où elles indiquent aussi l'entreprise partenaire et le programme pour lequel la pièce a été créée.
+::: check Vérifie ces points dans la charte du partenaire
+- La version du logo pour un fond sombre ou chargé.
+- L'espace de protection autour du logo et sa taille minimale. Lolly ne mesure ni l'un ni l'autre.
+- Laquelle des deux marques est la principale.
+- L'autorisation d'utiliser le logo. Un fichier importé affiche *Licence non enregistrée* ([Droits créatifs et crédits](/info/creative-rights.html)).
+:::
 
-### Donner les skills de chaque marque à un agent
+::: details Enregistrer un logo ou une composition que tu utilises souvent
+Pour un partenaire régulier, ouvre la salle **Logos** dans [Lolly Design System Setup](/info/brand-studio.html). Sous **Symboles personnalisés**, saisis un nom et appuie sur **Choisir un fichier…**. Un symbole personnalisé appartient à ce design system et voyage avec son fichier. Un import dans **Éléments** appartient à ton appareil et est proposé dans tous les design systems.
 
-Quand un agent fait le travail, donne-lui les skills des deux marques tels quels et indique-lui quelle marque domine. Les skills de chaque marque gardent leurs propres noms et identifiants. Lolly ne fusionne pas les skills de deux marques et ne décide pas quelle marque l'emporte.
+Pour une composition « avec » ou « en partenariat avec », dessine les deux logos ensemble dans ton outil de dessin et ajoute le résultat comme symbole personnalisé. Lolly ne crée pas cette composition pour toi.
+:::
+
+::: details Ce qu'un fichier consigne sur un partenaire
+L'[enregistrement du design system](/info/exporting.html#the-design-system-record) d'un export contient le design system et la variante de couleur de la marque principale. Il ne dit rien du partenaire, sauf dans un programme partenaire Lolly Work, où il contient aussi l'entreprise partenaire et le programme.
+:::
 
 <!--i:eti-grid-->
 ## Murs de logos pour les sponsors et les événements
 
-L'outil [Lolly Logo Wall](/#/tool/logo-wall) dispose les logos en grille régulière pour un panneau de sponsors, une diapositive de partenaires ou un fond de conférence de presse. Lors d'un événement, l'organisateur est généralement la marque principale : le mur est créé dans son design system, et le logo de chaque sponsor y figure comme illustration.
+[Lolly Logo Wall](/#/tool/logo-wall) place des logos dans une grille régulière pour un panneau de sponsors, une diapositive ou un fond presse.
 
-![Un mur de sponsors en trois niveaux sur fond vert foncé, chaque logo dessiné en blanc : deux partenaires Or, trois partenaires Argent et cinq partenaires Communauté, chaque niveau sous son propre titre et chaque niveau inférieur un cran plus petit](/t/url-shot?url=%2F%23%2Ftool%2Flogo-wall%3Flogos%3D%255B%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fyour-logo.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Flogo-here.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fcompany.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsponsor.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fbrand-name.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsample-co.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fexample.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Florem-ipsum.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fplaceholder.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fpartner-name.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%255D%26columns%3D3%26gap%3D64%26padding%3D96%26background%3D033633%26headingColor%3Dffffff%26vectorizeAll%3Dtrue%26inkColor%3Dffffff%26transparentBg%3Dfalse&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&format=svg&walker=1&filename=partners-logo-wall&try=1)
+1. Dépose les logos sur **Logos**.
+2. Donne à chaque logo un **Niveau**, comme « Partenaires or ». Chaque niveau a son titre et ses rangées, et les niveaux supérieurs sont plus grands.
+3. Choisis un **Arrière-plan**, et règle **Colonnes** et l'espacement sous **Disposition**.
+4. Exporte en PNG, SVG, PDF ou PDF CMJN pour l'impression. À une autre taille, le mur se recompose pour remplir la page.
 
-1. Ouvre Lolly Logo Wall et dépose les logos sur **Logos**. Chaque logo a son propre ensemble de contrôles.
-2. Attribue à chaque logo un **Tier**, par exemple « Partenaires Or ». Chaque niveau a ses propres rangées, dans l'ordre de première apparition des niveaux, sous son propre titre ; **Tier headings** masque les titres. Avec **Tier sizes** sur **Step down**, chaque niveau inférieur accueille un logo de plus par rangée, donc les niveaux supérieurs paraissent plus grands. **Presence** et **Size %** ajustent un logo au sein de son niveau.
-3. Laisse **Balance sizes** activé. Lolly Logo Wall dimensionne chaque logo selon son poids visuel, donc un logo dense rétrécit et un logo léger grandit, pour un rendu équilibré à chaque niveau.
-4. **Trim margins** recadre chaque logo sur son dessin. Désactive l'option quand le fichier du logo inclut déjà la zone de protection demandée par son propriétaire.
-5. **Remove white backgrounds** supprime le rectangle blanc qui entoure souvent un logo copié d'une diapositive.
-6. Règle **Columns**, l'espacement et la marge intérieure sous **Layout**. **Background** utilise au départ la couleur de surface de ton design system.
-7. Pour un mur monochrome, active **Render all as vector** et choisis **Ink colour**, ou règle le **Filter** d'un logo sur **Greyscale**. N'utilise une version monochrome que si la charte de chaque sponsor l'autorise.
-8. Pour un fond de conférence de presse, choisis **Grid**, **Brick** ou **Checker** sous **Step & repeat** et règle le nombre de **Rows**.
+Lolly ne connaît pas les règles d'un sponsor, donc compare le mur terminé à la charte de chaque sponsor.
 
-Exporte le mur en PNG, SVG, PDF ou PDF CMYK pour l'impression. Définis une autre taille et une autre forme dans le panneau d'export, comme une story verticale de 1080 x 1920 ou une page A4, et le canevas réorganise le mur pour remplir cette forme, avec plus ou moins de logos par rangée. L'export correspond au canevas. Pour placer le mur sur une affiche, choisis **Image** dans le menu d'ajout de la barre d'outils de Lolly Design, dessine un cadre et choisis Lolly Logo Wall dans l'onglet **Tools** du sélecteur ([Des outils dans un design](/info/design.html#tools-inside-a-design)). Pour des légendes entre les logos, une **Dynamic layout** réglée sur **grid** dans Lolly Design contient un bloc image par logo ([Mise en page dans Lolly Design](/info/design-layout.html#dynamic-layouts)).
+::: details Tailles des logos, murs en une couleur et fonds presse
+- **Équilibrer les tailles** réduit les logos denses et agrandit les logos légers, pour que chaque niveau paraisse régulier. **Présence** et **Taille %** ajustent un seul logo.
+- **Rogner les marges** recadre chaque logo sur son dessin. Désactive cette option quand un fichier contient déjà l'espace de protection demandé par son propriétaire.
+- **Supprimer les fonds blancs** retire le cadre blanc autour d'un logo copié d'une diapositive.
+- **Titres des niveaux** masque ou montre les titres. **Tailles des niveaux** réglé sur **Dégressif** rend chaque niveau inférieur plus petit.
+- **Tout rendre en vecteur** avec une **Couleur d'encre** crée un mur en une couleur. Le **Filtre** d'un logo peut être **Niveaux de gris**. Utilise-les seulement quand chaque sponsor autorise une version en une couleur.
+- **Répétition** propose **Grille**, **Brique** et **Damier** pour un fond presse.
+:::
 
-Dans un terminal, `lolly run logo-wall logos/*.png --output=wall.svg` crée le mur à partir d'un dossier d'images, et un CSV avec des colonnes `logo` et `tier` crée un mur à plusieurs niveaux. SVG et PNG n'ont pas besoin de navigateur ([Un mur de sponsors à plusieurs niveaux](/info/cli-rendering.html#a-sponsor-wall-with-tiers)).
+::: details Deux logos côte à côte, ou une bande en bas de page
+**Agencement**, sous **Disposition**, a deux autres choix.
 
-Quand un sponsor publie une [page de marque](/info/brand-page.html), `lolly run logo-wall --logos-from=<address or folder>` récupère son logo actuel adapté à la surface et affiche ce que sa page dit de son utilisation. Répète l'option pour chaque sponsor.
+- **Pair** place deux logos côte à côte, ou l'un au-dessus de l'autre sur un canevas carré ou haut. **Joiner** met entre eux une **Règle**, une **Cross** ou **Aucun**. **Backing plate** met une plaque derrière un logo qui n'est pas autorisé sur la couleur du fond. **Légende** ajoute une ligne comme « En partenariat ».
+- **Strip** place tous les logos à la même hauteur sur une ligne, pour le bas d'une affiche. Une longue bande prend deux lignes ou plus, et **Divider** montre ou masque les filets entre les logos.
 
-Lolly Logo Wall ne connaît les règles d'aucun sponsor. Tiers et Presence règlent les tailles les unes par rapport aux autres, pas la taille minimale d'un sponsor, et rien ne vérifie la zone de protection entre voisins. Vérifie le mur terminé par rapport à la charte de chaque sponsor à la taille où il sera imprimé ou affiché.
+Un avis sous **Agencement** apparaît quand un logo serait trop petit pour être lu. Un export depuis un terminal s'arrête alors et donne la hauteur.
+:::
 
-<!--i:eti-hammer-->
-## Ce que Lolly ne fait pas encore
+::: details Murs de logos dans une affiche, sur du textile ou depuis un terminal
+- **Dans une affiche.** Choisis **Image** dans Lolly Design, trace un cadre et prends Lolly Logo Wall dans l'onglet **Outils** ([Outils dans un design](/info/design.html#tools-inside-a-design)). Pour des légendes entre les logos, utilise une **Mise en page dynamique** réglée sur **grid** ([Mise en page dans Lolly Design](/info/design-layout.html#dynamic-layouts)).
+- **Sur du textile et des objets.** Les modèles Lolly Design **Garment placement sheet** et **Object placement sheet** montrent les zones d'impression au millimètre près sur A4 et A3, avec des emplacements pour les logos des partenaires.
+- **Depuis un terminal.** `lolly run logo-wall logos/*.png --output=wall.svg` crée un mur à partir d'un dossier. Un CSV avec des colonnes `logo` et `tier` crée un mur à plusieurs niveaux ([Un mur de sponsors à plusieurs niveaux](/info/cli-rendering.html#a-sponsor-wall-with-tiers)).
+- **Depuis les pages de marque des sponsors.** `lolly run logo-wall --logos-from=<address or folder>` prend le logo actuel d'une [page de marque](/info/brand-page.html) et affiche les règles d'utilisation de la page. Répète l'option pour chaque sponsor.
+:::
 
-- Une pièce est dessinée dans un seul design system. Les couleurs, la typographie et les règles du partenaire ne constituent pas un design system dans la pièce, et son logo est une image.
-- En dehors d'un programme de partenaires Lolly Work, les règles des partenaires ne sont ni conservées ni vérifiées dans l'application : zone de protection, taille minimale et traitements autorisés comme le monochrome ou l'inversion.
-- Un kit partenaire, un ensemble léger contenant les logos, couleurs et règles d'un partenaire pour les utiliser dans le travail d'une autre marque, n'arrive dans l'application que par un programme de partenaires Lolly Work. Ailleurs, la vérification du kit s'exécute depuis un terminal : `lolly check --kit=<file>` mesure les logos des partenaires dans un document Lolly Design ([Vérifier la reproduction](/info/cli-decks.html#check-the-recreation)).
-- Lolly ne génère pas de composition de deux logos pour une présentation « avec », « en partenariat avec » ou « par ». Ajoute une composition terminée comme logo personnalisé.
-- Un seul design system est actif pour tout l'appareil, donc deux marques ne peuvent pas être ouvertes côte à côte.
-- Un fichier de design system exporté depuis l'application ne contient pas les skills de marque, alors envoie-les dans leurs propres fichiers.
-- Un logo récupéré sur une page de marque est une image dans sa ligne, et la ligne ne garde pas la page en mémoire. Rien n'indique qui a publié une page, alors vérifie toi-même l'adresse.
-- L'application web hébergée ne peut pas récupérer la page d'une autre marque, car sa Content Security Policy n'autorise que des hôtes nommés. Récupère le logo dans un terminal, ou enregistre le fichier et ajoute-le dans **Assets**.
+<a id="choose-what-to-send"></a>
+
+<!--i:eti-folder-shared-->
+## Partager ta marque avec un partenaire
+
+| Pour qu'un partenaire puisse | Envoie | Depuis |
+| --- | --- | --- |
+| Faire de nombreuses créations à ta marque | Un fichier de design system | **Exporter** dans [Lolly Design System Setup](/info/brand-studio.html#move-a-brand-between-devices) |
+| Remplir un flyer, un badge ou une bannière en comarquage | Un outil réutilisable | **Partager avec des règles** dans Lolly Design |
+| Voir tes logos, couleurs et règles à jour à une seule adresse | Une [page de marque](/info/brand-page.html) | **Publier une page de marque** dans Lolly Design System Setup |
+| Suivre tes standards écrits | Tes skills de marque | **Télécharger le skill (.zip)** dans la salle **Skills** |
+| Utiliser tes couleurs dans d'autres logiciels | Tes tokens | **Jetons (.json)** dans le menu **Plus** |
+
+::: warning Tes polices sont dans le fichier
+Un fichier de design system contient les polices que tu as ajoutées. Vérifie que leurs licences te permettent de les transmettre.
+:::
+
+Quand des partenaires font des créations sur ton propre Lolly Work, un [programme partenaire](/info/manage/run-a-partner-programme.html) ne donne à chaque entreprise que les outils, fichiers et modèles que tu choisis. [Portails partenaires et tokens MCP partenaires](/info/manage/partner-portals-mcp.html) en donne une courte comparaison.
+
+### Créer un modèle de co-branding
+
+![Share with rules sur une carte d'événement en co-branding : le bloc du logo du partenaire est sélectionné et modifiable, et ses Rules autorisent l'import d'images d'au moins 480 par 110 pixels, en PNG ou SVG](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1280&height=1000&dpi=192&waitMs=3000&drive=click%3Abutton%5Baria-label%3D%22File%20menu%22%5D%3Bwait%3A500%3Bclick%3Atext%3DShare%20with%20rules%3Bwait%3A2500%3Bclick%3A%23tool-canvas%20%5Bdata-box-id%3D%22partner%22%5D%3Bclick%3Abutton%3Ahas-text%28%22Make%20editable%22%29%3Bwait%3A1200%3Bclick%3A.dr-input%20.dr-advanced%20%3E%20summary%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminWidth%22%5D%3Bpress%3A4%3Bpress%3A8%3Bpress%3A0%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminHeight%22%5D%3Bpress%3A1%3Bpress%3A1%3Bpress%3A0%3Bclick%3A%5Bdata-rule%3D%22image-format%3Ajpeg%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Awebp%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Aavif%22%5D&format=svg&walker=1&dark=1&filename=partners-template-rules)
+
+1. Dans Lolly Design, réalise la création et trace une zone d'image pour le logo du partenaire, avec un espace de protection autour.
+2. Choisis **Partager avec des règles** dans le menu Fichier. Sélectionne la zone et appuie sur **Rendre modifiable**.
+3. Dans **Règles**, autorise l'import d'images et définis une taille minimale et les formats. Règle **Ajustement de l'image** sur **Contenir (ajuster à l'intérieur)**.
+4. Rends modifiable le nom ou l'offre du partenaire, avec une limite de caractères.
+5. Appuie sur **Aperçu** et essaie un logo large, un logo haut et un nom long. Appuie ensuite sur **Partager .lolly**.
+
+Le partenaire ouvre le fichier dans Lolly, remplit les champs et télécharge la création. Son propre design system ne change pas ta mise en page ([Partager un design avec des règles](/info/create-a-tool.html)).
+
+::: details Donner les skills de chaque marque à un agent
+Quand un agent réalise la création, donne-lui les skills des deux marques et écris laquelle est la principale. Lolly ne fusionne pas les skills de deux marques et ne tranche pas entre elles.
+
+Pour envoyer les tiens, ouvre la salle **Skills** et appuie sur **Télécharger le skill (.zip)** pour obtenir un dossier, ou sur **Copier en un seul fichier** pour une fenêtre de chat. Dans un terminal, `lolly system skill <name> --into=<dir>` écrit le même dossier ([Utiliser un skill avec un agent local](/info/brand-skills.html#in-a-folder-for-a-local-agent-tool)).
+
+- La salle liste les skills `internal` autant que les `public`, donc choisis bien ceux que tu envoies ([Skills publics et internes](/info/brand-skills.html#public-and-internal-skills)).
+- Une copie ne se met pas à jour. Renvoie le dossier après chaque changement que tu publies.
+- Un fichier de design system créé par l'application ne contient pas les skills. Envoie-les dans des fichiers séparés.
+:::
+
+<!--i:eti-download-->
+## Travailler avec une marque qu'on t'a transmise
+
+1. **Ouvre le fichier.** Dépose le fichier `.lolly` sur Lolly, ou appuie sur **Ouvrir**. La marque devient un design system séparé, et c'est lui qui est actif. Le tien reste sur l'appareil.
+2. **Regarde la marque.** Dans [Lolly Design System Setup](/info/brand-studio.html), **Tableau** montre tout le design system, **Logos** contient les logos et **Règles** liste les vérifications.
+3. **Ajoute ton logo.** Importe-le dans **Éléments**, puis [place-le sur la création](#place-a-partner-s-mark).
+4. **Vérifie avant d'exporter.** **Avant d'exporter** liste ce qui enfreint les règles de la marque principale ([Avant d'exporter](/info/design.html#before-you-export)).
+5. **Renvoie le fichier**, ou envoie le design modifiable au format `.lolly` ([Partager ton travail](/info/using.html#sharing-your-work)).
+
+Pour revenir à ta propre marque, va dans **Paramètres → Préférences → Design systems**.
+
+::: note Un fichier de design system ne se met pas à jour
+Quand la marque principale envoie un fichier plus récent, ouvre-le de la même façon. Vérifie ensuite quel design system est actif et retire l'ancienne copie.
+:::
+
+::: details Programme partenaire, fichier de connexion ou design system verrouillé
+- **Programme partenaire.** Tu te connectes au Lolly Work de la marque principale. Sa première page contient la carte de ton entreprise et les modèles qui te sont destinés ([Ce que voient les partenaires](/info/manage/run-a-partner-programme.html#what-partners-see)).
+- **Fichier de connexion.** Certains fichiers connectent l'application au Lolly de la marque principale. Lolly liste les effets sur ton appareil avant que tu acceptes ([Utiliser Lolly dans ton organisation](/info/organisation.html)).
+- **Design system verrouillé.** Un cadenas signifie lecture seule. Garde ton logo dans **Éléments**, car tu ne peux pas ajouter de symbole personnalisé.
+- **Deux marques à la fois.** Dans un navigateur, ouvre un deuxième onglet et coche **Uniquement dans cet onglet** dans le menu du design system.
+- **Le design que tu renvoies** s'ouvre dans le design system que la marque principale a activé.
+:::
+
+::: details Ce que Lolly ne fait pas encore
+- Une création utilise un seul design system. Le logo du partenaire est une image, et ses couleurs, sa typographie et ses règles ne font pas partie de la création.
+- Lolly ne vérifie que les règles de la marque principale. Un kit partenaire avec les règles d'un partenaire arrive dans l'application par un programme partenaire Lolly Work. Ailleurs, `lolly check --kit=<file>` fait la même vérification dans un terminal ([Vérifier la recréation](/info/cli-decks.html#check-the-recreation)).
+- Un logo pris sur une page de marque est une image sans lien avec la page. Lolly n'indique pas qui a publié une page, donc vérifie l'adresse toi-même.
+- L'application web hébergée ne peut pas ouvrir la page d'une autre marque, car sa politique de sécurité n'autorise que des hôtes précis. Récupère le logo dans un terminal, ou enregistre le fichier et ajoute-le à **Éléments**.
+:::
 
 <!--i:eti-map-pin-->
 ## Où aller ensuite
 
-- **[Architectures de marque](/info/brand-architectures.html)** : co-branding, marque blanche et autres configurations, avec les actions à faire dans Lolly pour chacune.
-- **[Gérer un programme de partenaires](/info/manage/run-a-partner-programme.html)** : ce que les partenaires obtiennent sur ton Lolly Work et comment mettre en place et gérer un programme.
-- **[Partager un design avec des règles](/info/create-a-tool.html)** : des outils réutilisables avec une mise en page fixe et les entrées que tu choisis.
-- **[Skills de marque](/info/brand-skills.html)** : comment les skills sont rédigés, lus et transmis à un agent.
-- **[Lolly Design System Setup](/info/brand-studio.html)** : logos, logos personnalisés et transfert d'un design system entre appareils.
-- **[Pages de marque](/info/brand-page.html)** : publie ta marque à une adresse unique et récupère le logo d'un partenaire sur la sienne.
-- **[Droits et crédits des créations](/info/creative-rights.html)** : ce que Lolly enregistre sur les œuvres qu'il dessine.
+- [Architectures de marque](/info/brand-architectures.html)
+- [Gérer un programme partenaire](/info/manage/run-a-partner-programme.html)
+- [Partager un design avec des règles](/info/create-a-tool.html)
+- [Pages de marque](/info/brand-page.html)

@@ -17,112 +17,111 @@ Engelse volgorde.
 
 **We hebben Lolly voor onszelf gebouwd.** SUSE had duizenden bestanden in de eigen huisstijl nodig, gemaakt zonder iets aan externe diensten te geven. Daarom bouwden we een tool die alles op het apparaat doet en brachten die uit als open source, zoals alles wat we maken. We blijven hem onderhouden omdat we hem elke dag gebruiken. **Er is geen verplichting:** alles hier werkt met of zonder ons.
 
-Die grens staat in de licentie, niet in een belofte: alles wat lokaal draait is gratis, voor altijd. Een uitgebrachte versie heeft een licentie die niet kan worden ingetrokken. Geen bijdragersovereenkomst zou iemands werk onder een andere licentie kunnen brengen.
+Elke uitgebrachte versie behoudt haar opensourcelicentie, dus niemand kan een exemplaar terugnemen dat je al gebruikt.
 
 ## Hoeveel houdt SUSE gesloten? (oftewel: wanneer trekt SUSE het aanbod in)
 
-De engine, de shells, de schema's en de merkonafhankelijke tools zijn open source. De handelsmerken en merkgebonden tools van SUSE blijven gesloten en zijn al afgescheiden. De publieke instantie op [lolly.tools](https://lolly.tools) draait [Lolly Demo](/info/lolly-demo.html), het eigen design system van Lolly.
+De engine, de apps, de schema's en de algemene tools zijn open source. SUSE houdt zijn handelsmerken, zijn tools in eigen huisstijl en het werk dat Lolly met SUSE's eigen IT-systemen verbindt privé.
 
-Niets hier berust op een belofte: elke uitgebrachte versie blijft open source. Toen een ander bedrijf in 2023 de broncode van zijn enterprise-Linux afsloot, richtte SUSE mede [OpenELA](https://openela.org) op om die code open te houden. Dit project neemt dat standpunt over.
-
-SUSE bouwt *wel* interne tools om Lolly met zijn eigen IT-systemen te verbinden. Dat is de interne inrichting van SUSE, geen scheiding tussen publieke en gesloten ontwikkeling. Lolly streeft er ook naar via [Open Build Service](https://openbuildservice.org/) gebouwd te worden, met veilige supplychain-artefacten geleverd door de [SUSE Application Collection](https://apps.rancher.io/applications).
+Toen een ander bedrijf in 2023 de broncode van zijn enterprise-Linux afsloot, was SUSE medeoprichter van [OpenELA](https://openela.org) om die code open te houden.
 
 ## Waarom de naam "Lolly Tools"?
 
-**Lolly** omdat vrijheid zoet is en omdat een lolly in Australië, Nieuw-Zeeland en Groot-Brittannië een snoepje is.
-
-**Tools** omdat een tool stil blijft liggen totdat je hem oppakt. Hij draait niet wanneer je hem niet gebruikt en houdt je niet in de gaten wanneer je dat wel doet.
+In Australië, Nieuw-Zeeland en Groot-Brittannië is een ‘lolly’ een snoepje. Een tool wacht tot je hem oppakt, en tussen twee keer gebruiken draait Lolly niet en kijkt het niet mee.
 
 ## Waarom is alles groen?
 
-lolly.tools opent in [Lolly Demo](/info/lolly-demo.html), het eigen voorbeeld-design system van Lolly, met groen als hoofdkleur. Schakel over naar **Lolly Starter**, een leeg design system, of naar je eigen design system in [Settings → Design systems](/#/settings?focus=design-systems-section).
+lolly.tools opent met [Lolly Demo](/info/lolly-demo.html), een voorbeeld van een design system met groen als hoofdkleur. Kies een andere [kleurvariant](/info/colourways.html) of stap over op je eigen design system onder [Instellingen → Design systems](/#/settings?focus=design-systems-section).
 
 ## Kan ik mijn eigen merk gebruiken?
 
-Ja. **Lolly Design System Setup** (`#/start`) bouwt een design system op uit één kleur, een bestand met design tokens of een afgerond ontwerp. Elke tool tekent vervolgens met je design system. [Start](/info/quickstart.html#put-your-brand-in) loopt de drie routes door.
+Ja. **Lolly Design System Setup** (`#/start`) bouwt een design system uit één kleur, een bestand met design tokens of een kant-en-klaar ontwerp. Elke tool gebruikt daarna dat design system. In [Je eigen merk gebruiken](/info/quickstart.html#put-your-brand-in) staan de stappen.
 
-Een design system dat je organisatie of je build levert, is beheerd. Het toont een slotje en blijft alleen-lezen. Maak een bewerkbare kopie om het te wijzigen.
+Een design system van je organisatie heeft een slotje en is alleen-lezen. Maak een bewerkbare kopie om het te wijzigen.
 
 ## Waar is wat ik gisteren heb gemaakt?
 
-Als je op **Save as** of **Save** hebt gedrukt, staat je werk in **Projects** op het startscherm, in de browser of app van waaruit je het hebt opgeslagen. Als je alleen op **Download** hebt gedrukt, staat het bestand in de downloads van je browser of systeem en staat er meestal een kopie in **Assets**. Tools die [tijdens het werk opslaan](/info/find-your-work.html#which-tools-save-as-you-work), bewaren ook niet-opgeslagen werk in **Projects**. [Je werk vinden en herstellen](/info/find-your-work.html) behandelt elk geval.
+- **Je hebt op Opslaan of Opslaan als gedrukt:** open **Projecten** op het startscherm, in dezelfde browser of app.
+- **Je hebt alleen op Downloaden gedrukt:** kijk in je downloadmap en daarna in **Assets**.
+
+[Vind en herstel je werk](/info/find-your-work.html) behandelt elk geval.
 
 ## Ik heb het tabblad gesloten. Is mijn werk weg?
 
-Opgeslagen werk staat nog steeds in **Projects**. Niet-opgeslagen werk is weg, behalve in de tools die tijdens het werk opslaan; die bewaren het ook in **Projects**. Druk de volgende keer op **Save as** voordat je weggaat. Zie [Als je het tabblad hebt gesloten of de tool hebt verlaten](/info/find-your-work.html#if-you-closed-the-tab-or-left-the-tool).
+Opgeslagen werk staat bij **Projecten**. Sommige tools [slaan op terwijl je werkt](/info/find-your-work.html#which-tools-save-as-you-work), en ook hun niet-opgeslagen werk staat bij **Projecten**. In de andere tools raak je niet-opgeslagen werk kwijt als je het tabblad sluit, dus druk eerst op **Opslaan als**.
+
+## Hoe verander ik de taal?
+
+Open het menu in de bovenhoek van het startscherm en kies **Taal**. Lolly heeft er 27. Deze gidsen hebben een eigen taalknop naast het zoekvak.
+
+## Hoe verwijder ik de achtergrond van een foto?
+
+Voeg de foto toe aan **Assets**, open hem en kies **Achtergrond verwijderen…**. Lolly bewaart een vrijstaande kopie, en de foto blijft op je apparaat. Voor een egale achtergrond kies je **Kleursleutel**. Daar is geen download voor nodig.
 
 ## Kan ik mijn werk als bestand delen in plaats van als link?
 
-Ja. Wanneer een link niet alles kan meenemen, zoals je eigen foto's of lange tekst, vermeldt de Share-dialoog wat er zou ontbreken en biedt een **.lolly**-bestand aan. Dat ene bestand bevat het ontwerp, de gebruikte afbeeldingen en, als je daarvoor kiest, de tool.
+Ja. Kies in het venster Delen een **.lolly**-bestand als het ontwerp eigen foto's of veel tekst bevat. Eén bestand bevat het ontwerp, de afbeeldingen en, als je dat kiest, de tool.
 
-Je bepaalt zelf hoeveel er meegaat. Je naam en gegevens worden alleen opgenomen als je daar in je profiel toestemming voor geeft. Gelicentieerde illustraties blijven achter, tenzij je ervoor kiest ze mee te nemen. Wie een bestand met een tool opent, krijgt de vraag of die de tool vertrouwt voordat hij kan draaien. Zie [Je werk delen](/info/using.html#sharing-your-work).
+Je naam gaat alleen mee als je profiel dat toestaat. Beeldmateriaal onder licentie blijft weg, tenzij je het zelf opneemt. [Je werk delen](/info/using.html#sharing-your-work) legt elke keuze uit.
 
 ## Wat doen mijn profielgegevens?
 
-Je gegevens in **Settings** vullen vooraf de tools in die erom vragen, zoals een naam op een badge. Ze blijven op dit apparaat. Er komt niets in wat je maakt, tenzij je daar expliciet toestemming voor geeft. Dan worden de gegevens die je kiest verzegeld opgenomen en noemen ze jou als bron.
-
-Delen en Sync versturen alleen de inhoud die je kiest. Op de Lolly Work-instantie van een organisatie gaan gedeelde sessies en werk dat onder het organisatiebeleid valt ook naar die server. Zie [Privacy](/info/privacy.html).
+Ze vullen tools in die erom vragen, zoals de naam op een badge. Ze blijven op je apparaat en komen niet in je bestanden, tenzij je die optie aanzet. In [Privacy](/info/privacy.html) staat wat Sync en Lolly Work versturen.
 
 ## Hoe krijg ik de mobiele of desktopapps?
 
-Download ze via [Lolly installeren](/info/install.html). De pagina vermeldt elke build voor macOS, Windows, Linux en Android en laat zien hoe je het gedownloade bestand controleert. iPhone en iPad krijgen **Lolly Tools** uit de App Store. [De sectie voor iPhone en iPad](/info/install.html#iphone-and-ipad) bevat de link.
+[Lolly op je apparaat](/info/install.html) heeft een gids en een download voor elke telefoon, tablet en computer.
 
-Iedereen kan ook een eigen kopie van de app bouwen en verspreiden, met de tools en instellingen die de doelgroep nodig heeft. De [Buildgids](/info/build-guide.html) laat zien hoe.
+Je organisatie kan ook een eigen versie van de app bouwen: zie de [Buildgids](/info/build-guide.html).
 
 ## Lolly zegt dat WebGPU vereist is. Wat kan ik doen?
 
-De webapp tekent met WebGPU, een grafische functie van huidige browsers, en controleert op WebGPU voordat een tool wordt geopend. Probeer dit in deze volgorde:
+Lolly tekent met WebGPU, een grafische functie van recente browsers. Probeer dit, in deze volgorde:
 
-1. Werk je browser bij naar de huidige versie.
-2. Zet grafische of hardwareversnelling aan in de browserinstellingen en start de browser daarna opnieuw.
-3. Probeer een geteste browser: [Ondersteunde omgevingen](/info/supported-environments.html) somt ze op.
-4. [Installeer op een Mac, iPhone of iPad de app](/info/install.html).
+1. Werk je browser bij.
+2. Zet grafische of hardwareversnelling aan in de instellingen van je browser en start de browser opnieuw.
+3. Gebruik een [geteste browser](/info/supported-environments.html).
+4. [Installeer de app](/info/install.html) op een Mac, iPhone of iPad.
 
 ## Kan Lolly mijn Figma-, Penpot-, Illustrator- of InDesign-bestanden bewerken en renderen?
 
-Ja. Open de tool **Design** en klik op **Import a design**: die accepteert een native Figma-**.fig** (Save local copy), een Penpot-**.penpot**-export, een Illustrator-**.ai** of **.pdf**, een InDesign-**.idml** of **.indd**, een Affinity-document, een Photoshop-**.psd**, een PowerPoint-**.pptx**, een CAD-**.dxf** of **elke SVG** ([elk formaat dat wordt ingelezen](/info/design-import.html#what-comes-in-from-each-app)). Je hebt geen account, geen plugin en geen licentie voor een ontwerpapp nodig.
+Ja. Kies in **Lolly Design** **Ontwerp importeren** en selecteer het bestand: Figma **.fig**, Penpot **.penpot**, Illustrator **.ai**, InDesign **.idml** of **.indd**, Photoshop **.psd**, PowerPoint **.pptx**, **.pdf**, **.dxf**, een Affinity-document of **elke SVG**. Je hebt geen account, plugin of licentie voor een designapp nodig.
 
-![Het open canvas van Lolly Design - Import a design staat in het Lolly-menu van de toolbalk](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D1zZXLcoMgFIafhuya0UO8ZJFFE8fpPg_QIYrKlIgD5GKfvoPX4CSdNnXRlZzzy-Hn84AHcaVqg7wtCrYIgKUIAOFXBFCZEewQwAcrx3QmyZEO0rXNO21UW9GljVwn7BJFl8BelzjkQ1kE2MHYx9iMg8joU0NE6vuW2JHko6XB4GQXndW17RUC2-3asc0O8bBIU7bQulLNMEYQc8F5vdRCcIUgNk8Ecca4pnKpzjnCcTsbR82bCDyIq0JooZqh0kLWLwfJ0py-aHlSCoFf6PdcsnTPPs08F9pUIriQe3GSickqwQ0fI2T5zkgIR6Yk9pwE--tOYhrhKBFnKh_DLW-_qkVX06v-KdzAhruy2Qa-zRb6uF-iKRoLeRzXE-WopExVnNSDeKEsL0bZN5_qZl6Drl2oN8JZSd9uZrltmnCWl0MdTrNxw2db02Lcc2Z1L0moS9JBrEjaH4b7wGtK5N-Bh9gmHk7O3vToufeIQzAz73D1C9yy13_HO0tpsqY_550wXc_e4C5gG7g3uT7udvhWMnUgJX2KuveQ-ir8d02eEj3DreK5c1B3g6UTLJ_s9ZmoP9nr32L3osVlY36yi2Jjfq1f&width=1000&height=680&dpi=192&waitMs=6000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
-
-Lagen komen binnen als bewerkbare vakken. Tekst blijft bewerkbaar, vormen blijven vormen en afbeeldingen komen in je bibliotheek. Zodra de lay-out is opgeslagen, kan **Share with rules** er een tool van maken die iedereen met Lolly opnieuw kan invullen. Zie [Een ontwerp importeren](/info/design-import.html).
+Tekst blijft bewerkbaar en afbeeldingen komen in je bibliotheek. In [Een ontwerp importeren](/info/design-import.html) staat wat er uit elke app meekomt.
 
 ## Kunnen twee mensen zonder internet aan hetzelfde ontwerp werken?
 
-Ja. De ene persoon deelt een uitnodiging (een link, een QR-code of een korte code) en de andere accepteert. Beide apparaten houden dan dezelfde sessie live bij, met aanwezigheidsindicatoren en focusringen. Dit werkt op elk gedeeld netwerk, ook een telefoonhotspot, omdat er geen server tussen zit. Zie [Samenwerken](/info/collaborate.html). Voor collega's op verschillende netwerken biedt de Lolly Work-instantie van een organisatie geauthenticeerde werksamenwerkingen.
+Ja, op hetzelfde netwerk, ook via een telefoonhotspot. De een deelt een uitnodiging als link, QR-code of korte code, en de ander accepteert die. Voor mensen op verschillende netwerken gebruik je Lolly Work. Zie [Samenwerken](/info/collaborate.html).
 
-## Wat zijn de feature flags?
+## Hoe zet ik een functie aan of uit?
 
-Feature flags zetten onderdelen van Lolly aan of uit. Bij zelfstandig gebruik kies je je persoonlijke instellingen. Een organisatie die Lolly Work gebruikt, kan standaardwaarden instellen of bepaalde schakelaars verbergen op basis van haar beleid, en beheerde bedieningselementen zijn gemarkeerd. Zie [Lolly gebruiken in je organisatie](/info/organisation.html).
-
-![Persoonlijke feature flags in de zelfstandige app; organisatiebeleid kan bepaalde schakelaars beheren](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dfeature-flags&width=1440&height=1800&dpi=192&waitMs=2000&format=svg&cropSelector=%23feature-flags-section&walker=1&dark=1&filename=pd-feature-flags)
+Open [Instellingen → Extra opties](/#/settings?focus=feature-flags-section) en gebruik de schakelaars. Je organisatie kan er een paar voor je instellen, en dat staat erbij.
 
 ## Waarin verschillen hulpprogramma's van tools?
 
-Een hulpprogramma doet één snelle klus op een bestand dat je al hebt, zoals een PDF comprimeren, een foto omzetten of verborgen gegevens verwijderen. Veel draaien op je apparaat zonder iets te uploaden. Hulpprogramma's houden klussen binnen Lolly die mensen gewoonlijk aan een willekeurige website overlaten. Een contract comprimeren, vakantiefoto's omzetten waar de locatie nog in zit of een token in een online formatter plakken zou niet moeten betekenen dat je het bestand aan een site geeft met een onbekend bewaarbeleid, rechtsgebied en bedrijfsmodel. [Lolly Utilities](/info/utilities.html) somt ze op en [De ruil waarmee we nooit hebben ingestemd](/info/status-quo.html) vertelt het verhaal erachter.
+Een tool maakt iets nieuws. Een hulpprogramma doet één taak met een bestand dat je al hebt, zoals een PDF comprimeren, een foto converteren of verborgen gegevens verwijderen. Je bestand blijft op je apparaat, dus een contract of familiefoto gaat niet naar een website die je niet kent. [Bekijk de hulpprogramma's](/info/utilities.html).
 
-![De Utilities-weergave: Lolly Strip Hidden Data, Compress PDF, Convert Image en de andere klussen op het apparaat, allemaal op één plek](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
+![Het tabblad Hulpprogramma's, met kaarten voor Lolly Compare, Lolly Convert, Prepare for sharing en Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
 
 ## Kan onze organisatie SSO, gedeelde projecten en goedkeuringen gebruiken?
 
-Ja, met **Lolly Work**, de organisatieserver van hetzelfde opensourceproject. Die draait apart en voegt eenmalige aanmelding via je identiteitsprovider, SCIM-provisioning, groepsrechten, gedeelde projecten en assets, live werksamenwerkingen, goedkeuringen en auditrecords toe. De dagelijkse app blijft zelfstandig werken.
+Ja, met **Lolly Work**, een opensourceserver die je organisatie zelf draait. Die voegt single sign-on, gedeelde projecten en assets, goedkeuringen en auditrecords toe.
 
-[Lolly gebruiken in je organisatie](/info/organisation.html) behandelt aanmelden en gedeeld werk vinden. [Implementatie](/info/deployment.html#organisation-services-with-lolly-work) behandelt het opzetten van Lolly Work. Gedeelde inhoud en organisatieregistraties volgen het privacy- en bewaarbeleid van die instantie.
+Heeft je organisatie al Lolly Work, lees dan [Lolly gebruiken bij je organisatie](/info/organisation.html). Wil je een server opzetten, begin dan bij [Lolly Work uitrollen](/info/work-deployment.html).
 
 ## Welke hindernissen kan ik verwachten bij het invoeren van Lolly?
 
-Vooral verandering in hoe een team werk produceert, niet in technologie. Een team dat een beheerde set tools wil, heeft iemand nodig die het design system en de eerste sjablonen maakt. Iedereen kan nog steeds vanaf dag één eigen tools in Lolly Design maken, zonder git. Bestaande processen blijven werken, ook als hun uitvoer niet bij het merk past. Eén zichtbaar resultaat goed omzetten, met voor en na naast elkaar, overtuigt sneller dan een plan.
+De werkwijze van een team veranderen kost meer tijd dan de installatie. Iemand moet het design system en de eerste sjablonen inrichten. Begin met één ding dat je team vaak maakt en vergelijk de oude versie met de nieuwe.
 
-[Adoptie & beheer](/info/adoption-governance.html) behandelt het inwerken per rol, het meten van een pilot en hoe een beheerproces eruit kan zien.
+[Adoptie en governance](/info/adoption-governance.html) behandelt rollen, pilots en wat je kunt meten.
 
 ## Is Lolly met "vibe coding" gemaakt?
 
-Lolly is ontwikkeld met AI-ondersteund programmeren, AI-ondersteunde verkenning en op veel plekken AI-ondersteunde inhoud, met een mix van modellen en leveranciers, waaronder die van bedrijven met de meest geavanceerde modellen in de publieke cloud. Een mens ontwierp de architectuur, selecteerde de code doelbewust en bepaalde de creatieve richting van de ervaring.
+Mensen en AI-modellen hebben Lolly samen gebouwd. Een mens bedacht de architectuur, beoordeelde de code en deed de artdirection. Verschillende modellen van verschillende bedrijven hielpen met code, onderzoek en op veel plekken de inhoud.
 
-Een beveiligingsmelding met een hoog of kritiek risico in de afhankelijkheden van Lolly blokkeert CI. Een melding die nog niet kan worden verholpen, wordt alleen uitgezonderd na goedkeuring, met een schriftelijke reden. [SECURITY.md](https://github.com/lolly-tools/lolly/blob/main/SECURITY.md#dependency-audit-exceptions) vermeldt elke huidige uitzondering en de [releasenotities](https://github.com/lolly-tools/lolly/releases) vermelden welke elke release bevat. SECURITY.md beschrijft ook hoe je een kwetsbaarheid meldt.
+Een beveiligingsmelding van niveau hoog of kritiek in de afhankelijkheden van Lolly blokkeert een release. Een uitzondering vraagt om goedkeuring en een schriftelijke reden. In [SECURITY.md](https://github.com/lolly-tools/lolly/blob/main/SECURITY.md#dependency-audit-exceptions) staan de huidige uitzonderingen en hoe je een kwetsbaarheid meldt.
 
-Controles in de build wijzen ook formuleringen af die machinaal geschreven aandoen in de codecommentaren, de app en deze documentatie, om de tekst voor elke lezer helder te houden. Een neveneffect is dat een detector mogelijk moeilijker kan bepalen welke tekst een model schreef. Dat was niet ons doel.
-
-Bovenal staat Lolly op de schouders van tientallen jaren opensourcewerk door experts over de hele wereld.
+De build weigert ook bewoordingen die machinaal klinken, in de codecommentaren, de app en deze documentatie, zodat de tekst eenvoudig blijft. Een bijwerking is dat een detector misschien moeilijker kan zien welke tekst een model heeft geschreven. Dat was niet onze bedoeling.
 
 **Verantwoording van generatieve AI:**
 
@@ -139,15 +138,15 @@ Deze lijst bevat geen modellen die in Lolly zijn meegeleverd.
 
 ## Waar zijn de tools met SUSE-huisstijl gebleven?
 
-Ze staan in een aparte, private repository. Een publieke kloon haalt het SUSE-merkpakket niet op, dus een build daarvan gebruikt het neutrale profiel `lolly-start`, tenzij je een ander kiest. Dat profiel bevat de merkonafhankelijke communitytools en een leeg merk dat je zelf invult. [lolly.tools](https://lolly.tools) wordt gebouwd met het profiel `lolly-demo` en opent in [Lolly Demo](/info/lolly-demo.html), het eigen design system van Lolly. SUSE beheert een eigen instantie om zijn handelsmerken te beschermen.
+Ze staan in een privérepository, omdat ze handelsmerken van SUSE bevatten. Een openbare kopie van Lolly heeft de algemene tools en een leeg design system dat je zelf invult.
 
 ## Welke smaak heeft dat Lolly-logo?
 
-Volgens sommigen limoen, volgens anderen munt en soms appel. Lolly zorgt voor de zoetheid en jij bepaalt de smaak.
+Limoen, munt of appel, afhankelijk van wie je het vraagt.
 
 ## Wat bedoelt Lolly met contentsoevereiniteit?
 
-Controle over hoe je inhoud wordt gemaakt, beheerd, opgeslagen en verplaatst tussen de systemen die je kiest. Lolly ondersteunt lokale productie, bewerkbaar werk en overdraagbare tools. Lolly Work voegt gedeelde diensten toe die de organisatie beheert. Bronlicenties, beschikbare afhankelijkheden en de gegevensstromen van de workflow blijven van belang. [Wat is contentsoevereiniteit?](/info/content-sovereignty.html) legt elke vorm van controle en de grenzen ervan uit.
+Jij bepaalt hoe je content wordt gemaakt, bewaard en verplaatst, en door welke systemen die gaat. [Contentsoevereiniteit](/info/content-sovereignty.html) legt elke vorm van controle en de grenzen ervan uit.
 
 ## Kunnen we ons bestaande DAM behouden?
 

@@ -2,6 +2,13 @@
 
 New in the web app at [lolly.tools](https://lolly.tools). The [release notes](https://github.com/lolly-tools/lolly/releases) list every change.
 
+## New starters
+
+::: try film-title line-opening seed-packets
+:::
+
+64 new posters, tickets, slides, charts, signs and short films. Open a tool and choose one under **Templates**.
+
 ## Photos to use freely
 
 ![Eight photographs in a grid: a turquoise wave, a frangipani in a hand, a wallaby, a green streetcar, snowy peaks, bougainvillea, a red sun over the sea and sunbeams in a gorge](/info/form-media/new-photos.webp)
