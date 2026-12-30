@@ -147,7 +147,7 @@ An input has a `type`: `text`, `longtext`, `number`, `boolean`, `color`, `select
 
 - **`asset`**, with `filter` and `allowUpload`, is the bridge to the asset system. `allowUpload: false` limits a slot to library assets. User uploads use the same `AssetRef` type as the library.
 - **`blocks`** is a repeating field group edited in a side panel, used by Agenda, Wayfinding, Diagrams and others. Clicking a rendered block focuses its row.
-- **`file`** keeps the user's own file in memory for on-device utilities such as Lolly Strip Hidden Data and Compress, and **`vector`** groups a fixed set of numbers into one control.
+- **`file`** keeps the user's own file in memory for on-device utilities such as Lolly Clean and Lolly Pages, and **`vector`** groups a fixed set of numbers into one control.
 
 ### 9. Templates are logic-less
 

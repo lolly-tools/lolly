@@ -4,7 +4,7 @@
 
 Add your logo, colours and fonts, and every Lolly tool uses them. [Open Design System Setup](/#/start).
 
-![The Colours room on Lolly Demo: the palette on the left and a poster in those colours on the right](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&width=1440&height=740&dpi=192&waitMs=1800&drive=click%3A%5Bdata-be-roles-fold%5D%3Esummary%3Bwait%3A500&format=svg&walker=1&localize=1&dark=1&filename=brand-colours)
+![The Colours room on Lolly Demo: the palette on the left and a poster in those colours on the right](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&localize=1&dark=1&filename=brand-colours)
 
 <!--i:eti-checklist-->
 ## Start with one useful choice
@@ -55,7 +55,7 @@ Your first colour becomes the **primary**.
 
 A role is a job for a colour, in your own words. In **Colour roles**, name the role, choose a light and a dark colour, then choose what tools use the role for.
 
-![The Colour roles table for an invented textile brand: Main, Accent, Supporting and Tertiary, each with a light colour, a dark colour and its use](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=wefthouse&width=2720&height=2000&dpi=192&waitMs=1800&cropSelector=%5Bdata-be-roles-fold%5D&format=svg&walker=1&dark=1&filename=bs-colour-roles)
+![The Colour roles table for an invented textile brand: Main, Accent, Supporting and Tertiary, each with a light colour, a dark colour and its use](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=wefthouse&width=2720&height=2000&dpi=192&waitMs=1800&drive=click%3A%5Bdata-be-roles-fold%5D%20%3E%20summary%3Bwait%3A600&cropSelector=%5Bdata-be-roles-fold%5D&format=svg&walker=1&dark=1&filename=bs-colour-roles)
 
 | Lolly reads this as | Used for |
 |---|---|
@@ -238,7 +238,7 @@ A logo, screenshot, website or saved page opens **Try these colours**, with an e
 
 **Find a look** has your saved design systems and a few Lolly examples. Click a look to see a preview, then press **Use this look**.
 
-![Two looks, Sunroom and Orchard, side by side](/t/url-shot?url=%2F%23%2Fstart&width=1280&height=900&dpi=96&waitMs=3000&format=svg&filename=brand-compare-looks&try=1&drive=click%3A%5Bdata-ds-door%3D%22looks%22%5D%3Bwait%3A500%3Bclick%3A%5Bdata-looks-compare-toggle%5D%3Bclick%3A%5Bdata-look-select%3D%22example%3Asunroom%22%5D%3Bclick%3A%5Bdata-look-select%3D%22example%3Aorchard%22%5D%3Bclick%3A%5Bdata-looks-review%5D%3Bwait%3A500&cropSelector=.ds-looks-comparison&waitSelector=%5Bdata-ds-door%3D%22looks%22%5D&walker=1&rasterDpi=96)
+![Two looks, Sunroom and Orchard, side by side](/t/url-shot?url=%2F%23%2Fstart&width=1280&height=900&dpi=96&waitMs=3000&format=svg&filename=brand-compare-looks&try=1&drive=click%3A%5Bdata-start-make%5D%3Bwait%3A300%3Bclick%3A.ds-bar-menu%20.profile-menu-item%3Bwait%3A700%3Bclick%3A%5Bdata-looks-compare-toggle%5D%3Bclick%3A%5Bdata-look-select%3D%22example%3Asunroom%22%5D%3Bclick%3A%5Bdata-look-select%3D%22example%3Aorchard%22%5D%3Bclick%3A%5Bdata-looks-review%5D%3Bwait%3A500&cropSelector=.ds-looks-comparison&waitSelector=%5Bdata-start-make%5D&walker=1&rasterDpi=96)
 
 A saved system becomes the active one. An example replaces your colours and style settings. Your logos and fonts stay, and **Restore brand settings** brings the old look back.
 

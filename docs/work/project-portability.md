@@ -10,7 +10,7 @@ A preview cannot restore a project or grant access on another instance. To move 
 [operations guide](operations.md).
 :::
 
-<!--i:copy-->
+<!--i:eti-copy-->
 ## Copy a project to another instance
 
 This comes with the release after %work{version}. You need to see the project on the first

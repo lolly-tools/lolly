@@ -57,9 +57,9 @@ A `file` input reads a file the person picks into memory and hands its raw bytes
 A `file` value is kept only in memory on the device. It is never written into a link, never saved with a session and never uploaded. The rules below keep that privacy promise of an on-device utility.
 :::
 
-With `layout: "canvas"` ([layouts](/info/tool-manifest.html#layout-and-sidebar)), a single `file` input becomes the working area, as in the drop zone `strip-data` opens with.
+With `layout: "canvas"` ([layouts](/info/tool-manifest.html#layout-and-sidebar)), a single `file` input becomes the working area, as in the drop zone `clean` opens with.
 
-![Lolly Strip Hidden Data's canvas - a drag-and-drop file zone with a Choose a file button and the note that nothing is uploaded](/t/url-shot?url=%2F%23%2Ftool%2Fstrip-data&width=1440&height=900&dpi=192&waitMs=1800&walker=1&format=svg&cropSelector=%23tool-content&dark=1&filename=auth-file-input)
+![Lolly Clean before a recording is added: a drop zone with a Choose audio or video button and a note that nothing is uploaded](/t/url-shot?url=%2F%23%2Ftool%2Fclean&width=900&height=560&dpi=192&waitMs=1800&walker=1&format=svg&cropSelector=%23tool-content&dark=1&filename=auth-file-input)
 
 ```json
 {

@@ -172,7 +172,7 @@ export const CAPABILITY_SECTIONS: CapSection[] = [
         { name: 'Stays on your device', desc: 'Frames are read and processed locally and never leave the device; the camera is released the moment you stop or leave the tool.' },
         { name: 'Or just a snapshot', desc: '“Take a photo” in any image picker grabs a single frame as an on-device image - no upload, no camera roll.' },
       ] },
-      { icon: ICONS.mobile, title: 'On a phone', shot: 'vt-phone-palette', keywords: 'mobile touch sheet gestures pinch tablet ipad android', features: [
+      { icon: ICONS.mobile, title: 'On a phone', shot: 'vt-phone-quote', keywords: 'mobile touch sheet gestures pinch tablet ipad android', features: [
         { name: 'Controls sheet', desc: 'The inputs become a sheet with a drag grip that snaps to peek / half / full; the preview stays visible while you edit.' },
         { name: 'Render sheet', desc: 'A floating Render button opens every format, size, copy, save and share control - sized for touch.' },
         { name: 'Touch canvas', desc: 'Pinch to zoom, drag to pan, double-tap to fit.' },

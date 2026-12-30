@@ -9,9 +9,9 @@ The app's Verify view and the local CLI verify a file **locally and offline, wit
 
 ![The Lolly Verify screen - nothing but a drop target, no upload button, no account, because the check runs where the file already is](/t/url-shot?url=%2F%23%2Fverify&width=460&height=900&dpi=192&waitMs=1400&walker=1&format=svg&cropSelector=.valid-layout&dark=1&filename=cc-verify-drop-sq)
 
-Here is the result for a real file: a Gemini image that Lolly opened, marked and converted to WebP. The green verdict, the intact credential, the unchanged bytes and the GEN AI flag were all worked out on the device. [Verify It Yourself](/info/verify-yourself.html) walks the same file through every badge.
+Here is the result for a real file: a Gemini image that Lolly opened, marked and converted to WebP. Every answer was worked out on the device: signed, unchanged, made with Lolly and declared as AI. [Verify It Yourself](/info/verify-yourself.html) explains the result for the same file.
 
-![The full Lolly Verify verdict for the generated storm image - the image itself, a green Made with Lolly pill, the intact-credential and unchanged-bytes badges and the provenance scorecard](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1240&height=940&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-masthead)
+![Lolly Verify with a storm picture made by AI. The credential is intact and the file is unchanged](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1240&height=940&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-masthead)
 
 The engine's crypto core is **platform-agnostic and uses only `globalThis.crypto`, the WebCrypto API**. There is no bespoke crypto library, no Node-only API and **no network call anywhere in the engine**.
 

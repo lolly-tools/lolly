@@ -24,7 +24,7 @@ A model runs in a few places, each one an action you start and can cancel. Each 
 
 | You ask Lolly to... | What the model does | How the result is marked |
 |---|---|---|
-| Speak a script aloud | Makes a voice | AI-generated, with the GEN AI badge |
+| Speak a script aloud | Makes a voice | AI-generated, with the AI label |
 | Enlarge a small image | Infers detail that was not there | AI-generated composite, with the badge |
 | Reword a sentence the text check flagged | Proposes words, which you accept or skip | AI-assisted, when you keep a proposed sentence |
 | Remove a background | Finds the subject and keeps your own pixels | A plain edit |
@@ -43,7 +43,7 @@ The badge means that a model made up part of what you see or hear. It does not m
 <!--i:eti-search-->
 ## Content that AI made elsewhere
 
-You can bring in a picture that a model made. Lolly reads the file's record of its origin and copies that record into every file you make from the picture. Anyone who checks your file sees the GEN AI badge.
+You can bring in a picture that a model made. Lolly reads the file's record of its origin and copies that record into every file you make from the picture. Anyone who checks your file sees the AI label.
 
 Lolly reads declarations. It does not claim to detect every generated picture. [What Lolly Verify checks](/info/what-verify-checks.html) lists what a check can and cannot show.
 

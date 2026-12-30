@@ -333,7 +333,7 @@ The job reports `callback: { id, state, attempts, lastOutcome, lastStatus, nextA
   receiver) or `not-sent` (the URL is not approved, or no signing secret is configured).
 - `callbackFailed` stays `true` until the receiver acknowledges.
 
-<!--i:bell-->
+<!--i:eti-megaphone-->
 ## Follow what happens on the instance
 
 A callback announces one job. An event subscription, from the release after %work{version}, sends

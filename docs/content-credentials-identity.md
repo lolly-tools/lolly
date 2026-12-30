@@ -36,7 +36,7 @@ Green means the file is what its credential signed. Amber is an honest middle gr
 
 Below the verdict, Lolly Verify shows the recorded edit history, the ingredients a file was made from and, when present, the CA-verified signer's email and issuer. The [Verify It Yourself](/info/verify-yourself.html) page walks one real file through the whole check.
 
-![The Change history panel, where every step shows the software that made it and Lolly's own leg of the history reads green](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![The Change history panel, where every step shows the software that made it and Lolly's own leg of the history reads green](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
 The same check runs from the terminal with `lolly validate <file>`, and in any third-party C2PA validator pointed at the public Lolly root (`c2patool --trust_anchors lolly-root.pem`).
 
