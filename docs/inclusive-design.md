@@ -2,7 +2,7 @@
 
 You can reduce motion, raise contrast, enlarge text, hide colourful previews and use Lolly in more than 25 languages. These settings change the app and leave your exports as they are.
 
-*Last updated: 10 November 2026*
+*Last updated: 30 December 2026*
 
 > **Our ethos.** An open source community includes all of us. Software that anyone
 > can read, run and change only earns that openness when anyone can actually use
