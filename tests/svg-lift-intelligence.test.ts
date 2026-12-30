@@ -43,7 +43,10 @@
  * as the studio's bar and room strip, 13 layers whose biggest holds 20 % and no
  * hero, so the hero and descent cases moved to a frozen copy of the 2026-10-21
  * capture (`tests/fixtures/svg-lift/brand-studio-hero.svg`), the last one that
- * still showed the problem, while every other case still grades the six live files.
+ * still showed the problem.
+ *
+ * 2026-12-30: all six are fixtures now (`tests/fixtures/svg-lift/`). Two had left
+ * the docs, and retaking the others for the docs kept moving these measurements.
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,8 +59,6 @@ import {
   liftRows, liftSlots, liftDepths, liftCanCrop, LIFT_EFF_CEIL, LIFT_PEER_OVERLAP_TOL,
 } from '../shells/web/src/views/free-canvas-math.ts';
 import type { Box } from '../shells/web/src/views/free-canvas-math.ts';
-
-const SHOTS_DIR = fileURLToPath(new URL('../docs/shots/', import.meta.url));
 
 /** Andy's six banked acceptance shots, with the layer counts P3.1 measured. */
 const SHOTS = ['brand-colours', 'ai-stance-change-history', 'cc-verify-mobile',
@@ -79,10 +80,10 @@ function lift(name: string, path: string): Shot {
   return { name, src, layers: r.layers, viewBox: r.viewBox, warnings: r.warnings };
 }
 
-/** Two of the six left the docs on 2026-12-30, so they live with the fixtures now. */
+/** The six as captured by 2026-12-30, kept with the fixtures. The numbers below measure
+ *  the lift, so a retaken docs picture must not move them. */
 const FIXTURES_DIR = fileURLToPath(new URL('./fixtures/svg-lift/', import.meta.url));
-const FROZEN = new Set<string>(['bs-palette-pane', 'brand-studio']);
-const pathOf = (name: string): string => `${FROZEN.has(name) ? FIXTURES_DIR : SHOTS_DIR}${name}.svg`;
+const pathOf = (name: string): string => `${FIXTURES_DIR}${name}.svg`;
 const shots: Shot[] = SHOTS.map((name) => lift(name, pathOf(name)));
 
 /** `brand-studio` as captured 2026-10-21, frozen for the hero and descent cases:
