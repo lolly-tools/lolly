@@ -15,6 +15,7 @@ import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { InputValue } from '../../../../engine/src/inputs.ts';
 import { catalogVerificationRequired } from '../catalog/integrity.ts';
 import { isCatalogResourceURL, verifiedResourceURL } from '../catalog/tool-bytes.ts';
+import { decodeInstanceImage } from '../lib/instance-image.ts';
 import { subscribePerfUi } from '../feature-flags.ts';
 import { t, tRaw } from '../i18n.ts';
 import {
@@ -1028,9 +1029,9 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
       (firstFrameTimer as { unref?: () => void }).unref?.();
 
       img.removeAttribute('src');
-      img.src = resolvedSrc;
       try {
-        if (typeof img.decode === 'function') await img.decode();
+        if (typeof img.decode === 'function') await decodeInstanceImage(img, resolvedSrc);
+        else img.src = resolvedSrc;
         ready = true;
         if (seq !== runSeq || destroyed || !isTicketLive(ticket, card, trigger)) {
           clearFrameTimer();

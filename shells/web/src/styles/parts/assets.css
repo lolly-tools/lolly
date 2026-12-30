@@ -1254,7 +1254,9 @@ html[data-a11y-motion="reduce"] .catalog .cat-project-card { transition: none; }
 
  /* @layer chrome */
 
-.asset-preview-status { position: absolute; left: 50%; bottom: var(--sp-6); transform: translateX(-50%); display: flex; align-items: center; gap: var(--sp-3); max-width: calc(100% - 48px); padding: var(--sp-3) var(--sp-4); border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: var(--fs-sm); box-shadow: var(--ui-elevation-control); z-index: 2; }
+/* In the middle of the stage, where the picture would be: the stage's own bar (zoom, play)
+   sits along the bottom edge and the two used to overlap. */
+.asset-preview-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: var(--sp-3); max-width: calc(100% - 48px); padding: var(--sp-3) var(--sp-4); border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: var(--fs-sm); box-shadow: var(--ui-elevation-control); z-index: 2; }
 .asset-preview-status[hidden] { display: none; }
 .asset-preview-status button { font: inherit; color: inherit; background: hsl(var(--background)); border: 1px solid hsl(var(--border)); border-radius: var(--radius); min-height: 44px; padding: var(--sp-2) var(--sp-3); cursor: pointer; white-space: nowrap; }
 

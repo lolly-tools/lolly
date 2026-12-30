@@ -43,6 +43,7 @@ import {
   type ToolGuideRow,
 } from '../lib/tool-guides.ts';
 import { chatEditSource } from '../lib/chat-edits/surface.ts';
+import { openInNewTab } from '../lib/web-links.ts';
 import type { PaletteEdit } from '../lib/chat-edits/palette.ts';
 import { computeViewportInsets } from '../lib/viewport-insets.ts';
 import { escape, safeHref } from '../utils.ts';
@@ -75,7 +76,7 @@ export const spotlightSeams = {
     else location.hash = href;
   },
   openTab(href: string): void {
-    window.open(href, '_blank', 'noopener');
+    openInNewTab(href);
   },
   /** Open a `#/docs/...` hit in the floating Docs Reader on desktop (`true` if handled). */
   openDocs(href: string): boolean {

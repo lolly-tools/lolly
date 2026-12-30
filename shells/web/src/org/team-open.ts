@@ -34,6 +34,8 @@ import { buildInputModel, serializeUrlState } from '@lolly/engine';
 import type { InputValue } from '../../../../engine/src/inputs.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { getTool } from '../bridge/tool-loader.ts';
+import { getInstanceBase, toolsAreBundled } from '../lib/instance.ts';
+import { leftToBrowser } from '../lib/workspace-tools.ts';
 import { getHostRef } from '../lib/host-ref.ts';
 import { getSessionSource, readSourceProjects, type TeamRole, type TeamSessionData } from '../lib/session-source.ts';
 import { tRaw } from '../i18n.ts';
@@ -140,6 +142,17 @@ export async function teamSessionRole(data: Pick<TeamSessionData, 'myRole'>, pro
 }
 
 /**
+ * Whether this app leaves a session's tool to the browser: a workspace can hold work made
+ * with a tool the iOS app does not include. The same test as the tool view's own check, so
+ * the view the session opens at is the one that says so and links to the browser.
+ */
+function opensInBrowser(toolId: string): boolean {
+  if (!toolsAreBundled() || !getInstanceBase()) return false;
+  const held = (window as Window & { __toolIndex?: { tools?: Array<{ id: string }> } }).__toolIndex?.tools;
+  return leftToBrowser(toolId) || (!!held && !held.some(tool => tool.id === toolId));
+}
+
+/**
  * Fetch (unless given) and open one team session. Never throws: the outcome says
  * what happened, and {@link teamOpenMessage} turns a failure into a sentence.
  */
@@ -154,6 +167,15 @@ export async function openTeamSession(sessionId: string, opts: TeamOpenOptions =
     const got = await fetchTeamSession(sessionId);
     if (!got.ok) return { ok: false, status: got.status };
     data = got.data;
+  }
+  if (opensInBrowser(data.toolId)) {
+    if (opts.stillWanted && !opts.stillWanted()) return { ok: false, status: -2 };
+    const address = `#/tool/${encodeURIComponent(data.toolId)}`;
+    try { await opts.beforeNavigate?.(); } catch { return { ok: false, status: -1 }; }
+    rememberTeamSessionOrigin({ sessionId: data.id ?? sessionId, toolId: data.toolId }, { hash: address });
+    if (opts.replace) window.location.replace(address);
+    else window.location.hash = address;
+    return { ok: true, toolId: data.toolId, hash: address };
   }
   const files = await import('./team-files.ts').catch(() => null);
   if (!files) return { ok: false, status: -1 };

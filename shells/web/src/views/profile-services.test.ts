@@ -140,8 +140,37 @@ test('the row says when sync does not run, and names the way on', async () => {
   setSyncRemoteForTests('dropbox', () => Object.assign(paths.get('snapshot') ?? new MemoryRemote(), { canSyncSilently: async () => false }));
   await mountConnectionsBody(body, makeHost({ a: { v: 1 } }).host);
   assert.equal(state('dropbox'), 'Sync paused');
-  assert.match(entry('dropbox').textContent!, /Sync waits until you sign in to Dropbox/);
+  assert.match(entry('dropbox').textContent!, /Sync is paused\. Sign in to Dropbox to continue/);
   assert.equal(entry('dropbox').querySelector('[data-sync-now]')!.textContent, 'Sign in and sync');
+});
+
+test('while a sync runs the row says so, and nothing in the row still asks for a sign-in', async () => {
+  const paths = store('dropbox');
+  await connect('dropbox');
+  await saveSyncConfig({ enabled: true, providerKind: 'dropbox', lastSyncedRev: null });
+  let go!: () => void;
+  const gate = new Promise<void>((r) => { go = r; });
+  setSyncRemoteForTests('dropbox', () => {
+    const remote = paths.get('snapshot') ?? new MemoryRemote();
+    const head = remote.head.bind(remote);
+    return Object.assign(remote, { canSyncSilently: async () => false, head: async () => { await gate; return head(); } });
+  });
+  await mountConnectionsBody(body, makeHost({ a: { v: 1 } }).host);
+  assert.equal(entry('dropbox').hasAttribute('data-sync-busy'), false);
+  entry('dropbox').querySelector<HTMLButtonElement>('[data-sync-now]')!.click();
+  await until(() => entry('dropbox').hasAttribute('data-sync-busy'), 'the sync to start');
+  const line = entry('dropbox').querySelector('[data-sync-status]')!;
+  assert.ok(line.querySelector('.lolly-spin'), 'the spin shows beside the words');
+  assert.match(state('dropbox'), /^Syncing/, 'the tag agrees');
+  assert.match(line.textContent!, /Syncing/);
+  assert.ok(line.compareDocumentPosition(entry('dropbox').querySelector('[data-sync-now]')!) & 4, 'above the buttons, not under the passphrase');
+  const css = (await import('node:fs')).readFileSync(new URL('../styles/parts/profile.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-sync-busy\] \.pconn-sync-state \{ display: none; \}/);
+  go();
+  await until(() => !entry('dropbox').hasAttribute('data-sync-busy'), 'the sync to finish');
+  assert.match(entry('dropbox').querySelector('.pconn-sync-state')!.textContent!, /Last synced/);
+  assert.equal(state('dropbox'), 'Sync paused', 'the tag is the settled state again');
+  assert.equal(entry('dropbox').querySelector('.lolly-spin'), null, 'gone when the sync is done');
 });
 
 test('a service that cannot be reached leaves sync where it is, and the row says why', async () => {
@@ -221,7 +250,7 @@ test('each visit says once that sync waits: for a choice, or for a sign-in', asy
   await saveSyncConfig({ conflict: null });
   setSyncRemoteForTests('dropbox', () => Object.assign(new MemoryRemote(), { canSyncSilently: async () => false }));
   await maybeApplyNewerAtBoot(deps);
-  assert.match(toast(), /Sync waits until you sign in to Dropbox/);
+  assert.match(toast(), /Sync is paused\. Sign in to Dropbox to continue/);
   document.querySelector('.undo-toast')!.remove();
 });
 

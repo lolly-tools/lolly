@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-const COMMANDS: &[&str] = &["authenticate", "google_authorize"];
+const COMMANDS: &[&str] = &["authenticate", "google_authorize", "open_page"];
 
 #[path = "build/swift-runtime-exports.rs"]
 mod swift_runtime_exports;

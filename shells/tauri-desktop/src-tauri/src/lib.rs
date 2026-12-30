@@ -214,6 +214,7 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
             oauth::oauth_listen,
             oauth::oauth_wait,
             oauth::oauth_open,
+            oauth::open_page,
             // Nearby discovery (plans/110 section 3). GUI only for the same reason as
             // site_fetch: it is reachable from the collab ceremony / share sheets,
             // never from a headless render, so it stays out of cli.rs's handler.

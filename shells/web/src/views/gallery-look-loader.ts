@@ -3,6 +3,7 @@ import { markLookFailed, markLookReady } from './gallery-carousel.ts';
 import { previewDeadline } from '../lib/preview-deadline.ts';
 import type { BakedCoverSet } from '../lib/gallery-covers.ts';
 import { onPreviewReset, previewGeneration } from '../lib/preview-scope.ts';
+import { decodeInstanceImage, pictureAddress, setInstanceImage } from '../lib/instance-image.ts';
 import { retainPreviewUrl } from '../lib/preview-urls.ts';
 import { commitPoster, offerRetry, targetSlide } from './gallery-poster.ts';
 import { rejectGalleryLook, lookDrawPriority, lookReadPriority } from '../lib/gallery-preview.ts';
@@ -33,7 +34,7 @@ function rememberBaked(key: string, img: HTMLImageElement): void {
 function previousBaked(key: string, url: string, doc: Document): HTMLImageElement | undefined {
   const old = decoded.get(key)?.deref();
   if (!old || old.ownerDocument !== doc || old.isConnected || !old.closest('.gcar[data-retired]')) return;
-  if (!old.complete || !old.naturalWidth || old.getAttribute('src') !== url || old.hasAttribute('srcset')) return;
+  if (!old.complete || !old.naturalWidth || pictureAddress(old) !== url || old.hasAttribute('srcset')) return;
   return old;
 }
 
@@ -142,8 +143,7 @@ export async function loadGalleryLook(
     candidate.setAttribute('aria-hidden', 'true');
     candidate.decoding = 'async';
     release = retainPreviewUrl(thumb);
-    candidate.src = thumb;
-    try { await candidate.decode(); } catch (error) {
+    try { await decodeInstanceImage(candidate, thumb); } catch (error) {
       if (current()) rejectGalleryLook(thumb);
       throw error;
     }
@@ -256,8 +256,8 @@ export function placeBakedCover(
     pool.active.set(request, { valid, img, cleanup });
     candidate.addEventListener('load', loaded);
     candidate.addEventListener('error', failed);
-    candidate.src = url;
-    if (candidate.complete && candidate.naturalWidth && candidate.getAttribute('src') === url) loaded();
+    setInstanceImage(candidate, url);
+    if (candidate.complete && candidate.naturalWidth && pictureAddress(candidate) === url) loaded();
     return true;
   };
 

@@ -1,6 +1,6 @@
 # lolly-auth
 
-A small in-repo Tauri 2 mobile plugin with two commands:
+A small in-repo Tauri 2 mobile plugin with three commands:
 
 - `authenticate` runs a provider sign-in in the system browser sheet and
   returns the callback URL (plans/138 Tier D, WP-M1.2). It replaces the desktop
@@ -11,14 +11,18 @@ A small in-repo Tauri 2 mobile plugin with two commands:
   Android (WP-M1.4). Google Drive sync on Android uses it, because Google does
   not accept custom URI schemes for Android OAuth clients. iOS reaches Google
   through `authenticate` instead.
+- `open_page` opens a web, mail or phone link outside the app, in the person's
+  browser, mail or phone app. The web view cannot open a second window, so a
+  `target="_blank"` link does nothing on iOS without this command. The page side
+  is `shells/web/src/lib/web-links.ts`.
 
-On desktop the crate compiles, but both commands refuse to run.
+On desktop the crate compiles, but the commands refuse to run.
 
 For `authenticate`, PKCE, the `state` check and the token exchange stay in the
 web code (`shells/web/src/lib/provider-auth.ts`, `mobileVia`). This plugin only
 opens the page and hands back the address the provider redirected to.
 
-Only one sign-in sheet or consent screen is open at a time: the two commands
+Only one sign-in sheet or consent screen is open at a time: the two sign-in commands
 share one busy flag in Rust and one session in the Android plugin, and a call
 made while another is open rejects with `Another sign-in is already open.`
 
@@ -27,7 +31,7 @@ made while another is open rejects with `Another sign-in is already open.`
 - `shells/tauri-mobile/src-tauri/Cargo.toml`: path dependency on this crate
 - `shells/tauri-mobile/src-tauri/src/lib.rs`: `.plugin(tauri_plugin_lolly_auth::init())`
 - `shells/tauri-mobile/src-tauri/capabilities/default.json`: `lolly-auth:default`,
-  which allows `authenticate` and `google_authorize` and nothing else
+  which allows `authenticate`, `google_authorize` and `open_page` and nothing else
 
 The plugin adds no network permission and no Info.plist entry.
 

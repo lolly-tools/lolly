@@ -28,7 +28,7 @@ import { releaseGone } from './lib/when-gone.ts';
 import { createBridge } from './bridge/index.ts';
 import { noteCatalogSync } from './bridge/fallback-font-source.ts';
 import { setSceneManifestLoader, SCENE_TOOL_ID } from './bridge/scene-manifest.ts';
-import { prepareAssetCatalogFetch, syncCatalog, syncCorePrefetch, defaultFavouriteAssetIds, toolIndexChanged, localizeToolIndex, loadSlimToolIndex, primeFullToolIndexFromCache } from './catalog/sync.ts';
+import { CATALOG_DESIGN_SYSTEM_EVENT, prepareAssetCatalogFetch, syncCatalog, syncCorePrefetch, defaultFavouriteAssetIds, toolIndexChanged, localizeToolIndex, loadSlimToolIndex, primeFullToolIndexFromCache } from './catalog/sync.ts';
 import { primeToolIndexSync } from './catalog/tool-index-cache.ts';
 import { mergeInstalledToolsIntoIndex } from './lib/installed-tools.ts';
 import { saveFavouriteAssets } from './lib/asset-favourites.ts';
@@ -1527,6 +1527,12 @@ async function boot(): Promise<void> {
   if ((firstRoute === 'gallery' || firstRoute === 'utilities') && !isWelcomeDismissed()) expectWelcomeDecision();
   let slimIndexReady = coldGallery && !isTauriShell() ? loadSlimToolIndex() : null;
 
+  // The apps' web view opens no new tab and holds no instance session: links go to the
+  // system browser, and an instance's pictures are read with the person's sign-in.
+  if (isTauriShell()) {
+    void import('./lib/web-links.ts').then(m => m.installWebLinks());
+    void import('./lib/instance-image.ts').then(m => m.installInstanceMedia());
+  }
   const hostReady = createBridge();
   // The optional deployment control plane's probe (src/org/) is a time-boxed fetch
   // (AUTH_PROBE_BUDGET_MS in org/probe.ts, retry included; an unanswered probe is not
@@ -1997,6 +2003,10 @@ async function boot(): Promise<void> {
   // the catalog lands, so they appear in the galleries/pickers and pass the tool view's
   // existence check. Part of catalogReady so the first gallery paint already includes them.
   //
+  window.addEventListener(CATALOG_DESIGN_SYSTEM_EVENT, () => {
+    void import('./lib/design-system/catalog-moved.ts').then(m => m.followCatalogDesignSystem(host as unknown as Parameters<typeof m.followCatalogDesignSystem>[0], () => parseRoute().name))
+      .catch((e: unknown) => host.log('warn', 'The new design system was not applied', { error: String(e) }));
+  });
   const catalogReady = earlyCatalog ?? startBootCatalog(host, coldGallery, signInRequired);
   // A pack's font rows arrive with the catalog. Read them once the sync has finished, beside the
   // paint path: the first gallery paint never waits for a font table.

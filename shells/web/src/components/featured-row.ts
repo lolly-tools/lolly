@@ -47,6 +47,7 @@ import { playSfx } from '../lib/sfx.ts';
 import { dragTravel, type DragTravel } from '../lib/pointer-wrap.ts';
 import { currentTheme } from '../theme.ts';
 import { icon } from '../lib/icons.ts';
+import { decodeInstanceImage } from '../lib/instance-image.ts';
 import { twoToneSvgPlaceholder } from '../lib/utility-icons.ts';
 import { t, tRaw } from '../i18n.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
@@ -1338,8 +1339,7 @@ export function mountFeaturedRow(
           img.dataset.seedhref = href;
           if (job.look?.label) img.title = job.look.label;
           if (isManifestLook(src)) lookJob.set(img, job);
-          img.src = src;
-          await img.decode();
+          await decodeInstanceImage(img, src);
           return { stage, img };
         }));
         if (stale()) return;

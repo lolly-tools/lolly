@@ -16,6 +16,11 @@
 //! Both commands share one busy flag, so only one sign-in sheet or consent
 //! screen is open at a time.
 //!
+//! A third command, `plugin:lolly-auth|open_page`, hands a web, mail or phone
+//! link to the system, which opens it in the person's browser or mail app. The
+//! web view has no windows of its own to open a link in, so without this a
+//! `target="_blank"` link does nothing on iOS.
+//!
 //! The desktop build compiles so the crate can be checked on any machine, but
 //! the commands refuse to run there: the desktop shell has its own flow.
 
@@ -47,6 +52,9 @@ const BAD_SCHEME: &str =
 #[cfg_attr(not(mobile), allow(dead_code))]
 const WRONG_RETURN: &str = "The sign-in returned to an unexpected address.";
 
+const BAD_LINK: &str =
+    "Only an http, https, mailto or tel address can be opened outside the app.";
+
 /// Authorize URLs with PKCE and a scope list stay far below this.
 const MAX_URL_BYTES: usize = 16 * 1024;
 const MAX_SCHEME_BYTES: usize = 128;
@@ -76,6 +84,22 @@ impl AuthenticateRequest {
     }
 }
 
+/// What the native `openPage` receives.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+struct OpenPageRequest {
+    url: String,
+}
+
+impl OpenPageRequest {
+    fn new(url: String) -> Result<Self, String> {
+        if is_outside_link(&url) {
+            Ok(Self { url })
+        } else {
+            Err(BAD_LINK.into())
+        }
+    }
+}
+
 /// What the command resolves with: `{ url }`, the callback URL exactly as the
 /// provider sent it, query and fragment included.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -91,30 +115,51 @@ pub struct AuthenticateResponse {
 /// `https://` followed by the host, with no spaces, control characters or
 /// backslashes anywhere.
 fn is_https_url(raw: &str) -> bool {
-    if raw.is_empty() || raw.len() > MAX_URL_BYTES {
+    is_web_url(raw, "https")
+}
+
+/// The same rule for a named web scheme (`http` or `https`).
+fn is_web_url(raw: &str, scheme: &str) -> bool {
+    if !is_plain_text(raw) {
         return false;
     }
+    let start = scheme.len() + "://".len();
     let plain_prefix = raw
-        .get(..8)
-        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("https://"));
-    if !plain_prefix || raw[8..].starts_with('/') {
-        return false;
-    }
-    if raw
-        .bytes()
-        .any(|b| b.is_ascii_control() || b == b' ' || b == b'\\')
-    {
+        .get(..start)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(&format!("{scheme}://")));
+    if !plain_prefix || raw[start..].starts_with('/') {
         return false;
     }
     match Url::parse(raw) {
         Ok(url) => {
-            url.scheme() == "https"
+            url.scheme() == scheme
                 && url.host_str().is_some_and(|host| !host.is_empty())
                 && url.username().is_empty()
                 && url.password().is_none()
         }
         Err(_) => false,
     }
+}
+
+/// Within the size limit, with no spaces, control characters or backslashes.
+fn is_plain_text(raw: &str) -> bool {
+    !raw.is_empty()
+        && raw.len() <= MAX_URL_BYTES
+        && !raw
+            .bytes()
+            .any(|b| b.is_ascii_control() || b == b' ' || b == b'\\')
+}
+
+/// A link the system may open for the person: a web page, a mail address or a
+/// phone number. Every other scheme is refused, so a page cannot start another
+/// app through its own scheme or name a file on the device.
+fn is_outside_link(raw: &str) -> bool {
+    if is_web_url(raw, "https") || is_web_url(raw, "http") {
+        return true;
+    }
+    is_plain_text(raw)
+        && Url::parse(raw)
+            .is_ok_and(|url| matches!(url.scheme(), "mailto" | "tel") && !url.path().is_empty())
 }
 
 /// RFC 3986 section 3.1: `ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )`, given
@@ -179,6 +224,17 @@ impl<R: Runtime> LollyAuth<R> {
         Err(DESKTOP_ONLY.into())
     }
 
+    #[cfg(mobile)]
+    async fn open(&self, request: &OpenPageRequest) -> Result<(), String> {
+        mobile::open_page(&self.handle, request).await
+    }
+
+    #[cfg(not(mobile))]
+    async fn open(&self, request: &OpenPageRequest) -> Result<(), String> {
+        let _ = request;
+        Err(DESKTOP_ONLY.into())
+    }
+
     #[cfg(target_os = "android")]
     async fn run_google(
         &self,
@@ -237,11 +293,28 @@ async fn google_authorize<R: Runtime>(
     state.run_google(&request).await
 }
 
+/// `invoke('plugin:lolly-auth|open_page', { url })`. Resolves once the system has
+/// taken the address; the person is then in their browser, mail or phone app. It
+/// starts no session, so it does not share the sign-in's busy flag.
+#[tauri::command]
+async fn open_page<R: Runtime>(
+    _app: AppHandle<R>,
+    state: State<'_, LollyAuth<R>>,
+    url: String,
+) -> Result<(), String> {
+    let request = OpenPageRequest::new(url)?;
+    state.open(&request).await
+}
+
 /// Builds the plugin. Register it with `.plugin(tauri_plugin_lolly_auth::init())`
 /// and grant `lolly-auth:default` in a capability.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("lolly-auth")
-        .invoke_handler(tauri::generate_handler![authenticate, google_authorize])
+        .invoke_handler(tauri::generate_handler![
+            authenticate,
+            google_authorize,
+            open_page
+        ])
         .setup(|app, api| {
             #[cfg(mobile)]
             let state = LollyAuth::<R> {
@@ -303,6 +376,49 @@ mod tests {
         }
         let long = format!("https://example.com/?q={}", "a".repeat(MAX_URL_BYTES));
         assert!(!is_https_url(&long));
+    }
+
+    #[test]
+    fn opens_web_mail_and_phone_links() {
+        for raw in [
+            "https://work.example/admin",
+            "http://example.com/",
+            "https://work.example/#/team/0b6f",
+            "mailto:someone@example.com?subject=Hello",
+            "tel:+61400000000",
+        ] {
+            assert!(is_outside_link(raw), "{raw} should open");
+        }
+    }
+
+    #[test]
+    fn opens_nothing_else() {
+        for raw in [
+            "",
+            "javascript:alert(1)",
+            "file:///etc/passwd",
+            "data:text/html,hello",
+            "blob:https://example.com/1",
+            "tauri://localhost/",
+            "tools.lolly.mobile:/oauth2redirect",
+            "itms-apps://apps.apple.com/app/id1",
+            "sms:+61400000000",
+            "mailto:",
+            "https://user:pass@example.com/",
+            "https:///nohost",
+            "https://example.com\\@evil.example/",
+            "https://example.com/a b",
+            "mailto:a@example.com\nbcc:b@example.com",
+            "/relative/path",
+        ] {
+            assert!(!is_outside_link(raw), "{raw:?} should be refused");
+        }
+        let long = format!("mailto:{}@example.com", "a".repeat(MAX_URL_BYTES));
+        assert!(!is_outside_link(&long));
+        assert_eq!(
+            OpenPageRequest::new("file:///x".into()),
+            Err(BAD_LINK.to_string())
+        );
     }
 
     #[test]

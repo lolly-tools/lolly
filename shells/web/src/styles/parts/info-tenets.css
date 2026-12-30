@@ -15,11 +15,17 @@
   padding-block: clamp(4rem, 8vw, 9rem);
   font-family: SUSE, sans-serif;
 }
-html[data-theme='dark'] .page-tenets .tn-band {
+html:is([data-theme='dark'], [data-theme='brand']) .page-tenets .tn-band {
   --paper: #0a2421;
   --ink: #f5fff7;
   --soft: #c1ddd3;
   --leaf: #83edb1;
+}
+html[data-theme='brand'] .page-tenets .tn-band {
+  --paper: hsl(var(--background));
+  --ink: hsl(var(--foreground));
+  --soft: hsl(var(--muted-foreground));
+  --leaf: hsl(var(--primary));
 }
 .page-tenets .tn-inner {
   max-width: 82rem;
@@ -47,7 +53,7 @@ html[data-theme='dark'] .page-tenets .tn-band {
   background: radial-gradient(ellipse at 84% 47%, #69d49329, transparent 47%), var(--paper);
   --on-band-dark: 165 32% 18%;
 }
-html[data-theme='dark'] .page-tenets .tn-hero {
+html:is([data-theme='dark'], [data-theme='brand']) .page-tenets .tn-hero {
   --on-band-dark: 153 50% 95%;
 }
 .page-tenets .tn-hero-grid {
