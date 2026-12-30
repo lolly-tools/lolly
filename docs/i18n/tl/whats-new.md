@@ -51,4 +51,4 @@ Sa iPhone Duo, nasa isang kalahati ang mga control at nasa kabila ang gawa mo. I
 
 ## Mag-imbita ng buong team
 
-Isang invite link ang nagdadala ng buong team sa Lolly Work. Kasama ang link sa release pagkatapos ng %work{version}. [Mag-imbita ng mga tao](/info/work-invitations.html)
+Isang invite link ang nagdadala ng buong team sa Lolly Work. Kasama ang link sa release pagkatapos ng 1.3.1. [Mag-imbita ng mga tao](/info/work-invitations.html)

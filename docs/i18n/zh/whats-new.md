@@ -51,4 +51,4 @@ Lolly 3D Studio 有 41 处风景。选择时间、镜头和胶片风格，再加
 
 ## 邀请整个团队
 
-一个邀请链接就能把整个团队带进 Lolly Work。该链接随 %work{version} 之后的版本推出。[邀请成员](/info/work-invitations.html)
+一个邀请链接就能把整个团队带进 Lolly Work。该链接随 1.3.1 之后的版本推出。[邀请成员](/info/work-invitations.html)

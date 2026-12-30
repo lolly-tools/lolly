@@ -51,4 +51,4 @@ Di iPhone Duo, kontrol berada di satu paruh layar dan karya Anda di paruh lainny
 
 ## Undang satu tim sekaligus
 
-Satu tautan undangan membawa seluruh tim ke Lolly Work. Tautan itu hadir dalam rilis setelah %work{version}. [Undang orang](/info/work-invitations.html)
+Satu tautan undangan membawa seluruh tim ke Lolly Work. Tautan itu hadir dalam rilis setelah 1.3.1. [Undang orang](/info/work-invitations.html)

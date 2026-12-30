@@ -4,7 +4,7 @@ Count which tools people use and which files they export. Lolly Work never recor
 made: each event has a short, fixed list of labels, such as a tool id or a file format.
 
 ::: note Which apps send counts
-The web, desktop and mobile apps send them from the first Lolly release after 1.3.1, while a member
+The web, desktop and mobile apps send them from Lolly 2.0, while a member
 is signed in. An older app sends none, and so do the command line and the terminal app. The audit
 log, the activity feed's audit half and the Connected apps page do not depend on these events.
 :::

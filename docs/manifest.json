@@ -4098,9 +4098,9 @@
   ],
   "workImport": {
     "repository": "https://github.com/lolly-tools/lolly-work",
-    "commit": "9c28dd11ff3750b6b9de54fc600718004c9ef239",
-    "version": "1.3.1",
-    "chart": "1.3.1",
-    "package": "1.3.0"
+    "commit": "af1b0cd972f7d539fab361646f35cc96f41f6fce",
+    "version": "2.0.0",
+    "chart": "2.0.0",
+    "package": "2.0.0"
   }
 }

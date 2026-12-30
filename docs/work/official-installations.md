@@ -21,7 +21,7 @@ Test your own instance before you rely on a package. [Check before production](p
 
 ::: details Where the test records are
 - The [qualification record](https://github.com/lolly-tools/lolly-work/blob/main/deploy/marketplaces/QUALIFICATION.md) has the UpCloud run of 16 October 2026 and the MulgaDC Spinifex run of 29 October 2026.
-- YunoHost's package_check passed install, upgrade, backup, restore and change of address for `1.3.0~ynh1` on 18 December 2026. Its overall level is 0 until the package is in YunoHost's catalogue. The static `lolly_ynh` package is discontinued.
+- YunoHost's package_check passed install, upgrade, backup, restore and change of address for `2.0.0~ynh1` on 30 December 2026. Its overall level is 0 until the package is in YunoHost's catalogue. The static `lolly_ynh` package is discontinued.
 - The [channel record](https://github.com/lolly-tools/lolly-work/blob/main/deploy/marketplaces/CHANNELS.md) shows which release each channel has.
 - Coolify and Dokploy do not list Lolly Work in their catalogues.
 :::

@@ -51,4 +51,4 @@ iPhone Duoでは、片側にコントロール、もう片側に作品が表示�
 
 ## チーム全員を招待する
 
-招待リンク1つで、チーム全員がLolly Workに参加できます。このリンクは%work{version}の次のリリースで使えるようになります。[メンバーを招待する](/info/work-invitations.html)
+招待リンク1つで、チーム全員がLolly Workに参加できます。このリンクは1.3.1の次のリリースで使えるようになります。[メンバーを招待する](/info/work-invitations.html)

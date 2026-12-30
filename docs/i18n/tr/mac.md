@@ -3,7 +3,7 @@
 Uygulama çevrimdışı çalışır ve Finder'dan dosya açar.
 
 ::: cards
-- <!--i:download--> **[Mac için indir](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** Sürüm 1.3.1, Apple silicon ve macOS 13.5 veya sonrası için.
+- <!--i:download--> **[Mac için indir](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** Sürüm 2.0.0, Apple silicon ve macOS 13.5 veya sonrası için.
 - <!--i:globe--> **[lolly.tools'u aç](/)** En yeni sürüm; Chrome, Edge, Firefox veya Safari'de.
 :::
 
@@ -44,7 +44,7 @@ Uygulama çevrimdışı çalışır ve Finder'dan dosya açar.
 
 - Intel Mac'ler, son Intel derlemesi olan [%download{macos-intel} sürümünü](https://lolli.li/Lolly_1.1.0_x64.dmg) kullanabilir. Bu sürüm güncelleme almaz.
 - Ekran Yakalama lolly.tools'ta çalışır, uygulamada çalışmaz.
-- Dosyanın sağlama değeri [sürüm sayfasında](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1).
+- Dosyanın sağlama değeri [sürüm sayfasında](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0).
 - [Apple silicon için %download{macos} sürümü](https://lolli.li/lolly-latest.dmg) lolli.li'de de var.
 
 Bilgiler 30 Aralık 2026'da kontrol edildi.

@@ -51,4 +51,4 @@ iPhone Duo에서는 한쪽에 컨트롤이, 다른 쪽에 작업물이 있어요
 
 ## 팀 전체 초대하기
 
-초대 링크 하나로 팀 전체가 Lolly Work에 참여할 수 있어요. 이 링크는 %work{version} 다음 릴리스에 들어가요. [구성원 초대하기](/info/work-invitations.html)
+초대 링크 하나로 팀 전체가 Lolly Work에 참여할 수 있어요. 이 링크는 1.3.1 다음 릴리스에 들어가요. [구성원 초대하기](/info/work-invitations.html)

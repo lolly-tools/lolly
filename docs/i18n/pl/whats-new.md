@@ -51,4 +51,4 @@ Na iPhone Duo sterowanie jest na jednej połowie, a Twoja praca na drugiej. Wers
 
 ## Zaproś cały zespół
 
-Jeden link z zaproszeniem wprowadza zespół do Lolly Work. Link pojawi się w wydaniu po wersji %work{version}. [Zaproś osoby](/info/work-invitations.html)
+Jeden link z zaproszeniem wprowadza zespół do Lolly Work. Link pojawi się w wydaniu po wersji 1.3.1. [Zaproś osoby](/info/work-invitations.html)

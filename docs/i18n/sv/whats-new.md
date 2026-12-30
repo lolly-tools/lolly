@@ -51,4 +51,4 @@ På iPhone Duo ligger reglagen på ena halvan och ditt arbete på den andra. Ver
 
 ## Bjud in ett helt team
 
-Med en enda inbjudningslänk får du in ett team i Lolly Work. Länken kommer med versionen efter %work{version}. [Bjud in personer](/info/work-invitations.html)
+Med en enda inbjudningslänk får du in ett team i Lolly Work. Länken kommer med versionen efter 1.3.1. [Bjud in personer](/info/work-invitations.html)

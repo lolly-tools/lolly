@@ -51,4 +51,4 @@ Sur iPhone Duo, les commandes sont sur une moitié et ton travail sur l'autre. L
 
 ## Inviter toute une équipe
 
-Un seul lien d'invitation fait entrer toute une équipe dans Lolly Work. Cette fonction arrive avec la version qui suit %work{version}. [Inviter des personnes](/info/work-invitations.html)
+Un seul lien d'invitation fait entrer toute une équipe dans Lolly Work. Cette fonction arrive avec la version qui suit 1.3.1. [Inviter des personnes](/info/work-invitations.html)

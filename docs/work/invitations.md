@@ -49,7 +49,7 @@ In every other case the address gets an invitation, and a verified sign-in must 
 <!--i:eti-users-->
 ## One link for many people
 
-Send one link to a group chat or a calendar event. Invite links come with the release after %work{version}.
+Send one link to a group chat or a calendar event. Invite links need Lolly Work 2.0.
 
 ::: steps
 - <!--i:eti-users--> **Open People in the console.** Find the **Invite link** card.

@@ -51,4 +51,4 @@ På iPhone Duo er kontrollene på den ene halvdelen og arbeidet ditt på den and
 
 ## Inviter et helt team
 
-Én invitasjonslenke tar et team inn i Lolly Work. Lenken kommer med utgivelsen etter %work{version}. [Inviter folk](/info/work-invitations.html)
+Én invitasjonslenke tar et team inn i Lolly Work. Lenken kommer med utgivelsen etter 1.3.1. [Inviter folk](/info/work-invitations.html)

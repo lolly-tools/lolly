@@ -3,7 +3,7 @@
 Aplikace funguje offline a otevírá soubory z Finderu.
 
 ::: cards
-- <!--i:download--> **[Stáhni pro Mac](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** Verze 1.3.1, pro Apple silicon a macOS 13.5 nebo novější.
+- <!--i:download--> **[Stáhni pro Mac](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** Verze 2.0.0, pro Apple silicon a macOS 13.5 nebo novější.
 - <!--i:globe--> **[Otevři lolly.tools](/)** Nejnovější verze, v Chromu, Edgi, Firefoxu nebo Safari.
 :::
 
@@ -44,7 +44,7 @@ Aplikace funguje offline a otevírá soubory z Finderu.
 
 - Macy s procesorem Intel mohou používat [verzi %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg), poslední sestavení pro Intel. Aktualizace už nedostává.
 - Screen Capture funguje na lolly.tools, ne v aplikaci.
-- Kontrolní součet souboru najdeš na [stránce vydání](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1).
+- Kontrolní součet souboru najdeš na [stránce vydání](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0).
 - [Verze %download{macos} pro Apple silicon](https://lolli.li/lolly-latest.dmg) je také na lolli.li.
 
 Údaje ověřeny 30. prosince 2026.

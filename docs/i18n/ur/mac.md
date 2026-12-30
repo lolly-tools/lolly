@@ -3,7 +3,7 @@
 ایپ آف لائن کام کرتی ہے اور Finder سے فائلیں کھولتی ہے۔
 
 ::: cards
-- <!--i:download--> **[Mac کے لیے ڈاؤن لوڈ کریں](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** ورژن 1.3.1، Apple silicon اور macOS 13.5 یا اس کے بعد کے لیے۔
+- <!--i:download--> **[Mac کے لیے ڈاؤن لوڈ کریں](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** ورژن 2.0.0، Apple silicon اور macOS 13.5 یا اس کے بعد کے لیے۔
 - <!--i:globe--> **[lolly.tools کھولیں](/)** تازہ ترین ورژن، Chrome، Edge، Firefox یا Safari میں۔
 :::
 
@@ -44,7 +44,7 @@
 
 - Intel والے Mac پر [ورژن %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg) چلتا ہے، جو Intel کے لیے آخری ورژن ہے۔ اس کی اپ ڈیٹس نہیں آتیں۔
 - Screen Capture صرف lolly.tools پر چلتا ہے، ایپ میں نہیں۔
-- فائل کا چیک سم اس کے [ریلیز صفحے](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1) پر ہے۔
+- فائل کا چیک سم اس کے [ریلیز صفحے](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0) پر ہے۔
 - [Apple silicon کے لیے ورژن %download{macos}](https://lolli.li/lolly-latest.dmg) lolli.li پر بھی ہے۔
 
 یہ تفصیلات 30 دسمبر 2026 کو چیک کی گئیں۔

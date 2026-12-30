@@ -3,7 +3,7 @@
 Die App funktioniert offline und öffnet Dateien aus dem Finder.
 
 ::: cards
-- <!--i:download--> **[Für Mac herunterladen](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** Version 1.3.1, für Macs mit Apple-Chip und ab macOS 13.5.
+- <!--i:download--> **[Für Mac herunterladen](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** Version 2.0.0, für Macs mit Apple-Chip und ab macOS 13.5.
 - <!--i:globe--> **[lolly.tools öffnen](/)** Die neueste Version, in Chrome, Edge, Firefox oder Safari.
 :::
 
@@ -44,7 +44,7 @@ Die App funktioniert offline und öffnet Dateien aus dem Finder.
 
 - Intel-Macs können [Version %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg) verwenden, den letzten Intel-Build. Er bekommt keine Updates.
 - Screen Capture funktioniert unter lolly.tools, nicht in der App.
-- Die Prüfsumme der Datei steht auf ihrer [Release-Seite](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1).
+- Die Prüfsumme der Datei steht auf ihrer [Release-Seite](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0).
 - [Version %download{macos}, für Macs mit Apple-Chip](https://lolli.li/lolly-latest.dmg) liegt auch auf lolli.li.
 
 Angaben geprüft am 30. Dezember 2026.

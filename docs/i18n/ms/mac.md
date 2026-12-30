@@ -3,7 +3,7 @@
 Aplikasi berfungsi di luar talian dan membuka fail dari Finder.
 
 ::: cards
-- <!--i:download--> **[Muat turun untuk Mac](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** Versi 1.3.1, untuk Apple silicon dan macOS 13.5 atau lebih baharu.
+- <!--i:download--> **[Muat turun untuk Mac](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** Versi 2.0.0, untuk Apple silicon dan macOS 13.5 atau lebih baharu.
 - <!--i:globe--> **[Buka lolly.tools](/)** Versi terbaharu, dalam Chrome, Edge, Firefox atau Safari.
 :::
 
@@ -44,7 +44,7 @@ Aplikasi berfungsi di luar talian dan membuka fail dari Finder.
 
 - Mac Intel boleh menggunakan [versi %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg), binaan Intel yang terakhir. Versi itu tidak mendapat kemas kini.
 - Screen Capture berfungsi di lolly.tools dan tidak dalam aplikasi.
-- Checksum fail ada pada [halaman keluarannya](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1).
+- Checksum fail ada pada [halaman keluarannya](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0).
 - [Versi %download{macos}, untuk Apple silicon](https://lolli.li/lolly-latest.dmg) juga ada di lolli.li.
 
 Butiran disemak pada 30 Disember 2026.

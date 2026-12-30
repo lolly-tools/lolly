@@ -51,4 +51,4 @@ Trên iPhone Duo, điều khiển nằm ở một nửa, thiết kế của bạ
 
 ## Mời cả nhóm
 
-Một liên kết mời đưa cả nhóm vào Lolly Work. Liên kết này có trong bản phát hành sau %work{version}. [Mời người dùng](/info/work-invitations.html)
+Một liên kết mời đưa cả nhóm vào Lolly Work. Liên kết này có trong bản phát hành sau 1.3.1. [Mời người dùng](/info/work-invitations.html)

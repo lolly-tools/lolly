@@ -187,7 +187,7 @@ The route applies the design-system rules every format shares. A rule for one fo
 
 **Nothing is kept.** The route writes no audit record, like `POST /api/v1/validate`. It has no background mode, because a job record would hold the request: `?async=1` and `Prefer: respond-async` change nothing. The prompt and other free text go back to the caller and are not stored or logged. The route shares the automation rate limit.
 
-**What a render records.** From the release after %work{version}, a render can record the intent in its Content Credential. Add `intent` to `POST /api/v1/renders`, `POST /api/v1/render` or the `render_tool` MCP tool, with the body you sent here as `request`, and `surface` when the intent has more than one:
+**What a render records.** From Lolly Work 2.0, a render can record the intent in its Content Credential. Add `intent` to `POST /api/v1/renders`, `POST /api/v1/render` or the `render_tool` MCP tool, with the body you sent here as `request`, and `surface` when the intent has more than one:
 
 ```json
 { "toolId": "qr-code", "format": "png", "inputs": { "url": "https://example.com/spring" },
@@ -336,7 +336,7 @@ The job reports `callback: { id, state, attempts, lastOutcome, lastStatus, nextA
 <!--i:eti-megaphone-->
 ## Follow what happens on the instance
 
-A callback announces one job. An event subscription, from the release after %work{version}, sends
+A callback announces one job. An event subscription, from Lolly Work 2.0, sends
 your server everything that happens in the topics you choose:
 
 | Topic | For example |

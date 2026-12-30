@@ -3,7 +3,7 @@
 アプリはオフラインで動作し、Finderからファイルを開けます。
 
 ::: cards
-- <!--i:download--> **[Mac版をダウンロード](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** バージョン1.3.1。AppleシリコンとmacOS 13.5以降に対応しています。
+- <!--i:download--> **[Mac版をダウンロード](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** バージョン2.0.0。AppleシリコンとmacOS 13.5以降に対応しています。
 - <!--i:globe--> **[lolly.toolsを開く](/)** 最新バージョンです。Chrome、Edge、Firefox、Safariで使えます。
 :::
 
@@ -44,7 +44,7 @@
 
 - Intel搭載Macでは、最後のIntel版である[バージョン%download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg)を使えます。今後の更新はありません。
 - スクリーンキャプチャはlolly.toolsで使えます。アプリでは使えません。
-- ファイルのチェックサムは[リリースページ](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1)にあります。
+- ファイルのチェックサムは[リリースページ](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0)にあります。
 - [Appleシリコン用のバージョン%download{macos}](https://lolli.li/lolly-latest.dmg)はlolli.liにもあります。
 
 2026年12月30日に内容を確認しました。

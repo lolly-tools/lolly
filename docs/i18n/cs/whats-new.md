@@ -51,4 +51,4 @@ Na iPhone Duo je ovládání na jedné polovině a tvoje práce na druhé. Verze
 
 ## Pozvi celý tým
 
-Jeden odkaz s pozvánkou přivede do Lolly Work celý tým. Odkaz přinese vydání po verzi %work{version}. [Pozvi lidi](/info/work-invitations.html)
+Jeden odkaz s pozvánkou přivede do Lolly Work celý tým. Odkaz přinese vydání po verzi 1.3.1. [Pozvi lidi](/info/work-invitations.html)

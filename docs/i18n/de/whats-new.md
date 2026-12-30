@@ -51,4 +51,4 @@ Auf dem iPhone Duo liegen die Steuerelemente auf der einen Hälfte und Ihre Arbe
 
 ## Ein ganzes Team einladen
 
-Ein Einladungslink holt ein Team in Lolly Work. Der Link kommt mit der Version nach %work{version}. [Personen einladen](/info/work-invitations.html)
+Ein Einladungslink holt ein Team in Lolly Work. Der Link kommt mit der Version nach 1.3.1. [Personen einladen](/info/work-invitations.html)
