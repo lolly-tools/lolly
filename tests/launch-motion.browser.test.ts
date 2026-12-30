@@ -71,7 +71,7 @@ test('Launch: branded frame sampling, real previews, mobile controls and video e
     await page.locator('[data-template-id="launch-loop"] .tmpl-chooser-tile-name').click();
     await page.waitForFunction(() => (window as any).launchChosen !== null);
     assert.equal(await page.locator('.template-motion-stage').count(), 0, 'choosing reaps the player');
-    assert.equal(await page.evaluate(() => (window as any).launchChosen.boxes.some((b: any) => b.id === 'petal-5')), true);
+    assert.equal(await page.evaluate(() => (window as any).launchChosen.boxes.some((b: any) => b.id === 'wave-5')), true);
     const metrics: unknown[] = [];
     if (process.env.LOLLY_MOTION_EXPORT === '1') {
       const bytes = await page.evaluate(async () => {

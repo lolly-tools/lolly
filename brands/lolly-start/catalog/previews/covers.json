@@ -78,11 +78,11 @@
    "version": "1.1.0",
    "light": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/card.light.svg"
+    "file": "/catalog/previews/covers/card.light.webp"
    },
    "dark": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/card.dark.svg"
+    "file": "/catalog/previews/covers/card.dark.webp"
    }
   },
   "card-deck": {
@@ -155,11 +155,11 @@
    "version": "1.6.0",
    "light": {
     "templateId": "field-report",
-    "file": "/catalog/previews/covers/doc-studio.light.svg"
+    "file": "/catalog/previews/covers/doc-studio.light.webp"
    },
    "dark": {
     "templateId": "field-report",
-    "file": "/catalog/previews/covers/doc-studio.dark.svg"
+    "file": "/catalog/previews/covers/doc-studio.dark.webp"
    }
   },
   "filter": {
@@ -199,11 +199,11 @@
    "version": "1.2.0",
    "light": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/frame.light.svg"
+    "file": "/catalog/previews/covers/frame.light.webp"
    },
    "dark": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/frame.dark.svg"
+    "file": "/catalog/previews/covers/frame.dark.webp"
    }
   },
   "gradient": {
@@ -221,11 +221,11 @@
    "version": "1.1.4",
    "light": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/growth.light.svg"
+    "file": "/catalog/previews/covers/growth.light.webp"
    },
    "dark": {
     "templateId": "brand-starter-dark",
-    "file": "/catalog/previews/covers/growth.dark.svg"
+    "file": "/catalog/previews/covers/growth.dark.webp"
    }
   },
   "icon": {
@@ -276,11 +276,11 @@
    "version": "2.2.0",
    "light": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/print-sheet.light.svg"
+    "file": "/catalog/previews/covers/print-sheet.light.webp"
    },
    "dark": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/print-sheet.dark.svg"
+    "file": "/catalog/previews/covers/print-sheet.dark.webp"
    }
   },
   "qr-code": {

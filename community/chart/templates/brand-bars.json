@@ -1,24 +1,33 @@
 {
   "id": "brand-bars",
-  "name": "Brand bars",
+  "name": "Bars",
   "category": "Brand",
-  "description": "A clean palette study: colourful bars on transparency, ready for your data.",
+  "description": "Five labelled bars: bowls of soup sold in a month.",
   "values": {
     "renderMode": "vector",
     "chartType": "bar",
     "chartStyle": "technical",
-    "data": "Category,Value\nA,36\nB,58\nC,45\nD,82\nE,68\nF,95",
-    "colorBy": "category",
-    "palette": "ordered",
-    "heading": "",
-    "subheading": "",
-    "showAxes": false,
+    "data": "Soup,Bowls\nLeek,212\nTomato,186\nLentil,164\nMushroom,139\nBeetroot,71",
+    "colorBy": "series",
+    "heading": "Leek soup sold most",
+    "subheading": "Bowls sold at the Friday market, January 2027",
+    "titleSize": 52,
+    "titleWeight": 700,
+    "labelSize": 30,
+    "differentiate": "colour",
+    "showAxes": true,
     "showGrid": false,
     "showLegend": false,
-    "showValues": false,
-    "transparentBg": true,
-    "cornerRadius": 6,
-    "differentiate": "colour"
+    "showValues": true,
+    "valueSize": 36,
+    "cornerRadius": 4,
+    "barPadding": 0.16,
+    "yMax": 240,
+    "tickCount": 4,
+    "palette": "ordered",
+    "transparentBg": false,
+    "background": "{color.semantic.surface}",
+    "textColor": "{color.semantic.text}"
   },
   "presets": [
     {
@@ -27,7 +36,11 @@
       "values": {
         "chartType": "donut",
         "donutRadius": 0.62,
-        "sliceGap": 2
+        "sliceGap": 2,
+        "colorBy": "category",
+        "showLegend": true,
+        "legendPosition": "rc",
+        "labelSize": 24
       },
       "kind": "retired"
     },
@@ -36,7 +49,11 @@
       "name": "Area",
       "values": {
         "chartType": "area",
-        "showPoints": false
+        "showPoints": false,
+        "data": "Friday,Bowls\n8 Jan,168\n15 Jan,189\n22 Jan,197\n29 Jan,218",
+        "heading": "More bowls sold each Friday",
+        "subheading": "Bowls of soup sold at the market, January 2027",
+        "timeAxis": "off"
       },
       "kind": "retired"
     },

@@ -1,23 +1,63 @@
 {
   "id": "brand-starter",
-  "name": "Short ad",
+  "name": "Shoe repair ad",
   "category": "Brand",
-  "description": "A simple brand message ready for your animation.",
+  "description": "Five short scenes for a cobbler: two faults, two prices, one address.",
   "galleryCover": true,
   "values": {
-    "animated": false,
+    "animated": true,
+    "motion": "rise",
+    "transDur": 0.4,
+    "speed": 1,
+    "loop": "loop",
+    "size": "sq",
     "scenes": [
+      {
+        "bgColor": "{color.semantic.surface}",
+        "fgColor": "{color.semantic.text}",
+        "headline": "Worn heel?",
+        "caption": "",
+        "animSize": "large",
+        "hold": 1,
+        "transition": "inherit"
+      },
       {
         "bgColor": "{color.semantic.primary}",
         "fgColor": "{color.semantic.on-primary}",
-        "headline": "Say it once. Move everyone.",
-        "caption": "A short ad in every standard size.",
+        "headline": "£12",
+        "caption": "New heels, any shoe",
+        "animSize": "large",
+        "hold": 1.2,
+        "transition": "pop"
+      },
+      {
+        "bgColor": "{color.semantic.surface}",
+        "fgColor": "{color.semantic.text}",
+        "headline": "Split sole?",
+        "caption": "",
+        "animSize": "large",
+        "hold": 1,
+        "transition": "inherit"
+      },
+      {
+        "bgColor": "{color.semantic.primary}",
+        "fgColor": "{color.semantic.on-primary}",
+        "headline": "£28",
+        "caption": "New soles, stitched by hand",
+        "animSize": "large",
+        "hold": 1.2,
+        "transition": "pop"
+      },
+      {
+        "bgColor": "{color.semantic.primary}",
+        "fgColor": "{color.semantic.on-primary}",
+        "headline": "Mended by Saturday",
+        "caption": "Cobb Lane Shoe Repair",
         "animSize": "large",
         "hold": 3,
-        "transition": "inherit"
+        "transition": "slide-up"
       }
-    ],
-    "size": "landscape"
+    ]
   },
   "gallerySize": {
     "width": 1200,

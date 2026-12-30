@@ -2,49 +2,86 @@
   "id": "sunrise",
   "name": "Sunrise",
   "category": "Background",
-  "description": "Warm amber and coral light for hero banners and covers.",
+  "description": "Violet sky warming to gold around a low sun.",
   "values": {
-    "count": 3,
-    "color1": "#ffb36b",
-    "color2": "#ff6f61",
-    "color3": "#ffe8d1",
-    "blend": "screen",
-    "spread": 100,
-    "blur": 12,
-    "grain": 20,
-    "grainBlend": "soft-light"
+    "count": 6,
+    "mode": "blend",
+    "blend": "normal",
+    "blur": 0,
+    "grain": 8,
+    "grainBlend": "soft-light",
+    "spread": 90,
+    "color1": "#5a1468",
+    "color2": "#c42a5c",
+    "color3": "#f04e3e",
+    "color4": "#ff7a35",
+    "color5": "#ffb347",
+    "color6": "#ffe2a0",
+    "pos1": {
+      "x": 38,
+      "y": 0
+    },
+    "pos2": {
+      "x": 82,
+      "y": 34
+    },
+    "pos3": {
+      "x": 0,
+      "y": 80
+    },
+    "pos4": {
+      "x": 100,
+      "y": 76
+    },
+    "pos5": {
+      "x": 30,
+      "y": 92
+    },
+    "pos6": {
+      "x": 62,
+      "y": 100
+    }
   },
   "presets": [
     {
       "id": "golden-hour",
       "name": "Golden hour",
-      "description": "Deeper amber sinking into red.",
+      "description": "Amber and honey with the sun just up.",
       "values": {
-        "color1": "#f59e0b",
-        "color2": "#dc2626",
-        "color3": "#fde68a"
+        "color1": "#8f2c1c",
+        "color2": "#d9541e",
+        "color3": "#f27d1f",
+        "color4": "#fb9a2c",
+        "color5": "#ffc75c",
+        "color6": "#fff0be"
       },
       "kind": "retired"
     },
     {
       "id": "dusk",
       "name": "Dusk",
-      "description": "Pink fading into violet after the sun drops.",
+      "description": "Indigo and plum over a last strip of rose.",
       "values": {
-        "color1": "#f472b6",
-        "color2": "#c084fc",
-        "color3": "#fecdd3"
+        "color1": "#0f1038",
+        "color2": "#3b2168",
+        "color3": "#6d2c80",
+        "color4": "#8c3580",
+        "color5": "#d1557f",
+        "color6": "#ffa183"
       },
       "kind": "retired"
     },
     {
       "id": "soft-glow",
       "name": "Soft glow",
-      "description": "The same warmth melted into a gentle haze.",
+      "description": "Peach and blush with a pale centre.",
       "values": {
-        "spread": 130,
-        "blur": 24,
-        "grain": 8
+        "color1": "#e58599",
+        "color2": "#f29a98",
+        "color3": "#f7a596",
+        "color4": "#fdc3a0",
+        "color5": "#ffdfbd",
+        "color6": "#fff6e4"
       },
       "kind": "retired"
     }

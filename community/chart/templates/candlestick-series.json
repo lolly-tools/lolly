@@ -2,17 +2,27 @@
   "id": "candlestick-series",
   "name": "Candlestick series",
   "category": "Financial",
-  "description": "An honest OHLC view with brand-derived up/down colours and exact source values in the accessible table.",
+  "description": "Open, high, low and close for twelve weeks of wheat prices.",
   "values": {
     "renderMode": "statistical",
     "chartType": "line",
     "plotType": "candlestick",
     "chartStyle": "technical",
-    "data": "Day,Open,High,Low,Close\nMon,42,48,39,46\nTue,46,51,44,49\nWed,49,53,43,45\nThu,45,50,41,48\nFri,48,56,47,54\nMon +1,54,58,50,52\nTue +1,52,59,51,57\nWed +1,57,61,53,55\nThu +1,55,64,54,62\nFri +1,62,67,58,65",
-    "heading": "A stronger close after mid-period volatility",
-    "yTitle": "Index value",
+    "data": "Week,Open,High,Low,Close\n4 Jan,186,191,183,189\n11 Jan,189,197,188,195\n18 Jan,195,198,190,192\n25 Jan,192,194,184,186\n1 Feb,186,190,181,188\n8 Feb,188,199,187,197\n15 Feb,197,206,195,204\n22 Feb,204,209,199,201\n1 Mar,201,204,194,196\n8 Mar,196,207,195,205\n15 Mar,205,214,203,212\n22 Mar,212,219,209,217",
+    "heading": "Wheat ended March £31 dearer",
+    "subheading": "Milling wheat, £ per tonne each week, January to March 2027",
+    "xTitle": "",
+    "yTitle": "£",
+    "titleSize": 40,
+    "titleWeight": 800,
+    "labelSize": 26,
+    "lineWidth": 5,
+    "barPadding": 0.7,
     "showGrid": true,
-    "showLegend": true
+    "showLegend": true,
+    "transparentBg": false,
+    "background": "{color.semantic.surface}",
+    "textColor": "{color.semantic.text}"
   },
   "presets": [
     {

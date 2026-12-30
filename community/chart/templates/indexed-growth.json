@@ -2,18 +2,25 @@
   "id": "indexed-growth",
   "name": "Indexed growth",
   "category": "Editorial",
-  "description": "Compare differently sized series from a shared starting point of 100.",
+  "description": "Prices of three foods, each set to 100 in January.",
   "values": {
     "renderMode": "statistical",
     "chartType": "line",
     "plotType": "indexed-change",
     "chartStyle": "editorial",
-    "data": "Quarter,Enterprise,Small business,Partners\nQ1,240,42,18\nQ2,261,48,21\nQ3,274,57,27\nQ4,301,63,31\nQ5,326,71,38\nQ6,352,84,45",
-    "heading": "Partners are growing fastest",
-    "subheading": "Each route to market indexed to its first quarter",
-    "yTitle": "Index (first quarter = 100)",
+    "data": "Month,Butter,Flour,Eggs\nJan,1.99,0.82,2.75\nFeb,2.05,0.83,2.72\nMar,2.12,0.86,2.78\nApr,2.24,0.86,2.84\nMay,2.31,0.88,2.81\nJun,2.48,0.87,2.9\nJul,2.62,0.9,2.94\nAug,2.69,0.91,2.92",
+    "heading": "Butter rose by a third in eight months",
+    "subheading": "Shop prices in 2027, with January set to 100",
+    "yTitle": "Index",
+    "titleSize": 40,
+    "titleWeight": 800,
+    "labelSize": 26,
+    "lineWidth": 6,
     "showGrid": true,
-    "showLegend": true
+    "showLegend": true,
+    "transparentBg": false,
+    "background": "{color.semantic.surface}",
+    "textColor": "{color.semantic.text}"
   },
   "presets": [
     {
