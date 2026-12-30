@@ -1139,6 +1139,101 @@
       "slug": "determinism",
       "anchor": "how-far-byte-identical-renders-go",
       "label": "Reproducibility: what is and is not byte-stable"
+    },
+    "open-endpoint-configuration-and-connection-check": {
+      "slug": "mcp",
+      "anchor": "check-the-open-endpoint-with-curl",
+      "label": "Check the open endpoint with curl"
+    },
+    "gemini-web-app-gemini-google-com": {
+      "slug": "mcp",
+      "anchor": "gemini-web-app",
+      "label": "Gemini web app"
+    },
+    "z-ai-and-glm": {
+      "slug": "mcp",
+      "anchor": "z-ai-glm",
+      "label": "Z.ai GLM"
+    },
+    "any-web-chat-without-custom-mcp": {
+      "slug": "mcp",
+      "anchor": "any-web-chat",
+      "label": "Any web chat"
+    },
+    "an-open-webui-without-mcp-support-or-a-client-that-reads-openapi": {
+      "slug": "mcp",
+      "anchor": "tokens-small-models-and-an-open-webui-without-mcp",
+      "label": "Tokens, small models and an Open WebUI without MCP"
+    },
+    "find-a-tool-and-check-its-inputs": {
+      "slug": "mcp",
+      "anchor": "how-an-agent-uses-the-server",
+      "label": "How an agent uses the server"
+    },
+    "inspect-measure-and-package-a-document": {
+      "slug": "mcp",
+      "anchor": "look-at-measure-and-check-a-document",
+      "label": "Look at, measure and check a document"
+    },
+    "look-up-design-tokens": {
+      "slug": "mcp",
+      "anchor": "look-at-measure-and-check-a-document",
+      "label": "Look at, measure and check a document"
+    },
+    "choose-tools-for-a-brief": {
+      "slug": "mcp",
+      "anchor": "start-from-a-purpose-and-record-it-in-the-file",
+      "label": "Start from a purpose, and record it in the file"
+    },
+    "build-an-editable-link-or-render-a-file": {
+      "slug": "mcp",
+      "anchor": "how-an-agent-uses-the-server",
+      "label": "How an agent uses the server"
+    },
+    "edit-in-chat-and-inspect-a-preview": {
+      "slug": "mcp",
+      "anchor": "update-a-draft-or-undo-an-edit",
+      "label": "Update a draft or undo an edit"
+    },
+    "transform-verify-and-check-files": {
+      "slug": "mcp",
+      "anchor": "change-unpack-or-verify-a-file",
+      "label": "Change, unpack or verify a file"
+    },
+    "what-the-tool-arguments-take": {
+      "slug": "mcp",
+      "anchor": "the-thirty-tools",
+      "label": "The thirty tools"
+    },
+    "edit-a-design-document-by-layer-id": {
+      "slug": "mcp",
+      "anchor": "edit-a-lolly-design-document-by-layer-id",
+      "label": "Edit a Lolly Design document by layer id"
+    },
+    "add-a-text-layer-and-change-its-contents": {
+      "slug": "mcp",
+      "anchor": "add-move-or-remove-layers",
+      "label": "Add, move or remove layers"
+    },
+    "rebrand-renovate-a-deck-in-stages": {
+      "slug": "mcp",
+      "anchor": "lolly-rebrand-renovate-a-deck-in-stages",
+      "label": "Lolly Rebrand: renovate a deck, in stages"
+    },
+    "compose-measure-and-package-a-design-document": {
+      "slug": "mcp",
+      "anchor": "compose-measure-and-package-a-lolly-design-document",
+      "label": "Compose, measure and package a Lolly Design document"
+    },
+    "redaction-needs-the-full-endpoint": {
+      "slug": "mcp",
+      "anchor": "redact-a-file",
+      "label": "Redact a file"
+    },
+    "the-settings": {
+      "slug": "mcp",
+      "anchor": "budget-and-size-settings",
+      "label": "Budget and size settings"
     }
   },
   "url-parameters": {
