@@ -165,7 +165,6 @@ const ALLOWED: Allowed[] = [
     reason: 'A docs shot carrying an AI declaration says so at full contrast; the comment above the rule explains why.' },
   { file: 'shells/web/src/styles/parts/docs-credential.css', selector: '[data-theme="dark"] .shot-cred--ai .shot-cred-btn',
     reason: 'The same AI declaration in the dark theme, restated because the dark glyph rule replaces every shadow; with the marks resting closed, the ring is the only sign at rest.' },
-
 ];
 
 const FAILURE_HELP =
