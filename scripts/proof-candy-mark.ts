@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { webGpuLaunchArgs } from '../packages/node-shell/src/webgpu-launch.ts';
 import sharp from 'sharp';
 import { assembleGainMapJpeg } from '../engine/src/gainmap-jpeg.ts';
 import { editableMark } from './lib/editable-candy.ts';
@@ -11,7 +12,10 @@ import { candyMark, glint, iconStyles } from './lib/candy-mark.ts';
 const out = process.argv[2];
 if (!out) throw new Error('Supply a proof directory.');
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || undefined });
+const browser = await chromium.launch({
+  channel: process.env.CHROME_CHANNEL || undefined,
+  args: webGpuLaunchArgs('auto'),
+});
 try {
   const page = await browser.newPage();
   for (const [id, style] of Object.entries(iconStyles)) {
