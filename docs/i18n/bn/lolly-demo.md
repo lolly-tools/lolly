@@ -2,17 +2,14 @@
 
 lolly.tools খোলে Lolly Demo দিয়ে, নিজস্ব রঙ, টাইপ, লোগো ও আইকনসহ একটি নমুনা ডিজাইন সিস্টেম। একটি ডিজাইন খুলে কথাগুলো বদলান।
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 প্রস্তুত হলে [নিজের ব্র্যান্ড আনুন](/info/quickstart.html#put-your-brand-in), বা [সেটিংস → ডিজাইন সিস্টেম](/#/settings?focus=design-systems-section) থেকে ফাঁকা ডিজাইন সিস্টেম **Lolly Starter** বেছে নিন।
 
 ## Colours
 
-প্যালেটটির নাম Opal। এতে নামসহ 31টি রঙ ও ছয়টি [কালারওয়ে](/info/colourways.html) আছে। একই তিনটি ডিজাইন এখানে Afternoon কালারওয়েতে।
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+প্যালেটটির নাম Opal। এতে নামসহ 31টি রঙ ও ছয়টি [কালারওয়ে](/info/colourways.html) আছে।
 
 ::: details 31টি রঙের সবগুলো
 ::: figure lolly-demo-opal

@@ -2,17 +2,14 @@
 
 lolly.tools, kendi renkleri, yazı tipleri, logoları ve simgeleri olan örnek tasarım sistemi Lolly Demo ile açılır. Bir tasarımı aç ve metnini değiştir.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 Hazır olduğunda [kendi markanı ekle](/info/quickstart.html#put-your-brand-in) veya [Ayarlar → Tasarım sistemleri](/#/settings?focus=design-systems-section) bölümünden boş bir tasarım sistemi olan **Lolly Starter**'a geç.
 
 ## Colours
 
-Paletin adı Opal. İçinde adı olan 31 renk ve altı [renk varyantı](/info/colourways.html) var. Aşağıda aynı üç tasarımı Afternoon renk varyantında görüyorsun.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+Paletin adı Opal. İçinde adı olan 31 renk ve altı [renk varyantı](/info/colourways.html) var.
 
 ::: details 31 rengin tamamı
 ::: figure lolly-demo-opal

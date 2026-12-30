@@ -6,7 +6,10 @@
 
 在工具的**设计系统**部分，为每件作品挑选配色方案。
 
-::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
+::: try photo-spearmint photo-morning photo-spring
+:::
+
+::: try photo-beach photo-afternoon photo-midnight
 :::
 
 ## 在应用中

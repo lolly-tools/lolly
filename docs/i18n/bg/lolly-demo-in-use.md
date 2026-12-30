@@ -6,7 +6,10 @@
 
 Избери цветови вариант за всяка работа в секцията **Дизайн система** на инструмента.
 
-::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
+::: try photo-spearmint photo-morning photo-spring
+:::
+
+::: try photo-beach photo-afternoon photo-midnight
 :::
 
 ## В приложението

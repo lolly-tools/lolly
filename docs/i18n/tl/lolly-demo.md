@@ -2,17 +2,14 @@
 
 Nagbubukas ang lolly.tools sa Lolly Demo, isang sample na design system na may sariling mga kulay, typography, logo at icon. Magbukas ng gawa at palitan ang mga salita.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 Kapag handa ka na, [ilagay ang sarili mong brand](/info/quickstart.html#put-your-brand-in) o lumipat sa **Lolly Starter**, isang blangkong design system, sa [Mga Setting → Mga sistema ng disenyo](/#/settings?focus=design-systems-section).
 
 ## Colours
 
-Opal ang tawag sa palette. May 31 pinangalanang kulay ito at anim na [colourway](/info/colourways.html). Ito ang parehong tatlong gawa sa colourway na Afternoon.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+Opal ang tawag sa palette. May 31 pinangalanang kulay ito at anim na [colourway](/info/colourways.html).
 
 ::: details Lahat ng 31 kulay
 ::: figure lolly-demo-opal

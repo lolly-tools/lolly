@@ -2,17 +2,14 @@
 
 lolly.tools 打开时使用的是 Lolly Demo，这套示例设计系统有自己的颜色、字体、徽标和图标。打开一件作品，改改文字吧。
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 准备好之后，[换上你自己的品牌](/info/quickstart.html#put-your-brand-in)，或在[设置 → 设计系统](/#/settings?focus=design-systems-section)中切换到空白的设计系统 **Lolly Starter**。
 
 ## 颜色
 
-调色板名为 Opal，包含 31 种有名称的颜色和六套[配色方案](/info/colourways.html)。下面是同样的三件作品换成 Afternoon 配色方案的样子。
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+调色板名为 Opal，包含 31 种有名称的颜色和六套[配色方案](/info/colourways.html)。
 
 ::: details 全部 31 种颜色
 ::: figure lolly-demo-opal

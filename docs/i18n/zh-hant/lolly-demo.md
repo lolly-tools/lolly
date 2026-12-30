@@ -2,17 +2,14 @@
 
 lolly.tools 開啟時使用 Lolly Demo。這是一套範例設計系統，有自己的色彩、字型、標誌與圖示。打開一件作品，改掉上面的文字。
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 準備好之後，[換成你自己的品牌](/info/quickstart.html#put-your-brand-in)，或在[設定 → 設計系統](/#/settings?focus=design-systems-section)切換到空白的設計系統 **Lolly Starter**。
 
 ## 色彩
 
-調色盤名為 Opal，有 31 種已命名的顏色與六套[配色方案](/info/colourways.html)。下面是同樣的三件作品換成 Afternoon 配色方案的樣子。
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+調色盤名為 Opal，有 31 種已命名的顏色與六套[配色方案](/info/colourways.html)。
 
 ::: details 全部 31 種顏色
 ::: figure lolly-demo-opal

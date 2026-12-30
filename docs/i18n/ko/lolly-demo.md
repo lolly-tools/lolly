@@ -2,17 +2,14 @@
 
 lolly.tools는 자체 색상, 서체, 로고, 아이콘을 갖춘 샘플 디자인 시스템인 Lolly Demo로 열려요. 작업물을 열고 문구를 바꿔 보세요.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 준비가 되면 [내 브랜드를 넣거나](/info/quickstart.html#put-your-brand-in) [설정 → 디자인 시스템](/#/settings?focus=design-systems-section)에서 비어 있는 디자인 시스템인 **Lolly Starter**로 전환하세요.
 
 ## Colours
 
-팔레트 이름은 Opal이에요. 이름이 붙은 색상 31가지와 [컬러웨이](/info/colourways.html) 여섯 가지가 있어요. 아래는 같은 작업물 세 개에 Afternoon 컬러웨이를 적용한 모습이에요.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+팔레트 이름은 Opal이에요. 이름이 붙은 색상 31가지와 [컬러웨이](/info/colourways.html) 여섯 가지가 있어요.
 
 ::: details 색상 31가지 모두 보기
 ::: figure lolly-demo-opal

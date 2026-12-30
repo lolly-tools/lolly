@@ -2,17 +2,14 @@
 
 lolly.tools öppnas med Lolly Demo, ett designsystem som exempel med egna färger, typsnitt, logotyper och ikoner. Öppna en design och ändra texten.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 När du är redo kan du [lägga in ditt eget varumärke](/info/quickstart.html#put-your-brand-in) eller byta till **Lolly Starter**, ett tomt designsystem, i [Inställningar → Designsystem](/#/settings?focus=design-systems-section).
 
 ## Färger
 
-Paletten heter Opal. Den har 31 namngivna färger och sex [färgvarianter](/info/colourways.html). Här är samma tre designer i färgvarianten Afternoon.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+Paletten heter Opal. Den har 31 namngivna färger och sex [färgvarianter](/info/colourways.html).
 
 ::: details Alla 31 färger
 ::: figure lolly-demo-opal

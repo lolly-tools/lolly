@@ -2,17 +2,14 @@
 
 lolly.tools відкривається з Lolly Demo, зразковою дизайн-системою з власними кольорами, шрифтами, логотипами й піктограмами. Відкрийте якусь роботу й змініть слова.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 Коли будете готові, [додайте власний бренд](/info/quickstart.html#put-your-brand-in) або перейдіть на **Lolly Starter**, порожню дизайн-систему, у розділі [Налаштування → Дизайн-системи](/#/settings?focus=design-systems-section).
 
 ## Colours (Кольори)
 
-Палітра називається Opal. Вона має 31 кольір із назвою та шість [колірних варіантів](/info/colourways.html). Ось ті самі три роботи у варіанті Afternoon.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+Палітра називається Opal. Вона має 31 кольір із назвою та шість [колірних варіантів](/info/colourways.html).
 
 ::: details Усі кольори, 31
 ::: figure lolly-demo-opal

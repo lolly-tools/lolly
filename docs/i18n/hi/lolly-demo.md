@@ -2,17 +2,14 @@
 
 lolly.tools Lolly Demo के साथ खुलता है, जो अपने रंगों, टाइप, लोगो और आइकन वाला नमूना डिज़ाइन सिस्टम है। कोई डिज़ाइन खोलें और शब्द बदलें।
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 जब तैयार हों, [अपना ब्रांड लाएँ](/info/quickstart.html#put-your-brand-in) या [सेटिंग्स → डिज़ाइन सिस्टम](/#/settings?focus=design-systems-section) में **Lolly Starter** चुनें, जो एक खाली डिज़ाइन सिस्टम है।
 
 ## Colours
 
-पैलेट का नाम Opal है। इसमें 31 नाम वाले रंग और छह [कलरवे](/info/colourways.html) हैं। ये वही तीन डिज़ाइन Afternoon कलरवे में हैं।
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+पैलेट का नाम Opal है। इसमें 31 नाम वाले रंग और छह [कलरवे](/info/colourways.html) हैं।
 
 ::: details सभी 31 रंग
 ::: figure lolly-demo-opal

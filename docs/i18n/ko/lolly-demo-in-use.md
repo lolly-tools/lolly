@@ -6,7 +6,10 @@
 
 작업물마다 도구의 **디자인 시스템** 섹션에서 컬러웨이를 고르세요.
 
-::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
+::: try photo-spearmint photo-morning photo-spring
+:::
+
+::: try photo-beach photo-afternoon photo-midnight
 :::
 
 ## 앱에서

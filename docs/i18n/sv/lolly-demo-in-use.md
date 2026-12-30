@@ -6,7 +6,10 @@ Var du ser Lolly Demo i dina designer, i appen och i filerna du exporterar.
 
 Välj färgvariant för varje design i verktygets avsnitt **Designsystem**.
 
-::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
+::: try photo-spearmint photo-morning photo-spring
+:::
+
+::: try photo-beach photo-afternoon photo-midnight
 :::
 
 ## I appen

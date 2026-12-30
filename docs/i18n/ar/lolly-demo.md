@@ -2,17 +2,14 @@
 
 يفتح lolly.tools بنظام Lolly Demo، وهو نظام تصميم نموذجي له ألوانه وخطوطه وشعاراته وأيقوناته. افتح عملا واكتب كلماتك.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 عندما تكون مستعدا، [أضف علامتك التجارية](/info/quickstart.html#put-your-brand-in) أو انتقل إلى **Lolly Starter**، وهو نظام تصميم فارغ، من [الإعدادات → أنظمة التصميم](/#/settings?focus=design-systems-section).
 
 ## الألوان
 
-اسم لوحة الألوان Opal. تضم 31 لونا لكل منها اسم، وست [تشكيلات ألوان](/info/colourways.html). هذه الأعمال الثلاثة نفسها بتشكيلة Afternoon.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+اسم لوحة الألوان Opal. تضم 31 لونا لكل منها اسم، وست [تشكيلات ألوان](/info/colourways.html).
 
 ::: details كل الألوان الـ 31
 ::: figure lolly-demo-opal

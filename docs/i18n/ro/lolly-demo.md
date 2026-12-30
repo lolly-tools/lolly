@@ -2,17 +2,14 @@
 
 lolly.tools se deschide cu Lolly Demo, un sistem de design demonstrativ cu propriile culori, fonturi, logouri și pictograme. Deschide un material și schimbă textul.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 Când vrei, [adu-ți propriul brand](/info/quickstart.html#put-your-brand-in) sau treci la **Lolly Starter**, un sistem de design gol, din [Setări → Sisteme de design](/#/settings?focus=design-systems-section).
 
 ## Colours
 
-Paleta se numește Opal. Are 31 de culori cu nume și șase [variante de culoare](/info/colourways.html). Acestea sunt aceleași trei materiale în varianta Afternoon.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+Paleta se numește Opal. Are 31 de culori cu nume și șase [variante de culoare](/info/colourways.html).
 
 ::: details Toate cele 31 de culori
 ::: figure lolly-demo-opal

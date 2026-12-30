@@ -2,17 +2,14 @@
 
 lolly.tools opens with Lolly Demo, a sample design system with its own colours, type, logos and icons. Open a piece and change the words.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 When you are ready, [put your own brand in](/info/quickstart.html#put-your-brand-in) or switch to **Lolly Starter**, a blank design system, in [Settings → Design systems](/#/settings?focus=design-systems-section).
 
 ## Colours
 
-The palette is called Opal. It has 31 named colours and six [colourways](/info/colourways.html). These are the same three pieces in the Afternoon colourway.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+The palette is called Opal. It has 31 named colours and six [colourways](/info/colourways.html).
 
 ::: details All 31 colours
 ::: figure lolly-demo-opal

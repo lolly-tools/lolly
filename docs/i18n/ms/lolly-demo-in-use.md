@@ -6,7 +6,10 @@ Di mana anda melihat Lolly Demo: dalam karya anda, dalam aplikasi dan dalam fail
 
 Pilih skema warna untuk setiap karya di bahagian **Sistem reka bentuk** pada alat.
 
-::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
+::: try photo-spearmint photo-morning photo-spring
+:::
+
+::: try photo-beach photo-afternoon photo-midnight
 :::
 
 ## Dalam aplikasi

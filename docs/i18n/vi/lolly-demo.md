@@ -2,17 +2,14 @@
 
 lolly.tools mở ra với Lolly Demo, một hệ thống thiết kế mẫu có màu sắc, kiểu chữ, logo và biểu tượng riêng. Mở một thiết kế và thay chữ.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 Khi bạn sẵn sàng, hãy [đưa thương hiệu của bạn vào](/info/quickstart.html#put-your-brand-in) hoặc chuyển sang **Lolly Starter**, một hệ thống thiết kế trống, trong [Cài đặt → Hệ thống thiết kế](/#/settings?focus=design-systems-section).
 
 ## Colours
 
-Bảng màu có tên là Opal, gồm 31 màu có tên và sáu [bảng phối màu](/info/colourways.html). Dưới đây vẫn là ba thiết kế đó trong bảng phối màu Afternoon.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+Bảng màu có tên là Opal, gồm 31 màu có tên và sáu [bảng phối màu](/info/colourways.html).
 
 ::: details Toàn bộ 31 màu
 ::: figure lolly-demo-opal

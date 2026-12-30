@@ -2,17 +2,14 @@
 
 lolly.tools se otevírá s Lolly Demo, ukázkovým designovým systémem s vlastními barvami, písmem, logy a ikonami. Otevři některou ukázku a změň slova.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 Až budeš chtít, [přidej vlastní značku](/info/quickstart.html#put-your-brand-in) nebo přepni na **Lolly Starter**, prázdný designový systém, v [Nastavení → Designové systémy](/#/settings?focus=design-systems-section).
 
 ## Colours
 
-Paleta se jmenuje Opal. Má 31 pojmenovaných barev a šest [barevných variant](/info/colourways.html). Tady jsou stejné tři ukázky ve variantě Afternoon.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+Paleta se jmenuje Opal. Má 31 pojmenovaných barev a šest [barevných variant](/info/colourways.html).
 
 ::: details Všech 31 barev
 ::: figure lolly-demo-opal

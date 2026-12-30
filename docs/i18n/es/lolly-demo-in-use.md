@@ -6,7 +6,10 @@ Dónde ves Lolly Demo en tus piezas, en la aplicación y en los archivos que exp
 
 Elige una combinación de color para cada pieza en la sección **Sistema de diseño** de la herramienta.
 
-::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
+::: try photo-spearmint photo-morning photo-spring
+:::
+
+::: try photo-beach photo-afternoon photo-midnight
 :::
 
 ## En la aplicación

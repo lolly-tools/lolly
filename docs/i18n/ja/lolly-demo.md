@@ -2,17 +2,14 @@
 
 lolly.toolsを開くと、独自の色、書体、ロゴ、アイコンを備えたサンプルのデザインシステム、Lolly Demoが表示されます。作品を開いて、言葉を差し替えてください。
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 準備ができたら、[自分のブランドを取り込む](/info/quickstart.html#put-your-brand-in)か、[設定 → デザインシステム](/#/settings?focus=design-systems-section)で白紙のデザインシステム**Lolly Starter**に切り替えます。
 
 ## Colours
 
-パレットの名前はOpalです。名前の付いた31色と、6つの[カラーウェイ](/info/colourways.html)があります。次は、同じ3つの作品をAfternoonカラーウェイにしたものです。
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+パレットの名前はOpalです。名前の付いた31色と、6つの[カラーウェイ](/info/colourways.html)があります。
 
 ::: details 31色すべて
 ::: figure lolly-demo-opal

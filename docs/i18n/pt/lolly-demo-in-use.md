@@ -6,7 +6,10 @@ Onde você vê o Lolly Demo: nas suas peças, no app e nos arquivos que você ex
 
 Escolha uma variação de cor para cada peça na seção **Sistema de design** da ferramenta.
 
-::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
+::: try photo-spearmint photo-morning photo-spring
+:::
+
+::: try photo-beach photo-afternoon photo-midnight
 :::
 
 ## No app

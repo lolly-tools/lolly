@@ -2,17 +2,14 @@
 
 lolly.tools، Lolly Demo کے ساتھ کھلتا ہے، جو اپنے رنگوں، فونٹس، لوگوز اور آئیکنز والا نمونہ ڈیزائن سسٹم ہے۔ کوئی کام کھولیں اور الفاظ بدلیں۔
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 جب آپ تیار ہوں تو [اپنا برانڈ شامل کریں](/info/quickstart.html#put-your-brand-in) یا [سیٹنگز → ڈیزائن سسٹم](/#/settings?focus=design-systems-section) میں خالی ڈیزائن سسٹم **Lolly Starter** پر جائیں۔
 
 ## Colours
 
-رنگوں کے پیلیٹ کا نام Opal ہے۔ اس میں 31 نام والے رنگ اور چھ [کلر ویز](/info/colourways.html) ہیں۔ یہ وہی تین کام ہیں، Afternoon کلر وے میں۔
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+رنگوں کے پیلیٹ کا نام Opal ہے۔ اس میں 31 نام والے رنگ اور چھ [کلر ویز](/info/colourways.html) ہیں۔
 
 ::: details تمام 31 رنگ
 ::: figure lolly-demo-opal

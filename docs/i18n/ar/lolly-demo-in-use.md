@@ -6,7 +6,10 @@
 
 اختر تشكيلة ألوان لكل عمل من قسم **نظام التصميم** في الأداة.
 
-::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
+::: try photo-spearmint photo-morning photo-spring
+:::
+
+::: try photo-beach photo-afternoon photo-midnight
 :::
 
 ## في التطبيق

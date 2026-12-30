@@ -6,7 +6,10 @@
 
 作品ごとのカラーウェイは、ツールの**デザインシステム**セクションで選びます。
 
-::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
+::: try photo-spearmint photo-morning photo-spring
+:::
+
+::: try photo-beach photo-afternoon photo-midnight
 :::
 
 ## アプリの中で

@@ -2,17 +2,14 @@
 
 lolly.tools dibuka dengan Lolly Demo, sistem reka bentuk contoh dengan warna, tipografi, logo dan ikonnya sendiri. Buka satu karya dan tukar perkataannya.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 Apabila anda bersedia, [masukkan jenama anda sendiri](/info/quickstart.html#put-your-brand-in) atau tukar kepada **Lolly Starter**, sistem reka bentuk kosong, dalam [Tetapan → Sistem reka bentuk](/#/settings?focus=design-systems-section).
 
 ## Colours
 
-Palet ini bernama Opal. Ia mempunyai 31 warna bernama dan enam [skema warna](/info/colourways.html). Inilah tiga karya yang sama dalam skema warna Afternoon.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+Palet ini bernama Opal. Ia mempunyai 31 warna bernama dan enam [skema warna](/info/colourways.html).
 
 ::: details Semua 31 warna
 ::: figure lolly-demo-opal
