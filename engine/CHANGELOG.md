@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.413.0
+
+- Added `proposeEditChoices` for hosts that offer a fixed set of edits. It checks the document, tool, revision, field values and exact choices together. Multiple replacements can share a text input. The result needs review and normal validation before the host writes anything.
+
 ## 1.412.0
 
 - Pages and icons from a description (plan 442). New pure `engine/src/layout-brief.ts` reads a sentence about one page into its kind, title, items and pictures: `readBriefWords` with plain English rules, `readBriefAnswer` from a model's answer, which is refused when it states a figure or an address the sentence does not. `layoutsForBrief` and `layoutBriefSlide` put that on the design system's slide master through the composer. New pure `engine/src/icon-draw.ts` (exported) turns strokes on a 24 grid into the outlined two-tone SVG a themable icon is: `drawIcon`, `iconDrawingSvg` and `ICON_DRAW_SCHEMA`.

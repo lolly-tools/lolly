@@ -6782,7 +6782,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.412.0";
+    ENGINE_VERSION = "1.413.0";
   }
 });
 
@@ -181107,6 +181107,258 @@ var init_translation_draft = __esm({
   }
 });
 
+// engine/src/edit-names.ts
+function words5(s) {
+  return s.normalize("NFC").trim().replace(new RegExp("(\\p{Ll})(\\p{Lu})", "gu"), "$1 $2").replace(new RegExp("(\\p{Lu})(\\p{Lu}\\p{Ll})", "gu"), "$1 $2").toLowerCase().split(/(?<=[\p{L}\p{N}])[ _-]+(?=[\p{L}\p{N}])/u);
+}
+function oneSlip(a, b) {
+  if (a[0] !== b[0] || Math.abs(a.length - b.length) > 1 || !typoWord.test(b)) return false;
+  let i = 1;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length !== b.length) return a.slice(i + Number(a.length > b.length)) === b.slice(i + Number(b.length > a.length));
+  return a.slice(i + 1) === b.slice(i + 1) || a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+}
+function add4(map, key2, item2) {
+  if (!key2) return;
+  const values = map.get(key2) ?? /* @__PURE__ */ new Set();
+  values.add(item2);
+  map.set(key2, values);
+}
+function nameDecision(values, rule) {
+  const items2 = [...values];
+  if (!items2.length) return { kind: "unknown" };
+  return items2.length === 1 ? { kind: "matched", rule, item: items2[0] } : { kind: "ambiguous", items: items2 };
+}
+function editNames(items2, options2 = {}) {
+  const ids3 = /* @__PURE__ */ new Map(), names = /* @__PURE__ */ new Map(), related = /* @__PURE__ */ new Map(), short = /* @__PURE__ */ new Map();
+  for (const item2 of items2) {
+    add4(ids3, item2.id, item2);
+    for (const name of [item2.id, item2.label, ...item2.editAliases ?? [], ...item2.aliases ?? []]) {
+      if (!name || name.length > 128) continue;
+      const parts = words5(name);
+      add4(names, editNameKey(name), item2);
+      if (options2.synonyms !== false) add4(related, expanded(parts), item2);
+      if (options2.initials !== false && parts.length >= 3 && parts.length <= 6 && parts.every((w) => /^[a-z]+$/.test(w))) {
+        add4(short, parts.map((w) => w[0]).join(""), item2);
+      }
+    }
+  }
+  return (raw) => {
+    const exact = ids3.get(raw);
+    if (exact) return nameDecision(exact, "id");
+    if (raw.length > 128) return { kind: "unknown" };
+    const key2 = editNameKey(raw);
+    const named = names.get(key2);
+    if (named) return nameDecision(named, "label");
+    if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _()&-]*$/u.test(raw.trim())) return { kind: "unknown" };
+    const same2 = related.get(expanded(words5(raw)));
+    const acronym = short.get(key2);
+    if (same2 && acronym) return nameDecision(/* @__PURE__ */ new Set([...same2, ...acronym]), "synonym");
+    if (same2) return nameDecision(same2, "synonym");
+    if (acronym) return nameDecision(acronym, "initials");
+    if (options2.typos === false || !typoWord.test(key2)) return { kind: "unknown" };
+    const close = /* @__PURE__ */ new Set();
+    for (const [name, hits2] of names) {
+      if (oneSlip(key2, name)) for (const hit of hits2) close.add(hit);
+    }
+    return nameDecision(close, "typo");
+  };
+}
+var GROUPS, partNames, synonyms, editNameKey, expanded, typoWord;
+var init_edit_names = __esm({
+  "engine/src/edit-names.ts"() {
+    "use strict";
+    GROUPS = [
+      ["title", "heading", "headline", "header"],
+      ["subtitle", "subhead", "subheading", "subheader", "tagline", "strapline"],
+      ["photo", "picture", "image", "pic", "photograph"],
+      ["button", "cta"],
+      ["background"],
+      ["logo", "logotype"],
+      ["caption"],
+      ["footer"],
+      ["chart", "graph"],
+      ["video"],
+      ["icon"],
+      ["badge"],
+      ["body", "paragraph"],
+      ["date"],
+      ["quote"],
+      ["name"]
+    ];
+    partNames = new Map(GROUPS.flatMap((g2) => g2.map((w) => [w, g2[0]])));
+    synonyms = new Map([
+      ...partNames,
+      ["bg", "background"],
+      ["backdrop", "background"],
+      ["fg", "foreground"],
+      ["colour", "color"],
+      ["centre", "center"],
+      ["grey", "gray"],
+      ["qty", "quantity"],
+      ["desc", "description"],
+      ["img", "photo"],
+      ["btn", "button"],
+      ["src", "source"],
+      ["dest", "destination"],
+      ["link", "url"]
+    ]);
+    editNameKey = (s) => words5(s).join("").replace(/colour/g, "color");
+    expanded = (parts) => parts.map((w) => synonyms.get(w) ?? w).join("");
+    typoWord = /^[a-z]{6,64}$/;
+  }
+});
+
+// engine/src/edit-rules.ts
+function editableScalar(field3) {
+  return scalars.has(field3.type) && !field3.bindToProfile && !field3.sharePrivacy && !field3.personal && !field3.locked && field3.visible !== false;
+}
+function editOption(field3, raw) {
+  return editNames(
+    (field3.options ?? []).map((o) => ({ id: o.value, label: o.label, aliases: o.aliases })),
+    { initials: false, synonyms: false }
+  )(raw);
+}
+function colour(text15, palette) {
+  if (/^#?[0-9a-f]{6}$/i.test(text15)) return { kind: "matched", value: text15.startsWith("#") ? text15 : "#" + text15, via: "hex" };
+  if (/^#[0-9a-f]{3}$/i.test(text15)) return { kind: "matched", value: "#" + text15.slice(1).replace(/./g, "$&$&"), via: "hex" };
+  if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _()&-]*$/u.test(text15)) return { kind: "unknown" };
+  const all = (typeof palette === "function" ? palette() : palette).filter((p) => /^#[0-9a-f]{6}$/i.test(p.value));
+  const name = editNameKey(text15);
+  const own5 = all.filter((p) => editNameKey(p.name) === name || p.spoken && editNameKey(p.spoken) === name);
+  const first = own5[0];
+  if (first) {
+    if (own5.some((p) => p.value.toLowerCase() !== first.value.toLowerCase())) return { kind: "ambiguous-swatch" };
+    return { kind: "matched", value: first.value, via: "swatch", swatch: first };
+  }
+  if (!Object.hasOwn(NAMED_COLORS, name) || ["transparent", "text", "link"].includes(name)) return { kind: "unknown" };
+  const hex4 = "#" + NAMED_COLORS[name].toString(16).padStart(6, "0");
+  const near2 = nearestBrandColor(hex4, all.map((p) => ({ name: p.name, hex: p.value })));
+  if (!near2) return { kind: "no-palette" };
+  if (near2.review) return { kind: "review", hex: near2.hex };
+  const swatch = all.find((p) => p.name === near2.name && p.value.toLowerCase() === near2.hex.toLowerCase());
+  if (!swatch || all.some((p) => p.name === swatch.name && p.value.toLowerCase() !== swatch.value.toLowerCase())) return { kind: "ambiguous-swatch" };
+  return { kind: "matched", value: swatch.value, via: "nearest", swatch };
+}
+function editScalar(field3, raw, palette) {
+  const literal = { kind: "matched", value: raw, via: "literal" };
+  if (typeof raw !== "string" || raw.length > 128 || !raw.trim()) return literal;
+  const text15 = raw.trim();
+  if (field3.type === "boolean" && /^(true|false|yes|no|on|off)$/i.test(text15)) {
+    return { kind: "matched", value: /^(true|yes|on)$/i.test(text15), via: "boolean" };
+  }
+  if (field3.type === "number" && /^-?\d+(\.\d+)?$/.test(text15) && String(Number(text15)) === text15 && Math.abs(Number(text15)) <= Number.MAX_SAFE_INTEGER) {
+    return { kind: "matched", value: Number(text15), via: "number" };
+  }
+  if (field3.type === "color") {
+    const hit = colour(text15, palette);
+    return hit.kind === "unknown" ? literal : hit;
+  }
+  if (field3.type === "select") {
+    const hit = editOption(field3, raw);
+    if (hit.kind === "ambiguous") return { kind: "ambiguous-option" };
+    if (hit.kind === "matched") return { kind: "matched", value: hit.item.id, via: "option" };
+  }
+  return literal;
+}
+function resolveEditPatch(fields2, entries, palette, options2 = {}) {
+  const find2 = editNames(fields2);
+  const edits = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const [key2, raw] of entries) {
+    const hit = find2(key2);
+    if (hit.kind === "ambiguous") return { kind: "ambiguous-input" };
+    const field3 = hit.kind === "matched" ? hit.item : void 0;
+    if (!field3 || !editableScalar(field3) || options2.allowed && !options2.allowed(field3)) {
+      if (!options2.validation || options2.allowed) return { kind: field3 ? "unavailable" : "unknown" };
+      edits.push({ kind: "matched", key: key2, id: key2, rule: "id", value: raw, via: "literal" });
+      continue;
+    }
+    if (seen.has(field3.id)) return { kind: "duplicate" };
+    seen.add(field3.id);
+    const decision2 = editScalar(field3, raw, palette);
+    if (decision2.kind !== "matched") return decision2;
+    edits.push({ ...decision2, key: key2, id: field3.id, rule: hit.kind === "matched" ? hit.rule : "id" });
+  }
+  return { kind: "resolved", edits };
+}
+var scalars;
+var init_edit_rules = __esm({
+  "engine/src/edit-rules.ts"() {
+    "use strict";
+    init_brand_map();
+    init_css_color();
+    init_edit_names();
+    scalars = /* @__PURE__ */ new Set(["text", "longtext", "url", "color", "select", "boolean", "number", "date", "time", "datetime-local"]);
+  }
+});
+
+// engine/src/edit-choices.ts
+function fitsEditChoice(field3, value2) {
+  switch (field3.type) {
+    case "number":
+      return Number.isFinite(value2);
+    case "boolean":
+      return typeof value2 === "boolean";
+    case "select":
+      return !!field3.options?.some((option) => option.value === value2);
+    default:
+      return typeof value2 === "string";
+  }
+}
+function editChoiceBoundary(text15, offset) {
+  return Number.isSafeInteger(offset) && offset >= 0 && offset <= text15.length && !(offset && (text15.codePointAt(offset - 1) ?? 0) > 65535);
+}
+function proposeEditChoices(current, offer, answer) {
+  if (!current.documentId || !current.toolId || !Number.isSafeInteger(current.revision) || current.revision < 0 || current.documentId !== offer.documentId || current.toolId !== offer.toolId || current.revision !== offer.revision) return { kind: "stale" };
+  if (!answer || typeof answer !== "object" || Array.isArray(answer) || !offer.choices.length || offer.choices.length > 64 || Object.keys(answer).length !== offer.choices.length) return { kind: "invalid" };
+  const seen = /* @__PURE__ */ new Set();
+  const patch = /* @__PURE__ */ new Map();
+  const spans = /* @__PURE__ */ new Map();
+  for (const { id: id5, input, before: before2, range, options: options2 } of offer.choices) {
+    if (!editChoiceId(id5) || seen.has(id5) || !Object.hasOwn(answer, id5)) return { kind: "invalid" };
+    seen.add(id5);
+    const selected = answer[id5];
+    if (typeof selected !== "string" || !editChoiceId(selected) || !Object.hasOwn(options2, selected)) return { kind: "invalid" };
+    const matches3 = current.fields.filter((f) => f.id === input);
+    const field3 = matches3[0];
+    if (!field3 || matches3.length !== 1 || !editChoiceId(input) || !editableScalar(field3)) return { kind: "unavailable" };
+    if (field3.value !== before2) return { kind: "stale" };
+    const value2 = options2[selected];
+    if (!fitsEditChoice(field3, value2) || patch.has(input)) return { kind: "invalid" };
+    if (!range) {
+      if (spans.has(input)) return { kind: "invalid" };
+      patch.set(input, value2);
+      continue;
+    }
+    const [start, end] = range;
+    if (field3.type !== "text" && field3.type !== "longtext" || typeof before2 !== "string" || typeof value2 !== "string" || !editChoiceBoundary(before2, start) || !editChoiceBoundary(before2, end) || start > end) return { kind: "invalid" };
+    const list3 = spans.get(input) ?? [];
+    list3.push({ start, end, value: value2 });
+    spans.set(input, list3);
+  }
+  for (const [input, list3] of spans) {
+    const source = current.fields.find((f) => f.id === input).value;
+    let cursor = 0, previous2 = -1, text15 = "";
+    for (const { start, end, value: value2 } of list3.sort((a, b) => a.start - b.start)) {
+      if (start < cursor || start === previous2) return { kind: "invalid" };
+      text15 += source.slice(cursor, start) + value2;
+      previous2 = start;
+      cursor = end;
+    }
+    patch.set(input, text15 + source.slice(cursor));
+  }
+  return { kind: "review", patch: Object.fromEntries(patch) };
+}
+var editChoiceId;
+var init_edit_choices = __esm({
+  "engine/src/edit-choices.ts"() {
+    "use strict";
+    init_edit_rules();
+    editChoiceId = (key2) => /^[a-zA-Z0-9_-]{1,64}$/.test(key2) && !Object.hasOwn(Object.prototype, key2) && key2 !== "prototype";
+  }
+});
+
 // engine/src/index.ts
 var src_exports = {};
 __export(src_exports, {
@@ -183005,6 +183257,7 @@ __export(src_exports, {
   projectSolidPoints: () => projectSolidPoints,
   projectSurfacePoint: () => projectSurfacePoint,
   proposeColourRoles: () => proposeColourRoles,
+  proposeEditChoices: () => proposeEditChoices,
   proposeFontsFromTokens: () => proposeFontsFromTokens,
   proposeProductionPatch: () => proposeProductionPatch,
   proposeScales: () => proposeScales,
@@ -184072,6 +184325,7 @@ var init_src2 = __esm({
     init_what_stays();
     init_medium_adaptation();
     init_translation_draft();
+    init_edit_choices();
   }
 });
 
@@ -224936,180 +225190,9 @@ async function callRebrand(args, env = process.env, limits = rebrandLimitsFor(en
   }
 }
 
-// engine/src/edit-names.ts
-var GROUPS = [
-  ["title", "heading", "headline", "header"],
-  ["subtitle", "subhead", "subheading", "subheader", "tagline", "strapline"],
-  ["photo", "picture", "image", "pic", "photograph"],
-  ["button", "cta"],
-  ["background"],
-  ["logo", "logotype"],
-  ["caption"],
-  ["footer"],
-  ["chart", "graph"],
-  ["video"],
-  ["icon"],
-  ["badge"],
-  ["body", "paragraph"],
-  ["date"],
-  ["quote"],
-  ["name"]
-];
-var partNames = new Map(GROUPS.flatMap((g2) => g2.map((w) => [w, g2[0]])));
-var synonyms = new Map([
-  ...partNames,
-  ["bg", "background"],
-  ["backdrop", "background"],
-  ["fg", "foreground"],
-  ["colour", "color"],
-  ["centre", "center"],
-  ["grey", "gray"],
-  ["qty", "quantity"],
-  ["desc", "description"],
-  ["img", "photo"],
-  ["btn", "button"],
-  ["src", "source"],
-  ["dest", "destination"],
-  ["link", "url"]
-]);
-function words5(s) {
-  return s.normalize("NFC").trim().replace(new RegExp("(\\p{Ll})(\\p{Lu})", "gu"), "$1 $2").replace(new RegExp("(\\p{Lu})(\\p{Lu}\\p{Ll})", "gu"), "$1 $2").toLowerCase().split(/(?<=[\p{L}\p{N}])[ _-]+(?=[\p{L}\p{N}])/u);
-}
-var editNameKey = (s) => words5(s).join("").replace(/colour/g, "color");
-var expanded = (parts) => parts.map((w) => synonyms.get(w) ?? w).join("");
-var typoWord = /^[a-z]{6,64}$/;
-function oneSlip(a, b) {
-  if (a[0] !== b[0] || Math.abs(a.length - b.length) > 1 || !typoWord.test(b)) return false;
-  let i = 1;
-  while (i < a.length && a[i] === b[i]) i++;
-  if (a.length !== b.length) return a.slice(i + Number(a.length > b.length)) === b.slice(i + Number(b.length > a.length));
-  return a.slice(i + 1) === b.slice(i + 1) || a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
-}
-function add4(map, key2, item2) {
-  if (!key2) return;
-  const values = map.get(key2) ?? /* @__PURE__ */ new Set();
-  values.add(item2);
-  map.set(key2, values);
-}
-function nameDecision(values, rule) {
-  const items2 = [...values];
-  if (!items2.length) return { kind: "unknown" };
-  return items2.length === 1 ? { kind: "matched", rule, item: items2[0] } : { kind: "ambiguous", items: items2 };
-}
-function editNames(items2, options2 = {}) {
-  const ids3 = /* @__PURE__ */ new Map(), names = /* @__PURE__ */ new Map(), related = /* @__PURE__ */ new Map(), short = /* @__PURE__ */ new Map();
-  for (const item2 of items2) {
-    add4(ids3, item2.id, item2);
-    for (const name of [item2.id, item2.label, ...item2.editAliases ?? [], ...item2.aliases ?? []]) {
-      if (!name || name.length > 128) continue;
-      const parts = words5(name);
-      add4(names, editNameKey(name), item2);
-      if (options2.synonyms !== false) add4(related, expanded(parts), item2);
-      if (options2.initials !== false && parts.length >= 3 && parts.length <= 6 && parts.every((w) => /^[a-z]+$/.test(w))) {
-        add4(short, parts.map((w) => w[0]).join(""), item2);
-      }
-    }
-  }
-  return (raw) => {
-    const exact = ids3.get(raw);
-    if (exact) return nameDecision(exact, "id");
-    if (raw.length > 128) return { kind: "unknown" };
-    const key2 = editNameKey(raw);
-    const named = names.get(key2);
-    if (named) return nameDecision(named, "label");
-    if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _()&-]*$/u.test(raw.trim())) return { kind: "unknown" };
-    const same2 = related.get(expanded(words5(raw)));
-    const acronym = short.get(key2);
-    if (same2 && acronym) return nameDecision(/* @__PURE__ */ new Set([...same2, ...acronym]), "synonym");
-    if (same2) return nameDecision(same2, "synonym");
-    if (acronym) return nameDecision(acronym, "initials");
-    if (options2.typos === false || !typoWord.test(key2)) return { kind: "unknown" };
-    const close = /* @__PURE__ */ new Set();
-    for (const [name, hits2] of names) {
-      if (oneSlip(key2, name)) for (const hit of hits2) close.add(hit);
-    }
-    return nameDecision(close, "typo");
-  };
-}
-
-// engine/src/edit-rules.ts
-init_brand_map();
-init_css_color();
-var scalars = /* @__PURE__ */ new Set(["text", "longtext", "url", "color", "select", "boolean", "number", "date", "time", "datetime-local"]);
-function editableScalar(field3) {
-  return scalars.has(field3.type) && !field3.bindToProfile && !field3.sharePrivacy && !field3.personal && !field3.locked && field3.visible !== false;
-}
-function editOption(field3, raw) {
-  return editNames(
-    (field3.options ?? []).map((o) => ({ id: o.value, label: o.label, aliases: o.aliases })),
-    { initials: false, synonyms: false }
-  )(raw);
-}
-function colour(text15, palette) {
-  if (/^#?[0-9a-f]{6}$/i.test(text15)) return { kind: "matched", value: text15.startsWith("#") ? text15 : "#" + text15, via: "hex" };
-  if (/^#[0-9a-f]{3}$/i.test(text15)) return { kind: "matched", value: "#" + text15.slice(1).replace(/./g, "$&$&"), via: "hex" };
-  if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _()&-]*$/u.test(text15)) return { kind: "unknown" };
-  const all = (typeof palette === "function" ? palette() : palette).filter((p) => /^#[0-9a-f]{6}$/i.test(p.value));
-  const name = editNameKey(text15);
-  const own5 = all.filter((p) => editNameKey(p.name) === name || p.spoken && editNameKey(p.spoken) === name);
-  const first = own5[0];
-  if (first) {
-    if (own5.some((p) => p.value.toLowerCase() !== first.value.toLowerCase())) return { kind: "ambiguous-swatch" };
-    return { kind: "matched", value: first.value, via: "swatch", swatch: first };
-  }
-  if (!Object.hasOwn(NAMED_COLORS, name) || ["transparent", "text", "link"].includes(name)) return { kind: "unknown" };
-  const hex4 = "#" + NAMED_COLORS[name].toString(16).padStart(6, "0");
-  const near2 = nearestBrandColor(hex4, all.map((p) => ({ name: p.name, hex: p.value })));
-  if (!near2) return { kind: "no-palette" };
-  if (near2.review) return { kind: "review", hex: near2.hex };
-  const swatch = all.find((p) => p.name === near2.name && p.value.toLowerCase() === near2.hex.toLowerCase());
-  if (!swatch || all.some((p) => p.name === swatch.name && p.value.toLowerCase() !== swatch.value.toLowerCase())) return { kind: "ambiguous-swatch" };
-  return { kind: "matched", value: swatch.value, via: "nearest", swatch };
-}
-function editScalar(field3, raw, palette) {
-  const literal = { kind: "matched", value: raw, via: "literal" };
-  if (typeof raw !== "string" || raw.length > 128 || !raw.trim()) return literal;
-  const text15 = raw.trim();
-  if (field3.type === "boolean" && /^(true|false|yes|no|on|off)$/i.test(text15)) {
-    return { kind: "matched", value: /^(true|yes|on)$/i.test(text15), via: "boolean" };
-  }
-  if (field3.type === "number" && /^-?\d+(\.\d+)?$/.test(text15) && String(Number(text15)) === text15 && Math.abs(Number(text15)) <= Number.MAX_SAFE_INTEGER) {
-    return { kind: "matched", value: Number(text15), via: "number" };
-  }
-  if (field3.type === "color") {
-    const hit = colour(text15, palette);
-    return hit.kind === "unknown" ? literal : hit;
-  }
-  if (field3.type === "select") {
-    const hit = editOption(field3, raw);
-    if (hit.kind === "ambiguous") return { kind: "ambiguous-option" };
-    if (hit.kind === "matched") return { kind: "matched", value: hit.item.id, via: "option" };
-  }
-  return literal;
-}
-function resolveEditPatch(fields2, entries, palette, options2 = {}) {
-  const find2 = editNames(fields2);
-  const edits = [];
-  const seen = /* @__PURE__ */ new Set();
-  for (const [key2, raw] of entries) {
-    const hit = find2(key2);
-    if (hit.kind === "ambiguous") return { kind: "ambiguous-input" };
-    const field3 = hit.kind === "matched" ? hit.item : void 0;
-    if (!field3 || !editableScalar(field3) || options2.allowed && !options2.allowed(field3)) {
-      if (!options2.validation || options2.allowed) return { kind: field3 ? "unavailable" : "unknown" };
-      edits.push({ kind: "matched", key: key2, id: key2, rule: "id", value: raw, via: "literal" });
-      continue;
-    }
-    if (seen.has(field3.id)) return { kind: "duplicate" };
-    seen.add(field3.id);
-    const decision2 = editScalar(field3, raw, palette);
-    if (decision2.kind !== "matched") return decision2;
-    edits.push({ ...decision2, key: key2, id: field3.id, rule: hit.kind === "matched" ? hit.rule : "id" });
-  }
-  return { kind: "resolved", edits };
-}
-
 // services/mcp/src/input-matches.ts
+init_edit_names();
+init_edit_rules();
 init_src2();
 init_design_brief2();
 var InputMatchError = class extends Error {

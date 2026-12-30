@@ -45,6 +45,7 @@ const EXPECTED: readonly string[] = [
   'sizeSetsReading', 'sizeSetsReadingOf', 'SizeSetsReading', 'SizeSetProblem',
   // Additive 1.391: what one size draws, shared by the terminal and the web app's Batch view.
   'sizeParams', 'sizeDescription', 'designFramePages', 'sizeFrame', 'SizeRefusal', 'SizeRefusalKind',
+  'proposeEditChoices', 'EditChoice', 'EditOffer',
   // Additive 1.412: an icon from strokes (plan 442).
   'ICON_DRAW_SCHEMA', 'drawIcon', 'iconDrawingSvg', 'IconDrawResult', 'IconDrawing', 'IconFault', 'IconShape',
   'hasDesignResponsive', 'readDesignResponsive', 'stageDesignDocument', 'DesignStageOptions', 'DesignStageResult', 'DesignStageFinding',

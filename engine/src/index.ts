@@ -1576,3 +1576,5 @@ export type {
 } from './medium-adaptation.ts';
 export { acceptTranslation, checkTranslation, draftTranslation, readTranslationRecord, translationFieldState } from './translation-draft.ts';
 export type { Translate, TranslationField, TranslationFieldState, TranslationIssue, TranslationIssueCode, TranslationRecordV1 } from './translation-draft.ts';
+
+export { proposeEditChoices, type EditOffer, type EditChoice } from './edit-choices.ts';
