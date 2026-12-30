@@ -36,7 +36,7 @@ test('a nearby touch previews both eyes, commits once and respects cancellation 
       }),
     }),
   });
-  const writes: Record<string, number>[] = [];
+  const writes: Record<string, unknown>[] = [];
   let current = 0;
   const dispose = wirePose(canvas, {
     control: (id) => (id === 'head' ? null : { value: current, min: -100, max: 100, step: 1 }),
@@ -70,6 +70,77 @@ test('a nearby touch previews both eyes, commits once and respects cancellation 
     assert.equal(eye.querySelector('[transform]'), null);
     const click = new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
     assert.equal(canvas.dispatchEvent(click), false);
+  } finally {
+    dispose();
+    w.close();
+  }
+});
+
+test('3D orbit wraps across 180, clamps elevation, cleans readout, and supports Shift-drag pan', () => {
+  const dom = new JSDOM(
+    '<main><svg data-pose-rig data-pose-orbit="orbit elevation 1 0.5" data-pose-move="geeko"><g><image width="800" height="800"/></g></svg></main>',
+  );
+  const w = dom.window;
+  const canvas = w.document.querySelector('main')!;
+  Object.assign(canvas, { setPointerCapture() {}, hasPointerCapture: () => false });
+  const rig = canvas.querySelector('svg')!;
+  Object.assign(rig, {
+    getBoundingClientRect: () => ({ left: 0, right: 400, top: 0, bottom: 400, width: 400, height: 400 }),
+  });
+  const state: { orbit: number; elevation: number; geeko: Record<string, number> } = {
+    orbit: 170,
+    elevation: 40,
+    geeko: { scale: 1, x: 0, y: 0 },
+  };
+  const commits: Record<string, unknown>[] = [];
+  const dispose = wirePose(canvas, {
+    control: (id) =>
+      id === 'orbit'
+        ? { value: state.orbit, min: -180, max: 180, step: 1 }
+        : id === 'elevation'
+          ? { value: state.elevation, min: -35, max: 55, step: 1 }
+          : null,
+    vectorControl: (id) =>
+      id === 'geeko'
+        ? {
+            value: { ...state.geeko },
+            fields: {
+              scale: { min: 0.25, max: 3, step: 0.05 },
+              x: { min: -100, max: 100, step: 1 },
+              y: { min: -100, max: 100, step: 1 },
+            },
+          }
+        : null,
+    commit: (patch) => commits.push(patch),
+  });
+  function send(type: string, x: number, y: number, shiftKey = false) {
+    const ev = new w.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, shiftKey });
+    Object.assign(ev, { pointerId: 2, isPrimary: true, pointerType: 'mouse' });
+    rig.dispatchEvent(ev);
+  }
+  try {
+    // Orbit drag wraps 170 + 25 = 195 -> -165, elevation clamps 40 + 40 = 80 -> 55
+    send('pointerdown', 100, 100);
+    send('pointermove', 125, 180);
+    assert.ok(w.document.querySelector('.pose-drag-readout')?.textContent?.includes('-165'));
+    send('pointerup', 125, 180);
+    assert.equal(w.document.querySelector('.pose-drag-readout'), null);
+    assert.deepEqual(commits.pop(), { orbit: -165, elevation: 55 });
+
+    // Escape cancels orbit commit
+    send('pointerdown', 100, 100);
+    send('pointermove', 120, 110);
+    w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
+    send('pointerup', 120, 110);
+    assert.equal(commits.length, 0);
+
+    // Shift-drag pans geeko vector in percent
+    send('pointerdown', 100, 100, true);
+    send('pointermove', 140, 60, true);
+    assert.ok(w.document.querySelector('.pose-drag-readout')?.textContent?.includes('+10%'));
+    send('pointerup', 140, 60, true);
+    assert.equal(w.document.querySelector('.pose-drag-readout'), null);
+    assert.deepEqual(commits.pop(), { geeko: { scale: 1, x: 10, y: -10 } });
   } finally {
     dispose();
     w.close();
