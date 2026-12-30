@@ -18,7 +18,7 @@
  * in a browser: icons, logos and photos in the catalog, the picker and the asset sheet.
  */
 import { catalogVerificationRequired } from '../catalog/integrity.ts';
-import { isCatalogResourceURL } from '../catalog/tool-bytes.ts';
+import { isCatalogResourceURL, verifiedResourceURL } from '../catalog/tool-bytes.ts';
 import { hasTauriInternals, instanceFetch, needsInstanceTransport } from './instance.ts';
 
 /** The largest picture read this way. A larger one keeps its fallback. */
@@ -153,13 +153,18 @@ export function setInstanceImage(img: HTMLImageElement, url: string): boolean {
   return true;
 }
 
+const checkedAddress = async (url: string): Promise<string> =>
+  (catalogVerificationRequired() && isCatalogResourceURL(url) ? verifiedResourceURL(url) : url);
+
 /**
  * `img.src = url; await img.decode()` for a picture that may be the instance's: resolves
  * once the picture can be painted, rejects when it cannot. Works on an element that is not
- * in the page yet, which the page-wide watch below never sees.
+ * in the page yet, which the page-wide watch below never sees. On a build with a signed
+ * catalog a catalog picture is checked first and shown from the checked bytes. Its plain
+ * address reaches the element only after that check, too late for `decode()`.
  */
-export async function decodeInstanceImage(img: HTMLImageElement, url: string): Promise<void> {
-  if (setInstanceImage(img, url) && !img.getAttribute('src')) {
+export async function decodeInstanceImage(img: HTMLImageElement, url: string, checked: (url: string) => Promise<string> = checkedAddress): Promise<void> {
+  if (setInstanceImage(img, await checked(url)) && !img.getAttribute('src')) {
     await new Promise<void>((resolve, reject) => {
       img.addEventListener('load', () => resolve(), { once: true });
       img.addEventListener('error', () => reject(new Error('The picture could not be read')), { once: true });
