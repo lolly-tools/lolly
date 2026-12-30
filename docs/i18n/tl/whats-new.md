@@ -47,7 +47,7 @@ Buksan ang Maghanap, piliin ang **Tanungin si Lolly** at i-type ang `make the he
 
 ## Gawa para sa device mo
 
-Sa iPhone Duo, nasa isang kalahati ang mga control at nasa kabila ang gawa mo. Idinaragdag ng bersyon 1.3.2 ang dalawang window ng Lolly na magkatabi. [Lolly sa iPhone Duo](/info/iphone-duo.html) · [Lolly sa iPad](/info/ipad.html) · [Bawat device](/info/install.html)
+Sa iPhone Duo, nasa isang kalahati ang mga control at nasa kabila ang gawa mo. Idinaragdag ng bersyon 2.0 ang dalawang window ng Lolly na magkatabi. [Lolly sa iPhone Duo](/info/iphone-duo.html) · [Lolly sa iPad](/info/ipad.html) · [Bawat device](/info/install.html)
 
 ## Mag-imbita ng buong team
 

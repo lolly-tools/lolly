@@ -44,7 +44,7 @@
 ## Bilmen iyi olur
 
 - Uygulamayı bir iPad'de kontrol ettik. [iPad'de Safari](/info/supported-environments.html)'yi ise henüz kontrol etmedik.
-- Yan yana iki Lolly penceresi için uygulamanın 1.3.2 veya sonraki bir sürümü gerekir.
+- Yan yana iki Lolly penceresi için uygulamanın 2.0 veya sonraki bir sürümü gerekir.
 - URL Ekran Görüntüsü ve Ekran Yakalama için bilgisayar gerekir.
 - İşlerin bu iPad'de kalır. [Sync](/info/sync.html) veya bir `.lolly` dosyası [onları başka bir cihaza taşır](/info/find-your-work.html#move-your-work-to-another-device).
 

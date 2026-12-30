@@ -44,7 +44,7 @@
 ## 注意事项
 
 - 我们已在 iPad 上检查过应用，尚未检查 [iPad 上的 Safari](/info/supported-environments.html)。
-- 并排显示两个 Lolly 窗口需要应用 1.3.2 或更高版本。
+- 并排显示两个 Lolly 窗口需要应用 2.0 或更高版本。
 - 网页截图和屏幕捕捉需要使用电脑。
 - 你的作品留在这台 iPad 上。[同步](/info/sync.html)或 `.lolly` 文件可以[把它转移到另一台设备](/info/find-your-work.html#move-your-work-to-another-device)。
 

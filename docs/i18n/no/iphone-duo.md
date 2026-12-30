@@ -43,7 +43,7 @@ Du kan brette eller snu telefonen mens du jobber. Utvalget og zoomen forblir de 
 
 - [Støttede miljøer](/info/supported-environments.html) viser hvilke enheter vi har sjekket. iPhone Duo er ikke på listen ennå.
 - Appen krever iOS 26 eller nyere. Oppsettet for å stå på et bord virker i appen fra iOS 27.1.
-- To Lolly-vinduer side om side krever versjon 1.3.2 av appen eller nyere.
+- To Lolly-vinduer side om side krever versjon 2.0 av appen eller nyere.
 - Les om filer, Siri og deling i [Lolly på iPhone](/info/iphone.html).
 
 Opplysningene ble sjekket 30. desember 2026, for versjon %download{ios} av appen.

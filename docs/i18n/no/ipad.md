@@ -44,7 +44,7 @@ Arbeidet ditt og kontrollene får plass side om side. Bruk fingrene, en blyant e
 ## Greit å vite
 
 - Vi har sjekket appen på en iPad. Vi har ikke sjekket [Safari på en iPad](/info/supported-environments.html) ennå.
-- To Lolly-vinduer side om side krever versjon 1.3.2 av appen eller nyere.
+- To Lolly-vinduer side om side krever versjon 2.0 av appen eller nyere.
 - URL Screenshot og Screen Capture krever en datamaskin.
 - Arbeidet ditt blir på denne iPaden. [Sync](/info/sync.html) eller en `.lolly`-fil [flytter det til en annen enhet](/info/find-your-work.html#move-your-work-to-another-device).
 

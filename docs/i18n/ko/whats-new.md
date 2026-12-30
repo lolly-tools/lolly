@@ -47,7 +47,7 @@ Street Map에서 도시를 검색한 다음 테마와 프레임을 고르세요.
 
 ## 기기에 맞춘 화면
 
-iPhone Duo에서는 한쪽에 컨트롤이, 다른 쪽에 작업물이 있어요. 버전 1.3.2부터는 Lolly 창 두 개를 나란히 둘 수 있어요. [iPhone Duo에서 Lolly 사용하기](/info/iphone-duo.html) · [iPad에서 Lolly 사용하기](/info/ipad.html) · [모든 기기](/info/install.html)
+iPhone Duo에서는 한쪽에 컨트롤이, 다른 쪽에 작업물이 있어요. 버전 2.0부터는 Lolly 창 두 개를 나란히 둘 수 있어요. [iPhone Duo에서 Lolly 사용하기](/info/iphone-duo.html) · [iPad에서 Lolly 사용하기](/info/ipad.html) · [모든 기기](/info/install.html)
 
 ## 팀 전체 초대하기
 

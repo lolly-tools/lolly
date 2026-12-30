@@ -44,7 +44,7 @@
 ## Варто знати
 
 - Ми перевірили застосунок на iPad. [Safari на iPad](/info/supported-environments.html) ми ще не перевіряли.
-- Щоб відкрити два вікна Lolly поруч, потрібен застосунок версії 1.3.2 або новішої.
+- Щоб відкрити два вікна Lolly поруч, потрібен застосунок версії 2.0 або новішої.
 - URL Screenshot і Screen Capture потребують комп'ютера.
 - Ваша робота залишається на цьому iPad. [Sync](/info/sync.html) або файл `.lolly` [переносить її на інший пристрій](/info/find-your-work.html#move-your-work-to-another-device).
 

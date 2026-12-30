@@ -44,7 +44,7 @@ Your work and its controls fit side by side. Use touch, a pencil or a keyboard.
 ## Good to know
 
 - We have checked the app on an iPad. We have not checked [Safari on an iPad](/info/supported-environments.html) yet.
-- Two Lolly windows side by side need version 1.3.2 of the app or later.
+- Two Lolly windows side by side need version 2.0 of the app or later.
 - URL Screenshot and Screen Capture need a computer.
 - Your work stays on this iPad. [Sync](/info/sync.html) or a `.lolly` file [moves it to another device](/info/find-your-work.html#move-your-work-to-another-device).
 

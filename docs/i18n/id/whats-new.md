@@ -47,7 +47,7 @@ Buka Cari, pilih **Tanya Lolly** dan ketik `make the heading blue`. Lolly mengub
 
 ## Dibuat untuk perangkat Anda
 
-Di iPhone Duo, kontrol berada di satu paruh layar dan karya Anda di paruh lainnya. Versi 1.3.2 menambahkan dua jendela Lolly berdampingan. [Lolly di iPhone Duo](/info/iphone-duo.html) · [Lolly di iPad](/info/ipad.html) · [Semua perangkat](/info/install.html)
+Di iPhone Duo, kontrol berada di satu paruh layar dan karya Anda di paruh lainnya. Versi 2.0 menambahkan dua jendela Lolly berdampingan. [Lolly di iPhone Duo](/info/iphone-duo.html) · [Lolly di iPad](/info/ipad.html) · [Semua perangkat](/info/install.html)
 
 ## Undang satu tim sekaligus
 

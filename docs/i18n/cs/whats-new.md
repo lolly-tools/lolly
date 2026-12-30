@@ -47,7 +47,7 @@ Otevři hledání, zvol **Zeptat se Lolly** a napiš `make the heading blue`. Lo
 
 ## Pro tvoje zařízení
 
-Na iPhone Duo je ovládání na jedné polovině a tvoje práce na druhé. Verze 1.3.2 přidává dvě okna Lolly vedle sebe. [Lolly na iPhone Duo](/info/iphone-duo.html) · [Lolly na iPadu](/info/ipad.html) · [Všechna zařízení](/info/install.html)
+Na iPhone Duo je ovládání na jedné polovině a tvoje práce na druhé. Verze 2.0 přidává dvě okna Lolly vedle sebe. [Lolly na iPhone Duo](/info/iphone-duo.html) · [Lolly na iPadu](/info/ipad.html) · [Všechna zařízení](/info/install.html)
 
 ## Pozvi celý tým
 

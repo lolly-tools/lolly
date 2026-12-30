@@ -43,7 +43,7 @@ Puedes plegar o girar el teléfono mientras trabajas. Tu selección y el zoom no
 
 - [Entornos compatibles](/info/supported-environments.html) muestra los dispositivos que hemos comprobado. El iPhone Duo todavía no está en la lista.
 - La aplicación necesita iOS 26 o posterior. La disposición para apoyarlo en una mesa funciona en la aplicación, con iOS 27.1 o posterior.
-- Dos ventanas de Lolly una junto a otra necesitan la versión 1.3.2 de la aplicación o posterior.
+- Dos ventanas de Lolly una junto a otra necesitan la versión 2.0 de la aplicación o posterior.
 - Para archivos, Siri y compartir, lee [Lolly en iPhone](/info/iphone.html).
 
 Datos comprobados el 30 de diciembre de 2026, para la versión %download{ios} de la aplicación.

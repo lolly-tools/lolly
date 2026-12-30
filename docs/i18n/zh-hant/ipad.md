@@ -44,7 +44,7 @@
 ## 需要知道的事
 
 - 我們已在 iPad 上檢查過應用程式，但還沒有檢查過 [iPad 上的 Safari](/info/supported-environments.html)。
-- 並排顯示兩個 Lolly 視窗，需要應用程式 1.3.2 或以上版本。
+- 並排顯示兩個 Lolly 視窗，需要應用程式 2.0 或以上版本。
 - 網址截圖與螢幕擷取需要電腦。
 - 你的作品會留在這部 iPad 上。使用[同步](/info/sync.html)或 `.lolly` 檔案，就能[移到另一部裝置](/info/find-your-work.html#move-your-work-to-another-device)。
 

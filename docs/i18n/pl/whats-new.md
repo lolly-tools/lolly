@@ -47,7 +47,7 @@ Otwórz wyszukiwanie, wybierz **Zapytaj Lolly** i wpisz `make the heading blue`.
 
 ## Dopasowane do Twojego urządzenia
 
-Na iPhone Duo sterowanie jest na jednej połowie, a Twoja praca na drugiej. Wersja 1.3.2 dodaje dwa okna Lolly obok siebie. [Lolly na iPhone Duo](/info/iphone-duo.html) · [Lolly na iPadzie](/info/ipad.html) · [Wszystkie urządzenia](/info/install.html)
+Na iPhone Duo sterowanie jest na jednej połowie, a Twoja praca na drugiej. Wersja 2.0 dodaje dwa okna Lolly obok siebie. [Lolly na iPhone Duo](/info/iphone-duo.html) · [Lolly na iPadzie](/info/ipad.html) · [Wszystkie urządzenia](/info/install.html)
 
 ## Zaproś cały zespół
 

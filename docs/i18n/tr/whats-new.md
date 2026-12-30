@@ -47,7 +47,7 @@ Aramayı aç, **Lolly'ye Sor**'u seç ve `make the heading blue` yaz. Lolly aç�
 
 ## Cihazına göre yapıldı
 
-iPhone Duo'da denetimler bir yarıda, işin diğer yarıda durur. 1.3.2 sürümü yan yana iki Lolly penceresi ekler. [iPhone Duo'da Lolly](/info/iphone-duo.html) · [iPad'de Lolly](/info/ipad.html) · [Tüm cihazlar](/info/install.html)
+iPhone Duo'da denetimler bir yarıda, işin diğer yarıda durur. 2.0 sürümü yan yana iki Lolly penceresi ekler. [iPhone Duo'da Lolly](/info/iphone-duo.html) · [iPad'de Lolly](/info/ipad.html) · [Tüm cihazlar](/info/install.html)
 
 ## Bütün ekibi davet et
 

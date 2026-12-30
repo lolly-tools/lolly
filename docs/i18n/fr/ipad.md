@@ -44,7 +44,7 @@ Ton travail et ses commandes tiennent côte à côte. Utilise le tactile, un sty
 ## Bon à savoir
 
 - Nous avons vérifié l'application sur un iPad. Nous n'avons pas encore vérifié [Safari sur un iPad](/info/supported-environments.html).
-- Deux fenêtres Lolly côte à côte nécessitent la version 1.3.2 de l'application ou une version plus récente.
+- Deux fenêtres Lolly côte à côte nécessitent la version 2.0 de l'application ou une version plus récente.
 - URL Screenshot et Screen Capture nécessitent un ordinateur.
 - Ton travail reste sur cet iPad. [Sync](/info/sync.html) ou un fichier `.lolly` [le déplace vers un autre appareil](/info/find-your-work.html#move-your-work-to-another-device).
 

@@ -44,7 +44,7 @@ Je werk en de bediening passen naast elkaar. Gebruik je vingers, een potlood of 
 ## Goed om te weten
 
 - We hebben de app op een iPad gecontroleerd. [Safari op een iPad](/info/supported-environments.html) nog niet.
-- Voor twee Lolly-vensters naast elkaar heb je versie 1.3.2 van de app of nieuwer nodig.
+- Voor twee Lolly-vensters naast elkaar heb je versie 2.0 van de app of nieuwer nodig.
 - Voor URL Screenshot en Screen Capture heb je een computer nodig.
 - Je werk blijft op deze iPad. Met [Sync](/info/sync.html) of een `.lolly`-bestand [zet je het op een ander apparaat](/info/find-your-work.html#move-your-work-to-another-device).
 

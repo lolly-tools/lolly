@@ -47,7 +47,7 @@ Flythrough перетворює багатошаровий SVG на коротк
 
 ## Для вашого пристрою
 
-На iPhone Duo керування на одній половині, а ваша робота на другій. У версії 1.3.2 можна відкрити два вікна Lolly поруч. [Lolly на iPhone Duo](/info/iphone-duo.html) · [Lolly на iPad](/info/ipad.html) · [Усі пристрої](/info/install.html)
+На iPhone Duo керування на одній половині, а ваша робота на другій. У версії 2.0 можна відкрити два вікна Lolly поруч. [Lolly на iPhone Duo](/info/iphone-duo.html) · [Lolly на iPad](/info/ipad.html) · [Усі пристрої](/info/install.html)
 
 ## Запросіть усю команду
 

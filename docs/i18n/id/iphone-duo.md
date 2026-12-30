@@ -43,7 +43,7 @@ Anda bisa melipat atau memutar ponsel sambil bekerja. Pilihan dan zoom Anda tida
 
 - [Lingkungan yang didukung](/info/supported-environments.html) mencantumkan perangkat yang sudah kami periksa. iPhone Duo belum ada dalam daftar.
 - Aplikasi memerlukan iOS 26 atau yang lebih baru. Tata letak untuk posisi berdiri di meja berfungsi di aplikasi, pada iOS 27.1 atau yang lebih baru.
-- Dua jendela Lolly berdampingan memerlukan aplikasi versi 1.3.2 atau yang lebih baru.
+- Dua jendela Lolly berdampingan memerlukan aplikasi versi 2.0 atau yang lebih baru.
 - Untuk file, Siri dan berbagi, baca [Lolly di iPhone](/info/iphone.html).
 
 Detail diperiksa pada 30 Desember 2026, untuk aplikasi versi %download{ios}.

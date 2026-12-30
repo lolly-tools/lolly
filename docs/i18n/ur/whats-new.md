@@ -47,7 +47,7 @@ Street Map میں شہر تلاش کریں، پھر تھیم اور فریم چ�
 
 ## آپ کی ڈیوائس کے لیے
 
-iPhone Duo پر کنٹرولز ایک حصے میں اور آپ کا کام دوسرے حصے میں ہوتا ہے۔ ورژن 1.3.2 سے Lolly کی دو ونڈوز ساتھ ساتھ کھلتی ہیں۔ [iPhone Duo پر Lolly](/info/iphone-duo.html) · [iPad پر Lolly](/info/ipad.html) · [تمام ڈیوائسز](/info/install.html)
+iPhone Duo پر کنٹرولز ایک حصے میں اور آپ کا کام دوسرے حصے میں ہوتا ہے۔ ورژن 2.0 سے Lolly کی دو ونڈوز ساتھ ساتھ کھلتی ہیں۔ [iPhone Duo پر Lolly](/info/iphone-duo.html) · [iPad پر Lolly](/info/ipad.html) · [تمام ڈیوائسز](/info/install.html)
 
 ## پوری ٹیم کو مدعو کریں
 

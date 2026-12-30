@@ -47,7 +47,7 @@ Deschide căutarea, alege **Întreabă Lolly** și scrie `make the heading blue`
 
 ## Făcut pentru dispozitivul tău
 
-Pe iPhone Duo, controalele sunt pe o jumătate, iar munca ta pe cealaltă. Versiunea 1.3.2 adaugă două ferestre Lolly una lângă alta. [Lolly pe iPhone Duo](/info/iphone-duo.html) · [Lolly pe iPad](/info/ipad.html) · [Toate dispozitivele](/info/install.html)
+Pe iPhone Duo, controalele sunt pe o jumătate, iar munca ta pe cealaltă. Versiunea 2.0 adaugă două ferestre Lolly una lângă alta. [Lolly pe iPhone Duo](/info/iphone-duo.html) · [Lolly pe iPad](/info/ipad.html) · [Toate dispozitivele](/info/install.html)
 
 ## Invită o echipă întreagă
 

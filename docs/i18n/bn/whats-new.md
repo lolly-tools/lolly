@@ -47,7 +47,7 @@ Street Map-এ একটি শহর খুঁজুন, তারপর থি
 
 ## আপনার ডিভাইসের জন্য তৈরি
 
-iPhone Duo-তে এক অর্ধেকে থাকে কন্ট্রোল, অন্য অর্ধেকে আপনার কাজ। সংস্করণ 1.3.2 থেকে পাশাপাশি দুটি Lolly উইন্ডো খোলা যায়। [iPhone Duo-তে Lolly](/info/iphone-duo.html) · [iPad-এ Lolly](/info/ipad.html) · [সব ডিভাইস](/info/install.html)
+iPhone Duo-তে এক অর্ধেকে থাকে কন্ট্রোল, অন্য অর্ধেকে আপনার কাজ। সংস্করণ 2.0 থেকে পাশাপাশি দুটি Lolly উইন্ডো খোলা যায়। [iPhone Duo-তে Lolly](/info/iphone-duo.html) · [iPad-এ Lolly](/info/ipad.html) · [সব ডিভাইস](/info/install.html)
 
 ## পুরো টিমকে আমন্ত্রণ জানান
 

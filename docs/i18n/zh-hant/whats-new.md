@@ -47,7 +47,7 @@ Lolly 3D Studio 有 41 個風景。選擇時段、鏡頭與底片風格，再加
 
 ## 為你的裝置打造
 
-在 iPhone Duo 上，控制項在一半螢幕，你的作品在另一半。1.3.2 版新增並排顯示兩個 Lolly 視窗的功能。[iPhone Duo 上的 Lolly](/info/iphone-duo.html) · [iPad 上的 Lolly](/info/ipad.html) · [所有裝置](/info/install.html)
+在 iPhone Duo 上，控制項在一半螢幕，你的作品在另一半。2.0 版新增並排顯示兩個 Lolly 視窗的功能。[iPhone Duo 上的 Lolly](/info/iphone-duo.html) · [iPad 上的 Lolly](/info/ipad.html) · [所有裝置](/info/install.html)
 
 ## 邀請整個團隊
 

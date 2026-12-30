@@ -44,7 +44,7 @@ Il tuo lavoro e i controlli stanno fianco a fianco. Usa le dita, una matita o un
 ## Buono a sapersi
 
 - Abbiamo verificato l'app su un iPad. Non abbiamo ancora verificato [Safari su un iPad](/info/supported-environments.html).
-- Due finestre di Lolly affiancate richiedono la versione 1.3.2 dell'app o successive.
+- Due finestre di Lolly affiancate richiedono la versione 2.0 dell'app o successive.
 - URL Screenshot e Screen Capture richiedono un computer.
 - Il tuo lavoro resta su questo iPad. [Sync](/info/sync.html) o un file `.lolly` [lo sposta su un altro dispositivo](/info/find-your-work.html#move-your-work-to-another-device).
 

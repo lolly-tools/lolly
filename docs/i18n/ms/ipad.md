@@ -44,7 +44,7 @@ Kerja anda dan kawalannya muat bersebelahan. Gunakan sentuhan, pensel atau papan
 ## Perlu tahu
 
 - Kami telah menyemak aplikasi pada iPad. Kami belum menyemak [Safari pada iPad](/info/supported-environments.html).
-- Dua tetingkap Lolly bersebelahan memerlukan aplikasi versi 1.3.2 atau lebih baharu.
+- Dua tetingkap Lolly bersebelahan memerlukan aplikasi versi 2.0 atau lebih baharu.
 - URL Screenshot dan Screen Capture memerlukan komputer.
 - Kerja anda kekal pada iPad ini. [Sync](/info/sync.html) atau fail `.lolly` [memindahkannya ke peranti lain](/info/find-your-work.html#move-your-work-to-another-device).
 

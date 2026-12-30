@@ -44,7 +44,7 @@
 ## Добре е да знаеш
 
 - Проверихме приложението на iPad. Още не сме проверили [Safari на iPad](/info/supported-environments.html).
-- Два прозореца на Lolly един до друг изискват версия 1.3.2 на приложението или по-нова.
+- Два прозореца на Lolly един до друг изискват версия 2.0 на приложението или по-нова.
 - URL Screenshot и Screen Capture изискват компютър.
 - Работата ти остава на този iPad. [Sync](/info/sync.html) или файл `.lolly` [я пренася на друго устройство](/info/find-your-work.html#move-your-work-to-another-device).
 

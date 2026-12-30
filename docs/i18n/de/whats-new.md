@@ -47,7 +47,7 @@ Suchen Sie in Street Map nach einer Stadt und wählen Sie dann ein Design und ei
 
 ## Passend für Ihr Gerät
 
-Auf dem iPhone Duo liegen die Steuerelemente auf der einen Hälfte und Ihre Arbeit auf der anderen. Mit Version 1.3.2 kommen zwei Lolly-Fenster nebeneinander dazu. [Lolly auf dem iPhone Duo](/info/iphone-duo.html) · [Lolly auf dem iPad](/info/ipad.html) · [Alle Geräte](/info/install.html)
+Auf dem iPhone Duo liegen die Steuerelemente auf der einen Hälfte und Ihre Arbeit auf der anderen. Mit Version 2.0 kommen zwei Lolly-Fenster nebeneinander dazu. [Lolly auf dem iPhone Duo](/info/iphone-duo.html) · [Lolly auf dem iPad](/info/ipad.html) · [Alle Geräte](/info/install.html)
 
 ## Ein ganzes Team einladen
 

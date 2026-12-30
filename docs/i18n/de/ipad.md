@@ -44,7 +44,7 @@ Ihre Arbeit und die Steuerelemente passen nebeneinander. Bedienen Sie Lolly mit 
 ## Gut zu wissen
 
 - Wir haben die App auf einem iPad geprüft. [Safari auf einem iPad](/info/supported-environments.html) haben wir noch nicht geprüft.
-- Zwei Lolly-Fenster nebeneinander brauchen Version 1.3.2 der App oder neuer.
+- Zwei Lolly-Fenster nebeneinander brauchen Version 2.0 der App oder neuer.
 - URL Screenshot und Screen Capture brauchen einen Computer.
 - Ihre Arbeit bleibt auf diesem iPad. [Sync](/info/sync.html) oder eine `.lolly`-Datei [bringt sie auf ein anderes Gerät](/info/find-your-work.html#move-your-work-to-another-device).
 

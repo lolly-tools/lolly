@@ -43,7 +43,7 @@ Anda boleh melipat atau memutar telefon semasa bekerja. Pilihan dan zum anda tid
 
 - [Persekitaran yang disokong](/info/supported-environments.html) menyenaraikan peranti yang telah kami semak. iPhone Duo belum ada dalam senarai itu.
 - Aplikasi memerlukan iOS 26 atau lebih baharu. Susun atur untuk peranti yang didirikan di atas meja berfungsi dalam aplikasi, pada iOS 27.1 atau lebih baharu.
-- Dua tetingkap Lolly bersebelahan memerlukan aplikasi versi 1.3.2 atau lebih baharu.
+- Dua tetingkap Lolly bersebelahan memerlukan aplikasi versi 2.0 atau lebih baharu.
 - Untuk fail, Siri dan perkongsian, baca [Lolly pada iPhone](/info/iphone.html).
 
 Butiran disemak pada 30 Disember 2026, untuk aplikasi versi %download{ios}.

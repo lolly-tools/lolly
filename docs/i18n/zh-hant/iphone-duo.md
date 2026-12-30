@@ -43,7 +43,7 @@
 
 - [支援的環境](/info/supported-environments.html)列出我們檢查過的裝置。iPhone Duo 還不在清單上。
 - 應用程式需要 iOS 26 或以上版本。立在桌上使用的版面可在應用程式中使用，需要 iOS 27.1 或以上版本。
-- 並排顯示兩個 Lolly 視窗，需要應用程式 1.3.2 或以上版本。
+- 並排顯示兩個 Lolly 視窗，需要應用程式 2.0 或以上版本。
 - 檔案、Siri 與分享的說明，請見[在 iPhone 上使用 Lolly](/info/iphone.html)。
 
 內容於 2026 年 12 月 30 日核對，適用於應用程式 %download{ios} 版。

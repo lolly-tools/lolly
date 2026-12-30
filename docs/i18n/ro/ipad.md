@@ -44,7 +44,7 @@ Munca ta și controalele ei încap una lângă alta. Folosește atingerea, un cr
 ## Bine de știut
 
 - Am verificat aplicația pe un iPad. Încă nu am verificat [Safari pe un iPad](/info/supported-environments.html).
-- Două ferestre Lolly una lângă alta au nevoie de versiunea 1.3.2 a aplicației sau de una mai nouă.
+- Două ferestre Lolly una lângă alta au nevoie de versiunea 2.0 a aplicației sau de una mai nouă.
 - URL Screenshot și Screen Capture au nevoie de un computer.
 - Munca ta rămâne pe acest iPad. [Sync](/info/sync.html) sau un fișier `.lolly` [o mută pe alt dispozitiv](/info/find-your-work.html#move-your-work-to-another-device).
 

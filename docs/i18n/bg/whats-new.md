@@ -47,7 +47,7 @@ Flythrough превръща SVG със слоеве в кратък полет �
 
 ## За твоето устройство
 
-На iPhone Duo контролите са на едната половина, а работата ти е на другата. Версия 1.3.2 добавя два прозореца на Lolly един до друг. [Lolly на iPhone Duo](/info/iphone-duo.html) · [Lolly на iPad](/info/ipad.html) · [Всички устройства](/info/install.html)
+На iPhone Duo контролите са на едната половина, а работата ти е на другата. Версия 2.0 добавя два прозореца на Lolly един до друг. [Lolly на iPhone Duo](/info/iphone-duo.html) · [Lolly на iPad](/info/ipad.html) · [Всички устройства](/info/install.html)
 
 ## Покани целия екип
 

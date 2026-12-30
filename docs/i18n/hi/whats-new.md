@@ -47,7 +47,7 @@ Street Map में कोई शहर खोजें, फिर थीम �
 
 ## आपके डिवाइस के लिए बना
 
-iPhone Duo पर कंट्रोल एक आधे हिस्से में होते हैं और आपका काम दूसरे में। संस्करण 1.3.2 में Lolly की दो विंडो साथ-साथ खुलती हैं। [iPhone Duo पर Lolly](/info/iphone-duo.html) · [iPad पर Lolly](/info/ipad.html) · [हर डिवाइस](/info/install.html)
+iPhone Duo पर कंट्रोल एक आधे हिस्से में होते हैं और आपका काम दूसरे में। संस्करण 2.0 में Lolly की दो विंडो साथ-साथ खुलती हैं। [iPhone Duo पर Lolly](/info/iphone-duo.html) · [iPad पर Lolly](/info/ipad.html) · [हर डिवाइस](/info/install.html)
 
 ## पूरी टीम को आमंत्रित करें
 

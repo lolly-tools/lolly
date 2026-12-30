@@ -44,7 +44,7 @@
 ## 知っておきたいこと
 
 - アプリはiPadで確認済みです。[iPadのSafari](/info/supported-environments.html)はまだ確認していません。
-- Lollyのウィンドウを2つ並べるには、アプリのバージョン1.3.2以降が必要です。
+- Lollyのウィンドウを2つ並べるには、アプリのバージョン2.0以降が必要です。
 - URLスクリーンショットとスクリーンキャプチャにはパソコンが必要です。
 - 作品はこのiPadに残ります。[Sync](/info/sync.html)または`.lolly`ファイルで[別のデバイスに移せます](/info/find-your-work.html#move-your-work-to-another-device)。
 

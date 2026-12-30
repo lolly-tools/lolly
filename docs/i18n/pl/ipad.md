@@ -44,7 +44,7 @@ Twoja praca i sterowanie mieszczą się obok siebie. Używaj dotyku, rysika lub 
 ## Warto wiedzieć
 
 - Aplikację sprawdziliśmy na iPadzie. [Safari na iPadzie](/info/supported-environments.html) jeszcze nie.
-- Dwa okna Lolly obok siebie wymagają aplikacji w wersji 1.3.2 lub nowszej.
+- Dwa okna Lolly obok siebie wymagają aplikacji w wersji 2.0 lub nowszej.
 - URL Screenshot i Screen Capture wymagają komputera.
 - Twoja praca zostaje na tym iPadzie. [Sync](/info/sync.html) lub plik `.lolly` [przenosi ją na inne urządzenie](/info/find-your-work.html#move-your-work-to-another-device).
 
