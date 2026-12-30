@@ -6,7 +6,7 @@
 
 在工具的**設計系統**區段，為每件作品挑選配色方案。
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## 在應用程式中

@@ -21,7 +21,10 @@ Paletten heter Opal. Den har 31 farger med navn og seks [fargevarianter](/info/c
 
 ## Fotografier
 
-Lolly Demo har 98 fotografier som Andy Fitzsimon har tatt med kamera. De er i det fri (CC0), så du kan bruke dem i hva du vil. Åpne [Ressurser](/#/a) og velg **Bilder**.
+Lolly Demo har 98 fotografier tatt med kamera. De er i det fri (CC0), så du kan bruke dem i hva du vil. Åpne [Ressurser](/#/a) og velg **Bilder**.
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

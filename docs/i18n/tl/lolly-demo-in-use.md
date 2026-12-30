@@ -6,7 +6,7 @@ Kung saan mo makikita ang Lolly Demo sa mga gawa mo, sa app at sa mga file na in
 
 Pumili ng colourway para sa bawat gawa sa seksyong **Design system** ng tool.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## Sa app

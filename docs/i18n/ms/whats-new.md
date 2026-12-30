@@ -13,7 +13,7 @@ Baharu dalam aplikasi web di [lolly.tools](https://lolly.tools). [Nota keluaran]
 
 ![Lapan foto dalam grid: ombak biru firus, bunga kemboja di tangan, seekor walabi, trem hijau, puncak bersalji, bunga kertas, matahari merah di atas laut dan pancaran matahari di dalam gaung](/info/form-media/new-photos.webp)
 
-Lolly Demo mempunyai 98 foto baharu oleh Andy Fitzsimon, bebas untuk apa-apa kegunaan (CC0). Buka [Aset](/#/a) dan pilih **Foto**.
+Lolly Demo mempunyai 98 foto baharu, bebas untuk apa-apa kegunaan (CC0). Buka [Aset](/#/a) dan pilih **Foto**.
 
 ## Landskap dalam 3D
 

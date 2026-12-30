@@ -6,7 +6,7 @@ Gdzie zobaczysz Lolly Demo w swoich pracach, w aplikacji i w eksportowanych plik
 
 Wariant kolorystyczny każdej pracy wybierasz w sekcji **System projektowy** danego narzędzia.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## W aplikacji

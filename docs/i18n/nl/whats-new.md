@@ -13,7 +13,7 @@ Nieuw in de webapp op [lolly.tools](https://lolly.tools). In de [release-opmerki
 
 ![Acht foto's in een raster: een turquoise golf, een frangipani in een hand, een wallaby, een groene tram, besneeuwde toppen, bougainvillea, een rode zon boven zee en zonnestralen in een kloof](/info/form-media/new-photos.webp)
 
-Lolly Demo heeft 98 nieuwe foto's van Andy Fitzsimon, vrij voor elk gebruik (CC0). Open [Assets](/#/a) en kies **Foto's**.
+Lolly Demo heeft 98 nieuwe foto's, vrij voor elk gebruik (CC0). Open [Assets](/#/a) en kies **Foto's**.
 
 ## Landschappen in 3D
 

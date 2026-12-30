@@ -13,7 +13,7 @@ Yang baru di aplikasi web di [lolly.tools](https://lolly.tools). [Catatan rilis]
 
 ![Delapan foto dalam kisi: ombak biru toska, bunga kamboja di tangan, walabi, trem hijau, puncak bersalju, bugenvil, matahari merah di atas laut dan berkas sinar matahari di ngarai](/info/form-media/new-photos.webp)
 
-Lolly Demo memiliki 98 foto baru karya Andy Fitzsimon, bebas untuk keperluan apa pun (CC0). Buka [Aset](/#/a) dan pilih **Foto**.
+Lolly Demo memiliki 98 foto baru, bebas untuk keperluan apa pun (CC0). Buka [Aset](/#/a) dan pilih **Foto**.
 
 ## Lanskap 3D
 

@@ -6,7 +6,7 @@ Nơi bạn thấy Lolly Demo: trong thiết kế của bạn, trong ứng dụng
 
 Chọn bảng phối màu cho từng thiết kế trong phần **Hệ thống thiết kế** của công cụ.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## Trong ứng dụng

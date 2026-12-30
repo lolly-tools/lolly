@@ -6,7 +6,7 @@
 
 Виберіть колірний варіант для кожної роботи в розділі **Система дизайну** потрібного інструмента.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## У застосунку

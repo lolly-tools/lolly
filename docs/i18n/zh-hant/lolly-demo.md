@@ -21,7 +21,10 @@ lolly.tools 開啟時使用 Lolly Demo。這是一套範例設計系統，有自
 
 ## 照片
 
-Lolly Demo 裡有 98 張 Andy Fitzsimon 用相機拍下的照片。這些照片屬於公眾領域（CC0），任何作品都能使用。開啟[素材](/#/a)，選擇**照片**。
+Lolly Demo 裡有 98 張用相機拍下的照片。這些照片屬於公眾領域（CC0），任何作品都能使用。開啟[素材](/#/a)，選擇**照片**。
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

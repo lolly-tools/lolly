@@ -21,7 +21,10 @@ lolly.toolsを開くと、独自の色、書体、ロゴ、アイコンを備え
 
 ## 写真
 
-Lolly Demoには、Andy Fitzsimonがカメラで撮影した写真が98枚あります。パブリックドメイン(CC0)なので、どんな作品にも使えます。[アセット](/#/a)を開いて**写真**を選んでください。
+Lolly Demoには、カメラで撮影した写真が98枚あります。パブリックドメイン(CC0)なので、どんな作品にも使えます。[アセット](/#/a)を開いて**写真**を選んでください。
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

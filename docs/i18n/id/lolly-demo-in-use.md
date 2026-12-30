@@ -6,7 +6,7 @@ Di mana Anda melihat Lolly Demo: di karya Anda, di aplikasi dan di file yang And
 
 Pilih colourway untuk setiap karya di bagian **Sistem desain** pada alat.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## Di aplikasi

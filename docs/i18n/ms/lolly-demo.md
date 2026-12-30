@@ -21,7 +21,10 @@ Palet ini bernama Opal. Ia mempunyai 31 warna bernama dan enam [skema warna](/in
 
 ## Gambar foto
 
-Lolly Demo mempunyai 98 foto yang dirakam oleh Andy Fitzsimon dengan kamera. Semuanya domain awam (CC0), jadi gunakannya dalam apa-apa karya. Buka [Aset](/#/a) dan pilih **Foto**.
+Lolly Demo mempunyai 98 foto yang dirakam dengan kamera. Semuanya domain awam (CC0), jadi gunakannya dalam apa-apa karya. Buka [Aset](/#/a) dan pilih **Foto**.
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

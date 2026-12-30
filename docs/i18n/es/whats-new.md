@@ -13,7 +13,7 @@ Lo nuevo en la aplicación web de [lolly.tools](https://lolly.tools). Las [notas
 
 ![Ocho fotografías en una cuadrícula: una ola turquesa, una flor de frangipani en una mano, un ualabí, un tranvía verde, cumbres nevadas, una buganvilla, un sol rojo sobre el mar y rayos de sol en un desfiladero](/info/form-media/new-photos.webp)
 
-Lolly Demo tiene 98 fotos nuevas de Andy Fitzsimon, libres para cualquier uso (CC0). Abre [Recursos](/#/a) y elige **Fotos**.
+Lolly Demo tiene 98 fotos nuevas, libres para cualquier uso (CC0). Abre [Recursos](/#/a) y elige **Fotos**.
 
 ## Paisajes en 3D
 

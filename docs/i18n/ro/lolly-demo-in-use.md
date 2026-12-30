@@ -6,7 +6,7 @@ Unde vezi Lolly Demo: în materialele tale, în aplicație și în fișierele pe
 
 Alege o variantă de culoare pentru fiecare material în secțiunea **Sistem de design** a instrumentului.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## În aplicație

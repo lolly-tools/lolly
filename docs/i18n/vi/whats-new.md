@@ -13,7 +13,7 @@ Mới có trong ứng dụng web tại [lolly.tools](https://lolly.tools). [Ghi 
 
 ![Tám bức ảnh xếp thành lưới: sóng biển màu ngọc lam, hoa sứ trên bàn tay, chuột túi wallaby, tàu điện màu xanh lá, đỉnh núi tuyết, hoa giấy, mặt trời đỏ trên biển và tia nắng trong hẻm núi](/info/form-media/new-photos.webp)
 
-Lolly Demo có thêm 98 bức ảnh của Andy Fitzsimon, dùng miễn phí cho mọi mục đích (CC0). Mở [Tài sản](/#/a) và chọn **Ảnh**.
+Lolly Demo có thêm 98 bức ảnh, dùng miễn phí cho mọi mục đích (CC0). Mở [Tài sản](/#/a) và chọn **Ảnh**.
 
 ## Phong cảnh 3D
 

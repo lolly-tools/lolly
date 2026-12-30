@@ -21,7 +21,10 @@ Bảng màu có tên là Opal, gồm 31 màu có tên và sáu [bảng phối m�
 
 ## Ảnh chụp
 
-Lolly Demo có 98 bức ảnh do Andy Fitzsimon chụp bằng máy ảnh. Ảnh thuộc phạm vi công cộng (CC0), nên bạn cứ dùng trong bất kỳ tác phẩm nào. Mở [Tài sản](/#/a) và chọn **Ảnh**.
+Lolly Demo có 98 bức ảnh chụp bằng máy ảnh. Ảnh thuộc phạm vi công cộng (CC0), nên bạn cứ dùng trong bất kỳ tác phẩm nào. Mở [Tài sản](/#/a) và chọn **Ảnh**.
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

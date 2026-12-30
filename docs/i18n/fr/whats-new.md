@@ -13,7 +13,7 @@ Les nouveautés de l'application web sur [lolly.tools](https://lolly.tools). Les
 
 ![Huit photos en grille : une vague turquoise, une fleur de frangipanier dans une main, un wallaby, un tramway vert, des sommets enneigés, un bougainvillier, un soleil rouge sur la mer et des rayons de soleil dans une gorge](/info/form-media/new-photos.webp)
 
-Lolly Demo contient 98 nouvelles photos d'Andy Fitzsimon, libres pour tout usage (CC0). Ouvre [Éléments](/#/a) et choisis **Photos**.
+Lolly Demo contient 98 nouvelles photos, libres pour tout usage (CC0). Ouvre [Éléments](/#/a) et choisis **Photos**.
 
 ## Des paysages en 3D
 

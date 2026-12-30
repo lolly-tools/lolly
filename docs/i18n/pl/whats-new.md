@@ -13,7 +13,7 @@ Nowości w aplikacji webowej na [lolly.tools](https://lolly.tools). Wszystkie zm
 
 ![Osiem zdjęć w siatce: turkusowa fala, kwiat plumerii na dłoni, walabia, zielony tramwaj, ośnieżone szczyty, bugenwilla, czerwone słońce nad morzem i promienie słońca w wąwozie](/info/form-media/new-photos.webp)
 
-Lolly Demo ma 98 nowych zdjęć autorstwa Andy'ego Fitzsimona, do dowolnego użytku (CC0). Otwórz [Zasoby](/#/a) i wybierz **Zdjęcia**.
+Lolly Demo ma 98 nowych zdjęć, do dowolnego użytku (CC0). Otwórz [Zasoby](/#/a) i wybierz **Zdjęcia**.
 
 ## Krajobrazy w 3D
 

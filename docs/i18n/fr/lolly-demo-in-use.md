@@ -6,7 +6,7 @@ Où tu vois Lolly Demo dans tes créations, dans l'application et dans les fichi
 
 Choisis une variante de couleur pour chaque création dans la section **Design system** de l'outil.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## Dans l'application

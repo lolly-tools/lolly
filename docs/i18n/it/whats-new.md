@@ -13,7 +13,7 @@ Le novità dell'app web su [lolly.tools](https://lolly.tools). Le [note di versi
 
 ![Otto fotografie in griglia: un'onda turchese, un fiore di frangipani in una mano, un wallaby, un tram verde, cime innevate, una buganvillea, un sole rosso sul mare e raggi di sole in una gola](/info/form-media/new-photos.webp)
 
-Lolly Demo ha 98 nuove foto di Andy Fitzsimon, libere per qualsiasi uso (CC0). Apri [Risorse](/#/a) e scegli **Foto**.
+Lolly Demo ha 98 nuove foto, libere per qualsiasi uso (CC0). Apri [Risorse](/#/a) e scegli **Foto**.
 
 ## Paesaggi in 3D
 

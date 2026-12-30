@@ -6,7 +6,7 @@ Wo Sie Lolly Demo in Ihren Designs, in der App und in Ihren exportierten Dateien
 
 Wählen Sie für jedes Design eine Farbvariante im Abschnitt **Design-System** des Tools.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## In der App

@@ -13,7 +13,7 @@ New in the web app at [lolly.tools](https://lolly.tools). The [release notes](ht
 
 ![Eight photographs in a grid: a turquoise wave, a frangipani in a hand, a wallaby, a green streetcar, snowy peaks, bougainvillea, a red sun over the sea and sunbeams in a gorge](/info/form-media/new-photos.webp)
 
-Lolly Demo has 98 new photos by Andy Fitzsimon, free for any use (CC0). Open [Assets](/#/a) and choose **Photos**.
+Lolly Demo has 98 new photos, free for any use (CC0). Open [Assets](/#/a) and choose **Photos**.
 
 ## Landscapes in 3D
 

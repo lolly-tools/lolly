@@ -6,7 +6,7 @@ Lolly Demo'yu tasarımlarında, uygulamada ve dışa aktardığın dosyalarda ne
 
 Her tasarım için aracın **Tasarım sistemi** bölümünden bir renk varyantı seç.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## Uygulamada

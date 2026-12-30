@@ -21,7 +21,10 @@ Paletin adı Opal. İçinde adı olan 31 renk ve altı [renk varyantı](/info/co
 
 ## Fotoğraflar
 
-Lolly Demo'da Andy Fitzsimon'ın fotoğraf makinesiyle çektiği 98 fotoğraf var. Kamu malıdırlar (CC0), yani her işte kullanabilirsin. [Varlıklar](/#/a)'ı aç ve **Fotoğraflar**'ı seç.
+Lolly Demo'da fotoğraf makinesiyle çekilmiş 98 fotoğraf var. Kamu malıdırlar (CC0), yani her işte kullanabilirsin. [Varlıklar](/#/a)'ı aç ve **Fotoğraflar**'ı seç.
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

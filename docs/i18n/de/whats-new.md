@@ -13,7 +13,7 @@ Neu in der Web-App unter [lolly.tools](https://lolly.tools). Die [Versionshinwei
 
 ![Acht Fotos in einem Raster: eine türkisfarbene Welle, eine Frangipani in einer Hand, ein Wallaby, eine grüne Straßenbahn, verschneite Gipfel, Bougainvillea, eine rote Sonne über dem Meer und Sonnenstrahlen in einer Schlucht](/info/form-media/new-photos.webp)
 
-Lolly Demo hat 98 neue Fotos von Andy Fitzsimon, frei für jede Verwendung (CC0). Öffnen Sie [Assets](/#/a) und wählen Sie **Fotos**.
+Lolly Demo hat 98 neue Fotos, frei für jede Verwendung (CC0). Öffnen Sie [Assets](/#/a) und wählen Sie **Fotos**.
 
 ## Landschaften in 3D
 

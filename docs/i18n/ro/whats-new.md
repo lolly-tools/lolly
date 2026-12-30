@@ -13,7 +13,7 @@ Ce este nou în aplicația web de la [lolly.tools](https://lolly.tools). [Notele
 
 ![Opt fotografii într-o grilă: un val turcoaz, o floare de frangipani într-o mână, un wallaby, un tramvai verde, piscuri înzăpezite, bougainvillea, un soare roșu deasupra mării și raze de soare într-un defileu](/info/form-media/new-photos.webp)
 
-Lolly Demo are 98 de fotografii noi de Andy Fitzsimon, libere pentru orice utilizare (CC0). Deschide [Resurse](/#/a) și alege **Fotografii**.
+Lolly Demo are 98 de fotografii noi, libere pentru orice utilizare (CC0). Deschide [Resurse](/#/a) și alege **Fotografii**.
 
 ## Peisaje în 3D
 

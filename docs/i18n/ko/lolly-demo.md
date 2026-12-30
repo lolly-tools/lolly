@@ -21,7 +21,10 @@ lolly.tools는 자체 색상, 서체, 로고, 아이콘을 갖춘 샘플 디자�
 
 ## 사진
 
-Lolly Demo에는 Andy Fitzsimon이 카메라로 찍은 사진 98장이 있어요. 퍼블릭 도메인(CC0)이라 어떤 작업물에든 쓸 수 있어요. [애셋](/#/a)을 열고 **사진**을 선택하세요.
+Lolly Demo에는 카메라로 찍은 사진 98장이 있어요. 퍼블릭 도메인(CC0)이라 어떤 작업물에든 쓸 수 있어요. [애셋](/#/a)을 열고 **사진**을 선택하세요.
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

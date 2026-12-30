@@ -21,7 +21,10 @@ Het palet heet Opal. Het heeft 31 kleuren met een naam en zes [kleurvarianten](/
 
 ## Foto's
 
-Lolly Demo heeft 98 foto's die Andy Fitzsimon met een camera heeft gemaakt. Ze zijn publiek domein (CC0), dus je kunt ze in elk werk gebruiken. Open [Assets](/#/a) en kies **Foto's**.
+Lolly Demo heeft 98 foto's die met een camera zijn gemaakt. Ze zijn publiek domein (CC0), dus je kunt ze in elk werk gebruiken. Open [Assets](/#/a) en kies **Foto's**.
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

@@ -21,7 +21,10 @@ A paleta se chama Opal. Ela tem 31 cores com nome e seis [variações de cor](/i
 
 ## Fotografias
 
-O Lolly Demo tem 98 fotografias que Andy Fitzsimon tirou com uma câmera. Elas são de domínio público (CC0), então use em qualquer trabalho. Abra [Ativos](/#/a) e escolha **Fotos**.
+O Lolly Demo tem 98 fotografias tiradas com uma câmera. Elas são de domínio público (CC0), então use em qualquer trabalho. Abra [Ativos](/#/a) e escolha **Fotos**.
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

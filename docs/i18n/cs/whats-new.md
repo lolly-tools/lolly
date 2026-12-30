@@ -13,7 +13,7 @@ Novinky ve webové aplikaci na [lolly.tools](https://lolly.tools). Všechny změ
 
 ![Osm fotografií v mřížce: tyrkysová vlna, květ plumérie v dlani, valabie, zelená tramvaj, zasněžené vrcholy, bugenvilea, rudé slunce nad mořem a sluneční paprsky v soutěsce](/info/form-media/new-photos.webp)
 
-Lolly Demo má 98 nových fotek od Andyho Fitzsimona, volných k jakémukoli použití (CC0). Otevři [Assety](/#/a) a vyber **Fotky**.
+Lolly Demo má 98 nových fotek, volných k jakémukoli použití (CC0). Otevři [Assety](/#/a) a vyber **Fotky**.
 
 ## Krajiny ve 3D
 

@@ -6,7 +6,7 @@ Kde uvidíš Lolly Demo ve své tvorbě, v aplikaci a v exportovaných souborech
 
 Barevnou variantu vybereš pro každou práci v části **Systém designu** daného nástroje.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## V aplikaci

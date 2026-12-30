@@ -6,7 +6,7 @@
 
 টুলের **ডিজাইন সিস্টেম** অংশে প্রতিটি ডিজাইনের জন্য একটি কালারওয়ে বেছে নিন।
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## অ্যাপে

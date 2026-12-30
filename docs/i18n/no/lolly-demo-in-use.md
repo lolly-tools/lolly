@@ -6,7 +6,7 @@ Her ser du Lolly Demo i det du lager, i appen og i filene du eksporterer.
 
 Velg en fargevariant for hver ting du lager, i delen **Designsystem** i verktøyet.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## I appen

@@ -12,7 +12,7 @@ This page is for people who want no generated content in their files. It explain
 - <!--i:eti-repeat--> **The same inputs make the same file.** One renderer runs in the browser, the apps and the terminal, so a link renders today as it will next year. [Determinism](/info/determinism.html) explains how far this applies to the bytes and what can change them.
 - <!--i:palette--> **Your design system sets the look.** Colours, type and logos come from the values you set, not from a guess.
 
-To see work with no generated content, open one of these. Andy Fitzsimon took the photographs with a camera, and they are public domain (CC0).
+To see work with no generated content, open one of these. The photographs were taken with a camera, and they are public domain (CC0).
 
 ::: try sunrise-poster tram-poster donut-post
 :::

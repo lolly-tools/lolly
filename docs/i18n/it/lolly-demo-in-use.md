@@ -6,7 +6,7 @@ Dove vedi Lolly Demo nelle tue creazioni, nell'app e nei file che esporti.
 
 Scegli un colourway per ogni creazione nella sezione **Sistema di design** dello strumento.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## Nell'app

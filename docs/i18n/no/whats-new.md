@@ -13,7 +13,7 @@ Nytt i nettappen på [lolly.tools](https://lolly.tools). [Utgivelsesnotatene](ht
 
 ![Åtte fotografier i et rutenett: en turkis bølge, en frangipani i en hånd, en wallaby, en grønn trikk, snødekte topper, bougainvillea, en rød sol over havet og solstråler i en kløft](/info/form-media/new-photos.webp)
 
-Lolly Demo har 98 nye bilder av Andy Fitzsimon, gratis til all bruk (CC0). Åpne [Ressurser](/#/a) og velg **Bilder**.
+Lolly Demo har 98 nye bilder, gratis til all bruk (CC0). Åpne [Ressurser](/#/a) og velg **Bilder**.
 
 ## Landskap i 3D
 

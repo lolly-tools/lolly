@@ -21,7 +21,10 @@ Paleta se jmenuje Opal. Má 31 pojmenovaných barev a šest [barevných variant]
 
 ## Fotografie
 
-Lolly Demo má 98 fotek z fotoaparátu Andyho Fitzsimona. Jsou volným dílem (CC0), takže je můžeš použít v jakékoli práci. Otevři [Assety](/#/a) a vyber **Fotky**.
+Lolly Demo má 98 fotek pořízených fotoaparátem. Jsou volným dílem (CC0), takže je můžeš použít v jakékoli práci. Otevři [Assety](/#/a) a vyber **Fotky**.
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

@@ -6,7 +6,7 @@ Waar je Lolly Demo ziet in je ontwerpen, in de app en in de bestanden die je exp
 
 Kies voor elk ontwerp een kleurvariant in het onderdeel **Design system** van de tool.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## In de app

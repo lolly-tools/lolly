@@ -13,7 +13,7 @@ Nytt i webbappen på [lolly.tools](https://lolly.tools). [Versionsinformationen]
 
 ![Åtta fotografier i ett rutnät: en turkos våg, en frangipani i en hand, en wallaby, en grön spårvagn, snöiga toppar, bougainvillea, en röd sol över havet och solstrålar i en ravin](/info/form-media/new-photos.webp)
 
-Lolly Demo har 98 nya foton av Andy Fitzsimon, fria att använda till vad som helst (CC0). Öppna [Tillgångar](/#/a) och välj **Foton**.
+Lolly Demo har 98 nya foton, fria att använda till vad som helst (CC0). Öppna [Tillgångar](/#/a) och välj **Foton**.
 
 ## Landskap i 3D
 

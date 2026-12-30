@@ -13,7 +13,7 @@
 
 ![Izgara düzeninde sekiz fotoğraf: turkuaz bir dalga, bir elde frangipani çiçeği, bir valabi, yeşil bir tramvay, karlı zirveler, begonvil, denizin üstünde kızıl bir güneş ve bir boğazda güneş ışınları](/info/form-media/new-photos.webp)
 
-Lolly Demo'da Andy Fitzsimon'ın her amaçla serbestçe kullanabileceğin (CC0) 98 yeni fotoğrafı var. [Varlıklar](/#/a)'ı aç ve **Fotoğraflar**'ı seç.
+Lolly Demo'da her amaçla serbestçe kullanabileceğin (CC0) 98 yeni fotoğrafı var. [Varlıklar](/#/a)'ı aç ve **Fotoğraflar**'ı seç.
 
 ## 3B manzaralar
 

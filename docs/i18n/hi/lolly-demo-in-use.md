@@ -6,7 +6,7 @@ Lolly Demo आपको कहाँ दिखता है: आपके डि
 
 टूल के **डिज़ाइन सिस्टम** सेक्शन में हर डिज़ाइन के लिए एक कलरवे चुनें।
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## ऐप में

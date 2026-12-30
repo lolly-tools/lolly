@@ -21,7 +21,10 @@ Opal ang tawag sa palette. May 31 pinangalanang kulay ito at anim na [colourway]
 
 ## Mga litrato
 
-May 98 litrato ang Lolly Demo na kinunan ni Andy Fitzsimon gamit ang camera. Public domain ang mga ito (CC0), kaya gamitin mo sa anumang gawa. Buksan ang [Mga asset](/#/a) at piliin ang **Mga Larawan**.
+May 98 litrato ang Lolly Demo na kinunan gamit ang camera. Public domain ang mga ito (CC0), kaya gamitin mo sa anumang gawa. Buksan ang [Mga asset](/#/a) at piliin ang **Mga Larawan**.
+
+::: try sunrise-poster tram-poster donut-post
+:::
 
 ::: try wildlife-slide piano-slide
 :::

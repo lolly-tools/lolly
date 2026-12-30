@@ -13,7 +13,7 @@ Bago sa web app sa [lolly.tools](https://lolly.tools). Nakalista sa [release not
 
 ![Walong larawan sa grid: along kulay turkesa, kalachuchi sa kamay, wallaby, berdeng tram, mga tuktok na may niyebe, bougainvillea, pulang araw sa ibabaw ng dagat at mga sinag ng araw sa bangin](/info/form-media/new-photos.webp)
 
-May 98 bagong larawan ang Lolly Demo na kuha ni Andy Fitzsimon, libre para sa anumang gamit (CC0). Buksan ang [Mga asset](/#/a) at piliin ang **Mga Larawan**.
+May 98 bagong larawan ang Lolly Demo, libre para sa anumang gamit (CC0). Buksan ang [Mga asset](/#/a) at piliin ang **Mga Larawan**.
 
 ## Mga tanawin sa 3D
 

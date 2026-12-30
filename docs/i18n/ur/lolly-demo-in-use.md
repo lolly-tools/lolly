@@ -6,7 +6,7 @@
 
 ہر کام کے لیے ٹول کے **ڈیزائن سسٹم** سیکشن میں کلر وے چنیں۔
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring photo-beach photo-afternoon photo-midnight
 :::
 
 ## ایپ میں
