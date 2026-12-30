@@ -71,6 +71,7 @@ import { DOC_LOGOS } from './logos.ts';
 import { htmlToText, indexSections, type SearchRecord } from './search-records.ts';
 // The example bank behind `::: try`: finished pieces a guide shows and a reader opens.
 import { EXAMPLES, EXAMPLES_DIR, exampleFile, exampleHref, exampleRendered } from './examples.ts';
+import { TENET_FLAVOURS, TENET_PHOTOS } from './tenets-photos.ts';
 // The music genre pages and the background music hub: the pure page model, and the
 // app's own genre list, titles, icons and taglines (all free of the DOM).
 import {
@@ -2194,59 +2195,19 @@ ${FAQ_JS}`;
 }
 
 // Tenet copy stays in markdown for search, translation and the downloadable source.
-// The renderer gives each tenet its own visual section.
+// The renderer gives each tenet its own scene, told by a Lolly Demo photograph.
 const TENET_ORDER = ['mantra', 'values', 'mission', 'why'] as const;
-const VALUE_ART = ['form-0','form-1','form-2'];
-const TENET_SAMPLES = [
-  { id: 'print', label: 'Print', format: 'pdf', width: 480, height: 640 },
-  { id: 'screen', label: 'Screen', format: 'png', width: 800, height: 450 },
-  { id: 'motion', label: 'Motion', format: 'mp4', width: 800, height: 450 },
-  { id: 'vector', label: 'Vector', format: 'svg', width: 480, height: 480 },
-] as const;
+const TENET_VALUES = ['anyone', 'easy', 'honest'] as const;
 
-function tenetSamples(lang: Lang): string {
-  const radios = TENET_SAMPLES.map(s => `<input class="tn-sample-radio" type="radio" name="tenet-medium" id="tenet-${s.id}"${s.id === 'motion' ? ' checked' : ''}>`).join('');
-  const tabs = TENET_SAMPLES.map(s => `<label for="tenet-${s.id}">${esc(t(s.label))}</label>`).join('');
-  const panels = TENET_SAMPLES.map(s => {
-    const art = resolveDocsArt('figures', `tenets-${s.id === 'motion' ? 'screen' : s.id}`, { dir: __dirname, lang });
-    if (!art || !docCtx.credential(art.file, { assetSrc: art.src, art: true })) {
-      throw new Error(`Missing signed tenets sample: ${s.id}`);
-    }
-    const file = `/info/figures/tenets-${s.id}.${s.format}`;
-    const inputs = JSON.parse(readFileSync(resolve(__dirname, `figures/tenets-${s.id}.inputs.json`), 'utf8'));
-    const params = new URLSearchParams(Object.entries(inputs).map(([key, value]) =>
-      [key, typeof value === 'string' ? value : JSON.stringify(value)]));
-    const edit = appHref(lang, `#/tool/design?${params}`);
-    const media = s.id === 'motion'
-      ? `<video src="${file}" poster="${esc(art.src)}" width="${s.width}" height="${s.height}" controls muted playsinline preload="metadata" aria-label="${esc(t('Animated ampersand made with Lolly Design'))}"></video>`
-      : `<img src="${esc(art.src)}" width="${s.width}" height="${s.height}" alt="${esc(t('The same ampersand and colour palette, composed for {medium}.').replace('{medium}', t(s.label).toLowerCase()))}">`;
-    return `<figure class="tn-sample-panel tn-sample--${s.id}" data-art="${esc(art.src)}">
-      <div class="tn-sample-stage">${media}</div>
-      <figcaption class="tn-sample-actions">
-        <a href="${esc(edit)}">${esc(t('Edit in Design'))}</a>
-        <a class="tn-credential" data-nosnippet href="/#/verify?src=${encodeURIComponent(file)}&check=1" aria-label="${esc(t('Content Credentials'))}: ${s.format.toUpperCase()}">${docIcon('imprint')}</a>
-        <a href="${file}" download aria-label="${esc(t('Download'))} ${s.format.toUpperCase()}">${s.format.toUpperCase()} ${docIcon('download')}</a>
-      </figcaption>
-    </figure>`;
-  }).join('');
-  return `<fieldset class="tn-samples" aria-label="${esc(t('Choose a medium'))}">${radios}<div class="tn-sample-tabs">${tabs}</div><div class="tn-sample-panels">${panels}</div></fieldset>`;
+/** A photograph from docs/tenets-photos.ts. It illustrates the words beside it, so its alt text is empty. */
+function tenetPhoto(id: string, cls = 'tn-photo', loading: 'lazy' | 'eager' = 'lazy'): string {
+  const photo = TENET_PHOTOS.find(p => p.id === id);
+  const file = `tenets-${id}.webp`;
+  if (!photo || !existsSync(resolve(__dirname, 'figures', file))) throw new Error(`Missing tenets photograph: ${id}`);
+  return `<img class="${cls}" src="/info/figures/${file}" width="${photo.w}" height="${photo.h}" alt="" ${loading === 'eager' ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}>`;
 }
 
-function tenetIllustration(id: string, cls: string, width: number, height: number): string {
-  const art = resolveDocsArt('figures', id, { dir: __dirname, lang: activeLang });
-  if (!art) throw new Error(`Missing tenets illustration: ${id}`);
-  const facts = docCtx.credential(art.file, { assetSrc: art.src, art: true });
-  if (!facts) throw new Error(`Sign the tenets illustration before building: ${id}`);
-  const verify = `/#/verify?src=${encodeURIComponent(art.src)}&check=1`;
-  return `<div class="tn-art tn-art--${cls}" data-art="${esc(art.src)}">
-    <img src="${esc(art.src)}" width="${width}" height="${height}" alt="" aria-hidden="true">
-    <span class="tn-art-credentials" data-nosnippet>
-      <a class="tn-credential" href="${verify}" aria-label="${esc(t('Content Credentials'))}: ${esc(facts.generator ?? 'Lolly Design')}">${docIcon('imprint')}<span>${esc(t('Content Credentials'))}</span></a>
-      <a class="tn-art-download" href="${esc(art.src)}" download aria-label="${esc(t('Get the signed file'))}">${docIcon('download')}</a>
-    </span>
-  </div>`;
-}
-function renderTenetsPage(md: string, lang: Lang): string {
+function renderTenetsPage(md: string): string {
   const lines = md.split('\n');
   const parts: string[][] = [[]];
   let depth = 0;
@@ -2256,35 +2217,40 @@ function renderTenetsPage(md: string, lang: Lang): string {
     if (depth === 0 && line.startsWith('## ')) parts.push([]);
     parts[parts.length - 1]!.push(line);
   }
-  const head = parts.shift()!.join('\n');
-  const headHtml = mdToHtml(head);
+  const headHtml = mdToHtml(parts.shift()!.join('\n'));
   const h1 = /<h1[^>]*>[\s\S]*?<\/h1>/.exec(headHtml)?.[0] ?? '';
   const gloss = /<p>([\s\S]*?)<\/p>/.exec(headHtml.replace(h1, ''))?.[1] ?? '';
 
-  const hero = `<section class="tn-band tn-band--dark tn-hero"><div class="tn-inner tn-hero-grid">
-  <div class="tn-hero-copy">
-    <p class="tn-label">${esc(t('Vision'))}</p>
+  // One photograph, seen through a poster, a screen, a ticket, a film, a phone and a record.
+  const hero = `<section class="tn-band tn-vision-band">
+  <div class="tn-vision-copy">
     ${h1.replace('<h1', '<h1 class="tn-vision"').replace('to all mediums</h1>', '<span class="tn-vision-end">to all mediums</span></h1>')}
     ${gloss ? `<p class="tn-gloss">${gloss}</p>` : ''}
   </div>
-  ${tenetSamples(lang)}
-</div></section>`;
+  <div class="tn-mediums" aria-hidden="true">${tenetPhoto('seed', 'tn-seed', 'eager')}</div>
+</section>`;
 
   const bands = parts.slice(0, TENET_ORDER.length).map((block, i) => {
     const key = TENET_ORDER[i]!;
-    let html = mdToHtml(block.join('\n'));
-    html = html.replace(/<h2([^>]*)>/, '<h2 class="tn-label"$1>');
-    if (key === 'values') {
+    let html = mdToHtml(block.join('\n')).replace(/<h2([^>]*)>/, '<h2 class="tn-label"$1>');
+    if (key === 'mantra') {
+      // The lolly and the words hold still while the page scrolls through its flavours.
+      const flavours = TENET_FLAVOURS.map(f => `<span class="tn-flavour tn-${f.id}">${tenetPhoto(f.id, 'tn-candy')}</span>`).join('');
+      html = `<div class="tn-stage"><div class="tn-flavours" aria-hidden="true">${flavours}</div>${html}</div>`;
+    } else if (key === 'values') {
       let col = 0;
       html = html.replace(/<div class="md-col"><h2([^>]*)>([\s\S]*?)<\/h2>/g, (_match, attrs, title) =>
-        `<div class="md-col"><span class="tn-col-icon" aria-hidden="true"><img loading="lazy" alt="" src="/info/form-media/${VALUE_ART[col++]}.svg"></span><h3${attrs}>${title}</h3>`);
+        `<div class="md-col">${tenetPhoto(TENET_VALUES[col++]!)}<h3${attrs}>${title}</h3>`);
+      // The last panel links to the Content Credentials of its photograph.
+      const file = '/info/figures/tenets-honest.webp';
+      html += `<a class="tn-credential" data-nosnippet href="/#/verify?src=${encodeURIComponent(file)}&check=1" aria-label="${esc(t('Content Credentials'))}">${docIcon('imprint')}</a>`;
     } else if (key === 'mission') {
-      html = html.replace(/<p>([\s\S]*?)<\/p>/, '<h3 class="tn-mission-line">$1</h3>');
+      html = tenetPhoto('sea') + html.replace(/<p>([\s\S]*?)<\/p>/, '<h3 class="tn-line">$1</h3>');
+    } else {
+      html = tenetPhoto('forest') + html.replace(/<h3/, '<h3 class="tn-line"');
     }
-    const author = key === 'mission' ? `<p class="tn-author"><a href="/#/verify?src=${encodeURIComponent(localeHref('en', 'tenets'))}&check=1">Andy Fitzsimon ${docIcon('imprint')}</a></p>` : '';
-    return `<section class="tn-band tn-${key}${key === 'mission' ? ' tn-band--dark' : ''}" id="tenet-${key}"><div class="tn-inner tn-prose">${html}${author}${key === 'mission' ? tenetIllustration('tenets-infinity', 'infinity', 660, 400) : ''}</div></section>`;
+    return `<section class="tn-band tn-${key}" id="tenet-${key}">${html}</section>`;
   });
-  void lang;
   return [hero, ...bands].join('\n');
 }
 
@@ -7596,9 +7562,9 @@ async function build() {
     for (const f of art) copyFileSync(resolve(src, f), resolve(outDir, bank, f));
     console.log(`✓  /info/${bank}/ (${art.length} signed ${art.length === 1 ? 'artifact' : 'artifacts'})`);
   }
-  // Native Design exports accompanying the signed SVG previews.
+  // The Tenets page's photographs, exported by Lolly Design.
   // The format-last figure's raster panels and originals ride along (FORMAT_LAST_FILES).
-  for (const file of ['tenets-print.pdf', 'tenets-screen.png', 'tenets-motion.mp4', ...FORMAT_LAST_FILES]) {
+  for (const file of [...TENET_PHOTOS.map(p => `tenets-${p.id}.webp`), ...FORMAT_LAST_FILES]) {
     copyFileSync(resolve(__dirname, 'figures', file), resolve(outDir, 'figures', file));
   }
   // Print editions: only the files a page names, mirrored so a withdrawn edition is

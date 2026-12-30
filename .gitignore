@@ -222,6 +222,7 @@ shells/web/public/info/docs.*.css
 shells/web/public/info/docs-landing.*.css
 shells/web/public/info/docs.*.js
 shells/web/public/info/figures/formats-last*
+shells/web/public/info/figures/tenets-*.webp
 shells/web/public/info/figures/eu-ai-act-*
 # Copied verbatim from skills/lolly/ by build:info.
 shells/web/public/info/skills/
