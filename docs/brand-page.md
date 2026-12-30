@@ -1,6 +1,6 @@
 # Brand pages
 
-A brand page is one published folder that works as a press kit and an agent kit. People see the logos, colours, type, colourways, rules and examples; an agent, a partner's tool or a build reads the same facts from files beside the page.
+A brand page is one published folder that works as a press kit and an agent kit. People see the logos, colours, type, colourways and rules; an agent, a partner's tool or a build reads the same facts from files beside the page.
 
 The folder is static: no scripts, no tracking and nothing loaded from another site. You can host the folder anywhere that serves files.
 
@@ -32,7 +32,6 @@ The folder is static: no scripts, no tracking and nothing loaded from another si
 | `logos/` | Logos, when their rights allow. See [what goes public](#what-goes-public). |
 | `fonts/` | Font files and their licence text, when their rights allow. |
 | `skills/` | Public [brand skills](/info/brand-skills.html) as standard Agent Skills folders. |
-| `examples/` | Examples drawn with the design system, as SVG. |
 
 <!--i:eti-upload-->
 ## Publish a page
