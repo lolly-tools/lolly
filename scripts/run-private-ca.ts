@@ -13,6 +13,7 @@ const TASKS = {
   server: ['services/ca/server.mjs'],
   'sign-catalog': ['scripts/sign-credentialed-assets.ts', '--ca', '--catalog'],
   'sign-docs-media': ['scripts/sign-docs-media.ts', 'shells/web/public/info/not-a-pipe.webp'],
+  'sign-marks': ['scripts/gen-candy-assets.ts', '--sign'],
   'sign-logos': ['scripts/sign-inline-logos.ts'],
   'sign-renditions': ['scripts/build-catalog-renditions.ts', '--generate'],
 } as const;

@@ -131,6 +131,7 @@ targets:
         RUST_LOG: info
     settings:
       base:
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconSpring AppIconBeach"
         # Signing (plans/132 wave 4): Andy's Apple Developer team, automatic
         # provisioning. Mirrored in tauri.conf.json bundle>iOS>developmentTeam;
         # this is the durable copy xcodegen writes into the project.

@@ -387,7 +387,7 @@
 /* Still until hovered: the three swirl layers counter-spin about their own centres. */
 .profile-link-mark .lolly-mark__spin-1,
 .profile-link-mark .lolly-mark__spin-2,
-.profile-link-mark .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: fill-box; }
+.profile-link-mark .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: view-box; }
 .profile-link:hover .profile-link-mark .lolly-mark__spin-1,
 .profile-link:focus-visible .profile-link-mark .lolly-mark__spin-1 { animation: profile-mark-spin 2.4s linear infinite; }
 .profile-link:hover .profile-link-mark .lolly-mark__spin-2,

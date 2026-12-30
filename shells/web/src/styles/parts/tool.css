@@ -3881,19 +3881,11 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.5);
   will-change: transform, opacity;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
-  isolation: isolate;         /* multiply layers blend within the mark, never the seal behind */
+  filter: drop-shadow(0 5px 10px var(--exsh-shadow));
+  isolation: isolate;
 }
-/* The mark is STACKED LAYER DIVS (shutter-mark.ts, generated from the repo-root
-   icon.svg), each holding one slice of the swirl. The spin animates the DIVS,
-   not SVG children: an HTML transform composites off the main thread, so the
-   mark keeps turning while the export render blocks it - the old single-SVG
-   mark (SVG-child transforms are main-thread in Chromium) froze the moment an
-   export started. Cadence is the icon's own 3/6/9s; the hue drift rides the
-   mark container (drop-shadow restated in each keyframe - an animated filter
-   replaces, never merges). The coloured spiral is var(--exsh-swirl), set per
-   export to the brand tone in lib/shutter.ts, which also self-gates the whole
-   flourish under reduced motion. */
+/* Keep the spin on composited HTML layers while export blocks the main thread.
+   The phase follows the iris, then the pigment spins under stationary lights. */
 .export-shutter__layer { position: absolute; inset: 0; will-change: transform; }
 .export-shutter__layer svg { display: block; width: 100%; height: 100%; }
 /* The icon's swirl paths paint with mix-blend-mode:multiply, and the layers are
@@ -3901,6 +3893,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
    stacked divs exactly as it crossed paint order inside one SVG canvas. The
    generator hoists each multiply run into its own div; isolation on the mark
    keeps the blend from sampling the seal plate behind it. */
+.export-shutter__layer--screen { mix-blend-mode: screen; }
 .export-shutter__layer--multiply { mix-blend-mode: multiply; }
 .export-shutter__layer--spin1 { animation: export-shutter-spin 3s linear infinite; }
 .export-shutter__layer--spin2 { animation: export-shutter-spin 6s linear infinite; }
@@ -3908,11 +3901,9 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 @keyframes export-shutter-spin {
   100% { transform: rotate(360deg); }
 }
-.export-shutter__mark { animation: export-shutter-hue 6s ease-in-out infinite; }
-@keyframes export-shutter-hue {
-  0%, 100% { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4)) hue-rotate(15deg); }
-  50%      { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4)) hue-rotate(-15deg); }
-}
+.export-shutter__layer[class*="--spin"] { rotate: var(--exsh-phase, 0deg); }
+.export-shutter__mark:not(.is-seated) .export-shutter__layer { animation-name: none; }
+.export-shutter__mark:not(.is-spinning) .export-shutter__layer { animation-play-state: paused; }
 /* Shutter-closed flash. Sits ABOVE the swirl and mark so the sealed cover flashes
    too, not just the artwork behind it. Fast in, long out - over this duration
    a plain two-stop fade reads as a slow dip rather than a flash, which is why

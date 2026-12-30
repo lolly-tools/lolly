@@ -41,12 +41,13 @@ export async function unpackSvgImagePaths(ports: SvgUnpackPorts, at: {x:number;y
       if(!bytes)throw new Error(t('This SVG is too large to unpack into editable paths.'));
       const markup=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
       if (stale()) { if (!ports.disposed()) ports.flash(t('The selection changed while reading the SVG. Try unpacking again.')); return; }
-      const parts=svgImagePaths(markup,source,cfg);
+      const names: string[] = [];
+      const parts=svgImagePaths(markup,source,cfg,names);
       const credit=JSON.stringify({version:1,assetSource:{id:ref.id,source:ref.source,version:ref.version,type:ref.type,format:ref.format,meta:ref.meta}});
       const name=String(source[ports.labelField]||t('SVG'));
       const rows=parts.map((part,index)=>{
         const id=ports.freshId(minted); minted=[...minted,{[idField]:id}]; ids.push(id);
-        return {...part,[idField]:id,...(ports.labelField?{[ports.labelField]:t('{name}: path {n}',{name,n:index+1})}:{}),vectorSource:credit};
+        return {...part,[idField]:id,...(ports.labelField?{[ports.labelField]:names[index] || t('{name}: path {n}',{name,n:index+1})}:{}),vectorSource:credit};
       });
       replacements.set(source,rows);
     }

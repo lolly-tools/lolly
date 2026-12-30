@@ -56,6 +56,8 @@ An export started in your colourway records that colourway in its [design-system
 
 Open [Settings → Appearance](/#/settings?focus=appearance-section) to choose **Light**, **Dark** or **Brand** for the app. In Lolly Demo, each of the six colourways has its own surfaces and accents. Changing the app’s appearance leaves the colours of an open piece alone.
 
+In the mobile app, choose **App icon** in **Appearance** to pick Spearmint, Spring or Beach. On a Mac, choose **Dock icon**. On Windows and Linux, choose **Window icon**. The choice stays on this device and leaves the app colours alone.
+
 For example, you can work on a Beach poster with the app in Spearmint. To change the poster, pick a dot in the tool. In [Diagrams](/info/diagrams.html), use **Mode** beside **Colourway** to switch the drawing between light and dark when the design system offers both.
 
 The canonical colourway is the one marked `canonical`, or the first when none is marked. For Lolly Demo it is Spearmint. **Settings → Design system** lists the design system's colourways (`#/settings?dash-colourways`).
