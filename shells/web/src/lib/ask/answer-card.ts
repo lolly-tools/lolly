@@ -120,12 +120,18 @@ export function sectionItem(root: ParentNode, name: string): Element | undefined
   });
 }
 
+/** The section's nodes, in a document of their own that loads nothing. */
+function parsed(html: string): HTMLElement {
+  const box = document.implementation.createHTMLDocument('').createElement('div');
+  box.innerHTML = html; // already sanitised by the caller
+  return box;
+}
+
 /** The part of a section that a listed question is about. `row` is the bold name of one
  *  item or paragraph, which is then the whole answer. An example of `tool` comes first. */
 export function focusSection(html: string, { row, tool }: { row?: string; tool?: string }): string {
   if (!row && !tool) return html;
-  const box = document.implementation.createHTMLDocument('').createElement('div');
-  box.innerHTML = html; // already sanitised by the caller, and inert in this document
+  const box = parsed(html);
   const item = row ? sectionItem(box, row) : undefined;
   if (item) {
     const p = box.ownerDocument.createElement('p');
@@ -153,9 +159,8 @@ export function answerCard(html: string, lang = 'en'): AnswerCard {
 }
 
 function layOut(html: string, lang: string): AnswerCard {
-  const doc = document.implementation.createHTMLDocument('');
-  const box = doc.createElement('div');
-  box.innerHTML = html; // already sanitised by the caller, and inert in this document
+  const box = parsed(html);
+  const doc = box.ownerDocument;
   const take = (el: Element | null | undefined): string => {
     el?.remove();
     return el?.outerHTML ?? '';
