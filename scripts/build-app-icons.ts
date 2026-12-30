@@ -257,6 +257,21 @@ async function buildChoices(renderer: SvgRasterizer) {
 }
 
 
+// The MCP initialize reply embeds the 32px artwork so clients can show
+// the icon offline. Keep its deployed bundle in step with the source.
+function updateDiscoveryIcon(): void {
+  const path = resolve(ROOT, 'services/mcp/src/discovery.ts');
+  const source = readFileSync(path, 'utf8');
+  const slot = /const lollyDiscoveryMark = 'data:image\/png;base64,[a-zA-Z0-9+/=]+';/;
+  if (!slot.test(source)) throw new Error('Missing MCP discovery icon');
+  const png = readFileSync(resolve(ROOT, 'shells/tauri-desktop/flatpak/icon-32.png'));
+  const next = source.replace(slot, "const lollyDiscoveryMark = 'data:image/png;base64," + png.toString('base64') + "';");
+  const bundle = resolve(ROOT, 'api/mcp/[...path].js');
+  if (next === source && existsSync(bundle) && readFileSync(bundle,'utf8').includes(png.toString('base64'))) return;
+  if (next !== source) writeFileSync(path, next);
+  execFileSync(process.execPath, ['scripts/build-mcp-fn.ts'], {cwd:ROOT,stdio:'inherit'});
+}
+
 async function main(): Promise<void> {
   if (!existsSync(SOURCE)) {
     console.error(`✗ ${SOURCE} not found - the icon pipeline needs icon.svg at the repo root.`);
@@ -306,6 +321,7 @@ async function main(): Promise<void> {
   writeFileSync(join(webIcons, 'icon-512-maskable.png'), await iconPng(master, 512, PINE, 0.14));
   await replacePngSizes(resolve(ROOT,'shells/chrome-extension/icons'),master,/^icon-\d+\.png$/);
   await replacePngSizes(resolve(ROOT,'shells/tauri-desktop/flatpak'),master,/^icon-\d+\.png$/);
+  updateDiscoveryIcon();
   await sharp(master).resize(512).toFile(resolve(ROOT,'integrations/claude/lolly/.claude-plugin/icon.png'));
   console.log('✓ web icons (192, 512, 512-maskable, apple-touch)');
 
