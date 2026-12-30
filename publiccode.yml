@@ -4,7 +4,7 @@ name: Lolly
 url: "https://github.com/lolly-tools/lolly"
 landingURL: "https://lolly.tools"
 softwareVersion: "2.0.0"
-releaseDate: "2026-12-30"
+releaseDate: "2026-12-31"
 logo: icon.svg
 
 platforms:

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import './whats-new.css';
+import { isTauriShell } from '../lib/native-shell.ts';
+import { flagEnabledSync } from '../feature-flags.ts';
 import { tRaw } from '../i18n.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { releaseExamples, exampleUrl, type Example } from '../lib/release-examples.ts';
@@ -41,16 +43,22 @@ export function openWhatsNew(trigger: HTMLElement): void {
   close.setAttribute('aria-label', tRaw('Close'));
   close.append(iconNode('close') ?? tRaw('Close'));
   close.onclick = () => modal.close();
-  header.append(heading, version, close);
+  header.append(heading);
+  if (isTauriShell()) header.append(version);
+  header.append(close);
   const status = document.createElement('div');
   status.className = 'release-status';
   status.setAttribute('role', 'status');
   const grid = document.createElement('div');
   grid.className = 'release-grid';
-  const tools = (window as Window & { __toolIndex?: { tools?: { id: string }[] } }).__toolIndex
-    ?.tools;
-  function card(id: Example, label: string) {
-    if (tools && !tools.some((tool) => tool.id === releaseExamples[id].tool)) return;
+  const tools = (window.__toolIndex ?? window.__toolIndexSlim)?.tools;
+  function card(id: Example, label?: string) {
+    const { tool } = releaseExamples[id];
+    const entry = tools?.find((item) => item.id === tool);
+    if (tool === null && !flagEnabledSync('cat-everyone')) return;
+    if (tool && tools && !entry) return;
+    const name = label ?? entry?.name;
+    if (typeof name !== 'string' || !name) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.example = id;
@@ -58,7 +66,7 @@ export function openWhatsNew(trigger: HTMLElement): void {
     image.className = 'release-picture';
     const caption = document.createElement('span');
     caption.className = 'release-caption';
-    caption.append(label, iconNode('arrowRight') ?? '');
+    caption.append(name, iconNode('arrowRight') ?? '');
     button.append(image, caption);
     button.onclick = async () => {
       const url = await exampleUrl(id);
@@ -75,16 +83,24 @@ export function openWhatsNew(trigger: HTMLElement): void {
   }
   card('scenery', tRaw('41 landscapes'));
   card('conference', tRaw('Conference opener'));
+  card('mascot');
+  card('music', tRaw('Music generator'));
+  card('chart', tRaw('Chart'));
   card('destination', tRaw('Destination campaign'));
-  card('product', tRaw('Product reveal'));
-  card('architecture', tRaw('Architecture presentation'));
   if (!grid.childElementCount) status.textContent = tRaw('No tools to show.');
   const credit = document.createElement('a');
   credit.href = 'https://www.openstreetmap.org/copyright';
   credit.textContent = '© OpenStreetMap';
   credit.target = '_blank';
   credit.rel = 'noopener noreferrer';
-  if (grid.querySelector('[data-example=destination]')) grid.append(credit);
-  modal.el.append(header, status, grid);
+  const footer = document.createElement('footer');
+  const notes = document.createElement('a');
+  notes.href = 'https://github.com/lolly-tools/lolly/blob/main/releases/2.0.0.md';
+  notes.target = '_blank';
+  notes.rel = 'noopener noreferrer';
+  notes.textContent = tRaw('Release notes');
+  footer.append(notes);
+  if (grid.querySelector('[data-example=destination]')) footer.append(credit);
+  modal.el.append(header, status, grid, footer);
   close.focus();
 }
