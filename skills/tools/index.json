@@ -708,26 +708,31 @@
     {
       "version": 1,
       "toolId": "doc-studio",
-      "toolVersion": "1.6.0",
-      "toolVersionRange": "1.6.0",
-      "skillRevision": "2",
-      "origin": "generated",
+      "toolVersion": "1.7.0",
+      "toolVersionRange": "^1.7.0",
+      "skillRevision": "1.0.0",
+      "origin": "authored",
       "references": [
         "reference/inputs.json",
-        "reference/examples.json"
+        "reference/examples.json",
+        "skill/workflow.md"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "759398bf735057fe08f016db631fb797e7b95cdbcd213f6ed5a3c0695d226f2d",
-          "bytes": 1971
+          "sha256": "bd8f7e15c361bd0640fa3cfebc47b1d3e1323d5eeb92688097d63a2a4c6417b3",
+          "bytes": 2412
         },
         "reference/inputs.json": {
-          "sha256": "2770a7d43a0e07db2446405906a839ddb4b6368ba7b34669128c0c122e1fc0f5",
-          "bytes": 4955
+          "sha256": "00d5651b2284206cf560ef7a53ef21db1b4ce5f044fc9639d04265964d06f09a",
+          "bytes": 5836
         },
         "reference/examples.json": {
           "sha256": "fc7e4ee225f70c29037c05e492f1730f605a387fb251dce5e527b1b824fbc8a2",
           "bytes": 6599
+        },
+        "skill/workflow.md": {
+          "sha256": "b3fd643813058b40a7b96bfbc7564bdab05b876f5ab2c489cd05376007835646",
+          "bytes": 4316
         }
       },
       "path": "doc-studio/SKILL.md"

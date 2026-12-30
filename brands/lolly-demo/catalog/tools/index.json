@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-30T08:21:28.339Z",
+  "generatedAt": "2026-12-30T20:41:30.916Z",
   "tools": [
     {
       "id": "3d",
@@ -5966,8 +5966,8 @@
     {
       "id": "doc-studio",
       "name": "Doc Studio",
-      "description": "Write a multi-page document on the canvas - rich text, headings, tables and inserted Lolly renders that flow onto pages and export as a PDF.",
-      "version": "1.6.0",
+      "description": "Write a multi-page document from rich text or Markdown - headings, lists, code, tables and inserted Lolly renders that flow onto pages and export as PDF, DOCX or Markdown.",
+      "version": "1.7.0",
       "status": "official",
       "category": "designer",
       "tags": [
@@ -5983,7 +5983,9 @@
         "writing",
         "wysiwyg",
         "tables",
-        "compose"
+        "compose",
+        "markdown",
+        "runbook"
       ],
       "added": "2026-08-16",
       "formats": [

@@ -141,6 +141,31 @@
     ]
   },
   {
+    "id": "brandLogo",
+    "label": "Brand logo",
+    "type": "boolean",
+    "default": false,
+    "section": "Sheet",
+    "help": "Show the active design system logo at the top of page 1. Picks a light or dark mark to match the paper."
+  },
+  {
+    "id": "docDate",
+    "label": "Date",
+    "type": "text",
+    "default": "",
+    "maxLength": 40,
+    "section": "Optional details",
+    "help": "Optional date line shown at the top of page 1 beneath the logo, or on its own when the logo is off."
+  },
+  {
+    "id": "markdown",
+    "label": "Markdown source",
+    "type": "longtext",
+    "default": "",
+    "section": "Optional details",
+    "help": "Optional Markdown document for agents, CLI and MCP calls. When non-empty, it replaces the rich-text Document JSON and renders headings, lists, code blocks, tables, quotes and links. Export as pdf, docx, odt, html or md."
+  },
+  {
     "id": "content",
     "label": "Document",
     "type": "longtext",

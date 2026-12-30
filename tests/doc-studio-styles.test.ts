@@ -53,9 +53,9 @@ function readVar(style: string, name: string): string {
   return match ? match[1]!.trim() : '';
 }
 
-test('doc-studio 1.6.0 manifest organises sections, icons, denseSections, themes and examples', async () => {
+test('doc-studio 1.7.0 manifest organises sections, icons, denseSections, themes and examples', async () => {
   const tool: any = await loadTool('doc-studio', fetchTool);
-  assert.equal(tool.manifest.version, '1.6.0');
+  assert.equal(tool.manifest.version, '1.7.0');
   assert.equal(tool.manifest.isolate, true);
   assert.ok(analyseIsolation(tool.hooksSource!).clean, 'hooks remain isolate-clean');
 
@@ -158,5 +158,121 @@ test('doc-studio examples render cleanly with valid ProseMirror JSON and zero ho
     } finally {
       rt.destroy();
     }
+  }
+});
+
+test('doc-studio markdown input renders structured blocks, infers title, strips unsafe links and exports mdSource', async () => {
+  const tool: any = await loadTool('doc-studio', fetchTool);
+  const md = [
+    '# Set up the OCI registry',
+    '',
+    'Needed `oci_registry_url` with **bold**, *italic*, ~~old~~ and [safe](https://example.com) plus [bad](javascript:alert(1)).',
+    '',
+    '## Steps #',
+    '',
+    '- Check tooling',
+    '  1. Verify Helm',
+    '  2. Push image',
+    '- Confirm rollout',
+    '',
+    '> Keep credentials out of logs.',
+    '',
+    '```bash',
+    'helm status zot -n oci-registry',
+    '```',
+    '',
+    '| Key | Value |',
+    '| --- | --- |',
+    '| host | registry.internal |',
+    '',
+    '---',
+    '',
+    '![diagram](https://example.com/diagram.png)',
+    '![blocked](javascript:alert(2))',
+  ].join('\n');
+
+  const rt = await createRuntime(tool, makeHost(), { markdown: md, theme: 'technical', font: 'SUSE Mono' });
+  try {
+    assert.deepEqual(rt.hookErrors, []);
+    const html = rt.getHydrated();
+    assert.ok(html.includes('<h1 class="doc-h doc-h1"'), 'renders h1');
+    assert.ok(html.includes('<span class="doc-footer-title">Set up the OCI registry</span>'), 'infers footer docTitle from H1');
+    assert.ok(html.includes('<code class="doc-code">oci_registry_url</code>'), 'preserves snake_case inside inline code');
+    assert.ok(html.includes('<strong>bold</strong>') && html.includes('<em>italic</em>') && html.includes('<s>old</s>'), 'renders inline marks');
+    assert.ok(html.includes('<a href="https://example.com">safe</a>'), 'keeps safe link');
+    assert.ok(!html.includes('javascript:'), 'strips unsafe link and image schemes');
+    assert.ok(html.includes('<ol class="doc-ol">') && html.includes('<ul class="doc-ul">'), 'renders nested lists');
+    assert.ok(html.includes('<blockquote class="doc-quote">'), 'renders blockquote');
+    assert.ok(html.includes('helm status zot -n oci-registry'), 'renders fenced code block');
+    assert.ok(html.includes('class="doc-table doc-tb-rows'), 'renders pipe table');
+    assert.ok(html.includes('<hr class="doc-hr">'), 'renders horizontal rule');
+    assert.ok(html.includes('<img src="https://example.com/diagram.png" alt="diagram">'), 'keeps safe image');
+    assert.ok(!html.includes('blocked'), 'drops unsafe standalone image');
+    const mdOut = rt.getHydratedString('{{{mdSource}}}');
+    assert.ok(mdOut.includes('# Set up the OCI registry'), 'exports markdown heading');
+    assert.ok(mdOut.includes('helm status zot -n oci-registry'), 'exports markdown code block');
+    assert.ok(mdOut.includes('| host | registry.internal |'), 'exports markdown table');
+    assert.ok(!mdOut.includes('javascript:'), 'exported markdown omits unsafe URL');
+    // Default header stays off when brandLogo=false and docDate=''
+    assert.equal(html.includes('doc-header'), false);
+  } finally {
+    rt.destroy();
+  }
+});
+
+test('doc-studio brandLogo and docDate render page-1 header only and warn when logo is missing', async () => {
+  const tool: any = await loadTool('doc-studio', fetchTool);
+  const logoDoc = structuredClone(colourwayDoc) as Record<string, any>;
+  const target = logoDoc.base ?? logoDoc;
+  target.asset = {
+    logo: {
+      'horizontal-primary': { $type: 'asset', $value: 'brand-wordmark' },
+      'horizontal-primary-reverse': { $type: 'asset', $value: 'brand-wordmark-rev' },
+    },
+  };
+  const requested: string[] = [];
+  const hostWithLogo = baseHost({
+    color: makeColorApi(),
+    assets: {
+      get: async (id: string) => {
+        requested.push(id);
+        if (id === 'brand-wordmark') return { id, url: 'https://cdn.example/logo-light.svg' };
+        if (id === 'brand-wordmark-rev') return { id, url: 'https://cdn.example/logo-dark.svg' };
+        return null;
+      },
+      query: async () => [],
+    },
+    tokens: {
+      get: async (opts: Record<string, unknown> = {}) => createTokenSet(logoDoc, opts),
+      resolve: async (path: string, opts: Record<string, unknown> = {}) => createTokenSet(logoDoc, opts).resolve(path),
+      snapshot: async () => ({ document: logoDoc, system: null, version: null, selection: { choices: {} } }),
+    },
+  });
+
+  const md = Array.from({ length: 40 }, (_, i) => `Paragraph ${i + 1} with enough operational detail to span onto a second page cleanly.`).join('\n\n');
+  const rt = await createRuntime(tool, hostWithLogo, { markdown: '# Runbook\n\n' + md, brandLogo: true, docDate: '2026-12-30', theme: 'technical' });
+  try {
+    assert.deepEqual(rt.hookErrors, []);
+    const html = rt.getHydrated();
+    assert.ok(html.includes('https://cdn.example/logo-light.svg'), 'uses light-paper brand logo');
+    assert.ok(html.includes('2026-12-30'), 'renders docDate');
+    assert.equal((html.match(/<div class="doc-header">/g) ?? []).length, 1, 'header appears on page 1 only');
+    assert.ok(Number(rt.getHydratedString('{{pageCount}}')) >= 2, 'multi-page document spans multiple pages');
+
+    await rt.setInput('theme', 'dark');
+    assert.deepEqual(rt.hookErrors, []);
+    assert.ok(rt.getHydrated().includes('https://cdn.example/logo-dark.svg'), 'switches to reverse logo on dark paper');
+  } finally {
+    rt.destroy();
+  }
+
+  // Missing logo raises a warning notice without throwing.
+  const rtMissing = await createRuntime(tool, makeHost(), { brandLogo: true, docDate: '2026-12-30' });
+  try {
+    assert.deepEqual(rtMissing.hookErrors, []);
+    assert.equal(rtMissing.getNotices().brandLogo?.tone, 'warning');
+    assert.ok(rtMissing.getHydrated().includes('2026-12-30'), 'still renders docDate when logo is missing');
+  } finally {
+    rtMissing.destroy();
   }
 });

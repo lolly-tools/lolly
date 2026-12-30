@@ -161,19 +161,26 @@
   .doc[data-lolly-anno-theme="technical"] .doc-ul > li::before { border-radius: 0; width: .36em; height: .14em; top: .72em; background: var(--accent); }
   .doc[data-lolly-anno-theme="technical"] .doc-quote { border: 1px solid color-mix(in srgb, var(--ink) 20%, var(--paper)); border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--ink) 3%, var(--paper)); padding: .6em .85em; color: var(--ink); }
   .doc[data-lolly-anno-theme="technical"] .doc-code { background: color-mix(in srgb, var(--ink) 6%, var(--paper)); border: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper)); border-radius: 2px; }
-  .doc[data-lolly-anno-theme="technical"] .doc-pre { background: color-mix(in srgb, var(--ink) 5%, var(--paper)); border: 1px solid color-mix(in srgb, var(--ink) 22%, var(--paper)); border-left: 3px solid var(--accent); border-radius: 2px; }
+  .doc[data-lolly-anno-theme="technical"] .doc-pre { background: color-mix(in srgb, var(--ink) 5%, var(--paper)); border: 1px solid color-mix(in srgb, var(--ink) 22%, var(--paper)); border-left: 3px solid var(--accent); border-radius: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .doc[data-lolly-anno-theme="technical"] .doc-fig img { border-radius: 2px; border: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper)); }
   .doc[data-lolly-anno-theme="technical"] .doc-hr { border-top: 1px dashed color-mix(in srgb, var(--ink) 28%, var(--paper)); }
   .doc[data-lolly-anno-theme="technical"] .doc-table { border: 1px solid color-mix(in srgb, var(--ink) 26%, var(--paper)); }
   .doc[data-lolly-anno-theme="technical"] .doc-cell { border-top: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper)); border-left: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper)); font-variant-numeric: tabular-nums; }
   .doc[data-lolly-anno-theme="technical"] .doc-cell-head { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); background: color-mix(in srgb, var(--ink) 7%, var(--paper)); text-transform: uppercase; letter-spacing: .05em; font-size: calc(var(--body-size) * .82); }
-  .doc[data-lolly-anno-theme="technical"] .doc-footer { border-top: 1px solid color-mix(in srgb, var(--ink) 24%, var(--paper)); padding-top: .45em; font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-variant-numeric: tabular-nums; }{{/if}}
+  .doc[data-lolly-anno-theme="technical"] .doc-footer { border-top: 1px solid color-mix(in srgb, var(--ink) 24%, var(--paper)); padding-top: .45em; font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-variant-numeric: tabular-nums; }{{/if}}{{#if hasHeader}}
+  .doc-header { column-span: all; -webkit-column-span: all; break-inside: avoid; display: flex; flex-direction: column; align-items: flex-start; gap: .45em; margin: 0 0 1.25em; padding-bottom: .75em; border-bottom: 1px solid var(--table-line); }
+  .doc-header-logo { height: var(--logo-h, 32px); width: auto; max-width: 100%; display: block; object-fit: contain; object-position: left center; }
+  .doc-header-date { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: calc(var(--body-size) * .84); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .doc-header + .doc-h { margin-top: 0; }{{#if isStyledTheme}}
+  .doc[data-lolly-anno-theme="technical"] .doc-header { border-bottom-style: dashed; border-bottom-color: color-mix(in srgb, var(--ink) 26%, var(--paper)); }
+  .doc[data-lolly-anno-theme="swiss"] .doc-header { border-bottom-color: var(--ink); }
+  .doc[data-lolly-anno-theme="editorial"] .doc-header { border-bottom-color: var(--accent); }{{/if}}{{/if}}
 </style>
 
 <div class="doc" data-lolly-anno-font="{{font}}" data-lolly-anno-accent="{{accent}}" data-lolly-anno-theme="{{theme}}"{{#if sourceAuthor}} data-source-author="{{sourceAuthor}}"{{/if}} style="{{{docStyle}}}">
   {{#each pages}}
   <div class="doc-page" data-pdf-page data-lolly-anno="{{pageSize}}">
-    <div class="doc-body" data-lolly-anno="{{columns}}">{{{html}}}</div>
+    <div class="doc-body" data-lolly-anno="{{columns}}">{{#if pageHeader}}<div class="doc-header">{{#if logoUrl}}<img class="doc-header-logo" src="{{logoUrl}}" alt="">{{/if}}{{#if docDate}}<div class="doc-header-date">{{docDate}}</div>{{/if}}</div>{{/if}}{{{html}}}</div>
     {{#if hasFooter}}
     <div class="doc-footer">
       <span class="doc-footer-title">{{docTitle}}</span>
